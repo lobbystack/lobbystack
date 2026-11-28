@@ -746,6 +746,7 @@ export const apiMessageSchema = z.object({
   body: z.string().describe("The full message as the team sees it."),
   caller_name: z.string().nullable(),
   callback_phone: z.string().nullable(),
+  callback_email: z.string().nullable().describe("The email the caller gave for a reply. Null when they gave none."),
   urgency: z.enum(["low", "normal", "urgent"]).nullable(),
   callback_window: z.string().nullable(),
   channel: z.enum(["voice", "web_voice", "web_chat", "instagram", "sms"]).nullable(),

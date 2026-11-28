@@ -18630,6 +18630,13 @@
               "null"
             ]
           },
+          "callback_email": {
+            "description": "The email the caller gave for a reply. Null when they gave none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "urgency": {
             "anyOf": [
               {
@@ -18711,6 +18718,7 @@
           "body",
           "caller_name",
           "callback_phone",
+          "callback_email",
           "urgency",
           "callback_window",
           "channel",
@@ -25393,6 +25401,13 @@
                   "null"
                 ]
               },
+              "callback_email": {
+                "description": "The email the caller gave for a reply. Null when they gave none.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "urgency": {
                 "anyOf": [
                   {
@@ -25474,6 +25489,7 @@
               "body",
               "caller_name",
               "callback_phone",
+              "callback_email",
               "urgency",
               "callback_window",
               "channel",

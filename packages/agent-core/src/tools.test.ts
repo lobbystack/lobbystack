@@ -12,9 +12,10 @@ vi.mock("@lobbystack/domain", async () => ({
   requestCancellationForCaller: vi.fn(async () => ({ ok: true, inboxItemId: "inbox_1" })),
   requestRescheduleForCaller: vi.fn(async () => ({ ok: true, inboxItemId: "inbox_2" })),
   resolveEmployee: vi.fn(),
+  takeMessageForStaff: vi.fn(async () => ({ ok: true, inboxItemId: "inbox_3" })),
 }));
 
-import { bookForCaller, recordUnansweredQuestion, requestCancellationForCaller, requestRescheduleForCaller, resolveEmployee, searchKnowledgeEvidence } from "@lobbystack/domain";
+import { bookForCaller, recordUnansweredQuestion, requestCancellationForCaller, requestRescheduleForCaller, resolveEmployee, searchKnowledgeEvidence, takeMessageForStaff } from "@lobbystack/domain";
 import { agentCapabilities, type Conversation } from "./capabilities";
 import { createAgentTools, type AgentChannel } from "./tools";
 
@@ -104,6 +105,54 @@ describe("transferCall to an employee", () => {
     const result = await transferTo()(ask("Ana"), { toolCallId: "1", messages: [] });
     expect(result).toEqual({ ok: false, reason: expect.stringContaining("The employees are: Ana Petrović, Ana Ilić") });
     expect(callControl.transfer).not.toHaveBeenCalled();
+  });
+});
+
+// A website caller has no phone on record, so a message that needed one never saved.
+describe("takeMessage", () => {
+  const take = (input: object, conversation: { [key in keyof Conversation]?: Conversation[key] | undefined } = {}) => {
+    vi.mocked(takeMessageForStaff).mockClear();
+    const tools = createAgentTools({ domain: { db: {} as never }, snapshot: demoSnapshot, channel: "web_voice", callId: "call_1", ...conversation } as never);
+    return (tools.takeMessage!.execute! as (input: object, options: object) => Promise<Record<string, unknown>>)({ message: "Wants a quote.", callerName: "Ada", ...input }, { toolCallId: "1", messages: [] });
+  };
+
+  it("saves a message with only an email", async () => {
+    await expect(take({ callbackEmail: "ada@example.com" })).resolves.toEqual({ ok: true, inboxItemId: "inbox_3" });
+    expect(takeMessageForStaff).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ channel: "web_voice", callbackEmail: "ada@example.com", callId: "call_1" }));
+    expect(vi.mocked(takeMessageForStaff).mock.calls[0]![1]).not.toHaveProperty("callbackPhone");
+  });
+
+  it("saves a message with only a phone number, or the call's own", async () => {
+    await expect(take({ callbackPhone: "+14165550134" })).resolves.toMatchObject({ ok: true });
+    expect(vi.mocked(takeMessageForStaff).mock.calls[0]![1]).toMatchObject({ callbackPhone: "+14165550134" });
+    expect(vi.mocked(takeMessageForStaff).mock.calls[0]![1]).not.toHaveProperty("callbackEmail");
+    await expect(take({}, { channel: "voice", callerPhone: "+14165550100" })).resolves.toMatchObject({ ok: true });
+    expect(vi.mocked(takeMessageForStaff).mock.calls[0]![1]).toMatchObject({ callbackPhone: "+14165550100" });
+  });
+
+  it("saves a message with both", async () => {
+    await expect(take({ callbackPhone: "+14165550134", callbackEmail: "ada@example.com" })).resolves.toMatchObject({ ok: true });
+    expect(vi.mocked(takeMessageForStaff).mock.calls[0]![1]).toMatchObject({ callbackPhone: "+14165550134", callbackEmail: "ada@example.com" });
+  });
+
+  it("refuses a message with neither, and says what to ask for", async () => {
+    await expect(take({})).resolves.toEqual({ ok: false, reason: "Not saved: a message needs an email or a phone number. Ask the caller for one." });
+    await expect(take({ callbackPhone: " ", callbackEmail: " " })).resolves.toMatchObject({ ok: false });
+    await expect(take({}, { channel: "web_chat", callId: undefined, conversationId: "conv_1" })).resolves.toMatchObject({ ok: false });
+    expect(takeMessageForStaff).not.toHaveBeenCalled();
+  });
+
+  it("needs no contact in an Instagram or text thread, where the team replies", async () => {
+    await expect(take({}, { channel: "instagram", callId: undefined, conversationId: "conv_1" })).resolves.toMatchObject({ ok: true });
+    await expect(take({}, { channel: "sms", callId: undefined, conversationId: "conv_1" })).resolves.toMatchObject({ ok: true });
+  });
+
+  it("rejects an email that isn't one, and tells the agent to save once the caller gives a contact", () => {
+    const tool = createAgentTools({ domain: { db: {} as never }, snapshot: demoSnapshot, channel: "web_voice" }).takeMessage!;
+    expect(tool.description).toContain("Save it as soon as the caller agrees and gives one, not at the end of the conversation.");
+    const schema = tool.inputSchema as unknown as { safeParse(value: unknown): { success: boolean } };
+    expect(schema.safeParse({ message: "Hi", callbackEmail: "ada@example.com" }).success).toBe(true);
+    expect(schema.safeParse({ message: "Hi", callbackEmail: "ada at example" }).success).toBe(false);
   });
 });
 

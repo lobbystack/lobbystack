@@ -95,7 +95,7 @@ describe("agents", () => {
 
   it("names the agent on calls and messages, or null when none is on record", () => {
     const call = { id: agentId, channel: "phone", status: "completed", outcome: "none", summary: null, end_reason: null, contact_id: null, caller_name: null, caller_phone: null, duration_seconds: null, recording_available: false, started_at: at, ended_at: null, created_at: at };
-    const message = { id: agentId, status: "open", title: "Callback", body: "Call back", caller_name: null, callback_phone: null, urgency: null, callback_window: null, channel: null, call_id: null, created_at: at, updated_at: at };
+    const message = { id: agentId, status: "open", title: "Callback", body: "Call back", caller_name: null, callback_phone: null, callback_email: null, urgency: null, callback_window: null, channel: null, call_id: null, created_at: at, updated_at: at };
     for (const agent_id of [agentId, null]) {
       expect(apiCallSchema.parse({ ...call, agent_id }).agent_id).toBe(agent_id);
       expect(apiMessageSchema.parse({ ...message, agent_id }).agent_id).toBe(agent_id);

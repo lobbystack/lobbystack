@@ -212,8 +212,12 @@ export function LiveOverviewSurface() {
                                       ) : null}
                                     </ItemActions>
                                   </ItemHeader>
-                                  {details.callbackPhone ? (
-                                    <ItemDescription>{details.callbackPhone}</ItemDescription>
+                                  {details.callbackPhone || details.callbackEmail ? (
+                                    <ItemDescription>
+                                      {details.callbackPhone}
+                                      {details.callbackPhone && details.callbackEmail ? " · " : null}
+                                      {details.callbackEmail ? <a className="relative" href={`mailto:${details.callbackEmail}`}>{details.callbackEmail}</a> : null}
+                                    </ItemDescription>
                                   ) : null}
                                   {appointmentRequest ? (
                                     <ItemDescription>{appointment ? t("home.actionRequired.appointment", { appointment: appointmentSummary(appointment, i18n.language, t) }) : t(cancelled ? "home.actionRequired.alreadyCancelled" : "home.actionRequired.noAppointment")}</ItemDescription>

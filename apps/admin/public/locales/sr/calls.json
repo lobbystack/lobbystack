@@ -53,12 +53,14 @@
     "completeFailed": "Zadatak povratnog poziva nije moguće označiti kao završen.",
     "fields": {
       "callback": "Povratni poziv",
+      "callbackEmail": "Imejl",
       "callbackWindow": "Željeno vreme povratnog poziva",
       "urgency": "Hitnost"
     },
     "fromCaller": "Govorna poruka od {{name}}",
     "unknownCaller": "nepoznati pozivalac",
     "field": "{{label}}: {{value}}",
+    "emailField": "{{label}}: <email>{{value}}</email>",
     "notSpecified": "Nije navedeno",
     "urgency": {
       "low": "Niska",

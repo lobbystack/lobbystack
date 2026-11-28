@@ -24,6 +24,9 @@ function scriptedTurn(body: ChatRequest): ScriptedTurn {
     if (lastResult.inboxItemId) return { kind: "text", text: "I've passed your request to the team." };
     return { kind: "text", text: "That didn't work." };
   }
+  // A message with only an email, as a website visitor with no phone leaves one.
+  const email = userText.match(/[\w.+-]+@[\w-]+\.[\w.]+/)?.[0];
+  if (email && /message/i.test(userText) && tools.has("takeMessage")) return { kind: "tool", name: "takeMessage", arguments: { message: "Wants a quote for three locations.", callerName: "Ada Lovelace", callbackEmail: email } };
   if (date && tools.has("findAvailability")) return { kind: "tool", name: "findAvailability", arguments: { serviceName: "Drain cleaning", date, preferredTime: "09:00" } };
   if (date && tools.has("requestAppointment")) return { kind: "tool", name: "requestAppointment", arguments: { serviceName: "Drain cleaning", preferredTime: `${date} morning`, callerName: "Sam Lee", callbackPhone: "+14165550100" } };
   return { kind: "text", text: french ? "Nous sommes ouverts en semaine." : "We are open weekdays." };

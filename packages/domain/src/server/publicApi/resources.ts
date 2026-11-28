@@ -406,7 +406,7 @@ export async function listAppointmentResources(tx: DatabaseTransaction, business
 
 // Messages the agent took for the team (voice follow-up inbox items).
 
-export type MessageMetadata = { callerName?: string; callbackPhone?: string; urgency?: string; callbackWindow?: string; channel?: string; message?: string };
+export type MessageMetadata = { callerName?: string; callbackPhone?: string; callbackEmail?: string; urgency?: string; callbackWindow?: string; channel?: string; message?: string };
 
 const messageExpired = sql<boolean>`(${inboxItems.contentRetentionStatus} = 'scrubbed' or coalesce(${inboxItems.contentExpiresAt} <= current_timestamp, false))`;
 
@@ -449,6 +449,7 @@ export function serializeMessage(row: MessageRow): ApiMessage {
     body: row.expired ? "[Expired by the retention policy]" : row.body,
     caller_name: text(metadata.callerName),
     callback_phone: text(metadata.callbackPhone),
+    callback_email: text(metadata.callbackEmail),
     urgency: urgency && urgencies.has(urgency) ? (urgency as ApiMessage["urgency"]) : null,
     callback_window: text(metadata.callbackWindow),
     channel: channel && messageChannels.has(channel) ? (channel as ApiMessage["channel"]) : null,

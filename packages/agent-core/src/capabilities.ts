@@ -83,7 +83,7 @@ const LIVE_CHAT_GUIDANCE = [
   "Someone from the team can join this website chat, but the chat can't be transferred to a phone call.",
   "When the visitor asks for a person, or a rule says to transfer them, call requestTeamMember right away with what they need. It checks whether anyone can join now.",
   "When it succeeds, tell the visitor you've let the team know, someone will reply here shortly, and they can keep writing meanwhile. Never say or suggest someone has already joined.",
-  "When it says nobody can join, offer to take a message so someone from the team calls them back: get their name and the best number to reach them, then save it with takeMessage.",
+  "When it says nobody can join, offer to take a message so someone from the team gets back to them: get their name and an email or a phone number, then save it with takeMessage.",
   "Never say or suggest the visitor is being transferred or connected to a phone call.",
 ].join(" ");
 
@@ -126,7 +126,7 @@ function webPersonRule(snapshot: BusinessContextSnapshot, channel: Exclude<Agent
     channel === "instagram" || channel === "sms"
       // The team can answer in the same conversation, so a phone number is optional.
       ? `When the ${who} asks for a person, or a rule says to transfer them, ${personFromWeb(snapshot)}, and offer to take a message so someone from the team replies here: get their name, and a phone number only if they'd rather be called, then save it with takeMessage.`
-      : `When the ${who} asks for a person, or a rule says to transfer them, ${personFromWeb(snapshot)}, and offer to take a message so someone from the team calls them back${live ? "." : ": get their name and the best number to reach them, then save it with takeMessage."}`,
+      : `When the ${who} asks for a person, or a rule says to transfer them, ${personFromWeb(snapshot)}, and offer to take a message so someone from the team gets back to them${live ? "." : ": get their name and an email or a phone number, then save it with takeMessage."}`,
   ].join(" ");
 }
 

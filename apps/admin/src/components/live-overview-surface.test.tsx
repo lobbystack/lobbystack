@@ -55,6 +55,17 @@ describe("dashboard voice follow-up parity", () => {
     expect(screen.getByText(i18n.t("common:channels.phoneCall"))).toBeTruthy();
     expect(screen.queryByText(/Urgency: high/)).toBeNull();
   });
+  // A website caller has no phone on record, so the email is how the team replies.
+  it("shows a callback email with a mail link, next to the phone", async () => {
+    await setup("en", "call-123", { actionRequired: [
+      { id: "email-only", kind: "voice_message", title: "Voice message from Ada", body: "Callback email: ada@example.com\n\nWants a quote.", callId: "call-123", createdAt: "2026-09-04T14:30:00Z" },
+      { id: "both", kind: "voice_message", title: "Voice message from Sam", body: "Callback: +14165550199\nCallback email: sam@example.com\n\nCall me.", callId: "call-456", createdAt: "2026-09-04T14:00:00Z" },
+    ] });
+    expect(screen.getByRole("link", { name: "ada@example.com" }).getAttribute("href")).toBe("mailto:ada@example.com");
+    expect(screen.getByRole("link", { name: "sam@example.com" }).getAttribute("href")).toBe("mailto:sam@example.com");
+    expect(screen.getByText(/\+14165550199/).textContent).toBe("+14165550199 · sam@example.com");
+    expect(screen.queryByText(/Callback email:/)).toBeNull();
+  });
   it("keeps a retained follow-up readable when its related call is absent", async () => {
     await setup("en", null);
     expect(screen.getAllByRole("link").map(link => link.getAttribute("href"))).toEqual(["/inbox", "/appointments?view=list"]);

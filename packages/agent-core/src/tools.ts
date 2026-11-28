@@ -187,6 +187,10 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
   // capabilities.ts decides which tools this conversation gets.
   const { tools: offeredTools, callerTextable } = agentCapabilities(snapshot, context);
   const offered = (name: ToolName) => offeredTools.includes(name);
+  // The team answers an Instagram or text message in the same thread, so it needs no other contact.
+  const inThread = (channel === "instagram" || channel === "sms") && Boolean(context.conversationId);
+  // A phone call's own number counts as the phone number.
+  const messageContact = "an email or a phone number";
   const withConsentOnFile = <T extends object>(result: T & { smsConsentOnFile?: SmsConsentOnFile }) => {
     const { smsConsentOnFile, ...rest } = result;
     return callerTextable && smsConsentOnFile ? { ...rest, smsConsentOnFile } : rest;
@@ -279,22 +283,26 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
     }),
 
     takeMessage: tool({
-      description: "Save a message for the team to follow up on: a callback request, a question you couldn't answer, or anything the caller wants passed on. Get their name and a callback number first.",
+      description: `Save a message for the team to follow up on: a callback request, a question you couldn't answer, or anything the caller wants passed on. It needs ${messageContact}. Save it as soon as the caller agrees and gives one, not at the end of the conversation.`,
       inputSchema: z.object({
         message: z.string().describe(`What the caller needs, summarized for staff. ${forTeam}`),
         callerName: z.string().optional(),
         callbackPhone: phone.optional(),
+        callbackEmail: z.email().optional().describe("The email the caller spelled and confirmed."),
         urgency: z.enum(["low", "normal", "urgent"]).optional(),
         callbackWindow: z.string().optional().describe("When the caller prefers to be called back, in their words."),
       }),
       execute: async (input) => {
         const callbackPhone = input.callbackPhone?.trim() || context.callerPhone;
+        const callbackEmail = input.callbackEmail?.trim();
+        if (!callbackPhone && !callbackEmail && !inThread) return { ok: false as const, reason: `Not saved: a message needs ${messageContact}. Ask the caller for one.` };
         return await takeMessageForStaff(domain, {
           businessId,
           ...agent,
           message: input.message,
           channel,
           ...(callbackPhone ? { callbackPhone } : {}),
+          ...(callbackEmail ? { callbackEmail } : {}),
           ...(input.callerName ? { callerName: input.callerName } : {}),
           ...(input.urgency ? { urgency: input.urgency } : {}),
           ...(input.callbackWindow ? { callbackWindow: input.callbackWindow } : {}),
