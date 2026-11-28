@@ -315,6 +315,13 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
   if (!offered("takeMessage")) delete tools.takeMessage;
 
   if (offered("findAvailability")) {
+    // A service a calendar event type books: the calendar decides its times and who takes it.
+    const serviceNamed = (name: string) => {
+      const key = name.trim().toLocaleLowerCase();
+      return snapshot.services.find((service) => service.name.trim().toLocaleLowerCase() === key || Object.values(service.localizedNames ?? {}).some((localized) => localized?.trim().toLocaleLowerCase() === key));
+    };
+    // A website caller has no phone on record, and a meeting link comes by email, so these bookings need one.
+    const onWebsite = channel === "web_voice" || channel === "web_chat";
     const employeeName = z.string().optional().describe("Only when the caller asked for a specific employee: that employee's name. Leave it out to book whoever is available first.");
     // The staff member a requested employee books under, or why they can't take this booking.
     const employeeFor = async (name: string | undefined, serviceName: string, day: string | undefined) => {
@@ -355,7 +362,7 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
         employeeName,
       }),
       execute: async ({ serviceName, date, preferredTime, employeeName: requested }) => {
-        const employee = await employeeFor(requested, serviceName, date);
+        const employee = serviceNamed(serviceName)?.calendarLinked ? { ok: true as const } : await employeeFor(requested, serviceName, date);
         if (!employee.ok) return employee;
         const [hour, minute] = (preferredTime ?? "").split(":").map(Number);
         const callerPhone = callerTextable ? context.callerPhone : undefined;
@@ -385,15 +392,19 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
         serviceName: z.string(),
         startsAt: z.string().describe("A startsAt value from findAvailability, or the accepted time as YYYY-MM-DDTHH:mm in the business's timezone."),
         contactName: z.string().optional().describe("The caller's name. Required to book."),
-        contactPhone: phone.optional().describe("Required when the caller's number isn't already known."),
+        contactPhone: phone.optional().describe(onWebsite ? "Only when the caller gives one." : "Required when the caller's number isn't already known."),
+        contactEmail: z.email().optional().describe("The email the caller spelled and confirmed. Required on a website conversation and for a service with a meeting link."),
         employeeName,
       }),
       execute: async (input) => {
         const contactPhone = input.contactPhone?.trim() || context.callerPhone;
+        const contactEmail = input.contactEmail?.trim();
         const contactName = input.contactName?.trim();
+        const service = serviceNamed(input.serviceName);
         if (!contactName) return { ok: false, reason: "Ask for the caller's name before booking." };
-        if (!contactPhone) return { ok: false, reason: "Ask for a phone number before booking." };
-        const employee = await employeeFor(input.employeeName, input.serviceName, DateTime.fromISO(input.startsAt, { zone: timezone }).toISODate() ?? undefined);
+        if (!contactEmail && (onWebsite || service?.meetingLink)) return { ok: false, reason: service?.meetingLink ? "Not booked: the meeting link comes by email. Ask for the caller's email, have them spell it, read it back and book once they confirm it." : "Not booked: the confirmation comes by email. Ask for the caller's email, have them spell it, read it back and book once they confirm it." };
+        if (!contactPhone && !contactEmail) return { ok: false, reason: "Ask for a phone number before booking." };
+        const employee = service?.calendarLinked ? { ok: true as const } : await employeeFor(input.employeeName, input.serviceName, DateTime.fromISO(input.startsAt, { zone: timezone }).toISODate() ?? undefined);
         if (!employee.ok) return employee;
         const start = startTime(input.startsAt);
         if (!start.ok) return start;
@@ -406,7 +417,8 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
             service: { name: input.serviceName },
             startsAt: start.startsAt,
             timezone,
-            contactPhone,
+            ...(contactPhone ? { contactPhone } : {}),
+            ...(contactEmail ? { contactEmail } : {}),
             contactName,
             channel,
             ...(context.callerPhone ? { callerPhone: context.callerPhone } : {}),
@@ -417,6 +429,8 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
           return { ok: false, reason: "The booking could not be completed." };
         }
         if (!booked.ok) return { ok: false, reason: booked.reason === "unknown_service" ? UNKNOWN_SERVICE : UNAVAILABLE_TOOL_MESSAGES[booked.reason] };
+        // The calendar emails its own confirmation and link to the caller's address.
+        if (contactEmail && service?.calendarLinked) booked = { ...booked, emailConfirmation: `The calendar emails the confirmation${service.meetingLink ? " and the meeting link" : ""} to ${contactEmail}.` } as typeof booked;
         // An answer about texts on this call covers only the number calling.
         return callerTextable && contactPhone !== context.callerPhone
           ? { ...booked, textConfirmation: "This booking is under another number than the one calling. The caller's answer about texts doesn't cover it, so don't say texts will come for it." }

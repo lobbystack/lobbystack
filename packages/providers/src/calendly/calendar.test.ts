@@ -15,7 +15,9 @@ const organization = `${api}/organizations/O1`;
 const eventTypeUri = `${api}/event_types/ET1`;
 const appointmentId = "6f1c3a52-9b3d-4f6e-8a51-2c0e7d9b1a44";
 const email = calendlyPlaceholderEmail(appointmentId, config.placeholderEmailDomain);
-const write = { accessToken: "access", calendarId: "ET1", appointmentId, title: "Haircut", startsAt: "2026-11-02T15:00:00.000Z", endsAt: "2026-11-02T15:30:00.000Z", timezone: "America/Toronto", attendee: { name: "Ada Lovelace", phone: "+15145550100", email: "ada@example.com" } };
+const write = { accessToken: "access", calendarId: "ET1", appointmentId, title: "Haircut", startsAt: "2026-11-02T15:00:00.000Z", endsAt: "2026-11-02T15:30:00.000Z", timezone: "America/Toronto", attendee: { name: "Ada Lovelace", phone: "+15145550100" } };
+// A caller who spelled and confirmed their email.
+const withEmail = { ...write, attendee: { ...write.attendee, email: "ada@example.com" } };
 const resource = (value: unknown, status = 200) => Response.json({ resource: value }, { status });
 const page = (collection: unknown[], next: string | null = null) => Response.json({ collection, pagination: { next_page_token: next } });
 const event = (id: string, start: string, end: string, extra: Record<string, unknown> = {}) => ({ uri: `${api}/scheduled_events/${id}`, status: "active", start_time: start, end_time: end, event_type: eventTypeUri, ...extra });
@@ -112,12 +114,12 @@ describe("account and event types", () => {
   it("marks an event type with a required choice question as read-only, so it can't be picked", async () => {
     const calls = routes(on("GET", "/event_types", () => page([
       eventType({ custom_questions: [{ name: "Notes", type: "text", position: 0, enabled: true, required: false }] }),
-      eventType({ uri: `${api}/event_types/ET2`, name: "Consult", duration: 45, locations: [{ kind: "zoom_conference" }], custom_questions: [{ name: "Which clinic?", type: "single_select", position: 0, enabled: true, required: true }, { name: "Off", type: "multi_select", enabled: false, required: true }] }),
+      eventType({ uri: `${api}/event_types/ET2`, name: "Consult", description_plain: "A first visit.", duration: 45, locations: [{ kind: "zoom_conference" }], custom_questions: [{ name: "Which clinic?", type: "single_select", position: 0, enabled: true, required: true }, { name: "Off", type: "multi_select", enabled: false, required: true }] }),
     ])));
     const provider = new CalendlyCalendarProvider(config);
     await expect(provider.listEventTypes({ accessToken: "access" })).resolves.toEqual([
-      { id: "ET1", title: "Haircut", lengthInMinutes: 30, blockingQuestions: [], detailsQuestion: true, videoOnly: false },
-      { id: "ET2", title: "Consult", lengthInMinutes: 45, blockingQuestions: ["Which clinic?"], detailsQuestion: false, videoOnly: true },
+      { id: "ET1", title: "Haircut", description: null, price: null, lengthInMinutes: 30, blockingQuestions: [], detailsQuestion: true, videoOnly: false },
+      { id: "ET2", title: "Consult", description: "A first visit.", price: null, lengthInMinutes: 45, blockingQuestions: ["Which clinic?"], detailsQuestion: false, videoOnly: true },
     ]);
     expect(calls.find((call) => call.url.pathname === "/event_types")!.url.searchParams.get("user")).toBe(user);
   });
@@ -184,9 +186,35 @@ describe("booking", () => {
       event_type: eventTypeUri, start_time: "2026-11-02T15:00:00Z",
       invitee: { name: "Ada Lovelace", email, timezone: "America/Toronto" },
       location: { kind: "outbound_call", location: "+15145550100" },
-      questions_and_answers: [{ question: "Anything else?", answer: "Booked by LobbyStack. Ada Lovelace, +15145550100, ada@example.com", position: 1 }, { question: "Mobile", answer: "+15145550100", position: 2 }],
+      questions_and_answers: [{ question: "Anything else?", answer: "Booked by LobbyStack. Ada Lovelace, +15145550100", position: 1 }, { question: "Mobile", answer: "+15145550100", position: 2 }],
     });
-    expect(JSON.stringify(sent.invitee)).not.toContain("ada@example.com");
+  });
+
+  // Calendly then emails the caller its own confirmation and the meeting link.
+  it("books the caller's confirmed email as the invitee", async () => {
+    const calls = routes(haircut, noEvents, on("POST", "/invitees", () => created("E2")));
+    await expect(new CalendlyCalendarProvider(config).upsertEvent(withEmail)).resolves.toEqual({ externalEventId: "E2" });
+    expect(body(calls.find((call) => call.url.pathname === "/invitees")!.init).invitee).toEqual({ name: "Ada Lovelace", email: "ada@example.com", timezone: "America/Toronto" });
+    expect(calls.find((call) => call.url.pathname === "/scheduled_events")!.url.searchParams.get("invitee_email")).toBe("ada@example.com");
+  });
+
+  it("with a real email, leaves the person's other bookings alone", async () => {
+    const calls = routes(haircut, on("GET", "/scheduled_events", () => page([event("OTHER", "2026-11-09T15:00:00.000Z", "2026-11-09T15:30:00.000Z")])), on("POST", "/invitees", () => created("E2")));
+    await expect(new CalendlyCalendarProvider(config).upsertEvent(withEmail)).resolves.toEqual({ externalEventId: "E2" });
+    expect(posted(calls)).toEqual(["/invitees"]);
+  });
+
+  it("lists an event type's open start times a week at a time, from just after now", async () => {
+    vi.useFakeTimers({ now: new Date("2026-11-01T12:00:00.000Z"), toFake: ["Date"] });
+    try {
+      const calls = routes(on("GET", "/event_type_available_times", (url) => page(url.searchParams.get("start_time")!.startsWith("2026-11-01") ? [{ status: "available", start_time: "2026-11-02T15:00:00Z" }, { status: "unavailable", start_time: "2026-11-02T16:00:00Z" }] : [{ status: "available", start_time: "2026-11-09T15:00:00Z" }])));
+      await expect(new CalendlyCalendarProvider(config).listSlots({ accessToken: "access", eventTypeId: "ET1", startsAt: "2026-11-01T00:00:00.000Z", endsAt: "2026-11-11T00:00:00.000Z" })).resolves.toEqual(["2026-11-02T15:00:00.000Z", "2026-11-09T15:00:00.000Z"]);
+      expect(calls).toHaveLength(2);
+      expect(calls[0]!.url.searchParams.get("event_type")).toBe(eventTypeUri);
+      expect(Date.parse(calls[0]!.url.searchParams.get("start_time")!)).toBeGreaterThan(Date.parse("2026-11-01T12:00:00.000Z"));
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it.each([

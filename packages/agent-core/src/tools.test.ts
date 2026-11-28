@@ -241,7 +241,7 @@ describe("bookAppointment", () => {
   it("never treats a typed or spoken number as the call's own", async () => {
     const run = (channel: AgentChannel, callId?: string) => {
       const tools = createAgentTools({ domain: { db: {} as never }, channel, ...(callId ? { callId } : {}), snapshot: demoSnapshot });
-      return (tools.bookAppointment!.execute! as (input: object, options: object) => Promise<unknown>)({ serviceName: "General Checkup", startsAt: "2026-10-06T10:00", contactName: "Milan", contactPhone: "+14165550199", smsConsent: "not_asked" }, { toolCallId: "1", messages: [] });
+      return (tools.bookAppointment!.execute! as (input: object, options: object) => Promise<unknown>)({ serviceName: "General Checkup", startsAt: "2026-10-06T10:00", contactName: "Milan", contactPhone: "+14165550199", contactEmail: "milan@example.com", smsConsent: "not_asked" }, { toolCallId: "1", messages: [] });
     };
     await run("web_chat");
     expect(vi.mocked(bookForCaller).mock.lastCall?.[1]).not.toHaveProperty("callerPhone");
@@ -249,6 +249,41 @@ describe("bookAppointment", () => {
     await run("web_voice", "call_1");
     expect(vi.mocked(bookForCaller).mock.lastCall?.[1]).toMatchObject({ callId: "call_1", contactPhone: "+14165550199" });
     expect(vi.mocked(bookForCaller).mock.lastCall?.[1]).not.toHaveProperty("callerPhone");
+  });
+
+  // A website caller has no phone on record, and a meeting link comes by email.
+  describe("with a calendar event type", () => {
+    const linkedSnapshot = { ...demoSnapshot, services: [...demoSnapshot.services, { id: "svc-demo", name: "Product demo", durationMinutes: 30, calendarLinked: true as const, meetingLink: true as const }] };
+    const bookWith = (channel: AgentChannel, input: Record<string, unknown>, callerPhone?: string) => {
+      vi.mocked(bookForCaller).mockClear();
+      const tools = createAgentTools({ domain: { db: {} as never }, channel, snapshot: linkedSnapshot, ...(callerPhone ? { callerPhone } : {}) });
+      return (tools.bookAppointment!.execute! as (input: object, options: object) => Promise<Record<string, unknown>>)({ startsAt: "2026-10-06T10:00", contactName: "Ada", ...input }, { toolCallId: "1", messages: [] });
+    };
+
+    it("needs an email on a website conversation, and books with only an email", async () => {
+      for (const channel of ["web_voice", "web_chat"] as const) {
+        await expect(bookWith(channel, { serviceName: "General Checkup" })).resolves.toMatchObject({ ok: false, reason: expect.stringContaining("Ask for the caller's email, have them spell it") });
+        expect(bookForCaller).not.toHaveBeenCalled();
+        await expect(bookWith(channel, { serviceName: "General Checkup", contactEmail: "ada@example.com" })).resolves.toMatchObject({ ok: true });
+        expect(vi.mocked(bookForCaller).mock.lastCall?.[1]).toMatchObject({ contactEmail: "ada@example.com" });
+        expect(vi.mocked(bookForCaller).mock.lastCall?.[1]).not.toHaveProperty("contactPhone");
+      }
+    });
+
+    it("needs an email for a service with a meeting link, even on a phone call, and says the calendar sends it", async () => {
+      await expect(bookWith("voice", { serviceName: "product demo" }, "+14165550100")).resolves.toMatchObject({ ok: false, reason: expect.stringContaining("meeting link comes by email") });
+      await expect(bookWith("voice", { serviceName: "Product demo", contactEmail: "ada@example.com" }, "+14165550100")).resolves.toMatchObject({ ok: true, emailConfirmation: "The calendar emails the confirmation and the meeting link to ada@example.com." });
+      expect(vi.mocked(bookForCaller).mock.lastCall?.[1]).toMatchObject({ contactPhone: "+14165550100", contactEmail: "ada@example.com" });
+      // A phone call booking an ordinary service still needs no email.
+      await expect(bookWith("voice", { serviceName: "General Checkup" }, "+14165550100")).resolves.toMatchObject({ ok: true });
+    });
+
+    it("ignores an employee for a service the calendar staffs", async () => {
+      vi.mocked(resolveEmployee).mockClear();
+      await expect(bookWith("voice", { serviceName: "Product demo", contactEmail: "ada@example.com", employeeName: "Ana" }, "+14165550100")).resolves.toMatchObject({ ok: true });
+      expect(resolveEmployee).not.toHaveBeenCalled();
+      expect(vi.mocked(bookForCaller).mock.lastCall?.[1]).not.toHaveProperty("preferredStaffId");
+    });
   });
 
   it("says the booking couldn't be completed when it fails unexpectedly", async () => {

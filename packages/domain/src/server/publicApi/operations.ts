@@ -1756,6 +1756,11 @@ export async function updateServiceForApi(context: DomainContext, caller: ApiCal
     // "no key update" still lets bookings that reference the service check their foreign key meanwhile.
     const [current] = await tx.select().from(services).where(and(eq(services.businessId, caller.businessId), eq(services.id, serviceId), isNull(services.deletedAt))).limit(1).for("no key update");
     if (!current) throw notFound("Service");
+    // The event type sets these on a linked service, and the next sync would undo a change.
+    if (current.syncSource === "calendar") {
+      const synced = ([["name", input.name, current.name], ["description", input.description, current.description], ["duration_minutes", input.duration_minutes, current.durationMinutes]] as const).filter(([, wanted, now]) => wanted !== undefined && wanted !== now).map(([field]) => field);
+      if (synced.length) throw new PublicApiError(422, "invalid_request", "The calendar event type sets this service's name, description and length. Change them in the calendar.", synced.map((path) => ({ path, message: "Set by the calendar event type." })));
+    }
     const changes = {
       ...(input.name !== undefined && input.name !== current.name ? { name: input.name } : {}),
       ...(input.slug !== undefined && input.slug !== current.slug ? { slug: input.slug } : {}),

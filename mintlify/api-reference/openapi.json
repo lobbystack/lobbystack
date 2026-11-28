@@ -17539,6 +17539,21 @@
             },
             "description": "The staff members who take this service. Empty means every active staff member does."
           },
+          "calendar_event_type_id": {
+            "description": "The Cal.com or Calendly event type the service follows, or null. Read-only.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sync_source": {
+            "type": "string",
+            "enum": [
+              "calendar",
+              "manual"
+            ],
+            "description": "calendar: the event type sets the name, length and description, its open times and who takes it, so changing those fields is a 422. manual: set here and in the dashboard. Read-only."
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -17558,6 +17573,8 @@
           "duration_minutes",
           "active",
           "staff_ids",
+          "calendar_event_type_id",
+          "sync_source",
           "created_at",
           "updated_at"
         ],

@@ -138,8 +138,8 @@ export async function loadBusinessResource(tx: DatabaseTransaction, businessId: 
   };
 }
 
-export function serializeService(row: Pick<typeof services.$inferSelect, "id" | "name" | "slug" | "description" | "durationMinutes" | "active" | "createdAt" | "updatedAt">, staffIds: string[]): ApiService {
-  return { id: row.id, name: row.name, slug: row.slug, description: row.description, duration_minutes: row.durationMinutes, active: row.active, staff_ids: staffIds, created_at: iso(row.createdAt), updated_at: iso(row.updatedAt) };
+export function serializeService(row: Pick<typeof services.$inferSelect, "id" | "name" | "slug" | "description" | "durationMinutes" | "active" | "createdAt" | "updatedAt"> & Partial<Pick<typeof services.$inferSelect, "calendarEventTypeId" | "syncSource">>, staffIds: string[]): ApiService {
+  return { id: row.id, name: row.name, slug: row.slug, description: row.description, duration_minutes: row.durationMinutes, active: row.active, staff_ids: staffIds, calendar_event_type_id: row.syncSource === "calendar" ? row.calendarEventTypeId ?? null : null, sync_source: row.syncSource === "calendar" ? "calendar" : "manual", created_at: iso(row.createdAt), updated_at: iso(row.updatedAt) };
 }
 
 async function serviceStaffIds(tx: DatabaseTransaction, businessId: string, serviceIds: string[]): Promise<Map<string, string[]>> {

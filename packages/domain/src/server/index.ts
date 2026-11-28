@@ -18,6 +18,7 @@ export * from "./operatorBookings";
 export * from "./businessHours";
 export * from "./businessProfile";
 export * from "./calendar";
+export * from "./calendarEventTypes";
 export * from "./catalog";
 export * from "./compliance";
 export * from "./contacts";

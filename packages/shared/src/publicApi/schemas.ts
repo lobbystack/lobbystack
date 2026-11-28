@@ -581,6 +581,8 @@ export const apiServiceSchema = z.object({
   duration_minutes: z.number().int(),
   active: z.boolean().describe("Only active services can be booked. GET /services lists the others only with include_inactive=true."),
   staff_ids: z.array(id).describe("The staff members who take this service. Empty means every active staff member does."),
+  calendar_event_type_id: z.string().nullable().describe("The Cal.com or Calendly event type the service follows, or null. Read-only."),
+  sync_source: z.enum(["calendar", "manual"]).describe("calendar: the event type sets the name, length and description, its open times and who takes it, so changing those fields is a 422. manual: set here and in the dashboard. Read-only."),
   created_at: timestamp,
   updated_at: timestamp,
 });

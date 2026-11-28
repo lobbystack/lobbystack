@@ -1,14 +1,14 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, asc, eq, isNull, ne, or, sql } from "drizzle-orm";
 import { appointments, calendarConnections, contacts, services, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
-import { CALENDAR_SYNC_HORIZON_MS, followCalendarBookingChanges, followCalendarVideoLinks, forgetRetiredCalendarWebhook, getRetiredCalendarConnection, isBookingCalendarProvider, markCalendarConnectionSync, pickCalendarWriter, queueUnsyncedAppointmentSyncs, recordProductEvent, registerCalendarWebhookOnce, resolveCalendarAccessToken, updateAppointmentSyncState, updateAppointmentSyncStateInTransaction, upsertBusyBlocks, type DomainContext } from "@lobbystack/domain";
+import { CALENDAR_SYNC_HORIZON_MS, LINKED_SLOTS_HORIZON_MS, saveLinkedServiceSlots, syncCalendarEventTypes, followCalendarBookingChanges, followCalendarVideoLinks, forgetRetiredCalendarWebhook, getRetiredCalendarConnection, isBookingCalendarProvider, markCalendarConnectionSync, pickCalendarWriter, queueUnsyncedAppointmentSyncs, recordProductEvent, registerCalendarWebhookOnce, resolveCalendarAccessToken, updateAppointmentSyncState, updateAppointmentSyncStateInTransaction, upsertBusyBlocks, type DomainContext } from "@lobbystack/domain";
 import { getPostHogDistinctIdForBusinessSystem } from "@lobbystack/telemetry";
 import { redactOtelExceptionText } from "@lobbystack/telemetry/node";
 import { calendarProviderLabel, type CalendarBookingChanges, type CalendarProvider } from "@lobbystack/providers/calendar";
 import { CALENDAR_RECONNECT_ERROR } from "@lobbystack/shared";
 import type { JobResult } from "./handlers";
 
-export type CalendarOperations = Pick<CalendarProvider, "getBusyBlocks" | "upsertEvent" | "deleteEvent" | "refreshAccessToken"> & {
+export type CalendarOperations = Pick<CalendarProvider, "getBusyBlocks" | "upsertEvent" | "deleteEvent" | "refreshAccessToken" | "listEventTypes" | "listSlots"> & {
   /** A provider that pushes changes, as Cal.com and Calendly do, registers a webhook for each connection. */
   registerWebhook?: (input: { accessToken: string; subscriberUrl: string; secret: string }) => Promise<{ webhookId: string }>;
   deleteWebhook?: (input: { accessToken: string; webhookId: string }) => Promise<void>;
@@ -43,18 +43,25 @@ export async function syncAppointmentCalendar(dependencies: Dependencies, input:
   if (!appointmentId) return { status: "skipped", entityId: appointmentId };
   // FOR SHARE makes a calendar switch wait for an event write already running, so its release comes after it.
   // Every connection covering the staff member is read and locked; pickCalendarWriter chooses the one that gets the appointment.
-  const load = async (tx: DatabaseTransaction) => pickCalendarWriter(await tx.select({
-    id: appointments.id, status: appointments.status, startsAt: appointments.startsAt, endsAt: appointments.endsAt,
-    timezone: appointments.timezone, externalEventId: appointments.calendarExternalId, serviceName: services.name,
-    contactName: contacts.name, contactPhone: contacts.phone, contactEmail: contacts.email,
-    connectionId: calendarConnections.id, calendarId: calendarConnections.selectedCalendarId, connectionStatus: calendarConnections.status,
-    provider: calendarConnections.provider, staffId: calendarConnections.staffId,
-  }).from(appointments)
-    .innerJoin(services, and(eq(services.id, appointments.serviceId), eq(services.businessId, businessId)))
-    .leftJoin(contacts, and(eq(contacts.id, appointments.contactId), eq(contacts.businessId, businessId)))
-    .innerJoin(calendarConnections, and(eq(calendarConnections.businessId, businessId), ne(calendarConnections.status, "disconnected"), or(isNull(calendarConnections.staffId), eq(calendarConnections.staffId, appointments.staffId))))
-    .where(and(eq(appointments.id, appointmentId), eq(appointments.businessId, businessId)))
-    .orderBy(asc(calendarConnections.id)).for("share", { of: calendarConnections }), (row) => ({ id: row.connectionId, provider: row.provider, staffId: row.staffId, selectedCalendarId: row.calendarId }));
+  // A service linked to an event type goes to that event type, on its own connection.
+  const load = async (tx: DatabaseTransaction) => {
+    const rows = await tx.select({
+      id: appointments.id, status: appointments.status, startsAt: appointments.startsAt, endsAt: appointments.endsAt,
+      timezone: appointments.timezone, externalEventId: appointments.calendarExternalId, serviceName: services.name,
+      contactName: contacts.name, contactPhone: contacts.phone, contactEmail: contacts.email,
+      connectionId: calendarConnections.id, calendarId: calendarConnections.selectedCalendarId, connectionStatus: calendarConnections.status,
+      provider: calendarConnections.provider, staffId: calendarConnections.staffId,
+      linkedConnectionId: services.calendarConnectionId, linkedEventTypeId: services.calendarEventTypeId,
+    }).from(appointments)
+      .innerJoin(services, and(eq(services.id, appointments.serviceId), eq(services.businessId, businessId)))
+      .leftJoin(contacts, and(eq(contacts.id, appointments.contactId), eq(contacts.businessId, businessId)))
+      .innerJoin(calendarConnections, and(eq(calendarConnections.businessId, businessId), ne(calendarConnections.status, "disconnected"), or(isNull(calendarConnections.staffId), eq(calendarConnections.staffId, appointments.staffId), eq(calendarConnections.id, services.calendarConnectionId))))
+      .where(and(eq(appointments.id, appointmentId), eq(appointments.businessId, businessId)))
+      .orderBy(asc(calendarConnections.id)).for("share", { of: calendarConnections });
+    const linked = rows.find((row) => row.linkedEventTypeId && row.connectionId === row.linkedConnectionId);
+    if (linked) return { ...linked, calendarId: linked.linkedEventTypeId };
+    return pickCalendarWriter(rows.filter((row) => row.connectionId !== row.linkedConnectionId || !row.linkedEventTypeId), (row) => ({ id: row.connectionId, provider: row.provider, staffId: row.staffId, selectedCalendarId: row.calendarId }));
+  };
   const initial = await withBusinessTransaction(dependencies.domain.db, { businessId, actorType: "worker" }, load);
   if (!initial?.calendarId) {
     await updateAppointmentSyncState(dependencies.domain, { businessId, appointmentId, state: "not_required" });
@@ -146,20 +153,25 @@ export async function reconcileBusinessCalendar(dependencies: Dependencies, busi
   let failures = 0;
   let retryAfterMs = 0;
   for (const connection of connections) {
-    // Connecting OAuth does not authorize writes to the implicit primary calendar.
-    if (!connection.calendarId) continue;
     const provider = dependencies.calendars[connection.provider];
     if (!provider) continue;
+    // Connecting OAuth does not authorize writes to the implicit primary calendar. A booking provider's
+    // event types still become services, which book without a calendar picked.
+    if (!connection.calendarId && !provider.listEventTypes) continue;
     try {
       const token = await accessToken(dependencies, businessId, connection.id, provider, connection.status === "error");
       // A push provider's busy time is only as fresh as its webhook, so the connection fails until one is registered.
       if (provider.registerWebhook && !connection.webhookId) await registerWebhook(dependencies, provider, { businessId, connectionId: connection.id, providerName: connection.provider, accessToken: token });
       const startsAt = new Date();
       const endsAt = new Date(startsAt.getTime() + CALENDAR_SYNC_HORIZON_MS);
-      const blocks = await provider.getBusyBlocks({ accessToken: token, calendarId: connection.calendarId, startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString() });
-      await upsertBusyBlocks(dependencies.domain, { businessId, connectionId: connection.id, calendarId: connection.calendarId, syncStartedAt: startsAt, blocks: blocks.map((block) => ({ ...block, ...(connection.staffId ? { staffId: connection.staffId } : {}) })) });
-      if (provider.getBookingChanges) {
-        const changes = await provider.getBookingChanges({ accessToken: token, calendarId: connection.calendarId, startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString() });
+      const linked = provider.listEventTypes ? await syncEventTypes(dependencies, provider, { businessId, connectionId: connection.id, accessToken: token, startsAt }) : [];
+      if (connection.calendarId) {
+        const blocks = await provider.getBusyBlocks({ accessToken: token, calendarId: connection.calendarId, startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString() });
+        await upsertBusyBlocks(dependencies.domain, { businessId, connectionId: connection.id, calendarId: connection.calendarId, syncStartedAt: startsAt, blocks: blocks.map((block) => ({ ...block, ...(connection.staffId ? { staffId: connection.staffId } : {}) })) });
+      }
+      if (provider.getBookingChanges && (connection.calendarId || linked.length)) {
+        // Linked services book on several event types, so the changes come from all of them.
+        const changes = await provider.getBookingChanges({ accessToken: token, ...(connection.calendarId && !linked.length ? { calendarId: connection.calendarId } : {}), startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString() });
         await followCalendarBookingChanges(dependencies.domain, { businessId, provider: calendarProviderLabel(connection.provider), changes });
         if (changes.videoLinks?.length) await followCalendarVideoLinks(dependencies.domain, { businessId, links: changes.videoLinks });
       }
@@ -184,6 +196,21 @@ export async function reconcileBusinessCalendar(dependencies: Dependencies, busi
   if (failures) throw new Error(`Calendar synchronization failed for ${failures} connection(s).`);
   if (retryAfterMs) return { status: "deferred", entityId: businessId, retryAt: new Date(Date.now() + retryAfterMs) };
   return { status: synced ? "completed" : "skipped", entityId: `${businessId}:${synced}` };
+}
+
+/**
+ * Brings the connection's event types in as linked services and copies each
+ * one's open start times for the next two weeks. Returns the linked services.
+ */
+async function syncEventTypes(dependencies: Dependencies, provider: CalendarOperations, input: { businessId: string; connectionId: string; accessToken: string; startsAt: Date }): Promise<Array<{ serviceId: string; eventTypeId: string }>> {
+  const eventTypes = await provider.listEventTypes!({ accessToken: input.accessToken });
+  const { linked } = await syncCalendarEventTypes(dependencies.domain, { businessId: input.businessId, connectionId: input.connectionId, eventTypes });
+  if (!provider.listSlots || !linked.length) return linked;
+  const endsAt = new Date(input.startsAt.getTime() + LINKED_SLOTS_HORIZON_MS);
+  const slots: Array<{ serviceId: string; starts: string[] }> = [];
+  for (const link of linked) slots.push({ serviceId: link.serviceId, starts: await provider.listSlots({ accessToken: input.accessToken, eventTypeId: link.eventTypeId, startsAt: input.startsAt.toISOString(), endsAt: endsAt.toISOString() }) });
+  await saveLinkedServiceSlots(dependencies.domain, { businessId: input.businessId, slots, syncedAt: input.startsAt });
+  return linked;
 }
 
 async function registerWebhook(dependencies: Dependencies, provider: CalendarOperations, input: { businessId: string; connectionId: string; providerName: string; accessToken: string }): Promise<void> {

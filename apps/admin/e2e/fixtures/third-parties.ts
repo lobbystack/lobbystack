@@ -54,6 +54,8 @@ export type ThirdParties = {
     tokenExchanges: Array<{ pkceMatched: boolean }>;
     webhooks: Array<{ url: string; events: string[] }>;
     bookings: Booking[];
+    /** The start times the event type offers, as ISO instants. */
+    slots: string[];
   };
   /** What the worker and admin asked Polar: checkouts it made, usage it reported, subscriptions it changed. */
   polar: { checkouts: Array<Record<string, unknown>>; events: Array<Record<string, unknown>>; subscriptionChanges: Array<{ id: string; body: Record<string, unknown> }> };
@@ -72,7 +74,7 @@ export async function startThirdParties(): Promise<ThirdParties> {
   const numbers = new Map<string, Number>();
   const codes = new Map<string, { challenge: string }>();
   const tokens = new Set<string>();
-  const calendly: ThirdParties["calendly"] = { plan: "paid", bookingRefusal: null, authorizations: [], tokenExchanges: [], webhooks: [], bookings: [] };
+  const calendly: ThirdParties["calendly"] = { plan: "paid", bookingRefusal: null, authorizations: [], tokenExchanges: [], webhooks: [], bookings: [], slots: [] };
   const calls: CarrierCall[] = [];
   const offered: string[] = [];
   const firecrawl: ThirdParties["firecrawl"] = { rateLimitedStarts: 0, starts: [] };
@@ -167,6 +169,12 @@ export async function startThirdParties(): Promise<ThirdParties> {
     if (path === "/event_types") return send(response, 200, { collection: [eventType], pagination: {} });
     if (path === `/event_types/${CALENDLY_EVENT_TYPE.id}`) return send(response, 200, { resource: eventType });
     if (path === "/user_busy_times") return send(response, 200, { collection: [] });
+    if (path === "/event_type_available_times") {
+      const from = Date.parse(url.searchParams.get("start_time") ?? "");
+      const to = Date.parse(url.searchParams.get("end_time") ?? "");
+      const open = calendly.slots.filter((slot) => Date.parse(slot) >= from && Date.parse(slot) < to && !calendly.bookings.some((booking) => Date.parse(booking.start_time) === Date.parse(slot)));
+      return send(response, 200, { collection: open.map((start_time) => ({ status: "available", start_time, invitees_remaining: 1 })) });
+    }
     if (path === "/scheduled_events") {
       const email = url.searchParams.get("invitee_email");
       const rows = url.searchParams.get("status") === "canceled" ? [] : calendly.bookings.filter((booking) => booking.email === email);

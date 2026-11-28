@@ -8,6 +8,7 @@ import { appointments, auditLogs, calendarBusyBlocks, calendarConnections, enque
 import { requireBusinessAdmin, requireBusinessMembership } from "../authz";
 import { isBookingCalendarProvider, pickCalendarWriter } from "../calendarWriter";
 import { postBusinessNotificationInTransaction, resolveBusinessNotificationsInTransaction } from "./businessNotifications";
+import { unlinkConnectionServicesInTransaction } from "./calendarEventTypes";
 import type { DomainContext } from "./context";
 import { queueOperatorAlertInTransaction, saveAppointmentVideoUrlInTransaction } from "./notifications";
 import { recordProductEventBestEffort } from "./productEvents";
@@ -241,6 +242,7 @@ export async function disconnectCalendarInTransaction(tx: DatabaseTransaction, i
   // its Cal.com bookings are cancelled by the retirement job, with the tokens kept for that.
   if (disconnected) await finishRetirement(tx, input.businessId, retired, await releaseMovedAppointments(tx, input.businessId, writers));
   await tx.delete(calendarBusyBlocks).where(and(eq(calendarBusyBlocks.connectionId, input.connectionId), eq(calendarBusyBlocks.businessId, input.businessId)));
+  await unlinkConnectionServicesInTransaction(tx, input);
   return disconnected ? { provider: disconnected.provider } : null;
 }
 

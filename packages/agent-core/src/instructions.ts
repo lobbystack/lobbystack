@@ -3,7 +3,7 @@ import { countKnowledgeTokens } from "@lobbystack/domain";
 import { DateTime } from "luxon";
 
 import { businessProfile, describeClosure, describeServices, serviceFacts, upcomingClosures, weeklyHours } from "./businessFacts";
-import { agentCapabilities, type Conversation } from "./capabilities";
+import { agentCapabilities, calendarServices, type Conversation } from "./capabilities";
 import type { AgentChannel } from "./tools";
 
 // The snapshot's rules in priority order: those for every channel, or with a
@@ -236,7 +236,7 @@ function liveBusinessFacts(snapshot: BusinessContextSnapshot, channel: Extract<A
     employees.length
       ? [
         `${employeesHeading}${employeeRoster(snapshot, employees)}. Answer questions about the employees listed yourself, without delegating.`,
-        normalizeBookingMode(snapshot.bookingMode) !== "off" ? "When a caller wants an appointment, ask whether they'd like a specific employee before you delegate, unless they already said, and pass their answer along. With no preference, whoever is available first gets the appointment." : "",
+        normalizeBookingMode(snapshot.bookingMode) !== "off" ? `When a caller wants an appointment, ask whether they'd like a specific employee before you delegate, unless they already said${calendarServices(snapshot).linked.length ? ` or it's for ${calendarServices(snapshot).linked.join(", ")}, which the business's calendar staffs` : ""}, and pass their answer along. With no preference, whoever is available first gets the appointment.` : "",
       ].filter(Boolean).join(" ")
       : "",
     topics.length ? `Topics the backend can look up in the business's documents and website (titles only; delegate questions about them):\n${topics.join("\n")}` : "",

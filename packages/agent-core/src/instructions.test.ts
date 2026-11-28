@@ -795,3 +795,28 @@ describe("claimed actions and messages", () => {
     for (const channel of ["voice", "web_voice"] as const) expect(buildLiveInstructions(demoSnapshot, channel, callStart)).toContain(spelling);
   });
 });
+
+// Cal.com and Calendly event types decide their own times and hosts, and send their own confirmation.
+describe("services a calendar event type books", () => {
+  const employees = [{ name: "Ana", services: ["General Checkup", "Product demo"] }];
+  const snapshot = { ...demoSnapshot, bookingMode: "instant" as const, employees, services: [...demoSnapshot.services, { id: "svc-demo", name: "Product demo", durationMinutes: 30, calendarLinked: true as const, meetingLink: true as const }] };
+
+  it("skips the employee question for them, in the backend and GPT-Live", () => {
+    expect(buildAgentInstructions(snapshot, { channel: "voice", callerPhone: "+14165550100" })).toContain("The business's calendar decides the open times and who takes Product demo: don't ask about an employee for them, and leave employeeName out.");
+    expect(buildLiveInstructions(snapshot, "voice", callStart)).toContain("unless they already said or it's for Product demo, which the business's calendar staffs");
+    expect(buildLiveInstructions(demoSnapshot, "voice", callStart)).not.toContain("which the business's calendar staffs");
+  });
+
+  it("asks for an email before booking a service with a meeting link on a phone call", () => {
+    expect(buildAgentInstructions(snapshot, { channel: "voice", callerPhone: "+14165550100" })).toContain("Product demo meets online, and the calendar emails the meeting link: before booking, ask for the caller's email, have them spell it and read it back, then pass it as contactEmail.");
+    expect(buildAgentInstructions(demoSnapshot, { channel: "voice", callerPhone: "+14165550100" })).not.toContain("meeting link");
+  });
+
+  it("asks a website caller for an email to book, not a phone number", () => {
+    for (const channel of ["web_voice", "web_chat"] as const) {
+      const instructions = buildAgentInstructions({ ...demoSnapshot, bookingMode: "instant" }, { channel });
+      expect(instructions).toContain("On this website conversation, a booking needs the caller's email, not a phone number");
+    }
+    expect(buildAgentInstructions({ ...demoSnapshot, bookingMode: "instant" }, { channel: "voice", callerPhone: "+14165550100" })).not.toContain("On this website conversation");
+  });
+});

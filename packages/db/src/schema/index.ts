@@ -600,10 +600,21 @@ export const services = pgTable(
     discountPercent: numeric("discount_percent", { precision: 5, scale: 2, mode: "number" }).default(0).notNull(),
     active: boolean("active").default(true).notNull(),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    // A Cal.com or Calendly event type the service follows (migration 0221): its
+    // name, length, description and price, and its open times, which the
+    // reconcile job copies into calendarSlots. "manual" services keep LobbyStack's availability.
+    calendarConnectionId: uuid("calendar_connection_id").references((): AnyPgColumn => calendarConnections.id, { onDelete: "set null" }),
+    calendarEventTypeId: text("calendar_event_type_id"),
+    syncSource: varchar("sync_source", { length: 16 }).$type<"manual" | "calendar">().default("manual").notNull(),
+    /** The event type meets by video or a link, so the caller needs the link the provider emails. */
+    meetingLink: boolean("meeting_link").default(false).notNull(),
+    /** The event type's open start times, as ISO instants, from the last reconcile. */
+    calendarSlots: jsonb("calendar_slots").$type<string[]>(),
+    calendarSlotsSyncedAt: timestamp("calendar_slots_synced_at", { withTimezone: true }),
     ...legacyId,
     ...timestamps,
   },
-  (table) => [uniqueIndex("services_business_slug_live_unique").on(table.businessId, table.slug).where(sql`${table.deletedAt} is null`), index("services_business_idx").on(table.businessId)],
+  (table) => [uniqueIndex("services_business_slug_live_unique").on(table.businessId, table.slug).where(sql`${table.deletedAt} is null`), index("services_business_idx").on(table.businessId), uniqueIndex("services_calendar_event_type_unique").on(table.businessId, table.calendarConnectionId, table.calendarEventTypeId).where(sql`${table.calendarEventTypeId} is not null and ${table.deletedAt} is null`)],
 );
 
 export const staffServiceAssignments = pgTable(

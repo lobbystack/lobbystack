@@ -26,6 +26,21 @@ export async function findOrCreateContactByPhone(tx: DatabaseTransaction, input:
   return { contact: raced, created: false };
 }
 
+/**
+ * The contact with this email, in any case, or a new one. For someone who
+ * books with an email and no phone, such as a website caller. Contacts may
+ * share an email, so the oldest one wins.
+ */
+export async function findOrCreateContactByEmail(tx: DatabaseTransaction, input: { businessId: string; email: string; name?: string | undefined }) {
+  const email = input.email.trim();
+  const columns = { id: contacts.id, smsConsentStatus: contacts.smsConsentStatus, operatorBlockedAt: contacts.operatorBlockedAt };
+  const [found] = await tx.select(columns).from(contacts).where(and(eq(contacts.businessId, input.businessId), sql`lower(${contacts.email}) = lower(${email})`)).orderBy(asc(contacts.createdAt)).limit(1);
+  if (found) return { contact: found, created: false };
+  const [inserted] = await tx.insert(contacts).values({ businessId: input.businessId, email, name: input.name }).returning(columns);
+  if (!inserted) throw new Error("Contact could not be created.");
+  return { contact: inserted, created: true };
+}
+
 /** Another contact already has this phone number. `contactId` is that contact, when known. */
 export class ContactPhoneTakenError extends Error {
   readonly status = 409;

@@ -82,10 +82,10 @@ export async function findOpenings(
  * caller's booking: a typed or spoken one would let anyone learn whose
  * appointment a time holds. Without it, only this call's own booking counts.
  */
-async function earlierBooking(tx: DatabaseTransaction, input: { businessId: string; startsAt: string; contactPhone: string; callerPhone?: string; callId?: string }, service: { id: string; name: string }): Promise<{ appointmentId?: string } | undefined> {
+async function earlierBooking(tx: DatabaseTransaction, input: { businessId: string; startsAt: string; contactPhone?: string; callerPhone?: string; callId?: string }, service: { id: string; name: string }): Promise<{ appointmentId?: string } | undefined> {
   const startsAt = new Date(input.startsAt);
   if (Number.isNaN(startsAt.getTime())) return undefined;
-  if (input.callerPhone && input.contactPhone === input.callerPhone) {
+  if (input.callerPhone && input.contactPhone && input.contactPhone === input.callerPhone) {
     const [row] = await tx.select({ id: appointments.id }).from(appointments).innerJoin(contacts, eq(appointments.contactId, contacts.id))
       .where(and(eq(appointments.businessId, input.businessId), eq(appointments.serviceId, service.id), eq(appointments.startsAt, startsAt), eq(appointments.status, "confirmed"), eq(contacts.phone, input.contactPhone))).limit(1);
     return row ? { appointmentId: row.id } : undefined;
@@ -105,7 +105,7 @@ async function earlierBooking(tx: DatabaseTransaction, input: { businessId: stri
  */
 export async function bookForCaller(
   context: DomainContext,
-  input: { businessId: string; service: { id: string } | { name: string }; startsAt: string; timezone: string; contactPhone: string; contactName?: string; channel: AgentActionChannel | "api" | "dashboard"; callerPhone?: string; callId?: string; preferredStaffId?: string; smsConsent?: SmsConsentAnswer; apiAudit?: ApiAudit; operatorUserId?: string; durationMinutes?: number; notes?: string; internalNotes?: string },
+  input: { businessId: string; service: { id: string } | { name: string }; startsAt: string; timezone: string; contactPhone?: string; contactEmail?: string; contactName?: string; channel: AgentActionChannel | "api" | "dashboard"; callerPhone?: string; callId?: string; preferredStaffId?: string; smsConsent?: SmsConsentAnswer; apiAudit?: ApiAudit; operatorUserId?: string; durationMinutes?: number; notes?: string; internalNotes?: string },
 ): Promise<{ ok: true; appointmentId?: string; serviceName: string; startsAt: string; alreadyBooked?: true; employeeName?: string } | { ok: false; reason: BookingRefusal }> {
   const distinctId = getPostHogDistinctIdForBusinessSystem(input.businessId);
   const failed = async (reason: BookingRefusal | "unknown", serviceId?: string) => {
@@ -133,7 +133,8 @@ export async function bookForCaller(
       serviceId: service.id,
       startsAt: input.startsAt,
       timezone: input.timezone,
-      contactPhone: input.contactPhone,
+      ...(input.contactPhone ? { contactPhone: input.contactPhone } : {}),
+      ...(input.contactEmail ? { contactEmail: input.contactEmail } : {}),
       sourceChannel: input.channel,
       ...(input.callId ? { callId: input.callId } : {}),
       ...(input.contactName ? { contactName: input.contactName } : {}),

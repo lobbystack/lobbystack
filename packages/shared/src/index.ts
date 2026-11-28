@@ -110,6 +110,10 @@ export type ServiceSummary = {
   durationMinutes: number;
   description?: string;
   price?: ServicePrice;
+  /** Booked as a Cal.com or Calendly event type, whose hosts take it, so no employee is picked. */
+  calendarLinked?: true;
+  /** The event type meets by video or a link, which the calendar emails the booker. */
+  meetingLink?: true;
 };
 
 export const servicePriceTypes = ["fixed", "from", "range", "in_person"] as const;
@@ -378,8 +382,9 @@ export type SnapshotAgent = {
  * it before using it (getCachedBusinessSnapshot). 2: rules carry their channel
  * (migration 0203) and agents their own knowledge (0208). 3: summary holds the
  * business profile, with prices, instead of a short summary (migration 0220).
+ * 4: services say whether a calendar event type books them (migration 0221).
  */
-export const SNAPSHOT_SCHEMA_VERSION = 3;
+export const SNAPSHOT_SCHEMA_VERSION = 4;
 
 export type BusinessContextSnapshot = {
   businessId: string;
