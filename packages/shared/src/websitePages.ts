@@ -70,9 +70,19 @@ function normalizeSegment(segment: string): string {
   return segment.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\.(?:html?|php|aspx?)$/u, "");
 }
 
+/** A URL's path segments after any locale prefix, lowercased and without accents or a file extension. */
+export function websitePageSegments(url: string): string[] {
+  return contentSegments(url).map(normalizeSegment);
+}
+
+/** Whether any path segment of a URL names a blog, news or press section. */
+export function isWebsiteBlogPage(url: string): boolean {
+  return websitePageSegments(url).some((segment) => SEGMENT_KINDS.blog.has(segment));
+}
+
 /** The kind of page a URL points to, from its first path segment that names one. The home page is general. */
 export function websitePageKind(url: string): WebsitePageKind {
-  const segments = contentSegments(url).map(normalizeSegment);
+  const segments = websitePageSegments(url);
   if (segments.length === 0 || (segments.length === 1 && /^(?:index|home|accueil|inicio|pocetna)$/u.test(segments[0]!))) return "general";
   for (const segment of segments) {
     for (const kind of ["blog", "docs", "product", "general"] as const) {

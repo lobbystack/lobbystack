@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { and, asc, desc, eq, inArray, isNotNull } from "drizzle-orm";
 
 import { businesses, enqueueOutbox, knowledgeChunks, knowledgeDocuments, knowledgeSnippets, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
-import { businessSummaryEntryTitle, normalizeRuntimeLocale } from "@lobbystack/shared";
+import { businessSummaryEntryTitle, isWebsiteBlogPage, normalizeRuntimeLocale, websitePageSegments, websitePathLanguage } from "@lobbystack/shared";
 import { getPostHogDistinctIdForBusinessSystem } from "@lobbystack/telemetry";
 
 import { countKnowledgeTokens } from "../knowledgeRanking";
@@ -53,21 +53,21 @@ export async function enqueueBusinessProfileRefresh(tx: DatabaseTransaction, inp
 }
 
 // Words in a page's path or title that say what it is, in the dashboard's
-// languages and the commonest other ones. The lower the tier, the sooner the
-// writer reads it.
+// languages and the commonest other ones, without accents. The lower the
+// tier, the sooner the writer reads it.
 const PAGE_TIERS: Array<{ tier: number; words: string[] }> = [
-  { tier: 0, words: ["pricing", "price", "prices", "plans", "plan", "tarifs", "tarif", "prix", "forfaits", "precios", "precio", "planes", "cene", "cena", "cenovnik", "paketi", "preise", "prezzi", "precos", "preços", "packages"] },
-  { tier: 1, words: ["services", "service", "servicios", "usluge", "leistungen", "servizi", "servicos", "serviços", "products", "product", "produits", "productos", "proizvodi", "features", "fonctionnalites", "fonctionnalités", "funciones", "solutions", "soluciones", "integrations", "integraciones"] },
+  { tier: 0, words: ["pricing", "price", "prices", "plans", "plan", "tarifs", "tarif", "prix", "forfaits", "precios", "precio", "planes", "cene", "cena", "cenovnik", "paketi", "preise", "prezzi", "precos", "packages"] },
+  { tier: 1, words: ["services", "service", "servicios", "usluge", "leistungen", "servizi", "servicos", "products", "product", "produits", "productos", "proizvodi", "features", "fonctionnalites", "funciones", "solutions", "soluciones", "integrations", "integraciones"] },
   { tier: 3, words: ["about", "about-us", "a-propos", "qui-sommes-nous", "nosotros", "sobre-nosotros", "o-nama", "uber-uns", "chi-siamo", "sobre", "company"] },
-  { tier: 4, words: ["faq", "faqs", "questions", "preguntas", "preguntas-frecuentes", "pitanja", "help", "aide", "ayuda", "pomoc", "pomoć"] },
+  { tier: 4, words: ["faq", "faqs", "questions", "preguntas", "preguntas-frecuentes", "pitanja", "help", "aide", "ayuda", "pomoc"] },
   { tier: 5, words: ["contact", "contact-us", "contacto", "kontakt", "contatti", "contato"] },
 ];
 const HOME_TIER = 2;
 // Pages left over, read after uploads.
 const OTHER_PAGE_TIER = 7;
-// Posts about other subjects, often other companies' prices, which outranked the business's own pages.
-const SKIPPED_PAGE_WORDS = ["blog", "news", "articles", "article", "posts", "post", "press", "actualites", "actualités", "noticias", "vesti", "tag", "tags", "category", "categories", "author", "changelog", "careers", "jobs", "legal", "privacy", "terms", "cookies"];
-const LOCALE_SEGMENT = /^[a-z]{2}(?:-[a-z]{2,4})?$/;
+// Listings and legal pages, left out along with the blog posts the crawl's
+// page kinds name, which are often about other companies' prices.
+const SKIPPED_PAGE_SEGMENTS = new Set(["tag", "tags", "category", "categories", "author", "careers", "jobs", "legal", "privacy", "terms", "cookies"]);
 
 /**
  * Where a website page goes in the profile's reading order, from its URL path
@@ -76,30 +76,16 @@ const LOCALE_SEGMENT = /^[a-z]{2}(?:-[a-z]{2,4})?$/;
  * another language than the business's.
  */
 export function profilePageTier(input: { url: string | null; title: string; locale: string }): number | null {
-  let path = "";
-  try {
-    path = input.url ? new URL(input.url).pathname.toLowerCase() : "";
-  } catch {
-    path = "";
-  }
-  const segments = path.split("/").filter(Boolean).map((segment) => decodeURIComponentSafe(segment));
-  const language = normalizeRuntimeLocale(input.locale);
-  if (segments[0] && LOCALE_SEGMENT.test(segments[0])) {
-    if (segments[0].split("-")[0] !== language) return null;
-    segments.shift();
-  }
-  if (segments.some((segment) => SKIPPED_PAGE_WORDS.includes(segment))) return null;
+  const url = input.url ?? "";
+  const pathLanguage = url ? websitePathLanguage(url) : null;
+  if (pathLanguage && pathLanguage !== normalizeRuntimeLocale(input.locale)) return null;
+  if (url && isWebsiteBlogPage(url)) return null;
+  const segments = url ? websitePageSegments(url) : [];
+  if (segments.some((segment) => SKIPPED_PAGE_SEGMENTS.has(segment))) return null;
   if (!segments.length) return HOME_TIER;
-  const words = new Set([...segments.flatMap((segment) => [segment, ...segment.split(/[-_.]/)]), ...(input.title.toLowerCase().match(/[\p{L}-]+/gu) ?? [])]);
+  const title = input.title.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const words = new Set([...segments.flatMap((segment) => [segment, ...segment.split(/[-_.]/)]), ...(title.match(/[\p{L}-]+/gu) ?? [])]);
   return PAGE_TIERS.find(({ words: tierWords }) => tierWords.some((word) => words.has(word)))?.tier ?? OTHER_PAGE_TIER;
-}
-
-function decodeURIComponentSafe(value: string): string {
-  try {
-    return decodeURIComponent(value);
-  } catch {
-    return value;
-  }
 }
 
 // Uploaded files and documents with no URL, between the ranked pages and the rest.
