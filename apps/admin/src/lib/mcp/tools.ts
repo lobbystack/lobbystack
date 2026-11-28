@@ -390,7 +390,7 @@ export const handWrittenMcpTools: McpTool[] = [
   tool({
     name: "list_messages",
     title: "List messages",
-    description: "Lists messages the receptionist took for the team, newest first: who called, the callback number, urgency, the best time to call back and the message itself. status open means nobody has handled it yet.",
+    description: "Lists messages the receptionist took for the team, newest first: who called, the callback number or email, urgency, the best time to call back and the message itself. status open means nobody has handled it yet.",
     operation: "listMessages",
     annotations: readOnly,
     inputSchema: z.object({
