@@ -686,10 +686,14 @@ describe.skipIf(!testUrl)("public API against PostgreSQL with RLS", () => {
     expect(await savedAt()).toBe(written);
     expect(await updateReceptionistForApi(context, a.caller, { voice_instructions: null, transfer_number: null })).toMatchObject({ voice_instructions: null, transfer_number: null });
 
-    // Sending the summary it already has still makes it the business's own, so AI won't replace it.
-    await admin!.db.update(businesses).set({ summary: "Maple cuts hair.", summarySource: "generated" }).where(eq(businesses.id, a.businessId));
-    expect(await updateReceptionistForApi(context, a.caller, { summary: "Maple cuts hair." })).toMatchObject({ summary: "Maple cuts hair.", summary_source: "operator" });
-    // Asking for a new summary hands it back to AI and queues the rewrite.
+    // The summary is the business profile AI writes from the knowledge: GET returns it, and PATCH refuses it.
+    await admin!.db.update(businesses).set({ summary: "Maple cuts hair.\nA cut costs $40.", summarySource: "generated" }).where(eq(businesses.id, a.businessId));
+    expect(await getReceptionistForApi(context, a.caller)).toMatchObject({ summary: "Maple cuts hair.\nA cut costs $40.", summary_source: "generated" });
+    const refused = updateReceptionistForApi(context, a.caller, { summary: "Maple cuts hair." });
+    await expectApiError(refused, 422, "invalid_request");
+    await expect(refused).rejects.toThrow(/Add a knowledge entry/);
+    expect((await getReceptionistForApi(context, a.caller)).summary).toBe("Maple cuts hair.\nA cut costs $40.");
+    // Asking for a new profile queues one, even with unchanged knowledge.
     expect(await updateReceptionistForApi(context, a.caller, { regenerate_summary: true })).toMatchObject({ summary_source: "generated" });
     expect(await audits()).toContainEqual({ payload: expect.objectContaining({ fields: ["regenerate_summary"] }) });
     const rewrites = await admin!.db.select({ payload: outboxMessages.payload }).from(outboxMessages).where(and(eq(outboxMessages.topic, "business.generateSummary"), eq(outboxMessages.businessId, a.businessId)));

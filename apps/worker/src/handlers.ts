@@ -3,11 +3,11 @@ import Redis from "ioredis";
 import { and, eq, gte, gt, inArray, isNull, lte, ne, or, sql } from "drizzle-orm";
 import { UnrecoverableError } from "bullmq";
 
-import { hasSummarizableTranscript, type BusinessHoursExtractor, type BusinessSummarizer, type CallSummarizer } from "@lobbystack/agent-core";
+import { hasSummarizableTranscript, type BusinessHoursExtractor, type BusinessProfileWriter, type CallSummarizer } from "@lobbystack/agent-core";
 import { realtimeEventSchema, type JobEnvelope } from "@lobbystack/contracts";
 import { HOST_EMAIL_BRAND, billingMeterEventNames, detectSiteLanguage, emailSender, getPolarMeteredUsagePayload, intlLocale, isUuid, normalizeRuntimeLocale, parseEmailBrandReference, extraNumbersProductId, partnerFeatures, partnerTierProductId, type BillingUsageKind, type EmailBrandReference, type ProductUpdateEntry } from "@lobbystack/shared";
 import { appointments, calls, contacts, enqueueOutbox, knowledgeChunks, knowledgeDocuments, messages, notifications, phoneNumbers, storageObjects, websiteIngestionJobs, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
-import { enqueueKnowledgeDerivedRefresh, finishBusinessSummaryRegenerate, forgetStaleRetiredCalendarTokens, loadBusinessHoursInput, loadBusinessSummaryInput, markBusinessHoursChecked, resetGeneratedBusinessSummary, saveGeneratedBusinessHours, saveGeneratedBusinessSummary, type SummaryRegenerateOutcome } from "@lobbystack/domain";
+import { enqueueKnowledgeDerivedRefresh, finishBusinessProfileRegenerate, forgetStaleRetiredCalendarTokens, loadBusinessHoursInput, loadBusinessProfileInput, markBusinessHoursChecked, recordBusinessProfileGenerated, resetGeneratedBusinessProfile, saveGeneratedBusinessHours, saveGeneratedBusinessProfile, type ProfileRegenerateOutcome } from "@lobbystack/domain";
 import { billingCheckoutLeaseEndsAt, checkKnowledgeStorageLimit, claimBillingCheckoutRequest, countPublishableOutboxMessages, deferBillingCheckoutRequest, deleteCallRecordingForRetention, deleteExpiredObjectsForBusiness, deleteStoredObjects, deleteSentProductEventsBefore, expireProspectDemos, finalizeConversationSession, loadCallSummaryInput, generateAffiliatePayoutRun, indexCrawledWebsitePage, indexDocumentText, loadBillingCheckoutRequest, loadBillingUsageEvent, loadPendingProductEvents, markBillingCheckoutCreated, markBillingCheckoutFailed, markBillingUsageSynced, markKnowledgeDocumentFailed, markProductEventsSent, reconcileBillingProviderEvent, recordAiGenerationEvent, recordCallProviderPricing, loadLiveCallForPricing, recordProductEvent, recordSmsProviderPricing, refreshBusinessSnapshot, runPrivacyRetentionSweep, updateNotificationDeliveryStatus, updateOperatorNotificationDeliveryStatus, chunkText, embeddingInputsForChunk, hashContent, upsertWebsiteDocument, planReminderOf, queuePlanReminderEmail, queueWelcomeEmail, type GeneratedCallSummary } from "@lobbystack/domain";
 import { PRODUCT_UPDATE_ENTRIES, postNumberReleasedInTransaction, postProductUpdates } from "@lobbystack/domain";
 import { deliverOutbound, markFeedbackEmailFailed, markFeedbackEmailSent, queueDailyOperatorSummaries, refreshUnitEconomicsMonth } from "@lobbystack/domain";
@@ -90,7 +90,7 @@ export type WorkerDependencies = {
   recoverLiveCall?: (call: OpenLiveCall) => Promise<LiveRecoveryOutcome>;
   /** Writes the one-line call summary. Without it, calls keep the transcript heuristic. */
   callSummarizer?: CallSummarizer;
-  businessSummarizer?: BusinessSummarizer;
+  businessProfileWriter?: BusinessProfileWriter;
   businessHoursExtractor?: BusinessHoursExtractor;
   /** Sends one signed webhook. Defaults to the SSRF-guarded HTTPS sender. */
   webhookSender?: WebhookSender;
@@ -411,15 +411,16 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
       return await deliverOutbound(dependencies.domain, dependencies, { kind: "verificationCode", businessId: businessIdOrThrow(job), attemptId: String(job.payload.attemptId ?? ""), locale: String(job.payload.locale ?? "") }, execution);
     case "snapshot.refresh":
       return { status: "completed", entityId: await refreshBusinessSnapshot(dependencies.domain, { businessId: businessIdOrThrow(job) }) };
+    // Writes the business profile. The topic keeps the summary's name, so jobs queued before the profile still run.
     case "business.generateSummary": {
       const businessId = businessIdOrThrow(job);
       const operatorAsked = job.payload.reason === "operator_regenerate";
       try {
-        const { result, outcome } = await generateBusinessSummary(dependencies, { businessId, force: job.payload.force === true });
-        if (operatorAsked) await finishBusinessSummaryRegenerate(dependencies.domain, { businessId, outcome });
+        const { result, outcome } = await generateBusinessProfile(dependencies, { businessId, force: job.payload.force === true });
+        if (operatorAsked) await finishBusinessProfileRegenerate(dependencies.domain, { businessId, outcome });
         return result;
       } catch (error) {
-        if (operatorAsked) await finishBusinessSummaryRegenerate(dependencies.domain, { businessId, outcome: "failed" }).catch(() => undefined);
+        if (operatorAsked) await finishBusinessProfileRegenerate(dependencies.domain, { businessId, outcome: "failed" }).catch(() => undefined);
         throw error;
       }
     }
@@ -1584,36 +1585,37 @@ async function generateCallSummary(
 }
 
 /**
- * Writes the business summary from its knowledge with AI. Skips a summary an
- * operator wrote, a business with no knowledge yet, and knowledge that hasn't
- * changed since the last summary unless the operator asked to regenerate.
+ * Writes the business profile from its knowledge with AI. Skips a business
+ * with no knowledge yet, and knowledge that hasn't changed since the last
+ * profile unless someone asked to regenerate it.
  */
-async function generateBusinessSummary(dependencies: WorkerDependencies, input: { businessId: string; force: boolean }): Promise<{ result: JobResult; outcome: SummaryRegenerateOutcome | null }> {
+async function generateBusinessProfile(dependencies: WorkerDependencies, input: { businessId: string; force: boolean }): Promise<{ result: JobResult; outcome: ProfileRegenerateOutcome | null }> {
   const skipped = { status: "skipped", entityId: input.businessId } as const;
-  const summarizer = dependencies.businessSummarizer;
-  if (!summarizer) return { result: skipped, outcome: "failed" };
-  const summaryInput = await loadBusinessSummaryInput(dependencies.domain, { businessId: input.businessId });
-  if (!summaryInput || summaryInput.summarySource === "operator") return { result: skipped, outcome: null };
-  if (!summaryInput.sources.length) {
-    // Every source is gone: a generated summary would describe removed content.
-    const reset = summaryInput.summarySource === "generated" && await resetGeneratedBusinessSummary(dependencies.domain, { businessId: input.businessId, businessName: summaryInput.businessName });
+  const writer = dependencies.businessProfileWriter;
+  if (!writer) return { result: skipped, outcome: "failed" };
+  const profileInput = await loadBusinessProfileInput(dependencies.domain, { businessId: input.businessId });
+  if (!profileInput) return { result: skipped, outcome: null };
+  if (!profileInput.sources.length) {
+    // Every source is gone: a generated profile would describe removed content.
+    const reset = profileInput.profileSource === "generated" && await resetGeneratedBusinessProfile(dependencies.domain, { businessId: input.businessId, businessName: profileInput.businessName });
     return { result: { status: reset ? "completed" : "skipped", entityId: input.businessId }, outcome: "empty" };
   }
-  if (!input.force && summaryInput.summarySource === "generated" && summaryInput.fingerprint === summaryInput.currentFingerprint) return { result: skipped, outcome: "completed" };
+  if (!input.force && profileInput.profileSource === "generated" && profileInput.fingerprint === profileInput.currentFingerprint) return { result: skipped, outcome: "completed" };
   const startedAt = performance.now();
-  let summary: string | null;
+  let profile: string | null;
   try {
-    const result = await summarizer.summarize({ businessName: summaryInput.businessName, locale: summaryInput.locale, sources: summaryInput.sources });
-    summary = result.summary;
-    await recordAiGenerationEvent(dependencies.domain, { ...result.usage, businessId: input.businessId, operation: "business.summary" }).catch(() => undefined);
+    const result = await writer.write({ businessName: profileInput.businessName, locale: profileInput.locale, sources: profileInput.sources });
+    profile = result.profile;
+    await recordAiGenerationEvent(dependencies.domain, { ...result.usage, businessId: input.businessId, operation: "business.profile" }).catch(() => undefined);
   } catch (error) {
     // Only a stable category is recorded: provider errors can echo source text.
     const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
-    await recordAiGenerationEvent(dependencies.domain, { ...summarizer.modelId, businessId: input.businessId, operation: "business.summary", latencyMs: performance.now() - startedAt, isError: true, error: timedOut ? "generation_timeout" : "generation_failed" }).catch(() => undefined);
+    await recordAiGenerationEvent(dependencies.domain, { ...writer.modelId, businessId: input.businessId, operation: "business.profile", latencyMs: performance.now() - startedAt, isError: true, error: timedOut ? "generation_timeout" : "generation_failed" }).catch(() => undefined);
     throw error;
   }
-  if (!summary) return { result: skipped, outcome: "empty" };
-  const saved = await saveGeneratedBusinessSummary(dependencies.domain, { businessId: input.businessId, summary, fingerprint: summaryInput.fingerprint });
+  if (!profile) return { result: skipped, outcome: "empty" };
+  const saved = await saveGeneratedBusinessProfile(dependencies.domain, { businessId: input.businessId, profile, fingerprint: profileInput.fingerprint });
+  if (saved) await recordBusinessProfileGenerated(dependencies.domain, { businessId: input.businessId, profile, sourceCount: profileInput.sources.length });
   return { result: { status: saved ? "completed" : "skipped", entityId: input.businessId }, outcome: saved ? "completed" : null };
 }
 

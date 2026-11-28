@@ -6,6 +6,7 @@ import { DateTime } from "luxon";
 
 import { agentRules, agents, apiKeys, appointments, auditLogs, calls, inboxItems, knowledgeChunks, billingAccounts, billingCheckoutRequests, billingUsageMonths, businesses, businessInvitations, businessMemberships, calendarConnections, contactPasscodes, contacts, defaultAgentIdOf, defaultAgentOf, knowledgeDocuments, knowledgeSnippets, phoneNumbers, platformKeyBusinesses, services, storageObjects, users, websiteIngestionJobs, widgetKeys, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 import {
+  PROFILE_READ_ONLY_MESSAGE,
   CONTACT_PASSCODE_DEFAULT_LENGTH,
   CONTACT_PASSCODE_HASHES_PER_CALLER,
   CONTACT_PASSCODE_MAX_LENGTH,
@@ -136,7 +137,7 @@ import { loadBillingContext } from "../usage";
 import { createExtraNumbersCheckoutRequestInTransaction, extraNumberSearchInTransaction, loadExtraNumbersCheckoutInTransaction, offerExtraNumbers, reserveApiExtraNumberClaimInTransaction, type ExtraNumbersCheckout } from "../extraNumbers";
 import { defaultAgentSettings, saveAgentSettingsInTransaction, type AgentSettingsPatch } from "../agentSettings";
 import { loadLegacyInstructions, withLegacyInstructions } from "../channelRules";
-import { loadBusinessSummaryInTransaction } from "../businessSummary";
+import { loadBusinessProfileInTransaction } from "../businessProfile";
 import { listActiveAgentsInTransaction, pausedAgentIds } from "../agents";
 import { deleteAgentRuleInTransaction, insertAgentRuleInTransaction, listAgentRulesInTransaction, lockAgentRulesInTransaction, reorderAgentRulesInTransaction, updateAgentRuleInTransaction } from "../rules";
 import { insertWidgetKeyInTransaction, updateWidgetKeyInTransaction, type WidgetKeyPatch } from "../widgetKeys";
@@ -1421,12 +1422,11 @@ export async function reorderRulesForApi(context: DomainContext, caller: ApiCall
   });
 }
 
-// /receptionist: the default agent's settings and the business summary
+// /receptionist: the default agent's settings and the business profile, which it calls the summary
 
 const receptionistApiFields: Record<keyof AgentSettingsPatch, keyof ApiReceptionistUpdate> = {
   greeting: "greeting",
   tone: "tone",
-  summary: "summary",
   bookingPolicy: "booking_policy",
   voiceInstructions: "voice_instructions",
   smsInstructions: "sms_instructions",
@@ -1450,10 +1450,10 @@ async function loadReceptionistState(tx: DatabaseTransaction, businessId: string
   const business = { ...row, locale: normalizeRuntimeLocale(row.defaultLocale) };
   const query = tx.select().from(agents).where(defaultAgentOf(businessId)).limit(1);
   const [agentRow] = lock ? await query.for("update") : await query;
-  // The instruction fields read the agent's channel rules, not the deprecated columns, and the summary is the business's.
-  const summary = await loadBusinessSummaryInTransaction(tx, businessId);
-  const profile = agentRow ? { ...await withLegacyInstructions(tx, agentRow), ...summary } : null;
-  return { business, profile, shown: profile ?? { ...defaultAgentSettings(business.name, business.locale), ...summary, updatedAt: business.updatedAt } };
+  // The instruction fields read the agent's channel rules, not the deprecated columns, and the profile is the business's.
+  const businessProfile = await loadBusinessProfileInTransaction(tx, businessId);
+  const profile = agentRow ? { ...await withLegacyInstructions(tx, agentRow), ...businessProfile } : null;
+  return { business, profile, shown: profile ?? { ...defaultAgentSettings(business.name, business.locale), ...businessProfile, updatedAt: business.updatedAt } };
 }
 
 // Agents. Read-only for now: the dashboard creates, archives and edits them.
@@ -1485,19 +1485,19 @@ export async function getReceptionistForApi(context: DomainContext, caller: ApiC
 
 /**
  * Changes the fields sent. Values the agent already has change nothing,
- * so an unchanged agent isn't written, audited or refreshed. Sending a
- * summary makes it the business's own, so AI won't replace it, even when the
- * text is the same.
+ * so an unchanged agent isn't written, audited or refreshed. The summary is
+ * the business profile, which AI writes from the knowledge, so sending one
+ * is a 422.
  */
 export async function updateReceptionistForApi(context: DomainContext, caller: ApiCaller, input: ApiReceptionistUpdate): Promise<ApiReceptionist> {
   if (Object.values(input).every((value) => value === undefined)) throw invalidRequest("Send at least one field to update.");
+  if (input.summary !== undefined) throw new PublicApiError(422, "invalid_request", PROFILE_READ_ONLY_MESSAGE, [{ path: "summary", message: PROFILE_READ_ONLY_MESSAGE }]);
   return await inBusiness(context, caller, async (tx) => {
     const { business, profile: current, shown } = await loadReceptionistState(tx, caller.businessId, true);
     const policy = input.appointment_change_policy;
     const requested: AgentSettingsPatch = {
       ...(input.greeting !== undefined ? { greeting: input.greeting } : {}),
       ...(input.tone !== undefined ? { tone: input.tone } : {}),
-      ...(input.summary !== undefined ? { summary: input.summary } : {}),
       ...(input.booking_policy !== undefined ? { bookingPolicy: input.booking_policy } : {}),
       ...(input.voice_instructions !== undefined ? { voiceInstructions: input.voice_instructions } : {}),
       ...(input.sms_instructions !== undefined ? { smsInstructions: input.sms_instructions } : {}),
@@ -1515,7 +1515,6 @@ export async function updateReceptionistForApi(context: DomainContext, caller: A
     };
     const unchanged = (field: keyof AgentSettingsPatch): boolean => {
       if (!current) return false;
-      if (field === "summary") return requested.summary === current.summary && current.summarySource === "operator";
       if (field === "appointmentChangePolicy") return JSON.stringify(requested.appointmentChangePolicy) === JSON.stringify(normalizeAppointmentChangePolicy(current.appointmentChangePolicy));
       return requested[field] === current[field];
     };

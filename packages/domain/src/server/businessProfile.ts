@@ -1,0 +1,275 @@
+import { createHash } from "node:crypto";
+
+import { and, asc, desc, eq, inArray, isNotNull } from "drizzle-orm";
+
+import { businesses, enqueueOutbox, knowledgeChunks, knowledgeDocuments, knowledgeSnippets, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
+import { businessSummaryEntryTitle, normalizeRuntimeLocale } from "@lobbystack/shared";
+import { getPostHogDistinctIdForBusinessSystem } from "@lobbystack/telemetry";
+
+import { countKnowledgeTokens } from "../knowledgeRanking";
+import { BUSINESS_KNOWLEDGE_SCOPE, documentInScope, snippetInScope } from "./knowledgeScope";
+
+import type { DomainContext } from "./context";
+import { recordProductEventBestEffort } from "./productEvents";
+
+// The worker writes the business profile with AI from the business's knowledge
+// sources: what the business does, sells and charges, and the facts callers
+// ask about. Every call and chat reads it. It replaced a short summary that
+// left prices out and read the oldest sources first, so callers asking about
+// prices heard none. The profile lives in the summary columns, which the
+// previous release kept writing while it drained.
+//
+// Knowledge often changes in bursts (a website import indexes many pages), so
+// a change schedules one regeneration a few minutes later instead of one per
+// page. All changes inside the same five-minute window share one job.
+const PROFILE_WINDOW_MS = 5 * 60_000;
+const PROFILE_DELAY_MS = 2 * 60_000;
+/** What the profile writer reads, in tokens. */
+export const PROFILE_SOURCE_TOKENS = 16_000;
+const PROFILE_MAX_SNIPPETS = 100;
+const PROFILE_MAX_DOCUMENTS = 500;
+// Pages read per chunk query, in rank order.
+const PROFILE_DOCUMENT_BATCH = 10;
+// Changing it makes every profile out of date, as when what the writer reads changes.
+const PROFILE_FINGERPRINT_VERSION = "profile-1";
+
+export type BusinessProfileSource = { title: string; text: string };
+export type ProfileSource = "placeholder" | "generated" | "operator";
+
+/** Schedules a profile regeneration after knowledge changed. Call it in the same transaction as the change. */
+export async function enqueueBusinessProfileRefresh(tx: DatabaseTransaction, input: { businessId: string; reason: string; now?: number }): Promise<void> {
+  const now = input.now ?? Date.now();
+  const window = Math.floor(now / PROFILE_WINDOW_MS);
+  await enqueueOutbox(tx, {
+    // The topic keeps the summary's name, so jobs queued before the profile still run.
+    topic: "business.generateSummary",
+    businessId: input.businessId,
+    aggregateType: "business",
+    aggregateId: input.businessId,
+    dedupeKey: `business-summary:${input.businessId}:${window}`,
+    availableAt: new Date((window + 1) * PROFILE_WINDOW_MS + PROFILE_DELAY_MS),
+    payload: { businessId: input.businessId, reason: input.reason },
+  });
+}
+
+// Words in a page's path or title that say what it is, in the dashboard's
+// languages and the commonest other ones. The lower the tier, the sooner the
+// writer reads it.
+const PAGE_TIERS: Array<{ tier: number; words: string[] }> = [
+  { tier: 0, words: ["pricing", "price", "prices", "plans", "plan", "tarifs", "tarif", "prix", "forfaits", "precios", "precio", "planes", "cene", "cena", "cenovnik", "paketi", "preise", "prezzi", "precos", "preços", "packages"] },
+  { tier: 1, words: ["services", "service", "servicios", "usluge", "leistungen", "servizi", "servicos", "serviços", "products", "product", "produits", "productos", "proizvodi", "features", "fonctionnalites", "fonctionnalités", "funciones", "solutions", "soluciones", "integrations", "integraciones"] },
+  { tier: 3, words: ["about", "about-us", "a-propos", "qui-sommes-nous", "nosotros", "sobre-nosotros", "o-nama", "uber-uns", "chi-siamo", "sobre", "company"] },
+  { tier: 4, words: ["faq", "faqs", "questions", "preguntas", "preguntas-frecuentes", "pitanja", "help", "aide", "ayuda", "pomoc", "pomoć"] },
+  { tier: 5, words: ["contact", "contact-us", "contacto", "kontakt", "contatti", "contato"] },
+];
+const HOME_TIER = 2;
+// Pages left over, read after uploads.
+const OTHER_PAGE_TIER = 7;
+// Posts about other subjects, often other companies' prices, which outranked the business's own pages.
+const SKIPPED_PAGE_WORDS = ["blog", "news", "articles", "article", "posts", "post", "press", "actualites", "actualités", "noticias", "vesti", "tag", "tags", "category", "categories", "author", "changelog", "careers", "jobs", "legal", "privacy", "terms", "cookies"];
+const LOCALE_SEGMENT = /^[a-z]{2}(?:-[a-z]{2,4})?$/;
+
+/**
+ * Where a website page goes in the profile's reading order, from its URL path
+ * and title: pricing first, then services, the home page, about, FAQ and
+ * contact. Null leaves it out: a blog post, a legal page, or a copy in
+ * another language than the business's.
+ */
+export function profilePageTier(input: { url: string | null; title: string; locale: string }): number | null {
+  let path = "";
+  try {
+    path = input.url ? new URL(input.url).pathname.toLowerCase() : "";
+  } catch {
+    path = "";
+  }
+  const segments = path.split("/").filter(Boolean).map((segment) => decodeURIComponentSafe(segment));
+  const language = normalizeRuntimeLocale(input.locale);
+  if (segments[0] && LOCALE_SEGMENT.test(segments[0])) {
+    if (segments[0].split("-")[0] !== language) return null;
+    segments.shift();
+  }
+  if (segments.some((segment) => SKIPPED_PAGE_WORDS.includes(segment))) return null;
+  if (!segments.length) return HOME_TIER;
+  const words = new Set([...segments.flatMap((segment) => [segment, ...segment.split(/[-_.]/)]), ...(input.title.toLowerCase().match(/[\p{L}-]+/gu) ?? [])]);
+  return PAGE_TIERS.find(({ words: tierWords }) => tierWords.some((word) => words.has(word)))?.tier ?? OTHER_PAGE_TIER;
+}
+
+function decodeURIComponentSafe(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+// Uploaded files and documents with no URL, between the ranked pages and the rest.
+const UPLOAD_TIER = 6;
+
+export type BusinessProfileInput = {
+  businessName: string;
+  locale: string;
+  profileSource: ProfileSource;
+  /** Identifies the sources, so an unchanged knowledge base isn't written up twice. */
+  fingerprint: string;
+  currentFingerprint: string | null;
+  sources: BusinessProfileSource[];
+};
+
+/**
+ * The knowledge to write the profile from, by type rather than age: text
+ * entries and FAQs by priority, then the website's main pages by rank, then
+ * uploaded documents, then the website's other pages. Each source goes in
+ * whole while it fits the token budget; one too long for what's left gives
+ * its start.
+ */
+export async function loadBusinessProfileInput(context: DomainContext, input: { businessId: string }): Promise<BusinessProfileInput | null> {
+  return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
+    const [business] = await tx.select({ name: businesses.name, defaultLocale: businesses.defaultLocale, summarySource: businesses.summarySource, summaryFingerprint: businesses.summaryFingerprint }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1);
+    if (!business) return null;
+    const snippets = await tx.select({ title: knowledgeSnippets.title, content: knowledgeSnippets.content }).from(knowledgeSnippets)
+      .where(and(eq(knowledgeSnippets.businessId, input.businessId), snippetInScope("knowledge_snippets", input.businessId, BUSINESS_KNOWLEDGE_SCOPE)))
+      .orderBy(desc(knowledgeSnippets.priority), asc(knowledgeSnippets.createdAt)).limit(PROFILE_MAX_SNIPPETS);
+    const documents = await tx.select({ id: knowledgeDocuments.id, title: knowledgeDocuments.title, sourceType: knowledgeDocuments.sourceType, sourceUrl: knowledgeDocuments.sourceUrl }).from(knowledgeDocuments)
+      .where(and(eq(knowledgeDocuments.businessId, input.businessId), eq(knowledgeDocuments.status, "indexed"), documentInScope("knowledge_documents", input.businessId, BUSINESS_KNOWLEDGE_SCOPE)))
+      .orderBy(asc(knowledgeDocuments.createdAt), asc(knowledgeDocuments.id)).limit(PROFILE_MAX_DOCUMENTS);
+    const ranked = documents
+      .map((document) => ({ ...document, tier: document.sourceType === "website" ? profilePageTier({ url: document.sourceUrl, title: document.title, locale: business.defaultLocale }) : UPLOAD_TIER }))
+      .filter((document): document is typeof document & { tier: number } => document.tier !== null)
+      // A stable sort keeps the import order inside a tier, which puts the start page first.
+      .sort((left, right) => left.tier - right.tier);
+
+    const sources: BusinessProfileSource[] = [];
+    let budget = PROFILE_SOURCE_TOKENS;
+    // Whole while it fits, or as many of its parts as fit when it's the one that doesn't.
+    const take = (title: string, parts: string[]) => {
+      const kept: string[] = [];
+      for (const part of parts.map((value) => value.trim()).filter(Boolean)) {
+        const cost = countKnowledgeTokens(`${kept.length ? "" : `${title}\n`}${part}\n`);
+        if (cost > budget) break;
+        kept.push(part);
+        budget -= cost;
+      }
+      if (kept.length) sources.push({ title, text: kept.join("\n") });
+    };
+    for (const snippet of snippets) take(snippet.title, [snippet.content]);
+    for (let start = 0; start < ranked.length && budget > 0; start += PROFILE_DOCUMENT_BATCH) {
+      const batch = ranked.slice(start, start + PROFILE_DOCUMENT_BATCH);
+      const chunks = await tx.select({ documentId: knowledgeChunks.documentId, content: knowledgeChunks.content }).from(knowledgeChunks)
+        .where(and(eq(knowledgeChunks.businessId, input.businessId), inArray(knowledgeChunks.documentId, batch.map((document) => document.id))))
+        .orderBy(asc(knowledgeChunks.sequence));
+      for (const document of batch) take(document.title, chunks.filter((chunk) => chunk.documentId === document.id).map((chunk) => chunk.content));
+    }
+    const fingerprint = createHash("sha256").update(JSON.stringify([PROFILE_FINGERPRINT_VERSION, business.name, business.defaultLocale, sources])).digest("hex");
+    return {
+      businessName: business.name,
+      locale: business.defaultLocale,
+      profileSource: business.summarySource,
+      fingerprint,
+      currentFingerprint: business.summaryFingerprint,
+      sources,
+    };
+  });
+}
+
+/**
+ * Keeps a summary a person wrote as a shared text entry before the profile
+ * replaces it, as migration 0220 did for every business. Only the previous
+ * release, while it drains, can still save one.
+ */
+async function keepOperatorSummaryInTransaction(tx: DatabaseTransaction, businessId: string): Promise<void> {
+  const [business] = await tx.select({ summary: businesses.summary, summarySource: businesses.summarySource, defaultLocale: businesses.defaultLocale }).from(businesses).where(eq(businesses.id, businessId)).limit(1).for("update");
+  if (business?.summarySource !== "operator" || !business.summary.trim()) return;
+  await tx.insert(knowledgeSnippets).values({ businessId, title: businessSummaryEntryTitle(business.defaultLocale), content: business.summary.trim() });
+}
+
+/**
+ * Puts the placeholder back when a generated profile has no sources left, so
+ * GPT-Live stops describing knowledge the business removed.
+ */
+export async function resetGeneratedBusinessProfile(context: DomainContext, input: { businessId: string; businessName: string }): Promise<boolean> {
+  return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
+    const updated = await tx.update(businesses)
+      .set({ summary: `${input.businessName.trim()} uses LobbyStack to answer calls.`, summarySource: "placeholder", summaryFingerprint: null, summaryGeneratedAt: null, updatedAt: new Date() })
+      .where(and(eq(businesses.id, input.businessId), eq(businesses.summarySource, "generated")))
+      .returning({ id: businesses.id });
+    if (!updated[0]) return false;
+    await enqueueOutbox(tx, {
+      topic: "snapshot.refresh",
+      businessId: input.businessId,
+      aggregateType: "business",
+      aggregateId: updated[0].id,
+      dedupeKey: `business-summary:${input.businessId}:snapshot:reset:${Date.now()}`,
+      payload: { businessId: input.businessId, reason: "summary_reset" },
+    });
+    return true;
+  });
+}
+
+/** Saves a generated profile and refreshes the snapshot. A summary a person wrote meanwhile becomes a text entry first. */
+export async function saveGeneratedBusinessProfile(context: DomainContext, input: { businessId: string; profile: string; fingerprint: string }): Promise<boolean> {
+  return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
+    await keepOperatorSummaryInTransaction(tx, input.businessId);
+    const updated = await tx.update(businesses)
+      .set({ summary: input.profile, summarySource: "generated", summaryFingerprint: input.fingerprint, summaryGeneratedAt: new Date(), updatedAt: new Date() })
+      .where(eq(businesses.id, input.businessId))
+      .returning({ id: businesses.id });
+    if (!updated[0]) return false;
+    await enqueueOutbox(tx, {
+      topic: "snapshot.refresh",
+      businessId: input.businessId,
+      aggregateType: "business",
+      aggregateId: updated[0].id,
+      dedupeKey: `business-summary:${input.businessId}:snapshot:${input.fingerprint}:${Date.now()}`,
+      payload: { businessId: input.businessId, reason: "summary_generated" },
+    });
+    return true;
+  });
+}
+
+/** Records a profile the worker saved: how long it is and how many sources it read. */
+export async function recordBusinessProfileGenerated(context: DomainContext, input: { businessId: string; profile: string; sourceCount: number }): Promise<void> {
+  await recordProductEventBestEffort(context, {
+    name: "knowledge.profile_generated",
+    businessId: input.businessId,
+    distinctId: getPostHogDistinctIdForBusinessSystem(input.businessId),
+    actorType: "worker",
+    properties: { characters: input.profile.length, tokens: countKnowledgeTokens(input.profile), sourceCount: input.sourceCount },
+  });
+}
+
+export type ProfileRegenerateOutcome = "completed" | "empty" | "failed";
+
+/** Records how a regeneration someone asked for ended, through the API. */
+export async function finishBusinessProfileRegenerate(context: DomainContext, input: { businessId: string; outcome: ProfileRegenerateOutcome | null }): Promise<void> {
+  await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
+    // Only a regeneration that was asked for; a retry that succeeds after a failure still reports it.
+    await tx.update(businesses).set({ summaryRegenerateStatus: input.outcome }).where(and(eq(businesses.id, input.businessId), isNotNull(businesses.summaryRegenerateStatus)));
+  });
+}
+
+/** Queues a regeneration someone asked for, which runs even when the knowledge hasn't changed. */
+export async function requestBusinessProfileRegenerateInTransaction(tx: DatabaseTransaction, businessId: string): Promise<void> {
+  await tx.update(businesses).set({ summaryRegenerateStatus: "pending", updatedAt: new Date() }).where(eq(businesses.id, businessId));
+  await enqueueOutbox(tx, {
+    topic: "business.generateSummary",
+    businessId,
+    aggregateType: "business",
+    aggregateId: businessId,
+    dedupeKey: `business-summary:${businessId}:regenerate:${Date.now()}`,
+    payload: { businessId, reason: "operator_regenerate", force: true },
+  });
+}
+
+/** The profile every agent of the business shares, and how it was written. */
+export type BusinessProfile = Pick<typeof businesses.$inferSelect, "summary" | "summarySource" | "summaryRegenerateStatus">;
+
+/** Reads the business's profile. A business that isn't there reads as the sign-up placeholder with no text. */
+export async function loadBusinessProfileInTransaction(tx: DatabaseTransaction, businessId: string): Promise<BusinessProfile> {
+  const [row] = await tx.select({ summary: businesses.summary, summarySource: businesses.summarySource, summaryRegenerateStatus: businesses.summaryRegenerateStatus }).from(businesses).where(eq(businesses.id, businessId)).limit(1);
+  return row ?? { summary: "", summarySource: "placeholder", summaryRegenerateStatus: null };
+}
+
+/** Adds the business's profile to an agent's settings, the shape the dashboard and /v1/receptionist show. */
+export async function withBusinessProfile<T extends { businessId: string }>(tx: DatabaseTransaction, row: T): Promise<T & BusinessProfile> {
+  return { ...row, ...await loadBusinessProfileInTransaction(tx, row.businessId) };
+}

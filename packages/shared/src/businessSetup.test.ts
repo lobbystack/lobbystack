@@ -118,6 +118,29 @@ describe("applyBusinessTemplate", () => {
   });
 });
 
+// The business profile replaced the summary, so a template saved before then brings its summary in as a text entry.
+describe("a template with a summary", () => {
+  it("adds the summary as a text entry titled in the template's language, and never sends it to the receptionist", async () => {
+    const { state, port } = fakeBusiness();
+    const old = businessTemplateSchema.parse({ ...template, receptionist: { ...template.receptionist, summary: "Une clinique dentaire au port." } });
+    await applyBusinessTemplate(port, old);
+    expect(state.writes.filter((write) => write.startsWith("receptionist")).join()).not.toContain("summary");
+    expect(state.entries).toContainEqual(expect.objectContaining({ type: "text", title: "Résumé de l'entreprise", content: "Une clinique dentaire au port." }));
+    // A second run finds the entry by its title.
+    const writes = state.writes.length;
+    await applyBusinessTemplate(port, old);
+    expect(state.writes.slice(writes).filter((write) => write.startsWith("text"))).toEqual([]);
+  });
+});
+
+describe("onboardManifestSchema with a summary", () => {
+  it("refuses it and says where the text goes", () => {
+    const result = onboardManifestSchema.safeParse({ business: { name: "Acme", timezone: "UTC" }, receptionist: { summary: "We fix pipes." } });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues).toContainEqual(expect.objectContaining({ path: ["receptionist", "summary"], message: expect.stringContaining("knowledge.texts") }));
+  });
+});
+
 describe("applyWebsites", () => {
   it("reports a site whose reading stopped, unless the caller reads it again", async () => {
     const { state, port } = fakeBusiness();

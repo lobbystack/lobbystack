@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { businessSummaryEntryTitle } from "./businessProfile";
 import { channelRuleTitles, type RuleChannel } from "./ruleChannels";
 
 import { ONBOARDING_CRAWL_PAGE_LIMIT, weekdays } from "./publicApi/constants";
@@ -62,7 +63,10 @@ export const nameKey = (value: string) => value.trim().toLowerCase();
 
 const receptionistSchema = apiReceptionistUpdateSchema.refine((receptionist) => receptionist.regenerate_summary === undefined, {
   path: ["regenerate_summary"],
-  message: "It isn't a setting, so every run would write a new summary. Run lobbystack receptionist set --regenerate-summary once instead.",
+  message: "It isn't a setting, so every run would write a new profile. Run lobbystack receptionist set --regenerate-summary once instead.",
+}).refine((receptionist) => receptionist.summary === undefined, {
+  path: ["summary"],
+  message: "AI writes the business profile from the knowledge, so it can't be set. Put this text in knowledge.texts instead.",
 });
 
 const knowledgeSchema = z.strictObject({
@@ -260,6 +264,9 @@ export async function applyBusinessDetails(run: SetupRun, wanted: SetupBusinessD
 
 export async function applyReceptionist(run: SetupRun, wanted: ApiReceptionistUpdate | undefined): Promise<void> {
   if (!wanted) return;
+  // The summary is the business profile, which the API refuses; a template's goes in as a text entry.
+  const { summary: _summary, ...settings } = wanted;
+  wanted = settings;
   const current = await run.port.getReceptionist() as Row;
   const changes = Object.fromEntries(Object.entries(wanted).filter(([field, value]) => value !== undefined && !sameValue(value, current[field])));
   await applyFields(run, "receptionist", Object.keys(changes), async () => { await run.port.updateReceptionist(changes as ApiReceptionistUpdate); });
@@ -382,6 +389,17 @@ export async function applyTemplateFiles(run: SetupRun, files: readonly SetupFil
   }
 }
 
+/**
+ * A template's texts, with the summary a template saved before the business
+ * profile replaced it as one more, titled as migration 0220 titled the ones it kept.
+ */
+function templateTexts(template: BusinessTemplate): Array<{ title: string; content: string }> {
+  const texts = template.knowledge?.texts ?? [];
+  const summary = template.receptionist?.summary?.trim();
+  const title = businessSummaryEntryTitle(template.business.locale);
+  return summary && !texts.some((text) => nameKey(text.title) === nameKey(title)) ? [...texts, { title, content: summary }] : texts;
+}
+
 /** What applying a template did, or would do with a plan. */
 export type ApplyResult = { changes: SetupChange[] };
 
@@ -402,7 +420,7 @@ export async function applyBusinessTemplate(port: BusinessSetupPort, template: B
   const websites = await applyWebsites(run, template.knowledge?.websites);
   await applyTemplateFiles(run, setupFiles(template.knowledge));
   await applyKnowledgeEntries(run, "faq", (template.knowledge?.faqs ?? []).map((faq) => ({ title: faq.question, content: faq.answer })));
-  await applyKnowledgeEntries(run, "text", template.knowledge?.texts ?? []);
+  await applyKnowledgeEntries(run, "text", templateTexts(template));
   if (template.knowledge?.read_full_site) {
     for (const website of websites) run.log({ step: "full site", action: isFullSiteRead(website) ? "unchanged" : "left", detail: isFullSiteRead(website) ? String(website.url) : `${String(website.url)}: read the whole site from the dashboard once the sample is read` });
   }

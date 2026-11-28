@@ -10,11 +10,61 @@
       "description": "Greeting and transfer settings for your agent."
     },
     "knowledge": {
-      "selection": {"select": "Select", "count_one": "{{count}} selected", "count_other": "{{count}} selected", "selectAll": "Select all", "selectRow": "Select {{title}}", "cancel": "Cancel"},
-      "batch": {"delete": "Delete", "disable": "Turn off", "enable": "Turn on", "reimport": "Re-import", "agentDisable": "Turn off for this agent", "agentEnable": "Turn on", "deleteTitle_one": "Delete this source?", "deleteTitle_other": "Delete {{count}} sources?", "deleteDescription": "You can't undo this.", "done": {"delete_one": "Source deleted.", "delete_other": "{{count}} sources deleted.", "disable_one": "Source turned off.", "disable_other": "{{count}} sources turned off.", "enable_one": "Source turned on.", "enable_other": "{{count}} sources turned on.", "reimport_one": "Re-import started.", "reimport_other": "Re-import started for {{count}} websites."}},
-      "website": {"pages_one": "{{count}} page", "pages_other": "{{count}} pages", "pagesOff_one": "{{count}} off", "pagesOff_other": "{{count}} off"},
-      "pagesDialog": {"title": "Website", "listLabel": "Pages", "usePage": "Use {{title}}", "remove": "Remove {{title}}", "removeAddress": "Delete the website to remove its address page.", "removeConfirm": "Remove", "removeTitle": "Remove {{title}}?", "removeDescription": "A re-import can bring it back.", "offForBusiness": "Off for every agent"},
-      "agent": {"ownTitle": "Only this agent", "sharedTitle": "Shared with every agent", "ownEmpty": "Nothing added for this agent yet.", "sharedEmpty": "No shared knowledge yet.", "manageShared": "Manage shared knowledge", "toggleHeading": "This agent", "useSource": "Use {{title}} for this agent"},
+      "selection": {
+        "select": "Select",
+        "count_one": "{{count}} selected",
+        "count_other": "{{count}} selected",
+        "selectAll": "Select all",
+        "selectRow": "Select {{title}}",
+        "cancel": "Cancel"
+      },
+      "batch": {
+        "delete": "Delete",
+        "disable": "Turn off",
+        "enable": "Turn on",
+        "reimport": "Re-import",
+        "agentDisable": "Turn off for this agent",
+        "agentEnable": "Turn on",
+        "deleteTitle_one": "Delete this source?",
+        "deleteTitle_other": "Delete {{count}} sources?",
+        "deleteDescription": "You can't undo this.",
+        "done": {
+          "delete_one": "Source deleted.",
+          "delete_other": "{{count}} sources deleted.",
+          "disable_one": "Source turned off.",
+          "disable_other": "{{count}} sources turned off.",
+          "enable_one": "Source turned on.",
+          "enable_other": "{{count}} sources turned on.",
+          "reimport_one": "Re-import started.",
+          "reimport_other": "Re-import started for {{count}} websites."
+        }
+      },
+      "website": {
+        "pages_one": "{{count}} page",
+        "pages_other": "{{count}} pages",
+        "pagesOff_one": "{{count}} off",
+        "pagesOff_other": "{{count}} off"
+      },
+      "pagesDialog": {
+        "title": "Website",
+        "listLabel": "Pages",
+        "usePage": "Use {{title}}",
+        "remove": "Remove {{title}}",
+        "removeAddress": "Delete the website to remove its address page.",
+        "removeConfirm": "Remove",
+        "removeTitle": "Remove {{title}}?",
+        "removeDescription": "A re-import can bring it back.",
+        "offForBusiness": "Off for every agent"
+      },
+      "agent": {
+        "ownTitle": "Only this agent",
+        "sharedTitle": "Shared with every agent",
+        "ownEmpty": "Nothing added for this agent yet.",
+        "sharedEmpty": "No shared knowledge yet.",
+        "manageShared": "Manage shared knowledge",
+        "toggleHeading": "This agent",
+        "useSource": "Use {{title}} for this agent"
+      },
       "title": "Knowledge",
       "description": "Information and guidelines your agent uses to answer questions.",
       "listTitle": "Knowledge Base",
@@ -25,10 +75,24 @@
         "text": "Text"
       },
       "editKnowledge": "Edit Knowledge",
-      "deleteWebsite": { "action": "Delete all pages", "title": "Delete all pages from this website?", "description": "This will permanently remove every page imported from {{host}}.", "deleted": "All pages from {{host}} deleted." },
-      "toast": { "added": "Knowledge added.", "updated": "Knowledge updated.", "uploaded": "Document uploaded. It will be ready shortly.", "deleted": "Knowledge deleted.", "enabled": "Knowledge enabled.", "disabled": "Knowledge disabled." },
+      "deleteWebsite": {
+        "action": "Delete all pages",
+        "title": "Delete all pages from this website?",
+        "description": "This will permanently remove every page imported from {{host}}.",
+        "deleted": "All pages from {{host}} deleted."
+      },
+      "toast": {
+        "added": "Knowledge added.",
+        "updated": "Knowledge updated.",
+        "uploaded": "Document uploaded. It will be ready shortly.",
+        "deleted": "Knowledge deleted.",
+        "enabled": "Knowledge enabled.",
+        "disabled": "Knowledge disabled."
+      },
       "uploadDocument": "Upload Document",
-      "websiteImport": { "inShared": "This website is already in your shared knowledge. Turn it off for the agents that shouldn't use it.", "inAgent": "This website is already in {{name}}'s knowledge.",
+      "websiteImport": {
+        "inShared": "This website is already in your shared knowledge. Turn it off for the agents that shouldn't use it.",
+        "inAgent": "This website is already in {{name}}'s knowledge.",
         "badge": "Website",
         "title": "Import Website",
         "description": "Crawl the public pages of your website so your agent can use them as knowledge.",
@@ -305,16 +369,11 @@
     "defaults": {
       "title": "Defaults"
     },
-    "summary": {
-      "label": "Business summary",
-      "hint": "What your agent tells callers about the business.",
-      "placeholder": "For example: Maple Family Clinic is a family practice in Toronto offering checkups, vaccinations and physiotherapy.",
-      "regenerate": "Rewrite with AI",
-      "regenerating": "AI is rewriting it from your knowledge. This takes a moment.",
-      "rewriteCompleted": "Business summary rewritten.",
-      "rewriteEmpty": "Your knowledge doesn't say what the business does yet, so the summary wasn't changed.",
-      "rewriteFailed": "We couldn't rewrite the summary. Please try again.",
-      "rewriteNeedsKnowledge": "Add knowledge first, so AI has something to write from."
+    "profile": {
+      "label": "Business profile",
+      "empty": "None yet",
+      "view": "View",
+      "viewLabel": "View {{field}}"
     },
     "bookingPolicy": {
       "label": "Booking policy",
@@ -408,9 +467,15 @@
       }
     }
   },
-  "identity": { "title": "Name, greeting and voice" },
-  "transfers": { "title": "Transfers" },
-  "businessDetails": { "title": "Business details" },
+  "identity": {
+    "title": "Name, greeting and voice"
+  },
+  "transfers": {
+    "title": "Transfers"
+  },
+  "businessDetails": {
+    "title": "Business details"
+  },
   "staffFirst": {
     "title": "Staff answers first",
     "save": "Save staff answers first",
@@ -552,7 +617,13 @@
     "closesAt": "{{day}} closing time",
     "addWindow": "Add hours",
     "removeWindow": "Remove these hours",
-    "picker": { "hours": "Hours", "minutes": "Minutes", "period": "AM or PM", "hoursTitle": "HH", "minutesTitle": "MM" },
+    "picker": {
+      "hours": "Hours",
+      "minutes": "Minutes",
+      "period": "AM or PM",
+      "hoursTitle": "HH",
+      "minutesTitle": "MM"
+    },
     "save": "Save hours",
     "invalid": "Check {{day}}: each closing time must come after its opening time, with no overlaps.",
     "edit": "Edit",

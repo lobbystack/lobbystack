@@ -17,7 +17,8 @@ import { runPrivacyRetentionSweep } from "./privacy";
 import { EXPIRED_UPLOAD_STATUS, deleteExpiredObjectsForBusiness, pendingUploadTarget, persistCallRecording } from "./storage";
 import { completeCall, upsertTranscript } from "./voice";
 import { chunkText, indexDocumentText } from "./knowledge";
-import { loadBusinessSummaryInput, saveGeneratedBusinessSummary } from "./businessSummary";
+import { loadBusinessProfileInput, PROFILE_SOURCE_TOKENS, saveGeneratedBusinessProfile } from "./businessProfile";
+import { countKnowledgeTokens } from "../knowledgeRanking";
 import { loadBusinessHoursInput, markBusinessHoursChecked, saveGeneratedBusinessHours } from "./businessHours";
 import { replaceBusinessHoursInTransaction } from "./catalog";
 import { claimNotificationDelivery, rescheduleAppointmentReminderInTransaction, transitionProcessingNotification } from "./notifications";
@@ -285,41 +286,85 @@ describe.skipIf(!testUrl)("reliability against dedicated PostgreSQL roles", () =
     });
   });
 
-  it("loads a business's knowledge for its summary and never replaces a summary a person wrote", async () => {
+  it("loads a business's knowledge for its profile by type, whole pages first, and keeps a summary a person wrote as an entry", async () => {
     await rollbackTest(async (tx) => {
       const businessId = randomUUID();
       await tx.insert(businesses).values({ id: businessId, slug: businessId, name: "Maple Family Clinic", timezone: "UTC", businessType: "test", deploymentMode: "cloud" });
       await tx.insert(agents).values({ businessId, isDefault: true, greeting: "Hi", tone: "warm", bookingPolicy: "Confirm first.", transferMode: "never" });
-      const [indexed, pending] = [randomUUID(), randomUUID()];
+      const ids = { blog: randomUUID(), home: randomUUID(), pricing: randomUUID(), french: randomUUID(), upload: randomUUID(), other: randomUUID(), pending: randomUUID() };
+      // The blog post is the oldest, and the pricing page the newest of the website's.
+      const at = (minutes: number) => new Date(Date.UTC(2026, 0, 1, 0, minutes));
       await tx.insert(knowledgeDocuments).values([
-        { id: indexed, businessId, sourceType: "website", title: "Home", status: "indexed" },
-        { id: pending, businessId, sourceType: "upload", title: "Draft", status: "processing" },
+        { id: ids.blog, businessId, sourceType: "website", title: "Competitor prices compared", sourceUrl: "https://maple.example/blog/competitor-prices", status: "indexed", createdAt: at(0) },
+        { id: ids.home, businessId, sourceType: "website", title: "Home", sourceUrl: "https://maple.example/", status: "indexed", createdAt: at(1) },
+        { id: ids.other, businessId, sourceType: "website", title: "Our team", sourceUrl: "https://maple.example/team", status: "indexed", createdAt: at(2) },
+        { id: ids.french, businessId, sourceType: "website", title: "Tarifs", sourceUrl: "https://maple.example/fr/tarifs", status: "indexed", createdAt: at(3) },
+        { id: ids.pricing, businessId, sourceType: "website", title: "Pricing", sourceUrl: "https://maple.example/pricing", status: "indexed", createdAt: at(4) },
+        { id: ids.upload, businessId, sourceType: "upload", title: "Brochure", status: "indexed", createdAt: at(5) },
+        { id: ids.pending, businessId, sourceType: "upload", title: "Draft", status: "processing", createdAt: at(6) },
       ]);
       await tx.insert(knowledgeChunks).values([
-        { businessId, documentId: indexed, sequence: 0, content: "A family practice in Toronto.", contentHash: "a" },
-        { businessId, documentId: indexed, sequence: 5, content: "Deep page detail.", contentHash: "b" },
-        { businessId, documentId: pending, sequence: 0, content: "Not indexed yet.", contentHash: "c" },
+        { businessId, documentId: ids.blog, sequence: 0, content: "Other clinics charge $200.", contentHash: "a" },
+        { businessId, documentId: ids.home, sequence: 0, content: "A family practice in Toronto.", contentHash: "b" },
+        { businessId, documentId: ids.home, sequence: 1, content: "Walk-ins welcome.", contentHash: "c" },
+        { businessId, documentId: ids.other, sequence: 0, content: "Dr. Lee leads the team.", contentHash: "d" },
+        { businessId, documentId: ids.french, sequence: 0, content: "Un examen coûte 80 $.", contentHash: "e" },
+        // A whole page, past the first two parts the summary used to read.
+        { businessId, documentId: ids.pricing, sequence: 0, content: "A checkup costs $80.", contentHash: "f" },
+        { businessId, documentId: ids.pricing, sequence: 1, content: "A vaccination costs $40.", contentHash: "g" },
+        { businessId, documentId: ids.pricing, sequence: 2, content: "Family plans cost $30 a month.", contentHash: "h" },
+        { businessId, documentId: ids.upload, sequence: 0, content: "We bill insurers directly.", contentHash: "i" },
+        { businessId, documentId: ids.pending, sequence: 0, content: "Not indexed yet.", contentHash: "j" },
       ]);
-      await tx.insert(knowledgeSnippets).values({ businessId, title: "Services", content: "Checkups and vaccinations." });
+      await tx.insert(knowledgeSnippets).values([
+        { businessId, title: "Parking", content: "Free parking behind the building.", priority: 0 },
+        { businessId, title: "Services", content: "Checkups and vaccinations.", priority: 5 },
+      ]);
       await tx.execute(sql`set local role lobbystack_worker`);
       const db = tx as unknown as Database;
 
-      const input = await loadBusinessSummaryInput({ db }, { businessId });
-      expect(input).toMatchObject({ businessName: "Maple Family Clinic", summarySource: "placeholder", currentFingerprint: null });
-      expect(input?.sources).toEqual([{ title: "Services", text: "Checkups and vaccinations." }, { title: "Home", text: "A family practice in Toronto." }]);
+      const input = await loadBusinessProfileInput({ db }, { businessId });
+      expect(input).toMatchObject({ businessName: "Maple Family Clinic", profileSource: "placeholder", currentFingerprint: null });
+      expect(input?.sources).toEqual([
+        { title: "Services", text: "Checkups and vaccinations." },
+        { title: "Parking", text: "Free parking behind the building." },
+        { title: "Pricing", text: "A checkup costs $80.\nA vaccination costs $40.\nFamily plans cost $30 a month." },
+        { title: "Home", text: "A family practice in Toronto.\nWalk-ins welcome." },
+        { title: "Brochure", text: "We bill insurers directly." },
+        { title: "Our team", text: "Dr. Lee leads the team." },
+      ]);
 
-      expect(await saveGeneratedBusinessSummary({ db }, { businessId, summary: "Maple Family Clinic is a family practice in Toronto.", fingerprint: input!.fingerprint })).toBe(true);
-      const reloaded = await loadBusinessSummaryInput({ db }, { businessId });
-      expect(reloaded).toMatchObject({ summarySource: "generated", currentFingerprint: input!.fingerprint });
+      expect(await saveGeneratedBusinessProfile({ db }, { businessId, profile: "Maple Family Clinic is a family practice in Toronto.\nA checkup costs $80.", fingerprint: input!.fingerprint })).toBe(true);
+      expect(await loadBusinessProfileInput({ db }, { businessId })).toMatchObject({ profileSource: "generated", currentFingerprint: input!.fingerprint });
 
+      // The previous release, while it drains, can still save a summary a person wrote.
       await withBusinessTransaction(db, { businessId, actorType: "worker" }, async (workerTx) => {
-        await workerTx.update(businesses).set({ summary: "Written by the owner.", summarySource: "operator" }).where(eq(businesses.id, businessId));
+        await workerTx.update(businesses).set({ summary: "Written by the owner.", summarySource: "operator", defaultLocale: "fr" }).where(eq(businesses.id, businessId));
       });
-      expect(await saveGeneratedBusinessSummary({ db }, { businessId, summary: "An AI rewrite.", fingerprint: "other" })).toBe(false);
+      expect(await saveGeneratedBusinessProfile({ db }, { businessId, profile: "A new profile.", fingerprint: "other" })).toBe(true);
       await withBusinessTransaction(db, { businessId, actorType: "worker" }, async (workerTx) => {
-        const [business] = await workerTx.select({ summary: businesses.summary }).from(businesses).where(eq(businesses.id, businessId));
-        expect(business?.summary).toBe("Written by the owner.");
+        const [business] = await workerTx.select({ summary: businesses.summary, summarySource: businesses.summarySource }).from(businesses).where(eq(businesses.id, businessId));
+        expect(business).toEqual({ summary: "A new profile.", summarySource: "generated" });
+        expect(await workerTx.select({ title: knowledgeSnippets.title, content: knowledgeSnippets.content, agentId: knowledgeSnippets.agentId }).from(knowledgeSnippets).where(and(eq(knowledgeSnippets.businessId, businessId), eq(knowledgeSnippets.title, "Résumé de l'entreprise")))).toEqual([{ title: "Résumé de l'entreprise", content: "Written by the owner.", agentId: null }]);
       });
+    });
+  });
+
+  it("stops reading the profile's sources at its token budget", async () => {
+    await rollbackTest(async (tx) => {
+      const businessId = randomUUID();
+      await tx.insert(businesses).values({ id: businessId, slug: businessId, name: "Budget", timezone: "UTC", businessType: "test", deploymentMode: "cloud" });
+      const pages = Array.from({ length: 30 }, (_, index) => ({ id: randomUUID(), index }));
+      await tx.insert(knowledgeDocuments).values(pages.map((page) => ({ id: page.id, businessId, sourceType: "website", title: `Service ${page.index}`, sourceUrl: `https://budget.example/services/${page.index}`, status: "indexed", createdAt: new Date(Date.UTC(2026, 0, 1, 0, page.index)) })));
+      const paragraph = "We offer this service across the city with careful, well-trained staff. ".repeat(60);
+      await tx.insert(knowledgeChunks).values(pages.flatMap((page) => [0, 1].map((sequence) => ({ businessId, documentId: page.id, sequence, content: paragraph, contentHash: `${page.index}:${sequence}` }))));
+      await tx.execute(sql`set local role lobbystack_worker`);
+      const input = await loadBusinessProfileInput({ db: tx as unknown as Database }, { businessId });
+      const used = input!.sources.reduce((total, source) => total + countKnowledgeTokens(`${source.title}\n${source.text}\n`), 0);
+      expect(used).toBeLessThanOrEqual(PROFILE_SOURCE_TOKENS);
+      expect(input!.sources.length).toBeGreaterThan(1);
+      expect(input!.sources.length).toBeLessThan(pages.length);
+      expect(input!.sources[0]!.title).toBe("Service 0");
     });
   });
 
@@ -570,9 +615,10 @@ describe.skipIf(!testUrl)("reliability against dedicated PostgreSQL roles", () =
   it("lists for the boot backfills only the businesses their jobs would change", async () => {
     await rollbackTest(async (tx) => {
       const embedding = Array.from({ length: 1536 }, () => 0.01);
-      const business = async (summarySource: "placeholder" | "generated" | "operator", knowledge: { snippet?: boolean; document?: "indexed" | "processing"; chunk?: { embeddingFingerprint: string | null; embeddingStatus: string; embedded: boolean } }) => {
+      // A profile written from the current knowledge has a fingerprint; migration 0220 cleared every older one.
+      const business = async (summarySource: "placeholder" | "generated" | "operator", knowledge: { snippet?: boolean; document?: "indexed" | "processing"; chunk?: { embeddingFingerprint: string | null; embeddingStatus: string; embedded: boolean } }, summaryFingerprint: string | null = summarySource === "generated" ? "written" : null) => {
         const businessId = randomUUID();
-        await tx.insert(businesses).values({ id: businessId, slug: businessId, name: "Backfill listing", timezone: "UTC", businessType: "test", summarySource });
+        await tx.insert(businesses).values({ id: businessId, slug: businessId, name: "Backfill listing", timezone: "UTC", businessType: "test", summarySource, summaryFingerprint });
         await tx.insert(agents).values({ businessId, isDefault: true, greeting: "Hi", tone: "warm", bookingPolicy: "Confirm first.", transferMode: "never" });
         if (knowledge.snippet) await tx.insert(knowledgeSnippets).values({ businessId, title: "Services", content: "Checkups." });
         if (knowledge.document) {
@@ -592,11 +638,12 @@ describe.skipIf(!testUrl)("reliability against dedicated PostgreSQL roles", () =
       const otherModel = await business("generated", { document: "indexed", chunk: { ...current, embeddingFingerprint: "previous" } });
       const neverEmbedded = await business("generated", { document: "indexed", chunk: { embeddingFingerprint: null, embeddingStatus: "pending", embedded: false } });
       const failed = await business("generated", { document: "indexed", chunk: { ...current, embeddingStatus: "failed" } });
-      const all = new Set<string>([empty, withSnippet, withDocument, unindexed, generated, written, otherModel, neverEmbedded, failed]);
+      const summaryOnly = await business("generated", { snippet: true }, null);
+      const all = new Set<string>([empty, withSnippet, withDocument, unindexed, generated, written, otherModel, neverEmbedded, failed, summaryOnly]);
 
       await tx.execute(sql`set local session authorization lobbystack_dispatcher`);
       const db = tx as unknown as Database;
-      expect((await listSummaryBackfillBusinesses(db)).filter((id) => all.has(id)).sort()).toEqual([withSnippet, withDocument].sort());
+      expect((await listSummaryBackfillBusinesses(db)).filter((id) => all.has(id)).sort()).toEqual([withSnippet, withDocument, written, summaryOnly].sort());
       expect((await listReembedBusinesses(db, "current")).filter((id) => all.has(id)).sort()).toEqual([otherModel, neverEmbedded, failed].sort());
       await tx.execute(sql`reset session authorization`);
     });

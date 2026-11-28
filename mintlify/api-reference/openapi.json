@@ -21027,7 +21027,7 @@
           },
           "summary": {
             "type": "string",
-            "description": "What it tells callers the business does. Calls leave it out while summary_source is placeholder."
+            "description": "The business profile: what the business does, sells and charges, and the facts callers ask about. AI writes it from the business's knowledge entries, website and files, in its default language, and every call and chat reads it. To change it, change the knowledge. Calls leave it out while summary_source is placeholder."
           },
           "summary_source": {
             "type": "string",
@@ -21036,7 +21036,7 @@
               "generated",
               "operator"
             ],
-            "description": "placeholder: the default from sign-up. generated: written by AI from the business's knowledge. operator: written by a person or through the API, and AI never replaces it."
+            "description": "placeholder: the default from sign-up, before the business has knowledge. generated: written by AI from the business's knowledge. operator: a summary a person wrote before the profile replaced it; none is left."
           },
           "booking_policy": {
             "type": "string",
@@ -21446,13 +21446,13 @@
             "maxLength": 2000
           },
           "summary": {
-            "description": "AI never rewrites a summary set here.",
+            "description": "Can't be set: AI writes the business profile from the knowledge, so sending it is a 422. Add a knowledge entry instead.",
             "type": "string",
             "minLength": 1,
             "maxLength": 2000
           },
           "regenerate_summary": {
-            "description": "Hands the summary back to AI, which rewrites it from the business's knowledge. Can't be sent with summary.",
+            "description": "Has AI write the business profile again from the business's knowledge, even when it hasn't changed.",
             "type": "boolean",
             "const": true
           },

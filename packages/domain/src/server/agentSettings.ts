@@ -1,7 +1,7 @@
 
 import { and, eq, isNull } from "drizzle-orm";
 
-import { agents, businesses, enqueueOutbox, phoneNumbers, type DatabaseTransaction } from "@lobbystack/db";
+import { agents, businesses, phoneNumbers, type DatabaseTransaction } from "@lobbystack/db";
 import {
   appointmentChangeVerificationModes,
   bookingModes,
@@ -13,6 +13,7 @@ import {
   isCurrencyCode,
   isAgentVoice,
   isRuntimeLocale,
+  PROFILE_READ_ONLY_MESSAGE,
   AGENT_INSTRUCTIONS_MAX_LENGTH,
   AGENT_TEXT_MAX_LENGTH,
   STAFF_FIRST_MESSAGE_MAX_LENGTH,
@@ -28,7 +29,7 @@ import {
 } from "@lobbystack/shared";
 
 import { enqueueAgentSnapshotRefresh } from "./agentSnapshot";
-import { withBusinessSummary, type BusinessSummary } from "./businessSummary";
+import { requestBusinessProfileRegenerateInTransaction, withBusinessProfile, type BusinessProfile } from "./businessProfile";
 import { saveLegacyInstructionsInTransaction, withLegacyInstructions } from "./channelRules";
 import { assertTransferNumberAllowed, enqueueRefusedCallForwardRefresh } from "./numberTrials";
 import { assertStaffFirstChange, enqueueStaffFirstRouting } from "./staffFirst";
@@ -64,7 +65,6 @@ export async function loadTestWindowAgentInTransaction(tx: DatabaseTransaction, 
 export type AgentSettingsPatch = {
   greeting?: string;
   tone?: string;
-  summary?: string;
   bookingPolicy?: string;
   voiceInstructions?: string | null;
   smsInstructions?: string | null;
@@ -90,13 +90,13 @@ export type AgentSettingsChange = {
   teamLocale?: RuntimeLocale | null;
   timezone?: string;
   currency?: string;
-  /** Hands the summary back to AI, which rewrites it from the knowledge sources. */
+  /** Has AI write the business profile again from the knowledge sources, even when they haven't changed. */
   regenerateSummary: boolean;
 };
 
 const AGENT_NAME_MAX_LENGTH = 80;
 
-const profileFields = ["greeting", "tone", "summary", "bookingPolicy", "voiceInstructions", "smsInstructions", "chatInstructions", "transferMode", "transferNumber", "staffFirstMode", "staffFirstNumber", "staffFirstMessage", "staffFirstHandoverMessage"] as const;
+const profileFields = ["greeting", "tone", "bookingPolicy", "voiceInstructions", "smsInstructions", "chatInstructions", "transferMode", "transferNumber", "staffFirstMode", "staffFirstNumber", "staffFirstMessage", "staffFirstHandoverMessage"] as const;
 type ProfileField = (typeof profileFields)[number];
 const instructionFields: readonly ProfileField[] = ["voiceInstructions", "smsInstructions", "chatInstructions"];
 const staffFirstMessageFields: readonly ProfileField[] = ["staffFirstMessage", "staffFirstHandoverMessage"];
@@ -131,6 +131,8 @@ function appointmentPolicy(value: unknown): AppointmentChangePolicy | undefined 
 export function readAgentSettingsChange(body: unknown): AgentSettingsChange {
   if (typeof body !== "object" || body === null || Array.isArray(body)) throw invalid("A profile object is required.");
   const input = body as Record<string, unknown>;
+  // The summary is the business profile now, which AI writes from the knowledge.
+  if (input.summary !== undefined) throw Object.assign(new Error(PROFILE_READ_ONLY_MESSAGE), { status: 422, code: "summary_read_only" });
   const fields: Partial<Record<ProfileField, string | null>> = {};
   for (const field of profileFields) {
     if (!(field in input)) continue;
@@ -158,7 +160,6 @@ export function readAgentSettingsChange(body: unknown): AgentSettingsChange {
   if (timezone !== undefined && typeof timezone !== "string") throw invalid("timezone must be a string.");
   if (currency !== undefined && !isCurrencyCode(currency)) throw invalid("currency is invalid.");
   if (regenerateSummary !== undefined && regenerateSummary !== true) throw invalid("regenerateSummary must be true.");
-  if (regenerateSummary && patch.summary !== undefined) throw invalid("Send summary or regenerateSummary, not both.");
   if (Object.keys(patch).length === 0 && name === undefined && locale === undefined && teamLocale === undefined && timezone === undefined && currency === undefined && !regenerateSummary) throw invalid("At least one profile field is required.");
   return { patch, ...(name !== undefined ? { name } : {}), ...(locale !== undefined ? { locale } : {}), ...(teamLocale !== undefined ? { teamLocale } : {}), ...(timezone !== undefined ? { timezone } : {}), ...(currency !== undefined ? { currency } : {}), regenerateSummary: regenerateSummary === true };
 }
@@ -190,16 +191,15 @@ export function defaultAgentSettings(businessName: string, locale: RuntimeLocale
  * Saves the fields given, creating the profile from the defaults (greeting in
  * locale) when the business has none, and refreshes the snapshot calls read
  * the agent from. A transfer number must pass the same country and
- * free-trial checks as the dashboard's. A summary someone writes is never
- * replaced by AI; regenerateSummary hands it back to AI and queues the
- * rewrite. Voice, SMS and chat instructions go to the agent's rules for those
+ * free-trial checks as the dashboard's. regenerateSummary queues a new
+ * business profile. Voice, SMS and chat instructions go to the agent's rules for those
  * channels (see channelRules.ts), and the row returned reads them from there.
  * Callers authorize and check the fields first. Null when nothing was saved.
  */
 export async function saveAgentSettingsInTransaction(
   tx: DatabaseTransaction,
   input: { businessId: string; agentId?: string | undefined; businessName: string; locale?: RuntimeLocale | undefined; name?: string | undefined; patch: AgentSettingsPatch; regenerateSummary?: boolean | undefined },
-): Promise<(typeof agents.$inferSelect & BusinessSummary) | null> {
+): Promise<(typeof agents.$inferSelect & BusinessProfile) | null> {
   const { businessId, patch } = input;
   // Without an agentId the change goes to the default agent, as /v1/receptionist and the old dashboard body expect.
   const target = input.agentId ? eq(agents.id, input.agentId) : eq(agents.isDefault, true);
@@ -211,11 +211,8 @@ export async function saveAgentSettingsInTransaction(
   const changesStaffFirst = patch.staffFirstMode !== undefined || patch.staffFirstNumber !== undefined;
   if (changesStaffFirst) await assertStaffFirstChange(tx, { businessId, agentId, mode: patch.staffFirstMode, number: patch.staffFirstNumber });
   // The old per-channel instructions are rules kept to their channel now, and their columns stay unwritten.
-  // The summary is the business's, which every agent shares.
-  const { voiceInstructions, smsInstructions, chatInstructions, summary, ...columns } = patch;
+  const { voiceInstructions, smsInstructions, chatInstructions, ...columns } = patch;
   const instructions = { ...(voiceInstructions !== undefined ? { voiceInstructions } : {}), ...(smsInstructions !== undefined ? { smsInstructions } : {}), ...(chatInstructions !== undefined ? { chatInstructions } : {}) };
-  const summaryChange = { ...(summary !== undefined ? { summary, summarySource: "operator" as const, summaryRegenerateStatus: null } : {}), ...(input.regenerateSummary ? { summarySource: "generated" as const, summaryRegenerateStatus: "pending" as const } : {}) };
-  if (Object.keys(summaryChange).length) await tx.update(businesses).set({ ...summaryChange, updatedAt: new Date() }).where(eq(businesses.id, businessId));
   const changes = { ...columns, ...(input.name !== undefined ? { name: input.name } : {}), updatedAt: new Date() };
   // Updates by id, so nothing depends on the one-agent-per-business index that
   // release 5b drops. A business without a default agent gets one from the defaults.
@@ -228,18 +225,10 @@ export async function saveAgentSettingsInTransaction(
   if (patch.transferNumber !== undefined) await enqueueRefusedCallForwardRefresh(tx, businessId, profile.id);
   if (patch.staffFirstMode !== undefined) await enqueueStaffFirstRouting(tx, businessId, profile.id);
   await enqueueAgentSnapshotRefresh(tx, { businessId, agentId: profile.id, change: "agent_updated", dedupeKey: `snapshot:${businessId}:profile:${profile.updatedAt.toISOString()}` });
-  if (input.regenerateSummary) {
-    await enqueueOutbox(tx, {
-      topic: "business.generateSummary",
-      businessId,
-      aggregateType: "business",
-      aggregateId: businessId,
-      dedupeKey: `business-summary:${businessId}:regenerate:${Date.now()}`,
-      payload: { businessId, reason: "operator_regenerate", force: true },
-    });
-  }
-  // Callers show the instructions as the rules now hold them, and the business's summary.
-  return await withBusinessSummary(tx, await withLegacyInstructions(tx, profile));
+  // The profile is the business's, which every agent shares.
+  if (input.regenerateSummary) await requestBusinessProfileRegenerateInTransaction(tx, businessId);
+  // Callers show the instructions as the rules now hold them, and the business's profile.
+  return await withBusinessProfile(tx, await withLegacyInstructions(tx, profile));
 }
 
 /**

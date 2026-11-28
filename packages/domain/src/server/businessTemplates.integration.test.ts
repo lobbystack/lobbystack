@@ -183,7 +183,9 @@ async function harborDental(tx: DatabaseTransaction, acme: Acme, setup: Business
   const caller: PartnerMemberCaller = { businessId, partnerId: acme.partnerId, userId: acme.admin.userId, actor: "partner_member" };
   const { worker, storage } = setup;
   await updateBusinessForApi(worker, caller, { locale: "fr", website_url: "https://harbor.example.com", hours: [{ day: "monday", open: "08:00", close: "17:00" }] });
-  await updateReceptionistForApi(worker, caller, { greeting: GREETING, tone: "warm", summary: "A family dental clinic by the harbor.", transfer_mode: "on_request", transfer_number: "+14165550100", booking_mode: "request" });
+  await updateReceptionistForApi(worker, caller, { greeting: GREETING, tone: "warm", transfer_mode: "on_request", transfer_number: "+14165550100", booking_mode: "request" });
+  // A profile AI wrote from Harbor's knowledge describes Harbor alone.
+  await withBusinessTransaction(tx as unknown as Database, { businessId, actorType: "worker" }, async (scoped) => { await scoped.update(businesses).set({ summary: "A family dental clinic by the harbor.", summarySource: "generated" }).where(eq(businesses.id, businessId)); });
   const [staffMember] = await listStaffForApi(worker, caller);
   await createServiceForApi(worker, caller, { name: "Cleaning", description: "A checkup and a cleaning.", duration_minutes: 45, staff_ids: [staffMember!.id] });
   await createServiceForApi(worker, caller, { name: "Whitening", duration_minutes: 60, active: false });
@@ -205,7 +207,7 @@ async function harborDental(tx: DatabaseTransaction, acme: Acme, setup: Business
 // Harbor's own website and the pages read from it describe Harbor alone, so the template leaves them out.
 const harborTemplate = {
   business: { name: "Harbor Dental", timezone: "America/Toronto", locale: "fr", business_type: "dental", hours: [{ day: "monday", open: "08:00", close: "17:00" }] },
-  receptionist: expect.objectContaining({ greeting: GREETING, tone: "warm", summary: "A family dental clinic by the harbor.", transfer_mode: "on_request", booking_mode: "request" }),
+  receptionist: expect.objectContaining({ greeting: GREETING, tone: "warm", transfer_mode: "on_request", booking_mode: "request" }),
   services: [
     { name: "Cleaning", slug: "cleaning", description: "A checkup and a cleaning.", duration_minutes: 45, active: true },
     { name: "Whitening", slug: "whitening", duration_minutes: 60, active: false },
@@ -256,7 +258,9 @@ describe.skipIf(!client)("business templates", () => {
       const { worker } = setup;
       // Its name and time zone are its own; the rest is the template's.
       expect(await getBusinessForApi(worker, caller)).toMatchObject({ name: "Pier Dental", timezone: "America/Vancouver", locale: "fr", business_type: "dental", website_url: null, hours: [{ day: "monday", open: "08:00", close: "17:00" }] });
-      expect(await getReceptionistForApi(worker, caller)).toMatchObject({ greeting: GREETING, tone: "warm", summary: "A family dental clinic by the harbor.", summary_source: "operator", booking_mode: "request", transfer_number: null });
+      // The new business writes its own profile from its knowledge.
+      expect(await getReceptionistForApi(worker, caller)).toMatchObject({ greeting: GREETING, tone: "warm", summary_source: "placeholder", booking_mode: "request", transfer_number: null });
+      expect((await getReceptionistForApi(worker, caller)).summary).not.toContain("harbor");
       expect((await listServicesForApi(worker, caller, { includeInactive: true })).map((service) => [service.name, service.active, service.staff_ids])).toEqual([["Cleaning", true, []], ["Whitening", false, []]]);
       expect((await listRulesForApi(worker, caller)).map((rule) => rule.title)).toEqual(["On calls", "In texts", "Emergencies"]);
       expect((await listKnowledgeEntriesForApi(worker, caller, {})).data.map((entry) => [entry.type, entry.title]).sort()).toEqual([["faq", "Do you take new patients?"], ["text", "Parking"]]);
@@ -316,7 +320,7 @@ describe.skipIf(!client)("business templates", () => {
     });
   });
 
-  it("leaves out a greeting written for the business's name and a summary no person wrote", async () => {
+  it("leaves out a greeting written for the business's name and the business profile", async () => {
     await rollbackTest(async (tx) => {
       const acme = await partner(tx, "Acme Reception");
       const { businessId } = await createPartnerBusiness(acme.context, acme.adminActor, { name: "Fresh Dental", timezone: "America/Toronto", businessType: "dental", accessLevel: "full", ownerEmail: "owner@fresh.invalid" });

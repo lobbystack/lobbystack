@@ -200,7 +200,7 @@ export const groups: Record<string, Group> = Object.fromEntries([
   group("hours", "See and change the opening hours.", { get: hoursGet, set: hoursSet }),
   group("receptionist", "See and change how the receptionist greets, answers and books.", {
     get: { operation: "getReceptionist" },
-    set: { operation: "updateReceptionist", files: ["summary", "booking_policy", "voice_instructions", "sms_instructions", "chat_instructions"] },
+    set: { operation: "updateReceptionist", files: ["booking_policy", "voice_instructions", "sms_instructions", "chat_instructions"] },
   }),
   group("agents", "The business's agents. The receptionist and rules commands change the default one.", {
     list: { operation: "listAgents", columns: columns("id", "name", "is_default", "paused", "voice", "updated_at") },

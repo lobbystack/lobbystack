@@ -31,6 +31,7 @@ export * from "./partnerStripe";
 export * from "./selfHostedSupport";
 export * from "./setupPrompts";
 export * from "./businessSetup";
+export * from "./businessProfile";
 export * from "./pageIntros";
 export * from "./businessNotifications";
 export { isCertificationMode, assertCertificationRecipient, assertCertificationOperationAllowed, assertCertificationCalendar, assertCertificationBillingSandbox } from "./certification";
@@ -375,9 +376,10 @@ export type SnapshotAgent = {
  * The shape of snapshot the code builds. A snapshot with an older one, or none,
  * came from code that predates a change in what it holds, and readers rebuild
  * it before using it (getCachedBusinessSnapshot). 2: rules carry their channel
- * (migration 0203) and agents their own knowledge (0208).
+ * (migration 0203) and agents their own knowledge (0208). 3: summary holds the
+ * business profile, with prices, instead of a short summary (migration 0220).
  */
-export const SNAPSHOT_SCHEMA_VERSION = 2;
+export const SNAPSHOT_SCHEMA_VERSION = 3;
 
 export type BusinessContextSnapshot = {
   businessId: string;
@@ -409,6 +411,7 @@ export type BusinessContextSnapshot = {
   voiceInstructions: string;
   smsInstructions: string;
   chatInstructions: string;
+  /** The business profile every agent shares: what the business does, sells and charges. Written from its knowledge. */
   summary: string;
   bookingPolicy: string;
   knowledgeDigest: string;

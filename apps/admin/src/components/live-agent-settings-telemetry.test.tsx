@@ -114,26 +114,27 @@ describe("agent settings telemetry", () => {
     expect(JSON.parse(String(patch?.[1]?.body))).toEqual({ businessId: "business", voice: "cedar" });
   });
 
-  it("starts the summary empty while it's the sign-up placeholder, and saves one a person writes", async () => {
-    const fetchMock = setup();
-    await userEvent.click(await enabled("agent:actions.editField:agent:fields.summary.label"));
+  // AI writes the profile from the knowledge, so the page only shows it.
+  it("shows the business profile read-only, with no edit control", async () => {
+    const profile = "Maple Family Clinic is a family practice in Toronto.\nPlans and prices:\nA checkup costs $80.";
+    const fetchMock = setup({ summary: profile, summarySource: "generated" });
+    const view = await screen.findByRole("button", { name: "agent:fields.profile.viewLabel:agent:fields.profile.label" });
+    expect(screen.getByText("agent:fields.profile.label")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^agent:actions\.editField:agent:fields\.(summary|profile)\.label$/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "agent:actions.editField:agent:fields.profile.label" })).toBeNull();
+    await userEvent.click(view);
     const dialog = await screen.findByRole("dialog");
-    const field = within(dialog).getByPlaceholderText("agent:fields.summary.placeholder");
-    expect((field as HTMLTextAreaElement).value).toBe("");
-    await userEvent.type(field, "Maple Family Clinic offers checkups in Toronto.");
-    await userEvent.click(within(dialog).getByRole("button", { name: "agent:actions.save" }));
-    await waitFor(() => telemetryRef.current!.expectEvent("web.agent.settings_saved", { businessId: "business", setting: "summary" }));
-    const patch = fetchMock.mock.calls.find(([, init]) => init?.method === "PATCH");
-    expect(JSON.parse(String(patch?.[1]?.body))).toEqual({ businessId: "business", summary: "Maple Family Clinic offers checkups in Toronto." });
+    expect(within(dialog).getByText(/A checkup costs \$80\./).textContent).toBe(profile);
+    expect(within(dialog).queryByRole("textbox")).toBeNull();
+    expect(within(dialog).queryByRole("button", { name: "agent:actions.save" })).toBeNull();
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === "PATCH")).toBe(false);
   });
 
-  it("lets a person hand their summary back to AI", async () => {
-    const fetchMock = setup({ summary: "Written by hand.", summarySource: "operator" });
-    await userEvent.click(await enabled("agent:actions.editField:agent:fields.summary.label"));
-    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "agent:fields.summary.regenerate" }));
-    await waitFor(() => telemetryRef.current!.expectEvent("web.agent.settings_saved", { businessId: "business", setting: "summary_regenerated" }));
-    const patch = fetchMock.mock.calls.find(([, init]) => init?.method === "PATCH");
-    expect(JSON.parse(String(patch?.[1]?.body))).toEqual({ businessId: "business", regenerateSummary: true });
+  it("shows no profile while it's the sign-up placeholder", async () => {
+    setup();
+    expect(await screen.findByText("agent:fields.profile.empty")).toBeTruthy();
+    expect(screen.queryByText(/uses LobbyStack/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /fields\.profile\.viewLabel/ })).toBeNull();
   });
 });
 

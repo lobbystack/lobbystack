@@ -22,7 +22,7 @@ describe("readAgentSettingsChange", () => {
     [{ greeting: "   " }, "greeting is invalid."],
     [{ greeting: null }, "greeting cannot be empty."],
     [{ tone: 5 }, "tone must be a string."],
-    [{ summary: "x".repeat(AGENT_TEXT_MAX_LENGTH + 1) }, "summary is invalid."],
+    [{ greeting: "x".repeat(AGENT_TEXT_MAX_LENGTH + 1) }, "greeting is invalid."],
     [{ voiceInstructions: "x".repeat(AGENT_INSTRUCTIONS_MAX_LENGTH + 1) }, "voiceInstructions is invalid."],
     [{ transferMode: "sometimes" }, "transferMode is invalid."],
     [{ bookingMode: "later" }, "bookingMode is invalid."],
@@ -41,7 +41,6 @@ describe("readAgentSettingsChange", () => {
     [{ teamLocale: "ja" }, "teamLocale is invalid."],
     [{ timezone: 5 }, "timezone must be a string."],
     [{ regenerateSummary: false }, "regenerateSummary must be true."],
-    [{ regenerateSummary: true, summary: "Written by hand." }, "Send summary or regenerateSummary, not both."],
     // With several problems, the first check that fails names the field, as before.
     [{ transferMode: "sometimes", greeting: "" }, "greeting is invalid."],
     [{ bookingMode: "later", transferMode: "sometimes" }, "transferMode is invalid."],
@@ -53,6 +52,13 @@ describe("readAgentSettingsChange", () => {
       readAgentSettingsChange(body);
     } catch (error) {
       expect(error).toMatchObject({ status: 400, message });
+    }
+  });
+
+  // The profile replaced the summary, and AI writes it from the knowledge.
+  it("refuses a summary with a 422 that says to add a knowledge entry", () => {
+    for (const body of [{ summary: "Maple cuts hair." }, { summary: "Written by hand.", regenerateSummary: true }]) {
+      expect(() => readAgentSettingsChange(body)).toThrow(expect.objectContaining({ status: 422, code: "summary_read_only", message: expect.stringContaining("Add a knowledge entry") }));
     }
   });
 
@@ -98,7 +104,7 @@ describe("saveAgentSettingsInTransaction", () => {
    * or null for a business without one; `saved` is the row the write returns.
    */
   function store(existing: { id: string } | null, saved: Record<string, unknown> | null) {
-    // `set` is the last write, the agent's; `sets` has every write, the business's summary first.
+    // `set` is the last write; `sets` has every write, the agent's first.
     const recorded: { values?: Record<string, unknown>; set?: Record<string, unknown>; sets: Array<Record<string, unknown>> } = { sets: [] };
     // The agent's channel rules, which the row returned reads its instructions from, come back empty.
     const rows = (value: unknown[]) => ({ limit: async () => value, orderBy: async () => [] });
@@ -137,17 +143,11 @@ describe("saveAgentSettingsInTransaction", () => {
     expect(mocks.enqueueOutbox).not.toHaveBeenCalled();
   });
 
-  it("saves a written summary on the business, as the business's own", async () => {
-    const { tx, recorded } = store({ id: "profile_1" }, { id: "profile_1", updatedAt: savedAt });
-    await saveAgentSettingsInTransaction(tx, { businessId: "biz_1", businessName: "Maple", patch: { summary: "Maple cuts hair." } });
-    expect(recorded.sets[0]).toMatchObject({ summary: "Maple cuts hair.", summarySource: "operator", summaryRegenerateStatus: null });
-    expect(recorded.set).toEqual({ updatedAt: expect.any(Date) });
-  });
-
-  it("hands the summary back to AI and queues the rewrite", async () => {
+  it("queues a new business profile when asked", async () => {
     const { tx, recorded } = store({ id: "profile_1" }, { id: "profile_1", updatedAt: savedAt });
     await saveAgentSettingsInTransaction(tx, { businessId: "biz_1", businessName: "Maple", patch: {}, regenerateSummary: true });
-    expect(recorded.sets[0]).toMatchObject({ summarySource: "generated", summaryRegenerateStatus: "pending" });
+    expect(recorded.sets).toContainEqual(expect.objectContaining({ summaryRegenerateStatus: "pending" }));
+    expect(recorded.sets.some((set) => "summarySource" in set || "summary" in set)).toBe(false);
     expect(mocks.enqueueOutbox).toHaveBeenLastCalledWith(tx, expect.objectContaining({ topic: "business.generateSummary", businessId: "biz_1", payload: { businessId: "biz_1", reason: "operator_regenerate", force: true } }));
   });
 

@@ -117,7 +117,7 @@ const appointmentChangePolicyFields = {
 const agentText = z.string().trim().min(1).max(AGENT_TEXT_MAX_LENGTH);
 const agentInstructions = z.string().trim().min(1).max(AGENT_INSTRUCTIONS_MAX_LENGTH).nullable();
 
-// The settings each agent has of its own. The summary describes the business,
+// The settings each agent has of its own. The summary is the business profile,
 // which its agents share, so only /receptionist shows it.
 const agentGreetingFields = {
   greeting: z.string().describe("What the receptionist says when it answers."),
@@ -143,8 +143,8 @@ const agentSettingFields = {
 
 export const apiReceptionistSchema = z.object({
   ...agentGreetingFields,
-  summary: z.string().describe("What it tells callers the business does. Calls leave it out while summary_source is placeholder."),
-  summary_source: z.enum(["placeholder", "generated", "operator"]).describe("placeholder: the default from sign-up. generated: written by AI from the business's knowledge. operator: written by a person or through the API, and AI never replaces it."),
+  summary: z.string().describe("The business profile: what the business does, sells and charges, and the facts callers ask about. AI writes it from the business's knowledge entries, website and files, in its default language, and every call and chat reads it. To change it, change the knowledge. Calls leave it out while summary_source is placeholder."),
+  summary_source: z.enum(["placeholder", "generated", "operator"]).describe("placeholder: the default from sign-up, before the business has knowledge. generated: written by AI from the business's knowledge. operator: a summary a person wrote before the profile replaced it; none is left."),
   ...agentSettingFields,
   updated_at: timestamp,
 }).describe("How the receptionist answers, what it says about the business, and what it may do.");
@@ -165,8 +165,8 @@ const staffFirstMessage = z.string().trim().min(1).max(STAFF_FIRST_MESSAGE_MAX_L
 export const apiReceptionistUpdateSchema = z.strictObject({
   greeting: agentText.optional(),
   tone: agentText.optional(),
-  summary: agentText.optional().describe("AI never rewrites a summary set here."),
-  regenerate_summary: z.literal(true).optional().describe("Hands the summary back to AI, which rewrites it from the business's knowledge. Can't be sent with summary."),
+  summary: agentText.optional().describe("Can't be set: AI writes the business profile from the knowledge, so sending it is a 422. Add a knowledge entry instead."),
+  regenerate_summary: z.literal(true).optional().describe("Has AI write the business profile again from the business's knowledge, even when it hasn't changed."),
   booking_policy: agentText.optional(),
   voice_instructions: agentInstructions.optional().describe("Deprecated: use /rules with channel voice. Sets the text of the first voice rule and turns it on, adding the rule when there's none. null deletes that rule."),
   sms_instructions: agentInstructions.optional().describe("Deprecated: use /rules with channel sms. Sets the text of the first sms rule and turns it on, adding the rule when there's none. null deletes that rule."),

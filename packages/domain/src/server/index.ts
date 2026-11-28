@@ -16,7 +16,7 @@ export * from "./analytics";
 export * from "./booking";
 export * from "./operatorBookings";
 export * from "./businessHours";
-export * from "./businessSummary";
+export * from "./businessProfile";
 export * from "./calendar";
 export * from "./catalog";
 export * from "./compliance";

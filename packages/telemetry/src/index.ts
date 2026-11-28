@@ -120,6 +120,7 @@ export const PROSPECT_DEMO_EVENT_NAMES = [
 export const KNOWLEDGE_EVENT_NAMES = [
   "knowledge.document_indexed",
   "knowledge.search_executed",
+  "knowledge.profile_generated",
 ] as const;
 
 export const AI_EVENT_NAMES = ["$ai_generation"] as const;
@@ -559,6 +560,8 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   "prospect_demo.claim_failed": ["deploymentMode", "prospectDemoId"],
   "knowledge.document_indexed": ["businessId", "deploymentMode"],
   "knowledge.search_executed": ["businessId", "deploymentMode"],
+  // The business profile AI wrote: its length in characters and tokens, and how many sources it read.
+  "knowledge.profile_generated": ["businessId", "deploymentMode", "characters", "tokens", "sourceCount"],
   "$ai_generation": [],
   "integration.calendar_connected": [
     "businessId",

@@ -524,8 +524,9 @@ async function seedBusiness(seed: BusinessSeed, account: { id: string; email: st
   await withBusinessTransaction(context.db, { userId, businessId, actorType: "operator" }, async (tx) => {
     await replaceBusinessHoursInTransaction(tx, { businessId, hours: seed.hours, closures: [{ startsAt: `${closureStart}T00:00`, endsAt: `${closureEnd}T00:00`, reason: seed.closure.reason }] });
     // A seeded business is already set up, so the dashboard opens instead of the onboarding steps.
-    await tx.update(businessTable).set({ onboardingStage: "complete", updatedAt: new Date() }).where(eq(businessTable.id, businessId));
-    await saveAgentSettingsInTransaction(tx, { businessId, businessName: seed.name, patch: { summary: seed.summary, greeting: seed.greeting, tone: seed.tone, bookingPolicy: seed.bookingPolicy } });
+    // The seed's text stands in for the profile AI writes from the knowledge, until the worker writes one.
+    await tx.update(businessTable).set({ onboardingStage: "complete", summary: seed.summary, summarySource: "generated", updatedAt: new Date() }).where(eq(businessTable.id, businessId));
+    await saveAgentSettingsInTransaction(tx, { businessId, businessName: seed.name, patch: { greeting: seed.greeting, tone: seed.tone, bookingPolicy: seed.bookingPolicy } });
   });
 
   const serviceIds = new Map<string, { id: string; minutes: number }>();
