@@ -71,6 +71,7 @@ export const MCP_SERVER_INSTRUCTIONS = [
   "Booking and rescheduling work only when booking_mode is instant. In request mode the team confirms requests themselves; when booking is off there is no booking at all. Do not retry those errors.",
   "Before booking, cancelling, rescheduling or replacing opening hours, confirm the details with the person you are helping.",
   "To book or move an appointment, take service ids from list_services and staff ids from list_staff, find open times with check_availability, and pass a starts_at value from it unchanged. On slot_unavailable, check availability again and offer another time. Read a call's transcript with get_call. Before replacing opening hours, read the current ones with get_business and change only what the person asked for.",
+  "To check what the receptionist would say about a topic, use search_knowledge. After add_website, poll get_knowledge_source until its status is indexed; expand_knowledge_source reads the rest of the site. Answer a question from list_unanswered_questions with answer_unanswered_question only with words the person you are helping gave you.",
   "Errors come back as JSON with error.code and error.message. On rate_limited, wait the number of seconds in the message before trying again.",
 ].join("\n\n");
 

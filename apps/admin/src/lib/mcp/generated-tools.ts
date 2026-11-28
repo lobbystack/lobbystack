@@ -27,14 +27,15 @@ function defaultAnnotations(operation: ApiOperation): ToolAnnotations {
   return creates;
 }
 
+// Descriptions say what a tool takes and returns, never what to call next: the server instructions carry the workflows.
 export const mcpToolOverrides: Partial<Record<ApiOperationId, McpToolOverride>> = {
-  searchKnowledge: { name: "search_knowledge", description: "Looks a question up the way the agent does on a call and returns the passages it would read, best match first, with each source's title and address. Use it to check what the agent would say about a topic. Text entries and FAQs aren't searched: the agent keeps them ready on every call.", annotations: readOnly },
-  listKnowledgeQuestions: { name: "list_unanswered_questions", description: "Lists questions callers asked that the agent found nothing in its knowledge for, most asked first. Answer one with answer_unanswered_question." },
-  answerKnowledgeQuestion: { name: "answer_unanswered_question", description: "Saves an answer to an unanswered question as a shared FAQ, which every agent uses from then on. Write the answer as a fact about the business, and confirm it with the person you are helping first." },
-  dismissKnowledgeQuestion: { name: "dismiss_unanswered_question", description: "Takes a question off the unanswered list without answering it. Confirm with the person you are helping first.", annotations: { destructiveHint: true } },
-  completeMessage: { name: "mark_message_done", description: "Marks a message from list_messages as handled, as Mark done does in the dashboard.", annotations: { idempotentHint: true } },
-  getCallRecording: { name: "get_call_recording", description: "Returns a link that downloads a call's recording for the next 5 minutes. A call without a recording answers not_found." },
-  createKnowledgeSource: { name: "add_website", description: "Starts reading a website the agent can answer from, a sample of its pages at first. Poll get_knowledge_source until status is indexed, and read the rest with expand_knowledge_source." },
+  searchKnowledge: { name: "search_knowledge", description: "Returns the passages the agent would read to answer a question, best match first, with each source's title and address. Text entries and FAQs aren't searched.", annotations: readOnly },
+  listKnowledgeQuestions: { name: "list_unanswered_questions", description: "Lists the questions callers asked that the agent found nothing in its knowledge for, most asked first, up to 50." },
+  answerKnowledgeQuestion: { name: "answer_unanswered_question", description: "Saves an answer to an unanswered question as a shared FAQ that every agent uses, and takes the question off the list. Returns the FAQ." },
+  dismissKnowledgeQuestion: { name: "dismiss_unanswered_question", description: "Takes a question off the unanswered list without answering it.", annotations: { destructiveHint: true } },
+  completeMessage: { name: "mark_message_done", description: "Marks a message handled. A message that is done already comes back as it is.", annotations: { idempotentHint: true } },
+  getCallRecording: { name: "get_call_recording", description: "Returns a link that downloads a call's recording for the next 5 minutes. A call without a recording fails with not_found." },
+  createKnowledgeSource: { name: "add_website", description: "Starts reading a public website the agent can answer from, a sample of its pages at first. Returns the website with its status." },
   cancelKnowledgeSource: { annotations: { destructiveHint: true } },
   reorderRules: { annotations: updates },
   completeOnboarding: { annotations: { idempotentHint: true } },
@@ -148,7 +149,8 @@ export function generatedTool(id: ApiOperationId): McpTool {
   return {
     name: toolNameFor(id),
     title: override.title ?? operation.summary,
-    description: override.description ?? `${operation.summary}. ${operation.description ?? `The same as ${operation.method} /v1${operation.path} in the REST API.`}`,
+    // The registry's own descriptions are written for REST callers and point at other endpoints, so a tool names only what it does.
+    description: override.description ?? `${operation.summary}, as ${operation.method} /v1${operation.path} does in the REST API.`,
     operation: id,
     annotations: { ...defaultAnnotations(operation), ...override.annotations },
     inputSchema: z.object(shape),

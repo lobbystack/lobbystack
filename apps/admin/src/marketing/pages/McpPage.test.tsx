@@ -2,7 +2,7 @@ import { setupPrompts } from "@lobbystack/shared"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
-import { handWrittenMcpTools, mcpTools } from "@/lib/mcp/tools"
+import { mcpTools } from "@/lib/mcp/tools"
 import { getCopy, getRouteSeo, SUPPORTED_LOCALES, translatedBasePaths, type Locale } from "@/marketing/i18n"
 import { markdownAlternatePath } from "@/marketing/lib/agent-discovery"
 import { getMcpCopy, mcpAgencyDocsUrl, MCP_SERVER_URL, mcpToolGroups } from "@/marketing/lib/mcp-page-copy"
@@ -22,20 +22,17 @@ const render = (locale: Locale) => renderToStaticMarkup(<McpPage locale={locale}
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ")
 
 describe("MCP server page", () => {
-  // The page shows the hand-written tools. The rest come from the API's operations, and the Help Center lists them all.
-  it("lists the MCP server's hand-written tools, each with the scope it needs", () => {
+  it("lists exactly the MCP server's tools, each with the scope it needs", () => {
     const onPage = Object.values(mcpToolGroups)
       .flat()
       .map((tool) => `${tool.name} ${tool.scope}`)
       .sort()
-    expect(onPage).toEqual(handWrittenMcpTools.map((tool) => `${tool.name} ${tool.scope}`).sort())
-    const served = new Set(mcpTools.map((tool) => `${tool.name} ${tool.scope}`))
-    for (const tool of onPage) expect(served).toContain(tool)
+    expect(onPage).toEqual(mcpTools.map((tool) => `${tool.name} ${tool.scope}`).sort())
   })
 
   it.each(SUPPORTED_LOCALES)("shows every tool name and the server URL in %s", (locale) => {
     const html = render(locale)
-    for (const tool of handWrittenMcpTools) expect(html).toContain(tool.name)
+    for (const tool of mcpTools) expect(html).toContain(tool.name)
     expect(html).toContain(MCP_SERVER_URL)
   })
 
@@ -108,6 +105,6 @@ describe("MCP server page", () => {
     const body = await (await markdownTwin(locale, "features/mcp"))?.text()
     expect(body).toContain(getMcpCopy(locale).tools.title)
     expect(body).toContain(getMcpFaqs(locale)[0]?.question)
-    for (const tool of handWrittenMcpTools) expect(body).toContain(`\`${tool.name}\``)
+    for (const tool of mcpTools) expect(body).toContain(`\`${tool.name}\``)
   })
 })

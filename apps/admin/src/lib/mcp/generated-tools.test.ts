@@ -4,6 +4,7 @@ import { apiOperations, type ApiOperationId } from "@lobbystack/shared";
 
 import { generatedTool, mcpToolOptOuts } from "./generated-tools";
 import { partnerMcpTools } from "./partner-tools";
+import { handWrittenToolNames, mcpToolCatalog } from "./tool-catalog";
 import { handWrittenMcpTools, mcpTools } from "./tools";
 
 const operationIds = Object.keys(apiOperations) as ApiOperationId[];
@@ -48,5 +49,11 @@ describe("MCP tools from the operation registry", () => {
     expect(generatedTool("getCallRecording")).toMatchObject({ name: "get_call_recording", scope: "calls:read", annotations: { readOnlyHint: true } });
     expect(generatedTool("completeMessage")).toMatchObject({ name: "mark_message_done", scope: "messages:write" });
     for (const id of ["listKnowledgeQuestions", "answerKnowledgeQuestion", "dismissKnowledgeQuestion"] as const) expect(mcpTools.map((tool) => tool.operation)).toContain(id);
+  });
+
+  it("lists the same tools in the catalog the marketing page reads", () => {
+    const key = (tool: { name: string; scope: string; operation: string }) => `${tool.operation} ${tool.name} ${tool.scope}`;
+    expect(mcpToolCatalog.map(key).sort()).toEqual(mcpTools.map(key).sort());
+    expect(Object.fromEntries(handWrittenMcpTools.map((tool) => [tool.operation, tool.name]))).toEqual(handWrittenToolNames);
   });
 });
