@@ -55,11 +55,14 @@ import {
 
 import { SUPPORTED_LOCALES } from "../locale";
 import { contractSchema } from "./contract-schema";
+import { generatedTools } from "./generated-tools";
 
-// The LobbyStack MCP tools. Each tool maps to one v1 domain operation, the
-// same function the REST handler calls, and requires the same scope. Request
-// bodies are checked against the v1 contract schemas, so a tool accepts
-// exactly what the matching REST endpoint accepts.
+// The LobbyStack MCP tools. Each tool maps to one v1 operation and requires
+// the same scope. Most come from the operation registry (generated-tools.ts).
+// The ones below are written by hand: they keep the names and inputs MCP
+// clients already use, and call the v1 domain operation the REST handler
+// calls. Request bodies are checked against the v1 contract schemas, so a tool
+// accepts exactly what the matching REST endpoint accepts.
 
 /** The v1 domain operations the tools call. Tests replace them to check the mapping. */
 export const mcpOperations = {
@@ -85,7 +88,7 @@ export const mcpOperations = {
 
 export type McpOperations = typeof mcpOperations;
 
-export type McpToolRun = { context: DomainContext; caller: ApiCaller; operations: McpOperations };
+export type McpToolRun = { context: DomainContext; caller: ApiCaller; operations: McpOperations; scopes: readonly ApiKeyScope[] };
 
 type ToolInput = z.ZodObject;
 
@@ -156,7 +159,8 @@ const contactBody = (input: Args) => pick(input, ["name", "phone", "email", "loc
 const bookingBody = (input: Args) => pick(input, ["service_id", "starts_at", "contact_id", "contact_phone", "contact_name", "staff_id", "sms_consent"]);
 const knowledgeBody = (input: Args) => (input.type === "faq" ? pick(input, ["type", "question", "answer"]) : pick(input, ["type", "title", "content"]));
 
-export const mcpTools: McpTool[] = [
+/** The hand-written tools: each one is its operation's whole override, input and run included. */
+export const handWrittenMcpTools: McpTool[] = [
   tool({
     name: "get_business",
     title: "Get business profile",
@@ -415,6 +419,9 @@ export const mcpTools: McpTool[] = [
     run: async ({ context, caller, operations }, input) => await operations.createKnowledgeEntryForApi(context, caller, contractBody(apiKnowledgeEntryCreateSchema, knowledgeBody(input))),
   }),
 ];
+
+/** Every business tool: the hand-written ones, then one generated for each other operation that has no opt-out. */
+export const mcpTools: McpTool[] = [...handWrittenMcpTools, ...generatedTools(new Set(handWrittenMcpTools.map((entry) => entry.operation)))];
 
 export function toolsForScopes(scopes: readonly ApiKeyScope[]): McpTool[] {
   return mcpTools.filter((entry) => scopes.includes(entry.scope));

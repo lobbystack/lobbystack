@@ -47,6 +47,7 @@ export const apiErrorCodes = [
   "key_owner_inactive",
   "plan_limit_reached",
   "phone_numbers_unavailable",
+  "search_unavailable",
 ] as const;
 export type ApiErrorCode = (typeof apiErrorCodes)[number];
 
@@ -754,6 +755,14 @@ export const apiMessageSchema = z.object({
   updated_at: timestamp,
 });
 
+export const apiCallRecordingSchema = z.object({
+  url: z.url().describe("Where to download the recording. It works until expires_at."),
+  expires_at: timestamp,
+  content_type: z.string().describe("The recording's media type, such as audio/mpeg."),
+  file_name: z.string(),
+  size_bytes: z.number().int().nullable(),
+}).describe("A short-lived link to a call's recording.");
+
 export const apiKnowledgeEntrySchema = z.object({
   id,
   type: z.enum(["text", "faq"]),
@@ -790,10 +799,45 @@ export const apiKnowledgeSourceSchema = z.object({
   error: z.string().nullable().describe("Why reading failed, when status is error."),
   active: z.boolean().describe("Whether the receptionist answers from it. An inactive source stays indexed but unused."),
   page_limit: z.number().int().nullable().describe("How many pages a website's crawl reads: a sample at first, the full site after POST /knowledge/sources/{source_id}/expand. Null for a page or a file."),
+  parent_id: id.nullable().describe("For a page: the website whose crawl read it. Null for a website, a file, or a page saved before pages were linked to their website."),
   agent_id: id.nullable().describe("The one agent that answers from it. Null when every agent does."),
   created_at: timestamp,
   updated_at: timestamp,
 }).describe("A website, page or file the receptionist learns from.");
+
+/** The most characters of a source's text GET /knowledge/sources/{source_id} returns. */
+export const KNOWLEDGE_SOURCE_CONTENT_MAX_CHARACTERS = 100_000;
+
+export const apiKnowledgeSourceDetailSchema = apiKnowledgeSourceSchema.extend({
+  content: z.string().describe(`The text LobbyStack read from the source, up to ${KNOWLEDGE_SOURCE_CONTENT_MAX_CHARACTERS.toLocaleString("en")} characters. Empty while it hasn't been read.`),
+  content_truncated: z.boolean().describe("true when the source has more text than content holds."),
+}).describe("A website, page or file the receptionist learns from, with the text read from it.");
+
+export const apiKnowledgeSearchSchema = z.strictObject({
+  query: z.string().trim().min(1).max(2_000).describe("The question to look up, as a caller would ask it."),
+  agent_id: id.optional().describe("Search the knowledge this agent answers from: its own sources and the shared ones still on for it. Defaults to the default agent's."),
+});
+
+export const apiKnowledgePassageSchema = z.object({
+  source_id: id.describe("The website page or file the passage comes from."),
+  title: z.string().describe("The source's title."),
+  url: z.string().nullable().describe("The page's address. Null for a file."),
+  content: z.string().describe("The passage's text, with the text just before and after it when it fits."),
+}).describe("A passage the agent would read to answer the question, best match first.");
+
+export const apiKnowledgeQuestionSchema = z.object({
+  id,
+  question: z.string().describe("The question as the agent searched for it, up to 300 characters."),
+  times_asked: z.number().int(),
+  first_asked_at: timestamp,
+  last_asked_at: timestamp,
+  last_channel: z.enum(["voice", "web_voice", "web_chat", "instagram", "sms"]).nullable().describe("Where it was last asked."),
+  last_call_id: id.nullable().describe("The call it was last asked on, when that was a call."),
+}).describe("A question the agent found nothing in its knowledge for.");
+
+export const apiKnowledgeQuestionAnswerSchema = z.strictObject({
+  answer: z.string().trim().min(1).max(5_000).describe("What the agent should say. It becomes a shared FAQ with the question."),
+});
 
 export const apiKnowledgeSourceUpdateSchema = z.strictObject({
   active: z.boolean().describe("false stops the receptionist answering from the source without deleting it."),
@@ -966,6 +1010,12 @@ export type ApiKnowledgeEntry = z.infer<typeof apiKnowledgeEntrySchema>;
 export type ApiKnowledgeEntryCreate = z.infer<typeof apiKnowledgeEntryCreateSchema>;
 export type ApiKnowledgeEntryUpdate = z.infer<typeof apiKnowledgeEntryUpdateSchema>;
 export type ApiKnowledgeSource = z.infer<typeof apiKnowledgeSourceSchema>;
+export type ApiKnowledgeSourceDetail = z.infer<typeof apiKnowledgeSourceDetailSchema>;
+export type ApiKnowledgeSearch = z.infer<typeof apiKnowledgeSearchSchema>;
+export type ApiKnowledgePassage = z.infer<typeof apiKnowledgePassageSchema>;
+export type ApiKnowledgeQuestion = z.infer<typeof apiKnowledgeQuestionSchema>;
+export type ApiKnowledgeQuestionAnswer = z.infer<typeof apiKnowledgeQuestionAnswerSchema>;
+export type ApiCallRecording = z.infer<typeof apiCallRecordingSchema>;
 export type ApiKnowledgeSourceCreate = z.infer<typeof apiKnowledgeSourceCreateSchema>;
 export type ApiKnowledgeSourceUpdate = z.infer<typeof apiKnowledgeSourceUpdateSchema>;
 export type ApiKnowledgeUpload = z.infer<typeof apiKnowledgeUploadSchema>;

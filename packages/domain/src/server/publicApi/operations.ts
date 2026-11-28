@@ -4,7 +4,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { and, asc, count, desc, eq, inArray, isNotNull, isNull, ne, notExists, sql } from "drizzle-orm";
 import { DateTime } from "luxon";
 
-import { agentRules, agents, apiKeys, appointments, auditLogs, billingAccounts, billingCheckoutRequests, billingUsageMonths, businesses, businessInvitations, businessMemberships, calendarConnections, contactPasscodes, contacts, defaultAgentIdOf, defaultAgentOf, knowledgeDocuments, knowledgeSnippets, phoneNumbers, platformKeyBusinesses, services, storageObjects, users, websiteIngestionJobs, widgetKeys, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
+import { agentRules, agents, apiKeys, appointments, auditLogs, calls, inboxItems, knowledgeChunks, billingAccounts, billingCheckoutRequests, billingUsageMonths, businesses, businessInvitations, businessMemberships, calendarConnections, contactPasscodes, contacts, defaultAgentIdOf, defaultAgentOf, knowledgeDocuments, knowledgeSnippets, phoneNumbers, platformKeyBusinesses, services, storageObjects, users, websiteIngestionJobs, widgetKeys, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 import {
   CONTACT_PASSCODE_DEFAULT_LENGTH,
   CONTACT_PASSCODE_HASHES_PER_CALLER,
@@ -62,6 +62,13 @@ import {
   type ApiKnowledgeEntryCreate,
   type ApiKnowledgeEntryUpdate,
   type ApiKnowledgeSource,
+  type ApiKnowledgeSourceDetail,
+  type ApiKnowledgeSearch,
+  type ApiKnowledgePassage,
+  type ApiKnowledgeQuestion,
+  type ApiKnowledgeQuestionAnswer,
+  type ApiCallRecording,
+  KNOWLEDGE_SOURCE_CONTENT_MAX_CHARACTERS,
   type ApiKnowledgeSourceCreate,
   type ApiKnowledgeSourceUpdate,
   type ApiKnowledgeUpload,
@@ -160,6 +167,7 @@ import {
   notificationEventKeys,
   loadKnowledgeEntryResource,
   loadKnowledgeSourceResource,
+  loadMessageResource,
   loadPhoneNumberClaimResource,
   loadPhoneNumberResource,
   pageSize,
@@ -172,9 +180,12 @@ import {
   serializeRule,
   serializeWidgetKey,
   toPage,
+  type KnowledgeSourceFilters,
   type Page,
   type PageRequest,
 } from "./resources";
+import { searchKnowledgeEvidence } from "../knowledge";
+import { answerUnansweredQuestionInTransaction, dismissUnansweredQuestionInTransaction, listOpenUnansweredQuestionsInTransaction } from "../unansweredQuestions";
 import { emitWebhookEventInTransaction } from "./webhooks";
 
 // The v1 public API operations. Each runs inside the API key's business with
@@ -1801,6 +1812,25 @@ export async function listCallsForApi(context: DomainContext, caller: ApiCaller,
   return await inBusiness(context, caller, async (tx) => await listCallResources(tx, caller.businessId, request));
 }
 
+/** How long a recording link from GET /calls/{call_id}/recording works. */
+export const CALL_RECORDING_LINK_SECONDS = 5 * 60;
+
+/** A short-lived link to download the call's recording. A call with no recording, or one past retention, is a 404. */
+export async function getCallRecordingForApi(context: DomainContext, caller: ApiCaller, callId: string, storage: Pick<StorageProvider, "createDownloadUrl">): Promise<ApiCallRecording> {
+  const object = await inBusiness(context, caller, async (tx) => {
+    const [call] = await tx.select({ id: calls.id, recordingObjectId: calls.recordingObjectId }).from(calls).where(and(eq(calls.businessId, caller.businessId), eq(calls.id, callId))).limit(1);
+    if (!call) throw notFound("Call");
+    const [recording] = call.recordingObjectId ? await tx.select({ objectKey: storageObjects.objectKey, fileName: storageObjects.fileName, contentType: storageObjects.contentType, contentLength: storageObjects.contentLength, retentionUntil: storageObjects.retentionUntil })
+      .from(storageObjects).where(and(eq(storageObjects.businessId, caller.businessId), eq(storageObjects.id, call.recordingObjectId), eq(storageObjects.status, "ready"))).limit(1) : [];
+    if (!recording || (recording.retentionUntil !== null && recording.retentionUntil <= new Date())) throw new PublicApiError(404, "not_found", "This call has no recording.");
+    await audit(tx, caller, { eventType: "api.call_recording.downloaded", entityType: "call", entityId: callId });
+    return recording;
+  });
+  const expiresAt = new Date(Date.now() + CALL_RECORDING_LINK_SECONDS * 1000);
+  const url = await storage.createDownloadUrl({ key: object.objectKey, expiresInSeconds: CALL_RECORDING_LINK_SECONDS });
+  return { url, expires_at: expiresAt.toISOString(), content_type: object.contentType, file_name: object.fileName, size_bytes: object.contentLength };
+}
+
 export async function getCallForApi(context: DomainContext, caller: ApiCaller, callId: string): Promise<ApiCallDetail> {
   return await inBusiness(context, caller, async (tx) => {
     const call = await loadCallDetailResource(tx, caller.businessId, callId);
@@ -2110,6 +2140,17 @@ export async function listMessagesForApi(context: DomainContext, caller: ApiCall
   return await inBusiness(context, caller, async (tx) => await listMessageResources(tx, caller.businessId, request));
 }
 
+/** Marks a message handled. One that is done already comes back as it is. */
+export async function completeMessageForApi(context: DomainContext, caller: ApiCaller, messageId: string): Promise<ApiMessage> {
+  return await inBusiness(context, caller, async (tx) => {
+    const done = await tx.update(inboxItems).set({ status: "done", updatedAt: new Date() }).where(and(eq(inboxItems.businessId, caller.businessId), eq(inboxItems.id, messageId), eq(inboxItems.kind, "voice_message"), eq(inboxItems.status, "open"))).returning({ id: inboxItems.id });
+    if (done.length) await audit(tx, caller, { eventType: "api.message.completed", entityType: "inbox_item", entityId: messageId });
+    const message = await loadMessageResource(tx, caller.businessId, messageId);
+    if (!message) throw notFound("Message");
+    return message;
+  });
+}
+
 export async function createKnowledgeEntryForApi(context: DomainContext, caller: ApiCaller, input: ApiKnowledgeEntryCreate): Promise<ApiKnowledgeEntry> {
   return await inBusiness(context, caller, async (tx) => {
     const snippet = await createKnowledgeSnippetInTransaction(tx, input.type === "faq"
@@ -2276,15 +2317,94 @@ export async function cancelKnowledgeSourceForApi(context: DomainContext, caller
   return await changeKnowledgeSource(context, caller, documentId, { eventType: "api.knowledge_source.cancelled", run: async (tx) => await cancelKnowledgeDocumentInTransaction(tx, { businessId: caller.businessId, documentId }) });
 }
 
-export async function listKnowledgeSourcesForApi(context: DomainContext, caller: ApiCaller, request: PageRequest & { type?: ApiKnowledgeSource["type"] | undefined; status?: ApiKnowledgeSource["status"] | undefined }): Promise<Page<ApiKnowledgeSource>> {
+export async function listKnowledgeSourcesForApi(context: DomainContext, caller: ApiCaller, request: PageRequest & KnowledgeSourceFilters): Promise<Page<ApiKnowledgeSource>> {
   return await inBusiness(context, caller, async (tx) => await listKnowledgeSourceResources(tx, caller.businessId, request));
 }
 
-export async function getKnowledgeSourceForApi(context: DomainContext, caller: ApiCaller, documentId: string): Promise<ApiKnowledgeSource> {
+/** A source with the text read from it, its chunks in order, up to KNOWLEDGE_SOURCE_CONTENT_MAX_CHARACTERS. */
+export async function getKnowledgeSourceForApi(context: DomainContext, caller: ApiCaller, documentId: string): Promise<ApiKnowledgeSourceDetail> {
   return await inBusiness(context, caller, async (tx) => {
     const source = await loadKnowledgeSourceResource(tx, caller.businessId, documentId);
     if (!source) throw notFound("Knowledge source");
-    return source;
+    let content = "";
+    let truncated = false;
+    // Chunks arrive in order; stop reading once the text is long enough.
+    const rows = await tx.select({ content: knowledgeChunks.content }).from(knowledgeChunks).where(and(eq(knowledgeChunks.businessId, caller.businessId), eq(knowledgeChunks.documentId, documentId))).orderBy(asc(knowledgeChunks.sequence));
+    for (const row of rows) {
+      const piece = row.content.trim();
+      if (!piece) continue;
+      const next = content ? `${content}\n\n${piece}` : piece;
+      if (next.length > KNOWLEDGE_SOURCE_CONTENT_MAX_CHARACTERS) {
+        content = next.slice(0, KNOWLEDGE_SOURCE_CONTENT_MAX_CHARACTERS);
+        truncated = true;
+        break;
+      }
+      content = next;
+    }
+    return { ...source, content, content_truncated: truncated };
+  });
+}
+
+/**
+ * Looks a question up as the agent does on a call, in the knowledge agent_id
+ * answers from, or the default agent's. Returns the passages it would read.
+ */
+export async function searchKnowledgeForApi(context: DomainContext, caller: ApiCaller, input: ApiKnowledgeSearch): Promise<ApiKnowledgePassage[]> {
+  if (input.agent_id) {
+    const agentId = input.agent_id;
+    await inBusiness(context, caller, async (tx) => {
+      const [agent] = await tx.select({ id: agents.id }).from(agents).where(and(eq(agents.businessId, caller.businessId), eq(agents.id, agentId), isNull(agents.archivedAt))).limit(1);
+      if (!agent) throw notFound("Agent");
+    });
+  }
+  const result = await searchKnowledgeEvidence(context, { businessId: caller.businessId, query: input.query, agentId: input.agent_id ?? null });
+  if (result.outcome === "unavailable") throw new PublicApiError(503, "search_unavailable", "Knowledge search is unavailable for a moment. Retry shortly.", undefined, { "Retry-After": "5" });
+  return result.matches.map((match) => ({ source_id: match.documentId, title: match.title, url: match.sourceUrl, content: match.content }));
+}
+
+/** Open unanswered questions, most asked first, up to 50, and whether more are open. */
+export async function listKnowledgeQuestionsForApi(context: DomainContext, caller: ApiCaller): Promise<Page<ApiKnowledgeQuestion>> {
+  return await inBusiness(context, caller, async (tx) => {
+    const { questions, openCount } = await listOpenUnansweredQuestionsInTransaction(tx, { businessId: caller.businessId });
+    const channels = ["voice", "web_voice", "web_chat", "instagram", "sms"] as const;
+    return {
+      data: questions.map((question) => ({ id: question.id, question: question.question, times_asked: question.timesAsked, first_asked_at: question.firstAskedAt.toISOString(), last_asked_at: question.lastAskedAt.toISOString(), last_channel: (channels as readonly string[]).includes(question.lastChannel) ? question.lastChannel as ApiKnowledgeQuestion["last_channel"] : null, last_call_id: question.lastCallId })),
+      next_cursor: null,
+      has_more: openCount > questions.length,
+    };
+  });
+}
+
+function questionError(error: unknown): unknown {
+  const { status, code } = (typeof error === "object" && error !== null ? error : {}) as { status?: unknown; code?: unknown };
+  if (status === 404) return notFound("Question");
+  if (status === 409 && code === "question_resolved") return conflict("This question was already answered or dismissed.");
+  if (status === 400) return invalidRequest(error instanceof Error ? error.message : "The answer is invalid.", [{ path: "answer", message: error instanceof Error ? error.message : "Invalid." }]);
+  return error;
+}
+
+/** Saves the answer as a shared FAQ with the question, and takes the question off the list. */
+export async function answerKnowledgeQuestionForApi(context: DomainContext, caller: ApiCaller, questionId: string, input: ApiKnowledgeQuestionAnswer): Promise<ApiKnowledgeEntry> {
+  return await inBusiness(context, caller, async (tx) => {
+    let snippet: Awaited<ReturnType<typeof answerUnansweredQuestionInTransaction>>;
+    try {
+      snippet = await answerUnansweredQuestionInTransaction(tx, { businessId: caller.businessId, questionId, answer: input.answer, resolvedByUserId: callerAudit(caller).actorUserId, tags: [FAQ_TAG] });
+    } catch (error) {
+      throw questionError(error);
+    }
+    await audit(tx, caller, { eventType: "api.knowledge_question.answered", entityType: "unanswered_question", entityId: questionId, payload: { knowledgeSnippetId: snippet.id } });
+    return serializeKnowledgeEntry(snippet);
+  });
+}
+
+export async function dismissKnowledgeQuestionForApi(context: DomainContext, caller: ApiCaller, questionId: string): Promise<void> {
+  await inBusiness(context, caller, async (tx) => {
+    try {
+      await dismissUnansweredQuestionInTransaction(tx, { businessId: caller.businessId, questionId, resolvedByUserId: callerAudit(caller).actorUserId });
+    } catch (error) {
+      throw questionError(error);
+    }
+    await audit(tx, caller, { eventType: "api.knowledge_question.dismissed", entityType: "unanswered_question", entityId: questionId });
   });
 }
 

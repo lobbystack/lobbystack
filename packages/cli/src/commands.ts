@@ -236,6 +236,10 @@ export const groups: Record<string, Group> = Object.fromEntries([
     expand: { operation: "expandKnowledgeSource", wait: sourceWait },
     retry: { operation: "retryKnowledgeSource", wait: sourceWait },
     cancel: { operation: "cancelKnowledgeSource" },
+    search: { operation: "searchKnowledge", args: ["query"], columns: columns("title", "url", "source_id") },
+    questions: { operation: "listKnowledgeQuestions", columns: columns("id", "question", "times_asked", "last_asked_at") },
+    answer: { operation: "answerKnowledgeQuestion", args: ["answer"], files: ["answer"] },
+    dismiss: { operation: "dismissKnowledgeQuestion" },
   }),
   group("billing", "The plan, its checkout and the spending cap.", {
     status: { operation: "getBilling" },
@@ -315,9 +319,11 @@ export const groups: Record<string, Group> = Object.fromEntries([
   group("calls", "Calls the receptionist took.", {
     list: { operation: "listCalls", columns: columns("id", "started_at", "caller_phone", "outcome", "duration_seconds") },
     get: { operation: "getCall" },
+    recording: { operation: "getCallRecording" },
   }),
   group("messages", "Messages the receptionist took for the team.", {
     list: { operation: "listMessages", columns: columns("id", "created_at", "status", "urgency", "caller_name", "title") },
+    done: { operation: "completeMessage" },
   }),
   // The partner itself, with a key a partner made in its console.
   group("partner", "The partner your key acts as, and handing over or deleting its businesses.", {

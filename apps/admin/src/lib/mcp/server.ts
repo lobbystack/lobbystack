@@ -210,7 +210,7 @@ export function createLobbyStackMcpServer(principal: McpPrincipal, dependencies:
 
   const runBusinessTool = async (entry: McpTool, caller: ApiCaller, args: Record<string, unknown>): Promise<Record<string, unknown>> => {
     const context = dependencies.context();
-    const run = async (runContext: DomainContext) => await entry.run({ context: runContext, caller, operations }, args as never);
+    const run = async (runContext: DomainContext) => await entry.run({ context: runContext, caller, operations, scopes: principal.scopes }, args as never);
     const idempotencyKey = entry.idempotent && typeof args.idempotency_key === "string" ? args.idempotency_key : null;
     return idempotencyKey ? await runIdempotentTool({ runIdempotent: dependencies.runIdempotent ?? runIdempotent }, context, caller, entry.operation, idempotencyKey, entry.restBody!(args), run) : await run(context);
   };

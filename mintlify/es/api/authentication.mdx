@@ -61,14 +61,15 @@ Cada endpoint, salvo `GET /me`, requiere un permiso (scope). Una clave sin ese p
 | --- | --- |
 | `business:read` | `GET /business`, `GET /services`, `GET /staff`, `GET /receptionist`, `GET /rules`, `GET /onboarding`, `GET /widget-keys`, `GET /calendars`, `GET /calendars/{connection_id}/calendars`, `GET /notification-preferences` |
 | `business:write` | `PATCH /business`, `PATCH /receptionist`, `POST /services`, `PATCH` y `DELETE` en `/services/{service_id}`, `POST /rules`, `PATCH` y `DELETE` en `/rules/{rule_id}`, `POST /rules/reorder`, `PATCH /onboarding`, `POST /onboarding/complete`, `POST /widget-keys`, `PATCH /widget-keys/{widget_key_id}`, `POST /calendars/google/connect`, `POST /calendars/calcom/connect`, `POST /calendars/calendly/connect`, `PATCH` y `DELETE` en `/calendars/{connection_id}`, `PATCH /notification-preferences` |
-| `calls:read` | `GET /calls`, `GET /calls/{call_id}` |
+| `calls:read` | `GET /calls`, `GET /calls/{call_id}`, `GET /calls/{call_id}/recording` |
 | `contacts:read` | `GET /contacts`, `GET /contacts/{contact_id}` |
 | `contacts:write` | `POST /contacts`, `PATCH /contacts/{contact_id}`, `POST /contacts/passcodes`, `POST /contacts/passcodes/generate` |
 | `appointments:read` | `GET /appointments`, `GET /appointments/{appointment_id}`, `GET /availability` |
 | `appointments:write` | `POST /appointments`, `POST /appointments/{appointment_id}/cancel`, `POST /appointments/{appointment_id}/reschedule` |
 | `messages:read` | `GET /messages` |
-| `knowledge:read` | `GET /knowledge`, `GET /knowledge/{entry_id}`, `GET /knowledge/sources`, `GET /knowledge/sources/{source_id}` |
-| `knowledge:write` | `POST /knowledge`, `PATCH` y `DELETE` en `/knowledge/{entry_id}`, `POST /knowledge/sources`, `PATCH` y `DELETE` en `/knowledge/sources/{source_id}`, `POST /knowledge/sources/{source_id}/expand`, `/retry` y `/cancel`, `POST /knowledge/uploads` y `POST /knowledge/uploads/{upload_id}/complete` |
+| `messages:write` | `POST /messages/{message_id}/done` |
+| `knowledge:read` | `GET /knowledge`, `GET /knowledge/{entry_id}`, `GET /knowledge/sources`, `GET /knowledge/sources/{source_id}`, `POST /knowledge/search`, `GET /knowledge/questions` |
+| `knowledge:write` | `POST /knowledge`, `PATCH` y `DELETE` en `/knowledge/{entry_id}`, `POST /knowledge/sources`, `PATCH` y `DELETE` en `/knowledge/sources/{source_id}`, `POST /knowledge/sources/{source_id}/expand`, `/retry` y `/cancel`, `POST /knowledge/uploads`, `POST /knowledge/uploads/{upload_id}/complete`, `POST /knowledge/questions/{question_id}/answer` y `/dismiss` |
 | `billing:manage` | `GET` y `PATCH /billing`, `POST /billing/checkout`, `GET /billing/checkout/{checkout_id}`, `POST /billing/extra-numbers/checkout`, `GET /billing/extra-numbers/checkout/{checkout_id}` y, con una clave de plataforma que tiene acceso a todos los negocios, `POST` y `DELETE /billing/managed-plan` |
 | `phone_numbers:manage` | `GET /phone-numbers`, `POST /phone-numbers/search`, `POST /phone-numbers/claims`, `POST /phone-numbers/extra/search`, `POST /phone-numbers/extra/claims`, `GET /phone-numbers/claims/{claim_id}`, `DELETE /phone-numbers/{phone_number_id}` y `POST /phone-numbers/{phone_number_id}/replace` |
 | `phone_numbers:purchase` | Solo para la clave de plataforma de un socio, con `phone_numbers:manage`: `POST /phone-numbers/search`, `POST /phone-numbers/claims`, `POST /phone-numbers/{phone_number_id}/replace` |

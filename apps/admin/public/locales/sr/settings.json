@@ -1176,6 +1176,7 @@
       "appointments_read": "Čitanje zakazanih i slobodnih termina",
       "appointments_write": "Zakazivanje, otkazivanje i pomeranje termina",
       "messages_read": "Čitanje poruka koje je primio agent",
+      "messages_write": "Označavanje poruka kao završenih",
       "knowledge_read": "Čitanje unosa u znanje, čestih pitanja, veb-sajtova i fajlova",
       "knowledge_write": "Dodavanje, izmena i brisanje unosa u znanje, čestih pitanja, veb-sajtova i fajlova",
       "billing_manage": "Pregled plana, podešavanje limita potrošnje i pokretanje plaćanja",
@@ -1296,15 +1297,17 @@
       "failed": "Nismo uspeli da prekinemo vezu sa aplikacijom. Pokušajte ponovo."
     },
     "scopes": {
-      "business_read": "Čitanje podataka o firmi, radnog vremena, usluga i osoblja",
-      "business_write": "Izmena podataka o firmi i radnog vremena",
+      "business_read": "Čitanje podataka o firmi, radnog vremena, usluga, kao i podešavanja i pravila agenta",
+      "business_write": "Izmena podataka o firmi, radnog vremena, usluga, kao i podešavanja i pravila agenta, uključujući broj na koji se pozivi prebacuju",
       "calls_read": "Čitanje poziva, rezimea i transkripata",
       "contacts_read": "Čitanje kontakata",
       "contacts_write": "Kreiranje i izmena kontakata",
       "appointments_read": "Čitanje zakazanih i slobodnih termina",
       "appointments_write": "Zakazivanje, otkazivanje i pomeranje termina",
       "messages_read": "Čitanje poruka koje je primio agent",
-      "knowledge_write": "Dodavanje unosa u znanje i čestih pitanja"
+      "messages_write": "Označavanje poruka kao završenih",
+      "knowledge_read": "Čitanje i pretraga unosa u znanje, čestih pitanja, veb-sajtova i fajlova",
+      "knowledge_write": "Dodavanje, izmena i brisanje unosa u znanje, čestih pitanja, veb-sajtova i fajlova"
     }
   },
   "partnerAccess": {

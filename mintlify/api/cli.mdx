@@ -197,6 +197,18 @@ Without a state file, a platform key won't create a business when you already on
 
 `lobbystack agents list` shows the business's agents. `lobbystack receptionist` and `lobbystack rules` change the default agent. `lobbystack rules add --channel sms` adds a rule for texts only, and `lobbystack rules list` shows each rule's channel.
 
+### Check what the agent knows
+
+`lobbystack knowledge search` looks a question up the way the agent does on a call and prints the passages it would read, with each page's address. `lobbystack knowledge questions` lists what callers asked that the agent found nothing for. Answer one with `lobbystack knowledge answer`, which saves your answer as a shared FAQ, or take it off the list with `lobbystack knowledge dismiss`:
+
+```bash
+lobbystack knowledge search "How much is a water heater install?"
+lobbystack knowledge questions
+lobbystack knowledge answer <question_id> "Yes, on Saturdays from 9 to 3."
+```
+
+`lobbystack messages done <message_id>` marks a message handled. `lobbystack calls recording <call_id>` prints a link that downloads the call's recording for 5 minutes. `lobbystack knowledge source <source_id>` shows the text LobbyStack read from a page or file, and `lobbystack knowledge sources --parent-id <source_id>` lists the pages a website's read saved.
+
 ### Buy a number for another agent
 
 `lobbystack numbers search-extra` lists numbers you can buy for another agent, each with its monthly price. Extra numbers need the extra phone numbers add-on, which bills monthly apart from the plan. The first time, run `lobbystack billing extra-numbers --wait` and send the page it prints to whoever pays. Then buy a number at the price the search showed:

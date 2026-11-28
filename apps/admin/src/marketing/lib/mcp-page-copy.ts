@@ -2,13 +2,13 @@ import type { Locale } from "@/marketing/i18n"
 
 // The MCP server page (/features/mcp/) in each language. The facts come from
 // apps/admin/src/lib/mcp and mintlify/ai; McpPage.test.tsx checks the tool
-// list against the server's own.
+// list against the server's hand-written tools. The Help Center lists every tool.
 
 export const MCP_SERVER_URL = "https://app.lobbystack.com/api/mcp"
 
 export type McpToolGroupKey = "calls" | "contacts" | "appointments" | "business"
 
-/** The server's tools, grouped as the page's 2x2 grid shows them, with the scope each needs. */
+/** The server's hand-written tools, grouped as the page's 2x2 grid shows them, with the scope each needs. */
 export const mcpToolGroups: Record<McpToolGroupKey, { name: string; scope: string }[]> = {
   calls: [
     { name: "list_calls", scope: "calls:read" },

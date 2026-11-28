@@ -197,6 +197,18 @@ Sin un archivo de estado, una clave de plataforma no crea un negocio si ya incor
 
 `lobbystack agents list` enumera los agentes del negocio. `lobbystack receptionist` y `lobbystack rules` cambian el agente predeterminado. `lobbystack rules add --channel sms` añade una regla solo para los SMS, y `lobbystack rules list` muestra el canal de cada regla.
 
+### Compruebe lo que sabe el agente
+
+`lobbystack knowledge search` busca una pregunta como lo hace el agente en una llamada y muestra los pasajes que leería, con la dirección de cada página. `lobbystack knowledge questions` enumera lo que preguntaron quienes llamaron sin que el agente encontrara respuesta. Responda una con `lobbystack knowledge answer`, que guarda su respuesta como pregunta frecuente compartida, o quítela de la lista con `lobbystack knowledge dismiss`:
+
+```bash
+lobbystack knowledge search "¿Cuánto cuesta instalar un calentador de agua?"
+lobbystack knowledge questions
+lobbystack knowledge answer <question_id> "Sí, los sábados de 9 a 3."
+```
+
+`lobbystack messages done <message_id>` marca un mensaje como hecho. `lobbystack calls recording <call_id>` muestra un enlace que descarga la grabación de la llamada durante 5 minutos. `lobbystack knowledge source <source_id>` muestra el texto que LobbyStack leyó de una página o un archivo, y `lobbystack knowledge sources --parent-id <source_id>` enumera las páginas que guardó la lectura de un sitio web.
+
 ### Compre un número para otro agente
 
 `lobbystack numbers search-extra` enumera los números que puede comprar para otro agente, cada uno con su precio mensual. Los números adicionales necesitan el complemento Números adicionales, que se factura cada mes aparte del plan. La primera vez, ejecute `lobbystack billing extra-numbers --wait` y envíe la página que muestra a quien paga. Después compre un número al precio que mostró la búsqueda:

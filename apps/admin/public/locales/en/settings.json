@@ -1168,6 +1168,7 @@
       "appointments_read": "Read appointments and open times",
       "appointments_write": "Book, cancel and reschedule appointments",
       "messages_read": "Read messages the agent took",
+      "messages_write": "Mark messages done",
       "knowledge_read": "Read knowledge entries, FAQs, websites and files",
       "knowledge_write": "Add, edit and delete knowledge entries, FAQs, websites and files",
       "billing_manage": "See the plan, set the spending cap and start checkouts",
@@ -1288,15 +1289,17 @@
       "failed": "We couldn't disconnect the app. Try again."
     },
     "scopes": {
-      "business_read": "Read business details, hours, services and staff",
-      "business_write": "Update business details and hours",
+      "business_read": "Read business details, hours, services, and agent settings and rules",
+      "business_write": "Update business details, hours, services, and agent settings and rules, including where calls are transferred",
       "calls_read": "Read calls, summaries and transcripts",
       "contacts_read": "Read contacts",
       "contacts_write": "Create and update contacts",
       "appointments_read": "Read appointments and open times",
       "appointments_write": "Book, cancel and reschedule appointments",
       "messages_read": "Read messages the agent took",
-      "knowledge_write": "Add knowledge entries and FAQs"
+      "messages_write": "Mark messages done",
+      "knowledge_read": "Read and search knowledge entries, FAQs, websites and files",
+      "knowledge_write": "Add, edit and delete knowledge entries, FAQs, websites and files"
     }
   },
   "partnerAccess": {

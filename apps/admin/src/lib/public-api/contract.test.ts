@@ -110,7 +110,7 @@ describe("v1 contract", () => {
       expect(oauthGrantableScopes).not.toContain(scope);
     }
     // MCP has no tools for the onboarding scopes, so OAuth clients are offered the same scopes as before.
-    expect([...oauthGrantableScopes]).toEqual(["business:read", "business:write", "calls:read", "contacts:read", "contacts:write", "appointments:read", "appointments:write", "messages:read", "knowledge:write"]);
+    expect([...oauthGrantableScopes]).toEqual(["business:read", "business:write", "calls:read", "contacts:read", "contacts:write", "appointments:read", "appointments:write", "messages:read", "messages:write", "knowledge:read", "knowledge:write"]);
   });
 
   it("offers in Settings only per-business scopes an endpoint uses, each with a label", () => {

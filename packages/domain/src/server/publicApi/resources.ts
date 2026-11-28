@@ -503,7 +503,7 @@ export async function loadKnowledgeEntryResource(tx: DatabaseTransaction, busine
   return row ? serializeKnowledgeEntry(row) : null;
 }
 
-type KnowledgeSourceRow = Pick<typeof knowledgeDocuments.$inferSelect, "id" | "title" | "sourceType" | "sourceUrl" | "status" | "error" | "active" | "createdAt" | "updatedAt"> & { jobId: string | null; pageLimit: number | null; agentId?: string | null };
+type KnowledgeSourceRow = Pick<typeof knowledgeDocuments.$inferSelect, "id" | "title" | "sourceType" | "sourceUrl" | "status" | "error" | "active" | "createdAt" | "updatedAt"> & { jobId: string | null; pageLimit: number | null; agentId?: string | null; websiteDocumentId?: string | null };
 
 const knowledgeSourceStatuses = ["pending", "processing", "indexed", "error", "cancelled"] as const;
 
@@ -517,12 +517,12 @@ export function serializeKnowledgeSource(row: KnowledgeSourceRow): ApiKnowledgeS
   const type = knowledgeSourceType(row);
   // A status this API does not know yet reads as still processing.
   const status = (knowledgeSourceStatuses as readonly string[]).includes(row.status) ? row.status as ApiKnowledgeSource["status"] : "processing";
-  return { id: row.id, type, title: row.title, url: type === "file" ? null : row.sourceUrl, status, error: status === "error" ? row.error : null, active: row.active, page_limit: type === "website" ? row.pageLimit : null, agent_id: row.agentId ?? null, created_at: iso(row.createdAt), updated_at: iso(row.updatedAt) };
+  return { id: row.id, type, title: row.title, url: type === "file" ? null : row.sourceUrl, status, error: status === "error" ? row.error : null, active: row.active, page_limit: type === "website" ? row.pageLimit : null, parent_id: type === "page" ? row.websiteDocumentId ?? null : null, agent_id: row.agentId ?? null, created_at: iso(row.createdAt), updated_at: iso(row.updatedAt) };
 }
 
 function selectKnowledgeSourceRows(tx: DatabaseTransaction, businessId: string) {
   return tx
-    .select({ id: knowledgeDocuments.id, title: knowledgeDocuments.title, sourceType: knowledgeDocuments.sourceType, sourceUrl: knowledgeDocuments.sourceUrl, status: knowledgeDocuments.status, error: knowledgeDocuments.error, active: knowledgeDocuments.active, agentId: knowledgeDocuments.agentId, createdAt: knowledgeDocuments.createdAt, updatedAt: knowledgeDocuments.updatedAt, jobId: websiteIngestionJobs.id, pageLimit: websiteIngestionJobs.pageLimit })
+    .select({ id: knowledgeDocuments.id, title: knowledgeDocuments.title, sourceType: knowledgeDocuments.sourceType, sourceUrl: knowledgeDocuments.sourceUrl, status: knowledgeDocuments.status, error: knowledgeDocuments.error, active: knowledgeDocuments.active, agentId: knowledgeDocuments.agentId, websiteDocumentId: knowledgeDocuments.websiteDocumentId, createdAt: knowledgeDocuments.createdAt, updatedAt: knowledgeDocuments.updatedAt, jobId: websiteIngestionJobs.id, pageLimit: websiteIngestionJobs.pageLimit })
     .from(knowledgeDocuments)
     .leftJoin(websiteIngestionJobs, and(eq(websiteIngestionJobs.rootDocumentId, knowledgeDocuments.id), eq(websiteIngestionJobs.businessId, businessId)));
 }
@@ -546,12 +546,15 @@ function knowledgeSourceStatusCondition(status: ApiKnowledgeSource["status"] | u
   return eq(knowledgeDocuments.status, status);
 }
 
-export async function listKnowledgeSourceResources(tx: DatabaseTransaction, businessId: string, request: PageRequest & { type?: ApiKnowledgeSource["type"] | undefined; status?: ApiKnowledgeSource["status"] | undefined }): Promise<Page<ApiKnowledgeSource>> {
+export type KnowledgeSourceFilters = { type?: ApiKnowledgeSource["type"] | undefined; status?: ApiKnowledgeSource["status"] | undefined; parentId?: string | undefined };
+
+export async function listKnowledgeSourceResources(tx: DatabaseTransaction, businessId: string, request: PageRequest & KnowledgeSourceFilters): Promise<Page<ApiKnowledgeSource>> {
   const limit = pageSize(request.limit);
   const rows = await selectKnowledgeSourceRows(tx, businessId).where(and(
     eq(knowledgeDocuments.businessId, businessId),
     knowledgeSourceTypeCondition(request.type),
     knowledgeSourceStatusCondition(request.status),
+    request.parentId ? and(eq(knowledgeDocuments.websiteDocumentId, request.parentId), isNull(websiteIngestionJobs.id)) : undefined,
     afterCursor(knowledgeDocuments.createdAt, knowledgeDocuments.id, decodeCursor(request.cursor)),
   )).orderBy(...newestFirst(knowledgeDocuments.createdAt, knowledgeDocuments.id)).limit(limit + 1);
   return toPage(rows, limit, serializeKnowledgeSource, (row) => ({ at: row.createdAt, id: row.id }));
