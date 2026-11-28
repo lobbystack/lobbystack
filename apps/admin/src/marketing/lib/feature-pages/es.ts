@@ -147,7 +147,7 @@ export const featurePagesEs: FeaturePagesCopy = {
       items: [
         {
           title: "Aprende de su sitio web",
-          body: "Pegue una URL y LobbyStack lee sus páginas públicas: servicios, horarios, precios y preguntas frecuentes.",
+          body: "Pegue una URL y LobbyStack lee sus páginas públicas: servicios, horarios, precios y preguntas frecuentes. Las vuelve a leer cada semana.",
         },
         {
           title: "Lee sus documentos",
@@ -228,7 +228,7 @@ export const featurePagesEs: FeaturePagesCopy = {
       {
         question: "¿Lee todo mi sitio web?",
         answer:
-          "Lee las páginas públicas pensadas para sus clientes. Omite las que requieren iniciar sesión y las de pago, carrito, cuenta, privacidad y términos.",
+          "Lee las páginas públicas pensadas para sus clientes. Omite las que requieren iniciar sesión y las de pago, carrito, cuenta, privacidad y términos. Lee primero las páginas de precios y servicios, las entradas del blog al final, y conserva solo las páginas en el idioma de su negocio.",
       },
       {
         question: "¿Cuánto tarda en aplicarse una respuesta nueva?",

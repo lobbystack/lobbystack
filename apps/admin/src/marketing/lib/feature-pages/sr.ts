@@ -147,7 +147,7 @@ export const featurePagesSr: FeaturePagesCopy = {
       items: [
         {
           title: "Uči sa Vašeg sajta",
-          body: "Nalepite URL i LobbyStack čita Vaše javne stranice: usluge, radno vreme, cene i česta pitanja.",
+          body: "Nalepite URL i LobbyStack čita Vaše javne stranice: usluge, radno vreme, cene i česta pitanja. Ponovo ih čita svake nedelje.",
         },
         {
           title: "Čita Vaše dokumente",
@@ -228,7 +228,7 @@ export const featurePagesSr: FeaturePagesCopy = {
       {
         question: "Da li čita ceo moj sajt?",
         answer:
-          "Čita javne stranice namenjene pozivaocima. Preskače stranice iza prijave i stranice kao što su plaćanje, korpa, nalog, privatnost i uslovi korišćenja.",
+          "Čita javne stranice namenjene pozivaocima. Preskače stranice iza prijave i stranice kao što su plaćanje, korpa, nalog, privatnost i uslovi korišćenja. Prvo čita stranice sa cenama i uslugama, blog postove poslednje, i zadržava samo stranice na jeziku Vaše firme.",
       },
       {
         question: "Koliko brzo se novi odgovor primenjuje?",

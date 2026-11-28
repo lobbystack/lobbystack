@@ -144,7 +144,7 @@ export const featurePagesEn: FeaturePagesCopy = {
       "items": [
         {
           "title": "Learns from your website",
-          "body": "Paste a URL and LobbyStack reads your public pages: services, hours, prices and FAQs."
+          "body": "Paste a URL and LobbyStack reads your public pages: services, hours, prices and FAQs. It reads them again every week."
         },
         {
           "title": "Reads your documents",
@@ -231,7 +231,7 @@ export const featurePagesEn: FeaturePagesCopy = {
       },
       {
         "question": "Does it read my whole website?",
-        "answer": "It reads public, caller-facing pages. It skips pages behind a login and pages such as checkout, cart, account, privacy and terms."
+        "answer": "It reads public, caller-facing pages. It skips pages behind a login and pages such as checkout, cart, account, privacy and terms. Pricing and service pages come first, blog posts last, and it keeps only pages in your business's language."
       },
       {
         "question": "How fast does a new answer apply?",

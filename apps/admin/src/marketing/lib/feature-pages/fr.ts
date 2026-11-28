@@ -147,7 +147,7 @@ export const featurePagesFr: FeaturePagesCopy = {
       items: [
         {
           title: "Apprend de votre site web",
-          body: "Collez une URL et LobbyStack lit vos pages publiques : services, horaires, prix et FAQ.",
+          body: "Collez une URL et LobbyStack lit vos pages publiques : services, horaires, prix et FAQ. Il les relit chaque semaine.",
         },
         {
           title: "Lit vos documents",
@@ -228,7 +228,7 @@ export const featurePagesFr: FeaturePagesCopy = {
       {
         question: "Lit-il tout mon site web ?",
         answer:
-          "Il lit les pages publiques destinées aux appelants. Il ignore les pages derrière une connexion et les pages comme le paiement, le panier, le compte, la confidentialité et les conditions.",
+          "Il lit les pages publiques destinées aux appelants. Il ignore les pages derrière une connexion et les pages comme le paiement, le panier, le compte, la confidentialité et les conditions. Il lit d'abord les pages de prix et de services, les billets de blogue en dernier, et garde seulement les pages dans la langue de votre entreprise.",
       },
       {
         question: "En combien de temps une nouvelle réponse s’applique-t-elle ?",
