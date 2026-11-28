@@ -232,7 +232,9 @@ describe.skipIf(!client)("choosing how a partner's business is billed", () => {
       expect(await setPartnerBusinessBilling(seller.context, seller.admin, { businessId: sold.businessId, packageId: null })).toEqual({ kind: "outside" });
       expect(seller.stripe.checkouts.get(url.split("/").at(-1)!)?.status).toBe("expired");
       const changes = await asMigrator(tx, async () => await tx.select({ payload: auditLogs.payload }).from(auditLogs).where(and(eq(auditLogs.businessId, sold.businessId), eq(auditLogs.eventType, "partner.business_billing_changed"))));
-      expect(changes.map((row) => row.payload?.packageId)).toEqual([seller.frontDesk.packageId, null]);
+      // Both rows share the transaction's timestamp, so they come back in no set order.
+      expect(changes.map((row) => row.payload?.packageId ?? null)).toHaveLength(2);
+      expect(changes.map((row) => row.payload?.packageId ?? null)).toEqual(expect.arrayContaining([seller.frontDesk.packageId, null]));
 
       await setPartnerBusinessBilling(seller.context, seller.admin, { businessId: sold.businessId, packageId: seller.frontDesk.packageId });
       await payInvitation(tx, seller, sold);
