@@ -272,6 +272,9 @@ export async function applyReceptionist(run: SetupRun, wanted: ApiReceptionistUp
   await applyFields(run, "receptionist", Object.keys(changes), async () => { await run.port.updateReceptionist(changes as ApiReceptionistUpdate); });
 }
 
+// What a linked service's calendar event type sets. Name differences are only in case, since services match by name.
+const CALENDAR_SERVICE_FIELDS = new Set(["name", "description", "duration_minutes"]);
+
 export async function applyServices(run: SetupRun, wanted: readonly ApiServiceCreate[] | undefined): Promise<void> {
   if (!wanted?.length) return;
   const current = await run.port.listServices() as unknown as Row[];
@@ -285,10 +288,14 @@ export async function applyServices(run: SetupRun, wanted: readonly ApiServiceCr
       continue;
     }
     run.found?.(step);
-    const changes = Object.fromEntries(Object.entries(service).filter(([field, value]) => {
+    const differs = Object.entries(service).filter(([field, value]) => {
       if (field === "staff_ids") return !sameValue([...(value as string[])].sort(), [...((existing.staff_ids as string[] | undefined) ?? [])].sort());
       return !sameValue(value, existing[field]);
-    }));
+    });
+    // A Cal.com or Calendly event type sets these on its linked service, and the API refuses them.
+    const fromCalendar = existing.sync_source === "calendar" ? differs.filter(([field]) => CALENDAR_SERVICE_FIELDS.has(field)).map(([field]) => field) : [];
+    if (fromCalendar.length) run.log({ step: "services", action: "left to the calendar", detail: `${String(existing.name)}: ${fromCalendar.join(", ")}` });
+    const changes = Object.fromEntries(differs.filter(([field]) => !fromCalendar.includes(field)));
     await applyFields(run, `service ${service.name}`, Object.keys(changes), async () => { await run.port.updateService(String(existing.id), changes as ApiServiceUpdate); });
   }
 }

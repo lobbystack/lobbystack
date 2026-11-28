@@ -6823,7 +6823,7 @@
       "patch": {
         "operationId": "updateService",
         "summary": "Update a service",
-        "description": "Changes the fields sent. Values the service already has change nothing.",
+        "description": "Changes the fields sent. Values the service already has change nothing. A service linked to a Cal.com or Calendly event type takes its name, description and duration_minutes from it, so changing them is a 422.",
         "tags": [
           "Business"
         ],

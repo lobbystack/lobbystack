@@ -67,6 +67,14 @@ const template: BusinessTemplate = businessTemplateSchema.parse({
 });
 
 describe("applyBusinessTemplate", () => {
+  it("leaves a linked service's name, length and description to its calendar event type", async () => {
+    const { state, port } = fakeBusiness();
+    state.services.push({ id: "linked", name: "cleaning", description: "From Cal.com", duration_minutes: 30, active: false, staff_ids: [], sync_source: "calendar" });
+    const { changes } = await applyBusinessTemplate(port, { ...template, services: [{ name: "Cleaning", duration_minutes: 45, active: true }] });
+    expect(state.services[0]).toMatchObject({ name: "cleaning", duration_minutes: 30, active: true });
+    expect(changes).toContainEqual({ step: "services", action: "left to the calendar", detail: "cleaning: name, duration_minutes" });
+  });
+
   it("sets the business up from the template in onboard's order, then changes nothing when applied again", async () => {
     const { state, port } = fakeBusiness();
     const first = await applyBusinessTemplate(port, template);
