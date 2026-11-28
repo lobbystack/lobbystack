@@ -8,7 +8,7 @@ import { agentRules, agents, apiKeys, appointments, auditLogs, billingAccounts, 
 import { apiAppointmentSchema, apiBillingSchema, apiBusinessSchema, apiCalendarConnectionSchema, apiCallSchema, apiCheckoutSchema, apiKnowledgeEntrySchema, apiKnowledgeSourceSchema, apiNotificationPreferencesSchema, apiOnboardingSchema, apiPhoneNumberClaimSchema, apiPhoneNumberOfferSchema, apiPhoneNumberSchema, apiReceptionistSchema, apiRuleSchema, apiServiceSchema, apiStaffSchema, apiTeamSchema, apiWidgetKeyCreatedSchema, defaultGreeting, OPERATOR_SMS_DISCLOSURE_VERSION, WEBHOOK_MAX_ATTEMPTS } from "@lobbystack/shared";
 
 import { finalizeConversationSession } from "../conversations";
-import { FULL_CRAWL_PAGE_LIMIT, ONBOARDING_CRAWL_PAGE_LIMIT } from "../knowledge";
+import { ONBOARDING_CRAWL_PAGE_LIMIT } from "../knowledge";
 import { defaultOperatorNotificationEventPreferences, getNotificationPreferences, setNotificationPreferences } from "../notifications";
 import { claimNumberProvisioning, completeNumberProvisioning, failNumberProvisioning } from "../phoneNumbers";
 import { acceptInvitation } from "../tenancy";
@@ -435,11 +435,14 @@ describe.skipIf(!testUrl)("public API against PostgreSQL with RLS", () => {
     await cancelKnowledgeSourceForApi(context, a.caller, source.id);
     // A retry keeps the sample's page limit instead of quietly reading the whole site.
     expect(await retryKnowledgeSourceForApi(context, a.caller, source.id)).toMatchObject({ status: "processing", page_limit: ONBOARDING_CRAWL_PAGE_LIMIT });
-    expect(await expandKnowledgeSourceForApi(context, a.caller, source.id)).toMatchObject({ status: "processing", page_limit: FULL_CRAWL_PAGE_LIMIT });
+    // The full read takes as many pages as the plan's knowledge storage holds.
+    const expanded = await expandKnowledgeSourceForApi(context, a.caller, source.id);
+    expect(expanded).toMatchObject({ status: "processing" });
+    expect(expanded.page_limit).toBeGreaterThan(ONBOARDING_CRAWL_PAGE_LIMIT);
     expect(await cancelKnowledgeSourceForApi(context, a.caller, source.id)).toMatchObject({ status: "cancelled" });
     await expectApiError(cancelKnowledgeSourceForApi(context, a.caller, source.id), 409, "conflict");
     // Sending the cancelled site again reads it at its full limit, not back at a sample.
-    expect(await createKnowledgeSourceForApi(context, a.caller, { type: "website", url: "https://oak-api.example" })).toMatchObject({ id: source.id, status: "processing", page_limit: FULL_CRAWL_PAGE_LIMIT });
+    expect(await createKnowledgeSourceForApi(context, a.caller, { type: "website", url: "https://oak-api.example" })).toMatchObject({ id: source.id, status: "processing", page_limit: expanded.page_limit });
     await expectApiError(expandKnowledgeSourceForApi(context, b.caller, source.id), 404, "not_found");
     await expectApiError(retryKnowledgeSourceForApi(context, b.caller, source.id), 404, "not_found");
     await expectApiError(cancelKnowledgeSourceForApi(context, a.caller, randomUUID()), 404, "not_found");

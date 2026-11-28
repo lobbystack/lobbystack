@@ -266,6 +266,8 @@ export const queueForJobType = {
   "knowledge.extractDocument": "bulk",
   "knowledge.crawlWebsite": "bulk",
   "knowledge.reembedBusiness": "bulk",
+  // Queues each website source's weekly read when its slot in the week comes.
+  "knowledge.refreshWebsites": "maintenance",
   "business.generateSummary": "bulk",
   "business.extractHours": "bulk",
   "snapshot.refresh": "default",

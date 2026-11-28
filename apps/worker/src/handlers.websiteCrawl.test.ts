@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { JobEnvelope } from "@lobbystack/contracts";
 import { websiteIngestionJobs } from "@lobbystack/db";
-import { applySiteLanguageInTransaction, indexCrawledWebsitePage, markKnowledgeDocumentFailed, postWebsiteImportFinishedInTransaction } from "@lobbystack/domain";
+import { applySiteLanguageInTransaction, endFailedWebsiteRefresh, indexCrawledWebsitePage, markKnowledgeDocumentFailed, postWebsiteImportFinishedInTransaction, queueDueWebsiteRefreshes, replaceWebsitePagesInTransaction, reuseUnchangedWebsitePage } from "@lobbystack/domain";
 
 const mocks = vi.hoisted(() => ({ updates: [] as Array<{ table: unknown; set: Record<string, unknown> }> }));
 
@@ -33,6 +33,11 @@ vi.mock("@lobbystack/domain", async (importOriginal) => ({
   markKnowledgeDocumentFailed: vi.fn(async () => true),
   postWebsiteImportFinishedInTransaction: vi.fn(async () => undefined),
   recordAiGenerationEvent: vi.fn(async () => undefined),
+  websiteCrawlLocale: vi.fn(async () => "en"),
+  reuseUnchangedWebsitePage: vi.fn(async () => null),
+  replaceWebsitePagesInTransaction: vi.fn(async () => 0),
+  endFailedWebsiteRefresh: vi.fn(async () => true),
+  queueDueWebsiteRefreshes: vi.fn(async () => ["source"]),
 }));
 
 import { handleJob } from "./handlers";
@@ -138,4 +143,54 @@ describe("knowledge.crawlWebsite", () => {
     await expect(handleJob({ ...job, payload }, { ...dependencies, crawler: undefined } as never, { isFinalAttempt: true })).resolves.toMatchObject({ status: "skipped" });
     expect(mocks.updates.find((update) => update.table === websiteIngestionJobs)?.set).toMatchObject({ status: "unavailable", lastError: "Website crawling is not configured." });
   });
+
+  it("reads the site in the business's language", async () => {
+    const { job, dependencies } = crawl();
+    vi.mocked(indexCrawledWebsitePage).mockResolvedValue({ chunkCount: 1 });
+
+    await handleJob({ ...job, payload: { ...job.payload, limit: 320 } }, dependencies);
+    expect(dependencies.crawler.crawl).toHaveBeenCalledWith({ url: "https://example.com/", locale: "en", limit: 320 });
+  });
+
+  it("replaces the website's pages with the ones the read selected", async () => {
+    const { job, documentId, dependencies } = crawl();
+    vi.mocked(indexCrawledWebsitePage).mockResolvedValue({ chunkCount: 1 });
+
+    await expect(handleJob(job, dependencies)).resolves.toMatchObject({ status: "completed" });
+    expect(replaceWebsitePagesInTransaction).toHaveBeenCalledWith(expect.anything(), { businessId: job.businessId, documentId, selectedUrls: ["https://example.com/", "https://example.com/hours"] });
+  });
+
+  it("keeps a page whose text hasn't changed without embedding it again", async () => {
+    const { job, dependencies } = crawl();
+    vi.mocked(reuseUnchangedWebsitePage).mockResolvedValueOnce({ chunkCount: 3 });
+    vi.mocked(indexCrawledWebsitePage).mockResolvedValue({ chunkCount: 1 });
+
+    await expect(handleJob(job, dependencies)).resolves.toMatchObject({ status: "completed", entityId: expect.stringMatching(/:4$/) });
+    expect(reuseUnchangedWebsitePage).toHaveBeenCalledWith(dependencies.domain, expect.objectContaining({ sourceUrl: "https://example.com/", text: "Home", sourceRevision: 0 }));
+    // Only the changed page reaches the embedding provider.
+    expect(indexCrawledWebsitePage).toHaveBeenCalledTimes(1);
+    expect((dependencies as unknown as { embeddings: { embed: ReturnType<typeof vi.fn> } }).embeddings.embed).toHaveBeenCalledWith(["Open 9 to 5."], expect.anything());
+  });
+
+  it("tells the bell nothing about a weekly read, and leaves the website as it was when it fails", async () => {
+    const { job, documentId, dependencies } = crawl();
+    const refresh = { ...job, payload: { ...job.payload, refresh: true } };
+    vi.mocked(indexCrawledWebsitePage).mockResolvedValue({ chunkCount: 1 });
+    await expect(handleJob(refresh, dependencies)).resolves.toMatchObject({ status: "completed" });
+    expect(postWebsiteImportFinishedInTransaction).not.toHaveBeenCalled();
+
+    dependencies.crawler.crawl.mockRejectedValueOnce(new Error("Website crawl failed with status 401."));
+    await expect(handleJob(refresh, dependencies, { isFinalAttempt: true })).rejects.toThrow("401");
+    expect(endFailedWebsiteRefresh).toHaveBeenCalledWith(dependencies.domain, { businessId: job.businessId, documentId, expectedRevision: 0, error: "Website crawling failed." });
+    expect(markKnowledgeDocumentFailed).not.toHaveBeenCalled();
+  });
 });
+
+describe("knowledge.refreshWebsites", () => {
+  it("queues the business's websites whose weekly slot came", async () => {
+    const { job, dependencies } = crawl();
+    await expect(handleJob({ ...job, type: "knowledge.refreshWebsites", queue: "maintenance", payload: {} }, dependencies)).resolves.toMatchObject({ status: "completed", entityId: `${job.businessId}:1` });
+    expect(queueDueWebsiteRefreshes).toHaveBeenCalledWith(dependencies.domain, { businessId: job.businessId });
+  });
+});
+

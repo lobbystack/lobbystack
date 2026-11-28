@@ -1,5 +1,6 @@
-import { BlockList, isIP } from "node:net";
+import { lookup as dnsLookup, type LookupAddress } from "node:dns";
 import { lookup } from "node:dns/promises";
+import { BlockList, isIP } from "node:net";
 
 type Resolver = (hostname: string) => Promise<Array<{ address: string }>>;
 
@@ -75,4 +76,31 @@ export async function assertPublicHttpUrl(value: string, resolver: Resolver = de
   const addresses = isIP(hostname) ? [{ address: hostname }] : await resolver(hostname);
   if (addresses.length === 0 || addresses.some(({ address }) => isBlockedAddress(address))) throw new Error("Website URL must resolve to a public address.");
   return url;
+}
+
+export class BlockedAddressError extends Error {
+  constructor(hostname: string) {
+    super(`${hostname} resolves to a private or reserved address.`);
+    this.name = "BlockedAddressError";
+  }
+}
+
+type LookupCallback = (error: NodeJS.ErrnoException | null, address: string | LookupAddress[], family?: number) => void;
+
+/**
+ * A drop-in `lookup` for http.request that resolves every address for the
+ * host and refuses the connection when any of them is blocked.
+ */
+export function createGuardedLookup(resolve: typeof dnsLookup = dnsLookup) {
+  return (hostname: string, options: { all?: boolean; family?: number | string } | number, callback: LookupCallback): void => {
+    resolve(hostname, { all: true, verbatim: true }, (error, addresses) => {
+      if (error) return callback(error, []);
+      const list = (addresses as unknown as LookupAddress[]) ?? [];
+      if (list.length === 0 || list.some((entry) => isBlockedAddress(entry.address))) return callback(new BlockedAddressError(hostname), []);
+      const wantsAll = typeof options === "object" && options.all === true;
+      if (wantsAll) return callback(null, list);
+      const first = list[0]!;
+      callback(null, first.address, first.family);
+    });
+  };
 }

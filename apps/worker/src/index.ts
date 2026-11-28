@@ -59,7 +59,8 @@ function createPolarProvider(): PolarBillingProvider | undefined {
 
 function createCrawlerProvider(): FirecrawlProvider | undefined {
   const apiKey = process.env.FIRECRAWL_API_KEY;
-  return apiKey ? new FirecrawlProvider({ apiKey, ...(process.env.FIRECRAWL_BASE_URL ? { baseUrl: process.env.FIRECRAWL_BASE_URL } : {}) }) : undefined;
+  // WEBSITE_SITEMAPS=off skips sitemaps, as the full-stack e2e does for its fake sites, so every read uses Firecrawl's crawl.
+  return apiKey ? new FirecrawlProvider({ apiKey, ...(process.env.FIRECRAWL_BASE_URL ? { baseUrl: process.env.FIRECRAWL_BASE_URL } : {}), ...(process.env.WEBSITE_SITEMAPS === "off" ? { fetchText: async () => null } : {}) }) : undefined;
 }
 
 function createCalendarProviders(): CalendarProviders | undefined {

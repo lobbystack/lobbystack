@@ -15,6 +15,7 @@ import { NUMBER_ORDER_MAX_WAIT_MS, claimNumberProvisioning, completeNumberProvis
 import { createWebhookSender, processWebhookDelivery, pruneApiHistory, prunePartnerApiIdempotencyKeys, type WebhookSender } from "@lobbystack/domain";
 import { LIVE_RECORDING_ATTEMPTS, listBusinessesWithOpenLiveCalls, listOpenLiveCalls, liveCallHasRecording, persistCallRecording, retryLiveCallRecording, type OpenLiveCall } from "@lobbystack/domain";
 import { applySiteLanguageInTransaction, closePassedAppointmentRequests, expireTeamRequest, postWebsiteImportFinishedInTransaction } from "@lobbystack/domain";
+import { endFailedWebsiteRefresh, queueDueWebsiteRefreshes, replaceWebsitePagesInTransaction, reuseUnchangedWebsitePage, websiteCrawlLocale } from "@lobbystack/domain";
 import { syncBusinessOverage, PROVIDER_RETRY_WINDOW_MS, providerRetryDelayMs } from "@lobbystack/domain";
 import { advancePartnerLifecycles, claimPartnerCheckoutRequest, deferPartnerCheckoutRequest, keepPartnerTrialNumber, loadPartnerCheckoutRequest, loadPoolUsageEvent, markPartnerCheckoutCreated, markPartnerCheckoutFailed, partnerBillingKey, partnerCheckoutLeaseEndsAt, reconcilePartnerTier, settleExtraNumberCharges, settlePartnerNumberCharges } from "@lobbystack/domain";
 import { extraNumbersSubscriptionChange, loadExtraNumbersCheckoutRequest } from "@lobbystack/domain";
@@ -73,7 +74,8 @@ export type WorkerDependencies = {
   /** Sets partners' own domains up: Cloudflare for SaaS or Caddy, as partnerFeatures decides, and DNS for partners' TXT records. Without it, their jobs are skipped. */
   customDomains?: CustomDomainProviders;
   embeddings?: KnowledgeEmbeddingProvider;
-  crawler?: { crawl(input: { url: string; limit?: number }): Promise<Array<{ url: string; title?: string; markdown?: string; language?: string }>> };
+  /** Reads a website: up to limit pages, ranked by kind, in the given language or the site's own. */
+  crawler?: { crawl(input: { url: string; limit?: number; locale?: string | null }): Promise<Array<{ url: string; title?: string; markdown?: string; language?: string }>> };
   /** Calendar providers by name. Without one, its connections are left unsynced. */
   calendars?: CalendarProviders;
   /** Sends Instagram direct messages. Without it, Instagram replies are marked failed. */
@@ -454,9 +456,16 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
       const source = documentId ? await withBusinessTransaction(dependencies.domain.db, { businessId: businessIdOrThrow(job), actorType: "worker" }, async (tx) => (await tx.select({ revision: knowledgeDocuments.revision, status: knowledgeDocuments.status }).from(knowledgeDocuments).where(and(eq(knowledgeDocuments.id, documentId), eq(knowledgeDocuments.businessId, businessIdOrThrow(job)))).limit(1))[0]) : undefined;
       if (documentId && (!source || source.status !== "processing" || (typeof job.payload.revision === "number" && source.revision !== job.payload.revision))) return { status: "skipped", entityId: documentId };
       const importGuard = documentId && source ? { documentId, revision: source.revision } : undefined;
+      // The weekly read: a failure leaves the website as it was, and a success tells the bell nothing.
+      const refresh = job.payload.refresh === true && importGuard !== undefined;
+      const failImport = async (error: string) => {
+        if (!documentId) return;
+        if (refresh) await endFailedWebsiteRefresh(dependencies.domain, { businessId: businessIdOrThrow(job), documentId, expectedRevision: importGuard.revision, error });
+        else await markKnowledgeDocumentFailed(dependencies.domain, { businessId: businessIdOrThrow(job), documentId, ...(source ? { expectedRevision: source.revision } : {}), error, websiteImport: { url } });
+      };
 
       if (!url || !dependencies.crawler) {
-        if (documentId) await markKnowledgeDocumentFailed(dependencies.domain, { businessId: businessIdOrThrow(job), documentId, ...(source ? { expectedRevision: source.revision } : {}), error: "Website crawling is not configured.", websiteImport: { url } });
+        await failImport("Website crawling is not configured.");
         // A demo's crawl that can't run here is unavailable rather than failed, so the demo can still publish without website knowledge.
         if (websiteIngestionJobId && !documentId) await updateWebsiteIngestion(dependencies.domain.db, { businessId: businessIdOrThrow(job), websiteIngestionJobId, status: url ? "unavailable" : "failed", error: url ? "Website crawling is not configured." : "The website address is missing." });
         return { status: "skipped", entityId: String(job.payload.jobId ?? "") };
@@ -475,7 +484,8 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
       if (!await progress("crawling")) return { status: "skipped", entityId: documentId ?? websiteIngestionJobId ?? "" };
       let pages: Array<{ url: string; title?: string; markdown?: string; language?: string }>;
       try {
-        pages = await dependencies.crawler.crawl({ url, ...(typeof job.payload.limit === "number" ? { limit: job.payload.limit } : {}) });
+        const locale = await websiteCrawlLocale(dependencies.domain, { businessId: businessIdOrThrow(job) });
+        pages = await dependencies.crawler.crawl({ url, locale, ...(typeof job.payload.limit === "number" ? { limit: job.payload.limit } : {}) });
       } catch (error) {
         // A rate limit or an outage at the crawling provider: try the crawl
         // again later without spending an attempt, the way checkouts wait out Polar.
@@ -486,7 +496,7 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
           return { status: "deferred", entityId: documentId ?? websiteIngestionJobId ?? url, retryAt: new Date(Date.now() + wait) };
         }
         if (execution.isFinalAttempt !== false) {
-          if (documentId) await markKnowledgeDocumentFailed(dependencies.domain, { businessId: businessIdOrThrow(job), documentId, ...(source ? { expectedRevision: source.revision } : {}), error: "Website crawling failed.", websiteImport: { url } });
+          await failImport("Website crawling failed.");
           if (websiteIngestionJobId && !documentId) await updateWebsiteIngestion(dependencies.domain.db, { businessId: businessIdOrThrow(job), websiteIngestionJobId, status: "failed", error: "Website crawling failed." });
         }
         throw error;
@@ -512,13 +522,15 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
       // Nothing indexed and pages failing points at an outage, such as the embedding provider's, so the job tries again.
       if (indexedChunks === 0 && failedPages && execution.isFinalAttempt === false) throw pageError;
       if (indexedChunks === 0 && documentId) {
-        await markKnowledgeDocumentFailed(dependencies.domain, { businessId: businessIdOrThrow(job), documentId, ...(source ? { expectedRevision: source.revision } : {}), error: failedPages ? "We couldn't index any page of this website." : "Website crawl returned no readable content.", websiteImport: { url } });
+        await failImport(failedPages ? "We couldn't index any page of this website." : "Website crawl returned no readable content.");
       }
       if (indexedChunks > 0) {
         await withBusinessTransaction(dependencies.domain.db, { businessId: businessIdOrThrow(job), actorType: "worker" }, async tx => {
           if (importGuard) {
             const changed = await tx.update(knowledgeDocuments).set({ status: "indexed", processingProgress: 100, revision: importGuard.revision + 1, updatedAt: new Date() }).where(and(eq(knowledgeDocuments.id, importGuard.documentId), eq(knowledgeDocuments.businessId, businessIdOrThrow(job)), eq(knowledgeDocuments.status, "processing"), eq(knowledgeDocuments.revision, importGuard.revision))).returning({ id: knowledgeDocuments.id });
             if (!changed.length) return;
+            // The read replaces the website's pages: the ones it didn't select, or that left the site, go.
+            await replaceWebsitePagesInTransaction(tx, { businessId: businessIdOrThrow(job), documentId: importGuard.documentId, selectedUrls: pages.map((page) => page.url) });
           }
           if (websiteIngestionJobId) {
             // Onboarding skips the language question for a site, so its pages answer it.
@@ -528,13 +540,18 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
             await enqueueOutbox(tx, { topic: "snapshot.refresh", businessId: businessIdOrThrow(job), aggregateType: "website_ingestion_job", aggregateId: websiteIngestionJobId, dedupeKey: `website-ingestion:${websiteIngestionJobId}:snapshot:${source?.revision ?? 0}`, payload: { businessId: businessIdOrThrow(job), reason: "website_ingestion_completed" } });
             await enqueueKnowledgeDerivedRefresh(tx, { businessId: businessIdOrThrow(job), reason: "website_ingestion_completed" });
             // A dashboard import tells the bell how many pages it read. Onboarding's and a demo's have no document.
-            if (importGuard) await postWebsiteImportFinishedInTransaction(tx, { businessId: businessIdOrThrow(job), documentId: importGuard.documentId, websiteIngestionJobId, revision: importGuard.revision, url, pages: indexedPages });
+            if (importGuard && !refresh) await postWebsiteImportFinishedInTransaction(tx, { businessId: businessIdOrThrow(job), documentId: importGuard.documentId, websiteIngestionJobId, revision: importGuard.revision, url, pages: indexedPages });
           }
         });
       } else if (websiteIngestionJobId && !documentId) {
         await updateWebsiteIngestion(dependencies.domain.db, { businessId: businessIdOrThrow(job), websiteIngestionJobId, status: "failed", error: "Website crawl returned no readable content." });
       }
       return { status: "completed", entityId: `${String(job.payload.jobId ?? job.jobId)}:${indexedChunks}` };
+    }
+    case "knowledge.refreshWebsites": {
+      const businessId = businessIdOrThrow(job);
+      const queued = await queueDueWebsiteRefreshes(dependencies.domain, { businessId });
+      return { status: "completed", entityId: `${businessId}:${queued.length}` };
     }
     case "knowledge.reembedBusiness": {
       const businessId = businessIdOrThrow(job);
@@ -1646,6 +1663,9 @@ async function indexWebsitePage(
   if (importGuard) {
     const active = await withBusinessTransaction(dependencies.domain.db, { businessId, actorType: "worker" }, async (tx) => (await tx.select({ id: knowledgeDocuments.id }).from(knowledgeDocuments).where(and(eq(knowledgeDocuments.id, importGuard.documentId), eq(knowledgeDocuments.businessId, businessId), eq(knowledgeDocuments.revision, importGuard.revision), eq(knowledgeDocuments.status, "processing"))).limit(1)).length > 0);
     if (!active) return 0;
+    // A page whose text hasn't changed since the last read keeps its chunks and embeddings.
+    const unchanged = await reuseUnchangedWebsitePage(dependencies.domain, { businessId, documentId: importGuard.documentId, sourceRevision: importGuard.revision, sourceUrl: page.url, title: page.title ?? page.url, text, embeddingFingerprint: dependencies.embeddings?.embeddingFingerprint });
+    if (unchanged) return unchanged.chunkCount;
     // One page failing must not fail the whole import; the crawl loop counts it.
     const result = await indexKnowledgeText(dependencies, { businessId, documentId: importGuard.documentId, text, websitePage: { sourceUrl: page.url, title: page.title ?? page.url, sourceRevision: importGuard.revision }, deferFailure: true });
     return result.chunkCount;

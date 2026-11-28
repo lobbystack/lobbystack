@@ -17,6 +17,18 @@ describe("knowledge ranking", () => {
   it("caps the number of passages", () => {
     expect(fuseKnowledgeRanks([Array.from({ length: 20 }, (_, i) => passage(String(i)))])).toHaveLength(6);
   });
+  it("ranks a pricing page above blog posts that matched the question better", () => {
+    const page = (id: string, url: string): KnowledgePassage => ({ ...passage(id), documentId: url, sourceUrl: url });
+    const blogs = Array.from({ length: 8 }, (_, i) => page(`blog-${i}`, `https://example.com/blog/competitor-${i}-pricing`));
+    const pricing = page("pricing", "https://example.com/pricing");
+    const fused = fuseKnowledgeRanks([[...blogs, pricing], [...blogs.slice(0, 4), pricing]]);
+    expect(fused[0]?.chunkId).toBe("pricing");
+  });
+  it("keeps one language copy of a page, the one that ranks first", () => {
+    const page = (id: string, url: string): KnowledgePassage => ({ ...passage(id), documentId: url, sourceUrl: url });
+    const fused = fuseKnowledgeRanks([[page("en-1", "https://example.com/pricing"), page("fr-1", "https://example.com/fr/pricing"), page("en-2", "https://example.com/pricing"), page("about", "https://example.com/about")]]);
+    expect(fused.map(p => p.chunkId)).toEqual(["en-1", "en-2", "about"]);
+  });
   it("preserves French terms and exact identifier components", () => {
     expect(knowledgeQueryTerms("Quel est le numéro du cours de stratégie MNGT 10407 ?")).toEqual(["stratégie", "mngt", "10407"]);
   });

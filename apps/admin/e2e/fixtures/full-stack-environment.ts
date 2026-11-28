@@ -44,6 +44,8 @@ export function fullStackEnvironment(baseURL: string, carrierRedirect: string): 
     CALENDLY_AUTH_URL: `${THIRD_PARTY_ORIGIN}/calendly-auth`,
     FIRECRAWL_API_KEY: "full-stack-e2e-firecrawl-key",
     FIRECRAWL_BASE_URL: `${THIRD_PARTY_ORIGIN}/firecrawl`,
+    // The fake sites have no sitemaps to read, so a read goes straight to the Firecrawl fake's crawl.
+    WEBSITE_SITEMAPS: "off",
     AI_EMBEDDING_API_KEY: "full-stack-e2e-embedding-key",
     AI_EMBEDDING_BASE_URL: `${THIRD_PARTY_ORIGIN}/openai/v1`,
     // The fixture in widget-provider.ts accepts only this key, never a live one.

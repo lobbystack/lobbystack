@@ -10114,7 +10114,7 @@
       "post": {
         "operationId": "createKnowledgeSource",
         "summary": "Add a website",
-        "description": "Starts reading a website the receptionist can answer from. The first crawl reads a sample of the site; POST /knowledge/sources/{source_id}/expand reads the rest. A business still on its website step also takes the address as its website. Sending a site that is already a source returns that source, read again at its own page limit if its last crawl failed or was cancelled. Sending a page an earlier crawl read is a 409.",
+        "description": "Starts reading a website the receptionist can answer from. The first crawl reads a sample of the site; POST /knowledge/sources/{source_id}/expand reads the rest. A crawl reads the pages the site's sitemap lists in the business's language, pricing and product pages first and blog posts last, and LobbyStack reads each website again once a week. A business still on its website step also takes the address as its website. Sending a site that is already a source returns that source, read again at its own page limit if its last crawl failed or was cancelled. Sending a page an earlier crawl read is a 409.",
         "tags": [
           "Knowledge"
         ],
@@ -10609,7 +10609,7 @@
       "post": {
         "operationId": "expandKnowledgeSource",
         "summary": "Read the rest of a website",
-        "description": "Crawls the whole site, up to the full page limit, and replaces the sample the first crawl read. A page or a file is a 400.",
+        "description": "Crawls the whole site, up to the page limit the plan's knowledge storage allows, and replaces the sample the first crawl read. A page or a file is a 400.",
         "tags": [
           "Knowledge"
         ],
@@ -10734,7 +10734,7 @@
       "post": {
         "operationId": "retryKnowledgeSource",
         "summary": "Read a source again",
-        "description": "Crawls a website or reads a file again, at the page limit it last used, for example after it failed or the site changed. A source that is still being read is a 409, and a page is a 400: retry its website.",
+        "description": "Crawls a website or reads a file again, for example after it failed or the site changed. A sample stays a sample. The new read replaces the website's pages, so pages it no longer reads are removed. A source that is still being read is a 409, and a page is a 400: retry its website.",
         "tags": [
           "Knowledge"
         ],

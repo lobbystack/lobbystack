@@ -27,7 +27,7 @@ export const homeSectionsCopy = {
     ],
     connected: {
       heading: "It knows your business from day one",
-      body: "Import your website, upload your files and add your services, hours and policies. LobbyStack answers callers with the details your team uses.",
+      body: "Import your website, upload your files and add your services, hours and policies. LobbyStack answers callers with the details your team uses. It reads your pricing pages first and rereads your site every week.",
     },
     quality: {
       heading: "Handle calls the way your best receptionist would",
@@ -163,7 +163,7 @@ export const homeSectionsCopy = {
     ],
     connected: {
       heading: "Il connaît votre entreprise dès le premier jour",
-      body: "Importez votre site, ajoutez vos fichiers, vos services, vos horaires et vos politiques. LobbyStack répond aux appelants avec les informations de votre équipe.",
+      body: "Importez votre site, ajoutez vos fichiers, vos services, vos horaires et vos politiques. LobbyStack répond aux appelants avec les informations de votre équipe. Il lit d'abord vos pages de prix et relit votre site chaque semaine.",
     },
     quality: {
       heading: "Traitez les appels comme le ferait votre meilleure réceptionniste",
@@ -300,7 +300,7 @@ export const homeSectionsCopy = {
     ],
     connected: {
       heading: "Conoce su negocio desde el primer día",
-      body: "Importe su sitio web, suba sus archivos y agregue sus servicios, horarios y políticas. LobbyStack responde con los datos que usa su equipo.",
+      body: "Importe su sitio web, suba sus archivos y agregue sus servicios, horarios y políticas. LobbyStack responde con los datos que usa su equipo. Lee primero sus páginas de precios y vuelve a leer su sitio cada semana.",
     },
     quality: {
       heading: "Atienda las llamadas como lo haría su mejor recepcionista",
@@ -436,7 +436,7 @@ export const homeSectionsCopy = {
     ],
     connected: {
       heading: "Poznaje Vašu firmu od prvog dana",
-      body: "Uvezite sajt, otpremite fajlove i dodajte usluge, radno vreme i pravila poslovanja. LobbyStack pozivaocima odgovara podacima koje koristi Vaš tim.",
+      body: "Uvezite sajt, otpremite fajlove i dodajte usluge, radno vreme i pravila poslovanja. LobbyStack pozivaocima odgovara podacima koje koristi Vaš tim. Prvo čita stranice sa cenama, a sajt ponovo čita svake nedelje.",
     },
     quality: {
       heading: "Odgovarajte na pozive kao Vaš najbolji recepcioner",

@@ -19,6 +19,7 @@ export * from "./checkIn";
 export * from "./callSummaryEmail";
 export * from "./onboardingStages";
 export * from "./siteLanguage";
+export * from "./websitePages";
 export * from "./branding";
 export * from "./brandLinks";
 export * from "./brand";

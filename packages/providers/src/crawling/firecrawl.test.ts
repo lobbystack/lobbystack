@@ -11,7 +11,9 @@ function responses(...payloads: unknown[]) {
   vi.stubGlobal("fetch", fetcher);
   return fetcher;
 }
-const provider = () => new FirecrawlProvider({ apiKey: "test-key", pollIntervalMs: 0 });
+// A site with no robots.txt or sitemap, so reads fall back to the link crawl.
+const noSitemap = async () => null;
+const provider = () => new FirecrawlProvider({ apiKey: "test-key", pollIntervalMs: 0, fetchText: noSitemap });
 const page = (url: string) => ({ metadata: { sourceURL: url, title: "Page" }, markdown: "Content" });
 
 describe("FirecrawlProvider", () => {
@@ -81,7 +83,7 @@ describe("FirecrawlProvider", () => {
   it("gives up after a few server errors, and at once on a refusal", async () => {
     const fetcher = vi.fn().mockImplementation(async () => new Response("{}", { status: 503 }));
     vi.stubGlobal("fetch", fetcher);
-    await expect(new FirecrawlProvider({ apiKey: "test", retryDelayMs: 0 }).crawl({ url: "https://example.com" })).rejects.toMatchObject({ status: 503, transient: true });
+    await expect(new FirecrawlProvider({ apiKey: "test", retryDelayMs: 0, fetchText: noSitemap }).crawl({ url: "https://example.com" })).rejects.toMatchObject({ status: 503, transient: true });
     expect(fetcher).toHaveBeenCalledTimes(3);
 
     fetcher.mockClear().mockImplementation(async () => new Response("{}", { status: 401 }));
@@ -91,7 +93,70 @@ describe("FirecrawlProvider", () => {
 
   it("bounds the overall crawl duration", async () => {
     const fetcher = responses();
-    await expect(new FirecrawlProvider({ apiKey: "test", timeoutMs: 0 }).crawl({ url: "https://example.com" })).rejects.toThrow("timed out");
+    await expect(new FirecrawlProvider({ apiKey: "test", timeoutMs: 0, fetchText: noSitemap }).crawl({ url: "https://example.com" })).rejects.toThrow("timed out");
     expect(fetcher).not.toHaveBeenCalled();
   });
+
+  it("keeps the link crawl's pages in the business's language, ranked by kind", async () => {
+    responses({ id: "job" }, { status: "completed", data: [
+      { metadata: { sourceURL: "https://example.com/blog/post", title: "Post", language: "en" }, markdown: "Post" },
+      { metadata: { sourceURL: "https://example.com/fr/tarifs", title: "Tarifs", language: "fr" }, markdown: "Tarifs" },
+      { metadata: { sourceURL: "https://example.com/pricing", title: "Pricing", language: "en" }, markdown: "Pricing" },
+      { metadata: { sourceURL: "https://example.com", title: "Home", language: "en" }, markdown: "Home" },
+    ] });
+    expect((await provider().crawl({ url: "https://example.com", locale: "en" })).map((page) => page.url)).toEqual(["https://example.com/pricing", "https://example.com", "https://example.com/blog/post"]);
+  });
 });
+
+describe("FirecrawlProvider with a sitemap", () => {
+  const sitemap = (urls: string[]) => `<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((url) => `<url><loc>${url}</loc></url>`).join("")}</urlset>`;
+  const site = (files: Record<string, string>) => vi.fn(async (url: string) => (url in files ? { url, status: 200, contentType: "application/xml", body: files[url]! } : { url, status: 404, contentType: "text/html", body: "Not found" }));
+
+  it("scrapes the sitemap's pages in one batch, pricing first and blog posts last", async () => {
+    const fetchText = site({
+      "https://example.com/robots.txt": "User-agent: *\nSitemap: https://example.com/sitemap-index.xml",
+      "https://example.com/sitemap-index.xml": "<sitemapindex><sitemap><loc>https://example.com/pages.xml</loc></sitemap><sitemap><loc>https://other.example/evil.xml</loc></sitemap></sitemapindex>",
+      "https://example.com/pages.xml": sitemap(["https://example.com/blog/a", "https://example.com/about", "https://example.com/pricing", "https://example.com/brochure.pdf", "https://elsewhere.example/pricing"]),
+    });
+    const fetcher = responses(
+      { success: true, id: "batch" },
+      { status: "completed", data: [page("https://example.com/blog/a"), page("https://example.com/pricing"), page("https://example.com/")] },
+    );
+    const pages = await new FirecrawlProvider({ apiKey: "test-key", pollIntervalMs: 0, fetchText }).crawl({ url: "https://example.com", limit: 3, locale: "en" });
+    expect(fetcher.mock.calls[0]?.[0]).toBe("https://api.firecrawl.dev/v2/batch/scrape");
+    const body = JSON.parse(String(fetcher.mock.calls[0]?.[1].body)) as { urls: string[]; formats: string[] };
+    // The home page joins even though the sitemap leaves it out; the PDF, the other site and the third page past the limit don't.
+    expect(body.urls).toEqual(["https://example.com/pricing", "https://example.com/", "https://example.com/about"]);
+    expect(body.formats).toEqual(["markdown"]);
+    expect(fetcher.mock.calls[1]?.[0]).toBe("https://api.firecrawl.dev/v2/batch/scrape/batch");
+    expect(pages.map((entry) => entry.url)).toEqual(["https://example.com/pricing", "https://example.com/"]);
+    expect(fetchText).not.toHaveBeenCalledWith("https://other.example/evil.xml");
+  });
+
+  it("reads /sitemap.xml when robots.txt names no sitemap, and keeps only the business's language", async () => {
+    const fetchText = site({
+      "https://example.com/sitemap.xml": `<urlset xmlns:xhtml="http://www.w3.org/1999/xhtml">
+        <url><loc>https://example.com/</loc><xhtml:link rel="alternate" hreflang="en" href="https://example.com/"/><xhtml:link rel="alternate" hreflang="fr" href="https://example.com/fr"/></url>
+        <url><loc>https://example.com/fr</loc><xhtml:link rel="alternate" hreflang="en" href="https://example.com/"/><xhtml:link rel="alternate" hreflang="fr" href="https://example.com/fr"/></url>
+        <url><loc>https://example.com/pricing</loc><xhtml:link rel="alternate" hreflang="en-US" href="https://example.com/pricing"/></url>
+        <url><loc>https://example.com/fr/tarifs</loc><xhtml:link rel="alternate" hreflang="fr-CA" href="https://example.com/fr/tarifs"/></url>
+        <url><loc>https://example.com/blog/only-in-english</loc></url>
+      </urlset>`,
+    });
+    const fetcher = responses({ id: "batch" }, { status: "completed", data: [] });
+    await new FirecrawlProvider({ apiKey: "test-key", pollIntervalMs: 0, fetchText }).crawl({ url: "https://example.com", locale: "en" });
+    expect(JSON.parse(String(fetcher.mock.calls[0]?.[1].body)).urls).toEqual(["https://example.com/pricing", "https://example.com/", "https://example.com/blog/only-in-english"]);
+  });
+
+  it("drops scraped pages that answered with an error or whose html lang is another language", async () => {
+    const fetchText = site({ "https://example.com/sitemap.xml": sitemap(["https://example.com/", "https://example.com/gone", "https://example.com/hola"]) });
+    responses({ id: "batch" }, { status: "completed", data: [
+      page("https://example.com/"),
+      { metadata: { sourceURL: "https://example.com/gone", statusCode: 404 }, markdown: "Not found" },
+      { metadata: { sourceURL: "https://example.com/hola", language: "es" }, markdown: "Hola" },
+    ] });
+    const pages = await new FirecrawlProvider({ apiKey: "test-key", pollIntervalMs: 0, fetchText }).crawl({ url: "https://example.com", locale: "en" });
+    expect(pages.map((entry) => entry.url)).toEqual(["https://example.com/"]);
+  });
+});
+

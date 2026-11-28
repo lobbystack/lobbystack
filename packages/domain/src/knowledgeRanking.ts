@@ -1,3 +1,5 @@
+import { websitePageKey, websitePageKind, type WebsitePageKind } from "@lobbystack/shared";
+
 // Approximates o200k token counts without loading the encoder, which costs
 // about 70 MB of heap in every process that builds a prompt. Splits text the
 // way the o200k pre-tokenizer does (words, 1-3 digit groups, symbol runs, line
@@ -166,6 +168,20 @@ export type KnowledgePassage = {
   supportingChunkIds?: string[];
 };
 
+// How much a website page's kind weighs in search. A business's pricing and product
+// pages, then its home, about and contact pages, rank above its blog posts.
+const PAGE_KIND_WEIGHTS: Record<WebsitePageKind, number> = { product: 1.5, general: 1.3, docs: 1.1, other: 1, blog: 0.8 };
+
+/** A passage's search weight: its website page's kind, or 1 for a file. */
+export function knowledgePassageWeight(passage: Pick<KnowledgePassage, "sourceUrl">): number {
+  return passage.sourceUrl ? PAGE_KIND_WEIGHTS[websitePageKind(passage.sourceUrl)] : 1;
+}
+
+/**
+ * Fuses ranked lists by reciprocal rank, weighs each passage by its page's
+ * kind, and keeps one language copy of each page: passages from `/fr/pricing`
+ * drop once `/pricing` ranks higher. Returns the top `limit`.
+ */
 export function fuseKnowledgeRanks(lists: KnowledgePassage[][], limit = 6): KnowledgePassage[] {
   const ranked = new Map<string, { passage: KnowledgePassage; score: number }>();
   for (const list of lists) {
@@ -177,7 +193,18 @@ export function fuseKnowledgeRanks(lists: KnowledgePassage[][], limit = 6): Know
       ranked.set(passage.chunkId, { passage, score: (existing?.score ?? 0) + 1 / (60 + index + 1) });
     });
   }
-  return [...ranked.values()].sort((a, b) => b.score - a.score || a.passage.chunkId.localeCompare(b.passage.chunkId)).slice(0, limit).map(row => row.passage);
+  const ordered = [...ranked.values()]
+    .map(row => ({ ...row, score: row.score * knowledgePassageWeight(row.passage) }))
+    .sort((a, b) => b.score - a.score || a.passage.chunkId.localeCompare(b.passage.chunkId))
+    .map(row => row.passage);
+  const copyOf = new Map<string, string>();
+  return ordered.filter(passage => {
+    const key = passage.sourceUrl ? websitePageKey(passage.sourceUrl) : null;
+    if (!key) return true;
+    const documentId = copyOf.get(key) ?? passage.documentId;
+    copyOf.set(key, documentId);
+    return documentId === passage.documentId;
+  }).slice(0, limit);
 }
 
 // Stop words cover English, French, Spanish and Serbian (Latin script) function words, plus elided French articles like the "l" in "l'heure".

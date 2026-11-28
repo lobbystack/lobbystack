@@ -56,9 +56,25 @@ LobbyStack traite les documents téléversés avant qu'ils soient prêts. Le tab
 
 ## Importation du site Web
 
-L'importation du site Web parcourt une URL publique et ajoute les pages utiles à la base de connaissances. Elle vise les pages publiques comme les services, la page À propos, la FAQ, les heures d'ouverture, les emplacements, les menus, les prix et la page de contact.
+L'importation du site Web lit un site public et ajoute ses pages à vos connaissances. LobbyStack part du plan du site (sitemap) que votre site indique dans son fichier `robots.txt`, ou de `/sitemap.xml`. Si votre site n'a pas de plan, LobbyStack suit les liens à partir de l'adresse que vous entrez.
 
-L'importation du site Web se concentre sur les pages publiques destinées aux appelants et ignore :
+LobbyStack lit les pages dans cet ordre, jusqu'à la limite de pages de votre forfait :
+
+1. Prix, forfaits, produits, fonctionnalités, services et solutions
+2. La page d'accueil, et les pages À propos, Contact et FAQ
+3. La documentation et les pages d'aide
+4. Les autres pages
+5. Les billets de blogue, les nouvelles et les articles
+
+| Forfait | Pages par site Web |
+| --- | --- |
+| Gratuit | 64 |
+| Starter | 320 |
+| Pro, Enterprise et auto-hébergé | 500 |
+
+LobbyStack garde seulement les pages dans la langue par défaut de votre entreprise. Sur un site traduit, avec des pages `/fr/` ou `/es/` par exemple, il choisit les pages de votre langue d'après les balises de langue du plan du site, la langue de chaque page et son adresse. Si aucune page n'est dans votre langue, il les lit toutes.
+
+L'importation du site Web ignore :
 
 - Les URL localhost, de réseau local ou d'adresse IP directe.
 - Les pages qui exigent une connexion.
@@ -76,6 +92,19 @@ L'importation du site Web se concentre sur les pages publiques destinées aux ap
     Cliquez sur **Importer**. Le site Web apparaît sur une ligne, et son nombre de pages augmente au fur et à mesure du traitement.
   </Step>
 </Steps>
+
+Quand la question d'un appelant correspond à plusieurs pages, votre agent préfère vos pages de prix et de produits aux billets de blogue, et il utilise une seule version linguistique de chaque page.
+
+### Mise à jour hebdomadaire de votre site Web
+
+LobbyStack relit chaque site Web une fois par semaine, pour que votre agent donne les prix et les heures que votre site affiche aujourd'hui. Vous n'avez rien à configurer. Chaque lecture remplace les pages du site :
+
+- Les pages modifiées reçoivent leur nouveau texte.
+- Les pages retirées de votre site, ou qui dépassent la limite de pages, quittent vos connaissances.
+- Les pages que vous avez désactivées le restent.
+- Vos fichiers et vos entrées de texte ne changent pas.
+
+Pour relire un site tout de suite, cliquez sur **Réimporter** sur sa ligne.
 
 ## Répondre aux questions sans réponse
 
@@ -125,7 +154,7 @@ Le tableau Connaissances montre une ligne par source. Un site Web tient sur une 
 
 ### Gérer les pages d'un site Web
 
-Cliquez sur la ligne d'un site Web pour ouvrir ses pages. Chaque page a son propre interrupteur : vous pouvez désactiver une page dont l'agent ne doit pas se servir et garder les autres. Vous pouvez aussi retirer des pages, sauf l'adresse que vous avez importée, et cliquer sur **Réimporter** pour relire le site. Si vous désactivez puis réactivez tout le site, les pages que vous aviez désactivées le restent.
+Cliquez sur la ligne d'un site Web pour ouvrir ses pages. Chaque page a son propre interrupteur : vous pouvez désactiver une page dont l'agent ne doit pas se servir et garder les autres. Vous pouvez aussi retirer des pages, sauf l'adresse que vous avez importée, et cliquer sur **Réimporter** pour relire le site. La lecture suivante ramène une page retirée si elle est encore sur votre site : désactivez la page pour l'exclure. Si vous désactivez puis réactivez tout le site, les pages que vous aviez désactivées le restent.
 
 ### Agir sur plusieurs sources à la fois
 

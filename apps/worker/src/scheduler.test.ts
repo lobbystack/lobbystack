@@ -18,9 +18,9 @@ describe("worker schedulers", () => {
 
     await configureSchedulers(queues, [{ id: "business-a", active: true }, { id: "business-b", active: true }]);
 
-    expect(upsertJobScheduler).toHaveBeenCalledTimes(33);
+    expect(upsertJobScheduler).toHaveBeenCalledTimes(35);
     const tenantCalls = upsertJobScheduler.mock.calls.filter((call) => call[2].data.businessId !== null);
-    expect(tenantCalls).toHaveLength(24);
+    expect(tenantCalls).toHaveLength(26);
     expect(tenantCalls.filter((call) => call[2].data.type === "api.retention")).toHaveLength(2);
     for (const call of tenantCalls) {
       expect(call[2].data.businessId).toMatch(/^business-[ab]$/);
@@ -65,6 +65,8 @@ describe("worker schedulers", () => {
     expect(every("operator-daily-summary:a")).toBe(60 * 60_000);
     expect(every("outbox-backlog-sample:a")).toBe(5 * 60_000);
     expect(every("telemetry-flush:a")).toBe(5 * 60_000);
+    // The weekly website reads are queued by an hourly check; each source's own slot spreads them across the week.
+    expect(every("website-refresh:a")).toBe(60 * 60_000);
   });
 
   it("drops the per-minute jobs of a dormant business, keeps its cleanup jobs and flushes its telemetry hourly", async () => {
@@ -78,7 +80,7 @@ describe("worker schedulers", () => {
       "outbox-backlog-sample:dormant",
     ]);
     const tenantTypes = upsertJobScheduler.mock.calls.filter((call) => call[2].data.businessId === "dormant").map((call) => call[2].data.type);
-    expect(tenantTypes).toHaveLength(10);
+    expect(tenantTypes).toHaveLength(11);
     // Product updates reach a dormant business once a day, so they wait when the owner comes back.
     expect(upsertJobScheduler).toHaveBeenCalledWith("product-updates:dormant", { every: 24 * 60 * 60_000 }, expect.anything());
     expect(tenantTypes).toContain("privacy.scrubMessage");
@@ -98,10 +100,10 @@ describe("worker schedulers", () => {
     expect(upsertJobScheduler).not.toHaveBeenCalled();
     expect(removeJobScheduler).not.toHaveBeenCalled();
 
-    // b goes dormant: only its three per-minute schedulers change.
+    // b goes dormant: only its per-minute and hourly schedulers change.
     await configureSchedulers(queues, [{ id: "a", active: true }, { id: "b", active: false }], applied);
     expect(removeJobScheduler.mock.calls.map((call) => call[0]).sort()).toEqual(["operator-daily-summary:b", "outbox-backlog-sample:b"]);
-    expect(upsertJobScheduler.mock.calls.map((call) => [call[0], call[1]])).toEqual([["telemetry-flush:b", { every: 60 * 60_000 }], ["product-updates:b", { every: 24 * 60 * 60_000 }]]);
+    expect(upsertJobScheduler.mock.calls.map((call) => [call[0], call[1]])).toEqual([["telemetry-flush:b", { every: 60 * 60_000 }], ["product-updates:b", { every: 24 * 60 * 60_000 }], ["website-refresh:b", { every: 24 * 60 * 60_000 }]]);
     upsertJobScheduler.mockClear();
     removeJobScheduler.mockClear();
 
@@ -119,6 +121,7 @@ describe("worker schedulers", () => {
       "product-updates:b",
       "telemetry-flush:b",
       "unit-economics-rollup:b",
+      "website-refresh:b",
     ]);
     expect([...applied.keys()].some((name) => name.endsWith(":b"))).toBe(false);
   });

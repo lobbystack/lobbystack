@@ -38,6 +38,7 @@ export * from "./marketingEmails";
 export * from "./employees";
 export * from "./timeOff";
 export * from "./knowledge";
+export * from "./websiteCrawls";
 export * from "./agentKnowledge";
 export * from "./knowledgeScope";
 export * from "./unansweredQuestions";
