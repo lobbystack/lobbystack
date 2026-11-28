@@ -337,9 +337,9 @@ describe.skipIf(!client)("a partner's pool", () => {
       // Free's pool would be spent, but nothing limits a pool without tier billing. A phone call still reserves its slice on it.
       expect(await phoneCall(tx, harbor)).toMatchObject({ allowed: true, quantity: 300 });
       const browserCall = randomUUID();
-      expect(await asWorker(tx, harbor, async (inner) => await reserveWebVoiceUsageInTransaction(inner, { businessId: harbor, callId: browserCall }))).toMatchObject({ allowed: true, maxDurationMs: 300_000 });
+      expect(await asWorker(tx, harbor, async (inner) => await reserveWebVoiceUsageInTransaction(inner, { businessId: harbor, callId: browserCall }))).toMatchObject({ allowed: true, maxDurationMs: 600_000 });
       expect(await websiteChat(tx, harbor)).toMatchObject({ allowed: true });
-      expect(await poolCounts(tx, acme.partnerId)).toEqual({ voiceSecondsUsed: 5_600, voiceSecondsFinal: 5_000, chatsUsed: 1, overageVoiceSeconds: 0, overageChats: 0, overageSpendCents: 0 });
+      expect(await poolCounts(tx, acme.partnerId)).toEqual({ voiceSecondsUsed: 5_900, voiceSecondsFinal: 5_000, chatsUsed: 1, overageVoiceSeconds: 0, overageChats: 0, overageSpendCents: 0 });
 
       // The partner releases the business mid-call: its end still counts in the partner's pool.
       await tx.update(businesses).set({ partnerId: null }).where(eq(businesses.id, harbor));

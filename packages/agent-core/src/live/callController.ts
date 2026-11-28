@@ -8,7 +8,8 @@ import { SidebandWS } from "openai/resources/live/sideband/ws";
 import type { ConversationAgent } from "../agent";
 import { toolUse } from "../capabilities";
 import type { KeypadPasscodeCheck, KeypadPasscodeOutcome } from "../tools";
-import { CALL_ENDING, DIRECT_ANSWER_TOOLS, directToolAnswer, fitToAppend, type DirectAnswerStep } from "./directAnswer";
+import { callerLanguage } from "./callerLanguage";
+import { CALL_ENDING, directToolAnswer, fitToAppend, type DirectAnswerStep } from "./directAnswer";
 import { greetingCommand } from "./greeting";
 import { LiveLatencyTracker, type LiveCallLatency } from "./latency";
 
@@ -145,6 +146,12 @@ export type LiveCallSetup = {
    * asks for it stays out of the transcript too.
    */
   maskKeypad?: boolean;
+  /**
+   * The language the call started in, named for a model. Each request's
+   * answer is in the caller's language, which their own turns decide; this
+   * one stands in until a turn shows it.
+   */
+  language?: string;
 };
 
 export type LiveCallControllerOptions = {
@@ -1195,10 +1202,11 @@ export class LiveCallController {
     return this.turns.map((turn) => `${turn.role === "caller" ? "Caller" : "Receptionist"}: ${turn.text.trim()}`).join("\n");
   }
 
-  private delegationPrompt(): string {
+  private delegationPrompt(callLanguage: string | undefined): string {
     // The spoken transcript can lag or omit earlier answers, so list them
     // explicitly; otherwise the agent re-answers requests it already handled.
     const earlier = this.delegations.filter((item) => !item.failed && !item.superseded && !item.endedCall).map((item) => `- ${item.answer}`);
+    const language = callerLanguage(this.turns.filter((turn) => turn.role === "caller").map((turn) => turn.text), callLanguage ?? "the language of the conversation");
     return [
       `Conversation so far:\n${this.conversationText()}`,
       // The delegation event carries no request text, so a late attach leaves
@@ -1210,6 +1218,7 @@ export class LiveCallController {
       this.latestPasscode ? `Keypad PIN check in this call. The caller typed the PIN on the keypad, so it isn't in the conversation:\n${this.latestPasscode}` : "",
       this.unheardResults.length ? `Results of earlier requests the caller hasn't heard, because they asked something else first. Include them if they still matter:\n${this.unheardResults.map((result) => `- ${result}`).join("\n")}` : "",
       "The voice model handed you the caller's most recent request. Handle that request; earlier requests are already answered. Return the relevant facts, the request's current status, and the next step.",
+      `The caller is speaking ${language}. Write your answer in ${language}, whatever language the knowledge passages and business facts are in. If the caller asked to switch to another language, use that one.`,
     ].filter(Boolean).join("\n\n");
   }
 
@@ -1234,8 +1243,8 @@ export class LiveCallController {
   // finished and whether anything was booked yet, with session.thinking.append.
   private reportProgress(delegationId: string, revision: number, steps: StepLike[], step: StepLike): void {
     if (revision !== this.latestRevision || !step.toolCalls.length) return;
-    // A step that only called direct-answer tools is the last one; its result follows at once.
-    if (step.toolCalls.every((call) => DIRECT_ANSWER_TOOLS.includes(call.toolName))) return;
+    // A step whose results are spoken as they are is the last one; its result follows at once.
+    if (directToolAnswer(step) !== undefined) return;
     const done = step.toolResults.map((result) => `${toolUse(result.toolName).progress}${succeeded(result.output) ? "" : " (it didn't go through)"}`);
     const changed = steps.some((item) => item.toolResults.some((result) => toolUse(result.toolName).kind === "action" && succeeded(result.output)));
     const content = `Progress on the caller's request: ${done.join("; ") || "working on it"}. ${changed ? "" : "Nothing has been booked, changed or saved yet."}`.trim();
@@ -1288,11 +1297,11 @@ export class LiveCallController {
         }, DELEGATION_TIMEOUT_MS);
       });
       try {
-        const { agent } = await this.ready;
+        const { agent, language } = await this.ready;
         // endWhenCallerDone() reads this when the agent ends the call.
         this.answering = { offsetMs: event.offset_ms, revision };
         const result = await Promise.race([timedOut, agent.generate({
-          prompt: this.delegationPrompt(),
+          prompt: this.delegationPrompt(language),
           abortSignal: delegationAbort.signal,
           onStepEnd: (step) => {
             const now = performance.now();

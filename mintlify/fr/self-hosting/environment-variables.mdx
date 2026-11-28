@@ -65,7 +65,7 @@ Le modèle GPT-Live d'OpenAI répond aux appels dans le navigateur et aux appels
 | `OPENAI_PROJECT_ID` | L'ID de votre projet OpenAI (`proj_…`). Le worker donne à chaque numéro Telnyx sa propre connexion SIP vers ce projet, et n'achète aucun numéro Telnyx sans lui. L'application d'administration et le worker en ont tous deux besoin pour Le personnel répond d'abord sur les numéros Twilio. Sans lui dans l'application d'administration, le réglage ne peut pas être activé. |
 | `TELNYX_OUTBOUND_VOICE_PROFILE_ID` | Le profil vocal sortant de la connexion de chaque numéro, que les transferts d'appel utilisent. |
 | `TELNYX_TEXML_APPLICATION_ID`, `TELNYX_TEXML_WEBHOOK_SECRET` | L'application TeXML vers laquelle passe un numéro Telnyx quand l'agent cesse d'y répondre, par exemple un essai à court de minutes, et le secret que son URL vocale porte en `?key=`. |
-| `WEB_CALL_MAX_DURATION_MS` | Durée maximale facultative des appels dans le navigateur. |
+| `WEB_CALL_MAX_DURATION_MS` | Durée facultative des appels dans le navigateur, en millisecondes. 10 minutes par défaut, 30 au plus. |
 | `WEB_CALL_PUBLIC_BUSINESS_SLUG` | Entreprise qui répond à l'appel de démo public sur votre site marketing. |
 | `WEB_CALL_ALLOWED_ORIGINS` | Sites, séparés par des virgules, autorisés à lancer cet appel de démo public. Les appels du widget du site Web utilisent plutôt les origines autorisées de chaque clé de widget. |
 

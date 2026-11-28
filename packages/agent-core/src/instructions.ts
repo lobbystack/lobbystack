@@ -105,6 +105,10 @@ export const ONE_MESSAGE_OFFER_RULE = "Offer to take a message at most once in a
 /** How the agent collects an email by voice, wherever it needs one: for a message, or for a booking. */
 export const EMAIL_SPELLING_RULE = "When you need the caller's email, ask them to spell it, read it back letter by letter, and use it only after they confirm it.";
 
+// On a call, the voice model speaks the backend's answer, so the backend
+// writes it from every passage the search found, not one.
+const KNOWLEDGE_ANSWER_RULE = "When searchKnowledge finds passages, write the answer from all of them that bear on the request, in a few short sentences that sound natural spoken aloud. Quote prices, amounts and numbers exactly as the passages state them.";
+
 /** What a message needs when the conversation has no phone number on record, as on a website. */
 const WEB_MESSAGE_CONTACT = "To take a message, ask for an email or a phone number the team can use to reply.";
 
@@ -146,6 +150,7 @@ export function buildAgentInstructions(snapshot: BusinessContextSnapshot, conver
     // Instagram and text threads get their reply in the thread.
     !conversation.callerPhone && (conversation.channel === "web_voice" || conversation.channel === "web_chat") ? WEB_MESSAGE_CONTACT : "",
     voice ? EMAIL_SPELLING_RULE : "",
+    voice ? KNOWLEDGE_ANSWER_RULE : "",
     // The default instructions for this channel, then the operator's rules for it.
     (voice ? snapshot.voiceInstructions : conversation.channel === "sms" ? snapshot.smsInstructions : snapshot.chatInstructions)?.trim() ?? "",
     channelRules(snapshot, conversation.channel),
