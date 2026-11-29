@@ -141,6 +141,7 @@ Both scripts read their callers from `scripts/voice/scenarios.ts`. Every call fi
 - **`expect`**: `ends` when the agent should hang up after the last line, `continues` when the call should go on
 - **`lines`**: the caller's lines, each with an optional `pauseMs` of silence before it. A line has `text` for words or `digits` for keys, such as `"5829#"`. The phone script rounds pauses to whole seconds and presses keys with Twilio's `<Play digits>`.
 - **`mustNotSay`**: optional. The eval fails a run when any of the agent's lines matches this pattern. The phone script can't check it.
+- **`mustSay`**: optional. The eval fails an English run, or a run in the scenario's `callerLocale`, when none of the agent's lines matches this pattern.
 
 Add a scenario when you fix a call that went wrong, so the eval catches the same failure next time. Put a scenario that books or changes an appointment in `BOOKING_SCENARIOS`, so it runs only when you name it. Add each new line in `SCENARIOS` to `TRANSLATED_LINES` in every caller language, or `--locale` stops with an error naming the missing line. The eval can't press keys and stops with an error on a scenario with `digits`, so keep those out of `SCENARIOS`.
 
@@ -149,6 +150,28 @@ The `ask-for-person` scenario asks for a real person. It's in `PERSON_SCENARIOS`
 ```bash
 OPENAI_API_KEY=your_openai_api_key pnpm voice:eval --browser --scenario ask-for-person
 ```
+
+### Quality scenarios
+
+`QUALITY_SCENARIOS` check what the agent says, not only how the call ends. The eval runs them after the core scenarios when you pass no `--scenario` and no `--locale`. `pnpm voice:call` refuses them, because they change the business or play a browser call. Each one can set these fields:
+
+- **`business`**: replaces fields of the demo snapshot, such as a rule, or the profile and service prices the pricing scenarios quote. The eval's agent tools can't read the database, so an answer has to come from the snapshot.
+- **`callerLocale`**: the caller speaks this language from the opening on, while the business keeps its own. Write the lines in that language. `mustSay` applies to it.
+- **`browser`**: plays a browser call, as `--browser` does, for this scenario only.
+- **`atMostOnce`**: fails a run when more than one of the agent's lines matches, such as a second message offer after the caller said no.
+
+| Scenario | What it checks |
+| --- | --- |
+| `pricing` | The agent quotes the checkup's $120 from the profile. |
+| `pricing-es` | A Spanish caller hears the price in Spanish. |
+| `sample-call-rule` | A business rule allows a sample call, so the agent plays a dental office's receptionist. |
+| `sample-call-no-rule` | Without that rule, the agent declines and doesn't play the role. |
+| `message-declined` | The caller turns down a message, and the agent doesn't offer one again. |
+| `web-message-email` | A website caller with no phone leaves a message with a spelled email, which the agent reads back without asking for a phone number. |
+| `book-with-email` | A website caller books with a spelled email, which the agent reads back. The booking itself fails in the eval. |
+| `knowledge-fr` | A French caller asks the English business about parking and hears the answer in French. |
+
+Website calls end after 10 minutes. The eval doesn't test that limit, since a run would take 10 minutes of GPT-Live audio.
 
 The `off-topic` scenario asks for a two-line poem about the ocean, then says goodbye. The agent should decline and hang up. A run fails when a reply mentions waves, tides, shores or the sea, a sign that the agent wrote the poem. It's in `OFF_TOPIC_SCENARIOS` with English lines only, so name it and leave out `--locale`:
 

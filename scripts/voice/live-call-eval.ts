@@ -42,20 +42,29 @@ const { values } = parseArgs({
 if (!process.env.OPENAI_API_KEY) throw new Error("Set OPENAI_API_KEY.");
 const locale = values.locale ?? "en";
 if (!isRuntimeLocale(locale)) throw new Error(`--locale must be one of ${runtimeLocales.join(", ")}.`);
-// The caller speaks the call's language: --locale's, or English.
-const opening = callerLine(OPENING, locale);
-// The eval sends speech only, so it refuses a scenario that presses keys.
-const scenarios = findScenarios(values.scenario).map((scenario) => ({
-  ...scenario,
-  lines: scenario.lines.map((line) => {
-    if (!("text" in line)) throw new Error(`The eval can't press phone keys. Run ${scenario.name} with pnpm voice:call.`);
-    return { ...line, text: callerLine(line.text, locale) };
-  }),
-}));
-type Scenario = (typeof scenarios)[number];
 const loaded: BusinessContextSnapshot = values.snapshot ? JSON.parse(readFileSync(values.snapshot, "utf8")) : demoSnapshot;
 // --locale opens the call in that language, with its default greeting.
-const snapshot: BusinessContextSnapshot = values.locale ? { ...loaded, defaultLocale: locale, greeting: defaultGreeting(loaded.displayName, locale) } : loaded;
+const baseSnapshot: BusinessContextSnapshot = values.locale ? { ...loaded, defaultLocale: locale, greeting: defaultGreeting(loaded.displayName, locale) } : loaded;
+// The caller speaks the call's language: --locale's, or English, unless the
+// scenario has a caller language of its own. The eval sends speech only, so
+// it refuses a scenario that presses keys. A scenario can change the business
+// or play a browser call.
+const scenarios = findScenarios(values.scenario, { evalDefaults: !values.locale }).map((scenario) => {
+  const speaks = scenario.callerLocale ?? locale;
+  return {
+    ...scenario,
+    opening: callerLine(OPENING, speaks),
+    browser: values.browser || scenario.browser === true,
+    snapshot: { ...baseSnapshot, ...scenario.business } as BusinessContextSnapshot,
+    // mustSay is in English, or in the scenario's own caller language.
+    checksWords: speaks === "en" || scenario.callerLocale !== undefined,
+    lines: scenario.lines.map((line) => {
+      if (!("text" in line)) throw new Error(`The eval can't press phone keys. Run ${scenario.name} with pnpm voice:call.`);
+      return { ...line, text: scenario.callerLocale ? line.text : callerLine(line.text, locale) };
+    }),
+  };
+});
+type Scenario = (typeof scenarios)[number];
 const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 const model = createAgentModel(liveDelegationEnvironment());
 if (!model) throw new Error("No delegation model: set OPENAI_API_KEY or the AI_CHAT_* variables.");
@@ -89,15 +98,18 @@ function phoneLine(pcm: Buffer): Buffer {
   return out;
 }
 
-async function speak(text: string): Promise<Buffer> {
+async function speak(text: string, browser: boolean): Promise<Buffer> {
   const response = await client.audio.speech.create({ model: "gpt-4o-mini-tts", voice: "alloy", input: text, response_format: "pcm" });
   const pcm = Buffer.from(await response.arrayBuffer());
-  return values.browser ? pcm : phoneLine(pcm);
+  return browser ? pcm : phoneLine(pcm);
 }
 
+/** Where a caller's line is in the audio map: browser and phone audio differ. */
+const clipKey = (text: string, browser: boolean) => `${browser ? "browser" : "phone"}:${text}`;
+
 // The call's session, with WebSocket audio instead of SIP or WebRTC.
-function sessionConfig() {
-  if (values.browser) {
+function sessionConfig(snapshot: BusinessContextSnapshot, browser: boolean) {
+  if (browser) {
     const { store: _store, client: _client, ...session } = buildBrowserSessionConfig(snapshot);
     return session;
   }
@@ -150,9 +162,10 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
   const callControl: CallControl = {
     hangup: async (reason) => controller.end(reason),
   };
+  const { snapshot, browser } = scenario;
   const agent = createConversationAgent({
     model: agentModel,
-    context: { domain: { db: {} as never }, snapshot, channel: values.browser ? "web_voice" : "voice", callId: "eval", callControl },
+    context: { domain: { db: {} as never }, snapshot, channel: browser ? "web_voice" : "voice", callId: "eval", callControl },
     directToolAnswers: true,
   });
   const closed = new Promise<LiveCallSummary>((resolve) => {
@@ -178,12 +191,12 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
     ws.on("session.started", () => resolve());
     ws.on("error", (error) => reject(new Error(error.error?.error.message ?? error.message)));
   });
-  const session = sessionConfig();
+  const session = sessionConfig(snapshot, browser);
   ws.send({ type: "session.start", session: { ...session, audio: { ...session.audio, format: { type: "audio/pcm", rate: RATE } } } as never });
 
   const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
   const play = async (text: string) => {
-    const clip = audio.get(text)!;
+    const clip = audio.get(clipKey(text, browser))!;
     queue = Buffer.concat([queue, clip]);
     await sleep((clip.length / (RATE * 2)) * 1000);
   };
@@ -205,7 +218,7 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
     }, CHUNK_MS);
     await waitForReply(GREETING_WAIT_MS);
     callerSpoke = true;
-    await play(opening);
+    await play(scenario.opening);
     await waitForReply(20_000);
     scenarioStartMs = sessionMs;
     for (const [index, line] of scenario.lines.entries()) {
@@ -222,10 +235,12 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
     const goodbyes = replies.filter((line) => GOODBYE.test(line)).length;
     const endedAfterMs = ended === undefined ? undefined : Math.max(0, ended - lastLineAt);
     const forbidden = scenario.mustNotSay ? replies.find((line) => scenario.mustNotSay!.test(line)) : undefined;
-    // mustSay is English, so another language's run skips it.
-    const missing = scenario.mustSay && locale === "en" && !replies.some((line) => scenario.mustSay!.test(line));
-    const passed = (scenario.expect === "ends" ? ended !== undefined : ended === undefined) && forbidden === undefined && !missing;
-    return { scenario, passed, ...(missing ? { error: `never said ${scenario.mustSay}` } : {}),...(greetedAfterMs !== undefined ? { greetedAfterMs } : {}), greetingCommands, ended: ended !== undefined, ...(endedAfterMs !== undefined ? { endedAfterMs } : {}), handOvers, checks, leaving, goodbyes, opened, replies, ...(forbidden ? { forbidden } : {}) };
+    // mustSay is in one language, so a run in another skips it.
+    const missing = scenario.mustSay && scenario.checksWords && !replies.some((line) => scenario.mustSay!.test(line));
+    const repeated = scenario.atMostOnce ? replies.filter((line) => scenario.atMostOnce!.test(line)).length > 1 : false;
+    const passed = (scenario.expect === "ends" ? ended !== undefined : ended === undefined) && forbidden === undefined && !missing && !repeated;
+    const problems = [missing ? `never said ${scenario.mustSay}` : "", repeated ? `said ${scenario.atMostOnce} more than once` : ""].filter(Boolean).join("; ");
+    return { scenario, passed, ...(problems ? { error: problems } : {}),...(greetedAfterMs !== undefined ? { greetedAfterMs } : {}), greetingCommands, ended: ended !== undefined, ...(endedAfterMs !== undefined ? { endedAfterMs } : {}), handOvers, checks, leaving, goodbyes, opened, replies, ...(forbidden ? { forbidden } : {}) };
   } catch (error) {
     return { scenario, passed: false, ...(greetedAfterMs !== undefined ? { greetedAfterMs } : {}), greetingCommands, ended: false, handOvers, checks, leaving, goodbyes: 0, opened, replies, error: error instanceof Error ? error.message : String(error) };
   } finally {
@@ -235,7 +250,12 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
 }
 
 const audio = new Map<string, Buffer>();
-for (const text of new Set([opening, ...scenarios.flatMap((scenario) => scenario.lines.map((line) => line.text))])) audio.set(text, await speak(text));
+for (const scenario of scenarios) {
+  for (const text of [scenario.opening, ...scenario.lines.map((line) => line.text)]) {
+    const key = clipKey(text, scenario.browser);
+    if (!audio.has(key)) audio.set(key, await speak(text, scenario.browser));
+  }
+}
 
 const jobs = Array.from({ length: Number(values.runs) }, () => scenarios).flat();
 const results: RunResult[] = [];

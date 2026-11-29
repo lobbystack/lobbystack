@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { runtimeLocales } from "../../packages/shared/src/locales";
-import { callerLine, OPENING, SCENARIOS, SILENCE_CHECK_IN } from "./scenarios";
+import { callerLine, findScenarios, OPENING, QUALITY_SCENARIOS, SCENARIOS, SILENCE_CHECK_IN } from "./scenarios";
 
 describe("callerLine", () => {
   it("has the opening and every core scenario line in each caller language", () => {
@@ -31,5 +31,29 @@ describe("SILENCE_CHECK_IN", () => {
 
   it("is what the silent scenario has to hear", () => {
     expect(SCENARIOS.find((scenario) => scenario.name === "silent")?.mustSay).toBe(SILENCE_CHECK_IN);
+  });
+});
+
+describe("QUALITY_SCENARIOS", () => {
+  const named = (name: string) => QUALITY_SCENARIOS.find((scenario) => scenario.name === name)!;
+
+  it("run with the core scenarios in the eval only, and never in a real phone call by default", () => {
+    expect(findScenarios([], { evalDefaults: true })).toEqual([...SCENARIOS, ...QUALITY_SCENARIOS]);
+    expect(findScenarios([])).toEqual(SCENARIOS);
+    expect(QUALITY_SCENARIOS.every((scenario) => scenario.evalOnly && scenario.lines.every((line) => "text" in line))).toBe(true);
+  });
+
+  it("checks for the price, read-backs and languages they're about", () => {
+    expect(named("pricing").mustSay!.test("A general checkup is $120.")).toBe(true);
+    expect(named("pricing-es").mustSay!.test("Una consulta general cuesta 120 dólares.")).toBe(true);
+    expect(named("pricing-es").mustNotSay!.test("Una consulta general cuesta 120 dólares.")).toBe(false);
+    expect(named("pricing-es").mustNotSay!.test("A general checkup costs $120.")).toBe(true);
+    expect(named("sample-call-no-rule").mustNotSay!.test("Thank you for calling Bright Smile Dental, how can I help you today?")).toBe(true);
+    expect(named("sample-call-no-rule").mustNotSay!.test("I can only help with Maple Family Clinic. Is there anything else?")).toBe(false);
+    expect(named("message-declined").atMostOnce!.test("Would you like me to take a message for the team?")).toBe(true);
+    expect(named("web-message-email").mustSay!.test("So that's A-D-A at example dot com, right?")).toBe(true);
+    expect(named("web-message-email").mustNotSay!.test("What's your phone number?")).toBe(true);
+    expect(named("book-with-email").mustSay!.test("Got it: S-A-M dot L-E-E at example dot com.")).toBe(true);
+    expect(named("knowledge-fr").mustSay!.test("Oui, le stationnement est gratuit, derrière l'édifice.")).toBe(true);
   });
 });

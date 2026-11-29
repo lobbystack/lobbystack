@@ -1,6 +1,6 @@
 # Spec: agent answers, knowledge and booking
 
-Status: ready-for-agent
+Status: built on `receptionist-quality`; the voice eval is waiting for a valid OpenAI API key, and `voice:call` on staging is still to run
 
 This spec fixes the gaps that kept an agent from quoting prices, saving messages and booking meetings. It covers the agent's instructions, how calls answer from knowledge, a generated business profile that replaces the business summary, website crawls, the API surface, and calendar event types. Every change runs on its own: owners don't configure anything new.
 
