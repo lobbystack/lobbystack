@@ -613,6 +613,8 @@ export const services = pgTable(
     /** The event type's open start times, as ISO instants, from the last reconcile. */
     calendarSlots: jsonb("calendar_slots").$type<string[]>(),
     calendarSlotsSyncedAt: timestamp("calendar_slots_synced_at", { withTimezone: true }),
+    // The calendar's reconcile turned it off, for an event type removed or hidden; it may turn it back on. The owner's change to active clears it.
+    calendarTurnedOff: boolean("calendar_turned_off").default(false).notNull(),
     ...legacyId,
     ...timestamps,
   },

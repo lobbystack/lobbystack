@@ -138,7 +138,7 @@ export class CalcomCalendarProvider implements CalendarProvider {
   }
 
   async listEventTypes(input: { accessToken: string }): Promise<CalcomEventType[]> {
-    const data = await this.request<Array<{ id?: number; title?: string; description?: string | null; lengthInMinutes?: number; lengthInMinutesOptions?: number[]; scheduleId?: number | null; price?: number | null; currency?: string | null; bookingFields?: Array<{ slug?: string }>; locations?: Array<{ type?: string }> }>>(input.accessToken, "/v2/event-types", { version: API_VERSIONS.eventTypes, what: "event type discovery" });
+    const data = await this.request<Array<{ id?: number; title?: string; description?: string | null; lengthInMinutes?: number; lengthInMinutesOptions?: number[]; scheduleId?: number | null; price?: number | null; currency?: string | null; hidden?: boolean; bookingFields?: Array<{ slug?: string }>; locations?: Array<{ type?: string }> }>>(input.accessToken, "/v2/event-types", { version: API_VERSIONS.eventTypes, what: "event type discovery" });
     if (!Array.isArray(data)) throw new Error("Cal.com event type discovery returned an invalid response.");
     return data.flatMap((eventType) => typeof eventType.id === "number" && eventType.title && typeof eventType.lengthInMinutes === "number" ? [{
       id: String(eventType.id),
@@ -151,6 +151,7 @@ export class CalcomCalendarProvider implements CalendarProvider {
       scheduleId: typeof eventType.scheduleId === "number" ? eventType.scheduleId : null,
       smsReminders: (eventType.bookingFields ?? []).some((field) => field.slug === "smsReminderNumber"),
       videoOnly: (eventType.locations ?? []).every((location) => location.type === "integration" || location.type === "link"),
+      hidden: eventType.hidden === true,
     }] : []);
   }
 

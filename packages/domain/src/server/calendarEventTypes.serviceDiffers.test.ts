@@ -12,11 +12,15 @@ describe("serviceDiffers", () => {
     expect(serviceDiffers(service, fields)).toBe(false);
   });
 
-  it("is true for a changed field, another event type, or a service that's off", () => {
+  it("is true for a changed field, another event type, or a service the calendar turned off", () => {
     expect(serviceDiffers(service, { ...fields, durationMinutes: 45 })).toBe(true);
     expect(serviceDiffers(service, { ...fields, description: "A longer tour." })).toBe(true);
     expect(serviceDiffers(service, { ...fields, priceType: "fixed", priceMinor: 6_000, priceMaxMinor: null })).toBe(true);
     expect(serviceDiffers(service, { ...fields, calendarEventTypeId: "43" })).toBe(true);
-    expect(serviceDiffers({ ...service, active: false }, fields)).toBe(true);
+    expect(serviceDiffers({ ...service, active: false, calendarTurnedOff: true }, fields)).toBe(true);
+  });
+
+  it("is false for a matching service the owner turned off, so the sync leaves it off", () => {
+    expect(serviceDiffers({ ...service, active: false, calendarTurnedOff: false }, fields)).toBe(false);
   });
 });

@@ -1,4 +1,4 @@
-import { and, asc, count, eq, ilike, inArray, isNull } from "drizzle-orm";
+import { and, asc, count, eq, ilike, inArray, isNull, sql } from "drizzle-orm";
 
 import { enqueueOutbox, inOrder, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 import { agentRules, agents, businesses, businessHours, calendarConnections, closures, defaultAgentIdOf, defaultAgentOf, phoneNumbers, services, staff, staffServiceAssignments } from "@lobbystack/db";
@@ -141,6 +141,8 @@ export async function updateServiceInTransaction(
     description: typeof input.description === "string" ? input.description.trim() : input.description,
     ...priceColumns(input),
     active: input.active,
+    // The owner's on or off wins over the calendar's: a change to active means the calendar may no longer turn it on.
+    ...(input.active !== undefined ? { calendarTurnedOff: sql`case when ${services.active} is distinct from ${input.active} then false else ${services.calendarTurnedOff} end` } : {}),
     updatedAt: new Date(),
   }).where(and(eq(services.id, input.serviceId), eq(services.businessId, input.businessId), isNull(services.deletedAt))).returning();
   if (!service) return null;

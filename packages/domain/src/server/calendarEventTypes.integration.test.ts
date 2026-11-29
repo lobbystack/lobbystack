@@ -7,7 +7,8 @@ import { appointments, businesses, calendarConnections, calls, contacts, convers
 
 import { bookForCaller, findOpenings } from "./agentActions";
 import { disconnectCalendarInTransaction } from "./calendar";
-import { saveLinkedServiceSlots, syncCalendarEventTypes } from "./calendarEventTypes";
+import { saveLinkedServiceSlots, syncCalendarEventTypes, type ImportedEventType } from "./calendarEventTypes";
+import { updateServiceInTransaction } from "./catalog";
 
 // Explicit opt-in only; never fall back to DATABASE_URL or load an env file.
 const testUrl = process.env.LOBBYSTACK_RELIABILITY_TEST_DATABASE_URL;
@@ -91,6 +92,92 @@ describe.skipIf(!client)("calendar event types as services", () => {
       await disconnectCalendarInTransaction(tx, { businessId, connectionId });
       await tx.execute(sql`reset role`);
       expect((await rows())[0]).toMatchObject({ id: haircutId, active: true, syncSource: "manual", eventTypeId: null });
+    });
+  });
+
+  describe("on and off", () => {
+    const chat = { id: "50", title: "Quick chat", lengthInMinutes: 15, description: null, price: null, videoOnly: true };
+    const setup = async (tx: DatabaseTransaction) => {
+      const seeded = await seed(tx);
+      const sync = async (types: ImportedEventType[]) => {
+        await tx.execute(sql`set local role lobbystack_worker`);
+        const result = await syncCalendarEventTypes({ db: seeded.db }, { businessId: seeded.businessId, connectionId: seeded.connectionId, eventTypes: types });
+        await tx.execute(sql`reset role`);
+        return result;
+      };
+      const chatRow = async () => (await tx.select({ id: services.id, active: services.active, calendarTurnedOff: services.calendarTurnedOff, eventTypeId: services.calendarEventTypeId }).from(services).where(and(eq(services.businessId, seeded.businessId), eq(services.name, "Quick chat"))))[0];
+      const owner = async (patch: { active?: boolean; priceMinor?: number }) => { await updateServiceInTransaction(tx, { businessId: seeded.businessId, serviceId: (await chatRow())!.id, ...patch }); };
+      return { ...seeded, sync, chatRow, owner };
+    };
+
+    it("keeps a linked service the owner turned off off, through syncs and an edit of its price", async () => {
+      await rollbackTest(async (tx) => {
+        const { sync, chatRow, owner } = await setup(tx);
+        await sync([chat]);
+        await owner({ active: false });
+        expect((await sync([chat])).changed).toBe(false);
+        await owner({ active: false, priceMinor: 2000 });
+        await sync([{ ...chat, title: "Quick chat", lengthInMinutes: 20 }]);
+        expect(await chatRow()).toMatchObject({ active: false, calendarTurnedOff: false, eventTypeId: "50" });
+      });
+    });
+
+    it("turns a service off while its event type is hidden, and back on when it shows again", async () => {
+      await rollbackTest(async (tx) => {
+        const { sync, chatRow } = await setup(tx);
+        await sync([chat]);
+        expect((await sync([{ ...chat, hidden: true }])).linked).toEqual([]);
+        expect(await chatRow()).toMatchObject({ active: false, calendarTurnedOff: true, eventTypeId: "50" });
+        await sync([chat]);
+        expect(await chatRow()).toMatchObject({ active: true, calendarTurnedOff: false });
+      });
+    });
+
+    it("leaves a service the owner turned off off when its hidden event type shows again", async () => {
+      await rollbackTest(async (tx) => {
+        const { sync, chatRow, owner } = await setup(tx);
+        await sync([chat]);
+        await owner({ active: false });
+        await sync([{ ...chat, hidden: true }]);
+        await sync([chat]);
+        expect(await chatRow()).toMatchObject({ active: false, calendarTurnedOff: false });
+      });
+    });
+
+    it("turns back on a service whose event type came back after it was removed, only if the calendar turned it off", async () => {
+      await rollbackTest(async (tx) => {
+        const { sync, chatRow, owner } = await setup(tx);
+        await sync([chat]);
+        await sync([]);
+        expect(await chatRow()).toMatchObject({ active: false, calendarTurnedOff: true, eventTypeId: null });
+        await sync([{ ...chat, id: "51" }]);
+        expect(await chatRow()).toMatchObject({ active: true, calendarTurnedOff: false, eventTypeId: "51" });
+
+        await owner({ active: false });
+        await sync([]);
+        await sync([{ ...chat, id: "52" }]);
+        expect(await chatRow()).toMatchObject({ active: false, eventTypeId: "52" });
+      });
+    });
+
+    it("hands the switch back to the owner once they turn on a service the calendar turned off", async () => {
+      await rollbackTest(async (tx) => {
+        const { sync, chatRow, owner } = await setup(tx);
+        await sync([chat]);
+        await sync([{ ...chat, hidden: true }]);
+        await owner({ active: true });
+        expect(await chatRow()).toMatchObject({ active: true, calendarTurnedOff: false });
+      });
+    });
+
+    it("brings in no service for an event type that's hidden, and links none with its name", async () => {
+      await rollbackTest(async (tx) => {
+        const { businessId, haircutId, sync } = await setup(tx);
+        const { linked } = await sync([{ ...chat, hidden: true }, { ...eventTypes[0]!, hidden: true }]);
+        expect(linked).toEqual([]);
+        const rows = await tx.select({ id: services.id, syncSource: services.syncSource, active: services.active }).from(services).where(eq(services.businessId, businessId));
+        expect(rows).toEqual([{ id: haircutId, syncSource: "manual", active: true }]);
+      });
     });
   });
 

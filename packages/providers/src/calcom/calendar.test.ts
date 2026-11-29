@@ -56,12 +56,13 @@ describe("CalcomCalendarProvider", () => {
   it("lists event types as calendars, with the lengths a booking may pick and whether an SMS workflow is attached", async () => {
     const calls = routes(on("GET", "/v2/event-types", () => ok([
       { id: 42, title: "Haircut", description: " A wash and a cut. ", price: 4500, currency: "cad", lengthInMinutes: 30, lengthInMinutesOptions: [30, 45, 60], scheduleId: 7, bookingFields: [{ slug: "email" }, { slug: "smsReminderNumber" }], locations: [{ type: "integration" }, { type: "attendeePhone" }] },
-      { id: 43, title: "Consultation", lengthInMinutes: 15, scheduleId: null, bookingFields: [], locations: [{ type: "integration" }] },
+      { id: 43, title: "Consultation", lengthInMinutes: 15, scheduleId: null, hidden: true, bookingFields: [], locations: [{ type: "integration" }] },
     ])));
     const provider = new CalcomCalendarProvider(config);
     await expect(provider.listEventTypes({ accessToken: "access" })).resolves.toEqual([
-      { id: "42", title: "Haircut", description: "A wash and a cut.", price: { amountMinor: 4500, currency: "CAD" }, lengthInMinutes: 30, lengths: [30, 45, 60], scheduleId: 7, smsReminders: true, videoOnly: false },
-      { id: "43", title: "Consultation", description: null, price: null, lengthInMinutes: 15, lengths: [15], scheduleId: null, smsReminders: false, videoOnly: true },
+      { id: "42", title: "Haircut", description: "A wash and a cut.", price: { amountMinor: 4500, currency: "CAD" }, lengthInMinutes: 30, lengths: [30, 45, 60], scheduleId: 7, smsReminders: true, videoOnly: false, hidden: false },
+      // Hidden from the booking page, so the sync offers it to no caller.
+      { id: "43", title: "Consultation", description: null, price: null, lengthInMinutes: 15, lengths: [15], scheduleId: null, smsReminders: false, videoOnly: true, hidden: true },
     ]);
     await expect(provider.listCalendars({ accessToken: "access" })).resolves.toEqual([
       { id: "42", summary: "Haircut", primary: false, accessRole: "owner" },

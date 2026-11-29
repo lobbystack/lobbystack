@@ -76,7 +76,7 @@ export type CalendlyEventType = CalendarEventType & {
 
 type Question = { name?: string; type?: string; position?: number; enabled?: boolean; required?: boolean };
 type LocationConfiguration = { kind?: string; location?: string };
-type RawEventType = { uri?: string; name?: string | null; description_plain?: string | null; duration?: number; active?: boolean; custom_questions?: Question[]; locations?: LocationConfiguration[] | null; pooling_type?: string | null };
+type RawEventType = { uri?: string; name?: string | null; description_plain?: string | null; duration?: number; active?: boolean; secret?: boolean; custom_questions?: Question[]; locations?: LocationConfiguration[] | null; pooling_type?: string | null };
 type ScheduledEvent = { uri?: string; status?: string; start_time?: string; end_time?: string; event_type?: string; cancellation?: { reason?: string | null } | null };
 type Account = { uri: string; organization: string };
 
@@ -184,6 +184,8 @@ export class CalendlyCalendarProvider implements CalendarProvider {
       blockingQuestions: blockingQuestions(row),
       detailsQuestion: enabledQuestions(row).some(isTextQuestion),
       videoOnly: Boolean(row.locations?.length) && row.locations!.every((location) => location.kind?.endsWith("_conference")),
+      // A secret event type books only from its own link, not the booking page.
+      hidden: row.secret === true,
     }] : []);
   }
 
