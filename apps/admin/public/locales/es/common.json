@@ -46,12 +46,7 @@
     "noResults": "No se encontró ningún país."
   },
   "badges": {
-    "live": "En vivo",
-    "configured": "Configurado",
-    "active": "Activo",
-    "inactive": "Inactivo",
-    "voice": "Voz",
-    "sms": "SMS"
+    "active": "Activo"
   },
   "channels": {
     "phoneCall": "Teléfono",
@@ -74,14 +69,9 @@
     "receptionist": "Agente",
     "prompt": "Instrucción"
   },
-  "aiPhoneNumber": {
-    "copy": "Copiar el número de teléfono de la IA",
-    "copied": "Número de teléfono de la IA copiado"
-  },
   "errorBoundary": {
     "title": "Algo salió mal",
-    "description": "Vuelva a cargar el panel e inténtelo de nuevo. Se ha notificado el error.",
-    "reload": "Volver a cargar"
+    "description": "Vuelva a cargar el panel e inténtelo de nuevo. Se ha notificado el error."
   },
   "feedback": {
     "trigger": "Comentarios",
@@ -98,7 +88,7 @@
     "submit": "Enviar",
     "toast": {
       "sent": "Comentarios enviados.",
-      "failed": "No pudimos guardar sus comentarios."
+      "failed": "No pudimos enviar sus comentarios. Inténtelo de nuevo."
     }
   },
   "numberTrial": {
@@ -132,8 +122,8 @@
     "status": {
       "idle": "Listo cuando usted quiera",
       "requesting_microphone": "Solicitando acceso al micrófono",
-      "connecting": "Conectando con su agente con IA",
-      "connected": "En vivo con su agente con IA",
+      "connecting": "Conectando con su agente",
+      "connected": "En llamada con su agente",
       "ending": "Finalizando la llamada",
       "ended": "Llamada finalizada",
       "error": "No se pudo iniciar la llamada"
@@ -150,17 +140,17 @@
     "errors": {
       "microphoneBlocked": "Se bloqueó el acceso al micrófono.",
       "microphoneNotFound": "No se encontró ningún micrófono en este dispositivo.",
-      "microphoneInUse": "Otra aplicación ya está usando el micrófono.",
+      "microphoneInUse": "Otra aplicación está usando el micrófono.",
       "gatewayTimeout": "La llamada tardó demasiado en conectarse.",
       "gatewayUnreachable": "Esta página no puede conectarse con {{appName}} para iniciar la llamada.",
       "connectionDropped": "Se perdió la conexión de voz.",
       "browserNoMicrophone": "Este navegador no admite llamadas con micrófono.",
       "browserNoWebRtc": "Este navegador no admite llamadas de voz en vivo.",
       "businessNotFound": "No encontramos este espacio de trabajo. Cambie a un espacio de trabajo activo e inténtelo de nuevo.",
-      "rateLimited": "Se han iniciado demasiadas llamadas de prueba. Inténtelo de nuevo en unos minutos.",
+      "rateLimited": "Demasiadas llamadas de prueba. Espere un momento e inténtelo de nuevo.",
       "voiceLimitReached": "Este espacio de trabajo ya usó los minutos de voz de este mes.",
-      "unavailable": "Su agente con IA no está disponible en este momento.",
-      "generic": "Algo salió mal al iniciar la llamada."
+      "unavailable": "Su agente no puede atender llamadas ahora.",
+      "generic": "No pudimos iniciar la llamada. Inténtelo de nuevo."
     }
   },
   "appointments": {
@@ -246,7 +236,7 @@
       "deleted": "Ausencia eliminada.",
       "failed": "No se pudo guardar la ausencia.",
       "overlap": "Se superpone con otra ausencia.",
-      "invalid": "Revise las fechas. Una ausencia no puede haber terminado ya ni acabar en más de dos años.",
+      "invalid": "Una ausencia debe terminar en el futuro, dentro de dos años.",
       "startsInPast": "Una ausencia no puede empezar en el pasado.",
       "label": "Cerrado: {{name}}, {{time}}",
       "employeeLabel": "{{employee}} ausente: {{name}}, {{time}}",
@@ -263,7 +253,7 @@
     "time": "Hora",
     "customer": "Cliente",
     "service": "Servicio",
-    "staff": "Personal",
+    "staff": "Empleado",
     "status": "Estado",
     "calendar": "Calendario",
     "loading": "Cargando citas…",
@@ -309,7 +299,7 @@
       "keep": "Mantener la hora actual",
       "done": "Cita movida.",
       "failed": "No pudimos mover la cita. Inténtalo de nuevo.",
-      "unavailable": "Esa hora ya no está disponible. Elija otra hora.",
+      "unavailable": "Esa hora ya no está libre. Elija otra.",
       "notReschedulable": "Esta cita no se puede mover. Puede que se haya cancelado.",
       "passed": "La hora solicitada ya pasó."
     },
@@ -369,10 +359,10 @@
       "durationInvalid": "Introduzca de {{min}} a {{max}} minutos.",
       "notes": "Notas",
       "notesPlaceholder": "p. ej. Primera visita, prefiere por la mañana",
-      "notesHint": "Visibles para su agente",
+      "notesHint": "Su agente puede leerlas.",
       "internalNotes": "Notas internas",
       "internalNotesPlaceholder": "p. ej. Depósito pagado por teléfono",
-      "internalNotesHint": "Solo el equipo",
+      "internalNotesHint": "Solo su equipo las ve.",
       "notOpen": "Este horario no está abierto. Elija otro.",
       "timeOff": "Este horario no está disponible: {{name}}."
     }

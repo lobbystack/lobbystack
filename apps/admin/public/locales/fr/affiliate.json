@@ -1,7 +1,7 @@
 {
   "eyebrow": "Programme d'affiliation",
   "title": "Programme d'affiliation",
-  "description": "Partagez {{appName}} avec des opérateurs et agences. Nous suivons les parrainages, commissions et paiements PayPal mensuels ici.",
+  "description": "Touchez une commission quand les entreprises que vous recommandez paient pour {{appName}}.",
   "referral": {
     "title": "Lien de parrainage",
     "description": "Partagez ce lien partout où vous recommandez {{appName}}.",
@@ -54,7 +54,7 @@
     },
     "receive": {
       "title": "Recevez vos revenus",
-      "description": "Les soldes admissibles de 100 $ ou plus sont revus chaque mois et payés via PayPal."
+      "description": "Nous versons chaque mois les soldes de 100 $ ou plus par PayPal."
     }
   },
   "earnings": {
@@ -98,7 +98,7 @@
   "faq": {
     "when": {
       "question": "Quand les commissions deviennent-elles payables ?",
-      "answer": "Les commissions deviennent admissibles 30 jours après le paiement du client parrainé."
+      "answer": "Les commissions deviennent payables 30 jours après le paiement de l'entreprise recommandée."
     },
     "minimum": {
       "question": "Quel est le paiement minimum ?",
@@ -110,11 +110,11 @@
     },
     "refunds": {
       "question": "Que se passe-t-il après un remboursement ?",
-      "answer": "Les commissions impayées peuvent être annulées si le paiement sous-jacent est remboursé ou contesté."
+      "answer": "Si un paiement recommandé est remboursé ou contesté, nous annulons sa commission impayée."
     }
   },
   "toast": {
-    "profileFailed": "Impossible de préparer votre tableau de bord d'affiliation.",
+    "profileFailed": "Impossible de charger votre page d'affiliation. Actualisez pour réessayer.",
     "copied": "Lien de parrainage copié.",
     "paypalSaved": "Courriel PayPal enregistré.",
     "paypalFailed": "Impossible d'enregistrer le courriel PayPal."

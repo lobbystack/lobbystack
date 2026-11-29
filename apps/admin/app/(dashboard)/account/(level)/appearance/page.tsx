@@ -54,7 +54,7 @@ export default function AppearancePage() {
       <div className="flex w-full flex-col gap-8">
         <Surface className="flex flex-col">
           <Item className="rounded-none border-x-0 border-t-0 border-b border-border last:border-b-0" variant="default">
-            <RowText description={t("appearance.language.description")} label={t("appearance.language.label")} loading={loading} />
+            <RowText label={t("appearance.language.label")} loading={loading} />
             <ItemActions className="w-full sm:w-auto">
               {loading ? <Skeleton aria-hidden="true" className="h-9 w-full sm:w-36" /> : <Select disabled={isLocaleSaving} items={SUPPORTED_LOCALES.map((option) => ({ value: option, label: t(LOCALE_LABEL_KEYS[option]) }))} onValueChange={(value) => { if (value) void setLocale(value as SupportedLocale).then((saved) => { if (saved) toast.success(t("appearance.saved")); }); }} value={locale}>
                 <SelectTrigger aria-label={t("common:language.ariaLabel")} className="w-full sm:w-36"><SelectValue /></SelectTrigger>
@@ -63,7 +63,7 @@ export default function AppearancePage() {
             </ItemActions>
           </Item>
           <Item className="rounded-none border-x-0 border-t-0 border-b border-border last:border-b-0" variant="default">
-            <RowText description={t("appearance.timeFormat.description")} label={t("appearance.timeFormat.label")} loading={loading} />
+            <RowText label={t("appearance.timeFormat.label")} loading={loading} />
             <ItemActions className="w-full sm:w-auto">
               {loading ? <Skeleton aria-hidden="true" className="h-9 w-full sm:w-36" /> : <Select items={[{ value: "24h", label: t("appearance.timeFormat.twentyFourHour") }, { value: "ampm", label: t("appearance.timeFormat.ampm") }]} onValueChange={(value) => { if (value) { setTimeFormatPreference(value as TimeFormatPreference); toast.success(t("appearance.saved")); } }} value={timeFormatPreference}>
                 <SelectTrigger aria-label={t("appearance.timeFormat.label")} className="w-full sm:w-36"><SelectValue /></SelectTrigger>
@@ -72,7 +72,7 @@ export default function AppearancePage() {
             </ItemActions>
           </Item>
           <Item className="rounded-none border-x-0 border-t-0 border-b border-border last:border-b-0" variant="default">
-            <RowText description={t("appearance.theme.description")} label={t("appearance.theme.label")} loading={loading} />
+            <RowText label={t("appearance.theme.label")} loading={loading} />
             <ItemActions className="w-full sm:w-auto">
               {loading ? <Skeleton aria-hidden="true" className="h-9 w-full sm:w-36" /> : <Select items={[{ value: "light", label: t("appearance.theme.light") }, { value: "dark", label: t("appearance.theme.dark") }]} onValueChange={(value) => { if (value) { setTheme(value); toast.success(t("appearance.saved")); } }} value={resolvedTheme === "dark" ? "dark" : "light"}>
                 <SelectTrigger aria-label={t("appearance.theme.label")} className="w-full sm:w-36"><SelectValue /></SelectTrigger>
@@ -90,13 +90,13 @@ export default function AppearancePage() {
   );
 }
 
-/** A row's title and description. While loading they are placeholders holding their real text, hidden, so each is as wide and tall as the text. */
-function RowText({ description, label, loading }: { description: string; label: string; loading: boolean }) {
+/** A row's title and optional description. While loading they are placeholders holding their real text, hidden, so each is as wide and tall as the text. */
+function RowText({ description, label, loading }: { description?: string; label: string; loading: boolean }) {
   if (loading) return (
     <ItemContent>
       <ItemTitle aria-hidden="true"><Skeleton className="w-fit"><span className="invisible">{label}</span></Skeleton></ItemTitle>
-      <div aria-hidden="true" className="type-body"><Skeleton className="w-fit max-w-full"><span className="invisible">{description}</span></Skeleton></div>
+      {description ? <div aria-hidden="true" className="type-body"><Skeleton className="w-fit max-w-full"><span className="invisible">{description}</span></Skeleton></div> : null}
     </ItemContent>
   );
-  return <ItemContent><ItemTitle>{label}</ItemTitle><ItemDescription>{description}</ItemDescription></ItemContent>;
+  return <ItemContent><ItemTitle>{label}</ItemTitle>{description ? <ItemDescription>{description}</ItemDescription> : null}</ItemContent>;
 }

@@ -107,8 +107,8 @@
       },
       "accessLabel": "What their team can use",
       "access": {
-        "full": "Their team sets up the receptionist. Billing and API keys stay with you.",
-        "activity": "Their team sees calls, chats and appointments. You set up the receptionist."
+        "full": "Their team sets up the agent. Billing and API keys stay with you.",
+        "activity": "Their team sees calls, chats and appointments. You set up the agent."
       },
       "billingLabel": "Billing",
       "billing": {
@@ -126,7 +126,7 @@
         "invalidTimezone": "Pick a time zone.",
         "domainRequired": "Your businesses need a dashboard address to open on. Connect a domain under Branding & domain.",
         "rateLimited": "Too many new businesses this hour. Try again later.",
-        "ownerOnTeam": "Someone on your team can't own a business. Enter your client's email.",
+        "ownerOnTeam": "Someone on your team can't own a business. Enter the owner's email.",
         "failed": "We couldn't create the business. Try again.",
         "templateFailed": "We couldn't create the business from that template. Try again or pick another one.",
         "templateNotFound": "Someone deleted that template. Pick another one."
@@ -277,7 +277,7 @@
       "actions": "Actions"
     },
     "contents": {
-      "receptionist": "Receptionist settings",
+      "receptionist": "Agent settings",
       "hours": "Hours",
       "services_one": "{{count}} service",
       "services_other": "{{count}} services",
@@ -442,7 +442,7 @@
           "failed": "We couldn't save your domain. Try again.",
           "loadFailed": "We couldn't load your addresses. Refresh to try again."
         },
-        "unavailable": "Custom domains aren't turned on for this dashboard yet. Your clients sign in at your subdomain.",
+        "unavailable": "Custom domains aren't turned on for this dashboard yet. Your businesses sign in at your subdomain.",
         "unavailableNoSubdomain": "Custom domains aren't turned on for this dashboard yet."
       }
     },
@@ -521,7 +521,7 @@
     },
     "active": {
       "title": "Payments are connected",
-      "description": "Your clients pay you in {{currency}}. Handle refunds and disputes in your Stripe Dashboard.",
+      "description": "Your businesses pay you in {{currency}}. Handle refunds and disputes in your Stripe Dashboard.",
       "dashboard": "Open Stripe Dashboard"
     },
     "disconnected": {
@@ -561,7 +561,7 @@
       "title": "Create an API key",
       "nameLabel": "Name",
       "namePlaceholder": "Client onboarding",
-      "scopesLabel": "Access",
+      "scopesLabel": "Permissions",
       "nameRequired": "Enter a name.",
       "scopesRequired": "Choose at least one permission.",
       "cancel": "Cancel",
@@ -571,7 +571,7 @@
     "created": {
       "title": "{{name}} is ready",
       "description": "Copy it somewhere safe, like a password manager.",
-      "warning": "You won't see this key again. If you lose it, create a new one.",
+      "warning": "You won't see this key again. If you lose it, revoke it and create a new one.",
       "done": "Done"
     },
     "revoke": {
@@ -592,34 +592,108 @@
       "done": "API key updated",
       "ownerOnly": "Only an owner can update a key with billing access."
     },
-    "scopes": {
-      "business_read": "Read the business, its hours, services and receptionist",
-      "business_write": "Update the business, its hours, services and receptionist, including call transfers",
-      "calls_read": "Read calls, summaries and transcripts",
-      "contacts_read": "Read contacts",
-      "contacts_write": "Create and update contacts",
-      "appointments_read": "Read appointments and open times",
-      "appointments_write": "Book, cancel and reschedule appointments",
-      "messages_read": "Read messages the receptionist took",
-      "messages_write": "Mark messages done",
-      "knowledge_read": "Read knowledge entries, FAQs, websites and files",
-      "knowledge_write": "Add, edit and delete knowledge entries, FAQs, websites and files",
-      "billing_manage": "See the plan",
-      "phone_numbers_manage": "See and release phone numbers",
-      "phone_numbers_purchase": "Find, buy and replace phone numbers. Numbers past your tier's included ones are charged to you",
-      "team_manage": "Invite and remove team members and change roles",
-      "webhooks_manage": "Create and delete webhook endpoints",
-      "businesses_create": "Create businesses and invite their owners",
-      "users_create": "Invite owners to create an account",
-      "partner_read": "Read your partner account: demos, packages, brand, domains, templates and team",
-      "partner_businesses_write": "Release and delete businesses, and set their package and overage",
-      "partner_demos_write": "Make, publish, turn off and delete prospect demos",
-      "partner_packages_write": "Make, rename and archive packages",
-      "partner_branding_write": "Change your brand and connect your own domain",
-      "partner_templates_write": "Save and delete templates",
-      "partner_team_write": "Invite and remove admins and members, and change their roles",
-      "partner_billing_read": "See the Stripe connection, your tier and pool usage. Only owners can grant it",
-      "partner_billing_write": "Start Stripe onboarding and tier checkouts, and set the pool's overage. Only owners can grant it"
+    "permissions": {
+      "about": "About {{name}}",
+      "modes": {
+        "all": "All",
+        "restricted": "Restricted"
+      },
+      "levels": {
+        "none": "None",
+        "read": "Read",
+        "write": "Write",
+        "manage": "Manage"
+      },
+      "groups": {
+        "business": "Businesses",
+        "partner": "Partner"
+      },
+      "resources": {
+        "business": {
+          "name": "Business",
+          "description": "Business details, hours, services and agent settings."
+        },
+        "calls": {
+          "name": "Calls",
+          "description": "Calls, with their summaries and transcripts."
+        },
+        "contacts": {
+          "name": "Contacts",
+          "description": "Contacts. Write creates and edits them."
+        },
+        "appointments": {
+          "name": "Appointments",
+          "description": "Appointments and open times. Write books, moves and cancels."
+        },
+        "messages": {
+          "name": "Messages",
+          "description": "Messages your agent took. Write marks them done."
+        },
+        "knowledge": {
+          "name": "Knowledge",
+          "description": "Websites, files and FAQs. Write adds, edits and deletes."
+        },
+        "phoneNumbers": {
+          "name": "Phone numbers",
+          "description": "See and release phone numbers."
+        },
+        "webhooks": {
+          "name": "Webhooks",
+          "description": "Create and delete webhook endpoints."
+        },
+        "billing": {
+          "name": "Billing",
+          "description": "See the plan."
+        },
+        "team": {
+          "name": "Team",
+          "description": "Invite and remove members and change their roles."
+        },
+        "newBusinesses": {
+          "name": "New businesses",
+          "description": "Create businesses and invite their owners."
+        },
+        "ownerAccounts": {
+          "name": "Owner accounts",
+          "description": "Invite owners to create an account."
+        },
+        "numberPurchases": {
+          "name": "Number purchases",
+          "description": "Find, buy and replace numbers. Extra ones are charged to you."
+        },
+        "partnerAccount": {
+          "name": "Partner account",
+          "description": "Read demos, packages, brand, domains, templates and team."
+        },
+        "partnerBusinesses": {
+          "name": "Your businesses",
+          "description": "Release and delete businesses, set package and overage."
+        },
+        "demos": {
+          "name": "Demos",
+          "description": "Make, publish, turn off and delete prospect demos."
+        },
+        "packages": {
+          "name": "Packages",
+          "description": "Make, rename and archive packages."
+        },
+        "branding": {
+          "name": "Brand and domain",
+          "description": "Change your brand and connect your own domain."
+        },
+        "templates": {
+          "name": "Templates",
+          "description": "Save and delete templates."
+        },
+        "partnerTeam": {
+          "name": "Partner team",
+          "description": "Invite and remove admins and members, change roles."
+        },
+        "partnerBilling": {
+          "name": "Partner billing",
+          "description": "Stripe connection, tier and pool. Write starts checkouts."
+        }
+      }
     }
   },
   "secretReveal": {
@@ -824,10 +898,10 @@
     "revoke": {
       "action": "Disconnect",
       "title": "Disconnect {{name}}?",
-      "description": "{{name}} loses access to the agency and its businesses at once. Connect it again to use it.",
+      "description": "{{name}} loses access to your partner account and its businesses right away. Connect it again to use it.",
       "confirm": "Disconnect",
       "cancel": "Cancel",
-      "done": "Connection removed",
+      "done": "App disconnected",
       "failed": "We couldn't disconnect the app. Try again."
     }
   }

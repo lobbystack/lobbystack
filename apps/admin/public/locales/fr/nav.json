@@ -70,7 +70,7 @@
     }
   },
   "sidebar": {
-    "businessSlugFallback": "Tableau de bord",
+    "businessSlugFallback": "Espace de travail",
     "workspace": "Espace",
     "openSettings": "Ouvrir les réglages",
     "signedIn": "Connecté",
@@ -152,7 +152,7 @@
     "removeTitle": "Retirer {{name}}?",
     "removeDescription": "Ses canaux et ses conversations ouvertes passent à {{name}}.",
     "removeDescriptionPick": "Ses canaux et ses conversations ouvertes passent à l'agent choisi.",
-    "removeKnowledge": "Ses propres connaissances seront supprimées.",
+    "removeKnowledge": "Ses propres connaissances sont supprimées.",
     "moveTo": "Transférer à",
     "removed": "{{name}} retiré",
     "removeFailed": "Impossible de retirer l'agent."
@@ -190,7 +190,7 @@
     "tabs": {
       "home": "Accueil",
       "inbox": "Messages",
-      "appointments": "Agenda",
+      "appointments": "Rendez-vous",
       "contacts": "Contacts"
     }
   },

@@ -3,12 +3,6 @@
     "title": "Réglages",
     "description": "Gérez les détails de votre compte et vos identifiants de connexion."
   },
-  "layout": {
-    "businessDescription": "Gérez les détails de votre compte et vos identifiants de connexion.",
-    "integrationsDescription": "Connectez vos outils et applications préférés.",
-    "billingDescription": "Consultez votre forfait hébergé et l’activité récente.",
-    "usageDescription": "Suivez l'utilisation hébergée, les limites du forfait et la date de réinitialisation de la période en cours."
-  },
   "sections": {
     "business": "Équipe",
     "phoneNumber": "Numéro de téléphone",
@@ -61,7 +55,7 @@
       "requirePhone": "Exiger un numéro de téléphone",
       "showBeforeChat": "Demander avant le début du clavardage",
       "liveChat": "Permettre aux visiteurs de clavarder avec votre équipe",
-      "liveChatHint": "Quand un visiteur demande à parler à une personne pendant les heures d'ouverture, votre équipe reçoit une alerte et peut répondre depuis Messages. Si personne ne se joint dans les 3 minutes, l'agent propose de prendre un message."
+      "liveChatHint": "Pendant les heures d'ouverture, les visiteurs peuvent demander une personne. Répondez depuis la Boîte de réception d'ici 3 minutes, sinon votre agent prend un message."
     },
     "positions": {
       "bottomRight": "Bas à droite",
@@ -97,7 +91,7 @@
       "revokeConfirm": "Retirer ce widget ? Le clavardage disparaîtra de tous les sites qui l'utilisent.",
       "save": "Enregistrer",
       "saved": "Enregistré",
-      "appearanceHint": "Les changements de couleur et de position s'appliquent à votre site en environ deux minutes.",
+      "appearanceHint": "Les changements s'affichent sur votre site en quelques minutes.",
       "snippet": "Code pour votre site",
       "snippetCopied": "Code copié",
       "noSnippet": "Nous ne pouvons pas afficher le code de cet ancien widget. Ajoutez un nouveau widget pour obtenir un code que vous pourrez copier en tout temps.",
@@ -106,14 +100,14 @@
   },
   "billing": {
     "toast": {
-      "checkoutSuccess": "Le paiement a bien été lancé.",
-      "checkoutFailed": "Impossible d'ouvrir le paiement.",
+      "checkoutSuccess": "Paiement reçu.",
+      "checkoutFailed": "Impossible d'ouvrir le paiement. Réessayez.",
       "paymentsUnavailable": "Le paiement est temporairement indisponible. Réessayez dans quelques minutes.",
-      "portalFailed": "Impossible d'ouvrir le portail client."
+      "portalFailed": "Impossible d'ouvrir la facturation. Réessayez."
     },
     "pastDueBanner": {
-      "title": "Échec du paiement",
-      "description": "Votre service reste actif pendant le délai de grâce. Mettez à jour votre mode de paiement pour éviter une interruption.",
+      "title": "Votre paiement a échoué",
+      "description": "Votre agent continue de répondre pour l'instant. Mettez à jour votre carte pour qu'il ne s'arrête pas.",
       "action": "Mettre à jour le paiement",
       "openingPortal": "Ouverture de la facturation..."
     },
@@ -169,8 +163,8 @@
       "subscriptionStateTitle": "État de l'abonnement",
       "billingPeriod": "La période en cours se réinitialise le {{resetAt}}",
       "selfHostNotice": "Les espaces auto-hébergés utilisent vos propres fournisseurs. Aucune limite d'utilisation ni facturation ne s'applique.",
-      "enterpriseNotice": "L'utilisation et les limites sont régies par votre entente entreprise.",
-      "proNotice": "L'utilisation incluse se réinitialise chaque mois. L'utilisation supplémentaire est facturée au tarif de dépassement.",
+      "enterpriseNotice": "Votre entente entreprise fixe votre utilisation et vos limites.",
+      "proNotice": "Votre volume inclus se réinitialise chaque mois. Au-delà, le tarif de dépassement s'applique.",
       "monthlySuffix": "/mois",
       "annualEffectiveSuffix": "/mois, facturé annuellement",
       "paygMonthlySuffix": "+ utilisation à l'usage",
@@ -187,7 +181,6 @@
     },
     "upgradeDialog": {
       "title": "Changer de forfait",
-      "description": "Choisissez le forfait qui convient le mieux à votre équipe.",
       "providerSlow": "Le prestataire de paiement est lent. Nous ouvrons toujours la page de paiement...",
       "close": "Fermer",
       "enterpriseSubject": "Forfait Entreprise",
@@ -206,7 +199,7 @@
       "allowanceTitle": "Utilisation ce mois-ci",
       "description": "Réinitialisation le {{resetAt}}.",
       "paygTitle": "Utilisation à l'usage",
-      "paygDescription": "Utilisation supplémentaire facturable pour cette période. Réinitialisation le {{resetAt}}.",
+      "paygDescription": "Utilisation au-delà de votre volume inclus. Réinitialisation le {{resetAt}}.",
       "knowledgeTitle": "Base de connaissances",
       "voiceTitle": "Minutes vocales",
       "chatsTitle": "Discussions",
@@ -227,10 +220,10 @@
       "meteredSuffix": "(mesuré)",
       "unlimited": "Illimité",
       "blocked": "Limite atteinte",
-      "blockedDescription": "Limite atteinte — l'utilisation est suspendue jusqu'à la prochaine période.",
+      "blockedDescription": "Limite atteinte. En pause jusqu'à votre prochaine période de facturation.",
       "overageCount": "{{count}} au-dessus de la limite",
       "overageCost": "≈ {{amount}} de dépassements",
-      "noOverages": "Aucun dépassement — l'utilisation est plafonnée au volume inclus.",
+      "noOverages": "Aucun dépassement. L'utilisation s'arrête à votre volume inclus.",
       "overIncludedSummary": "{{count}} {{unit}} au-delà du volume inclus · <amount>≈ {{amount}}</amount> de dépassements",
       "units": {
         "voice": "min",
@@ -249,12 +242,12 @@
     "spendingCap": {
       "title": "Plafond mensuel de dépenses",
       "placeholder": "25,00",
-      "amountLabel": "Plafond de dépassement",
-      "noCap": "Aucun plafond de dépenses défini",
-      "currentSpend": "Dépenses de dépassement actuelles",
+      "amountLabel": "Plafond mensuel",
+      "noCap": "Aucun plafond de dépenses",
+      "currentSpend": "Dépassement ce mois-ci",
       "spendOfCap": "{{spend}} sur {{cap}}",
       "spendAtLeastOfCap": "Au moins {{spend}} sur {{cap}}",
-      "reached": "Plafond atteint — la nouvelle utilisation au-delà des volumes inclus est suspendue.",
+      "reached": "Vous avez atteint votre plafond de dépenses. L'utilisation au-delà de votre volume inclus est en pause.",
       "adminOnly": "Seuls les propriétaires et les administrateurs de l’espace peuvent modifier ce plafond.",
       "save": "Enregistrer",
       "saving": "Enregistrement...",
@@ -262,15 +255,14 @@
       "updating": "Mise à jour...",
       "remove": "Supprimer le plafond",
       "removing": "Suppression...",
-      "saved": "Plafond mensuel de dépassement enregistré.",
-      "removed": "Plafond mensuel de dépassement supprimé.",
-      "invalidAmount": "Saisissez un montant USD positif ou nul avec au plus deux décimales.",
-      "saveFailed": "Impossible d’enregistrer le plafond mensuel de dépassement.",
-      "removeFailed": "Impossible de supprimer le plafond mensuel de dépassement."
+      "saved": "Plafond de dépenses enregistré.",
+      "removed": "Plafond de dépenses retiré.",
+      "invalidAmount": "Saisissez un montant en dollars, comme 25 ou 25.00.",
+      "saveFailed": "Impossible d'enregistrer le plafond de dépenses. Réessayez.",
+      "removeFailed": "Impossible de retirer le plafond de dépenses. Réessayez."
     },
     "transactions": {
       "title": "Historique des transactions",
-      "description": "Commandes, remboursements et frais d'activation synchronisés depuis Polar.",
       "empty": "Aucune transaction pour le moment.",
       "columns": {
         "date": "Date",
@@ -358,7 +350,7 @@
       "extraNumbers": {
         "title": "Numéros supplémentaires",
         "description": "Donnez à un agent son propre numéro.",
-        "price": "À partir de {{price}} par numéro /mois",
+        "price": "À partir de {{price}} par mois par numéro",
         "count_one": "{{count}} numéro supplémentaire",
         "count_other": "{{count}} numéros supplémentaires",
         "count_many": "{{count}} numéros supplémentaires"
@@ -403,12 +395,11 @@
   "phoneNumber": {
     "current": {
       "label": "Numéro de téléphone actuel",
-      "description": "C'est le numéro que les appelants utilisent pour joindre votre agent IA.",
       "empty": "Vous n'avez pas encore de numéro."
     },
     "reclaim": {
       "title": "Ce numéro sera libéré le {{date}}",
-      "description": "Les forfaits gratuits n'incluent pas de numéro d'entreprise dédié. Passez à Starter ou Pro avant cette date pour conserver {{number}}.",
+      "description": "Passez à Starter ou Pro avant cette date pour conserver {{number}}.",
       "upgradeCta": "Mettre à niveau pour conserver ce numéro",
       "extraNumbersEnded": "Le module Numéros supplémentaires a pris fin. Reprenez-le avant cette date pour conserver {{number}}."
     },
@@ -418,7 +409,7 @@
     },
     "requiresPaidPlan": {
       "title": "Les numéros dédiés sont réservés aux forfaits payants",
-      "description": "Passez à Starter ou Pro pour obtenir un numéro local que les appelants peuvent composer.",
+      "description": "Passez à Starter ou Pro pour obtenir un numéro local.",
       "upgradeCta": "Voir les forfaits"
     },
     "partnerTierRequired": {
@@ -466,8 +457,7 @@
     "dialog": {
       "title": "Choisir un nouveau numéro",
       "description": "Vous pouvez changer votre numéro de téléphone une seule fois.",
-      "getNumberTitle": "Choisir un numéro",
-      "getNumberDescription": "Choisissez un numéro que les appelants peuvent utiliser pour joindre votre agent IA."
+      "getNumberTitle": "Choisir un numéro"
     },
     "picker": {
       "countryLabel": "Pays",
@@ -508,29 +498,24 @@
     "title": "Préférences",
     "description": "Définissez la langue du tableau de bord, le format de l'heure et le thème.",
     "save": "Mettre à jour les préférences",
-    "saved": "Préférences d'apparence mises à jour.",
+    "saved": "Préférences enregistrées.",
     "language": {
       "label": "Langue du tableau de bord",
-      "description": "Choisissez la langue utilisée dans le tableau de bord.",
       "saveFailed": "Nous n’avons pas pu enregistrer votre langue. Veuillez réessayer."
     },
     "timeFormat": {
       "label": "Format de l'heure",
-      "description": "Choisissez entre le format 24 h et le format AM/PM.",
       "twentyFourHour": "24 h",
       "ampm": "AM/PM"
     },
     "theme": {
       "label": "Thème",
-      "description": "Choisissez votre thème visuel préféré.",
       "light": "Clair",
-      "lightDescription": "Des surfaces lumineuses au contraste doux pour le travail de jour.",
-      "dark": "Sombre",
-      "darkDescription": "Des surfaces tamisées plus confortables pour les sessions tardives."
+      "dark": "Sombre"
     },
     "telemetry": {
-      "label": "Partager les données de télémétrie",
-      "description": "Aidez-nous à améliorer {{appName}} en partageant des données d'utilisation et d'erreurs anonymisées.",
+      "label": "Partager les données d'utilisation",
+      "description": "Envoyez à {{appName}} des données anonymes d'utilisation et d'erreurs.",
       "saveFailed": "Nous n’avons pas pu enregistrer votre préférence de télémétrie. Veuillez réessayer."
     }
   },
@@ -545,53 +530,22 @@
       "manage": "Gérer",
       "setUp": "Configurer"
     },
-    "providers": {
-      "google": "Synchronisez les réservations avec Google Calendar."
-    },
     "google": {
       "sheetTitle": "Google Calendar",
-      "sheetDescription": "Connectez les calendriers de l'équipe et choisissez celui qui reçoit les réservations.",
-      "privacyNoticeText": "La connexion à Google Calendar permet à {{appName}} de lire la disponibilité de votre calendrier et de créer, mettre à jour ou supprimer des rendez-vous sur le calendrier que vous sélectionnez.",
-      "privacyPolicyLinkText": "Politique de confidentialité",
-      "staffLabel": "Membre de l'équipe",
-      "selectStaff": "Choisir un membre",
-      "chooseStaffFirst": "Choisissez le membre de l'équipe dont vous voulez connecter le Google Calendar.",
+      "sheetDescription": "Choisissez le calendrier qui reçoit vos réservations.",
       "connect": "Connecter Google",
-      "connecting": "Redirection...",
       "reconnect": "Reconnecter",
       "disconnect": "Déconnecter",
-      "disconnecting": "Déconnexion...",
-      "connectedSuccess": "Google Calendar a bien été connecté.",
+      "connectedSuccess": "Google Calendar connecté.",
       "disconnectedSuccess": "Google Calendar a bien été déconnecté.",
-      "connectFailed": "Impossible de terminer la connexion Google Calendar.",
-      "disconnectFailed": "Impossible de déconnecter Google Calendar.",
-      "disconnectConfirmTitle": "Déconnecter Google Calendar ?",
-      "disconnectConfirmDescription": "Cela supprimera la connexion Google Calendar actuelle pour les réservations.",
-      "disconnectConfirm": "Confirmer ?",
-      "disconnectConfirmAction": "Déconnecter Google Calendar",
-      "disconnectCancel": "Annuler",
-      "selectedCalendar": "Calendrier sélectionné",
-      "noCalendarSelected": "Aucun calendrier sélectionné pour le moment.",
+      "connectFailed": "Impossible de connecter Google Calendar. Réessayez.",
       "calendarLabel": "Calendrier Google",
       "selectCalendar": "Choisir un calendrier",
-      "chooseCalendarFirst": "Choisissez un calendrier Google avant d'enregistrer.",
-      "loadingCalendars": "Chargement des calendriers...",
       "refreshCalendars": "Actualiser",
-      "calendarSaved": "Le calendrier Google sélectionné a été enregistré.",
-      "calendarSaveFailed": "Impossible d'enregistrer le calendrier Google sélectionné.",
-      "calendarListFailed": "Impossible de charger les calendriers Google pour ce membre de l'équipe.",
-      "mappedConnections": "Connexions Google associées",
-      "mappedConnectionsDescription": "Chaque connexion Google appartient à un seul membre réservable de l'équipe.",
-      "unknownStaff": "Membre de l'équipe inconnu",
-      "noConnections": "Aucune connexion Google Calendar n'existe encore.",
-      "notConnectedForStaff": "Ce membre de l'équipe n'a pas encore de Google Calendar connecté.",
-      "notConnectedDescription": "Connectez Google Calendar pour commencer à synchroniser les réservations.",
-      "noStaff": "Ajoutez un membre réservable de l'équipe avant de connecter Google Calendar.",
+      "calendarSaved": "Calendrier enregistré.",
       "primaryCalendarLabel": "{{summary}} (Principal)",
-      "lastSyncState": "État de la dernière synchronisation",
-      "lastSyncOk": "Sain",
       "syncNeedsAttention": "Attention requise",
-      "discoveryFailed": "L’accès au calendrier ou sa synchronisation n’a pas pu être vérifié. Réessayez la synchronisation ou reconnectez votre compte Google."
+      "discoveryFailed": "Votre agent n'a pas pu joindre votre Google Calendar. Actualisez ou reconnectez le compte."
     },
     "calcom": {
       "sheetTitle": "Cal.com",
@@ -600,14 +554,14 @@
       "reconnect": "Reconnecter",
       "disconnect": "Déconnecter",
       "connectedSuccess": "Cal.com est connecté. Choisissez le type d’événement à réserver.",
-      "connectFailed": "Impossible de connecter Cal.com. Veuillez réessayer.",
+      "connectFailed": "Impossible de connecter Cal.com. Réessayez.",
       "disconnectedSuccess": "Cal.com est déconnecté.",
       "eventTypeLabel": "Type d’événement",
       "selectEventType": "Choisir un type d’événement",
       "eventTypeSaved": "Le type d’événement a été enregistré.",
       "refresh": "Actualiser",
       "syncNeedsAttention": "Attention requise",
-      "syncFailed": "Votre agent n'a pas pu terminer la synchronisation avec Cal.com et ne proposera pas d'horaires tant qu'une synchronisation n'aura pas réussi. Il réessaie de lui-même, ou vous pouvez cliquer sur Actualiser.",
+      "syncFailed": "Votre agent ne peut pas proposer d'horaires Cal.com tant qu'une synchronisation n'a pas réussi. Il réessaie de lui-même, ou cliquez sur Actualiser.",
       "discoveryFailed": "Votre agent n’arrive pas à joindre votre compte Cal.com. Actualisez ou reconnectez le compte.",
       "warningsTitle": "Vérifiez ce type d’événement dans Cal.com",
       "warnings": {
@@ -624,7 +578,7 @@
       "reconnect": "Reconnecter",
       "disconnect": "Déconnecter",
       "connectedSuccess": "Calendly est connecté. Choisissez le type d'événement à réserver.",
-      "connectFailed": "Impossible de connecter Calendly. Veuillez réessayer.",
+      "connectFailed": "Impossible de connecter Calendly. Réessayez.",
       "connectNotAdmin": "Seul un propriétaire ou un administrateur de l'entreprise peut connecter Calendly.",
       "disconnectedSuccess": "Calendly est déconnecté.",
       "eventTypeLabel": "Type d'événement",
@@ -632,7 +586,7 @@
       "eventTypeSaved": "Type d'événement enregistré.",
       "refresh": "Actualiser",
       "syncNeedsAttention": "À vérifier",
-      "syncFailed": "Votre agent n'a pas pu terminer la synchronisation avec Calendly et n'en proposera aucun créneau tant qu'une synchronisation n'aura pas réussi. Il réessaie de lui-même, ou cliquez sur Actualiser.",
+      "syncFailed": "Votre agent ne peut pas proposer de créneaux Calendly tant qu'une synchronisation n'a pas réussi. Il réessaie de lui-même, ou cliquez sur Actualiser.",
       "discoveryFailed": "Votre agent n'a pas pu joindre votre compte Calendly. Actualisez ou reconnectez le compte.",
       "blockedOption": "{{name}} (réservation impossible)",
       "planRequiredTitle": "Forfait payant requis",
@@ -670,19 +624,16 @@
     "status": {
       "connected": "Connecté",
       "reconnectRequired": "Reconnexion requise",
-      "syncing": "Synchronisation en cours",
+      "syncing": "Synchronisation",
       "notConnected": "Pas encore connecté"
     },
     "summary": {
       "title": "Résumé de synchronisation",
-      "description": "Un aperçu rapide du fonctionnement des intégrations calendaires.",
-      "connectedCalendars": "Calendriers connectés",
-      "openIssues": "Problèmes ouverts",
-      "syncedAppointments": "Rendez-vous synchronisés"
+      "description": "Un aperçu rapide du fonctionnement des intégrations calendaires."
     },
     "instagram": {
       "connectedSuccess": "Instagram est connecté. Votre agent répond désormais aux messages privés.",
-      "connectFailed": "Impossible de connecter Instagram. Veuillez réessayer.",
+      "connectFailed": "Impossible de connecter Instagram. Réessayez.",
       "accountInUse": "Ce compte Instagram est déjà connecté à un autre espace de travail.",
       "permissionMissing": "Votre agent a besoin d'accéder à vos messages Instagram. Reconnectez Instagram et autorisez cet accès.",
       "reconnect": "Reconnecter"
@@ -758,7 +709,7 @@
     },
     "businessName": {
       "label": "Nom de l'entreprise",
-      "description": "Il s'agit du nom affiche partout dans le tableau de bord et dans les renseignements visibles par les clients.",
+      "description": "Votre équipe et vos clients voient ce nom.",
       "placeholder": "Clinique familiale Maple",
       "save": "Enregistrer",
       "saving": "Enregistrement...",
@@ -767,7 +718,7 @@
     },
     "changeEmail": {
       "label": "Changer le courriel",
-      "description": "Entrez votre nouveau courriel et votre mot de passe actuel. Nous enverrons un lien de confirmation avant de modifier votre courriel de connexion.",
+      "description": "Le courriel avec lequel vous vous connectez.",
       "newEmailLabel": "Nouveau courriel",
       "newEmailPlaceholder": "nom@example.com",
       "save": "Envoyer le lien de confirmation",
@@ -780,7 +731,7 @@
         "invalidPassword": "Le mot de passe actuel est incorrect.",
         "alreadyExists": "Un compte existe deja avec ce courriel.",
         "unchanged": "Entrez une adresse courriel differente.",
-        "noEmail": "Aucun courriel n'est configure pour ce compte.",
+        "noEmail": "Ce compte n'a pas encore de courriel.",
         "required": "Entrez une nouvelle adresse courriel.",
         "invalid": "Entrez une adresse courriel valide.",
         "failed": "Impossible d'envoyer un lien de confirmation. Veuillez reessayer."
@@ -789,7 +740,7 @@
     "changePassword": {
       "title": "Mot de passe",
       "label": "Changer le mot de passe",
-      "description": "Mot de passe utilise pour vous connecter.",
+      "description": "Le mot de passe avec lequel vous vous connectez.",
       "dialogDescription": "Entrez votre mot de passe actuel et un nouveau mot de passe.",
       "currentPasswordLabel": "Mot de passe actuel",
       "newPasswordLabel": "Nouveau mot de passe",
@@ -806,7 +757,7 @@
         "specialCharacterMissing": "Incluez au moins un caractère spécial.",
         "unchanged": "Choisissez un mot de passe différent de l'actuel.",
         "invalidCurrent": "Le mot de passe actuel est incorrect.",
-        "failed": "Impossible de mettre a jour le mot de passe."
+        "failed": "Impossible de changer votre mot de passe. Réessayez."
       }
     }
   },
@@ -823,7 +774,7 @@
       "invitedOn": "Invité le {{date}}",
       "status": {
         "pending": "En attente",
-        "handover": "Cède l'espace de travail"
+        "handover": "Devient propriétaire"
       },
       "actions": {
         "moreOptions": "Plus d'options",
@@ -840,20 +791,19 @@
     "invite": {
       "action": "Inviter",
       "title": "Inviter un membre de l'équipe",
-      "description": "Envoyez une invitation par courriel pour rejoindre cet espace.",
       "emailLabel": "Adresse courriel",
       "emailPlaceholder": "collegue@entreprise.com",
-      "roleLabel": "Sélectionner le rôle",
+      "roleLabel": "Rôle",
       "roles": {
-        "adminDescription": "Inviter et gérer les membres, modifier les paramètres de l'espace et la facturation.",
-        "viewerDescription": "Consulter les appels, les contacts et l'activité du tableau de bord sans effectuer de modifications."
+        "adminDescription": "Gère l'équipe, les paramètres et la facturation.",
+        "viewerDescription": "Voit tout, mais ne peut rien modifier."
       },
       "submit": "Envoyer l'invitation",
       "sending": "Envoi de l'invitation...",
       "sent": "Invitation envoyée à {{email}}.",
       "errors": {
         "invalidEmail": "Entrez une adresse courriel valide.",
-        "partnerMember": "{{email}} fait partie de l'équipe du partenaire de cet espace de travail. Cette personne y travaille depuis la console partenaire et ne peut donc pas rejoindre l'équipe.",
+        "partnerMember": "{{email}} fait partie de l'équipe de votre partenaire et travaille déjà ici depuis la console partenaire.",
         "failed": "Impossible d'envoyer cette invitation. Veuillez réessayer."
       },
       "emailRequired": "Entrez une adresse courriel.",
@@ -983,28 +933,23 @@
     "timezone": "Fuseau horaire",
     "transferPolicy": "Politique de transfert",
     "services": "Services dans l'instantané",
-    "knowledgeDigest": "Résumé des connaissances",
-    "emptyDigest": "Aucun résumé généré pour le moment. Ajoutez des connaissances ou des documents pour enrichir l'agent."
+    "knowledgeDigest": "Résumé des connaissances"
   },
   "nextSteps": {
     "title": "Prochaines étapes",
-    "description": "Affinez le comportement de l'agent avant d'acheminer du trafic réel.",
-    "hours": "Définissez les heures, les services et les affectations d'équipe afin que la réservation puisse proposer de vrais créneaux.",
-    "transfer": "Ajoutez des règles de transfert et un numéro de secours avant de transférer les appels urgents.",
-    "snapshot": "Actualisez votre instantané après d'importants changements de politique pour que la voix les prenne rapidement en compte."
+    "description": "Affinez le comportement de l'agent avant d'acheminer du trafic réel."
   },
   "notifications": {
     "title": "Notifications",
-    "description": "Choisissez quels événements déclenchent une alerte par téléphone ou par courriel.",
     "actions": {
       "testEmail": "Tester le courriel",
       "testSms": "Tester le SMS",
       "testing": "Envoi..."
     },
     "toast": {
-      "saveFailed": "Les préférences de notification n'ont pas été enregistrées.",
+      "saveFailed": "Impossible d'enregistrer vos notifications. Réessayez.",
       "smsUnavailable": "Vérifiez un numéro de téléphone avant d'activer les notifications SMS.",
-      "smsSenderUnavailable": "Configurez un expéditeur SMS d'alerte avant d'activer les notifications SMS.",
+      "smsSenderUnavailable": "Les alertes par SMS ne sont pas encore configurées sur ce tableau de bord.",
       "testEmailSent": "Courriel de test envoyé.",
       "testSmsSent": "SMS de test envoyé.",
       "testFailed": "Impossible d'envoyer la notification de test."
@@ -1012,13 +957,11 @@
     "sources": {
       "title": "Canaux",
       "email": {
-        "title": "Courriel",
-        "description": "Recevez les alertes par courriel."
+        "title": "Courriel"
       },
       "sms": {
         "title": "SMS",
-        "description": "Recevez les alertes par SMS.",
-        "senderMissingDescription": "Indisponible. Cet espace de travail n'a pas d'expéditeur SMS d'alertes."
+        "senderMissingDescription": "Les alertes par SMS ne sont pas encore configurées sur ce tableau de bord."
       }
     },
     "communication": {
@@ -1031,7 +974,7 @@
         "description": "Quand votre agent termine un appel, avec son résumé."
       },
       "voiceMessage": {
-        "title": "Message vocal capturé",
+        "title": "Nouveau message vocal",
         "description": "Quand un appelant laisse un message pendant un appel."
       },
       "appointmentBooked": {
@@ -1047,16 +990,16 @@
         "description": "Quand un client envoie un SMS à votre numéro d’entreprise."
       },
       "smsFailed": {
-        "title": "Notification SMS client échouée",
-        "description": "Quand un SMS de confirmation ou de rappel de rendez-vous échoue ou n'est pas livré."
+        "title": "Échec d'un SMS à un client",
+        "description": "Quand un SMS de confirmation ou de rappel n'arrive pas."
       },
       "calendarSync": {
         "title": "Problème de synchronisation du calendrier",
-        "description": "Quand un rendez-vous ne peut pas être synchronisé au calendrier et nécessite une attention."
+        "description": "Quand un rendez-vous ne peut pas se synchroniser avec votre calendrier."
       },
       "transferFailed": {
-        "title": "Transfert d'appel échoué",
-        "description": "Quand l'IA a essayé de transférer un appelant à un humain, mais que le transfert n'a pas abouti."
+        "title": "Échec du transfert d'appel",
+        "description": "Quand votre agent ne parvient pas à transférer un appelant."
       },
       "aiReplyFailed": {
         "title": "L'agent a cessé de répondre",
@@ -1068,11 +1011,11 @@
       },
       "liveChatRequest": {
         "title": "Visiteur qui demande une personne",
-        "description": "Lorsqu'un visiteur de votre site demande à parler à quelqu'un de votre équipe. Répondez depuis Messages dans les 3 minutes pour rejoindre le clavardage."
+        "description": "Quand un visiteur de votre site demande une personne de votre équipe. Répondez depuis la Boîte de réception d'ici 3 minutes."
       },
       "webhookDisabled": {
         "title": "Point de terminaison webhook désactivé",
-        "description": "Quand {{appName}} cesse d'envoyer des événements à un point de terminaison webhook parce que toutes les livraisons ont échoué pendant environ une journée."
+        "description": "Quand {{appName}} désactive un webhook en échec depuis une journée."
       }
     },
     "systemIssues": {
@@ -1107,7 +1050,7 @@
       "errors": {
         "invalidNumber": "Entrez un numéro de mobile valide.",
         "unreachable": "Les alertes viennent d'un numéro sans frais. Utilisez un numéro américain ou canadien.",
-        "senderMissing": "Cet espace de travail n'a pas d'expéditeur SMS d'alertes.",
+        "senderMissing": "Les alertes par SMS ne sont pas encore configurées sur ce tableau de bord.",
         "cooldown": "Attendez 30 secondes avant de redemander.",
         "rateLimited": "Trop de codes. Réessayez dans une heure.",
         "sendFailed": "Impossible d'envoyer le code. Réessayez.",
@@ -1148,7 +1091,7 @@
       "description": "Donnez à la clé un nom que vous reconnaîtrez et n'autorisez que l'accès dont elle a besoin.",
       "nameLabel": "Nom",
       "namePlaceholder": "Synchro CRM",
-      "scopesLabel": "Accès",
+      "scopesLabel": "Autorisations",
       "nameRequired": "Entrez un nom.",
       "scopesRequired": "Choisissez au moins une autorisation.",
       "cancel": "Annuler",
@@ -1164,7 +1107,7 @@
     "revoke": {
       "action": "Révoquer",
       "title": "Révoquer cette clé API?",
-      "description": "Tout ce qui utilise {{name}} cesse de fonctionner immédiatement. Cette action est définitive. {{appName}} désactive aussi les webhooks créés par cette clé.",
+      "description": "Tout ce qui utilise {{name}} cesse de fonctionner, et ses webhooks se désactivent. Cette action est définitive.",
       "confirm": "Révoquer la clé",
       "cancel": "Annuler",
       "done": "Clé API révoquée",
@@ -1173,28 +1116,66 @@
     "update": {
       "action": "Modifier",
       "title": "Modifier {{name}}",
-      "description": "Changez son nom ou son accès. Vous gardez la même clé, et les applications qui l'utilisent obtiennent le nouvel accès dès leur prochaine requête.",
+      "description": "La clé reste la même. Les applications qui l'utilisent obtiennent le nouvel accès aussitôt.",
       "submit": "Enregistrer",
       "saving": "Enregistrement…",
       "cancel": "Annuler",
       "done": "Clé API modifiée"
     },
-    "scopes": {
-      "business_read": "Lire les informations, les heures, les services, ainsi que les réglages et les règles de l'agent de l'entreprise",
-      "business_write": "Modifier les informations, les heures, les services, ainsi que les réglages et les règles de l'agent de l'entreprise, y compris le numéro de transfert des appels",
-      "calls_read": "Lire les appels, les résumés et les transcriptions",
-      "contacts_read": "Lire les contacts",
-      "contacts_write": "Créer et modifier des contacts",
-      "appointments_read": "Lire les rendez-vous et les plages libres",
-      "appointments_write": "Réserver, annuler et déplacer des rendez-vous",
-      "messages_read": "Lire les messages pris par l'agent",
-      "messages_write": "Marquer les messages comme faits",
-      "knowledge_read": "Lire les entrées de connaissances, les FAQ, les sites web et les fichiers",
-      "knowledge_write": "Ajouter, modifier et supprimer des entrées de connaissances, des FAQ, des sites web et des fichiers",
-      "billing_manage": "Voir le forfait, fixer le plafond de dépenses et lancer des paiements",
-      "phone_numbers_manage": "Rechercher, acheter, remplacer et libérer des numéros de téléphone",
-      "team_manage": "Inviter et retirer des membres de l'équipe, changer les rôles et céder l'espace de travail",
-      "webhooks_manage": "Créer et supprimer des points de terminaison webhook"
+    "permissions": {
+      "about": "À propos de {{name}}",
+      "modes": {
+        "all": "Toutes",
+        "restricted": "Restreintes"
+      },
+      "levels": {
+        "none": "Aucun",
+        "read": "Lecture",
+        "write": "Écriture",
+        "manage": "Gestion"
+      },
+      "resources": {
+        "business": {
+          "name": "Entreprise",
+          "description": "Infos de l'entreprise, heures, services et réglages de l'agent."
+        },
+        "calls": {
+          "name": "Appels",
+          "description": "Appels, avec leurs résumés et transcriptions."
+        },
+        "contacts": {
+          "name": "Contacts",
+          "description": "Contacts. L'écriture permet d'en créer et d'en modifier."
+        },
+        "appointments": {
+          "name": "Rendez-vous",
+          "description": "Rendez-vous et disponibilités. L'écriture réserve, déplace et annule."
+        },
+        "messages": {
+          "name": "Messages",
+          "description": "Messages pris par votre agent. L'écriture les marque traités."
+        },
+        "knowledge": {
+          "name": "Connaissances",
+          "description": "Sites, fichiers et FAQ. L'écriture ajoute, modifie et supprime."
+        },
+        "phoneNumbers": {
+          "name": "Numéros de téléphone",
+          "description": "Trouver, acheter, remplacer et libérer des numéros."
+        },
+        "webhooks": {
+          "name": "Webhooks",
+          "description": "Créer et supprimer des points de terminaison webhook."
+        },
+        "billing": {
+          "name": "Facturation",
+          "description": "Voir le forfait, fixer le plafond et lancer un paiement."
+        },
+        "team": {
+          "name": "Équipe",
+          "description": "Inviter et retirer des membres, et changer leurs rôles."
+        }
+      }
     }
   },
   "webhooks": {
@@ -1212,7 +1193,7 @@
     },
     "failing": {
       "title": "Nous avons désactivé ce point de terminaison",
-      "description": "Toutes les livraisons ont échoué pendant environ une journée. Corrigez le point de terminaison, puis réactivez-le. Utilisez Renvoyer dans le journal des livraisons pour envoyer les événements manqués."
+      "description": "Toutes les livraisons ont échoué pendant une journée. Corrigez le point de terminaison et réactivez-le, puis renvoyez les événements manqués depuis le journal des livraisons."
     },
     "form": {
       "urlLabel": "URL du point de terminaison",
@@ -1293,7 +1274,7 @@
   "connectedApps": {
     "title": "Connexions MCP",
     "emptyTitle": "Aucune connexion MCP pour l'instant",
-    "emptyDescription": "Pour en ajouter une, ajoutez {{appName}} dans les réglages de l'assistant et connectez-vous.",
+    "emptyDescription": "Ajoutez {{appName}} dans les réglages de votre application d'IA, puis connectez-vous.",
     "neverUsed": "Jamais utilisée",
     "unnamed": "Application sans nom",
     "connectedOn": "Connectée le {{date}}",
@@ -1307,24 +1288,11 @@
       "cancel": "Annuler",
       "done": "Application déconnectée",
       "failed": "Impossible de déconnecter l'application. Réessayez."
-    },
-    "scopes": {
-      "business_read": "Lire les informations, les heures, les services, ainsi que les réglages et les règles de l'agent de l'entreprise",
-      "business_write": "Modifier les informations, les heures, les services, ainsi que les réglages et les règles de l'agent de l'entreprise, y compris le numéro de transfert des appels",
-      "calls_read": "Lire les appels, les résumés et les transcriptions",
-      "contacts_read": "Lire les contacts",
-      "contacts_write": "Créer et modifier des contacts",
-      "appointments_read": "Lire les rendez-vous et les plages libres",
-      "appointments_write": "Réserver, annuler et déplacer des rendez-vous",
-      "messages_read": "Lire les messages pris par l'agent",
-      "messages_write": "Marquer les messages comme faits",
-      "knowledge_read": "Lire et chercher les entrées de connaissances, les FAQ, les sites web et les fichiers",
-      "knowledge_write": "Ajouter, modifier et supprimer des entrées de connaissances, des FAQ, des sites web et des fichiers"
     }
   },
   "partnerAccess": {
     "title": "Accès du partenaire",
-    "description": "Chaque fois qu'une personne de l'équipe de votre partenaire a ouvert votre tableau de bord pour vous aider, et quand elle l'a quitté.",
+    "description": "Quand l'équipe de votre partenaire a ouvert votre tableau de bord, et quand elle l'a quitté.",
     "empty": "Personne de l'équipe de votre partenaire n'a encore ouvert votre tableau de bord.",
     "adminsOnly": "Seuls les propriétaires et les administrateurs voient qui a ouvert le tableau de bord.",
     "loadFailed": "Nous n'avons pas pu charger cette liste. Réessayez.",

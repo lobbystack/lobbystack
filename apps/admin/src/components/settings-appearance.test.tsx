@@ -56,20 +56,20 @@ describe("appearance loading states", () => {
 
   it.each([["the workspace", false], ["the saved preference", true]])("shows every row as a placeholder, controls and text included, while %s load", (_, workspace) => {
     renderPage({ workspace, preferences: false });
-    // A title, a description and a control for each of the four rows.
-    expect(skeletons()).toBe(12);
+    // A title and a control for each of the four rows, and the telemetry row's description.
+    expect(skeletons()).toBe(9);
     expect(screen.queryByRole("switch")).toBeNull();
     expect(screen.queryByRole("combobox")).toBeNull();
     for (const row of ["language", "timeFormat", "telemetry"]) {
       expect(screen.getByText(`appearance.${row}.label`).className).toContain("invisible");
-      expect(screen.getByText(`appearance.${row}.description`).className).toContain("invisible");
     }
+    expect(screen.getByText("appearance.telemetry.description").className).toContain("invisible");
   });
 
   it("keeps all the rows placeholders until the browser's saved time format has been read", () => {
     mocks.timeFormatReady = false;
     renderPage({ workspace: true, preferences: true });
-    expect(skeletons()).toBe(12);
+    expect(skeletons()).toBe(9);
     expect(screen.queryByRole("switch")).toBeNull();
     expect(screen.queryByRole("combobox")).toBeNull();
   });

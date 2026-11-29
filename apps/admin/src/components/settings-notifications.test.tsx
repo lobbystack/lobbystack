@@ -76,7 +76,6 @@ describe("original notification controls", () => {
     const fetchMock = setup("phone_unverified");
     const sms = await screen.findByRole("switch", { name: "notifications.sources.sms.title" });
     expect(sms.hasAttribute("data-disabled")).toBe(false);
-    expect(screen.getByText("notifications.sources.sms.description")).toBeTruthy();
     await userEvent.click(sms);
     expect(await screen.findByText("notifications.phoneVerification.phone.title")).toBeTruthy();
     expect(screen.getByText("notifications.phoneVerification.phone.consent")).toBeTruthy();
@@ -140,7 +139,7 @@ describe("notification loading state", () => {
     for (const title of ["notifications.sources.title", "notifications.communication.title", "notifications.systemIssues.title", "notifications.marketing.title", "notifications.marketing.label", "notifications.marketing.description"]) expect(screen.getByText(title).className).toContain("invisible");
     expect(document.querySelectorAll("tbody tr").length).toBe(5 + 5);
     expect(document.querySelectorAll("tbody")[0]?.getAttribute("aria-busy")).toBe("true");
-    expect(skeletons()).toBe(57);
+    expect(skeletons()).toBe(55);
     expect(document.querySelectorAll("section")[3]?.getAttribute("aria-busy")).toBe("true");
     expect(screen.queryByRole("switch")).toBeNull();
     expect(screen.queryByRole("checkbox")).toBeNull();
@@ -150,7 +149,7 @@ describe("notification loading state", () => {
     renderPending({ workspace: true, widgetOnly: true });
     expect(document.querySelectorAll("section").length).toBe(2);
     expect(document.querySelectorAll("tbody tr").length).toBe(2);
-    expect(skeletons()).toBe(18);
+    expect(skeletons()).toBe(16);
     expect(screen.queryByText("notifications.systemIssues.title")).toBeNull();
   });
 

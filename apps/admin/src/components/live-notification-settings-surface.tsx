@@ -59,7 +59,7 @@ export function LiveNotificationSettingsSurface({ widgetOnly = false }: { widget
   // The host's marketing emails reach no one through a partner, so a partner's pages don't offer them.
   const showMarketing = !widgetOnly && !partner;
   if (!draft || preferences.isLoading || businesses.isLoading || (showMarketing && !marketing.data)) return <NotificationsSkeleton showMarketing={showMarketing} t={t} widgetOnly={widgetOnly} />;
-  return <><div className="w-full overflow-y-auto pb-12"><div className="flex w-full flex-col gap-12"><section className="flex flex-col gap-4"><h3 className="type-title">{t("notifications.sources.title")}</h3><Surface className="flex flex-col"><Item className="rounded-none border-x-0 border-t-0 border-b border-border last:border-b-0"><ItemContent><ItemTitle>{t("notifications.sources.email.title")}</ItemTitle><ItemDescription>{t("notifications.sources.email.description")}</ItemDescription></ItemContent><ItemActions><Switch aria-label={t("notifications.sources.email.title")} checked={draft.emailEnabled} onCheckedChange={(checked) => persist({ ...draft, emailEnabled: checked })} /></ItemActions></Item><Item className="rounded-none border-x-0 border-t-0 border-b border-border last:border-b-0"><ItemContent><ItemTitle>{t("notifications.sources.sms.title")}</ItemTitle><ItemDescription>{t(draft.smsUnavailableReason === "sender_missing" ? "notifications.sources.sms.senderMissingDescription" : "notifications.sources.sms.description")}</ItemDescription></ItemContent><ItemActions><Switch aria-label={t("notifications.sources.sms.title")} checked={draft.smsEnabled} disabled={draft.smsUnavailableReason === "sender_missing"} onCheckedChange={(checked) => { const next = { ...draft, smsEnabled: checked }; if (!checked) { persist(next); return; } if (draft.smsUnavailableReason === "phone_unverified" || !draft.smsConsent) { setPendingPhoneVerification(next); return; } enableSms(next); }} /></ItemActions></Item></Surface></section><NotificationTable draft={draft} events={widgetOnly ? widgetEvents : communicationEvents} onChange={persist} title={t("notifications.communication.title")} t={t} />{!widgetOnly ? <NotificationTable draft={draft} events={issueEvents} onChange={persist} title={t("notifications.systemIssues.title")} t={t} /> : null}{showMarketing ? <MarketingEmailsSetting /> : null}</div></div>
+  return <><div className="w-full overflow-y-auto pb-12"><div className="flex w-full flex-col gap-12"><section className="flex flex-col gap-4"><h3 className="type-title">{t("notifications.sources.title")}</h3><Surface className="flex flex-col"><Item className="rounded-none border-x-0 border-t-0 border-b border-border last:border-b-0"><ItemContent><ItemTitle>{t("notifications.sources.email.title")}</ItemTitle></ItemContent><ItemActions><Switch aria-label={t("notifications.sources.email.title")} checked={draft.emailEnabled} onCheckedChange={(checked) => persist({ ...draft, emailEnabled: checked })} /></ItemActions></Item><Item className="rounded-none border-x-0 border-t-0 border-b border-border last:border-b-0"><ItemContent><ItemTitle>{t("notifications.sources.sms.title")}</ItemTitle>{draft.smsUnavailableReason === "sender_missing" ? <ItemDescription>{t("notifications.sources.sms.senderMissingDescription")}</ItemDescription> : null}</ItemContent><ItemActions><Switch aria-label={t("notifications.sources.sms.title")} checked={draft.smsEnabled} disabled={draft.smsUnavailableReason === "sender_missing"} onCheckedChange={(checked) => { const next = { ...draft, smsEnabled: checked }; if (!checked) { persist(next); return; } if (draft.smsUnavailableReason === "phone_unverified" || !draft.smsConsent) { setPendingPhoneVerification(next); return; } enableSms(next); }} /></ItemActions></Item></Surface></section><NotificationTable draft={draft} events={widgetOnly ? widgetEvents : communicationEvents} onChange={persist} title={t("notifications.communication.title")} t={t} />{!widgetOnly ? <NotificationTable draft={draft} events={issueEvents} onChange={persist} title={t("notifications.systemIssues.title")} t={t} /> : null}{showMarketing ? <MarketingEmailsSetting /> : null}</div></div>
     {business?.businessId ? <SmsPhoneVerificationDialog businessId={business.businessId} onOpenChange={open => { if (!open) setPendingPhoneVerification(null); }} onConsent={consented} onVerified={phoneVerified} open={pendingPhoneVerification !== null} phoneVerified={draft.smsUnavailableReason !== "phone_unverified"} /> : null}
   </>;
 }
@@ -108,18 +108,17 @@ function NotificationTableSkeleton({ events: rows, title, t }: { events: EventKe
 }
 
 function NotificationsSkeleton({ showMarketing, t, widgetOnly }: { showMarketing: boolean; t: (key: string) => string; widgetOnly: boolean }) {
-  const sources = [["email", "notifications.sources.email.description"], ["sms", "notifications.sources.sms.description"]] as const;
+  const sources = ["email", "sms"] as const;
   return (
     <div className="w-full overflow-y-auto pb-12">
       <div className="flex w-full flex-col gap-12">
         <section className="flex flex-col gap-4">
           <HiddenText className="type-title">{t("notifications.sources.title")}</HiddenText>
           <Surface className="flex flex-col">
-            {sources.map(([source, description]) => (
+            {sources.map((source) => (
               <Item className="rounded-none border-x-0 border-t-0 border-b border-border last:border-b-0" key={source}>
                 <ItemContent>
                   <ItemTitle aria-hidden="true"><Skeleton className="w-fit"><span className="invisible">{t(`notifications.sources.${source}.title`)}</span></Skeleton></ItemTitle>
-                  <HiddenText className="type-body">{t(description)}</HiddenText>
                 </ItemContent>
                 <ItemActions><Skeleton className="h-[18.4px] w-8 rounded-full" /></ItemActions>
               </Item>
