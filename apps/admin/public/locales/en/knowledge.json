@@ -29,7 +29,7 @@
     "disabled": "Sign in and create a workspace to run the real preview flow."
   },
   "unansweredQuestions": {
-    "title": "Unanswered Questions",
+    "title": "Unanswered questions",
     "timesAsked_one": "Asked {{count}} time",
     "timesAsked_other": "Asked {{count}} times",
     "lastAsked": "Last asked {{date}}",
@@ -38,7 +38,7 @@
     "answerLabel": "Answer to: {{question}}",
     "answerPlaceholder": "Write what your agent should say.",
     "answerTooLong": "Shorten your answer to {{max}} characters or fewer.",
-    "saveAnswer": "Save Answer",
+    "saveAnswer": "Save answer",
     "cancel": "Cancel",
     "dismiss": "Dismiss",
     "toast": {

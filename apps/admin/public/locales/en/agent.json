@@ -13,30 +13,30 @@
       "selection": {"select": "Select", "count_one": "{{count}} selected", "count_other": "{{count}} selected", "selectAll": "Select all", "selectRow": "Select {{title}}", "cancel": "Cancel"},
       "batch": {"delete": "Delete", "disable": "Turn off", "enable": "Turn on", "reimport": "Re-import", "agentDisable": "Turn off for this agent", "agentEnable": "Turn on", "deleteTitle_one": "Delete this source?", "deleteTitle_other": "Delete {{count}} sources?", "deleteDescription": "You can't undo this.", "done": {"delete_one": "Source deleted.", "delete_other": "{{count}} sources deleted.", "disable_one": "Source turned off.", "disable_other": "{{count}} sources turned off.", "enable_one": "Source turned on.", "enable_other": "{{count}} sources turned on.", "reimport_one": "Re-import started.", "reimport_other": "Re-import started for {{count}} websites."}},
       "website": {"pages_one": "{{count}} page", "pages_other": "{{count}} pages", "pagesOff_one": "{{count}} off", "pagesOff_other": "{{count}} off"},
-      "pagesDialog": {"title": "Website", "listLabel": "Pages", "usePage": "Use {{title}}", "remove": "Remove {{title}}", "removeAddress": "Delete the website to remove its address page.", "removeConfirm": "Remove", "removeTitle": "Remove {{title}}?", "removeDescription": "A re-import can bring it back.", "offForBusiness": "Off for every agent"},
+      "pagesDialog": {"title": "Website", "listLabel": "Pages", "usePage": "Use {{title}}", "remove": "Remove {{title}}", "removeAddress": "To remove this page, delete the whole website.", "removeConfirm": "Remove", "removeTitle": "Remove {{title}}?", "removeDescription": "A re-import can bring it back.", "offForBusiness": "Off for every agent"},
       "agent": {"ownTitle": "Only this agent", "sharedTitle": "Shared with every agent", "ownEmpty": "Nothing added for this agent yet.", "sharedEmpty": "No shared knowledge yet.", "manageShared": "Manage shared knowledge", "toggleHeading": "This agent", "useSource": "Use {{title}} for this agent"},
       "title": "Knowledge",
       "description": "Information and guidelines your agent uses to answer questions.",
-      "listTitle": "Knowledge Base",
-      "addKnowledge": "Add Knowledge",
+      "listTitle": "Knowledge base",
+      "addKnowledge": "Add knowledge",
       "addKnowledgeOptions": {
         "upload": "Upload",
         "website": "Website",
         "text": "Text"
       },
-      "editKnowledge": "Edit Knowledge",
-      "deleteWebsite": { "action": "Delete all pages", "title": "Delete all pages from this website?", "description": "This will permanently remove every page imported from {{host}}.", "deleted": "All pages from {{host}} deleted." },
-      "toast": { "added": "Knowledge added.", "updated": "Knowledge updated.", "uploaded": "Document uploaded. It will be ready shortly.", "deleted": "Knowledge deleted.", "enabled": "Knowledge enabled.", "disabled": "Knowledge disabled." },
-      "uploadDocument": "Upload Document",
+      "editKnowledge": "Edit knowledge",
+      "deleteWebsite": { "action": "Delete all pages", "title": "Delete all pages from this website?", "description": "Your agent loses every page from {{host}}. You can't undo this.", "deleted": "All pages from {{host}} deleted." },
+      "toast": { "added": "Knowledge added.", "updated": "Knowledge updated.", "uploaded": "Document uploaded. It will be ready shortly.", "deleted": "Knowledge deleted.", "enabled": "Page turned on.", "disabled": "Page turned off." },
+      "uploadDocument": "Upload document",
       "websiteImport": { "inShared": "This website is already in your shared knowledge. Turn it off for the agents that shouldn't use it.", "inAgent": "This website is already in {{name}}'s knowledge.",
         "badge": "Website",
-        "title": "Import Website",
+        "title": "Import website",
         "description": "Crawl the public pages of your website so your agent can use them as knowledge.",
         "submit": "Import",
         "submitting": "Importing…",
-        "success": "Website import started. Pages will appear here as they finish processing.",
+        "success": "Import started. Pages show up here as your agent reads them.",
         "submitFailed": "We couldn't start the website import. Please try again.",
-        "previewPending": "We're crawling this website. Imported pages will appear here automatically.",
+        "previewPending": "Reading this website. Pages show up here as they're read.",
         "previewFailed": "Import failed. Please try again.",
         "previewStalled": "We couldn't finish reading this website.",
         "tryAgain": "Try again",
@@ -49,7 +49,7 @@
           "urlRequired": "Enter a website URL to import."
         }
       },
-      "addKnowledgeDescription": "Add opening hours, pricing, policies, or any other information your agent should know.",
+      "addKnowledgeDescription": "Add policies, FAQs or anything else your agent should know.",
       "editKnowledgeDescription": "Update the information your agent should use when answering customer questions.",
       "uploadDocumentDescription": "Upload a file so your agent can use it.",
       "documentBadge": "Document",
@@ -77,7 +77,7 @@
           "label": "File",
           "hint": "Supports PDF, DOCX, TXT, and Markdown.",
           "dropzonePrefix": "Drag and drop a file here, or",
-          "chooseFile": "Choose File"
+          "chooseFile": "Choose file"
         },
         "websiteUrl": {
           "label": "Website URL",
@@ -107,8 +107,8 @@
       "title": "Services",
       "description": "Service details your agent can use to explain offerings and help book the right appointment.",
       "listTitle": "Services",
-      "addKnowledge": "Add Service",
-      "editKnowledge": "Edit Service",
+      "addKnowledge": "Add service",
+      "editKnowledge": "Edit service",
       "edit": "Edit",
       "duplicate": "Duplicate",
       "price": {
@@ -130,7 +130,7 @@
       "documentBadge": "Document",
       "textBadge": "Text",
       "emptyState": "No services added yet.",
-      "unavailable": "Service catalog is unavailable.",
+      "unavailable": "We couldn't load your services. Refresh to try again.",
       "durationValue": "{{duration}} appointment",
       "previewPending": "This document is being processed.",
       "previewError": "This document couldn't be processed.",
@@ -153,23 +153,23 @@
           "label": "File",
           "hint": "Supports PDF, DOCX, TXT, and Markdown.",
           "dropzonePrefix": "Drag and drop a file here, or",
-          "chooseFile": "Choose File"
+          "chooseFile": "Choose file"
         },
         "title": {
-          "label": "Title",
+          "label": "Name",
           "placeholder": "Initial Consultation",
           "hint": "A short, descriptive title for this service.",
           "required": "Enter a name for this service."
         },
         "content": {
-          "label": "Content",
+          "label": "Description",
           "placeholder": "A 30-minute consultation to understand the caller's needs and recommend the right next step.",
           "hint": "Describe the service so the agent can explain it clearly."
         },
         "duration": {
           "label": "Duration",
           "placeholder": "30",
-          "hint": "Appointment length, used for availability checks.",
+          "hint": "How long your agent books it for.",
           "required": "Choose a duration of at least 1 minute.",
           "hours": "Hours",
           "minutes": "Minutes",
@@ -183,7 +183,7 @@
           "amount": "Price",
           "lowest": "Lowest price",
           "highest": "Highest price",
-          "inPersonHint": "The agent tells callers the price is set once the business knows what they need.",
+          "inPersonHint": "Your agent tells callers you'll price it once you know what they need.",
           "types": {
             "fixed": "Fixed",
             "from": "From",
@@ -202,7 +202,7 @@
         },
         "active": {
           "label": "Bookable",
-          "hint": "Only bookable services are offered during calls."
+          "hint": "Turn off and your agent stops offering it."
         },
         "tags": {
           "label": "Tags",
@@ -221,8 +221,8 @@
       "title": "Rules",
       "description": "Instructions that guide how your agent should handle calls and messages.",
       "listTitle": "Rules",
-      "addKnowledge": "Add Rule",
-      "editKnowledge": "Edit Rule",
+      "addKnowledge": "Add rule",
+      "editKnowledge": "Edit rule",
       "uploadDocument": "Upload Document",
       "addKnowledgeDescription": "What your agent should do, like transfer calls, ask questions and send texts.",
       "editKnowledgeDescription": "What your agent should do, on every channel or on one.",
@@ -251,16 +251,16 @@
           "label": "File",
           "hint": "Supports PDF, DOCX, TXT, and Markdown.",
           "dropzonePrefix": "Drag and drop a file here, or",
-          "chooseFile": "Choose File"
+          "chooseFile": "Choose file"
         },
         "title": {
           "label": "Title",
-          "placeholder": "Transfer requests to talk to someone to Jannie",
+          "placeholder": "A caller asks for a person",
           "hint": "A short, descriptive title for this rule.",
           "required": "Enter a title for this rule."
         },
         "content": {
-          "label": "Content",
+          "label": "What to do",
           "placeholder": "When someone asks to speak to a human, transfer them to 555-123-4567.",
           "hint": "Describe what the agent should do.",
           "required": "Describe what the agent should do."
@@ -332,14 +332,14 @@
       "hint": "The opening line your agent uses when answering a call or starting a conversation."
     },
     "defaultLocale": {
-      "label": "Default customer language",
+      "label": "Caller language",
       "placeholder": "Select a default language",
       "hint": "Choose the fallback language your agent should use when a caller's preference is unknown."
     },
     "teamLocale": {
       "label": "Team language",
       "hint": "The language your agent writes messages, notes and requests in for your team. Callers are still answered in their own language.",
-      "sameAsCaller": "Same as customer language"
+      "sameAsCaller": "Same as caller language"
     },
     "voice": {
       "label": "Voice",
@@ -398,7 +398,7 @@
       "hint": "The phone number your agent should use when handing a caller off to a human.",
       "country": "Country",
       "errors": {
-        "invalid": "Enter a complete valid transfer number before saving.",
+        "invalid": "Enter a phone number.",
         "countryUnsupported": "Your agent can't transfer calls to this country yet."
       }
     }
@@ -407,8 +407,8 @@
   "transfers": { "title": "Transfers" },
   "businessDetails": { "title": "Business details" },
   "staffFirst": {
-    "title": "Staff answers first",
-    "save": "Save staff answers first",
+    "title": "Your team answers first",
+    "save": "Save",
     "setUp": "Set up",
     "state": "{{mode}} · {{number}}",
     "mode": {
@@ -417,7 +417,7 @@
       "when": "When",
       "effect": {
         "never": "Your agent answers every call.",
-        "business_hours": "During business hours, your phone rings first. If you don't take the call, or after hours, your agent answers."
+        "business_hours": "During business hours your phone rings first. Your agent answers after hours or when you miss it."
       },
       "options": {
         "never": "Off",
@@ -428,15 +428,15 @@
     "unavailable": {
       "plan": "Available on paid plans.",
       "carrier": "Not available on this number yet.",
-      "setup": "Not set up on this deployment yet."
+      "setup": "Not available on this dashboard yet."
     },
     "number": {
-      "label": "Staff phone",
+      "label": "Team phone",
       "hint": "Don't use a phone that forwards to your agent's number."
     },
     "ring": {
       "label": "Ring for",
-      "hint": "Each ring uses one transfer.",
+      "hint": "Each call that rings you uses one transfer.",
       "seconds": "{{count}} seconds"
     },
     "message": {
@@ -451,7 +451,7 @@
       "hint": "Optional. Callers hear this if nobody picks up."
     },
     "errors": {
-      "numberRequired": "Add a staff phone.",
+      "numberRequired": "Add a team phone.",
       "ownLine": "Use a phone other than your agent's number.",
       "trialLocked": "During the free trial, use the mobile you verified."
     }
@@ -491,8 +491,8 @@
       },
       "descriptions": {
         "phone_match_and_facts": "Callers must call from the number the appointment was booked with and say its time or service.",
-        "otp_required": "Callers also read back a one-time code texted to that number before any cancellation or reschedule.",
-        "passcode_required": "Callers also type the PIN saved on their contact on the phone keypad. Callers without a PIN are passed to your team. Set PINs on each contact's Details tab.",
+        "otp_required": "Callers also read back a code texted to that number.",
+        "passcode_required": "Callers also type their keypad PIN, set on each contact. Callers without one go to your team.",
         "operator_only": "The agent doesn't change appointments. It passes requests to your team."
       }
     }
@@ -508,12 +508,12 @@
     "moreOptions": "More options",
     "delete": "Delete",
     "confirmDelete": "Confirm?",
-    "deleteTitle": "Delete entry?",
-    "deleteDescription": "This will permanently remove this entry from the agent workspace.",
+    "deleteTitle": "Delete this rule?",
+    "deleteDescription": "You can't undo this.",
     "deleteCancel": "Cancel",
     "cancelImport": "Cancel import",
     "cancelImportTitle": "Cancel website import?",
-    "cancelImportDescription": "This will stop the website import and remove the in-progress entry from the table.",
+    "cancelImportDescription": "The import stops and the website leaves the list.",
     "enable": "Enable",
     "disable": "Disable",
     "retry": "Retry",
@@ -534,9 +534,9 @@
     "rules": "Loading rules…",
     "knowledge": "Loading knowledge…"
   },
-  "readOnly": "Viewer access is read-only.",
+  "readOnly": "Viewers can't make changes.",
   "empty": {
-    "description": "Create a workspace first, then return here to configure your AI agent."
+    "description": "Create a workspace to set up your agent."
   },
   "hours": {
     "title": "Opening hours",
@@ -549,7 +549,7 @@
     "removeWindow": "Remove these hours",
     "picker": { "hours": "Hours", "minutes": "Minutes", "period": "AM or PM", "hoursTitle": "HH", "minutesTitle": "MM" },
     "save": "Save hours",
-    "invalid": "Check {{day}}: each closing time must come after its opening time, with no overlaps.",
+    "invalid": "Check {{day}}. Each closing time must follow its opening time, with no overlaps.",
     "edit": "Edit",
     "cancel": "Cancel",
     "notSet": "Not set",
