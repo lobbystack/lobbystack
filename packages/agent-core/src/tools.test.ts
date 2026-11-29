@@ -291,7 +291,7 @@ describe("bookAppointment", () => {
       await expect(run("checkTextCode", { phone: "+14165550123", code: "4 8 2 1" })).resolves.toMatchObject({ ok: true });
       expect(verifyWebCallPhoneCode).toHaveBeenCalledWith(expect.anything(), { businessId: expect.any(String), callId: "call_web", phone: "+14165550123", code: "4 8 2 1" });
       vi.mocked(verifyWebCallPhoneCode).mockResolvedValueOnce({ ok: false, reason: "mismatch", attemptsLeft: 1 });
-      await expect(run("checkTextCode", { phone: "+14165550123", code: "1111" })).resolves.toMatchObject({ ok: false, reason: "That code doesn't match. 1 try left." });
+      await expect(run("checkTextCode", { phone: "+14165550123", code: "1111" })).resolves.toMatchObject({ ok: false, reason: "That code doesn't match. Tell the caller, and ask them to read it again: 1 try left." });
       vi.mocked(requestWebCallPhoneCode).mockResolvedValueOnce({ ok: false, reason: "too_many_for_number" });
       await expect(run("sendTextCode", { phone: "+14165550123" })).resolves.toMatchObject({ ok: false, reason: expect.stringContaining("Book without contactPhone") });
     });

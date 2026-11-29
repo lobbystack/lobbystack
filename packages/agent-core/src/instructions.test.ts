@@ -454,6 +454,8 @@ describe("texts about the caller's appointments", () => {
     expect(instructions).toContain("call sendTextCode");
     expect(instructions).not.toContain("Texts can only be set up on a phone call");
     expect(buildLiveInstructions(demoSnapshot, "web_voice")).toContain("- Text confirmations:");
+    expect(buildLiveInstructions(demoSnapshot, "web_voice")).toContain("reads you the code it got, so the backend can send or check the code.");
+    expect(buildLiveInstructions(demoSnapshot, "voice")).not.toContain("so the backend can send or check the code");
     expect(buildLiveInstructions({ ...demoSnapshot, contactChannels: {} }, "web_voice")).not.toContain("- Text confirmations:");
     expect(buildLiveInstructions(demoSnapshot, "voice")).not.toContain("- Text confirmations:");
   });

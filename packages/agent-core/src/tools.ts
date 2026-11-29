@@ -445,7 +445,7 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
       execute: async ({ phone: number }) => {
         const sent = await (standIns.requestWebCallPhoneCode ?? requestWebCallPhoneCode)(domain, { businessId, callId, phone: number.trim() }).catch(() => null);
         if (!sent) return { ok: false, reason: "The code couldn't be sent. Book without contactPhone and textConsent, and say the confirmation comes by email." };
-        if (sent.ok) return { ok: true, result: `A 4-digit code is on its way to ${number.trim()}. Ask the caller to read it to you, then call checkTextCode.` };
+        if (sent.ok) return { ok: true, result: `A 4-digit code is on its way to ${number.trim()}. Don't book yet: tell the caller you've texted them a 4-digit code and ask them to read it to you. Then pass what they read to checkTextCode.` };
         const reasons: Record<typeof sent.reason, string> = {
           unknown_call: "The code couldn't be sent on this call.",
           cannot_text: "This business can't text that number.",
@@ -468,7 +468,7 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
           no_code: "No code was sent to that number on this call. Call sendTextCode first.",
           not_sent_yet: "The code is still on its way. Ask the caller to wait a moment, then try again.",
           expired: "The code expired. Send a new one with sendTextCode, or book without texts.",
-          mismatch: `That code doesn't match. ${checked.attemptsLeft ?? 0} ${checked.attemptsLeft === 1 ? "try" : "tries"} left.`,
+          mismatch: `That code doesn't match. Tell the caller, and ask them to read it again: ${checked.attemptsLeft ?? 0} ${checked.attemptsLeft === 1 ? "try" : "tries"} left.`,
           locked: "Too many wrong codes. Book without contactPhone and textConsent, and say the confirmation comes by email.",
         };
         return { ok: false, reason: reasons[checked.reason] };
