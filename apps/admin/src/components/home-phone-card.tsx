@@ -22,15 +22,15 @@ export const ANSWERS_FIRST_KEYS = {
   business_hours: "home.phone.answersFirst.teamDuringHours",
 } as const satisfies Record<StaffFirstMode, string>;
 
-/** The heading over the numbers: ready before the first call, then the agent, or the agents, taking calls. */
+/** The heading over the numbers: waiting until someone first calls a number, then the agent, or the agents, taking calls. */
 export function phoneStatusKey(called: boolean, lines: ReadonlyArray<Pick<HomePhoneLine, "agentId">>) {
-  if (!called) return "home.phone.status.ready" as const;
+  if (!called) return "home.phone.status.waiting" as const;
   return new Set(lines.map((line) => line.agentId)).size > 1 ? "home.phone.status.liveMany" as const : "home.phone.status.live" as const;
 }
 
 /**
  * Home's phone line and last 30 days. Over the card, a section heading says
- * whether the line is ready or taking calls. The
+ * whether the line is still waiting for its first call or taking calls. The
  * card starts with each number, who answers it first beside it, and its Test
  * call at the row's end; with several numbers each row names its agent. Under a divider it holds `results`. A business
  * with no number gets the card with the results alone, and no heading.

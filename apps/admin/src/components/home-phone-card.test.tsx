@@ -42,11 +42,11 @@ async function renderCard(props: { called?: boolean; canSetUp?: boolean; lines: 
 }
 
 describe("phone card on Home", () => {
-  it("heads the card with the ready status and a green dot, then labels the number, who answers first, Test call and the results", async () => {
+  it("heads the card with the waiting status and a green dot, then labels the number, who answers first, Test call and the results", async () => {
     const opened: unknown[] = [];
     const unregister = registerTestWindow((options) => opened.push(options));
     const { container } = await renderCard({ lines: [front] });
-    const heading = screen.getByRole("heading", { name: en.home.phone.status.ready });
+    const heading = screen.getByRole("heading", { name: en.home.phone.status.waiting });
     // The dot sits after the heading's text, green and still in both states.
     const dotLine = heading.nextElementSibling!;
     expect(dotLine.getAttribute("data-slot")).toBe("phone-status-dot-line");
@@ -82,7 +82,7 @@ describe("phone card on Home", () => {
     expect(card.firstElementChild!.getAttribute("data-slot")).toBe("phone-lines");
     expect(card.firstElementChild!.className).toContain("border-b");
     expect(within(card as HTMLElement).getByTestId("results")).toBeTruthy();
-    expect(screen.getByRole("region", { name: en.home.phone.status.ready }).contains(card)).toBe(true);
+    expect(screen.getByRole("region", { name: en.home.phone.status.waiting }).contains(card)).toBe(true);
     unregister();
   });
 
@@ -90,7 +90,7 @@ describe("phone card on Home", () => {
     await renderCard({ called: true, lines: [{ ...front, staffFirstMode: "always" }] });
     const heading = screen.getByRole("heading", { name: en.home.phone.status.live });
     expect(heading.nextElementSibling!.querySelector("[data-slot='phone-status-dot']")!.className).toContain("bg-status-success-foreground");
-    expect(screen.queryByText(en.home.phone.status.ready)).toBeNull();
+    expect(screen.queryByText(en.home.phone.status.waiting)).toBeNull();
     expect(screen.getByRole("button", { name: en.home.phone.answersFirst.team })).toBeTruthy();
   });
 
@@ -157,7 +157,7 @@ describe("phone card on Home", () => {
 
   it("writes Serbian in Latin script", async () => {
     await renderCard({ lines: [front], results: null }, "sr");
-    expect(screen.getByText(sr.home.phone.status.ready)).toBeTruthy();
+    expect(screen.getByText(sr.home.phone.status.waiting)).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/[Ѐ-ӿ]/);
   });
 });

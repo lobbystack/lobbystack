@@ -246,10 +246,10 @@ describe("Upcoming rows on Home", () => {
 describe("phone card on Home", () => {
   it("heads the card with the status and keeps the number, Test call and the results in it, above Action required", async () => {
     const i18n = await setup("en", null, { role: "business_owner", phoneLines: [{ e164: "+14165550100", agentId: "agent-1", agentName: "Front desk", staffFirstMode: "never" }] });
-    const phone = screen.getByRole("region", { name: i18n.t("home.phone.status.ready") });
+    const phone = screen.getByRole("region", { name: i18n.t("home.phone.status.waiting") });
     const card = within(phone).getByText("(416) 555-0100").closest("[data-slot='surface']")!;
     // The status heading sits over the card, not in it.
-    expect(card.contains(screen.getByRole("heading", { name: i18n.t("home.phone.status.ready") }))).toBe(false);
+    expect(card.contains(screen.getByRole("heading", { name: i18n.t("home.phone.status.waiting") }))).toBe(false);
     // Test call (a placeholder here, with no test window mounted) sits in the card with the number.
     expect(within(card as HTMLElement).getByText(i18n.t("common:testCall.trigger"))).toBeTruthy();
     // The chip opens the setting in a dialog on Home rather than leaving for the agent's page.
@@ -264,7 +264,7 @@ describe("phone card on Home", () => {
 
   it("keeps the results card, without the phone part, while the business has no number", async () => {
     const i18n = await setup("en", null, { role: "business_owner", phoneLines: [] });
-    expect(screen.queryByRole("heading", { name: i18n.t("home.phone.status.ready") })).toBeNull();
+    expect(screen.queryByRole("heading", { name: i18n.t("home.phone.status.waiting") })).toBeNull();
     expect(screen.getByRole("heading", { name: i18n.t("home.results.bookedValue") }).closest("[data-slot='surface']")).toBeTruthy();
   });
 });
@@ -283,11 +283,11 @@ describe("Home while it loads", () => {
     expect(screen.getByText(i18n.t("home.chart.title"))).toBeTruthy();
     expect(screen.getByText(i18n.t("home.recentCalls.title"))).toBeTruthy();
     // The status heading and the phone part's place are held with the results, before Home knows whether the business has a number.
-    for (const label of [i18n.t("home.phone.status.ready"), i18n.t("home.phone.answersFirst.agent"), i18n.t("common:testCall.trigger")]) expect(screen.getByText(label).closest("[data-slot='skeleton']")).toBeTruthy();
-    expect(screen.getByText(i18n.t("home.phone.status.ready")).closest("[aria-busy='true']")).toBe(screen.getByText(i18n.t("home.results.bookedValue")).closest("[aria-busy='true']"));
+    for (const label of [i18n.t("home.phone.status.waiting"), i18n.t("home.phone.answersFirst.agent"), i18n.t("common:testCall.trigger")]) expect(screen.getByText(label).closest("[data-slot='skeleton']")).toBeTruthy();
+    expect(screen.getByText(i18n.t("home.phone.status.waiting")).closest("[aria-busy='true']")).toBe(screen.getByText(i18n.t("home.results.bookedValue")).closest("[aria-busy='true']"));
     // The heading's placeholder sits over the card's; Test call's sits in the card, with the number's.
     const card = screen.getByText(i18n.t("home.phone.answersFirst.agent")).closest("[data-slot='surface']")!;
-    expect(card.contains(screen.getByText(i18n.t("home.phone.status.ready")))).toBe(false);
+    expect(card.contains(screen.getByText(i18n.t("home.phone.status.waiting")))).toBe(false);
     expect(card.contains(screen.getByText(i18n.t("common:testCall.trigger")))).toBe(true);
     // Who answers first holds its place beside the number, on the row Test call ends, as the card shows it.
     const chip = screen.getByText(i18n.t("home.phone.answersFirst.agent")).closest("[data-slot='skeleton']")!;

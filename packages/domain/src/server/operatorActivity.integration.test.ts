@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { agents, appointments, businessMemberships, phoneNumbers, businesses, calls, contacts, conversations, createDatabaseClient, messages, services, staff, transcripts, users, widgetVisitors, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
+import { DASHBOARD_TEST_CALL_WIDGET_ID, WIDGET_VOICE_ID } from "@lobbystack/shared";
 
 import { getAnalytics, readAnalyticsResults } from "./analytics";
 import { deleteContact, getContactDetail, listContacts } from "./contacts";
@@ -500,8 +501,10 @@ describe.skipIf(!client)("phone card on Home", () => {
         { e164: `+1416555${suffix}2`, agentId: evening!.id, agentName: "Evening", staffFirstMode: "business_hours" },
       ]);
 
-      // The operator's test call from the browser isn't a call to the number.
-      await tx.insert(calls).values({ businessId, provider: "openai_live", providerCallId: `rtc_${randomUUID()}`, transport: "web_voice", status: "completed", startedAt: new Date() });
+      // The operator's test call, a website call and a demo's call aren't calls to the number.
+      await tx.insert(calls).values({ businessId, provider: "openai_live", providerCallId: `rtc_${randomUUID()}`, transport: "web_voice", widgetId: DASHBOARD_TEST_CALL_WIDGET_ID, status: "completed", startedAt: new Date() });
+      await tx.insert(calls).values({ businessId, provider: "openai_live", providerCallId: `rtc_${randomUUID()}`, transport: "web_voice", widgetId: WIDGET_VOICE_ID, status: "completed", startedAt: new Date() });
+      await tx.insert(calls).values({ businessId, provider: "openai_live", providerCallId: `rtc_${randomUUID()}`, transport: "webrtc", status: "completed", startedAt: new Date() });
       expect(await hasPhoneCall(tx, businessId)).toBe(false);
       await tx.insert(calls).values({ businessId, providerCallId: randomUUID(), transport: "voice", status: "completed", startedAt: new Date() });
       expect(await hasPhoneCall(tx, businessId)).toBe(true);

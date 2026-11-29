@@ -11,7 +11,7 @@
     "title": "Početna",
     "phone": {
       "status": {
-        "ready": "Spremno za Vaš prvi poziv",
+        "waiting": "Čeka se Vaš prvi poziv",
         "live": "Vaš agent prima pozive",
         "liveMany": "Vaši agenti primaju pozive"
       },

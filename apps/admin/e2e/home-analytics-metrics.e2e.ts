@@ -74,12 +74,12 @@ test("Home's phone card shows the number, waits for the first call, says who ans
     await page.goto("/");
     await expect(page.getByRole("heading", { name: dashboardCopy.home.title, exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: dashboardCopy.home.results.bookedValue, exact: true })).toBeVisible();
-    await expect(page.getByRole("heading", { name: dashboardCopy.home.phone.status.ready, exact: true })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: dashboardCopy.home.phone.status.waiting, exact: true })).toHaveCount(0);
 
     // A 555 exchange, so the number always formats; a random exchange can start with 0 and stay unformatted.
     const { e164 } = await holdNumber(database, businessId, { carrier: "twilio", e164: `+1416555${String(Math.floor(Math.random() * 10_000)).padStart(4, "0")}` });
     await page.goto("/");
-    const phone = page.getByRole("region", { name: dashboardCopy.home.phone.status.ready, exact: true });
+    const phone = page.getByRole("region", { name: dashboardCopy.home.phone.status.waiting, exact: true });
     await expect(phone).toContainText(`(${e164.slice(2, 5)}) ${e164.slice(5, 8)}-${e164.slice(8)}`);
     // The status heads the card from outside it; the number and the results share the card, above Action required.
     const section = page.locator("section", { has: page.locator("#home-phone-title") });
