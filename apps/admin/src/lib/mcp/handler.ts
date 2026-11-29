@@ -81,7 +81,7 @@ function principalFor(credential: VerifiedCredential): McpPrincipal {
     }
     case "oauth": {
       const { grant } = credential;
-      return { kind: "business", caller: { businessId: grant.businessId, grantId: grant.grantId, userId: grant.userId, actor: "mcp" }, scopes: grant.scopes, logFields: { oauth_grant_id: grant.grantId, oauth_client_id: grant.clientId } };
+      return { kind: "business", caller: { businessId: grant.businessId, grantId: grant.grantId, userId: grant.userId, actor: "mcp" }, scopes: grant.scopes, toolsVersion: grant.mcpToolsVersion, logFields: { oauth_grant_id: grant.grantId, oauth_client_id: grant.clientId } };
     }
     case "platform_key": {
       const { key } = credential;
@@ -91,7 +91,7 @@ function principalFor(credential: VerifiedCredential): McpPrincipal {
     case "partner_oauth": {
       const { grant } = credential;
       const subject: PartnerSubject = { kind: "member", partnerId: grant.partnerId, userId: grant.userId, grantId: grant.grantId, scopes: grant.scopes };
-      return { kind: "partner", subject, scopes: grant.scopes, principalId: `grant:${grant.grantId}`, logFields: { oauth_grant_id: grant.grantId, oauth_client_id: grant.clientId, partner_id: grant.partnerId } };
+      return { kind: "partner", subject, scopes: grant.scopes, toolsVersion: grant.mcpToolsVersion, principalId: `grant:${grant.grantId}`, logFields: { oauth_grant_id: grant.grantId, oauth_client_id: grant.clientId, partner_id: grant.partnerId } };
     }
   }
 }

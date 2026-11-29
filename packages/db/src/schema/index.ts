@@ -2545,6 +2545,8 @@ export const oauthConsents = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }),
     // LobbyStack's own column: when the grant last made an MCP request.
     lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+    // LobbyStack's own column: which MCP tools the grant reaches, 1 for the hand-written ones (migration 0223).
+    mcpToolsVersion: smallint("mcp_tools_version").default(2).notNull(),
   },
   (table) => [index("oauth_consents_grant_idx").on(table.clientId, table.userId, table.referenceId), index("oauth_consents_reference_idx").on(table.referenceId)],
 );

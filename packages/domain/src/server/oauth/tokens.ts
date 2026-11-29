@@ -2,7 +2,7 @@ import { createHmac } from "node:crypto";
 
 import { sql } from "drizzle-orm";
 
-import { isApiKeyScope, type ApiKeyScope, type PartnerRole } from "@lobbystack/shared";
+import { isApiKeyScope, MCP_TOOLS_VERSIONS, type ApiKeyScope, type McpToolsVersion, type PartnerRole } from "@lobbystack/shared";
 
 import type { DomainContext } from "../context";
 import { derivePepper } from "../publicApi/apiKeys";
@@ -29,6 +29,11 @@ export function isOAuthAccessToken(value: string): boolean {
   return value.startsWith(OAUTH_ACCESS_TOKEN_PREFIX) && value.length > OAUTH_ACCESS_TOKEN_PREFIX.length && value.length <= 512;
 }
 
+/** A grant's tool set as stored; anything unknown reads as the older, smaller set. */
+function mcpToolsVersionOf(value: number | null): McpToolsVersion {
+  return value === MCP_TOOLS_VERSIONS.registry ? MCP_TOOLS_VERSIONS.registry : MCP_TOOLS_VERSIONS.handWritten;
+}
+
 export type ResolvedOAuthGrant = {
   businessId: string;
   grantId: string;
@@ -38,6 +43,8 @@ export type ResolvedOAuthGrant = {
   scopes: ApiKeyScope[];
   resources: string[];
   expiresAt: Date;
+  /** Which MCP tools the grant reaches: the hand-written ones for a grant approved before the rest were generated. */
+  mcpToolsVersion: McpToolsVersion;
 };
 
 /**
@@ -47,8 +54,8 @@ export type ResolvedOAuthGrant = {
 export async function resolveOAuthAccessToken(context: DomainContext, token: string): Promise<ResolvedOAuthGrant | null> {
   if (!isOAuthAccessToken(token)) return null;
   const hash = hashOAuthToken(token.slice(OAUTH_ACCESS_TOKEN_PREFIX.length), "access_token");
-  const result = await context.db.execute<{ business_id: string; grant_id: string; user_id: string; client_id: string; client_name: string | null; scopes: string[] | null; resources: string[] | null; expires_at: Date | string }>(
-    sql`select business_id, grant_id, user_id, client_id, client_name, scopes, resources, expires_at from app.resolve_oauth_access_token(${hash})`,
+  const result = await context.db.execute<{ business_id: string; grant_id: string; user_id: string; client_id: string; client_name: string | null; scopes: string[] | null; resources: string[] | null; expires_at: Date | string; mcp_tools_version: number | null }>(
+    sql`select business_id, grant_id, user_id, client_id, client_name, scopes, resources, expires_at, mcp_tools_version from app.resolve_oauth_access_token(${hash})`,
   );
   const row = result.rows[0];
   if (!row) return null;
@@ -61,6 +68,7 @@ export async function resolveOAuthAccessToken(context: DomainContext, token: str
     scopes: (row.scopes ?? []).filter(isApiKeyScope),
     resources: row.resources ?? [],
     expiresAt: new Date(row.expires_at),
+    mcpToolsVersion: mcpToolsVersionOf(row.mcp_tools_version),
   };
 }
 
@@ -84,6 +92,8 @@ export type ResolvedPartnerOAuthGrant = {
   scopes: ApiKeyScope[];
   resources: string[];
   expiresAt: Date;
+  /** Which MCP tools the grant reaches: the hand-written ones for a grant approved before the rest were generated. */
+  mcpToolsVersion: McpToolsVersion;
 };
 
 /** The reference_id an agency grant and its tokens carry: the partner, prefixed so it never reads as a business id. */
@@ -99,8 +109,8 @@ export function partnerOAuthReference(partnerId: string): string {
 export async function resolvePartnerOAuthAccessToken(context: DomainContext, token: string): Promise<ResolvedPartnerOAuthGrant | null> {
   if (!isOAuthAccessToken(token)) return null;
   const hash = hashOAuthToken(token.slice(OAUTH_ACCESS_TOKEN_PREFIX.length), "access_token");
-  const result = await context.db.execute<{ partner_id: string; grant_id: string; user_id: string; partner_role: PartnerRole; client_id: string; client_name: string | null; scopes: string[] | null; resources: string[] | null; expires_at: Date | string }>(
-    sql`select partner_id, grant_id, user_id, partner_role, client_id, client_name, scopes, resources, expires_at from app.resolve_partner_oauth_access_token(${hash})`,
+  const result = await context.db.execute<{ partner_id: string; grant_id: string; user_id: string; partner_role: PartnerRole; client_id: string; client_name: string | null; scopes: string[] | null; resources: string[] | null; expires_at: Date | string; mcp_tools_version: number | null }>(
+    sql`select partner_id, grant_id, user_id, partner_role, client_id, client_name, scopes, resources, expires_at, mcp_tools_version from app.resolve_partner_oauth_access_token(${hash})`,
   );
   const row = result.rows[0];
   if (!row) return null;
@@ -114,5 +124,6 @@ export async function resolvePartnerOAuthAccessToken(context: DomainContext, tok
     scopes: (row.scopes ?? []).filter(isApiKeyScope),
     resources: row.resources ?? [],
     expiresAt: new Date(row.expires_at),
+    mcpToolsVersion: mcpToolsVersionOf(row.mcp_tools_version),
   };
 }

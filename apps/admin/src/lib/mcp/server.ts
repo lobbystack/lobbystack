@@ -18,7 +18,7 @@ import {
   type PartnerSubject,
   type TemplateStorage,
 } from "@lobbystack/domain";
-import { apiOperations, type ApiErrorCode, type ApiKeyScope, type ApiOperationId } from "@lobbystack/shared";
+import { apiOperations, type ApiErrorCode, type ApiKeyScope, type ApiOperationId, type McpToolsVersion } from "@lobbystack/shared";
 
 import { createDomainContext, createWorkerDomainContext } from "../domain-context";
 import { reportServerError } from "../error-reporting";
@@ -42,6 +42,8 @@ export type McpBusinessPrincipal = {
   kind: "business";
   caller: ApiCaller;
   scopes: readonly ApiKeyScope[];
+  /** The tools an OAuth grant was approved for. API keys get the current set. */
+  toolsVersion?: McpToolsVersion;
   /** Ids for the request log. Never a key or token. */
   logFields: Record<string, string>;
 };
@@ -55,6 +57,8 @@ export type McpPartnerPrincipal = {
   kind: "partner";
   subject: PartnerSubject;
   scopes: readonly ApiKeyScope[];
+  /** The per-business tools an agency grant was approved for. Platform keys get the current set. */
+  toolsVersion?: McpToolsVersion;
   /** Who the rate limit counts: the key, shared with its REST requests, or the grant. */
   principalId: string;
   logFields: Record<string, string>;
@@ -262,7 +266,7 @@ export function createLobbyStackMcpServer(principal: McpPrincipal, dependencies:
 
   if (principal.kind === "business") {
     const { caller } = principal;
-    for (const entry of toolsForScopes(principal.scopes)) {
+    for (const entry of toolsForScopes(principal.scopes, principal.toolsVersion)) {
       register(entry, entry.inputSchema, async (args) => await handle(entry.name, () => ({ business_id: caller.businessId }), async () => await runBusinessTool(entry, caller, args)));
     }
     return server;
@@ -270,7 +274,7 @@ export function createLobbyStackMcpServer(principal: McpPrincipal, dependencies:
 
   // A partner connection: the per-business tools take the business to act on.
   const businessCaller = dependencies.partnerBusinessCaller ?? ((target: McpPartnerPrincipal, businessId: string) => defaultPartnerBusinessCaller(dependencies, target, businessId));
-  for (const entry of toolsForScopes(principal.scopes)) {
+  for (const entry of toolsForScopes(principal.scopes, principal.toolsVersion)) {
     register(entry, entry.inputSchema.extend({ business_id: businessIdInput }), async (args) => {
       const { business_id: businessId, ...rest } = args as Record<string, unknown> & { business_id: string };
       return await handle(entry.name, () => ({ business_id: businessId }), async () => await runBusinessTool(entry, await businessCaller(principal, businessId), rest));

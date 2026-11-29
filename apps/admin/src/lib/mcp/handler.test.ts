@@ -37,7 +37,7 @@ vi.mock("@lobbystack/domain", async (importOriginal) => {
 import { randomUUID } from "node:crypto";
 
 import { PublicApiError, type ApiCaller, type PartnerPlatformKey, type ResolvedApiKey, type ResolvedOAuthGrant, type ResolvedPartnerOAuthGrant } from "@lobbystack/domain";
-import { apiKeyScopes, apiOperations, type ApiKeyScope } from "@lobbystack/shared";
+import { apiKeyScopes, apiOperations, CURRENT_MCP_TOOLS_VERSION, MCP_TOOLS_VERSIONS, type ApiKeyScope, type McpToolsVersion } from "@lobbystack/shared";
 
 import type { RateLimitDecision } from "../public-api/rate-limit";
 import { v1 } from "../public-api/routes";
@@ -65,9 +65,9 @@ const grantUser = "9d0e1f2a-3b4c-4d5e-9f6a-8b9c0d1e2f3a";
 const grants: Record<string, ResolvedOAuthGrant> = {};
 let touchedGrants: string[] = [];
 
-function grantToken(scopes: ApiKeyScope[], options: { businessId?: string; resources?: string[]; grantId?: string } = {}): string {
+function grantToken(scopes: ApiKeyScope[], options: { businessId?: string; resources?: string[]; grantId?: string; mcpToolsVersion?: McpToolsVersion } = {}): string {
   const token = `lsa_${randomUUID().replace(/-/g, "")}`;
-  grants[token] = { businessId: options.businessId ?? businessA, grantId: options.grantId ?? grantIdA, userId: grantUser, clientId: "https://claude.ai/oauth/mcp-oauth-client-metadata", clientName: "Claude", scopes, resources: options.resources ?? ["http://localhost:3000/api/mcp"], expiresAt: new Date(Date.now() + 3_600_000) };
+  grants[token] = { businessId: options.businessId ?? businessA, grantId: options.grantId ?? grantIdA, userId: grantUser, clientId: "https://claude.ai/oauth/mcp-oauth-client-metadata", clientName: "Claude", scopes, resources: options.resources ?? ["http://localhost:3000/api/mcp"], expiresAt: new Date(Date.now() + 3_600_000), mcpToolsVersion: options.mcpToolsVersion ?? CURRENT_MCP_TOOLS_VERSION };
   return token;
 }
 
@@ -124,9 +124,9 @@ function partnerKeyWith(scopes: ApiKeyScope[]): string {
   return secret;
 }
 
-function agencyToken(scopes: ApiKeyScope[], role: "owner" | "admin" | "member" = "admin"): string {
+function agencyToken(scopes: ApiKeyScope[], role: "owner" | "admin" | "member" = "admin", mcpToolsVersion: McpToolsVersion = CURRENT_MCP_TOOLS_VERSION): string {
   const token = `lsa_${randomUUID().replace(/-/g, "")}`;
-  partnerGrants[token] = { partnerId, grantId: agencyGrantId, userId: agencyUser, role, clientId: "https://claude.ai/oauth/mcp-oauth-client-metadata", clientName: "Claude", scopes, resources: ["http://localhost:3000/api/mcp"], expiresAt: new Date(Date.now() + 3_600_000) };
+  partnerGrants[token] = { partnerId, grantId: agencyGrantId, userId: agencyUser, role, clientId: "https://claude.ai/oauth/mcp-oauth-client-metadata", clientName: "Claude", scopes, resources: ["http://localhost:3000/api/mcp"], expiresAt: new Date(Date.now() + 3_600_000), mcpToolsVersion };
   return token;
 }
 
@@ -296,6 +296,35 @@ describe("MCP authentication", () => {
 
   it("the SDK client surfaces a 401 when the key is wrong", async () => {
     await expect(connect("lsk_00000000_wrong")).rejects.toThrow();
+  });
+});
+
+// A grant approved before the generated tools keeps the hand-written ones until its person connects the app again.
+describe("MCP tools per grant", () => {
+  const handWritten = handWrittenMcpTools.map((tool) => tool.name).sort();
+  const scopes: ApiKeyScope[] = ["business:read", "business:write", "calls:read", "contacts:read", "contacts:write", "appointments:read", "appointments:write", "messages:read", "messages:write", "knowledge:read", "knowledge:write"];
+
+  it("lists only the hand-written tools to a grant approved before the generated ones", async () => {
+    const client = await connect(grantToken(scopes, { mcpToolsVersion: MCP_TOOLS_VERSIONS.handWritten }));
+    expect((await client.listTools()).tools.map((tool) => tool.name).sort()).toEqual(handWritten);
+    await expect(client.callTool({ name: "search_knowledge", arguments: { query: "hours" } })).rejects.toThrow(/search_knowledge not found/);
+  });
+
+  it("lists the generated tools to a grant approved since, and to an API key", async () => {
+    const granted = (await (await connect(grantToken(scopes))).listTools()).tools.map((tool) => tool.name);
+    expect(granted).toEqual(expect.arrayContaining(["search_knowledge", "add_website", ...handWritten]));
+    expect(granted.length).toBeGreaterThan(handWritten.length);
+    const keyed = (await (await connect("lsk_aaaaaaaa_full")).listTools()).tools.map((tool) => tool.name);
+    expect(keyed).toEqual(expect.arrayContaining(["search_knowledge", "add_website"]));
+  });
+
+  it("gives an older agency grant only the hand-written per-business tools, beside the partner tools", async () => {
+    const older = (await (await connect(agencyToken(["business:read", "knowledge:read", "partner:read"], "admin", MCP_TOOLS_VERSIONS.handWritten))).listTools()).tools.map((tool) => tool.name);
+    const current = (await (await connect(agencyToken(["business:read", "knowledge:read", "partner:read"]))).listTools()).tools.map((tool) => tool.name);
+    expect(older).toContain("get_business");
+    expect(older).not.toContain("search_knowledge");
+    expect(current).toContain("search_knowledge");
+    expect(older.filter((name) => !current.includes(name))).toEqual([]);
   });
 });
 

@@ -111,6 +111,15 @@ const mcpToolScopes = ["business:read", "business:write", "calls:read", "contact
 export type OAuthGrantableScope = (typeof mcpToolScopes)[number];
 
 /** Scopes an MCP client can be granted with OAuth. Scopes without MCP tools, such as webhooks:manage, are never offered. */
+/**
+ * Which MCP tools an OAuth grant reaches (migration 0223). A grant approved
+ * before the tools came from the v1 registry keeps the hand-written ones
+ * until the person connects the app again; API keys always get the current set.
+ */
+export const MCP_TOOLS_VERSIONS = { handWritten: 1, registry: 2 } as const;
+export type McpToolsVersion = (typeof MCP_TOOLS_VERSIONS)[keyof typeof MCP_TOOLS_VERSIONS];
+export const CURRENT_MCP_TOOLS_VERSION: McpToolsVersion = MCP_TOOLS_VERSIONS.registry;
+
 export const oauthGrantableScopes = apiKeyScopes.filter((scope): scope is OAuthGrantableScope => (mcpToolScopes as readonly string[]).includes(scope));
 
 /**
