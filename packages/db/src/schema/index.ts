@@ -603,7 +603,8 @@ export const services = pgTable(
     // A Cal.com or Calendly event type the service follows (migration 0221): its
     // name, length, description and price, and its open times, which the
     // reconcile job copies into calendarSlots. "manual" services keep LobbyStack's availability.
-    calendarConnectionId: uuid("calendar_connection_id").references((): AnyPgColumn => calendarConnections.id, { onDelete: "set null" }),
+    // No action on delete: a disconnect unlinks its services first (migration 0221).
+    calendarConnectionId: uuid("calendar_connection_id").references((): AnyPgColumn => calendarConnections.id),
     calendarEventTypeId: text("calendar_event_type_id"),
     syncSource: varchar("sync_source", { length: 16 }).$type<"manual" | "calendar">().default("manual").notNull(),
     /** The event type meets by video or a link, so the caller needs the link the provider emails. */

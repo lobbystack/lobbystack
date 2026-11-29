@@ -142,4 +142,37 @@ describe.skipIf(!client)("calendar event types as services", () => {
       expect(await findOpenings({ db }, { businessId, serviceName: "Product demo", date })).toMatchObject({ openings: [], reason: "calendar_not_synced" });
     });
   });
+  // The link check needs both the event type and the connection; nothing may set the connection null under it.
+  it("deletes a business whose services are linked to its calendar", async () => {
+    await rollbackTest(async (tx) => {
+      const { businessId, connectionId, db } = await seed(tx);
+      await syncCalendarEventTypes({ db }, { businessId, connectionId, eventTypes });
+      await tx.execute(sql`reset role`);
+      await tx.delete(businesses).where(eq(businesses.id, businessId));
+      expect(await tx.select({ id: services.id }).from(services).where(eq(services.businessId, businessId))).toEqual([]);
+      expect(await tx.select({ id: calendarConnections.id }).from(calendarConnections).where(eq(calendarConnections.id, connectionId))).toEqual([]);
+    });
+  });
+
+  it("unlinks a calendar's services when it disconnects, so its connection can go", async () => {
+    await rollbackTest(async (tx) => {
+      const { businessId, connectionId, db } = await seed(tx);
+      await syncCalendarEventTypes({ db }, { businessId, connectionId, eventTypes });
+      await disconnectCalendarInTransaction(tx, { businessId, connectionId });
+      await tx.execute(sql`reset role`);
+      expect(await tx.select({ syncSource: services.syncSource, connectionId: services.calendarConnectionId }).from(services).where(eq(services.businessId, businessId))).toEqual([{ syncSource: "manual", connectionId: null }, { syncSource: "manual", connectionId: null }]);
+      await tx.delete(calendarConnections).where(eq(calendarConnections.id, connectionId));
+      expect(await tx.select({ id: services.id }).from(services).where(eq(services.businessId, businessId))).toHaveLength(2);
+    });
+  });
+
+  it("refuses to delete a connection that services still follow", async () => {
+    await rollbackTest(async (tx) => {
+      const { businessId, connectionId, db } = await seed(tx);
+      await syncCalendarEventTypes({ db }, { businessId, connectionId, eventTypes });
+      await tx.execute(sql`reset role`);
+      await expect(tx.transaction(async (inner) => { await inner.delete(calendarConnections).where(eq(calendarConnections.id, connectionId)); })).rejects.toThrow();
+      expect(await tx.select({ syncSource: services.syncSource }).from(services).where(eq(services.businessId, businessId))).toEqual([{ syncSource: "calendar" }, { syncSource: "calendar" }]);
+    });
+  });
 });
