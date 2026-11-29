@@ -306,16 +306,11 @@
     "defaults": {
       "title": "Valores predeterminados"
     },
-    "summary": {
-      "label": "Resumen del negocio",
-      "hint": "Lo que su agente dice a quienes llaman sobre el negocio.",
-      "placeholder": "Por ejemplo: Clínica Familiar Maple es una clínica de Toronto que ofrece chequeos, vacunas y fisioterapia.",
-      "regenerate": "Reescribir con IA",
-      "regenerating": "La IA lo está reescribiendo a partir de su conocimiento. Tardará un momento.",
-      "rewriteCompleted": "Resumen del negocio reescrito.",
-      "rewriteEmpty": "Su conocimiento aún no dice a qué se dedica el negocio, así que el resumen no cambió.",
-      "rewriteFailed": "No pudimos reescribir el resumen. Inténtelo de nuevo.",
-      "rewriteNeedsKnowledge": "Añada conocimiento primero, para que la IA tenga de dónde escribir."
+    "profile": {
+      "label": "Perfil del negocio",
+      "empty": "Todavía no hay",
+      "view": "Ver",
+      "viewLabel": "Ver {{field}}"
     },
     "bookingPolicy": {
       "label": "Política de reservas",

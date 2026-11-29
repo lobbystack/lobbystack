@@ -4,9 +4,9 @@ import { and, desc, eq, gt, gte, inArray, isNull, lte, ne, notInArray, sql } fro
 import { agentOfRow, agents, businesses, calls, defaultAgentOf, enqueueOutbox, numberTrials, numberWaitlist, onboardingPhoneVerifications, phoneNumbers, users, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 import { numberCountryReady } from "@lobbystack/providers/telephony/config";
 import { CARRIERS_FORWARDING_REFUSED_CALLS, CARRIERS_WITH_STAFF_FIRST, isCarrierId, type CarrierId, type NumberRoutingMode } from "@lobbystack/providers/telephony/types";
-import { isTransferPhone, normalizeInterfaceLocale, type InterfaceLocale } from "@lobbystack/shared";
+import { errorCode, isTransferPhone, normalizeInterfaceLocale, type InterfaceLocale } from "@lobbystack/shared";
 
-import { hasMinimumRole, requireBusinessAdmin, requireBusinessMembership } from "../authz";
+import { AuthorizationError, hasMinimumRole, requireBusinessAdmin, requireBusinessMembership } from "../authz";
 import { enqueueAgentSnapshotRefresh } from "./agentSnapshot";
 import type { DomainContext } from "./context";
 import { loadEntitlement } from "./entitlement";
@@ -452,6 +452,23 @@ export async function verifiedPhone(tx: DatabaseTransaction, input: { userId: st
   return attempt ? { phone: user.phone, countryCode: attempt.countryCode.toUpperCase() } : null;
 }
 
+/**
+ * Whether the business, the person or their verified phone already had a
+ * trial. The database function checks the person's membership again, in a
+ * snapshot of its own, so someone removed from the team, or a business
+ * deleted, after the request's own check fails there. That is the same
+ * refusal, a 403, rather than a server error.
+ */
+export async function numberTrialUsedInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string }): Promise<boolean> {
+  try {
+    const used = await tx.execute(sql`SELECT app.number_trial_used(${input.businessId}::uuid, ${input.userId}::uuid) AS used`);
+    return Boolean((used.rows[0] as { used?: boolean } | undefined)?.used);
+  } catch (error) {
+    if (errorCode(error) === "42501") throw new AuthorizationError();
+    throw error;
+  }
+}
+
 /** Whether the host's free trial and plans are for this business: a cloud business that doesn't pay yet, and never a partner's, which pays its partner. */
 async function offersHostTrialInTransaction(tx: DatabaseTransaction, businessId: string): Promise<boolean> {
   const business = (await tx.select({ deploymentMode: businesses.deploymentMode }).from(businesses).where(eq(businesses.id, businessId)).limit(1))[0];
@@ -467,8 +484,7 @@ async function trialAvailableInTransaction(tx: DatabaseTransaction, input: { use
   if (!await offersHostTrialInTransaction(tx, input.businessId)) return false;
   const number = await tx.select({ id: phoneNumbers.id }).from(phoneNumbers).where(and(eq(phoneNumbers.businessId, input.businessId), inArray(phoneNumbers.status, ["active", "provisioning"]))).limit(1);
   // The same once-per-workspace, per-user and per-phone rule the claim enforces.
-  const used = await tx.execute(sql`SELECT app.number_trial_used(${input.businessId}::uuid, ${input.userId}::uuid) AS used`);
-  if (number.length || (used.rows[0] as { used?: boolean } | undefined)?.used) return false;
+  if (number.length || await numberTrialUsedInTransaction(tx, input)) return false;
   const countries = trialCountries() as string[];
   // An owner who hasn't verified a mobile yet verifies it on the way to the number.
   const verified = await verifiedPhone(tx, input);
@@ -545,8 +561,7 @@ export async function onboardingNumberTrialOutlookInTransaction(tx: DatabaseTran
   const verified = await verifiedPhone(tx, input);
   if (verified) return { verificationNeeded: false, refusal: hostTrialCountryRefusal({ ipCountry: input.ipCountry, verifiedCountry: verified.countryCode, trialCountries: countries }) };
   // The same once-per-workspace, per-user and per-phone rule the claim applies.
-  const used = await tx.execute(sql`SELECT app.number_trial_used(${input.businessId}::uuid, ${input.userId}::uuid) AS used`);
-  if ((used.rows[0] as { used?: boolean } | undefined)?.used) return { verificationNeeded: false, refusal: "trial_already_used" };
+  if (await numberTrialUsedInTransaction(tx, input)) return { verificationNeeded: false, refusal: "trial_already_used" };
   if (countries.length === 0) return { verificationNeeded: false, refusal: "trial_not_available" };
   // Someone in a country without trial numbers gets the plans before any search.
   const countryRefusal = hostTrialCountryRefusal({ ipCountry: input.ipCountry, verifiedCountry: null, trialCountries: countries });

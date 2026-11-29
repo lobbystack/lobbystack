@@ -72,7 +72,7 @@ export type Capabilities = {
 };
 
 const BOOKING_GUIDANCE: Record<BookingMode, string> = {
-  instant: "You can book appointments. Use findAvailability to get open times and offer one or two. In the same reply, ask for anything the booking still needs that the caller hasn't given, such as their name or a phone number you don't have, so one yes books it. Once the caller accepts a time you offered, book it with bookAppointment without calling findAvailability again.",
+  instant: "You can book appointments. Use findAvailability to get open times and offer one or two. In the same reply, ask for anything the booking still needs that the caller hasn't given, such as their name or a way to reach them you don't have, so one yes books it. Once the caller accepts a time you offered, book it with bookAppointment without calling findAvailability again.",
   request: "You don't book directly. Collect the service, the caller's preferred day and time, their name and callback number, then use requestAppointment. Tell the caller the team will confirm the time.",
   off: "You don't book appointments. If the caller wants one, take a message so the team can follow up.",
 };
@@ -83,7 +83,7 @@ const LIVE_CHAT_GUIDANCE = [
   "Someone from the team can join this website chat, but the chat can't be transferred to a phone call.",
   "When the visitor asks for a person, or a rule says to transfer them, call requestTeamMember right away with what they need. It checks whether anyone can join now.",
   "When it succeeds, tell the visitor you've let the team know, someone will reply here shortly, and they can keep writing meanwhile. Never say or suggest someone has already joined.",
-  "When it says nobody can join, offer to take a message so someone from the team calls them back: get their name and the best number to reach them, then save it with takeMessage.",
+  "When it says nobody can join, offer to take a message so someone from the team gets back to them: get their name and an email or a phone number, then save it with takeMessage.",
   "Never say or suggest the visitor is being transferred or connected to a phone call.",
 ].join(" ");
 
@@ -126,7 +126,7 @@ function webPersonRule(snapshot: BusinessContextSnapshot, channel: Exclude<Agent
     channel === "instagram" || channel === "sms"
       // The team can answer in the same conversation, so a phone number is optional.
       ? `When the ${who} asks for a person, or a rule says to transfer them, ${personFromWeb(snapshot)}, and offer to take a message so someone from the team replies here: get their name, and a phone number only if they'd rather be called, then save it with takeMessage.`
-      : `When the ${who} asks for a person, or a rule says to transfer them, ${personFromWeb(snapshot)}, and offer to take a message so someone from the team calls them back${live ? "." : ": get their name and the best number to reach them, then save it with takeMessage."}`,
+      : `When the ${who} asks for a person, or a rule says to transfer them, ${personFromWeb(snapshot)}, and offer to take a message so someone from the team gets back to them${live ? "." : ": get their name and an email or a phone number, then save it with takeMessage."}`,
   ].join(" ");
 }
 
@@ -154,6 +154,38 @@ const pinCancellationTextGuidance = (businessName: string) => `Once the keypad P
 const KEYPAD_PIN_GUIDANCE = "This business also requires the caller's PIN before any change. When verifyAppointmentForChange says a PIN is required, start the check with requestKeypadPasscode. The caller types the PIN on their phone keypad and the call checks it, so you never see it: never ask for the PIN aloud, and never accept one the caller says. The outcome appears under \"Keypad PIN check in this call\" in a later request. Once it's accepted, make the change when the caller confirms, with the verificationId and appointmentId it gives, and don't ask for the PIN again. When the check fails, or the caller has no PIN or it's locked, don't make the change: for a cancellation, save the request with requestAppointmentCancellation as above, and for anything else, offer to take a message.";
 // GPT-Live never hears keypad presses: the worker checks the PIN and tells it the outcome.
 const LIVE_KEYPAD_PIN_RULE = "When a backend result says the caller has to type their PIN on the keypad, ask them to type it on their phone keypad and press the pound key, then wait quietly while they do. Never ask them to say their PIN. If they say digits aloud, don't repeat them: ask them to use the keypad instead. You'll be told whether the PIN was accepted; until then, don't say it was.";
+
+/** How the agent makes sure of an email: spelled and read back on a call, as typed in a chat or text. */
+export function emailCheck(voice: boolean): string {
+  return voice ? "have them spell it and read it back" : "check you have it as they typed it";
+}
+
+// A website caller has no phone on record, and Cal.com or Calendly emails its
+// own confirmation, so a website booking needs the caller's email.
+const websiteBookingGuidance = (voice: boolean) => `On this website conversation, a booking needs the caller's email, not a phone number: the confirmation comes by email. Ask for it in the same reply as the time you offer, ${emailCheck(voice)}, then pass it as contactEmail.`;
+// A website caller can also get the confirmation by text, if they want one:
+// then the agent takes their mobile number and asks the same texting question
+// a phone call does. The booking saves the answer on the contact.
+const websiteTextGuidance = (businessName: string) => `After the email, offer a text confirmation too. Ask for a phone number only if the caller wants one. Then ask, in the language of the call: "Can ${businessName} text this number with your appointment confirmation and reminder? Message and data rates may apply. Reply STOP to opt out or HELP for help." Pass the number as contactPhone and their answer as textConsent. A no to texts isn't a no to the appointment.`;
+
+/** Whether a website caller can ask for a text confirmation: on a website call that books, for a business that sends texts. */
+export function offersWebsiteTexts(snapshot: BusinessContextSnapshot, conversation: Pick<Conversation, "channel" | "intakeOnly" | "testChat">): boolean {
+  return conversation.channel === "web_voice" && !conversation.intakeOnly && !conversation.testChat && normalizeBookingMode(snapshot.bookingMode) === "instant" && Boolean(snapshot.contactChannels?.smsNumber);
+}
+
+/** The services a calendar event type books, which the calendar staffs, and the ones whose meeting link it emails. */
+export function calendarServices(snapshot: BusinessContextSnapshot): { linked: string[]; meetingLink: string[] } {
+  return { linked: snapshot.services.filter((service) => service.calendarLinked).map((service) => service.name), meetingLink: snapshot.services.filter((service) => service.meetingLink).map((service) => service.name) };
+}
+
+function calendarGuidance(snapshot: BusinessContextSnapshot, booking: BookingMode, onWebsite: boolean, voice: boolean): string {
+  if (booking !== "instant") return "";
+  const { linked, meetingLink } = calendarServices(snapshot);
+  return [
+    linked.length ? `The business's calendar decides the open times and who takes ${linked.join(", ")}: don't ask about an employee for them, and leave employeeName out.` : "",
+    meetingLink.length && !onWebsite ? `${meetingLink.join(", ")} ${meetingLink.length === 1 ? "meets" : "meet"} online, and the calendar emails the meeting link: before booking, ask for the caller's email, ${emailCheck(voice)}, then pass it as contactEmail.` : "",
+  ].filter(Boolean).join(" ");
+}
 
 function employeeGuidance(snapshot: BusinessContextSnapshot, booking: BookingMode): string {
   if (!snapshot.employees?.length || booking === "off") return "";
@@ -228,6 +260,9 @@ export function agentCapabilities(snapshot: BusinessContextSnapshot, conversatio
           ? "This is a demo of the receptionist. Answer questions and take messages only. Don't book or check appointments, don't transfer the call, and don't promise texts or emails."
           : BOOKING_GUIDANCE[booking],
       employeeGuidance(snapshot, booking),
+      calendarGuidance(snapshot, booking, channel === "web_voice" || channel === "web_chat", voice),
+      booking === "instant" && !testChat && !intakeOnly && (channel === "web_voice" || channel === "web_chat") ? websiteBookingGuidance(voice) : "",
+      offersWebsiteTexts(snapshot, conversation) ? websiteTextGuidance(snapshot.displayName) : "",
       // A phone call can come from another number than the booking's, and
       // callers must not hang up thinking it's done.
       !offered.requestAppointmentCancellation

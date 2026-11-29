@@ -2,7 +2,7 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
 import { CALENDLY_PLAN_ERROR, assertCertificationCalendar } from "@lobbystack/shared";
 
-import type { CalendarBookingChanges, CalendarBusyBlock, CalendarEventWrite, CalendarListEntry, CalendarProvider } from "../calendar";
+import type { CalendarBookingChanges, CalendarBusyBlock, CalendarEventType, CalendarEventWrite, CalendarListEntry, CalendarProvider } from "../calendar";
 
 /** Every scope the integration uses. They are set on the OAuth app, and the authorization request names them too. */
 export const CALENDLY_SCOPES = ["users:read", "organizations:read", "event_types:read", "availability:read", "scheduled_events:read", "scheduled_events:write", "webhooks:read", "webhooks:write"] as const;
@@ -65,21 +65,16 @@ export type CalendlyCalendarConfig = {
   authUrl?: string;
 };
 
-export type CalendlyEventType = {
-  id: string;
-  title: string;
-  lengthInMinutes: number;
+export type CalendlyEventType = CalendarEventType & {
   /** Required questions LobbyStack can't answer, which make Calendly refuse every booking. */
   blockingQuestions: string[];
   /** A text question can carry the caller's details, since a booking has no notes. */
   detailsQuestion: boolean;
-  /** Every location is a video call, so a caller books a meeting they won't join. */
-  videoOnly: boolean;
 };
 
 type Question = { name?: string; type?: string; position?: number; enabled?: boolean; required?: boolean };
 type LocationConfiguration = { kind?: string; location?: string };
-type RawEventType = { uri?: string; name?: string | null; duration?: number; active?: boolean; custom_questions?: Question[]; locations?: LocationConfiguration[] | null; pooling_type?: string | null };
+type RawEventType = { uri?: string; name?: string | null; description_plain?: string | null; duration?: number; active?: boolean; custom_questions?: Question[]; locations?: LocationConfiguration[] | null; pooling_type?: string | null };
 type ScheduledEvent = { uri?: string; status?: string; start_time?: string; end_time?: string; event_type?: string; cancellation?: { reason?: string | null } | null };
 type Account = { uri: string; organization: string };
 
@@ -180,6 +175,9 @@ export class CalendlyCalendarProvider implements CalendarProvider {
     return rows.flatMap((row) => row.uri && row.name && typeof row.duration === "number" ? [{
       id: uuidOf(row.uri),
       title: row.name,
+      description: row.description_plain?.trim() || null,
+      // Calendly's API states no price.
+      price: null,
       lengthInMinutes: row.duration,
       blockingQuestions: blockingQuestions(row),
       detailsQuestion: enabledQuestions(row).some(isTextQuestion),
@@ -197,6 +195,23 @@ export class CalendlyCalendarProvider implements CalendarProvider {
       const reason = paidPlan === false ? CALENDLY_PLAN_ERROR : eventType.blockingQuestions.length ? `This event type requires an answer to ${eventType.blockingQuestions.join(", ")}, which LobbyStack can't give.` : null;
       return { id: eventType.id, summary: eventType.title, primary: false, accessRole: reason ? "reader" : "owner", ...(reason ? { unwritableReason: reason } : {}) };
     });
+  }
+
+  /**
+   * The start times Calendly offers for an event type, a week per request. They apply its schedule, buffers,
+   * minimum notice, limits and hosts. Calendly offers none in the past.
+   */
+  async listSlots(input: { accessToken: string; eventTypeId: string; startsAt: string; endsAt: string }): Promise<string[]> {
+    const eventType = `${this.apiUrl}/event_types/${encodeURIComponent(input.eventTypeId)}`;
+    const end = Date.parse(input.endsAt);
+    const starts = new Set<string>();
+    for (let from = Math.max(Date.parse(input.startsAt), Date.now() + BUSY_START_MARGIN_MS); from < end; from += BUSY_RANGE_MS) {
+      const to = Math.min(from + BUSY_RANGE_MS, end);
+      const data = await this.request<{ collection?: Array<{ status?: string; start_time?: string }> }>(input.accessToken, "/event_type_available_times", { what: "slot lookup", query: { event_type: eventType, start_time: toUtc(new Date(from)), end_time: toUtc(new Date(to)) } });
+      if (!Array.isArray(data.collection)) throw new Error("Calendly slot lookup returned an invalid response.");
+      for (const slot of data.collection) if (slot.status === "available" && slot.start_time && Number.isFinite(Date.parse(slot.start_time))) starts.add(new Date(slot.start_time).toISOString());
+    }
+    return [...starts].sort();
   }
 
   /** Calendly's own events and the calendars it checks for conflicts, a week of them per request. */
@@ -257,7 +272,10 @@ export class CalendlyCalendarProvider implements CalendarProvider {
     assertCertificationCalendar(input.calendarId);
     const key = input.appointmentId ?? input.clientEventId;
     if (!key) throw new Error("Calendly bookings need an appointment id.");
-    const email = calendlyPlaceholderEmail(key, this.config.placeholderEmailDomain);
+    // The caller's own address makes Calendly send them its confirmation and the meeting link. Without one, a
+    // stand-in address unique to the appointment books it, and LobbyStack confirms by text.
+    const realEmail = input.attendee?.email?.trim() || null;
+    const email = realEmail ?? calendlyPlaceholderEmail(key, this.config.placeholderEmailDomain);
     const eventType = await this.getEventType(input.accessToken, input.calendarId);
     const blocked = blockingQuestions(eventType);
     if (blocked.length) throw new Error(`Calendly can't take this booking: the event type requires an answer to ${blocked.join(", ")}.`);
@@ -265,7 +283,8 @@ export class CalendlyCalendarProvider implements CalendarProvider {
     const usable = (item: ScheduledEvent | null): item is ScheduledEvent => Boolean(item && item.status === "active" && item.event_type && uuidOf(item.event_type) === input.calendarId);
     const stored = input.eventId ? await this.getEvent(input.accessToken, input.eventId) : null;
     if (usable(stored) && sameInstant(stored.start_time!, input.startsAt)) return { externalEventId: uuidOf(stored.uri!) };
-    const found = await this.findEventsByInvitee(input.accessToken, email, input.calendarId);
+    // A real address can hold the person's other bookings, so only one at this very time counts as this appointment's.
+    const found = (await this.findEventsByInvitee(input.accessToken, email, input.calendarId)).filter((item) => !realEmail || sameInstant(item.start_time!, input.startsAt));
     const live = usable(stored) && !found.some((item) => item.uri === stored.uri) ? [stored, ...found] : found;
     const current = live.find((item) => sameInstant(item.start_time!, input.startsAt));
     // A move that booked the new time but failed to cancel the old one left both. The retry finishes the cancel.
@@ -322,7 +341,6 @@ export class CalendlyCalendarProvider implements CalendarProvider {
     const location = bookingLocation(eventType, attendee.phone);
     const questions = questionAnswers(eventType, details, attendee.phone);
     try {
-      // The caller's own address never reaches Calendly, so Calendly never emails them: LobbyStack confirms the booking.
       const created = await this.resource<{ event?: string }>(input.accessToken, "/invitees", {
         method: "POST", what: "booking write",
         body: { event_type: eventType.uri, start_time: toUtc(new Date(input.startsAt)), invitee: { name, email, timezone: input.timezone || "UTC" }, ...(location ? { location } : {}), ...(questions.length ? { questions_and_answers: questions } : {}) },
@@ -330,7 +348,7 @@ export class CalendlyCalendarProvider implements CalendarProvider {
       if (!created.event) throw new Error("Calendly booking write did not return an event.");
       return uuidOf(created.event);
     } catch (error) {
-      if (error instanceof CalendlyApiError && error.responseStatus === 400 && error.detail) throw new CalendlyApiError(/email/i.test(error.detail) ? "Calendly refused the stand-in email address, so this appointment isn't in Calendly." : `Calendly refused the booking: ${truncate(error.detail, 200)}`, error.responseStatus);
+      if (error instanceof CalendlyApiError && error.responseStatus === 400 && error.detail) throw new CalendlyApiError(/email/i.test(error.detail) ? `Calendly refused the ${email === attendee.email?.trim() ? "caller's" : "stand-in"} email address, so this appointment isn't in Calendly.` : `Calendly refused the booking: ${truncate(error.detail, 200)}`, error.responseStatus);
       throw error;
     }
   }

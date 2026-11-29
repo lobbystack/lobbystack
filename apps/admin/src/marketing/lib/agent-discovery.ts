@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto"
 import { selfHostedSupportCatalog } from "@lobbystack/shared"
 import { PREFIXED_LOCALES, type Locale } from "@/marketing/i18n/config"
+import { featureIndexMarkdown } from "@/marketing/lib/feature-index"
+import { featurePagePaths } from "@/marketing/lib/feature-pages"
 import {
   DEFAULT_DESCRIPTION,
   DEFAULT_TITLE,
@@ -27,6 +29,7 @@ export const markdownAlternatePath = (pathname: string) => {
     "/",
     "/features/",
     "/features/mcp/",
+    ...featurePagePaths,
     "/pricing/",
     "/pricing/self-hosted/",
     "/affiliate-program/",
@@ -41,6 +44,7 @@ export const markdownAlternatePath = (pathname: string) => {
     "/": "/index.md",
     "/features/": "/features.md",
     "/features/mcp/": "/features/mcp.md",
+    ...Object.fromEntries(featurePagePaths.map((path) => [path, `${path.slice(0, -1)}.md`])),
     "/pricing/": "/pricing.md",
     "/pricing/self-hosted/": "/pricing/self-hosted.md",
     "/affiliate-program/": "/affiliate-program.md",
@@ -677,10 +681,10 @@ ${DEFAULT_DESCRIPTION}
 ## Pricing Snapshot
 
 - Free: $0/month with 30 voice minutes, a US or Canadian phone number free for 14 days, and a 1 MB knowledge base. During the trial, transfers go only to the owner's verified mobile number. Starter or Pro keeps the number.
-- Starter: $30/month or $288/year ($24/month effective) with 150 voice minutes, 20 transfer attempts, 50 alert SMS segments, and 5 MB knowledge base.
-- Pro: $100/month or $960/year ($80/month effective) with 500 voice minutes, 100 transfer attempts, 200 alert SMS segments, and 20 MB knowledge base.
-- Starter overage: $0.20 per voice minute, $0.02 per transfer attempt, and $0.02 per alert SMS segment.
-- Pro overage: $0.18 per voice minute, $0.02 per transfer attempt, and $0.02 per alert SMS segment.
+- Starter: $30/month or $288/year ($24/month effective) with 150 voice minutes, 20 transfer attempts, 50 SMS notification segments, and 5 MB knowledge base.
+- Pro: $100/month or $960/year ($80/month effective) with 500 voice minutes, 100 transfer attempts, 200 SMS notification segments, and 20 MB knowledge base.
+- Starter overage: $0.20 per voice minute, $0.02 per transfer attempt, and $0.02 per SMS notification segment.
+- Pro overage: $0.18 per voice minute, $0.02 per transfer attempt, and $0.02 per SMS notification segment.
 - Spam calls and calls under 10 seconds are excluded from usage, so they do not count against included voice minutes or paid-plan overages.
 - Enterprise: custom pricing for higher volume and multiple numbers.
 - Self-hosted: ${selfHostedPricingSnapshot}
@@ -699,21 +703,24 @@ LobbyStack is an open-source AI receptionist for call-heavy small businesses. It
 ## Core Capabilities
 
 - Call answering for every call, or only when a team is busy, closed, or unavailable.
-- Plain-language workflows that let businesses describe what to ask, say, book, quote, transfer, and notify.
+- Plain-language rules that let businesses describe what to ask, say, book, quote, transfer, and notify.
 - Appointment booking on Google Calendar, Cal.com or Calendly with reschedules, cancellations, a confirmation text, and one reminder text 24 hours before the appointment when the caller agrees (paid plans).
 - Business knowledge answers for FAQs, services, pricing, hours, policies, locations, and staff instructions.
 - Quote handling for exact prices, starting prices, price ranges, or a message for the team to quote later.
 - Lead qualification and structured caller detail capture.
 - Human handoff through transfers, messages, and team notifications.
-- Owner alerts by email, with optional SMS alerts on paid plans.
-- Dashboard, call history, recordings, transcripts, summaries, contact profiles, analytics, and action-required views.
-- Answers in the caller's language.
+- Owner alerts by email, with optional SMS notifications on paid plans.
+- Inbox, call history, recordings, transcripts, summaries, contact profiles, analytics, and action-required views.
+- Speaks 70+ languages and switches to the caller's language.
+- Webhooks, an HTTP API, the lobbystack CLI, and an MCP server for AI assistants.
+- Open source, with self-hosting on Docker Compose and a white-label option.
 
+${featureIndexMarkdown("en")}
 ## Every Plan Includes
 
 Every plan includes browser voice, plain-language workflows, appointment booking, call summaries, email notifications, knowledge base, dashboard, call history, and unlimited concurrent calls.
 
-Free includes 30 voice minutes and a US or Canadian phone number free for 14 days. Starter and Pro include a dedicated telephone number for inbound phone calls and call transfers. Plan allowances for transfer attempts and alert SMS segments are listed in the pricing comparison.
+Free includes 30 voice minutes and a US or Canadian phone number free for 14 days. Starter and Pro include a dedicated telephone number for inbound phone calls and call transfers. Plan allowances for transfer attempts and SMS notification segments are listed in the pricing comparison.
 `
 
 export const pricingMarkdown = `---
@@ -731,8 +738,8 @@ LobbyStack has Free, Starter, Pro, and Enterprise options. Plans scale by usage 
 | Plan | Price | Included usage |
 | --- | ---: | --- |
 | Free | $0/month | 30 voice minutes, a phone number free for 14 days, 1 MB knowledge base |
-| Starter | $30/month or $288/year | 150 voice minutes, 20 transfer attempts, 50 alert SMS segments, 5 MB knowledge base |
-| Pro | $100/month or $960/year | 500 voice minutes, 100 transfer attempts, 200 alert SMS segments, 20 MB knowledge base |
+| Starter | $30/month or $288/year | 150 voice minutes, 20 transfer attempts, 50 SMS notification segments, 5 MB knowledge base |
+| Pro | $100/month or $960/year | 500 voice minutes, 100 transfer attempts, 200 SMS notification segments, 20 MB knowledge base |
 | Enterprise | Custom | Custom volume and multiple numbers |
 
 ## Self-Hosted Plans
@@ -743,10 +750,10 @@ ${selfHostedPricingSnapshot} See ${absoluteUrl("/pricing/self-hosted/")}.
 
 - Starter voice overage: $0.20 per voice minute.
 - Starter transfer attempts: $0.02 per attempt after the included amount.
-- Starter alert SMS segments: $0.02 per segment after the included amount.
+- Starter SMS notification segments: $0.02 per segment after the included amount.
 - Pro voice overage: $0.18 per voice minute.
 - Pro transfer attempts: $0.02 per attempt after the included amount.
-- Pro alert SMS segments: $0.02 per segment after the included amount.
+- Pro SMS notification segments: $0.02 per segment after the included amount.
 - Spam calls and calls under 10 seconds are excluded from usage and do not count against included voice minutes or paid-plan overages.
 
 ## Common Answers
@@ -1024,7 +1031,7 @@ Start with a conservative estimate and rerun the calculator with a second scenar
 No. Count them in your missed call total only if you lower the opportunity rate to account for them. The calculator is meant to estimate lost job revenue, so spam, vendors, wrong numbers, and non-buying calls should not be treated as real opportunities.
 
 ### Will an AI receptionist replace my office manager?
-No. LobbyStack is designed to handle the repetitive frontline work: answering basic questions, collecting intake details, and booking appointments. Your office manager can focus on complex dispatching, ordering parts, and customer service.
+No. LobbyStack handles the repetitive frontline work: answering basic questions, collecting intake details, and booking appointments. Your office manager can focus on complex dispatching, ordering parts, and customer service.
 
 ### Is this the same as an answering service ROI calculator?
 It is closely related. This calculator shows the revenue that may be at risk from missed calls. To think about ROI, compare that estimate with the monthly cost of an answering service or AI receptionist that can answer, qualify, and book more of those calls.

@@ -45,7 +45,7 @@ afterEach(() => vi.useRealTimers());
 describe("knowledge evidence", () => {
   it("reserves primary evidence before expanding neighboring chunks", async () => {
     const content = Array.from({ length: 90 }, (_, index) => `detail${index}`).join(" ");
-    lexical = semantic = Array.from({ length: 6 }, (_, index) => ({ ...primary, chunkId: `primary-${index}`, documentId: `document-${index}`, sequence: 1, content: `${content} ${index === 5 ? "MNGT 10407" : ""}` }));
+    lexical = semantic = Array.from({ length: 6 }, (_, index) => ({ ...primary, chunkId: `primary-${index}`, documentId: `document-${index}`, sourceUrl: `https://example.com/baa-${index}`, sequence: 1, content: `${content} ${index === 5 ? "MNGT 10407" : ""}` }));
     current = lexical.flatMap(row => [row, { ...row, chunkId: `${row.chunkId}-before`, sequence: 0, content }, { ...row, chunkId: `${row.chunkId}-after`, sequence: 2, content }]);
     const result = await searchKnowledgeEvidence(context(), { businessId: "tenant-a", query: "management" });
     expect(result.matches).toHaveLength(6);
@@ -63,7 +63,7 @@ describe("knowledge evidence", () => {
     expect(result.mode).toBe("hybrid");
     expect(result.matches[0]).toMatchObject({ sourceRevision: 3, supportingChunkIds: ["chunk", "adjacent"] });
     expect(result.matches[0]?.content).toContain("MNGT 10407");
-    expect(statements.filter(value => value.includes("LIMIT 12"))).toHaveLength(2);
+    expect(statements.filter(value => value.includes("LIMIT 24"))).toHaveLength(2);
   });
   it("keeps keyword search when embeddings fail", async () => {
     const result = await searchKnowledgeEvidence(context(vi.fn().mockRejectedValue(new Error("private provider error"))), { businessId: "tenant-a", query: "MNGT 10407" });

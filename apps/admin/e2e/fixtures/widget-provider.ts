@@ -11,7 +11,14 @@ function scriptedTurn(body: ChatRequest): ScriptedTurn {
   const french = body.messages.some(message => (message.content ?? "").includes("Reply in French"));
   const tools = new Set((body.tools ?? []).map(tool => tool.function.name));
   const userText = [...body.messages].reverse().find(message => message.role === "user")?.content ?? "";
-  const toolResults = body.messages.filter(message => message.role === "tool").map(message => JSON.parse(message.content ?? "{}") as Record<string, unknown>);
+  // A tool that refuses its input answers with plain text, which reads as a result with nothing in it.
+  const toolResults = body.messages.filter(message => message.role === "tool").map(message => {
+    try {
+      return JSON.parse(message.content ?? "{}") as Record<string, unknown>;
+    } catch {
+      return {};
+    }
+  });
   const lastResult = body.messages.at(-1)?.role === "tool" ? toolResults.at(-1) : undefined;
   const date = userText.match(/\d{4}-\d{2}-\d{2}/)?.[0];
   if (lastResult) {
@@ -24,6 +31,9 @@ function scriptedTurn(body: ChatRequest): ScriptedTurn {
     if (lastResult.inboxItemId) return { kind: "text", text: "I've passed your request to the team." };
     return { kind: "text", text: "That didn't work." };
   }
+  // A message with only an email, as a website visitor with no phone leaves one.
+  const email = userText.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/)?.[0];
+  if (email && /message/i.test(userText) && tools.has("takeMessage")) return { kind: "tool", name: "takeMessage", arguments: { message: "Wants a quote for three locations.", callerName: "Ada Lovelace", callbackEmail: email } };
   if (date && tools.has("findAvailability")) return { kind: "tool", name: "findAvailability", arguments: { serviceName: "Drain cleaning", date, preferredTime: "09:00" } };
   if (date && tools.has("requestAppointment")) return { kind: "tool", name: "requestAppointment", arguments: { serviceName: "Drain cleaning", preferredTime: `${date} morning`, callerName: "Sam Lee", callbackPhone: "+14165550100" } };
   return { kind: "text", text: french ? "Nous sommes ouverts en semaine." : "We are open weekdays." };

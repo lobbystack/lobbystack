@@ -9,7 +9,12 @@ import { createRecordedBrowserTelemetry } from "@/lib/telemetry-testing";
 
 const telemetryRef = vi.hoisted(() => ({ current: null as ReturnType<typeof createRecordedBrowserTelemetry> | null }));
 vi.mock("@/components/product-analytics", () => ({ useTelemetry: () => telemetryRef.current!.telemetry }));
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ i18n: { language: "en" }, t: (key: string) => key }) }));
+vi.mock("react-i18next", async () => {
+  const { cloneElement } = await import("react");
+  // Renders the email link Trans wraps, with its value as the text.
+  const Trans = ({ components, values }: { components: { email: React.ReactElement }; values: { value: string } }) => cloneElement(components.email, {}, values.value);
+  return { Trans, useTranslation: () => ({ i18n: { language: "en" }, t: (key: string) => key }) };
+});
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }), usePathname: () => "/calls/call-1" }));
 
 const clients: QueryClient[] = [];
@@ -21,13 +26,13 @@ const hidden = (text: string) => screen.getByText(text).className.includes("invi
 
 const TIMELINE = [{ type: "received", at: "2026-09-01T12:00:00Z", status: "done" }, { type: "connected", at: "2026-09-01T12:00:05Z", status: "done" }, { type: "completed", at: "2026-09-01T12:05:00Z", status: "done" }];
 
-function renderCall({ workspace = true, detail = false, timeline = [] as typeof TIMELINE }: { workspace?: boolean; detail?: boolean; timeline?: typeof TIMELINE } = {}) {
+function renderCall({ workspace = true, detail = false, timeline = [] as typeof TIMELINE, followUpTasks = [] as Array<Record<string, unknown>> }: { workspace?: boolean; detail?: boolean; timeline?: typeof TIMELINE; followUpTasks?: Array<Record<string, unknown>> } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } }); clients.push(client);
   if (workspace) client.setQueryData(["businesses"], { businesses: [{ businessId: "business", active: true }] });
   if (detail) client.setQueryData(["call", "business", "call-1"], {
     call: { id: "call-1", legacyConvexId: null, providerCallId: "CA1", provider: "twilio", transport: "voice", status: "completed", disposition: null, transferState: null, startedAt: "2026-09-01T12:00:00Z", endedAt: "2026-09-01T12:05:00Z", providerDurationSeconds: 300, gatewaySessionId: null },
     contact: { name: "Ada Lovelace", phone: null, email: null },
-    outcome: null, timeline, transcript: [], recording: { state: "missing" }, appointments: [], followUpTasks: [],
+    outcome: null, timeline, transcript: [], recording: { state: "missing" }, appointments: [], followUpTasks,
   });
   else vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
   render(<QueryClientProvider client={client}><LiveCallDetailSurface callId="call-1" /></QueryClientProvider>);
@@ -51,6 +56,14 @@ describe("call detail loading state", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Ada Lovelace" })).toBeTruthy();
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["detail.tabs.details", "detail.tabs.transcript", "detail.tabs.recording"]);
     expect(screen.getByRole("tab", { name: "detail.tabs.details", selected: true })).toBeTruthy();
+  });
+});
+
+describe("call follow-up", () => {
+  it("shows a callback email with a mail link", () => {
+    renderCall({ detail: true, followUpTasks: [{ id: "task-1", kind: "voice_message", status: "open", title: "Voice message from Ada", body: "Callback email: ada@example.com\n\nWants a quote.", request: null, requested: null, appointment: null, createdAt: "2026-09-01T12:04:00Z" }] });
+    expect(screen.getByRole("link", { name: "ada@example.com" }).getAttribute("href")).toBe("mailto:ada@example.com");
+    expect(screen.getByText("Wants a quote.")).toBeTruthy();
   });
 });
 

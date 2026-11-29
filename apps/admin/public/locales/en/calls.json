@@ -53,12 +53,14 @@
     "completeFailed": "Couldn't mark the callback task done.",
     "fields": {
       "callback": "Callback",
+      "callbackEmail": "Email",
       "callbackWindow": "Preferred callback",
       "urgency": "Urgency"
     },
     "fromCaller": "Voice message from {{name}}",
     "unknownCaller": "unknown caller",
     "field": "{{label}}: {{value}}",
+    "emailField": "{{label}}: <email>{{value}}</email>",
     "notSpecified": "Not specified",
     "urgency": {
       "low": "Low",

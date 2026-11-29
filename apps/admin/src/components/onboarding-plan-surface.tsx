@@ -5,7 +5,7 @@ import { requestJson } from "@/lib/request-json";
 import { useActiveBusiness } from "@/hooks/use-active-business";
 import { useStepNavigation } from "@/lib/use-step-navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { brandLinks, contactEmailFor } from "@lobbystack/shared";
+import { brandLinks, contactEmailFor, errorCode } from "@lobbystack/shared";
 import { ArrowRight, Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { planCards, billingErrorCodes } from "@lobbystack/shared";
@@ -15,7 +15,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FieldError } from "@/components/ui/field";
 import { OnboardingPlanComparison } from "@/components/onboarding-plan-comparison";
 import { useTelemetry } from "@/components/product-analytics";
-import { CHECKOUT_UNAVAILABLE_AFTER_MS, checkoutRefusalKey, errorCode, isProviderUnavailable } from "@/lib/checkout-errors";
+import { CHECKOUT_UNAVAILABLE_AFTER_MS, checkoutRefusalKey, isProviderUnavailable } from "@/lib/checkout-errors";
 import { cn } from "@/lib/utils";
 
 type BillingInterval = "monthly" | "annual";

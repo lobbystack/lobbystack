@@ -48,7 +48,7 @@ import {
 import { listKnowledgeEntryResources, listKnowledgeSourceResources, listServiceResources, loadBusinessResource, serializeReceptionist, serializeRule, type Page } from "./publicApi/resources";
 import { listAgentRulesInTransaction } from "./rules";
 import { withLegacyInstructions } from "./channelRules";
-import { withBusinessSummary } from "./businessSummary";
+import { withBusinessProfile } from "./businessProfile";
 import { storageFileName, uploadObjectKey, type BinaryStorageProvider } from "./storage";
 
 // Business templates: a partner saves one of its businesses' setup in the
@@ -147,15 +147,16 @@ function siteHost(url: string): string | null {
  * so do the entries and sources it turned off. Its own website stays out too,
  * with the sources read from that site, since they describe this business
  * and no other. The greeting stays out while it's the one written for the
- * business's name, the summary unless a person wrote it, and the settings a
- * prospect demo writes for itself while they're still in place.
+ * business's name, and so do the profile, which a new business writes from
+ * its own knowledge, and the settings a prospect demo writes for itself
+ * while they're still in place.
  */
 async function readBusinessSetup(tx: DatabaseTransaction, businessId: string): Promise<{ template: BusinessTemplate; files: SourceDocument[] }> {
   const business = await loadBusinessResource(tx, businessId);
   if (!business) throw businessNotFound();
   const locale = normalizeRuntimeLocale(business.locale);
   const [agentRow] = await tx.select().from(agents).where(defaultAgentOf(businessId)).limit(1);
-  const profile = agentRow ? await withBusinessSummary(tx, await withLegacyInstructions(tx, agentRow)) : undefined;
+  const profile = agentRow ? await withBusinessProfile(tx, await withLegacyInstructions(tx, agentRow)) : undefined;
   const receptionist = profile ? serializeReceptionist(profile) : null;
   const demoOnly = profile ? prospectDemoSettingsIn(profile) : new Set();
   const services = await listServiceResources(tx, businessId, { includeInactive: true });
@@ -205,7 +206,6 @@ async function readBusinessSetup(tx: DatabaseTransaction, businessId: string): P
       receptionist: {
         ...(isDefaultGreeting(receptionist.greeting, business.name, locale) ? {} : { greeting: receptionist.greeting }),
         tone: receptionist.tone,
-        ...(receptionist.summary_source === "operator" ? { summary: receptionist.summary } : {}),
         ...(demoOnly.has("bookingPolicy") ? {} : { booking_policy: receptionist.booking_policy }),
 
         transfer_mode: receptionist.transfer_mode,

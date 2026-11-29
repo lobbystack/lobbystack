@@ -305,16 +305,11 @@
     "defaults": {
       "title": "Defaults"
     },
-    "summary": {
-      "label": "Business summary",
-      "hint": "What your agent tells callers about the business.",
-      "placeholder": "For example: Maple Family Clinic is a family practice in Toronto offering checkups, vaccinations and physiotherapy.",
-      "regenerate": "Rewrite with AI",
-      "regenerating": "AI is rewriting it from your knowledge. This takes a moment.",
-      "rewriteCompleted": "Business summary rewritten.",
-      "rewriteEmpty": "Your knowledge doesn't say what the business does yet, so the summary wasn't changed.",
-      "rewriteFailed": "We couldn't rewrite the summary. Please try again.",
-      "rewriteNeedsKnowledge": "Add knowledge first, so AI has something to write from."
+    "profile": {
+      "label": "Business profile",
+      "empty": "None yet",
+      "view": "View",
+      "viewLabel": "View {{field}}"
     },
     "bookingPolicy": {
       "label": "Booking policy",

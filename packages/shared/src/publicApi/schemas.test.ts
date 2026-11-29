@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { AGENT_INSTRUCTIONS_MAX_LENGTH, AGENT_TEXT_MAX_LENGTH } from "../agentSettings";
 import { CONTACT_PASSCODES_MAX_PER_REQUEST, KNOWLEDGE_UPLOAD_MAX_BYTES } from "./constants";
-import { apiAgentSchema, apiCallSchema, apiMessageSchema, apiReceptionistSchema, apiAppointmentCreateSchema,apiAppointmentRescheduleSchema, apiContactCreateSchema, apiContactPasscodesGenerateSchema, apiContactPasscodesUpdateSchema, apiKnowledgeEntryCreateSchema, apiKnowledgeUploadCreateSchema, apiReceptionistUpdateSchema, parseApiInput } from "./schemas";
+import { apiAgentSchema, apiCallSchema, apiMessageSchema, apiReceptionistSchema, apiAppointmentCreateSchema,apiAppointmentRescheduleSchema, apiContactCreateSchema, apiContactPasscodesGenerateSchema, apiContactPasscodesUpdateSchema, apiKnowledgeEntryCreateSchema, apiKnowledgeUploadCreateSchema, apiReceptionistUpdateSchema, apiCallRecordingSchema, apiKnowledgePassageSchema, apiKnowledgeQuestionAnswerSchema, apiKnowledgeQuestionSchema, apiKnowledgeSearchSchema, apiKnowledgeSourceDetailSchema, parseApiInput } from "./schemas";
+import { apiOperations } from "./operations";
 
 // API and MCP clients get these details back as error.details, so a zod upgrade must not reword them.
 describe("parseApiInput", () => {
@@ -94,7 +95,7 @@ describe("agents", () => {
 
   it("names the agent on calls and messages, or null when none is on record", () => {
     const call = { id: agentId, channel: "phone", status: "completed", outcome: "none", summary: null, end_reason: null, contact_id: null, caller_name: null, caller_phone: null, duration_seconds: null, recording_available: false, started_at: at, ended_at: null, created_at: at };
-    const message = { id: agentId, status: "open", title: "Callback", body: "Call back", caller_name: null, callback_phone: null, urgency: null, callback_window: null, channel: null, call_id: null, created_at: at, updated_at: at };
+    const message = { id: agentId, status: "open", title: "Callback", body: "Call back", caller_name: null, callback_phone: null, callback_email: null, urgency: null, callback_window: null, channel: null, call_id: null, created_at: at, updated_at: at };
     for (const agent_id of [agentId, null]) {
       expect(apiCallSchema.parse({ ...call, agent_id }).agent_id).toBe(agent_id);
       expect(apiMessageSchema.parse({ ...message, agent_id }).agent_id).toBe(agent_id);
@@ -106,5 +107,39 @@ describe("agents", () => {
     expect(Object.keys(apiAgentSchema.shape)).toEqual(expect.arrayContaining(["id", "name", "is_default", "paused", "created_at", ...Object.keys(apiReceptionistSchema.shape).filter((key) => !key.startsWith("summary"))]));
     expect(apiAgentSchema.shape).not.toHaveProperty("summary");
     expect(apiAgentSchema.shape).not.toHaveProperty("summary_source");
+  });
+});
+
+describe("knowledge search, unanswered questions, messages and recordings", () => {
+  const sourceId = "3f0f6f2e-7c1a-4b8e-9a5d-2c3b4a5d6e7f";
+
+  it("takes a search query, trimmed, and an optional agent", () => {
+    expect(parseApiInput(apiKnowledgeSearchSchema, { query: "  How much is Starter? ", agent_id: sourceId })).toEqual({ ok: true, data: { query: "How much is Starter?", agent_id: sourceId } });
+    expect(parseApiInput(apiKnowledgeSearchSchema, { query: " " })).toMatchObject({ ok: false, details: [{ path: "query" }] });
+    expect(parseApiInput(apiKnowledgeSearchSchema, { query: "parking", agent_id: "front desk" })).toMatchObject({ ok: false, details: [{ path: "agent_id" }] });
+    expect(parseApiInput(apiKnowledgeSearchSchema, { query: "parking", limit: 3 })).toMatchObject({ ok: false });
+  });
+
+  it("takes an answer of up to 5,000 characters", () => {
+    expect(parseApiInput(apiKnowledgeQuestionAnswerSchema, { answer: " Yes, behind the building. " })).toEqual({ ok: true, data: { answer: "Yes, behind the building." } });
+    expect(parseApiInput(apiKnowledgeQuestionAnswerSchema, { answer: "x".repeat(5_001) })).toMatchObject({ ok: false, details: [{ path: "answer" }] });
+    expect(parseApiInput(apiKnowledgeQuestionAnswerSchema, {})).toMatchObject({ ok: false, details: [{ path: "answer" }] });
+  });
+
+  it("describes passages, questions, a source's text and a recording link", () => {
+    expect(apiKnowledgePassageSchema.parse({ kind: "document", source_id: sourceId, title: "Pricing", url: "https://example.com/pricing", content: "Starter is $49." })).toMatchObject({ url: "https://example.com/pricing" });
+    expect(apiKnowledgePassageSchema.parse({ kind: "entry", source_id: sourceId, title: "Do you have parking?", url: null, content: "Behind the building." })).toMatchObject({ kind: "entry", url: null });
+    expect(apiKnowledgePassageSchema.safeParse({ source_id: sourceId, title: "Pricing", url: null, content: "Starter is $49." }).success).toBe(false);
+    expect(apiKnowledgeQuestionSchema.parse({ id: sourceId, question: "Do you park?", times_asked: 3, first_asked_at: "2026-11-01T10:00:00Z", last_asked_at: "2026-11-02T10:00:00Z", last_channel: "voice", last_call_id: null })).toMatchObject({ times_asked: 3 });
+    expect(Object.keys(apiKnowledgeSourceDetailSchema.shape)).toEqual(expect.arrayContaining(["parent_id", "content", "content_truncated"]));
+    expect(apiCallRecordingSchema.safeParse({ url: "not a url", expires_at: "2026-11-02T10:00:00Z", content_type: "audio/mpeg", file_name: "call.mp3", size_bytes: null }).success).toBe(false);
+  });
+
+  it("gives each new operation its scope", () => {
+    expect([apiOperations.searchKnowledge.scope, apiOperations.listKnowledgeQuestions.scope, apiOperations.answerKnowledgeQuestion.scope, apiOperations.dismissKnowledgeQuestion.scope]).toEqual(["knowledge:read", "knowledge:read", "knowledge:write", "knowledge:write"]);
+    expect(apiOperations.completeMessage.scope).toBe("messages:write");
+    expect(apiOperations.getCallRecording.scope).toBe("calls:read");
+    expect(apiOperations.listKnowledgeSources.params.map((param) => param.name)).toContain("parent_id");
+    expect(apiOperations.getKnowledgeSource.response).toBe("KnowledgeSourceDetail");
   });
 });

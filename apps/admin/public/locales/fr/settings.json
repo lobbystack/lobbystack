@@ -177,7 +177,7 @@
       "includedTitle": "Ce qui est inclus :",
       "includedStorageLabel": "stockage",
       "includedVoiceLabel": "minutes vocales",
-      "includedSmsLabel": "alertes SMS",
+      "includedSmsLabel": "notifications SMS",
       "includedOutboundLabel": "tentatives de transfert",
       "includedStorageCustom": "Volume de stockage sur mesure",
       "includedVoiceCustom": "Volume vocal sur mesure",
@@ -212,7 +212,7 @@
       "chatsTitle": "Discussions",
       "voiceValue": "{{minutes}} minutes utilisées",
       "voiceRemaining": "{{minutes}} minutes restantes",
-      "alertSmsTitle": "Segments SMS d'alerte",
+      "alertSmsTitle": "Notifications SMS",
       "alertSmsValue": "{{formattedCount}} segments utilisés",
       "alertSmsRemaining": "{{formattedCount}} segments restants",
       "outboundAttemptsTitle": "Tentatives de transfert",
@@ -335,9 +335,9 @@
         "numbers_one": "{{count}} numéro d'entreprise dédié",
         "numbers_many": "{{count}} numéros d'entreprise dédiés",
         "numbers_other": "{{count}} numéros d'entreprise dédiés",
-        "alertSms_one": "{{count}} segment SMS d'alerte par mois",
-        "alertSms_many": "{{count}} segments SMS d'alerte par mois",
-        "alertSms_other": "{{count}} segments SMS d'alerte par mois",
+        "alertSms_one": "{{count}} segment de notifications SMS par mois",
+        "alertSms_many": "{{count}} segments de notifications SMS par mois",
+        "alertSms_other": "{{count}} segments de notifications SMS par mois",
         "transfers_one": "{{count}} tentative de transfert par mois",
         "transfers_many": "{{count}} tentatives de transfert par mois",
         "transfers_other": "{{count}} tentatives de transfert par mois"
@@ -1034,6 +1034,14 @@
         "title": "Message vocal capturé",
         "description": "Quand un appelant laisse un message pendant un appel."
       },
+      "appointmentBooked": {
+        "title": "Rendez-vous pris",
+        "description": "Quand votre agent prend un rendez-vous."
+      },
+      "appointmentChanged": {
+        "title": "Rendez-vous annulé ou déplacé",
+        "description": "Quand un appelant annule ou déplace un rendez-vous avec votre agent."
+      },
       "pausedSms": {
         "title": "Nouveau SMS",
         "description": "Quand un client envoie un SMS à votre numéro d’entreprise."
@@ -1049,6 +1057,10 @@
       "transferFailed": {
         "title": "Transfert d'appel échoué",
         "description": "Quand l'IA a essayé de transférer un appelant à un humain, mais que le transfert n'a pas abouti."
+      },
+      "aiReplyFailed": {
+        "title": "L'agent a cessé de répondre",
+        "description": "Quand votre agent cesse de répondre à une conversation par texto ou Instagram, ou ne peut pas terminer une réponse."
       },
       "widgetChat": {
         "title": "Nouveau message sur le clavardage du site",
@@ -1176,6 +1188,7 @@
       "appointments_read": "Lire les rendez-vous et les plages libres",
       "appointments_write": "Réserver, annuler et déplacer des rendez-vous",
       "messages_read": "Lire les messages pris par l'agent",
+      "messages_write": "Marquer les messages comme faits",
       "knowledge_read": "Lire les entrées de connaissances, les FAQ, les sites web et les fichiers",
       "knowledge_write": "Ajouter, modifier et supprimer des entrées de connaissances, des FAQ, des sites web et des fichiers",
       "billing_manage": "Voir le forfait, fixer le plafond de dépenses et lancer des paiements",
@@ -1296,15 +1309,17 @@
       "failed": "Impossible de déconnecter l'application. Réessayez."
     },
     "scopes": {
-      "business_read": "Lire les informations, les heures, les services et le personnel de l'entreprise",
-      "business_write": "Modifier les informations et les heures de l'entreprise",
+      "business_read": "Lire les informations, les heures, les services, ainsi que les réglages et les règles de l'agent de l'entreprise",
+      "business_write": "Modifier les informations, les heures, les services, ainsi que les réglages et les règles de l'agent de l'entreprise, y compris le numéro de transfert des appels",
       "calls_read": "Lire les appels, les résumés et les transcriptions",
       "contacts_read": "Lire les contacts",
       "contacts_write": "Créer et modifier des contacts",
       "appointments_read": "Lire les rendez-vous et les plages libres",
       "appointments_write": "Réserver, annuler et déplacer des rendez-vous",
       "messages_read": "Lire les messages pris par l'agent",
-      "knowledge_write": "Ajouter des entrées de connaissances et des FAQ"
+      "messages_write": "Marquer les messages comme faits",
+      "knowledge_read": "Lire et chercher les entrées de connaissances, les FAQ, les sites web et les fichiers",
+      "knowledge_write": "Ajouter, modifier et supprimer des entrées de connaissances, des FAQ, des sites web et des fichiers"
     }
   },
   "partnerAccess": {

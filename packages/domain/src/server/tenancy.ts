@@ -10,7 +10,7 @@ import type { RuntimeLocale } from "@lobbystack/shared";
 
 import { requireBusinessAdmin } from "../authz";
 import { accessCapabilities, brandPartnerId, businessShowsOnBrand, capabilityNames, readBusinessAccess, requireBusinessAccess, type BrandScope, type BusinessAccessVia, type Capability } from "./businessAccess";
-import { enqueueBusinessSummaryRefresh } from "./businessSummary";
+import { enqueueBusinessProfileRefresh } from "./businessProfile";
 import { postBusinessNotificationInTransaction } from "./businessNotifications";
 import type { DomainContext } from "./context";
 import { normalizeOnboardingStage } from "@lobbystack/shared";
@@ -415,8 +415,8 @@ export async function updateBusinessInTransaction(
     }
   }
   await enqueueOutbox(tx, { topic: "snapshot.refresh", businessId: input.businessId, aggregateType: "business", aggregateId: input.businessId, dedupeKey: `business:${input.businessId}:snapshot:${Date.now()}`, payload: { businessId: input.businessId, reason: "business_updated" } });
-  // The generated summary names the business and is written in its default locale.
-  if (input.name !== undefined || input.defaultLocale !== undefined) await enqueueBusinessSummaryRefresh(tx, { businessId: input.businessId, reason: "business_updated" });
+  // The generated profile names the business and is written in its default locale.
+  if (input.name !== undefined || input.defaultLocale !== undefined) await enqueueBusinessProfileRefresh(tx, { businessId: input.businessId, reason: "business_updated" });
 }
 
 /**

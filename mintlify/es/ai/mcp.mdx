@@ -81,9 +81,59 @@ Los propietarios y administradores ven todos los asistentes conectados al negoci
 | `list_messages` | `messages:read` | Mensajes que el agente tomó para su equipo |
 | `add_knowledge` | `knowledge:write` | Agrega una pregunta frecuente o un texto que el agente puede usar |
 
+El servidor también tiene una herramienta para cada otro endpoint de la API que encaja en una conversación con un asistente. Cada una recibe como argumentos los valores de la ruta, los parámetros de consulta y los campos del cuerpo del endpoint, ejecuta el mismo código que la solicitud REST y devuelve el mismo objeto. Su descripción en la lista de herramientas es la del endpoint, en la [API REST](/es/api/overview).
+
+| Herramienta | Permiso | Endpoint REST |
+| --- | --- | --- |
+| `get_receptionist` | `business:read` | `GET /receptionist` |
+| `list_agents` | `business:read` | `GET /agents` |
+| `get_agent` | `business:read` | `GET /agents/{agent_id}` |
+| `update_receptionist` | `business:write` | `PATCH /receptionist` |
+| `list_rules` | `business:read` | `GET /rules` |
+| `create_rule` | `business:write` | `POST /rules` |
+| `update_rule` | `business:write` | `PATCH /rules/{rule_id}` |
+| `delete_rule` | `business:write` | `DELETE /rules/{rule_id}` |
+| `reorder_rules` | `business:write` | `POST /rules/reorder` |
+| `get_onboarding` | `business:read` | `GET /onboarding` |
+| `update_onboarding` | `business:write` | `PATCH /onboarding` |
+| `complete_onboarding` | `business:write` | `POST /onboarding/complete` |
+| `list_widget_keys` | `business:read` | `GET /widget-keys` |
+| `create_widget_key` | `business:write` | `POST /widget-keys` |
+| `update_widget_key` | `business:write` | `PATCH /widget-keys/{widget_key_id}` |
+| `create_calendar_connect_link` | `business:write` | `POST /calendars/google/connect` |
+| `create_calcom_connect_link` | `business:write` | `POST /calendars/calcom/connect` |
+| `create_calendly_connect_link` | `business:write` | `POST /calendars/calendly/connect` |
+| `list_calendar_connections` | `business:read` | `GET /calendars` |
+| `list_account_calendars` | `business:read` | `GET /calendars/{connection_id}/calendars` |
+| `update_calendar_connection` | `business:write` | `PATCH /calendars/{connection_id}` |
+| `delete_calendar_connection` | `business:write` | `DELETE /calendars/{connection_id}` |
+| `get_notification_preferences` | `business:read` | `GET /notification-preferences` |
+| `update_notification_preferences` | `business:write` | `PATCH /notification-preferences` |
+| `create_service` | `business:write` | `POST /services` |
+| `update_service` | `business:write` | `PATCH /services/{service_id}` |
+| `delete_service` | `business:write` | `DELETE /services/{service_id}` |
+| `get_call_recording` | `calls:read` | `GET /calls/{call_id}/recording` |
+| `mark_message_done` | `messages:write` | `POST /messages/{message_id}/done` |
+| `list_knowledge_entries` | `knowledge:read` | `GET /knowledge` |
+| `get_knowledge_entry` | `knowledge:read` | `GET /knowledge/{entry_id}` |
+| `update_knowledge_entry` | `knowledge:write` | `PATCH /knowledge/{entry_id}` |
+| `delete_knowledge_entry` | `knowledge:write` | `DELETE /knowledge/{entry_id}` |
+| `list_knowledge_sources` | `knowledge:read` | `GET /knowledge/sources` |
+| `add_website` | `knowledge:write` | `POST /knowledge/sources` |
+| `get_knowledge_source` | `knowledge:read` | `GET /knowledge/sources/{source_id}` |
+| `update_knowledge_source` | `knowledge:write` | `PATCH /knowledge/sources/{source_id}` |
+| `delete_knowledge_source` | `knowledge:write` | `DELETE /knowledge/sources/{source_id}` |
+| `expand_knowledge_source` | `knowledge:write` | `POST /knowledge/sources/{source_id}/expand` |
+| `retry_knowledge_source` | `knowledge:write` | `POST /knowledge/sources/{source_id}/retry` |
+| `search_knowledge` | `knowledge:read` | `POST /knowledge/search` |
+| `list_unanswered_questions` | `knowledge:read` | `GET /knowledge/questions` |
+| `answer_unanswered_question` | `knowledge:write` | `POST /knowledge/questions/{question_id}/answer` |
+| `dismiss_unanswered_question` | `knowledge:write` | `POST /knowledge/questions/{question_id}/dismiss` |
+| `cancel_knowledge_source` | `knowledge:write` | `POST /knowledge/sources/{source_id}/cancel` |
+
 En una conexión de socio, cada una de estas herramientas también recibe un `business_id`, y se suman las herramientas de socio de [Gestione la consola de socios desde un asistente de IA](/es/white-label/mcp-for-agencies#herramientas). Los permisos (scopes) son los mismos para OAuth y para las claves de API. Las herramientas devuelven los mismos objetos que la API REST, con las horas en UTC. Las herramientas de solo lectura llevan la anotación `readOnlyHint`, y las que cancelan, mueven o reemplazan datos llevan `destructiveHint`, para que su asistente pueda pedirle confirmación antes de ejecutarlas.
 
-El permiso `webhooks:manage` no tiene herramientas MCP. Una clave que solo tiene ese permiso no puede conectarse.
+Los permisos `webhooks:manage`, `billing:manage`, `phone_numbers:manage` y `team:manage` no tienen herramientas MCP: los pagos, los números de teléfono, los webhooks y el acceso del equipo siguen en el panel y la API REST. Una clave que solo tiene esos permisos no puede conectarse.
 
 ## Modo de reserva
 
@@ -110,7 +160,7 @@ El propio servidor responde `401` cuando la clave o el token de acceso falta, es
 
 Cada llamada a una herramienta cuenta para un límite de 120 solicitudes por minuto. Una clave de API comparte su límite con las solicitudes REST hechas con la misma clave; cada conexión OAuth tiene el suyo propio. Listar las herramientas no cuenta. Al superar el límite, la herramienta devuelve `rate_limited` con los segundos que hay que esperar.
 
-`book_appointment`, `create_contact` y `add_knowledge` aceptan un `idempotency_key` opcional. Si reintenta con el mismo valor en un plazo de 24 horas, recibe el primer resultado en lugar de un duplicado. Estas claves son las mismas que el `Idempotency-Key` de REST para `POST /appointments`, `POST /contacts` y `POST /knowledge`: reintentar por MCP una solicitud REST, o al revés, devuelve el primer resultado. La misma clave con datos distintos devuelve `idempotency_key_reused`.
+`book_appointment`, `create_contact`, `add_knowledge`, `create_rule`, `create_service` y `create_widget_key` aceptan un `idempotency_key` opcional. Si reintenta con el mismo valor en un plazo de 24 horas, recibe el primer resultado en lugar de un duplicado. Estas claves son las mismas que el `Idempotency-Key` de REST para `POST /appointments`, `POST /contacts` y `POST /knowledge`: reintentar por MCP una solicitud REST, o al revés, devuelve el primer resultado. La misma clave con datos distintos devuelve `idempotency_key_reused`.
 
 ## Registro de auditoría
 

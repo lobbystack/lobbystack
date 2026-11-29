@@ -4,6 +4,7 @@ import {
   type AnyPgColumn,
   bigint,
   boolean,
+  date,
   doublePrecision,
   foreignKey,
   index,
@@ -600,10 +601,22 @@ export const services = pgTable(
     discountPercent: numeric("discount_percent", { precision: 5, scale: 2, mode: "number" }).default(0).notNull(),
     active: boolean("active").default(true).notNull(),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    // A Cal.com or Calendly event type the service follows (migration 0221): its
+    // name, length, description and price, and its open times, which the
+    // reconcile job copies into calendarSlots. "manual" services keep LobbyStack's availability.
+    // No action on delete: a disconnect unlinks its services first (migration 0221).
+    calendarConnectionId: uuid("calendar_connection_id").references((): AnyPgColumn => calendarConnections.id),
+    calendarEventTypeId: text("calendar_event_type_id"),
+    syncSource: varchar("sync_source", { length: 16 }).$type<"manual" | "calendar">().default("manual").notNull(),
+    /** The event type meets by video or a link, so the caller needs the link the provider emails. */
+    meetingLink: boolean("meeting_link").default(false).notNull(),
+    /** The event type's open start times, as ISO instants, from the last reconcile. */
+    calendarSlots: jsonb("calendar_slots").$type<string[]>(),
+    calendarSlotsSyncedAt: timestamp("calendar_slots_synced_at", { withTimezone: true }),
     ...legacyId,
     ...timestamps,
   },
-  (table) => [uniqueIndex("services_business_slug_live_unique").on(table.businessId, table.slug).where(sql`${table.deletedAt} is null`), index("services_business_idx").on(table.businessId)],
+  (table) => [uniqueIndex("services_business_slug_live_unique").on(table.businessId, table.slug).where(sql`${table.deletedAt} is null`), index("services_business_idx").on(table.businessId), uniqueIndex("services_calendar_event_type_unique").on(table.businessId, table.calendarConnectionId, table.calendarEventTypeId).where(sql`${table.calendarEventTypeId} is not null and ${table.deletedAt} is null`)],
 );
 
 export const staffServiceAssignments = pgTable(
@@ -1186,11 +1199,27 @@ export const knowledgeDocuments = pgTable(
     websiteDocumentId: uuid("website_document_id").references((): AnyPgColumn => knowledgeDocuments.id, { onDelete: "set null" }),
     // The whole source's switch. A website keeps it on its import document; active stays each page's own.
     sourceActive: boolean("source_active").default(true).notNull(),
+    // What a crawled page's last read and check saw, so the weekly refresh scrapes only pages that changed (migration 0222).
+    pageEtag: text("page_etag"),
+    pageLastModified: text("page_last_modified"),
+    pageSitemapLastmod: timestamp("page_sitemap_lastmod", { withTimezone: true }),
+    pageTextFingerprint: varchar("page_text_fingerprint", { length: 64 }),
+    pageTextLength: integer("page_text_length"),
+    pageScrapedAt: timestamp("page_scraped_at", { withTimezone: true }),
+    pageCheckedAt: timestamp("page_checked_at", { withTimezone: true }),
     ...legacyId,
     ...timestamps,
   },
   (table) => [foreignKey({ name: "knowledge_documents_agent_fk", columns: [table.businessId, table.agentId], foreignColumns: [agents.businessId, agents.id] }), index("knowledge_documents_business_agent_idx").on(table.businessId, table.agentId), index("knowledge_documents_business_status_idx").on(table.businessId, table.status), index("knowledge_documents_hash_idx").on(table.businessId, table.contentHash), uniqueIndex("knowledge_documents_business_url_unique").on(table.businessId, table.sourceUrl), index("knowledge_documents_title_keyword_idx").using("gin", sql`to_tsvector('simple', ${table.title})`)],
 );
+
+/** Pages website refreshes sent to the crawling provider each UTC day, across businesses (migration 0222). */
+export const websiteRefreshBudgets = pgTable("website_refresh_budgets", {
+  day: date("day", { mode: "string" }).primaryKey(),
+  pagesSent: integer("pages_sent").default(0).notNull(),
+  stoppedAt: timestamp("stopped_at", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
 
 export const knowledgeChunks = pgTable(
   "knowledge_chunks",

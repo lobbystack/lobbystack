@@ -8,5 +8,5 @@ export { LiveLatencyTracker, type LiveCallLatency } from "./live/latency";
 export { withCallLanguage } from "./live/callLanguage";
 export { buildBrowserSessionConfig, buildPhoneSessionConfig, LIVE_MODEL } from "./live/session";
 export { createBusinessHoursExtractor, extractBusinessHours, type BusinessHoursExtraction, type BusinessHoursExtractor, type BusinessHoursSource, type ExtractedBusinessHours } from "./businessHours";
-export { createBusinessSummarizer, summarizeBusiness, type BusinessSummarizer, type BusinessSummaryResult, type BusinessSummarySource } from "./businessSummary";
+export { createBusinessProfileWriter, MAX_BUSINESS_PROFILE_TOKENS, writeBusinessProfile, type BusinessProfileResult, type BusinessProfileSource, type BusinessProfileWriter } from "./businessProfile";
 export { createCallSummarizer, hasSummarizableTranscript, summarizeCall, type CallSummarizer, type CallSummaryResult, type CallSummaryTurn } from "./callSummary";

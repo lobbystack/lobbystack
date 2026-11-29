@@ -18,6 +18,24 @@ describe("one command per endpoint", () => {
     expect((Object.keys(apiOperations) as ApiOperationId[]).filter((id) => !covered.has(id))).toEqual([]);
   });
 
+  it("searches knowledge, answers a question, marks a message done and lists a website's pages", async () => {
+    const api = fakeApi({
+      "POST /api/v1/knowledge/search": { body: { data: [{ source_id: otherId, title: "Pricing", url: "https://example.com/pricing", content: "$49" }], next_cursor: null, has_more: false } },
+      [`POST /api/v1/knowledge/questions/${ruleId}/answer`]: { status: 201, body: { data: { id: otherId, type: "faq" } } },
+      [`POST /api/v1/messages/${ruleId}/done`]: { body: { data: { id: ruleId, status: "done" } } },
+      "GET /api/v1/knowledge/sources": { body: { data: [], next_cursor: null, has_more: false } },
+    });
+    expect((await runCli(["knowledge", "search", "How much is Starter?"], { fetch: api.fetch })).code).toBe(exitCodes.ok);
+    expect(api.sent[0]).toMatchObject({ method: "POST", path: "/api/v1/knowledge/search", body: { query: "How much is Starter?" } });
+    await runCli(["knowledge", "answer", ruleId, "Yes, behind the building."], { fetch: api.fetch });
+    expect(api.sent[1]).toMatchObject({ method: "POST", path: `/api/v1/knowledge/questions/${ruleId}/answer`, body: { answer: "Yes, behind the building." } });
+    await runCli(["messages", "done", ruleId], { fetch: api.fetch });
+    expect(api.sent[2]).toMatchObject({ method: "POST", path: `/api/v1/messages/${ruleId}/done` });
+    await runCli(["knowledge", "sources", "--parent-id", otherId], { fetch: api.fetch });
+    expect(api.sent[3]!.path).toBe("/api/v1/knowledge/sources");
+    expect(api.sent[3]!.query).toMatchObject({ parent_id: otherId });
+  });
+
   it("sends path values, flags and positionals where the operation takes them", async () => {
     const api = fakeApi({ [`PATCH /api/v1/rules/${ruleId}`]: { body: { data: { id: ruleId, title: "Hours", content: "x", active: false } } } });
     expect((await runCli(["rules", "update", ruleId, "--title", "Hours", "--no-active"], { fetch: api.fetch })).code).toBe(exitCodes.ok);

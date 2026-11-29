@@ -222,6 +222,9 @@ export const SCHEMA_MIGRATIONS = [
   "0217_marketing_email_opt_out.sql",
   "0218_extra_numbers_monthly.sql",
   "0219_calls_live_model.sql",
+  "0220_business_profile.sql",
+  "0221_calendar_event_types.sql",
+  "0222_website_page_checks.sql",
 ] as const;
 
 const CONCURRENT_INDEX_DIRECTIVE = /^-- lobbystack:concurrent-index ([a-z][a-z0-9_]*)$/m;

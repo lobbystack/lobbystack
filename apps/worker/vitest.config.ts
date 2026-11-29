@@ -13,6 +13,8 @@ export default defineConfig({
       "@lobbystack/jobs": `${root}/packages/jobs/src/index.ts`,
       "@lobbystack/providers/ai/embeddingProvider": `${root}/packages/providers/src/ai/embeddingProvider.ts`,
       "@lobbystack/providers/crawling/firecrawl": `${root}/packages/providers/src/crawling/firecrawl.ts`,
+      "@lobbystack/providers/crawling/pageChanges": `${root}/packages/providers/src/crawling/pageChanges.ts`,
+      "@lobbystack/providers/crawling/publicFetch": `${root}/packages/providers/src/crawling/publicFetch.ts`,
       "@lobbystack/providers/crawling/urlSafety": `${root}/packages/providers/src/crawling/urlSafety.ts`,
       "@lobbystack/providers/crypto/secretBox": `${root}/packages/providers/src/crypto/secretBox.ts`,
       "@lobbystack/providers/crypto/signedPayload": `${root}/packages/providers/src/crypto/signedPayload.ts`,

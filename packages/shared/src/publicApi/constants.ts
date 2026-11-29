@@ -22,6 +22,7 @@ export const apiKeyScopes = [
   "appointments:read",
   "appointments:write",
   "messages:read",
+  "messages:write",
   "knowledge:read",
   "knowledge:write",
   "webhooks:manage",
@@ -106,7 +107,7 @@ export function isBusinessApiKeyScope(value: unknown): value is BusinessApiKeySc
 }
 
 /** The scopes MCP tools use. */
-const mcpToolScopes = ["business:read", "business:write", "calls:read", "contacts:read", "contacts:write", "appointments:read", "appointments:write", "messages:read", "knowledge:write"] as const satisfies readonly ApiKeyScope[];
+const mcpToolScopes = ["business:read", "business:write", "calls:read", "contacts:read", "contacts:write", "appointments:read", "appointments:write", "messages:read", "messages:write", "knowledge:read", "knowledge:write"] as const satisfies readonly ApiKeyScope[];
 export type OAuthGrantableScope = (typeof mcpToolScopes)[number];
 
 /** Scopes an MCP client can be granted with OAuth. Scopes without MCP tools, such as webhooks:manage, are never offered. */
@@ -194,8 +195,21 @@ export const PLATFORM_USER_INVITATIONS_PER_DAY = 50;
  */
 export const ONBOARDING_CRAWL_PAGE_LIMIT = 10;
 
-/** The pages the full read takes, the crawler's own default. */
-export const FULL_CRAWL_PAGE_LIMIT = 50;
+/** The most pages a full read of a website takes, whatever the plan. */
+export const MAX_CRAWL_PAGE_LIMIT = 500;
+
+/** The knowledge storage a crawled page takes on average, which turns a plan's storage into a page limit. */
+export const AVERAGE_CRAWLED_PAGE_BYTES = 16 * 1024;
+
+/**
+ * The pages a full read of a website takes: as many average pages as the
+ * plan's knowledge storage holds, up to MAX_CRAWL_PAGE_LIMIT. Null storage,
+ * as on a self-hosted install, means no storage limit.
+ */
+export function fullCrawlPageLimit(knowledgeStorageLimitBytes: number | null): number {
+  if (knowledgeStorageLimitBytes === null) return MAX_CRAWL_PAGE_LIMIT;
+  return Math.min(MAX_CRAWL_PAGE_LIMIT, Math.max(ONBOARDING_CRAWL_PAGE_LIMIT + 1, Math.floor(knowledgeStorageLimitBytes / AVERAGE_CRAWLED_PAGE_BYTES)));
+}
 
 /**
  * Seconds to wait before each retry after a failed delivery. The first attempt

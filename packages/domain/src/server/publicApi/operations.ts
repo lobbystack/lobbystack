@@ -4,8 +4,9 @@ import { createHash, randomUUID } from "node:crypto";
 import { and, asc, count, desc, eq, inArray, isNotNull, isNull, ne, notExists, sql } from "drizzle-orm";
 import { DateTime } from "luxon";
 
-import { agentRules, agents, apiKeys, appointments, auditLogs, billingAccounts, billingCheckoutRequests, billingUsageMonths, businesses, businessInvitations, businessMemberships, calendarConnections, contactPasscodes, contacts, defaultAgentIdOf, defaultAgentOf, knowledgeDocuments, knowledgeSnippets, phoneNumbers, platformKeyBusinesses, services, storageObjects, users, websiteIngestionJobs, widgetKeys, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
+import { agentRules, agents, apiKeys, appointments, auditLogs, calls, inboxItems, knowledgeChunks, billingAccounts, billingCheckoutRequests, billingUsageMonths, businesses, businessInvitations, businessMemberships, calendarConnections, contactPasscodes, contacts, defaultAgentIdOf, defaultAgentOf, knowledgeDocuments, knowledgeSnippets, phoneNumbers, platformKeyBusinesses, services, storageObjects, users, websiteIngestionJobs, widgetKeys, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 import {
+  PROFILE_READ_ONLY_MESSAGE,
   CONTACT_PASSCODE_DEFAULT_LENGTH,
   CONTACT_PASSCODE_HASHES_PER_CALLER,
   CONTACT_PASSCODE_MAX_LENGTH,
@@ -62,6 +63,13 @@ import {
   type ApiKnowledgeEntryCreate,
   type ApiKnowledgeEntryUpdate,
   type ApiKnowledgeSource,
+  type ApiKnowledgeSourceDetail,
+  type ApiKnowledgeSearch,
+  type ApiKnowledgePassage,
+  type ApiKnowledgeQuestion,
+  type ApiKnowledgeQuestionAnswer,
+  type ApiCallRecording,
+  KNOWLEDGE_SOURCE_CONTENT_MAX_CHARACTERS,
   type ApiKnowledgeSourceCreate,
   type ApiKnowledgeSourceUpdate,
   type ApiKnowledgeUpload,
@@ -129,7 +137,7 @@ import { loadBillingContext } from "../usage";
 import { createExtraNumbersCheckoutRequestInTransaction, extraNumberSearchInTransaction, loadExtraNumbersCheckoutInTransaction, offerExtraNumbers, reserveApiExtraNumberClaimInTransaction, type ExtraNumbersCheckout } from "../extraNumbers";
 import { defaultAgentSettings, saveAgentSettingsInTransaction, type AgentSettingsPatch } from "../agentSettings";
 import { loadLegacyInstructions, withLegacyInstructions } from "../channelRules";
-import { loadBusinessSummaryInTransaction } from "../businessSummary";
+import { loadBusinessProfileInTransaction } from "../businessProfile";
 import { listActiveAgentsInTransaction, pausedAgentIds } from "../agents";
 import { deleteAgentRuleInTransaction, insertAgentRuleInTransaction, listAgentRulesInTransaction, lockAgentRulesInTransaction, reorderAgentRulesInTransaction, updateAgentRuleInTransaction } from "../rules";
 import { insertWidgetKeyInTransaction, updateWidgetKeyInTransaction, type WidgetKeyPatch } from "../widgetKeys";
@@ -160,6 +168,7 @@ import {
   notificationEventKeys,
   loadKnowledgeEntryResource,
   loadKnowledgeSourceResource,
+  loadMessageResource,
   loadPhoneNumberClaimResource,
   loadPhoneNumberResource,
   pageSize,
@@ -172,9 +181,12 @@ import {
   serializeRule,
   serializeWidgetKey,
   toPage,
+  type KnowledgeSourceFilters,
   type Page,
   type PageRequest,
 } from "./resources";
+import { searchAgentKnowledge } from "../knowledge";
+import { answerUnansweredQuestionInTransaction, dismissUnansweredQuestionInTransaction, listOpenUnansweredQuestionsInTransaction } from "../unansweredQuestions";
 import { emitWebhookEventInTransaction } from "./webhooks";
 
 // The v1 public API operations. Each runs inside the API key's business with
@@ -1410,12 +1422,11 @@ export async function reorderRulesForApi(context: DomainContext, caller: ApiCall
   });
 }
 
-// /receptionist: the default agent's settings and the business summary
+// /receptionist: the default agent's settings and the business profile, which it calls the summary
 
 const receptionistApiFields: Record<keyof AgentSettingsPatch, keyof ApiReceptionistUpdate> = {
   greeting: "greeting",
   tone: "tone",
-  summary: "summary",
   bookingPolicy: "booking_policy",
   voiceInstructions: "voice_instructions",
   smsInstructions: "sms_instructions",
@@ -1439,10 +1450,10 @@ async function loadReceptionistState(tx: DatabaseTransaction, businessId: string
   const business = { ...row, locale: normalizeRuntimeLocale(row.defaultLocale) };
   const query = tx.select().from(agents).where(defaultAgentOf(businessId)).limit(1);
   const [agentRow] = lock ? await query.for("update") : await query;
-  // The instruction fields read the agent's channel rules, not the deprecated columns, and the summary is the business's.
-  const summary = await loadBusinessSummaryInTransaction(tx, businessId);
-  const profile = agentRow ? { ...await withLegacyInstructions(tx, agentRow), ...summary } : null;
-  return { business, profile, shown: profile ?? { ...defaultAgentSettings(business.name, business.locale), ...summary, updatedAt: business.updatedAt } };
+  // The instruction fields read the agent's channel rules, not the deprecated columns, and the profile is the business's.
+  const businessProfile = await loadBusinessProfileInTransaction(tx, businessId);
+  const profile = agentRow ? { ...await withLegacyInstructions(tx, agentRow), ...businessProfile } : null;
+  return { business, profile, shown: profile ?? { ...defaultAgentSettings(business.name, business.locale), ...businessProfile, updatedAt: business.updatedAt } };
 }
 
 // Agents. Read-only for now: the dashboard creates, archives and edits them.
@@ -1474,19 +1485,19 @@ export async function getReceptionistForApi(context: DomainContext, caller: ApiC
 
 /**
  * Changes the fields sent. Values the agent already has change nothing,
- * so an unchanged agent isn't written, audited or refreshed. Sending a
- * summary makes it the business's own, so AI won't replace it, even when the
- * text is the same.
+ * so an unchanged agent isn't written, audited or refreshed. The summary is
+ * the business profile, which AI writes from the knowledge, so sending one
+ * is a 422.
  */
 export async function updateReceptionistForApi(context: DomainContext, caller: ApiCaller, input: ApiReceptionistUpdate): Promise<ApiReceptionist> {
   if (Object.values(input).every((value) => value === undefined)) throw invalidRequest("Send at least one field to update.");
+  if (input.summary !== undefined) throw new PublicApiError(422, "invalid_request", PROFILE_READ_ONLY_MESSAGE, [{ path: "summary", message: PROFILE_READ_ONLY_MESSAGE }]);
   return await inBusiness(context, caller, async (tx) => {
     const { business, profile: current, shown } = await loadReceptionistState(tx, caller.businessId, true);
     const policy = input.appointment_change_policy;
     const requested: AgentSettingsPatch = {
       ...(input.greeting !== undefined ? { greeting: input.greeting } : {}),
       ...(input.tone !== undefined ? { tone: input.tone } : {}),
-      ...(input.summary !== undefined ? { summary: input.summary } : {}),
       ...(input.booking_policy !== undefined ? { bookingPolicy: input.booking_policy } : {}),
       ...(input.voice_instructions !== undefined ? { voiceInstructions: input.voice_instructions } : {}),
       ...(input.sms_instructions !== undefined ? { smsInstructions: input.sms_instructions } : {}),
@@ -1504,7 +1515,6 @@ export async function updateReceptionistForApi(context: DomainContext, caller: A
     };
     const unchanged = (field: keyof AgentSettingsPatch): boolean => {
       if (!current) return false;
-      if (field === "summary") return requested.summary === current.summary && current.summarySource === "operator";
       if (field === "appointmentChangePolicy") return JSON.stringify(requested.appointmentChangePolicy) === JSON.stringify(normalizeAppointmentChangePolicy(current.appointmentChangePolicy));
       return requested[field] === current[field];
     };
@@ -1746,6 +1756,11 @@ export async function updateServiceForApi(context: DomainContext, caller: ApiCal
     // "no key update" still lets bookings that reference the service check their foreign key meanwhile.
     const [current] = await tx.select().from(services).where(and(eq(services.businessId, caller.businessId), eq(services.id, serviceId), isNull(services.deletedAt))).limit(1).for("no key update");
     if (!current) throw notFound("Service");
+    // The event type sets these on a linked service, and the next sync would undo a change.
+    if (current.syncSource === "calendar") {
+      const synced = ([["name", input.name, current.name], ["description", input.description, current.description], ["duration_minutes", input.duration_minutes, current.durationMinutes]] as const).filter(([, wanted, now]) => wanted !== undefined && wanted !== now).map(([field]) => field);
+      if (synced.length) throw new PublicApiError(422, "invalid_request", "The calendar event type sets this service's name, description and length. Change them in the calendar.", synced.map((path) => ({ path, message: "Set by the calendar event type." })));
+    }
     const changes = {
       ...(input.name !== undefined && input.name !== current.name ? { name: input.name } : {}),
       ...(input.slug !== undefined && input.slug !== current.slug ? { slug: input.slug } : {}),
@@ -1799,6 +1814,25 @@ async function assertBookableStaff(tx: DatabaseTransaction, businessId: string, 
 
 export async function listCallsForApi(context: DomainContext, caller: ApiCaller, request: Parameters<typeof listCallResources>[2]): Promise<Page<ApiCall>> {
   return await inBusiness(context, caller, async (tx) => await listCallResources(tx, caller.businessId, request));
+}
+
+/** How long a recording link from GET /calls/{call_id}/recording works. */
+export const CALL_RECORDING_LINK_SECONDS = 5 * 60;
+
+/** A short-lived link to download the call's recording. A call with no recording, or one past retention, is a 404. */
+export async function getCallRecordingForApi(context: DomainContext, caller: ApiCaller, callId: string, storage: Pick<StorageProvider, "createDownloadUrl">): Promise<ApiCallRecording> {
+  const object = await inBusiness(context, caller, async (tx) => {
+    const [call] = await tx.select({ id: calls.id, recordingObjectId: calls.recordingObjectId }).from(calls).where(and(eq(calls.businessId, caller.businessId), eq(calls.id, callId))).limit(1);
+    if (!call) throw notFound("Call");
+    const [recording] = call.recordingObjectId ? await tx.select({ objectKey: storageObjects.objectKey, fileName: storageObjects.fileName, contentType: storageObjects.contentType, contentLength: storageObjects.contentLength, retentionUntil: storageObjects.retentionUntil })
+      .from(storageObjects).where(and(eq(storageObjects.businessId, caller.businessId), eq(storageObjects.id, call.recordingObjectId), eq(storageObjects.status, "ready"))).limit(1) : [];
+    if (!recording || (recording.retentionUntil !== null && recording.retentionUntil <= new Date())) throw new PublicApiError(404, "not_found", "This call has no recording.");
+    await audit(tx, caller, { eventType: "api.call_recording.downloaded", entityType: "call", entityId: callId });
+    return recording;
+  });
+  const expiresAt = new Date(Date.now() + CALL_RECORDING_LINK_SECONDS * 1000);
+  const url = await storage.createDownloadUrl({ key: object.objectKey, expiresInSeconds: CALL_RECORDING_LINK_SECONDS });
+  return { url, expires_at: expiresAt.toISOString(), content_type: object.contentType, file_name: object.fileName, size_bytes: object.contentLength };
 }
 
 export async function getCallForApi(context: DomainContext, caller: ApiCaller, callId: string): Promise<ApiCallDetail> {
@@ -2110,6 +2144,17 @@ export async function listMessagesForApi(context: DomainContext, caller: ApiCall
   return await inBusiness(context, caller, async (tx) => await listMessageResources(tx, caller.businessId, request));
 }
 
+/** Marks a message handled. One that is done already comes back as it is. */
+export async function completeMessageForApi(context: DomainContext, caller: ApiCaller, messageId: string): Promise<ApiMessage> {
+  return await inBusiness(context, caller, async (tx) => {
+    const done = await tx.update(inboxItems).set({ status: "done", updatedAt: new Date() }).where(and(eq(inboxItems.businessId, caller.businessId), eq(inboxItems.id, messageId), eq(inboxItems.kind, "voice_message"), eq(inboxItems.status, "open"))).returning({ id: inboxItems.id });
+    if (done.length) await audit(tx, caller, { eventType: "api.message.completed", entityType: "inbox_item", entityId: messageId });
+    const message = await loadMessageResource(tx, caller.businessId, messageId);
+    if (!message) throw notFound("Message");
+    return message;
+  });
+}
+
 export async function createKnowledgeEntryForApi(context: DomainContext, caller: ApiCaller, input: ApiKnowledgeEntryCreate): Promise<ApiKnowledgeEntry> {
   return await inBusiness(context, caller, async (tx) => {
     const snippet = await createKnowledgeSnippetInTransaction(tx, input.type === "faq"
@@ -2276,15 +2321,95 @@ export async function cancelKnowledgeSourceForApi(context: DomainContext, caller
   return await changeKnowledgeSource(context, caller, documentId, { eventType: "api.knowledge_source.cancelled", run: async (tx) => await cancelKnowledgeDocumentInTransaction(tx, { businessId: caller.businessId, documentId }) });
 }
 
-export async function listKnowledgeSourcesForApi(context: DomainContext, caller: ApiCaller, request: PageRequest & { type?: ApiKnowledgeSource["type"] | undefined; status?: ApiKnowledgeSource["status"] | undefined }): Promise<Page<ApiKnowledgeSource>> {
+export async function listKnowledgeSourcesForApi(context: DomainContext, caller: ApiCaller, request: PageRequest & KnowledgeSourceFilters): Promise<Page<ApiKnowledgeSource>> {
   return await inBusiness(context, caller, async (tx) => await listKnowledgeSourceResources(tx, caller.businessId, request));
 }
 
-export async function getKnowledgeSourceForApi(context: DomainContext, caller: ApiCaller, documentId: string): Promise<ApiKnowledgeSource> {
+/** A source with the text read from it, its chunks in order, up to KNOWLEDGE_SOURCE_CONTENT_MAX_CHARACTERS. */
+export async function getKnowledgeSourceForApi(context: DomainContext, caller: ApiCaller, documentId: string): Promise<ApiKnowledgeSourceDetail> {
   return await inBusiness(context, caller, async (tx) => {
     const source = await loadKnowledgeSourceResource(tx, caller.businessId, documentId);
     if (!source) throw notFound("Knowledge source");
-    return source;
+    let content = "";
+    let truncated = false;
+    // Chunks arrive in order; stop reading once the text is long enough.
+    const rows = await tx.select({ content: knowledgeChunks.content }).from(knowledgeChunks).where(and(eq(knowledgeChunks.businessId, caller.businessId), eq(knowledgeChunks.documentId, documentId))).orderBy(asc(knowledgeChunks.sequence));
+    for (const row of rows) {
+      const piece = row.content.trim();
+      if (!piece) continue;
+      const next = content ? `${content}\n\n${piece}` : piece;
+      if (next.length > KNOWLEDGE_SOURCE_CONTENT_MAX_CHARACTERS) {
+        content = next.slice(0, KNOWLEDGE_SOURCE_CONTENT_MAX_CHARACTERS);
+        truncated = true;
+        break;
+      }
+      content = next;
+    }
+    return { ...source, content, content_truncated: truncated };
+  });
+}
+
+/**
+ * Looks a question up as the agent does on a call, in the knowledge agent_id
+ * answers from, or the default agent's: the same lookup as its
+ * searchKnowledge tool, passages and matching text entries and FAQs.
+ */
+export async function searchKnowledgeForApi(context: DomainContext, caller: ApiCaller, input: ApiKnowledgeSearch): Promise<ApiKnowledgePassage[]> {
+  if (input.agent_id) {
+    const agentId = input.agent_id;
+    await inBusiness(context, caller, async (tx) => {
+      const [agent] = await tx.select({ id: agents.id }).from(agents).where(and(eq(agents.businessId, caller.businessId), eq(agents.id, agentId), isNull(agents.archivedAt))).limit(1);
+      if (!agent) throw notFound("Agent");
+    });
+  }
+  const result = await searchAgentKnowledge(context, { businessId: caller.businessId, query: input.query, agentId: input.agent_id ?? null });
+  if (result.outcome === "unavailable") throw new PublicApiError(503, "search_unavailable", "Knowledge search is unavailable for a moment. Retry shortly.", undefined, { "Retry-After": "5" });
+  return result.matches.map((match) => ({ kind: match.kind, source_id: match.sourceId, title: match.title, url: match.url, content: match.text }));
+}
+
+/** Open unanswered questions, most asked first, up to 50, and whether more are open. */
+export async function listKnowledgeQuestionsForApi(context: DomainContext, caller: ApiCaller): Promise<Page<ApiKnowledgeQuestion>> {
+  return await inBusiness(context, caller, async (tx) => {
+    const { questions, openCount } = await listOpenUnansweredQuestionsInTransaction(tx, { businessId: caller.businessId });
+    const channels = ["voice", "web_voice", "web_chat", "instagram", "sms"] as const;
+    return {
+      data: questions.map((question) => ({ id: question.id, question: question.question, times_asked: question.timesAsked, first_asked_at: question.firstAskedAt.toISOString(), last_asked_at: question.lastAskedAt.toISOString(), last_channel: (channels as readonly string[]).includes(question.lastChannel) ? question.lastChannel as ApiKnowledgeQuestion["last_channel"] : null, last_call_id: question.lastCallId })),
+      next_cursor: null,
+      has_more: openCount > questions.length,
+    };
+  });
+}
+
+function questionError(error: unknown): unknown {
+  const { status, code } = (typeof error === "object" && error !== null ? error : {}) as { status?: unknown; code?: unknown };
+  if (status === 404) return notFound("Question");
+  if (status === 409 && code === "question_resolved") return conflict("This question was already answered or dismissed.");
+  if (status === 400) return invalidRequest(error instanceof Error ? error.message : "The answer is invalid.", [{ path: "answer", message: error instanceof Error ? error.message : "Invalid." }]);
+  return error;
+}
+
+/** Saves the answer as a shared FAQ with the question, and takes the question off the list. */
+export async function answerKnowledgeQuestionForApi(context: DomainContext, caller: ApiCaller, questionId: string, input: ApiKnowledgeQuestionAnswer): Promise<ApiKnowledgeEntry> {
+  return await inBusiness(context, caller, async (tx) => {
+    let snippet: Awaited<ReturnType<typeof answerUnansweredQuestionInTransaction>>;
+    try {
+      snippet = await answerUnansweredQuestionInTransaction(tx, { businessId: caller.businessId, questionId, answer: input.answer, resolvedByUserId: callerAudit(caller).actorUserId, tags: [FAQ_TAG] });
+    } catch (error) {
+      throw questionError(error);
+    }
+    await audit(tx, caller, { eventType: "api.knowledge_question.answered", entityType: "unanswered_question", entityId: questionId, payload: { knowledgeSnippetId: snippet.id } });
+    return serializeKnowledgeEntry(snippet);
+  });
+}
+
+export async function dismissKnowledgeQuestionForApi(context: DomainContext, caller: ApiCaller, questionId: string): Promise<void> {
+  await inBusiness(context, caller, async (tx) => {
+    try {
+      await dismissUnansweredQuestionInTransaction(tx, { businessId: caller.businessId, questionId, resolvedByUserId: callerAudit(caller).actorUserId });
+    } catch (error) {
+      throw questionError(error);
+    }
+    await audit(tx, caller, { eventType: "api.knowledge_question.dismissed", entityType: "unanswered_question", entityId: questionId });
   });
 }
 

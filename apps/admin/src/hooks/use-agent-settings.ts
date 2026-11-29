@@ -23,7 +23,6 @@ export type AgentSettings = {
     bookingMode: BookingMode;
     voice?: string;
   } & StaffFirstProfile) | null;
-  hasKnowledgeSources?: boolean;
   staffFirstBlock?: "plan" | "carrier" | "setup" | null;
 };
 
@@ -44,8 +43,6 @@ export type WorkspacePatch = {
   teamLocale?: RuntimeLocale | null;
   timezone?: string;
   currency?: string;
-  summary?: string;
-  regenerateSummary?: true;
 };
 
 export function agentSettingsQueryKey(businessId: string, agentId?: string) {

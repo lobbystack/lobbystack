@@ -54,6 +54,8 @@ export type ThirdParties = {
     tokenExchanges: Array<{ pkceMatched: boolean }>;
     webhooks: Array<{ url: string; events: string[] }>;
     bookings: Booking[];
+    /** The start times the event type offers, as ISO instants. */
+    slots: string[];
   };
   /** What the worker and admin asked Polar: checkouts it made, usage it reported, subscriptions it changed. */
   polar: { checkouts: Array<Record<string, unknown>>; events: Array<Record<string, unknown>>; subscriptionChanges: Array<{ id: string; body: Record<string, unknown> }> };
@@ -62,6 +64,8 @@ export type ThirdParties = {
     rateLimitedStarts: number;
     /** Every crawl start, refused or not. */
     starts: Array<{ url: string; status: number }>;
+    /** The pages the next crawls return. Unset, a crawl returns one page at the site's address. */
+    pages?: Array<{ url: string; title: string; markdown: string }>;
   };
   close(): Promise<void>;
 };
@@ -70,7 +74,7 @@ export async function startThirdParties(): Promise<ThirdParties> {
   const numbers = new Map<string, Number>();
   const codes = new Map<string, { challenge: string }>();
   const tokens = new Set<string>();
-  const calendly: ThirdParties["calendly"] = { plan: "paid", bookingRefusal: null, authorizations: [], tokenExchanges: [], webhooks: [], bookings: [] };
+  const calendly: ThirdParties["calendly"] = { plan: "paid", bookingRefusal: null, authorizations: [], tokenExchanges: [], webhooks: [], bookings: [], slots: [] };
   const calls: CarrierCall[] = [];
   const offered: string[] = [];
   const firecrawl: ThirdParties["firecrawl"] = { rateLimitedStarts: 0, starts: [] };
@@ -165,6 +169,12 @@ export async function startThirdParties(): Promise<ThirdParties> {
     if (path === "/event_types") return send(response, 200, { collection: [eventType], pagination: {} });
     if (path === `/event_types/${CALENDLY_EVENT_TYPE.id}`) return send(response, 200, { resource: eventType });
     if (path === "/user_busy_times") return send(response, 200, { collection: [] });
+    if (path === "/event_type_available_times") {
+      const from = Date.parse(url.searchParams.get("start_time") ?? "");
+      const to = Date.parse(url.searchParams.get("end_time") ?? "");
+      const open = calendly.slots.filter((slot) => Date.parse(slot) >= from && Date.parse(slot) < to && !calendly.bookings.some((booking) => Date.parse(booking.start_time) === Date.parse(slot)));
+      return send(response, 200, { collection: open.map((start_time) => ({ status: "available", start_time, invitees_remaining: 1 })) });
+    }
     if (path === "/scheduled_events") {
       const email = url.searchParams.get("invitee_email");
       const rows = url.searchParams.get("status") === "canceled" ? [] : calendly.bookings.filter((booking) => booking.email === email);
@@ -202,7 +212,8 @@ export async function startThirdParties(): Promise<ThirdParties> {
       return send(response, 200, { success: true, id });
     }
     const site = crawls.get(/^\/firecrawl\/v1\/crawl\/([^/]+)$/.exec(url.pathname)?.[1] ?? "");
-    if (site && request.method === "GET") return send(response, 200, { status: "completed", data: [{ metadata: { sourceURL: site, title: "Harbour Plumbing", language: "en" }, markdown: "Harbour Plumbing fixes leaks and installs water heaters. We are open Monday to Friday, 8 to 6." }] });
+    const pages = firecrawl.pages ?? [{ url: site ?? "", title: "Harbour Plumbing", markdown: "Harbour Plumbing fixes leaks and installs water heaters. We are open Monday to Friday, 8 to 6." }];
+    if (site && request.method === "GET") return send(response, 200, { status: "completed", data: pages.map((page) => ({ metadata: { sourceURL: page.url, title: page.title, language: "en" }, markdown: page.markdown })) });
     send(response, 404, { success: false, error: `The fake has no ${request.method} ${url.pathname}.` });
   }
 

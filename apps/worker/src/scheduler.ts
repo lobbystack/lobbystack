@@ -23,6 +23,8 @@ const tenantSchedules: Array<{ queue: JobQueue; name: string; type: JobType; eve
   { queue: "maintenance", name: "api-retention", type: "api.retention", every: 60 * 60_000 },
   // Posts each released changelog entry marked notify: true to the business's bell, within the hour of its release.
   { queue: "maintenance", name: "product-updates", type: "notification.productUpdates", every: 60 * 60_000, idleEvery: 24 * 60 * 60_000 },
+  // Each website source is read again once a week, at a time its id picks; this hourly check queues the ones whose time came.
+  { queue: "maintenance", name: "website-refresh", type: "knowledge.refreshWebsites", every: 60 * 60_000, idleEvery: 24 * 60 * 60_000 },
   // Instagram tokens lapse after 60 days unless refreshed, even for a workspace nobody opens.
   { queue: "maintenance", name: "instagram-token-refresh", type: "instagram.refreshToken", every: 24 * 60 * 60_000 },
 ];

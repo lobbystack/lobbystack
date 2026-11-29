@@ -1,13 +1,10 @@
 import {
   bookForCaller,
   cancelForCaller,
-  countKnowledgeTokens,
   employeeDoesService,
   findOpenings,
   getSmsConsentOnFile,
   issueAppointmentChangeOtp,
-  KNOWLEDGE_SEARCH_TOKEN_BUDGET,
-  knowledgeQueryTerms,
   lookupCallerAppointments,
   requestCancellationForCaller,
   requestRescheduleForCaller,
@@ -16,7 +13,7 @@ import {
   requestTeamForWidgetChat,
   rescheduleForCaller,
   resolveEmployee,
-  searchKnowledgeEvidence,
+  searchAgentKnowledge,
   takeMessageForStaff,
   verifyCallerChangeCode,
   verifyCallerChangePasscode,
@@ -25,13 +22,13 @@ import {
   type SmsConsentOnFile,
   type UnavailableReason,
 } from "@lobbystack/domain";
-import { isBusinessOpen, isTransferPermitted, normalizeRuntimeLocale, runtimeLocaleName, type BusinessContextSnapshot, type RuntimeLocale } from "@lobbystack/shared";
+import { canTextNumber, isBusinessOpen, isTransferPermitted, isWrittenChannel, normalizeRuntimeLocale, runtimeLocaleName, type BusinessContextSnapshot, type RuntimeLocale } from "@lobbystack/shared";
 import { tool, type ToolSet } from "ai";
 import { DateTime } from "luxon";
 import { z } from "zod";
 
 import { serviceFacts, upcomingClosures, weeklyHours } from "./businessFacts";
-import { agentCapabilities, type ToolName } from "./capabilities";
+import { agentCapabilities, emailCheck, offersWebsiteTexts, type ToolName } from "./capabilities";
 
 /** Where the conversation happens. Phone calls know the caller's number. */
 export type AgentChannel = "voice" | "web_voice" | "web_chat" | "instagram" | "sms";
@@ -97,44 +94,7 @@ export type AgentToolContext = {
   liveChat?: { locale: RuntimeLocale; onTeamRequested?: () => void };
 };
 
-// A plural always counts ("fee" finds "fees"). Other endings only count for terms of four
-// or more letters and at most three extra letters ("park" finds "parking"), so "car"
-// doesn't find "care".
-function wordMatchesTerm(word: string, term: string): boolean {
-  if (word === term || word === `${term}s` || word === `${term}es`) return true;
-  return term.length >= 4 && word.startsWith(term) && word.length - term.length <= 3;
-}
-
-// Curated FAQs from the snapshot fill the slots knowledge search leaves, or stand in
-// when it is unavailable. The document digest is an inventory, not evidence.
-// Pasted snippets are long, so one shared word proves little. A snippet must contain a
-// meaningful query term (see wordMatchesTerm), and two distinct terms once the query has
-// three or more. More terms matched ranks first, then higher priority.
-function snapshotKnowledgeMatches(snapshot: BusinessContextSnapshot, query: string) {
-  const terms = knowledgeQueryTerms(query);
-  if (!terms.length) return [];
-  const needed = terms.length >= 3 ? 2 : 1;
-  return (snapshot.knowledgeSnippets ?? []).flatMap((snippet) => {
-    const words = `${snippet.title} ${snippet.content}`.toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
-    const matched = terms.filter((term) => words.some((word) => wordMatchesTerm(word, term))).length;
-    return matched >= needed ? [{ matched, priority: snippet.priority, title: snippet.title, text: snippet.content.trim() }] : [];
-  }).sort((a, b) => b.matched - a.matched || b.priority - a.priority).map(({ title, text }) => ({ title, text }));
-}
-
 type KnowledgeMatch = { title: string; text: string };
-
-// Evidence already fits the token budget, so it stays whole. Snippets get what it leaves,
-// in rank order, so a long pasted snippet can't push a reply past the budget.
-function withSnippetsInBudget(evidence: KnowledgeMatch[], snippets: KnowledgeMatch[]): KnowledgeMatch[] {
-  let used = evidence.reduce((sum, match) => sum + countKnowledgeTokens(`${match.title}\n${match.text}\n`), 0);
-  const fitting = snippets.filter((snippet) => {
-    const size = countKnowledgeTokens(`${snippet.title}\n${snippet.text}\n`);
-    if (used + size > KNOWLEDGE_SEARCH_TOKEN_BUDGET) return false;
-    used += size;
-    return true;
-  });
-  return [...evidence, ...fitting].slice(0, 6);
-}
 
 const phone = z.string().describe("Phone number in E.164 format, for example +14165550134.");
 
@@ -187,6 +147,13 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
   // capabilities.ts decides which tools this conversation gets.
   const { tools: offeredTools, callerTextable } = agentCapabilities(snapshot, context);
   const offered = (name: ToolName) => offeredTools.includes(name);
+  // The team answers an Instagram or text message in the same thread, so it needs no other contact.
+  const inThread = (channel === "instagram" || channel === "sms") && Boolean(context.conversationId);
+  // A phone call's own number counts as the phone number.
+  const messageContact = "an email or a phone number";
+  // On a call the caller spells their email and hears it back; in a chat or a text they typed it.
+  const voice = !isWrittenChannel(channel);
+  const confirmedEmail = voice ? "The email the caller spelled and confirmed." : "The email the person typed.";
   const withConsentOnFile = <T extends object>(result: T & { smsConsentOnFile?: SmsConsentOnFile }) => {
     const { smsConsentOnFile, ...rest } = result;
     return callerTextable && smsConsentOnFile ? { ...rest, smsConsentOnFile } : rest;
@@ -200,18 +167,11 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
     if (start <= DateTime.now()) return { ok: false as const, reason: "That time has already passed. Offer a later time." };
     return { ok: true as const, startsAt: start.toISO()! };
   };
+  // The agent answering searches its own sources and the shared ones still on
+  // for it, then the entries its snapshot holds, as v1's knowledge search does.
   async function searchKnowledge(query: string): Promise<{ outcome: string; matches: KnowledgeMatch[] }> {
-    const fallback = snapshotKnowledgeMatches(snapshot, query);
-    try {
-      // The agent answering searches its own sources and the shared ones still on for it.
-      const evidence = await searchKnowledgeEvidence(domain, { businessId, query, limit: 6, agentId: snapshot.agentId ?? null, ...(context.callId ? { callId: context.callId } : {}) });
-      // Evidence first. Snippets only fill the slots and tokens it leaves.
-      const matches = withSnippetsInBudget(evidence.matches.map((match) => ({ title: match.title, text: match.content })), fallback);
-      return { outcome: matches.length ? "found" : evidence.outcome, matches };
-    } catch {
-      const matches = withSnippetsInBudget([], fallback);
-      return { outcome: matches.length ? "found" : "unavailable", matches };
-    }
+    const result = await searchAgentKnowledge(domain, { businessId, query, agentId: snapshot.agentId ?? null, entries: snapshot.knowledgeSnippets ?? [], ...(context.callId ? { callId: context.callId } : {}) });
+    return { outcome: result.outcome, matches: result.matches.map(({ title, text }) => ({ title, text })) };
   }
 
   // A lookup that found nothing goes on the business's list of questions to
@@ -279,22 +239,26 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
     }),
 
     takeMessage: tool({
-      description: "Save a message for the team to follow up on: a callback request, a question you couldn't answer, or anything the caller wants passed on. Get their name and a callback number first.",
+      description: `Save a message for the team to follow up on: a callback request, a question you couldn't answer, or anything the caller wants passed on. It needs ${messageContact}. Save it as soon as the caller agrees and gives one, not at the end of the conversation.`,
       inputSchema: z.object({
         message: z.string().describe(`What the caller needs, summarized for staff. ${forTeam}`),
         callerName: z.string().optional(),
         callbackPhone: phone.optional(),
+        callbackEmail: z.email().optional().describe(confirmedEmail),
         urgency: z.enum(["low", "normal", "urgent"]).optional(),
         callbackWindow: z.string().optional().describe("When the caller prefers to be called back, in their words."),
       }),
       execute: async (input) => {
         const callbackPhone = input.callbackPhone?.trim() || context.callerPhone;
+        const callbackEmail = input.callbackEmail?.trim();
+        if (!callbackPhone && !callbackEmail && !inThread) return { ok: false as const, reason: `Not saved: a message needs ${messageContact}. Ask the caller for one.` };
         return await takeMessageForStaff(domain, {
           businessId,
           ...agent,
           message: input.message,
           channel,
           ...(callbackPhone ? { callbackPhone } : {}),
+          ...(callbackEmail ? { callbackEmail } : {}),
           ...(input.callerName ? { callerName: input.callerName } : {}),
           ...(input.urgency ? { urgency: input.urgency } : {}),
           ...(input.callbackWindow ? { callbackWindow: input.callbackWindow } : {}),
@@ -307,6 +271,15 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
   if (!offered("takeMessage")) delete tools.takeMessage;
 
   if (offered("findAvailability")) {
+    // A service a calendar event type books: the calendar decides its times and who takes it.
+    const serviceNamed = (name: string) => {
+      const key = name.trim().toLocaleLowerCase();
+      return snapshot.services.find((service) => service.name.trim().toLocaleLowerCase() === key || Object.values(service.localizedNames ?? {}).some((localized) => localized?.trim().toLocaleLowerCase() === key));
+    };
+    // A website caller has no phone on record, and a meeting link comes by email, so these bookings need one.
+    const onWebsite = channel === "web_voice" || channel === "web_chat";
+    // A website caller who wants a text confirmation gives a number and answers the texting question.
+    const websiteTexts = offersWebsiteTexts(snapshot, context);
     const employeeName = z.string().optional().describe("Only when the caller asked for a specific employee: that employee's name. Leave it out to book whoever is available first.");
     // The staff member a requested employee books under, or why they can't take this booking.
     const employeeFor = async (name: string | undefined, serviceName: string, day: string | undefined) => {
@@ -347,7 +320,7 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
         employeeName,
       }),
       execute: async ({ serviceName, date, preferredTime, employeeName: requested }) => {
-        const employee = await employeeFor(requested, serviceName, date);
+        const employee = serviceNamed(serviceName)?.calendarLinked ? { ok: true as const } : await employeeFor(requested, serviceName, date);
         if (!employee.ok) return employee;
         const [hour, minute] = (preferredTime ?? "").split(":").map(Number);
         const callerPhone = callerTextable ? context.callerPhone : undefined;
@@ -377,15 +350,21 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
         serviceName: z.string(),
         startsAt: z.string().describe("A startsAt value from findAvailability, or the accepted time as YYYY-MM-DDTHH:mm in the business's timezone."),
         contactName: z.string().optional().describe("The caller's name. Required to book."),
-        contactPhone: phone.optional().describe("Required when the caller's number isn't already known."),
+        contactPhone: phone.optional().describe(websiteTexts ? "Only when the caller wants a text confirmation and gave their number." : onWebsite ? "Only when the caller gives one." : "Required when the caller's number isn't already known."),
+        ...(websiteTexts ? { textConsent: z.enum(["agreed", "declined"]).optional().describe("The caller's answer to the texting question, asked once they gave a number for a text confirmation.") } : {}),
+        contactEmail: z.email().optional().describe(`${confirmedEmail} Required on a website conversation and for a service with a meeting link.`),
         employeeName,
       }),
       execute: async (input) => {
         const contactPhone = input.contactPhone?.trim() || context.callerPhone;
+        const contactEmail = input.contactEmail?.trim();
         const contactName = input.contactName?.trim();
+        const textConsent = websiteTexts ? (input as { textConsent?: "agreed" | "declined" }).textConsent : undefined;
+        const service = serviceNamed(input.serviceName);
         if (!contactName) return { ok: false, reason: "Ask for the caller's name before booking." };
-        if (!contactPhone) return { ok: false, reason: "Ask for a phone number before booking." };
-        const employee = await employeeFor(input.employeeName, input.serviceName, DateTime.fromISO(input.startsAt, { zone: timezone }).toISODate() ?? undefined);
+        if (!contactEmail && (onWebsite || service?.meetingLink)) return { ok: false, reason: `Not booked: ${service?.meetingLink ? "the meeting link" : "the confirmation"} comes by email. Ask for the caller's email, ${emailCheck(voice)}, and book once they confirm it.` };
+        if (!contactPhone && !contactEmail) return { ok: false, reason: "Ask for a phone number before booking." };
+        const employee = service?.calendarLinked ? { ok: true as const } : await employeeFor(input.employeeName, input.serviceName, DateTime.fromISO(input.startsAt, { zone: timezone }).toISODate() ?? undefined);
         if (!employee.ok) return employee;
         const start = startTime(input.startsAt);
         if (!start.ok) return start;
@@ -398,17 +377,25 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
             service: { name: input.serviceName },
             startsAt: start.startsAt,
             timezone,
-            contactPhone,
+            ...(contactPhone ? { contactPhone } : {}),
+            ...(contactEmail ? { contactEmail } : {}),
             contactName,
             channel,
             ...(context.callerPhone ? { callerPhone: context.callerPhone } : {}),
             ...(context.callId ? { callId: context.callId } : {}),
             ...(employee.staffId ? { preferredStaffId: employee.staffId } : {}),
+            ...(textConsent && contactPhone ? { smsConsent: textConsent } : {}),
           });
         } catch {
           return { ok: false, reason: "The booking could not be completed." };
         }
         if (!booked.ok) return { ok: false, reason: booked.reason === "unknown_service" ? UNKNOWN_SERVICE : UNAVAILABLE_TOOL_MESSAGES[booked.reason] };
+        // The calendar emails its own confirmation and link to the caller's address.
+        if (contactEmail && service?.calendarLinked) booked = { ...booked, emailConfirmation: `The calendar emails the confirmation${service.meetingLink ? " and the meeting link" : ""} to ${contactEmail}.` } as typeof booked;
+        if (websiteTexts && contactPhone) {
+          const texts = textConsent === "agreed" && canTextNumber(snapshot.contactChannels?.smsNumber, contactPhone);
+          return { ...booked, textConfirmation: texts ? `The caller will get a text confirming the booking at ${contactPhone}.` : textConsent === "agreed" ? "This business can't text that number, so say the confirmation comes by email only." : "No text goes out for this booking: the caller didn't agree to texts." };
+        }
         // An answer about texts on this call covers only the number calling.
         return callerTextable && contactPhone !== context.callerPhone
           ? { ...booked, textConfirmation: "This booking is under another number than the one calling. The caller's answer about texts doesn't cover it, so don't say texts will come for it." }

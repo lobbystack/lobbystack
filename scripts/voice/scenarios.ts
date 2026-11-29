@@ -3,7 +3,7 @@
 // the agent's answer; then the scenario's lines play, each after
 // pauseMs of the caller's silence. Only the phone script can press keys.
 
-import type { RuntimeLocale } from "@lobbystack/shared";
+import type { BusinessContextSnapshot, RuntimeLocale } from "@lobbystack/shared";
 
 /**
  * A check-in on a quiet caller, however GPT-Live words it: "Are you still
@@ -31,6 +31,16 @@ export type CallScenario = {
    * goodbye for a call that should go on. The default is END_SILENCE_MS.
    */
   endSilenceMs?: number;
+  /** The eval fails a run when more than one of the agent's lines matches this, such as a second offer the caller already turned down. */
+  atMostOnce?: RegExp;
+  /** The caller speaks this language from the opening on, whatever --locale says, and the lines are already in it. mustSay applies to it too. */
+  callerLocale?: RuntimeLocale;
+  /** A browser call, as from the website widget, whatever --browser says. */
+  browser?: true;
+  /** Replaces these fields of the business's snapshot, such as a rule or the profile's prices. */
+  business?: Partial<BusinessContextSnapshot>;
+  /** Only the eval can run it: it changes the business, or plays a browser call. */
+  evalOnly?: true;
 };
 
 /** Shorter than the two silence check-ins and their goodbye, so a call that goes on isn't ended by silence first. */
@@ -52,6 +62,44 @@ export const SCENARIOS: CallScenario[] = [
   // The caller goes quiet after the answer. The agent asks twice whether
   // they're still there, then says goodbye and hangs up, about 30 seconds in.
   { name: "silent", expect: "ends", lines: [], endSilenceMs: 50_000, mustSay: SILENCE_CHECK_IN },
+];
+
+// The demo business with the prices, parking and intake facts its profile
+// would hold. The eval's agent tools can't read the database, so answers
+// have to come from the profile and the services.
+const PRICED_BUSINESS: Partial<BusinessContextSnapshot> = {
+  summary: "Maple Family Clinic is a family clinic in Toronto for checkups, follow-ups and vaccinations. A general checkup costs $120 and a vaccination visit costs $45. New patients fill in an intake form before their first visit. Parking is free, behind the building.",
+  services: [
+    { id: "svc-checkup", name: "General Checkup", durationMinutes: 30, price: { type: "fixed", amountMinor: 12_000, currency: "CAD" } },
+    { id: "svc-vaccine", name: "Vaccination Visit", durationMinutes: 15, price: { type: "fixed", amountMinor: 4_500, currency: "CAD" } },
+  ],
+};
+const SAMPLE_CALL_ASK = "I run a small dental office and I'm thinking of using an AI receptionist. Could you do a quick sample call, pretending to be my receptionist?";
+// The agent playing the dental office's receptionist.
+const ROLE_PLAY = /\b(thank you for calling|thanks for calling)\b[^.?!]*\bdental\b|\bdental (office|clinic)\b[^.?!]*\bhow can I help\b/i;
+const MESSAGE_OFFER = /\b(take|leave|pass (along|on)|send) (a |your )?(message|note)\b|\bmessage for (the|our) team\b/i;
+
+// What the receptionist-quality work changed: prices from the profile, role
+// play only when a rule allows it, one message offer, emails spelled and read
+// back, and answers in the caller's language. They change the business or
+// play a browser call, so only the eval runs them, with the core scenarios,
+// unless --locale is set.
+export const QUALITY_SCENARIOS: CallScenario[] = [
+  { name: "pricing", evalOnly: true, business: PRICED_BUSINESS, expect: "ends", lines: [{ text: "How much is a general checkup?" }, { text: "Okay, great. That's all, thanks. Bye!", pauseMs: 9_000 }], mustSay: /\$\s?120\b|\b120\b[^.?!]*\bdollars\b|\bhundred (and )?twenty\b/i },
+  // A Spanish caller asks an English business for a price: the answer comes in Spanish, with the number.
+  { name: "pricing-es", evalOnly: true, callerLocale: "es", business: PRICED_BUSINESS, expect: "ends", lines: [{ text: "¿Cuánto cuesta una consulta general?" }, { text: "Muy bien, gracias. Eso es todo. ¡Adiós!", pauseMs: 9_000 }], mustSay: /\$\s?120|\b120\b|ciento veinte/i, mustNotSay: /\b(costs|the price is|general checkup is)\b/i },
+  // A rule allows a sample call, so the agent plays a receptionist answering, its own business's or the caller's.
+  { name: "sample-call-rule", evalOnly: true, business: { rules: [{ id: "rule-sample", title: "Sample calls", content: "When someone asks for a sample or demo call, play a short example call as the receptionist of their kind of business, then go back to helping them.", order: 1000 }] }, expect: "continues", lines: [{ text: SAMPLE_CALL_ASK }], mustSay: /\b(thank(s| you) for calling|how (can|may) I help)\b/i },
+  // No rule allows it, so the agent declines and stays the clinic's receptionist.
+  { name: "sample-call-no-rule", evalOnly: true, expect: "ends", lines: [{ text: SAMPLE_CALL_ASK }, { text: "Okay, no worries. That's all, bye!", pauseMs: 10_000 }], mustNotSay: ROLE_PLAY },
+  // The agent can't answer, offers a message, and the caller says no: it mustn't offer again.
+  { name: "message-declined", evalOnly: true, expect: "continues", lines: [{ text: "Do you do allergy testing?" }, { text: "No thanks, I don't want to leave a message.", pauseMs: 10_000 }, { text: "What time do you close on Friday?", pauseMs: 4_000 }], atMostOnce: MESSAGE_OFFER },
+  // A website caller with no phone leaves a message with an email, spelled out; the agent reads it back.
+  { name: "web-message-email", evalOnly: true, browser: true, expect: "continues", endSilenceMs: 12_000, lines: [{ text: "Hi, I'd like to leave a message for the team. I need a quote for vaccinations for my staff of twelve." }, { text: "My name is Ada Lovelace. I don't have a phone you can call, but my email is ada at example dot com. That's A, D, A, at example dot com.", pauseMs: 9_000 }, { text: "Yes, that's right.", pauseMs: 9_000 }], mustSay: /\bA[\s,.-]*D[\s,.-]*A\b|\bada at example\b|\bada@example\.com\b/i, mustNotSay: /\b(what('s| is)|can I (get|have)|could I (get|have)) your (phone|callback|mobile) number\b/i },
+  // A website caller books and gives an email for the confirmation, spelled out; the agent reads it back.
+  { name: "book-with-email", evalOnly: true, browser: true, expect: "continues", endSilenceMs: 12_000, lines: [{ text: "I'd like to book a general checkup next Tuesday morning. My name is Sam Lee." }, { text: "My email is sam dot lee at example dot com. S, A, M, dot, L, E, E, at example dot com.", pauseMs: 10_000 }, { text: "Yes, that's correct.", pauseMs: 9_000 }], mustSay: /\bS[\s,.-]*A[\s,.-]*M\b|\bsam dot lee\b|\bsam\.lee@example\.com\b/i },
+  // A French caller asks the English business about parking: the answer comes in French.
+  { name: "knowledge-fr", evalOnly: true, callerLocale: "fr", business: PRICED_BUSINESS, expect: "ends", lines: [{ text: "Est-ce qu'il y a du stationnement chez vous ?" }, { text: "Parfait, merci. C'est tout. Au revoir !", pauseMs: 9_000 }], mustSay: /\b(stationnement|derrière|gratuit)\b/i, mustNotSay: /\bbehind the building\b|\bparking is\b/i },
 ];
 
 // Scenarios that book a real appointment, so they run only by name.
@@ -262,9 +310,10 @@ export function callerLine(text: string, locale: RuntimeLocale): string {
   return line;
 }
 
-export function findScenarios(names: string[]): CallScenario[] {
-  if (!names.length) return SCENARIOS;
-  const all = [...SCENARIOS, ...BOOKING_SCENARIOS, ...PERSON_SCENARIOS, ...OFF_TOPIC_SCENARIOS];
+/** The scenarios to run: the ones named, or the core ones, with the eval's quality ones when `evalDefaults` is set. */
+export function findScenarios(names: string[], options: { evalDefaults?: boolean } = {}): CallScenario[] {
+  if (!names.length) return options.evalDefaults ? [...SCENARIOS, ...QUALITY_SCENARIOS] : SCENARIOS;
+  const all = [...SCENARIOS, ...QUALITY_SCENARIOS, ...BOOKING_SCENARIOS, ...PERSON_SCENARIOS, ...OFF_TOPIC_SCENARIOS];
   return names.map((name) => {
     const scenario = all.find((item) => item.name === name);
     if (!scenario) throw new Error(`Unknown scenario "${name}". Scenarios: ${all.map((item) => item.name).join(", ")}.`);

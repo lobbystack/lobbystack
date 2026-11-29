@@ -19,7 +19,7 @@ afterEach(async () => {
 function setup(reason: "phone_unverified" | "sender_missing" | null = null, widgetOnly = false, smsConsent = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } }); clients.push(client);
   client.setQueryData(["businesses"], { businesses: [{ businessId: "business-1", active: true }] });
-  let preferences = { emailEnabled: true, smsEnabled: false, smsConsent, canUseSms: reason === null, smsUnavailableReason: reason, eventPreferences: Object.fromEntries(["callCompleted", "voiceMessage", "pausedSms", "widgetChat", "liveChatRequest", "smsFailed", "calendarSync", "transferFailed", "aiReplyFailed", "webhookDisabled"].map(key => [key, { email: true, sms: false }])), dailySummaryEnabled: false, dailySummarySendTime: null };
+  let preferences = { emailEnabled: true, smsEnabled: false, smsConsent, canUseSms: reason === null, smsUnavailableReason: reason, eventPreferences: Object.fromEntries(["callCompleted", "voiceMessage", "appointmentBooked", "appointmentChanged", "pausedSms", "widgetChat", "liveChatRequest", "smsFailed", "calendarSync", "transferFailed", "aiReplyFailed", "webhookDisabled"].map(key => [key, { email: true, sms: false }])), dailySummaryEnabled: false, dailySummarySendTime: null };
   client.setQueryData(["notification-preferences", "business-1"], preferences);
   let marketing = { subscribed: true };
   client.setQueryData(["marketing-email-preference"], marketing);
@@ -51,6 +51,13 @@ describe("original notification controls", () => {
     const rows = [...document.querySelectorAll("tbody")[0]!.querySelectorAll("tr")].map((row) => row.textContent ?? "");
     expect(rows[0]).toContain("notifications.events.callCompleted.title");
     expect(rows[1]).toContain("notifications.events.voiceMessage.title");
+  });
+  it("lists every alert outside the widget view: bookings with the communication alerts, reply failures with the issues", async () => {
+    setup();
+    expect(await screen.findByText("notifications.events.callCompleted.title")).toBeTruthy();
+    const [communication, issues] = [...document.querySelectorAll("tbody")].map((body) => [...body.querySelectorAll("tr")].map((row) => row.textContent ?? ""));
+    expect(communication!.map((row) => row.match(/notifications\.events\.(\w+)\.title/)?.[1])).toEqual(["callCompleted", "voiceMessage", "appointmentBooked", "appointmentChanged", "pausedSms"]);
+    expect(issues!.map((row) => row.match(/notifications\.events\.(\w+)\.title/)?.[1])).toEqual(["smsFailed", "calendarSync", "transferFailed", "aiReplyFailed", "webhookDisabled"]);
   });
   it("exposes widget notification controls in the excluded widget view", async () => {
     setup(null, true);
@@ -131,9 +138,9 @@ describe("notification loading state", () => {
     // The sources, the communication events, the system issues and marketing emails.
     expect(document.querySelectorAll("section").length).toBe(4);
     for (const title of ["notifications.sources.title", "notifications.communication.title", "notifications.systemIssues.title", "notifications.marketing.title", "notifications.marketing.label", "notifications.marketing.description"]) expect(screen.getByText(title).className).toContain("invisible");
-    expect(document.querySelectorAll("tbody tr").length).toBe(3 + 4);
+    expect(document.querySelectorAll("tbody tr").length).toBe(5 + 5);
     expect(document.querySelectorAll("tbody")[0]?.getAttribute("aria-busy")).toBe("true");
-    expect(skeletons()).toBe(45);
+    expect(skeletons()).toBe(57);
     expect(document.querySelectorAll("section")[3]?.getAttribute("aria-busy")).toBe("true");
     expect(screen.queryByRole("switch")).toBeNull();
     expect(screen.queryByRole("checkbox")).toBeNull();

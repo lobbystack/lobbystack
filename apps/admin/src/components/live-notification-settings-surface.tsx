@@ -18,10 +18,10 @@ import { MarketingEmailsSkeleton } from "@/components/loading-skeletons";
 import { MarketingEmailsSetting, useMarketingEmailPreference } from "@/components/marketing-emails-setting";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
-type EventKey = "callCompleted" | "voiceMessage" | "pausedSms" | "widgetChat" | "liveChatRequest" | "smsFailed" | "calendarSync" | "transferFailed" | "aiReplyFailed" | "webhookDisabled";
+type EventKey = "callCompleted" | "voiceMessage" | "appointmentBooked" | "appointmentChanged" | "pausedSms" | "widgetChat" | "liveChatRequest" | "smsFailed" | "calendarSync" | "transferFailed" | "aiReplyFailed" | "webhookDisabled";
 type Preferences = { emailEnabled: boolean; smsEnabled: boolean; smsConsent: boolean; eventPreferences: Record<EventKey, { email: boolean; sms: boolean }>; dailySummaryEnabled: boolean; dailySummarySendTime: string | null; canUseSms: boolean; smsUnavailableReason: "phone_unverified" | "sender_missing" | null };
-const communicationEvents: EventKey[] = ["callCompleted", "voiceMessage", "pausedSms"];
-const issueEvents: EventKey[] = ["smsFailed", "calendarSync", "transferFailed", "webhookDisabled"];
+const communicationEvents: EventKey[] = ["callCompleted", "voiceMessage", "appointmentBooked", "appointmentChanged", "pausedSms"];
+const issueEvents: EventKey[] = ["smsFailed", "calendarSync", "transferFailed", "aiReplyFailed", "webhookDisabled"];
 const widgetEvents: EventKey[] = ["widgetChat", "liveChatRequest"];
 
 export function LiveNotificationSettingsSurface({ widgetOnly = false }: { widgetOnly?: boolean }) {

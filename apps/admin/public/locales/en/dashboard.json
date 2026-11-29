@@ -11,7 +11,7 @@
     "title": "Home",
     "phone": {
       "status": {
-        "ready": "Ready for your first call",
+        "waiting": "Waiting for your first call",
         "live": "Your agent is taking calls",
         "liveMany": "Your agents are taking calls"
       },

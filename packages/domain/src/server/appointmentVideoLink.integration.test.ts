@@ -89,7 +89,8 @@ async function seed(tx: DatabaseTransaction, provider = "calcom") {
   /** The email alerts the team got. */
   const alerts = async (business: string) => {
     await asOwner(tx);
-    return await tx.select({ body: operatorNotificationDeliveries.body }).from(operatorNotificationDeliveries).where(eq(operatorNotificationDeliveries.businessId, business));
+    // The video link alerts, not the booking ones the agent's bookings also send.
+    return await tx.select({ body: operatorNotificationDeliveries.body }).from(operatorNotificationDeliveries).where(and(eq(operatorNotificationDeliveries.businessId, business), eq(operatorNotificationDeliveries.eventKind, "calendarSync")));
   };
   const saved = async (appointmentId: string) => {
     await asOwner(tx);

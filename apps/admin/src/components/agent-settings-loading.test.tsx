@@ -38,6 +38,11 @@ it("marks every section busy, with each row's titles in place, until the setting
   // Fixed labels stay real text, and the rows wait with their buttons off.
   expect(screen.getByText("agent:fields.greeting.label")).toBeTruthy();
   for (const button of screen.getAllByRole("button", { name: "agent:actions.editField" })) expect((button as HTMLButtonElement).disabled).toBe(true);
+  // The business profile's line waits as a placeholder holding the empty profile's text, hidden, in its own busy block.
+  const profile = screen.getByText("agent:fields.profile.empty");
+  expect(profile.className).toContain("invisible");
+  expect(profile.closest("[data-slot='skeleton']")).toBeTruthy();
+  expect(profile.closest("[data-slot='profile-skeleton']")?.getAttribute("aria-busy")).toBe("true");
   client.clear();
 });
 

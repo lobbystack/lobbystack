@@ -279,6 +279,35 @@
         "line_other": "Leímos {{count}} páginas de {{site}}.",
         "line_many": "Leímos {{count}} páginas de {{site}}."
       },
+      "website_refreshed": {
+        "title": "Sitio actualizado",
+        "line": "{{site}}: cambiadas {{updated}}, nuevas {{added}}, quitadas {{removed}}.",
+        "lineNoChanges": "{{site}} no cambió."
+      },
+      "call_handled": {
+        "title": "Llamada de {{caller}}",
+        "titleNoCaller": "Nueva llamada",
+        "line_booked": "Reservó una cita.",
+        "line_transferred": "Transferida a su equipo.",
+        "line_message": "Dejó un mensaje.",
+        "line_answered": "Atendida por su agente."
+      },
+      "message_taken": {
+        "title": "Mensaje nuevo",
+        "line": "De {{caller}}.",
+        "lineNoCaller": "De una persona que llamó."
+      },
+      "appointment_booked": {
+        "title": "Cita reservada",
+        "line": "{{caller}}: {{service}}, {{when}}.",
+        "lineNoCaller": "{{service}}, {{when}}."
+      },
+      "appointment_changed": {
+        "titleCancelled": "Cita cancelada",
+        "titleMoved": "Cita cambiada de hora",
+        "line": "{{caller}}: {{service}}, {{when}}.",
+        "lineNoCaller": "{{service}}, {{when}}."
+      },
       "forwarding_detected": {
         "title": "El desvío de llamadas funciona",
         "line": "Las llamadas al {{from}} ahora llegan a su agente."

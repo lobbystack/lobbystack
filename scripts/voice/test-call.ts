@@ -28,6 +28,7 @@ if (!values.from || !values.to) throw new Error("Pass --from (a number on that T
 const client = twilio(accountSid, authToken);
 
 for (const scenario of findScenarios(values.scenario)) {
+  if (scenario.evalOnly) throw new Error(`${scenario.name} changes the business or plays a browser call, so only pnpm voice:eval runs it.`);
   const { twiml, silenceS } = callTwiml(scenario);
   const call = await client.calls.create({ from: values.from, to: values.to, twiml });
   let status = call.status as string;

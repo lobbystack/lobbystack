@@ -1,10 +1,11 @@
 import { assertDatabaseRole, businesses, createDatabaseClient, databaseHealthCheck, enqueueOutbox, listSchedulerBusinesses, listSummaryBackfillBusinesses, withBusinessTransaction, withDispatcherTransaction } from "@lobbystack/db";
-import { createBusinessHoursExtractor, createBusinessSummarizer, createCallSummarizer } from "@lobbystack/agent-core";
+import { createBusinessHoursExtractor, createBusinessProfileWriter, createCallSummarizer } from "@lobbystack/agent-core";
 import { DEFAULT_EMAIL_FROM, assertProductionSecrets, isMaintenanceMode, partnerFeatureWarnings, partnerFeatures } from "@lobbystack/shared";
 import { brandChangesChannel, encodeBrandChange, listenForBrandChanges, recordPartnerTierBilling, type BrandChangePublisher } from "@lobbystack/domain";
 import { createQueue, createRedisConnection, createWorkerOptions, enqueueJob, isKnownJobType, jobQueues, type JobEnvelope, type JobQueue } from "@lobbystack/jobs";
 import { createEmbeddingProvider } from "@lobbystack/providers/ai/embeddingProvider";
 import { FirecrawlProvider } from "@lobbystack/providers/crawling/firecrawl";
+import { createPublicTextFetcher } from "@lobbystack/providers/crawling/publicFetch";
 import { createCustomHostnameProvider, systemTxtLookup } from "@lobbystack/providers/customHostnames/customHostnames";
 import { SmtpEmailProvider } from "@lobbystack/providers/email/smtp";
 import { CalcomCalendarProvider, calcomCalendarConfigFromEnv, calcomCalendarConfigProblem } from "@lobbystack/providers/calcom/calendar";
@@ -59,7 +60,8 @@ function createPolarProvider(): PolarBillingProvider | undefined {
 
 function createCrawlerProvider(): FirecrawlProvider | undefined {
   const apiKey = process.env.FIRECRAWL_API_KEY;
-  return apiKey ? new FirecrawlProvider({ apiKey, ...(process.env.FIRECRAWL_BASE_URL ? { baseUrl: process.env.FIRECRAWL_BASE_URL } : {}) }) : undefined;
+  // WEBSITE_SITEMAPS=off skips sitemaps, as the full-stack e2e does for its fake sites, so every read uses Firecrawl's crawl.
+  return apiKey ? new FirecrawlProvider({ apiKey, ...(process.env.FIRECRAWL_BASE_URL ? { baseUrl: process.env.FIRECRAWL_BASE_URL } : {}), ...(process.env.WEBSITE_SITEMAPS === "off" ? { fetchText: async () => null } : {}) }) : undefined;
 }
 
 function createCalendarProviders(): CalendarProviders | undefined {
@@ -166,7 +168,7 @@ async function main(): Promise<void> {
   const instagram = createInstagramOperations();
   const productAnalytics = createProductAnalytics();
   const callSummarizer = createCallSummarizer();
-  const businessSummarizer = createBusinessSummarizer();
+  const businessProfileWriter = createBusinessProfileWriter();
   const businessHoursExtractor = createBusinessHoursExtractor();
   await storage.ensureReady();
   // The recording copy schedules its own retries, so the client doesn't retry a 409.
@@ -177,9 +179,11 @@ async function main(): Promise<void> {
     ...(calendars ? { calendars } : {}),
     ...(instagram ? { instagram } : {}),
     ...(crawler ? { crawler } : {}),
+    // Plain reads of customers' pages, so a weekly refresh scrapes only what changed. Off with the sitemaps, as for the e2e's fake sites.
+    ...(crawler && process.env.WEBSITE_SITEMAPS !== "off" ? { pageFetcher: createPublicTextFetcher({ maxBytes: 2 * 1024 * 1024 }) } : {}),
     ...(productAnalytics ? { productAnalytics } : {}),
     ...(callSummarizer ? { callSummarizer } : {}),
-    ...(businessSummarizer ? { businessSummarizer } : {}),
+    ...(businessProfileWriter ? { businessProfileWriter } : {}),
     ...(businessHoursExtractor ? { businessHoursExtractor } : {}),
     ...(email ? { email } : {}),
     ...(embeddings ? { embeddings } : {}),
@@ -262,17 +266,19 @@ async function main(): Promise<void> {
   // holds up neither jobs nor the health check.
   void (async () => {
     await refreshSchedulers();
-    // Existing businesses got summaries before AI wrote them, so write one for
-    // each business that still has the sign-up placeholder and has knowledge.
-    // Knowledge changes queue their own refresh, so other businesses need none.
+    // Write the profile of each business with knowledge whose profile isn't
+    // written from it yet: one with the sign-up placeholder, or one from
+    // before the profile replaced the summary (migration 0220). Queued here,
+    // after the previous worker stopped, so it can't write an old summary
+    // instead. Knowledge changes queue their own refresh.
     const summaryQueue = queues.get("bulk");
-    if (businessSummarizer && summaryQueue) {
+    if (businessProfileWriter && summaryQueue) {
       for (const businessId of await listSummaryBackfillBusinesses(dispatcherDatabase.db)) {
         await enqueueJob(summaryQueue, {
           type: "business.generateSummary",
           businessId,
           payload: { businessId, reason: "backfill" },
-          idempotencyKey: `business-summary-backfill:${businessId}:v1`,
+          idempotencyKey: `business-profile-backfill:${businessId}:v1`,
         });
       }
     }

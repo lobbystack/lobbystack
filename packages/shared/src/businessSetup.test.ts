@@ -67,6 +67,14 @@ const template: BusinessTemplate = businessTemplateSchema.parse({
 });
 
 describe("applyBusinessTemplate", () => {
+  it("leaves a linked service's name, length and description to its calendar event type", async () => {
+    const { state, port } = fakeBusiness();
+    state.services.push({ id: "linked", name: "cleaning", description: "From Cal.com", duration_minutes: 30, active: false, staff_ids: [], sync_source: "calendar" });
+    const { changes } = await applyBusinessTemplate(port, { ...template, services: [{ name: "Cleaning", duration_minutes: 45, active: true }] });
+    expect(state.services[0]).toMatchObject({ name: "cleaning", duration_minutes: 30, active: true });
+    expect(changes).toContainEqual({ step: "services", action: "left to the calendar", detail: "cleaning: name, duration_minutes" });
+  });
+
   it("sets the business up from the template in onboard's order, then changes nothing when applied again", async () => {
     const { state, port } = fakeBusiness();
     const first = await applyBusinessTemplate(port, template);
@@ -115,6 +123,29 @@ describe("applyBusinessTemplate", () => {
     const { state, port: withoutFiles } = fakeBusiness({ files: false });
     await applyBusinessTemplate(withoutFiles, { ...template, knowledge: { faqs: template.knowledge!.faqs! } });
     expect(state.writes).toContain("faq Do you take new patients?");
+  });
+});
+
+// The business profile replaced the summary, so a template saved before then brings its summary in as a text entry.
+describe("a template with a summary", () => {
+  it("adds the summary as a text entry titled in the template's language, and never sends it to the receptionist", async () => {
+    const { state, port } = fakeBusiness();
+    const old = businessTemplateSchema.parse({ ...template, receptionist: { ...template.receptionist, summary: "Une clinique dentaire au port." } });
+    await applyBusinessTemplate(port, old);
+    expect(state.writes.filter((write) => write.startsWith("receptionist")).join()).not.toContain("summary");
+    expect(state.entries).toContainEqual(expect.objectContaining({ type: "text", title: "Résumé de l'entreprise", content: "Une clinique dentaire au port." }));
+    // A second run finds the entry by its title.
+    const writes = state.writes.length;
+    await applyBusinessTemplate(port, old);
+    expect(state.writes.slice(writes).filter((write) => write.startsWith("text"))).toEqual([]);
+  });
+});
+
+describe("onboardManifestSchema with a summary", () => {
+  it("refuses it and says where the text goes", () => {
+    const result = onboardManifestSchema.safeParse({ business: { name: "Acme", timezone: "UTC" }, receptionist: { summary: "We fix pipes." } });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues).toContainEqual(expect.objectContaining({ path: ["receptionist", "summary"], message: expect.stringContaining("knowledge.texts") }));
   });
 });
 

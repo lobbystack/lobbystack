@@ -60,6 +60,7 @@ x-runtime-env: &runtime-env
   TELNYX_VERIFY_PROFILE_ID: ${TELNYX_VERIFY_PROFILE_ID:-}
   # Optional integrations. Each stays off while its variables are empty.
   FIRECRAWL_API_KEY: ${FIRECRAWL_API_KEY:-}
+  WEBSITE_REFRESH_DAILY_PAGE_CAP: ${WEBSITE_REFRESH_DAILY_PAGE_CAP:-}
   GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
   GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
   GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-${APP_BASE_URL:-http://localhost:${LOBBYSTACK_PORT:-3000}}/api/calendar/google/callback}

@@ -177,7 +177,7 @@
       "includedTitle": "Šta je uključeno:",
       "includedStorageLabel": "skladišnog prostora",
       "includedVoiceLabel": "minuta razgovora",
-      "includedSmsLabel": "SMS upozorenja",
+      "includedSmsLabel": "SMS obaveštenja",
       "includedOutboundLabel": "pokušaja preusmeravanja",
       "includedStorageCustom": "Prilagođen skladišni prostor",
       "includedVoiceCustom": "Prilagođen broj minuta razgovora",
@@ -212,7 +212,7 @@
       "chatsTitle": "Četovi",
       "voiceValue": "Iskorišćeno minuta: {{minutes}}",
       "voiceRemaining": "Preostalo minuta: {{minutes}}",
-      "alertSmsTitle": "SMS upozorenja",
+      "alertSmsTitle": "SMS obaveštenja",
       "alertSmsValue": "Iskorišćeno segmenata: {{formattedCount}}",
       "alertSmsRemaining": "Preostalo segmenata: {{formattedCount}}",
       "outboundAttemptsTitle": "Pokušaji preusmeravanja",
@@ -335,9 +335,9 @@
         "numbers_one": "{{count}} namenski poslovni broj",
         "numbers_few": "{{count}} namenska poslovna broja",
         "numbers_other": "{{count}} namenskih poslovnih brojeva",
-        "alertSms_one": "{{count}} SMS segment za upozorenja mesečno",
-        "alertSms_few": "{{count}} SMS segmenta za upozorenja mesečno",
-        "alertSms_other": "{{count}} SMS segmenata za upozorenja mesečno",
+        "alertSms_one": "{{count}} SMS segment za obaveštenja mesečno",
+        "alertSms_few": "{{count}} SMS segmenta za obaveštenja mesečno",
+        "alertSms_other": "{{count}} SMS segmenata za obaveštenja mesečno",
         "transfers_one": "{{count}} pokušaj preusmeravanja mesečno",
         "transfers_few": "{{count}} pokušaja preusmeravanja mesečno",
         "transfers_other": "{{count}} pokušaja preusmeravanja mesečno"
@@ -1034,6 +1034,14 @@
         "title": "Primljena glasovna poruka",
         "description": "Kada pozivalac ostavi poruku tokom poziva."
       },
+      "appointmentBooked": {
+        "title": "Zakazan termin",
+        "description": "Kada vaš agent zakaže termin."
+      },
+      "appointmentChanged": {
+        "title": "Otkazan ili pomeren termin",
+        "description": "Kada pozivalac otkaže ili pomeri termin preko vašeg agenta."
+      },
       "pausedSms": {
         "title": "Nova SMS poruka",
         "description": "Kada klijent pošalje SMS na Vaš poslovni broj."
@@ -1049,6 +1057,10 @@
       "transferFailed": {
         "title": "Preusmeravanje poziva nije uspelo",
         "description": "Kada je AI pokušao da preusmeri pozivaoca na osobu, ali preusmeravanje nije uspelo."
+      },
+      "aiReplyFailed": {
+        "title": "Agent je prestao da odgovara",
+        "description": "Kada vaš agent prestane da odgovara u SMS ili Instagram razgovoru, ili ne može da završi odgovor."
       },
       "widgetChat": {
         "title": "Nova poruka u ćaskanju na sajtu",
@@ -1176,6 +1188,7 @@
       "appointments_read": "Čitanje zakazanih i slobodnih termina",
       "appointments_write": "Zakazivanje, otkazivanje i pomeranje termina",
       "messages_read": "Čitanje poruka koje je primio agent",
+      "messages_write": "Označavanje poruka kao završenih",
       "knowledge_read": "Čitanje unosa u znanje, čestih pitanja, veb-sajtova i fajlova",
       "knowledge_write": "Dodavanje, izmena i brisanje unosa u znanje, čestih pitanja, veb-sajtova i fajlova",
       "billing_manage": "Pregled plana, podešavanje limita potrošnje i pokretanje plaćanja",
@@ -1296,15 +1309,17 @@
       "failed": "Nismo uspeli da prekinemo vezu sa aplikacijom. Pokušajte ponovo."
     },
     "scopes": {
-      "business_read": "Čitanje podataka o firmi, radnog vremena, usluga i osoblja",
-      "business_write": "Izmena podataka o firmi i radnog vremena",
+      "business_read": "Čitanje podataka o firmi, radnog vremena, usluga, kao i podešavanja i pravila agenta",
+      "business_write": "Izmena podataka o firmi, radnog vremena, usluga, kao i podešavanja i pravila agenta, uključujući broj na koji se pozivi prebacuju",
       "calls_read": "Čitanje poziva, rezimea i transkripata",
       "contacts_read": "Čitanje kontakata",
       "contacts_write": "Kreiranje i izmena kontakata",
       "appointments_read": "Čitanje zakazanih i slobodnih termina",
       "appointments_write": "Zakazivanje, otkazivanje i pomeranje termina",
       "messages_read": "Čitanje poruka koje je primio agent",
-      "knowledge_write": "Dodavanje unosa u znanje i čestih pitanja"
+      "messages_write": "Označavanje poruka kao završenih",
+      "knowledge_read": "Čitanje i pretraga unosa u znanje, čestih pitanja, veb-sajtova i fajlova",
+      "knowledge_write": "Dodavanje, izmena i brisanje unosa u znanje, čestih pitanja, veb-sajtova i fajlova"
     }
   },
   "partnerAccess": {

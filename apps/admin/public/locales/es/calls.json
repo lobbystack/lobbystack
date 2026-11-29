@@ -53,12 +53,14 @@
     "completeFailed": "No se pudo marcar la tarea de devolución de llamada como hecha.",
     "fields": {
       "callback": "Devolver llamada",
+      "callbackEmail": "Correo",
       "callbackWindow": "Horario preferido para devolver la llamada",
       "urgency": "Urgencia"
     },
     "fromCaller": "Mensaje de voz de {{name}}",
     "unknownCaller": "llamante desconocido",
     "field": "{{label}}: {{value}}",
+    "emailField": "{{label}}: <email>{{value}}</email>",
     "notSpecified": "No especificado",
     "urgency": {
       "low": "Baja",

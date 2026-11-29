@@ -11,7 +11,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useUrlState } from "@/hooks/use-url-state";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 
 import { CallRecordingPlayer } from "@/components/audio/call-recording-player";
 import { BackLink, DetailSection, MetadataField, truncateId, useCopiedField } from "@/components/detail-fields";
@@ -257,7 +257,10 @@ function FollowUpDetails({ followUp }: { followUp: Detail["followUpTasks"][numbe
   const fields = [[t("followUp.fields.callback"), details.callbackPhone], [t("followUp.fields.urgency"), urgency], [t("followUp.fields.callbackWindow"), callbackWindow]].filter((field): field is [string, string] => Boolean(field[1]));
   return <>
     <p className="type-item-title">{title}</p>
-    {fields.length ? <div className="flex flex-col gap-1">{fields.map(([label, value]) => <p className="type-body-muted" key={label}>{t("followUp.field", { label, value })}</p>)}</div> : null}
+    {fields.length || details.callbackEmail ? <div className="flex flex-col gap-1">
+      {fields.map(([label, value]) => <p className="type-body-muted" key={label}>{t("followUp.field", { label, value })}</p>)}
+      {details.callbackEmail ? <p className="type-body-muted"><Trans components={{ email: <a className="break-all underline-offset-4 hover:underline" href={`mailto:${details.callbackEmail}`}>{details.callbackEmail}</a> }} i18nKey="followUp.emailField" t={t} values={{ label: t("followUp.fields.callbackEmail"), value: details.callbackEmail }} /></p> : null}
+    </div> : null}
     {details.message ? <p className="type-body-muted">{details.message}</p> : null}
   </>;
 }

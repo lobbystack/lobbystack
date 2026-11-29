@@ -38,6 +38,13 @@ LobbyStack runs an AI agent that answers a business's phone calls and website ch
 | `reschedule_appointment` | `appointments:write` | Move an appointment to another open time |
 | `list_messages` | `messages:read` | Read messages the agent took |
 | `add_knowledge` | `knowledge:write` | Add an FAQ or a text entry |
+| `search_knowledge` | `knowledge:read` | See the passages the agent would read for a question |
+| `list_unanswered_questions` | `knowledge:read` | List questions the agent found no answer for |
+| `answer_unanswered_question` | `knowledge:write` | Save an answer as a shared FAQ |
+| `mark_message_done` | `messages:write` | Mark a message handled |
+| `get_call_recording` | `calls:read` | Get a 5-minute link to a call's recording |
+
+The connection also has a tool for each other API endpoint its scopes allow, such as `list_rules` or `add_website`. The [MCP server page](/ai/mcp#tools) lists them.
 
 List tools return `{ data, next_cursor, has_more }`. When `has_more` is true, call again with `cursor` set to `next_cursor`.
 
@@ -75,6 +82,12 @@ To reschedule, run `check_availability` for the appointment's `service_id`, then
 2. Change only the days the owner mentioned. Keep the others as they are.
 3. Call `update_business_hours` with the full week. Any day you leave out becomes closed.
 4. Times are 24-hour `HH:MM` in the business time zone. Use `24:00` for midnight.
+
+### Check what the agent knows
+
+1. Call `search_knowledge` with the question as a caller would ask it. The passages are what the agent reads to answer, best match first.
+2. If they don't answer it, or they're out of date, tell the owner which page says what.
+3. Call `list_unanswered_questions` to see what callers asked that the agent couldn't answer. For each one the owner answers, call `answer_unanswered_question` with their words.
 
 ### Add an FAQ
 

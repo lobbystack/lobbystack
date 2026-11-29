@@ -28,9 +28,14 @@ export async function listPhoneLines(tx: DatabaseTransaction, businessId: string
   return rows.map((row) => ({ ...row, staffFirstMode: normalizeStaffFirstMode(row.staffFirstMode) }));
 }
 
-/** Whether anyone has called one of the business's numbers yet, answered by the agent or the team. */
+/**
+ * Whether anyone has called one of the business's numbers yet, answered by
+ * the agent or the team. Only calls that came in through the carrier count:
+ * a website call, the widget's and the dashboard's test call run in a
+ * browser, and a demo's call isn't the business's.
+ */
 export async function hasPhoneCall(tx: DatabaseTransaction, businessId: string): Promise<boolean> {
-  const [call] = await tx.select({ id: calls.id }).from(calls).where(and(eq(calls.businessId, businessId), notInArray(calls.transport, BROWSER_TRANSPORTS), isNull(calls.prospectDemoId))).limit(1);
+  const [call] = await tx.select({ id: calls.id }).from(calls).where(and(eq(calls.businessId, businessId), notInArray(calls.transport, BROWSER_TRANSPORTS), isNull(calls.widgetId), isNull(calls.prospectDemoId))).limit(1);
   return Boolean(call);
 }
 

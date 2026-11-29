@@ -53,12 +53,14 @@
     },
     "fields": {
       "callback": "Rappel",
+      "callbackEmail": "Courriel",
       "callbackWindow": "Rappel préféré",
       "urgency": "Urgence"
     },
     "fromCaller": "Message vocal de {{name}}",
     "unknownCaller": "appelant inconnu",
     "field": "{{label}} : {{value}}",
+    "emailField": "{{label}} : <email>{{value}}</email>",
     "notSpecified": "Non précisé",
     "urgency": {
       "low": "Faible",

@@ -12,6 +12,12 @@ vi.mock("@lobbystack/db", async (original) => ({
   enqueueOutbox: mocks.enqueueOutbox,
 }));
 
+// A Starter business: its 5 MB of knowledge storage sets the full read's page limit.
+vi.mock("./contentRetentionPolicy", async (original) => ({
+  ...(await original<typeof import("./contentRetentionPolicy")>()),
+  resolveBusinessBillingPlan: async () => "starter",
+}));
+
 vi.mock("../authz", async (original) => ({
   ...(await original<typeof import("../authz")>()),
   requireBusinessAdmin: mocks.requireBusinessAdmin,
@@ -34,10 +40,12 @@ function recordingBuilder(rows: Record<string, unknown>[]): unknown {
 }
 
 import { businesses } from "@lobbystack/db";
+import { fullCrawlPageLimit, getKnowledgeStorageLimitBytes, MAX_CRAWL_PAGE_LIMIT } from "@lobbystack/shared";
 
-import { cancelKnowledgeDocument, createKnowledgeDocument, createKnowledgeDocumentInTransaction, deleteKnowledgeDocument, deleteKnowledgeSnippet, expandWebsiteCrawl, FULL_CRAWL_PAGE_LIMIT, ONBOARDING_CRAWL_PAGE_LIMIT, retryKnowledgeDocument, setKnowledgeDocumentActive, updateKnowledgeSnippet } from "./knowledge";
+import { cancelKnowledgeDocument, createKnowledgeDocument, createKnowledgeDocumentInTransaction, deleteKnowledgeDocument, deleteKnowledgeSnippet, expandWebsiteCrawl, ONBOARDING_CRAWL_PAGE_LIMIT, retryKnowledgeDocument, setKnowledgeDocumentActive, updateKnowledgeSnippet } from "./knowledge";
 
 const context = { db: {} as never };
+const FULL_CRAWL_PAGE_LIMIT = fullCrawlPageLimit(getKnowledgeStorageLimitBytes("starter"));
 
 /** A drizzle builder: every method chains, and awaiting it yields these rows. */
 function builder(rows: Record<string, unknown>[]): unknown {
@@ -210,6 +218,28 @@ describe("website crawl page limits", () => {
 
   it("keeps the onboarding sample well below the full read", () => {
     expect(ONBOARDING_CRAWL_PAGE_LIMIT).toBeLessThan(FULL_CRAWL_PAGE_LIMIT);
+  });
+
+  it("sizes the full read to the plan's knowledge storage, up to the cap", () => {
+    expect(fullCrawlPageLimit(getKnowledgeStorageLimitBytes("free_cloud"))).toBe(64);
+    expect(FULL_CRAWL_PAGE_LIMIT).toBe(320);
+    expect(fullCrawlPageLimit(getKnowledgeStorageLimitBytes("pro"))).toBe(MAX_CRAWL_PAGE_LIMIT);
+    expect(fullCrawlPageLimit(null)).toBe(MAX_CRAWL_PAGE_LIMIT);
+    expect(fullCrawlPageLimit(1024)).toBeGreaterThan(ONBOARDING_CRAWL_PAGE_LIMIT);
+  });
+
+  it("reads a site in full again when its last read used a limit from an older release", async () => {
+    written.length = 0;
+    const selected = [[{ pageLimit: 50 }], [{ id: "doc_1", sourceType: "website", sourceUrl: "https://example.com", revision: 1 }]];
+    let call = 0;
+    mocks.withBusinessTransaction.mockImplementation(async (_db: unknown, _input: unknown, run: (tx: unknown) => Promise<unknown>) => await run({
+      select: () => recordingBuilder(selected[call++] ?? []),
+      insert: () => recordingBuilder([{ id: "job_1" }]),
+      update: () => recordingBuilder([]),
+      execute: () => recordingBuilder([]),
+    }));
+    await retryKnowledgeDocument(context, { userId: "user_1", businessId: "biz_1", documentId: "doc_1" });
+    expect(written.every(row => row.pageLimit === FULL_CRAWL_PAGE_LIMIT)).toBe(true);
   });
 
   it("samples a site the API adds without making it the business's website", async () => {

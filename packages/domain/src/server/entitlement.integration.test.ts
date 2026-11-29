@@ -327,12 +327,12 @@ describe.skipIf(!testUrl)("usage limits per direct plan against dedicated Postgr
           // A phone call on an unlimited plan reserves nothing.
           expect(await reserveUsageInTransaction(inner, { businessId, usageKind: "voice_seconds", sourceKey: `voice:${randomUUID()}` })).toEqual({ allowed: true, errorCode: null, syncNeeded: false, periodKey: periodKeyFor(), plan });
           expect(await reserveUsageInTransaction(inner, { businessId, usageKind: "alert_sms_segments", sourceKey: `sms:${randomUUID()}`, quantity: 1_000 })).toMatchObject({ allowed: true, syncNeeded: false, plan });
-          expect(await reserveWebVoiceUsageInTransaction(inner, { businessId, callId: callIds[businessId]! })).toEqual({ allowed: true, errorCode: null, maxDurationMs: 300_000, plan });
+          expect(await reserveWebVoiceUsageInTransaction(inner, { businessId, callId: callIds[businessId]! })).toEqual({ allowed: true, errorCode: null, maxDurationMs: 600_000, plan });
         });
-        await as(tx, "lobbystack_worker", async (db) => expect(await getWebVoiceBillingAllowance({ db }, { businessId })).toEqual({ allowed: true, errorCode: null, maxDurationMs: 300_000, plan }));
+        await as(tx, "lobbystack_worker", async (db) => expect(await getWebVoiceBillingAllowance({ db }, { businessId })).toEqual({ allowed: true, errorCode: null, maxDurationMs: 600_000, plan }));
       }
       const browserCall = async (businessId: string) => await tx.select({ quantity: billingUsageEvents.quantity, syncStatus: billingUsageEvents.syncStatus }).from(billingUsageEvents).where(and(eq(billingUsageEvents.businessId, businessId), eq(billingUsageEvents.sourceKey, `voice:${callIds[businessId]}`)));
-      expect(await browserCall(enterpriseBusiness)).toEqual([{ quantity: 300, syncStatus: "skipped" }]);
+      expect(await browserCall(enterpriseBusiness)).toEqual([{ quantity: 600, syncStatus: "skipped" }]);
       expect(await browserCall(selfHostedBusiness)).toEqual([]);
     });
   });

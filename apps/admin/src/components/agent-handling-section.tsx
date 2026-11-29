@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { appointmentChangeVerificationModes, isTransferCountry, normalizeBookingMode, type AppointmentChangePolicy, type AppointmentChangeVerificationMode, type BookingMode } from "@lobbystack/shared";
+import { appointmentChangeVerificationModes, errorCode, isTransferCountry, normalizeBookingMode, type AppointmentChangePolicy, type AppointmentChangeVerificationMode, type BookingMode } from "@lobbystack/shared";
 import type { Country } from "react-phone-number-input/input";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
@@ -18,7 +18,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Surface } from "@/components/ui/surface";
 import { Switch } from "@/components/ui/switch";
 import { useAgentSettingsQuery, useSaveAgent } from "@/hooks/use-agent-settings";
-import { errorCode } from "@/lib/checkout-errors";
 import { getDefaultTransferCountry, getPhoneCountryOptions, inferPhoneCountry } from "@/lib/phone";
 
 export function resolveTransferNumberForSave({

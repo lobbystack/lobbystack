@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countKnowledgeTokens, EMBEDDING_INPUT_MAX_BYTES, EMBEDDING_INPUT_TOKEN_BUDGET, fuseKnowledgeRanks, knowledgeLexicalQueries, knowledgeQueryTerms, splitToByteBudget, splitToTokenBudget, withinKnowledgeBudget, type KnowledgePassage } from "./knowledgeRanking";
+import { countKnowledgeTokens, EMBEDDING_INPUT_MAX_BYTES, knowledgeLookupResult, matchKnowledgeEntries, EMBEDDING_INPUT_TOKEN_BUDGET, fuseKnowledgeRanks, knowledgeLexicalQueries, knowledgeQueryTerms, splitToByteBudget, splitToTokenBudget, withinKnowledgeBudget, type KnowledgePassage } from "./knowledgeRanking";
 
 const passage = (id: string): KnowledgePassage => ({ chunkId: id, documentId: "document", title: "Management", content: "MNGT 10407", sourceUrl: "https://example.com/courses", sourceRevision: 2, sequence: 0 });
 
@@ -16,6 +16,18 @@ describe("knowledge ranking", () => {
   });
   it("caps the number of passages", () => {
     expect(fuseKnowledgeRanks([Array.from({ length: 20 }, (_, i) => passage(String(i)))])).toHaveLength(6);
+  });
+  it("ranks a pricing page above blog posts that matched the question better", () => {
+    const page = (id: string, url: string): KnowledgePassage => ({ ...passage(id), documentId: url, sourceUrl: url });
+    const blogs = Array.from({ length: 8 }, (_, i) => page(`blog-${i}`, `https://example.com/blog/competitor-${i}-pricing`));
+    const pricing = page("pricing", "https://example.com/pricing");
+    const fused = fuseKnowledgeRanks([[...blogs, pricing], [...blogs.slice(0, 4), pricing]]);
+    expect(fused[0]?.chunkId).toBe("pricing");
+  });
+  it("keeps one language copy of a page, the one that ranks first", () => {
+    const page = (id: string, url: string): KnowledgePassage => ({ ...passage(id), documentId: url, sourceUrl: url });
+    const fused = fuseKnowledgeRanks([[page("en-1", "https://example.com/pricing"), page("fr-1", "https://example.com/fr/pricing"), page("en-2", "https://example.com/pricing"), page("about", "https://example.com/about")]]);
+    expect(fused.map(p => p.chunkId)).toEqual(["en-1", "en-2", "about"]);
   });
   it("preserves French terms and exact identifier components", () => {
     expect(knowledgeQueryTerms("Quel est le numéro du cours de stratégie MNGT 10407 ?")).toEqual(["stratégie", "mngt", "10407"]);
@@ -136,5 +148,29 @@ describe("splitToByteBudget", () => {
 
   it("rejects a budget that cannot hold one character", () => {
     expect(() => splitToByteBudget("hello", 4)).toThrow("Invalid byte budget.");
+  });
+});
+
+describe("knowledgeLookupResult", () => {
+  const entries = [
+    { id: "entry-1", title: "Parking", content: "Parking is behind the building.", priority: 1 },
+    { id: "entry-2", title: "Payment", content: "We take cards and cash.", priority: 9 },
+  ];
+
+  it("puts the search's passages first, then the entries that match", () => {
+    const passage = { chunkId: "c1", documentId: "doc-1", title: "/visit", content: "Visitor parking is free.", sourceUrl: "https://example.com/visit", sourceRevision: 1, sequence: 0 };
+    expect(knowledgeLookupResult({ outcome: "found", matches: [passage] }, matchKnowledgeEntries(entries, "Where is parking?"))).toEqual({
+      outcome: "found",
+      matches: [
+        { kind: "document", sourceId: "doc-1", title: "/visit", text: "Visitor parking is free.", url: "https://example.com/visit" },
+        { kind: "entry", sourceId: "entry-1", title: "Parking", text: "Parking is behind the building.", url: null },
+      ],
+    });
+  });
+
+  it("still answers from entries when the search failed, and is unavailable only with nothing to return", () => {
+    expect(knowledgeLookupResult(null, matchKnowledgeEntries(entries, "Do you take cards?")).matches.map((match) => match.sourceId)).toEqual(["entry-2"]);
+    expect(knowledgeLookupResult(null, [])).toEqual({ outcome: "unavailable", matches: [] });
+    expect(knowledgeLookupResult({ outcome: "empty", matches: [] }, [])).toEqual({ outcome: "empty", matches: [] });
   });
 });

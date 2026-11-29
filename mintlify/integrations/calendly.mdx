@@ -25,11 +25,23 @@ If you reach the cap, your AI agent still takes the appointment. LobbyStack adds
 
 For each appointment, Calendly receives:
 
-- **Invitee name**: the caller's, so you see who booked
-- **Invitee email**: a stand-in address unique to the appointment, so Calendly doesn't email the caller
-- **Answers to the event type's questions**: the caller's name, phone number and real email go in a text question, so you can reach them
+- **Invitee name and phone number**: the caller's, so you see who booked
+- **Invitee email**: the caller's email when they gave one, so Calendly emails them its confirmation, the invite and the meeting link. Your AI agent asks for it, has the caller spell it and reads it back. Without one, LobbyStack sends a stand-in address unique to the appointment, so Calendly doesn't email the caller
+- **Answers to the event type's questions**: the caller's name and phone number, so you can reach them
 
-The AI agent sends the caller's confirmation and reminders itself. Calendly still sends your team its host notifications.
+Callers who agree to texts also get LobbyStack's confirmation and reminders. Calendly still sends your team its host notifications.
+
+## Your event types become services
+
+Once you connect Calendly, each of its event types becomes a service in **Business** > **Services**, marked **Calendly**. A service you already have with the same name links to its event type instead of a copy.
+
+Calendly decides everything about these services:
+
+- **Name, length and description**: they follow the event type, and LobbyStack updates them within 15 minutes of a change. You can still set the price and turn the service on or off.
+- **Times**: your AI agent offers only the slots the event type offers, so its schedule, buffers, minimum notice and booking limits apply. Your opening hours don't.
+- **Who takes the meeting**: the event type's hosts. Your AI agent doesn't ask callers which employee they want.
+
+When you delete an event type, LobbyStack turns its service off. When you disconnect Calendly, its services stay on and go back to your opening hours and employees.
 
 ## Connect Calendly
 

@@ -19,17 +19,20 @@ export * from "./checkIn";
 export * from "./callSummaryEmail";
 export * from "./onboardingStages";
 export * from "./siteLanguage";
+export * from "./websitePages";
 export * from "./branding";
 export * from "./brandLinks";
 export * from "./brand";
 export * from "./hosts";
 export * from "./partnerFeatures";
 export * from "./partners";
+export * from "./slugs";
 export * from "./partnerDomains";
 export * from "./partnerStripe";
 export * from "./selfHostedSupport";
 export * from "./setupPrompts";
 export * from "./businessSetup";
+export * from "./businessProfile";
 export * from "./pageIntros";
 export * from "./businessNotifications";
 export { isCertificationMode, assertCertificationRecipient, assertCertificationOperationAllowed, assertCertificationCalendar, assertCertificationBillingSandbox } from "./certification";
@@ -48,7 +51,7 @@ export function parseDeploymentMode(value: string | undefined): DeploymentMode |
   return deploymentModes.find((mode) => mode === trimmed);
 }
 
-export const DEFAULT_WEB_CALL_MAX_DURATION_MS = 5 * 60 * 1000;
+export const DEFAULT_WEB_CALL_MAX_DURATION_MS = 10 * 60 * 1000;
 export const MAX_WEB_CALL_MAX_DURATION_MS = 30 * 60 * 1000;
 /** The longest a GPT-Live phone call runs, and the most minutes one call reserves. */
 export const MAX_PHONE_CALL_MS = 30 * 60 * 1000;
@@ -108,6 +111,10 @@ export type ServiceSummary = {
   durationMinutes: number;
   description?: string;
   price?: ServicePrice;
+  /** Booked as a Cal.com or Calendly event type, whose hosts take it, so no employee is picked. */
+  calendarLinked?: true;
+  /** The event type meets by video or a link, which the calendar emails the booker. */
+  meetingLink?: true;
 };
 
 export const servicePriceTypes = ["fixed", "from", "range", "in_person"] as const;
@@ -374,9 +381,11 @@ export type SnapshotAgent = {
  * The shape of snapshot the code builds. A snapshot with an older one, or none,
  * came from code that predates a change in what it holds, and readers rebuild
  * it before using it (getCachedBusinessSnapshot). 2: rules carry their channel
- * (migration 0203) and agents their own knowledge (0208).
+ * (migration 0203) and agents their own knowledge (0208). 3: summary holds the
+ * business profile, with prices, instead of a short summary (migration 0220).
+ * 4: services say whether a calendar event type books them (migration 0221).
  */
-export const SNAPSHOT_SCHEMA_VERSION = 2;
+export const SNAPSHOT_SCHEMA_VERSION = 4;
 
 export type BusinessContextSnapshot = {
   businessId: string;
@@ -408,6 +417,7 @@ export type BusinessContextSnapshot = {
   voiceInstructions: string;
   smsInstructions: string;
   chatInstructions: string;
+  /** The business profile every agent shares: what the business does, sells and charges. Written from its knowledge. */
   summary: string;
   bookingPolicy: string;
   knowledgeDigest: string;
@@ -687,3 +697,4 @@ export { canTextNumber, permanentSmsErrorCode, smsRecipientRegion, type SmsRecip
 export { DASHBOARD_TEST_CALL_WIDGET_ID, PROSPECT_DEMO_WIDGET_ID, WIDGET_VOICE_ID } from "./testCall";
 
 export * from "./publicApi";
+export * from "./errorCode";

@@ -94,7 +94,7 @@ owner:
 | --- | --- |
 | `business` | `name` and `timezone` are required. `locale` (`en` or `fr`), `website_url`, `business_type` and `slug` are optional. `hours` lists the week's open windows by `day`, `open` and `close`, and replaces the hours the business had. `id` sets up a business that already exists instead of creating one. With a partner's key, `access_level` sets what the business's own team can use when the key creates it: `full`, the default, or `activity`. |
 | `receptionist` | The fields of `PATCH /receptionist`, such as `greeting`, `tone`, `transfer_mode`, `transfer_number` and `booking_mode`. `voice_instructions`, `sms_instructions` and `chat_instructions` still work and write the rules for those channels, but they're deprecated: use `rules` with `channel`. Sending `null` for one deletes that channel's rule. |
-| `services` | The fields of `POST /services`. A service with the same name is updated instead of added again. |
+| `services` | The fields of `POST /services`. A service with the same name is updated instead of added again. On a service linked to a Cal.com or Calendly event type, the event type keeps its name, length and description. |
 | `rules` | The fields of `POST /rules`. `channel` keeps a rule to `voice` (phone and browser calls), `sms`, `web_chat` or `instagram`; leave it out for every channel. A rule with the same title is updated. |
 | `knowledge.websites` | Sites the agent reads. The first read takes a sample of each site. |
 | `knowledge.read_full_site` | `true` waits for that sample, then reads the rest of each site. |
@@ -196,6 +196,18 @@ Without a state file, a platform key won't create a business when you already on
 `lobbystack` has a command for every API endpoint, grouped like the API: `lobbystack services list`, `lobbystack knowledge upload`, `lobbystack numbers search`, and so on. `lobbystack --help` lists the groups, and `--help` after any command lists its options. With a partner's key, eight more groups run the [Partner endpoints](/api/authentication#partner-endpoints): `partner`, `demos`, `packages`, `brand`, `domain`, `templates`, `partner-team` and `payments`. For example, `lobbystack demos list` lists your prospect demos.
 
 `lobbystack agents list` shows the business's agents. `lobbystack receptionist` and `lobbystack rules` change the default agent. `lobbystack rules add --channel sms` adds a rule for texts only, and `lobbystack rules list` shows each rule's channel.
+
+### Check what the agent knows
+
+`lobbystack knowledge search` looks a question up the way the agent does on a call and prints what it would read: passages of your website and files, with each page's address, then the text entries and FAQs that match. `lobbystack knowledge questions` lists what callers asked that the agent found nothing for. Answer one with `lobbystack knowledge answer`, which saves your answer as a shared FAQ, or take it off the list with `lobbystack knowledge dismiss`:
+
+```bash
+lobbystack knowledge search "How much is a water heater install?"
+lobbystack knowledge questions
+lobbystack knowledge answer <question_id> "Yes, on Saturdays from 9 to 3."
+```
+
+`lobbystack messages done <message_id>` marks a message handled. `lobbystack calls recording <call_id>` prints a link that downloads the call's recording for 5 minutes. `lobbystack knowledge source <source_id>` shows the text LobbyStack read from a page or file, and `lobbystack knowledge sources --parent-id <source_id>` lists the pages a website's read saved.
 
 ### Buy a number for another agent
 

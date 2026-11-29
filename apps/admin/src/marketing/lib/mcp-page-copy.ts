@@ -1,42 +1,21 @@
+import { mcpToolCatalog } from "@/lib/mcp/tool-catalog"
 import type { Locale } from "@/marketing/i18n"
 
 // The MCP server page (/features/mcp/) in each language. The facts come from
 // apps/admin/src/lib/mcp and mintlify/ai; McpPage.test.tsx checks the tool
-// list against the server's own.
+// list against the server's own; the list itself comes from the tool catalog.
 
 export const MCP_SERVER_URL = "https://app.lobbystack.com/api/mcp"
 
 export type McpToolGroupKey = "calls" | "contacts" | "appointments" | "business"
 
+/** The page's group for each scope's tools. */
+const toolGroupOfScope = (scope: string): McpToolGroupKey =>
+  scope.startsWith("calls:") || scope.startsWith("messages:") ? "calls" : scope.startsWith("contacts:") ? "contacts" : scope.startsWith("appointments:") ? "appointments" : "business"
+
 /** The server's tools, grouped as the page's 2x2 grid shows them, with the scope each needs. */
-export const mcpToolGroups: Record<McpToolGroupKey, { name: string; scope: string }[]> = {
-  calls: [
-    { name: "list_calls", scope: "calls:read" },
-    { name: "get_call", scope: "calls:read" },
-    { name: "list_messages", scope: "messages:read" },
-  ],
-  contacts: [
-    { name: "search_contacts", scope: "contacts:read" },
-    { name: "get_contact", scope: "contacts:read" },
-    { name: "create_contact", scope: "contacts:write" },
-    { name: "update_contact", scope: "contacts:write" },
-  ],
-  appointments: [
-    { name: "list_appointments", scope: "appointments:read" },
-    { name: "get_appointment", scope: "appointments:read" },
-    { name: "check_availability", scope: "appointments:read" },
-    { name: "book_appointment", scope: "appointments:write" },
-    { name: "cancel_appointment", scope: "appointments:write" },
-    { name: "reschedule_appointment", scope: "appointments:write" },
-  ],
-  business: [
-    { name: "get_business", scope: "business:read" },
-    { name: "list_services", scope: "business:read" },
-    { name: "list_staff", scope: "business:read" },
-    { name: "update_business_hours", scope: "business:write" },
-    { name: "add_knowledge", scope: "knowledge:write" },
-  ],
-}
+export const mcpToolGroups: Record<McpToolGroupKey, { name: string; scope: string }[]> = { calls: [], contacts: [], appointments: [], business: [] }
+for (const tool of mcpToolCatalog) mcpToolGroups[toolGroupOfScope(tool.scope)].push({ name: tool.name, scope: tool.scope })
 
 export type McpClientKey = "claude" | "chatgpt" | "codex" | "cursor" | "other"
 
@@ -174,7 +153,7 @@ const en: McpCopy = {
     groups: {
       calls: {
         title: "Calls and messages",
-        body: "List calls newest first, open one call with its transcript, and read the messages your receptionist took for the team.",
+        body: "List calls newest first, open one call with its transcript or a link to its recording, and read the messages your receptionist took for the team or mark them done.",
       },
       contacts: {
         title: "Contacts",
@@ -186,7 +165,7 @@ const en: McpCopy = {
       },
       business: {
         title: "Business and knowledge",
-        body: "Read your hours, services, staff and booking mode, replace the week's opening hours, and add an FAQ or text entry your receptionist answers from.",
+        body: "Read and change your hours, services, agents, rules and setup, add websites, FAQs and text entries, search what your receptionist knows and answer the questions it couldn't.",
       },
     },
   },
@@ -339,7 +318,7 @@ const fr: McpCopy = {
     groups: {
       calls: {
         title: "Appels et messages",
-        body: "Listez les appels du plus récent au plus ancien, ouvrez un appel avec sa transcription et lisez les messages que votre réceptionniste a pris pour l'équipe.",
+        body: "Listez les appels du plus récent au plus ancien, ouvrez un appel avec sa transcription ou un lien vers son enregistrement, et lisez les messages que votre réceptionniste a pris pour l'équipe ou marquez-les comme faits.",
       },
       contacts: {
         title: "Contacts",
@@ -351,7 +330,7 @@ const fr: McpCopy = {
       },
       business: {
         title: "Entreprise et connaissances",
-        body: "Lisez vos heures, vos services, votre personnel et votre mode de réservation, remplacez les heures de la semaine et ajoutez une FAQ ou un texte dont votre réceptionniste se sert pour répondre.",
+        body: "Lisez et modifiez vos heures, vos services, vos agents, vos règles et votre configuration, ajoutez des sites web, des FAQ et des textes, cherchez dans ce que sait votre réceptionniste et répondez aux questions restées sans réponse.",
       },
     },
   },
@@ -504,7 +483,7 @@ const es: McpCopy = {
     groups: {
       calls: {
         title: "Llamadas y mensajes",
-        body: "Enumere las llamadas de la más reciente a la más antigua, abra una llamada con su transcripción y lea los mensajes que su recepcionista tomó para el equipo.",
+        body: "Enumere las llamadas de la más reciente a la más antigua, abra una llamada con su transcripción o un enlace a su grabación, y lea los mensajes que su recepcionista tomó para el equipo o márquelos como hechos.",
       },
       contacts: {
         title: "Contactos",
@@ -516,7 +495,7 @@ const es: McpCopy = {
       },
       business: {
         title: "Negocio y conocimiento",
-        body: "Lea su horario, servicios, personal y modo de reserva, reemplace el horario de la semana y agregue una pregunta frecuente o un texto con el que responde su recepcionista.",
+        body: "Lea y cambie su horario, servicios, agentes, reglas y configuración, agregue sitios web, preguntas frecuentes y textos, busque en lo que sabe su recepcionista y responda las preguntas que no pudo contestar.",
       },
     },
   },
@@ -669,7 +648,7 @@ const sr: McpCopy = {
     groups: {
       calls: {
         title: "Pozivi i poruke",
-        body: "Izlistajte pozive od najnovijeg, otvorite jedan poziv sa transkriptom i pročitajte poruke koje je recepcioner primio za tim.",
+        body: "Izlistajte pozive od najnovijeg, otvorite jedan poziv sa transkriptom ili linkom do snimka, i pročitajte poruke koje je recepcioner primio za tim ili ih označite kao završene.",
       },
       contacts: {
         title: "Kontakti",
@@ -681,7 +660,7 @@ const sr: McpCopy = {
       },
       business: {
         title: "Firma i znanje",
-        body: "Pročitajte radno vreme, usluge, zaposlene i način zakazivanja, zamenite radno vreme za celu nedelju i dodajte često pitanje ili tekst iz kog recepcioner odgovara.",
+        body: "Pročitajte i menjajte radno vreme, usluge, agente, pravila i podešavanja, dodajte sajtove, česta pitanja i tekstove, pretražite šta recepcioner zna i odgovorite na pitanja na koja nije znao odgovor.",
       },
     },
   },

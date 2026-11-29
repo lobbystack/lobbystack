@@ -42,11 +42,11 @@ async function renderCard(props: { called?: boolean; canSetUp?: boolean; lines: 
 }
 
 describe("phone card on Home", () => {
-  it("heads the card with the ready status and a green dot, then labels the number, who answers first, Test call and the results", async () => {
+  it("heads the card with the waiting status and a green dot, then labels the number, who answers first, Test call and the results", async () => {
     const opened: unknown[] = [];
     const unregister = registerTestWindow((options) => opened.push(options));
     const { container } = await renderCard({ lines: [front] });
-    const heading = screen.getByRole("heading", { name: en.home.phone.status.ready });
+    const heading = screen.getByRole("heading", { name: en.home.phone.status.waiting });
     // The dot sits after the heading's text, green and still in both states.
     const dotLine = heading.nextElementSibling!;
     expect(dotLine.getAttribute("data-slot")).toBe("phone-status-dot-line");
@@ -58,13 +58,21 @@ describe("phone card on Home", () => {
     expect(dot.className.split(" ")).toEqual(expect.arrayContaining(["size-2", "rounded-full"]));
     expect(dot.className).toContain("bg-status-success-foreground");
     expect(dot.className).not.toMatch(/animate-/);
-    // The number shows alone, and one number needs no agent name.
-    expect(screen.getByText("(416) 555-0100").parentElement!.textContent).toBe("(416) 555-0100");
+    // One number needs no agent name. Who answers first sits right after the number, centered on its row, and wraps under it when the row runs out of room.
     expect(screen.queryByText("Front desk")).toBeNull();
-    expect(screen.getByRole("button", { name: en.home.phone.answersFirst.agent }).getAttribute("aria-haspopup")).toBe("dialog");
-    // Test call sits in the number's own line, level with the number.
+    const chip = screen.getByRole("button", { name: en.home.phone.answersFirst.agent });
+    expect(chip.getAttribute("aria-haspopup")).toBe("dialog");
+    const number = screen.getByText("(416) 555-0100");
+    const group = number.parentElement!;
+    expect(group.getAttribute("data-slot")).toBe("phone-number");
+    expect([...group.children]).toEqual([number, chip]);
+    expect(group.className.split(" ")).toEqual(expect.arrayContaining(["flex", "flex-wrap", "items-center"]));
+    // Test call ends the same row, so the row holds one line.
     const testCall = screen.getByRole("button", { name: enCommon.testCall.trigger });
-    expect(testCall.closest("[data-slot='phone-number-row']")!.textContent).toContain("(416) 555-0100");
+    const row = testCall.closest("[data-slot='phone-number-row']")!;
+    expect(row.firstElementChild).toBe(group);
+    expect(row.lastElementChild!.contains(testCall)).toBe(true);
+    expect(row.parentElement!.children).toHaveLength(1);
     testCall.click();
     expect(opened).toEqual([{ agentId: "agent-front" }]);
     // The heading sits over the card, as a section heading. The card starts with the number, then a divider and the results.
@@ -74,7 +82,7 @@ describe("phone card on Home", () => {
     expect(card.firstElementChild!.getAttribute("data-slot")).toBe("phone-lines");
     expect(card.firstElementChild!.className).toContain("border-b");
     expect(within(card as HTMLElement).getByTestId("results")).toBeTruthy();
-    expect(screen.getByRole("region", { name: en.home.phone.status.ready }).contains(card)).toBe(true);
+    expect(screen.getByRole("region", { name: en.home.phone.status.waiting }).contains(card)).toBe(true);
     unregister();
   });
 
@@ -82,7 +90,7 @@ describe("phone card on Home", () => {
     await renderCard({ called: true, lines: [{ ...front, staffFirstMode: "always" }] });
     const heading = screen.getByRole("heading", { name: en.home.phone.status.live });
     expect(heading.nextElementSibling!.querySelector("[data-slot='phone-status-dot']")!.className).toContain("bg-status-success-foreground");
-    expect(screen.queryByText(en.home.phone.status.ready)).toBeNull();
+    expect(screen.queryByText(en.home.phone.status.waiting)).toBeNull();
     expect(screen.getByRole("button", { name: en.home.phone.answersFirst.team })).toBeTruthy();
   });
 
@@ -149,7 +157,7 @@ describe("phone card on Home", () => {
 
   it("writes Serbian in Latin script", async () => {
     await renderCard({ lines: [front], results: null }, "sr");
-    expect(screen.getByText(sr.home.phone.status.ready)).toBeTruthy();
+    expect(screen.getByText(sr.home.phone.status.waiting)).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/[Ѐ-ӿ]/);
   });
 });

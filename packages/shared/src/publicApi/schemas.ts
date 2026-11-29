@@ -47,6 +47,7 @@ export const apiErrorCodes = [
   "key_owner_inactive",
   "plan_limit_reached",
   "phone_numbers_unavailable",
+  "search_unavailable",
 ] as const;
 export type ApiErrorCode = (typeof apiErrorCodes)[number];
 
@@ -116,7 +117,7 @@ const appointmentChangePolicyFields = {
 const agentText = z.string().trim().min(1).max(AGENT_TEXT_MAX_LENGTH);
 const agentInstructions = z.string().trim().min(1).max(AGENT_INSTRUCTIONS_MAX_LENGTH).nullable();
 
-// The settings each agent has of its own. The summary describes the business,
+// The settings each agent has of its own. The summary is the business profile,
 // which its agents share, so only /receptionist shows it.
 const agentGreetingFields = {
   greeting: z.string().describe("What the receptionist says when it answers."),
@@ -142,8 +143,8 @@ const agentSettingFields = {
 
 export const apiReceptionistSchema = z.object({
   ...agentGreetingFields,
-  summary: z.string().describe("What it tells callers the business does. Calls leave it out while summary_source is placeholder."),
-  summary_source: z.enum(["placeholder", "generated", "operator"]).describe("placeholder: the default from sign-up. generated: written by AI from the business's knowledge. operator: written by a person or through the API, and AI never replaces it."),
+  summary: z.string().describe("The business profile: what the business does, sells and charges, and the facts callers ask about. AI writes it from the business's knowledge entries, website and files, in its default language, and every call and chat reads it. To change it, change the knowledge. Calls leave it out while summary_source is placeholder."),
+  summary_source: z.enum(["placeholder", "generated", "operator"]).describe("placeholder: the default from sign-up, before the business has knowledge. generated: written by AI from the business's knowledge. operator: a summary a person wrote before the profile replaced it; none is left."),
   ...agentSettingFields,
   updated_at: timestamp,
 }).describe("How the receptionist answers, what it says about the business, and what it may do.");
@@ -164,8 +165,8 @@ const staffFirstMessage = z.string().trim().min(1).max(STAFF_FIRST_MESSAGE_MAX_L
 export const apiReceptionistUpdateSchema = z.strictObject({
   greeting: agentText.optional(),
   tone: agentText.optional(),
-  summary: agentText.optional().describe("AI never rewrites a summary set here."),
-  regenerate_summary: z.literal(true).optional().describe("Hands the summary back to AI, which rewrites it from the business's knowledge. Can't be sent with summary."),
+  summary: agentText.optional().describe("Can't be set: AI writes the business profile from the knowledge, so sending it is a 422. Add a knowledge entry instead."),
+  regenerate_summary: z.literal(true).optional().describe("Has AI write the business profile again from the business's knowledge, even when it hasn't changed."),
   booking_policy: agentText.optional(),
   voice_instructions: agentInstructions.optional().describe("Deprecated: use /rules with channel voice. Sets the text of the first voice rule and turns it on, adding the rule when there's none. null deletes that rule."),
   sms_instructions: agentInstructions.optional().describe("Deprecated: use /rules with channel sms. Sets the text of the first sms rule and turns it on, adding the rule when there's none. null deletes that rule."),
@@ -429,11 +430,15 @@ export const apiCalendarConnectLinkSchema = z.object({
 const notificationEventDescriptions = {
   call_completed: "The agent answered a call. The email shows the caller, the time, the length and the summary.",
   voice_message: "A caller left a message during a call.",
+  appointment_booked: "The agent booked an appointment, on a call or in a chat.",
+  appointment_changed: "A caller cancelled or moved an appointment through the agent.",
   text_message: "A customer texted the business number.",
   customer_sms_failed: "A confirmation or reminder text to a customer failed or wasn't delivered.",
   calendar_sync: "An appointment couldn't sync to the connected calendar.",
   transfer_failed: "The receptionist tried to transfer a caller to a person, and the transfer didn't complete.",
   website_chat: "A visitor wrote through the website chat widget. At most one alert per chat a day.",
+  live_chat_request: "A website visitor asked to talk with someone from the team.",
+  ai_reply_failed: "The agent stopped answering a text or Instagram conversation, or couldn't finish a reply.",
   webhook_disabled: "LobbyStack stopped sending events to a webhook endpoint after its deliveries failed for about a day.",
 } as const;
 export type ApiNotificationEvent = keyof typeof notificationEventDescriptions;
@@ -580,6 +585,8 @@ export const apiServiceSchema = z.object({
   duration_minutes: z.number().int(),
   active: z.boolean().describe("Only active services can be booked. GET /services lists the others only with include_inactive=true."),
   staff_ids: z.array(id).describe("The staff members who take this service. Empty means every active staff member does."),
+  calendar_event_type_id: z.string().nullable().describe("The Cal.com or Calendly event type the service follows, or null. Read-only."),
+  sync_source: z.enum(["calendar", "manual"]).describe("calendar: the event type sets the name, length and description, its open times and who takes it, so changing those fields is a 422. manual: set here and in the dashboard. Read-only."),
   created_at: timestamp,
   updated_at: timestamp,
 });
@@ -745,6 +752,7 @@ export const apiMessageSchema = z.object({
   body: z.string().describe("The full message as the team sees it."),
   caller_name: z.string().nullable(),
   callback_phone: z.string().nullable(),
+  callback_email: z.string().nullable().describe("The email the caller gave for a reply. Null when they gave none."),
   urgency: z.enum(["low", "normal", "urgent"]).nullable(),
   callback_window: z.string().nullable(),
   channel: z.enum(["voice", "web_voice", "web_chat", "instagram", "sms"]).nullable(),
@@ -753,6 +761,14 @@ export const apiMessageSchema = z.object({
   created_at: timestamp,
   updated_at: timestamp,
 });
+
+export const apiCallRecordingSchema = z.object({
+  url: z.url().describe("Where to download the recording. It works until expires_at."),
+  expires_at: timestamp,
+  content_type: z.string().describe("The recording's media type, such as audio/mpeg."),
+  file_name: z.string(),
+  size_bytes: z.number().int().nullable(),
+}).describe("A short-lived link to a call's recording.");
 
 export const apiKnowledgeEntrySchema = z.object({
   id,
@@ -790,10 +806,46 @@ export const apiKnowledgeSourceSchema = z.object({
   error: z.string().nullable().describe("Why reading failed, when status is error."),
   active: z.boolean().describe("Whether the receptionist answers from it. An inactive source stays indexed but unused."),
   page_limit: z.number().int().nullable().describe("How many pages a website's crawl reads: a sample at first, the full site after POST /knowledge/sources/{source_id}/expand. Null for a page or a file."),
+  parent_id: id.nullable().describe("For a page: the website whose crawl read it. Null for a website, a file, or a page saved before pages were linked to their website."),
   agent_id: id.nullable().describe("The one agent that answers from it. Null when every agent does."),
   created_at: timestamp,
   updated_at: timestamp,
 }).describe("A website, page or file the receptionist learns from.");
+
+/** The most characters of a source's text GET /knowledge/sources/{source_id} returns. */
+export const KNOWLEDGE_SOURCE_CONTENT_MAX_CHARACTERS = 100_000;
+
+export const apiKnowledgeSourceDetailSchema = apiKnowledgeSourceSchema.extend({
+  content: z.string().describe(`The text LobbyStack read from the source, up to ${KNOWLEDGE_SOURCE_CONTENT_MAX_CHARACTERS.toLocaleString("en")} characters. Empty while it hasn't been read.`),
+  content_truncated: z.boolean().describe("true when the source has more text than content holds."),
+}).describe("A website, page or file the receptionist learns from, with the text read from it.");
+
+export const apiKnowledgeSearchSchema = z.strictObject({
+  query: z.string().trim().min(1).max(2_000).describe("The question to look up, as a caller would ask it."),
+  agent_id: id.optional().describe("Search the knowledge this agent answers from: its own sources and the shared ones still on for it. Defaults to the default agent's."),
+});
+
+export const apiKnowledgePassageSchema = z.object({
+  kind: z.enum(["document", "entry"]).describe("document: a passage of a website page or file. entry: a whole text entry or FAQ."),
+  source_id: id.describe("The website page, file, text entry or FAQ the passage comes from."),
+  title: z.string().describe("The source's title, or the FAQ's question."),
+  url: z.string().nullable().describe("The page's address. Null for a file or an entry."),
+  content: z.string().describe("The passage's text, with the text just before and after it when it fits."),
+}).describe("A passage the agent would read to answer the question, best match first.");
+
+export const apiKnowledgeQuestionSchema = z.object({
+  id,
+  question: z.string().describe("The question as the agent searched for it, up to 300 characters."),
+  times_asked: z.number().int(),
+  first_asked_at: timestamp,
+  last_asked_at: timestamp,
+  last_channel: z.enum(["voice", "web_voice", "web_chat", "instagram", "sms"]).nullable().describe("Where it was last asked."),
+  last_call_id: id.nullable().describe("The call it was last asked on, when that was a call."),
+}).describe("A question the agent found nothing in its knowledge for.");
+
+export const apiKnowledgeQuestionAnswerSchema = z.strictObject({
+  answer: z.string().trim().min(1).max(5_000).describe("What the agent should say. It becomes a shared FAQ with the question."),
+});
 
 export const apiKnowledgeSourceUpdateSchema = z.strictObject({
   active: z.boolean().describe("false stops the receptionist answering from the source without deleting it."),
@@ -966,6 +1018,12 @@ export type ApiKnowledgeEntry = z.infer<typeof apiKnowledgeEntrySchema>;
 export type ApiKnowledgeEntryCreate = z.infer<typeof apiKnowledgeEntryCreateSchema>;
 export type ApiKnowledgeEntryUpdate = z.infer<typeof apiKnowledgeEntryUpdateSchema>;
 export type ApiKnowledgeSource = z.infer<typeof apiKnowledgeSourceSchema>;
+export type ApiKnowledgeSourceDetail = z.infer<typeof apiKnowledgeSourceDetailSchema>;
+export type ApiKnowledgeSearch = z.infer<typeof apiKnowledgeSearchSchema>;
+export type ApiKnowledgePassage = z.infer<typeof apiKnowledgePassageSchema>;
+export type ApiKnowledgeQuestion = z.infer<typeof apiKnowledgeQuestionSchema>;
+export type ApiKnowledgeQuestionAnswer = z.infer<typeof apiKnowledgeQuestionAnswerSchema>;
+export type ApiCallRecording = z.infer<typeof apiCallRecordingSchema>;
 export type ApiKnowledgeSourceCreate = z.infer<typeof apiKnowledgeSourceCreateSchema>;
 export type ApiKnowledgeSourceUpdate = z.infer<typeof apiKnowledgeSourceUpdateSchema>;
 export type ApiKnowledgeUpload = z.infer<typeof apiKnowledgeUploadSchema>;

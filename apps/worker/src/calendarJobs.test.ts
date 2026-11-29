@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ followLinks: vi.fn(), transaction: vi.fn(), token: vi.fn(), update: vi.fn(), updateTx: vi.fn(), mark: vi.fn(), busy: vi.fn(), backfill: vi.fn(), record: vi.fn(), registerOnce: vi.fn(), retired: vi.fn(), forget: vi.fn(), follow: vi.fn() }));
+const mocks = vi.hoisted(() => ({ syncEventTypes: vi.fn(), saveSlots: vi.fn(), followLinks: vi.fn(), transaction: vi.fn(), token: vi.fn(), update: vi.fn(), updateTx: vi.fn(), mark: vi.fn(), busy: vi.fn(), backfill: vi.fn(), record: vi.fn(), registerOnce: vi.fn(), retired: vi.fn(), forget: vi.fn(), follow: vi.fn() }));
 vi.mock("@lobbystack/db", async (original) => ({ ...await original<typeof import("@lobbystack/db")>(), withBusinessTransaction: mocks.transaction }));
-vi.mock("@lobbystack/domain", async () => ({ ...await vi.importActual<typeof import("../../../packages/domain/src/calendarWriter")>("../../../packages/domain/src/calendarWriter"), followCalendarVideoLinks: mocks.followLinks, CALENDAR_SYNC_HORIZON_MS: 90 * 86400_000, resolveCalendarAccessToken: mocks.token, updateAppointmentSyncState: mocks.update, updateAppointmentSyncStateInTransaction: mocks.updateTx, markCalendarConnectionSync: mocks.mark, queueUnsyncedAppointmentSyncs: mocks.backfill, upsertBusyBlocks: mocks.busy, recordProductEvent: mocks.record, registerCalendarWebhookOnce: mocks.registerOnce, getRetiredCalendarConnection: mocks.retired, forgetRetiredCalendarWebhook: mocks.forget, followCalendarBookingChanges: mocks.follow }));
+vi.mock("@lobbystack/domain", async () => ({ ...await vi.importActual<typeof import("../../../packages/domain/src/calendarWriter")>("../../../packages/domain/src/calendarWriter"), followCalendarVideoLinks: mocks.followLinks, CALENDAR_SYNC_HORIZON_MS: 90 * 86400_000, LINKED_SLOTS_HORIZON_MS: 14 * 86400_000, syncCalendarEventTypes: mocks.syncEventTypes, saveLinkedServiceSlots: mocks.saveSlots, resolveCalendarAccessToken: mocks.token, updateAppointmentSyncState: mocks.update, updateAppointmentSyncStateInTransaction: mocks.updateTx, markCalendarConnectionSync: mocks.mark, queueUnsyncedAppointmentSyncs: mocks.backfill, upsertBusyBlocks: mocks.busy, recordProductEvent: mocks.record, registerCalendarWebhookOnce: mocks.registerOnce, getRetiredCalendarConnection: mocks.retired, forgetRetiredCalendarWebhook: mocks.forget, followCalendarBookingChanges: mocks.follow }));
 import { calendarConnections } from "@lobbystack/db";
 import { CALENDLY_PLAN_ERROR } from "@lobbystack/shared";
 import type { SQL } from "drizzle-orm";
@@ -370,4 +370,36 @@ it("deletes a released booking's event from the calendar its connection left, un
   batches = [[{ status: "disconnected", selectedCalendarId: "new", provider: "google" }], [{ eventId: null }]];
   await expect(deleteReleasedCalendarEvent(dependencies, release)).resolves.toMatchObject({ status: "skipped" });
   expect(provider.deleteEvent).not.toHaveBeenCalled();
+});
+
+// Cal.com and Calendly event types become services, whose times the calendar decides.
+it("imports a booking provider's event types as services and copies each one's slots, even before a calendar is picked", async () => {
+  const eventTypes = [{ id: "42", title: "Product demo", lengthInMinutes: 30, videoOnly: true }];
+  const calcom = { ...provider, listEventTypes: vi.fn().mockResolvedValue(eventTypes), listSlots: vi.fn().mockResolvedValue(["2026-11-02T15:00:00.000Z"]), getBookingChanges: vi.fn().mockResolvedValue({ cancelled: [], moved: [] }) };
+  mocks.syncEventTypes.mockResolvedValue({ linked: [{ serviceId: "service-demo", eventTypeId: "42" }], changed: true });
+  batches = [[{ id: "connection", provider: "calcom", calendarId: null, status: "connected", webhookId: "webhook" }]];
+  await expect(reconcileBusinessCalendar({ domain: dependencies.domain, calendars: { calcom } }, "business")).resolves.toMatchObject({ status: "completed" });
+  expect(mocks.syncEventTypes).toHaveBeenCalledWith(dependencies.domain, { businessId: "business", connectionId: "connection", eventTypes });
+  const [slotRequest] = calcom.listSlots.mock.calls[0]!;
+  expect(slotRequest).toMatchObject({ accessToken: "access", eventTypeId: "42" });
+  expect(Date.parse(slotRequest.endsAt) - Date.parse(slotRequest.startsAt)).toBe(14 * 86400_000);
+  expect(mocks.saveSlots).toHaveBeenCalledWith(dependencies.domain, { businessId: "business", slots: [{ serviceId: "service-demo", starts: ["2026-11-02T15:00:00.000Z"] }], syncedAt: expect.any(Date) });
+  // No calendar is picked, so no busy time is read; bookings changed in Cal.com still are, on every event type.
+  expect(calcom.getBusyBlocks).not.toHaveBeenCalled();
+  expect(calcom.getBookingChanges.mock.calls[0]![0]).not.toHaveProperty("calendarId");
+  // Google has no event types, so a Google connection without a calendar is still skipped.
+  batches = [[{ id: "google-connection", provider: "google", calendarId: null, status: "connected", webhookId: null }]];
+  await expect(reconcileBusinessCalendar(dependencies, "business")).resolves.toMatchObject({ status: "skipped" });
+});
+
+it("writes a linked service's appointment to its event type, with the caller's email as the attendee", async () => {
+  const calcom = { ...provider, upsertEvent: vi.fn().mockResolvedValue({ externalEventId: "booking-uid", videoUrl: "https://app.cal.com/video/abc" }) };
+  const rows = [
+    { ...appointment, connectionId: "google-connection", provider: "google", calendarId: "primary", staffId: null, linkedConnectionId: "calcom-connection", linkedEventTypeId: "43" },
+    { ...appointment, connectionId: "calcom-connection", provider: "calcom", calendarId: "42", staffId: null, contactEmail: "ada@example.com", contactName: "Ada", contactPhone: null, linkedConnectionId: "calcom-connection", linkedEventTypeId: "43" },
+  ];
+  batches = [rows, rows];
+  await syncAppointmentCalendar({ domain: dependencies.domain, calendars: { google: provider, calcom } }, { businessId: "business", appointmentId: "appointment" });
+  expect(provider.upsertEvent).not.toHaveBeenCalled();
+  expect(calcom.upsertEvent).toHaveBeenCalledWith(expect.objectContaining({ calendarId: "43", attendee: { name: "Ada", phone: null, email: "ada@example.com" } }));
 });

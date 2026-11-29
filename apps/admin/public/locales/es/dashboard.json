@@ -11,7 +11,7 @@
     "title": "Inicio",
     "phone": {
       "status": {
-        "ready": "Listo para su primera llamada",
+        "waiting": "Esperando su primera llamada",
         "live": "Su agente está atendiendo llamadas",
         "liveMany": "Sus agentes están atendiendo llamadas"
       },
