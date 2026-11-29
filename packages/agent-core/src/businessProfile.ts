@@ -4,6 +4,7 @@ import type { LanguageModel } from "ai";
 import { z } from "zod";
 
 import { createSummaryModel, generateSummaryObject } from "./model";
+import { withoutProfileHedges } from "./profileHedges";
 
 type Environment = Record<string, string | undefined>;
 
@@ -91,7 +92,8 @@ export async function writeBusinessProfile(input: {
     abortSignal: input.abortSignal,
     environment: input.environment,
   });
-  const profile = fitBusinessProfile(output.profile);
+  // The writer still credits facts to its sources now and then, or says what they leave out; those lines go.
+  const profile = fitBusinessProfile(withoutProfileHedges(output.profile));
   return { profile: profile || null, usage };
 }
 
