@@ -99,7 +99,7 @@
         "tags": {
           "label": "Mots-clés",
           "placeholder": "Horaires, adresse",
-          "hint": "Facultatif. Mots-clés séparés par des virgules pour catégoriser cette information."
+          "hint": "Facultatif. Séparez-les par des virgules."
         }
       }
     },
@@ -178,7 +178,7 @@
         },
         "price": {
           "label": "Prix",
-          "hint": "Facultatif. L'agent annonce ce prix tel quel ; laissez le montant vide et il n'en inventera pas.",
+          "hint": "Facultatif. Votre agent l'annonce tel quel.",
           "placeholder": "0",
           "amount": "Prix",
           "lowest": "Prix minimum",
@@ -207,7 +207,7 @@
         "tags": {
           "label": "Mots-clés",
           "placeholder": "Consultation, nouveaux clients",
-          "hint": "Facultatif. Mots-clés séparés par des virgules pour catégoriser ces services."
+          "hint": "Facultatif. Séparez-les par des virgules."
         }
       },
       "deleteTitle": "Supprimer le service ?",
@@ -268,7 +268,7 @@
         "tags": {
           "label": "Mots-clés",
           "placeholder": "Transferts, escalade",
-          "hint": "Facultatif. Mots-clés séparés par des virgules pour catégoriser ces règles."
+          "hint": "Facultatif. Séparez-les par des virgules."
         },
         "channel": {
           "label": "Canal",
@@ -306,12 +306,6 @@
     "defaults": {
       "title": "Valeurs par défaut"
     },
-    "profile": {
-      "label": "Profil de l'entreprise",
-      "empty": "Aucun pour l'instant",
-      "view": "Voir",
-      "viewLabel": "Voir : {{field}}"
-    },
     "bookingPolicy": {
       "label": "Politique de réservation",
       "hint": "Instructions pour proposer et confirmer les rendez-vous."
@@ -330,16 +324,16 @@
     "greeting": {
       "label": "Message d'accueil",
       "placeholder": "Bonjour, merci d'avoir appelé…",
-      "hint": "La phrase d'ouverture utilisée par votre agent lorsqu'il répond à un appel ou démarre une conversation."
+      "hint": "La première chose que dit votre agent."
     },
     "defaultLocale": {
       "label": "Langue client par défaut",
       "placeholder": "Choisir une langue par défaut",
-      "hint": "Choisissez la langue de repli que votre agent doit utiliser quand la préférence du client est inconnue."
+      "hint": "La langue dans laquelle les appels commencent."
     },
     "teamLocale": {
       "label": "Langue de l'équipe",
-      "hint": "La langue dans laquelle votre agent rédige les messages, notes et demandes pour votre équipe. Les appelants reçoivent toujours une réponse dans leur langue.",
+      "hint": "La langue des notes et des messages à votre équipe.",
       "sameAsCaller": "Identique à la langue des clients"
     },
     "voice": {
@@ -371,7 +365,7 @@
     },
     "timezone": {
       "label": "Fuseau horaire de l’entreprise",
-      "hint": "Votre agent utilise ce fuseau horaire pour vos heures d’ouverture et les créneaux qu’il propose aux clients.",
+      "hint": "Sert à vos horaires et à l'heure des rendez-vous.",
       "search": "Rechercher un fuseau horaire...",
       "noResults": "Aucun fuseau horaire trouvé.",
       "regions": {
@@ -389,14 +383,14 @@
     },
     "currency": {
       "label": "Devise",
-      "hint": "La devise des prix de vos services.",
+      "hint": "La devise dans laquelle vos prix s'affichent.",
       "search": "Rechercher une devise",
       "noResults": "Aucune devise trouvée."
     },
     "transferNumber": {
       "label": "Numéro de transfert par défaut",
       "placeholder": "+1 555-123-4567",
-      "hint": "Le numéro que votre agent doit utiliser lorsqu'il transfère un appel à une personne.",
+      "hint": "Où votre agent transfère les appelants qui demandent une personne.",
       "country": "Pays",
       "errors": {
         "invalid": "Entrez un numéro de transfert complet et valide avant d'enregistrer.",
@@ -414,7 +408,7 @@
     "state": "{{mode}} · {{number}}",
     "mode": {
       "label": "Faire sonner votre équipe d'abord",
-      "hint": "Votre téléphone sonne d'abord. Appuyez sur 1 pour prendre l'appel. Sinon, l'agent répond.",
+      "hint": "Votre téléphone sonne d'abord. Sinon, l'agent répond.",
       "when": "Quand",
       "effect": {
         "never": "Votre agent répond à tous les appels.",
@@ -480,7 +474,7 @@
     },
     "allowReschedule": {
       "label": "Déplacements",
-      "hint": "Permettre à l'agent de déplacer un rendez-vous vérifié après vérification des disponibilités."
+      "hint": "Les appelants vérifiés peuvent déplacer leur rendez-vous."
     },
     "verification": {
       "label": "Vérification de l'appelant",
@@ -499,6 +493,9 @@
     }
   },
   "actions": {
+    "close": "Fermer",
+    "viewField": "Voir : {{field}}",
+    "view": "Voir",
     "add": "Ajouter",
     "save": "Enregistrer",
     "saveChanges": "Enregistrer les modifications",
@@ -540,6 +537,8 @@
     "description": "Créez d'abord un espace de travail, puis revenez ici pour configurer votre agent IA."
   },
   "hours": {
+    "view": "Voir",
+    "hint": "Vos horaires de la semaine et vos jours de fermeture.",
     "title": "Heures d'ouverture",
     "generated": "Nous avons rempli ces heures à partir de votre site web et de vos documents. Vérifiez-les.",
     "closed": "Fermé",
@@ -558,7 +557,7 @@
     "add": "Ajouter",
     "closures": {
       "title": "Fermetures",
-      "description": "Ajoutez les jours fériés et les autres périodes où vous êtes fermé. L'agent ne réserve pas de rendez-vous pendant ces périodes. Les heures suivent le fuseau {{timezone}}.",
+      "description": "Jours fériés et autres fermetures, selon le fuseau {{timezone}}.",
       "startsAt": "Fermeture {{number}} : fermé à partir du",
       "endsAt": "Fermeture {{number}} : fermé jusqu'au",
       "startTime": "Fermeture {{number}} : heure de début",
@@ -567,7 +566,6 @@
       "reasonPlaceholder": "Motif (facultatif)",
       "add": "Ajouter une fermeture",
       "remove": "Retirer la fermeture {{number}}",
-      "summary": "Fermetures : {{list}}",
       "order": "Indiquez un début et une fin plus tardive pour la fermeture en surbrillance.",
       "ended": "La fermeture en surbrillance se termine dans le passé. Modifiez ses dates ou retirez-la.",
       "far": "La fermeture en surbrillance se termine dans plus de deux ans. Modifiez ses dates.",

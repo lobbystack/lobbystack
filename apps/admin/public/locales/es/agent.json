@@ -99,7 +99,7 @@
         "tags": {
           "label": "Etiquetas",
           "placeholder": "Horario, ubicación",
-          "hint": "Opcional. Palabras clave separadas por comas para clasificar este conocimiento."
+          "hint": "Opcional. Sepárelas con comas."
         }
       }
     },
@@ -178,7 +178,7 @@
         },
         "price": {
           "label": "Precio",
-          "hint": "Opcional. El agente dice este precio tal cual; si deja el importe vacío, no se inventará uno.",
+          "hint": "Opcional. Su agente lo dice tal cual.",
           "placeholder": "0",
           "amount": "Precio",
           "lowest": "Precio mínimo",
@@ -207,7 +207,7 @@
         "tags": {
           "label": "Etiquetas",
           "placeholder": "Consulta, clientes nuevos",
-          "hint": "Opcional. Palabras clave separadas por comas para clasificar estos servicios."
+          "hint": "Opcional. Sepárelas con comas."
         }
       },
       "deleteTitle": "¿Eliminar el servicio?",
@@ -268,7 +268,7 @@
         "tags": {
           "label": "Etiquetas",
           "placeholder": "Transferencias, escalado",
-          "hint": "Opcional. Palabras clave separadas por comas para clasificar estas reglas."
+          "hint": "Opcional. Sepárelas con comas."
         },
         "channel": {
           "label": "Canal",
@@ -306,12 +306,6 @@
     "defaults": {
       "title": "Valores predeterminados"
     },
-    "profile": {
-      "label": "Perfil del negocio",
-      "empty": "Todavía no hay",
-      "view": "Ver",
-      "viewLabel": "Ver {{field}}"
-    },
     "bookingPolicy": {
       "label": "Política de reservas",
       "hint": "Instrucciones para ofrecer y confirmar citas."
@@ -330,16 +324,16 @@
     "greeting": {
       "label": "Saludo",
       "placeholder": "Hola, gracias por llamar…",
-      "hint": "La frase inicial que usa su agente al contestar una llamada o iniciar una conversación."
+      "hint": "Lo primero que dice su agente."
     },
     "defaultLocale": {
       "label": "Idioma predeterminado del cliente",
       "placeholder": "Seleccione un idioma predeterminado",
-      "hint": "Elija el idioma que su agente debe usar cuando no se conoce la preferencia de la persona que llama."
+      "hint": "El idioma en que empiezan las llamadas."
     },
     "teamLocale": {
       "label": "Idioma del equipo",
-      "hint": "El idioma en el que tu agente redacta mensajes, notas y solicitudes para tu equipo. A las personas que llaman se les sigue respondiendo en su idioma.",
+      "hint": "El idioma de las notas y los mensajes para su equipo.",
       "sameAsCaller": "Igual que el idioma de los clientes"
     },
     "voice": {
@@ -371,7 +365,7 @@
     },
     "timezone": {
       "label": "Zona horaria del negocio",
-      "hint": "Su agente usa esta zona horaria para su horario de atención y los horarios de citas que ofrece a los clientes.",
+      "hint": "Se usa para su horario y la hora de las citas.",
       "search": "Buscar zonas horarias...",
       "noResults": "No se encontraron zonas horarias.",
       "regions": {
@@ -389,14 +383,14 @@
     },
     "currency": {
       "label": "Moneda",
-      "hint": "La moneda de los precios de sus servicios.",
+      "hint": "La moneda en que se muestran sus precios.",
       "search": "Buscar moneda",
       "noResults": "No se encontraron monedas."
     },
     "transferNumber": {
       "label": "Número de transferencia predeterminado",
       "placeholder": "+1 555-123-4567",
-      "hint": "El número de teléfono que su agente debe usar al pasar una llamada a una persona.",
+      "hint": "Adonde su agente pasa a quien pide hablar con una persona.",
       "country": "País",
       "errors": {
         "invalid": "Introduzca un número de transferencia completo y válido antes de guardar.",
@@ -414,7 +408,7 @@
     "state": "{{mode}} · {{number}}",
     "mode": {
       "label": "Llamar primero a su equipo",
-      "hint": "Su teléfono suena primero. Pulse 1 para atender la llamada. Si no, responde el agente.",
+      "hint": "Su teléfono suena primero. Si no contesta, responde el agente.",
       "when": "Cuándo",
       "effect": {
         "never": "Su agente contesta todas las llamadas.",
@@ -480,7 +474,7 @@
     },
     "allowReschedule": {
       "label": "Reprogramación",
-      "hint": "Permita que el agente cambie una cita futura verificada después de comprobar la disponibilidad."
+      "hint": "Quien llama y está verificado puede cambiar su cita."
     },
     "verification": {
       "label": "Verificación de quien llama",
@@ -499,6 +493,9 @@
     }
   },
   "actions": {
+    "close": "Cerrar",
+    "viewField": "Ver {{field}}",
+    "view": "Ver",
     "add": "Añadir",
     "save": "Guardar",
     "saveChanges": "Guardar cambios",
@@ -540,6 +537,8 @@
     "description": "Primero cree un espacio de trabajo y luego vuelva aquí para configurar su agente con IA."
   },
   "hours": {
+    "view": "Ver",
+    "hint": "Su horario semanal y los días que cierra.",
     "title": "Horario de atención",
     "generated": "Completamos este horario a partir de su sitio web y sus documentos. Revíselo.",
     "closed": "Cerrado",
@@ -558,7 +557,7 @@
     "add": "Añadir",
     "closures": {
       "title": "Cierres",
-      "description": "Agregue los días festivos y otros períodos en que su negocio cierra. El agente no reserva citas durante esos períodos. Las horas están en la zona horaria {{timezone}}.",
+      "description": "Festivos y otros momentos en que cierra, en {{timezone}}.",
       "startsAt": "Cierre {{number}}: cerrado desde",
       "endsAt": "Cierre {{number}}: cerrado hasta",
       "startTime": "Cierre {{number}}: hora de inicio",
@@ -567,7 +566,6 @@
       "reasonPlaceholder": "Motivo (opcional)",
       "add": "Agregar cierre",
       "remove": "Quitar el cierre {{number}}",
-      "summary": "Cierres: {{list}}",
       "order": "Indique un inicio y un fin posterior para el cierre resaltado.",
       "ended": "El cierre resaltado termina en el pasado. Cambie sus fechas o quítelo.",
       "far": "El cierre resaltado termina en más de dos años. Cambie sus fechas.",

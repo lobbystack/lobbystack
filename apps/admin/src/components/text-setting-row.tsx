@@ -27,10 +27,12 @@ type TextSettingRowProps = {
   singleLine?: boolean;
   /** Whether an empty value can be saved, which clears the setting. */
   allowEmpty?: boolean;
+  /** For someone who can't change it: View opens the saved value without a field. */
+  readOnly?: boolean;
 };
 
 /** A setting row whose Edit button opens a dialog with one text field. */
-export function TextSettingRow({ allowEmpty = false, description, disabled, id, label, maxLength, onSave, placeholder, rows = 3, singleLine = false, value }: TextSettingRowProps) {
+export function TextSettingRow({ allowEmpty = false, description, disabled, id, label, maxLength, onSave, placeholder, readOnly = false, rows = 3, singleLine = false, value }: TextSettingRowProps) {
   const { t } = useTranslation("agent");
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
@@ -48,23 +50,27 @@ export function TextSettingRow({ allowEmpty = false, description, disabled, id, 
     <Item className={settingRowClassName} variant="default">
       <ItemContent>
         <ItemTitle>{label}</ItemTitle>
-        {/* The saved value, so the row shows what's set; the hint only until there is one. */}
-        {value || description ? <ItemDescription className={value ? "text-foreground/80" : undefined}>{value || description}</ItemDescription> : null}
+        {/* What the setting is; Edit opens the saved value. */}
+        {description ? <ItemDescription>{description}</ItemDescription> : null}
       </ItemContent>
       <ItemActions className="w-full justify-end self-center sm:w-auto">
-        <Button aria-label={t("agent:actions.editField", { field: label })} disabled={disabled} onClick={() => { setDraft(value); setOpen(true); }} size="sm" type="button" variant="outline">
-          {t("agent:actions.edit")}
+        <Button aria-label={t(readOnly ? "agent:actions.viewField" : "agent:actions.editField", { field: label })} disabled={disabled || (readOnly && !value)} onClick={() => { setDraft(value); setOpen(true); }} size="sm" type="button" variant="outline">
+          {t(readOnly ? "agent:actions.view" : "agent:actions.edit")}
         </Button>
       </ItemActions>
       <Dialog onOpenChange={(next) => { if (!next && !saving) setOpen(false); }} open={open}>
         <DialogContent size="sm" className="flex flex-col gap-4">
           <DialogHeader><DialogTitle>{label}</DialogTitle>{description ? <DialogDescription>{description}</DialogDescription> : null}</DialogHeader>
-          {singleLine ? <Input aria-label={label} {...field} /> : <Textarea aria-label={label} rows={rows} {...field} />}
+          {readOnly ? <p className="whitespace-pre-line break-words type-body">{value}</p> : singleLine ? <Input aria-label={label} {...field} /> : <Textarea aria-label={label} rows={rows} {...field} />}
           <DialogFooter>
-            <Button disabled={saving} onClick={() => setOpen(false)} type="button" variant="outline">{t("agent:actions.cancel")}</Button>
-            <Button disabled={!allowEmpty && !draft.trim()} loading={saving} loadingLabel={t("agent:actions.saving")} onClick={() => void save()} type="button">
-              {t("agent:actions.save")}
-            </Button>
+            {readOnly ? <Button onClick={() => setOpen(false)} type="button" variant="outline">{t("agent:actions.close")}</Button> : (
+              <>
+                <Button disabled={saving} onClick={() => setOpen(false)} type="button" variant="outline">{t("agent:actions.cancel")}</Button>
+                <Button disabled={!allowEmpty && !draft.trim()} loading={saving} loadingLabel={t("agent:actions.saving")} onClick={() => void save()} type="button">
+                  {t("agent:actions.save")}
+                </Button>
+              </>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>

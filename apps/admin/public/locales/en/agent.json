@@ -99,7 +99,7 @@
         "tags": {
           "label": "Tags",
           "placeholder": "Hours, location",
-          "hint": "Optional. Comma-separated keywords to help categorize this knowledge."
+          "hint": "Optional. Separate with commas."
         }
       }
     },
@@ -178,7 +178,7 @@
         },
         "price": {
           "label": "Price",
-          "hint": "Optional. The agent quotes this price exactly; leave the amount empty and it won't guess one.",
+          "hint": "Optional. Your agent quotes it exactly.",
           "placeholder": "0",
           "amount": "Price",
           "lowest": "Lowest price",
@@ -207,7 +207,7 @@
         "tags": {
           "label": "Tags",
           "placeholder": "Consultation, new clients",
-          "hint": "Optional. Comma-separated keywords to help categorize these services."
+          "hint": "Optional. Separate with commas."
         }
       },
       "deleteTitle": "Delete service?",
@@ -268,7 +268,7 @@
         "tags": {
           "label": "Tags",
           "placeholder": "Transfers, escalation",
-          "hint": "Optional. Comma-separated keywords to help categorize these rules."
+          "hint": "Optional. Separate with commas."
         },
         "channel": {
           "label": "Channel",
@@ -305,12 +305,6 @@
     "defaults": {
       "title": "Defaults"
     },
-    "profile": {
-      "label": "Business profile",
-      "empty": "None yet",
-      "view": "View",
-      "viewLabel": "View {{field}}"
-    },
     "bookingPolicy": {
       "label": "Booking policy",
       "hint": "Instructions for offering and confirming appointments."
@@ -329,16 +323,16 @@
     "greeting": {
       "label": "Greeting",
       "placeholder": "Hello, thank you for calling…",
-      "hint": "The opening line your agent uses when answering a call or starting a conversation."
+      "hint": "The first thing your agent says."
     },
     "defaultLocale": {
       "label": "Default customer language",
       "placeholder": "Select a default language",
-      "hint": "Choose the fallback language your agent should use when a caller's preference is unknown."
+      "hint": "The language calls start in."
     },
     "teamLocale": {
       "label": "Team language",
-      "hint": "The language your agent writes messages, notes and requests in for your team. Callers are still answered in their own language.",
+      "hint": "The language of notes and messages to your team.",
       "sameAsCaller": "Same as customer language"
     },
     "voice": {
@@ -370,7 +364,7 @@
     },
     "timezone": {
       "label": "Business timezone",
-      "hint": "Your agent uses this timezone for your opening hours and the appointment times it offers customers.",
+      "hint": "Used for your hours and appointment times.",
       "search": "Search time zones...",
       "noResults": "No time zones found.",
       "regions": {
@@ -388,14 +382,14 @@
     },
     "currency": {
       "label": "Currency",
-      "hint": "The currency your service prices are in.",
+      "hint": "The currency your prices are shown in.",
       "search": "Search currencies",
       "noResults": "No currencies found."
     },
     "transferNumber": {
       "label": "Default transfer number",
       "placeholder": "+1 555-123-4567",
-      "hint": "The phone number your agent should use when handing a caller off to a human.",
+      "hint": "Where your agent sends callers who ask for a person.",
       "country": "Country",
       "errors": {
         "invalid": "Enter a complete valid transfer number before saving.",
@@ -413,7 +407,7 @@
     "state": "{{mode}} · {{number}}",
     "mode": {
       "label": "Ring your team first",
-      "hint": "Your phone rings first. Press 1 to take the call. If you don't, the agent answers.",
+      "hint": "Your phone rings first. The agent answers if you don't.",
       "when": "When",
       "effect": {
         "never": "Your agent answers every call.",
@@ -479,7 +473,7 @@
     },
     "allowReschedule": {
       "label": "Rescheduling",
-      "hint": "Let the agent move a verified future appointment after availability is checked."
+      "hint": "Verified callers can move their appointment."
     },
     "verification": {
       "label": "Caller verification",
@@ -498,6 +492,9 @@
     }
   },
   "actions": {
+    "close": "Close",
+    "viewField": "View {{field}}",
+    "view": "View",
     "add": "Add",
     "save": "Save",
     "saveChanges": "Save changes",
@@ -539,6 +536,8 @@
     "description": "Create a workspace first, then return here to configure your AI agent."
   },
   "hours": {
+    "view": "View",
+    "hint": "Your weekly hours and the days you're closed.",
     "title": "Opening hours",
     "generated": "We filled these in from your website and documents. Check them.",
     "closed": "Closed",
@@ -557,7 +556,7 @@
     "add": "Add hours",
     "closures": {
       "title": "Closures",
-      "description": "Add holidays and other times you're closed. The agent won't book appointments during them. Times are in {{timezone}}.",
+      "description": "Holidays and other times you're closed, in {{timezone}}.",
       "startsAt": "Closure {{number}}: closed from",
       "endsAt": "Closure {{number}}: closed until",
       "startTime": "Closure {{number}}: start time",
@@ -566,7 +565,6 @@
       "reasonPlaceholder": "Reason (optional)",
       "add": "Add closure",
       "remove": "Remove closure {{number}}",
-      "summary": "Closures: {{list}}",
       "order": "Enter a start and a later end for the highlighted closure.",
       "ended": "The highlighted closure ends in the past. Change its dates or remove it.",
       "far": "The highlighted closure ends more than two years from now. Change its dates.",

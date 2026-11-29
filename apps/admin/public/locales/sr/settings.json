@@ -31,7 +31,7 @@
       "copy": "Kopiraj",
       "copied": "Kopirano",
       "copySnippet": "Kopiraj kod",
-      "hint": "Nalepite kod pre oznake </body> na svom sajtu. Čet se prikazuje na sajtovima koje ste naveli.",
+      "hint": "Nalepite ovo pre </body> na svom sajtu.",
       "done": "Gotovo"
     },
     "create": {
@@ -886,7 +886,7 @@
   },
   "hours": {
     "title": "Radno vreme",
-    "description": "Strukturisano radno vreme ima prednost nad dokumentima i pomaže agentu da pouzdano odgovara na pitanja o dostupnosti.",
+    "description": "Agent zakazuje i odgovara prema ovom radnom vremenu.",
     "save": "Sačuvaj radno vreme",
     "saving": "Čuvanje...",
     "leaveBlank": "Ostavite dan prazan da biste ga označili kao neradni.",
@@ -920,7 +920,7 @@
   },
   "phoneRouting": {
     "title": "Rutiranje brojeva telefona",
-    "description": "Povežite Twilio brojeve sa ovim radnim prostorom kako bi pozivi uživo i SMS poruke učitali odgovarajući snimak agenta.",
+    "description": "Izaberite koji agent odgovara na kom broju.",
     "managedNumber": "Upravljani broj",
     "selectNumber": "Izaberite broj",
     "addNewNumber": "Dodaj novi broj",

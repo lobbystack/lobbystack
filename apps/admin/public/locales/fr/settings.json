@@ -31,7 +31,7 @@
       "copy": "Copier",
       "copied": "Copié",
       "copySnippet": "Copier le code",
-      "hint": "Collez le code avant la balise </body> de votre site. Le clavardage apparaît sur les sites que vous avez indiqués.",
+      "hint": "Collez ce code avant </body> sur votre site.",
       "done": "Terminé"
     },
     "create": {
@@ -886,7 +886,7 @@
   },
   "hours": {
     "title": "Heures d'ouverture",
-    "description": "Les heures structurées font autorité sur les documents et aident l'agent à répondre correctement aux questions de disponibilité.",
+    "description": "Votre agent réserve et répond selon ces horaires.",
     "save": "Enregistrer les heures",
     "saving": "Enregistrement...",
     "leaveBlank": "Laissez une journée vide pour l'indiquer comme fermée.",
@@ -920,7 +920,7 @@
   },
   "phoneRouting": {
     "title": "Routage des numéros de téléphone",
-    "description": "Associez les numéros Twilio à cet espace de travail pour que les appels en direct et les SMS chargent le bon instantané d'agent.",
+    "description": "Choisissez l'agent qui répond à chaque numéro.",
     "managedNumber": "Numéro géré",
     "selectNumber": "Choisir un numéro",
     "addNewNumber": "Ajouter un numéro",

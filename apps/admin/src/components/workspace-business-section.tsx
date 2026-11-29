@@ -10,14 +10,11 @@ import { useTranslation } from "react-i18next";
 import { BusinessHoursSection } from "@/components/business-hours-section";
 import { useTelemetry } from "@/components/product-analytics";
 import { settingRowClassName } from "@/components/text-setting-row";
-import { Button } from "@/components/ui/button";
 import { Flag } from "@/components/flag";
 import { Combobox, ComboboxCollection, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxSearch, ComboboxItem, ComboboxLabel, ComboboxList, ComboboxTrigger, ComboboxValue } from "@/components/ui/combobox";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ProfileDescriptionSkeleton } from "@/components/loading-skeletons";
 import { Surface } from "@/components/ui/surface";
 import { useAgentSettingsQuery, useSaveWorkspace, type WorkspacePatch } from "@/hooks/use-agent-settings";
 import { availableTimeZones, groupTimeZones, isTimeZoneRegion, type TimeZoneOption } from "@/lib/time-zones";
@@ -29,7 +26,7 @@ type CurrencyOption = { id: string; label: string };
 // Matches SelectTrigger, so the searchable timezone picker looks like the selects beside it.
 const COMBOBOX_TRIGGER_CLASS = "flex h-9 w-full min-w-0 items-center justify-between gap-1.5 rounded-xl border border-input bg-input/30 px-3 py-2 text-base md:text-sm whitespace-nowrap transition-colors outline-none enabled:hover:bg-input/50 group-has-[[data-slot=field-label]:hover]/field:enabled:bg-input/50 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-56";
 
-/** The workspace's business details, which every agent shares: the business profile, languages, time zone, currency and opening hours. */
+/** The workspace's business details, which every agent shares: languages, time zone, currency and opening hours. */
 export function WorkspaceBusinessSection({ businessId, canManage, heading = true }: { businessId: string; canManage: boolean; /** Off on the page of the same name, whose header already says it. */ heading?: boolean }) {
   const { i18n, t } = useTranslation(["agent", "common", "settings"]);
   const telemetry = useTelemetry();
@@ -39,8 +36,6 @@ export function WorkspaceBusinessSection({ businessId, canManage, heading = true
   const configuration = query.data;
   const isLoadingConfiguration = !businessId || query.isLoading;
   const persistedProfile = configuration?.profile;
-  // AI writes the profile from the knowledge; the sign-up placeholder isn't one, so it shows as empty.
-  const businessProfile = persistedProfile && persistedProfile.summarySource !== "placeholder" ? persistedProfile.summary.trim() : "";
   const savedTimezone = configuration?.business?.timezone ?? "";
   // Built once the business's zone loads, so the server render and hydration agree.
   const timeZoneGroups = useMemo(() => savedTimezone ? groupTimeZones(availableTimeZones(savedTimezone), intlLocale(i18n.language)) : [], [savedTimezone, i18n.language]);
@@ -53,8 +48,6 @@ export function WorkspaceBusinessSection({ businessId, canManage, heading = true
     const names = new Intl.DisplayNames([intlLocale(i18n.language)], { type: "currency", fallback: "code" });
     return Intl.supportedValuesOf("currency").map((code) => ({ id: code, label: `${code} · ${names.of(code) ?? code}` }));
   }, [i18n.language]);
-
-  const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   const [defaultLocale, setDefaultLocale] = useState<RuntimeLocale>("en");
   const [isLocaleSaving, setIsLocaleSaving] = useState(false);
@@ -132,31 +125,6 @@ export function WorkspaceBusinessSection({ businessId, canManage, heading = true
       <section className="flex flex-col gap-3">
         {heading ? <h2 className="type-title">{t("agent:businessDetails.title")}</h2> : null}
         <Surface className="flex flex-col">
-          <Item className={settingRowClassName} variant="default">
-            <ItemContent>
-              <ItemTitle>{t("agent:fields.profile.label")}</ItemTitle>
-              {isLoadingConfiguration ? (
-                <ProfileDescriptionSkeleton label={t("agent:fields.profile.empty")} />
-              ) : (
-                <ItemDescription className="whitespace-pre-line">{businessProfile || t("agent:fields.profile.empty")}</ItemDescription>
-              )}
-            </ItemContent>
-            {businessProfile ? (
-              <ItemActions className="w-full justify-end self-center sm:w-auto">
-                <Button aria-label={t("agent:fields.profile.viewLabel", { field: t("agent:fields.profile.label") })} onClick={() => setIsProfileOpen(true)} size="sm" type="button" variant="outline">
-                  {t("agent:fields.profile.view")}
-                </Button>
-              </ItemActions>
-            ) : null}
-            <Dialog onOpenChange={setIsProfileOpen} open={isProfileOpen}>
-              {/* As the services dialog does: the header stays, and a long profile scrolls under it. */}
-              <DialogContent className="max-h-[calc(100svh-2rem)] grid-rows-[auto_minmax(0,1fr)]">
-                <DialogHeader><DialogTitle>{t("agent:fields.profile.label")}</DialogTitle></DialogHeader>
-                <div className="-m-1 min-h-0 overflow-y-auto p-1"><p className="whitespace-pre-line type-body">{businessProfile}</p></div>
-              </DialogContent>
-            </Dialog>
-          </Item>
-
           <Item className={settingRowClassName} variant="default">
             <ItemContent>
               <ItemTitle>{t("agent:fields.defaultLocale.label")}</ItemTitle>

@@ -12,7 +12,6 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { TimePicker } from "@/components/ui/time-picker";
 import { useTimeFormatPreference } from "@/components/appearance-provider";
@@ -88,19 +87,6 @@ export function windowsForSave(days: Window[][]): { ok: true; hours: HoursWindow
   return { ok: true, hours };
 }
 
-/** "Mon–Thu 09:00–17:00, Fri 09:00–16:00": open days, consecutive days with the same hours grouped. */
-export function summarizeHours(days: Window[][], shortDayNames: string[]): string {
-  const key = (dayOfWeek: number) => (days[dayOfWeek] ?? []).map((window) => `${window.open}–${window.close}`).join(", ");
-  const groups: Array<{ first: number; last: number; hours: string }> = [];
-  for (const dayOfWeek of DAY_ORDER) {
-    const hours = key(dayOfWeek);
-    const previous = groups.at(-1);
-    if (previous && previous.hours === hours && DAY_ORDER.indexOf(previous.last) === DAY_ORDER.indexOf(dayOfWeek) - 1) previous.last = dayOfWeek;
-    else groups.push({ first: dayOfWeek, last: dayOfWeek, hours });
-  }
-  return groups.filter((group) => group.hours).map((group) => `${shortDayNames[group.first]}${group.first === group.last ? "" : `–${shortDayNames[group.last]}`} ${group.hours}`).join(", ");
-}
-
 /** The time now in the business's timezone, in a datetime-local input's format. */
 function localNow(timezone: string): string {
   const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: timezone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date()).map((part) => [part.type, part.value]));
@@ -125,7 +111,7 @@ export function closuresForSave(closures: Closure[], now: string): { ok: true } 
 
 /** `bookingMode` overrides the saved mode, so the row reacts as soon as the booking setting above it changes. */
 export function BusinessHoursSection({ businessId, canManage, bookingMode }: { businessId: string; canManage: boolean; bookingMode?: BusinessHoursState["bookingMode"] }) {
-  const { i18n, t } = useTranslation("agent");
+  const { t } = useTranslation("agent");
   const telemetry = useTelemetry();
   const queryClient = useQueryClient();
   const query = useBusinessHours(businessId);
@@ -142,10 +128,7 @@ export function BusinessHoursSection({ businessId, canManage, bookingMode }: { b
     if (canManage && window.location.hash === "#opening-hours") setEditing(true);
   }, [canManage]);
   useEffect(() => { if (state) { setDays(toDays(state.hours)); setClosures(state.closures); } }, [state]);
-  const [dayNames, shortDayNames] = useDayNames();
-  // Local times read as UTC, so the format shows them as entered.
-  const closureFormat = useMemo(() => new Intl.DateTimeFormat(intlLocale(i18n.language), { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }), [i18n.language]);
-  const describeClosure = (closure: Closure) => `${closureFormat.formatRange(new Date(`${closure.startsAt}:00Z`), new Date(`${closure.endsAt}:00Z`))}${closure.reason ? ` (${closure.reason})` : ""}`;
+  const [dayNames] = useDayNames();
   const loading = !businessId || query.isLoading;
   // Instant booking offers nothing without hours, so say so here instead of in a second banner.
   const needsHours = needsHoursForBooking(state && bookingMode ? { ...state, bookingMode } : state);
@@ -200,7 +183,6 @@ export function BusinessHoursSection({ businessId, canManage, bookingMode }: { b
   }
 
   const note = state?.hoursSource === "generated" ? t("hours.generated") : null;
-  const savedDays = useMemo(() => toDays(state?.hours ?? []), [state]);
   function close() {
     setEditing(false);
     setError(null);
@@ -212,12 +194,13 @@ export function BusinessHoursSection({ businessId, canManage, bookingMode }: { b
       <Item className="scroll-mt-6 rounded-none border-x-0 border-t-0 border-b border-border last:border-b-0" id="opening-hours" variant="default">
         <ItemContent>
           <ItemTitle>{t("hours.title")}</ItemTitle>
-          {loading ? <Skeleton className="h-5 w-64" /> : <ItemDescription data-testid="hours-summary">{summarizeHours(savedDays, shortDayNames) || t(needsHours ? "hours.neededForBooking" : "hours.notSet")}</ItemDescription>}
-          {state?.closures.length ? <ItemDescription data-testid="closures-summary">{t("hours.closures.summary", { list: state.closures.map(describeClosure).join("; ") })}</ItemDescription> : null}
+          <ItemDescription>{t("hours.hint")}</ItemDescription>
+          {/* The hours and closures open with Edit, or View for someone who can't change them. */}
+          {state && state.hours.length === 0 ? <ItemDescription data-testid="hours-status">{t(needsHours ? "hours.neededForBooking" : "hours.notSet")}</ItemDescription> : null}
           {note ? <ItemDescription data-testid="hours-note">{note}</ItemDescription> : null}
         </ItemContent>
         <ItemActions>
-          <Button disabled={!canManage || loading} onClick={() => setEditing(true)} size="sm" type="button" variant={needsHours ? "default" : "outline"}>{t(needsHours ? "hours.add" : "hours.edit")}</Button>
+          <Button disabled={loading} onClick={() => setEditing(true)} size="sm" type="button" variant={needsHours && canManage ? "default" : "outline"}>{t(!canManage ? "hours.view" : needsHours ? "hours.add" : "hours.edit")}</Button>
         </ItemActions>
       </Item>
       <Dialog onOpenChange={(open) => { if (!open && !saving) close(); }} open={editing}>

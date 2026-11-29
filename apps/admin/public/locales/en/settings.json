@@ -31,7 +31,7 @@
       "copy": "Copy",
       "copied": "Copied",
       "copySnippet": "Copy code",
-      "hint": "Paste the code before the closing </body> tag on your website. The chat appears on the websites you listed.",
+      "hint": "Paste this before </body> on your website.",
       "done": "Done"
     },
     "create": {
@@ -878,7 +878,7 @@
   },
   "hours": {
     "title": "Opening Hours",
-    "description": "Structured hours stay authoritative over documents and help the agent answer availability questions reliably.",
+    "description": "Your agent books and answers from these hours.",
     "save": "Save hours",
     "saving": "Saving...",
     "leaveBlank": "Leave a day blank to mark it closed.",
@@ -912,7 +912,7 @@
   },
   "phoneRouting": {
     "title": "Phone Number Routing",
-    "description": "Map Twilio numbers to this workspace so live calls and SMS load the correct agent snapshot.",
+    "description": "Choose which agent answers each number.",
     "managedNumber": "Managed number",
     "selectNumber": "Select a number",
     "addNewNumber": "Add new number",

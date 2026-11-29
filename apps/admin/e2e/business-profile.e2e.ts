@@ -9,8 +9,8 @@ import onboarding from "../public/locales/en/onboarding.json" with { type: "json
 
 import { completeSignupEmailVerification, isolateAuthRateLimit } from "./fixtures/email-verification";
 
-// AI writes the business profile from the knowledge, so Business details only
-// shows it: no edit control, and the API that saves the page refuses one.
+// AI writes the business profile from the knowledge. Business details doesn't
+// show it, and the API that saves the page refuses one.
 
 const password = "Business-Profile-Password-123!";
 const prefix = "business-profile";
@@ -30,7 +30,7 @@ async function removeFixtures(database: ReturnType<typeof migrator>, email: stri
   await database.db.execute(sql`delete from public.users where email = ${email}`);
 }
 
-test("Business details shows the business profile read-only", async ({ page, baseURL }, testInfo) => {
+test("Business details leaves the business profile out and the API refuses one", async ({ page, baseURL }, testInfo) => {
   test.setTimeout(120_000);
   const database = migrator();
   const email = `${prefix}-${randomUUID()}@example.invalid`;
@@ -54,22 +54,11 @@ test("Business details shows the business profile read-only", async ({ page, bas
     await page.waitForLoadState("networkidle");
     await database.db.update(businesses).set({ onboardingStage: "complete" }).where(eq(businesses.id, businessId));
 
-    // A new business has only the sign-up placeholder, which isn't a profile.
-    await page.goto("/business");
-    await expect(page.getByText(agent.fields.profile.label, { exact: true })).toBeVisible();
-    await expect(page.getByText(agent.fields.profile.empty, { exact: true })).toBeVisible();
-    await expect(page.getByText(/uses LobbyStack/)).toHaveCount(0);
-
-    // Once the worker has written one, the page shows it and nothing edits it.
+    // Once the worker has written a profile, the page still doesn't show it.
     await database.db.update(businesses).set({ summary: PROFILE, summarySource: "generated" }).where(eq(businesses.id, businessId));
-    await page.reload();
-    await expect(page.getByText(/Harbor Dental is a family dental clinic in Toronto\./).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: agent.actions.editField.replace("{{field}}", agent.fields.profile.label), exact: true })).toHaveCount(0);
-    await page.getByRole("button", { name: agent.fields.profile.viewLabel.replace("{{field}}", agent.fields.profile.label), exact: true }).click();
-    const dialog = page.getByRole("dialog");
-    await expect(dialog.getByText(/A cleaning costs \$120\./)).toBeVisible();
-    await expect(dialog.getByRole("textbox")).toHaveCount(0);
-    await page.keyboard.press("Escape");
+    await page.goto("/business");
+    await expect(page.getByText(agent.fields.timezone.label, { exact: true })).toBeVisible();
+    await expect(page.getByText(/Harbor Dental is a family dental clinic in Toronto\./)).toHaveCount(0);
 
     // The API behind the page refuses a profile, and the saved one stays.
     const response = await page.request.patch(`${baseURL}/api/agent?businessId=${businessId}`, { data: { summary: "Written by hand." }, headers: { Origin: baseURL!, "Sec-Fetch-Site": "same-origin" } });

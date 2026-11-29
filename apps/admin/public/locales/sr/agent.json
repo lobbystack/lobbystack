@@ -99,7 +99,7 @@
         "tags": {
           "label": "Oznake",
           "placeholder": "Radno vreme, lokacija",
-          "hint": "Opciono. Ključne reči odvojene zarezima koje pomažu da se ovo znanje razvrsta."
+          "hint": "Opciono. Odvojite ih zarezima."
         }
       }
     },
@@ -178,7 +178,7 @@
         },
         "price": {
           "label": "Cena",
-          "hint": "Opciono. Agent navodi tačno ovu cenu; ako iznos ostavite prazan, neće ga izmišljati.",
+          "hint": "Opciono. Agent ga navodi tačno.",
           "placeholder": "0",
           "amount": "Cena",
           "lowest": "Najniža cena",
@@ -207,7 +207,7 @@
         "tags": {
           "label": "Oznake",
           "placeholder": "Konsultacije, novi klijenti",
-          "hint": "Opciono. Ključne reči odvojene zarezima koje pomažu da se ove usluge razvrstaju."
+          "hint": "Opciono. Odvojite ih zarezima."
         }
       },
       "deleteTitle": "Obrisati uslugu?",
@@ -268,7 +268,7 @@
         "tags": {
           "label": "Oznake",
           "placeholder": "Preusmeravanja, eskalacija",
-          "hint": "Opciono. Ključne reči odvojene zarezima koje pomažu da se ova pravila razvrstaju."
+          "hint": "Opciono. Odvojite ih zarezima."
         },
         "channel": {
           "label": "Kanal",
@@ -306,12 +306,6 @@
     "defaults": {
       "title": "Podrazumevano"
     },
-    "profile": {
-      "label": "Profil firme",
-      "empty": "Još nema",
-      "view": "Prikaži",
-      "viewLabel": "Prikaži: {{field}}"
-    },
     "bookingPolicy": {
       "label": "Pravila zakazivanja",
       "hint": "Uputstva za nuđenje i potvrđivanje termina."
@@ -330,16 +324,16 @@
     "greeting": {
       "label": "Pozdrav",
       "placeholder": "Dobar dan, hvala što ste nas pozvali…",
-      "hint": "Prva rečenica koju agent izgovori kada se javi na poziv ili započne razgovor."
+      "hint": "Prvo što vaš agent kaže."
     },
     "defaultLocale": {
       "label": "Podrazumevani jezik za klijente",
       "placeholder": "Izaberite podrazumevani jezik",
-      "hint": "Izaberite jezik koji agent koristi kada ne znamo koji jezik pozivalac želi."
+      "hint": "Jezik na kom pozivi počinju."
     },
     "teamLocale": {
       "label": "Jezik tima",
-      "hint": "Jezik na kom agent piše poruke, napomene i zahteve za vaš tim. Pozivaoci i dalje dobijaju odgovor na svom jeziku.",
+      "hint": "Jezik beleški i poruka za vaš tim.",
       "sameAsCaller": "Isto kao jezik klijenata"
     },
     "voice": {
@@ -371,7 +365,7 @@
     },
     "timezone": {
       "label": "Vremenska zona firme",
-      "hint": "Agent koristi ovu vremensku zonu za radno vreme i termine koje nudi klijentima.",
+      "hint": "Koristi se za radno vreme i vreme termina.",
       "search": "Pretraži vremenske zone...",
       "noResults": "Nije pronađena nijedna vremenska zona.",
       "regions": {
@@ -389,14 +383,14 @@
     },
     "currency": {
       "label": "Valuta",
-      "hint": "Valuta u kojoj su cene Vaših usluga.",
+      "hint": "Valuta u kojoj se prikazuju vaše cene.",
       "search": "Pretražite valute",
       "noResults": "Nema pronađenih valuta."
     },
     "transferNumber": {
       "label": "Podrazumevani broj za preusmeravanje",
       "placeholder": "+1 555-123-4567",
-      "hint": "Broj telefona na koji agent preusmerava pozivaoca kada treba da razgovara sa osobom.",
+      "hint": "Kuda agent prebacuje pozivaoce koji traže osobu.",
       "country": "Država",
       "errors": {
         "invalid": "Pre čuvanja unesite potpun i ispravan broj za preusmeravanje.",
@@ -414,7 +408,7 @@
     "state": "{{mode}} · {{number}}",
     "mode": {
       "label": "Prvo pozovi tim",
-      "hint": "Vaš telefon zvoni prvi. Pritisnite 1 da preuzmete poziv. Ako to ne uradite, javlja se agent.",
+      "hint": "Prvo zvoni vaš telefon. Ako se ne javite, javlja se agent.",
       "when": "Kada",
       "effect": {
         "never": "Vaš agent se javlja na sve pozive.",
@@ -480,7 +474,7 @@
     },
     "allowReschedule": {
       "label": "Pomeranje",
-      "hint": "Agent može da pomeri potvrđen budući termin nakon provere slobodnih termina."
+      "hint": "Provereni pozivaoci mogu da pomere svoj termin."
     },
     "verification": {
       "label": "Provera pozivaoca",
@@ -499,6 +493,9 @@
     }
   },
   "actions": {
+    "close": "Zatvori",
+    "viewField": "Prikaži: {{field}}",
+    "view": "Prikaži",
     "add": "Dodaj",
     "save": "Sačuvaj",
     "saveChanges": "Sačuvaj izmene",
@@ -540,6 +537,8 @@
     "description": "Prvo napravite radni prostor, pa se vratite ovde da podesite AI agenta."
   },
   "hours": {
+    "view": "Prikaži",
+    "hint": "Vaše nedeljno radno vreme i dani kada ne radite.",
     "title": "Radno vreme",
     "generated": "Popunili smo radno vreme na osnovu Vašeg veb-sajta i dokumenata. Proverite ga.",
     "closed": "Zatvoreno",
@@ -558,7 +557,7 @@
     "add": "Dodaj",
     "closures": {
       "title": "Neradni periodi",
-      "description": "Dodajte praznike i druge periode kada ne radite. Agent tada ne zakazuje termine. Vreme je prema vremenskoj zoni {{timezone}}.",
+      "description": "Praznici i drugi periodi kada ne radite, po zoni {{timezone}}.",
       "startsAt": "Neradni period {{number}}: zatvoreno od",
       "endsAt": "Neradni period {{number}}: zatvoreno do",
       "startTime": "Neradni period {{number}}: vreme početka",
@@ -567,7 +566,6 @@
       "reasonPlaceholder": "Razlog (opciono)",
       "add": "Dodaj neradni period",
       "remove": "Ukloni neradni period {{number}}",
-      "summary": "Neradni periodi: {{list}}",
       "order": "Unesite početak i kasniji kraj za označeni neradni period.",
       "ended": "Označeni neradni period se završava u prošlosti. Izmenite datume ili ga uklonite.",
       "far": "Označeni neradni period se završava za više od dve godine. Izmenite datume.",
