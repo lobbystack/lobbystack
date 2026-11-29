@@ -218,7 +218,7 @@ export async function retryKnowledgeDocument(context: DomainContext, input: { us
   await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
     const [crawl] = await tx.select({ pageLimit: websiteIngestionJobs.pageLimit }).from(websiteIngestionJobs).where(and(eq(websiteIngestionJobs.businessId, input.businessId), eq(websiteIngestionJobs.rootDocumentId, input.documentId))).limit(1);
-    if (!(await retryKnowledgeDocumentInTransaction(tx, { ...input, crawlLimit: crawl?.pageLimit ?? undefined }))) throw new Error("Knowledge document not found.");
+    if (!(await retryKnowledgeDocumentInTransaction(tx, { ...input, crawlLimit: crawl?.pageLimit ?? undefined }))) throw Object.assign(new Error("Knowledge document not found."), { status: 404 });
   });
 }
 
@@ -300,7 +300,7 @@ export async function getKnowledgeDocumentContent(context: DomainContext, input:
 export async function deleteKnowledgeDocument(context: DomainContext, input: { userId: string; businessId: string; documentId: string }): Promise<void> {
   await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
-    if (!await deleteKnowledgeDocumentInTransaction(tx, input)) throw new Error("Knowledge document not found.");
+    if (!await deleteKnowledgeDocumentInTransaction(tx, input)) throw Object.assign(new Error("Knowledge document not found."), { status: 404 });
   });
 }
 
@@ -428,7 +428,7 @@ export async function updateKnowledgeSnippet(
 ): Promise<void> {
   await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
-    if (!await updateKnowledgeSnippetInTransaction(tx, input)) throw new Error("Knowledge snippet not found.");
+    if (!await updateKnowledgeSnippetInTransaction(tx, input)) throw Object.assign(new Error("Knowledge snippet not found."), { status: 404 });
   });
 }
 
@@ -447,7 +447,7 @@ export async function updateKnowledgeSnippetInTransaction(
 export async function deleteKnowledgeSnippet(context: DomainContext, input: { userId: string; businessId: string; snippetId: string }): Promise<void> {
   await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
-    if (!await deleteKnowledgeSnippetInTransaction(tx, input)) throw new Error("Knowledge snippet not found.");
+    if (!await deleteKnowledgeSnippetInTransaction(tx, input)) throw Object.assign(new Error("Knowledge snippet not found."), { status: 404 });
   });
 }
 

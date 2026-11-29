@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { agents, businessMemberships, businessNotifications, businesses, createDatabaseClient, withBusinessTransaction, knowledgeDocuments, users, websiteIngestionJobs, type Database, type DatabaseTransaction } from "@lobbystack/db";
+import { agentRules, agents, businessMemberships, businessNotifications, businesses, createDatabaseClient, withBusinessTransaction, knowledgeDocuments, knowledgeSnippets, users, websiteIngestionJobs, type Database, type DatabaseTransaction } from "@lobbystack/db";
 
-import { deleteKnowledgeDocumentInTransaction, deleteWebsiteKnowledge, markKnowledgeDocumentFailed, postWebsiteImportFinishedInTransaction, postWebsiteRefreshedInTransaction } from "./knowledge";
+import { createAgentRule } from "./rules";
+import { deleteKnowledgeDocument, deleteKnowledgeDocumentInTransaction, deleteKnowledgeSnippet, deleteWebsiteKnowledge, updateKnowledgeSnippet, markKnowledgeDocumentFailed, postWebsiteImportFinishedInTransaction, postWebsiteRefreshedInTransaction } from "./knowledge";
 
 // Explicit opt-in only; never fall back to DATABASE_URL or load an env file.
 const testUrl = process.env.LOBBYSTACK_RELIABILITY_TEST_DATABASE_URL;
@@ -58,6 +59,33 @@ describe.skipIf(!client)("deleteWebsiteKnowledge", () => {
       expect(ownCrawl).toBeDefined();
 
       await expect(deleteWebsiteKnowledge({ db }, { userId, businessId, documentId: pricing.id })).rejects.toMatchObject({ status: 404 });
+    });
+  });
+});
+
+describe.skipIf(!client)("another business's records", () => {
+  it("answers 404 for a document, snippet or agent the business doesn't have, and leaves the other business's alone", async () => {
+    await rollbackTest(async (tx) => {
+      const [own, other] = [randomUUID(), randomUUID()];
+      const userId = randomUUID();
+      await tx.insert(businesses).values([own, other].map((id) => ({ id, slug: id, name: "Studio", timezone: "UTC", businessType: "test", telemetryEnabled: false })));
+      await tx.insert(users).values({ id: userId, email: `${userId}@example.invalid`, normalizedEmail: `${userId}@example.invalid` });
+      await tx.insert(businessMemberships).values({ businessId: own, userId, role: "business_owner" });
+      const [document] = await tx.insert(knowledgeDocuments).values({ businessId: other, sourceType: "manual", title: "Hours", status: "indexed" }).returning({ id: knowledgeDocuments.id });
+      const [snippet] = await tx.insert(knowledgeSnippets).values({ businessId: other, title: "Parking", content: "Behind the building." }).returning({ id: knowledgeSnippets.id });
+      const [agent] = await tx.insert(agents).values({ businessId: other, isDefault: true, greeting: "Hi", tone: "warm", bookingPolicy: "Book", transferMode: "never" }).returning({ id: agents.id });
+
+      const db = tx as unknown as Database;
+      const asOwn = { userId, businessId: own };
+      await expect(deleteKnowledgeDocument({ db }, { ...asOwn, documentId: document!.id })).rejects.toMatchObject({ status: 404 });
+      await expect(updateKnowledgeSnippet({ db }, { ...asOwn, snippetId: snippet!.id, content: "Taken." })).rejects.toMatchObject({ status: 404 });
+      await expect(deleteKnowledgeSnippet({ db }, { ...asOwn, snippetId: snippet!.id })).rejects.toMatchObject({ status: 404 });
+      await expect(createAgentRule({ db }, { ...asOwn, agentId: agent!.id, title: "Hours", content: "We close at five." })).rejects.toMatchObject({ status: 404 });
+      await expect(createAgentRule({ db }, { ...asOwn, agentId: randomUUID(), title: "Hours", content: "We close at five." })).rejects.toMatchObject({ status: 404 });
+
+      expect(await tx.select({ id: knowledgeDocuments.id }).from(knowledgeDocuments).where(eq(knowledgeDocuments.id, document!.id))).toHaveLength(1);
+      expect(await tx.select({ content: knowledgeSnippets.content }).from(knowledgeSnippets).where(eq(knowledgeSnippets.id, snippet!.id))).toEqual([{ content: "Behind the building." }]);
+      expect(await tx.select({ id: agentRules.id }).from(agentRules).where(eq(agentRules.agentId, agent!.id))).toEqual([]);
     });
   });
 });
