@@ -147,21 +147,27 @@ const isReason = (value: unknown): value is NoOpeningsReason => typeof value ===
 const OFFERINGS_QUERY = "What does the business do and offer: services, products and prices";
 
 /**
- * How the searchKnowledge in the model's last step went, if it made one:
- * "empty" saved the question already, and "failed" says nothing about what the
- * business's knowledge covers.
+ * How the latest searchKnowledge since the person's last message went, if the
+ * model made one: "empty" saved the question already, and "failed" says
+ * nothing about what the business's knowledge covers. Other tools in between
+ * don't change which question the save is about.
  */
-function lastSearch(messages: readonly ModelMessage[]): "empty" | "failed" | undefined {
-  const last = messages.at(-1);
-  if (last?.role !== "tool") return undefined;
-  let result: "empty" | "failed" | undefined;
-  for (const part of last.content) {
-    if (part.type !== "tool-result" || part.toolName !== "searchKnowledge") continue;
-    const outcome = part.output.type === "json" ? (part.output.value as { outcome?: unknown } | null)?.outcome : "unavailable";
-    if (outcome === "unavailable") return "failed";
-    if (outcome === "empty") result = "empty";
+function latestSearch(messages: readonly ModelMessage[]): "empty" | "failed" | "found" | undefined {
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    const message = messages[index]!;
+    if (message.role === "user") return undefined;
+    if (message.role !== "tool") continue;
+    let result: "empty" | "failed" | "found" | undefined;
+    for (const part of message.content) {
+      if (part.type !== "tool-result" || part.toolName !== "searchKnowledge") continue;
+      const outcome = part.output.type === "json" ? (part.output.value as { outcome?: unknown } | null)?.outcome : "unavailable";
+      if (outcome === "unavailable") return "failed";
+      if (outcome === "empty") result = "empty";
+      else result ??= "found";
+    }
+    if (result) return result;
   }
-  return result;
+  return undefined;
 }
 
 export function createAgentTools(context: AgentToolContext): ToolSet {
@@ -277,7 +283,7 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
       description: `Put the caller's question on the business's list of unanswered questions, so the team can add the answer. Use it whenever you'd have to say you don't have the information: your tools and the business facts don't answer a question about the business. Not for requests outside the business, and not when a tool failed. ${voice ? "Its result is passed on for you, so don't write a reply." : "Then tell the person you don't have that information."}`,
       inputSchema: z.object({ question: z.string().describe(`The question, self-contained and short, as the caller would ask it. ${forTeam}`) }),
       execute: async ({ question }, { messages }) => {
-        const search = lastSearch(messages);
+        const search = latestSearch(messages);
         if (search === "failed") return { ok: false as const, reason: "Not saved: the search failed, so it isn't known whether the business's information answers this. Say you can't check that right now." };
         // A search that found nothing saved the question already, in its own words.
         if (search !== "empty") recordKnowledgeMiss(question);

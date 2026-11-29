@@ -579,6 +579,18 @@ describe("unanswered questions", () => {
       expect(recordUnansweredQuestion).not.toHaveBeenCalled();
     });
 
+    it("goes by the latest search, with other tools in between", async () => {
+      const hours = { role: "tool", content: [{ type: "tool-result", toolCallId: "hours", toolName: "getBusinessHours", output: { type: "json", value: { openNow: true } } }] };
+      const asked = { role: "user", content: "Which license is it under?" };
+      await save({ channel: "web_chat", conversationId: "chat_1" }, [asked, searchResult("empty"), hours]);
+      expect(recordUnansweredQuestion).not.toHaveBeenCalled();
+      await save({ channel: "web_chat", conversationId: "chat_1" }, [asked, searchResult("empty"), searchResult("found"), hours]);
+      expect(recordUnansweredQuestion).toHaveBeenCalledOnce();
+      // A search for an earlier message was about another question.
+      await save({ channel: "web_chat", conversationId: "chat_1" }, [{ role: "user", content: "Do you have parking?" }, searchResult("empty"), asked, hours]);
+      expect(recordUnansweredQuestion).toHaveBeenCalledOnce();
+    });
+
     // A failed search says nothing about what the business's knowledge covers.
     it("saves nothing right after a search that failed, and says why", async () => {
       await expect(save({ channel: "web_voice", callId: "call_web", callControl }, [searchResult("unavailable")])).resolves.toMatchObject({ ok: false, reason: expect.stringContaining("the search failed") });
