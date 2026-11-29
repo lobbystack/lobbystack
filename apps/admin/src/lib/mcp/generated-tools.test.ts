@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 
 import { apiOperations, type ApiOperationId } from "@lobbystack/shared";
 
@@ -16,6 +17,17 @@ describe("MCP tools from the operation registry", () => {
     // An opt-out names an operation that really has no tool.
     expect(operationIds.filter((id) => covered.has(id) && id in mcpToolOptOuts)).toEqual([]);
     for (const id of Object.keys(mcpToolOptOuts)) expect(operationIds).toContain(id);
+  });
+
+  // A client shows each parameter's description to the model choosing values; an undescribed one leaves it guessing.
+  it("describes every input property of every generated tool", () => {
+    const undescribed: string[] = [];
+    const handWritten = new Set(handWrittenMcpTools.map((tool) => tool.name));
+    for (const tool of mcpTools.filter((candidate) => !handWritten.has(candidate.name))) {
+      const schema = z.toJSONSchema(tool.inputSchema, { io: "input" }) as { properties?: Record<string, { description?: string }> };
+      for (const [name, property] of Object.entries(schema.properties ?? {})) if (!property.description?.trim()) undescribed.push(`${tool.name}.${name}`);
+    }
+    expect(undescribed).toEqual([]);
   });
 
   it("keeps the names MCP clients already use", () => {

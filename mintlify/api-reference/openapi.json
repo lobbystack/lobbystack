@@ -17586,7 +17586,8 @@
           "name": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 160
+            "maxLength": 160,
+            "description": "The service's name, as callers would ask for it."
           },
           "slug": {
             "description": "Made from the name when left out, keeping only its Latin letters and digits, so a name without any needs a slug. One another service already uses is a 409.",
@@ -17596,6 +17597,7 @@
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "description": {
+            "description": "What the receptionist tells callers who ask about it.",
             "type": "string",
             "minLength": 1,
             "maxLength": 2000
@@ -17631,6 +17633,7 @@
         "type": "object",
         "properties": {
           "name": {
+            "description": "The service's name, as callers would ask for it.",
             "type": "string",
             "minLength": 1,
             "maxLength": 160
@@ -17656,6 +17659,7 @@
             ]
           },
           "duration_minutes": {
+            "description": "How long an appointment for it lasts, from 1 minute to 24 hours.",
             "type": "integer",
             "minimum": 1,
             "maximum": 1440
@@ -19227,6 +19231,7 @@
         "type": "object",
         "properties": {
           "label": {
+            "description": "A name for the key, for your team, such as the website it's for.",
             "type": "string",
             "minLength": 1,
             "maxLength": 120
@@ -19717,6 +19722,7 @@
         "type": "object",
         "properties": {
           "email_enabled": {
+            "description": "false: no alert emails at all, whatever events says.",
             "type": "boolean"
           },
           "sms_enabled": {
@@ -21577,11 +21583,13 @@
         "type": "object",
         "properties": {
           "greeting": {
+            "description": "What the receptionist says when it answers.",
             "type": "string",
             "minLength": 1,
             "maxLength": 2000
           },
           "tone": {
+            "description": "How it speaks, such as professional or warm.",
             "type": "string",
             "minLength": 1,
             "maxLength": 2000
@@ -21598,6 +21606,7 @@
             "const": true
           },
           "booking_policy": {
+            "description": "Rules it follows when it books.",
             "type": "string",
             "minLength": 1,
             "maxLength": 2000
@@ -21642,6 +21651,7 @@
             ]
           },
           "transfer_mode": {
+            "description": "When it puts a caller through to transfer_number: never, always, on_request, on_urgent or during_business_hours.",
             "type": "string",
             "enum": [
               "never",
@@ -21665,6 +21675,7 @@
             ]
           },
           "booking_mode": {
+            "description": "instant: appointments are booked directly. request: the receptionist takes a request and the team confirms it. off: no booking.",
             "type": "string",
             "enum": [
               "off",
@@ -21723,6 +21734,7 @@
             ]
           },
           "staff_first_ring_seconds": {
+            "description": "How long the staff phone rings before the receptionist answers: 10, 15, 20, 30, 45 or 60.",
             "anyOf": [
               {
                 "type": "number",
@@ -21877,7 +21889,8 @@
           "title": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 160
+            "maxLength": 160,
+            "description": "A short name for the rule, for your team."
           },
           "content": {
             "type": "string",
@@ -21917,6 +21930,7 @@
         "type": "object",
         "properties": {
           "title": {
+            "description": "A short name for the rule, for your team.",
             "type": "string",
             "minLength": 1,
             "maxLength": 160
@@ -22130,6 +22144,7 @@
             }
           },
           "priority": {
+            "description": "From -100 to 100. Entries with higher numbers come first when the receptionist picks the entries it keeps ready on every call.",
             "type": "integer",
             "minimum": -100,
             "maximum": 100
@@ -22579,7 +22594,8 @@
         "properties": {
           "type": {
             "type": "string",
-            "const": "website"
+            "const": "website",
+            "description": "Always website: the only kind of source added by address."
           },
           "url": {
             "type": "string",
