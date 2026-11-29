@@ -1213,6 +1213,31 @@ export const knowledgeDocuments = pgTable(
   (table) => [foreignKey({ name: "knowledge_documents_agent_fk", columns: [table.businessId, table.agentId], foreignColumns: [agents.businessId, agents.id] }), index("knowledge_documents_business_agent_idx").on(table.businessId, table.agentId), index("knowledge_documents_business_status_idx").on(table.businessId, table.status), index("knowledge_documents_hash_idx").on(table.businessId, table.contentHash), uniqueIndex("knowledge_documents_business_url_unique").on(table.businessId, table.sourceUrl), index("knowledge_documents_title_keyword_idx").using("gin", sql`to_tsvector('simple', ${table.title})`)],
 );
 
+/**
+ * A 4-digit code texted to the number a website caller gave, which they read
+ * back before LobbyStack records their yes to texts (migration 0224). Only the
+ * code's hash is kept.
+ */
+export const webCallPhoneChecks = pgTable(
+  "web_call_phone_checks",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    callId: uuid("call_id").notNull().references(() => calls.id, { onDelete: "cascade" }),
+    visitorId: text("visitor_id"),
+    phoneE164: text("phone_e164").notNull(),
+    status: varchar("status", { length: 16 }).$type<"queued" | "sending" | "sent" | "verified" | "failed" | "expired" | "superseded">().default("queued").notNull(),
+    codeHash: text("code_hash"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    attemptCount: integer("attempt_count").default(0).notNull(),
+    verifiedAt: timestamp("verified_at", { withTimezone: true }),
+    lastError: text("last_error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("web_call_phone_checks_call_idx").on(table.businessId, table.callId, table.phoneE164), index("web_call_phone_checks_phone_idx").on(table.businessId, table.phoneE164, table.createdAt), index("web_call_phone_checks_visitor_idx").on(table.businessId, table.visitorId, table.createdAt)],
+);
+
 /** Pages website refreshes sent to the crawling provider each UTC day, across businesses (migration 0222). */
 export const websiteRefreshBudgets = pgTable("website_refresh_budgets", {
   day: date("day", { mode: "string" }).primaryKey(),

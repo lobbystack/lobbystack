@@ -769,6 +769,9 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
       return await sendInstagramMessage(dependencies.domain, job, dependencies.instagram, execution);
     case "instagram.refreshToken":
       return await refreshInstagramToken(dependencies.domain, job, dependencies.instagram);
+    // The code a website caller reads back before texts go to the number they gave.
+    case "webCall.sendPhoneCode":
+      return await deliverOutbound(dependencies.domain, dependencies, { kind: "webCallCode", businessId: businessIdOrThrow(job), checkId: String(job.payload.checkId ?? "") }, execution);
     case "appointment.sendChangeOtp":
       return await deliverOutbound(dependencies.domain, dependencies, { kind: "changeCode", businessId: businessIdOrThrow(job), verificationId: String(job.payload.verificationId ?? ""), code: String(job.payload.code ?? ""), to: String(job.payload.to ?? ""), from: String(job.payload.from ?? "") }, execution);
     case "sms.syncPrice": {

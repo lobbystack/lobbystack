@@ -16,6 +16,7 @@ import { claimSmsOptInConfirmation, releaseSmsOptInConfirmation } from "./smsOpt
 import { businessNumberCarrier } from "./smsSender";
 import { estimateSmsSegments } from "./usage";
 import { verificationCodeSmsBody } from "./verificationCode";
+import { issueWebCallPhoneCode, markWebCallPhoneCodeSent, releaseWebCallPhoneCode } from "./webCallPhoneChecks";
 
 type EmailProvider = { sendTemplate(input: { template: "operator_alert" | "call_summary"; to: string; subject?: string; variables: Record<string, string>; brand: EmailBrand; idempotencyKey: string; from?: string; replyTo?: string }): Promise<{ messageId: string }> };
 
@@ -30,6 +31,7 @@ export type OutboundProviders = {
 export type OutboundDelivery =
   | { kind: "message"; businessId: string; messageId: string }
   | { kind: "changeCode"; businessId: string; verificationId: string; code: string; to: string; from: string }
+  | { kind: "webCallCode"; businessId: string; checkId: string }
   | { kind: "verificationCode"; businessId: string; attemptId: string; locale?: string }
   | { kind: "notification"; businessId: string; notificationId: string }
   | { kind: "operatorNotification"; businessId: string; deliveryId: string };
@@ -248,6 +250,7 @@ function leaseFor(context: DomainContext, delivery: OutboundDelivery): Lease {
   switch (delivery.kind) {
     case "message": return messageLease(context, delivery);
     case "changeCode": return changeCodeLease(context, delivery);
+    case "webCallCode": return webCallCodeLease(context, delivery);
     case "verificationCode": return verificationCodeLease(context, delivery);
     case "notification": return notificationLease(context, delivery);
     case "operatorNotification": return operatorNotificationLease(context, delivery);
@@ -290,6 +293,22 @@ function changeCodeLease(context: DomainContext, input: { businessId: string; ve
     markSent: () => markAppointmentChangeOtpSent(context, ids),
     release: () => releaseAppointmentChangeOtp(context, ids),
     close: () => releaseAppointmentChangeOtp(context, ids),
+  };
+}
+
+function webCallCodeLease(context: DomainContext, input: { businessId: string; checkId: string }): Lease {
+  const ids = { businessId: input.businessId, checkId: input.checkId };
+  let issued: Awaited<ReturnType<typeof issueWebCallPhoneCode>> = null;
+  return {
+    id: input.checkId,
+    // Claiming makes the code. Only its hash is stored.
+    claim: async () => Boolean(issued = await issueWebCallPhoneCode(context, ids)),
+    // Another run holds it and may have sent it; the caller can ask for a new code.
+    heldUntil: async () => null,
+    load: async () => issued && { channel: "sms", to: issued.to, from: issued.from, body: verificationCodeSmsBody({ code: issued.code, sender: issued.businessName, locale: issued.locale }) },
+    markSent: () => markWebCallPhoneCodeSent(context, ids),
+    release: () => releaseWebCallPhoneCode(context, { ...ids, retry: true, error: "Code delivery failed." }),
+    close: (_outcome, reason) => releaseWebCallPhoneCode(context, { ...ids, retry: false, error: reason }),
   };
 }
 

@@ -11,6 +11,7 @@ import {
   recordTextConsentForCaller,
   recordUnansweredQuestion,
   requestTeamForWidgetChat,
+  requestWebCallPhoneCode,
   rescheduleForCaller,
   resolveEmployee,
   searchAgentKnowledge,
@@ -18,6 +19,8 @@ import {
   verifyCallerChangeCode,
   verifyCallerChangePasscode,
   verifyCallerForChange,
+  verifyWebCallPhoneCode,
+  webCallPhoneConfirmed,
   type DomainContext,
   type SmsConsentOnFile,
   type UnavailableReason,
@@ -368,6 +371,10 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
         if (!employee.ok) return employee;
         const start = startTime(input.startsAt);
         if (!start.ok) return start;
+        // A yes to texts counts only for a number the caller proved is theirs by reading back its code.
+        if (textConsent === "agreed" && input.contactPhone?.trim() && !(context.callId && await webCallPhoneConfirmed(domain, { businessId, callId: context.callId, phone: input.contactPhone.trim() }).catch(() => false))) {
+          return { ok: false, reason: "Not booked yet: that number isn't confirmed. Call sendTextCode with it and have the caller read back the code with checkTextCode, then book again. If they can't, book without contactPhone and textConsent, and say the confirmation comes by email." };
+        }
         // A repeated request returns the booking it already made, found only
         // by the call's own number or the call itself.
         let booked: Awaited<ReturnType<typeof bookForCaller>>;
@@ -416,6 +423,45 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
         if (!onFile) return { ok: false, reason: "The answer could not be saved." };
         const result = onFile === "subscribed" ? "Saved: the number calling will get texts about appointments booked under it." : onFile === "declined" ? "Saved: the number calling won't get texts about its appointments." : "This number opted out of texts, so it won't get any.";
         return { ok: true, smsConsentOnFile: onFile, result };
+      },
+    });
+  }
+
+  // A website caller gives the number to text, so it's confirmed with a code before it gets any.
+  if (offered("sendTextCode") && offered("checkTextCode") && callId) {
+    tools.sendTextCode = tool({
+      description: "Text a 4-digit code to the number a website caller gave for a text confirmation, once they agreed to texts. Then ask them to read it to you and pass it to checkTextCode.",
+      inputSchema: z.object({ phone }),
+      execute: async ({ phone: number }) => {
+        const sent = await requestWebCallPhoneCode(domain, { businessId, callId, phone: number.trim() }).catch(() => null);
+        if (!sent) return { ok: false, reason: "The code couldn't be sent. Book without contactPhone and textConsent, and say the confirmation comes by email." };
+        if (sent.ok) return { ok: true, result: `A 4-digit code is on its way to ${number.trim()}. Ask the caller to read it to you, then call checkTextCode.` };
+        const reasons: Record<typeof sent.reason, string> = {
+          unknown_call: "The code couldn't be sent on this call.",
+          cannot_text: "This business can't text that number.",
+          opted_out: "That number opted out of texts from this business.",
+          too_many_for_call: "This call has sent as many codes as it can.",
+          too_many_for_visitor: "This caller has asked for as many codes as they can today.",
+          too_many_for_number: "That number has had as many codes as it can today.",
+        };
+        return { ok: false, reason: `${reasons[sent.reason]} Book without contactPhone and textConsent, and say the confirmation comes by email.` };
+      },
+    });
+    tools.checkTextCode = tool({
+      description: "Check the 4-digit code the caller read back against the one sendTextCode texted to their number.",
+      inputSchema: z.object({ phone, code: z.string().describe("The digits the caller read, as they said them.") }),
+      execute: async ({ phone: number, code }) => {
+        const checked = await verifyWebCallPhoneCode(domain, { businessId, callId, phone: number.trim(), code }).catch(() => null);
+        if (!checked) return { ok: false, reason: "The code couldn't be checked. Book without contactPhone and textConsent." };
+        if (checked.ok) return { ok: true, result: "The number is confirmed. Book with it as contactPhone and textConsent agreed." };
+        const reasons: Record<typeof checked.reason, string> = {
+          no_code: "No code was sent to that number on this call. Call sendTextCode first.",
+          not_sent_yet: "The code is still on its way. Ask the caller to wait a moment, then try again.",
+          expired: "The code expired. Send a new one with sendTextCode, or book without texts.",
+          mismatch: `That code doesn't match. ${checked.attemptsLeft ?? 0} ${checked.attemptsLeft === 1 ? "try" : "tries"} left.`,
+          locked: "Too many wrong codes. Book without contactPhone and textConsent, and say the confirmation comes by email.",
+        };
+        return { ok: false, reason: reasons[checked.reason] };
       },
     });
   }
