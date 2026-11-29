@@ -64,6 +64,9 @@ describe("the partner console's API keys page", () => {
     await user.click(screen.getByRole("button", { name: /apiKeys.create.action/ }));
     await user.type(screen.getByLabelText("apiKeys.create.nameLabel"), "Client onboarding");
     expect(screen.getByRole("combobox", { name: "apiKeys.permissions.resources.ownerAccounts.name" })).toBeTruthy();
+    // Each select is named for its resource, even the one named like its group.
+    expect(screen.getByRole("combobox", { name: "apiKeys.permissions.resources.business.name" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "apiKeys.permissions.groups.business" })).toBeTruthy();
     await choose(user, "newBusinesses", "manage");
     await user.click(screen.getByRole("button", { name: "apiKeys.create.submit" }));
     expect((await screen.findByTestId("secret-value")).textContent).toBe("lsp_1a2b3c4d_secretsecretsecretsecretsecret12");

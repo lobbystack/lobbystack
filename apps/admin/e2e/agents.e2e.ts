@@ -85,7 +85,11 @@ test("a paid workspace adds an agent, changes its greeting, moves the widget to 
     const saved = page.waitForResponse((response) => response.url().includes(`/api/agents/${weekendId}`) && response.request().method() === "PATCH");
     await greeting.getByRole("button", { name: agentCopy.actions.save, exact: true }).click();
     expect((await saved).ok()).toBe(true);
-    await expect(main.getByText("Thanks for calling on the weekend. How can I help?", { exact: true })).toBeVisible();
+    // The row describes the greeting; Edit opens the saved text.
+    await expect(greeting).toBeHidden();
+    await main.getByRole("button", { name: fill(agentCopy.actions.editField, { field: agentCopy.fields.greeting.label }), exact: true }).click();
+    await expect(page.getByRole("dialog").getByLabel(agentCopy.fields.greeting.label, { exact: true })).toHaveValue("Thanks for calling on the weekend. How can I help?");
+    await page.getByRole("dialog").getByRole("button", { name: agentCopy.actions.cancel, exact: true }).click();
     const greetings = async () => Object.fromEntries((await database.db.select({ id: agents.id, greeting: agents.greeting }).from(agents).where(eq(agents.businessId, owner.businessId))).map((row) => [row.id, row.greeting]));
     expect(await greetings()).toEqual({ [primary!.id]: primary!.greeting, [weekendId]: "Thanks for calling on the weekend. How can I help?" });
 

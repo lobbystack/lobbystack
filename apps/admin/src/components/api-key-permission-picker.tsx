@@ -53,8 +53,9 @@ export function ApiKeyPermissionPicker({ namespace, offered, scopes, mode, error
         </Select>
       </Field>
       {mode === "restricted" ? groups.map(({ group, rows }) => (
-        <section aria-label={groups.length > 1 ? undefined : t("apiKeys.create.scopesLabel")} aria-labelledby={groups.length > 1 ? `${modeId}-${group}` : undefined} className="flex flex-col gap-2" key={group}>
-          {groups.length > 1 ? <h3 className="type-meta" id={`${modeId}-${group}`}>{t(`apiKeys.permissions.groups.${group}`)}</h3> : null}
+        <section aria-label={groups.length > 1 ? undefined : t("apiKeys.create.scopesLabel")} aria-labelledby={groups.length > 1 ? `${modeId}-group-${group}` : undefined} className="flex flex-col gap-2" key={group}>
+          {/* Its own id prefix: the business resource's row would otherwise share the business group's id. */}
+          {groups.length > 1 ? <h3 className="type-meta" id={`${modeId}-group-${group}`}>{t(`apiKeys.permissions.groups.${group}`)}</h3> : null}
           <ItemGroup>
             {rows.map((resource) => {
               const name = t(`apiKeys.permissions.resources.${resource.id}.name`);
