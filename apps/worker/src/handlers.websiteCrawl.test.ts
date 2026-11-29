@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { JobEnvelope } from "@lobbystack/contracts";
 import { websiteIngestionJobs } from "@lobbystack/db";
-import { applySiteLanguageInTransaction, endFailedWebsiteRefresh, indexCrawledWebsitePage, markKnowledgeDocumentFailed, postWebsiteImportFinishedInTransaction, postWebsiteRefreshedInTransaction, queueDueWebsiteRefreshes, replaceWebsitePagesInTransaction, reuseUnchangedWebsitePage } from "@lobbystack/domain";
+import { applySiteLanguageInTransaction, websiteExcludedPageUrls, endFailedWebsiteRefresh, indexCrawledWebsitePage, markKnowledgeDocumentFailed, postWebsiteImportFinishedInTransaction, postWebsiteRefreshedInTransaction, queueDueWebsiteRefreshes, replaceWebsitePagesInTransaction, reuseUnchangedWebsitePage } from "@lobbystack/domain";
 
 const mocks = vi.hoisted(() => ({ updates: [] as Array<{ table: unknown; set: Record<string, unknown> }> }));
 
@@ -34,6 +34,7 @@ vi.mock("@lobbystack/domain", async (importOriginal) => ({
   postWebsiteImportFinishedInTransaction: vi.fn(async () => undefined),
   postWebsiteRefreshedInTransaction: vi.fn(async () => undefined),
   websitePageUrls: vi.fn(async () => new Set(["https://example.com/"])),
+  websiteExcludedPageUrls: vi.fn(async () => []),
   recordAiGenerationEvent: vi.fn(async () => undefined),
   websiteCrawlLocale: vi.fn(async () => "en"),
   reuseUnchangedWebsitePage: vi.fn(async () => null),
@@ -171,6 +172,18 @@ describe("knowledge.crawlWebsite", () => {
     await expect(handleJob(job, dependencies)).resolves.toMatchObject({ status: "completed" });
     expect(reuseUnchangedWebsitePage).toHaveBeenCalledWith(dependencies.domain, expect.objectContaining({ text: "Open 9 to 5." }));
     expect((dependencies as unknown as { embeddings: { embed: ReturnType<typeof vi.fn> } }).embeddings.embed).toHaveBeenCalledWith(["Open 9 to 5."], expect.anything());
+  });
+
+  it("reads the website again without the pages someone deleted from it", async () => {
+    const { job, dependencies } = crawl();
+    vi.mocked(indexCrawledWebsitePage).mockResolvedValue({ chunkCount: 1 });
+    vi.mocked(websiteExcludedPageUrls).mockResolvedValueOnce(["https://example.com/hours"]);
+
+    await expect(handleJob(job, dependencies)).resolves.toMatchObject({ status: "completed" });
+    expect(dependencies.crawler.crawl).toHaveBeenCalledWith(expect.objectContaining({ exclude: ["https://example.com/hours"] }));
+    // Even a crawler that read it anyway doesn't bring it back.
+    expect(reuseUnchangedWebsitePage).toHaveBeenCalledTimes(1);
+    expect(replaceWebsitePagesInTransaction).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ selectedUrls: ["https://example.com/"] }));
   });
 
   it("keeps a page whose text hasn't changed without embedding it again", async () => {

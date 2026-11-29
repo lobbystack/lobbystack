@@ -6,7 +6,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { billingAccounts, businesses, createDatabaseClient, knowledgeChunks, knowledgeDocuments, outboxMessages, users, websiteIngestionJobs, type Database, type DatabaseTransaction } from "@lobbystack/db";
 import { fullCrawlPageLimit, getKnowledgeStorageLimitBytes, ONBOARDING_CRAWL_PAGE_LIMIT } from "@lobbystack/shared";
 
-import { createKnowledgeDocumentInTransaction, hashContent, searchKnowledgeEvidence } from "./knowledge";
+import { createKnowledgeDocumentInTransaction, deleteKnowledgeDocument, hashContent, searchKnowledgeEvidence, websiteExcludedPageUrls } from "./knowledge";
 import { createBusiness } from "./tenancy";
 import { queueDueWebsiteRefreshes, replaceWebsitePagesInTransaction, reuseUnchangedWebsitePage, WEBSITE_REFRESH_INTERVAL_MS } from "./websiteCrawls";
 
@@ -58,7 +58,7 @@ async function seed(tx: DatabaseTransaction, plan: "free_cloud" | "starter" = "s
     await tx.insert(websiteIngestionJobs).values({ businessId, rootDocumentId: root.id, websiteUrl: sourceUrl, provider: "firecrawl", status: "completed", pageLimit: 320, updatedAt: readAt });
     return root;
   };
-  return { context, businessId, document, website };
+  return { context, businessId, userId, document, website };
 }
 
 const ids = async (tx: DatabaseTransaction, businessId: string) => (await tx.select({ url: knowledgeDocuments.sourceUrl, active: knowledgeDocuments.active }).from(knowledgeDocuments).where(eq(knowledgeDocuments.businessId, businessId))).sort((a, b) => String(a.url).localeCompare(String(b.url)));
@@ -237,6 +237,37 @@ describe.skipIf(!testUrl)("the business's website", () => {
       await tx.update(businesses).set({ onboardingStage: "website", websiteUrl: null }).where(eq(businesses.id, other));
       await createKnowledgeDocumentInTransaction(tx, { businessId: other, title: "Harbor", sourceUrl: "https://harbor.example/", sample: true });
       expect(await websiteOf(tx, other)).toBe("https://harbor.example/");
+    });
+  });
+});
+
+describe.skipIf(!testUrl)("pages someone deleted from a website", () => {
+  it("stay out of the website's later reads: a linked page, and an older one of its host", async () => {
+    await rollbackTest(async (tx) => {
+      const { context, businessId, userId, document, website } = await seed(tx);
+      const root = await website("https://harbor.example/");
+      const linked = await document({ sourceUrl: "https://harbor.example/api-reference/calls?v=2", text: "GET /calls", websiteDocumentId: root.id });
+      const older = await document({ sourceUrl: "https://www.harbor.example/changelog", text: "Version 2." });
+      const kept = await document({ sourceUrl: "https://harbor.example/pricing", text: "Cleanings cost $120.", websiteDocumentId: root.id });
+
+      await as(tx, "lobbystack_app");
+      await deleteKnowledgeDocument(context, { userId, businessId, documentId: linked.id });
+      await deleteKnowledgeDocument(context, { userId, businessId, documentId: older.id });
+      await as(tx, "lobbystack_worker");
+      expect(await websiteExcludedPageUrls(context, { businessId, documentId: root.id })).toEqual(["https://harbor.example/api-reference/calls?v=2", "https://www.harbor.example/changelog"]);
+
+      // A read that leaves a page out isn't someone deleting it.
+      await as(tx, null);
+      await replaceWebsitePagesInTransaction(tx, { businessId, documentId: root.id, selectedUrls: ["https://harbor.example/"] });
+      expect((await tx.select({ id: knowledgeDocuments.id }).from(knowledgeDocuments).where(eq(knowledgeDocuments.id, kept.id)))).toEqual([]);
+      await as(tx, "lobbystack_worker");
+      expect(await websiteExcludedPageUrls(context, { businessId, documentId: root.id })).toHaveLength(2);
+
+      // Deleting the website itself takes its list with it.
+      await as(tx, "lobbystack_app");
+      await deleteKnowledgeDocument(context, { userId, businessId, documentId: root.id });
+      await as(tx, "lobbystack_worker");
+      expect(await websiteExcludedPageUrls(context, { businessId, documentId: root.id })).toEqual([]);
     });
   });
 });

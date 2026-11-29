@@ -110,3 +110,16 @@ export function selectWebsiteCandidates<T extends CandidatePage>(pages: T[], inp
   return (others.length ? others : ranked).slice(0, Math.max(0, input.limit));
 }
 
+/**
+ * One key for a page URL however a crawl or a stored page writes it: host
+ * without www, path without a trailing slash, and the query. Null when it
+ * isn't a URL.
+ */
+export function pageExclusionKey(value: string): string | null {
+  try {
+    const parsed = new URL(value);
+    return `${parsed.host.toLowerCase().replace(/^www\./u, "")}${parsed.pathname.replace(/\/+$/u, "")}${parsed.search}`;
+  } catch {
+    return null;
+  }
+}

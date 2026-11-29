@@ -1424,6 +1424,8 @@ export const websiteIngestionJobs = pgTable(
     errorCount: integer("error_count").default(0).notNull(),
     /** The cap the crawl ran with, so a sample stays distinguishable from a full read. */
     pageLimit: integer("page_limit"),
+    // Pages someone deleted from the website: its reads skip them (migration 0226).
+    excludedPageUrls: text("excluded_page_urls").array().default(sql`'{}'::text[]`).notNull(),
     lastError: text("last_error"),
     ...timestamps,
   },

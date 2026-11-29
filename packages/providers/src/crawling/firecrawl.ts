@@ -2,7 +2,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 import { primaryLanguage } from "@lobbystack/shared";
 
-import { normalizedPageUrl, pagesInLanguage, selectWebsiteCandidates, selectWebsitePages, type CandidatePage } from "./pageSelection";
+import { normalizedPageUrl, pageExclusionKey, pagesInLanguage, selectWebsiteCandidates, selectWebsitePages, type CandidatePage } from "./pageSelection";
 import { createPublicTextFetcher, type PublicTextFetcher } from "./publicFetch";
 import { discoverSitemapPages } from "./sitemap";
 import { assertPublicHttpUrl } from "./urlSafety";
@@ -60,6 +60,13 @@ function keepLanguage(pages: CrawlPage[], locale: string | null | undefined): Cr
   return kept.length ? kept : pages;
 }
 
+/** The pages whose address isn't in `exclude`: pages someone deleted from the website. */
+function without<T extends { url: string }>(pages: T[], exclude: readonly string[] | undefined): T[] {
+  if (!exclude?.length) return pages;
+  const excluded = new Set(exclude.map(pageExclusionKey).filter((key): key is string => key !== null));
+  return pages.filter((page) => !excluded.has(pageExclusionKey(page.url) ?? ""));
+}
+
 /** The pages whose URL is in `order`, sorted as it lists them. */
 function inOrder(pages: CrawlPage[], order: string[]): CrawlPage[] {
   const rank = new Map(order.map((url, index) => [url, index]));
@@ -80,8 +87,8 @@ export class FirecrawlProvider {
     this.fetchText = config.fetchText ?? createPublicTextFetcher();
   }
 
-  /** Reads up to `limit` pages of the site at `url`. `locale` is the business's language; without it, the site's own. */
-  async crawl(input: { url: string; limit?: number; locale?: string | null }): Promise<CrawlPage[]> {
+  /** Reads up to `limit` pages of the site at `url`, none of those in `exclude`. `locale` is the business's language; without it, the site's own. */
+  async crawl(input: { url: string; limit?: number; locale?: string | null; exclude?: readonly string[] }): Promise<CrawlPage[]> {
     const url = await assertPublicHttpUrl(input.url);
     const limit = Math.max(1, Math.min(MAX_PAGES, Math.floor(input.limit ?? 50)));
     const deadline = Date.now() + (this.config.timeoutMs ?? 5 * 60_000);
@@ -89,13 +96,14 @@ export class FirecrawlProvider {
     const listed = await discoverSitemapPages(url, this.fetchText).catch(() => []);
     if (listed.length) {
       // The address the operator gave is read even when the sitemap leaves it out.
-      const candidates = listed.some((page) => page.url === url.toString()) ? listed : [{ url: url.toString(), language: null }, ...listed];
+      const candidates = without(listed.some((page) => page.url === url.toString()) ? listed : [{ url: url.toString(), language: null }, ...listed], input.exclude);
       const chosen = selectWebsitePages(candidates, { locale: input.locale, limit });
       const scraped = await this.runJob("v2/batch/scrape", { urls: chosen, ...SCRAPE_OPTIONS, ignoreInvalidURLs: true }, deadline, chosen.length, url);
       return keepLanguage(inOrder(scraped, chosen), input.locale);
     }
     const crawled = await this.runJob("v1/crawl", { url: url.toString(), limit, scrapeOptions: SCRAPE_OPTIONS }, deadline, limit, url);
-    const inLanguage = pagesInLanguage(crawled, input.locale);
+    // The link crawl can't skip a page before reading it, so a deleted one is dropped after.
+    const inLanguage = pagesInLanguage(without(crawled, input.exclude), input.locale);
     return keepLanguage(inOrder(inLanguage, selectWebsitePages(inLanguage, { locale: input.locale, limit })), input.locale);
   }
 
@@ -104,12 +112,12 @@ export class FirecrawlProvider {
    * scraping any: from its sitemaps, or only the address itself when it has
    * none. Costs no crawling credits.
    */
-  async listPages(input: { url: string; limit?: number; locale?: string | null }): Promise<ListedWebsitePages> {
+  async listPages(input: { url: string; limit?: number; locale?: string | null; exclude?: readonly string[] }): Promise<ListedWebsitePages> {
     const url = await assertPublicHttpUrl(input.url);
     const limit = Math.max(1, Math.min(MAX_PAGES, Math.floor(input.limit ?? 50)));
     const listed = await discoverSitemapPages(url, this.fetchText).catch(() => []);
     if (!listed.length) return { pages: [{ url: url.toString(), language: null, lastModified: null }], fromSitemap: false };
-    const candidates = listed.some((page) => page.url === url.toString()) ? listed : [{ url: url.toString(), language: null, lastModified: null }, ...listed];
+    const candidates = without(listed.some((page) => page.url === url.toString()) ? listed : [{ url: url.toString(), language: null, lastModified: null }, ...listed], input.exclude);
     return { pages: selectWebsiteCandidates(candidates, { locale: input.locale, limit }), fromSitemap: true };
   }
 
