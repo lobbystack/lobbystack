@@ -104,6 +104,56 @@ describe("unanswered questions in a website chat", () => {
     expect(recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), { businessId: demoSnapshot.businessId, question: "Which license is it under?", channel: "web_chat", conversationId: "chat_1" });
   });
 
+  // A model that plays `steps` in order and records what each call allowed.
+  type Step = { content: Array<ReturnType<typeof call>["content"][number] | { type: "text"; text: string }>; finishReason?: ReturnType<typeof call>["finishReason"] };
+  const scripted = (steps: Step[]) => {
+    const calls: LanguageModelV4CallOptions[] = [];
+    const model = new MockLanguageModelV4({
+      doGenerate: async (options) => {
+        calls.push(options);
+        const next = steps[calls.length - 1] ?? { content: [] };
+        return { content: next.content, finishReason: next.finishReason ?? { unified: "stop" as const, raw: undefined }, usage, warnings: [] };
+      },
+    });
+    return { model, calls };
+  };
+  const reply = { content: [{ type: "text" as const, text: "I don't have that information." }] };
+  const lookups = [call("getBusinessHours", {}), call("getBusinessServices", {}), call("searchKnowledge", { query: "license terms" })];
+
+  it.each(["web_chat", "sms", "instagram"] as const)("still writes the reply on %s after three lookups and a save", async (channel) => {
+    searchAgentKnowledge.mockResolvedValue({ outcome: "found", matches: [{ title: "Open source", text: "The source code is public." }] });
+    const { model, calls } = scripted([...lookups, call("saveUnansweredQuestion", { question: "Which license is it under?" }), reply]);
+    const agent = createConversationAgent({ model, context: { domain: { db: {} as never }, snapshot: demoSnapshot, channel, conversationId: "chat_1" } });
+    const result = await agent.generate({ prompt: "What license is it under?" });
+    expect(result.text).toBe("I don't have that information.");
+    // The fourth step could only save; the one after it could only write.
+    expect(calls[3]!.tools?.map((entry) => entry.name)).toEqual(["saveUnansweredQuestion"]);
+    expect(calls[4]!.toolChoice).toEqual({ type: "none" });
+  });
+
+  it("lets a written reply's last step only write when it can't save", async () => {
+    const { model, calls } = scripted([...lookups, reply]);
+    const agent = createConversationAgent({ model, context: { domain: { db: {} as never }, snapshot: demoSnapshot, channel: "web_chat", testChat: true } });
+    await expect(agent.generate({ prompt: "What license is it under?" })).resolves.toMatchObject({ text: "I don't have that information." });
+    expect(calls[3]!.toolChoice).toEqual({ type: "none" });
+  });
+
+  it("stops when the model saves and replies in the same step", async () => {
+    const { model, calls } = scripted([{ ...call("saveUnansweredQuestion", { question: "Which license is it under?" }), content: [...reply.content, ...call("saveUnansweredQuestion", { question: "Which license is it under?" }).content] }]);
+    const agent = createConversationAgent({ model, context: { domain: { db: {} as never }, snapshot: demoSnapshot, channel: "web_chat", conversationId: "chat_1" } });
+    await expect(agent.generate({ prompt: "What license is it under?" })).resolves.toMatchObject({ text: "I don't have that information." });
+    expect(calls).toHaveLength(1);
+  });
+
+  it("leaves a call's steps open to every tool", async () => {
+    searchAgentKnowledge.mockResolvedValue({ outcome: "found", matches: [{ title: "Open source", text: "The source code is public." }] });
+    const { model, calls } = scripted([...lookups, reply]);
+    const agent = createConversationAgent({ model, context: { domain: { db: {} as never }, snapshot: demoSnapshot, channel: "web_voice" } });
+    await agent.generate({ prompt: "What license is it under?" });
+    expect(calls[3]!.toolChoice).toEqual({ type: "auto" });
+    expect(calls[3]!.tools?.length).toBeGreaterThan(1);
+  });
+
   it("saves the question once when the search found nothing, as before", async () => {
     await chat("empty");
     expect(recordUnansweredQuestion).toHaveBeenCalledOnce();
