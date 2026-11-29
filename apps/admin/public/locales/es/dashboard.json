@@ -1,8 +1,4 @@
 {
-  "headers": {
-    "dashboardTitle": "Panel",
-    "dashboardDescription": "Compruebe si todo está listo para llamadas, mensajes y reservas."
-  },
   "analyticsPage": {
     "title": "Analíticas",
     "description": "Revise las tendencias de actividad en llamadas, mensajes y reservas."
@@ -179,66 +175,29 @@
   },
   "setup": {
     "title": "Cree su primer espacio de trabajo",
-    "description": "Esto crea el espacio de trabajo, el perfil del agente y la primera instantánea que usa la voz.",
-    "businessName": "Nombre del negocio",
-    "slug": "Slug",
-    "timezone": "Zona horaria",
-    "businessType": "Tipo de negocio",
-    "placeholders": {
-      "businessName": "Clínica Familiar Maple",
-      "slug": "clinica-familiar-maple"
-    },
-    "businessTypes": {
-      "clinic": "Clínica",
-      "repair_shop": "Taller de reparación",
-      "salon": "Salón",
-      "service_company": "Empresa de servicios",
-      "other": "Otro"
-    },
-    "selectBusinessType": "Elija el tipo de negocio",
-    "create": "Crear espacio de trabajo",
-    "creating": "Creando...",
-    "created": "Espacio de trabajo creado. Se está actualizando la instantánea del agente.",
-    "failed": "No se pudo crear el espacio de trabajo."
+    "description": "Esto crea el espacio de trabajo, el perfil del agente y la primera instantánea que usa la voz."
   },
   "cards": {
     "calls": {
-      "title": "Llamadas atendidas",
-      "footer": "La actividad entrante más reciente está en la bandeja de entrada."
+      "title": "Llamadas atendidas"
     },
     "services": {
-      "title": "Servicios configurados",
-      "footer": "Los usan tanto el agente como el sistema de reservas."
+      "title": "Servicios configurados"
     },
     "hours": {
-      "title": "Días de apertura definidos",
-      "footer": "El horario configurado tiene prioridad sobre los documentos."
+      "title": "Días de apertura definidos"
     },
     "knowledge": {
-      "title": "Elementos de conocimiento",
-      "footer": "El conocimiento y los documentos mejoran las respuestas de la vista previa y por SMS."
-    },
-    "snapshot": "Instantánea {{version}}"
+      "title": "Elementos de conocimiento"
+    }
   },
   "quickActions": {
     "title": "Acciones rápidas",
-    "description": "Mantenga {{businessName}} listo para llamadas, SMS y reservas.",
-    "configureProfile": "Configurar el perfil del agente",
-    "addKnowledge": "Añadir conocimiento y documentos",
-    "reviewInbox": "Revisar la bandeja de llamadas",
-    "readiness": "Estado de la configuración",
-    "servicesConfigured": "{{count}} servicios configurados",
-    "daysConfigured": "{{count}} días con horario de atención",
-    "knowledgeItems": "{{count}} elementos de conocimiento indexados",
-    "phoneNumbers": "{{count}} números de teléfono asignados",
-    "currentGreeting": "Saludo actual"
+    "description": "Mantenga {{businessName}} listo para llamadas, SMS y reservas."
   },
   "nextSteps": {
     "title": "Próximos pasos",
-    "description": "Ajuste el comportamiento del agente antes de recibir llamadas reales.",
-    "hours": "Defina el horario y los servicios para que las reservas propongan horarios reales.",
-    "transfer": "Añada reglas de transferencia y un número de respaldo antes de transferir llamadas urgentes.",
-    "snapshot": "Actualice la instantánea después de cambios importantes en sus políticas para que la voz los aplique rápido."
+    "description": "Ajuste el comportamiento del agente antes de recibir llamadas reales."
   },
   "activation": {
     "hearIt": {

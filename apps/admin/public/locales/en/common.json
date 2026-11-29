@@ -46,12 +46,7 @@
     "noResults": "No country found."
   },
   "badges": {
-    "live": "Live",
-    "configured": "Configured",
-    "active": "Active",
-    "inactive": "Inactive",
-    "voice": "Voice",
-    "sms": "SMS"
+    "active": "Active"
   },
   "channels": {
     "phoneCall": "Phone",
@@ -74,14 +69,9 @@
     "receptionist": "Agent",
     "prompt": "Prompt"
   },
-  "aiPhoneNumber": {
-    "copy": "Copy AI phone number",
-    "copied": "AI phone number copied"
-  },
   "errorBoundary": {
     "title": "Something went wrong",
-    "description": "Reload the dashboard and try again. The error has been reported.",
-    "reload": "Reload"
+    "description": "Reload the dashboard and try again. The error has been reported."
   },
   "feedback": {
     "trigger": "Feedback",

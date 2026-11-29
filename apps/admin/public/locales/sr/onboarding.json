@@ -10,13 +10,8 @@
     "tooManyBusinesses": "Već posedujete 10 radnih prostora, što je ograničenje za jedan nalog."
   },
   "adminRequired": {
-    "eyebrow": "Podešavanje radnog prostora",
     "title": "Podešavanje čeka administratora",
-    "description": "Ovaj radni prostor se još podešava. Zamolite vlasnika radnog prostora ili administratora da završi podešavanje pre nego što počnete da ga koristite.",
-    "descriptionWithBusiness": "{{businessName}} se još podešava. Zamolite vlasnika radnog prostora ili administratora da završi podešavanje pre nego što počnete da ga koristite.",
-    "statusTitle": "Vaš pristup je aktivan",
-    "statusDescription": "Radni prostor ćete moći da koristite kada administrator završi početno podešavanje. Podešavanja mogu da menjaju samo vlasnici radnog prostora i administratori.",
-    "goToWorkspace": "Idi u radni prostor"
+    "description": "Ovaj radni prostor se još podešava. Zamolite vlasnika radnog prostora ili administratora da završi podešavanje pre nego što počnete da ga koristite."
   },
   "brand": {
     "title": "Prilagodite ovu aplikaciju",
@@ -42,29 +37,9 @@
   },
   "businessName": {
     "title": "Kako se zove Vaša firma?",
-    "createTitle": "Napravite radni prostor",
-    "createDescription": "Ovi podaci su osnova onoga što agent zna o Vašoj firmi.",
-    "existingTitle": "Radni prostor već postoji",
-    "existingDescription": "Nastavite podešavanje u aktivnom radnom prostoru.",
-    "configured": "Podaci o firmi su već podešeni.",
-    "continueSetup": "Nastavi podešavanje",
-    "loading": "Učitavanje radnih prostora...",
     "unavailable": "Podešavanje radnog prostora nije dostupno.",
     "label": "Naziv firme",
     "placeholder": "Kafana Kod Đorđa",
-    "slugLabel": "Slug",
-    "slugPlaceholder": "ordinacija-javor",
-    "timezoneLabel": "Vremenska zona",
-    "timezonePlaceholder": "Europe/Belgrade",
-    "typeLabel": "Vrsta firme",
-    "types": {
-      "serviceCompany": "Uslužna firma",
-      "clinic": "Ordinacija ili klinika",
-      "salon": "Salon ili spa",
-      "professionalServices": "Stručne usluge",
-      "other": "Drugo"
-    },
-    "create": "Napravi i nastavi",
     "continue": "Nastavi",
     "submitting": "Čuvanje...",
     "submitFailed": "Nismo uspeli da sačuvamo naziv firme. Pokušajte ponovo."
@@ -181,15 +156,9 @@
     },
     "title": "Izaberite broj telefona za svog agenta",
     "countryLabel": "Zemlja",
-    "kindLocal": "Lokalni",
-    "kindTollFree": "Besplatni",
     "areaCodeLabel": "Pozivni broj",
     "areaCodePlaceholder": "Pozivni broj",
-    "cityLabel": "Grad",
-    "cityPlaceholder": "Grad",
-    "location": "Lokacija",
     "capabilities": "Mogućnosti",
-    "voiceSms": "Glas · SMS",
     "search": "Pretraži",
     "searching": "Pretraga...",
     "tableHeaders": {
@@ -212,7 +181,6 @@
     "tooManySearches": "Previše pretraga. Sačekajte malo i pokušajte ponovo.",
     "unavailable": "Neko je upravo uzeo taj broj. Izaberite drugi sa osvežene liste.",
     "selectedTitle": "Broj telefona Vašeg agenta",
-    "selectedNumberLabel": "Izabrani broj",
     "numbersUnavailable": "Brojevi telefona još nisu podešeni na ovoj kontrolnoj tabli. Zamolite osobu koja njome upravlja da poveže telefonskog provajdera.",
     "country": {
       "title": "Brojevi još nisu dostupni u ovoj zemlji ({{country}}).",

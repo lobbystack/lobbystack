@@ -508,19 +508,12 @@
     "moveUp": "Move up",
     "moveDown": "Move down",
     "dragToReorder": "Drag to reorder",
-    "activateEntry": "Activate entry",
-    "deactivateEntry": "Deactivate entry",
     "upload": "Upload",
     "uploading": "Uploading…",
     "saveFailed": "We couldn't save your settings. Please try again.",
     "edit": "Edit",
     "cancel": "Cancel",
     "editField": "Edit {{field}}"
-  },
-  "loading": {
-    "workspace": "Loading workspace…",
-    "rules": "Loading rules…",
-    "knowledge": "Loading knowledge…"
   },
   "readOnly": "Viewers can't make changes.",
   "empty": {

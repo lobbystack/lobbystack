@@ -1,18 +1,13 @@
 {
   "chat": {
     "titlePlaceholder": "Discutez avec nous",
-    "subtitlePlaceholder": "Questions sur les heures, les prix ou les rendez-vous",
     "welcome": "Bonjour, comment pouvons-nous vous aider aujourd'hui ?",
     "composerPlaceholder": "Écrivez un message…",
     "send": "Envoyer",
     "close": "Fermer la discussion",
     "sendingFailed": "Nous n'avons pas pu envoyer ce message. Veuillez réessayer.",
     "loadingTranscript": "Chargement de votre conversation…",
-    "chatUnavailable": "La messagerie n'est pas disponible pour le moment.",
-    "emptyBody": "Veuillez saisir un message.",
     "limitReached": "Nous ne pouvons pas répondre ici pour le moment. Appelez-nous ou réessayez plus tard.",
-    "aiAgentLabel": "Assistant",
-    "youLabel": "Vous",
     "pendingLabel": "Rédaction en cours…",
     "handoffBanner": "Une personne de notre équipe vous répondra ici sous peu.",
     "waitingForTeam": "Nous avons demandé à une personne de notre équipe de se joindre à vous. Vous pouvez continuer à écrire en attendant.",
@@ -20,7 +15,6 @@
     "teamJoined": "{{name}} a rejoint la conversation",
     "teamJoinedNoName": "Une personne de notre équipe s'est jointe au clavardage",
     "teamLabel": "Équipe",
-    "handoffActive": "Messagerie en pause",
     "voiceButton": "Parlez-nous en direct",
     "voiceStart": "Appelez-nous",
     "voiceConnected": "Vous êtes en appel avec notre réceptionniste.",
@@ -31,8 +25,7 @@
     "voiceEnd": "Terminer l'appel",
     "voiceTranscript": "Appel vocal",
     "voiceLive": "En direct",
-    "leaveDetails": "Laisser vos coordonnées",
-    "leadFormSubmitted": "Merci. Nous vous contacterons bientôt."
+    "leaveDetails": "Laisser vos coordonnées"
   },
   "lead": {
     "heading": "Comment pouvons-nous vous joindre ?",
@@ -43,7 +36,6 @@
     "submit": "Continuer",
     "invalidEmail": "Vérifiez l'adresse courriel.",
     "invalidPhone": "Vérifiez le numéro de téléphone.",
-    "required": "Remplissez ce champ.",
     "beforeChatHeading": "Avant de commencer",
     "skip": "Passer"
   },

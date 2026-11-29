@@ -1,17 +1,12 @@
 {
   "page": {
     "title": "Appels",
-    "liveUnavailable": "État des appels indisponible",
     "description": "Consultez les appels récents et écoutez l'audio enregistré.",
-    "emptyPreview": "Pas encore de transcription.",
-    "selectCall": "Sélectionnez un appel pour afficher la transcription.",
     "yesterday": "Hier",
     "unknownShort": "IN"
   },
   "filters": {
-    "searchPlaceholder": "Rechercher des appels...",
-    "status": "Statut",
-    "allStatuses": "Tous"
+    "status": "Statut"
   },
   "table": {
     "caller": "Appelant",
@@ -29,15 +24,10 @@
     "empty": "Aucun appel ne correspond aux filtres."
   },
   "actions": {
-    "viewTranscript": "Voir la transcription",
-    "pendingTranscript": "Ouvrir la transcription",
-    "listen": "Écouter",
     "download": "Télécharger l'audio",
     "copy": "Copier",
     "play": "Lecture",
-    "pause": "Pause",
-    "audioPending": "Enregistrement en attente",
-    "audioUnavailable": "Aucun enregistrement"
+    "pause": "Pause"
   },
   "followUp": {
     "title": "Tâche de suivi",
@@ -88,25 +78,11 @@
   },
   "panel": {
     "title": "Appels récents",
-    "description": "Consultez les appels capturés, ouvrez les transcriptions et téléchargez l'audio enregistré.",
-    "captured": "{{count}} capturés",
-    "transcriptReady": "Transcription prête",
-    "transcriptPending": "Transcription en attente",
-    "audioReady": "Audio prêt",
-    "recordingPending": "Enregistrement en attente",
-    "viewTranscript": "Voir la transcription",
-    "downloadAudio": "Télécharger l'audio",
-    "noCalls": "Aucun appel n'a encore été capturé.",
-    "noBusinessTitle": "Appels récents",
-    "noBusinessDescription": "Créez un espace de travail pour consulter les enregistrements et les transcriptions."
+    "description": "Consultez les appels capturés, ouvrez les transcriptions et téléchargez l'audio enregistré."
   },
   "transcript": {
     "title": "Transcription de l'appel",
-    "description": "Consultez les tours enregistrés de l'appel du {{date}}.",
-    "emptyDescription": "Sélectionnez un appel pour voir la conversation enregistrée.",
-    "descriptionWithDate": "Consultez les tours enregistrés du client et de l'assistant du {{date}}.",
-    "descriptionEmpty": "Sélectionnez un appel pour consulter la conversation enregistrée.",
-    "noSegments": "Aucun segment de transcription n'est encore disponible pour cet appel."
+    "description": "Consultez les tours enregistrés de l'appel du {{date}}."
   },
   "outcome": {
     "answeredByTeam": "Répondu par votre équipe",

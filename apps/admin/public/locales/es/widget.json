@@ -1,18 +1,13 @@
 {
   "chat": {
     "titlePlaceholder": "Escríbanos",
-    "subtitlePlaceholder": "Pregunte por horarios, precios o citas",
     "welcome": "Hola, ¿en qué podemos ayudarle hoy?",
     "composerPlaceholder": "Escriba un mensaje…",
     "send": "Enviar",
     "close": "Cerrar el chat",
     "sendingFailed": "No pudimos enviar su mensaje. Inténtelo de nuevo.",
     "loadingTranscript": "Cargando su conversación…",
-    "chatUnavailable": "El chat no está disponible en este momento.",
-    "emptyBody": "Escriba un mensaje.",
     "limitReached": "No podemos responder aquí en este momento. Llámenos o inténtelo más tarde.",
-    "aiAgentLabel": "Asistente",
-    "youLabel": "Usted",
     "pendingLabel": "Escribiendo…",
     "handoffBanner": "Alguien de nuestro equipo le responderá aquí pronto.",
     "waitingForTeam": "Pedimos a alguien de nuestro equipo que se una. Puede seguir escribiendo mientras tanto.",
@@ -20,7 +15,6 @@
     "teamJoined": "{{name}} se unió a la conversación",
     "teamJoinedNoName": "Alguien de nuestro equipo se unió al chat",
     "teamLabel": "Equipo",
-    "handoffActive": "Chat en pausa",
     "voiceButton": "Hable con nosotros",
     "voiceStart": "Llámenos",
     "voiceConnected": "Está en una llamada con nuestra recepcionista.",
@@ -31,8 +25,7 @@
     "voiceEnd": "Colgar",
     "voiceTranscript": "Llamada de voz",
     "voiceLive": "En vivo",
-    "leaveDetails": "Deje sus datos de contacto",
-    "leadFormSubmitted": "Gracias. Nos pondremos en contacto pronto."
+    "leaveDetails": "Deje sus datos de contacto"
   },
   "lead": {
     "heading": "¿Cómo podemos contactarle?",
@@ -43,7 +36,6 @@
     "submit": "Continuar",
     "invalidEmail": "Revise el correo electrónico.",
     "invalidPhone": "Revise el número de teléfono.",
-    "required": "Complete este campo.",
     "beforeChatHeading": "Antes de empezar",
     "skip": "Omitir"
   },

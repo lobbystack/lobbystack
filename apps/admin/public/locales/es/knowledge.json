@@ -5,28 +5,11 @@
   },
   "manager": {
     "title": "Base de conocimiento",
-    "description": "Añada conocimiento y documentos que el agente puede usar en la vista previa, en SMS y al actualizar la instantánea de voz.",
-    "items": "{{count}} elementos",
-    "manualDocument": "Documento manual",
-    "placeholders": {
-      "documentTitle": "Políticas de la clínica",
-      "documentBody": "Los pacientes deben llegar 10 minutos antes. Traiga un documento de identidad con foto y los datos de su seguro, si corresponde."
-    },
-    "documentTagsPlaceholder": "política,admisión",
-    "saveDocument": "Añadir documento",
-    "savingDocument": "Poniendo en cola...",
-    "currentDocuments": "Documentos actuales",
-    "queuedDocument": "Documento en cola para indexar.",
-    "noDocuments": "Aún no hay documentos."
+    "description": "Añada conocimiento y documentos que el agente puede usar en la vista previa, en SMS y al actualizar la instantánea de voz."
   },
   "preview": {
     "title": "Vista previa del agente",
-    "description": "Pruebe el mismo contexto del negocio que se usa en SMS y en los flujos de IA asíncronos antes de ponerlo frente a sus clientes.",
-    "promptPlaceholder": "¿A qué hora abren mañana?",
-    "generate": "Ejecutar vista previa",
-    "generating": "Generando...",
-    "emptyResponse": "Las respuestas de la vista previa aparecerán aquí cuando ejecute el agente.",
-    "disabled": "Inicie sesión y cree un espacio de trabajo para ejecutar la vista previa real."
+    "description": "Pruebe el mismo contexto del negocio que se usa en SMS y en los flujos de IA asíncronos antes de ponerlo frente a sus clientes."
   },
   "unansweredQuestions": {
     "title": "Preguntas sin respuesta",

@@ -1,17 +1,12 @@
 {
   "page": {
     "title": "Llamadas",
-    "liveUnavailable": "Estado en vivo no disponible",
     "description": "Revise las llamadas recientes y escuche las grabaciones.",
-    "emptyPreview": "Aún no hay transcripción.",
-    "selectCall": "Seleccione una llamada para ver la transcripción.",
     "yesterday": "Ayer",
     "unknownShort": "DE"
   },
   "filters": {
-    "searchPlaceholder": "Buscar llamadas...",
-    "status": "Estado",
-    "allStatuses": "Todos"
+    "status": "Estado"
   },
   "table": {
     "caller": "Cliente",
@@ -29,15 +24,10 @@
     "empty": "Ninguna llamada coincide con los filtros."
   },
   "actions": {
-    "viewTranscript": "Ver transcripción",
-    "pendingTranscript": "Abrir transcripción",
-    "listen": "Escuchar",
     "download": "Descargar audio",
     "copy": "Copiar",
     "play": "Reproducir",
-    "pause": "Pausa",
-    "audioPending": "Grabación pendiente",
-    "audioUnavailable": "Sin grabación"
+    "pause": "Pausa"
   },
   "followUp": {
     "title": "Tarea de seguimiento",
@@ -88,25 +78,11 @@
   },
   "panel": {
     "title": "Llamadas recientes",
-    "description": "Revise las llamadas registradas, abra las transcripciones y descargue las grabaciones.",
-    "captured": "{{count}} registradas",
-    "transcriptReady": "Transcripción lista",
-    "transcriptPending": "Transcripción pendiente",
-    "audioReady": "Audio listo",
-    "recordingPending": "Grabación pendiente",
-    "viewTranscript": "Ver transcripción",
-    "downloadAudio": "Descargar audio",
-    "noCalls": "Todavía no se ha registrado ninguna llamada.",
-    "noBusinessTitle": "Llamadas recientes",
-    "noBusinessDescription": "Cree un espacio de trabajo para revisar grabaciones y transcripciones."
+    "description": "Revise las llamadas registradas, abra las transcripciones y descargue las grabaciones."
   },
   "transcript": {
     "title": "Transcripción de la llamada",
-    "description": "Revise los turnos guardados del cliente y del asistente del {{date}}.",
-    "emptyDescription": "Seleccione una llamada para revisar la conversación guardada.",
-    "descriptionWithDate": "Revise los turnos guardados del cliente y del asistente del {{date}}.",
-    "descriptionEmpty": "Seleccione una llamada para revisar la conversación guardada.",
-    "noSegments": "Aún no hay fragmentos de transcripción para esta llamada."
+    "description": "Revise los turnos guardados del cliente y del asistente del {{date}}."
   },
   "outcome": {
     "answeredByTeam": "Atendida por su equipo",

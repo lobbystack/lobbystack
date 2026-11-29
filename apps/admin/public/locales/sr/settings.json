@@ -3,12 +3,6 @@
     "title": "Podešavanja",
     "description": "Upravljajte podacima naloga i podacima za prijavu."
   },
-  "layout": {
-    "businessDescription": "Upravljajte podacima naloga i podacima za prijavu.",
-    "integrationsDescription": "Povežite alate i aplikacije koje koristite.",
-    "billingDescription": "Pregledajte svoj paket u oblaku i nedavnu aktivnost.",
-    "usageDescription": "Pratite potrošnju u oblaku, ograničenja paketa i kada se resetuju u ovom obračunskom periodu."
-  },
   "sections": {
     "business": "Tim",
     "phoneNumber": "Broj telefona",
@@ -517,9 +511,7 @@
     "theme": {
       "label": "Tema",
       "light": "Svetla",
-      "lightDescription": "Svetle površine sa blagim kontrastom za rad danju.",
-      "dark": "Tamna",
-      "darkDescription": "Prigušene površine koje su prijatnije za oči kasno uveče."
+      "dark": "Tamna"
     },
     "telemetry": {
       "label": "Deli podatke o korišćenju",
@@ -538,51 +530,20 @@
       "manage": "Upravljaj",
       "setUp": "Podesi"
     },
-    "providers": {
-      "google": "Sinhronizujte zakazivanja sa servisom Google Calendar."
-    },
     "google": {
       "sheetTitle": "Google Calendar",
       "sheetDescription": "Izaberite kalendar u koji stižu zakazivanja.",
-      "privacyNoticeText": "Povezivanjem servisa Google Calendar omogućavate da {{appName}} čita dostupnost u Vašem kalendaru i da kreira, menja ili briše termine u kalendaru koji izaberete.",
-      "privacyPolicyLinkText": "Politika privatnosti",
-      "staffLabel": "Član tima",
-      "selectStaff": "Izaberite člana tima",
-      "chooseStaffFirst": "Izaberite člana tima čiji Google Calendar želite da povežete.",
       "connect": "Poveži Google",
-      "connecting": "Preusmeravanje...",
       "reconnect": "Ponovo poveži",
       "disconnect": "Prekini vezu",
-      "disconnecting": "Prekidanje veze...",
       "disconnectedSuccess": "Veza sa servisom Google Calendar je prekinuta.",
-      "disconnectFailed": "Nije moguće prekinuti vezu sa servisom Google Calendar.",
-      "disconnectConfirmTitle": "Prekinuti vezu sa servisom Google Calendar?",
-      "disconnectConfirmDescription": "Ovim se uklanja trenutna veza sa servisom Google Calendar za zakazivanja.",
-      "disconnectConfirm": "Potvrđujete?",
-      "disconnectConfirmAction": "Prekini vezu sa Google Calendar",
-      "disconnectCancel": "Otkaži",
       "connectedSuccess": "Google Calendar je povezan.",
       "connectFailed": "Nismo uspeli da povežemo Google Calendar. Pokušajte ponovo.",
-      "selectedCalendar": "Izabrani kalendar",
-      "noCalendarSelected": "Kalendar još nije izabran.",
       "calendarLabel": "Google kalendar",
       "selectCalendar": "Izaberite kalendar",
-      "chooseCalendarFirst": "Izaberite Google kalendar pre čuvanja.",
-      "loadingCalendars": "Učitavanje kalendara...",
       "refreshCalendars": "Osveži",
       "calendarSaved": "Kalendar je sačuvan.",
-      "calendarSaveFailed": "Nije moguće sačuvati izabrani Google kalendar.",
-      "calendarListFailed": "Nije moguće učitati Google kalendare.",
-      "mappedConnections": "Povezani Google nalozi",
-      "mappedConnectionsDescription": "Svaka Google veza pripada jednom članu tima koji prima zakazivanja.",
-      "unknownStaff": "Nepoznat član tima",
-      "noConnections": "Još nema veza sa servisom Google Calendar.",
-      "notConnectedForStaff": "Ovaj član tima još nema povezan Google Calendar.",
-      "notConnectedDescription": "Povežite Google Calendar da biste počeli da sinhronizujete zakazivanja.",
-      "noStaff": "Dodajte člana tima koji prima zakazivanja pre povezivanja servisa Google Calendar.",
       "primaryCalendarLabel": "{{summary}} (glavni)",
-      "lastSyncState": "Stanje poslednje sinhronizacije",
-      "lastSyncOk": "U redu",
       "syncNeedsAttention": "Potrebna je pažnja",
       "discoveryFailed": "Agent nije mogao da pristupi Google Calendar nalogu. Osvežite ili ponovo povežite nalog."
     },
@@ -668,10 +629,7 @@
     },
     "summary": {
       "title": "Pregled sinhronizacije kalendara",
-      "description": "Brz pregled rada integracija.",
-      "connectedCalendars": "Povezani kalendari",
-      "openIssues": "Otvoreni problemi sinhronizacije",
-      "syncedAppointments": "Sinhronizovani termini"
+      "description": "Brz pregled rada integracija."
     },
     "instagram": {
       "connectedSuccess": "Instagram je povezan. Vaš agent sada odgovara na direktne poruke.",
@@ -975,15 +933,11 @@
     "timezone": "Vremenska zona",
     "transferPolicy": "Pravila preusmeravanja",
     "services": "Usluge u snimku",
-    "knowledgeDigest": "Sažetak znanja",
-    "emptyDigest": "Sažetak još nije generisan. Dodajte znanje ili dokumente kako bi agent imao više informacija."
+    "knowledgeDigest": "Sažetak znanja"
   },
   "nextSteps": {
     "title": "Sledeći koraci",
-    "description": "Doradite ponašanje agenta pre nego što preusmerite stvarne pozive.",
-    "hours": "Podesite radno vreme, usluge i dodelu članova tima kako bi zakazivanje predlagalo stvarne termine.",
-    "transfer": "Dodajte pravila preusmeravanja i rezervni broj pre nego što počnete da preusmeravate hitne pozive.",
-    "snapshot": "Osvežite snimak posle većih promena pravila kako bi ih glasovni agent brzo preuzeo."
+    "description": "Doradite ponašanje agenta pre nego što preusmerite stvarne pozive."
   },
   "notifications": {
     "title": "Obaveštenja",
@@ -1296,19 +1250,6 @@
       "cancel": "Otkaži",
       "done": "Veza sa aplikacijom je prekinuta",
       "failed": "Nismo uspeli da prekinemo vezu sa aplikacijom. Pokušajte ponovo."
-    },
-    "scopes": {
-      "business_read": "Čitanje podataka o firmi, radnog vremena, usluga, kao i podešavanja i pravila agenta",
-      "business_write": "Izmena podataka o firmi, radnog vremena, usluga, kao i podešavanja i pravila agenta, uključujući broj na koji se pozivi prebacuju",
-      "calls_read": "Čitanje poziva, rezimea i transkripata",
-      "contacts_read": "Čitanje kontakata",
-      "contacts_write": "Kreiranje i izmena kontakata",
-      "appointments_read": "Čitanje zakazanih i slobodnih termina",
-      "appointments_write": "Zakazivanje, otkazivanje i pomeranje termina",
-      "messages_read": "Čitanje poruka koje je primio agent",
-      "messages_write": "Označavanje poruka kao završenih",
-      "knowledge_read": "Čitanje i pretraga unosa u znanje, čestih pitanja, veb-sajtova i fajlova",
-      "knowledge_write": "Dodavanje, izmena i brisanje unosa u znanje, čestih pitanja, veb-sajtova i fajlova"
     }
   },
   "partnerAccess": {

@@ -3,12 +3,6 @@
     "title": "Réglages",
     "description": "Gérez les détails de votre compte et vos identifiants de connexion."
   },
-  "layout": {
-    "businessDescription": "Gérez les détails de votre compte et vos identifiants de connexion.",
-    "integrationsDescription": "Connectez vos outils et applications préférés.",
-    "billingDescription": "Consultez votre forfait hébergé et l’activité récente.",
-    "usageDescription": "Suivez l'utilisation hébergée, les limites du forfait et la date de réinitialisation de la période en cours."
-  },
   "sections": {
     "business": "Équipe",
     "phoneNumber": "Numéro de téléphone",
@@ -517,9 +511,7 @@
     "theme": {
       "label": "Thème",
       "light": "Clair",
-      "lightDescription": "Des surfaces lumineuses au contraste doux pour le travail de jour.",
-      "dark": "Sombre",
-      "darkDescription": "Des surfaces tamisées plus confortables pour les sessions tardives."
+      "dark": "Sombre"
     },
     "telemetry": {
       "label": "Partager les données d'utilisation",
@@ -538,51 +530,20 @@
       "manage": "Gérer",
       "setUp": "Configurer"
     },
-    "providers": {
-      "google": "Synchronisez les réservations avec Google Calendar."
-    },
     "google": {
       "sheetTitle": "Google Calendar",
       "sheetDescription": "Choisissez le calendrier qui reçoit vos réservations.",
-      "privacyNoticeText": "La connexion à Google Calendar permet à {{appName}} de lire la disponibilité de votre calendrier et de créer, mettre à jour ou supprimer des rendez-vous sur le calendrier que vous sélectionnez.",
-      "privacyPolicyLinkText": "Politique de confidentialité",
-      "staffLabel": "Membre de l'équipe",
-      "selectStaff": "Choisir un membre",
-      "chooseStaffFirst": "Choisissez le membre de l'équipe dont vous voulez connecter le Google Calendar.",
       "connect": "Connecter Google",
-      "connecting": "Redirection...",
       "reconnect": "Reconnecter",
       "disconnect": "Déconnecter",
-      "disconnecting": "Déconnexion...",
       "connectedSuccess": "Google Calendar connecté.",
       "disconnectedSuccess": "Google Calendar a bien été déconnecté.",
       "connectFailed": "Impossible de connecter Google Calendar. Réessayez.",
-      "disconnectFailed": "Impossible de déconnecter Google Calendar.",
-      "disconnectConfirmTitle": "Déconnecter Google Calendar ?",
-      "disconnectConfirmDescription": "Cela supprimera la connexion Google Calendar actuelle pour les réservations.",
-      "disconnectConfirm": "Confirmer ?",
-      "disconnectConfirmAction": "Déconnecter Google Calendar",
-      "disconnectCancel": "Annuler",
-      "selectedCalendar": "Calendrier sélectionné",
-      "noCalendarSelected": "Aucun calendrier sélectionné pour le moment.",
       "calendarLabel": "Calendrier Google",
       "selectCalendar": "Choisir un calendrier",
-      "chooseCalendarFirst": "Choisissez un calendrier Google avant d'enregistrer.",
-      "loadingCalendars": "Chargement des calendriers...",
       "refreshCalendars": "Actualiser",
       "calendarSaved": "Calendrier enregistré.",
-      "calendarSaveFailed": "Impossible d'enregistrer le calendrier Google sélectionné.",
-      "calendarListFailed": "Impossible de charger les calendriers Google pour ce membre de l'équipe.",
-      "mappedConnections": "Connexions Google associées",
-      "mappedConnectionsDescription": "Chaque connexion Google appartient à un seul membre réservable de l'équipe.",
-      "unknownStaff": "Membre de l'équipe inconnu",
-      "noConnections": "Aucune connexion Google Calendar n'existe encore.",
-      "notConnectedForStaff": "Ce membre de l'équipe n'a pas encore de Google Calendar connecté.",
-      "notConnectedDescription": "Connectez Google Calendar pour commencer à synchroniser les réservations.",
-      "noStaff": "Ajoutez un membre réservable de l'équipe avant de connecter Google Calendar.",
       "primaryCalendarLabel": "{{summary}} (Principal)",
-      "lastSyncState": "État de la dernière synchronisation",
-      "lastSyncOk": "Sain",
       "syncNeedsAttention": "Attention requise",
       "discoveryFailed": "Votre agent n'a pas pu joindre votre Google Calendar. Actualisez ou reconnectez le compte."
     },
@@ -668,10 +629,7 @@
     },
     "summary": {
       "title": "Résumé de synchronisation",
-      "description": "Un aperçu rapide du fonctionnement des intégrations calendaires.",
-      "connectedCalendars": "Calendriers connectés",
-      "openIssues": "Problèmes ouverts",
-      "syncedAppointments": "Rendez-vous synchronisés"
+      "description": "Un aperçu rapide du fonctionnement des intégrations calendaires."
     },
     "instagram": {
       "connectedSuccess": "Instagram est connecté. Votre agent répond désormais aux messages privés.",
@@ -975,15 +933,11 @@
     "timezone": "Fuseau horaire",
     "transferPolicy": "Politique de transfert",
     "services": "Services dans l'instantané",
-    "knowledgeDigest": "Résumé des connaissances",
-    "emptyDigest": "Aucun résumé généré pour le moment. Ajoutez des connaissances ou des documents pour enrichir l'agent."
+    "knowledgeDigest": "Résumé des connaissances"
   },
   "nextSteps": {
     "title": "Prochaines étapes",
-    "description": "Affinez le comportement de l'agent avant d'acheminer du trafic réel.",
-    "hours": "Définissez les heures, les services et les affectations d'équipe afin que la réservation puisse proposer de vrais créneaux.",
-    "transfer": "Ajoutez des règles de transfert et un numéro de secours avant de transférer les appels urgents.",
-    "snapshot": "Actualisez votre instantané après d'importants changements de politique pour que la voix les prenne rapidement en compte."
+    "description": "Affinez le comportement de l'agent avant d'acheminer du trafic réel."
   },
   "notifications": {
     "title": "Notifications",
@@ -1296,19 +1250,6 @@
       "cancel": "Annuler",
       "done": "Application déconnectée",
       "failed": "Impossible de déconnecter l'application. Réessayez."
-    },
-    "scopes": {
-      "business_read": "Lire les informations, les heures, les services, ainsi que les réglages et les règles de l'agent de l'entreprise",
-      "business_write": "Modifier les informations, les heures, les services, ainsi que les réglages et les règles de l'agent de l'entreprise, y compris le numéro de transfert des appels",
-      "calls_read": "Lire les appels, les résumés et les transcriptions",
-      "contacts_read": "Lire les contacts",
-      "contacts_write": "Créer et modifier des contacts",
-      "appointments_read": "Lire les rendez-vous et les plages libres",
-      "appointments_write": "Réserver, annuler et déplacer des rendez-vous",
-      "messages_read": "Lire les messages pris par l'agent",
-      "messages_write": "Marquer les messages comme faits",
-      "knowledge_read": "Lire et chercher les entrées de connaissances, les FAQ, les sites web et les fichiers",
-      "knowledge_write": "Ajouter, modifier et supprimer des entrées de connaissances, des FAQ, des sites web et des fichiers"
     }
   },
   "partnerAccess": {

@@ -46,12 +46,7 @@
     "noResults": "Nijedna zemlja nije pronađena."
   },
   "badges": {
-    "live": "Uživo",
-    "configured": "Podešeno",
-    "active": "Aktivno",
-    "inactive": "Neaktivno",
-    "voice": "Glas",
-    "sms": "SMS"
+    "active": "Aktivno"
   },
   "channels": {
     "phoneCall": "Telefon",
@@ -74,14 +69,9 @@
     "receptionist": "Agent",
     "prompt": "Prompt"
   },
-  "aiPhoneNumber": {
-    "copy": "Kopiraj AI broj telefona",
-    "copied": "AI broj telefona je kopiran"
-  },
   "errorBoundary": {
     "title": "Nešto nije u redu",
-    "description": "Ponovo učitajte kontrolnu tablu i pokušajte još jednom. Greška je prijavljena.",
-    "reload": "Ponovo učitaj"
+    "description": "Ponovo učitajte kontrolnu tablu i pokušajte još jednom. Greška je prijavljena."
   },
   "feedback": {
     "trigger": "Povratne informacije",

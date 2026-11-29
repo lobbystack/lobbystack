@@ -10,13 +10,8 @@
     "tooManyBusinesses": "Ya es propietario de 10 espacios de trabajo, el límite para una cuenta."
   },
   "adminRequired": {
-    "eyebrow": "Configuración del espacio de trabajo",
     "title": "La configuración está pendiente de un administrador",
-    "description": "Este espacio de trabajo aún se está configurando. Pida a un propietario o administrador que termine la configuración antes de usarlo.",
-    "descriptionWithBusiness": "{{businessName}} aún se está configurando. Pida a un propietario o administrador del espacio de trabajo que termine la configuración antes de usarlo.",
-    "statusTitle": "Su acceso está activo",
-    "statusDescription": "Podrá usar el espacio de trabajo cuando un administrador complete la configuración inicial. Solo los propietarios y administradores del espacio de trabajo pueden cambiar la configuración.",
-    "goToWorkspace": "Ir al espacio de trabajo"
+    "description": "Este espacio de trabajo aún se está configurando. Pida a un propietario o administrador que termine la configuración antes de usarlo."
   },
   "brand": {
     "title": "Personalice esta aplicación",
@@ -42,29 +37,9 @@
   },
   "businessName": {
     "title": "¿Cómo se llama su negocio?",
-    "createTitle": "Crear espacio de trabajo",
-    "createDescription": "Estos datos son la base del contexto de su agente.",
-    "existingTitle": "El espacio de trabajo ya existe",
-    "existingDescription": "Continúe la configuración con el espacio de trabajo activo.",
-    "configured": "Los datos del negocio ya están configurados.",
-    "continueSetup": "Continuar configuración",
-    "loading": "Cargando espacios de trabajo...",
     "unavailable": "La configuración del espacio de trabajo no está disponible.",
     "label": "Nombre del negocio",
     "placeholder": "Bar George",
-    "slugLabel": "Slug",
-    "slugPlaceholder": "clinica-familiar-maple",
-    "timezoneLabel": "Zona horaria",
-    "timezonePlaceholder": "America/Toronto",
-    "typeLabel": "Tipo de negocio",
-    "types": {
-      "serviceCompany": "Empresa de servicios",
-      "clinic": "Clínica",
-      "salon": "Salón o spa",
-      "professionalServices": "Servicios profesionales",
-      "other": "Otro"
-    },
-    "create": "Crear y continuar",
     "continue": "Continuar",
     "submitting": "Guardando...",
     "submitFailed": "No pudimos guardar el nombre de su negocio. Inténtelo de nuevo."
@@ -181,15 +156,9 @@
     },
     "title": "Elija el número de teléfono de su agente",
     "countryLabel": "País",
-    "kindLocal": "Local",
-    "kindTollFree": "Gratuito",
     "areaCodeLabel": "Código de área",
     "areaCodePlaceholder": "Código de área",
-    "cityLabel": "Ciudad",
-    "cityPlaceholder": "Ciudad",
-    "location": "Ubicación",
     "capabilities": "Funciones",
-    "voiceSms": "Voz · SMS",
     "search": "Buscar",
     "searching": "Buscando...",
     "tableHeaders": {
@@ -212,7 +181,6 @@
     "tooManySearches": "Demasiadas búsquedas. Espere un momento e inténtelo de nuevo.",
     "unavailable": "Ese número acaba de ser asignado. Elija otro de la lista actualizada.",
     "selectedTitle": "El número de teléfono de su agente",
-    "selectedNumberLabel": "Número seleccionado",
     "numbersUnavailable": "Los números de teléfono aún no están configurados en este panel. Pida a quien lo administra que conecte un proveedor de telefonía.",
     "country": {
       "title": "Todavía no ofrecemos números en este país ({{country}}).",

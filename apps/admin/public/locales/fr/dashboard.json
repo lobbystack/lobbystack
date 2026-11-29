@@ -1,8 +1,4 @@
 {
-  "headers": {
-    "dashboardTitle": "Tableau de bord",
-    "dashboardDescription": "Suivez l'état de préparation pour les appels, les messages et la prise de rendez-vous."
-  },
   "analyticsPage": {
     "title": "Analytique",
     "description": "Consultez les tendances d'engagement pour les appels, les messages et l'activite de reservation."
@@ -179,66 +175,29 @@
   },
   "setup": {
     "title": "Créer votre premier espace de travail",
-    "description": "Cela initialise l'espace de travail, le profil de l'agent et le premier instantané utilisé par la voix.",
-    "businessName": "Nom de l'entreprise",
-    "slug": "Slug",
-    "timezone": "Fuseau horaire",
-    "businessType": "Type d'entreprise",
-    "placeholders": {
-      "businessName": "Clinique familiale Maple",
-      "slug": "clinique-familiale-maple"
-    },
-    "businessTypes": {
-      "clinic": "Clinique",
-      "repair_shop": "Atelier de réparation",
-      "salon": "Salon",
-      "service_company": "Entreprise de services",
-      "other": "Autre"
-    },
-    "selectBusinessType": "Choisir un type d'entreprise",
-    "create": "Créer l'espace de travail",
-    "creating": "Création...",
-    "created": "Espace de travail créé. L'instantané de l'agent se met à jour.",
-    "failed": "Impossible de créer l'espace de travail."
+    "description": "Cela initialise l'espace de travail, le profil de l'agent et le premier instantané utilisé par la voix."
   },
   "cards": {
     "calls": {
-      "title": "Appels traités",
-      "footer": "La dernière activité entrante est disponible dans la boîte de réception."
+      "title": "Appels traités"
     },
     "services": {
-      "title": "Services configurés",
-      "footer": "Ils alimentent à la fois l'agent et le moteur de réservation."
+      "title": "Services configurés"
     },
     "hours": {
-      "title": "Jours d'ouverture définis",
-      "footer": "Les heures structurées font autorité sur les documents."
+      "title": "Jours d'ouverture définis"
     },
     "knowledge": {
-      "title": "Éléments de connaissance",
-      "footer": "Les connaissances et documents renforcent les réponses d'aperçu et par SMS."
-    },
-    "snapshot": "Instantané {{version}}"
+      "title": "Éléments de connaissance"
+    }
   },
   "quickActions": {
     "title": "Actions rapides",
-    "description": "Gardez {{businessName}} prêt pour les appels, les SMS et les flux de réservation.",
-    "configureProfile": "Configurer le profil de l'agent",
-    "addKnowledge": "Ajouter des connaissances et des documents",
-    "reviewInbox": "Consulter la boîte d'appels",
-    "readiness": "État de préparation",
-    "servicesConfigured": "{{count}} services configurés",
-    "daysConfigured": "{{count}} jours avec heures d'ouverture",
-    "knowledgeItems": "{{count}} éléments de connaissance indexés",
-    "phoneNumbers": "{{count}} numéros de téléphone associés",
-    "currentGreeting": "Salutation actuelle"
+    "description": "Gardez {{businessName}} prêt pour les appels, les SMS et les flux de réservation."
   },
   "nextSteps": {
     "title": "Prochaines étapes",
-    "description": "Ajustez le comportement de l'agent avant d'acheminer du trafic réel.",
-    "hours": "Définissez les heures, les services et les affectations d'équipe afin que la réservation puisse proposer de vrais créneaux.",
-    "transfer": "Ajoutez des règles de transfert et un numéro de secours avant de transférer les appels urgents.",
-    "snapshot": "Actualisez l'instantané après des changements de politique importants pour que la voix les prenne rapidement en compte."
+    "description": "Ajustez le comportement de l'agent avant d'acheminer du trafic réel."
   },
   "activation": {
     "hearIt": {

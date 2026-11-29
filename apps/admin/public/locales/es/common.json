@@ -46,12 +46,7 @@
     "noResults": "No se encontró ningún país."
   },
   "badges": {
-    "live": "En vivo",
-    "configured": "Configurado",
-    "active": "Activo",
-    "inactive": "Inactivo",
-    "voice": "Voz",
-    "sms": "SMS"
+    "active": "Activo"
   },
   "channels": {
     "phoneCall": "Teléfono",
@@ -74,14 +69,9 @@
     "receptionist": "Agente",
     "prompt": "Instrucción"
   },
-  "aiPhoneNumber": {
-    "copy": "Copiar el número de teléfono de la IA",
-    "copied": "Número de teléfono de la IA copiado"
-  },
   "errorBoundary": {
     "title": "Algo salió mal",
-    "description": "Vuelva a cargar el panel e inténtelo de nuevo. Se ha notificado el error.",
-    "reload": "Volver a cargar"
+    "description": "Vuelva a cargar el panel e inténtelo de nuevo. Se ha notificado el error."
   },
   "feedback": {
     "trigger": "Comentarios",

@@ -10,13 +10,8 @@
     "tooManyBusinesses": "You already own 10 workspaces, the limit for one account."
   },
   "adminRequired": {
-    "eyebrow": "Workspace setup",
     "title": "Setup is waiting on an admin",
-    "description": "This workspace is still being configured. Ask a workspace owner or admin to finish setup before you use it.",
-    "descriptionWithBusiness": "{{businessName}} is still being configured. Ask a workspace owner or admin to finish setup before you use it.",
-    "statusTitle": "Your access is active",
-    "statusDescription": "You will be able to use the workspace once an admin completes onboarding. Setup changes are limited to workspace owners and admins.",
-    "goToWorkspace": "Go to workspace"
+    "description": "This workspace is still being configured. Ask a workspace owner or admin to finish setup before you use it."
   },
   "brand": {
     "title": "Make this app your own",
@@ -42,29 +37,9 @@
   },
   "businessName": {
     "title": "What's your business called?",
-    "createTitle": "Create workspace",
-    "createDescription": "These details become the foundation of the agent context.",
-    "existingTitle": "Workspace already exists",
-    "existingDescription": "Continue setup using the active workspace.",
-    "configured": "Business details are already configured.",
-    "continueSetup": "Continue setup",
-    "loading": "Loading workspaces...",
     "unavailable": "Workspace setup is unavailable.",
     "label": "Business name",
     "placeholder": "Bar George",
-    "slugLabel": "Slug",
-    "slugPlaceholder": "maple-family-clinic",
-    "timezoneLabel": "Timezone",
-    "timezonePlaceholder": "America/Toronto",
-    "typeLabel": "Business type",
-    "types": {
-      "serviceCompany": "Service company",
-      "clinic": "Clinic",
-      "salon": "Salon or spa",
-      "professionalServices": "Professional services",
-      "other": "Other"
-    },
-    "create": "Create and continue",
     "continue": "Continue",
     "submitting": "Saving...",
     "submitFailed": "We couldn't save your business name. Try again."
@@ -179,15 +154,9 @@
     },
     "title": "Pick your agent's phone number",
     "countryLabel": "Country",
-    "kindLocal": "Local",
-    "kindTollFree": "Toll-free",
     "areaCodeLabel": "Area code",
     "areaCodePlaceholder": "Area code",
-    "cityLabel": "City",
-    "cityPlaceholder": "City",
-    "location": "Location",
     "capabilities": "Capabilities",
-    "voiceSms": "Voice · SMS",
     "search": "Search",
     "searching": "Searching...",
     "tableHeaders": {
@@ -210,7 +179,6 @@
     "tooManySearches": "Too many searches. Please wait a bit and try again.",
     "unavailable": "That number was just taken. Pick another one from the refreshed list.",
     "selectedTitle": "Your agent's phone number",
-    "selectedNumberLabel": "Selected number",
     "numbersUnavailable": "Phone numbers aren't set up on this dashboard yet. Ask whoever runs it to connect a phone provider.",
     "country": {
       "title": "We don't offer numbers in this country yet ({{country}}).",

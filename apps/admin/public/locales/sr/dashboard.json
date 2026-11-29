@@ -1,8 +1,4 @@
 {
-  "headers": {
-    "dashboardTitle": "Kontrolna tabla",
-    "dashboardDescription": "Pratite spremnost za pozive, poruke i zakazivanje."
-  },
   "analyticsPage": {
     "title": "Analitika",
     "description": "Pratite trendove angažovanja kroz pozive, poruke i zakazivanja."
@@ -179,66 +175,29 @@
   },
   "setup": {
     "title": "Kreirajte svoj prvi radni prostor",
-    "description": "Ovim se kreiraju radni prostor, profil agenta i prvi snimak podešavanja koji koristi glasovni kanal.",
-    "businessName": "Naziv firme",
-    "slug": "Slug",
-    "timezone": "Vremenska zona",
-    "businessType": "Vrsta firme",
-    "placeholders": {
-      "businessName": "Porodična klinika Javor",
-      "slug": "porodicna-klinika-javor"
-    },
-    "businessTypes": {
-      "clinic": "Klinika",
-      "repair_shop": "Servis",
-      "salon": "Salon",
-      "service_company": "Uslužna firma",
-      "other": "Ostalo"
-    },
-    "selectBusinessType": "Izaberite vrstu firme",
-    "create": "Kreiraj radni prostor",
-    "creating": "Kreiranje...",
-    "created": "Radni prostor je kreiran. Snimak podešavanja agenta se sada osvežava.",
-    "failed": "Kreiranje radnog prostora nije uspelo."
+    "description": "Ovim se kreiraju radni prostor, profil agenta i prvi snimak podešavanja koji koristi glasovni kanal."
   },
   "cards": {
     "calls": {
-      "title": "Obrađeni pozivi",
-      "footer": "Najnovija dolazna aktivnost dostupna je u prijemnom sandučetu."
+      "title": "Obrađeni pozivi"
     },
     "services": {
-      "title": "Podešene usluge",
-      "footer": "Koriste ih i agent i sistem za zakazivanje."
+      "title": "Podešene usluge"
     },
     "hours": {
-      "title": "Podešeni radni dani",
-      "footer": "Strukturirano radno vreme ima prednost nad dokumentima."
+      "title": "Podešeni radni dani"
     },
     "knowledge": {
-      "title": "Stavke znanja",
-      "footer": "Znanje i dokumenti poboljšavaju odgovore u pregledu i putem SMS-a."
-    },
-    "snapshot": "Snimak {{version}}"
+      "title": "Stavke znanja"
+    }
   },
   "quickActions": {
     "title": "Brze radnje",
-    "description": "Održavajte firmu {{businessName}} spremnom za pozive, SMS i zakazivanje.",
-    "configureProfile": "Podesite profil agenta",
-    "addKnowledge": "Dodajte znanje i dokumente",
-    "reviewInbox": "Pregledajte prijemno sanduče poziva",
-    "readiness": "Spremnost podešavanja",
-    "servicesConfigured": "Podešene usluge: {{count}}",
-    "daysConfigured": "Dani sa radnim vremenom: {{count}}",
-    "knowledgeItems": "Indeksirane stavke znanja: {{count}}",
-    "phoneNumbers": "Povezani brojevi telefona: {{count}}",
-    "currentGreeting": "Trenutni pozdrav"
+    "description": "Održavajte firmu {{businessName}} spremnom za pozive, SMS i zakazivanje."
   },
   "nextSteps": {
     "title": "Sledeći koraci",
-    "description": "Doradite ponašanje agenta pre nego što na njega usmerite prave pozive.",
-    "hours": "Podesite radno vreme i usluge kako bi zakazivanje predlagalo stvarne termine.",
-    "transfer": "Dodajte pravila preusmeravanja i rezervni broj pre nego što preusmerite hitne pozive.",
-    "snapshot": "Osvežite snimak podešavanja nakon većih promena pravila kako bi ih glasovni kanal brzo preuzeo."
+    "description": "Doradite ponašanje agenta pre nego što na njega usmerite prave pozive."
   },
   "activation": {
     "hearIt": {

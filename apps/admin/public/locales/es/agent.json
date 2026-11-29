@@ -509,19 +509,12 @@
     "moveUp": "Subir",
     "moveDown": "Bajar",
     "dragToReorder": "Arrastre para reordenar",
-    "activateEntry": "Activar entrada",
-    "deactivateEntry": "Desactivar entrada",
     "upload": "Subir",
     "uploading": "Subiendo…",
     "saveFailed": "No pudimos guardar sus ajustes. Inténtelo de nuevo.",
     "edit": "Editar",
     "cancel": "Cancelar",
     "editField": "Editar: {{field}}"
-  },
-  "loading": {
-    "workspace": "Cargando espacio de trabajo…",
-    "rules": "Cargando reglas…",
-    "knowledge": "Cargando conocimiento…"
   },
   "readOnly": "Los lectores no pueden hacer cambios.",
   "empty": {

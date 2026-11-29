@@ -509,19 +509,12 @@
     "moveUp": "Pomeri gore",
     "moveDown": "Pomeri dole",
     "dragToReorder": "Prevucite da promenite redosled",
-    "activateEntry": "Aktiviraj unos",
-    "deactivateEntry": "Deaktiviraj unos",
     "upload": "Otpremi",
     "uploading": "Otpremanje…",
     "saveFailed": "Nismo mogli da sačuvamo podešavanja. Pokušajte ponovo.",
     "edit": "Izmeni",
     "cancel": "Otkaži",
     "editField": "Izmeni: {{field}}"
-  },
-  "loading": {
-    "workspace": "Učitavanje radnog prostora…",
-    "rules": "Učitavanje pravila…",
-    "knowledge": "Učitavanje znanja…"
   },
   "readOnly": "Posmatrači ne mogu da prave izmene.",
   "empty": {
