@@ -1091,7 +1091,7 @@
       "description": "Dajte ključu naziv koji ćete prepoznati i dozvolite samo pristup koji mu je potreban.",
       "nameLabel": "Naziv",
       "namePlaceholder": "CRM sinhronizacija",
-      "scopesLabel": "Pristup",
+      "scopesLabel": "Dozvole",
       "nameRequired": "Unesite naziv.",
       "scopesRequired": "Izaberite bar jednu dozvolu.",
       "cancel": "Otkaži",
@@ -1122,22 +1122,60 @@
       "cancel": "Otkaži",
       "done": "API ključ je ažuriran"
     },
-    "scopes": {
-      "business_read": "Čitanje podataka o firmi, radnog vremena, usluga, kao i podešavanja i pravila agenta",
-      "business_write": "Izmena podataka o firmi, radnog vremena, usluga, kao i podešavanja i pravila agenta, uključujući broj na koji se pozivi prebacuju",
-      "calls_read": "Čitanje poziva, rezimea i transkripata",
-      "contacts_read": "Čitanje kontakata",
-      "contacts_write": "Kreiranje i izmena kontakata",
-      "appointments_read": "Čitanje zakazanih i slobodnih termina",
-      "appointments_write": "Zakazivanje, otkazivanje i pomeranje termina",
-      "messages_read": "Čitanje poruka koje je primio agent",
-      "messages_write": "Označavanje poruka kao završenih",
-      "knowledge_read": "Čitanje unosa u znanje, čestih pitanja, veb-sajtova i fajlova",
-      "knowledge_write": "Dodavanje, izmena i brisanje unosa u znanje, čestih pitanja, veb-sajtova i fajlova",
-      "billing_manage": "Pregled plana, podešavanje limita potrošnje i pokretanje plaćanja",
-      "phone_numbers_manage": "Pretraga, kupovina, zamena i oslobađanje brojeva telefona",
-      "team_manage": "Pozivanje i uklanjanje članova tima, promena uloga i predaja radnog prostora",
-      "webhooks_manage": "Kreiranje i brisanje webhook endpointa"
+    "permissions": {
+      "about": "O dozvoli {{name}}",
+      "modes": {
+        "all": "Sve",
+        "restricted": "Ograničene"
+      },
+      "levels": {
+        "none": "Bez pristupa",
+        "read": "Čitanje",
+        "write": "Pisanje",
+        "manage": "Upravljanje"
+      },
+      "resources": {
+        "business": {
+          "name": "Firma",
+          "description": "Podaci o firmi, radno vreme, usluge i podešavanja agenta."
+        },
+        "calls": {
+          "name": "Pozivi",
+          "description": "Pozivi, sa sažecima i transkriptima."
+        },
+        "contacts": {
+          "name": "Kontakti",
+          "description": "Kontakti. Pisanje omogućava dodavanje i izmenu."
+        },
+        "appointments": {
+          "name": "Termini",
+          "description": "Termini i slobodna vremena. Pisanje zakazuje, pomera i otkazuje."
+        },
+        "messages": {
+          "name": "Poruke",
+          "description": "Poruke koje je agent primio. Pisanje ih označava rešenim."
+        },
+        "knowledge": {
+          "name": "Znanje",
+          "description": "Sajtovi, fajlovi i česta pitanja. Pisanje dodaje, menja i briše."
+        },
+        "phoneNumbers": {
+          "name": "Brojevi telefona",
+          "description": "Pronalaženje, kupovina, zamena i oslobađanje brojeva."
+        },
+        "webhooks": {
+          "name": "Webhookovi",
+          "description": "Pravljenje i brisanje webhook endpointa."
+        },
+        "billing": {
+          "name": "Naplata",
+          "description": "Pregled paketa, limit potrošnje i pokretanje plaćanja."
+        },
+        "team": {
+          "name": "Tim",
+          "description": "Pozivanje i uklanjanje članova i promena uloga."
+        }
+      }
     }
   },
   "webhooks": {

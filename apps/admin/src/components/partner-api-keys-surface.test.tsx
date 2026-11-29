@@ -13,6 +13,12 @@ import { PartnerApiKeysSurface } from "./partner-api-keys-surface";
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); fixture.namespaces = []; });
 
+/** Sets a permission row to a level, through its select. */
+async function choose(user: ReturnType<typeof userEvent.setup>, resource: string, level: string) {
+  await user.click(screen.getByRole("combobox", { name: `apiKeys.permissions.resources.${resource}.name` }));
+  await user.click(await screen.findByRole("option", { name: `apiKeys.permissions.levels.${level}` }));
+}
+
 const record = (overrides: Record<string, unknown> = {}) => ({ id: "k1", name: "Client onboarding", prefix: "lsp_1a2b3c4d", scopes: ["business:read", "businesses:create"], createdAt: "2026-10-26T12:00:00.000Z", createdBy: { userId: "owner", name: "Olive", email: "olive@example.test" }, lastUsedAt: null, revokedAt: null, ...overrides });
 
 function renderAs(role: "owner" | "admin" | "member", initialKeys: Array<Record<string, unknown>> = []) {
@@ -57,14 +63,13 @@ describe("the partner console's API keys page", () => {
     expect(fetchMock).toHaveBeenCalledWith("/api/partner/platform-keys?partnerId=partner", expect.anything());
     await user.click(screen.getByRole("button", { name: /apiKeys.create.action/ }));
     await user.type(screen.getByLabelText("apiKeys.create.nameLabel"), "Client onboarding");
-    expect(screen.getByText("apiKeys.scopes.businesses_create")).toBeTruthy();
-    expect(screen.getByText("apiKeys.scopes.users_create")).toBeTruthy();
-    await user.click(screen.getByRole("checkbox", { name: /businesses:create/ }));
+    expect(screen.getByRole("combobox", { name: "apiKeys.permissions.resources.ownerAccounts.name" })).toBeTruthy();
+    await choose(user, "newBusinesses", "manage");
     await user.click(screen.getByRole("button", { name: "apiKeys.create.submit" }));
     expect((await screen.findByTestId("secret-value")).textContent).toBe("lsp_1a2b3c4d_secretsecretsecretsecretsecret12");
     const post = fetchMock.mock.calls.find(([, init]) => init?.method === "POST");
     expect(post?.[0]).toBe("/api/partner/platform-keys");
-    expect(JSON.parse(String(post?.[1]?.body))).toEqual({ partnerId: "partner", name: "Client onboarding", scopes: ["calls:read", "contacts:read", "appointments:read", "messages:read", "business:read", "businesses:create"] });
+    expect(JSON.parse(String(post?.[1]?.body))).toEqual({ partnerId: "partner", name: "Client onboarding", scopes: ["business:read", "calls:read", "contacts:read", "appointments:read", "messages:read", "businesses:create"] });
     await user.click(screen.getByRole("button", { name: "apiKeys.created.done" }));
     await waitFor(() => expect(screen.queryByTestId("secret-value")).toBeNull());
     expect(await screen.findByText("Client onboarding")).toBeTruthy();
@@ -75,15 +80,17 @@ describe("the partner console's API keys page", () => {
     const user = userEvent.setup();
     renderAs("admin");
     await user.click(await screen.findByRole("button", { name: /apiKeys.create.action/ }));
-    expect(screen.getByText("apiKeys.scopes.partner_read")).toBeTruthy();
-    expect(screen.getByText("apiKeys.scopes.partner_team_write")).toBeTruthy();
-    expect(screen.queryByText("apiKeys.scopes.partner_billing_read")).toBeNull();
-    expect(screen.queryByText("apiKeys.scopes.partner_billing_write")).toBeNull();
+    // The per-business rows and the partner rows each sit under a heading.
+    expect(screen.getByRole("heading", { name: "apiKeys.permissions.groups.business" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "apiKeys.permissions.groups.partner" })).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "apiKeys.permissions.resources.partnerAccount.name" })).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "apiKeys.permissions.resources.partnerTeam.name" })).toBeTruthy();
+    expect(screen.queryByRole("combobox", { name: "apiKeys.permissions.resources.partnerBilling.name" })).toBeNull();
     cleanup();
     renderAs("owner");
     await user.click(await screen.findByRole("button", { name: /apiKeys.create.action/ }));
-    expect(screen.getByText("apiKeys.scopes.partner_billing_read")).toBeTruthy();
-    expect(screen.getByText("apiKeys.scopes.partner_billing_write")).toBeTruthy();
+    await user.click(screen.getByRole("combobox", { name: "apiKeys.permissions.resources.partnerBilling.name" }));
+    expect((await screen.findAllByRole("option")).map((option) => option.textContent)).toEqual(["apiKeys.permissions.levels.none", "apiKeys.permissions.levels.read", "apiKeys.permissions.levels.write"]);
   });
 
   it("revokes a key after the owner confirms", async () => {
@@ -110,12 +117,12 @@ describe("the partner console's API keys page", () => {
     await user.click(within(row).getByRole("button", { name: "apiKeys.update.action" }));
     const dialog = await screen.findByRole("dialog");
     expect((within(dialog).getByLabelText("apiKeys.create.nameLabel") as HTMLInputElement).value).toBe("Client onboarding");
-    expect(within(dialog).getByRole("checkbox", { name: /businesses:create/ }).getAttribute("aria-checked")).toBe("true");
-    await user.click(within(dialog).getByRole("checkbox", { name: /contacts:read/ }));
+    expect(within(dialog).getByRole("combobox", { name: "apiKeys.permissions.resources.newBusinesses.name" }).textContent).toContain("apiKeys.permissions.levels.manage");
+    await choose(user, "contacts", "read");
     await user.click(within(dialog).getByRole("button", { name: "apiKeys.update.submit" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/partner/platform-keys/k1", expect.objectContaining({ method: "PATCH" })));
     const patch = fetchMock.mock.calls.find(([, init]) => init?.method === "PATCH");
-    expect(JSON.parse(String(patch?.[1]?.body))).toEqual({ partnerId: "partner", name: "Client onboarding", scopes: ["business:read", "businesses:create", "contacts:read"] });
+    expect(JSON.parse(String(patch?.[1]?.body))).toEqual({ partnerId: "partner", name: "Client onboarding", scopes: ["business:read", "contacts:read", "businesses:create"] });
   });
 
   it("lets only an owner update a key with billing scopes", async () => {

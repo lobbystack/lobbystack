@@ -569,7 +569,7 @@
       "title": "Créer une clé API",
       "nameLabel": "Nom",
       "namePlaceholder": "Intégration des clients",
-      "scopesLabel": "Accès",
+      "scopesLabel": "Autorisations",
       "nameRequired": "Entrez un nom.",
       "scopesRequired": "Choisissez au moins une autorisation.",
       "cancel": "Annuler",
@@ -600,34 +600,108 @@
       "done": "Clé API modifiée",
       "ownerOnly": "Seul un propriétaire peut modifier une clé qui a accès à la facturation."
     },
-    "scopes": {
-      "business_read": "Lire les informations, les heures, les services, ainsi que les réglages et les règles de l'agent de l'entreprise",
-      "business_write": "Modifier les informations, les heures, les services, ainsi que les réglages et les règles de l'agent de l'entreprise, y compris le numéro de transfert des appels",
-      "calls_read": "Lire les appels, les résumés et les transcriptions",
-      "contacts_read": "Lire les contacts",
-      "contacts_write": "Créer et modifier des contacts",
-      "appointments_read": "Lire les rendez-vous et les plages libres",
-      "appointments_write": "Réserver, annuler et déplacer des rendez-vous",
-      "messages_read": "Lire les messages pris par l'agent",
-      "messages_write": "Marquer les messages comme faits",
-      "knowledge_read": "Lire les entrées de connaissances, les FAQ, les sites web et les fichiers",
-      "knowledge_write": "Ajouter, modifier et supprimer des entrées de connaissances, des FAQ, des sites web et des fichiers",
-      "billing_manage": "Voir le forfait",
-      "phone_numbers_manage": "Voir et libérer des numéros de téléphone",
-      "phone_numbers_purchase": "Rechercher, acheter et remplacer des numéros de téléphone. Les numéros au-delà de ceux inclus dans votre palier vous sont facturés",
-      "team_manage": "Inviter et retirer des membres de l'équipe et changer les rôles",
-      "webhooks_manage": "Créer et supprimer des points de terminaison webhook",
-      "businesses_create": "Créer des entreprises et inviter leurs propriétaires",
-      "users_create": "Inviter des propriétaires à créer un compte",
-      "partner_read": "Lire votre compte partenaire : démos, forfaits, image de marque, domaines, modèles et équipe",
-      "partner_businesses_write": "Céder et supprimer des entreprises, et choisir leur forfait et leur dépassement",
-      "partner_demos_write": "Créer, publier, désactiver et supprimer des démos pour prospects",
-      "partner_packages_write": "Créer, renommer et archiver des forfaits",
-      "partner_branding_write": "Modifier votre image de marque et connecter votre propre domaine",
-      "partner_templates_write": "Enregistrer et supprimer des modèles",
-      "partner_team_write": "Inviter et retirer des administrateurs et des membres, et changer leur rôle",
-      "partner_billing_read": "Voir la connexion Stripe, votre palier et l'utilisation du forfait partagé. Seuls les propriétaires peuvent l'accorder",
-      "partner_billing_write": "Lancer l'inscription Stripe et les paiements de palier, et régler le dépassement du forfait partagé. Seuls les propriétaires peuvent l'accorder"
+    "permissions": {
+      "about": "À propos de {{name}}",
+      "modes": {
+        "all": "Toutes",
+        "restricted": "Restreintes"
+      },
+      "levels": {
+        "none": "Aucun",
+        "read": "Lecture",
+        "write": "Écriture",
+        "manage": "Gestion"
+      },
+      "groups": {
+        "business": "Entreprises",
+        "partner": "Partenaire"
+      },
+      "resources": {
+        "business": {
+          "name": "Entreprise",
+          "description": "Infos de l'entreprise, heures, services et réglages de l'agent."
+        },
+        "calls": {
+          "name": "Appels",
+          "description": "Appels, avec leurs résumés et transcriptions."
+        },
+        "contacts": {
+          "name": "Contacts",
+          "description": "Contacts. L'écriture permet d'en créer et d'en modifier."
+        },
+        "appointments": {
+          "name": "Rendez-vous",
+          "description": "Rendez-vous et disponibilités. L'écriture réserve, déplace et annule."
+        },
+        "messages": {
+          "name": "Messages",
+          "description": "Messages pris par votre agent. L'écriture les marque traités."
+        },
+        "knowledge": {
+          "name": "Connaissances",
+          "description": "Sites, fichiers et FAQ. L'écriture ajoute, modifie et supprime."
+        },
+        "phoneNumbers": {
+          "name": "Numéros de téléphone",
+          "description": "Voir et libérer des numéros."
+        },
+        "webhooks": {
+          "name": "Webhooks",
+          "description": "Créer et supprimer des points de terminaison webhook."
+        },
+        "billing": {
+          "name": "Facturation",
+          "description": "Voir le forfait."
+        },
+        "team": {
+          "name": "Équipe",
+          "description": "Inviter et retirer des membres, et changer leurs rôles."
+        },
+        "newBusinesses": {
+          "name": "Nouvelles entreprises",
+          "description": "Créer des entreprises et inviter leurs propriétaires."
+        },
+        "ownerAccounts": {
+          "name": "Comptes propriétaires",
+          "description": "Inviter des propriétaires à créer un compte."
+        },
+        "numberPurchases": {
+          "name": "Achat de numéros",
+          "description": "Trouver, acheter et remplacer des numéros. Les extras vous sont facturés."
+        },
+        "partnerAccount": {
+          "name": "Compte partenaire",
+          "description": "Lire démos, formules, marque, domaines, modèles et équipe."
+        },
+        "partnerBusinesses": {
+          "name": "Vos entreprises",
+          "description": "Céder et supprimer des entreprises, choisir formule et dépassement."
+        },
+        "demos": {
+          "name": "Démos",
+          "description": "Créer, publier, désactiver et supprimer des démos."
+        },
+        "packages": {
+          "name": "Formules",
+          "description": "Créer, renommer et archiver des formules."
+        },
+        "branding": {
+          "name": "Marque et domaine",
+          "description": "Modifier votre marque et connecter votre domaine."
+        },
+        "templates": {
+          "name": "Modèles",
+          "description": "Enregistrer et supprimer des modèles."
+        },
+        "partnerTeam": {
+          "name": "Équipe partenaire",
+          "description": "Inviter et retirer admins et membres, changer les rôles."
+        },
+        "partnerBilling": {
+          "name": "Facturation partenaire",
+          "description": "Stripe, palier et réserve. L'écriture lance un paiement."
+        }
+      }
     }
   },
   "secretReveal": {

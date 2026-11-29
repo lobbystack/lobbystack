@@ -1091,7 +1091,7 @@
       "description": "Donnez à la clé un nom que vous reconnaîtrez et n'autorisez que l'accès dont elle a besoin.",
       "nameLabel": "Nom",
       "namePlaceholder": "Synchro CRM",
-      "scopesLabel": "Accès",
+      "scopesLabel": "Autorisations",
       "nameRequired": "Entrez un nom.",
       "scopesRequired": "Choisissez au moins une autorisation.",
       "cancel": "Annuler",
@@ -1122,22 +1122,60 @@
       "cancel": "Annuler",
       "done": "Clé API modifiée"
     },
-    "scopes": {
-      "business_read": "Lire les informations, les heures, les services, ainsi que les réglages et les règles de l'agent de l'entreprise",
-      "business_write": "Modifier les informations, les heures, les services, ainsi que les réglages et les règles de l'agent de l'entreprise, y compris le numéro de transfert des appels",
-      "calls_read": "Lire les appels, les résumés et les transcriptions",
-      "contacts_read": "Lire les contacts",
-      "contacts_write": "Créer et modifier des contacts",
-      "appointments_read": "Lire les rendez-vous et les plages libres",
-      "appointments_write": "Réserver, annuler et déplacer des rendez-vous",
-      "messages_read": "Lire les messages pris par l'agent",
-      "messages_write": "Marquer les messages comme faits",
-      "knowledge_read": "Lire les entrées de connaissances, les FAQ, les sites web et les fichiers",
-      "knowledge_write": "Ajouter, modifier et supprimer des entrées de connaissances, des FAQ, des sites web et des fichiers",
-      "billing_manage": "Voir le forfait, fixer le plafond de dépenses et lancer des paiements",
-      "phone_numbers_manage": "Rechercher, acheter, remplacer et libérer des numéros de téléphone",
-      "team_manage": "Inviter et retirer des membres de l'équipe, changer les rôles et céder l'espace de travail",
-      "webhooks_manage": "Créer et supprimer des points de terminaison webhook"
+    "permissions": {
+      "about": "À propos de {{name}}",
+      "modes": {
+        "all": "Toutes",
+        "restricted": "Restreintes"
+      },
+      "levels": {
+        "none": "Aucun",
+        "read": "Lecture",
+        "write": "Écriture",
+        "manage": "Gestion"
+      },
+      "resources": {
+        "business": {
+          "name": "Entreprise",
+          "description": "Infos de l'entreprise, heures, services et réglages de l'agent."
+        },
+        "calls": {
+          "name": "Appels",
+          "description": "Appels, avec leurs résumés et transcriptions."
+        },
+        "contacts": {
+          "name": "Contacts",
+          "description": "Contacts. L'écriture permet d'en créer et d'en modifier."
+        },
+        "appointments": {
+          "name": "Rendez-vous",
+          "description": "Rendez-vous et disponibilités. L'écriture réserve, déplace et annule."
+        },
+        "messages": {
+          "name": "Messages",
+          "description": "Messages pris par votre agent. L'écriture les marque traités."
+        },
+        "knowledge": {
+          "name": "Connaissances",
+          "description": "Sites, fichiers et FAQ. L'écriture ajoute, modifie et supprime."
+        },
+        "phoneNumbers": {
+          "name": "Numéros de téléphone",
+          "description": "Trouver, acheter, remplacer et libérer des numéros."
+        },
+        "webhooks": {
+          "name": "Webhooks",
+          "description": "Créer et supprimer des points de terminaison webhook."
+        },
+        "billing": {
+          "name": "Facturation",
+          "description": "Voir le forfait, fixer le plafond et lancer un paiement."
+        },
+        "team": {
+          "name": "Équipe",
+          "description": "Inviter et retirer des membres, et changer leurs rôles."
+        }
+      }
     }
   },
   "webhooks": {

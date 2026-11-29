@@ -1083,7 +1083,7 @@
       "description": "Give the key a name you'll recognize and allow only the access it needs.",
       "nameLabel": "Name",
       "namePlaceholder": "CRM sync",
-      "scopesLabel": "Access",
+      "scopesLabel": "Permissions",
       "nameRequired": "Enter a name.",
       "scopesRequired": "Choose at least one permission.",
       "cancel": "Cancel",
@@ -1114,22 +1114,60 @@
       "cancel": "Cancel",
       "done": "API key updated"
     },
-    "scopes": {
-      "business_read": "Read business details, hours, services, and agent settings and rules",
-      "business_write": "Update business details, hours, services, and agent settings and rules, including where calls are transferred",
-      "calls_read": "Read calls, summaries and transcripts",
-      "contacts_read": "Read contacts",
-      "contacts_write": "Create and update contacts",
-      "appointments_read": "Read appointments and open times",
-      "appointments_write": "Book, cancel and reschedule appointments",
-      "messages_read": "Read messages the agent took",
-      "messages_write": "Mark messages done",
-      "knowledge_read": "Read knowledge entries, FAQs, websites and files",
-      "knowledge_write": "Add, edit and delete knowledge entries, FAQs, websites and files",
-      "billing_manage": "See the plan, set the spending cap and start checkouts",
-      "phone_numbers_manage": "Find, buy, replace and release phone numbers",
-      "team_manage": "Invite and remove team members, change roles and hand the workspace over",
-      "webhooks_manage": "Create and delete webhook endpoints"
+    "permissions": {
+      "about": "About {{name}}",
+      "modes": {
+        "all": "All",
+        "restricted": "Restricted"
+      },
+      "levels": {
+        "none": "None",
+        "read": "Read",
+        "write": "Write",
+        "manage": "Manage"
+      },
+      "resources": {
+        "business": {
+          "name": "Business",
+          "description": "Business details, hours, services and agent settings."
+        },
+        "calls": {
+          "name": "Calls",
+          "description": "Calls, with their summaries and transcripts."
+        },
+        "contacts": {
+          "name": "Contacts",
+          "description": "Contacts. Write creates and edits them."
+        },
+        "appointments": {
+          "name": "Appointments",
+          "description": "Appointments and open times. Write books, moves and cancels."
+        },
+        "messages": {
+          "name": "Messages",
+          "description": "Messages your agent took. Write marks them done."
+        },
+        "knowledge": {
+          "name": "Knowledge",
+          "description": "Websites, files and FAQs. Write adds, edits and deletes."
+        },
+        "phoneNumbers": {
+          "name": "Phone numbers",
+          "description": "Find, buy, replace and release phone numbers."
+        },
+        "webhooks": {
+          "name": "Webhooks",
+          "description": "Create and delete webhook endpoints."
+        },
+        "billing": {
+          "name": "Billing",
+          "description": "See the plan, set the spending cap and start checkouts."
+        },
+        "team": {
+          "name": "Team",
+          "description": "Invite and remove members and change their roles."
+        }
+      }
     }
   },
   "webhooks": {

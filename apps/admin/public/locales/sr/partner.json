@@ -569,7 +569,7 @@
       "title": "Kreirajte API ključ",
       "nameLabel": "Naziv",
       "namePlaceholder": "Uvođenje klijenata",
-      "scopesLabel": "Pristup",
+      "scopesLabel": "Dozvole",
       "nameRequired": "Unesite naziv.",
       "scopesRequired": "Izaberite bar jednu dozvolu.",
       "cancel": "Otkaži",
@@ -600,34 +600,108 @@
       "done": "API ključ je ažuriran",
       "ownerOnly": "Samo vlasnik može da ažurira ključ sa pristupom naplati."
     },
-    "scopes": {
-      "business_read": "Čitanje podataka o firmi, radnog vremena, usluga, kao i podešavanja i pravila agenta",
-      "business_write": "Izmena podataka o firmi, radnog vremena, usluga, kao i podešavanja i pravila agenta, uključujući broj na koji se pozivi prebacuju",
-      "calls_read": "Čitanje poziva, rezimea i transkripata",
-      "contacts_read": "Čitanje kontakata",
-      "contacts_write": "Kreiranje i izmena kontakata",
-      "appointments_read": "Čitanje zakazanih i slobodnih termina",
-      "appointments_write": "Zakazivanje, otkazivanje i pomeranje termina",
-      "messages_read": "Čitanje poruka koje je primio agent",
-      "messages_write": "Označavanje poruka kao završenih",
-      "knowledge_read": "Čitanje unosa u znanje, čestih pitanja, veb-sajtova i fajlova",
-      "knowledge_write": "Dodavanje, izmena i brisanje unosa u znanje, čestih pitanja, veb-sajtova i fajlova",
-      "billing_manage": "Pregled plana",
-      "phone_numbers_manage": "Pregled i oslobađanje brojeva telefona",
-      "phone_numbers_purchase": "Pretraga, kupovina i zamena brojeva telefona. Brojevi preko onih uključenih u vaš nivo vam se naplaćuju",
-      "team_manage": "Pozivanje i uklanjanje članova tima i promena uloga",
-      "webhooks_manage": "Kreiranje i brisanje webhook endpointa",
-      "businesses_create": "Kreiranje firmi i pozivanje njihovih vlasnika",
-      "users_create": "Pozivanje vlasnika da otvore nalog",
-      "partner_read": "Čitanje partnerskog naloga: demo verzije, paketi, brend, domeni, šabloni i tim",
-      "partner_businesses_write": "Predaja i brisanje firmi, i podešavanje njihovog paketa i prekoračenja",
-      "partner_demos_write": "Pravljenje, objavljivanje, isključivanje i brisanje demo verzija za potencijalne klijente",
-      "partner_packages_write": "Pravljenje, preimenovanje i arhiviranje paketa",
-      "partner_branding_write": "Izmena brenda i povezivanje sopstvenog domena",
-      "partner_templates_write": "Čuvanje i brisanje šablona",
-      "partner_team_write": "Pozivanje i uklanjanje administratora i članova, i promena njihovih uloga",
-      "partner_billing_read": "Pregled Stripe veze, nivoa i potrošnje zajedničkog paketa. Samo vlasnici mogu da ga dodele",
-      "partner_billing_write": "Pokretanje Stripe registracije i plaćanja nivoa, i podešavanje prekoračenja zajedničkog paketa. Samo vlasnici mogu da ga dodele"
+    "permissions": {
+      "about": "O dozvoli {{name}}",
+      "modes": {
+        "all": "Sve",
+        "restricted": "Ograničene"
+      },
+      "levels": {
+        "none": "Bez pristupa",
+        "read": "Čitanje",
+        "write": "Pisanje",
+        "manage": "Upravljanje"
+      },
+      "groups": {
+        "business": "Firme",
+        "partner": "Partner"
+      },
+      "resources": {
+        "business": {
+          "name": "Firma",
+          "description": "Podaci o firmi, radno vreme, usluge i podešavanja agenta."
+        },
+        "calls": {
+          "name": "Pozivi",
+          "description": "Pozivi, sa sažecima i transkriptima."
+        },
+        "contacts": {
+          "name": "Kontakti",
+          "description": "Kontakti. Pisanje omogućava dodavanje i izmenu."
+        },
+        "appointments": {
+          "name": "Termini",
+          "description": "Termini i slobodna vremena. Pisanje zakazuje, pomera i otkazuje."
+        },
+        "messages": {
+          "name": "Poruke",
+          "description": "Poruke koje je agent primio. Pisanje ih označava rešenim."
+        },
+        "knowledge": {
+          "name": "Znanje",
+          "description": "Sajtovi, fajlovi i česta pitanja. Pisanje dodaje, menja i briše."
+        },
+        "phoneNumbers": {
+          "name": "Brojevi telefona",
+          "description": "Pregled i oslobađanje brojeva."
+        },
+        "webhooks": {
+          "name": "Webhookovi",
+          "description": "Pravljenje i brisanje webhook endpointa."
+        },
+        "billing": {
+          "name": "Naplata",
+          "description": "Pregled paketa."
+        },
+        "team": {
+          "name": "Tim",
+          "description": "Pozivanje i uklanjanje članova i promena uloga."
+        },
+        "newBusinesses": {
+          "name": "Nove firme",
+          "description": "Pravljenje firmi i pozivanje vlasnika."
+        },
+        "ownerAccounts": {
+          "name": "Nalozi vlasnika",
+          "description": "Pozivanje vlasnika da naprave nalog."
+        },
+        "numberPurchases": {
+          "name": "Kupovina brojeva",
+          "description": "Pronalaženje, kupovina i zamena brojeva. Dodatne plaćate Vi."
+        },
+        "partnerAccount": {
+          "name": "Partnerski nalog",
+          "description": "Čitanje demoa, ponuda, brenda, domena, šablona i tima."
+        },
+        "partnerBusinesses": {
+          "name": "Vaše firme",
+          "description": "Predaja i brisanje firmi, ponuda i prekoračenje."
+        },
+        "demos": {
+          "name": "Demoi",
+          "description": "Pravljenje, objava, isključivanje i brisanje demoa."
+        },
+        "packages": {
+          "name": "Ponude",
+          "description": "Pravljenje, preimenovanje i arhiviranje ponuda."
+        },
+        "branding": {
+          "name": "Brend i domen",
+          "description": "Izmena brenda i povezivanje sopstvenog domena."
+        },
+        "templates": {
+          "name": "Šabloni",
+          "description": "Čuvanje i brisanje šablona."
+        },
+        "partnerTeam": {
+          "name": "Partnerski tim",
+          "description": "Pozivanje i uklanjanje admina i članova, promena uloga."
+        },
+        "partnerBilling": {
+          "name": "Partnerska naplata",
+          "description": "Stripe, nivo i zajednički fond. Pisanje pokreće plaćanje."
+        }
+      }
     }
   },
   "secretReveal": {
