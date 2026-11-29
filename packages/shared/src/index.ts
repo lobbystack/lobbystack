@@ -26,6 +26,7 @@ export * from "./brand";
 export * from "./hosts";
 export * from "./partnerFeatures";
 export * from "./partners";
+export * from "./slugs";
 export * from "./partnerDomains";
 export * from "./partnerStripe";
 export * from "./selfHostedSupport";

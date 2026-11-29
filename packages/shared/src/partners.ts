@@ -1,6 +1,8 @@
 // A partner's team and its handle. The handle (its slug) is also the label of
 // its subdomain under the partner base domain, so it follows DNS rules.
 
+import { slugFromName } from "./slugs";
+
 export type PartnerRole = "owner" | "admin" | "member";
 
 export const partnerRoles = ["owner", "admin", "member"] as const satisfies ReadonlyArray<PartnerRole>;
@@ -39,7 +41,7 @@ export function isPartnerSlug(value: string): boolean {
 
 /** A slug made from a partner's name, such as bright-desk for "Bright Desk!", or "" when the name has no letters or digits to use. */
 export function partnerSlugFromName(name: string): string {
-  const slug = name.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, PARTNER_SLUG_MAX_LENGTH).replace(/-+$/, "");
+  const slug = slugFromName(name, PARTNER_SLUG_MAX_LENGTH);
   return isPartnerSlug(slug) ? slug : "";
 }
 

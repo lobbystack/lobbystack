@@ -2,6 +2,8 @@ import { and, eq, isNull } from "drizzle-orm";
 
 import { businesses, enqueueOutbox, services, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 
+import { slugFromName } from "@lobbystack/shared";
+
 import type { DomainContext } from "./context";
 
 // Cal.com and Calendly event types become services linked to them. The
@@ -21,7 +23,7 @@ export const LINKED_SLOTS_HORIZON_MS = 14 * 24 * 60 * 60_000;
 const nameKey = (value: string) => value.trim().toLocaleLowerCase();
 
 function slugOf(name: string): string {
-  return name.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 100) || "service";
+  return slugFromName(name, 100) || "service";
 }
 
 /**
