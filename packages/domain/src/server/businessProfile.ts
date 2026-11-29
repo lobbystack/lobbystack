@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { and, asc, desc, eq, inArray, isNotNull } from "drizzle-orm";
 
 import { businesses, enqueueOutbox, knowledgeChunks, knowledgeDocuments, knowledgeSnippets, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
-import { businessSummaryEntryTitle, isWebsiteBlogPage, normalizeRuntimeLocale, websitePageSegments, websitePathLanguage } from "@lobbystack/shared";
+import { businessSummaryEntryTitle, isWebsiteBlogPage, isWebsiteReferencePage, normalizeRuntimeLocale, websitePageSegments, websitePathLanguage } from "@lobbystack/shared";
 import { getPostHogDistinctIdForBusinessSystem } from "@lobbystack/telemetry";
 
 import { countKnowledgeTokens } from "../knowledgeRanking";
@@ -86,7 +86,7 @@ export function profilePageTier(input: { url: string | null; title: string; loca
   const url = input.url ?? "";
   const pathLanguage = url ? websitePathLanguage(url) : null;
   if (pathLanguage && pathLanguage !== normalizeRuntimeLocale(input.locale)) return null;
-  if (url && isWebsiteBlogPage(url)) return null;
+  if (url && (isWebsiteBlogPage(url) || isWebsiteReferencePage(url))) return null;
   const segments = url ? websitePageSegments(url) : [];
   if (segments.some((segment) => SKIPPED_PAGE_SEGMENTS.has(segment))) return null;
   if (!segments.length) return HOME_TIER;

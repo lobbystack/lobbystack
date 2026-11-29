@@ -16,6 +16,13 @@ describe("websitePageKind", () => {
     ["https://x.com/blog/pricing-compared", "blog"],
     ["https://x.com/fr/actualites/annonce", "blog"],
     ["https://x.com/careers", "other"],
+    ["https://docs.x.com/api-reference/calls/list-calls", "reference"],
+    ["https://x.com/docs/api/reference/webhooks", "reference"],
+    ["https://x.com/developers/openapi", "reference"],
+    ["https://x.com/swagger-ui/index.html", "reference"],
+    ["https://x.com/changelog", "reference"],
+    ["https://x.com/fr/docs/release-notes/2026", "reference"],
+    ["https://x.com/api/overview", "other"],
   ] as const)("%s is a %s page", (url, kind) => {
     expect(websitePageKind(url)).toBe(kind);
   });
