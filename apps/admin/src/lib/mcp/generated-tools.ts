@@ -17,12 +17,13 @@ export type McpToolOverride = { name?: string; title?: string; description?: str
 
 const readOnly: ToolAnnotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const creates: ToolAnnotations = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
-const updates: ToolAnnotations = { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false };
+const updates: ToolAnnotations = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+const deletes: ToolAnnotations = { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false };
 
 /** A read is read-only, a delete destructive, a PATCH an update; a POST creates unless its override says otherwise. */
 function defaultAnnotations(operation: ApiOperation): ToolAnnotations {
   if (operation.method === "GET") return readOnly;
-  if (operation.method === "DELETE") return { ...updates };
+  if (operation.method === "DELETE") return deletes;
   if (operation.method === "PATCH") return updates;
   return creates;
 }

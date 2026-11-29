@@ -46,6 +46,8 @@ describe("MCP tools from the operation registry", () => {
   it("marks reads read-only and deletes destructive, and offers the new knowledge and message operations", () => {
     expect(generatedTool("searchKnowledge")).toMatchObject({ name: "search_knowledge", scope: "knowledge:read", annotations: { readOnlyHint: true } });
     expect(generatedTool("deleteRule").annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true });
+    // An update changes what's there without destroying anything.
+    expect(generatedTool("updateRule").annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false, idempotentHint: true });
     expect(generatedTool("getCallRecording")).toMatchObject({ name: "get_call_recording", scope: "calls:read", annotations: { readOnlyHint: true } });
     expect(generatedTool("completeMessage")).toMatchObject({ name: "mark_message_done", scope: "messages:write" });
     for (const id of ["listKnowledgeQuestions", "answerKnowledgeQuestion", "dismissKnowledgeQuestion"] as const) expect(mcpTools.map((tool) => tool.operation)).toContain(id);
