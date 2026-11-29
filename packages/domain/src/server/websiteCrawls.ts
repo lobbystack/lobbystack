@@ -27,7 +27,8 @@ export async function websiteCrawlLocale(context: DomainContext, input: { busine
   });
 }
 
-function pageUrl(value: string): string | null {
+/** A page's address as a website's pages are matched by it, or null when it isn't one. */
+export function websitePageUrl(value: string): string | null {
   try {
     return normalizeWebsiteSourceUrl(value, { keepQuery: true });
   } catch {
@@ -52,17 +53,12 @@ async function websitePagesInTransaction(tx: DatabaseTransaction, input: { busin
   return [...linked, ...unlinked.map(({ id, sourceUrl }) => ({ id, sourceUrl }))];
 }
 
-/** A page's address as a website's pages are matched by it, or null when it isn't one. */
-export function websitePageUrl(value: string): string | null {
-  return pageUrl(value);
-}
-
 /** The addresses of a website's pages as it stands, its own included, before a read changes them. */
 export async function websitePageUrls(context: DomainContext, input: { businessId: string; documentId: string }): Promise<Set<string>> {
   return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
     const [source] = await tx.select({ sourceUrl: knowledgeDocuments.sourceUrl }).from(knowledgeDocuments).where(and(eq(knowledgeDocuments.id, input.documentId), eq(knowledgeDocuments.businessId, input.businessId))).limit(1);
     const urls = [source?.sourceUrl ?? null, ...(await websitePagesInTransaction(tx, input)).map((page) => page.sourceUrl)];
-    return new Set(urls.flatMap((url) => (url ? [pageUrl(url) ?? url] : [])));
+    return new Set(urls.flatMap((url) => (url ? [websitePageUrl(url) ?? url] : [])));
   });
 }
 
@@ -73,8 +69,8 @@ export async function websitePageUrls(context: DomainContext, input: { businessI
  * other websites are untouched. Returns how many pages went.
  */
 export async function replaceWebsitePagesInTransaction(tx: DatabaseTransaction, input: { businessId: string; documentId: string; selectedUrls: string[] }): Promise<number> {
-  const selected = new Set(input.selectedUrls.map(pageUrl).filter((url): url is string => url !== null));
-  const stale = (await websitePagesInTransaction(tx, input)).filter((page) => !page.sourceUrl || !selected.has(pageUrl(page.sourceUrl) ?? page.sourceUrl)).map((page) => page.id);
+  const selected = new Set(input.selectedUrls.map(websitePageUrl).filter((url): url is string => url !== null));
+  const stale = (await websitePagesInTransaction(tx, input)).filter((page) => !page.sourceUrl || !selected.has(websitePageUrl(page.sourceUrl) ?? page.sourceUrl)).map((page) => page.id);
   if (!stale.length) return 0;
   await tx.delete(knowledgeChunks).where(and(eq(knowledgeChunks.businessId, input.businessId), inArray(knowledgeChunks.documentId, stale)));
   await tx.delete(knowledgeDocuments).where(and(eq(knowledgeDocuments.businessId, input.businessId), inArray(knowledgeDocuments.id, stale)));
@@ -89,7 +85,7 @@ export async function replaceWebsitePagesInTransaction(tx: DatabaseTransaction, 
  * embedding model, so the caller indexes it as usual.
  */
 export async function reuseUnchangedWebsitePage(context: DomainContext, input: { businessId: string; documentId: string; sourceRevision: number; sourceUrl: string; title: string; text: string; embeddingFingerprint?: string | undefined }): Promise<{ chunkCount: number } | null> {
-  const url = pageUrl(input.sourceUrl);
+  const url = websitePageUrl(input.sourceUrl);
   if (!url) return null;
   return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
     const [source] = await tx.select({ id: knowledgeDocuments.id, status: knowledgeDocuments.status, revision: knowledgeDocuments.revision, agentId: knowledgeDocuments.agentId, websiteDocumentId: knowledgeDocuments.websiteDocumentId }).from(knowledgeDocuments).where(and(eq(knowledgeDocuments.id, input.documentId), eq(knowledgeDocuments.businessId, input.businessId))).limit(1);
