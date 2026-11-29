@@ -137,5 +137,32 @@ export const PRODUCT_UPDATE_ENTRIES: readonly ProductUpdateEntry[] = [
         "href": "https://lobbystack.com/sr/changelog/#extra-numbers"
       }
     }
+  },
+  {
+    "slug": "agent-activity-notifications",
+    "pubDate": "2026-11-28T00:00:00.000Z",
+    "dashboardHref": null,
+    "copy": {
+      "en": {
+        "title": "Follow your agent's calls, messages and bookings from the bell",
+        "description": "The notification bell lists each call your agent answers, each message it takes and each appointment it books, and you can get an email or text for bookings.",
+        "href": "https://lobbystack.com/changelog/#agent-activity-notifications"
+      },
+      "fr": {
+        "title": "Suivez les appels, messages et rendez-vous de votre agent depuis la cloche",
+        "description": "La cloche de notifications liste chaque appel auquel votre agent répond, chaque message qu'il prend et chaque rendez-vous qu'il réserve, et vous pouvez recevoir un courriel ou un texto pour les rendez-vous.",
+        "href": "https://lobbystack.com/fr/changelog/#agent-activity-notifications"
+      },
+      "es": {
+        "title": "Siga las llamadas, los mensajes y las citas de su agente desde la campana",
+        "description": "La campana de notificaciones muestra cada llamada que contesta su agente, cada mensaje que toma y cada cita que reserva, y puede recibir un correo o un mensaje de texto por las citas.",
+        "href": "https://lobbystack.com/es/changelog/#agent-activity-notifications"
+      },
+      "sr": {
+        "title": "Pratite pozive, poruke i termine svog agenta preko zvonca",
+        "description": "Zvonce sa obaveštenjima prikazuje svaki poziv na koji vaš agent odgovori, svaku poruku koju primi i svaki termin koji zakaže, a za termine možete da dobijete imejl ili SMS.",
+        "href": "https://lobbystack.com/sr/changelog/#agent-activity-notifications"
+      }
+    }
   }
 ];

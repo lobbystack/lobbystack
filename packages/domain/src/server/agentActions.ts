@@ -14,7 +14,7 @@ import { recordCallOutcomeInTransaction } from "./callOutcome";
 import { recordSmsConsentAnswerInTransaction, type SmsConsentAnswer, type SmsConsentOnFile } from "./contactSmsConsent";
 import type { DomainContext } from "./context";
 import { appendMessage, getOrCreateConversation } from "./conversations";
-import { queueOperatorAlert } from "./notifications";
+import { callerLabel, notifyTeamInTransaction } from "./teamActivity";
 import { recordProductEventBestEffort } from "./productEvents";
 import { CANCELLATION_REQUEST, createVoiceFollowUpTask, RESCHEDULE_REQUEST, type FollowUpRequest } from "./voice";
 
@@ -268,7 +268,6 @@ export async function takeMessageForStaff(
       body: input.message,
       direction: "inbound",
       channel: "dashboard",
-      operatorAlert: alert,
     });
   }
   const task = await createVoiceFollowUpTask(context, {
@@ -284,8 +283,13 @@ export async function takeMessageForStaff(
     ...(input.request ? { request: input.request } : {}),
     ...(input.agentId ? { agentId: input.agentId } : {}),
   });
-  // Without a note in a conversation, the alert goes out on its own.
-  if (!conversationId) await queueOperatorAlert(context, { businessId: input.businessId, eventKey: `${alert.eventKind}:${task.inboxItemId}`, ...alert });
+  // The bell opens the call or conversation the message came from, or Home, which lists messages.
+  const href = input.callId ? `/inbox?call=${input.callId}` : (input.conversationId ?? conversationId) ? `/inbox?conversation=${input.conversationId ?? conversationId}` : null;
+  await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => await notifyTeamInTransaction(tx, {
+    businessId: input.businessId,
+    bell: { kind: "message_taken", key: `message_taken:${task.inboxItemId}`, params: { caller: callerLabel(input.callerName, input.callbackPhone, input.callbackEmail) }, href },
+    alert: { eventKey: `${alert.eventKind}:${task.inboxItemId}`, ...alert },
+  }));
   return { ok: true as const, inboxItemId: task.inboxItemId };
 }
 

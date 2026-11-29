@@ -19,6 +19,7 @@ import { CANCELLATION_CONFIRMATION, heldForCall, queueOperatorAlertInTransaction
 import { emitWebhookEventInTransaction } from "./publicApi/webhooks";
 import { APPOINTMENT_REQUESTS } from "./voice";
 import { bookingActor } from "./bookingActor";
+import { alertTime, callerLabel, notifyTeamInTransaction } from "./teamActivity";
 
 type BookingInput = {
   callId?: string;
@@ -551,9 +552,48 @@ export async function bookAppointment(
     if (input.operatorUserId) await tx.insert(auditLogs).values({ businessId: input.businessId, actorUserId: input.operatorUserId, eventType: "appointment_change.booked", entityType: "appointment", entityId: appointment.id, payload: changeAudit({ source: "operator", userId: input.operatorUserId }).payload });
     if (contactCreated) await emitWebhookEventInTransaction(tx, { businessId: input.businessId, type: "contact.created", resourceId: contactId });
     await emitWebhookEventInTransaction(tx, { businessId: input.businessId, type: "appointment.booked", resourceId: appointment.id });
+    if (AGENT_BOOKING_CHANNELS.has(input.sourceChannel)) await notifyAppointmentInTransaction(tx, { businessId: input.businessId, appointmentId: appointment.id, change: "booked", serviceName: reference.serviceName, startsAt, timezone: reference.timezone, caller: callerLabel(input.contactName, contactPhone, contactEmail), callId: input.callId });
     const employeeName = reference.employees.get(selectedStaff.id);
     return { appointmentId: appointment.id, contactId, staffId: selectedStaff.id, ...(employeeName ? { employeeName } : {}) };
   });
+}
+
+// The channels the agent answers. The dashboard and the API book too, but the team already knows about those.
+const AGENT_BOOKING_CHANNELS: ReadonlySet<string> = new Set(["voice", "web_voice", "web_chat", "instagram", "sms"]);
+
+/** The team's bell item and alert for an appointment the agent booked, or a caller cancelled or moved. */
+async function notifyAppointmentInTransaction(tx: DatabaseTransaction, input: { businessId: string; appointmentId: string; change: "booked" | "cancelled" | "moved"; serviceName: string; startsAt: Date; timezone: string; caller: string; callId?: string | undefined; revision?: number }): Promise<void> {
+  const when = alertTime(input.startsAt, input.timezone);
+  const who = input.caller || "A caller";
+  const alert = input.change === "booked"
+    ? { eventKind: "appointmentBooked" as const, subject: `New appointment: ${input.serviceName}`, body: `${who} booked ${input.serviceName} for ${when}.` }
+    : input.change === "cancelled"
+      ? { eventKind: "appointmentChanged" as const, subject: `Appointment cancelled: ${input.serviceName}`, body: `${who} cancelled ${input.serviceName} on ${when}.` }
+      : { eventKind: "appointmentChanged" as const, subject: `Appointment moved: ${input.serviceName}`, body: `${who} moved ${input.serviceName} to ${when}.` };
+  const key = `${input.change}:${input.appointmentId}${input.revision !== undefined ? `:${input.revision}` : ""}`;
+  await notifyTeamInTransaction(tx, {
+    businessId: input.businessId,
+    bell: {
+      kind: input.change === "booked" ? "appointment_booked" : "appointment_changed",
+      key: `appointment_${key}`,
+      params: { change: input.change, service: input.serviceName, startsAt: input.startsAt.toISOString(), timezone: input.timezone, caller: input.caller },
+      href: input.callId ? `/inbox?call=${input.callId}` : null,
+    },
+    alert: { ...alert, eventKey: `${alert.eventKind}:${key}` },
+  });
+}
+
+/** notifyAppointmentInTransaction for a caller's cancellation or move, reading what the team is told from the appointment. */
+async function notifyCallerChangeInTransaction(tx: DatabaseTransaction, input: { businessId: string; appointmentId: string; change: "cancelled" | "moved"; callId?: string | undefined }): Promise<void> {
+  const [row] = await tx.select({ startsAt: appointments.startsAt, revision: appointments.revision, serviceName: services.name, contactName: contacts.name, contactPhone: contacts.phone, contactEmail: contacts.email, timezone: businesses.timezone })
+    .from(appointments)
+    .innerJoin(services, eq(services.id, appointments.serviceId))
+    .innerJoin(contacts, eq(contacts.id, appointments.contactId))
+    .innerJoin(businesses, eq(businesses.id, appointments.businessId))
+    .where(and(eq(appointments.id, input.appointmentId), eq(appointments.businessId, input.businessId)))
+    .limit(1);
+  if (!row) return;
+  await notifyAppointmentInTransaction(tx, { businessId: input.businessId, appointmentId: input.appointmentId, change: input.change, serviceName: row.serviceName, startsAt: row.startsAt, timezone: row.timezone, caller: callerLabel(row.contactName, row.contactPhone, row.contactEmail), callId: input.callId, revision: row.revision });
 }
 
 async function recordAppointmentChange(
@@ -842,14 +882,18 @@ export async function rescheduleAppointmentForCaller(
   context: DomainContext,
   input: { businessId: string; agentId?: string; appointmentId: string; callerPhone: string; startsAt: string; verificationId: string; callId?: string },
 ): Promise<{ appointmentId: string; serviceId: string; startsAt: Date; endsAt: Date } | null> {
-  const result = await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => await rescheduleAppointmentInTransaction(tx, {
-    businessId: input.businessId,
-    appointmentId: input.appointmentId,
-    startsAt: input.startsAt,
-    callerPhone: input.callerPhone,
-    change: { source: "caller", ...(input.callId ? { callId: input.callId } : {}) },
-    beforeUpdate: async () => await consumeAppointmentChangeVerificationInTransaction(tx, { businessId: input.businessId, agentId: input.agentId, verificationId: input.verificationId, appointmentId: input.appointmentId, callerPhone: input.callerPhone, action: "reschedule" }),
-  }));
+  const result = await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
+    const moved = await rescheduleAppointmentInTransaction(tx, {
+      businessId: input.businessId,
+      appointmentId: input.appointmentId,
+      startsAt: input.startsAt,
+      callerPhone: input.callerPhone,
+      change: { source: "caller", ...(input.callId ? { callId: input.callId } : {}) },
+      beforeUpdate: async () => await consumeAppointmentChangeVerificationInTransaction(tx, { businessId: input.businessId, agentId: input.agentId, verificationId: input.verificationId, appointmentId: input.appointmentId, callerPhone: input.callerPhone, action: "reschedule" }),
+    });
+    if (moved) await notifyCallerChangeInTransaction(tx, { businessId: input.businessId, appointmentId: moved.appointmentId, change: "moved", callId: input.callId });
+    return moved;
+  });
   if (result) {
     await recordAppointmentChange(context, { name: "appointment.rescheduled", businessId: input.businessId, appointmentId: result.appointmentId, source: "caller" });
   }
@@ -870,6 +914,7 @@ export async function cancelAppointmentForCaller(
     const consumed = await consumeAppointmentChangeVerificationInTransaction(tx, { businessId: input.businessId, agentId: input.agentId, verificationId: input.verificationId, appointmentId: input.appointmentId, callerPhone: input.callerPhone, action: "cancel" });
     if (!consumed) return null;
     if (await cancelAppointmentInTransaction(tx, { businessId: input.businessId, appointmentId: row.id, change: { source: "caller", ...(input.callId ? { callId: input.callId } : {}) } }) !== "cancelled") return null;
+    await notifyCallerChangeInTransaction(tx, { businessId: input.businessId, appointmentId: row.id, change: "cancelled", callId: input.callId });
     return { appointmentId: row.id, serviceId: row.serviceId, startsAt: row.startsAt, endsAt: row.endsAt, smsConsentOnFile: smsConsentOnFile(row) };
   });
   if (result) {

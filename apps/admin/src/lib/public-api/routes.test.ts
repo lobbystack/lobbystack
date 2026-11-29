@@ -860,7 +860,7 @@ describe("notification preferences", () => {
     const change = { email_enabled: false, events: { voice_message: { email: false } }, daily_summary: { enabled: true, send_time: "08:30" } };
     expect((await update(change)).status).toBe(200);
     expect(domain.updateNotificationPreferencesForApi).toHaveBeenCalledWith(appContext, expect.anything(), change, { userId: actingUserId, phoneVerified: true });
-    for (const bad of [{ events: { ai_reply_failed: { email: false } } }, { events: { voice_message: { push: true } } }, { daily_summary: { send_time: "8:30" } }, { daily_summary: { send_time: "24:00" } }, { email_enabled: "no" }, { sms_consent: true }]) {
+    for (const bad of [{ events: { weekly_digest: { email: false } } }, { events: { voice_message: { push: true } } }, { daily_summary: { send_time: "8:30" } }, { daily_summary: { send_time: "24:00" } }, { email_enabled: "no" }, { sms_consent: true }]) {
       expect((await update(bad)).status, JSON.stringify(bad)).toBe(400);
     }
     expect(domain.updateNotificationPreferencesForApi).toHaveBeenCalledTimes(1);

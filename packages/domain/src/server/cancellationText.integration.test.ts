@@ -3,10 +3,10 @@ import { randomUUID } from "node:crypto";
 import { and, asc, eq, like, sql } from "drizzle-orm";
 import { DateTime } from "luxon";
 import { afterAll, describe, expect, it } from "vitest";
-import { agents, appointments, businessHours, businessMemberships, businesses, calls, contacts, createDatabaseClient, inboxItems, notifications, outboxMessages, phoneNumbers, services, smsConsentEvents, staff, users, type Database, type DatabaseTransaction, defaultAgentIdOf } from "@lobbystack/db";
+import { agents, appointments, businessHours, businessMemberships, businessNotifications, businesses, operatorNotificationDeliveries, calls, contacts, createDatabaseClient, inboxItems, notifications, outboxMessages, phoneNumbers, services, smsConsentEvents, staff, users, type Database, type DatabaseTransaction, defaultAgentIdOf } from "@lobbystack/db";
 
 import { createAppointmentChangeVerification } from "./appointmentChanges";
-import { bookAppointment, cancelAppointment, cancelAppointmentForCaller, rescheduleAppointment } from "./booking";
+import { bookAppointment, cancelAppointment, cancelAppointmentForCaller, rescheduleAppointment, rescheduleAppointmentForCaller } from "./booking";
 import type { SmsConsentAnswer } from "./contactSmsConsent";
 import { CANCELLATION_CONFIRMATION, releaseCallTexts, RESCHEDULE_CONFIRMATION, resolveNotificationDelivery } from "./notifications";
 import { cancelAppointmentForApi } from "./publicApi/operations";
@@ -44,7 +44,7 @@ const sender = "+14165550000";
  * caller's cancel run as the worker, an operator's cancel as the app role,
  * both under RLS.
  */
-async function seed(tx: DatabaseTransaction) {
+async function seed(tx: DatabaseTransaction, options: { asLogin?: boolean } = {}) {
   const businessId = randomUUID();
   const userId = randomUUID();
   await tx.insert(businesses).values({ id: businessId, slug: businessId, name: "Javor", timezone: "UTC", businessType: "test", telemetryEnabled: false, deploymentMode: "self_hosted_standard" });
@@ -56,8 +56,9 @@ async function seed(tx: DatabaseTransaction) {
   await tx.insert(businessHours).values(Array.from({ length: 7 }, (_, dayOfWeek) => ({ businessId, dayOfWeek, openMinutes: 0, closeMinutes: 1439 })));
   await tx.insert(phoneNumbers).values({ businessId, agentId: defaultAgentIdOf(businessId), e164: sender, providerPhoneId: `PN-${randomUUID()}` });
   const db = tx as unknown as Database;
-  const as = async (role: "lobbystack_worker" | "lobbystack_app") => { await tx.execute(sql.raw(`set local role ${role}`)); };
-  const asOwner = async () => { await tx.execute(sql`reset role`); };
+  // asLogin switches the login itself, as production does, which the team's alert recipients need.
+  const as = async (role: "lobbystack_worker" | "lobbystack_app") => { await tx.execute(sql.raw(options.asLogin ? `set local session authorization ${role}` : `set local role ${role}`)); };
+  const asOwner = async () => { await tx.execute(options.asLogin ? sql`reset session authorization` : sql`reset role`); };
   let slots = 0;
   const book = async (phone: string, smsConsent?: SmsConsentAnswer, callId?: string) => {
     await as("lobbystack_worker");
@@ -150,7 +151,26 @@ async function seed(tx: DatabaseTransaction) {
     await as("lobbystack_worker");
     await releaseCallTexts({ db }, { businessId, callId });
   };
-  return { book, addContact, consent, cancellationTexts, rescheduleTexts, deliver, operatorCancel, operatorReschedule, openCancellationRequest, requestStatus, callerCancel, apiCancel, pastAppointment, startCall, answerTexts, job, endCall };
+  const callerMove = async (appointmentId: string, phone: string, startsAt: DateTime) => {
+    await as("lobbystack_worker");
+    const verification = await createAppointmentChangeVerification({ db }, { businessId, callerPhone: phone, action: "reschedule", appointmentId, serviceName: "Cut" });
+    return verification ? await rescheduleAppointmentForCaller({ db }, { businessId, appointmentId, callerPhone: phone, startsAt: startsAt.toISO()!, verificationId: verification.verificationId }) : null;
+  };
+  /** An owner, whom the team's alerts go to. */
+  const addOwner = async () => {
+    await asOwner();
+    const ownerId = randomUUID();
+    await tx.insert(users).values({ id: ownerId, email: `${ownerId}@example.invalid`, normalizedEmail: `${ownerId}@example.invalid` });
+    await tx.insert(businessMemberships).values({ businessId, userId: ownerId, role: "business_owner" });
+  };
+  /** What the team hears about the business's appointments: its bell items and its alert emails. */
+  const teamHears = async () => {
+    await asOwner();
+    const bell = await tx.select({ kind: businessNotifications.kind, key: businessNotifications.dedupeKey, params: businessNotifications.params }).from(businessNotifications).where(and(eq(businessNotifications.businessId, businessId), like(businessNotifications.kind, "appointment_%"))).orderBy(asc(businessNotifications.createdAt), asc(businessNotifications.dedupeKey));
+    const alerts = await tx.select({ userId: operatorNotificationDeliveries.userId, kind: operatorNotificationDeliveries.eventKind, subject: operatorNotificationDeliveries.subject }).from(operatorNotificationDeliveries).where(and(eq(operatorNotificationDeliveries.businessId, businessId), like(operatorNotificationDeliveries.eventKind, "appointment%"))).orderBy(asc(operatorNotificationDeliveries.subject));
+    return { bell, alerts };
+  };
+  return { addOwner, callerMove, teamHears, book, addContact, consent, cancellationTexts, rescheduleTexts, deliver, operatorCancel, operatorReschedule, openCancellationRequest, requestStatus, callerCancel, apiCancel, pastAppointment, startCall, answerTexts, job, endCall };
 }
 
 describe.skipIf(!client)("the answer to texts given while booking", () => {
@@ -374,6 +394,33 @@ describe.skipIf(!client)("the caller's answer about texts on a phone call", () =
 
       expect(await answerTexts(await startCall("+14165550104"), "+14165550199", "agreed")).toBeNull();
       expect(await consent("+14165550199")).toEqual({ status: null, source: null, events: [] });
+    });
+  });
+});
+
+describe.skipIf(!client)("what the team hears about the agent's bookings", () => {
+  it("posts a bell item and an alert when the agent books, and when a caller moves or cancels, but not for the team's own changes", async () => {
+    await rollbackTest(async (tx) => {
+      const { addOwner, book, callerMove, callerCancel, operatorCancel, teamHears } = await seed(tx, { asLogin: true });
+      await addOwner();
+      const moved = await book("+14165550111", "agreed");
+      const cancelled = await book("+14165550112", "agreed");
+      const kept = await book("+14165550113", "agreed");
+      expect(await callerMove(moved, "+14165550111", DateTime.utc().plus({ days: 12 }).set({ hour: 14, minute: 0, second: 0, millisecond: 0 }))).not.toBeNull();
+      expect((await callerCancel(cancelled, "+14165550112")).cancelled).not.toBeNull();
+      expect(await operatorCancel(kept)).toBeTruthy();
+      const { bell, alerts } = await teamHears();
+      expect(bell.map((row) => [row.kind, row.params.change, row.params.service])).toEqual(expect.arrayContaining([
+        ["appointment_booked", "booked", "Cut"], ["appointment_booked", "booked", "Cut"], ["appointment_booked", "booked", "Cut"],
+        ["appointment_changed", "moved", "Cut"], ["appointment_changed", "cancelled", "Cut"],
+      ]));
+      expect(bell).toHaveLength(5);
+      expect(bell.filter((row) => row.kind === "appointment_changed").map((row) => row.key.split(":")[1])).toEqual(expect.arrayContaining([moved, cancelled]));
+      // Each member gets one alert per booking, move and cancellation by email, their default.
+      const recipients = [...new Set(alerts.map((row) => row.userId))];
+      expect(recipients).toHaveLength(2);
+      for (const userId of recipients) expect(alerts.filter((row) => row.userId === userId).map((row) => row.kind).sort()).toEqual(["appointmentBooked", "appointmentBooked", "appointmentBooked", "appointmentChanged", "appointmentChanged"]);
+      expect(alerts.map((row) => row.subject)).toEqual(expect.arrayContaining(["New appointment: Cut", "Appointment moved: Cut", "Appointment cancelled: Cut"]));
     });
   });
 });

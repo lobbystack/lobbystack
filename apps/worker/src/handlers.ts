@@ -14,7 +14,7 @@ import { deliverOutbound, markFeedbackEmailFailed, markFeedbackEmailSent, queueD
 import { NUMBER_ORDER_MAX_WAIT_MS, claimNumberProvisioning, completeNumberProvisioning, deferNumberProvisioning, desiredNumberRouting, refreshStaleRefusedCallForwards, enqueueNumberRouting, resolveRefusedCallForward, failNumberProvisioning, isSharedSmsSender, loadNumberReleaseEmail, loadNumberTrialEmail, numberProvisioningLeaseEndsAt, sharedSmsSender, sweepNumberReleases, sweepNumberTrial } from "@lobbystack/domain";
 import { createWebhookSender, processWebhookDelivery, pruneApiHistory, prunePartnerApiIdempotencyKeys, type WebhookSender } from "@lobbystack/domain";
 import { LIVE_RECORDING_ATTEMPTS, listBusinessesWithOpenLiveCalls, listOpenLiveCalls, liveCallHasRecording, persistCallRecording, retryLiveCallRecording, type OpenLiveCall } from "@lobbystack/domain";
-import { applySiteLanguageInTransaction, closePassedAppointmentRequests, expireTeamRequest, postWebsiteImportFinishedInTransaction } from "@lobbystack/domain";
+import { applySiteLanguageInTransaction, closePassedAppointmentRequests, expireTeamRequest, postWebsiteImportFinishedInTransaction, postWebsiteRefreshedInTransaction, websitePageUrl, websitePageUrls } from "@lobbystack/domain";
 import { endFailedWebsiteRefresh, queueDueWebsiteRefreshes, replaceWebsitePagesInTransaction, reuseUnchangedWebsitePage, websiteCrawlLocale } from "@lobbystack/domain";
 import { syncBusinessOverage, PROVIDER_RETRY_WINDOW_MS, providerRetryDelayMs } from "@lobbystack/domain";
 import { advancePartnerLifecycles, claimPartnerCheckoutRequest, deferPartnerCheckoutRequest, keepPartnerTrialNumber, loadPartnerCheckoutRequest, loadPoolUsageEvent, markPartnerCheckoutCreated, markPartnerCheckoutFailed, partnerBillingKey, partnerCheckoutLeaseEndsAt, reconcilePartnerTier, settleExtraNumberCharges, settlePartnerNumberCharges } from "@lobbystack/domain";
@@ -505,12 +505,20 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
       let indexedChunks = 0;
       let indexedPages = 0;
       let failedPages = 0;
+      // A weekly refresh tells the bell what changed: pages read again, pages new to the site, and pages that left it.
+      const knownPages = refresh ? await websitePageUrls(dependencies.domain, { businessId: businessIdOrThrow(job), documentId: importGuard.documentId }) : null;
+      const changes = { updated: 0, added: 0, removed: 0 };
       let pageError: unknown;
       if (!await progress("indexing", pages.length)) return { status: "skipped", entityId: documentId ?? websiteIngestionJobId ?? "" };
       for (const page of pages) {
         try {
-          indexedChunks += await indexWebsitePage(dependencies, businessIdOrThrow(job), page, importGuard);
+          const indexed = await indexWebsitePage(dependencies, businessIdOrThrow(job), page, importGuard);
+          indexedChunks += indexed.chunkCount;
           indexedPages += 1;
+          if (knownPages && indexed.chunkCount > 0 && !indexed.reused) {
+            if (knownPages.has(websitePageUrl(page.url) ?? page.url)) changes.updated += 1;
+            else changes.added += 1;
+          }
         } catch (error) {
           // Skip the page: a job retry would pay for the whole crawl and every embedding again.
           failedPages += 1;
@@ -531,7 +539,7 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
             const changed = await tx.update(knowledgeDocuments).set({ status: "indexed", processingProgress: 100, revision: importGuard.revision + 1, updatedAt: new Date() }).where(and(eq(knowledgeDocuments.id, importGuard.documentId), eq(knowledgeDocuments.businessId, businessIdOrThrow(job)), eq(knowledgeDocuments.status, "processing"), eq(knowledgeDocuments.revision, importGuard.revision))).returning({ id: knowledgeDocuments.id });
             if (!changed.length) return;
             // The read replaces the website's pages: the ones it didn't select, or that left the site, go.
-            await replaceWebsitePagesInTransaction(tx, { businessId: businessIdOrThrow(job), documentId: importGuard.documentId, selectedUrls: pages.map((page) => page.url) });
+            changes.removed = await replaceWebsitePagesInTransaction(tx, { businessId: businessIdOrThrow(job), documentId: importGuard.documentId, selectedUrls: pages.map((page) => page.url) });
           }
           if (websiteIngestionJobId) {
             // Onboarding skips the language question for a site, so its pages answer it.
@@ -542,6 +550,7 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
             await enqueueKnowledgeDerivedRefresh(tx, { businessId: businessIdOrThrow(job), reason: "website_ingestion_completed" });
             // A dashboard import tells the bell how many pages it read. Onboarding's and a demo's have no document.
             if (importGuard && !refresh) await postWebsiteImportFinishedInTransaction(tx, { businessId: businessIdOrThrow(job), documentId: importGuard.documentId, websiteIngestionJobId, revision: importGuard.revision, url, pages: indexedPages });
+            if (importGuard && refresh) await postWebsiteRefreshedInTransaction(tx, { businessId: businessIdOrThrow(job), documentId: importGuard.documentId, revision: importGuard.revision, url, ...changes });
           }
         });
       } else if (websiteIngestionJobId && !documentId) {
@@ -1659,22 +1668,22 @@ async function indexWebsitePage(
   businessId: string,
   page: { url: string; title?: string; markdown?: string },
   importGuard?: { documentId: string; revision: number },
-): Promise<number> {
+): Promise<{ chunkCount: number; reused: boolean }> {
   const text = page.markdown?.trim() ?? "";
-  if (!text || !page.url) return 0;
+  if (!text || !page.url) return { chunkCount: 0, reused: false };
   if (importGuard) {
     const active = await withBusinessTransaction(dependencies.domain.db, { businessId, actorType: "worker" }, async (tx) => (await tx.select({ id: knowledgeDocuments.id }).from(knowledgeDocuments).where(and(eq(knowledgeDocuments.id, importGuard.documentId), eq(knowledgeDocuments.businessId, businessId), eq(knowledgeDocuments.revision, importGuard.revision), eq(knowledgeDocuments.status, "processing"))).limit(1)).length > 0);
-    if (!active) return 0;
+    if (!active) return { chunkCount: 0, reused: false };
     // A page whose text hasn't changed since the last read keeps its chunks and embeddings.
     const unchanged = await reuseUnchangedWebsitePage(dependencies.domain, { businessId, documentId: importGuard.documentId, sourceRevision: importGuard.revision, sourceUrl: page.url, title: page.title ?? page.url, text, embeddingFingerprint: dependencies.embeddings?.embeddingFingerprint });
-    if (unchanged) return unchanged.chunkCount;
+    if (unchanged) return { chunkCount: unchanged.chunkCount, reused: true };
     // One page failing must not fail the whole import; the crawl loop counts it.
     const result = await indexKnowledgeText(dependencies, { businessId, documentId: importGuard.documentId, text, websitePage: { sourceUrl: page.url, title: page.title ?? page.url, sourceRevision: importGuard.revision }, deferFailure: true });
-    return result.chunkCount;
+    return { chunkCount: result.chunkCount, reused: false };
   }
   const documentId = await upsertWebsiteDocument(dependencies.domain, { businessId, sourceUrl: page.url, title: page.title ?? page.url });
   const result = await indexKnowledgeText(dependencies, { businessId, documentId, text });
-  return result.chunkCount;
+  return { chunkCount: result.chunkCount, reused: false };
 }
 
 async function indexKnowledgeText(

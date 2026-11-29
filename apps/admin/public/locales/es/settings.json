@@ -1034,6 +1034,14 @@
         "title": "Mensaje de voz recibido",
         "description": "Cuando una persona deja un mensaje durante una llamada."
       },
+      "appointmentBooked": {
+        "title": "Cita reservada",
+        "description": "Cuando su agente reserva una cita."
+      },
+      "appointmentChanged": {
+        "title": "Cita cancelada o cambiada",
+        "description": "Cuando una persona cancela o cambia una cita con su agente."
+      },
       "pausedSms": {
         "title": "Nuevo mensaje de texto",
         "description": "Cuando un cliente envía un mensaje de texto al número de su negocio."
@@ -1049,6 +1057,10 @@
       "transferFailed": {
         "title": "Falló la transferencia de una llamada en vivo",
         "description": "Cuando la IA intentó transferir una llamada a una persona, pero la transferencia no se completó."
+      },
+      "aiReplyFailed": {
+        "title": "El agente dejó de responder",
+        "description": "Cuando su agente deja de responder una conversación por mensaje de texto o Instagram, o no puede terminar una respuesta."
       },
       "widgetChat": {
         "title": "Nuevo mensaje del chat del sitio web",

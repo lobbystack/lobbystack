@@ -1026,6 +1026,14 @@
         "title": "Voice message captured",
         "description": "When a caller leaves a message during a call."
       },
+      "appointmentBooked": {
+        "title": "Appointment booked",
+        "description": "When your agent books an appointment."
+      },
+      "appointmentChanged": {
+        "title": "Appointment cancelled or moved",
+        "description": "When a caller cancels or moves an appointment with your agent."
+      },
       "pausedSms": {
         "title": "New text message",
         "description": "When a customer texts your business number."
@@ -1041,6 +1049,10 @@
       "transferFailed": {
         "title": "Live call transfer failed",
         "description": "When the AI tried to transfer a caller to a human, but the transfer did not complete."
+      },
+      "aiReplyFailed": {
+        "title": "Agent stopped replying",
+        "description": "When your agent stops answering a text or Instagram conversation, or can't finish a reply."
       },
       "widgetChat": {
         "title": "New website chat message",

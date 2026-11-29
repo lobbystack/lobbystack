@@ -430,11 +430,15 @@ export const apiCalendarConnectLinkSchema = z.object({
 const notificationEventDescriptions = {
   call_completed: "The agent answered a call. The email shows the caller, the time, the length and the summary.",
   voice_message: "A caller left a message during a call.",
+  appointment_booked: "The agent booked an appointment, on a call or in a chat.",
+  appointment_changed: "A caller cancelled or moved an appointment through the agent.",
   text_message: "A customer texted the business number.",
   customer_sms_failed: "A confirmation or reminder text to a customer failed or wasn't delivered.",
   calendar_sync: "An appointment couldn't sync to the connected calendar.",
   transfer_failed: "The receptionist tried to transfer a caller to a person, and the transfer didn't complete.",
   website_chat: "A visitor wrote through the website chat widget. At most one alert per chat a day.",
+  live_chat_request: "A website visitor asked to talk with someone from the team.",
+  ai_reply_failed: "The agent stopped answering a text or Instagram conversation, or couldn't finish a reply.",
   webhook_disabled: "LobbyStack stopped sending events to a webhook endpoint after its deliveries failed for about a day.",
 } as const;
 export type ApiNotificationEvent = keyof typeof notificationEventDescriptions;

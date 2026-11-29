@@ -279,6 +279,35 @@
         "line_few": "Pročitali smo {{count}} stranice sa {{site}}.",
         "line_other": "Pročitali smo {{count}} stranica sa {{site}}."
       },
+      "website_refreshed": {
+        "title": "Sajt je ažuriran",
+        "line": "{{site}}: izmenjeno {{updated}}, novo {{added}}, uklonjeno {{removed}}.",
+        "lineNoChanges": "{{site}} se nije promenio."
+      },
+      "call_handled": {
+        "title": "Poziv: {{caller}}",
+        "titleNoCaller": "Novi poziv",
+        "line_booked": "Zakazan je termin.",
+        "line_transferred": "Preusmeren je vašem timu.",
+        "line_message": "Ostavljena je poruka.",
+        "line_answered": "Odgovorio je vaš agent."
+      },
+      "message_taken": {
+        "title": "Nova poruka",
+        "line": "Od: {{caller}}.",
+        "lineNoCaller": "Od pozivaoca."
+      },
+      "appointment_booked": {
+        "title": "Termin je zakazan",
+        "line": "{{caller}}: {{service}}, {{when}}.",
+        "lineNoCaller": "{{service}}, {{when}}."
+      },
+      "appointment_changed": {
+        "titleCancelled": "Termin je otkazan",
+        "titleMoved": "Termin je pomeren",
+        "line": "{{caller}}: {{service}}, {{when}}.",
+        "lineNoCaller": "{{service}}, {{when}}."
+      },
       "forwarding_detected": {
         "title": "Preusmeravanje poziva radi",
         "line": "Pozivi na {{from}} sada stižu do agenta."

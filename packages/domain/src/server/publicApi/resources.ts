@@ -637,11 +637,15 @@ export function serializeWidgetKey(row: { id: string; label: string | null; stat
 export const notificationEventKeys = {
   call_completed: "callCompleted",
   voice_message: "voiceMessage",
+  appointment_booked: "appointmentBooked",
+  appointment_changed: "appointmentChanged",
   text_message: "pausedSms",
   customer_sms_failed: "smsFailed",
   calendar_sync: "calendarSync",
   transfer_failed: "transferFailed",
   website_chat: "widgetChat",
+  live_chat_request: "liveChatRequest",
+  ai_reply_failed: "aiReplyFailed",
   webhook_disabled: "webhookDisabled",
 } as const satisfies Record<ApiNotificationEvent, OperatorNotificationEventKey>;
 

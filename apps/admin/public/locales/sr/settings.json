@@ -1034,6 +1034,14 @@
         "title": "Primljena glasovna poruka",
         "description": "Kada pozivalac ostavi poruku tokom poziva."
       },
+      "appointmentBooked": {
+        "title": "Zakazan termin",
+        "description": "Kada vaš agent zakaže termin."
+      },
+      "appointmentChanged": {
+        "title": "Otkazan ili pomeren termin",
+        "description": "Kada pozivalac otkaže ili pomeri termin preko vašeg agenta."
+      },
       "pausedSms": {
         "title": "Nova SMS poruka",
         "description": "Kada klijent pošalje SMS na Vaš poslovni broj."
@@ -1049,6 +1057,10 @@
       "transferFailed": {
         "title": "Preusmeravanje poziva nije uspelo",
         "description": "Kada je AI pokušao da preusmeri pozivaoca na osobu, ali preusmeravanje nije uspelo."
+      },
+      "aiReplyFailed": {
+        "title": "Agent je prestao da odgovara",
+        "description": "Kada vaš agent prestane da odgovara u SMS ili Instagram razgovoru, ili ne može da završi odgovor."
       },
       "widgetChat": {
         "title": "Nova poruka u ćaskanju na sajtu",

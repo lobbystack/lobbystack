@@ -19457,6 +19457,40 @@
                 "additionalProperties": false,
                 "description": "A caller left a message during a call."
               },
+              "appointment_booked": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "boolean"
+                  },
+                  "sms": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "email",
+                  "sms"
+                ],
+                "additionalProperties": false,
+                "description": "The agent booked an appointment, on a call or in a chat."
+              },
+              "appointment_changed": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "boolean"
+                  },
+                  "sms": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "email",
+                  "sms"
+                ],
+                "additionalProperties": false,
+                "description": "A caller cancelled or moved an appointment through the agent."
+              },
               "text_message": {
                 "type": "object",
                 "properties": {
@@ -19542,6 +19576,40 @@
                 "additionalProperties": false,
                 "description": "A visitor wrote through the website chat widget. At most one alert per chat a day."
               },
+              "live_chat_request": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "boolean"
+                  },
+                  "sms": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "email",
+                  "sms"
+                ],
+                "additionalProperties": false,
+                "description": "A website visitor asked to talk with someone from the team."
+              },
+              "ai_reply_failed": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "boolean"
+                  },
+                  "sms": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "email",
+                  "sms"
+                ],
+                "additionalProperties": false,
+                "description": "The agent stopped answering a text or Instagram conversation, or couldn't finish a reply."
+              },
               "webhook_disabled": {
                 "type": "object",
                 "properties": {
@@ -19563,11 +19631,15 @@
             "required": [
               "call_completed",
               "voice_message",
+              "appointment_booked",
+              "appointment_changed",
               "text_message",
               "customer_sms_failed",
               "calendar_sync",
               "transfer_failed",
               "website_chat",
+              "live_chat_request",
+              "ai_reply_failed",
               "webhook_disabled"
             ],
             "additionalProperties": false,
@@ -19681,6 +19753,32 @@
                 },
                 "additionalProperties": false
               },
+              "appointment_booked": {
+                "description": "The agent booked an appointment, on a call or in a chat.",
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "boolean"
+                  },
+                  "sms": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "appointment_changed": {
+                "description": "A caller cancelled or moved an appointment through the agent.",
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "boolean"
+                  },
+                  "sms": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
               "text_message": {
                 "description": "A customer texted the business number.",
                 "type": "object",
@@ -19735,6 +19833,32 @@
               },
               "website_chat": {
                 "description": "A visitor wrote through the website chat widget. At most one alert per chat a day.",
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "boolean"
+                  },
+                  "sms": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "live_chat_request": {
+                "description": "A website visitor asked to talk with someone from the team.",
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "boolean"
+                  },
+                  "sms": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "ai_reply_failed": {
+                "description": "The agent stopped answering a text or Instagram conversation, or couldn't finish a reply.",
                 "type": "object",
                 "properties": {
                   "email": {

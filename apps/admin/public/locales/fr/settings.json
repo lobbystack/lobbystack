@@ -1034,6 +1034,14 @@
         "title": "Message vocal capturé",
         "description": "Quand un appelant laisse un message pendant un appel."
       },
+      "appointmentBooked": {
+        "title": "Rendez-vous pris",
+        "description": "Quand votre agent prend un rendez-vous."
+      },
+      "appointmentChanged": {
+        "title": "Rendez-vous annulé ou déplacé",
+        "description": "Quand un appelant annule ou déplace un rendez-vous avec votre agent."
+      },
       "pausedSms": {
         "title": "Nouveau SMS",
         "description": "Quand un client envoie un SMS à votre numéro d’entreprise."
@@ -1049,6 +1057,10 @@
       "transferFailed": {
         "title": "Transfert d'appel échoué",
         "description": "Quand l'IA a essayé de transférer un appelant à un humain, mais que le transfert n'a pas abouti."
+      },
+      "aiReplyFailed": {
+        "title": "L'agent a cessé de répondre",
+        "description": "Quand votre agent cesse de répondre à une conversation par texto ou Instagram, ou ne peut pas terminer une réponse."
       },
       "widgetChat": {
         "title": "Nouveau message sur le clavardage du site",

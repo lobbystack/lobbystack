@@ -273,6 +273,35 @@
         "line_one": "Read {{count}} page of {{site}}.",
         "line_other": "Read {{count}} pages of {{site}}."
       },
+      "website_refreshed": {
+        "title": "Website updated",
+        "line": "{{site}}: {{updated}} changed, {{added}} new, {{removed}} removed.",
+        "lineNoChanges": "{{site}} hasn't changed."
+      },
+      "call_handled": {
+        "title": "Call from {{caller}}",
+        "titleNoCaller": "New call",
+        "line_booked": "Booked an appointment.",
+        "line_transferred": "Transferred to your team.",
+        "line_message": "Left a message.",
+        "line_answered": "Answered by your agent."
+      },
+      "message_taken": {
+        "title": "New message",
+        "line": "From {{caller}}.",
+        "lineNoCaller": "From a caller."
+      },
+      "appointment_booked": {
+        "title": "Appointment booked",
+        "line": "{{caller}}: {{service}}, {{when}}.",
+        "lineNoCaller": "{{service}}, {{when}}."
+      },
+      "appointment_changed": {
+        "titleCancelled": "Appointment cancelled",
+        "titleMoved": "Appointment moved",
+        "line": "{{caller}}: {{service}}, {{when}}.",
+        "lineNoCaller": "{{service}}, {{when}}."
+      },
       "forwarding_detected": {
         "title": "Call forwarding works",
         "line": "Calls to {{from}} now reach your agent."

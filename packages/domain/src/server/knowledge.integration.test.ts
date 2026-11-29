@@ -3,7 +3,7 @@ import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { agents, businessMemberships, businessNotifications, businesses, createDatabaseClient, withBusinessTransaction, knowledgeDocuments, users, websiteIngestionJobs, type Database, type DatabaseTransaction } from "@lobbystack/db";
 
-import { deleteKnowledgeDocumentInTransaction, deleteWebsiteKnowledge, markKnowledgeDocumentFailed, postWebsiteImportFinishedInTransaction } from "./knowledge";
+import { deleteKnowledgeDocumentInTransaction, deleteWebsiteKnowledge, markKnowledgeDocumentFailed, postWebsiteImportFinishedInTransaction, postWebsiteRefreshedInTransaction } from "./knowledge";
 
 // Explicit opt-in only; never fall back to DATABASE_URL or load an env file.
 const testUrl = process.env.LOBBYSTACK_RELIABILITY_TEST_DATABASE_URL;
@@ -100,6 +100,21 @@ describe.skipIf(!client)("website imports in the bell", () => {
       const rows = await bell();
       expect(rows[0]).toMatchObject({ kind: "website_import_failed", resolvedAt: expect.any(Date) });
       expect(rows[1]).toEqual({ kind: "website_import_finished", key: `website_import_finished:${jobId}:2`, params: { site: "example.com", pages: 48 }, resolvedAt: null });
+    });
+  });
+
+  it("posts each weekly refresh of a website once, with what changed", async () => {
+    await rollbackTest(async (tx) => {
+      const { businessId, doc, bell } = await seed(tx);
+      const site = await doc("website", "https://www.example.com/");
+      const refreshed = (revision: number) => asWorker(tx, (db) => withBusinessTransaction(db, { businessId, actorType: "worker" }, (inner) => postWebsiteRefreshedInTransaction(inner, { businessId, documentId: site, revision, url: "https://www.example.com/", updated: 3, added: 1, removed: 2 })));
+      await refreshed(4);
+      await refreshed(4);
+      await refreshed(5);
+      expect(await bell()).toEqual([
+        { kind: "website_refreshed", key: `website_refreshed:${site}:4`, params: { site: "example.com", updated: 3, added: 1, removed: 2 }, resolvedAt: null },
+        { kind: "website_refreshed", key: `website_refreshed:${site}:5`, params: { site: "example.com", updated: 3, added: 1, removed: 2 }, resolvedAt: null },
+      ]);
     });
   });
 

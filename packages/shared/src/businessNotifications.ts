@@ -22,6 +22,11 @@ export const BUSINESS_NOTIFICATION_KINDS = [
   "website_import_failed",
   // Updates.
   "website_import_finished",
+  "website_refreshed",
+  "call_handled",
+  "message_taken",
+  "appointment_booked",
+  "appointment_changed",
   "forwarding_detected",
   "invite_accepted",
   "product_update",
@@ -46,6 +51,8 @@ export type BusinessNotificationRule = {
   href: string | null;
 };
 
+const activity = (href: string): BusinessNotificationRule => ({ category: "update", capability: "activity", minimumRole: "viewer", href });
+
 const action = (capability: NotificationCapability, href: string, minimumRole: NotificationMinimumRole = "business_admin"): BusinessNotificationRule => ({ category: "action", capability, minimumRole, href });
 
 export const BUSINESS_NOTIFICATION_RULES: Record<BusinessNotificationKind, BusinessNotificationRule> = {
@@ -65,6 +72,12 @@ export const BUSINESS_NOTIFICATION_RULES: Record<BusinessNotificationKind, Busin
   webhook_failing: action("api_keys", "/workspace/webhooks"),
   website_import_failed: action("setup", "/business/knowledge"),
   website_import_finished: { category: "update", capability: "setup", minimumRole: "business_admin", href: "/business/knowledge" },
+  website_refreshed: { category: "update", capability: "setup", minimumRole: "business_admin", href: "/business/knowledge" },
+  // What the agent did, for everyone who sees calls and messages. Each row names its own call or conversation when it has one.
+  call_handled: activity("/inbox"),
+  message_taken: activity("/"),
+  appointment_booked: activity("/appointments"),
+  appointment_changed: activity("/appointments"),
   forwarding_detected: { category: "update", capability: "setup", minimumRole: "business_admin", href: "/agents/primary/channels/phone" },
   invite_accepted: { category: "update", capability: "team", minimumRole: "viewer", href: "/workspace/team" },
   product_update: { category: "update", capability: "activity", minimumRole: "viewer", href: null },

@@ -939,3 +939,13 @@ export async function postWebsiteImportFinishedInTransaction(tx: DatabaseTransac
   const [document] = await tx.select({ agentId: knowledgeDocuments.agentId }).from(knowledgeDocuments).where(and(eq(knowledgeDocuments.id, input.documentId), eq(knowledgeDocuments.businessId, input.businessId))).limit(1);
   await postBusinessNotificationInTransaction(tx, { businessId: input.businessId, kind: "website_import_finished", key: `website_import_finished:${input.websiteIngestionJobId}:${input.revision}`, params: { site: websiteImportSite(input.url), pages: input.pages }, href: websiteImportHref(document?.agentId ?? null) });
 }
+
+/**
+ * A weekly refresh of a website finished: the bell names the site and how
+ * many of its pages changed, came in or went. One item per website and run,
+ * in the transaction that marks the refresh completed.
+ */
+export async function postWebsiteRefreshedInTransaction(tx: DatabaseTransaction, input: { businessId: string; documentId: string; revision: number; url: string; updated: number; added: number; removed: number }): Promise<void> {
+  const [document] = await tx.select({ agentId: knowledgeDocuments.agentId }).from(knowledgeDocuments).where(and(eq(knowledgeDocuments.id, input.documentId), eq(knowledgeDocuments.businessId, input.businessId))).limit(1);
+  await postBusinessNotificationInTransaction(tx, { businessId: input.businessId, kind: "website_refreshed", key: `website_refreshed:${input.documentId}:${input.revision}`, params: { site: websiteImportSite(input.url), updated: input.updated, added: input.added, removed: input.removed }, href: websiteImportHref(document?.agentId ?? null) });
+}

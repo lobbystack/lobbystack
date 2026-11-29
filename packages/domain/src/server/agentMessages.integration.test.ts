@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { businesses, calls, contacts, conversations, createDatabaseClient, inboxItems, messages, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
+import { businesses, businessNotifications, calls, contacts, conversations, createDatabaseClient, inboxItems, messages, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
 
 import { takeMessageForStaff } from "./agentActions";
 import { loadMessageResource } from "./publicApi/resources";
@@ -66,6 +66,8 @@ describe.skipIf(!testUrl)("messages with only an email", () => {
       expect(notes).toEqual([{ conversationId, body: "Wants a quote for three locations." }]);
       expect(await tx.select().from(contacts).where(and(eq(contacts.businessId, businessId), eq(contacts.phone, "unknown")))).toEqual([]);
       expect(await tx.select({ id: conversations.id }).from(conversations).where(eq(conversations.businessId, businessId))).toEqual([{ id: conversationId }]);
+      // The bell lists the message once, opening its call.
+      expect(await tx.select({ kind: businessNotifications.kind, key: businessNotifications.dedupeKey, params: businessNotifications.params, href: businessNotifications.href }).from(businessNotifications).where(eq(businessNotifications.businessId, businessId))).toEqual([{ kind: "message_taken", key: `message_taken:${taken.inboxItemId}`, params: { caller: "Ada" }, href: `/inbox?call=${callId}` }]);
       // The caller's contact gets the email it lacked.
       expect((await tx.select({ email: contacts.email }).from(contacts).where(eq(contacts.id, contactId)))[0]).toEqual({ email: "ada@example.com" });
 
@@ -98,6 +100,8 @@ describe.skipIf(!testUrl)("messages with only an email", () => {
       expect(await tx.select({ id: conversations.id }).from(conversations).where(eq(conversations.businessId, businessId))).toHaveLength(1);
       expect(await tx.select().from(contacts).where(and(eq(contacts.businessId, businessId), eq(contacts.phone, "unknown")))).toEqual([]);
       expect((await tx.select({ metadata: inboxItems.metadata }).from(inboxItems).where(eq(inboxItems.id, taken.inboxItemId)))[0]!.metadata).toMatchObject({ callbackEmail: "ada@example.com" });
+      // With no call or conversation, the bell item opens Home, which lists messages.
+      expect(await tx.select({ params: businessNotifications.params, href: businessNotifications.href }).from(businessNotifications).where(eq(businessNotifications.businessId, businessId))).toEqual([{ params: { caller: "ada@example.com" }, href: null }]);
     });
   });
 });

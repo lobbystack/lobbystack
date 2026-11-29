@@ -279,6 +279,35 @@
         "line_other": "{{count}} pages de {{site}} lues.",
         "line_many": "{{count}} pages de {{site}} lues."
       },
+      "website_refreshed": {
+        "title": "Site mis à jour",
+        "line": "{{site}} : modifiées {{updated}}, nouvelles {{added}}, retirées {{removed}}.",
+        "lineNoChanges": "{{site}} n'a pas changé."
+      },
+      "call_handled": {
+        "title": "Appel de {{caller}}",
+        "titleNoCaller": "Nouvel appel",
+        "line_booked": "A pris un rendez-vous.",
+        "line_transferred": "Transféré à votre équipe.",
+        "line_message": "A laissé un message.",
+        "line_answered": "Répondu par votre agent."
+      },
+      "message_taken": {
+        "title": "Nouveau message",
+        "line": "De {{caller}}.",
+        "lineNoCaller": "D'un appelant."
+      },
+      "appointment_booked": {
+        "title": "Rendez-vous pris",
+        "line": "{{caller}}: {{service}}, {{when}}.",
+        "lineNoCaller": "{{service}}, {{when}}."
+      },
+      "appointment_changed": {
+        "titleCancelled": "Rendez-vous annulé",
+        "titleMoved": "Rendez-vous déplacé",
+        "line": "{{caller}}: {{service}}, {{when}}.",
+        "lineNoCaller": "{{service}}, {{when}}."
+      },
       "forwarding_detected": {
         "title": "Le renvoi d'appels fonctionne",
         "line": "Les appels au {{from}} arrivent maintenant à votre agent."

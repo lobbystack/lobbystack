@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { businesses, businessMemberships, conversations, createDatabaseClient, operatorNotificationDeliveries, operatorNotificationPreferences, outboxMessages, users, type Database, type DatabaseTransaction } from "@lobbystack/db";
+import { businesses, businessMemberships, businessNotifications, conversations, createDatabaseClient, operatorNotificationDeliveries, operatorNotificationPreferences, outboxMessages, users, type Database, type DatabaseTransaction } from "@lobbystack/db";
 import { DASHBOARD_TEST_CALL_WIDGET_ID } from "@lobbystack/shared";
 
 import { finalizeConversationSession } from "./conversations";
@@ -75,6 +75,11 @@ async function callAlerts(tx: DatabaseTransaction, businessId: string) {
     .where(and(eq(operatorNotificationDeliveries.businessId, businessId), eq(operatorNotificationDeliveries.eventKind, "callCompleted")));
 }
 
+async function bellItems(tx: DatabaseTransaction, businessId: string) {
+  return await tx.select({ kind: businessNotifications.kind, key: businessNotifications.dedupeKey, params: businessNotifications.params, href: businessNotifications.href, category: businessNotifications.category })
+    .from(businessNotifications).where(eq(businessNotifications.businessId, businessId));
+}
+
 describe.skipIf(!testUrl)("call summary alerts against PostgreSQL under production logins", () => {
   it("emails the team the caller, time, length and summary of an answered call, once", async () => {
     await rollbackTest(async (tx) => {
@@ -133,8 +138,19 @@ describe.skipIf(!testUrl)("call summary alerts against PostgreSQL under producti
   it("skips a call where the caller left a message, which the voice message alert covers", async () => {
     await rollbackTest(async (tx) => {
       const { businessId } = await seedBusiness(tx);
-      await answeredCall(tx, businessId, { tookMessage: true });
+      const call = await answeredCall(tx, businessId, { tookMessage: true });
       expect(await callAlerts(tx, businessId)).toEqual([]);
+      // The bell still lists the call, once, with what the caller did.
+      expect(await bellItems(tx, businessId)).toEqual([{ kind: "call_handled", key: `call_handled:${call.callId}`, params: { caller: "Sarah Chen", outcome: "message" }, href: `/inbox?call=${call.callId}`, category: "update" }]);
+    });
+  });
+
+  it("lists each answered call in the bell once, next to its alert", async () => {
+    await rollbackTest(async (tx) => {
+      const { businessId } = await seedBusiness(tx);
+      const call = await answeredCall(tx, businessId);
+      expect(await callAlerts(tx, businessId)).toHaveLength(1);
+      expect(await bellItems(tx, businessId)).toEqual([{ kind: "call_handled", key: `call_handled:${call.callId}`, params: { caller: "Sarah Chen", outcome: "answered" }, href: `/inbox?call=${call.callId}`, category: "update" }]);
     });
   });
 
@@ -148,6 +164,7 @@ describe.skipIf(!testUrl)("call summary alerts against PostgreSQL under producti
         await finishLiveCall({ db }, { businessId, callId: call.callId, seconds: 20, end: "caller_finished", channel: "web_voice" });
         await finalizeConversationSession({ db }, { businessId, callId: call.callId, generated: { summary: "A test call." } });
       });
+      expect(await bellItems(tx, businessId)).toEqual([]);
       expect(await callAlerts(tx, businessId)).toEqual([]);
     });
   });

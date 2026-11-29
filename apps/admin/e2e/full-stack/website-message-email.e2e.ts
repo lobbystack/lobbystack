@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 import { defaultAgentIdOf, inboxItems, widgetKeys } from "@lobbystack/db";
 import { createApiKey, refreshBusinessSnapshot } from "@lobbystack/domain";
 
+import navCopy from "../../public/locales/en/nav.json" with { type: "json" };
 import widget from "../../public/locales/en/widget.json" with { type: "json" };
 
 import { migrator, removeFixtures, setPlan, signUpOwner, type Migrator } from "../fixtures/full-stack";
@@ -61,6 +62,15 @@ test("a website visitor leaves a message with only an email, and the team sees t
     // Home lists the message with the email as a mail link.
     await page.goto("/");
     await expect(page.getByRole("link", { name: "ada@example.com", exact: true })).toHaveAttribute("href", "mailto:ada@example.com");
+
+    // The bell lists the message the agent took, and opens its conversation.
+    await page.locator("[data-notification-bell]:visible").click();
+    const item = page.locator("[data-notification-panel] [data-kind=message_taken]");
+    await expect(item).toHaveCount(1);
+    await expect(item).toContainText(navCopy.notifications.kinds.message_taken.title);
+    await expect(item).toContainText(navCopy.notifications.kinds.message_taken.line.replace("{{caller}}", "Ada Lovelace"));
+    await item.click();
+    await expect(page).toHaveURL(/\/inbox\?conversation=/);
 
     // The v1 API returns it too.
     const { key: apiKey } = await createApiKey({ db: database.db }, { userId: owner.userId, businessId: owner.businessId, name: "Messages", scopes: ["messages:read"] });

@@ -52,6 +52,20 @@ async function websitePagesInTransaction(tx: DatabaseTransaction, input: { busin
   return [...linked, ...unlinked.map(({ id, sourceUrl }) => ({ id, sourceUrl }))];
 }
 
+/** A page's address as a website's pages are matched by it, or null when it isn't one. */
+export function websitePageUrl(value: string): string | null {
+  return pageUrl(value);
+}
+
+/** The addresses of a website's pages as it stands, its own included, before a read changes them. */
+export async function websitePageUrls(context: DomainContext, input: { businessId: string; documentId: string }): Promise<Set<string>> {
+  return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
+    const [source] = await tx.select({ sourceUrl: knowledgeDocuments.sourceUrl }).from(knowledgeDocuments).where(and(eq(knowledgeDocuments.id, input.documentId), eq(knowledgeDocuments.businessId, input.businessId))).limit(1);
+    const urls = [source?.sourceUrl ?? null, ...(await websitePagesInTransaction(tx, input)).map((page) => page.sourceUrl)];
+    return new Set(urls.flatMap((url) => (url ? [pageUrl(url) ?? url] : [])));
+  });
+}
+
 /**
  * After a read of a website, deletes its pages the read didn't select,
  * including pages that left the site. The pages it read keep their own
