@@ -19,6 +19,29 @@ describe("parseSitemap", () => {
     expect(parsed.pages).toEqual([{ url: "https://example.com/a?x=1&y=2", alternates: [{ language: "fr", url: "https://example.com/fr/a" }, { language: "en", url: "https://example.com/a?x=1&y=2" }] }]);
   });
 
+  it("reads namespaced tags, attributes on url, comments and uppercase names", () => {
+    const parsed = parseSitemap(`<?xml version="1.0"?><ns:urlset xmlns:ns="http://www.sitemaps.org/schemas/sitemap/0.9"><!-- <url><loc>https://example.com/commented</loc></url> --><ns:url id="1"><ns:LOC>https://example.com/b</ns:LOC><ns:lastmod>2026-01-01</ns:lastmod></ns:url><ns:url><ns:loc></ns:loc></ns:url><url><loc><![CDATA[https://example.com/c?a=<1>]]></loc></url></ns:urlset>`);
+    expect(parsed.pages).toEqual([{ url: "https://example.com/b", alternates: [] }, { url: "https://example.com/c?a=<1>", alternates: [] }]);
+    expect(parsed.sitemaps).toEqual([]);
+  });
+
+  it("stays fast on bodies with many tags that never close", () => {
+    const started = performance.now();
+    expect(parseSitemap("<url>".repeat(200_000))).toEqual({ sitemaps: [], pages: [] });
+    expect(parseSitemap("<sitemap>".repeat(200_000))).toEqual({ sitemaps: [], pages: [] });
+    expect(parseSitemap(`<url>${"<loc>".repeat(200_000)}</url>`)).toEqual({ sitemaps: [], pages: [] });
+    expect(parseSitemap(`<url><loc>https://example.com/</loc>${"<xhtml:link rel=\"alternate\"/>".repeat(200_000)}</url>`).pages).toEqual([{ url: "https://example.com/", alternates: [] }]);
+    expect(parseSitemap(`<url><loc>https://example.com/</loc>${"<xhtml:link ".repeat(200_000)}`).pages).toEqual([]);
+    expect(parseSitemap("<url ".repeat(200_000)).pages).toEqual([]);
+    expect(parseSitemap("<![CDATA[".repeat(200_000)).pages).toEqual([]);
+    expect(performance.now() - started).toBeLessThan(2_000);
+  });
+
+  it("reads at most 50,000 entries from one file", () => {
+    const parsed = parseSitemap(`<urlset>${"<url><loc>https://example.com/p</loc></url>".repeat(50_010)}</urlset>`);
+    expect(parsed.pages).toHaveLength(50_000);
+  });
+
   it("reads a text sitemap", () => {
     expect(parseSitemap("https://example.com/\nhttps://example.com/about\n").pages.map((page) => page.url)).toEqual(["https://example.com/", "https://example.com/about"]);
   });
