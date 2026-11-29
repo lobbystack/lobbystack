@@ -145,6 +145,20 @@ export async function deleteReleasedCalendarEvent(dependencies: Dependencies, in
   return { status: "completed", entityId: appointmentId };
 }
 
+/**
+ * What a reconcile reads from one connection. "calendar": the picked calendar
+ * books every appointment, so busy time and booking changes come from it.
+ * "eventTypes": linked services book on several event types, so booking
+ * changes come from all of them, and busy time from the picked calendar if
+ * there is one. "none": nothing to read.
+ */
+type ConnectionMode = { kind: "calendar"; busyCalendarId: string } | { kind: "eventTypes"; busyCalendarId: string | null } | { kind: "none"; busyCalendarId: null };
+
+function connectionMode(calendarId: string | null, linkedServices: number): ConnectionMode {
+  if (linkedServices) return { kind: "eventTypes", busyCalendarId: calendarId };
+  return calendarId ? { kind: "calendar", busyCalendarId: calendarId } : { kind: "none", busyCalendarId: null };
+}
+
 /** Syncs the business's live connections, or only `connectionId`, as a webhook delivery asks. */
 export async function reconcileBusinessCalendar(dependencies: Dependencies, businessId: string, connectionId?: string): Promise<JobResult> {
   if (!dependencies.calendars) return { status: "skipped", entityId: businessId };
@@ -165,13 +179,13 @@ export async function reconcileBusinessCalendar(dependencies: Dependencies, busi
       const startsAt = new Date();
       const endsAt = new Date(startsAt.getTime() + CALENDAR_SYNC_HORIZON_MS);
       const linked = provider.listEventTypes ? await syncEventTypes(dependencies, provider, { businessId, connectionId: connection.id, accessToken: token, startsAt }) : [];
-      if (connection.calendarId) {
-        const blocks = await provider.getBusyBlocks({ accessToken: token, calendarId: connection.calendarId, startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString() });
-        await upsertBusyBlocks(dependencies.domain, { businessId, connectionId: connection.id, calendarId: connection.calendarId, syncStartedAt: startsAt, blocks: blocks.map((block) => ({ ...block, ...(connection.staffId ? { staffId: connection.staffId } : {}) })) });
+      const mode = connectionMode(connection.calendarId, linked.length);
+      if (mode.busyCalendarId) {
+        const blocks = await provider.getBusyBlocks({ accessToken: token, calendarId: mode.busyCalendarId, startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString() });
+        await upsertBusyBlocks(dependencies.domain, { businessId, connectionId: connection.id, calendarId: mode.busyCalendarId, syncStartedAt: startsAt, blocks: blocks.map((block) => ({ ...block, ...(connection.staffId ? { staffId: connection.staffId } : {}) })) });
       }
-      if (provider.getBookingChanges && (connection.calendarId || linked.length)) {
-        // Linked services book on several event types, so the changes come from all of them.
-        const changes = await provider.getBookingChanges({ accessToken: token, ...(connection.calendarId && !linked.length ? { calendarId: connection.calendarId } : {}), startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString() });
+      if (provider.getBookingChanges && mode.kind !== "none") {
+        const changes = await provider.getBookingChanges({ accessToken: token, ...(mode.kind === "calendar" ? { calendarId: mode.busyCalendarId } : {}), startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString() });
         await followCalendarBookingChanges(dependencies.domain, { businessId, provider: calendarProviderLabel(connection.provider), changes });
         if (changes.videoLinks?.length) await followCalendarVideoLinks(dependencies.domain, { businessId, links: changes.videoLinks });
       }
