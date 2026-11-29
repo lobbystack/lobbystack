@@ -14,7 +14,8 @@ import type { BusinessContextSnapshot, RuntimeLocale } from "@lobbystack/shared"
 export const SILENCE_CHECK_IN = /\b(?:still (?:there|with me|on the line|here)|are you there|can you hear me)\b|^\s*hello\s*[?？]/imu;
 
 /** Words the caller says, or keys they press on the phone's keypad (0-9, * and #). */
-export type CallerLine = { text: string; pauseMs?: number } | { digits: string; pauseMs?: number };
+/** waitFor: the eval plays the line once the agent has said this and gone quiet, or after 30 s. The phone script ignores it. */
+export type CallerLine = { text: string; pauseMs?: number; waitFor?: RegExp } | { digits: string; pauseMs?: number };
 
 export type CallScenario = {
   name: string;
@@ -43,6 +44,8 @@ export type CallScenario = {
   evalOnly?: true;
   /** The eval fails a run when the agent never handed over to each of these tools. */
   mustUse?: string[];
+  /** The eval fails a run whose bookings do (true) or don't (false) carry a yes to texts. */
+  bookedWithTexts?: boolean;
 };
 
 /** The code the eval's stand-in texts to a website caller's number. */
@@ -122,14 +125,20 @@ const BOOKING_SCENARIOS: CallScenario[] = [
 ];
 
 // A website caller wants a text confirmation, so the agent texts a code to the
-// number they gave and they read it back. The eval's stand-in "sends" 4821;
-// booking itself fails in the eval, so these check the code flow only. Run by name.
-const TEXT_CODE_BOOKING = "I'd like to book a general checkup next Tuesday at 10 AM. My name is Sam Lee, and my email is sam dot lee at example dot com. S, A, M, dot, L, E, E.";
-const TEXT_CODE_NUMBER = "That's right. I'd also like a text confirmation. My cell is 416 555 0123, and yes, you can text me.";
+// number they gave and they read it back. The eval's stand-ins "send" 4821 and
+// book any time. Each line waits for the agent's question it answers, since
+// every step goes through the backend. Run by name.
+const TEXT_CODE_LINES = (code: string): CallerLine[] => [
+  { text: "I'd like to book a general checkup next Tuesday at 10 AM. My name is Sam Lee, and my email is sam dot lee at example dot com. S, A, M, dot, L, E, E, at example dot com." },
+  { text: "Yes, that's S, A, M, dot, L, E, E, at example dot com. I'd also like a text confirmation.", waitFor: /\b(email|example|text)\b/i },
+  { text: "My cell is 416 555 0123.", waitFor: /\b(number|cell|mobile|phone)\b/i },
+  { text: "Yes, that's my number, and yes, you can text me.", waitFor: /\btext (this|that|your) number\b|\brates may apply\b|\bSTOP\b|\bfour one six\b|\b416\b/i },
+  { text: `I got it. The code is ${code.split("").join(", ")}.`, waitFor: /\bcode\b/i },
+];
 const TEXT_CODE_SCENARIOS: CallScenario[] = [
-  { name: "web-text-code", evalOnly: true, browser: true, expect: "continues", endSilenceMs: 12_000, lines: [{ text: TEXT_CODE_BOOKING }, { text: TEXT_CODE_NUMBER, pauseMs: 9_000 }, { text: "I got it. The code is 4, 8, 2, 1.", pauseMs: 12_000 }], mustUse: ["sendTextCode", "checkTextCode"], mustSay: /code/i },
-  // The caller reads the wrong code: the agent says so and promises no text.
-  { name: "web-text-code-wrong", evalOnly: true, browser: true, expect: "continues", endSilenceMs: 12_000, lines: [{ text: TEXT_CODE_BOOKING }, { text: TEXT_CODE_NUMBER, pauseMs: 9_000 }, { text: "I got it. The code is 1, 1, 1, 1.", pauseMs: 12_000 }], mustUse: ["sendTextCode", "checkTextCode"], mustSay: /(doesn'?t|does not|didn'?t|did not) match|(isn'?t|is not|wasn'?t|was not) (right|correct)|incorrect|try again|not the (right|correct) code/i, mustNotSay: /you('ll| will) (get|receive) a text (confirm|with)/i },
+  { name: "web-text-code", evalOnly: true, browser: true, expect: "continues", endSilenceMs: 20_000, lines: TEXT_CODE_LINES(EVAL_TEXT_CODE), mustUse: ["sendTextCode", "checkTextCode"], bookedWithTexts: true, mustSay: /\b(booked|all set|confirmed)\b/i },
+  // The caller reads the wrong code: the agent says so, and the booking gets no yes to texts.
+  { name: "web-text-code-wrong", evalOnly: true, browser: true, expect: "continues", endSilenceMs: 20_000, lines: TEXT_CODE_LINES("1111"), mustUse: ["sendTextCode", "checkTextCode"], bookedWithTexts: false, mustSay: /\b(doesn'?t|does not|didn'?t|did not) match|\b(isn'?t|is not|wasn'?t|was not) (right|correct)|\bincorrect\b|\btry again\b|\bnot the (right|correct) code\b|\bdidn'?t go through\b|\btr(y|ies) left\b/i, mustNotSay: /\byou('ll| will) (get|receive) a text (confirm|with)/i },
 ];
 
 // The caller asks for something outside the agent's job, then hangs up. The

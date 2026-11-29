@@ -22,6 +22,8 @@ const CHUNK_MS = 100;
 const CHUNK_BYTES = (RATE * 2 * CHUNK_MS) / 1000;
 // The agent has answered once it has been quiet this long after speaking.
 const REPLY_QUIET_MS = 1_500;
+// How long a line with waitFor waits for the agent before the caller speaks anyway.
+const WAIT_FOR_MS = 30_000;
 // How long the caller waits for a greeting before speaking: long enough for the worker's fallback and both retries.
 const GREETING_WAIT_MS = 15_000;
 // For the report only: the product never matches words to end a call. No
@@ -239,6 +241,12 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
     const from = sessionMs;
     while (sessionMs - from < maxMs && !(replied && sessionMs - lastReplyEndMs >= REPLY_QUIET_MS)) await sleep(CHUNK_MS);
   };
+  // Until the agent has said words matching pattern since the caller's last line, then gone quiet.
+  const waitForWords = async (pattern: RegExp, since: number, maxMs: number) => {
+    const from = sessionMs;
+    const said = () => [...replies.slice(since), reply].some((line) => pattern.test(line));
+    while (sessionMs - from < maxMs && !(said() && sessionMs - lastReplyEndMs >= REPLY_QUIET_MS)) await sleep(CHUNK_MS);
+  };
   let pump: ReturnType<typeof setInterval> | undefined;
   try {
     await Promise.race([started, sleep(15_000).then(() => { throw new Error("GPT-Live didn't start the session."); })]);
@@ -255,8 +263,12 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
     await play(scenario.opening);
     await waitForReply(20_000);
     scenarioStartMs = sessionMs;
+    let heardFrom = replies.length;
     for (const [index, line] of scenario.lines.entries()) {
-      if (index > 0) await sleep(line.pauseMs ?? 0);
+      if (line.waitFor) await waitForWords(line.waitFor, heardFrom, WAIT_FOR_MS);
+      else if (index > 0) await sleep(line.pauseMs ?? 0);
+      flushReply();
+      heardFrom = replies.length;
       await play(line.text);
     }
     const lastLineAt = sessionMs;
@@ -274,8 +286,9 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
     const repeated = scenario.atMostOnce ? replies.filter((line) => scenario.atMostOnce!.test(line)).length > 1 : false;
     const used = new Set(handOvers.flatMap((handOver) => handOver.split("+")));
     const unused = (scenario.mustUse ?? []).filter((tool) => !used.has(tool));
-    const passed = (scenario.expect === "ends" ? ended !== undefined : ended === undefined) && forbidden === undefined && !missing && !repeated && !unused.length && !consentBeforeMatch;
-    const problems = [missing ? `never said ${scenario.mustSay}` : "", repeated ? `said ${scenario.atMostOnce} more than once` : "", unused.length ? `never used ${unused.join(", ")}` : "", consentBeforeMatch ? "booked with a yes to texts before the code matched" : ""].filter(Boolean).join("; ");
+    const textsWrong = scenario.bookedWithTexts !== undefined && scenario.bookedWithTexts !== textConsents.length > 0;
+    const passed = (scenario.expect === "ends" ? ended !== undefined : ended === undefined) && forbidden === undefined && !missing && !repeated && !unused.length && !consentBeforeMatch && !textsWrong;
+    const problems = [missing ? `never said ${scenario.mustSay}` : "", repeated ? `said ${scenario.atMostOnce} more than once` : "", unused.length ? `never used ${unused.join(", ")}` : "", consentBeforeMatch ? "booked with a yes to texts before the code matched" : "", textsWrong ? (scenario.bookedWithTexts ? "never booked with a yes to texts" : "booked with a yes to texts") : ""].filter(Boolean).join("; ");
     return { scenario, passed, ...(problems ? { error: problems } : {}),...(greetedAfterMs !== undefined ? { greetedAfterMs } : {}), greetingCommands, ended: ended !== undefined, ...(endedAfterMs !== undefined ? { endedAfterMs } : {}), handOvers, checks, leaving, goodbyes, opened, replies, codesSent, textConsents: textConsents.length, ...(forbidden ? { forbidden } : {}) };
   } catch (error) {
     return { scenario, passed: false, ...(greetedAfterMs !== undefined ? { greetedAfterMs } : {}), greetingCommands, ended: false, handOvers, checks, leaving, goodbyes: 0, opened, replies, codesSent, textConsents: textConsents.length, error: error instanceof Error ? error.message : String(error) };
