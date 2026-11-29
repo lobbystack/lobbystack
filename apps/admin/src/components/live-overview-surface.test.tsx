@@ -289,6 +289,11 @@ describe("Home while it loads", () => {
     const card = screen.getByText(i18n.t("home.phone.answersFirst.agent")).closest("[data-slot='surface']")!;
     expect(card.contains(screen.getByText(i18n.t("home.phone.status.ready")))).toBe(false);
     expect(card.contains(screen.getByText(i18n.t("common:testCall.trigger")))).toBe(true);
+    // Who answers first holds its place beside the number, on the row Test call ends, as the card shows it.
+    const chip = screen.getByText(i18n.t("home.phone.answersFirst.agent")).closest("[data-slot='skeleton']")!;
+    const row = screen.getByText(i18n.t("common:testCall.trigger")).closest("[data-slot='skeleton']")!.parentElement!.parentElement!;
+    expect(row.contains(chip)).toBe(true);
+    expect(chip.parentElement!.className.split(" ")).toEqual(expect.arrayContaining(["flex-wrap", "items-center"]));
     expect(card.contains(screen.getByText(i18n.t("home.results.bookedValue")))).toBe(true);
     // Each result holds its title and value, with no comparison line.
     expect(screen.getByText(i18n.t("home.results.bookedValue")).closest("[data-slot='skeleton']")!.parentElement!.parentElement!.querySelectorAll("[data-slot='skeleton']")).toHaveLength(2);

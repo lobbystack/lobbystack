@@ -37,7 +37,7 @@ export function MetricCardGridSkeleton({ count = 4, titles }: { count?: number; 
 
 /**
  * Stands in for Home's phone line and last 30 days: the status heading and its dot over the card, then in the card
- * one number with its Test call level with it and who answers it first, a divider, and the three results, each
+ * one number with who answers it first beside it and its Test call at the row's end, a divider, and the three results, each
  * title with its value. The text pieces hold their real labels, hidden. Pass `status` and `answersFirst` for the
  * phone part, which Home keeps while it doesn't know whether the business has a number; without them the card is
  * the results alone, with no heading, as for a business with no number. Without `testCall` the row leaves the
@@ -47,12 +47,14 @@ export function PhoneResultsSkeleton({ labels }: { labels: { results: ReadonlyAr
   const card = (
     <Surface>
       {labels.status ? (
-        <div className="flex flex-col gap-2 border-b px-6 py-4">
+        <div className="border-b px-6 py-4">
           <div className="flex items-center justify-between gap-4">
-            <div aria-hidden="true" className="type-metric-sm min-w-0 flex-1"><Skeleton className="h-[1lh] w-44 max-w-full" /></div>
+            <div aria-hidden="true" className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+              <div className="type-metric-sm"><Skeleton className="h-[1lh] w-44 max-w-full" /></div>
+              {labels.answersFirst ? <Skeleton className="inline-flex h-5 w-fit items-center gap-1 rounded-full px-1.5 type-label whitespace-nowrap"><span className="invisible">{labels.answersFirst}</span><span className="invisible size-3 shrink-0" /></Skeleton> : null}
+            </div>
             {labels.testCall ? <div className="flex shrink-0"><HeaderButtonSkeleton label={labels.testCall} /></div> : null}
           </div>
-          {labels.answersFirst ? <Skeleton aria-hidden="true" className="inline-flex h-5 w-fit items-center gap-1 rounded-full px-1.5 type-label whitespace-nowrap"><span className="invisible">{labels.answersFirst}</span><span className="invisible size-3 shrink-0" /></Skeleton> : null}
         </div>
       ) : null}
       <div className="grid sm:grid-cols-3">

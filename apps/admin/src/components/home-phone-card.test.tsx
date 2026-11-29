@@ -58,13 +58,21 @@ describe("phone card on Home", () => {
     expect(dot.className.split(" ")).toEqual(expect.arrayContaining(["size-2", "rounded-full"]));
     expect(dot.className).toContain("bg-status-success-foreground");
     expect(dot.className).not.toMatch(/animate-/);
-    // The number shows alone, and one number needs no agent name.
-    expect(screen.getByText("(416) 555-0100").parentElement!.textContent).toBe("(416) 555-0100");
+    // One number needs no agent name. Who answers first sits right after the number, centered on its row, and wraps under it when the row runs out of room.
     expect(screen.queryByText("Front desk")).toBeNull();
-    expect(screen.getByRole("button", { name: en.home.phone.answersFirst.agent }).getAttribute("aria-haspopup")).toBe("dialog");
-    // Test call sits in the number's own line, level with the number.
+    const chip = screen.getByRole("button", { name: en.home.phone.answersFirst.agent });
+    expect(chip.getAttribute("aria-haspopup")).toBe("dialog");
+    const number = screen.getByText("(416) 555-0100");
+    const group = number.parentElement!;
+    expect(group.getAttribute("data-slot")).toBe("phone-number");
+    expect([...group.children]).toEqual([number, chip]);
+    expect(group.className.split(" ")).toEqual(expect.arrayContaining(["flex", "flex-wrap", "items-center"]));
+    // Test call ends the same row, so the row holds one line.
     const testCall = screen.getByRole("button", { name: enCommon.testCall.trigger });
-    expect(testCall.closest("[data-slot='phone-number-row']")!.textContent).toContain("(416) 555-0100");
+    const row = testCall.closest("[data-slot='phone-number-row']")!;
+    expect(row.firstElementChild).toBe(group);
+    expect(row.lastElementChild!.contains(testCall)).toBe(true);
+    expect(row.parentElement!.children).toHaveLength(1);
     testCall.click();
     expect(opened).toEqual([{ agentId: "agent-front" }]);
     // The heading sits over the card, as a section heading. The card starts with the number, then a divider and the results.

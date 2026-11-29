@@ -30,9 +30,9 @@ export function phoneStatusKey(called: boolean, lines: ReadonlyArray<Pick<HomePh
 
 /**
  * Home's phone line and last 30 days. Over the card, a section heading says
- * whether the line is ready or taking calls. The card starts with each number,
- * its Test call level with it, and who answers it first; with several numbers
- * each row names its agent. Under a divider it holds `results`. A business
+ * whether the line is ready or taking calls. The
+ * card starts with each number, who answers it first beside it, and its Test
+ * call at the row's end; with several numbers each row names its agent. Under a divider it holds `results`. A business
  * with no number gets the card with the results alone, and no heading.
  */
 export function HomePhoneCard({ businessId, called, canSetUp, lines, results }: { businessId: string; called: boolean; canSetUp: boolean; lines: HomePhoneLine[]; results: ReactNode }) {
@@ -46,16 +46,16 @@ export function HomePhoneCard({ businessId, called, canSetUp, lines, results }: 
           {lines.map((line) => {
             const answersFirst = t(ANSWERS_FIRST_KEYS[line.staffFirstMode]);
             return (
-              <li className="flex flex-col gap-2 px-6 py-4" key={line.e164}>
-                {/* The Test call sits level with the number, right-aligned. */}
+              <li className="px-6 py-4" key={line.e164}>
+                {/* Who answers first follows the number on its row, and wraps under it on a narrow screen. The Test call stays at the right edge. */}
                 <div className="flex items-center justify-between gap-4" data-slot="phone-number-row">
-                  <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1" data-slot="phone-number">
                     <p className="type-metric-sm whitespace-nowrap">{formatPhoneNumberDisplay(line.e164, i18n.language)}</p>
                     {several ? <p className="type-body-muted min-w-0 truncate">{line.agentName}</p> : null}
+                    {canSetUp ? <AnswersFirstChip agentId={line.agentId} businessId={businessId} label={answersFirst} /> : <Badge variant="secondary">{answersFirst}</Badge>}
                   </div>
                   <div className="flex shrink-0"><TestCallButton agentId={line.agentId} /></div>
                 </div>
-                {canSetUp ? <AnswersFirstChip agentId={line.agentId} businessId={businessId} label={answersFirst} /> : <Badge variant="secondary">{answersFirst}</Badge>}
               </li>
             );
           })}
