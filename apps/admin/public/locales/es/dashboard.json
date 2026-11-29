@@ -31,18 +31,18 @@
     },
     "analytics": {
       "chart": {
-        "title": "Resumen de actividad",
+        "title": "Llamadas y mensajes",
         "description": "Llamadas y mensajes en su espacio de trabajo."
       },
       "cards": {
-        "calls": "Número de llamadas",
-        "messages": "Número de mensajes",
+        "calls": "Llamadas",
+        "messages": "Mensajes",
         "appointments": "Citas reservadas",
         "agentResponseTime": "Tiempo de respuesta del agente"
       },
       "controls": {
         "dateRange": "Rango de fechas",
-        "granularity": "Intervalo de agrupación",
+        "granularity": "Intervalo",
         "more": "Más opciones",
         "presetRange": "Período predefinido",
         "granularities": {
@@ -78,7 +78,7 @@
       },
       "outcomes": {
         "title": "Resultados de llamadas",
-        "description": "Cómo terminaron las llamadas de esta semana.",
+        "description": "Esta semana",
         "labels": {
           "completed": "Completadas",
           "transferred": "Transferidas",
@@ -153,7 +153,7 @@
       "kinds": {
         "voice_message": "Devolver llamada",
         "human_handoff": "Traspaso",
-        "other": "Abierto",
+        "other": "Otro",
         "cancellation": "Cancelación",
         "reschedule": "Cambio de hora"
       },
@@ -255,7 +255,7 @@
     },
     "claimNumber": {
       "title": "Obtenga su número de teléfono",
-      "description": "Su plan incluye un número propio y aún no ha elegido uno. Elíjalo y el agente empezará a responder.",
+      "description": "Su plan incluye un número. Elija uno y su agente empieza a contestar.",
       "cta": "Elegir un número"
     },
     "freeTrial": {
@@ -270,7 +270,7 @@
     },
     "upgrade": {
       "title": "Dé un número de teléfono a su agente",
-      "description": "Ya ha comprobado que funciona. Con un número propio puede atender a sus clientes reales, de día y de noche.",
+      "description": "Elija un plan para tener un número al que puedan llamar sus clientes.",
       "cta": "Elegir un plan"
     }
   },
@@ -303,7 +303,7 @@
       "testCall": "Pregúntele lo que más le preguntan quienes llaman.",
       "phoneNumber": "Dé a su agente su propio número para atender a personas reales.",
       "phoneNumberTrial": "Conteste sus llamadas perdidas gratis durante 14 días, sin tarjeta.",
-      "forwardCalls": "¿Conserva el número al que ya llaman sus clientes? Su agente también puede contestar en ese número. Opcional.",
+      "forwardCalls": "Opcional. Desvíe el número al que ya llaman sus clientes.",
       "numberLost": "Su prueba gratuita terminó. Elija un plan para recuperar su número."
     },
     "stepActions": {

@@ -31,18 +31,18 @@
     },
     "analytics": {
       "chart": {
-        "title": "Engagement Overview",
+        "title": "Calls and messages",
         "description": "Calls and messages across your workspace."
       },
       "cards": {
-        "calls": "Number of calls",
-        "messages": "Number of messages",
+        "calls": "Calls",
+        "messages": "Messages",
         "appointments": "Appointments booked",
         "agentResponseTime": "Agent response time"
       },
       "controls": {
         "dateRange": "Date range",
-        "granularity": "Aggregation interval",
+        "granularity": "Interval",
         "more": "More options",
         "presetRange": "Preset time frame",
         "granularities": {
@@ -55,15 +55,15 @@
         "presets": {
           "today": "Today",
           "yesterday": "Yesterday",
-          "thisWeek": "This Week",
-          "thisMonth": "This Month",
-          "lastMonth": "Last Month",
-          "last30": "Last 30 Days",
-          "last3Months": "Last 3 Months",
-          "thisYear": "This Year",
-          "lastYear": "Last Year",
-          "allTime": "All Time",
-          "custom": "Custom Range"
+          "thisWeek": "This week",
+          "thisMonth": "This month",
+          "lastMonth": "Last month",
+          "last30": "Last 30 days",
+          "last3Months": "Last 3 months",
+          "thisYear": "This year",
+          "lastYear": "Last year",
+          "allTime": "All time",
+          "custom": "Custom range"
         }
       },
       "metrics": {
@@ -77,8 +77,8 @@
         "noPreviousCalls": "No calls in previous period"
       },
       "outcomes": {
-        "title": "Call Outcomes",
-        "description": "How this week's call volume resolved.",
+        "title": "Call outcomes",
+        "description": "This week",
         "labels": {
           "completed": "Completed",
           "transferred": "Transferred",
@@ -137,7 +137,7 @@
       "title": "Calls per month"
     },
     "recentCalls": {
-      "title": "Recent Calls",
+      "title": "Recent calls",
       "durationValue": "{{value}} sec"
     },
     "actionRequired": {
@@ -153,7 +153,7 @@
       "kinds": {
         "voice_message": "Callback",
         "human_handoff": "Handoff",
-        "other": "Open",
+        "other": "Other",
         "cancellation": "Cancellation",
         "reschedule": "Reschedule"
       },
@@ -254,7 +254,7 @@
     },
     "claimNumber": {
       "title": "Claim your phone number",
-      "description": "Your plan includes a dedicated number and you have not picked one yet. Choose it and the agent starts answering.",
+      "description": "Your plan includes a number. Pick one and your agent starts answering.",
       "cta": "Pick a number"
     },
     "freeTrial": {
@@ -269,7 +269,7 @@
     },
     "upgrade": {
       "title": "Give your agent a phone number",
-      "description": "You have heard it work. A dedicated number lets it answer your real customers, day and night.",
+      "description": "Choose a plan to get a number your customers can call.",
       "cta": "Choose a plan"
     }
   },
@@ -302,7 +302,7 @@
       "testCall": "Ask what your callers ask most.",
       "phoneNumber": "Give your agent its own number to answer real callers.",
       "phoneNumberTrial": "Answer your missed calls free for 14 days, no card needed.",
-      "forwardCalls": "Keeping the number your customers already call? Your agent can answer it too. Optional.",
+      "forwardCalls": "Optional. Forward the number your customers already call.",
       "numberLost": "Your free trial ended. Choose a plan to get your number back."
     },
     "stepActions": {

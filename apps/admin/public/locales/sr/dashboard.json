@@ -31,18 +31,18 @@
     },
     "analytics": {
       "chart": {
-        "title": "Pregled angažovanja",
+        "title": "Pozivi i poruke",
         "description": "Pozivi i poruke u Vašem radnom prostoru."
       },
       "cards": {
-        "calls": "Broj poziva",
-        "messages": "Broj poruka",
+        "calls": "Pozivi",
+        "messages": "Poruke",
         "appointments": "Zakazani termini",
         "agentResponseTime": "Vreme odgovora agenta"
       },
       "controls": {
         "dateRange": "Period",
-        "granularity": "Interval grupisanja",
+        "granularity": "Interval",
         "more": "Još opcija",
         "presetRange": "Unapred zadat period",
         "granularities": {
@@ -78,7 +78,7 @@
       },
       "outcomes": {
         "title": "Ishodi poziva",
-        "description": "Kako su se završili ovonedeljni pozivi.",
+        "description": "Ove nedelje",
         "labels": {
           "completed": "Završeni",
           "transferred": "Preusmereni",
@@ -153,7 +153,7 @@
       "kinds": {
         "voice_message": "Povratni poziv",
         "human_handoff": "Predaja čoveku",
-        "other": "Otvoreno",
+        "other": "Ostalo",
         "cancellation": "Otkazivanje",
         "reschedule": "Pomeranje"
       },
@@ -255,7 +255,7 @@
     },
     "claimNumber": {
       "title": "Preuzmite svoj broj telefona",
-      "description": "Vaš paket uključuje namenski broj, a još ga niste izabrali. Izaberite ga i agent počinje da se javlja.",
+      "description": "Vaš paket uključuje broj. Izaberite ga i agent počinje da se javlja.",
       "cta": "Izaberi broj"
     },
     "freeTrial": {
@@ -270,7 +270,7 @@
     },
     "upgrade": {
       "title": "Dodelite agentu broj telefona",
-      "description": "Čuli ste kako radi. Uz namenski broj može da se javlja Vašim pravim klijentima, danju i noću.",
+      "description": "Izaberite paket da biste dobili broj koji Vaši klijenti mogu da pozovu.",
       "cta": "Izaberi paket"
     }
   },
@@ -303,7 +303,7 @@
       "testCall": "Pitajte ono što Vas klijenti najčešće pitaju.",
       "phoneNumber": "Dodelite agentu sopstveni broj da bi odgovarao pravim pozivaocima.",
       "phoneNumberTrial": "Odgovarajte na propuštene pozive besplatno 14 dana, bez kartice.",
-      "forwardCalls": "Zadržavate broj koji Vaši klijenti već zovu? Vaš agent može da odgovara i na pozive na tom broju. Opciono.",
+      "forwardCalls": "Opciono. Preusmerite broj koji Vaši klijenti već zovu.",
       "numberLost": "Besplatna proba je istekla. Izaberite paket da biste vratili svoj broj."
     },
     "stepActions": {

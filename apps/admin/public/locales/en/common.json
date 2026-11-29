@@ -98,7 +98,7 @@
     "submit": "Send",
     "toast": {
       "sent": "Feedback sent.",
-      "failed": "We could not save that feedback."
+      "failed": "We couldn't send your feedback. Try again."
     }
   },
   "numberTrial": {
@@ -123,7 +123,7 @@
     "typing": "Agent is typing"
   },
   "testCall": {
-    "trigger": "Test Call",
+    "trigger": "Test call",
     "start": "Start call",
     "connecting": "Connecting...",
     "hangUp": "Hang up",
@@ -131,8 +131,8 @@
     "status": {
       "idle": "Ready when you are",
       "requesting_microphone": "Asking for microphone access",
-      "connecting": "Connecting to your AI agent",
-      "connected": "Live with your AI agent",
+      "connecting": "Connecting to your agent",
+      "connected": "On a call with your agent",
       "ending": "Ending the call",
       "ended": "Call ended",
       "error": "Could not start the call"
@@ -149,17 +149,17 @@
     "errors": {
       "microphoneBlocked": "Microphone access was blocked.",
       "microphoneNotFound": "No microphone was found on this device.",
-      "microphoneInUse": "The microphone is already in use by another app.",
+      "microphoneInUse": "Another app is using the microphone.",
       "gatewayTimeout": "The call took too long to connect.",
       "gatewayUnreachable": "This page can't reach {{appName}} to start the call.",
       "connectionDropped": "The voice connection dropped.",
       "browserNoMicrophone": "This browser does not support microphone calls.",
       "browserNoWebRtc": "This browser does not support live voice calls.",
       "businessNotFound": "We couldn't find this workspace. Switch to an active workspace and try again.",
-      "rateLimited": "Too many test calls have been started. Please try again shortly.",
+      "rateLimited": "Too many test calls. Wait a moment and try again.",
       "voiceLimitReached": "This workspace has used this month's voice minutes.",
-      "unavailable": "Your AI agent is unavailable right now.",
-      "generic": "Something went wrong while starting the call."
+      "unavailable": "Your agent can't take calls right now.",
+      "generic": "We couldn't start the call. Try again."
     }
   },
   "appointments": {
@@ -244,7 +244,7 @@
       "deleted": "Time off deleted.",
       "failed": "Couldn't save the time off.",
       "overlap": "This overlaps other time off.",
-      "invalid": "Check the dates. Time off can't be over already or end more than two years out.",
+      "invalid": "Time off must end in the future, within two years.",
       "startsInPast": "Time off can't start in the past.",
       "label": "Closed: {{name}}, {{time}}",
       "employeeLabel": "{{employee}} off: {{name}}, {{time}}",
@@ -261,7 +261,7 @@
     "time": "Time",
     "customer": "Customer",
     "service": "Service",
-    "staff": "Staff",
+    "staff": "Employee",
     "status": "Status",
     "calendar": "Calendar",
     "loading": "Loading appointments…",
@@ -307,7 +307,7 @@
       "keep": "Keep current time",
       "done": "Appointment moved.",
       "failed": "We couldn't move the appointment. Try again.",
-      "unavailable": "That time isn't available any more. Pick another time.",
+      "unavailable": "That time is no longer open. Pick another.",
       "notReschedulable": "This appointment can't be moved. It may have been cancelled.",
       "passed": "The requested time has passed."
     },
@@ -367,10 +367,10 @@
       "durationInvalid": "Enter {{min}} to {{max}} minutes.",
       "notes": "Notes",
       "notesPlaceholder": "e.g. First visit, prefers mornings",
-      "notesHint": "Visible to your agent",
+      "notesHint": "Your agent can read these.",
       "internalNotes": "Internal notes",
       "internalNotesPlaceholder": "e.g. Deposit paid by phone",
-      "internalNotesHint": "Staff only",
+      "internalNotesHint": "Only your team sees these.",
       "notOpen": "This time isn't open. Pick another.",
       "timeOff": "This time is unavailable: {{name}}."
     }

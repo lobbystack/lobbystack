@@ -21,7 +21,7 @@
       "what": "Each agent has its own number, greeting, voice, rules, booking and transfers.",
       "shared": "All your agents share your business details, services and knowledge, and each can add knowledge of its own.",
       "does": "The default agent answers anything you haven't given to another agent.",
-      "how": "Make a change, then click Test Call to hear it."
+      "how": "Make a change, then click Test call to hear it."
     },
     "rules": {
       "title": "Tell your agent what to do and when",
