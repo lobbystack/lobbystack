@@ -149,9 +149,10 @@ export function WorkspaceBusinessSection({ businessId, canManage, heading = true
               </ItemActions>
             ) : null}
             <Dialog onOpenChange={setIsProfileOpen} open={isProfileOpen}>
-              <DialogContent className="flex max-h-[80vh] flex-col gap-4">
+              {/* As the services dialog does: the header stays, and a long profile scrolls under it. */}
+              <DialogContent className="max-h-[calc(100svh-2rem)] grid-rows-[auto_minmax(0,1fr)]">
                 <DialogHeader><DialogTitle>{t("agent:fields.profile.label")}</DialogTitle></DialogHeader>
-                <p className="min-h-0 overflow-y-auto whitespace-pre-line type-body">{businessProfile}</p>
+                <div className="-m-1 min-h-0 overflow-y-auto p-1"><p className="whitespace-pre-line type-body">{businessProfile}</p></div>
               </DialogContent>
             </Dialog>
           </Item>
