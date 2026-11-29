@@ -20,7 +20,7 @@
   },
   "brand": {
     "title": "Make this app your own",
-    "description": "You're the first to set up this deployment, so you choose the name and logo everyone sees when they sign in and use the dashboard.",
+    "description": "You're the first one here, so you pick the name and logo everyone sees.",
     "nameLabel": "App name",
     "nameHint": "Up to 40 characters. It replaces {{appName}} on every page and in the browser tab.",
     "logoLabel": "Logo",
@@ -36,12 +36,12 @@
       "appName": "Choose a name of 40 characters or fewer.",
       "logoType": "Choose a PNG, JPEG, WebP or SVG image. An SVG can't contain scripts.",
       "logoSize": "Choose a logo of 256 KB or less.",
-      "closed": "The name and logo for this deployment can no longer be chosen here.",
+      "closed": "You can't choose the name and logo here anymore.",
       "failed": "We couldn't save the name and logo. Please try again."
     }
   },
   "businessName": {
-    "title": "First, what is the name of your business?",
+    "title": "What's your business called?",
     "createTitle": "Create workspace",
     "createDescription": "These details become the foundation of the agent context.",
     "existingTitle": "Workspace already exists",
@@ -67,10 +67,10 @@
     "create": "Create and continue",
     "continue": "Continue",
     "submitting": "Saving...",
-    "submitFailed": "We couldn't save that business right now. Please try again."
+    "submitFailed": "We couldn't save your business name. Try again."
   },
   "website": {
-    "title": "Now let's train {{appName}} on your website",
+    "title": "What's your website?",
     "label": "Website",
     "placeholder": "yourcompany.com",
     "sourceName": "Source name",
@@ -200,12 +200,12 @@
     "skipping": "Skipping...",
     "loadFailed": "We couldn't load numbers right now.",
     "searchFailed": "We couldn't search numbers right now.",
-    "claimFailed": "We couldn't provision that number. Please try again.",
+    "claimFailed": "We couldn't get that number. Try again.",
     "claimRateLimited": "You've tried several numbers. Please wait a bit before trying again.",
     "partnerTierRequired": "This workspace's partner needs a paid tier to add phone numbers.",
     "partnerNumbersUnavailable": "Phone numbers aren't available for this workspace yet.",
     "offerExpired": "That offer expired. Search again and pick a number.",
-    "trialAccountPurchaseLimit": "This Twilio account can't buy that number yet. Trial accounts can only buy eligible trial numbers; release an existing number or upgrade the account, then try again.",
+    "trialAccountPurchaseLimit": "Your Twilio trial account can't buy this number. Release a number or upgrade the Twilio account, then try again.",
     "skipFailed": "We couldn't skip this step right now. Please try again.",
     "tooManySearches": "Too many searches. Please wait a bit and try again.",
     "unavailable": "That number was just taken. Pick another one from the refreshed list.",
@@ -251,7 +251,7 @@
     "social": "Social media",
     "event": "Event or community",
     "other": "Other",
-    "failed": "Unable to finish setup.",
+    "failed": "We couldn't finish setup. Try again.",
     "submitFailed": "We couldn't save that right now. Please try again.",
     "continue": "Continue",
     "saving": "Saving..."
@@ -268,7 +268,7 @@
   },
   "plan": {
     "title": "Choose your plan",
-    "checkoutSuccess": "Checkout completed successfully.",
+    "checkoutSuccess": "Payment received.",
     "popular": "Popular",
     "enterpriseSubject": "Enterprise plan",
     "compareTitle": "Compare plans in detail",
@@ -296,9 +296,9 @@
   },
   "noBusinesses": {
     "title": "No workspace here yet",
-    "description": "{{appName}} hasn't added {{email}} to a workspace. Ask them to invite you, then open the link in their email.",
+    "description": "{{email}} isn't on a workspace yet. Ask a workspace owner to invite you, then open the link in the email.",
     "switchAccount": "Sign in with another account",
-    "released": "{{email}} has no workspace on this dashboard any more. A workspace you own moved to your own account, so open your dashboard to run it.",
+    "released": "A workspace you own moved to your own account. Open your dashboard to run it.",
     "openDashboard": "Open your dashboard"
   }
 }

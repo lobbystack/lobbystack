@@ -107,8 +107,8 @@
       },
       "accessLabel": "Ce que son équipe peut utiliser",
       "access": {
-        "full": "Son équipe configure la réceptionniste. Vous gardez la facturation et les clés API.",
-        "activity": "Son équipe voit les appels, les clavardages et les rendez-vous. Vous configurez la réceptionniste."
+        "full": "Son équipe configure l'agent. Vous gardez la facturation et les clés API.",
+        "activity": "Son équipe voit les appels, les clavardages et les rendez-vous. Vous configurez l'agent."
       },
       "billingLabel": "Facturation",
       "billing": {
@@ -126,7 +126,7 @@
         "invalidTimezone": "Choisissez un fuseau horaire.",
         "domainRequired": "Vos entreprises ont besoin d'une adresse de tableau de bord. Connectez un domaine dans Image de marque et domaine.",
         "rateLimited": "Trop de nouvelles entreprises en une heure. Réessayez plus tard.",
-        "ownerOnTeam": "Une personne de votre équipe ne peut pas être propriétaire d'une entreprise. Entrez le courriel de votre client.",
+        "ownerOnTeam": "Une personne de votre équipe ne peut pas être propriétaire d'une entreprise. Saisissez le courriel du propriétaire.",
         "failed": "Impossible de créer l'entreprise. Réessayez.",
         "templateFailed": "Impossible de créer l'entreprise à partir de ce modèle. Réessayez ou choisissez-en un autre.",
         "templateNotFound": "Quelqu'un a supprimé ce modèle. Choisissez-en un autre."
@@ -279,7 +279,7 @@
       "actions": "Actions"
     },
     "contents": {
-      "receptionist": "Réglages de la réceptionniste",
+      "receptionist": "Réglages de l'agent",
       "hours": "Heures",
       "services_one": "{{count}} service",
       "services_many": "{{count}} services",
@@ -450,7 +450,7 @@
           "failed": "Nous n'avons pas pu enregistrer votre domaine. Réessayez.",
           "loadFailed": "Nous n'avons pas pu charger vos adresses. Actualisez la page pour réessayer."
         },
-        "unavailable": "Les domaines personnalisés ne sont pas encore activés sur ce tableau de bord. Vos clients se connectent à votre sous-domaine.",
+        "unavailable": "Les domaines personnalisés ne sont pas encore activés sur ce tableau de bord. Vos entreprises se connectent à votre sous-domaine.",
         "unavailableNoSubdomain": "Les domaines personnalisés ne sont pas encore activés sur ce tableau de bord."
       }
     },
@@ -529,7 +529,7 @@
     },
     "active": {
       "title": "Votre compte de paiement est connecté",
-      "description": "Vos clients vous paient en {{currency}}. Gérez les remboursements et les litiges dans votre tableau de bord Stripe.",
+      "description": "Vos entreprises vous paient en {{currency}}. Gérez les remboursements et les litiges dans votre tableau de bord Stripe.",
       "dashboard": "Ouvrir le tableau de bord Stripe"
     },
     "disconnected": {
@@ -579,7 +579,7 @@
     "created": {
       "title": "{{name}} est prête",
       "description": "Copiez-la en lieu sûr, comme un gestionnaire de mots de passe.",
-      "warning": "Vous ne reverrez plus cette clé. Si vous la perdez, créez-en une autre.",
+      "warning": "Vous ne reverrez plus cette clé. Si vous la perdez, révoquez-la et créez-en une autre.",
       "done": "Terminé"
     },
     "revoke": {
@@ -601,14 +601,14 @@
       "ownerOnly": "Seul un propriétaire peut modifier une clé qui a accès à la facturation."
     },
     "scopes": {
-      "business_read": "Lire les informations de l'entreprise, ses heures, ses services et sa réceptionniste",
-      "business_write": "Modifier les informations de l'entreprise, ses heures, ses services et sa réceptionniste, y compris les transferts d'appels",
+      "business_read": "Lire les informations, les heures, les services, ainsi que les réglages et les règles de l'agent de l'entreprise",
+      "business_write": "Modifier les informations, les heures, les services, ainsi que les réglages et les règles de l'agent de l'entreprise, y compris le numéro de transfert des appels",
       "calls_read": "Lire les appels, les résumés et les transcriptions",
       "contacts_read": "Lire les contacts",
       "contacts_write": "Créer et modifier des contacts",
       "appointments_read": "Lire les rendez-vous et les plages libres",
       "appointments_write": "Réserver, annuler et déplacer des rendez-vous",
-      "messages_read": "Lire les messages pris par la réceptionniste",
+      "messages_read": "Lire les messages pris par l'agent",
       "messages_write": "Marquer les messages comme faits",
       "knowledge_read": "Lire les entrées de connaissances, les FAQ, les sites web et les fichiers",
       "knowledge_write": "Ajouter, modifier et supprimer des entrées de connaissances, des FAQ, des sites web et des fichiers",
@@ -836,10 +836,10 @@
     "revoke": {
       "action": "Déconnecter",
       "title": "Déconnecter {{name}} ?",
-      "description": "{{name}} perd aussitôt l'accès à l'agence et à ses entreprises. Connectez-la de nouveau pour l'utiliser.",
+      "description": "{{name}} perd aussitôt l'accès à votre compte partenaire et à ses entreprises. Connectez-la de nouveau pour l'utiliser.",
       "confirm": "Déconnecter",
       "cancel": "Annuler",
-      "done": "Connexion retirée",
+      "done": "Application déconnectée",
       "failed": "Nous n'avons pas pu déconnecter l'application. Réessayez."
     }
   }

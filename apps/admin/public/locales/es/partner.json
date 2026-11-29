@@ -107,8 +107,8 @@
       },
       "accessLabel": "Lo que puede usar el equipo del negocio",
       "access": {
-        "full": "El equipo configura la recepcionista. Usted conserva la facturación y las claves de API.",
-        "activity": "El equipo ve las llamadas, los chats y las citas. Usted configura la recepcionista."
+        "full": "Su equipo configura el agente. Usted conserva la facturación y las claves de API.",
+        "activity": "Su equipo ve las llamadas, los chats y las citas. Usted configura el agente."
       },
       "billingLabel": "Facturación",
       "billing": {
@@ -126,7 +126,7 @@
         "invalidTimezone": "Elija una zona horaria.",
         "domainRequired": "Sus negocios necesitan una dirección de panel. Conecte un dominio en Marca y dominio.",
         "rateLimited": "Demasiados negocios nuevos en la última hora. Inténtelo de nuevo más tarde.",
-        "ownerOnTeam": "Una persona de su equipo no puede ser propietaria de un negocio. Escriba el correo de su cliente.",
+        "ownerOnTeam": "Una persona de su equipo no puede ser propietaria de un negocio. Escriba el correo del propietario.",
         "failed": "No pudimos crear el negocio. Inténtelo de nuevo.",
         "templateFailed": "No pudimos crear el negocio con esa plantilla. Inténtelo de nuevo o elija otra.",
         "templateNotFound": "Alguien eliminó esa plantilla. Elija otra."
@@ -279,7 +279,7 @@
       "actions": "Acciones"
     },
     "contents": {
-      "receptionist": "Ajustes de la recepcionista",
+      "receptionist": "Ajustes del agente",
       "hours": "Horarios",
       "services_one": "{{count}} servicio",
       "services_many": "{{count}} servicios",
@@ -450,7 +450,7 @@
           "failed": "No pudimos guardar su dominio. Inténtelo de nuevo.",
           "loadFailed": "No pudimos cargar sus direcciones. Actualice la página para intentarlo de nuevo."
         },
-        "unavailable": "Este panel todavía no tiene activados los dominios propios. Sus clientes inician sesión en su subdominio.",
+        "unavailable": "Este panel todavía no tiene activados los dominios propios. Sus negocios inician sesión en su subdominio.",
         "unavailableNoSubdomain": "Este panel todavía no tiene activados los dominios propios."
       }
     },
@@ -529,7 +529,7 @@
     },
     "active": {
       "title": "Su cuenta de pagos está conectada",
-      "description": "Sus clientes le pagan en {{currency}}. Gestione los reembolsos y las disputas en su panel de Stripe.",
+      "description": "Sus negocios le pagan en {{currency}}. Gestione los reembolsos y las disputas en su panel de Stripe.",
       "dashboard": "Abrir el panel de Stripe"
     },
     "disconnected": {
@@ -579,7 +579,7 @@
     "created": {
       "title": "{{name}} está lista",
       "description": "Cópiela en un lugar seguro, como un gestor de contraseñas.",
-      "warning": "No volverá a ver esta clave. Si la pierde, cree una nueva.",
+      "warning": "No volverá a ver esta clave. Si la pierde, revóquela y cree una nueva.",
       "done": "Listo"
     },
     "revoke": {
@@ -601,14 +601,14 @@
       "ownerOnly": "Solo un propietario puede actualizar una clave con acceso a la facturación."
     },
     "scopes": {
-      "business_read": "Leer el negocio, su horario, sus servicios y su recepcionista",
-      "business_write": "Actualizar el negocio, su horario, sus servicios y su recepcionista, incluidas las transferencias de llamadas",
+      "business_read": "Leer los datos, el horario, los servicios, y la configuración y las reglas del agente del negocio",
+      "business_write": "Actualizar los datos, el horario, los servicios, y la configuración y las reglas del agente del negocio, incluido el número al que se transfieren las llamadas",
       "calls_read": "Leer llamadas, resúmenes y transcripciones",
       "contacts_read": "Leer contactos",
       "contacts_write": "Crear y actualizar contactos",
       "appointments_read": "Leer citas y horarios disponibles",
       "appointments_write": "Reservar, cancelar y reprogramar citas",
-      "messages_read": "Leer los mensajes que tomó la recepcionista",
+      "messages_read": "Leer los mensajes que tomó el agente",
       "messages_write": "Marcar los mensajes como hechos",
       "knowledge_read": "Leer entradas de conocimiento, preguntas frecuentes, sitios web y archivos",
       "knowledge_write": "Agregar, editar y eliminar entradas de conocimiento, preguntas frecuentes, sitios web y archivos",
@@ -836,10 +836,10 @@
     "revoke": {
       "action": "Desconectar",
       "title": "¿Desconectar {{name}}?",
-      "description": "{{name}} pierde al instante el acceso a la agencia y a sus negocios. Vuelve a conectarla para usarla.",
+      "description": "{{name}} pierde al instante el acceso a su cuenta de socio y a sus negocios. Vuelva a conectarla para usarla.",
       "confirm": "Desconectar",
       "cancel": "Cancelar",
-      "done": "Conexión eliminada",
+      "done": "Aplicación desconectada",
       "failed": "No pudimos desconectar la aplicación. Inténtalo de nuevo."
     }
   }

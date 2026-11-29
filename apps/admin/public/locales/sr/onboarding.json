@@ -20,7 +20,7 @@
   },
   "brand": {
     "title": "Prilagodite ovu aplikaciju",
-    "description": "Vi prvi podešavate ovu instalaciju, pa birate naziv i logo koje svi vide kada se prijave i koriste kontrolnu tablu.",
+    "description": "Vi ste ovde prvi, pa birate naziv i logo koje svi vide.",
     "nameLabel": "Naziv aplikacije",
     "nameHint": "Najviše 40 znakova. Zamenjuje naziv {{appName}} na svakoj stranici i na kartici pregledača.",
     "logoLabel": "Logo",
@@ -36,12 +36,12 @@
       "appName": "Izaberite naziv od najviše 40 znakova.",
       "logoType": "Izaberite sliku u formatu PNG, JPEG, WebP ili SVG. SVG ne sme da sadrži skripte.",
       "logoSize": "Izaberite logo od najviše 256 KB.",
-      "closed": "Naziv i logo ove instalacije više ne mogu da se biraju ovde.",
+      "closed": "Ovde više ne možete da birate naziv i logo.",
       "failed": "Nismo mogli da sačuvamo naziv i logo. Pokušajte ponovo."
     }
   },
   "businessName": {
-    "title": "Za početak, kako se zove Vaša firma?",
+    "title": "Kako se zove Vaša firma?",
     "createTitle": "Napravite radni prostor",
     "createDescription": "Ovi podaci su osnova onoga što agent zna o Vašoj firmi.",
     "existingTitle": "Radni prostor već postoji",
@@ -67,10 +67,10 @@
     "create": "Napravi i nastavi",
     "continue": "Nastavi",
     "submitting": "Čuvanje...",
-    "submitFailed": "Trenutno ne možemo da sačuvamo firmu. Pokušajte ponovo."
+    "submitFailed": "Nismo uspeli da sačuvamo naziv firme. Pokušajte ponovo."
   },
   "website": {
-    "title": "Sada ćemo obučiti {{appName}} pomoću Vašeg sajta",
+    "title": "Koja je adresa Vašeg sajta?",
     "label": "Sajt",
     "placeholder": "mojafirma.rs",
     "sourceName": "Naziv izvora",
@@ -202,12 +202,12 @@
     "skipping": "Preskakanje...",
     "loadFailed": "Trenutno ne možemo da učitamo brojeve.",
     "searchFailed": "Trenutno ne možemo da pretražimo brojeve.",
-    "claimFailed": "Nismo mogli da aktiviramo taj broj. Pokušajte ponovo.",
+    "claimFailed": "Nismo uspeli da dobijemo taj broj. Pokušajte ponovo.",
     "claimRateLimited": "Probali ste nekoliko brojeva. Sačekajte malo pre nego što pokušate ponovo.",
     "partnerTierRequired": "Partner ovog radnog prostora mora da plaća nivo da bi dodao brojeve telefona.",
     "partnerNumbersUnavailable": "Brojevi telefona još nisu dostupni za ovaj radni prostor.",
     "offerExpired": "Ova ponuda je istekla. Ponovo pretražite i izaberite broj.",
-    "trialAccountPurchaseLimit": "Ovaj Twilio nalog još ne može da kupi taj broj. Probni nalozi mogu da kupe samo odgovarajuće probne brojeve. Oslobodite postojeći broj ili nadogradite nalog, pa pokušajte ponovo.",
+    "trialAccountPurchaseLimit": "Vaš probni Twilio nalog ne može da kupi ovaj broj. Oslobodite broj ili nadogradite Twilio nalog, pa pokušajte ponovo.",
     "skipFailed": "Trenutno ne možemo da preskočimo ovaj korak. Pokušajte ponovo.",
     "tooManySearches": "Previše pretraga. Sačekajte malo i pokušajte ponovo.",
     "unavailable": "Neko je upravo uzeo taj broj. Izaberite drugi sa osvežene liste.",
@@ -253,7 +253,7 @@
     "social": "Društvene mreže",
     "event": "Događaj ili zajednica",
     "other": "Drugo",
-    "failed": "Podešavanje nije moglo da se završi.",
+    "failed": "Nismo uspeli da završimo podešavanje. Pokušajte ponovo.",
     "submitFailed": "Trenutno ne možemo to da sačuvamo. Pokušajte ponovo.",
     "continue": "Nastavi",
     "saving": "Čuvanje..."
@@ -270,7 +270,7 @@
   },
   "plan": {
     "title": "Izaberite paket",
-    "checkoutSuccess": "Plaćanje je uspešno završeno.",
+    "checkoutSuccess": "Uplata je primljena.",
     "popular": "Popularno",
     "enterpriseSubject": "Enterprise paket",
     "compareTitle": "Detaljno poređenje paketa",
@@ -298,9 +298,9 @@
   },
   "noBusinesses": {
     "title": "Ovde još nemate radni prostor",
-    "description": "{{appName}} još nije dodao {{email}} u radni prostor. Zamolite ih da Vas pozovu, pa otvorite link iz njihovog imejla.",
+    "description": "{{email}} još nije ni u jednom radnom prostoru. Zamolite vlasnika radnog prostora da Vas pozove, pa otvorite link iz imejla.",
     "switchAccount": "Prijavite se drugim nalogom",
-    "released": "{{email}} više nema radni prostor na ovoj kontrolnoj tabli. Radni prostor koji posedujete prešao je na vaš nalog, pa otvorite svoju kontrolnu tablu da biste njime upravljali.",
+    "released": "Radni prostor koji posedujete prešao je na Vaš nalog. Otvorite svoju kontrolnu tablu da biste njime upravljali.",
     "openDashboard": "Otvorite kontrolnu tablu"
   }
 }

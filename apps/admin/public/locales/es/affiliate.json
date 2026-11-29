@@ -1,7 +1,7 @@
 {
   "eyebrow": "Programa de afiliados",
   "title": "Programa de afiliados",
-  "description": "Recomiende {{appName}} a operadores y agencias. Aquí verá sus referidos, sus comisiones y los pagos mensuales por PayPal.",
+  "description": "Gane una comisión cuando los negocios que recomienda pagan {{appName}}.",
   "referral": {
     "title": "Enlace de referido",
     "description": "Comparta este enlace dondequiera que recomiende {{appName}}.",
@@ -54,7 +54,7 @@
     },
     "receive": {
       "title": "Reciba sus ganancias",
-      "description": "Los saldos disponibles de $100 o más se revisan cada mes y se pagan por PayPal."
+      "description": "Pagamos cada mes por PayPal los saldos de $100 o más."
     }
   },
   "earnings": {
@@ -98,7 +98,7 @@
   "faq": {
     "when": {
       "question": "¿Cuándo se pueden cobrar las comisiones?",
-      "answer": "Las comisiones están disponibles 30 días después del pago del cliente referido."
+      "answer": "Las comisiones se pueden cobrar 30 días después de que pague el negocio referido."
     },
     "minimum": {
       "question": "¿Cuál es el pago mínimo?",
@@ -110,11 +110,11 @@
     },
     "refunds": {
       "question": "¿Qué pasa si hay un reembolso?",
-      "answer": "Las comisiones sin pagar pueden anularse o revertirse si el pago original se reembolsa o se disputa."
+      "answer": "Si un pago referido se reembolsa o se disputa, anulamos su comisión pendiente."
     }
   },
   "toast": {
-    "profileFailed": "No se pudo preparar su panel de afiliado.",
+    "profileFailed": "No pudimos cargar su página de afiliado. Actualice para intentarlo de nuevo.",
     "copied": "Enlace de referido copiado.",
     "paypalSaved": "Correo de PayPal guardado.",
     "paypalFailed": "No se pudo guardar el correo de PayPal."

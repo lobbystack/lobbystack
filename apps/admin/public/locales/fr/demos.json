@@ -46,7 +46,7 @@
   },
   "operator": {
     "title": "Démos de prospection",
-    "description": "Préparez des espaces de réception isolés et temporaires avant de les partager avec un prospect.",
+    "description": "Créez un agent de démo à partir du site d'un prospect, puis partagez le lien.",
     "count_one": "{{count}} démo",
     "count_many": "{{count}} démos",
     "count_other": "{{count}} démos",
@@ -59,7 +59,7 @@
     "openLink": "Ouvrir le lien sécurisé",
     "tokenHint": "Renouvelez le lien pour le voir, puis partagez-le. Nous ne conservons pas les liens.",
     "prepare": "Préparer une démo",
-    "prepareDescription": "L’espace reste privé pendant l’indexation de son site Web public.",
+    "prepareDescription": "Nous lisons d'abord le site web. La démo reste privée jusqu'à ce que vous la publiiez.",
     "businessName": "Nom de l’entreprise",
     "businessNamePlaceholder": "ex. Clinique Dentaire du Parc",
     "websiteUrl": "URL du site Web",
@@ -67,8 +67,8 @@
     "greetingPlaceholder": "ex. Bonjour, merci de votre appel. Comment puis-je vous aider ?",
     "suggestedPrompts": "Questions suggérées",
     "create": "Créer la démo",
-    "ingestion": "Importation :",
-    "snapshot": "Configuration :",
+    "ingestion": "Site web :",
+    "snapshot": "Agent :",
     "prompts": "Questions :",
     "promptsPlaceholder": "Quels services proposez-vous ?\nPuis-je demander un devis ?",
     "statuses": {

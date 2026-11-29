@@ -107,8 +107,8 @@
       },
       "accessLabel": "Šta tim firme može da koristi",
       "access": {
-        "full": "Tim firme podešava recepcionera. Naplata i API ključevi ostaju kod Vas.",
-        "activity": "Tim firme vidi pozive, četove i termine. Vi podešavate recepcionera."
+        "full": "Tim firme podešava agenta. Naplata i API ključevi ostaju kod Vas.",
+        "activity": "Tim firme vidi pozive, četove i termine. Vi podešavate agenta."
       },
       "billingLabel": "Naplata",
       "billing": {
@@ -126,7 +126,7 @@
         "invalidTimezone": "Izaberite vremensku zonu.",
         "domainRequired": "Vašim preduzećima treba adresa kontrolne table. Povežite domen u odeljku Brend i domen.",
         "rateLimited": "Napravili ste previše firmi u ovom satu. Pokušajte ponovo kasnije.",
-        "ownerOnTeam": "Neko iz Vašeg tima ne može da bude vlasnik firme. Unesite imejl svog klijenta.",
+        "ownerOnTeam": "Neko iz Vašeg tima ne može da bude vlasnik firme. Unesite imejl vlasnika.",
         "failed": "Nismo uspeli da napravimo firmu. Pokušajte ponovo.",
         "templateFailed": "Nismo uspeli da napravimo firmu iz tog šablona. Pokušajte ponovo ili izaberite drugi.",
         "templateNotFound": "Neko je obrisao taj šablon. Izaberite drugi."
@@ -279,7 +279,7 @@
       "actions": "Radnje"
     },
     "contents": {
-      "receptionist": "Podešavanja recepcionera",
+      "receptionist": "Podešavanja agenta",
       "hours": "Radno vreme",
       "services_one": "{{count}} usluga",
       "services_few": "{{count}} usluge",
@@ -450,7 +450,7 @@
           "failed": "Nismo uspeli da sačuvamo Vaš domen. Pokušajte ponovo.",
           "loadFailed": "Nismo uspeli da učitamo Vaše adrese. Osvežite stranicu i pokušajte ponovo."
         },
-        "unavailable": "Sopstveni domeni još nisu uključeni na ovoj kontrolnoj tabli. Vaši klijenti se prijavljuju na Vašem poddomenu.",
+        "unavailable": "Sopstveni domeni još nisu uključeni na ovoj kontrolnoj tabli. Vaše firme se prijavljuju na Vašem poddomenu.",
         "unavailableNoSubdomain": "Sopstveni domeni još nisu uključeni na ovoj kontrolnoj tabli."
       }
     },
@@ -529,7 +529,7 @@
     },
     "active": {
       "title": "Plaćanja su povezana",
-      "description": "Vaši klijenti Vam plaćaju u valuti {{currency}}. Povraćaje i sporove rešavajte u svojoj Stripe kontrolnoj tabli.",
+      "description": "Vaše firme Vam plaćaju u valuti {{currency}}. Povraćaje i sporove rešavajte u svojoj Stripe kontrolnoj tabli.",
       "dashboard": "Otvori Stripe kontrolnu tablu"
     },
     "disconnected": {
@@ -579,7 +579,7 @@
     "created": {
       "title": "Ključ {{name}} je spreman",
       "description": "Kopirajte ga na sigurno mesto, na primer u menadžer lozinki.",
-      "warning": "Ovaj ključ više nećete videti. Ako ga izgubite, kreirajte novi.",
+      "warning": "Ovaj ključ više nećete videti. Ako ga izgubite, opozovite ga i kreirajte novi.",
       "done": "Gotovo"
     },
     "revoke": {
@@ -601,14 +601,14 @@
       "ownerOnly": "Samo vlasnik može da ažurira ključ sa pristupom naplati."
     },
     "scopes": {
-      "business_read": "Čitanje podataka o firmi, radnog vremena, usluga i recepcionera",
-      "business_write": "Izmena podataka o firmi, radnog vremena, usluga i recepcionera, uključujući prebacivanje poziva",
+      "business_read": "Čitanje podataka o firmi, radnog vremena, usluga, kao i podešavanja i pravila agenta",
+      "business_write": "Izmena podataka o firmi, radnog vremena, usluga, kao i podešavanja i pravila agenta, uključujući broj na koji se pozivi prebacuju",
       "calls_read": "Čitanje poziva, rezimea i transkripata",
       "contacts_read": "Čitanje kontakata",
       "contacts_write": "Kreiranje i izmena kontakata",
       "appointments_read": "Čitanje zakazanih i slobodnih termina",
       "appointments_write": "Zakazivanje, otkazivanje i pomeranje termina",
-      "messages_read": "Čitanje poruka koje je primio recepcioner",
+      "messages_read": "Čitanje poruka koje je primio agent",
       "messages_write": "Označavanje poruka kao završenih",
       "knowledge_read": "Čitanje unosa u znanje, čestih pitanja, veb-sajtova i fajlova",
       "knowledge_write": "Dodavanje, izmena i brisanje unosa u znanje, čestih pitanja, veb-sajtova i fajlova",
@@ -836,10 +836,10 @@
     "revoke": {
       "action": "Isključi",
       "title": "Isključiti {{name}}?",
-      "description": "{{name}} odmah gubi pristup agenciji i njenim firmama. Povežite je ponovo da biste je koristili.",
+      "description": "{{name}} odmah gubi pristup Vašem partnerskom nalogu i njegovim firmama. Povežite je ponovo da biste je koristili.",
       "confirm": "Isključi",
       "cancel": "Otkaži",
-      "done": "Veza je uklonjena",
+      "done": "Veza sa aplikacijom je prekinuta",
       "failed": "Nismo uspeli da isključimo aplikaciju. Pokušajte ponovo."
     }
   }

@@ -20,7 +20,7 @@
   },
   "brand": {
     "title": "Personalice esta aplicación",
-    "description": "Usted es la primera persona en configurar esta instalación, así que elige el nombre y el logo que todos ven al iniciar sesión y en el panel.",
+    "description": "Usted es la primera persona aquí, así que elige el nombre y el logo que todos ven.",
     "nameLabel": "Nombre de la aplicación",
     "nameHint": "Hasta 40 caracteres. Reemplaza el nombre {{appName}} en todas las páginas y en la pestaña del navegador.",
     "logoLabel": "Logo",
@@ -36,12 +36,12 @@
       "appName": "Elija un nombre de 40 caracteres o menos.",
       "logoType": "Elija una imagen PNG, JPEG, WebP o SVG. Un SVG no puede contener scripts.",
       "logoSize": "Elija un logo de 256 KB o menos.",
-      "closed": "El nombre y el logo de esta instalación ya no se pueden elegir aquí.",
+      "closed": "Ya no puede elegir el nombre y el logo aquí.",
       "failed": "No pudimos guardar el nombre y el logo. Inténtelo de nuevo."
     }
   },
   "businessName": {
-    "title": "Primero, ¿cómo se llama su negocio?",
+    "title": "¿Cómo se llama su negocio?",
     "createTitle": "Crear espacio de trabajo",
     "createDescription": "Estos datos son la base del contexto de su agente.",
     "existingTitle": "El espacio de trabajo ya existe",
@@ -67,10 +67,10 @@
     "create": "Crear y continuar",
     "continue": "Continuar",
     "submitting": "Guardando...",
-    "submitFailed": "No pudimos guardar ese negocio en este momento. Inténtelo de nuevo."
+    "submitFailed": "No pudimos guardar el nombre de su negocio. Inténtelo de nuevo."
   },
   "website": {
-    "title": "Ahora entrenemos a {{appName}} con su sitio web",
+    "title": "¿Cuál es su sitio web?",
     "label": "Sitio web",
     "placeholder": "suempresa.com",
     "sourceName": "Nombre de la fuente",
@@ -202,12 +202,12 @@
     "skipping": "Omitiendo...",
     "loadFailed": "No pudimos cargar los números en este momento.",
     "searchFailed": "No pudimos buscar números en este momento.",
-    "claimFailed": "No pudimos activar ese número. Inténtelo de nuevo.",
+    "claimFailed": "No pudimos obtener ese número. Inténtelo de nuevo.",
     "claimRateLimited": "Ha probado varios números. Espere un momento antes de volver a intentarlo.",
     "partnerTierRequired": "El socio de este espacio de trabajo necesita pagar un nivel para agregar números de teléfono.",
     "partnerNumbersUnavailable": "Los números de teléfono todavía no están disponibles para este espacio de trabajo.",
     "offerExpired": "Esta oferta caducó. Vuelva a buscar y elija un número.",
-    "trialAccountPurchaseLimit": "Esta cuenta de Twilio aún no puede comprar ese número. Las cuentas de prueba solo pueden comprar números de prueba elegibles; libere un número existente o mejore la cuenta y vuelva a intentarlo.",
+    "trialAccountPurchaseLimit": "Su cuenta de prueba de Twilio no puede comprar este número. Libere un número o mejore la cuenta de Twilio y vuelva a intentarlo.",
     "skipFailed": "No pudimos omitir este paso en este momento. Inténtelo de nuevo.",
     "tooManySearches": "Demasiadas búsquedas. Espere un momento e inténtelo de nuevo.",
     "unavailable": "Ese número acaba de ser asignado. Elija otro de la lista actualizada.",
@@ -253,7 +253,7 @@
     "social": "Redes sociales",
     "event": "Evento o comunidad",
     "other": "Otro",
-    "failed": "No se pudo completar la configuración.",
+    "failed": "No pudimos completar la configuración. Inténtelo de nuevo.",
     "submitFailed": "No pudimos guardarlo en este momento. Inténtelo de nuevo.",
     "continue": "Continuar",
     "saving": "Guardando..."
@@ -270,7 +270,7 @@
   },
   "plan": {
     "title": "Elija su plan",
-    "checkoutSuccess": "El pago se completó correctamente.",
+    "checkoutSuccess": "Pago recibido.",
     "popular": "Popular",
     "enterpriseSubject": "Plan Enterprise",
     "compareTitle": "Compare los planes en detalle",
@@ -298,9 +298,9 @@
   },
   "noBusinesses": {
     "title": "Todavía no hay ningún espacio de trabajo aquí",
-    "description": "{{appName}} aún no agregó {{email}} a un espacio de trabajo. Pídale que lo invite y abra el enlace de su correo.",
+    "description": "{{email}} aún no está en ningún espacio de trabajo. Pida a un propietario que lo invite y abra el enlace del correo.",
     "switchAccount": "Iniciar sesión con otra cuenta",
-    "released": "{{email}} ya no tiene ningún espacio de trabajo en este panel. Un espacio de trabajo suyo pasó a su propia cuenta, así que abra su panel para administrarlo.",
+    "released": "Un espacio de trabajo suyo pasó a su propia cuenta. Abra su panel para administrarlo.",
     "openDashboard": "Abrir su panel"
   }
 }

@@ -107,8 +107,8 @@
       },
       "accessLabel": "What their team can use",
       "access": {
-        "full": "Their team sets up the receptionist. Billing and API keys stay with you.",
-        "activity": "Their team sees calls, chats and appointments. You set up the receptionist."
+        "full": "Their team sets up the agent. Billing and API keys stay with you.",
+        "activity": "Their team sees calls, chats and appointments. You set up the agent."
       },
       "billingLabel": "Billing",
       "billing": {
@@ -126,7 +126,7 @@
         "invalidTimezone": "Pick a time zone.",
         "domainRequired": "Your businesses need a dashboard address to open on. Connect a domain under Branding & domain.",
         "rateLimited": "Too many new businesses this hour. Try again later.",
-        "ownerOnTeam": "Someone on your team can't own a business. Enter your client's email.",
+        "ownerOnTeam": "Someone on your team can't own a business. Enter the owner's email.",
         "failed": "We couldn't create the business. Try again.",
         "templateFailed": "We couldn't create the business from that template. Try again or pick another one.",
         "templateNotFound": "Someone deleted that template. Pick another one."
@@ -277,7 +277,7 @@
       "actions": "Actions"
     },
     "contents": {
-      "receptionist": "Receptionist settings",
+      "receptionist": "Agent settings",
       "hours": "Hours",
       "services_one": "{{count}} service",
       "services_other": "{{count}} services",
@@ -442,7 +442,7 @@
           "failed": "We couldn't save your domain. Try again.",
           "loadFailed": "We couldn't load your addresses. Refresh to try again."
         },
-        "unavailable": "Custom domains aren't turned on for this dashboard yet. Your clients sign in at your subdomain.",
+        "unavailable": "Custom domains aren't turned on for this dashboard yet. Your businesses sign in at your subdomain.",
         "unavailableNoSubdomain": "Custom domains aren't turned on for this dashboard yet."
       }
     },
@@ -521,7 +521,7 @@
     },
     "active": {
       "title": "Payments are connected",
-      "description": "Your clients pay you in {{currency}}. Handle refunds and disputes in your Stripe Dashboard.",
+      "description": "Your businesses pay you in {{currency}}. Handle refunds and disputes in your Stripe Dashboard.",
       "dashboard": "Open Stripe Dashboard"
     },
     "disconnected": {
@@ -571,7 +571,7 @@
     "created": {
       "title": "{{name}} is ready",
       "description": "Copy it somewhere safe, like a password manager.",
-      "warning": "You won't see this key again. If you lose it, create a new one.",
+      "warning": "You won't see this key again. If you lose it, revoke it and create a new one.",
       "done": "Done"
     },
     "revoke": {
@@ -593,14 +593,14 @@
       "ownerOnly": "Only an owner can update a key with billing access."
     },
     "scopes": {
-      "business_read": "Read the business, its hours, services and receptionist",
-      "business_write": "Update the business, its hours, services and receptionist, including call transfers",
+      "business_read": "Read business details, hours, services, and agent settings and rules",
+      "business_write": "Update business details, hours, services, and agent settings and rules, including where calls are transferred",
       "calls_read": "Read calls, summaries and transcripts",
       "contacts_read": "Read contacts",
       "contacts_write": "Create and update contacts",
       "appointments_read": "Read appointments and open times",
       "appointments_write": "Book, cancel and reschedule appointments",
-      "messages_read": "Read messages the receptionist took",
+      "messages_read": "Read messages the agent took",
       "messages_write": "Mark messages done",
       "knowledge_read": "Read knowledge entries, FAQs, websites and files",
       "knowledge_write": "Add, edit and delete knowledge entries, FAQs, websites and files",
@@ -824,10 +824,10 @@
     "revoke": {
       "action": "Disconnect",
       "title": "Disconnect {{name}}?",
-      "description": "{{name}} loses access to the agency and its businesses at once. Connect it again to use it.",
+      "description": "{{name}} loses access to your partner account and its businesses right away. Connect it again to use it.",
       "confirm": "Disconnect",
       "cancel": "Cancel",
-      "done": "Connection removed",
+      "done": "App disconnected",
       "failed": "We couldn't disconnect the app. Try again."
     }
   }
