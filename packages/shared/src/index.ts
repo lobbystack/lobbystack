@@ -696,3 +696,4 @@ export { canTextNumber, permanentSmsErrorCode, smsRecipientRegion, type SmsRecip
 export { DASHBOARD_TEST_CALL_WIDGET_ID, PROSPECT_DEMO_WIDGET_ID, WIDGET_VOICE_ID } from "./testCall";
 
 export * from "./publicApi";
+export * from "./errorCode";
