@@ -6,7 +6,7 @@ import { mcpToolOptOuts, toolNameFor } from "./generated-tools";
 // the tools' code. The marketing MCP page lists them from here; a test checks
 // the list against the tools the server registers.
 
-/** The hand-written tools' names, by the operation each one performs. */
+/** The hand-written tools' names, by the operation each one performs. tools.ts names each tool from here, so this is the only list. */
 export const handWrittenToolNames: Partial<Record<ApiOperationId, string>> = {
   getBusiness: "get_business",
   listServices: "list_services",

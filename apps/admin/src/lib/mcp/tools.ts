@@ -56,6 +56,7 @@ import {
 import { SUPPORTED_LOCALES } from "../locale";
 import { contractSchema } from "./contract-schema";
 import { generatedTools } from "./generated-tools";
+import { handWrittenToolNames } from "./tool-catalog";
 
 // The LobbyStack MCP tools. Each tool maps to one v1 operation and requires
 // the same scope. Most come from the operation registry (generated-tools.ts).
@@ -93,6 +94,7 @@ export type McpToolRun = { context: DomainContext; caller: ApiCaller; operations
 type ToolInput = z.ZodObject;
 
 type ToolDefinition<Input extends ToolInput> = {
+  /** From handWrittenToolNames, by the operation, so the marketing page's list and the server can't disagree. */
   name: string;
   title: string;
   description: string;
@@ -112,7 +114,10 @@ export type McpTool<Input extends ToolInput = ToolInput> = ToolDefinition<Input>
   idempotent: boolean;
 };
 
-function tool<Input extends ToolInput>(definition: ToolDefinition<Input>): McpTool {
+function tool<Input extends ToolInput>(input: Omit<ToolDefinition<Input>, "name">): McpTool {
+  const name = handWrittenToolNames[input.operation];
+  if (!name) throw new Error(`Name the MCP tool for ${input.operation} in handWrittenToolNames.`);
+  const definition: ToolDefinition<Input> = { ...input, name };
   const operation: ApiOperation = apiOperations[definition.operation];
   const idempotent = operation.idempotent === true;
   if (idempotent && !definition.restBody) throw new Error(`MCP tool ${definition.name} needs restBody for idempotency.`);
@@ -162,7 +167,6 @@ const knowledgeBody = (input: Args) => (input.type === "faq" ? pick(input, ["typ
 /** The hand-written tools: each one is its operation's whole override, input and run included. */
 export const handWrittenMcpTools: McpTool[] = [
   tool({
-    name: "get_business",
     title: "Get business profile",
     description: "Returns the business name, time zone, default caller language, website, opening hours and booking_mode. Other times on this server are in UTC. Appointments can be booked and moved directly only when booking_mode is instant.",
     operation: "getBusiness",
@@ -172,7 +176,6 @@ export const handWrittenMcpTools: McpTool[] = [
     run: async ({ context, caller, operations }) => await operations.getBusinessForApi(context, caller),
   }),
   tool({
-    name: "list_services",
     title: "List services",
     description: "Lists the active services customers can book, with each service's id and duration in minutes.",
     operation: "listServices",
@@ -182,7 +185,6 @@ export const handWrittenMcpTools: McpTool[] = [
     run: async ({ context, caller, operations }) => ({ data: await operations.listServicesForApi(context, caller), next_cursor: null, has_more: false }),
   }),
   tool({
-    name: "list_staff",
     title: "List staff",
     description: "Lists the people who take appointments, with each one's id and the services they can be booked for. Only active staff take bookings.",
     operation: "listStaff",
@@ -192,7 +194,6 @@ export const handWrittenMcpTools: McpTool[] = [
     run: async ({ context, caller, operations }) => ({ data: await operations.listStaffForApi(context, caller), next_cursor: null, has_more: false }),
   }),
   tool({
-    name: "update_business_hours",
     title: "Replace opening hours",
     description: "Replaces the whole week of opening hours. Every day that should be open must be sent; any day left out becomes closed. Times are in the business time zone. Returns the updated business.",
     operation: "updateBusiness",
@@ -204,7 +205,6 @@ export const handWrittenMcpTools: McpTool[] = [
     run: async ({ context, caller, operations }, input) => await operations.updateBusinessForApi(context, caller, contractBody(apiBusinessUpdateSchema, { hours: input.hours })),
   }),
   tool({
-    name: "list_calls",
     title: "List calls",
     description: "Lists calls the receptionist handled, newest first, with outcome, summary and caller details. Filter by start time; a day in the business time zone runs from its local midnight to the next, with the zone's offset. outcome is appointment_booked, booking_incomplete, message_taken, conversation, answered_by_team or none. Transcripts aren't included.",
     operation: "listCalls",
@@ -223,7 +223,6 @@ export const handWrittenMcpTools: McpTool[] = [
     })),
   }),
   tool({
-    name: "get_call",
     title: "Get a call with transcript",
     description: "Returns one call with its full transcript, in order. Transcripts removed by the retention policy come back empty.",
     operation: "getCall",
@@ -233,7 +232,6 @@ export const handWrittenMcpTools: McpTool[] = [
     run: async ({ context, caller, operations }, input) => await operations.getCallForApi(context, caller, input.call_id),
   }),
   tool({
-    name: "search_contacts",
     title: "Search contacts",
     description: "Finds contacts, newest first. Filter by exact phone number (E.164, for example +14165550134), exact email, or part of the name. With no filter it lists every contact.",
     operation: "listContacts",
@@ -248,7 +246,6 @@ export const handWrittenMcpTools: McpTool[] = [
     run: async ({ context, caller, operations }, input) => await operations.listContactsForApi(context, caller, defined({ limit: input.limit, cursor: input.cursor, phone: input.phone, email: input.email, name: input.name })),
   }),
   tool({
-    name: "get_contact",
     title: "Get a contact",
     description: "Returns one contact by id.",
     operation: "getContact",
@@ -258,7 +255,6 @@ export const handWrittenMcpTools: McpTool[] = [
     run: async ({ context, caller, operations }, input) => await operations.getContactForApi(context, caller, input.contact_id),
   }),
   tool({
-    name: "create_contact",
     title: "Create a contact",
     description: "Adds a contact. Give a phone number or an email, or both. Fails with conflict when a contact already has that phone number; the message includes the existing contact's id.",
     operation: "createContact",
@@ -276,7 +272,6 @@ export const handWrittenMcpTools: McpTool[] = [
     run: async ({ context, caller, operations }, input) => await operations.createContactForApi(context, caller, contractBody(apiContactCreateSchema, contactBody(input))),
   }),
   tool({
-    name: "update_contact",
     title: "Update a contact",
     description: "Changes a contact's details. Send only the fields to change. Set name, email, locale or timezone to null to clear them. The phone number can be changed but not cleared.",
     operation: "updateContact",
@@ -296,7 +291,6 @@ export const handWrittenMcpTools: McpTool[] = [
     },
   }),
   tool({
-    name: "list_appointments",
     title: "List appointments",
     description: "Lists appointments, most recently booked first. Filter by status (confirmed or cancelled) and by start time to see a day or a week. Times are UTC.",
     operation: "listAppointments",
@@ -319,7 +313,6 @@ export const handWrittenMcpTools: McpTool[] = [
     })),
   }),
   tool({
-    name: "get_appointment",
     title: "Get an appointment",
     description: "Returns one appointment by id.",
     operation: "getAppointment",
@@ -329,7 +322,6 @@ export const handWrittenMcpTools: McpTool[] = [
     run: async ({ context, caller, operations }, input) => await operations.getAppointmentForApi(context, caller, input.appointment_id),
   }),
   tool({
-    name: "check_availability",
     title: "Check open times",
     description: `Lists open start times for one service, in 30-minute steps within opening hours, checked against staff calendars and existing bookings. Dates are YYYY-MM-DD in the business time zone; the range can span up to ${PUBLIC_API_AVAILABILITY_MAX_DAYS} days. Returned times are UTC, and each starts_at value can be used as is to book or move an appointment.`,
     operation: "getAvailability",
@@ -344,7 +336,6 @@ export const handWrittenMcpTools: McpTool[] = [
     run: async ({ context, caller, operations }, input) => ({ data: await operations.getAvailabilityForApi(context, caller, { serviceId: input.service_id, startDate: input.start_date, endDate: input.end_date, staffId: input.staff_id }), next_cursor: null, has_more: false }),
   }),
   tool({
-    name: "book_appointment",
     title: "Book an appointment",
     description: "Books an appointment at an open start time. Works only when booking_mode is instant; otherwise it fails with booking_requires_confirmation or booking_disabled. Identify the customer with contact_id (a contact that has a phone number) or contact_phone. Fails with slot_unavailable if the time was taken.",
     operation: "createAppointment",
@@ -364,7 +355,6 @@ export const handWrittenMcpTools: McpTool[] = [
     run: async ({ context, caller, operations }, input) => await operations.createAppointmentForApi(context, caller, contractBody(apiAppointmentCreateSchema, bookingBody(input))),
   }),
   tool({
-    name: "cancel_appointment",
     title: "Cancel an appointment",
     description: "Cancels an appointment, removes it from the staff calendar and stops its reminders. When the customer agreed to texts, LobbyStack texts them that it's cancelled. Cancelling an appointment that is already cancelled returns it unchanged.",
     operation: "cancelAppointment",
@@ -374,7 +364,6 @@ export const handWrittenMcpTools: McpTool[] = [
     run: async ({ context, caller, operations }, input) => await operations.cancelAppointmentForApi(context, caller, input.appointment_id),
   }),
   tool({
-    name: "reschedule_appointment",
     title: "Reschedule an appointment",
     description: "Moves an appointment to a new open time for the same service, with the same staff member unless you pass staff_id. Works only when booking_mode is instant. The new time must be an open start time for the appointment's service. Fails with slot_unavailable if the time is taken.",
     operation: "rescheduleAppointment",
@@ -388,7 +377,6 @@ export const handWrittenMcpTools: McpTool[] = [
     run: async ({ context, caller, operations }, input) => await operations.rescheduleAppointmentForApi(context, caller, input.appointment_id, contractBody(apiAppointmentRescheduleSchema, defined({ starts_at: input.starts_at, staff_id: input.staff_id }))),
   }),
   tool({
-    name: "list_messages",
     title: "List messages",
     description: "Lists messages the receptionist took for the team, newest first: who called, the callback number or email, urgency, the best time to call back and the message itself. status open means nobody has handled it yet.",
     operation: "listMessages",
@@ -401,7 +389,6 @@ export const handWrittenMcpTools: McpTool[] = [
     run: async ({ context, caller, operations }, input) => await operations.listMessagesForApi(context, caller, defined({ limit: input.limit, cursor: input.cursor, status: input.status })),
   }),
   tool({
-    name: "add_knowledge",
     title: "Add knowledge",
     description: "Teaches the receptionist something it can use to answer callers. For type faq, send question and answer. For type text, send title and content, for example a policy or a price list. The receptionist reads each entry as a fact about the business.",
     operation: "createKnowledgeEntry",
