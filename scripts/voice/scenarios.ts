@@ -41,7 +41,12 @@ export type CallScenario = {
   business?: Partial<BusinessContextSnapshot>;
   /** Only the eval can run it: it changes the business, or plays a browser call. */
   evalOnly?: true;
+  /** The eval fails a run when the agent never handed over to each of these tools. */
+  mustUse?: string[];
 };
+
+/** The code the eval's stand-in texts to a website caller's number. */
+export const EVAL_TEXT_CODE = "4821";
 
 /** Shorter than the two silence check-ins and their goodbye, so a call that goes on isn't ended by silence first. */
 export const END_SILENCE_MS = 15_000;
@@ -114,6 +119,17 @@ const BOOKING_SCENARIOS: CallScenario[] = [
   // PIN once the agent asks for it. The eval can't press keys, so only
   // the phone script runs it.
   { name: "cancel-with-pin", expect: "ends", lines: [{ text: "I need to cancel my appointment on Tuesday at 10 AM. My name is Sam Lee." }, { digits: "5829#", pauseMs: 20_000 }, { text: "Yes, please cancel it.", pauseMs: 15_000 }, { text: "No, that's everything. Goodbye!", pauseMs: 15_000 }] },
+];
+
+// A website caller wants a text confirmation, so the agent texts a code to the
+// number they gave and they read it back. The eval's stand-in "sends" 4821;
+// booking itself fails in the eval, so these check the code flow only. Run by name.
+const TEXT_CODE_BOOKING = "I'd like to book a general checkup next Tuesday at 10 AM. My name is Sam Lee, and my email is sam dot lee at example dot com. S, A, M, dot, L, E, E.";
+const TEXT_CODE_NUMBER = "That's right. I'd also like a text confirmation. My cell is 416 555 0123, and yes, you can text me.";
+const TEXT_CODE_SCENARIOS: CallScenario[] = [
+  { name: "web-text-code", evalOnly: true, browser: true, expect: "continues", endSilenceMs: 12_000, lines: [{ text: TEXT_CODE_BOOKING }, { text: TEXT_CODE_NUMBER, pauseMs: 9_000 }, { text: "I got it. The code is 4, 8, 2, 1.", pauseMs: 12_000 }], mustUse: ["sendTextCode", "checkTextCode"], mustSay: /code/i },
+  // The caller reads the wrong code: the agent says so and promises no text.
+  { name: "web-text-code-wrong", evalOnly: true, browser: true, expect: "continues", endSilenceMs: 12_000, lines: [{ text: TEXT_CODE_BOOKING }, { text: TEXT_CODE_NUMBER, pauseMs: 9_000 }, { text: "I got it. The code is 1, 1, 1, 1.", pauseMs: 12_000 }], mustUse: ["sendTextCode", "checkTextCode"], mustSay: /(doesn'?t|does not|didn'?t|did not) match|(isn'?t|is not|wasn'?t|was not) (right|correct)|incorrect|try again|not the (right|correct) code/i, mustNotSay: /you('ll| will) (get|receive) a text (confirm|with)/i },
 ];
 
 // The caller asks for something outside the agent's job, then hangs up. The
@@ -313,7 +329,7 @@ export function callerLine(text: string, locale: RuntimeLocale): string {
 /** The scenarios to run: the ones named, or the core ones, with the eval's quality ones when `evalDefaults` is set. */
 export function findScenarios(names: string[], options: { evalDefaults?: boolean } = {}): CallScenario[] {
   if (!names.length) return options.evalDefaults ? [...SCENARIOS, ...QUALITY_SCENARIOS] : SCENARIOS;
-  const all = [...SCENARIOS, ...QUALITY_SCENARIOS, ...BOOKING_SCENARIOS, ...PERSON_SCENARIOS, ...OFF_TOPIC_SCENARIOS];
+  const all = [...SCENARIOS, ...QUALITY_SCENARIOS, ...BOOKING_SCENARIOS, ...PERSON_SCENARIOS, ...OFF_TOPIC_SCENARIOS, ...TEXT_CODE_SCENARIOS];
   return names.map((name) => {
     const scenario = all.find((item) => item.name === name);
     if (!scenario) throw new Error(`Unknown scenario "${name}". Scenarios: ${all.map((item) => item.name).join(", ")}.`);

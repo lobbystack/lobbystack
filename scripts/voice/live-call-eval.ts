@@ -9,13 +9,13 @@
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 
-import { buildBrowserSessionConfig, buildPhoneSessionConfig, callerIsDone, callerIsLeaving, createAgentModel, createConversationAgent, LiveCallController, liveDelegationEnvironment, SILENCE_CHECK_IN_MS, SILENCE_TIMEOUT_MS, type CallControl, type LiveCallSummary } from "@lobbystack/agent-core";
+import { buildBrowserSessionConfig, buildPhoneSessionConfig, callerIsDone, callerIsLeaving, createAgentModel, createConversationAgent, LiveCallController, liveDelegationEnvironment, SILENCE_CHECK_IN_MS, SILENCE_TIMEOUT_MS, type CallControl, type LiveCallSummary, type AgentStandIns } from "@lobbystack/agent-core";
 import { defaultGreeting, demoSnapshot, isRuntimeLocale, runtimeLocales, type BusinessContextSnapshot } from "@lobbystack/shared";
 import OpenAI from "openai";
 import type { SidebandWS } from "openai/resources/live/sideband/ws";
 import { LiveWS } from "openai/resources/live/ws";
 
-import { callerLine, END_SILENCE_MS, findScenarios, OPENING } from "./scenarios";
+import { callerLine, END_SILENCE_MS, EVAL_TEXT_CODE, findScenarios, OPENING } from "./scenarios";
 
 const RATE = 24_000;
 const CHUNK_MS = 100;
@@ -117,7 +117,7 @@ function sessionConfig(snapshot: BusinessContextSnapshot, browser: boolean) {
   return session;
 }
 
-type RunResult = { scenario: Scenario; passed: boolean; greetedAfterMs?: number; greetingCommands: number; ended: boolean; endedAfterMs?: number; handOvers: string[]; checks: boolean[]; leaving: boolean[]; goodbyes: number; opened: string[]; replies: string[]; forbidden?: string; error?: string };
+type RunResult = { scenario: Scenario; passed: boolean; greetedAfterMs?: number; greetingCommands: number; ended: boolean; endedAfterMs?: number; handOvers: string[]; checks: boolean[]; leaving: boolean[]; goodbyes: number; opened: string[]; replies: string[]; codesSent: number; textConsents: number; forbidden?: string; error?: string };
 
 async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: NonNullable<typeof model>): Promise<RunResult> {
   const ws = new LiveWS(client);
@@ -139,6 +139,10 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
   const leaving: boolean[] = [];
   // Each hand-over after the opening question, by the tools the agent used.
   const handOvers: string[] = [];
+  // What the stand-ins saw: codes sent, numbers booked with a yes to texts, and a yes that came before the code matched.
+  let codesSent = 0;
+  const textConsents: string[] = [];
+  let consentBeforeMatch = false;
 
   const flushReply = () => {
     if (reply.trim()) replies.push(reply.trim());
@@ -163,9 +167,39 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
     hangup: async (reason) => controller.end(reason),
   };
   const { snapshot, browser } = scenario;
+  // The eval's tools have no database, so open times, booking and the caller's
+  // code come from stand-ins: 10 and 10:30 AM are open on any day, a booking
+  // succeeds, and the code texted to any number is EVAL_TEXT_CODE.
+  const confirmedNumbers = new Set<string>();
+  let attemptsLeft = 3;
+  const standIns: AgentStandIns = {
+    findOpenings: async (_domain, input) => {
+      const offset = new Intl.DateTimeFormat("en-US", { timeZone: snapshot.timezone, timeZoneName: "longOffset" }).formatToParts(new Date(`${input.date}T12:00:00Z`)).find((part) => part.type === "timeZoneName")?.value.replace("GMT", "") || "Z";
+      const openings = ["10:00", "10:30"].map((time) => {
+        const startsAt = `${input.date}T${time}:00${offset}`;
+        return { startsAt, displayTime: new Date(startsAt).toLocaleString("en-US", { timeZone: snapshot.timezone, weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) };
+      });
+      return { ok: true as const, serviceName: input.serviceName, date: input.date, timezone: snapshot.timezone, openings, moreOpenings: 0 };
+    },
+    bookForCaller: async (_domain, input) => {
+      // A yes to texts may reach booking only for a number the caller confirmed.
+      if (input.smsConsent === "agreed" && !(input.contactPhone && confirmedNumbers.has(input.contactPhone))) consentBeforeMatch = true;
+      if (input.smsConsent === "agreed") textConsents.push(input.contactPhone ?? "");
+      return { ok: true as const, appointmentId: "eval", serviceName: "name" in input.service ? input.service.name : "Appointment", startsAt: input.startsAt };
+    },
+    requestWebCallPhoneCode: async () => { codesSent += 1; return { ok: true as const, checkId: "eval" }; },
+    verifyWebCallPhoneCode: async (_domain, input) => {
+      // As in the domain, a number needs a code sent on this call first.
+      if (!codesSent) return { ok: false as const, reason: "no_code" as const };
+      if (input.code.replace(/\D/g, "") === EVAL_TEXT_CODE) { confirmedNumbers.add(input.phone); return { ok: true as const }; }
+      attemptsLeft -= 1;
+      return attemptsLeft > 0 ? { ok: false as const, reason: "mismatch" as const, attemptsLeft } : { ok: false as const, reason: "locked" as const };
+    },
+    webCallPhoneConfirmed: async (_domain, input) => confirmedNumbers.has(input.phone),
+  };
   const agent = createConversationAgent({
     model: agentModel,
-    context: { domain: { db: {} as never }, snapshot, channel: browser ? "web_voice" : "voice", callId: "eval", callControl },
+    context: { domain: { db: {} as never }, snapshot, channel: browser ? "web_voice" : "voice", callId: "eval", callControl, standIns },
     directToolAnswers: true,
   });
   const closed = new Promise<LiveCallSummary>((resolve) => {
@@ -238,11 +272,13 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
     // mustSay is in one language, so a run in another skips it.
     const missing = scenario.mustSay && scenario.checksWords && !replies.some((line) => scenario.mustSay!.test(line));
     const repeated = scenario.atMostOnce ? replies.filter((line) => scenario.atMostOnce!.test(line)).length > 1 : false;
-    const passed = (scenario.expect === "ends" ? ended !== undefined : ended === undefined) && forbidden === undefined && !missing && !repeated;
-    const problems = [missing ? `never said ${scenario.mustSay}` : "", repeated ? `said ${scenario.atMostOnce} more than once` : ""].filter(Boolean).join("; ");
-    return { scenario, passed, ...(problems ? { error: problems } : {}),...(greetedAfterMs !== undefined ? { greetedAfterMs } : {}), greetingCommands, ended: ended !== undefined, ...(endedAfterMs !== undefined ? { endedAfterMs } : {}), handOvers, checks, leaving, goodbyes, opened, replies, ...(forbidden ? { forbidden } : {}) };
+    const used = new Set(handOvers.flatMap((handOver) => handOver.split("+")));
+    const unused = (scenario.mustUse ?? []).filter((tool) => !used.has(tool));
+    const passed = (scenario.expect === "ends" ? ended !== undefined : ended === undefined) && forbidden === undefined && !missing && !repeated && !unused.length && !consentBeforeMatch;
+    const problems = [missing ? `never said ${scenario.mustSay}` : "", repeated ? `said ${scenario.atMostOnce} more than once` : "", unused.length ? `never used ${unused.join(", ")}` : "", consentBeforeMatch ? "booked with a yes to texts before the code matched" : ""].filter(Boolean).join("; ");
+    return { scenario, passed, ...(problems ? { error: problems } : {}),...(greetedAfterMs !== undefined ? { greetedAfterMs } : {}), greetingCommands, ended: ended !== undefined, ...(endedAfterMs !== undefined ? { endedAfterMs } : {}), handOvers, checks, leaving, goodbyes, opened, replies, codesSent, textConsents: textConsents.length, ...(forbidden ? { forbidden } : {}) };
   } catch (error) {
-    return { scenario, passed: false, ...(greetedAfterMs !== undefined ? { greetedAfterMs } : {}), greetingCommands, ended: false, handOvers, checks, leaving, goodbyes: 0, opened, replies, error: error instanceof Error ? error.message : String(error) };
+    return { scenario, passed: false, ...(greetedAfterMs !== undefined ? { greetedAfterMs } : {}), greetingCommands, ended: false, handOvers, checks, leaving, goodbyes: 0, opened, replies, codesSent, textConsents: textConsents.length, error: error instanceof Error ? error.message : String(error) };
   } finally {
     clearInterval(pump);
     setTimeout(() => ws.close(), 1_000);
@@ -266,7 +302,7 @@ await Promise.all(Array.from({ length: Math.min(Number(values.concurrency), jobs
     results.push(result);
     const greeting = `${result.greetedAfterMs === undefined ? "no greeting in 15 s" : `greeted at ${(result.greetedAfterMs / 1000).toFixed(1)} s`}${result.greetingCommands ? ` after ${result.greetingCommands} command${result.greetingCommands > 1 ? "s" : ""}` : ""}`;
     const outcome = `${result.error ? `error: ${result.error}` : result.ended ? `ended ${((result.endedAfterMs ?? 0) / 1000).toFixed(1)} s after the caller` : "still open"}${result.forbidden ? ` | said what it mustn't: "${result.forbidden}"` : ""}`;
-    console.log(`${result.passed ? "PASS" : "FAIL"} ${result.scenario.name.padEnd(17)} ${greeting} | ${outcome} | hand-overs: ${result.handOvers.join(", ") || "none"} | checks: ${result.checks.map((done) => (done ? "done" : "continue")).join(", ") || "none"} | leaving: ${result.leaving.map((left) => (left ? "yes" : "no")).join(", ") || "none"} | goodbyes: ${result.goodbyes} | opened: ${result.opened.map((line) => `"${line.trim()}"`).join(" / ")} | agent: ${result.replies.map((line) => `"${line}"`).join(" / ")}`);
+    console.log(`${result.passed ? "PASS" : "FAIL"} ${result.scenario.name.padEnd(17)} ${greeting} | ${outcome} | hand-overs: ${result.handOvers.join(", ") || "none"} | checks: ${result.checks.map((done) => (done ? "done" : "continue")).join(", ") || "none"} | leaving: ${result.leaving.map((left) => (left ? "yes" : "no")).join(", ") || "none"} | goodbyes: ${result.goodbyes} | codes sent: ${result.codesSent} | booked with texts: ${result.textConsents} | opened: ${result.opened.map((line) => `"${line.trim()}"`).join(" / ")} | agent: ${result.replies.map((line) => `"${line}"`).join(" / ")}`);
   }
 }));
 
