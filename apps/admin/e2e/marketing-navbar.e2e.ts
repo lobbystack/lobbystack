@@ -31,9 +31,10 @@ test("a signed-out visitor keeps Log in and Try for free", async ({ page }) => {
 
 test("the Product menu opens the features index, and a feature card opens its page", async ({ page }) => {
   await openSite(page, "/");
-  const header = page.locator("header.site-header");
-  await header.locator("summary", { hasText: "Product" }).first().click();
-  await header.getByRole("link", { name: "All features" }).first().click();
+  const nav = page.locator("header.site-header nav").first();
+  await nav.getByRole("button", { name: "Product" }).click();
+  // The open menu's panel renders outside the header, in a popup by the page's end.
+  await page.getByRole("link", { name: "All features" }).click();
   await expect(page).toHaveURL(`${site}/features/`);
 
   const index = page.locator("#feature-index");
@@ -41,6 +42,31 @@ test("the Product menu opens the features index, and a feature card opens its pa
   await index.getByRole("link", { name: /Notifications/ }).click();
   await expect(page).toHaveURL(`${site}/features/notifications/`);
   await expect(page.getByRole("heading", { level: 1, name: "Every call, summarized in your inbox" })).toBeVisible();
+});
+
+test("the menus open and move from the keyboard, and Escape closes them", async ({ page }) => {
+  await openSite(page, "/fr/");
+  const nav = page.locator("header.site-header nav").first();
+  const product = nav.getByRole("button", { name: "Produit" });
+  const solutions = nav.getByRole("button", { name: "Solutions" });
+
+  await product.focus();
+  await page.keyboard.press("Enter");
+  await expect(product).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("link", { name: "Toutes les fonctionnalités" })).toBeVisible();
+
+  await page.keyboard.press("ArrowRight");
+  await expect(solutions).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(solutions).toHaveAttribute("aria-expanded", "true");
+  await expect(product).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Réponse hors horaires" })).toBeFocused();
+
+  await page.keyboard.press("Escape");
+  await expect(solutions).toHaveAttribute("aria-expanded", "false");
+  await expect(solutions).toBeFocused();
+  await expect(page.getByRole("link", { name: "Réponse hors horaires" })).toBeHidden();
 });
 
 test("a signed-in visitor gets one Dashboard link in their language", async ({ page: signUpPage, context }, testInfo) => {
