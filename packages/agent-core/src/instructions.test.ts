@@ -617,8 +617,8 @@ describe("staying on topic", () => {
     }
   });
 
-  it("has the agent answer business questions only from its tools and facts, and offer a message once when they don't have the answer", () => {
-    const line = "Answer questions about the business only from your tools and the business facts below, never from general knowledge or a guess. When they don't have the answer, say you don't have that information and offer once to take a message so the team can follow up.";
+  it("has the agent answer business questions only from its tools and facts, and offer a message when they don't have the answer and none was offered yet", () => {
+    const line = "Answer questions about the business only from your tools and the business facts below, never from general knowledge or a guess. When they don't have the answer, say you don't have that information, and offer to take a message so the team can follow up, unless one was already offered.";
     expect(buildAgentInstructions(demoSnapshot, { channel: "web_chat" })).toContain(line);
     expect(buildAgentInstructions(demoSnapshot, { channel: "voice" })).toContain(line);
     expect(buildAgentInstructions(demoSnapshot, { channel: "web_chat", intakeOnly: true })).toContain(line);
@@ -768,7 +768,7 @@ describe("rules kept to one channel", () => {
 // saved no website caller's message because it asked only for a phone number.
 describe("claimed actions and messages", () => {
   const backend = (channel: "voice" | "web_voice" | "web_chat" | "sms", callerPhone?: string) => buildAgentInstructions(demoSnapshot, { channel, ...(callerPhone ? { callerPhone } : {}) });
-  const offerOnce = "Offer to take a message at most once in a conversation. If the caller declines, don't offer again.";
+  const offerOnce = "Offer to take a message at most once in a conversation, wherever these instructions say to offer one. Offering to pass a question on or to have the team get back to the caller is the same offer. Once it's been made, don't make it again, even for a new question, unless the caller asks to leave a message or to reach the team.";
   const webContact = "To take a message, ask for an email or a phone number the team can use to reply.";
   const spelling = "When you need the caller's email, ask them to spell it, read it back letter by letter, and use it only after they confirm it.";
 
@@ -786,8 +786,15 @@ describe("claimed actions and messages", () => {
     for (const channel of ["voice", "web_voice"] as const) {
       const live = buildLiveInstructions(demoSnapshot, channel, callStart);
       expect(live).toContain(offerOnce);
-      expect(live).toContain("say so briefly and offer once to take a message so the team can follow up.");
+      expect(live).toContain("say so briefly, and offer to take a message so the team can follow up, unless one was already offered on this call.");
+      expect(live).toContain("When a result offers to take a message and one was already offered on this call, leave that offer out.");
     }
+  });
+
+  // "Offer once" on each unanswered question read as one offer per question.
+  it("makes no instruction offer a message once per event", () => {
+    for (const channel of ["voice", "web_voice", "web_chat", "sms"] as const) expect(backend(channel)).not.toContain("offer once");
+    for (const channel of ["voice", "web_voice"] as const) expect(buildLiveInstructions(demoSnapshot, channel, callStart)).not.toContain("offer once");
   });
 
   it("asks a website caller for an email or a phone number", () => {

@@ -273,6 +273,16 @@ describe("LiveCallController delegation", () => {
     expect(generate.mock.calls[0]![0].prompt).toContain("Return the relevant facts, the request's current status, and the next step.");
   });
 
+  // Each request runs on its own, so each unanswered one ended with a new message offer.
+  it("tells the agent on every request not to offer a message the conversation already has", async () => {
+    const { socket, generate } = setup();
+    delegate(socket, "item_1", "Do you do allergy testing?", 1_000);
+    await vi.waitFor(() => expect(sentOfType(socket, "session.commentary.append")).toHaveLength(1));
+    delegate(socket, "item_2", "Do you take my insurance?", 5_000);
+    await vi.waitFor(() => expect(generate).toHaveBeenCalledTimes(2));
+    for (const [call] of generate.mock.calls) expect(call.prompt).toContain("When the conversation above already has an offer to take a message, the next step isn't another one, unless the caller asks to leave a message.");
+  });
+
   it("keeps an answer inside the 500-token append limit in any script", async () => {
     const { socket } = setup({ generate: async () => reply("キャンセルポリシーでは料金と期限を説明します。".repeat(80)) });
     delegate(socket, "item_1", "キャンセルについて教えてください", 1_000);
