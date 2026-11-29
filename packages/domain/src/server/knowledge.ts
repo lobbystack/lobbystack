@@ -110,9 +110,11 @@ export async function createKnowledgeDocument(
 
 /**
  * Adds a website as a knowledge source and queues its crawl. The caller checks
- * who may do that. onboarding (or a business still on its website step) also
- * saves the URL as the business's website; onboarding or sample limit the
- * crawl to a sample of the site. Submitting a website that is already a
+ * who may do that. On the business's website step, onboarding's website page
+ * (onboarding) saves the URL as the business's website, and an API sample
+ * read (sample) does when the business has none yet; any other source leaves
+ * the business's website alone. onboarding or sample limit the crawl to a
+ * sample of the site. Submitting a website that is already a
  * source returns that source. agentId makes the website that agent's alone;
  * a host that's already a source for another scope is refused with 409.
  */
@@ -124,10 +126,14 @@ export async function createKnowledgeDocumentInTransaction(
   const sourceUrl = normalizeWebsiteSourceUrl(input.sourceUrl);
   const crawlLimit = await nextCrawlLimit(tx, input.businessId, Boolean(input.onboarding || input.sample));
   // Serialize website submissions so retries/revisited forms reuse the same import.
-  const business = (await tx.select({ onboardingStage: businesses.onboardingStage, partnerId: businesses.partnerId, accessLevel: businesses.partnerAccessLevel }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1).for("update"))[0];
+  const business = (await tx.select({ onboardingStage: businesses.onboardingStage, partnerId: businesses.partnerId, accessLevel: businesses.partnerAccessLevel, websiteUrl: businesses.websiteUrl }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1).for("update"))[0];
   const agentId = input.agentId ?? null;
-  // An agent's own website isn't the business's website.
-  if (!agentId && (input.onboarding || business?.onboardingStage === "website")) {
+  // Only onboarding sets the business's website, and only on its website
+  // step: a request that says it's onboarding for a business past it, or a
+  // second site added later, such as the business's docs, must not replace
+  // it. An agent's own website isn't the business's website either.
+  const onWebsiteStep = business?.onboardingStage === "website" || (Boolean(input.onboarding) && business?.onboardingStage === "language");
+  if (!agentId && onWebsiteStep && (input.onboarding || (input.sample && !business?.websiteUrl))) {
     await tx.update(businesses).set({ websiteUrl: sourceUrl, updatedAt: new Date() }).where(eq(businesses.id, input.businessId));
     // Submitting a website answers the language question too: the import reads
     // it. The wait then opens on the step after the website.

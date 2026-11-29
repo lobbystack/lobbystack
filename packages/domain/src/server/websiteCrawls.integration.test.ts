@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 
-import { billingAccounts, createDatabaseClient, knowledgeChunks, knowledgeDocuments, outboxMessages, users, websiteIngestionJobs, type Database, type DatabaseTransaction } from "@lobbystack/db";
+import { billingAccounts, businesses, createDatabaseClient, knowledgeChunks, knowledgeDocuments, outboxMessages, users, websiteIngestionJobs, type Database, type DatabaseTransaction } from "@lobbystack/db";
 import { fullCrawlPageLimit, getKnowledgeStorageLimitBytes, ONBOARDING_CRAWL_PAGE_LIMIT } from "@lobbystack/shared";
 
 import { createKnowledgeDocumentInTransaction, hashContent, searchKnowledgeEvidence } from "./knowledge";
@@ -198,6 +198,45 @@ describe.skipIf(!testUrl)("search across a website's pages", () => {
 
       expect(result.matches[0]?.sourceUrl).toBe("https://harbor.example/pricing");
       expect(result.matches.map((match) => match.sourceUrl)).not.toContain("https://harbor.example/fr/pricing");
+    });
+  });
+});
+
+describe.skipIf(!testUrl)("the business's website", () => {
+  const websiteOf = async (tx: DatabaseTransaction, businessId: string) => (await tx.select({ websiteUrl: businesses.websiteUrl }).from(businesses).where(eq(businesses.id, businessId)))[0]?.websiteUrl ?? null;
+
+  it("stays when a set-up business adds another site, even from a request that says it's onboarding", async () => {
+    await rollbackTest(async (tx) => {
+      const { businessId } = await seed(tx);
+      await tx.update(businesses).set({ onboardingStage: "complete", websiteUrl: "https://lobbystack.example/" }).where(eq(businesses.id, businessId));
+      await createKnowledgeDocumentInTransaction(tx, { businessId, title: "Docs", sourceUrl: "https://docs.lobbystack.example/" });
+      await createKnowledgeDocumentInTransaction(tx, { businessId, title: "Help", sourceUrl: "https://help.lobbystack.example/", onboarding: true });
+      await createKnowledgeDocumentInTransaction(tx, { businessId, title: "Shop", sourceUrl: "https://shop.lobbystack.example/", sample: true });
+      expect(await websiteOf(tx, businessId)).toBe("https://lobbystack.example/");
+    });
+  });
+
+  it("stays when a business on its website step adds a site from the knowledge page, or through the API once it has one", async () => {
+    await rollbackTest(async (tx) => {
+      const { businessId } = await seed(tx);
+      await tx.update(businesses).set({ onboardingStage: "website", websiteUrl: "https://lobbystack.example/" }).where(eq(businesses.id, businessId));
+      await createKnowledgeDocumentInTransaction(tx, { businessId, title: "Docs", sourceUrl: "https://docs.lobbystack.example/" });
+      await createKnowledgeDocumentInTransaction(tx, { businessId, title: "Shop", sourceUrl: "https://shop.lobbystack.example/", sample: true });
+      expect(await websiteOf(tx, businessId)).toBe("https://lobbystack.example/");
+    });
+  });
+
+  it("is what onboarding's website page sends on the website step, or the API's first site for a business with none", async () => {
+    await rollbackTest(async (tx) => {
+      const { businessId } = await seed(tx);
+      await tx.update(businesses).set({ onboardingStage: "website", websiteUrl: "https://old.example/" }).where(eq(businesses.id, businessId));
+      await createKnowledgeDocumentInTransaction(tx, { businessId, title: "Harbor", sourceUrl: "https://harbor.example/", onboarding: true });
+      expect(await websiteOf(tx, businessId)).toBe("https://harbor.example/");
+
+      const other = (await seed(tx)).businessId;
+      await tx.update(businesses).set({ onboardingStage: "website", websiteUrl: null }).where(eq(businesses.id, other));
+      await createKnowledgeDocumentInTransaction(tx, { businessId: other, title: "Harbor", sourceUrl: "https://harbor.example/", sample: true });
+      expect(await websiteOf(tx, other)).toBe("https://harbor.example/");
     });
   });
 });

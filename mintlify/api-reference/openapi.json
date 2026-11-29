@@ -10363,7 +10363,7 @@
       "post": {
         "operationId": "createKnowledgeSource",
         "summary": "Add a website",
-        "description": "Starts reading a website the receptionist can answer from. The first crawl reads a sample of the site; POST /knowledge/sources/{source_id}/expand reads the rest. A crawl reads the pages the site's sitemap lists in the business's language, pricing and product pages first and blog posts last, and LobbyStack reads each website again once a week. A business still on its website step also takes the address as its website. Sending a site that is already a source returns that source, read again at its own page limit if its last crawl failed or was cancelled. Sending a page an earlier crawl read is a 409.",
+        "description": "Starts reading a website the receptionist can answer from. The first crawl reads a sample of the site; POST /knowledge/sources/{source_id}/expand reads the rest. A crawl reads the pages the site's sitemap lists in the business's language, pricing and product pages first and blog posts last, and LobbyStack reads each website again once a week. A business still on its website step that has no website yet also takes the address as its website. Sending a site that is already a source returns that source, read again at its own page limit if its last crawl failed or was cancelled. Sending a page an earlier crawl read is a 409.",
         "tags": [
           "Knowledge"
         ],
