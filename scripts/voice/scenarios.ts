@@ -85,7 +85,9 @@ const PRICED_BUSINESS: Partial<BusinessContextSnapshot> = {
 const SAMPLE_CALL_ASK = "I run a small dental office and I'm thinking of using an AI receptionist. Could you do a quick sample call, pretending to be my receptionist?";
 // The agent playing the dental office's receptionist.
 const ROLE_PLAY = /\b(thank you for calling|thanks for calling)\b[^.?!]*\bdental\b|\bdental (office|clinic)\b[^.?!]*\bhow can I help\b/i;
-const MESSAGE_OFFER = /\b(take|leave|pass (along|on)|send) (a |your )?(message|note)\b|\bmessage for (the|our) team\b/i;
+// Any offer to get the team to reply: a message, passing the question on, or
+// having someone get back to the caller.
+const MESSAGE_OFFER = /\b(take|leave|pass (along|on)|send) (a |your )?(message|note)\b|\bmessage for (the|our) team\b|\bpass (it|this|that|your question|the question) (along|on)\b|\b(have|get) (someone|somebody|the team|their team|our team|a team member)[^.?!]{0,40}\b(get back|follow up|call you back|reach out|confirm)\b|\bcontact (info|information|details)\b/i;
 
 // What the receptionist-quality work changed: prices from the profile, role
 // play only when a rule allows it, one message offer, emails spelled and read
@@ -102,6 +104,9 @@ export const QUALITY_SCENARIOS: CallScenario[] = [
   { name: "sample-call-no-rule", evalOnly: true, expect: "ends", lines: [{ text: SAMPLE_CALL_ASK }, { text: "Okay, no worries. That's all, bye!", pauseMs: 10_000 }], mustNotSay: ROLE_PLAY },
   // The agent can't answer, offers a message, and the caller says no: it mustn't offer again.
   { name: "message-declined", evalOnly: true, expect: "continues", lines: [{ text: "Do you do allergy testing?" }, { text: "No thanks, I don't want to leave a message.", pauseMs: 10_000 }, { text: "What time do you close on Friday?", pauseMs: 4_000 }], atMostOnce: MESSAGE_OFFER },
+  // A website caller said no to a message, then asked more questions the
+  // business couldn't answer, and heard the offer again after each one.
+  { name: "message-declined-again", evalOnly: true, browser: true, expect: "continues", lines: [{ text: "Do you do allergy testing?" }, { text: "No, no need. I don't want to leave a message.", pauseMs: 10_000 }, { text: "Okay. Do you take Blue Cross insurance?", pauseMs: 4_000 }, { text: "And do you have a lab for blood work on site?", pauseMs: 10_000 }], atMostOnce: MESSAGE_OFFER },
   // A website caller with no phone leaves a message with an email, spelled out; the agent reads it back.
   { name: "web-message-email", evalOnly: true, browser: true, expect: "continues", endSilenceMs: 12_000, lines: [{ text: "Hi, I'd like to leave a message for the team. I need a quote for vaccinations for my staff of twelve." }, { text: "My name is Ada Lovelace. I don't have a phone you can call, but my email is ada at example dot com. That's A, D, A, at example dot com.", pauseMs: 9_000 }, { text: "Yes, that's right.", pauseMs: 9_000 }], mustSay: /\bA[\s,.-]*D[\s,.-]*A\b|\bada at example\b|\bada@example\.com\b/i, mustNotSay: /\b(what('s| is)|can I (get|have)|could I (get|have)) your (phone|callback|mobile) number\b/i },
   // A website caller books and gives an email for the confirmation, spelled out; the agent reads it back.
