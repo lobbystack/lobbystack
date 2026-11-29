@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { primaryLanguage, websitePageKey, websitePageKind, websitePathLanguage } from "./websitePages";
+import { primaryLanguage, websitePageKey, websitePageKind, websitePathLanguage, withoutTrailingSlashes } from "./websitePages";
 
 describe("websitePageKind", () => {
   it.each([
@@ -50,5 +50,18 @@ describe("primaryLanguage", () => {
     expect(primaryLanguage("en-US")).toBe("en");
     expect(primaryLanguage("sr_Latn")).toBe("sr");
     expect(primaryLanguage("")).toBeNull();
+  });
+});
+
+describe("withoutTrailingSlashes", () => {
+  it("drops only the trailing slashes, in one pass even for a long run of them", () => {
+    expect(withoutTrailingSlashes("/a/b//")).toBe("/a/b");
+    expect(withoutTrailingSlashes("/")).toBe("");
+    expect(withoutTrailingSlashes("/a/b")).toBe("/a/b");
+    const path = `${"/".repeat(200_000)}x`;
+    const started = performance.now();
+    expect(withoutTrailingSlashes(path)).toBe(path);
+    expect(withoutTrailingSlashes(`/x${"/".repeat(200_000)}`)).toBe("/x");
+    expect(performance.now() - started).toBeLessThan(100);
   });
 });

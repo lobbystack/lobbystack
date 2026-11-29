@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { countKnowledgeTokens } from "../knowledgeRanking";
-import { PROFILE_PAGE_TOKENS, PROFILE_PRICING_PAGE_TOKENS, profilePageTier, profilePageTokens, profileReadingOrder, profileSource, selectProfileSources } from "./businessProfile";
+import { PROFILE_PAGE_TOKENS, PROFILE_PRICING_PAGE_TOKENS, profilePageTier, profilePageTokens, profileLinkTargets, profileReadingOrder, profileSource, selectProfileSources } from "./businessProfile";
 
 describe("profileSource", () => {
   it("takes a page's parts, with what they cost", () => {
@@ -80,5 +80,29 @@ describe("selectProfileSources", () => {
     const text: Record<string, string[]> = { home: ["Acme answers calls. See [the countries](/numbers/countries/)."], rules: ["Write rules."], countries: ["Numbers in the United States and Canada."] };
     const sources = await selectProfileSources({ snippets: [], documents, parts: async (ids) => new Map(ids.map((id) => [id, text[id] ?? []])) });
     expect(sources.map((source) => source.title)).toEqual(["Home", "Countries", "Rules"]);
+  });
+});
+
+describe("profileLinkTargets", () => {
+  // The regular expression it replaces, which backtracks on a long run of "](" with no ")".
+  const previous = (text: string) => [...text.matchAll(/\]\(([^)\s]+)\)|https?:\/\/[^\s)\]"'<>]+/gu)].map((match) => match[1] ?? match[0]);
+
+  it("finds what the regular expression found in markdown and plain text", () => {
+    for (const text of [
+      "See [the countries](/numbers/countries/) and [plans](https://acme.test/pricing#annual).",
+      "Visit https://acme.test/start, or <https://docs.acme.test/a?b=1>.",
+      "A broken [link](/no-close and then https://acme.test/after it.",
+      "Empty []() and [x](y)(z) and ](a](b) and https:// alone and http://a.",
+      "[a](https://acme.test/x) https://acme.test/y)](z)",
+      "](](https://acme.test/inside](",
+      "",
+    ]) expect(profileLinkTargets(text)).toEqual(previous(text));
+  });
+
+  it("reads a long run of \"](!\" with no closing parenthesis quickly", () => {
+    const text = `](${"](!".repeat(200_000)}`;
+    const started = performance.now();
+    expect(profileLinkTargets(text)).toEqual([]);
+    expect(performance.now() - started).toBeLessThan(500);
   });
 });

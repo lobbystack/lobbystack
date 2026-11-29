@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { pagesInLanguage, rankPages, selectWebsitePages } from "./pageSelection";
+import { pageExclusionKey, pagesInLanguage, rankPages, selectWebsitePages } from "./pageSelection";
 
 const urls = (pages: Array<{ url: string }>) => pages.map((page) => page.url);
 
@@ -63,5 +63,13 @@ describe("selectWebsitePages", () => {
   it("reads a site's API reference when it has nothing else", () => {
     const reference = docsSite.filter((page) => page.url.includes("/api-reference/"));
     expect(selectWebsitePages(reference, { locale: "en", limit: 20 })).toHaveLength(20);
+  });
+});
+
+describe("pageExclusionKey", () => {
+  it("writes one key however a URL is written", () => {
+    expect(pageExclusionKey("https://www.Example.com/hours/")).toBe(pageExclusionKey("https://example.com/hours"));
+    expect(pageExclusionKey("https://example.com/a?b=1")).toBe("example.com/a?b=1");
+    expect(pageExclusionKey("not a url")).toBeNull();
   });
 });

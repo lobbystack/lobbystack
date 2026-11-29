@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { and, asc, desc, eq, inArray, isNotNull } from "drizzle-orm";
 
 import { businesses, enqueueOutbox, knowledgeChunks, knowledgeDocuments, knowledgeSnippets, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
-import { businessSummaryEntryTitle, isWebsiteBlogPage, isWebsiteReferencePage, normalizeRuntimeLocale, websitePageKind, websitePageSegments, websitePathLanguage } from "@lobbystack/shared";
+import { businessSummaryEntryTitle, isWebsiteBlogPage, isWebsiteReferencePage, normalizeRuntimeLocale, websitePageKind, websitePageSegments, websitePathLanguage, withoutTrailingSlashes } from "@lobbystack/shared";
 import { getPostHogDistinctIdForBusinessSystem } from "@lobbystack/telemetry";
 
 import { countKnowledgeTokens } from "../knowledgeRanking";
@@ -222,16 +222,55 @@ function linkKey(url: string, base?: string): string | null {
   try {
     const parsed = new URL(url, base);
     if (!/^https?:$/u.test(parsed.protocol)) return null;
-    return `${parsed.host.toLowerCase().replace(/^www\./u, "")}${parsed.pathname.replace(/\/+$/u, "")}`;
+    return `${parsed.host.toLowerCase().replace(/^www\./u, "")}${withoutTrailingSlashes(parsed.pathname)}`;
   } catch {
     return null;
   }
 }
 
+const URL_END = new Set([")", "]", "\"", "'", "<", ">"]);
+const isSpace = (character: string) => character.trim() === "";
+
+/**
+ * The link targets in a page's text, in one pass: each markdown link's
+ * `](target)`, and each bare http or https address. A `](` with no `)` before
+ * the next space isn't a link, though an address after it still is. Crawled
+ * text is untrusted, so this scans each character a bounded number of times
+ * instead of using a regular expression that can backtrack.
+ */
+export function profileLinkTargets(text: string): string[] {
+  const targets: string[] = [];
+  // No markdown link starts before this: the last open link ran into a space or the end.
+  let noLinkBefore = 0;
+  for (let index = 0; index < text.length;) {
+    if (index >= noLinkBefore && text.startsWith("](", index)) {
+      let end = index + 2;
+      while (end < text.length && text[end] !== ")" && !isSpace(text[end]!)) end += 1;
+      if (end < text.length && text[end] === ")" && end > index + 2) {
+        targets.push(text.slice(index + 2, end));
+        index = end + 1;
+        continue;
+      }
+      noLinkBefore = end;
+    }
+    const scheme = text.startsWith("https://", index) ? 8 : text.startsWith("http://", index) ? 7 : 0;
+    if (scheme) {
+      let end = index + scheme;
+      while (end < text.length && !URL_END.has(text[end]!) && !isSpace(text[end]!)) end += 1;
+      if (end > index + scheme) {
+        targets.push(text.slice(index, end));
+        index = end;
+        continue;
+      }
+    }
+    index += 1;
+  }
+  return targets;
+}
+
 /** The pages a source's text links to, absolute or relative to its own address. */
 function linkedPages(text: string, base: string | null): string[] {
-  const targets = [...text.matchAll(/\]\(([^)\s]+)\)|https?:\/\/[^\s)\]"'<>]+/gu)].map((match) => match[1] ?? match[0]);
-  return targets.map((target) => linkKey(target, base ?? undefined)).filter((key): key is string => key !== null);
+  return profileLinkTargets(text).map((target) => linkKey(target, base ?? undefined)).filter((key): key is string => key !== null);
 }
 
 /**

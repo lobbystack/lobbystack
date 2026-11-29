@@ -1,4 +1,4 @@
-import { primaryLanguage, websitePageKind, websitePageKindOrder, websitePathLanguage } from "@lobbystack/shared";
+import { primaryLanguage, websitePageKind, websitePageKindOrder, websitePathLanguage, withoutTrailingSlashes } from "@lobbystack/shared";
 
 /** A page a crawl could read, with the language its sitemap or `<html lang>` gives it, and its sitemap `<lastmod>`. */
 export type CandidatePage = { url: string; language?: string | null | undefined; lastModified?: string | null | undefined };
@@ -118,7 +118,7 @@ export function selectWebsiteCandidates<T extends CandidatePage>(pages: T[], inp
 export function pageExclusionKey(value: string): string | null {
   try {
     const parsed = new URL(value);
-    return `${parsed.host.toLowerCase().replace(/^www\./u, "")}${parsed.pathname.replace(/\/+$/u, "")}${parsed.search}`;
+    return `${parsed.host.toLowerCase().replace(/^www\./u, "")}${withoutTrailingSlashes(parsed.pathname)}${parsed.search}`;
   } catch {
     return null;
   }

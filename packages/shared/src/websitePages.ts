@@ -122,6 +122,13 @@ export function websitePageKey(url: string): string | null {
   }
 }
 
+/** A path without its trailing slashes, in one pass: `/a/b//` becomes `/a/b`. */
+export function withoutTrailingSlashes(path: string): string {
+  let end = path.length;
+  while (end > 0 && path[end - 1] === "/") end -= 1;
+  return path.slice(0, end);
+}
+
 /** The primary subtag of a language tag, lowercased: `en-US` becomes `en`. */
 export function primaryLanguage(tag: string | null | undefined): string | null {
   const primary = tag?.trim().split(/[-_]/u)[0]?.toLowerCase();
