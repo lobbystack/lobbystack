@@ -11,6 +11,7 @@ const sockets = vi.hoisted(() => [] as Array<EventEmitter & { sent: unknown[] }>
 const domain = vi.hoisted(() => ({
   takeMessageForStaff: vi.fn(async (..._args: unknown[]) => ({ ok: true, inboxItemId: "inbox_1" })),
   searchKnowledgeEvidence: vi.fn(async (..._args: unknown[]) => ({ outcome: "found", matches: [{ title: "Payment", content: "We accept debit and credit cards." }] })),
+  recordUnansweredQuestion: vi.fn(async (..._args: unknown[]) => null),
 }));
 
 vi.mock("openai/resources/live/sideband/ws", () => ({
@@ -31,6 +32,7 @@ vi.mock("@lobbystack/domain", async () => ({
   searchKnowledgeEvidence: domain.searchKnowledgeEvidence,
   searchAgentKnowledge: (await import("../knowledgeLookup.testing")).knowledgeLookupWith(domain.searchKnowledgeEvidence),
   takeMessageForStaff: domain.takeMessageForStaff,
+  recordUnansweredQuestion: domain.recordUnansweredQuestion,
 }));
 
 import { createConversationAgent } from "../agent";
@@ -74,11 +76,14 @@ function scriptedModel(steps: LanguageModelV4GenerateResult[]) {
   return { model, calls };
 }
 
-async function delegate(steps: LanguageModelV4GenerateResult[], caller: string, options: { directToolAnswers?: boolean; hangup?: () => Promise<void>; language?: string } = {}) {
+async function delegate(steps: LanguageModelV4GenerateResult[], caller: string, options: { directToolAnswers?: boolean; hangup?: () => Promise<void>; language?: string; browser?: boolean } = {}) {
   const { model, calls } = scriptedModel(steps);
+  const callControl = { hangup: options.hangup ?? vi.fn(async () => undefined) };
   const agent = createConversationAgent({
     model,
-    context: { domain: { db: {} as never }, snapshot, channel: "voice", callerPhone: "+14165550134", callId: "call_1", callControl: { hangup: options.hangup ?? vi.fn(async () => undefined) } },
+    context: options.browser
+      ? { domain: { db: {} as never }, snapshot, channel: "web_voice", callId: "call_web", conversationId: "conversation_web", callControl }
+      : { domain: { db: {} as never }, snapshot, channel: "voice", callerPhone: "+14165550134", callId: "call_1", callControl },
     directToolAnswers: options.directToolAnswers ?? true,
   });
   const timings: DelegationTiming[] = [];
@@ -94,6 +99,7 @@ async function delegate(steps: LanguageModelV4GenerateResult[], caller: string, 
 beforeEach(() => {
   sockets.length = 0;
   domain.takeMessageForStaff.mockClear();
+  domain.recordUnansweredQuestion.mockClear();
 });
 
 describe("live delegation", () => {
@@ -159,6 +165,24 @@ describe("live delegation", () => {
 
     expect(calls).toHaveLength(1);
     expect(commentary.content).toMatch(/knowledge base has nothing on this/);
+  });
+
+  // Search found pages near the topic, none with the answer. Before, the agent
+  // said it didn't have the detail and the question never reached the list.
+  it("saves a question the passages found don't answer, and tells GPT-Live without another model call", async () => {
+    domain.searchKnowledgeEvidence.mockResolvedValueOnce({ outcome: "found", matches: [{ title: "Open source", content: "The source code is public and can be self-hosted." }] });
+    const { timing, commentary, calls } = await delegate([
+      toolCall("searchKnowledge", { query: "license terms for reselling" }),
+      toolCall("saveUnansweredQuestion", { question: "Which license is it under, and can I resell it?" }),
+      reply("unused"),
+    ], "Is there any rule that stops me from reselling it?", { browser: true });
+
+    expect(calls).toHaveLength(2);
+    expect(JSON.stringify(calls[0]!.prompt)).toContain("save the question with saveUnansweredQuestion before you say so");
+    await vi.waitFor(() => expect(domain.recordUnansweredQuestion).toHaveBeenCalledTimes(1));
+    expect(domain.recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), { businessId: snapshot.businessId, question: "Which license is it under, and can I resell it?", channel: "web_voice", callId: "call_web", conversationId: "conversation_web" });
+    expect(commentary.content).toBe("The business's information doesn't answer this question.");
+    expect(timing).toMatchObject({ tools: ["searchKnowledge", "saveUnansweredQuestion"], modelSteps: 2, directAnswer: true });
   });
 
   it("phrases tool results with the model when direct answers are off", async () => {

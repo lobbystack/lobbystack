@@ -2,8 +2,8 @@ import { demoSnapshot } from "@lobbystack/shared";
 import { MockLanguageModelV4 } from "ai/test";
 import { describe, expect, it, vi } from "vitest";
 
-const { takeMessageForStaff } = vi.hoisted(() => ({ takeMessageForStaff: vi.fn() }));
-vi.mock("@lobbystack/domain", async (importOriginal) => ({ ...await importOriginal<typeof import("@lobbystack/domain")>(), takeMessageForStaff }));
+const { takeMessageForStaff, searchAgentKnowledge, recordUnansweredQuestion } = vi.hoisted(() => ({ takeMessageForStaff: vi.fn(), searchAgentKnowledge: vi.fn(), recordUnansweredQuestion: vi.fn(async () => null) }));
+vi.mock("@lobbystack/domain", async (importOriginal) => ({ ...await importOriginal<typeof import("@lobbystack/domain")>(), takeMessageForStaff, searchAgentKnowledge, recordUnansweredQuestion }));
 
 import { createConversationAgent, WEB_CHAT_MAX_OUTPUT_TOKENS } from "./agent";
 import type { AgentChannel } from "./tools";
@@ -79,5 +79,34 @@ describe("createConversationAgent", () => {
   it("leaves calls uncapped", async () => {
     expect((await firstCall("voice")).maxOutputTokens).toBeUndefined();
     expect((await firstCall("web_voice")).maxOutputTokens).toBeUndefined();
+  });
+});
+
+describe("unanswered questions in a website chat", () => {
+  const usage = { inputTokens: { total: 1, noCache: 1, cacheRead: undefined, cacheWrite: undefined }, outputTokens: { total: 1, text: 1, reasoning: undefined } };
+  const call = (toolName: string, input: Record<string, unknown>) => ({ content: [{ type: "tool-call" as const, toolCallId: `call_${toolName}`, toolName, input: JSON.stringify(input) }], finishReason: { unified: "tool-calls" as const, raw: undefined }, usage, warnings: [] });
+  // Searches, saves the question, then tells the visitor.
+  const chat = async (outcome: "found" | "empty") => {
+    recordUnansweredQuestion.mockClear();
+    searchAgentKnowledge.mockResolvedValueOnce({ outcome, matches: outcome === "found" ? [{ title: "Open source", text: "The source code is public." }] : [] });
+    const steps = [call("searchKnowledge", { query: "license terms" }), call("saveUnansweredQuestion", { question: "Which license is it under?" }), { content: [{ type: "text" as const, text: "I don't have that information." }], finishReason: { unified: "stop" as const, raw: undefined }, usage, warnings: [] }];
+    let step = 0;
+    const model = new MockLanguageModelV4({ doGenerate: async () => steps[step++]! });
+    const agent = createConversationAgent({ model, context: { domain: { db: {} as never }, snapshot: demoSnapshot, channel: "web_chat", conversationId: "chat_1" } });
+    const { text } = await agent.generate({ prompt: "What license is it under?" });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    return text;
+  };
+
+  it("saves a question the passages found don't answer, and still writes the reply", async () => {
+    await expect(chat("found")).resolves.toBe("I don't have that information.");
+    expect(recordUnansweredQuestion).toHaveBeenCalledOnce();
+    expect(recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), { businessId: demoSnapshot.businessId, question: "Which license is it under?", channel: "web_chat", conversationId: "chat_1" });
+  });
+
+  it("saves the question once when the search found nothing, as before", async () => {
+    await chat("empty");
+    expect(recordUnansweredQuestion).toHaveBeenCalledOnce();
+    expect(recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), { businessId: demoSnapshot.businessId, question: "license terms", channel: "web_chat", conversationId: "chat_1" });
   });
 });

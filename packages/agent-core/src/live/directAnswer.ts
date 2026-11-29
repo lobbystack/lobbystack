@@ -28,6 +28,8 @@ type Formatter = (input: Record<string, unknown>, output: Record<string, unknown
 const text = (value: unknown): string | undefined => (typeof value === "string" && value.trim() ? value.trim() : undefined);
 
 const NO_KNOWLEDGE = "The business's knowledge base has nothing on this question.";
+/** When the agent found passages but none answers the question. */
+const NOT_ANSWERED = "The business's information doesn't answer this question.";
 
 // Passages found go back to the agent, which writes the answer from all of
 // them in the caller's language. Passed on raw, only about one fit, and
@@ -97,6 +99,7 @@ const FORMATTERS: Partial<Record<ToolName, Formatter>> = {
     return employee ? `The call is being transferred to ${employee} now.` : "The call is being transferred to a person at the business now.";
   },
   searchKnowledge: (_input, output) => (output.outcome === "unavailable" || foundPassages(output) ? undefined : NO_KNOWLEDGE),
+  saveUnansweredQuestion: (_input, output) => (output.ok === true ? NOT_ANSWERED : undefined),
 };
 
 /**

@@ -26,7 +26,7 @@ import {
   type UnavailableReason,
 } from "@lobbystack/domain";
 import { canTextNumber, isBusinessOpen, isTransferPermitted, isWrittenChannel, normalizeRuntimeLocale, runtimeLocaleName, type BusinessContextSnapshot, type RuntimeLocale } from "@lobbystack/shared";
-import { tool, type ToolSet } from "ai";
+import { tool, type ModelMessage, type ToolSet } from "ai";
 import { DateTime } from "luxon";
 import { z } from "zod";
 
@@ -146,6 +146,24 @@ const isReason = (value: unknown): value is NoOpeningsReason => typeof value ===
 
 const OFFERINGS_QUERY = "What does the business do and offer: services, products and prices";
 
+/**
+ * How the searchKnowledge in the model's last step went, if it made one:
+ * "empty" saved the question already, and "failed" says nothing about what the
+ * business's knowledge covers.
+ */
+function lastSearch(messages: readonly ModelMessage[]): "empty" | "failed" | undefined {
+  const last = messages.at(-1);
+  if (last?.role !== "tool") return undefined;
+  let result: "empty" | "failed" | undefined;
+  for (const part of last.content) {
+    if (part.type !== "tool-result" || part.toolName !== "searchKnowledge") continue;
+    const outcome = part.output.type === "json" ? (part.output.value as { outcome?: unknown } | null)?.outcome : "unavailable";
+    if (outcome === "unavailable") return "failed";
+    if (outcome === "empty") result = "empty";
+  }
+  return result;
+}
+
 export function createAgentTools(context: AgentToolContext): ToolSet {
   const { domain, snapshot } = context;
   const businessId = snapshot.businessId;
@@ -187,9 +205,10 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
     return { outcome: result.outcome, matches: result.matches.map(({ title, text }) => ({ title, text })) };
   }
 
-  // A lookup that found nothing goes on the business's list of questions to
-  // answer. In the background: the reply never waits for it, and a failed save
-  // only logs. Prospect demos and test chats aren't the business's callers, so they're skipped.
+  // A question the agent couldn't answer goes on the business's list of
+  // questions to answer. In the background: the reply never waits for it, and
+  // a failed save only logs. Prospect demos and test chats aren't the
+  // business's callers, so they're skipped.
   function recordKnowledgeMiss(query: string): void {
     if (context.intakeOnly || context.testChat) return;
     void Promise.resolve()
@@ -251,6 +270,21 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
       },
     }),
 
+    // Search nearly always finds passages, so it can't tell when none of them
+    // answers. The agent can: on LobbyStack's own calls it told callers it
+    // didn't have the detail, and nothing reached the list.
+    saveUnansweredQuestion: tool({
+      description: `Put the caller's question on the business's list of unanswered questions, so the team can add the answer. Use it whenever you'd have to say you don't have the information: your tools and the business facts don't answer a question about the business. Not for requests outside the business, and not when a tool failed. ${voice ? "Its result is passed on for you, so don't write a reply." : "Then tell the person you don't have that information."}`,
+      inputSchema: z.object({ question: z.string().describe(`The question, self-contained and short, as the caller would ask it. ${forTeam}`) }),
+      execute: async ({ question }, { messages }) => {
+        const search = lastSearch(messages);
+        if (search === "failed") return { ok: false as const, reason: "Not saved: the search failed, so it isn't known whether the business's information answers this. Say you can't check that right now." };
+        // A search that found nothing saved the question already, in its own words.
+        if (search !== "empty") recordKnowledgeMiss(question);
+        return { ok: true as const };
+      },
+    }),
+
     takeMessage: tool({
       description: `Save a message for the team to follow up on: a callback request, a question you couldn't answer, or anything the caller wants passed on. It needs ${messageContact}. Save it as soon as the caller agrees and gives one, not at the end of the conversation.`,
       inputSchema: z.object({
@@ -281,6 +315,7 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
       },
     }),
   };
+  if (!offered("saveUnansweredQuestion")) delete tools.saveUnansweredQuestion;
   if (!offered("takeMessage")) delete tools.takeMessage;
 
   if (offered("findAvailability")) {
