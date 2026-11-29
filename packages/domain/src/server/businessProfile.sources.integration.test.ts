@@ -4,7 +4,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { businesses, createDatabaseClient, knowledgeChunks, knowledgeDocuments, type Database, type DatabaseTransaction } from "@lobbystack/db";
 
 import { countKnowledgeTokens } from "../knowledgeRanking";
-import { loadBusinessProfileInput, PROFILE_PAGE_TOKENS, PROFILE_PRICING_PAGE_TOKENS, PROFILE_SOURCE_TOKENS } from "./businessProfile";
+import { loadBusinessProfileInput, PROFILE_DOCS_PAGE_TOKENS, PROFILE_PRICING_PAGE_TOKENS, PROFILE_SOURCE_TOKENS } from "./businessProfile";
 
 // Explicit opt-in only; never fall back to DATABASE_URL or load an env file.
 const testUrl = process.env.LOBBYSTACK_RELIABILITY_TEST_DATABASE_URL;
@@ -30,10 +30,10 @@ async function rollbackTest(run: (tx: DatabaseTransaction) => Promise<void>) {
 }
 
 // About 600 tokens of a setup guide.
-const GUIDE_PART = "Install Docker, copy the example environment file, set the database and Redis URLs, run the migrations, then start the admin and the worker. ".repeat(24);
+const GUIDE_PART = Array.from({ length: 24 }, () => "Install Docker, copy the example environment file, set the database and Redis URLs, run the migrations, then start the admin and the worker.").join("\n");
 
 describe.skipIf(!client)("loadBusinessProfileInput", () => {
-  it("reads a software company's pricing, product, white label and about pages before its docs, with no page crowding out the rest", async () => {
+  it("reads a software company's pricing, top pages and one page of each section before its docs, with no page crowding out the rest", async () => {
     await rollbackTest(async (tx) => {
       const businessId = randomUUID();
       await tx.insert(businesses).values({ id: businessId, slug: businessId, name: "LobbyStack", timezone: "UTC", businessType: "test", telemetryEnabled: false });
@@ -57,14 +57,15 @@ describe.skipIf(!client)("loadBusinessProfileInput", () => {
 
       const input = await loadBusinessProfileInput({ db: tx as unknown as Database }, { businessId });
       const titles = input!.sources.map((source) => source.title);
-      expect(titles).toEqual(["Self-hosted pricing", "Pricing", "Calendars", "Voices and languages", "Phone numbers", "White label", "AI receptionist for small businesses", "About", "Install", "Introduction"]);
+      // Top pages, one deeper page per section, the docs, then each section's other deeper pages.
+      expect(titles).toEqual(["Pricing", "White label", "AI receptionist for small businesses", "About", "Self-hosted pricing", "Calendars", "Introduction", "Install", "Voices and languages", "Phone numbers"]);
       const cost = (title: string) => {
         const source = input!.sources.find((entry) => entry.title === title)!;
         return countKnowledgeTokens(`${source.title}\n${source.text}\n`);
       };
       // Each long page stops at its cap, so every page after it still fits.
       expect(cost("Self-hosted pricing")).toBeLessThanOrEqual(PROFILE_PRICING_PAGE_TOKENS + 10);
-      expect(cost("Install")).toBeLessThanOrEqual(PROFILE_PAGE_TOKENS + 10);
+      expect(cost("Install")).toBeLessThanOrEqual(PROFILE_DOCS_PAGE_TOKENS + 10);
       expect(input!.sources.find((source) => source.title === "Pricing")!.text).toBe("Starter costs $49 a month, or $470 a year billed annually.\nPro costs $149 a month, or $1,430 a year billed annually.");
       expect(input!.sources.reduce((sum, source) => sum + countKnowledgeTokens(`${source.title}\n${source.text}\n`), 0)).toBeLessThanOrEqual(PROFILE_SOURCE_TOKENS + 20);
     });

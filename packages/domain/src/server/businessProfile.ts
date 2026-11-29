@@ -28,17 +28,22 @@ const PROFILE_DELAY_MS = 2 * 60_000;
 export const PROFILE_SOURCE_TOKENS = 16_000;
 /**
  * The most one page gives the writer, so a long page such as a setup guide
- * can't crowd out the pages after it. A pricing page gets more, since a cut
- * one drops plans.
+ * can't crowd out the pages after it. A pricing page gets the most, since a
+ * cut one drops plans; a site's main pages get more than its deeper pages,
+ * and a docs page the least, since its opening says what it covers.
  */
-export const PROFILE_PAGE_TOKENS = 2_000;
 export const PROFILE_PRICING_PAGE_TOKENS = 4_000;
+export const PROFILE_PAGE_TOKENS = 1_200;
+export const PROFILE_DEEP_PAGE_TOKENS = 600;
+export const PROFILE_DOCS_PAGE_TOKENS = 400;
+/** A section's deeper pages read before the docs, such as one of many near-identical industry pages. The rest go last. */
+const PROFILE_DEEP_PAGES_PER_SECTION = 1;
 const PROFILE_MAX_SNIPPETS = 100;
 const PROFILE_MAX_DOCUMENTS = 500;
 // Pages read per chunk query, in rank order.
 const PROFILE_DOCUMENT_BATCH = 10;
 // Changing it makes every profile out of date, as when what the writer reads changes.
-const PROFILE_FINGERPRINT_VERSION = "profile-2";
+const PROFILE_FINGERPRINT_VERSION = "profile-3";
 /**
  * Starts every profile fingerprint, so a stored one says which format wrote
  * it. The worker's start-up list (app.list_summary_backfill_businesses, from
@@ -72,7 +77,7 @@ export async function enqueueBusinessProfileRefresh(tx: DatabaseTransaction, inp
 const PRICING_TIER = 0;
 const PAGE_TIERS: Array<{ tier: number; words: string[] }> = [
   { tier: PRICING_TIER, words: ["pricing", "price", "prices", "plans", "plan", "tarifs", "tarif", "prix", "forfaits", "precios", "precio", "planes", "cene", "cena", "cenovnik", "paketi", "preise", "prezzi", "precos", "packages"] },
-  { tier: 1, words: ["services", "service", "servicios", "usluge", "leistungen", "servizi", "servicos", "products", "product", "produits", "productos", "proizvodi", "features", "fonctionnalites", "funciones", "solutions", "soluciones", "integrations", "integraciones", "white-label", "whitelabel", "partners", "partner", "resellers", "reseller", "marque-blanche", "partenaires", "socios"] },
+  { tier: 1, words: ["services", "service", "servicios", "usluge", "leistungen", "servizi", "servicos", "products", "product", "produits", "productos", "proizvodi", "features", "fonctionnalites", "funciones", "solutions", "soluciones", "integrations", "integraciones", "white-label", "whitelabel", "partners", "partner", "resellers", "reseller", "marque-blanche", "partenaires", "socios", "affiliate", "affiliates", "affilies", "afiliados", "referral", "referrals"] },
   { tier: 3, words: ["about", "about-us", "a-propos", "qui-sommes-nous", "nosotros", "sobre-nosotros", "o-nama", "uber-uns", "chi-siamo", "sobre", "company"] },
   { tier: 4, words: ["faq", "faqs", "questions", "preguntas", "preguntas-frecuentes", "pitanja"] },
   { tier: 5, words: ["contact", "contact-us", "contacto", "kontakt", "contatti", "contato"] },
@@ -95,7 +100,7 @@ function isDocsPage(url: string): boolean {
 }
 // Listings and legal pages, left out along with the blog posts the crawl's
 // page kinds name, which are often about other companies' prices.
-const SKIPPED_PAGE_SEGMENTS = new Set(["tag", "tags", "category", "categories", "author", "careers", "jobs", "legal", "privacy", "terms", "cookies"]);
+const SKIPPED_PAGE_SEGMENTS = new Set(["tag", "tags", "category", "categories", "author", "careers", "jobs", "legal", "privacy", "terms", "cookies", "cookie-policy", ".well-known"]);
 
 /**
  * Where a website page goes in the profile's reading order, from its URL path
@@ -121,16 +126,73 @@ export function profilePageTier(input: { url: string | null; title: string; loca
 // Uploaded files and documents with no URL, between the ranked pages and the rest.
 const UPLOAD_TIER = 6;
 
-/** The most a page in this tier gives the writer, in tokens. */
+/** The most a page in this tier gives the writer, in tokens, as one of the site's main pages. */
 export function profilePageTokens(tier: number): number {
   return tier === PRICING_TIER ? PROFILE_PRICING_PAGE_TOKENS : PROFILE_PAGE_TOKENS;
 }
 
+type ProfileDocument = { id: string; title: string; sourceType: string; sourceUrl: string | null };
+
+/**
+ * The order the writer reads a business's pages and documents in, each with
+ * the most it gives. Breadth comes first, so every kind of page gets a say
+ * before any one gets more: the main site's top pages by tier (pricing,
+ * products and services, home, about, FAQ, contact), then one deeper page per
+ * section, then uploads, then one page per docs section in turn, overview
+ * pages first, then each section's other deeper pages, such as the rest of
+ * many industry pages, then the site's other pages. Import order breaks ties.
+ */
+export function profileReadingOrder<T extends ProfileDocument>(documents: T[], locale: string): Array<T & { tier: number; cap: number; docs: boolean }> {
+  const pages = documents
+    .map((document, index) => ({ document, index, tier: document.sourceType === "website" ? profilePageTier({ url: document.sourceUrl, title: document.title, locale }) : UPLOAD_TIER }))
+    .filter((page): page is typeof page & { tier: number } => page.tier !== null)
+    .map((page) => {
+      const url = page.document.sourceUrl ?? "";
+      const segments = url ? websitePageSegments(url) : [];
+      let host = "";
+      try { host = url ? new URL(url).host.toLowerCase().replace(/^www\./u, "") : ""; } catch { /* not a URL */ }
+      return { ...page, depth: segments.length, section: `${host}/${segments[0] ?? ""}`, overview: /^(?:overview|introduction|intro|index|getting-started|quickstart)$/u.test(segments.at(-1) ?? "") };
+    });
+  const byRank = (left: typeof pages[number], right: typeof pages[number]) => left.tier - right.tier || left.depth - right.depth || left.index - right.index;
+  const main = pages.filter((page) => page.tier <= 5);
+  const top = main.filter((page) => page.depth <= 1).sort(byRank);
+  const taken = new Map<string, number>();
+  const deep: typeof pages = [];
+  const rest: typeof pages = [];
+  for (const page of main.filter((entry) => entry.depth > 1).sort(byRank)) {
+    const count = taken.get(page.section) ?? 0;
+    taken.set(page.section, count + 1);
+    (count < PROFILE_DEEP_PAGES_PER_SECTION ? deep : rest).push(page);
+  }
+  const uploads = pages.filter((page) => page.tier === UPLOAD_TIER).sort(byRank);
+  const other = pages.filter((page) => page.tier === OTHER_PAGE_TIER).sort(byRank);
+  // One page from each docs section in turn, so a long section doesn't take them all.
+  const sections = new Map<string, typeof pages>();
+  for (const page of pages.filter((entry) => entry.tier === DOCS_PAGE_TIER).sort((left, right) => Number(right.overview) - Number(left.overview) || left.depth - right.depth || left.index - right.index)) {
+    sections.set(page.section, [...(sections.get(page.section) ?? []), page]);
+  }
+  const docs: typeof pages = [];
+  for (let round = 0; docs.length < [...sections.values()].reduce((sum, list) => sum + list.length, 0); round++) {
+    for (const list of sections.values()) if (list[round]) docs.push(list[round]!);
+  }
+  const capped = (list: typeof pages, cap: (page: typeof pages[number]) => number) => list.map((page) => ({ ...page.document, tier: page.tier, cap: page.tier === PRICING_TIER ? PROFILE_PRICING_PAGE_TOKENS : cap(page), docs: page.tier === DOCS_PAGE_TIER }));
+  return [
+    ...capped(top, () => PROFILE_PAGE_TOKENS),
+    ...capped(deep, () => PROFILE_DEEP_PAGE_TOKENS),
+    ...capped(uploads, () => PROFILE_PAGE_TOKENS),
+    ...capped(docs, () => PROFILE_DOCS_PAGE_TOKENS),
+    ...capped(rest, () => PROFILE_DEEP_PAGE_TOKENS),
+    ...capped(other, () => PROFILE_DEEP_PAGE_TOKENS),
+  ];
+}
+
 /**
  * A source for the profile writer, with the tokens it costs: its parts in
- * order, whole, while they fit both `budget` and `cap`. Null when it's empty
- * or its first part doesn't fit. A part is never cut, so a line with a price
- * or a rule is never half there; a page past its cap loses its last parts.
+ * order while they fit both `budget` and `cap`. A part too long for what's
+ * left gives its first lines instead, and a line too long its first
+ * sentences. Null when it's empty or not even its first sentence fits. A
+ * sentence is never cut, so a price or a rule in it is never half there; a
+ * page past its cap loses its last sentences.
  */
 export function profileSource(title: string, parts: string[], budget: number, cap = Number.POSITIVE_INFINITY): { source: BusinessProfileSource; cost: number } | null {
   const limit = Math.min(budget, cap);
@@ -138,11 +200,90 @@ export function profileSource(title: string, parts: string[], budget: number, ca
   let cost = countKnowledgeTokens(`${title}\n`);
   for (const part of parts.map((value) => value.trim()).filter(Boolean)) {
     const next = countKnowledgeTokens(`${part}\n`);
-    if (cost + next > limit) break;
-    kept.push(part);
-    cost += next;
+    if (cost + next <= limit) {
+      kept.push(part);
+      cost += next;
+      continue;
+    }
+    const pieces = part.split("\n").map((value) => value.trim()).filter(Boolean).flatMap((line) => (cost + countKnowledgeTokens(`${line}\n`) <= limit ? [line] : line.split(/(?<=[.!?])\s+/u)));
+    for (const piece of pieces) {
+      const pieceCost = countKnowledgeTokens(`${piece}\n`);
+      if (cost + pieceCost > limit) break;
+      kept.push(piece);
+      cost += pieceCost;
+    }
+    break;
   }
   return kept.length ? { source: { title, text: kept.join("\n") }, cost } : null;
+}
+
+/** A page address as links write it: host without www, path without a trailing slash, no query or fragment. */
+function linkKey(url: string, base?: string): string | null {
+  try {
+    const parsed = new URL(url, base);
+    if (!/^https?:$/u.test(parsed.protocol)) return null;
+    return `${parsed.host.toLowerCase().replace(/^www\./u, "")}${parsed.pathname.replace(/\/+$/u, "")}`;
+  } catch {
+    return null;
+  }
+}
+
+/** The pages a source's text links to, absolute or relative to its own address. */
+function linkedPages(text: string, base: string | null): string[] {
+  const targets = [...text.matchAll(/\]\(([^)\s]+)\)|https?:\/\/[^\s)\]"'<>]+/gu)].map((match) => match[1] ?? match[0]);
+  return targets.map((target) => linkKey(target, base ?? undefined)).filter((key): key is string => key !== null);
+}
+
+/**
+ * Picks what the writer reads, in order, within `budget` tokens: the text
+ * entries whole while they fit, then the documents in reading order, each up
+ * to its cap. Among docs pages, the next is the one the text read so far
+ * links to most, as a site's overview and quickstart pages point at what
+ * matters, such as its plans or the countries it serves; the reading order
+ * breaks ties. `parts` loads the chunks of the documents asked for; it gets
+ * the next few in order at once.
+ */
+export async function selectProfileSources<T extends ProfileDocument & { cap: number; docs: boolean }>(input: {
+  snippets: Array<{ title: string; content: string }>;
+  documents: T[];
+  parts: (ids: string[]) => Promise<Map<string, string[]>>;
+  budget?: number;
+}): Promise<BusinessProfileSource[]> {
+  const sources: BusinessProfileSource[] = [];
+  let budget = input.budget ?? PROFILE_SOURCE_TOKENS;
+  const links = new Map<string, number>();
+  const take = (title: string, parts: string[], cap?: number, url?: string | null) => {
+    const taken = profileSource(title, parts, budget, cap);
+    if (!taken) return;
+    sources.push(taken.source);
+    budget -= taken.cost;
+    for (const key of new Set(linkedPages(taken.source.text, url ?? null))) links.set(key, (links.get(key) ?? 0) + 1);
+  };
+  for (const snippet of input.snippets) take(snippet.title, [snippet.content]);
+  const loaded = new Map<string, string[]>();
+  const partsOf = async (document: T, upcoming: T[]) => {
+    if (!loaded.has(document.id)) {
+      const ids = [document, ...upcoming.filter((entry) => entry.id !== document.id && !loaded.has(entry.id))].slice(0, PROFILE_DOCUMENT_BATCH).map((entry) => entry.id);
+      const fetched = await input.parts(ids);
+      for (const id of ids) loaded.set(id, fetched.get(id) ?? []);
+    }
+    return loaded.get(document.id)!;
+  };
+  const queue = [...input.documents];
+  while (queue.length && budget > 0) {
+    let pick = 0;
+    if (queue[0]!.docs) {
+      // The docs pages that come next in reading order, before the site's other pages.
+      let best = links.get(linkKey(queue[0]!.sourceUrl ?? "") ?? "") ?? 0;
+      for (let index = 1; index < queue.length && queue[index]!.docs; index++) {
+        const count = links.get(linkKey(queue[index]!.sourceUrl ?? "") ?? "") ?? 0;
+        if (count > best) { best = count; pick = index; }
+      }
+    }
+    const [document] = queue.splice(pick, 1);
+    take(document!.title, await partsOf(document!, queue), document!.cap, document!.sourceUrl);
+  }
+  return sources;
 }
 
 export type BusinessProfileInput = {
@@ -157,11 +298,11 @@ export type BusinessProfileInput = {
 
 /**
  * The knowledge to write the profile from, by type rather than age: text
- * entries and FAQs by priority, then the website's main pages by rank, then
- * uploaded documents, then the website's other pages, then its docs. A text
- * entry goes in whole while it fits the token budget. A page or document
- * goes in up to its own cap, so each one leaves room for the next; one whose
- * first part doesn't fit what's left is skipped.
+ * entries and FAQs by priority, then pages and documents in
+ * profileReadingOrder, as selectProfileSources picks them. A text entry goes
+ * in whole while it fits the token budget. A page or document goes in up to
+ * its own cap, so each one leaves room for the next; one whose first line
+ * doesn't fit what's left is skipped.
  */
 export async function loadBusinessProfileInput(context: DomainContext, input: { businessId: string }): Promise<BusinessProfileInput | null> {
   return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
@@ -173,29 +314,16 @@ export async function loadBusinessProfileInput(context: DomainContext, input: { 
     const documents = await tx.select({ id: knowledgeDocuments.id, title: knowledgeDocuments.title, sourceType: knowledgeDocuments.sourceType, sourceUrl: knowledgeDocuments.sourceUrl }).from(knowledgeDocuments)
       .where(and(eq(knowledgeDocuments.businessId, input.businessId), eq(knowledgeDocuments.status, "indexed"), documentInScope("knowledge_documents", input.businessId, BUSINESS_KNOWLEDGE_SCOPE)))
       .orderBy(asc(knowledgeDocuments.createdAt), asc(knowledgeDocuments.id)).limit(PROFILE_MAX_DOCUMENTS);
-    const ranked = documents
-      .map((document) => ({ ...document, tier: document.sourceType === "website" ? profilePageTier({ url: document.sourceUrl, title: document.title, locale: business.defaultLocale }) : UPLOAD_TIER }))
-      .filter((document): document is typeof document & { tier: number } => document.tier !== null)
-      // A stable sort keeps the import order inside a tier, which puts the start page first.
-      .sort((left, right) => left.tier - right.tier);
-
-    const sources: BusinessProfileSource[] = [];
-    let budget = PROFILE_SOURCE_TOKENS;
-    // A source too long for what's left is skipped, and the next one may still fit.
-    const take = (title: string, parts: string[], cap?: number) => {
-      const taken = profileSource(title, parts, budget, cap);
-      if (!taken) return;
-      sources.push(taken.source);
-      budget -= taken.cost;
-    };
-    for (const snippet of snippets) take(snippet.title, [snippet.content]);
-    for (let start = 0; start < ranked.length && budget > 0; start += PROFILE_DOCUMENT_BATCH) {
-      const batch = ranked.slice(start, start + PROFILE_DOCUMENT_BATCH);
-      const chunks = await tx.select({ documentId: knowledgeChunks.documentId, content: knowledgeChunks.content }).from(knowledgeChunks)
-        .where(and(eq(knowledgeChunks.businessId, input.businessId), inArray(knowledgeChunks.documentId, batch.map((document) => document.id))))
-        .orderBy(asc(knowledgeChunks.sequence));
-      for (const document of batch) take(document.title, chunks.filter((chunk) => chunk.documentId === document.id).map((chunk) => chunk.content), profilePageTokens(document.tier));
-    }
+    const sources = await selectProfileSources({
+      snippets,
+      documents: profileReadingOrder(documents, business.defaultLocale),
+      parts: async (ids) => {
+        const chunks = await tx.select({ documentId: knowledgeChunks.documentId, content: knowledgeChunks.content }).from(knowledgeChunks)
+          .where(and(eq(knowledgeChunks.businessId, input.businessId), inArray(knowledgeChunks.documentId, ids)))
+          .orderBy(asc(knowledgeChunks.sequence));
+        return new Map(ids.map((id) => [id, chunks.filter((chunk) => chunk.documentId === id).map((chunk) => chunk.content)]));
+      },
+    });
     // The prefix and the hash fit the 64-character column.
     const fingerprint = `${PROFILE_FINGERPRINT_PREFIX}${createHash("sha256").update(JSON.stringify([PROFILE_FINGERPRINT_VERSION, business.name, business.defaultLocale, sources])).digest("hex").slice(0, 64 - PROFILE_FINGERPRINT_PREFIX.length)}`;
     return {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { countKnowledgeTokens } from "../knowledgeRanking";
-import { PROFILE_PAGE_TOKENS, PROFILE_PRICING_PAGE_TOKENS, profilePageTier, profilePageTokens, profileSource } from "./businessProfile";
+import { PROFILE_PAGE_TOKENS, PROFILE_PRICING_PAGE_TOKENS, profilePageTier, profilePageTokens, profileReadingOrder, profileSource, selectProfileSources } from "./businessProfile";
 
 describe("profileSource", () => {
   it("takes a page's parts, with what they cost", () => {
@@ -15,11 +15,24 @@ describe("profileSource", () => {
     const guide = Array.from({ length: 30 }, () => part);
     const taken = profileSource("Self-hosting", guide, 16_000, PROFILE_PAGE_TOKENS)!;
     expect(taken.cost).toBeLessThanOrEqual(PROFILE_PAGE_TOKENS);
-    expect(taken.source.text.split("\n").every((line) => line === part.trim())).toBe(true);
+    // Whole parts, then whole sentences of the next one up to the cap.
+    expect(taken.source.text.split("\n").every((line) => line === part.trim() || part.includes(line))).toBe(true);
     expect(taken.source.text.split("\n").length).toBeLessThan(guide.length);
   });
 
-  it("skips a source whose first part doesn't fit what's left, so a shorter one after it still fits", () => {
+  it("takes a long part's first lines when the whole part doesn't fit", () => {
+    const part = ["Starter is $30 a month or $288 a year.", "Pro is $100 a month or $960 a year.", "Extra minutes cost $0.20 each.".repeat(40)].join("\n");
+    const taken = profileSource("Pricing", [part], 1_000, 40)!;
+    expect(taken.source.text).toBe("Starter is $30 a month or $288 a year.\nPro is $100 a month or $960 a year.");
+  });
+
+  it("takes a long line's first sentences when the whole line doesn't fit", () => {
+    const line = `Starter is $30 a month. Pro is $100 a month. ${"Every plan answers calls day and night. ".repeat(40)}`;
+    const cap = countKnowledgeTokens("Pricing\n") + countKnowledgeTokens("Starter is $30 a month.\n") + countKnowledgeTokens("Pro is $100 a month.\n");
+    expect(profileSource("Pricing", [line], 1_000, cap)!.source.text).toBe("Starter is $30 a month.\nPro is $100 a month.");
+  });
+
+  it("skips a source whose first sentence doesn't fit what's left, so a shorter one after it still fits", () => {
     const long = ["Starter is $24 a month, with 100 minutes, one number and every integration we offer."];
     const cost = profileSource("Pricing", long, 1_000)!.cost;
     expect(profileSource("Pricing", long, cost - 1)).toBeNull();
@@ -30,5 +43,42 @@ describe("profileSource", () => {
   it("gives a pricing page more room than other pages", () => {
     expect(profilePageTokens(profilePageTier({ url: "https://acme.test/pricing", title: "", locale: "en" })!)).toBe(PROFILE_PRICING_PAGE_TOKENS);
     expect(profilePageTokens(profilePageTier({ url: "https://acme.test/features/inbox", title: "", locale: "en" })!)).toBe(PROFILE_PAGE_TOKENS);
+  });
+});
+
+describe("profileReadingOrder", () => {
+  const page = (url: string, title = "") => ({ id: url, title, sourceType: "website", sourceUrl: url });
+  const urls = (documents: Array<{ sourceUrl: string | null }>) => documents.map((document) => document.sourceUrl);
+
+  it("reads the main site's top pages, one deeper page per section, uploads, the docs, the rest of each section, then other pages", () => {
+    const order = profileReadingOrder([
+      page("https://acme.test/solutions/plumbers"), page("https://acme.test/solutions/electricians"), page("https://acme.test/solutions"),
+      page("https://docs.acme.test/billing/usage"), page("https://docs.acme.test/billing/overview"), page("https://docs.acme.test/agent/rules"),
+      page("https://acme.test/calculator"), page("https://acme.test/"), page("https://acme.test/pricing"), page("https://acme.test/about"),
+      { id: "menu", title: "Menu.pdf", sourceType: "upload", sourceUrl: null },
+    ], "en");
+    expect(urls(order)).toEqual([
+      "https://acme.test/pricing", "https://acme.test/solutions", "https://acme.test/", "https://acme.test/about",
+      "https://acme.test/solutions/plumbers",
+      null,
+      // One page per docs section in turn, its overview first.
+      "https://docs.acme.test/billing/overview", "https://docs.acme.test/agent/rules", "https://docs.acme.test/billing/usage",
+      "https://acme.test/solutions/electricians",
+      "https://acme.test/calculator",
+    ]);
+    expect(order.map((entry) => entry.cap)).toEqual([PROFILE_PRICING_PAGE_TOKENS, PROFILE_PAGE_TOKENS, PROFILE_PAGE_TOKENS, PROFILE_PAGE_TOKENS, 600, PROFILE_PAGE_TOKENS, 400, 400, 400, 600, 600]);
+  });
+});
+
+describe("selectProfileSources", () => {
+  it("reads next the docs page the text read so far links to most, such as one an overview points at", async () => {
+    const documents = [
+      { id: "home", title: "Home", sourceType: "website", sourceUrl: "https://docs.acme.test/", cap: 400, docs: true },
+      { id: "rules", title: "Rules", sourceType: "website", sourceUrl: "https://docs.acme.test/agent/rules", cap: 400, docs: true },
+      { id: "countries", title: "Countries", sourceType: "website", sourceUrl: "https://docs.acme.test/numbers/countries", cap: 400, docs: true },
+    ];
+    const text: Record<string, string[]> = { home: ["Acme answers calls. See [the countries](/numbers/countries/)."], rules: ["Write rules."], countries: ["Numbers in the United States and Canada."] };
+    const sources = await selectProfileSources({ snippets: [], documents, parts: async (ids) => new Map(ids.map((id) => [id, text[id] ?? []])) });
+    expect(sources.map((source) => source.title)).toEqual(["Home", "Countries", "Rules"]);
   });
 });
