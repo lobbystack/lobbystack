@@ -6,12 +6,8 @@ const mocks = vi.hoisted(() => ({ searchKnowledgeEvidence: vi.fn() }));
 
 vi.mock("@lobbystack/domain", async () => ({
   searchKnowledgeEvidence: mocks.searchKnowledgeEvidence,
-  // The domain's lookup, on the mocked search and the real merge.
-  searchAgentKnowledge: async (context: unknown, input: { businessId: string; query: string; agentId?: string | null; callId?: string; entries: Array<{ id: string; title: string; content: string; priority: number }> }) => {
-    const { knowledgeLookupResult, matchKnowledgeEntries } = await import("../../domain/src/knowledgeRanking");
-    const evidence = await mocks.searchKnowledgeEvidence(context, { businessId: input.businessId, query: input.query, limit: 6, agentId: input.agentId ?? null, ...(input.callId ? { callId: input.callId } : {}) }).catch(() => null);
-    return knowledgeLookupResult(evidence, matchKnowledgeEntries(input.entries, input.query));
-  },
+  searchAgentKnowledge: (await import("./knowledgeLookup.testing")).knowledgeLookupWith(mocks.searchKnowledgeEvidence),
+
   recordUnansweredQuestion: vi.fn(async () => null),
   bookForCaller: vi.fn(async () => ({ ok: true })),
   requestCancellationForCaller: vi.fn(async () => ({ ok: true, inboxItemId: "inbox_1" })),
