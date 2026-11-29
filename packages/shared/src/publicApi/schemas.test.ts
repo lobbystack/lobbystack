@@ -127,7 +127,9 @@ describe("knowledge search, unanswered questions, messages and recordings", () =
   });
 
   it("describes passages, questions, a source's text and a recording link", () => {
-    expect(apiKnowledgePassageSchema.parse({ source_id: sourceId, title: "Pricing", url: "https://example.com/pricing", content: "Starter is $49." })).toMatchObject({ url: "https://example.com/pricing" });
+    expect(apiKnowledgePassageSchema.parse({ kind: "document", source_id: sourceId, title: "Pricing", url: "https://example.com/pricing", content: "Starter is $49." })).toMatchObject({ url: "https://example.com/pricing" });
+    expect(apiKnowledgePassageSchema.parse({ kind: "entry", source_id: sourceId, title: "Do you have parking?", url: null, content: "Behind the building." })).toMatchObject({ kind: "entry", url: null });
+    expect(apiKnowledgePassageSchema.safeParse({ source_id: sourceId, title: "Pricing", url: null, content: "Starter is $49." }).success).toBe(false);
     expect(apiKnowledgeQuestionSchema.parse({ id: sourceId, question: "Do you park?", times_asked: 3, first_asked_at: "2026-11-01T10:00:00Z", last_asked_at: "2026-11-02T10:00:00Z", last_channel: "voice", last_call_id: null })).toMatchObject({ times_asked: 3 });
     expect(Object.keys(apiKnowledgeSourceDetailSchema.shape)).toEqual(expect.arrayContaining(["parent_id", "content", "content_truncated"]));
     expect(apiCallRecordingSchema.safeParse({ url: "not a url", expires_at: "2026-11-02T10:00:00Z", content_type: "audio/mpeg", file_name: "call.mp3", size_bytes: null }).success).toBe(false);
