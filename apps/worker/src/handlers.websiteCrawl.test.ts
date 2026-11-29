@@ -163,6 +163,16 @@ describe("knowledge.crawlWebsite", () => {
     expect(replaceWebsitePagesInTransaction).toHaveBeenCalledWith(expect.anything(), { businessId: job.businessId, documentId, selectedUrls: ["https://example.com/", "https://example.com/hours"] });
   });
 
+  it("drops script text a scrape left in a page before it's chunked", async () => {
+    const { job, dependencies } = crawl();
+    vi.mocked(indexCrawledWebsitePage).mockResolvedValue({ chunkCount: 1 });
+    dependencies.crawler.crawl.mockResolvedValueOnce([{ url: "https://example.com/hours", markdown: "self.__next_f.push([1,\"5:[\\\"$\\\",\\\"$L1a\\\",null,{}]\"])\n\nOpen 9 to 5.\n\n(function(a){try{document.documentElement.classList.add(localStorage.getItem(a))}catch(e){}})(\"theme\");" }] as never);
+
+    await expect(handleJob(job, dependencies)).resolves.toMatchObject({ status: "completed" });
+    expect(reuseUnchangedWebsitePage).toHaveBeenCalledWith(dependencies.domain, expect.objectContaining({ text: "Open 9 to 5." }));
+    expect((dependencies as unknown as { embeddings: { embed: ReturnType<typeof vi.fn> } }).embeddings.embed).toHaveBeenCalledWith(["Open 9 to 5."], expect.anything());
+  });
+
   it("keeps a page whose text hasn't changed without embedding it again", async () => {
     const { job, dependencies } = crawl();
     vi.mocked(reuseUnchangedWebsitePage).mockResolvedValueOnce({ chunkCount: 3 });

@@ -31,6 +31,8 @@ describe("FirecrawlProvider", () => {
     expect(fetcher).toHaveBeenCalledTimes(4);
     expect(fetcher.mock.calls[0]?.[1].method).toBe("POST");
     expect(fetcher.mock.calls[1]?.[1].method).toBe("GET");
+    // The link crawl keeps only each page's main content, as the batch scrape does.
+    expect(JSON.parse(String(fetcher.mock.calls[0]?.[1].body)).scrapeOptions).toEqual({ formats: ["markdown"], onlyMainContent: true, excludeTags: ["script", "style", "noscript", "template", "nav", "footer"] });
   });
 
   it("stops at the requested page limit", async () => {
@@ -127,7 +129,7 @@ describe("FirecrawlProvider with a sitemap", () => {
     const body = JSON.parse(String(fetcher.mock.calls[0]?.[1].body)) as { urls: string[]; formats: string[] };
     // The home page joins even though the sitemap leaves it out; the PDF, the other site and the third page past the limit don't.
     expect(body.urls).toEqual(["https://example.com/pricing", "https://example.com/", "https://example.com/about"]);
-    expect(body.formats).toEqual(["markdown"]);
+    expect(body).toMatchObject({ formats: ["markdown"], onlyMainContent: true, excludeTags: ["script", "style", "noscript", "template", "nav", "footer"] });
     expect(fetcher.mock.calls[1]?.[0]).toBe("https://api.firecrawl.dev/v2/batch/scrape/batch");
     expect(pages.map((entry) => entry.url)).toEqual(["https://example.com/pricing", "https://example.com/"]);
     expect(fetchText).not.toHaveBeenCalledWith("https://other.example/evil.xml");

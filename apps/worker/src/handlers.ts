@@ -18,6 +18,7 @@ import { applySiteLanguageInTransaction, closePassedAppointmentRequests, expireT
 import { endFailedWebsiteRefresh, queueDueWebsiteRefreshes, replaceWebsitePagesInTransaction, reuseUnchangedWebsitePage, websiteCrawlLocale } from "@lobbystack/domain";
 import { emptyRefreshCounts, loadStoredWebsitePages, recordWebsiteRefreshed, refreshAfterCheck, refreshBeforeCheck, reserveWebsiteRefreshPages, saveWebsitePageSignals, stopWebsiteRefreshesToday, type RefreshDecision, type WebsitePageCheck, type WebsitePageSignals } from "@lobbystack/domain";
 import { checkWebsitePage } from "@lobbystack/providers/crawling/pageChanges";
+import { cleanPageMarkdown } from "@lobbystack/providers/crawling/pageMarkdown";
 import type { PublicTextFetcher } from "@lobbystack/providers/crawling/publicFetch";
 import { syncBusinessOverage, PROVIDER_RETRY_WINDOW_MS, providerRetryDelayMs } from "@lobbystack/domain";
 import { advancePartnerLifecycles, claimPartnerCheckoutRequest, deferPartnerCheckoutRequest, keepPartnerTrialNumber, loadPartnerCheckoutRequest, loadPoolUsageEvent, markPartnerCheckoutCreated, markPartnerCheckoutFailed, partnerBillingKey, partnerCheckoutLeaseEndsAt, reconcilePartnerTier, settleExtraNumberCharges, settlePartnerNumberCharges } from "@lobbystack/domain";
@@ -1847,7 +1848,8 @@ async function indexWebsitePage(
   page: { url: string; title?: string; markdown?: string },
   importGuard?: { documentId: string; revision: number },
 ): Promise<{ chunkCount: number; reused: boolean }> {
-  const text = page.markdown?.trim() ?? "";
+  // Script text a scrape left in the page isn't knowledge, and it fills the business's storage.
+  const text = cleanPageMarkdown(page.markdown ?? "");
   if (!text || !page.url) return { chunkCount: 0, reused: false };
   if (importGuard) {
     const active = await withBusinessTransaction(dependencies.domain.db, { businessId, actorType: "worker" }, async (tx) => (await tx.select({ id: knowledgeDocuments.id }).from(knowledgeDocuments).where(and(eq(knowledgeDocuments.id, importGuard.documentId), eq(knowledgeDocuments.businessId, businessId), eq(knowledgeDocuments.revision, importGuard.revision), eq(knowledgeDocuments.status, "processing"))).limit(1)).length > 0);

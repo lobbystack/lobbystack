@@ -14,6 +14,7 @@ export default defineConfig({
       "@lobbystack/providers/ai/embeddingProvider": `${root}/packages/providers/src/ai/embeddingProvider.ts`,
       "@lobbystack/providers/crawling/firecrawl": `${root}/packages/providers/src/crawling/firecrawl.ts`,
       "@lobbystack/providers/crawling/pageChanges": `${root}/packages/providers/src/crawling/pageChanges.ts`,
+      "@lobbystack/providers/crawling/pageMarkdown": `${root}/packages/providers/src/crawling/pageMarkdown.ts`,
       "@lobbystack/providers/crawling/publicFetch": `${root}/packages/providers/src/crawling/publicFetch.ts`,
       "@lobbystack/providers/crawling/urlSafety": `${root}/packages/providers/src/crawling/urlSafety.ts`,
       "@lobbystack/providers/crypto/secretBox": `${root}/packages/providers/src/crypto/secretBox.ts`,

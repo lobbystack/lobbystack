@@ -36,6 +36,12 @@ const REQUEST_ATTEMPTS = 3;
 const MAX_REQUEST_WAIT_MS = 30_000;
 /** The most pages one read takes, whatever the caller asks. */
 const MAX_PAGES = 1000;
+/**
+ * Each page's main content as markdown, without its scripts, styles or
+ * site navigation. A docs site's inline scripts otherwise end up in its
+ * pages' text and fill the business's knowledge storage.
+ */
+const SCRAPE_OPTIONS = { formats: ["markdown"], onlyMainContent: true, excludeTags: ["script", "style", "noscript", "template", "nav", "footer"] };
 
 function retryAfterMs(response: Response): number | undefined {
   const header = response.headers.get("retry-after");
@@ -85,10 +91,10 @@ export class FirecrawlProvider {
       // The address the operator gave is read even when the sitemap leaves it out.
       const candidates = listed.some((page) => page.url === url.toString()) ? listed : [{ url: url.toString(), language: null }, ...listed];
       const chosen = selectWebsitePages(candidates, { locale: input.locale, limit });
-      const scraped = await this.runJob("v2/batch/scrape", { urls: chosen, formats: ["markdown"], onlyMainContent: true, ignoreInvalidURLs: true }, deadline, chosen.length, url);
+      const scraped = await this.runJob("v2/batch/scrape", { urls: chosen, ...SCRAPE_OPTIONS, ignoreInvalidURLs: true }, deadline, chosen.length, url);
       return keepLanguage(inOrder(scraped, chosen), input.locale);
     }
-    const crawled = await this.runJob("v1/crawl", { url: url.toString(), limit, scrapeOptions: { formats: ["markdown"] } }, deadline, limit, url);
+    const crawled = await this.runJob("v1/crawl", { url: url.toString(), limit, scrapeOptions: SCRAPE_OPTIONS }, deadline, limit, url);
     const inLanguage = pagesInLanguage(crawled, input.locale);
     return keepLanguage(inOrder(inLanguage, selectWebsitePages(inLanguage, { locale: input.locale, limit })), input.locale);
   }
@@ -113,7 +119,7 @@ export class FirecrawlProvider {
     const urls = input.urls.slice(0, MAX_PAGES);
     if (!urls.length) return [];
     const deadline = Date.now() + (this.config.timeoutMs ?? 5 * 60_000);
-    const scraped = await this.runJob("v2/batch/scrape", { urls, formats: ["markdown"], onlyMainContent: true, ignoreInvalidURLs: true }, deadline, urls.length, site);
+    const scraped = await this.runJob("v2/batch/scrape", { urls, ...SCRAPE_OPTIONS, ignoreInvalidURLs: true }, deadline, urls.length, site);
     return inOrder(scraped, urls.map((url) => normalizedPageUrl(url) ?? url));
   }
 
