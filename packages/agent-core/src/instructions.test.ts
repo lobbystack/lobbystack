@@ -443,10 +443,21 @@ describe("texts about the caller's appointments", () => {
     }
   });
 
-  it("has a website chat or browser call promise no texts", () => {
-    for (const channel of ["web_chat", "web_voice"] as const) {
-      expect(buildAgentInstructions(demoSnapshot, { channel })).toContain("Texts can only be set up on a phone call, so don't offer or promise a text confirmation or reminder.");
-    }
+  it("has a website chat, or a browser call to a business that can't text, promise no texts", () => {
+    const noTexts = "Texts can only be set up on a phone call, so don't offer or promise a text confirmation or reminder.";
+    expect(buildAgentInstructions(demoSnapshot, { channel: "web_chat" })).toContain(noTexts);
+    expect(buildAgentInstructions({ ...demoSnapshot, contactChannels: {} }, { channel: "web_voice" })).toContain(noTexts);
+  });
+
+  it("has a browser call offer a text confirmation behind a code, and tells GPT-Live to delegate it", () => {
+    const instructions = buildAgentInstructions(demoSnapshot, { channel: "web_voice", callId: "call" });
+    expect(instructions).toContain("call sendTextCode");
+    expect(instructions).not.toContain("Texts can only be set up on a phone call");
+    expect(buildLiveInstructions(demoSnapshot, "web_voice")).toContain("- Text confirmations:");
+    expect(buildLiveInstructions(demoSnapshot, "web_voice")).toContain("reads you the code it got, so the backend can send or check the code.");
+    expect(buildLiveInstructions(demoSnapshot, "voice")).not.toContain("so the backend can send or check the code");
+    expect(buildLiveInstructions({ ...demoSnapshot, contactChannels: {} }, "web_voice")).not.toContain("- Text confirmations:");
+    expect(buildLiveInstructions(demoSnapshot, "voice")).not.toContain("- Text confirmations:");
   });
 });
 
@@ -524,7 +535,7 @@ describe("appointment changes with a keypad PIN", () => {
 
   // A browser call has no keypad and gets no texts.
   it("leaves the keypad PIN and texts out of a browser call", () => {
-    expect(buildLiveInstructions(pinSnapshot, "web_voice", callStart)).not.toMatch(/PIN|keypad|texts/);
+    expect(buildLiveInstructions(pinSnapshot, "web_voice", callStart)).not.toMatch(/PIN|keypad|want texts/);
   });
 });
 
@@ -641,7 +652,7 @@ describe("asking for a person on a browser call or a website chat", () => {
     expect(instructions).toContain("- Messages: take a message for the team, such as a request to be called back.");
     expect(instructions).toContain("- The caller wants an appointment or to change one, or wants to leave a message or be called back.");
     expect(instructions).toContain("You are the receptionist for Maple Family Clinic, answering a voice call from a web browser.");
-    expect(instructions).not.toMatch(/phone receptionist|- Transfers:|Transferring the call|connecting them now|wants a person|texts/);
+    expect(instructions).not.toMatch(/phone receptionist|- Transfers:|Transferring the call|connecting them now|wants a person|want texts/);
   });
 
   // Business rules and instructions are written for phone calls and often say to transfer.

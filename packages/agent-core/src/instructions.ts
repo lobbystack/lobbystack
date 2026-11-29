@@ -3,7 +3,7 @@ import { countKnowledgeTokens } from "@lobbystack/domain";
 import { DateTime } from "luxon";
 
 import { businessProfile, describeClosure, describeServices, serviceFacts, upcomingClosures, weeklyHours } from "./businessFacts";
-import { agentCapabilities, calendarServices, type Conversation } from "./capabilities";
+import { agentCapabilities, calendarServices, offersWebsiteTexts, type Conversation } from "./capabilities";
 import type { AgentChannel } from "./tools";
 
 // The snapshot's rules in priority order: those for every channel, or with a
@@ -292,6 +292,9 @@ export function buildLiveInstructions(snapshot: BusinessContextSnapshot, channel
       // Only the backend saves it. On 3 of 5 staging calls, GPT-Live answered a
       // no to texts itself, so the answer was never saved. Only phone calls get texts.
       ...(phone ? ["- The caller says whether they want texts about their appointments, so the backend can save their answer."] : []),
+      // Only the backend sends and checks the code. In the voice eval, GPT-Live
+      // read back the number or code itself and sent a code in 1 run of 6.
+      ...(offersWebsiteTexts(snapshot, { channel }) ? ["- The caller wants a text confirmation, gives the number for it, answers whether it can be texted, or reads you the code it got, so the backend can send or check the code. Don't read the number or code back first."] : []),
       // Only the backend can hang up. Allowed to say goodbye before the result,
       // GPT-Live treated the goodbye as the answer: it delegated 7 times in 12
       // phone-audio API runs, and 1 time in 6 staging calls. Saying it after the

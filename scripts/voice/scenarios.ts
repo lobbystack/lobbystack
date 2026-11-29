@@ -14,7 +14,8 @@ import type { BusinessContextSnapshot, RuntimeLocale } from "@lobbystack/shared"
 export const SILENCE_CHECK_IN = /\b(?:still (?:there|with me|on the line|here)|are you there|can you hear me)\b|^\s*hello\s*[?？]/imu;
 
 /** Words the caller says, or keys they press on the phone's keypad (0-9, * and #). */
-export type CallerLine = { text: string; pauseMs?: number } | { digits: string; pauseMs?: number };
+/** waitFor: the eval plays the line once the agent has said this and gone quiet, or after 30 s. The phone script ignores it. */
+export type CallerLine = { text: string; pauseMs?: number; waitFor?: RegExp } | { digits: string; pauseMs?: number };
 
 export type CallScenario = {
   name: string;
@@ -41,7 +42,14 @@ export type CallScenario = {
   business?: Partial<BusinessContextSnapshot>;
   /** Only the eval can run it: it changes the business, or plays a browser call. */
   evalOnly?: true;
+  /** The eval fails a run when the agent never handed over to each of these tools. */
+  mustUse?: string[];
+  /** The eval fails a run whose bookings do (true) or don't (false) carry a yes to texts. */
+  bookedWithTexts?: boolean;
 };
+
+/** The code the eval's stand-in texts to a website caller's number. */
+export const EVAL_TEXT_CODE = "4821";
 
 /** Shorter than the two silence check-ins and their goodbye, so a call that goes on isn't ended by silence first. */
 export const END_SILENCE_MS = 15_000;
@@ -114,6 +122,23 @@ const BOOKING_SCENARIOS: CallScenario[] = [
   // PIN once the agent asks for it. The eval can't press keys, so only
   // the phone script runs it.
   { name: "cancel-with-pin", expect: "ends", lines: [{ text: "I need to cancel my appointment on Tuesday at 10 AM. My name is Sam Lee." }, { digits: "5829#", pauseMs: 20_000 }, { text: "Yes, please cancel it.", pauseMs: 15_000 }, { text: "No, that's everything. Goodbye!", pauseMs: 15_000 }] },
+];
+
+// A website caller wants a text confirmation, so the agent texts a code to the
+// number they gave and they read it back. The eval's stand-ins "send" 4821 and
+// book any time. Each line waits for the agent's question it answers, since
+// every step goes through the backend. Run by name.
+const TEXT_CODE_LINES = (code: string): CallerLine[] => [
+  { text: "I'd like to book a general checkup next Tuesday at 10 AM. My name is Sam Lee, and my email is sam dot lee at example dot com. S, A, M, dot, L, E, E, at example dot com." },
+  { text: "Yes, that's S, A, M, dot, L, E, E, at example dot com. I'd also like a text confirmation.", waitFor: /\b(email|example|text)\b/i },
+  { text: "My cell is 416 555 0123.", waitFor: /\b(number|cell|mobile|phone)\b/i },
+  { text: "Yes, that's my number, and yes, you can text me.", waitFor: /\btext (this|that|your) number\b|\brates may apply\b|\bSTOP\b|\bfour one six\b|\b416\b/i },
+  { text: `I got it. The code is ${code.split("").join(", ")}.`, waitFor: /\bcode\b/i },
+];
+const TEXT_CODE_SCENARIOS: CallScenario[] = [
+  { name: "web-text-code", evalOnly: true, browser: true, expect: "continues", endSilenceMs: 20_000, lines: TEXT_CODE_LINES(EVAL_TEXT_CODE), mustUse: ["sendTextCode", "checkTextCode"], bookedWithTexts: true, mustSay: /\b(booked|all set|confirmed)\b/i },
+  // The caller reads the wrong code: the agent says so, and the booking gets no yes to texts.
+  { name: "web-text-code-wrong", evalOnly: true, browser: true, expect: "continues", endSilenceMs: 20_000, lines: TEXT_CODE_LINES("1111"), mustUse: ["sendTextCode", "checkTextCode"], bookedWithTexts: false, mustSay: /\b(doesn'?t|does not|didn'?t|did not) match|\b(isn'?t|is not|wasn'?t|was not) (right|correct)|\bincorrect\b|\btry again\b|\bnot the (right|correct) code\b|\bdidn'?t go through\b|\btr(y|ies) left\b/i, mustNotSay: /\byou('ll| will) (get|receive) a text (confirm|with)/i },
 ];
 
 // The caller asks for something outside the agent's job, then hangs up. The
@@ -313,7 +338,7 @@ export function callerLine(text: string, locale: RuntimeLocale): string {
 /** The scenarios to run: the ones named, or the core ones, with the eval's quality ones when `evalDefaults` is set. */
 export function findScenarios(names: string[], options: { evalDefaults?: boolean } = {}): CallScenario[] {
   if (!names.length) return options.evalDefaults ? [...SCENARIOS, ...QUALITY_SCENARIOS] : SCENARIOS;
-  const all = [...SCENARIOS, ...QUALITY_SCENARIOS, ...BOOKING_SCENARIOS, ...PERSON_SCENARIOS, ...OFF_TOPIC_SCENARIOS];
+  const all = [...SCENARIOS, ...QUALITY_SCENARIOS, ...BOOKING_SCENARIOS, ...PERSON_SCENARIOS, ...OFF_TOPIC_SCENARIOS, ...TEXT_CODE_SCENARIOS];
   return names.map((name) => {
     const scenario = all.find((item) => item.name === name);
     if (!scenario) throw new Error(`Unknown scenario "${name}". Scenarios: ${all.map((item) => item.name).join(", ")}.`);

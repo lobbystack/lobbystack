@@ -95,7 +95,16 @@ export type AgentToolContext = {
    * when the team was asked.
    */
   liveChat?: { locale: RuntimeLocale; onTeamRequested?: () => void };
+  /**
+   * Replaces these domain calls. Only the voice eval passes any, since its
+   * tools have no database: open times, booking, and the code a website
+   * caller reads back.
+   */
+  standIns?: AgentStandIns;
 };
+
+/** The domain calls the voice eval can stand in for. */
+export type AgentStandIns = Partial<{ findOpenings: typeof findOpenings; bookForCaller: typeof bookForCaller; requestWebCallPhoneCode: typeof requestWebCallPhoneCode; verifyWebCallPhoneCode: typeof verifyWebCallPhoneCode; webCallPhoneConfirmed: typeof webCallPhoneConfirmed }>;
 
 type KnowledgeMatch = { title: string; text: string };
 
@@ -147,6 +156,7 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
   // The team reads what the agent writes for them in its own language, whatever language the caller spoke.
   const teamLanguage = runtimeLocaleName(normalizeRuntimeLocale(snapshot.teamLocale ?? snapshot.defaultLocale));
   const forTeam = `Write it in ${teamLanguage}, even when the caller spoke another language.`;
+  const standIns = context.standIns ?? {};
   // capabilities.ts decides which tools this conversation gets.
   const { tools: offeredTools, callerTextable } = agentCapabilities(snapshot, context);
   const offered = (name: ToolName) => offeredTools.includes(name);
@@ -328,7 +338,7 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
         const [hour, minute] = (preferredTime ?? "").split(":").map(Number);
         const callerPhone = callerTextable ? context.callerPhone : undefined;
         const [result, smsConsentOnFile] = await Promise.all([
-          findOpenings(domain, {
+          (standIns.findOpenings ?? findOpenings)(domain, {
             businessId,
             serviceName,
             date,
@@ -372,14 +382,14 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
         const start = startTime(input.startsAt);
         if (!start.ok) return start;
         // A yes to texts counts only for a number the caller proved is theirs by reading back its code.
-        if (textConsent === "agreed" && input.contactPhone?.trim() && !(context.callId && await webCallPhoneConfirmed(domain, { businessId, callId: context.callId, phone: input.contactPhone.trim() }).catch(() => false))) {
+        if (textConsent === "agreed" && input.contactPhone?.trim() && !(context.callId && await (standIns.webCallPhoneConfirmed ?? webCallPhoneConfirmed)(domain, { businessId, callId: context.callId, phone: input.contactPhone.trim() }).catch(() => false))) {
           return { ok: false, reason: "Not booked yet: that number isn't confirmed. Call sendTextCode with it and have the caller read back the code with checkTextCode, then book again. If they can't, book without contactPhone and textConsent, and say the confirmation comes by email." };
         }
         // A repeated request returns the booking it already made, found only
         // by the call's own number or the call itself.
         let booked: Awaited<ReturnType<typeof bookForCaller>>;
         try {
-          booked = await bookForCaller(domain, {
+          booked = await (standIns.bookForCaller ?? bookForCaller)(domain, {
             businessId,
             service: { name: input.serviceName },
             startsAt: start.startsAt,
@@ -433,9 +443,9 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
       description: "Text a 4-digit code to the number a website caller gave for a text confirmation, once they agreed to texts. Then ask them to read it to you and pass it to checkTextCode.",
       inputSchema: z.object({ phone }),
       execute: async ({ phone: number }) => {
-        const sent = await requestWebCallPhoneCode(domain, { businessId, callId, phone: number.trim() }).catch(() => null);
+        const sent = await (standIns.requestWebCallPhoneCode ?? requestWebCallPhoneCode)(domain, { businessId, callId, phone: number.trim() }).catch(() => null);
         if (!sent) return { ok: false, reason: "The code couldn't be sent. Book without contactPhone and textConsent, and say the confirmation comes by email." };
-        if (sent.ok) return { ok: true, result: `A 4-digit code is on its way to ${number.trim()}. Ask the caller to read it to you, then call checkTextCode.` };
+        if (sent.ok) return { ok: true, result: `A 4-digit code is on its way to ${number.trim()}. Don't book yet: tell the caller you've texted them a 4-digit code and ask them to read it to you. Then pass what they read to checkTextCode.` };
         const reasons: Record<typeof sent.reason, string> = {
           unknown_call: "The code couldn't be sent on this call.",
           cannot_text: "This business can't text that number.",
@@ -451,14 +461,14 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
       description: "Check the 4-digit code the caller read back against the one sendTextCode texted to their number.",
       inputSchema: z.object({ phone, code: z.string().describe("The digits the caller read, as they said them.") }),
       execute: async ({ phone: number, code }) => {
-        const checked = await verifyWebCallPhoneCode(domain, { businessId, callId, phone: number.trim(), code }).catch(() => null);
+        const checked = await (standIns.verifyWebCallPhoneCode ?? verifyWebCallPhoneCode)(domain, { businessId, callId, phone: number.trim(), code }).catch(() => null);
         if (!checked) return { ok: false, reason: "The code couldn't be checked. Book without contactPhone and textConsent." };
         if (checked.ok) return { ok: true, result: "The number is confirmed. Book with it as contactPhone and textConsent agreed." };
         const reasons: Record<typeof checked.reason, string> = {
           no_code: "No code was sent to that number on this call. Call sendTextCode first.",
           not_sent_yet: "The code is still on its way. Ask the caller to wait a moment, then try again.",
           expired: "The code expired. Send a new one with sendTextCode, or book without texts.",
-          mismatch: `That code doesn't match. ${checked.attemptsLeft ?? 0} ${checked.attemptsLeft === 1 ? "try" : "tries"} left.`,
+          mismatch: `That code doesn't match. Tell the caller, and ask them to read it again: ${checked.attemptsLeft ?? 0} ${checked.attemptsLeft === 1 ? "try" : "tries"} left.`,
           locked: "Too many wrong codes. Book without contactPhone and textConsent, and say the confirmation comes by email.",
         };
         return { ok: false, reason: reasons[checked.reason] };
