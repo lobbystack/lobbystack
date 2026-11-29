@@ -2,10 +2,37 @@ import { primaryLanguage } from "@lobbystack/shared";
 
 import type { PublicTextFetcher } from "./publicFetch";
 
-/** A page a sitemap lists, with the language its own hreflang alternate gives it. */
-export type SitemapPage = { url: string; language: string | null };
+/**
+ * A page a sitemap lists, with the language its own hreflang alternate gives
+ * it and its `<lastmod>`, as an ISO time, when the sitemap's dates can be
+ * trusted.
+ */
+export type SitemapPage = { url: string; language: string | null; lastModified: string | null };
 
-type ParsedSitemap = { sitemaps: string[]; pages: Array<{ url: string; alternates: Array<{ language: string; url: string }> }> };
+type ParsedSitemap = { sitemaps: string[]; pages: Array<{ url: string; alternates: Array<{ language: string; url: string }>; lastModified: string | null }> };
+
+// A sitemap whose dates are all within this of the time it was read writes the read time, not the pages' changes.
+const GENERATED_LASTMOD_MS = 60 * 60_000;
+
+/** A `<lastmod>` as an ISO time, or null when it isn't a date. */
+function lastModifiedOf(block: string): string | null {
+  const [value] = elements(block, "lastmod", 1);
+  if (!value) return null;
+  const time = Date.parse(decodeXml(value));
+  return Number.isFinite(time) ? new Date(time).toISOString() : null;
+}
+
+/**
+ * Drops a sitemap's `<lastmod>` dates when they don't describe the pages:
+ * every entry shares one date, or every date is about the time the sitemap
+ * was read, as a sitemap built on each request writes.
+ */
+export function trustedLastModified<T extends { lastModified: string | null }>(pages: T[], now: number = Date.now()): T[] {
+  const dated = pages.flatMap((page) => (page.lastModified ? [Date.parse(page.lastModified)] : []));
+  const oneValue = dated.length > 1 && dated.every((time) => time === dated[0]);
+  const readTime = dated.length > 0 && dated.every((time) => Math.abs(now - time) <= GENERATED_LASTMOD_MS);
+  return oneValue || readTime ? pages.map((page) => ({ ...page, lastModified: null })) : pages;
+}
 
 // A big site's sitemaps stay readable without letting one site keep the worker busy.
 const MAX_SITEMAPS = 50;
@@ -112,7 +139,7 @@ export function sitemapsFromRobots(text: string, base: URL): string[] {
 export function parseSitemap(body: string): ParsedSitemap {
   const result: ParsedSitemap = { sitemaps: [], pages: [] };
   if (!body.includes("<")) {
-    for (const line of body.split(/\r?\n/u)) if (/^https?:\/\//iu.test(line.trim())) result.pages.push({ url: line.trim(), alternates: [] });
+    for (const line of body.split(/\r?\n/u)) if (/^https?:\/\//iu.test(line.trim())) result.pages.push({ url: line.trim(), alternates: [], lastModified: null });
     return result;
   }
   for (const block of elements(body, "sitemap", MAX_ENTRIES_PER_FILE)) {
@@ -130,7 +157,7 @@ export function parseSitemap(body: string): ParsedSitemap {
       if (attribute(link.attributes, "rel")?.toLowerCase() === "alternate" && language && href) alternates.push({ language, url: href });
       if (alternates.length >= MAX_ALTERNATES_PER_PAGE) break;
     }
-    result.pages.push({ url, alternates });
+    result.pages.push({ url, alternates, lastModified: lastModifiedOf(block) });
   }
   return result;
 }
@@ -180,11 +207,11 @@ export async function discoverSitemapPages(root: URL, fetchText: PublicTextFetch
       if (!response || response.status >= 300) continue;
       const parsed = parseSitemap(response.body);
       for (const sitemap of parsed.sitemaps) if (onSite(new URL(root.origin), sitemap)) queue.push(sitemap);
-      for (const page of parsed.pages) {
+      for (const page of trustedLastModified(parsed.pages)) {
         if (pages.size >= MAX_PAGES) break;
         if (!onSite(root, page.url) || pages.has(page.url)) continue;
         const own = page.alternates.find((alternate) => alternate.language.toLowerCase() !== "x-default" && sameUrl(alternate.url, page.url));
-        pages.set(page.url, { url: page.url, language: primaryLanguage(own?.language) });
+        pages.set(page.url, { url: page.url, language: primaryLanguage(own?.language), lastModified: page.lastModified });
       }
     }
     // A sitemap the robots.txt names is the site's word; /sitemap.xml is only the fallback.

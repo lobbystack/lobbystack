@@ -121,6 +121,7 @@ export const KNOWLEDGE_EVENT_NAMES = [
   "knowledge.document_indexed",
   "knowledge.search_executed",
   "knowledge.profile_generated",
+  "knowledge.website_refreshed",
 ] as const;
 
 export const AI_EVENT_NAMES = ["$ai_generation"] as const;
@@ -562,6 +563,8 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   "knowledge.search_executed": ["businessId", "deploymentMode"],
   // The business profile AI wrote: its length in characters and tokens, and how many sources it read.
   "knowledge.profile_generated": ["businessId", "deploymentMode", "characters", "tokens", "sourceCount"],
+  // A weekly read of a website: pages it checked, left as they were by which signal, sent to the crawling provider, removed, and left for another day.
+  "knowledge.website_refreshed": ["businessId", "deploymentMode", "pagesChecked", "skippedLastmod", "skippedNotModified", "skippedFingerprint", "skippedScriptRendered", "skippedBaseline", "skippedUnreadable", "pagesScraped", "pagesRemoved", "pagesDeferred", "outOfCredits"],
   "$ai_generation": [],
   "integration.calendar_connected": [
     "businessId",

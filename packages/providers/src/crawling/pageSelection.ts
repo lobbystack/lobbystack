@@ -1,7 +1,7 @@
 import { primaryLanguage, websitePageKind, websitePageKindOrder, websitePathLanguage } from "@lobbystack/shared";
 
-/** A page a crawl could read, with the language its sitemap or `<html lang>` gives it. */
-export type CandidatePage = { url: string; language?: string | null | undefined };
+/** A page a crawl could read, with the language its sitemap or `<html lang>` gives it, and its sitemap `<lastmod>`. */
+export type CandidatePage = { url: string; language?: string | null | undefined; lastModified?: string | null | undefined };
 
 // Files that aren't web pages. A PDF would cost a credit per page of it.
 const NOT_A_PAGE = /\.(?:pdf|jpe?g|png|gif|webp|avif|svg|ico|mp[34]|mov|webm|zip|gz|xml|json|css|js|txt|docx?|xlsx?|pptx?)$/iu;
@@ -93,10 +93,15 @@ export function normalizedPageUrl(value: string): string | null {
  * by kind, up to the limit.
  */
 export function selectWebsitePages(pages: CandidatePage[], input: { locale?: string | null | undefined; limit: number }): string[] {
-  const unique = new Map<string, CandidatePage>();
+  return selectWebsiteCandidates(pages, input).map((page) => page.url);
+}
+
+/** The pages selectWebsitePages picks, each with what its sitemap said about it. */
+export function selectWebsiteCandidates<T extends CandidatePage>(pages: T[], input: { locale?: string | null | undefined; limit: number }): T[] {
+  const unique = new Map<string, T>();
   for (const page of pages) {
     const url = normalizedPageUrl(page.url);
     if (url && !NOT_A_PAGE.test(pathOf(url)) && !skipped(url) && !unique.has(url)) unique.set(url, { ...page, url });
   }
-  return rankPages(pagesInLanguage([...unique.values()], input.locale)).slice(0, Math.max(0, input.limit)).map((page) => page.url);
+  return rankPages(pagesInLanguage([...unique.values()], input.locale)).slice(0, Math.max(0, input.limit));
 }

@@ -7,8 +7,14 @@
 
 SET LOCAL lock_timeout = '5s';
 
+-- The connection reference takes no action on delete: setting it null would
+-- break services_calendar_link_check for a linked service. Disconnecting a
+-- calendar unlinks its services first (unlinkConnectionServicesInTransaction),
+-- and deleting a business removes its services in the same statement, before
+-- the reference is checked at the statement's end.
+
 ALTER TABLE public.services
-  ADD COLUMN IF NOT EXISTS calendar_connection_id uuid REFERENCES public.calendar_connections(id) ON DELETE SET NULL,
+  ADD COLUMN IF NOT EXISTS calendar_connection_id uuid REFERENCES public.calendar_connections(id),
   ADD COLUMN IF NOT EXISTS calendar_event_type_id text,
   ADD COLUMN IF NOT EXISTS sync_source varchar(16) NOT NULL DEFAULT 'manual',
   ADD COLUMN IF NOT EXISTS meeting_link boolean NOT NULL DEFAULT false,

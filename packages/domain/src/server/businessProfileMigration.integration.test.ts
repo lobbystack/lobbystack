@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 
-import { eq, sql } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { businesses, createDatabaseClient, knowledgeSnippets, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
 import { BUSINESS_SUMMARY_ENTRY_TITLES } from "@lobbystack/shared";
@@ -68,4 +68,27 @@ describe.skipIf(!client)("migration 0220 against PostgreSQL", () => {
       expect(await tx.select({ id: knowledgeSnippets.id }).from(knowledgeSnippets).where(eq(knowledgeSnippets.businessId, written))).toHaveLength(1);
     });
   });
+
+  it("leaves behind summaries that are only whitespace or a sign-up default, and reads a pt_BR language", async () => {
+    await rollbackTest(async (tx) => {
+      const ids = { blank: randomUUID(), signup: randomUUID(), olderSignup: randomUUID(), demo: randomUUID(), name: randomUUID(), portuguese: randomUUID() };
+      const operator = (id: string, name: string, summary: string, defaultLocale = "en") => ({ id, slug: id, name, timezone: "UTC", businessType: "test", defaultLocale, summary, summarySource: "operator" as const });
+      await tx.insert(businesses).values([
+        operator(ids.blank, "Blank", " \t\r\n "),
+        operator(ids.signup, "Corner Shop", "Corner Shop uses LobbyStack to answer calls.\n"),
+        operator(ids.olderSignup, "Old Shop", "Old Shop uses LobbyStack to handle calls and SMS."),
+        operator(ids.demo, "Demo Shop", "Demo Shop virtual receptionist"),
+        operator(ids.name, "Name Only", " Name Only "),
+        operator(ids.portuguese, "Clínica Bordo", "Uma clínica familiar em Lisboa.", "pt_BR"),
+      ]);
+
+      await tx.execute(sql.raw(migration));
+
+      const entries = await tx.select({ businessId: knowledgeSnippets.businessId, title: knowledgeSnippets.title, content: knowledgeSnippets.content }).from(knowledgeSnippets).where(inArray(knowledgeSnippets.businessId, Object.values(ids)));
+      expect(entries).toEqual([{ businessId: ids.portuguese, title: BUSINESS_SUMMARY_ENTRY_TITLES.pt, content: "Uma clínica familiar em Lisboa." }]);
+      // Every one of them stops being a person's summary, copied or not.
+      expect((await tx.select({ source: businesses.summarySource }).from(businesses).where(inArray(businesses.id, Object.values(ids)))).every((row) => row.source === "generated")).toBe(true);
+    });
+  });
+
 });

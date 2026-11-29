@@ -8,6 +8,7 @@ import { normalizeRuntimeLocale, type RuntimeLocale } from "@lobbystack/shared";
 import type { DomainContext } from "./context";
 import { hashContent, retryKnowledgeDocumentInTransaction, websiteHost } from "./knowledge";
 import { normalizeWebsiteSourceUrl } from "./knowledgeUrl";
+import { refreshesWebsites } from "./websiteRefresh";
 
 /** How often the worker reads each website source again. */
 export const WEBSITE_REFRESH_INTERVAL_MS = 7 * 24 * 60 * 60_000;
@@ -138,21 +139,24 @@ export function websiteRefreshDue(sourceId: string, lastReadAt: Date, now: Date)
 
 /**
  * Queues the weekly read of each of the business's website sources whose
- * slot has come: a read that finished, of a source that's on. A sampled site
- * is read as a sample again. Returns the sources it queued.
+ * slot has come: a read that finished, of a source that's on, for a business
+ * that refreshesWebsites allows. A sampled site is read as a sample again.
+ * Returns the sources it queued.
  */
 export async function queueDueWebsiteRefreshes(context: DomainContext, input: { businessId: string; now?: Date }): Promise<string[]> {
   const now = input.now ?? new Date();
+  // Weekly reads cost crawling credits, so only a business that's active and paying, or trying a plan, gets them.
+  if (!(await refreshesWebsites(context, { businessId: input.businessId }))) return [];
   return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
-    const sources = await tx.select({ id: knowledgeDocuments.id, readAt: websiteIngestionJobs.updatedAt })
+    const sources = await tx.select({ id: knowledgeDocuments.id, readAt: websiteIngestionJobs.updatedAt, pageLimit: websiteIngestionJobs.pageLimit })
       .from(websiteIngestionJobs)
       .innerJoin(knowledgeDocuments, and(eq(knowledgeDocuments.id, websiteIngestionJobs.rootDocumentId), eq(knowledgeDocuments.businessId, websiteIngestionJobs.businessId)))
       .where(and(eq(websiteIngestionJobs.businessId, input.businessId), eq(websiteIngestionJobs.status, "completed"), eq(knowledgeDocuments.sourceType, "website"), eq(knowledgeDocuments.status, "indexed"), eq(knowledgeDocuments.sourceActive, true)));
     const queued: string[] = [];
     for (const source of sources) {
       if (!websiteRefreshDue(source.id, source.readAt, now)) continue;
-      // The plan's full read as it stands now, whatever limit the last read ran with: a plan change or an onboarding sample doesn't stick.
-      if (await retryKnowledgeDocumentInTransaction(tx, { businessId: input.businessId, documentId: source.id, refresh: true })) queued.push(source.id);
+      // The source's own limit: a sample stays a sample, and only an expand reads the rest.
+      if (await retryKnowledgeDocumentInTransaction(tx, { businessId: input.businessId, documentId: source.id, refresh: true, crawlLimit: source.pageLimit ?? undefined })) queued.push(source.id);
     }
     return queued;
   });

@@ -17,7 +17,7 @@ import { runPrivacyRetentionSweep } from "./privacy";
 import { EXPIRED_UPLOAD_STATUS, deleteExpiredObjectsForBusiness, pendingUploadTarget, persistCallRecording } from "./storage";
 import { completeCall, upsertTranscript } from "./voice";
 import { chunkText, indexDocumentText } from "./knowledge";
-import { loadBusinessProfileInput, PROFILE_SOURCE_TOKENS, saveGeneratedBusinessProfile } from "./businessProfile";
+import { loadBusinessProfileInput, PROFILE_FINGERPRINT_PREFIX, PROFILE_SOURCE_TOKENS, saveGeneratedBusinessProfile } from "./businessProfile";
 import { countKnowledgeTokens } from "../knowledgeRanking";
 import { loadBusinessHoursInput, markBusinessHoursChecked, saveGeneratedBusinessHours } from "./businessHours";
 import { replaceBusinessHoursInTransaction } from "./catalog";
@@ -334,6 +334,9 @@ describe.skipIf(!testUrl)("reliability against dedicated PostgreSQL roles", () =
         { title: "Our team", text: "Dr. Lee leads the team." },
       ]);
 
+      // The fingerprint says which profile format wrote it, and fits its column.
+      expect(input!.fingerprint).toMatch(new RegExp(`^${PROFILE_FINGERPRINT_PREFIX}[0-9a-f]+$`));
+      expect(input!.fingerprint).toHaveLength(64);
       expect(await saveGeneratedBusinessProfile({ db }, { businessId, profile: "Maple Family Clinic is a family practice in Toronto.\nA checkup costs $80.", fingerprint: input!.fingerprint })).toBe(true);
       expect(await loadBusinessProfileInput({ db }, { businessId })).toMatchObject({ profileSource: "generated", currentFingerprint: input!.fingerprint });
 
@@ -615,8 +618,8 @@ describe.skipIf(!testUrl)("reliability against dedicated PostgreSQL roles", () =
   it("lists for the boot backfills only the businesses their jobs would change", async () => {
     await rollbackTest(async (tx) => {
       const embedding = Array.from({ length: 1536 }, () => 0.01);
-      // A profile written from the current knowledge has a fingerprint; migration 0220 cleared every older one.
-      const business = async (summarySource: "placeholder" | "generated" | "operator", knowledge: { snippet?: boolean; document?: "indexed" | "processing"; chunk?: { embeddingFingerprint: string | null; embeddingStatus: string; embedded: boolean } }, summaryFingerprint: string | null = summarySource === "generated" ? "written" : null) => {
+      // A profile written from the current knowledge has a fingerprint of the profile's format; migration 0220 cleared every older one.
+      const business = async (summarySource: "placeholder" | "generated" | "operator", knowledge: { snippet?: boolean; document?: "indexed" | "processing"; chunk?: { embeddingFingerprint: string | null; embeddingStatus: string; embedded: boolean } }, summaryFingerprint: string | null = summarySource === "generated" ? `${PROFILE_FINGERPRINT_PREFIX}written` : null) => {
         const businessId = randomUUID();
         await tx.insert(businesses).values({ id: businessId, slug: businessId, name: "Backfill listing", timezone: "UTC", businessType: "test", summarySource, summaryFingerprint });
         await tx.insert(agents).values({ businessId, isDefault: true, greeting: "Hi", tone: "warm", bookingPolicy: "Confirm first.", transferMode: "never" });
@@ -639,11 +642,13 @@ describe.skipIf(!testUrl)("reliability against dedicated PostgreSQL roles", () =
       const neverEmbedded = await business("generated", { document: "indexed", chunk: { embeddingFingerprint: null, embeddingStatus: "pending", embedded: false } });
       const failed = await business("generated", { document: "indexed", chunk: { ...current, embeddingStatus: "failed" } });
       const summaryOnly = await business("generated", { snippet: true }, null);
-      const all = new Set<string>([empty, withSnippet, withDocument, unindexed, generated, written, otherModel, neverEmbedded, failed, summaryOnly]);
+      // The previous release's worker saved a summary after the migration ran, with its own fingerprint.
+      const previousFormat = await business("generated", { snippet: true }, "f".repeat(64));
+      const all = new Set<string>([empty, withSnippet, withDocument, unindexed, generated, written, otherModel, neverEmbedded, failed, summaryOnly, previousFormat]);
 
       await tx.execute(sql`set local session authorization lobbystack_dispatcher`);
       const db = tx as unknown as Database;
-      expect((await listSummaryBackfillBusinesses(db)).filter((id) => all.has(id)).sort()).toEqual([withSnippet, withDocument, written, summaryOnly].sort());
+      expect((await listSummaryBackfillBusinesses(db)).filter((id) => all.has(id)).sort()).toEqual([withSnippet, withDocument, written, summaryOnly, previousFormat].sort());
       expect((await listReembedBusinesses(db, "current")).filter((id) => all.has(id)).sort()).toEqual([otherModel, neverEmbedded, failed].sort());
       await tx.execute(sql`reset session authorization`);
     });

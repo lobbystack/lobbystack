@@ -16,6 +16,9 @@ import { createWebhookSender, processWebhookDelivery, pruneApiHistory, prunePart
 import { LIVE_RECORDING_ATTEMPTS, listBusinessesWithOpenLiveCalls, listOpenLiveCalls, liveCallHasRecording, persistCallRecording, retryLiveCallRecording, type OpenLiveCall } from "@lobbystack/domain";
 import { applySiteLanguageInTransaction, closePassedAppointmentRequests, expireTeamRequest, postWebsiteImportFinishedInTransaction, postWebsiteRefreshedInTransaction, websitePageUrl, websitePageUrls } from "@lobbystack/domain";
 import { endFailedWebsiteRefresh, queueDueWebsiteRefreshes, replaceWebsitePagesInTransaction, reuseUnchangedWebsitePage, websiteCrawlLocale } from "@lobbystack/domain";
+import { emptyRefreshCounts, loadStoredWebsitePages, recordWebsiteRefreshed, refreshAfterCheck, refreshBeforeCheck, reserveWebsiteRefreshPages, saveWebsitePageSignals, stopWebsiteRefreshesToday, type RefreshDecision, type WebsitePageCheck, type WebsitePageSignals } from "@lobbystack/domain";
+import { checkWebsitePage } from "@lobbystack/providers/crawling/pageChanges";
+import type { PublicTextFetcher } from "@lobbystack/providers/crawling/publicFetch";
 import { syncBusinessOverage, PROVIDER_RETRY_WINDOW_MS, providerRetryDelayMs } from "@lobbystack/domain";
 import { advancePartnerLifecycles, claimPartnerCheckoutRequest, deferPartnerCheckoutRequest, keepPartnerTrialNumber, loadPartnerCheckoutRequest, loadPoolUsageEvent, markPartnerCheckoutCreated, markPartnerCheckoutFailed, partnerBillingKey, partnerCheckoutLeaseEndsAt, reconcilePartnerTier, settleExtraNumberCharges, settlePartnerNumberCharges } from "@lobbystack/domain";
 import { extraNumbersSubscriptionChange, loadExtraNumbersCheckoutRequest } from "@lobbystack/domain";
@@ -74,8 +77,17 @@ export type WorkerDependencies = {
   /** Sets partners' own domains up: Cloudflare for SaaS or Caddy, as partnerFeatures decides, and DNS for partners' TXT records. Without it, their jobs are skipped. */
   customDomains?: CustomDomainProviders;
   embeddings?: KnowledgeEmbeddingProvider;
-  /** Reads a website: up to limit pages, ranked by kind, in the given language or the site's own. */
-  crawler?: { crawl(input: { url: string; limit?: number; locale?: string | null }): Promise<Array<{ url: string; title?: string; markdown?: string; language?: string }>> };
+  /**
+   * Reads a website: up to limit pages, ranked by kind, in the given language or the site's own. A weekly refresh
+   * lists the pages and scrapes only the ones that changed, when the crawler can.
+   */
+  crawler?: {
+    crawl(input: { url: string; limit?: number; locale?: string | null }): Promise<Array<{ url: string; title?: string; markdown?: string; language?: string }>>;
+    listPages?(input: { url: string; limit?: number; locale?: string | null }): Promise<{ pages: Array<{ url: string; lastModified?: string | null | undefined }>; fromSitemap: boolean }>;
+    scrapePages?(input: { site: string; urls: string[] }): Promise<Array<{ url: string; title?: string; markdown?: string; language?: string }>>;
+  };
+  /** Reads a customer's page with a plain request, as the refresh checks it for changes. Without it, every refresh scrapes. */
+  pageFetcher?: PublicTextFetcher;
   /** Calendar providers by name. Without one, its connections are left unsynced. */
   calendars?: CalendarProviders;
   /** Sends Instagram direct messages. Without it, Instagram replies are marked failed. */
@@ -483,11 +495,21 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
         });
       };
       if (!await progress("crawling")) return { status: "skipped", entityId: documentId ?? websiteIngestionJobId ?? "" };
+      // The weekly read sends only new and changed pages to the crawling provider.
+      if (refresh && importGuard && websiteIngestionJobId && dependencies.crawler.listPages && dependencies.crawler.scrapePages && dependencies.pageFetcher) {
+        return await refreshWebsite(dependencies, { businessId: businessIdOrThrow(job), documentId: importGuard.documentId, revision: importGuard.revision, websiteIngestionJobId, url, ...(typeof job.payload.limit === "number" ? { limit: job.payload.limit } : {}) });
+      }
       let pages: Array<{ url: string; title?: string; markdown?: string; language?: string }>;
       try {
         const locale = await websiteCrawlLocale(dependencies.domain, { businessId: businessIdOrThrow(job) });
         pages = await dependencies.crawler.crawl({ url, locale, ...(typeof job.payload.limit === "number" ? { limit: job.payload.limit } : {}) });
       } catch (error) {
+        // An account out of credits stays out for a while: retrying would only fail again.
+        if ((error as { outOfCredits?: unknown }).outOfCredits === true) {
+          await failImport("Website crawling is out of credits.");
+          if (websiteIngestionJobId && !documentId) await updateWebsiteIngestion(dependencies.domain.db, { businessId: businessIdOrThrow(job), websiteIngestionJobId, status: "failed", error: "Website crawling is out of credits." });
+          return { status: "skipped", entityId: documentId ?? websiteIngestionJobId ?? url };
+        }
         // A rate limit or an outage at the crawling provider: try the crawl
         // again later without spending an attempt, the way checkouts wait out Polar.
         const { transient, retryAfterMs } = error as { transient?: unknown; retryAfterMs?: unknown };
@@ -556,6 +578,8 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
       } else if (websiteIngestionJobId && !documentId) {
         await updateWebsiteIngestion(dependencies.domain.db, { businessId: businessIdOrThrow(job), websiteIngestionJobId, status: "failed", error: "Website crawl returned no readable content." });
       }
+      // What each page looks like now, so its first weekly refresh can tell whether it changed.
+      if (indexedChunks > 0 && importGuard) await recordReadPageSignals(dependencies, businessIdOrThrow(job), pages.map((page) => page.url));
       return { status: "completed", entityId: `${String(job.payload.jobId ?? job.jobId)}:${indexedChunks}` };
     }
     case "knowledge.refreshWebsites": {
@@ -1661,6 +1685,157 @@ async function extractBusinessHours(dependencies: WorkerDependencies, input: { b
   }
   const saved = await saveGeneratedBusinessHours(dependencies.domain, { businessId: input.businessId, hours: extraction.result.hours, fingerprint: hoursInput.fingerprint });
   return { status: saved ? "completed" : "skipped", entityId: input.businessId };
+}
+
+/** Runs `run` over `items`, at most `limit` at a time, keeping their order in the results. */
+async function mapWithLimit<T, R>(items: readonly T[], limit: number, run: (item: T) => Promise<R>): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const index = next++;
+      results[index] = await run(items[index]!);
+    }
+  }));
+  return results;
+}
+
+// Plain reads of a site's pages run a few at a time, and give up on what's left after this long.
+const PAGE_CHECK_CONCURRENCY = 4;
+const PAGE_CHECKS_MAX_MS = 3 * 60_000;
+
+/** Reads each page a crawl just scraped with a plain request and keeps its validators and text fingerprint. Best effort. */
+async function recordReadPageSignals(dependencies: WorkerDependencies, businessId: string, urls: string[]): Promise<void> {
+  const fetcher = dependencies.pageFetcher;
+  if (!fetcher || !urls.length) return;
+  const deadline = Date.now() + PAGE_CHECKS_MAX_MS;
+  try {
+    const signals = await mapWithLimit(urls, PAGE_CHECK_CONCURRENCY, async (url): Promise<WebsitePageSignals> => {
+      if (Date.now() > deadline) return { url, scraped: true };
+      const check = await checkWebsitePage(fetcher, url).catch(() => ({ kind: "unreadable" as const }));
+      return check.kind === "page" ? { url, scraped: true, etag: check.etag, lastModified: check.lastModified, fingerprint: check.fingerprint, textLength: check.textLength } : { url, scraped: true };
+    });
+    await saveWebsitePageSignals(dependencies.domain, { businessId, pages: signals });
+  } catch (error) {
+    console.error("[knowledge] page signals failed", error instanceof Error ? error.name : "unknown");
+  }
+}
+
+/**
+ * The weekly read of a website. It lists the pages a read would take, checks
+ * each for a change with what costs nothing (the sitemap's lastmod, a
+ * conditional request, the text's fingerprint), and sends only new and
+ * changed pages to the crawling provider, within today's refresh budget.
+ * Pages gone from the site go. Anything that fails leaves the website as it
+ * was, with no bell item, and the bell hears of a refresh only when something
+ * changed.
+ */
+async function refreshWebsite(
+  dependencies: WorkerDependencies,
+  input: { businessId: string; documentId: string; revision: number; websiteIngestionJobId: string; url: string; limit?: number },
+): Promise<JobResult> {
+  const { businessId, documentId } = input;
+  const crawler = dependencies.crawler!;
+  const fetcher = dependencies.pageFetcher!;
+  const counts = emptyRefreshCounts();
+  const leaveAsItWas = async (error: string) => {
+    await endFailedWebsiteRefresh(dependencies.domain, { businessId, documentId, expectedRevision: input.revision, error });
+    await recordWebsiteRefreshed(dependencies.domain, { businessId, counts });
+    return { status: "completed", entityId: `${documentId}:refresh` } satisfies JobResult;
+  };
+  const locale = await websiteCrawlLocale(dependencies.domain, { businessId });
+  let listing: Awaited<ReturnType<NonNullable<typeof crawler.listPages>>>;
+  try {
+    listing = await crawler.listPages!({ url: input.url, locale, ...(input.limit !== undefined ? { limit: input.limit } : {}) });
+  } catch {
+    return await leaveAsItWas("We couldn't list the website's pages.");
+  }
+  const stored = await loadStoredWebsitePages(dependencies.domain, { businessId, documentId });
+  const key = (url: string) => websitePageUrl(url) ?? url;
+  const rootKey = key(input.url);
+  // Without a sitemap, the pages the last read took are the ones to check.
+  const listed = listing.fromSitemap ? listing.pages : [...listing.pages, ...[...stored.keys()].filter((url) => !listing.pages.some((page) => key(page.url) === url)).map((url) => ({ url, lastModified: null }))];
+  const candidates = listed.slice(0, Math.max(1, input.limit ?? listed.length));
+  const listedKeys = new Set(candidates.map((page) => key(page.url)));
+  const deadline = Date.now() + PAGE_CHECKS_MAX_MS;
+  const checked = await mapWithLimit(candidates, PAGE_CHECK_CONCURRENCY, async (page) => {
+    const previous = stored.get(key(page.url));
+    const early = refreshBeforeCheck(page, previous);
+    if (early) return { page, decision: early, check: null };
+    // Past the time budget, a page waits for next week as it is.
+    if (Date.now() > deadline) return { page, decision: { action: "skip", reason: "unreadable" } as RefreshDecision, check: null };
+    const check: WebsitePageCheck = await checkWebsitePage(fetcher, page.url, previous ?? {}).catch(() => ({ kind: "unreadable" as const }));
+    return { page, decision: refreshAfterCheck(previous, check, new Date()), check };
+  });
+  counts.checked = checked.length;
+  const toScrape = checked.filter((entry) => entry.decision.action === "scrape");
+  // The home page is the source itself and stays; any other page the site dropped, or that's gone, goes.
+  const gone = new Set([...checked.filter((entry) => entry.decision.action === "remove").map((entry) => key(entry.page.url)), ...(listing.fromSitemap ? [...stored.keys()].filter((url) => !listedKeys.has(url)) : [])]);
+  gone.delete(rootKey);
+
+  const granted = await reserveWebsiteRefreshPages(dependencies.domain, { pages: toScrape.length });
+  const sending = toScrape.slice(0, granted);
+  counts.deferred = toScrape.length - sending.length;
+  let scraped: Array<{ url: string; title?: string; markdown?: string; language?: string }> = [];
+  if (sending.length) {
+    try {
+      scraped = await crawler.scrapePages!({ site: input.url, urls: sending.map((entry) => entry.page.url) });
+    } catch (error) {
+      if ((error as { outOfCredits?: unknown }).outOfCredits === true) {
+        counts.outOfCredits = true;
+        await stopWebsiteRefreshesToday(dependencies.domain);
+      }
+      counts.deferred += sending.length;
+      return await leaveAsItWas((error as { outOfCredits?: unknown }).outOfCredits === true ? "Website crawling is out of credits." : "Website crawling failed.");
+    }
+  }
+
+  const changes = { updated: 0, added: 0, removed: 0 };
+  const read = new Set<string>();
+  const importGuard = { documentId, revision: input.revision };
+  for (const page of scraped) {
+    try {
+      const indexed = await indexWebsitePage(dependencies, businessId, page, importGuard);
+      if (indexed.chunkCount > 0) read.add(key(page.url));
+      if (indexed.chunkCount > 0 && !indexed.reused) {
+        if (stored.has(key(page.url))) changes.updated += 1;
+        else changes.added += 1;
+      }
+    } catch (error) {
+      // The page keeps what it had, and next week's refresh tries it again.
+      console.error(`[knowledge] ${documentId} page failed`, error instanceof Error ? error.name : "unknown");
+    }
+  }
+  counts.scraped = scraped.length;
+  for (const entry of checked) if (entry.decision.action === "skip") counts.skipped[entry.decision.reason] += 1;
+
+  // A page keeps what this refresh saw only when it's up to date: skipped as unchanged, or read again.
+  const signals: WebsitePageSignals[] = [];
+  for (const entry of checked) {
+    const url = entry.page.url;
+    const sitemapLastmod = entry.page.lastModified ?? null;
+    const fresh = entry.decision.action === "skip" ? entry.decision.reason !== "unreadable" : entry.decision.action === "scrape" && read.has(key(url));
+    if (!fresh) continue;
+    const check = entry.check;
+    signals.push({ url, sitemapLastmod, ...(entry.decision.action === "scrape" ? { scraped: true } : {}), ...(check?.kind === "page" ? { etag: check.etag, lastModified: check.lastModified, fingerprint: check.fingerprint, textLength: check.textLength } : {}) });
+  }
+
+  const kept = candidates.map((page) => page.url).filter((url) => !gone.has(key(url)));
+  await withBusinessTransaction(dependencies.domain.db, { businessId, actorType: "worker" }, async (tx) => {
+    const finished = await tx.update(knowledgeDocuments).set({ status: "indexed", processingProgress: 100, error: null, revision: input.revision + 1, updatedAt: new Date() }).where(and(eq(knowledgeDocuments.id, documentId), eq(knowledgeDocuments.businessId, businessId), eq(knowledgeDocuments.status, "processing"), eq(knowledgeDocuments.revision, input.revision))).returning({ id: knowledgeDocuments.id });
+    if (!finished.length) return;
+    // Pages left as they were stay; only the ones the site dropped go.
+    changes.removed = await replaceWebsitePagesInTransaction(tx, { businessId, documentId, selectedUrls: kept });
+    await tx.update(websiteIngestionJobs).set({ status: "completed", importedCount: kept.length, indexedCount: kept.length, errorCount: 0, lastError: null, updatedAt: new Date() }).where(and(eq(websiteIngestionJobs.id, input.websiteIngestionJobId), eq(websiteIngestionJobs.businessId, businessId), ne(websiteIngestionJobs.status, "cancelled")));
+    if (changes.updated + changes.added + changes.removed === 0) return;
+    await enqueueOutbox(tx, { topic: "snapshot.refresh", businessId, aggregateType: "website_ingestion_job", aggregateId: input.websiteIngestionJobId, dedupeKey: `website-ingestion:${input.websiteIngestionJobId}:snapshot:${input.revision}`, payload: { businessId, reason: "website_ingestion_completed" } });
+    await enqueueKnowledgeDerivedRefresh(tx, { businessId, reason: "website_ingestion_completed" });
+    await postWebsiteRefreshedInTransaction(tx, { businessId, documentId, revision: input.revision, url: input.url, ...changes });
+  });
+  counts.removed = changes.removed;
+  await saveWebsitePageSignals(dependencies.domain, { businessId, pages: signals });
+  await recordWebsiteRefreshed(dependencies.domain, { businessId, counts });
+  return { status: "completed", entityId: `${documentId}:refresh:${counts.scraped}` };
 }
 
 async function indexWebsitePage(
