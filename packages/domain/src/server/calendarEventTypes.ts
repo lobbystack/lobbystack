@@ -31,6 +31,15 @@ function slugOf(name: string): string {
  * same name, trimmed and in any case, links instead of a new one. Returns the
  * linked services, for their slots.
  */
+/**
+ * Whether a service needs the event type's fields: any of them differs, or the
+ * service is off. Fields the event type leaves out, such as a description or
+ * a price it doesn't have, aren't compared.
+ */
+export function serviceDiffers(existing: typeof services.$inferSelect, fields: Partial<typeof services.$inferSelect>): boolean {
+  return !existing.active || (Object.keys(fields) as Array<keyof typeof fields>).some((key) => existing[key] !== fields[key]);
+}
+
 export async function syncCalendarEventTypes(
   context: DomainContext,
   input: { businessId: string; connectionId: string; eventTypes: ImportedEventType[] },
@@ -61,9 +70,7 @@ export async function syncCalendarEventTypes(
       };
       const existing = own ?? sameName;
       if (existing) {
-        const differs = existing.name !== fields.name || existing.durationMinutes !== fields.durationMinutes || (fields.description !== undefined && existing.description !== fields.description)
-          || (price !== undefined && (existing.priceMinor !== price || existing.priceType !== "fixed")) || existing.meetingLink !== fields.meetingLink || existing.syncSource !== "calendar" || !existing.active || existing.calendarConnectionId !== input.connectionId;
-        if (differs) {
+        if (serviceDiffers(existing, fields)) {
           await tx.update(services).set({ ...fields, active: true, updatedAt: new Date() }).where(and(eq(services.id, existing.id), eq(services.businessId, input.businessId)));
           changed = true;
         }
