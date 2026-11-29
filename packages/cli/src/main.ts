@@ -1,5 +1,6 @@
 import { parseArgs } from "node:util";
 
+import { booleanValues } from "./args";
 import { login, logout, profiles, whoami } from "./account";
 import { createClient } from "./client";
 import { businessId, commandHelp, globalOptions, stringValue, type Command, type Group, type Io, type Options, type Values } from "./command";
@@ -87,8 +88,9 @@ export async function main(io: Io): Promise<ExitCode> {
     }
     const { command, rest } = found;
     let parsed: { values: Values; positionals: string[] };
+    const options = { ...globalOptions, ...command.options };
     try {
-      parsed = parseArgs({ args: rest, options: parseOptions({ ...globalOptions, ...command.options }), allowPositionals: true, allowNegative: true, strict: true }) as { values: Values; positionals: string[] };
+      parsed = parseArgs({ args: booleanValues(rest, options, command.options ?? {}, command.positionals), options: parseOptions(options), allowPositionals: true, allowNegative: true, strict: true }) as { values: Values; positionals: string[] };
     } catch (error) {
       throw new CliError(`${error instanceof Error ? error.message : String(error)}\nUsage: ${command.usage}`);
     }

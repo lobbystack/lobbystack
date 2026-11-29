@@ -163,6 +163,7 @@ export function operationCommand(path: string, spec: OperationSpec): Command {
     usage,
     arguments: argumentHelp,
     options,
+    positionals: names.length + args.length,
     operations: [spec.operation, ...(spec.wait ? [spec.wait.operation] : [])],
     async run(context) {
       const { values, positionals } = context;

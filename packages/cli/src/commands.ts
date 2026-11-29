@@ -106,6 +106,7 @@ const knowledgeUpload = (path: string): Command => {
   return {
     summary: "Upload a document the receptionist can answer from: PDF, Word, text, Markdown or an image, up to 10 MB.",
     usage,
+    positionals: 1,
     options: {
       title: { type: "string", placeholder: "<title>", description: "Defaults to the file's name." },
       tags: { type: "string", multiple: true, placeholder: "<tag>", description: "Repeat the flag or separate with commas." },
