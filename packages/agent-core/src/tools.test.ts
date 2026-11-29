@@ -252,6 +252,33 @@ describe("bookAppointment", () => {
   });
 
   // A website caller has no phone on record, and a meeting link comes by email.
+  // A website caller gets the confirmation by email, and by text only when they want one and agree to texts.
+  describe("a text confirmation on a website call", () => {
+    const textingSnapshot = { ...demoSnapshot, bookingMode: "instant" as const };
+    const bookOnWebsite = (channel: AgentChannel, input: Record<string, unknown>) => {
+      vi.mocked(bookForCaller).mockClear();
+      const tools = createAgentTools({ domain: { db: {} as never }, channel, snapshot: textingSnapshot });
+      return { tools, booked: (tools.bookAppointment!.execute! as (input: object, options: object) => Promise<Record<string, unknown>>)({ serviceName: "General Checkup", startsAt: "2026-10-06T10:00", contactName: "Ada", contactEmail: "ada@example.com", ...input }, { toolCallId: "1", messages: [] }) };
+    };
+
+    it("books with the number and the answer to the texting question, and says whether a text comes", async () => {
+      await expect(bookOnWebsite("web_voice", { contactPhone: "+14165550123", textConsent: "agreed" }).booked).resolves.toMatchObject({ ok: true, textConfirmation: "The caller will get a text confirming the booking at +14165550123." });
+      expect(vi.mocked(bookForCaller).mock.lastCall?.[1]).toMatchObject({ contactEmail: "ada@example.com", contactPhone: "+14165550123", smsConsent: "agreed" });
+      await expect(bookOnWebsite("web_voice", { contactPhone: "+14165550123", textConsent: "declined" }).booked).resolves.toMatchObject({ ok: true, textConfirmation: expect.stringContaining("didn't agree") });
+      expect(vi.mocked(bookForCaller).mock.lastCall?.[1]).toMatchObject({ smsConsent: "declined" });
+      // Without a number, the email is the confirmation, and no answer is saved.
+      await bookOnWebsite("web_voice", {}).booked;
+      expect(vi.mocked(bookForCaller).mock.lastCall?.[1]).not.toHaveProperty("smsConsent");
+    });
+
+    it("offers it only on a website call, for a business that sends texts", () => {
+      expect(asSchema(bookOnWebsite("web_voice", {}).tools.bookAppointment!.inputSchema).jsonSchema).toMatchObject({ properties: { textConsent: expect.anything() } });
+      expect(asSchema(bookOnWebsite("web_chat", {}).tools.bookAppointment!.inputSchema).jsonSchema).not.toMatchObject({ properties: { textConsent: expect.anything() } });
+      const noTexts = createAgentTools({ domain: { db: {} as never }, channel: "web_voice", snapshot: { ...textingSnapshot, contactChannels: { email: "frontdesk@mapleclinic.example" } } });
+      expect(asSchema(noTexts.bookAppointment!.inputSchema).jsonSchema).not.toMatchObject({ properties: { textConsent: expect.anything() } });
+    });
+  });
+
   describe("with a calendar event type", () => {
     const linkedSnapshot = { ...demoSnapshot, services: [...demoSnapshot.services, { id: "svc-demo", name: "Product demo", durationMinutes: 30, calendarLinked: true as const, meetingLink: true as const }] };
     const bookWith = (channel: AgentChannel, input: Record<string, unknown>, callerPhone?: string) => {

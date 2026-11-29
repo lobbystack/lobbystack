@@ -829,4 +829,12 @@ describe("services a calendar event type books", () => {
     }
     expect(buildAgentInstructions({ ...demoSnapshot, bookingMode: "instant" }, { channel: "voice", callerPhone: "+14165550100" })).not.toContain("On this website conversation");
   });
+
+  it("offers a website caller a text confirmation, and asks the texting question only once they want one", () => {
+    const instructions = buildAgentInstructions({ ...demoSnapshot, bookingMode: "instant" }, { channel: "web_voice" });
+    expect(instructions).toContain("After the email, offer a text confirmation too. Ask for a phone number only if the caller wants one.");
+    expect(instructions).toContain("Can Maple Family Clinic text this number with your appointment confirmation and reminder? Message and data rates may apply. Reply STOP to opt out or HELP for help.");
+    expect(buildAgentInstructions({ ...demoSnapshot, bookingMode: "instant" }, { channel: "web_chat" })).not.toContain("offer a text confirmation");
+    expect(buildAgentInstructions({ ...demoSnapshot, bookingMode: "instant", contactChannels: { email: "frontdesk@mapleclinic.example" } }, { channel: "web_voice" })).not.toContain("offer a text confirmation");
+  });
 });

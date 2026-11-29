@@ -22,13 +22,13 @@ import {
   type SmsConsentOnFile,
   type UnavailableReason,
 } from "@lobbystack/domain";
-import { isBusinessOpen, isTransferPermitted, isWrittenChannel, normalizeRuntimeLocale, runtimeLocaleName, type BusinessContextSnapshot, type RuntimeLocale } from "@lobbystack/shared";
+import { canTextNumber, isBusinessOpen, isTransferPermitted, isWrittenChannel, normalizeRuntimeLocale, runtimeLocaleName, type BusinessContextSnapshot, type RuntimeLocale } from "@lobbystack/shared";
 import { tool, type ToolSet } from "ai";
 import { DateTime } from "luxon";
 import { z } from "zod";
 
 import { serviceFacts, upcomingClosures, weeklyHours } from "./businessFacts";
-import { agentCapabilities, emailCheck, type ToolName } from "./capabilities";
+import { agentCapabilities, emailCheck, offersWebsiteTexts, type ToolName } from "./capabilities";
 
 /** Where the conversation happens. Phone calls know the caller's number. */
 export type AgentChannel = "voice" | "web_voice" | "web_chat" | "instagram" | "sms";
@@ -278,6 +278,8 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
     };
     // A website caller has no phone on record, and a meeting link comes by email, so these bookings need one.
     const onWebsite = channel === "web_voice" || channel === "web_chat";
+    // A website caller who wants a text confirmation gives a number and answers the texting question.
+    const websiteTexts = offersWebsiteTexts(snapshot, context);
     const employeeName = z.string().optional().describe("Only when the caller asked for a specific employee: that employee's name. Leave it out to book whoever is available first.");
     // The staff member a requested employee books under, or why they can't take this booking.
     const employeeFor = async (name: string | undefined, serviceName: string, day: string | undefined) => {
@@ -348,7 +350,8 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
         serviceName: z.string(),
         startsAt: z.string().describe("A startsAt value from findAvailability, or the accepted time as YYYY-MM-DDTHH:mm in the business's timezone."),
         contactName: z.string().optional().describe("The caller's name. Required to book."),
-        contactPhone: phone.optional().describe(onWebsite ? "Only when the caller gives one." : "Required when the caller's number isn't already known."),
+        contactPhone: phone.optional().describe(websiteTexts ? "Only when the caller wants a text confirmation and gave their number." : onWebsite ? "Only when the caller gives one." : "Required when the caller's number isn't already known."),
+        ...(websiteTexts ? { textConsent: z.enum(["agreed", "declined"]).optional().describe("The caller's answer to the texting question, asked once they gave a number for a text confirmation.") } : {}),
         contactEmail: z.email().optional().describe(`${confirmedEmail} Required on a website conversation and for a service with a meeting link.`),
         employeeName,
       }),
@@ -356,6 +359,7 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
         const contactPhone = input.contactPhone?.trim() || context.callerPhone;
         const contactEmail = input.contactEmail?.trim();
         const contactName = input.contactName?.trim();
+        const textConsent = websiteTexts ? (input as { textConsent?: "agreed" | "declined" }).textConsent : undefined;
         const service = serviceNamed(input.serviceName);
         if (!contactName) return { ok: false, reason: "Ask for the caller's name before booking." };
         if (!contactEmail && (onWebsite || service?.meetingLink)) return { ok: false, reason: `Not booked: ${service?.meetingLink ? "the meeting link" : "the confirmation"} comes by email. Ask for the caller's email, ${emailCheck(voice)}, and book once they confirm it.` };
@@ -380,6 +384,7 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
             ...(context.callerPhone ? { callerPhone: context.callerPhone } : {}),
             ...(context.callId ? { callId: context.callId } : {}),
             ...(employee.staffId ? { preferredStaffId: employee.staffId } : {}),
+            ...(textConsent && contactPhone ? { smsConsent: textConsent } : {}),
           });
         } catch {
           return { ok: false, reason: "The booking could not be completed." };
@@ -387,6 +392,10 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
         if (!booked.ok) return { ok: false, reason: booked.reason === "unknown_service" ? UNKNOWN_SERVICE : UNAVAILABLE_TOOL_MESSAGES[booked.reason] };
         // The calendar emails its own confirmation and link to the caller's address.
         if (contactEmail && service?.calendarLinked) booked = { ...booked, emailConfirmation: `The calendar emails the confirmation${service.meetingLink ? " and the meeting link" : ""} to ${contactEmail}.` } as typeof booked;
+        if (websiteTexts && contactPhone) {
+          const texts = textConsent === "agreed" && canTextNumber(snapshot.contactChannels?.smsNumber, contactPhone);
+          return { ...booked, textConfirmation: texts ? `The caller will get a text confirming the booking at ${contactPhone}.` : textConsent === "agreed" ? "This business can't text that number, so say the confirmation comes by email only." : "No text goes out for this booking: the caller didn't agree to texts." };
+        }
         // An answer about texts on this call covers only the number calling.
         return callerTextable && contactPhone !== context.callerPhone
           ? { ...booked, textConfirmation: "This booking is under another number than the one calling. The caller's answer about texts doesn't cover it, so don't say texts will come for it." }

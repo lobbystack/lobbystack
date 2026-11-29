@@ -163,6 +163,15 @@ export function emailCheck(voice: boolean): string {
 // A website caller has no phone on record, and Cal.com or Calendly emails its
 // own confirmation, so a website booking needs the caller's email.
 const websiteBookingGuidance = (voice: boolean) => `On this website conversation, a booking needs the caller's email, not a phone number: the confirmation comes by email. Ask for it in the same reply as the time you offer, ${emailCheck(voice)}, then pass it as contactEmail.`;
+// A website caller can also get the confirmation by text, if they want one:
+// then the agent takes their mobile number and asks the same texting question
+// a phone call does. The booking saves the answer on the contact.
+const websiteTextGuidance = (businessName: string) => `After the email, offer a text confirmation too. Ask for a phone number only if the caller wants one. Then ask, in the language of the call: "Can ${businessName} text this number with your appointment confirmation and reminder? Message and data rates may apply. Reply STOP to opt out or HELP for help." Pass the number as contactPhone and their answer as textConsent. A no to texts isn't a no to the appointment.`;
+
+/** Whether a website caller can ask for a text confirmation: on a website call that books, for a business that sends texts. */
+export function offersWebsiteTexts(snapshot: BusinessContextSnapshot, conversation: Pick<Conversation, "channel" | "intakeOnly" | "testChat">): boolean {
+  return conversation.channel === "web_voice" && !conversation.intakeOnly && !conversation.testChat && normalizeBookingMode(snapshot.bookingMode) === "instant" && Boolean(snapshot.contactChannels?.smsNumber);
+}
 
 /** The services a calendar event type books, which the calendar staffs, and the ones whose meeting link it emails. */
 export function calendarServices(snapshot: BusinessContextSnapshot): { linked: string[]; meetingLink: string[] } {
@@ -253,6 +262,7 @@ export function agentCapabilities(snapshot: BusinessContextSnapshot, conversatio
       employeeGuidance(snapshot, booking),
       calendarGuidance(snapshot, booking, channel === "web_voice" || channel === "web_chat", voice),
       booking === "instant" && !testChat && !intakeOnly && (channel === "web_voice" || channel === "web_chat") ? websiteBookingGuidance(voice) : "",
+      offersWebsiteTexts(snapshot, conversation) ? websiteTextGuidance(snapshot.displayName) : "",
       // A phone call can come from another number than the booking's, and
       // callers must not hang up thinking it's done.
       !offered.requestAppointmentCancellation
