@@ -2,7 +2,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 import { primaryLanguage } from "@lobbystack/shared";
 
-import { normalizedPageUrl, pagesInLanguage, selectWebsitePages } from "./pageSelection";
+import { normalizedPageUrl, pagesInLanguage, selectWebsiteCandidates, selectWebsitePages, type CandidatePage } from "./pageSelection";
 import { createPublicTextFetcher, type PublicTextFetcher } from "./publicFetch";
 import { discoverSitemapPages } from "./sitemap";
 import { assertPublicHttpUrl } from "./urlSafety";
@@ -18,12 +18,18 @@ type JobResponse = { success?: boolean; id?: string; status?: string; next?: str
  */
 export class CrawlRequestError extends Error {
   readonly transient: boolean;
+  /** The crawling account has no credits left (402): nothing gets better by trying again soon. */
+  readonly outOfCredits: boolean;
   constructor(readonly status: number, readonly retryAfterMs?: number) {
     super(`Website crawl failed with status ${status}.`);
     this.name = "CrawlRequestError";
     this.transient = status === 429 || status >= 500;
+    this.outOfCredits = status === 402;
   }
 }
+
+/** The pages a website lists, ranked and in the business's language, as a weekly refresh checks them. */
+export type ListedWebsitePages = { pages: CandidatePage[]; fromSitemap: boolean };
 
 // A few quick tries ride out a short rate limit without restarting the crawl.
 const REQUEST_ATTEMPTS = 3;
@@ -85,6 +91,30 @@ export class FirecrawlProvider {
     const crawled = await this.runJob("v1/crawl", { url: url.toString(), limit, scrapeOptions: { formats: ["markdown"] } }, deadline, limit, url);
     const inLanguage = pagesInLanguage(crawled, input.locale);
     return keepLanguage(inOrder(inLanguage, selectWebsitePages(inLanguage, { locale: input.locale, limit })), input.locale);
+  }
+
+  /**
+   * The pages of the site at `url` a read would take, ranked, without
+   * scraping any: from its sitemaps, or only the address itself when it has
+   * none. Costs no crawling credits.
+   */
+  async listPages(input: { url: string; limit?: number; locale?: string | null }): Promise<ListedWebsitePages> {
+    const url = await assertPublicHttpUrl(input.url);
+    const limit = Math.max(1, Math.min(MAX_PAGES, Math.floor(input.limit ?? 50)));
+    const listed = await discoverSitemapPages(url, this.fetchText).catch(() => []);
+    if (!listed.length) return { pages: [{ url: url.toString(), language: null, lastModified: null }], fromSitemap: false };
+    const candidates = listed.some((page) => page.url === url.toString()) ? listed : [{ url: url.toString(), language: null, lastModified: null }, ...listed];
+    return { pages: selectWebsiteCandidates(candidates, { locale: input.locale, limit }), fromSitemap: true };
+  }
+
+  /** Scrapes exactly these pages of the site at `site` in one batch, in their order. Each costs a crawling credit. */
+  async scrapePages(input: { site: string; urls: string[] }): Promise<CrawlPage[]> {
+    const site = await assertPublicHttpUrl(input.site);
+    const urls = input.urls.slice(0, MAX_PAGES);
+    if (!urls.length) return [];
+    const deadline = Date.now() + (this.config.timeoutMs ?? 5 * 60_000);
+    const scraped = await this.runJob("v2/batch/scrape", { urls, formats: ["markdown"], onlyMainContent: true, ignoreInvalidURLs: true }, deadline, urls.length, site);
+    return inOrder(scraped, urls.map((url) => normalizedPageUrl(url) ?? url));
   }
 
   /** Starts a Firecrawl job, waits for it, and collects its pages across result pages. */

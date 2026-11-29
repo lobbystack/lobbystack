@@ -53,6 +53,8 @@ The [voice runtime guide](https://github.com/lobbystack/lobbystack/blob/main/doc
 
 Set `FIRECRAWL_API_KEY` on the `worker` service. Without it, website import fails.
 
+The worker reads each imported website again once a week and sends only new and changed pages to Firecrawl. `WEBSITE_REFRESH_DAILY_PAGE_CAP` limits how many pages those weekly reads send per day, across all workspaces. It defaults to 500, and `0` turns weekly reads off. Imports don't count toward it.
+
 #### Connect Google Calendar (optional)
 
 In Google Cloud, enable the Google Calendar API and create an OAuth client for a web application. Add `https://your_admin_domain/api/calendar/google/callback` as an authorized redirect URI. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on the `admin` service. The template fills in `GOOGLE_REDIRECT_URI`, and the worker reads all three from the admin.

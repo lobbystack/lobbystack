@@ -160,3 +160,39 @@ describe("FirecrawlProvider with a sitemap", () => {
   });
 });
 
+describe("refresh reads", () => {
+  const sitemap = (files: Record<string, string>) => async (url: string) => (files[url] ? { url, status: 200, contentType: "application/xml", body: files[url]! } : null);
+
+  it("lists a site's ranked pages with their lastmod, without scraping any", async () => {
+    const fetcher = responses();
+    const listing = await new FirecrawlProvider({ apiKey: "test-key", fetchText: sitemap({ "https://example.com/sitemap.xml": "<urlset><url><loc>https://example.com/blog/post</loc><lastmod>2026-09-01</lastmod></url><url><loc>https://example.com/pricing</loc><lastmod>2026-10-01</lastmod></url></urlset>" }) }).listPages({ url: "https://example.com", limit: 2, locale: "en" });
+    expect(listing).toEqual({ fromSitemap: true, pages: [{ url: "https://example.com/pricing", language: null, lastModified: "2026-10-01T00:00:00.000Z" }, { url: "https://example.com/", language: null, lastModified: null }] });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("lists only the address of a site without a sitemap", async () => {
+    expect(await provider().listPages({ url: "https://example.com" })).toEqual({ fromSitemap: false, pages: [{ url: "https://example.com/", language: null, lastModified: null }] });
+  });
+
+  it("scrapes exactly the pages it's given, in their order", async () => {
+    const fetcher = responses({ id: "job" }, { status: "completed", data: [page("https://example.com/b"), page("https://example.com/a")] });
+    expect((await provider().scrapePages({ site: "https://example.com", urls: ["https://example.com/a", "https://example.com/b"] })).map((scraped) => scraped.url)).toEqual(["https://example.com/a", "https://example.com/b"]);
+    expect(JSON.parse(String(fetcher.mock.calls[0]?.[1].body))).toMatchObject({ urls: ["https://example.com/a", "https://example.com/b"] });
+    expect(String(fetcher.mock.calls[0]?.[0])).toBe("https://api.firecrawl.dev/v2/batch/scrape");
+  });
+
+  it("asks for nothing when there's nothing to scrape", async () => {
+    const fetcher = responses();
+    expect(await provider().scrapePages({ site: "https://example.com", urls: [] })).toEqual([]);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("gives up at once when the account is out of credits", async () => {
+    const fetcher = vi.fn(async () => new Response(JSON.stringify({ error: "Insufficient credits" }), { status: 402 }));
+    vi.stubGlobal("fetch", fetcher);
+    await expect(provider().scrapePages({ site: "https://example.com", urls: ["https://example.com/a"] })).rejects.toMatchObject({ status: 402, outOfCredits: true, transient: false });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+});
+
+

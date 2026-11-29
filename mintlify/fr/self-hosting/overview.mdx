@@ -53,6 +53,8 @@ Le [guide du runtime vocal](https://github.com/lobbystack/lobbystack/blob/main/d
 
 Définissez `FIRECRAWL_API_KEY` sur le service `worker`. Sans elle, l'import de sites Web échoue.
 
+Le worker relit chaque site importé une fois par semaine et n'envoie à Firecrawl que les pages nouvelles ou modifiées. `WEBSITE_REFRESH_DAILY_PAGE_CAP` limite le nombre de pages que ces relectures envoient par jour, tous espaces de travail confondus. La valeur par défaut est 500, et `0` désactive les relectures. Les imports n'en font pas partie.
+
 #### Connectez Google Calendar (facultatif)
 
 Dans Google Cloud, activez l'API Google Calendar et créez un client OAuth pour une application Web. Ajoutez `https://votre_domaine_admin/api/calendar/google/callback` comme URI de redirection autorisée. Définissez `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` sur le service `admin`. Le modèle remplit `GOOGLE_REDIRECT_URI`, et le worker lit les trois valeurs depuis l'admin.

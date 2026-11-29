@@ -4,6 +4,8 @@ export * from "./calcom/calendar";
 export * from "./calendly/calendar";
 export * from "./crypto/secretBox";
 export * from "./crawling/firecrawl";
+export * from "./crawling/pageChanges";
+export { createPublicTextFetcher, type ConditionalHeaders, type PublicResource, type PublicTextFetcher } from "./crawling/publicFetch";
 export * from "./crawling/urlSafety";
 export * from "./customHostnames/customHostnames";
 export * from "./email/smtp";

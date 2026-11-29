@@ -149,13 +149,14 @@ describe.skipIf(!testUrl)("the weekly website refresh", () => {
     });
   });
 
-  it("reads at the business's current plan limit, not the one its last read ran with", async () => {
+  it("reads at the source's own limit, cut to the plan's when the plan shrank, so a sample stays a sample", async () => {
     await rollbackTest(async (tx) => {
-      const { context, businessId, website } = await seed(tx, "free_cloud");
+      const { context, businessId, website } = await seed(tx);
       const now = new Date();
-      // Read at Starter's 320 pages, or as onboarding's sample, before the business moved to Free.
+      // Read at Pro's 500 pages before the business moved to Starter, or as onboarding's sample.
       const earlier = await website("https://harbor.example/", new Date(now.getTime() - WEBSITE_REFRESH_INTERVAL_MS - 60_000));
       const sampled = await website("https://shop.harbor.example/", new Date(now.getTime() - WEBSITE_REFRESH_INTERVAL_MS - 60_000));
+      await tx.update(websiteIngestionJobs).set({ pageLimit: 500 }).where(eq(websiteIngestionJobs.rootDocumentId, earlier.id));
       await tx.update(websiteIngestionJobs).set({ pageLimit: ONBOARDING_CRAWL_PAGE_LIMIT }).where(eq(websiteIngestionJobs.rootDocumentId, sampled.id));
       for (const id of [earlier.id, sampled.id]) await tx.update(knowledgeDocuments).set({ status: "indexed" }).where(eq(knowledgeDocuments.id, id));
 
@@ -164,8 +165,20 @@ describe.skipIf(!testUrl)("the weekly website refresh", () => {
       await as(tx, null);
       expect(queued.sort()).toEqual([earlier.id, sampled.id].sort());
       const jobs = await tx.select({ id: outboxMessages.aggregateId, payload: outboxMessages.payload }).from(outboxMessages).where(and(eq(outboxMessages.businessId, businessId), eq(outboxMessages.topic, "knowledge.crawlWebsite")));
-      const free = fullCrawlPageLimit(getKnowledgeStorageLimitBytes("free_cloud"));
-      expect(Object.fromEntries(jobs.map((job) => [job.id, job.payload.limit]))).toEqual({ [earlier.id]: free, [sampled.id]: free });
+      const starter = fullCrawlPageLimit(getKnowledgeStorageLimitBytes("starter"));
+      expect(Object.fromEntries(jobs.map((job) => [job.id, job.payload.limit]))).toEqual({ [earlier.id]: starter, [sampled.id]: ONBOARDING_CRAWL_PAGE_LIMIT });
+    });
+  });
+
+  it("leaves the websites of a business on Free as they are", async () => {
+    await rollbackTest(async (tx) => {
+      const { context, businessId, website } = await seed(tx, "free_cloud");
+      const now = new Date();
+      const stale = await website("https://harbor.example/", new Date(now.getTime() - WEBSITE_REFRESH_INTERVAL_MS - 60_000));
+      await tx.update(knowledgeDocuments).set({ status: "indexed" }).where(eq(knowledgeDocuments.id, stale.id));
+      await as(tx, "lobbystack_worker");
+      await expect(queueDueWebsiteRefreshes(context, { businessId, now })).resolves.toEqual([]);
+      await as(tx, null);
     });
   });
 });

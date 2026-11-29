@@ -5,6 +5,7 @@ import { brandChangesChannel, encodeBrandChange, listenForBrandChanges, recordPa
 import { createQueue, createRedisConnection, createWorkerOptions, enqueueJob, isKnownJobType, jobQueues, type JobEnvelope, type JobQueue } from "@lobbystack/jobs";
 import { createEmbeddingProvider } from "@lobbystack/providers/ai/embeddingProvider";
 import { FirecrawlProvider } from "@lobbystack/providers/crawling/firecrawl";
+import { createPublicTextFetcher } from "@lobbystack/providers/crawling/publicFetch";
 import { createCustomHostnameProvider, systemTxtLookup } from "@lobbystack/providers/customHostnames/customHostnames";
 import { SmtpEmailProvider } from "@lobbystack/providers/email/smtp";
 import { CalcomCalendarProvider, calcomCalendarConfigFromEnv, calcomCalendarConfigProblem } from "@lobbystack/providers/calcom/calendar";
@@ -178,6 +179,8 @@ async function main(): Promise<void> {
     ...(calendars ? { calendars } : {}),
     ...(instagram ? { instagram } : {}),
     ...(crawler ? { crawler } : {}),
+    // Plain reads of customers' pages, so a weekly refresh scrapes only what changed. Off with the sitemaps, as for the e2e's fake sites.
+    ...(crawler && process.env.WEBSITE_SITEMAPS !== "off" ? { pageFetcher: createPublicTextFetcher({ maxBytes: 2 * 1024 * 1024 }) } : {}),
     ...(productAnalytics ? { productAnalytics } : {}),
     ...(callSummarizer ? { callSummarizer } : {}),
     ...(businessProfileWriter ? { businessProfileWriter } : {}),
