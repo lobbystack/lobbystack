@@ -241,6 +241,21 @@ describe("one command per endpoint", () => {
     expect((await runCli(["onboarding", "skip", "--help"])).out).toContain("none sends an empty list");
   });
 
+  it("explains yes-or-no flags as flags, not as the API's true and false", async () => {
+    const update = (await runCli(["services", "update", "--help"])).out;
+    expect(update).toMatch(/--active\s+--no-active \(or --active false\) stops new bookings for it without deleting it\.\n/);
+    expect(update).not.toContain("false stops");
+    expect((await runCli(["services", "add", "--help"])).out).toMatch(/--active\s+On by default\. --no-active \(or --active false\) turns it off\.\n/);
+    expect((await runCli(["knowledge", "source-update", "--help"])).out).toMatch(/--active\s+Required\. --no-active \(or --active false\) stops/);
+    expect((await runCli(["onboarding", "complete", "--help"])).out).toMatch(/--skip-number\s+Finishes a paid plan's onboarding without a phone number\.\n/);
+    expect((await runCli(["alerts", "set", "--help"])).out).toMatch(/--sms-enabled\s+Texts can be turned on only while sms\.available is true\. --no-sms-enabled \(or --sms-enabled false\) turns it off\.\n/);
+    expect((await runCli(["alerts", "set", "--help"])).out).toMatch(/--email-enabled\s+--no-email-enabled \(or --email-enabled false\) means no alert emails at all/);
+    expect((await runCli(["appointments", "book", "--help"])).out).toMatch(/--sms-consent\s+Pass it only if the customer agreed/);
+    const list = (await runCli(["services", "list", "--help"])).out;
+    expect(list).toMatch(/--include-inactive\s+Also lists services that are turned off\.\n/);
+    expect((await runCli(["payments", "stripe", "--help"])).out).toMatch(/--refresh\s+Asks Stripe for the account first\.\n/);
+  });
+
   it("explains missing or extra arguments, and shows what a removal did", async () => {
     expect(await runCli(["rules", "update"])).toMatchObject({ code: exitCodes.invalid, err: expect.stringContaining("Missing <rule_id>.") });
     expect(await runCli(["rules", "remove", ruleId, "extra"])).toMatchObject({ code: exitCodes.invalid, err: expect.stringContaining("Too many arguments: extra") });
