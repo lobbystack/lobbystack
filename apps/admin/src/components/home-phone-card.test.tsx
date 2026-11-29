@@ -73,6 +73,13 @@ describe("phone card on Home", () => {
     expect(row.firstElementChild).toBe(group);
     expect(row.lastElementChild!.contains(testCall)).toBe(true);
     expect(row.parentElement!.children).toHaveLength(1);
+    // In a narrow card, as on a phone, the Test call goes under the number and who answers first; from 28rem the row holds them all.
+    expect(row.parentElement!.className).toContain("@container/phone-line");
+    expect(row.className.split(" ")).toEqual(expect.arrayContaining(["flex-col", "items-start", "@md/phone-line:flex-row", "@md/phone-line:justify-between"]));
+    expect(row.className).not.toMatch(/\babsolute\b/);
+    // A label longer than the card truncates instead of running past it.
+    expect(chip.className).toContain("max-w-full");
+    expect(chip.querySelector(".truncate")!.textContent).toBe(en.home.phone.answersFirst.agent);
     testCall.click();
     expect(opened).toEqual([{ agentId: "agent-front" }]);
     // The heading sits over the card, as a section heading. The card starts with the number, then a divider and the results.

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
 import { appointments, calls, contacts, conversations, services, staff } from "@lobbystack/db";
@@ -96,6 +96,30 @@ test("Home's phone card shows the number, waits for the first call, says who ans
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
+
+    // On a phone the Test call goes under the number and who answers first, and nothing runs past the card; on a wide screen they share one row.
+    const row = card.locator("[data-slot='phone-number-row']");
+    type Box = { x: number; y: number; width: number; height: number };
+    const boxOf = async (locator: Locator): Promise<Box> => (await locator.boundingBox())!;
+    const boxes = async () => ({
+      cardBox: await boxOf(card),
+      number: await boxOf(row.locator("[data-slot='phone-number'] p").first()),
+      chip: await boxOf(row.getByRole("button", { name: dashboardCopy.home.phone.answersFirst.agent, exact: true })),
+      call: await boxOf(row.getByRole("button", { name: commonCopy.testCall.trigger, exact: true })),
+    });
+    const apart = (a: Box, b: Box) => a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      const { cardBox, number, chip, call } = await boxes();
+      expect([apart(number, call), apart(chip, call), apart(number, chip)]).toEqual([true, true, true]);
+      for (const box of [number, chip, call]) expect(box.x + box.width).toBeLessThanOrEqual(cardBox.x + cardBox.width);
+      expect(call.y).toBeGreaterThanOrEqual(chip.y + chip.height);
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const { number, chip, call } = await boxes();
+    expect(Math.abs(number.y + number.height / 2 - (call.y + call.height / 2))).toBeLessThan(8);
+    expect(chip.x).toBeGreaterThan(number.x + number.width);
+    expect(call.x).toBeGreaterThan(chip.x + chip.width);
 
     // A first call to the number turns the status live.
     await database.db.insert(calls).values({ businessId, providerCallId: randomUUID(), transport: "voice", status: "completed", startedAt: new Date(Date.now() - 60_000), endedAt: new Date() });
