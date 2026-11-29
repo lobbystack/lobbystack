@@ -1219,7 +1219,7 @@ export class LiveCallController {
       this.unheardResults.length ? `Results of earlier requests the caller hasn't heard, because they asked something else first. Include them if they still matter:\n${this.unheardResults.map((result) => `- ${result}`).join("\n")}` : "",
       // Each request runs on its own, so each unanswered one used to end with
       // a new message offer, which GPT-Live read aloud.
-      "The voice model handed you the caller's most recent request. Handle that request; earlier requests are already answered. Return the relevant facts, the request's current status, and the next step. When the conversation above already has an offer to take a message, the next step isn't another one, unless the caller asks to leave a message.",
+      "The voice model handed you the caller's most recent request. Handle that request; earlier requests are already answered. Return the relevant facts, the request's current status, and the next step. When the conversation above already has an offer to take a message, the next step isn't another one, unless the caller asks to leave a message or to reach the team.",
       `The caller is speaking ${language}. Write your answer in ${language}, whatever language the knowledge passages and business facts are in. If the caller asked to switch to another language, use that one.`,
     ].filter(Boolean).join("\n\n");
   }

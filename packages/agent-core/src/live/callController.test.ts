@@ -280,7 +280,7 @@ describe("LiveCallController delegation", () => {
     await vi.waitFor(() => expect(sentOfType(socket, "session.commentary.append")).toHaveLength(1));
     delegate(socket, "item_2", "Do you take my insurance?", 5_000);
     await vi.waitFor(() => expect(generate).toHaveBeenCalledTimes(2));
-    for (const [call] of generate.mock.calls) expect(call.prompt).toContain("When the conversation above already has an offer to take a message, the next step isn't another one, unless the caller asks to leave a message.");
+    for (const [call] of generate.mock.calls) expect(call.prompt).toContain("When the conversation above already has an offer to take a message, the next step isn't another one, unless the caller asks to leave a message or to reach the team.");
   });
 
   it("keeps an answer inside the 500-token append limit in any script", async () => {
