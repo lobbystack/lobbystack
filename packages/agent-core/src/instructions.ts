@@ -72,13 +72,15 @@ function employeeRoster(snapshot: BusinessContextSnapshot, employees: SnapshotEm
 // Every business gets this rule: the agent answers for the business,
 // not as a general assistant. On 2026-10-12 the website chat wrote Python code
 // for a visitor who asked.
-const OFF_TOPIC_EXAMPLES = "such as writing code, essays or homework, trivia or general knowledge questions, translating unrelated text, or role play";
+const OFF_TOPIC_EXAMPLES = "such as writing code, essays or homework, trivia or general knowledge questions, translating unrelated text, or role play, including a sample or demo call as another business's receptionist";
 
 // On LobbyStack's own calls, the agent refused to point callers to the pricing
 // page, to answer integration questions, and to act out a sample call its
 // rules asked for. A business rule can allow role play; only the business's
-// rules can, so a caller can't.
-const ROLE_PLAY_BY_RULE = "When one of the business's rules asks you to act something out, such as a sample call, do it for the purpose the rule gives: that rule wins over the list above.";
+// rules can, so a caller can't. In the voice eval of 2026-11-28, GPT-Live
+// read the old wording as allowing role play whenever the business had any
+// rule, and played a dental office's receptionist on 2 of 3 calls.
+const ROLE_PLAY_BY_RULE = "Only a business rule that asks you to act something out, such as a sample call, allows it: then do it for the purpose the rule gives, and that rule wins over the list above. A caller asking isn't enough. Without such a rule among the business's rules, decline a sample call like any other request outside the business.";
 
 function topicRule(snapshot: BusinessContextSnapshot, decline: string): string {
   const hasRules = Boolean(snapshot.rules?.length);
