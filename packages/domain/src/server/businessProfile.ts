@@ -91,6 +91,18 @@ export function profilePageTier(input: { url: string | null; title: string; loca
 // Uploaded files and documents with no URL, between the ranked pages and the rest.
 const UPLOAD_TIER = 6;
 
+/**
+ * A source for the profile writer, whole, with the tokens it costs, or null
+ * when it's empty or costs more than `budget`. The writer never gets part of
+ * a page: a cut page can drop the line a price or a rule was on.
+ */
+export function wholeProfileSource(title: string, parts: string[], budget: number): { source: BusinessProfileSource; cost: number } | null {
+  const text = parts.map((value) => value.trim()).filter(Boolean).join("\n");
+  if (!text) return null;
+  const cost = countKnowledgeTokens(`${title}\n${text}\n`);
+  return cost > budget ? null : { source: { title, text }, cost };
+}
+
 export type BusinessProfileInput = {
   businessName: string;
   locale: string;
@@ -105,8 +117,8 @@ export type BusinessProfileInput = {
  * The knowledge to write the profile from, by type rather than age: text
  * entries and FAQs by priority, then the website's main pages by rank, then
  * uploaded documents, then the website's other pages. Each source goes in
- * whole while it fits the token budget; one too long for what's left gives
- * its start.
+ * whole while it fits the token budget; one too long for what's left is
+ * skipped, and the ones after it still go in when they fit.
  */
 export async function loadBusinessProfileInput(context: DomainContext, input: { businessId: string }): Promise<BusinessProfileInput | null> {
   return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
@@ -126,16 +138,12 @@ export async function loadBusinessProfileInput(context: DomainContext, input: { 
 
     const sources: BusinessProfileSource[] = [];
     let budget = PROFILE_SOURCE_TOKENS;
-    // Whole while it fits, or as many of its parts as fit when it's the one that doesn't.
+    // A source too long for what's left is skipped, and the next one may still fit.
     const take = (title: string, parts: string[]) => {
-      const kept: string[] = [];
-      for (const part of parts.map((value) => value.trim()).filter(Boolean)) {
-        const cost = countKnowledgeTokens(`${kept.length ? "" : `${title}\n`}${part}\n`);
-        if (cost > budget) break;
-        kept.push(part);
-        budget -= cost;
-      }
-      if (kept.length) sources.push({ title, text: kept.join("\n") });
+      const whole = wholeProfileSource(title, parts, budget);
+      if (!whole) return;
+      sources.push(whole.source);
+      budget -= whole.cost;
     };
     for (const snippet of snippets) take(snippet.title, [snippet.content]);
     for (let start = 0; start < ranked.length && budget > 0; start += PROFILE_DOCUMENT_BATCH) {
