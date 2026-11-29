@@ -195,6 +195,14 @@ Sin un archivo de estado, una clave de plataforma no crea un negocio si ya incor
 
 `lobbystack` tiene un comando para cada endpoint de la API, agrupados como la API: `lobbystack services list`, `lobbystack knowledge upload`, `lobbystack numbers search`, etc. `lobbystack --help` enumera los grupos, y `--help` después de cualquier comando enumera sus opciones. Con la clave de un socio, ocho grupos más llaman a los [endpoints de socio](/es/api/authentication#endpoints-de-socio): `partner`, `demos`, `packages`, `brand`, `domain`, `templates`, `partner-team` y `payments`. Por ejemplo, `lobbystack demos list` enumera sus demos para prospectos.
 
+Las opciones que activan o desactivan algo aceptan `true`, `false` o ningún valor. `--active`, `--active true` y `--active=true` la activan, y `--no-active`, `--active false` y `--active=false` la desactivan:
+
+```bash
+lobbystack services update <service_id> --active false
+```
+
+Si al comando aún le falta un argumento, el `true` o `false` que va después de la opción ocupa su lugar: `lobbystack services add --active false` crea un servicio llamado `false`. Escriba primero el argumento, como en `lobbystack services add Corte --active false`.
+
 `lobbystack agents list` enumera los agentes del negocio. `lobbystack receptionist` y `lobbystack rules` cambian el agente predeterminado. `lobbystack rules add --channel sms` añade una regla solo para los SMS, y `lobbystack rules list` muestra el canal de cada regla.
 
 ### Compruebe lo que sabe el agente
