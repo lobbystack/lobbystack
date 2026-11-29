@@ -1,13 +1,10 @@
 import {
   bookForCaller,
   cancelForCaller,
-  countKnowledgeTokens,
   employeeDoesService,
   findOpenings,
   getSmsConsentOnFile,
   issueAppointmentChangeOtp,
-  KNOWLEDGE_SEARCH_TOKEN_BUDGET,
-  knowledgeQueryTerms,
   lookupCallerAppointments,
   requestCancellationForCaller,
   requestRescheduleForCaller,
@@ -16,7 +13,7 @@ import {
   requestTeamForWidgetChat,
   rescheduleForCaller,
   resolveEmployee,
-  searchKnowledgeEvidence,
+  searchAgentKnowledge,
   takeMessageForStaff,
   verifyCallerChangeCode,
   verifyCallerChangePasscode,
@@ -97,44 +94,7 @@ export type AgentToolContext = {
   liveChat?: { locale: RuntimeLocale; onTeamRequested?: () => void };
 };
 
-// A plural always counts ("fee" finds "fees"). Other endings only count for terms of four
-// or more letters and at most three extra letters ("park" finds "parking"), so "car"
-// doesn't find "care".
-function wordMatchesTerm(word: string, term: string): boolean {
-  if (word === term || word === `${term}s` || word === `${term}es`) return true;
-  return term.length >= 4 && word.startsWith(term) && word.length - term.length <= 3;
-}
-
-// Curated FAQs from the snapshot fill the slots knowledge search leaves, or stand in
-// when it is unavailable. The document digest is an inventory, not evidence.
-// Pasted snippets are long, so one shared word proves little. A snippet must contain a
-// meaningful query term (see wordMatchesTerm), and two distinct terms once the query has
-// three or more. More terms matched ranks first, then higher priority.
-function snapshotKnowledgeMatches(snapshot: BusinessContextSnapshot, query: string) {
-  const terms = knowledgeQueryTerms(query);
-  if (!terms.length) return [];
-  const needed = terms.length >= 3 ? 2 : 1;
-  return (snapshot.knowledgeSnippets ?? []).flatMap((snippet) => {
-    const words = `${snippet.title} ${snippet.content}`.toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
-    const matched = terms.filter((term) => words.some((word) => wordMatchesTerm(word, term))).length;
-    return matched >= needed ? [{ matched, priority: snippet.priority, title: snippet.title, text: snippet.content.trim() }] : [];
-  }).sort((a, b) => b.matched - a.matched || b.priority - a.priority).map(({ title, text }) => ({ title, text }));
-}
-
 type KnowledgeMatch = { title: string; text: string };
-
-// Evidence already fits the token budget, so it stays whole. Snippets get what it leaves,
-// in rank order, so a long pasted snippet can't push a reply past the budget.
-function withSnippetsInBudget(evidence: KnowledgeMatch[], snippets: KnowledgeMatch[]): KnowledgeMatch[] {
-  let used = evidence.reduce((sum, match) => sum + countKnowledgeTokens(`${match.title}\n${match.text}\n`), 0);
-  const fitting = snippets.filter((snippet) => {
-    const size = countKnowledgeTokens(`${snippet.title}\n${snippet.text}\n`);
-    if (used + size > KNOWLEDGE_SEARCH_TOKEN_BUDGET) return false;
-    used += size;
-    return true;
-  });
-  return [...evidence, ...fitting].slice(0, 6);
-}
 
 const phone = z.string().describe("Phone number in E.164 format, for example +14165550134.");
 
@@ -204,18 +164,11 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
     if (start <= DateTime.now()) return { ok: false as const, reason: "That time has already passed. Offer a later time." };
     return { ok: true as const, startsAt: start.toISO()! };
   };
+  // The agent answering searches its own sources and the shared ones still on
+  // for it, then the entries its snapshot holds, as v1's knowledge search does.
   async function searchKnowledge(query: string): Promise<{ outcome: string; matches: KnowledgeMatch[] }> {
-    const fallback = snapshotKnowledgeMatches(snapshot, query);
-    try {
-      // The agent answering searches its own sources and the shared ones still on for it.
-      const evidence = await searchKnowledgeEvidence(domain, { businessId, query, limit: 6, agentId: snapshot.agentId ?? null, ...(context.callId ? { callId: context.callId } : {}) });
-      // Evidence first. Snippets only fill the slots and tokens it leaves.
-      const matches = withSnippetsInBudget(evidence.matches.map((match) => ({ title: match.title, text: match.content })), fallback);
-      return { outcome: matches.length ? "found" : evidence.outcome, matches };
-    } catch {
-      const matches = withSnippetsInBudget([], fallback);
-      return { outcome: matches.length ? "found" : "unavailable", matches };
-    }
+    const result = await searchAgentKnowledge(domain, { businessId, query, agentId: snapshot.agentId ?? null, entries: snapshot.knowledgeSnippets ?? [], ...(context.callId ? { callId: context.callId } : {}) });
+    return { outcome: result.outcome, matches: result.matches.map(({ title, text }) => ({ title, text })) };
   }
 
   // A lookup that found nothing goes on the business's list of questions to

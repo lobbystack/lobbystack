@@ -72,8 +72,13 @@ describe.skipIf(!testUrl)("knowledge, messages and recordings in the v1 API", ()
     const pricing = await page(a.businessId, { url: "https://harbor.example/pricing", text: "Starter costs $49 a month and Pro costs $149 a month." });
     await page(b.businessId, { url: "https://other.example/pricing", text: "Starter costs $9 a month at the other business." });
     const passages = await searchKnowledgeForApi(context, a.caller, { query: "How much does Starter cost a month?" });
-    expect(passages[0]).toEqual({ source_id: pricing, title: "/pricing", url: "https://harbor.example/pricing", content: expect.stringContaining("$49") });
+    expect(passages[0]).toEqual({ kind: "document", source_id: pricing, title: "/pricing", url: "https://harbor.example/pricing", content: expect.stringContaining("$49") });
     expect(passages.map((passage) => passage.url)).not.toContain("https://other.example/pricing");
+    // A text entry or FAQ that matches comes after the passages, as the agent's own lookup returns it.
+    const [entry] = await admin!.db.insert(knowledgeSnippets).values({ businessId: a.businessId, title: "Starter discount", content: "Starter is 20% off for the first three months for nonprofits.", priority: 5 }).returning({ id: knowledgeSnippets.id });
+    await admin!.db.insert(knowledgeSnippets).values({ businessId: b.businessId, title: "Starter discount", content: "The other business's Starter discount.", priority: 5 });
+    const withEntry = await searchKnowledgeForApi(context, a.caller, { query: "Is there a Starter discount?" });
+    expect(withEntry.filter((match) => match.kind === "entry")).toEqual([{ kind: "entry", source_id: entry!.id, title: "Starter discount", url: null, content: "Starter is 20% off for the first three months for nonprofits." }]);
     await expectApiError(searchKnowledgeForApi(context, a.caller, { query: "Starter", agent_id: randomUUID() }), 404, "not_found");
   });
 

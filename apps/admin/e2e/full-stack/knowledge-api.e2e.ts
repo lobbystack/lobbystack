@@ -16,7 +16,7 @@ let thirdParties: ThirdParties;
 test.beforeAll(async () => { thirdParties = await startThirdParties(); database = migrator(); });
 test.afterAll(async () => { await thirdParties.close(); await database.pool.end(); });
 
-type Passage = { source_id: string; title: string; url: string | null; content: string };
+type Passage = { kind: "document" | "entry"; source_id: string; title: string; url: string | null; content: string };
 
 test("searches knowledge and answers an unanswered question through the API", async ({ page, baseURL }, testInfo) => {
   test.setTimeout(180_000);

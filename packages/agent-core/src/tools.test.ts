@@ -2,11 +2,16 @@ import { asSchema } from "ai";
 import { demoSnapshot, type BusinessContextSnapshot, type KnowledgeSnippet } from "@lobbystack/shared";
 import { describe, expect, it, vi } from "vitest";
 
+const mocks = vi.hoisted(() => ({ searchKnowledgeEvidence: vi.fn() }));
+
 vi.mock("@lobbystack/domain", async () => ({
-  countKnowledgeTokens: (await import("../../domain/src/knowledgeRanking")).countKnowledgeTokens,
-  KNOWLEDGE_SEARCH_TOKEN_BUDGET: 3000,
-  knowledgeQueryTerms: (await import("../../domain/src/knowledgeRanking")).knowledgeQueryTerms,
-  searchKnowledgeEvidence: vi.fn(),
+  searchKnowledgeEvidence: mocks.searchKnowledgeEvidence,
+  // The domain's lookup, on the mocked search and the real merge.
+  searchAgentKnowledge: async (context: unknown, input: { businessId: string; query: string; agentId?: string | null; callId?: string; entries: Array<{ id: string; title: string; content: string; priority: number }> }) => {
+    const { knowledgeLookupResult, matchKnowledgeEntries } = await import("../../domain/src/knowledgeRanking");
+    const evidence = await mocks.searchKnowledgeEvidence(context, { businessId: input.businessId, query: input.query, limit: 6, agentId: input.agentId ?? null, ...(input.callId ? { callId: input.callId } : {}) }).catch(() => null);
+    return knowledgeLookupResult(evidence, matchKnowledgeEntries(input.entries, input.query));
+  },
   recordUnansweredQuestion: vi.fn(async () => null),
   bookForCaller: vi.fn(async () => ({ ok: true })),
   requestCancellationForCaller: vi.fn(async () => ({ ok: true, inboxItemId: "inbox_1" })),

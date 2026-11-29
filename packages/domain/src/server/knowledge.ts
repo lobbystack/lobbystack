@@ -5,7 +5,7 @@ import { and, asc, desc, eq, ilike, inArray, isNull, lt, ne, notInArray, sql } f
 import { agentRules, agents, businessContextSnapshots, businesses, businessHours, closures, defaultAgentOf, enqueueOutbox, inOrder, knowledgeChunks, knowledgeDocuments, knowledgeSnippets, phoneNumbers, services, staffServiceAssignments, storageObjects, websiteIngestionJobs, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 import { defaultGreeting, fullCrawlPageLimit, getKnowledgeStorageLimitBytes, normalizeAppointmentChangePolicy, normalizeBookingMode, normalizeAgentVoice, normalizeRuntimeLocale, normalizeStaffFirstMode, normalizeTransferMode, ONBOARDING_CRAWL_PAGE_LIMIT, runtimeLocales, servicePriceFromColumns, stageAfterWebsite, type AgentRuleSummary, type BusinessContextSnapshot, type KnowledgeSnippet, type SnapshotAgent } from "@lobbystack/shared";
 import { agentInstructions, buildBusinessContextSnapshot, MAX_KNOWLEDGE_SNIPPETS_PER_SNAPSHOT, snapshotRules } from "../snapshot";
-import { countKnowledgeTokens, fuseKnowledgeRanks, KNOWLEDGE_SEARCH_TOKEN_BUDGET, knowledgeLexicalQueries, knowledgeQueryTerms, splitToByteBudget, splitToTokenBudget, withinKnowledgeBudget, type KnowledgePassage } from "../knowledgeRanking";
+import { countKnowledgeTokens, fuseKnowledgeRanks, KNOWLEDGE_SEARCH_TOKEN_BUDGET, knowledgeLexicalQueries, knowledgeQueryTerms, splitToByteBudget, splitToTokenBudget, withinKnowledgeBudget, knowledgeLookupResult, matchKnowledgeEntries, type KnowledgeEntry, type KnowledgeLookupMatch, type KnowledgePassage } from "../knowledgeRanking";
 
 import { requireBusinessAdmin, requireBusinessMembership } from "../authz";
 import { postBusinessNotificationInTransaction, resolveBusinessNotificationsInTransaction } from "./businessNotifications";
@@ -748,6 +748,23 @@ export async function loadSnapshotAgent(
     const knowledge = await snapshotKnowledge(tx, input.businessId, { agentId: row.id });
     return { id: row.id, name: row.name, isDefault: row.isDefault, greeting: row.greeting, ...fields, ...instructions, rules: snapshotRules(rules.map(ruleSummary)), phoneNumber: null, ...knowledge };
   });
+}
+
+/**
+ * Looks a question up the way the agent does: the passages search finds in
+ * the scope's websites and files, then the text entries and FAQs that match,
+ * in what the token budget leaves. The agent passes the entries its snapshot
+ * holds; without them, the scope's entries are read as the snapshot reads
+ * them. When search fails, matching entries still answer, and the outcome is
+ * unavailable only with nothing to return.
+ */
+export async function searchAgentKnowledge(
+  context: DomainContext,
+  input: { businessId: string; query: string; agentId?: string | null; callId?: string; entries?: readonly KnowledgeEntry[] },
+): Promise<{ outcome: "found" | "empty" | "unavailable"; matches: KnowledgeLookupMatch[] }> {
+  const entries = input.entries ?? await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => (await snapshotKnowledge(tx, input.businessId, knowledgeScopeFor(input.agentId))).knowledgeSnippets);
+  const evidence = await searchKnowledgeEvidence(context, { businessId: input.businessId, query: input.query, limit: 6, agentId: input.agentId ?? null, ...(input.callId ? { callId: input.callId } : {}) }).catch(() => null);
+  return knowledgeLookupResult(evidence, matchKnowledgeEntries(entries, input.query));
 }
 
 type SnapshotKnowledge = { knowledgeSnippets: KnowledgeSnippet[]; knowledgeDigest: string };

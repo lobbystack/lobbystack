@@ -185,7 +185,7 @@ import {
   type Page,
   type PageRequest,
 } from "./resources";
-import { searchKnowledgeEvidence } from "../knowledge";
+import { searchAgentKnowledge } from "../knowledge";
 import { answerUnansweredQuestionInTransaction, dismissUnansweredQuestionInTransaction, listOpenUnansweredQuestionsInTransaction } from "../unansweredQuestions";
 import { emitWebhookEventInTransaction } from "./webhooks";
 
@@ -2351,7 +2351,8 @@ export async function getKnowledgeSourceForApi(context: DomainContext, caller: A
 
 /**
  * Looks a question up as the agent does on a call, in the knowledge agent_id
- * answers from, or the default agent's. Returns the passages it would read.
+ * answers from, or the default agent's: the same lookup as its
+ * searchKnowledge tool, passages and matching text entries and FAQs.
  */
 export async function searchKnowledgeForApi(context: DomainContext, caller: ApiCaller, input: ApiKnowledgeSearch): Promise<ApiKnowledgePassage[]> {
   if (input.agent_id) {
@@ -2361,9 +2362,9 @@ export async function searchKnowledgeForApi(context: DomainContext, caller: ApiC
       if (!agent) throw notFound("Agent");
     });
   }
-  const result = await searchKnowledgeEvidence(context, { businessId: caller.businessId, query: input.query, agentId: input.agent_id ?? null });
+  const result = await searchAgentKnowledge(context, { businessId: caller.businessId, query: input.query, agentId: input.agent_id ?? null });
   if (result.outcome === "unavailable") throw new PublicApiError(503, "search_unavailable", "Knowledge search is unavailable for a moment. Retry shortly.", undefined, { "Retry-After": "5" });
-  return result.matches.map((match) => ({ source_id: match.documentId, title: match.title, url: match.sourceUrl, content: match.content }));
+  return result.matches.map((match) => ({ kind: match.kind, source_id: match.sourceId, title: match.title, url: match.url, content: match.text }));
 }
 
 /** Open unanswered questions, most asked first, up to 50, and whether more are open. */

@@ -236,7 +236,7 @@ export const groups: Record<string, Group> = Object.fromEntries([
     expand: { operation: "expandKnowledgeSource", wait: sourceWait },
     retry: { operation: "retryKnowledgeSource", wait: sourceWait },
     cancel: { operation: "cancelKnowledgeSource" },
-    search: { operation: "searchKnowledge", args: ["query"], columns: columns("title", "url", "source_id") },
+    search: { operation: "searchKnowledge", args: ["query"], columns: columns("kind", "title", "url", "source_id") },
     questions: { operation: "listKnowledgeQuestions", columns: columns("id", "question", "times_asked", "last_asked_at") },
     answer: { operation: "answerKnowledgeQuestion", args: ["answer"], files: ["answer"] },
     dismiss: { operation: "dismissKnowledgeQuestion" },

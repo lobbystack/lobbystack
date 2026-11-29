@@ -11369,7 +11369,7 @@
       "post": {
         "operationId": "searchKnowledge",
         "summary": "Search the knowledge",
-        "description": "Looks a question up the way the agent does on a call, and returns the passages it would read, best match first, with each source's title and address. Text entries and FAQs aren't searched: the agent keeps them ready on every call. At most 6 passages, all in one page.",
+        "description": "Looks a question up the way the agent does on a call, and returns what it would read: passages of websites and files, best match first, then the text entries and FAQs that match, with each source's title and address. At most 6 results, all in one page.",
         "tags": [
           "Knowledge"
         ],
@@ -22406,17 +22406,25 @@
       "KnowledgePassage": {
         "type": "object",
         "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "document",
+              "entry"
+            ],
+            "description": "document: a passage of a website page or file. entry: a whole text entry or FAQ."
+          },
           "source_id": {
             "type": "string",
             "format": "uuid",
-            "description": "The website page or file the passage comes from."
+            "description": "The website page, file, text entry or FAQ the passage comes from."
           },
           "title": {
             "type": "string",
-            "description": "The source's title."
+            "description": "The source's title, or the FAQ's question."
           },
           "url": {
-            "description": "The page's address. Null for a file.",
+            "description": "The page's address. Null for a file or an entry.",
             "type": [
               "string",
               "null"
@@ -22428,6 +22436,7 @@
           }
         },
         "required": [
+          "kind",
           "source_id",
           "title",
           "url",

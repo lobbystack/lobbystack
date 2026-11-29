@@ -826,9 +826,10 @@ export const apiKnowledgeSearchSchema = z.strictObject({
 });
 
 export const apiKnowledgePassageSchema = z.object({
-  source_id: id.describe("The website page or file the passage comes from."),
-  title: z.string().describe("The source's title."),
-  url: z.string().nullable().describe("The page's address. Null for a file."),
+  kind: z.enum(["document", "entry"]).describe("document: a passage of a website page or file. entry: a whole text entry or FAQ."),
+  source_id: id.describe("The website page, file, text entry or FAQ the passage comes from."),
+  title: z.string().describe("The source's title, or the FAQ's question."),
+  url: z.string().nullable().describe("The page's address. Null for a file or an entry."),
   content: z.string().describe("The passage's text, with the text just before and after it when it fits."),
 }).describe("A passage the agent would read to answer the question, best match first.");
 

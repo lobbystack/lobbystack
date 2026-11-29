@@ -800,7 +800,7 @@ describe("MCP for partner connections", () => {
 
 // Tools generated from the operation registry run the REST route's own function, with the connection's caller.
 describe("generated MCP tools", () => {
-  const passage = { source_id: id, title: "Pricing", url: "https://example.com/pricing", content: "Starter is $49 a month." };
+  const passage = { kind: "document", source_id: id, title: "Pricing", url: "https://example.com/pricing", content: "Starter is $49 a month." };
 
   it("searches knowledge with knowledge:read, as the key's business, and answers with the page", async () => {
     rest.searchKnowledgeForApi.mockResolvedValueOnce([passage]);

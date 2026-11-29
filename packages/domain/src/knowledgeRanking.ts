@@ -224,3 +224,63 @@ export function knowledgeLexicalQueries(terms: string[]): { any: string; all: st
   const alternatives = terms.map(term => /^[a-z]{2,6}$/.test(term) ? `(${term} | ${term.split("").join(".")})` : term);
   return { any: alternatives.join(" | "), all: alternatives.join(" & ") };
 }
+
+// A plural always counts ("fee" finds "fees"). Other endings only count for terms of four
+// or more letters and at most three extra letters ("park" finds "parking"), so "car"
+// doesn't find "care".
+function wordMatchesTerm(word: string, term: string): boolean {
+  if (word === term || word === `${term}s` || word === `${term}es`) return true;
+  return term.length >= 4 && word.startsWith(term) && word.length - term.length <= 3;
+}
+
+/** A text entry or FAQ, as the snapshot and the database hold it. */
+export type KnowledgeEntry = { id: string; title: string; content: string; priority: number };
+
+/** A passage or entry one knowledge lookup returns. Entries have no address. */
+export type KnowledgeLookupMatch = { kind: "document" | "entry"; sourceId: string; title: string; text: string; url: string | null };
+
+/**
+ * The text entries and FAQs a query matches. Pasted entries are long, so one
+ * shared word proves little: an entry must contain a meaningful query term
+ * (see wordMatchesTerm), and two distinct terms once the query has three or
+ * more. More terms matched ranks first, then higher priority.
+ */
+export function matchKnowledgeEntries(entries: readonly KnowledgeEntry[], query: string): KnowledgeLookupMatch[] {
+  const terms = knowledgeQueryTerms(query);
+  if (!terms.length) return [];
+  const needed = terms.length >= 3 ? 2 : 1;
+  return entries.flatMap((entry) => {
+    const words = `${entry.title} ${entry.content}`.toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+    const matched = terms.filter((term) => words.some((word) => wordMatchesTerm(word, term))).length;
+    return matched >= needed ? [{ matched, priority: entry.priority, match: { kind: "entry" as const, sourceId: entry.id, title: entry.title, text: entry.content.trim(), url: null } }] : [];
+  }).sort((a, b) => b.matched - a.matched || b.priority - a.priority).map(({ match }) => match);
+}
+
+/**
+ * One knowledge lookup's answer: the search's passages, then the matching
+ * entries in what the token budget leaves. Pass null for a search that
+ * failed; matching entries still answer, and the outcome is unavailable only
+ * with nothing to return.
+ */
+export function knowledgeLookupResult(evidence: { outcome: "found" | "empty" | "unavailable"; matches: KnowledgePassage[] } | null, entryMatches: KnowledgeLookupMatch[]): { outcome: "found" | "empty" | "unavailable"; matches: KnowledgeLookupMatch[] } {
+  const passages = (evidence?.matches ?? []).map((match): KnowledgeLookupMatch => ({ kind: "document", sourceId: match.documentId, title: match.title, text: match.content, url: match.sourceUrl }));
+  const matches = withEntriesInBudget(passages, entryMatches);
+  return { outcome: matches.length ? "found" : evidence?.outcome ?? "unavailable", matches };
+}
+
+/**
+ * Passages stay whole, since they already fit the token budget. Entries get
+ * what they leave, in rank order, so a long pasted entry can't push a reply
+ * past the budget. At most 6 in all.
+ */
+export function withEntriesInBudget(passages: KnowledgeLookupMatch[], entries: KnowledgeLookupMatch[]): KnowledgeLookupMatch[] {
+  let used = passages.reduce((sum, match) => sum + countKnowledgeTokens(`${match.title}\n${match.text}\n`), 0);
+  const fitting = entries.filter((entry) => {
+    const size = countKnowledgeTokens(`${entry.title}\n${entry.text}\n`);
+    if (used + size > KNOWLEDGE_SEARCH_TOKEN_BUDGET) return false;
+    used += size;
+    return true;
+  });
+  return [...passages, ...fitting].slice(0, 6);
+}
+
