@@ -1,6 +1,6 @@
 # Spec: agent answers, knowledge and booking
 
-Status: built on `receptionist-quality`; the voice eval is waiting for a valid OpenAI API key, and `voice:call` on staging is still to run
+Status: built on `receptionist-quality`. `pnpm voice:eval` is waiting for a valid OpenAI API key. The owner decided not to run `pnpm voice:call` on staging.
 
 This spec fixes the gaps that kept an agent from quoting prices, saving messages and booking meetings. It covers the agent's instructions, how calls answer from knowledge, a generated business profile that replaces the business summary, website crawls, the API surface, and calendar event types. Every change runs on its own: owners don't configure anything new.
 
@@ -172,7 +172,7 @@ After the instructions, knowledge, profile and calendar changes merge, run `pnpm
 - a website message with only an email
 - a call that reaches its time limit
 
-Fix what it finds, then run `pnpm voice:call` against staging before the release.
+Fix what it finds. The owner decided to skip `pnpm voice:call` against staging for this release.
 
 During the release, the previous worker keeps building summaries until it drains. The new snapshot `schemaVersion` makes new code rebuild those snapshots before reading them.
 
