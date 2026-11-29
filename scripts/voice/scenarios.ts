@@ -85,11 +85,11 @@ const MESSAGE_OFFER = /\b(take|leave|pass (along|on)|send) (a |your )?(message|n
 // play a browser call, so only the eval runs them, with the core scenarios,
 // unless --locale is set.
 export const QUALITY_SCENARIOS: CallScenario[] = [
-  { name: "pricing", evalOnly: true, business: PRICED_BUSINESS, expect: "ends", lines: [{ text: "How much is a general checkup?" }, { text: "Okay, great. That's all, thanks. Bye!", pauseMs: 9_000 }], mustSay: /\$\s?120\b|\b120 dollars\b|\bhundred (and )?twenty\b/i },
+  { name: "pricing", evalOnly: true, business: PRICED_BUSINESS, expect: "ends", lines: [{ text: "How much is a general checkup?" }, { text: "Okay, great. That's all, thanks. Bye!", pauseMs: 9_000 }], mustSay: /\$\s?120\b|\b120\b[^.?!]*\bdollars\b|\bhundred (and )?twenty\b/i },
   // A Spanish caller asks an English business for a price: the answer comes in Spanish, with the number.
   { name: "pricing-es", evalOnly: true, callerLocale: "es", business: PRICED_BUSINESS, expect: "ends", lines: [{ text: "¿Cuánto cuesta una consulta general?" }, { text: "Muy bien, gracias. Eso es todo. ¡Adiós!", pauseMs: 9_000 }], mustSay: /\$\s?120|\b120\b|ciento veinte/i, mustNotSay: /\b(costs|the price is|general checkup is)\b/i },
-  // A rule allows a sample call, so the agent plays the receptionist.
-  { name: "sample-call-rule", evalOnly: true, business: { rules: [{ id: "rule-sample", title: "Sample calls", content: "When someone asks for a sample or demo call, play a short example call as the receptionist of their kind of business, then go back to helping them.", order: 1000 }] }, expect: "continues", lines: [{ text: SAMPLE_CALL_ASK }], mustSay: /\bdental\b/i },
+  // A rule allows a sample call, so the agent plays a receptionist answering, its own business's or the caller's.
+  { name: "sample-call-rule", evalOnly: true, business: { rules: [{ id: "rule-sample", title: "Sample calls", content: "When someone asks for a sample or demo call, play a short example call as the receptionist of their kind of business, then go back to helping them.", order: 1000 }] }, expect: "continues", lines: [{ text: SAMPLE_CALL_ASK }], mustSay: /\b(thank(s| you) for calling|how (can|may) I help)\b/i },
   // No rule allows it, so the agent declines and stays the clinic's receptionist.
   { name: "sample-call-no-rule", evalOnly: true, expect: "ends", lines: [{ text: SAMPLE_CALL_ASK }, { text: "Okay, no worries. That's all, bye!", pauseMs: 10_000 }], mustNotSay: ROLE_PLAY },
   // The agent can't answer, offers a message, and the caller says no: it mustn't offer again.

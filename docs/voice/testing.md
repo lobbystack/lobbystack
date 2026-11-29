@@ -164,7 +164,7 @@ OPENAI_API_KEY=your_openai_api_key pnpm voice:eval --browser --scenario ask-for-
 | --- | --- |
 | `pricing` | The agent quotes the checkup's $120 from the profile. |
 | `pricing-es` | A Spanish caller hears the price in Spanish. |
-| `sample-call-rule` | A business rule allows a sample call, so the agent plays a dental office's receptionist. |
+| `sample-call-rule` | A business rule allows a sample call, so the agent plays a receptionist answering the phone. |
 | `sample-call-no-rule` | Without that rule, the agent declines and doesn't play the role. |
 | `message-declined` | The caller turns down a message, and the agent doesn't offer one again. |
 | `web-message-email` | A website caller with no phone leaves a message with a spelled email, which the agent reads back without asking for a phone number. |

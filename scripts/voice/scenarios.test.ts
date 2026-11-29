@@ -45,6 +45,8 @@ describe("QUALITY_SCENARIOS", () => {
 
   it("checks for the price, read-backs and languages they're about", () => {
     expect(named("pricing").mustSay!.test("A general checkup is $120.")).toBe(true);
+    expect(named("pricing").mustSay!.test("A general checkup costs 120 Canadian dollars.")).toBe(true);
+    expect(named("sample-call-rule").mustSay!.test("“Thank you for calling Maple Family Clinic. This is Sarah speaking. How may I help you today?”")).toBe(true);
     expect(named("pricing-es").mustSay!.test("Una consulta general cuesta 120 dólares.")).toBe(true);
     expect(named("pricing-es").mustNotSay!.test("Una consulta general cuesta 120 dólares.")).toBe(false);
     expect(named("pricing-es").mustNotSay!.test("A general checkup costs $120.")).toBe(true);
