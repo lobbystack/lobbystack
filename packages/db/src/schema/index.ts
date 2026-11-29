@@ -613,6 +613,8 @@ export const services = pgTable(
     /** The event type's open start times, as ISO instants, from the last reconcile. */
     calendarSlots: jsonb("calendar_slots").$type<string[]>(),
     calendarSlotsSyncedAt: timestamp("calendar_slots_synced_at", { withTimezone: true }),
+    // The calendar's reconcile turned it off, for an event type removed or hidden; it may turn it back on. The owner's change to active clears it.
+    calendarTurnedOff: boolean("calendar_turned_off").default(false).notNull(),
     ...legacyId,
     ...timestamps,
   },
@@ -1422,6 +1424,8 @@ export const websiteIngestionJobs = pgTable(
     errorCount: integer("error_count").default(0).notNull(),
     /** The cap the crawl ran with, so a sample stays distinguishable from a full read. */
     pageLimit: integer("page_limit"),
+    // Pages someone deleted from the website: its reads skip them (migration 0226).
+    excludedPageUrls: text("excluded_page_urls").array().default(sql`'{}'::text[]`).notNull(),
     lastError: text("last_error"),
     ...timestamps,
   },

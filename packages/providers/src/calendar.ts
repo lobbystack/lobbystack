@@ -44,6 +44,8 @@ export type CalendarEventType = {
   price?: { amountMinor: number; currency: string } | null;
   /** Every location is a video call or a link, so the booker needs the link the provider sends. */
   videoOnly: boolean;
+  /** Hidden from the booking page: Cal.com's hidden, Calendly's secret. A caller isn't offered it. */
+  hidden?: boolean;
 };
 
 export type CalendarEventWrite = {

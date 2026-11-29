@@ -114,12 +114,13 @@ describe("account and event types", () => {
   it("marks an event type with a required choice question as read-only, so it can't be picked", async () => {
     const calls = routes(on("GET", "/event_types", () => page([
       eventType({ custom_questions: [{ name: "Notes", type: "text", position: 0, enabled: true, required: false }] }),
-      eventType({ uri: `${api}/event_types/ET2`, name: "Consult", description_plain: "A first visit.", duration: 45, locations: [{ kind: "zoom_conference" }], custom_questions: [{ name: "Which clinic?", type: "single_select", position: 0, enabled: true, required: true }, { name: "Off", type: "multi_select", enabled: false, required: true }] }),
+      eventType({ uri: `${api}/event_types/ET2`, name: "Consult", description_plain: "A first visit.", duration: 45, secret: true, locations: [{ kind: "zoom_conference" }], custom_questions: [{ name: "Which clinic?", type: "single_select", position: 0, enabled: true, required: true }, { name: "Off", type: "multi_select", enabled: false, required: true }] }),
     ])));
     const provider = new CalendlyCalendarProvider(config);
     await expect(provider.listEventTypes({ accessToken: "access" })).resolves.toEqual([
-      { id: "ET1", title: "Haircut", description: null, price: null, lengthInMinutes: 30, blockingQuestions: [], detailsQuestion: true, videoOnly: false },
-      { id: "ET2", title: "Consult", description: "A first visit.", price: null, lengthInMinutes: 45, blockingQuestions: ["Which clinic?"], detailsQuestion: false, videoOnly: true },
+      { id: "ET1", title: "Haircut", description: null, price: null, lengthInMinutes: 30, blockingQuestions: [], detailsQuestion: true, videoOnly: false, hidden: false },
+      // A secret event type books only from its own link, so it reads as hidden.
+      { id: "ET2", title: "Consult", description: "A first visit.", price: null, lengthInMinutes: 45, blockingQuestions: ["Which clinic?"], detailsQuestion: false, videoOnly: true, hidden: true },
     ]);
     expect(calls.find((call) => call.url.pathname === "/event_types")!.url.searchParams.get("user")).toBe(user);
   });

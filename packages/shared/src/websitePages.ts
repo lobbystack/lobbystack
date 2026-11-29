@@ -3,11 +3,11 @@
  * in this order and search ranks them by it, so a business's pricing page
  * comes before its blog.
  */
-export const websitePageKinds = ["product", "general", "docs", "other", "blog"] as const;
+export const websitePageKinds = ["product", "general", "docs", "other", "blog", "reference"] as const;
 export type WebsitePageKind = (typeof websitePageKinds)[number];
 
 // Path segments in English plus the interface languages, lowercased and without accents.
-const SEGMENT_KINDS: Record<Exclude<WebsitePageKind, "other">, ReadonlySet<string>> = {
+const SEGMENT_KINDS: Record<Exclude<WebsitePageKind, "other" | "reference">, ReadonlySet<string>> = {
   product: new Set([
     "pricing", "price", "prices", "plans", "plan", "product", "products", "features", "feature", "services", "service", "solutions", "solution", "offers", "offer", "packages", "rates", "menu",
     "tarifs", "tarif", "prix", "forfaits", "produits", "produit", "fonctionnalites", "solutions",
@@ -22,10 +22,15 @@ const SEGMENT_KINDS: Record<Exclude<WebsitePageKind, "other">, ReadonlySet<strin
   ]),
   docs: new Set(["docs", "doc", "documentation", "help", "support", "guides", "guide", "kb", "knowledge-base", "manual", "aide", "ayuda", "soporte", "pomoc", "podrska", "uputstva"]),
   blog: new Set([
-    "blog", "blogs", "news", "articles", "article", "posts", "post", "press", "stories", "changelog", "updates", "events",
+    "blog", "blogs", "news", "articles", "article", "posts", "post", "press", "stories", "updates", "events",
     "actualites", "nouvelles", "noticias", "articulos", "novedades", "vesti", "novosti", "clanci",
   ]),
 };
+
+// API reference and changelogs: generated pages a caller never asks about,
+// which can outnumber a docs site's other pages. Any segment counts, so a
+// reference under /docs is one too.
+const REFERENCE_SEGMENTS: ReadonlySet<string> = new Set(["api-reference", "apireference", "api-docs", "api-ref", "reference", "openapi", "swagger", "swagger-ui", "redoc", "changelog", "changelogs", "change-log", "release-notes", "releasenotes", "releases"]);
 
 const languageNames = new Intl.DisplayNames(["en"], { type: "language", fallback: "none" });
 
@@ -80,9 +85,15 @@ export function isWebsiteBlogPage(url: string): boolean {
   return websitePageSegments(url).some((segment) => SEGMENT_KINDS.blog.has(segment));
 }
 
-/** The kind of page a URL points to, from its first path segment that names one. The home page is general. */
+/** Whether a URL points to an API reference, OpenAPI or Swagger page, or a changelog. */
+export function isWebsiteReferencePage(url: string): boolean {
+  return websitePageKind(url) === "reference";
+}
+
+/** The kind of page a URL points to: reference when any path segment names one, else from its first path segment that names a kind. The home page is general. */
 export function websitePageKind(url: string): WebsitePageKind {
   const segments = websitePageSegments(url);
+  if (segments.some((segment) => REFERENCE_SEGMENTS.has(segment) || /^(?:openapi|swagger)\b/u.test(segment))) return "reference";
   if (segments.length === 0 || (segments.length === 1 && /^(?:index|home|accueil|inicio|pocetna)$/u.test(segments[0]!))) return "general";
   for (const segment of segments) {
     for (const kind of ["blog", "docs", "product", "general"] as const) {
@@ -109,6 +120,13 @@ export function websitePageKey(url: string): string | null {
   } catch {
     return null;
   }
+}
+
+/** A path without its trailing slashes, in one pass: `/a/b//` becomes `/a/b`. */
+export function withoutTrailingSlashes(path: string): string {
+  let end = path.length;
+  while (end > 0 && path[end - 1] === "/") end -= 1;
+  return path.slice(0, end);
 }
 
 /** The primary subtag of a language tag, lowercased: `en-US` becomes `en`. */

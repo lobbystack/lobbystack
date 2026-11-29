@@ -1,4 +1,4 @@
-import { primaryLanguage, websitePageKind, websitePageKindOrder, websitePathLanguage } from "@lobbystack/shared";
+import { primaryLanguage, websitePageKind, websitePageKindOrder, websitePathLanguage, withoutTrailingSlashes } from "@lobbystack/shared";
 
 /** A page a crawl could read, with the language its sitemap or `<html lang>` gives it, and its sitemap `<lastmod>`. */
 export type CandidatePage = { url: string; language?: string | null | undefined; lastModified?: string | null | undefined };
@@ -66,8 +66,8 @@ export function pagesInLanguage<T extends CandidatePage>(pages: T[], locale?: st
 
 /**
  * Orders pages by kind (pricing and products, then home, about and contact,
- * then docs and help, then the rest, then blog posts), shallower paths first
- * within a kind.
+ * then docs and help, then the rest, then blog posts, then API reference and
+ * changelogs), shallower paths first within a kind.
  */
 export function rankPages<T extends CandidatePage>(pages: T[]): T[] {
   return pages
@@ -90,7 +90,8 @@ export function normalizedPageUrl(value: string): string | null {
 /**
  * The URLs a crawl reads, in order: web pages only, each once, without
  * sign-in, cart, account or legal pages, in the business's language, ranked
- * by kind, up to the limit.
+ * by kind, up to the limit. API reference and changelog pages are left out
+ * when the site has other pages, and read when it has nothing else.
  */
 export function selectWebsitePages(pages: CandidatePage[], input: { locale?: string | null | undefined; limit: number }): string[] {
   return selectWebsiteCandidates(pages, input).map((page) => page.url);
@@ -103,5 +104,22 @@ export function selectWebsiteCandidates<T extends CandidatePage>(pages: T[], inp
     const url = normalizedPageUrl(page.url);
     if (url && !NOT_A_PAGE.test(pathOf(url)) && !skipped(url) && !unique.has(url)) unique.set(url, { ...page, url });
   }
-  return rankPages(pagesInLanguage([...unique.values()], input.locale)).slice(0, Math.max(0, input.limit));
+  const ranked = rankPages(pagesInLanguage([...unique.values()], input.locale));
+  // A docs site's generated API reference can outnumber its other pages many times over, and callers never ask about it.
+  const others = ranked.filter((page) => websitePageKind(page.url) !== "reference");
+  return (others.length ? others : ranked).slice(0, Math.max(0, input.limit));
+}
+
+/**
+ * One key for a page URL however a crawl or a stored page writes it: host
+ * without www, path without a trailing slash, and the query. Null when it
+ * isn't a URL.
+ */
+export function pageExclusionKey(value: string): string | null {
+  try {
+    const parsed = new URL(value);
+    return `${parsed.host.toLowerCase().replace(/^www\./u, "")}${withoutTrailingSlashes(parsed.pathname)}${parsed.search}`;
+  } catch {
+    return null;
+  }
 }

@@ -12,8 +12,8 @@ import type { DomainContext } from "./context";
 // which already apply the event type's schedule, buffers, minimum notice,
 // limits and hosts. Unlinked services keep LobbyStack's own availability.
 
-/** What a booking provider says about one of its event types. */
-export type ImportedEventType = { id: string; title: string; lengthInMinutes: number; description?: string | null; price?: { amountMinor: number; currency: string } | null; videoOnly: boolean };
+/** What a booking provider says about one of its event types. hidden: off its booking page, so callers aren't offered it. */
+export type ImportedEventType = { id: string; title: string; lengthInMinutes: number; description?: string | null; price?: { amountMinor: number; currency: string } | null; videoOnly: boolean; hidden?: boolean | undefined };
 
 /** How long a linked service's slots stay good for booking, like a calendar's busy time. */
 export const LINKED_SLOTS_MAX_AGE_MS = 20 * 60_000;
@@ -27,21 +27,25 @@ function slugOf(name: string): string {
 }
 
 /**
- * Brings a connection's services in line with its event types: links or
- * creates one service per event type, keeps its fields in sync, and unlinks
- * and turns off the service of an event type that's gone. A service with the
- * same name, trimmed and in any case, links instead of a new one. Returns the
- * linked services, for their slots.
- */
-/**
  * Whether a service needs the event type's fields: any of them differs, or the
- * service is off. Fields the event type leaves out, such as a description or
- * a price it doesn't have, aren't compared.
+ * calendar turned it off and its event type is back. Fields the event type
+ * leaves out, such as a description or a price it doesn't have, aren't
+ * compared. A service the owner turned off stays off.
  */
 export function serviceDiffers(existing: typeof services.$inferSelect, fields: Partial<typeof services.$inferSelect>): boolean {
-  return !existing.active || (Object.keys(fields) as Array<keyof typeof fields>).some((key) => existing[key] !== fields[key]);
+  return (!existing.active && existing.calendarTurnedOff) || (Object.keys(fields) as Array<keyof typeof fields>).some((key) => existing[key] !== fields[key]);
 }
 
+/**
+ * Brings a connection's services in line with its event types: links or
+ * creates one service per event type it shows, and keeps the fields the
+ * calendar owns in sync. A service with the same name, trimmed and in any
+ * case, links instead of a new one. The owner's on or off decides, with two
+ * exceptions: the calendar turns off the service of an event type that's gone
+ * or hidden (unlinking it when gone), and turns it back on when the event
+ * type returns, if the calendar was what turned it off. Returns the services
+ * linked to an event type it shows, for their slots.
+ */
 export async function syncCalendarEventTypes(
   context: DomainContext,
   input: { businessId: string; connectionId: string; eventTypes: ImportedEventType[] },
@@ -56,6 +60,14 @@ export async function syncCalendarEventTypes(
 
     for (const eventType of input.eventTypes) {
       const own = rows.find((row) => row.calendarConnectionId === input.connectionId && row.calendarEventTypeId === eventType.id);
+      // A hidden event type isn't offered to callers: its service goes off, and it brings in no new one.
+      if (eventType.hidden) {
+        if (own?.active) {
+          await tx.update(services).set({ active: false, calendarTurnedOff: true, updatedAt: new Date() }).where(and(eq(services.id, own.id), eq(services.businessId, input.businessId)));
+          changed = true;
+        }
+        continue;
+      }
       // Another connection's event type with the same name keeps its own service.
       const sameName = own ? undefined : rows.find((row) => row.syncSource === "manual" && nameKey(row.name) === nameKey(eventType.title));
       const price = eventType.price && eventType.price.currency.toUpperCase() === (business?.currency ?? "USD").toUpperCase() ? eventType.price.amountMinor : undefined;
@@ -72,8 +84,10 @@ export async function syncCalendarEventTypes(
       };
       const existing = own ?? sameName;
       if (existing) {
+        // Back on only when the calendar turned it off; the owner's off stays.
+        const reopen = !existing.active && existing.calendarTurnedOff;
         if (serviceDiffers(existing, fields)) {
-          await tx.update(services).set({ ...fields, active: true, updatedAt: new Date() }).where(and(eq(services.id, existing.id), eq(services.businessId, input.businessId)));
+          await tx.update(services).set({ ...fields, ...(reopen ? { active: true, calendarTurnedOff: false } : {}), updatedAt: new Date() }).where(and(eq(services.id, existing.id), eq(services.businessId, input.businessId)));
           changed = true;
         }
         linked.push({ serviceId: existing.id, eventTypeId: eventType.id });
@@ -91,7 +105,7 @@ export async function syncCalendarEventTypes(
     // An event type that's gone leaves its service unlinked and off, so no caller books what the calendar no longer offers.
     for (const row of rows) {
       if (row.calendarConnectionId !== input.connectionId || !row.calendarEventTypeId || wanted.has(row.calendarEventTypeId)) continue;
-      await unlinkServiceInTransaction(tx, input.businessId, row.id, { turnOff: true });
+      await unlinkServiceInTransaction(tx, input.businessId, row.id, { turnOff: true, byCalendar: row.active || row.calendarTurnedOff });
       changed = true;
     }
     if (changed) await refreshSnapshotForServices(tx, input.businessId, input.connectionId);
@@ -99,8 +113,9 @@ export async function syncCalendarEventTypes(
   });
 }
 
-async function unlinkServiceInTransaction(tx: DatabaseTransaction, businessId: string, serviceId: string, options: { turnOff: boolean }): Promise<void> {
-  await tx.update(services).set({ calendarConnectionId: null, calendarEventTypeId: null, syncSource: "manual", meetingLink: false, calendarSlots: null, calendarSlotsSyncedAt: null, ...(options.turnOff ? { active: false } : {}), updatedAt: new Date() })
+/** byCalendar: the calendar is what turns it off, so the event type's return may turn it back on. */
+async function unlinkServiceInTransaction(tx: DatabaseTransaction, businessId: string, serviceId: string, options: { turnOff: boolean; byCalendar?: boolean }): Promise<void> {
+  await tx.update(services).set({ calendarConnectionId: null, calendarEventTypeId: null, syncSource: "manual", meetingLink: false, calendarSlots: null, calendarSlotsSyncedAt: null, ...(options.turnOff ? { active: false, calendarTurnedOff: Boolean(options.byCalendar) } : {}), updatedAt: new Date() })
     .where(and(eq(services.id, serviceId), eq(services.businessId, businessId)));
 }
 

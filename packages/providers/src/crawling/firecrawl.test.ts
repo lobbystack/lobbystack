@@ -31,6 +31,8 @@ describe("FirecrawlProvider", () => {
     expect(fetcher).toHaveBeenCalledTimes(4);
     expect(fetcher.mock.calls[0]?.[1].method).toBe("POST");
     expect(fetcher.mock.calls[1]?.[1].method).toBe("GET");
+    // The link crawl keeps only each page's main content, as the batch scrape does.
+    expect(JSON.parse(String(fetcher.mock.calls[0]?.[1].body)).scrapeOptions).toEqual({ formats: ["markdown"], onlyMainContent: true, excludeTags: ["script", "style", "noscript", "template", "nav", "footer"] });
   });
 
   it("stops at the requested page limit", async () => {
@@ -106,11 +108,25 @@ describe("FirecrawlProvider", () => {
     ] });
     expect((await provider().crawl({ url: "https://example.com", locale: "en" })).map((page) => page.url)).toEqual(["https://example.com/pricing", "https://example.com", "https://example.com/blog/post"]);
   });
+
+  it("drops a page someone deleted from the link crawl's pages", async () => {
+    responses({ id: "job" }, { status: "completed", data: [page("https://example.com/"), page("https://www.example.com/hours/")] });
+    expect((await provider().crawl({ url: "https://example.com", exclude: ["https://example.com/hours"] })).map((entry) => entry.url)).toEqual(["https://example.com/"]);
+  });
 });
 
 describe("FirecrawlProvider with a sitemap", () => {
   const sitemap = (urls: string[]) => `<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((url) => `<url><loc>${url}</loc></url>`).join("")}</urlset>`;
   const site = (files: Record<string, string>) => vi.fn(async (url: string) => (url in files ? { url, status: 200, contentType: "application/xml", body: files[url]! } : { url, status: 404, contentType: "text/html", body: "Not found" }));
+
+  it("never sends a page someone deleted to the scrape, so it costs nothing and leaves room for another", async () => {
+    const fetchText = site({ "https://example.com/sitemap.xml": sitemap(["https://example.com/pricing", "https://example.com/hours", "https://example.com/about"]) });
+    const fetcher = responses({ success: true, id: "batch" }, { status: "completed", data: [page("https://example.com/pricing"), page("https://example.com/")] });
+    await new FirecrawlProvider({ apiKey: "test-key", pollIntervalMs: 0, fetchText }).crawl({ url: "https://example.com", limit: 3, locale: "en", exclude: ["https://example.com/hours/"] });
+    expect(JSON.parse(String(fetcher.mock.calls[0]?.[1].body)).urls).toEqual(["https://example.com/pricing", "https://example.com/", "https://example.com/about"]);
+    const listed = await new FirecrawlProvider({ apiKey: "test-key", fetchText }).listPages({ url: "https://example.com", limit: 10, exclude: ["https://example.com/hours"] });
+    expect(listed.pages.map((entry) => entry.url)).not.toContain("https://example.com/hours");
+  });
 
   it("scrapes the sitemap's pages in one batch, pricing first and blog posts last", async () => {
     const fetchText = site({
@@ -127,7 +143,7 @@ describe("FirecrawlProvider with a sitemap", () => {
     const body = JSON.parse(String(fetcher.mock.calls[0]?.[1].body)) as { urls: string[]; formats: string[] };
     // The home page joins even though the sitemap leaves it out; the PDF, the other site and the third page past the limit don't.
     expect(body.urls).toEqual(["https://example.com/pricing", "https://example.com/", "https://example.com/about"]);
-    expect(body.formats).toEqual(["markdown"]);
+    expect(body).toMatchObject({ formats: ["markdown"], onlyMainContent: true, excludeTags: ["script", "style", "noscript", "template", "nav", "footer"] });
     expect(fetcher.mock.calls[1]?.[0]).toBe("https://api.firecrawl.dev/v2/batch/scrape/batch");
     expect(pages.map((entry) => entry.url)).toEqual(["https://example.com/pricing", "https://example.com/"]);
     expect(fetchText).not.toHaveBeenCalledWith("https://other.example/evil.xml");

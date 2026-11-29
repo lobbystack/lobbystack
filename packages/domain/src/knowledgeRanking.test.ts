@@ -24,6 +24,14 @@ describe("knowledge ranking", () => {
     const fused = fuseKnowledgeRanks([[...blogs, pricing], [...blogs.slice(0, 4), pricing]]);
     expect(fused[0]?.chunkId).toBe("pricing");
   });
+  it("ranks a guide above API reference and changelog pages that matched the question better", () => {
+    const page = (id: string, url: string): KnowledgePassage => ({ ...passage(id), documentId: url, sourceUrl: url });
+    const reference = Array.from({ length: 6 }, (_, i) => page(`reference-${i}`, `https://docs.example.com/api-reference/calls/operation-${i}`));
+    const changelog = page("changelog", "https://docs.example.com/changelog");
+    const guide = page("guide", "https://docs.example.com/guides/phone-numbers");
+    const fused = fuseKnowledgeRanks([[changelog, ...reference, guide], [changelog, ...reference.slice(0, 3), guide]]);
+    expect(fused[0]?.chunkId).toBe("guide");
+  });
   it("keeps one language copy of a page, the one that ranks first", () => {
     const page = (id: string, url: string): KnowledgePassage => ({ ...passage(id), documentId: url, sourceUrl: url });
     const fused = fuseKnowledgeRanks([[page("en-1", "https://example.com/pricing"), page("fr-1", "https://example.com/fr/pricing"), page("en-2", "https://example.com/pricing"), page("about", "https://example.com/about")]]);

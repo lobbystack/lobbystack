@@ -227,6 +227,8 @@ export const SCHEMA_MIGRATIONS = [
   "0222_website_page_checks.sql",
   "0223_mcp_grant_tools_version.sql",
   "0224_web_call_phone_checks.sql",
+  "0225_service_calendar_turned_off.sql",
+  "0226_website_excluded_pages.sql",
 ] as const;
 
 const CONCURRENT_INDEX_DIRECTIVE = /^-- lobbystack:concurrent-index ([a-z][a-z0-9_]*)$/m;

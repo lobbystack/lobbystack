@@ -110,9 +110,11 @@ export async function createKnowledgeDocument(
 
 /**
  * Adds a website as a knowledge source and queues its crawl. The caller checks
- * who may do that. onboarding (or a business still on its website step) also
- * saves the URL as the business's website; onboarding or sample limit the
- * crawl to a sample of the site. Submitting a website that is already a
+ * who may do that. On the business's website step, onboarding's website page
+ * (onboarding) saves the URL as the business's website, and an API sample
+ * read (sample) does when the business has none yet; any other source leaves
+ * the business's website alone. onboarding or sample limit the crawl to a
+ * sample of the site. Submitting a website that is already a
  * source returns that source. agentId makes the website that agent's alone;
  * a host that's already a source for another scope is refused with 409.
  */
@@ -124,10 +126,14 @@ export async function createKnowledgeDocumentInTransaction(
   const sourceUrl = normalizeWebsiteSourceUrl(input.sourceUrl);
   const crawlLimit = await nextCrawlLimit(tx, input.businessId, Boolean(input.onboarding || input.sample));
   // Serialize website submissions so retries/revisited forms reuse the same import.
-  const business = (await tx.select({ onboardingStage: businesses.onboardingStage, partnerId: businesses.partnerId, accessLevel: businesses.partnerAccessLevel }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1).for("update"))[0];
+  const business = (await tx.select({ onboardingStage: businesses.onboardingStage, partnerId: businesses.partnerId, accessLevel: businesses.partnerAccessLevel, websiteUrl: businesses.websiteUrl }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1).for("update"))[0];
   const agentId = input.agentId ?? null;
-  // An agent's own website isn't the business's website.
-  if (!agentId && (input.onboarding || business?.onboardingStage === "website")) {
+  // Only onboarding sets the business's website, and only on its website
+  // step: a request that says it's onboarding for a business past it, or a
+  // second site added later, such as the business's docs, must not replace
+  // it. An agent's own website isn't the business's website either.
+  const onWebsiteStep = business?.onboardingStage === "website" || (Boolean(input.onboarding) && business?.onboardingStage === "language");
+  if (!agentId && onWebsiteStep && (input.onboarding || (input.sample && !business?.websiteUrl))) {
     await tx.update(businesses).set({ websiteUrl: sourceUrl, updatedAt: new Date() }).where(eq(businesses.id, input.businessId));
     // Submitting a website answers the language question too: the import reads
     // it. The wait then opens on the step after the website.
@@ -301,14 +307,50 @@ export async function deleteKnowledgeDocument(context: DomainContext, input: { u
 /** Deletes a document and its indexed text. False when the business has no such document. Callers authorize first. */
 export async function deleteKnowledgeDocumentInTransaction(tx: DatabaseTransaction, input: { businessId: string; documentId: string }): Promise<boolean> {
   await tx.delete(knowledgeChunks).where(and(eq(knowledgeChunks.documentId, input.documentId), eq(knowledgeChunks.businessId, input.businessId)));
-  const [document] = await tx.delete(knowledgeDocuments).where(and(eq(knowledgeDocuments.id, input.documentId), eq(knowledgeDocuments.businessId, input.businessId))).returning({ id: knowledgeDocuments.id, storageObjectId: knowledgeDocuments.storageObjectId });
+  const [document] = await tx.delete(knowledgeDocuments).where(and(eq(knowledgeDocuments.id, input.documentId), eq(knowledgeDocuments.businessId, input.businessId))).returning({ id: knowledgeDocuments.id, storageObjectId: knowledgeDocuments.storageObjectId, sourceType: knowledgeDocuments.sourceType, sourceUrl: knowledgeDocuments.sourceUrl, websiteDocumentId: knowledgeDocuments.websiteDocumentId, agentId: knowledgeDocuments.agentId });
   if (document) await resolveBusinessNotificationsInTransaction(tx, { businessId: input.businessId, keys: [websiteImportFailedKey(document.id)] });
   if (!document) return false;
+  if (document.sourceType === "website") await excludeDeletedWebsitePageInTransaction(tx, { businessId: input.businessId, page: document });
   // Downloads stop now; the retained-object sweep deletes the file within 15 minutes.
   if (document.storageObjectId) await tx.update(storageObjects).set({ retentionUntil: new Date(), updatedAt: new Date() }).where(and(eq(storageObjects.id, document.storageObjectId), eq(storageObjects.businessId, input.businessId)));
   await enqueueOutbox(tx, { topic: "snapshot.refresh", businessId: input.businessId, aggregateType: "knowledge_document", aggregateId: document.id, dedupeKey: `knowledge:${document.id}:deleted:${Date.now()}`, payload: { businessId: input.businessId, reason: "document_deleted" } });
   await enqueueKnowledgeDerivedRefresh(tx, { businessId: input.businessId, reason: "document_deleted" });
   return true;
+}
+
+/**
+ * Keeps a page someone deleted out of its website's later reads, so a re-read
+ * or the weekly refresh doesn't bring it back. Its website is the import it
+ * came from, or for an older page saved before pages were linked, the
+ * imports of its host in its scope. Deleting a website's own address deletes
+ * the website, which takes its list with it.
+ */
+async function excludeDeletedWebsitePageInTransaction(tx: DatabaseTransaction, input: { businessId: string; page: { id: string; sourceUrl: string | null; websiteDocumentId: string | null; agentId: string | null } }): Promise<void> {
+  const { page } = input;
+  if (!page.sourceUrl) return;
+  let url: string;
+  try {
+    url = normalizeWebsiteSourceUrl(page.sourceUrl, { keepQuery: true });
+  } catch {
+    return;
+  }
+  const host = websiteHost(url);
+  const roots = page.websiteDocumentId && page.websiteDocumentId !== page.id
+    ? [page.websiteDocumentId]
+    : (await tx.select({ id: knowledgeDocuments.id, sourceUrl: knowledgeDocuments.sourceUrl }).from(websiteIngestionJobs).innerJoin(knowledgeDocuments, eq(knowledgeDocuments.id, websiteIngestionJobs.rootDocumentId))
+      .where(and(eq(websiteIngestionJobs.businessId, input.businessId), page.agentId ? eq(knowledgeDocuments.agentId, page.agentId) : isNull(knowledgeDocuments.agentId))))
+      .filter((root) => root.id !== page.id && host !== null && websiteHost(root.sourceUrl) === host).map((root) => root.id);
+  if (!roots.length) return;
+  await tx.update(websiteIngestionJobs).set({ excludedPageUrls: sql`array_append(${websiteIngestionJobs.excludedPageUrls}, ${url}::text)`, updatedAt: new Date() })
+    .where(and(eq(websiteIngestionJobs.businessId, input.businessId), inArray(websiteIngestionJobs.rootDocumentId, roots), sql`not (${url}::text = any(${websiteIngestionJobs.excludedPageUrls}))`));
+}
+
+/** The pages someone deleted from a website, which its reads skip. */
+export async function websiteExcludedPageUrls(context: DomainContext, input: { businessId: string; documentId: string }): Promise<string[]> {
+  return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
+    const [job] = await tx.select({ excluded: websiteIngestionJobs.excludedPageUrls }).from(websiteIngestionJobs).where(and(eq(websiteIngestionJobs.businessId, input.businessId), eq(websiteIngestionJobs.rootDocumentId, input.documentId))).limit(1);
+    return job?.excluded ?? [];
+  });
 }
 
 /** A website URL's host, lowercased and without www, which groups its pages. */

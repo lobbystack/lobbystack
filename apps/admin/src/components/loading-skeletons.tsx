@@ -47,11 +47,12 @@ export function PhoneResultsSkeleton({ labels }: { labels: { results: ReadonlyAr
   const card = (
     <Surface>
       {labels.status ? (
-        <div className="border-b px-6 py-4">
-          <div className="flex items-center justify-between gap-4">
-            <div aria-hidden="true" className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+        <div className="@container/phone-line border-b px-6 py-4">
+          {/* As the card's row: the Test call goes under the number in a narrow card. */}
+          <div className="flex flex-col items-start gap-3 @md/phone-line:flex-row @md/phone-line:items-center @md/phone-line:justify-between @md/phone-line:gap-4">
+            <div aria-hidden="true" className="flex max-w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
               <div className="type-metric-sm"><Skeleton className="h-[1lh] w-44 max-w-full" /></div>
-              {labels.answersFirst ? <Skeleton className="inline-flex h-5 w-fit items-center gap-1 rounded-full px-1.5 type-label whitespace-nowrap"><span className="invisible">{labels.answersFirst}</span><span className="invisible size-3 shrink-0" /></Skeleton> : null}
+              {labels.answersFirst ? <Skeleton className="inline-flex h-5 w-fit max-w-full items-center gap-1 rounded-full px-1.5 type-label whitespace-nowrap"><span className="invisible truncate">{labels.answersFirst}</span><span className="invisible size-3 shrink-0" /></Skeleton> : null}
             </div>
             {labels.testCall ? <div className="flex shrink-0"><HeaderButtonSkeleton label={labels.testCall} /></div> : null}
           </div>

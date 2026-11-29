@@ -7,7 +7,7 @@ import { hasSummarizableTranscript, type BusinessHoursExtractor, type BusinessPr
 import { realtimeEventSchema, type JobEnvelope } from "@lobbystack/contracts";
 import { HOST_EMAIL_BRAND, billingMeterEventNames, detectSiteLanguage, emailSender, getPolarMeteredUsagePayload, intlLocale, isUuid, normalizeRuntimeLocale, parseEmailBrandReference, extraNumbersProductId, partnerFeatures, partnerTierProductId, type BillingUsageKind, type EmailBrandReference, type ProductUpdateEntry } from "@lobbystack/shared";
 import { appointments, calls, contacts, enqueueOutbox, knowledgeChunks, knowledgeDocuments, messages, notifications, phoneNumbers, storageObjects, websiteIngestionJobs, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
-import { enqueueKnowledgeDerivedRefresh, finishBusinessProfileRegenerate, forgetStaleRetiredCalendarTokens, loadBusinessHoursInput, loadBusinessProfileInput, markBusinessHoursChecked, recordBusinessProfileGenerated, resetGeneratedBusinessProfile, saveGeneratedBusinessHours, saveGeneratedBusinessProfile, type ProfileRegenerateOutcome } from "@lobbystack/domain";
+import { enqueueKnowledgeDerivedRefresh, finishBusinessProfileRegenerate, forgetStaleRetiredCalendarTokens, loadBusinessHoursInput, loadBusinessProfileInput, markBusinessHoursChecked, websiteExcludedPageUrls, recordBusinessProfileGenerated, resetGeneratedBusinessProfile, saveGeneratedBusinessHours, saveGeneratedBusinessProfile, type ProfileRegenerateOutcome } from "@lobbystack/domain";
 import { billingCheckoutLeaseEndsAt, checkKnowledgeStorageLimit, claimBillingCheckoutRequest, countPublishableOutboxMessages, deferBillingCheckoutRequest, deleteCallRecordingForRetention, deleteExpiredObjectsForBusiness, deleteStoredObjects, deleteSentProductEventsBefore, expireProspectDemos, finalizeConversationSession, loadCallSummaryInput, generateAffiliatePayoutRun, indexCrawledWebsitePage, indexDocumentText, loadBillingCheckoutRequest, loadBillingUsageEvent, loadPendingProductEvents, markBillingCheckoutCreated, markBillingCheckoutFailed, markBillingUsageSynced, markKnowledgeDocumentFailed, markProductEventsSent, reconcileBillingProviderEvent, recordAiGenerationEvent, recordCallProviderPricing, loadLiveCallForPricing, recordProductEvent, recordSmsProviderPricing, refreshBusinessSnapshot, runPrivacyRetentionSweep, updateNotificationDeliveryStatus, updateOperatorNotificationDeliveryStatus, chunkText, embeddingInputsForChunk, hashContent, upsertWebsiteDocument, planReminderOf, queuePlanReminderEmail, queueWelcomeEmail, type GeneratedCallSummary } from "@lobbystack/domain";
 import { PRODUCT_UPDATE_ENTRIES, postNumberReleasedInTransaction, postProductUpdates } from "@lobbystack/domain";
 import { deliverOutbound, markFeedbackEmailFailed, markFeedbackEmailSent, queueDailyOperatorSummaries, refreshUnitEconomicsMonth } from "@lobbystack/domain";
@@ -18,6 +18,8 @@ import { applySiteLanguageInTransaction, closePassedAppointmentRequests, expireT
 import { endFailedWebsiteRefresh, queueDueWebsiteRefreshes, replaceWebsitePagesInTransaction, reuseUnchangedWebsitePage, websiteCrawlLocale } from "@lobbystack/domain";
 import { emptyRefreshCounts, loadStoredWebsitePages, recordWebsiteRefreshed, refreshAfterCheck, refreshBeforeCheck, reserveWebsiteRefreshPages, saveWebsitePageSignals, stopWebsiteRefreshesToday, type RefreshDecision, type WebsitePageCheck, type WebsitePageSignals } from "@lobbystack/domain";
 import { checkWebsitePage } from "@lobbystack/providers/crawling/pageChanges";
+import { cleanPageMarkdown } from "@lobbystack/providers/crawling/pageMarkdown";
+import { pageExclusionKey } from "@lobbystack/providers/crawling/pageSelection";
 import type { PublicTextFetcher } from "@lobbystack/providers/crawling/publicFetch";
 import { syncBusinessOverage, PROVIDER_RETRY_WINDOW_MS, providerRetryDelayMs } from "@lobbystack/domain";
 import { advancePartnerLifecycles, claimPartnerCheckoutRequest, deferPartnerCheckoutRequest, keepPartnerTrialNumber, loadPartnerCheckoutRequest, loadPoolUsageEvent, markPartnerCheckoutCreated, markPartnerCheckoutFailed, partnerBillingKey, partnerCheckoutLeaseEndsAt, reconcilePartnerTier, settleExtraNumberCharges, settlePartnerNumberCharges } from "@lobbystack/domain";
@@ -79,11 +81,11 @@ export type WorkerDependencies = {
   embeddings?: KnowledgeEmbeddingProvider;
   /**
    * Reads a website: up to limit pages, ranked by kind, in the given language or the site's own. A weekly refresh
-   * lists the pages and scrapes only the ones that changed, when the crawler can.
+   * lists the pages and scrapes only the ones that changed, when the crawler can. Neither reads a page in exclude.
    */
   crawler?: {
-    crawl(input: { url: string; limit?: number; locale?: string | null }): Promise<Array<{ url: string; title?: string; markdown?: string; language?: string }>>;
-    listPages?(input: { url: string; limit?: number; locale?: string | null }): Promise<{ pages: Array<{ url: string; lastModified?: string | null | undefined }>; fromSitemap: boolean }>;
+    crawl(input: { url: string; limit?: number; locale?: string | null; exclude?: readonly string[] }): Promise<Array<{ url: string; title?: string; markdown?: string; language?: string }>>;
+    listPages?(input: { url: string; limit?: number; locale?: string | null; exclude?: readonly string[] }): Promise<{ pages: Array<{ url: string; lastModified?: string | null | undefined }>; fromSitemap: boolean }>;
     scrapePages?(input: { site: string; urls: string[] }): Promise<Array<{ url: string; title?: string; markdown?: string; language?: string }>>;
   };
   /** Reads a customer's page with a plain request, as the refresh checks it for changes. Without it, every refresh scrapes. */
@@ -502,7 +504,9 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
       let pages: Array<{ url: string; title?: string; markdown?: string; language?: string }>;
       try {
         const locale = await websiteCrawlLocale(dependencies.domain, { businessId: businessIdOrThrow(job) });
-        pages = await dependencies.crawler.crawl({ url, locale, ...(typeof job.payload.limit === "number" ? { limit: job.payload.limit } : {}) });
+        // Pages someone deleted from the website stay out of it.
+        const exclude = importGuard ? await websiteExcludedPageUrls(dependencies.domain, { businessId: businessIdOrThrow(job), documentId: importGuard.documentId }) : [];
+        pages = withoutPages(await dependencies.crawler.crawl({ url, locale, ...(typeof job.payload.limit === "number" ? { limit: job.payload.limit } : {}), ...(exclude.length ? { exclude } : {}) }), exclude);
       } catch (error) {
         // An account out of credits stays out for a while: retrying would only fail again.
         if ((error as { outOfCredits?: unknown }).outOfCredits === true) {
@@ -1747,9 +1751,12 @@ async function refreshWebsite(
     return { status: "completed", entityId: `${documentId}:refresh` } satisfies JobResult;
   };
   const locale = await websiteCrawlLocale(dependencies.domain, { businessId });
+  // Pages someone deleted from the website are neither checked nor read again.
+  const exclude = await websiteExcludedPageUrls(dependencies.domain, { businessId, documentId });
   let listing: Awaited<ReturnType<NonNullable<typeof crawler.listPages>>>;
   try {
-    listing = await crawler.listPages!({ url: input.url, locale, ...(input.limit !== undefined ? { limit: input.limit } : {}) });
+    listing = await crawler.listPages!({ url: input.url, locale, ...(input.limit !== undefined ? { limit: input.limit } : {}), ...(exclude.length ? { exclude } : {}) });
+    listing = { ...listing, pages: withoutPages(listing.pages, exclude) };
   } catch {
     return await leaveAsItWas("We couldn't list the website's pages.");
   }
@@ -1841,13 +1848,21 @@ async function refreshWebsite(
   return { status: "completed", entityId: `${documentId}:refresh:${counts.scraped}` };
 }
 
+/** The pages whose address isn't one someone deleted from the website, however the crawler wrote it. */
+function withoutPages<T extends { url: string }>(pages: T[], exclude: readonly string[]): T[] {
+  if (!exclude.length) return pages;
+  const excluded = new Set(exclude.map(pageExclusionKey).filter((key): key is string => key !== null));
+  return pages.filter((page) => !excluded.has(pageExclusionKey(page.url) ?? ""));
+}
+
 async function indexWebsitePage(
   dependencies: WorkerDependencies,
   businessId: string,
   page: { url: string; title?: string; markdown?: string },
   importGuard?: { documentId: string; revision: number },
 ): Promise<{ chunkCount: number; reused: boolean }> {
-  const text = page.markdown?.trim() ?? "";
+  // Script text a scrape left in the page isn't knowledge, and it fills the business's storage.
+  const text = cleanPageMarkdown(page.markdown ?? "");
   if (!text || !page.url) return { chunkCount: 0, reused: false };
   if (importGuard) {
     const active = await withBusinessTransaction(dependencies.domain.db, { businessId, actorType: "worker" }, async (tx) => (await tx.select({ id: knowledgeDocuments.id }).from(knowledgeDocuments).where(and(eq(knowledgeDocuments.id, importGuard.documentId), eq(knowledgeDocuments.businessId, businessId), eq(knowledgeDocuments.revision, importGuard.revision), eq(knowledgeDocuments.status, "processing"))).limit(1)).length > 0);

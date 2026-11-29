@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { JobEnvelope } from "@lobbystack/contracts";
-import { endFailedWebsiteRefresh, postWebsiteRefreshedInTransaction, recordWebsiteRefreshed, replaceWebsitePagesInTransaction, reserveWebsiteRefreshPages, saveWebsitePageSignals, stopWebsiteRefreshesToday, type StoredWebsitePage } from "@lobbystack/domain";
+import { endFailedWebsiteRefresh, postWebsiteRefreshedInTransaction, recordWebsiteRefreshed, replaceWebsitePagesInTransaction, reserveWebsiteRefreshPages, saveWebsitePageSignals, stopWebsiteRefreshesToday, type StoredWebsitePage , websiteExcludedPageUrls } from "@lobbystack/domain";
 import { pageTextFingerprint } from "@lobbystack/providers/crawling/pageChanges";
 
 /** Every query chains; the refresh's source reads as in progress and every update matches a row. */
@@ -40,6 +40,7 @@ vi.mock("@lobbystack/domain", async (importOriginal) => ({
   recordWebsiteRefreshed: vi.fn(async () => undefined),
   postWebsiteImportFinishedInTransaction: vi.fn(async () => undefined),
   applySiteLanguageInTransaction: vi.fn(async () => true),
+  websiteExcludedPageUrls: vi.fn(async () => []),
 }));
 
 import { handleJob } from "./handlers";
@@ -93,6 +94,16 @@ describe("weekly website refresh", () => {
     const saved = vi.mocked(saveWebsitePageSignals).mock.calls[0]![1].pages;
     expect(saved.filter((page) => page.scraped).map((page) => page.url)).toEqual([team, blog]);
     expect(saved.find((page) => page.url === team)).toMatchObject({ fingerprint: fingerprint("Our team grew.") });
+  });
+
+  it("neither checks nor reads a page someone deleted from the website, wherever the sitemap lists it", async () => {
+    for (const url of [home]) stored.pages.set(url, row(url));
+    vi.mocked(websiteExcludedPageUrls).mockResolvedValueOnce(["https://example.com/team"]);
+    const { job, crawler, pageFetcher, dependencies } = refresh([{ url: home }, { url: "https://www.example.com/team/" }, { url: blog }], { [home]: { text: `text of ${home}` }, [blog]: { text: "A new post." } });
+    await expect(handleJob(job, dependencies)).resolves.toMatchObject({ status: "completed" });
+    expect(crawler.listPages).toHaveBeenCalledWith(expect.objectContaining({ exclude: ["https://example.com/team"] }));
+    expect(crawler.scrapePages).toHaveBeenCalledWith({ site: home, urls: [blog] });
+    expect(pageFetcher.mock.calls.map(([url]) => url)).not.toContain("https://www.example.com/team/");
   });
 
   it("scrapes nothing and posts no bell item when nothing changed", async () => {
