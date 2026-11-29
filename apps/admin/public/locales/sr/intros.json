@@ -37,9 +37,15 @@
     },
     "knowledge": {
       "title": "Šta vaš agent zna o vašem poslovanju",
-      "what": "Vaši agenti odgovaraju na osnovu vaših sajtova, fajlova i čestih pitanja, a svaki agent može da doda svoje.",
+      "what": "Agent odgovara na osnovu vašeg sajta, fajlova i čestih pitanja.",
       "does": "Pogledajte pitanja bez odgovora da vidite šta da dodate.",
       "how": "Dodajte veb stranicu, fajl ili često pitanje da popunite prazninu."
+    },
+    "agent_knowledge": {
+      "title": "Dajte agentu njegovo znanje",
+      "what": "Dodajte agentu stranice, fajlove ili česta pitanja. Drugi agenti ih neće koristiti.",
+      "does": "Isključite deljeno znanje koje agent ne treba da koristi.",
+      "how": "Agenti i dalje odgovaraju iz vašeg deljenog Znanja."
     },
     "services": {
       "title": "Usluge koje vaš agent zakazuje",

@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { useActiveBusiness } from "@/hooks/use-active-business";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item";
+import { Item, ItemActions, ItemContent, ItemGroup, ItemTitle } from "@/components/ui/item";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ConfirmActionDialog } from "./confirm-action-dialog";
 import { useBusinessCan } from "./business-capabilities-provider";
@@ -181,7 +181,6 @@ export function LivePhoneNumberSettingsSurface({ agentId }: { agentId?: string }
           <Item variant="outline">
             <ItemContent>
               <ItemTitle aria-hidden="true"><Skeleton className="w-fit"><span className="invisible">{t("phoneNumber.current.label")}</span></Skeleton></ItemTitle>
-              <div aria-hidden="true" className="type-body"><Skeleton className="w-fit max-w-full"><span className="invisible">{t("phoneNumber.current.description")}</span></Skeleton></div>
               <Skeleton className="h-6 w-48 max-w-full" />
             </ItemContent>
             {businesses.isLoading || canManageTenant ? (
@@ -237,7 +236,6 @@ export function LivePhoneNumberSettingsSurface({ agentId }: { agentId?: string }
           <Item variant="outline">
             <ItemContent>
               <ItemTitle>{t("phoneNumber.current.label")}</ItemTitle>
-              <ItemDescription>{t("phoneNumber.current.description")}</ItemDescription>
               {primaryPhoneNumber === undefined ? (
                 <Skeleton className="h-6 w-48 max-w-full" />
               ) : displayPhoneNumber ? (
@@ -308,15 +306,11 @@ export function LivePhoneNumberSettingsSurface({ agentId }: { agentId?: string }
                               : "phoneNumber.dialog.getNumberTitle",
                           )}
                         </DialogTitle>
-                        <DialogDescription className={buysExtra ? "sr-only" : undefined}>
-                          {t(
-                            needsTrialPhone
-                              ? "phoneNumber.trialPhone.description"
-                              : hasPhoneNumber
-                              ? "phoneNumber.dialog.description"
-                              : "phoneNumber.dialog.getNumberDescription",
-                          )}
-                        </DialogDescription>
+                        {needsTrialPhone || hasPhoneNumber ? (
+                          <DialogDescription className={buysExtra ? "sr-only" : undefined}>
+                            {t(needsTrialPhone ? "phoneNumber.trialPhone.description" : "phoneNumber.dialog.description")}
+                          </DialogDescription>
+                        ) : null}
                       </DialogHeader>
                       {isDialogOpen && needsTrialPhone ? (
                         <TrialPhoneVerification businessId={businessId} onVerified={() => queryClient.invalidateQueries({ queryKey: ["phone-numbers", businessId] })} />

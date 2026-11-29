@@ -8,7 +8,6 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -91,11 +90,6 @@ export function UpgradePlanDialog({
           <DialogTitle>
             {t("billing.upgradeDialog.title")}
           </DialogTitle>
-          {checkoutUnavailable ? null : (
-            <DialogDescription>
-              {t("billing.upgradeDialog.description")}
-            </DialogDescription>
-          )}
         </DialogHeader>
 
         {checkoutUnavailable ? (

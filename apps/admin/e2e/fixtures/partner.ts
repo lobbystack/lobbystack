@@ -7,6 +7,8 @@ import { recordPartnerPolarEvent } from "@lobbystack/domain";
 
 import partnerCopy from "../../public/locales/en/partner.json" with { type: "json" };
 
+import { permissionResources, scopesForLevel, type PermissionLevel } from "../../src/lib/api-key-permissions";
+
 import { signUp, type Migrator } from "./full-stack";
 
 // A partner made through the real console pages, for the full-stack specs.
@@ -39,14 +41,24 @@ export async function createKey(page: Page, partnerId: string, name: string, sco
   await page.getByRole("button", { name: partnerCopy.apiKeys.create.action, exact: true }).first().click();
   const dialog = page.getByRole("dialog");
   await dialog.locator("#api-key-name").fill(name);
-  for (const box of await dialog.getByRole("checkbox").all()) if (await box.isChecked()) await box.click();
-  for (const scope of scopes) await dialog.locator(`#api-key-scope-${scope.replace(/[.:]/g, "_")}-label`).click();
+  // One level per resource: the highest the scopes ask for there, and None for the rest. Write grants read too.
+  const granted: string[] = [];
+  for (const resource of permissionResources) {
+    const select = dialog.getByRole("combobox", { name: partnerCopy.apiKeys.permissions.resources[resource.id as keyof typeof partnerCopy.apiKeys.permissions.resources].name, exact: true });
+    if (!(await select.count())) continue;
+    const level: PermissionLevel = resource.write && scopes.includes(resource.write) ? "write" : resource.manage && scopes.includes(resource.manage) ? "manage" : resource.read && scopes.includes(resource.read) ? "read" : "none";
+    granted.push(...scopesForLevel(resource, level));
+    const label = partnerCopy.apiKeys.permissions.levels[level];
+    if ((await select.textContent())?.trim() === label) continue;
+    await select.click();
+    await page.getByRole("option", { name: label, exact: true }).click();
+  }
   const created = page.waitForResponse((response) => response.url().endsWith("/api/partner/platform-keys") && response.request().method() === "POST");
   await dialog.getByRole("button", { name: partnerCopy.apiKeys.create.submit, exact: true }).click();
   const response = await created;
   expect(response.ok()).toBe(true);
   const { key, platformKey } = await response.json() as { key: string; platformKey: { scopes: string[] } };
-  expect([...platformKey.scopes].sort()).toEqual([...scopes].sort());
+  expect([...platformKey.scopes].sort()).toEqual([...new Set(granted)].sort());
   await dialog.getByRole("button", { name: partnerCopy.apiKeys.created.done, exact: true }).click();
   return key;
 }

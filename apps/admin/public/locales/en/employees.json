@@ -2,7 +2,7 @@
   "page": {},
   "table": {
     "name": "Name",
-    "phone": "Phone Number",
+    "phone": "Phone number",
     "services": "Services",
     "allServices": "All services",
     "status": "Status",
@@ -27,7 +27,7 @@
       "editEmployee": "Edit",
       "deleteEmployee": "Delete",
       "deleteTitle": "Delete employee?",
-      "deleteDescription": "This will permanently remove the employee from your dashboard.",
+      "deleteDescription": "You can't undo this.",
       "deleteConfirm": "Delete",
       "deleteCancel": "Cancel",
       "deleted": "Employee deleted.",
@@ -35,9 +35,8 @@
     }
   },
   "add": {
-    "button": "Add Employee",
+    "button": "Add employee",
     "title": "Add employee",
-    "description": "Save an employee's details, services and schedule.",
     "fields": {
       "name": {
         "label": "Name",
@@ -47,10 +46,10 @@
       "phone": {
         "label": "Phone number",
         "country": "Country",
-        "hint": "Optional. Callers who ask for this employee are transferred here; without it, they reach the business's transfer number.",
+        "hint": "Optional. Callers who ask for this employee get transferred here.",
         "invalid": "Enter a valid phone number.",
         "exists": "An employee with this phone number already exists.",
-        "trialLocked": "During the free trial, calls can only transfer to the mobile of the person who claimed the trial.",
+        "trialLocked": "During the free trial, calls transfer only to the verified mobile.",
         "countryUnsupported": "Your agent can't transfer calls to this country yet."
       },
       "services": {
@@ -68,7 +67,7 @@
       },
       "hours": {
         "label": "Same as business hours",
-        "hint": "Turn this off to set the days and times this employee works. They're only booked when they work and the business is open.",
+        "hint": "Turn off to set this employee's own days and times.",
         "required": "Add at least one working day."
       },
       "timeOff": {
@@ -90,7 +89,6 @@
   },
   "edit": {
     "title": "Edit employee",
-    "description": "Update this employee's details, services and schedule.",
     "save": "Save",
     "updated": "Employee updated.",
     "failed": "Couldn't update the employee."

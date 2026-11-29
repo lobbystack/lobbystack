@@ -6,7 +6,7 @@
     "newCount_other": "{{count}} new bookings",
     "contacts": "Contacts",
     "analytics": "Analytics",
-    "affiliate": "Affiliate Program",
+    "affiliate": "Affiliate program",
     "settings": "Settings",
     "inbox": "Inbox",
     "agents": "Agents",
@@ -69,7 +69,7 @@
     }
   },
   "sidebar": {
-    "businessSlugFallback": "Workspace console",
+    "businessSlugFallback": "Workspace",
     "workspace": "Workspace",
     "openSettings": "Open settings",
     "signedIn": "Signed in",
@@ -149,7 +149,7 @@
     "removeTitle": "Remove {{name}}?",
     "removeDescription": "Its channels and open conversations move to {{name}}.",
     "removeDescriptionPick": "Its channels and open conversations move to the agent you pick.",
-    "removeKnowledge": "Its own knowledge will be deleted.",
+    "removeKnowledge": "Its own knowledge is deleted.",
     "moveTo": "Move to",
     "removed": "{{name}} removed",
     "removeFailed": "We couldn't remove the agent."
@@ -187,7 +187,7 @@
     "tabs": {
       "home": "Home",
       "inbox": "Inbox",
-      "appointments": "Bookings",
+      "appointments": "Appointments",
       "contacts": "Contacts"
     }
   },

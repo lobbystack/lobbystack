@@ -1,8 +1,4 @@
 {
-  "headers": {
-    "dashboardTitle": "Kontrolna tabla",
-    "dashboardDescription": "Pratite spremnost za pozive, poruke i zakazivanje."
-  },
   "analyticsPage": {
     "title": "Analitika",
     "description": "Pratite trendove angažovanja kroz pozive, poruke i zakazivanja."
@@ -31,18 +27,17 @@
     },
     "analytics": {
       "chart": {
-        "title": "Pregled angažovanja",
-        "description": "Pozivi i poruke u Vašem radnom prostoru."
+        "title": "Pozivi i poruke"
       },
       "cards": {
-        "calls": "Broj poziva",
-        "messages": "Broj poruka",
+        "calls": "Pozivi",
+        "messages": "Poruke",
         "appointments": "Zakazani termini",
         "agentResponseTime": "Vreme odgovora agenta"
       },
       "controls": {
         "dateRange": "Period",
-        "granularity": "Interval grupisanja",
+        "granularity": "Interval",
         "more": "Još opcija",
         "presetRange": "Unapred zadat period",
         "granularities": {
@@ -78,7 +73,7 @@
       },
       "outcomes": {
         "title": "Ishodi poziva",
-        "description": "Kako su se završili ovonedeljni pozivi.",
+        "description": "Ove nedelje",
         "labels": {
           "completed": "Završeni",
           "transferred": "Preusmereni",
@@ -88,7 +83,6 @@
       },
       "channels": {
         "title": "Kanali",
-        "description": "Pozivi i poruke po kanalu za izabrane datume.",
         "labels": {
           "other": "Ostalo"
         }
@@ -142,7 +136,6 @@
     },
     "actionRequired": {
       "title": "Potrebna je radnja",
-      "description": "Zadaci praćenja klijenata koji i dalje zahtevaju čoveka.",
       "titleWithContact": "{{message}} za {{name}}",
       "urgent": "Hitno",
       "emptyTitle": "Nema potrebnih radnji",
@@ -153,7 +146,7 @@
       "kinds": {
         "voice_message": "Povratni poziv",
         "human_handoff": "Predaja čoveku",
-        "other": "Otvoreno",
+        "other": "Ostalo",
         "cancellation": "Otkazivanje",
         "reschedule": "Pomeranje"
       },
@@ -170,7 +163,6 @@
     "upcoming": {
       "title": "Predstojeće",
       "appointmentsLink": "Prikaži sve termine",
-      "description": "Sledeći termini u kalendaru.",
       "unknownService": "Nepoznata usluga",
       "employee": "Zaposleni: {{name}}",
       "emptyTitle": "Nema predstojećih termina",
@@ -183,66 +175,29 @@
   },
   "setup": {
     "title": "Kreirajte svoj prvi radni prostor",
-    "description": "Ovim se kreiraju radni prostor, profil agenta i prvi snimak podešavanja koji koristi glasovni kanal.",
-    "businessName": "Naziv firme",
-    "slug": "Slug",
-    "timezone": "Vremenska zona",
-    "businessType": "Vrsta firme",
-    "placeholders": {
-      "businessName": "Porodična klinika Javor",
-      "slug": "porodicna-klinika-javor"
-    },
-    "businessTypes": {
-      "clinic": "Klinika",
-      "repair_shop": "Servis",
-      "salon": "Salon",
-      "service_company": "Uslužna firma",
-      "other": "Ostalo"
-    },
-    "selectBusinessType": "Izaberite vrstu firme",
-    "create": "Kreiraj radni prostor",
-    "creating": "Kreiranje...",
-    "created": "Radni prostor je kreiran. Snimak podešavanja agenta se sada osvežava.",
-    "failed": "Kreiranje radnog prostora nije uspelo."
+    "description": "Ovim se kreiraju radni prostor, profil agenta i prvi snimak podešavanja koji koristi glasovni kanal."
   },
   "cards": {
     "calls": {
-      "title": "Obrađeni pozivi",
-      "footer": "Najnovija dolazna aktivnost dostupna je u prijemnom sandučetu."
+      "title": "Obrađeni pozivi"
     },
     "services": {
-      "title": "Podešene usluge",
-      "footer": "Koriste ih i agent i sistem za zakazivanje."
+      "title": "Podešene usluge"
     },
     "hours": {
-      "title": "Podešeni radni dani",
-      "footer": "Strukturirano radno vreme ima prednost nad dokumentima."
+      "title": "Podešeni radni dani"
     },
     "knowledge": {
-      "title": "Stavke znanja",
-      "footer": "Znanje i dokumenti poboljšavaju odgovore u pregledu i putem SMS-a."
-    },
-    "snapshot": "Snimak {{version}}"
+      "title": "Stavke znanja"
+    }
   },
   "quickActions": {
     "title": "Brze radnje",
-    "description": "Održavajte firmu {{businessName}} spremnom za pozive, SMS i zakazivanje.",
-    "configureProfile": "Podesite profil agenta",
-    "addKnowledge": "Dodajte znanje i dokumente",
-    "reviewInbox": "Pregledajte prijemno sanduče poziva",
-    "readiness": "Spremnost podešavanja",
-    "servicesConfigured": "Podešene usluge: {{count}}",
-    "daysConfigured": "Dani sa radnim vremenom: {{count}}",
-    "knowledgeItems": "Indeksirane stavke znanja: {{count}}",
-    "phoneNumbers": "Povezani brojevi telefona: {{count}}",
-    "currentGreeting": "Trenutni pozdrav"
+    "description": "Održavajte firmu {{businessName}} spremnom za pozive, SMS i zakazivanje."
   },
   "nextSteps": {
     "title": "Sledeći koraci",
-    "description": "Doradite ponašanje agenta pre nego što na njega usmerite prave pozive.",
-    "hours": "Podesite radno vreme i usluge kako bi zakazivanje predlagalo stvarne termine.",
-    "transfer": "Dodajte pravila preusmeravanja i rezervni broj pre nego što preusmerite hitne pozive.",
-    "snapshot": "Osvežite snimak podešavanja nakon većih promena pravila kako bi ih glasovni kanal brzo preuzeo."
+    "description": "Doradite ponašanje agenta pre nego što na njega usmerite prave pozive."
   },
   "activation": {
     "hearIt": {
@@ -255,7 +210,7 @@
     },
     "claimNumber": {
       "title": "Preuzmite svoj broj telefona",
-      "description": "Vaš paket uključuje namenski broj, a još ga niste izabrali. Izaberite ga i agent počinje da se javlja.",
+      "description": "Vaš paket uključuje broj. Izaberite ga i agent počinje da se javlja.",
       "cta": "Izaberi broj"
     },
     "freeTrial": {
@@ -270,7 +225,7 @@
     },
     "upgrade": {
       "title": "Dodelite agentu broj telefona",
-      "description": "Čuli ste kako radi. Uz namenski broj može da se javlja Vašim pravim klijentima, danju i noću.",
+      "description": "Izaberite paket da biste dobili broj koji Vaši klijenti mogu da pozovu.",
       "cta": "Izaberi paket"
     }
   },
@@ -303,7 +258,7 @@
       "testCall": "Pitajte ono što Vas klijenti najčešće pitaju.",
       "phoneNumber": "Dodelite agentu sopstveni broj da bi odgovarao pravim pozivaocima.",
       "phoneNumberTrial": "Odgovarajte na propuštene pozive besplatno 14 dana, bez kartice.",
-      "forwardCalls": "Zadržavate broj koji Vaši klijenti već zovu? Vaš agent može da odgovara i na pozive na tom broju. Opciono.",
+      "forwardCalls": "Opciono. Preusmerite broj koji Vaši klijenti već zovu.",
       "numberLost": "Besplatna proba je istekla. Izaberite paket da biste vratili svoj broj."
     },
     "stepActions": {

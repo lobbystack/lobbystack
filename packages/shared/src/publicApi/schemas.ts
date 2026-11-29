@@ -163,21 +163,21 @@ export const apiAgentSchema = z.object({
 const staffFirstMessage = z.string().trim().min(1).max(STAFF_FIRST_MESSAGE_MAX_LENGTH).nullable();
 
 export const apiReceptionistUpdateSchema = z.strictObject({
-  greeting: agentText.optional(),
-  tone: agentText.optional(),
+  greeting: agentText.optional().describe("What the receptionist says when it answers."),
+  tone: agentText.optional().describe("How it speaks, such as professional or warm."),
   summary: agentText.optional().describe("Can't be set: AI writes the business profile from the knowledge, so sending it is a 422. Add a knowledge entry instead."),
   regenerate_summary: z.literal(true).optional().describe("Has AI write the business profile again from the business's knowledge, even when it hasn't changed."),
-  booking_policy: agentText.optional(),
+  booking_policy: agentText.optional().describe("Rules it follows when it books."),
   voice_instructions: agentInstructions.optional().describe("Deprecated: use /rules with channel voice. Sets the text of the first voice rule and turns it on, adding the rule when there's none. null deletes that rule."),
   sms_instructions: agentInstructions.optional().describe("Deprecated: use /rules with channel sms. Sets the text of the first sms rule and turns it on, adding the rule when there's none. null deletes that rule."),
   chat_instructions: agentInstructions.optional().describe("Deprecated: use /rules with channels web_chat and instagram. Sets the text of the first web_chat rule and the first instagram rule and turns them on, adding them when there are none. null deletes them."),
-  transfer_mode: z.enum(transferModes).optional(),
+  transfer_mode: z.enum(transferModes).optional().describe("When it puts a caller through to transfer_number: never, always, on_request, on_urgent or during_business_hours."),
   transfer_number: e164.nullable().optional().describe("null removes it, which stops transfers."),
-  booking_mode: z.enum(bookingModes).optional(),
+  booking_mode: z.enum(bookingModes).optional().describe("instant: appointments are booked directly. request: the receptionist takes a request and the team confirms it. off: no booking."),
   voice: z.enum(agentVoices).optional().describe("Calls that start after the business snapshot refreshes use it."),
   staff_first_mode: z.enum(staffFirstModes).optional().describe("business_hours and always need a staff_first_number, a paid plan and a Twilio number."),
   staff_first_number: e164.nullable().optional().describe("Follows the same rules as transfer_number, and can't be one of the business's own numbers."),
-  staff_first_ring_seconds: z.union(staffFirstRingSeconds.map((seconds) => z.literal(seconds))).optional(),
+  staff_first_ring_seconds: z.union(staffFirstRingSeconds.map((seconds) => z.literal(seconds))).optional().describe("How long the staff phone rings before the receptionist answers: 10, 15, 20, 30, 45 or 60."),
   staff_first_message: staffFirstMessage.optional().describe("null removes it."),
   staff_first_handover_message: staffFirstMessage.optional().describe("null removes it."),
   appointment_change_policy: z.strictObject(appointmentChangePolicyFields).optional().describe("Send all four fields."),
@@ -196,14 +196,14 @@ export const apiRuleSchema = z.object({
 }).describe("An instruction the receptionist follows, on every channel or on one.");
 
 export const apiRuleCreateSchema = z.strictObject({
-  title: z.string().trim().min(1).max(RULE_TITLE_MAX_LENGTH),
+  title: z.string().trim().min(1).max(RULE_TITLE_MAX_LENGTH).describe("A short name for the rule, for your team."),
   content: z.string().trim().min(1).max(CHANNEL_RULE_CONTENT_CALL_MAX_LENGTH).describe("Up to 4,000 characters, or 8,000 for a rule with a channel, all of which calls use."),
   active: z.boolean().optional().describe("Defaults to true."),
   channel: ruleChannel.optional().describe("The one channel the rule applies on. Leave it out, or send null, for every channel."),
 });
 
 export const apiRuleUpdateSchema = z.strictObject({
-  title: z.string().trim().min(1).max(RULE_TITLE_MAX_LENGTH).optional(),
+  title: z.string().trim().min(1).max(RULE_TITLE_MAX_LENGTH).optional().describe("A short name for the rule, for your team."),
   content: z.string().trim().min(1).max(CHANNEL_RULE_CONTENT_CALL_MAX_LENGTH).optional().describe("Up to 4,000 characters, or 8,000 for a rule with a channel, all of which calls use."),
   active: z.boolean().optional().describe("false stops the receptionist following it without deleting it."),
   channel: ruleChannel.optional().describe("null puts it back on every channel."),
@@ -381,7 +381,7 @@ export const apiWidgetKeyCreatedSchema = apiWidgetKeySchema.extend({
 }).describe("A new widget key, with the script tag that adds the widget to a website.");
 
 export const apiWidgetKeyCreateSchema = z.strictObject({
-  label: z.string().trim().min(1).max(120).optional(),
+  label: z.string().trim().min(1).max(120).optional().describe("A name for the key, for your team, such as the website it's for."),
   allowed_origins: widgetOrigins.describe("The websites the widget may run on, as full http or https URLs. Only each one's origin is kept."),
   config: apiWidgetConfigSchema.optional(),
 });
@@ -465,7 +465,7 @@ export const apiNotificationPreferencesSchema = z.object({
 }).describe("The alerts the account the key acts as gets about this business. Each person on the team has their own.");
 
 export const apiNotificationPreferencesUpdateSchema = z.strictObject({
-  email_enabled: z.boolean().optional(),
+  email_enabled: z.boolean().optional().describe("false: no alert emails at all, whatever events says."),
   sms_enabled: z.boolean().optional().describe("Texts can be turned on only while sms.available is true."),
   events: z.strictObject(notificationEventShape(z.strictObject({ email: z.boolean().optional(), sms: z.boolean().optional() }).optional())).optional().describe("Only the events and switches sent change."),
   daily_summary: z.strictObject({
@@ -595,19 +595,19 @@ const serviceSlug = z.string().trim().toLowerCase().min(1).max(120).regex(/^[a-z
 const serviceStaffIds = z.array(id).max(100);
 
 export const apiServiceCreateSchema = z.strictObject({
-  name: z.string().trim().min(1).max(160),
+  name: z.string().trim().min(1).max(160).describe("The service's name, as callers would ask for it."),
   slug: serviceSlug.optional().describe("Made from the name when left out, keeping only its Latin letters and digits, so a name without any needs a slug. One another service already uses is a 409."),
-  description: z.string().trim().min(1).max(2_000).optional(),
+  description: z.string().trim().min(1).max(2_000).optional().describe("What the receptionist tells callers who ask about it."),
   duration_minutes: z.number().int().min(1).max(1_440).describe("How long an appointment for it lasts, from 1 minute to 24 hours."),
   active: z.boolean().optional().describe("Defaults to true."),
   staff_ids: serviceStaffIds.optional().describe("The staff members who take it. Leave it out, or send [], to let every active staff member take it. Inactive staff don't take bookings, so a service whose staff are all inactive can't be booked."),
 });
 
 export const apiServiceUpdateSchema = z.strictObject({
-  name: z.string().trim().min(1).max(160).optional(),
+  name: z.string().trim().min(1).max(160).optional().describe("The service's name, as callers would ask for it."),
   slug: serviceSlug.optional().describe("One another service already uses is a 409."),
   description: z.string().trim().min(1).max(2_000).nullable().optional().describe("null removes it."),
-  duration_minutes: z.number().int().min(1).max(1_440).optional(),
+  duration_minutes: z.number().int().min(1).max(1_440).optional().describe("How long an appointment for it lasts, from 1 minute to 24 hours."),
   active: z.boolean().optional().describe("false stops new bookings for it without deleting it."),
   staff_ids: serviceStaffIds.optional().describe("Replaces who takes it. [] lets every active staff member take it. Inactive staff don't take bookings, so a service whose staff are all inactive can't be booked."),
 });
@@ -787,7 +787,7 @@ export const apiKnowledgeEntryUpdateSchema = z.strictObject({
   title: z.string().trim().min(1).max(300).optional().describe("The entry's title, or an FAQ's question."),
   content: z.string().trim().min(1).max(20_000).optional().describe("The entry's text, or an FAQ's answer."),
   tags: z.array(z.string().trim().min(1).max(255)).max(100).optional().describe("Replaces the entry's labels. faq is reserved, because it marks an FAQ, so it is ignored here: an entry keeps its type."),
-  priority: z.number().int().min(-100).max(100).optional(),
+  priority: z.number().int().min(-100).max(100).optional().describe("From -100 to 100. Entries with higher numbers come first when the receptionist picks the entries it keeps ready on every call."),
   active: z.boolean().optional().describe("false stops the receptionist answering from the entry without deleting it."),
 });
 
@@ -852,7 +852,7 @@ export const apiKnowledgeSourceUpdateSchema = z.strictObject({
 });
 
 export const apiKnowledgeSourceCreateSchema = z.strictObject({
-  type: z.literal("website"),
+  type: z.literal("website").describe("Always website: the only kind of source added by address."),
   url: z.string().trim().min(1).max(2_000).describe("The site to read, such as https://example.com. A site that is already a source returns that source."),
 });
 

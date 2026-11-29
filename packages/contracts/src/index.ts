@@ -227,6 +227,7 @@ export const queueForJobType = {
   "email.sendNotice": "default",
   "sms.send": "critical",
   "appointment.sendChangeOtp": "critical",
+  "webCall.sendPhoneCode": "critical",
   "sms.syncPrice": "critical",
   // The agent's answer to an Instagram direct message, then its delivery.
   "sms.aiReply": "critical",

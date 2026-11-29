@@ -16,6 +16,7 @@ import type { DomainContext } from "./context";
 import { appendMessage, getOrCreateConversation } from "./conversations";
 import { callerLabel, notifyTeamInTransaction } from "./teamActivity";
 import { recordProductEventBestEffort } from "./productEvents";
+import { webCallPhoneConfirmed } from "./webCallPhoneChecks";
 import { CANCELLATION_REQUEST, createVoiceFollowUpTask, RESCHEDULE_REQUEST, type FollowUpRequest } from "./voice";
 
 // Actions the agent takes on a business's behalf, whatever the
@@ -127,6 +128,10 @@ export async function bookForCaller(
   }
   const { service, existing } = found;
   if (existing) return { ok: true, ...existing, serviceName: service.name, startsAt: input.startsAt, alreadyBooked: true };
+  // A website caller's answer about texts counts only for a number they proved is theirs by reading back its code.
+  const smsConsent = input.smsConsent && input.channel === "web_voice"
+    ? (input.callId && input.contactPhone && await webCallPhoneConfirmed(context, { businessId: input.businessId, callId: input.callId, phone: input.contactPhone }) ? input.smsConsent : undefined)
+    : input.smsConsent;
   try {
     const { appointmentId, employeeName } = await bookAppointment(context, {
       businessId: input.businessId,
@@ -139,7 +144,7 @@ export async function bookForCaller(
       ...(input.callId ? { callId: input.callId } : {}),
       ...(input.contactName ? { contactName: input.contactName } : {}),
       ...(input.preferredStaffId ? { preferredStaffId: input.preferredStaffId } : {}),
-      ...(input.smsConsent ? { smsConsent: input.smsConsent } : {}),
+      ...(smsConsent ? { smsConsent } : {}),
       ...(input.apiAudit ? { apiAudit: input.apiAudit } : {}),
       ...(input.operatorUserId ? { operatorUserId: input.operatorUserId } : {}),
       ...(input.durationMinutes ? { durationMinutes: input.durationMinutes } : {}),

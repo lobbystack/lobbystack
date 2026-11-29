@@ -41,6 +41,7 @@ export * from "./timeOff";
 export * from "./knowledge";
 export * from "./websiteCrawls";
 export * from "./websiteRefresh";
+export * from "./webCallPhoneChecks";
 export * from "./agentKnowledge";
 export * from "./knowledgeScope";
 export * from "./unansweredQuestions";

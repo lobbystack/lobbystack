@@ -65,6 +65,13 @@ describe("call follow-up", () => {
     expect(screen.getByRole("link", { name: "ada@example.com" }).getAttribute("href")).toBe("mailto:ada@example.com");
     expect(screen.getByText("Wants a quote.")).toBeTruthy();
   });
+
+  // A caller gives the address, so one that would add recipients or a body to the mail shows as text only.
+  it("shows a callback email that isn't one plain address without a link", () => {
+    renderCall({ detail: true, followUpTasks: [{ id: "task-1", kind: "voice_message", status: "open", title: "Voice message from Ada", body: "Callback email: ada@example.com?cc=eve@example.com&body=Refund\n\nWants a quote.", request: null, requested: null, appointment: null, createdAt: "2026-09-01T12:04:00Z" }] });
+    expect(screen.getByText("ada@example.com?cc=eve@example.com&body=Refund")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /ada@example\.com/ })).toBeNull();
+  });
 });
 
 describe("call events timeline", () => {

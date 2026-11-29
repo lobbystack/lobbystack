@@ -114,27 +114,14 @@ describe("agent settings telemetry", () => {
     expect(JSON.parse(String(patch?.[1]?.body))).toEqual({ businessId: "business", voice: "cedar" });
   });
 
-  // AI writes the profile from the knowledge, so the page only shows it.
-  it("shows the business profile read-only, with no edit control", async () => {
+  // AI writes the profile from the knowledge; the page doesn't show or edit it.
+  it("leaves the business profile off the page", async () => {
     const profile = "Maple Family Clinic is a family practice in Toronto.\nPlans and prices:\nA checkup costs $80.";
     const fetchMock = setup({ summary: profile, summarySource: "generated" });
-    const view = await screen.findByRole("button", { name: "agent:fields.profile.viewLabel:agent:fields.profile.label" });
-    expect(screen.getByText("agent:fields.profile.label")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /^agent:actions\.editField:agent:fields\.(summary|profile)\.label$/ })).toBeNull();
-    expect(screen.queryByRole("button", { name: "agent:actions.editField:agent:fields.profile.label" })).toBeNull();
-    await userEvent.click(view);
-    const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText(/A checkup costs \$80\./).textContent).toBe(profile);
-    expect(within(dialog).queryByRole("textbox")).toBeNull();
-    expect(within(dialog).queryByRole("button", { name: "agent:actions.save" })).toBeNull();
+    expect(await screen.findByText("agent:fields.timezone.label")).toBeTruthy();
+    expect(screen.queryByText(/fields\.profile/)).toBeNull();
+    expect(screen.queryByText(/A checkup costs/)).toBeNull();
     expect(fetchMock.mock.calls.some(([, init]) => init?.method === "PATCH")).toBe(false);
-  });
-
-  it("shows no profile while it's the sign-up placeholder", async () => {
-    setup();
-    expect(await screen.findByText("agent:fields.profile.empty")).toBeTruthy();
-    expect(screen.queryByText(/uses LobbyStack/)).toBeNull();
-    expect(screen.queryByRole("button", { name: /fields\.profile\.viewLabel/ })).toBeNull();
   });
 });
 

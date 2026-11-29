@@ -3,12 +3,6 @@
     "title": "Podešavanja",
     "description": "Upravljajte podacima naloga i podacima za prijavu."
   },
-  "layout": {
-    "businessDescription": "Upravljajte podacima naloga i podacima za prijavu.",
-    "integrationsDescription": "Povežite alate i aplikacije koje koristite.",
-    "billingDescription": "Pregledajte svoj paket u oblaku i nedavnu aktivnost.",
-    "usageDescription": "Pratite potrošnju u oblaku, ograničenja paketa i kada se resetuju u ovom obračunskom periodu."
-  },
   "sections": {
     "business": "Tim",
     "phoneNumber": "Broj telefona",
@@ -31,7 +25,7 @@
       "copy": "Kopiraj",
       "copied": "Kopirano",
       "copySnippet": "Kopiraj kod",
-      "hint": "Nalepite kod pre oznake </body> na svom sajtu. Čet se prikazuje na sajtovima koje ste naveli.",
+      "hint": "Nalepite ovo pre </body> na svom sajtu.",
       "done": "Gotovo"
     },
     "create": {
@@ -61,7 +55,7 @@
       "requirePhone": "Obavezan broj telefona",
       "showBeforeChat": "Pitaj pre početka razgovora",
       "liveChat": "Dozvolite posetiocima da razgovaraju sa Vašim timom",
-      "liveChatHint": "Kada posetilac tokom radnog vremena zatraži osobu, Vaš tim dobija upozorenje i može da odgovori iz Poruka. Ako se niko ne pridruži u roku od 3 minuta, agent nudi da primi poruku."
+      "liveChatHint": "Tokom radnog vremena posetioci mogu da traže osobu. Odgovorite iz Prijemnog sandučeta u roku od 3 minuta, inače agent prima poruku."
     },
     "positions": {
       "bottomRight": "Dole desno",
@@ -97,7 +91,7 @@
       "revokeConfirm": "Ukloniti ovaj vidžet? Čet će nestati sa svih sajtova koji ga koriste.",
       "save": "Sačuvaj",
       "saved": "Sačuvano",
-      "appearanceHint": "Promene boje i položaja stižu na vaš sajt za oko dva minuta.",
+      "appearanceHint": "Izmene se pojavljuju na sajtu za nekoliko minuta.",
       "snippet": "Kod za Vaš sajt",
       "snippetCopied": "Kod je kopiran",
       "noSnippet": "Ne možemo da prikažemo kod ovog starijeg vidžeta. Dodajte novi vidžet da biste dobili kod koji možete kopirati bilo kada.",
@@ -106,14 +100,14 @@
   },
   "billing": {
     "toast": {
-      "checkoutSuccess": "Plaćanje je uspešno završeno.",
-      "checkoutFailed": "Nije moguće otvoriti plaćanje.",
+      "checkoutSuccess": "Uplata je primljena.",
+      "checkoutFailed": "Nismo uspeli da otvorimo plaćanje. Pokušajte ponovo.",
       "paymentsUnavailable": "Plaćanje privremeno nije dostupno. Pokušajte ponovo za nekoliko minuta.",
-      "portalFailed": "Nije moguće otvoriti portal za korisnike."
+      "portalFailed": "Nismo uspeli da otvorimo naplatu. Pokušajte ponovo."
     },
     "pastDueBanner": {
       "title": "Plaćanje nije uspelo",
-      "description": "Vaša usluga ostaje aktivna tokom dodatnog roka za plaćanje. Ažurirajte način plaćanja da biste izbegli prekid.",
+      "description": "Agent se za sada i dalje javlja. Ažurirajte karticu da ne bi prestao.",
       "action": "Ažuriraj način plaćanja",
       "openingPortal": "Otvaranje naplate..."
     },
@@ -169,8 +163,8 @@
       "subscriptionStateTitle": "Pretplata",
       "billingPeriod": "Trenutni period se resetuje {{resetAt}}",
       "selfHostNotice": "Samostalno hostovani radni prostori koriste Vaše provajdere. Nema ograničenja potrošnje ni naplate.",
-      "enterpriseNotice": "Potrošnja i ograničenja su određeni Vašim Enterprise ugovorom.",
-      "proNotice": "Uključena potrošnja se resetuje svakog meseca. Dodatna potrošnja se naplaćuje po ceni prekoračenja.",
+      "enterpriseNotice": "Vaš Enterprise ugovor određuje potrošnju i ograničenja.",
+      "proNotice": "Uključeni iznos se resetuje svakog meseca. Potrošnja preko njega naplaćuje se po ceni prekoračenja.",
       "monthlySuffix": "/ mesečno",
       "annualEffectiveSuffix": "/ mesečno, uz godišnju naplatu",
       "paygMonthlySuffix": "+ plaćanje po potrošnji",
@@ -187,7 +181,6 @@
     },
     "upgradeDialog": {
       "title": "Nadogradite paket",
-      "description": "Izaberite paket koji najviše odgovara Vašem timu.",
       "providerSlow": "Provajder plaćanja je spor. I dalje otvaramo plaćanje...",
       "close": "Zatvori",
       "enterpriseSubject": "Enterprise paket",
@@ -206,7 +199,7 @@
       "allowanceTitle": "Potrošnja ovog meseca",
       "description": "Resetuje se {{resetAt}}.",
       "paygTitle": "Plaćanje po potrošnji",
-      "paygDescription": "Dodatna potrošnja koja se naplaćuje u ovom periodu. Resetuje se {{resetAt}}.",
+      "paygDescription": "Potrošnja preko uključenog iznosa. Resetuje se {{resetAt}}.",
       "knowledgeTitle": "Baza znanja",
       "voiceTitle": "Minuti razgovora",
       "chatsTitle": "Četovi",
@@ -227,10 +220,10 @@
       "meteredSuffix": "(po potrošnji)",
       "unlimited": "Neograničeno",
       "blocked": "Limit dostignut",
-      "blockedDescription": "Limit je dostignut — potrošnja je pauzirana do sledećeg perioda.",
+      "blockedDescription": "Limit je dostignut. Pauzirano do sledećeg obračunskog perioda.",
       "overageCount": "{{count}} preko limita",
       "overageCost": "≈ {{amount}} za prekoračenja",
-      "noOverages": "Bez prekoračenja — potrošnja je strogo ograničena na uključeni iznos.",
+      "noOverages": "Bez prekoračenja. Potrošnja staje na uključenom iznosu.",
       "overIncludedSummary": "{{count}} {{unit}} preko uključenog · <amount>≈ {{amount}}</amount> za prekoračenja",
       "units": {
         "voice": "min",
@@ -249,12 +242,12 @@
     "spendingCap": {
       "title": "Mesečni limit potrošnje",
       "placeholder": "25.00",
-      "amountLabel": "Limit prekoračenja",
-      "noCap": "Limit potrošnje nije podešen",
-      "currentSpend": "Trenutni trošak prekoračenja",
+      "amountLabel": "Mesečni limit",
+      "noCap": "Nema limita potrošnje",
+      "currentSpend": "Prekoračenje ovog meseca",
       "spendOfCap": "{{spend}} od {{cap}}",
       "spendAtLeastOfCap": "Najmanje {{spend}} od {{cap}}",
-      "reached": "Limit je dostignut — nova potrošnja iznad uključenih iznosa je pauzirana.",
+      "reached": "Dostigli ste limit potrošnje. Potrošnja preko uključenog iznosa je pauzirana.",
       "adminOnly": "Samo vlasnici i administratori radnog prostora mogu da menjaju ovaj limit.",
       "save": "Sačuvaj",
       "saving": "Čuvanje...",
@@ -262,15 +255,14 @@
       "updating": "Ažuriranje...",
       "remove": "Ukloni limit",
       "removing": "Uklanjanje...",
-      "saved": "Mesečni limit prekoračenja je sačuvan.",
-      "removed": "Mesečni limit prekoračenja je uklonjen.",
-      "invalidAmount": "Unesite iznos u USD koji nije negativan, sa najviše dve decimale.",
-      "saveFailed": "Nije moguće sačuvati mesečni limit prekoračenja.",
-      "removeFailed": "Nije moguće ukloniti mesečni limit prekoračenja."
+      "saved": "Limit potrošnje je sačuvan.",
+      "removed": "Limit potrošnje je uklonjen.",
+      "invalidAmount": "Unesite iznos u dolarima, na primer 25 ili 25.00.",
+      "saveFailed": "Nismo uspeli da sačuvamo limit potrošnje. Pokušajte ponovo.",
+      "removeFailed": "Nismo uspeli da uklonimo limit potrošnje. Pokušajte ponovo."
     },
     "transactions": {
       "title": "Istorija transakcija",
-      "description": "Porudžbine, povraćaji novca i naknade za podešavanje, sinhronizovani iz servisa Polar.",
       "empty": "Još nema transakcija.",
       "columns": {
         "date": "Datum",
@@ -358,7 +350,7 @@
       "extraNumbers": {
         "title": "Dodatni brojevi",
         "description": "Dajte agentu sopstveni broj.",
-        "price": "Od {{price}} po broju /mesečno",
+        "price": "Od {{price}} mesečno po broju",
         "count_one": "{{count}} dodatni broj",
         "count_few": "{{count}} dodatna broja",
         "count_other": "{{count}} dodatnih brojeva"
@@ -403,12 +395,11 @@
   "phoneNumber": {
     "current": {
       "label": "Trenutni broj telefona",
-      "description": "Ovo je broj na koji pozivaoci dobijaju Vašeg AI agenta.",
       "empty": "Još nemate broj."
     },
     "reclaim": {
       "title": "Ovaj broj će biti oslobođen {{date}}",
-      "description": "Free paket ne uključuje namenski poslovni broj. Pređite na Starter ili Pro pre tog datuma da biste zadržali {{number}}.",
+      "description": "Pređite na Starter ili Pro pre tog datuma da biste zadržali {{number}}.",
       "upgradeCta": "Nadogradite i zadržite broj",
       "extraNumbersEnded": "Dodatak Dodatni brojevi je istekao. Uzmite ga ponovo pre tog datuma da biste zadržali {{number}}."
     },
@@ -418,7 +409,7 @@
     },
     "requiresPaidPlan": {
       "title": "Namenski brojevi su deo plaćenih paketa",
-      "description": "Pređite na Starter ili Pro da biste dobili lokalni poslovni broj koji pozivaoci mogu da pozovu.",
+      "description": "Pređite na Starter ili Pro da biste dobili lokalni broj.",
       "upgradeCta": "Pogledaj pakete"
     },
     "partnerTierRequired": {
@@ -466,8 +457,7 @@
     "dialog": {
       "title": "Izaberite novi broj telefona",
       "description": "Broj telefona možete promeniti samo jednom.",
-      "getNumberTitle": "Izaberite broj telefona",
-      "getNumberDescription": "Izaberite broj na koji pozivaoci mogu da dobiju Vašeg AI agenta."
+      "getNumberTitle": "Izaberite broj telefona"
     },
     "picker": {
       "countryLabel": "Država",
@@ -508,29 +498,24 @@
     "title": "Postavke",
     "description": "Podesite jezik kontrolne table, format vremena i temu.",
     "save": "Ažuriraj postavke",
-    "saved": "Postavke prikaza su ažurirane.",
+    "saved": "Postavke su sačuvane.",
     "language": {
       "label": "Jezik kontrolne table",
-      "description": "Izaberite jezik kontrolne table.",
       "saveFailed": "Nismo uspeli da sačuvamo izbor jezika. Pokušajte ponovo."
     },
     "timeFormat": {
       "label": "Format vremena",
-      "description": "Izaberite 24-časovni format ili AM/PM.",
       "twentyFourHour": "24 časa",
       "ampm": "AM/PM"
     },
     "theme": {
       "label": "Tema",
-      "description": "Izaberite željenu temu.",
       "light": "Svetla",
-      "lightDescription": "Svetle površine sa blagim kontrastom za rad danju.",
-      "dark": "Tamna",
-      "darkDescription": "Prigušene površine koje su prijatnije za oči kasno uveče."
+      "dark": "Tamna"
     },
     "telemetry": {
-      "label": "Deli podatke telemetrije",
-      "description": "Pomozite nam da poboljšamo {{appName}} deljenjem anonimizovanih podataka o korišćenju i greškama.",
+      "label": "Deli podatke o korišćenju",
+      "description": "Šaljite {{appName}} anonimne podatke o korišćenju i greškama.",
       "saveFailed": "Nismo uspeli da sačuvamo podešavanje telemetrije. Pokušajte ponovo."
     }
   },
@@ -545,53 +530,22 @@
       "manage": "Upravljaj",
       "setUp": "Podesi"
     },
-    "providers": {
-      "google": "Sinhronizujte zakazivanja sa servisom Google Calendar."
-    },
     "google": {
       "sheetTitle": "Google Calendar",
-      "sheetDescription": "Povežite Google Calendar i izaberite kalendar u koji stižu zakazivanja.",
-      "privacyNoticeText": "Povezivanjem servisa Google Calendar omogućavate da {{appName}} čita dostupnost u Vašem kalendaru i da kreira, menja ili briše termine u kalendaru koji izaberete.",
-      "privacyPolicyLinkText": "Politika privatnosti",
-      "staffLabel": "Član tima",
-      "selectStaff": "Izaberite člana tima",
-      "chooseStaffFirst": "Izaberite člana tima čiji Google Calendar želite da povežete.",
+      "sheetDescription": "Izaberite kalendar u koji stižu zakazivanja.",
       "connect": "Poveži Google",
-      "connecting": "Preusmeravanje...",
       "reconnect": "Ponovo poveži",
       "disconnect": "Prekini vezu",
-      "disconnecting": "Prekidanje veze...",
       "disconnectedSuccess": "Veza sa servisom Google Calendar je prekinuta.",
-      "disconnectFailed": "Nije moguće prekinuti vezu sa servisom Google Calendar.",
-      "disconnectConfirmTitle": "Prekinuti vezu sa servisom Google Calendar?",
-      "disconnectConfirmDescription": "Ovim se uklanja trenutna veza sa servisom Google Calendar za zakazivanja.",
-      "disconnectConfirm": "Potvrđujete?",
-      "disconnectConfirmAction": "Prekini vezu sa Google Calendar",
-      "disconnectCancel": "Otkaži",
-      "connectedSuccess": "Google Calendar je uspešno povezan.",
-      "connectFailed": "Nije moguće dovršiti povezivanje sa servisom Google Calendar.",
-      "selectedCalendar": "Izabrani kalendar",
-      "noCalendarSelected": "Kalendar još nije izabran.",
+      "connectedSuccess": "Google Calendar je povezan.",
+      "connectFailed": "Nismo uspeli da povežemo Google Calendar. Pokušajte ponovo.",
       "calendarLabel": "Google kalendar",
       "selectCalendar": "Izaberite kalendar",
-      "chooseCalendarFirst": "Izaberite Google kalendar pre čuvanja.",
-      "loadingCalendars": "Učitavanje kalendara...",
       "refreshCalendars": "Osveži",
-      "calendarSaved": "Izbor Google kalendara je sačuvan.",
-      "calendarSaveFailed": "Nije moguće sačuvati izabrani Google kalendar.",
-      "calendarListFailed": "Nije moguće učitati Google kalendare.",
-      "mappedConnections": "Povezani Google nalozi",
-      "mappedConnectionsDescription": "Svaka Google veza pripada jednom članu tima koji prima zakazivanja.",
-      "unknownStaff": "Nepoznat član tima",
-      "noConnections": "Još nema veza sa servisom Google Calendar.",
-      "notConnectedForStaff": "Ovaj član tima još nema povezan Google Calendar.",
-      "notConnectedDescription": "Povežite Google Calendar da biste počeli da sinhronizujete zakazivanja.",
-      "noStaff": "Dodajte člana tima koji prima zakazivanja pre povezivanja servisa Google Calendar.",
+      "calendarSaved": "Kalendar je sačuvan.",
       "primaryCalendarLabel": "{{summary}} (glavni)",
-      "lastSyncState": "Stanje poslednje sinhronizacije",
-      "lastSyncOk": "U redu",
       "syncNeedsAttention": "Potrebna je pažnja",
-      "discoveryFailed": "Nije bilo moguće proveriti pristup kalendaru ili sinhronizaciju. Pokušajte ponovo da sinhronizujete ili ponovo povežite Google nalog."
+      "discoveryFailed": "Agent nije mogao da pristupi Google Calendar nalogu. Osvežite ili ponovo povežite nalog."
     },
     "calcom": {
       "sheetTitle": "Cal.com",
@@ -600,14 +554,14 @@
       "reconnect": "Ponovo poveži",
       "disconnect": "Prekini vezu",
       "connectedSuccess": "Cal.com je povezan. Izaberite tip događaja za zakazivanje.",
-      "connectFailed": "Povezivanje sa Cal.com nije uspelo. Pokušajte ponovo.",
+      "connectFailed": "Nismo uspeli da povežemo Cal.com. Pokušajte ponovo.",
       "disconnectedSuccess": "Veza sa Cal.com je prekinuta.",
       "eventTypeLabel": "Tip događaja",
       "selectEventType": "Izaberite tip događaja",
       "eventTypeSaved": "Tip događaja je sačuvan.",
       "refresh": "Osveži",
       "syncNeedsAttention": "Potrebna je pažnja",
-      "syncFailed": "Vaš agent nije uspeo da završi sinhronizaciju sa Cal.com i neće nuditi termine dok sinhronizacija ne uspe. Sam pokušava ponovo, a možete i da kliknete na Osveži.",
+      "syncFailed": "Agent ne može da nudi Cal.com termine dok sinhronizacija ne uspe. Sam pokušava ponovo, ili kliknite na Osveži.",
       "discoveryFailed": "Vaš agent ne može da pristupi vašem Cal.com nalogu. Osvežite ili ponovo povežite nalog.",
       "warningsTitle": "Proverite ovaj tip događaja u Cal.com",
       "warnings": {
@@ -624,7 +578,7 @@
       "reconnect": "Poveži ponovo",
       "disconnect": "Prekini vezu",
       "connectedSuccess": "Calendly je povezan. Izaberite tip događaja za zakazivanje.",
-      "connectFailed": "Povezivanje sa Calendly nije uspelo. Pokušajte ponovo.",
+      "connectFailed": "Nismo uspeli da povežemo Calendly. Pokušajte ponovo.",
       "connectNotAdmin": "Samo vlasnik ili administrator firme može da poveže Calendly.",
       "disconnectedSuccess": "Veza sa Calendly je prekinuta.",
       "eventTypeLabel": "Tip događaja",
@@ -632,7 +586,7 @@
       "eventTypeSaved": "Tip događaja je sačuvan.",
       "refresh": "Osveži",
       "syncNeedsAttention": "Potrebna pažnja",
-      "syncFailed": "Agent nije mogao da završi sinhronizaciju sa Calendly i neće nuditi termine dok sinhronizacija ne uspe. Sam pokušava ponovo, a možete i da kliknete na Osveži.",
+      "syncFailed": "Agent ne može da nudi Calendly termine dok sinhronizacija ne uspe. Sam pokušava ponovo, ili kliknite na Osveži.",
       "discoveryFailed": "Agent nije mogao da pristupi vašem Calendly nalogu. Osvežite ili ponovo povežite nalog.",
       "blockedOption": "{{name}} (nije moguće zakazati)",
       "planRequiredTitle": "Potreban je plaćeni paket",
@@ -675,14 +629,11 @@
     },
     "summary": {
       "title": "Pregled sinhronizacije kalendara",
-      "description": "Brz pregled rada integracija.",
-      "connectedCalendars": "Povezani kalendari",
-      "openIssues": "Otvoreni problemi sinhronizacije",
-      "syncedAppointments": "Sinhronizovani termini"
+      "description": "Brz pregled rada integracija."
     },
     "instagram": {
       "connectedSuccess": "Instagram je povezan. Vaš agent sada odgovara na direktne poruke.",
-      "connectFailed": "Povezivanje Instagrama nije uspelo. Pokušajte ponovo.",
+      "connectFailed": "Nismo uspeli da povežemo Instagram. Pokušajte ponovo.",
       "accountInUse": "Ovaj Instagram nalog je već povezan sa drugim radnim prostorom.",
       "permissionMissing": "Vašem agentu je potreban pristup porukama na Instagramu. Ponovo povežite Instagram i dozvolite pristup.",
       "reconnect": "Ponovo poveži"
@@ -758,7 +709,7 @@
     },
     "businessName": {
       "label": "Naziv firme",
-      "description": "Ovaj naziv se prikazuje na kontrolnoj tabli i u podacima o firmi koje vide klijenti.",
+      "description": "Ovaj naziv vide Vaš tim i klijenti.",
       "placeholder": "Porodična klinika Maple",
       "save": "Sačuvaj",
       "saving": "Čuvanje...",
@@ -767,7 +718,7 @@
     },
     "changeEmail": {
       "label": "Promeni imejl",
-      "description": "Imejl adresa kojom se prijavljujete.",
+      "description": "Imejl kojim se prijavljujete.",
       "newEmailLabel": "Novi imejl",
       "newEmailPlaceholder": "ime@example.com",
       "save": "Pošalji link za potvrdu",
@@ -780,7 +731,7 @@
         "invalidPassword": "Trenutna lozinka nije ispravna.",
         "alreadyExists": "Nalog sa tom imejl adresom već postoji.",
         "unchanged": "Unesite drugu imejl adresu.",
-        "noEmail": "Za ovaj nalog još nije podešen imejl.",
+        "noEmail": "Ovaj nalog još nema imejl.",
         "required": "Unesite novu imejl adresu.",
         "invalid": "Unesite ispravnu imejl adresu.",
         "failed": "Nismo uspeli da pošaljemo link za potvrdu. Pokušajte ponovo."
@@ -806,7 +757,7 @@
         "specialCharacterMissing": "Uključite najmanje jedan specijalni znak.",
         "unchanged": "Izaberite lozinku koja se razlikuje od trenutne.",
         "invalidCurrent": "Trenutna lozinka nije ispravna.",
-        "failed": "Nije moguće ažurirati lozinku."
+        "failed": "Nismo uspeli da promenimo lozinku. Pokušajte ponovo."
       }
     }
   },
@@ -823,7 +774,7 @@
       "invitedOn": "Poziv poslat {{date}}",
       "status": {
         "pending": "Na čekanju",
-        "handover": "Predaja radnog prostora"
+        "handover": "Postaje vlasnik"
       },
       "actions": {
         "moreOptions": "Još opcija",
@@ -840,20 +791,19 @@
     "invite": {
       "action": "Pozovi",
       "title": "Pozovite člana tima",
-      "description": "Pošaljite poziv imejlom za pridruživanje ovom radnom prostoru.",
       "emailLabel": "Imejl adresa",
       "emailPlaceholder": "kolega@firma.com",
-      "roleLabel": "Izaberite ulogu",
+      "roleLabel": "Uloga",
       "roles": {
-        "adminDescription": "Poziva članove tima i upravlja njima, menja podešavanja radnog prostora i naplatu.",
-        "viewerDescription": "Pregleda pozive, kontakte i aktivnost na kontrolnoj tabli, bez mogućnosti izmena."
+        "adminDescription": "Upravlja timom, podešavanjima i naplatom.",
+        "viewerDescription": "Vidi sve, ali ne može ništa da menja."
       },
       "submit": "Pošalji poziv",
       "sending": "Slanje poziva...",
       "sent": "Poziv je poslat na {{email}}.",
       "errors": {
         "invalidEmail": "Unesite ispravnu imejl adresu.",
-        "partnerMember": "{{email}} je u timu partnera ovog radnog prostora. Radi ovde iz partnerske konzole, pa ne može da se pridruži timu.",
+        "partnerMember": "{{email}} je u timu Vašeg partnera i već radi ovde iz partnerske konzole.",
         "failed": "Nismo uspeli da pošaljemo poziv. Pokušajte ponovo."
       },
       "emailRequired": "Unesite imejl adresu.",
@@ -886,7 +836,7 @@
   },
   "hours": {
     "title": "Radno vreme",
-    "description": "Strukturisano radno vreme ima prednost nad dokumentima i pomaže agentu da pouzdano odgovara na pitanja o dostupnosti.",
+    "description": "Agent zakazuje i odgovara prema ovom radnom vremenu.",
     "save": "Sačuvaj radno vreme",
     "saving": "Čuvanje...",
     "leaveBlank": "Ostavite dan prazan da biste ga označili kao neradni.",
@@ -920,7 +870,7 @@
   },
   "phoneRouting": {
     "title": "Rutiranje brojeva telefona",
-    "description": "Povežite Twilio brojeve sa ovim radnim prostorom kako bi pozivi uživo i SMS poruke učitali odgovarajući snimak agenta.",
+    "description": "Izaberite koji agent odgovara na kom broju.",
     "managedNumber": "Upravljani broj",
     "selectNumber": "Izaberite broj",
     "addNewNumber": "Dodaj novi broj",
@@ -983,28 +933,23 @@
     "timezone": "Vremenska zona",
     "transferPolicy": "Pravila preusmeravanja",
     "services": "Usluge u snimku",
-    "knowledgeDigest": "Sažetak znanja",
-    "emptyDigest": "Sažetak još nije generisan. Dodajte znanje ili dokumente kako bi agent imao više informacija."
+    "knowledgeDigest": "Sažetak znanja"
   },
   "nextSteps": {
     "title": "Sledeći koraci",
-    "description": "Doradite ponašanje agenta pre nego što preusmerite stvarne pozive.",
-    "hours": "Podesite radno vreme, usluge i dodelu članova tima kako bi zakazivanje predlagalo stvarne termine.",
-    "transfer": "Dodajte pravila preusmeravanja i rezervni broj pre nego što počnete da preusmeravate hitne pozive.",
-    "snapshot": "Osvežite snimak posle većih promena pravila kako bi ih glasovni agent brzo preuzeo."
+    "description": "Doradite ponašanje agenta pre nego što preusmerite stvarne pozive."
   },
   "notifications": {
     "title": "Obaveštenja",
-    "description": "Izaberite koji događaji šalju upozorenje na Vaš telefon ili imejl.",
     "actions": {
       "testEmail": "Probni imejl",
       "testSms": "Probni SMS",
       "testing": "Slanje..."
     },
     "toast": {
-      "saveFailed": "Podešavanja obaveštenja nisu sačuvana.",
+      "saveFailed": "Nismo uspeli da sačuvamo obaveštenja. Pokušajte ponovo.",
       "smsUnavailable": "Potvrdite broj telefona pre uključivanja SMS obaveštenja.",
-      "smsSenderUnavailable": "Podesite pošiljaoca SMS upozorenja pre uključivanja SMS obaveštenja.",
+      "smsSenderUnavailable": "SMS upozorenja još nisu podešena na ovoj kontrolnoj tabli.",
       "testEmailSent": "Probni imejl je poslat.",
       "testSmsSent": "Probni SMS je poslat.",
       "testFailed": "Nije moguće poslati probno obaveštenje."
@@ -1012,13 +957,11 @@
     "sources": {
       "title": "Kanali",
       "email": {
-        "title": "Imejl",
-        "description": "Primajte upozorenja imejlom."
+        "title": "Imejl"
       },
       "sms": {
         "title": "SMS",
-        "description": "Primajte upozorenja putem SMS-a.",
-        "senderMissingDescription": "Nije dostupno. Ovaj radni prostor nema pošiljaoca SMS upozorenja."
+        "senderMissingDescription": "SMS upozorenja još nisu podešena na ovoj kontrolnoj tabli."
       }
     },
     "communication": {
@@ -1031,7 +974,7 @@
         "description": "Kada vaš agent završi poziv, uz rezime."
       },
       "voiceMessage": {
-        "title": "Primljena glasovna poruka",
+        "title": "Nova glasovna poruka",
         "description": "Kada pozivalac ostavi poruku tokom poziva."
       },
       "appointmentBooked": {
@@ -1047,16 +990,16 @@
         "description": "Kada klijent pošalje SMS na Vaš poslovni broj."
       },
       "smsFailed": {
-        "title": "SMS obaveštenje klijentu nije uspelo",
-        "description": "Kada SMS za potvrdu termina ili podsetnik ne uspe ili ne bude isporučen."
+        "title": "SMS klijentu nije uspeo",
+        "description": "Kada SMS potvrda ili podsetnik ne stigne."
       },
       "calendarSync": {
         "title": "Problem sa sinhronizacijom kalendara",
-        "description": "Kada termin ne može da se sinhronizuje sa kalendarom i zahteva pažnju."
+        "description": "Kada termin ne može da se sinhronizuje sa kalendarom."
       },
       "transferFailed": {
         "title": "Preusmeravanje poziva nije uspelo",
-        "description": "Kada je AI pokušao da preusmeri pozivaoca na osobu, ali preusmeravanje nije uspelo."
+        "description": "Kada agent ne uspe da prebaci pozivaoca."
       },
       "aiReplyFailed": {
         "title": "Agent je prestao da odgovara",
@@ -1068,11 +1011,11 @@
       },
       "liveChatRequest": {
         "title": "Posetilac traži osobu",
-        "description": "Kada posetilac Vašeg sajta zatraži razgovor sa nekim iz Vašeg tima. Odgovorite iz Poruka u roku od 3 minuta da biste se pridružili razgovoru."
+        "description": "Kada posetilac sajta traži nekog iz Vašeg tima. Odgovorite iz Prijemnog sandučeta u roku od 3 minuta."
       },
       "webhookDisabled": {
         "title": "Webhook endpoint je isključen",
-        "description": "Kada {{appName}} prestane da šalje događaje na webhook endpoint jer nijedna isporuka nije uspela oko jedan dan."
+        "description": "Kada {{appName}} isključi webhook koji ne radi već jedan dan."
       }
     },
     "systemIssues": {
@@ -1107,7 +1050,7 @@
       "errors": {
         "invalidNumber": "Unesite ispravan broj mobilnog telefona.",
         "unreachable": "Upozorenja stižu sa besplatnog broja. Koristite broj iz SAD ili Kanade.",
-        "senderMissing": "Ovaj radni prostor nema pošiljaoca SMS upozorenja.",
+        "senderMissing": "SMS upozorenja još nisu podešena na ovoj kontrolnoj tabli.",
         "cooldown": "Sačekajte 30 sekundi pre novog zahteva.",
         "rateLimited": "Previše kodova. Pokušajte ponovo za sat vremena.",
         "sendFailed": "Slanje koda nije uspelo. Pokušajte ponovo.",
@@ -1148,7 +1091,7 @@
       "description": "Dajte ključu naziv koji ćete prepoznati i dozvolite samo pristup koji mu je potreban.",
       "nameLabel": "Naziv",
       "namePlaceholder": "CRM sinhronizacija",
-      "scopesLabel": "Pristup",
+      "scopesLabel": "Dozvole",
       "nameRequired": "Unesite naziv.",
       "scopesRequired": "Izaberite bar jednu dozvolu.",
       "cancel": "Otkaži",
@@ -1164,7 +1107,7 @@
     "revoke": {
       "action": "Opozovi",
       "title": "Opozvati ovaj API ključ?",
-      "description": "Sve što koristi {{name}} odmah prestaje da radi. Ovo ne može da se poništi. {{appName}} isključuje i webhookove koje je ovaj ključ napravio.",
+      "description": "Sve što koristi {{name}} prestaje da radi, a njegovi webhookovi se isključuju. Ovo ne možete da poništite.",
       "confirm": "Opozovi ključ",
       "cancel": "Otkaži",
       "done": "API ključ je opozvan",
@@ -1173,28 +1116,66 @@
     "update": {
       "action": "Ažuriraj",
       "title": "Ažurirajte {{name}}",
-      "description": "Promenite naziv ili pristup. Ključ ostaje isti, a aplikacije koje ga koriste dobijaju novi pristup od sledećeg zahteva.",
+      "description": "Ključ ostaje isti. Aplikacije koje ga koriste odmah dobijaju novi pristup.",
       "submit": "Sačuvaj",
       "saving": "Čuvanje…",
       "cancel": "Otkaži",
       "done": "API ključ je ažuriran"
     },
-    "scopes": {
-      "business_read": "Čitanje podataka o firmi, radnog vremena, usluga, kao i podešavanja i pravila agenta",
-      "business_write": "Izmena podataka o firmi, radnog vremena, usluga, kao i podešavanja i pravila agenta, uključujući broj na koji se pozivi prebacuju",
-      "calls_read": "Čitanje poziva, rezimea i transkripata",
-      "contacts_read": "Čitanje kontakata",
-      "contacts_write": "Kreiranje i izmena kontakata",
-      "appointments_read": "Čitanje zakazanih i slobodnih termina",
-      "appointments_write": "Zakazivanje, otkazivanje i pomeranje termina",
-      "messages_read": "Čitanje poruka koje je primio agent",
-      "messages_write": "Označavanje poruka kao završenih",
-      "knowledge_read": "Čitanje unosa u znanje, čestih pitanja, veb-sajtova i fajlova",
-      "knowledge_write": "Dodavanje, izmena i brisanje unosa u znanje, čestih pitanja, veb-sajtova i fajlova",
-      "billing_manage": "Pregled plana, podešavanje limita potrošnje i pokretanje plaćanja",
-      "phone_numbers_manage": "Pretraga, kupovina, zamena i oslobađanje brojeva telefona",
-      "team_manage": "Pozivanje i uklanjanje članova tima, promena uloga i predaja radnog prostora",
-      "webhooks_manage": "Kreiranje i brisanje webhook endpointa"
+    "permissions": {
+      "about": "O dozvoli {{name}}",
+      "modes": {
+        "all": "Sve",
+        "restricted": "Ograničene"
+      },
+      "levels": {
+        "none": "Bez pristupa",
+        "read": "Čitanje",
+        "write": "Pisanje",
+        "manage": "Upravljanje"
+      },
+      "resources": {
+        "business": {
+          "name": "Firma",
+          "description": "Podaci o firmi, radno vreme, usluge i podešavanja agenta."
+        },
+        "calls": {
+          "name": "Pozivi",
+          "description": "Pozivi, sa sažecima i transkriptima."
+        },
+        "contacts": {
+          "name": "Kontakti",
+          "description": "Kontakti. Pisanje omogućava dodavanje i izmenu."
+        },
+        "appointments": {
+          "name": "Termini",
+          "description": "Termini i slobodna vremena. Pisanje zakazuje, pomera i otkazuje."
+        },
+        "messages": {
+          "name": "Poruke",
+          "description": "Poruke koje je agent primio. Pisanje ih označava rešenim."
+        },
+        "knowledge": {
+          "name": "Znanje",
+          "description": "Sajtovi, fajlovi i česta pitanja. Pisanje dodaje, menja i briše."
+        },
+        "phoneNumbers": {
+          "name": "Brojevi telefona",
+          "description": "Pronalaženje, kupovina, zamena i oslobađanje brojeva."
+        },
+        "webhooks": {
+          "name": "Webhookovi",
+          "description": "Pravljenje i brisanje webhook endpointa."
+        },
+        "billing": {
+          "name": "Naplata",
+          "description": "Pregled paketa, limit potrošnje i pokretanje plaćanja."
+        },
+        "team": {
+          "name": "Tim",
+          "description": "Pozivanje i uklanjanje članova i promena uloga."
+        }
+      }
     }
   },
   "webhooks": {
@@ -1212,7 +1193,7 @@
     },
     "failing": {
       "title": "Isključili smo ovaj endpoint",
-      "description": "Nijedna isporuka nije uspela oko jedan dan. Popravite endpoint, pa ga ponovo uključite. Da biste poslali propuštene događaje, koristite Pošalji ponovo u dnevniku isporuka."
+      "description": "Nijedna isporuka nije uspela jedan dan. Popravite endpoint i ponovo ga uključite, pa pošaljite propuštene događaje iz dnevnika isporuka."
     },
     "form": {
       "urlLabel": "URL endpointa",
@@ -1293,7 +1274,7 @@
   "connectedApps": {
     "title": "MCP veze",
     "emptyTitle": "Još nema MCP veza",
-    "emptyDescription": "Da biste dodali vezu, dodajte {{appName}} u podešavanjima asistenta i prijavite se.",
+    "emptyDescription": "Dodajte {{appName}} u podešavanjima svoje AI aplikacije, pa se prijavite.",
     "neverUsed": "Nikad korišćena",
     "unnamed": "Aplikacija bez naziva",
     "connectedOn": "Povezana {{date}}",
@@ -1307,24 +1288,11 @@
       "cancel": "Otkaži",
       "done": "Veza sa aplikacijom je prekinuta",
       "failed": "Nismo uspeli da prekinemo vezu sa aplikacijom. Pokušajte ponovo."
-    },
-    "scopes": {
-      "business_read": "Čitanje podataka o firmi, radnog vremena, usluga, kao i podešavanja i pravila agenta",
-      "business_write": "Izmena podataka o firmi, radnog vremena, usluga, kao i podešavanja i pravila agenta, uključujući broj na koji se pozivi prebacuju",
-      "calls_read": "Čitanje poziva, rezimea i transkripata",
-      "contacts_read": "Čitanje kontakata",
-      "contacts_write": "Kreiranje i izmena kontakata",
-      "appointments_read": "Čitanje zakazanih i slobodnih termina",
-      "appointments_write": "Zakazivanje, otkazivanje i pomeranje termina",
-      "messages_read": "Čitanje poruka koje je primio agent",
-      "messages_write": "Označavanje poruka kao završenih",
-      "knowledge_read": "Čitanje i pretraga unosa u znanje, čestih pitanja, veb-sajtova i fajlova",
-      "knowledge_write": "Dodavanje, izmena i brisanje unosa u znanje, čestih pitanja, veb-sajtova i fajlova"
     }
   },
   "partnerAccess": {
     "title": "Pristup partnera",
-    "description": "Svaki put kada je neko iz tima vašeg partnera otvorio vašu kontrolnu tablu da vam pomogne, i kada ju je napustio.",
+    "description": "Kada je tim Vašeg partnera otvorio Vašu kontrolnu tablu i kada ju je napustio.",
     "empty": "Niko iz tima vašeg partnera još nije otvorio vašu kontrolnu tablu.",
     "adminsOnly": "Samo vlasnici i administratori vide ko je otvorio kontrolnu tablu.",
     "loadFailed": "Nismo uspeli da učitamo ovaj spisak. Pokušajte ponovo.",

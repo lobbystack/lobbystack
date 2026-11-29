@@ -13,9 +13,12 @@ vi.mock("@lobbystack/domain", async () => ({
   requestRescheduleForCaller: vi.fn(async () => ({ ok: true, inboxItemId: "inbox_2" })),
   resolveEmployee: vi.fn(),
   takeMessageForStaff: vi.fn(async () => ({ ok: true, inboxItemId: "inbox_3" })),
+  webCallPhoneConfirmed: vi.fn(async () => false),
+  requestWebCallPhoneCode: vi.fn(async () => ({ ok: true, checkId: "check_1" })),
+  verifyWebCallPhoneCode: vi.fn(async () => ({ ok: true })),
 }));
 
-import { bookForCaller, recordUnansweredQuestion, requestCancellationForCaller, requestRescheduleForCaller, resolveEmployee, searchKnowledgeEvidence, takeMessageForStaff } from "@lobbystack/domain";
+import { bookForCaller, recordUnansweredQuestion, requestCancellationForCaller, requestRescheduleForCaller, requestWebCallPhoneCode, resolveEmployee, searchKnowledgeEvidence, takeMessageForStaff, verifyWebCallPhoneCode, webCallPhoneConfirmed } from "@lobbystack/domain";
 import { agentCapabilities, type Conversation } from "./capabilities";
 import { createAgentTools, type AgentChannel } from "./tools";
 
@@ -32,6 +35,7 @@ describe("createAgentTools", () => {
       [demoSnapshot, phoneCall],
       [{ ...demoSnapshot, bookingMode: "request" }, phoneCall],
       [demoSnapshot, { channel: "web_voice", intakeOnly: true, callControl }],
+      [demoSnapshot, { channel: "web_voice", callId: "call_web", callControl }],
       [demoSnapshot, { channel: "web_chat", testChat: true }],
     ] as Array<[BusinessContextSnapshot, Conversation]>) {
       expect(Object.keys(createAgentTools({ domain: { db: {} as never }, snapshot, ...conversation }))).toEqual(agentCapabilities(snapshot, conversation).tools);
@@ -257,18 +261,46 @@ describe("bookAppointment", () => {
     const textingSnapshot = { ...demoSnapshot, bookingMode: "instant" as const };
     const bookOnWebsite = (channel: AgentChannel, input: Record<string, unknown>) => {
       vi.mocked(bookForCaller).mockClear();
-      const tools = createAgentTools({ domain: { db: {} as never }, channel, snapshot: textingSnapshot });
+      const tools = createAgentTools({ domain: { db: {} as never }, channel, callId: "call_web", snapshot: textingSnapshot });
       return { tools, booked: (tools.bookAppointment!.execute! as (input: object, options: object) => Promise<Record<string, unknown>>)({ serviceName: "General Checkup", startsAt: "2026-10-06T10:00", contactName: "Ada", contactEmail: "ada@example.com", ...input }, { toolCallId: "1", messages: [] }) };
     };
 
     it("books with the number and the answer to the texting question, and says whether a text comes", async () => {
+      vi.mocked(webCallPhoneConfirmed).mockResolvedValueOnce(true);
       await expect(bookOnWebsite("web_voice", { contactPhone: "+14165550123", textConsent: "agreed" }).booked).resolves.toMatchObject({ ok: true, textConfirmation: "The caller will get a text confirming the booking at +14165550123." });
       expect(vi.mocked(bookForCaller).mock.lastCall?.[1]).toMatchObject({ contactEmail: "ada@example.com", contactPhone: "+14165550123", smsConsent: "agreed" });
+      expect(webCallPhoneConfirmed).toHaveBeenCalledWith(expect.anything(), { businessId: expect.any(String), callId: "call_web", phone: "+14165550123" });
       await expect(bookOnWebsite("web_voice", { contactPhone: "+14165550123", textConsent: "declined" }).booked).resolves.toMatchObject({ ok: true, textConfirmation: expect.stringContaining("didn't agree") });
       expect(vi.mocked(bookForCaller).mock.lastCall?.[1]).toMatchObject({ smsConsent: "declined" });
       // Without a number, the email is the confirmation, and no answer is saved.
       await bookOnWebsite("web_voice", {}).booked;
       expect(vi.mocked(bookForCaller).mock.lastCall?.[1]).not.toHaveProperty("smsConsent");
+    });
+
+    // Anyone can say a number, so it gets texts only once the caller reads back the code sent to it.
+    it("won't book with a yes to texts for a number the caller hasn't confirmed", async () => {
+      await expect(bookOnWebsite("web_voice", { contactPhone: "+14165550123", textConsent: "agreed" }).booked).resolves.toMatchObject({ ok: false, reason: expect.stringContaining("sendTextCode") });
+      expect(bookForCaller).not.toHaveBeenCalled();
+    });
+
+    it("texts a code to the number and checks the one the caller reads back", async () => {
+      const { tools } = bookOnWebsite("web_voice", {});
+      const run = (name: "sendTextCode" | "checkTextCode", input: object) => (tools[name]!.execute! as (input: object, options: object) => Promise<Record<string, unknown>>)(input, { toolCallId: "1", messages: [] });
+      await expect(run("sendTextCode", { phone: "+14165550123" })).resolves.toMatchObject({ ok: true, result: expect.stringContaining("checkTextCode") });
+      expect(requestWebCallPhoneCode).toHaveBeenCalledWith(expect.anything(), { businessId: expect.any(String), callId: "call_web", phone: "+14165550123" });
+      await expect(run("checkTextCode", { phone: "+14165550123", code: "4 8 2 1" })).resolves.toMatchObject({ ok: true });
+      expect(verifyWebCallPhoneCode).toHaveBeenCalledWith(expect.anything(), { businessId: expect.any(String), callId: "call_web", phone: "+14165550123", code: "4 8 2 1" });
+      vi.mocked(verifyWebCallPhoneCode).mockResolvedValueOnce({ ok: false, reason: "mismatch", attemptsLeft: 1 });
+      await expect(run("checkTextCode", { phone: "+14165550123", code: "1111" })).resolves.toMatchObject({ ok: false, reason: "That code doesn't match. 1 try left." });
+      vi.mocked(requestWebCallPhoneCode).mockResolvedValueOnce({ ok: false, reason: "too_many_for_number" });
+      await expect(run("sendTextCode", { phone: "+14165550123" })).resolves.toMatchObject({ ok: false, reason: expect.stringContaining("Book without contactPhone") });
+    });
+
+    it("offers the code tools only on a website call with texts", () => {
+      expect(Object.keys(bookOnWebsite("web_voice", {}).tools)).toEqual(expect.arrayContaining(["sendTextCode", "checkTextCode"]));
+      expect(Object.keys(bookOnWebsite("web_chat", {}).tools)).not.toContain("sendTextCode");
+      const phoneCall = createAgentTools({ domain: { db: {} as never }, channel: "voice", callerPhone: "+14165550100", callId: "call_1", callControl, snapshot: textingSnapshot });
+      expect(Object.keys(phoneCall)).not.toContain("sendTextCode");
     });
 
     it("offers it only on a website call, for a business that sends texts", () => {

@@ -38,6 +38,7 @@ import { useTelemetry } from "@/components/product-analytics";
 import { formatDateTime } from "@/lib/locale";
 import { Status } from "@/components/ui/status";
 import { CONTACT_STATUS_VARIANTS } from "@/lib/status-variants";
+import { mailtoHref } from "@/lib/mailto";
 
 type Detail = {
   call: {
@@ -259,7 +260,7 @@ function FollowUpDetails({ followUp }: { followUp: Detail["followUpTasks"][numbe
     <p className="type-item-title">{title}</p>
     {fields.length || details.callbackEmail ? <div className="flex flex-col gap-1">
       {fields.map(([label, value]) => <p className="type-body-muted" key={label}>{t("followUp.field", { label, value })}</p>)}
-      {details.callbackEmail ? <p className="type-body-muted"><Trans components={{ email: <a className="break-all underline-offset-4 hover:underline" href={`mailto:${details.callbackEmail}`}>{details.callbackEmail}</a> }} i18nKey="followUp.emailField" t={t} values={{ label: t("followUp.fields.callbackEmail"), value: details.callbackEmail }} /></p> : null}
+      {details.callbackEmail ? <p className="type-body-muted"><Trans components={{ email: mailtoHref(details.callbackEmail) ? <a className="break-all underline-offset-4 hover:underline" href={mailtoHref(details.callbackEmail)!}>{details.callbackEmail}</a> : <span className="break-all">{details.callbackEmail}</span> }} i18nKey="followUp.emailField" t={t} values={{ label: t("followUp.fields.callbackEmail"), value: details.callbackEmail }} /></p> : null}
     </div> : null}
     {details.message ? <p className="type-body-muted">{details.message}</p> : null}
   </>;

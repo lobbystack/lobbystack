@@ -1,4 +1,4 @@
-import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
+import { McpServer, type CallToolResult, type StandardSchemaV1, type StandardSchemaWithJSON } from "@modelcontextprotocol/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
@@ -18,7 +18,7 @@ import {
   type PartnerSubject,
   type TemplateStorage,
 } from "@lobbystack/domain";
-import { apiOperations, type ApiErrorCode, type ApiKeyScope, type ApiOperationId } from "@lobbystack/shared";
+import { apiOperations, type ApiErrorCode, type ApiKeyScope, type ApiOperationId, type McpToolsVersion } from "@lobbystack/shared";
 
 import { createDomainContext, createWorkerDomainContext } from "../domain-context";
 import { reportServerError } from "../error-reporting";
@@ -42,6 +42,8 @@ export type McpBusinessPrincipal = {
   kind: "business";
   caller: ApiCaller;
   scopes: readonly ApiKeyScope[];
+  /** The tools an OAuth grant was approved for. API keys get the current set. */
+  toolsVersion?: McpToolsVersion;
   /** Ids for the request log. Never a key or token. */
   logFields: Record<string, string>;
 };
@@ -55,6 +57,8 @@ export type McpPartnerPrincipal = {
   kind: "partner";
   subject: PartnerSubject;
   scopes: readonly ApiKeyScope[];
+  /** The per-business tools an agency grant was approved for. Platform keys get the current set. */
+  toolsVersion?: McpToolsVersion;
   /** Who the rate limit counts: the key, shared with its REST requests, or the grant. */
   principalId: string;
   logFields: Record<string, string>;
@@ -110,7 +114,36 @@ export type McpServerDependencies = {
 type ToolError = { code: ApiErrorCode; message: string; details?: Array<{ path: string; message: string }> };
 
 function errorResult(error: ToolError): CallToolResult {
-  return { isError: true, content: [{ type: "text", text: JSON.stringify({ error: error.details?.length ? error : { code: error.code, message: error.message } }) }] };
+  const body = { error: error.details?.length ? error : { code: error.code, message: error.message } };
+  // Clients check structuredContent against the output schema only on success, so an error carries its own too.
+  return { isError: true, content: [{ type: "text", text: JSON.stringify(body) }], structuredContent: body };
+}
+
+/** Marks arguments that failed a tool's schema, with the problem at each path, so the tool answers as REST does. */
+const INVALID_ARGUMENTS = Symbol("invalid arguments");
+type CheckedArguments = Record<string, unknown> & { [INVALID_ARGUMENTS]?: Array<{ path: string; message: string }> };
+
+/**
+ * The tool's schema as the SDK lists it, with validation that never fails:
+ * arguments that don't match arrive marked with their problems, so the call
+ * answers with the invalid_request error and details the REST API gives,
+ * not the SDK's plain-text message.
+ */
+function reportingSchema(schema: z.ZodObject): StandardSchemaWithJSON<Record<string, unknown>, CheckedArguments> {
+  const standard = schema["~standard"];
+  return {
+    "~standard": {
+      version: 1,
+      vendor: "lobbystack",
+      jsonSchema: standard.jsonSchema,
+      validate: async (value: unknown) => {
+        const result = await standard.validate(value);
+        if (!result.issues) return result as StandardSchemaV1.SuccessResult<CheckedArguments>;
+        const details = result.issues.map((issue) => ({ path: (issue.path ?? []).map((part) => String(typeof part === "object" ? part.key : part)).join(".") || "(arguments)", message: issue.message }));
+        return { value: { [INVALID_ARGUMENTS]: details } as CheckedArguments };
+      },
+    },
+  } as StandardSchemaWithJSON<Record<string, unknown>, CheckedArguments>;
 }
 
 function successResult(data: Record<string, unknown>): CallToolResult {
@@ -220,15 +253,20 @@ export function createLobbyStackMcpServer(principal: McpPrincipal, dependencies:
     server.registerTool(entry.name, {
       title: entry.title,
       description: entry.description,
-      inputSchema,
+      inputSchema: reportingSchema(inputSchema),
       outputSchema: entry.outputSchema,
       annotations: { title: entry.title, ...entry.annotations },
-    }, handler);
+    }, async (args: CheckedArguments) => {
+      const details = args[INVALID_ARGUMENTS];
+      if (!details) return await handler(args);
+      log({ event: "mcp.tool_call", tool: entry.name, outcome: "invalid_request", duration_ms: 0, ...principal.logFields });
+      return errorResult({ code: "invalid_request", message: "The tool's arguments are invalid.", details });
+    });
   };
 
   if (principal.kind === "business") {
     const { caller } = principal;
-    for (const entry of toolsForScopes(principal.scopes)) {
+    for (const entry of toolsForScopes(principal.scopes, principal.toolsVersion)) {
       register(entry, entry.inputSchema, async (args) => await handle(entry.name, () => ({ business_id: caller.businessId }), async () => await runBusinessTool(entry, caller, args)));
     }
     return server;
@@ -236,7 +274,7 @@ export function createLobbyStackMcpServer(principal: McpPrincipal, dependencies:
 
   // A partner connection: the per-business tools take the business to act on.
   const businessCaller = dependencies.partnerBusinessCaller ?? ((target: McpPartnerPrincipal, businessId: string) => defaultPartnerBusinessCaller(dependencies, target, businessId));
-  for (const entry of toolsForScopes(principal.scopes)) {
+  for (const entry of toolsForScopes(principal.scopes, principal.toolsVersion)) {
     register(entry, entry.inputSchema.extend({ business_id: businessIdInput }), async (args) => {
       const { business_id: businessId, ...rest } = args as Record<string, unknown> & { business_id: string };
       return await handle(entry.name, () => ({ business_id: businessId }), async () => await runBusinessTool(entry, await businessCaller(principal, businessId), rest));

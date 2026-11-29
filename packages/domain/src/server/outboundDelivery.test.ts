@@ -4,6 +4,7 @@ const rows = vi.hoisted(() => ({
   sms: { claimSmsDelivery: vi.fn(), smsDeliveryLeaseEndsAt: vi.fn(), loadSmsDeliveryTarget: vi.fn(), markSmsSent: vi.fn(), releaseSmsDelivery: vi.fn(), failSmsDelivery: vi.fn() },
   changeCode: { claimAppointmentChangeOtp: vi.fn(), appointmentChangeOtpLeaseEndsAt: vi.fn(), loadAppointmentChangeOtpTarget: vi.fn(), markAppointmentChangeOtpSent: vi.fn(), releaseAppointmentChangeOtp: vi.fn() },
   code: { issueOperatorPhoneVerificationCode: vi.fn(), markOperatorPhoneVerificationCodeSent: vi.fn(), releaseOperatorPhoneVerificationCodeSend: vi.fn() },
+  webCallCode: { issueWebCallPhoneCode: vi.fn(), markWebCallPhoneCodeSent: vi.fn(), releaseWebCallPhoneCode: vi.fn() },
   notifications: { alertVideoLinkNotSent: vi.fn(), confirmationRetryAt: vi.fn(async (): Promise<Date | null> => null), claimNotificationDelivery: vi.fn(), notificationLeaseEndsAt: vi.fn(), resolveNotificationDelivery: vi.fn(), markNotificationSent: vi.fn(), transitionProcessingNotification: vi.fn(), claimOperatorNotificationDelivery: vi.fn(), operatorNotificationLeaseEndsAt: vi.fn(), loadOperatorNotificationDelivery: vi.fn(), markOperatorNotificationSent: vi.fn(), markOperatorNotificationSkipped: vi.fn(), releaseOperatorNotificationDelivery: vi.fn() },
   usage: { reserveAlertSmsUsage: vi.fn(), correctAlertSmsUsage: vi.fn(), enqueueBillingUsageSync: vi.fn() },
   events: { recordProductEventBestEffort: vi.fn() },
@@ -15,6 +16,7 @@ const rows = vi.hoisted(() => ({
 vi.mock("./sms", () => rows.sms);
 vi.mock("./appointmentChanges", () => rows.changeCode);
 vi.mock("./phoneVerification", () => rows.code);
+vi.mock("./webCallPhoneChecks", () => rows.webCallCode);
 vi.mock("./notifications", () => rows.notifications);
 vi.mock("./billing", () => rows.usage);
 vi.mock("./productEvents", () => rows.events);
@@ -33,7 +35,7 @@ const businessId = "business-1";
 const leaseEnds = new Date("2030-01-01T00:10:00Z");
 const twilioError = (code: number) => Object.assign(new Error(`Twilio error ${code}`), { code, status: 400 });
 const smsTarget = { to: "+14165550123", from: "+14165550100" };
-const { sms, changeCode, code, notifications, usage, optIn } = rows;
+const { sms, changeCode, code, webCallCode, notifications, usage, optIn } = rows;
 
 /** Twilio texts every number; `alert` is the shared sender's account. */
 function providers(alert?: { from: string; sendSms: ReturnType<typeof vi.fn> }) {
@@ -75,6 +77,17 @@ const kinds = {
     released: () => code.releaseOperatorPhoneVerificationCodeSend.mock.calls.some(([, input]) => input.retry === true),
     closed: () => code.releaseOperatorPhoneVerificationCodeSend.mock.calls.some(([, input]) => input.retry === false),
     metered: true,
+  },
+  // The code a website caller reads back comes from the business's own number, as a change code does.
+  webCallCode: {
+    delivery: { kind: "webCallCode", businessId, checkId: "check-1" } satisfies OutboundDelivery,
+    ready: () => { webCallCode.issueWebCallPhoneCode.mockResolvedValue({ ...smsTarget, code: "4821", businessName: "Axum Barbershop", locale: "en" }); },
+    held: () => webCallCode.issueWebCallPhoneCode.mockResolvedValue(null),
+    leaseEnds: undefined,
+    mark: webCallCode.markWebCallPhoneCodeSent,
+    released: () => webCallCode.releaseWebCallPhoneCode.mock.calls.some(([, input]) => input.retry === true),
+    closed: () => webCallCode.releaseWebCallPhoneCode.mock.calls.some(([, input]) => input.retry === false),
+    metered: false,
   },
   notification: {
     delivery: { kind: "notification", businessId, notificationId: "notification-1" } satisfies OutboundDelivery,

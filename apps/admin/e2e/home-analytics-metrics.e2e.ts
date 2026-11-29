@@ -49,7 +49,8 @@ test("Home shows booked value and an Upcoming row with a chevron, and Analytics 
     await page.keyboard.press("Escape");
 
     await page.goto("/analytics");
-    const callsCard = page.getByRole("heading", { name: dashboardCopy.home.analytics.overview.calls.title, exact: true }).locator("../..");
+    // The overview's Calls card comes first; the chart card below it has the same title.
+    const callsCard = page.getByRole("heading", { name: dashboardCopy.home.analytics.overview.calls.title, exact: true }).first().locator("../..");
     await expect(callsCard).toContainText("1");
     await expect(page.getByRole("heading", { name: dashboardCopy.home.analytics.overview.today.title, exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: dashboardCopy.home.analytics.overview.averageDuration.title, exact: true }).locator("../..")).toContainText("2m");

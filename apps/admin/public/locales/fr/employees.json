@@ -27,7 +27,7 @@
       "editEmployee": "Modifier",
       "deleteEmployee": "Supprimer",
       "deleteTitle": "Supprimer l'employé ?",
-      "deleteDescription": "L'employé sera définitivement retiré de votre tableau de bord.",
+      "deleteDescription": "Cette action est définitive.",
       "deleteConfirm": "Supprimer",
       "deleteCancel": "Annuler",
       "deleted": "Employé supprimé.",
@@ -37,7 +37,6 @@
   "add": {
     "button": "Ajouter un employé",
     "title": "Ajouter un employé",
-    "description": "Enregistrez les coordonnées, les services et l'horaire d'un employé.",
     "fields": {
       "name": {
         "label": "Nom",
@@ -47,10 +46,10 @@
       "phone": {
         "label": "Numéro de téléphone",
         "country": "Pays",
-        "hint": "Facultatif. Les appelants qui demandent cet employé sont transférés ici ; sinon, ils joignent le numéro de transfert de l'entreprise.",
+        "hint": "Facultatif. Les appelants qui demandent cet employé sont transférés ici.",
         "invalid": "Saisissez un numéro de téléphone valide.",
         "exists": "Un employé avec ce numéro de téléphone existe déjà.",
-        "trialLocked": "Pendant l'essai gratuit, les appels ne peuvent être transférés qu'au mobile de la personne qui a demandé l'essai.",
+        "trialLocked": "Pendant l'essai gratuit, les appels sont transférés seulement au mobile vérifié.",
         "countryUnsupported": "Votre agent ne peut pas encore transférer d'appels vers ce pays."
       },
       "services": {
@@ -68,7 +67,7 @@
       },
       "hours": {
         "label": "Mêmes horaires que l'entreprise",
-        "hint": "Désactivez pour choisir les jours et heures de travail de cet employé. Il n'est réservé que lorsqu'il travaille et que l'entreprise est ouverte.",
+        "hint": "Désactivez pour choisir les jours et heures propres à cet employé.",
         "required": "Ajoutez au moins un jour de travail."
       },
       "timeOff": {
@@ -90,7 +89,6 @@
   },
   "edit": {
     "title": "Modifier l'employé",
-    "description": "Mettez à jour les coordonnées, les services et l'horaire de cet employé.",
     "save": "Enregistrer",
     "updated": "Employé mis à jour.",
     "failed": "Impossible de mettre à jour l'employé."

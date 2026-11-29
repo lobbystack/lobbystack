@@ -70,7 +70,7 @@
     }
   },
   "sidebar": {
-    "businessSlugFallback": "Konzola radnog prostora",
+    "businessSlugFallback": "Radni prostor",
     "workspace": "Radni prostor",
     "openSettings": "Otvori podešavanja",
     "signedIn": "Prijavljeni ste",
@@ -152,7 +152,7 @@
     "removeTitle": "Ukloniti agenta {{name}}?",
     "removeDescription": "Njegovi kanali i otvoreni razgovori prelaze na agenta {{name}}.",
     "removeDescriptionPick": "Njegovi kanali i otvoreni razgovori prelaze na agenta kog izaberete.",
-    "removeKnowledge": "Njegovo sopstveno znanje biće obrisano.",
+    "removeKnowledge": "Njegovo sopstveno znanje se briše.",
     "moveTo": "Premesti na",
     "removed": "Agent {{name}} je uklonjen",
     "removeFailed": "Nismo uspeli da uklonimo agenta."

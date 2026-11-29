@@ -3,12 +3,6 @@
     "title": "Settings",
     "description": "Manage your account details and sign-in credentials."
   },
-  "layout": {
-    "businessDescription": "Manage your account details and sign-in credentials.",
-    "integrationsDescription": "Connect your favorite tools and applications.",
-    "billingDescription": "Review your hosted plan and recent activity.",
-    "usageDescription": "Track hosted usage, plan limits, and reset timing for this billing period."
-  },
   "sections": {
     "business": "Team",
     "phoneNumber": "Phone Number",
@@ -31,7 +25,7 @@
       "copy": "Copy",
       "copied": "Copied",
       "copySnippet": "Copy code",
-      "hint": "Paste the code before the closing </body> tag on your website. The chat appears on the websites you listed.",
+      "hint": "Paste this before </body> on your website.",
       "done": "Done"
     },
     "create": {
@@ -61,7 +55,7 @@
       "requirePhone": "Require a phone number",
       "showBeforeChat": "Ask before the chat starts",
       "liveChat": "Let visitors chat with your team",
-      "liveChatHint": "When a visitor asks for a person during opening hours, your team gets an alert and can reply from Messages. If nobody joins within 3 minutes, the agent offers to take a message."
+      "liveChatHint": "During opening hours, visitors can ask for a person. Reply from the Inbox within 3 minutes, or your agent takes a message."
     },
     "positions": {
       "bottomRight": "Bottom right",
@@ -97,7 +91,7 @@
       "revokeConfirm": "Remove this widget? The chat disappears from every website that uses it.",
       "save": "Save",
       "saved": "Saved",
-      "appearanceHint": "Color and position changes reach your website within about two minutes.",
+      "appearanceHint": "Changes show on your website within a few minutes.",
       "snippet": "Code for your website",
       "snippetCopied": "Code copied",
       "noSnippet": "We can't show the code for this older widget. Add a new widget to get code you can copy any time.",
@@ -106,14 +100,14 @@
   },
   "billing": {
     "toast": {
-      "checkoutSuccess": "Checkout completed successfully.",
-      "checkoutFailed": "Unable to open checkout.",
+      "checkoutSuccess": "Payment received.",
+      "checkoutFailed": "We couldn't open checkout. Try again.",
       "paymentsUnavailable": "Payments are temporarily unavailable. Try again in a few minutes.",
-      "portalFailed": "Unable to open the customer portal."
+      "portalFailed": "We couldn't open billing. Try again."
     },
     "pastDueBanner": {
-      "title": "Payment unsuccessful",
-      "description": "Your service remains active during the payment grace period. Update your payment method to avoid an interruption.",
+      "title": "Your payment failed",
+      "description": "Your agent keeps answering for now. Update your card so it doesn't stop.",
       "action": "Update payment method",
       "openingPortal": "Opening billing..."
     },
@@ -169,8 +163,8 @@
       "subscriptionStateTitle": "Subscription",
       "billingPeriod": "Current period resets {{resetAt}}",
       "selfHostNotice": "Self-hosted workspaces use your own providers. No usage limits or billing apply.",
-      "enterpriseNotice": "Usage and limits are governed by your enterprise agreement.",
-      "proNotice": "Included usage resets monthly. Additional usage is billed at the overage rate.",
+      "enterpriseNotice": "Your enterprise agreement sets your usage and limits.",
+      "proNotice": "Your allowance resets each month. Usage past it costs the overage rate.",
       "monthlySuffix": "/ month",
       "annualEffectiveSuffix": "/ month, billed annually",
       "paygMonthlySuffix": "+ pay-as-you-go usage",
@@ -187,7 +181,6 @@
     },
     "upgradeDialog": {
       "title": "Upgrade plan",
-      "description": "Choose the plan that works best for your team.",
       "providerSlow": "The payment provider is slow. Still opening checkout...",
       "close": "Close",
       "enterpriseSubject": "Enterprise plan",
@@ -206,7 +199,7 @@
       "allowanceTitle": "Usage this month",
       "description": "Resets on {{resetAt}}.",
       "paygTitle": "Pay-as-you-go usage",
-      "paygDescription": "Additional billable usage in this period. Resets on {{resetAt}}.",
+      "paygDescription": "Usage past your allowance. Resets on {{resetAt}}.",
       "knowledgeTitle": "Knowledge base",
       "voiceTitle": "Voice minutes",
       "chatsTitle": "Chats",
@@ -227,10 +220,10 @@
       "meteredSuffix": "(metered)",
       "unlimited": "Unlimited",
       "blocked": "Limit reached",
-      "blockedDescription": "Limit reached — usage paused until next period.",
+      "blockedDescription": "Limit reached. Paused until your next billing period.",
       "overageCount": "{{count}} over limit",
       "overageCost": "≈ {{amount}} in overages",
-      "noOverages": "No overages — usage hard-capped at the included pool.",
+      "noOverages": "No overage. Usage stops at your allowance.",
       "overIncludedSummary": "{{count}} {{unit}} over included · <amount>≈ {{amount}}</amount> in overages",
       "units": {
         "voice": "min",
@@ -249,12 +242,12 @@
     "spendingCap": {
       "title": "Monthly spending cap",
       "placeholder": "25.00",
-      "amountLabel": "Overage cap",
-      "noCap": "No spending cap is set",
-      "currentSpend": "Current overage spend",
+      "amountLabel": "Monthly cap",
+      "noCap": "No spending cap",
+      "currentSpend": "Overage this month",
       "spendOfCap": "{{spend}} of {{cap}}",
       "spendAtLeastOfCap": "At least {{spend}} of {{cap}}",
-      "reached": "Cap reached — new usage beyond included allowances is paused.",
+      "reached": "You hit your spending cap. Usage past your allowance is paused.",
       "adminOnly": "Only workspace owners and admins can change this cap.",
       "save": "Save",
       "saving": "Saving...",
@@ -262,15 +255,14 @@
       "updating": "Updating...",
       "remove": "Remove cap",
       "removing": "Removing...",
-      "saved": "Monthly overage cap saved.",
-      "removed": "Monthly overage cap removed.",
-      "invalidAmount": "Enter a non-negative USD amount with no more than two decimal places.",
-      "saveFailed": "Unable to save the monthly overage cap.",
-      "removeFailed": "Unable to remove the monthly overage cap."
+      "saved": "Spending cap saved.",
+      "removed": "Spending cap removed.",
+      "invalidAmount": "Enter an amount in dollars, such as 25 or 25.00.",
+      "saveFailed": "We couldn't save the spending cap. Try again.",
+      "removeFailed": "We couldn't remove the spending cap. Try again."
     },
     "transactions": {
       "title": "Transaction history",
-      "description": "Orders, refunds, and setup fees synced from Polar.",
       "empty": "No transactions yet.",
       "columns": {
         "date": "Date",
@@ -354,7 +346,7 @@
       "extraNumbers": {
         "title": "Extra phone numbers",
         "description": "Give an agent its own number.",
-        "price": "From {{price}} per number /month",
+        "price": "From {{price}} a month per number",
         "count_one": "{{count}} extra number",
         "count_other": "{{count}} extra numbers"
       }
@@ -396,12 +388,11 @@
   "phoneNumber": {
     "current": {
       "label": "Current phone number",
-      "description": "This is the number callers use to reach your AI agent.",
       "empty": "You don't have a number yet."
     },
     "reclaim": {
       "title": "This number will be released on {{date}}",
-      "description": "Free plans do not include a dedicated business number. Upgrade to Starter or Pro before then to keep {{number}}.",
+      "description": "Upgrade to Starter or Pro before then to keep {{number}}.",
       "upgradeCta": "Upgrade to keep this number",
       "extraNumbersEnded": "The extra phone numbers add-on ended. Get it again before then to keep {{number}}."
     },
@@ -411,7 +402,7 @@
     },
     "requiresPaidPlan": {
       "title": "Dedicated numbers are on paid plans",
-      "description": "Upgrade to Starter or Pro to claim a local business number callers can dial.",
+      "description": "Upgrade to Starter or Pro to get a local number.",
       "upgradeCta": "View plans"
     },
     "partnerTierRequired": {
@@ -458,8 +449,7 @@
     "dialog": {
       "title": "Choose a new phone number",
       "description": "You can change your phone number once.",
-      "getNumberTitle": "Choose a phone number",
-      "getNumberDescription": "Pick a number callers can use to reach your AI agent."
+      "getNumberTitle": "Choose a phone number"
     },
     "picker": {
       "countryLabel": "Country",
@@ -500,29 +490,24 @@
     "title": "Preferences",
     "description": "Set your dashboard language, time format, and theme.",
     "save": "Update preferences",
-    "saved": "Appearance preferences updated.",
+    "saved": "Preferences saved.",
     "language": {
       "label": "Dashboard language",
-      "description": "Choose the language used in the dashboard.",
       "saveFailed": "We couldn’t save your language preference. Please try again."
     },
     "timeFormat": {
       "label": "Time format",
-      "description": "Choose between 24-hour time or AM/PM.",
       "twentyFourHour": "24-hour",
       "ampm": "AM/PM"
     },
     "theme": {
       "label": "Theme",
-      "description": "Choose your preferred visual theme.",
       "light": "Light",
-      "lightDescription": "Bright surfaces with soft contrast for daytime work.",
-      "dark": "Dark",
-      "darkDescription": "Dimmed surfaces that keep late sessions easier on the eyes."
+      "dark": "Dark"
     },
     "telemetry": {
-      "label": "Share telemetry data",
-      "description": "Help us improve {{appName}} by sharing anonymized usage and error data.",
+      "label": "Share usage data",
+      "description": "Send {{appName}} anonymous usage and error data.",
       "saveFailed": "We couldn’t save your telemetry preference. Please try again."
     }
   },
@@ -537,53 +522,22 @@
       "manage": "Manage",
       "setUp": "Set up"
     },
-    "providers": {
-      "google": "Sync bookings with Google Calendar."
-    },
     "google": {
       "sheetTitle": "Google Calendar",
-      "sheetDescription": "Connect a Google Calendar and choose which calendar receives bookings.",
-      "privacyNoticeText": "Connecting Google Calendar lets {{appName}} read your calendar availability and create, update, or delete appointment events on the calendar you select.",
-      "privacyPolicyLinkText": "Privacy Policy",
-      "staffLabel": "Team member",
-      "selectStaff": "Choose a team member",
-      "chooseStaffFirst": "Choose the team member whose Google Calendar you want to connect.",
+      "sheetDescription": "Choose which calendar gets your bookings.",
       "connect": "Connect Google",
-      "connecting": "Redirecting...",
       "reconnect": "Reconnect",
       "disconnect": "Disconnect",
-      "disconnecting": "Disconnecting...",
       "disconnectedSuccess": "Google Calendar disconnected.",
-      "disconnectFailed": "Unable to disconnect Google Calendar.",
-      "disconnectConfirmTitle": "Disconnect Google Calendar?",
-      "disconnectConfirmDescription": "This will remove the current Google Calendar connection for bookings.",
-      "disconnectConfirm": "Confirm?",
-      "disconnectConfirmAction": "Disconnect Google Calendar",
-      "disconnectCancel": "Cancel",
-      "connectedSuccess": "Google Calendar connected successfully.",
-      "connectFailed": "Unable to complete the Google Calendar connection.",
-      "selectedCalendar": "Selected calendar",
-      "noCalendarSelected": "No calendar selected yet.",
+      "connectedSuccess": "Google Calendar connected.",
+      "connectFailed": "We couldn't connect Google Calendar. Try again.",
       "calendarLabel": "Google calendar",
       "selectCalendar": "Choose a calendar",
-      "chooseCalendarFirst": "Choose a Google calendar before saving.",
-      "loadingCalendars": "Loading calendars...",
       "refreshCalendars": "Refresh",
-      "calendarSaved": "Saved Google calendar selection.",
-      "calendarSaveFailed": "Unable to save the selected Google calendar.",
-      "calendarListFailed": "Unable to load Google calendars.",
-      "mappedConnections": "Mapped Google connections",
-      "mappedConnectionsDescription": "Each Google connection belongs to one bookable team member.",
-      "unknownStaff": "Unknown team member",
-      "noConnections": "No Google Calendar connections exist yet.",
-      "notConnectedForStaff": "This team member does not have a connected Google Calendar yet.",
-      "notConnectedDescription": "Connect Google Calendar to start syncing bookings.",
-      "noStaff": "Add a bookable team member before connecting Google Calendar.",
+      "calendarSaved": "Calendar saved.",
       "primaryCalendarLabel": "{{summary}} (Primary)",
-      "lastSyncState": "Last sync state",
-      "lastSyncOk": "Healthy",
       "syncNeedsAttention": "Needs attention",
-      "discoveryFailed": "Calendar access or synchronization could not be verified. Retry synchronization or reconnect your Google account."
+      "discoveryFailed": "Your agent couldn't reach your Google Calendar. Refresh, or reconnect the account."
     },
     "calcom": {
       "sheetTitle": "Cal.com",
@@ -592,14 +546,14 @@
       "reconnect": "Reconnect",
       "disconnect": "Disconnect",
       "connectedSuccess": "Cal.com connected. Pick the event type to book.",
-      "connectFailed": "Cal.com couldn't be connected. Please try again.",
+      "connectFailed": "We couldn't connect Cal.com. Try again.",
       "disconnectedSuccess": "Cal.com disconnected.",
       "eventTypeLabel": "Event type",
       "selectEventType": "Choose an event type",
       "eventTypeSaved": "Event type saved.",
       "refresh": "Refresh",
       "syncNeedsAttention": "Needs attention",
-      "syncFailed": "Your agent couldn't finish syncing with Cal.com and won't offer times from it until a sync works. It tries again on its own, or you can click Refresh.",
+      "syncFailed": "Your agent can't offer Cal.com times until a sync works. It retries on its own, or click Refresh.",
       "discoveryFailed": "Your agent couldn't reach your Cal.com account. Refresh, or reconnect the account.",
       "warningsTitle": "Check this event type in Cal.com",
       "warnings": {
@@ -616,7 +570,7 @@
       "reconnect": "Reconnect",
       "disconnect": "Disconnect",
       "connectedSuccess": "Calendly connected. Pick the event type to book.",
-      "connectFailed": "Calendly couldn't be connected. Please try again.",
+      "connectFailed": "We couldn't connect Calendly. Try again.",
       "connectNotAdmin": "Only an owner or admin of the business can connect Calendly.",
       "disconnectedSuccess": "Calendly disconnected.",
       "eventTypeLabel": "Event type",
@@ -624,7 +578,7 @@
       "eventTypeSaved": "Event type saved.",
       "refresh": "Refresh",
       "syncNeedsAttention": "Needs attention",
-      "syncFailed": "Your agent couldn't finish syncing with Calendly and won't offer times from it until a sync works. It tries again on its own, or you can click Refresh.",
+      "syncFailed": "Your agent can't offer Calendly times until a sync works. It retries on its own, or click Refresh.",
       "discoveryFailed": "Your agent couldn't reach your Calendly account. Refresh, or reconnect the account.",
       "blockedOption": "{{name}} (can't be booked)",
       "planRequiredTitle": "Paid plan required",
@@ -662,19 +616,16 @@
     "status": {
       "connected": "Connected",
       "reconnectRequired": "Reconnect required",
-      "syncing": "Synchronizing",
+      "syncing": "Syncing",
       "notConnected": "Not connected yet"
     },
     "summary": {
       "title": "Calendar sync summary",
-      "description": "A quick view of how the integration layer is performing.",
-      "connectedCalendars": "Connected calendars",
-      "openIssues": "Open sync issues",
-      "syncedAppointments": "Synced appointments"
+      "description": "A quick view of how the integration layer is performing."
     },
     "instagram": {
       "connectedSuccess": "Instagram connected. Your agent now replies to direct messages.",
-      "connectFailed": "Instagram couldn't be connected. Please try again.",
+      "connectFailed": "We couldn't connect Instagram. Try again.",
       "accountInUse": "This Instagram account is already connected to another workspace.",
       "permissionMissing": "Your agent needs access to your Instagram messages. Connect again and allow it.",
       "reconnect": "Reconnect"
@@ -750,7 +701,7 @@
     },
     "businessName": {
       "label": "Business name",
-      "description": "This is the name shown across the dashboard and customer-facing business details.",
+      "description": "Your team and customers see this name.",
       "placeholder": "Maple Family Clinic",
       "save": "Save",
       "saving": "Saving...",
@@ -759,7 +710,7 @@
     },
     "changeEmail": {
       "label": "Change email",
-      "description": "Email address you use to log in.",
+      "description": "The email you sign in with.",
       "newEmailLabel": "New email",
       "newEmailPlaceholder": "name@example.com",
       "save": "Send confirmation link",
@@ -772,7 +723,7 @@
         "invalidPassword": "Current password is incorrect.",
         "alreadyExists": "An account with that email already exists.",
         "unchanged": "Enter a different email address.",
-        "noEmail": "No email is configured for this account yet.",
+        "noEmail": "This account has no email yet.",
         "required": "Enter a new email address.",
         "invalid": "Enter a valid email address.",
         "failed": "We couldn't send a confirmation link. Please try again."
@@ -781,7 +732,7 @@
     "changePassword": {
       "title": "Password",
       "label": "Change password",
-      "description": "Password you use to log in.",
+      "description": "The password you sign in with.",
       "dialogDescription": "Enter your current password and a new password.",
       "currentPasswordLabel": "Current password",
       "newPasswordLabel": "New password",
@@ -798,7 +749,7 @@
         "specialCharacterMissing": "Include at least one special character.",
         "unchanged": "Choose a password different from your current one.",
         "invalidCurrent": "Current password is incorrect.",
-        "failed": "Unable to update password."
+        "failed": "We couldn't change your password. Try again."
       }
     }
   },
@@ -815,7 +766,7 @@
       "invitedOn": "Invited on {{date}}",
       "status": {
         "pending": "Pending",
-        "handover": "Hands over the workspace"
+        "handover": "Becomes owner"
       },
       "actions": {
         "moreOptions": "More options",
@@ -832,20 +783,19 @@
     "invite": {
       "action": "Invite",
       "title": "Invite a team member",
-      "description": "Send an email invitation to join this workspace.",
       "emailLabel": "Email address",
       "emailPlaceholder": "teammate@business.com",
-      "roleLabel": "Select role",
+      "roleLabel": "Role",
       "roles": {
-        "adminDescription": "Invite and manage team members, update workspace settings, and billing.",
-        "viewerDescription": "View calls, contacts, and dashboard activity without making changes."
+        "adminDescription": "Manages the team, settings and billing.",
+        "viewerDescription": "Sees everything but can't change it."
       },
       "submit": "Send invitation",
       "sending": "Sending invitation...",
       "sent": "Invitation sent to {{email}}.",
       "errors": {
         "invalidEmail": "Enter a valid email address.",
-        "partnerMember": "{{email}} is on this workspace's partner team. They work here from the partner console, so they can't join the team.",
+        "partnerMember": "{{email}} is on your partner's team and already works here from the partner console.",
         "failed": "We couldn't send that invitation. Please try again."
       },
       "emailRequired": "Enter an email address.",
@@ -878,7 +828,7 @@
   },
   "hours": {
     "title": "Opening Hours",
-    "description": "Structured hours stay authoritative over documents and help the agent answer availability questions reliably.",
+    "description": "Your agent books and answers from these hours.",
     "save": "Save hours",
     "saving": "Saving...",
     "leaveBlank": "Leave a day blank to mark it closed.",
@@ -912,7 +862,7 @@
   },
   "phoneRouting": {
     "title": "Phone Number Routing",
-    "description": "Map Twilio numbers to this workspace so live calls and SMS load the correct agent snapshot.",
+    "description": "Choose which agent answers each number.",
     "managedNumber": "Managed number",
     "selectNumber": "Select a number",
     "addNewNumber": "Add new number",
@@ -975,28 +925,23 @@
     "timezone": "Timezone",
     "transferPolicy": "Transfer policy",
     "services": "Services in snapshot",
-    "knowledgeDigest": "Knowledge digest",
-    "emptyDigest": "No generated digest yet. Add knowledge or documents to enrich the agent."
+    "knowledgeDigest": "Knowledge digest"
   },
   "nextSteps": {
     "title": "What to do next",
-    "description": "Tighten the live agent behavior before you route real traffic.",
-    "hours": "Set hours, services, and bookable team assignments so booking can suggest real times.",
-    "transfer": "Add transfer rules and a fallback number before handing off urgent calls.",
-    "snapshot": "Refresh your snapshot after major policy changes so voice picks them up quickly."
+    "description": "Tighten the live agent behavior before you route real traffic."
   },
   "notifications": {
     "title": "Notifications",
-    "description": "Choose which events trigger an alert to your phone or email.",
     "actions": {
       "testEmail": "Test email",
       "testSms": "Test SMS",
       "testing": "Sending..."
     },
     "toast": {
-      "saveFailed": "Notification preferences were not saved.",
+      "saveFailed": "We couldn't save your notifications. Try again.",
       "smsUnavailable": "Verify a phone number before enabling SMS notifications.",
-      "smsSenderUnavailable": "Configure an alert SMS sender before enabling SMS notifications.",
+      "smsSenderUnavailable": "Text alerts aren't set up on this dashboard yet.",
       "testEmailSent": "Test email sent.",
       "testSmsSent": "Test SMS sent.",
       "testFailed": "Unable to send the test notification."
@@ -1004,13 +949,11 @@
     "sources": {
       "title": "Channels",
       "email": {
-        "title": "Email",
-        "description": "Receive alerts by email."
+        "title": "Email"
       },
       "sms": {
         "title": "SMS",
-        "description": "Receive alerts by SMS.",
-        "senderMissingDescription": "Unavailable. This workspace has no alert SMS sender."
+        "senderMissingDescription": "Text alerts aren't set up on this dashboard yet."
       }
     },
     "communication": {
@@ -1023,7 +966,7 @@
         "description": "When your agent finishes a call, with its summary."
       },
       "voiceMessage": {
-        "title": "Voice message captured",
+        "title": "New voice message",
         "description": "When a caller leaves a message during a call."
       },
       "appointmentBooked": {
@@ -1039,16 +982,16 @@
         "description": "When a customer texts your business number."
       },
       "smsFailed": {
-        "title": "Customer SMS notification failed",
-        "description": "When an appointment confirmation or reminder SMS fails or is undelivered."
+        "title": "Text to a customer failed",
+        "description": "When a booking confirmation or reminder text doesn't arrive."
       },
       "calendarSync": {
         "title": "Calendar sync issue",
-        "description": "When an appointment cannot sync to the calendar and needs attention."
+        "description": "When an appointment can't sync to your calendar."
       },
       "transferFailed": {
-        "title": "Live call transfer failed",
-        "description": "When the AI tried to transfer a caller to a human, but the transfer did not complete."
+        "title": "Call transfer failed",
+        "description": "When your agent can't put a caller through."
       },
       "aiReplyFailed": {
         "title": "Agent stopped replying",
@@ -1060,11 +1003,11 @@
       },
       "liveChatRequest": {
         "title": "Visitor asking for a person",
-        "description": "When a website visitor asks to talk with someone from your team. Reply from Messages within 3 minutes to join the chat."
+        "description": "When a website visitor asks for someone on your team. Reply from the Inbox within 3 minutes."
       },
       "webhookDisabled": {
         "title": "Webhook endpoint turned off",
-        "description": "When {{appName}} stops sending events to a webhook endpoint because every delivery failed for about a day."
+        "description": "When {{appName}} turns off a webhook that failed for a day."
       }
     },
     "systemIssues": {
@@ -1099,7 +1042,7 @@
       "errors": {
         "invalidNumber": "Enter a valid mobile number.",
         "unreachable": "Alerts come from a toll-free number. Use a US or Canadian number.",
-        "senderMissing": "This workspace has no alert SMS sender.",
+        "senderMissing": "Text alerts aren't set up on this dashboard yet.",
         "cooldown": "Wait 30 seconds before asking again.",
         "rateLimited": "Too many codes. Try again in an hour.",
         "sendFailed": "Couldn't send the code. Try again.",
@@ -1140,7 +1083,7 @@
       "description": "Give the key a name you'll recognize and allow only the access it needs.",
       "nameLabel": "Name",
       "namePlaceholder": "CRM sync",
-      "scopesLabel": "Access",
+      "scopesLabel": "Permissions",
       "nameRequired": "Enter a name.",
       "scopesRequired": "Choose at least one permission.",
       "cancel": "Cancel",
@@ -1156,7 +1099,7 @@
     "revoke": {
       "action": "Revoke",
       "title": "Revoke this API key?",
-      "description": "Anything that uses {{name}} stops working right away. You can't undo this. {{appName}} also turns off the webhooks this key created.",
+      "description": "Anything using {{name}} stops working, and its webhooks turn off. You can't undo this.",
       "confirm": "Revoke key",
       "cancel": "Cancel",
       "done": "API key revoked",
@@ -1165,28 +1108,66 @@
     "update": {
       "action": "Update",
       "title": "Update {{name}}",
-      "description": "Change its name or access. You keep the same key, and apps using it get the new access on their next request.",
+      "description": "The key stays the same. Apps using it get the new access right away.",
       "submit": "Save",
       "saving": "Saving…",
       "cancel": "Cancel",
       "done": "API key updated"
     },
-    "scopes": {
-      "business_read": "Read business details, hours, services, and agent settings and rules",
-      "business_write": "Update business details, hours, services, and agent settings and rules, including where calls are transferred",
-      "calls_read": "Read calls, summaries and transcripts",
-      "contacts_read": "Read contacts",
-      "contacts_write": "Create and update contacts",
-      "appointments_read": "Read appointments and open times",
-      "appointments_write": "Book, cancel and reschedule appointments",
-      "messages_read": "Read messages the agent took",
-      "messages_write": "Mark messages done",
-      "knowledge_read": "Read knowledge entries, FAQs, websites and files",
-      "knowledge_write": "Add, edit and delete knowledge entries, FAQs, websites and files",
-      "billing_manage": "See the plan, set the spending cap and start checkouts",
-      "phone_numbers_manage": "Find, buy, replace and release phone numbers",
-      "team_manage": "Invite and remove team members, change roles and hand the workspace over",
-      "webhooks_manage": "Create and delete webhook endpoints"
+    "permissions": {
+      "about": "About {{name}}",
+      "modes": {
+        "all": "All",
+        "restricted": "Restricted"
+      },
+      "levels": {
+        "none": "None",
+        "read": "Read",
+        "write": "Write",
+        "manage": "Manage"
+      },
+      "resources": {
+        "business": {
+          "name": "Business",
+          "description": "Business details, hours, services and agent settings."
+        },
+        "calls": {
+          "name": "Calls",
+          "description": "Calls, with their summaries and transcripts."
+        },
+        "contacts": {
+          "name": "Contacts",
+          "description": "Contacts. Write creates and edits them."
+        },
+        "appointments": {
+          "name": "Appointments",
+          "description": "Appointments and open times. Write books, moves and cancels."
+        },
+        "messages": {
+          "name": "Messages",
+          "description": "Messages your agent took. Write marks them done."
+        },
+        "knowledge": {
+          "name": "Knowledge",
+          "description": "Websites, files and FAQs. Write adds, edits and deletes."
+        },
+        "phoneNumbers": {
+          "name": "Phone numbers",
+          "description": "Find, buy, replace and release phone numbers."
+        },
+        "webhooks": {
+          "name": "Webhooks",
+          "description": "Create and delete webhook endpoints."
+        },
+        "billing": {
+          "name": "Billing",
+          "description": "See the plan, set the spending cap and start checkouts."
+        },
+        "team": {
+          "name": "Team",
+          "description": "Invite and remove members and change their roles."
+        }
+      }
     }
   },
   "webhooks": {
@@ -1204,7 +1185,7 @@
     },
     "failing": {
       "title": "We turned this endpoint off",
-      "description": "Every delivery failed for about a day. Fix the endpoint, then turn it back on. Use Resend in the delivery log to send missed events."
+      "description": "Every delivery failed for a day. Fix the endpoint and turn it back on, then resend missed events from the delivery log."
     },
     "form": {
       "urlLabel": "Endpoint URL",
@@ -1285,7 +1266,7 @@
   "connectedApps": {
     "title": "MCP connections",
     "emptyTitle": "No MCP connections yet",
-    "emptyDescription": "To add one, add {{appName}} in the assistant's settings and sign in.",
+    "emptyDescription": "Add {{appName}} in your AI app's settings, then sign in.",
     "neverUsed": "Never used",
     "unnamed": "Unnamed app",
     "connectedOn": "Connected {{date}}",
@@ -1299,24 +1280,11 @@
       "cancel": "Cancel",
       "done": "App disconnected",
       "failed": "We couldn't disconnect the app. Try again."
-    },
-    "scopes": {
-      "business_read": "Read business details, hours, services, and agent settings and rules",
-      "business_write": "Update business details, hours, services, and agent settings and rules, including where calls are transferred",
-      "calls_read": "Read calls, summaries and transcripts",
-      "contacts_read": "Read contacts",
-      "contacts_write": "Create and update contacts",
-      "appointments_read": "Read appointments and open times",
-      "appointments_write": "Book, cancel and reschedule appointments",
-      "messages_read": "Read messages the agent took",
-      "messages_write": "Mark messages done",
-      "knowledge_read": "Read and search knowledge entries, FAQs, websites and files",
-      "knowledge_write": "Add, edit and delete knowledge entries, FAQs, websites and files"
     }
   },
   "partnerAccess": {
     "title": "Partner access",
-    "description": "Each time someone on your partner's team opened your dashboard to help you, and when they left.",
+    "description": "When your partner's team opened your dashboard, and when they left.",
     "empty": "No one on your partner's team has opened your dashboard yet.",
     "adminsOnly": "Only owners and admins can see who opened the dashboard.",
     "loadFailed": "We couldn't load this list. Try again.",

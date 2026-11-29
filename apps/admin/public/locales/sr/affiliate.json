@@ -1,7 +1,7 @@
 {
   "eyebrow": "Program preporuka",
   "title": "Program preporuka",
-  "description": "Preporučite {{appName}} firmama i agencijama. Ovde pratimo preporuke, provizije i mesečne isplate preko PayPal-a.",
+  "description": "Zaradite proviziju kada firme koje preporučite plate {{appName}}.",
   "referral": {
     "title": "Link za preporuku",
     "description": "Podelite ovaj link gde god preporučujete {{appName}}.",
@@ -54,7 +54,7 @@
     },
     "receive": {
       "title": "Primajte zaradu",
-      "description": "Stanja za isplatu od 100 $ ili više proveravaju se jednom mesečno i isplaćuju preko PayPal-a."
+      "description": "Stanja od 100 $ ili više isplaćujemo preko PayPal-a svakog meseca."
     }
   },
   "earnings": {
@@ -98,7 +98,7 @@
   "faq": {
     "when": {
       "question": "Kada provizije postaju dostupne za isplatu?",
-      "answer": "Provizije postaju dostupne 30 dana nakon uplate preporučenog klijenta."
+      "answer": "Provizije postaju isplative 30 dana nakon što preporučena firma plati."
     },
     "minimum": {
       "question": "Koliko iznosi minimalna isplata?",
@@ -110,11 +110,11 @@
     },
     "refunds": {
       "question": "Šta se dešava nakon povraćaja novca?",
-      "answer": "Neisplaćene provizije mogu biti poništene ili stornirane ako je osnovna uplata vraćena ili osporena."
+      "answer": "Ako je preporučena uplata vraćena ili osporena, poništavamo njenu neisplaćenu proviziju."
     }
   },
   "toast": {
-    "profileFailed": "Nije moguće pripremiti Vašu kontrolnu tablu programa preporuka.",
+    "profileFailed": "Nismo uspeli da učitamo stranicu programa preporuka. Osvežite da pokušate ponovo.",
     "copied": "Link za preporuku je kopiran.",
     "paypalSaved": "PayPal imejl je sačuvan.",
     "paypalFailed": "Nije moguće sačuvati PayPal imejl."

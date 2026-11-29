@@ -22,6 +22,8 @@ const TOOL_USE = {
   findAvailability: { kind: "reusable_lookup", progress: "looked up open times" },
   bookAppointment: { kind: "action", progress: "tried to book the appointment" },
   recordTextPreference: { kind: "answer", progress: "tried to save the caller's answer about texts" },
+  sendTextCode: { kind: "other", progress: "texted a code to confirm the number" },
+  checkTextCode: { kind: "other", progress: "checked the code the caller read back" },
   requestAppointment: { kind: "action", progress: "tried to save the appointment request" },
   lookupAppointmentForChange: { kind: "other", progress: "looked up the caller's appointment" },
   verifyAppointmentForChange: { kind: "other", progress: "checked the caller's identity" },
@@ -166,7 +168,7 @@ const websiteBookingGuidance = (voice: boolean) => `On this website conversation
 // A website caller can also get the confirmation by text, if they want one:
 // then the agent takes their mobile number and asks the same texting question
 // a phone call does. The booking saves the answer on the contact.
-const websiteTextGuidance = (businessName: string) => `After the email, offer a text confirmation too. Ask for a phone number only if the caller wants one. Then ask, in the language of the call: "Can ${businessName} text this number with your appointment confirmation and reminder? Message and data rates may apply. Reply STOP to opt out or HELP for help." Pass the number as contactPhone and their answer as textConsent. A no to texts isn't a no to the appointment.`;
+const websiteTextGuidance = (businessName: string) => `After the email, offer a text confirmation too. Ask for a phone number only if the caller wants one. Then ask, in the language of the call: "Can ${businessName} text this number with your appointment confirmation and reminder? Message and data rates may apply. Reply STOP to opt out or HELP for help." When they agree, confirm the number is theirs before booking: call sendTextCode with it, ask them to read you the 4-digit code it texted, and pass what they read to checkTextCode. Only once checkTextCode confirms it, book with the number as contactPhone and textConsent agreed. If the code doesn't come or doesn't match, book without contactPhone and textConsent, and say the confirmation comes by email. A no to texts isn't a no to the appointment: book without contactPhone and textConsent.`;
 
 /** Whether a website caller can ask for a text confirmation: on a website call that books, for a business that sends texts. */
 export function offersWebsiteTexts(snapshot: BusinessContextSnapshot, conversation: Pick<Conversation, "channel" | "intakeOnly" | "testChat">): boolean {
@@ -227,6 +229,9 @@ export function agentCapabilities(snapshot: BusinessContextSnapshot, conversatio
     findAvailability: booking === "instant",
     bookAppointment: booking === "instant",
     recordTextPreference: callerTextable && Boolean(conversation.callId) && booking !== "off",
+    // A website caller proves the number they gave is theirs before it gets texts.
+    sendTextCode: offersWebsiteTexts(snapshot, conversation) && Boolean(conversation.callId),
+    checkTextCode: offersWebsiteTexts(snapshot, conversation) && Boolean(conversation.callId),
     requestAppointment: booking === "request",
     lookupAppointmentForChange: changes,
     verifyAppointmentForChange: changes,

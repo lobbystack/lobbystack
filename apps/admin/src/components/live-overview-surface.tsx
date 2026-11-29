@@ -43,6 +43,7 @@ import { isSetupGuideFinished, SETUP_SKELETON_STEPS, showsSetupGuide } from "@/l
 import { Status } from "@/components/ui/status";
 import { appointmentStatusVariant, REQUEST_STATUS_VARIANTS } from "@/lib/status-variants";
 import { EmptyState } from "@/components/ui/empty-state";
+import { mailtoHref } from "@/lib/mailto";
 
 const OverviewCallChart = dynamic(() => import("./overview-call-chart").then((module) => module.OverviewCallChart), {
   loading: () => <Skeleton className="h-[350px] w-full" />,
@@ -216,7 +217,7 @@ export function LiveOverviewSurface() {
                                     <ItemDescription>
                                       {details.callbackPhone}
                                       {details.callbackPhone && details.callbackEmail ? " · " : null}
-                                      {details.callbackEmail ? <a className="relative" href={`mailto:${details.callbackEmail}`}>{details.callbackEmail}</a> : null}
+                                      {details.callbackEmail ? (mailtoHref(details.callbackEmail) ? <a className="relative" href={mailtoHref(details.callbackEmail)!}>{details.callbackEmail}</a> : details.callbackEmail) : null}
                                     </ItemDescription>
                                   ) : null}
                                   {appointmentRequest ? (

@@ -70,7 +70,7 @@
     }
   },
   "sidebar": {
-    "businessSlugFallback": "Consola del espacio de trabajo",
+    "businessSlugFallback": "Espacio de trabajo",
     "workspace": "Espacio de trabajo",
     "openSettings": "Abrir configuración",
     "signedIn": "Sesión iniciada",
@@ -152,7 +152,7 @@
     "removeTitle": "¿Eliminar a {{name}}?",
     "removeDescription": "Sus canales y conversaciones abiertas pasan a {{name}}.",
     "removeDescriptionPick": "Sus canales y conversaciones abiertas pasan al agente que elija.",
-    "removeKnowledge": "Su propio conocimiento se eliminará.",
+    "removeKnowledge": "Su propio conocimiento se elimina.",
     "moveTo": "Pasar a",
     "removed": "{{name}} eliminado",
     "removeFailed": "No pudimos eliminar el agente."

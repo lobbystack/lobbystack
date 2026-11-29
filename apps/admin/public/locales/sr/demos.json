@@ -46,7 +46,7 @@
   },
   "operator": {
     "title": "Demoi za potencijalne klijente",
-    "description": "Pripremite izolovane radne prostore recepcionera sa rokom trajanja pre nego što ih podelite sa potencijalnim klijentom.",
+    "description": "Napravite demo agenta od sajta potencijalnog klijenta, pa podelite link.",
     "count_one": "{{count}} demo",
     "count_few": "{{count}} demoa",
     "count_other": "{{count}} demoa",
@@ -59,7 +59,7 @@
     "openLink": "Otvori bezbedni link",
     "tokenHint": "Promenite link da biste ga videli, pa ga podelite. Linkove ne čuvamo.",
     "prepare": "Pripremite demo",
-    "prepareDescription": "Radni prostor je privatan dok se njegov javni sajt indeksira.",
+    "prepareDescription": "Prvo čitamo sajt. Demo ostaje privatan dok ga ne objavite.",
     "businessName": "Naziv firme",
     "businessNamePlaceholder": "npr. Stomatološka ordinacija Rečica",
     "websiteUrl": "URL sajta",
@@ -67,8 +67,8 @@
     "greetingPlaceholder": "npr. Zdravo, hvala što ste zvali. Kako mogu da pomognem?",
     "suggestedPrompts": "Predložena pitanja",
     "create": "Kreiraj demo",
-    "ingestion": "Uvoz:",
-    "snapshot": "Snimak:",
+    "ingestion": "Sajt:",
+    "snapshot": "Agent:",
     "prompts": "Pitanja:",
     "promptsPlaceholder": "Koje usluge nudite?\nMogu li da zatražim ponudu?",
     "statuses": {

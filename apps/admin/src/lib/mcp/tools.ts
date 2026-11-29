@@ -51,6 +51,9 @@ import {
   type ApiKeyScope,
   type ApiOperation,
   type ApiOperationId,
+  CURRENT_MCP_TOOLS_VERSION,
+  MCP_TOOLS_VERSIONS,
+  type McpToolsVersion,
 } from "@lobbystack/shared";
 
 import { SUPPORTED_LOCALES } from "../locale";
@@ -410,6 +413,11 @@ export const handWrittenMcpTools: McpTool[] = [
 /** Every business tool: the hand-written ones, then one generated for each other operation that has no opt-out. */
 export const mcpTools: McpTool[] = [...handWrittenMcpTools, ...generatedTools(new Set(handWrittenMcpTools.map((entry) => entry.operation)))];
 
-export function toolsForScopes(scopes: readonly ApiKeyScope[]): McpTool[] {
-  return mcpTools.filter((entry) => scopes.includes(entry.scope));
+/**
+ * The tools a connection reaches: those its scopes cover, and for an OAuth
+ * grant approved before the generated tools, only the hand-written ones.
+ */
+export function toolsForScopes(scopes: readonly ApiKeyScope[], toolsVersion: McpToolsVersion = CURRENT_MCP_TOOLS_VERSION): McpTool[] {
+  const available = toolsVersion === MCP_TOOLS_VERSIONS.handWritten ? handWrittenMcpTools : mcpTools;
+  return available.filter((entry) => scopes.includes(entry.scope));
 }

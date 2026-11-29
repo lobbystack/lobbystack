@@ -1,7 +1,7 @@
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 
 import { auditLogs, oauthAccessTokens, oauthClients, oauthConsents, oauthRefreshTokens, partnerAuditLogs, withBusinessTransaction, type Database } from "@lobbystack/db";
-import { isApiKeyScope, type ApiKeyScope, type PartnerRole } from "@lobbystack/shared";
+import { CURRENT_MCP_TOOLS_VERSION, isApiKeyScope, type ApiKeyScope, type PartnerRole } from "@lobbystack/shared";
 
 import { hasMinimumRole, requireBusinessAdmin } from "../../authz";
 import { HOST_BRAND_SCOPE } from "../businessAccess";
@@ -103,6 +103,8 @@ export async function recordOAuthGrantApproved(context: DomainContext, input: { 
     const [grant] = await tx.select({ id: oauthConsents.id }).from(oauthConsents)
       .where(and(eq(oauthConsents.clientId, input.clientId), eq(oauthConsents.userId, input.userId), eq(oauthConsents.referenceId, input.businessId)))
       .limit(1);
+    // Connecting again moves a grant approved before the generated tools to the current set.
+    if (grant) await tx.update(oauthConsents).set({ mcpToolsVersion: CURRENT_MCP_TOOLS_VERSION }).where(eq(oauthConsents.id, grant.id));
     await tx.insert(auditLogs).values({ businessId: input.businessId, actorUserId: input.userId, eventType: "oauth_grant.approved", entityType: "oauth_grant", payload: { grantId: grant?.id ?? null, clientId: input.clientId, scopes: input.scopes } });
   });
 }
@@ -136,6 +138,7 @@ export async function recordPartnerOAuthGrantApproved(context: DomainContext, in
     const [grant] = await tx.select({ id: oauthConsents.id }).from(oauthConsents)
       .where(and(eq(oauthConsents.clientId, input.clientId), eq(oauthConsents.userId, input.userId), eq(oauthConsents.referenceId, partnerOAuthReference(input.partnerId))))
       .limit(1);
+    if (grant) await tx.update(oauthConsents).set({ mcpToolsVersion: CURRENT_MCP_TOOLS_VERSION }).where(eq(oauthConsents.id, grant.id));
     await tx.insert(partnerAuditLogs).values({ partnerId: input.partnerId, actorUserId: input.userId, eventType: "oauth_grant.approved", entityType: "oauth_grant", entityId: grant?.id ?? null, payload: { grantId: grant?.id ?? null, clientId: input.clientId, scopes: input.scopes, partnerRole: role } });
   });
 }

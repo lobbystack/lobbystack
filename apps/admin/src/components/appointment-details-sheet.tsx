@@ -22,6 +22,7 @@ import { formatDateTime, intlLocale } from "@/lib/locale";
 import { formatPhoneNumberDisplay } from "@/lib/phone";
 import { Status } from "@/components/ui/status";
 import { appointmentStatusVariant, calendarSyncVariant } from "@/lib/status-variants";
+import { mailtoHref } from "@/lib/mailto";
 
 /**
  * Everything about one booking, including what its row truncates. A drawer
@@ -56,7 +57,7 @@ function AppointmentDetails({ appointment, contactName, showClose }: { appointme
     ...(appointment.employeeName ? [[t("appointments.details.employee"), appointment.employeeName] as [string, React.ReactNode]] : []),
     ...(minutes > 0 ? [[t("appointments.details.duration"), formatDuration(minutes, intlLocale(i18n.language))] as [string, React.ReactNode]] : []),
     ...(hasDisplayablePhone(appointment.contactPhone) ? [[t("appointments.details.phone"), <a className="underline-offset-4 hover:underline" href={`tel:${appointment.contactPhone}`} key="phone">{formatPhoneNumberDisplay(appointment.contactPhone, i18n.language)}</a>] as [string, React.ReactNode]] : []),
-    ...(appointment.contactEmail ? [[t("appointments.details.email"), <a className="break-all underline-offset-4 hover:underline" href={`mailto:${appointment.contactEmail}`} key="email">{appointment.contactEmail}</a>] as [string, React.ReactNode]] : []),
+    ...(appointment.contactEmail ? [[t("appointments.details.email"), mailtoHref(appointment.contactEmail) ? <a className="break-all underline-offset-4 hover:underline" href={mailtoHref(appointment.contactEmail)!} key="email">{appointment.contactEmail}</a> : <span className="break-all" key="email">{appointment.contactEmail}</span>] as [string, React.ReactNode]] : []),
     [t("appointments.details.channel"), getChannelLabel(appointment.sourceChannel, t)],
     [t("appointments.status"), <Status key="status" variant={appointmentStatusVariant(appointment.status)}>{t(`appointments.statuses.${appointment.status}`, { defaultValue: appointment.status })}</Status>],
     // Shown only with a connected calendar; not_required means there's none.

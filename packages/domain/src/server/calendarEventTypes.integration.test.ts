@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { DateTime } from "luxon";
 import { afterAll, describe, expect, it } from "vitest";
-import { appointments, businesses, calendarConnections, contacts, createDatabaseClient, notifications, outboxMessages, services, staff, users, type Database, type DatabaseTransaction } from "@lobbystack/db";
+import { appointments, businesses, calendarConnections, calls, contacts, conversations, createDatabaseClient, notifications, outboxMessages, services, staff, users, webCallPhoneChecks, type Database, type DatabaseTransaction } from "@lobbystack/db";
 
 import { bookForCaller, findOpenings } from "./agentActions";
 import { disconnectCalendarInTransaction } from "./calendar";
@@ -173,6 +173,38 @@ describe.skipIf(!client)("calendar event types as services", () => {
       await tx.execute(sql`reset role`);
       await expect(tx.transaction(async (inner) => { await inner.delete(calendarConnections).where(eq(calendarConnections.id, connectionId)); })).rejects.toThrow();
       expect(await tx.select({ syncSource: services.syncSource }).from(services).where(eq(services.businessId, businessId))).toEqual([{ syncSource: "calendar" }, { syncSource: "calendar" }]);
+    });
+  });
+  // A website caller's yes to texts counts only for a number they confirmed by reading back its code.
+  it("records a website caller's yes to texts only for a number they confirmed", async () => {
+    await rollbackTest(async (tx) => {
+      const { businessId, connectionId, db } = await seed(tx);
+      const { linked } = await syncCalendarEventTypes({ db }, { businessId, connectionId, eventTypes: [eventTypes[1]!] });
+      const day = DateTime.now().setZone(timezone).plus({ days: 3 }).startOf("day");
+      const slots = [day.set({ hour: 10 }), day.set({ hour: 11 })].map((time) => time.toUTC().toISO()!);
+      await saveLinkedServiceSlots({ db }, { businessId, slots: [{ serviceId: linked[0]!.serviceId, starts: slots }], syncedAt: new Date() });
+      await tx.execute(sql`reset role`);
+      const webCall = async () => {
+        // A browser caller starts as a contact with no phone, as a real website call does.
+        const [visitor] = await tx.insert(contacts).values({ businessId, name: "Website visitor" }).returning({ id: contacts.id });
+        const [conversation] = await tx.insert(conversations).values({ businessId, channel: "web_voice", contactId: visitor!.id }).returning({ id: conversations.id });
+        return (await tx.insert(calls).values({ businessId, conversationId: conversation!.id, contactId: visitor!.id, providerCallId: randomUUID(), transport: "web_voice", startedAt: new Date() }).returning({ id: calls.id }))[0]!.id;
+      };
+      const status = async (phone: string) => (await tx.select({ status: contacts.smsConsentStatus }).from(contacts).where(and(eq(contacts.businessId, businessId), eq(contacts.phone, phone))))[0]?.status;
+      const book = async (callId: string, startsAt: string, contactPhone: string) => {
+        await tx.execute(sql`set local role lobbystack_worker`);
+        const result = await bookForCaller({ db }, { businessId, service: { name: "Product demo" }, startsAt, timezone, contactEmail: `${contactPhone.slice(-4)}@example.com`, contactPhone, contactName: "Ada", channel: "web_voice", callId, smsConsent: "agreed" });
+        await tx.execute(sql`reset role`);
+        return result;
+      };
+
+      expect(await book(await webCall(), slots[0]!, "+14165550123")).toMatchObject({ ok: true });
+      expect(await status("+14165550123")).not.toBe("subscribed");
+
+      const confirmed = await webCall();
+      await tx.insert(webCallPhoneChecks).values({ businessId, callId: confirmed, phoneE164: "+14165550188", status: "verified", verifiedAt: new Date() });
+      expect(await book(confirmed, slots[1]!, "+14165550188")).toMatchObject({ ok: true });
+      expect(await status("+14165550188")).toBe("subscribed");
     });
   });
 });

@@ -27,7 +27,7 @@
       "editEmployee": "Izmeni",
       "deleteEmployee": "Obriši",
       "deleteTitle": "Obrisati zaposlenog?",
-      "deleteDescription": "Zaposleni će biti trajno uklonjen sa vaše kontrolne table.",
+      "deleteDescription": "Ovo ne možete da poništite.",
       "deleteConfirm": "Obriši",
       "deleteCancel": "Otkaži",
       "deleted": "Zaposleni je obrisan.",
@@ -37,7 +37,6 @@
   "add": {
     "button": "Dodaj zaposlenog",
     "title": "Dodaj zaposlenog",
-    "description": "Sačuvajte podatke, usluge i raspored zaposlenog.",
     "fields": {
       "name": {
         "label": "Ime",
@@ -47,10 +46,10 @@
       "phone": {
         "label": "Broj telefona",
         "country": "Država",
-        "hint": "Opciono. Pozivaoci koji traže ovog zaposlenog prebacuju se na ovaj broj; bez njega dobijaju broj za prebacivanje poziva firme.",
+        "hint": "Opciono. Pozivaoci koji traže ovog zaposlenog prebacuju se ovde.",
         "invalid": "Unesite ispravan broj telefona.",
         "exists": "Zaposleni sa ovim brojem telefona već postoji.",
-        "trialLocked": "Tokom besplatne probe pozivi mogu da se prebace samo na mobilni osobe koja je preuzela probu.",
+        "trialLocked": "Tokom besplatne probe pozivi se prebacuju samo na verifikovani mobilni.",
         "countryUnsupported": "Agent još ne može da prebacuje pozive na brojeve u ovoj zemlji."
       },
       "services": {
@@ -68,7 +67,7 @@
       },
       "hours": {
         "label": "Isto radno vreme kao firma",
-        "hint": "Isključite da biste izabrali dane i sate kada ovaj zaposleni radi. Kod njega se zakazuje samo dok radi i dok je firma otvorena.",
+        "hint": "Isključite da biste podesili dane i sate ovog zaposlenog.",
         "required": "Dodajte bar jedan radni dan."
       },
       "timeOff": {
@@ -90,7 +89,6 @@
   },
   "edit": {
     "title": "Izmeni zaposlenog",
-    "description": "Ažurirajte podatke, usluge i raspored ovog zaposlenog.",
     "save": "Sačuvaj",
     "updated": "Zaposleni je ažuriran.",
     "failed": "Ažuriranje zaposlenog nije uspelo."

@@ -1,18 +1,13 @@
 {
   "chat": {
     "titlePlaceholder": "Pišite nam",
-    "subtitlePlaceholder": "Pitajte za radno vreme, cene ili termine",
     "welcome": "Dobar dan, kako možemo da Vam pomognemo?",
     "composerPlaceholder": "Napišite poruku…",
     "send": "Pošalji",
     "close": "Zatvori čet",
     "sendingFailed": "Nismo uspeli da pošaljemo poruku. Pokušajte ponovo.",
     "loadingTranscript": "Učitavamo Vaš razgovor…",
-    "chatUnavailable": "Čet trenutno nije dostupan.",
-    "emptyBody": "Unesite poruku.",
     "limitReached": "Trenutno ne možemo da odgovorimo ovde. Pozovite nas ili pokušajte kasnije.",
-    "aiAgentLabel": "Asistent",
-    "youLabel": "Vi",
     "pendingLabel": "Piše…",
     "handoffBanner": "Neko iz našeg tima će Vam uskoro odgovoriti ovde.",
     "waitingForTeam": "Zamolili smo nekoga iz našeg tima da Vam se pridruži. U međuvremenu možete nastaviti da pišete.",
@@ -20,7 +15,6 @@
     "teamJoined": "{{name}} je u razgovoru",
     "teamJoinedNoName": "Neko iz našeg tima se pridružio razgovoru",
     "teamLabel": "Tim",
-    "handoffActive": "Čet je pauziran",
     "voiceButton": "Razgovarajte s nama uživo",
     "voiceStart": "Pozovite nas",
     "voiceConnected": "Razgovarate sa našim recepcionerom.",
@@ -31,8 +25,7 @@
     "voiceEnd": "Završi poziv",
     "voiceTranscript": "Glasovni poziv",
     "voiceLive": "Uživo",
-    "leaveDetails": "Ostavite kontakt podatke",
-    "leadFormSubmitted": "Hvala. Javićemo Vam se uskoro."
+    "leaveDetails": "Ostavite kontakt podatke"
   },
   "lead": {
     "heading": "Kako možemo da Vas kontaktiramo?",
@@ -43,7 +36,6 @@
     "submit": "Nastavi",
     "invalidEmail": "Proverite imejl adresu.",
     "invalidPhone": "Proverite broj telefona.",
-    "required": "Popunite ovo polje.",
     "beforeChatHeading": "Pre nego što počnemo",
     "skip": "Preskoči"
   },
