@@ -453,6 +453,37 @@ describe("MCP tool errors", () => {
     expect(operations.getCallForApi).not.toHaveBeenCalled();
   });
 
+  // The same error REST gives, as text and as structured content, never the SDK's own message.
+  it.each([
+    ["a bad UUID", "get_call", { call_id: "not-a-uuid" }, ["call_id"]],
+    ["a missing field", "get_call", {}, ["call_id"]],
+    ["a wrong type", "list_calls", { limit: "ten" }, ["limit"]],
+    ["a bad enum value", "list_knowledge_sources", { type: "podcast" }, ["type"]],
+  ] as const)("answers %s with invalid_request and details per path", async (_, name, args, paths) => {
+    const client = await connect("lsk_aaaaaaaa_full");
+    const result = await client.callTool({ name, arguments: args as Record<string, unknown> });
+    expect(result.isError).toBe(true);
+    const text = (result.content as Array<{ type: string; text: string }>)[0]!.text;
+    expect(text).not.toMatch(/Input validation error/);
+    const body = JSON.parse(text) as { error: { code: string; message: string; details: Array<{ path: string; message: string }> } };
+    expect(body.error).toMatchObject({ code: "invalid_request", message: "The tool's arguments are invalid." });
+    expect(body.error.details.map((detail) => detail.path)).toEqual(paths);
+    expect(body.error.details.every((detail) => detail.message.length > 0)).toBe(true);
+    expect(result.structuredContent).toEqual(body);
+  });
+
+  it("lists each tool's input schema as before", async () => {
+    const client = await connect("lsk_aaaaaaaa_full");
+    const tool = (await client.listTools()).tools.find((candidate) => candidate.name === "get_call");
+    expect(tool?.inputSchema).toMatchObject({ type: "object", properties: { call_id: { type: "string", format: "uuid" } }, required: ["call_id"] });
+  });
+
+  it("gives a domain error structured content too", async () => {
+    const client = await connect("lsk_aaaaaaaa_full");
+    const result = await client.callTool({ name: "create_contact", arguments: { name: "No way to reach" } });
+    expect(result.structuredContent).toEqual(JSON.parse((result.content as Array<{ type: string; text: string }>)[0]!.text));
+  });
+
   it("counts tool calls against the key's rate limit and stops at the limit", async () => {
     rateLimit.mockResolvedValueOnce({ allowed: false, reason: "limited", limit: 120, remaining: 0, resetAt: 1_800_000_060, retryAfterSeconds: 17 });
     const client = await connect("lsk_aaaaaaaa_full");
