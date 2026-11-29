@@ -7,7 +7,6 @@ const mocks = vi.hoisted(() => ({ searchKnowledgeEvidence: vi.fn() }));
 vi.mock("@lobbystack/domain", async () => ({
   searchKnowledgeEvidence: mocks.searchKnowledgeEvidence,
   searchAgentKnowledge: (await import("./knowledgeLookup.testing")).knowledgeLookupWith(mocks.searchKnowledgeEvidence),
-
   recordUnansweredQuestion: vi.fn(async () => null),
   bookForCaller: vi.fn(async () => ({ ok: true })),
   requestCancellationForCaller: vi.fn(async () => ({ ok: true, inboxItemId: "inbox_1" })),
@@ -263,7 +262,8 @@ describe("bookAppointment", () => {
 
     it("needs an email on a website conversation, and books with only an email", async () => {
       for (const channel of ["web_voice", "web_chat"] as const) {
-        await expect(bookWith(channel, { serviceName: "General Checkup" })).resolves.toMatchObject({ ok: false, reason: expect.stringContaining("Ask for the caller's email, have them spell it") });
+        // Only a caller who speaks spells it; in a chat the visitor typed it.
+        await expect(bookWith(channel, { serviceName: "General Checkup" })).resolves.toMatchObject({ ok: false, reason: expect.stringContaining(channel === "web_voice" ? "Ask for the caller's email, have them spell it and read it back" : "Ask for the caller's email, check you have it as they typed it") });
         expect(bookForCaller).not.toHaveBeenCalled();
         await expect(bookWith(channel, { serviceName: "General Checkup", contactEmail: "ada@example.com" })).resolves.toMatchObject({ ok: true });
         expect(vi.mocked(bookForCaller).mock.lastCall?.[1]).toMatchObject({ contactEmail: "ada@example.com" });

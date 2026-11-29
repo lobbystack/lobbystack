@@ -812,10 +812,20 @@ describe("services a calendar event type books", () => {
     expect(buildAgentInstructions(demoSnapshot, { channel: "voice", callerPhone: "+14165550100" })).not.toContain("meeting link");
   });
 
+  it("checks a typed email in a text conversation instead of having it spelled", () => {
+    for (const channel of ["sms", "instagram"] as const) {
+      const instructions = buildAgentInstructions(snapshot, { channel, callerPhone: "+14165550100", conversationId: "conversation" });
+      expect(instructions).toContain("ask for the caller's email, check you have it as they typed it, then pass it as contactEmail.");
+      expect(instructions).not.toContain("spell");
+    }
+  });
+
   it("asks a website caller for an email to book, not a phone number", () => {
     for (const channel of ["web_voice", "web_chat"] as const) {
       const instructions = buildAgentInstructions({ ...demoSnapshot, bookingMode: "instant" }, { channel });
       expect(instructions).toContain("On this website conversation, a booking needs the caller's email, not a phone number");
+      // A visitor in the chat typed their email, so only a caller spells it and hears it back.
+      expect(instructions.includes("have them spell it and read it back")).toBe(channel === "web_voice");
     }
     expect(buildAgentInstructions({ ...demoSnapshot, bookingMode: "instant" }, { channel: "voice", callerPhone: "+14165550100" })).not.toContain("On this website conversation");
   });

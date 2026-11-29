@@ -22,13 +22,13 @@ import {
   type SmsConsentOnFile,
   type UnavailableReason,
 } from "@lobbystack/domain";
-import { isBusinessOpen, isTransferPermitted, normalizeRuntimeLocale, runtimeLocaleName, type BusinessContextSnapshot, type RuntimeLocale } from "@lobbystack/shared";
+import { isBusinessOpen, isTransferPermitted, isWrittenChannel, normalizeRuntimeLocale, runtimeLocaleName, type BusinessContextSnapshot, type RuntimeLocale } from "@lobbystack/shared";
 import { tool, type ToolSet } from "ai";
 import { DateTime } from "luxon";
 import { z } from "zod";
 
 import { serviceFacts, upcomingClosures, weeklyHours } from "./businessFacts";
-import { agentCapabilities, type ToolName } from "./capabilities";
+import { agentCapabilities, emailCheck, type ToolName } from "./capabilities";
 
 /** Where the conversation happens. Phone calls know the caller's number. */
 export type AgentChannel = "voice" | "web_voice" | "web_chat" | "instagram" | "sms";
@@ -151,6 +151,9 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
   const inThread = (channel === "instagram" || channel === "sms") && Boolean(context.conversationId);
   // A phone call's own number counts as the phone number.
   const messageContact = "an email or a phone number";
+  // On a call the caller spells their email and hears it back; in a chat or a text they typed it.
+  const voice = !isWrittenChannel(channel);
+  const confirmedEmail = voice ? "The email the caller spelled and confirmed." : "The email the person typed.";
   const withConsentOnFile = <T extends object>(result: T & { smsConsentOnFile?: SmsConsentOnFile }) => {
     const { smsConsentOnFile, ...rest } = result;
     return callerTextable && smsConsentOnFile ? { ...rest, smsConsentOnFile } : rest;
@@ -241,7 +244,7 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
         message: z.string().describe(`What the caller needs, summarized for staff. ${forTeam}`),
         callerName: z.string().optional(),
         callbackPhone: phone.optional(),
-        callbackEmail: z.email().optional().describe("The email the caller spelled and confirmed."),
+        callbackEmail: z.email().optional().describe(confirmedEmail),
         urgency: z.enum(["low", "normal", "urgent"]).optional(),
         callbackWindow: z.string().optional().describe("When the caller prefers to be called back, in their words."),
       }),
@@ -346,7 +349,7 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
         startsAt: z.string().describe("A startsAt value from findAvailability, or the accepted time as YYYY-MM-DDTHH:mm in the business's timezone."),
         contactName: z.string().optional().describe("The caller's name. Required to book."),
         contactPhone: phone.optional().describe(onWebsite ? "Only when the caller gives one." : "Required when the caller's number isn't already known."),
-        contactEmail: z.email().optional().describe("The email the caller spelled and confirmed. Required on a website conversation and for a service with a meeting link."),
+        contactEmail: z.email().optional().describe(`${confirmedEmail} Required on a website conversation and for a service with a meeting link.`),
         employeeName,
       }),
       execute: async (input) => {
@@ -355,7 +358,7 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
         const contactName = input.contactName?.trim();
         const service = serviceNamed(input.serviceName);
         if (!contactName) return { ok: false, reason: "Ask for the caller's name before booking." };
-        if (!contactEmail && (onWebsite || service?.meetingLink)) return { ok: false, reason: service?.meetingLink ? "Not booked: the meeting link comes by email. Ask for the caller's email, have them spell it, read it back and book once they confirm it." : "Not booked: the confirmation comes by email. Ask for the caller's email, have them spell it, read it back and book once they confirm it." };
+        if (!contactEmail && (onWebsite || service?.meetingLink)) return { ok: false, reason: `Not booked: ${service?.meetingLink ? "the meeting link" : "the confirmation"} comes by email. Ask for the caller's email, ${emailCheck(voice)}, and book once they confirm it.` };
         if (!contactPhone && !contactEmail) return { ok: false, reason: "Ask for a phone number before booking." };
         const employee = service?.calendarLinked ? { ok: true as const } : await employeeFor(input.employeeName, input.serviceName, DateTime.fromISO(input.startsAt, { zone: timezone }).toISODate() ?? undefined);
         if (!employee.ok) return employee;
