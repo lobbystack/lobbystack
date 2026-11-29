@@ -294,7 +294,9 @@ export function agentCapabilities(snapshot: BusinessContextSnapshot, conversatio
           ? bookingTextGuidance(snapshot.displayName)
           : channel === "voice"
             ? "This business can't text the caller's number, so don't offer a text confirmation or reminder."
-            : "Texts can only be set up on a phone call, so don't offer or promise a text confirmation or reminder."
+            : offersWebsiteTexts(snapshot, conversation)
+              ? ""
+              : "Texts can only be set up on a phone call, so don't offer or promise a text confirmation or reminder."
         : "",
       // Once, for the booking and the cancellation question alike.
       offered.recordTextPreference ? SAVE_TEXT_ANSWER : "",
@@ -324,6 +326,8 @@ export function agentCapabilities(snapshot: BusinessContextSnapshot, conversatio
           : phone
             ? "- Appointment cancellations: the backend passes a cancellation request to the team. The appointment stays booked until the team cancels it."
             : "- Appointment cancellations: a browser call has no phone number to identify the caller, so the backend passes a cancellation request to the team. The appointment stays booked until the team cancels it.",
+      // Without this line GPT-Live told website callers texts weren't available, without delegating (voice eval, 6 of 6 runs).
+      offersWebsiteTexts(snapshot, conversation) ? "- Text confirmations: when a booking caller wants a text confirmation, the backend texts a 4-digit code to the number they give and checks the code they read back. Delegate the number, then the code. Don't promise a text until a backend result says it's set." : "",
       phone ? "- Messages: take a message for the team." : "- Messages: take a message for the team, such as a request to be called back.",
       phone && transfers
         ? snapshot.employees?.length
