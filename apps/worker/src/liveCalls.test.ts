@@ -911,6 +911,12 @@ describe("live call latency telemetry", () => {
     expect(mocks.createConversationAgent).toHaveBeenLastCalledWith(expect.objectContaining({ directToolAnswers: true }));
   });
 
+  // The controller drops a repeated message offer from the answer's next-step field.
+  it("asks the delegation agent for structured answers", async () => {
+    await startCall();
+    expect(mocks.createConversationAgent).toHaveBeenLastCalledWith(expect.objectContaining({ structuredLiveAnswers: true }));
+  });
+
   it("logs live.delegation with timings, tools, model steps and per-step times", async () => {
     const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
     const options = await startCall();

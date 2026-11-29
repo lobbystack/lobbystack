@@ -1,6 +1,6 @@
 import type { LiveCallEnd } from "@lobbystack/domain";
 import { CONTACT_PASSCODE_MAX_LENGTH, CONTACT_PASSCODE_MIN_LENGTH } from "@lobbystack/shared";
-import type { LanguageModelUsage } from "ai";
+import { NoObjectGeneratedError, type LanguageModelUsage } from "ai";
 import type OpenAI from "openai";
 import type { DelegationCreatedEvent } from "openai/resources/live/live";
 import { SidebandWS } from "openai/resources/live/sideband/ws";
@@ -9,9 +9,10 @@ import type { ConversationAgent } from "../agent";
 import { toolUse } from "../capabilities";
 import type { KeypadPasscodeCheck, KeypadPasscodeOutcome } from "../tools";
 import { callerLanguage } from "./callerLanguage";
-import { CALL_ENDING, directToolAnswer, fitToAppend, type DirectAnswerStep } from "./directAnswer";
+import { CALL_ENDING, directAnswerIsUnanswered, directToolAnswer, fitToAppend, type DirectAnswerStep } from "./directAnswer";
 import { greetingCommand } from "./greeting";
 import { LiveLatencyTracker, type LiveCallLatency } from "./latency";
+import { composeLiveAnswer, liveAnswer, withMessageOfferNote } from "./messageOffer";
 
 type Turn = { role: "caller" | "agent"; text: string; endMs: number };
 
@@ -354,6 +355,29 @@ function succeeded(output: unknown): boolean {
   return typeof output === "object" && output !== null && (output as { ok?: unknown }).ok !== false;
 }
 
+// A saved message counts as the one offer, so the caller isn't asked again.
+function tookMessage(steps: StepLike[]): boolean {
+  return steps.some((step) => step.toolResults.some((result) => result.toolName === "takeMessage" && succeeded(result.output)));
+}
+
+// result.output throws when the agent returned no structured answer, such as
+// when the loop stopped on a direct tool answer.
+function structuredOutput(result: { output: unknown }): unknown {
+  try {
+    return result.output;
+  } catch {
+    return undefined;
+  }
+}
+
+// The text of a reply that wasn't the structured answer, when it's plain
+// sentences rather than broken JSON.
+function unstructuredReply(error: unknown): string | undefined {
+  if (!NoObjectGeneratedError.isInstance(error) || typeof error.text !== "string") return undefined;
+  const text = error.text.trim();
+  return text && !text.startsWith("{") ? text : undefined;
+}
+
 function endsCall(steps: StepLike[]): boolean {
   return steps.some((step) => step.toolResults.some((result) => result.toolName === "endCall" && succeeded(result.output)));
 }
@@ -416,6 +440,9 @@ export class LiveCallController {
   private silenceCheckIns = 0;
   private checkInsSent = 0;
   private unheardResults: string[] = [];
+  // Set once a message was offered, turned down or taken on this call; after
+  // that a backend answer reaches GPT-Live without a new offer (see messageOffer.ts).
+  private messageOffered = false;
   private readonly completedActions: string[] = [];
   private latestLookup: string | undefined;
   // A PIN the caller is typing on the keypad, and the latest check's result,
@@ -1103,6 +1130,7 @@ export class LiveCallController {
     clearTimeout(this.transferTimer);
     console.error(`[live] ${this.options.sessionId} transfer failed`, message);
     this.send({ type: "session.instructions.append", delegation_id: null, content: TRANSFER_FAILED, event_id: `transfer_failed_${Date.now()}` });
+    this.messageOffered = true;
     this.options.onTransfer?.("failed");
   }
 
@@ -1278,6 +1306,8 @@ export class LiveCallController {
       let directAnswer = false;
       let failed = false;
       let ended = false;
+      // Whether a message has been offered on the call once GPT-Live hears this answer.
+      let messageOffered = this.messageOffered;
       let usage: LanguageModelUsage | undefined;
       const stepMs: number[] = [];
       const steps: StepLike[] = [];
@@ -1321,9 +1351,22 @@ export class LiveCallController {
         this.rememberResults(result.steps as unknown as StepLike[]);
         // When the loop stopped on a tool GPT-Live can speak from directly, the
         // last step has no text of its own.
-        const direct = directToolAnswer(result.steps.at(-1));
+        const lastStep = result.steps.at(-1) as unknown as StepLike | undefined;
+        const direct = directToolAnswer(lastStep);
         directAnswer = direct !== undefined;
-        const text = direct ?? result.text.trim();
+        const structured = direct === undefined ? liveAnswer(structuredOutput(result)) : undefined;
+        if (tookMessage(result.steps as unknown as StepLike[])) messageOffered = true;
+        let text: string;
+        if (structured && ended) {
+          text = structured.answer.trim();
+        } else if (structured) {
+          ({ text, messageOffered } = composeLiveAnswer(structured, messageOffered));
+        } else {
+          text = direct ?? result.text.trim();
+          if (text && !ended) text = withMessageOfferNote(text, this.messageOffered);
+          // GPT-Live offers a message after an answer that says the business doesn't know.
+          if (direct !== undefined && directAnswerIsUnanswered(lastStep)) messageOffered = true;
+        }
         if (text) answer = fitToAppend(text);
         else failed = true;
       } catch (error) {
@@ -1332,13 +1375,26 @@ export class LiveCallController {
         // A step before the failure may have booked or saved something, so the next request must know.
         this.rememberResults(steps);
         if (this.abort.signal.aborted) return;
-        console.error(`[live] ${this.options.sessionId} delegation ${delegationId} failed`, error instanceof Error ? error.message : error);
+        if (tookMessage(steps)) messageOffered = true;
+        // A model that wrote plain sentences instead of the structured answer
+        // still answered; GPT-Live can speak them.
+        const plain = unstructuredReply(error);
+        if (plain && !ended) {
+          failed = false;
+          answer = fitToAppend(withMessageOfferNote(plain, this.messageOffered));
+          tools = steps.flatMap((step) => step.toolCalls.map((call) => call.toolName));
+          modelSteps = steps.length;
+          console.warn(`[live] ${this.options.sessionId} delegation ${delegationId} answered without the structured fields`);
+        } else {
+          console.error(`[live] ${this.options.sessionId} delegation ${delegationId} failed`, error instanceof Error ? error.message : error);
+        }
       } finally {
         this.answering = undefined;
         clearTimeout(stillWorking);
         clearTimeout(timeoutTimer);
         this.abort.signal.removeEventListener("abort", abortOnCallEnd);
       }
+      if (failed && !ended) answer = withMessageOfferNote(answer, this.messageOffered);
       const answeredAt = performance.now();
 
       // OpenAI's guide: when the caller changes a request, ignore results from
@@ -1354,6 +1410,8 @@ export class LiveCallController {
       } else {
         this.unheardResults = [];
         this.lastAnswerSentAt = performance.now();
+        // GPT-Live offers a message after a failed request too.
+        this.messageOffered = messageOffered || (failed && !ended);
         // GPT-Live says its goodbye when it hears the call is ending, and the hangup waits for it.
         this.send({ type: "session.commentary.append", delegation_id: delegationId, content: ended && failed ? CALL_ENDING : answer, event_id: `answer_${delegationId}` }, { kind: "answer", delegationId });
       }

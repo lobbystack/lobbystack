@@ -74,12 +74,13 @@ function scriptedModel(steps: LanguageModelV4GenerateResult[]) {
   return { model, calls };
 }
 
-async function delegate(steps: LanguageModelV4GenerateResult[], caller: string, options: { directToolAnswers?: boolean; hangup?: () => Promise<void>; language?: string } = {}) {
+async function delegate(steps: LanguageModelV4GenerateResult[], caller: string, options: { directToolAnswers?: boolean; structuredLiveAnswers?: boolean; hangup?: () => Promise<void>; language?: string } = {}) {
   const { model, calls } = scriptedModel(steps);
   const agent = createConversationAgent({
     model,
     context: { domain: { db: {} as never }, snapshot, channel: "voice", callerPhone: "+14165550134", callId: "call_1", callControl: { hangup: options.hangup ?? vi.fn(async () => undefined) } },
     directToolAnswers: options.directToolAnswers ?? true,
+    ...(options.structuredLiveAnswers ? { structuredLiveAnswers: true } : {}),
   });
   const timings: DelegationTiming[] = [];
   new LiveCallController({ client: { live: { sessions: { hangup: vi.fn() } } } as never, sessionId: "live_1", phone: true, setup: { agent, ...(options.language ? { language: options.language } : {}) }, onDelegation: (timing) => timings.push(timing) }).start();
@@ -97,6 +98,23 @@ beforeEach(() => {
 });
 
 describe("live delegation", () => {
+  // The next step comes in its own field, so the controller can drop a repeated message offer.
+  it("asks the model for the structured answer and speaks its answer and next step", async () => {
+    const fields = { answer: "The clinic doesn't list allergy testing.", nextStep: "Would you like me to take a message for the team?", nextStepOffersMessage: true, callerDeclinedMessage: false, callerAskedForTeam: false };
+    const { timing, commentary, calls } = await delegate([reply(JSON.stringify(fields))], "Do you do allergy testing?", { structuredLiveAnswers: true });
+
+    expect(calls[0]!.responseFormat).toMatchObject({ type: "json", name: "live_answer" });
+    expect(commentary.content).toBe("The clinic doesn't list allergy testing. Would you like me to take a message for the team?");
+    expect(timing).toMatchObject({ failed: false, directAnswer: false });
+  });
+
+  it("still speaks a reply the model wrote as plain sentences", async () => {
+    const { timing, commentary } = await delegate([reply("We're open until 5 on Friday.")], "When do you close Friday?", { structuredLiveAnswers: true });
+
+    expect(commentary.content).toBe("We're open until 5 on Friday.");
+    expect(timing).toMatchObject({ failed: false });
+  });
+
   it("speaks the services list straight from the tool, with one model call", async () => {
     const { timing, commentary, calls } = await delegate([toolCall("getBusinessServices"), reply("unused")], "What services do you offer?");
 

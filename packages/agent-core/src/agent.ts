@@ -1,13 +1,15 @@
-import { stepCountIs, ToolLoopAgent, type LanguageModel, type StopCondition, type ToolSet } from "ai";
+import { Output, stepCountIs, ToolLoopAgent, type LanguageModel, type OutputInterface, type StopCondition, type ToolSet } from "ai";
 
 import { isWrittenChannel } from "@lobbystack/shared";
 
 import { toolUse } from "./capabilities";
 import { buildAgentInstructions } from "./instructions";
 import { directToolAnswer } from "./live/directAnswer";
+import { LIVE_ANSWER_SCHEMA } from "./live/messageOffer";
 import { createAgentTools, type AgentToolContext } from "./tools";
 
-export type ConversationAgent = ToolLoopAgent<never, ToolSet>;
+/** Its result's output is a LIVE_ANSWER_SCHEMA object when built with structuredLiveAnswers, and plain text otherwise. */
+export type ConversationAgent = ToolLoopAgent<never, ToolSet, Record<string, unknown>, OutputInterface>;
 
 /**
  * A text chat's cap on each model step's output, so no reply runs long even
@@ -28,6 +30,12 @@ export function createConversationAgent(input: {
    */
   directToolAnswers?: boolean;
   /**
+   * Live calls only: return each answer as LIVE_ANSWER_SCHEMA, with the next
+   * step in its own field, so the call controller can drop a repeated message
+   * offer (see live/messageOffer.ts).
+   */
+  structuredLiveAnswers?: boolean;
+  /**
    * Called after a step where a tool changed something, such as saving a
    * message or booking. It fires before any later failure, so a job can tell
    * that running the agent again would do the change twice.
@@ -42,6 +50,7 @@ export function createConversationAgent(input: {
     instructions: [buildAgentInstructions(input.context.snapshot, input.context), input.extraInstructions].filter(Boolean).join("\n\n"),
     tools: createAgentTools(input.context),
     stopWhen,
+    ...(input.structuredLiveAnswers ? { output: Output.object({ name: "live_answer", schema: LIVE_ANSWER_SCHEMA }) } : {}),
     ...(isWrittenChannel(input.context.channel) ? { maxOutputTokens: WEB_CHAT_MAX_OUTPUT_TOKENS } : {}),
     ...(input.onAction ? { onStepEnd: ({ toolResults }: { toolResults: ReadonlyArray<{ toolName: string; output: unknown }> }) => { if (toolResults.some(changedSomething)) input.onAction?.(); } } : {}),
   });

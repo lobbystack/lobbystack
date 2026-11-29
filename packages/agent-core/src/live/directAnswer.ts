@@ -99,6 +99,22 @@ const FORMATTERS: Partial<Record<ToolName, Formatter>> = {
   searchKnowledge: (_input, output) => (output.outcome === "unavailable" || foundPassages(output) ? undefined : NO_KNOWLEDGE),
 };
 
+// Direct answers that say the business doesn't have the information. GPT-Live
+// offers to take a message after one, unless it already did on the call.
+const UNANSWERED: Partial<Record<ToolName, (output: Record<string, unknown>) => boolean>> = {
+  searchKnowledge: (output) => output.outcome !== "unavailable" && !foundPassages(output),
+  getBusinessServices: (output) => !Array.isArray(output.services) || output.services.length === 0,
+  getBusinessHours: (output) => !text(output.timezone) || output.configured !== true,
+};
+
+/** Whether a step's direct answer says the business doesn't have the information asked for. */
+export function directAnswerIsUnanswered(step: DirectAnswerStep | undefined): boolean {
+  return (step?.toolResults ?? []).some((result) => {
+    const unanswered = UNANSWERED[result.toolName as ToolName];
+    return unanswered !== undefined && typeof result.output === "object" && result.output !== null && unanswered(result.output as Record<string, unknown>);
+  });
+}
+
 /**
  * The answer for a step whose every tool call succeeded with a direct-answer
  * tool, or undefined when the agent still needs a model step: another tool was

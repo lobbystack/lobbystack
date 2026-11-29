@@ -203,6 +203,7 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
     model: agentModel,
     context: { domain: { db: {} as never }, snapshot, channel: browser ? "web_voice" : "voice", callId: "eval", callControl, standIns },
     directToolAnswers: true,
+    structuredLiveAnswers: true,
   });
   const closed = new Promise<LiveCallSummary>((resolve) => {
     controller = new LiveCallController({

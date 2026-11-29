@@ -456,6 +456,7 @@ export function createLiveCallHandler(input: { domain: DomainContext; attachLock
           ...(request.intakeOnly ? { intakeOnly: true } : {}),
         },
         directToolAnswers: true,
+        structuredLiveAnswers: true,
       });
       const callerDone = async (conversation: string, abortSignal: AbortSignal) => {
         const startedAt = performance.now();

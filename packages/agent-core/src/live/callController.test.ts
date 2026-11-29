@@ -24,6 +24,7 @@ vi.mock("openai/resources/live/sideband/ws", () => ({
 }));
 
 import { isVoice, LiveCallController, type DelegationTiming, type GreetingEvent, type LiveCallSetup, type LiveCallSummary, type LiveCallTransferState, type LiveCallTurn } from "./callController";
+import { MESSAGE_ALREADY_OFFERED, type LiveAnswer } from "./messageOffer";
 
 type Generate = (options: { prompt: string; onStepEnd?: (step: unknown) => void }) => Promise<unknown>;
 
@@ -281,6 +282,60 @@ describe("LiveCallController delegation", () => {
     delegate(socket, "item_2", "Do you take my insurance?", 5_000);
     await vi.waitFor(() => expect(generate).toHaveBeenCalledTimes(2));
     for (const [call] of generate.mock.calls) expect(call.prompt).toContain("When the conversation above already has an offer to take a message, the next step isn't another one, unless the caller asks to leave a message or to reach the team.");
+  });
+
+  // A caller who declined a message heard the offer again after each question
+  // the agent couldn't answer. The agent's fields, not its words, decide.
+  describe("message offers", () => {
+    const structured = (fields: Partial<LiveAnswer>) => ({
+      text: "{}",
+      output: { answer: "The clinic doesn't have that information.", nextStep: "Would you like me to take a message for the team?", nextStepOffersMessage: true, callerDeclinedMessage: false, callerAskedForTeam: false, ...fields },
+      steps: [{ toolCalls: [], toolResults: [] }],
+    });
+    const answers = (socket: FakeSocket) => sentOfType(socket, "session.commentary.append").map((event) => event.content);
+
+    async function run(replies: Array<ReturnType<typeof structured>>) {
+      let index = 0;
+      const { socket } = setup({ generate: async () => replies[index++]! });
+      for (const [position] of replies.entries()) {
+        delegate(socket, `item_${position + 1}`, `Question ${position + 1}?`, 1_000 + position * 4_000);
+        await vi.waitFor(() => expect(answers(socket)).toHaveLength(position + 1));
+      }
+      return answers(socket);
+    }
+
+    it("passes on the first offer", async () => {
+      expect(await run([structured({})])).toEqual(["The clinic doesn't have that information. Would you like me to take a message for the team?"]);
+    });
+
+    it("leaves out a second offer after the caller declined the first", async () => {
+      const spoken = await run([structured({}), structured({ answer: "The clinic doesn't list insurers.", callerDeclinedMessage: true })]);
+      expect(spoken[1]).toBe(`The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`);
+    });
+
+    it("leaves out an offer once the caller declined one GPT-Live made itself", async () => {
+      const spoken = await run([structured({ answer: "We're open until 5.", nextStep: "", nextStepOffersMessage: false, callerDeclinedMessage: true }), structured({ answer: "The clinic doesn't list insurers.", callerDeclinedMessage: true })]);
+      expect(spoken[1]).toBe(`The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`);
+    });
+
+    it("passes on an offer when the caller asks to leave a message after declining one", async () => {
+      const spoken = await run([structured({}), structured({ answer: "Sure.", nextStep: "What should the team know?", callerDeclinedMessage: true, callerAskedForTeam: true })]);
+      expect(spoken[1]).toBe("Sure. What should the team know?");
+    });
+
+    // GPT-Live offers a message itself after an answer that says the business doesn't know.
+    it("counts the offer GPT-Live makes after a knowledge search that found nothing", async () => {
+      const knowledge = { text: "", steps: [{ toolCalls: [{ toolCallId: "call_1", toolName: "searchKnowledge" }], toolResults: [{ toolCallId: "call_1", toolName: "searchKnowledge", input: {}, output: { outcome: "none", matches: [] } }] }] };
+      let index = 0;
+      const replies = [knowledge, structured({ answer: "The clinic doesn't list insurers." })];
+      const { socket } = setup({ generate: async () => replies[index++]! });
+      delegate(socket, "item_1", "Do you do allergy testing?", 1_000);
+      await vi.waitFor(() => expect(answers(socket)).toHaveLength(1));
+      expect(answers(socket)[0]).toBe("The business's knowledge base has nothing on this question.");
+      delegate(socket, "item_2", "Do you take Blue Cross?", 5_000);
+      await vi.waitFor(() => expect(answers(socket)).toHaveLength(2));
+      expect(answers(socket)[1]).toBe(`The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`);
+    });
   });
 
   it("keeps an answer inside the 500-token append limit in any script", async () => {
