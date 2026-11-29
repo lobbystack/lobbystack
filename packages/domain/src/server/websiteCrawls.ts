@@ -148,14 +148,15 @@ export function websiteRefreshDue(sourceId: string, lastReadAt: Date, now: Date)
 export async function queueDueWebsiteRefreshes(context: DomainContext, input: { businessId: string; now?: Date }): Promise<string[]> {
   const now = input.now ?? new Date();
   return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
-    const sources = await tx.select({ id: knowledgeDocuments.id, pageLimit: websiteIngestionJobs.pageLimit, readAt: websiteIngestionJobs.updatedAt })
+    const sources = await tx.select({ id: knowledgeDocuments.id, readAt: websiteIngestionJobs.updatedAt })
       .from(websiteIngestionJobs)
       .innerJoin(knowledgeDocuments, and(eq(knowledgeDocuments.id, websiteIngestionJobs.rootDocumentId), eq(knowledgeDocuments.businessId, websiteIngestionJobs.businessId)))
       .where(and(eq(websiteIngestionJobs.businessId, input.businessId), eq(websiteIngestionJobs.status, "completed"), eq(knowledgeDocuments.sourceType, "website"), eq(knowledgeDocuments.status, "indexed"), eq(knowledgeDocuments.sourceActive, true)));
     const queued: string[] = [];
     for (const source of sources) {
       if (!websiteRefreshDue(source.id, source.readAt, now)) continue;
-      if (await retryKnowledgeDocumentInTransaction(tx, { businessId: input.businessId, documentId: source.id, crawlLimit: source.pageLimit ?? undefined, refresh: true })) queued.push(source.id);
+      // The plan's full read as it stands now, whatever limit the last read ran with: a plan change or an onboarding sample doesn't stick.
+      if (await retryKnowledgeDocumentInTransaction(tx, { businessId: input.businessId, documentId: source.id, refresh: true })) queued.push(source.id);
     }
     return queued;
   });

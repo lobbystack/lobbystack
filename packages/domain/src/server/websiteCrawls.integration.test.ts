@@ -4,7 +4,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { billingAccounts, createDatabaseClient, knowledgeChunks, knowledgeDocuments, outboxMessages, users, websiteIngestionJobs, type Database, type DatabaseTransaction } from "@lobbystack/db";
-import { ONBOARDING_CRAWL_PAGE_LIMIT } from "@lobbystack/shared";
+import { fullCrawlPageLimit, getKnowledgeStorageLimitBytes, ONBOARDING_CRAWL_PAGE_LIMIT } from "@lobbystack/shared";
 
 import { createKnowledgeDocumentInTransaction, hashContent, searchKnowledgeEvidence } from "./knowledge";
 import { createBusiness } from "./tenancy";
@@ -128,7 +128,7 @@ describe.skipIf(!testUrl)("a website read's page limit", () => {
 });
 
 describe.skipIf(!testUrl)("the weekly website refresh", () => {
-  it("queues each website once its slot comes, as a quiet read at its own limit", async () => {
+  it("queues each website once its slot comes, as a quiet read at the plan's limit", async () => {
     await rollbackTest(async (tx) => {
       const { context, businessId, website } = await seed(tx);
       const now = new Date();
@@ -146,6 +146,26 @@ describe.skipIf(!testUrl)("the weekly website refresh", () => {
 
       const [job] = await tx.select({ payload: outboxMessages.payload }).from(outboxMessages).where(and(eq(outboxMessages.businessId, businessId), eq(outboxMessages.topic, "knowledge.crawlWebsite"), eq(outboxMessages.aggregateId, stale.id)));
       expect(job?.payload).toMatchObject({ documentId: stale.id, refresh: true, limit: 320 });
+    });
+  });
+
+  it("reads at the business's current plan limit, not the one its last read ran with", async () => {
+    await rollbackTest(async (tx) => {
+      const { context, businessId, website } = await seed(tx, "free_cloud");
+      const now = new Date();
+      // Read at Starter's 320 pages, or as onboarding's sample, before the business moved to Free.
+      const earlier = await website("https://harbor.example/", new Date(now.getTime() - WEBSITE_REFRESH_INTERVAL_MS - 60_000));
+      const sampled = await website("https://shop.harbor.example/", new Date(now.getTime() - WEBSITE_REFRESH_INTERVAL_MS - 60_000));
+      await tx.update(websiteIngestionJobs).set({ pageLimit: ONBOARDING_CRAWL_PAGE_LIMIT }).where(eq(websiteIngestionJobs.rootDocumentId, sampled.id));
+      for (const id of [earlier.id, sampled.id]) await tx.update(knowledgeDocuments).set({ status: "indexed" }).where(eq(knowledgeDocuments.id, id));
+
+      await as(tx, "lobbystack_worker");
+      const queued = await queueDueWebsiteRefreshes(context, { businessId, now });
+      await as(tx, null);
+      expect(queued.sort()).toEqual([earlier.id, sampled.id].sort());
+      const jobs = await tx.select({ id: outboxMessages.aggregateId, payload: outboxMessages.payload }).from(outboxMessages).where(and(eq(outboxMessages.businessId, businessId), eq(outboxMessages.topic, "knowledge.crawlWebsite")));
+      const free = fullCrawlPageLimit(getKnowledgeStorageLimitBytes("free_cloud"));
+      expect(Object.fromEntries(jobs.map((job) => [job.id, job.payload.limit]))).toEqual({ [earlier.id]: free, [sampled.id]: free });
     });
   });
 });
