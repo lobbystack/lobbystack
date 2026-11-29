@@ -718,6 +718,11 @@ export function HiddenTextSkeleton({ children, className, skeletonClassName }: {
   return <div aria-hidden="true" className={className}><Skeleton className={skeletonClassName ? `max-w-full ${skeletonClassName}` : "w-fit max-w-full"}><span className="invisible">{children}</span></Skeleton></div>;
 }
 
+/** Stands in for the business profile's line in the workspace's business details, holding the empty profile's text, hidden. */
+export function ProfileDescriptionSkeleton({ label }: { label: string }) {
+  return <div aria-busy="true" data-slot="profile-skeleton"><HiddenTextSkeleton className="type-body">{label}</HiddenTextSkeleton></div>;
+}
+
 /** Stands in for Getting started on Home: its heading row and the list of setup steps, so the guide doesn't push the page down when it loads. */
 export function SetupGuideSkeleton({ labels }: { labels: { title: string; skip: string; steps: string[] } }) {
   return (

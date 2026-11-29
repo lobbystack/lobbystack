@@ -17,6 +17,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ProfileDescriptionSkeleton } from "@/components/loading-skeletons";
 import { Surface } from "@/components/ui/surface";
 import { useAgentSettingsQuery, useSaveWorkspace, type WorkspacePatch } from "@/hooks/use-agent-settings";
 import { availableTimeZones, groupTimeZones, isTimeZoneRegion, type TimeZoneOption } from "@/lib/time-zones";
@@ -135,10 +136,7 @@ export function WorkspaceBusinessSection({ businessId, canManage, heading = true
             <ItemContent>
               <ItemTitle>{t("agent:fields.profile.label")}</ItemTitle>
               {isLoadingConfiguration ? (
-                <div className="flex flex-col gap-1">
-                  <Skeleton aria-hidden="true" className="h-4 w-full max-w-md" />
-                  <Skeleton aria-hidden="true" className="h-4 w-2/3 max-w-sm" />
-                </div>
+                <ProfileDescriptionSkeleton label={t("agent:fields.profile.empty")} />
               ) : (
                 <ItemDescription className="whitespace-pre-line">{businessProfile || t("agent:fields.profile.empty")}</ItemDescription>
               )}
