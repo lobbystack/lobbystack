@@ -187,6 +187,7 @@ describe("booking", () => {
       invitee: { name: "Ada Lovelace", email, timezone: "America/Toronto" },
       location: { kind: "outbound_call", location: "+15145550100" },
       questions_and_answers: [{ question: "Anything else?", answer: "Booked by LobbyStack. Ada Lovelace, +15145550100", position: 1 }, { question: "Mobile", answer: "+15145550100", position: 2 }],
+      tracking: { utm_source: "lobbystack", utm_content: appointmentId },
     });
   });
 
@@ -202,6 +203,34 @@ describe("booking", () => {
     const calls = routes(haircut, on("GET", "/scheduled_events", () => page([event("OTHER", "2026-11-09T15:00:00.000Z", "2026-11-09T15:30:00.000Z")])), on("POST", "/invitees", () => created("E2")));
     await expect(new CalendlyCalendarProvider(config).upsertEvent(withEmail)).resolves.toEqual({ externalEventId: "E2" });
     expect(posted(calls)).toEqual(["/invitees"]);
+  });
+
+  // Anyone can give an address, so a booking at the same time under it only counts once LobbyStack's tag proves it's this appointment's.
+  it("with a real email, doesn't take over someone else's booking at the same time", async () => {
+    const theirs = event("THEIRS", write.startsAt, write.endsAt);
+    const calls = routes(haircut, on("GET", "/scheduled_events", () => page([theirs])),
+      on("GET", "/scheduled_events/THEIRS/invitees", () => page([{ email: "ada@example.com", tracking: { utm_source: null, utm_content: null } }])),
+      on("POST", "/invitees", () => created("E2")));
+    await expect(new CalendlyCalendarProvider(config).upsertEvent(withEmail)).resolves.toEqual({ externalEventId: "E2" });
+    expect(posted(calls)).toEqual(["/invitees"]);
+    expect(calls.find((call) => call.url.pathname === "/scheduled_events/THEIRS/invitees")!.url.searchParams.get("email")).toBe("ada@example.com");
+  });
+
+  it("with a real email, reuses the booking a retry already made for this appointment", async () => {
+    const ours = event("OURS", write.startsAt, write.endsAt);
+    const calls = routes(haircut, on("GET", "/scheduled_events", () => page([ours])),
+      on("GET", "/scheduled_events/OURS/invitees", () => page([{ email: "ada@example.com", tracking: { utm_source: "lobbystack", utm_content: appointmentId } }])));
+    await expect(new CalendlyCalendarProvider(config).upsertEvent(withEmail)).resolves.toEqual({ externalEventId: "OURS" });
+    expect(posted(calls)).toEqual([]);
+  });
+
+  it("with a real email, never cancels a booking tagged for another appointment", async () => {
+    const other = event("OTHER", write.startsAt, write.endsAt);
+    const calls = routes(haircut, on("GET", "/scheduled_events", () => page([other])),
+      on("GET", "/scheduled_events/OTHER/invitees", () => page([{ email: "ada@example.com", tracking: { utm_source: "lobbystack", utm_content: "another-appointment" } }])),
+      on("POST", "/invitees", () => created("E2")));
+    await expect(new CalendlyCalendarProvider(config).upsertEvent(withEmail)).resolves.toEqual({ externalEventId: "E2" });
+    expect(posted(calls).some((path) => path.includes("cancellation"))).toBe(false);
   });
 
   it("lists an event type's open start times a week at a time, from just after now", async () => {

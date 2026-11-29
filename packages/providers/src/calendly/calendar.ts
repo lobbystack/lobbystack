@@ -12,6 +12,8 @@ export const CALENDLY_WEBHOOK_EVENTS = ["invitee.created", "invitee.canceled"] a
 
 /** What LobbyStack writes on a cancellation, which tells its own from one someone made in Calendly. */
 const OWN_CANCELLATION_REASON = "Canceled in LobbyStack";
+// The utm_source of the tracking tag on a booking LobbyStack makes; its utm_content is the appointment id.
+const BOOKING_TAG_SOURCE = "lobbystack";
 
 const PAGE_LIMIT = 100;
 const MAX_PAGES = 100;
@@ -283,8 +285,10 @@ export class CalendlyCalendarProvider implements CalendarProvider {
     const usable = (item: ScheduledEvent | null): item is ScheduledEvent => Boolean(item && item.status === "active" && item.event_type && uuidOf(item.event_type) === input.calendarId);
     const stored = input.eventId ? await this.getEvent(input.accessToken, input.eventId) : null;
     if (usable(stored) && sameInstant(stored.start_time!, input.startsAt)) return { externalEventId: uuidOf(stored.uri!) };
-    // A real address can hold the person's other bookings, so only one at this very time counts as this appointment's.
-    const found = (await this.findEventsByInvitee(input.accessToken, email, input.calendarId)).filter((item) => !realEmail || sameInstant(item.start_time!, input.startsAt));
+    // A real address can hold the person's other bookings, and anyone can give one, so only a booking at this very
+    // time that LobbyStack tagged with this appointment counts as its own.
+    const byInvitee = await this.findEventsByInvitee(input.accessToken, email, input.calendarId);
+    const found = realEmail ? await this.taggedFor(input.accessToken, byInvitee.filter((item) => sameInstant(item.start_time!, input.startsAt)), realEmail, key) : byInvitee;
     const live = usable(stored) && !found.some((item) => item.uri === stored.uri) ? [stored, ...found] : found;
     const current = live.find((item) => sameInstant(item.start_time!, input.startsAt));
     // A move that booked the new time but failed to cancel the old one left both. The retry finishes the cancel.
@@ -296,7 +300,7 @@ export class CalendlyCalendarProvider implements CalendarProvider {
     // can't both be booked, so the old one goes first, and a refused booking then fails where the operator sees it.
     const overlapping = live.filter((item) => overlaps(item, input.startsAt));
     for (const item of overlapping) await this.cancel(input.accessToken, uuidOf(item.uri!));
-    const created = await this.book(input, eventType, email);
+    const created = await this.book(input, eventType, email, key);
     for (const item of live) if (!overlapping.includes(item)) await this.cancel(input.accessToken, uuidOf(item.uri!));
     return { externalEventId: created };
   }
@@ -333,7 +337,7 @@ export class CalendlyCalendarProvider implements CalendarProvider {
     }
   }
 
-  private async book(input: CalendarEventWrite, eventType: RawEventType, email: string): Promise<string> {
+  private async book(input: CalendarEventWrite, eventType: RawEventType, email: string, key: string): Promise<string> {
     const attendee = input.attendee ?? {};
     const name = attendee.name?.trim() || "LobbyStack caller";
     const contact = [name, attendee.phone, attendee.email].filter((value): value is string => Boolean(value?.trim()));
@@ -343,7 +347,8 @@ export class CalendlyCalendarProvider implements CalendarProvider {
     try {
       const created = await this.resource<{ event?: string }>(input.accessToken, "/invitees", {
         method: "POST", what: "booking write",
-        body: { event_type: eventType.uri, start_time: toUtc(new Date(input.startsAt)), invitee: { name, email, timezone: input.timezone || "UTC" }, ...(location ? { location } : {}), ...(questions.length ? { questions_and_answers: questions } : {}) },
+        // The tracking tag marks the booking as this appointment's, which a retry checks before it reuses or cancels one.
+        body: { event_type: eventType.uri, start_time: toUtc(new Date(input.startsAt)), invitee: { name, email, timezone: input.timezone || "UTC" }, ...(location ? { location } : {}), ...(questions.length ? { questions_and_answers: questions } : {}), tracking: { utm_source: BOOKING_TAG_SOURCE, utm_content: key } },
       });
       if (!created.event) throw new Error("Calendly booking write did not return an event.");
       return uuidOf(created.event);
@@ -397,6 +402,16 @@ export class CalendlyCalendarProvider implements CalendarProvider {
       if (error instanceof CalendlyApiError && (error.responseStatus === 400 || error.responseStatus === 404 || error.responseStatus === 410)) return null;
       throw error;
     }
+  }
+
+  /** The events whose invitee with this address carries LobbyStack's tag for the appointment. */
+  private async taggedFor(accessToken: string, events: ScheduledEvent[], email: string, key: string): Promise<ScheduledEvent[]> {
+    const tagged: ScheduledEvent[] = [];
+    for (const event of events) {
+      const invitees = await this.collection<{ email?: string; tracking?: { utm_source?: string | null; utm_content?: string | null } | null }>(accessToken, `/scheduled_events/${encodeURIComponent(uuidOf(event.uri!))}/invitees`, { email }, "invitee list");
+      if (invitees.some((invitee) => invitee.tracking?.utm_source === BOOKING_TAG_SOURCE && invitee.tracking.utm_content === key)) tagged.push(event);
+    }
+    return tagged;
   }
 
   /** The appointment's live events of the event type, found by the stand-in address. */
