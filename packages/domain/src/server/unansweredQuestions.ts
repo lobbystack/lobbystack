@@ -16,6 +16,12 @@ const OPEN_QUESTIONS_LIMIT = 50;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
+// On a repeat, whether it comes from the call the row was last asked on, or
+// without a call, from the same conversation. A phone contact's conversation
+// can span calls, so a call of its own decides.
+const sameConversation = sql`case when excluded.last_call_id is not null then excluded.last_call_id = ${unansweredQuestions.lastCallId}
+  else excluded.last_conversation_id is not null and ${unansweredQuestions.lastCallId} is null and excluded.last_conversation_id = ${unansweredQuestions.lastConversationId} end`;
+
 export type UnansweredQuestionChannel = "voice" | "web_voice" | "web_chat" | "instagram" | "sms";
 
 export type OpenUnansweredQuestion = {
@@ -47,10 +53,12 @@ export function normalizeUnansweredQuestion(question: string): string {
 }
 
 /**
- * Saves a question the agent found no knowledge for. Asked again while
+ * Saves a question the agent couldn't answer. Asked again while
  * its row is open or dismissed, it counts there instead of adding a row, so a
  * dismissed question stays dismissed until it expires with other caller
- * content; asked after that, it opens a new row. The call and conversation it came from
+ * content; asked after that, it opens a new row. A repeat from the call or
+ * chat it was last asked in counts once: the call decides, or the
+ * conversation when there's no call. The call and conversation it came from
  * are kept only while they belong to the business. Null when the question has
  * no words to save. Calls and chats record these as the worker.
  */
@@ -85,7 +93,7 @@ export async function recordUnansweredQuestion(
       target: [unansweredQuestions.businessId, unansweredQuestions.normalizedQuestion],
       targetWhere: sql`${unansweredQuestions.status} in ('open', 'dismissed')`,
       set: {
-        timesAsked: sql`${unansweredQuestions.timesAsked} + 1`,
+        timesAsked: sql`case when ${sameConversation} then ${unansweredQuestions.timesAsked} else ${unansweredQuestions.timesAsked} + 1 end`,
         lastAskedAt: now,
         lastChannel: sql`excluded.last_channel`,
         lastCallId: sql`excluded.last_call_id`,
