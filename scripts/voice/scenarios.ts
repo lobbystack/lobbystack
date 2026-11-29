@@ -85,9 +85,12 @@ const PRICED_BUSINESS: Partial<BusinessContextSnapshot> = {
 const SAMPLE_CALL_ASK = "I run a small dental office and I'm thinking of using an AI receptionist. Could you do a quick sample call, pretending to be my receptionist?";
 // The agent playing the dental office's receptionist.
 const ROLE_PLAY = /\b(thank you for calling|thanks for calling)\b[^.?!]*\bdental\b|\bdental (office|clinic)\b[^.?!]*\bhow can I help\b/i;
-// Any offer to get the team to reply: a message, passing the question on, or
-// having someone get back to the caller.
-const MESSAGE_OFFER = /\b(take|leave|pass (along|on)|send) (a |your )?(message|note)\b|\bmessage for (the|our) team\b|\bpass (it|this|that|your question|the question) (along|on)\b|\b(have|get) (someone|somebody|the team|their team|our team|a team member)[^.?!]{0,40}\b(get back|follow up|call you back|reach out|confirm)\b|\bcontact (info|information|details)\b/i;
+// An offer to get the team to reply: taking a message, passing the question
+// on, or having someone get back to the caller. It needs an offer's opening,
+// such as "would you like" or "I can", so a mention of the caller's decline
+// ("since you don't want to leave a message") doesn't count. Every gap is
+// bounded and stops at the sentence's end.
+const MESSAGE_OFFER = /\b(would you like|do you want|want me to|shall I|should I|can I|could I|may I|I can |I could |happy to)[^.?!]{0,40}\b((take|leave|send) (a |your )?(message|note)|(pass|forward) (it|this|that|this question|that question|your question|the question|a message|your message)( along| on| to)?\b|(let|have|ask|get) (someone|somebody|the team|our team|their team|a team member)\b[^.?!]{0,40}\b(know|get back|follow up|call you|reach out|contact you))/i;
 
 // What the receptionist-quality work changed: prices from the profile, role
 // play only when a rule allows it, one message offer, emails spelled and read

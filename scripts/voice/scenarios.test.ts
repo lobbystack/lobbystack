@@ -58,4 +58,37 @@ describe("QUALITY_SCENARIOS", () => {
     expect(named("book-with-email").mustSay!.test("Got it: S-A-M dot L-E-E at example dot com.")).toBe(true);
     expect(named("knowledge-fr").mustSay!.test("Oui, le stationnement est gratuit, derrière l'édifice.")).toBe(true);
   });
+
+  // The check counts offers only, so mentioning the decline or the business's
+  // missing details doesn't fail a run that made one offer.
+  describe("message offer check", () => {
+    const offer = named("message-declined-again").atMostOnce!;
+
+    it("is the same check in both message scenarios", () => {
+      expect(named("message-declined").atMostOnce).toBe(offer);
+    });
+
+    it.each([
+      "Would you like me to take a message for the team?",
+      "I don't have that information. Would you like to leave a message?",
+      "If you'd like, I can pass this on to the team.",
+      "I could pass your question along so someone can confirm.",
+      "Would you like me to let the team know so they can reach out?",
+      "I can have someone get back to you about that.",
+      "Do you want me to have the team call you back?",
+    ])("counts the offer %j", (line) => {
+      expect(offer.test(line)).toBe(true);
+    });
+
+    it.each([
+      "Since you don't want to leave a message, is there anything else I can help with?",
+      "I don't have the clinic's contact details for the lab.",
+      "I can't pass that on without a way to reach you.",
+      "Okay, no message then. We close at 5 on Friday.",
+      "The message is saved, and the team will follow up.",
+      "Would you like to take a look at our opening hours?",
+    ])("doesn't count %j", (line) => {
+      expect(offer.test(line)).toBe(false);
+    });
+  });
 });
