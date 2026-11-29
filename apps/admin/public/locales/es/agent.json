@@ -31,7 +31,6 @@
       "websiteImport": { "inShared": "Este sitio web ya está en su conocimiento compartido. Desactívelo para los agentes que no deben usarlo.", "inAgent": "Este sitio web ya está en el conocimiento de {{name}}.",
         "badge": "Sitio web",
         "title": "Importar sitio web",
-        "description": "Rastree las páginas públicas de su sitio web para que su agente pueda usarlas como conocimiento.",
         "submit": "Importar",
         "submitting": "Importando…",
         "success": "Importación iniciada. Las páginas aparecen aquí a medida que su agente las lee.",
@@ -50,8 +49,6 @@
         }
       },
       "addKnowledgeDescription": "Añada políticas, preguntas frecuentes o cualquier otra cosa que su agente deba saber.",
-      "editKnowledgeDescription": "Actualice la información que su agente debe usar para responder a las preguntas de los clientes.",
-      "uploadDocumentDescription": "Suba un archivo para que su agente pueda usarlo.",
       "documentBadge": "Documento",
       "textBadge": "Texto",
       "emptyState": "Aún no ha añadido conocimiento.",
@@ -87,13 +84,11 @@
         "title": {
           "label": "Título",
           "placeholder": "Horario de atención",
-          "hint": "Un título breve y descriptivo para este conocimiento.",
           "required": "Escriba un título para este conocimiento."
         },
         "content": {
           "label": "Contenido",
           "placeholder": "Abrimos de lunes a viernes, de 9:00 a 17:00.",
-          "hint": "La información concreta que debe usar el agente.",
           "required": "Escriba la información que debe usar el agente."
         },
         "tags": {
@@ -124,8 +119,6 @@
       "copyName": "{{name}} (copia)",
       "copyNameNumbered": "{{name}} (copia {{number}})",
       "uploadDocument": "Subir documento",
-      "addKnowledgeDescription": "Añada sus servicios, qué incluyen, para quién son y cualquier cosa que su agente deba mencionar.",
-      "editKnowledgeDescription": "Actualice los detalles del servicio que su agente debe mencionar y usar al reservar.",
       "uploadDocumentDescription": "Suba un archivo para que su agente pueda usarlo.",
       "documentBadge": "Documento",
       "textBadge": "Texto",
@@ -158,13 +151,11 @@
         "title": {
           "label": "Nombre",
           "placeholder": "Consulta inicial",
-          "hint": "Un título breve y descriptivo para este servicio.",
           "required": "Escriba un nombre para este servicio."
         },
         "content": {
           "label": "Descripción",
-          "placeholder": "Una consulta de 30 minutos para entender las necesidades del cliente y recomendar el siguiente paso adecuado.",
-          "hint": "Describa el servicio para que el agente pueda explicarlo con claridad."
+          "placeholder": "Una consulta de 30 minutos para entender las necesidades del cliente y recomendar el siguiente paso adecuado."
         },
         "duration": {
           "label": "Duración",
@@ -225,7 +216,6 @@
       "editKnowledge": "Editar regla",
       "uploadDocument": "Subir documento",
       "addKnowledgeDescription": "Lo que debe hacer su agente, como transferir llamadas, hacer preguntas y enviar SMS.",
-      "editKnowledgeDescription": "Lo que debe hacer su agente, en todos los canales o en uno solo.",
       "uploadDocumentDescription": "Suba un archivo para que su agente pueda usarlo.",
       "documentBadge": "Documento",
       "textBadge": "Texto",
@@ -256,13 +246,11 @@
         "title": {
           "label": "Título",
           "placeholder": "Alguien pide hablar con una persona",
-          "hint": "Un título breve y descriptivo para esta regla.",
           "required": "Escriba un título para esta regla."
         },
         "content": {
           "label": "Qué hacer",
           "placeholder": "Cuando alguien pida hablar con una persona, transfiérala al 555-123-4567.",
-          "hint": "Describa lo que debe hacer el agente.",
           "required": "Describa lo que debe hacer el agente."
         },
         "tags": {

@@ -31,8 +31,7 @@
     },
     "analytics": {
       "chart": {
-        "title": "Pozivi i poruke",
-        "description": "Pozivi i poruke u Vašem radnom prostoru."
+        "title": "Pozivi i poruke"
       },
       "cards": {
         "calls": "Pozivi",
@@ -88,7 +87,6 @@
       },
       "channels": {
         "title": "Kanali",
-        "description": "Pozivi i poruke po kanalu za izabrane datume.",
         "labels": {
           "other": "Ostalo"
         }
@@ -142,7 +140,6 @@
     },
     "actionRequired": {
       "title": "Potrebna je radnja",
-      "description": "Zadaci praćenja klijenata koji i dalje zahtevaju čoveka.",
       "titleWithContact": "{{message}} za {{name}}",
       "urgent": "Hitno",
       "emptyTitle": "Nema potrebnih radnji",
@@ -170,7 +167,6 @@
     "upcoming": {
       "title": "Predstojeće",
       "appointmentsLink": "Prikaži sve termine",
-      "description": "Sledeći termini u kalendaru.",
       "unknownService": "Nepoznata usluga",
       "employee": "Zaposleni: {{name}}",
       "emptyTitle": "Nema predstojećih termina",

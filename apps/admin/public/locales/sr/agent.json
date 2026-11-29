@@ -31,7 +31,6 @@
       "websiteImport": { "inShared": "Ovaj sajt je već u vašem deljenom znanju. Isključite ga za agente koji ne treba da ga koriste.", "inAgent": "Ovaj sajt je već u znanju agenta {{name}}.",
         "badge": "Sajt",
         "title": "Uvezi sajt",
-        "description": "Učitajte javne stranice Vašeg sajta kako bi ih agent koristio kao znanje.",
         "submit": "Uvezi",
         "submitting": "Uvoz…",
         "success": "Uvoz je pokrenut. Stranice se pojavljuju ovde kako ih agent čita.",
@@ -50,8 +49,6 @@
         }
       },
       "addKnowledgeDescription": "Dodajte pravila poslovanja, česta pitanja ili bilo šta drugo što agent treba da zna.",
-      "editKnowledgeDescription": "Izmenite informacije koje agent koristi kada odgovara na pitanja klijenata.",
-      "uploadDocumentDescription": "Otpremite fajl kako bi ga agent koristio.",
       "documentBadge": "Dokument",
       "textBadge": "Tekst",
       "emptyState": "Još niste dodali znanje.",
@@ -87,13 +84,11 @@
         "title": {
           "label": "Naslov",
           "placeholder": "Radno vreme",
-          "hint": "Kratak, jasan naslov za ovu informaciju.",
           "required": "Unesite naslov za ovu informaciju."
         },
         "content": {
           "label": "Sadržaj",
           "placeholder": "Radimo od ponedeljka do petka, od 9 do 17 časova.",
-          "hint": "Informacija koju agent treba da koristi.",
           "required": "Unesite informaciju koju agent treba da koristi."
         },
         "tags": {
@@ -124,8 +119,6 @@
       "copyName": "{{name}} (kopija)",
       "copyNameNumbered": "{{name}} (kopija {{number}})",
       "uploadDocument": "Otpremi dokument",
-      "addKnowledgeDescription": "Dodajte svoje usluge, šta obuhvataju, kome su namenjene i sve što agent treba da pomene.",
-      "editKnowledgeDescription": "Izmenite detalje usluge koje agent treba da pomene i koristi pri zakazivanju.",
       "uploadDocumentDescription": "Otpremite fajl kako bi ga agent koristio.",
       "documentBadge": "Dokument",
       "textBadge": "Tekst",
@@ -158,13 +151,11 @@
         "title": {
           "label": "Naziv",
           "placeholder": "Prve konsultacije",
-          "hint": "Kratak, jasan naziv ove usluge.",
           "required": "Unesite naziv ove usluge."
         },
         "content": {
           "label": "Opis",
-          "placeholder": "Razgovor od 30 minuta u kome saznajemo šta je pozivaocu potrebno i predlažemo sledeći korak.",
-          "hint": "Opišite uslugu kako bi je agent jasno objasnio."
+          "placeholder": "Razgovor od 30 minuta u kome saznajemo šta je pozivaocu potrebno i predlažemo sledeći korak."
         },
         "duration": {
           "label": "Trajanje",
@@ -225,7 +216,6 @@
       "editKnowledge": "Izmeni pravilo",
       "uploadDocument": "Otpremi dokument",
       "addKnowledgeDescription": "Šta agent treba da radi, na primer da preusmerava pozive, postavlja pitanja i šalje SMS poruke.",
-      "editKnowledgeDescription": "Šta agent treba da radi, na svim kanalima ili na jednom.",
       "uploadDocumentDescription": "Otpremite fajl kako bi ga agent koristio.",
       "documentBadge": "Dokument",
       "textBadge": "Tekst",
@@ -256,13 +246,11 @@
         "title": {
           "label": "Naslov",
           "placeholder": "Pozivalac traži da razgovara sa osobom",
-          "hint": "Kratak, jasan naslov ovog pravila.",
           "required": "Unesite naslov ovog pravila."
         },
         "content": {
           "label": "Šta da radi",
           "placeholder": "Kada neko traži da razgovara sa osobom, preusmeri poziv na 555-123-4567.",
-          "hint": "Opišite šta agent treba da uradi.",
           "required": "Opišite šta agent treba da uradi."
         },
         "tags": {

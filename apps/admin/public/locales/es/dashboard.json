@@ -31,8 +31,7 @@
     },
     "analytics": {
       "chart": {
-        "title": "Llamadas y mensajes",
-        "description": "Llamadas y mensajes en su espacio de trabajo."
+        "title": "Llamadas y mensajes"
       },
       "cards": {
         "calls": "Llamadas",
@@ -88,7 +87,6 @@
       },
       "channels": {
         "title": "Canales",
-        "description": "Llamadas y mensajes por canal en las fechas elegidas.",
         "labels": {
           "other": "Otro"
         }
@@ -142,7 +140,6 @@
     },
     "actionRequired": {
       "title": "Acción requerida",
-      "description": "Seguimientos de clientes que aún necesitan a una persona.",
       "titleWithContact": "{{message}} para {{name}}",
       "urgent": "Urgente",
       "emptyTitle": "No hay acciones pendientes",
@@ -170,7 +167,6 @@
     "upcoming": {
       "title": "Próximas",
       "appointmentsLink": "Ver todas las citas",
-      "description": "Las próximas citas del calendario.",
       "unknownService": "Servicio desconocido",
       "employee": "Empleado: {{name}}",
       "emptyTitle": "No hay citas próximas",

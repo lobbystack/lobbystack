@@ -187,7 +187,6 @@
     },
     "upgradeDialog": {
       "title": "Cambiar de plan",
-      "description": "Elija el plan que mejor se adapte a su equipo.",
       "providerSlow": "El proveedor de pagos está lento. Seguimos abriendo el pago...",
       "close": "Cerrar",
       "enterpriseSubject": "Plan Enterprise",
@@ -270,7 +269,6 @@
     },
     "transactions": {
       "title": "Historial de transacciones",
-      "description": "Pedidos, reembolsos y cargos de configuración sincronizados desde Polar.",
       "empty": "Aún no hay transacciones.",
       "columns": {
         "date": "Fecha",
@@ -403,7 +401,6 @@
   "phoneNumber": {
     "current": {
       "label": "Número de teléfono actual",
-      "description": "Este es el número que usan las personas que llaman para comunicarse con su agente con IA.",
       "empty": "Aún no tiene un número."
     },
     "reclaim": {
@@ -466,8 +463,7 @@
     "dialog": {
       "title": "Elija un nuevo número de teléfono",
       "description": "Puede cambiar su número de teléfono una sola vez.",
-      "getNumberTitle": "Elija un número de teléfono",
-      "getNumberDescription": "Elija un número que las personas que llaman puedan usar para comunicarse con su agente con IA."
+      "getNumberTitle": "Elija un número de teléfono"
     },
     "picker": {
       "countryLabel": "País",
@@ -511,18 +507,15 @@
     "saved": "Preferencias guardadas.",
     "language": {
       "label": "Idioma del panel",
-      "description": "Elija el idioma que se usa en el panel.",
       "saveFailed": "No pudimos guardar su preferencia de idioma. Inténtelo de nuevo."
     },
     "timeFormat": {
       "label": "Formato de hora",
-      "description": "Elija entre el formato de 24 horas o AM/PM.",
       "twentyFourHour": "24 horas",
       "ampm": "AM/PM"
     },
     "theme": {
       "label": "Tema",
-      "description": "Elija su tema visual preferido.",
       "light": "Claro",
       "lightDescription": "Superficies luminosas con contraste suave para trabajar de día.",
       "dark": "Oscuro",
@@ -840,7 +833,6 @@
     "invite": {
       "action": "Invitar",
       "title": "Invitar a un miembro del equipo",
-      "description": "Envíe una invitación por correo electrónico para unirse a este espacio de trabajo.",
       "emailLabel": "Correo electrónico",
       "emailPlaceholder": "colega@negocio.com",
       "roleLabel": "Rol",
@@ -995,7 +987,6 @@
   },
   "notifications": {
     "title": "Notificaciones",
-    "description": "Elija qué eventos le envían una alerta al teléfono o al correo electrónico.",
     "actions": {
       "testEmail": "Probar correo",
       "testSms": "Probar SMS",
@@ -1012,12 +1003,10 @@
     "sources": {
       "title": "Canales",
       "email": {
-        "title": "Correo electrónico",
-        "description": "Reciba alertas por correo electrónico."
+        "title": "Correo electrónico"
       },
       "sms": {
         "title": "SMS",
-        "description": "Reciba alertas por SMS.",
         "senderMissingDescription": "Las alertas por SMS aún no están configuradas en este panel."
       }
     },

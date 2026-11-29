@@ -187,7 +187,6 @@
     },
     "upgradeDialog": {
       "title": "Nadogradite paket",
-      "description": "Izaberite paket koji najviše odgovara Vašem timu.",
       "providerSlow": "Provajder plaćanja je spor. I dalje otvaramo plaćanje...",
       "close": "Zatvori",
       "enterpriseSubject": "Enterprise paket",
@@ -270,7 +269,6 @@
     },
     "transactions": {
       "title": "Istorija transakcija",
-      "description": "Porudžbine, povraćaji novca i naknade za podešavanje, sinhronizovani iz servisa Polar.",
       "empty": "Još nema transakcija.",
       "columns": {
         "date": "Datum",
@@ -403,7 +401,6 @@
   "phoneNumber": {
     "current": {
       "label": "Trenutni broj telefona",
-      "description": "Ovo je broj na koji pozivaoci dobijaju Vašeg AI agenta.",
       "empty": "Još nemate broj."
     },
     "reclaim": {
@@ -466,8 +463,7 @@
     "dialog": {
       "title": "Izaberite novi broj telefona",
       "description": "Broj telefona možete promeniti samo jednom.",
-      "getNumberTitle": "Izaberite broj telefona",
-      "getNumberDescription": "Izaberite broj na koji pozivaoci mogu da dobiju Vašeg AI agenta."
+      "getNumberTitle": "Izaberite broj telefona"
     },
     "picker": {
       "countryLabel": "Država",
@@ -511,18 +507,15 @@
     "saved": "Postavke su sačuvane.",
     "language": {
       "label": "Jezik kontrolne table",
-      "description": "Izaberite jezik kontrolne table.",
       "saveFailed": "Nismo uspeli da sačuvamo izbor jezika. Pokušajte ponovo."
     },
     "timeFormat": {
       "label": "Format vremena",
-      "description": "Izaberite 24-časovni format ili AM/PM.",
       "twentyFourHour": "24 časa",
       "ampm": "AM/PM"
     },
     "theme": {
       "label": "Tema",
-      "description": "Izaberite željenu temu.",
       "light": "Svetla",
       "lightDescription": "Svetle površine sa blagim kontrastom za rad danju.",
       "dark": "Tamna",
@@ -840,7 +833,6 @@
     "invite": {
       "action": "Pozovi",
       "title": "Pozovite člana tima",
-      "description": "Pošaljite poziv imejlom za pridruživanje ovom radnom prostoru.",
       "emailLabel": "Imejl adresa",
       "emailPlaceholder": "kolega@firma.com",
       "roleLabel": "Uloga",
@@ -995,7 +987,6 @@
   },
   "notifications": {
     "title": "Obaveštenja",
-    "description": "Izaberite koji događaji šalju upozorenje na Vaš telefon ili imejl.",
     "actions": {
       "testEmail": "Probni imejl",
       "testSms": "Probni SMS",
@@ -1012,12 +1003,10 @@
     "sources": {
       "title": "Kanali",
       "email": {
-        "title": "Imejl",
-        "description": "Primajte upozorenja imejlom."
+        "title": "Imejl"
       },
       "sms": {
         "title": "SMS",
-        "description": "Primajte upozorenja putem SMS-a.",
         "senderMissingDescription": "SMS upozorenja još nisu podešena na ovoj kontrolnoj tabli."
       }
     },

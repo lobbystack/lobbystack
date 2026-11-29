@@ -37,7 +37,6 @@
   "add": {
     "button": "Dodaj zaposlenog",
     "title": "Dodaj zaposlenog",
-    "description": "Sačuvajte podatke, usluge i raspored zaposlenog.",
     "fields": {
       "name": {
         "label": "Ime",
@@ -90,7 +89,6 @@
   },
   "edit": {
     "title": "Izmeni zaposlenog",
-    "description": "Ažurirajte podatke, usluge i raspored ovog zaposlenog.",
     "save": "Sačuvaj",
     "updated": "Zaposleni je ažuriran.",
     "failed": "Ažuriranje zaposlenog nije uspelo."

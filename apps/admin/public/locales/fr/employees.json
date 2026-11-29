@@ -37,7 +37,6 @@
   "add": {
     "button": "Ajouter un employé",
     "title": "Ajouter un employé",
-    "description": "Enregistrez les coordonnées, les services et l'horaire d'un employé.",
     "fields": {
       "name": {
         "label": "Nom",
@@ -90,7 +89,6 @@
   },
   "edit": {
     "title": "Modifier l'employé",
-    "description": "Mettez à jour les coordonnées, les services et l'horaire de cet employé.",
     "save": "Enregistrer",
     "updated": "Employé mis à jour.",
     "failed": "Impossible de mettre à jour l'employé."

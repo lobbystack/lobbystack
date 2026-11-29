@@ -37,7 +37,6 @@
   "add": {
     "button": "Add employee",
     "title": "Add employee",
-    "description": "Save an employee's details, services and schedule.",
     "fields": {
       "name": {
         "label": "Name",
@@ -90,7 +89,6 @@
   },
   "edit": {
     "title": "Edit employee",
-    "description": "Update this employee's details, services and schedule.",
     "save": "Save",
     "updated": "Employee updated.",
     "failed": "Couldn't update the employee."

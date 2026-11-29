@@ -187,7 +187,6 @@
     },
     "upgradeDialog": {
       "title": "Upgrade plan",
-      "description": "Choose the plan that works best for your team.",
       "providerSlow": "The payment provider is slow. Still opening checkout...",
       "close": "Close",
       "enterpriseSubject": "Enterprise plan",
@@ -270,7 +269,6 @@
     },
     "transactions": {
       "title": "Transaction history",
-      "description": "Orders, refunds, and setup fees synced from Polar.",
       "empty": "No transactions yet.",
       "columns": {
         "date": "Date",
@@ -396,7 +394,6 @@
   "phoneNumber": {
     "current": {
       "label": "Current phone number",
-      "description": "This is the number callers use to reach your AI agent.",
       "empty": "You don't have a number yet."
     },
     "reclaim": {
@@ -458,8 +455,7 @@
     "dialog": {
       "title": "Choose a new phone number",
       "description": "You can change your phone number once.",
-      "getNumberTitle": "Choose a phone number",
-      "getNumberDescription": "Pick a number callers can use to reach your AI agent."
+      "getNumberTitle": "Choose a phone number"
     },
     "picker": {
       "countryLabel": "Country",
@@ -503,18 +499,15 @@
     "saved": "Preferences saved.",
     "language": {
       "label": "Dashboard language",
-      "description": "Choose the language used in the dashboard.",
       "saveFailed": "We couldn’t save your language preference. Please try again."
     },
     "timeFormat": {
       "label": "Time format",
-      "description": "Choose between 24-hour time or AM/PM.",
       "twentyFourHour": "24-hour",
       "ampm": "AM/PM"
     },
     "theme": {
       "label": "Theme",
-      "description": "Choose your preferred visual theme.",
       "light": "Light",
       "lightDescription": "Bright surfaces with soft contrast for daytime work.",
       "dark": "Dark",
@@ -832,7 +825,6 @@
     "invite": {
       "action": "Invite",
       "title": "Invite a team member",
-      "description": "Send an email invitation to join this workspace.",
       "emailLabel": "Email address",
       "emailPlaceholder": "teammate@business.com",
       "roleLabel": "Role",
@@ -987,7 +979,6 @@
   },
   "notifications": {
     "title": "Notifications",
-    "description": "Choose which events trigger an alert to your phone or email.",
     "actions": {
       "testEmail": "Test email",
       "testSms": "Test SMS",
@@ -1004,12 +995,10 @@
     "sources": {
       "title": "Channels",
       "email": {
-        "title": "Email",
-        "description": "Receive alerts by email."
+        "title": "Email"
       },
       "sms": {
         "title": "SMS",
-        "description": "Receive alerts by SMS.",
         "senderMissingDescription": "Text alerts aren't set up on this dashboard yet."
       }
     },

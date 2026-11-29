@@ -31,7 +31,6 @@
       "websiteImport": { "inShared": "This website is already in your shared knowledge. Turn it off for the agents that shouldn't use it.", "inAgent": "This website is already in {{name}}'s knowledge.",
         "badge": "Website",
         "title": "Import website",
-        "description": "Crawl the public pages of your website so your agent can use them as knowledge.",
         "submit": "Import",
         "submitting": "Importing…",
         "success": "Import started. Pages show up here as your agent reads them.",
@@ -50,8 +49,6 @@
         }
       },
       "addKnowledgeDescription": "Add policies, FAQs or anything else your agent should know.",
-      "editKnowledgeDescription": "Update the information your agent should use when answering customer questions.",
-      "uploadDocumentDescription": "Upload a file so your agent can use it.",
       "documentBadge": "Document",
       "textBadge": "Text",
       "emptyState": "No knowledge added yet.",
@@ -87,13 +84,11 @@
         "title": {
           "label": "Title",
           "placeholder": "Opening Hours",
-          "hint": "A short, descriptive title for this piece of knowledge.",
           "required": "Enter a title for this knowledge."
         },
         "content": {
           "label": "Content",
           "placeholder": "We are open Monday to Friday from 9am to 5pm.",
-          "hint": "The actual information the agent should use.",
           "required": "Enter the information the agent should use."
         },
         "tags": {
@@ -124,8 +119,6 @@
       "copyName": "{{name}} (copy)",
       "copyNameNumbered": "{{name}} (copy {{number}})",
       "uploadDocument": "Upload Document",
-      "addKnowledgeDescription": "Add your services, what they include, who they are for, and anything your agent should mention.",
-      "editKnowledgeDescription": "Update the service details your agent should mention and use while booking.",
       "uploadDocumentDescription": "Upload a file so your agent can use it.",
       "documentBadge": "Document",
       "textBadge": "Text",
@@ -158,13 +151,11 @@
         "title": {
           "label": "Name",
           "placeholder": "Initial Consultation",
-          "hint": "A short, descriptive title for this service.",
           "required": "Enter a name for this service."
         },
         "content": {
           "label": "Description",
-          "placeholder": "A 30-minute consultation to understand the caller's needs and recommend the right next step.",
-          "hint": "Describe the service so the agent can explain it clearly."
+          "placeholder": "A 30-minute consultation to understand the caller's needs and recommend the right next step."
         },
         "duration": {
           "label": "Duration",
@@ -225,7 +216,6 @@
       "editKnowledge": "Edit rule",
       "uploadDocument": "Upload Document",
       "addKnowledgeDescription": "What your agent should do, like transfer calls, ask questions and send texts.",
-      "editKnowledgeDescription": "What your agent should do, on every channel or on one.",
       "uploadDocumentDescription": "Upload a file so your agent can use it.",
       "documentBadge": "Document",
       "textBadge": "Text",
@@ -256,13 +246,11 @@
         "title": {
           "label": "Title",
           "placeholder": "A caller asks for a person",
-          "hint": "A short, descriptive title for this rule.",
           "required": "Enter a title for this rule."
         },
         "content": {
           "label": "What to do",
           "placeholder": "When someone asks to speak to a human, transfer them to 555-123-4567.",
-          "hint": "Describe what the agent should do.",
           "required": "Describe what the agent should do."
         },
         "tags": {

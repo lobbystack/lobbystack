@@ -31,7 +31,6 @@
       "websiteImport": { "inShared": "Ce site web est déjà dans vos connaissances partagées. Désactivez-le pour les agents qui ne doivent pas s'en servir.", "inAgent": "Ce site web est déjà dans les connaissances de {{name}}.",
         "badge": "Site web",
         "title": "Importer un site web",
-        "description": "Explorez les pages publiques de votre site web pour que votre agent puisse les utiliser comme connaissances.",
         "submit": "Importer",
         "submitting": "Importation…",
         "success": "Import lancé. Les pages s'affichent ici à mesure que votre agent les lit.",
@@ -50,8 +49,6 @@
         }
       },
       "addKnowledgeDescription": "Ajoutez vos politiques, FAQ ou tout ce que votre agent doit savoir.",
-      "editKnowledgeDescription": "Mettez à jour les informations que votre agent doit utiliser pour répondre aux questions des clients.",
-      "uploadDocumentDescription": "Téléversez un fichier que votre agent pourra utiliser.",
       "documentBadge": "Document",
       "textBadge": "Texte",
       "emptyState": "Aucune connaissance ajoutée pour le moment.",
@@ -87,13 +84,11 @@
         "title": {
           "label": "Titre",
           "placeholder": "Heures d'ouverture",
-          "hint": "Un titre court et descriptif pour cette information.",
           "required": "Saisissez un titre pour cette information."
         },
         "content": {
           "label": "Contenu",
           "placeholder": "Nous sommes ouverts du lundi au vendredi de 9h à 17h.",
-          "hint": "L'information réelle que l'agent doit utiliser.",
           "required": "Saisissez l'information que l'agent doit utiliser."
         },
         "tags": {
@@ -124,8 +119,6 @@
       "copyName": "{{name}} (copie)",
       "copyNameNumbered": "{{name}} (copie {{number}})",
       "uploadDocument": "Téléverser un document",
-      "addKnowledgeDescription": "Ajoutez vos services, ce qu'ils incluent, à qui ils s'adressent et tout ce que votre agent devrait mentionner.",
-      "editKnowledgeDescription": "Mettez à jour les détails du service que votre agent doit expliquer et utiliser pendant la réservation.",
       "uploadDocumentDescription": "Téléversez un fichier que votre agent pourra utiliser.",
       "documentBadge": "Document",
       "textBadge": "Texte",
@@ -158,13 +151,11 @@
         "title": {
           "label": "Nom",
           "placeholder": "Consultation initiale",
-          "hint": "Un titre court et descriptif pour ce service.",
           "required": "Saisissez un nom pour ce service."
         },
         "content": {
           "label": "Description",
-          "placeholder": "Une consultation de 30 minutes pour comprendre les besoins de l'appelant et recommander la bonne suite.",
-          "hint": "Décrivez le service pour que l'agent puisse l'expliquer clairement."
+          "placeholder": "Une consultation de 30 minutes pour comprendre les besoins de l'appelant et recommander la bonne suite."
         },
         "duration": {
           "label": "Durée",
@@ -225,7 +216,6 @@
       "editKnowledge": "Modifier la règle",
       "uploadDocument": "Téléverser un document",
       "addKnowledgeDescription": "Ce que votre agent doit faire, comme transférer des appels, poser des questions et envoyer des textos.",
-      "editKnowledgeDescription": "Ce que votre agent doit faire, sur tous les canaux ou sur un seul.",
       "uploadDocumentDescription": "Téléversez un fichier que votre agent pourra utiliser.",
       "documentBadge": "Document",
       "textBadge": "Texte",
@@ -256,13 +246,11 @@
         "title": {
           "label": "Titre",
           "placeholder": "Un appelant demande à parler à une personne",
-          "hint": "Un titre court et descriptif pour cette règle.",
           "required": "Saisissez un titre pour cette règle."
         },
         "content": {
           "label": "Quoi faire",
           "placeholder": "Transférez les appels urgents de facturation à l'accueil et envoyez un texto au gestionnaire après les heures d'ouverture.",
-          "hint": "Décrivez ce que l'agent doit faire.",
           "required": "Décrivez ce que l'agent doit faire."
         },
         "tags": {

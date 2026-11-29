@@ -31,8 +31,7 @@
     },
     "analytics": {
       "chart": {
-        "title": "Calls and messages",
-        "description": "Calls and messages across your workspace."
+        "title": "Calls and messages"
       },
       "cards": {
         "calls": "Calls",
@@ -88,7 +87,6 @@
       },
       "channels": {
         "title": "Channels",
-        "description": "Calls and messages by channel for the selected dates.",
         "labels": {
           "other": "Other"
         }
@@ -142,7 +140,6 @@
     },
     "actionRequired": {
       "title": "Action required",
-      "description": "Customer follow-up tasks that still need a human.",
       "titleWithContact": "{{message}} for {{name}}",
       "urgent": "Urgent",
       "emptyTitle": "No action required",
@@ -170,7 +167,6 @@
     "upcoming": {
       "title": "Upcoming",
       "appointmentsLink": "View all appointments",
-      "description": "The next appointments on the calendar.",
       "unknownService": "Unknown service",
       "employee": "Employee: {{name}}",
       "emptyTitle": "No upcoming appointments",

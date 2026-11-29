@@ -178,7 +178,6 @@ function Transactions({ transactions, t, locale }: { transactions: Billing["tran
   return (
     <SectionBlock
       title={t("billing.transactions.title")}
-      description={t("billing.transactions.description")}
     >
       <TableCard>
         <Table className="min-w-[42rem]">
@@ -333,7 +332,7 @@ function TransactionsSectionSkeleton({
   t: Translate;
 }) {
   return (
-    <SectionSkeleton description={t("billing.transactions.description")} title={t("billing.transactions.title")}>
+    <SectionSkeleton title={t("billing.transactions.title")}>
       <TableCard>
         <Table className="min-w-[42rem]">
           <TableHeader>

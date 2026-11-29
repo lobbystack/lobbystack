@@ -33,7 +33,7 @@ import { DataTablePaginationSkeleton, EmployeeRowsSkeleton, HeaderButtonSkeleton
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -370,7 +370,7 @@ function EmployeeDialog({ businessId, employee, open, onOpenChange, services, to
 
   return <Dialog onOpenChange={onOpenChange} open={open}>
     <DialogContent className="max-h-[calc(100svh-2rem)] grid-rows-[auto_minmax(0,1fr)]">
-      <DialogHeader><DialogTitle>{t(employee ? "edit.title" : "add.title")}</DialogTitle><DialogDescription>{t(employee ? "edit.description" : "add.description")}</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>{t(employee ? "edit.title" : "add.title")}</DialogTitle></DialogHeader>
       <form className="flex min-h-0 flex-col gap-6" noValidate onSubmit={(event) => { event.preventDefault(); setSubmitted(true); if (!save.isPending && name.trim() && !phoneIncomplete && knownServiceIds.length && !hoursProblem && !timeOffMissing) save.mutate(); }}>
         <div className="-m-1 min-h-0 overflow-x-hidden overflow-y-auto p-1">
           <FieldGroup>

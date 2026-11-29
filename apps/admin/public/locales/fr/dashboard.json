@@ -31,8 +31,7 @@
     },
     "analytics": {
       "chart": {
-        "title": "Appels et messages",
-        "description": "Appels et messages dans votre espace de travail."
+        "title": "Appels et messages"
       },
       "cards": {
         "calls": "Appels",
@@ -88,7 +87,6 @@
       },
       "channels": {
         "title": "Canaux",
-        "description": "Appels et messages par canal pour les dates choisies.",
         "labels": {
           "other": "Autre"
         }
@@ -142,7 +140,6 @@
     },
     "actionRequired": {
       "title": "Action requise",
-      "description": "Tâches de suivi client qui nécessitent encore une intervention humaine.",
       "titleWithContact": "{{message}} pour {{name}}",
       "urgent": "Urgent",
       "emptyTitle": "Aucune tâche de suivi ouverte",
@@ -170,7 +167,6 @@
     "upcoming": {
       "title": "À venir",
       "appointmentsLink": "Voir tous les rendez-vous",
-      "description": "Les prochains rendez-vous au calendrier.",
       "unknownService": "Service inconnu",
       "employee": "Employé : {{name}}",
       "withStaff": "avec {{staff}}",

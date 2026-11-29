@@ -187,7 +187,6 @@
     },
     "upgradeDialog": {
       "title": "Changer de forfait",
-      "description": "Choisissez le forfait qui convient le mieux à votre équipe.",
       "providerSlow": "Le prestataire de paiement est lent. Nous ouvrons toujours la page de paiement...",
       "close": "Fermer",
       "enterpriseSubject": "Forfait Entreprise",
@@ -270,7 +269,6 @@
     },
     "transactions": {
       "title": "Historique des transactions",
-      "description": "Commandes, remboursements et frais d'activation synchronisés depuis Polar.",
       "empty": "Aucune transaction pour le moment.",
       "columns": {
         "date": "Date",
@@ -403,7 +401,6 @@
   "phoneNumber": {
     "current": {
       "label": "Numéro de téléphone actuel",
-      "description": "C'est le numéro que les appelants utilisent pour joindre votre agent IA.",
       "empty": "Vous n'avez pas encore de numéro."
     },
     "reclaim": {
@@ -466,8 +463,7 @@
     "dialog": {
       "title": "Choisir un nouveau numéro",
       "description": "Vous pouvez changer votre numéro de téléphone une seule fois.",
-      "getNumberTitle": "Choisir un numéro",
-      "getNumberDescription": "Choisissez un numéro que les appelants peuvent utiliser pour joindre votre agent IA."
+      "getNumberTitle": "Choisir un numéro"
     },
     "picker": {
       "countryLabel": "Pays",
@@ -511,18 +507,15 @@
     "saved": "Préférences enregistrées.",
     "language": {
       "label": "Langue du tableau de bord",
-      "description": "Choisissez la langue utilisée dans le tableau de bord.",
       "saveFailed": "Nous n’avons pas pu enregistrer votre langue. Veuillez réessayer."
     },
     "timeFormat": {
       "label": "Format de l'heure",
-      "description": "Choisissez entre le format 24 h et le format AM/PM.",
       "twentyFourHour": "24 h",
       "ampm": "AM/PM"
     },
     "theme": {
       "label": "Thème",
-      "description": "Choisissez votre thème visuel préféré.",
       "light": "Clair",
       "lightDescription": "Des surfaces lumineuses au contraste doux pour le travail de jour.",
       "dark": "Sombre",
@@ -840,7 +833,6 @@
     "invite": {
       "action": "Inviter",
       "title": "Inviter un membre de l'équipe",
-      "description": "Envoyez une invitation par courriel pour rejoindre cet espace.",
       "emailLabel": "Adresse courriel",
       "emailPlaceholder": "collegue@entreprise.com",
       "roleLabel": "Rôle",
@@ -995,7 +987,6 @@
   },
   "notifications": {
     "title": "Notifications",
-    "description": "Choisissez quels événements déclenchent une alerte par téléphone ou par courriel.",
     "actions": {
       "testEmail": "Tester le courriel",
       "testSms": "Tester le SMS",
@@ -1012,12 +1003,10 @@
     "sources": {
       "title": "Canaux",
       "email": {
-        "title": "Courriel",
-        "description": "Recevez les alertes par courriel."
+        "title": "Courriel"
       },
       "sms": {
         "title": "SMS",
-        "description": "Recevez les alertes par SMS.",
         "senderMissingDescription": "Les alertes par SMS ne sont pas encore configurées sur ce tableau de bord."
       }
     },
