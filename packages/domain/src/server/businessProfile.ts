@@ -32,6 +32,13 @@ const PROFILE_MAX_DOCUMENTS = 500;
 const PROFILE_DOCUMENT_BATCH = 10;
 // Changing it makes every profile out of date, as when what the writer reads changes.
 const PROFILE_FINGERPRINT_VERSION = "profile-1";
+/**
+ * Starts every profile fingerprint, so a stored one says which format wrote
+ * it. The worker's start-up list (app.list_summary_backfill_businesses, from
+ * migration 0220) writes again any profile whose fingerprint lacks it, such
+ * as a summary the previous release saved during a deploy.
+ */
+export const PROFILE_FINGERPRINT_PREFIX = "p1:";
 
 export type BusinessProfileSource = { title: string; text: string };
 export type ProfileSource = "placeholder" | "generated" | "operator";
@@ -153,7 +160,8 @@ export async function loadBusinessProfileInput(context: DomainContext, input: { 
         .orderBy(asc(knowledgeChunks.sequence));
       for (const document of batch) take(document.title, chunks.filter((chunk) => chunk.documentId === document.id).map((chunk) => chunk.content));
     }
-    const fingerprint = createHash("sha256").update(JSON.stringify([PROFILE_FINGERPRINT_VERSION, business.name, business.defaultLocale, sources])).digest("hex");
+    // The prefix and the hash fit the 64-character column.
+    const fingerprint = `${PROFILE_FINGERPRINT_PREFIX}${createHash("sha256").update(JSON.stringify([PROFILE_FINGERPRINT_VERSION, business.name, business.defaultLocale, sources])).digest("hex").slice(0, 64 - PROFILE_FINGERPRINT_PREFIX.length)}`;
     return {
       businessName: business.name,
       locale: business.defaultLocale,
