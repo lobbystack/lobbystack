@@ -47,7 +47,7 @@
         },
         "validation": {
           "urlRequired": "Entrez l'URL du site web à importer.",
-          "urlInvalid": "Entrez l'URL complète du site web, par exemple example.com."
+          "urlInvalid": "Entrez une adresse de site web, comme example.com."
         }
       },
       "documentBadge": "Document",

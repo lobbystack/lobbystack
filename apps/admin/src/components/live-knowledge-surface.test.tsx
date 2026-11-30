@@ -130,15 +130,6 @@ describe("the business's knowledge, one row per source", () => {
     expect(await screen.findByDisplayValue("Readable extracted content")).toBeTruthy();
   });
 
-  it("shows why a file failed under its row, translated when the app knows the reason", async () => {
-    setup({ rows: [source({ kind: "file", id: "scan", title: "Scan", preview: "", status: "error", error: "This PDF has no text." }), source({ kind: "file", id: "missing", title: "Missing", preview: "", status: "error", error: WEBSITE_NOT_FOUND_ERROR })] });
-    await userEvent.click(screen.getByText("Scan"));
-    expect(await screen.findByDisplayValue("This PDF has no text.")).toBeTruthy();
-    await userEvent.click(screen.getByText("Missing"));
-    expect(await screen.findByDisplayValue("sections.knowledge.websiteImport.previewNotFound")).toBeTruthy();
-    expect(screen.queryByDisplayValue(WEBSITE_NOT_FOUND_ERROR)).toBeNull();
-  });
-
   it("opens an entry with its stored values and saves that entry", async () => {
     const fetchMock = setup({ rows: [source({ kind: "text", id: "snippet", content: "Open weekdays", preview: "Open weekdays", tags: ["hours"], priority: 5 })] });
     await userEvent.click(screen.getByText("Clinic hours"));

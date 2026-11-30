@@ -47,7 +47,7 @@
         },
         "validation": {
           "urlRequired": "Unesite URL sajta koji želite da uvezete.",
-          "urlInvalid": "Unesite ceo URL sajta, na primer example.com."
+          "urlInvalid": "Unesite adresu sajta, na primer example.com."
         }
       },
       "documentBadge": "Dokument",
