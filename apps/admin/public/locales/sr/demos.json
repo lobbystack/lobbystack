@@ -95,7 +95,8 @@
       "publish": "Nismo uspeli da objavimo demo. Pokušajte ponovo.",
       "revoke": "Nismo uspeli da opozovemo demo. Pokušajte ponovo.",
       "promptsRequired": "Dodajte bar dva pitanja, jedno po redu.",
-      "notReady": "Demo još nije spreman. Sačekajte da pročitamo sajt, pa pokušajte ponovo."
+      "notReady": "Demo još nije spreman. Sačekajte da pročitamo sajt, pa pokušajte ponovo.",
+      "websiteInvalid": "Unesite adresu sajta, na primer example.com."
     },
     "partner": {
       "empty": "Unesite veb-sajt potencijalnog klijenta da napravite demo.",

@@ -45,7 +45,8 @@
           "stalled": "Zaustavljeno"
         },
         "validation": {
-          "urlRequired": "Unesite URL sajta koji želite da uvezete."
+          "urlRequired": "Unesite URL sajta koji želite da uvezete.",
+          "urlInvalid": "Unesite adresu sajta, na primer example.com."
         }
       },
       "documentBadge": "Dokument",

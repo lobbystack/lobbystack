@@ -95,7 +95,8 @@
       "publish": "Impossible de publier la démo. Réessayez.",
       "revoke": "Impossible de révoquer la démo. Réessayez.",
       "promptsRequired": "Ajoutez au moins deux questions, une par ligne.",
-      "notReady": "La démo n'est pas encore prête. Attendez que nous ayons lu le site Web, puis réessayez."
+      "notReady": "La démo n'est pas encore prête. Attendez que nous ayons lu le site Web, puis réessayez.",
+      "websiteInvalid": "Entrez une adresse de site Web, comme example.com."
     },
     "partner": {
       "empty": "Entrez le site web d'un prospect pour en créer une.",

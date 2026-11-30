@@ -41,6 +41,14 @@ describe("prospect demo operator mutations", () => {
     expect((screen.getByLabelText("operator.businessName") as HTMLInputElement).value).toBe("Clinic");
     expect(screen.getByRole("button", { name: "operator.create" }).hasAttribute("disabled")).toBe(false);
   });
+  it("asks for a website address when the server refuses the one entered", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (_url: string, init?: RequestInit) => init?.method === "POST" ? Response.json({ error: "Website URL must include a domain, such as example.com.", code: "website_url_invalid" }, { status: 422 }) : Response.json({ demos: [] })));
+    render(<LiveDemosSurface />);
+    await screen.findByText("operator.empty");
+    await fillForm();
+    await userEvent.click(screen.getByRole("button", { name: "operator.create" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("operator.errors.websiteInvalid");
+  });
   it("allows refreshing again after a list request fails", async () => {
     const fetchMock = vi.fn().mockRejectedValueOnce(new TypeError("Offline")).mockResolvedValue(Response.json({ demos: [] }));
     vi.stubGlobal("fetch", fetchMock);

@@ -149,6 +149,13 @@ describe("onboardManifestSchema with a summary", () => {
   });
 });
 
+describe("onboardManifestSchema websites", () => {
+  it("refuses an address that can't be a public website before anything changes", () => {
+    const result = onboardManifestSchema.safeParse({ business: { name: "Acme", timezone: "UTC" }, knowledge: { websites: ["example.com", "nosuchhost", "http://localhost:3000"] } });
+    expect(result.error?.issues.map((issue) => issue.path.join("."))).toEqual(["knowledge.websites.1", "knowledge.websites.2"]);
+  });
+});
+
 describe("applyWebsites", () => {
   it("reports a site whose reading stopped, unless the caller reads it again", async () => {
     const { state, port } = fakeBusiness();

@@ -45,7 +45,8 @@
           "stalled": "Detenida"
         },
         "validation": {
-          "urlRequired": "Introduzca la URL del sitio web que desea importar."
+          "urlRequired": "Introduzca la URL del sitio web que desea importar.",
+          "urlInvalid": "Introduzca una dirección web, como example.com."
         }
       },
       "documentBadge": "Documento",

@@ -140,7 +140,7 @@ export function LiveDemosSurface({ partner }: { partner?: PartnerDemosOptions } 
     } catch (cause) {
       const code = (cause as { code?: string }).code;
       const partnerErrors: Record<string, string> = { partner_domain_required: "operator.partner.errors.domainRequired", rate_limited: "operator.partner.errors.rateLimited" };
-      setError(t(partnerId && code && partnerErrors[code] ? partnerErrors[code] : "operator.errors.create"));
+      setError(t(code === "website_url_invalid" ? "operator.errors.websiteInvalid" : partnerId && code && partnerErrors[code] ? partnerErrors[code] : "operator.errors.create"));
     } finally {
       setBusy(null);
     }

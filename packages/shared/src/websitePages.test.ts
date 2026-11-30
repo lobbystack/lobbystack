@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { primaryLanguage, websitePageKey, websitePageKind, websitePathLanguage, withoutTrailingSlashes } from "./websitePages";
+import { isPublicWebsiteAddress, parseWebsiteAddress, primaryLanguage, websiteHostProblem, websitePageKey, websitePageKind, websitePathLanguage, withoutTrailingSlashes } from "./websitePages";
 
 describe("websitePageKind", () => {
   it.each([
@@ -63,5 +63,37 @@ describe("withoutTrailingSlashes", () => {
     expect(withoutTrailingSlashes(path)).toBe(path);
     expect(withoutTrailingSlashes(`/x${"/".repeat(200_000)}`)).toBe("/x");
     expect(performance.now() - started).toBeLessThan(100);
+  });
+});
+
+describe("website addresses", () => {
+  it.each(["example.com", "https://www.example.co.uk/path", "http://example.com:8080/docs", "https://café.example", "bücher.de", "example.com."])("accepts %s", (value) => {
+    expect(isPublicWebsiteAddress(value)).toBe(true);
+  });
+
+  it.each(["nosuchhost", "http://nosuchhost", "https://nosuchhost./", "localhost", "http://localhost:3000", "https://10.0.0.1", "http://[::1]", "printer.local", "router.home.arpa", "https://a..example", "ftp://example.com", "https://user:pass@example.com", "example .com", ""])("rejects %s", (value) => {
+    expect(isPublicWebsiteAddress(value)).toBe(false);
+  });
+
+  it("says why a host can't be a public website", () => {
+    expect(websiteHostProblem("nosuchhost")).toBe("no_domain");
+    expect(websiteHostProblem("localhost.")).toBe("local");
+    expect(websiteHostProblem("192.168.1.1")).toBe("ip");
+    expect(websiteHostProblem("[fe80::1]")).toBe("ip");
+    expect(websiteHostProblem("xn--caf-dma.example")).toBeNull();
+  });
+
+  it("reads a host with a port as a website, not a scheme", () => {
+    expect(parseWebsiteAddress(" example.com:8080/docs ")?.href).toBe("https://example.com:8080/docs");
+  });
+
+  it("checks a long adversarial host in linear time", () => {
+    const started = performance.now();
+    expect(websiteHostProblem(`${"a.".repeat(200_000)}`)).toBeNull();
+    expect(websiteHostProblem(`${"1.".repeat(200_000)}x`)).toBeNull();
+    expect(websiteHostProblem(`${".".repeat(200_000)}`)).toBe("no_domain");
+    expect(websiteHostProblem("a".repeat(400_000))).toBe("no_domain");
+    expect(isPublicWebsiteAddress(`https://${"a-".repeat(100_000)}x`)).toBe(false);
+    expect(performance.now() - started).toBeLessThan(200);
   });
 });

@@ -45,7 +45,8 @@
           "stalled": "Stopped"
         },
         "validation": {
-          "urlRequired": "Enter a website URL to import."
+          "urlRequired": "Enter a website URL to import.",
+          "urlInvalid": "Enter a website address, like example.com."
         }
       },
       "documentBadge": "Document",

@@ -45,7 +45,8 @@
           "stalled": "Interrompu"
         },
         "validation": {
-          "urlRequired": "Entrez l'URL du site web à importer."
+          "urlRequired": "Entrez l'URL du site web à importer.",
+          "urlInvalid": "Entrez une adresse de site web, comme example.com."
         }
       },
       "documentBadge": "Document",

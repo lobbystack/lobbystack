@@ -67,6 +67,18 @@ describe("an agent's Specific knowledge", () => {
     expect(JSON.parse(String(fetchMock.mock.calls.find(([url, init]) => url.startsWith("/api/knowledge?") && init?.method === "POST")?.[1]?.body))).toMatchObject({ sourceUrl: "https://harbor.example", agentId: "agent-1" });
   });
 
+  it("asks for a website address when the server refuses the one entered", async () => {
+    const fetchMock = setup();
+    fetchMock.mockImplementation(async (url: string, init?: RequestInit) => url.startsWith("/api/knowledge?") && init?.method === "POST" ? Response.json({ error: "Website URL must include a domain, such as example.com.", code: "website_url_invalid" }, { status: 422 }) : Response.json({ ok: true }));
+    await userEvent.click(screen.getByRole("button", { name: "sections.knowledge.addKnowledge" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "sections.knowledge.addKnowledgeOptions.website" }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.type(within(dialog).getByLabelText(/fields.websiteUrl.label/), "nosuchhost");
+    await userEvent.click(within(dialog).getByRole("button", { name: /websiteImport.submit/ }));
+    expect(await within(dialog).findByText("sections.knowledge.websiteImport.validation.urlInvalid")).toBeTruthy();
+    expect(within(dialog).getByLabelText(/fields.websiteUrl.label/).getAttribute("aria-invalid")).toBe("true");
+  });
+
   it("turns a shared source off for this agent with its switch", async () => {
     const fetchMock = setup({ shared: [source({ kind: "file", id: "menu", title: "Menu", agentActive: true })] });
     await userEvent.click(screen.getByRole("switch", { name: "sections.knowledge.agent.useSource" }));

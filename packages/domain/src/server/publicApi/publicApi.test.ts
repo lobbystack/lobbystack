@@ -4,6 +4,7 @@ import { apiAgentSchema, apiAppointmentSchema, apiCalendarConnectionSchema, apiC
 import { describe, expect, it } from "vitest";
 
 import { KnowledgeStorageLimitError } from "../knowledge";
+import { normalizeWebsiteSourceUrl } from "../knowledgeUrl";
 import { defaultOperatorNotificationEventPreferences, operatorNotificationEventKeys, type NotificationPreferences } from "../notifications";
 import { offerBusinessNumbers } from "../phoneNumbers";
 import { apiKeyPepper, bearerToken, generateApiKey, hashApiKey, isWellFormedApiKey, normalizeScopes } from "./apiKeys";
@@ -84,6 +85,16 @@ describe("knowledge sources", () => {
   it("shows an error only for a failed source, and an unknown status as still processing", () => {
     expect(serializeKnowledgeSource({ ...row, status: "cancelled", error: "Cancelled by operator." }).error).toBeNull();
     expect(serializeKnowledgeSource({ ...row, status: "queued" }).status).toBe("processing");
+  });
+
+  it.each(["nosuchhost", "http://nosuchhost", "localhost", "https://10.0.0.1"])("answers the website address %s with a validation error on url", (url) => {
+    let thrown: unknown;
+    try {
+      normalizeWebsiteSourceUrl(url);
+    } catch (error) {
+      thrown = error;
+    }
+    expect(apiErrorFromDomain(thrown, "Knowledge source")).toMatchObject({ status: 400, code: "invalid_request", details: [{ path: "url" }] });
   });
 
   it("gives the domain's status-carrying errors their v1 codes", () => {

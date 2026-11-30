@@ -422,8 +422,8 @@ describe.skipIf(!testUrl)("public API against PostgreSQL with RLS", () => {
     expect(business?.websiteUrl).not.toBe("https://maple-api.example/");
   });
 
-  it("refuses a website address the crawler can't read", async () => {
-    const error = await createKnowledgeSourceForApi({ db: worker!.db }, a.caller, { type: "website", url: "localhost" }).then(() => null, (value: unknown) => value);
+  it.each(["localhost", "nosuchhost", "https://10.0.0.1"])("refuses %s, a website address the crawler can't read", async (url) => {
+    const error = await createKnowledgeSourceForApi({ db: worker!.db }, a.caller, { type: "website", url }).then(() => null, (value: unknown) => value);
     expect(error).toMatchObject({ status: 400, code: "invalid_request", details: [{ path: "url", message: expect.any(String) }] });
   });
 
