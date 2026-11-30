@@ -31,7 +31,7 @@ function defaultAnnotations(operation: ApiOperation): ToolAnnotations {
 // Descriptions say what a tool takes and returns, never what to call next: the server instructions carry the workflows.
 export const mcpToolOverrides: Partial<Record<ApiOperationId, McpToolOverride>> = {
   searchKnowledge: { name: "search_knowledge", description: "Returns what the agent would read to answer a question: website and file passages, best match first, then matching text entries and FAQs, with each source's title and address.", annotations: readOnly },
-  listKnowledgeQuestions: { name: "list_unanswered_questions", description: "Lists the questions callers asked that the agent found nothing in its knowledge for, most asked first, up to 50." },
+  listKnowledgeQuestions: { name: "list_unanswered_questions", description: "Lists the questions callers asked that the agent couldn't answer, most asked first, up to 50." },
   answerKnowledgeQuestion: { name: "answer_unanswered_question", description: "Saves an answer to an unanswered question as a shared FAQ that every agent uses, and takes the question off the list. Returns the FAQ." },
   dismissKnowledgeQuestion: { name: "dismiss_unanswered_question", description: "Takes a question off the unanswered list without answering it.", annotations: { destructiveHint: true } },
   completeMessage: { name: "mark_message_done", description: "Marks a message handled. A message that is done already comes back as it is.", annotations: { idempotentHint: true } },

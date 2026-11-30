@@ -39,7 +39,7 @@ LobbyStack runs an AI agent that answers a business's phone calls and website ch
 | `list_messages` | `messages:read` | Read messages the agent took |
 | `add_knowledge` | `knowledge:write` | Add an FAQ or a text entry |
 | `search_knowledge` | `knowledge:read` | See the passages the agent would read for a question |
-| `list_unanswered_questions` | `knowledge:read` | List questions the agent found no answer for |
+| `list_unanswered_questions` | `knowledge:read` | List questions the agent couldn't answer |
 | `answer_unanswered_question` | `knowledge:write` | Save an answer as a shared FAQ |
 | `mark_message_done` | `messages:write` | Mark a message handled |
 | `get_call_recording` | `calls:read` | Get a 5-minute link to a call's recording |

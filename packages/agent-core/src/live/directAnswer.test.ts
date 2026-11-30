@@ -91,6 +91,10 @@ describe("directToolAnswer", () => {
     expect(directToolAnswer(step({ toolName: "searchKnowledge", output: { outcome: "not_found", matches: [] } }))).toBe("The business's knowledge base has nothing on this question.");
   });
 
+  it("states that the business's information doesn't answer a question the agent saved", () => {
+    expect(directToolAnswer(step({ toolName: "saveUnansweredQuestion", input: { question: "Which license is it under?" }, output: { ok: true } }))).toBe("The business's information doesn't answer this question.");
+  });
+
   // OpenAI's GPT-Live guide: commentary is spoken in GPT-Live's own words, so
   // it carries facts; what to do with them lives in the live instructions.
   it("hands GPT-Live facts, never instructions about what to say", () => {

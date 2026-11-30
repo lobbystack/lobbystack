@@ -64,6 +64,14 @@ describe("recordUnansweredQuestion", () => {
     expect(Object.keys(inserted.conflict!.set).sort()).toEqual(["contentExpiresAt", "lastAskedAt", "lastCallId", "lastChannel", "lastConversationId", "timesAsked", "updatedAt"]);
   });
 
+  it("counts a repeat from the call or chat it was last asked in once", async () => {
+    await recordUnansweredQuestion(context, { businessId, question: "Do you validate parking?", channel: "web_voice", callId, now });
+    const count = new PgDialect().sqlToQuery(inserted.conflict!.set.timesAsked as SQL).sql;
+    expect(count).toContain("case when case when excluded.last_call_id is not null then excluded.last_call_id = \"unanswered_questions\".\"last_call_id\"");
+    expect(count).toContain("else excluded.last_conversation_id is not null and \"unanswered_questions\".\"last_call_id\" is null and excluded.last_conversation_id = \"unanswered_questions\".\"last_conversation_id\" end");
+    expect(count).toContain("then \"unanswered_questions\".\"times_asked\" else \"unanswered_questions\".\"times_asked\" + 1 end");
+  });
+
   it("keeps no expiry when content retention is off, and skips ids that aren't ids", async () => {
     vi.stubEnv("CONTENT_RETENTION_ENABLED", "false");
     await recordUnansweredQuestion(context, { businessId, question: "Can I bring my dog?", channel: "web_chat", callId: "call_1", conversationId: "chat_1", now });

@@ -3,7 +3,7 @@ import { demoSnapshot, runtimeLocales } from "@lobbystack/shared";
 import { DateTime } from "luxon";
 import { describe, expect, it, vi } from "vitest";
 
-import { buildAgentInstructions, buildLiveInstructions, liveLanguage } from "./instructions";
+import { buildAgentInstructions, buildLiveInstructions, liveLanguage, UNANSWERED_QUESTION_RULE } from "./instructions";
 
 const callStart = DateTime.fromISO("2026-10-01T18:30:00.000Z");
 
@@ -622,6 +622,12 @@ describe("staying on topic", () => {
     expect(buildAgentInstructions(demoSnapshot, { channel: "web_chat" })).toContain(line);
     expect(buildAgentInstructions(demoSnapshot, { channel: "voice" })).toContain(line);
     expect(buildAgentInstructions(demoSnapshot, { channel: "web_chat", intakeOnly: true })).toContain(line);
+  });
+
+  it("has the agent save every question it can't answer, except on a prospect demo or a test chat", () => {
+    for (const channel of ["web_chat", "voice", "web_voice", "sms", "instagram"] as const) expect(buildAgentInstructions(demoSnapshot, { channel })).toContain(UNANSWERED_QUESTION_RULE);
+    expect(buildAgentInstructions(demoSnapshot, { channel: "web_voice", intakeOnly: true })).not.toContain("saveUnansweredQuestion");
+    expect(buildAgentInstructions(demoSnapshot, { channel: "web_chat", testChat: true })).not.toContain("saveUnansweredQuestion");
   });
 
   it("has GPT-Live decline off-topic requests itself instead of delegating them", () => {
