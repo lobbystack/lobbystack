@@ -532,7 +532,6 @@
     },
     "google": {
       "sheetTitle": "Google Calendar",
-      "sheetDescription": "Choisissez le calendrier qui reçoit vos réservations.",
       "connect": "Connecter Google",
       "reconnect": "Reconnecter",
       "disconnect": "Déconnecter",
@@ -549,7 +548,6 @@
     },
     "calcom": {
       "sheetTitle": "Cal.com",
-      "sheetDescription": "Connectez votre compte Cal.com et choisissez le type d’événement que votre agent réserve.",
       "connect": "Connecter Cal.com",
       "reconnect": "Reconnecter",
       "disconnect": "Déconnecter",
@@ -573,7 +571,6 @@
     },
     "calendly": {
       "sheetTitle": "Calendly",
-      "sheetDescription": "Connectez votre compte Calendly et choisissez le type d'événement que votre agent réserve.",
       "connect": "Connecter Calendly",
       "reconnect": "Reconnecter",
       "disconnect": "Déconnecter",
@@ -685,7 +682,6 @@
       "rename": {
         "action": "Renommer",
         "title": "Renommer la clé d'accès",
-        "description": "Choisissez un nom qui indique l'appareil concerné.",
         "label": "Nom",
         "placeholder": "Par ex. : Ordinateur du bureau",
         "save": "Enregistrer",
@@ -741,7 +737,6 @@
       "title": "Mot de passe",
       "label": "Changer le mot de passe",
       "description": "Le mot de passe avec lequel vous vous connectez.",
-      "dialogDescription": "Entrez votre mot de passe actuel et un nouveau mot de passe.",
       "currentPasswordLabel": "Mot de passe actuel",
       "newPasswordLabel": "Nouveau mot de passe",
       "confirmPasswordLabel": "Confirmer le nouveau mot de passe",
@@ -1088,7 +1083,6 @@
     "create": {
       "action": "Créer une clé API",
       "title": "Créer une clé API",
-      "description": "Donnez à la clé un nom que vous reconnaîtrez et n'autorisez que l'accès dont elle a besoin.",
       "nameLabel": "Nom",
       "namePlaceholder": "Synchro CRM",
       "scopesLabel": "Autorisations",
@@ -1100,7 +1094,6 @@
     },
     "created": {
       "title": "{{name}} est prête",
-      "description": "Copiez la clé et conservez-la dans un gestionnaire de mots de passe ou dans les réglages de votre outil.",
       "warning": "Vous ne reverrez plus cette clé. Si vous la perdez, révoquez-la et créez-en une autre.",
       "done": "Terminé"
     },
@@ -1116,7 +1109,6 @@
     "update": {
       "action": "Modifier",
       "title": "Modifier {{name}}",
-      "description": "La clé reste la même. Les applications qui l'utilisent obtiennent le nouvel accès aussitôt.",
       "submit": "Enregistrer",
       "saving": "Enregistrement…",
       "cancel": "Annuler",
@@ -1214,13 +1206,11 @@
     "create": {
       "action": "Ajouter un point de terminaison",
       "title": "Ajouter un point de terminaison webhook",
-      "description": "Choisissez où {{appName}} envoie les événements et lesquels envoyer.",
       "submit": "Ajouter"
     },
     "edit": {
       "action": "Modifier",
       "title": "Modifier le point de terminaison webhook",
-      "description": "Les changements s'appliquent au prochain événement envoyé par {{appName}}.",
       "submit": "Enregistrer"
     },
     "delete": {
@@ -1239,7 +1229,6 @@
     "secret": {
       "createdTitle": "Point de terminaison ajouté",
       "rotatedTitle": "Nouveau secret de signature",
-      "description": "Utilisez ce secret pour vérifier l'en-tête webhook-signature de chaque requête.",
       "warning": "Vous ne reverrez plus ce secret. Si vous le perdez, changez-le pour en obtenir un nouveau.",
       "done": "Terminé"
     },

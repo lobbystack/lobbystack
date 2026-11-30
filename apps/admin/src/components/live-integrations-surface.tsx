@@ -14,7 +14,7 @@ import type { IntegrationsViewModel } from "@/lib/page-view-models";
 import { requestJson } from "@/lib/request-json";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { CalcomIntegrationCard } from "@/components/calcom-integration-card";
 import { CalendlyIntegrationCard } from "@/components/calendly-integration-card";
@@ -102,7 +102,7 @@ export function LiveIntegrationsSurface() {
       </li></>}</ul>
     </div>
     <Dialog onOpenChange={setDialogOpen} open={dialogOpen}><DialogContent size="sm" className="gap-0 p-0">
-      <DialogHeader className="flex-row items-center gap-3 p-6 pb-4"><GoogleCalendarLogo /><div className="flex flex-col gap-1"><DialogTitle>{t("integrations.google.sheetTitle")}</DialogTitle><DialogDescription>{t("integrations.google.sheetDescription")}</DialogDescription></div></DialogHeader>
+      <DialogHeader className="flex-row items-center gap-3 p-6 pb-4"><GoogleCalendarLogo /><DialogTitle>{t("integrations.google.sheetTitle")}</DialogTitle></DialogHeader>
       <div className="flex flex-col gap-4 px-6 pb-6">
         {google && needsAttention ? <Alert variant="destructive"><AlertTitle>{connected || syncing ? t("integrations.google.syncNeedsAttention") : t("integrations.status.reconnectRequired")}</AlertTitle><AlertDescription className="flex flex-col gap-3"><span>{t("integrations.google.discoveryFailed")}</span>{connected ? <Button className="w-fit" disabled={!canManage || syncing} loading={update.isPending && update.variables?.method === "POST"} loadingLabel={t("common:pending.updating")} onClick={() => update.mutate({ method: "POST" })} size="sm" variant="outline"><RefreshCcw data-icon="inline-start" />{t("integrations.google.refreshCalendars")}</Button> : null}</AlertDescription></Alert> : null}
         {google ? <Field><FieldLabel htmlFor="calendar-selection">{t("integrations.google.calendarLabel")}</FieldLabel>

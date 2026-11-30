@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { Combobox, ComboboxCollection, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxLabel, ComboboxList } from "@/components/ui/combobox";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { carrierGroupsFor, dialCode, type Carrier, type ForwardingMethod, type ForwardingMode, type NumberFormat } from "@/lib/call-forwarding";
@@ -101,7 +101,6 @@ function ForwardingDialogHeader({ e164 }: { e164: string }) {
   return (
     <DialogHeader>
       <DialogTitle>{t("forwarding.title", { number: formatPhoneNumberDisplay(e164, i18n.language) })}</DialogTitle>
-      <DialogDescription>{t("forwarding.description")}</DialogDescription>
     </DialogHeader>
   );
 }

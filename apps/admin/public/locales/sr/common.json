@@ -76,7 +76,6 @@
   "feedback": {
     "trigger": "Povratne informacije",
     "title": "Pošaljite povratne informacije",
-    "description": "Recite nam šta bi poboljšalo ovu kontrolnu tablu.",
     "label": "Poruka",
     "placeholder": "Imate ideju kako da poboljšamo {{appName}}? Javite timu.",
     "characterCount": "{{count}} / {{max}} znakova",
@@ -369,7 +368,6 @@
   },
   "abandonIntent": {
     "title": "Pre nego što odete",
-    "description": "Dva kratka pitanja. Pomaže i jedan odgovor.",
     "issue": {
       "label": "Naišli ste na problem?",
       "placeholder": "Opišite šta se desilo da bismo to ispravili."
@@ -381,7 +379,6 @@
     "notNow": "Ne sada",
     "submit": "Pošalji",
     "sentTitle": "Hvala Vam",
-    "sentDescription": "Čitamo svaki odgovor.",
     "close": "Zatvori"
   },
   "websiteImport": {

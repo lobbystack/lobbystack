@@ -345,7 +345,6 @@ function WidgetKeyForm({ editing, name, businessName, embedOrigin, pending, erro
     <form className="flex min-h-0 flex-1 flex-col" onSubmit={submit}>
       <DialogHeader className="border-b px-6 pt-6 pb-4">
         <DialogTitle>{row ? t("widget:manage.editTitle", { name }) : t("widget:manage.newKey")}</DialogTitle>
-        <DialogDescription>{t("widget.create.description")}</DialogDescription>
       </DialogHeader>
       <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_368px]">
         <FieldGroup className="min-h-0 gap-8 overflow-x-hidden overflow-y-auto px-6 py-6">

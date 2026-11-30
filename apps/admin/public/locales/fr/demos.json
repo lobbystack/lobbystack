@@ -98,7 +98,6 @@
       "notReady": "La démo n'est pas encore prête. Attendez que nous ayons lu le site Web, puis réessayez."
     },
     "partner": {
-      "prepareDescription": "Nous lisons le site du prospect pour créer la démo. Publiez-la dès qu'elle est prête.",
       "empty": "Entrez le site web d'un prospect pour en créer une.",
       "accessLabel": "Accès une fois que le prospect l'a réclamée",
       "usage": "Minutes ce mois-ci : {{minutes}} · Discussions ce mois-ci : {{chats}}",

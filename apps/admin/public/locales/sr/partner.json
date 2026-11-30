@@ -578,7 +578,6 @@
     },
     "created": {
       "title": "Ključ {{name}} je spreman",
-      "description": "Kopirajte ga na sigurno mesto, na primer u menadžer lozinki.",
       "warning": "Ovaj ključ više nećete videti. Ako ga izgubite, opozovite ga i kreirajte novi.",
       "done": "Gotovo"
     },

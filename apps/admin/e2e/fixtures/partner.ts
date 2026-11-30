@@ -52,6 +52,9 @@ export async function createKey(page: Page, partnerId: string, name: string, sco
     if ((await select.textContent())?.trim() === label) continue;
     await select.click();
     await page.getByRole("option", { name: label, exact: true }).click();
+    // The menu plays a short exit animation before it unmounts; wait for it so
+    // the next row's menu is the only one with these option names.
+    await expect(page.getByRole("listbox")).toHaveCount(0);
   }
   const created = page.waitForResponse((response) => response.url().endsWith("/api/partner/platform-keys") && response.request().method() === "POST");
   await dialog.getByRole("button", { name: partnerCopy.apiKeys.create.submit, exact: true }).click();

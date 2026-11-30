@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   Field,
   FieldGroup,
@@ -75,7 +75,6 @@ export function DashboardFeedbackDialog({ businessId, onOpenChange, open }: Feed
       <DialogContent size="sm">
         <DialogHeader>
           <DialogTitle>{t("feedback.title")}</DialogTitle>
-          <DialogDescription>{t("feedback.description")}</DialogDescription>
         </DialogHeader>
         <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
           <FieldGroup className="gap-0">

@@ -22,7 +22,7 @@ import {
   type AbandonIntentTrigger,
 } from "@/lib/abandon-intent";
 import { Button } from "./ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
 import { Field, FieldGroup, FieldLabel } from "./ui/field";
 import { Textarea } from "./ui/textarea";
 
@@ -137,7 +137,6 @@ export function DashboardAbandonIntent({ businessId }: { businessId: string | un
           <>
             <DialogHeader>
               <DialogTitle>{t("abandonIntent.sentTitle")}</DialogTitle>
-              <DialogDescription>{t("abandonIntent.sentDescription")}</DialogDescription>
             </DialogHeader>
             <div className="flex justify-end">
               <Button onClick={() => setOpen(false)} type="button">{t("abandonIntent.close")}</Button>
@@ -147,7 +146,6 @@ export function DashboardAbandonIntent({ businessId }: { businessId: string | un
           <>
             <DialogHeader>
               <DialogTitle>{t("abandonIntent.title")}</DialogTitle>
-              <DialogDescription>{t("abandonIntent.description")}</DialogDescription>
             </DialogHeader>
             <form className="flex flex-col gap-4" onSubmit={submit}>
               <FieldGroup className="gap-4">
