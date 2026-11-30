@@ -67,13 +67,43 @@ export function isBlockedAddress(address: string): boolean {
 
 const defaultResolver: Resolver = async (hostname) => await lookup(hostname, { all: true, verbatim: true });
 
+/**
+ * A website address whose host doesn't exist: DNS answered that the name
+ * has no address. Trying again finds nothing either, unlike a lookup that
+ * timed out or couldn't reach DNS, which stays a plain error.
+ */
+export class WebsiteNotFoundError extends Error {
+  readonly websiteNotFound = true;
+  readonly transient = false;
+  constructor() {
+    super("The website's host doesn't exist.");
+    this.name = "WebsiteNotFoundError";
+  }
+}
+
+/**
+ * Whether a DNS lookup failed because the name doesn't exist. Node gives
+ * ENOTFOUND for that (getaddrinfo's EAI_NONAME or EAI_NODATA), and EAI_AGAIN
+ * when DNS didn't answer.
+ */
+function hostNotFound(error: unknown): boolean {
+  return typeof error === "object" && error !== null && (error as { code?: unknown }).code === "ENOTFOUND";
+}
+
 export async function assertPublicHttpUrl(value: string, resolver: Resolver = defaultResolver): Promise<URL> {
   const url = new URL(value);
   if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error("Website URL must use HTTP or HTTPS.");
   if (url.username || url.password) throw new Error("Website URL must not include credentials.");
   const hostname = url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
   if (hostname === "localhost" || hostname.endsWith(".localhost")) throw new Error("Website URL must resolve to a public address.");
-  const addresses = isIP(hostname) ? [{ address: hostname }] : await resolver(hostname);
+  const resolve = async () => {
+    try {
+      return await resolver(hostname);
+    } catch (error) {
+      throw hostNotFound(error) ? new WebsiteNotFoundError() : error;
+    }
+  };
+  const addresses = isIP(hostname) ? [{ address: hostname }] : await resolve();
   if (addresses.length === 0 || addresses.some(({ address }) => isBlockedAddress(address))) throw new Error("Website URL must resolve to a public address.");
   return url;
 }

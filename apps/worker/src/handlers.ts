@@ -5,7 +5,7 @@ import { UnrecoverableError } from "bullmq";
 
 import { hasSummarizableTranscript, type BusinessHoursExtractor, type BusinessProfileWriter, type CallSummarizer } from "@lobbystack/agent-core";
 import { realtimeEventSchema, type JobEnvelope } from "@lobbystack/contracts";
-import { HOST_EMAIL_BRAND, billingMeterEventNames, detectSiteLanguage, emailSender, getPolarMeteredUsagePayload, intlLocale, isUuid, normalizeRuntimeLocale, parseEmailBrandReference, extraNumbersProductId, partnerFeatures, partnerTierProductId, type BillingUsageKind, type EmailBrandReference, type ProductUpdateEntry } from "@lobbystack/shared";
+import { HOST_EMAIL_BRAND, billingMeterEventNames, detectSiteLanguage, emailSender, getPolarMeteredUsagePayload, intlLocale, isUuid, normalizeRuntimeLocale, parseEmailBrandReference, extraNumbersProductId, partnerFeatures, partnerTierProductId, WEBSITE_NOT_FOUND_ERROR, type BillingUsageKind, type EmailBrandReference, type ProductUpdateEntry } from "@lobbystack/shared";
 import { appointments, calls, contacts, enqueueOutbox, knowledgeChunks, knowledgeDocuments, messages, notifications, phoneNumbers, storageObjects, websiteIngestionJobs, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
 import { enqueueKnowledgeDerivedRefresh, finishBusinessProfileRegenerate, forgetStaleRetiredCalendarTokens, loadBusinessHoursInput, loadBusinessProfileInput, markBusinessHoursChecked, websiteExcludedPageUrls, recordBusinessProfileGenerated, resetGeneratedBusinessProfile, saveGeneratedBusinessHours, saveGeneratedBusinessProfile, type ProfileRegenerateOutcome } from "@lobbystack/domain";
 import { billingCheckoutLeaseEndsAt, checkKnowledgeStorageLimit, claimBillingCheckoutRequest, countPublishableOutboxMessages, deferBillingCheckoutRequest, deleteCallRecordingForRetention, deleteExpiredObjectsForBusiness, deleteStoredObjects, deleteSentProductEventsBefore, expireProspectDemos, finalizeConversationSession, loadCallSummaryInput, generateAffiliatePayoutRun, indexCrawledWebsitePage, indexDocumentText, loadBillingCheckoutRequest, loadBillingUsageEvent, loadPendingProductEvents, markBillingCheckoutCreated, markBillingCheckoutFailed, markBillingUsageSynced, markKnowledgeDocumentFailed, markProductEventsSent, reconcileBillingProviderEvent, recordAiGenerationEvent, recordCallProviderPricing, loadLiveCallForPricing, recordProductEvent, recordSmsProviderPricing, refreshBusinessSnapshot, runPrivacyRetentionSweep, updateNotificationDeliveryStatus, updateOperatorNotificationDeliveryStatus, chunkText, embeddingInputsForChunk, hashContent, upsertWebsiteDocument, planReminderOf, queuePlanReminderEmail, queueWelcomeEmail, type GeneratedCallSummary } from "@lobbystack/domain";
@@ -513,6 +513,13 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
           await failImport("Website crawling is out of credits.");
           if (websiteIngestionJobId && !documentId) await updateWebsiteIngestion(dependencies.domain.db, { businessId: businessIdOrThrow(job), websiteIngestionJobId, status: "failed", error: "Website crawling is out of credits." });
           return { status: "skipped", entityId: documentId ?? websiteIngestionJobId ?? url };
+        }
+        // An address with no website behind it: another try finds nothing
+        // either, so the import fails now and the customer checks the address.
+        if (websiteNotFound(error)) {
+          await failImport(WEBSITE_NOT_FOUND_ERROR);
+          if (websiteIngestionJobId && !documentId) await updateWebsiteIngestion(dependencies.domain.db, { businessId: businessIdOrThrow(job), websiteIngestionJobId, status: "failed", error: WEBSITE_NOT_FOUND_ERROR });
+          return { status: "completed", entityId: documentId ?? websiteIngestionJobId ?? url };
         }
         // A rate limit or an outage at the crawling provider: try the crawl
         // again later without spending an attempt, the way checkouts wait out Polar.
@@ -1757,8 +1764,8 @@ async function refreshWebsite(
   try {
     listing = await crawler.listPages!({ url: input.url, locale, ...(input.limit !== undefined ? { limit: input.limit } : {}), ...(exclude.length ? { exclude } : {}) });
     listing = { ...listing, pages: withoutPages(listing.pages, exclude) };
-  } catch {
-    return await leaveAsItWas("We couldn't list the website's pages.");
+  } catch (error) {
+    return await leaveAsItWas(websiteNotFound(error) ? WEBSITE_NOT_FOUND_ERROR : "We couldn't list the website's pages.");
   }
   const stored = await loadStoredWebsitePages(dependencies.domain, { businessId, documentId });
   const key = (url: string) => websitePageUrl(url) ?? url;
@@ -1796,7 +1803,7 @@ async function refreshWebsite(
         await stopWebsiteRefreshesToday(dependencies.domain);
       }
       counts.deferred += sending.length;
-      return await leaveAsItWas((error as { outOfCredits?: unknown }).outOfCredits === true ? "Website crawling is out of credits." : "Website crawling failed.");
+      return await leaveAsItWas((error as { outOfCredits?: unknown }).outOfCredits === true ? "Website crawling is out of credits." : websiteNotFound(error) ? WEBSITE_NOT_FOUND_ERROR : "Website crawling failed.");
     }
   }
 
@@ -1846,6 +1853,11 @@ async function refreshWebsite(
   await saveWebsitePageSignals(dependencies.domain, { businessId, pages: signals });
   await recordWebsiteRefreshed(dependencies.domain, { businessId, counts });
   return { status: "completed", entityId: `${documentId}:refresh:${counts.scraped}` };
+}
+
+/** Whether the crawler said the website's host doesn't exist, so trying again can't help. */
+function websiteNotFound(error: unknown): boolean {
+  return typeof error === "object" && error !== null && (error as { websiteNotFound?: unknown }).websiteNotFound === true;
 }
 
 /** The pages whose address isn't one someone deleted from the website, however the crawler wrote it. */

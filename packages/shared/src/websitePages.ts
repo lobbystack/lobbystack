@@ -1,3 +1,6 @@
+/** The reason a website import or demo keeps when its address has no website: the host doesn't exist. */
+export const WEBSITE_NOT_FOUND_ERROR = "We couldn't find this website. Check the address.";
+
 /**
  * What kind of page a website URL is, read from its path. Crawls read pages
  * in this order and search ranks them by it, so a business's pricing page
