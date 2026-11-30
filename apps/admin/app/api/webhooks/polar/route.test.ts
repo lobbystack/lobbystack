@@ -186,6 +186,13 @@ it("logs and reports ops.billing.webhook_unresolved when only a legacy id names 
   expect(JSON.stringify(mocks.report.mock.calls)).not.toContain("kh797h57jgpq83314s4fj8ptmn866hbk");
 });
 
+it("reports any non-UUID reference as legacy_reference, a malformed partner one included", async () => {
+  const body = JSON.stringify({ type: "subscription.active", data: { id: "sub-1", status: "active", customer: { external_id: "partner:not-a-uuid" } } });
+  expect(await (await POST(request(businessId, { body }))).json()).toEqual({ accepted: true, ignored: true });
+  expect(mocks.recordPartner).not.toHaveBeenCalled();
+  await expectUnresolvedReport("legacy_reference");
+});
+
 it("resolves a migrated customer from metadata instead of dropping it", async () => {
   // The live failure: Polar reused a customer created before the migration, so
   // external_id still held the Convex id while metadata carried the real one.

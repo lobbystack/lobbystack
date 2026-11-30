@@ -138,7 +138,10 @@ export async function POST(request: Request) {
         ? eq(businesses.legacyConvexId, normalized.businessReference)
         : undefined;
     if (!condition) {
-      // A reference that isn't a UUID is a legacy one this deployment doesn't accept.
+      // No reference the customer carries is a UUID, and this deployment doesn't
+      // look up legacy ids. `legacy_reference` means only that a non-UUID
+      // reference is left: usually a legacy id from before the PostgreSQL move,
+      // but a malformed `partner:` reference or a foreign id lands here too.
       if (!supportPlan) recordUnresolvedWebhook({
         eventType: event.data.type,
         reason: normalized.businessReference ? "legacy_reference" : "no_reference",
