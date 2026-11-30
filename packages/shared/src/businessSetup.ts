@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { businessSummaryEntryTitle } from "./businessProfile";
 import { channelRuleTitles, type RuleChannel } from "./ruleChannels";
+import { isPublicWebsiteAddress, parseWebsiteAddress } from "./websitePages";
 
 import { ONBOARDING_CRAWL_PAGE_LIMIT, weekdays } from "./publicApi/constants";
 import {
@@ -48,14 +49,8 @@ const fileEntry = z.union([z.string().trim().min(1), z.strictObject({ path: z.st
 
 /** The address the API keeps for a website: https unless it says otherwise, without a trailing slash, query or fragment. */
 export function websiteKey(value: string): string {
-  const trimmed = value.trim();
-  try {
-    // As the API reads it, a colon before a digit starts a port, as in example.com:8080, not a scheme.
-    const url = new URL(/^[a-z][a-z0-9+.-]*:(?!\d)/i.test(trimmed) ? trimmed : `https://${trimmed}`);
-    return `${url.origin}${url.pathname.replace(/\/+$/, "")}`;
-  } catch {
-    return trimmed;
-  }
+  const url = parseWebsiteAddress(value);
+  return url ? `${url.origin}${url.pathname.replace(/\/+$/, "")}` : value.trim();
 }
 
 /** The text a name is found by on a rerun. */
@@ -69,12 +64,24 @@ const receptionistSchema = apiReceptionistUpdateSchema.refine((receptionist) => 
   message: "AI writes the business profile from the knowledge, so it can't be set. Put this text in knowledge.texts instead.",
 });
 
-const knowledgeSchema = z.strictObject({
-  websites: z.array(z.string().trim().min(1)).optional(),
+const knowledgeFields = {
   read_full_site: z.boolean().optional(),
   files: z.array(fileEntry).optional(),
   faqs: z.array(z.strictObject({ question: z.string().trim().min(1).max(300), answer: z.string().trim().min(1).max(20_000) })).optional(),
   texts: z.array(z.strictObject({ title: z.string().trim().min(1).max(300), content: z.string().trim().min(1).max(20_000) })).optional(),
+};
+
+const knowledgeSchema = z.strictObject({
+  websites: z.array(z.string().trim().min(1).refine(isPublicWebsiteAddress, "Use a public website address, such as example.com.")).optional(),
+  ...knowledgeFields,
+});
+
+// A template saved before the manifest checked website addresses can hold one
+// the API refuses. Reading it takes any address, so applying it fails at the
+// API with the reason instead of failing to read.
+const storedKnowledgeSchema = z.strictObject({
+  websites: z.array(z.string().trim().min(1)).optional(),
+  ...knowledgeFields,
 });
 
 type UniqueSections = {
@@ -139,15 +146,24 @@ const { transfer_number: _transferNumber, regenerate_summary: _regenerateSummary
  * which staff take each service. So it's a manifest lobbystack onboard reads
  * as it is.
  */
-export const businessTemplateSchema = z.strictObject({
+const templateFields = {
   business: apiBusinessCreateSchema.omit({ slug: true, owner_email: true, access_level: true }).extend({ hours: z.array(hoursWindow).max(28).optional() }),
   receptionist: z.strictObject(templateReceptionistShape).optional(),
   services: z.array(apiServiceCreateSchema.omit({ staff_ids: true })).optional(),
   rules: z.array(apiRuleCreateSchema).optional(),
-  knowledge: knowledgeSchema.optional(),
-}).superRefine(uniqueEntries);
+};
+
+export const businessTemplateSchema = z.strictObject({ ...templateFields, knowledge: knowledgeSchema.optional() }).superRefine(uniqueEntries);
 
 export type BusinessTemplate = z.infer<typeof businessTemplateSchema>;
+
+/**
+ * A template as it was saved. It takes any website address, since one saved
+ * before the format checked them can hold an address the API now refuses;
+ * applying the template then fails with the API's reason. Save with
+ * businessTemplateSchema.
+ */
+export const storedBusinessTemplateSchema: z.ZodType<BusinessTemplate> = z.strictObject({ ...templateFields, knowledge: storedKnowledgeSchema.optional() }).superRefine(uniqueEntries);
 
 /** A document a setup lists, as the manifest names it: its path from the manifest's folder, and what it's called and tagged. */
 export type SetupFile = { path: string; title?: string | undefined; tags?: string[] | undefined };

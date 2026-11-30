@@ -95,7 +95,8 @@
       "publish": "No pudimos publicar la demo. Inténtelo de nuevo.",
       "revoke": "No pudimos revocar la demo. Inténtelo de nuevo.",
       "promptsRequired": "Añada al menos dos preguntas, una por línea.",
-      "notReady": "La demo aún no está lista. Espere a que leamos el sitio web y vuelva a intentarlo."
+      "notReady": "La demo aún no está lista. Espere a que leamos el sitio web y vuelva a intentarlo.",
+      "websiteInvalid": "Introduzca una dirección web, como example.com."
     },
     "partner": {
       "empty": "Introduzca el sitio web de un prospecto para crear una.",

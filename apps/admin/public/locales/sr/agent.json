@@ -37,6 +37,7 @@
         "submitFailed": "Nismo mogli da pokrenemo uvoz sajta. Pokušajte ponovo.",
         "previewPending": "Čitamo ovaj sajt. Stranice se pojavljuju ovde kako ih pročitamo.",
         "previewFailed": "Uvoz nije uspeo. Pokušajte ponovo.",
+        "previewNotFound": "Nismo pronašli ovaj sajt. Proverite adresu.",
         "previewStalled": "Nismo uspeli da završimo čitanje ovog sajta.",
         "tryAgain": "Pokušaj ponovo",
         "status": {
@@ -45,7 +46,8 @@
           "stalled": "Zaustavljeno"
         },
         "validation": {
-          "urlRequired": "Unesite URL sajta koji želite da uvezete."
+          "urlRequired": "Unesite URL sajta koji želite da uvezete.",
+          "urlInvalid": "Unesite URL sajta, na primer example.com."
         }
       },
       "documentBadge": "Dokument",

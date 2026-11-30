@@ -94,7 +94,8 @@
       "publish": "We couldn't publish the demo. Try again.",
       "revoke": "We couldn't revoke the demo. Try again.",
       "promptsRequired": "Add at least two prompts, one per line.",
-      "notReady": "The demo isn't ready yet. Wait until we've read the website, then try again."
+      "notReady": "The demo isn't ready yet. Wait until we've read the website, then try again.",
+      "websiteInvalid": "Enter a website address, like example.com."
     },
     "partner": {
       "empty": "Enter a prospect's website to make one.",

@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { JobEnvelope } from "@lobbystack/contracts";
 import { websiteIngestionJobs } from "@lobbystack/db";
 import { applySiteLanguageInTransaction, websiteExcludedPageUrls, endFailedWebsiteRefresh, indexCrawledWebsitePage, markKnowledgeDocumentFailed, postWebsiteImportFinishedInTransaction, postWebsiteRefreshedInTransaction, queueDueWebsiteRefreshes, replaceWebsitePagesInTransaction, reuseUnchangedWebsitePage } from "@lobbystack/domain";
+import { WebsiteNotFoundError } from "@lobbystack/providers";
+import { WEBSITE_NOT_FOUND_ERROR } from "@lobbystack/shared";
 
 const mocks = vi.hoisted(() => ({ updates: [] as Array<{ table: unknown; set: Record<string, unknown> }> }));
 
@@ -138,6 +140,43 @@ describe("knowledge.crawlWebsite", () => {
 
     await expect(handleJob(job, dependencies, { isFinalAttempt: true, queuedAtMs: Date.now() - 30 * 60_000 })).rejects.toThrow(error);
     expect(markKnowledgeDocumentFailed).toHaveBeenCalledWith(dependencies.domain, expect.objectContaining({ documentId, error: "Website crawling failed.", websiteImport: { url: "https://example.com/" } }));
+  });
+
+  it("fails the import on the first attempt when the website's host doesn't exist, without throwing", async () => {
+    const { job, documentId, dependencies } = crawl();
+    dependencies.crawler.crawl.mockRejectedValue(new WebsiteNotFoundError());
+
+    await expect(handleJob(job, dependencies, { isFinalAttempt: false, queuedAtMs: Date.now() })).resolves.toMatchObject({ status: "completed", entityId: documentId });
+    expect(dependencies.crawler.crawl).toHaveBeenCalledTimes(1);
+    expect(markKnowledgeDocumentFailed).toHaveBeenCalledExactlyOnceWith(dependencies.domain, expect.objectContaining({ documentId, error: WEBSITE_NOT_FOUND_ERROR, websiteImport: { url: "https://example.com/" } }));
+  });
+
+  it("fails a demo's crawl on the first attempt when the website's host doesn't exist", async () => {
+    const { job, dependencies } = crawl();
+    const { documentId: _documentId, revision: _revision, ...payload } = job.payload;
+    dependencies.crawler.crawl.mockRejectedValue(new WebsiteNotFoundError());
+
+    await expect(handleJob({ ...job, payload }, dependencies, { isFinalAttempt: false, queuedAtMs: Date.now() })).resolves.toMatchObject({ status: "completed" });
+    expect(mocks.updates.filter((update) => update.table === websiteIngestionJobs).at(-1)?.set).toMatchObject({ status: "failed", lastError: WEBSITE_NOT_FOUND_ERROR });
+    expect(markKnowledgeDocumentFailed).not.toHaveBeenCalled();
+  });
+
+  it("leaves a website as it was when its weekly read finds the host gone", async () => {
+    const { job, documentId, dependencies } = crawl();
+    dependencies.crawler.crawl.mockRejectedValue(new WebsiteNotFoundError());
+
+    await expect(handleJob({ ...job, payload: { ...job.payload, refresh: true } }, dependencies, { isFinalAttempt: false, queuedAtMs: Date.now() })).resolves.toMatchObject({ status: "completed" });
+    expect(endFailedWebsiteRefresh).toHaveBeenCalledExactlyOnceWith(dependencies.domain, { businessId: job.businessId, documentId, expectedRevision: 0, error: WEBSITE_NOT_FOUND_ERROR });
+    expect(markKnowledgeDocumentFailed).not.toHaveBeenCalled();
+  });
+
+  it("tries the crawl again when DNS didn't answer", async () => {
+    const { job, dependencies } = crawl();
+    const error = Object.assign(new Error("getaddrinfo EAI_AGAIN example.com"), { code: "EAI_AGAIN" });
+    dependencies.crawler.crawl.mockRejectedValue(error);
+
+    await expect(handleJob(job, dependencies, { isFinalAttempt: false, queuedAtMs: Date.now() })).rejects.toBe(error);
+    expect(markKnowledgeDocumentFailed).not.toHaveBeenCalled();
   });
 
   it("marks a demo's crawl unavailable when this deployment has no crawler, so the demo can publish without it", async () => {
