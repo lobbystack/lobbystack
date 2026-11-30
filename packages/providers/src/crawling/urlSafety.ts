@@ -2,6 +2,8 @@ import { lookup as dnsLookup, type LookupAddress } from "node:dns";
 import { lookup } from "node:dns/promises";
 import { BlockList, isIP } from "node:net";
 
+import { websiteHostProblem } from "@lobbystack/shared";
+
 type Resolver = (hostname: string) => Promise<Array<{ address: string }>>;
 
 const blocked = new BlockList();
@@ -96,6 +98,9 @@ export async function assertPublicHttpUrl(value: string, resolver: Resolver = de
   if (url.username || url.password) throw new Error("Website URL must not include credentials.");
   const hostname = url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
   if (hostname === "localhost" || hostname.endsWith(".localhost")) throw new Error("Website URL must resolve to a public address.");
+  // A name without a domain has no public website. A resolver's search
+  // domains could still answer it with an internal host, so it isn't looked up.
+  if (!isIP(hostname) && websiteHostProblem(hostname) === "no_domain") throw new WebsiteNotFoundError();
   const resolve = async () => {
     try {
       return await resolver(hostname);

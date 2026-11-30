@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { assertPublicHttpUrl, WebsiteNotFoundError } from "./urlSafety";
 
@@ -19,6 +19,12 @@ describe("website crawl URL safety", () => {
     const missing = async () => { throw Object.assign(new Error("getaddrinfo ENOTFOUND nosuchhost.example"), { code: "ENOTFOUND", syscall: "getaddrinfo" }); };
     await expect(assertPublicHttpUrl("https://nosuchhost.example", missing)).rejects.toBeInstanceOf(WebsiteNotFoundError);
     await expect(assertPublicHttpUrl("https://nosuchhost.example", missing)).rejects.toMatchObject({ websiteNotFound: true, transient: false });
+  });
+
+  it.each(["http://nosuchhost", "https://nosuchhost./about"])("says %s, a host without a domain, is not found without looking it up", async (url) => {
+    const resolver = vi.fn(async () => [{ address: "93.184.216.34" }]);
+    await expect(assertPublicHttpUrl(url, resolver)).rejects.toBeInstanceOf(WebsiteNotFoundError);
+    expect(resolver).not.toHaveBeenCalled();
   });
 
   it.each(["EAI_AGAIN", "ETIMEOUT", "ESERVFAIL"])("leaves a lookup that failed with %s as a plain error that can be tried again", async (code) => {
