@@ -47,7 +47,7 @@
         },
         "validation": {
           "urlRequired": "Introduzca la URL del sitio web que desea importar.",
-          "urlInvalid": "Introduzca una dirección web, como example.com."
+          "urlInvalid": "Introduzca la URL completa del sitio web, por ejemplo, example.com."
         }
       },
       "documentBadge": "Documento",

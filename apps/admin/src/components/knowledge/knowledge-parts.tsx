@@ -18,7 +18,7 @@ import { UploadKnowledgeDocumentSheet } from "@/components/upload-knowledge-docu
 import { sourceItem, type KnowledgeAction, type KnowledgeItem, type KnowledgeSource } from "@/hooks/use-knowledge-sources";
 import { requestJson } from "@/lib/request-json";
 import { uploadKnowledgeDocument } from "@/lib/storage-upload";
-import { isImporting } from "./knowledge-sources-table";
+import { isImporting, sourceErrorText } from "./knowledge-sources-table";
 
 export type KnowledgeForm = "text" | "website" | "upload";
 
@@ -87,7 +87,7 @@ export function FileContent({ businessId, source }: { businessId: string; source
   const { t } = useTranslation("agent");
   const content = useQuery({ queryKey: ["knowledge-content", businessId, source.id, source.updatedAt], queryFn: () => requestJson<{ content: string }>(`/api/knowledge/${encodeURIComponent(source.id)}?businessId=${encodeURIComponent(businessId)}`) });
   if (content.isLoading) return <div aria-busy="true" className="space-y-3 rounded-md border border-border/70 p-4">{Array.from({ length: 6 }, (_, index) => <Skeleton className="h-4 w-full" key={index} />)}</div>;
-  return <Textarea className="max-h-80 resize-none overflow-y-auto leading-relaxed" readOnly rows={8} value={content.isError ? t("sections.knowledge.previewError") : source.status === "error" ? source.error ?? t("sections.knowledge.previewError") : content.data?.content.trim() || t("sections.knowledge.previewPending")} />;
+  return <Textarea className="max-h-80 resize-none overflow-y-auto leading-relaxed" readOnly rows={8} value={content.isError ? t("sections.knowledge.previewError") : source.status === "error" ? sourceErrorText(source, t) : content.data?.content.trim() || t("sections.knowledge.previewPending")} />;
 }
 
 type Confirming = { action: "delete" | "cancel"; sources: KnowledgeSource[] };

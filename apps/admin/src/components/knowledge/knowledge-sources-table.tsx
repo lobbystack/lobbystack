@@ -2,6 +2,7 @@
 
 import { useTable, type PaginationState } from "@tanstack/react-table";
 import { FileText, Globe, Text } from "lucide-react";
+import type { TFunction } from "i18next";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -72,6 +73,13 @@ function ProgressCell({ value }: { value: number }) {
   return <div className="flex items-center gap-2"><Progress className="w-full [&_[data-slot=progress-track]]:h-1.5" value={value} /><span className="shrink-0 type-caption tabular-nums text-muted-foreground">{value}%</span></div>;
 }
 
+/** Why reading a source failed, translated when it's a reason the app knows. */
+export function sourceErrorText(source: KnowledgeSource, t: TFunction<"agent">): string {
+  if (source.error === WEBSITE_NOT_FOUND_ERROR) return t("sections.knowledge.websiteImport.previewNotFound");
+  if (source.kind === "website") return t("sections.knowledge.websiteImport.previewFailed");
+  return source.error ?? t("sections.knowledge.previewError");
+}
+
 /** The preview column: a website's page count, a file's or entry's first words, or progress while it's read. */
 function PreviewCell({ source, onRetry }: { source: KnowledgeSource; onRetry?: ((source: KnowledgeSource) => void) | undefined }) {
   const { t } = useTranslation("agent");
@@ -88,8 +96,8 @@ function PreviewCell({ source, onRetry }: { source: KnowledgeSource; onRetry?: (
     return <ProgressCell value={Math.min(100, Math.max(0, Math.round(source.processingProgress ?? (source.status === "processing" ? 92 : 0))))} />;
   }
   const text = source.kind === "website"
-    ? source.pageCount ? [t("sections.knowledge.website.pages", { count: source.pageCount }), source.pagesOff ? t("sections.knowledge.website.pagesOff", { count: source.pagesOff }) : null].filter(Boolean).join(" · ") : source.status === "error" ? t(source.error === WEBSITE_NOT_FOUND_ERROR ? "sections.knowledge.websiteImport.previewNotFound" : "sections.knowledge.websiteImport.previewFailed") : t("sections.knowledge.websiteImport.previewPending")
-    : previewText(source.preview) || (source.status === "error" ? source.error ?? t("sections.knowledge.previewError") : ["pending", "processing"].includes(source.status) ? t("sections.knowledge.previewPending") : t("table.documentPreviewHint"));
+    ? source.pageCount ? [t("sections.knowledge.website.pages", { count: source.pageCount }), source.pagesOff ? t("sections.knowledge.website.pagesOff", { count: source.pagesOff }) : null].filter(Boolean).join(" · ") : source.status === "error" ? sourceErrorText(source, t) : t("sections.knowledge.websiteImport.previewPending")
+    : previewText(source.preview) || (source.status === "error" ? sourceErrorText(source, t) : ["pending", "processing"].includes(source.status) ? t("sections.knowledge.previewPending") : t("table.documentPreviewHint"));
   return <span className={cn("block min-w-0 max-w-full overflow-hidden text-ellipsis whitespace-nowrap", source.kind === "website" && source.status === "error" ? "type-body text-destructive/80" : "type-body-muted")} title={text}>{summarize(text, 72)}</span>;
 }
 
