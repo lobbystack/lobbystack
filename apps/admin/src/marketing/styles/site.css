@@ -265,26 +265,15 @@
   }
 }
 
-/* Popovers grow out of the control that opened them. These live inside
-   <details>, whose content never passes through display: none, so the
-   entrance is keyed to [open] rather than @starting-style. Closing removes
-   the content at once, which is the fast exit we want. */
-@keyframes popover-in {
-  from {
-    opacity: 0;
-    scale: 0.97;
-  }
-}
-
+/* The phone menu lives inside <details>, whose content never passes through
+   display: none, so its entrance is keyed to [open] rather than
+   @starting-style. Closing removes it at once, which is the fast exit we
+   want. */
 @keyframes sheet-in {
   from {
     opacity: 0;
     transform: translateY(-8px);
   }
-}
-
-details[open] > .nav-popover {
-  animation: popover-in 180ms var(--ease-out);
 }
 
 details[open] > .mobile-menu-sheet {
@@ -538,7 +527,6 @@ details[open] > .mobile-menu-sheet {
     animation: fade-in 200ms ease both !important;
   }
 
-  details[open] > .nav-popover,
   details[open] > .mobile-menu-sheet {
     animation: fade-in 150ms ease !important;
   }

@@ -78,6 +78,25 @@ function describeFlag(field: Field): string {
   return `${required}${field.description ?? ""}${choices}${list}${json}${clear}`.trim();
 }
 
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/**
+ * A boolean's API description, written for JSON ("false stops …", "true also
+ * lists …"), as words about the flag: what the flag does, and how to turn it
+ * off when that isn't plain. The API reference keeps its own wording.
+ */
+export function booleanHelp(description: string | undefined, flag: string): string {
+  const off = `--no-${flag} (or --${flag} false)`;
+  const text = (description ?? "").trim().split("Defaults to true.").join("On by default.").split("Defaults to false.").join("Off by default.");
+  for (const lead of ["true only if ", "True only if "]) if (text.startsWith(lead)) return `Pass it only if ${text.slice(lead.length)}`;
+  for (const lead of ["true: ", "true ", "True "]) if (text.startsWith(lead)) return capitalize(text.slice(lead.length));
+  if (text.startsWith("false: ")) return `${off} means ${text.slice("false: ".length)}`;
+  if (text.startsWith("false ")) return `${off} ${text.slice("false ".length)}`;
+  return `${text} ${off} turns it off.`.trim();
+}
+
 /** Every page of a list, following next_cursor. A cursor seen twice, or more than PAGE_LIMIT pages, is an error rather than a partial list. */
 export async function listAll(fetchPage: (cursor: string | undefined) => Promise<{ data: unknown; next_cursor?: string | null; has_more?: boolean }>): Promise<Row[]> {
   const rows: Row[] = [];
@@ -135,12 +154,12 @@ export function operationCommand(path: string, spec: OperationSpec): Command {
   for (const field of flagFields) {
     const flag = flagName(field.name);
     define(flag, field.kind === "boolean"
-      ? { type: "boolean", description: `${describeFlag(field)} --no-${flag} sends false.`.trim() }
+      ? { type: "boolean", description: describeFlag({ ...field, description: booleanHelp(field.description, flag) }) }
       : { type: "string", ...(field.kind === "array" ? { multiple: true } : {}), placeholder: field.kind === "object" || field.element === "object" ? "<json>" : field.kind === "number" || field.element === "number" ? "<number>" : "<value>", description: describeFlag(field) });
     if (spec.files?.includes(field.name)) define(`${flag}-file`, { type: "string", placeholder: "<path>", description: `Read ${flag} from this file.` });
   }
   for (const param of queryParams) {
-    define(flagName(param.name), param.schema.type === "boolean" ? { type: "boolean", description: param.description } : { type: "string", placeholder: `<${String(param.schema.format ?? param.schema.type ?? "value")}>`, description: param.description });
+    define(flagName(param.name), param.schema.type === "boolean" ? { type: "boolean", description: booleanHelp(param.description, flagName(param.name)) } : { type: "string", placeholder: `<${String(param.schema.format ?? param.schema.type ?? "value")}>`, description: param.description });
   }
   if (paginated) {
     options.limit = { type: "string", placeholder: "<number>", description: "Items per page." };
@@ -163,6 +182,7 @@ export function operationCommand(path: string, spec: OperationSpec): Command {
     usage,
     arguments: argumentHelp,
     options,
+    positionals: names.length + args.length,
     operations: [spec.operation, ...(spec.wait ? [spec.wait.operation] : [])],
     async run(context) {
       const { values, positionals } = context;

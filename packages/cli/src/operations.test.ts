@@ -58,6 +58,67 @@ describe("one command per endpoint", () => {
     expect(cap.sent[0]!.body).toEqual({ spending_cap_cents: null });
   });
 
+  describe("yes-or-no flags", () => {
+    const updated = { body: { data: { id: ruleId, name: "Cut" } } };
+    const update = async (...flags: string[]) => {
+      const api = fakeApi({ [`PATCH /api/v1/services/${ruleId}`]: updated });
+      const result = await runCli(["services", "update", ruleId, ...flags], { fetch: api.fetch });
+      return { ...result, body: api.sent[0]?.body };
+    };
+
+    it("takes true or false after the flag, in any case, or with =", async () => {
+      expect(await update("--active", "false")).toMatchObject({ code: exitCodes.ok, body: { active: false } });
+      expect(await update("--active", "true")).toMatchObject({ code: exitCodes.ok, body: { active: true } });
+      expect(await update("--active=false")).toMatchObject({ code: exitCodes.ok, body: { active: false } });
+      expect(await update("--active=true")).toMatchObject({ code: exitCodes.ok, body: { active: true } });
+      expect(await update("--active", "FALSE")).toMatchObject({ code: exitCodes.ok, body: { active: false } });
+      expect(await update("--active=True")).toMatchObject({ code: exitCodes.ok, body: { active: true } });
+    });
+
+    it("keeps --no- and a bare flag working", async () => {
+      expect(await update("--no-active")).toMatchObject({ code: exitCodes.ok, body: { active: false } });
+      expect(await update("--active")).toMatchObject({ code: exitCodes.ok, body: { active: true } });
+      expect(await update("--active", "false", "--name", "Trim")).toMatchObject({ code: exitCodes.ok, body: { active: false, name: "Trim" } });
+    });
+
+    it("refuses any value but true or false, as before", async () => {
+      expect(await update("--active", "no")).toMatchObject({ code: exitCodes.invalid, err: expect.stringContaining("Too many arguments: no"), body: undefined });
+      expect(await update("--active=no")).toMatchObject({ code: exitCodes.invalid, body: undefined });
+      expect(await update("--no-active=false")).toMatchObject({ code: exitCodes.invalid, body: undefined });
+    });
+
+    it("takes true or false for query flags too", async () => {
+      const api = fakeApi({ "GET /api/v1/services": { body: { data: [], next_cursor: null, has_more: false } } });
+      await runCli(["services", "list", "--include-inactive", "false"], { fetch: api.fetch });
+      await runCli(["services", "list", "--include-inactive=TRUE"], { fetch: api.fetch });
+      expect(api.sent.map((request) => request.query)).toEqual([{ include_inactive: "false" }, { include_inactive: "true" }]);
+    });
+
+    it("leaves a true or false the command needs as its argument", async () => {
+      const add = async (...args: string[]) => {
+        const api = fakeApi({ "POST /api/v1/services": { status: 201, body: { data: { id: otherId } } } });
+        const result = await runCli(["services", "add", "--duration-minutes", "30", ...args], { fetch: api.fetch });
+        return { ...result, body: api.sent[0]?.body };
+      };
+      // The name is missing without it, so "false" is the name, as it always was.
+      expect(await add("--active", "false")).toMatchObject({ code: exitCodes.ok, body: { name: "false", active: true } });
+      expect(await add("Cut", "--active", "false")).toMatchObject({ code: exitCodes.ok, body: { name: "Cut", active: false } });
+      expect(await add("--active", "false", "Cut")).toMatchObject({ code: exitCodes.ok, body: { name: "Cut", active: false } });
+      expect(await add("--active", "--", "false")).toMatchObject({ code: exitCodes.ok, body: { name: "false", active: true } });
+      // A string flag's value is never a yes-or-no value or an argument.
+      expect(await update("--name", "true", "--active", "false")).toMatchObject({ code: exitCodes.ok, body: { name: "true", active: false } });
+    });
+
+    it("gives the same rule to commands that aren't one endpoint, and not to the flags every command takes", async () => {
+      const api = fakeApi({ "GET /api/v1/contacts": { body: { data: [], next_cursor: null, has_more: false } } });
+      expect((await runCli(["contacts", "list", "--all", "true"], { fetch: api.fetch })).code).toBe(exitCodes.ok);
+      expect(await runCli(["onboard", "missing.yaml", "--plan", "true"])).toMatchObject({ code: exitCodes.invalid, err: expect.stringContaining("Couldn't read missing.yaml") });
+      expect(await runCli(["onboard", "--plan", "true"])).toMatchObject({ code: exitCodes.invalid, err: expect.stringContaining("Couldn't read true") });
+      expect(await runCli(["knowledge", "upload", "missing.pdf", "--wait", "false"])).toMatchObject({ code: exitCodes.invalid, err: expect.stringContaining("Couldn't read missing.pdf") });
+      expect(await runCli(["services", "list", "--json", "true"])).toMatchObject({ code: exitCodes.invalid, err: expect.stringContaining("Too many arguments: true") });
+    });
+  });
+
   it("takes a whole body from --data, flags and files over it", async () => {
     const dir = await tempDir();
     try {
@@ -178,6 +239,21 @@ describe("one command per endpoint", () => {
     expect(help).toContain("Options for every command:");
     expect((await runCli(["services", "add", "--help"])).out).toMatch(/--duration-minutes <number>\s+Required\. /);
     expect((await runCli(["onboarding", "skip", "--help"])).out).toContain("none sends an empty list");
+  });
+
+  it("explains yes-or-no flags as flags, not as the API's true and false", async () => {
+    const update = (await runCli(["services", "update", "--help"])).out;
+    expect(update).toMatch(/--active\s+--no-active \(or --active false\) stops new bookings for it without deleting it\.\n/);
+    expect(update).not.toContain("false stops");
+    expect((await runCli(["services", "add", "--help"])).out).toMatch(/--active\s+On by default\. --no-active \(or --active false\) turns it off\.\n/);
+    expect((await runCli(["knowledge", "source-update", "--help"])).out).toMatch(/--active\s+Required\. --no-active \(or --active false\) stops/);
+    expect((await runCli(["onboarding", "complete", "--help"])).out).toMatch(/--skip-number\s+Finishes a paid plan's onboarding without a phone number\.\n/);
+    expect((await runCli(["alerts", "set", "--help"])).out).toMatch(/--sms-enabled\s+Texts can be turned on only while sms\.available is true\. --no-sms-enabled \(or --sms-enabled false\) turns it off\.\n/);
+    expect((await runCli(["alerts", "set", "--help"])).out).toMatch(/--email-enabled\s+--no-email-enabled \(or --email-enabled false\) means no alert emails at all/);
+    expect((await runCli(["appointments", "book", "--help"])).out).toMatch(/--sms-consent\s+Pass it only if the customer agreed/);
+    const list = (await runCli(["services", "list", "--help"])).out;
+    expect(list).toMatch(/--include-inactive\s+Also lists services that are turned off\.\n/);
+    expect((await runCli(["payments", "stripe", "--help"])).out).toMatch(/--refresh\s+Asks Stripe for the account first\.\n/);
   });
 
   it("explains missing or extra arguments, and shows what a removal did", async () => {
