@@ -459,8 +459,8 @@ export function Navbar({ locale = "en" }: NavbarProps) {
                         link.columns.length === 3 &&
                           "grid-cols-[minmax(13rem,max-content)_minmax(13rem,max-content)_minmax(13rem,max-content)] gap-x-8 p-4",
                         link.columns.length === 4 &&
-                          // Four columns fold to two by two below xl, so the menu fits a 1024px window.
-                          "grid-cols-[repeat(2,minmax(13rem,max-content))] gap-x-8 p-4 xl:grid-cols-[repeat(4,minmax(13rem,max-content))]"
+                          // Two by two: in one row of four the menu is wider than the space beside its trigger.
+                          "grid-cols-[repeat(2,minmax(13rem,max-content))] gap-x-8 p-4"
                       )}
                     >
                       {link.columns.map((column, columnIndex) => (
