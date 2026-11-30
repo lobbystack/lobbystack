@@ -153,14 +153,17 @@ export function declaredBuildArgs(dockerfile: string): string[] {
 
 /**
  * Picks the admin's build arguments from its Dokploy environment, the same way
- * Railway passed every service variable to the build.
+ * Railway passed every service variable to the build. `DEPLOYMENT_ENVIRONMENT`
+ * is the environment being released, whatever Dokploy holds, so staging's
+ * error reports don't claim to come from production.
  */
-export function adminBuildArgs(declared: string[], env: Record<string, string | undefined>) {
+export function adminBuildArgs(declared: string[], env: Record<string, string | undefined>, environment: string) {
   const values: Record<string, string> = {};
   for (const name of declared) {
     const value = env[name];
     if (name !== "SERVICE_VERSION" && value) values[name] = value;
   }
+  if (declared.includes("DEPLOYMENT_ENVIRONMENT")) values.DEPLOYMENT_ENVIRONMENT = environment;
   const missing = REQUIRED_ADMIN_BUILD_ARGS.filter((name) => !values[name]);
   return { values, missing };
 }
@@ -532,7 +535,7 @@ async function main() {
     let adminArgs: Record<string, string> = {};
     if (toBuild.includes("admin")) {
       const declared = declaredBuildArgs(await run("git", ["-C", root, "show", `${sha}:Dockerfile.admin`], { capture: true }));
-      const { values, missing } = adminBuildArgs(declared, parseEnv(apps.admin.env ?? ""));
+      const { values, missing } = adminBuildArgs(declared, parseEnv(apps.admin.env ?? ""), config.environment);
       if (missing.length > 0) throw new Error(`The ${config.environment} admin in Dokploy has no ${missing.join(", ")}, which the admin build needs.`);
       console.log(`    Admin build arguments from Dokploy: ${Object.keys(values).sort().join(", ")}`);
       adminArgs = values;

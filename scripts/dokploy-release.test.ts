@@ -72,7 +72,7 @@ describe("dokploy release", () => {
     for (const name of REQUIRED_ADMIN_BUILD_ARGS) expect(declared).toContain(name);
 
     const env = Object.fromEntries(REQUIRED_ADMIN_BUILD_ARGS.map((name) => [name, `${name}-value`]));
-    const { values, missing } = adminBuildArgs(declared, { ...env, SERVICE_VERSION: "runtime", DATABASE_URL: "postgres://secret", BRAND_APP_NAME: "" });
+    const { values, missing } = adminBuildArgs(declared, { ...env, SERVICE_VERSION: "runtime", DATABASE_URL: "postgres://secret", BRAND_APP_NAME: "" }, "production");
     expect(missing).toEqual([]);
     expect(values.S3_ENDPOINT).toBe("S3_ENDPOINT-value");
     // SERVICE_VERSION comes from the commit, and runtime-only or empty values stay out of the build.
@@ -80,7 +80,17 @@ describe("dokploy release", () => {
     expect(values).not.toHaveProperty("DATABASE_URL");
     expect(values).not.toHaveProperty("BRAND_APP_NAME");
 
-    expect(adminBuildArgs(declared, { ...env, S3_BUCKET: "" }).missing).toEqual(["S3_BUCKET"]);
+    expect(adminBuildArgs(declared, { ...env, S3_BUCKET: "" }, "production").missing).toEqual(["S3_BUCKET"]);
+  });
+
+  it("names the environment being released in the admin image, whatever Dokploy holds", () => {
+    const declared = declaredBuildArgs(readFileSync(new URL("../Dockerfile.admin", import.meta.url), "utf8"));
+    expect(declared).toContain("DEPLOYMENT_ENVIRONMENT");
+    const env = { ...Object.fromEntries(REQUIRED_ADMIN_BUILD_ARGS.map((name) => [name, `${name}-value`])), DEPLOYMENT_ENVIRONMENT: "production" };
+    expect(adminBuildArgs(declared, env, "staging").values.DEPLOYMENT_ENVIRONMENT).toBe("staging");
+    expect(adminBuildArgs(declared, env, "production").values.DEPLOYMENT_ENVIRONMENT).toBe("production");
+    // A commit from before the argument existed builds as it did.
+    expect(adminBuildArgs(declared.filter((name) => name !== "DEPLOYMENT_ENVIRONMENT"), env, "staging").values).not.toHaveProperty("DEPLOYMENT_ENVIRONMENT");
   });
 
   it("finds the deployment the release started", () => {

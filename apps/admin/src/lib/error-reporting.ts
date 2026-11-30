@@ -1,5 +1,6 @@
 import { captureExceptionToPostHog, recordException, redactOtelExceptionText } from "@lobbystack/telemetry/node";
 
+import { deploymentEnvironment } from "@/lib/deployment-environment";
 import { releaseVersion } from "@/lib/release-version";
 
 const reported = new WeakSet<object>();
@@ -34,7 +35,7 @@ export async function reportServerError(error: unknown, context: ServerErrorCont
   // into the stack header, so keep only the frames below it.
   if (original.stack) safe.stack = [`${safe.name}: ${safe.message}`, ...original.stack.split("\n").slice(original.message.split("\n").length).filter((line) => /^\s+at /.test(line)).slice(0, 29).map(redactOtelExceptionText)].join("\n");
   const cause = databaseCause(original);
-  const properties = { ...context, service: "lobbystack-admin", environment: process.env.RAILWAY_ENVIRONMENT_NAME ?? process.env.NODE_ENV, release: releaseVersion(), alertable: true, ...(cause ? { cause } : {}) };
+  const properties = { ...context, service: "lobbystack-admin", environment: deploymentEnvironment(), release: releaseVersion(), alertable: true, ...(cause ? { cause } : {}) };
   console.error("[admin] exception", { ...properties, name: safe.name, message: safe.message, stack: safe.stack });
   recordException(safe);
   await captureExceptionToPostHog(safe, "system:lobbystack-admin", properties);

@@ -115,7 +115,7 @@ Next.js writes some admin variables into the bundle when it builds, and `next.co
 - `POSTHOG_SOURCEMAP_API_KEY`
 - `STORAGE_PROVIDER`, `S3_BUCKET`, `S3_ENDPOINT` and `S3_REGION`
 
-It also passes any other `ARG` in `Dockerfile.admin` that the admin's environment sets, such as `S3_FORCE_PATH_STYLE` or the `NEXT_PUBLIC_*` links.
+It also passes any other `ARG` in `Dockerfile.admin` that the admin's environment sets, such as `S3_FORCE_PATH_STYLE` or the `NEXT_PUBLIC_*` links. It sets `DEPLOYMENT_ENVIRONMENT` itself, to the environment it releases, and the image keeps it at run time. That's how the admin's error reports, which otherwise read `NODE_ENV`, tell staging from production.
 
 After you change one of these in Dokploy, the running admin keeps the old value until you rebuild it. The registry already holds the commit's tag, so release from your machine with a new tag:
 
