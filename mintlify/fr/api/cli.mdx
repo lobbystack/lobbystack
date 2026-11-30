@@ -195,7 +195,7 @@ Sans fichier d'état, une clé de plateforme ne crée pas d'entreprise si vous e
 
 `lobbystack` a une commande pour chaque point de terminaison de l'API, regroupées comme l'API : `lobbystack services list`, `lobbystack knowledge upload`, `lobbystack numbers search`, etc. `lobbystack --help` liste les groupes, et `--help` après n'importe quelle commande liste ses options. Avec la clé d'un partenaire, huit autres groupes appellent les [points de terminaison partenaire](/fr/api/authentication#points-de-terminaison-partenaire) : `partner`, `demos`, `packages`, `brand`, `domain`, `templates`, `partner-team` et `payments`. Par exemple, `lobbystack demos list` liste vos démos pour prospects.
 
-Une option qui active ou désactive quelque chose accepte `true`, `false` ou aucune valeur. `--active`, `--active true` et `--active=true` l'activent ; `--no-active`, `--active false` et `--active=false` la désactivent :
+Une option qui active ou désactive quelque chose accepte `true`, `false` ou aucune valeur. Pour un service, `--active`, `--active true` et `--active=true` l'activent ; `--no-active`, `--active false` et `--active=false` le désactivent :
 
 ```bash
 lobbystack services update <service_id> --active false
