@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { businessContextSnapshots, conversations, createDatabaseClient, knowledgeSnippets, outboxMessages, unansweredQuestions, users, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
+import { businessContextSnapshots, calls, conversations, createDatabaseClient, knowledgeSnippets, outboxMessages, unansweredQuestions, users, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
 
 import { MAX_KNOWLEDGE_SNIPPETS_PER_SNAPSHOT } from "../snapshot";
 import { refreshBusinessSnapshot } from "./knowledge";
@@ -81,6 +81,26 @@ describe.skipIf(!testUrl)("unanswered questions against PostgreSQL under RLS", (
       // The agent's snapshot picks the new entry up like any other.
       const refreshes = await tx.select({ id: outboxMessages.id }).from(outboxMessages).where(and(eq(outboxMessages.topic, "snapshot.refresh"), eq(outboxMessages.aggregateId, snippetId)));
       expect(refreshes).toHaveLength(1);
+    });
+  });
+
+  it("counts a question once per call, or per chat without a call", async () => {
+    await rollbackTest(async (tx) => {
+      const { context, businessId, conversationId } = await seedBusiness(tx);
+      const call = async () => (await tx.insert(calls).values({ businessId, conversationId, providerCallId: randomUUID(), transport: "web", startedAt: new Date() }).returning({ id: calls.id }))[0]!.id;
+      const [firstCall, secondCall] = [await call(), await call()];
+
+      await as(tx, "lobbystack_worker");
+      const ask = async (input: { callId?: string; conversationId?: string }) => (await recordUnansweredQuestion(context, { businessId, question: "What license is it under?", channel: "web_voice", ...input }))?.timesAsked;
+      expect(await ask({ callId: firstCall, conversationId })).toBe(1);
+      expect(await ask({ callId: firstCall, conversationId })).toBe(1);
+      // Another call in the same conversation is another ask.
+      expect(await ask({ callId: secondCall, conversationId })).toBe(2);
+      expect(await ask({ conversationId })).toBe(3);
+      expect(await ask({ conversationId })).toBe(3);
+      // Nothing says where it came from, so each one counts.
+      expect(await ask({})).toBe(4);
+      expect(await ask({})).toBe(5);
     });
   });
 

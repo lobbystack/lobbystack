@@ -18,6 +18,7 @@ const TOOL_USE = {
   getBusinessHours: { kind: "other", progress: "looked up the opening hours" },
   getBusinessServices: { kind: "other", progress: "looked up the services" },
   searchKnowledge: { kind: "other", progress: "searched the business's documents" },
+  saveUnansweredQuestion: { kind: "other", progress: "saved the question for the team to answer" },
   takeMessage: { kind: "action", progress: "tried to save the message" },
   findAvailability: { kind: "reusable_lookup", progress: "looked up open times" },
   bookAppointment: { kind: "action", progress: "tried to book the appointment" },
@@ -225,6 +226,8 @@ export function agentCapabilities(snapshot: BusinessContextSnapshot, conversatio
     getBusinessHours: true,
     getBusinessServices: true,
     searchKnowledge: true,
+    // Prospect demos and test chats aren't the business's callers.
+    saveUnansweredQuestion: !intakeOnly && !testChat,
     takeMessage: !testChat,
     findAvailability: booking === "instant",
     bookAppointment: booking === "instant",

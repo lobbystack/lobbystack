@@ -21,7 +21,7 @@ function liveChanges(live: string[]): string[] {
 
 describe("agentCapabilities", () => {
   it("books directly and passes cancellations to the team by default", () => {
-    expect(capabilities().tools).toEqual(["getBusinessHours", "getBusinessServices", "searchKnowledge", "takeMessage", "findAvailability", "bookAppointment", "requestAppointmentCancellation", "requestAppointmentReschedule"]);
+    expect(capabilities().tools).toEqual(["getBusinessHours", "getBusinessServices", "searchKnowledge", "saveUnansweredQuestion", "takeMessage", "findAvailability", "bookAppointment", "requestAppointmentCancellation", "requestAppointmentReschedule"]);
   });
 
   it("takes requests instead of booking in request mode", () => {
@@ -32,7 +32,7 @@ describe("agentCapabilities", () => {
   });
 
   it("offers no booking actions when booking is off", () => {
-    expect(capabilities({ bookingMode: "off" }, { channel: "voice", callerPhone }).tools).toEqual(["getBusinessHours", "getBusinessServices", "searchKnowledge", "takeMessage"]);
+    expect(capabilities({ bookingMode: "off" }, { channel: "voice", callerPhone }).tools).toEqual(["getBusinessHours", "getBusinessServices", "searchKnowledge", "saveUnansweredQuestion", "takeMessage"]);
   });
 
   it.each(["instant", "request", "off"] as const)("keeps a test chat to read-only tools with booking %s", (bookingMode) => {
