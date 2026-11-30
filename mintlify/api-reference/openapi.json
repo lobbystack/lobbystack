@@ -11509,7 +11509,7 @@
       "get": {
         "operationId": "listKnowledgeQuestions",
         "summary": "List unanswered questions",
-        "description": "Questions the agent found nothing in its knowledge for and nobody answered or dismissed yet, most asked first. Up to 50, all in one page; has_more says when more are open.",
+        "description": "Questions the agent couldn't answer and nobody answered or dismissed yet, most asked first. Up to 50, all in one page; has_more says when more are open.",
         "tags": [
           "Knowledge"
         ],
@@ -22529,7 +22529,7 @@
           "last_call_id"
         ],
         "additionalProperties": false,
-        "description": "A question the agent found nothing in its knowledge for."
+        "description": "A question the agent couldn't answer."
       },
       "KnowledgeQuestionAnswer": {
         "type": "object",

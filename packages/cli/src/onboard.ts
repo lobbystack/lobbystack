@@ -724,6 +724,7 @@ async function completeOnboarding(run: Run): Promise<void> {
 export const onboard: Command = {
   summary: "Set up a business from a manifest file, and on reruns change only what differs.",
   usage: "lobbystack onboard <manifest.yaml> [--plan] [--yes] [--state <path>] [--business <id>]",
+  positionals: 1,
   arguments: [{ name: "manifest.yaml", description: "The business, its knowledge, receptionist, services, plan, number and owner. https://docs.lobbystack.com/api/cli lists every field." }],
   options: {
     plan: { type: "boolean", description: "Show what it would change, and change nothing." },

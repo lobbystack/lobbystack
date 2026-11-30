@@ -195,11 +195,19 @@ Without a state file, a platform key won't create a business when you already on
 
 `lobbystack` has a command for every API endpoint, grouped like the API: `lobbystack services list`, `lobbystack knowledge upload`, `lobbystack numbers search`, and so on. `lobbystack --help` lists the groups, and `--help` after any command lists its options. With a partner's key, eight more groups run the [Partner endpoints](/api/authentication#partner-endpoints): `partner`, `demos`, `packages`, `brand`, `domain`, `templates`, `partner-team` and `payments`. For example, `lobbystack demos list` lists your prospect demos.
 
+An option that turns something on or off takes `true`, `false` or no value. `--active`, `--active true` and `--active=true` turn it on, and `--no-active`, `--active false` and `--active=false` turn it off:
+
+```bash
+lobbystack services update <service_id> --active false
+```
+
+If the command still needs an argument, a `true` or `false` after the option fills it: `lobbystack services add --active false` adds a service named `false`. Put the argument first, as in `lobbystack services add Haircut --active false`.
+
 `lobbystack agents list` shows the business's agents. `lobbystack receptionist` and `lobbystack rules` change the default agent. `lobbystack rules add --channel sms` adds a rule for texts only, and `lobbystack rules list` shows each rule's channel.
 
 ### Check what the agent knows
 
-`lobbystack knowledge search` looks a question up the way the agent does on a call and prints what it would read: passages of your website and files, with each page's address, then the text entries and FAQs that match. `lobbystack knowledge questions` lists what callers asked that the agent found nothing for. Answer one with `lobbystack knowledge answer`, which saves your answer as a shared FAQ, or take it off the list with `lobbystack knowledge dismiss`:
+`lobbystack knowledge search` looks a question up the way the agent does on a call and prints what it would read: passages of your website and files, with each page's address, then the text entries and FAQs that match. `lobbystack knowledge questions` lists what callers asked that the agent couldn't answer. Answer one with `lobbystack knowledge answer`, which saves your answer as a shared FAQ, or take it off the list with `lobbystack knowledge dismiss`:
 
 ```bash
 lobbystack knowledge search "How much is a water heater install?"

@@ -841,7 +841,7 @@ export const apiKnowledgeQuestionSchema = z.object({
   last_asked_at: timestamp,
   last_channel: z.enum(["voice", "web_voice", "web_chat", "instagram", "sms"]).nullable().describe("Where it was last asked."),
   last_call_id: id.nullable().describe("The call it was last asked on, when that was a call."),
-}).describe("A question the agent found nothing in its knowledge for.");
+}).describe("A question the agent couldn't answer.");
 
 export const apiKnowledgeQuestionAnswerSchema = z.strictObject({
   answer: z.string().trim().min(1).max(5_000).describe("What the agent should say. It becomes a shared FAQ with the question."),

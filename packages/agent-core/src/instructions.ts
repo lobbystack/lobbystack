@@ -96,6 +96,9 @@ function topicRule(snapshot: BusinessContextSnapshot, decline: string): string {
 export const CLAIMED_ACTIONS_RULE = "Never say you did, set up, created, checked or looked something up unless a tool did it in this conversation. Don't ask for details for something no tool here does, such as setting up an account.";
 const LIVE_CLAIMED_ACTIONS_RULE = "Never say you did, set up, created, checked or looked something up unless a backend result on this call says it was done. Don't ask for details for something the backend can't do, such as setting up an account.";
 
+/** Questions the agent can't answer reach the business's list of unanswered questions through this. */
+export const UNANSWERED_QUESTION_RULE = "Whenever you can't answer a question about the business, because neither your tools nor the business facts answer it, save the question with saveUnansweredQuestion before you say so, even when the caller doesn't want a message.";
+
 /**
  * Callers who said no to a message heard the offer again and again: after
  * each question the agent couldn't answer, in other words ("pass your question
@@ -146,6 +149,8 @@ export function buildAgentInstructions(snapshot: BusinessContextSnapshot, conver
       : "",
     "Use your tools for hours, services, business facts, appointments and messages. Never state availability, prices or policies you haven't looked up.",
     "Answer questions about the business only from your tools and the business facts below, never from general knowledge or a guess. When they don't have the answer, say you don't have that information, and offer to take a message so the team can follow up, unless one was already offered.",
+    // Search nearly always finds passages, so only the agent can tell none of them answers.
+    capabilities.tools.includes("saveUnansweredQuestion") ? UNANSWERED_QUESTION_RULE : "",
     CLAIMED_ACTIONS_RULE,
     ONE_MESSAGE_OFFER_RULE,
     // A website caller has no number on record. Phone calls have the call's own;

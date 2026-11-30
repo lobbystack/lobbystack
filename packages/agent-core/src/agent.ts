@@ -1,4 +1,4 @@
-import { Output, stepCountIs, ToolLoopAgent, type LanguageModel, type OutputInterface, type StopCondition, type ToolSet } from "ai";
+import { Output, ToolLoopAgent, type LanguageModel, type OutputInterface, type StopCondition, type ToolSet } from "ai";
 
 import { isWrittenChannel } from "@lobbystack/shared";
 
@@ -43,17 +43,50 @@ export function createConversationAgent(input: {
   onAction?: () => void;
 }): ConversationAgent {
   // One lookup, maybe a second, then the answer. Voice callers are waiting.
-  const stopWhen: Array<StopCondition<ToolSet>> = [stepCountIs(4)];
+  // A step that only saves an unanswered question isn't a lookup, so it gets
+  // a step of its own on top: saving never costs the reply.
+  const stopWhen: Array<StopCondition<ToolSet>> = [({ steps }) => steps.length >= stepBudget(steps), ({ steps }) => repliedWhileSaving(steps.at(-1))];
   if (input.directToolAnswers) stopWhen.push(({ steps }) => directToolAnswer(steps.at(-1)) !== undefined);
+  const tools = createAgentTools(input.context);
+  const written = isWrittenChannel(input.context.channel);
   return new ToolLoopAgent({
     model: input.model,
     instructions: [buildAgentInstructions(input.context.snapshot, input.context), input.extraInstructions].filter(Boolean).join("\n\n"),
-    tools: createAgentTools(input.context),
+    tools,
     stopWhen,
     ...(input.structuredLiveAnswers ? { output: Output.object({ name: "live_answer", schema: LIVE_ANSWER_SCHEMA }) } : {}),
-    ...(isWrittenChannel(input.context.channel) ? { maxOutputTokens: WEB_CHAT_MAX_OUTPUT_TOKENS } : {}),
+    // A chat, a text or an Instagram message needs text to send, and a step
+    // that ends on a tool call has none. So the last step can only save the
+    // question or write, and the step after a save can only write.
+    ...(written ? { maxOutputTokens: WEB_CHAT_MAX_OUTPUT_TOKENS, prepareStep: ({ steps, stepNumber }: { steps: ReadonlyArray<AgentStep>; stepNumber: number }) => lastStepTools(steps, stepNumber, SAVE_TOOL in tools) } : {}),
     ...(input.onAction ? { onStepEnd: ({ toolResults }: { toolResults: ReadonlyArray<{ toolName: string; output: unknown }> }) => { if (toolResults.some(changedSomething)) input.onAction?.(); } } : {}),
   });
+}
+
+const LOOKUP_STEPS = 4;
+const SAVE_TOOL = "saveUnansweredQuestion";
+
+type AgentStep = { text: string; toolCalls: ReadonlyArray<{ toolName: string }> };
+
+/** A step whose only tool calls save an unanswered question. */
+function savedOnly(step: AgentStep | undefined): boolean {
+  return Boolean(step?.toolCalls.length) && step!.toolCalls.every((call) => call.toolName === SAVE_TOOL);
+}
+
+/** The lookup steps, plus one for saving the question. */
+function stepBudget(steps: ReadonlyArray<AgentStep>): number {
+  return LOOKUP_STEPS + (steps.some(savedOnly) ? 1 : 0);
+}
+
+/** The model saved the question and wrote its reply in the same step. */
+function repliedWhileSaving(step: AgentStep | undefined): boolean {
+  return savedOnly(step) && step!.text.trim() !== "";
+}
+
+/** The tools a written reply's last step may still call: only the save, once. */
+function lastStepTools(steps: ReadonlyArray<AgentStep>, stepNumber: number, canSave: boolean): { toolChoice: "none" } | { activeTools: string[] } | undefined {
+  if (stepNumber < stepBudget(steps) - 1) return undefined;
+  return canSave && !steps.some(savedOnly) ? { activeTools: [SAVE_TOOL] } : { toolChoice: "none" };
 }
 
 // A tool that answers { ok: false } refused before it changed anything.

@@ -557,6 +557,61 @@ describe("unanswered questions", () => {
     expect(recordUnansweredQuestion).not.toHaveBeenCalled();
   });
 
+  describe("saveUnansweredQuestion", () => {
+    const save = async (conversation: Conversation, messages: unknown[] = []) => {
+      vi.mocked(recordUnansweredQuestion).mockClear();
+      const tools = createAgentTools({ domain: { db: {} as never }, snapshot: demoSnapshot, ...conversation });
+      const result = await (tools.saveUnansweredQuestion!.execute! as (input: object, options: object) => Promise<unknown>)({ question: "Which license is it under?" }, { toolCallId: "1", messages });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      return result;
+    };
+    const searchResult = (outcome: string) => ({ role: "tool", content: [{ type: "tool-result", toolCallId: "search", toolName: "searchKnowledge", output: { type: "json", value: { outcome, matches: [] } } }] });
+
+    it("saves a question the agent couldn't answer, from a call or a chat", async () => {
+      await expect(save({ channel: "web_voice", callId: "call_web", conversationId: "conversation_web", callControl })).resolves.toEqual({ ok: true });
+      expect(recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), { businessId: demoSnapshot.businessId, question: "Which license is it under?", channel: "web_voice", callId: "call_web", conversationId: "conversation_web" });
+      await save({ channel: "web_chat", conversationId: "chat_1" }, [{ role: "user", content: "Which license is it under?" }, searchResult("found")]);
+      expect(recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), { businessId: demoSnapshot.businessId, question: "Which license is it under?", channel: "web_chat", conversationId: "chat_1" });
+    });
+
+    it("doesn't save the question again right after a search that found nothing saved it", async () => {
+      await save({ channel: "web_chat", conversationId: "chat_1" }, [{ role: "user", content: "Which license is it under?" }, searchResult("empty")]);
+      expect(recordUnansweredQuestion).not.toHaveBeenCalled();
+    });
+
+    it("goes by the latest search, with other tools in between", async () => {
+      const hours = { role: "tool", content: [{ type: "tool-result", toolCallId: "hours", toolName: "getBusinessHours", output: { type: "json", value: { openNow: true } } }] };
+      const asked = { role: "user", content: "Which license is it under?" };
+      await save({ channel: "web_chat", conversationId: "chat_1" }, [asked, searchResult("empty"), hours]);
+      expect(recordUnansweredQuestion).not.toHaveBeenCalled();
+      await save({ channel: "web_chat", conversationId: "chat_1" }, [asked, searchResult("empty"), searchResult("found"), hours]);
+      expect(recordUnansweredQuestion).toHaveBeenCalledOnce();
+      // A search for an earlier message was about another question.
+      await save({ channel: "web_chat", conversationId: "chat_1" }, [{ role: "user", content: "Do you have parking?" }, searchResult("empty"), asked, hours]);
+      expect(recordUnansweredQuestion).toHaveBeenCalledOnce();
+    });
+
+    // A failed search says nothing about what the business's knowledge covers.
+    it("saves nothing right after a search that failed, and says why", async () => {
+      await expect(save({ channel: "web_voice", callId: "call_web", callControl }, [searchResult("unavailable")])).resolves.toMatchObject({ ok: false, reason: expect.stringContaining("the search failed") });
+      const thrown = { role: "tool", content: [{ type: "tool-result", toolCallId: "search", toolName: "searchKnowledge", output: { type: "error-text", value: "database down" } }] };
+      await expect(save({ channel: "web_chat" }, [thrown])).resolves.toMatchObject({ ok: false });
+      expect(recordUnansweredQuestion).not.toHaveBeenCalled();
+    });
+
+    it("isn't offered on a prospect demo or a test chat", () => {
+      for (const conversation of [{ channel: "web_voice", intakeOnly: true, callControl }, { channel: "web_chat", testChat: true }] as Conversation[]) {
+        expect(createAgentTools({ domain: { db: {} as never }, snapshot: demoSnapshot, ...conversation }).saveUnansweredQuestion).toBeUndefined();
+      }
+    });
+
+    // On a call its result is spoken without another model step; in a chat the agent still writes the reply.
+    it("tells the agent whether to write a reply", () => {
+      expect(createAgentTools({ domain: { db: {} as never }, snapshot: demoSnapshot, channel: "voice", callControl }).saveUnansweredQuestion!.description).toContain("don't write a reply");
+      expect(createAgentTools({ domain: { db: {} as never }, snapshot: demoSnapshot, channel: "web_chat" }).saveUnansweredQuestion!.description).toContain("Then tell the person you don't have that information.");
+    });
+  });
+
   it("answers without waiting for the save, and only logs when it fails", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     let finishSave: (() => void) | undefined;

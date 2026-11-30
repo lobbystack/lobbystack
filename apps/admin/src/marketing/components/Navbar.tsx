@@ -5,6 +5,16 @@ import { featureIcons } from "@/marketing/lib/feature-icons"
 import { featureGroups, featureIndexCopy, featureLink } from "@/marketing/lib/feature-index"
 import { cn } from "@/marketing/lib/utils"
 import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+  navigationMenuTriggerStyle,
+} from "@/marketing/components/ui/navigation-menu"
+import { Separator } from "@/marketing/components/ui/separator"
+import {
   BookOpen,
   Building2,
   Calculator,
@@ -433,134 +443,133 @@ export function Navbar({ locale = "en" }: NavbarProps) {
         </a>
 
         {/* Desktop Nav. French, Spanish and Serbian labels need about 850px beside the logo and buttons, so tablets get the menu. */}
-        <nav className="hidden items-center gap-1 lg:flex">
-          {navLinks(locale).map((link) => (
-            <div key={link.label} className="group relative">
-              {link.type === "group" ? (
-                <details name="site-nav" className="group/dropdown">
-                  <summary
-                    className="flex cursor-pointer list-none items-center gap-1 rounded-full px-3 py-2 text-sm font-medium text-foreground transition-colors duration-150 group-open/dropdown:bg-muted hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&::-webkit-details-marker]:hidden"
-                  >
-                    {link.label}
-                    <ChevronDown
-                      className="size-3.5 transition-transform duration-200 ease-(--ease-out) group-open/dropdown:rotate-180"
-                      aria-hidden="true"
-                    />
-                  </summary>
-                  <div
-                    className={cn(
-                      "nav-popover absolute top-full left-0 z-50 grid min-w-56 origin-top-left translate-y-1 gap-3 rounded-lg border border-border/70 bg-popover p-1.5 text-popover-foreground shadow-lg",
-                      link.columns.length === 2 && "w-[31rem] grid-cols-2",
-                      // Wide menus start left of their trigger so they
-                      // stay inside a 1024px window.
-                      link.columns.length === 3 &&
-                        "w-max origin-[25%_0] -translate-x-1/4 grid-cols-[minmax(13rem,max-content)_minmax(13rem,max-content)_minmax(13rem,max-content)] gap-x-8 p-4",
-                      link.columns.length === 4 &&
-                        // Four columns fold to two by two below xl, so the menu fits a 1024px window.
-                        "w-max origin-[25%_0] -translate-x-1/4 grid-cols-[repeat(2,minmax(13rem,max-content))] gap-x-8 p-4 xl:grid-cols-[repeat(4,minmax(13rem,max-content))]"
-                    )}
-                  >
-                    {link.columns.map((column, columnIndex) => (
-                      <div
-                        key={`${column.title || "column"}-${columnIndex}`}
-                        className={cn(
-                          "min-w-0",
-                          column.highlighted && "rounded-lg bg-muted/45 p-2"
-                        )}
-                      >
-                        <p
+        <NavigationMenu className="hidden lg:flex">
+          <NavigationMenuList>
+            {navLinks(locale).map((link) => (
+              <NavigationMenuItem key={link.label}>
+                {link.type === "group" ? (
+                  <>
+                    <NavigationMenuTrigger>{link.label}</NavigationMenuTrigger>
+                    {/* Kept in the page while closed, so the links are in the built HTML. */}
+                    <NavigationMenuContent
+                      keepMounted
+                      className={cn(
+                        "grid min-w-56 gap-3 p-1.5",
+                        link.columns.length === 2 && "w-[31rem] grid-cols-2",
+                        link.columns.length === 3 &&
+                          "grid-cols-[minmax(13rem,max-content)_minmax(13rem,max-content)_minmax(13rem,max-content)] gap-x-8 p-4",
+                        link.columns.length === 4 &&
+                          // Four columns fold to two by two below xl, so the menu fits a 1024px window.
+                          "grid-cols-[repeat(2,minmax(13rem,max-content))] gap-x-8 p-4 xl:grid-cols-[repeat(4,minmax(13rem,max-content))]"
+                      )}
+                    >
+                      {link.columns.map((column, columnIndex) => (
+                        <div
+                          key={`${column.title || "column"}-${columnIndex}`}
                           className={cn(
-                            "px-3 pt-2 pb-1 text-sm text-muted-foreground",
-                            !column.title && "invisible"
+                            "min-w-0",
+                            column.highlighted && "rounded-lg bg-muted/45 p-2"
                           )}
                         >
-                          {column.title || solutionLabelMap[locale].trades}
-                        </p>
-                        {column.links.map((resourceLink) => {
-                          const LinkIcon = resourceLink.icon
+                          <p
+                            className={cn(
+                              "px-3 pt-2 pb-1 text-sm text-muted-foreground",
+                              !column.title && "invisible"
+                            )}
+                          >
+                            {column.title || solutionLabelMap[locale].trades}
+                          </p>
+                          {column.links.map((resourceLink) => {
+                            const LinkIcon = resourceLink.icon
 
-                          return (
-                            <a
-                              key={resourceLink.label}
-                              href={localizeHref(locale, resourceLink.href)}
-                              target={
-                                resourceLink.external ? "_blank" : undefined
-                              }
-                              rel={
-                                resourceLink.external
-                                  ? "noopener noreferrer"
-                                  : undefined
-                              }
-                              data-ph-capture-attribute-section="navbar"
-                              data-ph-capture-attribute-action="navigate"
-                              data-ph-capture-attribute-destination={
-                                resourceLink.href
-                              }
-                              data-ph-capture-attribute-label={
-                                resourceLink.label
-                              }
-                              className="group/link flex min-w-0 items-center justify-between gap-4 rounded-md px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground focus-visible:outline-none"
-                            >
-                              <span className="flex min-w-0 items-start gap-2.5">
-                                {LinkIcon && (
-                                  <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground transition-colors group-hover/link:text-foreground">
-                                    <LinkIcon
-                                      className="size-3.5"
-                                      aria-hidden="true"
-                                      strokeWidth={2}
-                                    />
-                                  </span>
-                                )}
-                                <span className="min-w-0">
-                                  {resourceLink.label}
-                                  {resourceLink.description && (
-                                    <span className="mt-0.5 block text-[0.8125rem] leading-snug font-normal text-muted-foreground">
-                                      {resourceLink.description}
+                            return (
+                              <NavigationMenuLink
+                                key={resourceLink.label}
+                                href={localizeHref(locale, resourceLink.href)}
+                                target={
+                                  resourceLink.external ? "_blank" : undefined
+                                }
+                                rel={
+                                  resourceLink.external
+                                    ? "noopener noreferrer"
+                                    : undefined
+                                }
+                                closeOnClick
+                                data-ph-capture-attribute-section="navbar"
+                                data-ph-capture-attribute-action="navigate"
+                                data-ph-capture-attribute-destination={
+                                  resourceLink.href
+                                }
+                                data-ph-capture-attribute-label={
+                                  resourceLink.label
+                                }
+                                className="group/link min-w-0 justify-between gap-4"
+                              >
+                                <span className="flex min-w-0 items-start gap-2.5">
+                                  {LinkIcon && (
+                                    <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground transition-colors group-hover/link:text-foreground">
+                                      <LinkIcon
+                                        className="size-3.5"
+                                        aria-hidden="true"
+                                        strokeWidth={2}
+                                      />
                                     </span>
                                   )}
+                                  <span className="min-w-0">
+                                    {resourceLink.label}
+                                    {resourceLink.description && (
+                                      <span className="mt-0.5 block text-[0.8125rem] leading-snug font-normal text-muted-foreground">
+                                        {resourceLink.description}
+                                      </span>
+                                    )}
+                                  </span>
                                 </span>
-                              </span>
-                              {resourceLink.external && (
-                                <ExternalLink
-                                  className="size-3.5 shrink-0"
-                                  aria-hidden="true"
-                                />
-                              )}
-                            </a>
-                          )
-                        })}
-                      </div>
-                    ))}
-                    {link.footer && (
-                      <a
-                        href={localizeHref(locale, link.footer.href)}
-                        data-ph-capture-attribute-section="navbar"
-                        data-ph-capture-attribute-action="navigate"
-                        data-ph-capture-attribute-destination={link.footer.href}
-                        data-ph-capture-attribute-label={link.footer.label}
-                        className="col-span-full flex items-center gap-1.5 border-t border-border/70 px-3 pt-4 pb-1 text-sm font-medium text-foreground hover:underline focus-visible:underline focus-visible:outline-none"
-                      >
-                        {link.footer.label}
-                        <ArrowRight className="size-3.5" aria-hidden="true" />
-                      </a>
-                    )}
-                  </div>
-                </details>
-              ) : (
-                <a
-                  href={localizeHref(locale, link.href)}
-                  data-ph-capture-attribute-section="navbar"
-                  data-ph-capture-attribute-action="navigate"
-                  data-ph-capture-attribute-destination={link.href}
-                  data-ph-capture-attribute-label={link.label}
-                  className="block rounded-full px-3 py-2 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                >
-                  {link.label}
-                </a>
-              )}
-            </div>
-          ))}
-        </nav>
+                                {resourceLink.external && (
+                                  <ExternalLink
+                                    className="size-3.5 shrink-0"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                              </NavigationMenuLink>
+                            )
+                          })}
+                        </div>
+                      ))}
+                      {link.footer && (
+                        <>
+                          <Separator className="col-span-full" />
+                          <NavigationMenuLink
+                            href={localizeHref(locale, link.footer.href)}
+                            closeOnClick
+                            data-ph-capture-attribute-section="navbar"
+                            data-ph-capture-attribute-action="navigate"
+                            data-ph-capture-attribute-destination={link.footer.href}
+                            data-ph-capture-attribute-label={link.footer.label}
+                            className="col-span-full gap-1.5 font-medium"
+                          >
+                            {link.footer.label}
+                            <ArrowRight className="size-3.5" aria-hidden="true" />
+                          </NavigationMenuLink>
+                        </>
+                      )}
+                    </NavigationMenuContent>
+                  </>
+                ) : (
+                  <NavigationMenuLink
+                    href={localizeHref(locale, link.href)}
+                    data-ph-capture-attribute-section="navbar"
+                    data-ph-capture-attribute-action="navigate"
+                    data-ph-capture-attribute-destination={link.href}
+                    data-ph-capture-attribute-label={link.label}
+                    className={navigationMenuTriggerStyle()}
+                  >
+                    {link.label}
+                  </NavigationMenuLink>
+                )}
+              </NavigationMenuItem>
+            ))}
+          </NavigationMenuList>
+        </NavigationMenu>
 
         {/* Desktop CTAs */}
         <div className="hidden justify-self-end lg:block">
