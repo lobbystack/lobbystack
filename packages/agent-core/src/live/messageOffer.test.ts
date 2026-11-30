@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { composeLiveAnswer, liveAnswer, MESSAGE_ALREADY_OFFERED, withMessageOfferNote, type LiveAnswer } from "./messageOffer";
+import { composeLiveAnswer, liveAnswer, MESSAGE_ALREADY_OFFERED, readLiveReply, withMessageOfferNote, type LiveAnswer } from "./messageOffer";
 
 const unanswered = (fields: Partial<LiveAnswer> = {}): LiveAnswer => ({
   answer: "The clinic doesn't list allergy testing.",
@@ -53,7 +53,47 @@ describe("liveAnswer", () => {
     expect(liveAnswer(unanswered())).toEqual(unanswered());
     expect(liveAnswer("We're open until 5.")).toBeUndefined();
     expect(liveAnswer(undefined)).toBeUndefined();
-    expect(liveAnswer({ ...unanswered(), answer: " " })).toBeUndefined();
+    expect(liveAnswer({ answer: "We're open until 5." })).toBeUndefined();
+  });
+
+  // A blank answer was taken for no answer, and GPT-Live heard the raw JSON instead.
+  it("reads an answer whose only content is the next step", () => {
+    expect(liveAnswer(unanswered({ answer: " " }))).toEqual(unanswered({ answer: " " }));
+  });
+});
+
+describe("composeLiveAnswer with a blank answer", () => {
+  it("speaks the next step alone", () => {
+    expect(composeLiveAnswer(unanswered({ answer: "", nextStep: "What would you like the team to know?", callerAskedForTeam: true }), true)).toEqual({ text: "What would you like the team to know?", messageOffered: true });
+  });
+
+  it("still drops a repeated offer, and leaves nothing to say", () => {
+    expect(composeLiveAnswer(unanswered({ answer: " " }), true)).toEqual({ text: "", messageOffered: true });
+  });
+});
+
+describe("readLiveReply", () => {
+  const json = JSON.stringify(unanswered());
+
+  it("prefers the structured output", () => {
+    expect(readLiveReply(unanswered(), "ignored")).toEqual(unanswered());
+  });
+
+  // The SDK leaves the output out when the loop stopped on a step that called a tool.
+  it("reads the answer from JSON text when the SDK gave no output", () => {
+    expect(readLiveReply(undefined, json)).toEqual(unanswered());
+    expect(readLiveReply(undefined, `\`\`\`json\n${json}\n\`\`\``)).toEqual(unanswered());
+  });
+
+  it("never returns JSON that isn't an answer", () => {
+    expect(readLiveReply(undefined, '{"answer": "We\'re open until 5."}')).toBeUndefined();
+    expect(readLiveReply(undefined, '{"answer": "We\'re open')).toBeUndefined();
+    expect(readLiveReply(undefined, "```json\n{}")).toBeUndefined();
+  });
+
+  it("returns plain sentences as they are, and nothing for blank text", () => {
+    expect(readLiveReply("We're open until 5.", " We're open until 5. ")).toBe("We're open until 5.");
+    expect(readLiveReply(undefined, "  ")).toBeUndefined();
   });
 });
 

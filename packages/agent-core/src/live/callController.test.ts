@@ -287,14 +287,13 @@ describe("LiveCallController delegation", () => {
   // A caller who declined a message heard the offer again after each question
   // the agent couldn't answer. The agent's fields, not its words, decide.
   describe("message offers", () => {
-    const structured = (fields: Partial<LiveAnswer>) => ({
-      text: "{}",
-      output: { answer: "The clinic doesn't have that information.", nextStep: "Would you like me to take a message for the team?", nextStepOffersMessage: true, callerDeclinedMessage: false, callerAskedForTeam: false, ...fields },
-      steps: [{ toolCalls: [], toolResults: [] }],
-    });
+    const fields = (overrides: Partial<LiveAnswer>): LiveAnswer => ({ answer: "The clinic doesn't have that information.", nextStep: "Would you like me to take a message for the team?", nextStepOffersMessage: true, callerDeclinedMessage: false, callerAskedForTeam: false, ...overrides });
+    const structured = (overrides: Partial<LiveAnswer>) => ({ text: JSON.stringify(fields(overrides)), output: fields(overrides) as unknown, steps: [{ toolCalls: [], toolResults: [] }] as unknown[] });
+    // The SDK has no output when the loop stopped on a step that called a tool; reading it throws.
+    const withoutOutput = (reply: { text: string; steps: unknown[] }) => ({ ...reply, get output(): unknown { throw new Error("No output generated."); } });
     const answers = (socket: FakeSocket) => sentOfType(socket, "session.commentary.append").map((event) => event.content);
 
-    async function run(replies: Array<ReturnType<typeof structured>>) {
+    async function run(replies: Array<{ text: string; output: unknown; steps: unknown[] }>) {
       let index = 0;
       const { socket } = setup({ generate: async () => replies[index++]! });
       for (const [position] of replies.entries()) {
@@ -335,6 +334,37 @@ describe("LiveCallController delegation", () => {
       delegate(socket, "item_2", "Do you take Blue Cross?", 5_000);
       await vi.waitFor(() => expect(answers(socket)).toHaveLength(2));
       expect(answers(socket)[1]).toBe(`The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`);
+    });
+
+    // A blank answer fell back to the reply's raw text, the JSON, and GPT-Live read it out unguarded.
+    it("speaks the next step of a blank answer, and still drops a repeated offer", async () => {
+      const spoken = await run([structured({ answer: "" }), structured({ answer: " ", nextStep: "Can I pass this on to the team?" })]);
+      expect(spoken[0]).toBe("Would you like me to take a message for the team?");
+      expect(spoken[1]).toBe(`The backend couldn't complete this request. ${MESSAGE_ALREADY_OFFERED}`);
+    });
+
+    it("speaks the next step of a blank answer when the caller asks to leave a message", async () => {
+      const spoken = await run([structured({}), structured({ answer: "", nextStep: "What would you like the team to know?", callerDeclinedMessage: true, callerAskedForTeam: true })]);
+      expect(spoken[1]).toBe("What would you like the team to know?");
+    });
+
+    it("never hands GPT-Live the JSON of an answer with nothing to say", async () => {
+      const { socket, delegations } = setup({ generate: async () => structured({ answer: "", nextStep: "" }) });
+      delegate(socket, "item_1", "Hello?", 1_000);
+      await vi.waitFor(() => expect(delegations).toHaveLength(1));
+      expect(delegations[0]).toMatchObject({ failed: true, answer: "The backend couldn't complete this request." });
+    });
+
+    it("reads the answer from the JSON text when the SDK has no output, and keeps the guard", async () => {
+      const spoken = await run([structured({}), withoutOutput(structured({ answer: "The clinic doesn't list insurers.", callerDeclinedMessage: true }))]);
+      expect(spoken[1]).toBe(`The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`);
+    });
+
+    it("answers with the failure, not the text, when the SDK has no output and the text is JSON of something else", async () => {
+      const { socket, delegations } = setup({ generate: async () => withoutOutput({ text: '{"answer": "We\'re open until 5."}', steps: [{ toolCalls: [], toolResults: [] }] }) });
+      delegate(socket, "item_1", "Are you open today?", 1_000);
+      await vi.waitFor(() => expect(delegations).toHaveLength(1));
+      expect(delegations[0]).toMatchObject({ failed: true, answer: "The backend couldn't complete this request." });
     });
   });
 

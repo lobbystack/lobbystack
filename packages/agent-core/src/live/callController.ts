@@ -12,7 +12,7 @@ import { callerLanguage } from "./callerLanguage";
 import { CALL_ENDING, directAnswerIsUnanswered, directToolAnswer, fitToAppend, type DirectAnswerStep } from "./directAnswer";
 import { greetingCommand } from "./greeting";
 import { LiveLatencyTracker, type LiveCallLatency } from "./latency";
-import { composeLiveAnswer, liveAnswer, withMessageOfferNote } from "./messageOffer";
+import { composeLiveAnswer, readLiveReply, withMessageOfferNote, type LiveReply } from "./messageOffer";
 
 type Turn = { role: "caller" | "agent"; text: string; endMs: number };
 
@@ -370,12 +370,12 @@ function structuredOutput(result: { output: unknown }): unknown {
   }
 }
 
-// The text of a reply that wasn't the structured answer, when it's plain
-// sentences rather than broken JSON.
-function unstructuredReply(error: unknown): string | undefined {
+// A reply the SDK couldn't read as the structured answer: plain sentences, or
+// the answer's JSON in a form the SDK didn't parse, such as in a code fence.
+// Broken JSON reads as no reply.
+function unstructuredReply(error: unknown): LiveReply {
   if (!NoObjectGeneratedError.isInstance(error) || typeof error.text !== "string") return undefined;
-  const text = error.text.trim();
-  return text && !text.startsWith("{") ? text : undefined;
+  return readLiveReply(undefined, error.text);
 }
 
 function endsCall(steps: StepLike[]): boolean {
@@ -1281,6 +1281,18 @@ export class LiveCallController {
     this.send({ type: "session.thinking.append", delegation_id: delegationId, content: fitToAppend(content), event_id: `progress_${delegationId}_${steps.length}` }, { kind: "update", delegationId });
   }
 
+  /**
+   * What GPT-Live hears for the agent's reply, and whether a message has been
+   * offered once it does. The text is empty when nothing can be spoken. Once
+   * the agent ended the call, only the answer matters.
+   */
+  private replyText(reply: LiveReply, ended: boolean, messageOffered: boolean): { text: string; messageOffered: boolean } {
+    if (reply === undefined) return { text: "", messageOffered };
+    if (typeof reply === "string") return { text: ended ? reply : withMessageOfferNote(reply, this.messageOffered), messageOffered };
+    if (ended) return { text: reply.answer.trim(), messageOffered };
+    return composeLiveAnswer(reply, messageOffered);
+  }
+
   private async handleDelegation(event: DelegationCreatedEvent): Promise<void> {
     const delegationId = event.delegation.id;
     const revision = ++this.latestRevision;
@@ -1354,19 +1366,11 @@ export class LiveCallController {
         const lastStep = result.steps.at(-1) as unknown as StepLike | undefined;
         const direct = directToolAnswer(lastStep);
         directAnswer = direct !== undefined;
-        const structured = direct === undefined ? liveAnswer(structuredOutput(result)) : undefined;
         if (tookMessage(result.steps as unknown as StepLike[])) messageOffered = true;
         let text: string;
-        if (structured && ended) {
-          text = structured.answer.trim();
-        } else if (structured) {
-          ({ text, messageOffered } = composeLiveAnswer(structured, messageOffered));
-        } else {
-          text = direct ?? result.text.trim();
-          if (text && !ended) text = withMessageOfferNote(text, this.messageOffered);
-          // GPT-Live offers a message after an answer that says the business doesn't know.
-          if (direct !== undefined && directAnswerIsUnanswered(lastStep)) messageOffered = true;
-        }
+        ({ text, messageOffered } = this.replyText(direct ?? readLiveReply(structuredOutput(result), result.text), ended, messageOffered));
+        // GPT-Live offers a message after an answer that says the business doesn't know.
+        if (direct !== undefined && directAnswerIsUnanswered(lastStep)) messageOffered = true;
         if (text) answer = fitToAppend(text);
         else failed = true;
       } catch (error) {
@@ -1376,12 +1380,13 @@ export class LiveCallController {
         this.rememberResults(steps);
         if (this.abort.signal.aborted) return;
         if (tookMessage(steps)) messageOffered = true;
-        // A model that wrote plain sentences instead of the structured answer
-        // still answered; GPT-Live can speak them.
-        const plain = unstructuredReply(error);
-        if (plain && !ended) {
+        // A model that wrote plain sentences, or JSON the SDK couldn't read,
+        // instead of the structured answer still answered.
+        const unread = ended ? { text: "", messageOffered } : this.replyText(unstructuredReply(error), false, messageOffered);
+        if (unread.text) {
           failed = false;
-          answer = fitToAppend(withMessageOfferNote(plain, this.messageOffered));
+          answer = fitToAppend(unread.text);
+          messageOffered = unread.messageOffered;
           tools = steps.flatMap((step) => step.toolCalls.map((call) => call.toolName));
           modelSteps = steps.length;
           console.warn(`[live] ${this.options.sessionId} delegation ${delegationId} answered without the structured fields`);

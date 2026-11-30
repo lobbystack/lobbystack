@@ -25,22 +25,62 @@ export const MESSAGE_ALREADY_OFFERED = "A message was already offered on this ca
 /** The structured answer, or undefined when the agent returned none, such as for a direct tool answer. */
 export function liveAnswer(output: unknown): LiveAnswer | undefined {
   const parsed = LIVE_ANSWER_SCHEMA.safeParse(output);
-  return parsed.success && parsed.data.answer.trim() ? parsed.data : undefined;
+  return parsed.success ? parsed.data : undefined;
+}
+
+/** What the agent replied: a structured answer, plain sentences, or nothing GPT-Live can speak. */
+export type LiveReply = LiveAnswer | string | undefined;
+
+/**
+ * Reads the agent's reply from the SDK's structured output or, when there is
+ * none, from its text. The SDK leaves the output out when the loop stopped on
+ * a step that also called a tool, and the text is then the answer as JSON. JSON
+ * that isn't a live answer is never returned, so GPT-Live never reads it out.
+ */
+export function readLiveReply(output: unknown, text: string): LiveReply {
+  const structured = liveAnswer(output);
+  if (structured) return structured;
+  const trimmed = text.trim();
+  if (!trimmed) return undefined;
+  if (!looksLikeJson(trimmed)) return trimmed;
+  return liveAnswer(parseJson(jsonBody(trimmed)));
+}
+
+function looksLikeJson(text: string): boolean {
+  return text.startsWith("{") || text.startsWith("```");
+}
+
+// The JSON inside a Markdown code fence, or the text as it is.
+function jsonBody(text: string): string {
+  if (!text.startsWith("```")) return text;
+  const start = text.indexOf("\n");
+  const end = text.lastIndexOf("```");
+  return start !== -1 && end > start ? text.slice(start + 1, end) : "";
+}
+
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
 }
 
 /**
  * What GPT-Live hears for a structured answer, and whether a message has been
  * offered on the call once it has. A message offer is kept only when none was
  * made or declined yet, or when the caller asked to leave a message or to
- * reach the team.
+ * reach the team. The text is empty when nothing is left to say, such as a
+ * blank answer whose next step was a repeated offer.
  */
 export function composeLiveAnswer(reply: LiveAnswer, messageOffered: boolean): { text: string; messageOffered: boolean } {
   const offered = messageOffered || reply.callerDeclinedMessage;
   const nextStep = reply.nextStep.trim();
   const keepNextStep = nextStep !== "" && (!reply.nextStepOffersMessage || !offered || reply.callerAskedForTeam);
   const offersNow = keepNextStep && reply.nextStepOffersMessage;
-  const note = offered && !offersNow && !reply.callerAskedForTeam ? MESSAGE_ALREADY_OFFERED : "";
-  return { text: [reply.answer.trim(), keepNextStep ? nextStep : "", note].filter(Boolean).join(" "), messageOffered: offered || offersNow };
+  const said = [reply.answer.trim(), keepNextStep ? nextStep : ""].filter(Boolean);
+  const note = said.length && offered && !offersNow && !reply.callerAskedForTeam ? MESSAGE_ALREADY_OFFERED : "";
+  return { text: [...said, note].filter(Boolean).join(" "), messageOffered: offered || offersNow };
 }
 
 /** A plain answer, such as one read from a tool result, with the note once a message was offered. */
