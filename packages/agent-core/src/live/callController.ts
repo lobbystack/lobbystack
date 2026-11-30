@@ -1320,6 +1320,8 @@ export class LiveCallController {
       let ended = false;
       // Whether a message has been offered on the call once GPT-Live hears this answer.
       let messageOffered = this.messageOffered;
+      // A saved message counts even when GPT-Live never hears this answer.
+      let savedMessage = false;
       let usage: LanguageModelUsage | undefined;
       const stepMs: number[] = [];
       const steps: StepLike[] = [];
@@ -1366,7 +1368,7 @@ export class LiveCallController {
         const lastStep = result.steps.at(-1) as unknown as StepLike | undefined;
         const direct = directToolAnswer(lastStep);
         directAnswer = direct !== undefined;
-        if (tookMessage(result.steps as unknown as StepLike[])) messageOffered = true;
+        if (tookMessage(result.steps as unknown as StepLike[])) savedMessage = messageOffered = true;
         let text: string;
         ({ text, messageOffered } = this.replyText(direct ?? readLiveReply(structuredOutput(result), result.text), ended, messageOffered));
         // GPT-Live offers a message after an answer that says the business doesn't know.
@@ -1379,7 +1381,7 @@ export class LiveCallController {
         // A step before the failure may have booked or saved something, so the next request must know.
         this.rememberResults(steps);
         if (this.abort.signal.aborted) return;
-        if (tookMessage(steps)) messageOffered = true;
+        if (tookMessage(steps)) savedMessage = messageOffered = true;
         // A model that wrote plain sentences, or JSON the SDK couldn't read,
         // instead of the structured answer still answered.
         const unread = ended ? { text: "", messageOffered } : this.replyText(unstructuredReply(error), false, messageOffered);
@@ -1406,6 +1408,7 @@ export class LiveCallController {
       // the outdated one. GPT-Live keeps it as background facts, and the newer
       // request's backend sees it.
       const superseded = revision < this.latestRevision;
+      if (savedMessage) this.messageOffered = true;
       if (superseded) {
         if (!failed && !ended) this.unheardResults.push(answer);
         this.send({ type: "session.thinking.append", delegation_id: delegationId, content: fitToAppend(`The caller made a newer request before this one finished, so this result is background only: ${answer}`), event_id: `answer_${delegationId}` }, { kind: "update", delegationId });

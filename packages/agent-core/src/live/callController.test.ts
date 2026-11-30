@@ -1,6 +1,7 @@
 import { EventEmitter } from "node:events";
 
 import { countKnowledgeTokens } from "@lobbystack/domain";
+import { NoObjectGeneratedError } from "ai";
 import type { SidebandWSClientOptions } from "openai/resources/live/sideband/ws";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -293,9 +294,9 @@ describe("LiveCallController delegation", () => {
     const withoutOutput = (reply: { text: string; steps: unknown[] }) => ({ ...reply, get output(): unknown { throw new Error("No output generated."); } });
     const answers = (socket: FakeSocket) => sentOfType(socket, "session.commentary.append").map((event) => event.content);
 
-    async function run(replies: Array<{ text: string; output: unknown; steps: unknown[] }>) {
+    async function run(replies: Array<{ text: string; output: unknown; steps: unknown[] } | Error>) {
       let index = 0;
-      const { socket } = setup({ generate: async () => replies[index++]! });
+      const { socket } = setup({ generate: async () => { const next = replies[index++]!; if (next instanceof Error) throw next; return next; } });
       for (const [position] of replies.entries()) {
         delegate(socket, `item_${position + 1}`, `Question ${position + 1}?`, 1_000 + position * 4_000);
         await vi.waitFor(() => expect(answers(socket)).toHaveLength(position + 1));
@@ -356,6 +357,106 @@ describe("LiveCallController delegation", () => {
         `The message is saved for the team: "Asks whether the clinic does allergy testing". The team will follow up. ${MESSAGE_ALREADY_OFFERED}`,
         `The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`,
       ]);
+    });
+
+    describe("counts as the one offer", () => {
+      // A direct tool answer, as the agent returns it when the loop stops on that tool.
+      const toolAnswer = (toolName: string, output: Record<string, unknown>, input: Record<string, unknown> = {}) => ({ text: "", output: undefined, steps: [{ toolCalls: [{ toolCallId: "c1", toolName }], toolResults: [{ toolCallId: "c1", toolName, input, output }] }] });
+      const offerAgain = structured({ answer: "The clinic doesn't list insurers." });
+      const dropped = `The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`;
+
+      it("a message takeMessage saved", async () => {
+        const spoken = await run([toolAnswer("takeMessage", { ok: true }, { message: "Call back about billing" }), offerAgain]);
+        expect(spoken).toEqual(['The message is saved for the team: "Call back about billing". The team will follow up.', dropped]);
+      });
+
+      it("not a message takeMessage failed to save", async () => {
+        const spoken = await run([{ text: "I couldn't save that just now.", output: "I couldn't save that just now.", steps: [{ toolCalls: [{ toolCallId: "c1", toolName: "takeMessage" }], toolResults: [{ toolCallId: "c1", toolName: "takeMessage", input: {}, output: { ok: false } }] }, { toolCalls: [], toolResults: [] }] }, offerAgain]);
+        expect(spoken[1]).toBe("The clinic doesn't list insurers. Would you like me to take a message for the team?");
+      });
+
+      // GPT-Live offers a message itself after each of these.
+      it("the offer GPT-Live makes when the opening hours aren't set", async () => {
+        const spoken = await run([toolAnswer("getBusinessHours", { configured: false }), offerAgain]);
+        expect(spoken).toEqual(["The business hasn't set its opening hours.", dropped]);
+      });
+
+      it("the offer GPT-Live makes when no services are listed", async () => {
+        const spoken = await run([toolAnswer("getBusinessServices", { services: [] }), offerAgain]);
+        expect(spoken).toEqual(["The business hasn't listed its services.", dropped]);
+      });
+
+      it("not an answer GPT-Live can give as it is", async () => {
+        const spoken = await run([toolAnswer("getBusinessHours", { configured: true, timezone: "America/Toronto", now: "Friday 10:00", openNow: true, weekly: ["Friday: 9:00 to 17:00"] }), offerAgain]);
+        expect(spoken[1]).toBe("The clinic doesn't list insurers. Would you like me to take a message for the team?");
+      });
+
+      it("the offer GPT-Live makes after a failed request", async () => {
+        vi.spyOn(console, "error").mockImplementation(() => undefined);
+        const spoken = await run([new Error("The model call failed."), offerAgain]);
+        expect(spoken).toEqual(["The backend couldn't complete this request.", dropped]);
+      });
+
+      it("the offer GPT-Live makes after a failed transfer", async () => {
+        fakeTimers();
+        vi.spyOn(console, "error").mockImplementation(() => undefined);
+        const { socket, controller, transfers } = setup({ refer: vi.fn().mockRejectedValue(new Error("Transfer not allowed")), generate: async () => offerAgain });
+        controller.transferAfterAnnouncement("tel:+14165550199");
+        await vi.advanceTimersByTimeAsync(4_400);
+        expect(transfers).toEqual(["referring", "failed"]);
+        delegate(socket, "item_1", "Do you take Blue Cross?", 6_000);
+        await vi.advanceTimersByTimeAsync(1_000);
+        expect(answers(socket)).toEqual([dropped]);
+      });
+    });
+
+    // The model wrote something the SDK couldn't read as the structured answer.
+    describe("a reply that isn't the structured answer", () => {
+      const unreadable = (text: string) => new NoObjectGeneratedError({ message: "No object generated: could not parse the response.", text, response: { id: "r1", timestamp: new Date(0), modelId: "test" }, usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 } as never, finishReason: "stop" });
+
+      it("is spoken when it's plain sentences, with the note once a message was offered", async () => {
+        vi.spyOn(console, "warn").mockImplementation(() => undefined);
+        const spoken = await run([structured({}), unreadable("We're open until 5 on Friday.")]);
+        expect(spoken[1]).toBe(`We're open until 5 on Friday. ${MESSAGE_ALREADY_OFFERED}`);
+      });
+
+      it("is read as the answer when it's the answer's JSON in a code fence, and keeps the guard", async () => {
+        vi.spyOn(console, "warn").mockImplementation(() => undefined);
+        const spoken = await run([structured({}), unreadable(`\`\`\`json\n${JSON.stringify(fields({ answer: "The clinic doesn't list insurers." }))}\n\`\`\``)]);
+        expect(spoken[1]).toBe(`The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`);
+      });
+
+      it("answers with the failure when it's broken JSON", async () => {
+        vi.spyOn(console, "error").mockImplementation(() => undefined);
+        const spoken = await run([unreadable('{"answer": "The clinic')]);
+        expect(spoken).toEqual(["The backend couldn't complete this request."]);
+      });
+    });
+
+    // GPT-Live keeps a superseded result as background and doesn't say it.
+    describe("a superseded request", () => {
+      async function supersede(first: { text: string; output: unknown; steps: unknown[] }) {
+        let finishFirst!: () => void;
+        const firstDone = new Promise<void>((resolve) => { finishFirst = resolve; });
+        let calls = 0;
+        const { socket, delegations } = setup({ generate: async () => { calls += 1; if (calls === 1) { await firstDone; return first; } return structured({ answer: "The clinic doesn't list insurers." }); } });
+        delegate(socket, "item_1", "Do you do allergy testing?", 1_000);
+        await vi.waitFor(() => expect(calls).toBe(1));
+        delegate(socket, "item_2", "Actually, do you take Blue Cross?", 3_000);
+        finishFirst();
+        await vi.waitFor(() => expect(delegations).toHaveLength(2));
+        expect(delegations.map((timing) => timing.superseded)).toEqual([true, false]);
+        return answers(socket);
+      }
+
+      it("makes no offer the caller heard, so the next answer can make one", async () => {
+        expect(await supersede(structured({}))).toEqual(["The clinic doesn't list insurers. Would you like me to take a message for the team?"]);
+      });
+
+      it("still counts a message it saved", async () => {
+        const saved = { text: "", output: undefined, steps: [{ toolCalls: [{ toolCallId: "c1", toolName: "takeMessage" }], toolResults: [{ toolCallId: "c1", toolName: "takeMessage", input: {}, output: { ok: true } }] }] };
+        expect(await supersede(saved)).toEqual([`The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`]);
+      });
     });
 
     // A blank answer fell back to the reply's raw text, the JSON, and GPT-Live read it out unguarded.
