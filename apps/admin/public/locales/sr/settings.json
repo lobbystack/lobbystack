@@ -1272,7 +1272,7 @@
     "revoke": {
       "action": "Prekini vezu",
       "title": "Prekinuti vezu sa aplikacijom {{name}}?",
-      "description": "{{name}} odmah gubi pristup ovom radnom prostoru. Da biste je ponovo koristili, povežite je i ponovo odobrite pristup.",
+      "description": "{{name}} odmah gubi pristup ovom radnom prostoru.",
       "confirm": "Prekini vezu",
       "cancel": "Otkaži",
       "done": "Veza sa aplikacijom je prekinuta",

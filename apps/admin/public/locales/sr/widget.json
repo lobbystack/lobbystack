@@ -55,7 +55,7 @@
     "originsHint": "Navedite svaku adresu na kojoj čet treba da se pojavi, počevši sa https://. Odvojite ih zarezima.",
     "pickColor": "Izaberite boju",
     "copySnippet": "Kopiraj kod",
-    "createdDescription": "Nalepite ovaj kod pre oznake </body> na svom sajtu. Možete ga ponovo kopirati sa kartice vidžeta.",
+    "createdDescription": "Nalepite ovaj kod pre oznake </body> na sajtu.",
     "revokeTitle": "Ukloniti {{name}}?",
     "revokeDescription": "Čet nestaje sa svih sajtova koji koriste ovaj vidžet. Ovo ne može da se poništi.",
     "sections": {

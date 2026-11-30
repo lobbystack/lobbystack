@@ -1264,7 +1264,7 @@
     "revoke": {
       "action": "Disconnect",
       "title": "Disconnect {{name}}?",
-      "description": "{{name}} loses access to this workspace right away. To use it again, connect it and approve access again.",
+      "description": "{{name}} loses access to this workspace right away.",
       "confirm": "Disconnect",
       "cancel": "Cancel",
       "done": "App disconnected",
