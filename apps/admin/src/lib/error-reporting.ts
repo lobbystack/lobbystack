@@ -18,7 +18,11 @@ function databaseCause(error: Error): Record<string, string> | undefined {
   return Object.keys(fields).length ? fields : undefined;
 }
 
-export async function reportServerError(error: unknown, context: { operation: string; route?: string; method?: string; digest?: string; errorId?: string }): Promise<void> {
+// Extra fields must be safe to store as they are: ids, event types and reason
+// codes, never customer names, emails or message text.
+export type ServerErrorContext = { operation: string; route?: string; method?: string; digest?: string; errorId?: string } & Record<string, string | undefined>;
+
+export async function reportServerError(error: unknown, context: ServerErrorContext): Promise<void> {
   if (error && typeof error === "object") {
     if (reported.has(error)) return;
     reported.add(error);

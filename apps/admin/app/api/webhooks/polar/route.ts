@@ -6,7 +6,9 @@ import { businesses, enqueueOutbox, providerEvents, withBusinessTransaction, wit
 import { recordPartnerPolarEvent } from "@lobbystack/domain";
 import type { SelfHostedSupportProduct } from "@lobbystack/shared";
 import { verifyPolarWebhookSignature } from "@lobbystack/providers";
+import { runAfterResponse } from "@/lib/after-response";
 import { getAppDatabase, getDispatcherDatabase, getWorkerDatabase } from "@/lib/api-helpers";
+import { reportServerError } from "@/lib/error-reporting";
 import { normalizePolarEvent } from "@/lib/polar-event";
 
 export const runtime = "nodejs";
@@ -26,13 +28,26 @@ function validSignature(body: string, headers: Headers): boolean {
   }, secret);
 }
 
+const ROUTE = "/api/webhooks/polar";
+
+type UnresolvedReason = "legacy_reference" | "no_reference" | "unknown_business" | "unknown_partner";
+
+/** A Polar webhook the route answered 200 without applying, so Polar won't send it again. */
+class PolarWebhookUnresolvedError extends Error {
+  constructor(readonly reason: UnresolvedReason) {
+    super(`Polar webhook ignored: ${reason}`);
+    this.name = "PolarWebhookUnresolvedError";
+  }
+}
+
 // A webhook we cannot attribute to a business or a partner is dropped with a
-// 200, which is correct for Polar but leaves no trace of a subscription that
-// never applied. This log line is the only signal that a billing event went
-// missing. It is not a product event: product_events rows need a business,
-// and this has none.
+// 200, which is correct for Polar but means it never retries, so the
+// subscription never applies. It is not a product event: product_events rows
+// need a business, and this has none. It goes to Error Tracking instead, one
+// issue per reason, with only Polar's ids so the delivery can be found and
+// replayed. The log line keeps the reference for whoever reads the logs.
 function recordUnresolvedWebhook(
-  input: { eventType: string; reason: "no_reference" | "unknown_business" | "unknown_partner"; reference?: string },
+  input: { eventType: string; reason: UnresolvedReason; reference?: string; providerEventId: string; subscriptionId?: unknown },
 ): void {
   console.error(JSON.stringify({
     event: "ops.billing.webhook_unresolved",
@@ -41,6 +56,17 @@ function recordUnresolvedWebhook(
     reason: input.reason,
     ...(input.reference ? { [input.reason === "unknown_partner" ? "partnerReference" : "businessReference"]: input.reference } : {}),
   }));
+  const context = {
+    operation: "polar_webhook.unresolved",
+    route: ROUTE,
+    method: "POST",
+    provider: "polar",
+    eventType: input.eventType,
+    reason: input.reason,
+    providerEventId: input.providerEventId,
+    ...(typeof input.subscriptionId === "string" ? { subscriptionId: input.subscriptionId } : {}),
+  };
+  runAfterResponse(() => reportServerError(new PolarWebhookUnresolvedError(input.reason), context));
 }
 
 // A self-hosted support plan sells to whoever pays at its checkout link, so
@@ -59,6 +85,9 @@ function recordSupportPlanPurchase(input: { plan: SelfHostedSupportProduct; subs
 }
 
 export async function POST(request: Request) {
+  // Known once the body parses, so a failure can name the delivery.
+  let eventType: string | undefined;
+  let providerEventId: string | undefined;
   try {
     const body = await request.text();
     if (!validSignature(body, request.headers)) return new NextResponse("Unauthorized", { status: 401 });
@@ -72,7 +101,10 @@ export async function POST(request: Request) {
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return NextResponse.json({ error: "Invalid webhook." }, { status: 400 });
     const event = polarWebhookSchema.safeParse({ ...raw, id: request.headers.get("webhook-id") ?? raw.id });
     if (!event.success) return NextResponse.json({ error: "Invalid webhook." }, { status: 400 });
+    eventType = event.data.type;
+    providerEventId = event.data.id;
     const normalized = normalizePolarEvent(event.data.type, event.data.data);
+    const subscriptionId = normalized.payload.subscriptionId;
     const { supportPlan } = normalized;
     if (supportPlan && event.data.type === "subscription.created") {
       recordSupportPlanPurchase({ plan: supportPlan, subscriptionId: normalized.payload.subscriptionId, customerId: normalized.payload.customerId });
@@ -85,7 +117,7 @@ export async function POST(request: Request) {
     if (normalized.partnerId) {
       const outcome = await recordPartnerPolarEvent({ db: getAppDatabase().db }, { partnerId: normalized.partnerId, providerEventId: event.data.id, eventType: event.data.type, payload: normalized.payload });
       if (outcome === "unknown_partner") {
-        if (!supportPlan) recordUnresolvedWebhook({ eventType: event.data.type, reason: "unknown_partner", reference: `partner:${normalized.partnerId}` });
+        if (!supportPlan) recordUnresolvedWebhook({ eventType: event.data.type, reason: "unknown_partner", reference: `partner:${normalized.partnerId}`, providerEventId: event.data.id, subscriptionId });
         return NextResponse.json({ accepted: true, ignored: true });
       }
       return NextResponse.json({ accepted: true, duplicate: outcome === "duplicate", eventId: event.data.id });
@@ -100,10 +132,13 @@ export async function POST(request: Request) {
         ? eq(businesses.legacyConvexId, normalized.businessReference)
         : undefined;
     if (!condition) {
+      // A reference that isn't a UUID is a legacy one this deployment doesn't accept.
       if (!supportPlan) recordUnresolvedWebhook({
         eventType: event.data.type,
-        reason: "no_reference",
+        reason: normalized.businessReference ? "legacy_reference" : "no_reference",
         ...(normalized.businessReference ? { reference: normalized.businessReference } : {}),
+        providerEventId: event.data.id,
+        subscriptionId,
       });
       return NextResponse.json({ accepted: true, ignored: true });
     }
@@ -115,6 +150,8 @@ export async function POST(request: Request) {
         eventType: event.data.type,
         reason: "unknown_business",
         ...(normalized.businessReference ? { reference: normalized.businessReference } : {}),
+        providerEventId: event.data.id,
+        subscriptionId,
       });
       return NextResponse.json({ accepted: true, ignored: true });
     }
@@ -127,7 +164,17 @@ export async function POST(request: Request) {
     };
     const inserted = await withBusinessTransaction(getWorkerDatabase().db, { businessId, actorType: "worker" }, persist);
     return NextResponse.json({ accepted: true, duplicate: !inserted, eventId: event.data.id });
-  } catch {
+  } catch (error) {
+    // Polar retries a 500, and disables the endpoint after ten events in a row fail.
+    const context = {
+      operation: "polar_webhook.failed",
+      route: ROUTE,
+      method: "POST",
+      provider: "polar",
+      ...(eventType ? { eventType } : {}),
+      ...(providerEventId ? { providerEventId } : {}),
+    };
+    runAfterResponse(() => reportServerError(error, context));
     return NextResponse.json({ error: "Webhook processing failed." }, { status: 500 });
   }
 }

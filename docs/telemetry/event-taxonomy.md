@@ -306,6 +306,13 @@ The admin app sends unexpected server errors to PostHog Error Tracking as `$exce
 - `release`
 - `route` and `method`, when a request failed
 
+The Polar webhook route (`/api/webhooks/polar`) reports two operations. Both carry `provider = polar`, `eventType`, and `providerEventId`, the delivery's `webhook-id`, which you can redeliver from Polar:
+
+- `polar_webhook.unresolved`: the route answered 200 without applying the event, so Polar won't retry it. The exception is `PolarWebhookUnresolvedError`, with `reason` set to `legacy_reference` (the customer names the business by its legacy id, and `POLAR_ACCEPT_LEGACY_BUSINESS_IDS` is off), `no_reference`, `unknown_business`, or `unknown_partner`. It adds `subscriptionId` when the event names one. Support plans sold to no account don't report
+- `polar_webhook.failed`: the route answered 500 and Polar will retry. The exception is the error that failed the delivery
+
+Neither one sends the customer's reference, name, or email. The `ops.billing.webhook_unresolved` log line still prints the reference for whoever reads the logs.
+
 See [Configure error tracking alerts](./provider-failure-error-tracking.md) for the matching notification.
 
 ## Property guidelines
