@@ -37,6 +37,7 @@
         "submitFailed": "No pudimos iniciar la importación del sitio web. Inténtelo de nuevo.",
         "previewPending": "Leyendo este sitio web. Las páginas aparecen aquí a medida que se leen.",
         "previewFailed": "La importación falló. Inténtelo de nuevo.",
+        "previewNotFound": "No encontramos este sitio web. Revise la dirección.",
         "previewStalled": "No pudimos terminar de leer este sitio.",
         "tryAgain": "Reintentar",
         "status": {

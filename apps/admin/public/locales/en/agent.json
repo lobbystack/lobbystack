@@ -37,6 +37,7 @@
         "submitFailed": "We couldn't start the website import. Please try again.",
         "previewPending": "Reading this website. Pages show up here as they're read.",
         "previewFailed": "Import failed. Please try again.",
+        "previewNotFound": "We couldn't find this website. Check the address.",
         "previewStalled": "We couldn't finish reading this website.",
         "tryAgain": "Try again",
         "status": {
