@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { applyBusinessTemplate, applyWebsites, businessTemplateSchema, onboardManifestSchema, type BusinessSetupPort, type BusinessTemplate, type SetupChange, type SetupFile } from "./businessSetup";
+import { applyBusinessTemplate, applyWebsites, businessTemplateSchema, onboardManifestSchema, storedBusinessTemplateSchema, type BusinessSetupPort, type BusinessTemplate, type SetupChange, type SetupFile } from "./businessSetup";
 
 type Row = Record<string, unknown>;
 
@@ -183,5 +183,14 @@ describe("businessTemplateSchema", () => {
     expect(refused({ receptionist: { transfer_number: "+14165550100" } })).toBeDefined();
     expect(refused({ services: [{ name: "Cleaning", duration_minutes: 45, staff_ids: ["5d0bd9a4-7e1c-4a51-9a50-8e1b2c3d4e5f"] }] })).toBeDefined();
     expect(refused({ rules: [{ title: "A", content: "One." }, { title: "a", content: "Two." }] })).toEqual(["rules.1.title"]);
+  });
+
+  it("saves only public website addresses, and reads a stored template with any, so applying it fails at the API", () => {
+    const withSites = { ...template, knowledge: { websites: ["example.com", "nosuchhost", "https://localhost"] } };
+    expect(businessTemplateSchema.safeParse(withSites).error?.issues.map((issue) => issue.path.join("."))).toEqual(["knowledge.websites.1", "knowledge.websites.2"]);
+    expect(storedBusinessTemplateSchema.parse(withSites).knowledge?.websites).toEqual(["example.com", "nosuchhost", "https://localhost"]);
+    // Everything else a stored template holds is checked as it was saved.
+    expect(storedBusinessTemplateSchema.safeParse({ ...withSites, plan: { managed: true } }).success).toBe(false);
+    expect(storedBusinessTemplateSchema.safeParse({ ...template, knowledge: { websites: ["example.com", "https://example.com/"] } }).error?.issues.map((issue) => issue.path.join("."))).toEqual(["knowledge.websites.1"]);
   });
 });

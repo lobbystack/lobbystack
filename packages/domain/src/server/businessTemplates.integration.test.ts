@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { auditLogs, billingAccounts, businesses, businessInvitations, businessTemplateFiles, businessTemplates, createDatabaseClient, outboxMessages, partnerMembers, users, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
+import { auditLogs, billingAccounts, businesses, businessInvitations, businessTemplateFiles, businessTemplates, createDatabaseClient, knowledgeDocuments, outboxMessages, partnerMembers, users, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
 import { FakeStripeConnect } from "@lobbystack/providers/stripe/fakeStripeConnect";
 import { onboardManifestSchema, type BusinessTemplate } from "@lobbystack/shared";
 
@@ -495,6 +495,25 @@ describe.skipIf(!client)("business templates", () => {
       expect(await refusal(createPartnerBusiness(context, key, { ...pierInput, name: "Beacon Dental", ownerEmail: "owner@beacon.invalid", templateId: rulesOnly }, setup))).toMatchObject({ status: 401 });
       const beacon = await asMigrator(tx, async () => await tx.select({ id: businesses.id }).from(businesses).where(eq(businesses.name, "Beacon Dental")));
       expect(beacon).toEqual([]);
+    });
+  });
+
+  it("refuses to save a website address without a domain, and lists a template saved with one before", async () => {
+    await rollbackTest(async (tx) => {
+      const acme = await partner(tx, "Acme Reception");
+      const setup = { worker: workerContext(tx), storage: memoryStorage().storage };
+      const { businessId } = await createPartnerBusiness(acme.context, acme.adminActor, { name: "Fresh Dental", timezone: "America/Toronto", businessType: "dental", accessLevel: "full", ownerEmail: "owner@fresh.invalid" });
+      const caller: PartnerMemberCaller = { businessId, partnerId: acme.partnerId, userId: acme.admin.userId, actor: "partner_member" };
+      // A source added before the API refused addresses without a domain.
+      const source = await createKnowledgeSourceForApi(setup.worker, caller, { type: "website", url: "https://guide.example.org" });
+      await asMigrator(tx, async () => await tx.update(knowledgeDocuments).set({ sourceUrl: "https://nosuchhost" }).where(eq(knowledgeDocuments.id, source.id)));
+      expect(await refusal(saveBusinessTemplate(acme.context, acme.adminActor, { businessId, name: "Dental" }, setup))).toMatchObject({ status: 409, code: "template_invalid", message: expect.stringContaining("knowledge.websites.0") });
+      expect(await listBusinessTemplates(acme.context, acme.adminActor)).toEqual([]);
+
+      const templateId = randomUUID();
+      const manifest = { business: { name: "Template", timezone: "America/Toronto", business_type: "dental" }, knowledge: { websites: ["https://nosuchhost"] } };
+      await asMigrator(tx, async () => await tx.insert(businessTemplates).values({ id: templateId, partnerId: acme.partnerId, name: "Old site", manifest }));
+      expect(await listBusinessTemplates(acme.context, acme.adminActor)).toEqual([expect.objectContaining({ templateId, template: manifest })]);
     });
   });
 
