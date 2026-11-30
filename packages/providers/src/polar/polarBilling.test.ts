@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { PolarBillingProvider, PolarRequestError } from "./polarBilling";
+import { PolarBillingProvider, PolarRequestError, PolarSubscriptionReader } from "./polarBilling";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -131,5 +131,45 @@ describe("PolarBillingProvider", () => {
       vi.stubGlobal("fetch", answer(500));
       await expect(provider().revokeSubscription({ subscriptionId: "sub_1" })).rejects.toThrow("status 500");
     });
+  });
+});
+
+describe("PolarSubscriptionReader", () => {
+  const reader = () => new PolarSubscriptionReader({ accessToken: "token", organizationId: "organization", baseUrl: "https://polar.example" });
+
+  it("reads one page of every subscription with a GET and keeps no customer name or email", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        items: [
+          { id: "sub-1", status: "canceled", product_id: "prod-pro", customer_id: "cust-1", current_period_end: "2026-09-12T00:00:00Z", started_at: "2026-01-12T00:00:00Z", ended_at: "2026-09-12T00:00:00Z", cancel_at_period_end: false, customer: { id: "cust-1", external_id: "business:legacy-1", email: "owner@example.com", name: "Owner Name", metadata: { externalCustomerId: "business:legacy-1", seats: 3 } } },
+          { status: "active" },
+        ],
+        pagination: { total_count: 101, max_page: 2 },
+      }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const page = await reader().listSubscriptions({ page: 1 });
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(url).toBe("https://polar.example/v1/subscriptions/?organization_id=organization&page=1&limit=100&sorting=started_at");
+    expect(init).toMatchObject({ method: "GET" });
+    expect(init).not.toHaveProperty("body");
+    expect(page).toEqual({
+      totalCount: 101,
+      maxPage: 2,
+      items: [{ id: "sub-1", status: "canceled", productId: "prod-pro", customerId: "cust-1", customerExternalId: "business:legacy-1", customerMetadata: { externalCustomerId: "business:legacy-1" }, currentPeriodEnd: "2026-09-12T00:00:00Z", startedAt: "2026-01-12T00:00:00Z", endedAt: "2026-09-12T00:00:00Z", cancelAtPeriodEnd: false }],
+    });
+    expect(JSON.stringify(page)).not.toContain("owner@example.com");
+    expect(JSON.stringify(page)).not.toContain("Owner Name");
+  });
+
+  it("turns a refused read into a PolarRequestError", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 401, text: async () => JSON.stringify({ error: "Unauthorized" }) }));
+    await expect(reader().listSubscriptions({ page: 1 })).rejects.toMatchObject({ name: "PolarRequestError", status: 401, transient: false });
+  });
+
+  it("has no method that writes", () => {
+    const methods = Object.getOwnPropertyNames(PolarSubscriptionReader.prototype).filter((name) => name !== "constructor");
+    expect(methods).toEqual(["listSubscriptions"]);
   });
 });
