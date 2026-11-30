@@ -98,7 +98,6 @@
       "notReady": "Demo još nije spreman. Sačekajte da pročitamo sajt, pa pokušajte ponovo."
     },
     "partner": {
-      "prepareDescription": "Čitamo veb-sajt potencijalnog klijenta da bismo napravili demo. Objavite ga kada bude spreman.",
       "empty": "Unesite veb-sajt potencijalnog klijenta da napravite demo.",
       "accessLabel": "Pristup kada ga potencijalni klijent preuzme",
       "usage": "Minuti ovog meseca: {{minutes}} · Četovi ovog meseca: {{chats}}",

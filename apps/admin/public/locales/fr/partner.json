@@ -578,7 +578,6 @@
     },
     "created": {
       "title": "{{name}} est prête",
-      "description": "Copiez-la en lieu sûr, comme un gestionnaire de mots de passe.",
       "warning": "Vous ne reverrez plus cette clé. Si vous la perdez, révoquez-la et créez-en une autre.",
       "done": "Terminé"
     },

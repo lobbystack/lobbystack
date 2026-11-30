@@ -76,7 +76,6 @@
   "feedback": {
     "trigger": "Feedback",
     "title": "Envoyer un commentaire",
-    "description": "Dites-nous ce qui améliorerait ce tableau de bord.",
     "label": "Message de feedback",
     "placeholder": "Une idée pour améliorer {{appName}} ? Dites-le à l’équipe.",
     "characterCount": "{{count}} / {{max}} caractères",
@@ -369,7 +368,6 @@
   },
   "abandonIntent": {
     "title": "Avant de partir",
-    "description": "Deux questions rapides. Une seule suffit.",
     "issue": {
       "label": "Un problème ?",
       "placeholder": "Décrivez ce qui s'est passé pour qu'on le corrige."
@@ -381,7 +379,6 @@
     "notNow": "Pas maintenant",
     "submit": "Envoyer",
     "sentTitle": "Merci",
-    "sentDescription": "Nous lisons chacun de ces messages.",
     "close": "Fermer"
   },
   "websiteImport": {

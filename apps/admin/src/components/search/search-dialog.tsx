@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 
 import { useBusinessCan, useOpensPartnerBilling } from "@/components/business-capabilities-provider";
 import { registerSearch } from "@/components/navigation/search-button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAgents } from "@/hooks/use-agents";
 import type { InboxPage } from "@/components/inbox/inbox-data";
@@ -239,7 +239,7 @@ export function SearchDialog({ businessId }: { businessId: string | undefined })
   return (
     <Dialog onOpenChange={setOpen} open={open}>
       <DialogContent className="top-[12%] translate-y-0 gap-0 overflow-hidden p-0" showCloseButton={false}>
-        <DialogHeader className="sr-only"><DialogTitle>{t("search.title")}</DialogTitle><DialogDescription>{t("search.description")}</DialogDescription></DialogHeader>
+        <DialogHeader className="sr-only"><DialogTitle>{t("search.title")}</DialogTitle></DialogHeader>
         {open ? <SearchPanel businessId={businessId} onClose={close} /> : null}
       </DialogContent>
     </Dialog>

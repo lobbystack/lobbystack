@@ -524,7 +524,6 @@
     },
     "google": {
       "sheetTitle": "Google Calendar",
-      "sheetDescription": "Choose which calendar gets your bookings.",
       "connect": "Connect Google",
       "reconnect": "Reconnect",
       "disconnect": "Disconnect",
@@ -541,7 +540,6 @@
     },
     "calcom": {
       "sheetTitle": "Cal.com",
-      "sheetDescription": "Connect your Cal.com account and pick the event type your agent books.",
       "connect": "Connect Cal.com",
       "reconnect": "Reconnect",
       "disconnect": "Disconnect",
@@ -565,7 +563,6 @@
     },
     "calendly": {
       "sheetTitle": "Calendly",
-      "sheetDescription": "Connect your Calendly account and pick the event type your agent books.",
       "connect": "Connect Calendly",
       "reconnect": "Reconnect",
       "disconnect": "Disconnect",
@@ -677,7 +674,6 @@
       "rename": {
         "action": "Rename",
         "title": "Rename passkey",
-        "description": "Pick a name that tells you which device it is on.",
         "label": "Name",
         "placeholder": "E.g. Work Laptop",
         "save": "Save",
@@ -733,7 +729,6 @@
       "title": "Password",
       "label": "Change password",
       "description": "The password you sign in with.",
-      "dialogDescription": "Enter your current password and a new password.",
       "currentPasswordLabel": "Current password",
       "newPasswordLabel": "New password",
       "confirmPasswordLabel": "Confirm new password",
@@ -1080,7 +1075,6 @@
     "create": {
       "action": "Create API key",
       "title": "Create an API key",
-      "description": "Give the key a name you'll recognize and allow only the access it needs.",
       "nameLabel": "Name",
       "namePlaceholder": "CRM sync",
       "scopesLabel": "Permissions",
@@ -1092,7 +1086,6 @@
     },
     "created": {
       "title": "{{name}} is ready",
-      "description": "Copy the key and store it in a password manager or your tool's settings.",
       "warning": "You won't see this key again. If you lose it, revoke it and create a new one.",
       "done": "Done"
     },
@@ -1108,7 +1101,6 @@
     "update": {
       "action": "Update",
       "title": "Update {{name}}",
-      "description": "The key stays the same. Apps using it get the new access right away.",
       "submit": "Save",
       "saving": "Saving…",
       "cancel": "Cancel",
@@ -1206,13 +1198,11 @@
     "create": {
       "action": "Add endpoint",
       "title": "Add a webhook endpoint",
-      "description": "Choose where {{appName}} sends events and which events to send.",
       "submit": "Add endpoint"
     },
     "edit": {
       "action": "Edit",
       "title": "Edit webhook endpoint",
-      "description": "Changes apply to the next event {{appName}} sends.",
       "submit": "Save"
     },
     "delete": {
@@ -1231,7 +1221,6 @@
     "secret": {
       "createdTitle": "Endpoint added",
       "rotatedTitle": "New signing secret",
-      "description": "Use this secret to verify the webhook-signature header on each request.",
       "warning": "You won't see this secret again. If you lose it, rotate it to get a new one.",
       "done": "Done"
     },

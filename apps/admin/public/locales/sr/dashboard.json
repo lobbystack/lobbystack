@@ -280,7 +280,6 @@
   },
   "forwarding": {
     "title": "Preusmerite pozive na {{number}}",
-    "description": "Izaberite operatera.",
     "modes": {
       "missed": {
         "label": "Propušteni pozivi",

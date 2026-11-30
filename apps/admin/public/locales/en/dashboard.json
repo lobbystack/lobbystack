@@ -279,7 +279,6 @@
   },
   "forwarding": {
     "title": "Forward your calls to {{number}}",
-    "description": "Pick your carrier.",
     "modes": {
       "missed": {
         "label": "Calls you miss",

@@ -48,7 +48,6 @@
           "urlRequired": "Entrez l'URL du site web à importer."
         }
       },
-      "addKnowledgeDescription": "Ajoutez vos politiques, FAQ ou tout ce que votre agent doit savoir.",
       "documentBadge": "Document",
       "textBadge": "Texte",
       "emptyState": "Aucune connaissance ajoutée pour le moment.",
@@ -215,7 +214,6 @@
       "addKnowledge": "Ajouter une règle",
       "editKnowledge": "Modifier la règle",
       "uploadDocument": "Téléverser un document",
-      "addKnowledgeDescription": "Ce que votre agent doit faire, comme transférer des appels, poser des questions et envoyer des textos.",
       "uploadDocumentDescription": "Téléversez un fichier que votre agent pourra utiliser.",
       "documentBadge": "Document",
       "textBadge": "Texte",
@@ -344,7 +342,6 @@
       },
       "dialog": {
         "title": "Voix",
-        "description": "Écoutez une voix, puis choisissez-la.",
         "current": "Actuelle",
         "all": "Toutes les voix",
         "cancel": "Annuler",

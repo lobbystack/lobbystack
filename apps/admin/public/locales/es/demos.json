@@ -98,7 +98,6 @@
       "notReady": "La demo aún no está lista. Espere a que leamos el sitio web y vuelva a intentarlo."
     },
     "partner": {
-      "prepareDescription": "Leemos el sitio web del prospecto para crear la demo. Publíquela cuando esté lista.",
       "empty": "Introduzca el sitio web de un prospecto para crear una.",
       "accessLabel": "Acceso cuando el cliente potencial la reclame",
       "usage": "Minutos este mes: {{minutes}} · Chats este mes: {{chats}}",

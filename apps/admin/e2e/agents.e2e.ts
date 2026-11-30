@@ -69,7 +69,7 @@ test("a paid workspace adds an agent, changes its greeting, moves the widget to 
     await page.goto("/agents");
     await main.getByRole("button", { name: navCopy.agents.add, exact: true }).click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog.getByText(fill(navCopy.agents.addDescription, { name: primary!.name }), { exact: true })).toBeVisible();
+    await expect(dialog.getByRole("heading", { name: navCopy.agents.addTitle, exact: true })).toBeVisible();
     await dialog.getByLabel(navCopy.agents.nameLabel, { exact: true }).fill("Weekend line");
     await dialog.getByRole("button", { name: navCopy.agents.add, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/agents/${UUID}$`));

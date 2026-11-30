@@ -48,7 +48,6 @@
           "urlRequired": "Enter a website URL to import."
         }
       },
-      "addKnowledgeDescription": "Add policies, FAQs or anything else your agent should know.",
       "documentBadge": "Document",
       "textBadge": "Text",
       "emptyState": "No knowledge added yet.",
@@ -215,7 +214,6 @@
       "addKnowledge": "Add rule",
       "editKnowledge": "Edit rule",
       "uploadDocument": "Upload Document",
-      "addKnowledgeDescription": "What your agent should do, like transfer calls, ask questions and send texts.",
       "uploadDocumentDescription": "Upload a file so your agent can use it.",
       "documentBadge": "Document",
       "textBadge": "Text",
@@ -343,7 +341,6 @@
       },
       "dialog": {
         "title": "Voices",
-        "description": "Play a voice to hear it, then pick one.",
         "current": "Current",
         "all": "All voices",
         "cancel": "Cancel",
