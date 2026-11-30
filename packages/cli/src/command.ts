@@ -39,6 +39,8 @@ export type Command = {
   /** The positionals' help, in order. */
   arguments?: ReadonlyArray<{ name: string; description: string }>;
   options?: Options;
+  /** How many arguments it needs at least, so a true or false after one of its yes-or-no flags still fills a missing one. */
+  positionals?: number;
   /** More about the command, which help shows after its flags. */
   notes?: string;
   /** The API operations it calls, so a test can check every endpoint has a command. */
