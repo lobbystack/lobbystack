@@ -8,6 +8,7 @@ const unanswered = (fields: Partial<LiveAnswer> = {}): LiveAnswer => ({
   nextStepOffersMessage: true,
   callerDeclinedMessage: false,
   callerAskedForTeam: false,
+  callerLeavingMessage: false,
   ...fields,
 });
 
@@ -36,9 +37,22 @@ describe("composeLiveAnswer", () => {
   });
 
   it("keeps a next step that isn't a message offer", () => {
-    const { text, messageOffered } = composeLiveAnswer({ answer: "We're open until 5 on Friday.", nextStep: "Would you like to book a visit?", nextStepOffersMessage: false, callerDeclinedMessage: false, callerAskedForTeam: false }, false);
+    const { text, messageOffered } = composeLiveAnswer({ answer: "We're open until 5 on Friday.", nextStep: "Would you like to book a visit?", nextStepOffersMessage: false, callerDeclinedMessage: false, callerAskedForTeam: false, callerLeavingMessage: false }, false);
     expect(text).toBe("We're open until 5 on Friday. Would you like to book a visit?");
     expect(messageOffered).toBe(false);
+  });
+
+  // Once an offer was made, a step asking for the message's details, flagged
+  // as an offer or not, must still reach the caller who agreed to leave one.
+  it("keeps a step that collects the details of a message the caller is leaving", () => {
+    const detail = composeLiveAnswer(unanswered({ answer: "Thanks.", nextStep: "Could you spell your email for me?", callerLeavingMessage: true }), true);
+    expect(detail).toEqual({ text: "Thanks. Could you spell your email for me?", messageOffered: true });
+    const unflagged = composeLiveAnswer(unanswered({ answer: "", nextStep: "What should the message say?", nextStepOffersMessage: false, callerLeavingMessage: true }), true);
+    expect(unflagged.text).toBe("What should the message say?");
+  });
+
+  it("counts a message the caller started leaving without an offer", () => {
+    expect(composeLiveAnswer(unanswered({ answer: "Sure.", nextStep: "What's your name?", nextStepOffersMessage: false, callerAskedForTeam: true, callerLeavingMessage: true }), false)).toEqual({ text: "Sure. What's your name?", messageOffered: true });
   });
 
   // The offer is dropped by its flag, in any language.

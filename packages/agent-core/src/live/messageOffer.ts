@@ -12,9 +12,10 @@ import { z } from "zod";
 export const LIVE_ANSWER_SCHEMA = z.object({
   answer: z.string().describe("What to tell the caller: the relevant facts and the request's current status, in a few short plain sentences with no markdown, lists or URLs. Leave out the next step, and never put an offer to take a message here."),
   nextStep: z.string().describe("The next step to offer the caller, in one short sentence, or an empty string when there is none."),
-  nextStepOffersMessage: z.boolean().describe("True when nextStep offers to take a message, to pass the question on, or to have the team get back to the caller."),
+  nextStepOffersMessage: z.boolean().describe("True when nextStep offers to take a message, to pass the question on, or to have the team get back to the caller. Asking for a detail of a message the caller already agreed to leave isn't an offer."),
   callerDeclinedMessage: z.boolean().describe("True when the caller turned down an offer to take a message anywhere in the conversation."),
   callerAskedForTeam: z.boolean().describe("True when the caller's most recent request is to leave a message or to reach the team."),
+  callerLeavingMessage: z.boolean().describe("True when the caller agreed to leave a message, by asking or by accepting an offer, and it isn't saved yet."),
 });
 
 export type LiveAnswer = z.infer<typeof LIVE_ANSWER_SCHEMA>;
@@ -69,18 +70,21 @@ function parseJson(text: string): unknown {
 /**
  * What GPT-Live hears for a structured answer, and whether a message has been
  * offered on the call once it has. A message offer is kept only when none was
- * made or declined yet, or when the caller asked to leave a message or to
- * reach the team. The text is empty when nothing is left to say, such as a
- * blank answer whose next step was a repeated offer.
+ * made or declined yet, when the caller asked to leave a message or to reach
+ * the team, or while the caller is leaving one: a step that asks for the
+ * message's details is never dropped as a repeated offer. The text is empty
+ * when nothing is left to say, such as a blank answer whose next step was a
+ * repeated offer.
  */
 export function composeLiveAnswer(reply: LiveAnswer, messageOffered: boolean): { text: string; messageOffered: boolean } {
   const offered = messageOffered || reply.callerDeclinedMessage;
+  const wantsMessage = reply.callerAskedForTeam || reply.callerLeavingMessage;
   const nextStep = reply.nextStep.trim();
-  const keepNextStep = nextStep !== "" && (!reply.nextStepOffersMessage || !offered || reply.callerAskedForTeam);
+  const keepNextStep = nextStep !== "" && (!reply.nextStepOffersMessage || !offered || wantsMessage);
   const offersNow = keepNextStep && reply.nextStepOffersMessage;
   const said = [reply.answer.trim(), keepNextStep ? nextStep : ""].filter(Boolean);
-  const note = said.length && offered && !offersNow && !reply.callerAskedForTeam ? MESSAGE_ALREADY_OFFERED : "";
-  return { text: [...said, note].filter(Boolean).join(" "), messageOffered: offered || offersNow };
+  const note = said.length && offered && !offersNow && !wantsMessage ? MESSAGE_ALREADY_OFFERED : "";
+  return { text: [...said, note].filter(Boolean).join(" "), messageOffered: offered || offersNow || reply.callerLeavingMessage };
 }
 
 /** A plain answer, such as one read from a tool result, with the note once a message was offered. */

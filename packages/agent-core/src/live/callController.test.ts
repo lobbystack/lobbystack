@@ -287,7 +287,7 @@ describe("LiveCallController delegation", () => {
   // A caller who declined a message heard the offer again after each question
   // the agent couldn't answer. The agent's fields, not its words, decide.
   describe("message offers", () => {
-    const fields = (overrides: Partial<LiveAnswer>): LiveAnswer => ({ answer: "The clinic doesn't have that information.", nextStep: "Would you like me to take a message for the team?", nextStepOffersMessage: true, callerDeclinedMessage: false, callerAskedForTeam: false, ...overrides });
+    const fields = (overrides: Partial<LiveAnswer>): LiveAnswer => ({ answer: "The clinic doesn't have that information.", nextStep: "Would you like me to take a message for the team?", nextStepOffersMessage: true, callerDeclinedMessage: false, callerAskedForTeam: false, callerLeavingMessage: false, ...overrides });
     const structured = (overrides: Partial<LiveAnswer>) => ({ text: JSON.stringify(fields(overrides)), output: fields(overrides) as unknown, steps: [{ toolCalls: [], toolResults: [] }] as unknown[] });
     // The SDK has no output when the loop stopped on a step that called a tool; reading it throws.
     const withoutOutput = (reply: { text: string; steps: unknown[] }) => ({ ...reply, get output(): unknown { throw new Error("No output generated."); } });
@@ -334,6 +334,28 @@ describe("LiveCallController delegation", () => {
       delegate(socket, "item_2", "Do you take Blue Cross?", 5_000);
       await vi.waitFor(() => expect(answers(socket)).toHaveLength(2));
       expect(answers(socket)[1]).toBe(`The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`);
+    });
+
+    // Every answer after an offer is checked for a repeat, so a question that
+    // collects the message the caller accepted could have been dropped.
+    it("asks for every detail of a message the caller accepted, then counts it once saved", async () => {
+      const saved = { text: "", output: undefined, steps: [{ toolCalls: [{ toolCallId: "c1", toolName: "takeMessage" }], toolResults: [{ toolCallId: "c1", toolName: "takeMessage", input: { message: "Asks whether the clinic does allergy testing" }, output: { ok: true } }] }] };
+      const spoken = await run([
+        structured({ answer: "The clinic doesn't list allergy testing." }),
+        structured({ answer: "", nextStep: "What name and email should the team use to reply?", callerAskedForTeam: true, callerLeavingMessage: true }),
+        structured({ answer: "Thanks.", nextStep: "Could you spell the email for me?", callerLeavingMessage: true }),
+        structured({ answer: "", nextStep: "What would you like the message to say?", nextStepOffersMessage: false, callerLeavingMessage: true }),
+        saved,
+        structured({ answer: "The clinic doesn't list insurers." }),
+      ]);
+      expect(spoken).toEqual([
+        "The clinic doesn't list allergy testing. Would you like me to take a message for the team?",
+        "What name and email should the team use to reply?",
+        "Thanks. Could you spell the email for me?",
+        "What would you like the message to say?",
+        `The message is saved for the team: "Asks whether the clinic does allergy testing". The team will follow up. ${MESSAGE_ALREADY_OFFERED}`,
+        `The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`,
+      ]);
     });
 
     // A blank answer fell back to the reply's raw text, the JSON, and GPT-Live read it out unguarded.

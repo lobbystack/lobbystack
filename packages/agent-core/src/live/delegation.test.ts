@@ -37,6 +37,7 @@ vi.mock("@lobbystack/domain", async () => ({
 
 import { createConversationAgent } from "../agent";
 import { LiveCallController, type DelegationTiming } from "./callController";
+import { MESSAGE_ALREADY_OFFERED } from "./messageOffer";
 
 type LanguageModelV4CallOptions = Parameters<MockLanguageModelV4["doGenerate"]>[0];
 type LanguageModelV4GenerateResult = Awaited<ReturnType<MockLanguageModelV4["doGenerate"]>>;
@@ -106,12 +107,51 @@ beforeEach(() => {
 describe("live delegation", () => {
   // The next step comes in its own field, so the controller can drop a repeated message offer.
   it("asks the model for the structured answer and speaks its answer and next step", async () => {
-    const fields = { answer: "The clinic doesn't list allergy testing.", nextStep: "Would you like me to take a message for the team?", nextStepOffersMessage: true, callerDeclinedMessage: false, callerAskedForTeam: false };
+    const fields = { answer: "The clinic doesn't list allergy testing.", nextStep: "Would you like me to take a message for the team?", nextStepOffersMessage: true, callerDeclinedMessage: false, callerAskedForTeam: false, callerLeavingMessage: false };
     const { timing, commentary, calls } = await delegate([reply(JSON.stringify(fields))], "Do you do allergy testing?", { structuredLiveAnswers: true });
 
     expect(calls[0]!.responseFormat).toMatchObject({ type: "json", name: "live_answer" });
     expect(commentary.content).toBe("The clinic doesn't list allergy testing. Would you like me to take a message for the team?");
     expect(timing).toMatchObject({ failed: false, directAnswer: false });
+  });
+
+  // With the guard on, every answer after the offer is checked for a repeat.
+  // The questions that collect the message must still reach the caller, and
+  // takeMessage must save it.
+  it("takes a message the caller accepted after the offer, with the guard on", async () => {
+    const answer = (fields: Record<string, unknown>) => reply(JSON.stringify({ answer: "", nextStep: "", nextStepOffersMessage: false, callerDeclinedMessage: false, callerAskedForTeam: false, callerLeavingMessage: false, ...fields }));
+    const { model } = scriptedModel([
+      answer({ answer: "The clinic doesn't list allergy testing.", nextStep: "Would you like me to take a message for the team?", nextStepOffersMessage: true }),
+      answer({ nextStep: "What should the message say?", nextStepOffersMessage: true, callerAskedForTeam: true, callerLeavingMessage: true }),
+      answer({ answer: "Got it.", nextStep: "And what name should the team ask for?", nextStepOffersMessage: true, callerLeavingMessage: true }),
+      toolCall("takeMessage", { message: "Asks whether the clinic does allergy testing.", callerName: "Sam" }),
+      answer({ answer: "The clinic doesn't list insurers.", nextStep: "Want me to pass that on too?", nextStepOffersMessage: true }),
+    ]);
+    const agent = createConversationAgent({
+      model,
+      context: { domain: { db: {} as never }, snapshot, channel: "voice", callerPhone: "+14165550134", callId: "call_1", callControl: { hangup: vi.fn(async () => undefined) } },
+      directToolAnswers: true,
+      structuredLiveAnswers: true,
+    });
+    const timings: DelegationTiming[] = [];
+    new LiveCallController({ client: { live: { sessions: { hangup: vi.fn() } } } as never, sessionId: "live_1", phone: true, setup: { agent }, onDelegation: (timing) => timings.push(timing) }).start();
+    const socket = sockets.at(-1)!;
+    const turns = ["Do you do allergy testing?", "Yes, please take a message.", "Ask them if they do allergy tests.", "I'm Sam.", "Do you take Blue Cross?"];
+    for (const [index, caller] of turns.entries()) {
+      socket.emit("session.input_transcript.delta", { delta: ` ${caller}`, start_ms: index * 4_000, end_ms: index * 4_000 + 1_000 });
+      socket.emit("session.delegation.created", { delegation: { id: `item_${index + 1}` }, offset_ms: index * 4_000 + 900 });
+      await vi.waitFor(() => expect(timings).toHaveLength(index + 1));
+    }
+
+    expect(timings.map((timing) => timing.answer)).toEqual([
+      "The clinic doesn't list allergy testing. Would you like me to take a message for the team?",
+      "What should the message say?",
+      "Got it. And what name should the team ask for?",
+      `The message is saved for the team: "Asks whether the clinic does allergy testing". The team will follow up. ${MESSAGE_ALREADY_OFFERED}`,
+      `The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`,
+    ]);
+    expect(domain.takeMessageForStaff).toHaveBeenCalledTimes(1);
+    expect(domain.takeMessageForStaff).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ message: "Asks whether the clinic does allergy testing.", callbackPhone: "+14165550134" }));
   });
 
   it("still speaks a reply the model wrote as plain sentences", async () => {
