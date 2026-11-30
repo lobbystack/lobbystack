@@ -8,6 +8,7 @@ import type { SelfHostedSupportProduct } from "@lobbystack/shared";
 import { verifyPolarWebhookSignature } from "@lobbystack/providers";
 import { runAfterResponse } from "@/lib/after-response";
 import { getAppDatabase, getDispatcherDatabase, getWorkerDatabase } from "@/lib/api-helpers";
+import { deploymentEnvironment } from "@/lib/deployment-environment";
 import { reportPolarWebhookError, type PolarWebhookErrorContext, type PolarWebhookUnresolvedReason } from "@/lib/error-reporting";
 import { normalizePolarEvent } from "@/lib/polar-event";
 
@@ -56,6 +57,11 @@ function recordUnresolvedWebhook(
     reason: input.reason,
     ...(input.reference ? { [input.reason === "unknown_partner" ? "partnerReference" : "businessReference"]: input.reference } : {}),
   }));
+  // Staging has its own endpoint on the live Polar organization, so it gets
+  // every production subscription event and finds none of their businesses.
+  // Only production's drop means a subscription didn't apply, so the other
+  // environments keep the log line and send no report.
+  if (deploymentEnvironment() !== "production") return;
   const context: PolarWebhookErrorContext = {
     operation: "polar_webhook.unresolved",
     route: ROUTE,
@@ -165,7 +171,8 @@ export async function POST(request: Request) {
     const inserted = await withBusinessTransaction(getWorkerDatabase().db, { businessId, actorType: "worker" }, persist);
     return NextResponse.json({ accepted: true, duplicate: !inserted, eventId: event.data.id });
   } catch (error) {
-    // Polar retries a 500, and disables the endpoint after ten events in a row fail.
+    // Polar retries a 500, and disables the endpoint after ten events in a row
+    // fail. That's as true of staging's endpoint, so this report goes out everywhere.
     const context: PolarWebhookErrorContext = {
       operation: "polar_webhook.failed",
       route: ROUTE,

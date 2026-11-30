@@ -36,6 +36,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.stubEnv("POLAR_WEBHOOK_SECRET", secret);
   vi.stubEnv("POLAR_ACCEPT_LEGACY_BUSINESS_IDS", "false");
+  vi.stubEnv("DEPLOYMENT_ENVIRONMENT", "production");
   mocks.lookup.mockResolvedValue([{ id: businessId }]);
   logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
@@ -93,6 +94,26 @@ it("reports a 500 with the error, the event type and Polar's delivery id", async
   expect(await response.json()).toEqual({ error: "Webhook processing failed." });
   await vi.waitFor(() => expect(mocks.report).toHaveBeenCalledWith(failure, { operation: "polar_webhook.failed", route: "/api/webhooks/polar", method: "POST", provider: "polar", eventType: "subscription.active", providerEventId: "delivery-1" }));
   expect(mocks.report).toHaveBeenCalledTimes(1);
+});
+
+it("keeps only the log line for an unresolved delivery outside production", async () => {
+  // Staging's own endpoint gets every production subscription event from the
+  // shared Polar organization and can resolve none of them.
+  vi.stubEnv("DEPLOYMENT_ENVIRONMENT", "staging");
+  mocks.lookup.mockResolvedValue([]);
+  expect(await (await POST(request())).json()).toEqual({ accepted: true, ignored: true });
+  expect(await (await POST(request("legacy-business", { id: "delivery-2" }))).json()).toEqual({ accepted: true, ignored: true });
+  expect(unresolvedLogs().map((line) => line.reason)).toEqual(["unknown_business", "legacy_reference"]);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(mocks.report).not.toHaveBeenCalled();
+});
+
+it("reports a 500 in staging too", async () => {
+  vi.stubEnv("DEPLOYMENT_ENVIRONMENT", "staging");
+  const failure = new Error("connection refused");
+  mocks.lookup.mockRejectedValueOnce(failure);
+  expect((await POST(request())).status).toBe(500);
+  await vi.waitFor(() => expect(mocks.report).toHaveBeenCalledWith(failure, expect.objectContaining({ operation: "polar_webhook.failed" })));
 });
 
 it("reports nothing for a delivery it applies", async () => {

@@ -11,6 +11,14 @@ Create an Error Tracking notification for alertable admin errors:
 - Include `operation`, `route`, `environment`, and `release` in the notification
 - Recommended destination: Discord
 
+## Polar webhooks in staging
+
+Staging has its own webhook endpoint on the live Polar organization, so it gets every production subscription event and can't find the business for any of them. To keep that traffic out of the production issues, the admin sends `polar_webhook.unresolved` only when its `environment` is `production`. Outside production, the route prints the `ops.billing.webhook_unresolved` log line and sends no report.
+
+`polar_webhook.failed` goes out from every environment. A 500 means the admin's own code or database failed, and Polar disables an endpoint after ten failed events in a row, staging's included. Add `environment = production` to the notification filter if you don't want staging's failures to notify you.
+
+The admin reads `environment` from `DEPLOYMENT_ENVIRONMENT`, which the [Dokploy release](../deployment/dokploy-release.md#change-a-build-time-admin-variable) bakes into each admin image. An image built any other way, such as a self-hosted one, leaves it empty, and the admin falls back to `RAILWAY_ENVIRONMENT_NAME` and then `NODE_ENV`.
+
 ## Notes
 
 Keep Product Analytics alert slots for absence checks, such as missing worker heartbeats. Error Tracking can't notify on an event that never arrived, so those checks need Product Analytics.
