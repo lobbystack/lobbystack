@@ -55,7 +55,7 @@
     "originsHint": "Indiquez chaque adresse où le clavardage doit apparaître, en commençant par https://. Séparez-les par des virgules.",
     "pickColor": "Choisir une couleur",
     "copySnippet": "Copier le code",
-    "createdDescription": "Collez ce code avant la balise </body> de votre site. Vous pourrez le copier de nouveau depuis la carte du widget.",
+    "createdDescription": "Collez ce code avant la balise </body> de votre site.",
     "revokeTitle": "Retirer {{name}} ?",
     "revokeDescription": "Le clavardage disparaît de tous les sites qui utilisent ce widget. Cette action est irréversible.",
     "sections": {

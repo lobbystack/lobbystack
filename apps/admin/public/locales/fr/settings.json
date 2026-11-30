@@ -1272,7 +1272,7 @@
     "revoke": {
       "action": "Déconnecter",
       "title": "Déconnecter {{name}}?",
-      "description": "{{name}} perd l'accès à cet espace de travail immédiatement. Pour l'utiliser de nouveau, connectez-la et approuvez l'accès une autre fois.",
+      "description": "{{name}} perd aussitôt l'accès à cet espace de travail.",
       "confirm": "Déconnecter",
       "cancel": "Annuler",
       "done": "Application déconnectée",

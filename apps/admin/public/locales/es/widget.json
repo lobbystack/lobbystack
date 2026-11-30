@@ -55,7 +55,7 @@
     "originsHint": "Indique cada dirección donde debe aparecer el chat, empezando por https://. Sepárelas con comas.",
     "pickColor": "Elegir un color",
     "copySnippet": "Copiar código",
-    "createdDescription": "Pegue este código antes de la etiqueta </body> de su sitio web. Puede volver a copiarlo desde la tarjeta del widget.",
+    "createdDescription": "Pegue este código antes de la etiqueta </body> de su sitio.",
     "revokeTitle": "¿Eliminar {{name}}?",
     "revokeDescription": "El chat desaparecerá de todos los sitios web que usan este widget. No se puede deshacer.",
     "sections": {
