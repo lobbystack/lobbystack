@@ -179,11 +179,11 @@ it("drops a support subscription for an unknown business without logging it as u
 it("logs and reports ops.billing.webhook_unresolved when only a legacy id names the business", async () => {
   // A subscription that cannot be attributed is dropped with a 200, so Polar
   // never retries it: the report is the trace that money moved and nothing applied.
-  expect(await (await POST(request("kh797h57jgpq83314s4fj8ptmn866hbk"))).json()).toEqual({ accepted: true, ignored: true });
+  expect(await (await POST(request("legacyfixture0000000000000000001"))).json()).toEqual({ accepted: true, ignored: true });
   expect(mocks.lookup).not.toHaveBeenCalled();
-  expect(unresolvedLogs()).toEqual([{ event: "ops.billing.webhook_unresolved", provider: "polar", eventType: "subscription.active", reason: "legacy_reference", businessReference: "kh797h57jgpq83314s4fj8ptmn866hbk" }]);
+  expect(unresolvedLogs()).toEqual([{ event: "ops.billing.webhook_unresolved", provider: "polar", eventType: "subscription.active", reason: "legacy_reference", businessReference: "legacyfixture0000000000000000001" }]);
   await expectUnresolvedReport("legacy_reference");
-  expect(JSON.stringify(mocks.report.mock.calls)).not.toContain("kh797h57jgpq83314s4fj8ptmn866hbk");
+  expect(JSON.stringify(mocks.report.mock.calls)).not.toContain("legacyfixture0000000000000000001");
 });
 
 it("reports any non-UUID reference as legacy_reference, a malformed partner one included", async () => {
@@ -202,7 +202,7 @@ it("resolves a migrated customer from metadata instead of dropping it", async ()
       id: "sub-1",
       status: "active",
       customer: {
-        external_id: "business:kh797h57jgpq83314s4fj8ptmn866hbk",
+        external_id: "business:legacyfixture0000000000000000001",
         metadata: { externalCustomerId: `business:${businessId}` },
       },
     },
