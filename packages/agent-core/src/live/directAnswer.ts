@@ -108,6 +108,7 @@ const UNANSWERED: Partial<Record<ToolName, (output: Record<string, unknown>) => 
   searchKnowledge: (output) => output.outcome !== "unavailable" && !foundPassages(output),
   getBusinessServices: (output) => !Array.isArray(output.services) || output.services.length === 0,
   getBusinessHours: (output) => !text(output.timezone) || output.configured !== true,
+  saveUnansweredQuestion: (output) => output.ok === true,
 };
 
 /** Whether a step's direct answer says the business doesn't have the information asked for. */

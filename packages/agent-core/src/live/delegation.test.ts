@@ -154,6 +154,36 @@ describe("live delegation", () => {
     expect(domain.takeMessageForStaff).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ message: "Asks whether the clinic does allergy testing.", callbackPhone: "+14165550134" }));
   });
 
+  // The loop stops when the model saves the question and writes its reply in
+  // the same step. The SDK then has no structured output, and the step's text
+  // is the answer as JSON.
+  describe("a reply written in the step that saves an unanswered question", () => {
+    const fields = { answer: "The clinic doesn't list allergy testing.", nextStep: "Would you like me to take a message for the team?", nextStepOffersMessage: true, callerDeclinedMessage: false, callerAskedForTeam: false, callerLeavingMessage: false };
+    const saveAndReply: LanguageModelV4GenerateResult = {
+      content: [{ type: "tool-call", toolCallId: "call_save", toolName: "saveUnansweredQuestion", input: JSON.stringify({ question: "Do you do allergy testing?" }) }, { type: "text", text: JSON.stringify(fields) }],
+      finishReason: { unified: "tool-calls", raw: undefined },
+      usage,
+      warnings: [],
+    };
+
+    it("answers from the saved question, not the JSON", async () => {
+      const { timing, commentary, calls } = await delegate([saveAndReply, reply("unused")], "Do you do allergy testing?", { structuredLiveAnswers: true });
+
+      expect(calls).toHaveLength(1);
+      expect(commentary.content).toBe("The business's information doesn't answer this question.");
+      expect(timing).toMatchObject({ tools: ["saveUnansweredQuestion"], modelSteps: 1, directAnswer: true, failed: false });
+    });
+
+    it("reads the answer from the JSON when the save was refused", async () => {
+      domain.searchKnowledgeEvidence.mockResolvedValueOnce({ outcome: "unavailable", matches: [] });
+      const { timing, commentary, calls } = await delegate([toolCall("searchKnowledge", { query: "allergy testing" }), saveAndReply, reply("unused")], "Do you do allergy testing?", { structuredLiveAnswers: true });
+
+      expect(calls).toHaveLength(2);
+      expect(commentary.content).toBe("The clinic doesn't list allergy testing. Would you like me to take a message for the team?");
+      expect(timing).toMatchObject({ tools: ["searchKnowledge", "saveUnansweredQuestion"], modelSteps: 2, directAnswer: false, failed: false });
+    });
+  });
+
   it("still speaks a reply the model wrote as plain sentences", async () => {
     const { timing, commentary } = await delegate([reply("We're open until 5 on Friday.")], "When do you close Friday?", { structuredLiveAnswers: true });
 

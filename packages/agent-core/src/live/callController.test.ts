@@ -381,6 +381,11 @@ describe("LiveCallController delegation", () => {
         expect(spoken).toEqual(["The business hasn't set its opening hours.", dropped]);
       });
 
+      it("the offer GPT-Live makes after the question was saved as unanswered", async () => {
+        const spoken = await run([toolAnswer("saveUnansweredQuestion", { ok: true }, { question: "Do you do allergy testing?" }), offerAgain]);
+        expect(spoken).toEqual(["The business's information doesn't answer this question.", dropped]);
+      });
+
       it("the offer GPT-Live makes when no services are listed", async () => {
         const spoken = await run([toolAnswer("getBusinessServices", { services: [] }), offerAgain]);
         expect(spoken).toEqual(["The business hasn't listed its services.", dropped]);
