@@ -6,7 +6,7 @@ Run `pnpm billing:reconcile-report` to compare every Polar subscription with eve
 
 Set these variables in the shell, then run the command:
 
-- `DATABASE_URL`, plus `LOBBYSTACK_FINANCE_EXPORT_DATABASE_URL` or `LOBBYSTACK_FINANCE_EXPORT_PASSWORD`. The command refuses to start without one of the last two, so it can't fall back to another role
+- `LOBBYSTACK_FINANCE_EXPORT_DATABASE_URL`, or `DATABASE_URL` with `LOBBYSTACK_FINANCE_EXPORT_PASSWORD`. The command refuses to start without one of the two finance export variables, so it can't fall back to another role
 - `POLAR_ACCESS_TOKEN`, a token with the `subscriptions:read` scope, and `POLAR_ORGANIZATION_ID`
 - `POLAR_{STARTER,PRO}_{MONTHLY,ANNUAL}_PRODUCT_ID`, so the report can compare plans. `POLAR_EXTRA_NUMBERS_PRODUCT_ID` and the `POLAR_PARTNER_*_PRODUCT_ID` variables let it skip those subscriptions
 - `POLAR_API_BASE_URL`, only to read the sandbox

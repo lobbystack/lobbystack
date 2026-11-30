@@ -24,7 +24,7 @@ prints one row for each business or subscription where they disagree. It
 writes nothing to the database or to Polar.
 
 Required env:
-  DATABASE_URL, plus LOBBYSTACK_FINANCE_EXPORT_DATABASE_URL or LOBBYSTACK_FINANCE_EXPORT_PASSWORD
+  LOBBYSTACK_FINANCE_EXPORT_DATABASE_URL, or DATABASE_URL with LOBBYSTACK_FINANCE_EXPORT_PASSWORD
   POLAR_ACCESS_TOKEN (a token with subscriptions:read is enough)
   POLAR_ORGANIZATION_ID
 Optional env:
