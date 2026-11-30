@@ -19,11 +19,34 @@ function databaseCause(error: Error): Record<string, string> | undefined {
   return Object.keys(fields).length ? fields : undefined;
 }
 
-// Extra fields must be safe to store as they are: ids, event types and reason
-// codes, never customer names, emails or message text.
-export type ServerErrorContext = { operation: string; route?: string; method?: string; digest?: string; errorId?: string } & Record<string, string | undefined>;
+export type ServerErrorContext = { operation: string; route?: string; method?: string; digest?: string; errorId?: string };
+
+export type PolarWebhookUnresolvedReason = "legacy_reference" | "no_reference" | "unknown_business" | "unknown_partner";
+
+/**
+ * What a Polar webhook report may carry: Polar's own ids, the event type and a
+ * reason code. Nothing here names a customer, so the fields are stored as they are.
+ */
+export type PolarWebhookErrorContext = {
+  operation: "polar_webhook.unresolved" | "polar_webhook.failed";
+  route: "/api/webhooks/polar";
+  method: "POST";
+  provider: "polar";
+  eventType?: string;
+  reason?: PolarWebhookUnresolvedReason;
+  providerEventId?: string;
+  subscriptionId?: string;
+};
 
 export async function reportServerError(error: unknown, context: ServerErrorContext): Promise<void> {
+  await report(error, context);
+}
+
+export async function reportPolarWebhookError(error: unknown, context: PolarWebhookErrorContext): Promise<void> {
+  await report(error, context);
+}
+
+async function report(error: unknown, context: ServerErrorContext | PolarWebhookErrorContext): Promise<void> {
   if (error && typeof error === "object") {
     if (reported.has(error)) return;
     reported.add(error);

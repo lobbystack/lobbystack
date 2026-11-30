@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ capture: vi.fn().mockResolvedValue(undefined) }));
 vi.mock("posthog-node", () => ({ PostHog: class { captureExceptionImmediate = mocks.capture; } }));
-import { reportServerError } from "./error-reporting";
+import { reportPolarWebhookError, reportServerError } from "./error-reporting";
 
 // Exercise the public-token fallback independently of the invoking shell's
 // server telemetry configuration (release fixtures explicitly disable it).
@@ -56,6 +56,23 @@ describe("server exception reporting", () => {
     await reportServerError(new Error("Failed query: select 1\nparams: secret-business-value", { cause }), { operation: "fixture" });
     const [, , properties] = mocks.capture.mock.calls[0]!;
     expect(properties.cause).toEqual({ name: "Error", message: "invalid input syntax for type uuid: \"[value]\"", code: "22P02" });
+  });
+  it("sends a Polar webhook report with Polar's ids and the reason, and types out any other field", async () => {
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN", "fixture");
+    vi.stubEnv("DEPLOYMENT_ENVIRONMENT", "staging");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await reportPolarWebhookError(new Error("fixture"), { operation: "polar_webhook.unresolved", route: "/api/webhooks/polar", method: "POST", provider: "polar", eventType: "subscription.active", reason: "unknown_business", providerEventId: "delivery-1", subscriptionId: "sub-1" });
+    const [, , properties] = mocks.capture.mock.calls[0]!;
+    expect(properties).toMatchObject({ operation: "polar_webhook.unresolved", reason: "unknown_business", providerEventId: "delivery-1", subscriptionId: "sub-1", environment: "staging", alertable: true });
+    if (Date.now() < 0) {
+      // Compile-time only: no customer field fits either context.
+      // @ts-expect-error a Polar report has no email field
+      await reportPolarWebhookError(new Error("fixture"), { operation: "polar_webhook.failed", route: "/api/webhooks/polar", method: "POST", provider: "polar", email: "caller@example.test" });
+      // @ts-expect-error a Polar report takes only its own reason codes
+      await reportPolarWebhookError(new Error("fixture"), { operation: "polar_webhook.unresolved", route: "/api/webhooks/polar", method: "POST", provider: "polar", reason: "Jane Doe" });
+      // @ts-expect-error other reports take no extra fields
+      await reportServerError(new Error("fixture"), { operation: "fixture", reason: "unknown_business" });
+    }
   });
   it("does not replace application failures when delivery fails", async () => {
     vi.stubEnv("NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN", "fixture");

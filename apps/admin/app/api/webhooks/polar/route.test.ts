@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi, type MockInstance } from "vitest
 
 const mocks = vi.hoisted(() => ({ lookup: vi.fn(), insert: vi.fn(), enqueue: vi.fn(), scope: vi.fn(), where: vi.fn(), recordPartner: vi.fn(), report: vi.fn(async () => undefined) }));
 vi.mock("@lobbystack/providers", () => import("../../../../../../packages/providers/src/polar/webhook"));
-vi.mock("@/lib/error-reporting", () => ({ reportServerError: mocks.report }));
+vi.mock("@/lib/error-reporting", () => ({ reportPolarWebhookError: mocks.report }));
 vi.mock("@/lib/api-helpers", () => ({ getAppDatabase: () => ({ db: "app" }), getDispatcherDatabase: () => ({ db: {} }), getWorkerDatabase: () => ({ db: {} }) }));
 vi.mock("@lobbystack/domain", () => ({ recordPartnerPolarEvent: mocks.recordPartner }));
 vi.mock("@lobbystack/db", async importOriginal => ({

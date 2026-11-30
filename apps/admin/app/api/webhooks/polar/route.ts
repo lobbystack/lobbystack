@@ -8,7 +8,7 @@ import type { SelfHostedSupportProduct } from "@lobbystack/shared";
 import { verifyPolarWebhookSignature } from "@lobbystack/providers";
 import { runAfterResponse } from "@/lib/after-response";
 import { getAppDatabase, getDispatcherDatabase, getWorkerDatabase } from "@/lib/api-helpers";
-import { reportServerError } from "@/lib/error-reporting";
+import { reportPolarWebhookError, type PolarWebhookErrorContext, type PolarWebhookUnresolvedReason } from "@/lib/error-reporting";
 import { normalizePolarEvent } from "@/lib/polar-event";
 
 export const runtime = "nodejs";
@@ -30,7 +30,7 @@ function validSignature(body: string, headers: Headers): boolean {
 
 const ROUTE = "/api/webhooks/polar";
 
-type UnresolvedReason = "legacy_reference" | "no_reference" | "unknown_business" | "unknown_partner";
+type UnresolvedReason = PolarWebhookUnresolvedReason;
 
 /** A Polar webhook the route answered 200 without applying, so Polar won't send it again. */
 class PolarWebhookUnresolvedError extends Error {
@@ -56,7 +56,7 @@ function recordUnresolvedWebhook(
     reason: input.reason,
     ...(input.reference ? { [input.reason === "unknown_partner" ? "partnerReference" : "businessReference"]: input.reference } : {}),
   }));
-  const context = {
+  const context: PolarWebhookErrorContext = {
     operation: "polar_webhook.unresolved",
     route: ROUTE,
     method: "POST",
@@ -66,7 +66,7 @@ function recordUnresolvedWebhook(
     providerEventId: input.providerEventId,
     ...(typeof input.subscriptionId === "string" ? { subscriptionId: input.subscriptionId } : {}),
   };
-  runAfterResponse(() => reportServerError(new PolarWebhookUnresolvedError(input.reason), context));
+  runAfterResponse(() => reportPolarWebhookError(new PolarWebhookUnresolvedError(input.reason), context));
 }
 
 // A self-hosted support plan sells to whoever pays at its checkout link, so
@@ -166,7 +166,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ accepted: true, duplicate: !inserted, eventId: event.data.id });
   } catch (error) {
     // Polar retries a 500, and disables the endpoint after ten events in a row fail.
-    const context = {
+    const context: PolarWebhookErrorContext = {
       operation: "polar_webhook.failed",
       route: ROUTE,
       method: "POST",
@@ -174,7 +174,7 @@ export async function POST(request: Request) {
       ...(eventType ? { eventType } : {}),
       ...(providerEventId ? { providerEventId } : {}),
     };
-    runAfterResponse(() => reportServerError(error, context));
+    runAfterResponse(() => reportPolarWebhookError(error, context));
     return NextResponse.json({ error: "Webhook processing failed." }, { status: 500 });
   }
 }
