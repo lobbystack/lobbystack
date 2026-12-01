@@ -94,7 +94,7 @@ describe.skipIf(!migrator)("knowledge search at a website's volume", () => {
   }, 60_000);
 });
 
-describe.skipIf(!migrator)("knowledge search on a small site", () => {
+describe.skipIf(!migrator)("knowledge search across languages", () => {
   const pricing = "Plans and pricing. The Basic plan is 30 dollars a month and includes 100 answered calls. Each extra call is 50 cents.";
   const hours = "Opening hours. We answer the phone from 9 am to 5 pm, Monday to Friday.";
   const parking = "Parking. Visitors can park behind the building at no charge.";
@@ -110,6 +110,19 @@ describe.skipIf(!migrator)("knowledge search on a small site", () => {
       await indexDocumentText({ db: worker!.db }, { businessId, documentId: document!.id, text, embeddings: [axis(index)], embeddingFingerprint: "language-test" });
     }
   }, 60_000);
+
+  it("answers a French question from English content when embeddings answer and no keyword matches", async () => {
+    const query = "Combien coûte un appel ?";
+    const keywordRows = await withBusinessTransaction(worker!.db, { businessId, actorType: "worker" }, async (tx) => (await tx.execute(keywordSearchStatement({ businessId, agentId: null }, knowledgeQueryTerms(query))!)).rows);
+    expect(keywordRows).toEqual([]);
+
+    // The provider places the question beside the pricing page, as a multilingual embedding model does.
+    const embeddings = { fingerprint: "language-test", embed: async (values: string[]) => values.map(() => axis(0).map((value, position) => value + (position === 1 ? 0.2 : 0))) };
+    const result = await searchKnowledgeEvidence({ db: worker!.db, embeddings }, { businessId, query, agentId: null });
+    expect(result).toMatchObject({ mode: "hybrid", outcome: "found" });
+    expect(result.matches.map((match) => titles.get(match.documentId))).toEqual(["Pricing", "Hours", "Parking"]);
+    expect(result.matches[0]!.content).toContain("50 cents");
+  });
 
   it("keeps each chunk's words current and still finds a chunk written before they were stored", async () => {
     const stored = await migrator!.db.execute<{ current: boolean }>(sql`SELECT bool_and(search_vector = to_tsvector('simple', content)) AS current FROM knowledge_chunks WHERE business_id = ${businessId}`);
