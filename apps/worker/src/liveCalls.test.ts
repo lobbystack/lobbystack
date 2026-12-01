@@ -26,7 +26,8 @@ const mocks = vi.hoisted(() => ({
   checkNumberTrialMinutes: vi.fn(async (..._args: unknown[]) => false),
 }));
 
-vi.mock("@lobbystack/agent-core", () => ({
+vi.mock("@lobbystack/agent-core", async () => ({
+  supportsStructuredLiveAnswers: (await import("../../../packages/agent-core/src/model")).supportsStructuredLiveAnswers,
   callerIsDone: mocks.callerIsDone,
   callerIsLeaving: mocks.callerIsLeaving,
   createAgentModel: mocks.createAgentModel,
@@ -915,6 +916,13 @@ describe("live call latency telemetry", () => {
   it("asks the delegation agent for structured answers", async () => {
     await startCall();
     expect(mocks.createConversationAgent).toHaveBeenLastCalledWith(expect.objectContaining({ structuredLiveAnswers: true }));
+  });
+
+  // Those endpoints get no schema, so a structured answer would fail every delegation.
+  it("asks for plain answers on an OpenAI-compatible endpoint", async () => {
+    vi.stubEnv("AI_CHAT_BASE_URL", "http://127.0.0.1:18090/v1");
+    await startCall();
+    expect(mocks.createConversationAgent).toHaveBeenLastCalledWith(expect.objectContaining({ structuredLiveAnswers: false }));
   });
 
   it("logs live.delegation with timings, tools, model steps and per-step times", async () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { agentModelId, createAgentModel, describeAgentUsage, liveDelegationEnvironment } from "./model";
+import { agentModelId, createAgentModel, describeAgentUsage, liveDelegationEnvironment, supportsStructuredLiveAnswers } from "./model";
 
 describe("createAgentModel", () => {
   it("defaults to gpt-6-luna on OpenAI's Responses API", () => {
@@ -20,6 +20,21 @@ describe("createAgentModel", () => {
 
   it("needs a key to reach OpenAI", () => {
     expect(createAgentModel({})).toBeUndefined();
+  });
+});
+
+// An OpenAI-compatible endpoint gets response_format json_object without the
+// schema, so a structured answer would fail on every call.
+describe("supportsStructuredLiveAnswers", () => {
+  it("is on for OpenAI's Responses API", () => {
+    expect(supportsStructuredLiveAnswers({ OPENAI_API_KEY: "sk-test" })).toBe(true);
+    expect(supportsStructuredLiveAnswers({ OPENAI_API_KEY: "sk-test", AI_CHAT_BASE_URL: "https://api.openai.com/v1/", AI_DELEGATION_MODEL: "gpt-6-mini" })).toBe(true);
+  });
+
+  it("is off for other OpenAI-compatible endpoints", () => {
+    const environment = { AI_CHAT_BASE_URL: "http://127.0.0.1:18090/v1", AI_CHAT_MODEL: "local-model" };
+    expect(createAgentModel(liveDelegationEnvironment(environment))).toMatchObject({ provider: "openai.chat" });
+    expect(supportsStructuredLiveAnswers(environment)).toBe(false);
   });
 });
 

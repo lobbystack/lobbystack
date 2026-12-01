@@ -154,6 +154,32 @@ describe("live delegation", () => {
     expect(domain.takeMessageForStaff).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ message: "Asks whether the clinic does allergy testing.", callbackPhone: "+14165550134" }));
   });
 
+  // An OpenAI-compatible endpoint can't enforce the schema, so its agent
+  // answers in plain text. A saved message still counts as the offer.
+  it("takes a message without structured answers and doesn't offer another", async () => {
+    const { model, calls } = scriptedModel([
+      toolCall("takeMessage", { message: "Asks whether the clinic does allergy testing.", callerName: "Sam" }),
+      reply("The clinic doesn't list insurers."),
+    ]);
+    const agent = createConversationAgent({
+      model,
+      context: { domain: { db: {} as never }, snapshot, channel: "voice", callerPhone: "+14165550134", callId: "call_1", callControl: { hangup: vi.fn(async () => undefined) } },
+      directToolAnswers: true,
+    });
+    const timings: DelegationTiming[] = [];
+    new LiveCallController({ client: { live: { sessions: { hangup: vi.fn() } } } as never, sessionId: "live_1", phone: true, setup: { agent }, onDelegation: (timing) => timings.push(timing) }).start();
+    const socket = sockets.at(-1)!;
+    for (const [index, caller] of ["Please tell the team I'm asking about allergy testing. I'm Sam.", "Do you take Blue Cross?"].entries()) {
+      socket.emit("session.input_transcript.delta", { delta: ` ${caller}`, start_ms: index * 4_000, end_ms: index * 4_000 + 1_000 });
+      socket.emit("session.delegation.created", { delegation: { id: `item_${index + 1}` }, offset_ms: index * 4_000 + 900 });
+      await vi.waitFor(() => expect(timings).toHaveLength(index + 1));
+    }
+
+    expect(calls.map((call) => call.responseFormat)).toEqual([undefined, undefined]);
+    expect(domain.takeMessageForStaff).toHaveBeenCalledTimes(1);
+    expect(timings[1]).toMatchObject({ failed: false, answer: `The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}` });
+  });
+
   // The loop stops when the model saves the question and writes its reply in
   // the same step. The SDK then has no structured output, and the step's text
   // is the answer as JSON.
