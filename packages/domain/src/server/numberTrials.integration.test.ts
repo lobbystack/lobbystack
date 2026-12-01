@@ -244,6 +244,35 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
     });
   });
 
+  it("still reserves a trial through the 7-argument call the previous admin makes during a release", async () => {
+    await rollbackTest(async (tx) => {
+      const userId = randomUUID();
+      const network = "network-previous-admin";
+      await tx.insert(users).values({ id: userId, email: `${userId}@example.invalid`, normalizedEmail: `${userId}@example.invalid`, name: "Sam Lee", emailVerified: true });
+      await tx.execute(sql`set local role lobbystack_app`);
+      const { businessId } = await createBusiness({ db: tx as unknown as Database }, { userId, name: "Previous admin clinic", timezone: "America/Toronto", businessType: "test" });
+      await tx.execute(sql`reset role`);
+      await tx.update(businesses).set({ onboardingStage: "phone_number", deploymentMode: "cloud" }).where(eq(businesses.id, businessId));
+      const selection = JSON.stringify({ countryCode: "CA", kind: "local", trial: true, withoutSms: true });
+      const call = (key: string) => as(tx, "lobbystack_app", db => withBusinessTransaction(db, { userId, businessId, actorType: "operator" }, async (inner) => {
+        // The statement the previous admin sends, word for word.
+        const result = await inner.execute(sql`SELECT app.reserve_trial_number_claim(${businessId}::uuid, ${userId}::uuid, ${trialNumber}, ${selection}::jsonb, ${"token-hash"}, ${key}, ${network}) AS id`);
+        return String((result.rows[0] as { id?: unknown } | undefined)?.id ?? "");
+      }));
+      const key = randomUUID();
+      const claimId = await call(key);
+      expect(claimId).toMatch(/^[0-9a-f-]{36}$/);
+      // The same key returns the same claim, as before.
+      expect(await call(key)).toBe(claimId);
+      const [claim] = await tx.select({ status: onboardingNumberClaimEvents.status, e164: onboardingNumberClaimEvents.requestedE164 }).from(onboardingNumberClaimEvents).where(eq(onboardingNumberClaimEvents.id, claimId));
+      expect(claim).toEqual({ status: "reserved", e164: trialNumber });
+      expect((await tx.select({ claimId: numberTrials.claimId, ipHash: numberTrials.ipHash, deviceHash: numberTrials.deviceHash, browserTimezone: numberTrials.browserTimezone, status: numberTrials.status }).from(numberTrials).where(eq(numberTrials.businessId, businessId)))[0])
+        .toEqual({ claimId, ipHash: network, deviceHash: null, browserTimezone: null, status: "reserved" });
+      // The trial it starts counts against the network like any other.
+      expect((await tx.execute(sql`SELECT count(*)::int AS marks FROM public.number_trial_marks WHERE trial_id = (SELECT id FROM public.number_trials WHERE claim_id = ${claimId}::uuid)`)).rows[0]).toEqual({ marks: 1 });
+    });
+  });
+
   describe("a trial number in the country the owner is in", () => {
     /** A direct cloud business on the number step, with a verified email and no mobile. */
     async function onNumberStep(tx: DatabaseTransaction, name: string, browserTimezone = toronto) {

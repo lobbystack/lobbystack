@@ -19,9 +19,8 @@ REVOKE ALL ON FUNCTION app.number_trial_device_used(uuid, uuid, text) FROM PUBLI
 GRANT EXECUTE ON FUNCTION app.number_trial_device_used(uuid, uuid, text) TO lobbystack_app;
 
 -- app.reserve_trial_number_claim as migration 0196 left it, with the device's
--- hash and the browser's time zone. The signature changes, so the old
--- function goes first.
-DROP FUNCTION app.reserve_trial_number_claim(uuid, uuid, text, jsonb, text, text, text);
+-- hash and the browser's time zone, as a new overload. The 7-argument one
+-- below stays for the admin of the previous release.
 CREATE FUNCTION app.reserve_trial_number_claim(target_business_id uuid, target_user_id uuid, target_e164 text, selection jsonb, token_hash text, request_key text, request_ip_hash text, request_device_hash text, request_browser_timezone text)
 RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, app, pg_catalog AS $$
 DECLARE new_claim_id uuid; business_row public.businesses%ROWTYPE; user_phone text; user_phone_verified_at timestamptz; user_email_verified boolean; without_sms boolean; partner_member_claim boolean;
@@ -70,3 +69,14 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION app.reserve_trial_number_claim(uuid, uuid, text, jsonb, text, text, text, text, text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.reserve_trial_number_claim(uuid, uuid, text, jsonb, text, text, text, text, text) TO lobbystack_app;
+
+-- A release runs its migrations before it deploys the new admin, so the
+-- previous admin keeps claiming trials with the 7-argument call for a few
+-- minutes. That call now claims without a device or a time zone. A later
+-- migration drops it once no release older than this one runs.
+CREATE OR REPLACE FUNCTION app.reserve_trial_number_claim(target_business_id uuid, target_user_id uuid, target_e164 text, selection jsonb, token_hash text, request_key text, request_ip_hash text)
+RETURNS uuid LANGUAGE sql SECURITY DEFINER SET search_path = public, app, pg_catalog AS $$
+  SELECT app.reserve_trial_number_claim(target_business_id, target_user_id, target_e164, selection, token_hash, request_key, request_ip_hash, NULL::text, NULL::text)
+$$;
+REVOKE ALL ON FUNCTION app.reserve_trial_number_claim(uuid, uuid, text, jsonb, text, text, text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.reserve_trial_number_claim(uuid, uuid, text, jsonb, text, text, text) TO lobbystack_app;
