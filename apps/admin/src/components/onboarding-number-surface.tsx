@@ -24,6 +24,7 @@ const REFUSAL_KEYS: Record<string, string> = {
   dedicated_number_requires_paid_plan: "number.refusals.paidPlan",
   trial_already_used: "number.refusals.trialUsed",
   trial_ip_limited: "number.refusals.network",
+  trial_device_limited: "number.refusals.device",
   trial_not_available: "number.refusals.unavailable",
   phone_verification_required: "number.refusals.verification",
   email_verification_required: "number.refusals.emailVerification",

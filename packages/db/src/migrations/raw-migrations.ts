@@ -231,6 +231,7 @@ export const SCHEMA_MIGRATIONS = [
   "0226_website_excluded_pages.sql",
   "0227_knowledge_chunk_search_vector.sql",
   "0228_backfill_knowledge_chunk_search_vector.sql",
+  "0229_number_trial_device.sql",
 ] as const;
 
 const CONCURRENT_INDEX_DIRECTIVE = /^-- lobbystack:concurrent-index ([a-z][a-z0-9_]*)$/m;

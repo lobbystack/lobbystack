@@ -746,6 +746,9 @@ export const numberTrials = pgTable("number_trials", {
   // Null for a trial the owner started without a mobile (migration 0196).
   verifiedPhone: varchar("verified_phone", { length: 32 }),
   ipHash: text("ip_hash"),
+  // The keyed hash of the dashboard's device cookie and the browser's time zone at the claim (migration 0229).
+  deviceHash: text("device_hash"),
+  browserTimezone: text("browser_timezone"),
   status: varchar("status", { length: 16 }).default("reserved").notNull(),
   startedAt: timestamp("started_at", { withTimezone: true }),
   endsAt: timestamp("ends_at", { withTimezone: true }),
@@ -760,6 +763,7 @@ export const numberTrials = pgTable("number_trials", {
   index("number_trials_phone_idx").on(table.verifiedPhone),
   index("number_trials_user_idx").on(table.userId),
   index("number_trials_ip_created_idx").on(table.ipHash, table.createdAt),
+  index("number_trials_device_created_idx").on(table.deviceHash, table.createdAt),
   index("number_trials_claim_idx").on(table.claimId),
 ]);
 

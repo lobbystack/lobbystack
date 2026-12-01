@@ -83,6 +83,7 @@ const claimRefusals: Record<string, [status: number, message: string]> = {
   email_verification_required: [409, "Verify your email address before you choose a trial number."],
   trial_already_used: [409, "This phone number or account has already had a free trial. Choose a plan to get a number."],
   trial_ip_limited: [429, "A free trial already started from this network in the last 30 days. Choose a plan to get a number."],
+  trial_device_limited: [429, "A free trial already started on this device in the last 30 days. Choose a plan to get a number."],
   trial_not_needed: [409, "Your plan already includes a number. Search again to pick one."],
   trial_not_available: [409, "A free trial number isn't available for this workspace. Choose a plan to get a number."],
   // The dashboard's own checks of the request's trusted country (trialEligibility.ts).
@@ -176,7 +177,7 @@ export type NumberEligibility = { market: BusinessNumberMarket; trial: { verifie
  * claim refusals the dashboard shows. The API runs in a worker transaction and
  * skips the onboarding stage order.
  */
-export async function numberEligibilityInTransaction(tx: DatabaseTransaction, input: { businessId: string; purpose: NumberClaimPurpose; selection?: Partial<NumberSelection> | undefined; ipHash?: string | null | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; partnerMember?: boolean | undefined } & ({ userId: string; via: "dashboard" | "api" } | { userId: null; via: "api" })): Promise<NumberEligibility> {
+export async function numberEligibilityInTransaction(tx: DatabaseTransaction, input: { businessId: string; purpose: NumberClaimPurpose; selection?: Partial<NumberSelection> | undefined; ipHash?: string | null | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined; partnerMember?: boolean | undefined } & ({ userId: string; via: "dashboard" | "api" } | { userId: null; via: "api" })): Promise<NumberEligibility> {
   const { purpose } = input;
   const business = (await tx.select({ stage: businesses.onboardingStage, timezone: businesses.timezone, deploymentMode: businesses.deploymentMode, replacementUsedAt: businesses.phoneNumberReplacementUsedAt }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1))[0];
   const entitlement = await loadEntitlement(tx, input.businessId);
@@ -290,7 +291,7 @@ export async function numberEligibilityInTransaction(tx: DatabaseTransaction, in
       // a trial country, the search above is already locked to it.
       const countryRefusal = hostTrialCountryRefusal({ ipCountry, verifiedCountry: null, trialCountries: trialCountryList });
       if (countryRefusal) throw refused(countryRefusal);
-      const networkRefusal = await directTrialNetworkRefusalInTransaction(tx, { userId: input.userId, businessId: input.businessId, ipHash: input.ipHash, ipCountry: input.ipCountry, browserTimezone: input.browserTimezone });
+      const networkRefusal = await directTrialNetworkRefusalInTransaction(tx, { userId: input.userId, businessId: input.businessId, ipHash: input.ipHash, ipCountry: input.ipCountry, browserTimezone: input.browserTimezone, deviceHash: input.deviceHash });
       if (networkRefusal) throw refused(networkRefusal);
       // The selected country is the number's country, and only a trial country has one.
       if (!trialCountryList.includes(market.countryCode)) throw refused("dedicated_number_requires_paid_plan");
@@ -318,11 +319,11 @@ export async function offerBusinessNumbers(input: { userId: string; businessId: 
   });
 }
 
-export async function searchBusinessNumberInventory(context: DomainContext, input: { userId: string; businessId: string; purpose?: NumberClaimPurpose; selection?: Partial<NumberSelection>; limit?: number; claimTokenSecret: string; ipHash?: string | null | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined }, provider: NumberInventoryProvider) {
+export async function searchBusinessNumberInventory(context: DomainContext, input: { userId: string; businessId: string; purpose?: NumberClaimPurpose; selection?: Partial<NumberSelection>; limit?: number; claimTokenSecret: string; ipHash?: string | null | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }, provider: NumberInventoryProvider) {
   const purpose = input.purpose ?? "onboarding";
   const eligibility = await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     const access = await requireBusinessAdmin(tx, input);
-    return await numberEligibilityInTransaction(tx, { userId: input.userId, businessId: input.businessId, purpose, selection: input.selection, via: "dashboard", ipHash: input.ipHash, ipCountry: input.ipCountry, browserTimezone: input.browserTimezone, partnerMember: access.via === "partner" });
+    return await numberEligibilityInTransaction(tx, { userId: input.userId, businessId: input.businessId, purpose, selection: input.selection, via: "dashboard", ipHash: input.ipHash, ipCountry: input.ipCountry, browserTimezone: input.browserTimezone, deviceHash: input.deviceHash, partnerMember: access.via === "partner" });
   });
   const numbers = (await offerBusinessNumbers({ userId: input.userId, businessId: input.businessId, purpose, eligibility, selection: input.selection, limit: input.limit, claimTokenSecret: input.claimTokenSecret, via: "dashboard" }, provider))
     .map(({ kind: _kind, trial: _trial, expiresAt: _expiresAt, ...number }) => number);
@@ -338,7 +339,7 @@ export async function searchBusinessNumberInventory(context: DomainContext, inpu
  * trusted address gets the phone step, not a refusal. The request's country
  * is checked again, since it can change between the search and the claim.
  */
-export async function reserveOnboardingNumberClaim(context: DomainContext, input: { userId: string; businessId: string; claimToken: string; claimTokenSecret: string; idempotencyKey: string; ipHash?: string | null; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined }): Promise<string> {
+export async function reserveOnboardingNumberClaim(context: DomainContext, input: { userId: string; businessId: string; claimToken: string; claimTokenSecret: string; idempotencyKey: string; ipHash?: string | null; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }): Promise<string> {
   const offer = readNumberOffer(input.claimToken, input.claimTokenSecret);
   if (offer.purpose !== "onboarding" || offer.businessId !== input.businessId || offer.userId !== input.userId) throw numberClaimError(400, "number_offer_invalid", "Number claim token does not belong to this onboarding flow.");
   assertNumberCountryAllowed(input.ipCountry);
@@ -365,8 +366,9 @@ export async function reserveOnboardingNumberClaim(context: DomainContext, input
     // The claim function checks the stored stage. A direct business old code
     // left on the phone step goes on to the number first.
     await tx.update(businesses).set({ onboardingStage: "phone_number", updatedAt: new Date() }).where(and(eq(businesses.id, input.businessId), isNull(businesses.partnerId), inArray(businesses.onboardingStage, ["verify_phone", ...LEGACY_PHONE_STAGES])));
+    // A trial's claim records the device and the browser's time zone, and refuses a device that started a trial without a text in the last 30 days.
     const result = offer.selection.trial
-      ? await tx.execute(sql`SELECT app.reserve_trial_number_claim(${input.businessId}::uuid, ${input.userId}::uuid, ${offer.e164}, ${selection}::jsonb, ${tokenHash}, ${input.idempotencyKey}, ${ipHash}) AS id`)
+      ? await tx.execute(sql`SELECT app.reserve_trial_number_claim(${input.businessId}::uuid, ${input.userId}::uuid, ${offer.e164}, ${selection}::jsonb, ${tokenHash}, ${input.idempotencyKey}, ${ipHash}, ${input.deviceHash ?? null}::text, ${input.browserTimezone ?? null}::text) AS id`)
       : await tx.execute(sql`SELECT app.reserve_onboarding_number_claim(${input.businessId}::uuid, ${input.userId}::uuid, ${offer.e164}, ${selection}::jsonb, ${tokenHash}, ${input.idempotencyKey}) AS id`);
     const claimId = String((result.rows[0] as { id?: unknown } | undefined)?.id ?? ""); if (!claimId) throw new Error("Number claim could not be reserved.");
     await enqueueOutbox(tx, { topic: "phoneNumber.provision", businessId: input.businessId, aggregateType: "number_claim", aggregateId: claimId, dedupeKey: `phone-claim:${claimId}:provision`, payload: { claimId } });

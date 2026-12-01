@@ -214,6 +214,36 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
     });
   });
 
+  it("gives one trial without a text per device in 30 days, and records the device and the time zone", async () => {
+    await rollbackTest(async (tx) => {
+      const device = "device-hash-1";
+      const owners = [];
+      for (const name of ["First device clinic", "Second device clinic"]) {
+        const userId = randomUUID();
+        await tx.insert(users).values({ id: userId, email: `${userId}@example.invalid`, normalizedEmail: `${userId}@example.invalid`, name: "Sam Lee", emailVerified: true });
+        await tx.execute(sql`set local role lobbystack_app`);
+        const { businessId } = await createBusiness({ db: tx as unknown as Database }, { userId, name, timezone: "America/Toronto", businessType: "test" });
+        await tx.execute(sql`reset role`);
+        await tx.update(businesses).set({ onboardingStage: "phone_number", deploymentMode: "cloud" }).where(eq(businesses.id, businessId));
+        owners.push({ userId, businessId, browserTimezone: toronto, deviceHash: device, ipCountry: "CA" });
+      }
+      const [first, second] = owners as [typeof owners[number], typeof owners[number]];
+      const search = await as(tx, "lobbystack_app", db => searchBusinessNumberInventory({ db }, { ...first, claimTokenSecret, ipHash: "network-a" }, inventory));
+      await as(tx, "lobbystack_app", db => reserveOnboardingNumberClaim({ db }, { ...first, claimToken: search.numbers[0]!.claimToken, claimTokenSecret, idempotencyKey: randomUUID(), ipHash: "network-a" }));
+      expect((await tx.select({ deviceHash: numberTrials.deviceHash, browserTimezone: numberTrials.browserTimezone }).from(numberTrials).where(eq(numberTrials.businessId, first.businessId)))[0]).toEqual({ deviceHash: device, browserTimezone: toronto });
+
+      // Another account on another network, from the same browser, gets the plans before and during the search.
+      expect(await as(tx, "lobbystack_app", db => onboardingNumberTrialOutlook({ db }, { ...second, ipHash: "network-b" }))).toMatchObject({ verificationNeeded: false, refusal: "trial_device_limited" });
+      await expect(as(tx, "lobbystack_app", db => searchBusinessNumberInventory({ db }, { ...second, claimTokenSecret, ipHash: "network-b" }, inventory))).rejects.toMatchObject({ status: 429, code: "trial_device_limited" });
+      // An offer searched before the cookie came back still can't claim, since the claim checks the device under its lock.
+      const early = await as(tx, "lobbystack_app", db => searchBusinessNumberInventory({ db }, { ...second, deviceHash: null, claimTokenSecret, ipHash: "network-b" }, inventory));
+      await expect(as(tx, "lobbystack_app", db => reserveOnboardingNumberClaim({ db }, { ...second, claimToken: early.numbers[0]!.claimToken, claimTokenSecret, idempotencyKey: randomUUID(), ipHash: "network-b" }))).rejects.toMatchObject({ status: 429, code: "trial_device_limited" });
+      expect(await tx.select({ id: numberTrials.id }).from(numberTrials).where(eq(numberTrials.businessId, second.businessId))).toEqual([]);
+      // Another browser starts its own.
+      expect(await as(tx, "lobbystack_app", db => reserveOnboardingNumberClaim({ db }, { ...second, deviceHash: "device-hash-2", claimToken: early.numbers[0]!.claimToken, claimTokenSecret, idempotencyKey: randomUUID(), ipHash: "network-b" }))).toBeTruthy();
+    });
+  });
+
   describe("a trial number in the country the owner is in", () => {
     /** A direct cloud business on the number step, with a verified email and no mobile. */
     async function onNumberStep(tx: DatabaseTransaction, name: string, browserTimezone = toronto) {

@@ -512,7 +512,7 @@ async function trialAvailableInTransaction(tx: DatabaseTransaction, input: { use
 }
 
 /** Why the number step can't offer a trial now. number_country_restricted rules out any number, so it isn't only a trial's refusal. */
-export type NumberStepRefusal = "dedicated_number_requires_paid_plan" | "trial_already_used" | "trial_ip_limited" | "trial_not_available" | "email_verification_required" | "number_country_unknown" | NumberCountryRefusal;
+export type NumberStepRefusal = "dedicated_number_requires_paid_plan" | "trial_already_used" | "trial_ip_limited" | "trial_device_limited" | "trial_not_available" | "email_verification_required" | "number_country_unknown" | NumberCountryRefusal;
 
 export type OnboardingNumberTrialOutlook = {
   /** Whether a mobile must be verified before the number step can offer a trial. */
@@ -536,13 +536,17 @@ export async function trialEmailInTransaction(tx: DatabaseTransaction, userId: s
  * function that sees other workspaces' trials. A direct owner has no phone
  * step to prove themselves with instead, so the number step offers the
  * plans: trial_ip_limited when the network started a trial in the last 30
- * days, and trial_not_available when there's no trusted address or country
- * to check, or the browser's time zone puts the person elsewhere.
+ * days, trial_device_limited when the dashboard's device cookie did, and
+ * trial_not_available when there's no trusted address or country to check, or
+ * the browser's time zone puts the person elsewhere.
  */
-export async function directTrialNetworkRefusalInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string; ipHash?: string | null | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined }): Promise<"trial_ip_limited" | "trial_not_available" | null> {
+export async function directTrialNetworkRefusalInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string; ipHash?: string | null | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }): Promise<"trial_ip_limited" | "trial_device_limited" | "trial_not_available" | null> {
   if (trialNeedsPhoneVerification(input)) return "trial_not_available";
   const limited = await tx.execute(sql`SELECT app.number_trial_ip_used(${input.businessId}::uuid, ${input.userId}::uuid, ${input.ipHash}) AS used`);
-  return (limited.rows[0] as { used?: boolean } | undefined)?.used ? "trial_ip_limited" : null;
+  if ((limited.rows[0] as { used?: boolean } | undefined)?.used) return "trial_ip_limited";
+  if (!input.deviceHash) return null;
+  const device = await tx.execute(sql`SELECT app.number_trial_device_used(${input.businessId}::uuid, ${input.userId}::uuid, ${input.deviceHash}) AS used`);
+  return (device.rows[0] as { used?: boolean } | undefined)?.used ? "trial_device_limited" : null;
 }
 
 /**
@@ -555,7 +559,7 @@ export async function directTrialNetworkRefusalInTransaction(tx: DatabaseTransac
  * deployment trusts one, and a sanctioned country gets no number at all. The
  * claim keeps enforcing every rule itself.
  */
-export async function onboardingNumberTrialOutlookInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string; ipHash?: string | null | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; partnerMember?: boolean | undefined }): Promise<OnboardingNumberTrialOutlook> {
+export async function onboardingNumberTrialOutlookInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string; ipHash?: string | null | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined; partnerMember?: boolean | undefined }): Promise<OnboardingNumberTrialOutlook> {
   const business = (await tx.select({ deploymentMode: businesses.deploymentMode, timezone: businesses.timezone, partnerId: businesses.partnerId }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1))[0];
   if (!business) return { verificationNeeded: false, refusal: null };
   // The number search refuses the same, on every plan and deployment. A
@@ -602,7 +606,7 @@ export async function onboardingNumberTrialOutlookInTransaction(tx: DatabaseTran
   return { verificationNeeded: false, refusal: await directTrialNetworkRefusalInTransaction(tx, input) };
 }
 
-export async function onboardingNumberTrialOutlook(context: DomainContext, input: { userId: string; businessId: string; ipHash?: string | null | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined }): Promise<OnboardingNumberTrialOutlook & { partnerMember: boolean }> {
+export async function onboardingNumberTrialOutlook(context: DomainContext, input: { userId: string; businessId: string; ipHash?: string | null | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }): Promise<OnboardingNumberTrialOutlook & { partnerMember: boolean }> {
   return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     const partnerMember = (await requireBusinessMembership(tx, input)).via === "partner";
     return { ...await onboardingNumberTrialOutlookInTransaction(tx, { ...input, partnerMember }), partnerMember };

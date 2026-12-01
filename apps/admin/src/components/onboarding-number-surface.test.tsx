@@ -56,6 +56,13 @@ describe("a number step locked to the browser's country", () => {
     await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => url.includes("/skip?"))).toBe(true));
   });
 
+  it("offers the plans when this device already started a trial, and reports why", async () => {
+    setup("phone_number", false, false, undefined, "trial_device_limited", "CA", true, true);
+    expect(await screen.findByText("number.refusals.device")).toBeTruthy();
+    expect(screen.getByText("plans")).toBeTruthy();
+    await waitFor(() => telemetryRef.current!.expectEvent("web.onboarding.number_unavailable", { businessId: "business-1", code: "trial_device_limited" }));
+  });
+
   it("offers the plans with no country picker beside them", async () => {
     setup("phone_number", false, false, undefined, "trial_already_used", "CA", true, true);
     expect(await screen.findByText("number.refusals.trialUsed")).toBeTruthy();

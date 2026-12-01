@@ -425,7 +425,7 @@ describe.skipIf(!client)("the package's subscription", () => {
 
       // The trial claim refuses it too.
       await tx.execute(sql`set local session authorization lobbystack_app`);
-      const trialClaim = withBusinessTransaction(seller.context.db, { userId: sold.owner.userId, businessId: sold.businessId, actorType: "operator" }, async (inner) => await inner.execute(sql`select app.reserve_trial_number_claim(${sold.businessId}::uuid, ${sold.owner.userId}::uuid, ${phone}, ${JSON.stringify({ trial: true, verifiedPhone: phone })}::jsonb, ${randomUUID()}, ${randomUUID()}, null)`));
+      const trialClaim = withBusinessTransaction(seller.context.db, { userId: sold.owner.userId, businessId: sold.businessId, actorType: "operator" }, async (inner) => await inner.execute(sql`select app.reserve_trial_number_claim(${sold.businessId}::uuid, ${sold.owner.userId}::uuid, ${phone}, ${JSON.stringify({ trial: true, verifiedPhone: phone })}::jsonb, ${randomUUID()}, ${randomUUID()}, null, null, null)`));
       expect(await refusal(trialClaim)).toMatchObject({ code: "P0001", message: "partner_numbers_unavailable" });
       await tx.execute(sql`reset session authorization`);
       await tx.execute(sql`set local role lobbystack_app`);

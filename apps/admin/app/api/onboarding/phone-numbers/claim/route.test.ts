@@ -40,3 +40,12 @@ it("passes the browser's time zone, so the claim checks the offer's country agai
   await POST(request());
   expect(fixture.reserve).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ browserTimezone: null }));
 });
+
+it("passes the device cookie's hash, so the claim counts one trial per device", async () => {
+  const { attachTrialDevice } = await import("@/lib/trial-device");
+  const cookie = attachTrialDevice(new Request("http://localhost:3000/api/number-trial"), new Response()).headers.get("set-cookie")!.split(";")[0]!;
+  await POST(request({ cookie }));
+  expect(fixture.reserve).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ deviceHash: expect.stringMatching(/^[0-9a-f]{64}$/) }));
+  await POST(request());
+  expect(fixture.reserve).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ deviceHash: null }));
+});

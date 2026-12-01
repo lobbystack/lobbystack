@@ -148,6 +148,7 @@
       "paidPlan": "Dobijanje broja ovde zahteva plaćeni paket.",
       "trialUsed": "Ovaj radni prostor ili vaš telefon je već iskoristio besplatnu probu.",
       "network": "Besplatna proba je već počela sa ove mreže u poslednjih 30 dana.",
+      "device": "Besplatna proba je već počela na ovom uređaju u poslednjih 30 dana.",
       "unavailable": "Besplatan probni broj nije dostupan za ovaj radni prostor.",
       "verification": "Besplatan broj zahteva verifikovan telefon.",
       "emailVerification": "Verifikujte svoju imejl adresu pre nego što izaberete probni broj.",

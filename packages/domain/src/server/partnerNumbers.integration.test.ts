@@ -709,7 +709,7 @@ describe.skipIf(!client)("a partner's trial number", () => {
   function trialClaim(tx: DatabaseTransaction, input: { businessId: string; owner: Person; phone: string }): Promise<unknown> {
     const db = tx as unknown as Database;
     const selection = JSON.stringify({ countryCode: "CA", kind: "local", trial: true, verifiedPhone: input.phone });
-    return asAppSession(tx, async () => await withBusinessTransaction(db, { userId: input.owner.userId, businessId: input.businessId, actorType: "operator" }, async (inner) => await inner.execute(sql`select app.reserve_trial_number_claim(${input.businessId}::uuid, ${input.owner.userId}::uuid, ${testNumber()}, ${selection}::jsonb, ${randomUUID()}, ${randomUUID()}, ${randomUUID()})`)));
+    return asAppSession(tx, async () => await withBusinessTransaction(db, { userId: input.owner.userId, businessId: input.businessId, actorType: "operator" }, async (inner) => await inner.execute(sql`select app.reserve_trial_number_claim(${input.businessId}::uuid, ${input.owner.userId}::uuid, ${testNumber()}, ${selection}::jsonb, ${randomUUID()}, ${randomUUID()}, ${randomUUID()}, null, null)`)));
   }
 
   const availability = (acme: Awaited<ReturnType<typeof partner>>, input: { businessId: string; owner: Person }) => withBusinessTransaction(acme.context.db, { userId: input.owner.userId, businessId: input.businessId, actorType: "operator" }, async (inner) => await partnerNumberAvailabilityInTransaction(inner, input.businessId));

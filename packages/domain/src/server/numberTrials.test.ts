@@ -71,6 +71,8 @@ type Setup = {
   email?: { email: string; emailVerified: boolean } | null;
   used?: boolean;
   ipLimited?: boolean;
+  deviceLimited?: boolean;
+  deviceHash?: string | null;
   ipHash?: string | null;
   ipCountry?: string | null;
   /** The browser's time zone. By default, one in the request's country, or Toronto. */
@@ -85,7 +87,7 @@ const zoneFor = (country: string | null) => ZONES[country?.toUpperCase() ?? ""] 
 const ownerEmail = { email: "owner@example.invalid", emailVerified: true };
 
 /** The trial outlook for a business, with the reads it makes in the order it makes them. */
-function outlook({ deploymentMode = "cloud", timezone = "America/Toronto", partnerId = null, live = false, number = [], phone = [{ phone: null }], attempt = [], email = ownerEmail, used = false, ipLimited = false, ipHash = "network-hash", ipCountry = "CA", browserTimezone = zoneFor(ipCountry), partnerMember }: Setup = {}) {
+function outlook({ deploymentMode = "cloud", timezone = "America/Toronto", partnerId = null, live = false, number = [], phone = [{ phone: null }], attempt = [], email = ownerEmail, used = false, ipLimited = false, deviceLimited = false, deviceHash = "device-hash", ipHash = "network-hash", ipCountry = "CA", browserTimezone = zoneFor(ipCountry), partnerMember }: Setup = {}) {
   mocks.loadEntitlement.mockResolvedValue({ live });
   // verifiedPhone reads the phone's attempts only when the account has one.
   const hasPhone = Boolean((phone[0] as { phone?: string | null } | undefined)?.phone);
@@ -94,9 +96,10 @@ function outlook({ deploymentMode = "cloud", timezone = "America/Toronto", partn
   let trialReads = 0;
   const tx = {
     select: () => chain(rows.shift() ?? []),
-    execute: vi.fn(async () => ({ rows: [{ used: trialReads++ === 0 ? used : ipLimited }] })),
+    // The definer functions, in order: the trial used, the network, the device.
+    execute: vi.fn(async () => ({ rows: [{ used: [used, ipLimited, deviceLimited][trialReads++] ?? false }] })),
   };
-  return onboardingNumberTrialOutlookInTransaction(tx as never, { userId: "user-1", businessId: "business-1", ipHash, ipCountry, browserTimezone, ...(partnerMember === undefined ? {} : { partnerMember }) }).then((result) => ({ result, tx }));
+  return onboardingNumberTrialOutlookInTransaction(tx as never, { userId: "user-1", businessId: "business-1", ipHash, ipCountry, browserTimezone, deviceHash, ...(partnerMember === undefined ? {} : { partnerMember }) }).then((result) => ({ result, tx }));
 }
 
 beforeEach(() => { vi.clearAllMocks(); });
@@ -186,6 +189,18 @@ describe("the number step's trial outlook", () => {
   it("offers the plans when this network already started a trial in the last 30 days", async () => {
     const { result } = await outlook({ ipLimited: true });
     expect(result).toEqual({ verificationNeeded: false, refusal: "trial_ip_limited" });
+  });
+
+  it("offers the plans when this device already started a trial in the last 30 days", async () => {
+    const { result, tx } = await outlook({ deviceLimited: true });
+    expect(result).toEqual({ verificationNeeded: false, refusal: "trial_device_limited" });
+    expect(tx.execute).toHaveBeenCalledTimes(3);
+  });
+
+  it("skips the device check without a device cookie", async () => {
+    const { result, tx } = await outlook({ deviceLimited: true, deviceHash: null });
+    expect(result).toEqual({ verificationNeeded: false, refusal: null });
+    expect(tx.execute).toHaveBeenCalledTimes(2);
   });
 
   it("sends an unverified email to the plans until it verifies", async () => {

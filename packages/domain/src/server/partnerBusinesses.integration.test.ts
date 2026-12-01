@@ -428,7 +428,7 @@ describe.skipIf(!client)("phone numbers for a partner's business", () => {
       const apiClaim = asWorker(tx, async () => await withBusinessTransaction(context.db, { businessId, actorType: "worker" }, async (inner) => await inner.execute(sql`select app.reserve_api_number_claim(${businessId}::uuid, ${owner!.userId}::uuid, 'onboarding', null, ${testNumber()}, '{}'::jsonb, ${randomUUID()}, ${randomUUID()}, null, true)`)));
       expect(await refusal(apiClaim)).toMatchObject({ code: "P0001", message: "partner_number_limit_reached" });
       // The partner's trial number needs the owner's verified mobile too, whatever the business's own entitlement.
-      const trialClaim = asAppSession(tx, async () => await withBusinessTransaction(context.db, { userId: owner!.userId, businessId, actorType: "operator" }, async (inner) => await inner.execute(sql`select app.reserve_trial_number_claim(${businessId}::uuid, ${owner!.userId}::uuid, ${testNumber()}, '{}'::jsonb, ${randomUUID()}, ${randomUUID()}, null)`)));
+      const trialClaim = asAppSession(tx, async () => await withBusinessTransaction(context.db, { userId: owner!.userId, businessId, actorType: "operator" }, async (inner) => await inner.execute(sql`select app.reserve_trial_number_claim(${businessId}::uuid, ${owner!.userId}::uuid, ${testNumber()}, '{}'::jsonb, ${randomUUID()}, ${randomUUID()}, null, null, null)`)));
       expect(await refusal(trialClaim)).toMatchObject({ code: "P0001", message: "phone_verification_required" });
     });
   });
