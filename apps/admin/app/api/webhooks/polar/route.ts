@@ -59,9 +59,9 @@ function recordUnresolvedWebhook(
   }));
   // Staging has its own endpoint on the live Polar organization, so it gets
   // every production subscription event and finds none of their businesses.
-  // Only production's drop means a subscription didn't apply, so the other
-  // environments keep the log line and send no report.
-  if (deploymentEnvironment() !== "production") return;
+  // Its drops mean nothing, so it keeps the log line and sends no report. Any
+  // other label reports, so a mislabeled production can't go quiet.
+  if (deploymentEnvironment() === "staging") return;
   const context: PolarWebhookErrorContext = {
     operation: "polar_webhook.unresolved",
     route: ROUTE,

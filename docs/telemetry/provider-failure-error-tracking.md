@@ -13,11 +13,11 @@ Create an Error Tracking notification for alertable admin errors:
 
 ## Polar webhooks in staging
 
-Staging has its own webhook endpoint on the live Polar organization, so it gets every production subscription event and can't find the business for any of them. To keep that traffic out of the production issues, the admin sends `polar_webhook.unresolved` only when its `environment` is `production`. Outside production, the route prints the `ops.billing.webhook_unresolved` log line and sends no report.
+Staging has its own webhook endpoint on the live Polar organization, so it gets every production subscription event and can't find the business for any of them. To keep that traffic out of the production issues, the admin doesn't send `polar_webhook.unresolved` when its `environment` is `staging`. There, the route prints the `ops.billing.webhook_unresolved` log line and sends no report. Every other environment reports, so a production deployment with an unexpected label still does.
 
 `polar_webhook.failed` goes out from every environment. A 500 means the admin's own code or database failed, and Polar disables an endpoint after ten failed events in a row, staging's included. Add `environment = production` to the notification filter if you don't want staging's failures to notify you.
 
-The admin reads `environment` from `DEPLOYMENT_ENVIRONMENT`, which the [Dokploy release](../deployment/dokploy-release.md#change-a-build-time-admin-variable) bakes into each admin image. An image built any other way, such as a self-hosted one, leaves it empty, and the admin falls back to `RAILWAY_ENVIRONMENT_NAME` and then `NODE_ENV`.
+The admin takes `environment` from `RAILWAY_ENVIRONMENT_NAME` when Railway sets it. Otherwise it's `staging` when `APP_BASE_URL` points at `staging.lobbystack.com`, as it does on Dokploy staging, and `NODE_ENV` for any other deployment, which a production build sets to `production`.
 
 ## Notes
 
