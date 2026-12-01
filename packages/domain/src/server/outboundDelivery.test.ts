@@ -161,6 +161,30 @@ describe("rules every delivery follows", () => {
     expect(sender.twilio.sendSms).toHaveBeenCalledOnce();
   });
 
+  it.each(allKinds)("%s: records sms.delivery_accepted once the carrier takes the text", async (kind) => {
+    const { delivery, ready } = kinds[kind];
+    ready();
+    await expect(deliverOutbound(context, providers(), delivery)).resolves.toMatchObject({ status: "completed" });
+    const events = rows.events.recordProductEventBestEffort.mock.calls.map(([, event]) => event).filter((event) => event.name.startsWith("sms."));
+    expect(events).toEqual([expect.objectContaining({ name: "sms.delivery_accepted", businessId, properties: expect.objectContaining({ channel: "sms", provider: "twilio", providerStatus: "accepted", deliveryContext: kind }) })]);
+  });
+
+  it.each(allKinds)("%s: records sms.delivery_failed when the carrier refuses the text for good, and not on a retry", async (kind) => {
+    const { delivery, ready } = kinds[kind];
+    const smsEvents = () => rows.events.recordProductEventBestEffort.mock.calls.map(([, event]) => event).filter((event) => event.name.startsWith("sms."));
+    ready();
+    const sender = providers(); sender.twilio.sendSms.mockRejectedValue(twilioError(21610));
+    await deliverOutbound(context, sender, delivery, { isFinalAttempt: false });
+    expect(smsEvents()).toEqual([expect.objectContaining({ name: "sms.delivery_failed", properties: expect.objectContaining({ providerStatus: "rejected", deliveryContext: kind }) })]);
+    vi.clearAllMocks(); ready();
+    sender.twilio.sendSms.mockRejectedValue(new Error("socket hang up"));
+    await expect(deliverOutbound(context, sender, delivery, { isFinalAttempt: false })).rejects.toThrow("socket hang up");
+    expect(smsEvents()).toEqual([]);
+    vi.clearAllMocks(); ready();
+    await expect(deliverOutbound(context, sender, delivery, { isFinalAttempt: true })).rejects.toThrow("socket hang up");
+    expect(smsEvents()).toEqual([expect.objectContaining({ name: "sms.delivery_failed" })]);
+  });
+
   it.each(allKinds)("%s: a permanent Twilio error closes the row without a retry", async (kind) => {
     const { delivery, ready, released, closed, metered } = kinds[kind];
     ready();

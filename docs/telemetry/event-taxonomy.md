@@ -102,9 +102,10 @@ The answer gap skips caller speech that ended while the agent was still talking,
 
 ### SMS events
 
-- `sms.inbound_received`
-- `sms.delivery_accepted`
-- `sms.delivery_failed`
+- `sms.inbound_received`: a customer's text reached a business's number.
+- `sms.delivery_accepted`: the carrier took a text we sent. Every text goes out through `deliverOutbound`, so this counts them all. `deliveryContext` names the kind: `message` (a conversation reply), `changeCode`, `webCallCode`, `verificationCode`, `notification` or `operatorNotification`.
+- `sms.delivery_failed`: the carrier refused a text for good (`providerStatus` is `rejected`), or reported later that one failed or wasn't delivered. `deliveryContext` is as above.
+- `sms.provider_cost_recorded`: the carrier's price for a conversation text, with `costUsd` and `segments`.
 - `conversation.first_real_recorded`: a business's first real conversation, once per business, with `channel`. `kpi-spec.md` says what counts.
 - `onboarding.check_in_answered`: an owner confirmed an answer from the founder's check-in email, which LobbyStack no longer sends; links in emails already sent work for 30 days, with `answer` set to `still_testing`, `connect_number`, `test_call_mistakes`, or `not_a_fit`. The server records it once per business and answer.
 - `conversation.automation_paused`

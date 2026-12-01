@@ -2,10 +2,10 @@ import { randomUUID } from "node:crypto";
 
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { businessMemberships, businesses, contacts, conversations, createDatabaseClient, messages, operatorNotificationDeliveries, outboxMessages, phoneNumbers, users, type Database, type DatabaseTransaction, defaultAgentIdOf } from "@lobbystack/db";
+import { businessMemberships, businesses, contacts, conversations, createDatabaseClient, messages, operatorNotificationDeliveries, outboxMessages, phoneNumbers, productEvents, users, type Database, type DatabaseTransaction, defaultAgentIdOf } from "@lobbystack/db";
 
 import { appendMessage } from "./conversations";
-import { loadSmsDeliveryTarget, markSmsSent, receiveInboundSms, recordSmsProviderPricing } from "./sms";
+import { loadSmsDeliveryTarget, markSmsSent, receiveInboundSms, recordSmsProviderPricing, updateSmsDeliveryStatus } from "./sms";
 import { loadTextReplyContext, saveTextReply, TEXT_REPLY_BUSINESS_DAILY_LIMIT, TEXT_REPLY_CONVERSATION_DAILY_LIMIT, TEXT_REPLY_LOOP_LIMIT } from "./textReplies";
 
 // Explicit opt-in only; never fall back to DATABASE_URL or load an env file.
@@ -332,6 +332,24 @@ describe.skipIf(!testUrl)("AI text replies against PostgreSQL under production l
 
       const rows = await tx.execute<{ event_kind: string }>(sql`select event_kind from unit_economics_events where business_id = ${business.businessId}`);
       expect(rows.rows).toEqual([{ event_kind: "sms_provider" }]);
+    });
+  });
+
+  it("records SMS telemetry for a text in, a failed reply and its cost", async () => {
+    await rollbackTest(async (tx) => {
+      const business = await seedBusiness(tx, { enabled: true });
+      const events = async (name: string) => (await tx.select({ properties: productEvents.properties }).from(productEvents).where(and(eq(productEvents.businessId, business.businessId), eq(productEvents.name, name)))).map((row) => row.properties);
+      const { messageId } = await business.receive("Are you open Sunday?");
+      const conversationId = await business.conversationId();
+      expect(await events("sms.inbound_received")).toEqual([expect.objectContaining({ conversationId, channel: "sms", provider: "twilio" })]);
+
+      const saved = await asWorker(tx, (db) => saveTextReply({ db }, { businessId: business.businessId, conversationId, answeringMessageId: messageId!, body: "Yes" }));
+      await tx.update(messages).set({ providerMessageId: `SM-${saved}`, status: "sent" }).where(eq(messages.id, saved!));
+      await asWorker(tx, (db) => updateSmsDeliveryStatus({ db }, { businessId: business.businessId, providerMessageId: `SM-${saved}`, providerStatus: "undelivered" }));
+      expect(await events("sms.delivery_failed")).toEqual([expect.objectContaining({ channel: "sms", provider: "twilio", providerStatus: "undelivered", deliveryContext: "message" })]);
+
+      await asWorker(tx, (db) => recordSmsProviderPricing({ db }, { businessId: business.businessId, providerMessageId: `SM-${saved}`, providerCostUsd: 0.0079, providerNumSegments: 1 }));
+      expect(await events("sms.provider_cost_recorded")).toEqual([expect.objectContaining({ conversationId, channel: "sms", provider: "twilio", costUsd: 0.0079, segments: 1 })]);
     });
   });
 });
