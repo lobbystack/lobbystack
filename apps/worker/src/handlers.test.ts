@@ -1442,11 +1442,67 @@ describe("worker handlers", () => {
     expect(markBillingUsageSynced).not.toHaveBeenCalled();
   });
 
-  it("checks a text's price again later when the carrier has no record of it yet, and gives up after an hour", async () => {
-    const job = pricingJob("sms.syncPrice", { providerMessageId: "SM123", providerStatus: "delivered" });
-    const dependencies = { domain: { db: undefined as never }, telephony: twilioTelephony({ getMessagePricing: vi.fn().mockResolvedValue({}) }) };
-    await expect(handleJob(job, dependencies, { queuedAtMs: Date.now() })).resolves.toEqual({ status: "deferred", entityId: "SM123", retryAt: expect.any(Date) });
-    await expect(handleJob(job, dependencies, { queuedAtMs: Date.now() - 2 * 60 * 60_000 })).rejects.toThrow(/pricing is incomplete/);
+  describe("a text Twilio hasn't priced yet", () => {
+    // What TwilioProvider.getMessagePricing returns before Twilio sets the price.
+    const unpriced = { providerUpdatedAt: "2026-12-01T19:05:00.000Z", providerNumSegments: 1 };
+    const priced = { ...unpriced, providerPrice: -0.0083, providerPriceUnit: "usd", providerCostUsd: 0.0083 };
+    const minutes = (count: number) => count * 60_000;
+    const run = async (providerStatus: string, pricing: Record<string, unknown>, ageMs: number) => {
+      const job = pricingJob("sms.syncPrice", { providerMessageId: "SM123", providerStatus });
+      const result = await handleJob(job, { domain: { db: undefined as never }, telephony: twilioTelephony({ getMessagePricing: vi.fn().mockResolvedValue(pricing) }) }, { queuedAtMs: Date.now() - ageMs });
+      return { job, result };
+    };
+
+    it("checks again later without spending an attempt, less often after the first hour", async () => {
+      const early = (await run("delivered", unpriced, 0)).result;
+      expect(early).toEqual({ status: "deferred", entityId: "SM123", retryAt: expect.any(Date) });
+      expect((early as { retryAt: Date }).retryAt.getTime() - Date.now()).toBeLessThanOrEqual(minutes(2));
+      const late = (await run("delivered", unpriced, minutes(90))).result;
+      expect(late).toEqual({ status: "deferred", entityId: "SM123", retryAt: expect.any(Date) });
+      expect((late as { retryAt: Date }).retryAt.getTime() - Date.now()).toBeGreaterThan(minutes(10));
+      expect(recordSmsProviderPricing).not.toHaveBeenCalled();
+    });
+
+    it("records the price once Twilio sets it", async () => {
+      vi.mocked(recordSmsProviderPricing).mockResolvedValue(true);
+      const { job, result } = await run("delivered", priced, minutes(5));
+      expect(result).toEqual({ status: "completed", entityId: "SM123" });
+      expect(recordSmsProviderPricing).toHaveBeenCalledWith({ db: undefined as never }, { businessId: job.businessId, providerMessageId: "SM123", ...priced });
+    });
+
+    it("records no cost for a failed or canceled text that's still unpriced at the end of the wait", async () => {
+      vi.mocked(recordSmsProviderPricing).mockResolvedValue(true);
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      for (const status of ["failed", "canceled"]) {
+        vi.mocked(recordSmsProviderPricing).mockClear();
+        const { job, result } = await run(status, unpriced, minutes(7 * 60));
+        expect(result).toEqual({ status: "completed", entityId: "SM123" });
+        expect(recordSmsProviderPricing).toHaveBeenCalledWith({ db: undefined as never }, { businessId: job.businessId, providerMessageId: "SM123", providerUpdatedAt: unpriced.providerUpdatedAt, providerCostUsd: 0 });
+      }
+      expect(warn).not.toHaveBeenCalled();
+    });
+
+    it("warns and skips, without failing, when a text that went out is still unpriced at the end of the wait", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      await expect(run("delivered", unpriced, minutes(7 * 60))).resolves.toMatchObject({ result: { status: "skipped", entityId: "SM123" } });
+      expect(recordSmsProviderPricing).not.toHaveBeenCalled();
+      expect(JSON.parse(String(warn.mock.calls[0]?.[0]))).toEqual({ event: "sms.price_missing", carrier: "twilio", providerMessageId: "SM123", providerStatus: "delivered", reason: "never_priced" });
+    });
+
+    it("warns and skips at once when the price isn't in US dollars", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      await expect(run("delivered", { ...unpriced, providerPrice: -0.0075, providerPriceUnit: "eur" }, 0)).resolves.toMatchObject({ result: { status: "skipped", entityId: "SM123" } });
+      expect(recordSmsProviderPricing).not.toHaveBeenCalled();
+      expect(JSON.parse(String(warn.mock.calls[0]?.[0]))).toMatchObject({ event: "sms.price_missing", reason: "not_usd", priceUnit: "eur" });
+    });
+  });
+
+  it("checks a Telnyx text's price again later while Telnyx has no detail record for it", async () => {
+    const getMessagePricing = vi.fn().mockResolvedValue({});
+    const telephony = { forNumber: (carrier: string) => carrier === "telnyx" ? { carrier: "telnyx", sms: { carrier: "telnyx", getMessagePricing } } : undefined } as never;
+    const job = pricingJob("sms.syncPrice", { providerMessageId: "msg_1", providerStatus: "delivered", carrier: "telnyx" });
+    await expect(handleJob(job, { domain: { db: undefined as never }, telephony }, { queuedAtMs: Date.now() })).resolves.toEqual({ status: "deferred", entityId: "msg_1", retryAt: expect.any(Date) });
+    expect(getMessagePricing).toHaveBeenCalledWith({ providerMessageId: "msg_1" });
   });
 
   it("records complete Twilio SMS pricing only for terminal messages", async () => {

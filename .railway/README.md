@@ -40,13 +40,11 @@ After you apply the production source rollout, the parser should report no produ
 
 `template.ts` declares the published LobbyStack template at [railway.com/deploy/lobbystack](https://railway.com/deploy/lobbystack) (template id `c85ce52d-09f7-434e-a3ee-be1da2755622`). Railway’s CLI and API can’t apply changes to a template, so make each change in the dashboard under **Templates > LobbyStack**, then update `template.ts` to match. The editor stages each change until you select **Apply**.
 
-The template's `migrate`, `admin` and `worker` services run prebuilt images from Docker Hub (`morencyr/lobbystack-migrator`, `morencyr/lobbystack-admin` and `morencyr/lobbystack-worker`), so a deploy doesn't depend on reaching the source repository. To publish a release, log in with `docker login`, then build and push the images for `origin/main`:
+The template's `migrate`, `admin` and `worker` services run `ghcr.io/lobbystack/lobbystack-migrator:latest`, `ghcr.io/lobbystack/lobbystack-admin:latest` and `ghcr.io/lobbystack/lobbystack-worker:latest`. CI's `public-images.yml` workflow pushes those images to GitHub Container Registry (GHCR) after each commit to `main` that passes its checks. A new deploy gets the image from the latest merge, with no publishing step.
 
-```bash
-scripts/publish-images.sh origin/main morencyr
-```
+An existing deployment updates when its owner redeploys. The template also turns on Railway's image auto-updates for those three services (**Settings > Source > Configure Auto Updates**). Each service then redeploys between 02:00 and 06:00 UTC once Railway sees `latest` move. Railway caches its registry checks for up to a few hours, so an update can wait until the next night.
 
-The script tags each image with the short commit and `latest`. New deploys pick up `latest`. Existing self-hosted deployments update when their owner redeploys.
+Deployments made before 2026-12-01 run `morencyr/lobbystack-*` images from Docker Hub, which no longer get updates. To switch one, open `migrate`, `admin` and `worker` in turn, go to **Settings > Source**, and change the source image to the matching `ghcr.io/lobbystack/lobbystack-*:latest` image. Turn on auto-updates in the same section, then deploy the staged changes.
 
 Update the template when you add or remove a service or a variable in `railway.ts`. Mark a user-supplied value as optional unless every deployment needs it. Generate secrets in the template with `${{secret(64)}}`.
 

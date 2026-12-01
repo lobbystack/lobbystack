@@ -2,6 +2,14 @@
 
 LobbyStack's own production and staging moved to Dokploy on 2026-10-21; see [Deploy LobbyStack on Dokploy](dokploy.md). The Railway project stays frozen as a rollback until 2026-11-04: its admin runs in maintenance mode and its worker and staging services are stopped. Don't deploy to it or apply `.railway/railway.ts` in that time. This page still describes a Railway deployment for self-hosters and for that rollback.
 
+## Self-hosting template images
+
+The [LobbyStack Railway template](https://railway.com/deploy/lobbystack) runs the `latest` images that `.github/workflows/public-images.yml` pushes to `ghcr.io/lobbystack/lobbystack-{migrator,admin,worker}` after each commit to `main` that passes CI. A new deploy gets the image from the latest merge, with no publishing step. An existing deployment updates when its owner redeploys, or by itself through Railway's image auto-updates (**Settings > Source > Configure Auto Updates**), which the template turns on for `migrate`, `admin` and `worker` between 02:00 and 06:00 UTC.
+
+Deployments made before 2026-12-01 still point at the `morencyr/lobbystack-*` images on Docker Hub, which no longer get updates. On each of the three services, change **Settings > Source** to the matching `ghcr.io/lobbystack/lobbystack-*:latest` image, turn on auto-updates, and deploy the staged changes. `.railway/README.md` covers how to change the template itself.
+
+## Infrastructure as Code
+
 Manage the project with Railway Infrastructure as Code in `.railway/railway.ts`. The definition adopts the isolated parity staging environment: admin, worker, a separate migrator, PostgreSQL 16 with pgvector, Redis 7, two persistent volumes, and a private bucket. See `.railway/README.md` for explicit environment selection and plan/apply commands.
 
 Legacy `apps/*/railway.json` files have been removed. Do not reintroduce per-service Config as Code. Review every IaC plan before applying, and preserve existing credentials with `preserve()`; never export secrets into source.
