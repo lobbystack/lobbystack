@@ -217,6 +217,90 @@ describe("LiveCallController greeting", () => {
     expect(greetings(socket)).toHaveLength(1);
   });
 
+  const greetingNotes = (socket: FakeSocket) => sentOfType(socket, "session.thinking.append").filter((event) => event.event_id === "caller_over_greeting");
+
+  async function greetingHeard(greetingEvents: GreetingEvent[]) {
+    const call = setup({ onGreeting: (event) => greetingEvents.push(event) });
+    call.socket.socket.emit("open");
+    startSession(call.socket);
+    await vi.advanceTimersByTimeAsync(500);
+    call.socket.emit("session.commentary.appended", { client_event_id: "greeting_1" });
+    await vi.advanceTimersByTimeAsync(500);
+    call.socket.emit("session.output_transcript.delta", { delta: "Thanks for", start_ms: 300, end_ms: 900 });
+    return call;
+  }
+
+  it("lets GPT-Live answer a caller who talks over the greeting, without starting it over", async () => {
+    fakeTimers();
+    const greetingEvents: GreetingEvent[] = [];
+    const { socket } = await greetingHeard(greetingEvents);
+    // The caller starts at 700 ms, before the greeting's words so far end.
+    socket.emit("session.input_transcript.delta", { delta: "Hi, I need a plumber", start_ms: 700, end_ms: 1_400 });
+    expect(greetingNotes(socket)).toEqual([expect.objectContaining({ delegation_id: null, content: expect.stringContaining("don't start the greeting over") })]);
+    expect(greetingEvents.map((event) => event.step)).toEqual(["sent", "acknowledged", "spoken", "interrupted"]);
+    socket.emit("session.input_transcript.delta", { delta: " for tomorrow.", start_ms: 1_400, end_ms: 2_000 });
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(greetingNotes(socket)).toHaveLength(1);
+    expect(greetings(socket)).toHaveLength(1);
+  });
+
+  it("reports a greeting that played out before the caller spoke, and leaves GPT-Live alone", async () => {
+    fakeTimers();
+    const greetingEvents: GreetingEvent[] = [];
+    const { socket } = await greetingHeard(greetingEvents);
+    socket.emit("session.input_transcript.delta", { delta: "Hi, I need a plumber", start_ms: 1_200, end_ms: 1_900 });
+    expect(greetingNotes(socket)).toHaveLength(0);
+    expect(greetingEvents.at(-1)).toMatchObject({ step: "completed", attempt: 1 });
+  });
+
+  it("sends no note when the caller spoke before the greeting started", async () => {
+    fakeTimers();
+    const greetingEvents: GreetingEvent[] = [];
+    const { socket } = setup({ onGreeting: (event) => greetingEvents.push(event) });
+    socket.socket.emit("open");
+    startSession(socket);
+    await vi.advanceTimersByTimeAsync(500);
+    socket.emit("session.input_transcript.delta", { delta: "Hello?", start_ms: 200, end_ms: 600 });
+    socket.emit("session.output_transcript.delta", { delta: "Hi, thanks for calling.", start_ms: 900, end_ms: 1_800 });
+    socket.emit("session.input_transcript.delta", { delta: "Yes, hi.", start_ms: 1_500, end_ms: 2_000 });
+    expect(greetingNotes(socket)).toHaveLength(0);
+    expect(greetingEvents.map((event) => event.step)).toEqual(["sent", "spoken"]);
+  });
+
+  // The caller's voice reaches the sideband before their transcript does.
+  it("holds a greeting retry while the caller is audibly speaking, and drops it once their words arrive", async () => {
+    fakeTimers();
+    const { socket } = setup();
+    socket.socket.emit("open");
+    startSession(socket);
+    await vi.advanceTimersByTimeAsync(500);
+    socket.emit("session.commentary.appended", { client_event_id: "greeting_1" });
+    // The retry is due at 5,000 ms; the caller starts talking at 4,800 ms.
+    await vi.advanceTimersByTimeAsync(4_300);
+    socket.emit("session.input_audio.append", { audio: pcm(3_000) });
+    await vi.advanceTimersByTimeAsync(500);
+    expect(greetings(socket)).toHaveLength(1);
+    socket.emit("session.input_transcript.delta", { delta: "Hello, is anyone there?", start_ms: 4_800, end_ms: 5_300 });
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(greetings(socket)).toHaveLength(1);
+  });
+
+  it("sends a held greeting retry once loud audio without words has passed", async () => {
+    fakeTimers();
+    const { socket } = setup();
+    socket.socket.emit("open");
+    startSession(socket);
+    await vi.advanceTimersByTimeAsync(500);
+    socket.emit("session.commentary.appended", { client_event_id: "greeting_1" });
+    await vi.advanceTimersByTimeAsync(4_300);
+    socket.emit("session.input_audio.append", { audio: pcm(3_000) });
+    // 800 ms after the loud chunk, with no transcript, the retry goes out.
+    await vi.advanceTimersByTimeAsync(799);
+    expect(greetings(socket)).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(greetings(socket)).toHaveLength(2);
+  });
+
   it("doesn't send the greeting once the caller has spoken", async () => {
     fakeTimers();
     const { socket } = setup();

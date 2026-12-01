@@ -103,9 +103,11 @@ export type GreetingEvent = {
   /**
    * "spoken": the agent's voice was heard; attempt N means it followed
    * the Nth greeting command, and attempt 0 that it spoke before any. "sent",
-   * "acknowledged" and "failed" track each command.
+   * "acknowledged" and "failed" track each command. Once the caller speaks,
+   * "completed" means the greeting had played out before their words, and
+   * "interrupted" that they spoke over it.
    */
-  step: "sent" | "acknowledged" | "spoken" | "failed";
+  step: "sent" | "acknowledged" | "spoken" | "completed" | "interrupted" | "failed";
   attempt: number;
   /** What sent the command: the session starting, or a retry after an acknowledged command went unspoken. */
   trigger?: "start" | "retry";
@@ -216,6 +218,10 @@ const GREETING_COMMANDS = 3;
 // With no speech this long after a greeting command that won't be retried,
 // the greeting isn't coming, and silence counts from then.
 const GREETING_SILENCE_WAIT_MS = 6_500;
+// The caller's voice reaches the sideband before their transcript, so a
+// greeting command waits while it's loud, for this long at most, and the
+// transcript then stops it.
+const GREETING_HOLD_MAX_MS = 3_000;
 // Reflected audio is 16-bit PCM at 24 kHz. A chunk this loud is voice;
 // silence on staging calls stayed far below it.
 const VOICE_RMS = 400;
@@ -292,6 +298,7 @@ const PASSCODE_IDLE_MS = 60_000;
 // The facts GPT-Live receives when a request fails. Its instructions say what to do then.
 const FAILED_ANSWER = "The backend couldn't complete this request.";
 const CALLER_SPOKE_AGAIN = "The caller spoke again before the call ended, so reply to what they said.";
+const GREETING_INTERRUPTED = "The caller spoke before the greeting finished. Reply to what they said, and don't start the greeting over.";
 const STILL_WORKING = "Still checking. This is taking a few more seconds.";
 // Commands for GPT-Live when the call has to end, or a transfer didn't go through.
 const WRAP_UP: Record<LiveCallWrapUp, string> = {
@@ -411,7 +418,10 @@ export class LiveCallController {
   private sessionAlive = false;
   private greetingAttempts = 0;
   private greetingStarted = false;
+  // The agent has started speaking. Whether the greeting then played out,
+  // was cut short by the caller, or came after the caller spoke first.
   private greetingSpoken = false;
+  private greetingOutcome: "completed" | "interrupted" | "after_caller" | undefined;
   private readonly pendingAppends = new Map<string, PendingAppend>();
   // Delegations run one at a time in arrival order. A newer request supersedes
   // an unfinished older one: its result goes to GPT-Live as background facts
@@ -743,9 +753,17 @@ export class LiveCallController {
 
   // Stops once either side has spoken or the call is ending, so a greeting
   // never talks over the caller or a goodbye.
-  private sendGreeting(trigger: NonNullable<GreetingEvent["trigger"]>): void {
+  private sendGreeting(trigger: NonNullable<GreetingEvent["trigger"]>, heldSince?: number): void {
     const stopped = () => this.greetingSpoken || this.callerSpoke() || this.finished || this.ending || this.greetingAttempts >= GREETING_COMMANDS;
     if (stopped()) return;
+    // The caller is audibly talking, and their words may be about to arrive.
+    const now = performance.now();
+    const quietInMs = this.lastCallerVoiceAt + CALLER_CHECK_QUIET_MS - now;
+    if (quietInMs > 0 && now - (heldSince ?? now) < GREETING_HOLD_MAX_MS) {
+      clearTimeout(this.greetingTimer);
+      this.greetingTimer = setTimeout(() => this.sendGreeting(trigger, heldSince ?? now), quietInMs);
+      return;
+    }
     void this.ready.then((setup) => {
       const greeting = setup.greeting?.trim();
       // An agent with no greeting waits for the caller, and silence counts from the start.
@@ -767,6 +785,30 @@ export class LiveCallController {
     clearTimeout(this.greetingGiveUpTimer);
     this.reportGreeting("spoken");
     this.armSilence();
+  }
+
+  /**
+   * The caller's first words show how the greeting went. Words that start
+   * before the agent's speech so far ends cut the greeting short: GPT-Live
+   * stops to listen, and a quiet note keeps it on the caller's words, so it
+   * doesn't say the greeting again over them. On a call from November 26 to
+   * 30, a greeting cut after its first word was followed by a second one.
+   */
+  private settleGreeting(callerStartMs: number): void {
+    if (this.greetingOutcome || this.greetingAttempts === 0) return;
+    if (!this.greetingSpoken) {
+      // The caller spoke first, so the agent's reply may well greet them.
+      this.greetingOutcome = "after_caller";
+      return;
+    }
+    if (callerStartMs >= this.lastSpeechEndMs) {
+      this.greetingOutcome = "completed";
+      this.reportGreeting("completed");
+      return;
+    }
+    this.greetingOutcome = "interrupted";
+    this.reportGreeting("interrupted");
+    this.send({ type: "session.thinking.append", delegation_id: null, content: GREETING_INTERRUPTED, event_id: "caller_over_greeting" });
   }
 
   private reportGreeting(step: GreetingEvent["step"], trigger?: GreetingEvent["trigger"], error?: string): void {
@@ -938,6 +980,7 @@ export class LiveCallController {
   private heardCaller(startMs: number): void {
     this.lastCallerAt = performance.now();
     this.lastCallerStartMs = Math.max(this.lastCallerStartMs, startMs);
+    this.settleGreeting(startMs);
     const hangup = this.pendingHangup;
     if (!hangup || startMs <= hangup.afterMs) return;
     if (this.callerDone) hangup.callerSpoke = true;
