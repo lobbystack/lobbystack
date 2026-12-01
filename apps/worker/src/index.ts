@@ -25,6 +25,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import OpenAI from "openai";
 
 import { createWorkerDomainContext } from "./domainContext";
+import { workerSmsCodeCounter } from "./smsCodeCounter";
 import { createFailureReporter } from "./failureReporting";
 import { handleJob, type WorkerDependencies } from "./handlers";
 import { startHealthServer } from "./health";
@@ -154,7 +155,7 @@ async function main(): Promise<void> {
   };
   const state = { ready: false, redis: false, database: false, storage: false, activeJobs: 0, draining: false };
   const embeddings = createEmbeddingProvider();
-  const domain = createWorkerDomainContext({ db: database.db, snapshotCache: getWorkerSnapshotCache(), brandChanges: brandChangePublisher, ...(embeddings ? { embeddings } : {}) });
+  const domain = createWorkerDomainContext({ db: database.db, snapshotCache: getWorkerSnapshotCache(), brandChanges: brandChangePublisher, smsCodeCounter: workerSmsCodeCounter, ...(embeddings ? { embeddings } : {}) });
   const liveCalls = createLiveCallHandler({ domain, attachLock: realtime });
   const health = startHealthServer(workerPort, state, liveCalls.handle);
   const email = createEmailProvider();

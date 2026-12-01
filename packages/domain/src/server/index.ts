@@ -86,6 +86,7 @@ export * from "./rules";
 export * from "./channelRules";
 export * from "./sms";
 export * from "./smsSender";
+export * from "./smsCodeLimits";
 export * from "./snapshotCache";
 export * from "./storage";
 export * from "./tenancy";
