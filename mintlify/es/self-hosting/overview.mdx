@@ -86,6 +86,18 @@ Una implementación creada con una versión anterior de la plantilla tiene el do
 
 El panel solo responde en el nombre de host de `APP_BASE_URL`, los orígenes exactos de `AUTH_TRUSTED_ORIGINS` y los dominios de sus socios. Después del cambio, el dominio de Railway recibe un error 404. Para conservarlo, agregue su origen a `AUTH_TRUSTED_ORIGINS`. Un patrón como `https://*.example.com` no hace accesible ningún nombre de host, así que agregue cada nombre de host como un origen propio. Las comprobaciones de estado y los webhooks de los proveedores responden en cualquier nombre de host.
 
+### Mantenga su implementación al día
+
+La plantilla ejecuta las imágenes `latest` de `admin`, `worker` y `migrate`, que LobbyStack publica en GitHub Container Registry después de cada cambio en su rama `main`. Railway vuelve a implementar cada servicio con la nueva imagen entre las 02:00 y las 06:00 UTC, cuando la detecta. Sus comprobaciones pueden tardar unas horas, así que una actualización puede esperar hasta la noche siguiente. Para cambiar el horario o desactivar las actualizaciones, abra la sección **Settings** del servicio y seleccione **Configure Auto Updates** en **Source**. Para actualizar de inmediato, vuelva a implementar los tres servicios.
+
+Una implementación creada antes de diciembre de 2026 ejecuta imágenes de Docker Hub que ya no reciben actualizaciones. Para cambiarla, abra la sección **Settings** de cada servicio de la lista y cambie su imagen de origen:
+
+- `migrate`: `ghcr.io/lobbystack/lobbystack-migrator:latest`
+- `admin`: `ghcr.io/lobbystack/lobbystack-admin:latest`
+- `worker`: `ghcr.io/lobbystack/lobbystack-worker:latest`
+
+Active las actualizaciones automáticas de cada uno en la misma sección y luego implemente los cambios pendientes.
+
 ## Base oficial
 
 El archivo [`docker-compose.yml`](https://github.com/lobbystack/lobbystack/blob/main/docker-compose.yml) del repositorio ejecuta:
