@@ -548,8 +548,9 @@ export async function directTrialNetworkRefusalInTransaction(tx: DatabaseTransac
 }
 
 /**
- * Whether the dashboard's device cookie started a trial in the last 30 days,
- * in any workspace, including one deleted since. False without a cookie.
+ * Whether the dashboard's device cookie started a trial, with a text or
+ * without, in the last 30 days, in any workspace, including one deleted
+ * since. False without a cookie.
  */
 export async function trialDeviceUsedInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string; deviceHash?: string | null | undefined }): Promise<boolean> {
   if (!input.deviceHash) return false;
@@ -611,8 +612,9 @@ export async function onboardingNumberTrialOutlookInTransaction(tx: DatabaseTran
   if (verified) {
     const refusal = hostTrialCountryRefusal({ ipCountry: input.ipCountry, verifiedCountry: verified.countryCode, trialCountries: countries });
     if (refusal || (numberCountry !== null && numberCountry !== verified.countryCode)) return { verificationNeeded: false, refusal: refusal ?? "trial_country_mismatch" };
-    // The same once-per-account and per-phone rule the claim applies.
-    return { verificationNeeded: false, refusal: await numberTrialUsedInTransaction(tx, input) ? "trial_already_used" : null };
+    // The same once-per-account and per-phone rule the claim applies, and a trial with a text is once per device in 30 days too.
+    if (await numberTrialUsedInTransaction(tx, input)) return { verificationNeeded: false, refusal: "trial_already_used" };
+    return { verificationNeeded: false, refusal: await trialDeviceUsedInTransaction(tx, input) ? "trial_device_limited" : null };
   }
   // The same once-per-workspace, per-user and per-phone rule the claim applies.
   if (await numberTrialUsedInTransaction(tx, input)) return { verificationNeeded: false, refusal: "trial_already_used" };

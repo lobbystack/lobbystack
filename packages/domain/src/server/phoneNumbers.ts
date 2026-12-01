@@ -8,7 +8,7 @@ import { isCarrierId, type CarrierId } from "@lobbystack/providers/telephony/typ
 import { requireBusinessAdmin } from "../authz";
 import type { DomainContext } from "./context";
 import { loadEntitlement } from "./entitlement";
-import { activateNumberTrialInTransaction, enqueueNumberRouting, failNumberTrialInTransaction, isNumberCountry, keepBusinessNumbersInTransaction, trialCountries, trialEmailInTransaction, directTrialNetworkRefusalInTransaction, numberCountryLocked, trialNumberPaidForInTransaction, verifiedPhone, type NumberCountry } from "./numberTrials";
+import { activateNumberTrialInTransaction, enqueueNumberRouting, failNumberTrialInTransaction, isNumberCountry, keepBusinessNumbersInTransaction, trialCountries, trialDeviceUsedInTransaction, trialEmailInTransaction, directTrialNetworkRefusalInTransaction, numberCountryLocked, trialNumberPaidForInTransaction, verifiedPhone, type NumberCountry } from "./numberTrials";
 import { isPastNumberStage, LEGACY_PHONE_STAGES, soldNumberKind } from "@lobbystack/shared";
 import { normalizeOnboardingStage, NUMBER_CLAIM_STAGES, numberRequired } from "./onboarding";
 import { loadPartnerNumberStanding, newPartnerNumberRefusal, numberCountsForPartnerInTransaction, partnerKeyNumberRefusal, partnerReplacementRefusal, partnerTrialOffered, recordPartnerNumberCostInTransaction, unclaimedPartnerDemoInTransaction } from "./partnerNumbers";
@@ -256,6 +256,8 @@ export async function numberEligibilityInTransaction(tx: DatabaseTransaction, in
     if (lockedCountry && !trialCountryList.includes(lockedCountry)) throw refused("partner_number_limit_reached");
     const used = await tx.select({ id: numberTrials.id }).from(numberTrials).where(and(eq(numberTrials.businessId, input.businessId), ne(numberTrials.status, "failed"))).limit(1);
     if (used.length) throw refused("trial_already_used");
+    // Every trial is once per device in 30 days.
+    if (await trialDeviceUsedInTransaction(tx, { userId: input.userId, businessId: input.businessId, deviceHash: input.deviceHash })) throw refused("trial_device_limited");
     trial = { verifiedPhone: verified.phone };
   } else if (business.deploymentMode === "cloud" && !entitlement.live) {
     // A partner's business that isn't live, such as one whose package isn't
@@ -278,6 +280,8 @@ export async function numberEligibilityInTransaction(tx: DatabaseTransaction, in
       const countryRefusal = hostTrialCountryRefusal({ ipCountry, verifiedCountry: verified.countryCode, trialCountries: trialCountryList });
       if (countryRefusal) throw refused(countryRefusal);
       if (lockedCountry && lockedCountry !== verified.countryCode) throw refused("trial_country_mismatch");
+      // A trial with a text is once per device in 30 days too.
+      if (await trialDeviceUsedInTransaction(tx, { userId: input.userId, businessId: input.businessId, deviceHash: input.deviceHash })) throw refused("trial_device_limited");
       trial = { verifiedPhone: verified.phone };
     } else {
       // The dashboard checks the request's own network and country, and a
@@ -362,7 +366,7 @@ export async function reserveOnboardingNumberClaim(context: DomainContext, input
     // The claim function checks the stored stage. A direct business old code
     // left on the phone step goes on to the number first.
     await tx.update(businesses).set({ onboardingStage: "phone_number", updatedAt: new Date() }).where(and(eq(businesses.id, input.businessId), isNull(businesses.partnerId), inArray(businesses.onboardingStage, ["verify_phone", ...LEGACY_PHONE_STAGES])));
-    // A trial's claim records the device and the browser's time zone, and refuses a device that started a trial without a text in the last 30 days.
+    // A trial's claim records the device and the browser's time zone, and refuses a device that started any trial in the last 30 days.
     const result = offer.selection.trial
       ? await tx.execute(sql`SELECT app.reserve_trial_number_claim(${input.businessId}::uuid, ${input.userId}::uuid, ${offer.e164}, ${selection}::jsonb, ${tokenHash}, ${input.idempotencyKey}, ${ipHash}, ${input.deviceHash ?? null}::text, ${input.browserTimezone ?? null}::text) AS id`)
       : await tx.execute(sql`SELECT app.reserve_onboarding_number_claim(${input.businessId}::uuid, ${input.userId}::uuid, ${offer.e164}, ${selection}::jsonb, ${tokenHash}, ${input.idempotencyKey}) AS id`);

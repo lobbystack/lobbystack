@@ -387,6 +387,21 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
       });
     });
 
+    it("gives a trial with a verified mobile once per device in 30 days too", async () => {
+      await rollbackTest(async (tx) => {
+        const first = await ownerWithEmail(tx, `${randomUUID()}@example.invalid`, "Mobile clinic");
+        await verifyPhone(tx, first, "+14165550178");
+        expect(await claimTrial(tx, first, { ipHash: "network-mobile-1", deviceHash: "device-mobile" })).toBeTruthy();
+        const second = await ownerWithEmail(tx, `${randomUUID()}@example.invalid`, "Second mobile clinic");
+        await verifyPhone(tx, second, "+14165550179");
+        expect(await outlook(tx, { ...second, deviceHash: "device-mobile" }, { ipHash: "network-mobile-2", ipCountry: "CA" })).toEqual({ verificationNeeded: false, refusal: "trial_device_limited" });
+        await expect(search(tx, { ...second, deviceHash: "device-mobile" }, { ipHash: "network-mobile-2", ipCountry: "CA" })).rejects.toMatchObject({ code: "trial_device_limited" });
+        // An offer searched without the cookie still can't claim from that device.
+        expect(await claimRefusal(claimTrial(tx, second, { ipHash: "network-mobile-2", deviceHash: "device-mobile" }))).toBe("trial_device_limited");
+        expect(await claimTrial(tx, second, { ipHash: "network-mobile-2", deviceHash: "device-mobile-2" })).toBeTruthy();
+      });
+    });
+
     it("clears a mark's network and device after 31 days, and the mark after 12 months", async () => {
       await rollbackTest(async (tx) => {
         const owner = await ownerWithEmail(tx, `${randomUUID()}@example.invalid`, "Pruned clinic");
