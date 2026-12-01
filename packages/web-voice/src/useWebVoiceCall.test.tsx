@@ -443,6 +443,7 @@ describe("readSessionClosedReason", () => {
 describe("getWebVoiceErrorKey", () => {
   it("tells a used-up voice allowance apart from an unavailable agent", () => {
     expect(getWebVoiceErrorKey(new Error("voice_limit_reached"))).toBe("voiceLimitReached");
+    expect(getWebVoiceErrorKey(new Error("concurrent_call_limit_reached"))).toBe("callsAtLimit");
     expect(getWebVoiceErrorKey(new Error("voice_unavailable"))).toBe("unavailable");
     expect(getWebVoiceErrorKey(new Error("The AI receptionist is unavailable right now."))).toBe("unavailable");
   });
