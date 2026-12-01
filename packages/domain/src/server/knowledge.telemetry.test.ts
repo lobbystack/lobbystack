@@ -10,9 +10,16 @@ vi.mock("@lobbystack/db", async (original) => ({
   withBusinessTransaction: mocks.withBusinessTransaction,
 }));
 
+vi.mock("../authz", async (original) => ({
+  ...(await original<typeof import("../authz")>()),
+  requireBusinessMembership: vi.fn(async () => undefined),
+}));
+
 vi.mock("./productEvents", () => ({ recordProductEvent: mocks.recordProductEvent, recordProductEventBestEffort: mocks.recordProductEvent }));
 
-import { indexDocumentText, refreshBusinessSnapshot } from "./knowledge";
+import { validateTelemetryEvent } from "@lobbystack/telemetry";
+
+import { indexDocumentText, refreshBusinessSnapshot, searchKnowledgeEvidence } from "./knowledge";
 
 const context = { db: {} as never };
 
@@ -42,6 +49,52 @@ describe("knowledge indexing telemetry", () => {
     await expect(indexDocumentText(context, { businessId: "biz_1", documentId: "doc_1", text: "hello", embeddings: [[0.1]] })).resolves.toEqual({ chunkCount: 0 });
 
     expect(mocks.recordProductEvent).not.toHaveBeenCalled();
+  });
+});
+
+describe("knowledge search telemetry", () => {
+  /** Runs each search transaction against a stand-in whose statements answer with `execute`. */
+  function searchTransactions(execute: (statement: unknown) => Promise<{ rows: unknown[] }>) {
+    mocks.withBusinessTransaction.mockImplementation(async (_db: unknown, _actor: unknown, callback: (tx: unknown) => Promise<unknown>) => await callback({ execute }));
+  }
+
+  it("records knowledge.search_executed as the worker with the search's mode, outcome, count, duration and fallback", async () => {
+    searchTransactions(async () => ({ rows: [] }));
+
+    const result = await searchKnowledgeEvidence(context, { businessId: "biz_1", query: "Combien coûte un appel ?", callId: "call_1" });
+
+    expect(result).toMatchObject({ mode: "keyword", outcome: "empty" });
+    expect(mocks.recordProductEvent).toHaveBeenCalledWith(context, {
+      name: "knowledge.search_executed",
+      businessId: "biz_1",
+      distinctId: "system:business:biz_1",
+      actorType: "worker",
+      properties: { mode: "keyword", outcome: "empty", resultCount: 0, durationMs: expect.any(Number), fallbackUsed: true, semanticFailure: "embedding_unavailable", callId: "call_1" },
+    });
+    const { properties } = mocks.recordProductEvent.mock.calls[0]![1];
+    expect(Number.isInteger(properties.durationMs)).toBe(true);
+    expect(JSON.stringify(properties)).not.toContain("appel");
+    expect(validateTelemetryEvent({ name: "knowledge.search_executed", businessId: "biz_1", deploymentMode: "cloud", properties })).toEqual({ ok: true, missing: [] });
+  });
+
+  it("names a side's statement timeout without the failed query's text", async () => {
+    const timeout = Object.assign(new Error("Failed query: SELECT ... params: coûte,appel"), { cause: Object.assign(new Error("canceling statement due to statement timeout"), { code: "57014" }) });
+    searchTransactions(async () => { throw timeout; });
+    const embeddings = { fingerprint: "test", embed: async (values: string[]) => values.map(() => [0.1, 0.2]) };
+
+    await searchKnowledgeEvidence({ ...context, embeddings }, { businessId: "biz_1", query: "Combien coûte un appel ?" });
+
+    const { properties } = mocks.recordProductEvent.mock.calls[0]![1];
+    expect(properties).toMatchObject({ mode: "keyword", outcome: "unavailable", fallbackUsed: true, keywordFailure: "statement_timeout", semanticFailure: "statement_timeout" });
+    expect(JSON.stringify(properties)).not.toContain("appel");
+  });
+
+  it("records an operator's search as system, the actor the dashboard's role can act as", async () => {
+    searchTransactions(async () => ({ rows: [] }));
+
+    await searchKnowledgeEvidence(context, { userId: "user_1", businessId: "biz_1", query: "parking" });
+
+    expect(mocks.recordProductEvent).toHaveBeenCalledWith(context, expect.objectContaining({ name: "knowledge.search_executed", actorType: "system" }));
   });
 });
 

@@ -694,6 +694,24 @@ export function semanticSearchStatement(scope: SearchScope, embedding: number[],
     ORDER BY distance, "chunkId" LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`;
 }
 
+const SEARCH_FAILURE_REASONS = ["embedding_unavailable", "embedding_timeout", "invalid_embedding"] as const;
+type SearchFailureReason = typeof SEARCH_FAILURE_REASONS[number] | "statement_timeout" | "query_failed";
+
+/**
+ * Why one side of a search failed, for telemetry and logs. It never returns
+ * the error's text: a failed query's message lists its parameters, the
+ * caller's words among them.
+ */
+function searchFailureReason(error: unknown): SearchFailureReason {
+  const known = SEARCH_FAILURE_REASONS.find(reason => error instanceof Error && error.message === reason);
+  if (known) return known;
+  // PostgreSQL's query_canceled, which a statement timeout raises. The driver's error can sit under the ORM's.
+  for (let cause = error, depth = 0; cause instanceof Object && depth < 4; cause = (cause as { cause?: unknown }).cause, depth += 1) {
+    if ((cause as { code?: unknown }).code === "57014") return "statement_timeout";
+  }
+  return "query_failed";
+}
+
 export async function searchKnowledgeEvidence(
   context: DomainContext,
   input: { userId?: string; businessId: string; query: string; limit?: number; callId?: string; turnId?: string; agentId?: string | null },
@@ -748,11 +766,21 @@ export async function searchKnowledgeEvidence(
   const durationMs = performance.now() - startedAt;
   searchDuration.record(durationMs, { operation: "knowledge.search", mode, outcome });
   searchResultCount.record(matches.length, { operation: "knowledge.search", mode, outcome });
+  const keywordFailure = lexicalResult.status === "rejected" ? searchFailureReason(lexicalResult.reason) : undefined;
+  const semanticFailure = semanticResult.status === "rejected" ? searchFailureReason(semanticResult.reason) : undefined;
   await recordProductEventBestEffort(context, {
     name: "knowledge.search_executed",
     businessId: input.businessId,
     distinctId: getPostHogDistinctIdForBusinessSystem(input.businessId),
-    properties: { mode, outcome, resultCount: matches.length, durationMs, fallbackUsed: mode === "keyword", ...(input.callId ? { callId: input.callId } : {}), ...(input.turnId ? { turnId: input.turnId } : {}) },
+    // The same actor the search ran as. As system, the worker role can't read the business, and the event is skipped.
+    actorType: input.userId ? "system" : "worker",
+    properties: {
+      mode, outcome, resultCount: matches.length, durationMs: Math.round(durationMs), fallbackUsed: mode === "keyword",
+      ...(keywordFailure ? { keywordFailure } : {}),
+      ...(semanticFailure ? { semanticFailure } : {}),
+      ...(input.callId ? { callId: input.callId } : {}),
+      ...(input.turnId ? { turnId: input.turnId } : {}),
+    },
   });
   return { matches, mode, outcome, durationMs, ...(failed ? { failure: "search_unavailable" as const } : semanticResult.status === "rejected" ? { failure: "embedding_unavailable" as const } : {}) };
 }

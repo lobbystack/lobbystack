@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { businesses, createDatabaseClient, knowledgeChunks, knowledgeDocuments, withBusinessTransaction } from "@lobbystack/db";
+import { businesses, createDatabaseClient, knowledgeChunks, knowledgeDocuments, productEvents, withBusinessTransaction } from "@lobbystack/db";
 
 import { knowledgeQueryTerms } from "../knowledgeRanking";
 import { indexDocumentText, keywordSearchStatement, searchKnowledgeEvidence, semanticSearchStatement } from "./knowledge";
@@ -122,6 +122,22 @@ describe.skipIf(!migrator)("knowledge search across languages", () => {
     expect(result).toMatchObject({ mode: "hybrid", outcome: "found" });
     expect(result.matches.map((match) => titles.get(match.documentId))).toEqual(["Pricing", "Hours", "Parking"]);
     expect(result.matches[0]!.content).toContain("50 cents");
+  });
+
+  it("records knowledge.search_executed from a call's search, as the worker under RLS", async () => {
+    await migrator!.db.update(businesses).set({ telemetryEnabled: true }).where(eq(businesses.id, businessId));
+    const callId = randomUUID();
+    const embeddings = { fingerprint: "language-test", embed: async (values: string[]) => values.map(() => axis(1)) };
+    await searchKnowledgeEvidence({ db: worker!.db, embeddings }, { businessId, query: "When do you answer the phone?", agentId: null, callId });
+
+    const events = await migrator!.db.select({ distinctId: productEvents.distinctId, properties: productEvents.properties }).from(productEvents)
+      .where(and(eq(productEvents.businessId, businessId), eq(productEvents.name, "knowledge.search_executed")));
+    expect(events).toEqual([{
+      distinctId: `system:business:${businessId}`,
+      properties: expect.objectContaining({ mode: "hybrid", outcome: "found", resultCount: 3, durationMs: expect.any(Number), fallbackUsed: false, callId, businessId }),
+    }]);
+    expect(events[0]!.properties).not.toHaveProperty("keywordFailure");
+    expect(JSON.stringify(events[0]!.properties)).not.toContain("phone");
   });
 
   it("keeps each chunk's words current and still finds a chunk written before they were stored", async () => {
