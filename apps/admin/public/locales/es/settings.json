@@ -1044,7 +1044,7 @@
       },
       "errors": {
         "invalidNumber": "Introduzca un número de móvil válido.",
-        "unreachable": "Las alertas llegan desde un número gratuito. Use un número de EE. UU. o Canadá.",
+        "unreachable": "Use un número de EE. UU. o Canadá, o uno del mismo país que su número de LobbyStack.",
         "senderMissing": "Las alertas por SMS aún no están configuradas en este panel.",
         "cooldown": "Espere 30 segundos antes de pedir otro.",
         "rateLimited": "Demasiados códigos. Vuelva a intentarlo en una hora.",
