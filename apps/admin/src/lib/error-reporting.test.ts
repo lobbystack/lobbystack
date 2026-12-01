@@ -64,15 +64,16 @@ describe("server exception reporting", () => {
     await reportPolarWebhookError(new Error("fixture"), { operation: "polar_webhook.unresolved", route: "/api/webhooks/polar", method: "POST", provider: "polar", eventType: "subscription.active", reason: "unknown_business", providerEventId: "delivery-1", subscriptionId: "sub-1" });
     const [, , properties] = mocks.capture.mock.calls[0]!;
     expect(properties).toMatchObject({ operation: "polar_webhook.unresolved", reason: "unknown_business", providerEventId: "delivery-1", subscriptionId: "sub-1", environment: "staging", alertable: true });
-    if (Date.now() < 0) {
-      // Compile-time only: no customer field fits either context.
+    // Compile-time only: typecheck fails if a customer field fits either context. Never called.
+    const typeChecks = () => [
       // @ts-expect-error a Polar report has no email field
-      await reportPolarWebhookError(new Error("fixture"), { operation: "polar_webhook.failed", route: "/api/webhooks/polar", method: "POST", provider: "polar", email: "caller@example.test" });
+      reportPolarWebhookError(new Error("fixture"), { operation: "polar_webhook.failed", route: "/api/webhooks/polar", method: "POST", provider: "polar", email: "caller@example.test" }),
       // @ts-expect-error a Polar report takes only its own reason codes
-      await reportPolarWebhookError(new Error("fixture"), { operation: "polar_webhook.unresolved", route: "/api/webhooks/polar", method: "POST", provider: "polar", reason: "Jane Doe" });
+      reportPolarWebhookError(new Error("fixture"), { operation: "polar_webhook.unresolved", route: "/api/webhooks/polar", method: "POST", provider: "polar", reason: "Jane Doe" }),
       // @ts-expect-error other reports take no extra fields
-      await reportServerError(new Error("fixture"), { operation: "fixture", reason: "unknown_business" });
-    }
+      reportServerError(new Error("fixture"), { operation: "fixture", reason: "unknown_business" }),
+    ];
+    void typeChecks;
   });
   it("does not replace application failures when delivery fails", async () => {
     vi.stubEnv("NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN", "fixture");
