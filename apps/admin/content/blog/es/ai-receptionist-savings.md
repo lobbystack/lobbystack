@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Guías"
 featured: true
 coverImage: "/illustrations/ai-receptionist-savings-hero.webp"
-coverImageAlt: "Tarjeta beige con un pequeño patrón de puntos y el título en negro How much does an AI receptionist cost in 2026? bajo la etiqueta Pricing"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «How much does an AI receptionist cost in 2026?»"
 locale: "es"
 canonicalSlug: "ai-receptionist-savings"
 ---

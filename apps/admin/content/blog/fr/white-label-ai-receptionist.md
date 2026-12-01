@@ -7,7 +7,7 @@ author: "Équipe LobbyStack"
 category: "Mises à jour produit"
 featured: false
 coverImage: "/illustrations/white-label-ai-receptionist-hero.webp"
-coverImageAlt: "Carte de couverture beige de LobbyStack avec le titre anglais How we built an open source white label AI receptionist"
+coverImageAlt: "Couverture crème avec une ombre douce et le titre anglais « How we built an open source white label AI receptionist »"
 locale: "fr"
 canonicalSlug: "white-label-ai-receptionist"
 ---

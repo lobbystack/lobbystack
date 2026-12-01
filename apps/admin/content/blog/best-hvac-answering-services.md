@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Comparisons"
 featured: false
 coverImage: "/illustrations/best-hvac-answering-services-hero.webp"
-coverImageAlt: "Light beige card with a small dot pattern and the title Best HVAC answering services in 2026: live and AI in black text"
+coverImageAlt: "Cream cover with a soft shadow and the title “Best HVAC answering services in 2026: live and AI”"
 locale: "en"
 canonicalSlug: "best-hvac-answering-services"
 ---

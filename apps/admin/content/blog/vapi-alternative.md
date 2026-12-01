@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Comparisons"
 featured: false
 coverImage: "/illustrations/vapi-alternative-hero.webp"
-coverImageAlt: "Beige LobbyStack cover card with the title Vapi alternative for SaaS teams that need a receptionist"
+coverImageAlt: "Cream cover with a soft shadow and the title “Vapi alternative for SaaS teams that need a receptionist”"
 locale: "en"
 canonicalSlug: "vapi-alternative"
 ---

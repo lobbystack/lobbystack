@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Guías"
 featured: false
 coverImage: "/illustrations/automated-answering-service-hero.webp"
-coverImageAlt: "Portada beige claro con un pequeño patrón de puntos y el título Automated answering service: types, costs and setup en letras negras"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «Automated answering service: types, costs and setup»"
 locale: "es"
 canonicalSlug: "automated-answering-service"
 ---

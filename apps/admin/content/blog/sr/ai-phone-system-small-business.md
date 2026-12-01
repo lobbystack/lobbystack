@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Vodiči"
 featured: false
 coverImage: "/illustrations/ai-phone-system-small-business-hero.webp"
-coverImageAlt: "Svetla bež kartica sa sitnim uzorkom tačaka i crnim naslovom na engleskom: AI phone system for small businesses in France"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „AI phone system for small businesses in France“"
 locale: "sr"
 canonicalSlug: "ai-phone-system-small-business"
 ---

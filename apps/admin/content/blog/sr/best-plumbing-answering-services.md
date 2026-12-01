@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Poređenja"
 featured: false
 coverImage: "/illustrations/best-plumbing-answering-services-hero.webp"
-coverImageAlt: "Svetla bež kartica sa sitnim uzorkom tačaka i crnim naslovom na engleskom: Best answering services for plumbers in 2026"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „Best answering services for plumbers in 2026“"
 locale: "sr"
 canonicalSlug: "best-plumbing-answering-services"
 ---

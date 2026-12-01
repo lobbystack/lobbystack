@@ -8,7 +8,7 @@ author: "Équipe LobbyStack"
 category: "Comparaisons"
 featured: false
 coverImage: "/illustrations/ringcentral-ai-receptionist-alternative-hero.webp"
-coverImageAlt: "Carte beige sur un motif de petits points, avec l'étiquette Pricing et le titre noir RingCentral AI Receptionist pricing and an alternative"
+coverImageAlt: "Couverture crème avec une ombre douce et le titre anglais « RingCentral AI Receptionist pricing and an alternative »"
 locale: "fr"
 canonicalSlug: "ringcentral-ai-receptionist-alternative"
 ---

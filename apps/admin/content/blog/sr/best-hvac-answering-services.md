@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Poređenja"
 featured: false
 coverImage: "/illustrations/best-hvac-answering-services-hero.webp"
-coverImageAlt: "Svetla bež kartica sa sitnim uzorkom tačaka i crnim naslovom na engleskom: Best HVAC answering services in 2026: live and AI"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „Best HVAC answering services in 2026: live and AI“"
 locale: "sr"
 canonicalSlug: "best-hvac-answering-services"
 ---

@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Vodiči"
 featured: false
 coverImage: "/illustrations/google-business-profile-calls-hero.webp"
-coverImageAlt: "Svetla bež naslovna kartica sa sitnim uzorkom tačaka i crnim naslovom na engleskom: Google Business Profile calls: set up, track, answer"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „Google Business Profile calls: set up, track, answer“"
 locale: "sr"
 canonicalSlug: "google-business-profile-calls"
 ---

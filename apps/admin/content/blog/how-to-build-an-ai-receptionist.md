@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/how-to-build-an-ai-receptionist-hero.webp"
-coverImageAlt: "Light beige card with a small dot pattern and the title How to build an AI receptionist with the ChatGPT voice in black type"
+coverImageAlt: "Cream cover with a soft shadow and the title “How to build an AI receptionist with the ChatGPT voice”"
 locale: "en"
 canonicalSlug: "how-to-build-an-ai-receptionist"
 ---

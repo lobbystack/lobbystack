@@ -8,7 +8,7 @@ author: "Équipe LobbyStack"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/how-much-does-an-answering-service-cost-hero.webp"
-coverImageAlt: "Carte beige clair avec un petit motif de points et le titre « How much does an answering service cost in 2026? » en lettres noires"
+coverImageAlt: "Couverture crème avec une ombre douce et le titre anglais « How much does an answering service cost in 2026? »"
 locale: "fr"
 canonicalSlug: "how-much-does-an-answering-service-cost"
 ---

@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Vodiči"
 featured: false
 coverImage: "/illustrations/phone-answering-script-hero.webp"
-coverImageAlt: "Svetla bež naslovna kartica sa sitnim uzorkom tačaka i crnim naslovom na engleskom: Phone answering scripts for small businesses"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „Phone answering scripts for small businesses“"
 locale: "sr"
 canonicalSlug: "phone-answering-script"
 ---
