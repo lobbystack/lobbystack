@@ -110,6 +110,8 @@ export async function startCall(
     billable?: boolean;
     /** Whether the plan's limit on calls at once applies. Calls that use no minutes are never limited. Defaults to true. */
     limitCallsAtOnce?: boolean;
+    /** Whether a refusal posts the bell notification. The operator's own test call shows its error instead. Defaults to true. */
+    notifyCallsAtLimit?: boolean;
     /** The agent a browser call answers as. A phone call's comes from the dialled number, and with neither the default agent answers. */
     agentId?: string;
   },
@@ -219,7 +221,7 @@ export async function startCall(
     result = await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, startCallInTransaction);
   } catch (error) {
     // The refused call left no record, so the refusal is recorded on its own.
-    if (isConcurrentCallLimitError(error)) await recordConcurrentCallRefusal(context, { businessId: input.businessId, channel: voiceChannelForTransport(input.transport), provider: input.provider, limit: error.limit, plan: error.plan });
+    if (isConcurrentCallLimitError(error)) await recordConcurrentCallRefusal(context, { businessId: input.businessId, channel: voiceChannelForTransport(input.transport), provider: input.provider, limit: error.limit, plan: error.plan, notify: input.notifyCallsAtLimit !== false });
     throw error;
   }
   if (!result.duplicate) {

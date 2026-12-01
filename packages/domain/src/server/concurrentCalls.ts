@@ -81,10 +81,11 @@ async function readConcurrentCallRefusalInTransaction(tx: DatabaseTransaction, i
 /**
  * Records a call the limit turned away: the voice.concurrent_limit_reached
  * event, and a bell notification for the business's admins, at most one a
- * day, that links to the plans. Never throws: the caller is waiting on the
- * refusal.
+ * day, that links to the plans. `notify: false` skips the notification, for
+ * an operator's own test call, which shows the error on screen. Never throws:
+ * the caller is waiting on the refusal.
  */
-export async function recordConcurrentCallRefusal(context: DomainContext, input: ConcurrentCallRefusal & { businessId: string; channel: "voice" | "web_voice"; provider: string; now?: Date }): Promise<void> {
+export async function recordConcurrentCallRefusal(context: DomainContext, input: ConcurrentCallRefusal & { businessId: string; channel: "voice" | "web_voice"; provider: string; notify?: boolean; now?: Date }): Promise<void> {
   const now = input.now ?? new Date();
   await recordProductEventBestEffort(context, {
     name: "voice.concurrent_limit_reached",
@@ -93,6 +94,7 @@ export async function recordConcurrentCallRefusal(context: DomainContext, input:
     actorType: "worker",
     properties: { channel: input.channel, provider: input.provider, plan: input.plan, limit: input.limit },
   });
+  if (input.notify === false) return;
   try {
     await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
       await postBusinessNotificationInTransaction(tx, { businessId: input.businessId, kind: "calls_at_limit", key: `calls_at_limit:${now.toISOString().slice(0, 10)}`, params: { limit: input.limit }, now });
@@ -107,8 +109,8 @@ export async function recordConcurrentCallRefusal(context: DomainContext, input:
  * OpenAI, which bills even a call that never starts. Without the lock: the
  * call's record checks again under it. Records a refusal.
  */
-export async function checkWebCallRoom(context: DomainContext, input: { businessId: string; provider: string }): Promise<ConcurrentCallRefusal | null> {
-  const refusal = await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => await readConcurrentCallRefusalInTransaction(tx, input));
-  if (refusal) await recordConcurrentCallRefusal(context, { businessId: input.businessId, channel: "web_voice", provider: input.provider, ...refusal });
+export async function checkWebCallRoom(context: DomainContext, input: { businessId: string; provider: string; notify?: boolean }): Promise<ConcurrentCallRefusal | null> {
+  const refusal = await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => await readConcurrentCallRefusalInTransaction(tx, { businessId: input.businessId }));
+  if (refusal) await recordConcurrentCallRefusal(context, { businessId: input.businessId, channel: "web_voice", provider: input.provider, ...refusal, ...(input.notify === false ? { notify: false } : {}) });
   return refusal;
 }

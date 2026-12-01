@@ -101,7 +101,7 @@ describe("POST /api/voice/live/session", () => {
     const response = await start("lobbystack-widget");
     expect(response.status).toBe(429);
     expect(await response.json()).toMatchObject({ code: "concurrent_call_limit_reached" });
-    expect(mocks.room).toHaveBeenCalledWith(expect.anything(), { businessId: "biz_1", provider: "openai_live" });
+    expect(mocks.room).toHaveBeenCalledWith(expect.anything(), { businessId: "biz_1", provider: "openai_live", notify: true });
     expect(mocks.create).not.toHaveBeenCalled();
   });
 
@@ -122,6 +122,24 @@ describe("POST /api/voice/live/session", () => {
     expect(mocks.room).not.toHaveBeenCalled();
     expect(mocks.allowance).toHaveBeenCalled();
     expect(mocks.startLiveWebCall).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ billable: true, limitCallsAtOnce: false }));
+  });
+
+  it("tells the bell about a refused widget call but not about the operator's own test call", async () => {
+    mocks.room.mockResolvedValue({ limit: 5, plan: "free_cloud" });
+    mocks.access.mockResolvedValue({ businessId: "biz_1", origin: "https://client.example", widgetId: "lobbystack-widget", dashboardTestCall: false, billable: true });
+    expect((await start("lobbystack-widget")).status).toBe(429);
+    expect(mocks.room).toHaveBeenLastCalledWith(expect.anything(), { businessId: "biz_1", provider: "openai_live", notify: true });
+    mocks.access.mockResolvedValue({ businessId: "biz_1", origin: "https://admin.lobbystack.test", widgetId: "lobbystack-dashboard-test-call", dashboardTestCall: true, billable: true });
+    expect((await start("lobbystack-dashboard-test-call")).status).toBe(429);
+    expect(mocks.room).toHaveBeenLastCalledWith(expect.anything(), { businessId: "biz_1", provider: "openai_live", notify: false });
+
+    // The check at the call's record follows the same rule.
+    mocks.room.mockResolvedValue(null);
+    await start("lobbystack-dashboard-test-call");
+    expect(mocks.startLiveWebCall).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ limitCallsAtOnce: true, notifyCallsAtLimit: false }));
+    mocks.access.mockResolvedValue({ businessId: "biz_1", origin: "https://client.example", widgetId: "lobbystack-widget", dashboardTestCall: false, billable: true });
+    await start("lobbystack-widget");
+    expect(mocks.startLiveWebCall).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ limitCallsAtOnce: true, notifyCallsAtLimit: true }));
   });
 
   it("doesn't limit calls that use no minutes", async () => {

@@ -158,6 +158,18 @@ describe.skipIf(!testUrl)("calls at once against PostgreSQL", () => {
     await expect(ring(businessId)).rejects.toMatchObject({ code: "concurrent_call_limit_reached" });
   });
 
+  it("records a refused dashboard test call without telling the admins, who already see the error", async () => {
+    const businessId = await business({ plan: "free_cloud", open: 5 });
+    await expect(startLiveWebCall(context, { businessId, sessionId: `live_${randomUUID()}`, widgetId: "lobbystack-dashboard-test-call", billable: true, notifyCallsAtLimit: false })).rejects.toMatchObject({ code: "concurrent_call_limit_reached" });
+    await expect(checkWebCallRoom(context, { businessId, provider: "openai_live", notify: false })).resolves.toEqual({ limit: 5, plan: "free_cloud" });
+    const events = await admin!.db.select({ id: productEvents.id }).from(productEvents).where(and(eq(productEvents.businessId, businessId), eq(productEvents.name, "voice.concurrent_limit_reached")));
+    expect(events).toHaveLength(2);
+    expect(await admin!.db.select({ id: businessNotifications.id }).from(businessNotifications).where(eq(businessNotifications.businessId, businessId))).toEqual([]);
+    // A real caller refused the same day still posts it.
+    await expect(ring(businessId)).rejects.toMatchObject({ code: "concurrent_call_limit_reached" });
+    expect(await admin!.db.select({ kind: businessNotifications.kind }).from(businessNotifications).where(eq(businessNotifications.businessId, businessId))).toEqual([{ kind: "calls_at_limit" }]);
+  });
+
   it("records a refused call as voice.concurrent_limit_reached and tells the business's admins once a day", async () => {
     const businessId = await business({ plan: "free_cloud", open: 5 });
     await expect(ring(businessId, "+14165550138")).rejects.toMatchObject({ code: "concurrent_call_limit_reached" });
