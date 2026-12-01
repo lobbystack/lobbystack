@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Comparativas"
 featured: false
 coverImage: "/illustrations/best-hvac-answering-services-hero.webp"
-coverImageAlt: "Portada beige claro con un pequeño patrón de puntos y el título Best HVAC answering services in 2026: live and AI en letras negras"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «Best HVAC answering services in 2026: live and AI»"
 locale: "es"
 canonicalSlug: "best-hvac-answering-services"
 ---

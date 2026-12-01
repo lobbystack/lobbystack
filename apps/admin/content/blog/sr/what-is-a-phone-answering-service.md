@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Vodiči"
 featured: false
 coverImage: "/illustrations/what-is-a-phone-answering-service-hero.webp"
-coverImageAlt: "Svetlobež kartica sa sitnim uzorkom tačaka i crnim naslovom na engleskom: What is a phone answering service and how does it work?"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „What is a phone answering service and how does it work?“"
 locale: "sr"
 canonicalSlug: "what-is-a-phone-answering-service"
 ---

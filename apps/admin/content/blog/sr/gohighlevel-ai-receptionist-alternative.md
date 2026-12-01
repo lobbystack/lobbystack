@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Poređenja"
 featured: false
 coverImage: "/illustrations/gohighlevel-ai-receptionist-alternative-hero.webp"
-coverImageAlt: "Bež LobbyStack naslovna kartica sa naslovom GoHighLevel AI receptionist alternative: LobbyStack"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „GoHighLevel AI receptionist alternative: LobbyStack“"
 locale: "sr"
 canonicalSlug: "gohighlevel-ai-receptionist-alternative"
 ---

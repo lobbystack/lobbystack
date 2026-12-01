@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Comparativas"
 featured: false
 coverImage: "/illustrations/best-answering-services-for-contractors-hero.webp"
-coverImageAlt: "Portada beige claro con un pequeño patrón de puntos y el título Best answering services for contractors in 2026 en letras negras"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «Best answering services for contractors in 2026»"
 locale: "es"
 canonicalSlug: "best-answering-services-for-contractors"
 ---

@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Vodiči"
 featured: false
 coverImage: "/illustrations/how-to-forward-business-calls-hero.webp"
-coverImageAlt: "Svetla bež naslovna kartica sa sitnim uzorkom tačaka i crnim naslovom na engleskom: How to forward business calls, carrier by carrier"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „How to forward business calls, carrier by carrier“"
 locale: "sr"
 canonicalSlug: "how-to-forward-business-calls"
 ---

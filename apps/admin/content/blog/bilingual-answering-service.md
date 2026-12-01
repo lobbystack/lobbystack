@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Comparisons"
 featured: false
 coverImage: "/illustrations/bilingual-answering-service-hero.webp"
-coverImageAlt: "Light beige card with a small dot pattern and the title Bilingual answering services in 2026 in black text"
+coverImageAlt: "Cream cover with a soft shadow and the title “Bilingual answering services in 2026: live and AI”"
 locale: "en"
 canonicalSlug: "bilingual-answering-service"
 ---

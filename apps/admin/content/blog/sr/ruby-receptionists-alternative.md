@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Poređenja"
 featured: false
 coverImage: "/illustrations/ruby-receptionists-alternative-hero.webp"
-coverImageAlt: "Svetla bež kartica na sitnom uzorku tačaka sa oznakom Comparison i crnim naslovom na engleskom: Ruby receptionist pricing and an AI alternative"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „Ruby receptionist pricing and an AI alternative“"
 locale: "sr"
 canonicalSlug: "ruby-receptionists-alternative"
 ---

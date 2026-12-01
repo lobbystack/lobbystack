@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Comparativas"
 featured: false
 coverImage: "/illustrations/bilingual-answering-service-hero.webp"
-coverImageAlt: "Tarjeta beige claro con un pequeño patrón de puntos y el título en inglés Bilingual answering services in 2026 en letras negras"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «Bilingual answering services in 2026: live and AI»"
 locale: "es"
 canonicalSlug: "bilingual-answering-service"
 ---

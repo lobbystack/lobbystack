@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Poređenja"
 featured: false
 coverImage: "/illustrations/n8n-ai-receptionist-hero.webp"
-coverImageAlt: "Svetla bež kartica sa sitnim uzorkom tačaka i crnim naslovom na engleskom: n8n AI receptionist vs vibe coding: which to build?"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „n8n AI receptionist vs vibe coding: which to build?“"
 locale: "sr"
 canonicalSlug: "n8n-ai-receptionist"
 ---

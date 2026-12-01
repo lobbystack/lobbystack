@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Poređenja"
 featured: false
 coverImage: "/illustrations/white-label-ai-voice-agent-platforms-hero.webp"
-coverImageAlt: "Bež LobbyStack naslovna kartica sa naslovom White label AI voice agent platforms compared"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „White label AI voice agent platforms compared“"
 locale: "sr"
 canonicalSlug: "white-label-ai-voice-agent-platforms"
 ---

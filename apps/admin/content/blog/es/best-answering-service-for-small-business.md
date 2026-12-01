@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Comparativas"
 featured: false
 coverImage: "/illustrations/best-answering-service-for-small-business-hero.webp"
-coverImageAlt: "Portada beige claro con un pequeño patrón de puntos y el título Best answering services for small business in 2026 en letras negras"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «Best answering services for small business in 2026»"
 locale: "es"
 canonicalSlug: "best-answering-service-for-small-business"
 ---

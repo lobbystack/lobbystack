@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/google-business-profile-calls-hero.webp"
-coverImageAlt: "Light beige cover card with a small dot pattern and the title Google Business Profile calls: set up, track, answer in black text"
+coverImageAlt: "Cream cover with a soft shadow and the title “Google Business Profile calls: set up, track, answer”"
 locale: "en"
 canonicalSlug: "google-business-profile-calls"
 ---

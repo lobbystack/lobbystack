@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Comparativas"
 featured: false
 coverImage: "/illustrations/n8n-ai-receptionist-hero.webp"
-coverImageAlt: "Portada beige claro con un pequeño patrón de puntos y el título n8n AI receptionist vs vibe coding: which to build? en letras negras"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «n8n AI receptionist vs vibe coding: which to build?»"
 locale: "es"
 canonicalSlug: "n8n-ai-receptionist"
 ---

@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Comparisons"
 featured: false
 coverImage: "/illustrations/n8n-ai-receptionist-hero.webp"
-coverImageAlt: "Light beige card with a small dot pattern and the title n8n AI receptionist vs vibe coding in black type"
+coverImageAlt: "Cream cover with a soft shadow and the title “n8n AI receptionist vs vibe coding: which to build?”"
 locale: "en"
 canonicalSlug: "n8n-ai-receptionist"
 ---

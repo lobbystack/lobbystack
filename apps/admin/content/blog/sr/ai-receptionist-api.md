@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Vodiči"
 featured: false
 coverImage: "/illustrations/ai-receptionist-api-hero.webp"
-coverImageAlt: "Bež LobbyStack naslovna kartica sa naslovom How to add an AI receptionist to your SaaS with an API"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „How to add an AI receptionist to your SaaS with an API“"
 locale: "sr"
 canonicalSlug: "ai-receptionist-api"
 ---
