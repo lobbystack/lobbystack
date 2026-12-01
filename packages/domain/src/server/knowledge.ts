@@ -646,6 +646,54 @@ export async function searchKnowledge(
 // Each retrieval list's length. Weighing page kinds and dropping language copies needs more candidates than the 6 kept.
 const SEARCH_CANDIDATES = 24;
 
+type SearchScope = { businessId: string; agentId?: string | null };
+
+const passageFields = sql`c.id AS "chunkId", c.document_id AS "documentId", d.title, c.content,
+    d.source_url AS "sourceUrl", d.revision AS "sourceRevision", c.sequence`;
+const passageFrom = sql`FROM knowledge_chunks c JOIN knowledge_documents d ON d.id = c.document_id`;
+
+/** The indexed chunks a search reads: the agent's own sources and the shared ones still on for it. Without an agent, the default agent's. */
+function passageFilters(scope: SearchScope) {
+  return sql`c.business_id = ${scope.businessId} AND d.business_id = ${scope.businessId}
+    AND d.status = 'indexed' AND ${documentInScope("d", scope.businessId, knowledgeScopeFor(scope.agentId))}`;
+}
+
+/**
+ * The keyword side of a search, or null for a query without terms. Chunks
+ * matching any term rank first by all terms, then by any. A chunk's words come
+ * from search_vector (migration 0227), parsed once when the chunk was written;
+ * parsing every chunk's text on each query ran past the statement timeout at a
+ * few thousand chunks. A chunk written before 0227 and not yet filled parses its
+ * text here. Prefixing the title's words matches ranking the title and content
+ * as one text.
+ */
+export function keywordSearchStatement(scope: SearchScope, terms: string[]) {
+  if (!terms.length) return null;
+  const { any, all } = knowledgeLexicalQueries(terms);
+  const chunkWords = sql`coalesce(c.search_vector, to_tsvector('simple', c.content))`;
+  const words = sql`(to_tsvector('simple', d.title) || ${chunkWords})`;
+  return sql`SELECT ${passageFields} ${passageFrom} WHERE ${passageFilters(scope)}
+    AND (${chunkWords} @@ to_tsquery('simple', ${any}) OR to_tsvector('simple', d.title) @@ to_tsquery('simple', ${any}))
+    ORDER BY ts_rank_cd(${words}, to_tsquery('simple', ${all})) DESC, ts_rank_cd(${words}, to_tsquery('simple', ${any})) DESC, c.id
+    LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`;
+}
+
+/**
+ * The embedding side of a search: the chunks nearest the query's embedding,
+ * among those embedded in the same space. It compares every such chunk of the
+ * scope exactly. An approximate index across all businesses can drop a small
+ * business's chunks once filters apply, and a business's chunks are few enough
+ * to compare in tens of milliseconds. The distance is taken inside the CTE so
+ * it holds a number per chunk rather than the vector.
+ */
+export function semanticSearchStatement(scope: SearchScope, embedding: number[], fingerprint?: string) {
+  return sql`WITH eligible AS MATERIALIZED (SELECT ${passageFields}, c.embedding <=> ${JSON.stringify(embedding)}::vector AS distance ${passageFrom}
+    WHERE ${passageFilters(scope)} AND c.embedding IS NOT NULL AND c.embedding_status = 'completed'
+    ${fingerprint ? sql`AND c.embedding_fingerprint = ${fingerprint}` : sql``})
+    SELECT "chunkId", "documentId", title, content, "sourceUrl", "sourceRevision", sequence FROM eligible
+    ORDER BY distance, "chunkId" LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`;
+}
+
 export async function searchKnowledgeEvidence(
   context: DomainContext,
   input: { userId?: string; businessId: string; query: string; limit?: number; callId?: string; turnId?: string; agentId?: string | null },
@@ -655,23 +703,15 @@ export async function searchKnowledgeEvidence(
   if (input.userId) await withBusinessTransaction(context.db, actor, tx => requireBusinessMembership(tx, { userId: input.userId!, businessId: input.businessId }));
   const query = input.query.trim().slice(0, 2000);
   const terms = knowledgeQueryTerms(query);
-  const fields = sql`c.id AS "chunkId", c.document_id AS "documentId", d.title, c.content,
-    d.source_url AS "sourceUrl", d.revision AS "sourceRevision", c.sequence`;
-  const from = sql`FROM knowledge_chunks c JOIN knowledge_documents d ON d.id = c.document_id`;
-  const select = sql`SELECT ${fields} ${from}`;
-  // The agent's own sources and the shared ones still on for it. Without an agent, the default agent's.
-  const filters = sql`c.business_id = ${input.businessId} AND d.business_id = ${input.businessId}
-    AND d.status = 'indexed' AND ${documentInScope("d", input.businessId, knowledgeScopeFor(input.agentId))}`;
+  const scope = { businessId: input.businessId, agentId: input.agentId ?? null };
+  const select = sql`SELECT ${passageFields} ${passageFrom}`;
+  const filters = passageFilters(scope);
   const execute = (statement: ReturnType<typeof sql>) => withBusinessTransaction(context.db, actor, async tx => {
     await tx.execute(sql`SET LOCAL statement_timeout = '2000ms'`);
     return (await tx.execute<KnowledgePassage>(statement)).rows;
   });
-  const { any: lexicalQuery, all: allTermsQuery } = knowledgeLexicalQueries(terms);
-  const lexical = terms.length ? execute(sql`${select} WHERE ${filters}
-    AND (to_tsvector('simple', c.content) @@ to_tsquery('simple', ${lexicalQuery})
-      OR to_tsvector('simple', d.title) @@ to_tsquery('simple', ${lexicalQuery}))
-    ORDER BY ts_rank_cd(to_tsvector('simple', d.title || ' ' || c.content), to_tsquery('simple', ${allTermsQuery})) DESC,
-      ts_rank_cd(to_tsvector('simple', d.title || ' ' || c.content), to_tsquery('simple', ${lexicalQuery})) DESC, c.id LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`) : Promise.resolve([]);
+  const keywordStatement = keywordSearchStatement(scope, terms);
+  const lexical = keywordStatement ? execute(keywordStatement) : Promise.resolve([]);
   const semantic = (async () => {
     if (!query || !context.embeddings) throw new Error("embedding_unavailable");
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -681,11 +721,7 @@ export async function searchKnowledgeEvidence(
         new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("embedding_timeout")), 1800); }),
       ]);
       if (!embedding?.length || embedding.some(value => !Number.isFinite(value))) throw new Error("invalid_embedding");
-      return await execute(sql`WITH eligible AS MATERIALIZED (SELECT ${fields}, c.embedding ${from} WHERE ${filters} AND c.embedding IS NOT NULL
-        AND c.embedding_status = 'completed'
-        ${context.embeddings.fingerprint ? sql`AND c.embedding_fingerprint = ${context.embeddings.fingerprint}` : sql``})
-        SELECT "chunkId", "documentId", title, content, "sourceUrl", "sourceRevision", sequence FROM eligible
-        ORDER BY embedding <=> ${JSON.stringify(embedding)}::vector, "chunkId" LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`);
+      return await execute(semanticSearchStatement(scope, embedding, context.embeddings.fingerprint));
     } finally { if (timer) clearTimeout(timer); }
   })();
   const [lexicalResult, semanticResult] = await Promise.allSettled([lexical, semantic]);
