@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/how-much-does-an-answering-service-cost-hero.webp"
-coverImageAlt: "Svetla bež kartica sa sitnim uzorkom tačaka i crnim naslovom na engleskom: How much does an answering service cost in 2026?"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „How much does an answering service cost in 2026?“"
 locale: "sr"
 canonicalSlug: "how-much-does-an-answering-service-cost"
 ---

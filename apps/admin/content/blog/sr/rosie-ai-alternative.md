@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Poređenja"
 featured: false
 coverImage: "/illustrations/rosie-ai-alternative-hero.webp"
-coverImageAlt: "Bež kartica na sitnom uzorku tačaka sa oznakom Comparison i crnim naslovom na engleskom: Rosie AI answering service: pricing, plans and limits"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „Rosie AI answering service: pricing, plans and limits“"
 locale: "sr"
 canonicalSlug: "rosie-ai-alternative"
 ---

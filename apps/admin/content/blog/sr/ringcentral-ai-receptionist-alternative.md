@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Poređenja"
 featured: false
 coverImage: "/illustrations/ringcentral-ai-receptionist-alternative-hero.webp"
-coverImageAlt: "Bež kartica na sitnom uzorku tačaka sa oznakom Pricing i crnim naslovom na engleskom: RingCentral AI Receptionist pricing and an alternative"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „RingCentral AI Receptionist pricing and an alternative“"
 locale: "sr"
 canonicalSlug: "ringcentral-ai-receptionist-alternative"
 ---

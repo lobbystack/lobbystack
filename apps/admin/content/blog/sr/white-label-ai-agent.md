@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Vodiči"
 featured: false
 coverImage: "/illustrations/white-label-ai-agent-hero.webp"
-coverImageAlt: "Bež LobbyStack naslovna kartica sa naslovom White label AI agent: sell one under your own brand"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „White label AI agent: sell one under your own brand“"
 locale: "sr"
 canonicalSlug: "white-label-ai-agent"
 ---

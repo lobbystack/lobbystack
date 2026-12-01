@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Poređenja"
 featured: false
 coverImage: "/illustrations/outsourced-phone-answering-france-hero.webp"
-coverImageAlt: "Svetla bež kartica sa sitnim uzorkom tačaka i crnim naslovom na engleskom: Outsourced phone answering in France: 2026 euro prices"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „Outsourced phone answering in France: 2026 euro prices“"
 locale: "sr"
 canonicalSlug: "outsourced-phone-answering-france"
 ---

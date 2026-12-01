@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Vodiči"
 featured: false
 coverImage: "/illustrations/how-to-create-an-ai-receptionist-hero.webp"
-coverImageAlt: "Bež LobbyStack naslovna kartica sa naslovom How to create an AI receptionist with Claude or ChatGPT"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „How to create an AI receptionist with Claude or ChatGPT“"
 locale: "sr"
 canonicalSlug: "how-to-create-an-ai-receptionist"
 ---

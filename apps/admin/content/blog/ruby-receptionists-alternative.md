@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Comparisons"
 featured: false
 coverImage: "/illustrations/ruby-receptionists-alternative-hero.webp"
-coverImageAlt: "Light beige card with a small dot pattern, the label Comparison and the title Ruby receptionist pricing and an AI alternative in black text"
+coverImageAlt: "Cream cover with a soft shadow and the title “Ruby receptionist pricing and an AI alternative”"
 locale: "en"
 canonicalSlug: "ruby-receptionists-alternative"
 ---

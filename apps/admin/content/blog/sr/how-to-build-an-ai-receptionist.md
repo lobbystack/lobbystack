@@ -7,7 +7,7 @@ author: "LobbyStack tim"
 category: "Vodiči"
 featured: false
 coverImage: "/illustrations/how-to-build-an-ai-receptionist-hero.webp"
-coverImageAlt: "Svetla bež kartica sa sitnim uzorkom tačaka i crnim naslovom na engleskom: How to build an AI receptionist with the ChatGPT voice"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „How to build an AI receptionist with the ChatGPT voice“"
 locale: "sr"
 canonicalSlug: "how-to-build-an-ai-receptionist"
 ---

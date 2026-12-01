@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Guías"
 featured: false
 coverImage: "/illustrations/ai-receptionist-vs-virtual-receptionist-hero.webp"
-coverImageAlt: "Tarjeta beige con un pequeño patrón de puntos, la etiqueta Guide y el título en negro What is a virtual receptionist? Live vs AI explained"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «AI vs human receptionist: virtual, in-house and AI compared»"
 locale: "es"
 canonicalSlug: "ai-receptionist-vs-virtual-receptionist"
 ---

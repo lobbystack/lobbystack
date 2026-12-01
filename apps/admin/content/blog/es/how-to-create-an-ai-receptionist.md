@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Guías"
 featured: false
 coverImage: "/illustrations/how-to-create-an-ai-receptionist-hero.webp"
-coverImageAlt: "Tarjeta beige de LobbyStack con el título en inglés How to create an AI receptionist with Claude or ChatGPT"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «How to create an AI receptionist with Claude or ChatGPT»"
 locale: "es"
 canonicalSlug: "how-to-create-an-ai-receptionist"
 ---

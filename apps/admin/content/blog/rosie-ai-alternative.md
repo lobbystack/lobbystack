@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Comparisons"
 featured: false
 coverImage: "/illustrations/rosie-ai-alternative-hero.webp"
-coverImageAlt: "Beige cover with a dot pattern and the title Rosie AI answering service: pricing, plans and limits"
+coverImageAlt: "Cream cover with a soft shadow and the title “Rosie AI answering service: pricing, plans and limits”"
 locale: "en"
 canonicalSlug: "rosie-ai-alternative"
 ---

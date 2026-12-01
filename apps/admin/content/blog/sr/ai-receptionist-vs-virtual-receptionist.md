@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Vodiči"
 featured: false
 coverImage: "/illustrations/ai-receptionist-vs-virtual-receptionist-hero.webp"
-coverImageAlt: "Bež kartica sa sitnim uzorkom tačaka, oznakom Guide i crnim naslovom na engleskom: What is a virtual receptionist? Live vs AI explained"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „AI vs human receptionist: virtual, in-house and AI compared“"
 locale: "sr"
 canonicalSlug: "ai-receptionist-vs-virtual-receptionist"
 ---

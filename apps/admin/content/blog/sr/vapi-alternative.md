@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Poređenja"
 featured: false
 coverImage: "/illustrations/vapi-alternative-hero.webp"
-coverImageAlt: "Bež LobbyStack naslovna kartica sa naslovom Vapi alternative for SaaS teams that need a receptionist"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „Vapi alternative for SaaS teams that need a receptionist“"
 locale: "sr"
 canonicalSlug: "vapi-alternative"
 ---

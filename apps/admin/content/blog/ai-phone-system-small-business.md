@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/ai-phone-system-small-business-hero.webp"
-coverImageAlt: "Light beige card with a small dot pattern and the title 'AI phone system for small businesses in France' in black text"
+coverImageAlt: "Cream cover with a soft shadow and the title “AI phone system for small businesses in France”"
 locale: "en"
 canonicalSlug: "ai-phone-system-small-business"
 ---

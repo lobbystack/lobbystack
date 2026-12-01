@@ -8,7 +8,7 @@ author: "Équipe LobbyStack"
 category: "Comparaisons"
 featured: false
 coverImage: "/illustrations/law-firm-answering-service-hero.webp"
-coverImageAlt: "Carte beige clair avec un petit motif de points et le titre « Law firm answering services in 2026: live and AI » en lettres noires"
+coverImageAlt: "Couverture crème avec une ombre douce et le titre anglais « Law firm answering services in 2026: live and AI »"
 locale: "fr"
 canonicalSlug: "law-firm-answering-service"
 ---

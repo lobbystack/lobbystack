@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Vodiči"
 featured: true
 coverImage: "/illustrations/ai-receptionist-savings-hero.webp"
-coverImageAlt: "Bež kartica sa sitnim uzorkom tačaka, oznakom Pricing i crnim naslovom na engleskom: How much does an AI receptionist cost in 2026?"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „How much does an AI receptionist cost in 2026?“"
 locale: "sr"
 canonicalSlug: "ai-receptionist-savings"
 ---
