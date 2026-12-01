@@ -86,6 +86,18 @@ A deployment from an older version of the template has the Railway domain writte
 
 The dashboard answers only on the hostname in `APP_BASE_URL`, the exact origins in `AUTH_TRUSTED_ORIGINS`, and your partners' domains. After the change, the Railway domain gets a 404. To keep it, add its origin to `AUTH_TRUSTED_ORIGINS`. A pattern such as `https://*.example.com` makes no hostname reachable, so list each hostname as its own origin. Health checks and provider webhooks answer on any hostname.
 
+### Keep your deployment up to date
+
+The template runs the `latest` images of `admin`, `worker` and `migrate`, which LobbyStack publishes to GitHub Container Registry after each change to its `main` branch. Railway redeploys each service with the new image between 02:00 and 06:00 UTC, once it sees the new image. Its checks can lag a few hours, so an update can wait until the next night. To change the window or turn updates off, open the service's **Settings**, then select **Configure Auto Updates** under **Source**. To update right away, redeploy the three services.
+
+A deployment made before December 2026 runs images from Docker Hub that no longer get updates. To switch it, open the **Settings** of each service below and change its source image:
+
+- `migrate`: `ghcr.io/lobbystack/lobbystack-migrator:latest`
+- `admin`: `ghcr.io/lobbystack/lobbystack-admin:latest`
+- `worker`: `ghcr.io/lobbystack/lobbystack-worker:latest`
+
+Turn on auto updates for each one in the same section, then deploy the staged changes.
+
 ## Official baseline
 
 The repository's [`docker-compose.yml`](https://github.com/lobbystack/lobbystack/blob/main/docker-compose.yml) runs:

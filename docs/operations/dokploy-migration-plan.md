@@ -184,7 +184,7 @@ Close out the move over the next 14 days:
 - Watch memory and disk, check that the backups land in R2, and deploy the worker once during a production test call.
 - Rebuild the box once on a throwaway VPS: install Dokploy, restore the Web Server backup, then restore Postgres from R2. If the OVH VPS dies, you recover the same way.
 - On day 14, put a final Railway `pg_dump` in the R2 backup bucket. Then delete Railway's production services, volumes and bucket, the `app.lobbystack.com` custom domain on Railway, and the `RAILWAY_PRODUCTION_TOKEN` secret. Remove the `migrate-production` job and the `RELEASE_TARGET` variable.
-- Delete Railway staging and `.railway/railway.ts`, and remove both from `scripts/check-drift.ts`. Trim `docs/deployment/railway.md` to the self-hosting template. Keep `.railway/template.ts`, `scripts/publish-images.sh` and the `railway` package, which the template needs.
+- Delete Railway staging and `.railway/railway.ts`, and remove both from `scripts/check-drift.ts`. Trim `docs/deployment/railway.md` to the self-hosting template. Keep `.railway/template.ts` and the `railway` package, which the template needs.
 - To get config as code back, declare the Dokploy settings in a `.dokploy/` file and add a drift check that compares it with the API, in place of `railway config plan`.
 
 ## Rules for the shared box
