@@ -5,10 +5,6 @@ import { ChevronDownIcon } from "lucide-react"
 
 import { cn } from "@/marketing/lib/utils"
 
-// One timing for the popup's entrance and for the size and position change
-// between triggers, so the two read as one motion. Under reduced motion the
-// site stylesheet keeps only the opacity transitions.
-
 function NavigationMenu({
   align = "start",
   className,
@@ -20,7 +16,7 @@ function NavigationMenu({
     <NavigationMenuPrimitive.Root
       data-slot="navigation-menu"
       className={cn(
-        "group/navigation-menu relative flex max-w-max flex-1 items-center justify-center",
+        "relative flex max-w-max flex-1 items-center justify-center",
         className
       )}
       {...props}
@@ -61,7 +57,7 @@ function NavigationMenuItem({
 }
 
 const navigationMenuTriggerStyle = cva(
-  "group/navigation-menu-trigger inline-flex w-max items-center justify-center gap-1 rounded-full px-3 py-2 text-sm font-medium text-foreground transition-colors duration-150 outline-none select-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-popup-open:bg-muted"
+  "group/navigation-menu-trigger inline-flex w-max cursor-pointer items-center justify-center gap-1 rounded-full px-3 py-2 text-sm font-medium text-foreground transition-colors duration-150 outline-none select-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-popup-open:bg-muted"
 )
 
 function NavigationMenuTrigger({
@@ -108,7 +104,8 @@ function NavigationMenuPositioner({
   sideOffset = 8,
   align = "start",
   alignOffset = 0,
-  collisionPadding = 16,
+  // The page's narrowest side margin (px-6), so a shifted panel stops at it.
+  collisionPadding = 24,
   collisionAvoidance = { side: "none" },
   ...props
 }: NavigationMenuPrimitive.Positioner.Props) {
@@ -122,8 +119,11 @@ function NavigationMenuPositioner({
         collisionPadding={collisionPadding}
         collisionAvoidance={collisionAvoidance}
         className={cn(
-          // The ::before strip bridges the gap to the trigger, so the
-          // pointer can cross it without closing the menu.
+          // One timing for the popup's entrance and for the size and position
+          // change between triggers, so the two read as one motion. Under
+          // reduced motion the site stylesheet keeps only the opacity
+          // transitions. The ::before strip bridges the gap to the trigger,
+          // so the pointer can cross it without closing the menu.
           "isolate z-50 h-(--positioner-height) w-(--positioner-width) max-w-(--available-width) transition-[top,left,right,bottom] duration-240 ease-(--ease-out) before:absolute data-instant:transition-none data-[side=bottom]:before:inset-x-0 data-[side=bottom]:before:-top-2 data-[side=bottom]:before:h-2",
           className
         )}

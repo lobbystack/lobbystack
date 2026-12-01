@@ -7,7 +7,7 @@ author: "Équipe LobbyStack"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/start-ai-receptionist-business-hero.webp"
-coverImageAlt: "Carte de couverture beige de LobbyStack avec le titre anglais How to start an AI receptionist business"
+coverImageAlt: "Couverture crème avec une ombre douce et le titre anglais « How to start an AI receptionist business »"
 locale: "fr"
 canonicalSlug: "start-ai-receptionist-business"
 ---

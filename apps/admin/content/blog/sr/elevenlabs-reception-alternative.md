@@ -27,7 +27,7 @@ Reception zvuči odlično i govori više od 70 jezika. LobbyStack Vam daje dvost
 | Pogrešni brojevi i spam | Računaju se kao potrošeni krediti | Pozivi kraći od 10 sekundi i spam pozivi koje recepcioner prekine ne naplaćuju se |
 | Srednji paket | $79 za 275 kredita ($66 uz godišnje plaćanje) | $100 za 500 minuta ($80 uz godišnje plaćanje) |
 | Prekoračenje u srednjem paketu | $0.38 po kreditu | $0.18 po minutu |
-| Istovremeni pozivi u početnom paketu | 1 | Bez ograničenja paketa na Starter i Pro bez limita potrošnje |
+| Istovremeni pozivi u početnom paketu | 1 | 10 na Starter paketu, bez ograničenja na Pro |
 | Jezici | 70+ uz automatsko prepoznavanje | Govori više od 70 jezika |
 | Osoblje se javlja prvo | Ugrađen režim u kom se osoblje javlja prvo | Preko preusmeravanja poziva kod Vašeg operatera |
 | Integracije | Google Calendar, Zapier, webhookovi, MCP | Google Calendar, Cal.com, Calendly |
@@ -58,7 +58,7 @@ Reception računa telefonske pozive i veb čet iz istog fonda kredita. Minut tel
 
 Basic takođe dozvoljava samo jedan poziv u isto vreme. Ako dva klijenta pozovu istovremeno, samo jedan dolazi do recepcionera. Plus podiže ograničenje na 3, a Premium na 10.
 
-LobbyStack posebno računa minute razgovora. Nijedan paket ne ograničava koliko poziva može da teče istovremeno, pa na Starter paketu oba pozivaoca dolaze do recepcionera. Jedan izuzetak: ako podesite mesečni limit potrošnje, aktivni poziv rezerviše preostali iznos, a drugi pozivalac čuje signal zauzeća dok se prvi poziv ne završi.
+LobbyStack posebno računa minute razgovora. Starter prima 10 poziva istovremeno, a Pro nema ograničenje, pa na Starter paketu oba pozivaoca dolaze do recepcionera. Jedan izuzetak: ako podesite mesečni limit potrošnje, aktivni poziv rezerviše preostali iznos, a drugi pozivalac čuje signal zauzeća dok se prvi poziv ne završi.
 
 ## Da li je ElevenLabs Reception usklađen sa HIPAA?
 

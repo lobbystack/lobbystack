@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Comparisons"
 featured: false
 coverImage: "/illustrations/best-hvac-answering-services-hero.webp"
-coverImageAlt: "Light beige card with a small dot pattern and the title Best HVAC answering services in 2026: live and AI in black text"
+coverImageAlt: "Cream cover with a soft shadow and the title “Best HVAC answering services in 2026: live and AI”"
 locale: "en"
 canonicalSlug: "best-hvac-answering-services"
 ---
@@ -122,7 +122,7 @@ Rosie's $49 plan books only by texted link and has no transfers. The $149 plan a
 
 ### LobbyStack (ours): best for shops on Google Calendar, Cal.com or Calendly with callers in many languages
 
-LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute. Pro costs $100 for 500 minutes, then $0.18. Billed annually, they cost $24 and $80 a month, and no plan has a setup fee. LobbyStack counts usage in seconds, and calls under 10 seconds or calls it ends as spam don't count. Plans don't limit how many calls it answers at once, and simultaneous calls share the same minutes.
+LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute. Pro costs $100 for 500 minutes, then $0.18. Billed annually, they cost $24 and $80 a month, and no plan has a setup fee. LobbyStack counts usage in seconds, and calls under 10 seconds or calls it ends as spam don't count. Starter answers up to 10 calls at once, Pro has no limit, and simultaneous calls share the same minutes.
 
 The receptionist speaks 70+ languages on OpenAI GPT-Live, including Spanish and Serbian. Your plain-language rules decide which calls are urgent, and it can transfer them to one number. If the transfer doesn't go through, it offers to take a message, and your team can get a "Live call transfer failed" alert. It books into Google Calendar, Cal.com or Calendly and, when the caller agrees, texts a confirmation and a 24-hour reminder to US and Canadian numbers.
 

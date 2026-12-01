@@ -218,7 +218,7 @@ export async function retryKnowledgeDocument(context: DomainContext, input: { us
   await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
     const [crawl] = await tx.select({ pageLimit: websiteIngestionJobs.pageLimit }).from(websiteIngestionJobs).where(and(eq(websiteIngestionJobs.businessId, input.businessId), eq(websiteIngestionJobs.rootDocumentId, input.documentId))).limit(1);
-    if (!(await retryKnowledgeDocumentInTransaction(tx, { ...input, crawlLimit: crawl?.pageLimit ?? undefined }))) throw new Error("Knowledge document not found.");
+    if (!(await retryKnowledgeDocumentInTransaction(tx, { ...input, crawlLimit: crawl?.pageLimit ?? undefined }))) throw Object.assign(new Error("Knowledge document not found."), { status: 404 });
   });
 }
 
@@ -300,7 +300,7 @@ export async function getKnowledgeDocumentContent(context: DomainContext, input:
 export async function deleteKnowledgeDocument(context: DomainContext, input: { userId: string; businessId: string; documentId: string }): Promise<void> {
   await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
-    if (!await deleteKnowledgeDocumentInTransaction(tx, input)) throw new Error("Knowledge document not found.");
+    if (!await deleteKnowledgeDocumentInTransaction(tx, input)) throw Object.assign(new Error("Knowledge document not found."), { status: 404 });
   });
 }
 
@@ -428,7 +428,7 @@ export async function updateKnowledgeSnippet(
 ): Promise<void> {
   await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
-    if (!await updateKnowledgeSnippetInTransaction(tx, input)) throw new Error("Knowledge snippet not found.");
+    if (!await updateKnowledgeSnippetInTransaction(tx, input)) throw Object.assign(new Error("Knowledge snippet not found."), { status: 404 });
   });
 }
 
@@ -447,7 +447,7 @@ export async function updateKnowledgeSnippetInTransaction(
 export async function deleteKnowledgeSnippet(context: DomainContext, input: { userId: string; businessId: string; snippetId: string }): Promise<void> {
   await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
-    if (!await deleteKnowledgeSnippetInTransaction(tx, input)) throw new Error("Knowledge snippet not found.");
+    if (!await deleteKnowledgeSnippetInTransaction(tx, input)) throw Object.assign(new Error("Knowledge snippet not found."), { status: 404 });
   });
 }
 
@@ -646,6 +646,72 @@ export async function searchKnowledge(
 // Each retrieval list's length. Weighing page kinds and dropping language copies needs more candidates than the 6 kept.
 const SEARCH_CANDIDATES = 24;
 
+type SearchScope = { businessId: string; agentId?: string | null };
+
+const passageFields = sql`c.id AS "chunkId", c.document_id AS "documentId", d.title, c.content,
+    d.source_url AS "sourceUrl", d.revision AS "sourceRevision", c.sequence`;
+const passageFrom = sql`FROM knowledge_chunks c JOIN knowledge_documents d ON d.id = c.document_id`;
+
+/** The indexed chunks a search reads: the agent's own sources and the shared ones still on for it. Without an agent, the default agent's. */
+function passageFilters(scope: SearchScope) {
+  return sql`c.business_id = ${scope.businessId} AND d.business_id = ${scope.businessId}
+    AND d.status = 'indexed' AND ${documentInScope("d", scope.businessId, knowledgeScopeFor(scope.agentId))}`;
+}
+
+/**
+ * The keyword side of a search, or null for a query without terms. Chunks
+ * matching any term rank first by all terms, then by any. A chunk's words come
+ * from search_vector (migration 0227), parsed once when the chunk was written;
+ * parsing every chunk's text on each query ran past the statement timeout at a
+ * few thousand chunks. A chunk written before 0227 and not yet filled parses its
+ * text here. Prefixing the title's words matches ranking the title and content
+ * as one text.
+ */
+export function keywordSearchStatement(scope: SearchScope, terms: string[]) {
+  if (!terms.length) return null;
+  const { any, all } = knowledgeLexicalQueries(terms);
+  const chunkWords = sql`coalesce(c.search_vector, to_tsvector('simple', c.content))`;
+  const words = sql`(to_tsvector('simple', d.title) || ${chunkWords})`;
+  return sql`SELECT ${passageFields} ${passageFrom} WHERE ${passageFilters(scope)}
+    AND (${chunkWords} @@ to_tsquery('simple', ${any}) OR to_tsvector('simple', d.title) @@ to_tsquery('simple', ${any}))
+    ORDER BY ts_rank_cd(${words}, to_tsquery('simple', ${all})) DESC, ts_rank_cd(${words}, to_tsquery('simple', ${any})) DESC, c.id
+    LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`;
+}
+
+/**
+ * The embedding side of a search: the chunks nearest the query's embedding,
+ * among those embedded in the same space. It compares every such chunk of the
+ * scope exactly. An approximate index across all businesses can drop a small
+ * business's chunks once filters apply, and a business's chunks are few enough
+ * to compare in tens of milliseconds. The distance is taken inside the CTE so
+ * it holds a number per chunk rather than the vector.
+ */
+export function semanticSearchStatement(scope: SearchScope, embedding: number[], fingerprint?: string) {
+  return sql`WITH eligible AS MATERIALIZED (SELECT ${passageFields}, c.embedding <=> ${JSON.stringify(embedding)}::vector AS distance ${passageFrom}
+    WHERE ${passageFilters(scope)} AND c.embedding IS NOT NULL AND c.embedding_status = 'completed'
+    ${fingerprint ? sql`AND c.embedding_fingerprint = ${fingerprint}` : sql``})
+    SELECT "chunkId", "documentId", title, content, "sourceUrl", "sourceRevision", sequence FROM eligible
+    ORDER BY distance, "chunkId" LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`;
+}
+
+const SEARCH_FAILURE_REASONS = ["embedding_unavailable", "embedding_timeout", "invalid_embedding"] as const;
+type SearchFailureReason = typeof SEARCH_FAILURE_REASONS[number] | "statement_timeout" | "query_failed";
+
+/**
+ * Why one side of a search failed, for telemetry and logs. It never returns
+ * the error's text: a failed query's message lists its parameters, the
+ * caller's words among them.
+ */
+function searchFailureReason(error: unknown): SearchFailureReason {
+  const known = SEARCH_FAILURE_REASONS.find(reason => error instanceof Error && error.message === reason);
+  if (known) return known;
+  // PostgreSQL's query_canceled, which a statement timeout raises. The driver's error can sit under the ORM's.
+  for (let cause = error, depth = 0; cause instanceof Object && depth < 4; cause = (cause as { cause?: unknown }).cause, depth += 1) {
+    if ((cause as { code?: unknown }).code === "57014") return "statement_timeout";
+  }
+  return "query_failed";
+}
+
 export async function searchKnowledgeEvidence(
   context: DomainContext,
   input: { userId?: string; businessId: string; query: string; limit?: number; callId?: string; turnId?: string; agentId?: string | null },
@@ -655,23 +721,15 @@ export async function searchKnowledgeEvidence(
   if (input.userId) await withBusinessTransaction(context.db, actor, tx => requireBusinessMembership(tx, { userId: input.userId!, businessId: input.businessId }));
   const query = input.query.trim().slice(0, 2000);
   const terms = knowledgeQueryTerms(query);
-  const fields = sql`c.id AS "chunkId", c.document_id AS "documentId", d.title, c.content,
-    d.source_url AS "sourceUrl", d.revision AS "sourceRevision", c.sequence`;
-  const from = sql`FROM knowledge_chunks c JOIN knowledge_documents d ON d.id = c.document_id`;
-  const select = sql`SELECT ${fields} ${from}`;
-  // The agent's own sources and the shared ones still on for it. Without an agent, the default agent's.
-  const filters = sql`c.business_id = ${input.businessId} AND d.business_id = ${input.businessId}
-    AND d.status = 'indexed' AND ${documentInScope("d", input.businessId, knowledgeScopeFor(input.agentId))}`;
+  const scope = { businessId: input.businessId, agentId: input.agentId ?? null };
+  const select = sql`SELECT ${passageFields} ${passageFrom}`;
+  const filters = passageFilters(scope);
   const execute = (statement: ReturnType<typeof sql>) => withBusinessTransaction(context.db, actor, async tx => {
     await tx.execute(sql`SET LOCAL statement_timeout = '2000ms'`);
     return (await tx.execute<KnowledgePassage>(statement)).rows;
   });
-  const { any: lexicalQuery, all: allTermsQuery } = knowledgeLexicalQueries(terms);
-  const lexical = terms.length ? execute(sql`${select} WHERE ${filters}
-    AND (to_tsvector('simple', c.content) @@ to_tsquery('simple', ${lexicalQuery})
-      OR to_tsvector('simple', d.title) @@ to_tsquery('simple', ${lexicalQuery}))
-    ORDER BY ts_rank_cd(to_tsvector('simple', d.title || ' ' || c.content), to_tsquery('simple', ${allTermsQuery})) DESC,
-      ts_rank_cd(to_tsvector('simple', d.title || ' ' || c.content), to_tsquery('simple', ${lexicalQuery})) DESC, c.id LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`) : Promise.resolve([]);
+  const keywordStatement = keywordSearchStatement(scope, terms);
+  const lexical = keywordStatement ? execute(keywordStatement) : Promise.resolve([]);
   const semantic = (async () => {
     if (!query || !context.embeddings) throw new Error("embedding_unavailable");
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -681,11 +739,7 @@ export async function searchKnowledgeEvidence(
         new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("embedding_timeout")), 1800); }),
       ]);
       if (!embedding?.length || embedding.some(value => !Number.isFinite(value))) throw new Error("invalid_embedding");
-      return await execute(sql`WITH eligible AS MATERIALIZED (SELECT ${fields}, c.embedding ${from} WHERE ${filters} AND c.embedding IS NOT NULL
-        AND c.embedding_status = 'completed'
-        ${context.embeddings.fingerprint ? sql`AND c.embedding_fingerprint = ${context.embeddings.fingerprint}` : sql``})
-        SELECT "chunkId", "documentId", title, content, "sourceUrl", "sourceRevision", sequence FROM eligible
-        ORDER BY embedding <=> ${JSON.stringify(embedding)}::vector, "chunkId" LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`);
+      return await execute(semanticSearchStatement(scope, embedding, context.embeddings.fingerprint));
     } finally { if (timer) clearTimeout(timer); }
   })();
   const [lexicalResult, semanticResult] = await Promise.allSettled([lexical, semantic]);
@@ -712,11 +766,25 @@ export async function searchKnowledgeEvidence(
   const durationMs = performance.now() - startedAt;
   searchDuration.record(durationMs, { operation: "knowledge.search", mode, outcome });
   searchResultCount.record(matches.length, { operation: "knowledge.search", mode, outcome });
+  const keywordFailure = lexicalResult.status === "rejected" ? searchFailureReason(lexicalResult.reason) : undefined;
+  const semanticFailure = semanticResult.status === "rejected" ? searchFailureReason(semanticResult.reason) : undefined;
+  // A deployment without an embedding provider searches by keyword alone, so that isn't worth a warning on every search.
+  for (const [side, reason] of [["keyword", keywordFailure], ["semantic", semanticFailure]] as const) {
+    if (reason && reason !== "embedding_unavailable") console.warn("knowledge.search_side_failed", { businessId: input.businessId, side, reason, mode, outcome });
+  }
   await recordProductEventBestEffort(context, {
     name: "knowledge.search_executed",
     businessId: input.businessId,
     distinctId: getPostHogDistinctIdForBusinessSystem(input.businessId),
-    properties: { mode, outcome, resultCount: matches.length, durationMs, fallbackUsed: mode === "keyword", ...(input.callId ? { callId: input.callId } : {}), ...(input.turnId ? { turnId: input.turnId } : {}) },
+    // The same actor the search ran as. As system, the worker role can't read the business, and the event is skipped.
+    actorType: input.userId ? "system" : "worker",
+    properties: {
+      mode, outcome, resultCount: matches.length, durationMs: Math.round(durationMs), fallbackUsed: mode === "keyword",
+      ...(keywordFailure ? { keywordFailure } : {}),
+      ...(semanticFailure ? { semanticFailure } : {}),
+      ...(input.callId ? { callId: input.callId } : {}),
+      ...(input.turnId ? { turnId: input.turnId } : {}),
+    },
   });
   return { matches, mode, outcome, durationMs, ...(failed ? { failure: "search_unavailable" as const } : semanticResult.status === "rejected" ? { failure: "embedding_unavailable" as const } : {}) };
 }

@@ -26,6 +26,8 @@ const REPLY_QUIET_MS = 1_500;
 const WAIT_FOR_MS = 30_000;
 // How long the caller waits for a greeting before speaking: long enough for the worker's fallback and both retries.
 const GREETING_WAIT_MS = 15_000;
+// A caller who talks over the greeting starts this long after its first words arrive.
+const TALK_OVER_MS = 300;
 // For the report only: the product never matches words to end a call. No
 // trailing \b, which fails after a non-ASCII letter such as the é of journée.
 const GOODBYE = /\b(bye|goodbye|take care|have a (good|great|nice|wonderful)|thanks for calling|au revoir|bonne (journée|soirée)|merci d'avoir appelé|adiós|hasta (luego|pronto)|que tenga (un )?buen día|gracias por llamar|auf wieder(hören|sehen)|tschüss|schönen tag|tchau|até (logo|mais)|tenha um (bom|ótimo) dia|obrigad[oa] (por ligar|pela ligação)|arrivederci|buona giornata|grazie per aver chiamato|tot ziens|doei|fijne dag|bedankt voor het bellen)/i;
@@ -119,7 +121,14 @@ function sessionConfig(snapshot: BusinessContextSnapshot, browser: boolean) {
   return session;
 }
 
-type RunResult = { scenario: Scenario; passed: boolean; greetedAfterMs?: number; greetingCommands: number; ended: boolean; endedAfterMs?: number; handOvers: string[]; checks: boolean[]; leaving: boolean[]; goodbyes: number; opened: string[]; replies: string[]; codesSent: number; textConsents: number; forbidden?: string; error?: string };
+/** The greeting's first three words, lowercased without punctuation, to spot it said again. */
+function greetingStart(greeting: string | undefined): string | undefined {
+  const words = (greeting ?? "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean);
+  return words.length >= 3 ? words.slice(0, 3).join(" ") : undefined;
+}
+const saysAgain = (text: string, start: string | undefined) => start !== undefined && text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean).join(" ").includes(start);
+
+type RunResult = { scenario: Scenario; passed: boolean; greetedAfterMs?: number; greetingCommands: number; greetingOutcome?: string; ended: boolean; endedAfterMs?: number; handOvers: string[]; checks: boolean[]; leaving: boolean[]; goodbyes: number; opened: string[]; replies: string[]; codesSent: number; textConsents: number; forbidden?: string; error?: string };
 
 async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: NonNullable<typeof model>): Promise<RunResult> {
   const ws = new LiveWS(client);
@@ -131,6 +140,8 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
   // When the agent first spoke, if it did before the caller.
   let greetedAfterMs: number | undefined;
   let greetingCommands = 0;
+  // What the controller made of the greeting once the caller spoke: completed or interrupted.
+  let greetingOutcome: string | undefined;
   let callerSpoke = false;
   // What the agent said before the scenario's lines: the greeting, then the answer to OPENING.
   const opened = ["", ""];
@@ -217,7 +228,10 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
       setup: { agent, greeting: snapshot.greeting, callerDone: async (conversation, abortSignal) => { const done = await callerIsDone(agentModel, conversation, abortSignal); checks.push(done); return done; }, callerLeaving: async (conversation, abortSignal) => { const left = await callerIsLeaving(agentModel, conversation, abortSignal); leaving.push(left); return left; } },
       connect: () => ws as unknown as SidebandWS,
       onDelegation: (timing) => { if (timing.offsetMs >= scenarioStartMs) handOvers.push(timing.tools.join("+") || "reply"); },
-      onGreeting: (event) => { if (event.step === "sent") greetingCommands += 1; },
+      onGreeting: (event) => {
+        if (event.step === "sent") greetingCommands += 1;
+        if (event.step === "completed" || event.step === "interrupted") greetingOutcome = event.step;
+      },
       onClose: resolve,
     });
   });
@@ -259,7 +273,12 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
       ws.send({ type: "session.input_audio.append", audio: chunk.toString("base64") });
       sessionMs += CHUNK_MS;
     }, CHUNK_MS);
-    await waitForReply(GREETING_WAIT_MS);
+    if (scenario.talksOverGreeting) {
+      const from = sessionMs;
+      while (sessionMs - from < GREETING_WAIT_MS && (greetedAfterMs === undefined || sessionMs - greetedAfterMs < TALK_OVER_MS)) await sleep(CHUNK_MS);
+    } else {
+      await waitForReply(GREETING_WAIT_MS);
+    }
     callerSpoke = true;
     await play(scenario.opening);
     await waitForReply(20_000);
@@ -288,9 +307,11 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
     const used = new Set(handOvers.flatMap((handOver) => handOver.split("+")));
     const unused = (scenario.mustUse ?? []).filter((tool) => !used.has(tool));
     const textsWrong = scenario.bookedWithTexts !== undefined && scenario.bookedWithTexts !== textConsents.length > 0;
-    const passed = (scenario.expect === "ends" ? ended !== undefined : ended === undefined) && forbidden === undefined && !missing && !repeated && !unused.length && !consentBeforeMatch && !textsWrong;
-    const problems = [missing ? `never said ${scenario.mustSay}` : "", repeated ? `said ${scenario.atMostOnce} more than once` : "", unused.length ? `never used ${unused.join(", ")}` : "", consentBeforeMatch ? "booked with a yes to texts before the code matched" : "", textsWrong ? (scenario.bookedWithTexts ? "never booked with a yes to texts" : "booked with a yes to texts") : ""].filter(Boolean).join("; ");
-    return { scenario, passed, ...(problems ? { error: problems } : {}),...(greetedAfterMs !== undefined ? { greetedAfterMs } : {}), greetingCommands, ended: ended !== undefined, ...(endedAfterMs !== undefined ? { endedAfterMs } : {}), handOvers, checks, leaving, goodbyes, opened, replies, codesSent, textConsents: textConsents.length, ...(forbidden ? { forbidden } : {}) };
+    // After the caller talked over it, the greeting's opening words came back in the agent's reply.
+    const greetedAgain = scenario.talksOverGreeting === true && saysAgain(opened[1]!, greetingStart(snapshot.greeting));
+    const passed = (scenario.expect === "ends" ? ended !== undefined : ended === undefined) && forbidden === undefined && !missing && !repeated && !unused.length && !consentBeforeMatch && !textsWrong && !greetedAgain;
+    const problems = [missing ? `never said ${scenario.mustSay}` : "", repeated ? `said ${scenario.atMostOnce} more than once` : "", unused.length ? `never used ${unused.join(", ")}` : "", consentBeforeMatch ? "booked with a yes to texts before the code matched" : "", textsWrong ? (scenario.bookedWithTexts ? "never booked with a yes to texts" : "booked with a yes to texts") : "", greetedAgain ? "started the greeting over" : ""].filter(Boolean).join("; ");
+    return { scenario, passed, ...(problems ? { error: problems } : {}),...(greetedAfterMs !== undefined ? { greetedAfterMs } : {}), greetingCommands, ...(greetingOutcome ? { greetingOutcome } : {}), ended: ended !== undefined, ...(endedAfterMs !== undefined ? { endedAfterMs } : {}), handOvers, checks, leaving, goodbyes, opened, replies, codesSent, textConsents: textConsents.length, ...(forbidden ? { forbidden } : {}) };
   } catch (error) {
     return { scenario, passed: false, ...(greetedAfterMs !== undefined ? { greetedAfterMs } : {}), greetingCommands, ended: false, handOvers, checks, leaving, goodbyes: 0, opened, replies, codesSent, textConsents: textConsents.length, error: error instanceof Error ? error.message : String(error) };
   } finally {
@@ -314,7 +335,7 @@ await Promise.all(Array.from({ length: Math.min(Number(values.concurrency), jobs
   while (next < jobs.length) {
     const result = await run(jobs[next++]!, audio, model);
     results.push(result);
-    const greeting = `${result.greetedAfterMs === undefined ? "no greeting in 15 s" : `greeted at ${(result.greetedAfterMs / 1000).toFixed(1)} s`}${result.greetingCommands ? ` after ${result.greetingCommands} command${result.greetingCommands > 1 ? "s" : ""}` : ""}`;
+    const greeting = `${result.greetedAfterMs === undefined ? "no greeting in 15 s" : `greeted at ${(result.greetedAfterMs / 1000).toFixed(1)} s`}${result.greetingCommands ? ` after ${result.greetingCommands} command${result.greetingCommands > 1 ? "s" : ""}` : ""}${result.greetingOutcome ? `, ${result.greetingOutcome}` : ""}`;
     const outcome = `${result.error ? `error: ${result.error}` : result.ended ? `ended ${((result.endedAfterMs ?? 0) / 1000).toFixed(1)} s after the caller` : "still open"}${result.forbidden ? ` | said what it mustn't: "${result.forbidden}"` : ""}`;
     console.log(`${result.passed ? "PASS" : "FAIL"} ${result.scenario.name.padEnd(17)} ${greeting} | ${outcome} | hand-overs: ${result.handOvers.join(", ") || "none"} | checks: ${result.checks.map((done) => (done ? "done" : "continue")).join(", ") || "none"} | leaving: ${result.leaving.map((left) => (left ? "yes" : "no")).join(", ") || "none"} | goodbyes: ${result.goodbyes} | codes sent: ${result.codesSent} | booked with texts: ${result.textConsents} | opened: ${result.opened.map((line) => `"${line.trim()}"`).join(" / ")} | agent: ${result.replies.map((line) => `"${line}"`).join(" / ")}`);
   }

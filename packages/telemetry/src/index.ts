@@ -84,6 +84,7 @@ export const VOICE_EVENT_NAMES = [
   "voice.delegation_completed",
   "voice.call_latency_recorded",
   "voice.forwarding_detected",
+  "voice.concurrent_limit_reached",
 ] as const;
 
 export const SMS_EVENT_NAMES = [
@@ -452,6 +453,8 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   "voice.snapshot_loaded": ["businessId", "deploymentMode", "provider"],
   // The first call forwarded to a number. source: sip (Diversion or History-Info) or twilio (ForwardedFrom).
   "voice.forwarding_detected": ["businessId", "deploymentMode", "phoneNumberId", "source"],
+  // The plan's limit on calls at once turned a call away. limit: the plan's number of calls at once. Never the caller.
+  "voice.concurrent_limit_reached": ["businessId", "deploymentMode", "channel", "provider", "plan", "limit"],
   "voice.delegation_completed": [
     "businessId",
     "deploymentMode",
@@ -560,7 +563,9 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   "prospect_demo.claim_succeeded": ["deploymentMode", "prospectDemoId"],
   "prospect_demo.claim_failed": ["deploymentMode", "prospectDemoId"],
   "knowledge.document_indexed": ["businessId", "deploymentMode"],
-  "knowledge.search_executed": ["businessId", "deploymentMode"],
+  // mode: hybrid, or keyword when the embedding side failed (fallbackUsed). outcome: found, empty or unavailable. keywordFailure and
+  // semanticFailure, when a side failed, name the reason, such as statement_timeout or embedding_timeout. Never the question's text.
+  "knowledge.search_executed": ["businessId", "deploymentMode", "mode", "outcome", "resultCount", "durationMs", "fallbackUsed"],
   // The business profile AI wrote: its length in characters and tokens, and how many sources it read.
   "knowledge.profile_generated": ["businessId", "deploymentMode", "characters", "tokens", "sourceCount"],
   // A weekly read of a website: pages it checked, left as they were by which signal, sent to the crawling provider, removed, and left for another day.

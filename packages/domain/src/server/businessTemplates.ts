@@ -12,6 +12,7 @@ import {
   normalizeRuntimeLocale,
   PUBLIC_API_MAX_PAGE_SIZE,
   setupFiles,
+  storedBusinessTemplateSchema,
   type ApplyResult,
   type BusinessSetupPort,
   type BusinessTemplate,
@@ -313,7 +314,7 @@ export async function listBusinessTemplates(context: DomainContext, actor: Partn
   return await withBusinessTransaction(context.db, { ...partnerRls(member), actorType: "operator" }, async (tx) => {
     await currentRole(tx, member);
     const rows = await tx.select({ templateId: businessTemplates.id, name: businessTemplates.name, manifest: businessTemplates.manifest, createdAt: businessTemplates.createdAt }).from(businessTemplates).where(eq(businessTemplates.partnerId, member.partnerId)).orderBy(desc(businessTemplates.createdAt), desc(businessTemplates.id));
-    return rows.map((row) => ({ templateId: row.templateId, name: row.name, createdAt: row.createdAt.toISOString(), template: businessTemplateSchema.parse(row.manifest) }));
+    return rows.map((row) => ({ templateId: row.templateId, name: row.name, createdAt: row.createdAt.toISOString(), template: storedBusinessTemplateSchema.parse(row.manifest) }));
   });
 }
 
@@ -351,7 +352,7 @@ export async function loadBusinessTemplateInTransaction(tx: DatabaseTransaction,
   const [row] = await tx.select({ templateId: businessTemplates.id, name: businessTemplates.name, manifest: businessTemplates.manifest }).from(businessTemplates).where(and(eq(businessTemplates.id, input.templateId), eq(businessTemplates.partnerId, input.partnerId))).limit(1);
   if (!row) throw templateNotFound();
   const files = await tx.select({ path: businessTemplateFiles.path, objectKey: businessTemplateFiles.objectKey, contentType: businessTemplateFiles.contentType, length: businessTemplateFiles.contentLength, checksum: businessTemplateFiles.checksum }).from(businessTemplateFiles).where(eq(businessTemplateFiles.templateId, row.templateId));
-  return { templateId: row.templateId, name: row.name, template: businessTemplateSchema.parse(row.manifest), files };
+  return { templateId: row.templateId, name: row.name, template: storedBusinessTemplateSchema.parse(row.manifest), files };
 }
 
 /**

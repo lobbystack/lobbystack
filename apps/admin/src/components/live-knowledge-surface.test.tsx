@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { WEBSITE_NOT_FOUND_ERROR } from "@lobbystack/shared";
 import type { KnowledgeSource } from "@/hooks/use-knowledge-sources";
 import { LiveKnowledgeSurface, websiteImportProgress, type WebsiteImport } from "./live-knowledge-surface";
 import { createRecordedBrowserTelemetry } from "@/lib/telemetry-testing";
@@ -103,6 +104,13 @@ describe("the business's knowledge, one row per source", () => {
     setup({ rows: [website({ status: "error", pageCount: 0, pagesOff: 0, websiteImport: job("failed") })] });
     expect(screen.getByText("sections.knowledge.websiteImport.status.failed")).toBeTruthy();
     expect(screen.getByText("sections.knowledge.websiteImport.previewFailed")).toBeTruthy();
+  });
+
+  it("says a failed website import's address has no website", () => {
+    setup({ rows: [website({ status: "error", error: WEBSITE_NOT_FOUND_ERROR, pageCount: 0, pagesOff: 0, websiteImport: job("failed") })] });
+    expect(screen.getByText("sections.knowledge.websiteImport.status.failed")).toBeTruthy();
+    expect(screen.getByText("sections.knowledge.websiteImport.previewNotFound")).toBeTruthy();
+    expect(screen.queryByText("sections.knowledge.websiteImport.previewFailed")).toBeNull();
   });
 
   it("turns a file off from its menu, without opening its text", async () => {

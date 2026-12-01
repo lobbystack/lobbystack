@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Guías"
 featured: true
 coverImage: "/illustrations/ai-receptionist-savings-hero.webp"
-coverImageAlt: "Tarjeta beige con un pequeño patrón de puntos y el título en negro How much does an AI receptionist cost in 2026? bajo la etiqueta Pricing"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «How much does an AI receptionist cost in 2026?»"
 locale: "es"
 canonicalSlug: "ai-receptionist-savings"
 ---
@@ -124,7 +124,7 @@ Goodcall factura una sola vez al mes a quien vuelve a llamar, así que un negoci
 - **AI-Receptionist.com** Essential contesta 2 llamadas a la vez, y los mensajes de texto empiezan en su plan de $39. Sus preguntas frecuentes dicen que la recepcionista deja de aceptar llamadas nuevas cuando se acaban los minutos, salvo que usted tenga minutos Booster.
 - **ElevenLabs Reception** Basic contesta 1 llamada a la vez.
 - **Zoom** y **CloudTalk** no publican precio para los minutos extra, así que usted no puede calcular por adelantado lo que costará un mes con muchas llamadas.
-- Los planes de **LobbyStack** no limitan cuántas llamadas contesta la recepcionista a la vez. Las llamadas simultáneas consumen la misma bolsa de minutos.
+- **LobbyStack** Starter contesta 10 llamadas a la vez, y Pro no tiene límite. Las llamadas simultáneas consumen la misma bolsa de minutos.
 
 ## ¿Se puede tener una recepcionista con IA gratis?
 
@@ -274,7 +274,7 @@ Escribimos esta guía, así que nuestros planes reciben el mismo trato que los o
 | Pro | $100/mes, o $960/año ($80/mes) | 500 minutos de voz, 200 SMS de aviso, 100 intentos de transferencia, un número de empresa, soporte prioritario por correo electrónico | $0.18/min; $0.02 por SMS o intento de transferencia extra |
 | Enterprise | A medida | Varios números, soporte de implementación dedicado | A medida |
 
-LobbyStack cuenta los minutos por segundo, los minutos que usted no usa no pasan al mes siguiente, y los planes no limitan cuántas llamadas contesta la recepcionista a la vez. Ningún plan tiene tarifa de configuración, y usted puede cancelar desde la configuración de facturación sin cargo por cancelación.
+LobbyStack cuenta los minutos por segundo, los minutos que usted no usa no pasan al mes siguiente, y la recepcionista contesta 10 llamadas a la vez en Starter, sin límite en Pro. Ningún plan tiene tarifa de configuración, y usted puede cancelar desde la configuración de facturación sin cargo por cancelación.
 
 La recepcionista habla más de 70 idiomas con OpenAI GPT-Live, entre ellos el español y el serbio. La página de precios de LobbyStack no incluye ningún cargo extra por idioma.
 

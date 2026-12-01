@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Poređenja"
 featured: false
 coverImage: "/illustrations/dental-answering-service-hero.webp"
-coverImageAlt: "Svetla bež kartica sa sitnim uzorkom tačaka i crnim naslovom na engleskom: Dental answering services in 2026"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „Dental answering services in 2026: live and AI“"
 locale: "sr"
 canonicalSlug: "dental-answering-service"
 ---

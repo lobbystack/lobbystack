@@ -578,7 +578,6 @@
     },
     "created": {
       "title": "{{name}} está lista",
-      "description": "Cópiela en un lugar seguro, como un gestor de contraseñas.",
       "warning": "No volverá a ver esta clave. Si la pierde, revóquela y cree una nueva.",
       "done": "Listo"
     },

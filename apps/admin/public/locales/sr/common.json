@@ -76,7 +76,6 @@
   "feedback": {
     "trigger": "Povratne informacije",
     "title": "Pošaljite povratne informacije",
-    "description": "Recite nam šta bi poboljšalo ovu kontrolnu tablu.",
     "label": "Poruka",
     "placeholder": "Imate ideju kako da poboljšamo {{appName}}? Javite timu.",
     "characterCount": "{{count}} / {{max}} znakova",
@@ -149,6 +148,7 @@
       "businessNotFound": "Nismo pronašli ovaj radni prostor. Pređite na aktivan radni prostor i pokušajte ponovo.",
       "rateLimited": "Previše probnih poziva. Sačekajte malo i pokušajte ponovo.",
       "voiceLimitReached": "Ovaj radni prostor je potrošio minute razgovora za ovaj mesec.",
+      "callsAtLimit": "Svi istovremeni pozivi iz Vašeg paketa su zauzeti. Pokušajte ponovo kada se neki završi.",
       "unavailable": "Agent trenutno ne može da prima pozive.",
       "generic": "Nismo uspeli da pokrenemo poziv. Pokušajte ponovo."
     }
@@ -369,7 +369,6 @@
   },
   "abandonIntent": {
     "title": "Pre nego što odete",
-    "description": "Dva kratka pitanja. Pomaže i jedan odgovor.",
     "issue": {
       "label": "Naišli ste na problem?",
       "placeholder": "Opišite šta se desilo da bismo to ispravili."
@@ -381,7 +380,6 @@
     "notNow": "Ne sada",
     "submit": "Pošalji",
     "sentTitle": "Hvala Vam",
-    "sentDescription": "Čitamo svaki odgovor.",
     "close": "Zatvori"
   },
   "websiteImport": {

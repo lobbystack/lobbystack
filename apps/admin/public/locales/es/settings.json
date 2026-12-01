@@ -532,7 +532,6 @@
     },
     "google": {
       "sheetTitle": "Google Calendar",
-      "sheetDescription": "Elija qué calendario recibe sus reservas.",
       "connect": "Conectar Google",
       "reconnect": "Volver a conectar",
       "disconnect": "Desconectar",
@@ -549,7 +548,6 @@
     },
     "calcom": {
       "sheetTitle": "Cal.com",
-      "sheetDescription": "Conecte su cuenta de Cal.com y elija el tipo de evento que reserva su agente.",
       "connect": "Conectar Cal.com",
       "reconnect": "Volver a conectar",
       "disconnect": "Desconectar",
@@ -573,7 +571,6 @@
     },
     "calendly": {
       "sheetTitle": "Calendly",
-      "sheetDescription": "Conecte su cuenta de Calendly y elija el tipo de evento que reserva su agente.",
       "connect": "Conectar Calendly",
       "reconnect": "Reconectar",
       "disconnect": "Desconectar",
@@ -685,7 +682,6 @@
       "rename": {
         "action": "Renombrar",
         "title": "Renombrar la llave de acceso",
-        "description": "Elija un nombre que indique en qué dispositivo está.",
         "label": "Nombre",
         "placeholder": "P. ej.: Portátil del trabajo",
         "save": "Guardar",
@@ -741,7 +737,6 @@
       "title": "Contraseña",
       "label": "Cambiar contraseña",
       "description": "La contraseña con la que inicia sesión.",
-      "dialogDescription": "Introduzca su contraseña actual y una nueva contraseña.",
       "currentPasswordLabel": "Contraseña actual",
       "newPasswordLabel": "Nueva contraseña",
       "confirmPasswordLabel": "Confirmar nueva contraseña",
@@ -1088,7 +1083,6 @@
     "create": {
       "action": "Crear clave de API",
       "title": "Crear una clave de API",
-      "description": "Dele a la clave un nombre que pueda reconocer y permita solo el acceso que necesita.",
       "nameLabel": "Nombre",
       "namePlaceholder": "Sincronización con el CRM",
       "scopesLabel": "Permisos",
@@ -1100,7 +1094,6 @@
     },
     "created": {
       "title": "{{name}} está lista",
-      "description": "Copie la clave y guárdela en un gestor de contraseñas o en la configuración de su herramienta.",
       "warning": "No volverá a ver esta clave. Si la pierde, revóquela y cree una nueva.",
       "done": "Listo"
     },
@@ -1116,7 +1109,6 @@
     "update": {
       "action": "Actualizar",
       "title": "Actualizar {{name}}",
-      "description": "La clave sigue siendo la misma. Las aplicaciones que la usan reciben el nuevo acceso de inmediato.",
       "submit": "Guardar",
       "saving": "Guardando…",
       "cancel": "Cancelar",
@@ -1214,13 +1206,11 @@
     "create": {
       "action": "Agregar endpoint",
       "title": "Agregar un endpoint de webhook",
-      "description": "Elija adónde envía {{appName}} los eventos y qué eventos envía.",
       "submit": "Agregar endpoint"
     },
     "edit": {
       "action": "Editar",
       "title": "Editar endpoint de webhook",
-      "description": "Los cambios se aplican al próximo evento que envíe {{appName}}.",
       "submit": "Guardar"
     },
     "delete": {
@@ -1239,7 +1229,6 @@
     "secret": {
       "createdTitle": "Endpoint agregado",
       "rotatedTitle": "Nuevo secreto de firma",
-      "description": "Use este secreto para verificar el encabezado webhook-signature de cada solicitud.",
       "warning": "No volverá a ver este secreto. Si lo pierde, cámbielo para obtener uno nuevo.",
       "done": "Listo"
     },
@@ -1283,7 +1272,7 @@
     "revoke": {
       "action": "Desconectar",
       "title": "¿Desconectar {{name}}?",
-      "description": "{{name}} pierde el acceso a este espacio de trabajo de inmediato. Para volver a usarla, conéctela y apruebe el acceso otra vez.",
+      "description": "{{name}} deja de tener acceso a este espacio de trabajo al instante.",
       "confirm": "Desconectar",
       "cancel": "Cancelar",
       "done": "Aplicación desconectada",

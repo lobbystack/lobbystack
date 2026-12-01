@@ -570,7 +570,6 @@
     },
     "created": {
       "title": "{{name}} is ready",
-      "description": "Copy it somewhere safe, like a password manager.",
       "warning": "You won't see this key again. If you lose it, revoke it and create a new one.",
       "done": "Done"
     },

@@ -424,7 +424,8 @@ export function Navbar({ locale = "en" }: NavbarProps) {
   const copy = labels[locale]
 
   return (
-    <header className="site-header sticky top-0 z-50 w-full border-b border-border/60">
+    // Pagefind skips <nav> on its own; data-pagefind-ignore keeps the header's other links out of search excerpts.
+    <header className="site-header sticky top-0 z-50 w-full border-b border-border/60" data-pagefind-ignore="">
       {/* On desktop the nav takes the middle column of three, so it stays centered whatever the side columns hold. */}
       <div className="mx-auto flex h-16 max-w-site items-center justify-between px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-6">
         {/* Logo */}
@@ -443,7 +444,9 @@ export function Navbar({ locale = "en" }: NavbarProps) {
         </a>
 
         {/* Desktop Nav. French, Spanish and Serbian labels need about 850px beside the logo and buttons, so tablets get the menu. */}
-        <NavigationMenu className="hidden lg:flex">
+        {/* Each panel centers under its trigger. Aligned to the trigger's start, the
+            Solutions panel ran from the middle of the bar past the page's margin. */}
+        <NavigationMenu align="center" className="hidden lg:flex">
           <NavigationMenuList>
             {navLinks(locale).map((link) => (
               <NavigationMenuItem key={link.label}>
@@ -459,8 +462,8 @@ export function Navbar({ locale = "en" }: NavbarProps) {
                         link.columns.length === 3 &&
                           "grid-cols-[minmax(13rem,max-content)_minmax(13rem,max-content)_minmax(13rem,max-content)] gap-x-8 p-4",
                         link.columns.length === 4 &&
-                          // Four columns fold to two by two below xl, so the menu fits a 1024px window.
-                          "grid-cols-[repeat(2,minmax(13rem,max-content))] gap-x-8 p-4 xl:grid-cols-[repeat(4,minmax(13rem,max-content))]"
+                          // Two by two: in one row of four the menu is wider than the space beside its trigger.
+                          "grid-cols-[repeat(2,minmax(13rem,max-content))] gap-x-8 p-4"
                       )}
                     >
                       {link.columns.map((column, columnIndex) => (

@@ -7,7 +7,7 @@ author: "LobbyStack tim"
 category: "Novosti o proizvodu"
 featured: false
 coverImage: "/illustrations/white-label-ai-receptionist-hero.webp"
-coverImageAlt: "Bež LobbyStack naslovna kartica sa naslovom How we built an open source white label AI receptionist"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „How we built an open source white label AI receptionist“"
 locale: "sr"
 canonicalSlug: "white-label-ai-receptionist"
 ---

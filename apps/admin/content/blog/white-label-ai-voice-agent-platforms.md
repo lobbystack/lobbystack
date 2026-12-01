@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Comparisons"
 featured: false
 coverImage: "/illustrations/white-label-ai-voice-agent-platforms-hero.webp"
-coverImageAlt: "Beige LobbyStack cover card with the title White label AI voice agent platforms compared"
+coverImageAlt: "Cream cover with a soft shadow and the title “White label AI voice agent platforms compared”"
 locale: "en"
 canonicalSlug: "white-label-ai-voice-agent-platforms"
 ---

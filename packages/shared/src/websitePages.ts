@@ -1,3 +1,62 @@
+/** The reason a website import or demo keeps when its address has no website: the host doesn't exist. */
+export const WEBSITE_NOT_FOUND_ERROR = "We couldn't find this website. Check the address.";
+
+/**
+ * A website address as the API reads it: https unless it names a scheme,
+ * where a colon before a digit starts a port, as in example.com:8080. Null
+ * when it isn't a URL.
+ */
+export function parseWebsiteAddress(value: string): URL | null {
+  const trimmed = value.trim();
+  try {
+    return new URL(/^[a-z][a-z0-9+.-]*:(?!\d)/i.test(trimmed) ? trimmed : `https://${trimmed}`);
+  } catch {
+    return null;
+  }
+}
+
+// Names that only reach machines on a local network.
+const LOCAL_HOST_SUFFIXES = [".localhost", ".local", ".localdomain", ".home.arpa"];
+
+/** Why a hostname can't be a public website. */
+export type WebsiteHostProblem = "local" | "ip" | "no_domain";
+
+/**
+ * Why a hostname, as `URL.hostname` gives it, can't be a public website:
+ * `local` for localhost and other local-network names, `ip` for an IP
+ * address, `no_domain` for a name without a dot such as `nosuchhost`. Null
+ * when it can be one. It reads the name once, without a regex, since
+ * customers type it.
+ */
+export function websiteHostProblem(hostname: string): WebsiteHostProblem | null {
+  const lower = hostname.toLowerCase();
+  const host = lower.endsWith(".") ? lower.slice(0, -1) : lower;
+  if (host === "localhost" || LOCAL_HOST_SUFFIXES.some((suffix) => host.endsWith(suffix))) return "local";
+  // URL keeps an IPv6 address in brackets and writes an IPv4 one as four numbers.
+  if (host.startsWith("[")) return "ip";
+  let labels = 1;
+  let labelLength = 0;
+  let numeric = true;
+  for (const char of host) {
+    if (char === ".") {
+      if (labelLength === 0) return "no_domain";
+      labels += 1;
+      labelLength = 0;
+      continue;
+    }
+    labelLength += 1;
+    if (char < "0" || char > "9") numeric = false;
+  }
+  if (host && numeric) return "ip";
+  return labels < 2 || labelLength === 0 ? "no_domain" : null;
+}
+
+/** Whether an address can be a public website: http or https, no credentials, and a host websiteHostProblem accepts. */
+export function isPublicWebsiteAddress(value: string): boolean {
+  const url = parseWebsiteAddress(value);
+  return url !== null && (url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password && websiteHostProblem(url.hostname) === null;
+}
+
 /**
  * What kind of page a website URL is, read from its path. Crawls read pages
  * in this order and search ranks them by it, so a business's pricing page

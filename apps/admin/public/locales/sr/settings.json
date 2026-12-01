@@ -532,7 +532,6 @@
     },
     "google": {
       "sheetTitle": "Google Calendar",
-      "sheetDescription": "Izaberite kalendar u koji stižu zakazivanja.",
       "connect": "Poveži Google",
       "reconnect": "Ponovo poveži",
       "disconnect": "Prekini vezu",
@@ -549,7 +548,6 @@
     },
     "calcom": {
       "sheetTitle": "Cal.com",
-      "sheetDescription": "Povežite Cal.com nalog i izaberite tip događaja koji vaš agent zakazuje.",
       "connect": "Poveži Cal.com",
       "reconnect": "Ponovo poveži",
       "disconnect": "Prekini vezu",
@@ -573,7 +571,6 @@
     },
     "calendly": {
       "sheetTitle": "Calendly",
-      "sheetDescription": "Povežite svoj Calendly nalog i izaberite tip događaja koji vaš agent zakazuje.",
       "connect": "Poveži Calendly",
       "reconnect": "Poveži ponovo",
       "disconnect": "Prekini vezu",
@@ -685,7 +682,6 @@
       "rename": {
         "action": "Preimenuj",
         "title": "Preimenuj pristupni ključ",
-        "description": "Izaberite ime koje govori na kom je uređaju.",
         "label": "Ime",
         "placeholder": "Npr. Poslovni laptop",
         "save": "Sačuvaj",
@@ -741,7 +737,6 @@
       "title": "Lozinka",
       "label": "Promeni lozinku",
       "description": "Lozinka kojom se prijavljujete.",
-      "dialogDescription": "Unesite trenutnu i novu lozinku.",
       "currentPasswordLabel": "Trenutna lozinka",
       "newPasswordLabel": "Nova lozinka",
       "confirmPasswordLabel": "Potvrdite novu lozinku",
@@ -1088,7 +1083,6 @@
     "create": {
       "action": "Kreiraj API ključ",
       "title": "Kreirajte API ključ",
-      "description": "Dajte ključu naziv koji ćete prepoznati i dozvolite samo pristup koji mu je potreban.",
       "nameLabel": "Naziv",
       "namePlaceholder": "CRM sinhronizacija",
       "scopesLabel": "Dozvole",
@@ -1100,7 +1094,6 @@
     },
     "created": {
       "title": "Ključ {{name}} je spreman",
-      "description": "Kopirajte ključ i sačuvajte ga u menadžeru lozinki ili u podešavanjima svog alata.",
       "warning": "Ovaj ključ više nećete videti. Ako ga izgubite, opozovite ga i kreirajte novi.",
       "done": "Gotovo"
     },
@@ -1116,7 +1109,6 @@
     "update": {
       "action": "Ažuriraj",
       "title": "Ažurirajte {{name}}",
-      "description": "Ključ ostaje isti. Aplikacije koje ga koriste odmah dobijaju novi pristup.",
       "submit": "Sačuvaj",
       "saving": "Čuvanje…",
       "cancel": "Otkaži",
@@ -1214,13 +1206,11 @@
     "create": {
       "action": "Dodaj endpoint",
       "title": "Dodajte webhook endpoint",
-      "description": "Izaberite gde {{appName}} šalje događaje i koje događaje šalje.",
       "submit": "Dodaj endpoint"
     },
     "edit": {
       "action": "Izmeni",
       "title": "Izmenite webhook endpoint",
-      "description": "Izmene važe od sledećeg događaja koji {{appName}} pošalje.",
       "submit": "Sačuvaj"
     },
     "delete": {
@@ -1239,7 +1229,6 @@
     "secret": {
       "createdTitle": "Endpoint je dodat",
       "rotatedTitle": "Novi tajni ključ za potpis",
-      "description": "Koristite ovaj tajni ključ da proverite zaglavlje webhook-signature u svakom zahtevu.",
       "warning": "Ovaj tajni ključ više nećete videti. Ako ga izgubite, promenite ga da biste dobili novi.",
       "done": "Gotovo"
     },
@@ -1283,7 +1272,7 @@
     "revoke": {
       "action": "Prekini vezu",
       "title": "Prekinuti vezu sa aplikacijom {{name}}?",
-      "description": "{{name}} odmah gubi pristup ovom radnom prostoru. Da biste je ponovo koristili, povežite je i ponovo odobrite pristup.",
+      "description": "{{name}} odmah gubi pristup ovom radnom prostoru.",
       "confirm": "Prekini vezu",
       "cancel": "Otkaži",
       "done": "Veza sa aplikacijom je prekinuta",

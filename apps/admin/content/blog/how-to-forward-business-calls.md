@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/how-to-forward-business-calls-hero.webp"
-coverImageAlt: "Light beige cover card with a small dot pattern and the title How to forward business calls, carrier by carrier in black text"
+coverImageAlt: "Cream cover with a soft shadow and the title “How to forward business calls, carrier by carrier”"
 locale: "en"
 canonicalSlug: "how-to-forward-business-calls"
 ---

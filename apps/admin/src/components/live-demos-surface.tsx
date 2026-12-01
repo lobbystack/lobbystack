@@ -12,7 +12,7 @@ import { AccessLevelOptions } from "./partner-access-level-options";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "./ui/field";
 import { Input } from "./ui/input";
 import { PageHeader } from "./page-header";
@@ -140,7 +140,7 @@ export function LiveDemosSurface({ partner }: { partner?: PartnerDemosOptions } 
     } catch (cause) {
       const code = (cause as { code?: string }).code;
       const partnerErrors: Record<string, string> = { partner_domain_required: "operator.partner.errors.domainRequired", rate_limited: "operator.partner.errors.rateLimited" };
-      setError(t(partnerId && code && partnerErrors[code] ? partnerErrors[code] : "operator.errors.create"));
+      setError(t(code === "website_url_invalid" ? "operator.errors.websiteInvalid" : partnerId && code && partnerErrors[code] ? partnerErrors[code] : "operator.errors.create"));
     } finally {
       setBusy(null);
     }
@@ -252,7 +252,6 @@ export function LiveDemosSurface({ partner }: { partner?: PartnerDemosOptions } 
               <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-x-hidden overflow-y-auto">
                 <DialogHeader>
                   <DialogTitle>{t("operator.prepare")}</DialogTitle>
-                  <DialogDescription>{t("operator.partner.prepareDescription")}</DialogDescription>
                 </DialogHeader>
                 {form}
               </DialogContent>

@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Vodiči"
 featured: false
 coverImage: "/illustrations/automated-answering-service-hero.webp"
-coverImageAlt: "Svetla bež naslovna kartica sa sitnim uzorkom tačaka i crnim naslovom na engleskom: Automated answering service: types, costs and setup"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „Automated answering service: types, costs and setup“"
 locale: "sr"
 canonicalSlug: "automated-answering-service"
 ---

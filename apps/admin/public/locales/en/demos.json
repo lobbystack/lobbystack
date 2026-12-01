@@ -94,10 +94,10 @@
       "publish": "We couldn't publish the demo. Try again.",
       "revoke": "We couldn't revoke the demo. Try again.",
       "promptsRequired": "Add at least two prompts, one per line.",
-      "notReady": "The demo isn't ready yet. Wait until we've read the website, then try again."
+      "notReady": "The demo isn't ready yet. Wait until we've read the website, then try again.",
+      "websiteInvalid": "Enter a website address, like example.com."
     },
     "partner": {
-      "prepareDescription": "We read the prospect's website to build the demo. Publish it once it's ready.",
       "empty": "Enter a prospect's website to make one.",
       "accessLabel": "Access once the prospect claims it",
       "usage": "Minutes this month: {{minutes}} · Chats this month: {{chats}}",

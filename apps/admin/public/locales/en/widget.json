@@ -55,7 +55,7 @@
     "originsHint": "List every address where the chat should appear, starting with https://. Separate them with commas.",
     "pickColor": "Pick a color",
     "copySnippet": "Copy code",
-    "createdDescription": "Paste this code before the closing </body> tag on your website. You can copy it again from the widget's card.",
+    "createdDescription": "Paste this code before your site's </body> tag.",
     "revokeTitle": "Remove {{name}}?",
     "revokeDescription": "The chat disappears from every website that uses this widget. You can't undo this.",
     "sections": {

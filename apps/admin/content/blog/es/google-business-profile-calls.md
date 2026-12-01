@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Guías"
 featured: false
 coverImage: "/illustrations/google-business-profile-calls-hero.webp"
-coverImageAlt: "Portada beige claro con un pequeño patrón de puntos y el título Google Business Profile calls: set up, track, answer en letras negras"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «Google Business Profile calls: set up, track, answer»"
 locale: "es"
 canonicalSlug: "google-business-profile-calls"
 ---

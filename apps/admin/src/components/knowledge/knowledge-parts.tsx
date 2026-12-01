@@ -54,6 +54,7 @@ export function KnowledgeForms({ businessId, agentId, form, editing, onClose, on
         const { code, payload } = error as { code?: string; payload?: { agentName?: string | null } };
         if (code === "knowledge_website_in_shared") throw new Error(t("sections.knowledge.websiteImport.inShared"));
         if (code === "knowledge_website_in_agent" && payload?.agentName) throw new Error(t("sections.knowledge.websiteImport.inAgent", { name: payload.agentName }));
+        if (code === "website_url_invalid") throw new Error(t("sections.knowledge.websiteImport.validation.urlInvalid"));
         throw error;
       }
     },

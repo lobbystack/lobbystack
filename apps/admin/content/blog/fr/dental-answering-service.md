@@ -8,7 +8,7 @@ author: "Équipe LobbyStack"
 category: "Comparaisons"
 featured: false
 coverImage: "/illustrations/dental-answering-service-hero.webp"
-coverImageAlt: "Carte beige clair avec un petit motif de points et le titre « Dental answering services in 2026 » en lettres noires"
+coverImageAlt: "Couverture crème avec une ombre douce et le titre anglais « Dental answering services in 2026: live and AI »"
 locale: "fr"
 canonicalSlug: "dental-answering-service"
 ---

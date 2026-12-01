@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Comparativas"
 featured: false
 coverImage: "/illustrations/rosie-ai-alternative-hero.webp"
-coverImageAlt: "Tarjeta beige sobre un patrón de puntos pequeños con la etiqueta Comparison y el título en negro Rosie AI answering service: pricing, plans and limits"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «Rosie AI answering service: pricing, plans and limits»"
 locale: "es"
 canonicalSlug: "rosie-ai-alternative"
 ---

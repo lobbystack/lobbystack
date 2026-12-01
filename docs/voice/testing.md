@@ -181,3 +181,9 @@ OPENAI_API_KEY=your_openai_api_key pnpm voice:eval --scenario off-topic
 ```
 
 The phone script runs it too, but it can't check the replies, so read the call's transcript afterwards.
+
+The `talk-over-greeting` scenario asks the opening question 0.3 seconds after the agent's first words, over the greeting. A run fails when the agent's reply starts the greeting over. The run line shows `interrupted` after the greeting when the controller saw the caller cut it short. Only the eval can time a line to the greeting, so name it:
+
+```bash
+OPENAI_API_KEY=your_openai_api_key pnpm voice:eval --scenario talk-over-greeting
+```

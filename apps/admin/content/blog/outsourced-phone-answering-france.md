@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Comparisons"
 featured: false
 coverImage: "/illustrations/outsourced-phone-answering-france-hero.webp"
-coverImageAlt: "Light beige card with a small dot pattern and the title 'Outsourced phone answering in France: 2026 euro prices' in black text"
+coverImageAlt: "Cream cover with a soft shadow and the title “Outsourced phone answering in France: 2026 euro prices”"
 locale: "en"
 canonicalSlug: "outsourced-phone-answering-france"
 ---

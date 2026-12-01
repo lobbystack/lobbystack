@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/openai-voices-hero.webp"
-coverImageAlt: "Light beige card with a small dot pattern and the title OpenAI voices: the full list for GPT-Live, TTS and ChatGPT in black type"
+coverImageAlt: "Cream cover with a soft shadow and the title “OpenAI voices: the full list for GPT-Live, TTS and ChatGPT”"
 locale: "en"
 canonicalSlug: "openai-voices"
 ---

@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Comparativas"
 featured: false
 coverImage: "/illustrations/best-property-management-answering-services-hero.webp"
-coverImageAlt: "Portada beige claro con un pequeño patrón de puntos y el título Best property management answering services in 2026 en letras negras"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «Best property management answering services in 2026»"
 locale: "es"
 canonicalSlug: "best-property-management-answering-services"
 ---
@@ -132,7 +132,7 @@ El plan de $49 de Rosie cubre 250 minutos, sin transferencias, y solo agenda con
 
 ### LobbyStack (nuestro): la mejor IA de bajo costo para visitas en Google Calendar, Cal.com o Calendly e inquilinos que hablan muchos idiomas
 
-El plan Starter de LobbyStack cuesta $30 al mes por 150 minutos, luego $0.20 por minuto. Pro cuesta $100 por 500 minutos, luego $0.18. Con facturación anual cuestan $24 y $80 al mes, y ningún plan tiene tarifa de configuración. LobbyStack mide el uso en segundos, y no cobra el spam ni las llamadas de menos de 10 segundos. Los planes no limitan cuántas llamadas contesta a la vez, algo útil cuando una falla en todo un edificio hace que muchos inquilinos llamen al mismo tiempo.
+El plan Starter de LobbyStack cuesta $30 al mes por 150 minutos, luego $0.20 por minuto. Pro cuesta $100 por 500 minutos, luego $0.18. Con facturación anual cuestan $24 y $80 al mes, y ningún plan tiene tarifa de configuración. LobbyStack mide el uso en segundos, y no cobra el spam ni las llamadas de menos de 10 segundos. Starter contesta 10 llamadas a la vez y Pro no tiene límite, algo útil cuando una falla en todo un edificio hace que muchos inquilinos llamen al mismo tiempo.
 
 La recepcionista habla más de 70 idiomas con OpenAI GPT-Live, entre ellos español y serbio. Usted escribe su lista de emergencias en lenguaje sencillo, y ella transfiere las llamadas que coinciden a un número. Si la transferencia no se completa, se lo dice a quien llama, ofrece tomar un mensaje, y su equipo puede recibir una alerta "Live call transfer failed". Agenda visitas en Google Calendar, Cal.com o Calendly y, si la persona acepta, envía por SMS una confirmación y un recordatorio 24 horas antes a números de Estados Unidos y Canadá. Cada llamada deja un resumen, una transcripción y una grabación en el panel, y cada mensaje genera una alerta por correo electrónico.
 

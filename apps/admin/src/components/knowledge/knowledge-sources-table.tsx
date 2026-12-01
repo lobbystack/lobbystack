@@ -5,6 +5,8 @@ import { FileText, Globe, Text } from "lucide-react";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { WEBSITE_NOT_FOUND_ERROR } from "@lobbystack/shared";
+
 import { DataTablePagination, paginationFeatures, useDataTablePaginationLabels } from "@/components/data-table/pagination";
 import { matchesSearch } from "@/components/data-table/search-match";
 import { TableSearch } from "@/components/data-table/table-search";
@@ -86,7 +88,7 @@ function PreviewCell({ source, onRetry }: { source: KnowledgeSource; onRetry?: (
     return <ProgressCell value={Math.min(100, Math.max(0, Math.round(source.processingProgress ?? (source.status === "processing" ? 92 : 0))))} />;
   }
   const text = source.kind === "website"
-    ? source.pageCount ? [t("sections.knowledge.website.pages", { count: source.pageCount }), source.pagesOff ? t("sections.knowledge.website.pagesOff", { count: source.pagesOff }) : null].filter(Boolean).join(" · ") : source.status === "error" ? t("sections.knowledge.websiteImport.previewFailed") : t("sections.knowledge.websiteImport.previewPending")
+    ? source.pageCount ? [t("sections.knowledge.website.pages", { count: source.pageCount }), source.pagesOff ? t("sections.knowledge.website.pagesOff", { count: source.pagesOff }) : null].filter(Boolean).join(" · ") : source.status === "error" ? t(source.error === WEBSITE_NOT_FOUND_ERROR ? "sections.knowledge.websiteImport.previewNotFound" : "sections.knowledge.websiteImport.previewFailed") : t("sections.knowledge.websiteImport.previewPending")
     : previewText(source.preview) || (source.status === "error" ? source.error ?? t("sections.knowledge.previewError") : ["pending", "processing"].includes(source.status) ? t("sections.knowledge.previewPending") : t("table.documentPreviewHint"));
   return <span className={cn("block min-w-0 max-w-full overflow-hidden text-ellipsis whitespace-nowrap", source.kind === "website" && source.status === "error" ? "type-body text-destructive/80" : "type-body-muted")} title={text}>{summarize(text, 72)}</span>;
 }

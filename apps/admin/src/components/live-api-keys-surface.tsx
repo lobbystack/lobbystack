@@ -17,7 +17,7 @@ import { SecretReveal } from "@/components/secret-reveal";
 import { CredentialRowsSkeleton, SmallButtonSkeleton } from "@/components/loading-skeletons";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Surface } from "@/components/ui/surface";
@@ -217,7 +217,6 @@ export function ApiKeysSurface({ namespace, layout, loading, canManage, scopes: 
             <>
               <DialogHeader>
                 <DialogTitle>{t("apiKeys.created.title", { name: created.name })}</DialogTitle>
-                <DialogDescription>{t("apiKeys.created.description")}</DialogDescription>
               </DialogHeader>
               <SecretReveal namespace={namespace} value={created.key} warning={t("apiKeys.created.warning")} />
               <DialogFooter><Button onClick={() => closeDialog(false)}>{t("apiKeys.created.done")}</Button></DialogFooter>
@@ -227,7 +226,6 @@ export function ApiKeysSurface({ namespace, layout, loading, canManage, scopes: 
               <form className="flex flex-col gap-6" noValidate onSubmit={submit}>
               <DialogHeader>
                 <DialogTitle>{dialog?.mode === "update" ? t("apiKeys.update.title", { name: dialog.record.name }) : t("apiKeys.create.title")}</DialogTitle>
-                {layout === "section" ? <DialogDescription>{dialog?.mode === "update" ? t("apiKeys.update.description") : t("apiKeys.create.description")}</DialogDescription> : null}
               </DialogHeader>
               <FieldGroup>
                 <Field data-invalid={nameError ? true : undefined}>

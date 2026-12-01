@@ -76,7 +76,6 @@
   "feedback": {
     "trigger": "Comentarios",
     "title": "Enviar comentarios",
-    "description": "Cuéntenos qué mejoraría este panel.",
     "label": "Mensaje de comentarios",
     "placeholder": "¿Tiene una idea para mejorar {{appName}}? Cuéntesela al equipo.",
     "characterCount": "{{count}} / {{max}} caracteres",
@@ -149,6 +148,7 @@
       "businessNotFound": "No encontramos este espacio de trabajo. Cambie a un espacio de trabajo activo e inténtelo de nuevo.",
       "rateLimited": "Demasiadas llamadas de prueba. Espere un momento e inténtelo de nuevo.",
       "voiceLimitReached": "Este espacio de trabajo ya usó los minutos de voz de este mes.",
+      "callsAtLimit": "Su plan ya tiene todas sus llamadas simultáneas en uso. Vuelva a intentarlo cuando termine una.",
       "unavailable": "Su agente no puede atender llamadas ahora.",
       "generic": "No pudimos iniciar la llamada. Inténtelo de nuevo."
     }
@@ -369,7 +369,6 @@
   },
   "abandonIntent": {
     "title": "Antes de irse",
-    "description": "Dos preguntas rápidas. Con una basta.",
     "issue": {
       "label": "¿Tuvo algún problema?",
       "placeholder": "Describa lo que pasó para que podamos solucionarlo."
@@ -381,7 +380,6 @@
     "notNow": "Ahora no",
     "submit": "Enviar",
     "sentTitle": "Gracias",
-    "sentDescription": "Leemos todos los mensajes.",
     "close": "Cerrar"
   },
   "websiteImport": {

@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/what-is-a-phone-answering-service-hero.webp"
-coverImageAlt: "Light beige card with a small dot pattern and the title What is a phone answering service and how does it work? in black text"
+coverImageAlt: "Cream cover with a soft shadow and the title “What is a phone answering service and how does it work?”"
 locale: "en"
 canonicalSlug: "what-is-a-phone-answering-service"
 ---

@@ -17,7 +17,6 @@
     "placeholder": "Pretražite stranice, podešavanja, agente i kontakte",
     "button": "Pretraga",
     "title": "Pretraga",
-    "description": "Pronađite stranice, podešavanja, agente, kontakte i razgovore.",
     "empty": "Nema rezultata za „{{query}}”",
     "loading": "Pretraga u toku",
     "instagram": "Instagram",
@@ -123,7 +122,6 @@
     "title": "Agenti",
     "add": "Dodaj agenta",
     "addTitle": "Dodajte agenta",
-    "addDescription": "Počinje sa podešavanjima i pravilima agenta {{name}}, bez njegovih kanala.",
     "nameLabel": "Ime",
     "namePlaceholder": "Vikend linija",
     "cancel": "Otkaži",
@@ -311,6 +309,10 @@
       "forwarding_detected": {
         "title": "Preusmeravanje poziva radi",
         "line": "Pozivi na {{from}} sada stižu do agenta."
+      },
+      "calls_at_limit": {
+        "title": "Pozivalac nije mogao da dobije agenta",
+        "line": "Vaš paket prima do {{limit}} poziva istovremeno. Nadogradite paket da biste primali više."
       },
       "invite_accepted": {
         "title": "{{email}} je sada u Vašem timu",

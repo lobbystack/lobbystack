@@ -37,6 +37,7 @@
         "submitFailed": "Nismo mogli da pokrenemo uvoz sajta. Pokušajte ponovo.",
         "previewPending": "Čitamo ovaj sajt. Stranice se pojavljuju ovde kako ih pročitamo.",
         "previewFailed": "Uvoz nije uspeo. Pokušajte ponovo.",
+        "previewNotFound": "Nismo pronašli ovaj sajt. Proverite adresu.",
         "previewStalled": "Nismo uspeli da završimo čitanje ovog sajta.",
         "tryAgain": "Pokušaj ponovo",
         "status": {
@@ -45,10 +46,10 @@
           "stalled": "Zaustavljeno"
         },
         "validation": {
-          "urlRequired": "Unesite URL sajta koji želite da uvezete."
+          "urlRequired": "Unesite URL sajta koji želite da uvezete.",
+          "urlInvalid": "Unesite URL sajta, na primer example.com."
         }
       },
-      "addKnowledgeDescription": "Dodajte pravila poslovanja, česta pitanja ili bilo šta drugo što agent treba da zna.",
       "documentBadge": "Dokument",
       "textBadge": "Tekst",
       "emptyState": "Još niste dodali znanje.",
@@ -215,7 +216,6 @@
       "addKnowledge": "Dodaj pravilo",
       "editKnowledge": "Izmeni pravilo",
       "uploadDocument": "Otpremi dokument",
-      "addKnowledgeDescription": "Šta agent treba da radi, na primer da preusmerava pozive, postavlja pitanja i šalje SMS poruke.",
       "uploadDocumentDescription": "Otpremite fajl kako bi ga agent koristio.",
       "documentBadge": "Dokument",
       "textBadge": "Tekst",
@@ -344,7 +344,6 @@
       },
       "dialog": {
         "title": "Glasovi",
-        "description": "Pustite glas da ga čujete, pa ga izaberite.",
         "current": "Trenutni",
         "all": "Svi glasovi",
         "cancel": "Otkaži",

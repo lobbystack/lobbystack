@@ -41,14 +41,14 @@ Wrap string values in double quotes. The comparison test reads frontmatter with 
 ## Cover image
 
 - Use a 1672 × 941 WebP at `apps/admin/public/illustrations/<slug>-hero.webp`. The comparison test checks the format and size, and the other posts use the same size.
-- Make it with the bundled script, which renders the house style: a light beige card with a small dot pattern and the English title in black Geist type. Don't use an AI image generator; the owner asked for these.
+- Make it with the bundled script, which renders the house style: the English title centered in Geist on a cream wall with a soft shadow whose placement varies by slug. The same slug always gives the same image. Don't use an AI image generator; the owner asked for these.
 
   ```bash
-  node .agents/skills/seo-blog-post/scripts/make-cover.mjs <slug> "<English title>" "Guide"
+  node .agents/skills/seo-blog-post/scripts/make-cover.mjs <slug> "<English title>"
   ```
 
-  The last argument is the small label above the title ("Guide", "Comparison", "Pricing"). All four locales share one cover, so the text stays in English. Describe it in each locale's `coverImageAlt`.
-- Never fake a product screenshot. Use the script's card or a real screenshot from `apps/admin/public/screenshots/`.
+  All four locales share one cover, so the title stays in English. Describe it in each locale's `coverImageAlt`.
+- Never fake a product screenshot. Use the script's cover or a real screenshot from `apps/admin/public/screenshots/`.
 
 ## Competitor posts ("X alternative", "LobbyStack vs X")
 

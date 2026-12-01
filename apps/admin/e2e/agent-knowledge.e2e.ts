@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { and, eq } from "drizzle-orm";
 
 import { agentKnowledgeExclusions, agents, knowledgeChunks, knowledgeDocuments, knowledgeSnippets, websiteIngestionJobs } from "@lobbystack/db";
+import { WEBSITE_NOT_FOUND_ERROR } from "@lobbystack/shared";
 
 import agentCopy from "../public/locales/en/agent.json" with { type: "json" };
 import navCopy from "../public/locales/en/nav.json" with { type: "json" };
@@ -13,7 +14,8 @@ import { migrator, removeFixtures, setPlan, signUpOwner, type Migrator } from ".
 
 // Knowledge by source: the business page lists a website as one row and opens
 // its pages; an agent's Specific knowledge adds its own entries and turns
-// shared ones off for itself; selecting rows acts on several at once.
+// shared ones off for itself; an address that can't be a website gets a
+// field error; selecting rows acts on several at once.
 
 const prefix = "agent-knowledge";
 const knowledge = agentCopy.sections.knowledge;
@@ -130,6 +132,41 @@ test("an agent adds an FAQ of its own and turns a shared source off for itself",
     // The old Shared with every agent page opens Specific knowledge.
     await page.goto(`/agents/${evening!.id}/shared`);
     await expect(page).toHaveURL(new RegExp(`/agents/${evening!.id}/knowledge$`));
+  } finally {
+    await removeFixtures(database, { emails, businessIds });
+    await database.pool.end();
+  }
+});
+
+test("an address without a domain gets a field error, and an import of a site that doesn't exist says so", async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
+  const database = migrator();
+  const emails: string[] = [];
+  const businessIds: string[] = [];
+  try {
+    const owner = await signUpOwner(database, page, testInfo, `${prefix}-address`);
+    emails.push(owner.email);
+    businessIds.push(owner.businessId);
+    const [missing] = await database.db.insert(knowledgeDocuments).values({ businessId: owner.businessId, title: "nosuchsite.example", sourceType: "website", sourceUrl: "https://nosuchsite.example/", status: "error", error: WEBSITE_NOT_FOUND_ERROR }).returning({ id: knowledgeDocuments.id });
+    await database.db.insert(websiteIngestionJobs).values({ businessId: owner.businessId, rootDocumentId: missing!.id, websiteUrl: "https://nosuchsite.example/", provider: "firecrawl", status: "failed", errorCount: 1, lastError: WEBSITE_NOT_FOUND_ERROR });
+
+    await page.goto("/business/knowledge");
+    const table = page.getByRole("table", { name: knowledge.title });
+    const row = table.locator("tbody tr", { hasText: "nosuchsite.example" });
+    await expect(row.getByText(knowledge.websiteImport.previewNotFound, { exact: true })).toBeVisible();
+    await expect(row.getByText(knowledge.websiteImport.status.failed, { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: knowledge.addKnowledge, exact: true }).click();
+    await page.getByRole("menuitem", { name: knowledge.addKnowledgeOptions.website, exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    const field = dialog.getByLabel(knowledge.fields.websiteUrl.label, { exact: true });
+    await field.fill("nosuchhost");
+    await dialog.getByRole("button", { name: knowledge.websiteImport.submit, exact: true }).click();
+    await expect(dialog.getByText(knowledge.websiteImport.validation.urlInvalid, { exact: true })).toBeVisible();
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await capture(page, "website-address-error");
+    // Nothing was added: the business still has only the site that failed.
+    expect((await database.db.select({ id: knowledgeDocuments.id }).from(knowledgeDocuments).where(eq(knowledgeDocuments.businessId, owner.businessId))).map((document) => document.id)).toEqual([missing!.id]);
   } finally {
     await removeFixtures(database, { emails, businessIds });
     await database.pool.end();

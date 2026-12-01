@@ -65,6 +65,14 @@ describe("direct plan entitlements", () => {
     expect(packageEntitlement("partner", { currency: "USD", voiceMinutes: 100, chats: 10 }, { live: false }).includedAgents).toBeNull();
     expect(billedOutsideEntitlement("partner").includedAgents).toBeNull();
   });
+
+  it("lets Free take 5 calls at once and Starter 10, with no limit on Pro, Enterprise, self-hosting or partners' businesses", () => {
+    expect((["free_cloud", "starter", "pro", "enterprise", "self_host"] as const).map((plan) => planEntitlement(plan).concurrentCalls)).toEqual([5, 10, null, null, null]);
+    expect(planEntitlement("starter", { live: true, capMinor: 1_000 }).concurrentCalls).toBe(10);
+    expect(packageEntitlement("partner", { currency: "USD", voiceMinutes: 100, chats: 10 }, { live: true }).concurrentCalls).toBeNull();
+    expect(packageEntitlement("partner", { currency: "USD", voiceMinutes: 100, chats: 10 }, { live: false }).concurrentCalls).toBeNull();
+    expect(billedOutsideEntitlement("partner").concurrentCalls).toBeNull();
+  });
 });
 
 describe("partner tiers", () => {
@@ -240,6 +248,7 @@ describe("a partner business billed outside LobbyStack", () => {
       poolPartnerId: "partner-1",
       includedNumbers: null,
       includedAgents: null,
+      concurrentCalls: null,
     });
   });
 
@@ -260,6 +269,7 @@ describe("a partner business on a package", () => {
       poolPartnerId: "partner-1",
       includedNumbers: null,
       includedAgents: null,
+      concurrentCalls: null,
     });
   });
 

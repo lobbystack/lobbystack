@@ -19,7 +19,6 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -108,7 +107,6 @@ export function AddKnowledgeSheet({
       <DialogContent className="max-h-[calc(100svh-2rem)] grid-rows-[auto_minmax(0,1fr)]">
         <DialogHeader>
           <DialogTitle>{dialogTitle}</DialogTitle>
-          {mode === "edit" ? null : <DialogDescription>{t("agent:sections.knowledge.addKnowledgeDescription")}</DialogDescription>}
         </DialogHeader>
         <form className="flex min-h-0 flex-col gap-6" noValidate onSubmit={(event) => void handleSubmit(event)}>
           {/* The fields scroll and the footer stays put, so a long paste never

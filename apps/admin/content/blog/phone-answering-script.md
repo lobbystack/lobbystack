@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/phone-answering-script-hero.webp"
-coverImageAlt: "Light beige cover card with a small dot pattern and the title Phone answering scripts for small businesses in black text"
+coverImageAlt: "Cream cover with a soft shadow and the title “Phone answering scripts for small businesses”"
 locale: "en"
 canonicalSlug: "phone-answering-script"
 ---

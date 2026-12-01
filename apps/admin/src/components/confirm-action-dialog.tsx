@@ -21,7 +21,8 @@ type ConfirmActionDialogProps = {
   children?: ReactNode;
   confirmLabel: string;
   confirmVariant?: "default" | "destructive";
-  description: string;
+  /** Leave it out when the title says enough to decide. */
+  description?: string | undefined;
   /** For example "ph-mask" when the description names a customer. */
   descriptionClassName?: string;
   onConfirm: () => Promise<void> | void;
@@ -63,7 +64,7 @@ export function ConfirmActionDialog({
       <AlertDialogContent initialFocus={confirmRef} onOverlayClick={() => { if (!pending) onOpenChange(false); }}>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription className={descriptionClassName}>{description}</AlertDialogDescription>
+          {description ? <AlertDialogDescription className={descriptionClassName}>{description}</AlertDialogDescription> : null}
         </AlertDialogHeader>
         {children}
         <AlertDialogFooter>

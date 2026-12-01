@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs"
+import { readdirSync, readFileSync } from "node:fs"
 import { billingPlanCatalog } from "@lobbystack/shared"
 import { describe, expect, it } from "vitest"
 
@@ -6,6 +6,7 @@ import {
   featuresMarkdown,
   markdownAlternatePath,
   mcpServerCard,
+  pricingMarkdown,
 } from "./agent-discovery"
 
 describe("markdownAlternatePath", () => {
@@ -32,7 +33,26 @@ describe("featuresMarkdown", () => {
     expect(everyPlan).toContain("Free includes 30 voice minutes and a US or Canadian phone number free for 14 days.")
     expect(everyPlan).toContain("Starter and Pro include a dedicated telephone number for inbound phone calls and call transfers.")
     expect(everyPlan).not.toMatch(/Every plan includes[^\n]*\b(outbound calls|transfers|telephone call answering)\b/)
-    expect(everyPlan).toContain("unlimited concurrent calls")
+    expect(everyPlan).toContain("Free takes 5 calls at once, Starter 10, and Pro has no limit.")
+  })
+})
+
+describe("pricingMarkdown", () => {
+  it("lists each plan's limit on calls at once", () => {
+    expect(pricingMarkdown).toMatch(/\| Free \|[^\n]*5 calls at once \|/)
+    expect(pricingMarkdown).toMatch(/\| Starter \|[^\n]*10 calls at once \|/)
+    expect(pricingMarkdown).toMatch(/\| Pro \|[^\n]*no limit on calls at once \|/)
+  })
+})
+
+describe("Markdown twins", () => {
+  // Free and Starter limit calls at once, so no twin may say every plan is unlimited.
+  it.each(["en", "fr", "es", "sr"])("never call calls at once unlimited on every plan in %s", (locale) => {
+    const dir = new URL(`../markdown-twins/${locale}/`, import.meta.url)
+    for (const file of readdirSync(dir).filter((name) => name.endsWith(".ts"))) {
+      const text = readFileSync(new URL(file, dir), "utf8")
+      expect(text, file).not.toMatch(/unlimited (concurrent|simultaneous)|simultanés illimités|simultáneas ilimitadas|neograničen broj istovremenih/i)
+    }
   })
 })
 
@@ -60,5 +80,17 @@ describe("webmcp.js", () => {
         (plan) => billingPlanCatalog[plan].knowledgeStorageBytes / 1024 / 1024
       )
     )
+  })
+
+  it("reports the billing catalog's limits on calls at once", () => {
+    const limits = [...script.matchAll(/concurrentCalls: (\d+|null)/g)].map(
+      (match) => (match[1] === "null" ? null : Number(match[1]))
+    )
+    expect(limits).toEqual(
+      (["free_cloud", "starter", "pro"] as const).map(
+        (plan) => billingPlanCatalog[plan].concurrentCalls
+      )
+    )
+    expect(script).not.toMatch(/unlimited concurrent/i)
   })
 })

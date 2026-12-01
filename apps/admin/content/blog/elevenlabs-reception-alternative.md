@@ -27,7 +27,7 @@ Reception sounds excellent and speaks more than 70 languages. LobbyStack gives y
 | Wrong numbers and spam | Counted as used credits | Calls under 10 seconds and spam hang-ups are not billed |
 | Mid-tier plan | $79 for 275 credits ($66 billed annually) | $100 for 500 minutes ($80 billed annually) |
 | Mid-tier overage | $0.38 per credit | $0.18 per minute |
-| Concurrent calls on entry plan | 1 | No plan limit on Starter and Pro without a spending cap |
+| Concurrent calls on entry plan | 1 | 10 on Starter, no limit on Pro |
 | Languages | 70+ with automatic detection | Speaks 70+ languages |
 | Staff answers first | Built-in staff-first mode | Through your carrier's call forwarding |
 | Integrations | Google Calendar, Zapier, webhooks, MCP | Google Calendar, Cal.com, Calendly |
@@ -58,7 +58,7 @@ Reception counts phone calls and web chat from one credit pool. A phone minute u
 
 Basic also allows one call at a time. If two customers call at once, only one reaches the receptionist. Plus raises the limit to 3 and Premium to 10.
 
-LobbyStack counts voice minutes on their own. No plan caps how many calls run at once, so two callers on Starter both reach the receptionist. One exception: if you set a monthly spending cap, the active call reserves the remaining allowance, and a second caller gets a busy signal until the first call ends.
+LobbyStack counts voice minutes on their own. Starter takes 10 calls at once and Pro has no limit, so two callers on Starter both reach the receptionist. One exception: if you set a monthly spending cap, the active call reserves the remaining allowance, and a second caller gets a busy signal until the first call ends.
 
 ## Is ElevenLabs Reception HIPAA compliant?
 

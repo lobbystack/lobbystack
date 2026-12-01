@@ -31,7 +31,7 @@ LobbyStack es una recepcionista con IA de código abierto para pequeñas empresa
 ${featureIndexMarkdown("es")}
 ## Incluido en todos los planes
 
-Todos los planes incluyen voz en el navegador, flujos de trabajo en lenguaje natural, reserva de citas, resúmenes de llamadas, notificaciones por correo electrónico, base de conocimiento, panel, historial de llamadas y llamadas simultáneas ilimitadas.
+Todos los planes incluyen voz en el navegador, flujos de trabajo en lenguaje natural, reserva de citas, resúmenes de llamadas, notificaciones por correo electrónico, base de conocimiento, panel e historial de llamadas. Free atiende 5 llamadas a la vez, Starter 10 y Pro no tiene límite.
 
 Free incluye 30 minutos de voz y un número de EE. UU. o Canadá gratis durante 14 días. Starter y Pro incluyen un número de teléfono dedicado para llamadas entrantes y transferencias. Los límites de cada plan para intentos de transferencia y segmentos de notificaciones por SMS aparecen en la comparativa de precios.
 `
