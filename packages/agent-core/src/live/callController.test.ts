@@ -1248,6 +1248,34 @@ describe("LiveCallController transcript and silence", () => {
     expect(checkIns(socket).map((event) => event.event_id)).toEqual(["check_in_1", "check_in_2", "check_in_3"]);
     expect(checkIns(socket)[2]?.content).toBe(checkIns(socket)[0]?.content);
   });
+
+  // The admin asks the worker to close a browser session the caller left,
+  // and OpenAI takes up to 15 seconds to confirm it.
+  it("never asks a closing session whether the caller is still there", async () => {
+    fakeTimers();
+    const { socket, controller, onTimeout } = setup({ phone: false, silenceCheckInMs: 10_000, silenceTimeoutMs: 10_000 });
+    socket.emit("session.input_transcript.delta", { delta: "Hello?", start_ms: 500, end_ms: 1_000 });
+    await vi.advanceTimersByTimeAsync(2_000);
+    controller.endSession();
+    expect(sentOfType(socket, "session.close")).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(14_000);
+    expect(checkIns(socket)).toHaveLength(0);
+    expect(onTimeout).not.toHaveBeenCalled();
+  });
+
+  it("stops the silence timer once the call starts ending, whatever the agent says next", async () => {
+    fakeTimers();
+    const { socket, controller, onTimeout } = setup({ silenceCheckInMs: 10_000, silenceTimeoutMs: 10_000 });
+    socket.emit("session.input_transcript.delta", { delta: "Hello?", start_ms: 500, end_ms: 1_000 });
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(checkIns(socket)).toHaveLength(2);
+    controller.end("spam");
+    // The goodbye is the agent's speech, which used to start the silence timer again.
+    socket.emit("session.output_transcript.delta", { delta: "Goodbye.", start_ms: 20_500, end_ms: 21_000 });
+    await vi.advanceTimersByTimeAsync(12_000);
+    expect(onTimeout).not.toHaveBeenCalled();
+    expect(checkIns(socket)).toHaveLength(2);
+  });
 });
 
 describe("LiveCallController wrap-up", () => {

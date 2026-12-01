@@ -832,8 +832,14 @@ export class LiveCallController {
     if (this.finished) return;
     this.endReason = reason;
     if (this.ending) return;
-    this.ending = true;
+    this.beginEnding();
     this.afterSpeech(() => this.endSession());
+  }
+
+  // Nothing asks a caller who is being hung up on whether they're still there.
+  private beginEnding(): void {
+    this.ending = true;
+    clearTimeout(this.silenceTimer);
   }
 
   /**
@@ -890,7 +896,6 @@ export class LiveCallController {
       return;
     }
     this.pendingHangup = undefined;
-    this.ending = true;
     this.endSession();
   }
 
@@ -979,7 +984,7 @@ export class LiveCallController {
    */
   wrapUp(reason: LiveCallWrapUp): Promise<void> {
     if (!this.ending && !this.finished) {
-      this.ending = true;
+      this.beginEnding();
       this.endReason ??= reason;
       this.send({ type: "session.commentary.append", delegation_id: null, content: WRAP_UP[reason], event_id: `wrap_up_${reason}` }, { kind: "wrap_up" });
       this.afterSpeech(() => this.endSession(), () => this.wrapUpAckedAt);
@@ -1118,10 +1123,12 @@ export class LiveCallController {
   /**
    * Ends the session: a SIP hangup for phone calls, session.close for browser
    * calls. The sideband stays open until session.closed brings the final usage,
-   * or the finalization timeout passes.
+   * or the finalization timeout passes. The call counts as ending from here,
+   * so nothing more is said to the closing session.
    */
   endSession(): void {
     if (this.finished || this.finalizeTimer) return;
+    this.beginEnding();
     this.finalizeTimer = setTimeout(() => this.finish("finalize_timeout"), FINALIZE_TIMEOUT_MS);
     if (this.options.phone) {
       void this.options.client.live.sessions.hangup(this.options.sessionId).catch(() => this.send({ type: "session.close" }));
@@ -1135,7 +1142,7 @@ export class LiveCallController {
     // OpenAI's guide: transcript gaps alone don't establish silence, so a
     // request still being answered counts as activity too. Reflected output
     // audio doesn't: it can cover silence.
-    if (!this.options.silenceTimeoutMs || this.finished || this.runningDelegations > 0) return;
+    if (!this.options.silenceTimeoutMs || this.finished || this.ending || this.runningDelegations > 0) return;
     const checkInMs = this.options.silenceCheckInMs;
     if (checkInMs && this.silenceCheckIns < SILENCE_CHECK_INS.length) {
       this.silenceTimer = setTimeout(() => this.checkInOnSilence(), checkInMs);
