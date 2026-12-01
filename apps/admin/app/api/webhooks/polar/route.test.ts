@@ -35,7 +35,7 @@ function request(reference = businessId, options: { id?: string; timestamp?: num
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubEnv("POLAR_WEBHOOK_SECRET", secret);
-  vi.stubEnv("POLAR_ACCEPT_LEGACY_BUSINESS_IDS", "false");
+  vi.stubEnv("POLAR_ACCEPT_LEGACY_BUSINESS_IDS", "");
   vi.stubEnv("APP_BASE_URL", "https://app.example.test");
   vi.stubEnv("RAILWAY_ENVIRONMENT_NAME", "");
   mocks.lookup.mockResolvedValue([{ id: businessId }]);
@@ -52,14 +52,23 @@ it("routes a signed UUID delivery and deduplicates retries before enqueueing", a
   expect(new PgDialect().sqlToQuery(mocks.where.mock.calls[0]![0])).toMatchObject({ sql: '"businesses"."id" = $1', params: [businessId] });
 });
 
-it("resolves legacy references only with the explicit compatibility flag", async () => {
-  expect(await (await POST(request("legacy-business"))).json()).toEqual({ accepted: true, ignored: true });
-  expect(mocks.lookup).not.toHaveBeenCalled();
-  vi.stubEnv("POLAR_ACCEPT_LEGACY_BUSINESS_IDS", "true");
+it("resolves legacy references by default, and not once the setting is false", async () => {
   expect((await POST(request("legacy-business"))).status).toBe(200);
   expect(mocks.lookup).toHaveBeenCalledTimes(1);
   expect(mocks.enqueue).toHaveBeenCalledTimes(1);
   expect(new PgDialect().sqlToQuery(mocks.where.mock.calls[0]![0])).toMatchObject({ sql: '"businesses"."legacy_convex_id" = $1', params: ["legacy-business"] });
+  vi.stubEnv("POLAR_ACCEPT_LEGACY_BUSINESS_IDS", "false");
+  expect(await (await POST(request("legacy-business", { id: "delivery-2" }))).json()).toEqual({ accepted: true, ignored: true });
+  expect(mocks.lookup).toHaveBeenCalledTimes(1);
+});
+
+it("leaves legacy references alone on staging unless the setting is true", async () => {
+  vi.stubEnv("APP_BASE_URL", "https://staging.lobbystack.com");
+  expect(await (await POST(request("legacy-business"))).json()).toEqual({ accepted: true, ignored: true });
+  expect(mocks.lookup).not.toHaveBeenCalled();
+  vi.stubEnv("POLAR_ACCEPT_LEGACY_BUSINESS_IDS", "true");
+  expect((await POST(request("legacy-business", { id: "delivery-2" }))).status).toBe(200);
+  expect(mocks.lookup).toHaveBeenCalledTimes(1);
 });
 
 it("ignores unknown businesses without persisting or enqueueing", async () => {
@@ -184,7 +193,8 @@ it("drops a support subscription for an unknown business without logging it as u
   expect(unresolvedLogs()).toEqual([]);
 });
 
-it("logs and reports ops.billing.webhook_unresolved when only a legacy id names the business", async () => {
+it("logs and reports ops.billing.webhook_unresolved when only a legacy id names the business and legacy ids are off", async () => {
+  vi.stubEnv("POLAR_ACCEPT_LEGACY_BUSINESS_IDS", "false");
   // A subscription that cannot be attributed is dropped with a 200, so Polar
   // never retries it: the report is the trace that money moved and nothing applied.
   expect(await (await POST(request("legacyfixture0000000000000000001"))).json()).toEqual({ accepted: true, ignored: true });
@@ -195,6 +205,7 @@ it("logs and reports ops.billing.webhook_unresolved when only a legacy id names 
 });
 
 it("reports any non-UUID reference as legacy_reference, a malformed partner one included", async () => {
+  vi.stubEnv("POLAR_ACCEPT_LEGACY_BUSINESS_IDS", "false");
   const body = JSON.stringify({ type: "subscription.active", data: { id: "sub-1", status: "active", customer: { external_id: "partner:not-a-uuid" } } });
   expect(await (await POST(request(businessId, { body }))).json()).toEqual({ accepted: true, ignored: true });
   expect(mocks.recordPartner).not.toHaveBeenCalled();

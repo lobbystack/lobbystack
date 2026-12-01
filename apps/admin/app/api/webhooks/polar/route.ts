@@ -128,10 +128,12 @@ export async function POST(request: Request) {
       }
       return NextResponse.json({ accepted: true, duplicate: outcome === "duplicate", eventId: event.data.id });
     }
-    // The live Polar organization also serves staging. UUID references are safe
-    // everywhere; legacy Convex references are resolved only during production
-    // cutover when the environment explicitly enables compatibility routing.
-    const allowLegacyReference = process.env.POLAR_ACCEPT_LEGACY_BUSINESS_IDS === "true";
+    // Customers from before the PostgreSQL move still carry `business:<legacy id>`,
+    // so legacy references resolve unless POLAR_ACCEPT_LEGACY_BUSINESS_IDS is
+    // `false`. Staging's endpoint gets production's events from the shared Polar
+    // organization, so staging resolves them only when the setting is `true`.
+    const legacySetting = process.env.POLAR_ACCEPT_LEGACY_BUSINESS_IDS;
+    const allowLegacyReference = legacySetting === "true" || (legacySetting !== "false" && deploymentEnvironment() !== "staging");
     const condition = normalized.businessId
       ? eq(businesses.id, normalized.businessId)
       : allowLegacyReference && normalized.businessReference
@@ -139,7 +141,7 @@ export async function POST(request: Request) {
         : undefined;
     if (!condition) {
       // No reference the customer carries is a UUID, and this deployment doesn't
-      // look up legacy ids. `legacy_reference` means only that a non-UUID
+      // look up legacy ids (the setting is off, or this is staging). `legacy_reference` means only that a non-UUID
       // reference is left: usually a legacy id from before the PostgreSQL move,
       // but a malformed `partner:` reference or a foreign id lands here too.
       if (!supportPlan) recordUnresolvedWebhook({

@@ -20,7 +20,7 @@ The first prints a table. The second prints the same rows and a summary as JSON.
 
 ## Read a row
 
-Each row shows the app's plan, status, and period end, then Polar's subscription, product, status, period end, and `ended_at`. The `matched by` column says how the report tied the subscription to a business: `uuid` (the customer's external id), `metadata`, `legacy id`, `polar customer id` (the id the billing account stores), or `none`. The webhook route reads only the first two unless `POLAR_ACCEPT_LEGACY_BUSINESS_IDS=true`.
+Each row shows the app's plan, status, and period end, then Polar's subscription, product, status, period end, and `ended_at`. The `matched by` column says how the report tied the subscription to a business: `uuid` (the customer's external id), `metadata`, `legacy id`, `polar customer id` (the id the billing account stores), or `none`. The webhook route reads the first three, and skips `legacy id` when `POLAR_ACCEPT_LEGACY_BUSINESS_IDS=false`.
 
 The reasons are:
 
