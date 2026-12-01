@@ -1,13 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { JobEnvelope } from "@lobbystack/contracts";
-import { processWebhookDelivery, pruneApiHistory, prunePartnerApiIdempotencyKeys, recordProductEvent } from "@lobbystack/domain";
+import { processWebhookDelivery, pruneApiHistory, prunePartnerApiIdempotencyKeys, pruneNumberTrialMarks, recordProductEvent } from "@lobbystack/domain";
 
 vi.mock("@lobbystack/domain", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@lobbystack/domain")>()),
   processWebhookDelivery: vi.fn(),
   pruneApiHistory: vi.fn(),
   prunePartnerApiIdempotencyKeys: vi.fn(),
+  pruneNumberTrialMarks: vi.fn(),
   recordProductEvent: vi.fn(),
 }));
 
@@ -48,6 +49,15 @@ describe("webhook jobs", () => {
     const domain = { db: {} as never };
     expect(await handleJob(job, { domain })).toEqual({ status: "completed", entityId: "3" });
     expect(prunePartnerApiIdempotencyKeys).toHaveBeenCalledWith(domain);
+    expect(await handleJob(job, { domain })).toEqual({ status: "skipped", entityId: "0" });
+  });
+
+  it("prunes the free trial marks for every business at once", async () => {
+    vi.mocked(pruneNumberTrialMarks).mockResolvedValueOnce({ deleted: 2 }).mockResolvedValueOnce({ deleted: 0 });
+    const job = { ...envelope("numberTrial.pruneMarks", {}), businessId: null, queue: "maintenance" as const, recurring: true };
+    const domain = { db: {} as never };
+    expect(await handleJob(job, { domain })).toEqual({ status: "completed", entityId: "2" });
+    expect(pruneNumberTrialMarks).toHaveBeenCalledWith(domain);
     expect(await handleJob(job, { domain })).toEqual({ status: "skipped", entityId: "0" });
   });
 });

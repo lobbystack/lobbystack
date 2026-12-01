@@ -74,8 +74,10 @@ async function reserveAsApp(tx: DatabaseTransaction, input: { userId: string; bu
   await tx.execute(sql`set local session authorization lobbystack_app`);
   try {
     const db = tx as unknown as Database;
-    const { numbers } = await searchBusinessNumberInventory({ db }, { ...input, claimTokenSecret }, inventory);
-    return await reserveOnboardingNumberClaim({ db }, { ...input, claimToken: numbers[0]!.claimToken, claimTokenSecret, idempotencyKey: randomUUID() });
+    // The dashboard sends the browser's time zone, in Canada like these owners.
+    const dashboard = { ...input, browserTimezone: "America/Toronto" };
+    const { numbers } = await searchBusinessNumberInventory({ db }, { ...dashboard, claimTokenSecret }, inventory);
+    return await reserveOnboardingNumberClaim({ db }, { ...dashboard, claimToken: numbers[0]!.claimToken, claimTokenSecret, idempotencyKey: randomUUID() });
   } finally {
     await tx.execute(sql`reset session authorization`);
   }

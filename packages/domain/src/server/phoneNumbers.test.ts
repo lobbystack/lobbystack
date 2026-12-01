@@ -15,7 +15,8 @@ vi.mock("./entitlement", () => ({ loadEntitlement: mocks.loadEntitlement }));
 import { readNumberOffer, reserveOnboardingNumberClaim, reserveReplacementNumberClaim, searchBusinessNumberInventory, skipOnboardingNumber } from "./phoneNumbers";
 
 const context = { db: {} as never };
-const scope = { userId: "user-1", businessId: "business-1", claimTokenSecret: "number-claim-unit-secret" };
+// The dashboard sends the browser's time zone, whose country a cloud business's team gets numbers in.
+const scope = { userId: "user-1", businessId: "business-1", claimTokenSecret: "number-claim-unit-secret", browserTimezone: "America/Toronto" };
 const phone = "+14165550123";
 
 function chain(rows: unknown[]) {
@@ -45,7 +46,7 @@ async function offer(purpose: "onboarding" | "replacement" = "onboarding") {
   return numbers[0]!.claimToken;
 }
 
-beforeEach(() => { vi.clearAllMocks(); vi.useFakeTimers({ now: new Date("2026-10-09T12:00:00.000Z") }); });
+beforeEach(() => { vi.clearAllMocks(); mocks.requireBusinessAdmin.mockResolvedValue({ via: "membership" }); vi.useFakeTimers({ now: new Date("2026-10-09T12:00:00.000Z") }); });
 afterEach(() => { vi.useRealTimers(); });
 
 describe("searchBusinessNumberInventory", () => {
@@ -160,16 +161,21 @@ describe("searchBusinessNumberInventory", () => {
       expect(result).toMatchObject({ market: { countryCode: "CA" }, trial: true, countryFixed: true });
     });
 
+    it("offers the plans when the network and the browser's time zone are in different countries", async () => {
+      noPhoneSetup();
+      await expect(searchBusinessNumberInventory(context, { ...scope, ipHash: "network-hash", ipCountry: "US", browserTimezone: "America/Toronto" }, { listAvailablePhoneNumbers: async () => [] })).rejects.toMatchObject({ status: 409, code: "trial_not_available" });
+    });
+
     it("signs the dashboard's offers as the dashboard's", async () => {
       noPhoneSetup();
       const { numbers } = await searchBusinessNumberInventory(context, { ...scope, ipHash: "network-hash", ipCountry: "CA" }, { listAvailablePhoneNumbers: async () => [{ phoneE164: phone, countryCode: "CA", capabilities: { sms: true, voice: true } }] });
       expect(readNumberOffer(numbers[0]!.claimToken, scope.claimTokenSecret).via).toBe("dashboard");
     });
 
-    it.each(["VI", "GU", "AS", "MP"])("searches US numbers for an owner in a US territory (%s)", async (ipCountry) => {
+    it.each([["VI", "America/St_Thomas"], ["GU", "Pacific/Guam"], ["AS", "Pacific/Pago_Pago"], ["MP", "Pacific/Saipan"]])("searches US numbers for an owner in a US territory (%s)", async (ipCountry, browserTimezone) => {
       noPhoneSetup();
       const listAvailablePhoneNumbers = vi.fn(async () => [{ phoneE164: "+13405550100", countryCode: "US", capabilities: { sms: true, voice: true } }]);
-      const result = await searchBusinessNumberInventory(context, { ...scope, selection: { countryCode: "CA", kind: "local" }, ipHash: "network-hash", ipCountry }, { listAvailablePhoneNumbers });
+      const result = await searchBusinessNumberInventory(context, { ...scope, selection: { countryCode: "CA", kind: "local" }, ipHash: "network-hash", ipCountry, browserTimezone }, { listAvailablePhoneNumbers });
       expect(listAvailablePhoneNumbers).toHaveBeenCalledWith(expect.objectContaining({ countryCode: "US" }));
       expect(result).toMatchObject({ market: { countryCode: "US" }, trial: true, countryFixed: true });
     });
@@ -217,6 +223,72 @@ describe("searchBusinessNumberInventory", () => {
   it("answers an unsupported country with 400", async () => {
     setup();
     await expect(searchBusinessNumberInventory(context, { ...scope, selection: { countryCode: "FR" as never } }, { listAvailablePhoneNumbers: async () => [] })).rejects.toMatchObject({ status: 400, code: "unsupported_country" });
+  });
+});
+
+describe("the country a cloud business's numbers come from", () => {
+  /** A cloud business on a plan with a number, so no trial rule applies. */
+  function paidCloud() {
+    entitled(planEntitlement("starter", { live: true, capMinor: null }));
+    const selects = [[{ stage: "complete", timezone: "America/Toronto", deploymentMode: "cloud", replacementUsedAt: null }], []];
+    const execute = vi.fn(async () => ({ rows: [{ id: "claim-1" }] }));
+    mocks.withBusinessTransaction.mockImplementation(async (_db: unknown, _scope: unknown, callback: (tx: unknown) => unknown) => await callback({ select: () => chain(selects.shift() ?? []), update: () => ({ set: () => ({ where: async () => [] }) }), execute }));
+    return execute;
+  }
+  const usNumber = { phoneE164: "+12125550100", countryCode: "US" as const, capabilities: { sms: true, voice: true } };
+  const caNumber = { phoneE164: "+14165550100", countryCode: "CA" as const, capabilities: { sms: true, voice: true } };
+  const signed = (token: string) => readNumberOffer(token, scope.claimTokenSecret).selection;
+
+  it("searches the browser's country, whatever country the search asked for, and signs the offer as locked to it", async () => {
+    paidCloud();
+    const listAvailablePhoneNumbers = vi.fn(async () => [usNumber]);
+    const result = await searchBusinessNumberInventory(context, { ...scope, browserTimezone: "America/Chicago", selection: { countryCode: "CA", kind: "local" } }, { listAvailablePhoneNumbers });
+    expect(listAvailablePhoneNumbers).toHaveBeenCalledWith(expect.objectContaining({ countryCode: "US" }));
+    expect(result).toMatchObject({ market: { countryCode: "US" }, countryFixed: true });
+    expect(signed(result.numbers[0]!.claimToken)).toMatchObject({ countryCode: "US", countryLocked: true });
+  });
+
+  it("refuses a browser in a country we sell no numbers in, on a paid plan too", async () => {
+    paidCloud();
+    const listAvailablePhoneNumbers = vi.fn(async () => [usNumber]);
+    await expect(searchBusinessNumberInventory(context, { ...scope, browserTimezone: "Asia/Dhaka", ipCountry: "US", selection: { countryCode: "US", kind: "local" } }, { listAvailablePhoneNumbers })).rejects.toMatchObject({ status: 400, code: "unsupported_country" });
+    expect(listAvailablePhoneNumbers).not.toHaveBeenCalled();
+  });
+
+  it.each([null, undefined, "Etc/UTC"])("refuses a dashboard search whose time zone (%s) names no country", async (browserTimezone) => {
+    paidCloud();
+    await expect(searchBusinessNumberInventory(context, { ...scope, browserTimezone }, { listAvailablePhoneNumbers: async () => [usNumber] })).rejects.toMatchObject({ status: 409, code: "number_country_unknown" });
+  });
+
+  it("lets a partner member setting up one of the partner's businesses pick the country, with or without a time zone", async () => {
+    mocks.requireBusinessAdmin.mockResolvedValue({ via: "partner" });
+    paidCloud();
+    const listAvailablePhoneNumbers = vi.fn(async () => [caNumber]);
+    const result = await searchBusinessNumberInventory(context, { ...scope, browserTimezone: "Asia/Dhaka", selection: { countryCode: "CA", kind: "local" } }, { listAvailablePhoneNumbers });
+    expect(listAvailablePhoneNumbers).toHaveBeenCalledWith(expect.objectContaining({ countryCode: "CA" }));
+    expect(result.countryFixed).toBe(false);
+    expect(signed(result.numbers[0]!.claimToken).countryLocked).toBeUndefined();
+    paidCloud();
+    await expect(searchBusinessNumberInventory(context, { ...scope, browserTimezone: null, selection: { countryCode: "CA", kind: "local" } }, { listAvailablePhoneNumbers })).resolves.toMatchObject({ countryFixed: false });
+  });
+
+  it("refuses the claim of a locked offer from a browser in another country, or with no time zone", async () => {
+    const execute = paidCloud();
+    const { numbers } = await searchBusinessNumberInventory(context, { ...scope, browserTimezone: "America/New_York" }, { listAvailablePhoneNumbers: async () => [usNumber] });
+    const claimToken = numbers[0]!.claimToken;
+    await expect(reserveOnboardingNumberClaim(context, { ...scope, claimToken, idempotencyKey: "key", browserTimezone: "America/Toronto" })).rejects.toMatchObject({ status: 409, code: "number_country_mismatch" });
+    await expect(reserveOnboardingNumberClaim(context, { ...scope, claimToken, idempotencyKey: "key", browserTimezone: null })).rejects.toMatchObject({ status: 409, code: "number_country_unknown" });
+    expect(execute).not.toHaveBeenCalled();
+    paidCloud();
+    await expect(reserveOnboardingNumberClaim(context, { ...scope, claimToken, idempotencyKey: "key", browserTimezone: "America/Los_Angeles" })).resolves.toBe("claim-1");
+  });
+
+  it("claims a partner member's offer from anywhere", async () => {
+    mocks.requireBusinessAdmin.mockResolvedValue({ via: "partner" });
+    paidCloud();
+    const { numbers } = await searchBusinessNumberInventory(context, { ...scope, browserTimezone: "Asia/Dhaka", selection: { countryCode: "CA", kind: "local" } }, { listAvailablePhoneNumbers: async () => [caNumber] });
+    paidCloud();
+    await expect(reserveOnboardingNumberClaim(context, { ...scope, claimToken: numbers[0]!.claimToken, idempotencyKey: "key", browserTimezone: null })).resolves.toBe("claim-1");
   });
 });
 
@@ -269,9 +341,9 @@ describe("number claims", () => {
     const execute = vi.fn(async () => ({ rows: [{ used: false, id: "claim-1" }] }));
     const tx = { select: () => chain(selects.shift() ?? []), update: () => ({ set: () => ({ where: async () => [] }) }), execute };
     mocks.withBusinessTransaction.mockImplementation(async (_db: unknown, _scope: unknown, callback: (tx: unknown) => unknown) => await callback(tx));
-    const { numbers } = await searchBusinessNumberInventory(context, { ...scope, ipHash: "network-hash", ipCountry: "US" }, { listAvailablePhoneNumbers: async () => [{ phoneE164: "+13405550100", countryCode: "US", capabilities: { sms: true, voice: true } }] });
+    const { numbers } = await searchBusinessNumberInventory(context, { ...scope, ipHash: "network-hash", ipCountry: "US", browserTimezone: "America/New_York" }, { listAvailablePhoneNumbers: async () => [{ phoneE164: "+13405550100", countryCode: "US", capabilities: { sms: true, voice: true } }] });
     mocks.loadEntitlement.mockResolvedValue(planEntitlement("free_cloud"));
-    expect(await reserveOnboardingNumberClaim(context, { ...scope, claimToken: numbers[0]!.claimToken, idempotencyKey: "key", ipHash: "network-hash", ipCountry: "VI" })).toBe("claim-1");
+    expect(await reserveOnboardingNumberClaim(context, { ...scope, claimToken: numbers[0]!.claimToken, idempotencyKey: "key", ipHash: "network-hash", ipCountry: "VI", browserTimezone: "America/St_Thomas" })).toBe("claim-1");
   });
 
   it.each([
@@ -307,6 +379,28 @@ describe("skipping the number step", () => {
     const update = vi.fn(() => ({ set: () => ({ where: async () => [] }) }));
     mocks.withBusinessTransaction.mockImplementation(async (_db: unknown, _scope: unknown, callback: (tx: unknown) => unknown) => await callback({ select: () => chain([business]), update }));
     await expect(skipOnboardingNumber(context, { userId: "user-1", businessId: "business-1", countryCode: "FR", ipCountry: "FR" })).resolves.toBeUndefined();
+    expect(update).toHaveBeenCalled();
+  });
+
+  /** A direct cloud business on the number step. */
+  function numberStep() {
+    const business = { stage: "phone_number", partnerId: null, deploymentMode: "cloud" };
+    const update = vi.fn(() => ({ set: () => ({ where: async () => [] }) }));
+    mocks.withBusinessTransaction.mockImplementation(async (_db: unknown, _scope: unknown, callback: (tx: unknown) => unknown) => await callback({ select: () => chain([business]), update }));
+    return update;
+  }
+
+  it("goes by the browser's country, not the one the request names", async () => {
+    numberStep();
+    await expect(skipOnboardingNumber(context, { userId: "user-1", businessId: "business-1", countryCode: "FR", browserTimezone: "America/Toronto" })).rejects.toMatchObject({ code: "number_required" });
+    const update = numberStep();
+    await expect(skipOnboardingNumber(context, { userId: "user-1", businessId: "business-1", countryCode: "US", browserTimezone: "Asia/Dhaka" })).resolves.toBeUndefined();
+    expect(update).toHaveBeenCalled();
+  });
+
+  it("lets a browser whose time zone names no country go on without a number", async () => {
+    const update = numberStep();
+    await expect(skipOnboardingNumber(context, { userId: "user-1", businessId: "business-1", browserTimezone: "Etc/UTC" })).resolves.toBeUndefined();
     expect(update).toHaveBeenCalled();
   });
 });

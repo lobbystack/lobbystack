@@ -305,10 +305,10 @@ describe.skipIf(!client)("a partner's platform key and phone numbers", () => {
       const key = { platformKeyId: acme.key.platformKeyId, scopes: SCOPES, claimTokenSecret: SECRET };
       const trialOffer = (businessId: string) => signedOffer({ businessId, subject: `platform:${acme.key.platformKeyId}`, trial: true });
 
-      expect(await refusal(claimPhoneNumberForApi(worker, callerFor(acme, onFree), { offerToken: trialOffer(onFree) }, key))).toMatchObject({ status: 409 });
+      expect(await refusal(claimPhoneNumberForApi(worker, callerFor(acme, onFree), { offerToken: trialOffer(onFree) }, key))).toMatchObject({ status: 400 });
       await tier(tx, acme.partnerId, { tier: "starter", status: "active" });
       const onPaid = await ownerless(acme, "Cedar Clinic");
-      expect(await refusal(claimPhoneNumberForApi(worker, callerFor(acme, onPaid), { offerToken: trialOffer(onPaid) }, key))).toMatchObject({ status: 409 });
+      expect(await refusal(claimPhoneNumberForApi(worker, callerFor(acme, onPaid), { offerToken: trialOffer(onPaid) }, key))).toMatchObject({ status: 400 });
       expect(await refusal(rawClaim(tx, { businessId: onPaid, platformKeyId: acme.key.platformKeyId, selection: { trial: "true" } }))).toMatchObject({ message: "trial_not_available" });
     });
   });

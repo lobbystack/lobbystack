@@ -13,12 +13,15 @@ import { startThirdParties, type ThirdParties } from "../fixtures/third-parties"
 
 // Signup to Home for a direct owner: a verified email and a known network are
 // enough for a free trial number, with no phone step. The worker buys from the
-// fake carrier, the trial records the network, the plans follow, and Home
+// fake carrier, the trial records the network and the device, the plans follow, and Home
 // shows the Getting started list for a business with a number.
 
 const prefix = "onboarding-trial";
 let database: Migrator;
 let thirdParties: ThirdParties;
+
+// The browser is in Canada too: numbers come only from the country of its time zone.
+test.use({ timezoneId: "America/Toronto" });
 
 test.beforeAll(async () => { thirdParties = await startThirdParties(); database = migrator(); });
 test.afterAll(async () => { await thirdParties.close(); await database.pool.end(); });
@@ -54,9 +57,11 @@ test("an owner picks the required number, goes on with the trial, and finds the 
     // Once the number is live, the attribution question follows. The trial already runs.
     await expect(page).toHaveURL("/onboarding/attribution", { timeout: 120_000 });
 
-    const [trial] = await database.db.select({ verifiedPhone: numberTrials.verifiedPhone, ipHash: numberTrials.ipHash, status: numberTrials.status }).from(numberTrials).where(eq(numberTrials.businessId, businessId));
-    expect(trial).toMatchObject({ verifiedPhone: null, status: "active" });
+    // The trial records the network, the browser's device cookie and its time zone.
+    const [trial] = await database.db.select({ verifiedPhone: numberTrials.verifiedPhone, ipHash: numberTrials.ipHash, deviceHash: numberTrials.deviceHash, browserTimezone: numberTrials.browserTimezone, status: numberTrials.status }).from(numberTrials).where(eq(numberTrials.businessId, businessId));
+    expect(trial).toMatchObject({ verifiedPhone: null, status: "active", browserTimezone: "America/Toronto" });
     expect(trial?.ipHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(trial?.deviceHash).toMatch(/^[0-9a-f]{64}$/);
     const [number] = await database.db.select({ status: phoneNumbers.status }).from(phoneNumbers).where(eq(phoneNumbers.businessId, businessId));
     expect(number?.status).toBe("active");
 
