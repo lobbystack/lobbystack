@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ unwrap: vi.fn(), reject: vi.fn(), accept: vi.fn(), execute: vi.fn(), snapshot: vi.fn(), forAgent: vi.fn(), buildSession: vi.fn(), startLivePhoneCall: vi.fn(), finishLiveCall: vi.fn(), attach: vi.fn(), isNumberTrialEnded: vi.fn(), markNumberTrialMinutesExhausted: vi.fn(), recordAcceptedLivePhoneModel: vi.fn() }));
 
 vi.mock("@lobbystack/agent-core/live/session", () => ({ buildPhoneSessionConfig: mocks.buildSession }));
-vi.mock("@lobbystack/domain", () => ({ finishLiveCall: mocks.finishLiveCall, getBusinessSnapshotForAgent: mocks.forAgent, getCachedBusinessSnapshot: mocks.snapshot, startLivePhoneCall: mocks.startLivePhoneCall, isNumberTrialEnded: mocks.isNumberTrialEnded, markNumberTrialMinutesExhausted: mocks.markNumberTrialMinutesExhausted, recordAcceptedLivePhoneModel: mocks.recordAcceptedLivePhoneModel }));
+// The real refusal error and its check, so the test meets the error startCall throws.
+vi.mock("@lobbystack/domain", async () => ({ isConcurrentCallLimitError: (await vi.importActual<typeof import("../../../../../../../packages/domain/src/server/concurrentCalls")>("../../../../../../../packages/domain/src/server/concurrentCalls")).isConcurrentCallLimitError, finishLiveCall: mocks.finishLiveCall, getBusinessSnapshotForAgent: mocks.forAgent, getCachedBusinessSnapshot: mocks.snapshot, startLivePhoneCall: mocks.startLivePhoneCall, isNumberTrialEnded: mocks.isNumberTrialEnded, markNumberTrialMinutesExhausted: mocks.markNumberTrialMinutesExhausted, recordAcceptedLivePhoneModel: mocks.recordAcceptedLivePhoneModel }));
 vi.mock("@/lib/api-helpers", () => ({ getAppDatabase: () => ({ db: { execute: mocks.execute } }) }));
 vi.mock("@/lib/domain-context", () => ({ createWorkerDomainContext: () => ({}) }));
 vi.mock("@/lib/live-prototype", () => ({
@@ -13,6 +14,7 @@ vi.mock("@/lib/live-prototype", () => ({
   getLiveClient: () => ({ webhooks: { unwrap: mocks.unwrap }, live: { sessions: { reject: mocks.reject, accept: mocks.accept } } }),
 }));
 
+import { concurrentCallLimitError } from "../../../../../../../packages/domain/src/server/concurrentCalls";
 import { POST } from "./route";
 
 beforeEach(() => {
@@ -337,6 +339,29 @@ describe("POST /api/webhooks/openai/live", () => {
     expect(mocks.reject).toHaveBeenCalledWith("live_1", { status_code: 503 });
     expect(mocks.accept).not.toHaveBeenCalled();
     expect(mocks.finishLiveCall).not.toHaveBeenCalled();
+  });
+
+  it("hands a call over the plan's calls at once to the same forwarding fallback, and leaves a trial number on the agent", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => undefined);
+    mocks.execute.mockResolvedValue({ rows: [{ business_id: "biz_1", position: 1 }] });
+    mocks.snapshot.mockResolvedValue({ businessId: "biz_1" });
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    mocks.startLivePhoneCall.mockRejectedValue(concurrentCallLimitError({ limit: 5, plan: "free_cloud" }));
+    mocks.unwrap.mockResolvedValue({ type: "live.transport.incoming", created_at: Math.floor(Date.now() / 1000), data: { session_id: "live_1", sip_headers: [{ name: "Diversion", value: "<sip:+15815550100@example.com>" }] } });
+
+    const response = await POST(new Request("https://admin.lobbystack.test/api/webhooks/openai/live", { method: "POST", body: "{}" }));
+
+    expect(response.status).toBe(200);
+    // 503, as when minutes run out, so Twilio fails over and Telnyx forwards.
+    expect(mocks.reject).toHaveBeenCalledWith("live_1", { status_code: 503 });
+    expect(mocks.accept).not.toHaveBeenCalled();
+    expect(mocks.attach).not.toHaveBeenCalled();
+    expect(mocks.finishLiveCall).not.toHaveBeenCalled();
+    // The next call may fit, so the number keeps its agent.
+    expect(mocks.markNumberTrialMinutesExhausted).not.toHaveBeenCalled();
+    // An expected refusal, not a failed call: nothing logs it as an error.
+    expect(errors).not.toHaveBeenCalledWith("[live] incoming call failed", expect.anything());
+    expect(mocks.reject).toHaveBeenCalledTimes(1);
   });
 
   it("turns a trial out of minutes over to forwarding when its limit stops a call", async () => {

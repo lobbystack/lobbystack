@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Poređenja"
 featured: false
 coverImage: "/illustrations/ruby-receptionists-alternative-hero.webp"
-coverImageAlt: "Svetla bež kartica na sitnom uzorku tačaka sa oznakom Comparison i crnim naslovom na engleskom: Ruby receptionist pricing and an AI alternative"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „Ruby receptionist pricing and an AI alternative“"
 locale: "sr"
 canonicalSlug: "ruby-receptionists-alternative"
 ---
@@ -156,7 +156,7 @@ LobbyStack je jeftiniji na svakom obimu koji smo izračunali, a njegovi dodatni 
 
 - **Zakazivanje tokom poziva.** Kada povežete Google Calendar, Cal.com ili Calendly i podesite radno vreme, LobbyStack zakazuje u slobodne termine. Kada se pozivalac složi, šalje SMS potvrdu i podsetnik 24 sata pre termina.
 - **Naplata po sekundi.** Pozivi kraći od 10 sekundi i pozivi koje recepcioner prekine kao spam se ne računaju.
-- **Bez ograničenja istovremenih poziva.** Ako postavite gornju granicu potrošnje za prekoračenje i dostignete je, novi pozivaoci čuju signal zauzeća do sledećeg meseca ili dok ne povećate granicu.
+- **10 istovremenih poziva na Starter paketu, bez ograničenja na Pro.** Ako postavite gornju granicu potrošnje za prekoračenje i dostignete je, novi pozivaoci čuju signal zauzeća do sledećeg meseca ili dok ne povećate granicu.
 - **Evidencija svakog poziva.** Kontrolna tabla čuva snimak, transkript i rezime, a Vaš tim dobija obaveštenje e-poštom kada recepcioner primi poruku.
 - **Više jezika za pozivaoce.** LobbyStack govori više od 70 jezika.
 - **Pokrivenost koju birate.** Može da odgovara na sve pozive ili samo na one koje Vaš tim ne stigne da primi i one van radnog vremena, zavisno od pravila prosleđivanja kod Vašeg operatera. Naš vodič za [prosleđivanje poslovnih poziva](/sr/blog/how-to-forward-business-calls/) objašnjava podešavanje.

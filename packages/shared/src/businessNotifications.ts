@@ -28,6 +28,7 @@ export const BUSINESS_NOTIFICATION_KINDS = [
   "appointment_booked",
   "appointment_changed",
   "forwarding_detected",
+  "calls_at_limit",
   "invite_accepted",
   "product_update",
 ] as const;
@@ -79,6 +80,8 @@ export const BUSINESS_NOTIFICATION_RULES: Record<BusinessNotificationKind, Busin
   appointment_booked: activity("/appointments"),
   appointment_changed: activity("/appointments"),
   forwarding_detected: { category: "update", capability: "setup", minimumRole: "business_admin", href: "/agents/primary/channels/phone" },
+  // A call came in while the plan's calls at once were all in use. Only a direct business's plan has a limit, so it opens the plans.
+  calls_at_limit: { category: "update", capability: "billing", minimumRole: "business_admin", href: "/workspace/billing" },
   invite_accepted: { category: "update", capability: "team", minimumRole: "viewer", href: "/workspace/team" },
   product_update: { category: "update", capability: "activity", minimumRole: "viewer", href: null },
 };

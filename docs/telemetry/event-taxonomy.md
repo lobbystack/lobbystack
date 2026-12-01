@@ -132,7 +132,7 @@ The answer gap skips caller speech that ended while the agent was still talking,
 ### Knowledge events
 
 - `knowledge.document_indexed`
-- `knowledge.search_executed`
+- `knowledge.search_executed`: one knowledge search, from a call, a chat or the API. Carries `mode` (`hybrid`, or `keyword` when the embedding side failed, which also sets `fallbackUsed`), `outcome` (`found`, `empty` or `unavailable`), `resultCount` and `durationMs`. When a side fails, `keywordFailure` or `semanticFailure` gives the reason, such as `statement_timeout` or `embedding_timeout`. It carries `callId` for a search during a call, and never the question's text.
 - `knowledge.profile_generated`: the worker saved a business profile. Carries `characters`, `tokens` and `sourceCount` (the knowledge sources it read), never the profile's text.
 
 ### Integration events

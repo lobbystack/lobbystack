@@ -280,7 +280,6 @@
   },
   "forwarding": {
     "title": "Renvoyez vos appels vers le {{number}}",
-    "description": "Choisissez votre fournisseur.",
     "modes": {
       "missed": {
         "label": "Appels manqués",

@@ -718,7 +718,7 @@ LobbyStack is an open-source AI receptionist for call-heavy small businesses. It
 ${featureIndexMarkdown("en")}
 ## Every Plan Includes
 
-Every plan includes browser voice, plain-language workflows, appointment booking, call summaries, email notifications, knowledge base, dashboard, call history, and unlimited concurrent calls.
+Every plan includes browser voice, plain-language workflows, appointment booking, call summaries, email notifications, knowledge base, dashboard, and call history. Free takes 5 calls at once, Starter 10, and Pro has no limit.
 
 Free includes 30 voice minutes and a US or Canadian phone number free for 14 days. Starter and Pro include a dedicated telephone number for inbound phone calls and call transfers. Plan allowances for transfer attempts and SMS notification segments are listed in the pricing comparison.
 `
@@ -737,10 +737,10 @@ LobbyStack has Free, Starter, Pro, and Enterprise options. Plans scale by usage 
 
 | Plan | Price | Included usage |
 | --- | ---: | --- |
-| Free | $0/month | 30 voice minutes, a phone number free for 14 days, 1 MB knowledge base |
-| Starter | $30/month or $288/year | 150 voice minutes, 20 transfer attempts, 50 SMS notification segments, 5 MB knowledge base |
-| Pro | $100/month or $960/year | 500 voice minutes, 100 transfer attempts, 200 SMS notification segments, 20 MB knowledge base |
-| Enterprise | Custom | Custom volume and multiple numbers |
+| Free | $0/month | 30 voice minutes, a phone number free for 14 days, 1 MB knowledge base, 5 calls at once |
+| Starter | $30/month or $288/year | 150 voice minutes, 20 transfer attempts, 50 SMS notification segments, 5 MB knowledge base, 10 calls at once |
+| Pro | $100/month or $960/year | 500 voice minutes, 100 transfer attempts, 200 SMS notification segments, 20 MB knowledge base, no limit on calls at once |
+| Enterprise | Custom | Custom volume and multiple numbers, no limit on calls at once |
 
 ## Self-Hosted Plans
 

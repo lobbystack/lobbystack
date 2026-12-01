@@ -76,7 +76,6 @@
   "feedback": {
     "trigger": "Feedback",
     "title": "Send feedback",
-    "description": "Tell us what would make this dashboard better.",
     "label": "Feedback message",
     "placeholder": "Have an idea to improve {{appName}}? Tell the team.",
     "characterCount": "{{count}} / {{max}} characters",
@@ -148,6 +147,7 @@
       "businessNotFound": "We couldn't find this workspace. Switch to an active workspace and try again.",
       "rateLimited": "Too many test calls. Wait a moment and try again.",
       "voiceLimitReached": "This workspace has used this month's voice minutes.",
+      "callsAtLimit": "Your plan's calls at once are all in use. Try again when one ends.",
       "unavailable": "Your agent can't take calls right now.",
       "generic": "We couldn't start the call. Try again."
     }
@@ -367,7 +367,6 @@
   },
   "abandonIntent": {
     "title": "Before you go",
-    "description": "Two quick questions. Either one helps.",
     "issue": {
       "label": "Ran into an issue?",
       "placeholder": "Describe what happened so we can fix it."
@@ -379,7 +378,6 @@
     "notNow": "Not now",
     "submit": "Send",
     "sentTitle": "Thank you",
-    "sentDescription": "We read every one of these.",
     "close": "Close"
   },
   "websiteImport": {

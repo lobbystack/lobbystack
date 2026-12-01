@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/how-much-does-an-answering-service-cost-hero.webp"
-coverImageAlt: "Light beige card with a small dot pattern and the title 'How much does an answering service cost in 2026?' in black text"
+coverImageAlt: "Cream cover with a soft shadow and the title “How much does an answering service cost in 2026?”"
 locale: "en"
 canonicalSlug: "how-much-does-an-answering-service-cost"
 ---
@@ -284,7 +284,7 @@ LobbyStack costs $30 at 40 calls, $60 at 100 calls and $118 at 200 calls (Pro, $
 
 Starter includes 150 minutes, one business number in the US, Canada, the UK, Australia or New Zealand, booking into Google Calendar, Cal.com or Calendly, and confirmation and 24-hour reminder texts to US and Canadian numbers. It also includes 20 transfer attempts a month, then $0.02 each.
 
-Plans don't limit how many calls the receptionist answers at once. Each call opens in your default language, and the receptionist switches when a caller speaks another one (70+ languages). You keep your number by forwarding it, and your carrier's forwarding rule decides whether LobbyStack takes overflow, after-hours or every call.
+The receptionist answers 5 calls at once on Free and 10 on Starter, with no limit on Pro. Each call opens in your default language, and the receptionist switches when a caller speaks another one (70+ languages). You keep your number by forwarding it, and your carrier's forwarding rule decides whether LobbyStack takes overflow, after-hours or every call.
 
 ### What you give up without a live agent
 

@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Vodiči"
 featured: false
 coverImage: "/illustrations/openai-voices-hero.webp"
-coverImageAlt: "Svetla bež kartica sa sitnim uzorkom tačaka i crnim naslovom na engleskom: OpenAI voices: the full list for GPT-Live, TTS and ChatGPT"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „OpenAI voices: the full list for GPT-Live, TTS and ChatGPT“"
 locale: "sr"
 canonicalSlug: "openai-voices"
 ---

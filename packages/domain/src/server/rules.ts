@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 
-import { agentRules, defaultAgentIdOf, enqueueOutbox, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
+import { agentRules, agents, defaultAgentIdOf, enqueueOutbox, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 import type { RuleChannel } from "@lobbystack/shared";
 
 import { requireBusinessAdmin, requireBusinessMembership } from "../authz";
@@ -49,6 +49,8 @@ export async function lockAgentRulesInTransaction(tx: DatabaseTransaction, input
 
 /** Adds a rule after the agent's others and refreshes the snapshot calls read rules from. Callers authorize and check the fields first. */
 export async function insertAgentRuleInTransaction(tx: DatabaseTransaction, input: AgentScope & { title: string; content: string; active?: boolean | undefined; channel?: RuleChannel | null | undefined }): Promise<AgentRule> {
+  // An agent of another business, or none, would fail in the database as a 500.
+  if (input.agentId && !(await tx.select({ id: agents.id }).from(agents).where(and(eq(agents.id, input.agentId), eq(agents.businessId, input.businessId))).limit(1)).length) throw Object.assign(new Error("Agent not found."), { status: 404, code: "agent_not_found" });
   await lockAgentRulesInTransaction(tx, input);
   const [last] = await tx.select({ sortOrder: agentRules.sortOrder }).from(agentRules).where(ofAgent(input)).orderBy(desc(agentRules.sortOrder)).limit(1);
   const [rule] = await tx.insert(agentRules).values({ businessId: input.businessId, agentId: input.agentId ?? defaultAgentIdOf(input.businessId), title: input.title.trim(), content: input.content.trim(), active: input.active ?? true, channel: input.channel ?? null, sortOrder: (last?.sortOrder ?? -1) + 1 }).returning();
@@ -64,7 +66,7 @@ export async function updateAgentRule(
   return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
     if (input.title === undefined && input.content === undefined && input.active === undefined && input.channel === undefined) throw new Error("At least one rule field is required.");
-    if (!await updateAgentRuleInTransaction(tx, input)) throw new Error("Agent rule not found.");
+    if (!await updateAgentRuleInTransaction(tx, input)) throw Object.assign(new Error("Agent rule not found."), { status: 404 });
   });
 }
 
@@ -86,7 +88,7 @@ export async function updateAgentRuleInTransaction(tx: DatabaseTransaction, inpu
 export async function deleteAgentRule(context: DomainContext, input: { userId: string; businessId: string; agentId?: string | undefined; ruleId: string }): Promise<void> {
   return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
-    if (!await deleteAgentRuleInTransaction(tx, input)) throw new Error("Agent rule not found.");
+    if (!await deleteAgentRuleInTransaction(tx, input)) throw Object.assign(new Error("Agent rule not found."), { status: 404 });
   });
 }
 

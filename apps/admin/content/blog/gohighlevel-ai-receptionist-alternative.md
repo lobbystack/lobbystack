@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Comparisons"
 featured: false
 coverImage: "/illustrations/gohighlevel-ai-receptionist-alternative-hero.webp"
-coverImageAlt: "Beige LobbyStack cover card with the title GoHighLevel AI receptionist alternative: LobbyStack"
+coverImageAlt: "Cream cover with a soft shadow and the title “GoHighLevel AI receptionist alternative: LobbyStack”"
 locale: "en"
 canonicalSlug: "gohighlevel-ai-receptionist-alternative"
 ---

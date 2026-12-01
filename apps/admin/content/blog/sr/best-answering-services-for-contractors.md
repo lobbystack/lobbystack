@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Poređenja"
 featured: false
 coverImage: "/illustrations/best-answering-services-for-contractors-hero.webp"
-coverImageAlt: "Svetla bež kartica sa sitnim uzorkom tačaka i crnim naslovom na engleskom: Best answering services for contractors in 2026"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „Best answering services for contractors in 2026“"
 locale: "sr"
 canonicalSlug: "best-answering-services-for-contractors"
 ---
@@ -120,7 +120,7 @@ Smith.ai [AI Receptionist](https://smith.ai/pricing/ai-receptionist) ima besplat
 
 ### LobbyStack (naš): najbolji za firme koje zakazuju u Google Calendar, Cal.com ili Calendly i imaju mali budžet
 
-LobbyStack Starter košta $30 mesečno za 150 minuta, zatim $0.20 po minutu. Pro košta $100 za 500 minuta, zatim $0.18. Uz godišnju naplatu izlaze $24 i $80 mesečno, a nijedan paket nema naknadu za aktivaciju. LobbyStack računa potrošnju u sekundama i ne naplaćuje spam ni pozive kraće od 10 sekundi. Paketi ne ograničavaju broj poziva na koje odgovara istovremeno.
+LobbyStack Starter košta $30 mesečno za 150 minuta, zatim $0.20 po minutu. Pro košta $100 za 500 minuta, zatim $0.18. Uz godišnju naplatu izlaze $24 i $80 mesečno, a nijedan paket nema naknadu za aktivaciju. LobbyStack računa potrošnju u sekundama i ne naplaćuje spam ni pozive kraće od 10 sekundi. Starter odgovara na 10 poziva istovremeno, a Pro nema ograničenje.
 
 Dobijate broj u SAD, Kanadi, Ujedinjenom Kraljevstvu, Australiji ili na Novom Zelandu i na njega možete da preusmerite svoj postojeći poslovni broj. Odgovara na sve pozive ili samo na pozive kada je linija zauzeta ili van radnog vremena. Izlaske za predračun zakazuje u Google Calendar, Cal.com ili Calendly i, kada pozivalac pristane, šalje SMS potvrdu i podsetnik 24 sata unapred na američke i kanadske brojeve. Rezime, transkript i snimak svakog poziva stižu u kontrolnu tablu, a imejl dobijate kada primi poruku, uz opcione SMS obaveštenja. LobbyStack govori više od 70 jezika na OpenAI GPT-Live modelu, uključujući španski i srpski. Kod je otvoren pod MIT licencom i možete sami da ga hostujete.
 
@@ -195,7 +195,7 @@ Sve usluge na ovom spisku odgovaraju noću i vikendom, a nijedna od onih koje ob
 
 Oluja pogađa sve izvođače u kraju odjednom, a drugi klijenti neke usluge uživo iz Vašeg kraja mogu da zovu baš kada Vam je potrebna. Pitajte svaku kako pojačava tim u takvoj situaciji. PATLive stranica za građevinu pominje talase poziva zbog vremenskih prilika i preuzimanje poziva kada je linija zauzeta. Sameday početna stranica prikazuje tim koji traži od agenta da ponovo zakaže svaki posao otkazan tokom oluje.
 
-LobbyStack paketi ne ograničavaju broj poziva na koje odgovara istovremeno, a novi pozivi dobijaju signal zauzeća samo ako postavite limit za prekoračenje i dostignete ga. Izračunajte svoj mesec oluje pomoću tabele troškova pre nego što sezona počne.
+LobbyStack Starter odgovara na 10 poziva istovremeno, a Pro nema ograničenje. Ako postavite limit za prekoračenje i dostignete ga, novi pozivi dobijaju signal zauzeća. Izračunajte svoj mesec oluje pomoću tabele troškova pre nego što sezona počne.
 
 ## Da li se usluga odgovaranja na pozive isplati izvođaču?
 

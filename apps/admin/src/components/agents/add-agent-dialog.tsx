@@ -8,7 +8,7 @@ import { billingErrorCodes } from "@lobbystack/shared";
 
 import { useUpgradePlanDialogOpener } from "@/components/upgrade-plan-dialog-context";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useAgentActions, useAgents } from "@/hooks/use-agents";
@@ -57,7 +57,6 @@ export function AddAgentDialog({ copyFromAgentId, trigger }: { copyFromAgentId?:
           <form className="flex flex-col gap-4" onSubmit={(event) => void submit(event)}>
             <DialogHeader>
               <DialogTitle>{t("agents.addTitle")}</DialogTitle>
-              {source ? <DialogDescription>{t("agents.addDescription", { name: source.name })}</DialogDescription> : null}
             </DialogHeader>
             <Field>
               <FieldLabel htmlFor="add-agent-name">{t("agents.nameLabel")}</FieldLabel>

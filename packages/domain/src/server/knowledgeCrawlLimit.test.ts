@@ -283,17 +283,15 @@ describe("dashboard knowledge edits", () => {
 
   it.each([
     ["turns a document off", () => setKnowledgeDocumentActive(context, { userId: "user_1", businessId: "biz_1", documentId: "doc_1", active: false }), { message: "Knowledge document not found.", status: 404 }],
-    ["deletes a document", () => deleteKnowledgeDocument(context, { userId: "user_1", businessId: "biz_1", documentId: "doc_1" }), { message: "Knowledge document not found." }],
-    ["edits a snippet", () => updateKnowledgeSnippet(context, { userId: "user_1", businessId: "biz_1", snippetId: "snippet_1", title: "Parking" }), { message: "Knowledge snippet not found." }],
-    ["deletes a snippet", () => deleteKnowledgeSnippet(context, { userId: "user_1", businessId: "biz_1", snippetId: "snippet_1" }), { message: "Knowledge snippet not found." }],
-  ] as const)("checks the person is an owner or admin, and keeps its error, when it %s that isn't there", async (_action, run, expected) => {
+    ["deletes a document", () => deleteKnowledgeDocument(context, { userId: "user_1", businessId: "biz_1", documentId: "doc_1" }), { message: "Knowledge document not found.", status: 404 }],
+    ["edits a snippet", () => updateKnowledgeSnippet(context, { userId: "user_1", businessId: "biz_1", snippetId: "snippet_1", title: "Parking" }), { message: "Knowledge snippet not found.", status: 404 }],
+    ["deletes a snippet", () => deleteKnowledgeSnippet(context, { userId: "user_1", businessId: "biz_1", snippetId: "snippet_1" }), { message: "Knowledge snippet not found.", status: 404 }],
+  ] as const)("checks the person is an owner or admin, and answers 404, when it %s that isn't there", async (_action, run, expected) => {
     mocks.requireBusinessAdmin.mockReset();
     mocks.withBusinessTransaction.mockImplementation(async (_db: unknown, _input: unknown, work: (tx: unknown) => Promise<unknown>) => await work(nothing));
     const error = await run().then(() => null, (value: unknown) => value);
     expect(error).toBeInstanceOf(Error);
     expect(error).toMatchObject(expected);
-    // Only turning a document off answers 404; the others stay errors without a status, as before.
-    if (!("status" in expected)) expect(error).not.toHaveProperty("status");
     expect(mocks.requireBusinessAdmin).toHaveBeenCalledWith(nothing, expect.objectContaining({ userId: "user_1", businessId: "biz_1" }));
   });
 });

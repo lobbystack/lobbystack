@@ -46,7 +46,8 @@ function originOf(value: string | undefined): string | undefined {
 /**
  * The marketing site's policy. Its hero voice demo calls the dashboard host's
  * live-call API, its navbar asks the dashboard whether the visitor is signed
- * in, and Cloudflare Web Analytics loads its beacon from its own origin.
+ * in, Cloudflare Web Analytics loads its beacon from its own origin, and its
+ * search page runs Pagefind's WebAssembly.
  */
 export function marketingSecurityHeaders(env: Record<string, string | undefined> = process.env): Record<string, string> {
   const posthogOrigin = posthogSources(env).join(" ");
@@ -59,7 +60,8 @@ export function marketingSecurityHeaders(env: Record<string, string | undefined>
       "base-uri 'self'",
       "frame-ancestors 'none'",
       "object-src 'none'",
-      `script-src 'self' 'unsafe-inline'${env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""} https://static.cloudflareinsights.com ${posthogOrigin}`,
+      // Pagefind compiles its search engine from WebAssembly on /search/.
+      `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""} https://static.cloudflareinsights.com ${posthogOrigin}`,
       "style-src 'self' 'unsafe-inline'",
       `img-src 'self' data: ${posthogOrigin}`,
       `connect-src 'self' ${callOrigins} https://cloudflareinsights.com ${posthogOrigin}`,

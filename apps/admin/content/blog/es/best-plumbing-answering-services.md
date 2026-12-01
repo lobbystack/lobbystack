@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Comparativas"
 featured: false
 coverImage: "/illustrations/best-plumbing-answering-services-hero.webp"
-coverImageAlt: "Portada beige claro con un pequeño patrón de puntos y el título Best answering services for plumbers in 2026 en letras negras"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «Best answering services for plumbers in 2026»"
 locale: "es"
 canonicalSlug: "best-plumbing-answering-services"
 ---
@@ -135,7 +135,7 @@ El plan de $49 de Rosie solo agenda con un enlace por mensaje de texto y no tien
 
 ### LobbyStack (nuestro): el mejor para empresas que reservan en Google Calendar, Cal.com o Calendly y reciben llamadas en muchos idiomas
 
-El plan Starter de LobbyStack cuesta $30 al mes por 150 minutos, y luego $0.20 por minuto. Pro cuesta $100 por 500 minutos, y luego $0.18. Con pago anual cuestan $24 y $80 al mes, y ningún plan tiene tarifa de configuración. LobbyStack mide el uso por segundos y no cobra el spam ni las llamadas de menos de 10 segundos. Los planes no limitan cuántas llamadas contesta a la vez, y las llamadas simultáneas comparten los mismos minutos.
+El plan Starter de LobbyStack cuesta $30 al mes por 150 minutos, y luego $0.20 por minuto. Pro cuesta $100 por 500 minutos, y luego $0.18. Con pago anual cuestan $24 y $80 al mes, y ningún plan tiene tarifa de configuración. LobbyStack mide el uso por segundos y no cobra el spam ni las llamadas de menos de 10 segundos. Starter contesta hasta 10 llamadas a la vez y Pro no tiene límite; las llamadas simultáneas comparten los mismos minutos.
 
 La recepcionista habla más de 70 idiomas con OpenAI GPT-Live, entre ellos español y serbio. Usted le indica qué llamadas son urgentes, como agua que no se puede detener o aguas negras que salen por una coladera, y ella las transfiere a un solo número. Si la transferencia no se completa, se lo dice a quien llama, ofrece tomar un mensaje y su equipo puede recibir una alerta "Live call transfer failed". Reserva en Google Calendar, Cal.com o Calendly y, si quien llama acepta, envía por mensaje de texto una confirmación y un recordatorio 24 horas antes a números de Estados Unidos y Canadá. Cada llamada deja un resumen, una transcripción y una grabación en el panel, y usted recibe un correo electrónico cuando la recepcionista toma un mensaje.
 

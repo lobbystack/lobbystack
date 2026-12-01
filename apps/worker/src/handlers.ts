@@ -5,7 +5,7 @@ import { UnrecoverableError } from "bullmq";
 
 import { hasSummarizableTranscript, type BusinessHoursExtractor, type BusinessProfileWriter, type CallSummarizer } from "@lobbystack/agent-core";
 import { realtimeEventSchema, type JobEnvelope } from "@lobbystack/contracts";
-import { HOST_EMAIL_BRAND, billingMeterEventNames, detectSiteLanguage, emailSender, getPolarMeteredUsagePayload, intlLocale, isUuid, normalizeRuntimeLocale, parseEmailBrandReference, extraNumbersProductId, partnerFeatures, partnerTierProductId, type BillingUsageKind, type EmailBrandReference, type ProductUpdateEntry } from "@lobbystack/shared";
+import { HOST_EMAIL_BRAND, billingMeterEventNames, detectSiteLanguage, emailSender, getPolarMeteredUsagePayload, intlLocale, isUuid, normalizeRuntimeLocale, parseEmailBrandReference, extraNumbersProductId, partnerFeatures, partnerTierProductId, WEBSITE_NOT_FOUND_ERROR, type BillingUsageKind, type EmailBrandReference, type ProductUpdateEntry } from "@lobbystack/shared";
 import { appointments, calls, contacts, enqueueOutbox, knowledgeChunks, knowledgeDocuments, messages, notifications, phoneNumbers, storageObjects, websiteIngestionJobs, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
 import { enqueueKnowledgeDerivedRefresh, finishBusinessProfileRegenerate, forgetStaleRetiredCalendarTokens, loadBusinessHoursInput, loadBusinessProfileInput, markBusinessHoursChecked, websiteExcludedPageUrls, recordBusinessProfileGenerated, resetGeneratedBusinessProfile, saveGeneratedBusinessHours, saveGeneratedBusinessProfile, type ProfileRegenerateOutcome } from "@lobbystack/domain";
 import { billingCheckoutLeaseEndsAt, checkKnowledgeStorageLimit, claimBillingCheckoutRequest, countPublishableOutboxMessages, deferBillingCheckoutRequest, deleteCallRecordingForRetention, deleteExpiredObjectsForBusiness, deleteStoredObjects, deleteSentProductEventsBefore, expireProspectDemos, finalizeConversationSession, loadCallSummaryInput, generateAffiliatePayoutRun, indexCrawledWebsitePage, indexDocumentText, loadBillingCheckoutRequest, loadBillingUsageEvent, loadPendingProductEvents, markBillingCheckoutCreated, markBillingCheckoutFailed, markBillingUsageSynced, markKnowledgeDocumentFailed, markProductEventsSent, reconcileBillingProviderEvent, recordAiGenerationEvent, recordCallProviderPricing, loadLiveCallForPricing, recordProductEvent, recordSmsProviderPricing, refreshBusinessSnapshot, runPrivacyRetentionSweep, updateNotificationDeliveryStatus, updateOperatorNotificationDeliveryStatus, chunkText, embeddingInputsForChunk, hashContent, upsertWebsiteDocument, planReminderOf, queuePlanReminderEmail, queueWelcomeEmail, type GeneratedCallSummary } from "@lobbystack/domain";
@@ -39,7 +39,7 @@ import { deleteReleasedCalendarEvent, reconcileBusinessCalendar, retireCalendarW
 import { refreshInstagramToken, replyToInstagramMessage, sendInstagramMessage, type InstagramOperations } from "./instagramJobs";
 import { replyToTextMessage } from "./textReplyJobs";
 import { embedKnowledgeChunks, type KnowledgeEmbeddingProvider } from "./knowledgeEmbeddings";
-import { emitInfoLog, getMeter } from "@lobbystack/telemetry/node";
+import { emitInfoLog, emitWarnLog, getMeter } from "@lobbystack/telemetry/node";
 import { bucketOutboxBacklog, getPostHogDistinctIdForBusinessSystem, redactTelemetryProperties, type TelemetryProperties } from "@lobbystack/telemetry";
 
 const ragMeter = getMeter("lobbystack-rag");
@@ -165,8 +165,24 @@ function logCheckout(event: string, attributes: Record<string, string | number |
   console.info(JSON.stringify({ event, ...attributes }));
 }
 
-const MESSAGE_PRICE_WAIT_MS = 60 * 60_000;
-const MESSAGE_PRICE_RETRY_MS = 2 * 60_000;
+// Carriers price a text after its final status: Twilio usually within minutes,
+// though its support says it can take longer, and Telnyx once it writes the
+// detail record. Check often for the first hour, then less often for the rest.
+const MESSAGE_PRICE_WAIT_MS = 6 * 60 * 60_000;
+const MESSAGE_PRICE_FAST_RETRY_WINDOW_MS = 60 * 60_000;
+const MESSAGE_PRICE_FAST_RETRY_MS = 2 * 60_000;
+const MESSAGE_PRICE_SLOW_RETRY_MS = 15 * 60_000;
+// Twilio may leave a text it never sent unpriced.
+const UNSENT_SMS_STATUSES = new Set(["failed", "canceled"]);
+
+/** A text whose price won't be recorded. A warning, not a failure, so it raises no job alert. */
+function logSmsPriceMissing(attributes: { carrier: string; providerMessageId: string; providerStatus: string; reason: "never_priced" | "not_usd"; priceUnit?: string }): void {
+  const { priceUnit, ...rest } = attributes;
+  const record = { ...rest, ...(priceUnit ? { priceUnit } : {}) };
+  emitWarnLog("lobbystack-worker", "sms.price_missing", record);
+  console.warn(JSON.stringify({ event: "sms.price_missing", ...record }));
+}
+
 // Twilio can list a call before it sets the call's price, sometimes minutes after it ends.
 const CALL_PRICE_WAIT_MS = 60 * 60_000;
 const CALL_PRICE_RETRY_MS = 2 * 60_000;
@@ -514,6 +530,13 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
           if (websiteIngestionJobId && !documentId) await updateWebsiteIngestion(dependencies.domain.db, { businessId: businessIdOrThrow(job), websiteIngestionJobId, status: "failed", error: "Website crawling is out of credits." });
           return { status: "skipped", entityId: documentId ?? websiteIngestionJobId ?? url };
         }
+        // An address with no website behind it: another try finds nothing
+        // either, so the import fails now and the customer checks the address.
+        if (websiteNotFound(error)) {
+          await failImport(WEBSITE_NOT_FOUND_ERROR);
+          if (websiteIngestionJobId && !documentId) await updateWebsiteIngestion(dependencies.domain.db, { businessId: businessIdOrThrow(job), websiteIngestionJobId, status: "failed", error: WEBSITE_NOT_FOUND_ERROR });
+          return { status: "completed", entityId: documentId ?? websiteIngestionJobId ?? url };
+        }
         // A rate limit or an outage at the crawling provider: try the crawl
         // again later without spending an attempt, the way checkouts wait out Polar.
         const { transient, retryAfterMs } = error as { transient?: unknown; retryAfterMs?: unknown };
@@ -783,10 +806,26 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
       const providerStatus = String(job.payload.providerStatus ?? "").trim();
       const sms = dependencies.telephony?.forNumber(jobCarrier(job))?.sms;
       if (!sms || !providerMessageId || !isTerminalSmsStatus(providerStatus)) return { status: "skipped", entityId: providerMessageId };
-      const pricing = await sms.getMessagePricing({ providerMessageId });
-      // Telnyx writes a text's detail record a little after delivery. Check again without spending an attempt.
-      if (Object.keys(pricing).length === 0 && Date.now() - (execution.queuedAtMs ?? 0) < MESSAGE_PRICE_WAIT_MS) return { status: "deferred", entityId: providerMessageId, retryAt: new Date(Date.now() + MESSAGE_PRICE_RETRY_MS) };
-      if (pricing.providerCostUsd === undefined || pricing.providerNumSegments === undefined) throw new Error(`${sms.carrier} SMS pricing is incomplete for ${providerMessageId}.`);
+      const fetched = await sms.getMessagePricing({ providerMessageId });
+      let pricing = fetched;
+      if (fetched.providerCostUsd === undefined) {
+        // A price in another currency won't turn into US dollars, so waiting won't help.
+        if (fetched.providerPrice !== undefined) {
+          logSmsPriceMissing({ carrier: sms.carrier, providerMessageId, providerStatus, reason: "not_usd", ...(fetched.providerPriceUnit ? { priceUnit: fetched.providerPriceUnit } : {}) });
+          return { status: "skipped", entityId: providerMessageId };
+        }
+        // Not priced yet. Check again without spending an attempt.
+        const elapsedMs = Date.now() - (execution.queuedAtMs ?? 0);
+        if (elapsedMs < MESSAGE_PRICE_WAIT_MS) return { status: "deferred", entityId: providerMessageId, retryAt: new Date(Date.now() + (elapsedMs < MESSAGE_PRICE_FAST_RETRY_WINDOW_MS ? MESSAGE_PRICE_FAST_RETRY_MS : MESSAGE_PRICE_SLOW_RETRY_MS)) };
+        if (!UNSENT_SMS_STATUSES.has(providerStatus.toLowerCase())) {
+          logSmsPriceMissing({ carrier: sms.carrier, providerMessageId, providerStatus, reason: "never_priced" });
+          return { status: "skipped", entityId: providerMessageId };
+        }
+        // A text that never went out and was never priced cost nothing. Leave out its
+        // segments so an alert text that failed isn't counted as usage.
+        const { providerNumSegments: _segments, ...rest } = fetched;
+        pricing = { ...rest, providerCostUsd: 0 };
+      }
       const businessId = businessIdOrThrow(job);
       const notificationId = typeof job.payload.notificationId === "string" ? job.payload.notificationId : undefined;
       const operatorDeliveryId = typeof job.payload.operatorDeliveryId === "string" ? job.payload.operatorDeliveryId : undefined;
@@ -1757,8 +1796,8 @@ async function refreshWebsite(
   try {
     listing = await crawler.listPages!({ url: input.url, locale, ...(input.limit !== undefined ? { limit: input.limit } : {}), ...(exclude.length ? { exclude } : {}) });
     listing = { ...listing, pages: withoutPages(listing.pages, exclude) };
-  } catch {
-    return await leaveAsItWas("We couldn't list the website's pages.");
+  } catch (error) {
+    return await leaveAsItWas(websiteNotFound(error) ? WEBSITE_NOT_FOUND_ERROR : "We couldn't list the website's pages.");
   }
   const stored = await loadStoredWebsitePages(dependencies.domain, { businessId, documentId });
   const key = (url: string) => websitePageUrl(url) ?? url;
@@ -1796,7 +1835,7 @@ async function refreshWebsite(
         await stopWebsiteRefreshesToday(dependencies.domain);
       }
       counts.deferred += sending.length;
-      return await leaveAsItWas((error as { outOfCredits?: unknown }).outOfCredits === true ? "Website crawling is out of credits." : "Website crawling failed.");
+      return await leaveAsItWas((error as { outOfCredits?: unknown }).outOfCredits === true ? "Website crawling is out of credits." : websiteNotFound(error) ? WEBSITE_NOT_FOUND_ERROR : "Website crawling failed.");
     }
   }
 
@@ -1846,6 +1885,11 @@ async function refreshWebsite(
   await saveWebsitePageSignals(dependencies.domain, { businessId, pages: signals });
   await recordWebsiteRefreshed(dependencies.domain, { businessId, counts });
   return { status: "completed", entityId: `${documentId}:refresh:${counts.scraped}` };
+}
+
+/** Whether the crawler said the website's host doesn't exist, so trying again can't help. */
+function websiteNotFound(error: unknown): boolean {
+  return typeof error === "object" && error !== null && (error as { websiteNotFound?: unknown }).websiteNotFound === true;
 }
 
 /** The pages whose address isn't one someone deleted from the website, however the crawler wrote it. */

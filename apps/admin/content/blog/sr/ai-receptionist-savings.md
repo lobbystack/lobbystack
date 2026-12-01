@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Vodiči"
 featured: true
 coverImage: "/illustrations/ai-receptionist-savings-hero.webp"
-coverImageAlt: "Bež kartica sa sitnim uzorkom tačaka, oznakom Pricing i crnim naslovom na engleskom: How much does an AI receptionist cost in 2026?"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „How much does an AI receptionist cost in 2026?“"
 locale: "sr"
 canonicalSlug: "ai-receptionist-savings"
 ---
@@ -124,7 +124,7 @@ Goodcall pozivaoca koji se vraća naplaćuje jednom mesečno, pa radnja sa staln
 - **AI-Receptionist.com** Essential se javlja na 2 poziva istovremeno, a SMS poruke dobijate tek od paketa od $39. U odeljku čestih pitanja piše da recepcioner prestaje da prima nove pozive kada potrošite minute, osim ako imate Booster minute.
 - **ElevenLabs Reception** Basic se javlja na 1 poziv istovremeno.
 - **Zoom** i **CloudTalk** ne objavljuju cenu dodatnih minuta, pa trošak meseca sa mnogo poziva ne možete da izračunate unapred.
-- **LobbyStack** paketi ne ograničavaju broj poziva na koje recepcioner odgovara istovremeno. Pozivi koji se preklapaju troše isti fond minuta.
+- **LobbyStack** Starter se javlja na 10 poziva istovremeno, a Pro nema ograničenje. Pozivi koji se preklapaju troše isti fond minuta.
 
 ## Možete li dobiti AI recepcionera besplatno?
 
@@ -274,7 +274,7 @@ Mi smo napisali ovaj vodič, pa naše pakete ocenjujemo po istim merilima kao os
 | Pro | $100 mesečno, ili $960 godišnje ($80 mesečno) | 500 minuta razgovora, 200 SMS obaveštenja, 100 pokušaja preusmeravanja, jedan poslovni broj, prioritetna podrška e-poštom | $0.18/min; $0.02 po dodatnom SMS-u ili pokušaju preusmeravanja |
 | Enterprise | Po dogovoru | Više brojeva, namenska podrška pri uvođenju | Po dogovoru |
 
-LobbyStack računa minute po sekundi, neiskorišćeni minuti se ne prenose, a paketi ne ograničavaju broj poziva na koje recepcioner odgovara istovremeno. Nijedan paket nema naknadu za aktivaciju, a pretplatu otkazujete u podešavanjima naplate, bez naknade za otkazivanje.
+LobbyStack računa minute po sekundi, neiskorišćeni minuti se ne prenose, a recepcioner se javlja na 10 poziva istovremeno na Starter paketu, bez ograničenja na Pro. Nijedan paket nema naknadu za aktivaciju, a pretplatu otkazujete u podešavanjima naplate, bez naknade za otkazivanje.
 
 LobbyStack govori više od 70 jezika na OpenAI GPT-Live modelu, uključujući španski i srpski. Recepcioner odgovara na jeziku pozivaoca. LobbyStack cenovnik ne navodi doplatu za jezike.
 

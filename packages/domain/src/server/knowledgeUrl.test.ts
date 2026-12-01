@@ -22,8 +22,16 @@ describe("knowledge website URLs", () => {
     expect(normalizeWebsiteSourceUrl("example.com:8080/docs")).toBe("https://example.com:8080/docs");
   });
 
-  it.each(["htps://example.com", "mailto:info@example.com", "example .com"])("rejects %s as something the operator can fix", (url) => {
+  it.each(["htps://example.com", "mailto:info@example.com", "example .com", "nosuchhost", "http://nosuchhost", "localhost", "https://10.0.0.1"])("rejects %s as something the operator can fix", (url) => {
     expect(() => normalizeWebsiteSourceUrl(url)).toThrow(expect.objectContaining({ status: 422, code: "website_url_invalid" }));
+  });
+
+  it("asks for a domain when the address has none", () => {
+    expect(() => normalizeWebsiteSourceUrl("nosuchhost")).toThrow("Website URL must include a domain, such as example.com.");
+  });
+
+  it.each([["https://www.example.co.uk/path", "https://www.example.co.uk/path"], ["café.example", "https://xn--caf-dma.example/"]])("accepts %s", (url, normalized) => {
+    expect(normalizeWebsiteSourceUrl(url)).toBe(normalized);
   });
 
   it.each(["ftp://example.com", "http://user:pass@example.com", "http://localhost/private", "http://localhost./private", "http://192.168.1.1", "http://[::1]", "http://server.local", "http://router.home.arpa"])("rejects unsafe source %s", (url) => {

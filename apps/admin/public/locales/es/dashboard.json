@@ -280,7 +280,6 @@
   },
   "forwarding": {
     "title": "Desvíe sus llamadas al {{number}}",
-    "description": "Elija su operador.",
     "modes": {
       "missed": {
         "label": "Llamadas perdidas",

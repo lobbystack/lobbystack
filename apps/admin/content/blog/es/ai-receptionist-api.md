@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Guías"
 featured: false
 coverImage: "/illustrations/ai-receptionist-api-hero.webp"
-coverImageAlt: "Tarjeta beige de LobbyStack con el título en inglés How to add an AI receptionist to your SaaS with an API"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «How to add an AI receptionist to your SaaS with an API»"
 locale: "es"
 canonicalSlug: "ai-receptionist-api"
 ---

@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { JobEnvelope } from "@lobbystack/contracts";
 import { endFailedWebsiteRefresh, postWebsiteRefreshedInTransaction, recordWebsiteRefreshed, replaceWebsitePagesInTransaction, reserveWebsiteRefreshPages, saveWebsitePageSignals, stopWebsiteRefreshesToday, type StoredWebsitePage , websiteExcludedPageUrls } from "@lobbystack/domain";
 import { pageTextFingerprint } from "@lobbystack/providers/crawling/pageChanges";
+import { WebsiteNotFoundError } from "@lobbystack/providers/crawling/urlSafety";
+import { WEBSITE_NOT_FOUND_ERROR } from "@lobbystack/shared";
 
 /** Every query chains; the refresh's source reads as in progress and every update matches a row. */
 function query(): unknown {
@@ -145,6 +147,17 @@ describe("weekly website refresh", () => {
     expect(saveWebsitePageSignals).not.toHaveBeenCalled();
     expect(counts()).toMatchObject({ outOfCredits: true, scraped: 0 });
   });
+  it("leaves the website as it was, without throwing, when its host no longer exists", async () => {
+    stored.pages.set(home, row(home));
+    const { job, crawler, dependencies } = refresh([{ url: home }], {});
+    crawler.listPages.mockRejectedValueOnce(new WebsiteNotFoundError());
+    await expect(handleJob(job, dependencies, { isFinalAttempt: false })).resolves.toMatchObject({ status: "completed" });
+    expect(endFailedWebsiteRefresh).toHaveBeenCalledExactlyOnceWith(expect.anything(), expect.objectContaining({ expectedRevision: 0, error: WEBSITE_NOT_FOUND_ERROR }));
+    expect(crawler.scrapePages).not.toHaveBeenCalled();
+    expect(postWebsiteRefreshedInTransaction).not.toHaveBeenCalled();
+    expect(replaceWebsitePagesInTransaction).not.toHaveBeenCalled();
+  });
+
   it("keeps what each page of an import looks like, so its first refresh can compare", async () => {
     const { job, crawler, dependencies } = refresh([], { [home]: { text: "Welcome.", etag: "\"w1\"" }, [pricing]: { status: 500 } });
     crawler.crawl.mockResolvedValueOnce([{ url: home, title: "Home", markdown: "Welcome." }, { url: pricing, title: "Pricing", markdown: "A checkup costs $80." }] as never);

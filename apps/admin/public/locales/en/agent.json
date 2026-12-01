@@ -37,6 +37,7 @@
         "submitFailed": "We couldn't start the website import. Please try again.",
         "previewPending": "Reading this website. Pages show up here as they're read.",
         "previewFailed": "Import failed. Please try again.",
+        "previewNotFound": "We couldn't find this website. Check the address.",
         "previewStalled": "We couldn't finish reading this website.",
         "tryAgain": "Try again",
         "status": {
@@ -45,10 +46,10 @@
           "stalled": "Stopped"
         },
         "validation": {
-          "urlRequired": "Enter a website URL to import."
+          "urlRequired": "Enter a website URL to import.",
+          "urlInvalid": "Enter a website URL, like example.com."
         }
       },
-      "addKnowledgeDescription": "Add policies, FAQs or anything else your agent should know.",
       "documentBadge": "Document",
       "textBadge": "Text",
       "emptyState": "No knowledge added yet.",
@@ -215,7 +216,6 @@
       "addKnowledge": "Add rule",
       "editKnowledge": "Edit rule",
       "uploadDocument": "Upload Document",
-      "addKnowledgeDescription": "What your agent should do, like transfer calls, ask questions and send texts.",
       "uploadDocumentDescription": "Upload a file so your agent can use it.",
       "documentBadge": "Document",
       "textBadge": "Text",
@@ -343,7 +343,6 @@
       },
       "dialog": {
         "title": "Voices",
-        "description": "Play a voice to hear it, then pick one.",
         "current": "Current",
         "all": "All voices",
         "cancel": "Cancel",

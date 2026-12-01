@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Comparisons"
 featured: false
 coverImage: "/illustrations/ruby-receptionists-alternative-hero.webp"
-coverImageAlt: "Light beige card with a small dot pattern, the label Comparison and the title Ruby receptionist pricing and an AI alternative in black text"
+coverImageAlt: "Cream cover with a soft shadow and the title “Ruby receptionist pricing and an AI alternative”"
 locale: "en"
 canonicalSlug: "ruby-receptionists-alternative"
 ---
@@ -156,7 +156,7 @@ LobbyStack costs less at every volume we priced, and its extra minutes cost $0.1
 
 - **Booking on the call.** With Google Calendar, Cal.com or Calendly connected and opening hours set, LobbyStack books into open slots. With the caller's consent, it texts a confirmation and a reminder 24 hours before the appointment.
 - **Billing by the second.** Calls under 10 seconds and calls the receptionist ends as spam don't count toward your minutes.
-- **No limit on simultaneous calls.** If you set an overage spending cap and reach it, new callers get a busy signal until the next month or until you raise the cap.
+- **10 calls at once on Starter, no limit on Pro.** If you set an overage spending cap and reach it, new callers get a busy signal until the next month or until you raise the cap.
 - **A record of every call.** The dashboard keeps a recording, transcript and summary, and your team gets an email alert when the receptionist takes a message.
 - **More caller languages.** LobbyStack speaks 70+ languages.
 - **Coverage you choose.** It can answer every call, or only overflow or after-hours calls, depending on your carrier's forwarding rule. Our guide on [how to forward business calls](/blog/how-to-forward-business-calls/) covers the setup.

@@ -61,7 +61,11 @@ function SelectContent({
   sideOffset = 4,
   align = "center",
   alignOffset = 0,
-  alignItemWithTrigger = true,
+  // Base UI's default (true) lays the popup over the trigger, centred on the
+  // selected item, which pushes short lists past the viewport edge and adds
+  // scroll arrows. Open below the trigger instead; it flips above when
+  // there's no room.
+  alignItemWithTrigger = false,
   ...props
 }: SelectPrimitive.Popup.Props &
   Pick<

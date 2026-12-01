@@ -8,7 +8,7 @@ author: "Équipe LobbyStack"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/ai-phone-system-small-business-hero.webp"
-coverImageAlt: "Carte beige clair avec un petit motif de points et le titre « AI phone system for small businesses in France » en lettres noires"
+coverImageAlt: "Couverture crème avec une ombre douce et le titre anglais « AI phone system for small businesses in France »"
 locale: "fr"
 canonicalSlug: "ai-phone-system-small-business"
 ---
@@ -49,7 +49,7 @@ Les offres d'entrée publiées en France vont de 23,99 € par mois pour 250 mi
 | [Callsens](https://callsens.fr/tarifs) Starter | 79 € HT par mois | 200 minutes, 5 appels simultanés | 0,29 € HT | Aucuns frais | 1 numéro inclus, pays non précisé | Google Agenda, Calendly |
 | [Elio](https://eliocall.com/tarifs) | 79 € HT par mois | 150 minutes | 0,39 € HT | 879 € HT, offerts | Vous gardez votre numéro par renvoi d'appel | Non précisé pour l'offre standard |
 | [AirAgent](https://airagent.fr/tarifs/) Starter | 89 € HT par mois | « Jusqu'à 250 appels », 1 appel simultané | « + 0,30 € par min HT » | Configuration par un ingénieur dès 490 € | 1 numéro inclus, pays non précisé | Google Agenda, Cal.com |
-| [LobbyStack](/fr/pricing/) Starter (le nôtre) | 30 $ par mois | 150 minutes, appels simultanés non limités par le forfait | 0,20 $ | Aucuns frais | Numéro aux États-Unis, au Canada, au Royaume-Uni, en Australie ou en Nouvelle-Zélande | Google Agenda, Cal.com, Calendly |
+| [LobbyStack](/fr/pricing/) Starter (le nôtre) | 30 $ par mois | 150 minutes, 10 appels simultanés | 0,20 $ | Aucuns frais | Numéro aux États-Unis, au Canada, au Royaume-Uni, en Australie ou en Nouvelle-Zélande | Google Agenda, Cal.com, Calendly |
 
 - AirAgent affiche « + 0,30 € par min HT » sous chaque prix, sans dire si ce tarif s'applique dès la première minute. Sa FAQ facture 0,30 € la minute une fois les limites du forfait atteintes. Faites-le préciser par écrit.
 - Elio annonce des tarifs « en vigueur au 4 octobre 2026 ». Les autres pages ne datent pas leurs prix.
@@ -77,7 +77,7 @@ Le tableau suppose 3 minutes par appel, soit 120 minutes pour 40 appels et 300 m
 ### Ce que le prix d'entrée ne montre pas
 
 - **Les frais de mise en place.** AirAgent facture la configuration par un ingénieur à partir de 490 €, Tala 300 € HT. Elio offre sa mise en place, affichée à 879 € HT. Callsens, Konten et LobbyStack n'en affichent pas.
-- **Les appels simultanés.** Les offres d'entrée de Tala et d'AirAgent prennent un appel à la fois. Une ligne en plus coûte 8 € HT par mois chez Tala et 10 € par mois chez AirAgent. Callsens Starter en prend cinq. Les forfaits LobbyStack ne limitent pas les appels simultanés ; si vous fixez un plafond de dépenses et qu'il est atteint, les nouveaux appels reçoivent une tonalité occupée.
+- **Les appels simultanés.** Les offres d'entrée de Tala et d'AirAgent prennent un appel à la fois. Une ligne en plus coûte 8 € HT par mois chez Tala et 10 € par mois chez AirAgent. Callsens Starter en prend cinq. LobbyStack Starter en prend 10 et Pro n'a pas de limite. Si vous fixez un plafond de dépenses et qu'il est atteint, les nouveaux appels reçoivent une tonalité occupée.
 - **Les SMS.** AirAgent facture le SMS 0,10 € HT. Konten n'envoie pas de SMS. LobbyStack envoie ses SMS de confirmation vers les seuls numéros des États-Unis et du Canada.
 - **Le HT et le TTC.** Ajoutez 20 % de TVA si vous ne la récupérez pas : les 79 € HT de Callsens deviennent 94,80 € TTC.
 - **Les essais.** Konten offre 100 minutes sans carte, Tala 7 jours pour 1 € HT, Callsens 7 jours (carte demandée, rien n'est prélevé pendant l'essai). Elio ne propose pas d'essai gratuit.

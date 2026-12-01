@@ -52,6 +52,7 @@ TESTS=(
   e2e/home-analytics-metrics.e2e.ts
   e2e/manual-create.e2e.ts
   e2e/marketing-navbar.e2e.ts
+  e2e/marketing-search.e2e.ts
   e2e/mobile-navigation.e2e.ts
   e2e/navigation.e2e.ts
   e2e/notifications.e2e.ts

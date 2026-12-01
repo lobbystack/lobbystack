@@ -7,7 +7,7 @@ author: "LobbyStack tim"
 category: "Vodiči"
 featured: false
 coverImage: "/illustrations/start-ai-receptionist-business-hero.webp"
-coverImageAlt: "Bež LobbyStack naslovna kartica sa naslovom How to start an AI receptionist business"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „How to start an AI receptionist business“"
 locale: "sr"
 canonicalSlug: "start-ai-receptionist-business"
 ---

@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/ai-receptionist-vs-virtual-receptionist-hero.webp"
-coverImageAlt: "Beige card with a small dot pattern, a Guide label and the black title What is a virtual receptionist? Live vs AI explained"
+coverImageAlt: "Cream cover with a soft shadow and the title “AI vs human receptionist: virtual, in-house and AI compared”"
 locale: "en"
 canonicalSlug: "ai-receptionist-vs-virtual-receptionist"
 ---
@@ -172,7 +172,7 @@ There are four types of virtual receptionist: a live person at an answering serv
 
 Yes, many can. [Ruby](https://www.ruby.com/plans-and-pricing/) answers 24/7, including nights, weekends and holidays, with no extra fee for those hours. [Abby Connect](https://www.abby.com/pricing/) offers a 24/7 option with no weekend upcharge. An AI receptionist answers at any hour while the service runs. Coverage varies from one service to the next, so get the hours in writing before you sign. Some services add holiday fees, such as AnswerNet's [$10 per holiday](https://answeringservicesus.com/pricing/) on most of its plans.
 
-With LobbyStack, you choose which calls reach the receptionist through your carrier's forwarding rule: overflow when your team is busy, after-hours when you close, or every call. LobbyStack plans don't limit how many calls the receptionist answers at once. See how [after-hours answering](/solutions/after-hours-answering-service/) works with LobbyStack.
+With LobbyStack, you choose which calls reach the receptionist through your carrier's forwarding rule: overflow when your team is busy, after-hours when you close, or every call. The receptionist answers 10 calls at once on Starter, with no limit on Pro. See how [after-hours answering](/solutions/after-hours-answering-service/) works with LobbyStack.
 
 ## Is a virtual receptionist worth it?
 

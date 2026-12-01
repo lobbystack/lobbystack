@@ -86,6 +86,18 @@ Un déploiement issu d'une ancienne version du modèle contient le domaine Railw
 
 Le tableau de bord ne répond que sur le nom d'hôte de `APP_BASE_URL`, les origines exactes de `AUTH_TRUSTED_ORIGINS` et les domaines de vos partenaires. Après le changement, le domaine Railway reçoit donc une erreur 404. Pour le garder, ajoutez son origine à `AUTH_TRUSTED_ORIGINS`. Un motif comme `https://*.example.com` ne rend aucun nom d'hôte accessible : ajoutez chaque nom d'hôte comme une origine distincte. Les vérifications d'état et les webhooks des fournisseurs répondent sur n'importe quel nom d'hôte.
 
+### Gardez votre déploiement à jour
+
+Le modèle exécute les images `latest` de `admin`, `worker` et `migrate`, que LobbyStack publie sur GitHub Container Registry après chaque changement de sa branche `main`. Railway redéploie chaque service avec la nouvelle image entre 2 h et 6 h UTC, une fois qu'il la détecte. Ses vérifications peuvent avoir quelques heures de retard, alors une mise à jour peut attendre la nuit suivante. Pour changer la plage horaire ou désactiver les mises à jour, ouvrez les **Settings** du service, puis sélectionnez **Configure Auto Updates** sous **Source**. Pour mettre à jour tout de suite, redéployez les trois services.
+
+Un déploiement créé avant décembre 2026 exécute des images de Docker Hub qui ne reçoivent plus de mises à jour. Pour le changer, ouvrez les **Settings** de chaque service ci-dessous et remplacez son image source :
+
+- `migrate` : `ghcr.io/lobbystack/lobbystack-migrator:latest`
+- `admin` : `ghcr.io/lobbystack/lobbystack-admin:latest`
+- `worker` : `ghcr.io/lobbystack/lobbystack-worker:latest`
+
+Activez les mises à jour automatiques de chacun dans la même section, puis déployez les modifications en attente.
+
 ## Base officielle
 
 Le fichier [`docker-compose.yml`](https://github.com/lobbystack/lobbystack/blob/main/docker-compose.yml) du dépôt exécute :

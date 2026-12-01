@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Guides"
 featured: true
 coverImage: "/illustrations/ai-receptionist-savings-hero.webp"
-coverImageAlt: "Beige card with a small dot pattern and the black title How much does an AI receptionist cost in 2026? under a Pricing label"
+coverImageAlt: "Cream cover with a soft shadow and the title “How much does an AI receptionist cost in 2026?”"
 locale: "en"
 canonicalSlug: "ai-receptionist-savings"
 ---
@@ -124,7 +124,7 @@ Goodcall bills a repeat caller once a month, so a shop with regulars pays less t
 - **AI-Receptionist.com** Essential answers 2 calls at once and texting starts on its $39 plan. Its FAQ says the receptionist stops taking new calls when minutes run out unless you hold Booster minutes.
 - **ElevenLabs Reception** Basic answers 1 call at once.
 - **Zoom** and **CloudTalk** publish no price for extra minutes, so you can't price a busy month in advance.
-- **LobbyStack** plans don't limit how many calls the receptionist answers at once. Overlapping calls draw from the same pool of minutes.
+- **LobbyStack** Starter answers 10 calls at once, and Pro has no limit. Overlapping calls draw from the same pool of minutes.
 
 ## Can you get an AI receptionist for free?
 
@@ -274,7 +274,7 @@ We wrote this guide, so our own plans get the same treatment as the other 16.
 | Pro | $100/mo, or $960/yr ($80/mo) | 500 voice minutes, 200 alert SMS, 100 transfer attempts, one business number, priority email support | $0.18/min; $0.02 per extra text or transfer attempt |
 | Enterprise | Custom | Multiple numbers, dedicated implementation support | Custom |
 
-LobbyStack counts minutes by the second, unused minutes don't roll over, and plans don't limit how many calls the receptionist answers at once. No plan has a setup fee, and you can cancel from billing settings with no cancellation fee.
+LobbyStack counts minutes by the second, unused minutes don't roll over, and the receptionist answers 10 calls at once on Starter, with no limit on Pro. No plan has a setup fee, and you can cancel from billing settings with no cancellation fee.
 
 The receptionist speaks 70+ languages on OpenAI GPT-Live, including Spanish and Serbian. LobbyStack's pricing lists no language add-on.
 

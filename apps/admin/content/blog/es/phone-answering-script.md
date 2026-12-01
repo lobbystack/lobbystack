@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Guías"
 featured: false
 coverImage: "/illustrations/phone-answering-script-hero.webp"
-coverImageAlt: "Portada beige claro con un pequeño patrón de puntos y el título Phone answering scripts for small businesses en letras negras"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «Phone answering scripts for small businesses»"
 locale: "es"
 canonicalSlug: "phone-answering-script"
 ---

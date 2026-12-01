@@ -53,17 +53,21 @@ GPT-Live never hears key presses, so the worker takes the PIN:
 
 GPT-Live waits for the caller by default. To make it greet first, the worker sends the greeting command with `session.commentary.append` and `delegation_id: null` as soon as it sees `session.started`. A phone call's session starts before the worker attaches, and the sideband replays the last 3 seconds of events, so an attach within 3 seconds still sees it. A later phone attach sends the command 3.5 seconds after the connection opens.
 
+A browser call's session starts during the request that creates it, before the browser has OpenAI's answer to connect its audio. A command sent on `session.started` could start the greeting before the caller can hear it. So on browser calls the worker sends the command once the caller's audio reaches the session, which OpenAI reflects to the sideband as `session.input_audio.append`, or 2.5 seconds after `session.started` when none arrives.
+
 On November 2, GPT-Live spoke the greeting word for word on 5 browser calls out of 5, 0.9 to 1.6 seconds after the worker attached. The browser showed the call as live 1.3 to 2.4 seconds after the caller clicked. Phone calls haven't been tested this way.
 
 The session config used to carry the command in its starting history (`input`), with a fallback after 4 seconds of silence. From October 3 to 8, GPT-Live greeted from the starting history on 24 of 40 calls that connected audio, 1.9 to 4.2 seconds after the worker attached, so callers often waited 5 seconds for the fallback. The fallback went out with `session.instructions.append`, and GPT-Live ignored those commands: 8 of 16 acknowledged ones from October 3 to 8 went unspoken until the caller spoke or for the rest of the call, and 9 of 9 on three browser calls on November 2. The starting history now leaves the greeting out, so GPT-Live can't say it twice.
 
 After 4.5 seconds without voice from either side, the worker sends the command again, up to 3 commands in all.
 
-The worker stops sending the command once the agent or the caller speaks, or the call starts ending. It doesn't resend a command that OpenAI rejected or never acknowledged. OpenAI's guide says an acknowledgment waits until the session timeline reaches the end of the command, so it stays pending on a call whose audio never connected.
+The worker stops sending the command once the agent or the caller speaks, or the call starts ending. While the caller's audio is loud, it holds a command for up to 3 seconds, because their transcript arrives after their voice and stops the command. It doesn't resend a command that OpenAI rejected or never acknowledged. OpenAI's guide says an acknowledgment waits until the session timeline reaches the end of the command, so it stays pending on a call whose audio never connected.
+
+The caller cut the greeting short when their first words start before its audio ends, or when the agent has said fewer words than the greeting has. GPT-Live stops as soon as it hears the caller, so its last word can end before their transcript starts. The worker counts only words with a letter or a digit, so punctuation set apart, such as French's " ?", doesn't count. GPT-Live stops to listen, and the worker sends `session.thinking.append` telling it to reply to the caller and not start the greeting over.
 
 The worker logs each step as `live.greeting` with these fields:
 
-- `step`: `sent`, `acknowledged`, `spoken` or `failed`
+- `step`: `sent`, `acknowledged`, `spoken` or `failed`. Once the caller speaks after the greeting started, `completed` or `interrupted` says whether it played out first.
 - `attempt`: the number of commands sent so far. A `spoken` step with `attempt` 2 means the second command worked.
 - `trigger`: `start` for the first command and `retry` for the others
 - `sinceAttachMs`: milliseconds since the worker attached
@@ -89,7 +93,7 @@ The number's carrier sends its calls to your OpenAI project's SIP address: a Twi
 
 1. OpenAI sends a `live.transport.incoming` webhook to `/api/webhooks/openai/live` on the admin app.
 2. The admin finds the business from the dialled number. It tries each number in the SIP `Diversion` headers in order, then `To`, `P-Called-Party-ID`, `History-Info` and `X-LobbyStack-Called`, and uses the first one that belongs to a business. A voice webhook that hands a call to OpenAI with `<Dial><Sip>` has to set `X-LobbyStack-Called` to `tel:<dialled number>`, because `To` holds the project there and Twilio refused `P-Called-Party-ID` on that leg in testing. On a forwarded call, the first `Diversion` can hold the business's old line.
-3. The admin records the call and reserves minutes for it while it loads the business snapshot. The write that records the call also reads the dialled number's agent, so a moved number answers as its new agent on the next call, and the agent's id goes on the call and its conversation. A call reserves 5 minutes, or what the plan has left when that's less, and the worker adds more as the call runs. Calls share what's left, so the free plan's 30 minutes let six calls start at once. An unlimited plan reserves nothing. The admin rejects the call with SIP 503 when the plan is out of minutes or at its overage cap, so the trunk forwards it (see [Calls the agent can't take](#calls-the-agent-cant-take)). It rejects with 603 when the caller is blocked, and 486 (busy) when the number's trial ended.
+3. The admin records the call and reserves minutes for it while it loads the business snapshot. The write that records the call also reads the dialled number's agent, so a moved number answers as its new agent on the next call, and the agent's id goes on the call and its conversation. A call reserves 5 minutes, or what the plan has left when that's less, and the worker adds more as the call runs. Calls share what's left, so the free plan's 30 minutes let six calls start at once. An unlimited plan reserves nothing. The admin rejects the call with SIP 503 when the plan is out of minutes, at its overage cap, or already on as many calls as it takes at once, so the trunk forwards it (see [Calls the agent can't take](#calls-the-agent-cant-take)). It rejects with 603 when the caller is blocked, and 486 (busy) when the number's trial ended.
 4. The admin projects the snapshot for that agent and accepts the call with the agent's voice and instructions, then asks the worker to attach. It passes the agent and the reserved length as the call's limit, or no limit on an unlimited plan.
 5. The worker opens the sideband, then loads the business, speaks the greeting, and handles the call until it ends.
 
@@ -108,6 +112,10 @@ A business out of minutes, on Free or at a Starter or Pro overage cap, still get
 3. With neither, `<Reject reason="busy"/>`, and the caller hears a busy signal.
 
 The route skips a forward to the dialled number itself, and to the line in Twilio's `ForwardedFrom`, because a line that forwards its missed calls to LobbyStack would send the call straight back. A trial number that runs out also moves off the trunk, so later calls reach the same route as its voice URL.
+
+Free takes 5 calls at once and Starter 10, phone and browser calls together, and Pro, Enterprise, self-hosted servers and partners' businesses have no limit (`concurrentCalls` in `billingPlanCatalog`). The admin checks the limit in the transaction that records the call. That transaction first takes a per-business advisory lock, so two calls racing for the last slot queue on it, and the second counts the first once the first commits.
+
+A call counts while it has no `ended_at`, except a blocked caller's. A call still open 35 minutes after it started counts no more: the worker ends every call by 30 minutes, so its end was lost to a crash or a webhook that never arrived. A refused call leaves no record. It fires `voice.concurrent_limit_reached` and posts a bell notification for the business's admins, at most one a day. An operator's own dashboard test call shows its error on screen and posts no notification. The landing site's demo business takes no part in the limit.
 
 Twilio fails over to the next origination URI, and then to the disaster recovery URL, on any final error except 2xx, 400, 404, 405, 410, 416, 482, 484, 486, and 6xx ([Twilio](https://www.twilio.com/docs/sip-trunking)). That's why the limit uses 503 and not 486. The other 503 rejections, a missing snapshot or a failed setup, reach the same forward. The function takes only a business and a number, so a white-label partner's businesses can reuse it.
 
@@ -139,7 +147,7 @@ Twilio's `<Say>` uses Amazon Polly voices, and Polly has no Serbian, Vietnamese,
 Dashboard test calls, the website widget, prospect demos, and the landing site demo all start at `/api/voice/live/session`. The browser sends its WebRTC offer, and the admin:
 
 1. checks who is calling: an operator from the dashboard, a widget session token from its allowed site, a prospect demo token, or the landing site's public demo business
-2. applies rate limits, checks the plan's minutes, and loads the business snapshot, projected for the call's agent
+2. applies rate limits, checks the plan's minutes and its calls at once, and loads the business snapshot, projected for the call's agent. A business at its limit gets 429 `concurrent_call_limit_reached` before the admin opens a GPT-Live session, since OpenAI bills a session that never starts
 3. creates the GPT-Live session, records the call, and asks the worker to attach
 4. returns OpenAI's answer so the browser connects its audio
 
@@ -151,7 +159,9 @@ The browser shows the call as connecting until the agent starts speaking, so the
 
 - The remote audio gets loud, by the worker's voice threshold.
 - A transcript delta with words arrives from either side. A delta covers audio that already started, so it trails the audio. A caller who speaks first also ends the wait, because the worker then stops sending the greeting.
-- 9 seconds pass after the peer connects, which covers a greeting from the worker's first command.
+- 9 seconds pass after the peer connects, which covers a greeting from the worker's first command or its first retry.
+
+If the browser refuses to play the agent's audio, for example under an autoplay rule, the hook reports it once through the call's `error` event with the reason `audio_blocked`, and tries again on the caller's next tap or key press. The call goes on.
 
 For an agent with no greeting, the session response has `agentGreets: false`, and the call goes live when the peer connects. The `connected` call event and its telemetry always fire when the peer connects. The caller can hang up from the orb during the wait.
 
@@ -161,11 +171,11 @@ The browser can only close the session. It can't change instructions or answer d
 
 Once attached, the worker owns the call until OpenAI closes the session. It:
 
-- speaks the business greeting as soon as the session starts
+- speaks the business greeting as soon as the session starts, or on a browser call once the caller's audio connects
 - saves each caller and agent turn to the transcript
 - transfers phone calls with a SIP REFER to the destination number, once GPT-Live has told the caller
 - hangs up after the agent's goodbye has played, when the agent ends the call
-- asks whether the caller is still there after 8 seconds without speech or keypad presses from either side, asks once more 8 seconds later, and ends the call with a goodbye after another 8 seconds. Its own questions don't start the count over; the caller speaking or pressing a key does. It doesn't ask while the caller waits on a transfer, types a PIN or is about to be hung up on. On November 2, a silent browser call with 10-second gaps heard both questions and the goodbye, and ended 46 seconds in.
+- asks whether the caller is still there after 8 seconds without speech or keypad presses from either side, asks once more 8 seconds later, and ends the call with a goodbye after another 8 seconds. Its own questions don't start the count over; the caller speaking or pressing a key does. The count starts once the caller has heard the agent's first words, and runs from when the agent's audio finishes playing. If the caller speaks first, or the greeting commands go unspoken, it starts then. It doesn't ask while the caller waits on a transfer, types a PIN or is about to be hung up on, or once the call starts ending. On November 2, a silent browser call with 10-second gaps heard both questions and the goodbye, and ended 46 seconds in.
 - ends the call at the duration limit. The limit is the minutes the call has reserved, and at most 30 minutes. When the admin sends no limit, as on an unlimited plan, the call stops at 30 minutes. A request still being answered pauses the silence timer.
 - records the final call state, billed seconds, and estimated cost
 - queues a copy of OpenAI's stored recording into LobbyStack storage, where the copy follows the plan's retention (see [Recordings](#recordings))

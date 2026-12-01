@@ -180,7 +180,7 @@ export function AuraVoiceDemo({
           {statusMessage}
         </p>
       ) : null}
-      {errorKey === "voiceLimitReached" && onUpgrade ? (
+      {(errorKey === "voiceLimitReached" || errorKey === "callsAtLimit") && onUpgrade ? (
         <Button className="mt-3 cursor-pointer rounded-full" onClick={onUpgrade} size="sm" type="button" variant="secondary">
           {t("testCall.upgrade")}
         </Button>

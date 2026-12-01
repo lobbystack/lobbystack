@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/free-ai-receptionist-hero.webp"
-coverImageAlt: "Light beige card with a small dot pattern and the title 'Free AI receptionist: plans, trials and limits in 2026' in black text"
+coverImageAlt: "Cream cover with a soft shadow and the title “Free AI receptionist: plans, trials and limits in 2026”"
 locale: "en"
 canonicalSlug: "free-ai-receptionist"
 ---

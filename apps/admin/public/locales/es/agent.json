@@ -37,6 +37,7 @@
         "submitFailed": "No pudimos iniciar la importación del sitio web. Inténtelo de nuevo.",
         "previewPending": "Leyendo este sitio web. Las páginas aparecen aquí a medida que se leen.",
         "previewFailed": "La importación falló. Inténtelo de nuevo.",
+        "previewNotFound": "No encontramos este sitio web. Revise la dirección.",
         "previewStalled": "No pudimos terminar de leer este sitio.",
         "tryAgain": "Reintentar",
         "status": {
@@ -45,10 +46,10 @@
           "stalled": "Detenida"
         },
         "validation": {
-          "urlRequired": "Introduzca la URL del sitio web que desea importar."
+          "urlRequired": "Introduzca la URL del sitio web que desea importar.",
+          "urlInvalid": "Introduzca la URL del sitio web, por ejemplo, example.com."
         }
       },
-      "addKnowledgeDescription": "Añada políticas, preguntas frecuentes o cualquier otra cosa que su agente deba saber.",
       "documentBadge": "Documento",
       "textBadge": "Texto",
       "emptyState": "Aún no ha añadido conocimiento.",
@@ -215,7 +216,6 @@
       "addKnowledge": "Añadir regla",
       "editKnowledge": "Editar regla",
       "uploadDocument": "Subir documento",
-      "addKnowledgeDescription": "Lo que debe hacer su agente, como transferir llamadas, hacer preguntas y enviar SMS.",
       "uploadDocumentDescription": "Suba un archivo para que su agente pueda usarlo.",
       "documentBadge": "Documento",
       "textBadge": "Texto",
@@ -344,7 +344,6 @@
       },
       "dialog": {
         "title": "Voces",
-        "description": "Escucha una voz y elígela.",
         "current": "Actual",
         "all": "Todas las voces",
         "cancel": "Cancelar",

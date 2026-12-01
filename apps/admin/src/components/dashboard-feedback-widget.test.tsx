@@ -28,7 +28,6 @@ vi.mock("react-i18next", () => ({
       const translations: Record<string, string> = {
         "feedback.trigger": "Feedback",
         "feedback.title": "Send feedback",
-        "feedback.description": "Tell us what would make this dashboard better.",
         "feedback.label": "Feedback message",
         "feedback.placeholder": "Have an idea to improve LobbyStack? Tell the team.",
         "feedback.helpText": "Need help?",

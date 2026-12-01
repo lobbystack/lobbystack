@@ -86,6 +86,8 @@ export function notificationCopy(item: Pick<BusinessNotificationItem, "kind" | "
       return { title: k(p.change === "cancelled" ? "titleCancelled" : "titleMoved"), line: appointmentLine() };
     case "forwarding_detected":
       return { title: k("title"), line: k("line", { from: text(p.from) ?? "" }) };
+    case "calls_at_limit":
+      return { title: k("title"), line: k("line", { limit: number(p.limit) }) };
     case "invite_accepted":
       return { title: k("title", { email: text(p.email) ?? "" }), line: k("line") };
     case "product_update": {

@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Comparativas"
 featured: false
 coverImage: "/illustrations/best-answering-service-for-small-business-hero.webp"
-coverImageAlt: "Portada beige claro con un pequeño patrón de puntos y el título Best answering services for small business in 2026 en letras negras"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «Best answering services for small business in 2026»"
 locale: "es"
 canonicalSlug: "best-answering-service-for-small-business"
 ---
@@ -46,7 +46,7 @@ Un servicio con personas pone a una persona al teléfono y cobra por minuto o po
 
 **Los servicios con personas** encajan con llamadas que exigen criterio, como un cliente molesto, una entrevista inicial larga o alguien que pide hablar con una persona. Usted paga ese tiempo, y los planes con personas de esta lista cuestan de $127 a $485 con 40 llamadas.
 
-**Los servicios con IA** cuestan menos con el mismo volumen: de $25.25 a $99 con 40 llamadas en los planes de IA e híbridos de esta lista. LobbyStack Starter cuesta $30 por 150 minutos, y sus planes no limitan cuántas llamadas contesta a la vez. La IA sigue las reglas que usted escribe: decida cuándo debe transferir una llamada o tomar un mensaje.
+**Los servicios con IA** cuestan menos con el mismo volumen: de $25.25 a $99 con 40 llamadas en los planes de IA e híbridos de esta lista. LobbyStack Starter cuesta $30 por 150 minutos y contesta 10 llamadas a la vez. La IA sigue las reglas que usted escribe: decida cuándo debe transferir una llamada o tomar un mensaje.
 
 **Los servicios híbridos** vienen de empresas que tienen recepcionistas humanas y con IA, de modo que un cliente molesto o una pregunta inusual pueden llegar a una persona. Smith.ai y Moneypenny venden planes de IA por llamada que pasan llamadas a su personal, y Abby Connect descuenta minutos humanos y de IA de un mismo plan.
 
@@ -162,7 +162,7 @@ Una recepcionista con IA contesta con software y después reserva, transfiere o 
 - **Cómo factura:** por segundo, sin redondeo: una llamada de 90 segundos usa 1.5 minutos. No cuentan las llamadas de menos de 10 segundos ni las que la recepcionista corta por spam.
 - **Incluye:** reservas en Google Calendar, Cal.com o Calendly según su horario, sus servicios y su personal; SMS de confirmación y de recordatorio 24 horas antes a números de Estados Unidos y Canadá cuando quien llama lo acepta; y 20 intentos de transferencia al mes.
 - **Idiomas:** cada llamada empieza en el idioma predeterminado del negocio, y la recepcionista cambia de idioma cuando quien llama habla otro, entre más de 70 idiomas con OpenAI GPT-Live.
-- **Números y configuración:** números en Estados Unidos, Canadá, el Reino Unido, Australia y Nueva Zelanda, o desvíe su número actual. Los planes no limitan cuántas llamadas contesta a la vez. No hay tarifa de configuración en ningún plan, y puede cancelar en cualquier momento sin cargos por cancelación. El plan Free le da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta.
+- **Números y configuración:** números en Estados Unidos, Canadá, el Reino Unido, Australia y Nueva Zelanda, o desvíe su número actual. Free contesta 5 llamadas a la vez, Starter 10 y Pro no tiene límite. No hay tarifa de configuración en ningún plan, y puede cancelar en cualquier momento sin cargos por cancelación. El plan Free le da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta.
 - **Dónde se queda corto:** no hay una persona al teléfono, no conecta más calendarios que Google Calendar, Cal.com y Calendly, y no se sincroniza con software de gestión de consultorios ni de servicios de campo. LobbyStack transfiere sin anunciar la llamada. La IA no responde mensajes de texto, y LobbyStack no afirma cumplir HIPAA.
 - **Elíjalo si** quiere que la recepcionista conteste cada llamada y reserve citas por $30 al mes, su propio equipo se encarga de las transferencias urgentes y sus clientes hablan muchos idiomas.
 

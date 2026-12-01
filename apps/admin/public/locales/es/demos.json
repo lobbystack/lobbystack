@@ -95,10 +95,10 @@
       "publish": "No pudimos publicar la demo. Inténtelo de nuevo.",
       "revoke": "No pudimos revocar la demo. Inténtelo de nuevo.",
       "promptsRequired": "Añada al menos dos preguntas, una por línea.",
-      "notReady": "La demo aún no está lista. Espere a que leamos el sitio web y vuelva a intentarlo."
+      "notReady": "La demo aún no está lista. Espere a que leamos el sitio web y vuelva a intentarlo.",
+      "websiteInvalid": "Introduzca una dirección web, como example.com."
     },
     "partner": {
-      "prepareDescription": "Leemos el sitio web del prospecto para crear la demo. Publíquela cuando esté lista.",
       "empty": "Introduzca el sitio web de un prospecto para crear una.",
       "accessLabel": "Acceso cuando el cliente potencial la reclame",
       "usage": "Minutos este mes: {{minutes}} · Chats este mes: {{chats}}",

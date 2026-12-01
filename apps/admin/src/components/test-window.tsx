@@ -136,7 +136,8 @@ export function TestPanel({ agentId, businessId, businessSlug, onCallEnded, onRe
 
   const handleVoiceEvent = useCallback((eventName: TelemetryEventName, properties?: Record<string, unknown>) => {
     if (eventName === "web.voice.test_call_started") setTestCallActive(true);
-    if (eventName === "web.voice.test_call_error") setTestCallActive(false);
+    // Audio the browser refused to play is reported while the call goes on.
+    if (eventName === "web.voice.test_call_error" && properties?.reason !== "audio_blocked") setTestCallActive(false);
     telemetry.track(eventName, { businessId, ...properties } as TelemetryProperties);
   }, [businessId, telemetry]);
   const handleCallEnded = useCallback(() => {

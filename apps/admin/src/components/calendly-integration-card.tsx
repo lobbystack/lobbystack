@@ -12,7 +12,7 @@ import type { CalendlyEventTypeWarningViewModel, IntegrationsViewModel } from "@
 import { requestJson } from "@/lib/request-json";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { surfaceClassName } from "@/components/ui/surface";
@@ -101,7 +101,7 @@ export function CalendlyIntegrationCard({ businessId, canManage, data }: { busin
       <div className="flex flex-col gap-1"><h2 className="type-section-title">{t("integrations.cards.calendly.title")}</h2><p className="type-body-muted line-clamp-2">{t("integrations.cards.calendly.description")}</p></div>
     </li>
     <Dialog onOpenChange={setDialogOpen} open={dialogOpen}><DialogContent size="sm" className="gap-0 p-0">
-      <DialogHeader className="flex-row items-center gap-3 p-6 pb-4"><CalendlyLogo /><div className="flex flex-col gap-1"><DialogTitle>{t("integrations.calendly.sheetTitle")}</DialogTitle><DialogDescription>{t("integrations.calendly.sheetDescription")}</DialogDescription></div></DialogHeader>
+      <DialogHeader className="flex-row items-center gap-3 p-6 pb-4"><CalendlyLogo /><DialogTitle>{t("integrations.calendly.sheetTitle")}</DialogTitle></DialogHeader>
       <div className="flex flex-col gap-4 px-6 pb-6">
         {connection && planBlocked ? <Alert variant="destructive"><AlertTitle>{t("integrations.calendly.planRequiredTitle")}</AlertTitle><AlertDescription>{t("integrations.calendly.planRequired")}</AlertDescription></Alert> : null}
         {connection && needsAttention ? <Alert variant="destructive"><AlertTitle>{connected || syncing || syncFailed ? t("integrations.calendly.syncNeedsAttention") : t("integrations.status.reconnectRequired")}</AlertTitle><AlertDescription className="flex flex-col gap-3"><span>{syncFailed && !discoveryFailed ? t("integrations.calendly.syncFailed") : t("integrations.calendly.discoveryFailed")}</span>{canRefresh ? <Button className="w-fit" disabled={!canManage || syncing} loading={update.isPending && update.variables?.method === "POST"} loadingLabel={t("common:pending.updating")} onClick={() => update.mutate({ method: "POST" })} size="sm" variant="outline"><RefreshCcw data-icon="inline-start" />{t("integrations.calendly.refresh")}</Button> : null}</AlertDescription></Alert> : null}

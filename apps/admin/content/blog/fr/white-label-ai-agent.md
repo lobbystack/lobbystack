@@ -8,7 +8,7 @@ author: "Équipe LobbyStack"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/white-label-ai-agent-hero.webp"
-coverImageAlt: "Carte de couverture beige de LobbyStack avec le titre anglais White label AI agent: sell one under your own brand"
+coverImageAlt: "Couverture crème avec une ombre douce et le titre anglais « White label AI agent: sell one under your own brand »"
 locale: "fr"
 canonicalSlug: "white-label-ai-agent"
 ---

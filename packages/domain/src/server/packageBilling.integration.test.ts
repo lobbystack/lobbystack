@@ -452,6 +452,7 @@ describe.skipIf(!client)("the package's subscription", () => {
           poolPartnerId: seller.partnerId,
           includedNumbers: null,
           includedAgents: null,
+          concurrentCalls: null,
         },
         sqlLive: true,
       });

@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Comparisons"
 featured: false
 coverImage: "/illustrations/best-property-management-answering-services-hero.webp"
-coverImageAlt: "Light beige card with a small dot pattern and the title Best property management answering services in 2026 in black text"
+coverImageAlt: "Cream cover with a soft shadow and the title “Best property management answering services in 2026”"
 locale: "en"
 canonicalSlug: "best-property-management-answering-services"
 ---
@@ -132,7 +132,7 @@ Rosie's $49 plan covers 250 minutes but has no transfers and books only by texte
 
 ### LobbyStack (ours): best low-cost AI for showings in Google Calendar, Cal.com or Calendly and callers in many languages
 
-LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute. Pro costs $100 for 500 minutes, then $0.18. Billed annually, they cost $24 and $80 a month, and no plan has a setup fee. LobbyStack counts usage in seconds, and spam and calls under 10 seconds aren't billed. Plans don't limit how many calls it answers at once, which matters when a building-wide outage sends many tenants to the phone together.
+LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute. Pro costs $100 for 500 minutes, then $0.18. Billed annually, they cost $24 and $80 a month, and no plan has a setup fee. LobbyStack counts usage in seconds, and spam and calls under 10 seconds aren't billed. Starter answers 10 calls at once and Pro has no limit, which matters when a building-wide outage sends many tenants to the phone together.
 
 The receptionist speaks 70+ languages on OpenAI GPT-Live, including Spanish and Serbian. You write your emergency list in plain language, and it transfers matching calls to one number. If the transfer can't go through, it tells the caller, offers to take a message, and your team can get a "Live call transfer failed" alert. It books showings into Google Calendar, Cal.com or Calendly and, when the caller agrees, texts a confirmation and a 24-hour reminder to US and Canadian numbers. Every call gets a summary, transcript and recording in the dashboard, and messages trigger an email alert.
 
