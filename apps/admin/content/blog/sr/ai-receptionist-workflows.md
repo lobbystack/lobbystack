@@ -149,7 +149,7 @@ Ako Vaš AI recepcioner zavisi od lanca grana da bi odlučio šta da kaže, kada
 
 LobbyStack zamenjuje taj sloj. On upravlja ponašanjem tokom poziva uživo, stanjem poziva, rezultatima alata, kontekstom transkripta, razlogom predaje i konačnim ishodom.
 
-I dalje možete koristiti n8n, Zapier ili Make za automatizacije van poziva. Potpisani webhookovi iz LobbyStacka mogu da ih pokrenu posle poziva, pa oni ostaju van poziva uživo. AI recepcioner treba tokom poziva da odluči koji je sledeći odgovoran korak, a zatim da zabeleži jasan ishod kome osoblje može da veruje.
+I dalje možete koristiti n8n, Zapier ili Make za automatizacije van poziva. Potpisani webhookovi iz LobbyStacka mogu da ih pokrenu posle poziva, pa oni ostaju van poziva uživo. Naše [poređenje AI recepcionera u n8n](/sr/blog/n8n-ai-receptionist/) pokazuje kako da ih povežete. AI recepcioner treba tokom poziva da odluči koji je sledeći odgovoran korak, a zatim da zabeleži jasan ishod kome osoblje može da veruje.
 
 ## Gde se LobbyStack uklapa
 

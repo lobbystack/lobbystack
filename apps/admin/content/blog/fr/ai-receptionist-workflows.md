@@ -151,7 +151,7 @@ Si votre réceptionniste IA dépend d'une chaîne de branches pour décider quoi
 
 LobbyStack remplace cette couche. Il possède le comportement en direct, l'état de l'appel, les résultats d'outils, le contexte de transcription, la raison du transfert et le résultat final.
 
-Vous pouvez encore utiliser n8n, Zapier ou Make pour des automatisations hors appel. Les webhooks signés de LobbyStack peuvent les déclencher après l'appel, donc ces outils restent hors de l'appel en direct. Le réceptionniste IA doit pouvoir décider de la prochaine action responsable pendant l'appel, puis enregistrer un résultat clair auquel l'équipe peut se fier.
+Vous pouvez encore utiliser n8n, Zapier ou Make pour des automatisations hors appel. Les webhooks signés de LobbyStack peuvent les déclencher après l'appel, donc ces outils restent hors de l'appel en direct. Notre [comparatif de réceptionniste IA avec n8n](/fr/blog/n8n-ai-receptionist/) montre comment relier les deux. Le réceptionniste IA doit pouvoir décider de la prochaine action responsable pendant l'appel, puis enregistrer un résultat clair auquel l'équipe peut se fier.
 
 ## Où LobbyStack s'insère
 
