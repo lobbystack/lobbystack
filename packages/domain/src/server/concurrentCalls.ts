@@ -2,9 +2,12 @@ import { and, count, eq, gt, isNull, ne, sql } from "drizzle-orm";
 
 import { calls, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 import { billingErrorCodes, MAX_PHONE_CALL_MS, MAX_WEB_CALL_MAX_DURATION_MS, type BillingPlanSlug } from "@lobbystack/shared";
+import { getPostHogDistinctIdForBusinessSystem } from "@lobbystack/telemetry";
 
+import { postBusinessNotificationInTransaction } from "./businessNotifications";
 import type { DomainContext } from "./context";
 import { loadBusinessBilling } from "./entitlement";
+import { recordProductEventBestEffort } from "./productEvents";
 
 // A plan's limit on calls at once (billingPlanCatalog's concurrentCalls).
 // startCall checks it when it records a call, before the carrier or the
@@ -76,10 +79,36 @@ async function readConcurrentCallRefusalInTransaction(tx: DatabaseTransaction, i
 }
 
 /**
+ * Records a call the limit turned away: the voice.concurrent_limit_reached
+ * event, and a bell notification for the business's admins, at most one a
+ * day, that links to the plans. Never throws: the caller is waiting on the
+ * refusal.
+ */
+export async function recordConcurrentCallRefusal(context: DomainContext, input: ConcurrentCallRefusal & { businessId: string; channel: "voice" | "web_voice"; provider: string; now?: Date }): Promise<void> {
+  const now = input.now ?? new Date();
+  await recordProductEventBestEffort(context, {
+    name: "voice.concurrent_limit_reached",
+    businessId: input.businessId,
+    distinctId: getPostHogDistinctIdForBusinessSystem(input.businessId),
+    actorType: "worker",
+    properties: { channel: input.channel, provider: input.provider, plan: input.plan, limit: input.limit },
+  });
+  try {
+    await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
+      await postBusinessNotificationInTransaction(tx, { businessId: input.businessId, kind: "calls_at_limit", key: `calls_at_limit:${now.toISOString().slice(0, 10)}`, params: { limit: input.limit }, now });
+    });
+  } catch (error) {
+    console.error("[voice] couldn't post the calls-at-limit notification", error instanceof Error ? error.message : error);
+  }
+}
+
+/**
  * Whether a browser call may start, checked before it opens a session at
  * OpenAI, which bills even a call that never starts. Without the lock: the
- * call's record checks again under it.
+ * call's record checks again under it. Records a refusal.
  */
 export async function checkWebCallRoom(context: DomainContext, input: { businessId: string; provider: string }): Promise<ConcurrentCallRefusal | null> {
-  return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => await readConcurrentCallRefusalInTransaction(tx, input));
+  const refusal = await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => await readConcurrentCallRefusalInTransaction(tx, input));
+  if (refusal) await recordConcurrentCallRefusal(context, { businessId: input.businessId, channel: "web_voice", provider: input.provider, ...refusal });
+  return refusal;
 }

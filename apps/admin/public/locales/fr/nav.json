@@ -310,6 +310,10 @@
         "title": "Le renvoi d'appels fonctionne",
         "line": "Les appels au {{from}} arrivent maintenant à votre agent."
       },
+      "calls_at_limit": {
+        "title": "Un appelant n'a pas pu joindre votre agent",
+        "line": "Votre forfait prend {{limit}} appels à la fois. Changez de forfait pour en prendre plus."
+      },
       "invite_accepted": {
         "title": "{{email}} a rejoint votre équipe",
         "line": "Cette personne a accepté votre invitation."

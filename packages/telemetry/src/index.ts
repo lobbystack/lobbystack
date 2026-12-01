@@ -84,6 +84,7 @@ export const VOICE_EVENT_NAMES = [
   "voice.delegation_completed",
   "voice.call_latency_recorded",
   "voice.forwarding_detected",
+  "voice.concurrent_limit_reached",
 ] as const;
 
 export const SMS_EVENT_NAMES = [
@@ -452,6 +453,8 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   "voice.snapshot_loaded": ["businessId", "deploymentMode", "provider"],
   // The first call forwarded to a number. source: sip (Diversion or History-Info) or twilio (ForwardedFrom).
   "voice.forwarding_detected": ["businessId", "deploymentMode", "phoneNumberId", "source"],
+  // The plan's limit on calls at once turned a call away. limit: the plan's number of calls at once. Never the caller.
+  "voice.concurrent_limit_reached": ["businessId", "deploymentMode", "channel", "provider", "plan", "limit"],
   "voice.delegation_completed": [
     "businessId",
     "deploymentMode",

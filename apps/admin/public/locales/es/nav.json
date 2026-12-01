@@ -310,6 +310,10 @@
         "title": "El desvío de llamadas funciona",
         "line": "Las llamadas al {{from}} ahora llegan a su agente."
       },
+      "calls_at_limit": {
+        "title": "Alguien no pudo comunicarse con su agente",
+        "line": "Su plan atiende {{limit}} llamadas a la vez. Cambie de plan para atender más."
+      },
       "invite_accepted": {
         "title": "{{email}} se unió a su equipo",
         "line": "Aceptó su invitación."

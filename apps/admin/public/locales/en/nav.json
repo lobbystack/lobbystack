@@ -304,6 +304,10 @@
         "title": "Call forwarding works",
         "line": "Calls to {{from}} now reach your agent."
       },
+      "calls_at_limit": {
+        "title": "A caller couldn't reach your agent",
+        "line": "Your plan takes {{limit}} calls at once. Upgrade to take more."
+      },
       "invite_accepted": {
         "title": "{{email}} joined your team",
         "line": "They accepted your invite."

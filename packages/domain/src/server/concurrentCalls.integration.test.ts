@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { and, eq, inArray } from "drizzle-orm";
 import { afterAll, describe, expect, it, vi } from "vitest";
-import { billingAccounts, businesses, calls, contacts, createDatabaseClient } from "@lobbystack/db";
+import { billingAccounts, businesses, businessNotifications, calls, contacts, createDatabaseClient, productEvents } from "@lobbystack/db";
 
 import { CONCURRENT_CALL_STALE_MS, checkWebCallRoom } from "./concurrentCalls";
 import { blockLiveCaller, finishLiveCall, startLivePhoneCall, startLiveWebCall } from "./liveCalls";
@@ -147,5 +147,22 @@ describe.skipIf(!testUrl)("calls at once against PostgreSQL", () => {
   it("leaves calls that use no minutes, such as the host's prospect demos, unlimited", async () => {
     const businessId = await business({ plan: "free_cloud", open: 5 });
     await expect(browserCall(businessId, false)).resolves.toMatchObject({ callId: expect.any(String) });
+  });
+
+  it("records a refused call as voice.concurrent_limit_reached and tells the business's admins once a day", async () => {
+    const businessId = await business({ plan: "free_cloud", open: 5 });
+    await expect(ring(businessId, "+14165550138")).rejects.toMatchObject({ code: "concurrent_call_limit_reached" });
+    await expect(browserCall(businessId)).rejects.toMatchObject({ code: "concurrent_call_limit_reached" });
+    await expect(checkWebCallRoom(context, { businessId, provider: "openai_live" })).resolves.toEqual({ limit: 5, plan: "free_cloud" });
+    const events = await admin!.db.select({ properties: productEvents.properties }).from(productEvents).where(and(eq(productEvents.businessId, businessId), eq(productEvents.name, "voice.concurrent_limit_reached")));
+    expect(events.map((event) => event.properties)).toEqual(expect.arrayContaining([
+      expect.objectContaining({ channel: "voice", provider: "openai_live", plan: "free_cloud", limit: 5 }),
+      expect.objectContaining({ channel: "web_voice", provider: "openai_live", plan: "free_cloud", limit: 5 }),
+    ]));
+    expect(events).toHaveLength(3);
+    // No caller details.
+    expect(JSON.stringify(events)).not.toContain("4165550138");
+    const notes = await admin!.db.select({ kind: businessNotifications.kind, params: businessNotifications.params, href: businessNotifications.href }).from(businessNotifications).where(eq(businessNotifications.businessId, businessId));
+    expect(notes).toEqual([{ kind: "calls_at_limit", params: { limit: 5 }, href: null }]);
   });
 });

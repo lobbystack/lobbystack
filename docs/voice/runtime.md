@@ -115,7 +115,7 @@ The route skips a forward to the dialled number itself, and to the line in Twili
 
 Free takes 5 calls at once and Starter 10, phone and browser calls together, and Pro, Enterprise, self-hosted servers and partners' businesses have no limit (`concurrentCalls` in `billingPlanCatalog`). The admin checks the limit in the transaction that records the call. That transaction first takes a per-business advisory lock, so two calls racing for the last slot queue on it, and the second counts the first once the first commits.
 
-A call counts while it has no `ended_at`, except a blocked caller's. A call still open 35 minutes after it started counts no more: the worker ends every call by 30 minutes, so its end was lost to a crash or a webhook that never arrived. A refused call leaves no record.
+A call counts while it has no `ended_at`, except a blocked caller's. A call still open 35 minutes after it started counts no more: the worker ends every call by 30 minutes, so its end was lost to a crash or a webhook that never arrived. A refused call leaves no record. It fires `voice.concurrent_limit_reached` and posts a bell notification for the business's admins, at most one a day.
 
 Twilio fails over to the next origination URI, and then to the disaster recovery URL, on any final error except 2xx, 400, 404, 405, 410, 416, 482, 484, 486, and 6xx ([Twilio](https://www.twilio.com/docs/sip-trunking)). That's why the limit uses 503 and not 486. The other 503 rejections, a missing snapshot or a failed setup, reach the same forward. The function takes only a business and a number, so a white-label partner's businesses can reuse it.
 

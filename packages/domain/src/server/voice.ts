@@ -17,7 +17,7 @@ import { recordCallOutcomeInTransaction, resolveCallOutcome } from "./callOutcom
 import { buildCallEvents } from "./callEvents";
 import { recordingListState, recordingState, type RecordingState } from "./recordingState";
 import { recordFirstRealCallInTransaction } from "./firstRealConversation";
-import { concurrentCallLimitError, concurrentCallRefusalInTransaction, lockConcurrentCallsInTransaction } from "./concurrentCalls";
+import { concurrentCallLimitError, concurrentCallRefusalInTransaction, isConcurrentCallLimitError, lockConcurrentCallsInTransaction, recordConcurrentCallRefusal } from "./concurrentCalls";
 import { recordProductEventBestEffort } from "./productEvents";
 import { emitWebhookEventInTransaction } from "./publicApi/webhooks";
 
@@ -212,7 +212,14 @@ export async function startCall(
     });
     return { callId, conversationId, contactId, ...(agentId ? { agentId } : {}), duplicate: false, blocked, ...(webCallMaxDurationMs !== undefined ? { webCallMaxDurationMs } : {}), ...(reservedSeconds !== undefined ? { reservedSeconds } : {}) };
   };
-  const result = await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, startCallInTransaction);
+  let result: Awaited<ReturnType<typeof startCallInTransaction>>;
+  try {
+    result = await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, startCallInTransaction);
+  } catch (error) {
+    // The refused call left no record, so the refusal is recorded on its own.
+    if (isConcurrentCallLimitError(error)) await recordConcurrentCallRefusal(context, { businessId: input.businessId, channel: voiceChannelForTransport(input.transport), provider: input.provider, limit: error.limit, plan: error.plan });
+    throw error;
+  }
   if (!result.duplicate) {
     await recordVoiceLifecycleEvent(context, {
       name: "voice.call_started",

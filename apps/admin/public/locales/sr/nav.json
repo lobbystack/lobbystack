@@ -310,6 +310,10 @@
         "title": "Preusmeravanje poziva radi",
         "line": "Pozivi na {{from}} sada stižu do agenta."
       },
+      "calls_at_limit": {
+        "title": "Pozivalac nije dobio agenta",
+        "line": "Vaš paket prima {{limit}} poziva istovremeno. Pređite na veći paket za više."
+      },
       "invite_accepted": {
         "title": "{{email}} je sada u Vašem timu",
         "line": "Vaša pozivnica je prihvaćena."
