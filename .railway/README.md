@@ -44,6 +44,8 @@ The template's `migrate`, `admin` and `worker` services run `ghcr.io/lobbystack/
 
 An existing deployment updates when its owner redeploys. The template also turns on Railway's image auto-updates for those three services (**Settings > Source > Configure Auto Updates**). Each service then redeploys between 02:00 and 06:00 UTC once Railway sees `latest` move. Railway caches its registry checks for up to a few hours, so an update can wait until the next night.
 
+Railway updates the three services in no fixed order. A new `admin` or `worker` reports not ready until `migrate` has applied its image's migrations, so Railway keeps the previous deployment serving until then. A deployment still waiting after 300 seconds (`healthcheckTimeout`) fails, the previous one keeps serving, and the next image retries. [Deploy LobbyStack on Railway](../docs/deployment/railway.md#self-hosting-template-images) explains why the template doesn't raise it.
+
 Deployments made before 2026-12-01 run `morencyr/lobbystack-*` images from Docker Hub, which no longer get updates. To switch one, open `migrate`, `admin` and `worker` in turn, go to **Settings > Source**, and change the source image to the matching `ghcr.io/lobbystack/lobbystack-*:latest` image. Turn on auto-updates in the same section, then deploy the staged changes.
 
 Update the template when you add or remove a service or a variable in `railway.ts`. Mark a user-supplied value as optional unless every deployment needs it. Generate secrets in the template with `${{secret(64)}}`.

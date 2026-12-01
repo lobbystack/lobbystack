@@ -143,7 +143,7 @@ The release prints the image each Dokploy application points at, then the error.
 | Migrator deploy | The migrator may run the new image. The worker and admin haven't changed. | Read the printed deployment log. |
 | `migrate` schedule | The migrator runs the new image. The worker and admin haven't changed. | Read the printed log, fix the migration in a new commit, and release that. The full log is on the migrator's **Schedules** tab. |
 | Worker or admin deploy | Docker Swarm rolls a service back when its new container fails, but Dokploy still lists the new tag. | Read the service's logs, then release a fix or roll back so Dokploy matches what runs. |
-| Health check | The new admin runs but `/api/health/ready` doesn't answer 200. | The response names the failing check: `database`, `redis` or `storage`. |
+| Health check | The new admin runs but `/api/health/ready` doesn't answer 200. | The response names the failing check: `database`, `schema`, `redis` or `storage`. A `schema` of `behind` means the database lacks a migration the new admin ships, and `missingMigrations` says how many: run the `migrate` schedule again. |
 
 To retry after a failure, retry the CI job or run the same command again. The release skips the build, deploys each service again and reruns the migrations, which apply nothing new. The worker drains its calls as in any release.
 
