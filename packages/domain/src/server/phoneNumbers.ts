@@ -173,8 +173,9 @@ export type NumberEligibility = { market: BusinessNumberMarket; trial: { verifie
  * identify the caller or already started a trial this month, and its number
  * is in the country the request comes from when the deployment trusts one. A
  * request from a sanctioned country gets no number at all. The API has no
- * human network, so its trials keep requiring a verified mobile. Throws the
- * claim refusals the dashboard shows. The API runs in a worker transaction and
+ * person's network, browser or device, so it offers no trial: a free
+ * business's key gets the paid-plan refusal. Throws the claim refusals the
+ * dashboard shows. The API runs in a worker transaction and
  * skips the onboarding stage order.
  */
 export async function numberEligibilityInTransaction(tx: DatabaseTransaction, input: { businessId: string; purpose: NumberClaimPurpose; selection?: Partial<NumberSelection> | undefined; ipHash?: string | null | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined; partnerMember?: boolean | undefined } & ({ userId: string; via: "dashboard" | "api" } | { userId: null; via: "api" })): Promise<NumberEligibility> {
@@ -262,8 +263,9 @@ export async function numberEligibilityInTransaction(tx: DatabaseTransaction, in
     if (entitlement.poolPartnerId) throw refused("partner_numbers_unavailable");
     // Without a paid plan, a number is a free trial during onboarding.
     if (purpose !== "onboarding") throw refused("dedicated_number_requires_paid_plan");
-    // A trial belongs to a person with a verified, non-disposable email.
-    if (input.userId === null) throw refused("phone_verification_required");
+    // Only the dashboard offers it, since only the dashboard has the person's
+    // network, browser and device to check. An API key buys numbers on a paid plan.
+    if (input.via === "api") throw refused("dedicated_number_requires_paid_plan");
     const trialEmail = await trialEmailInTransaction(tx, input.userId);
     if (!trialEmail?.emailVerified) throw refused("email_verification_required");
     if (isDisposableTrialEmail(trialEmail.email)) throw refused("trial_not_available");
@@ -278,17 +280,11 @@ export async function numberEligibilityInTransaction(tx: DatabaseTransaction, in
       if (lockedCountry && lockedCountry !== verified.countryCode) throw refused("trial_country_mismatch");
       trial = { verifiedPhone: verified.phone };
     } else {
-      // A trial without a mobile belongs to a person, so a key with no account
-      // behind it never gets one.
-      if (input.userId === null) throw refused("phone_verification_required");
-      // The API has no network to check, so it keeps asking for a mobile. The
-      // dashboard checks the request's own network and country, and a direct
-      // owner has no phone step, so a network that can't start a trial gets
-      // the plans.
-      if (input.via === "api") throw refused("phone_verification_required");
-      // Someone in a country without trial numbers gets the plans, as
-      // onboardingNumberTrialOutlookInTransaction says before the search. In
-      // a trial country, the search above is already locked to it.
+      // The dashboard checks the request's own network and country, and a
+      // direct owner has no phone step, so a network that can't start a trial
+      // gets the plans. Someone in a country without trial numbers gets the
+      // plans, as onboardingNumberTrialOutlookInTransaction says before the
+      // search.
       const countryRefusal = hostTrialCountryRefusal({ ipCountry, verifiedCountry: null, trialCountries: trialCountryList });
       if (countryRefusal) throw refused(countryRefusal);
       const networkRefusal = await directTrialNetworkRefusalInTransaction(tx, { userId: input.userId, businessId: input.businessId, ipHash: input.ipHash, ipCountry: input.ipCountry, browserTimezone: input.browserTimezone, deviceHash: input.deviceHash });
