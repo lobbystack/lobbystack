@@ -560,7 +560,9 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   "prospect_demo.claim_succeeded": ["deploymentMode", "prospectDemoId"],
   "prospect_demo.claim_failed": ["deploymentMode", "prospectDemoId"],
   "knowledge.document_indexed": ["businessId", "deploymentMode"],
-  "knowledge.search_executed": ["businessId", "deploymentMode"],
+  // mode: hybrid, or keyword when the embedding side failed (fallbackUsed). outcome: found, empty or unavailable. keywordFailure and
+  // semanticFailure, when a side failed, name the reason, such as statement_timeout or embedding_timeout. Never the question's text.
+  "knowledge.search_executed": ["businessId", "deploymentMode", "mode", "outcome", "resultCount", "durationMs", "fallbackUsed"],
   // The business profile AI wrote: its length in characters and tokens, and how many sources it read.
   "knowledge.profile_generated": ["businessId", "deploymentMode", "characters", "tokens", "sourceCount"],
   // A weekly read of a website: pages it checked, left as they were by which signal, sent to the crawling provider, removed, and left for another day.

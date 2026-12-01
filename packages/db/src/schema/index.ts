@@ -49,6 +49,13 @@ const bytea = customType<{ data: Buffer; driverData: Buffer }>({
   },
 });
 
+// PostgreSQL's text form of a tsvector. Only the database writes one (migration 0227's trigger).
+const tsvector = customType<{ data: string; driverData: string }>({
+  dataType() {
+    return "tsvector";
+  },
+});
+
 export const users = pgTable(
   "users",
   {
@@ -1262,6 +1269,8 @@ export const knowledgeChunks = pgTable(
     embeddingStatus: varchar("embedding_status", { length: 16 }).default("pending").notNull(),
     embeddingError: text("embedding_error"),
     tokenCount: integer("token_count"),
+    // The content's words for keyword search, kept by a trigger (migration 0227). Null only on a row written before it and not yet filled.
+    searchVector: tsvector("search_vector"),
     ...timestamps,
   },
   (table) => [uniqueIndex("knowledge_chunks_document_sequence_unique").on(table.documentId, table.sequence), index("knowledge_chunks_business_embedding_fingerprint_idx").on(table.businessId, table.embeddingFingerprint), index("knowledge_chunks_reembed_pending_idx").on(table.businessId).where(sql`${table.embedding} is null or ${table.embeddingStatus} in ('pending', 'failed')`), index("knowledge_chunks_keyword_idx").using("gin", sql`to_tsvector('simple', ${table.content})`)],
