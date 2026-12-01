@@ -737,10 +737,10 @@ LobbyStack has Free, Starter, Pro, and Enterprise options. Plans scale by usage 
 
 | Plan | Price | Included usage |
 | --- | ---: | --- |
-| Free | $0/month | 30 voice minutes, a phone number free for 14 days, 1 MB knowledge base |
-| Starter | $30/month or $288/year | 150 voice minutes, 20 transfer attempts, 50 SMS notification segments, 5 MB knowledge base |
-| Pro | $100/month or $960/year | 500 voice minutes, 100 transfer attempts, 200 SMS notification segments, 20 MB knowledge base |
-| Enterprise | Custom | Custom volume and multiple numbers |
+| Free | $0/month | 30 voice minutes, a phone number free for 14 days, 1 MB knowledge base, 5 calls at once |
+| Starter | $30/month or $288/year | 150 voice minutes, 20 transfer attempts, 50 SMS notification segments, 5 MB knowledge base, 10 calls at once |
+| Pro | $100/month or $960/year | 500 voice minutes, 100 transfer attempts, 200 SMS notification segments, 20 MB knowledge base, no limit on calls at once |
+| Enterprise | Custom | Custom volume and multiple numbers, no limit on calls at once |
 
 ## Self-Hosted Plans
 
