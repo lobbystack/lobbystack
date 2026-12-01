@@ -47,7 +47,7 @@ const copy = {
     tryFree: "Try LobbyStack free",
     estimateNote: "These are estimates. Actual results may vary.",
     tradeLabels: {
-      Custom: "Custom",
+      Custom: "Other trade",
       "General Contractor": "General Contractor",
       HVAC: "HVAC",
       Plumbing: "Plumbing",
@@ -75,7 +75,7 @@ const copy = {
     estimateNote:
       "Ce sont des estimations. Les résultats réels peuvent varier.",
     tradeLabels: {
-      Custom: "Personnalisé",
+      Custom: "Autre métier",
       "General Contractor": "Entrepreneur général",
       HVAC: "CVC",
       Plumbing: "Plomberie",
@@ -102,7 +102,7 @@ const copy = {
     tryFree: "Pruebe LobbyStack gratis",
     estimateNote: "Son estimaciones. Los resultados reales pueden variar.",
     tradeLabels: {
-      Custom: "Personalizado",
+      Custom: "Otro oficio",
       "General Contractor": "Contratista general",
       HVAC: "Climatización",
       Plumbing: "Plomería",
@@ -129,7 +129,7 @@ const copy = {
     tryFree: "Isprobajte LobbyStack besplatno",
     estimateNote: "Ovo su procene. Stvarni rezultati mogu da se razlikuju.",
     tradeLabels: {
-      Custom: "Prilagođeno",
+      Custom: "Druga delatnost",
       "General Contractor": "Generalni izvođač radova",
       HVAC: "Grejanje i klimatizacija",
       Plumbing: "Vodoinstalaterski radovi",
@@ -174,6 +174,10 @@ function getSliderValue(value: number | readonly number[]) {
 
 export function MissedCallCalculator({ locale = "en" }: { locale?: Locale }) {
   const t = copy[locale]
+  const tradeItems = (Object.keys(TRADES) as Array<keyof typeof TRADES>).map((key) => ({
+    value: key,
+    label: t.tradeLabels[key],
+  }))
   const [trade, setTrade] = useState<keyof typeof TRADES>("Custom")
   const [calls, setCalls] = useState(TRADES["Custom"].calls)
   const [jobValue, setJobValue] = useState(TRADES["Custom"].jobValue)
@@ -225,15 +229,16 @@ export function MissedCallCalculator({ locale = "en" }: { locale?: Locale }) {
             <label id="trade-label" className="mb-2 block text-sm font-medium">
               {t.trade}
             </label>
-            <Select value={trade} onValueChange={handleTradeChange}>
+            {/* items lets the trigger show the translated label, not the key. */}
+            <Select items={tradeItems} value={trade} onValueChange={handleTradeChange}>
               <SelectTrigger className="w-full" aria-labelledby="trade-label">
                 <SelectValue placeholder={t.selectTrade} />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
-                  {Object.keys(TRADES).map((t) => (
-                    <SelectItem key={t} value={t}>
-                      {copy[locale].tradeLabels[t as keyof typeof TRADES]}
+                  {tradeItems.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
                     </SelectItem>
                   ))}
                 </SelectGroup>

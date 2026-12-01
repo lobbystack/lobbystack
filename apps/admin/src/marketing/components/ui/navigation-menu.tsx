@@ -104,7 +104,8 @@ function NavigationMenuPositioner({
   sideOffset = 8,
   align = "start",
   alignOffset = 0,
-  collisionPadding = 16,
+  // The page's narrowest side margin (px-6), so a shifted panel stops at it.
+  collisionPadding = 24,
   collisionAvoidance = { side: "none" },
   ...props
 }: NavigationMenuPrimitive.Positioner.Props) {
