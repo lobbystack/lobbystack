@@ -767,6 +767,24 @@ export const numberTrials = pgTable("number_trials", {
   index("number_trials_claim_idx").on(table.claimId),
 ]);
 
+// What each trial leaves after its workspace or account is deleted, so the once-per rules keep holding (migration 0230). Only definer functions read it.
+export const numberTrialMarks = pgTable("number_trial_marks", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  trialId: uuid("trial_id").unique().references(() => numberTrials.id, { onDelete: "set null" }),
+  userHash: text("user_hash").notNull(),
+  phoneHash: text("phone_hash"),
+  ipHash: text("ip_hash"),
+  deviceHash: text("device_hash"),
+  failed: boolean("failed").default(false).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  index("number_trial_marks_user_idx").on(table.userHash),
+  index("number_trial_marks_phone_idx").on(table.phoneHash),
+  index("number_trial_marks_ip_created_idx").on(table.ipHash, table.createdAt),
+  index("number_trial_marks_device_created_idx").on(table.deviceHash, table.createdAt),
+  index("number_trial_marks_created_idx").on(table.createdAt),
+]);
+
 export const numberWaitlist = pgTable("number_waitlist", {
   id: uuid("id").defaultRandom().primaryKey(),
   businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),

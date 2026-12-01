@@ -544,9 +544,29 @@ export async function directTrialNetworkRefusalInTransaction(tx: DatabaseTransac
   if (trialNeedsPhoneVerification(input)) return "trial_not_available";
   const limited = await tx.execute(sql`SELECT app.number_trial_ip_used(${input.businessId}::uuid, ${input.userId}::uuid, ${input.ipHash}) AS used`);
   if ((limited.rows[0] as { used?: boolean } | undefined)?.used) return "trial_ip_limited";
-  if (!input.deviceHash) return null;
+  return await trialDeviceUsedInTransaction(tx, input) ? "trial_device_limited" : null;
+}
+
+/**
+ * Whether the dashboard's device cookie started a trial in the last 30 days,
+ * in any workspace, including one deleted since. False without a cookie.
+ */
+export async function trialDeviceUsedInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string; deviceHash?: string | null | undefined }): Promise<boolean> {
+  if (!input.deviceHash) return false;
   const device = await tx.execute(sql`SELECT app.number_trial_device_used(${input.businessId}::uuid, ${input.userId}::uuid, ${input.deviceHash}) AS used`);
-  return (device.rows[0] as { used?: boolean } | undefined)?.used ? "trial_device_limited" : null;
+  return Boolean((device.rows[0] as { used?: boolean } | undefined)?.used);
+}
+
+/**
+ * The worker's hourly sweep of the trial marks that outlive deleted
+ * workspaces and accounts: network and device hashes go after 31 days, and a
+ * mark 12 months after its trial started. Returns how many marks it deleted.
+ */
+export async function pruneNumberTrialMarks(context: DomainContext, input: { now?: Date } = {}): Promise<{ deleted: number }> {
+  return await withBusinessTransaction(context.db, { actorType: "worker" }, async (tx) => {
+    const [row] = (await tx.execute<{ deleted: number }>(sql`select app.prune_number_trial_marks(${(input.now ?? new Date()).toISOString()}::timestamptz) as deleted`)).rows;
+    return { deleted: Number(row?.deleted ?? 0) };
+  });
 }
 
 /**
@@ -590,7 +610,9 @@ export async function onboardingNumberTrialOutlookInTransaction(tx: DatabaseTran
   const verified = await verifiedPhone(tx, input);
   if (verified) {
     const refusal = hostTrialCountryRefusal({ ipCountry: input.ipCountry, verifiedCountry: verified.countryCode, trialCountries: countries });
-    return { verificationNeeded: false, refusal: refusal ?? (numberCountry !== null && numberCountry !== verified.countryCode ? "trial_country_mismatch" : null) };
+    if (refusal || (numberCountry !== null && numberCountry !== verified.countryCode)) return { verificationNeeded: false, refusal: refusal ?? "trial_country_mismatch" };
+    // The same once-per-account and per-phone rule the claim applies.
+    return { verificationNeeded: false, refusal: await numberTrialUsedInTransaction(tx, input) ? "trial_already_used" : null };
   }
   // The same once-per-workspace, per-user and per-phone rule the claim applies.
   if (await numberTrialUsedInTransaction(tx, input)) return { verificationNeeded: false, refusal: "trial_already_used" };
