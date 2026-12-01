@@ -148,6 +148,7 @@
       "businessNotFound": "Nous ne trouvons pas cet espace de travail. Passez à un espace actif et réessayez.",
       "rateLimited": "Trop d'appels test. Attendez un moment et réessayez.",
       "voiceLimitReached": "Cet espace de travail a utilisé ses minutes vocales de ce mois-ci.",
+      "callsAtLimit": "Tous les appels simultanés de votre forfait sont en cours. Réessayez quand l'un d'eux se termine.",
       "unavailable": "Votre agent ne peut pas prendre d'appels pour le moment.",
       "generic": "Impossible de lancer l'appel. Réessayez."
     }

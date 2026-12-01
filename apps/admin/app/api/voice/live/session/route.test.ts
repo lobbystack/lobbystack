@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   access: vi.fn(),
   rateLimit: vi.fn(),
   allowance: vi.fn(),
+  room: vi.fn(),
   snapshot: vi.fn(),
   startLiveWebCall: vi.fn(),
   finishLiveCall: vi.fn(),
@@ -20,6 +21,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@lobbystack/domain", async (original) => ({
   ...(await original<typeof import("@lobbystack/domain")>()),
   businessHasPhoneNumber: (snapshot: { contactChannels: { phoneNumber?: string } }) => Boolean(snapshot.contactChannels.phoneNumber),
+  checkWebCallRoom: mocks.room,
   finishLiveCall: mocks.finishLiveCall,
   getBusinessSnapshotForAgent: mocks.snapshot,
   getWebVoiceBillingAllowance: mocks.allowance,
@@ -49,6 +51,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.rateLimit.mockResolvedValue({ allowed: true });
   mocks.allowance.mockResolvedValue({ allowed: true });
+  mocks.room.mockResolvedValue(null);
   mocks.snapshot.mockResolvedValue(snapshot);
   mocks.create.mockResolvedValue({ session: { id: "live_1" }, transport: { sdp: "answer" } });
   mocks.startLiveWebCall.mockResolvedValue({ callId: "call_1", maxDurationMs: 120_000 });
@@ -92,12 +95,40 @@ describe("POST /api/voice/live/session", () => {
     expect(mocks.create).not.toHaveBeenCalled();
   });
 
+  it("stops before creating a session when the plan's calls at once are all in use", async () => {
+    mocks.access.mockResolvedValue({ businessId: "biz_1", origin: "https://client.example", widgetId: "lobbystack-widget", dashboardTestCall: false, billable: true });
+    mocks.room.mockResolvedValue({ limit: 5, plan: "free_cloud" });
+    const response = await start("lobbystack-widget");
+    expect(response.status).toBe(429);
+    expect(await response.json()).toMatchObject({ code: "concurrent_call_limit_reached" });
+    expect(mocks.room).toHaveBeenCalledWith(expect.anything(), { businessId: "biz_1", provider: "openai_live" });
+    expect(mocks.create).not.toHaveBeenCalled();
+  });
+
+  it("closes the session when another call took the last slot while it opened", async () => {
+    mocks.access.mockResolvedValue({ businessId: "biz_1", origin: "https://admin.lobbystack.test", widgetId: "lobbystack-dashboard-test-call", dashboardTestCall: true, billable: true });
+    mocks.startLiveWebCall.mockRejectedValue(Object.assign(new Error("concurrent_call_limit_reached"), { status: 429, code: "concurrent_call_limit_reached" }));
+    const response = await start("lobbystack-dashboard-test-call");
+    expect(response.status).toBe(429);
+    expect(await response.json()).toMatchObject({ code: "concurrent_call_limit_reached" });
+    expect(mocks.hangup).toHaveBeenCalledWith("live_1");
+    // The refused call left no record to finish.
+    expect(mocks.finishLiveCall).not.toHaveBeenCalled();
+  });
+
+  it("doesn't limit calls that use no minutes", async () => {
+    mocks.access.mockResolvedValue({ businessId: "biz_1", origin: "https://admin.lobbystack.test", widgetId: "lobbystack-prospect-demo", prospectDemoId: "demo_1", dashboardTestCall: false, billable: false });
+    expect((await start("lobbystack-prospect-demo", { businessSlug: "acme", prospectDemoToken: "secret" })).status).toBe(201);
+    expect(mocks.room).not.toHaveBeenCalled();
+  });
+
   it("keeps rate-limited callers away from the database", async () => {
     mocks.access.mockResolvedValue({ businessId: "biz_1", origin: "https://client.example", widgetId: "lobbystack-widget", dashboardTestCall: false, billable: true });
     mocks.rateLimit.mockResolvedValue({ allowed: false, status: 429, code: "web_voice_rate_limited" });
     const response = await start("lobbystack-widget");
     expect(response.status).toBe(429);
     expect(mocks.allowance).not.toHaveBeenCalled();
+    expect(mocks.room).not.toHaveBeenCalled();
     expect(mocks.snapshot).not.toHaveBeenCalled();
     expect(mocks.create).not.toHaveBeenCalled();
   });

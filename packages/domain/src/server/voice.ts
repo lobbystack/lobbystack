@@ -17,6 +17,7 @@ import { recordCallOutcomeInTransaction, resolveCallOutcome } from "./callOutcom
 import { buildCallEvents } from "./callEvents";
 import { recordingListState, recordingState, type RecordingState } from "./recordingState";
 import { recordFirstRealCallInTransaction } from "./firstRealConversation";
+import { concurrentCallLimitError, concurrentCallRefusalInTransaction, lockConcurrentCallsInTransaction } from "./concurrentCalls";
 import { recordProductEventBestEffort } from "./productEvents";
 import { emitWebhookEventInTransaction } from "./publicApi/webhooks";
 
@@ -111,7 +112,11 @@ export async function startCall(
     agentId?: string;
   },
 ): Promise<{ callId: string; conversationId: string; contactId: string; agentId?: string; duplicate: boolean; blocked: boolean; webCallMaxDurationMs?: number; reservedSeconds?: number }> {
-  const result = await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
+  const startCallInTransaction = async (tx: DatabaseTransaction) => {
+    // First, so calls arriving together for a business on a limited plan queue
+    // here, and a retried delivery waits for its first one before it looks.
+    // Calls that use no minutes, such as the host's prospect demos, aren't limited.
+    const callLimit = input.billable !== false ? await lockConcurrentCallsInTransaction(tx, { businessId: input.businessId }) : null;
     const existing = await tx.select({ id: calls.id, conversationId: calls.conversationId, contactId: calls.contactId, agentId: calls.agentId, webCallMaxDurationMs: calls.webCallMaxDurationMs }).from(calls).where(and(eq(calls.provider, input.provider), eq(calls.providerCallId, input.providerCallId))).limit(1);
     if (existing[0]?.conversationId && existing[0]?.contactId) {
       const contact = (await tx.select({ operatorBlockedAt: contacts.operatorBlockedAt }).from(contacts).where(and(eq(contacts.id, existing[0].contactId), eq(contacts.businessId, input.businessId))).limit(1))[0];
@@ -126,6 +131,11 @@ export async function startCall(
       throw new Error("Call contact could not be created.");
     }
     const blocked = Boolean(caller?.blocked);
+    // A blocked caller is hung up on, never forwarded, so the limit leaves it alone.
+    if (callLimit && !blocked && !existing[0]) {
+      const refusal = await concurrentCallRefusalInTransaction(tx, { businessId: input.businessId, limit: callLimit });
+      if (refusal) throw concurrentCallLimitError(refusal);
+    }
     // Read in this insert rather than beside it, so the caller's ringing gets no extra round trip, and a moved number answers as its new agent on the next call.
     const conversation = existing[0]?.conversationId
       ? { id: existing[0].conversationId, agentId: existing[0].agentId }
@@ -201,7 +211,8 @@ export async function startCall(
       payload: { type: "call.started", entityId: callId, revision: 0 },
     });
     return { callId, conversationId, contactId, ...(agentId ? { agentId } : {}), duplicate: false, blocked, ...(webCallMaxDurationMs !== undefined ? { webCallMaxDurationMs } : {}), ...(reservedSeconds !== undefined ? { reservedSeconds } : {}) };
-  });
+  };
+  const result = await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, startCallInTransaction);
   if (!result.duplicate) {
     await recordVoiceLifecycleEvent(context, {
       name: "voice.call_started",

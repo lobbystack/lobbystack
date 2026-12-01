@@ -228,6 +228,8 @@ export type BillingTransactionKind = (typeof billingTransactionKinds)[number];
 
 export const billingErrorCodes = {
   voiceLimitReached: "voice_limit_reached",
+  /** The business's plan takes no more calls at once. */
+  concurrentCallLimitReached: "concurrent_call_limit_reached",
   alertSmsLimitReached: "alert_sms_limit_reached",
   outboundCallAttemptLimitReached: "outbound_call_attempt_limit_reached",
   aiSmsNotEnabled: "ai_sms_not_enabled",

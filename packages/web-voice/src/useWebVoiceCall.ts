@@ -38,6 +38,7 @@ export type WebVoiceErrorKey =
   | "businessNotFound"
   | "rateLimited"
   | "voiceLimitReached"
+  | "callsAtLimit"
   | "unavailable"
   | "generic";
 
@@ -75,6 +76,9 @@ export function getWebVoiceErrorKey(error: unknown): WebVoiceErrorKey {
     }
     if (error.message === "voice_limit_reached") {
       return "voiceLimitReached";
+    }
+    if (error.message === "concurrent_call_limit_reached") {
+      return "callsAtLimit";
     }
     if (error.message === "voice_unavailable" || error.message === "The AI receptionist is unavailable right now.") {
       return "unavailable";
