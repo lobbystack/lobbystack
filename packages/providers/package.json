@@ -22,12 +22,12 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@ai-sdk/openai-compatible": "^3.0.94",
+    "@ai-sdk/openai-compatible": "^3.0.96",
     "@aws-sdk/client-s3": "^3.1178.0",
     "@aws-sdk/s3-request-presigner": "^3.1178.0",
     "@lobbystack/shared": "workspace:*",
     "@lobbystack/telemetry": "workspace:*",
-    "ai": "^7.0.179",
+    "ai": "^7.0.184",
     "libphonenumber-js": "^1.13.17",
     "luxon": "^3.7.2",
     "nodemailer": "^10.3.1",
