@@ -120,7 +120,7 @@ L'[AI Receptionist](https://smith.ai/pricing/ai-receptionist) de Smith.ai propos
 
 ### LobbyStack (le nôtre) : le meilleur pour les entreprises sur Google Calendar, Cal.com ou Calendly au budget serré
 
-Le forfait Starter de LobbyStack coûte 30 $ par mois pour 150 minutes, puis 0,20 $ la minute. Pro coûte 100 $ pour 500 minutes, puis 0,18 $. En facturation annuelle, ils reviennent à 24 $ et 80 $ par mois, et aucun forfait n'a de frais de mise en service. LobbyStack compte l'utilisation à la seconde et ne facture ni le spam ni les appels de moins de 10 secondes. Les forfaits ne limitent pas le nombre d'appels auxquels il répond en même temps.
+Le forfait Starter de LobbyStack coûte 30 $ par mois pour 150 minutes, puis 0,20 $ la minute. Pro coûte 100 $ pour 500 minutes, puis 0,18 $. En facturation annuelle, ils reviennent à 24 $ et 80 $ par mois, et aucun forfait n'a de frais de mise en service. LobbyStack compte l'utilisation à la seconde et ne facture ni le spam ni les appels de moins de 10 secondes. Starter répond à 10 appels en même temps, et Pro n'a pas de limite.
 
 Vous obtenez un numéro aux États-Unis, au Canada, au Royaume-Uni, en Australie ou en Nouvelle-Zélande, et vous pouvez y renvoyer votre numéro professionnel actuel. Il répond à tous les appels, ou seulement aux appels en débordement ou hors horaires. Il réserve les rendez-vous de devis dans Google Calendar, Cal.com ou Calendly et, si l'appelant accepte, envoie par SMS une confirmation et un rappel 24 heures avant aux numéros américains et canadiens. Le résumé, la transcription et l'enregistrement de chaque appel arrivent dans le tableau de bord, et vous recevez un e-mail quand il prend un message, avec des alertes SMS en option. LobbyStack parle plus de 70 langues avec GPT-Live d'OpenAI, dont l'espagnol. Le code est open source sous licence MIT, et vous pouvez l'héberger vous-même.
 
@@ -195,7 +195,7 @@ Tous les services de ce comparatif répondent la nuit et le week-end, et aucun d
 
 Une tempête touche tous les artisans d'une région en même temps, et les autres clients d'un service humain dans votre zone peuvent appeler au moment précis où vous en avez besoin. Demandez à chacun comment il renforce ses équipes dans ce cas. La page construction de PATLive mentionne les pics d'appels liés à la météo et la gestion du débordement. La page d'accueil de Sameday montre une équipe qui demande à son agent de replanifier chaque intervention annulée pendant une tempête.
 
-Les forfaits LobbyStack ne limitent pas le nombre d'appels auxquels il répond en même temps, et les nouveaux appels ne reçoivent une tonalité occupée que si vous fixez un plafond de dépassement et l'atteignez. Chiffrez votre mois de tempête avec le tableau des coûts avant le début de la saison.
+LobbyStack Starter répond à 10 appels en même temps, et Pro n'a pas de limite. Si vous fixez un plafond de dépassement et l'atteignez, les nouveaux appels reçoivent une tonalité occupée. Chiffrez votre mois de tempête avec le tableau des coûts avant le début de la saison.
 
 ## Un télésecrétariat est-il rentable pour un artisan ?
 

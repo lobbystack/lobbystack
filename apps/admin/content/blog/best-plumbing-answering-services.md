@@ -135,7 +135,7 @@ Rosie's $49 plan books only by texted link and has no transfers. The $149 plan a
 
 ### LobbyStack (ours): best for shops on Google Calendar, Cal.com or Calendly with callers in many languages
 
-LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute. Pro costs $100 for 500 minutes, then $0.18. Billed annually, they cost $24 and $80 a month, and no plan has a setup fee. LobbyStack counts usage in seconds and doesn't bill spam or calls under 10 seconds. Plans don't limit how many calls it answers at once, and simultaneous calls share the same minutes.
+LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute. Pro costs $100 for 500 minutes, then $0.18. Billed annually, they cost $24 and $80 a month, and no plan has a setup fee. LobbyStack counts usage in seconds and doesn't bill spam or calls under 10 seconds. Starter answers up to 10 calls at once, Pro has no limit, and simultaneous calls share the same minutes.
 
 The receptionist speaks 70+ languages on OpenAI GPT-Live, including Spanish and Serbian. You tell it which calls count as urgent, such as water that won't stop or sewage coming up a drain, and it transfers them to one number. If the transfer doesn't go through, it tells the caller, offers to take a message, and your team can get a "Live call transfer failed" alert. It books into Google Calendar, Cal.com or Calendly and, when the caller agrees, texts a confirmation and a 24-hour reminder to US and Canadian numbers. Every call leaves a summary, transcript and recording in the dashboard, and you get an email when it takes a message.
 

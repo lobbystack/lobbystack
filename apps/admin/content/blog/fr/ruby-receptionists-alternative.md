@@ -156,7 +156,7 @@ LobbyStack coûte moins cher à chaque volume que nous avons chiffré, et ses mi
 
 - **Réservation pendant l'appel.** Avec Google Agenda, Cal.com ou Calendly connecté et vos horaires d'ouverture définis, LobbyStack réserve dans les créneaux libres. Avec l'accord de l'appelant, il envoie par SMS une confirmation et un rappel 24 heures avant le rendez-vous.
 - **Facturation à la seconde.** Les appels de moins de 10 secondes et ceux que le réceptionniste coupe comme indésirables ne comptent pas.
-- **Pas de limite d'appels simultanés.** Si vous fixez un plafond de dépenses de dépassement et qu'il est atteint, les nouveaux appelants entendent la tonalité occupée jusqu'au mois suivant ou jusqu'à ce que vous releviez le plafond.
+- **10 appels simultanés sur Starter, sans limite sur Pro.** Si vous fixez un plafond de dépenses de dépassement et qu'il est atteint, les nouveaux appelants entendent la tonalité occupée jusqu'au mois suivant ou jusqu'à ce que vous releviez le plafond.
 - **Une trace de chaque appel.** Le tableau de bord garde l'enregistrement, la transcription et le résumé, et votre équipe reçoit une alerte par e-mail quand le réceptionniste prend un message.
 - **Plus de langues pour vos appelants.** LobbyStack parle plus de 70 langues.
 - **La couverture que vous choisissez.** Il peut répondre à tous les appels, ou seulement en cas de débordement ou hors des heures d'ouverture, selon la règle de renvoi de votre opérateur. Notre guide pour [renvoyer les appels de votre entreprise](/fr/blog/how-to-forward-business-calls/) explique la marche à suivre.

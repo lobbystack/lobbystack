@@ -284,7 +284,7 @@ LobbyStack cuesta $30 con 40 llamadas, $60 con 100 llamadas y $118 con 200 llama
 
 Starter incluye 150 minutos, un número de empresa en Estados Unidos, Canadá, el Reino Unido, Australia o Nueva Zelanda, reservas en Google Calendar, Cal.com o Calendly, y mensajes de texto de confirmación y de recordatorio 24 horas antes a números de Estados Unidos y Canadá. También incluye 20 intentos de transferencia al mes; después, cada intento cuesta $0.02.
 
-Los planes no limitan cuántas llamadas contesta la recepcionista a la vez. Cada llamada empieza en su idioma predeterminado, y la recepcionista cambia de idioma cuando quien llama habla otro (más de 70 idiomas). Usted conserva su número y lo desvía a LobbyStack. La regla de desvío de su operador decide si LobbyStack toma el exceso de llamadas, las de fuera de horario o todas.
+La recepcionista contesta 5 llamadas a la vez en Free y 10 en Starter, sin límite en Pro. Cada llamada empieza en su idioma predeterminado, y la recepcionista cambia de idioma cuando quien llama habla otro (más de 70 idiomas). Usted conserva su número y lo desvía a LobbyStack. La regla de desvío de su operador decide si LobbyStack toma el exceso de llamadas, las de fuera de horario o todas.
 
 ### Lo que pierde sin un agente humano
 

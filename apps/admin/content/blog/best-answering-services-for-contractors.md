@@ -120,7 +120,7 @@ Smith.ai's [AI Receptionist](https://smith.ai/pricing/ai-receptionist) has a Fre
 
 ### LobbyStack (ours): best for shops on Google Calendar, Cal.com or Calendly with a small budget
 
-LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute. Pro costs $100 for 500 minutes, then $0.18. Billed annually, they cost $24 and $80 a month, and no plan has a setup fee. LobbyStack counts usage in seconds and doesn't bill spam or calls under 10 seconds. Plans don't limit how many calls it answers at once.
+LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute. Pro costs $100 for 500 minutes, then $0.18. Billed annually, they cost $24 and $80 a month, and no plan has a setup fee. LobbyStack counts usage in seconds and doesn't bill spam or calls under 10 seconds. Starter answers 10 calls at once, and Pro has no limit.
 
 You get a number in the US, Canada, the UK, Australia or New Zealand and can forward your existing business number to it. It answers every call or only overflow or after-hours calls. It books estimate visits into Google Calendar, Cal.com or Calendly and, with the caller's consent, texts a confirmation and a 24-hour reminder to US and Canadian numbers. Every call's summary, transcript and recording lands in the dashboard, and you get an email when it takes a message, with text alerts optional. The receptionist speaks 70+ languages on OpenAI GPT-Live, Spanish included. The code is MIT open source, and you can self-host it.
 
@@ -195,7 +195,7 @@ Every service here answers nights and weekends, and none of the ones that state 
 
 A regional storm hits every contractor in town at once, and a live service's other clients in your area may call at the same moment you need it. Ask each one how it staffs a storm. PATLive's construction page mentions weather-related surges and overflow handling. Sameday's homepage shows staff asking its agent to rebook every job cancelled during a storm.
 
-LobbyStack's plans don't limit how many calls it answers at once, and new calls get a busy signal only if you set an overage cap and reach it. Price your storm month from the cost table before the season starts.
+LobbyStack Starter answers 10 calls at once, and Pro has no limit. If you set an overage cap and reach it, new calls get a busy signal. Price your storm month from the cost table before the season starts.
 
 ## Is an answering service worth it for a contractor?
 

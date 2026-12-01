@@ -120,7 +120,7 @@ La [AI Receptionist](https://smith.ai/pricing/ai-receptionist) de Smith.ai tiene
 
 ### LobbyStack (la nuestra): la mejor para empresas que usan Google Calendar, Cal.com o Calendly con poco presupuesto
 
-El plan Starter de LobbyStack cuesta $30 al mes por 150 minutos, luego $0.20 por minuto. Pro cuesta $100 por 500 minutos, luego $0.18. Con facturación anual quedan en $24 y $80 al mes, y ningún plan tiene cargo de alta. LobbyStack cuenta el uso por segundos y no cobra el spam ni las llamadas de menos de 10 segundos. Los planes no limitan cuántas llamadas atiende a la vez.
+El plan Starter de LobbyStack cuesta $30 al mes por 150 minutos, luego $0.20 por minuto. Pro cuesta $100 por 500 minutos, luego $0.18. Con facturación anual quedan en $24 y $80 al mes, y ningún plan tiene cargo de alta. LobbyStack cuenta el uso por segundos y no cobra el spam ni las llamadas de menos de 10 segundos. Starter atiende 10 llamadas a la vez, y Pro no tiene límite.
 
 Usted obtiene un número en Estados Unidos, Canadá, el Reino Unido, Australia o Nueva Zelanda y puede desviar a él su número actual. Contesta todas las llamadas o solo las de desborde o fuera de horario. Agenda visitas de presupuesto en Google Calendar, Cal.com o Calendly y, si quien llama lo acepta, envía por SMS una confirmación y un recordatorio 24 horas antes a números de Estados Unidos y Canadá. El resumen, la transcripción y la grabación de cada llamada quedan en el panel, y usted recibe un correo cuando toma un mensaje, con alertas por SMS opcionales. La recepcionista habla más de 70 idiomas con GPT-Live de OpenAI, incluido el español. El código es abierto con licencia MIT, y puede alojarlo usted mismo.
 
@@ -195,7 +195,7 @@ Todos los servicios de esta lista contestan en noches y fines de semana, y ningu
 
 Una tormenta golpea a todos los contratistas de una zona a la vez, y los otros clientes de un servicio en vivo en su zona pueden llamar justo cuando usted lo necesita. Pregunte a cada uno cómo refuerza su equipo en ese caso. La página de construcción de PATLive menciona los picos de llamadas por el clima y la atención de desborde. La página principal de Sameday muestra a un equipo que pide a su agente reagendar cada trabajo cancelado durante una tormenta.
 
-Los planes de LobbyStack no limitan cuántas llamadas atiende a la vez, y las llamadas nuevas reciben tono de ocupado solo si usted fija un tope de excedente y lo alcanza. Calcule su mes de tormenta con la tabla de costos antes de que empiece la temporada.
+LobbyStack Starter atiende 10 llamadas a la vez, y Pro no tiene límite. Si usted fija un tope de excedente y lo alcanza, las llamadas nuevas reciben tono de ocupado. Calcule su mes de tormenta con la tabla de costos antes de que empiece la temporada.
 
 ## ¿Vale la pena un servicio de atención telefónica para un contratista?
 

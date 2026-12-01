@@ -172,7 +172,7 @@ Il existe quatre types de réceptionniste virtuelle : une personne dans une perm
 
 Oui, beaucoup le peuvent. [Ruby](https://www.ruby.com/plans-and-pricing/) répond 24 h/24 et 7 j/7, y compris les soirs, les fins de semaine et les jours fériés, sans frais supplémentaires pour ces heures. [Abby Connect](https://www.abby.com/pricing/) propose une option 24 h/24 sans supplément de fin de semaine. Un réceptionniste IA répond à toute heure tant que le service fonctionne. Les plages de couverture varient d'un service à l'autre : faites-vous confirmer les horaires par écrit avant de signer. Certains services ajoutent des frais de jours fériés, comme les [10 $ par jour férié](https://answeringservicesus.com/pricing/) d'AnswerNet sur la plupart de ses forfaits.
 
-Avec LobbyStack, vous choisissez les appels qui arrivent au réceptionniste avec la règle de renvoi de votre opérateur : débordement quand votre équipe est occupée, hors horaires quand vous fermez, ou tous les appels. Les forfaits LobbyStack ne limitent pas le nombre d'appels auxquels le réceptionniste répond en même temps. Voyez comment fonctionne la [réponse hors horaires](/fr/solutions/after-hours-answering-service/) avec LobbyStack.
+Avec LobbyStack, vous choisissez les appels qui arrivent au réceptionniste avec la règle de renvoi de votre opérateur : débordement quand votre équipe est occupée, hors horaires quand vous fermez, ou tous les appels. Le réceptionniste répond à 10 appels à la fois sur Starter, sans limite sur Pro. Voyez comment fonctionne la [réponse hors horaires](/fr/solutions/after-hours-answering-service/) avec LobbyStack.
 
 ## Une réceptionniste virtuelle, est-ce rentable ?
 

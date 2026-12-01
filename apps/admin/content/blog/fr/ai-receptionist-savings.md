@@ -124,7 +124,7 @@ Goodcall ne facture un appelant régulier qu'une fois par mois : une entreprise 
 - **AI-Receptionist.com** Essential répond à 2 appels à la fois, et les SMS commencent à son forfait à 39 $. Sa FAQ indique que le réceptionniste cesse de prendre de nouveaux appels quand vous avez épuisé vos minutes, sauf si vous détenez des minutes Booster.
 - **ElevenLabs Reception** Basic répond à 1 appel à la fois.
 - **Zoom** et **CloudTalk** ne publient pas de prix pour les minutes supplémentaires, et vous ne pouvez donc pas chiffrer un mois chargé à l'avance.
-- Les forfaits **LobbyStack** ne limitent pas le nombre d'appels auxquels le réceptionniste répond en même temps. Les appels simultanés puisent dans la même réserve de minutes.
+- **LobbyStack** Starter répond à 10 appels à la fois, et Pro n'a pas de limite. Les appels simultanés puisent dans la même réserve de minutes.
 
 ## Peut-on avoir un réceptionniste IA gratuit ?
 
@@ -274,7 +274,7 @@ Nous avons écrit ce guide : nos propres forfaits reçoivent donc le même trait
 | Pro | 100 $/mois, ou 960 $/an (80 $/mois) | 500 minutes vocales, 200 SMS d'alerte, 100 tentatives de transfert, un numéro d'entreprise, assistance prioritaire par e-mail | 0,18 $/min ; 0,02 $ par SMS ou tentative de transfert supplémentaire |
 | Enterprise | Sur mesure | Plusieurs numéros, accompagnement dédié à la mise en œuvre | Sur mesure |
 
-LobbyStack compte les minutes à la seconde, les minutes inutilisées ne passent pas au mois suivant, et les forfaits ne limitent pas le nombre d'appels auxquels le réceptionniste répond en même temps. Aucun forfait n'a de frais de mise en service, et vous pouvez annuler depuis les réglages de facturation, sans frais d'annulation.
+LobbyStack compte les minutes à la seconde, les minutes inutilisées ne passent pas au mois suivant, et le réceptionniste répond à 10 appels à la fois sur Starter, sans limite sur Pro. Aucun forfait n'a de frais de mise en service, et vous pouvez annuler depuis les réglages de facturation, sans frais d'annulation.
 
 LobbyStack parle plus de 70 langues avec GPT-Live d'OpenAI, dont l'espagnol et le serbe. Le réceptionniste répond dans la langue de l'appelant. La grille tarifaire de LobbyStack ne contient aucune option payante pour les langues.
 

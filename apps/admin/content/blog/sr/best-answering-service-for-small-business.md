@@ -46,7 +46,7 @@ Usluga uživo stavlja osobu na poziv i naplaćuje po minutu ili po pozivu. AI us
 
 **Usluge odgovaranja uživo** odgovaraju pozivima koji traže procenu: nezadovoljan klijent, dug prijem podataka, pozivalac koji želi osobu. To vreme plaćate, pa paketi uživo sa ovog spiska koštaju od $127 do $485 za 40 poziva.
 
-**AI usluge odgovaranja** koštaju manje za isti obim, od $25.25 do $99 za 40 poziva na AI i hibridnim paketima sa spiska. LobbyStack Starter košta $30 za 150 minuta, a njegovi paketi ne ograničavaju broj poziva na koje odgovara istovremeno. AI prati pravila koja napišete, pa odlučite kada treba da preusmeri poziv ili primi poruku.
+**AI usluge odgovaranja** koštaju manje za isti obim, od $25.25 do $99 za 40 poziva na AI i hibridnim paketima sa spiska. LobbyStack Starter košta $30 za 150 minuta i odgovara na 10 poziva istovremeno. AI prati pravila koja napišete, pa odlučite kada treba da preusmeri poziv ili primi poruku.
 
 **Hibridne usluge** nude kompanije koje imaju i AI i recepcionere uživo, pa nezadovoljan pozivalac ili neobično pitanje i dalje stižu do osobe. Smith.ai i Moneypenny prodaju AI pakete sa naplatom po pozivu koji prebacuju pozive njihovim ljudima, a Abby Connect troši ljudske i AI minute iz istog paketa.
 
@@ -162,7 +162,7 @@ AI recepcioner odgovara pomoću softvera, a zatim zakazuje, preusmerava ili prim
 - **Kako naplaćuje:** po sekundi, bez zaokruživanja, pa poziv od 90 sekundi troši 1.5 minuta. LobbyStack ne računa pozive kraće od 10 sekundi ni pozive koje recepcioner završi kao spam.
 - **Uključeno:** zakazivanje u Google Calendar, Cal.com ili Calendly na osnovu Vašeg radnog vremena, usluga i osoblja, SMS potvrde i podsetnici 24 sata unapred na američke i kanadske brojeve kada pozivalac pristane, i 20 pokušaja preusmeravanja mesečno.
 - **Jezici:** svaki poziv počinje na podrazumevanom jeziku firme, a recepcioner prelazi na drugi jezik kada pozivalac govori drugim jezikom, među više od 70 jezika na OpenAI GPT-Live modelu.
-- **Brojevi i aktivacija:** brojevi u SAD, Kanadi, Ujedinjenom Kraljevstvu, Australiji i na Novom Zelandu, ili prosledite postojeći broj. Paketi ne ograničavaju broj poziva na koje odgovara istovremeno. Nema naknade za aktivaciju ni na jednom paketu, a pretplatu otkazujete kad god želite, bez naknade za otkazivanje. Paket Free Vam daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice.
+- **Brojevi i aktivacija:** brojevi u SAD, Kanadi, Ujedinjenom Kraljevstvu, Australiji i na Novom Zelandu, ili prosledite postojeći broj. Free odgovara na 5 poziva istovremeno, Starter na 10, a Pro nema ograničenje. Nema naknade za aktivaciju ni na jednom paketu, a pretplatu otkazujete kad god želite, bez naknade za otkazivanje. Paket Free Vam daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice.
 - **Gde zaostaje:** nema osobe na liniji, od kalendara podržava samo Google Calendar, Cal.com i Calendly i nema sinhronizaciju sa softverom za ordinacije ili terenski servis. LobbyStack preusmerava pozive bez najave. AI ne odgovara na SMS poruke, a LobbyStack ne tvrdi da ispunjava HIPAA.
 - **Izaberite ga ako** želite odgovor na svaki poziv i zakazivanje za $30 mesečno, Vaš tim preuzima hitna preusmerenja, a Vaši pozivaoci govore različite jezike.
 
