@@ -443,7 +443,9 @@ export function Navbar({ locale = "en" }: NavbarProps) {
         </a>
 
         {/* Desktop Nav. French, Spanish and Serbian labels need about 850px beside the logo and buttons, so tablets get the menu. */}
-        <NavigationMenu className="hidden lg:flex">
+        {/* Each panel centers under its trigger. Aligned to the trigger's start, the
+            Solutions panel ran from the middle of the bar past the page's margin. */}
+        <NavigationMenu align="center" className="hidden lg:flex">
           <NavigationMenuList>
             {navLinks(locale).map((link) => (
               <NavigationMenuItem key={link.label}>

@@ -69,6 +69,46 @@ test("the menus open and move from the keyboard, and Escape closes them", async 
   await expect(page.getByRole("link", { name: "Réponse hors horaires" })).toBeHidden();
 });
 
+test("every menu panel stays inside the page's side margins", async ({ page }) => {
+  // Spanish and French have the longest labels, so their panels are the widest.
+  for (const [path, labels] of [
+    ["/es/", ["Producto", "Soluciones", "Recursos"]],
+    ["/fr/", ["Produit", "Solutions", "Ressources"]],
+  ] as const) {
+    for (const width of [1024, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await openSite(page, path);
+      // The header's inner row has the page's content width and side padding.
+      const margins = await page.locator("header.site-header > div").first().evaluate((row) => {
+        const box = row.getBoundingClientRect();
+        const padding = Number.parseFloat(getComputedStyle(row).paddingLeft);
+        return { left: box.left + padding, right: box.right - padding };
+      });
+      const nav = page.locator("header.site-header nav").first();
+      for (const label of labels) {
+        await nav.getByRole("button", { name: label }).click();
+        const content = page.locator("[data-slot=navigation-menu-content][data-open]");
+        await expect(content).toBeVisible();
+        // The popup around the open panel, border included.
+        const panel = content.locator("xpath=ancestor::*[@data-side][1]");
+        // The popup grows and slides into place, so wait until it stops moving.
+        let previous = "";
+        await expect.poll(async () => {
+          const current = JSON.stringify(await panel.boundingBox());
+          const settled = current === previous;
+          previous = current;
+          return settled;
+        }, { intervals: [250] }).toBe(true);
+        const box = (await panel.boundingBox())!;
+        expect(box.x, `${label} at ${width}px`).toBeGreaterThanOrEqual(margins.left - 1);
+        expect(box.x + box.width, `${label} at ${width}px`).toBeLessThanOrEqual(margins.right + 1);
+        await page.keyboard.press("Escape");
+        await expect(content).toBeHidden();
+      }
+    }
+  }
+});
+
 test("a signed-in visitor gets one Dashboard link in their language", async ({ page: signUpPage, context }, testInfo) => {
   test.setTimeout(120_000);
   const database = migrator();
