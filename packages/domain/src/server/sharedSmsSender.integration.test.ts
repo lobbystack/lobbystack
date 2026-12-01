@@ -6,7 +6,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { agents, billingAccounts, businessContextSnapshots, businessHours, businessMemberships, businesses, contacts, createDatabaseClient, notifications, operatorNotificationDeliveries, operatorNotificationPreferences, outboxMessages, phoneNumbers, services, smsConsentEvents, staff, users, type Database, type DatabaseTransaction, defaultAgentIdOf } from "@lobbystack/db";
 import { OPERATOR_SMS_DISCLOSURE_VERSION } from "@lobbystack/shared";
 
-import { createAppointmentChangeVerification, issueAppointmentChangeOtp } from "./appointmentChanges";
+import { claimAppointmentChangeOtp, createAppointmentChangeVerification, issueAppointmentChangeOtp, markAppointmentChangeOtpSent, OTP_MAX_SENDS, OTP_SENDS_PER_PHONE_DAY } from "./appointmentChanges";
 import { bookAppointment, cancelAppointment } from "./booking";
 import type { SmsConsentAnswer } from "./contactSmsConsent";
 import { refreshBusinessSnapshot } from "./knowledge";
@@ -136,7 +136,12 @@ async function seed(tx: DatabaseTransaction, options: { selfHosted: boolean; own
     await asWorker(tx);
     return await claimSmsOptInConfirmation({ db }, { businessId, contactId: contact!.id });
   };
-  return { businessId, ownNumber, book, bookByApi, addContact, deliver, operatorCancel, operatorAlertSender, changeCode, snapshotSmsNumber, consent, claimOptIn };
+  /** The appointment change codes queued to this number. */
+  const changeCodeJobs = async (callerPhone: string) => {
+    await asOwner(tx);
+    return (await tx.select({ payload: outboxMessages.payload }).from(outboxMessages).where(and(eq(outboxMessages.businessId, businessId), eq(outboxMessages.topic, "appointment.sendChangeOtp")))).filter((job) => job.payload.to === callerPhone).length;
+  };
+  return { businessId, db, ownNumber, book, bookByApi, addContact, deliver, operatorCancel, operatorAlertSender, changeCode, changeCodeJobs, snapshotSmsNumber, consent, claimOptIn };
 }
 
 /** A text from this phone to the shared sender, applied as the webhook applies it. */
@@ -215,6 +220,60 @@ describe.skipIf(!client)("the number a business texts from", () => {
       const cloud = await seed(tx, { selfHosted: false });
       expect(await cloud.deliver(await cloud.book(phone(), "agreed"), "booking_confirmation")).toMatchObject({ kind: "skipped" });
       expect(await cloud.snapshotSmsNumber()).toBeUndefined();
+    });
+  });
+});
+
+describe.skipIf(!client)("appointment change codes", () => {
+  it("counts sends: none while one is on its way, three per change and five a day per number", async () => {
+    vi.stubEnv("TWILIO_ALERT_SMS_FROM", SHARED);
+    await rollbackTest(async (tx) => {
+      const business = await seed(tx, { selfHosted: false });
+      const { businessId, db } = business;
+      const caller = phone();
+      const appointmentId = await business.book(caller);
+      const newChange = async () => (await createAppointmentChangeVerification({ db }, { businessId, appointmentId, callerPhone: caller, action: "cancel", serviceName: "Cut" }))!.verificationId;
+      const send = async (verificationId: string) => await issueAppointmentChangeOtp({ db }, { businessId, verificationId });
+      const deliver = async (verificationId: string) => {
+        expect(await claimAppointmentChangeOtp({ db }, { businessId, verificationId })).toBe(true);
+        expect(await markAppointmentChangeOtpSent({ db }, { businessId, verificationId })).toBe(true);
+      };
+      await asWorker(tx);
+      const first = await newChange();
+      expect(await send(first)).toMatchObject({ ok: true, status: "otp_queued" });
+      // Asking again before the code goes out sends nothing new.
+      expect(await send(first)).toMatchObject({ ok: true, status: "otp_queued" });
+      expect(await business.changeCodeJobs(caller)).toBe(1);
+      await asWorker(tx);
+      await deliver(first);
+      for (let sent = 1; sent < OTP_MAX_SENDS; sent += 1) {
+        expect(await send(first)).toMatchObject({ ok: true, status: "otp_queued" });
+        await deliver(first);
+      }
+      expect(await send(first)).toMatchObject({ ok: false, status: "send_limit" });
+      expect(await business.changeCodeJobs(caller)).toBe(OTP_MAX_SENDS);
+      // A new change for the same number shares the number's day.
+      await asWorker(tx);
+      const second = await newChange();
+      for (let sent = OTP_MAX_SENDS; sent < OTP_SENDS_PER_PHONE_DAY; sent += 1) {
+        expect(await send(second)).toMatchObject({ ok: true, status: "otp_queued" });
+        await deliver(second);
+      }
+      expect(await send(second)).toMatchObject({ ok: false, status: "send_limit", reason: "This number has been sent as many codes as it can today." });
+      expect(await business.changeCodeJobs(caller)).toBe(OTP_SENDS_PER_PHONE_DAY);
+    });
+  });
+
+  it("refuses a code when the business's day is used up", async () => {
+    vi.stubEnv("TWILIO_ALERT_SMS_FROM", SHARED);
+    await rollbackTest(async (tx) => {
+      const business = await seed(tx, { selfHosted: false });
+      const caller = phone();
+      const appointmentId = await business.book(caller);
+      await asWorker(tx);
+      const verification = await createAppointmentChangeVerification({ db: business.db }, { businessId: business.businessId, appointmentId, callerPhone: caller, action: "cancel", serviceName: "Cut" });
+      expect(await issueAppointmentChangeOtp({ db: business.db, smsCodeCounter: async () => 1 }, { businessId: business.businessId, verificationId: verification!.verificationId })).toMatchObject({ ok: false, status: "unavailable" });
+      expect(await business.changeCodeJobs(caller)).toBe(0);
     });
   });
 });

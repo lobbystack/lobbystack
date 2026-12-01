@@ -1180,6 +1180,8 @@ export const appointmentChangeVerifications = pgTable(
     codeHash: text("code_hash"),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     attemptCount: integer("attempt_count").default(0).notNull(),
+    // Codes this change has queued to the caller.
+    otpSendCount: integer("otp_send_count").default(0).notNull(),
     ...timestamps,
   },
   (table) => [index("appointment_verifications_appointment_idx").on(table.appointmentId), index("appointment_verifications_business_idx").on(table.businessId)],
