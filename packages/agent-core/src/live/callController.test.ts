@@ -528,7 +528,7 @@ describe("LiveCallController delegation", () => {
 
       it("a message takeMessage saved", async () => {
         const spoken = await run([toolAnswer("takeMessage", { ok: true }, { message: "Call back about billing" }), offerAgain]);
-        expect(spoken).toEqual(['The message is saved for the team: "Call back about billing". The team will follow up.', dropped]);
+        expect(spoken).toEqual([`The message is saved for the team: "Call back about billing". The team will follow up. ${MESSAGE_ALREADY_OFFERED}`, dropped]);
       });
 
       it("not a message takeMessage failed to save", async () => {

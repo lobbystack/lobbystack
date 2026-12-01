@@ -180,6 +180,29 @@ describe("live delegation", () => {
     expect(timings[1]).toMatchObject({ failed: false, answer: `The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}` });
   });
 
+  // GPT-Live hears the note with the answer that saved the message, so it
+  // doesn't offer another one right after.
+  describe("the answer from a request that saved a message", () => {
+    const message = toolCall("takeMessage", { message: "Asks whether the clinic does allergy testing.", callerName: "Sam" });
+
+    it("carries the note when the reply is plain text", async () => {
+      const { timing, commentary } = await delegate([message, reply("Your message is saved, Sam.")], "Please tell the team I'm asking about allergy testing. I'm Sam.", { directToolAnswers: false });
+
+      expect(commentary.content).toBe(`Your message is saved, Sam. ${MESSAGE_ALREADY_OFFERED}`);
+      expect(timing).toMatchObject({ failed: false });
+    });
+
+    it("carries the note when the request fails after the save", async () => {
+      const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+      const { timing, commentary } = await delegate([message], "Please tell the team I'm asking about allergy testing. I'm Sam.", { directToolAnswers: false });
+      error.mockRestore();
+
+      expect(domain.takeMessageForStaff).toHaveBeenCalledTimes(1);
+      expect(commentary.content).toBe(`The backend couldn't complete this request. ${MESSAGE_ALREADY_OFFERED}`);
+      expect(timing).toMatchObject({ failed: true });
+    });
+  });
+
   // The loop stops when the model saves the question and writes its reply in
   // the same step. The SDK then has no structured output, and the step's text
   // is the answer as JSON.
@@ -232,7 +255,7 @@ describe("live delegation", () => {
 
     expect(calls).toHaveLength(1);
     expect(domain.takeMessageForStaff).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ message: "Billing question, please call back.", callbackPhone: "+14165550134", callId: "call_1", channel: "voice" }));
-    expect(commentary.content).toBe("The message is saved for the team: \"Billing question, please call back\". The team will follow up.");
+    expect(commentary.content).toBe(`The message is saved for the team: "Billing question, please call back". The team will follow up. ${MESSAGE_ALREADY_OFFERED}`);
     expect(timing).toMatchObject({ tools: ["takeMessage"], modelSteps: 1, directAnswer: true });
   });
 

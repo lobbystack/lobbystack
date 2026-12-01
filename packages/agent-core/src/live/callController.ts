@@ -1410,7 +1410,7 @@ export class LiveCallController {
    */
   private replyText(reply: LiveReply, ended: boolean, messageOffered: boolean): { text: string; messageOffered: boolean } {
     if (reply === undefined) return { text: "", messageOffered };
-    if (typeof reply === "string") return { text: ended ? reply : withMessageOfferNote(reply, this.messageOffered), messageOffered };
+    if (typeof reply === "string") return { text: ended ? reply : withMessageOfferNote(reply, messageOffered), messageOffered };
     if (ended) return { text: reply.answer.trim(), messageOffered };
     return composeLiveAnswer(reply, messageOffered);
   }
@@ -1525,7 +1525,7 @@ export class LiveCallController {
         clearTimeout(timeoutTimer);
         this.abort.signal.removeEventListener("abort", abortOnCallEnd);
       }
-      if (failed && !ended) answer = withMessageOfferNote(answer, this.messageOffered);
+      if (failed && !ended) answer = withMessageOfferNote(answer, messageOffered);
       const answeredAt = performance.now();
 
       // OpenAI's guide: when the caller changes a request, ignore results from
