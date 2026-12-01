@@ -410,7 +410,10 @@ export class LiveCallController {
   // caller isn't asked whether they're still there before they've heard anything.
   private silenceArmed = false;
   private durationTimer: ReturnType<typeof setTimeout> | undefined;
-  private greetingTimer: ReturnType<typeof setTimeout> | undefined;
+  // The wait before the first greeting command: a late phone attach, or a
+  // browser caller's audio. Then a retry, or a command held while the caller is loud.
+  private firstGreetingTimer: ReturnType<typeof setTimeout> | undefined;
+  private greetingRetryTimer: ReturnType<typeof setTimeout> | undefined;
   private greetingGiveUpTimer: ReturnType<typeof setTimeout> | undefined;
   private finalizeTimer: ReturnType<typeof setTimeout> | undefined;
   private firstEventTimer: ReturnType<typeof setTimeout> | undefined;
@@ -606,7 +609,7 @@ export class LiveCallController {
       this.sessionModel = event.session?.model ?? this.sessionModel;
       if (this.started) return;
       this.started = true;
-      clearTimeout(this.greetingTimer);
+      clearTimeout(this.firstGreetingTimer);
       this.greetOnceCallerCanHear();
       this.options.onStarted?.();
     });
@@ -616,8 +619,8 @@ export class LiveCallController {
     const lateAttach = () => {
       // A retried attach can see session.started before it reports the reconnect.
       if (!this.options.phone || this.started) return;
-      clearTimeout(this.greetingTimer);
-      this.greetingTimer = setTimeout(() => {
+      clearTimeout(this.firstGreetingTimer);
+      this.firstGreetingTimer = setTimeout(() => {
         if (this.started) return;
         this.lateAttach = true;
         this.sendFirstGreeting();
@@ -749,13 +752,13 @@ export class LiveCallController {
   private greetOnceCallerCanHear(): void {
     if (this.options.phone || this.options.connect || this.inputAudio.chunks > 0) return this.sendFirstGreeting();
     this.awaitingCallerAudio = true;
-    this.greetingTimer = setTimeout(() => this.sendFirstGreeting(), BROWSER_AUDIO_WAIT_MS);
+    this.firstGreetingTimer = setTimeout(() => this.sendFirstGreeting(), BROWSER_AUDIO_WAIT_MS);
   }
 
   private sendFirstGreeting(): void {
     this.awaitingCallerAudio = false;
     if (this.greetingStarted) return;
-    clearTimeout(this.greetingTimer);
+    clearTimeout(this.firstGreetingTimer);
     this.greetingStarted = true;
     this.sendGreeting("start");
   }
@@ -768,9 +771,9 @@ export class LiveCallController {
     if (this.greetingSpoken) return;
     // The last command went unspoken for as long as a retry would wait, so silence counts from then.
     if (this.greetingAttempts >= GREETING_COMMANDS) return this.giveUpOnGreetingAfter(GREETING_RETRY_MS);
-    clearTimeout(this.greetingTimer);
+    clearTimeout(this.greetingRetryTimer);
     clearTimeout(this.greetingGiveUpTimer);
-    this.greetingTimer = setTimeout(() => this.sendGreeting("retry"), GREETING_RETRY_MS);
+    this.greetingRetryTimer = setTimeout(() => this.sendGreeting("retry"), GREETING_RETRY_MS);
   }
 
   // Without speech by then, no greeting is coming, so silence starts counting.
@@ -788,8 +791,8 @@ export class LiveCallController {
     const now = performance.now();
     const quietInMs = this.lastCallerVoiceAt + CALLER_CHECK_QUIET_MS - now;
     if (quietInMs > 0 && now - (heldSince ?? now) < GREETING_HOLD_MAX_MS) {
-      clearTimeout(this.greetingTimer);
-      this.greetingTimer = setTimeout(() => this.sendGreeting(trigger, heldSince ?? now), quietInMs);
+      clearTimeout(this.greetingRetryTimer);
+      this.greetingRetryTimer = setTimeout(() => this.sendGreeting(trigger, heldSince ?? now), quietInMs);
       return;
     }
     void this.ready.then((setup) => {
@@ -810,7 +813,8 @@ export class LiveCallController {
   private greetingDone(): void {
     if (this.greetingSpoken) return;
     this.greetingSpoken = true;
-    clearTimeout(this.greetingTimer);
+    clearTimeout(this.firstGreetingTimer);
+    clearTimeout(this.greetingRetryTimer);
     clearTimeout(this.greetingGiveUpTimer);
     this.reportGreeting("spoken");
     this.armSilence();
@@ -1513,7 +1517,7 @@ export class LiveCallController {
     // never heard from the session leaves the decision to its worker.
     const leaveSession = detached || (this.options.firstEventTimeoutMs !== undefined && !this.sessionAlive);
     if (!sessionClosed && !this.finalizeTimer && !leaveSession) this.endWithoutSideband();
-    for (const timer of [this.silenceTimer, this.durationTimer, this.topUpTimer, this.greetingTimer, this.greetingGiveUpTimer, this.finalizeTimer, this.firstEventTimer, this.transferTimer, this.passcode?.timer]) clearTimeout(timer);
+    for (const timer of [this.silenceTimer, this.durationTimer, this.topUpTimer, this.firstGreetingTimer, this.greetingRetryTimer, this.greetingGiveUpTimer, this.finalizeTimer, this.firstEventTimer, this.transferTimer, this.passcode?.timer]) clearTimeout(timer);
     this.passcode = undefined;
     this.abort.abort();
     this.socket?.close({ code: 1000, reason: "session finished" });
