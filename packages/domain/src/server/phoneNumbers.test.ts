@@ -260,7 +260,7 @@ describe("the country a cloud business's numbers come from", () => {
     await expect(searchBusinessNumberInventory(context, { ...scope, browserTimezone }, { listAvailablePhoneNumbers: async () => [usNumber] })).rejects.toMatchObject({ status: 409, code: "number_country_unknown" });
   });
 
-  it("lets a partner member setting up a client's business pick the country, with or without a time zone", async () => {
+  it("lets a partner member setting up one of the partner's businesses pick the country, with or without a time zone", async () => {
     mocks.requireBusinessAdmin.mockResolvedValue({ via: "partner" });
     paidCloud();
     const listAvailablePhoneNumbers = vi.fn(async () => [caNumber]);

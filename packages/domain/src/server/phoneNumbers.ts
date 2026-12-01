@@ -252,7 +252,7 @@ export async function numberEligibilityInTransaction(tx: DatabaseTransaction, in
     if (isDisposableTrialEmail(trialEmail.email)) throw refused("trial_not_available");
     if (!verified) throw refused("phone_verification_required");
     if (!trialCountryList.includes(verified.countryCode)) throw refused("partner_number_limit_reached");
-    // The client's own team gets its trial number where it is, which has to be a trial country.
+    // The business's own team gets its trial number where it is, which has to be a trial country.
     if (lockedCountry && !trialCountryList.includes(lockedCountry)) throw refused("partner_number_limit_reached");
     const used = await tx.select({ id: numberTrials.id }).from(numberTrials).where(and(eq(numberTrials.businessId, input.businessId), ne(numberTrials.status, "failed"))).limit(1);
     if (used.length) throw refused("trial_already_used");

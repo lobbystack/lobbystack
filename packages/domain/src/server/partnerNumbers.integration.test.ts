@@ -740,7 +740,7 @@ describe.skipIf(!client)("a partner's trial number", () => {
       // The trial needs the claimer's own verified mobile, so the search refuses until the member verifies one in Harbor.
       expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: acme.member.userId, businessId: harbor.businessId, browserTimezone: "America/Toronto", claimTokenSecret }, inventory()))).toMatchObject({ status: 409, code: "phone_verification_required" });
       const memberPhone = await verifyAtPhoneStep(tx, acme, { userId: acme.member.userId, businessId: harbor.businessId });
-      // A partner member sets up clients abroad, so their browser's country doesn't lock the number's: a browser in Bangladesh, or one with no time zone, still gets Harbor's offers.
+      // A partner member sets up businesses abroad, so their browser's country doesn't lock the number's: a browser in Bangladesh, or one with no time zone, still gets Harbor's offers.
       for (const browserTimezone of ["Asia/Dhaka", undefined]) {
         const abroad = await searchBusinessNumberInventory(acme.context, { userId: acme.member.userId, businessId: harbor.businessId, browserTimezone, claimTokenSecret }, inventory());
         expect(abroad.trial).toBe(true);

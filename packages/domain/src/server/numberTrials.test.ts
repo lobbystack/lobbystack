@@ -150,7 +150,7 @@ describe("the number step's trial outlook", () => {
     expect((await outlook({ browserTimezone: null })).result).toEqual({ verificationNeeded: false, refusal: "number_country_unknown" });
   });
 
-  it("lets a partner member setting up a client's business go by the network alone", async () => {
+  it("lets a partner member setting up one of the partner's businesses go by the network alone", async () => {
     expect((await outlook({ browserTimezone: null, partnerMember: true })).result).toEqual({ verificationNeeded: false, refusal: null });
   });
 

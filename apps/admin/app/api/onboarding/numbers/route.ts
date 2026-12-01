@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 // Where we sell numbers, where a free trial number is available, and the
 // country the number step shows. With countryLocked, that's the country of the
 // browser's time zone, the only one it offers numbers in, or null when the
-// zone names none. A partner member setting up a client's business picks the
+// zone names none. A partner member setting up one of the partner's businesses picks the
 // country, starting on the one the business's time zone points to.
 // A hosted business usually reaches the number step without a text: a free
 // trial needs a verified email and a clean network, and asks for a mobile only

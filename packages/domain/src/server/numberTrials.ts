@@ -434,8 +434,8 @@ export async function isNumberTrialEnded(context: DomainContext, input: { busine
 /**
  * Whether the dashboard offers this person numbers for the business only in
  * the country of their browser's time zone: on the cloud, for the business's
- * own team. A partner member setting up a client's business picks the
- * country, since agencies set up businesses abroad. A self-hosted install
+ * own team. A partner member setting up one of the partner's businesses
+ * picks the country, since partners set up businesses abroad. A self-hosted install
  * buys numbers from its own carrier account, and the API names its own
  * country.
  */

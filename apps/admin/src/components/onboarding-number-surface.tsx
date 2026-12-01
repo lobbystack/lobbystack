@@ -39,7 +39,7 @@ const NO_PLAN_REFUSALS = new Set(["number_country_restricted", "number_country_u
 /**
  * countryLocked: numbers come only from suggestedCountry, the country of the
  * browser's time zone, so the step shows it and offers no other. A partner
- * member setting up a client's business still picks one.
+ * member setting up one of the partner's businesses still picks one.
  */
 type NumberOutlook = { trialRefusal: string | null; countries: string[]; suggestedCountry: string | null; numberRequired?: boolean; countryLocked?: boolean };
 
