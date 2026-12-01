@@ -298,6 +298,21 @@ export function emitInfoLog(
   });
 }
 
+// Something an operator may want to look at that isn't a failure. Pair it with
+// console.warn in the caller, as with emitInfoLog.
+export function emitWarnLog(
+  loggerName: string,
+  body: string,
+  attributes: Record<string, string | number | boolean> = {},
+): void {
+  logs.getLogger(loggerName).emit({
+    severityNumber: SeverityNumber.WARN,
+    severityText: "WARN",
+    body,
+    attributes,
+  });
+}
+
 export function injectTraceContext(carrier: TraceContextCarrier): TraceContextCarrier {
   propagation.inject(context.active(), carrier, {
     set(target, key, value) {
