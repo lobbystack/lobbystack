@@ -161,6 +161,11 @@ describe("searchBusinessNumberInventory", () => {
       expect(result).toMatchObject({ market: { countryCode: "CA" }, trial: true, countryFixed: true });
     });
 
+    it("offers the plans when the network and the browser's time zone are in different countries", async () => {
+      noPhoneSetup();
+      await expect(searchBusinessNumberInventory(context, { ...scope, ipHash: "network-hash", ipCountry: "US", browserTimezone: "America/Toronto" }, { listAvailablePhoneNumbers: async () => [] })).rejects.toMatchObject({ status: 409, code: "trial_not_available" });
+    });
+
     it("signs the dashboard's offers as the dashboard's", async () => {
       noPhoneSetup();
       const { numbers } = await searchBusinessNumberInventory(context, { ...scope, ipHash: "network-hash", ipCountry: "CA" }, { listAvailablePhoneNumbers: async () => [{ phoneE164: phone, countryCode: "CA", capabilities: { sms: true, voice: true } }] });

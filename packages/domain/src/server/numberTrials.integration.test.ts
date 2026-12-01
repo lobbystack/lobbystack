@@ -246,6 +246,11 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
         expect(await outlook(tx, abroad, { ipHash: "network-bd", ipCountry: "BD" })).toEqual({ verificationNeeded: false, refusal: "trial_country_mismatch" });
         await expect(search(tx, abroad, { ipHash: "network-bd", ipCountry: "BD" }, { countryCode: "US", kind: "local" })).rejects.toMatchObject({ status: 409, code: "trial_country_mismatch" });
         expect(await tx.select({ id: numberTrials.id }).from(numberTrials).where(eq(numberTrials.businessId, abroad.businessId))).toEqual([]);
+
+        // A US network from a browser in Canada, a trial country too, gets the plans as well.
+        const elsewhere = await onNumberStep(tx, "Clinic elsewhere");
+        expect(await outlook(tx, elsewhere, { ipHash: "network-us", ipCountry: "US" })).toEqual({ verificationNeeded: false, refusal: "trial_not_available" });
+        await expect(search(tx, elsewhere, { ipHash: "network-us", ipCountry: "US" })).rejects.toMatchObject({ status: 409, code: "trial_not_available" });
       });
     });
 
@@ -298,9 +303,12 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
     it("offers Home's free trial only where the number step would", async () => {
       await rollbackTest(async (tx) => {
         const owner = await onNumberStep(tx, "Home trial clinic");
-        const state = (ipCountry?: string) => as(tx, "lobbystack_app", db => getNumberTrialState({ db }, { ...owner, ...(ipCountry ? { ipCountry } : {}) }));
+        const state = (ipCountry?: string, browserTimezone = owner.browserTimezone) => as(tx, "lobbystack_app", db => getNumberTrialState({ db }, { ...owner, browserTimezone, ...(ipCountry ? { ipCountry } : {}) }));
         expect(await state("CA")).toEqual({ status: "available" });
-        expect(await state("GU")).toEqual({ status: "available" });
+        expect(await state("GU", "Pacific/Guam")).toEqual({ status: "available" });
+        // A network and a browser in different countries get the plans, as the number step sends them.
+        expect(await state("US")).toEqual({ status: "none" });
+        expect(await state("CA", "America/New_York")).toEqual({ status: "none" });
         // A deployment that trusts no country offers it as before.
         expect(await state()).toEqual({ status: "available" });
         for (const country of ["BD", "PK", "EG"]) expect(await state(country)).toEqual({ status: "none" });

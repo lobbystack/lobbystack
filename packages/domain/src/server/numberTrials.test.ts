@@ -133,6 +133,15 @@ describe("the number step's trial outlook", () => {
     expect((await outlook({ ipCountry: "US", browserTimezone: "Asia/Dhaka" })).result).toEqual({ verificationNeeded: false, refusal: null });
   });
 
+  it("offers the plans when the browser's time zone and the network disagree on the country", async () => {
+    expect((await outlook({ ipCountry: "US", browserTimezone: "America/Toronto" })).result).toEqual({ verificationNeeded: false, refusal: "trial_not_available" });
+    expect((await outlook({ ipCountry: "CA", browserTimezone: "America/Chicago" })).result).toEqual({ verificationNeeded: false, refusal: "trial_not_available" });
+  });
+
+  it("goes by the network alone for a partner member's browser without a time zone", async () => {
+    expect((await outlook({ ipCountry: "CA", browserTimezone: null, partnerMember: true })).result).toEqual({ verificationNeeded: false, refusal: null });
+  });
+
   it("offers no number when the browser's time zone names no country", async () => {
     expect((await outlook({ browserTimezone: "Etc/UTC" })).result).toEqual({ verificationNeeded: false, refusal: "number_country_unknown" });
     expect((await outlook({ browserTimezone: null })).result).toEqual({ verificationNeeded: false, refusal: "number_country_unknown" });

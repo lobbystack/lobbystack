@@ -13,7 +13,7 @@ import { isPastNumberStage, LEGACY_PHONE_STAGES, soldNumberKind } from "@lobbyst
 import { normalizeOnboardingStage, NUMBER_CLAIM_STAGES, numberRequired } from "./onboarding";
 import { loadPartnerNumberStanding, newPartnerNumberRefusal, numberCountsForPartnerInTransaction, partnerKeyNumberRefusal, partnerReplacementRefusal, partnerTrialOffered, recordPartnerNumberCostInTransaction, unclaimedPartnerDemoInTransaction } from "./partnerNumbers";
 import { resolveBusinessNumberMarket, type BusinessNumberMarket } from "./phoneNumberMarket";
-import { browserNumberCountry, hostTrialCountryRefusal, isDisposableTrialEmail, isRestrictedNumberIpCountry, trialCountryMatches, trialNumberCountryForIp } from "./trialEligibility";
+import { browserNumberCountry, hostTrialCountryRefusal, isDisposableTrialEmail, isRestrictedNumberIpCountry, trialCountryMatches, trialNumberCountryForIp, trialSignalsDisagree } from "./trialEligibility";
 import { postBusinessNotificationInTransaction, resolveBusinessNotificationsInTransaction } from "./businessNotifications";
 import { recordProductEventInTransaction } from "./productEvents";
 import { getPostHogDistinctIdForBusinessSystem } from "@lobbystack/telemetry";
@@ -290,7 +290,7 @@ export async function numberEligibilityInTransaction(tx: DatabaseTransaction, in
       // a trial country, the search above is already locked to it.
       const countryRefusal = hostTrialCountryRefusal({ ipCountry, verifiedCountry: null, trialCountries: trialCountryList });
       if (countryRefusal) throw refused(countryRefusal);
-      const networkRefusal = await directTrialNetworkRefusalInTransaction(tx, { userId: input.userId, businessId: input.businessId, ipHash: input.ipHash, ipCountry: input.ipCountry });
+      const networkRefusal = await directTrialNetworkRefusalInTransaction(tx, { userId: input.userId, businessId: input.businessId, ipHash: input.ipHash, ipCountry: input.ipCountry, browserTimezone: input.browserTimezone });
       if (networkRefusal) throw refused(networkRefusal);
       // The selected country is the number's country, and only a trial country has one.
       if (!trialCountryList.includes(market.countryCode)) throw refused("dedicated_number_requires_paid_plan");
@@ -357,6 +357,8 @@ export async function reserveOnboardingNumberClaim(context: DomainContext, input
       // started a trial since (a second tab), gets the plans.
       ipHash = input.ipHash ?? null;
       if (!ipHash) throw refused("trial_not_available");
+      // The browser's time zone has to agree with the network on the country, as at the search.
+      if (trialSignalsDisagree(input)) throw refused("trial_not_available");
       const used = await tx.execute(sql`SELECT app.number_trial_ip_used(${input.businessId}::uuid, ${input.userId}::uuid, ${ipHash}) AS used`);
       if ((used.rows[0] as { used?: boolean } | undefined)?.used) throw refused("trial_ip_limited");
     }

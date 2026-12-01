@@ -14,7 +14,7 @@ import { postBusinessNotificationInTransaction, resolveBusinessNotificationsInTr
 import { businessGetsHostEmails } from "./hostEmails";
 import { loadPartnerNumberStanding } from "./partnerNumbers";
 import { sharedSmsSender } from "./smsSender";
-import { browserNumberCountry, hostTrialCountryRefusal, isDisposableTrialEmail, isRestrictedNumberIpCountry, trialNeedsPhoneVerification, type NumberCountryRefusal } from "./trialEligibility";
+import { browserNumberCountry, hostTrialCountryRefusal, isDisposableTrialEmail, isRestrictedNumberIpCountry, trialNeedsPhoneVerification, trialSignalsDisagree, type NumberCountryRefusal } from "./trialEligibility";
 import { getVoiceSecondsLeftInTransaction, readEndedVoiceSecondsLeftInTransaction } from "./usage";
 import { greetingName } from "./emailGreeting";
 
@@ -494,7 +494,7 @@ async function offersHostTrialInTransaction(tx: DatabaseTransaction, businessId:
 // The workspace checks the number search makes before it offers a trial. The claim itself also
 // enforces once per user, phone and network; when it refuses, the number step offers the plans.
 // The request's country rules a trial out as the number step's outlook does.
-async function trialAvailableInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string; ipCountry?: string | null | undefined; numberCountry: string | null }): Promise<boolean> {
+async function trialAvailableInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; numberCountry: string | null }): Promise<boolean> {
   if (!await offersHostTrialInTransaction(tx, input.businessId)) return false;
   const number = await tx.select({ id: phoneNumbers.id }).from(phoneNumbers).where(and(eq(phoneNumbers.businessId, input.businessId), inArray(phoneNumbers.status, ["active", "provisioning"]))).limit(1);
   // The same once-per-workspace, per-user and per-phone rule the claim enforces.
@@ -505,6 +505,9 @@ async function trialAvailableInTransaction(tx: DatabaseTransaction, input: { use
   if (verified && !countries.includes(verified.countryCode)) return false;
   // The number is in the country of the browser's time zone, which needs trial numbers, and a verified mobile's number in it.
   if (input.numberCountry !== null && (!countries.includes(input.numberCountry) || (verified && verified.countryCode !== input.numberCountry))) return false;
+  // Without a mobile, a network and a browser in different countries get the
+  // plans, as the number step's trialNeedsPhoneVerification sends them.
+  if (!verified && trialSignalsDisagree(input)) return false;
   return hostTrialCountryRefusal({ ipCountry: input.ipCountry, verifiedCountry: verified?.countryCode ?? null, trialCountries: countries }) === null;
 }
 
@@ -534,9 +537,9 @@ export async function trialEmailInTransaction(tx: DatabaseTransaction, userId: s
  * step to prove themselves with instead, so the number step offers the
  * plans: trial_ip_limited when the network started a trial in the last 30
  * days, and trial_not_available when there's no trusted address or country
- * to check.
+ * to check, or the browser's time zone puts the person elsewhere.
  */
-export async function directTrialNetworkRefusalInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string; ipHash?: string | null | undefined; ipCountry?: string | null | undefined }): Promise<"trial_ip_limited" | "trial_not_available" | null> {
+export async function directTrialNetworkRefusalInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string; ipHash?: string | null | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined }): Promise<"trial_ip_limited" | "trial_not_available" | null> {
   if (trialNeedsPhoneVerification(input)) return "trial_not_available";
   const limited = await tx.execute(sql`SELECT app.number_trial_ip_used(${input.businessId}::uuid, ${input.userId}::uuid, ${input.ipHash}) AS used`);
   return (limited.rows[0] as { used?: boolean } | undefined)?.used ? "trial_ip_limited" : null;

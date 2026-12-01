@@ -151,6 +151,19 @@ export function hostTrialCountryRefusal(input: { ipCountry: string | null | unde
   return input.trialCountries.includes(country) ? null : "trial_country_mismatch";
 }
 
+/**
+ * Whether the network and the browser disagree about the country the person
+ * is in: `cf-ipcountry` names one (the US for a US territory) and the
+ * browser's time zone another. A network that moves between countries on
+ * every reload, as some VPNs do, rarely matches the zone. Without either
+ * signal there's nothing to compare.
+ */
+export function trialSignalsDisagree(input: { ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined }): boolean {
+  const network = trialNumberCountryForIp(input.ipCountry);
+  const browser = browserNumberCountry(input.browserTimezone);
+  return network !== null && browser !== null && network !== browser;
+}
+
 export type TrialNetworkSignals = {
   /** The HMAC the dashboard stores for the caller's network, or null without a trusted address. */
   ipHash?: string | null | undefined;
@@ -158,17 +171,22 @@ export type TrialNetworkSignals = {
   ipCountry?: string | null | undefined;
   /** Whether this network started a trial in the last 30 days, as app.number_trial_ip_used answers. */
   networkTrialStarted?: boolean;
+  /** The dashboard's browser time zone, a second opinion on the country. */
+  browserTimezone?: string | null | undefined;
 };
 
 /**
  * Whether claiming a trial needs a verified mobile first. A free trial number
  * normally needs no text: a verified email, a real inbox and the quotas are
  * enough. The mobile comes back as proof when the network can't identify the
- * caller (no trusted address, no usable country) or already started a trial
- * in the last 30 days. The public API passes no signals and always verifies.
+ * caller (no trusted address, no usable country), when the browser's time
+ * zone puts the person in another country than the network does, or when the
+ * network already started a trial in the last 30 days. The public API passes
+ * no signals and always verifies.
  */
 export function trialNeedsPhoneVerification(input: TrialNetworkSignals): boolean {
   if (!input.ipHash) return true;
   if (!isTrustedTrialIpCountry(input.ipCountry)) return true;
+  if (trialSignalsDisagree(input)) return true;
   return Boolean(input.networkTrialStarted);
 }
