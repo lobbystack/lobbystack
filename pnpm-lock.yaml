@@ -865,6 +865,9 @@ importers:
 
   packages/shared:
     dependencies:
+      libphonenumber-js:
+        specifier: ^1.13.17
+        version: 1.13.17
       zod:
         specifier: ^4.6.6
         version: 4.6.7

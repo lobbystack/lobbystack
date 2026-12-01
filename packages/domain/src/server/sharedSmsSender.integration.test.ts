@@ -190,9 +190,9 @@ describe.skipIf(!client)("the number a business texts from", () => {
       const cloudAppointment = await cloud.book(abroad, "agreed");
       expect(await cloud.deliver(cloudAppointment, "booking_confirmation")).toMatchObject({ kind: "skipped" });
       expect((await cloud.changeCode(await cloud.book(abroad), abroad)).issued).toMatchObject({ ok: false, status: "unavailable" });
-      // A self-hosted business's local number can.
+      // Neither can a self-hosted business's US number: a number texts only its own country and the US and Canada.
       const selfHosted = await seed(tx, { selfHosted: true });
-      expect(await selfHosted.deliver(await selfHosted.book(abroad, "agreed"), "booking_confirmation")).toMatchObject({ kind: "ready", delivery: { to: abroad, from: selfHosted.ownNumber } });
+      expect(await selfHosted.deliver(await selfHosted.book(abroad, "agreed"), "booking_confirmation")).toMatchObject({ kind: "skipped" });
     });
   });
 
@@ -200,7 +200,7 @@ describe.skipIf(!client)("the number a business texts from", () => {
     vi.stubEnv("TWILIO_ALERT_SMS_FROM", SHARED);
     await rollbackTest(async (tx) => {
       const business = await seed(tx, { selfHosted: false, ownNumber: `+447700${String(randomInt(0, 1_000_000)).padStart(6, "0")}` });
-      const customer = `+447911${String(randomInt(0, 1_000_000)).padStart(6, "0")}`;
+      const customer = `+447400${String(randomInt(0, 1_000_000)).padStart(6, "0")}`;
       const appointmentId = await business.book(customer, "agreed");
       expect(await business.deliver(appointmentId, "booking_confirmation")).toMatchObject({ kind: "ready", delivery: { to: customer, from: business.ownNumber } });
       expect(await business.changeCode(await business.book(customer), customer)).toMatchObject({ issued: { ok: true }, from: business.ownNumber });
