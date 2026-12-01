@@ -32,7 +32,7 @@ describe("featuresMarkdown", () => {
     expect(everyPlan).toContain("Free includes 30 voice minutes and a US or Canadian phone number free for 14 days.")
     expect(everyPlan).toContain("Starter and Pro include a dedicated telephone number for inbound phone calls and call transfers.")
     expect(everyPlan).not.toMatch(/Every plan includes[^\n]*\b(outbound calls|transfers|telephone call answering)\b/)
-    expect(everyPlan).toContain("unlimited concurrent calls")
+    expect(everyPlan).toContain("Free takes 5 calls at once, Starter 10, and Pro has no limit.")
   })
 })
 

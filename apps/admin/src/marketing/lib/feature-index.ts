@@ -80,7 +80,7 @@ export const featureIndexCopy = {
       calls: {
         title: "Call answering",
         tagline: "Every call answered, day or night",
-        body: "LobbyStack picks up every call, day or night, speaks 70+ languages and takes as many calls at once as your customers make.",
+        body: "LobbyStack picks up every call, day or night, speaks 70+ languages and takes several calls at once.",
       },
       booking: {
         title: "Appointment booking",
@@ -167,7 +167,7 @@ export const featureIndexCopy = {
       calls: {
         title: "Réponse aux appels",
         tagline: "Chaque appel décroché, jour et nuit",
-        body: "LobbyStack décroche chaque appel, jour et nuit, parle plus de 70 langues et prend autant d’appels à la fois qu’il en arrive.",
+        body: "LobbyStack décroche chaque appel, jour et nuit, parle plus de 70 langues et prend plusieurs appels à la fois.",
       },
       booking: {
         title: "Prise de rendez‑vous",
@@ -254,7 +254,7 @@ export const featureIndexCopy = {
       calls: {
         title: "Atención de llamadas",
         tagline: "Cada llamada atendida, día y noche",
-        body: "LobbyStack contesta cada llamada, de día o de noche, habla más de 70 idiomas y atiende todas las llamadas que entren a la vez.",
+        body: "LobbyStack contesta cada llamada, de día o de noche, habla más de 70 idiomas y atiende varias llamadas a la vez.",
       },
       booking: {
         title: "Reserva de citas",
@@ -341,7 +341,7 @@ export const featureIndexCopy = {
       calls: {
         title: "Javljanje na pozive",
         tagline: "Svaki poziv primljen, danju i noću",
-        body: "LobbyStack se javlja na svaki poziv, danju i noću, govori više od 70 jezika i vodi onoliko poziva istovremeno koliko ih stigne.",
+        body: "LobbyStack se javlja na svaki poziv, danju i noću, govori više od 70 jezika i vodi više poziva istovremeno.",
       },
       booking: {
         title: "Zakazivanje termina",

@@ -718,7 +718,7 @@ LobbyStack is an open-source AI receptionist for call-heavy small businesses. It
 ${featureIndexMarkdown("en")}
 ## Every Plan Includes
 
-Every plan includes browser voice, plain-language workflows, appointment booking, call summaries, email notifications, knowledge base, dashboard, call history, and unlimited concurrent calls.
+Every plan includes browser voice, plain-language workflows, appointment booking, call summaries, email notifications, knowledge base, dashboard, and call history. Free takes 5 calls at once, Starter 10, and Pro has no limit.
 
 Free includes 30 voice minutes and a US or Canadian phone number free for 14 days. Starter and Pro include a dedicated telephone number for inbound phone calls and call transfers. Plan allowances for transfer attempts and SMS notification segments are listed in the pricing comparison.
 `
