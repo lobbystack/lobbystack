@@ -108,6 +108,8 @@ export async function startCall(
     prospectDemoId?: string;
     maxDurationMs?: number;
     billable?: boolean;
+    /** Whether the plan's limit on calls at once applies. Calls that use no minutes are never limited. Defaults to true. */
+    limitCallsAtOnce?: boolean;
     /** The agent a browser call answers as. A phone call's comes from the dialled number, and with neither the default agent answers. */
     agentId?: string;
   },
@@ -116,7 +118,7 @@ export async function startCall(
     // First, so calls arriving together for a business on a limited plan queue
     // here, and a retried delivery waits for its first one before it looks.
     // Calls that use no minutes, such as the host's prospect demos, aren't limited.
-    const callLimit = input.billable !== false ? await lockConcurrentCallsInTransaction(tx, { businessId: input.businessId }) : null;
+    const callLimit = input.billable !== false && input.limitCallsAtOnce !== false ? await lockConcurrentCallsInTransaction(tx, { businessId: input.businessId }) : null;
     const existing = await tx.select({ id: calls.id, conversationId: calls.conversationId, contactId: calls.contactId, agentId: calls.agentId, webCallMaxDurationMs: calls.webCallMaxDurationMs }).from(calls).where(and(eq(calls.provider, input.provider), eq(calls.providerCallId, input.providerCallId))).limit(1);
     if (existing[0]?.conversationId && existing[0]?.contactId) {
       const contact = (await tx.select({ operatorBlockedAt: contacts.operatorBlockedAt }).from(contacts).where(and(eq(contacts.id, existing[0].contactId), eq(contacts.businessId, input.businessId))).limit(1))[0];

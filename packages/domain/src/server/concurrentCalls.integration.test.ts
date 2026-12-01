@@ -149,6 +149,15 @@ describe.skipIf(!testUrl)("calls at once against PostgreSQL", () => {
     await expect(browserCall(businessId, false)).resolves.toMatchObject({ callId: expect.any(String) });
   });
 
+  it("leaves the landing site's demo unlimited while it still counts its minutes", async () => {
+    const businessId = await business({ plan: "free_cloud", open: 5 });
+    const demo = await startLiveWebCall(context, { businessId, sessionId: `live_${randomUUID()}`, widgetId: "lobbystack-landing", billable: true, limitCallsAtOnce: false });
+    const [row] = await admin!.db.select({ billingExcluded: calls.billingExcluded }).from(calls).where(eq(calls.id, demo.callId));
+    expect(row).toEqual({ billingExcluded: false });
+    // Its call still takes a slot from the business's own callers.
+    await expect(ring(businessId)).rejects.toMatchObject({ code: "concurrent_call_limit_reached" });
+  });
+
   it("records a refused call as voice.concurrent_limit_reached and tells the business's admins once a day", async () => {
     const businessId = await business({ plan: "free_cloud", open: 5 });
     await expect(ring(businessId, "+14165550138")).rejects.toMatchObject({ code: "concurrent_call_limit_reached" });

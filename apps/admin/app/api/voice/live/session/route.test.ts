@@ -116,6 +116,14 @@ describe("POST /api/voice/live/session", () => {
     expect(mocks.finishLiveCall).not.toHaveBeenCalled();
   });
 
+  it("doesn't limit the landing site's demo, which still counts its minutes", async () => {
+    mocks.access.mockResolvedValue({ businessId: "biz_1", origin: "https://www.lobbystack.test", widgetId: "lobbystack-landing", dashboardTestCall: false, billable: true, publicDemo: true });
+    expect((await start("lobbystack-landing")).status).toBe(201);
+    expect(mocks.room).not.toHaveBeenCalled();
+    expect(mocks.allowance).toHaveBeenCalled();
+    expect(mocks.startLiveWebCall).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ billable: true, limitCallsAtOnce: false }));
+  });
+
   it("doesn't limit calls that use no minutes", async () => {
     mocks.access.mockResolvedValue({ businessId: "biz_1", origin: "https://admin.lobbystack.test", widgetId: "lobbystack-prospect-demo", prospectDemoId: "demo_1", dashboardTestCall: false, billable: false });
     expect((await start("lobbystack-prospect-demo", { businessSlug: "acme", prospectDemoToken: "secret" })).status).toBe(201);

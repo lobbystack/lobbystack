@@ -89,13 +89,16 @@ export async function POST(request: Request) {
       ...(access.prospectDemoId ? { prospectDemoId: access.prospectDemoId } : { dashboardTestCall: access.dashboardTestCall }),
     });
     if (!limit.allowed) return denied(limit.status, limit.code, cors);
+    // The plan's calls at once limit customers' callers and the operator's
+    // test calls, not the landing site's demo or calls that use no minutes.
+    const limitCallsAtOnce = access.billable && !access.publicDemo;
     // The rate limit shields the database, so only allowed callers reach it.
     // The caller hears nothing until this request returns, so these
     // independent reads run together.
     const [billing, atLimit, loadedSnapshot] = await Promise.all([
       access.billable ? getWebVoiceBillingAllowance(domain, { businessId: access.businessId, ...(maxDurationMs ? { maxDurationMs } : {}) }) : undefined,
       // The plan's calls at once, checked before OpenAI bills a session.
-      access.billable ? checkWebCallRoom(domain, { businessId: access.businessId, provider: "openai_live" }) : null,
+      limitCallsAtOnce ? checkWebCallRoom(domain, { businessId: access.businessId, provider: "openai_live" }) : null,
       // A business that was never published has no snapshot until this builds one.
       getBusinessSnapshotForAgent(domain, { businessId: access.businessId, agentId: access.agentId }),
     ]);
@@ -120,6 +123,7 @@ export async function POST(request: Request) {
         sessionId,
         widgetId: access.widgetId,
         billable: access.billable,
+        limitCallsAtOnce,
         ...(access.agentId ? { agentId: access.agentId } : {}),
         ...(maxDurationMs ? { maxDurationMs } : {}),
         ...(access.prospectDemoId ? { sessionPurpose: "prospect_demo", prospectDemoId: access.prospectDemoId } : {}),

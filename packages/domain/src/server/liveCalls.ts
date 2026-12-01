@@ -114,7 +114,7 @@ export async function extendLiveCallReservation(context: DomainContext, input: {
  */
 export async function startLiveWebCall(
   context: DomainContext,
-  input: { businessId: string; sessionId: string; widgetId: string; billable: boolean; maxDurationMs?: number; sessionPurpose?: string; prospectDemoId?: string; originUrl?: string; userAgent?: string; agentId?: string },
+  input: { businessId: string; sessionId: string; widgetId: string; billable: boolean; limitCallsAtOnce?: boolean; maxDurationMs?: number; sessionPurpose?: string; prospectDemoId?: string; originUrl?: string; userAgent?: string; agentId?: string },
 ) {
   const call = await startCall(context, {
     businessId: input.businessId,
@@ -127,6 +127,7 @@ export async function startLiveWebCall(
     liveModel: LIVE_MODEL,
     widgetId: input.widgetId,
     billable: input.billable,
+    ...(input.limitCallsAtOnce !== undefined ? { limitCallsAtOnce: input.limitCallsAtOnce } : {}),
     ...(input.maxDurationMs !== undefined ? { maxDurationMs: input.maxDurationMs } : {}),
     ...(input.sessionPurpose ? { sessionPurpose: input.sessionPurpose } : {}),
     ...(input.prospectDemoId ? { prospectDemoId: input.prospectDemoId } : {}),
