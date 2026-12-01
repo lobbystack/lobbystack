@@ -142,7 +142,7 @@ describe("PolarSubscriptionReader", () => {
       ok: true,
       json: async () => ({
         items: [
-          { id: "sub-1", status: "canceled", product_id: "prod-pro", customer_id: "cust-1", current_period_end: "2026-09-12T00:00:00Z", started_at: "2026-01-12T00:00:00Z", ended_at: "2026-09-12T00:00:00Z", cancel_at_period_end: false, customer: { id: "cust-1", external_id: "business:legacy-1", email: "owner@example.com", name: "Owner Name", metadata: { externalCustomerId: "business:legacy-1", seats: 3 } } },
+          { id: "sub-1", status: "canceled", product_id: "prod-pro", customer_id: "cust-1", current_period_end: "2026-09-12T00:00:00Z", started_at: "2026-01-12T00:00:00Z", ended_at: "2026-09-12T00:00:00Z", ends_at: "2026-09-12T00:00:00Z", modified_at: "2026-09-12T00:00:01Z", cancel_at_period_end: false, customer: { id: "cust-1", external_id: "business:legacy-1", email: "owner@example.com", name: "Owner Name", metadata: { externalCustomerId: "business:legacy-1", seats: 3 } } },
           { status: "active" },
         ],
         pagination: { total_count: 101, max_page: 2 },
@@ -157,7 +157,7 @@ describe("PolarSubscriptionReader", () => {
     expect(page).toEqual({
       totalCount: 101,
       maxPage: 2,
-      items: [{ id: "sub-1", status: "canceled", productId: "prod-pro", customerId: "cust-1", customerExternalId: "business:legacy-1", customerMetadata: { externalCustomerId: "business:legacy-1" }, currentPeriodEnd: "2026-09-12T00:00:00Z", startedAt: "2026-01-12T00:00:00Z", endedAt: "2026-09-12T00:00:00Z", cancelAtPeriodEnd: false }],
+      items: [{ id: "sub-1", status: "canceled", productId: "prod-pro", customerId: "cust-1", customerExternalId: "business:legacy-1", customerMetadata: { externalCustomerId: "business:legacy-1" }, currentPeriodEnd: "2026-09-12T00:00:00Z", startedAt: "2026-01-12T00:00:00Z", endedAt: "2026-09-12T00:00:00Z", endsAt: "2026-09-12T00:00:00Z", modifiedAt: "2026-09-12T00:00:01Z", cancelAtPeriodEnd: false }],
     });
     expect(JSON.stringify(page)).not.toContain("owner@example.com");
     expect(JSON.stringify(page)).not.toContain("Owner Name");

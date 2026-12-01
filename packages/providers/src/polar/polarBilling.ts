@@ -1,4 +1,4 @@
-import { assertCertificationBillingSandbox, assertCertificationRecipient } from "@lobbystack/shared";
+import { assertCertificationBillingSandbox, assertCertificationRecipient, type PolarSubscriptionPage, type PolarSubscriptionSnapshot } from "@lobbystack/shared";
 
 export type PolarBillingConfig = {
   accessToken: string;
@@ -150,24 +150,8 @@ export class PolarBillingProvider {
   }
 }
 
-/**
- * A Polar subscription as the reconciliation report reads it. It keeps the
- * customer's ids and string metadata, and drops their name and email.
- */
-export type PolarSubscriptionSnapshot = {
-  id: string;
-  status: string;
-  productId: string | null;
-  customerId: string | null;
-  customerExternalId: string | null;
-  customerMetadata: Record<string, string>;
-  currentPeriodEnd: string | null;
-  startedAt: string | null;
-  endedAt: string | null;
-  cancelAtPeriodEnd: boolean;
-};
-
-export type PolarSubscriptionPage = { items: PolarSubscriptionSnapshot[]; totalCount: number; maxPage: number };
+// The reconciliation report and the billing sync read subscriptions in this shape.
+export type { PolarSubscriptionPage, PolarSubscriptionSnapshot } from "@lobbystack/shared";
 
 function stringOrNull(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
@@ -190,6 +174,8 @@ function subscriptionSnapshot(value: unknown): PolarSubscriptionSnapshot | null 
     currentPeriodEnd: stringOrNull(row.current_period_end),
     startedAt: stringOrNull(row.started_at),
     endedAt: stringOrNull(row.ended_at),
+    endsAt: stringOrNull(row.ends_at),
+    modifiedAt: stringOrNull(row.modified_at),
     cancelAtPeriodEnd: row.cancel_at_period_end === true,
   };
 }

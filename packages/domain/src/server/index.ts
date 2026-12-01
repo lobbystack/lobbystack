@@ -6,6 +6,7 @@ export * from "./activation";
 export * from "./callForwarding";
 export { CONCURRENT_CALL_STALE_MS, checkWebCallRoom, isConcurrentCallLimitError } from "./concurrentCalls";
 export * from "./billing";
+export * from "./billingSync";
 export * from "./billingAccess";
 export * from "./branding";
 export * from "./brands";

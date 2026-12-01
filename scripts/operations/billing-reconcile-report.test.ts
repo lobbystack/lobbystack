@@ -8,10 +8,9 @@ vi.mock("@lobbystack/db", async () => ({ ...(await import("../../packages/db/src
 vi.mock("@lobbystack/providers", async () => await import("../../packages/providers/src/polar/polarBilling"));
 vi.mock("@lobbystack/shared", async () => await import("../../packages/shared/src/index"));
 
-import type { PolarSubscriptionSnapshot } from "@lobbystack/providers";
-import { selfHostedSupportCatalog } from "@lobbystack/shared";
+import { buildReconcileReport, mismatchReasons, readAllSubscriptions, selfHostedSupportCatalog, type AppBillingAccount, type AppBusiness, type MismatchReason, type PolarSubscriptionSnapshot, type ReconcileReport } from "@lobbystack/shared";
 
-import { buildReconcileReport, formatReportTable, mismatchReasons, readAllSubscriptions, readAppBusinesses, type AppBillingAccount, type AppBusiness, type MismatchReason, type ReconcileReport } from "./billing-reconcile-report";
+import { formatReportTable, readAppBusinesses } from "./billing-reconcile-report";
 
 // Made-up ids throughout.
 const businessA = "11111111-1111-4111-8111-111111111111";
@@ -19,11 +18,11 @@ const businessB = "22222222-2222-4222-8222-222222222222";
 const env = { POLAR_PRO_MONTHLY_PRODUCT_ID: "prod-pro", POLAR_STARTER_MONTHLY_PRODUCT_ID: "prod-starter", POLAR_EXTRA_NUMBERS_PRODUCT_ID: "prod-numbers", POLAR_PARTNER_SCALE_MONTHLY_PRODUCT_ID: "prod-scale" };
 
 function subscription(overrides: Partial<PolarSubscriptionSnapshot> = {}): PolarSubscriptionSnapshot {
-  return { id: "sub-1", status: "active", productId: "prod-pro", customerId: "cust-1", customerExternalId: `business:${businessA}`, customerMetadata: {}, currentPeriodEnd: "2026-12-12T00:00:00.000Z", startedAt: "2026-01-12T00:00:00.000Z", endedAt: null, cancelAtPeriodEnd: false, ...overrides };
+  return { id: "sub-1", status: "active", productId: "prod-pro", customerId: "cust-1", customerExternalId: `business:${businessA}`, customerMetadata: {}, currentPeriodEnd: "2026-12-12T00:00:00.000Z", startedAt: "2026-01-12T00:00:00.000Z", endedAt: null, endsAt: null, modifiedAt: "2026-11-12T00:00:00.000Z", cancelAtPeriodEnd: false, ...overrides };
 }
 
 function account(overrides: Partial<AppBillingAccount> = {}): AppBillingAccount {
-  return { source: "polar", customerId: "cust-1", subscriptionId: "sub-1", plan: "pro", subscriptionState: "active", currentPeriodEnd: new Date("2026-12-12T00:00:00.000Z"), ...overrides };
+  return { source: "polar", customerId: "cust-1", subscriptionId: "sub-1", plan: "pro", subscriptionState: "active", currentPeriodEnd: new Date("2026-12-12T00:00:00.000Z"), keptByHand: false, ...overrides };
 }
 
 function business(overrides: Partial<AppBusiness> = {}): AppBusiness {
@@ -40,7 +39,7 @@ describe("buildReconcileReport", () => {
   it("reports nothing when Polar and the app agree", () => {
     const result = report([subscription()], [business()]);
     expect(result.rows).toEqual([]);
-    expect(result.summary).toEqual({ polarSubscriptions: 1, skipped: { support: 0, extraNumbers: 0, partner: 0 }, businessesWithBillingAccount: 1, mismatches: 0 });
+    expect(result.summary).toEqual({ polarSubscriptions: 1, skipped: { support: 0, extraNumbers: 0, partner: 0 }, businessesWithBillingAccount: 1, mismatches: 0, changes: 0 });
   });
 
   it("flags a subscription that ended in Polar while the app still holds the paid plan", () => {
@@ -52,6 +51,7 @@ describe("buildReconcileReport", () => {
       polar: { subscriptionId: "sub-1", product: "pro", status: "canceled", periodEnd: "2026-09-12T00:00:00.000Z", endedAt: "2026-09-12T00:00:00.000Z" },
       match: "uuid",
       reasons: ["ended in Polar but live in app"],
+      change: { subscriptionId: "sub-1", state: "canceled", plan: null, billingInterval: null, periodEnd: "2026-09-12T00:00:00.000Z", endsAt: null, modifiedAt: "2026-11-12T00:00:00.000Z", cancelAtPeriodEnd: false },
     }]);
   });
 
@@ -81,7 +81,7 @@ describe("buildReconcileReport", () => {
 
   it("lists a Polar customer that names no business in the app", () => {
     const result = report([subscription({ customerExternalId: "business:legacy-unknown", customerId: "cust-unknown" })], []);
-    expect(result.rows).toEqual([{ businessId: null, app: null, polar: expect.objectContaining({ subscriptionId: "sub-1" }), match: "none", reasons: ["no app business for Polar customer"] }]);
+    expect(result.rows).toEqual([{ businessId: null, app: null, polar: expect.objectContaining({ subscriptionId: "sub-1" }), match: "none", reasons: ["no app business for Polar customer"], change: null }]);
   });
 
   it("flags a matched business that has no billing account", () => {
@@ -103,10 +103,12 @@ describe("buildReconcileReport", () => {
     expect(result.rows.map((row) => row.match)).toEqual(["metadata"]);
   });
 
-  it("matches a customer keyed only by a legacy id, and says webhooks can't resolve it", () => {
+  it("matches a customer keyed only by a legacy id, which webhooks now resolve", () => {
     const polar = subscription({ customerExternalId: "business:legacy-b", customerId: "cust-b", id: "sub-b", status: "active" });
     const result = report([polar], [business({ businessId: businessB, legacyId: "legacy-b", account: account({ customerId: "cust-b", subscriptionId: "sub-b" }) })]);
-    expect(result.rows).toEqual([expect.objectContaining({ businessId: businessB, match: "legacy id", reasons: ["webhooks can't resolve this customer"] })]);
+    expect(result.rows).toEqual([]);
+    const live = subscription({ customerExternalId: null, customerId: "cust-1" });
+    expect(report([live], [business()]).rows).toEqual([expect.objectContaining({ match: "polar customer id", reasons: ["webhooks can't resolve this customer"] })]);
   });
 
   it("matches a bare legacy id without the business: prefix", () => {
@@ -137,13 +139,39 @@ describe("buildReconcileReport", () => {
       [[subscription({ status: "past_due" })], [business()]],
       [[subscription({ id: "sub-2", productId: "prod-starter", status: "trialing", currentPeriodEnd: null })], [business()]],
       [[subscription(), subscription({ id: "sub-2" })], [business()]],
-      [[subscription({ customerExternalId: "business:legacy-a" })], [business()]],
+      [[subscription({ customerExternalId: null })], [business()]],
       [[subscription({ customerExternalId: "nobody", customerId: null })], []],
       [[subscription()], [business({ account: null })]],
       [[], [business()]],
     ];
     for (const [subscriptions, businesses] of cases) for (const row of report(subscriptions, businesses).rows) for (const reason of row.reasons) seen.add(reason);
     expect([...seen].sort()).toEqual([...mismatchReasons].sort());
+  });
+});
+
+describe("the billing sync's changes", () => {
+  const change = (polar: Partial<PolarSubscriptionSnapshot>, app: Partial<AppBillingAccount> = {}) => report([subscription(polar)], [business({ account: account(app) })]).rows[0]?.change ?? null;
+
+  it("ends the plan only once Polar cancels or revokes the account's own subscription", () => {
+    expect(change({ status: "canceled", endedAt: "2026-09-12T00:00:00.000Z" })).toMatchObject({ subscriptionId: "sub-1", state: "canceled", plan: null });
+    expect(change({ status: "unpaid" })).toBeNull();
+    expect(change({ status: "paused" })).toBeNull();
+    expect(change({ id: "sub-old", status: "canceled" })).toBeNull();
+  });
+
+  it("applies a live subscription's plan, and keeps the paid plan while it's past due", () => {
+    expect(change({}, { plan: "free_cloud", subscriptionState: "canceled" })).toMatchObject({ plan: "pro", billingInterval: "monthly", state: "active" });
+    expect(change({ status: "past_due" })).toMatchObject({ plan: "pro", state: "past_due" });
+    expect(change({ status: "past_due" }, { subscriptionState: "past_due" })).toBeNull();
+    expect(change({ productId: "prod-retired" }, { plan: "free_cloud", subscriptionState: "canceled" })).toBeNull();
+  });
+
+  it("lists a plan kept by hand as skipped, and leaves a managed plan alone", () => {
+    const kept = (polar: PolarSubscriptionSnapshot[]) => report(polar, [business({ account: account({ keptByHand: true, currentPeriodEnd: new Date("2026-06-12T00:00:00.000Z") }) })]);
+    expect(kept([]).rows).toEqual([expect.objectContaining({ businessId: businessA, skipped: "plan kept by hand", change: null, reasons: ["live in app but no Polar subscription"] })]);
+    expect(kept([subscription({ status: "canceled" })]).rows).toEqual([expect.objectContaining({ skipped: "plan kept by hand", change: null })]);
+    expect(kept([subscription({ status: "canceled" })]).summary.changes).toBe(0);
+    expect(report([subscription()], [business({ account: account({ source: "managed", plan: "enterprise", subscriptionState: "canceled" }) })]).rows).toEqual([expect.objectContaining({ skipped: "managed plan", change: null })]);
   });
 });
 
@@ -170,8 +198,8 @@ describe("read-only access", () => {
   it("reads businesses with a single select inside a read-only transaction", async () => {
     const queries: unknown[] = [];
     const rows = [
-      { businessId: businessA, legacyId: "legacy-a", accountId: "acct-1", source: "polar", customerId: "cust-1", subscriptionId: "sub-1", plan: "pro", subscriptionState: "active", currentPeriodEnd: new Date("2026-12-12T00:00:00.000Z") },
-      { businessId: businessB, legacyId: null, accountId: null, source: null, customerId: null, subscriptionId: null, plan: null, subscriptionState: null, currentPeriodEnd: null },
+      { businessId: businessA, legacyId: "legacy-a", accountId: "acct-1", source: "polar", customerId: "cust-1", subscriptionId: "sub-1", plan: "pro", subscriptionState: "active", currentPeriodEnd: new Date("2026-12-12T00:00:00.000Z"), keptByHand: false },
+      { businessId: businessB, legacyId: null, accountId: null, source: null, customerId: null, subscriptionId: null, plan: null, subscriptionState: null, currentPeriodEnd: null, keptByHand: null },
     ];
     // A transaction that can only select: any write method would be missing and throw.
     const tx = { select: (fields: unknown) => ({ from: (table: unknown) => ({ leftJoin: (joined: unknown, on: unknown) => { queries.push({ fields, table, joined, on }); return Promise.resolve(rows); } }) }) };
@@ -193,8 +221,8 @@ describe("read-only access", () => {
       "node:url": ["pathToFileURL"],
       "node:util": ["parseArgs"],
       "@lobbystack/db": ["Database", "billingAccounts", "businesses", "createDatabaseClient"],
-      "@lobbystack/providers": ["PolarSubscriptionPage", "PolarSubscriptionReader", "PolarSubscriptionSnapshot"],
-      "@lobbystack/shared": ["billingIntervals", "extraNumbersProductId", "hasLiveEntitlement", "hostedCheckoutPlanSlugs", "isUuid", "liveSubscriptionStates", "partnerTierForProduct", "selfHostedSupportProduct"],
+      "@lobbystack/providers": ["PolarSubscriptionReader"],
+      "@lobbystack/shared": ["AppBusiness", "ReconcileReport", "buildReconcileReport", "readAllSubscriptions"],
       "drizzle-orm": ["eq"],
     });
     expect(source).not.toMatch(/import\(/);
@@ -211,10 +239,11 @@ describe("formatReportTable", () => {
     expect(lines[1]).toContain(businessA);
     expect(lines[1]).toContain("2026-09-12");
     expect(lines[1]).toContain("ended in Polar but live in app");
-    expect(lines.at(-1)).toBe("Mismatches: 1. Polar subscriptions read: 1, skipped: 0 support, 0 extra numbers, 0 partner. Billing accounts read: 1.");
+    expect(lines[1]).toMatch(/keep plan, canceled$/);
+    expect(lines.at(-1)).toBe("Mismatches: 1. Changes the billing sync makes: 1. Polar subscriptions read: 1, skipped: 0 support, 0 extra numbers, 0 partner. Billing accounts read: 1.");
   });
 
   it("prints only the summary when nothing disagrees", () => {
-    expect(formatReportTable(report([], []))).toBe("Mismatches: 0. Polar subscriptions read: 0, skipped: 0 support, 0 extra numbers, 0 partner. Billing accounts read: 0.");
+    expect(formatReportTable(report([], []))).toBe("Mismatches: 0. Changes the billing sync makes: 0. Polar subscriptions read: 0, skipped: 0 support, 0 extra numbers, 0 partner. Billing accounts read: 0.");
   });
 });
