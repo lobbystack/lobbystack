@@ -250,14 +250,14 @@ describe("LiveCallController greeting", () => {
 
   const greetingNotes = (socket: FakeSocket) => sentOfType(socket, "session.thinking.append").filter((event) => event.event_id === "caller_over_greeting");
 
-  async function greetingHeard(greetingEvents: GreetingEvent[]) {
+  async function greetingHeard(greetingEvents: GreetingEvent[], said = "Thanks for") {
     const call = setup({ onGreeting: (event) => greetingEvents.push(event) });
     call.socket.socket.emit("open");
     startSession(call.socket);
     await vi.advanceTimersByTimeAsync(500);
     call.socket.emit("session.commentary.appended", { client_event_id: "greeting_1" });
     await vi.advanceTimersByTimeAsync(500);
-    call.socket.emit("session.output_transcript.delta", { delta: "Thanks for", start_ms: 300, end_ms: 900 });
+    call.socket.emit("session.output_transcript.delta", { delta: said, start_ms: 300, end_ms: 900 });
     return call;
   }
 
@@ -278,10 +278,21 @@ describe("LiveCallController greeting", () => {
   it("reports a greeting that played out before the caller spoke, and leaves GPT-Live alone", async () => {
     fakeTimers();
     const greetingEvents: GreetingEvent[] = [];
-    const { socket } = await greetingHeard(greetingEvents);
+    const { socket } = await greetingHeard(greetingEvents, "Thanks for calling Northside Plumbing.");
     socket.emit("session.input_transcript.delta", { delta: "Hi, I need a plumber", start_ms: 1_200, end_ms: 1_900 });
     expect(greetingNotes(socket)).toHaveLength(0);
     expect(greetingEvents.at(-1)).toMatchObject({ step: "completed", attempt: 1 });
+  });
+
+  // In the eval, GPT-Live stopped at "Thank you for calling" when the caller
+  // spoke, and their transcript started after its last word.
+  it("takes a greeting the agent stopped partway through as cut short, though the caller's words start after it", async () => {
+    fakeTimers();
+    const greetingEvents: GreetingEvent[] = [];
+    const { socket } = await greetingHeard(greetingEvents);
+    socket.emit("session.input_transcript.delta", { delta: "Hi, are you open on Saturday?", start_ms: 1_000, end_ms: 2_200 });
+    expect(greetingNotes(socket)).toHaveLength(1);
+    expect(greetingEvents.at(-1)).toMatchObject({ step: "interrupted" });
   });
 
   it("sends no note when the caller spoke before the greeting started", async () => {

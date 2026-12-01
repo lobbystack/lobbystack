@@ -431,6 +431,8 @@ export class LiveCallController {
   // was cut short by the caller, or came after the caller spoke first.
   private greetingSpoken = false;
   private greetingOutcome: "completed" | "interrupted" | "after_caller" | undefined;
+  // How many words the greeting command asked for.
+  private greetingWords = 0;
   private readonly pendingAppends = new Map<string, PendingAppend>();
   // Delegations run one at a time in arrival order. A newer request supersedes
   // an unfinished older one: its result goes to GPT-Live as background facts
@@ -792,6 +794,7 @@ export class LiveCallController {
       if (!greeting) return this.armSilence();
       if (stopped()) return;
       this.greetingAttempts += 1;
+      this.greetingWords = spokenWordCount(greeting);
       this.send({ type: "session.commentary.append", delegation_id: null, content: greetingCommand(greeting), event_id: `greeting_${this.greetingAttempts}` }, { kind: "greeting" });
       this.reportGreeting("sent", trigger);
       // An acknowledgment moves this to the retry's wait. Without one, the session isn't taking commands.
@@ -810,9 +813,11 @@ export class LiveCallController {
   }
 
   /**
-   * The caller's first words show how the greeting went. Words that start
-   * before the agent's speech so far ends cut the greeting short: GPT-Live
-   * stops to listen, and a quiet note keeps it on the caller's words, so it
+   * The caller's first words show how the greeting went. They cut it short
+   * when they start before the agent's speech so far ends, or when the agent
+   * has said fewer words than the greeting has: GPT-Live stops as soon as it
+   * hears the caller, so its last word can end before their transcript
+   * starts. A quiet note then keeps GPT-Live on the caller's words, so it
    * doesn't say the greeting again over them. On a call from November 26 to
    * 30, a greeting cut after its first word was followed by a second one.
    */
@@ -823,7 +828,8 @@ export class LiveCallController {
       this.greetingOutcome = "after_caller";
       return;
     }
-    if (callerStartMs >= this.lastSpeechEndMs) {
+    const agentWords = spokenWordCount(this.turns.filter((turn) => turn.role === "agent").map((turn) => turn.text).join(" "));
+    if (callerStartMs >= this.lastSpeechEndMs && agentWords >= this.greetingWords) {
       this.greetingOutcome = "completed";
       this.reportGreeting("completed");
       return;
