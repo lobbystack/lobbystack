@@ -122,11 +122,14 @@ export const SESSION_CLOSE_TIMEOUT_MS = 15_000;
 const ICE_GATHERING_TIMEOUT_MS = 10_000;
 
 // How long a call shows as connecting after the peer connects, when neither
-// side has spoken. The worker sends its first greeting command 4 seconds into
-// the session, OpenAI acknowledges it within 0.7 seconds, and GPT-Live speaks
-// within 4 seconds of that (docs/voice/runtime.md), so a first-command greeting
-// lands by 8.7 seconds. Half of those commands go unspoken, and later ones land
-// up to 19 seconds in; by then the caller needs to see they can talk first.
+// side has spoken. The worker sends the greeting command once the caller's
+// audio reaches the session, about when the peer connects, or 2.5 seconds
+// after the session starts. OpenAI acknowledges it within 0.7 seconds, and on
+// November 2 GPT-Live spoke within 1.6 seconds of the worker attaching
+// (docs/voice/runtime.md). The worker sends an unspoken command again 4.5
+// seconds after its acknowledgment, so that retry speaks by about 7 seconds.
+// Later ones land up to 19 seconds in; by then the caller needs to see they
+// can talk first.
 export const AGENT_SPEECH_WAIT_MS = 9_000;
 // The worker's voice threshold (VOICE_RMS 400 on 16-bit PCM), as a -1 to 1 level.
 const VOICE_LEVEL = 400 / 32_768;
@@ -302,10 +305,17 @@ export function useWebVoiceCall({
   const closingRef = useRef<(() => void) | null>(null);
   // Stops whatever is watching for the first words of the current call.
   const agentWaitRef = useRef<Array<() => void>>([]);
+  // Stops waiting for a tap or key press to start audio the browser refused to play.
+  const playbackRetryRef = useRef<(() => void) | null>(null);
 
   const stopAgentWait = () => {
     agentWaitRef.current.forEach((stop) => stop());
     agentWaitRef.current = [];
+  };
+
+  const stopPlaybackRetry = () => {
+    playbackRetryRef.current?.();
+    playbackRetryRef.current = null;
   };
 
   const invalidatePendingStart = () => {
@@ -366,6 +376,7 @@ export function useWebVoiceCall({
     const resetState = options.resetState ?? true;
     invalidatePendingStart();
     stopAgentWait();
+    stopPlaybackRetry();
     window.clearTimeout(disconnectTimerRef.current);
     disconnectTimerRef.current = undefined;
     localStreamRef.current?.getTracks().forEach((track) => track.stop());
@@ -574,13 +585,42 @@ export function useWebVoiceCall({
         emit("ended", { endedBy: "agent" satisfies WebVoiceEndedBy });
       };
 
+      // A browser can refuse to play audio that didn't start from a tap or a
+      // click, and the caller then hears nothing while the call goes on. The
+      // refusal goes to the call's error event once, and the caller's next tap
+      // or key press tries again. An AbortError only means the call replaced
+      // or cleared the audio first.
+      let reportedBlocked = false;
+      const playRemoteAudio = (audio: HTMLAudioElement) => {
+        void audio.play().catch((error: unknown) => {
+          if (attemptId !== startCallAttemptRef.current || !isCurrentCall()) return;
+          const errorName = error instanceof Error || error instanceof DOMException ? error.name : "unknown";
+          if (errorName === "AbortError") return;
+          if (!reportedBlocked) {
+            reportedBlocked = true;
+            emit("error", { reason: "audio_blocked", errorName });
+          }
+          stopPlaybackRetry();
+          const retry = () => {
+            stopPlaybackRetry();
+            playRemoteAudio(audio);
+          };
+          window.addEventListener("pointerdown", retry, true);
+          window.addEventListener("keydown", retry, true);
+          playbackRetryRef.current = () => {
+            window.removeEventListener("pointerdown", retry, true);
+            window.removeEventListener("keydown", retry, true);
+          };
+        });
+      };
+
       connection.ontrack = (event) => {
         const [stream] = event.streams;
         const remote = stream ?? new MediaStream([event.track]);
         if (remoteAudioRef.current) {
           setRemoteStream(remote);
           remoteAudioRef.current.srcObject = remote;
-          void remoteAudioRef.current.play().catch(() => undefined);
+          playRemoteAudio(remoteAudioRef.current);
         }
         if (!agentSpeaking && attemptId === startCallAttemptRef.current) {
           agentWaitRef.current.push(watchForVoice(remote, markAgentSpeaking));

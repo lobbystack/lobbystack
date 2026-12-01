@@ -368,6 +368,53 @@ describe("waiting for the agent's first words", () => {
     expect(call.call().status).toBe("error");
   });
 
+  // A call the browser can't play is silent for the caller, so it has to show up.
+  it("reports audio the browser refuses to play, and plays it on the caller's next tap", async () => {
+    const call = await startCall();
+    const play = vi.fn().mockRejectedValueOnce(new DOMException("play() can only be initiated by a user gesture.", "NotAllowedError")).mockRejectedValueOnce(new DOMException("Still blocked.", "NotAllowedError")).mockResolvedValue(undefined);
+    call.call().remoteAudioRef.current = { play, srcObject: null } as unknown as HTMLAudioElement;
+    call.playRemoteAudio();
+    call.connect();
+    await act(async () => undefined);
+    expect(call.onEvent.mock.calls.filter(([event]) => event === "error")).toEqual([["error", expect.objectContaining({ reason: "audio_blocked", errorName: "NotAllowedError" })]]);
+    // The call goes on: the caller can still talk, and the agent still hears them.
+    expect(call.call().status).toBe("connecting");
+    expect(call.call().errorKey).toBeNull();
+
+    await act(async () => { window.dispatchEvent(new Event("keydown")); });
+    expect(play).toHaveBeenCalledTimes(2);
+    // A second refusal waits for the next tap, and isn't reported again.
+    await act(async () => { window.dispatchEvent(new Event("pointerdown")); });
+    expect(play).toHaveBeenCalledTimes(3);
+    await act(async () => { window.dispatchEvent(new Event("pointerdown")); });
+    expect(play).toHaveBeenCalledTimes(3);
+    expect(call.onEvent.mock.calls.filter(([event]) => event === "error")).toHaveLength(1);
+  });
+
+  it("doesn't report a play request the call itself interrupted", async () => {
+    const call = await startCall();
+    const play = vi.fn().mockRejectedValue(new DOMException("The play() request was interrupted by a new load request.", "AbortError"));
+    call.call().remoteAudioRef.current = { play, srcObject: null } as unknown as HTMLAudioElement;
+    call.playRemoteAudio();
+    await act(async () => undefined);
+    expect(call.onEvent.mock.calls.filter(([event]) => event === "error")).toHaveLength(0);
+    await act(async () => { window.dispatchEvent(new Event("pointerdown")); });
+    expect(play).toHaveBeenCalledOnce();
+  });
+
+  it("stops waiting for a tap once the call ends", async () => {
+    const call = await startCall();
+    const play = vi.fn().mockRejectedValue(new DOMException("Blocked.", "NotAllowedError"));
+    call.call().remoteAudioRef.current = { play, srcObject: null } as unknown as HTMLAudioElement;
+    call.playRemoteAudio();
+    call.connect();
+    await act(async () => undefined);
+    call.deliver({ type: "session.closed", reason: "close_requested" });
+    expect(call.call().status).toBe("ended");
+    await act(async () => { window.dispatchEvent(new Event("pointerdown")); });
+    expect(play).toHaveBeenCalledOnce();
+  });
+
   it("lets a recovered blip go on waiting, without a second connected event", async () => {
     const call = await startCall();
     call.connect();
