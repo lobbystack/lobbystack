@@ -311,8 +311,8 @@
         "line": "Pozivi na {{from}} sada stižu do agenta."
       },
       "calls_at_limit": {
-        "title": "Pozivalac nije dobio agenta",
-        "line": "Vaš paket prima {{limit}} poziva istovremeno. Pređite na veći paket za više."
+        "title": "Pozivalac nije mogao da dobije agenta",
+        "line": "Vaš paket prima do {{limit}} poziva istovremeno. Nadogradite paket da biste primali više."
       },
       "invite_accepted": {
         "title": "{{email}} je sada u Vašem timu",

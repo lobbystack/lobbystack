@@ -312,7 +312,7 @@
       },
       "calls_at_limit": {
         "title": "Un appelant n'a pas pu joindre votre agent",
-        "line": "Votre forfait prend {{limit}} appels à la fois. Changez de forfait pour en prendre plus."
+        "line": "Votre forfait permet {{limit}} appels simultanés. Changez de forfait pour en recevoir plus."
       },
       "invite_accepted": {
         "title": "{{email}} a rejoint votre équipe",
