@@ -153,7 +153,7 @@ Si su recepcionista con IA depende de una cadena de ramas para decidir qué deci
 
 LobbyStack sustituye esa capa. Se encarga del comportamiento de la llamada en vivo, el estado de la llamada, los resultados de las herramientas, el contexto de la transcripción, el motivo del traspaso y el resultado final.
 
-Puede seguir usando n8n, Zapier o Make para automatizaciones fuera de la llamada. Los webhooks firmados de LobbyStack pueden activarlas después de la llamada, así que se quedan fuera de la llamada en vivo. La recepcionista con IA debe poder decidir la siguiente acción responsable durante la llamada y luego registrar un resultado limpio en el que el equipo pueda confiar.
+Puede seguir usando n8n, Zapier o Make para automatizaciones fuera de la llamada. Los webhooks firmados de LobbyStack pueden activarlas después de la llamada, así que se quedan fuera de la llamada en vivo. Nuestra [comparativa de recepcionista con IA en n8n](/es/blog/n8n-ai-receptionist/) muestra cómo conectar ambos. La recepcionista con IA debe poder decidir la siguiente acción responsable durante la llamada y luego registrar un resultado limpio en el que el equipo pueda confiar.
 
 ## Dónde encaja LobbyStack
 
