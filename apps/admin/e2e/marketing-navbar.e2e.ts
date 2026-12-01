@@ -69,13 +69,13 @@ test("the menus open and move from the keyboard, and Escape closes them", async 
   await expect(page.getByRole("link", { name: "Réponse hors horaires" })).toBeHidden();
 });
 
-test("every menu panel stays inside the page's side margins", async ({ page }) => {
-  // Spanish and French have the longest labels, so their panels are the widest.
-  for (const [path, labels] of [
-    ["/es/", ["Producto", "Soluciones", "Recursos"]],
-    ["/fr/", ["Produit", "Solutions", "Ressources"]],
-  ] as const) {
-    for (const width of [1024, 1280, 1440]) {
+// Spanish and French have the longest labels, so their panels are the widest.
+for (const [path, labels] of [
+  ["/es/", ["Producto", "Soluciones", "Recursos"]],
+  ["/fr/", ["Produit", "Solutions", "Ressources"]],
+] as const) {
+  for (const width of [1024, 1280, 1440]) {
+    test(`every ${path} menu panel stays inside the page's side margins at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await openSite(page, path);
       // The header's inner row has the page's content width and side padding.
@@ -105,9 +105,9 @@ test("every menu panel stays inside the page's side margins", async ({ page }) =
         await page.keyboard.press("Escape");
         await expect(content).toBeHidden();
       }
-    }
+    });
   }
-});
+}
 
 test("a signed-in visitor gets one Dashboard link in their language", async ({ page: signUpPage, context }, testInfo) => {
   test.setTimeout(120_000);
