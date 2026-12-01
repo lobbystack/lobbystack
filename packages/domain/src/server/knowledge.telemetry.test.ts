@@ -17,6 +17,8 @@ vi.mock("../authz", async (original) => ({
 
 vi.mock("./productEvents", () => ({ recordProductEvent: mocks.recordProductEvent, recordProductEventBestEffort: mocks.recordProductEvent }));
 
+import type { SQL } from "drizzle-orm";
+import { PgDialect } from "drizzle-orm/pg-core";
 import { validateTelemetryEvent } from "@lobbystack/telemetry";
 
 import { indexDocumentText, refreshBusinessSnapshot, searchKnowledgeEvidence } from "./knowledge";
@@ -87,6 +89,39 @@ describe("knowledge search telemetry", () => {
     const { properties } = mocks.recordProductEvent.mock.calls[0]![1];
     expect(properties).toMatchObject({ mode: "keyword", outcome: "unavailable", fallbackUsed: true, keywordFailure: "statement_timeout", semanticFailure: "statement_timeout" });
     expect(JSON.stringify(properties)).not.toContain("appel");
+  });
+
+  it("logs a warning with the side and reason when a side of the search fails, never the question", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      const timeout = Object.assign(new Error("Failed query: SELECT ... params: coûte,appel"), { code: "57014" });
+      // The keyword statement times out; the embedding side's statement answers.
+      const dialect = new PgDialect();
+      searchTransactions(async (statement) => {
+        if (dialect.sqlToQuery(statement as SQL).sql.includes("to_tsquery")) throw timeout;
+        return { rows: [] };
+      });
+      const embeddings = { fingerprint: "test", embed: async (values: string[]) => { await Promise.resolve(); return values.map(() => [0.1, 0.2]); } };
+
+      await searchKnowledgeEvidence({ ...context, embeddings }, { businessId: "biz_1", query: "Combien coûte un appel ?" });
+
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn).toHaveBeenCalledWith("knowledge.search_side_failed", { businessId: "biz_1", side: "keyword", reason: "statement_timeout", mode: "hybrid", outcome: "empty" });
+      expect(JSON.stringify(warn.mock.calls)).not.toContain("appel");
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("doesn't warn when the deployment has no embedding provider", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      searchTransactions(async () => ({ rows: [] }));
+      await searchKnowledgeEvidence(context, { businessId: "biz_1", query: "parking" });
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it("records an operator's search as system, the actor the dashboard's role can act as", async () => {

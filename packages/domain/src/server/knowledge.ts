@@ -768,6 +768,10 @@ export async function searchKnowledgeEvidence(
   searchResultCount.record(matches.length, { operation: "knowledge.search", mode, outcome });
   const keywordFailure = lexicalResult.status === "rejected" ? searchFailureReason(lexicalResult.reason) : undefined;
   const semanticFailure = semanticResult.status === "rejected" ? searchFailureReason(semanticResult.reason) : undefined;
+  // A deployment without an embedding provider searches by keyword alone, so that isn't worth a warning on every search.
+  for (const [side, reason] of [["keyword", keywordFailure], ["semantic", semanticFailure]] as const) {
+    if (reason && reason !== "embedding_unavailable") console.warn("knowledge.search_side_failed", { businessId: input.businessId, side, reason, mode, outcome });
+  }
   await recordProductEventBestEffort(context, {
     name: "knowledge.search_executed",
     businessId: input.businessId,
