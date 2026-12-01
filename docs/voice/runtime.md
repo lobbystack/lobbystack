@@ -63,7 +63,7 @@ After 4.5 seconds without voice from either side, the worker sends the command a
 
 The worker stops sending the command once the agent or the caller speaks, or the call starts ending. While the caller's audio is loud, it holds a command for up to 3 seconds, because their transcript arrives after their voice and stops the command. It doesn't resend a command that OpenAI rejected or never acknowledged. OpenAI's guide says an acknowledgment waits until the session timeline reaches the end of the command, so it stays pending on a call whose audio never connected.
 
-When the caller's first words start before the greeting's audio ends, they cut it short. GPT-Live stops to listen, and the worker sends `session.thinking.append` telling it to reply to the caller and not start the greeting over.
+The caller cut the greeting short when their first words start before its audio ends, or when the agent has said fewer words than the greeting has. GPT-Live stops as soon as it hears the caller, so its last word can end before their transcript starts. The worker counts only words with a letter or a digit, so punctuation set apart, such as French's " ?", doesn't count. GPT-Live stops to listen, and the worker sends `session.thinking.append` telling it to reply to the caller and not start the greeting over.
 
 The worker logs each step as `live.greeting` with these fields:
 
