@@ -9,8 +9,9 @@ import { requireBusinessAdmin } from "../authz";
 import type { DomainContext } from "./context";
 import { loadBusinessBilling } from "./entitlement";
 import { extraNumbersSubscriptionLiveInTransaction } from "./extraNumbersSubscription";
+import { numberCountryLocked } from "./numberTrials";
 import { resolveBusinessNumberMarket } from "./phoneNumberMarket";
-import { assertNumberCountryAllowed, claimRefusal, offerBusinessNumbers, readNumberOffer, refused, type NumberInventoryProvider, type NumberOffer, type NumberSelection } from "./phoneNumbers";
+import { assertNumberCountryAllowed, assertOfferInLockedCountry, claimRefusal, lockedNumberCountry, offerBusinessNumbers, readNumberOffer, refused, type NumberInventoryProvider, type NumberOffer, type NumberSelection } from "./phoneNumbers";
 
 // Extra numbers (migrations 0216 and 0217). Starter, Pro and Enterprise
 // include one number, and a business on any of them buys more, each for one of
@@ -82,23 +83,26 @@ function unsupportedKind(): Error {
  * from extraNumberPrices, or none on a self-hosted server. Throws the claim
  * refusals when the business can't buy one.
  */
-export async function searchExtraNumbers(context: DomainContext, input: { userId: string; businessId: string; selection?: Partial<NumberSelection> | undefined; limit?: number | undefined; claimTokenSecret: string; ipCountry?: string | null | undefined }, provider: NumberInventoryProvider) {
+export async function searchExtraNumbers(context: DomainContext, input: { userId: string; businessId: string; selection?: Partial<NumberSelection> | undefined; limit?: number | undefined; claimTokenSecret: string; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined }, provider: NumberInventoryProvider) {
   assertNumberCountryAllowed(input.ipCountry);
-  const found = await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
-    await requireBusinessAdmin(tx, input);
-    return await extraNumberSearchInTransaction(tx, input.businessId);
+  const { found, partnerMember } = await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
+    const access = await requireBusinessAdmin(tx, input);
+    return { found: await extraNumberSearchInTransaction(tx, input.businessId), partnerMember: access.via === "partner" };
   });
-  return await offerExtraNumbers({ ...input, ...found }, provider);
+  // The dashboard offers a cloud business's team numbers only in the country the person is in.
+  const lockedCountry = lockedNumberCountry({ browserTimezone: input.browserTimezone, locked: numberCountryLocked({ deploymentMode: found.deploymentMode, partnerMember }) });
+  const selection = lockedCountry ? { ...input.selection, countryCode: lockedCountry } : input.selection;
+  return { ...await offerExtraNumbers({ ...input, ...found, selection, countryLocked: lockedCountry !== null }, provider), countryFixed: lockedCountry !== null };
 }
 
 /** What a search for extra numbers needs from the business, in the caller's transaction: whether it can buy one, and its time zone. */
-export async function extraNumberSearchInTransaction(tx: DatabaseTransaction, businessId: string): Promise<{ availability: ExtraNumberAvailability; timezone: string | null }> {
-  const [business] = await tx.select({ timezone: businesses.timezone }).from(businesses).where(eq(businesses.id, businessId)).limit(1);
-  return { availability: await extraNumberAvailabilityInTransaction(tx, businessId), timezone: business?.timezone ?? null };
+export async function extraNumberSearchInTransaction(tx: DatabaseTransaction, businessId: string): Promise<{ availability: ExtraNumberAvailability; timezone: string | null; deploymentMode: string | null }> {
+  const [business] = await tx.select({ timezone: businesses.timezone, deploymentMode: businesses.deploymentMode }).from(businesses).where(eq(businesses.id, businessId)).limit(1);
+  return { availability: await extraNumberAvailabilityInTransaction(tx, businessId), timezone: business?.timezone ?? null, deploymentMode: business?.deploymentMode ?? null };
 }
 
 /** Searches the carrier and signs each extra number offer with its price, once the caller read the business's availability. */
-export async function offerExtraNumbers(input: { userId: string; businessId: string; availability: ExtraNumberAvailability; timezone: string | null; selection?: Partial<NumberSelection> | undefined; limit?: number | undefined; claimTokenSecret: string }, provider: NumberInventoryProvider) {
+export async function offerExtraNumbers(input: { userId: string; businessId: string; availability: ExtraNumberAvailability; timezone: string | null; selection?: Partial<NumberSelection> | undefined; limit?: number | undefined; claimTokenSecret: string; countryLocked?: boolean | undefined }, provider: NumberInventoryProvider) {
   const { availability, timezone } = input;
   if (!availability.available) throw refused(availability.refusal);
   const market = resolveBusinessNumberMarket({ selection: input.selection, timezone });
@@ -108,7 +112,7 @@ export async function offerExtraNumbers(input: { userId: string; businessId: str
   const monthlyCents = extraNumberPriceFor(availability, countryCode, kind);
   if (monthlyCents === undefined) throw unsupportedKind();
   const selection: Partial<NumberSelection> = { ...input.selection, countryCode, kind };
-  const numbers = (await offerBusinessNumbers({ userId: input.userId, businessId: input.businessId, purpose: "extra", eligibility: { market, trial: undefined, countryFixed: false, smsRequired: false }, selection, limit: input.limit, claimTokenSecret: input.claimTokenSecret, ...(monthlyCents === null ? {} : { monthlyPriceCents: monthlyCents }) }, provider))
+  const numbers = (await offerBusinessNumbers({ userId: input.userId, businessId: input.businessId, purpose: "extra", eligibility: { market, trial: undefined, countryFixed: false, smsRequired: false, ...(input.countryLocked ? { countryLocked: true } : {}) }, selection, limit: input.limit, claimTokenSecret: input.claimTokenSecret, ...(monthlyCents === null ? {} : { monthlyPriceCents: monthlyCents }) }, provider))
     .map(({ trial: _trial, ...number }) => number);
   return { market, kind, numbers, price: monthlyCents === null ? null : { countryCode, kind, monthlyCents, currency: "USD" as const }, subscribed: availability.subscribed };
 }
@@ -118,10 +122,11 @@ export async function offerExtraNumbers(input: { userId: string; businessId: str
  * purchase. The offer's price must still be what the business's plan charges
  * for the country, so the operator pays what they saw.
  */
-export async function reserveExtraNumberClaim(context: DomainContext, input: { userId: string; businessId: string; agentId: string; claimToken: string; claimTokenSecret: string; idempotencyKey: string; ipCountry?: string | null | undefined }): Promise<string> {
+export async function reserveExtraNumberClaim(context: DomainContext, input: { userId: string; businessId: string; agentId: string; claimToken: string; claimTokenSecret: string; idempotencyKey: string; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined }): Promise<string> {
   const offer = readNumberOffer(input.claimToken, input.claimTokenSecret);
   if (offer.purpose !== "extra" || offer.businessId !== input.businessId || offer.userId !== input.userId) throw Object.assign(new Error("Number claim token does not belong to this purchase."), { status: 400, code: "number_offer_invalid" });
   assertNumberCountryAllowed(input.ipCountry);
+  assertOfferInLockedCountry(offer, input.browserTimezone);
   return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
     const price = await checkExtraNumberOfferInTransaction(tx, { businessId: input.businessId, agentId: input.agentId, offer });

@@ -12,7 +12,7 @@ import { getPartnerBilling, reconcilePartnerTier, recordPartnerPolarEvent } from
 import { loadPartnerNumberStanding, partnerNumberAvailabilityInTransaction, recordPartnerNumberCostInTransaction, recordPartnerTierBilling, settlePartnerNumberCharges, type PartnerNumberCharge } from "./partnerNumbers";
 import { acceptPartnerInvitation, createPartnerBusiness, hashPartnerToken, invitePartnerMember, signUpPartner, type PartnerMemberActor } from "./partners";
 import { assertTransferNumberAllowed, keepPartnerTrialNumber, sweepNumberTrial, trialTransferNumber } from "./numberTrials";
-import { claimNumberProvisioning, completeNumberProvisioning, reserveOnboardingNumberClaim, searchBusinessNumberInventory } from "./phoneNumbers";
+import { claimNumberProvisioning, completeNumberProvisioning, readNumberOffer, reserveOnboardingNumberClaim, searchBusinessNumberInventory } from "./phoneNumbers";
 import { checkOnboardingPhoneVerificationCode, startOnboardingPhoneVerification } from "./phoneVerification";
 import { setManagedPlanForApi, type PlatformKeyCaller } from "./publicApi/operations";
 import { acceptInvitation, createBusiness } from "./tenancy";
@@ -237,7 +237,7 @@ describe.skipIf(!client)("phone numbers across a partner's businesses", () => {
       // mobile, so the search refuses before it offers one, and every claim for a number of the business's own refuses.
       expect(await withBusinessTransaction(acme.context.db, { userId: harbor!.owner.userId, businessId: harbor!.businessId, actorType: "operator" }, async (inner) => await partnerNumberAvailabilityInTransaction(inner, harbor!.businessId))).toEqual({ available: true, trial: true, refusal: null });
       const search = inventory();
-      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: harbor!.owner.userId, businessId: harbor!.businessId, claimTokenSecret: "test-secret" }, search))).toMatchObject({ status: 409, code: "phone_verification_required" });
+      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: harbor!.owner.userId, businessId: harbor!.businessId, browserTimezone: "America/Toronto", claimTokenSecret: "test-secret" }, search))).toMatchObject({ status: 409, code: "phone_verification_required" });
       expect(search.listAvailablePhoneNumbers).not.toHaveBeenCalled();
       expect(await refusal(claim(tx, harbor!))).toMatchObject({ code: "P0001", message: "partner_number_limit_reached" });
       expect(await refusal(apiClaim(tx, harbor!))).toMatchObject({ code: "P0001", message: "partner_number_limit_reached" });
@@ -256,7 +256,7 @@ describe.skipIf(!client)("phone numbers across a partner's businesses", () => {
       // Past the included numbers, a paid tier still gets a number, which costs the partner extra.
       expect(await withBusinessTransaction(acme.context.db, { userId: birch!.owner.userId, businessId: birch!.businessId, actorType: "operator" }, async (inner) => await partnerNumberAvailabilityInTransaction(inner, birch!.businessId))).toEqual({ available: true, trial: false, refusal: null });
       const offered = inventory();
-      expect((await searchBusinessNumberInventory(acme.context, { userId: birch!.owner.userId, businessId: birch!.businessId, claimTokenSecret: "test-secret" }, offered)).numbers).toHaveLength(1);
+      expect((await searchBusinessNumberInventory(acme.context, { userId: birch!.owner.userId, businessId: birch!.businessId, browserTimezone: "America/Toronto", claimTokenSecret: "test-secret" }, offered)).numbers).toHaveLength(1);
       await expect(claim(tx, birch!)).resolves.toEqual(expect.any(String));
       expect(await numbersHeld(acme)).toBe(3);
       // Inside a business, the partner's own count is what the claim checks, though RLS hides the partner's other businesses.
@@ -344,7 +344,7 @@ describe.skipIf(!client)("phone numbers across a partner's businesses", () => {
       expect(await inHarbor(async (inner) => await loadPartnerNumberStanding(inner, acme.partnerId))).toMatchObject({ counted: false });
       expect(await inHarbor(async (inner) => await partnerNumberAvailabilityInTransaction(inner, harbor!.businessId))).toEqual({ available: false, trial: false, refusal: "partner_numbers_unavailable" });
       const search = inventory();
-      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: harbor!.owner.userId, businessId: harbor!.businessId, claimTokenSecret: "test-secret" }, search))).toMatchObject({ status: 409, code: "partner_numbers_unavailable" });
+      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: harbor!.owner.userId, businessId: harbor!.businessId, browserTimezone: "America/Toronto", claimTokenSecret: "test-secret" }, search))).toMatchObject({ status: 409, code: "partner_numbers_unavailable" });
       expect(search.listAvailablePhoneNumbers).not.toHaveBeenCalled();
       expect(await refusal(claim(tx, harbor!))).toMatchObject({ code: "P0001", message: "partner_numbers_unavailable" });
       expect(await refusal(apiClaim(tx, cedar!))).toMatchObject({ code: "P0001", message: "partner_numbers_unavailable" });
@@ -356,7 +356,7 @@ describe.skipIf(!client)("phone numbers across a partner's businesses", () => {
       // A replacement swaps a number the business already holds, so the search offers one and the claim takes it.
       const held = await hold(tx, harbor!.businessId);
       const offered = inventory();
-      expect((await searchBusinessNumberInventory(acme.context, { userId: harbor!.owner.userId, businessId: harbor!.businessId, purpose: "replacement", claimTokenSecret: "test-secret" }, offered)).numbers).toHaveLength(1);
+      expect((await searchBusinessNumberInventory(acme.context, { userId: harbor!.owner.userId, businessId: harbor!.businessId, purpose: "replacement", browserTimezone: "America/Toronto", claimTokenSecret: "test-secret" }, offered)).numbers).toHaveLength(1);
       await expect(apiReplacement(tx, { ...harbor!, phoneNumberId: held })).resolves.toBeDefined();
       expect(await getPartnerBilling(acme.context, acme.ownerActor)).toMatchObject({ numbersCounted: false });
     });
@@ -369,7 +369,7 @@ describe.skipIf(!client)("phone numbers across a partner's businesses", () => {
       await tier(tx, acme.partnerId, { tier: "starter", status: "active", modifiedAt: "2026-10-01T00:00:00.000Z" });
       const harbor = await business(tx, acme, "Harbor Dental");
       const held = await hold(tx, harbor.businessId);
-      const search = (provider = inventory()) => searchBusinessNumberInventory(acme.context, { userId: harbor.owner.userId, businessId: harbor.businessId, purpose: "replacement", claimTokenSecret: "test-secret" }, provider);
+      const search = (provider = inventory()) => searchBusinessNumberInventory(acme.context, { userId: harbor.owner.userId, businessId: harbor.businessId, purpose: "replacement", browserTimezone: "America/Toronto", claimTokenSecret: "test-secret" }, provider);
       expect((await search()).numbers).toHaveLength(1);
 
       await tier(tx, acme.partnerId, { tier: "starter", status: "revoked", modifiedAt: "2026-10-02T00:00:00.000Z" });
@@ -400,7 +400,7 @@ describe.skipIf(!client)("phone numbers across a partner's businesses", () => {
       await asMigrator(tx, async () => await tx.update(businesses).set({ deploymentMode: "self_hosted_standard" }).where(eq(businesses.partnerId, acme.partnerId)));
       // The partner is on Free, which would include no number on a deployment that billed tiers.
       const search = inventory();
-      expect((await searchBusinessNumberInventory(acme.context, { userId: owned[0]!.owner.userId, businessId: owned[0]!.businessId, claimTokenSecret: "test-secret" }, search)).numbers).toHaveLength(1);
+      expect((await searchBusinessNumberInventory(acme.context, { userId: owned[0]!.owner.userId, businessId: owned[0]!.businessId, browserTimezone: "America/Toronto", claimTokenSecret: "test-secret" }, search)).numbers).toHaveLength(1);
       expect(await withBusinessTransaction(acme.context.db, { userId: owned[0]!.owner.userId, businessId: owned[0]!.businessId, actorType: "operator" }, async (inner) => await partnerNumberAvailabilityInTransaction(inner, owned[0]!.businessId))).toEqual({ available: true, trial: false, refusal: null });
       await expect(claim(tx, owned[0]!)).resolves.toEqual(expect.any(String));
       await apiClaim(tx, owned[1]!);
@@ -426,7 +426,7 @@ describe.skipIf(!client)("phone numbers across a partner's businesses", () => {
       const harbor = await business(tx, acme, "Harbor Dental");
       await asMigrator(tx, async () => await tx.update(businesses).set({ deploymentMode: "self_hosted_standard" }).where(eq(businesses.id, harbor.businessId)));
       const search = inventory();
-      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: harbor.owner.userId, businessId: harbor.businessId, claimTokenSecret: "test-secret" }, search))).toMatchObject({ status: 409, code: "partner_number_limit_reached" });
+      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: harbor.owner.userId, businessId: harbor.businessId, browserTimezone: "America/Toronto", claimTokenSecret: "test-secret" }, search))).toMatchObject({ status: 409, code: "partner_number_limit_reached" });
       expect(search.listAvailablePhoneNumbers).not.toHaveBeenCalled();
       expect(await refusal(claim(tx, harbor))).toMatchObject({ code: "P0001", message: "partner_number_limit_reached" });
       await tier(tx, acme.partnerId, { tier: "starter", status: "active", modifiedAt: "2026-10-01T00:00:01.000Z" });
@@ -692,8 +692,8 @@ describe.skipIf(!client)("a partner's trial number", () => {
 
   /** The owner searches the dashboard for a number and claims the first offer. Resolves to the search and the claim's id. */
   async function claimFromDashboard(tx: DatabaseTransaction, acme: Awaited<ReturnType<typeof partner>>, input: { businessId: string; owner: Person }) {
-    const search = await searchBusinessNumberInventory(acme.context, { userId: input.owner.userId, businessId: input.businessId, claimTokenSecret }, inventory());
-    const claimId = await asAppSession(tx, async () => await reserveOnboardingNumberClaim(acme.context, { userId: input.owner.userId, businessId: input.businessId, claimToken: search.numbers[0]!.claimToken, claimTokenSecret, idempotencyKey: randomUUID(), ipHash: randomUUID() }));
+    const search = await searchBusinessNumberInventory(acme.context, { userId: input.owner.userId, businessId: input.businessId, browserTimezone: "America/Toronto", claimTokenSecret }, inventory());
+    const claimId = await asAppSession(tx, async () => await reserveOnboardingNumberClaim(acme.context, { userId: input.owner.userId, businessId: input.businessId, claimToken: search.numbers[0]!.claimToken, browserTimezone: "America/Toronto", claimTokenSecret, idempotencyKey: randomUUID(), ipHash: randomUUID() }));
     return { search, claimId };
   }
 
@@ -738,8 +738,14 @@ describe.skipIf(!client)("a partner's trial number", () => {
       expect(await availability(acme, inHarbor)).toEqual({ available: true, trial: true, refusal: null });
 
       // The trial needs the claimer's own verified mobile, so the search refuses until the member verifies one in Harbor.
-      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: acme.member.userId, businessId: harbor.businessId, claimTokenSecret }, inventory()))).toMatchObject({ status: 409, code: "phone_verification_required" });
+      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: acme.member.userId, businessId: harbor.businessId, browserTimezone: "America/Toronto", claimTokenSecret }, inventory()))).toMatchObject({ status: 409, code: "phone_verification_required" });
       const memberPhone = await verifyAtPhoneStep(tx, acme, { userId: acme.member.userId, businessId: harbor.businessId });
+      // A partner member sets up clients abroad, so their browser's country doesn't lock the number's: a browser in Bangladesh, or one with no time zone, still gets Harbor's offers.
+      for (const browserTimezone of ["Asia/Dhaka", undefined]) {
+        const abroad = await searchBusinessNumberInventory(acme.context, { userId: acme.member.userId, businessId: harbor.businessId, browserTimezone, claimTokenSecret }, inventory());
+        expect(abroad.trial).toBe(true);
+        expect(readNumberOffer(abroad.numbers[0]!.claimToken, claimTokenSecret).selection.countryLocked).toBeUndefined();
+      }
       const { search, claimId } = await claimFromDashboard(tx, acme, inHarbor);
       expect(search.trial).toBe(true);
       expect(await asMigrator(tx, async () => await tx.select({ userId: numberTrials.userId, verifiedPhone: numberTrials.verifiedPhone, partnerId: numberTrials.partnerId }).from(numberTrials).where(eq(numberTrials.businessId, harbor.businessId)))).toEqual([{ userId: acme.member.userId, verifiedPhone: memberPhone, partnerId: acme.partnerId }]);
@@ -803,11 +809,11 @@ describe.skipIf(!client)("a partner's trial number", () => {
       const harbor = await business(tx, acme, "Harbor Dental");
       await verifyOwner(tx, harbor);
       // The host's own trial would refuse a Canadian mobile from the US; the partner's trial follows the mobile alone.
-      const search = await searchBusinessNumberInventory(acme.context, { userId: harbor.owner.userId, businessId: harbor.businessId, claimTokenSecret, ipCountry: "US" }, inventory());
+      const search = await searchBusinessNumberInventory(acme.context, { userId: harbor.owner.userId, businessId: harbor.businessId, browserTimezone: "America/Toronto", claimTokenSecret, ipCountry: "US" }, inventory());
       expect(search).toMatchObject({ trial: true, market: { countryCode: "CA" } });
-      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: harbor.owner.userId, businessId: harbor.businessId, claimTokenSecret, ipCountry: "IR" }, inventory()))).toMatchObject({ status: 403, code: "number_country_restricted" });
+      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: harbor.owner.userId, businessId: harbor.businessId, browserTimezone: "America/Toronto", claimTokenSecret, ipCountry: "IR" }, inventory()))).toMatchObject({ status: 403, code: "number_country_restricted" });
       // The claim's country recheck is the host's trial's, so a partner's trial claims from a country without trial numbers too.
-      const claimId = await asAppSession(tx, async () => await reserveOnboardingNumberClaim(acme.context, { userId: harbor.owner.userId, businessId: harbor.businessId, claimToken: search.numbers[0]!.claimToken, claimTokenSecret, idempotencyKey: randomUUID(), ipHash: randomUUID(), ipCountry: "BD" }));
+      const claimId = await asAppSession(tx, async () => await reserveOnboardingNumberClaim(acme.context, { userId: harbor.owner.userId, businessId: harbor.businessId, claimToken: search.numbers[0]!.claimToken, browserTimezone: "America/Toronto", claimTokenSecret, idempotencyKey: randomUUID(), ipHash: randomUUID(), ipCountry: "BD" }));
       expect(claimId).toBeTruthy();
       expect(await asMigrator(tx, async () => await tx.select({ partnerId: numberTrials.partnerId, status: numberTrials.status }).from(numberTrials).where(eq(numberTrials.businessId, harbor.businessId)))).toEqual([{ partnerId: acme.partnerId, status: "reserved" }]);
     });
@@ -829,7 +835,7 @@ describe.skipIf(!client)("a partner's trial number", () => {
 
       // While Harbor's number is still being bought, the partner's other businesses get no trial of their own.
       expect(await availability(acme, cedar)).toEqual({ available: false, trial: false, refusal: "partner_number_limit_reached" });
-      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: cedar.owner.userId, businessId: cedar.businessId, claimTokenSecret }, inventory()))).toMatchObject({ status: 409, code: "partner_number_limit_reached" });
+      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: cedar.owner.userId, businessId: cedar.businessId, browserTimezone: "America/Toronto", claimTokenSecret }, inventory()))).toMatchObject({ status: 409, code: "partner_number_limit_reached" });
       expect(await refusal(trialClaim(tx, { ...cedar, phone: cedarPhone }))).toMatchObject({ code: "P0001", message: "partner_trial_used" });
 
       // The worker buys it: the trial runs 14 days, its number goes when its month at the carrier runs out, and calls transfer only to the owner's mobile.
@@ -841,7 +847,7 @@ describe.skipIf(!client)("a partner's trial number", () => {
       expect(await getPartnerBilling(acme.context, acme.ownerActor)).toMatchObject({ trialNumber: "used", numbersHeld: 0 });
 
       // A running trial's number can't be replaced, with the refusal it always had.
-      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: harbor.owner.userId, businessId: harbor.businessId, purpose: "replacement", claimTokenSecret }, inventory()))).toMatchObject({ status: 409, code: "active_number_required" });
+      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: harbor.owner.userId, businessId: harbor.businessId, purpose: "replacement", browserTimezone: "America/Toronto", claimTokenSecret }, inventory()))).toMatchObject({ status: 409, code: "active_number_required" });
       expect(await refusal(dashboardReplacement(tx, harbor))).toMatchObject({ code: "P0001", message: "active_number_required" });
       expect(await refusal(apiReplacement(tx, { ...harbor, phoneNumberId }, false))).toMatchObject({ code: "P0001", message: "active_number_required" });
 
@@ -924,7 +930,7 @@ describe.skipIf(!client)("a partner's trial number", () => {
 
       // A paid tier includes numbers, so it gets no trial.
       expect(await availability(acme, cedar)).toEqual({ available: true, trial: false, refusal: null });
-      expect((await searchBusinessNumberInventory(acme.context, { userId: cedar.owner.userId, businessId: cedar.businessId, claimTokenSecret }, inventory())).trial).toBe(false);
+      expect((await searchBusinessNumberInventory(acme.context, { userId: cedar.owner.userId, businessId: cedar.businessId, browserTimezone: "America/Toronto", claimTokenSecret }, inventory())).trial).toBe(false);
       expect(await refusal(trialClaim(tx, { ...cedar, phone: cedarPhone }))).toMatchObject({ code: "P0001", message: "trial_not_needed" });
     });
   });
@@ -954,7 +960,7 @@ describe.skipIf(!client)("a partner's trial number", () => {
       // The partner's tier ended a month ago, so its businesses are paused: none of them is live, and none gets the trial.
       await asMigrator(tx, async () => await tx.insert(partnerLifecycles).values({ partnerId: acme.partnerId, state: "paused", since: new Date(Date.now() - DAY), tierEndedAt: new Date(Date.now() - 31 * DAY) }));
       expect(await availability(acme, harbor)).toEqual({ available: false, trial: false, refusal: "partner_number_limit_reached" });
-      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: harbor.owner.userId, businessId: harbor.businessId, claimTokenSecret }, inventory()))).toMatchObject({ status: 409, code: "partner_numbers_unavailable" });
+      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: harbor.owner.userId, businessId: harbor.businessId, browserTimezone: "America/Toronto", claimTokenSecret }, inventory()))).toMatchObject({ status: 409, code: "partner_numbers_unavailable" });
       expect(await refusal(trialClaim(tx, { ...harbor, phone: harborPhone }))).toMatchObject({ code: "P0001", message: "partner_numbers_unavailable" });
       // The partner still has its trial for when its businesses answer again.
       await asMigrator(tx, async () => await tx.update(partnerLifecycles).set({ state: "active", since: new Date(), tierEndedAt: null }).where(eq(partnerLifecycles.partnerId, acme.partnerId)));
@@ -967,7 +973,7 @@ describe.skipIf(!client)("a partner's trial number", () => {
       const inDemo = { businessId: demo.businessId, owner: acme.owner };
       const demoPhone = await verifyOwner(tx, inDemo);
       expect(await availability(acme, inDemo)).toEqual({ available: false, trial: false, refusal: "partner_number_limit_reached" });
-      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: acme.owner.userId, businessId: demo.businessId, claimTokenSecret }, inventory()))).toMatchObject({ status: 409, code: "partner_numbers_unavailable" });
+      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: acme.owner.userId, businessId: demo.businessId, browserTimezone: "America/Toronto", claimTokenSecret }, inventory()))).toMatchObject({ status: 409, code: "partner_numbers_unavailable" });
       expect(await refusal(trialClaim(tx, { ...inDemo, phone: demoPhone }))).toMatchObject({ code: "P0001", message: "partner_numbers_unavailable" });
 
       // Once a prospect claims it, it's a business someone keeps, and its owner can get the partner's trial.

@@ -16,10 +16,13 @@ import { requestJson } from "@/lib/request-json";
  * The number step's way on in a country where LobbyStack sells no numbers.
  * The list holds only such countries. Once the owner picks theirs, which the
  * server trusts and logs, they can ask to hear when numbers arrive there and
- * continue without a number.
+ * continue without a number. With countryLocked, the country is the one the
+ * browser's time zone names, shown as text: the owner can't pick another.
  */
-export function OnboardingNumberCountryFallback({ businessId, initialCountry, numberCountries, onBack, onSkipped }: {
+export function OnboardingNumberCountryFallback({ businessId, countryLocked = false, initialCountry, numberCountries, onBack, onSkipped }: {
   businessId: string;
+  /** The country comes from the browser's time zone, so it's shown, not picked. */
+  countryLocked?: boolean;
   /** The country the owner already picked, when we sell no numbers there. */
   initialCountry: string | null;
   /** Where LobbyStack sells numbers, which the list leaves out. */
@@ -52,7 +55,9 @@ export function OnboardingNumberCountryFallback({ businessId, initialCountry, nu
     <div className="mx-auto flex w-full max-w-md flex-col gap-4">
       <Field>
         <FieldLabel htmlFor="number-fallback-country">{t("number.country.label")}</FieldLabel>
-        <CountryCombobox countries={options} id="number-fallback-country" onChange={(next) => { setCountry(next); setJoined(false); setError(null); }} placeholder={t("number.country.placeholder")} value={country} />
+        {countryLocked
+          ? <p className="type-body" id="number-fallback-country">{countryName}</p>
+          : <CountryCombobox countries={options} id="number-fallback-country" onChange={(next) => { setCountry(next); setJoined(false); setError(null); }} placeholder={t("number.country.placeholder")} value={country} />}
       </Field>
       {country ? <>
         <div className="flex flex-col gap-3 rounded-xl border border-border p-4 text-left">

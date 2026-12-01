@@ -16,11 +16,11 @@ const clients: QueryClient[] = [];
 let searchResponse: () => Response = () => Response.json({ numbers: [] });
 afterEach(() => { cleanup(); clients.forEach(client => client.clear()); clients.length = 0; vi.unstubAllGlobals(); });
 beforeEach(() => { telemetryRef.current = createRecordedBrowserTelemetry(); navigation.push.mockReset(); navigation.replace.mockReset(); searchResponse = () => Response.json({ numbers: [] }); });
-function setup(stage: string, primary = false, pending = false, suggestion?: () => Response, trialRefusal: string | null = null, suggestedCountry: string | null = "CA", numberRequired = true) {
+function setup(stage: string, primary = false, pending = false, suggestion?: () => Response, trialRefusal: string | null = null, suggestedCountry: string | null = "CA", numberRequired = true, countryLocked = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } }); clients.push(client);
   client.setQueryData(["businesses"], { businesses: [{ businessId: "business-1", active: true, onboardingStage: stage }] });
   client.setQueryData(["onboarding-primary-number", "business-1"], { activeClaim: pending ? { id: "claim-1", status: "provisioning" } : null, phoneNumbers: primary ? [{ id: "phone-1", e164: "+15815550102", reclaimScheduledAt: null }] : [] });
-  client.setQueryData(["onboarding-number-countries", "business-1"], { countries: ["US", "CA"], trialCountries: ["US", "CA"], suggestedCountry, verifyPhone: false, trialRefusal, verifiedPhone: null, numberRequired });
+  client.setQueryData(["onboarding-number-countries", "business-1"], { countries: ["US", "CA"], trialCountries: ["US", "CA"], suggestedCountry, verifyPhone: false, trialRefusal, verifiedPhone: null, numberRequired, countryLocked });
   const fetchMock = vi.fn(async (input: string) => {
     if (input.includes("/api/phone-numbers?")) return Response.json({ activeClaim: null, phoneNumbers: [{ id: "phone-1", e164: "+14165550100", reclaimScheduledAt: null }] });
     if (input.includes("/phone-numbers/search?")) return searchResponse();
@@ -35,6 +35,43 @@ function setup(stage: string, primary = false, pending = false, suggestion?: () 
   render(<QueryClientProvider client={client}><OnboardingNumberSurface /></QueryClientProvider>);
   return fetchMock;
 }
+describe("a number step locked to the browser's country", () => {
+  const lockedSuggestion = () => Response.json({ market: { countryCode: "CA" }, countryFixed: true, numbers: [{ phoneE164: "+14165550100", countryCode: "CA", claimToken: "signed-offer", capabilities: { sms: true, voice: true } }] });
+
+  it("shows the country as text, with no control to pick another", async () => {
+    setup("phone_number", false, false, lockedSuggestion, null, "CA", true, true);
+    expect(await screen.findByRole("button", { name: "number.select" })).toBeTruthy();
+    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.getByText("CA")).toBeTruthy();
+  });
+
+  it("names a country without numbers as text, with the waitlist and the way on but no way back", async () => {
+    const fetchMock = setup("phone_number", false, false, undefined, null, "BD", true, true);
+    expect(await screen.findByRole("button", { name: "number.country.continue" })).toBeTruthy();
+    expect(screen.getByText("Bangladesh")).toBeTruthy();
+    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.getByRole("button", { name: "number.country.notify" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "number.country.back" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "number.country.continue" }));
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => url.includes("/skip?"))).toBe(true));
+  });
+
+  it("offers the plans with no country picker beside them", async () => {
+    setup("phone_number", false, false, undefined, "trial_already_used", "CA", true, true);
+    expect(await screen.findByText("number.refusals.trialUsed")).toBeTruthy();
+    expect(screen.queryByRole("combobox")).toBeNull();
+  });
+
+  it("says what to change when the time zone names no country, and lets the owner go on without a number", async () => {
+    const fetchMock = setup("phone_number", false, false, undefined, "number_country_unknown", null, true, true);
+    expect(await screen.findByText("number.refusals.countryUnknown")).toBeTruthy();
+    expect(screen.queryByText("plans")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "number.skipLater" }));
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => url.includes("/skip?"))).toBe(true));
+    await waitFor(() => telemetryRef.current!.expectEvent("web.onboarding.number_unavailable", { businessId: "business-1", code: "number_country_unknown" }));
+  });
+});
+
 describe("onboarding number API adapter", () => {
   it("resumes a provisioning claim after reload, then moves on with the new number", async () => {
     const fetchMock = setup("phone_number", false, true);

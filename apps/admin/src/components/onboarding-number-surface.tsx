@@ -29,12 +29,18 @@ const REFUSAL_KEYS: Record<string, string> = {
   email_verification_required: "number.refusals.emailVerification",
   trial_country_mismatch: "number.refusals.countryMismatch",
   number_country_restricted: "number.refusals.countryRestricted",
+  number_country_unknown: "number.refusals.countryUnknown",
 };
 
 // No plan gets a number here, so the step shows the line alone.
-const NO_PLAN_REFUSALS = new Set(["number_country_restricted"]);
+const NO_PLAN_REFUSALS = new Set(["number_country_restricted", "number_country_unknown"]);
 
-type NumberOutlook = { trialRefusal: string | null; countries: string[]; suggestedCountry: string | null; numberRequired?: boolean };
+/**
+ * countryLocked: numbers come only from suggestedCountry, the country of the
+ * browser's time zone, so the step shows it and offers no other. A partner
+ * member setting up a client's business still picks one.
+ */
+type NumberOutlook = { trialRefusal: string | null; countries: string[]; suggestedCountry: string | null; numberRequired?: boolean; countryLocked?: boolean };
 
 function errorCode(error: unknown): string | undefined {
   const code = error && typeof error === "object" ? (error as { code?: unknown }).code : undefined;
@@ -84,6 +90,7 @@ export function OnboardingNumberSurface() {
   const withoutNumber = afterNumber;
   // Only a self-hosted install, which has no trial to guard, can go on without a number from anywhere.
   const skipAllowed = outlook.data?.numberRequired === false;
+  const countryLocked = outlook.data?.countryLocked === true;
   const refusalCode = refusal ?? outlook.data?.trialRefusal ?? null;
   // The refusal stays here with the plans.
   const refuse = useCallback((error: unknown) => {
@@ -139,19 +146,19 @@ export function OnboardingNumberSurface() {
     return (
       <div className="flex flex-col items-center gap-3">
         <p className="text-center type-body-muted">{t(REFUSAL_KEYS[refusalCode]!)}</p>
-        {business && (skipAllowed || returnTo) ? <button className="type-title text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50" disabled={skip.isPending} onClick={() => skip.mutate()} type="button">{skip.isPending ? t("number.skipping") : t("number.skipLater")}</button> : null}
+        {business && (skipAllowed || returnTo || refusalCode === "number_country_unknown") ? <button className="type-title text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50" disabled={skip.isPending} onClick={() => skip.mutate()} type="button">{skip.isPending ? t("number.skipping") : t("number.skipLater")}</button> : null}
         {skip.isError ? <FieldError>{t("number.skipFailed")}</FieldError> : null}
       </div>
     );
   }
-  if (business && showsCountryFallback) return <OnboardingNumberCountryFallback businessId={business.businessId} initialCountry={openFallback?.country ?? suggested} numberCountries={countries} onBack={countries.length ? () => setCountryFallback(null) : null} onSkipped={() => router.push(withoutNumber)} />;
+  if (business && showsCountryFallback) return <OnboardingNumberCountryFallback businessId={business.businessId} countryLocked={countryLocked} initialCountry={openFallback?.country ?? suggested} numberCountries={countries} onBack={countries.length && !countryLocked ? () => setCountryFallback(null) : null} onSkipped={() => router.push(withoutNumber)} />;
   if (refusalCode) {
     return (
       <div className="flex flex-col gap-6">
         <p className="text-center type-body-muted">{t(REFUSAL_KEYS[refusalCode] ?? "number.planRequired")}</p>
         <OnboardingPlanSurface variant="paid" />
         {business ? <div className="flex flex-col items-center gap-3">
-          <RefusedCountryPicker countries={countries} initial={suggested} onUnsold={(country) => setCountryFallback({ country })} />
+          {countryLocked ? null : <RefusedCountryPicker countries={countries} initial={suggested} onUnsold={(country) => setCountryFallback({ country })} />}
           {skipAllowed ? <button className="type-title text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50" disabled={skip.isPending || claiming} onClick={() => skip.mutate()} type="button">{skip.isPending ? t("number.skipping") : t("number.skipLater")}</button> : null}
           {skip.isError ? <FieldError>{t("number.skipFailed")}</FieldError> : null}
         </div> : null}
@@ -159,7 +166,7 @@ export function OnboardingNumberSurface() {
     );
   }
   return <div className="mx-auto flex w-full max-w-lg flex-col gap-6">
-    {business ? <PhoneNumberChooser businessId={business.businessId} getInitialNumberSuggestion={chooser.getInitialNumberSuggestion} searchAvailableNumbers={chooser.searchAvailableNumbers} claimNumber={claimNumber} getErrorMessage={getErrorMessage} onClaimStarted={(number) => { telemetry.track("web.onboarding.number_claim_started", { businessId: business.businessId, countryCode: number.selectionContext.countryCode, selectionMode: number.selectionContext.mode, numberKind: number.kind }); }} onClaimCompleted={(number) => { telemetry.track("web.onboarding.number_claim_completed", { businessId: business.businessId, countryCode: number.selectionContext.countryCode, selectionMode: number.selectionContext.mode, numberKind: number.kind }); }} onClaimed={() => { setClaiming(false); void phones.refetch(); }} otherCountry={{ label: t("number.country.other"), onSelect: () => setCountryFallback({ country: null }) }} labels={{ countryLabel: t("number.countryLabel"), areaCodeLabel: t("number.areaCodeLabel"), areaCodePlaceholder: t("number.areaCodePlaceholder"), search: t("number.search"), searching: t("number.searching"), phoneNumberHeader: t("number.tableHeaders.phoneNumber"), select: t("number.select"), loadMore: t("number.loadMore"), empty: t("number.empty"), loadFailed: "number.loadFailed", searchFailed: "number.searchFailed", claimFailed: "number.claimFailed", unavailable: t("number.unavailable") }} /> : null}
+    {business ? <PhoneNumberChooser businessId={business.businessId} getInitialNumberSuggestion={chooser.getInitialNumberSuggestion} searchAvailableNumbers={chooser.searchAvailableNumbers} claimNumber={claimNumber} getErrorMessage={getErrorMessage} onClaimStarted={(number) => { telemetry.track("web.onboarding.number_claim_started", { businessId: business.businessId, countryCode: number.selectionContext.countryCode, selectionMode: number.selectionContext.mode, numberKind: number.kind }); }} onClaimCompleted={(number) => { telemetry.track("web.onboarding.number_claim_completed", { businessId: business.businessId, countryCode: number.selectionContext.countryCode, selectionMode: number.selectionContext.mode, numberKind: number.kind }); }} onClaimed={() => { setClaiming(false); void phones.refetch(); }} otherCountry={countryLocked ? undefined : { label: t("number.country.other"), onSelect: () => setCountryFallback({ country: null }) }} labels={{ countryLabel: t("number.countryLabel"), areaCodeLabel: t("number.areaCodeLabel"), areaCodePlaceholder: t("number.areaCodePlaceholder"), search: t("number.search"), searching: t("number.searching"), phoneNumberHeader: t("number.tableHeaders.phoneNumber"), select: t("number.select"), loadMore: t("number.loadMore"), empty: t("number.empty"), loadFailed: "number.loadFailed", searchFailed: "number.searchFailed", claimFailed: "number.claimFailed", unavailable: t("number.unavailable") }} /> : null}
     {business && (skipAllowed || returnTo) ? <button className="mx-auto type-title text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50" disabled={skip.isPending || claiming} onClick={() => skip.mutate()} type="button">{skip.isPending ? t("number.skipping") : t("number.skipLater")}</button> : null}
     {skip.isError ? <FieldError>{t("number.skipFailed")}</FieldError> : null}
   </div>;

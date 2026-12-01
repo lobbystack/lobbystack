@@ -428,6 +428,18 @@ describe("the number step", () => {
     expect(apiCalls(fetchMock).some((url) => url.startsWith("/api/onboarding/phone-numbers"))).toBe(false);
   });
 
+  it("says no number is available, with no plans, where the browser's country has none", async () => {
+    await setup({ ...before, trial: { status: "none", refusal: "number_country_unavailable" }, includedNumbers: 0 });
+    expect(await screen.findByText(settingsEn.phoneNumber.countryRestricted)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: en.activation.upgrade.cta })).toBeNull();
+  });
+
+  it("asks for a local time zone, with no plans, when the browser's names no country", async () => {
+    await setup({ ...before, trial: { status: "none", refusal: "number_country_unknown" }, includedNumbers: 0 });
+    expect(await screen.findByText(settingsEn.phoneNumber.countryUnknown)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: en.activation.upgrade.cta })).toBeNull();
+  });
+
   it("says no number is available, with no plans, when the search refuses the country", async () => {
     await setup({ ...before, trial: { status: "available" }, includedNumbers: 0, suggestion: { status: 403, code: "number_country_restricted" } });
     await userEvent.click(await screen.findByRole("button", { name: en.activation.freeTrial.cta }));

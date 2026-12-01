@@ -33,3 +33,10 @@ it("passes no country when the deployment doesn't trust the header", async () =>
   await POST(request({ "cf-ipcountry": "US" }));
   expect(fixture.reserve).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ ipCountry: undefined }));
 });
+
+it("passes the browser's time zone, so the claim checks the offer's country against it", async () => {
+  await POST(request({ "x-browser-timezone": "America/Chicago" }));
+  expect(fixture.reserve).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ browserTimezone: "America/Chicago" }));
+  await POST(request());
+  expect(fixture.reserve).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ browserTimezone: null }));
+});

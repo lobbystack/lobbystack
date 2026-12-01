@@ -150,7 +150,9 @@
       "verification": "A free number needs a verified phone.",
       "emailVerification": "Verify your email address before you choose a trial number.",
       "countryMismatch": "A free trial number has to be in the country you're in.",
-      "countryRestricted": "Phone numbers aren't available in your country."
+      "countryRestricted": "Phone numbers aren't available in your country.",
+      "countryUnknown": "Set your device to your local time zone to get a phone number.",
+      "countryChanged": "Search again to see numbers in the country you're in."
     },
     "title": "Pick your agent's phone number",
     "countryLabel": "Country",

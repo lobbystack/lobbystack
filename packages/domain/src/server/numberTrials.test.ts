@@ -73,12 +73,19 @@ type Setup = {
   ipLimited?: boolean;
   ipHash?: string | null;
   ipCountry?: string | null;
+  /** The browser's time zone. By default, one in the request's country, or Toronto. */
+  browserTimezone?: string | null;
+  partnerMember?: boolean;
 };
+
+// A time zone in each country these tests browse from.
+const ZONES: Record<string, string> = { CA: "America/Toronto", US: "America/New_York", VI: "America/St_Thomas", GU: "Pacific/Guam", AS: "Pacific/Pago_Pago", MP: "Pacific/Saipan", FR: "Europe/Paris", BD: "Asia/Dhaka", IR: "Asia/Tehran", CU: "America/Havana", KP: "Asia/Pyongyang", SY: "Asia/Damascus" };
+const zoneFor = (country: string | null) => ZONES[country?.toUpperCase() ?? ""] ?? "America/Toronto";
 
 const ownerEmail = { email: "owner@example.invalid", emailVerified: true };
 
 /** The trial outlook for a business, with the reads it makes in the order it makes them. */
-function outlook({ deploymentMode = "cloud", timezone = "America/Toronto", partnerId = null, live = false, number = [], phone = [{ phone: null }], attempt = [], email = ownerEmail, used = false, ipLimited = false, ipHash = "network-hash", ipCountry = "CA" }: Setup = {}) {
+function outlook({ deploymentMode = "cloud", timezone = "America/Toronto", partnerId = null, live = false, number = [], phone = [{ phone: null }], attempt = [], email = ownerEmail, used = false, ipLimited = false, ipHash = "network-hash", ipCountry = "CA", browserTimezone = zoneFor(ipCountry), partnerMember }: Setup = {}) {
   mocks.loadEntitlement.mockResolvedValue({ live });
   // verifiedPhone reads the phone's attempts only when the account has one.
   const hasPhone = Boolean((phone[0] as { phone?: string | null } | undefined)?.phone);
@@ -89,7 +96,7 @@ function outlook({ deploymentMode = "cloud", timezone = "America/Toronto", partn
     select: () => chain(rows.shift() ?? []),
     execute: vi.fn(async () => ({ rows: [{ used: trialReads++ === 0 ? used : ipLimited }] })),
   };
-  return onboardingNumberTrialOutlookInTransaction(tx as never, { userId: "user-1", businessId: "business-1", ipHash, ipCountry }).then((result) => ({ result, tx }));
+  return onboardingNumberTrialOutlookInTransaction(tx as never, { userId: "user-1", businessId: "business-1", ipHash, ipCountry, browserTimezone, ...(partnerMember === undefined ? {} : { partnerMember }) }).then((result) => ({ result, tx }));
 }
 
 beforeEach(() => { vi.clearAllMocks(); });
@@ -117,8 +124,33 @@ describe("the number step's trial outlook", () => {
   });
 
   it("offers the plans before a search to someone in a country without trial numbers", async () => {
-    expect((await outlook({ ipCountry: "FR" })).result).toEqual({ verificationNeeded: false, refusal: "trial_country_mismatch" });
-    expect((await outlook({ ipCountry: "BD" })).result).toEqual({ verificationNeeded: false, refusal: "trial_country_mismatch" });
+    expect((await outlook({ ipCountry: "FR", browserTimezone: "America/Toronto" })).result).toEqual({ verificationNeeded: false, refusal: "trial_country_mismatch" });
+    expect((await outlook({ ipCountry: "BD", browserTimezone: "America/Toronto" })).result).toEqual({ verificationNeeded: false, refusal: "trial_country_mismatch" });
+  });
+
+  it("leaves a browser in a country without numbers to the way on without one, whatever the network says", async () => {
+    expect((await outlook({ ipCountry: "FR" })).result).toEqual({ verificationNeeded: false, refusal: null });
+    expect((await outlook({ ipCountry: "US", browserTimezone: "Asia/Dhaka" })).result).toEqual({ verificationNeeded: false, refusal: null });
+  });
+
+  it("offers no number when the browser's time zone names no country", async () => {
+    expect((await outlook({ browserTimezone: "Etc/UTC" })).result).toEqual({ verificationNeeded: false, refusal: "number_country_unknown" });
+    expect((await outlook({ browserTimezone: null })).result).toEqual({ verificationNeeded: false, refusal: "number_country_unknown" });
+  });
+
+  it("lets a partner member setting up a client's business go by the network alone", async () => {
+    expect((await outlook({ browserTimezone: null, partnerMember: true })).result).toEqual({ verificationNeeded: false, refusal: null });
+  });
+
+  it("sends a browser in Australia, whose numbers are paid only, to the plans", async () => {
+    vi.stubEnv("TWILIO_AU_BUNDLE_SID", "BU2");
+    vi.stubEnv("TWILIO_AU_ADDRESS_SID", "AD2");
+    expect((await outlook({ browserTimezone: "Australia/Sydney" })).result).toEqual({ verificationNeeded: false, refusal: "dedicated_number_requires_paid_plan" });
+  });
+
+  it("offers the plans to an owner whose verified mobile isn't from the browser's country", async () => {
+    const { result } = await outlook({ phone: [{ phone: "+14165550123" }], attempt: [{ countryCode: "CA" }], ipCountry: "CA", browserTimezone: "America/New_York" });
+    expect(result).toEqual({ verificationNeeded: false, refusal: "trial_country_mismatch" });
   });
 
   it("offers the plans to an owner whose verified mobile is in another country than the one they're in", async () => {

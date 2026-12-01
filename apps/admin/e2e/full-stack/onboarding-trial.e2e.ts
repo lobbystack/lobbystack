@@ -20,6 +20,9 @@ const prefix = "onboarding-trial";
 let database: Migrator;
 let thirdParties: ThirdParties;
 
+// The browser is in Canada too: numbers come only from the country of its time zone.
+test.use({ timezoneId: "America/Toronto" });
+
 test.beforeAll(async () => { thirdParties = await startThirdParties(); database = migrator(); });
 test.afterAll(async () => { await thirdParties.close(); await database.pool.end(); });
 

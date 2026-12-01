@@ -152,7 +152,9 @@
       "verification": "Besplatan broj zahteva verifikovan telefon.",
       "emailVerification": "Verifikujte svoju imejl adresu pre nego što izaberete probni broj.",
       "countryMismatch": "Besplatan probni broj mora biti u zemlji u kojoj se nalazite.",
-      "countryRestricted": "Brojevi telefona nisu dostupni u vašoj zemlji."
+      "countryRestricted": "Brojevi telefona nisu dostupni u vašoj zemlji.",
+      "countryUnknown": "Podesite uređaj na svoju lokalnu vremensku zonu da biste dobili broj telefona.",
+      "countryChanged": "Pretražite ponovo da biste videli brojeve iz zemlje u kojoj se nalazite."
     },
     "title": "Izaberite broj telefona za svog agenta",
     "countryLabel": "Zemlja",

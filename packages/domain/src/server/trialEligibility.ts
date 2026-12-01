@@ -1,3 +1,5 @@
+import { countryCodeForTimezone } from "./phoneNumberMarket";
+
 // A free trial number is once per person, and a verified mobile is what used
 // to prove that. Without the text, a clean network and a real email address
 // are the evidence instead. These domains hand out inboxes anyone can make in
@@ -94,6 +96,17 @@ const US_NUMBER_TERRITORIES = new Set(["VI", "GU", "AS", "MP"]);
  */
 export function trialNumberCountryForIp(ipCountry: string | null | undefined): string | null {
   const country = trustedTrialIpCountry(ipCountry);
+  return country && US_NUMBER_TERRITORIES.has(country) ? "US" : country;
+}
+
+/**
+ * The country the browser's time zone puts the person in, as numbers go by
+ * it: the zone's country, or the US for a US territory without numbers of its
+ * own. Null without a zone, or for one with no country, such as UTC. The
+ * dashboard offers numbers only in this country.
+ */
+export function browserNumberCountry(timezone: string | null | undefined): string | null {
+  const country = countryCodeForTimezone(timezone) ?? null;
   return country && US_NUMBER_TERRITORIES.has(country) ? "US" : country;
 }
 
