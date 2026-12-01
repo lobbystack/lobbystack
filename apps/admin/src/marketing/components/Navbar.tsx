@@ -424,7 +424,8 @@ export function Navbar({ locale = "en" }: NavbarProps) {
   const copy = labels[locale]
 
   return (
-    <header className="site-header sticky top-0 z-50 w-full border-b border-border/60">
+    // Pagefind skips <nav> on its own; data-pagefind-ignore keeps the header's other links out of search excerpts.
+    <header className="site-header sticky top-0 z-50 w-full border-b border-border/60" data-pagefind-ignore="">
       {/* On desktop the nav takes the middle column of three, so it stays centered whatever the side columns hold. */}
       <div className="mx-auto flex h-16 max-w-site items-center justify-between px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-6">
         {/* Logo */}

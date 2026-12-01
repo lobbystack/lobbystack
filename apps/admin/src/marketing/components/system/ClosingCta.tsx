@@ -17,10 +17,13 @@ type ClosingCtaProps = {
   footnote?: string
 }
 
-/** The beige band that closes a page with its main call to action. */
+/**
+ * The beige band that closes a page with its main call to action. Pages repeat
+ * it, so data-pagefind-ignore keeps it out of search excerpts.
+ */
 export function ClosingCta({ titleLines, body, primary, secondary, footnote }: ClosingCtaProps) {
   return (
-    <section className="relative mt-24 overflow-hidden bg-beige">
+    <section className="relative mt-24 overflow-hidden bg-beige" data-pagefind-ignore="">
       <PlaneGrid />
       <div className="relative mx-auto max-w-3xl px-6 py-28 text-center md:py-44">
         <h2 className="display-heading">

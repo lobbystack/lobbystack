@@ -33,16 +33,24 @@ async function openSearch(page: Page, path: string) {
   return problems;
 }
 
-for (const [path, placeholder, query] of [
-  ["/search/", "Search product pages, pricing, and posts", "pricing"],
-  ["/fr/search/", "Rechercher pages produit, tarifs et articles", "tarifs"],
+for (const [path, placeholder, query, headerLinks] of [
+  ["/search/", "Search product pages, pricing, and posts", "pricing", ["Log in", "Try for free"]],
+  ["/fr/search/", "Rechercher pages produit, tarifs et articles", "tarifs", ["Connexion", "Essayer gratuitement"]],
 ] as const) {
   test(`${path} finds pages without a CSP error`, async ({ page }) => {
     const problems = await openSearch(page, path);
     const box = page.getByRole("combobox", { name: placeholder });
     await box.fill(query);
     // Pagefind lists the pages it found as options under the box.
-    await expect(page.getByRole("listbox").getByRole("option").first()).toBeVisible();
+    const results = page.getByRole("listbox");
+    await expect(results.getByRole("option").first()).toBeVisible();
     expect(problems.filter((text) => /Content Security Policy|CSP |WebAssembly|pagefind/i.test(text))).toEqual([]);
+
+    // Excerpts quote the page's own content, not the site header.
+    const excerpts = results.locator(".pf-searchbox-result-excerpt:not(.pf-skeleton)");
+    await expect(excerpts.first()).toBeVisible();
+    for (const excerpt of await excerpts.allInnerTexts()) {
+      for (const link of headerLinks) expect(excerpt).not.toContain(link);
+    }
   });
 }

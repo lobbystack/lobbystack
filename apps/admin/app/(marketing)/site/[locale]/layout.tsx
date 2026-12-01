@@ -51,7 +51,8 @@ export default async function MarketingLayout({
         <link rel="nlweb" href="/.well-known/api-catalog" />
       </head>
       <body className="antialiased">
-        <a href="#main-content" className="skip-link">
+        {/* data-pagefind-ignore keeps site chrome out of search excerpts. */}
+        <a href="#main-content" className="skip-link" data-pagefind-ignore="">
           {skipLabels[locale]}
         </a>
         {children}
