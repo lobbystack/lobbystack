@@ -79,14 +79,10 @@ FROM node:26.13.1-bookworm-slim@sha256:5df79989ed685e09f0a98019db4cebfb22fb9df1a
 RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 
 ARG SERVICE_VERSION=development
-# The Dokploy release names the environment it builds the image for, so
-# staging's error reports say staging. Left empty, the admin uses NODE_ENV.
-ARG DEPLOYMENT_ENVIRONMENT
 ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 ENV SERVICE_VERSION=$SERVICE_VERSION
-ENV DEPLOYMENT_ENVIRONMENT=$DEPLOYMENT_ENVIRONMENT
 LABEL org.opencontainers.image.revision=$SERVICE_VERSION
 WORKDIR /app
 
