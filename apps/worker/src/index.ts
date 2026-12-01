@@ -1,4 +1,6 @@
-import { assertDatabaseRole, businesses, createDatabaseClient, databaseHealthCheck, enqueueOutbox, listSchedulerBusinesses, listSummaryBackfillBusinesses, withBusinessTransaction, withDispatcherTransaction } from "@lobbystack/db";
+import type { Server } from "node:http";
+
+import { assertDatabaseRole, businesses, createDatabaseClient, createSchemaReadiness, databaseHealthCheck, enqueueOutbox, listSchedulerBusinesses, listSummaryBackfillBusinesses, withBusinessTransaction, withDispatcherTransaction } from "@lobbystack/db";
 import { createBusinessHoursExtractor, createBusinessProfileWriter, createCallSummarizer } from "@lobbystack/agent-core";
 import { DEFAULT_EMAIL_FROM, assertProductionSecrets, isMaintenanceMode, partnerFeatureWarnings, partnerFeatures } from "@lobbystack/shared";
 import { brandChangesChannel, encodeBrandChange, listenForBrandChanges, recordPartnerTierBilling, type BrandChangePublisher } from "@lobbystack/domain";
@@ -27,7 +29,8 @@ import OpenAI from "openai";
 import { createWorkerDomainContext } from "./domainContext";
 import { createFailureReporter } from "./failureReporting";
 import { handleJob, type WorkerDependencies } from "./handlers";
-import { startHealthServer } from "./health";
+import { applySchemaStatus, startHealthServer, type ExtraRouteHandler, type WorkerHealthState } from "./health";
+import { startingRoutes, waitForSchema } from "./schemaWait";
 import { createLiveCallHandler, liveDrainTimeoutMs } from "./liveCalls";
 import { OutboxDispatcher } from "./outboxDispatcher";
 import { configureSchedulers, type Schedule } from "./scheduler";
@@ -109,13 +112,15 @@ function createProductAnalytics(): WorkerDependencies["productAnalytics"] {
 
 // Containers set PORT; local `pnpm dev` only has WORKER_PORT, which the admin's WORKER_INTERNAL_URL targets.
 const workerPort = Number(process.env.PORT || process.env.WORKER_PORT || 3002);
+// Closed when startup fails, so a worker that couldn't start exits instead of passing its liveness check.
+let startingHealth: Server | undefined;
 
 async function main(): Promise<void> {
   logUnhandledRejections();
   // Sampled once at boot; it does not pause work already claimed by another process.
   if (isMaintenanceMode(process.env)) {
     // Keep liveness available, but report unready and avoid all queue, scheduler, and provider startup.
-    startHealthServer(workerPort, { ready: false, redis: false, database: false, storage: false, activeJobs: 0, draining: false });
+    startHealthServer(workerPort, { ready: false, schema: "unknown", redis: false, database: false, storage: false, activeJobs: 0, draining: false });
     console.warn("Worker consumer startup is isolated by maintenance mode.");
     return;
   }
@@ -133,6 +138,15 @@ async function main(): Promise<void> {
   const database = createDatabaseClient("lobbystack_worker");
   const dispatcherDatabase = createDatabaseClient("lobbystack_dispatcher");
   await Promise.all([assertDatabaseRole(database), assertDatabaseRole(dispatcherDatabase)]);
+  const state: WorkerHealthState = { ready: false, schema: "unknown", redis: false, database: false, storage: false, activeJobs: 0, draining: false };
+  // Until the worker has started, call routes answer 503 so the admin retries elsewhere.
+  let routes: ExtraRouteHandler = startingRoutes;
+  const health = startHealthServer(workerPort, state, (request, response) => routes(request, response));
+  startingHealth = health;
+  // Railway can update this service before the migrate service. Take no jobs
+  // and no calls until the database has this image's migrations.
+  const schemaReadiness = createSchemaReadiness(database);
+  await waitForSchema(schemaReadiness, state);
   // The number claims read whether this deployment bills tiers from the database, which only the environment knows.
   await recordPartnerTierBilling({ db: database.db }, { enabled: partnerFeatures(process.env).tierBilling });
   const realtime = createRedisConnection({ prefix: process.env.REDIS_PREFIX ?? "lobbystack" });
@@ -152,11 +166,10 @@ async function main(): Promise<void> {
     const businessRows = await listSchedulerBusinesses(dispatcherDatabase.db);
     await configureSchedulers(queues, businessRows, appliedSchedulers);
   };
-  const state = { ready: false, redis: false, database: false, storage: false, activeJobs: 0, draining: false };
   const embeddings = createEmbeddingProvider();
   const domain = createWorkerDomainContext({ db: database.db, snapshotCache: getWorkerSnapshotCache(), brandChanges: brandChangePublisher, ...(embeddings ? { embeddings } : {}) });
   const liveCalls = createLiveCallHandler({ domain, attachLock: realtime });
-  const health = startHealthServer(workerPort, state, liveCalls.handle);
+  routes = liveCalls.handle;
   const email = createEmailProvider();
   // Every carrier with credentials, routed by TELEPHONY_* (docs/voice/runtime.md). Malformed routing fails the boot.
   const telephony = createTelephony(process.env);
@@ -312,16 +325,19 @@ async function main(): Promise<void> {
   const schedulerRefresh = setInterval(() => void refreshSchedulers().catch((error) => console.error("scheduler refresh failed", redactOtelExceptionText(error instanceof Error ? error.message : String(error)))), 5 * 60_000);
   schedulerRefresh.unref();
   const checkHealth = async () => {
-    const [databaseStatus, storageStatus, ...redisStatuses] = await Promise.all([
+    const [databaseStatus, schemaStatus, storageStatus, ...redisStatuses] = await Promise.all([
       databaseHealthCheck(database).then((result) => result.ok).catch(() => false),
+      // No query once the schema has been current.
+      schemaReadiness.check(),
       storage.ensureReady().then(() => true).catch(() => false),
       ...[...queues.values()].map(async (queue) => { try { await queue.getJobCounts(); return true; } catch { return false; } }),
       realtime.ping().then((result) => result === "PONG").catch(() => false),
     ]);
     state.database = databaseStatus;
+    applySchemaStatus(state, schemaStatus);
     state.storage = storageStatus;
     state.redis = redisStatuses.every(Boolean);
-    state.ready = state.database && state.redis && state.storage;
+    state.ready = state.database && state.schema === "current" && state.redis && state.storage;
   };
   await checkHealth();
   const healthRefresh = setInterval(() => void checkHealth(), 10_000);
@@ -346,6 +362,7 @@ async function main(): Promise<void> {
 
 void main().catch(async (error) => {
   console.error(redactOtelExceptionText(error instanceof Error ? error.message : String(error)));
+  startingHealth?.close();
   await shutdownTelemetry();
   process.exitCode = 1;
 });
