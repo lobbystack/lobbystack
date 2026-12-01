@@ -213,7 +213,38 @@ describe("LiveCallController greeting", () => {
     await vi.advanceTimersByTimeAsync(10_000);
     expect(greetings(socket)).toHaveLength(0);
     startSession(socket);
+    socket.emit("session.input_audio.append", { audio: pcm(20) });
     await vi.advanceTimersByTimeAsync(0);
+    expect(greetings(socket)).toHaveLength(1);
+  });
+
+  // The request that creates a browser session starts it, before the
+  // browser has OpenAI's answer to connect its audio.
+  it("greets a browser caller once their audio reaches the session, so they hear the first words", async () => {
+    fakeTimers();
+    const greetingEvents: GreetingEvent[] = [];
+    const { socket } = setup({ phone: false, onGreeting: (event) => greetingEvents.push(event) });
+    socket.socket.emit("open");
+    startSession(socket);
+    await vi.advanceTimersByTimeAsync(1_200);
+    expect(greetings(socket)).toHaveLength(0);
+    socket.emit("session.input_audio.append", { audio: pcm(20) });
+    socket.emit("session.input_audio.append", { audio: pcm(20) });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(greetings(socket)).toHaveLength(1);
+    expect(greetingEvents).toEqual([expect.objectContaining({ step: "sent", trigger: "start", inputAudioMs: 200 })]);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(greetings(socket)).toHaveLength(1);
+  });
+
+  it("greets a browser caller 2.5 seconds after the session starts when none of their audio comes back", async () => {
+    fakeTimers();
+    const { socket } = setup({ phone: false });
+    socket.socket.emit("open");
+    startSession(socket);
+    await vi.advanceTimersByTimeAsync(2_499);
+    expect(greetings(socket)).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(1);
     expect(greetings(socket)).toHaveLength(1);
   });
 

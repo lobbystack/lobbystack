@@ -127,7 +127,8 @@ export type LiveCallSetup = {
   agent: ConversationAgent;
   /**
    * The business greeting. The controller sends it to GPT-Live as soon as
-   * the session starts.
+   * the session starts, or on a browser call once the caller's audio
+   * reaches the session.
    */
   greeting?: string;
   /**
@@ -222,6 +223,12 @@ const GREETING_SILENCE_WAIT_MS = 6_500;
 // greeting command waits while it's loud, for this long at most, and the
 // transcript then stops it.
 const GREETING_HOLD_MAX_MS = 3_000;
+// OpenAI's WebRTC guide: the request that creates a browser session starts
+// it, and the browser connects its audio only once it has OpenAI's answer.
+// So session.started comes first, and a greeting sent then can start before
+// the caller can hear it. The worker waits for the caller's audio to reach
+// the session, which OpenAI reflects to the sideband, or this long.
+const BROWSER_AUDIO_WAIT_MS = 2_500;
 // Reflected audio is 16-bit PCM at 24 kHz. A chunk this loud is voice;
 // silence on staging calls stayed far below it.
 const VOICE_RMS = 400;
@@ -418,6 +425,8 @@ export class LiveCallController {
   private sessionAlive = false;
   private greetingAttempts = 0;
   private greetingStarted = false;
+  // A browser call's greeting waits for the caller's audio. See BROWSER_AUDIO_WAIT_MS.
+  private awaitingCallerAudio = false;
   // The agent has started speaking. Whether the greeting then played out,
   // was cut short by the caller, or came after the caller spoke first.
   private greetingSpoken = false;
@@ -547,6 +556,7 @@ export class LiveCallController {
       this.inputAudio.chunks += 1;
       this.inputAudio.samples += chunk.samples;
       this.inputAudio.payloadBytes += event.audio.length;
+      if (this.awaitingCallerAudio) this.sendFirstGreeting();
       if (!chunk.voice) return;
       this.inputAudio.loudSamples += chunk.samples;
       this.lastCallerVoiceAt = performance.now();
@@ -591,7 +601,7 @@ export class LiveCallController {
       if (this.started) return;
       this.started = true;
       clearTimeout(this.greetingTimer);
-      this.sendFirstGreeting();
+      this.greetOnceCallerCanHear();
       this.options.onStarted?.();
     });
     // A phone call's session starts before the worker attaches, so an attach
@@ -726,8 +736,20 @@ export class LiveCallController {
     this.resetSilenceTimer();
   }
 
+  // A phone call's audio is up before its session starts. A browser call's
+  // comes after, so its greeting waits for the caller's audio, as reflected
+  // input, or BROWSER_AUDIO_WAIT_MS. A socket from `connect` carries the
+  // session's audio itself, so it's up too.
+  private greetOnceCallerCanHear(): void {
+    if (this.options.phone || this.options.connect || this.inputAudio.chunks > 0) return this.sendFirstGreeting();
+    this.awaitingCallerAudio = true;
+    this.greetingTimer = setTimeout(() => this.sendFirstGreeting(), BROWSER_AUDIO_WAIT_MS);
+  }
+
   private sendFirstGreeting(): void {
+    this.awaitingCallerAudio = false;
     if (this.greetingStarted) return;
+    clearTimeout(this.greetingTimer);
     this.greetingStarted = true;
     this.sendGreeting("start");
   }
