@@ -268,9 +268,13 @@ const MISSED_GOODBYE_MAX_WORDS = 12;
 // about twice the words. These letters appear in no other caller language.
 const VIETNAMESE_LETTERS = /[ơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i;
 
+// A spoken word has a letter or a digit, so a "?" set apart, as French
+// writes it, or a spaced dash isn't one.
+const WORD_CHARACTER = /[\p{L}\p{N}]/u;
+
 /** How many words a reply has, with Vietnamese syllables counted in pairs. */
 function spokenWordCount(text: string): number {
-  const words = text.split(/\s+/).filter(Boolean).length;
+  const words = text.split(/\s+/).filter((token) => WORD_CHARACTER.test(token)).length;
   return VIETNAMESE_LETTERS.test(text) ? Math.ceil(words / 2) : words;
 }
 // GPT-Live's reply wasn't sure to be the last word, so the caller gets longer

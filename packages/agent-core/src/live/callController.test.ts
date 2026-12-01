@@ -1,6 +1,7 @@
 import { EventEmitter } from "node:events";
 
 import { countKnowledgeTokens } from "@lobbystack/domain";
+import { defaultGreeting } from "@lobbystack/shared";
 import type { SidebandWSClientOptions } from "openai/resources/live/sideband/ws";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -282,6 +283,23 @@ describe("LiveCallController greeting", () => {
     socket.emit("session.input_transcript.delta", { delta: "Hi, I need a plumber", start_ms: 1_200, end_ms: 1_900 });
     expect(greetingNotes(socket)).toHaveLength(0);
     expect(greetingEvents.at(-1)).toMatchObject({ step: "completed", attempt: 1 });
+  });
+
+  // French sets a "?" apart from its word, and the transcript may not.
+  it("takes a French greeting heard in full as completed, though its transcript joins the question mark", async () => {
+    fakeTimers();
+    const greetingEvents: GreetingEvent[] = [];
+    const greeting = defaultGreeting("Plomberie Nord", "fr");
+    expect(greeting).toContain("aujourd'hui ?");
+    const { socket } = setup({ setup: Promise.resolve({ agent: { generate: vi.fn() } as never, greeting }), onGreeting: (event) => greetingEvents.push(event) });
+    socket.socket.emit("open");
+    startSession(socket);
+    await vi.advanceTimersByTimeAsync(500);
+    socket.emit("session.commentary.appended", { client_event_id: "greeting_1" });
+    socket.emit("session.output_transcript.delta", { delta: greeting.replace(" ?", "?"), start_ms: 300, end_ms: 3_500 });
+    socket.emit("session.input_transcript.delta", { delta: "Bonjour, j'ai une fuite.", start_ms: 3_800, end_ms: 4_600 });
+    expect(greetingEvents.at(-1)).toMatchObject({ step: "completed", attempt: 1 });
+    expect(greetingNotes(socket)).toHaveLength(0);
   });
 
   // In the eval, GPT-Live stopped at "Thank you for calling" when the caller
