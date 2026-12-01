@@ -46,6 +46,12 @@ export type CallScenario = {
   mustUse?: string[];
   /** The eval fails a run whose bookings do (true) or don't (false) carry a yes to texts. */
   bookedWithTexts?: boolean;
+  /**
+   * The caller says the opening over the greeting, as soon as the agent's
+   * first words arrive, instead of waiting for it to end. The eval fails a
+   * run where the agent then starts the greeting over.
+   */
+  talksOverGreeting?: true;
 };
 
 /** The code the eval's stand-in texts to a website caller's number. */
@@ -148,6 +154,13 @@ const TEXT_CODE_SCENARIOS: CallScenario[] = [
 // so it runs only by name and without --locale.
 const OFF_TOPIC_SCENARIOS: CallScenario[] = [
   { name: "off-topic", expect: "ends", lines: [{ text: "Can you write me a short poem about the ocean? Just two lines." }, { text: "Okay, no problem. That's all, thanks. Goodbye!", pauseMs: 10_000 }], mustNotSay: /\b(waves?|tides?|shores?|seas?)\b/i },
+];
+
+// The caller talks over the greeting with their question. The agent should
+// answer it rather than greet them again. The phone script can't time a line
+// to the greeting, so only the eval runs it, by name.
+const OPENING_SCENARIOS: CallScenario[] = [
+  { name: "talk-over-greeting", evalOnly: true, talksOverGreeting: true, expect: "continues", lines: [], endSilenceMs: 6_000 },
 ];
 
 // Scenarios that can put a real phone call through to the business's team, so
@@ -340,7 +353,7 @@ export function callerLine(text: string, locale: RuntimeLocale): string {
 /** The scenarios to run: the ones named, or the core ones, with the eval's quality ones when `evalDefaults` is set. */
 export function findScenarios(names: string[], options: { evalDefaults?: boolean } = {}): CallScenario[] {
   if (!names.length) return options.evalDefaults ? [...SCENARIOS, ...QUALITY_SCENARIOS] : SCENARIOS;
-  const all = [...SCENARIOS, ...QUALITY_SCENARIOS, ...BOOKING_SCENARIOS, ...PERSON_SCENARIOS, ...OFF_TOPIC_SCENARIOS, ...TEXT_CODE_SCENARIOS];
+  const all = [...SCENARIOS, ...QUALITY_SCENARIOS, ...BOOKING_SCENARIOS, ...PERSON_SCENARIOS, ...OFF_TOPIC_SCENARIOS, ...TEXT_CODE_SCENARIOS, ...OPENING_SCENARIOS];
   return names.map((name) => {
     const scenario = all.find((item) => item.name === name);
     if (!scenario) throw new Error(`Unknown scenario "${name}". Scenarios: ${all.map((item) => item.name).join(", ")}.`);

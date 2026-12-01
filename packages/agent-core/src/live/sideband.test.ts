@@ -109,6 +109,12 @@ describe("LiveCallController sideband", () => {
       peer = socket;
       send(socket, { type: "session.started" });
       onCommand(socket, (event) => {
+        // Silence counts once the caller has heard the greeting.
+        if (event.event_id === "greeting_1") {
+          send(socket, { type: "session.commentary.appended", client_event_id: event.event_id, start_ms: 100, end_ms: 100 });
+          send(socket, { type: "session.output_transcript.delta", delta: "Thanks for calling Northside Plumbing.", start_ms: 150, end_ms: 250 });
+          return;
+        }
         if (event.type !== "session.commentary.append" || event.event_id !== "wrap_up_silence_timeout") return;
         order.push("goodbye");
         send(socket, { type: "session.commentary.appended", client_event_id: event.event_id, start_ms: 300, end_ms: 300 });
