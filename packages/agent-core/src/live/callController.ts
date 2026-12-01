@@ -213,6 +213,9 @@ const TRANSCRIPT_WAIT_MS = 300;
 // command again, up to this many commands in all.
 const GREETING_RETRY_MS = 4_500;
 const GREETING_COMMANDS = 3;
+// With no speech this long after a greeting command that won't be retried,
+// the greeting isn't coming, and silence counts from then.
+const GREETING_SILENCE_WAIT_MS = 6_500;
 // Reflected audio is 16-bit PCM at 24 kHz. A chunk this loud is voice;
 // silence on staging calls stayed far below it.
 const VOICE_RMS = 400;
@@ -385,8 +388,12 @@ export class LiveCallController {
   private transcriptWaiters: Array<{ offsetMs: number; resolve: () => void }> = [];
   private emittedTurns = 0;
   private silenceTimer: ReturnType<typeof setTimeout> | undefined;
+  // Silence counts once someone has spoken or no greeting is coming, so a
+  // caller isn't asked whether they're still there before they've heard anything.
+  private silenceArmed = false;
   private durationTimer: ReturnType<typeof setTimeout> | undefined;
   private greetingTimer: ReturnType<typeof setTimeout> | undefined;
+  private greetingGiveUpTimer: ReturnType<typeof setTimeout> | undefined;
   private finalizeTimer: ReturnType<typeof setTimeout> | undefined;
   private firstEventTimer: ReturnType<typeof setTimeout> | undefined;
   private transferTimer: ReturnType<typeof setTimeout> | undefined;
@@ -539,6 +546,7 @@ export class LiveCallController {
     // part of a PIN: then only its check sees it.
     untyped.on<{ event?: unknown }>("transport.dtmf.received", (event) => {
       if (typeof event.event !== "string" || !event.event) return;
+      this.silenceArmed = true;
       if (this.passcode) {
         this.passcodeKey(this.passcode, event.event);
         return;
@@ -603,7 +611,8 @@ export class LiveCallController {
     (socket.socket as unknown as { on(type: "open", listener: () => void): void }).on("open", opened);
     // A retried attach opens on a new connection.
     socket.on("reconnected", opened);
-    this.resetSilenceTimer();
+    // A re-attach joins a call already under way, with no greeting to wait for.
+    if (this.options.firstEventTimeoutMs !== undefined) this.armSilence();
     this.scheduleDurationLimit();
   }
 
@@ -689,6 +698,7 @@ export class LiveCallController {
     if (!pending) return;
     if (pending.kind === "greeting") {
       this.reportGreeting("failed", undefined, error.message);
+      this.armSilence();
       return;
     }
     // A rejected answer leaves the caller in silence: send a short failure
@@ -700,10 +710,10 @@ export class LiveCallController {
 
   // The agent is audibly speaking: in its transcript, or in loud reflected audio.
   private heardSpeech(endMs: number | undefined): void {
-    this.greetingDone();
     this.lastSpeechAt = performance.now();
-    this.resetSilenceTimer();
     if (typeof endMs === "number") this.lastSpeechEndMs = Math.max(this.lastSpeechEndMs, endMs);
+    this.greetingDone();
+    this.resetSilenceTimer();
   }
 
   private sendFirstGreeting(): void {
@@ -717,9 +727,18 @@ export class LiveCallController {
   // session isn't taking commands, and OpenAI's guide says an acknowledgment
   // stays pending while the session timeline is stopped.
   private retryGreetingIfSilent(): void {
-    if (this.greetingSpoken || this.greetingAttempts >= GREETING_COMMANDS) return;
+    if (this.greetingSpoken) return;
+    // The last command went unspoken for as long as a retry would wait, so silence counts from then.
+    if (this.greetingAttempts >= GREETING_COMMANDS) return this.giveUpOnGreetingAfter(GREETING_RETRY_MS);
     clearTimeout(this.greetingTimer);
+    clearTimeout(this.greetingGiveUpTimer);
     this.greetingTimer = setTimeout(() => this.sendGreeting("retry"), GREETING_RETRY_MS);
+  }
+
+  // Without speech by then, no greeting is coming, so silence starts counting.
+  private giveUpOnGreetingAfter(delayMs: number): void {
+    clearTimeout(this.greetingGiveUpTimer);
+    this.greetingGiveUpTimer = setTimeout(() => { if (!this.greetingSpoken) this.armSilence(); }, delayMs);
   }
 
   // Stops once either side has spoken or the call is ending, so a greeting
@@ -729,19 +748,25 @@ export class LiveCallController {
     if (stopped()) return;
     void this.ready.then((setup) => {
       const greeting = setup.greeting?.trim();
-      if (!greeting || stopped()) return;
+      // An agent with no greeting waits for the caller, and silence counts from the start.
+      if (!greeting) return this.armSilence();
+      if (stopped()) return;
       this.greetingAttempts += 1;
       this.send({ type: "session.commentary.append", delegation_id: null, content: greetingCommand(greeting), event_id: `greeting_${this.greetingAttempts}` }, { kind: "greeting" });
       this.reportGreeting("sent", trigger);
+      // An acknowledgment moves this to the retry's wait. Without one, the session isn't taking commands.
+      this.giveUpOnGreetingAfter(GREETING_SILENCE_WAIT_MS);
     }, () => undefined);
   }
 
-  /** The agent started speaking, so the greeting worked or isn't needed. */
+  /** The agent started speaking, so the greeting worked or isn't needed, and silence counts from here. */
   private greetingDone(): void {
     if (this.greetingSpoken) return;
     this.greetingSpoken = true;
     clearTimeout(this.greetingTimer);
+    clearTimeout(this.greetingGiveUpTimer);
     this.reportGreeting("spoken");
+    this.armSilence();
   }
 
   private reportGreeting(step: GreetingEvent["step"], trigger?: GreetingEvent["trigger"], error?: string): void {
@@ -1137,18 +1162,26 @@ export class LiveCallController {
     }
   }
 
+  private armSilence(): void {
+    if (this.silenceArmed) return;
+    this.silenceArmed = true;
+    this.resetSilenceTimer();
+  }
+
   private resetSilenceTimer(): void {
     clearTimeout(this.silenceTimer);
     // OpenAI's guide: transcript gaps alone don't establish silence, so a
     // request still being answered counts as activity too. Reflected output
     // audio doesn't: it can cover silence.
-    if (!this.options.silenceTimeoutMs || this.finished || this.ending || this.runningDelegations > 0) return;
+    if (!this.options.silenceTimeoutMs || !this.silenceArmed || this.finished || this.ending || this.runningDelegations > 0) return;
+    // Silence starts once the agent's audio has played, which can trail its transcript.
+    const playingMs = Math.max(0, this.playbackEndsAt() - performance.now());
     const checkInMs = this.options.silenceCheckInMs;
     if (checkInMs && this.silenceCheckIns < SILENCE_CHECK_INS.length) {
-      this.silenceTimer = setTimeout(() => this.checkInOnSilence(), checkInMs);
+      this.silenceTimer = setTimeout(() => this.checkInOnSilence(), playingMs + checkInMs);
       return;
     }
-    this.silenceTimer = setTimeout(() => this.options.onTimeout?.("silence_timeout"), this.options.silenceTimeoutMs);
+    this.silenceTimer = setTimeout(() => this.options.onTimeout?.("silence_timeout"), playingMs + this.options.silenceTimeoutMs);
   }
 
   // The agent's own speech resets the timer but not the count, so the
@@ -1157,6 +1190,8 @@ export class LiveCallController {
     if (this.ending || this.finished) return;
     // A caller waiting on a transfer, typing a PIN or about to be hung up on isn't gone.
     if (this.transfer || this.passcode || this.pendingHangup) return this.resetSilenceTimer();
+    // The timeline origin came in later than the timer was set, and shows the agent still playing.
+    if (this.playbackEndsAt() > performance.now()) return this.resetSilenceTimer();
     const content = SILENCE_CHECK_INS[this.silenceCheckIns]!;
     this.silenceCheckIns += 1;
     this.send({ type: "session.commentary.append", delegation_id: null, content, event_id: `check_in_${++this.checkInsSent}` }, { kind: "update" });
@@ -1174,6 +1209,7 @@ export class LiveCallController {
 
   private appendTranscript(role: Turn["role"], delta: string, endMs: number, startMs?: number): void {
     if (role === "caller") this.silenceCheckIns = 0;
+    if (role === "caller" && delta.trim()) this.silenceArmed = true;
     this.resetSilenceTimer();
     const last = this.turns.at(-1);
     if (last?.role === role) {
@@ -1265,6 +1301,8 @@ export class LiveCallController {
     // Another request means the caller isn't done after all.
     this.cancelHangup();
     this.runningDelegations += 1;
+    // GPT-Live handed over a request, so the caller has spoken.
+    this.silenceArmed = true;
     this.resetSilenceTimer();
     const previous = this.delegationQueue;
     let release!: () => void;
@@ -1400,7 +1438,7 @@ export class LiveCallController {
     // never heard from the session leaves the decision to its worker.
     const leaveSession = detached || (this.options.firstEventTimeoutMs !== undefined && !this.sessionAlive);
     if (!sessionClosed && !this.finalizeTimer && !leaveSession) this.endWithoutSideband();
-    for (const timer of [this.silenceTimer, this.durationTimer, this.topUpTimer, this.greetingTimer, this.finalizeTimer, this.firstEventTimer, this.transferTimer, this.passcode?.timer]) clearTimeout(timer);
+    for (const timer of [this.silenceTimer, this.durationTimer, this.topUpTimer, this.greetingTimer, this.greetingGiveUpTimer, this.finalizeTimer, this.firstEventTimer, this.transferTimer, this.passcode?.timer]) clearTimeout(timer);
     this.passcode = undefined;
     this.abort.abort();
     this.socket?.close({ code: 1000, reason: "session finished" });
