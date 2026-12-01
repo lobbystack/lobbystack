@@ -87,6 +87,7 @@ const free: Entitlement = {
   poolPartnerId: null,
   includedNumbers: 0,
   includedAgents: 1,
+  concurrentCalls: 5,
 };
 const starter = (capMinor: number | null): Entitlement => ({
   live: true,
@@ -96,6 +97,7 @@ const starter = (capMinor: number | null): Entitlement => ({
   poolPartnerId: null,
   includedNumbers: 1,
   includedAgents: null,
+  concurrentCalls: 10,
 });
 const pro = (capMinor: number | null): Entitlement => ({
   live: true,
@@ -105,11 +107,12 @@ const pro = (capMinor: number | null): Entitlement => ({
   poolPartnerId: null,
   includedNumbers: 1,
   includedAgents: null,
+  concurrentCalls: null,
 });
 const unlimitedAllowance = { voiceSeconds: null, chats: null, alertSms: null, outboundAttempts: null };
 const noRates = { voiceMinute: 0, chat: 0, alertSms: 0, outboundAttempt: 0 };
-const enterprise: Entitlement = { live: true, source: "plan", allowance: unlimitedAllowance, overage: { enabled: true, currency: "USD", rates: noRates, capMinor: null }, poolPartnerId: null, includedNumbers: 1, includedAgents: null };
-const selfHosted: Entitlement = { live: false, source: "unlimited", allowance: unlimitedAllowance, overage: { enabled: false, currency: "USD", rates: noRates, capMinor: null }, poolPartnerId: null, includedNumbers: null, includedAgents: null };
+const enterprise: Entitlement = { live: true, source: "plan", allowance: unlimitedAllowance, overage: { enabled: true, currency: "USD", rates: noRates, capMinor: null }, poolPartnerId: null, includedNumbers: 1, includedAgents: null, concurrentCalls: null };
+const selfHosted: Entitlement = { live: false, source: "unlimited", allowance: unlimitedAllowance, overage: { enabled: false, currency: "USD", rates: noRates, capMinor: null }, poolPartnerId: null, includedNumbers: null, includedAgents: null, concurrentCalls: null };
 
 const cloud = (account: Account | null): PlanCase => ({ deploymentMode: "cloud", account });
 const directPlans: Array<[label: string, plan: PlanCase, expected: Entitlement]> = [

@@ -75,6 +75,8 @@ export type Entitlement = {
   includedNumbers: number | null;
   /** Agents the business may keep active. Null means no limit. */
   includedAgents: number | null;
+  /** Calls, phone and browser, the agents may take at once. Null means no limit. */
+  concurrentCalls: number | null;
 };
 
 /** The billing account fields that decide whether an entitlement is live. */
@@ -129,6 +131,7 @@ export function planEntitlement(plan: BillingPlanSlug, account: { live: boolean;
     poolPartnerId: null,
     includedNumbers: terms.includedBusinessNumbers,
     includedAgents: terms.includedAgents,
+    concurrentCalls: terms.concurrentCalls,
   };
 }
 
@@ -192,6 +195,8 @@ export function packageEntitlement(partnerId: string, terms: PackageEntitlementT
     includedNumbers: null,
     // A partner's business keeps every agent, paid up or not.
     includedAgents: null,
+    // Partners don't sell a limit on calls at once.
+    concurrentCalls: null,
   };
 }
 
@@ -214,6 +219,7 @@ export function billedOutsideEntitlement(partnerId: string, account: { live: boo
     poolPartnerId: partnerId,
     includedNumbers: null,
     includedAgents: null,
+    concurrentCalls: null,
   };
 }
 
@@ -334,6 +340,7 @@ export const billingPlanCatalog = {
     chatAiTokensIncluded: null,
     includedBusinessNumbers: null,
     includedAgents: null,
+    concurrentCalls: null,
     overagesBillable: false,
     voiceOverageRatePerMinuteCents: null,
     alertSmsOverageRatePerSegmentCents: null,
@@ -352,6 +359,7 @@ export const billingPlanCatalog = {
     chatAiTokensIncluded: 5,
     includedBusinessNumbers: 0,
     includedAgents: 1,
+    concurrentCalls: 5,
     overagesBillable: false,
     voiceOverageRatePerMinuteCents: null,
     alertSmsOverageRatePerSegmentCents: null,
@@ -370,6 +378,7 @@ export const billingPlanCatalog = {
     chatAiTokensIncluded: 50,
     includedBusinessNumbers: 1,
     includedAgents: null,
+    concurrentCalls: 10,
     overagesBillable: true,
     voiceOverageRatePerMinuteCents: 20,
     alertSmsOverageRatePerSegmentCents: 2,
@@ -388,6 +397,7 @@ export const billingPlanCatalog = {
     chatAiTokensIncluded: 200,
     includedBusinessNumbers: 1,
     includedAgents: null,
+    concurrentCalls: null,
     overagesBillable: true,
     voiceOverageRatePerMinuteCents: 18,
     alertSmsOverageRatePerSegmentCents: 2,
@@ -407,6 +417,7 @@ export const billingPlanCatalog = {
     // One number is included; more cost what they do on Starter and Pro.
     includedBusinessNumbers: 1,
     includedAgents: null,
+    concurrentCalls: null,
     overagesBillable: true,
     voiceOverageRatePerMinuteCents: null,
     alertSmsOverageRatePerSegmentCents: null,
@@ -429,6 +440,8 @@ export const billingPlanCatalog = {
     includedBusinessNumbers: number | null;
     /** Active agents a business on the plan may keep. Null means no limit. */
     includedAgents: number | null;
+    /** Calls, phone and browser, a business on the plan may take at once. Null means no limit. */
+    concurrentCalls: number | null;
     overagesBillable: boolean;
     voiceOverageRatePerMinuteCents: number | null;
     alertSmsOverageRatePerSegmentCents: number | null;
