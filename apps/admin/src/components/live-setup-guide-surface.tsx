@@ -62,7 +62,7 @@ export function LiveSetupGuideSurface({ businessId }: { businessId: string }) {
   const { t } = useTranslation("dashboard");
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { data: activation, needsNumberClaim, numberRestricted, trialAvailable, upgrade } = useActivation(businessId);
+  const { data: activation, needsNumberClaim, numberRestricted, trialAvailable, trialPending, upgrade } = useActivation(businessId);
   const job = activation?.websiteImport;
   const importing = isWebsiteImportRunning(job);
   const stalled = isWebsiteImportStalled(job);
@@ -162,7 +162,7 @@ export function LiveSetupGuideSurface({ businessId }: { businessId: string }) {
                 ) : step.id === "testCall" ? (
                   <TestCallStep call={activation?.lastTestCall ?? null} skip={skipLink} />
                 ) : step.id === "phoneNumber" ? (
-                  <NumberStep activation={activation} businessId={businessId} needsNumberClaim={needsNumberClaim} numberRestricted={numberRestricted} skip={skipLink} trialAvailable={trialAvailable} upgrade={upgrade} />
+                  <NumberStep activation={activation} businessId={businessId} needsNumberClaim={needsNumberClaim} numberRestricted={numberRestricted} skip={skipLink} trialAvailable={trialAvailable} trialPending={trialPending} upgrade={upgrade} />
                 ) : step.id === "callNumber" || step.id === "forwardCalls" ? (
                   <NumberListStep businessId={businessId} guide={setup.data!} skip={skipLink} step={step} upgrade={upgrade} />
                 ) : null}
@@ -282,10 +282,11 @@ type NumberStepProps = {
   numberRestricted: boolean;
   skip: ReactNode;
   trialAvailable: boolean;
+  trialPending: boolean;
   upgrade: () => void;
 };
 
-function NumberStep({ activation, businessId, needsNumberClaim, numberRestricted, skip, trialAvailable, upgrade }: NumberStepProps) {
+function NumberStep({ activation, businessId, needsNumberClaim, numberRestricted, skip, trialAvailable, trialPending, upgrade }: NumberStepProps) {
   const can = useBusinessCan();
   const numbers = useQuery({ queryKey: ["phone-numbers", businessId], refetchInterval: (query) => query.state.data?.activeClaim || query.state.data?.replacement.activeClaim ? 1000 : false, queryFn: () => requestJson<NumbersResponse>(`/api/phone-numbers?businessId=${encodeURIComponent(businessId)}`) });
   const billing = useQuery({ queryKey: ["billing", businessId], enabled: can("billing"), queryFn: () => requestJson<Pick<BillingUsageViewModel, "entitlement">>(`/api/billing?businessId=${encodeURIComponent(businessId)}`) });
@@ -295,6 +296,8 @@ function NumberStep({ activation, businessId, needsNumberClaim, numberRestricted
   const number = numbers.data.phoneNumbers[0];
   if (number) return <><ForwardingGuide country={forwardingCountry(number.e164, activation.country ?? null, inferPhoneCountry)} e164={number.e164} /><StepActions skip={skip} /></>;
   if (numbers.data.activeClaim) return loading;
+  // Both decide the path: without the trial state, a free business would see the plans before its trial offer.
+  if (trialPending && !numbers.data.partnerNumbers) return loading;
   if (can("billing") && billing.isPending && !numbers.data.partnerNumbers && !trialAvailable && !numberRestricted) return loading;
   const path = numberPath({ includedNumbers: billing.data?.entitlement.includedNumbers, numberRestricted, partnerNumbers: numbers.data.partnerNumbers, trialAvailable });
   return <NumberPathOffer businessId={businessId} needsNumberClaim={needsNumberClaim} path={path} skip={skip} upgrade={upgrade} />;

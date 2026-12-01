@@ -88,6 +88,8 @@ export function useActivation(businessId: string | undefined) {
   const trialAvailable = trial.data?.trial?.status === "available";
   // The request comes from a country that gets no number, so no plan is offered for one.
   const numberRestricted = trial.data?.trial?.refusal === "number_country_restricted";
+  // Until the trial state arrives, a free business can't tell a trial offer from the plans.
+  const trialPending = Boolean(businessId) && canSetUp && trial.isPending;
 
   const data = activation.data;
   // Self-hosting is carried by the business, not the billing row: a self-hosted
@@ -120,5 +122,5 @@ export function useActivation(businessId: string | undefined) {
     openUpgradePlanDialog();
   }, [businessId, openUpgradePlanDialog, telemetry]);
 
-  return { canSetUp, data, eligible, heardItWork, needsNumberClaim, numberRestricted, trialAvailable, trialNumber, upgrade };
+  return { canSetUp, data, eligible, heardItWork, needsNumberClaim, numberRestricted, trialAvailable, trialNumber, trialPending, upgrade };
 }

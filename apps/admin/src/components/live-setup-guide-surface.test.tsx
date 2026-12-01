@@ -32,14 +32,14 @@ beforeEach(() => { telemetryRef.current = createRecordedBrowserTelemetry(); });
 afterEach(() => { cleanup(); clients.forEach((client) => client.clear()); clients.length = 0; vi.unstubAllGlobals(); vi.clearAllMocks(); search.value = ""; });
 
 const summary = (firstRealConversationAt: string | null) => ({ businessId: "business", kpis: { calls: { total: 0, deltaPercent: 0 }, appointments: { total: 0, deltaPercent: 0 }, averageDuration: { totalSeconds: 0, deltaSeconds: 0 } }, monthlyCalls: [], recentCalls: [], actionRequired: [], upcoming: [], firstRealConversationAt });
-type Setup = { firstRealConversationAt?: string | null; role?: string; capabilities?: Capability[]; activation?: Record<string, unknown>; numbers?: unknown[]; trial?: Record<string, unknown>; includedNumbers?: number | null; partnerNumbers?: Record<string, unknown> | null; complete?: string[]; skipped?: string[]; setupDown?: boolean; numberList?: { forwardedFrom?: string | null; numberLost?: boolean }; noWebsite?: boolean; suggestion?: { status: number; code: string } };
+type Setup = { firstRealConversationAt?: string | null; role?: string; capabilities?: Capability[]; activation?: Record<string, unknown>; numbers?: unknown[]; trial?: Record<string, unknown>; includedNumbers?: number | null; partnerNumbers?: Record<string, unknown> | null; complete?: string[]; skipped?: string[]; setupDown?: boolean; numberList?: { forwardedFrom?: string | null; numberLost?: boolean }; noWebsite?: boolean; suggestion?: { status: number; code: string }; trialGate?: Promise<unknown> };
 
 const numberOrder = ["fullScan", "callNumber", "forwardCalls", "sources"] as const;
 // Without a website read in onboarding, adding one takes the place of reading the rest.
 const noWebsiteOrder = ["website", "sources", "testCall", "phoneNumber"] as const;
 const noWebsiteNumberOrder = ["callNumber", "forwardCalls", "website", "sources"] as const;
 
-async function setup({ activation = {}, capabilities, complete = [], firstRealConversationAt = null, includedNumbers = 0, noWebsite = false, numberList, numbers = [], partnerNumbers = null, role = "business_owner", setupDown = false, skipped = [], suggestion, trial = { status: "none" } }: Setup = {}) {
+async function setup({ activation = {}, capabilities, complete = [], firstRealConversationAt = null, includedNumbers = 0, noWebsite = false, numberList, numbers = [], partnerNumbers = null, role = "business_owner", setupDown = false, skipped = [], suggestion, trial = { status: "none" }, trialGate }: Setup = {}) {
   vi.stubGlobal("localStorage", { getItem: () => null, setItem: vi.fn(), removeItem: vi.fn() });
   vi.stubGlobal("EventSource", class { addEventListener() {} removeEventListener() {} close() {} });
   // Home's appointment details sheet picks its side from the screen width.
@@ -56,7 +56,7 @@ async function setup({ activation = {}, capabilities, complete = [], firstRealCo
     if (url.startsWith("/api/activation")) return Response.json({ deploymentMode: "cloud", plan: "free_cloud", paidPlanLive: false, hasDedicatedNumber: numbers.length > 0, completedWebCalls: 0, lastTestCall: null, country: "CA", widgetsEnabled: true, websiteImport: null, ...activation });
     if (url.startsWith("/api/phone-numbers")) return Response.json({ phoneNumbers: numbers, activeClaim: null, replacement: { usedAt: null, activeClaim: null }, partnerNumbers });
     if (url.startsWith("/api/billing")) return Response.json({ entitlement: { includedNumbers } });
-    if (url.startsWith("/api/number-trial")) return Response.json({ trial });
+    if (url.startsWith("/api/number-trial")) { await trialGate; return Response.json({ trial }); }
     if (url.startsWith("/api/onboarding/phone-numbers/suggestion") && suggestion) return Response.json({ error: "Refused.", code: suggestion.code }, { status: suggestion.status });
     if (url.startsWith("/api/knowledge?") && init?.method === "POST") { done.add("website"); return Response.json({ id: "doc_2" }); }
     if (url.startsWith("/api/knowledge/")) return Response.json({});
@@ -385,6 +385,18 @@ describe("the number step", () => {
     await setup({ ...before, trial: { status: "available" } });
     expect(await screen.findByRole("button", { name: en.activation.freeTrial.cta })).toBeTruthy();
     expect(screen.getByText(copy.stepDescriptions.phoneNumberTrial)).toBeTruthy();
+  });
+
+  it("waits for the trial state before it offers anything, so the plans never flash first", async () => {
+    let release!: () => void;
+    const trialGate = new Promise<void>((resolve) => { release = resolve; });
+    const { fetchMock } = await setup({ ...before, trial: { status: "available" }, includedNumbers: 0, trialGate });
+    await waitFor(() => expect(apiCalls(fetchMock).some((url) => url.startsWith("/api/billing"))).toBe(true));
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    expect(screen.queryByRole("button", { name: en.activation.upgrade.cta })).toBeNull();
+    release();
+    expect(await screen.findByRole("button", { name: en.activation.freeTrial.cta })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: en.activation.upgrade.cta })).toBeNull();
   });
 
   it("lets a plan with a number claim it here", async () => {
