@@ -1036,7 +1036,7 @@
       },
       "errors": {
         "invalidNumber": "Enter a valid mobile number.",
-        "unreachable": "Use a US or Canadian number, or one in the same country as your LobbyStack number.",
+        "unreachable": "Use a US or Canadian number, or one in the same country as your agent's phone number.",
         "senderMissing": "Text alerts aren't set up on this dashboard yet.",
         "cooldown": "Wait 30 seconds before asking again.",
         "rateLimited": "Too many codes. Try again in an hour.",
