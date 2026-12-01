@@ -156,7 +156,7 @@ LobbyStack cuesta menos en cada volumen que calculamos, y sus minutos extra cues
 
 - **Reservas durante la llamada.** Con Google Calendar, Cal.com o Calendly conectado y su horario de atención definido, LobbyStack reserva en los espacios libres. Con el permiso de quien llama, envía por SMS una confirmación y un recordatorio 24 horas antes de la cita.
 - **Cobro por segundo.** Las llamadas de menos de 10 segundos y las que la recepcionista corta como spam no cuentan.
-- **Sin límite de llamadas simultáneas.** Si usted fija un tope de gasto en excedente y lo alcanza, quien llame oirá tono de ocupado hasta el mes siguiente o hasta que usted suba el tope.
+- **10 llamadas simultáneas en Starter, sin límite en Pro.** Si usted fija un tope de gasto en excedente y lo alcanza, quien llame oirá tono de ocupado hasta el mes siguiente o hasta que usted suba el tope.
 - **Un registro de cada llamada.** El panel guarda la grabación, la transcripción y el resumen, y su equipo recibe una alerta por correo cuando la recepcionista toma un mensaje.
 - **Más idiomas para quien llama.** LobbyStack habla más de 70 idiomas.
 - **La cobertura que usted elija.** Puede contestar todas las llamadas, o solo las que su equipo no alcanza o las de fuera de horario, según la regla de desvío de su operador. Nuestra guía para [desviar las llamadas de su negocio](/es/blog/how-to-forward-business-calls/) explica cómo hacerlo.

@@ -147,6 +147,7 @@
       "businessNotFound": "We couldn't find this workspace. Switch to an active workspace and try again.",
       "rateLimited": "Too many test calls. Wait a moment and try again.",
       "voiceLimitReached": "This workspace has used this month's voice minutes.",
+      "callsAtLimit": "Your plan's calls at once are all in use. Try again when one ends.",
       "unavailable": "Your agent can't take calls right now.",
       "generic": "We couldn't start the call. Try again."
     }

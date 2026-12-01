@@ -93,7 +93,7 @@ The number's carrier sends its calls to your OpenAI project's SIP address: a Twi
 
 1. OpenAI sends a `live.transport.incoming` webhook to `/api/webhooks/openai/live` on the admin app.
 2. The admin finds the business from the dialled number. It tries each number in the SIP `Diversion` headers in order, then `To`, `P-Called-Party-ID`, `History-Info` and `X-LobbyStack-Called`, and uses the first one that belongs to a business. A voice webhook that hands a call to OpenAI with `<Dial><Sip>` has to set `X-LobbyStack-Called` to `tel:<dialled number>`, because `To` holds the project there and Twilio refused `P-Called-Party-ID` on that leg in testing. On a forwarded call, the first `Diversion` can hold the business's old line.
-3. The admin records the call and reserves minutes for it while it loads the business snapshot. The write that records the call also reads the dialled number's agent, so a moved number answers as its new agent on the next call, and the agent's id goes on the call and its conversation. A call reserves 5 minutes, or what the plan has left when that's less, and the worker adds more as the call runs. Calls share what's left, so the free plan's 30 minutes let six calls start at once. An unlimited plan reserves nothing. The admin rejects the call with SIP 503 when the plan is out of minutes or at its overage cap, so the trunk forwards it (see [Calls the agent can't take](#calls-the-agent-cant-take)). It rejects with 603 when the caller is blocked, and 486 (busy) when the number's trial ended.
+3. The admin records the call and reserves minutes for it while it loads the business snapshot. The write that records the call also reads the dialled number's agent, so a moved number answers as its new agent on the next call, and the agent's id goes on the call and its conversation. A call reserves 5 minutes, or what the plan has left when that's less, and the worker adds more as the call runs. Calls share what's left, so the free plan's 30 minutes let six calls start at once. An unlimited plan reserves nothing. The admin rejects the call with SIP 503 when the plan is out of minutes, at its overage cap, or already on as many calls as it takes at once, so the trunk forwards it (see [Calls the agent can't take](#calls-the-agent-cant-take)). It rejects with 603 when the caller is blocked, and 486 (busy) when the number's trial ended.
 4. The admin projects the snapshot for that agent and accepts the call with the agent's voice and instructions, then asks the worker to attach. It passes the agent and the reserved length as the call's limit, or no limit on an unlimited plan.
 5. The worker opens the sideband, then loads the business, speaks the greeting, and handles the call until it ends.
 
@@ -112,6 +112,10 @@ A business out of minutes, on Free or at a Starter or Pro overage cap, still get
 3. With neither, `<Reject reason="busy"/>`, and the caller hears a busy signal.
 
 The route skips a forward to the dialled number itself, and to the line in Twilio's `ForwardedFrom`, because a line that forwards its missed calls to LobbyStack would send the call straight back. A trial number that runs out also moves off the trunk, so later calls reach the same route as its voice URL.
+
+Free takes 5 calls at once and Starter 10, phone and browser calls together, and Pro, Enterprise, self-hosted servers and partners' businesses have no limit (`concurrentCalls` in `billingPlanCatalog`). The admin checks the limit in the transaction that records the call. That transaction first takes a per-business advisory lock, so two calls racing for the last slot queue on it, and the second counts the first once the first commits.
+
+A call counts while it has no `ended_at`, except a blocked caller's. A call still open 35 minutes after it started counts no more: the worker ends every call by 30 minutes, so its end was lost to a crash or a webhook that never arrived. A refused call leaves no record. It fires `voice.concurrent_limit_reached` and posts a bell notification for the business's admins, at most one a day. An operator's own dashboard test call shows its error on screen and posts no notification. The landing site's demo business takes no part in the limit.
 
 Twilio fails over to the next origination URI, and then to the disaster recovery URL, on any final error except 2xx, 400, 404, 405, 410, 416, 482, 484, 486, and 6xx ([Twilio](https://www.twilio.com/docs/sip-trunking)). That's why the limit uses 503 and not 486. The other 503 rejections, a missing snapshot or a failed setup, reach the same forward. The function takes only a business and a number, so a white-label partner's businesses can reuse it.
 
@@ -143,7 +147,7 @@ Twilio's `<Say>` uses Amazon Polly voices, and Polly has no Serbian, Vietnamese,
 Dashboard test calls, the website widget, prospect demos, and the landing site demo all start at `/api/voice/live/session`. The browser sends its WebRTC offer, and the admin:
 
 1. checks who is calling: an operator from the dashboard, a widget session token from its allowed site, a prospect demo token, or the landing site's public demo business
-2. applies rate limits, checks the plan's minutes, and loads the business snapshot, projected for the call's agent
+2. applies rate limits, checks the plan's minutes and its calls at once, and loads the business snapshot, projected for the call's agent. A business at its limit gets 429 `concurrent_call_limit_reached` before the admin opens a GPT-Live session, since OpenAI bills a session that never starts
 3. creates the GPT-Live session, records the call, and asks the worker to attach
 4. returns OpenAI's answer so the browser connects its audio
 

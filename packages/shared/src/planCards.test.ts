@@ -17,6 +17,14 @@ describe("plan cards", () => {
     expect(planCards("fr")[2]!.lines.map((line) => line.label)).toContain("Agents illimités");
   });
 
+  it("show each plan's limit on calls at once", () => {
+    const calls = (locale: string) => planCards(locale).map((card) => card.lines[card.slug === "enterprise" ? 2 : 3]!.label);
+    expect(calls("en")).toEqual(["5 calls at once", "10 calls at once", "Unlimited calls at once", "Unlimited calls at once"]);
+    expect(calls("fr")).toEqual(["5 appels simultanés", "10 appels simultanés", "Appels simultanés illimités", "Appels simultanés illimités"]);
+    expect(calls("es")).toEqual(["5 llamadas simultáneas", "10 llamadas simultáneas", "Llamadas simultáneas ilimitadas", "Llamadas simultáneas ilimitadas"]);
+    expect(calls("sr")).toEqual(["5 istovremenih poziva", "10 istovremenih poziva", "Neograničeni istovremeni pozivi", "Neograničeni istovremeni pozivi"]);
+  });
+
   it("gives every language the same cards and lines", () => {
     const shape = (locale: string) => planCards(locale).map((card) => [card.slug, card.lines.length, card.featured]);
     for (const locale of ["fr", "es", "sr"]) expect(shape(locale)).toEqual(shape("en"));

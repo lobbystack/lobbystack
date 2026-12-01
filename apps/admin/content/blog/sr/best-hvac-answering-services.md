@@ -122,7 +122,7 @@ Rosie paket od $49 zakazuje samo preko linka u SMS poruci i nema preusmeravanje.
 
 ### LobbyStack (naš): najbolji za firme koje zakazuju u Google Calendar, Cal.com ili Calendly i imaju pozivaoce na raznim jezicima
 
-LobbyStack Starter košta $30 mesečno za 150 minuta, zatim $0.20 po minutu. Pro košta $100 za 500 minuta, zatim $0.18. Uz godišnju naplatu izlaze $24 i $80 mesečno, a nijedan paket nema naknadu za aktivaciju. LobbyStack računa potrošnju u sekundama i ne računa pozive kraće od 10 sekundi ni pozive koje završi kao spam. Paketi ne ograničavaju broj poziva na koje odgovara istovremeno, a istovremeni pozivi troše iste minute.
+LobbyStack Starter košta $30 mesečno za 150 minuta, zatim $0.20 po minutu. Pro košta $100 za 500 minuta, zatim $0.18. Uz godišnju naplatu izlaze $24 i $80 mesečno, a nijedan paket nema naknadu za aktivaciju. LobbyStack računa potrošnju u sekundama i ne računa pozive kraće od 10 sekundi ni pozive koje završi kao spam. Starter prima do 10 poziva istovremeno, Pro nema ograničenje, a istovremeni pozivi troše iste minute.
 
 LobbyStack govori više od 70 jezika na OpenAI GPT-Live modelu, uključujući španski i srpski. Recepcioner odgovara na jeziku pozivaoca. Vaša pravila napisana običnim jezikom određuju koji pozivi su hitni, a recepcioner te pozive može da preusmeri na jedan broj. Ako preusmeravanje ne uspe, nudi da primi poruku, a Vaš tim može da dobije obaveštenje „Preusmeravanje poziva nije uspelo“. Zakazuje u Google Calendar, Cal.com ili Calendly i, kada pozivalac pristane, šalje SMS potvrdu i podsetnik 24 sata unapred na američke i kanadske brojeve.
 

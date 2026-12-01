@@ -116,7 +116,7 @@ describe("resolveLiveWebCallAccess", () => {
     vi.stubEnv("WEB_CALL_PUBLIC_BUSINESS_SLUG", "lobbystack-demo");
     vi.stubEnv("WEB_CALL_ALLOWED_ORIGINS", "https://lobbystack.com");
     mocks.resolveWebVoiceAccess.mockResolvedValue({ allowed: true, businessId: "biz_4", mode: "normal" });
-    await expect(resolveLiveWebCallAccess(request({ origin: "https://lobbystack.com" }), { sdp: "v=0", widgetId: "lobbystack-landing", businessSlug: "lobbystack-demo" })).resolves.toMatchObject({ businessId: "biz_4", origin: "https://lobbystack.com" });
+    await expect(resolveLiveWebCallAccess(request({ origin: "https://lobbystack.com" }), { sdp: "v=0", widgetId: "lobbystack-landing", businessSlug: "lobbystack-demo" })).resolves.toMatchObject({ businessId: "biz_4", origin: "https://lobbystack.com", billable: true, publicDemo: true });
     await expect(resolveLiveWebCallAccess(request({ origin: "https://evil.example" }), { sdp: "v=0", widgetId: "lobbystack-landing", businessSlug: "lobbystack-demo" })).resolves.toEqual({ status: 403, code: "web_voice_authorization_required" });
   });
 });
@@ -146,13 +146,17 @@ describe("which agent a browser call answers as", () => {
     const access = await resolveLiveWebCallAccess(request({ origin: app }), { sdp: "v=0", widgetId: "lobbystack-dashboard-test-call" });
     expect(access).toMatchObject({ businessId: "biz_1", dashboardTestCall: true });
     expect(access).not.toHaveProperty("agentId");
+    // Only the landing site's demo is exempt from the plan's calls at once.
+    expect(access).not.toHaveProperty("publicDemo");
   });
 
   it("answers widget voice as the key's agent, whatever the browser asks for", async () => {
     mocks.verifyWidgetSessionToken.mockReturnValue({ businessId: "biz_1", widgetKeyId: "key_1", origin: "https://client.example", visitorId: "visitor_1" });
     mocks.widgetKey = { status: "active", allowedOrigins: ["https://client.example"], agentId: "agent_of_key" } as typeof mocks.widgetKey;
     const widget = new Request(`${app}/api/voice/live/session`, { method: "POST", headers: { authorization: "Bearer token", "x-widget-parent-origin": "https://client.example" } });
-    await expect(resolveLiveWebCallAccess(widget, { sdp: "v=0", widgetId: "lobbystack-widget", agentId })).resolves.toMatchObject({ agentId: "agent_of_key" });
+    const access = await resolveLiveWebCallAccess(widget, { sdp: "v=0", widgetId: "lobbystack-widget", agentId });
+    expect(access).toMatchObject({ agentId: "agent_of_key" });
+    expect(access).not.toHaveProperty("publicDemo");
   });
 
   it("never lets a landing page visitor choose an agent", async () => {

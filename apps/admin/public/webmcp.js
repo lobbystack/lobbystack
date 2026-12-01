@@ -113,8 +113,9 @@
               phoneNumbers: 0,
               knowledgeStorageMb: 1,
             },
+            concurrentCalls: 5,
             description:
-              "Free includes 30 voice minutes, a US or Canadian phone number free for 14 days, and a 1 MB knowledge base. During the trial, transfers go only to the owner's verified mobile number. Starter or Pro keeps the number.",
+              "Free includes 30 voice minutes, a US or Canadian phone number free for 14 days, and a 1 MB knowledge base, and takes 5 calls at once. During the trial, transfers go only to the owner's verified mobile number. Starter or Pro keeps the number.",
           },
           {
             name: "Starter",
@@ -133,8 +134,9 @@
               transferAttempt: 0.02,
               alertSmsSegment: 0.02,
             },
+            concurrentCalls: 10,
             description:
-              "Starter includes 1 phone number, 150 voice minutes, 20 transfer attempts, 50 alert SMS segments, and a 5 MB knowledge base. Additional usage is pay-as-you-go.",
+              "Starter includes 1 phone number, 150 voice minutes, 20 transfer attempts, 50 alert SMS segments, and a 5 MB knowledge base, and takes 10 calls at once. Additional usage is pay-as-you-go.",
           },
           {
             name: "Pro",
@@ -153,8 +155,9 @@
               transferAttempt: 0.02,
               alertSmsSegment: 0.02,
             },
+            concurrentCalls: null,
             description:
-              "Pro includes 1 phone number, 500 voice minutes, 100 transfer attempts, 200 alert SMS segments, and a 20 MB knowledge base. Additional usage is pay-as-you-go.",
+              "Pro includes 1 phone number, 500 voice minutes, 100 transfer attempts, 200 alert SMS segments, and a 20 MB knowledge base, with no limit on calls at once. Additional usage is pay-as-you-go.",
           },
           {
             name: "Enterprise",
@@ -187,7 +190,7 @@
           "Booking confirmation and reminder texts",
           "Owner alerts by email and SMS",
           "Dashboard, call history, transcripts, summaries, contacts, and analytics",
-          "Unlimited concurrent calls",
+          "Calls at once: 5 on Free, 10 on Starter, no limit on Pro",
           "Answers in the caller's language",
         ],
       }),

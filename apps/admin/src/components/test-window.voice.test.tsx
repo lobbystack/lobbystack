@@ -390,6 +390,23 @@ describe("TestWindow voice call endings", () => {
   });
 });
 
+describe("TestWindow when the plan's calls at once are all in use", () => {
+  function refuseForCallsAtOnce() {
+    fetchMock.mockImplementationOnce(async () => Response.json({ code: "concurrent_call_limit_reached" }, { status: 429 }));
+  }
+
+  it("says why the call didn't start and offers the plans to a free workspace", async () => {
+    refuseForCallsAtOnce();
+    placeCall("free_cloud");
+
+    const upgrade = await screen.findByRole("button", { name: "testCall.upgrade" });
+    expect(screen.getAllByText("testCall.errors.callsAtLimit").length).toBeGreaterThan(0);
+    expect(screen.queryByText("testCall.errors.generic")).toBeNull();
+    fireEvent.click(upgrade);
+    expect(openUpgrade).toHaveBeenCalledOnce();
+  });
+});
+
 describe("TestWindow when the free minutes run out", () => {
   function refuseForUsedMinutes() {
     fetchMock.mockImplementationOnce(async () => Response.json({ code: "voice_limit_reached" }, { status: 402 }));

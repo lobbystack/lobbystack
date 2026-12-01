@@ -49,7 +49,7 @@ Početni paketi objavljeni u Francuskoj idu od €23.99 mesečno za 250 minuta k
 | [Callsens](https://callsens.fr/tarifs) Starter | €79 mesečno bez PDV-a | 200 minuta, 5 istovremenih poziva | €0.29 | Bez troška | 1 broj uključen, zemlja nije navedena | Google kalendar, Calendly |
 | [Elio](https://eliocall.com/tarifs) | €79 mesečno bez PDV-a | 150 minuta | €0.39 | €879 bez PDV-a, besplatno | Zadržavate svoj broj preko preusmeravanja | Nije navedeno za standardni paket |
 | [AirAgent](https://airagent.fr/tarifs/) Starter | €89 mesečno bez PDV-a | „Jusqu'à 250 appels” (do 250 poziva), 1 istovremeni poziv | „+ 0,30 € par min HT” (€0.30 po minutu) | Podešavanje od strane inženjera od €490 | 1 broj uključen, zemlja nije navedena | Google kalendar, Cal.com |
-| [LobbyStack](/sr/pricing/) Starter (naš) | $30 mesečno | 150 minuta, paket ne ograničava istovremene pozive | $0.20 | Bez troška | Broj u SAD, Kanadi, Velikoj Britaniji, Australiji ili na Novom Zelandu | Google kalendar, Cal.com, Calendly |
+| [LobbyStack](/sr/pricing/) Starter (naš) | $30 mesečno | 150 minuta, 10 istovremenih poziva | $0.20 | Bez troška | Broj u SAD, Kanadi, Velikoj Britaniji, Australiji ili na Novom Zelandu | Google kalendar, Cal.com, Calendly |
 
 - AirAgent ispod svake cene prikazuje „+ 0,30 € par min HT”, bez navoda da li se naplaćuje od prvog minuta. Njegova sekcija čestih pitanja naplaćuje €0.30 po minutu kada se dostignu ograničenja paketa. Tražite pojašnjenje u pisanom obliku.
 - Elio navodi cene „en vigueur au 4 octobre 2026” (važe od 4. oktobra 2026). Ostale stranice ne navode datum cena.
@@ -77,7 +77,7 @@ Tabela pretpostavlja 3 minuta po pozivu: 120 minuta za 40 poziva i 300 minuta za
 ### Šta početna cena ne pokazuje
 
 - **Troškovi podešavanja.** AirAgent naplaćuje podešavanje od strane inženjera od €490, a Tala €300 bez PDV-a. Elio poklanja podešavanje koje inače košta €879 bez PDV-a. Callsens, Konten i LobbyStack ne navode takav trošak.
-- **Istovremeni pozivi.** Početni paketi Tale i AirAgenta primaju jedan poziv u isto vreme. Dodatna linija košta €8 mesečno bez PDV-a kod Tale i €10 mesečno kod AirAgenta. Callsens Starter prima pet. LobbyStack paketi ne ograničavaju istovremene pozive; ako postavite limit potrošnje i dostignete ga, novi pozivi dobijaju signal zauzeća.
+- **Istovremeni pozivi.** Početni paketi Tale i AirAgenta primaju jedan poziv u isto vreme. Dodatna linija košta €8 mesečno bez PDV-a kod Tale i €10 mesečno kod AirAgenta. Callsens Starter prima pet. LobbyStack Starter prima 10, a Pro nema ograničenje. Ako postavite limit potrošnje i dostignete ga, novi pozivi dobijaju signal zauzeća.
 - **SMS poruke.** AirAgent naplaćuje SMS €0.10 bez PDV-a. Konten ne šalje SMS. LobbyStack šalje potvrde samo na brojeve iz SAD i Kanade.
 - **PDV.** Dodajte 20% ako ga ne odbijate: €79 bez PDV-a kod Callsensa postaje €94.80.
 - **Probni periodi.** Konten daje 100 minuta bez kartice, Tala 7 dana za €1 bez PDV-a, a Callsens 7 dana (traži karticu, ništa ne naplaćuje tokom probe). Elio nema besplatnu probu.

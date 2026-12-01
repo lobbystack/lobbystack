@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { buildBrowserSessionConfig } from "@lobbystack/agent-core/live/session";
 import { withCallLanguage } from "@lobbystack/agent-core/live/callLanguage";
-import { businessHasPhoneNumber, finishLiveCall, getBusinessSnapshotForAgent, getWebVoiceBillingAllowance, recordProspectDemoCallError, recordProspectDemoCallStarted, recordVoiceSnapshotLoaded, startLiveWebCall } from "@lobbystack/domain";
+import { businessHasPhoneNumber, checkWebCallRoom, finishLiveCall, getBusinessSnapshotForAgent, getWebVoiceBillingAllowance, recordProspectDemoCallError, recordProspectDemoCallStarted, recordVoiceSnapshotLoaded, startLiveWebCall } from "@lobbystack/domain";
 import { isUuid, runtimeLocales, type RuntimeLocale } from "@lobbystack/shared";
 import { asApiResponse, readJson } from "@/lib/api-helpers";
 import { createWorkerDomainContext } from "@/lib/domain-context";
@@ -89,16 +89,24 @@ export async function POST(request: Request) {
       ...(access.prospectDemoId ? { prospectDemoId: access.prospectDemoId } : { dashboardTestCall: access.dashboardTestCall }),
     });
     if (!limit.allowed) return denied(limit.status, limit.code, cors);
+    // The plan's calls at once limit customers' callers and the operator's
+    // test calls, not the landing site's demo or calls that use no minutes.
+    const limitCallsAtOnce = access.billable && !access.publicDemo;
+    // The operator sees a refused test call's error, so only other callers post to the bell.
+    const notifyCallsAtLimit = !access.dashboardTestCall;
     // The rate limit shields the database, so only allowed callers reach it.
-    // The caller hears nothing until this request returns, so these two
+    // The caller hears nothing until this request returns, so these
     // independent reads run together.
-    const [billing, loadedSnapshot] = await Promise.all([
+    const [billing, atLimit, loadedSnapshot] = await Promise.all([
       access.billable ? getWebVoiceBillingAllowance(domain, { businessId: access.businessId, ...(maxDurationMs ? { maxDurationMs } : {}) }) : undefined,
+      // The plan's calls at once, checked before OpenAI bills a session.
+      limitCallsAtOnce ? checkWebCallRoom(domain, { businessId: access.businessId, provider: "openai_live", notify: notifyCallsAtLimit }) : null,
       // A business that was never published has no snapshot until this builds one.
       getBusinessSnapshotForAgent(domain, { businessId: access.businessId, agentId: access.agentId }),
     ]);
     timing.mark("checks");
     if (billing && !billing.allowed) return denied(402, billing.errorCode ?? "voice_limit_reached", cors);
+    if (atLimit) return denied(429, "concurrent_call_limit_reached", cors);
     if (!loadedSnapshot) return denied(409, "snapshot_missing", cors);
     const snapshot = withCallLanguage(loadedSnapshot, body.language);
     // The widget offers voice only to businesses with a phone number. That number can be another agent's.
@@ -117,6 +125,8 @@ export async function POST(request: Request) {
         sessionId,
         widgetId: access.widgetId,
         billable: access.billable,
+        limitCallsAtOnce,
+        notifyCallsAtLimit,
         ...(access.agentId ? { agentId: access.agentId } : {}),
         ...(maxDurationMs ? { maxDurationMs } : {}),
         ...(access.prospectDemoId ? { sessionPurpose: "prospect_demo", prospectDemoId: access.prospectDemoId } : {}),
@@ -154,6 +164,8 @@ export async function POST(request: Request) {
       if (access.prospectDemoId) await recordProspectDemoCallError(domain, { businessId: access.businessId, prospectDemoId: access.prospectDemoId, ...(callId ? { callId } : {}), reason: "web_call_start_failed" }).catch(() => undefined);
       const code = typeof error === "object" && error !== null && "code" in error && typeof error.code === "string" ? error.code : undefined;
       if (code === "voice_limit_reached") return denied(402, code, cors);
+      // Another call took the last slot while this one opened its session.
+      if (code === "concurrent_call_limit_reached") return denied(429, code, cors);
       throw error;
     }
   } catch (error) {

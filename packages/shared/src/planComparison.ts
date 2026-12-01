@@ -10,8 +10,8 @@ export type ComparisonRow = { feature: string; free: ComparisonValue; starter: C
 export type ComparisonGroup = { category: string; rows: ComparisonRow[] };
 
 type Feature =
-  | "voiceMinutes" | "outboundCalls" | "alertSms" | "knowledgeStorage" | "phoneNumbers" | "agents"
-  | "callAnswering" | "callerDetails" | "knowledgeAnswers" | "workflows" | "spamFiltering" | "shortCalls" | "concurrentCalls" | "multilingual"
+  | "voiceMinutes" | "outboundCalls" | "alertSms" | "knowledgeStorage" | "phoneNumbers" | "agents" | "concurrentCalls"
+  | "callAnswering" | "callerDetails" | "knowledgeAnswers" | "workflows" | "spamFiltering" | "shortCalls" | "multilingual"
   | "appointmentBooking" | "confirmationTexts" | "googleCalendar"
   | "urgentHandoff" | "callTransfers" | "afterHours"
   | "emailNotifications" | "smsNotifications"
@@ -29,6 +29,8 @@ type Copy = {
   days: (count: number) => string;
   /** Booking is feminine in French and Spanish; summaries, history and contacts are masculine plural. */
   unlimited: { f: string; m: string };
+  /** No limit on calls at once. "Calls" is masculine in French and feminine in Spanish. */
+  unlimitedCalls: string;
   custom: string;
   multiple: string;
   trialDays: string;
@@ -45,7 +47,7 @@ const copy: Record<PlanCardLocale, Copy> = {
     groups: ["Usage & limits", "Core receptionist", "Booking", "Routing & transfers", "Notifications & messaging", "Data & dashboard", "Deployment & support"],
     features: {
       voiceMinutes: "Voice minutes", outboundCalls: "Transfer attempts", alertSms: "SMS notifications", knowledgeStorage: "Knowledge base", phoneNumbers: "Phone numbers", agents: "Agents",
-      callAnswering: "24/7 call answering", callerDetails: "Caller details and message capture", knowledgeAnswers: "Knowledge base answers", workflows: "Plain-language workflows", spamFiltering: "Spam filtering", shortCalls: "Calls under 10s not billed", concurrentCalls: "Unlimited concurrent calls", multilingual: "Speaks 70+ languages",
+      callAnswering: "24/7 call answering", callerDetails: "Caller details and message capture", knowledgeAnswers: "Knowledge base answers", workflows: "Plain-language workflows", spamFiltering: "Spam filtering", shortCalls: "Calls under 10s not billed", concurrentCalls: "Calls at once", multilingual: "Speaks 70+ languages",
       appointmentBooking: "Appointment booking", confirmationTexts: "Appointment confirmation texts", googleCalendar: "Google Calendar integration",
       urgentHandoff: "Urgent call handoff", callTransfers: "Call transfers", afterHours: "After-hours answering",
       emailNotifications: "Email notifications", smsNotifications: "SMS notifications",
@@ -58,6 +60,7 @@ const copy: Record<PlanCardLocale, Copy> = {
     megabytes: (count) => `${count} MB`,
     days: (count) => `${count} days`,
     unlimited: { f: "Unlimited", m: "Unlimited" },
+    unlimitedCalls: "Unlimited",
     custom: "Custom", multiple: "Multiple", trialDays: "For 14 days", freeForDays: "Free for 14 days", dedicated: "1 dedicated",
     managedCloud: "Managed cloud",
     support: { community: "Community", email: "Email", priority: "Priority email", dedicated: "Dedicated implementation" },
@@ -66,7 +69,7 @@ const copy: Record<PlanCardLocale, Copy> = {
     groups: ["Usage et limites", "Réceptionniste IA", "Rendez-vous", "Routage et transferts", "Notifications et messagerie", "Données et tableau de bord", "Hébergement et support"],
     features: {
       voiceMinutes: "Minutes vocales", outboundCalls: "Tentatives de transfert", alertSms: "Notifications SMS", knowledgeStorage: "Base de connaissances", phoneNumbers: "Numéros de téléphone", agents: "Agents",
-      callAnswering: "Réponse aux appels 24/7", callerDetails: "Collecte des détails et messages", knowledgeAnswers: "Réponses depuis la base de connaissances", workflows: "Consignes en langage naturel", spamFiltering: "Filtrage du spam", shortCalls: "Appels de moins de 10 s non facturés", concurrentCalls: "Appels simultanés illimités", multilingual: "Parle plus de 70 langues",
+      callAnswering: "Réponse aux appels 24/7", callerDetails: "Collecte des détails et messages", knowledgeAnswers: "Réponses depuis la base de connaissances", workflows: "Consignes en langage naturel", spamFiltering: "Filtrage du spam", shortCalls: "Appels de moins de 10 s non facturés", concurrentCalls: "Appels simultanés", multilingual: "Parle plus de 70 langues",
       appointmentBooking: "Prise de rendez‑vous", confirmationTexts: "SMS de confirmation de rendez‑vous", googleCalendar: "Intégration Google Calendar",
       urgentHandoff: "Transfert des appels urgents", callTransfers: "Transferts d'appel", afterHours: "Réponse hors horaires",
       emailNotifications: "Notifications par courriel", smsNotifications: "Notifications SMS",
@@ -79,6 +82,7 @@ const copy: Record<PlanCardLocale, Copy> = {
     megabytes: (count) => `${count} Mo`,
     days: (count) => `${count} jours`,
     unlimited: { f: "Illimitée", m: "Illimités" },
+    unlimitedCalls: "Illimités",
     custom: "Sur mesure", multiple: "Plusieurs", trialDays: "Pendant 14 jours", freeForDays: "Gratuit 14 jours", dedicated: "1 dédié",
     managedCloud: "Cloud géré",
     support: { community: "Communauté", email: "Courriel", priority: "Courriel prioritaire", dedicated: "Implémentation dédiée" },
@@ -87,7 +91,7 @@ const copy: Record<PlanCardLocale, Copy> = {
     groups: ["Uso y límites", "Funciones de recepción", "Reservas", "Enrutamiento y transferencias", "Notificaciones y mensajes", "Datos y panel", "Implementación y soporte"],
     features: {
       voiceMinutes: "Minutos de voz", outboundCalls: "Intentos de transferencia", alertSms: "Notificaciones por SMS", knowledgeStorage: "Base de conocimiento", phoneNumbers: "Números de teléfono", agents: "Agentes",
-      callAnswering: "Atención de llamadas 24/7", callerDetails: "Datos y mensajes de quien llama", knowledgeAnswers: "Respuestas desde la base de conocimiento", workflows: "Flujos de trabajo en lenguaje sencillo", spamFiltering: "Filtro de spam", shortCalls: "Llamadas de menos de 10 s sin cargo", concurrentCalls: "Llamadas simultáneas ilimitadas", multilingual: "Habla más de 70 idiomas",
+      callAnswering: "Atención de llamadas 24/7", callerDetails: "Datos y mensajes de quien llama", knowledgeAnswers: "Respuestas desde la base de conocimiento", workflows: "Flujos de trabajo en lenguaje sencillo", spamFiltering: "Filtro de spam", shortCalls: "Llamadas de menos de 10 s sin cargo", concurrentCalls: "Llamadas simultáneas", multilingual: "Habla más de 70 idiomas",
       appointmentBooking: "Reserva de citas", confirmationTexts: "SMS de confirmación de citas", googleCalendar: "Integración con Google Calendar",
       urgentHandoff: "Derivación de llamadas urgentes", callTransfers: "Transferencias de llamadas", afterHours: "Atención fuera de horario",
       emailNotifications: "Notificaciones por correo electrónico", smsNotifications: "Notificaciones por SMS",
@@ -100,6 +104,7 @@ const copy: Record<PlanCardLocale, Copy> = {
     megabytes: (count) => `${count} MB`,
     days: (count) => `${count} días`,
     unlimited: { f: "Ilimitada", m: "Ilimitados" },
+    unlimitedCalls: "Ilimitadas",
     custom: "A medida", multiple: "Varios", trialDays: "Durante 14 días", freeForDays: "Gratis 14 días", dedicated: "1 dedicado",
     managedCloud: "Nube gestionada",
     support: { community: "Comunidad", email: "Correo electrónico", priority: "Correo prioritario", dedicated: "Implementación dedicada" },
@@ -108,7 +113,7 @@ const copy: Record<PlanCardLocale, Copy> = {
     groups: ["Potrošnja i limiti", "Osnovne funkcije recepcionera", "Zakazivanje", "Rutiranje i preusmeravanje", "Obaveštenja i poruke", "Podaci i kontrolna tabla", "Hosting i podrška"],
     features: {
       voiceMinutes: "Minuti razgovora", outboundCalls: "Pokušaji preusmeravanja", alertSms: "SMS obaveštenja", knowledgeStorage: "Baza znanja", phoneNumbers: "Brojevi telefona", agents: "Agenti",
-      callAnswering: "Odgovaranje na pozive 24/7", callerDetails: "Beleženje podataka i poruka pozivalaca", knowledgeAnswers: "Odgovori iz baze znanja", workflows: "Tokovi rada na običnom jeziku", spamFiltering: "Filtriranje spama", shortCalls: "Pozivi kraći od 10 s se ne naplaćuju", concurrentCalls: "Neograničeni istovremeni pozivi", multilingual: "Govori više od 70 jezika",
+      callAnswering: "Odgovaranje na pozive 24/7", callerDetails: "Beleženje podataka i poruka pozivalaca", knowledgeAnswers: "Odgovori iz baze znanja", workflows: "Tokovi rada na običnom jeziku", spamFiltering: "Filtriranje spama", shortCalls: "Pozivi kraći od 10 s se ne naplaćuju", concurrentCalls: "Istovremeni pozivi", multilingual: "Govori više od 70 jezika",
       appointmentBooking: "Zakazivanje termina", confirmationTexts: "SMS potvrde termina", googleCalendar: "Google Calendar integracija",
       urgentHandoff: "Prosleđivanje hitnih poziva", callTransfers: "Preusmeravanje poziva", afterHours: "Odgovaranje van radnog vremena",
       emailNotifications: "Obaveštenja e-poštom", smsNotifications: "SMS obaveštenja",
@@ -121,6 +126,7 @@ const copy: Record<PlanCardLocale, Copy> = {
     megabytes: (count) => `${count} MB`,
     days: (count) => `${count} dana`,
     unlimited: { f: "Neograničeno", m: "Neograničeno" },
+    unlimitedCalls: "Neograničeno",
     custom: "Po dogovoru", multiple: "Više", trialDays: "Tokom 14 dana", freeForDays: "Besplatno 14 dana", dedicated: "1 namenski",
     managedCloud: "Upravljani cloud",
     support: { community: "Zajednica", email: "E-pošta", priority: "Prioritetna e-pošta", dedicated: "Posvećena implementacija" },
@@ -139,6 +145,7 @@ export function planComparison(locale: string): ComparisonGroup[] {
   const allowance = (count: number, rateCents: number, unit: "min" | "attempt" | "segment", noun: "minutes" | "attempts" | "notifications") => ({ included: c.included(count, noun), then: c.then(c.rate(rateCents), unit) });
   const mb = (bytes: number) => c.megabytes(bytes / (1024 * 1024));
   const agentLimit = (limit: number | null) => limit === null ? c.unlimited.m : String(limit);
+  const callLimit = (limit: number | null) => limit === null ? c.unlimitedCalls : String(limit);
   return [
     { category: c.groups[0], rows: [
       row("voiceMinutes", { included: c.included(free.voiceSecondsIncluded / 60, "minutes") }, { starter: allowance(starter.voiceSecondsIncluded / 60, starter.voiceOverageRatePerMinuteCents, "min", "minutes"), pro: allowance(pro.voiceSecondsIncluded / 60, pro.voiceOverageRatePerMinuteCents, "min", "minutes") }, c.custom),
@@ -148,6 +155,8 @@ export function planComparison(locale: string): ComparisonGroup[] {
       row("phoneNumbers", c.freeForDays, c.dedicated, c.multiple),
       // A plan with no agent limit says Unlimited. "Agents" is masculine in French and Spanish.
       row("agents", agentLimit(free.includedAgents), { starter: agentLimit(starter.includedAgents), pro: agentLimit(pro.includedAgents) }, agentLimit(enterprise.includedAgents)),
+      // Phone and browser calls the agents take at the same time.
+      row("concurrentCalls", callLimit(free.concurrentCalls), { starter: callLimit(starter.concurrentCalls), pro: callLimit(pro.concurrentCalls) }, callLimit(enterprise.concurrentCalls)),
     ] },
     { category: c.groups[1], rows: [
       row("callAnswering", c.trialDays, true),
@@ -156,7 +165,6 @@ export function planComparison(locale: string): ComparisonGroup[] {
       row("workflows", true, true),
       row("spamFiltering", true, true),
       row("shortCalls", true, true),
-      row("concurrentCalls", true, true),
       row("multilingual", true, true),
     ] },
     { category: c.groups[2], rows: [

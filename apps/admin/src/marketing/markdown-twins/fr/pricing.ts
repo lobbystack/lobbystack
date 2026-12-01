@@ -15,10 +15,10 @@ LobbyStack propose Free, Starter, Pro et Enterprise. Les forfaits évoluent surt
 
 | Forfait | Prix | Usage inclus |
 | --- | ---: | --- |
-| Free | 0 $/mois | 30 minutes vocales, un numéro de téléphone gratuit pendant 14 jours, 1 Mo de base de connaissances |
-| Starter | 30 $/mois ou 288 $/an | 150 minutes vocales, 20 tentatives de transfert, 50 segments de notifications SMS, 5 Mo de base de connaissances |
-| Pro | 100 $/mois ou 960 $/an | 500 minutes vocales, 100 tentatives de transfert, 200 segments de notifications SMS, 20 Mo de base de connaissances |
-| Enterprise | Sur mesure | Volume personnalisé, plusieurs numéros et support d’auto-hébergement |
+| Free | 0 $/mois | 30 minutes vocales, un numéro de téléphone gratuit pendant 14 jours, 1 Mo de base de connaissances, 5 appels à la fois |
+| Starter | 30 $/mois ou 288 $/an | 150 minutes vocales, 20 tentatives de transfert, 50 segments de notifications SMS, 5 Mo de base de connaissances, 10 appels à la fois |
+| Pro | 100 $/mois ou 960 $/an | 500 minutes vocales, 100 tentatives de transfert, 200 segments de notifications SMS, 20 Mo de base de connaissances, appels simultanés sans limite |
+| Enterprise | Sur mesure | Volume personnalisé, plusieurs numéros et support d’auto-hébergement, appels simultanés sans limite |
 
 ## Dépassements
 

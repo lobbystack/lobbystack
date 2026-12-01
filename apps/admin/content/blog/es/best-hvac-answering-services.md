@@ -122,7 +122,7 @@ El plan de $49 de Rosie solo reserva mediante un enlace enviado por SMS y no tra
 
 ### LobbyStack (nuestro): el mejor para empresas que reservan en Google Calendar, Cal.com o Calendly y reciben llamadas en muchos idiomas
 
-El plan Starter de LobbyStack cuesta $30 al mes por 150 minutos, y después $0.20 por minuto. Pro cuesta $100 por 500 minutos, y después $0.18. Con facturación anual salen a $24 y $80 al mes, y ningún plan tiene tarifa de configuración. LobbyStack mide el uso en segundos y no cuenta las llamadas de menos de 10 segundos ni las que corta por spam. Los planes no limitan cuántas llamadas contesta a la vez, y las llamadas simultáneas comparten los mismos minutos.
+El plan Starter de LobbyStack cuesta $30 al mes por 150 minutos, y después $0.20 por minuto. Pro cuesta $100 por 500 minutos, y después $0.18. Con facturación anual salen a $24 y $80 al mes, y ningún plan tiene tarifa de configuración. LobbyStack mide el uso en segundos y no cuenta las llamadas de menos de 10 segundos ni las que corta por spam. Starter contesta hasta 10 llamadas a la vez y Pro no tiene límite; las llamadas simultáneas comparten los mismos minutos.
 
 La recepcionista habla más de 70 idiomas con OpenAI GPT-Live, incluidos el español y el serbio. Usted decide qué llamadas son urgentes con reglas escritas en lenguaje sencillo, y la recepcionista puede transferirlas a un número. Si la transferencia no se completa, le ofrece tomar un mensaje, y su equipo puede recibir la alerta "Falló la transferencia de una llamada en vivo". Reserva en Google Calendar, Cal.com o Calendly y, si la persona que llama acepta, le envía por SMS una confirmación y un recordatorio 24 horas antes, en números de Estados Unidos y Canadá.
 

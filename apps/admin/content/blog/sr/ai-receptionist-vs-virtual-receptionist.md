@@ -174,7 +174,7 @@ Postoje četiri vrste virtuelnog recepcionera: osoba u službi za odgovaranje na
 
 Da, mnogi mogu. [Ruby](https://www.ruby.com/plans-and-pricing/) se javlja 24/7, uključujući noći, vikende i praznike, bez doplate za te sate. [Abby Connect](https://www.abby.com/pricing/) nudi opciju 24/7 bez doplate za vikend. AI recepcioner se javlja u bilo koje doba dok usluga radi. Usluge pokrivaju različite sate, pa pre potpisivanja tražite radno vreme u pisanom obliku. Neke usluge naplaćuju i praznike, kao AnswerNet koji na većini paketa naplaćuje [$10 po prazniku](https://answeringservicesus.com/pricing/).
 
-Uz LobbyStack Vi birate koji pozivi stižu do recepcionera, preko pravila prosleđivanja kod svog operatera: pozivi koje Vaš tim ne stigne da primi, pozivi posle radnog vremena ili svi pozivi. LobbyStack paketi ne ograničavaju koliko poziva recepcioner prima istovremeno. Pogledajte kako [javljanje na pozive van radnog vremena](/sr/solutions/after-hours-answering-service/) radi uz LobbyStack.
+Uz LobbyStack Vi birate koji pozivi stižu do recepcionera, preko pravila prosleđivanja kod svog operatera: pozivi koje Vaš tim ne stigne da primi, pozivi posle radnog vremena ili svi pozivi. Recepcioner prima 10 poziva istovremeno na Starter paketu, bez ograničenja na Pro. Pogledajte kako [javljanje na pozive van radnog vremena](/sr/solutions/after-hours-answering-service/) radi uz LobbyStack.
 
 ## Da li se virtuelni recepcioner isplati?
 

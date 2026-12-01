@@ -46,7 +46,7 @@ A live service puts a person on the call and bills by the minute or the call. An
 
 **Live answering services** suit calls that need judgment: an upset customer, a long intake, a caller who wants a person. You pay for that time, and live plans in this list cost $127 to $485 at 40 calls.
 
-**AI answering services** cost less at the same volume, from $25.25 to $99 at 40 calls for the AI and hybrid plans here. LobbyStack Starter costs $30 for 150 minutes, and its plans don't limit how many calls it answers at once. The AI follows the rules you write, so decide when it should transfer a call or take a message.
+**AI answering services** cost less at the same volume, from $25.25 to $99 at 40 calls for the AI and hybrid plans here. LobbyStack Starter costs $30 for 150 minutes and answers 10 calls at once. The AI follows the rules you write, so decide when it should transfer a call or take a message.
 
 **Hybrid services** come from companies that run both AI and live receptionists, so an upset caller or an unusual question can still reach a person. Smith.ai and Moneypenny sell per-call AI plans that hand calls to their people, and Abby Connect draws human and AI minutes from one plan.
 
@@ -162,7 +162,7 @@ An AI receptionist answers with software, then books, transfers or takes a messa
 - **How it bills:** by the second, with no round-up, so a 90-second call uses 1.5 minutes. Calls under 10 seconds and calls the receptionist ends as spam don't count.
 - **Included:** booking from your hours, services and staff into Google Calendar, Cal.com or Calendly, confirmation and 24-hour reminder texts to US and Canadian numbers when the caller agrees, and 20 transfer attempts a month.
 - **Languages:** each call opens in the business's default language, and the receptionist switches when a caller speaks another one, across 70+ languages on OpenAI GPT-Live.
-- **Numbers and setup:** numbers in the US, Canada, the UK, Australia and New Zealand, or forward your current number. Plans don't limit how many calls it answers at once. There's no setup fee on any plan, and you can cancel anytime with no cancellation fees. The Free plan gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card.
+- **Numbers and setup:** numbers in the US, Canada, the UK, Australia and New Zealand, or forward your current number. Free answers 5 calls at once, Starter 10, and Pro has no limit. There's no setup fee on any plan, and you can cancel anytime with no cancellation fees. The Free plan gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card.
 - **Where it falls short:** no person on the line, no calendar beyond Google Calendar, Cal.com and Calendly, and no practice-management or field-service software sync. Transfers are blind. The AI doesn't reply to texts, and LobbyStack makes no HIPAA claim.
 - **Pick it if** you want every call answered and booked for $30 a month, your own team takes the urgent transfers, and your callers speak many languages.
 

@@ -49,7 +49,7 @@ Entry plans published in France run from €23.99 a month for 250 minutes at Kon
 | [Callsens](https://callsens.fr/tarifs) Starter | €79 a month before VAT | 200 minutes, 5 simultaneous calls | €0.29 | No fee | 1 number included, country not stated | Google Calendar, Calendly |
 | [Elio](https://eliocall.com/tarifs) | €79 a month before VAT | 150 minutes | €0.39 | €879 before VAT, waived | You keep your number through call forwarding | Not stated for the standard plan |
 | [AirAgent](https://airagent.fr/tarifs/) Starter | €89 a month before VAT | "Jusqu'à 250 appels" (up to 250 calls), 1 simultaneous call | “+ 0,30 € par min HT” (€0.30 a minute) | Setup by an engineer from €490 | 1 number included, country not stated | Google Calendar, Cal.com |
-| [LobbyStack](/pricing/) Starter (ours) | $30 a month | 150 minutes, no plan limit on simultaneous calls | $0.20 | No fee | Number in the US, Canada, the UK, Australia or New Zealand | Google Calendar, Cal.com, Calendly |
+| [LobbyStack](/pricing/) Starter (ours) | $30 a month | 150 minutes, 10 simultaneous calls | $0.20 | No fee | Number in the US, Canada, the UK, Australia or New Zealand | Google Calendar, Cal.com, Calendly |
 
 - AirAgent shows “+ 0,30 € par min HT” under each price without saying whether it applies from the first minute. Its FAQ charges €0.30 a minute once you reach the plan's limits. Get this in writing.
 - Elio states its prices are "en vigueur au 4 octobre 2026" (in effect October 4, 2026). The other pages don't date their prices.
@@ -77,7 +77,7 @@ The table assumes 3 minutes per call: 120 minutes for 40 calls and 300 minutes f
 ### What the entry price leaves out
 
 - **Setup fees.** AirAgent charges from €490 for setup by an engineer and Tala €300 before VAT. Elio waives its setup, listed at €879 before VAT. Callsens, Konten and LobbyStack list none.
-- **Simultaneous calls.** Tala's and AirAgent's entry plans take one call at a time. An extra line costs €8 a month before VAT at Tala and €10 a month at AirAgent. Callsens Starter takes five. LobbyStack plans don't limit simultaneous calls; if you set an overage spending cap and reach it, new calls get a busy signal.
+- **Simultaneous calls.** Tala's and AirAgent's entry plans take one call at a time. An extra line costs €8 a month before VAT at Tala and €10 a month at AirAgent. Callsens Starter takes five. LobbyStack Starter takes 10 and Pro has no limit. If you set an overage spending cap and reach it, new calls get a busy signal.
 - **Text messages.** AirAgent charges €0.10 per text before VAT. Konten doesn't send texts. LobbyStack sends confirmation texts to US and Canadian numbers only.
 - **VAT.** Add 20% if you can't recover it: Callsens' €79 before VAT becomes €94.80.
 - **Trials.** Konten gives 100 minutes with no card, Tala 7 days for €1 before VAT, and Callsens 7 days (card required, nothing charged during the trial). Elio has no free trial.

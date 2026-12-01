@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 import { buildPhoneSessionConfig } from "@lobbystack/agent-core/live/session";
-import { finishLiveCall, getBusinessSnapshotForAgent, getCachedBusinessSnapshot, isNumberTrialEnded, markNumberTrialMinutesExhausted, recordAcceptedLivePhoneModel, startLivePhoneCall } from "@lobbystack/domain";
+import { finishLiveCall, getBusinessSnapshotForAgent, getCachedBusinessSnapshot, isConcurrentCallLimitError, isNumberTrialEnded, markNumberTrialMinutesExhausted, recordAcceptedLivePhoneModel, startLivePhoneCall } from "@lobbystack/domain";
 import { getAppDatabase } from "@/lib/api-helpers";
 import { createWorkerDomainContext } from "@/lib/domain-context";
 import { noteForwardedCall } from "@/lib/forwarded-calls";
@@ -164,6 +164,12 @@ async function answerCall(client: LiveClient, input: { sessionId: string; busine
       // the same way. A trial number also moves off the agent so later
       // calls forward directly.
       await markNumberTrialMinutesExhausted(domain, { businessId: input.businessId }).catch((cause: unknown) => console.error("[live] couldn't switch the trial number to forwarding", cause instanceof Error ? cause.message : cause));
+      await client.live.sessions.reject(input.sessionId, { status_code: 503 });
+      return new NextResponse(null, { status: 200 });
+    }
+    if (isConcurrentCallLimitError(error)) {
+      // The plan's calls at once are all in use: the same 503, so the call
+      // forwards the same way. The number stays on the agent for the next call.
       await client.live.sessions.reject(input.sessionId, { status_code: 503 });
       return new NextResponse(null, { status: 200 });
     }

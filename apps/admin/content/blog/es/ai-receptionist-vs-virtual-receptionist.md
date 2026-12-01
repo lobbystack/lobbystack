@@ -172,7 +172,7 @@ Hay cuatro tipos de recepcionista virtual: una persona de un servicio de atenci�
 
 Sí, muchas pueden. [Ruby](https://www.ruby.com/plans-and-pricing/) contesta 24/7, incluidas las noches, los fines de semana y los festivos, sin cargos extra por esas horas. [Abby Connect](https://www.abby.com/pricing/) ofrece una opción 24/7 sin recargo de fin de semana. Una recepcionista con IA contesta a cualquier hora mientras el servicio funcione. El horario de cobertura cambia de un servicio a otro, así que pídalo por escrito antes de firmar. Algunos servicios cobran recargos en días festivos, como los [$10 por festivo](https://answeringservicesus.com/pricing/) de AnswerNet en la mayoría de sus planes.
 
-Con LobbyStack, usted elige qué llamadas llegan a la recepcionista con la regla de desvío de su operador: el exceso de llamadas cuando su equipo está ocupado, las de fuera de horario cuando cierra, o todas. Los planes de LobbyStack no limitan cuántas llamadas atiende la recepcionista a la vez. Vea cómo funciona la [atención de llamadas fuera de horario](/es/solutions/after-hours-answering-service/) con LobbyStack.
+Con LobbyStack, usted elige qué llamadas llegan a la recepcionista con la regla de desvío de su operador: el exceso de llamadas cuando su equipo está ocupado, las de fuera de horario cuando cierra, o todas. La recepcionista atiende 10 llamadas a la vez en Starter, sin límite en Pro. Vea cómo funciona la [atención de llamadas fuera de horario](/es/solutions/after-hours-answering-service/) con LobbyStack.
 
 ## ¿Vale la pena una recepcionista virtual?
 
