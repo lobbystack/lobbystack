@@ -182,6 +182,35 @@ describe("the call in the window", () => {
     stop();
   });
 
+  it("keeps counting as a call when the browser refuses to play the agent's audio, and announces the end", async () => {
+    class FakeAudioContext {
+      readonly close = vi.fn(async () => undefined);
+      readonly resume = vi.fn(async () => undefined);
+      createMediaStreamSource() { return { connect: vi.fn(), disconnect: vi.fn() }; }
+      createAnalyser() { return { fftSize: 0, frequencyBinCount: 512, disconnect: vi.fn(), getByteFrequencyData: vi.fn(), getFloatTimeDomainData: (samples: Float32Array) => samples.fill(0) }; }
+    }
+    vi.stubGlobal("AudioContext", FakeAudioContext);
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockRejectedValue(new DOMException("play() can only be initiated by a user gesture.", "NotAllowedError"));
+    const ended = vi.fn();
+    const stop = subscribeTestCallEnded(ended);
+    const connection = await startConnectedCall();
+
+    act(() => connection.ontrack!({ streams: [{}], track: {} } as unknown as RTCTrackEvent));
+
+    await waitFor(() => expect(eventNames()).toContain("web.voice.test_call_error"));
+    telemetryRef.current!.expectEvent("web.voice.test_call_error", { businessId: "business-1", reason: "audio_blocked" });
+    expect(isTestCallActive()).toBe(true);
+    expect(statusText()).toBe("testCall.status.connected");
+
+    fireEvent.click(screen.getByRole("button", { name: "testCall.hangUp" }));
+    act(() => connection.receive({ type: "session.closed", reason: "close_requested" }));
+    await waitFor(() => expect(statusText()).toBe("testCall.status.ended"));
+    expect(isTestCallActive()).toBe(false);
+    expect(ended).toHaveBeenCalledOnce();
+    stop();
+    play.mockRestore();
+  });
+
   it("shows a refused microphone and stops counting as a call", async () => {
     vi.stubGlobal("navigator", { ...navigator, mediaDevices: { getUserMedia: vi.fn(async () => { throw new DOMException("Denied", "NotAllowedError"); }) } });
     placeCall();
