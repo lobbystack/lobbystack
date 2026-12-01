@@ -1,13 +1,13 @@
 import { and, asc, eq, gt, isNotNull, isNull, lt, sql } from "drizzle-orm";
 
 import { billingUsageEvents, calls, contacts, enqueueOutbox, transcripts, withBusinessTransaction, type NewOutboxMessage } from "@lobbystack/db";
-import { isTransferPhone, LIVE_MODEL, MAX_PHONE_CALL_MS } from "@lobbystack/shared";
+import { LIVE_MODEL, MAX_PHONE_CALL_MS } from "@lobbystack/shared";
 
 import { reserveOutboundCallAttempt } from "./billing";
 import type { DomainContext } from "./context";
 import { recordProspectDemoCallOutcome } from "./demos";
 import { releaseCallTexts } from "./notifications";
-import { trialTransferNumber } from "./numberTrials";
+import { transferNumberRefusal } from "./numberTrials";
 import { extendPhoneReservationInTransaction } from "./usage";
 import { completeCall, setTransferState, startCall, upsertTranscript } from "./voice";
 import { boundedReconciledVoiceSeconds } from "./voiceRecovery";
@@ -155,15 +155,13 @@ export async function saveLiveCallTurn(context: DomainContext, input: { business
 
 /**
  * Reserves a transfer attempt before the call is referred. Returns false when
- * the plan has no attempts left, for a number in a country Twilio can't call
- * (one saved before the country rule), or during a free number trial for any
- * number but the mobile its claimer verified, so the agent can take a message instead.
+ * the plan has no attempts left, or for a number the transfer rules refuse
+ * (transferNumberRefusal), such as one saved before a rule or a trial began,
+ * so the agent can take a message instead.
  */
 export async function prepareLiveCallTransfer(context: DomainContext, input: { businessId: string; callId: string; destination: string }): Promise<boolean> {
-  if (!isTransferPhone(input.destination)) return false;
-  // The last check before a number is dialed, whoever chose it: during a free number trial, only the mobile its claimer verified.
-  const trialPhone = await trialTransferNumber(context, input);
-  if (trialPhone && input.destination !== trialPhone) return false;
+  // The last check before a number is dialed, whoever chose it.
+  if (await transferNumberRefusal(context, { businessId: input.businessId, phone: input.destination })) return false;
   await setTransferState(context, { businessId: input.businessId, callId: input.callId, transferState: "requested" });
   const reservation = await reserveOutboundCallAttempt(context, { businessId: input.businessId, sourceKey: `outbound_call:${input.callId}` });
   await setTransferState(context, { businessId: input.businessId, callId: input.callId, transferState: reservation.allowed ? "preparing" : "released" });

@@ -78,6 +78,7 @@ Do not duplicate ownership between runtimes unless there is a specific analytics
 - `voice.provider_cost_recorded`
 - `voice.delegation_completed`: the worker answered one GPT-Live delegation with the agent. Carries `agentMs` (agent run time), `totalMs` (from the delegation event to the answer, including the wait for the caller's last words), `tools` (distinct tool names), `toolCount`, `modelSteps` (model calls the agent made), `directAnswer` (true when a tool result went to GPT-Live without a model call to phrase it), `toolMs` (time spent in tools), `modelMs` (`agentMs` minus `toolMs`) and `failed`. The worker also records each delegation's tokens and cost as a `$ai_generation` with the operation `voice.delegation`, and each business profile it writes from the knowledge sources as one with the operation `business.profile`. It never carries the request, the answer or the caller's number.
 - `voice.call_latency_recorded`: one summary per GPT-Live call, sent when the worker stops handling the call. See [GPT-Live call latency](#gpt-live-call-latency).
+- `voice.call_forwarded`: a carrier's voice webhook forwarded a call the agent didn't take, such as a call past the plan's minutes. `provider` is the carrier, `destination` is `transfer_number` or `owner_phone`, and `trial` is true during a free number trial. It never carries a phone number. A Telnyx number forwards on failure by itself, so only the calls Telnyx sends to the TeXML webhook record it.
 
 #### GPT-Live call latency
 

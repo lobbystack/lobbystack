@@ -56,7 +56,7 @@ test("a Free business's sixth call at once forwards, and the owner sees it in th
     for (let index = 0; index < 5; index += 1) answered.push(await ring(owner.businessId, number.e164));
     // The sixth is refused before the agent answers, so the webhook rejects it with SIP 503.
     await expect(ring(owner.businessId, number.e164)).rejects.toMatchObject({ code: "concurrent_call_limit_reached", limit: 5 });
-    expect(await failOver(request, baseURL!, number.e164)).toBe(`<?xml version="1.0" encoding="UTF-8"?><Response><Dial>${transfer}</Dial></Response>`);
+    expect(await failOver(request, baseURL!, number.e164)).toBe(`<?xml version="1.0" encoding="UTF-8"?><Response><Dial timeLimit="1800">${transfer}</Dial></Response>`);
     const [event] = await database.db.select({ properties: productEvents.properties }).from(productEvents).where(and(eq(productEvents.businessId, owner.businessId), eq(productEvents.name, "voice.concurrent_limit_reached")));
     expect(event?.properties).toMatchObject({ channel: "voice", plan: "free_cloud", limit: 5 });
 

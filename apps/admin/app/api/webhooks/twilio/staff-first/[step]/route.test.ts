@@ -88,7 +88,7 @@ it("forwards as a refused call when the deployment has no OpenAI project", async
   vi.stubEnv("OPENAI_PROJECT_ID", "");
   mocks.decide.mockResolvedValue({ action: "agent", locale: "en" });
   mocks.forward.mockResolvedValue(STAFF);
-  expect((await post("incoming", { To: NUMBER })).body).toContain(`<Dial>${STAFF}</Dial>`);
+  expect((await post("incoming", { To: NUMBER })).body).toContain(`<Dial timeLimit="1800">${STAFF}</Dial>`);
 });
 
 it("reads the staff prompt with the caller's details", async () => {
@@ -148,8 +148,8 @@ it("ends the call when the agent's leg finished", async () => {
 it.each([["503"], ["486"], [undefined]])("forwards a call GPT-Live refused with %s", async (code) => {
   mocks.forward.mockResolvedValue("+14165550111");
   const { body } = await post("receptionist-result", { DialCallStatus: "failed", DialBridged: "false", ...(code ? { DialSipResponseCode: code } : {}) }, routed);
-  expect(body).toContain("<Dial>+14165550111</Dial>");
-  expect(mocks.forward).toHaveBeenCalledWith({}, { businessId: BUSINESS, e164: NUMBER, forwardedFrom: undefined });
+  expect(body).toContain('<Dial timeLimit="1800">+14165550111</Dial>');
+  expect(mocks.forward).toHaveBeenCalledWith({}, { businessId: BUSINESS, e164: NUMBER, forwardedFrom: undefined, provider: "twilio" });
 });
 
 it("gives a busy signal when a ring ends with no OpenAI project and the forward can't be read", async () => {
@@ -176,10 +176,14 @@ it("finds the business for a refused call that came through the fallback URL", a
   expect(mocks.forward).toHaveBeenCalledWith({}, expect.objectContaining({ businessId: BUSINESS }));
 });
 
-it("dials the target the agent chose", async () => {
-  expect((await post("refer", { ReferTransferTarget: "tel:+14165550142" })).body).toContain(`>${STAFF}</Dial>`);
+it("dials the target the agent chose, for at most 30 minutes", async () => {
+  expect((await post("refer", { ReferTransferTarget: "tel:+14165550142" })).body).toContain(`<Dial answerOnBridge="true" timeLimit="1800">${STAFF}</Dial>`);
 });
 
 it("won't dial a transfer target outside the transfer countries", async () => {
   expect((await post("refer", { ReferTransferTarget: "tel:+8613800138000" })).body).toContain("<Hangup/>");
+});
+
+it("won't dial a premium-rate transfer target", async () => {
+  expect((await post("refer", { ReferTransferTarget: "tel:+449098790000" })).body).toContain("<Hangup/>");
 });

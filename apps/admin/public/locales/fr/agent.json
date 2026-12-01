@@ -381,7 +381,9 @@
       "country": "Pays",
       "errors": {
         "invalid": "Saisissez un numéro de téléphone.",
-        "countryUnsupported": "Votre agent ne peut pas encore transférer d'appels vers ce pays."
+        "countryUnsupported": "Votre agent ne peut pas encore transférer d'appels vers ce pays.",
+        "numberTypeUnsupported": "Utilisez un fixe ou un mobile. Les appels ne peuvent pas être transférés vers des numéros surtaxés ou personnels.",
+        "trialUsCanadaOnly": "Pendant l'essai gratuit, utilisez un numéro américain ou canadien, ou un mobile que vous avez vérifié."
       }
     }
   },

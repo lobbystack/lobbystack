@@ -11,8 +11,8 @@ afterEach(() => vi.unstubAllEnvs());
 
 it("forwards a call in fallback mode where the business's fallback points", async () => {
   mocks.fallback.mockResolvedValue({ action: "forward", to: "+14165550111" });
-  expect(await (await POST(request({ To: "+12125550100", ToSipUri: "+12125550100@sip.telnyx.com" }))).text()).toBe(texml("<Dial><Number>+14165550111</Number></Dial>"));
-  expect(mocks.fallback).toHaveBeenCalledWith({ dialled: ["+12125550100"], from: "+14165550134" });
+  expect(await (await POST(request({ To: "+12125550100", ToSipUri: "+12125550100@sip.telnyx.com" }))).text()).toBe(texml('<Dial timeLimit="1800"><Number>+14165550111</Number></Dial>'));
+  expect(mocks.fallback).toHaveBeenCalledWith({ dialled: ["+12125550100"], from: "+14165550134" }, "telnyx");
 });
 
 it("gives a busy signal when there's nowhere to forward", async () => {

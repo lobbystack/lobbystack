@@ -1,7 +1,8 @@
 import { sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
-import { resolveNumberFallback } from "@lobbystack/domain";
+import { resolveRefusedCallForward } from "@lobbystack/domain";
+import { forwardTwiml } from "@lobbystack/providers/twilio/staffFirstTwiml";
 import { resolveTwilioWebhookUrl, validateTwilioSignature } from "@lobbystack/providers/twilio/webhookSecurity";
 import { getAppDatabase } from "@/lib/api-helpers";
 import { createWorkerDomainContext } from "@/lib/domain-context";
@@ -21,8 +22,9 @@ function twiml(verb: string): NextResponse {
  * call to a number that's off the SIP trunk, or, as the trunk's disaster
  * recovery URL, a call GPT-Live refused because the plan is out of minutes
  * or on all the calls it takes at once.
- * resolveNumberFallback picks where to forward it, with the caller's own
- * caller ID; a call with nowhere to go gets a busy signal.
+ * resolveRefusedCallForward picks where to forward it, with the caller's own
+ * caller ID, for at most FORWARDED_CALL_LIMIT_SECONDS; a call with nowhere to
+ * go gets a busy signal.
  */
 export async function POST(request: Request) {
   try {
@@ -45,9 +47,9 @@ export async function POST(request: Request) {
     if (!routed) return twiml('<Reject reason="busy"/>');
     // Twilio names the line a forwarded call came through. The caller doesn't wait on it.
     if (params.ForwardedFrom) void noteForwardedCall({ businessId: routed.businessId, dialled: routed.to, from: params.From, candidates: [params.ForwardedFrom], source: "twilio" });
-    const fallback = await resolveNumberFallback(createWorkerDomainContext(), { businessId: routed.businessId, e164: routed.to });
-    // A line that forwards its missed calls here would send this call straight back.
-    if (fallback.action === "forward" && E164_PATTERN.test(fallback.to) && fallback.to !== params.ForwardedFrom) return twiml(`<Dial>${fallback.to}</Dial>`);
+    // A line that forwards its missed calls here would send this call straight back, so that gets a busy signal too.
+    const to = await resolveRefusedCallForward(createWorkerDomainContext(), { businessId: routed.businessId, e164: routed.to, forwardedFrom: params.ForwardedFrom, provider: "twilio" });
+    if (to) return new NextResponse(forwardTwiml(to), { status: 200, headers: { "content-type": "text/xml" } });
     return twiml('<Reject reason="busy"/>');
   } catch {
     return new NextResponse("Temporary webhook failure.", { status: 500 });

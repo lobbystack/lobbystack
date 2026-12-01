@@ -381,7 +381,9 @@
       "country": "Država",
       "errors": {
         "invalid": "Unesite broj telefona.",
-        "countryUnsupported": "Agent još ne može da preusmerava pozive na brojeve u ovoj zemlji."
+        "countryUnsupported": "Agent još ne može da preusmerava pozive na brojeve u ovoj zemlji.",
+        "numberTypeUnsupported": "Koristite fiksni ili mobilni broj. Pozivi ne mogu da se preusmere na brojeve sa posebnom tarifom ili lične brojeve.",
+        "trialUsCanadaOnly": "Tokom besplatne probe koristite broj iz SAD ili Kanade, ili mobilni koji ste potvrdili."
       }
     }
   },
