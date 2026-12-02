@@ -44,17 +44,15 @@ async function newOwner(page: Page, testInfo: TestInfo, email: string): Promise<
   return businessId;
 }
 
-/**
- * This run can't check the network, so the number step offers the paid plans.
- * Leave it the way an owner in a country without numbers does: the way on
- * shows only once they pick that country.
- */
+// Numbers come only from the country of the browser's time zone. These
+// owners browse from France, where we sell none, unless a test says otherwise.
+test.use({ timezoneId: "Europe/Paris" });
+
+/** Leaves the number step the way an owner in a country without numbers does: France shows as text, with the way on. */
 async function leaveNumberStep(page: Page): Promise<void> {
   await expect(page).toHaveURL("/onboarding/number");
-  await expect(page.getByRole("button", { name: onboarding.number.country.continue })).toHaveCount(0);
-  // The field is the search box: typing in it filters the countries.
-  await page.getByRole("combobox", { name: onboarding.number.country.label }).fill("France");
-  await page.getByRole("option", { name: /France/ }).click();
+  await expect(page.getByText("France", { exact: true })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: onboarding.number.country.label })).toHaveCount(0);
   await page.getByRole("button", { name: onboarding.number.country.continue }).click();
 }
 
@@ -192,35 +190,39 @@ test("the no-website path asks the language, and with no trial Meet your agent o
   }
 });
 
-test("a used trial offers only the paid plans, and a country without numbers is the way on", async ({ page }, testInfo) => {
-  test.setTimeout(120_000);
-  const database = migrator();
-  const email = `${prefix}-${randomUUID()}@example.invalid`;
-  let businessId: string | undefined;
-  try {
-    businessId = await newOwner(page, testInfo, email);
-    const owner = (await database.db.execute<{ id: string }>(sql`select id from public.users where email = ${email}`)).rows[0];
-    expect(owner?.id).toBeTruthy();
-    await database.db.execute(sql`insert into public.number_trials (business_id, user_id, verified_phone, status) values (${businessId}, ${owner!.id}, '+14165550199', 'reserved')`);
+test.describe("an owner in Canada", () => {
+  test.use({ timezoneId: "America/Toronto" });
 
-    await page.getByRole("button", { name: onboarding.website.skip }).click();
-    await expect(page).toHaveURL("/onboarding/language");
-    await page.getByRole("button", { name: onboarding.language.continue }).click();
+  test("a used trial offers only the paid plans, with no other country to pick", async ({ page }, testInfo) => {
+    test.setTimeout(120_000);
+    const database = migrator();
+    const email = `${prefix}-${randomUUID()}@example.invalid`;
+    let businessId: string | undefined;
+    try {
+      businessId = await newOwner(page, testInfo, email);
+      const owner = (await database.db.execute<{ id: string }>(sql`select id from public.users where email = ${email}`)).rows[0];
+      expect(owner?.id).toBeTruthy();
+      await database.db.execute(sql`insert into public.number_trials (business_id, user_id, verified_phone, status) values (${businessId}, ${owner!.id}, '+14165550199', 'reserved')`);
 
-    // No phone step: the number comes right after the language.
-    await expect(page).toHaveURL("/onboarding/number");
-    await expect(page.getByText(onboarding.number.refusals.trialUsed)).toBeVisible();
-    await expect(page.getByText(onboarding.number.planRequired)).toHaveCount(0);
-    // Only the paid plans show, and the only way on without a number is a country without numbers.
-    await expect(page.getByRole("button", { name: onboarding.plan.trial.start })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: onboarding.plan.subscribe })).toHaveCount(2);
-    await expect(page.getByRole("button", { name: onboarding.number.skipLater })).toHaveCount(0);
-    await leaveNumberStep(page);
-    await expect(page).toHaveURL("/onboarding/attribution");
-  } finally {
-    await removeFixtures(database, email, businessId);
-    await database.pool.end();
-  }
+      await page.getByRole("button", { name: onboarding.website.skip }).click();
+      await expect(page).toHaveURL("/onboarding/language");
+      await page.getByRole("button", { name: onboarding.language.continue }).click();
+
+      // No phone step: the number comes right after the language.
+      await expect(page).toHaveURL("/onboarding/number");
+      await expect(page.getByText(onboarding.number.refusals.trialUsed)).toBeVisible();
+      await expect(page.getByText(onboarding.number.planRequired)).toHaveCount(0);
+      // Only the paid plans show. Numbers come from Canada, the browser's country, so there's no other country to pick and no way on without one.
+      await expect(page.getByRole("button", { name: onboarding.plan.trial.start })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: onboarding.plan.subscribe })).toHaveCount(2);
+      await expect(page.getByRole("button", { name: onboarding.number.skipLater })).toHaveCount(0);
+      await expect(page.getByRole("combobox", { name: onboarding.number.country.label })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: onboarding.number.country.continue })).toHaveCount(0);
+    } finally {
+      await removeFixtures(database, email, businessId);
+      await database.pool.end();
+    }
+  });
 });
 
 test.describe("a business in a country without numbers", () => {
@@ -237,8 +239,9 @@ test.describe("a business in a country without numbers", () => {
       await expect(page).toHaveURL("/onboarding/language");
       await page.getByRole("button", { name: onboarding.language.continue }).click();
       await expect(page).toHaveURL("/onboarding/number");
-      // The time zone points to Serbia, where we sell no numbers.
-      await expect(page.getByRole("combobox", { name: onboarding.number.country.label })).toHaveValue("Serbia");
+      // The time zone points to Serbia, where we sell no numbers. The step names it, with no control to pick another.
+      await expect(page.getByText("Serbia", { exact: true })).toBeVisible();
+      await expect(page.getByRole("combobox", { name: onboarding.number.country.label })).toHaveCount(0);
       await page.getByRole("button", { name: onboarding.number.country.continue }).click();
       await expect(page).toHaveURL("/onboarding/attribution");
     } finally {

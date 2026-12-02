@@ -10,10 +10,14 @@ import { migrator, removeFixtures, signUp, type Migrator } from "../fixtures/ful
 import { startThirdParties, type ThirdParties } from "../fixtures/third-parties";
 
 // The number step reads Cloudflare's country, which playwright.config.ts has
-// the server trust. Someone in a country without trial numbers sees the plans
-// before any search. Someone in a sanctioned country sees that numbers aren't
-// available there, with no plans and no way on, and the server refuses the
-// skip the page doesn't offer.
+// the server trust, and the browser's time zone, whose country is the only
+// one it offers numbers in. Someone on a network in a country without trial
+// numbers sees the plans before any search. Someone whose time zone is in a
+// country without numbers sees that country named, with the way on without a
+// number, whatever country the network says, and the server refuses a search
+// there. Someone in a sanctioned country sees that numbers aren't available
+// there, with no plans and no way on, and the server refuses the skip the page
+// doesn't offer.
 
 const prefix = "onboarding-number-country";
 let database: Migrator;
@@ -42,43 +46,84 @@ async function reachNumberStep(page: Page, testInfo: TestInfo, country: string, 
   return businessId;
 }
 
-test("an owner in a country without trial numbers sees the plans on the number step", async ({ page }, testInfo) => {
-  test.setTimeout(120_000);
-  const cleanup = { emails: [] as string[], businessIds: [] as string[] };
-  try {
-    const businessId = await reachNumberStep(page, testInfo, "BD", cleanup);
-    await expect(page.getByText(onboarding.number.refusals.countryMismatch)).toBeVisible();
-    await expect(page.getByRole("button", { name: onboarding.plan.subscribe }).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: onboarding.number.select })).toHaveCount(0);
-    expect(await database.db.select({ id: numberTrials.id }).from(numberTrials).where(eq(numberTrials.businessId, businessId))).toEqual([]);
-  } finally {
-    await removeFixtures(database, cleanup);
-  }
+test.describe("a browser in Canada", () => {
+  test.use({ timezoneId: "America/Toronto" });
+
+  test("on a network in a country without trial numbers, sees the plans on the number step", async ({ page }, testInfo) => {
+    test.setTimeout(120_000);
+    const cleanup = { emails: [] as string[], businessIds: [] as string[] };
+    try {
+      const businessId = await reachNumberStep(page, testInfo, "BD", cleanup);
+      await expect(page.getByText(onboarding.number.refusals.countryMismatch)).toBeVisible();
+      await expect(page.getByRole("button", { name: onboarding.plan.subscribe }).first()).toBeVisible();
+      await expect(page.getByRole("button", { name: onboarding.number.select })).toHaveCount(0);
+      expect(await database.db.select({ id: numberTrials.id }).from(numberTrials).where(eq(numberTrials.businessId, businessId))).toEqual([]);
+    } finally {
+      await removeFixtures(database, cleanup);
+    }
+  });
 });
 
-test("an owner in a sanctioned country sees that numbers aren't available, with no plans and no way on", async ({ page }, testInfo) => {
-  test.setTimeout(120_000);
-  const cleanup = { emails: [] as string[], businessIds: [] as string[] };
-  try {
-    const businessId = await reachNumberStep(page, testInfo, "IR", cleanup);
-    await expect(page.getByText(onboarding.number.refusals.countryRestricted)).toBeVisible();
-    await expect(page.getByRole("button", { name: onboarding.plan.subscribe })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: onboarding.number.select })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: onboarding.number.skipLater })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: onboarding.number.country.continue })).toHaveCount(0);
-    await expect(page.getByRole("combobox", { name: onboarding.number.country.label })).toHaveCount(0);
+test.describe("a browser in Bangladesh on a US network", () => {
+  test.use({ timezoneId: "Asia/Dhaka" });
 
-    // The page offers no skip, and the server refuses one sent anyway.
-    const skipped = await page.evaluate(async (id) => {
-      const response = await fetch(`/api/onboarding/phone-numbers/skip?businessId=${encodeURIComponent(id)}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ countryCode: "IR" }) });
-      return { status: response.status, body: await response.json() as { code?: string } };
-    }, businessId);
-    expect(skipped).toMatchObject({ status: 403, body: { code: "number_country_restricted" } });
-    await page.reload();
-    await expect(page).toHaveURL("/onboarding/number");
-    await expect(page.getByText(onboarding.number.refusals.countryRestricted)).toBeVisible();
-    expect(await database.db.select({ id: onboardingNumberClaimEvents.id }).from(onboardingNumberClaimEvents).where(eq(onboardingNumberClaimEvents.businessId, businessId))).toEqual([]);
-  } finally {
-    await removeFixtures(database, cleanup);
-  }
+  test("sees Bangladesh named with the way on without a number, and the server offers no number", async ({ page }, testInfo) => {
+    test.setTimeout(120_000);
+    const cleanup = { emails: [] as string[], businessIds: [] as string[] };
+    try {
+      const businessId = await reachNumberStep(page, testInfo, "US", cleanup);
+      await expect(page.getByText("Bangladesh", { exact: true })).toBeVisible();
+      await expect(page.getByRole("combobox", { name: onboarding.number.country.label })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: onboarding.number.country.back })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: onboarding.number.select })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: onboarding.number.country.continue })).toBeVisible();
+
+      // A search sent anyway, asking for US numbers, is refused: for this browser's country, and for one with no time zone.
+      const searched = await page.evaluate(async (id) => {
+        const search = async (headers: Record<string, string>) => {
+          const response = await fetch(`/api/onboarding/phone-numbers/search?businessId=${encodeURIComponent(id)}`, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify({ selection: { countryCode: "US", kind: "local" } }) });
+          return { status: response.status, code: (await response.json() as { code?: string }).code };
+        };
+        return [await search({ "x-browser-timezone": Intl.DateTimeFormat().resolvedOptions().timeZone }), await search({})];
+      }, businessId);
+      expect(searched).toEqual([{ status: 400, code: "unsupported_country" }, { status: 409, code: "number_country_unknown" }]);
+
+      await page.getByRole("button", { name: onboarding.number.country.continue }).click();
+      await expect(page).toHaveURL("/onboarding/attribution");
+      expect(await database.db.select({ id: onboardingNumberClaimEvents.id }).from(onboardingNumberClaimEvents).where(eq(onboardingNumberClaimEvents.businessId, businessId))).toEqual([]);
+    } finally {
+      await removeFixtures(database, cleanup);
+    }
+  });
+});
+
+test.describe("a browser in Iran", () => {
+  test.use({ timezoneId: "Asia/Tehran" });
+
+  test("an owner in a sanctioned country sees that numbers aren't available, with no plans and no way on", async ({ page }, testInfo) => {
+    test.setTimeout(120_000);
+    const cleanup = { emails: [] as string[], businessIds: [] as string[] };
+    try {
+      const businessId = await reachNumberStep(page, testInfo, "IR", cleanup);
+      await expect(page.getByText(onboarding.number.refusals.countryRestricted)).toBeVisible();
+      await expect(page.getByRole("button", { name: onboarding.plan.subscribe })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: onboarding.number.select })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: onboarding.number.skipLater })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: onboarding.number.country.continue })).toHaveCount(0);
+      await expect(page.getByRole("combobox", { name: onboarding.number.country.label })).toHaveCount(0);
+
+      // The page offers no skip, and the server refuses one sent anyway.
+      const skipped = await page.evaluate(async (id) => {
+        const response = await fetch(`/api/onboarding/phone-numbers/skip?businessId=${encodeURIComponent(id)}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ countryCode: "IR" }) });
+        return { status: response.status, body: await response.json() as { code?: string } };
+      }, businessId);
+      expect(skipped).toMatchObject({ status: 403, body: { code: "number_country_restricted" } });
+      await page.reload();
+      await expect(page).toHaveURL("/onboarding/number");
+      await expect(page.getByText(onboarding.number.refusals.countryRestricted)).toBeVisible();
+      expect(await database.db.select({ id: onboardingNumberClaimEvents.id }).from(onboardingNumberClaimEvents).where(eq(onboardingNumberClaimEvents.businessId, businessId))).toEqual([]);
+    } finally {
+      await removeFixtures(database, cleanup);
+    }
+  });
 });

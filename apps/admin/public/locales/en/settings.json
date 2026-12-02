@@ -484,6 +484,8 @@
       "unavailable": "This workspace can't buy more numbers."
     },
     "countryRestricted": "Phone numbers aren't available in your country.",
+    "countryUnknown": "Set your device to your local time zone to get a phone number.",
+    "countryChanged": "Search again to see numbers in the country you're in.",
     "countryMismatch": "A free trial number has to be in the country you're in. To get a number, choose a plan."
   },
   "appearance": {

@@ -146,11 +146,14 @@
       "paidPlan": "Getting a number here needs a paid plan.",
       "trialUsed": "This workspace or your phone already used its free trial.",
       "network": "A free trial already started from this network in the last 30 days.",
+      "device": "A free trial already started on this device in the last 30 days.",
       "unavailable": "A free trial number isn't available for this workspace.",
       "verification": "A free number needs a verified phone.",
       "emailVerification": "Verify your email address before you choose a trial number.",
       "countryMismatch": "A free trial number has to be in the country you're in.",
-      "countryRestricted": "Phone numbers aren't available in your country."
+      "countryRestricted": "Phone numbers aren't available in your country.",
+      "countryUnknown": "Set your device to your local time zone to get a phone number.",
+      "countryChanged": "Search again to see numbers in the country you're in."
     },
     "title": "Pick your agent's phone number",
     "countryLabel": "Country",

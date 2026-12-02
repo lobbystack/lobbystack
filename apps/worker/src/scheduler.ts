@@ -56,6 +56,8 @@ export async function configureSchedulers(
     { queue: "maintenance", name: "partner-domain-check", type: "partnerDomain.check", every: 60_000, businessId: null },
     // The Partner endpoints' Idempotency-Key records belong to no business, so one hourly job prunes them for every partner.
     { queue: "maintenance", name: "partner-api-retention", type: "api.partnerRetention", every: 60 * 60_000, businessId: null },
+    // The free trial marks belong to no business once theirs is deleted, so one hourly job prunes them all.
+    { queue: "maintenance", name: "number-trial-marks-retention", type: "numberTrial.pruneMarks", every: 60 * 60_000, businessId: null },
     // A call whose worker died keeps talking with nobody answering, so look every minute.
     { queue: "critical", name: "live-orphan-recovery", type: "live.recoverOrphans", every: 60_000, businessId: null },
   ];
