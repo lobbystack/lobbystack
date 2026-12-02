@@ -43,7 +43,7 @@ The product owner approved these decisions:
 | 10 | Business profile | A generated business profile replaces the summary: what the business does, sells and charges, and the facts callers ask about, in about 1,500 tokens, in the business's default language. Owners correct it through knowledge entries. |
 | 11 | Crawls | A website read starts from the sitemap, ranks pages by type, reads only the business's default language, and replaces the website's pages. Its page limit follows the plan's knowledge storage. |
 | 12 | Weekly refresh | The worker re-reads every website source each week and skips unchanged pages. |
-| 13 | Search ranking | A business's product and pricing pages rank above its blog posts, and search returns each page in one language. |
+| 13 | Search ranking | A business's pricing page ranks above its other product pages, and those above its blog posts. Search returns each page in one language, gives one page at most two of its six places, and keeps two chunks of a section many pages repeat. |
 | 14 | MCP tools | MCP business tools come from the v1 operation registry, as CLI commands do. |
 | 15 | Event types | Cal.com and Calendly event types become linked services. The calendar decides their slots and hosts, and the caller's confirmed email becomes the attendee. |
 
