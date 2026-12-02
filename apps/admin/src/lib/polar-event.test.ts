@@ -33,9 +33,9 @@ describe("Polar payload normalization", () => {
       product_id: "starter_month",
       customer: {
         id: "cust_1",
-        external_id: "business:kh797h57jgpq83314s4fj8ptmn866hbk",
+        external_id: "business:legacyfixture0000000000000000001",
         metadata: {
-          businessId: "kh797h57jgpq83314s4fj8ptmn866hbk",
+          businessId: "legacyfixture0000000000000000001",
           externalCustomerId: `business:${businessId}`,
         },
       },
@@ -48,13 +48,13 @@ describe("Polar payload normalization", () => {
   it("still reports a legacy reference when no field carries a usable id", () => {
     const result = normalizePolarEvent("subscription.active", {
       customer: {
-        external_id: "business:kh797h57jgpq83314s4fj8ptmn866hbk",
-        metadata: { businessId: "kh797h57jgpq83314s4fj8ptmn866hbk" },
+        external_id: "business:legacyfixture0000000000000000001",
+        metadata: { businessId: "legacyfixture0000000000000000001" },
       },
     });
 
     expect(result.businessId).toBeUndefined();
-    expect(result.businessReference).toBe("kh797h57jgpq83314s4fj8ptmn866hbk");
+    expect(result.businessReference).toBe("legacyfixture0000000000000000001");
   });
 
   it("uses subscription status rather than a paid order's status", () => {

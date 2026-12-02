@@ -719,6 +719,7 @@ export async function reconcileBillingProviderEvent(
       subscriptionState: billingAccounts.subscriptionState,
       billingInterval: billingAccounts.billingInterval,
       source: billingAccounts.source,
+      planKeptByHand: billingAccounts.planKeptByHand,
     }).from(billingAccounts).where(eq(billingAccounts.businessId, input.businessId)).limit(1))[0];
     const billingKey = stringField(transactionPayload, "billingKey", "externalCustomerId", "customerId") ?? stringField(payload, "billingKey", "externalCustomerId", "customerId") ?? stringField(customer, "id", "externalId") ?? existing?.billingKey;
     if (billingKey) {
@@ -795,8 +796,10 @@ export async function reconcileBillingProviderEvent(
       const managedSource = existing?.source === MANAGED_BILLING_SOURCE;
       const takesOver = managedSource && (appliedPlan === "starter" || appliedPlan === "pro") && isLiveSubscriptionState(appliedState);
       const keepsManagedPlan = managedSource && !takesOver;
+      // A plan the host keeps by hand changes with no Polar event, and its account stays exactly as it is.
+      const keptByHand = existing?.planKeptByHand === true;
       // Another of the customer's subscriptions leaves the plan as it is; its orders are still recorded below.
-      const leavesPlan = stale || keepsManagedPlan || effect === "ignore";
+      const leavesPlan = stale || keepsManagedPlan || keptByHand || effect === "ignore";
       const subscriptionFields = leavesPlan ? {} : {
         ...(takesOver ? { source: "polar" } : {}),
         ...(subscriptionId ? { subscriptionId } : {}),
@@ -812,7 +815,7 @@ export async function reconcileBillingProviderEvent(
         subscriptionState: appliedState ?? existing?.subscriptionState ?? null,
         billingInterval: appliedInterval ?? existing?.billingInterval ?? null,
       });
-      await tx.insert(billingAccounts).values({
+      if (!keptByHand) await tx.insert(billingAccounts).values({
         businessId: input.businessId,
         billingKey,
         ...(customerId ? { customerId } : {}),

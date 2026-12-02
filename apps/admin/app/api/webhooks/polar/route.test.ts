@@ -2,8 +2,9 @@ import { createHmac } from "node:crypto";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { afterEach, beforeEach, expect, it, vi, type MockInstance } from "vitest";
 
-const mocks = vi.hoisted(() => ({ lookup: vi.fn(), insert: vi.fn(), enqueue: vi.fn(), scope: vi.fn(), where: vi.fn(), recordPartner: vi.fn() }));
+const mocks = vi.hoisted(() => ({ lookup: vi.fn(), insert: vi.fn(), enqueue: vi.fn(), scope: vi.fn(), where: vi.fn(), recordPartner: vi.fn(), report: vi.fn(async () => undefined) }));
 vi.mock("@lobbystack/providers", () => import("../../../../../../packages/providers/src/polar/webhook"));
+vi.mock("@/lib/error-reporting", () => ({ reportPolarWebhookError: mocks.report }));
 vi.mock("@/lib/api-helpers", () => ({ getAppDatabase: () => ({ db: "app" }), getDispatcherDatabase: () => ({ db: {} }), getWorkerDatabase: () => ({ db: {} }) }));
 vi.mock("@lobbystack/domain", () => ({ recordPartnerPolarEvent: mocks.recordPartner }));
 vi.mock("@lobbystack/db", async importOriginal => ({
@@ -34,7 +35,9 @@ function request(reference = businessId, options: { id?: string; timestamp?: num
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubEnv("POLAR_WEBHOOK_SECRET", secret);
-  vi.stubEnv("POLAR_ACCEPT_LEGACY_BUSINESS_IDS", "false");
+  vi.stubEnv("POLAR_ACCEPT_LEGACY_BUSINESS_IDS", "");
+  vi.stubEnv("APP_BASE_URL", "https://app.example.test");
+  vi.stubEnv("RAILWAY_ENVIRONMENT_NAME", "");
   mocks.lookup.mockResolvedValue([{ id: businessId }]);
   logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
@@ -49,14 +52,23 @@ it("routes a signed UUID delivery and deduplicates retries before enqueueing", a
   expect(new PgDialect().sqlToQuery(mocks.where.mock.calls[0]![0])).toMatchObject({ sql: '"businesses"."id" = $1', params: [businessId] });
 });
 
-it("resolves legacy references only with the explicit compatibility flag", async () => {
-  expect(await (await POST(request("legacy-business"))).json()).toEqual({ accepted: true, ignored: true });
-  expect(mocks.lookup).not.toHaveBeenCalled();
-  vi.stubEnv("POLAR_ACCEPT_LEGACY_BUSINESS_IDS", "true");
+it("resolves legacy references by default, and not once the setting is false", async () => {
   expect((await POST(request("legacy-business"))).status).toBe(200);
   expect(mocks.lookup).toHaveBeenCalledTimes(1);
   expect(mocks.enqueue).toHaveBeenCalledTimes(1);
   expect(new PgDialect().sqlToQuery(mocks.where.mock.calls[0]![0])).toMatchObject({ sql: '"businesses"."legacy_convex_id" = $1', params: ["legacy-business"] });
+  vi.stubEnv("POLAR_ACCEPT_LEGACY_BUSINESS_IDS", "false");
+  expect(await (await POST(request("legacy-business", { id: "delivery-2" }))).json()).toEqual({ accepted: true, ignored: true });
+  expect(mocks.lookup).toHaveBeenCalledTimes(1);
+});
+
+it("leaves legacy references alone on staging unless the setting is true", async () => {
+  vi.stubEnv("APP_BASE_URL", "https://staging.lobbystack.com");
+  expect(await (await POST(request("legacy-business"))).json()).toEqual({ accepted: true, ignored: true });
+  expect(mocks.lookup).not.toHaveBeenCalled();
+  vi.stubEnv("POLAR_ACCEPT_LEGACY_BUSINESS_IDS", "true");
+  expect((await POST(request("legacy-business", { id: "delivery-2" }))).status).toBe(200);
+  expect(mocks.lookup).toHaveBeenCalledTimes(1);
 });
 
 it("ignores unknown businesses without persisting or enqueueing", async () => {
@@ -65,6 +77,66 @@ it("ignores unknown businesses without persisting or enqueueing", async () => {
   expect(mocks.insert).not.toHaveBeenCalled();
   expect(mocks.enqueue).not.toHaveBeenCalled();
   expect(unresolvedLogs()).toEqual([{ event: "ops.billing.webhook_unresolved", provider: "polar", eventType: "subscription.active", reason: "unknown_business", businessReference: businessId }]);
+  await expectUnresolvedReport("unknown_business");
+});
+
+// Error Tracking gets the reason and Polar's ids, never the customer's reference.
+async function expectUnresolvedReport(reason: string, extra: Record<string, string> = { subscriptionId: "sub-1" }) {
+  await vi.waitFor(() => expect(mocks.report).toHaveBeenCalledTimes(1));
+  const [error, context] = mocks.report.mock.calls[0] as unknown as [Error, Record<string, string>];
+  expect(error).toMatchObject({ name: "PolarWebhookUnresolvedError", message: `Polar webhook ignored: ${reason}` });
+  expect(context).toEqual({ operation: "polar_webhook.unresolved", route: "/api/webhooks/polar", method: "POST", provider: "polar", eventType: "subscription.active", reason, providerEventId: "delivery-1", ...extra });
+}
+
+it("reports a delivery that names no business at all", async () => {
+  const body = JSON.stringify({ type: "subscription.active", data: { id: "sub-1", status: "active", customer: { id: "cust-1" } } });
+  expect(await (await POST(request(businessId, { body }))).json()).toEqual({ accepted: true, ignored: true });
+  expect(mocks.lookup).not.toHaveBeenCalled();
+  expect(unresolvedLogs()).toEqual([{ event: "ops.billing.webhook_unresolved", provider: "polar", eventType: "subscription.active", reason: "no_reference" }]);
+  await expectUnresolvedReport("no_reference");
+});
+
+it("reports a 500 with the error, the event type and Polar's delivery id", async () => {
+  const failure = new Error("connection refused");
+  mocks.lookup.mockRejectedValueOnce(failure);
+  const response = await POST(request());
+  expect(response.status).toBe(500);
+  expect(await response.json()).toEqual({ error: "Webhook processing failed." });
+  await vi.waitFor(() => expect(mocks.report).toHaveBeenCalledWith(failure, { operation: "polar_webhook.failed", route: "/api/webhooks/polar", method: "POST", provider: "polar", eventType: "subscription.active", providerEventId: "delivery-1" }));
+  expect(mocks.report).toHaveBeenCalledTimes(1);
+});
+
+it("keeps only the log line for an unresolved delivery in staging", async () => {
+  // Staging's own endpoint gets every production subscription event from the
+  // shared Polar organization and can resolve none of them.
+  vi.stubEnv("APP_BASE_URL", "https://staging.lobbystack.com");
+  mocks.lookup.mockResolvedValue([]);
+  expect(await (await POST(request())).json()).toEqual({ accepted: true, ignored: true });
+  expect(await (await POST(request("legacy-business", { id: "delivery-2" }))).json()).toEqual({ accepted: true, ignored: true });
+  expect(unresolvedLogs().map((line) => line.reason)).toEqual(["unknown_business", "legacy_reference"]);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(mocks.report).not.toHaveBeenCalled();
+});
+
+it("reports a 500 in staging too", async () => {
+  vi.stubEnv("APP_BASE_URL", "https://staging.lobbystack.com");
+  const failure = new Error("connection refused");
+  mocks.lookup.mockRejectedValueOnce(failure);
+  expect((await POST(request())).status).toBe(500);
+  await vi.waitFor(() => expect(mocks.report).toHaveBeenCalledWith(failure, expect.objectContaining({ operation: "polar_webhook.failed" })));
+});
+
+it("reports an unresolved delivery under any label but staging", async () => {
+  vi.stubEnv("RAILWAY_ENVIRONMENT_NAME", "prod");
+  mocks.lookup.mockResolvedValue([]);
+  await POST(request());
+  await expectUnresolvedReport("unknown_business");
+});
+
+it("reports nothing for a delivery it applies", async () => {
+  await POST(request());
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(mocks.report).not.toHaveBeenCalled();
 });
 
 const premiumMonthly = selfHostedSupportCatalog.business.premium.productIds.monthly;
@@ -80,6 +152,7 @@ it.each([
   expect(mocks.recordPartner).not.toHaveBeenCalled();
   expect(mocks.insert).not.toHaveBeenCalled();
   expect(unresolvedLogs()).toEqual([]);
+  expect(mocks.report).not.toHaveBeenCalled();
 });
 
 it("logs ops.billing.support_plan_purchased once, when Polar creates a support subscription", async () => {
@@ -120,12 +193,23 @@ it("drops a support subscription for an unknown business without logging it as u
   expect(unresolvedLogs()).toEqual([]);
 });
 
-it("logs ops.billing.webhook_unresolved when no field identifies a business", async () => {
-  // A subscription that cannot be attributed is dropped with a 200, so this
-  // log line is the only trace that money moved and nothing applied.
-  expect(await (await POST(request("kh797h57jgpq83314s4fj8ptmn866hbk"))).json()).toEqual({ accepted: true, ignored: true });
+it("logs and reports ops.billing.webhook_unresolved when only a legacy id names the business and legacy ids are off", async () => {
+  vi.stubEnv("POLAR_ACCEPT_LEGACY_BUSINESS_IDS", "false");
+  // A subscription that cannot be attributed is dropped with a 200, so Polar
+  // never retries it: the report is the trace that money moved and nothing applied.
+  expect(await (await POST(request("legacyfixture0000000000000000001"))).json()).toEqual({ accepted: true, ignored: true });
   expect(mocks.lookup).not.toHaveBeenCalled();
-  expect(unresolvedLogs()).toEqual([{ event: "ops.billing.webhook_unresolved", provider: "polar", eventType: "subscription.active", reason: "no_reference", businessReference: "kh797h57jgpq83314s4fj8ptmn866hbk" }]);
+  expect(unresolvedLogs()).toEqual([{ event: "ops.billing.webhook_unresolved", provider: "polar", eventType: "subscription.active", reason: "legacy_reference", businessReference: "legacyfixture0000000000000000001" }]);
+  await expectUnresolvedReport("legacy_reference");
+  expect(JSON.stringify(mocks.report.mock.calls)).not.toContain("legacyfixture0000000000000000001");
+});
+
+it("reports any non-UUID reference as legacy_reference, a malformed partner one included", async () => {
+  vi.stubEnv("POLAR_ACCEPT_LEGACY_BUSINESS_IDS", "false");
+  const body = JSON.stringify({ type: "subscription.active", data: { id: "sub-1", status: "active", customer: { external_id: "partner:not-a-uuid" } } });
+  expect(await (await POST(request(businessId, { body }))).json()).toEqual({ accepted: true, ignored: true });
+  expect(mocks.recordPartner).not.toHaveBeenCalled();
+  await expectUnresolvedReport("legacy_reference");
 });
 
 it("resolves a migrated customer from metadata instead of dropping it", async () => {
@@ -137,7 +221,7 @@ it("resolves a migrated customer from metadata instead of dropping it", async ()
       id: "sub-1",
       status: "active",
       customer: {
-        external_id: "business:kh797h57jgpq83314s4fj8ptmn866hbk",
+        external_id: "business:legacyfixture0000000000000000001",
         metadata: { externalCustomerId: `business:${businessId}` },
       },
     },
@@ -158,6 +242,7 @@ it("stores a partner's tier events for the partner, with the tier its product se
   // A partner this deployment doesn't have leaves only the log line.
   expect(await (await POST(request(businessId, { body }))).json()).toEqual({ accepted: true, ignored: true });
   expect(unresolvedLogs()).toEqual([{ event: "ops.billing.webhook_unresolved", provider: "polar", eventType: "subscription.active", reason: "unknown_partner", partnerReference: `partner:${partnerId}` }]);
+  await expectUnresolvedReport("unknown_partner");
   expect(mocks.lookup).not.toHaveBeenCalled();
   expect(mocks.insert).not.toHaveBeenCalled();
   expect(mocks.enqueue).not.toHaveBeenCalled();

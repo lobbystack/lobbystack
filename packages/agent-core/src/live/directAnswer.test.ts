@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { directToolAnswer, type DirectAnswerStep } from "./directAnswer";
+import { directAnswerIsUnanswered, directToolAnswer, type DirectAnswerStep } from "./directAnswer";
 
 function step(...results: Array<{ toolName: string; input?: Record<string, unknown>; output?: unknown }>): DirectAnswerStep {
   return {
@@ -112,5 +112,21 @@ describe("directToolAnswer", () => {
   it("answers several direct tools in one step together", () => {
     const answer = directToolAnswer(step({ toolName: "takeMessage", input: { message: "Call back about billing." }, output: { ok: true } }, { toolName: "endCall", output: { ok: true } }));
     expect(answer).toBe("The message is saved for the team: \"Call back about billing\". The team will follow up.\n\nThe call is ending.");
+  });
+});
+
+// GPT-Live offers a message after an answer that says the business doesn't know.
+describe("directAnswerIsUnanswered", () => {
+  it("counts a saved unanswered question, a search that found nothing, and unset hours or services", () => {
+    expect(directAnswerIsUnanswered(step({ toolName: "saveUnansweredQuestion", output: { ok: true } }))).toBe(true);
+    expect(directAnswerIsUnanswered(step({ toolName: "searchKnowledge", output: { outcome: "empty", matches: [] } }))).toBe(true);
+    expect(directAnswerIsUnanswered(step({ toolName: "getBusinessHours", output: { configured: false } }))).toBe(true);
+    expect(directAnswerIsUnanswered(step({ toolName: "getBusinessServices", output: { services: [] } }))).toBe(true);
+  });
+
+  it("doesn't count a save that failed, or an answer the business has", () => {
+    expect(directAnswerIsUnanswered(step({ toolName: "saveUnansweredQuestion", output: { ok: false, reason: "Not saved: the search failed." } }))).toBe(false);
+    expect(directAnswerIsUnanswered(step({ toolName: "getBusinessHours", output: hours }))).toBe(false);
+    expect(directAnswerIsUnanswered(step({ toolName: "searchKnowledge", output: { outcome: "unavailable", matches: [] } }))).toBe(false);
   });
 });

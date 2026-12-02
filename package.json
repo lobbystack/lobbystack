@@ -96,6 +96,7 @@
     "performance:analytics": "tsx --tsconfig tsconfig.base.json scripts/performance/analytics.ts",
     "performance:soak": "tsx --tsconfig tsconfig.base.json scripts/performance/soak-certification.ts",
     "operations:alert-smoke": "tsx --tsconfig tsconfig.base.json scripts/operations/alert-firing-smoke.ts",
+    "billing:reconcile-report": "tsx --tsconfig scripts/tsconfig.json scripts/operations/billing-reconcile-report.ts",
     "replacement:performance": "tsx --tsconfig tsconfig.base.json scripts/replacement-performance-check.ts",
     "replacement:analytics-usage": "tsx --tsconfig scripts/tsconfig.json scripts/replacement-analytics-usage-check.ts",
     "replacement:follow-up": "tsx --tsconfig scripts/tsconfig.json scripts/replacement-follow-up-check.ts",
