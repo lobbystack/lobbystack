@@ -1046,7 +1046,7 @@
       },
       "errors": {
         "invalidNumber": "Unesite ispravan broj mobilnog telefona.",
-        "unreachable": "Upozorenja stižu sa besplatnog broja. Koristite broj iz SAD ili Kanade.",
+        "unreachable": "Koristite broj iz SAD ili Kanade, ili broj iz iste zemlje kao broj vašeg agenta.",
         "senderMissing": "SMS upozorenja još nisu podešena na ovoj kontrolnoj tabli.",
         "cooldown": "Sačekajte 30 sekundi pre novog zahteva.",
         "rateLimited": "Previše kodova. Pokušajte ponovo za sat vremena.",

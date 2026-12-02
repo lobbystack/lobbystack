@@ -154,7 +154,11 @@ export function AgentHandlingSection({ agentId, businessId, canManage }: AgentSe
       telemetry.track("web.agent.settings_saved", { businessId, setting: "transfer_number" });
       toast.success(t("agent:actions.saved"));
     } catch (error) {
-      if (errorCode(error) === "transfer_country_unsupported") setTransferStatus(t("agent:fields.transferNumber.errors.countryUnsupported"));
+      const code = errorCode(error);
+      if (code === "transfer_country_unsupported") setTransferStatus(t("agent:fields.transferNumber.errors.countryUnsupported"));
+      else if (code === "transfer_number_type_unsupported") setTransferStatus(t("agent:fields.transferNumber.errors.numberTypeUnsupported"));
+      else if (code === "trial_transfer_us_canada_only") setTransferStatus(t("agent:fields.transferNumber.errors.trialUsCanadaOnly"));
+      else if (code === "trial_transfer_locked") setTransferStatus(t("agent:staffFirst.errors.trialLocked"));
       else toast.error(t("agent:actions.saveFailed"));
     } finally {
       setIsTransferSaving(false);

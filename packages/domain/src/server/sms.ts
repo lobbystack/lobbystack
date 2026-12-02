@@ -2,6 +2,7 @@ import { and, eq, gt, inArray, isNull, lt, ne, or, sql, type SQL } from "drizzle
 
 import { businesses, contacts, conversationSessions, conversations, defaultAgentIdOf, enqueueOutbox, messages, providerEvents, smsConsentEvents, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
 import type { CarrierId } from "@lobbystack/providers/telephony/types";
+import { getPostHogDistinctIdForBusinessSystem } from "@lobbystack/telemetry";
 import { DEFAULT_APP_NAME, brandLinks, contactEmailFor, isTerminalTwilioMessageStatus, mapTwilioStatusToMessageStatus, normalizeTwilioMessageStatus, shouldApplyMessageStatusTransition, smsRecipientRegion } from "@lobbystack/shared";
 
 import { deploymentAppName } from "./branding";
@@ -10,6 +11,8 @@ import type { DomainContext } from "./context";
 import { contentExpiryForPlan, isContentRetentionEnabled, resolveBusinessBillingPlan } from "./contentRetentionPolicy";
 import { queueOperatorAlertInTransaction, smsOptInConfirmationInTransaction, type SmsOptInConfirmation } from "./notifications";
 import { numberAgentIdInTransaction } from "./numberTrials";
+import { recordProductEventInTransaction } from "./productEvents";
+import { recordSmsDeliveryFailedInTransaction } from "./smsTelemetry";
 import { emitWebhookEventInTransaction } from "./publicApi/webhooks";
 import { businessSmsNumber, isSelfHostedBusiness, isSharedSmsSender } from "./smsSender";
 import { recordUnitEconomicsEventInTransaction } from "./unitEconomics";
@@ -240,6 +243,7 @@ export async function receiveInboundSms(
     }
     await tx.update(conversations).set({ updatedAt: new Date() }).where(and(eq(conversations.id, conversation.id), eq(conversations.businessId, input.businessId)));
     await enqueueOutbox(tx, { topic: "realtime.publish", businessId: input.businessId, aggregateType: "message", aggregateId: message.id, dedupeKey: `message:${message.id}:created`, payload: { type: "message.upserted", entityId: message.id, conversationId: conversation.id } });
+    await recordProductEventInTransaction(tx, { name: "sms.inbound_received", distinctId: getPostHogDistinctIdForBusinessSystem(input.businessId), businessId: input.businessId, actorType: "worker", properties: { conversationId: conversation.id, messageId: message.id, channel: "sms", provider: carrier } });
     if (consentUpdate) {
       const now = new Date();
       // STOP clears the opt-in confirmation. START's reply confirms the opt-in itself.
@@ -488,7 +492,10 @@ export async function updateSmsDeliveryStatus(
         payload: { providerMessageId: input.providerMessageId, providerStatus: input.providerStatus, carrier: current.carrier ?? "twilio" },
       });
     }
-    if (nextStatus === "failed" || nextStatus === "undelivered") await queueOperatorAlertInTransaction(tx, { businessId: input.businessId, eventKind: "smsFailed", eventKey: `smsFailed:${current.id}`, subject: "SMS delivery failed", body: "A message could not be delivered. Open the inbox to review it." });
+    if (nextStatus === "failed" || nextStatus === "undelivered") {
+      await queueOperatorAlertInTransaction(tx, { businessId: input.businessId, eventKind: "smsFailed", eventKey: `smsFailed:${current.id}`, subject: "SMS delivery failed", body: "A message could not be delivered. Open the inbox to review it." });
+      await recordSmsDeliveryFailedInTransaction(tx, { businessId: input.businessId, messageId: current.id, provider: current.carrier ?? "twilio", providerStatus: input.providerStatus, deliveryContext: "message" });
+    }
     return true;
   });
 }
@@ -510,6 +517,7 @@ export async function recordSmsProviderPricing(
     if (!message) return false;
     if (input.providerCostUsd !== undefined) {
       await recordUnitEconomicsEventInTransaction(tx, { businessId: input.businessId, eventKey: `sms_provider:${message.id}`, eventKind: "sms_provider", channel: "sms", costUsd: input.providerCostUsd, occurredAt: message.createdAt, ...(input.providerNumSegments !== undefined ? { quantity: input.providerNumSegments, quantityUnit: "segment" } : {}), provider: message.carrier ?? "twilio", messageId: message.id, conversationId: message.conversationId });
+      await recordProductEventInTransaction(tx, { name: "sms.provider_cost_recorded", distinctId: getPostHogDistinctIdForBusinessSystem(input.businessId), businessId: input.businessId, actorType: "worker", properties: { conversationId: message.conversationId, messageId: message.id, channel: "sms", provider: message.carrier ?? "twilio", costUsd: input.providerCostUsd, ...(input.providerNumSegments !== undefined ? { segments: input.providerNumSegments } : {}) } });
     }
     await enqueueOutbox(tx, { topic: "realtime.publish", businessId: input.businessId, aggregateType: "message", aggregateId: message.id, dedupeKey: `message:${message.id}:pricing:${message.revision}`, payload: { type: "message.deliveryUpdated", entityId: message.id, revision: message.revision } });
     return true;

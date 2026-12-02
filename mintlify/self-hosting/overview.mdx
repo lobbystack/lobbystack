@@ -90,6 +90,8 @@ The dashboard answers only on the hostname in `APP_BASE_URL`, the exact origins 
 
 The template runs the `latest` images of `admin`, `worker` and `migrate`, which LobbyStack publishes to GitHub Container Registry after each change to its `main` branch. Railway redeploys each service with the new image between 02:00 and 06:00 UTC, once it sees the new image. Its checks can lag a few hours, so an update can wait until the next night. To change the window or turn updates off, open the service's **Settings**, then select **Configure Auto Updates** under **Source**. To update right away, redeploy the three services.
 
+Railway updates each service on its own, so `admin` or `worker` can start on a new image before `migrate` has updated the database. The new deployment waits for `migrate`, and Railway keeps the previous one running. If `migrate` hasn't finished within 5 minutes, Railway marks the new deployment failed and keeps the previous one. Redeploy `admin` and `worker` once `migrate` finishes, or wait for the next image.
+
 A deployment made before December 2026 runs images from Docker Hub that no longer get updates. To switch it, open the **Settings** of each service below and change its source image:
 
 - `migrate`: `ghcr.io/lobbystack/lobbystack-migrator:latest`

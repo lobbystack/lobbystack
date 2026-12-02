@@ -90,6 +90,8 @@ El panel solo responde en el nombre de host de `APP_BASE_URL`, los orígenes exa
 
 La plantilla ejecuta las imágenes `latest` de `admin`, `worker` y `migrate`, que LobbyStack publica en GitHub Container Registry después de cada cambio en su rama `main`. Railway vuelve a implementar cada servicio con la nueva imagen entre las 02:00 y las 06:00 UTC, cuando la detecta. Sus comprobaciones pueden tardar unas horas, así que una actualización puede esperar hasta la noche siguiente. Para cambiar el horario o desactivar las actualizaciones, abra la sección **Settings** del servicio y seleccione **Configure Auto Updates** en **Source**. Para actualizar de inmediato, vuelva a implementar los tres servicios.
 
+Railway actualiza cada servicio por separado, así que `admin` o `worker` pueden arrancar con una imagen nueva antes de que `migrate` actualice la base de datos. La nueva implementación espera a `migrate`, y Railway mantiene la anterior en servicio. Si `migrate` no termina en 5 minutos, Railway marca la nueva implementación como fallida y conserva la anterior. Vuelva a implementar `admin` y `worker` cuando `migrate` termine, o espere a la siguiente imagen.
+
 Una implementación creada antes de diciembre de 2026 ejecuta imágenes de Docker Hub que ya no reciben actualizaciones. Para cambiarla, abra la sección **Settings** de cada servicio de la lista y cambie su imagen de origen:
 
 - `migrate`: `ghcr.io/lobbystack/lobbystack-migrator:latest`

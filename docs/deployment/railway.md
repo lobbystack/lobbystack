@@ -6,6 +6,10 @@ LobbyStack's own production and staging moved to Dokploy on 2026-10-21; see [Dep
 
 The [LobbyStack Railway template](https://railway.com/deploy/lobbystack) runs the `latest` images that `.github/workflows/public-images.yml` pushes to `ghcr.io/lobbystack/lobbystack-{migrator,admin,worker}` after each commit to `main` that passes CI. A new deploy gets the image from the latest merge, with no publishing step. An existing deployment updates when its owner redeploys, or by itself through Railway's image auto-updates (**Settings > Source > Configure Auto Updates**), which the template turns on for `migrate`, `admin` and `worker` between 02:00 and 06:00 UTC.
 
+Railway updates each service on its own, so a new admin or worker can start before `migrate` has applied the migrations its image needs. Until then, the admin's `/api/health/ready` and the worker's `/health/ready` answer 503 and report the schema as `behind`. The new worker takes no jobs and no calls, and Railway keeps the previous admin and worker serving. The new admin and worker check the database again every 5 seconds, and take over once `migrate` finishes.
+
+The template sets a 300-second health check timeout. If `migrate` hasn't run by then, Railway marks the new admin or worker deployment failed and the previous one keeps serving. The next image pushed to `latest` tries again, or you can redeploy admin and worker after `migrate` finishes. Railway caps the timeout at 3,600 seconds in its settings, which can't cover a gap of several hours between services, so the template keeps 300 seconds. See [Railway's health checks](https://docs.railway.com/reference/healthchecks).
+
 Deployments made before 2026-12-01 still point at the `morencyr/lobbystack-*` images on Docker Hub, which no longer get updates. On each of the three services, change **Settings > Source** to the matching `ghcr.io/lobbystack/lobbystack-*:latest` image, turn on auto-updates, and deploy the staged changes. `.railway/README.md` covers how to change the template itself.
 
 ## Infrastructure as Code

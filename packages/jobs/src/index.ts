@@ -107,3 +107,4 @@ export function isKnownJobType(value: string): value is JobType {
 
 export * from "./voicePresence";
 export { logRedisErrors } from "./redisErrors";
+export { countFixedWindows, fixedWindowCounter, FIXED_WINDOW_SCRIPT, type FixedWindowCounter, type FixedWindowRedis } from "./fixedWindow";
