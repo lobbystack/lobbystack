@@ -74,7 +74,8 @@ overrides:
   source-map-js: ^1.2.2
   svgo: ^4.1.0
   systeminformation: ^5.33.16
-  tar: ^7.5.21
+  # Most node-tar advisories are fixed only in 8.x. Its one user, Mintlify's preview client, is patched for the 8.x API.
+  tar: ^8.0.2
   undici: ^7.30.1
   uuid: ^14.0.0
   ws: ^8.22.0
@@ -99,6 +100,8 @@ onlyBuiltDependencies:
   - tesseract.js
 
 patchedDependencies:
+  # tar 8 removed the sync option of tar.x(); the preview client needs extractSync().
+  "@mintlify/previewing": patches/@mintlify__previewing.patch
   "front-matter@4.0.2": patches/front-matter@4.0.2.patch
 
 allowBuilds:
