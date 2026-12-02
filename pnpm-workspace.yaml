@@ -29,6 +29,8 @@ overrides:
   "brace-expansion@>=4.0.0": ^5.0.12
   "fflate@>=0.8.0 <0.8.3": ^0.8.3
   browserslist: ^4.28.7
+  # GHSA-ghv9-86vm-4v8m and GHSA-w3gc-668g-rf8f, Windows batch-file command injection; 7.1.2 fixes a 7.1.0 regression.
+  cross-spawn: ^7.1.2
   devalue: ^5.9.3
   dompurify: ^3.4.17
   drizzle-orm: ^0.45.3
