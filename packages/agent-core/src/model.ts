@@ -128,6 +128,16 @@ export function liveDelegationEnvironment(environment: AgentModelEnvironment = p
 }
 
 /**
+ * Whether the delegation model can return a call's answers as
+ * LIVE_ANSWER_SCHEMA. OpenAI's Responses API enforces the schema. Other
+ * OpenAI-compatible endpoints get only `{"type":"json_object"}` without it,
+ * so every answer would fail validation; they answer in plain text instead.
+ */
+export function supportsStructuredLiveAnswers(environment: AgentModelEnvironment = process.env): boolean {
+  return usesOpenAI(liveDelegationEnvironment(environment));
+}
+
+/**
  * Runs one structured-output call on the call-summary model (AI_SUMMARY_*)
  * and reports its usage. Business summaries, business hours and call
  * summaries share it.

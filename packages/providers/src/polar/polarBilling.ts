@@ -1,4 +1,4 @@
-import { assertCertificationBillingSandbox, assertCertificationRecipient } from "@lobbystack/shared";
+import { assertCertificationBillingSandbox, assertCertificationRecipient, type PolarSubscriptionPage, type PolarSubscriptionSnapshot } from "@lobbystack/shared";
 
 export type PolarBillingConfig = {
   accessToken: string;
@@ -147,6 +147,61 @@ export class PolarBillingProvider {
     const problem = await readErrorBody(response);
     if (response.status === 403 && problem?.error === "AlreadyCanceledSubscription") return;
     throw errorFromStatus(response.status, problem);
+  }
+}
+
+// The reconciliation report and the billing sync read subscriptions in this shape.
+export type { PolarSubscriptionPage, PolarSubscriptionSnapshot } from "@lobbystack/shared";
+
+function stringOrNull(value: unknown): string | null {
+  return typeof value === "string" && value.length > 0 ? value : null;
+}
+
+function subscriptionSnapshot(value: unknown): PolarSubscriptionSnapshot | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as Record<string, unknown>;
+  const id = stringOrNull(row.id);
+  if (!id) return null;
+  const customer = row.customer && typeof row.customer === "object" ? row.customer as Record<string, unknown> : {};
+  const metadata = customer.metadata && typeof customer.metadata === "object" ? customer.metadata as Record<string, unknown> : {};
+  return {
+    id,
+    status: stringOrNull(row.status) ?? "unknown",
+    productId: stringOrNull(row.product_id),
+    customerId: stringOrNull(row.customer_id) ?? stringOrNull(customer.id),
+    customerExternalId: stringOrNull(customer.external_id),
+    customerMetadata: Object.fromEntries(Object.entries(metadata).filter((entry): entry is [string, string] => typeof entry[1] === "string")),
+    currentPeriodEnd: stringOrNull(row.current_period_end),
+    startedAt: stringOrNull(row.started_at),
+    endedAt: stringOrNull(row.ended_at),
+    endsAt: stringOrNull(row.ends_at),
+    modifiedAt: stringOrNull(row.modified_at),
+    cancelAtPeriodEnd: row.cancel_at_period_end === true,
+  };
+}
+
+/** Reads the organization's subscriptions, one page at a time. It never writes. */
+export class PolarSubscriptionReader {
+  constructor(private readonly config: PolarBillingConfig) {}
+
+  /** One page of every subscription, whatever its status, oldest first so a new one can't shift later pages. */
+  async listSubscriptions(input: { page: number; limit?: number }): Promise<PolarSubscriptionPage> {
+    const baseUrl = this.config.baseUrl ?? "https://api.polar.sh";
+    assertCertificationBillingSandbox(baseUrl);
+    const query = new URLSearchParams({ organization_id: this.config.organizationId, page: String(input.page), limit: String(input.limit ?? 100), sorting: "started_at" });
+    let response: Response;
+    try {
+      response = await fetch(`${baseUrl}/v1/subscriptions/?${query.toString()}`, { method: "GET", signal: AbortSignal.timeout(15_000), headers: { authorization: `Bearer ${this.config.accessToken}` } });
+    } catch (error) {
+      const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+      throw new PolarRequestError({ status: null, detail: timedOut ? "timed out" : redactPolarText(error instanceof Error ? error.message : "network error"), transient: true });
+    }
+    if (!response.ok) throw errorFromStatus(response.status, await readErrorBody(response));
+    const body = (await response.json()) as { items?: unknown; pagination?: { total_count?: unknown; max_page?: unknown } };
+    const items = Array.isArray(body.items) ? body.items.flatMap((item) => subscriptionSnapshot(item) ?? []) : [];
+    const totalCount = typeof body.pagination?.total_count === "number" ? body.pagination.total_count : items.length;
+    const maxPage = typeof body.pagination?.max_page === "number" ? body.pagination.max_page : input.page;
+    return { items, totalCount, maxPage };
   }
 }
 
