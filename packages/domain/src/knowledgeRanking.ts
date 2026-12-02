@@ -178,10 +178,17 @@ export function knowledgePassageWeight(passage: Pick<KnowledgePassage, "sourceUr
   return passage.sourceUrl ? PAGE_KIND_WEIGHTS[websitePageKind(passage.sourceUrl)] : 1;
 }
 
+// The most passages one page or file takes of a search's results while other
+// pages matched too. Sites repeat a section, such as a pricing FAQ, across
+// many pages, and one long page can otherwise fill every place.
+const PASSAGES_PER_PAGE = 2;
+
 /**
  * Fuses ranked lists by reciprocal rank, weighs each passage by its page's
  * kind, and keeps one language copy of each page: passages from `/fr/pricing`
- * drop once `/pricing` ranks higher. Returns the top `limit`.
+ * drop once `/pricing` ranks higher. Each page takes at most
+ * PASSAGES_PER_PAGE places; its further passages fill the places other pages
+ * leave. Returns the top `limit`.
  */
 export function fuseKnowledgeRanks(lists: KnowledgePassage[][], limit = 6): KnowledgePassage[] {
   const ranked = new Map<string, { passage: KnowledgePassage; score: number }>();
@@ -199,13 +206,23 @@ export function fuseKnowledgeRanks(lists: KnowledgePassage[][], limit = 6): Know
     .sort((a, b) => b.score - a.score || a.passage.chunkId.localeCompare(b.passage.chunkId))
     .map(row => row.passage);
   const copyOf = new Map<string, string>();
-  return ordered.filter(passage => {
+  const oneCopy = ordered.filter(passage => {
     const key = passage.sourceUrl ? websitePageKey(passage.sourceUrl) : null;
     if (!key) return true;
     const documentId = copyOf.get(key) ?? passage.documentId;
     copyOf.set(key, documentId);
     return documentId === passage.documentId;
-  }).slice(0, limit);
+  });
+  // One copy of each page is left, so its document stands for the page.
+  const taken = new Map<string, number>();
+  const first: KnowledgePassage[] = [];
+  const further: KnowledgePassage[] = [];
+  for (const passage of oneCopy) {
+    const count = taken.get(passage.documentId) ?? 0;
+    taken.set(passage.documentId, count + 1);
+    (count < PASSAGES_PER_PAGE ? first : further).push(passage);
+  }
+  return [...first, ...further].slice(0, limit);
 }
 
 // Stop words cover English, French, Spanish and Serbian (Latin script) function words, plus elided French articles like the "l" in "l'heure".

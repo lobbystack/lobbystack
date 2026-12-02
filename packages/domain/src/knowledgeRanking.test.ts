@@ -37,6 +37,24 @@ describe("knowledge ranking", () => {
     const fused = fuseKnowledgeRanks([[page("en-1", "https://example.com/pricing"), page("fr-1", "https://example.com/fr/pricing"), page("en-2", "https://example.com/pricing"), page("about", "https://example.com/about")]]);
     expect(fused.map(p => p.chunkId)).toEqual(["en-1", "en-2", "about"]);
   });
+  it("gives one page at most two of the top passages while other pages matched", () => {
+    const page = (id: string, url: string): KnowledgePassage => ({ ...passage(id), documentId: url, sourceUrl: url });
+    const guide = Array.from({ length: 5 }, (_, i) => page(`guide-${i}`, "https://example.com/answering-service-cost"));
+    const others = ["dentists", "law-firms", "plumbers", "salons"].map(path => page(path, `https://example.com/${path}`));
+    const fused = fuseKnowledgeRanks([[...guide, ...others], [...guide, ...others]]);
+    expect(fused.map(p => p.chunkId)).toEqual(["guide-0", "guide-1", "dentists", "law-firms", "plumbers", "salons"]);
+  });
+  it("fills the remaining places with a page's further passages when few pages matched", () => {
+    const page = (id: string, url: string): KnowledgePassage => ({ ...passage(id), documentId: url, sourceUrl: url });
+    const handbook = Array.from({ length: 5 }, (_, i) => page(`handbook-${i}`, "https://example.com/handbook"));
+    const fused = fuseKnowledgeRanks([[...handbook, page("parking", "https://example.com/parking")]]);
+    expect(fused.map(p => p.chunkId)).toEqual(["handbook-0", "handbook-1", "parking", "handbook-2", "handbook-3", "handbook-4"]);
+  });
+  it("caps an uploaded file's passages the same way", () => {
+    const file = (id: string, documentId: string): KnowledgePassage => ({ ...passage(id), documentId, sourceUrl: null });
+    const fused = fuseKnowledgeRanks([[...Array.from({ length: 4 }, (_, i) => file(`menu-${i}`, "menu.pdf")), ...["a", "b", "c", "d"].map(id => file(id, `${id}.pdf`))]]);
+    expect(fused.map(p => p.chunkId)).toEqual(["menu-0", "menu-1", "a", "b", "c", "d"]);
+  });
   it("preserves French terms and exact identifier components", () => {
     expect(knowledgeQueryTerms("Quel est le numéro du cours de stratégie MNGT 10407 ?")).toEqual(["stratégie", "mngt", "10407"]);
   });
