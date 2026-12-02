@@ -4,7 +4,9 @@ import { and, desc, eq, gt, gte, inArray, isNull, lte, ne, notInArray, sql } fro
 import { agentOfRow, agents, businesses, calls, defaultAgentOf, enqueueOutbox, numberTrials, numberWaitlist, onboardingPhoneVerifications, phoneNumbers, users, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 import { numberCountryReady } from "@lobbystack/providers/telephony/config";
 import { CARRIERS_FORWARDING_REFUSED_CALLS, CARRIERS_WITH_STAFF_FIRST, isCarrierId, type CarrierId, type NumberRoutingMode } from "@lobbystack/providers/telephony/types";
-import { errorCode, isTransferPhone, normalizeInterfaceLocale, type InterfaceLocale } from "@lobbystack/shared";
+import { isTrialTransferPhone, transferPhoneRefusal } from "@lobbystack/providers/telephony/transferPhone";
+import { getPostHogDistinctIdForBusinessSystem } from "@lobbystack/telemetry";
+import { errorCode, normalizeInterfaceLocale, type InterfaceLocale } from "@lobbystack/shared";
 
 import { AuthorizationError, hasMinimumRole, requireBusinessAdmin, requireBusinessMembership } from "../authz";
 import { enqueueAgentSnapshotRefresh } from "./agentSnapshot";
@@ -17,6 +19,7 @@ import { sharedSmsSender } from "./smsSender";
 import { browserNumberCountry, hostTrialCountryRefusal, isDisposableTrialEmail, isRestrictedNumberIpCountry, trialNeedsPhoneVerification, trialSignalsDisagree, type NumberCountryRefusal } from "./trialEligibility";
 import { getVoiceSecondsLeftInTransaction, readEndedVoiceSecondsLeftInTransaction } from "./usage";
 import { greetingName } from "./emailGreeting";
+import { recordProductEventInTransaction } from "./productEvents";
 
 export type NumberCountry = "US" | "CA" | "PR" | "GB" | "AU" | "NZ";
 
@@ -102,16 +105,47 @@ export async function trialTransferNumber(context: DomainContext, input: { busin
 
 const E164 = /^\+[1-9]\d{6,14}$/;
 
+export type TransferNumberRefusal = "transfer_country_unsupported" | "transfer_number_type_unsupported" | "trial_transfer_locked" | "trial_transfer_us_canada_only";
+
 /**
- * The rules for every number the agent transfers calls to, the
- * business's and each employee's: an E.164 number in a country Twilio lets us
- * call and, during a free number trial, only the mobile its claimer verified.
+ * Why calls to this business can't go to this number, or null when they can.
+ * Every number calls leave for goes by it: the transfer numbers, the staff
+ * phone and the forward when the agent can't answer. The number must be in a
+ * country Twilio lets us call and not a premium-rate, shared-cost or personal
+ * number. During a free number trial, it must be the mobile the trial's
+ * claimer verified; a trial without one allows ordinary US, Canadian and
+ * Puerto Rican numbers and mobiles verified in this business, so a trial
+ * can't send calls abroad on our account.
  */
+export async function transferNumberRefusalInTransaction(tx: DatabaseTransaction, input: { businessId: string; phone: string }): Promise<TransferNumberRefusal | null> {
+  const refusal = transferPhoneRefusal(input.phone);
+  if (refusal) return refusal === "country" ? "transfer_country_unsupported" : "transfer_number_type_unsupported";
+  const trial = (await tx.select({ verifiedPhone: numberTrials.verifiedPhone }).from(numberTrials).where(and(eq(numberTrials.businessId, input.businessId), inArray(numberTrials.status, ["reserved", "active", "ended"]))).limit(1))[0];
+  if (!trial) return null;
+  if (trial.verifiedPhone) return input.phone === trial.verifiedPhone ? null : "trial_transfer_locked";
+  if (isTrialTransferPhone(input.phone)) return null;
+  const verified = await tx.select({ id: onboardingPhoneVerifications.id }).from(onboardingPhoneVerifications)
+    .where(and(eq(onboardingPhoneVerifications.businessId, input.businessId), eq(onboardingPhoneVerifications.phoneE164, input.phone), eq(onboardingPhoneVerifications.status, "approved"))).limit(1);
+  return verified.length ? null : "trial_transfer_us_canada_only";
+}
+
+/** transferNumberRefusalInTransaction in a transaction of its own. */
+export async function transferNumberRefusal(context: DomainContext, input: { businessId: string; phone: string }): Promise<TransferNumberRefusal | null> {
+  return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => await transferNumberRefusalInTransaction(tx, input));
+}
+
+const TRANSFER_REFUSAL_ERRORS: Record<TransferNumberRefusal, { status: number; message: string }> = {
+  transfer_country_unsupported: { status: 400, message: "Your agent can't transfer calls to this country yet." },
+  transfer_number_type_unsupported: { status: 400, message: "Calls can't transfer to premium-rate, shared-cost or personal numbers." },
+  trial_transfer_locked: { status: 409, message: "During the free trial, calls can only transfer to the mobile of the person who claimed the trial." },
+  trial_transfer_us_canada_only: { status: 409, message: "During the free trial, calls can only transfer to US and Canadian numbers or a mobile verified in this business." },
+};
+
+/** Throws when a number fails transferNumberRefusalInTransaction or isn't a valid E.164 number. */
 export async function assertTransferNumberAllowed(tx: DatabaseTransaction, input: { businessId: string; phone: string }): Promise<void> {
   if (!E164.test(input.phone)) throw Object.assign(new Error("Enter a valid phone number."), { status: 400, code: "transfer_number_invalid" });
-  if (!isTransferPhone(input.phone)) throw Object.assign(new Error("Your agent can't transfer calls to this country yet."), { status: 400, code: "transfer_country_unsupported" });
-  const trialPhone = await trialTransferNumberInTransaction(tx, input);
-  if (trialPhone && input.phone !== trialPhone) throw Object.assign(new Error("During the free trial, calls can only transfer to the mobile of the person who claimed the trial."), { status: 409, code: "trial_transfer_locked" });
+  const refusal = await transferNumberRefusalInTransaction(tx, input);
+  if (refusal) throw Object.assign(new Error(TRANSFER_REFUSAL_ERRORS[refusal].message), { status: TRANSFER_REFUSAL_ERRORS[refusal].status, code: refusal });
 }
 
 /** A failed purchase doesn't use up the trial. */
@@ -337,11 +371,16 @@ export async function checkNumberTrialMinutes(context: DomainContext, input: { b
  * of minutes, or any number whose plan is out of minutes or at its overage cap
  * (the trunk fails the call over to /api/webhooks/twilio/voice). It forwards
  * to the transfer number of the number's agent, or else the owner's verified phone, and
- * rejects only when neither exists. An ended trial lets the call go
- * unanswered, as if the number were gone. Forwarding uses no AI minutes, so it
- * doesn't depend on the plan.
+ * rejects only when neither exists or the transfer rules refuse both. An
+ * ended trial lets the call go unanswered, as if the number were gone.
+ * Forwarding uses no AI minutes, so it doesn't depend on the plan.
+ *
+ * With `call`, a carrier is asking about a call ringing now: a forward to the
+ * line that forwarded the call here is refused, since it would loop, and a
+ * forward records voice.call_forwarded. Without it, the worker is asking for
+ * the forward a carrier stores.
  */
-export async function resolveNumberFallback(context: DomainContext, input: { businessId: string; e164: string }): Promise<{ action: "forward"; to: string } | { action: "reject" }> {
+export async function resolveNumberFallback(context: DomainContext, input: { businessId: string; e164: string; call?: { provider: CarrierId; forwardedFrom?: string | null | undefined } }): Promise<{ action: "forward"; to: string } | { action: "reject" }> {
   return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
     const row = (await tx.select({ trialStatus: numberTrials.status, trialPhone: numberTrials.verifiedPhone, transferNumber: agents.transferNumber })
       .from(phoneNumbers)
@@ -355,9 +394,20 @@ export async function resolveNumberFallback(context: DomainContext, input: { bus
     const ownerPhone = row.trialStatus === "active" && row.trialPhone
       ? row.trialPhone
       : (await tx.execute<{ phone: string | null }>(sql`select app.resolve_business_owner_verified_phone(${input.businessId}::uuid) as phone`)).rows[0]?.phone;
-    // Forwarding a call back to the number it came in on would loop.
-    const to = [row.transferNumber?.trim(), ownerPhone].find((phone): phone is string => Boolean(phone && E164.test(phone) && isTransferPhone(phone) && phone !== input.e164));
-    return to ? { action: "forward", to } : { action: "reject" };
+    // Forwarding a call back to the number it came in on would loop. A number
+    // saved before a rule changed, or before a trial started, gets the rules again here.
+    const candidates = [{ phone: row.transferNumber?.trim(), destination: "transfer_number" as const }, { phone: ownerPhone, destination: "owner_phone" as const }];
+    let chosen: (typeof candidates)[number] & { phone: string } | undefined;
+    for (const candidate of candidates) {
+      const phone = candidate.phone;
+      if (phone && E164.test(phone) && phone !== input.e164 && !await transferNumberRefusalInTransaction(tx, { businessId: input.businessId, phone })) {
+        chosen = { ...candidate, phone };
+        break;
+      }
+    }
+    if (!chosen || (input.call && chosen.phone === input.call.forwardedFrom)) return { action: "reject" };
+    if (input.call) await recordProductEventInTransaction(tx, { name: "voice.call_forwarded", distinctId: getPostHogDistinctIdForBusinessSystem(input.businessId), businessId: input.businessId, actorType: "worker", properties: { provider: input.call.provider, destination: chosen.destination, trial: row.trialStatus === "active" } });
+    return { action: "forward", to: chosen.phone };
   });
 }
 
@@ -415,10 +465,11 @@ export async function refreshStaleRefusedCallForwards(context: DomainContext, in
  * when it should fail. Never the dialled number or the line that forwarded
  * the call here, which would loop. Both the carrier voice webhooks and
  * carriers that store the forward themselves (CARRIERS_FORWARDING_REFUSED_CALLS)
- * go by it.
+ * go by it. A webhook passes the carrier as `provider`, which records the
+ * forward as voice.call_forwarded.
  */
-export async function resolveRefusedCallForward(context: DomainContext, input: { businessId: string; e164: string; forwardedFrom?: string | null | undefined }): Promise<string | null> {
-  const fallback = await resolveNumberFallback(context, { businessId: input.businessId, e164: input.e164 });
+export async function resolveRefusedCallForward(context: DomainContext, input: { businessId: string; e164: string; forwardedFrom?: string | null | undefined; provider?: CarrierId }): Promise<string | null> {
+  const fallback = await resolveNumberFallback(context, { businessId: input.businessId, e164: input.e164, ...(input.provider ? { call: { provider: input.provider, forwardedFrom: input.forwardedFrom } } : {}) });
   if (fallback.action !== "forward" || !E164.test(fallback.to) || fallback.to === input.e164 || fallback.to === input.forwardedFrom) return null;
   return fallback.to;
 }

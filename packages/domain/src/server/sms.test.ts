@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({ transaction: vi.fn(), enqueue: vi.fn(), alert:
 vi.mock("@lobbystack/db", async (original) => ({ ...(await original<typeof import("@lobbystack/db")>()), withBusinessTransaction: mocks.transaction, enqueueOutbox: mocks.enqueue }));
 vi.mock("./notifications", () => ({ queueOperatorAlertInTransaction: mocks.alert }));
 vi.mock("./publicApi/webhooks", () => ({ emitWebhookEventInTransaction: vi.fn() }));
+vi.mock("./productEvents", () => ({ recordProductEventInTransaction: vi.fn() }));
 vi.mock("../authz", () => ({ requireBusinessMembership: vi.fn(), requireBusinessAdmin: vi.fn() }));
 
 import { appendMessage } from "./conversations";

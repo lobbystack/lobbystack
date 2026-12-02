@@ -2,6 +2,7 @@ import type { Database } from "@lobbystack/db";
 import type { StripeConnectProvider } from "@lobbystack/providers";
 
 import type { BrandChangePublisher } from "./brands";
+import type { SmsCodeCounter } from "./smsCodeLimits";
 import type { SnapshotCacheClient } from "./snapshotCache";
 
 export type DomainContext = {
@@ -12,4 +13,6 @@ export type DomainContext = {
   brandChanges?: BrandChangePublisher;
   /** The deployment's Stripe Connect client, for partners' Stripe accounts and packages. Absent when Stripe Connect isn't set up. */
   stripeConnect?: StripeConnectProvider | null;
+  /** Redis counters that cap verification codes; see countSmsCodeSend. */
+  smsCodeCounter?: SmsCodeCounter;
 };
