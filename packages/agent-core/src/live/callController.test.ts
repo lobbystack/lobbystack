@@ -2,6 +2,7 @@ import { EventEmitter } from "node:events";
 
 import { countKnowledgeTokens } from "@lobbystack/domain";
 import { defaultGreeting } from "@lobbystack/shared";
+import { NoObjectGeneratedError } from "ai";
 import type { SidebandWSClientOptions } from "openai/resources/live/sideband/ws";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -25,6 +26,7 @@ vi.mock("openai/resources/live/sideband/ws", () => ({
 }));
 
 import { isVoice, LiveCallController, type DelegationTiming, type GreetingEvent, type LiveCallSetup, type LiveCallSummary, type LiveCallTransferState, type LiveCallTurn } from "./callController";
+import { MESSAGE_ALREADY_OFFERED, type LiveAnswer } from "./messageOffer";
 
 type Generate = (options: { prompt: string; onStepEnd?: (step: unknown) => void }) => Promise<unknown>;
 
@@ -432,6 +434,227 @@ describe("LiveCallController delegation", () => {
     await vi.waitFor(() => expect(sentOfType(socket, "session.commentary.append")).toContainEqual(expect.objectContaining({ delegation_id: "item_1", content: "We're open until 5.", event_id: "answer_item_1" })));
     expect(generate).toHaveBeenCalledWith(expect.objectContaining({ prompt: expect.stringContaining("Caller: Are you open today?") }));
     expect(generate.mock.calls[0]![0].prompt).toContain("Return the relevant facts, the request's current status, and the next step.");
+  });
+
+  // Each request runs on its own, so each unanswered one ended with a new message offer.
+  it("tells the agent on every request not to offer a message the conversation already has", async () => {
+    const { socket, generate } = setup();
+    delegate(socket, "item_1", "Do you do allergy testing?", 1_000);
+    await vi.waitFor(() => expect(sentOfType(socket, "session.commentary.append")).toHaveLength(1));
+    delegate(socket, "item_2", "Do you take my insurance?", 5_000);
+    await vi.waitFor(() => expect(generate).toHaveBeenCalledTimes(2));
+    for (const [call] of generate.mock.calls) expect(call.prompt).toContain("When the conversation above already has an offer to take a message, the next step isn't another one, unless the caller asks to leave a message or to reach the team.");
+  });
+
+  // A caller who declined a message heard the offer again after each question
+  // the agent couldn't answer. The agent's fields, not its words, decide.
+  describe("message offers", () => {
+    const fields = (overrides: Partial<LiveAnswer>): LiveAnswer => ({ answer: "The clinic doesn't have that information.", nextStep: "Would you like me to take a message for the team?", nextStepOffersMessage: true, callerDeclinedMessage: false, callerAskedForTeam: false, callerLeavingMessage: false, ...overrides });
+    const structured = (overrides: Partial<LiveAnswer>) => ({ text: JSON.stringify(fields(overrides)), output: fields(overrides) as unknown, steps: [{ toolCalls: [], toolResults: [] }] as unknown[] });
+    // The SDK has no output when the loop stopped on a step that called a tool; reading it throws.
+    const withoutOutput = (reply: { text: string; steps: unknown[] }) => ({ ...reply, get output(): unknown { throw new Error("No output generated."); } });
+    const answers = (socket: FakeSocket) => sentOfType(socket, "session.commentary.append").map((event) => event.content);
+
+    async function run(replies: Array<{ text: string; output: unknown; steps: unknown[] } | Error>) {
+      let index = 0;
+      const { socket } = setup({ generate: async () => { const next = replies[index++]!; if (next instanceof Error) throw next; return next; } });
+      for (const [position] of replies.entries()) {
+        delegate(socket, `item_${position + 1}`, `Question ${position + 1}?`, 1_000 + position * 4_000);
+        await vi.waitFor(() => expect(answers(socket)).toHaveLength(position + 1));
+      }
+      return answers(socket);
+    }
+
+    it("passes on the first offer", async () => {
+      expect(await run([structured({})])).toEqual(["The clinic doesn't have that information. Would you like me to take a message for the team?"]);
+    });
+
+    it("leaves out a second offer after the caller declined the first", async () => {
+      const spoken = await run([structured({}), structured({ answer: "The clinic doesn't list insurers.", callerDeclinedMessage: true })]);
+      expect(spoken[1]).toBe(`The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`);
+    });
+
+    it("leaves out an offer once the caller declined one GPT-Live made itself", async () => {
+      const spoken = await run([structured({ answer: "We're open until 5.", nextStep: "", nextStepOffersMessage: false, callerDeclinedMessage: true }), structured({ answer: "The clinic doesn't list insurers.", callerDeclinedMessage: true })]);
+      expect(spoken[1]).toBe(`The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`);
+    });
+
+    it("passes on an offer when the caller asks to leave a message after declining one", async () => {
+      const spoken = await run([structured({}), structured({ answer: "Sure.", nextStep: "What should the team know?", callerDeclinedMessage: true, callerAskedForTeam: true })]);
+      expect(spoken[1]).toBe("Sure. What should the team know?");
+    });
+
+    // GPT-Live offers a message itself after an answer that says the business doesn't know.
+    it("counts the offer GPT-Live makes after a knowledge search that found nothing", async () => {
+      const knowledge = { text: "", steps: [{ toolCalls: [{ toolCallId: "call_1", toolName: "searchKnowledge" }], toolResults: [{ toolCallId: "call_1", toolName: "searchKnowledge", input: {}, output: { outcome: "none", matches: [] } }] }] };
+      let index = 0;
+      const replies = [knowledge, structured({ answer: "The clinic doesn't list insurers." })];
+      const { socket } = setup({ generate: async () => replies[index++]! });
+      delegate(socket, "item_1", "Do you do allergy testing?", 1_000);
+      await vi.waitFor(() => expect(answers(socket)).toHaveLength(1));
+      expect(answers(socket)[0]).toBe("The business's knowledge base has nothing on this question.");
+      delegate(socket, "item_2", "Do you take Blue Cross?", 5_000);
+      await vi.waitFor(() => expect(answers(socket)).toHaveLength(2));
+      expect(answers(socket)[1]).toBe(`The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`);
+    });
+
+    // Every answer after an offer is checked for a repeat, so a question that
+    // collects the message the caller accepted could have been dropped.
+    it("asks for every detail of a message the caller accepted, then counts it once saved", async () => {
+      const saved = { text: "", output: undefined, steps: [{ toolCalls: [{ toolCallId: "c1", toolName: "takeMessage" }], toolResults: [{ toolCallId: "c1", toolName: "takeMessage", input: { message: "Asks whether the clinic does allergy testing" }, output: { ok: true } }] }] };
+      const spoken = await run([
+        structured({ answer: "The clinic doesn't list allergy testing." }),
+        structured({ answer: "", nextStep: "What name and email should the team use to reply?", callerAskedForTeam: true, callerLeavingMessage: true }),
+        structured({ answer: "Thanks.", nextStep: "Could you spell the email for me?", callerLeavingMessage: true }),
+        structured({ answer: "", nextStep: "What would you like the message to say?", nextStepOffersMessage: false, callerLeavingMessage: true }),
+        saved,
+        structured({ answer: "The clinic doesn't list insurers." }),
+      ]);
+      expect(spoken).toEqual([
+        "The clinic doesn't list allergy testing. Would you like me to take a message for the team?",
+        "What name and email should the team use to reply?",
+        "Thanks. Could you spell the email for me?",
+        "What would you like the message to say?",
+        `The message is saved for the team: "Asks whether the clinic does allergy testing". The team will follow up. ${MESSAGE_ALREADY_OFFERED}`,
+        `The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`,
+      ]);
+    });
+
+    describe("counts as the one offer", () => {
+      // A direct tool answer, as the agent returns it when the loop stops on that tool.
+      const toolAnswer = (toolName: string, output: Record<string, unknown>, input: Record<string, unknown> = {}) => ({ text: "", output: undefined, steps: [{ toolCalls: [{ toolCallId: "c1", toolName }], toolResults: [{ toolCallId: "c1", toolName, input, output }] }] });
+      const offerAgain = structured({ answer: "The clinic doesn't list insurers." });
+      const dropped = `The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`;
+
+      it("a message takeMessage saved", async () => {
+        const spoken = await run([toolAnswer("takeMessage", { ok: true }, { message: "Call back about billing" }), offerAgain]);
+        expect(spoken).toEqual([`The message is saved for the team: "Call back about billing". The team will follow up. ${MESSAGE_ALREADY_OFFERED}`, dropped]);
+      });
+
+      it("not a message takeMessage failed to save", async () => {
+        const spoken = await run([{ text: "I couldn't save that just now.", output: "I couldn't save that just now.", steps: [{ toolCalls: [{ toolCallId: "c1", toolName: "takeMessage" }], toolResults: [{ toolCallId: "c1", toolName: "takeMessage", input: {}, output: { ok: false } }] }, { toolCalls: [], toolResults: [] }] }, offerAgain]);
+        expect(spoken[1]).toBe("The clinic doesn't list insurers. Would you like me to take a message for the team?");
+      });
+
+      // GPT-Live offers a message itself after each of these.
+      it("the offer GPT-Live makes when the opening hours aren't set", async () => {
+        const spoken = await run([toolAnswer("getBusinessHours", { configured: false }), offerAgain]);
+        expect(spoken).toEqual(["The business hasn't set its opening hours.", dropped]);
+      });
+
+      it("the offer GPT-Live makes after the question was saved as unanswered", async () => {
+        const spoken = await run([toolAnswer("saveUnansweredQuestion", { ok: true }, { question: "Do you do allergy testing?" }), offerAgain]);
+        expect(spoken).toEqual(["The business's information doesn't answer this question.", dropped]);
+      });
+
+      it("the offer GPT-Live makes when no services are listed", async () => {
+        const spoken = await run([toolAnswer("getBusinessServices", { services: [] }), offerAgain]);
+        expect(spoken).toEqual(["The business hasn't listed its services.", dropped]);
+      });
+
+      it("not an answer GPT-Live can give as it is", async () => {
+        const spoken = await run([toolAnswer("getBusinessHours", { configured: true, timezone: "America/Toronto", now: "Friday 10:00", openNow: true, weekly: ["Friday: 9:00 to 17:00"] }), offerAgain]);
+        expect(spoken[1]).toBe("The clinic doesn't list insurers. Would you like me to take a message for the team?");
+      });
+
+      it("the offer GPT-Live makes after a failed request", async () => {
+        vi.spyOn(console, "error").mockImplementation(() => undefined);
+        const spoken = await run([new Error("The model call failed."), offerAgain]);
+        expect(spoken).toEqual(["The backend couldn't complete this request.", dropped]);
+      });
+
+      it("the offer GPT-Live makes after a failed transfer", async () => {
+        fakeTimers();
+        vi.spyOn(console, "error").mockImplementation(() => undefined);
+        const { socket, controller, transfers } = setup({ refer: vi.fn().mockRejectedValue(new Error("Transfer not allowed")), generate: async () => offerAgain });
+        controller.transferAfterAnnouncement("tel:+14165550199");
+        await vi.advanceTimersByTimeAsync(4_400);
+        expect(transfers).toEqual(["referring", "failed"]);
+        delegate(socket, "item_1", "Do you take Blue Cross?", 6_000);
+        await vi.advanceTimersByTimeAsync(1_000);
+        expect(answers(socket)).toEqual([dropped]);
+      });
+    });
+
+    // The model wrote something the SDK couldn't read as the structured answer.
+    describe("a reply that isn't the structured answer", () => {
+      const unreadable = (text: string) => new NoObjectGeneratedError({ message: "No object generated: could not parse the response.", text, response: { id: "r1", timestamp: new Date(0), modelId: "test" }, usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 } as never, finishReason: "stop" });
+
+      it("is spoken when it's plain sentences, with the note once a message was offered", async () => {
+        vi.spyOn(console, "warn").mockImplementation(() => undefined);
+        const spoken = await run([structured({}), unreadable("We're open until 5 on Friday.")]);
+        expect(spoken[1]).toBe(`We're open until 5 on Friday. ${MESSAGE_ALREADY_OFFERED}`);
+      });
+
+      it("is read as the answer when it's the answer's JSON in a code fence, and keeps the guard", async () => {
+        vi.spyOn(console, "warn").mockImplementation(() => undefined);
+        const spoken = await run([structured({}), unreadable(`\`\`\`json\n${JSON.stringify(fields({ answer: "The clinic doesn't list insurers." }))}\n\`\`\``)]);
+        expect(spoken[1]).toBe(`The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`);
+      });
+
+      it("answers with the failure when it's broken JSON", async () => {
+        vi.spyOn(console, "error").mockImplementation(() => undefined);
+        const spoken = await run([unreadable('{"answer": "The clinic')]);
+        expect(spoken).toEqual(["The backend couldn't complete this request."]);
+      });
+    });
+
+    // GPT-Live keeps a superseded result as background and doesn't say it.
+    describe("a superseded request", () => {
+      async function supersede(first: { text: string; output: unknown; steps: unknown[] }) {
+        let finishFirst!: () => void;
+        const firstDone = new Promise<void>((resolve) => { finishFirst = resolve; });
+        let calls = 0;
+        const { socket, delegations } = setup({ generate: async () => { calls += 1; if (calls === 1) { await firstDone; return first; } return structured({ answer: "The clinic doesn't list insurers." }); } });
+        delegate(socket, "item_1", "Do you do allergy testing?", 1_000);
+        await vi.waitFor(() => expect(calls).toBe(1));
+        delegate(socket, "item_2", "Actually, do you take Blue Cross?", 3_000);
+        finishFirst();
+        await vi.waitFor(() => expect(delegations).toHaveLength(2));
+        expect(delegations.map((timing) => timing.superseded)).toEqual([true, false]);
+        return answers(socket);
+      }
+
+      it("makes no offer the caller heard, so the next answer can make one", async () => {
+        expect(await supersede(structured({}))).toEqual(["The clinic doesn't list insurers. Would you like me to take a message for the team?"]);
+      });
+
+      it("still counts a message it saved", async () => {
+        const saved = { text: "", output: undefined, steps: [{ toolCalls: [{ toolCallId: "c1", toolName: "takeMessage" }], toolResults: [{ toolCallId: "c1", toolName: "takeMessage", input: {}, output: { ok: true } }] }] };
+        expect(await supersede(saved)).toEqual([`The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`]);
+      });
+    });
+
+    // A blank answer fell back to the reply's raw text, the JSON, and GPT-Live read it out unguarded.
+    it("speaks the next step of a blank answer, and still drops a repeated offer", async () => {
+      const spoken = await run([structured({ answer: "" }), structured({ answer: " ", nextStep: "Can I pass this on to the team?" })]);
+      expect(spoken[0]).toBe("Would you like me to take a message for the team?");
+      expect(spoken[1]).toBe(`The backend couldn't complete this request. ${MESSAGE_ALREADY_OFFERED}`);
+    });
+
+    it("speaks the next step of a blank answer when the caller asks to leave a message", async () => {
+      const spoken = await run([structured({}), structured({ answer: "", nextStep: "What would you like the team to know?", callerDeclinedMessage: true, callerAskedForTeam: true })]);
+      expect(spoken[1]).toBe("What would you like the team to know?");
+    });
+
+    it("never hands GPT-Live the JSON of an answer with nothing to say", async () => {
+      const { socket, delegations } = setup({ generate: async () => structured({ answer: "", nextStep: "" }) });
+      delegate(socket, "item_1", "Hello?", 1_000);
+      await vi.waitFor(() => expect(delegations).toHaveLength(1));
+      expect(delegations[0]).toMatchObject({ failed: true, answer: "The backend couldn't complete this request." });
+    });
+
+    it("reads the answer from the JSON text when the SDK has no output, and keeps the guard", async () => {
+      const spoken = await run([structured({}), withoutOutput(structured({ answer: "The clinic doesn't list insurers.", callerDeclinedMessage: true }))]);
+      expect(spoken[1]).toBe(`The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`);
+    });
+
+    it("answers with the failure, not the text, when the SDK has no output and the text is JSON of something else", async () => {
+      const { socket, delegations } = setup({ generate: async () => withoutOutput({ text: '{"answer": "We\'re open until 5."}', steps: [{ toolCalls: [], toolResults: [] }] }) });
+      delegate(socket, "item_1", "Are you open today?", 1_000);
+      await vi.waitFor(() => expect(delegations).toHaveLength(1));
+      expect(delegations[0]).toMatchObject({ failed: true, answer: "The backend couldn't complete this request." });
+    });
   });
 
   it("keeps an answer inside the 500-token append limit in any script", async () => {
