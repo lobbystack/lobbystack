@@ -8191,8 +8191,8 @@ packages:
     resolution: {integrity: sha512-ujeqbceABgwMZxEJnk2HDY2DlnUZ+9oEcb1KzTVfYHio0UE6dG71n60d8D2I4qNvleWrrXpmjpt7vZeF1LnMZQ==}
     engines: {node: '>=6'}
 
-  tar@7.5.21:
-    resolution: {integrity: sha512-XdhtCvlMywwxpCW8YEq3lOXBJpUPTR2OHHcwLPO3HwsJqOHa2Ok/oJ7ruGzp+JrKoRPVCzJwAdEjqLW/vNRPHA==}
+  tar@7.5.24:
+    resolution: {integrity: sha512-to/OxuCk5DeVONcjjODT7aeoRq5NIPPlfPc0tNML+wLlnf6u5BcJz97Uukv3pT3jzorkFhUevylkAiBr+ZmV2w==}
     engines: {node: '>=18'}
 
   terser@5.51.2:
@@ -10407,7 +10407,7 @@ snapshots:
       js-yaml: 4.3.2
       react: 19.2.3
       socket.io: 4.8.0(supports-color@10.2.2)
-      tar: 7.5.21
+      tar: 7.5.24
       yargs: 17.7.1
     optionalDependencies:
       '@mintlify/package-builder': 0.0.122
@@ -17324,7 +17324,7 @@ snapshots:
       readable-stream: 3.6.2
     optional: true
 
-  tar@7.5.21:
+  tar@7.5.24:
     dependencies:
       '@isaacs/fs-minipass': 4.0.1
       chownr: 3.0.0
