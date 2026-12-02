@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import type { PoolClient } from "pg";
 
 import { createDatabaseClient, type DatabaseRole } from "./client";
-import { SCHEMA_MIGRATIONS } from "./migrations/raw-migrations";
+import { RAW_MIGRATIONS, SCHEMA_MIGRATIONS } from "./migrations/raw-migrations";
 import { createSchemaReadiness } from "./schemaReadiness";
 
 // Explicit opt-in only; never fall back to DATABASE_URL or load an env file.
@@ -78,6 +78,26 @@ describe.skipIf(!testUrl)("schema readiness against PostgreSQL", () => {
     await migrator!.pool.query("insert into public.__lobbystack_migrations (name, checksum) values ($1, 'test')", [name]);
     try {
       await withRole("lobbystack_app", async (session) => {
+        expect(await readinessFor(session).check()).toEqual({ state: "current" });
+      });
+    } finally {
+      await migrator!.pool.query("delete from public.__lobbystack_migrations where name = $1", [name]);
+    }
+  });
+
+  it("counts a lower-numbered migration that lands after a higher one is applied", async () => {
+    // Another branch's migration numbered below 0233 merges after 0233 has
+    // been applied. The image that ships it waits until migrate records it,
+    // and the image without it stays ready once it's recorded.
+    const name = `0232_other_branch_${process.pid}.sql`;
+    const withOtherBranch = [...RAW_MIGRATIONS, name].sort();
+    expect(withOtherBranch.indexOf(name)).toBeLessThan(withOtherBranch.indexOf("0233_schema_readiness.sql"));
+    try {
+      await withRole("lobbystack_worker", async (session) => {
+        const next = createSchemaReadiness({ pool: session }, { recheckMs: 0, expected: withOtherBranch });
+        expect(await next.check()).toEqual({ state: "behind", missingMigrations: 1 });
+        await migrator!.pool.query("insert into public.__lobbystack_migrations (name, checksum) values ($1, 'test')", [name]);
+        expect(await next.check()).toEqual({ state: "current" });
         expect(await readinessFor(session).check()).toEqual({ state: "current" });
       });
     } finally {
