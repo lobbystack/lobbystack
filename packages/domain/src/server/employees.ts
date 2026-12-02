@@ -7,7 +7,7 @@ import type { HoursWindow } from "@lobbystack/shared";
 import { requireBusinessAdmin, requireBusinessMembership } from "../authz";
 import { MAX_CLOSURE_REASON_LENGTH, MAX_CLOSURES, normalizeClosures, normalizeHoursWindows } from "../hours";
 import type { DomainContext } from "./context";
-import { assertTransferNumberAllowed, trialTransferNumberInTransaction } from "./numberTrials";
+import { assertTransferNumberAllowed, transferNumberRefusalInTransaction } from "./numberTrials";
 import { MAX_TIME_OFF_NOTE_LENGTH } from "./timeOff";
 
 // Employees are the staff members a business lists by name. Deleted ones stay as inactive staff for their past appointments.
@@ -284,8 +284,8 @@ export async function listBookableEmployees(tx: DatabaseTransaction, businessId:
 /**
  * Matches a name the caller gave to one employee: an exact match, else a
  * single partial match, with the active services they do and their time off
- * that hasn't ended. During a free number trial, calls transfer only to the
- * mobile its claimer verified, so an employee's own number comes back null then.
+ * that hasn't ended. The employee's number comes back null when the transfer
+ * rules refuse it, such as during a free number trial.
  */
 export async function resolveEmployee(context: DomainContext, input: { businessId: string; name: string }) {
   const wanted = input.name.trim().toLowerCase();
@@ -295,16 +295,16 @@ export async function resolveEmployee(context: DomainContext, input: { businessI
     const matches = exact.length || !wanted ? exact : rows.filter((row) => row.name.toLowerCase().includes(wanted));
     if (matches.length !== 1) return { ok: false as const, employees: rows.map((row) => row.name) };
     const match = matches[0]!;
-    const [assigned, timezone, trialPhone] = await inOrder([
+    const [assigned, timezone, refusal] = await inOrder([
       () => tx.select({ name: services.name }).from(staffServiceAssignments)
         .innerJoin(services, eq(services.id, staffServiceAssignments.serviceId))
         .where(and(eq(staffServiceAssignments.businessId, input.businessId), eq(staffServiceAssignments.staffId, match.staffId), eq(services.active, true), isNull(services.deletedAt)))
         .orderBy(asc(services.name)),
       () => businessTimezone(tx, input.businessId),
-      () => trialTransferNumberInTransaction(tx, { businessId: input.businessId }),
+      async () => match.phone ? await transferNumberRefusalInTransaction(tx, { businessId: input.businessId, phone: match.phone }) : null,
     ]);
     const { timeOff } = (await loadStaffSchedules(tx, { businessId: input.businessId, staffIds: [match.staffId], timezone })).get(match.staffId)!;
-    const phone = trialPhone && match.phone !== trialPhone ? null : match.phone;
+    const phone = refusal ? null : match.phone;
     return { ok: true as const, staffId: match.staffId, name: match.name, phone, services: assigned.map((service) => service.name), timeOff };
   });
 }

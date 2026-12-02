@@ -27,6 +27,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import OpenAI from "openai";
 
 import { createWorkerDomainContext } from "./domainContext";
+import { workerSmsCodeCounter } from "./smsCodeCounter";
 import { createFailureReporter } from "./failureReporting";
 import { handleJob, type WorkerDependencies } from "./handlers";
 import { applySchemaStatus, startHealthServer, type ExtraRouteHandler, type WorkerHealthState } from "./health";
@@ -167,7 +168,7 @@ async function main(): Promise<void> {
     await configureSchedulers(queues, businessRows, appliedSchedulers);
   };
   const embeddings = createEmbeddingProvider();
-  const domain = createWorkerDomainContext({ db: database.db, snapshotCache: getWorkerSnapshotCache(), brandChanges: brandChangePublisher, ...(embeddings ? { embeddings } : {}) });
+  const domain = createWorkerDomainContext({ db: database.db, snapshotCache: getWorkerSnapshotCache(), brandChanges: brandChangePublisher, smsCodeCounter: workerSmsCodeCounter, ...(embeddings ? { embeddings } : {}) });
   const liveCalls = createLiveCallHandler({ domain, attachLock: realtime });
   routes = liveCalls.handle;
   const email = createEmailProvider();

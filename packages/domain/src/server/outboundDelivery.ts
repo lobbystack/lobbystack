@@ -130,12 +130,17 @@ export async function deliverOutbound(context: DomainContext, providers: Outboun
     if (permanentCode) {
       // The carrier rejects this destination on every attempt, so don't retry.
       await lease.close("failed", `${carrierName(sms?.carrier)} error ${permanentCode}.`);
+      if (outgoing.channel === "sms") await recordSmsDelivery(context, { delivery, entityId: lease.id, carrier: sms?.carrier, providerStatus: "rejected" });
       return skipped;
     }
     if (execution.isFinalAttempt === false) await lease.release();
-    else await lease.close("failed", "Provider delivery failed.");
+    else {
+      await lease.close("failed", "Provider delivery failed.");
+      if (outgoing.channel === "sms") await recordSmsDelivery(context, { delivery, entityId: lease.id, carrier: sms?.carrier, providerStatus: "rejected" });
+    }
     throw error;
   }
+  if (outgoing.channel === "sms") await recordSmsDelivery(context, { delivery, entityId: lease.id, carrier: sms?.carrier, providerStatus: "accepted" });
   for (let attempt = 1; ; attempt += 1) {
     try {
       await lease.markSent(providerMessageId, sms?.carrier ?? "twilio");
@@ -153,6 +158,23 @@ export async function deliverOutbound(context: DomainContext, providers: Outboun
   }
   await optIn?.bill();
   return { status: "completed", entityId: lease.id };
+}
+
+/**
+ * Records a text the carrier took, as sms.delivery_accepted, or one it
+ * refused, as sms.delivery_failed. Every text goes out here, codes included,
+ * so these count SMS volume by kind. A carrier's later report that a text
+ * failed records sms.delivery_failed too. Never fails the delivery.
+ */
+async function recordSmsDelivery(context: DomainContext, input: { delivery: OutboundDelivery; entityId: string; carrier: CarrierId | undefined; providerStatus: "accepted" | "rejected" }): Promise<void> {
+  const { businessId } = input.delivery;
+  await recordProductEventBestEffort(context, {
+    name: input.providerStatus === "accepted" ? "sms.delivery_accepted" : "sms.delivery_failed",
+    businessId,
+    distinctId: getPostHogDistinctIdForBusinessSystem(businessId),
+    actorType: "worker",
+    properties: { messageId: input.entityId, channel: "sms", provider: input.carrier ?? "twilio", providerStatus: input.providerStatus, deliveryContext: input.delivery.kind },
+  });
 }
 
 type SendText = (body: string, statusCallback?: string) => Promise<string>;

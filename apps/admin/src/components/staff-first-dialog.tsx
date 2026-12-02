@@ -37,6 +37,8 @@ const saveErrors: Record<string, string> = {
   staff_first_carrier_unsupported: "agent:staffFirst.unavailable.carrier",
   staff_first_not_configured: "agent:staffFirst.unavailable.setup",
   transfer_country_unsupported: "agent:fields.transferNumber.errors.countryUnsupported",
+  transfer_number_type_unsupported: "agent:fields.transferNumber.errors.numberTypeUnsupported",
+  trial_transfer_us_canada_only: "agent:fields.transferNumber.errors.trialUsCanadaOnly",
   transfer_number_invalid: "agent:fields.transferNumber.errors.invalid",
   trial_transfer_locked: "agent:staffFirst.errors.trialLocked",
 };

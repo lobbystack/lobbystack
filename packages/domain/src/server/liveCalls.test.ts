@@ -8,14 +8,14 @@ const mocks = vi.hoisted(() => ({
   upsertTranscript: vi.fn(),
   reserveOutboundCallAttempt: vi.fn(),
   releaseCallTexts: vi.fn(),
-  trialTransferNumber: vi.fn(),
+  transferNumberRefusal: vi.fn(),
 }));
 
 vi.mock("./voice", () => ({ completeCall: mocks.completeCall, setTransferState: mocks.setTransferState, startCall: mocks.startCall, upsertTranscript: mocks.upsertTranscript }));
 vi.mock("./billing", () => ({ reserveOutboundCallAttempt: mocks.reserveOutboundCallAttempt }));
 vi.mock("./demos", () => ({ recordProspectDemoCallOutcome: vi.fn() }));
 vi.mock("./notifications", () => ({ releaseCallTexts: mocks.releaseCallTexts }));
-vi.mock("./numberTrials", () => ({ trialTransferNumber: mocks.trialTransferNumber }));
+vi.mock("./numberTrials", () => ({ transferNumberRefusal: mocks.transferNumberRefusal }));
 
 import { finishLiveCall, LIVE_CALL_PROVIDER, liveCallRecordingJob, orphanedLiveCallSeconds, prepareLiveCallTransfer, recordLiveCallTransferResult, saveLiveCallTurn, startLivePhoneCall } from "./liveCalls";
 
@@ -145,21 +145,17 @@ describe("prepareLiveCallTransfer", () => {
     expect(mocks.setTransferState).toHaveBeenLastCalledWith(context, expect.objectContaining({ transferState: "released" }));
   });
 
-  it("during a free number trial, dials only the owner's verified phone, so never an employee's number", async () => {
+  it("refuses a number the transfer rules refuse before it uses an attempt", async () => {
     mocks.reserveOutboundCallAttempt.mockResolvedValue({ allowed: true });
-    mocks.trialTransferNumber.mockResolvedValue("+14165550100");
+    mocks.transferNumberRefusal.mockResolvedValueOnce("trial_transfer_locked");
     await expect(prepareLiveCallTransfer(context, transfer)).resolves.toBe(false);
-    expect(mocks.trialTransferNumber).toHaveBeenCalledWith(context, transfer);
-    // Refused before an attempt is used or the transfer state changes.
+    expect(mocks.transferNumberRefusal).toHaveBeenCalledWith(context, { businessId: "biz_1", phone: transfer.destination });
     expect(mocks.reserveOutboundCallAttempt).not.toHaveBeenCalled();
     expect(mocks.setTransferState).not.toHaveBeenCalled();
-    await expect(prepareLiveCallTransfer(context, { ...call, destination: "+14165550100" })).resolves.toBe(true);
-  });
-
-  it("never dials a number saved before the country rule in a country Twilio can't call", async () => {
-    await expect(prepareLiveCallTransfer(context, { ...call, destination: "+18765550100" })).resolves.toBe(false);
+    mocks.transferNumberRefusal.mockResolvedValueOnce("transfer_number_type_unsupported");
+    await expect(prepareLiveCallTransfer(context, { ...call, destination: "+449098790000" })).resolves.toBe(false);
     expect(mocks.reserveOutboundCallAttempt).not.toHaveBeenCalled();
-    expect(mocks.setTransferState).not.toHaveBeenCalled();
+    await expect(prepareLiveCallTransfer(context, transfer)).resolves.toBe(true);
   });
 });
 

@@ -1,6 +1,8 @@
 import type { RuntimeLocale } from "@lobbystack/shared";
 import twilio from "twilio";
 
+import { FORWARDED_CALL_LIMIT_SECONDS } from "../telephony/transferPhone";
+
 // The TwiML behind staff answers first. See docs/specs/staff-answers-first.md.
 
 type Response = InstanceType<typeof twilio.twiml.VoiceResponse>;
@@ -44,8 +46,8 @@ const PRESS_SECONDS = 6;
 const DIAL_TIMEOUT_BUFFER_SECONDS = 5;
 const DIAL_TIMEOUT_MIN_SECONDS = 5;
 
-/** The longest a staff-answered call runs. Twilio's default is four hours, and these calls use no plan minutes. */
-export const STAFF_CALL_LIMIT_SECONDS = 30 * 60;
+/** The longest a staff-answered call runs: the limit on every call Twilio bridges without the agent. */
+export const STAFF_CALL_LIMIT_SECONDS = FORWARDED_CALL_LIMIT_SECONDS;
 
 function respond(build: (response: Response) => void): string {
   const response = new twilio.twiml.VoiceResponse();
@@ -71,8 +73,9 @@ export function emptyTwiml(): string {
   return respond(() => undefined);
 }
 
+/** Forwards a call the agent won't take. Twilio's default limit is four hours, and the call uses no plan minutes. */
 export function forwardTwiml(to: string): string {
-  return respond((response) => { response.dial(to); });
+  return respond((response) => { response.dial({ timeLimit: FORWARDED_CALL_LIMIT_SECONDS }, to); });
 }
 
 /** The optional message, then the staff phone. The caller hears ringing, and the staff leg answers `promptUrl` before it bridges. */
@@ -121,7 +124,7 @@ export function staffPressTwiml(digits: string | undefined): string {
 
 /** Dials the target the agent chose. Twilio sends it as a phone number or a SIP or tel URI. */
 export function referTwiml(target: string): string {
-  return respond((response) => { response.dial({ answerOnBridge: true }, target); });
+  return respond((response) => { response.dial({ answerOnBridge: true, timeLimit: FORWARDED_CALL_LIMIT_SECONDS }, target); });
 }
 
 /** Whether the call is over for the caller: Twilio runs no more TwiML, so a webhook has nothing to answer with. */

@@ -5,14 +5,14 @@ import { and, eq, gt, inArray, like, ne, sql } from "drizzle-orm";
 import { agents, billingUsageEvents, calls, contacts, defaultAgentIdOf, defaultAgentOf, enqueueOutbox, numberTrials, phoneNumbers, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 import { sipAddress } from "@lobbystack/providers/telephony/config";
 import { CARRIERS_WITH_STAFF_FIRST, type CarrierId } from "@lobbystack/providers/telephony/types";
-import { includesStaffFirst, isTransferPhone, shouldRingStaffFirst, type RuntimeLocale, type StaffFirstMode } from "@lobbystack/shared";
+import { includesStaffFirst, shouldRingStaffFirst, type RuntimeLocale, type StaffFirstMode } from "@lobbystack/shared";
 
 import { reserveOutboundCallAttempt } from "./billing";
 import { STAFF_ANSWERED_DISPOSITION } from "./callOutcome";
 import type { DomainContext } from "./context";
 import { loadEntitlement } from "./entitlement";
 import { recordFirstStaffAnsweredCallInTransaction } from "./firstRealConversation";
-import { assertTransferNumberAllowed, enqueueNumberRouting, numberAgentIdInTransaction, trialTransferNumberInTransaction } from "./numberTrials";
+import { assertTransferNumberAllowed, enqueueNumberRouting, numberAgentIdInTransaction, transferNumberRefusal } from "./numberTrials";
 import { emitWebhookEventInTransaction } from "./publicApi/webhooks";
 import { getBusinessSnapshotForAgent, getCachedBusinessSnapshot } from "./snapshotCache";
 import { findOrCreateCallContactInTransaction } from "./voice";
@@ -118,10 +118,10 @@ export type StaffFirstDecision =
  * the agent answers.
  */
 export async function decideStaffFirstCall(context: DomainContext, input: { businessId: string; e164: string; providerCallId: string; from?: string | undefined; forwardedFrom?: string | undefined; now?: Date }): Promise<StaffFirstDecision> {
-  const { ended, blocked, included, trialPhone, agentId } = await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
+  const { ended, blocked, included, agentId } = await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
     const trial = (await tx.select({ id: numberTrials.id }).from(numberTrials).where(and(eq(numberTrials.businessId, input.businessId), eq(numberTrials.status, "ended"))).limit(1))[0];
     const caller = input.from ? (await tx.select({ blockedAt: contacts.operatorBlockedAt }).from(contacts).where(and(eq(contacts.businessId, input.businessId), eq(contacts.phone, input.from))).limit(1))[0] : undefined;
-    return { ended: Boolean(trial), blocked: Boolean(caller?.blockedAt), included: includesStaffFirst(await loadEntitlement(tx, input.businessId)), trialPhone: await trialTransferNumberInTransaction(tx, input), agentId: await numberAgentIdInTransaction(tx, input) };
+    return { ended: Boolean(trial), blocked: Boolean(caller?.blockedAt), included: includesStaffFirst(await loadEntitlement(tx, input.businessId)), agentId: await numberAgentIdInTransaction(tx, input) };
   });
   if (ended || blocked) return { action: "reject" };
   const snapshot = await getBusinessSnapshotForAgent(context, { businessId: input.businessId, agentId });
@@ -130,8 +130,8 @@ export async function decideStaffFirstCall(context: DomainContext, input: { busi
   if (!snapshot || !policy || !included || !shouldRingStaffFirst(snapshot, input.now)) return { action: "agent", locale };
   // A staff line that forwards here, or the dialled number itself, would loop. Some carriers put the forwarding line in From.
   if (policy.number === input.e164 || policy.number === input.forwardedFrom || policy.number === input.from) return { action: "agent", locale };
-  // The last check before a number is dialed, as on a transfer: a trial can start after the staff phone was saved.
-  if (!isTransferPhone(policy.number) || (trialPhone && policy.number !== trialPhone)) return { action: "agent", locale };
+  // The last check before a number is dialed, as on a transfer: a trial or a rule can start after the staff phone was saved.
+  if (await transferNumberRefusal(context, { businessId: input.businessId, phone: policy.number })) return { action: "agent", locale };
   const now = input.now ?? new Date();
   if (await bridgedCapReached(context, { businessId: input.businessId, now })) return { action: "agent", locale };
   const caller = input.from ? callerKey(input.businessId, input.from) : undefined;
