@@ -58,4 +58,4 @@ The sync changes a business's plan as follows:
 It leaves two kinds of account alone, and lists them as `skipped`:
 
 - A managed plan, which the operator set
-- A plan kept by hand: an account whose `plan_kept_by_hand` is true. Polar's webhooks leave it alone too. Only the system actor can set the flag. Migration 0232 set it for LobbyStack's own business on its cloud, the one the production marketing site's demo call reaches. On any other deployment, it set nothing
+- A plan kept by hand: an account whose `plan_kept_by_hand` is true. Polar's webhooks leave it alone too. Only the system actor can set the flag. Migration 0234 set it for LobbyStack's own business on its cloud, the one the production marketing site's demo call reaches. On any other deployment, it set nothing
