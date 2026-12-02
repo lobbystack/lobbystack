@@ -65,7 +65,7 @@ export function pagesInLanguage<T extends CandidatePage>(pages: T[], locale?: st
 }
 
 /**
- * Orders pages by kind (pricing and products, then home, about and contact,
+ * Orders pages by kind (pricing, then products, then home, about and contact,
  * then docs and help, then the rest, then blog posts, then API reference and
  * changelogs), shallower paths first within a kind.
  */

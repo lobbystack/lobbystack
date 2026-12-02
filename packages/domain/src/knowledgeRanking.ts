@@ -168,10 +168,11 @@ export type KnowledgePassage = {
   supportingChunkIds?: string[];
 };
 
-// How much a website page's kind weighs in search. A business's pricing and product
-// pages, then its home, about and contact pages, rank above its blog posts, and
-// API reference and changelog pages last.
-const PAGE_KIND_WEIGHTS: Record<WebsitePageKind, number> = { product: 1.5, general: 1.3, docs: 1.1, other: 1, blog: 0.8, reference: 0.6 };
+// How much a website page's kind weighs in search. A business's pricing page
+// comes first, then its product, service and solution pages, which often
+// repeat a short price FAQ, then its home, about and contact pages, its blog
+// posts, and API reference and changelog pages last.
+const PAGE_KIND_WEIGHTS: Record<WebsitePageKind, number> = { pricing: 2, product: 1.5, general: 1.3, docs: 1.1, other: 1, blog: 0.8, reference: 0.6 };
 
 /** A passage's search weight: its website page's kind, or 1 for a file. */
 export function knowledgePassageWeight(passage: Pick<KnowledgePassage, "sourceUrl">): number {

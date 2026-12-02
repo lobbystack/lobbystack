@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countKnowledgeTokens, EMBEDDING_INPUT_MAX_BYTES, knowledgeLookupResult, matchKnowledgeEntries, EMBEDDING_INPUT_TOKEN_BUDGET, fuseKnowledgeRanks, knowledgeLexicalQueries, knowledgeQueryTerms, splitToByteBudget, splitToTokenBudget, withinKnowledgeBudget, type KnowledgePassage } from "./knowledgeRanking";
+import { countKnowledgeTokens, EMBEDDING_INPUT_MAX_BYTES, knowledgeLookupResult, matchKnowledgeEntries, EMBEDDING_INPUT_TOKEN_BUDGET, fuseKnowledgeRanks, knowledgeLexicalQueries, knowledgePassageWeight, knowledgeQueryTerms, splitToByteBudget, splitToTokenBudget, withinKnowledgeBudget, type KnowledgePassage } from "./knowledgeRanking";
 
 const passage = (id: string): KnowledgePassage => ({ chunkId: id, documentId: "document", title: "Management", content: "MNGT 10407", sourceUrl: "https://example.com/courses", sourceRevision: 2, sequence: 0 });
 
@@ -23,6 +23,22 @@ describe("knowledge ranking", () => {
     const pricing = page("pricing", "https://example.com/pricing");
     const fused = fuseKnowledgeRanks([[...blogs, pricing], [...blogs.slice(0, 4), pricing]]);
     expect(fused[0]?.chunkId).toBe("pricing");
+  });
+  it("ranks the pricing page above solution pages whose price FAQ matched the question better", () => {
+    const page = (id: string, url: string): KnowledgePassage => ({ ...passage(id), documentId: url, sourceUrl: url });
+    const solutions = ["dental-clinics", "law-firms", "plumbers"].map(slug => page(slug, `https://example.com/solutions/${slug}`));
+    const pricing = page("pricing", "https://example.com/fr/tarifs");
+    const fused = fuseKnowledgeRanks([[...solutions, pricing], [...solutions, pricing]]);
+    expect(fused.map(p => p.chunkId)).toEqual(["pricing", "dental-clinics", "law-firms", "plumbers"]);
+  });
+  it("weighs pricing pages above other product pages, in any language", () => {
+    const weight = (url: string | null) => knowledgePassageWeight({ sourceUrl: url });
+    for (const url of ["https://example.com/pricing", "https://example.com/fr/tarifs", "https://example.com/es/precios", "https://example.com/sr/cene"]) {
+      expect(weight(url)).toBeGreaterThan(weight("https://example.com/solutions/dental-clinics"));
+      expect(weight(url)).toBeGreaterThan(weight("https://example.com/features/inbox"));
+    }
+    expect(weight("https://example.com/solutions/dental-clinics")).toBeGreaterThan(weight("https://example.com/about"));
+    expect(weight("https://example.com/blog/pricing-compared")).toBeLessThan(weight(null));
   });
   it("ranks a guide above API reference and changelog pages that matched the question better", () => {
     const page = (id: string, url: string): KnowledgePassage => ({ ...passage(id), documentId: url, sourceUrl: url });
