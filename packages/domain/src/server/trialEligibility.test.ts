@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { hostTrialCountryRefusal, isDisposableTrialEmail, isRestrictedNumberIpCountry, isTrustedTrialIpCountry, trialCountryMatches, trialNeedsPhoneVerification, trialNumberCountryForIp, trustedTrialIpCountry } from "./trialEligibility";
+import { browserNumberCountry, hostTrialCountryRefusal, isDisposableTrialEmail, isRestrictedNumberIpCountry, isTrustedTrialIpCountry, trialCountryMatches, trialNeedsPhoneVerification, trialNumberCountryForIp, trialSignalsDisagree, trustedTrialIpCountry } from "./trialEligibility";
 
 describe("a trial's disposable email check", () => {
   it("refuses the listed domains and their subdomains, whatever the case", () => {
@@ -45,6 +45,24 @@ describe("whether a trial needs a text", () => {
 
   it("needs a text when the network already started a trial this month", () => {
     expect(trialNeedsPhoneVerification({ ...knownNetwork, networkTrialStarted: true })).toBe(true);
+  });
+
+  it("needs a text when the browser's time zone puts the person in another country than the network", () => {
+    // A US network from a browser in Dhaka, as a VPN that moves between US cities on each reload shows.
+    expect(trialNeedsPhoneVerification({ ...knownNetwork, ipCountry: "US", browserTimezone: "Asia/Dhaka" })).toBe(true);
+    expect(trialNeedsPhoneVerification({ ...knownNetwork, ipCountry: "CA", browserTimezone: "America/New_York" })).toBe(true);
+    expect(trialNeedsPhoneVerification({ ...knownNetwork, ipCountry: "CA", browserTimezone: "America/Vancouver" })).toBe(false);
+    // A US territory's network is a US one, and so is its zone.
+    expect(trialNeedsPhoneVerification({ ...knownNetwork, ipCountry: "GU", browserTimezone: "Pacific/Guam" })).toBe(false);
+    expect(trialNeedsPhoneVerification({ ...knownNetwork, ipCountry: "US", browserTimezone: "America/St_Thomas" })).toBe(false);
+  });
+
+  it("goes by the network alone without a zone that names a country", () => {
+    for (const browserTimezone of [undefined, null, "", "Etc/UTC", "Mars/Olympus"]) {
+      expect(trialNeedsPhoneVerification({ ...knownNetwork, browserTimezone }), String(browserTimezone)).toBe(false);
+      expect(trialSignalsDisagree({ ipCountry: "CA", browserTimezone })).toBe(false);
+    }
+    expect(trialSignalsDisagree({ ipCountry: null, browserTimezone: "Asia/Dhaka" })).toBe(false);
   });
 
   it("reads Cloudflare's sentinel countries as unknown", () => {
@@ -124,5 +142,20 @@ describe("the request country's refusal of a host trial", () => {
       expect(refusal(country), String(country)).toBeNull();
       expect(refusal(country, "CA"), String(country)).toBeNull();
     }
+  });
+});
+
+describe("the browser's country", () => {
+  it("is the time zone's country, or the US for a US territory", () => {
+    expect(browserNumberCountry("Asia/Dhaka")).toBe("BD");
+    expect(browserNumberCountry("Asia/Dacca")).toBe("BD");
+    expect(browserNumberCountry("America/Toronto")).toBe("CA");
+    expect(browserNumberCountry("America/Puerto_Rico")).toBe("PR");
+    expect(browserNumberCountry("Pacific/Guam")).toBe("US");
+    expect(browserNumberCountry("Europe/London")).toBe("GB");
+  });
+
+  it("is unknown without a zone that names a country", () => {
+    for (const zone of [undefined, null, "", "Etc/UTC", "UTC", "Mars/Olympus"]) expect(browserNumberCountry(zone), String(zone)).toBeNull();
   });
 });

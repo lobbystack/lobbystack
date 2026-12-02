@@ -127,9 +127,8 @@ async function completeOnboardingBySkippingOptionalInputs(page: Page): Promise<v
   await expect(page).toHaveURL("/onboarding/language");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL("/onboarding/number");
-  // This run sells no numbers, so leave the step the way an owner in a country without numbers does.
-  await page.getByRole("combobox", { name: "Country" }).fill("France");
-  await page.getByRole("option", { name: /France/ }).click();
+  // The browser is in France (test.use below), where we sell no numbers, so the step names it and offers the way on.
+  await expect(page.getByText("France", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Continue without a number" }).click();
   await expect(page).toHaveURL("/onboarding/attribution");
   await page.getByRole("button", { name: "Other", exact: true }).click();
@@ -142,6 +141,9 @@ async function completeOnboardingBySkippingOptionalInputs(page: Page): Promise<v
 async function close(context: BrowserContext): Promise<void> {
   await context.close().catch(() => undefined);
 }
+
+// Numbers come only from the country of the browser's time zone; this owner browses from France, where we sell none.
+test.use({ timezoneId: "Europe/Paris" });
 
 test.beforeAll(cleanupFixtures);
 test.afterAll(cleanupFixtures);

@@ -21,8 +21,13 @@ export function isUsCanadaOrPuertoRicoPhone(phone: string): boolean {
   return phone.startsWith("+1") && !OTHER_NANP_AREA_CODES.has(phone.slice(2, 5));
 }
 
-/** Whether calls can transfer to this E.164 number. */
-// shortcut: matches calling codes, so +44, +61 and +39 numbers in Jersey, Guernsey, the Isle of Man, Australia's island territories and Vatican City pass; parse with libphonenumber-js if shared ever depends on it.
+/**
+ * Whether this E.164 number's calling code is one calls can transfer to. It
+ * passes +44, +61 and +39 numbers in Jersey, Guernsey, the Isle of Man,
+ * Australia's island territories and Vatican City, and premium-rate numbers;
+ * the server checks with transferPhoneRefusal in @lobbystack/providers, which
+ * parses the number.
+ */
 export function isTransferPhone(phone: string): boolean {
   if (phone.startsWith("+1") && OTHER_NANP_AREA_CODES.has(phone.slice(2, 5))) return false;
   return Object.values(TRANSFER_COUNTRY_CALLING_CODES).some((code) => phone.startsWith(`+${code}`));

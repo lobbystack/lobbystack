@@ -11,8 +11,29 @@ describe("canTextNumber", () => {
     expect(canTextNumber("+18005550100", "+447700900123")).toBe(false);
   });
 
-  it("leaves local numbers to the provider", () => {
-    expect(canTextNumber("+14165550100", "+381695021111")).toBe(true);
+  it("lets a +1 local number text only the US, Canada and Puerto Rico", () => {
+    expect(canTextNumber("+14165550100", "+12125550134")).toBe(true);
+    expect(canTextNumber("+14165550100", "+18765550134")).toBe(false);
+    expect(canTextNumber("+14165550100", "+381695021111")).toBe(false);
+  });
+
+  it("lets a number outside +1 text its own country and the US and Canada", () => {
+    expect(canTextNumber("+447400123456", "+447400654321")).toBe(true);
+    expect(canTextNumber("+447400123456", "+442079460000")).toBe(true);
+    expect(canTextNumber("+447400123456", "+14165550134")).toBe(true);
+    expect(canTextNumber("+6421123456", "+6421654321")).toBe(true);
+  });
+
+  it("places a sender in a range libphonenumber doesn't know yet in its calling code's main country", () => {
+    expect(canTextNumber("+447700609891", "+447400654321")).toBe(true);
+    expect(canTextNumber("+447700609891", "+33612345678")).toBe(false);
+  });
+
+  it("refuses other countries, including ones that share the sender's calling code", () => {
+    expect(canTextNumber("+447400123456", "+33612345678")).toBe(false);
+    expect(canTextNumber("+447400123456", "+447797123456")).toBe(false);
+    expect(canTextNumber("+447400123456", "+18765550134")).toBe(false);
+    expect(canTextNumber("+6421123456", "+61412345678")).toBe(false);
   });
 
   it("can't text without a sender or a recipient", () => {

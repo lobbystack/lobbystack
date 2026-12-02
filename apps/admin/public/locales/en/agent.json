@@ -380,7 +380,9 @@
       "country": "Country",
       "errors": {
         "invalid": "Enter a phone number.",
-        "countryUnsupported": "Your agent can't transfer calls to this country yet."
+        "countryUnsupported": "Your agent can't transfer calls to this country yet.",
+        "numberTypeUnsupported": "Use a landline or mobile. Calls can't transfer to premium-rate or personal numbers.",
+        "trialUsCanadaOnly": "During the free trial, use a US or Canadian number, or a mobile you verified."
       }
     }
   },

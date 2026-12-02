@@ -54,6 +54,10 @@ describe("worker schedulers", () => {
     expect(upsertJobScheduler.mock.calls.filter((call) => call[2].data.type === "api.partnerRetention").map((call) => [call[0], call[1], call[2].data.queue, call[2].data.businessId])).toEqual([
       ["partner-api-retention", { every: 60 * 60_000 }, "maintenance", null],
     ]);
+    // The free trial marks outlive their businesses, so one hourly job prunes them all.
+    expect(upsertJobScheduler.mock.calls.filter((call) => call[2].data.type === "numberTrial.pruneMarks").map((call) => [call[0], call[1], call[2].data.queue, call[2].data.businessId])).toEqual([
+      ["number-trial-marks-retention", { every: 60 * 60_000 }, "maintenance", null],
+    ]);
     // Partners' own domains are checked by one job a minute across every partner.
     expect(upsertJobScheduler.mock.calls.filter((call) => call[2].data.type === "partnerDomain.check").map((call) => [call[0], call[1], call[2].data.queue, call[2].data.businessId])).toEqual([
       ["partner-domain-check", { every: 60_000 }, "maintenance", null],
@@ -138,7 +142,7 @@ describe("worker schedulers", () => {
     upsertJobScheduler.mockClear();
 
     await configureSchedulers(queues, [], applied);
-    expect(upsertJobScheduler.mock.calls.map((call) => call[0])).toEqual(["prospect-demo-expiry", "affiliate-payout", "calendar-retired-sweep", "partner-number-charges", "extra-number-charges", "polar-billing-sync", "partner-lifecycle", "partner-domain-check", "partner-api-retention", "live-orphan-recovery"]);
+    expect(upsertJobScheduler.mock.calls.map((call) => call[0])).toEqual(["prospect-demo-expiry", "affiliate-payout", "calendar-retired-sweep", "partner-number-charges", "extra-number-charges", "polar-billing-sync", "partner-lifecycle", "partner-domain-check", "partner-api-retention", "number-trial-marks-retention", "live-orphan-recovery"]);
   });
 
   it("does not register tenant jobs when no businesses are available", async () => {
@@ -157,6 +161,7 @@ describe("worker schedulers", () => {
       expect.objectContaining({ type: "partnerLifecycle.advance", businessId: null }),
       expect.objectContaining({ type: "partnerDomain.check", businessId: null }),
       expect.objectContaining({ type: "api.partnerRetention", businessId: null }),
+      expect.objectContaining({ type: "numberTrial.pruneMarks", businessId: null }),
     ]));
   });
 });

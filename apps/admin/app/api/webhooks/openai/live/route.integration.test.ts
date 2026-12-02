@@ -106,7 +106,7 @@ describe.skipIf(!admin)("a call to a paused partner's business", () => {
     expect(setup.reject).toHaveBeenCalledWith(sessionId, { status_code: 503 });
     expect(setup.accept).not.toHaveBeenCalled();
     expect(await admin!.db.select({ id: calls.id }).from(calls).where(eq(calls.businessId, businessId))).toEqual([]);
-    expect(await failOver()).toBe(`<?xml version="1.0" encoding="UTF-8"?><Response><Dial>${transfer}</Dial></Response>`);
+    expect(await failOver()).toBe(`<?xml version="1.0" encoding="UTF-8"?><Response><Dial timeLimit="1800">${transfer}</Dial></Response>`);
   });
 
   it("is answered again once the partner pays for a tier", async () => {

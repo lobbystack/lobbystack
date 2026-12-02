@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 
-import { and, asc, desc, eq, gt, inArray, lt, or } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, lt, or, sql } from "drizzle-orm";
 
 import { agentOrDefaultOf, agents, appointmentChangeVerifications, appointments, auditLogs, businesses, contacts, enqueueOutbox, services, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 import { canTextNumber, normalizeAppointmentChangePolicy, normalizeInterfaceLocale, type AppointmentChangeVerificationMode, type InterfaceLocale } from "@lobbystack/shared";
@@ -9,6 +9,7 @@ import { appointmentTimesMatch, serviceNamesMatch, substantiveServiceNameFactMat
 import { checkContactPasscodeInTransaction, contactPasscodeUsableInTransaction } from "./contactPasscodes";
 import { smsConsentOnFile, type SmsConsentOnFile } from "./contactSmsConsent";
 import { smsOptInConfirmationInTransaction, type SmsOptInConfirmation } from "./notifications";
+import { countSmsCodeSend } from "./smsCodeLimits";
 import { resolveSmsSender } from "./smsSender";
 
 import type { DomainContext } from "./context";
@@ -16,6 +17,11 @@ import { VERIFICATION_CODE_TTL_MS, newVerificationCode, verificationCodeSecret }
 
 const OTP_TTL_MS = VERIFICATION_CODE_TTL_MS;
 const OTP_MAX_ATTEMPTS = 5;
+/** Codes one change may text the caller: the first and two resends. */
+export const OTP_MAX_SENDS = 3;
+/** Codes one caller's number may get from a business in a day, across changes and calls. */
+export const OTP_SENDS_PER_PHONE_DAY = 5;
+const DAY_MS = 24 * 60 * 60_000;
 const OTP_SEND_LEASE_MS = 5 * 60_000;
 // Tries at the keypad PIN for one change. Wrong PINs also count toward the
 // contact's lock, which holds across calls.
@@ -86,12 +92,18 @@ export async function createAppointmentChangeVerification(
   });
 }
 
+/**
+ * Texts the caller a code for the change. A code already on its way isn't
+ * sent again. Each change sends at most OTP_MAX_SENDS codes, a caller's
+ * number gets at most OTP_SENDS_PER_PHONE_DAY a day from the business, and
+ * every code counts toward countSmsCodeSend's limits.
+ */
 export async function issueAppointmentChangeOtp(
   context: DomainContext,
   input: { businessId: string; verificationId: string },
 ): Promise<{ ok: true; status: string; verificationId: string; otpPhone: string } | { ok: false; status: string; reason: string }> {
   return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
-    const current = (await tx.select({ id: appointmentChangeVerifications.id, appointmentId: appointmentChangeVerifications.appointmentId, callerPhone: appointmentChangeVerifications.callerPhone, status: appointmentChangeVerifications.status, expiresAt: appointmentChangeVerifications.expiresAt, attemptCount: appointmentChangeVerifications.attemptCount }).from(appointmentChangeVerifications).where(and(eq(appointmentChangeVerifications.id, input.verificationId), eq(appointmentChangeVerifications.businessId, input.businessId))).limit(1))[0];
+    const current = (await tx.select({ id: appointmentChangeVerifications.id, appointmentId: appointmentChangeVerifications.appointmentId, callerPhone: appointmentChangeVerifications.callerPhone, status: appointmentChangeVerifications.status, expiresAt: appointmentChangeVerifications.expiresAt, attemptCount: appointmentChangeVerifications.attemptCount, otpSendCount: appointmentChangeVerifications.otpSendCount }).from(appointmentChangeVerifications).where(and(eq(appointmentChangeVerifications.id, input.verificationId), eq(appointmentChangeVerifications.businessId, input.businessId))).limit(1))[0];
     const now = new Date();
     if (!current) return { ok: false, status: "missing", reason: "The verification session was not found." };
     if (current.expiresAt <= now || ["expired", "superseded", "used", "failed"].includes(current.status)) {
@@ -101,6 +113,10 @@ export async function issueAppointmentChangeOtp(
     }
     if (current.attemptCount >= OTP_MAX_ATTEMPTS) return { ok: false, status: "failed", reason: "Too many verification attempts." };
     if (current.status.startsWith("passcode_")) return { ok: false, status: current.status, reason: "This change needs the caller's keypad PIN, not a texted code." };
+    // A code that's queued or sending is on its way, and a new one would replace it unseen.
+    if (current.status === "otp_queued" || current.status === "otp_sending") return { ok: true, status: current.status, verificationId: current.id, otpPhone: current.callerPhone };
+    if (current.status !== "otp_pending" && current.status !== "otp_sent") return { ok: false, status: current.status, reason: "This change doesn't need a texted code." };
+    if (current.otpSendCount >= OTP_MAX_SENDS) return { ok: false, status: "send_limit", reason: "This change has been sent as many codes as it can." };
     // The code comes from the number that sends the business's other texts.
     // A toll-free sender can't reach a number outside North America, and a
     // caller who texted STOP to it gets nothing from it.
@@ -108,8 +124,17 @@ export async function issueAppointmentChangeOtp(
     if (!sender) return { ok: false, status: "unavailable", reason: "SMS delivery is not configured for this business." };
     const contact = (await tx.select({ smsConsentStatus: contacts.smsConsentStatus }).from(appointmentChangeVerifications).innerJoin(contacts, and(eq(contacts.id, appointmentChangeVerifications.contactId), eq(contacts.businessId, input.businessId))).where(eq(appointmentChangeVerifications.id, current.id)).limit(1))[0];
     if (!canTextNumber(sender, current.callerPhone) || contact?.smsConsentStatus === "opted_out") return { ok: false, status: "unavailable", reason: "The business can't text this caller's number." };
+    // Serializes sends to the number, so two at once can't both pass the daily limit.
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`appointment-change-otp:${input.businessId}:${current.callerPhone}`}))`);
+    const sentToday = (await tx.select({ sent: sql<number>`coalesce(sum(${appointmentChangeVerifications.otpSendCount}), 0)::int` }).from(appointmentChangeVerifications)
+      .where(and(eq(appointmentChangeVerifications.businessId, input.businessId), eq(appointmentChangeVerifications.callerPhone, current.callerPhone), gt(appointmentChangeVerifications.createdAt, new Date(now.getTime() - DAY_MS)))))[0]?.sent ?? 0;
+    if (sentToday >= OTP_SENDS_PER_PHONE_DAY) return { ok: false, status: "send_limit", reason: "This number has been sent as many codes as it can today." };
+    if (await countSmsCodeSend(context, { businessId: input.businessId })) return { ok: false, status: "unavailable", reason: "Codes can't be sent right now." };
     const code = newVerificationCode();
-    await tx.update(appointmentChangeVerifications).set({ codeHash: hashOtp(code), status: "otp_queued", expiresAt: new Date(now.getTime() + OTP_TTL_MS), updatedAt: now }).where(and(eq(appointmentChangeVerifications.id, current.id), inArray(appointmentChangeVerifications.status, ["otp_pending", "otp_sent"])));
+    const [queued] = await tx.update(appointmentChangeVerifications).set({ codeHash: hashOtp(code), status: "otp_queued", otpSendCount: sql`${appointmentChangeVerifications.otpSendCount} + 1`, expiresAt: new Date(now.getTime() + OTP_TTL_MS), updatedAt: now })
+      .where(and(eq(appointmentChangeVerifications.id, current.id), inArray(appointmentChangeVerifications.status, ["otp_pending", "otp_sent"]), lt(appointmentChangeVerifications.otpSendCount, OTP_MAX_SENDS)))
+      .returning({ id: appointmentChangeVerifications.id });
+    if (!queued) return { ok: false, status: "unavailable", reason: "The code couldn't be queued." };
     await enqueueOutbox(tx, { topic: "appointment.sendChangeOtp", businessId: input.businessId, aggregateType: "appointment_change_verification", aggregateId: current.id, dedupeKey: `appointment-change-otp:${current.id}:${now.getTime()}`, payload: { verificationId: current.id, code, to: current.callerPhone, from: sender } });
     await auditAppointmentChange(tx, { businessId: input.businessId, appointmentId: current.appointmentId, verificationId: current.id, eventType: "appointment_change.otp_queued" });
     return { ok: true, status: "otp_queued", verificationId: current.id, otpPhone: current.callerPhone };

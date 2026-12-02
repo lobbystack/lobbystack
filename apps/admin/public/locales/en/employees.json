@@ -50,7 +50,9 @@
         "invalid": "Enter a valid phone number.",
         "exists": "An employee with this phone number already exists.",
         "trialLocked": "During the free trial, calls transfer only to the verified mobile.",
-        "countryUnsupported": "Your agent can't transfer calls to this country yet."
+        "countryUnsupported": "Your agent can't transfer calls to this country yet.",
+        "numberTypeUnsupported": "Use a landline or mobile. Calls can't transfer to premium-rate or personal numbers.",
+        "trialUsCanadaOnly": "During the free trial, calls transfer only to US and Canadian numbers or a verified mobile."
       },
       "services": {
         "label": "Services",

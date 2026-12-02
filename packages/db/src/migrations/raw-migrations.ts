@@ -231,6 +231,11 @@ export const SCHEMA_MIGRATIONS = [
   "0226_website_excluded_pages.sql",
   "0227_knowledge_chunk_search_vector.sql",
   "0228_backfill_knowledge_chunk_search_vector.sql",
+  "0229_number_trial_device.sql",
+  "0230_number_trial_marks.sql",
+  "0231_number_trial_device_every_trial.sql",
+  "0232_appointment_change_otp_sends.sql",
+  "0233_schema_readiness.sql",
   "0232_billing_plan_kept_by_hand.sql",
 ] as const;
 

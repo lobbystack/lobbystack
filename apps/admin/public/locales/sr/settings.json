@@ -492,6 +492,8 @@
       "unavailable": "Ovaj radni prostor ne može da kupi još brojeva."
     },
     "countryRestricted": "Brojevi telefona nisu dostupni u vašoj zemlji.",
+    "countryUnknown": "Podesite uređaj na svoju lokalnu vremensku zonu da biste dobili broj telefona.",
+    "countryChanged": "Pretražite ponovo da biste videli brojeve iz zemlje u kojoj se nalazite.",
     "countryMismatch": "Besplatan probni broj mora biti u zemlji u kojoj se nalazite. Da biste dobili broj, izaberite paket."
   },
   "appearance": {
@@ -1044,7 +1046,7 @@
       },
       "errors": {
         "invalidNumber": "Unesite ispravan broj mobilnog telefona.",
-        "unreachable": "Upozorenja stižu sa besplatnog broja. Koristite broj iz SAD ili Kanade.",
+        "unreachable": "Koristite broj iz SAD ili Kanade, ili broj iz iste zemlje kao broj vašeg agenta.",
         "senderMissing": "SMS upozorenja još nisu podešena na ovoj kontrolnoj tabli.",
         "cooldown": "Sačekajte 30 sekundi pre novog zahteva.",
         "rateLimited": "Previše kodova. Pokušajte ponovo za sat vremena.",

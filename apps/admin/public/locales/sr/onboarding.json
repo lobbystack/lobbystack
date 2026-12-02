@@ -148,11 +148,14 @@
       "paidPlan": "Dobijanje broja ovde zahteva plaćeni paket.",
       "trialUsed": "Ovaj radni prostor ili vaš telefon je već iskoristio besplatnu probu.",
       "network": "Besplatna proba je već počela sa ove mreže u poslednjih 30 dana.",
+      "device": "Besplatna proba je već počela na ovom uređaju u poslednjih 30 dana.",
       "unavailable": "Besplatan probni broj nije dostupan za ovaj radni prostor.",
       "verification": "Besplatan broj zahteva verifikovan telefon.",
       "emailVerification": "Verifikujte svoju imejl adresu pre nego što izaberete probni broj.",
       "countryMismatch": "Besplatan probni broj mora biti u zemlji u kojoj se nalazite.",
-      "countryRestricted": "Brojevi telefona nisu dostupni u vašoj zemlji."
+      "countryRestricted": "Brojevi telefona nisu dostupni u vašoj zemlji.",
+      "countryUnknown": "Podesite uređaj na svoju lokalnu vremensku zonu da biste dobili broj telefona.",
+      "countryChanged": "Pretražite ponovo da biste videli brojeve iz zemlje u kojoj se nalazite."
     },
     "title": "Izaberite broj telefona za svog agenta",
     "countryLabel": "Zemlja",

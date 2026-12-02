@@ -310,6 +310,8 @@ export const queueForJobType = {
   "api.retention": "maintenance",
   // The v1 Partner endpoints' Idempotency-Key records, which belong to no business, pruned for every partner at once.
   "api.partnerRetention": "maintenance",
+  // The free trial marks that outlive deleted workspaces and accounts, pruned for every business at once.
+  "numberTrial.pruneMarks": "maintenance",
 } as const satisfies Record<string, JobQueue>;
 export type JobType = keyof typeof queueForJobType;
 export const jobTypes = Object.keys(queueForJobType) as [JobType, ...JobType[]];

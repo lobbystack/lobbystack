@@ -80,6 +80,13 @@ describe("telemetry redaction", () => {
     expect(properties.customerName).toBe("[redacted]");
   });
 
+  it("keeps an SMS event's deliveryContext, which names the kind of text, while redacting text fields", () => {
+    const properties = redactTelemetryProperties({ deliveryContext: "webCallCode", smsText: "Your code is 1234" });
+
+    expect(properties.deliveryContext).toBe("webCallCode");
+    expect(properties.smsText).toBe("[redacted]");
+  });
+
   it("redacts bearer tokens embedded in telemetry URL values", () => {
     const redacted = redactTelemetryProperties({
       originUrl: "https://app.lobbystack.com/demo/acme-secret-token?source=campaign",

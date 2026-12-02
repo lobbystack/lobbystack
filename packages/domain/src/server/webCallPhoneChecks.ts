@@ -6,13 +6,16 @@ import { businesses, calls, contacts, conversations, enqueueOutbox, webCallPhone
 import { canTextNumber, normalizeInterfaceLocale, type InterfaceLocale } from "@lobbystack/shared";
 
 import type { DomainContext } from "./context";
+import { countSmsCodeSend } from "./smsCodeLimits";
 import { resolveSmsSender } from "./smsSender";
 import { VERIFICATION_CODE_TTL_MS, verificationCodeSecret } from "./verificationCode";
 
 // A website caller says or types the number to text, so before LobbyStack
 // records their yes to texts or texts it, it sends a 4-digit code there and
 // the caller reads it back. The limits keep a call, a visitor or a number
-// from being used to send many texts.
+// from being used to send many texts. The visitor id comes from the browser,
+// so the business's daily limit and the hourly limit across businesses in
+// countSmsCodeSend bound a script that makes up visitors.
 
 /** Wrong readings a code takes before it stops working. */
 export const WEB_CALL_CODE_MAX_ATTEMPTS = 3;
@@ -39,13 +42,13 @@ export function newWebCallCode(): string {
 
 export type WebCallCodeRequest =
   | { ok: true; checkId: string }
-  | { ok: false; reason: "unknown_call" | "cannot_text" | "opted_out" | "too_many_for_call" | "too_many_for_visitor" | "too_many_for_number" };
+  | { ok: false; reason: "unknown_call" | "cannot_text" | "opted_out" | "too_many_for_call" | "too_many_for_visitor" | "too_many_for_number" | "too_many_for_business" | "unavailable" };
 
 /**
  * Queues a code to the number a website caller gave, on their call. Refuses
  * a number the business can't text or that opted out, and past the limits
- * for the call, the visitor and the number. A new code replaces the call's
- * earlier one for that number.
+ * for the call, the visitor, the number, the business's day and everyone's
+ * hour. A new code replaces the call's earlier one for that number.
  */
 export async function requestWebCallPhoneCode(context: DomainContext, input: { businessId: string; callId: string; phone: string; now?: Date }): Promise<WebCallCodeRequest> {
   const now = input.now ?? new Date();
@@ -67,6 +70,9 @@ export async function requestWebCallPhoneCode(context: DomainContext, input: { b
     const visitorId = call.visitorId ?? null;
     if (visitorId && await count(and(scope, eq(webCallPhoneChecks.visitorId, visitorId), gt(webCallPhoneChecks.createdAt, since))) >= WEB_CALL_CODES_PER_VISITOR_DAY) return { ok: false, reason: "too_many_for_visitor" };
     if (await count(and(scope, eq(webCallPhoneChecks.phoneE164, input.phone), gt(webCallPhoneChecks.createdAt, since))) >= WEB_CALL_CODES_PER_PHONE_DAY) return { ok: false, reason: "too_many_for_number" };
+    // Counted last, so a request the limits above refuse uses none of these.
+    const refusal = await countSmsCodeSend(context, { businessId: input.businessId });
+    if (refusal) return { ok: false, reason: refusal === "business_limit" ? "too_many_for_business" : "unavailable" };
     await tx.update(webCallPhoneChecks).set({ status: "superseded", codeHash: null, updatedAt: now })
       .where(and(scope, eq(webCallPhoneChecks.callId, input.callId), eq(webCallPhoneChecks.phoneE164, input.phone), inArray(webCallPhoneChecks.status, ["queued", "sending", "sent"])));
     const [check] = await tx.insert(webCallPhoneChecks).values({ businessId: input.businessId, callId: input.callId, visitorId, phoneE164: input.phone, status: "queued", createdAt: now, updatedAt: now }).returning({ id: webCallPhoneChecks.id });
