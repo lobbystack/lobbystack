@@ -180,16 +180,29 @@ export function knowledgePassageWeight(passage: Pick<KnowledgePassage, "sourceUr
 }
 
 // The most passages one page or file takes of a search's results while other
-// pages matched too. Sites repeat a section, such as a pricing FAQ, across
-// many pages, and one long page can otherwise fill every place.
+// pages matched too, so one long page can't fill every place.
 const PASSAGES_PER_PAGE = 2;
+
+/**
+ * The most passages that open with the same line, such as one FAQ heading
+ * that every industry page of a site repeats, a search keeps while other
+ * passages matched too.
+ */
+export const KNOWLEDGE_PASSAGES_PER_SECTION = 2;
+
+/** The first 200 characters of the line a passage opens with, lowercased: its section's heading for a website page. Search reads the same key. */
+function sectionOf(content: string): string {
+  const end = content.indexOf("\n");
+  return (end === -1 ? content : content.slice(0, end)).slice(0, 200).toLowerCase();
+}
 
 /**
  * Fuses ranked lists by reciprocal rank, weighs each passage by its page's
  * kind, and keeps one language copy of each page: passages from `/fr/pricing`
  * drop once `/pricing` ranks higher. Each page takes at most
- * PASSAGES_PER_PAGE places; its further passages fill the places other pages
- * leave. Returns the top `limit`.
+ * PASSAGES_PER_PAGE places, and each repeated section
+ * KNOWLEDGE_PASSAGES_PER_SECTION; their further passages fill the places
+ * other passages leave. Returns the top `limit`.
  */
 export function fuseKnowledgeRanks(lists: KnowledgePassage[][], limit = 6): KnowledgePassage[] {
   const ranked = new Map<string, { passage: KnowledgePassage; score: number }>();
@@ -215,13 +228,17 @@ export function fuseKnowledgeRanks(lists: KnowledgePassage[][], limit = 6): Know
     return documentId === passage.documentId;
   });
   // One copy of each page is left, so its document stands for the page.
-  const taken = new Map<string, number>();
+  const perPage = new Map<string, number>();
+  const perSection = new Map<string, number>();
   const first: KnowledgePassage[] = [];
   const further: KnowledgePassage[] = [];
   for (const passage of oneCopy) {
-    const count = taken.get(passage.documentId) ?? 0;
-    taken.set(passage.documentId, count + 1);
-    (count < PASSAGES_PER_PAGE ? first : further).push(passage);
+    const section = sectionOf(passage.content);
+    const pageCount = perPage.get(passage.documentId) ?? 0;
+    const sectionCount = perSection.get(section) ?? 0;
+    perPage.set(passage.documentId, pageCount + 1);
+    perSection.set(section, sectionCount + 1);
+    (pageCount < PASSAGES_PER_PAGE && sectionCount < KNOWLEDGE_PASSAGES_PER_SECTION ? first : further).push(passage);
   }
   return [...first, ...further].slice(0, limit);
 }

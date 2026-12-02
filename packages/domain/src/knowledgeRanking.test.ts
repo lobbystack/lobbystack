@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { countKnowledgeTokens, EMBEDDING_INPUT_MAX_BYTES, knowledgeLookupResult, matchKnowledgeEntries, EMBEDDING_INPUT_TOKEN_BUDGET, fuseKnowledgeRanks, knowledgeLexicalQueries, knowledgePassageWeight, knowledgeQueryTerms, splitToByteBudget, splitToTokenBudget, withinKnowledgeBudget, type KnowledgePassage } from "./knowledgeRanking";
 
 const passage = (id: string): KnowledgePassage => ({ chunkId: id, documentId: "document", title: "Management", content: "MNGT 10407", sourceUrl: "https://example.com/courses", sourceRevision: 2, sequence: 0 });
+/** A passage of its own page, opening with its own section heading unless content says otherwise. */
+const pagePassage = (id: string, url: string | null, content = `## Section ${id}\nMNGT 10407`): KnowledgePassage => ({ ...passage(id), documentId: url ?? `${id}.pdf`, sourceUrl: url, content });
 
 describe("knowledge ranking", () => {
   it("matches dotted and plain acronyms without splitting course identifiers", () => {
@@ -25,7 +27,7 @@ describe("knowledge ranking", () => {
     expect(fused[0]?.chunkId).toBe("pricing");
   });
   it("ranks the pricing page above solution pages whose price FAQ matched the question better", () => {
-    const page = (id: string, url: string): KnowledgePassage => ({ ...passage(id), documentId: url, sourceUrl: url });
+    const page = (id: string, url: string) => pagePassage(id, url);
     const solutions = ["dental-clinics", "law-firms", "plumbers"].map(slug => page(slug, `https://example.com/solutions/${slug}`));
     const pricing = page("pricing", "https://example.com/fr/tarifs");
     const fused = fuseKnowledgeRanks([[...solutions, pricing], [...solutions, pricing]]);
@@ -54,20 +56,28 @@ describe("knowledge ranking", () => {
     expect(fused.map(p => p.chunkId)).toEqual(["en-1", "en-2", "about"]);
   });
   it("gives one page at most two of the top passages while other pages matched", () => {
-    const page = (id: string, url: string): KnowledgePassage => ({ ...passage(id), documentId: url, sourceUrl: url });
+    const page = (id: string, url: string) => pagePassage(id, url);
     const guide = Array.from({ length: 5 }, (_, i) => page(`guide-${i}`, "https://example.com/answering-service-cost"));
     const others = ["dentists", "law-firms", "plumbers", "salons"].map(path => page(path, `https://example.com/${path}`));
     const fused = fuseKnowledgeRanks([[...guide, ...others], [...guide, ...others]]);
     expect(fused.map(p => p.chunkId)).toEqual(["guide-0", "guide-1", "dentists", "law-firms", "plumbers", "salons"]);
   });
   it("fills the remaining places with a page's further passages when few pages matched", () => {
-    const page = (id: string, url: string): KnowledgePassage => ({ ...passage(id), documentId: url, sourceUrl: url });
+    const page = (id: string, url: string) => pagePassage(id, url);
     const handbook = Array.from({ length: 5 }, (_, i) => page(`handbook-${i}`, "https://example.com/handbook"));
     const fused = fuseKnowledgeRanks([[...handbook, page("parking", "https://example.com/parking")]]);
     expect(fused.map(p => p.chunkId)).toEqual(["handbook-0", "handbook-1", "parking", "handbook-2", "handbook-3", "handbook-4"]);
   });
+  it("keeps two passages of a section many pages repeat while other passages matched", () => {
+    const faq = (slug: string) => pagePassage(slug, `https://example.com/solutions/${slug}`, "## How much does it cost?\nPlans are billed per month.");
+    const industries = ["dentists", "law-firms", "plumbers", "salons", "hotels", "spas"].map(faq);
+    const intro = pagePassage("dentists-intro", "https://example.com/solutions/dentists", "# AI receptionist for dentists\nAnswer every call.");
+    const overview = pagePassage("overview", "https://example.com/solutions/overview", "## Plans for every business\nEach plan is billed per month.");
+    const fused = fuseKnowledgeRanks([[...industries, intro, overview]]);
+    expect(fused.map(p => p.chunkId)).toEqual(["dentists", "law-firms", "dentists-intro", "overview", "plumbers", "salons"]);
+  });
   it("caps an uploaded file's passages the same way", () => {
-    const file = (id: string, documentId: string): KnowledgePassage => ({ ...passage(id), documentId, sourceUrl: null });
+    const file = (id: string, documentId: string): KnowledgePassage => ({ ...pagePassage(id, null), documentId });
     const fused = fuseKnowledgeRanks([[...Array.from({ length: 4 }, (_, i) => file(`menu-${i}`, "menu.pdf")), ...["a", "b", "c", "d"].map(id => file(id, `${id}.pdf`))]]);
     expect(fused.map(p => p.chunkId)).toEqual(["menu-0", "menu-1", "a", "b", "c", "d"]);
   });
