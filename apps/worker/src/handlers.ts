@@ -207,10 +207,6 @@ function logPriceMissing(event: "sms.price_missing" | "call.price_missing", attr
   console.warn(JSON.stringify({ event, ...record }));
 }
 
-// Twilio can list a call before it sets the call's price, sometimes minutes after it ends.
-const CALL_PRICE_WAIT_MS = 60 * 60_000;
-const CALL_PRICE_RETRY_MS = 2 * 60_000;
-
 const BRAND_FAILURE_LOG_INTERVAL_MS = 60_000;
 let lastBrandFailureLogAt = 0;
 
@@ -855,8 +851,6 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
       return { status: recorded ? "completed" : "skipped", entityId: providerMessageId };
     }
     case "call.syncPrice": {
-      // Check again without spending an attempt until the carrier has priced the call.
-      const callPriceMayStillCome = Date.now() - (execution.queuedAtMs ?? 0) < CALL_PRICE_WAIT_MS;
       const liveCallId = String(job.payload.callId ?? "").trim();
       if (liveCallId && !job.payload.providerCallId) {
         // A GPT-Live phone call: find the carrier's leg of it first.
@@ -866,21 +860,36 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
         const callCost = call ? dependencies.telephony.forNumber(call.carrier)?.callCost : undefined;
         if (!call || !callCost?.findLiveCallCost) return { status: "skipped", entityId: liveCallId };
         const found = await callCost.findLiveCallCost({ near: call.startedAt, from: call.callerPhone, dialled: call.dialled });
-        if (found?.providerCostUsd === undefined && callPriceMayStillCome) return { status: "deferred", entityId: liveCallId, retryAt: new Date(Date.now() + CALL_PRICE_RETRY_MS) };
-        if (!found) throw new Error(`No ${callCost.carrier} call found yet for live call ${liveCallId}.`);
+        if (!found) {
+          // The carrier may not list the call yet. Check again without spending an attempt.
+          const retryAt = carrierPriceRetryAt(execution);
+          if (retryAt) return { status: "deferred", entityId: liveCallId, retryAt };
+          logPriceMissing("call.price_missing", { carrier: callCost.carrier, callId: liveCallId, reason: "no_carrier_call" });
+          return { status: "skipped", entityId: liveCallId };
+        }
         const { providerCallId, ...pricing } = found;
-        if (pricing.providerCostUsd === undefined) throw new Error(`${callCost.carrier} call pricing is incomplete for ${providerCallId}.`);
+        const check = checkCarrierPrice(pricing, execution);
+        if (check.kind === "wait") return { status: "deferred", entityId: liveCallId, retryAt: check.retryAt };
+        if (check.kind === "missing") {
+          logPriceMissing("call.price_missing", { carrier: callCost.carrier, callId: liveCallId, providerCallId, reason: check.reason, priceUnit: check.priceUnit });
+          return { status: "skipped", entityId: liveCallId };
+        }
         const recorded = await recordCallProviderPricing(dependencies.domain, { businessId, providerCallId, callId: liveCallId, ...pricing });
         return { status: recorded ? "completed" : "skipped", entityId: liveCallId };
       }
       // A call from the Twilio Media Streams path, which names its Twilio call.
       const providerCallId = String(job.payload.providerCallId ?? "").trim();
       const providerCallStatus = String(job.payload.providerCallStatus ?? "").trim();
-      const getCallPricing = dependencies.telephony?.forNumber("twilio")?.callCost?.getCallPricing;
-      if (!getCallPricing || !providerCallId || !isTerminalCallStatus(providerCallStatus)) return { status: "skipped", entityId: providerCallId };
+      const callCost = dependencies.telephony?.forNumber("twilio")?.callCost;
+      const getCallPricing = callCost?.getCallPricing;
+      if (!callCost || !getCallPricing || !providerCallId || !isTerminalCallStatus(providerCallStatus)) return { status: "skipped", entityId: providerCallId };
       const pricing = await getCallPricing({ providerCallId });
-      if (pricing.providerCostUsd === undefined && callPriceMayStillCome) return { status: "deferred", entityId: providerCallId, retryAt: new Date(Date.now() + CALL_PRICE_RETRY_MS) };
-      if (pricing.providerCostUsd === undefined) throw new Error(`Twilio call pricing is incomplete for ${providerCallId}.`);
+      const check = checkCarrierPrice(pricing, execution);
+      if (check.kind === "wait") return { status: "deferred", entityId: providerCallId, retryAt: check.retryAt };
+      if (check.kind === "missing") {
+        logPriceMissing("call.price_missing", { carrier: callCost.carrier, providerCallId, reason: check.reason, priceUnit: check.priceUnit });
+        return { status: "skipped", entityId: providerCallId };
+      }
       const recorded = await recordCallProviderPricing(dependencies.domain, { businessId: businessIdOrThrow(job), providerCallId, ...pricing });
       return { status: recorded ? "completed" : "skipped", entityId: providerCallId };
     }
