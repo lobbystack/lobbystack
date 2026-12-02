@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { i18n as I18nextInstance } from "i18next";
@@ -271,6 +271,19 @@ describe("Continue with Google", () => {
     render(<AuthCard google mode="signup" />);
     await new Promise(resolve => setTimeout(resolve, 20));
     expect(fetch).toHaveBeenCalledOnce();
+  });
+  it("keeps the Google button busy after the flow starts, until the browser brings the page back from its cache", async () => {
+    vi.mocked(fetch).mockResolvedValue(Response.json({ url: "https://accounts.google.com/o/oauth2/v2/auth?state=fixture", redirect: true }));
+    render(<AuthCard google mode="login" />);
+    await userEvent.click(screen.getByRole("button", { name: "google.continue" }));
+    await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+    await new Promise(resolve => setTimeout(resolve, 20));
+    const button = screen.getByRole("button", { name: "google.redirecting" }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    await userEvent.click(button);
+    expect(fetch).toHaveBeenCalledOnce();
+    act(() => { window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })); });
+    expect((screen.getByRole("button", { name: "google.continue" }) as HTMLButtonElement).disabled).toBe(false);
   });
   it("tells an unverified account holder to use their password", () => {
     window.history.replaceState(null, "", "/en/login?error=account_not_linked");

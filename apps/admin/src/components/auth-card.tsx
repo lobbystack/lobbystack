@@ -195,13 +195,21 @@ export function AuthCard({ mode, google = false, passkey = false, partner }: { m
       });
       const result = response.ok ? await response.json() as { url?: unknown } : null;
       if (typeof result?.url !== "string") throw new Error("Google sign-in did not start.");
+      // The button stays busy until the browser leaves for Google: a second click would start
+      // another flow and replace this one's state cookie.
       window.location.assign(result.url);
     } catch {
       setGoogleError("errors.googleFailed");
-    } finally {
       setGoogleLoading(false);
     }
   }
+
+  // Back from Google can restore this page from the browser's cache with the button still busy.
+  useEffect(() => {
+    const restored = (event: PageTransitionEvent) => { if (event.persisted) setGoogleLoading(false); };
+    window.addEventListener("pageshow", restored);
+    return () => window.removeEventListener("pageshow", restored);
+  }, []);
 
   async function signInWithPasskey(autoFill = false) {
     if (!autoFill) { setPasskeyError(null); setPasskeyLoading(true); }
