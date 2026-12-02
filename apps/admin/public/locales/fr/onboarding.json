@@ -148,11 +148,14 @@
       "paidPlan": "Obtenir un numéro ici exige un forfait payant.",
       "trialUsed": "Cet espace de travail ou votre téléphone a déjà utilisé son essai gratuit.",
       "network": "Un essai gratuit a déjà démarré depuis ce réseau au cours des 30 derniers jours.",
+      "device": "Un essai gratuit a déjà démarré sur cet appareil au cours des 30 derniers jours.",
       "unavailable": "Aucun numéro d'essai gratuit n'est disponible pour cet espace de travail.",
       "verification": "Un numéro gratuit exige un téléphone vérifié.",
       "emailVerification": "Vérifiez votre adresse courriel avant de choisir un numéro d'essai.",
       "countryMismatch": "Un numéro d'essai gratuit doit être dans le pays où vous vous trouvez.",
-      "countryRestricted": "Les numéros de téléphone ne sont pas disponibles dans votre pays."
+      "countryRestricted": "Les numéros de téléphone ne sont pas disponibles dans votre pays.",
+      "countryUnknown": "Réglez votre appareil sur votre fuseau horaire local pour obtenir un numéro de téléphone.",
+      "countryChanged": "Relancez la recherche pour voir les numéros du pays où vous vous trouvez."
     },
     "title": "Choisissez le numéro de votre agent",
     "countryLabel": "Pays",

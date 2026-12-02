@@ -16,6 +16,9 @@ const prefix = "welcome";
 const mailpit = process.env.MAILPIT_API_URL;
 let database: Migrator;
 
+// The browser is in Canada: the phone step offers a number only in the country of its time zone.
+test.use({ timezoneId: "America/Toronto" });
+
 test.beforeAll(() => { database = migrator(); });
 test.afterAll(async () => { await database.pool.end(); });
 

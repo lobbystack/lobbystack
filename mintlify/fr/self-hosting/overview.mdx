@@ -90,6 +90,8 @@ Le tableau de bord ne répond que sur le nom d'hôte de `APP_BASE_URL`, les orig
 
 Le modèle exécute les images `latest` de `admin`, `worker` et `migrate`, que LobbyStack publie sur GitHub Container Registry après chaque changement de sa branche `main`. Railway redéploie chaque service avec la nouvelle image entre 2 h et 6 h UTC, une fois qu'il la détecte. Ses vérifications peuvent avoir quelques heures de retard, alors une mise à jour peut attendre la nuit suivante. Pour changer la plage horaire ou désactiver les mises à jour, ouvrez les **Settings** du service, puis sélectionnez **Configure Auto Updates** sous **Source**. Pour mettre à jour tout de suite, redéployez les trois services.
 
+Railway met à jour chaque service séparément, donc `admin` ou `worker` peut démarrer sur une nouvelle image avant que `migrate` ait mis à jour la base de données. Le nouveau déploiement attend `migrate`, et Railway garde le précédent en service. Si `migrate` n'a pas terminé dans les 5 minutes, Railway marque le nouveau déploiement comme échoué et garde le précédent. Redéployez `admin` et `worker` une fois `migrate` terminé, ou attendez la prochaine image.
+
 Un déploiement créé avant décembre 2026 exécute des images de Docker Hub qui ne reçoivent plus de mises à jour. Pour le changer, ouvrez les **Settings** de chaque service ci-dessous et remplacez son image source :
 
 - `migrate` : `ghcr.io/lobbystack/lobbystack-migrator:latest`

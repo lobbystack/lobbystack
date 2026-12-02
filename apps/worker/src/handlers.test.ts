@@ -10,7 +10,7 @@ import { NUMBER_ORDER_MAX_WAIT_MS, claimNumberProvisioning, completeNumberProvis
 import { PolarRequestError } from "@lobbystack/providers/polar/polarBilling";
 import { NumberOrderPendingError } from "@lobbystack/providers/telephony/types";
 import { brandForEmail, businessExists, businessGetsHostEmails, forgetCachedBrands, marketingEmailRecipient, readMarketingUnsubscribeToken, loadNumberReleaseEmail, loadNumberTrialEmail, type Brand } from "@lobbystack/domain";
-import { advancePartnerLifecycles, claimPartnerCheckoutRequest, deferPartnerCheckoutRequest, keepPartnerTrialNumber, loadPartnerCheckoutRequest, loadPoolUsageEvent, markPartnerCheckoutCreated, markPartnerCheckoutFailed, partnerCheckoutLeaseEndsAt, PartnerLifecycleError, reconcilePartnerTier, settleExtraNumberCharges, settlePartnerNumberCharges, extraNumbersSubscriptionChange, loadExtraNumbersCheckoutRequest } from "@lobbystack/domain";
+import { advancePartnerLifecycles, claimPartnerCheckoutRequest, deferPartnerCheckoutRequest, keepPartnerTrialNumber, loadPartnerCheckoutRequest, loadPoolUsageEvent, markPartnerCheckoutCreated, markPartnerCheckoutFailed, partnerCheckoutLeaseEndsAt, PartnerLifecycleError, reconcilePartnerTier, settleExtraNumberCharges, settlePartnerNumberCharges, extraNumbersSubscriptionChange, loadExtraNumbersCheckoutRequest, syncPolarBilling } from "@lobbystack/domain";
 import { checkPartnerCustomDomains, provisionPartnerCustomDomain, removePartnerCustomHostname, syncBusinessOverage } from "@lobbystack/domain";
 import { FakeCustomHostnames, FakeTxtRecords } from "@lobbystack/providers/customHostnames/fakeCustomHostnames";
 import { FakeStripeConnect } from "@lobbystack/providers/stripe/fakeStripeConnect";
@@ -35,6 +35,7 @@ vi.mock("@lobbystack/domain", async (importOriginal) => {
     keepPartnerTrialNumber: vi.fn(async () => false),
     settlePartnerNumberCharges: vi.fn(),
     settleExtraNumberCharges: vi.fn(),
+    syncPolarBilling: vi.fn(),
     loadExtraNumbersCheckoutRequest: vi.fn(),
     extraNumbersSubscriptionChange: vi.fn(),
     advancePartnerLifecycles: vi.fn(),
@@ -1174,6 +1175,29 @@ describe("worker handlers", () => {
     });
   });
 
+  describe("the daily Polar billing sync", () => {
+    const job: JobEnvelope = { jobId: randomUUID(), type: "billing.syncPolar", queue: "maintenance", businessId: null, payload: {}, trace: {}, idempotencyKey: "polar-billing-sync", scheduled: true, recurring: true };
+
+    it("is skipped without Polar, and otherwise logs its report", async () => {
+      const domain = { db: undefined as never };
+      await expect(handleJob(job, { domain })).resolves.toEqual({ status: "skipped" });
+      expect(syncPolarBilling).not.toHaveBeenCalled();
+
+      const billingSync = { polar: { listSubscriptions: vi.fn() }, dispatcher: {} as never };
+      const change = { subscriptionId: "sub-1", state: "canceled", plan: null, billingInterval: null, periodEnd: null, endsAt: null, modifiedAt: null, cancelAtPeriodEnd: false };
+      vi.mocked(syncPolarBilling).mockResolvedValueOnce({
+        mode: "report",
+        applied: 0,
+        report: { summary: { polarSubscriptions: 1, skipped: { support: 0, extraNumbers: 0, partner: 0 }, businessesWithBillingAccount: 1, mismatches: 1, changes: 1 }, rows: [{ businessId: "business-1", app: null, polar: { subscriptionId: "sub-1", product: "pro", status: "canceled", periodEnd: null, endedAt: null }, match: "uuid", reasons: ["ended in Polar but live in app"], change }] },
+      });
+      const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
+      await expect(handleJob(job, { domain, billingSync })).resolves.toEqual({ status: "skipped", entityId: "report:1:0" });
+      expect(syncPolarBilling).toHaveBeenCalledWith(domain, { ...billingSync, env: process.env });
+      const line = info.mock.calls.map(([text]) => JSON.parse(String(text)) as Record<string, unknown>).find((entry) => entry.event === "ops.billing.sync");
+      expect(line).toMatchObject({ mode: "report", changes: 1, applied: 0, rows: [{ businessId: "business-1", subscriptionId: "sub-1", reasons: ["ended in Polar but live in app"], change }] });
+    });
+  });
+
   describe("a business's extra numbers", () => {
     const job: JobEnvelope = { jobId: randomUUID(), type: "billing.chargeExtraNumbers", queue: "maintenance", businessId: null, payload: {}, trace: {}, idempotencyKey: "extra-number-charges", scheduled: true, recurring: true };
 
@@ -1556,25 +1580,84 @@ describe("worker handlers", () => {
     expect(recordCallProviderPricing).toHaveBeenCalledWith({ db: undefined as never }, expect.objectContaining({ providerCallId: "CA777", callId: "call_1", providerCostUsd: 0.02 }));
   });
 
-  it("checks a call's price again later while Twilio hasn't priced it, and gives up after an hour", async () => {
-    const job = pricingJob("call.syncPrice", { providerCallId: "CA123", providerCallStatus: "completed" });
-    const dependencies = { domain: { db: undefined as never }, telephony: twilioTelephony({ getCallTreePricing: vi.fn().mockResolvedValue({ providerPriceUnit: "usd" }) }) };
-    await expect(handleJob(job, dependencies, { queuedAtMs: Date.now() })).resolves.toEqual({ status: "deferred", entityId: "CA123", retryAt: expect.any(Date) });
-    await expect(handleJob(job, dependencies, { queuedAtMs: Date.now() - 2 * 60 * 60_000 })).rejects.toThrow(/pricing is incomplete/);
-    expect(recordCallProviderPricing).not.toHaveBeenCalled();
-  });
+  describe("a call the carrier hasn't priced yet", () => {
+    const minutes = (count: number) => count * 60_000;
+    const domain = { db: undefined as never };
+    const warnings = (warn: { mock: { calls: unknown[][] } }) => warn.mock.calls.map((call) => JSON.parse(String(call[0])));
+    // What TwilioProvider.getCallTreePricing returns while a connected leg is unpriced: the parent's unit, no price.
+    const unpricedTree = { providerUpdatedAt: "2026-12-01T19:05:00.000Z", providerPriceUnit: "usd" };
+    const mediaStreamsJob = () => pricingJob("call.syncPrice", { providerCallId: "CA123", providerCallStatus: "completed" });
+    const liveJob = () => pricingJob("call.syncPrice", { callId: "call_1", providerCallStatus: "completed" });
+    const telnyxTelephony = (findLiveCallCost: ReturnType<typeof vi.fn>) => ({ forNumber: (carrier: string) => carrier === "telnyx" ? { carrier: "telnyx", callCost: { carrier: "telnyx", findLiveCallCost } } : undefined }) as never;
 
-  it("checks a GPT-Live call's price again later while its trunk call is missing or unpriced", async () => {
-    const job = pricingJob("call.syncPrice", { callId: "call_1", providerCallStatus: "completed" });
-    vi.stubEnv("TWILIO_SIP_TRUNK_SID", "TK123");
-    vi.mocked(loadLiveCallForPricing).mockResolvedValue({ startedAt: new Date(), callerPhone: "+14165550134", carrier: "twilio", dialled: [] });
-    const findTrunkCall = vi.fn().mockResolvedValueOnce(undefined).mockResolvedValue("CA777");
-    const dependencies = { domain: { db: undefined as never }, telephony: twilioTelephony({ getCallPricing: vi.fn().mockResolvedValue({}), findTrunkCall }) };
-    await expect(handleJob(job, dependencies, { queuedAtMs: Date.now() })).resolves.toEqual({ status: "deferred", entityId: "call_1", retryAt: expect.any(Date) });
-    await expect(handleJob(job, dependencies, { queuedAtMs: Date.now() })).resolves.toEqual({ status: "deferred", entityId: "call_1", retryAt: expect.any(Date) });
-    await expect(handleJob(job, dependencies, { queuedAtMs: Date.now() - 2 * 60 * 60_000 })).rejects.toThrow("twilio call pricing is incomplete for CA777.");
-    vi.unstubAllEnvs();
-    expect(recordCallProviderPricing).not.toHaveBeenCalled();
+    it("keeps checking a Media Streams call with an unpriced leg, less often after the first hour, without spending an attempt", async () => {
+      const dependencies = { domain, telephony: twilioTelephony({ getCallTreePricing: vi.fn().mockResolvedValue(unpricedTree) }) };
+      const early = await handleJob(mediaStreamsJob(), dependencies, { queuedAtMs: Date.now() });
+      expect(early).toEqual({ status: "deferred", entityId: "CA123", retryAt: expect.any(Date) });
+      expect((early as { retryAt: Date }).retryAt.getTime() - Date.now()).toBeLessThanOrEqual(minutes(2));
+      const late = await handleJob(mediaStreamsJob(), dependencies, { queuedAtMs: Date.now() - minutes(90) });
+      expect(late).toEqual({ status: "deferred", entityId: "CA123", retryAt: expect.any(Date) });
+      expect((late as { retryAt: Date }).retryAt.getTime() - Date.now()).toBeGreaterThan(minutes(10));
+      expect(recordCallProviderPricing).not.toHaveBeenCalled();
+    });
+
+    it("warns and skips, without failing, when a Media Streams call is still unpriced at the end of the wait", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      const dependencies = { domain, telephony: twilioTelephony({ getCallTreePricing: vi.fn().mockResolvedValue(unpricedTree) }) };
+      await expect(handleJob(mediaStreamsJob(), dependencies, { queuedAtMs: Date.now() - minutes(7 * 60) })).resolves.toEqual({ status: "skipped", entityId: "CA123" });
+      expect(recordCallProviderPricing).not.toHaveBeenCalled();
+      expect(warnings(warn)).toEqual([{ event: "call.price_missing", carrier: "twilio", providerCallId: "CA123", reason: "never_priced", priceUnit: "usd" }]);
+    });
+
+    it("warns and skips at once when a call's price isn't in US dollars", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      const dependencies = { domain, telephony: twilioTelephony({ getCallTreePricing: vi.fn().mockResolvedValue({ ...unpricedTree, providerPrice: -0.02, providerPriceUnit: "eur" }) }) };
+      await expect(handleJob(mediaStreamsJob(), dependencies, { queuedAtMs: Date.now() })).resolves.toEqual({ status: "skipped", entityId: "CA123" });
+      expect(recordCallProviderPricing).not.toHaveBeenCalled();
+      expect(warnings(warn)).toEqual([{ event: "call.price_missing", carrier: "twilio", providerCallId: "CA123", reason: "not_usd", priceUnit: "eur" }]);
+    });
+
+    it("keeps checking a GPT-Live call while its trunk call is missing or unpriced, then warns and skips", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      vi.stubEnv("TWILIO_SIP_TRUNK_SID", "TK123");
+      vi.mocked(loadLiveCallForPricing).mockResolvedValue({ startedAt: new Date(), callerPhone: "+14165550134", carrier: "twilio", dialled: [] });
+      const findTrunkCall = vi.fn().mockResolvedValueOnce(undefined).mockResolvedValue("CA777");
+      const dependencies = { domain, telephony: twilioTelephony({ getCallPricing: vi.fn().mockResolvedValue({}), findTrunkCall }) };
+      await expect(handleJob(liveJob(), dependencies, { queuedAtMs: Date.now() })).resolves.toEqual({ status: "deferred", entityId: "call_1", retryAt: expect.any(Date) });
+      await expect(handleJob(liveJob(), dependencies, { queuedAtMs: Date.now() - minutes(90) })).resolves.toEqual({ status: "deferred", entityId: "call_1", retryAt: expect.any(Date) });
+      await expect(handleJob(liveJob(), dependencies, { queuedAtMs: Date.now() - minutes(7 * 60) })).resolves.toEqual({ status: "skipped", entityId: "call_1" });
+      expect(recordCallProviderPricing).not.toHaveBeenCalled();
+      expect(warnings(warn)).toEqual([{ event: "call.price_missing", carrier: "twilio", callId: "call_1", providerCallId: "CA777", reason: "never_priced" }]);
+    });
+
+    it("prices a GPT-Live Telnyx call once Telnyx writes its detail record", async () => {
+      vi.mocked(loadLiveCallForPricing).mockResolvedValue({ startedAt: new Date(), callerPhone: "+14165550134", carrier: "telnyx", dialled: [] });
+      vi.mocked(recordCallProviderPricing).mockResolvedValue(true);
+      const priced = { providerCallId: "rec_1", providerPrice: 0.011, providerPriceUnit: "usd", providerCostUsd: 0.011 };
+      const findLiveCallCost = vi.fn().mockResolvedValueOnce(undefined).mockResolvedValue(priced);
+      const job = liveJob();
+      await expect(handleJob(job, { domain, telephony: telnyxTelephony(findLiveCallCost) }, { queuedAtMs: Date.now() })).resolves.toEqual({ status: "deferred", entityId: "call_1", retryAt: expect.any(Date) });
+      await expect(handleJob(job, { domain, telephony: telnyxTelephony(findLiveCallCost) }, { queuedAtMs: Date.now() })).resolves.toEqual({ status: "completed", entityId: "call_1" });
+      expect(recordCallProviderPricing).toHaveBeenCalledWith(domain, { businessId: job.businessId, callId: "call_1", ...priced });
+    });
+
+    it("warns and skips a GPT-Live Telnyx call billed in another currency", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      vi.mocked(loadLiveCallForPricing).mockResolvedValue({ startedAt: new Date(), callerPhone: "+14165550134", carrier: "telnyx", dialled: [] });
+      const findLiveCallCost = vi.fn().mockResolvedValue({ providerCallId: "rec_1", providerPrice: 0.01, providerPriceUnit: "eur" });
+      await expect(handleJob(liveJob(), { domain, telephony: telnyxTelephony(findLiveCallCost) }, { queuedAtMs: Date.now() })).resolves.toEqual({ status: "skipped", entityId: "call_1" });
+      expect(recordCallProviderPricing).not.toHaveBeenCalled();
+      expect(warnings(warn)).toEqual([{ event: "call.price_missing", carrier: "telnyx", callId: "call_1", providerCallId: "rec_1", reason: "not_usd", priceUnit: "eur" }]);
+    });
+
+    it("warns and skips when the carrier still lists no call at the end of the wait", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      vi.mocked(loadLiveCallForPricing).mockResolvedValue({ startedAt: new Date(), callerPhone: "+14165550134", carrier: "telnyx", dialled: [] });
+      const findLiveCallCost = vi.fn().mockResolvedValue(undefined);
+      await expect(handleJob(liveJob(), { domain, telephony: telnyxTelephony(findLiveCallCost) }, { queuedAtMs: Date.now() - minutes(7 * 60) })).resolves.toEqual({ status: "skipped", entityId: "call_1" });
+      expect(recordCallProviderPricing).not.toHaveBeenCalled();
+      expect(warnings(warn)).toEqual([{ event: "call.price_missing", carrier: "telnyx", callId: "call_1", reason: "no_carrier_call" }]);
+    });
   });
 
   it("runs the tenant-scoped daily operator summary job", async () => {

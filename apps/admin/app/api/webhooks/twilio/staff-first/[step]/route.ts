@@ -3,9 +3,10 @@ import { NextResponse } from "next/server";
 
 import { decideStaffFirstCall, loadStaffFirstHandover, loadStaffPrompt, recordStaffAnsweredCall, resolveRefusedCallForward } from "@lobbystack/domain";
 import { appBaseUrl, sipAddress } from "@lobbystack/providers/telephony/config";
+import { isAllowedTransferPhone } from "@lobbystack/providers/telephony/transferPhone";
 import { dialAgentTwiml, emptyTwiml, forwardTwiml, hangupTwiml, agentDialOutcome, referTargetPhone, referTwiml, rejectTwiml, ringStaffTwiml, staffDialOutcome, staffPressTwiml, staffPromptTwiml } from "@lobbystack/providers/twilio/staffFirstTwiml";
 import { resolveTwilioWebhookUrl, validateTwilioSignature } from "@lobbystack/providers/twilio/webhookSecurity";
-import { isTransferPhone, type RuntimeLocale } from "@lobbystack/shared";
+import type { RuntimeLocale } from "@lobbystack/shared";
 import { getAppDatabase } from "@/lib/api-helpers";
 import { createWorkerDomainContext } from "@/lib/domain-context";
 import { noteForwardedCall } from "@/lib/forwarded-calls";
@@ -42,7 +43,7 @@ function dialAgent(input: { businessId: string; called: string; locale: RuntimeL
 
 /** A call the agent can't take, handled as on the trunk's disaster recovery URL: forwarded when the business has somewhere to send it, otherwise busy. */
 async function refusedCall(input: { businessId: string; called: string; forwardedFrom?: string | undefined }): Promise<string> {
-  const to = await resolveRefusedCallForward(createWorkerDomainContext(), { businessId: input.businessId, e164: input.called, forwardedFrom: input.forwardedFrom });
+  const to = await resolveRefusedCallForward(createWorkerDomainContext(), { businessId: input.businessId, e164: input.called, forwardedFrom: input.forwardedFrom, provider: "twilio" });
   return to ? forwardTwiml(to) : rejectTwiml();
 }
 
@@ -159,7 +160,7 @@ export async function POST(request: Request, { params: route }: { params: Promis
     }
     case "refer": {
       const target = referTargetPhone(params.ReferTransferTarget);
-      if (!target || !isTransferPhone(target)) {
+      if (!target || !isAllowedTransferPhone(target)) {
         console.warn("[staff-first] refused a transfer target");
         return twiml(hangupTwiml());
       }

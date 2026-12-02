@@ -65,6 +65,14 @@ export function getSafeOnboardingErrorMessage(
     return t("number.refusals.countryMismatch");
   }
 
+  if (code === "number_country_unknown") {
+    return t("number.refusals.countryUnknown");
+  }
+
+  if (code === "number_country_mismatch") {
+    return t("number.refusals.countryChanged");
+  }
+
   if (code === "partner_number_limit_reached") {
     return t("number.partnerTierRequired");
   }

@@ -492,6 +492,8 @@
       "unavailable": "Cet espace de travail ne peut pas acheter d'autres numéros."
     },
     "countryRestricted": "Les numéros de téléphone ne sont pas disponibles dans votre pays.",
+    "countryUnknown": "Réglez votre appareil sur votre fuseau horaire local pour obtenir un numéro de téléphone.",
+    "countryChanged": "Relancez la recherche pour voir les numéros du pays où vous vous trouvez.",
     "countryMismatch": "Un numéro d'essai gratuit doit être dans le pays où vous vous trouvez. Pour obtenir un numéro, choisissez un forfait."
   },
   "appearance": {
@@ -1044,7 +1046,7 @@
       },
       "errors": {
         "invalidNumber": "Entrez un numéro de mobile valide.",
-        "unreachable": "Les alertes viennent d'un numéro sans frais. Utilisez un numéro américain ou canadien.",
+        "unreachable": "Utilisez un numéro américain ou canadien, ou un numéro du même pays que le numéro de votre agent.",
         "senderMissing": "Les alertes par SMS ne sont pas encore configurées sur ce tableau de bord.",
         "cooldown": "Attendez 30 secondes avant de redemander.",
         "rateLimited": "Trop de codes. Réessayez dans une heure.",

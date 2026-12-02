@@ -484,6 +484,8 @@
       "unavailable": "This workspace can't buy more numbers."
     },
     "countryRestricted": "Phone numbers aren't available in your country.",
+    "countryUnknown": "Set your device to your local time zone to get a phone number.",
+    "countryChanged": "Search again to see numbers in the country you're in.",
     "countryMismatch": "A free trial number has to be in the country you're in. To get a number, choose a plan."
   },
   "appearance": {
@@ -1036,7 +1038,7 @@
       },
       "errors": {
         "invalidNumber": "Enter a valid mobile number.",
-        "unreachable": "Alerts come from a toll-free number. Use a US or Canadian number.",
+        "unreachable": "Use a US or Canadian number, or one in the same country as your agent's phone number.",
         "senderMissing": "Text alerts aren't set up on this dashboard yet.",
         "cooldown": "Wait 30 seconds before asking again.",
         "rateLimited": "Too many codes. Try again in an hour.",

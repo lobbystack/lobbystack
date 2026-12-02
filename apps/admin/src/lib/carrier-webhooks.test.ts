@@ -10,13 +10,13 @@ beforeEach(() => { vi.clearAllMocks(); mocks.execute.mockResolvedValue({ rows: [
 
 it("forwards a refused call where the domain says, passing the line that forwarded it so the call can't loop", async () => {
   mocks.fallback.mockResolvedValue("+14165550111");
-  expect(await fallbackForCall({ dialled: ["+12125550100"] })).toEqual({ action: "forward", to: "+14165550111" });
-  await fallbackForCall({ dialled: ["+12125550100"], forwardedFrom: "+14165550122" });
-  expect(mocks.fallback).toHaveBeenLastCalledWith({}, { businessId: "biz_1", e164: "+12125550100", forwardedFrom: "+14165550122" });
+  expect(await fallbackForCall({ dialled: ["+12125550100"] }, "telnyx")).toEqual({ action: "forward", to: "+14165550111" });
+  await fallbackForCall({ dialled: ["+12125550100"], forwardedFrom: "+14165550122" }, "telnyx");
+  expect(mocks.fallback).toHaveBeenLastCalledWith({}, { businessId: "biz_1", e164: "+12125550100", forwardedFrom: "+14165550122", provider: "telnyx" });
   mocks.fallback.mockResolvedValue(null);
-  expect(await fallbackForCall({ dialled: ["+12125550100"] })).toEqual({ action: "reject" });
+  expect(await fallbackForCall({ dialled: ["+12125550100"] }, "telnyx")).toEqual({ action: "reject" });
   mocks.execute.mockResolvedValue({ rows: [{ business_id: null }] });
-  expect(await fallbackForCall({ dialled: ["+12125550100"] })).toEqual({ action: "reject" });
+  expect(await fallbackForCall({ dialled: ["+12125550100"] }, "telnyx")).toEqual({ action: "reject" });
 });
 
 it("records a business's text with its carrier, and answers the shared sender's keywords", async () => {

@@ -50,7 +50,9 @@
         "invalid": "Unesite ispravan broj telefona.",
         "exists": "Zaposleni sa ovim brojem telefona već postoji.",
         "trialLocked": "Tokom besplatne probe pozivi se prebacuju samo na verifikovani mobilni.",
-        "countryUnsupported": "Agent još ne može da prebacuje pozive na brojeve u ovoj zemlji."
+        "countryUnsupported": "Agent još ne može da prebacuje pozive na brojeve u ovoj zemlji.",
+        "numberTypeUnsupported": "Koristite fiksni ili mobilni broj. Pozivi ne mogu da se prebace na brojeve sa posebnom tarifom ili lične brojeve.",
+        "trialUsCanadaOnly": "Tokom besplatne probe pozivi se prebacuju samo na brojeve iz SAD i Kanade ili na verifikovani mobilni."
       },
       "services": {
         "label": "Usluge",

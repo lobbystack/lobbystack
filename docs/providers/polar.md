@@ -218,7 +218,7 @@ Configure Polar to send subscription and order webhooks to `https://app.example.
 
 Set `POLAR_WEBHOOK_SECRET` in production. The route rejects missing secrets and invalid signatures with HTTP 401.
 
-Set `POLAR_ACCEPT_LEGACY_BUSINESS_IDS=true` only in production. It lets signed webhooks resolve `business:<legacy-id>` customer references from before the PostgreSQL move through the `businesses.legacy_convex_id` column. Keep it disabled in staging so a shared Polar organization cannot route production customer events into the staging database.
+Signed webhooks resolve `business:<legacy-id>` customer references from before the PostgreSQL move through the `businesses.legacy_convex_id` column. Set `POLAR_ACCEPT_LEGACY_BUSINESS_IDS=false` to turn that off. Staging, the admin whose `APP_BASE_URL` is `staging.lobbystack.com`, leaves legacy references alone unless the setting is `true`, so the shared Polar organization can't route production customer events into the staging database.
 
 ## Understand the billing flow
 

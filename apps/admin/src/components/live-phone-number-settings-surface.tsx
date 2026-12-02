@@ -81,6 +81,10 @@ export function phoneNumberChooserText(t: TFunction<"settings">) {
       if (code === "extra_number_price_changed") return t("phoneNumber.extra.priceChanged");
       if (code === "number_country_restricted") return t("phoneNumber.countryRestricted");
       if (code === "trial_country_mismatch") return t("phoneNumber.countryMismatch");
+      if (code === "number_country_unknown") return t("phoneNumber.countryUnknown");
+      if (code === "number_country_mismatch") return t("phoneNumber.countryChanged");
+      // Numbers come only from the country of the browser's time zone, so a country without them is the person's.
+      if (code === "unsupported_country") return t("phoneNumber.countryRestricted");
       return getSettingsPhoneNumberErrorMessage(error, fallback);
     },
   };

@@ -50,12 +50,16 @@ export async function configureSchedulers(
     { queue: "maintenance", name: "partner-number-charges", type: "billing.chargePartnerNumbers", every: 60 * 60_000, businessId: null },
     // An extra number a business buys is charged within the hour, and again each month it's held.
     { queue: "maintenance", name: "extra-number-charges", type: "billing.chargeExtraNumbers", every: 60 * 60_000, businessId: null },
+    // A Polar webhook that never arrived still reaches the plan within a day. See BILLING_SYNC_MODE.
+    { queue: "maintenance", name: "polar-billing-sync", type: "billing.syncPolar", every: 24 * 60 * 60_000, businessId: null },
     // A partner's businesses pause within the hour once their 30 days after its tier ended are up, and the host deletes them within the hour at 90.
     { queue: "maintenance", name: "partner-lifecycle", type: "partnerLifecycle.advance", every: 60 * 60_000, businessId: null },
     // A partner's new domain goes live within a minute of the provider activating it; older ones are checked less often.
     { queue: "maintenance", name: "partner-domain-check", type: "partnerDomain.check", every: 60_000, businessId: null },
     // The Partner endpoints' Idempotency-Key records belong to no business, so one hourly job prunes them for every partner.
     { queue: "maintenance", name: "partner-api-retention", type: "api.partnerRetention", every: 60 * 60_000, businessId: null },
+    // The free trial marks belong to no business once theirs is deleted, so one hourly job prunes them all.
+    { queue: "maintenance", name: "number-trial-marks-retention", type: "numberTrial.pruneMarks", every: 60 * 60_000, businessId: null },
     // A call whose worker died keeps talking with nobody answering, so look every minute.
     { queue: "critical", name: "live-orphan-recovery", type: "live.recoverOrphans", every: 60_000, businessId: null },
   ];

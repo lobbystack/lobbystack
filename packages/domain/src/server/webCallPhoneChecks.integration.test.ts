@@ -131,6 +131,33 @@ describe.skipIf(!client)("website call phone codes against PostgreSQL", () => {
     });
   });
 
+  it("refuses once the business's day or everyone's hour is used up, or the counter fails, and queues nothing", async () => {
+    await rollbackTest(async (tx) => {
+      const { businessId, callId, context } = await seed(tx);
+      const counter = vi.fn().mockResolvedValueOnce(1).mockResolvedValueOnce(2).mockRejectedValueOnce(new Error("Redis is down.")).mockResolvedValueOnce(0);
+      const limited = { ...context, smsCodeCounter: counter };
+      expect(await requestWebCallPhoneCode(limited, { businessId, callId, phone })).toEqual({ ok: false, reason: "too_many_for_business" });
+      expect(await requestWebCallPhoneCode(limited, { businessId, callId, phone })).toEqual({ ok: false, reason: "unavailable" });
+      expect(await requestWebCallPhoneCode(limited, { businessId, callId, phone })).toEqual({ ok: false, reason: "unavailable" });
+      expect(counter).toHaveBeenLastCalledWith([expect.objectContaining({ name: "business-day", key: businessId }), expect.objectContaining({ name: "all-hour" })]);
+      await tx.execute(sql`reset role`);
+      expect(await tx.select({ id: webCallPhoneChecks.id }).from(webCallPhoneChecks).where(eq(webCallPhoneChecks.businessId, businessId))).toEqual([]);
+      await tx.execute(sql`set local role lobbystack_worker`);
+      expect(await requestWebCallPhoneCode(limited, { businessId, callId, phone })).toMatchObject({ ok: true });
+    });
+  });
+
+  it("doesn't count a request the call's own limits refuse", async () => {
+    await rollbackTest(async (tx) => {
+      const { businessId, callId, context } = await seed(tx);
+      const counter = vi.fn().mockResolvedValue(0);
+      const counted = { ...context, smsCodeCounter: counter };
+      for (let index = 0; index < WEB_CALL_CODES_PER_CALL; index += 1) await requestWebCallPhoneCode(counted, { businessId, callId, phone: `+1416555020${index}` });
+      expect(await requestWebCallPhoneCode(counted, { businessId, callId, phone: "+14165550209" })).toEqual({ ok: false, reason: "too_many_for_call" });
+      expect(counter).toHaveBeenCalledTimes(WEB_CALL_CODES_PER_CALL);
+    });
+  });
+
   it("refuses a number that opted out or that the business can't text", async () => {
     await rollbackTest(async (tx) => {
       const { businessId, callId, context } = await seed(tx);

@@ -494,6 +494,8 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
           too_many_for_call: "This call has sent as many codes as it can.",
           too_many_for_visitor: "This caller has asked for as many codes as they can today.",
           too_many_for_number: "That number has had as many codes as it can today.",
+          too_many_for_business: "This business has sent as many codes as it can today.",
+          unavailable: "Codes can't be sent right now.",
         };
         return { ok: false, reason: `${reasons[sent.reason]} Book without contactPhone and textConsent, and say the confirmation comes by email.` };
       },

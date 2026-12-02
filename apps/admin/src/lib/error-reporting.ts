@@ -1,5 +1,6 @@
 import { captureExceptionToPostHog, recordException, redactOtelExceptionText } from "@lobbystack/telemetry/node";
 
+import { deploymentEnvironment } from "@/lib/deployment-environment";
 import { releaseVersion } from "@/lib/release-version";
 
 const reported = new WeakSet<object>();
@@ -18,7 +19,34 @@ function databaseCause(error: Error): Record<string, string> | undefined {
   return Object.keys(fields).length ? fields : undefined;
 }
 
-export async function reportServerError(error: unknown, context: { operation: string; route?: string; method?: string; digest?: string; errorId?: string }): Promise<void> {
+export type ServerErrorContext = { operation: string; route?: string; method?: string; digest?: string; errorId?: string };
+
+export type PolarWebhookUnresolvedReason = "legacy_reference" | "no_reference" | "unknown_business" | "unknown_partner";
+
+/**
+ * What a Polar webhook report may carry: Polar's own ids, the event type and a
+ * reason code. Nothing here names a customer, so the fields are stored as they are.
+ */
+export type PolarWebhookErrorContext = {
+  operation: "polar_webhook.unresolved" | "polar_webhook.failed";
+  route: "/api/webhooks/polar";
+  method: "POST";
+  provider: "polar";
+  eventType?: string;
+  reason?: PolarWebhookUnresolvedReason;
+  providerEventId?: string;
+  subscriptionId?: string;
+};
+
+export async function reportServerError(error: unknown, context: ServerErrorContext): Promise<void> {
+  await report(error, context);
+}
+
+export async function reportPolarWebhookError(error: unknown, context: PolarWebhookErrorContext): Promise<void> {
+  await report(error, context);
+}
+
+async function report(error: unknown, context: ServerErrorContext | PolarWebhookErrorContext): Promise<void> {
   if (error && typeof error === "object") {
     if (reported.has(error)) return;
     reported.add(error);
@@ -30,7 +58,7 @@ export async function reportServerError(error: unknown, context: { operation: st
   // into the stack header, so keep only the frames below it.
   if (original.stack) safe.stack = [`${safe.name}: ${safe.message}`, ...original.stack.split("\n").slice(original.message.split("\n").length).filter((line) => /^\s+at /.test(line)).slice(0, 29).map(redactOtelExceptionText)].join("\n");
   const cause = databaseCause(original);
-  const properties = { ...context, service: "lobbystack-admin", environment: process.env.RAILWAY_ENVIRONMENT_NAME ?? process.env.NODE_ENV, release: releaseVersion(), alertable: true, ...(cause ? { cause } : {}) };
+  const properties = { ...context, service: "lobbystack-admin", environment: deploymentEnvironment(), release: releaseVersion(), alertable: true, ...(cause ? { cause } : {}) };
   console.error("[admin] exception", { ...properties, name: safe.name, message: safe.message, stack: safe.stack });
   recordException(safe);
   await captureExceptionToPostHog(safe, "system:lobbystack-admin", properties);

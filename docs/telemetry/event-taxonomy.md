@@ -78,6 +78,7 @@ Do not duplicate ownership between runtimes unless there is a specific analytics
 - `voice.provider_cost_recorded`
 - `voice.delegation_completed`: the worker answered one GPT-Live delegation with the agent. Carries `agentMs` (agent run time), `totalMs` (from the delegation event to the answer, including the wait for the caller's last words), `tools` (distinct tool names), `toolCount`, `modelSteps` (model calls the agent made), `directAnswer` (true when a tool result went to GPT-Live without a model call to phrase it), `toolMs` (time spent in tools), `modelMs` (`agentMs` minus `toolMs`) and `failed`. The worker also records each delegation's tokens and cost as a `$ai_generation` with the operation `voice.delegation`, and each business profile it writes from the knowledge sources as one with the operation `business.profile`. It never carries the request, the answer or the caller's number.
 - `voice.call_latency_recorded`: one summary per GPT-Live call, sent when the worker stops handling the call. See [GPT-Live call latency](#gpt-live-call-latency).
+- `voice.call_forwarded`: a carrier's voice webhook forwarded a call the agent didn't take, such as a call past the plan's minutes. `provider` is the carrier, `destination` is `transfer_number` or `owner_phone`, and `trial` is true during a free number trial. It never carries a phone number. A Telnyx number forwards on failure by itself, so only the calls Telnyx sends to the TeXML webhook record it.
 
 #### GPT-Live call latency
 
@@ -101,9 +102,10 @@ The answer gap skips caller speech that ended while the agent was still talking,
 
 ### SMS events
 
-- `sms.inbound_received`
-- `sms.delivery_accepted`
-- `sms.delivery_failed`
+- `sms.inbound_received`: a customer's text reached a business's number.
+- `sms.delivery_accepted`: the carrier took a text we sent. Every text goes out through `deliverOutbound`, so this counts them all. `deliveryContext` names the kind: `message` (a conversation reply), `changeCode`, `webCallCode`, `verificationCode`, `notification` or `operatorNotification`.
+- `sms.delivery_failed`: the carrier refused a text for good (`providerStatus` is `rejected`), or reported later that one failed or wasn't delivered. `deliveryContext` is as above.
+- `sms.provider_cost_recorded`: the carrier's price for a conversation text, with `costUsd` and `segments`.
 - `conversation.first_real_recorded`: a business's first real conversation, once per business, with `channel`. `kpi-spec.md` says what counts.
 - `onboarding.check_in_answered`: an owner confirmed an answer from the founder's check-in email, which LobbyStack no longer sends; links in emails already sent work for 30 days, with `answer` set to `still_testing`, `connect_number`, `test_call_mistakes`, or `not_a_fit`. The server records it once per business and answer.
 - `conversation.automation_paused`
@@ -305,6 +307,13 @@ The admin app sends unexpected server errors to PostHog Error Tracking as `$exce
 - `environment`
 - `release`
 - `route` and `method`, when a request failed
+
+The Polar webhook route (`/api/webhooks/polar`) reports two operations. Both carry `provider = polar`, `eventType`, and `providerEventId`, the delivery's `webhook-id`, which you can redeliver from Polar:
+
+- `polar_webhook.unresolved`: the route answered 200 without applying the event, so Polar won't retry it. The exception is `PolarWebhookUnresolvedError`, with `reason` set to `legacy_reference` (none of the customer's references is a UUID, which usually means a legacy id, and the deployment doesn't resolve legacy ids), `no_reference`, `unknown_business`, or `unknown_partner`. It adds `subscriptionId` when the event names one. Staging doesn't send it, since it gets production's events too. Support plans sold to no account don't report
+- `polar_webhook.failed`: the route answered 500 and Polar will retry. The exception is the error that failed the delivery
+
+Neither one sends the customer's reference, name, or email. The `ops.billing.webhook_unresolved` log line still prints the reference for whoever reads the logs.
 
 See [Configure error tracking alerts](./provider-failure-error-tracking.md) for the matching notification.
 

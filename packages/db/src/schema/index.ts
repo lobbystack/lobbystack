@@ -746,6 +746,9 @@ export const numberTrials = pgTable("number_trials", {
   // Null for a trial the owner started without a mobile (migration 0196).
   verifiedPhone: varchar("verified_phone", { length: 32 }),
   ipHash: text("ip_hash"),
+  // The keyed hash of the dashboard's device cookie and the browser's time zone at the claim (migration 0229).
+  deviceHash: text("device_hash"),
+  browserTimezone: text("browser_timezone"),
   status: varchar("status", { length: 16 }).default("reserved").notNull(),
   startedAt: timestamp("started_at", { withTimezone: true }),
   endsAt: timestamp("ends_at", { withTimezone: true }),
@@ -760,7 +763,26 @@ export const numberTrials = pgTable("number_trials", {
   index("number_trials_phone_idx").on(table.verifiedPhone),
   index("number_trials_user_idx").on(table.userId),
   index("number_trials_ip_created_idx").on(table.ipHash, table.createdAt),
+  index("number_trials_device_created_idx").on(table.deviceHash, table.createdAt),
   index("number_trials_claim_idx").on(table.claimId),
+]);
+
+// What each trial leaves after its workspace or account is deleted, so the once-per rules keep holding (migration 0230). Only definer functions read it.
+export const numberTrialMarks = pgTable("number_trial_marks", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  trialId: uuid("trial_id").unique().references(() => numberTrials.id, { onDelete: "set null" }),
+  userHash: text("user_hash").notNull(),
+  phoneHash: text("phone_hash"),
+  ipHash: text("ip_hash"),
+  deviceHash: text("device_hash"),
+  failed: boolean("failed").default(false).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  index("number_trial_marks_user_idx").on(table.userHash),
+  index("number_trial_marks_phone_idx").on(table.phoneHash),
+  index("number_trial_marks_ip_created_idx").on(table.ipHash, table.createdAt),
+  index("number_trial_marks_device_created_idx").on(table.deviceHash, table.createdAt),
+  index("number_trial_marks_created_idx").on(table.createdAt),
 ]);
 
 export const numberWaitlist = pgTable("number_waitlist", {
@@ -1180,6 +1202,8 @@ export const appointmentChangeVerifications = pgTable(
     codeHash: text("code_hash"),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     attemptCount: integer("attempt_count").default(0).notNull(),
+    // Codes this change has queued to the caller.
+    otpSendCount: integer("otp_send_count").default(0).notNull(),
     ...timestamps,
   },
   (table) => [index("appointment_verifications_appointment_idx").on(table.appointmentId), index("appointment_verifications_business_idx").on(table.businessId)],
@@ -1649,6 +1673,9 @@ export const billingAccounts = pgTable(
     overageVoiceMinuteRateMinor: integer("overage_voice_minute_rate_minor").default(0).notNull(),
     overageChatRateMinor: integer("overage_chat_rate_minor").default(0).notNull(),
     overageCapMinor: integer("overage_cap_minor"),
+    // A plan the host keeps by hand (migration 0234): Polar's webhooks and the
+    // billing sync leave the account alone. Only the system actor sets it.
+    planKeptByHand: boolean("plan_kept_by_hand").default(false).notNull(),
     // The subscription items that bill the business's overage on its
     // partner's Stripe, one per meter, for the subscription they name
     // (migration 0156). Only the worker and the system actor write them.
