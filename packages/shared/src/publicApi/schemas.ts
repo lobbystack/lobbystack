@@ -327,7 +327,7 @@ export const apiPhoneNumberOfferSchema = z.object({
   locality: z.string().nullable().describe("The city or area the number belongs to, when the carrier says."),
   region: z.string().nullable(),
   capabilities: z.object({ voice: z.boolean(), sms: z.boolean() }),
-  trial: z.boolean().describe("A free trial number, offered to a cloud business without a paid plan, as in the dashboard: once per business, per account and verified phone, and per network in 30 days. It stops answering when the trial ends unless the business starts a paid plan."),
+  trial: z.boolean().describe("Always false: free trial numbers start only in the dashboard, so an API key gets numbers on a paid plan."),
   offer_token: z.string().describe("Claim the number with this before expires_at. Only this business, and the account the key acts as or the partner's platform key that searched, can use it."),
   expires_at: timestamp,
 }).describe("A number the business can claim.");

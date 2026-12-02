@@ -418,7 +418,7 @@ describe.skipIf(!client)("phone numbers for a partner's business", () => {
       const inventory = { listAvailablePhoneNumbers: vi.fn(async () => [{ phoneE164: testNumber(), countryCode: "CA", capabilities: { sms: true, voice: true } }]) };
 
       // The search offers only the partner's trial number, which needs the owner's verified mobile, so it refuses before it offers one.
-      expect(await refusal(searchBusinessNumberInventory(context, { userId: owner!.userId, businessId, claimTokenSecret: "test-secret" }, inventory))).toMatchObject({ status: 409, code: "phone_verification_required" });
+      expect(await refusal(searchBusinessNumberInventory(context, { userId: owner!.userId, businessId, browserTimezone: "America/Toronto", claimTokenSecret: "test-secret" }, inventory))).toMatchObject({ status: 409, code: "phone_verification_required" });
       expect(inventory.listAvailablePhoneNumbers).not.toHaveBeenCalled();
 
       // Its partner is on Free, which includes no number. A claim refuses whichever way it comes, while a direct business on Starter still gets its number.
@@ -428,7 +428,7 @@ describe.skipIf(!client)("phone numbers for a partner's business", () => {
       const apiClaim = asWorker(tx, async () => await withBusinessTransaction(context.db, { businessId, actorType: "worker" }, async (inner) => await inner.execute(sql`select app.reserve_api_number_claim(${businessId}::uuid, ${owner!.userId}::uuid, 'onboarding', null, ${testNumber()}, '{}'::jsonb, ${randomUUID()}, ${randomUUID()}, null, true)`)));
       expect(await refusal(apiClaim)).toMatchObject({ code: "P0001", message: "partner_number_limit_reached" });
       // The partner's trial number needs the owner's verified mobile too, whatever the business's own entitlement.
-      const trialClaim = asAppSession(tx, async () => await withBusinessTransaction(context.db, { userId: owner!.userId, businessId, actorType: "operator" }, async (inner) => await inner.execute(sql`select app.reserve_trial_number_claim(${businessId}::uuid, ${owner!.userId}::uuid, ${testNumber()}, '{}'::jsonb, ${randomUUID()}, ${randomUUID()}, null)`)));
+      const trialClaim = asAppSession(tx, async () => await withBusinessTransaction(context.db, { userId: owner!.userId, businessId, actorType: "operator" }, async (inner) => await inner.execute(sql`select app.reserve_trial_number_claim(${businessId}::uuid, ${owner!.userId}::uuid, ${testNumber()}, '{}'::jsonb, ${randomUUID()}, ${randomUUID()}, null, null, null)`)));
       expect(await refusal(trialClaim)).toMatchObject({ code: "P0001", message: "phone_verification_required" });
     });
   });
@@ -511,7 +511,7 @@ describe.skipIf(!client)("the owner's onboarding", () => {
       expect((await state()).stage).toBe("verify_phone");
       // The partner gives it numbers, so there's no number step and no trial to offer.
       await expect(advanceOnboardingStage(context, { userId: owner!.userId, businessId, to: "phone_number" })).rejects.toThrow("Invalid onboarding transition from verify_phone to phone_number.");
-      expect(await getNumberTrialState(context, { userId: owner!.userId, businessId })).toEqual({ status: "none" });
+      expect(await getNumberTrialState(context, { userId: owner!.userId, businessId, browserTimezone: "America/Toronto" })).toEqual({ status: "none" });
 
       // Calls forward to the owner's phone, so they still verify it, and then they meet their agent.
       expect(await verifyPhone(tx, { userId: owner!.userId, businessId })).toMatchObject({ approved: true });

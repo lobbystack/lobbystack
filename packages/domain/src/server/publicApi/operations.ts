@@ -515,9 +515,9 @@ export async function endManagedPlanForApi(context: DomainContext, caller: ApiCa
 }
 
 // Phone numbers. A claim buys a real number, so the dashboard's rules apply:
-// a free trial number for a cloud business without a paid plan, a paid plan
-// for any other number, and its replacement and claim limits. Only the
-// onboarding stage order doesn't.
+// a paid plan for any number on the cloud, and its replacement and claim
+// limits. Only the onboarding stage order doesn't. Free trial numbers start
+// only in the dashboard.
 
 const checkout = "Start a paid plan with POST /billing/checkout.";
 
@@ -596,10 +596,9 @@ function offerSubject(claimant: NumberClaimant): string {
 /**
  * Finds numbers the business can claim, as offers signed for the account the
  * caller acts as, or for a partner's platform key, the key. `replaces` asks
- * for replacement offers instead. Without a paid plan, a cloud business is
- * offered free trial numbers when the dashboard would offer them. A partner's
- * key needs phone_numbers:purchase and its partner on a paid tier, and is
- * never offered one.
+ * for replacement offers instead. A cloud business needs a paid plan: free
+ * trial numbers come only from the dashboard. A partner's key needs
+ * phone_numbers:purchase and its partner on a paid tier.
  * `beforeSearch` runs once the business may search, just before the carrier
  * is asked, so a refused search uses up no search limit.
  */
@@ -646,10 +645,8 @@ export async function searchPhoneNumbersForApi(context: DomainContext, caller: A
 /**
  * Claims an offer, or with `replaces` a replacement offer for that number, and
  * queues its purchase. The offer must be for this business and the account
- * the caller acts as, or for a partner's platform key, the key. A trial offer
- * starts the business's free trial, once per business, person and phone, as
- * in the dashboard. Every key acts as one person, so each key gets one trial
- * at most, and a partner's key gets none.
+ * the caller acts as, or for a partner's platform key, the key. A free trial
+ * offer is refused: trials start only in the dashboard.
  */
 export async function claimPhoneNumberForApi(context: DomainContext, caller: ApiCaller, input: { offerToken: string; replaces?: string | undefined }, options: NumberClaimant & { claimTokenSecret: string }): Promise<ApiPhoneNumberClaim> {
   if (options.platformKeyId !== undefined) requirePartnerNumberPurchase(options.scopes);
@@ -662,11 +659,10 @@ export async function claimPhoneNumberForApi(context: DomainContext, caller: Api
   }
   if (offer.businessId !== caller.businessId || offer.userId !== offerSubject(options)) throw invalidRequest("This offer was made for another business or account. Search again with this key.", [{ path: "offer_token", message: "Made for another business or account." }]);
   if (offer.purpose !== purpose) throw invalidRequest(purpose === "replacement" ? "This offer is for a new number. Claim it with POST /phone-numbers/claims." : "This offer is for a replacement. Claim it with POST /phone-numbers/{phone_number_id}/replace.", [{ path: "offer_token", message: "The wrong kind of offer." }]);
-  // The dashboard checks a trial again where it's claimed, against the
-  // person's network and country, which an API request doesn't carry. Only
-  // the dashboard signs a trial that needs no text, including offers signed
-  // before offers named who signed them.
-  if (offer.selection.trial === true && (offer.via === "dashboard" || offer.selection.withoutSms === true)) throw invalidRequest("This free trial offer came from the dashboard. Claim it there, or search with POST /phone-numbers/search and claim one of those offers.", [{ path: "offer_token", message: "A dashboard trial offer." }]);
+  // A free trial number comes only from the dashboard, which checks the
+  // person's network, browser and device where it's claimed. An API request
+  // carries none of them, so the API claims no trial offer, whoever signed it.
+  if (offer.selection.trial === true) throw invalidRequest(`A free trial number is claimed in the dashboard. An API key buys numbers on a paid plan: ${checkout}`, [{ path: "offer_token", message: "A free trial offer." }]);
   return await inBusiness(context, caller, async (tx) => {
     // Revoking the key waits for this claim, and a key already revoked buys nothing.
     if (options.platformKeyId !== undefined) await lockActivePartnerPlatformKey(tx, options.platformKeyId);

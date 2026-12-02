@@ -2,17 +2,21 @@ import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 import { businesses } from "@lobbystack/db";
-import { countryCodeForTimezone, joinNumberWaitlist, numberCountries, onboardingNumberTrialOutlook, trialCountries, verifiedPhone } from "@lobbystack/domain";
+import { browserNumberCountry, countryCodeForTimezone, joinNumberWaitlist, numberCountries, onboardingNumberTrialOutlook, trialCountries, verifiedPhone } from "@lobbystack/domain";
 import { jsonError } from "@/lib/api-helpers";
 import { operatorRoute } from "@/lib/operator-request";
 import { numbersConfigured, requestIpHash } from "@/lib/telephony";
+import { requestBrowserTimezone } from "@/lib/browser-timezone";
+import { attachTrialDevice, requestTrialDeviceHash } from "@/lib/trial-device";
 import { trustedClientCountry } from "@/lib/trusted-client-ip";
 
 export const dynamic = "force-dynamic";
 
 // Where we sell numbers, where a free trial number is available, and the
-// country the business's time zone points to, which the number step starts on
-// whether or not we sell numbers there.
+// country the number step shows. With countryLocked, that's the country of the
+// browser's time zone, the only one it offers numbers in, or null when the
+// zone names none. A partner member setting up one of the partner's businesses picks the
+// country, starting on the one the business's time zone points to.
 // A hosted business usually reaches the number step without a text: a free
 // trial needs a verified email and a clean network, and asks for a mobile only
 // when the network can't be checked or already started a trial this month. A
@@ -23,11 +27,15 @@ export const GET = operatorRoute(async ({ request, userId, businessId, transacti
     business: (await tx.select({ timezone: businesses.timezone, deploymentMode: businesses.deploymentMode }).from(businesses).where(eq(businesses.id, businessId)).limit(1))[0],
     verified: await verifiedPhone(tx, { userId, businessId }),
   }));
-  const suggestedCountry = countryCodeForTimezone(business?.timezone) ?? null;
-  const trial = await onboardingNumberTrialOutlook(domain, { userId, businessId, ipHash: numbersConfigured() ? requestIpHash(request) : null, ipCountry: trustedClientCountry(request) });
+  const browserTimezone = requestBrowserTimezone(request);
+  const trial = await onboardingNumberTrialOutlook(domain, { userId, businessId, ipHash: numbersConfigured() ? requestIpHash(request) : null, ipCountry: trustedClientCountry(request), browserTimezone, deviceHash: requestTrialDeviceHash(request) });
+  // Numbers for a cloud business's own team come only from the browser's country.
+  const countryLocked = !trial.partnerMember && business?.deploymentMode === "cloud";
+  const suggestedCountry = countryLocked ? browserNumberCountry(browserTimezone) : countryCodeForTimezone(business?.timezone) ?? null;
   // verifiedPhone lets an owner who comes back see the phone they already verified.
   // numberRequired: a direct cloud owner goes on without a number only where we sell none. Self-hosted keeps its skip.
-  return NextResponse.json({ countries: numberCountries(), trialCountries: trialCountries(), suggestedCountry, verifyPhone: trial.verificationNeeded, trialRefusal: trial.refusal, verifiedPhone: verified?.phone ?? null, numberRequired: business?.deploymentMode === "cloud" });
+  // The number step's first read gives the browser its device cookie, which the search and the claim read.
+  return attachTrialDevice(request, NextResponse.json({ countries: numberCountries(), trialCountries: trialCountries(), suggestedCountry, verifyPhone: trial.verificationNeeded, trialRefusal: trial.refusal, verifiedPhone: verified?.phone ?? null, numberRequired: business?.deploymentMode === "cloud", countryLocked }));
 });
 
 // An owner in a country without numbers asks to hear when numbers arrive there.

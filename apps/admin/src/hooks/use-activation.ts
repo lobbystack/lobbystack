@@ -86,8 +86,13 @@ export function useActivation(businessId: string | undefined) {
   const trial = useQuery({ queryKey: ["number-trial", businessId], enabled: Boolean(businessId) && canSetUp, queryFn: () => requestJson<{ trial: { status: string; e164?: string; refusal?: string } }>(`/api/number-trial?businessId=${encodeURIComponent(businessId!)}`) });
   const trialNumber = trial.data?.trial?.status === "active" ? trial.data.trial.e164 ?? null : null;
   const trialAvailable = trial.data?.trial?.status === "available";
-  // The request comes from a country that gets no number, so no plan is offered for one.
-  const numberRestricted = trial.data?.trial?.refusal === "number_country_restricted";
+  // The request comes from a country that gets no number, or the browser's time
+  // zone names one we sell none in, so no plan is offered for one.
+  const numberRestricted = trial.data?.trial?.refusal === "number_country_restricted" || trial.data?.trial?.refusal === "number_country_unavailable";
+  // The browser's time zone names no country, and numbers come only from that country.
+  const numberCountryUnknown = trial.data?.trial?.refusal === "number_country_unknown";
+  // Until the trial state arrives, a free business can't tell a trial offer from the plans.
+  const trialPending = Boolean(businessId) && canSetUp && trial.isPending;
 
   const data = activation.data;
   // Self-hosting is carried by the business, not the billing row: a self-hosted
@@ -100,7 +105,7 @@ export function useActivation(businessId: string | undefined) {
   // screen; the upgrade dialog disables their current plan and hands out no numbers.
   const needsNumberClaim = Boolean(data?.paidPlanLive);
   // A live trial number already answers; the next step is forwarding the real line to it, and the banner asks for a plan.
-  const showsUpgrade = eligible && heardItWork && !needsNumberClaim && !trialNumber && !trialAvailable && !numberRestricted;
+  const showsUpgrade = eligible && heardItWork && !needsNumberClaim && !trialNumber && !trialAvailable && !numberRestricted && !numberCountryUnknown;
 
   useEffect(() => {
     // Marking an ineligible workspace would also suppress the real report once
@@ -120,5 +125,5 @@ export function useActivation(businessId: string | undefined) {
     openUpgradePlanDialog();
   }, [businessId, openUpgradePlanDialog, telemetry]);
 
-  return { canSetUp, data, eligible, heardItWork, needsNumberClaim, numberRestricted, trialAvailable, trialNumber, upgrade };
+  return { canSetUp, data, eligible, heardItWork, needsNumberClaim, numberCountryUnknown, numberRestricted, trialAvailable, trialNumber, trialPending, upgrade };
 }

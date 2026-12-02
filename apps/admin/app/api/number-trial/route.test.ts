@@ -32,3 +32,16 @@ it("passes no country when the deployment doesn't trust the header", async () =>
   await GET(request({ "cf-ipcountry": "BD" }));
   expect(fixture.domain).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ ipCountry: undefined }));
 });
+
+it("passes the browser's time zone, whose country decides where numbers come from", async () => {
+  await GET(request({ "x-browser-timezone": "Asia/Dhaka" }));
+  expect(fixture.domain).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ browserTimezone: "Asia/Dhaka" }));
+  await GET(request({ "x-browser-timezone": "not a zone; drop table" }));
+  expect(fixture.domain).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ browserTimezone: null }));
+});
+
+it("gives the browser its device cookie, which the trial checks read", async () => {
+  vi.stubEnv("NUMBER_CLAIM_TOKEN_SECRET", "s".repeat(40));
+  const response = await GET(request({}));
+  expect(response.headers.get("set-cookie")).toMatch(/^lobbystack\.device=[^;]+; Path=\/api; HttpOnly/);
+});

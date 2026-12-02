@@ -16,23 +16,31 @@ async function main(): Promise<void> {
     for (const id of [businessId, foreignBusinessId]) await withBusinessTransaction(worker.db, { businessId: id, actorType: "worker" }, async (tx) => { await tx.insert(businesses).values({ id, slug: `phone-${id}`, name: "Phone certification", timezone: "America/Toronto", businessType: "test", onboardingStage: "phone_number" }); if (id === businessId) { await tx.insert(businessMemberships).values({ businessId: id, userId, role: "business_owner", status: "active" }); await tx.insert(billingAccounts).values({ businessId: id, billingKey: `business:${id}`, plan: "starter", subscriptionState: "active" }); } });
 
     const secret = "phone-certification-secret-at-least-32-characters";
+    // The dashboard sends the browser's time zone, and a cloud business's team
+    // gets numbers only in that zone's country.
+    const browserTimezone = "America/Toronto";
+    const refusalCode = async (run: Promise<unknown>) => await run.then(() => "", (error: unknown) => String((error as { code?: unknown }).code));
 
-    // Number search no longer requires a personal verified phone. The workspace
-    // timezone seeds the market, and an explicit selection overrides it.
+    // Number search no longer requires a personal verified phone. The browser's
+    // time zone picks the market, and the chooser can't change it.
     const searched: Array<{ countryCode: string; areaCode?: string }> = [];
-    const locationMarket = await searchBusinessNumberInventory({ db: app.db }, { userId, businessId, claimTokenSecret: secret }, { listAvailablePhoneNumbers: async selection => { searched.push(selection); return [{ phoneE164: "+14165550111", countryCode: selection.countryCode, capabilities: { sms: true, voice: true } }]; } });
-    assert(locationMarket.market.countryCode === "CA" && locationMarket.market.source === "business_location", "Number search did not derive the market from the workspace location.");
-    const explicitMarket = await searchBusinessNumberInventory({ db: app.db }, { userId, businessId, selection: { countryCode: "US" }, claimTokenSecret: secret }, { listAvailablePhoneNumbers: async selection => [{ phoneE164: "+12125550123", countryCode: selection.countryCode, capabilities: { sms: true, voice: true } }] });
-    assert(explicitMarket.market.countryCode === "US" && explicitMarket.market.source === "selection", "An explicit country selection was not honored.");
-    let unsupportedCountry = false;
-    try { await searchBusinessNumberInventory({ db: app.db }, { userId, businessId, selection: { countryCode: "FR" } as unknown as Partial<NumberSelection>, claimTokenSecret: secret }, { listAvailablePhoneNumbers: async () => [] }); } catch { unsupportedCountry = true; }
-    assert(unsupportedCountry, "An unsupported country was accepted for number search.");
+    const browserMarket = await searchBusinessNumberInventory({ db: app.db }, { userId, businessId, browserTimezone, claimTokenSecret: secret }, { listAvailablePhoneNumbers: async selection => { searched.push(selection); return [{ phoneE164: "+14165550111", countryCode: selection.countryCode, capabilities: { sms: true, voice: true } }]; } });
+    assert(browserMarket.market.countryCode === "CA" && browserMarket.countryFixed && searched[0]?.countryCode === "CA", "Number search did not derive the market from the browser's time zone.");
+    // A selection of another country searches the browser's country instead, and
+    // an offer made for another country is refused at the claim.
+    const otherCountry = await searchBusinessNumberInventory({ db: app.db }, { userId, businessId, browserTimezone, selection: { countryCode: "US" }, claimTokenSecret: secret }, { listAvailablePhoneNumbers: async selection => [{ phoneE164: "+12125550123", countryCode: selection.countryCode, capabilities: { sms: true, voice: true } }] });
+    assert(otherCountry.market.countryCode === "CA" && otherCountry.countryFixed, "A selection of another country moved a business operator's market.");
+    const usOffer = (await searchBusinessNumberInventory({ db: app.db }, { userId, businessId, browserTimezone: "America/New_York", claimTokenSecret: secret }, { listAvailablePhoneNumbers: async selection => [{ phoneE164: "+12125550124", countryCode: selection.countryCode, capabilities: { sms: true, voice: true } }] })).numbers[0]!.claimToken;
+    assert(await refusalCode(reserveOnboardingNumberClaim({ db: app.db }, { userId, businessId, browserTimezone, claimToken: usOffer, claimTokenSecret: secret, idempotencyKey: "certification-other-country" })) === "number_country_mismatch", "A number in another country than the browser's was claimed.");
+    assert(await refusalCode(searchBusinessNumberInventory({ db: app.db }, { userId, businessId, claimTokenSecret: secret }, { listAvailablePhoneNumbers: async () => [] })) === "number_country_unknown", "A number search without the browser's time zone was accepted.");
+    const unsupportedCountry = await refusalCode(searchBusinessNumberInventory({ db: app.db }, { userId, businessId, browserTimezone: "Europe/Paris", selection: { countryCode: "FR" } as unknown as Partial<NumberSelection>, claimTokenSecret: secret }, { listAvailablePhoneNumbers: async () => [] }));
+    assert(unsupportedCountry === "unsupported_country", "An unsupported country was accepted for number search.");
 
     const areaCodeSearches: Array<{ areaCode?: string }> = [];
-    const offers = (await searchBusinessNumberInventory({ db: app.db }, { userId, businessId, selection: { countryCode: "CA", areaCode: "416" }, claimTokenSecret: secret }, { listAvailablePhoneNumbers: async (selection) => { areaCodeSearches.push(selection); return [{ phoneE164: "+14165550199", locality: "Toronto", region: "ON", countryCode: selection.countryCode, capabilities: { sms: true, voice: true } }]; } })).numbers;
+    const offers = (await searchBusinessNumberInventory({ db: app.db }, { userId, businessId, browserTimezone, selection: { countryCode: "CA", areaCode: "416" }, claimTokenSecret: secret }, { listAvailablePhoneNumbers: async (selection) => { areaCodeSearches.push(selection); return [{ phoneE164: "+14165550199", locality: "Toronto", region: "ON", countryCode: selection.countryCode, capabilities: { sms: true, voice: true } }]; } })).numbers;
     assert(offers.length === 1 && offers[0]?.claimToken && areaCodeSearches[0]?.areaCode === "416", "Signed number offer was not issued for the explicit area code.");
-    const claimId = await reserveOnboardingNumberClaim({ db: app.db }, { userId, businessId, claimToken: offers[0]!.claimToken, claimTokenSecret: secret, idempotencyKey: "certification-claim" });
-    const duplicateClaimId = await reserveOnboardingNumberClaim({ db: app.db }, { userId, businessId, claimToken: offers[0]!.claimToken, claimTokenSecret: secret, idempotencyKey: "certification-claim" });
+    const claimId = await reserveOnboardingNumberClaim({ db: app.db }, { userId, businessId, browserTimezone, claimToken: offers[0]!.claimToken, claimTokenSecret: secret, idempotencyKey: "certification-claim" });
+    const duplicateClaimId = await reserveOnboardingNumberClaim({ db: app.db }, { userId, businessId, browserTimezone, claimToken: offers[0]!.claimToken, claimTokenSecret: secret, idempotencyKey: "certification-claim" });
     assert(claimId === duplicateClaimId, "Claim reservation was not idempotent.");
     const provision = await claimNumberProvisioning({ db: worker.db }, { businessId, claimId });
     assert(provision?.e164 === "+14165550199", "Worker could not claim number provisioning.");
@@ -40,9 +48,9 @@ async function main(): Promise<void> {
     const persistedNumber = await withBusinessTransaction(worker.db, { businessId, actorType: "worker" }, async (tx) => (await tx.select().from(phoneNumbers).where(eq(phoneNumbers.id, phoneNumberId)))[0]);
     assert(persistedNumber?.status === "active" && persistedNumber.providerPhoneId === "PN_certification", "Provisioned phone number was not persisted.");
 
-    const replacementOffers = (await searchBusinessNumberInventory({ db: app.db }, { userId, businessId, purpose: "replacement", claimTokenSecret: secret }, { listAvailablePhoneNumbers: async (selection) => [{ phoneE164: "+14165550200", locality: "Toronto", region: "ON", countryCode: selection.countryCode, capabilities: { sms: true, voice: true } }] })).numbers;
-    const replacementClaimId = await reserveReplacementNumberClaim({ db: app.db }, { userId, businessId, claimToken: replacementOffers[0]!.claimToken, claimTokenSecret: secret, idempotencyKey: "certification-replacement" });
-    const duplicateReplacementClaimId = await reserveReplacementNumberClaim({ db: app.db }, { userId, businessId, claimToken: replacementOffers[0]!.claimToken, claimTokenSecret: secret, idempotencyKey: "certification-replacement" });
+    const replacementOffers = (await searchBusinessNumberInventory({ db: app.db }, { userId, businessId, browserTimezone, purpose: "replacement", claimTokenSecret: secret }, { listAvailablePhoneNumbers: async (selection) => [{ phoneE164: "+14165550200", locality: "Toronto", region: "ON", countryCode: selection.countryCode, capabilities: { sms: true, voice: true } }] })).numbers;
+    const replacementClaimId = await reserveReplacementNumberClaim({ db: app.db }, { userId, businessId, browserTimezone, claimToken: replacementOffers[0]!.claimToken, claimTokenSecret: secret, idempotencyKey: "certification-replacement" });
+    const duplicateReplacementClaimId = await reserveReplacementNumberClaim({ db: app.db }, { userId, businessId, browserTimezone, claimToken: replacementOffers[0]!.claimToken, claimTokenSecret: secret, idempotencyKey: "certification-replacement" });
     assert(replacementClaimId === duplicateReplacementClaimId, "Replacement reservation was not idempotent.");
     const replacementProvision = await claimNumberProvisioning({ db: worker.db }, { businessId, claimId: replacementClaimId });
     assert(replacementProvision?.e164 === "+14165550200", "Worker could not claim replacement provisioning.");
@@ -52,7 +60,7 @@ async function main(): Promise<void> {
     assert(replacementState.business?.phoneNumberReplacementUsedAt && !replacementState.business.phoneNumberReplacementReservedAt, "Replacement entitlement was not consumed atomically.");
     assert(replacementState.oldNumber?.status === "active" && replacementState.oldNumber.reclaimReason === "replacement" && retirementDelay > 29 * 24 * 60 * 60_000, "Previous number did not receive a 30-day retirement window.");
     assert(replacementState.newNumber?.status === "active" && replacementState.newNumber.providerPhoneId === "PN_replacement", "Replacement number was not activated before retirement.");
-    let secondReplacementDenied = false; try { await searchBusinessNumberInventory({ db: app.db }, { userId, businessId, purpose: "replacement", claimTokenSecret: secret }, { listAvailablePhoneNumbers: async () => [] }); } catch { secondReplacementDenied = true; }
+    let secondReplacementDenied = false; try { await searchBusinessNumberInventory({ db: app.db }, { userId, businessId, browserTimezone, purpose: "replacement", claimTokenSecret: secret }, { listAvailablePhoneNumbers: async () => [] }); } catch { secondReplacementDenied = true; }
     assert(secondReplacementDenied, "A second replacement was not denied.");
     await withBusinessTransaction(worker.db, { businessId, actorType: "worker" }, async (tx) => { await tx.update(phoneNumbers).set({ reclaimScheduledAt: new Date() }).where(and(eq(phoneNumbers.id, phoneNumberId), eq(phoneNumbers.businessId, businessId))); });
     const releasedProviderIds: string[] = [];
@@ -67,23 +75,23 @@ async function main(): Promise<void> {
       await tx.update(businesses).set({ onboardingStage: "complete" }).where(eq(businesses.id, foreignBusinessId));
       await tx.insert(billingAccounts).values({ businessId: foreignBusinessId, billingKey: `business:${foreignBusinessId}`, plan: "starter", subscriptionState: "active" });
     });
-    await skipOnboardingNumber({ db: app.db }, { userId, businessId: foreignBusinessId });
-    const revisitOffers = (await searchBusinessNumberInventory({ db: app.db }, { userId, businessId: foreignBusinessId, claimTokenSecret: secret }, { listAvailablePhoneNumbers: async selection => [{ phoneE164: "+14165550201", countryCode: selection.countryCode, capabilities: { sms: true, voice: true } }] })).numbers;
+    await skipOnboardingNumber({ db: app.db }, { userId, businessId: foreignBusinessId, browserTimezone });
+    const revisitOffers = (await searchBusinessNumberInventory({ db: app.db }, { userId, businessId: foreignBusinessId, browserTimezone, claimTokenSecret: secret }, { listAvailablePhoneNumbers: async selection => [{ phoneE164: "+14165550201", countryCode: selection.countryCode, capabilities: { sms: true, voice: true } }] })).numbers;
     let quotaBlocked = false;
-    try { await reserveOnboardingNumberClaim({ db: app.db }, { userId, businessId: foreignBusinessId, claimToken: revisitOffers[0]!.claimToken, claimTokenSecret: secret, idempotencyKey: "revisit-quota" }); } catch { quotaBlocked = true; }
+    try { await reserveOnboardingNumberClaim({ db: app.db }, { userId, businessId: foreignBusinessId, browserTimezone, claimToken: revisitOffers[0]!.claimToken, claimTokenSecret: secret, idempotencyKey: "revisit-quota" }); } catch { quotaBlocked = true; }
     assert(quotaBlocked, "Revisiting onboarding bypassed the daily phone purchase quota.");
     await withBusinessTransaction(worker.db, { businessId, actorType: "worker" }, async tx => tx.update(onboardingNumberClaimEvents).set({ purchasedAt: new Date(Date.now() - 2 * 24 * 60 * 60_000) }).where(eq(onboardingNumberClaimEvents.businessId, businessId)));
-    const revisitClaimId = await reserveOnboardingNumberClaim({ db: app.db }, { userId, businessId: foreignBusinessId, claimToken: revisitOffers[0]!.claimToken, claimTokenSecret: secret, idempotencyKey: "revisit-complete" });
+    const revisitClaimId = await reserveOnboardingNumberClaim({ db: app.db }, { userId, businessId: foreignBusinessId, browserTimezone, claimToken: revisitOffers[0]!.claimToken, claimTokenSecret: secret, idempotencyKey: "revisit-complete" });
     // A completed workspace has no stage gate, so only the claim itself stops a second purchase.
     let secondClaimError = "";
-    try { await reserveOnboardingNumberClaim({ db: app.db }, { userId, businessId: foreignBusinessId, claimToken: revisitOffers[0]!.claimToken, claimTokenSecret: secret, idempotencyKey: "revisit-second" }); } catch (error) { secondClaimError = String((error as { code?: unknown }).code); }
+    try { await reserveOnboardingNumberClaim({ db: app.db }, { userId, businessId: foreignBusinessId, browserTimezone, claimToken: revisitOffers[0]!.claimToken, claimTokenSecret: secret, idempotencyKey: "revisit-second" }); } catch (error) { secondClaimError = String((error as { code?: unknown }).code); }
     assert(secondClaimError.includes("number_claim_in_progress"), "A second number claim was reserved while the first was still in progress.");
     const getRevisitStage = async () => await withBusinessTransaction(worker.db, { businessId: foreignBusinessId, actorType: "worker" }, async tx => (await tx.select({ stage: businesses.onboardingStage }).from(businesses).where(eq(businesses.id, foreignBusinessId)))[0]?.stage);
     assert(await getRevisitStage() === "complete", "Revisiting number selection regressed completed onboarding.");
     await claimNumberProvisioning({ db: worker.db }, { businessId: foreignBusinessId, claimId: revisitClaimId });
     await completeNumberProvisioning({ db: worker.db }, { businessId: foreignBusinessId, claimId: revisitClaimId, e164: "+14165550201", providerPhoneId: "PN_revisit", voiceUrl: "https://app.test/voice", smsUrl: "https://app.test/sms" });
     assert(await getRevisitStage() === "complete", "Late phone provisioning regressed completed onboarding.");
-    console.log(JSON.stringify({ noPersonalPhoneRequired: true, businessLocationMarket: true, explicitSelectionMarket: true, unsupportedCountryDenied: true, signedOfferIssued: true, claimIdempotent: true, numberProvisioned: true, replacementIdempotent: true, replacementActivatedBeforeRetirement: true, replacementEntitlementConsumed: true, retirementWindowScheduled: true, providerSidSafeReclaim: true, completedOnboardingRevisit: true, revisitPurchaseQuotaPreserved: true, concurrentClaimDenied: true, completedProgressPreserved: true }));
+    console.log(JSON.stringify({ noPersonalPhoneRequired: true, browserCountryMarket: true, otherCountryRefused: true, missingTimezoneRefused: true, unsupportedCountryDenied: true, signedOfferIssued: true, claimIdempotent: true, numberProvisioned: true, replacementIdempotent: true, replacementActivatedBeforeRetirement: true, replacementEntitlementConsumed: true, retirementWindowScheduled: true, providerSidSafeReclaim: true, completedOnboardingRevisit: true, revisitPurchaseQuotaPreserved: true, concurrentClaimDenied: true, completedProgressPreserved: true }));
   } finally {
     for (const id of [businessId, foreignBusinessId]) await withBusinessTransaction(worker.db, { businessId: id, actorType: "worker" }, async (tx) => await tx.delete(businesses).where(eq(businesses.id, id))).catch(() => undefined);
     await auth.db.delete(users).where(eq(users.id, userId)).catch(() => undefined); await Promise.all([auth.pool.end(), app.pool.end(), worker.pool.end()]);
