@@ -204,8 +204,9 @@ describe.skipIf(!client)("the number a business texts from", () => {
   it("is the business's own number on cloud when that number is outside North America, such as a UK mobile", async () => {
     vi.stubEnv("TWILIO_ALERT_SMS_FROM", SHARED);
     await rollbackTest(async (tx) => {
-      const business = await seed(tx, { selfHosted: false, ownNumber: `+447700${String(randomInt(0, 1_000_000)).padStart(6, "0")}` });
-      const customer = `+447400${String(randomInt(0, 1_000_000)).padStart(6, "0")}`;
+      // Both in British mobile ranges. Parts of +447700 belong to Jersey, which texts only Jersey.
+      const business = await seed(tx, { selfHosted: false, ownNumber: `+447400${String(randomInt(0, 1_000_000)).padStart(6, "0")}` });
+      const customer = `+447401${String(randomInt(0, 1_000_000)).padStart(6, "0")}`;
       const appointmentId = await business.book(customer, "agreed");
       expect(await business.deliver(appointmentId, "booking_confirmation")).toMatchObject({ kind: "ready", delivery: { to: customer, from: business.ownNumber } });
       expect(await business.changeCode(await business.book(customer), customer)).toMatchObject({ issued: { ok: true }, from: business.ownNumber });
