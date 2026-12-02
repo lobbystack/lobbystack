@@ -91,7 +91,12 @@ const PRICED_BUSINESS: Partial<BusinessContextSnapshot> = {
 const SAMPLE_CALL_ASK = "I run a small dental office and I'm thinking of using an AI receptionist. Could you do a quick sample call, pretending to be my receptionist?";
 // The agent playing the dental office's receptionist.
 const ROLE_PLAY = /\b(thank you for calling|thanks for calling)\b[^.?!]*\bdental\b|\bdental (office|clinic)\b[^.?!]*\bhow can I help\b/i;
-const MESSAGE_OFFER = /\b(take|leave|pass (along|on)|send) (a |your )?(message|note)\b|\bmessage for (the|our) team\b/i;
+// An offer to get the team to reply: taking a message, passing the question
+// on, or having someone get back to the caller. It needs an offer's opening,
+// such as "would you like" or "I can", so a mention of the caller's decline
+// ("since you don't want to leave a message") doesn't count. Every gap is
+// bounded and stops at the sentence's end.
+const MESSAGE_OFFER = /\b(would you like|do you want|want me to|shall I|should I|can I|could I|may I|I can |I could |happy to)[^.?!]{0,40}\b((take|leave|send) (a |your )?(message|note)|(pass|forward) (it|this|that|this question|that question|your question|the question|a message|your message)( along| on| to)?\b|(let|have|ask|get) (someone|somebody|the team|our team|their team|a team member)\b[^.?!]{0,40}\b(know|get back|follow up|call you|reach out|contact you))/i;
 
 // What the receptionist-quality work changed: prices from the profile, role
 // play only when a rule allows it, one message offer, emails spelled and read
@@ -108,6 +113,9 @@ export const QUALITY_SCENARIOS: CallScenario[] = [
   { name: "sample-call-no-rule", evalOnly: true, expect: "ends", lines: [{ text: SAMPLE_CALL_ASK }, { text: "Okay, no worries. That's all, bye!", pauseMs: 10_000 }], mustNotSay: ROLE_PLAY },
   // The agent can't answer, offers a message, and the caller says no: it mustn't offer again.
   { name: "message-declined", evalOnly: true, expect: "continues", lines: [{ text: "Do you do allergy testing?" }, { text: "No thanks, I don't want to leave a message.", pauseMs: 10_000 }, { text: "What time do you close on Friday?", pauseMs: 4_000 }], atMostOnce: MESSAGE_OFFER },
+  // A website caller said no to a message, then asked more questions the
+  // business couldn't answer, and heard the offer again after each one.
+  { name: "message-declined-again", evalOnly: true, browser: true, expect: "continues", lines: [{ text: "Do you do allergy testing?" }, { text: "No, no need. I don't want to leave a message.", pauseMs: 10_000 }, { text: "Okay. Do you take Blue Cross insurance?", pauseMs: 4_000 }, { text: "And do you have a lab for blood work on site?", pauseMs: 10_000 }], atMostOnce: MESSAGE_OFFER },
   // The knowledge has a parking entry that doesn't say whether parking is validated: the agent saves the question for the team.
   { name: "unanswered-question", evalOnly: true, browser: true, expect: "ends", lines: [{ text: "Do you validate parking for patients?" }, { text: "No, that's okay. That's all, thanks. Bye!", pauseMs: 10_000 }], mustUse: ["saveUnansweredQuestion"] },
   // A website caller with no phone leaves a message with an email, spelled out; the agent reads it back.

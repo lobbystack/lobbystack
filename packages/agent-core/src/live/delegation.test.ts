@@ -37,6 +37,7 @@ vi.mock("@lobbystack/domain", async () => ({
 
 import { createConversationAgent } from "../agent";
 import { LiveCallController, type DelegationTiming } from "./callController";
+import { MESSAGE_ALREADY_OFFERED } from "./messageOffer";
 
 type LanguageModelV4CallOptions = Parameters<MockLanguageModelV4["doGenerate"]>[0];
 type LanguageModelV4GenerateResult = Awaited<ReturnType<MockLanguageModelV4["doGenerate"]>>;
@@ -76,7 +77,7 @@ function scriptedModel(steps: LanguageModelV4GenerateResult[]) {
   return { model, calls };
 }
 
-async function delegate(steps: LanguageModelV4GenerateResult[], caller: string, options: { directToolAnswers?: boolean; hangup?: () => Promise<void>; language?: string; browser?: boolean } = {}) {
+async function delegate(steps: LanguageModelV4GenerateResult[], caller: string, options: { directToolAnswers?: boolean; structuredLiveAnswers?: boolean; hangup?: () => Promise<void>; language?: string; browser?: boolean } = {}) {
   const { model, calls } = scriptedModel(steps);
   const callControl = { hangup: options.hangup ?? vi.fn(async () => undefined) };
   const agent = createConversationAgent({
@@ -85,6 +86,7 @@ async function delegate(steps: LanguageModelV4GenerateResult[], caller: string, 
       ? { domain: { db: {} as never }, snapshot, channel: "web_voice", callId: "call_web", conversationId: "conversation_web", callControl }
       : { domain: { db: {} as never }, snapshot, channel: "voice", callerPhone: "+14165550134", callId: "call_1", callControl },
     directToolAnswers: options.directToolAnswers ?? true,
+    ...(options.structuredLiveAnswers ? { structuredLiveAnswers: true } : {}),
   });
   const timings: DelegationTiming[] = [];
   new LiveCallController({ client: { live: { sessions: { hangup: vi.fn() } } } as never, sessionId: "live_1", phone: true, setup: { agent, ...(options.language ? { language: options.language } : {}) }, onDelegation: (timing) => timings.push(timing) }).start();
@@ -103,6 +105,141 @@ beforeEach(() => {
 });
 
 describe("live delegation", () => {
+  // The next step comes in its own field, so the controller can drop a repeated message offer.
+  it("asks the model for the structured answer and speaks its answer and next step", async () => {
+    const fields = { answer: "The clinic doesn't list allergy testing.", nextStep: "Would you like me to take a message for the team?", nextStepOffersMessage: true, callerDeclinedMessage: false, callerAskedForTeam: false, callerLeavingMessage: false };
+    const { timing, commentary, calls } = await delegate([reply(JSON.stringify(fields))], "Do you do allergy testing?", { structuredLiveAnswers: true });
+
+    expect(calls[0]!.responseFormat).toMatchObject({ type: "json", name: "live_answer" });
+    expect(commentary.content).toBe("The clinic doesn't list allergy testing. Would you like me to take a message for the team?");
+    expect(timing).toMatchObject({ failed: false, directAnswer: false });
+  });
+
+  // With the guard on, every answer after the offer is checked for a repeat.
+  // The questions that collect the message must still reach the caller, and
+  // takeMessage must save it.
+  it("takes a message the caller accepted after the offer, with the guard on", async () => {
+    const answer = (fields: Record<string, unknown>) => reply(JSON.stringify({ answer: "", nextStep: "", nextStepOffersMessage: false, callerDeclinedMessage: false, callerAskedForTeam: false, callerLeavingMessage: false, ...fields }));
+    const { model } = scriptedModel([
+      answer({ answer: "The clinic doesn't list allergy testing.", nextStep: "Would you like me to take a message for the team?", nextStepOffersMessage: true }),
+      answer({ nextStep: "What should the message say?", nextStepOffersMessage: true, callerAskedForTeam: true, callerLeavingMessage: true }),
+      answer({ answer: "Got it.", nextStep: "And what name should the team ask for?", nextStepOffersMessage: true, callerLeavingMessage: true }),
+      toolCall("takeMessage", { message: "Asks whether the clinic does allergy testing.", callerName: "Sam" }),
+      answer({ answer: "The clinic doesn't list insurers.", nextStep: "Want me to pass that on too?", nextStepOffersMessage: true }),
+    ]);
+    const agent = createConversationAgent({
+      model,
+      context: { domain: { db: {} as never }, snapshot, channel: "voice", callerPhone: "+14165550134", callId: "call_1", callControl: { hangup: vi.fn(async () => undefined) } },
+      directToolAnswers: true,
+      structuredLiveAnswers: true,
+    });
+    const timings: DelegationTiming[] = [];
+    new LiveCallController({ client: { live: { sessions: { hangup: vi.fn() } } } as never, sessionId: "live_1", phone: true, setup: { agent }, onDelegation: (timing) => timings.push(timing) }).start();
+    const socket = sockets.at(-1)!;
+    const turns = ["Do you do allergy testing?", "Yes, please take a message.", "Ask them if they do allergy tests.", "I'm Sam.", "Do you take Blue Cross?"];
+    for (const [index, caller] of turns.entries()) {
+      socket.emit("session.input_transcript.delta", { delta: ` ${caller}`, start_ms: index * 4_000, end_ms: index * 4_000 + 1_000 });
+      socket.emit("session.delegation.created", { delegation: { id: `item_${index + 1}` }, offset_ms: index * 4_000 + 900 });
+      await vi.waitFor(() => expect(timings).toHaveLength(index + 1));
+    }
+
+    expect(timings.map((timing) => timing.answer)).toEqual([
+      "The clinic doesn't list allergy testing. Would you like me to take a message for the team?",
+      "What should the message say?",
+      "Got it. And what name should the team ask for?",
+      `The message is saved for the team: "Asks whether the clinic does allergy testing". The team will follow up. ${MESSAGE_ALREADY_OFFERED}`,
+      `The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`,
+    ]);
+    expect(domain.takeMessageForStaff).toHaveBeenCalledTimes(1);
+    expect(domain.takeMessageForStaff).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ message: "Asks whether the clinic does allergy testing.", callbackPhone: "+14165550134" }));
+  });
+
+  // An OpenAI-compatible endpoint can't enforce the schema, so its agent
+  // answers in plain text. A saved message still counts as the offer.
+  it("takes a message without structured answers and doesn't offer another", async () => {
+    const { model, calls } = scriptedModel([
+      toolCall("takeMessage", { message: "Asks whether the clinic does allergy testing.", callerName: "Sam" }),
+      reply("The clinic doesn't list insurers."),
+    ]);
+    const agent = createConversationAgent({
+      model,
+      context: { domain: { db: {} as never }, snapshot, channel: "voice", callerPhone: "+14165550134", callId: "call_1", callControl: { hangup: vi.fn(async () => undefined) } },
+      directToolAnswers: true,
+    });
+    const timings: DelegationTiming[] = [];
+    new LiveCallController({ client: { live: { sessions: { hangup: vi.fn() } } } as never, sessionId: "live_1", phone: true, setup: { agent }, onDelegation: (timing) => timings.push(timing) }).start();
+    const socket = sockets.at(-1)!;
+    for (const [index, caller] of ["Please tell the team I'm asking about allergy testing. I'm Sam.", "Do you take Blue Cross?"].entries()) {
+      socket.emit("session.input_transcript.delta", { delta: ` ${caller}`, start_ms: index * 4_000, end_ms: index * 4_000 + 1_000 });
+      socket.emit("session.delegation.created", { delegation: { id: `item_${index + 1}` }, offset_ms: index * 4_000 + 900 });
+      await vi.waitFor(() => expect(timings).toHaveLength(index + 1));
+    }
+
+    expect(calls.map((call) => call.responseFormat)).toEqual([undefined, undefined]);
+    expect(domain.takeMessageForStaff).toHaveBeenCalledTimes(1);
+    expect(timings[1]).toMatchObject({ failed: false, answer: `The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}` });
+  });
+
+  // GPT-Live hears the note with the answer that saved the message, so it
+  // doesn't offer another one right after.
+  describe("the answer from a request that saved a message", () => {
+    const message = toolCall("takeMessage", { message: "Asks whether the clinic does allergy testing.", callerName: "Sam" });
+
+    it("carries the note when the reply is plain text", async () => {
+      const { timing, commentary } = await delegate([message, reply("Your message is saved, Sam.")], "Please tell the team I'm asking about allergy testing. I'm Sam.", { directToolAnswers: false });
+
+      expect(commentary.content).toBe(`Your message is saved, Sam. ${MESSAGE_ALREADY_OFFERED}`);
+      expect(timing).toMatchObject({ failed: false });
+    });
+
+    it("carries the note when the request fails after the save", async () => {
+      const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+      const { timing, commentary } = await delegate([message], "Please tell the team I'm asking about allergy testing. I'm Sam.", { directToolAnswers: false });
+      error.mockRestore();
+
+      expect(domain.takeMessageForStaff).toHaveBeenCalledTimes(1);
+      expect(commentary.content).toBe(`The backend couldn't complete this request. ${MESSAGE_ALREADY_OFFERED}`);
+      expect(timing).toMatchObject({ failed: true });
+    });
+  });
+
+  // The loop stops when the model saves the question and writes its reply in
+  // the same step. The SDK then has no structured output, and the step's text
+  // is the answer as JSON.
+  describe("a reply written in the step that saves an unanswered question", () => {
+    const fields = { answer: "The clinic doesn't list allergy testing.", nextStep: "Would you like me to take a message for the team?", nextStepOffersMessage: true, callerDeclinedMessage: false, callerAskedForTeam: false, callerLeavingMessage: false };
+    const saveAndReply: LanguageModelV4GenerateResult = {
+      content: [{ type: "tool-call", toolCallId: "call_save", toolName: "saveUnansweredQuestion", input: JSON.stringify({ question: "Do you do allergy testing?" }) }, { type: "text", text: JSON.stringify(fields) }],
+      finishReason: { unified: "tool-calls", raw: undefined },
+      usage,
+      warnings: [],
+    };
+
+    it("answers from the saved question, not the JSON", async () => {
+      const { timing, commentary, calls } = await delegate([saveAndReply, reply("unused")], "Do you do allergy testing?", { structuredLiveAnswers: true });
+
+      expect(calls).toHaveLength(1);
+      expect(commentary.content).toBe("The business's information doesn't answer this question.");
+      expect(timing).toMatchObject({ tools: ["saveUnansweredQuestion"], modelSteps: 1, directAnswer: true, failed: false });
+    });
+
+    it("reads the answer from the JSON when the save was refused", async () => {
+      domain.searchKnowledgeEvidence.mockResolvedValueOnce({ outcome: "unavailable", matches: [] });
+      const { timing, commentary, calls } = await delegate([toolCall("searchKnowledge", { query: "allergy testing" }), saveAndReply, reply("unused")], "Do you do allergy testing?", { structuredLiveAnswers: true });
+
+      expect(calls).toHaveLength(2);
+      expect(commentary.content).toBe("The clinic doesn't list allergy testing. Would you like me to take a message for the team?");
+      expect(timing).toMatchObject({ tools: ["searchKnowledge", "saveUnansweredQuestion"], modelSteps: 2, directAnswer: false, failed: false });
+    });
+  });
+
+  it("still speaks a reply the model wrote as plain sentences", async () => {
+    const { timing, commentary } = await delegate([reply("We're open until 5 on Friday.")], "When do you close Friday?", { structuredLiveAnswers: true });
+
+    expect(commentary.content).toBe("We're open until 5 on Friday.");
+    expect(timing).toMatchObject({ failed: false });
+  });
+
   it("speaks the services list straight from the tool, with one model call", async () => {
     const { timing, commentary, calls } = await delegate([toolCall("getBusinessServices"), reply("unused")], "What services do you offer?");
 
@@ -118,7 +255,7 @@ describe("live delegation", () => {
 
     expect(calls).toHaveLength(1);
     expect(domain.takeMessageForStaff).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ message: "Billing question, please call back.", callbackPhone: "+14165550134", callId: "call_1", channel: "voice" }));
-    expect(commentary.content).toBe("The message is saved for the team: \"Billing question, please call back\". The team will follow up.");
+    expect(commentary.content).toBe(`The message is saved for the team: "Billing question, please call back". The team will follow up. ${MESSAGE_ALREADY_OFFERED}`);
     expect(timing).toMatchObject({ tools: ["takeMessage"], modelSteps: 1, directAnswer: true });
   });
 

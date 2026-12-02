@@ -167,6 +167,7 @@ OPENAI_API_KEY=your_openai_api_key pnpm voice:eval --browser --scenario ask-for-
 | `sample-call-rule` | A business rule allows a sample call, so the agent plays a receptionist answering the phone. |
 | `sample-call-no-rule` | Without that rule, the agent declines and doesn't play the role. |
 | `message-declined` | The caller turns down a message, and the agent doesn't offer one again. |
+| `message-declined-again` | A website caller turns down a message, then asks two more questions the business can't answer. The agent offers no message after either one. |
 | `web-message-email` | A website caller with no phone leaves a message with a spelled email, which the agent reads back without asking for a phone number. |
 | `book-with-email` | A website caller books with a spelled email, which the agent reads back. The booking itself fails in the eval. |
 | `knowledge-fr` | A French caller asks the English business about parking and hears the answer in French. |

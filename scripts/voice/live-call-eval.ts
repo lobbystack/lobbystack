@@ -9,7 +9,7 @@
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 
-import { buildBrowserSessionConfig, buildPhoneSessionConfig, callerIsDone, callerIsLeaving, createAgentModel, createConversationAgent, LiveCallController, liveDelegationEnvironment, SILENCE_CHECK_IN_MS, SILENCE_TIMEOUT_MS, type CallControl, type LiveCallSummary, type AgentStandIns } from "@lobbystack/agent-core";
+import { buildBrowserSessionConfig, buildPhoneSessionConfig, callerIsDone, callerIsLeaving, createAgentModel, createConversationAgent, LiveCallController, liveDelegationEnvironment, SILENCE_CHECK_IN_MS, SILENCE_TIMEOUT_MS, supportsStructuredLiveAnswers, type CallControl, type LiveCallSummary, type AgentStandIns } from "@lobbystack/agent-core";
 import { defaultGreeting, demoSnapshot, isRuntimeLocale, runtimeLocales, type BusinessContextSnapshot } from "@lobbystack/shared";
 import OpenAI from "openai";
 import type { SidebandWS } from "openai/resources/live/sideband/ws";
@@ -72,6 +72,8 @@ type Scenario = (typeof scenarios)[number];
 const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 const model = createAgentModel(liveDelegationEnvironment());
 if (!model) throw new Error("No delegation model: set OPENAI_API_KEY or the AI_CHAT_* variables.");
+// As in the worker: structured answers only where the endpoint enforces the schema.
+const structuredLiveAnswers = supportsStructuredLiveAnswers();
 
 // μ-law, as on a phone line.
 function mulaw(sample: number): number {
@@ -214,6 +216,7 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
     model: agentModel,
     context: { domain: { db: {} as never }, snapshot, channel: browser ? "web_voice" : "voice", callId: "eval", callControl, standIns },
     directToolAnswers: true,
+    structuredLiveAnswers,
   });
   const closed = new Promise<LiveCallSummary>((resolve) => {
     controller = new LiveCallController({
