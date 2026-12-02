@@ -90,6 +90,21 @@ it("keeps the state cookie as long as Better Auth keeps the sign-in state", asyn
   expect(attributes).toEqual(expect.arrayContaining(["httponly", "samesite=lax", "path=/"]));
 });
 
+it("sends a Google answer it can't match to a sign-in back to the sign-in page with the error", async () => {
+  const { getAuth } = await import("./auth");
+  const { isLegacyPublicRoutePath } = await import("./locale-path");
+  const auth = getAuth() as { handler: (request: Request) => Promise<Response> };
+  // With no sign-in state there's no page to go back to, so Better Auth uses its error URL.
+  const unknown = await auth.handler(new Request(`${base}/api/auth/callback/google?code=fixture&state=unknown`, { headers: hostBrand }));
+  expect(unknown.headers.get("location")).toBe("/login?error=state_mismatch");
+  const missing = await auth.handler(new Request(`${base}/api/auth/callback/google?code=fixture`, { headers: hostBrand }));
+  expect(missing.headers.get("location")).toBe("/login?error=state_not_found");
+  const errorPage = await auth.handler(new Request(`${base}/api/auth/error?error=state_mismatch`, { headers: hostBrand }));
+  expect(errorPage.headers.get("location")).toBe("/login?error=state_mismatch");
+  // The proxy sends /login on to the sign-in page in the visitor's language, query included.
+  expect(isLegacyPublicRoutePath("/login")).toBe(true);
+});
+
 it("links Google to an existing verified account with the same email", async () => {
   seedUser(true);
   const { callback } = await signInWithGoogle({ sub: "google-owner", email: "owner@example.invalid", email_verified: true });

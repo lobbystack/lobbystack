@@ -378,6 +378,9 @@ function createAuth(adapterDatabase?: Parameters<typeof drizzleAdapter>[0]) {
     trustedOrigins: authTrustedOrigins,
     secret: process.env.BETTER_AUTH_SECRET ?? process.env.SESSION_ENCRYPTION_KEY ?? "development-only-change-me",
     ...(secondaryStorage ? { secondaryStorage } : {}),
+    // A Google answer that carries no page to return to lands on the sign-in page, which shows
+    // the error, instead of Better Auth's own error page. The proxy adds the visitor's locale.
+    onAPIError: { errorURL: "/login" },
     advanced: {
       useSecureCookies: secureCookies,
       database: { generateId: () => randomUUID() },
