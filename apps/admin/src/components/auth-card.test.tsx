@@ -261,6 +261,17 @@ describe("Continue with Google", () => {
     expect(screen.queryByText("errors.googleFailed")).toBeNull();
     expect(analytics.record).not.toHaveBeenCalled();
   });
+  it("starts Google once from the marketing site's link, so a reload or Back doesn't start it again", async () => {
+    window.history.replaceState(null, "", "/fr/signup?provider=google&returnTo=%2Fagent&source=calculator");
+    vi.mocked(fetch).mockResolvedValue(Response.json({ url: "https://accounts.google.com/o/oauth2/v2/auth?state=fixture", redirect: true }));
+    render(<AuthCard google mode="signup" />);
+    await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+    expect(`${window.location.pathname}${window.location.search}`).toBe("/fr/signup?returnTo=%2Fagent&source=calculator");
+    cleanup();
+    render(<AuthCard google mode="signup" />);
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(fetch).toHaveBeenCalledOnce();
+  });
   it("tells an unverified account holder to use their password", () => {
     window.history.replaceState(null, "", "/en/login?error=account_not_linked");
     render(<AuthCard google mode="login" />);

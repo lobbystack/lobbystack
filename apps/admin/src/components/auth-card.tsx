@@ -90,6 +90,10 @@ export function AuthCard({ mode, google = false, passkey = false, partner }: { m
     const params = new URLSearchParams(window.location.search);
     if (params.get("provider") !== "google" || params.get("error")) return;
     autoGoogleStarted.current = true;
+    // A reload or Back would otherwise start a second flow and replace the first one's state cookie.
+    params.delete("provider");
+    const query = params.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
     void continueWithGoogle();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once on arrival
   }, [google]);
