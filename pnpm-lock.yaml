@@ -204,6 +204,7 @@ overrides:
   basic-ftp: ^5.3.1
   body-parser@<2.0.0: ^1.20.9
   body-parser@>=2.0.0: ^2.3.0
+  cross-spawn: ^7.1.2
   brace-expansion@<2.0.0: ^1.1.21
   brace-expansion@>=4.0.0: ^5.0.12
   fflate@>=0.8.0 <0.8.3: ^0.8.3
@@ -250,7 +251,7 @@ overrides:
   source-map-js: ^1.2.2
   svgo: ^4.1.0
   systeminformation: ^5.33.16
-  tar: ^7.5.21
+  tar: ^8.0.2
   undici: ^7.30.1
   uuid: ^14.0.0
   ws: ^8.22.0
@@ -258,6 +259,7 @@ overrides:
   zod: ^4.6.6
 
 patchedDependencies:
+  '@mintlify/previewing': 24a861e547c9706fcb8f6d99145849cd9c35dcc1cdccb118d0c8de95c3e2dbe4
   front-matter@4.0.2: 875eedd0a0f84b8e68a48071b66cf2185194c2ba72ef7bdf6218573e5b87e378
 
 importers:
@@ -2027,10 +2029,6 @@ packages:
 
   '@ioredis/commands@2.0.0':
     resolution: {integrity: sha512-vrx0AE/T0h7cRZwfo1M39Cr+ZhZrkf0V8mQN75wucKCxCLD9l/VX6no3gFvrLqD1IlG/1LtzWovqEw3t0Vr9zg==}
-
-  '@isaacs/fs-minipass@4.0.1':
-    resolution: {integrity: sha512-wgm9Ehl2jpeqP3zw/7mo3kRHFp5MEDhqAdwy1fTGkHAwnkGOVsgpvQhL8B5n1qlb01jV3n/bI0ZfZp5lWA1k4w==}
-    engines: {node: '>=18.0.0'}
 
   '@isaacs/nonrecursive-glob-match@1.1.0':
     resolution: {integrity: sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==}
@@ -4298,10 +4296,6 @@ packages:
   chownr@1.1.4:
     resolution: {integrity: sha512-jJ0bqzaylmJtVnNgzTeSOs8DPavpbYgEr/b0YL8/2GO3xJEhInFmhKMUnEJQjZumK7KXGFhUy89PrsJWlakBVg==}
 
-  chownr@3.0.0:
-    resolution: {integrity: sha512-+IxzY9BZOQd/XuYPRmrvEVjF/nqj5kgT4kEq7VofrDoM1MxoRjEWkrCC3EtLi59TVawxTAn+orJwFQcrqEN1+g==}
-    engines: {node: '>=18'}
-
   chrome-trace-event@1.0.4:
     resolution: {integrity: sha512-rNjApaLzuwaOTjCiT8lSDdGN1APCiqkChLMJxJPWLunPAt5fy8xgU9/jNOchV84wfIxrA0lRQB7oCT8jrn/wrQ==}
     engines: {node: '>=6.0'}
@@ -4503,8 +4497,8 @@ packages:
     resolution: {integrity: sha512-pKRrRagItwk9rGIStcUyMxFX34x56zoX3KDf9HJ4ttwkXIK1qxK63EvXvEDmlxI9AdPJ+Y7TEKRftRlW5eSS7A==}
     engines: {node: '>=18'}
 
-  cross-spawn@7.0.6:
-    resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
+  cross-spawn@7.1.2:
+    resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
 
   css-background-parser@0.1.0:
@@ -6668,14 +6662,6 @@ packages:
       uglify-js:
         optional: true
 
-  minipass@7.1.3:
-    resolution: {integrity: sha512-tEBHqDnIoM/1rXME1zgka9g6Q2lcoCkxHLuc7ODJ5BxbP5d4c2Z5cGgtXAku59200Cx7diuHTOYfSBD8n6mm8A==}
-    engines: {node: '>=16 || 14 >=14.17'}
-
-  minizlib@3.1.0:
-    resolution: {integrity: sha512-KZxYo1BUkWD2TVFLr0MQoM8vUUigWD3LlD83a/75BqC+4qE0Hb1Vo5v1FgcfaNXvfXzr+5EhQ6ing/CaBijTlw==}
-    engines: {node: '>= 18'}
-
   mint@4.2.1184:
     resolution: {integrity: sha512-I+7W3TTU40KFUNad4BRs2u+EBW6KhKoPLmwU/99NAPle+LnHOoZNvdZVcFmhhmFk+ruKLYA0LxYZX//+m5j0yw==}
     engines: {node: '>=18.0.0'}
@@ -8191,9 +8177,9 @@ packages:
     resolution: {integrity: sha512-ujeqbceABgwMZxEJnk2HDY2DlnUZ+9oEcb1KzTVfYHio0UE6dG71n60d8D2I4qNvleWrrXpmjpt7vZeF1LnMZQ==}
     engines: {node: '>=6'}
 
-  tar@7.5.21:
-    resolution: {integrity: sha512-XdhtCvlMywwxpCW8YEq3lOXBJpUPTR2OHHcwLPO3HwsJqOHa2Ok/oJ7ruGzp+JrKoRPVCzJwAdEjqLW/vNRPHA==}
-    engines: {node: '>=18'}
+  tar@8.0.2:
+    resolution: {integrity: sha512-1keL/dBVXwzliTinVjILeV/qZ2K3NNVFpg4JM1h3REOUJFamSLZmzVbCJXS6mF91//NwSaCbQ0gqmNwzE+ExCA==}
+    engines: {node: '>=22'}
 
   terser@5.51.4:
     resolution: {integrity: sha512-VPi1CkDvCWLGUVIToctNBG+NdHbSXwOPjHJnQ3pdB0XknaldnI76wSkAFOGxV2ZdkzOP5d6gpQ5c58XvDghRvw==}
@@ -8826,10 +8812,6 @@ packages:
   yallist@3.1.1:
     resolution: {integrity: sha512-a4UGQaWPH59mOXUYnAG2ewncQS4i4F43Tv3JoAM+s2VDAmS9NsK8GpDMLrCHPksFT7h3K6TOoUNn2pb7RoXx4g==}
 
-  yallist@5.0.0:
-    resolution: {integrity: sha512-YgvUTfwqyc7UXVMrB+SImsVYSmTS8X/tSrtdNZMImM+n7+QTriRXyXim0mBrTXNeqzVF0KWGgHPeiyViFFrNDw==}
-    engines: {node: '>=18'}
-
   yaml@2.9.1:
     resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}
     engines: {node: '>= 14.6'}
@@ -8919,7 +8901,7 @@ snapshots:
     dependencies:
       '@ai-sdk/provider': 4.0.39
       '@ai-sdk/provider-utils': 5.0.83(zod@4.6.7)
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       pkce-challenge: 5.0.1
       zod: 4.6.7
 
@@ -10041,10 +10023,6 @@ snapshots:
 
   '@ioredis/commands@2.0.0': {}
 
-  '@isaacs/fs-minipass@4.0.1':
-    dependencies:
-      minipass: 7.1.3
-
   '@isaacs/nonrecursive-glob-match@1.1.0': {}
 
   '@jdevalk/seo-graph-core@0.7.0':
@@ -10135,7 +10113,7 @@ snapshots:
       '@mintlify/models': 0.0.384(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       '@mintlify/og': 0.0.132(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2)
       '@mintlify/prebuild': 1.0.1506(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
-      '@mintlify/previewing': 4.0.1591(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2)
+      '@mintlify/previewing': 4.0.1591(patch_hash=24a861e547c9706fcb8f6d99145849cd9c35dcc1cdccb118d0c8de95c3e2dbe4)(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2)
       '@mintlify/validation': 0.1.955(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
       adm-zip: 0.6.1
       chalk: 5.2.0
@@ -10267,7 +10245,7 @@ snapshots:
       '@mintlify/common': 1.0.1333(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
       '@mintlify/models': 0.0.384(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       '@mintlify/prebuild': 1.0.1506(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
-      '@mintlify/previewing': 4.0.1591(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2)
+      '@mintlify/previewing': 4.0.1591(patch_hash=24a861e547c9706fcb8f6d99145849cd9c35dcc1cdccb118d0c8de95c3e2dbe4)(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2)
       '@mintlify/scraping': 4.0.1212(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
       '@mintlify/validation': 0.1.955(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
       fs-extra: 11.1.0
@@ -10388,7 +10366,7 @@ snapshots:
       - ts-node
       - typescript
 
-  '@mintlify/previewing@4.0.1591(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2)':
+  '@mintlify/previewing@4.0.1591(patch_hash=24a861e547c9706fcb8f6d99145849cd9c35dcc1cdccb118d0c8de95c3e2dbe4)(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2)':
     dependencies:
       '@mintlify/common': 1.0.1333(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
       '@mintlify/prebuild': 1.0.1506(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
@@ -10407,7 +10385,7 @@ snapshots:
       js-yaml: 4.3.2
       react: 19.2.3
       socket.io: 4.8.0(supports-color@10.2.2)
-      tar: 7.5.21
+      tar: 8.0.2
       yargs: 17.7.1
     optionalDependencies:
       '@mintlify/package-builder': 0.0.122
@@ -10484,7 +10462,7 @@ snapshots:
   '@modelcontextprotocol/client@2.4.0':
     dependencies:
       '@modelcontextprotocol/core': 2.4.0
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       eventsource: 3.0.7
       eventsource-parser: 3.1.1
       jose: 6.2.12
@@ -10506,7 +10484,7 @@ snapshots:
       ajv-formats: 3.0.1
       content-type: 1.0.5
       cors: 2.8.6
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       eventsource: 3.0.7
       eventsource-parser: 3.1.1
       express: 5.2.1(supports-color@10.2.2)
@@ -11101,7 +11079,7 @@ snapshots:
 
   '@posthog/core@1.7.1':
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
 
   '@posthog/nextjs-config@1.12.2(next@16.4.6(@babel/core@7.29.6(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(posthog-js@1.436.0(@types/react@19.3.3)(react@19.3.1))(webpack@5.110.3(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11)))':
     dependencies:
@@ -11116,7 +11094,7 @@ snapshots:
 
   '@posthog/plugin-utils@2.0.1':
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
 
   '@posthog/types@1.413.0': {}
 
@@ -12630,8 +12608,6 @@ snapshots:
   chownr@1.1.4:
     optional: true
 
-  chownr@3.0.0: {}
-
   chrome-trace-event@1.0.4: {}
 
   chromium-bidi@157.0.8090-0(devtools-protocol@0.0.1704951):
@@ -12803,7 +12779,7 @@ snapshots:
     dependencies:
       luxon: 3.7.2
 
-  cross-spawn@7.0.6:
+  cross-spawn@7.1.2:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
@@ -13336,7 +13312,7 @@ snapshots:
       '@types/estree': 1.0.8
       ajv: 6.15.0
       chalk: 4.1.2
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       debug: 4.4.3(supports-color@10.2.2)
       escape-string-regexp: 4.0.0
       eslint-scope: 8.4.0
@@ -13428,7 +13404,7 @@ snapshots:
 
   execa@5.1.1:
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       get-stream: 6.0.1
       human-signals: 2.1.0
       is-stream: 2.0.1
@@ -13441,7 +13417,7 @@ snapshots:
   execa@9.6.1:
     dependencies:
       '@sindresorhus/merge-streams': 4.0.0
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       figures: 6.1.0
       get-stream: 9.0.1
       human-signals: 8.0.1
@@ -15365,12 +15341,6 @@ snapshots:
       lightningcss: 1.33.0
       postcss: 8.5.34
       sharp: 0.35.5(@types/node@26.6.11)
-
-  minipass@7.1.3: {}
-
-  minizlib@3.1.0:
-    dependencies:
-      minipass: 7.1.3
 
   mint@4.2.1184(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2):
     dependencies:
@@ -17324,13 +17294,7 @@ snapshots:
       readable-stream: 3.6.2
     optional: true
 
-  tar@7.5.21:
-    dependencies:
-      '@isaacs/fs-minipass': 4.0.1
-      chownr: 3.0.0
-      minipass: 7.1.3
-      minizlib: 3.1.0
-      yallist: 5.0.0
+  tar@8.0.2: {}
 
   terser@5.51.4:
     dependencies:
@@ -18084,8 +18048,6 @@ snapshots:
   y18n@5.0.8: {}
 
   yallist@3.1.1: {}
-
-  yallist@5.0.0: {}
 
   yaml@2.9.1: {}
 
