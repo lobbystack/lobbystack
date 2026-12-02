@@ -165,22 +165,46 @@ function logCheckout(event: string, attributes: Record<string, string | number |
   console.info(JSON.stringify({ event, ...attributes }));
 }
 
-// Carriers price a text after its final status: Twilio usually within minutes,
-// though its support says it can take longer, and Telnyx once it writes the
-// detail record. Check often for the first hour, then less often for the rest.
-const MESSAGE_PRICE_WAIT_MS = 6 * 60 * 60_000;
-const MESSAGE_PRICE_FAST_RETRY_WINDOW_MS = 60 * 60_000;
-const MESSAGE_PRICE_FAST_RETRY_MS = 2 * 60_000;
-const MESSAGE_PRICE_SLOW_RETRY_MS = 15 * 60_000;
+// Carriers price a text or call after it ends: Twilio usually within minutes,
+// though it can take hours, and Telnyx once it writes the detail record. Check
+// often for the first hour, then less often for the rest.
+const CARRIER_PRICE_WAIT_MS = 6 * 60 * 60_000;
+const CARRIER_PRICE_FAST_RETRY_WINDOW_MS = 60 * 60_000;
+const CARRIER_PRICE_FAST_RETRY_MS = 2 * 60_000;
+const CARRIER_PRICE_SLOW_RETRY_MS = 15 * 60_000;
 // Twilio may leave a text it never sent unpriced.
 const UNSENT_SMS_STATUSES = new Set(["failed", "canceled"]);
 
-/** A text whose price won't be recorded. A warning, not a failure, so it raises no job alert. */
-function logSmsPriceMissing(attributes: { carrier: string; providerMessageId: string; providerStatus: string; reason: "never_priced" | "not_usd"; priceUnit?: string }): void {
-  const { priceUnit, ...rest } = attributes;
-  const record = { ...rest, ...(priceUnit ? { priceUnit } : {}) };
-  emitWarnLog("lobbystack-worker", "sms.price_missing", record);
-  console.warn(JSON.stringify({ event: "sms.price_missing", ...record }));
+/** When to ask the carrier for a price again, or undefined once the wait is over. */
+function carrierPriceRetryAt(execution: JobExecution): Date | undefined {
+  const elapsedMs = Date.now() - (execution.queuedAtMs ?? 0);
+  if (elapsedMs >= CARRIER_PRICE_WAIT_MS) return undefined;
+  return new Date(Date.now() + (elapsedMs < CARRIER_PRICE_FAST_RETRY_WINDOW_MS ? CARRIER_PRICE_FAST_RETRY_MS : CARRIER_PRICE_SLOW_RETRY_MS));
+}
+
+type CarrierPriceCheck =
+  | { kind: "usd" }
+  | { kind: "wait"; retryAt: Date }
+  | { kind: "missing"; reason: "never_priced" | "not_usd"; priceUnit?: string };
+
+/** Whether a carrier's answer has a US-dollar cost, may still get one, or won't. */
+function checkCarrierPrice(pricing: { providerPrice?: unknown; providerPriceUnit?: string; providerCostUsd?: number }, execution: JobExecution): CarrierPriceCheck {
+  if (pricing.providerCostUsd !== undefined) return { kind: "usd" };
+  // A price in another currency won't turn into US dollars, so waiting won't help.
+  if (pricing.providerPrice !== undefined) return { kind: "missing", reason: "not_usd", ...(pricing.providerPriceUnit ? { priceUnit: pricing.providerPriceUnit } : {}) };
+  // Not priced yet. Check again without spending an attempt.
+  const retryAt = carrierPriceRetryAt(execution);
+  return retryAt ? { kind: "wait", retryAt } : { kind: "missing", reason: "never_priced", ...(pricing.providerPriceUnit ? { priceUnit: pricing.providerPriceUnit } : {}) };
+}
+
+/**
+ * A text or call whose price won't be recorded. A warning, not a failure, so it
+ * raises no job alert. Carries carrier ids only, never the caller's details.
+ */
+function logPriceMissing(event: "sms.price_missing" | "call.price_missing", attributes: Record<string, string | undefined>): void {
+  const record = Object.fromEntries(Object.entries(attributes).filter((entry): entry is [string, string] => entry[1] !== undefined && entry[1] !== ""));
+  emitWarnLog("lobbystack-worker", event, record);
+  console.warn(JSON.stringify({ event, ...record }));
 }
 
 // Twilio can list a call before it sets the call's price, sometimes minutes after it ends.
@@ -808,17 +832,11 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
       if (!sms || !providerMessageId || !isTerminalSmsStatus(providerStatus)) return { status: "skipped", entityId: providerMessageId };
       const fetched = await sms.getMessagePricing({ providerMessageId });
       let pricing = fetched;
-      if (fetched.providerCostUsd === undefined) {
-        // A price in another currency won't turn into US dollars, so waiting won't help.
-        if (fetched.providerPrice !== undefined) {
-          logSmsPriceMissing({ carrier: sms.carrier, providerMessageId, providerStatus, reason: "not_usd", ...(fetched.providerPriceUnit ? { priceUnit: fetched.providerPriceUnit } : {}) });
-          return { status: "skipped", entityId: providerMessageId };
-        }
-        // Not priced yet. Check again without spending an attempt.
-        const elapsedMs = Date.now() - (execution.queuedAtMs ?? 0);
-        if (elapsedMs < MESSAGE_PRICE_WAIT_MS) return { status: "deferred", entityId: providerMessageId, retryAt: new Date(Date.now() + (elapsedMs < MESSAGE_PRICE_FAST_RETRY_WINDOW_MS ? MESSAGE_PRICE_FAST_RETRY_MS : MESSAGE_PRICE_SLOW_RETRY_MS)) };
-        if (!UNSENT_SMS_STATUSES.has(providerStatus.toLowerCase())) {
-          logSmsPriceMissing({ carrier: sms.carrier, providerMessageId, providerStatus, reason: "never_priced" });
+      const check = checkCarrierPrice(fetched, execution);
+      if (check.kind === "wait") return { status: "deferred", entityId: providerMessageId, retryAt: check.retryAt };
+      if (check.kind === "missing") {
+        if (check.reason === "not_usd" || !UNSENT_SMS_STATUSES.has(providerStatus.toLowerCase())) {
+          logPriceMissing("sms.price_missing", { carrier: sms.carrier, providerMessageId, providerStatus, reason: check.reason, priceUnit: check.priceUnit });
           return { status: "skipped", entityId: providerMessageId };
         }
         // A text that never went out and was never priced cost nothing. Leave out its
