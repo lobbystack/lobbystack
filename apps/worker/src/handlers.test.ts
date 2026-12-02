@@ -10,7 +10,7 @@ import { NUMBER_ORDER_MAX_WAIT_MS, claimNumberProvisioning, completeNumberProvis
 import { PolarRequestError } from "@lobbystack/providers/polar/polarBilling";
 import { NumberOrderPendingError } from "@lobbystack/providers/telephony/types";
 import { brandForEmail, businessExists, businessGetsHostEmails, forgetCachedBrands, marketingEmailRecipient, readMarketingUnsubscribeToken, loadNumberReleaseEmail, loadNumberTrialEmail, type Brand } from "@lobbystack/domain";
-import { advancePartnerLifecycles, claimPartnerCheckoutRequest, deferPartnerCheckoutRequest, keepPartnerTrialNumber, loadPartnerCheckoutRequest, loadPoolUsageEvent, markPartnerCheckoutCreated, markPartnerCheckoutFailed, partnerCheckoutLeaseEndsAt, PartnerLifecycleError, reconcilePartnerTier, settleExtraNumberCharges, settlePartnerNumberCharges, extraNumbersSubscriptionChange, loadExtraNumbersCheckoutRequest } from "@lobbystack/domain";
+import { advancePartnerLifecycles, claimPartnerCheckoutRequest, deferPartnerCheckoutRequest, keepPartnerTrialNumber, loadPartnerCheckoutRequest, loadPoolUsageEvent, markPartnerCheckoutCreated, markPartnerCheckoutFailed, partnerCheckoutLeaseEndsAt, PartnerLifecycleError, reconcilePartnerTier, settleExtraNumberCharges, settlePartnerNumberCharges, extraNumbersSubscriptionChange, loadExtraNumbersCheckoutRequest, syncPolarBilling } from "@lobbystack/domain";
 import { checkPartnerCustomDomains, provisionPartnerCustomDomain, removePartnerCustomHostname, syncBusinessOverage } from "@lobbystack/domain";
 import { FakeCustomHostnames, FakeTxtRecords } from "@lobbystack/providers/customHostnames/fakeCustomHostnames";
 import { FakeStripeConnect } from "@lobbystack/providers/stripe/fakeStripeConnect";
@@ -35,6 +35,7 @@ vi.mock("@lobbystack/domain", async (importOriginal) => {
     keepPartnerTrialNumber: vi.fn(async () => false),
     settlePartnerNumberCharges: vi.fn(),
     settleExtraNumberCharges: vi.fn(),
+    syncPolarBilling: vi.fn(),
     loadExtraNumbersCheckoutRequest: vi.fn(),
     extraNumbersSubscriptionChange: vi.fn(),
     advancePartnerLifecycles: vi.fn(),
@@ -1171,6 +1172,29 @@ describe("worker handlers", () => {
       expect(setCancelAtPeriodEnd).toHaveBeenCalledWith({ subscriptionId: "sub_extra", cancelAtPeriodEnd: true });
       await expect(handleJob(envelope("billing.syncExtraNumbersSubscription", businessId), { domain, polar: { recordUsage: vi.fn(), setCancelAtPeriodEnd } })).resolves.toEqual({ status: "skipped", entityId: businessId });
       expect(setCancelAtPeriodEnd).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("the daily Polar billing sync", () => {
+    const job: JobEnvelope = { jobId: randomUUID(), type: "billing.syncPolar", queue: "maintenance", businessId: null, payload: {}, trace: {}, idempotencyKey: "polar-billing-sync", scheduled: true, recurring: true };
+
+    it("is skipped without Polar, and otherwise logs its report", async () => {
+      const domain = { db: undefined as never };
+      await expect(handleJob(job, { domain })).resolves.toEqual({ status: "skipped" });
+      expect(syncPolarBilling).not.toHaveBeenCalled();
+
+      const billingSync = { polar: { listSubscriptions: vi.fn() }, dispatcher: {} as never };
+      const change = { subscriptionId: "sub-1", state: "canceled", plan: null, billingInterval: null, periodEnd: null, endsAt: null, modifiedAt: null, cancelAtPeriodEnd: false };
+      vi.mocked(syncPolarBilling).mockResolvedValueOnce({
+        mode: "report",
+        applied: 0,
+        report: { summary: { polarSubscriptions: 1, skipped: { support: 0, extraNumbers: 0, partner: 0 }, businessesWithBillingAccount: 1, mismatches: 1, changes: 1 }, rows: [{ businessId: "business-1", app: null, polar: { subscriptionId: "sub-1", product: "pro", status: "canceled", periodEnd: null, endedAt: null }, match: "uuid", reasons: ["ended in Polar but live in app"], change }] },
+      });
+      const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
+      await expect(handleJob(job, { domain, billingSync })).resolves.toEqual({ status: "skipped", entityId: "report:1:0" });
+      expect(syncPolarBilling).toHaveBeenCalledWith(domain, { ...billingSync, env: process.env });
+      const line = info.mock.calls.map(([text]) => JSON.parse(String(text)) as Record<string, unknown>).find((entry) => entry.event === "ops.billing.sync");
+      expect(line).toMatchObject({ mode: "report", changes: 1, applied: 0, rows: [{ businessId: "business-1", subscriptionId: "sub-1", reasons: ["ended in Polar but live in app"], change }] });
     });
   });
 

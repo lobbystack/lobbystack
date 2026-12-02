@@ -23,7 +23,8 @@ import { pageExclusionKey } from "@lobbystack/providers/crawling/pageSelection";
 import type { PublicTextFetcher } from "@lobbystack/providers/crawling/publicFetch";
 import { syncBusinessOverage, PROVIDER_RETRY_WINDOW_MS, providerRetryDelayMs } from "@lobbystack/domain";
 import { advancePartnerLifecycles, claimPartnerCheckoutRequest, deferPartnerCheckoutRequest, keepPartnerTrialNumber, loadPartnerCheckoutRequest, loadPoolUsageEvent, markPartnerCheckoutCreated, markPartnerCheckoutFailed, partnerBillingKey, partnerCheckoutLeaseEndsAt, reconcilePartnerTier, settleExtraNumberCharges, settlePartnerNumberCharges } from "@lobbystack/domain";
-import { extraNumbersSubscriptionChange, loadExtraNumbersCheckoutRequest } from "@lobbystack/domain";
+import { extraNumbersSubscriptionChange, loadExtraNumbersCheckoutRequest, syncPolarBilling } from "@lobbystack/domain";
+import type { SubscriptionPages } from "@lobbystack/shared";
 import { checkPartnerCustomDomains, provisionPartnerCustomDomain, removePartnerCustomHostname, type CustomDomainProviders } from "@lobbystack/domain";
 import { brandForEmail, businessExists, businessGetsHostEmails, hostBrandFromEnvironment, isHostOnlyEmailTemplate, marketingEmailRecipient, marketingUnsubscribeLinks } from "@lobbystack/domain";
 import type { DomainContext } from "@lobbystack/domain";
@@ -76,6 +77,8 @@ export type WorkerDependencies = {
   /** The carriers: each number's own for operations on it, and the shared sender's for alert texts. */
   telephony?: Pick<Telephony, "forNumber" | "alertSms">;
   polar?: { recordUsage(input: { eventName: string; externalCustomerId: string; quantity: number; timestamp: string; idempotencyKey: string; businessId: string; usageKind: string }): Promise<void>; createCheckout?(input: { productId: string; customerEmail: string; externalCustomerId: string; successUrl: string; returnUrl: string; idempotencyKey?: string }): Promise<{ checkoutUrl: string; checkoutId: string }>; setCancelAtPeriodEnd?(input: { subscriptionId: string; cancelAtPeriodEnd: boolean }): Promise<void> };
+  /** The daily billing sync's reads: Polar's subscriptions, and the dispatcher's list of businesses. Without both, it's skipped. */
+  billingSync?: { polar: SubscriptionPages; dispatcher: Database };
   /** Sets partners' own domains up: Cloudflare for SaaS or Caddy, as partnerFeatures decides, and DNS for partners' TXT records. Without it, their jobs are skipped. */
   customDomains?: CustomDomainProviders;
   embeddings?: KnowledgeEmbeddingProvider;
@@ -1218,6 +1221,19 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
         },
       });
       return { status: result.settled > 0 ? "completed" : "skipped", entityId: `${result.settled}:${result.charged}` };
+    }
+    case "billing.syncPolar": {
+      if (!dependencies.billingSync) return { status: "skipped" };
+      const { mode, report, applied } = await syncPolarBilling(dependencies.domain, { ...dependencies.billingSync, env: process.env });
+      // The run's whole report, for whoever reads it before the sync is switched to apply.
+      console.info(JSON.stringify({
+        event: "ops.billing.sync",
+        mode,
+        ...report.summary,
+        applied,
+        rows: report.rows.map((row) => ({ businessId: row.businessId, subscriptionId: row.polar?.subscriptionId ?? null, match: row.match, reasons: row.reasons, change: row.change, ...(row.skipped ? { skipped: row.skipped } : {}) })),
+      }));
+      return { status: applied > 0 ? "completed" : "skipped", entityId: `${mode}:${report.summary.changes}:${applied}` };
     }
     case "partnerLifecycle.advance": {
       // The clock moves each partner whose tier ended on: its businesses pause after 30 days, and at 90 the host deletes them.

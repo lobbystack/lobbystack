@@ -1673,6 +1673,9 @@ export const billingAccounts = pgTable(
     overageVoiceMinuteRateMinor: integer("overage_voice_minute_rate_minor").default(0).notNull(),
     overageChatRateMinor: integer("overage_chat_rate_minor").default(0).notNull(),
     overageCapMinor: integer("overage_cap_minor"),
+    // A plan the host keeps by hand (migration 0234): Polar's webhooks and the
+    // billing sync leave the account alone. Only the system actor sets it.
+    planKeptByHand: boolean("plan_kept_by_hand").default(false).notNull(),
     // The subscription items that bill the business's overage on its
     // partner's Stripe, one per meter, for the subscription they name
     // (migration 0156). Only the worker and the system actor write them.

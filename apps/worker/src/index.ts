@@ -15,7 +15,7 @@ import { CalendlyCalendarProvider, calendlyCalendarConfigFromEnv, calendlyCalend
 import { GoogleCalendarProvider } from "@lobbystack/providers/google/calendar";
 import { InstagramProvider } from "@lobbystack/providers/instagram/instagram";
 import { SecretBox } from "@lobbystack/providers/crypto/secretBox";
-import { PolarBillingProvider } from "@lobbystack/providers/polar/polarBilling";
+import { PolarBillingProvider, PolarSubscriptionReader } from "@lobbystack/providers/polar/polarBilling";
 import { createStorageProvider } from "@lobbystack/providers/storage/provider";
 import { createTelephony } from "@lobbystack/providers/telephony/registry";
 import { getMeter, initializeTelemetry, redactOtelExceptionText, shutdownTelemetry, withExtractedTraceContext, withSpan } from "@lobbystack/telemetry/node";
@@ -206,6 +206,8 @@ async function main(): Promise<void> {
     ...(openai ? { liveSessions: openai.live.sessions } : {}),
     recoverLiveCall: liveCalls.recover,
     ...(polar ? { polar } : {}),
+    // Polar's subscriptions, read with the same credentials, for the daily billing sync.
+    ...(process.env.POLAR_ACCESS_TOKEN && process.env.POLAR_ORGANIZATION_ID ? { billingSync: { polar: new PolarSubscriptionReader({ accessToken: process.env.POLAR_ACCESS_TOKEN, organizationId: process.env.POLAR_ORGANIZATION_ID, ...(process.env.POLAR_API_BASE_URL ? { baseUrl: process.env.POLAR_API_BASE_URL } : {}) }), dispatcher: dispatcherDatabase.db } } : {}),
     ...(customHostnames ? { customDomains: { hostnames: customHostnames, lookupTxt: systemTxtLookup } } : {}),
     enqueueProductEventRetentionContinuation: async (input) => {
       await withBusinessTransaction(database.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
