@@ -1,8 +1,10 @@
 -- The dashboard offers numbers in one country, and it used to read that
 -- country from each request's browser time zone, so changing the device's
--- time zone between requests moved it. The country is now decided once: the
--- account's first-sighted country, kept on the user, and a request whose time
--- zone is in another country gets no number.
+-- time zone between requests moved it. The country is now decided once. A
+-- workspace's numbers come from its first-sighted country, kept on the
+-- business, which its whole team shares. Each account keeps its own
+-- first-sighted country on the user, and a request whose time zone is in
+-- another country than the account's gets no number.
 --
 -- Every country an account, a workspace or a device has reported is kept too,
 -- so a free trial goes only to one whose every sighting is its own country,
@@ -11,6 +13,7 @@
 -- country codes are kept. An account's and a workspace's go with them; a
 -- device's go 12 months after they were first seen.
 ALTER TABLE public.users ADD COLUMN IF NOT EXISTS number_country varchar(2), ADD COLUMN IF NOT EXISTS number_country_sighted_at timestamptz;
+ALTER TABLE public.businesses ADD COLUMN IF NOT EXISTS number_country varchar(2), ADD COLUMN IF NOT EXISTS number_country_sighted_at timestamptz;
 
 CREATE TABLE IF NOT EXISTS public.number_country_sightings (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -48,8 +51,9 @@ END $$;
 REVOKE ALL ON FUNCTION app.assert_number_country_subjects(uuid, uuid) FROM PUBLIC;
 
 -- The account's first-sighted country, and for an account that has none yet,
--- the time zone of the oldest workspace it belongs to, which the dashboard set
--- from the browser when that workspace was created.
+-- the time zone of the oldest workspace it owns, which the dashboard set from
+-- the browser when the account created it. A workspace someone was invited to
+-- has its owner's time zone, so it doesn't count.
 CREATE OR REPLACE FUNCTION app.user_number_country_sighting(target_user_id uuid)
 RETURNS TABLE (number_country text, earliest_timezone text)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, app, pg_catalog AS $$
@@ -57,7 +61,7 @@ BEGIN
   PERFORM app.assert_number_country_subjects(NULL, target_user_id);
   RETURN QUERY
     SELECT u.number_country::text,
-      (SELECT b.timezone::text FROM public.business_memberships m JOIN public.businesses b ON b.id = m.business_id WHERE m.user_id = target_user_id ORDER BY b.created_at, b.id LIMIT 1)
+      (SELECT b.timezone::text FROM public.business_memberships m JOIN public.businesses b ON b.id = m.business_id WHERE m.user_id = target_user_id AND m.role = 'business_owner' ORDER BY b.created_at, b.id LIMIT 1)
     FROM public.users u WHERE u.id = target_user_id;
 END $$;
 REVOKE ALL ON FUNCTION app.user_number_country_sighting(uuid) FROM PUBLIC;
@@ -77,6 +81,25 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION app.record_user_number_country(uuid, text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.record_user_number_country(uuid, text) TO lobbystack_app;
+
+-- Records the workspace's first-sighted country once, the one its numbers
+-- come from for its whole team, and returns the one it holds, which a later
+-- call can't change. A NULL country only reads it.
+CREATE OR REPLACE FUNCTION app.record_business_number_country(target_business_id uuid, target_user_id uuid, sighted_country text)
+RETURNS text LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public, app, pg_catalog AS $$
+DECLARE kept text;
+BEGIN
+  IF target_business_id IS NULL THEN RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501'; END IF;
+  PERFORM app.assert_number_country_subjects(target_business_id, target_user_id);
+  IF sighted_country IS NOT NULL AND sighted_country !~ '^[A-Z]{2}$' THEN RAISE EXCEPTION 'invalid_country' USING ERRCODE = '22023'; END IF;
+  IF sighted_country IS NOT NULL THEN
+    UPDATE public.businesses SET number_country = sighted_country, number_country_sighted_at = now() WHERE id = target_business_id AND number_country IS NULL;
+  END IF;
+  SELECT number_country INTO kept FROM public.businesses WHERE id = target_business_id;
+  RETURN kept;
+END $$;
+REVOKE ALL ON FUNCTION app.record_business_number_country(uuid, uuid, text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.record_business_number_country(uuid, uuid, text) TO lobbystack_app;
 
 -- Records that the account, the workspace and the device each reported this
 -- country. Pass NULL for a subject to leave it out; the user may be left out

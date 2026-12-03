@@ -29,7 +29,7 @@ export const GET = operatorRoute(async ({ request, userId, businessId, transacti
   }));
   const browserTimezone = requestBrowserTimezone(request);
   const trial = await onboardingNumberTrialOutlook(domain, { userId, businessId, ipHash: numbersConfigured() ? requestIpHash(request) : null, ipCountry: trustedClientCountry(request), browserTimezone, deviceHash: requestTrialDeviceHash(request) });
-  // Numbers for a cloud business's own team come only from the account's first-sighted country.
+  // Numbers for a cloud business's own team come only from the workspace's first-sighted country.
   const countryLocked = !trial.partnerMember && business?.deploymentMode === "cloud";
   const suggestedCountry = countryLocked ? trial.numberCountry : countryCodeForTimezone(business?.timezone) ?? null;
   // verifiedPhone lets an owner who comes back see the phone they already verified.

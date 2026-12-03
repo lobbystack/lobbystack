@@ -299,7 +299,7 @@ describe("the country a cloud business's numbers come from", () => {
   it("claims a partner member's offer from anywhere", async () => {
     mocks.requireBusinessAdmin.mockResolvedValue({ via: "partner" });
     // A partner member's numbers aren't locked to a country, so there's no sighting.
-    vi.mocked(sightDashboardNumberCountry).mockResolvedValueOnce(null).mockResolvedValueOnce(null);
+    vi.mocked(sightDashboardNumberCountry).mockResolvedValueOnce({ cloud: true, sighting: null }).mockResolvedValueOnce({ cloud: true, sighting: null });
     paidCloud();
     const { numbers } = await searchBusinessNumberInventory(context, { ...scope, browserTimezone: "Europe/Belgrade", selection: { countryCode: "CA", kind: "local" } }, { listAvailablePhoneNumbers: async () => [caNumber] });
     paidCloud();

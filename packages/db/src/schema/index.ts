@@ -209,6 +209,9 @@ export const businesses = pgTable(
     summaryRegenerateStatus: varchar("summary_regenerate_status", { length: 16 }).$type<"pending" | "completed" | "empty" | "failed">(),
     businessType: varchar("business_type", { length: 64 }).notNull(),
     deploymentMode: varchar("deployment_mode", { length: 32 }).default("cloud").notNull(),
+    // The workspace's first-sighted country, which its team's numbers come from (migration 0236).
+    numberCountry: varchar("number_country", { length: 2 }),
+    numberCountrySightedAt: timestamp("number_country_sighted_at", { withTimezone: true }),
     status: varchar("status", { length: 32 }).default("active").notNull(),
     websiteUrl: text("website_url"),
     onboardingStage: varchar("onboarding_stage", { length: 64 }).default("create_business").notNull(),
