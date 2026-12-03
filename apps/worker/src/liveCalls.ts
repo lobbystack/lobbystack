@@ -1,7 +1,7 @@
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
-import { callerIsDone, callerIsLeaving, closeLiveSession, createAgentModel, createConversationAgent, LiveCallController, liveDelegationEnvironment, liveLanguage, SILENCE_CHECK_IN_MS, SILENCE_TIMEOUT_MS, WRAP_UP_MAX_MS, type AgentChannel, type CallControl, type KeypadPasscodeCheck, type LiveCallSetup, type LiveCallSummary, withCallLanguage } from "@lobbystack/agent-core";
+import { callerIsDone, callerIsLeaving, closeLiveSession, createAgentModel, createConversationAgent, LiveCallController, liveDelegationEnvironment, liveLanguage, SILENCE_CHECK_IN_MS, SILENCE_TIMEOUT_MS, supportsStructuredLiveAnswers, WRAP_UP_MAX_MS, type AgentChannel, type CallControl, type KeypadPasscodeCheck, type LiveCallSetup, type LiveCallSummary, withCallLanguage } from "@lobbystack/agent-core";
 import {
   blockLiveCaller,
   checkNumberTrialMinutes,
@@ -227,6 +227,9 @@ export function createLiveCallHandler(input: { domain: DomainContext; attachLock
   // The caller waits in silence while the agent works, so delegation runs on
   // its own reasoning effort (low unless AI_DELEGATION_* says otherwise).
   const model = createAgentModel(liveDelegationEnvironment());
+  // Answers come back with the next step in its own field where the endpoint
+  // enforces the schema, so a repeated message offer can be dropped.
+  const structuredLiveAnswers = supportsStructuredLiveAnswers();
   // The dashboard's live-call count trusts a call only while its owner renews
   // this id, so a crashed worker's calls stop counting.
   const presenceOwner = `worker:${randomUUID()}`;
@@ -456,6 +459,7 @@ export function createLiveCallHandler(input: { domain: DomainContext; attachLock
           ...(request.intakeOnly ? { intakeOnly: true } : {}),
         },
         directToolAnswers: true,
+        structuredLiveAnswers,
       });
       const callerDone = async (conversation: string, abortSignal: AbortSignal) => {
         const startedAt = performance.now();

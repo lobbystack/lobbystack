@@ -90,6 +90,10 @@ export function AuthCard({ mode, google = false, passkey = false, partner }: { m
     const params = new URLSearchParams(window.location.search);
     if (params.get("provider") !== "google" || params.get("error")) return;
     autoGoogleStarted.current = true;
+    // A reload or Back would otherwise start a second flow and replace the first one's state cookie.
+    params.delete("provider");
+    const query = params.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
     void continueWithGoogle();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once on arrival
   }, [google]);
@@ -191,13 +195,21 @@ export function AuthCard({ mode, google = false, passkey = false, partner }: { m
       });
       const result = response.ok ? await response.json() as { url?: unknown } : null;
       if (typeof result?.url !== "string") throw new Error("Google sign-in did not start.");
+      // The button stays busy until the browser leaves for Google: a second click would start
+      // another flow and replace this one's state cookie.
       window.location.assign(result.url);
     } catch {
       setGoogleError("errors.googleFailed");
-    } finally {
       setGoogleLoading(false);
     }
   }
+
+  // Back from Google can restore this page from the browser's cache with the button still busy.
+  useEffect(() => {
+    const restored = (event: PageTransitionEvent) => { if (event.persisted) setGoogleLoading(false); };
+    window.addEventListener("pageshow", restored);
+    return () => window.removeEventListener("pageshow", restored);
+  }, []);
 
   async function signInWithPasskey(autoFill = false) {
     if (!autoFill) { setPasskeyError(null); setPasskeyLoading(true); }
