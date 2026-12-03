@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { asc, eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { agents, billingAccounts, businesses, businessNotifications, createDatabaseClient, numberTrials, numberWaitlist, onboardingNumberClaimEvents, onboardingPhoneVerifications, outboxMessages, phoneNumbers, users, withBusinessTransaction, type Database, type DatabaseTransaction, defaultAgentIdOf } from "@lobbystack/db";
+import { agents, billingAccounts, businesses, businessNotifications, createDatabaseClient, numberTrials, numberWaitlist, onboardingNumberClaimEvents, onboardingPhoneVerifications, outboxMessages, phoneNumbers, productEvents, users, withBusinessTransaction, type Database, type DatabaseTransaction, defaultAgentIdOf } from "@lobbystack/db";
 
 import { numberTrialUsedInTransaction, pruneNumberTrialMarks, convertNumberTrialInTransaction, enqueueRefusedCallForwardRefresh, getNumberTrialState, onboardingNumberTrialOutlook, postNumberReleasedInTransaction, sweepNumberReleases, isNumberTrialEnded, joinNumberWaitlist, keepBusinessNumbersInTransaction, loadNumberTrialEmail, markNumberTrialMinutesExhausted, numberStepRedirect, refreshStaleRefusedCallForwards, resolveNumberFallback, resolveRefusedCallForward, sweepNumberTrial } from "./numberTrials";
-import { claimNumberProvisioning, completeNumberProvisioning, failNumberProvisioning, reserveOnboardingNumberClaim, searchBusinessNumberInventory } from "./phoneNumbers";
+import { claimNumberProvisioning, completeNumberProvisioning, failNumberProvisioning, offerBusinessNumbers, reserveOnboardingNumberClaim, searchBusinessNumberInventory } from "./phoneNumbers";
 import { checkOnboardingPhoneVerificationCode, startOnboardingPhoneVerification } from "./phoneVerification";
 import { createBusiness } from "./tenancy";
 
@@ -279,7 +279,7 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
       const userId = randomUUID();
       await tx.insert(users).values({ id: userId, email: `${userId}@example.invalid`, normalizedEmail: `${userId}@example.invalid`, name: "Sam Lee", emailVerified: true });
       await tx.execute(sql`set local role lobbystack_app`);
-      const { businessId } = await createBusiness({ db: tx as unknown as Database }, { userId, name, timezone: "America/Toronto", businessType: "test" });
+      const { businessId } = await createBusiness({ db: tx as unknown as Database }, { userId, name, timezone: browserTimezone, businessType: "test", browserTimezone });
       await tx.execute(sql`reset role`);
       await tx.update(businesses).set({ onboardingStage: "phone_number", deploymentMode: "cloud" }).where(eq(businesses.id, businessId));
       return { userId, businessId, browserTimezone };
@@ -291,7 +291,7 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
     const search = (tx: DatabaseTransaction, owner: { userId: string; businessId: string; browserTimezone?: string | undefined; deviceHash?: string | undefined }, network: { ipHash?: string; ipCountry?: string }, selection?: { countryCode: "US" | "CA"; kind: "local" }) =>
       as(tx, "lobbystack_app", db => searchBusinessNumberInventory({ db }, { ...owner, claimTokenSecret, ...network, ...(selection ? { selection } : {}) }, inventory));
     const outlook = (tx: DatabaseTransaction, owner: { userId: string; businessId: string; browserTimezone?: string | undefined; deviceHash?: string | undefined }, network: { ipHash?: string; ipCountry?: string }) =>
-      as(tx, "lobbystack_app", db => onboardingNumberTrialOutlook({ db }, { ...owner, ...network })).then(({ partnerMember: _partnerMember, ...outlook }) => outlook);
+      as(tx, "lobbystack_app", db => onboardingNumberTrialOutlook({ db }, { ...owner, ...network })).then(({ partnerMember: _partnerMember, numberCountry: _numberCountry, ...outlook }) => outlook);
 
     it("locks the search to a trial country the owner is in, and refuses a trial for another country on the way without a text", async () => {
       await rollbackTest(async (tx) => {
@@ -315,11 +315,16 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
 
     it("offers numbers only in the browser's country, whatever the network says", async () => {
       await rollbackTest(async (tx) => {
-        // A browser in Bangladesh on a US network: no number, free or paid, and the number step offers the way on without one.
-        const owner = await onNumberStep(tx, "Dhaka clinic", "Asia/Dhaka");
+        // A browser in Serbia on a US network: no number, free or paid, and the number step offers the way on without one.
+        const owner = await onNumberStep(tx, "Belgrade clinic", "Europe/Belgrade");
         expect(await outlook(tx, owner, { ipHash: "network-vpn", ipCountry: "US" })).toEqual({ verificationNeeded: false, refusal: null });
         expect(await as(tx, "lobbystack_app", db => getNumberTrialState({ db }, { ...owner, ipCountry: "US" }))).toEqual({ status: "none", refusal: "number_country_unavailable" });
         await expect(search(tx, owner, { ipHash: "network-vpn", ipCountry: "US" }, { countryCode: "US", kind: "local" })).rejects.toMatchObject({ status: 400, code: "unsupported_country" });
+        // A browser in a blocked country gets no number at all, and no way on.
+        const blocked = await onNumberStep(tx, "Blocked clinic", "Asia/Dhaka");
+        expect(await outlook(tx, blocked, { ipHash: "network-vpn-2", ipCountry: "US" })).toEqual({ verificationNeeded: false, refusal: "number_country_restricted" });
+        expect(await as(tx, "lobbystack_app", db => getNumberTrialState({ db }, { ...blocked, ipCountry: "US" }))).toEqual({ status: "none", refusal: "number_country_restricted" });
+        await expect(search(tx, blocked, { ipHash: "network-vpn-2", ipCountry: "US" })).rejects.toMatchObject({ status: 403, code: "number_country_restricted" });
         // Without a time zone, or with one that names no country, the dashboard offers no number at all.
         for (const browserTimezone of [undefined, "Etc/UTC"]) {
           const unknown = { ...owner, browserTimezone };
@@ -482,10 +487,8 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
         const owner = await onNumberStep(tx, "Home trial clinic");
         const state = (ipCountry?: string, browserTimezone = owner.browserTimezone) => as(tx, "lobbystack_app", db => getNumberTrialState({ db }, { ...owner, browserTimezone, ...(ipCountry ? { ipCountry } : {}) }));
         expect(await state("CA")).toEqual({ status: "available" });
-        expect(await state("GU", "Pacific/Guam")).toEqual({ status: "available" });
-        // A network and a browser in different countries get the plans, as the number step sends them.
+        // A network in another country than the browser gets the plans, as the number step sends it.
         expect(await state("US")).toEqual({ status: "none" });
-        expect(await state("CA", "America/New_York")).toEqual({ status: "none" });
         // A deployment that trusts no country offers it as before.
         expect(await state()).toEqual({ status: "available" });
         for (const country of ["BD", "PK", "EG"]) expect(await state(country)).toEqual({ status: "none" });
@@ -494,6 +497,9 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
         await verifyMobile(tx, owner);
         expect(await state("CA")).toEqual({ status: "available" });
         expect(await state("US")).toEqual({ status: "none" });
+        // A browser that later reports another country gets no number, and the trial is gone for good.
+        expect(await state("CA", "America/New_York")).toEqual({ status: "none", refusal: "number_country_mismatch" });
+        expect(await state("CA")).toEqual({ status: "none" });
       });
     });
 
@@ -768,6 +774,90 @@ describe.skipIf(!testUrl)("the bell's trial and number notifications", () => {
       const bought = await claim("+14165550188");
       await as(tx, "lobbystack_worker", (db) => completeNumberProvisioning({ db }, { businessId, claimId: bought, e164: "+14165550188", providerPhoneId: `PN${randomUUID().replaceAll("-", "")}`, voiceUrl: "sip-trunk:TK-test" }));
       expect(open(await bell(tx, businessId))).toEqual([]);
+    });
+  });
+
+  describe("the country numbers come from, decided once", () => {
+    /** A new account that signs up and creates its workspace from a browser in `browserTimezone`, on `deviceHash`. */
+    async function signUp(tx: DatabaseTransaction, browserTimezone: string, deviceHash: string) {
+      const userId = randomUUID();
+      await tx.insert(users).values({ id: userId, email: `${userId}@example.invalid`, normalizedEmail: `${userId}@example.invalid`, name: "Sam Lee", emailVerified: true });
+      await tx.execute(sql`set local role lobbystack_app`);
+      const { businessId } = await createBusiness({ db: tx as unknown as Database }, { userId, name: "Sighted clinic", timezone: browserTimezone, businessType: "test", browserTimezone, deviceHash });
+      await tx.execute(sql`reset role`);
+      await tx.update(businesses).set({ onboardingStage: "phone_number", deploymentMode: "cloud" }).where(eq(businesses.id, businessId));
+      return { userId, businessId, deviceHash };
+    }
+    const network = (owner: { businessId: string }) => ({ ipHash: `network-${owner.businessId}`, ipCountry: "US" });
+    const usInventory = { listAvailablePhoneNumbers: async () => [{ phoneE164: "+12125550188", countryCode: "US", capabilities: { sms: false, voice: true } }] };
+    const outlookFrom = (tx: DatabaseTransaction, owner: { userId: string; businessId: string; deviceHash: string }, browserTimezone: string) =>
+      as(tx, "lobbystack_app", db => onboardingNumberTrialOutlook({ db }, { ...owner, ...network(owner), browserTimezone })).then(({ verificationNeeded, refusal }) => ({ verificationNeeded, refusal }));
+    const searchFrom = (tx: DatabaseTransaction, owner: { userId: string; businessId: string; deviceHash: string }, browserTimezone: string) =>
+      as(tx, "lobbystack_app", db => searchBusinessNumberInventory({ db }, { ...owner, ...network(owner), browserTimezone, claimTokenSecret }, usInventory));
+    /** A trial offer for a US number, signed as the dashboard signs one, which a refused search would never have made. */
+    async function usTrialOffer(owner: { userId: string; businessId: string }) {
+      const [offer] = await offerBusinessNumbers({ userId: owner.userId, businessId: owner.businessId, purpose: "onboarding", eligibility: { market: { countryCode: "US", source: "selection" }, trial: { verifiedPhone: null }, countryFixed: true, smsRequired: false, countryLocked: true }, claimTokenSecret, via: "dashboard" }, usInventory);
+      return offer!.claimToken;
+    }
+    const claimFrom = (tx: DatabaseTransaction, owner: { userId: string; businessId: string; deviceHash: string }, browserTimezone: string, claimToken: string) =>
+      as(tx, "lobbystack_app", db => reserveOnboardingNumberClaim({ db }, { ...owner, ...network(owner), browserTimezone, claimToken, claimTokenSecret, idempotencyKey: randomUUID() })).then(() => "claimed", (error: { code?: string }) => error.code);
+
+    it("refuses an account that first reported a blocked country, then switches its time zone to the US", async () => {
+      await rollbackTest(async (tx) => {
+        const mismatchEvents = async (businessId: string) => (await tx.select({ properties: productEvents.properties }).from(productEvents).where(sql`${productEvents.businessId} = ${businessId} and ${productEvents.name} = 'billing.number_country_mismatch'`)).map((row) => row.properties);
+        const owner = await signUp(tx, "Asia/Dhaka", "device-replay-a");
+        expect(await outlookFrom(tx, owner, "Asia/Dhaka")).toEqual({ verificationNeeded: false, refusal: "number_country_restricted" });
+        // The same account, now on Los Angeles time behind a US network.
+        expect(await outlookFrom(tx, owner, "America/Los_Angeles")).toEqual({ verificationNeeded: false, refusal: "number_country_mismatch" });
+        expect(await as(tx, "lobbystack_app", db => getNumberTrialState({ db }, { ...owner, ipCountry: "US", browserTimezone: "America/Los_Angeles" }))).toEqual({ status: "none", refusal: "number_country_mismatch" });
+        await expect(searchFrom(tx, owner, "America/Los_Angeles")).rejects.toMatchObject({ status: 409, code: "number_country_mismatch" });
+        expect(await claimFrom(tx, owner, "America/Los_Angeles", await usTrialOffer(owner))).toBe("number_country_mismatch");
+        // Each refused search or claim is reported, with both countries.
+        expect(await mismatchEvents(owner.businessId)).toEqual([
+          expect.objectContaining({ operation: "search", firstCountry: "BD", requestCountry: "US" }),
+          expect.objectContaining({ operation: "claim", firstCountry: "BD", requestCountry: "US" }),
+        ]);
+        expect(await tx.select({ id: numberTrials.id }).from(numberTrials).where(eq(numberTrials.businessId, owner.businessId))).toEqual([]);
+      });
+    });
+
+    it("refuses a trial to a new account on a device two accounts used from a blocked country", async () => {
+      await rollbackTest(async (tx) => {
+        const device = "device-replay-shared";
+        for (const _account of ["A", "B"]) {
+          const blocked = await signUp(tx, "Asia/Dhaka", device);
+          expect(await outlookFrom(tx, blocked, "Asia/Dhaka")).toEqual({ verificationNeeded: false, refusal: "number_country_restricted" });
+        }
+        // A new account on the same device, whose own browser only ever reported Phoenix.
+        const fresh = await signUp(tx, "America/Phoenix", device);
+        expect(await outlookFrom(tx, fresh, "America/Phoenix")).toEqual({ verificationNeeded: false, refusal: "trial_not_available" });
+        expect(await as(tx, "lobbystack_app", db => getNumberTrialState({ db }, { ...fresh, ipCountry: "US", browserTimezone: "America/Phoenix" }))).toEqual({ status: "none" });
+        await expect(searchFrom(tx, fresh, "America/Phoenix")).rejects.toMatchObject({ status: 409, code: "trial_not_available" });
+        expect(await claimFrom(tx, fresh, "America/Phoenix", await usTrialOffer(fresh))).toBe("trial_not_available");
+        expect(await tx.select({ id: numberTrials.id }).from(numberTrials).where(eq(numberTrials.businessId, fresh.businessId))).toEqual([]);
+      });
+    });
+
+    it("gives an account that signs up in the US a trial number there", async () => {
+      await rollbackTest(async (tx) => {
+        const owner = await signUp(tx, "America/Chicago", "device-us");
+        expect(await outlookFrom(tx, owner, "America/Chicago")).toEqual({ verificationNeeded: false, refusal: null });
+        expect(await searchFrom(tx, owner, "America/Chicago")).toMatchObject({ trial: true, countryFixed: true, market: { countryCode: "US" } });
+        const offered = await searchFrom(tx, owner, "America/New_York");
+        expect(await claimFrom(tx, owner, "America/Denver", offered.numbers[0]!.claimToken)).toBe("claimed");
+        expect((await tx.select({ number: users.numberCountry }).from(users).where(eq(users.id, owner.userId)))[0]).toEqual({ number: "US" });
+      });
+    });
+
+    it("decides an account from before sightings by its oldest workspace's time zone", async () => {
+      await rollbackTest(async (tx) => {
+        const owner = await signUp(tx, "America/Toronto", "device-backfill");
+        // As the account and workspace were before migration 0236.
+        await tx.update(users).set({ numberCountry: null, numberCountrySightedAt: null }).where(eq(users.id, owner.userId));
+        await tx.execute(sql`delete from public.number_country_sightings where user_id = ${owner.userId}::uuid or business_id = ${owner.businessId}::uuid or device_hash = ${owner.deviceHash}`);
+        await expect(searchFrom(tx, owner, "America/New_York")).rejects.toMatchObject({ code: "number_country_mismatch" });
+        expect((await tx.select({ number: users.numberCountry }).from(users).where(eq(users.id, owner.userId)))[0]).toEqual({ number: "CA" });
+      });
     });
   });
 });

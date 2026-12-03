@@ -13,6 +13,7 @@ import { appointmentChangeVerificationModes, bookingModes, transferModes, type A
 import type { RuleChannel } from "./ruleChannels";
 import { WIDGET_COLOR_PATTERN, widgetPositionSchema, type WidgetPosition } from "./widget";
 export * from "./agentSettings";
+export * from "./blockedCountries";
 export * from "./ruleChannels";
 export * from "./chatChannels";
 export * from "./checkIn";
