@@ -60,6 +60,31 @@ describe("createTelephony", () => {
     expect(telephony.lineTypes).toBe(twilio.lineTypes);
   });
 
+  it("asks Twilio Lookup when Telnyx can't tell a mobile from a fixed line, and keeps Telnyx's answer otherwise", async () => {
+    const twilio = carrier("twilio"); const telnyx = carrier("telnyx");
+    // Telnyx reads "fixed line or mobile" as unknown; Twilio's line type intelligence says which.
+    const answers: Record<string, string | null> = { "+14165550101": "unknown", "+14165550102": null, "+14165550103": "mobile", "+14165550104": "nonFixedVoip" };
+    vi.mocked(telnyx.lineTypes!.lookupLineType).mockImplementation(async (phone) => answers[phone] ?? null);
+    vi.mocked(twilio.lineTypes!.lookupLineType).mockImplementation(async (phone) => phone === "+14165550102" ? "landline" : "mobile");
+    const telephony = createTelephony({ TELEPHONY_LOOKUP: "telnyx" }, { twilio: () => twilio, telnyx: () => telnyx });
+    expect(telephony.lineTypes?.carrier).toBe("telnyx");
+    expect(await telephony.lineTypes!.lookupLineType("+14165550101")).toBe("mobile");
+    expect(await telephony.lineTypes!.lookupLineType("+14165550102")).toBe("landline");
+    expect(await telephony.lineTypes!.lookupLineType("+14165550103")).toBe("mobile");
+    expect(await telephony.lineTypes!.lookupLineType("+14165550104")).toBe("nonFixedVoip");
+    // Twilio answered only for the lines Telnyx couldn't place.
+    expect(vi.mocked(twilio.lineTypes!.lookupLineType).mock.calls.map(([phone]) => phone)).toEqual(["+14165550101", "+14165550102"]);
+  });
+
+  it("keeps Telnyx's unknown when Twilio isn't configured, or its lookup fails, so the trial refuses the line", async () => {
+    const telnyx = carrier("telnyx");
+    vi.mocked(telnyx.lineTypes!.lookupLineType).mockResolvedValue("unknown");
+    expect(await createTelephony({ TELEPHONY_LOOKUP: "telnyx" }, { twilio: () => undefined, telnyx: () => telnyx }).lineTypes!.lookupLineType("+14165550101")).toBe("unknown");
+    const twilio = carrier("twilio");
+    vi.mocked(twilio.lineTypes!.lookupLineType).mockRejectedValue(new Error("Twilio is down"));
+    expect(await createTelephony({ TELEPHONY_LOOKUP: "telnyx" }, { twilio: () => twilio, telnyx: () => telnyx }).lineTypes!.lookupLineType("+14165550101")).toBe("unknown");
+  });
+
   it("builds nothing for a carrier without credentials", () => {
     const telephony = createTelephony({});
     expect(telephony.carriers).toEqual({});

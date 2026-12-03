@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomInt, randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 
-import { THIRD_PARTY_ORIGIN, THIRD_PARTY_PORT } from "./full-stack-environment";
+import { THIRD_PARTY_ORIGIN, THIRD_PARTY_PORT, TWILIO_LOOKUP_VOIP_NUMBER, TWILIO_VERIFY_CODE } from "./full-stack-environment";
 
 // Local stand-ins for the carriers, Calendly, Firecrawl and the embedding
 // provider. carrier-redirect.mjs points the carrier SDKs here, and the
@@ -128,11 +128,27 @@ export async function startThirdParties(): Promise<ThirdParties> {
     send(response, 204);
   }
 
+  // Twilio Verify texts nothing: it answers pending, and approves only TWILIO_VERIFY_CODE.
+  function twilioVerify(request: IncomingMessage, response: ServerResponse, path: string, form: Record<string, string>): void {
+    if (request.method === "POST" && /^\/v2\/Services\/[^/]+\/Verifications$/.test(path)) return send(response, 201, { sid: `VE${randomBytes(16).toString("hex")}`, to: form.To, channel: form.Channel, status: "pending" });
+    if (request.method === "POST" && /^\/v2\/Services\/[^/]+\/VerificationCheck$/.test(path)) return send(response, 200, { sid: `VE${randomBytes(16).toString("hex")}`, to: form.To, status: form.Code === TWILIO_VERIFY_CODE ? "approved" : "pending", valid: form.Code === TWILIO_VERIFY_CODE });
+    send(response, 404, { code: 20404, message: `The fake has no ${request.method} ${path}.`, status: 404 });
+  }
+
+  // Twilio Lookup calls TWILIO_LOOKUP_VOIP_NUMBER an internet phone, and every other number a mobile.
+  function twilioLookup(request: IncomingMessage, response: ServerResponse, path: string): void {
+    const phone = decodeURIComponent(/^\/v2\/PhoneNumbers\/([^/?]+)/.exec(path)?.[1] ?? "");
+    if (!phone) return send(response, 404, { code: 20404, message: `The fake has no ${request.method} ${path}.`, status: 404 });
+    send(response, 200, { phone_number: phone, valid: true, line_type_intelligence: { type: phone === TWILIO_LOOKUP_VOIP_NUMBER ? "nonFixedVoip" : "mobile", error_code: null } });
+  }
+
   function carrier(request: IncomingMessage, response: ServerResponse, host: string, path: string, raw: string): void {
     const form = Object.fromEntries(new URLSearchParams(raw));
     calls.push({ method: request.method ?? "GET", host, path, form });
     if (host === "api.twilio.com") return twilioApi(request, response, path, form);
     if (host === "trunking.twilio.com") return twilioTrunking(request, response, path, form);
+    if (host === "verify.twilio.com") return twilioVerify(request, response, path, form);
+    if (host === "lookups.twilio.com") return twilioLookup(request, response, path);
     if (host === "pricing.twilio.com") return send(response, 200, { country: "Canada", iso_country: "CA", price_unit: "USD", phone_number_prices: [{ number_type: "local", base_price: "1.15", current_price: "1.15" }] });
     send(response, 404, { code: 20404, message: `The fake has no carrier ${host}.`, status: 404 });
   }

@@ -6,15 +6,18 @@ import { numberTrials, phoneNumbers } from "@lobbystack/db";
 import common from "../../public/locales/en/common.json" with { type: "json" };
 import dashboard from "../../public/locales/en/dashboard.json" with { type: "json" };
 import onboarding from "../../public/locales/en/onboarding.json" with { type: "json" };
+import settings from "../../public/locales/en/settings.json" with { type: "json" };
 
 import { isolateAuthRateLimit } from "../fixtures/email-verification";
 import { migrator, removeFixtures, signUp, type Migrator } from "../fixtures/full-stack";
+import { TWILIO_LOOKUP_VOIP_NUMBER, TWILIO_VERIFY_CODE } from "../fixtures/full-stack-environment";
 import { startThirdParties, type ThirdParties } from "../fixtures/third-parties";
 
-// Signup to Home for a direct owner: a verified email and a known network are
-// enough for a free trial number, with no phone step. The worker buys from the
-// fake carrier, the trial records the network and the device, the plans follow, and Home
-// shows the Getting started list for a business with a number.
+// Signup to Home for a direct owner: the number step asks for a mobile first,
+// refuses an internet phone, verifies a mobile by text through the Twilio Verify
+// and Lookup fakes, then searches. The worker buys from the fake carrier, the
+// trial records the mobile and the device, the plans follow, and Home shows the
+// Getting started list for a business with a number.
 
 const prefix = "onboarding-trial";
 let database: Migrator;
@@ -37,7 +40,7 @@ test("an owner picks the required number, goes on with the trial, and finds the 
     const ip = await isolateAuthRateLimit(page, email, testInfo);
     await page.setExtraHTTPHeaders({ "x-real-ip": ip, "cf-ipcountry": "CA" });
 
-    await page.getByLabel(onboarding.businessName.label).fill(`Trial without text ${randomUUID().slice(0, 6)}`);
+    await page.getByLabel(onboarding.businessName.label).fill(`Trial clinic ${randomUUID().slice(0, 6)}`);
     const created = page.waitForResponse((response) => response.url().endsWith("/api/businesses") && response.request().method() === "POST");
     await page.getByRole("button", { name: onboarding.businessName.continue }).click();
     const { businessId } = await (await created).json() as { businessId: string };
@@ -47,20 +50,30 @@ test("an owner picks the required number, goes on with the trial, and finds the 
     await expect(page).toHaveURL("/onboarding/language");
     await page.getByRole("button", { name: onboarding.language.continue }).click();
 
-    // No phone step: the number comes right after the language, and it can't be skipped.
+    // The number comes right after the language, and it can't be skipped. A free trial asks for the mobile first.
     await expect(page).toHaveURL("/onboarding/number");
     await expect(page.getByRole("heading", { name: onboarding.number.title })).toBeVisible();
     await expect(page.getByRole("button", { name: onboarding.number.skipLater })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: settings.phoneNumber.trialPhone.title })).toBeVisible();
+    await expect(page.getByRole("button", { name: onboarding.number.select })).toHaveCount(0);
+    const mobileField = page.getByLabel(settings.phoneNumber.trialPhone.fields.mobileNumber);
+    // An internet phone gets no code.
+    await mobileField.fill(TWILIO_LOOKUP_VOIP_NUMBER.slice(2));
+    await page.getByRole("button", { name: settings.phoneNumber.trialPhone.sendCode }).click();
+    await expect(page.getByText(settings.phoneNumber.trialPhone.errors.voip)).toBeVisible();
+    const mobile = `+1416555${String(1000 + Math.floor(Math.random() * 9000))}`;
+    await mobileField.fill(mobile.slice(2));
+    await page.getByRole("button", { name: settings.phoneNumber.trialPhone.sendCode }).click();
+    await page.getByRole("textbox", { name: settings.phoneNumber.trialPhone.code.label }).fill(TWILIO_VERIFY_CODE);
     const firstNumber = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: onboarding.number.select }) }).first();
     await expect(firstNumber).toBeVisible();
     await firstNumber.getByRole("button", { name: onboarding.number.select }).click();
     // Once the number is live, the attribution question follows. The trial already runs.
     await expect(page).toHaveURL("/onboarding/attribution", { timeout: 120_000 });
 
-    // The trial records the network, the browser's device cookie and its time zone.
+    // The trial records the verified mobile, the browser's device cookie and its time zone, and no network.
     const [trial] = await database.db.select({ verifiedPhone: numberTrials.verifiedPhone, ipHash: numberTrials.ipHash, deviceHash: numberTrials.deviceHash, browserTimezone: numberTrials.browserTimezone, status: numberTrials.status }).from(numberTrials).where(eq(numberTrials.businessId, businessId));
-    expect(trial).toMatchObject({ verifiedPhone: null, status: "active", browserTimezone: "America/Toronto" });
-    expect(trial?.ipHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(trial).toMatchObject({ verifiedPhone: mobile, ipHash: null, status: "active", browserTimezone: "America/Toronto" });
     expect(trial?.deviceHash).toMatch(/^[0-9a-f]{64}$/);
     const [number] = await database.db.select({ status: phoneNumbers.status }).from(phoneNumbers).where(eq(phoneNumbers.businessId, businessId));
     expect(number?.status).toBe("active");

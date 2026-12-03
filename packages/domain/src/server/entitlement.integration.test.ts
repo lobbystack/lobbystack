@@ -74,7 +74,8 @@ async function numberStepBusiness(tx: DatabaseTransaction, input: { withNumber?:
   const { businessId } = await createBusiness({ db: tx as unknown as Database }, { userId, name: `Entitlement ${randomUUID()}`, timezone: "America/Toronto", businessType: "test" });
   await tx.execute(sql`reset role`);
   await tx.update(businesses).set({ onboardingStage: input.withNumber ? "complete" : "phone_number" }).where(eq(businesses.id, businessId));
-  await tx.insert(onboardingPhoneVerifications).values({ businessId, userId, phoneE164: phone, countryCode: "CA", status: "approved", approvedAt: new Date(), expiresAt: new Date(Date.now() + 600_000), requestFingerprint: "test" });
+  // Verified at the phone step, where the lookup called it a mobile.
+  await tx.insert(onboardingPhoneVerifications).values({ businessId, userId, phoneE164: phone, countryCode: "CA", lineType: "mobile", status: "approved", approvedAt: new Date(), expiresAt: new Date(Date.now() + 600_000), requestFingerprint: "test" });
   const [number] = input.withNumber ? await tx.insert(phoneNumbers).values({ businessId, agentId: defaultAgentIdOf(businessId), e164: testNumber(), status: "active" }).returning({ id: phoneNumbers.id }) : [];
   // The dashboard sends the browser's time zone, in Canada like the business.
   return { userId, businessId, phone, phoneNumberId: number?.id ?? null, browserTimezone: "America/Toronto" };

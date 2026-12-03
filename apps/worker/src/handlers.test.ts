@@ -8,7 +8,7 @@ import { billingCheckoutLeaseEndsAt, claimBillingCheckoutRequest, countPublishab
 import { queueDailyOperatorSummaries, queuePlanReminderEmail, queueWelcomeEmail } from "@lobbystack/domain";
 import { NUMBER_ORDER_MAX_WAIT_MS, claimNumberProvisioning, completeNumberProvisioning, deferNumberProvisioning, failNumberProvisioning, numberProvisioningLeaseEndsAt } from "@lobbystack/domain";
 import { PolarRequestError } from "@lobbystack/providers/polar/polarBilling";
-import { NumberOrderPendingError } from "@lobbystack/providers/telephony/types";
+import { CarrierNumberMissingError, NumberOrderPendingError } from "@lobbystack/providers/telephony/types";
 import { brandForEmail, businessExists, businessGetsHostEmails, forgetCachedBrands, marketingEmailRecipient, readMarketingUnsubscribeToken, loadNumberReleaseEmail, loadNumberTrialEmail, type Brand } from "@lobbystack/domain";
 import { advancePartnerLifecycles, claimPartnerCheckoutRequest, deferPartnerCheckoutRequest, keepPartnerTrialNumber, loadPartnerCheckoutRequest, loadPoolUsageEvent, markPartnerCheckoutCreated, markPartnerCheckoutFailed, partnerCheckoutLeaseEndsAt, PartnerLifecycleError, reconcilePartnerTier, settleExtraNumberCharges, settlePartnerNumberCharges, extraNumbersSubscriptionChange, loadExtraNumbersCheckoutRequest, syncPolarBilling } from "@lobbystack/domain";
 import { checkPartnerCustomDomains, provisionPartnerCustomDomain, removePartnerCustomHostname, syncBusinessOverage } from "@lobbystack/domain";
@@ -738,8 +738,8 @@ describe("worker handlers", () => {
     const domain = { db: undefined as never };
     const owned = new Set(["PN1", "PN2", "PN3"]);
     const releasePhoneNumber = vi.fn(async ({ providerPhoneId }: { providerPhoneId: string }) => {
-      // Twilio answers 404 for a number the account no longer has.
-      if (!owned.delete(providerPhoneId)) throw Object.assign(new Error("The requested resource was not found"), { status: 404, code: 20404 });
+      // Twilio answers 404 for a number the account no longer has, which the provider reports as missing.
+      if (!owned.delete(providerPhoneId)) throw new CarrierNumberMissingError("twilio", providerPhoneId);
     });
     const twilio = { releasePhoneNumber };
     // The business is gone, so the job names none.

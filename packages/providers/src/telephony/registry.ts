@@ -63,6 +63,26 @@ export function phoneNumbersUnavailable(message = "Phone numbers aren't set up o
 }
 
 /**
+ * The lookup TELEPHONY_LOOKUP names, asking `fallback` too when it can't place
+ * a line. Telnyx answers "fixed line or mobile" for many US and Canadian
+ * mobiles, which reads as unknown, and the free trial takes only a line a
+ * carrier calls a mobile. Twilio Lookup's line type intelligence tells them
+ * apart, so a deployment with Twilio configured asks it. Without a fallback,
+ * or when it fails, the first answer stands.
+ */
+export function withLineTypeFallback(primary: LineTypeLookup | undefined, fallback: LineTypeLookup | undefined): LineTypeLookup | undefined {
+  if (!primary || !fallback) return primary;
+  return {
+    carrier: primary.carrier,
+    lookupLineType: async (phoneE164) => {
+      const first = await primary.lookupLineType(phoneE164);
+      if (first !== null && first !== "unknown") return first;
+      return await fallback.lookupLineType(phoneE164).then((second) => second ?? first, () => first);
+    },
+  };
+}
+
+/**
  * Builds every carrier that has credentials and routes each capability:
  * number operations to the number's carrier, search and purchase by country,
  * and Verify, Lookup and the shared sender by their own settings. Throws on
@@ -82,7 +102,7 @@ export function createTelephony(env: Env = process.env, factories: Partial<Telep
   const numbersCarrier = (countryCode: string) => numbersCarrierFor(routes, countryCode);
   const alertSms = alertFactories[routes.alertSms](env);
   const verifier = carriers[routes.verify]?.verifier;
-  const lineTypes = carriers[routes.lookup]?.lineTypes;
+  const lineTypes = withLineTypeFallback(carriers[routes.lookup]?.lineTypes, routes.lookup === "twilio" ? undefined : carriers.twilio?.lineTypes);
   return {
     routes,
     carriers,

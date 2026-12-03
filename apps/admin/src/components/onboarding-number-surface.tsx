@@ -15,6 +15,7 @@ import { getSafeOnboardingErrorMessage } from "@/lib/onboarding-errors";
 import { requestJson } from "@/lib/request-json";
 import { useTelemetry } from "@/components/product-analytics";
 import { PhoneNumberChooserSkeleton } from "./loading-skeletons";
+import { TrialPhoneVerification } from "./trial-phone-verification";
 import { FieldError } from "./ui/field";
 
 const onboardingNumbers = phoneNumberChooserApi(false);
@@ -42,7 +43,7 @@ const NO_PLAN_REFUSALS = new Set(["number_country_restricted", "number_country_u
  * browser's time zone, so the step shows it and offers no other. A partner
  * member setting up one of the partner's businesses still picks one.
  */
-type NumberOutlook = { trialRefusal: string | null; countries: string[]; suggestedCountry: string | null; numberRequired?: boolean; countryLocked?: boolean };
+type NumberOutlook = { trialRefusal: string | null; countries: string[]; suggestedCountry: string | null; numberRequired?: boolean; countryLocked?: boolean; trialPhoneRequired?: boolean };
 
 function errorCode(error: unknown): string | undefined {
   const code = error && typeof error === "object" ? (error as { code?: unknown }).code : undefined;
@@ -70,6 +71,7 @@ function RefusedCountryPicker({ countries, initial, onUnsold }: { countries: rea
 
 export function OnboardingNumberSurface() {
   const { t } = useTranslation("onboarding");
+  const { t: tSettings } = useTranslation("settings");
   const router = useRouter();
   const telemetry = useTelemetry();
   const [claiming, setClaiming] = useState(false);
@@ -94,11 +96,13 @@ export function OnboardingNumberSurface() {
   const skipAllowed = outlook.data?.numberRequired === false;
   const countryLocked = outlook.data?.countryLocked === true;
   const refusalCode = refusal ?? outlook.data?.trialRefusal ?? null;
-  // The refusal stays here with the plans.
+  // The refusal stays here with the plans. A trial that needs the mobile first goes back to the phone form.
+  const refetchOutlook = outlook.refetch;
   const refuse = useCallback((error: unknown) => {
     const code = errorCode(error);
+    if (code === "phone_verification_required") { void refetchOutlook(); return; }
     if (code && Object.hasOwn(REFUSAL_KEYS, code)) setRefusal(code);
-  }, []);
+  }, [refetchOutlook]);
   useEffect(() => {
     if (!business || !refusalCode || trackedRefusal.current === refusalCode) return;
     trackedRefusal.current = refusalCode;
@@ -164,6 +168,15 @@ export function OnboardingNumberSurface() {
           {skipAllowed ? <button className="type-title text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50" disabled={skip.isPending || claiming} onClick={() => skip.mutate()} type="button">{skip.isPending ? t("number.skipping") : t("number.skipLater")}</button> : null}
           {skip.isError ? <FieldError>{t("number.skipFailed")}</FieldError> : null}
         </div> : null}
+      </div>
+    );
+  }
+  // A free trial needs the owner's mobile, verified by text, before the search.
+  if (business && outlook.data?.trialPhoneRequired) {
+    return (
+      <div className="mx-auto flex w-full max-w-sm flex-col gap-6">
+        <h2 className="text-center type-title">{tSettings("phoneNumber.trialPhone.title")}</h2>
+        <TrialPhoneVerification businessId={business.businessId} onVerified={async ({ countryCode }) => { telemetry.track("web.onboarding.phone_verified", { businessId: business.businessId, countryCode }); await outlook.refetch(); }} />
       </div>
     );
   }
