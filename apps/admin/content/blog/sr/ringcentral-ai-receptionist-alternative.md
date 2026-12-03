@@ -194,7 +194,7 @@ Sve smo proverili 9. oktobra 2026. godine:
 - [RingCentral AI Receptionist cene (Kanada)](https://www.ringcentral.com/ca/en/pricing/ai-receptionist.html)
 - [RingCentral AI Receptionist cene (Velika Britanija)](https://www.ringcentral.com/gb/en/pricing/ai-receptionist.html)
 - [RingCentral AI Receptionist cene (Australija)](https://www.ringcentral.com/au/en/pricing/ai-receptionist.html)
-- [RingCentral AI Receptionist: stranica proizvoda i česta pitanja](https://www.ringcentral.com/air.html)
+- [RingCentral AI Receptionist: stranica proizvoda i česta pitanja](https://www.ringcentral.com/ai-receptionist.html)
 - [RingCentral uslovi za dodatne usluge](https://www.ringcentral.com/legal/add-on-services.html)
 - [RingCentral paketi i cene](https://www.ringcentral.com/office/plansandpricing.html)
 - [RingCentral blog: AI Receptionist, SMS poruke, redovi čekanja i integracije](https://www.ringcentral.com/us/en/blog/ai-receptionist-texts-call-queues-integrations/)
