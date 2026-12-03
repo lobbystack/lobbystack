@@ -68,6 +68,14 @@ function Button({
     loading?: boolean
     loadingLabel?: ReactNode
   }) {
+  // A square icon button has no room for text: the spinner takes the icon's place, and the label is read aloud only.
+  const iconOnly = loading && Boolean(size?.startsWith("icon"))
+  const swapsLabel = loading && (iconOnly || loadingLabel != null)
+  // The label always sits in one span that keeps its place. Page translation
+  // (Chrome's, for one) moves text nodes into <font> elements, and React throws
+  // when it later removes a text node that has moved. React only ever removes or
+  // replaces the span, whose parent translation never changes. `contents` keeps
+  // icons and text laid out as the button's own flex items.
   return (
     <ButtonPrimitive
       data-slot="button"
@@ -76,17 +84,14 @@ function Button({
       disabled={disabled || loading}
       {...props}
     >
-      {loading ? (
-        <>
-          <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
-          {/* A square icon button has no room for text: the spinner takes the icon's place, and the label is read aloud only. */}
-          {size?.startsWith("icon")
-            ? loadingLabel ? <span className="sr-only">{loadingLabel}</span> : null
-            : loadingLabel ?? children}
-        </>
-      ) : (
-        children
-      )}
+      {loading ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> : null}
+      <span
+        className={iconOnly ? "sr-only" : "contents"}
+        data-slot="button-label"
+        key={swapsLabel ? "loading" : "label"}
+      >
+        {iconOnly ? loadingLabel : swapsLabel ? loadingLabel : children}
+      </span>
     </ButtonPrimitive>
   )
 }
