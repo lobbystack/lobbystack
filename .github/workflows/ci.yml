@@ -116,7 +116,7 @@ jobs:
       - run: pnpm -r --filter "./packages/**" build
       - name: Migrate and bootstrap twice
         run: |
-          for _ in 1 2; do
+          for pass in 1 2; do
             pnpm db:migrate
             pnpm --filter @lobbystack/db exec tsx src/cli.ts bootstrap
           done
@@ -150,56 +150,10 @@ jobs:
   images:
     uses: ./.github/workflows/runtime-images.yml
 
-  # Decides whether a pull request touches files the replacement validation
-  # reads, runs or imports. The list follows replacement-platform.yml's steps:
-  # lint, tests, build and the full Playwright suite (apps, packages, scripts),
-  # the scripts/replacement-*-check.ts gates and the files they read, the
-  # drift check's required files, migrations and roles, Compose, and the
-  # lockfiles Trivy scans.
-  changes:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      replacement: ${{ steps.replacement.outputs.changed }}
-    steps:
-      # The pull request's merge commit; its first parent is the base branch.
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Check whether the replacement validation applies
-        id: replacement
-        run: |
-          paths=(
-            apps/admin apps/worker packages scripts
-            docs/validation
-            docs/deployment/dokploy.md docs/deployment/railway.md
-            docs/operations/alerts.md docs/operations/backup-restore.md
-            'Dockerfile.*' docker docker-compose.yml .env.example .railway
-            package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc patches
-            'tsconfig*.json' integrations/zapier/package-lock.json
-            .github/workflows/ci.yml .github/workflows/replacement-platform.yml
-          )
-          matched="$(git diff --name-only --no-renames HEAD^1 HEAD -- "${paths[@]}")"
-          if [ -n "$matched" ]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-            printf 'Runs the replacement validation for:\n%s\n' "$matched"
-          else
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "No file the replacement validation depends on changed."
-          fi
-
-  # Every push to main runs it, and releases wait for it, so production only
-  # moves once every check on the commit has passed. A pull request runs it
-  # when `changes` matches, or when `changes` failed to decide.
+  # Post-merge certification. Releases wait for it, so production only moves
+  # once every check on the commit has passed.
   replacement:
-    needs: changes
-    if: >-
-      !cancelled() && (
-        (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
-        (github.event_name == 'pull_request' && needs.changes.outputs.replacement != 'false')
-      )
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/replacement-platform.yml
 
   validate:

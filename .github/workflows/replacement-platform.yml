@@ -1,9 +1,8 @@
 name: Replacement Platform
 
 on:
-  # CI calls this workflow on every push to main, and releases only after it
-  # passes. It also calls it on pull requests that change a file it depends on
-  # (the `changes` job in ci.yml).
+  # PRs use CI's required gate. On pushes to main, CI calls this workflow and
+  # releases only after it passes.
   workflow_call:
   workflow_dispatch:
     inputs:
@@ -20,10 +19,9 @@ on:
 permissions:
   contents: read
 
-# A newer push to a pull request replaces its run; a run on main always finishes.
 concurrency:
   group: replacement-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: false
 
 jobs:
   runtime-images:
@@ -34,7 +32,7 @@ jobs:
   # .github/workflows/ci.yml (typecheck, build, test), which is the required
   # status check on main. Keep this name distinct so the two do not collide.
   replacement-validate:
-    if: github.event_name == 'push' || github.event_name == 'pull_request' || inputs.target == 'all' || inputs.target == 'replacement-validate'
+    if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'replacement-validate'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
@@ -104,7 +102,7 @@ jobs:
       # Requires a live admin; run it only when a target environment is set
       # (e.g. the replacement-staging environment), not on plain PR validation.
       - name: Verify legacy password rehash against a live admin
-        if: ${{ github.event_name != 'pull_request' && vars.REPLACEMENT_ADMIN_BASE_URL != '' }}
+        if: ${{ vars.REPLACEMENT_ADMIN_BASE_URL != '' }}
         env:
           ADMIN_BASE_URL: ${{ vars.REPLACEMENT_ADMIN_BASE_URL }}
         run: pnpm replacement:auth
