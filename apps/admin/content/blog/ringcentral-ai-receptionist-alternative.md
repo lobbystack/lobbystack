@@ -115,7 +115,7 @@ Yes, for a business that already runs RingEX or needs CRM sync and routing acros
 ### Where AIR costs more or does less
 
 - Overage costs $0.50 a minute with 30-second rounding, and RingCentral doesn't publish minute-bundle prices.
-- Its FAQ lists six languages: English, Spanish, French, Italian, German and Portuguese, with more "coming soon".
+- Its product page says it supports 10+ languages and names six: English, Spanish, French, Italian, German and Portuguese, with more "coming soon".
 - RingCentral marks its Calendly, Shopify and WhatsApp integrations "coming soon".
 - There's no free plan after the 14-day trial.
 - The $39 add-on requires a paid RingEX seat.
@@ -194,7 +194,7 @@ All checked October 9, 2026:
 - [RingCentral AI Receptionist pricing (Canada)](https://www.ringcentral.com/ca/en/pricing/ai-receptionist.html)
 - [RingCentral AI Receptionist pricing (UK)](https://www.ringcentral.com/gb/en/pricing/ai-receptionist.html)
 - [RingCentral AI Receptionist pricing (Australia)](https://www.ringcentral.com/au/en/pricing/ai-receptionist.html)
-- [RingCentral AI Receptionist product page and FAQ](https://www.ringcentral.com/air.html)
+- [RingCentral AI Receptionist product page and FAQ](https://www.ringcentral.com/products/ai-receptionist)
 - [RingCentral add-on service terms](https://www.ringcentral.com/legal/add-on-services.html)
 - [RingCentral plans and pricing](https://www.ringcentral.com/office/plansandpricing.html)
 - [RingCentral blog: AI Receptionist texts, call queues and integrations](https://www.ringcentral.com/us/en/blog/ai-receptionist-texts-call-queues-integrations/)
