@@ -15,6 +15,7 @@ const post = async (step: string, fields: Record<string, string>, query = "") =>
   return { status: response.status, body: await response.text() };
 };
 const routed = `?business=${BUSINESS}&called=%2B15815550100`;
+const forwardEnded = `action="https://admin.example.invalid/api/webhooks/twilio/voice?forwardEnded=${BUSINESS}" method="POST"`;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -88,7 +89,8 @@ it("forwards as a refused call when the deployment has no OpenAI project", async
   vi.stubEnv("OPENAI_PROJECT_ID", "");
   mocks.decide.mockResolvedValue({ action: "agent", locale: "en" });
   mocks.forward.mockResolvedValue(STAFF);
-  expect((await post("incoming", { To: NUMBER })).body).toContain(`<Dial timeLimit="1800">${STAFF}</Dial>`);
+  expect((await post("incoming", { To: NUMBER })).body).toContain(`<Dial timeLimit="1800" ${forwardEnded}>${STAFF}</Dial>`);
+  expect(mocks.forward).toHaveBeenCalledWith({}, expect.objectContaining({ businessId: BUSINESS, provider: "twilio", providerCallId: "CAfixture" }));
 });
 
 it("reads the staff prompt with the caller's details", async () => {
@@ -148,8 +150,8 @@ it("ends the call when the agent's leg finished", async () => {
 it.each([["503"], ["486"], [undefined]])("forwards a call GPT-Live refused with %s", async (code) => {
   mocks.forward.mockResolvedValue("+14165550111");
   const { body } = await post("receptionist-result", { DialCallStatus: "failed", DialBridged: "false", ...(code ? { DialSipResponseCode: code } : {}) }, routed);
-  expect(body).toContain('<Dial timeLimit="1800">+14165550111</Dial>');
-  expect(mocks.forward).toHaveBeenCalledWith({}, { businessId: BUSINESS, e164: NUMBER, forwardedFrom: undefined, provider: "twilio" });
+  expect(body).toContain(`<Dial timeLimit="1800" ${forwardEnded}>+14165550111</Dial>`);
+  expect(mocks.forward).toHaveBeenCalledWith({}, { businessId: BUSINESS, e164: NUMBER, forwardedFrom: undefined, provider: "twilio", providerCallId: "CAfixture" });
 });
 
 it("gives a busy signal when a ring ends with no OpenAI project and the forward can't be read", async () => {
@@ -158,6 +160,15 @@ it("gives a busy signal when a ring ends with no OpenAI project and the forward 
   const { status, body } = await post("staff-result", { DialCallStatus: "no-answer", DialBridged: "false" }, routed);
   expect(status).toBe(200);
   expect(body).toContain('<Reject reason="busy"/>');
+});
+
+it("gives a busy signal instead of forwarding when the business is on all its forwards at once", async () => {
+  // resolveRefusedCallForward answers null past the limit.
+  mocks.forward.mockResolvedValue(null);
+  const { body } = await post("receptionist-result", { DialCallStatus: "failed", DialBridged: "false" }, routed);
+  expect(body).toContain('<Reject reason="busy"/>');
+  expect(body).not.toContain("<Dial");
+  expect(mocks.forward).toHaveBeenCalledWith({}, expect.objectContaining({ providerCallId: "CAfixture" }));
 });
 
 it("gives a busy signal when a refused call has nowhere to go", async () => {

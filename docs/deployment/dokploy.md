@@ -88,6 +88,20 @@ Cloudflare proxies every hostname, and the server admits ports 80 and 443 from C
 
 When Cloudflare changes its ranges, which the [Cloudflare IP ranges API](https://api.cloudflare.com/client/v4/ips) lists, update both the script and the `ufw` rules, then run `sudo systemctl restart lobbystack-cf-firewall`.
 
+## Cloudflare WAF rules
+
+Cloudflare's web application firewall (WAF) blocks some requests to `app.lobbystack.com` before they reach the server. Three custom rules in the `lobbystack.com` zone, in the `http_request_firewall_custom` phase, do it. Keep all three:
+
+| Rule | Blocks | Exceptions |
+| --- | --- | --- |
+| Block bots on app.lobbystack.com | Cloudflare's known bots, and user agents containing `bot`, `crawler`, `spider` or `scrape` | `/api/`, `/.well-known/`, and the signup page in each language |
+| Block sanctioned countries on app.lobbystack.com (CU, IR, KP, SY) | Cuba, Iran, North Korea and Syria | None |
+| Block abuse-source countries on app.lobbystack.com (BD PK EG TN MA KE NP IN SG); widget, embed and webhooks stay open | Bangladesh, Pakistan, Egypt, Tunisia, Morocco, Kenya, Nepal, India and Singapore | `/api/widget/`, `/embed` and `/api/webhooks/` |
+
+A block on those paths would break a business's widget for its website visitors in those countries, or a carrier's calls and texts, so the third rule leaves them open. When you add a path that a third party or a customer's website calls, such as a carrier webhook or a widget endpoint, put it under one of those prefixes or add it to the third rule's exceptions.
+
+Before you change a rule, check that you're in the right zone: the Cloudflare account holds other zones, including `receptionistportal.com`. Fetch the zone by its ID and confirm its `name` is `lobbystack.com`, then change the ruleset of that zone.
+
 ## Backups
 
 Dokploy backs up to the R2 bucket `dokploy-backup`:
