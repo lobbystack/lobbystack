@@ -53,6 +53,10 @@ const ring = (businessId: string, from?: string) => startLivePhoneCall(context, 
 const browserCall = (businessId: string, billable = true) => startLiveWebCall(context, { businessId, sessionId: `live_${randomUUID()}`, widgetId: "lobbystack-dashboard-test-call", billable });
 const callSid = () => `CA${randomUUID().replace(/-/g, "")}`;
 const forward = (businessId: string, providerCallId: string, now?: Date) => admitRefusedCallForward(context, { businessId, providerCallId, ...(now ? { now } : {}) });
+/** Forwards in progress, as earlier admissions left them, each started `ageMs` ago. */
+const openForwards = async (businessId: string, count: number, ageMs = 60_000) => {
+  for (let index = 0; index < count; index += 1) await admin!.db.insert(refusedCallForwards).values({ businessId, providerCallId: callSid(), startedAt: new Date(Date.now() - ageMs) });
+};
 const forwards = async (businessId: string) => await admin!.db.select({ providerCallId: refusedCallForwards.providerCallId, endedAt: refusedCallForwards.endedAt }).from(refusedCallForwards).where(eq(refusedCallForwards.businessId, businessId));
 const openCount = async (businessId: string) => (await admin!.db.select({ id: calls.id }).from(calls).where(and(eq(calls.businessId, businessId), eq(calls.status, "started")))).length;
 
@@ -190,49 +194,89 @@ describe.skipIf(!testUrl)("calls at once against PostgreSQL", () => {
     expect(notes).toEqual([{ kind: "calls_at_limit", params: { limit: 5 }, href: null }]);
   });
 
-  it("gives a forward a busy signal when the business is on all its calls at once, and records nothing", async () => {
+  it("forwards the next call when the business is on all its calls at once", async () => {
     const businessId = await business({ plan: "free_cloud", open: 5 });
-    await expect(forward(businessId, callSid())).resolves.toEqual({ limit: 5, plan: "free_cloud" });
-    expect(await forwards(businessId)).toEqual([]);
+    const sid = callSid();
+    await expect(forward(businessId, sid)).resolves.toBeNull();
+    expect(await forwards(businessId)).toEqual([{ providerCallId: sid, endedAt: null }]);
+  });
+
+  it("leaves a call's slot free while a forward is open", async () => {
+    const businessId = await business({ plan: "free_cloud", open: 4 });
+    await openForwards(businessId, 5);
+    await expect(checkWebCallRoom(context, { businessId, provider: "openai_live" })).resolves.toBeNull();
+    await expect(ring(businessId)).resolves.toMatchObject({ duplicate: false });
+  });
+
+  it("gives a forward a busy signal when the business is on all its forwards at once, and records nothing", async () => {
+    const businessId = await business({ plan: "free_cloud" });
+    await openForwards(businessId, 5);
+    const sid = callSid();
+    await expect(forward(businessId, sid)).resolves.toEqual({ limit: 5, plan: "free_cloud" });
+    expect((await forwards(businessId)).map((row) => row.providerCallId)).not.toContain(sid);
+    expect(await forwards(businessId)).toHaveLength(5);
   });
 
   it("counts a forward while it's open, and frees its slot when Twilio reports it over", async () => {
-    const businessId = await business({ plan: "free_cloud", open: 4 });
+    const businessId = await business({ plan: "starter" });
+    await openForwards(businessId, 9);
     const sid = callSid();
     await expect(forward(businessId, sid)).resolves.toBeNull();
-    await expect(ring(businessId)).rejects.toMatchObject({ code: "concurrent_call_limit_reached", limit: 5 });
-    await expect(forward(businessId, callSid())).resolves.toEqual({ limit: 5, plan: "free_cloud" });
-    await expect(checkWebCallRoom(context, { businessId, provider: "openai_live" })).resolves.toEqual({ limit: 5, plan: "free_cloud" });
+    await expect(forward(businessId, callSid())).resolves.toEqual({ limit: 10, plan: "starter" });
     await endRefusedCallForward(context, { businessId, providerCallId: sid });
-    expect(await forwards(businessId)).toEqual([{ providerCallId: sid, endedAt: expect.any(Date) }]);
-    await expect(ring(businessId)).resolves.toMatchObject({ duplicate: false });
+    expect(await forwards(businessId)).toContainEqual({ providerCallId: sid, endedAt: expect.any(Date) });
+    await expect(forward(businessId, callSid())).resolves.toBeNull();
   });
 
   it("admits a retried forward webhook at the limit without counting it twice", async () => {
-    const businessId = await business({ plan: "free_cloud", open: 4 });
+    const businessId = await business({ plan: "free_cloud" });
+    await openForwards(businessId, 4);
     const sid = callSid();
     await expect(forward(businessId, sid)).resolves.toBeNull();
     await expect(forward(businessId, sid)).resolves.toBeNull();
-    expect(await forwards(businessId)).toHaveLength(1);
+    expect(await forwards(businessId)).toHaveLength(5);
+  });
+
+  it("admits exactly one of two forwards that arrive together for the last slot", async () => {
+    const businessId = await business({ plan: "free_cloud" });
+    await openForwards(businessId, 4);
+    // Hold the business's admission lock so both forwards are waiting on it before either counts.
+    const blocker = await admin!.pool.connect();
+    let pending: Promise<unknown[]> | undefined;
+    try {
+      await blocker.query("begin");
+      await blocker.query("select pg_advisory_xact_lock(hashtextextended($1, 0))", [`concurrent-calls:${businessId}`]);
+      pending = Promise.all([forward(businessId, callSid()), forward(businessId, callSid())]);
+      await vi.waitFor(async () => {
+        const result = await blocker.query("select count(*)::int as waiting from pg_locks where not granted and pg_backend_pid() = any(pg_blocking_pids(pid))");
+        expect(result.rows[0].waiting).toBe(2);
+      }, { timeout: 5_000 });
+      await blocker.query("commit");
+      expect(await pending).toEqual(expect.arrayContaining([null, { limit: 5, plan: "free_cloud" }]));
+      expect(await forwards(businessId)).toHaveLength(5);
+    } finally {
+      await blocker.query("rollback");
+      blocker.release();
+      await pending;
+    }
   });
 
   it("stops counting a forward whose end never arrived, and deletes it with the next forward", async () => {
-    const businessId = await business({ plan: "free_cloud", open: 3 });
+    const businessId = await business({ plan: "free_cloud" });
     const lost = callSid();
     await expect(forward(businessId, lost, new Date(Date.now() - REFUSED_CALL_FORWARD_STALE_MS - 60_000))).resolves.toBeNull();
-    // A forward still within that time counts.
-    const recent = callSid();
-    await expect(forward(businessId, recent, new Date(Date.now() - REFUSED_CALL_FORWARD_STALE_MS + 60_000))).resolves.toBeNull();
-    await expect(ring(businessId)).resolves.toMatchObject({ duplicate: false });
-    await expect(forward(businessId, callSid())).resolves.toEqual({ limit: 5, plan: "free_cloud" });
-    // The next forward admitted clears the stale one.
-    await endRefusedCallForward(context, { businessId, providerCallId: recent });
+    // Forwards still within that time count.
+    await openForwards(businessId, 3, REFUSED_CALL_FORWARD_STALE_MS - 60_000);
     await expect(forward(businessId, callSid())).resolves.toBeNull();
+    // The admitted forward cleared the stale one.
     expect((await forwards(businessId)).map((row) => row.providerCallId)).not.toContain(lost);
+    await expect(forward(businessId, callSid())).resolves.toBeNull();
+    await expect(forward(businessId, callSid())).resolves.toEqual({ limit: 5, plan: "free_cloud" });
   });
 
   it("never refuses a forward on Pro", async () => {
     const businessId = await business({ plan: "pro", open: 25 });
+    await openForwards(businessId, 25);
     await expect(forward(businessId, callSid())).resolves.toBeNull();
   });
 });

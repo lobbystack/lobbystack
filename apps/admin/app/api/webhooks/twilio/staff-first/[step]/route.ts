@@ -42,7 +42,7 @@ function dialAgent(input: { businessId: string; called: string; locale: RuntimeL
   return dialAgentTwiml({ sipAddress: sip, called: input.called, locale: input.locale, message: input.message, actionUrl: stepUrl("receptionist-result", { business: input.businessId, called: input.called }), referUrl: stepUrl("refer") });
 }
 
-/** A call the agent can't take, handled as on the trunk's disaster recovery URL: forwarded when the business has somewhere to send it and room for one more call, otherwise busy. */
+/** A call the agent can't take, handled as on the trunk's disaster recovery URL: forwarded when the business has somewhere to send it and room for one more forward, otherwise busy. */
 async function refusedCall(input: { businessId: string; called: string; forwardedFrom?: string | undefined; callSid?: string | undefined }): Promise<string> {
   return await refusedCallTwiml(createWorkerDomainContext(), input);
 }

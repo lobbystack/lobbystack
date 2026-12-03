@@ -14,9 +14,11 @@ import { recordProductEventBestEffort } from "./productEvents";
 // startCall checks it when it records a call, before the carrier or the
 // browser gets an answer, so a refused phone call is rejected with SIP 503
 // and forwards like a call out of minutes, and a browser call gets a 429.
-// A forward on Twilio holds a slot too (admitRefusedCallForward), so a business
-// at its limit can't keep taking calls through its own phone. Telnyx sends
-// no callback when a forward ends, so its forwards aren't counted.
+// Forwards on Twilio have a limit of their own, the same number
+// (admitRefusedCallForwardInTransaction): a business on all its calls at once
+// still forwards the next call, but can't take any number of calls through its
+// own phone. Telnyx sends no callback when a forward ends, so its forwards
+// aren't counted.
 
 /**
  * The worker ends every call at its duration limit, at most
@@ -49,21 +51,27 @@ export function isConcurrentCallLimitError(error: unknown): error is ConcurrentC
  */
 export const REFUSED_CALL_FORWARD_STALE_MS = FORWARDED_CALL_LIMIT_SECONDS * 1_000 + 5 * 60_000;
 
-/** The business's calls in progress: not ended, not a blocked caller hung up on, and not stale. Forwards to the business's own phone count too. */
+/** The business's calls in progress: not ended, not a blocked caller hung up on, and not stale. */
 export async function countOpenCallsInTransaction(tx: DatabaseTransaction, input: { businessId: string; now?: Date }): Promise<number> {
-  const now = (input.now ?? new Date()).getTime();
+  const since = new Date((input.now ?? new Date()).getTime() - CONCURRENT_CALL_STALE_MS);
   const [row] = await tx.select({ open: count() }).from(calls).where(and(
     eq(calls.businessId, input.businessId),
     isNull(calls.endedAt),
     ne(calls.status, "blocked"),
-    gt(calls.startedAt, new Date(now - CONCURRENT_CALL_STALE_MS)),
+    gt(calls.startedAt, since),
   ));
-  const [forwards] = await tx.select({ open: count() }).from(refusedCallForwards).where(and(
+  return row?.open ?? 0;
+}
+
+/** The business's forwards in progress on Twilio: not reported over and not stale. */
+export async function countOpenRefusedCallForwardsInTransaction(tx: DatabaseTransaction, input: { businessId: string; now?: Date }): Promise<number> {
+  const since = new Date((input.now ?? new Date()).getTime() - REFUSED_CALL_FORWARD_STALE_MS);
+  const [row] = await tx.select({ open: count() }).from(refusedCallForwards).where(and(
     eq(refusedCallForwards.businessId, input.businessId),
     isNull(refusedCallForwards.endedAt),
-    gt(refusedCallForwards.startedAt, new Date(now - REFUSED_CALL_FORWARD_STALE_MS)),
+    gt(refusedCallForwards.startedAt, since),
   ));
-  return (row?.open ?? 0) + (forwards?.open ?? 0);
+  return row?.open ?? 0;
 }
 
 /**
@@ -122,24 +130,28 @@ export async function recordConcurrentCallRefusal(context: DomainContext, input:
 
 /**
  * Whether Twilio may forward a call the agent didn't take to the business's
- * own phone. A forward uses no plan minutes but holds a slot like any call,
- * so it's counted under the same lock and refused at the limit. An admitted
- * forward is recorded under Twilio's call ID until endRefusedCallForward; a
- * retried webhook finds that record and is admitted again. Forwards too old
- * to count are deleted here. Null when the forward may go ahead.
+ * own phone. Forwards don't count toward calls at once, since a business on
+ * all of them forwards the next call, but they have their own limit of the
+ * same number. Takes the business's admission lock, so two forwards can't
+ * race past it. An admitted forward is recorded under Twilio's call ID until
+ * endRefusedCallForward; a retried webhook finds that record and is admitted
+ * again. Forwards too old to count are deleted here. Null when the forward
+ * may go ahead.
  */
-export async function admitRefusedCallForward(context: DomainContext, input: { businessId: string; providerCallId: string; now?: Date }): Promise<ConcurrentCallRefusal | null> {
+export async function admitRefusedCallForwardInTransaction(tx: DatabaseTransaction, input: { businessId: string; providerCallId: string; now?: Date }): Promise<ConcurrentCallRefusal | null> {
   const now = input.now ?? new Date();
-  return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
-    const limit = await lockConcurrentCallsInTransaction(tx, { businessId: input.businessId });
-    const existing = await tx.select({ id: refusedCallForwards.id }).from(refusedCallForwards).where(and(eq(refusedCallForwards.businessId, input.businessId), eq(refusedCallForwards.providerCallId, input.providerCallId))).limit(1);
-    if (existing.length) return null;
-    const refusal = await concurrentCallRefusalInTransaction(tx, { businessId: input.businessId, limit, now });
-    if (refusal) return refusal;
-    await tx.delete(refusedCallForwards).where(and(eq(refusedCallForwards.businessId, input.businessId), lt(refusedCallForwards.startedAt, new Date(now.getTime() - REFUSED_CALL_FORWARD_STALE_MS))));
-    await tx.insert(refusedCallForwards).values({ businessId: input.businessId, providerCallId: input.providerCallId, startedAt: now }).onConflictDoNothing();
-    return null;
-  });
+  const limit = await lockConcurrentCallsInTransaction(tx, { businessId: input.businessId });
+  const existing = await tx.select({ id: refusedCallForwards.id }).from(refusedCallForwards).where(and(eq(refusedCallForwards.businessId, input.businessId), eq(refusedCallForwards.providerCallId, input.providerCallId))).limit(1);
+  if (existing.length) return null;
+  if (limit.limit !== null && await countOpenRefusedCallForwardsInTransaction(tx, { businessId: input.businessId, now }) >= limit.limit) return { limit: limit.limit, plan: limit.plan };
+  await tx.delete(refusedCallForwards).where(and(eq(refusedCallForwards.businessId, input.businessId), lt(refusedCallForwards.startedAt, new Date(now.getTime() - REFUSED_CALL_FORWARD_STALE_MS))));
+  await tx.insert(refusedCallForwards).values({ businessId: input.businessId, providerCallId: input.providerCallId, startedAt: now }).onConflictDoNothing();
+  return null;
+}
+
+/** admitRefusedCallForwardInTransaction in a transaction of its own. */
+export async function admitRefusedCallForward(context: DomainContext, input: { businessId: string; providerCallId: string; now?: Date }): Promise<ConcurrentCallRefusal | null> {
+  return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => await admitRefusedCallForwardInTransaction(tx, input));
 }
 
 /** Frees a forward's slot once Twilio reports its <Dial> over. A repeated callback changes nothing. */

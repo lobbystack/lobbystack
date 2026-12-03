@@ -29,7 +29,7 @@ function xml(body: string): NextResponse {
  * or on all the calls it takes at once.
  * refusedCallTwiml picks where to forward it, with the caller's own
  * caller ID, for at most FORWARDED_CALL_LIMIT_SECONDS; a call with nowhere to
- * go, or a business already on all its calls at once, gets a busy signal.
+ * go, or a business already on all its forwards at once, gets a busy signal.
  * With FORWARD_ENDED_PARAM in the query, Twilio is reporting that a forward
  * ended, which frees its slot.
  */

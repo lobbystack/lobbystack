@@ -163,7 +163,7 @@ it("gives a busy signal when a ring ends with no OpenAI project and the forward 
   expect(body).toContain('<Reject reason="busy"/>');
 });
 
-it("gives a busy signal instead of forwarding when the business is on all its calls at once", async () => {
+it("gives a busy signal instead of forwarding when the business is on all its forwards at once", async () => {
   mocks.forward.mockResolvedValue("+14165550111");
   mocks.admit.mockResolvedValue({ limit: 5, plan: "free_cloud" });
   const { body } = await post("receptionist-result", { DialCallStatus: "failed", DialBridged: "false" }, routed);

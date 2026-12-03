@@ -113,7 +113,7 @@ describe.skipIf(!admin)("a call to a paused partner's business", () => {
     const callSid = `CA${randomUUID().replaceAll("-", "")}`;
     const forwardEnded = `https://desk.example.test/api/webhooks/twilio/voice?forwardEnded=${businessId}`;
     expect(await failOver(callSid)).toBe(`<?xml version="1.0" encoding="UTF-8"?><Response><Dial timeLimit="1800" action="${forwardEnded}" method="POST">${transfer}</Dial></Response>`);
-    // The forward holds one of the plan's calls at once until Twilio reports it over.
+    // The forward counts toward the business's forwards at once until Twilio reports it over.
     const forward = async () => await admin!.db.select({ endedAt: refusedCallForwards.endedAt }).from(refusedCallForwards).where(and(eq(refusedCallForwards.businessId, businessId), eq(refusedCallForwards.providerCallId, callSid)));
     expect(await forward()).toEqual([{ endedAt: null }]);
     expect(await twilioVoice({ CallSid: callSid, From: "+14165550134", To: line, DialCallStatus: "completed", DialCallDuration: "42" }, `?forwardEnded=${businessId}`)).toBe('<?xml version="1.0" encoding="UTF-8"?><Response><Hangup/></Response>');

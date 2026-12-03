@@ -15,8 +15,9 @@ export function forwardEndedUrl(businessId: string): string {
 /**
  * The TwiML for a call on Twilio the agent won't take: a forward to where the
  * business's fallback points, or a busy signal when it has nowhere to send
- * the call. The forward holds one of the plan's calls at once until Twilio
- * reports it over, so a business at its limit gets a busy signal too.
+ * the call. Forwards have a limit of their own, the plan's number of calls at
+ * once, and each counts until Twilio reports it over, so past that limit the
+ * caller gets a busy signal too.
  */
 export async function refusedCallTwiml(context: DomainContext, input: { businessId: string; called: string; forwardedFrom?: string | undefined; callSid?: string | undefined }): Promise<string> {
   const to = await resolveRefusedCallForward(context, { businessId: input.businessId, e164: input.called, forwardedFrom: input.forwardedFrom, provider: "twilio" });
