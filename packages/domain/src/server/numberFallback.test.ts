@@ -3,10 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   withBusinessTransaction: vi.fn(),
   recordProductEventInTransaction: vi.fn(),
+  admitRefusedCallForwardInTransaction: vi.fn(),
 }));
 
 vi.mock("@lobbystack/db", async (original) => ({ ...(await original<typeof import("@lobbystack/db")>()), withBusinessTransaction: mocks.withBusinessTransaction }));
 vi.mock("./productEvents", () => ({ recordProductEventInTransaction: mocks.recordProductEventInTransaction }));
+vi.mock("./concurrentCalls", () => ({ admitRefusedCallForwardInTransaction: mocks.admitRefusedCallForwardInTransaction }));
 
 import { resolveNumberFallback, resolveRefusedCallForward } from "./numberTrials";
 
@@ -28,7 +30,10 @@ function useTransaction(number: { trialStatus: string | null; trialPhone: string
   mocks.withBusinessTransaction.mockImplementation(async (_db: unknown, _scope: unknown, work: (tx: unknown) => unknown) => await work(tx));
 }
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.admitRefusedCallForwardInTransaction.mockResolvedValue(null);
+});
 
 describe("resolveNumberFallback", () => {
   it("records voice.call_forwarded when a carrier's call is forwarded, without the number", async () => {
@@ -42,10 +47,25 @@ describe("resolveNumberFallback", () => {
     }));
   });
 
+  it("counts a Twilio forward toward the business's forwards at once, then records it", async () => {
+    useTransaction({ trialStatus: null, trialPhone: null, transferNumber: "+14165550177" });
+    await expect(resolveRefusedCallForward(context, { businessId, e164: line, provider: "twilio", providerCallId: "CAfixture" })).resolves.toBe("+14165550177");
+    expect(mocks.admitRefusedCallForwardInTransaction).toHaveBeenCalledWith(expect.anything(), { businessId, providerCallId: "CAfixture" });
+    expect(mocks.recordProductEventInTransaction).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ name: "voice.call_forwarded", properties: { provider: "twilio", destination: "transfer_number", trial: false } }));
+  });
+
+  it("turns a Twilio forward down past the business's forwards at once, and records nothing", async () => {
+    useTransaction({ trialStatus: null, trialPhone: null, transferNumber: "+14165550177" });
+    mocks.admitRefusedCallForwardInTransaction.mockResolvedValue({ limit: 5, plan: "free_cloud" });
+    await expect(resolveRefusedCallForward(context, { businessId, e164: line, provider: "twilio", providerCallId: "CAfixture" })).resolves.toBeNull();
+    expect(mocks.recordProductEventInTransaction).not.toHaveBeenCalled();
+  });
+
   it("records nothing when the worker reads the forward a carrier stores", async () => {
     useTransaction({ trialStatus: null, trialPhone: null, transferNumber: "+14165550177" });
     await expect(resolveNumberFallback(context, { businessId, e164: line })).resolves.toEqual({ action: "forward", to: "+14165550177" });
     expect(mocks.recordProductEventInTransaction).not.toHaveBeenCalled();
+    expect(mocks.admitRefusedCallForwardInTransaction).not.toHaveBeenCalled();
   });
 
   it("skips a premium-rate transfer number for the owner's verified phone", async () => {
@@ -63,7 +83,8 @@ describe("resolveNumberFallback", () => {
 
   it("refuses to forward to the line that forwarded the call here, and records nothing", async () => {
     useTransaction({ trialStatus: null, trialPhone: null, transferNumber: "+14165550177" });
-    await expect(resolveRefusedCallForward(context, { businessId, e164: line, forwardedFrom: "+14165550177", provider: "twilio" })).resolves.toBeNull();
+    await expect(resolveRefusedCallForward(context, { businessId, e164: line, forwardedFrom: "+14165550177", provider: "twilio", providerCallId: "CAfixture" })).resolves.toBeNull();
     expect(mocks.recordProductEventInTransaction).not.toHaveBeenCalled();
+    expect(mocks.admitRefusedCallForwardInTransaction).not.toHaveBeenCalled();
   });
 });
