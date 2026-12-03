@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({ loadEntitlement: vi.fn(), requireBusinessMembe
 
 vi.mock("../authz", () => ({ hasMinimumRole: vi.fn(), requireBusinessAdmin: vi.fn(), requireBusinessMembership: mocks.requireBusinessMembership }));
 vi.mock("./entitlement", () => ({ loadEntitlement: mocks.loadEntitlement }));
+vi.mock("./numberCountrySighting", async () => (await import("./numberCountrySighting.fake")).fakeNumberCountrySighting);
 
 import { assertTransferNumberAllowed, transferNumberRefusalInTransaction, numberCountries, numberTrialEmailDueAt, numberTrialEndsAt, numberTrialReleaseAt, onboardingNumberTrialOutlookInTransaction, trialCountries } from "./numberTrials";
 
@@ -167,7 +168,13 @@ describe("the number step's trial outlook", () => {
 
   it("leaves a browser in a country without numbers to the way on without one, whatever the network says", async () => {
     expect((await outlook({ ipCountry: "FR" })).result).toEqual({ verificationNeeded: false, refusal: null });
-    expect((await outlook({ ipCountry: "US", browserTimezone: "Asia/Dhaka" })).result).toEqual({ verificationNeeded: false, refusal: null });
+    expect((await outlook({ ipCountry: "US", browserTimezone: "Europe/Belgrade" })).result).toEqual({ verificationNeeded: false, refusal: null });
+  });
+
+  it("offers no number at all to a browser in a blocked country, whatever the network says", async () => {
+    for (const browserTimezone of ["Asia/Dhaka", "Asia/Kolkata", "Asia/Singapore", "Africa/Cairo"]) {
+      expect((await outlook({ ipCountry: "US", browserTimezone })).result, browserTimezone).toEqual({ verificationNeeded: false, refusal: "number_country_restricted" });
+    }
   });
 
   it("offers the plans when the browser's time zone and the network disagree on the country", async () => {

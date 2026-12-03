@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("server-only", () => ({}));
+
 const fixture = vi.hoisted(() => ({ update: vi.fn(), list: vi.fn(), create: vi.fn(), switchWorkspace: vi.fn(), remove: vi.fn(), revoke: vi.fn() }));
 vi.mock("@/lib/operator-request", () => import("@/lib/operator-request.fake"));
 vi.mock("@lobbystack/domain", () => ({ updateBusiness: fixture.update, listUserBusinesses: fixture.list, createBusiness: fixture.create, switchWorkspace: fixture.switchWorkspace, deleteBusiness: fixture.remove, attributeBusiness: vi.fn(), ianaTimeZone: (zone: string) => zone }));
@@ -56,6 +58,15 @@ describe("businesses on each brand's domain", () => {
     fixture.create.mockResolvedValue({ businessId: "business_2", membershipId: "membership" });
     expect((await POST(new Request("https://desk.example.test/api/businesses", { method: "POST", headers: hostDomain(), body }))).status).toBe(201);
     expect(fixture.create).toHaveBeenCalledOnce();
+  });
+
+  it("passes the browser's time zone, the workspace's and the account's first sighting of the country numbers come from", async () => {
+    fixture.create.mockResolvedValue({ businessId: "business_3", membershipId: "membership" });
+    const body = JSON.stringify({ name: "Corner Shop", timezone: "America/Chicago", businessType: "test" });
+    const headers = hostDomain();
+    headers.set("x-browser-timezone", "America/Chicago");
+    await POST(new Request("https://desk.example.test/api/businesses", { method: "POST", headers, body }));
+    expect(fixture.create).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ browserTimezone: "America/Chicago" }));
   });
 });
 

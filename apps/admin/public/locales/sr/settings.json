@@ -493,7 +493,7 @@
     },
     "countryRestricted": "Brojevi telefona nisu dostupni u vašoj zemlji.",
     "countryUnknown": "Podesite uređaj na svoju lokalnu vremensku zonu da biste dobili broj telefona.",
-    "countryChanged": "Pretražite ponovo da biste videli brojeve iz zemlje u kojoj se nalazite.",
+    "countryChanged": "Podesite uređaj na vremensku zonu u kojoj ste počeli da koristite {{appName}} da biste dobili broj telefona.",
     "countryMismatch": "Besplatan probni broj mora biti u zemlji u kojoj se nalazite. Da biste dobili broj, izaberite paket."
   },
   "appearance": {

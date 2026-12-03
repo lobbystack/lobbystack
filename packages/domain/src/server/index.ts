@@ -51,7 +51,7 @@ export * from "./liveCalls";
 export * from "./notifications";
 export * from "./numberTrials";
 export { countryCodeForBusinessTimezone, countryCodeForTimezone } from "./phoneNumberMarket";
-export { browserNumberCountry } from "./trialEligibility";
+export { browserNumberCountry, isBlockedBrowserTimezone } from "./trialEligibility";
 export * from "./providerRetry";
 export * from "./websiteImportHealth";
 export * from "./onboarding";

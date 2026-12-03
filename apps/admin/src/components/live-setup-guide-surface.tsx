@@ -62,7 +62,7 @@ export function LiveSetupGuideSurface({ businessId }: { businessId: string }) {
   const { t } = useTranslation("dashboard");
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { data: activation, needsNumberClaim, numberCountryUnknown, numberRestricted, trialAvailable, trialPending, upgrade } = useActivation(businessId);
+  const { data: activation, needsNumberClaim, numberCountryChanged, numberCountryUnknown, numberRestricted, trialAvailable, trialPending, upgrade } = useActivation(businessId);
   const job = activation?.websiteImport;
   const importing = isWebsiteImportRunning(job);
   const stalled = isWebsiteImportStalled(job);
@@ -162,7 +162,7 @@ export function LiveSetupGuideSurface({ businessId }: { businessId: string }) {
                 ) : step.id === "testCall" ? (
                   <TestCallStep call={activation?.lastTestCall ?? null} skip={skipLink} />
                 ) : step.id === "phoneNumber" ? (
-                  <NumberStep activation={activation} businessId={businessId} needsNumberClaim={needsNumberClaim} numberCountryUnknown={numberCountryUnknown} numberRestricted={numberRestricted} skip={skipLink} trialAvailable={trialAvailable} trialPending={trialPending} upgrade={upgrade} />
+                  <NumberStep activation={activation} businessId={businessId} needsNumberClaim={needsNumberClaim} numberCountryChanged={numberCountryChanged} numberCountryUnknown={numberCountryUnknown} numberRestricted={numberRestricted} skip={skipLink} trialAvailable={trialAvailable} trialPending={trialPending} upgrade={upgrade} />
                 ) : step.id === "callNumber" || step.id === "forwardCalls" ? (
                   <NumberListStep businessId={businessId} guide={setup.data!} skip={skipLink} step={step} upgrade={upgrade} />
                 ) : null}
@@ -279,6 +279,7 @@ type NumberStepProps = {
   activation: Activation | undefined;
   businessId: string;
   needsNumberClaim: boolean;
+  numberCountryChanged: boolean;
   numberCountryUnknown: boolean;
   numberRestricted: boolean;
   skip: ReactNode;
@@ -287,7 +288,7 @@ type NumberStepProps = {
   upgrade: () => void;
 };
 
-function NumberStep({ activation, businessId, needsNumberClaim, numberCountryUnknown, numberRestricted, skip, trialAvailable, trialPending, upgrade }: NumberStepProps) {
+function NumberStep({ activation, businessId, needsNumberClaim, numberCountryChanged, numberCountryUnknown, numberRestricted, skip, trialAvailable, trialPending, upgrade }: NumberStepProps) {
   const can = useBusinessCan();
   const numbers = useQuery({ queryKey: ["phone-numbers", businessId], refetchInterval: (query) => query.state.data?.activeClaim || query.state.data?.replacement.activeClaim ? 1000 : false, queryFn: () => requestJson<NumbersResponse>(`/api/phone-numbers?businessId=${encodeURIComponent(businessId)}`) });
   const billing = useQuery({ queryKey: ["billing", businessId], enabled: can("billing"), queryFn: () => requestJson<Pick<BillingUsageViewModel, "entitlement">>(`/api/billing?businessId=${encodeURIComponent(businessId)}`) });
@@ -299,8 +300,8 @@ function NumberStep({ activation, businessId, needsNumberClaim, numberCountryUnk
   if (numbers.data.activeClaim) return loading;
   // Both decide the path: without the trial state, a free business would see the plans before its trial offer.
   if (trialPending && !numbers.data.partnerNumbers) return loading;
-  if (can("billing") && billing.isPending && !numbers.data.partnerNumbers && !trialAvailable && !numberRestricted && !numberCountryUnknown) return loading;
-  const path = numberPath({ includedNumbers: billing.data?.entitlement.includedNumbers, numberCountryUnknown, numberRestricted, partnerNumbers: numbers.data.partnerNumbers, trialAvailable });
+  if (can("billing") && billing.isPending && !numbers.data.partnerNumbers && !trialAvailable && !numberRestricted && !numberCountryUnknown && !numberCountryChanged) return loading;
+  const path = numberPath({ includedNumbers: billing.data?.entitlement.includedNumbers, numberCountryChanged, numberCountryUnknown, numberRestricted, partnerNumbers: numbers.data.partnerNumbers, trialAvailable });
   return <NumberPathOffer businessId={businessId} needsNumberClaim={needsNumberClaim} path={path} skip={skip} upgrade={upgrade} />;
 }
 
@@ -318,7 +319,7 @@ function NumberPathOffer({ businessId, needsNumberClaim, path, skip, upgrade }: 
   const telemetry = useTelemetry();
   const [choosing, setChoosing] = useState(false);
   // The search can say what the status couldn't: the owner needs a verified mobile, a plan, or can't get a number here.
-  const [override, setOverride] = useState<"verify" | "plan" | "restricted" | "countryUnknown" | null>(null);
+  const [override, setOverride] = useState<"verify" | "plan" | "restricted" | "countryUnknown" | "countryChanged" | null>(null);
   const active = override ?? path;
   // Each of these replaces the chooser: the phone step, the plans, or the note.
   useEffect(() => { if (override) setChoosing(false); }, [override]);
@@ -329,6 +330,7 @@ function NumberPathOffer({ businessId, needsNumberClaim, path, skip, upgrade }: 
       if (errorCode(error) === "phone_verification_required") setOverride("verify");
       if (errorCode(error) === "number_country_restricted" || errorCode(error) === "unsupported_country") setOverride("restricted");
       if (errorCode(error) === "number_country_unknown") setOverride("countryUnknown");
+      if (errorCode(error) === "number_country_mismatch") setOverride("countryChanged");
     };
     return {
       ...api,
@@ -355,6 +357,7 @@ function NumberPathOffer({ businessId, needsNumberClaim, path, skip, upgrade }: 
   if (active === "partnerUnavailable") return note(tSettings("phoneNumber.partnerNumbersUnavailable.description"));
   if (active === "restricted") return note(tSettings("phoneNumber.countryRestricted"));
   if (active === "countryUnknown") return note(tSettings("phoneNumber.countryUnknown"));
+  if (active === "countryChanged") return note(tSettings("phoneNumber.countryChanged"));
   return note(tSettings("phoneNumber.current.empty"));
 }
 

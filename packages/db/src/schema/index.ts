@@ -67,6 +67,9 @@ export const users = pgTable(
     image: text("image"),
     phone: text("phone"),
     phoneVerifiedAt: timestamp("phone_verified_at", { withTimezone: true }),
+    // The first country seen in the dashboard's browser time zone, which numbers come from (migration 0236).
+    numberCountry: varchar("number_country", { length: 2 }),
+    numberCountrySightedAt: timestamp("number_country_sighted_at", { withTimezone: true }),
     passwordHash: text("password_hash"),
     passwordAlgorithm: varchar("password_algorithm", { length: 32 }),
     platformRole: varchar("platform_role", { length: 32 }).default("operator").notNull(),
@@ -206,6 +209,9 @@ export const businesses = pgTable(
     summaryRegenerateStatus: varchar("summary_regenerate_status", { length: 16 }).$type<"pending" | "completed" | "empty" | "failed">(),
     businessType: varchar("business_type", { length: 64 }).notNull(),
     deploymentMode: varchar("deployment_mode", { length: 32 }).default("cloud").notNull(),
+    // The workspace's first-sighted country, which its team's numbers come from (migration 0236).
+    numberCountry: varchar("number_country", { length: 2 }),
+    numberCountrySightedAt: timestamp("number_country_sighted_at", { withTimezone: true }),
     status: varchar("status", { length: 32 }).default("active").notNull(),
     websiteUrl: text("website_url"),
     onboardingStage: varchar("onboarding_stage", { length: 64 }).default("create_business").notNull(),
@@ -765,6 +771,21 @@ export const numberTrials = pgTable("number_trials", {
   index("number_trials_ip_created_idx").on(table.ipHash, table.createdAt),
   index("number_trials_device_created_idx").on(table.deviceHash, table.createdAt),
   index("number_trials_claim_idx").on(table.claimId),
+]);
+
+// Every country an account, a workspace or a device (its cookie's keyed hash) reported in the dashboard's browser time zone (migration 0236). Only definer functions read it.
+export const numberCountrySightings = pgTable("number_country_sightings", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+  businessId: uuid("business_id").references(() => businesses.id, { onDelete: "cascade" }),
+  deviceHash: text("device_hash"),
+  country: varchar("country", { length: 2 }).notNull(),
+  firstSeenAt: timestamp("first_seen_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  uniqueIndex("number_country_sightings_user_unique").on(table.userId, table.country).where(sql`${table.userId} is not null`),
+  uniqueIndex("number_country_sightings_business_unique").on(table.businessId, table.country).where(sql`${table.businessId} is not null`),
+  uniqueIndex("number_country_sightings_device_unique").on(table.deviceHash, table.country).where(sql`${table.deviceHash} is not null`),
+  index("number_country_sightings_first_seen_idx").on(table.firstSeenAt),
 ]);
 
 // What each trial leaves after its workspace or account is deleted, so the once-per rules keep holding (migration 0230). Only definer functions read it.
