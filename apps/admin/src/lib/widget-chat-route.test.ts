@@ -270,6 +270,9 @@ describe("POST /api/widget/chat", () => {
     // The widget on the next page hears about the reply, in case it loaded the chat first.
     await vi.waitFor(() => expect(mocks.announceLateWidgetReply).toHaveBeenCalledWith(expect.anything(), { businessId, conversationId, messageId: "reply-1" }));
     await vi.waitFor(() => expect(mocks.recordAiGenerationEvent).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ conversationId, messageId: "reply-1", inputTokens: 1, outputTokens: 1, isError: true, error: "request_aborted" })));
+    // Told apart from a reply the output cap cut: the visitor left, and saw what was saved.
+    expect(mocks.recordAgentReplyFinished).toHaveBeenCalledOnce();
+    expect(mocks.recordAgentReplyFinished).toHaveBeenCalledWith(expect.anything(), { businessId, conversationId, channel: "web_chat", finishReason: "aborted", visitorLeft: true, steps: 1, outputTokens: 1, reasoningTokens: undefined, durationMs: expect.any(Number) });
   });
 
   it("saves nothing when the visitor leaves before the reply's first words", async () => {
@@ -288,6 +291,7 @@ describe("POST /api/widget/chat", () => {
     expect(agent.stream.mock.calls[0]![0].abortSignal?.aborted).toBe(true);
     expect(savedReplies()).toEqual([]);
     expect(mocks.announceLateWidgetReply).not.toHaveBeenCalled();
+    expect(mocks.recordAgentReplyFinished).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ conversationId, finishReason: "aborted", visitorLeft: true }));
   });
 
   it("doesn't announce a reply the visitor stayed for", async () => {

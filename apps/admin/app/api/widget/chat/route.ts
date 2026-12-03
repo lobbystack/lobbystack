@@ -139,6 +139,7 @@ export async function POST(request: Request) {
         const text: string[] = [];
         let replySaved = false;
         let generationUsage: (() => PromiseLike<LanguageModelUsage>) | undefined;
+        let generationSteps: (() => PromiseLike<ReadonlyArray<unknown>>) | undefined;
         // A visitor who leaves mid-reply, for another page or by reloading,
         // stops the model and its tool calls. The words they saw are the reply,
         // and the widget on their next page hears about it in case it loaded
@@ -148,6 +149,10 @@ export async function POST(request: Request) {
           const messageId = reply.trim() ? await appendMessage(context, { businessId: session.businessId, conversationId, body: reply, direction: "outbound", channel: "web_chat", aiGenerated: true }) : undefined;
           if (messageId) await announceLateWidgetReply(context, { businessId: session.businessId, conversationId, messageId });
           const rawUsage = await generationUsage?.().then((usage) => usage, () => undefined);
+          const steps = await generationSteps?.().then((all) => all.length, () => undefined);
+          const usage = describeAgentUsage(rawUsage, performance.now() - generationStartedAt);
+          // The model was stopped, so it never said how the reply would have finished.
+          recordReplyFinished({ finishReason: "aborted", visitorLeft: true, ...(steps !== undefined ? { steps } : {}), usage });
           void recordAiGenerationEvent(context, {
             businessId: session.businessId,
             operation: "widget.chat",
@@ -155,7 +160,7 @@ export async function POST(request: Request) {
             ...(messageId ? { messageId } : {}),
             traceId,
             isStreaming: true,
-            ...describeAgentUsage(rawUsage, performance.now() - generationStartedAt),
+            ...usage,
             isError: true,
             error: "request_aborted",
           }).catch((cause: unknown) => logGenerationFailure(cause));
@@ -192,6 +197,7 @@ export async function POST(request: Request) {
             abortSignal: request.signal,
           });
           generationUsage = () => generation.totalUsage;
+          generationSteps = () => generation.steps;
           for await (const part of generation.textStream) {
             text.push(part);
             writer.write({ type: "text-delta", id: assistantMessageId, delta: part });
