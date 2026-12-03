@@ -319,8 +319,8 @@ importers:
         specifier: ^4.0.190
         version: 4.0.190(react@19.3.1)(zod@4.6.7)
       '@base-ui/react':
-        specifier: ^1.8.0
-        version: 1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^1.9.0
+        version: 1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@better-auth/cimd':
         specifier: 1.7.29
         version: 1.7.29(ed67d659f8a5e2dd63b21608d4361771)
@@ -649,7 +649,7 @@ importers:
     devDependencies:
       mint:
         specifier: 4.2.1184
-        version: 4.2.1184(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2)
+        version: 4.2.1184(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2)
 
   packages/agent-core:
     dependencies:
@@ -1245,8 +1245,8 @@ packages:
     resolution: {integrity: sha512-Vj1jF3cPfxg7OAfoI7QnVKLoILlm2JF9pnVHrX8qx7AHMiYWT+NDAA7jChlNgRS4WTLc/fD1lXLmPixluj+3Gg==}
     engines: {node: '>=6.9.0'}
 
-  '@base-ui/react@1.8.0':
-    resolution: {integrity: sha512-P0/1sxo6SBVZOklKMIedvTWqw2s2IQzi9x5bIVsXu980cuSOD4NeuRSs+/L7LZQfDkZP/uRZyGPyfFl/B1oH+Q==}
+  '@base-ui/react@1.9.0':
+    resolution: {integrity: sha512-S8CSYosASBKtpL8SWUfS78rFElfLijiCgA7oHOK22jCJ95FULsYyKwBNFOgudt0RA+/7yNc7F81bOvQnRgbBiQ==}
     engines: {node: '>=14.0.0'}
     peerDependencies:
       '@date-fns/tz': ^1.2.0
@@ -1262,8 +1262,8 @@ packages:
       date-fns:
         optional: true
 
-  '@base-ui/utils@0.4.0':
-    resolution: {integrity: sha512-bO9fz25kKtPf+aZVyfQrC0PDmJdmVni31W2hCS5/Owb+inwdIL3XU26pCPRPlt4LSxZrBgLwubXQXQlKaFEZzw==}
+  '@base-ui/utils@0.5.0':
+    resolution: {integrity: sha512-dYGGcEttjkYiMoa5nHm8vLaJ2UcuTWxo3BFAwOYXeRg/q7UVVvA6cacEIXEs3FgBfK1CGtW1ptElqs7wsx+t9A==}
     peerDependencies:
       '@types/react': ^17 || ^18 || ^19
       react: ^17 || ^18 || ^19
@@ -9375,10 +9375,10 @@ snapshots:
       '@babel/helper-string-parser': 7.29.7
       '@babel/helper-validator-identifier': 7.29.7
 
-  '@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3)':
+  '@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3)':
     dependencies:
-      '@babel/runtime': 7.29.7
-      '@base-ui/utils': 0.4.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.2.3))(react@19.2.3)
+      '@babel/runtime': 7.29.10
+      '@base-ui/utils': 0.5.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.2.3))(react@19.2.3)
       '@floating-ui/react-dom': 2.1.9(react-dom@19.3.1(react@19.2.3))(react@19.2.3)
       '@floating-ui/utils': 0.2.12
       react: 19.2.3
@@ -9389,10 +9389,10 @@ snapshots:
       '@types/react': 19.3.3
       date-fns: 4.4.0
 
-  '@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@babel/runtime': 7.29.7
-      '@base-ui/utils': 0.4.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@babel/runtime': 7.29.10
+      '@base-ui/utils': 0.5.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@floating-ui/react-dom': 2.1.9(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@floating-ui/utils': 0.2.12
       react: 19.3.1
@@ -9403,9 +9403,9 @@ snapshots:
       '@types/react': 19.3.3
       date-fns: 4.4.0
 
-  '@base-ui/utils@0.4.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.2.3))(react@19.2.3)':
+  '@base-ui/utils@0.5.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.2.3))(react@19.2.3)':
     dependencies:
-      '@babel/runtime': 7.29.7
+      '@babel/runtime': 7.29.10
       '@floating-ui/utils': 0.2.12
       react: 19.2.3
       react-dom: 19.3.1(react@19.2.3)
@@ -9414,9 +9414,9 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.3
 
-  '@base-ui/utils@0.4.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@base-ui/utils@0.5.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@babel/runtime': 7.29.7
+      '@babel/runtime': 7.29.10
       '@floating-ui/utils': 0.2.12
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -10110,16 +10110,16 @@ snapshots:
       '@types/react': 19.3.3
       react: 19.2.3
 
-  '@mintlify/cli@4.0.1787(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2)':
+  '@mintlify/cli@4.0.1787(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2)':
     dependencies:
       '@inquirer/prompts': 7.9.0(@types/node@26.6.11)
-      '@mintlify/common': 1.0.1333(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
-      '@mintlify/link-rot': 3.0.1573(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
+      '@mintlify/common': 1.0.1333(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
+      '@mintlify/link-rot': 3.0.1573(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
       '@mintlify/models': 0.0.384(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
-      '@mintlify/og': 0.0.132(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2)
-      '@mintlify/prebuild': 1.0.1506(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
-      '@mintlify/previewing': 4.0.1591(patch_hash=24a861e547c9706fcb8f6d99145849cd9c35dcc1cdccb118d0c8de95c3e2dbe4)(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2)
-      '@mintlify/validation': 0.1.955(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
+      '@mintlify/og': 0.0.132(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2)
+      '@mintlify/prebuild': 1.0.1506(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
+      '@mintlify/previewing': 4.0.1591(patch_hash=24a861e547c9706fcb8f6d99145849cd9c35dcc1cdccb118d0c8de95c3e2dbe4)(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2)
+      '@mintlify/validation': 0.1.955(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
       adm-zip: 0.6.1
       chalk: 5.2.0
       color: 4.2.3
@@ -10167,13 +10167,13 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@mintlify/common@1.0.1333(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)':
+  '@mintlify/common@1.0.1333(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)':
     dependencies:
       '@asyncapi/parser': 3.4.0
-      '@mintlify/mdx': 4.0.10(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
+      '@mintlify/mdx': 4.0.10(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
       '@mintlify/models': 0.0.384(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       '@mintlify/openapi-parser': 0.0.9
-      '@mintlify/validation': 0.1.955(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
+      '@mintlify/validation': 0.1.955(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
       '@sindresorhus/slugify': 2.2.0
       '@types/mdast': 4.0.4
       acorn: 8.11.2
@@ -10245,14 +10245,14 @@ snapshots:
       - ts-node
       - typescript
 
-  '@mintlify/link-rot@3.0.1573(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)':
+  '@mintlify/link-rot@3.0.1573(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)':
     dependencies:
-      '@mintlify/common': 1.0.1333(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
+      '@mintlify/common': 1.0.1333(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
       '@mintlify/models': 0.0.384(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
-      '@mintlify/prebuild': 1.0.1506(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
-      '@mintlify/previewing': 4.0.1591(patch_hash=24a861e547c9706fcb8f6d99145849cd9c35dcc1cdccb118d0c8de95c3e2dbe4)(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2)
-      '@mintlify/scraping': 4.0.1212(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
-      '@mintlify/validation': 0.1.955(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
+      '@mintlify/prebuild': 1.0.1506(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
+      '@mintlify/previewing': 4.0.1591(patch_hash=24a861e547c9706fcb8f6d99145849cd9c35dcc1cdccb118d0c8de95c3e2dbe4)(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2)
+      '@mintlify/scraping': 4.0.1212(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
+      '@mintlify/validation': 0.1.955(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
       fs-extra: 11.1.0
       remark-smartypants: 3.0.2
       unist-util-visit: 4.1.2
@@ -10272,9 +10272,9 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@mintlify/mdx@4.0.10(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)':
+  '@mintlify/mdx@4.0.10(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)':
     dependencies:
-      '@base-ui/react': 1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3)
+      '@base-ui/react': 1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3)
       '@shikijs/transformers': 3.23.0
       '@shikijs/twoslash': 3.23.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)
       arktype: 2.2.7
@@ -10308,10 +10308,10 @@ snapshots:
       - debug
       - supports-color
 
-  '@mintlify/og@0.0.132(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2)':
+  '@mintlify/og@0.0.132(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2)':
     dependencies:
-      '@mintlify/common': 1.0.1333(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
-      '@mintlify/validation': 0.1.955(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
+      '@mintlify/common': 1.0.1333(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
+      '@mintlify/validation': 0.1.955(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
       '@resvg/resvg-wasm': 2.6.2
       '@shuding/opentype.js': 1.4.0-beta.0
       image-size: 2.1.0
@@ -10344,11 +10344,11 @@ snapshots:
       semver: 7.7.4
     optional: true
 
-  '@mintlify/prebuild@1.0.1506(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)':
+  '@mintlify/prebuild@1.0.1506(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)':
     dependencies:
-      '@mintlify/common': 1.0.1333(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
-      '@mintlify/scraping': 4.0.1212(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
-      '@mintlify/validation': 0.1.955(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
+      '@mintlify/common': 1.0.1333(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
+      '@mintlify/scraping': 4.0.1212(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
+      '@mintlify/validation': 0.1.955(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
       chalk: 5.3.0
       favicons: 7.2.0(@types/node@26.6.11)
       fflate: 0.8.3
@@ -10371,11 +10371,11 @@ snapshots:
       - ts-node
       - typescript
 
-  '@mintlify/previewing@4.0.1591(patch_hash=24a861e547c9706fcb8f6d99145849cd9c35dcc1cdccb118d0c8de95c3e2dbe4)(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2)':
+  '@mintlify/previewing@4.0.1591(patch_hash=24a861e547c9706fcb8f6d99145849cd9c35dcc1cdccb118d0c8de95c3e2dbe4)(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2)':
     dependencies:
-      '@mintlify/common': 1.0.1333(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
-      '@mintlify/prebuild': 1.0.1506(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
-      '@mintlify/validation': 0.1.955(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
+      '@mintlify/common': 1.0.1333(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
+      '@mintlify/prebuild': 1.0.1506(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
+      '@mintlify/validation': 0.1.955(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
       adm-zip: 0.6.1
       better-opn: 3.0.2
       chalk: 5.2.0
@@ -10409,9 +10409,9 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@mintlify/scraping@4.0.1212(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)':
+  '@mintlify/scraping@4.0.1212(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)':
     dependencies:
-      '@mintlify/common': 1.0.1333(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
+      '@mintlify/common': 1.0.1333(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
       fast-xml-parser: 5.12.1
       fs-extra: 11.1.1
       graphql: 16.11.0
@@ -10441,9 +10441,9 @@ snapshots:
       - ts-node
       - typescript
 
-  '@mintlify/validation@0.1.955(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)':
+  '@mintlify/validation@0.1.955(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)':
     dependencies:
-      '@mintlify/mdx': 4.0.10(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
+      '@mintlify/mdx': 4.0.10(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(react-dom@19.3.1(react@19.2.3))(react@19.2.3)(supports-color@10.2.2)
       '@mintlify/models': 0.0.384(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       fractional-indexing: 3.2.0
       js-yaml: 4.3.2
@@ -15349,9 +15349,9 @@ snapshots:
       postcss: 8.5.34
       sharp: 0.35.6(@types/node@26.6.11)
 
-  mint@4.2.1184(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2):
+  mint@4.2.1184(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2):
     dependencies:
-      '@mintlify/cli': 4.0.1787(@base-ui/react@1.8.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2)
+      '@mintlify/cli': 4.0.1787(@base-ui/react@1.9.0(@date-fns/tz@1.4.1)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.2.3))(react@19.2.3))(@types/node@26.6.11)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@10.2.2))(puppeteer@25.10.0(yauzl@2.10.0))(react-dom@19.3.1(react@19.2.3))(supports-color@10.2.2)
     transitivePeerDependencies:
       - '@base-ui/react'
       - '@types/node'
