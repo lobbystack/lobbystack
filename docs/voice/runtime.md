@@ -125,6 +125,13 @@ A Telnyx number has no disaster recovery URL, and a forward Telnyx stores has no
 
 Forwarding never accepts the GPT-Live session, so it uses no OpenAI audio and no plan minutes or transfer attempts, and the call gets no call record. Twilio bills the call at Programmable Voice rates instead of trunking rates: the inbound minutes on the number plus the outbound `<Dial>` leg, for as long as the forwarded call lasts. On 2026-10-24, US rates were $0.0085 a minute to receive on a local number ($0.0220 toll-free) and $0.0140 a minute to call out ([Twilio US voice pricing](https://www.twilio.com/en-us/voice/pricing/us)), about $0.023 a minute in all. Twilio may still bill a few seconds of the refused trunk leg.
 
+### Time limits and counts the carrier sets
+
+Two kinds of call leave their limits to the carrier:
+
+- **Live transfers on the trunk**: once OpenAI's leg ends after a REFER, Twilio connects the caller to the transfer number without a `<Dial>` from LobbyStack, so only the carrier's maximum call duration ends the call: four hours on Twilio, or 24 with the account's **24-Hour Maximum Call Duration** setting on ([Twilio](https://www.twilio.com/docs/sip-trunking/extended-call-duration)). The call stops counting toward calls at once when GPT-Live's session closes. A transfer from a staff-first number goes through the `refer` step, whose `<Dial>` stops at 30 minutes.
+- **Refused calls on Telnyx**: Telnyx forwards a call the agent refused to the number stored on the Telnyx number, with no time limit and no callback when it ends. LobbyStack can't tell when such a forward is over, so it counts forwards toward calls at once on Twilio only.
+
 ### Ring a staff phone first
 
 A business with staff answers first on has its Twilio numbers on `/api/webhooks/twilio/staff-first/incoming` instead of the trunk. `desiredNumberRouting` returns `staff_first` while the number's agent has the setting on, and a trial's `fallback` wins. Hours never move a number: the webhook applies them on each call. Telnyx numbers stay on the agent, and the dashboard shows the setting as unavailable. See [the spec](../specs/staff-answers-first.md) for the open Telnyx questions.
