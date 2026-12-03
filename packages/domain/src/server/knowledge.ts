@@ -5,7 +5,7 @@ import { and, asc, desc, eq, ilike, inArray, isNull, lt, ne, notInArray, sql } f
 import { agentRules, agents, businessContextSnapshots, businesses, businessHours, closures, defaultAgentOf, enqueueOutbox, inOrder, knowledgeChunks, knowledgeDocuments, knowledgeSnippets, phoneNumbers, services, staffServiceAssignments, storageObjects, websiteIngestionJobs, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 import { defaultGreeting, fullCrawlPageLimit, getKnowledgeStorageLimitBytes, normalizeAppointmentChangePolicy, normalizeBookingMode, normalizeAgentVoice, normalizeRuntimeLocale, normalizeStaffFirstMode, normalizeTransferMode, ONBOARDING_CRAWL_PAGE_LIMIT, runtimeLocales, servicePriceFromColumns, stageAfterWebsite, type AgentRuleSummary, type BusinessContextSnapshot, type KnowledgeSnippet, type SnapshotAgent } from "@lobbystack/shared";
 import { agentInstructions, buildBusinessContextSnapshot, MAX_KNOWLEDGE_SNIPPETS_PER_SNAPSHOT, snapshotRules } from "../snapshot";
-import { countKnowledgeTokens, fuseKnowledgeRanks, KNOWLEDGE_SEARCH_TOKEN_BUDGET, knowledgeLexicalQueries, knowledgeQueryTerms, splitToByteBudget, splitToTokenBudget, withinKnowledgeBudget, knowledgeLookupResult, matchKnowledgeEntries, type KnowledgeEntry, type KnowledgeLookupMatch, type KnowledgePassage } from "../knowledgeRanking";
+import { countKnowledgeTokens, fuseKnowledgeRanks, KNOWLEDGE_PASSAGES_PER_SECTION, KNOWLEDGE_SEARCH_TOKEN_BUDGET, knowledgeLexicalQueries, knowledgeQueryTerms, splitToByteBudget, splitToTokenBudget, withinKnowledgeBudget, knowledgeLookupResult, matchKnowledgeEntries, type KnowledgeEntry, type KnowledgeLookupMatch, type KnowledgePassage } from "../knowledgeRanking";
 
 import { requireBusinessAdmin, requireBusinessMembership } from "../authz";
 import { postBusinessNotificationInTransaction, resolveBusinessNotificationsInTransaction } from "./businessNotifications";
@@ -646,6 +646,18 @@ export async function searchKnowledge(
 // Each retrieval list's length. Weighing page kinds and dropping language copies needs more candidates than the 6 kept.
 const SEARCH_CANDIDATES = 24;
 
+// A chunk's first line: the heading of the section it opens, since chunkText
+// starts a chunk at each Markdown heading. Each retrieval list keeps
+// KNOWLEDGE_PASSAGES_PER_SECTION chunks that open with the same line, so a
+// section that many pages repeat, such as a price FAQ on every industry page,
+// can't fill the list and keep other pages out of the candidates. The first
+// 200 characters, compared bytewise, keep the key cheap for a chunk without a
+// line break, and only each side's best SECTION_SCAN chunks are grouped.
+const sectionKey = sql`lower(left(split_part(content, chr(10), 1), 200)) COLLATE "C"`;
+const sectionRepeatsKept = sql.raw(String(KNOWLEDGE_PASSAGES_PER_SECTION));
+const SECTION_SCAN = sql.raw("400");
+const candidateColumns = sql`"chunkId", "documentId", title, content, "sourceUrl", "sourceRevision", sequence`;
+
 type SearchScope = { businessId: string; agentId?: string | null };
 
 const passageFields = sql`c.id AS "chunkId", c.document_id AS "documentId", d.title, c.content,
@@ -665,16 +677,23 @@ function passageFilters(scope: SearchScope) {
  * parsing every chunk's text on each query ran past the statement timeout at a
  * few thousand chunks. A chunk written before 0227 and not yet filled parses its
  * text here. Prefixing the title's words matches ranking the title and content
- * as one text.
+ * as one text. A section many pages repeat keeps its best-ranked chunks only.
  */
 export function keywordSearchStatement(scope: SearchScope, terms: string[]) {
   if (!terms.length) return null;
   const { any, all } = knowledgeLexicalQueries(terms);
   const chunkWords = sql`coalesce(c.search_vector, to_tsvector('simple', c.content))`;
   const words = sql`(to_tsvector('simple', d.title) || ${chunkWords})`;
-  return sql`SELECT ${passageFields} ${passageFrom} WHERE ${passageFilters(scope)}
-    AND (${chunkWords} @@ to_tsquery('simple', ${any}) OR to_tsvector('simple', d.title) @@ to_tsquery('simple', ${any}))
-    ORDER BY ts_rank_cd(${words}, to_tsquery('simple', ${all})) DESC, ts_rank_cd(${words}, to_tsquery('simple', ${any})) DESC, c.id
+  return sql`SELECT ${candidateColumns} FROM (
+      SELECT *, row_number() OVER (PARTITION BY ${sectionKey} ORDER BY rank_all DESC, rank_any DESC, "chunkId") AS repeat FROM (
+        SELECT ${passageFields},
+          ts_rank_cd(${words}, to_tsquery('simple', ${all})) AS rank_all, ts_rank_cd(${words}, to_tsquery('simple', ${any})) AS rank_any
+        ${passageFrom} WHERE ${passageFilters(scope)}
+        AND (${chunkWords} @@ to_tsquery('simple', ${any}) OR to_tsvector('simple', d.title) @@ to_tsquery('simple', ${any}))
+        ORDER BY rank_all DESC, rank_any DESC, "chunkId" LIMIT ${SECTION_SCAN}
+      ) best
+    ) ranked WHERE repeat <= ${sectionRepeatsKept}
+    ORDER BY rank_all DESC, rank_any DESC, "chunkId"
     LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`;
 }
 
@@ -684,13 +703,18 @@ export function keywordSearchStatement(scope: SearchScope, terms: string[]) {
  * scope exactly. An approximate index across all businesses can drop a small
  * business's chunks once filters apply, and a business's chunks are few enough
  * to compare in tens of milliseconds. The distance is taken inside the CTE so
- * it holds a number per chunk rather than the vector.
+ * it holds a number per chunk rather than the vector. A section many pages
+ * repeat keeps its nearest chunks only.
  */
 export function semanticSearchStatement(scope: SearchScope, embedding: number[], fingerprint?: string) {
   return sql`WITH eligible AS MATERIALIZED (SELECT ${passageFields}, c.embedding <=> ${JSON.stringify(embedding)}::vector AS distance ${passageFrom}
     WHERE ${passageFilters(scope)} AND c.embedding IS NOT NULL AND c.embedding_status = 'completed'
     ${fingerprint ? sql`AND c.embedding_fingerprint = ${fingerprint}` : sql``})
-    SELECT "chunkId", "documentId", title, content, "sourceUrl", "sourceRevision", sequence FROM eligible
+    SELECT ${candidateColumns} FROM (
+      SELECT *, row_number() OVER (PARTITION BY ${sectionKey} ORDER BY distance, "chunkId") AS repeat FROM (
+        SELECT * FROM eligible ORDER BY distance, "chunkId" LIMIT ${SECTION_SCAN}
+      ) nearest
+    ) ranked WHERE repeat <= ${sectionRepeatsKept}
     ORDER BY distance, "chunkId" LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`;
 }
 

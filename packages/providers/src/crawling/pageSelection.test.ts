@@ -9,6 +9,10 @@ describe("rankPages", () => {
     const pages = ["https://x.com/docs/api-reference/calls", "https://x.com/blog/vs-competitor-pricing", "https://x.com/careers", "https://x.com/docs/setup", "https://x.com/contact", "https://x.com/features/inbox", "https://x.com/", "https://x.com/pricing"].map((url) => ({ url }));
     expect(urls(rankPages(pages))).toEqual(["https://x.com/pricing", "https://x.com/features/inbox", "https://x.com/", "https://x.com/contact", "https://x.com/docs/setup", "https://x.com/careers", "https://x.com/blog/vs-competitor-pricing", "https://x.com/docs/api-reference/calls"]);
   });
+  it("reads a deeper pricing page before shallower product pages", () => {
+    const pages = ["https://x.com/services", "https://x.com/solutions/dentists", "https://x.com/fr/tarifs/entreprises"].map((url) => ({ url }));
+    expect(urls(rankPages(pages))).toEqual(["https://x.com/fr/tarifs/entreprises", "https://x.com/services", "https://x.com/solutions/dentists"]);
+  });
 });
 
 describe("pagesInLanguage", () => {

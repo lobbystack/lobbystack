@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { businesses, createDatabaseClient, knowledgeChunks, knowledgeDocuments, productEvents, withBusinessTransaction } from "@lobbystack/db";
 
 import { knowledgeQueryTerms } from "../knowledgeRanking";
-import { indexDocumentText, keywordSearchStatement, searchKnowledgeEvidence, semanticSearchStatement } from "./knowledge";
+import { chunkText, indexDocumentText, keywordSearchStatement, searchKnowledgeEvidence, semanticSearchStatement } from "./knowledge";
 
 // Explicit opt-in only; never fall back to DATABASE_URL or load an env file.
 const testUrl = process.env.LOBBYSTACK_RELIABILITY_TEST_DATABASE_URL;
@@ -156,5 +156,147 @@ describe.skipIf(!migrator)("knowledge search across languages", () => {
     const result = await searchKnowledgeEvidence({ db: worker!.db }, { businessId, query: "Where do bicycles go?", agentId: null });
     expect(result).toMatchObject({ mode: "keyword", outcome: "found" });
     expect(result.matches[0]!.content).toContain("Bicycles");
+  });
+});
+
+// Function words a sentence embedding gives little weight, and words it
+// places beside "price".
+const FUNCTION_WORDS = new Set("a an and are at be by can do does for from how in is it its much of on or per the to what with you your".split(" "));
+const PRICE_WORDS = new Set(["price", "pricing", "cost", "dollar", "cent", "fee", "rate", "charge", "pay"]);
+
+/**
+ * A deterministic stand-in for an embedding model: each content word adds
+ * weight to one axis, with plurals folded and price words on one axis, so
+ * "30 dollars per month" sits near "what does it cost per month" as it does
+ * for a real model.
+ */
+function bagOfWords(text: string): number[] {
+  const vector = new Array<number>(DIMENSIONS).fill(0);
+  for (const raw of text.toLowerCase().match(/\p{L}+/gu) ?? []) {
+    if (FUNCTION_WORDS.has(raw)) continue;
+    const singular = raw.length > 3 && raw.endsWith("s") ? raw.slice(0, -1) : raw;
+    const word = PRICE_WORDS.has(singular) ? "price" : singular === "monthly" ? "month" : singular;
+    let hash = 2166136261;
+    for (const character of word) hash = Math.imul(hash ^ character.codePointAt(0)!, 16777619) >>> 0;
+    vector[hash % DIMENSIONS]! += 1;
+  }
+  const length = Math.hypot(...vector) || 1;
+  return vector.map((value) => value / length);
+}
+
+// Industry pages that each answer the price question in a short FAQ, as many
+// sites have: three sections each, so three chunks a page.
+const INDUSTRIES = [
+  ["dental-clinics", "dental clinics", "patients", "cleanings and emergency visits"],
+  ["law-firms", "law firms", "clients", "consultations"],
+  ["plumbers", "plumbers", "homeowners", "repair visits"],
+  ["hair-salons", "hair salons", "clients", "cuts and colour appointments"],
+  ["veterinary-clinics", "veterinary clinics", "pet owners", "checkups and vaccinations"],
+  ["real-estate-agencies", "real estate agencies", "buyers and sellers", "showings"],
+  ["auto-repair-shops", "auto repair shops", "drivers", "repairs and inspections"],
+  ["physiotherapy-clinics", "physiotherapy clinics", "patients", "assessments and treatments"],
+  ["accounting-firms", "accounting firms", "clients", "tax appointments"],
+  ["restaurants", "restaurants", "guests", "table reservations"],
+  ["hotels", "hotels", "guests", "room bookings"],
+  ["electricians", "electricians", "homeowners", "service calls"],
+  ["hvac-companies", "HVAC companies", "homeowners", "furnace and air conditioning visits"],
+  ["roofing-contractors", "roofing contractors", "homeowners", "roof inspections"],
+  ["cleaning-services", "cleaning services", "customers", "house cleanings"],
+  ["fitness-studios", "fitness studios", "members", "classes and personal training"],
+  ["spas", "spas", "guests", "massages and treatments"],
+  ["chiropractors", "chiropractors", "patients", "adjustments"],
+  ["optometrists", "optometrists", "patients", "eye exams"],
+  ["pharmacies", "pharmacies", "customers", "prescription refills"],
+  ["insurance-brokers", "insurance brokers", "clients", "policy reviews"],
+  ["property-managers", "property managers", "tenants", "maintenance requests"],
+  ["moving-companies", "moving companies", "customers", "moving quotes"],
+  ["landscapers", "landscapers", "homeowners", "lawn and garden visits"],
+  ["pest-control", "pest control companies", "homeowners", "inspections and treatments"],
+  ["tutoring-centres", "tutoring centres", "parents", "lessons"],
+  ["daycares", "daycares", "parents", "tours and enrolment"],
+  ["funeral-homes", "funeral homes", "families", "arrangements"],
+  ["car-dealerships", "car dealerships", "shoppers", "test drives and service visits"],
+  ["photography-studios", "photography studios", "clients", "photo sessions"],
+] as const;
+
+const PRICE_ANSWERS = [
+  "Plans are billed per month and include a set number of calls. Most {name} start on the smallest plan; calls past the allowance cost a few cents a minute. See the pricing page for current rates.",
+  "You pay one flat price per month for a set number of answered calls, with no setup fee. A call past your plan's calls costs a few cents a minute, and you can change plans at any time.",
+  "It costs less per month than a part-time receptionist. Each plan includes a number of calls per month; extra calls cost a few cents a minute. The pricing page lists every plan.",
+];
+
+function industryPage(index: number, [, name, callers, bookings]: (typeof INDUSTRIES)[number]): string {
+  return `# AI receptionist for ${name}
+
+Answer every call from ${callers}, day and night. The receptionist books ${bookings}, takes messages and sends urgent calls to your team.
+
+## What it does
+It answers in your business's name, checks your calendar before it books, and texts ${callers} a confirmation. Calls it can't handle go to the person you choose.
+
+## How much does it cost?
+${PRICE_ANSWERS[index % PRICE_ANSWERS.length]!.replace("{name}", name)}`;
+}
+
+// One industry page with a longer FAQ, whose answers all speak of the cost per month.
+const MEDICAL_PAGE = `# AI receptionist for medical practices
+
+Answer every call from patients, day and night. The receptionist books appointments, takes prescription refill requests and sends urgent calls to the doctor on call.
+
+## How much does it cost per month?
+Medical practices pay one price per month for a set number of calls. Calls past the plan cost a few cents a minute.
+
+## Does the monthly cost include after-hours calls?
+Yes. Calls at night and on weekends cost the same per minute and count toward your calls per month.
+
+## What does it cost per month for several locations?
+Each location gets its own phone number. The cost per month depends on the calls all your locations take together.
+
+## Can it cost less in a quiet month?
+Your plan's price per month stays the same. Move to a smaller plan before the next month starts if you expect fewer calls.`;
+
+const PRICING_PAGE = `# Pricing
+
+Every plan is billed per month, and you can change or cancel it at any time.
+
+## Small office
+30 dollars per month. Includes 100 answered calls per month, one phone number and website chat.
+
+## Busy office
+80 dollars per month. Includes 400 answered calls per month, three phone numbers and calendar booking.
+
+## Calls past your plan
+Each extra call costs 25 cents. Unused calls don't carry over to the next month.
+
+## How much does a call cost?
+A call your plan includes costs nothing more. A longer call still counts as one call.`;
+
+describe.skipIf(!migrator)("knowledge search on a site that repeats a price FAQ", () => {
+  let businessId = "";
+  const urls = new Map<string, string>();
+
+  beforeAll(async () => {
+    businessId = await createBusiness();
+    const pages: Array<[url: string, title: string, text: string]> = [
+      ...INDUSTRIES.map((industry, index): [string, string, string] => [`https://example.com/solutions/${industry[0]}`, `AI receptionist for ${industry[1]}`, industryPage(index, industry)]),
+      ["https://example.com/solutions/medical-practices", "AI receptionist for medical practices", MEDICAL_PAGE],
+      ["https://example.com/pricing", "Pricing", PRICING_PAGE],
+    ];
+    for (const [url, title, text] of pages) {
+      const [document] = await migrator!.db.insert(knowledgeDocuments).values({ businessId, sourceType: "website", title, sourceUrl: url, status: "processing" }).returning({ id: knowledgeDocuments.id });
+      urls.set(document!.id, url);
+      await indexDocumentText({ db: worker!.db }, { businessId, documentId: document!.id, text, embeddings: chunkText(text).map(bagOfWords), embeddingFingerprint: "price-faq-test" });
+    }
+  }, 120_000);
+
+  it("ranks the pricing page in the top three and gives no page more than two places", async () => {
+    const embeddings = { fingerprint: "price-faq-test", embed: async (values: string[]) => values.map(bagOfWords) };
+    const result = await searchKnowledgeEvidence({ db: worker!.db, embeddings }, { businessId, query: "How much does it cost per month?", agentId: null });
+    expect(result).toMatchObject({ mode: "hybrid", outcome: "found" });
+    const ranked = result.matches.map((match) => urls.get(match.documentId));
+    expect(ranked).toHaveLength(6);
+    expect(ranked.slice(0, 3)).toContain("https://example.com/pricing");
+    const perPage = new Map<string | undefined, number>();
+    for (const url of ranked) perPage.set(url, (perPage.get(url) ?? 0) + 1);
+    expect(Math.max(...perPage.values())).toBeLessThanOrEqual(2);
   });
 });

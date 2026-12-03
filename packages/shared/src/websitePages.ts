@@ -62,16 +62,22 @@ export function isPublicWebsiteAddress(value: string): boolean {
  * in this order and search ranks them by it, so a business's pricing page
  * comes before its blog.
  */
-export const websitePageKinds = ["product", "general", "docs", "other", "blog", "reference"] as const;
+export const websitePageKinds = ["pricing", "product", "general", "docs", "other", "blog", "reference"] as const;
 export type WebsitePageKind = (typeof websitePageKinds)[number];
 
 // Path segments in English plus the interface languages, lowercased and without accents.
 const SEGMENT_KINDS: Record<Exclude<WebsitePageKind, "other" | "reference">, ReadonlySet<string>> = {
+  pricing: new Set([
+    "pricing", "price", "prices", "plans", "plan", "rates",
+    "tarifs", "tarif", "prix", "forfaits",
+    "precios", "precio", "planes",
+    "cene", "cena", "cenovnik",
+  ]),
   product: new Set([
-    "pricing", "price", "prices", "plans", "plan", "product", "products", "features", "feature", "services", "service", "solutions", "solution", "offers", "offer", "packages", "rates", "menu",
-    "tarifs", "tarif", "prix", "forfaits", "produits", "produit", "fonctionnalites", "solutions",
-    "precios", "precio", "planes", "productos", "producto", "funciones", "caracteristicas", "servicios", "servicio", "soluciones",
-    "cene", "cena", "cenovnik", "paketi", "proizvodi", "proizvod", "funkcije", "usluge", "usluga", "resenja",
+    "product", "products", "features", "feature", "services", "service", "solutions", "solution", "offers", "offer", "packages", "menu",
+    "produits", "produit", "fonctionnalites",
+    "productos", "producto", "funciones", "caracteristicas", "servicios", "servicio", "soluciones",
+    "paketi", "proizvodi", "proizvod", "funkcije", "usluge", "usluga", "resenja",
   ]),
   general: new Set([
     "about", "about-us", "aboutus", "company", "contact", "contact-us", "contactus", "faq", "faqs", "hours", "location", "locations", "team",
@@ -155,7 +161,7 @@ export function websitePageKind(url: string): WebsitePageKind {
   if (segments.some((segment) => REFERENCE_SEGMENTS.has(segment) || /^(?:openapi|swagger)\b/u.test(segment))) return "reference";
   if (segments.length === 0 || (segments.length === 1 && /^(?:index|home|accueil|inicio|pocetna)$/u.test(segments[0]!))) return "general";
   for (const segment of segments) {
-    for (const kind of ["blog", "docs", "product", "general"] as const) {
+    for (const kind of ["blog", "docs", "pricing", "product", "general"] as const) {
       if (SEGMENT_KINDS[kind].has(segment)) return kind;
     }
   }

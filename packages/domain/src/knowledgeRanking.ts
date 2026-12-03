@@ -168,20 +168,41 @@ export type KnowledgePassage = {
   supportingChunkIds?: string[];
 };
 
-// How much a website page's kind weighs in search. A business's pricing and product
-// pages, then its home, about and contact pages, rank above its blog posts, and
-// API reference and changelog pages last.
-const PAGE_KIND_WEIGHTS: Record<WebsitePageKind, number> = { product: 1.5, general: 1.3, docs: 1.1, other: 1, blog: 0.8, reference: 0.6 };
+// How much a website page's kind weighs in search. A business's pricing page
+// comes first, then its product, service and solution pages, which often
+// repeat a short price FAQ, then its home, about and contact pages, its blog
+// posts, and API reference and changelog pages last.
+const PAGE_KIND_WEIGHTS: Record<WebsitePageKind, number> = { pricing: 2, product: 1.5, general: 1.3, docs: 1.1, other: 1, blog: 0.8, reference: 0.6 };
 
 /** A passage's search weight: its website page's kind, or 1 for a file. */
 export function knowledgePassageWeight(passage: Pick<KnowledgePassage, "sourceUrl">): number {
   return passage.sourceUrl ? PAGE_KIND_WEIGHTS[websitePageKind(passage.sourceUrl)] : 1;
 }
 
+// The most passages one page or file takes of a search's results while other
+// pages matched too, so one long page can't fill every place.
+const PASSAGES_PER_PAGE = 2;
+
+/**
+ * The most passages that open with the same line, such as one FAQ heading
+ * that every industry page of a site repeats, a search keeps while other
+ * passages matched too.
+ */
+export const KNOWLEDGE_PASSAGES_PER_SECTION = 2;
+
+/** The first 200 characters of the line a passage opens with, lowercased: its section's heading for a website page. Search reads the same key. */
+function sectionOf(content: string): string {
+  const end = content.indexOf("\n");
+  return (end === -1 ? content : content.slice(0, end)).slice(0, 200).toLowerCase();
+}
+
 /**
  * Fuses ranked lists by reciprocal rank, weighs each passage by its page's
  * kind, and keeps one language copy of each page: passages from `/fr/pricing`
- * drop once `/pricing` ranks higher. Returns the top `limit`.
+ * drop once `/pricing` ranks higher. Each page takes at most
+ * PASSAGES_PER_PAGE places, and each repeated section
+ * KNOWLEDGE_PASSAGES_PER_SECTION; their further passages fill the places
+ * other passages leave. Returns the top `limit`.
  */
 export function fuseKnowledgeRanks(lists: KnowledgePassage[][], limit = 6): KnowledgePassage[] {
   const ranked = new Map<string, { passage: KnowledgePassage; score: number }>();
@@ -199,13 +220,27 @@ export function fuseKnowledgeRanks(lists: KnowledgePassage[][], limit = 6): Know
     .sort((a, b) => b.score - a.score || a.passage.chunkId.localeCompare(b.passage.chunkId))
     .map(row => row.passage);
   const copyOf = new Map<string, string>();
-  return ordered.filter(passage => {
+  const oneCopy = ordered.filter(passage => {
     const key = passage.sourceUrl ? websitePageKey(passage.sourceUrl) : null;
     if (!key) return true;
     const documentId = copyOf.get(key) ?? passage.documentId;
     copyOf.set(key, documentId);
     return documentId === passage.documentId;
-  }).slice(0, limit);
+  });
+  // One copy of each page is left, so its document stands for the page.
+  const perPage = new Map<string, number>();
+  const perSection = new Map<string, number>();
+  const first: KnowledgePassage[] = [];
+  const further: KnowledgePassage[] = [];
+  for (const passage of oneCopy) {
+    const section = sectionOf(passage.content);
+    const pageCount = perPage.get(passage.documentId) ?? 0;
+    const sectionCount = perSection.get(section) ?? 0;
+    perPage.set(passage.documentId, pageCount + 1);
+    perSection.set(section, sectionCount + 1);
+    (pageCount < PASSAGES_PER_PAGE && sectionCount < KNOWLEDGE_PASSAGES_PER_SECTION ? first : further).push(passage);
+  }
+  return [...first, ...further].slice(0, limit);
 }
 
 // Stop words cover English, French, Spanish and Serbian (Latin script) function words, plus elided French articles like the "l" in "l'heure".
