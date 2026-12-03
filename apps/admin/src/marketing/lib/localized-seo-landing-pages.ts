@@ -62,7 +62,7 @@ const bespokeSolutionPagesFr: Record<string, SeoLandingPage> = {
           "Renvoyez votre ligne quand elle est occupée, quand personne ne répond, après la fermeture ou en tout temps",
           "Ajoutez vos heures, vos prix et vos politiques sous forme de texte, de documents ou de pages de votre site web",
           "Écrivez vos règles en phrases simples, comme « Transfère au téléphone de garde toute personne qui n’a plus de chauffage »",
-          "Testez-le dans le navigateur. Le forfait gratuit inclut 30 minutes vocales et un numéro américain ou canadien pendant 14 jours",
+          "Testez-le dans le navigateur. Le forfait gratuit inclut 30 minutes vocales par mois et un numéro américain ou canadien pendant 14 jours",
         ],
       },
       {
@@ -84,7 +84,7 @@ const bespokeSolutionPagesFr: Record<string, SeoLandingPage> = {
         question:
           "Est-ce un bon service de réponse IA pour une petite entreprise ?",
         answer:
-          "Oui. LobbyStack est fait pour les commerces tenus par leur propriétaire, les gens de métier, les cliniques et les salons dont le téléphone sonne pendant que tout le monde est occupé. Le forfait gratuit inclut 30 minutes vocales. Starter coûte 30 $ par mois pour 150 minutes et Pro, 100 $ par mois pour 500, sans frais de mise en service.",
+          "Oui. LobbyStack est fait pour les commerces tenus par leur propriétaire, les gens de métier, les cliniques et les salons dont le téléphone sonne pendant que tout le monde est occupé. Le forfait gratuit inclut 30 minutes vocales par mois. Starter coûte 30 $ par mois pour 150 minutes et Pro, 100 $ par mois pour 500, sans frais de mise en service.",
       },
       {
         question: "Combien de temps faut-il pour la configuration ?",
@@ -156,7 +156,7 @@ const bespokeSolutionPagesFr: Record<string, SeoLandingPage> = {
     ],
     ctaHeading: "Laissez LobbyStack prendre le prochain appel qui vous échappe",
     ctaBody:
-      "Ajoutez vos renseignements, renvoyez votre numéro et appelez-le vous-même. Le forfait gratuit inclut 30 minutes vocales.",
+      "Ajoutez vos renseignements, renvoyez votre numéro et appelez-le vous-même. Le forfait gratuit inclut 30 minutes vocales par mois.",
     ctaPrimaryLabel: "Essayer gratuitement",
     ctaSecondaryLabel: "Voir les tarifs",
   },
@@ -303,7 +303,7 @@ const bespokeSolutionPagesFr: Record<string, SeoLandingPage> = {
     ctaHeading:
       "Réservez votre prochain appelant pendant qu’il est encore en ligne",
     ctaBody:
-      "Ajoutez vos services, connectez Google Calendar, Cal.com ou Calendly et appelez votre numéro pour réserver un rendez-vous test. Le forfait gratuit inclut 30 minutes vocales.",
+      "Ajoutez vos services, connectez Google Calendar, Cal.com ou Calendly et appelez votre numéro pour réserver un rendez-vous test. Le forfait gratuit inclut 30 minutes vocales par mois.",
     ctaPrimaryLabel: "Essayer gratuitement",
     ctaSecondaryLabel: "Voir les tarifs",
   },
@@ -412,7 +412,7 @@ const bespokeSolutionPagesFr: Record<string, SeoLandingPage> = {
         question:
           "Combien coûte-t-il pour une entreprise de services à domicile ?",
         answer:
-          "Le forfait gratuit inclut 30 minutes vocales pour le tester. Starter coûte 30 $ par mois pour 150 minutes, puis 0,20 $ la minute. Pro coûte 100 $ par mois pour 500 minutes, puis 0,18 $ la minute. Les appels indésirables et les appels de moins de 10 secondes ne comptent pas.",
+          "Le forfait gratuit inclut 30 minutes vocales par mois pour le tester. Starter coûte 30 $ par mois pour 150 minutes, puis 0,20 $ la minute. Pro coûte 100 $ par mois pour 500 minutes, puis 0,18 $ la minute. Les appels indésirables et les appels de moins de 10 secondes ne comptent pas.",
       },
     ],
     faqHeading: "Questions sur les réceptionnistes IA pour services à domicile",
@@ -438,7 +438,7 @@ const bespokeSolutionPagesFr: Record<string, SeoLandingPage> = {
     ctaHeading:
       "Réservez le prochain contrat sans quitter celui-ci",
     ctaBody:
-      "Ajoutez vos services, vos règles d’urgence et votre zone desservie, renvoyez votre numéro et appelez-le pour tester. Le forfait gratuit inclut 30 minutes vocales.",
+      "Ajoutez vos services, vos règles d’urgence et votre zone desservie, renvoyez votre numéro et appelez-le pour tester. Le forfait gratuit inclut 30 minutes vocales par mois.",
     ctaPrimaryLabel: "Essayer gratuitement",
     ctaSecondaryLabel: "Voir les tarifs",
   },

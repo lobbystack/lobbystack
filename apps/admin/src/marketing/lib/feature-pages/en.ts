@@ -462,7 +462,7 @@ export const featurePagesEn: FeaturePagesCopy = {
       },
       {
         "question": "Will it sound robotic?",
-        "answer": "Call it and judge. The Free plan includes 30 voice minutes, and you can run a test call from your browser."
+        "answer": "Call it and judge. The Free plan includes 30 voice minutes a month, and you can run a test call from your browser."
       },
       {
         "question": "Can I change the voice later?",
