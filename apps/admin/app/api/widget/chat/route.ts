@@ -5,9 +5,9 @@ import { NextResponse } from "next/server";
 
 import { createConversationAgent } from "@lobbystack/agent-core/agent";
 import { createAgentModel, describeAgentUsage } from "@lobbystack/agent-core/model";
-import { announceLateWidgetReply, appendMessage, getBusinessSnapshotForAgent, getCachedBusinessSnapshot, getOrCreateWidgetConversation, loadWidgetChatHistory, recordAiGenerationEvent, reserveWidgetChatUsageInTransaction, returnQuietTeamChat } from "@lobbystack/domain";
+import { announceLateWidgetReply, appendMessage, getBusinessSnapshotForAgent, getCachedBusinessSnapshot, getOrCreateWidgetConversation, loadWidgetChatHistory, recordAgentReplyFinished, recordAiGenerationEvent, reserveWidgetChatUsageInTransaction, returnQuietTeamChat } from "@lobbystack/domain";
 import { withBusinessTransaction } from "@lobbystack/db";
-import { normalizeRuntimeLocale, runtimeLocaleName, widgetChatRequestSchema, type BusinessContextSnapshot, type RuntimeLocale } from "@lobbystack/shared";
+import { normalizeRuntimeLocale, runtimeLocaleName, widgetChatRequestSchema, type AiUsage, type BusinessContextSnapshot, type RuntimeLocale } from "@lobbystack/shared";
 
 import { getWorkerDatabase, readJson } from "@/lib/api-helpers";
 import { createWorkerDomainContext } from "@/lib/domain-context";
@@ -116,6 +116,20 @@ export async function POST(request: Request) {
     // Set when the agent asks the team to join: the chat then waits for them.
     let teamRequested = false;
     const replyMetadata = () => teamRequested ? { automationState: "human_handoff", waitingForTeam: true } : { automationState: "ai_active" };
+    // How the reply ended, with counts only, so cut and abandoned replies show up.
+    const recordReplyFinished = (ending: { finishReason: string; visitorLeft: boolean; steps?: number; usage?: AiUsage }) => {
+      void recordAgentReplyFinished(context, {
+        businessId: session.businessId,
+        conversationId,
+        channel: "web_chat",
+        finishReason: ending.finishReason,
+        visitorLeft: ending.visitorLeft,
+        steps: ending.steps,
+        outputTokens: ending.usage?.outputTokens,
+        reasoningTokens: ending.usage?.reasoningTokens,
+        durationMs: performance.now() - generationStartedAt,
+      });
+    };
     const stream = createUIMessageStream({
       onError: () => SAFE_CHAT_ERROR,
       execute: async ({ writer }) => {
@@ -186,7 +200,7 @@ export async function POST(request: Request) {
             return;
           }
           let reply = text.join("");
-          const [rawUsage, finishReason] = await Promise.all([generation.totalUsage, generation.finishReason]);
+          const [rawUsage, finishReason, steps] = await Promise.all([generation.totalUsage, generation.finishReason, generation.steps]);
           if (!reply.trim() && finishReason === "length") {
             reply = CUT_OFF_REPLY[locale];
             writer.write({ type: "text-delta", id: assistantMessageId, delta: reply });
@@ -206,6 +220,7 @@ export async function POST(request: Request) {
             isStreaming: true,
             ...usage,
           }).catch((cause: unknown) => logGenerationFailure(cause));
+          recordReplyFinished({ finishReason, visitorLeft: false, steps: steps.length, usage });
           writer.write({ type: "text-end", id: assistantMessageId });
           writer.write({ type: "message-metadata", messageMetadata: replyMetadata() });
           writer.write({ type: "finish", finishReason });
@@ -230,6 +245,7 @@ export async function POST(request: Request) {
             isError: true,
             error: "generation_failed",
           }).catch((recordingError: unknown) => logGenerationFailure(recordingError));
+          recordReplyFinished({ finishReason: "error", visitorLeft: false });
           writer.write({ type: "error", errorText: SAFE_CHAT_ERROR });
           writer.write({ type: "message-metadata", messageMetadata: replyMetadata() });
           writer.write({ type: "finish", finishReason: "error" });

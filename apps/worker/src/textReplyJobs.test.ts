@@ -1,8 +1,8 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ load: vi.fn(), save: vi.fn(), alert: vi.fn(), reserve: vi.fn(), snapshot: vi.fn(), usage: vi.fn(), generate: vi.fn(), createAgent: vi.fn() }));
-vi.mock("@lobbystack/domain", () => ({ alertUnansweredText: mocks.alert, getBusinessSnapshotForAgent: mocks.snapshot, loadTextReplyContext: mocks.load, recordAiGenerationEvent: mocks.usage, reserveTextReplyUsageInTransaction: mocks.reserve, saveTextReply: mocks.save }));
-vi.mock("@lobbystack/agent-core", () => ({ createAgentModel: () => ({}), createConversationAgent: mocks.createAgent, describeAgentUsage: () => ({ provider: "openai", model: "test" }) }));
+const mocks = vi.hoisted(() => ({ load: vi.fn(), save: vi.fn(), alert: vi.fn(), reserve: vi.fn(), snapshot: vi.fn(), usage: vi.fn(), generate: vi.fn(), createAgent: vi.fn(), finished: vi.fn() }));
+vi.mock("@lobbystack/domain", () => ({ alertUnansweredText: mocks.alert, getBusinessSnapshotForAgent: mocks.snapshot, loadTextReplyContext: mocks.load, recordAgentReplyFinished: mocks.finished, recordAiGenerationEvent: mocks.usage, reserveTextReplyUsageInTransaction: mocks.reserve, saveTextReply: mocks.save }));
+vi.mock("@lobbystack/agent-core", () => ({ createAgentModel: () => ({}), createConversationAgent: mocks.createAgent, describeAgentUsage: (_usage: unknown, latencyMs: number) => ({ provider: "openai", model: "test", latencyMs, outputTokens: 120, reasoningTokens: 96 }) }));
 vi.mock("@lobbystack/db", () => ({ withBusinessTransaction: async (_db: unknown, _scope: unknown, run: (tx: unknown) => Promise<unknown>) => await run({}) }));
 
 import { replyToTextMessage, TEXT_REPLY_MAX_CHARS, textReplyBody } from "./textReplyJobs";
@@ -18,7 +18,7 @@ beforeEach(() => {
   mocks.snapshot.mockResolvedValue({ defaultLocale: "en", displayName: "Javor" });
   mocks.save.mockResolvedValue("reply");
   mocks.usage.mockResolvedValue(null);
-  mocks.generate.mockResolvedValue({ text: "We open at 9.", usage: {} });
+  mocks.generate.mockResolvedValue({ text: "We open at 9.", usage: {}, finishReason: "stop", steps: [{}] });
   mocks.createAgent.mockReturnValue({ generate: mocks.generate });
 });
 
@@ -32,10 +32,29 @@ it("answers on the sms channel, without treating the sender as a verified caller
   expect(mocks.usage).toHaveBeenCalledWith(domain, expect.objectContaining({ operation: "sms.aiReply", messageId: "reply" }));
 });
 
+it("records how the reply finished, with counts and no text", async () => {
+  mocks.generate.mockResolvedValue({ text: "We open at 9.", usage: {}, finishReason: "length", steps: [{}, {}] });
+  await replyToTextMessage(domain, job, { model });
+  expect(mocks.finished).toHaveBeenCalledOnce();
+  expect(mocks.finished).toHaveBeenCalledWith(domain, { businessId: "business", conversationId: "conversation", channel: "sms", finishReason: "length", visitorLeft: false, steps: 2, outputTokens: 120, reasoningTokens: 96, durationMs: expect.any(Number) });
+});
+
+it("records a reply the model failed to write as an error", async () => {
+  mocks.generate.mockRejectedValue(new Error("provider down"));
+  await expect(replyToTextMessage(domain, job, { model }, { isFinalAttempt: false })).rejects.toThrow("provider down");
+  expect(mocks.finished).toHaveBeenCalledWith(domain, { businessId: "business", conversationId: "conversation", channel: "sms", finishReason: "error", visitorLeft: false, durationMs: expect.any(Number) });
+});
+
+it("records no reply when nothing asked the model to write", async () => {
+  mocks.reserve.mockResolvedValue({ allowed: false });
+  await replyToTextMessage(domain, job, { model });
+  expect(mocks.finished).not.toHaveBeenCalled();
+});
+
 it("opens the first reply with the disclosure, however long the reply, in the business's language", async () => {
   mocks.load.mockResolvedValue({ phone: "+14165550123", firstReply: true, history: [{ direction: "inbound", body: "Bonjour" }] });
   mocks.snapshot.mockResolvedValue({ defaultLocale: "fr", displayName: "Javor" });
-  mocks.generate.mockResolvedValue({ text: `${"a".repeat(310)}. Merci.`, usage: {} });
+  mocks.generate.mockResolvedValue({ text: `${"a".repeat(310)}. Merci.`, usage: {}, finishReason: "stop", steps: [{}] });
   await replyToTextMessage(domain, job, { model });
   const { body } = mocks.save.mock.calls[0]![1];
   expect(body.startsWith("Assistant automatisé de Javor. Répondez STOP pour vous désabonner. ")).toBe(true);
@@ -44,7 +63,7 @@ it("opens the first reply with the disclosure, however long the reply, in the bu
 
 it("sends no disclosure when the model chooses not to answer the first text", async () => {
   mocks.load.mockResolvedValue({ phone: "+14165550123", firstReply: true, history: [{ direction: "inbound", body: "ok" }] });
-  mocks.generate.mockResolvedValue({ text: "NO_REPLY", usage: {} });
+  mocks.generate.mockResolvedValue({ text: "NO_REPLY", usage: {}, finishReason: "stop", steps: [{}] });
   await expect(replyToTextMessage(domain, job, { model })).resolves.toMatchObject({ status: "skipped" });
   expect(mocks.save).not.toHaveBeenCalled();
 });
@@ -57,7 +76,7 @@ it("writes nothing when the domain says not to answer", async () => {
 });
 
 it("sends nothing when the model chooses not to answer", async () => {
-  mocks.generate.mockResolvedValue({ text: "NO_REPLY", usage: {} });
+  mocks.generate.mockResolvedValue({ text: "NO_REPLY", usage: {}, finishReason: "stop", steps: [{}] });
   await expect(replyToTextMessage(domain, job, { model })).resolves.toMatchObject({ status: "skipped" });
   expect(mocks.save).not.toHaveBeenCalled();
   expect(mocks.alert).not.toHaveBeenCalled();
@@ -72,7 +91,7 @@ it("alerts the team when the plan has no chats left", async () => {
 
 it("doesn't retry once a tool acted and the text came back empty, and tells the team", async () => {
   mocks.createAgent.mockImplementation(({ onAction }: { onAction: () => void }) => ({
-    generate: async () => { onAction(); return { text: "  ", usage: {} }; },
+    generate: async () => { onAction(); return { text: "  ", usage: {}, finishReason: "stop", steps: [{}] }; },
   }));
   await expect(replyToTextMessage(domain, job, { model }, { isFinalAttempt: false })).resolves.toEqual({ status: "skipped", entityId: "message" });
   expect(mocks.alert).toHaveBeenCalledWith(domain, { businessId: "business", conversationId: "conversation" });
@@ -88,7 +107,7 @@ it("doesn't retry when the model fails after a tool acted", async () => {
 });
 
 it("retries an empty reply when no tool acted", async () => {
-  mocks.generate.mockResolvedValue({ text: "", usage: {} });
+  mocks.generate.mockResolvedValue({ text: "", usage: {}, finishReason: "stop", steps: [{}] });
   await expect(replyToTextMessage(domain, job, { model }, { isFinalAttempt: false })).rejects.toThrow("empty reply");
   expect(mocks.alert).not.toHaveBeenCalled();
 });

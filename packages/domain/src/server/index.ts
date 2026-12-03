@@ -85,6 +85,7 @@ export * from "./agentSnapshot";
 export * from "./agentSettings";
 export * from "./staffFirst";
 export * from "./productEvents";
+export * from "./agentReplyTelemetry";
 export * from "./rules";
 export * from "./channelRules";
 export * from "./sms";

@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   getBusinessSnapshotForAgent: vi.fn(),
   loadWidgetChatHistory: vi.fn(),
   recordAiGenerationEvent: vi.fn(),
+  recordAgentReplyFinished: vi.fn(),
   withBusinessTransaction: vi.fn(),
   reserveWidgetChatUsageInTransaction: vi.fn(),
   getWorkerDatabase: vi.fn(),
@@ -31,6 +32,7 @@ vi.mock("@lobbystack/domain", () => ({
   getCachedBusinessSnapshot: mocks.getCachedBusinessSnapshot,
   getBusinessSnapshotForAgent: mocks.getBusinessSnapshotForAgent,
   loadWidgetChatHistory: mocks.loadWidgetChatHistory,
+  recordAgentReplyFinished: mocks.recordAgentReplyFinished,
   recordAiGenerationEvent: mocks.recordAiGenerationEvent,
   registerWidgetVisitor: mocks.registerWidgetVisitor,
   reserveWidgetChatUsageInTransaction: mocks.reserveWidgetChatUsageInTransaction,
@@ -52,7 +54,7 @@ vi.mock("@lobbystack/agent-core/agent", () => ({
 }));
 
 function agentStreaming(textStream: AsyncIterable<string>, finishReason = "stop") {
-  return { stream: vi.fn().mockResolvedValue({ textStream, totalUsage: Promise.resolve({ inputTokens: 1, outputTokens: 1, totalTokens: 2 }), finishReason: Promise.resolve(finishReason) }) };
+  return { stream: vi.fn().mockResolvedValue({ textStream, totalUsage: Promise.resolve({ inputTokens: 1, outputTokens: 1, totalTokens: 2 }), finishReason: Promise.resolve(finishReason), steps: Promise.resolve([{}]) }) };
 }
 
 /** An agent whose reply streams word by word, each once its gate opens. */
@@ -70,6 +72,7 @@ function agentReplyingIn(words: string[], gates: Array<Promise<void>> = []) {
       })(),
       totalUsage: Promise.resolve({ inputTokens: 1, outputTokens: 1, totalTokens: 2 }),
       finishReason: Promise.resolve("stop"),
+      steps: Promise.resolve([{}]),
     })),
   };
 }
@@ -363,6 +366,17 @@ describe("POST /api/widget/chat", () => {
     })));
   });
 
+  it("records how the reply finished, with counts and no text", async () => {
+    mocks.getCachedBusinessSnapshot.mockResolvedValue({ businessId } as BusinessContextSnapshot);
+    mocks.loadWidgetChatHistory.mockResolvedValue([]);
+    mocks.createConversationAgent.mockReturnValue(agentStreaming((async function* () { yield "We're open Sunday."; })(), "stop"));
+
+    await readSse(await POST(widgetRequest()));
+
+    expect(mocks.recordAgentReplyFinished).toHaveBeenCalledOnce();
+    expect(mocks.recordAgentReplyFinished).toHaveBeenCalledWith(expect.anything(), { businessId, conversationId, channel: "web_chat", finishReason: "stop", visitorLeft: false, steps: 1, outputTokens: 1, reasoningTokens: undefined, durationMs: expect.any(Number) });
+  });
+
   // Reasoning counts toward the output cap, so a step can use it up before writing any text.
   it("answers in the chat's language when the reply hits the output cap before any text", async () => {
     mocks.getCachedBusinessSnapshot.mockResolvedValue({ businessId } as BusinessContextSnapshot);
@@ -408,7 +422,7 @@ describe("POST /api/widget/chat", () => {
     mocks.createConversationAgent.mockImplementation((input: { context: { liveChat?: { onTeamRequested?: () => void } } }) => ({
       stream: vi.fn(async () => {
         input.context.liveChat?.onTeamRequested?.();
-        return { textStream: (async function* () { yield "I've let the team know."; })(), totalUsage: Promise.resolve({ inputTokens: 1, outputTokens: 1, totalTokens: 2 }), finishReason: Promise.resolve("stop") };
+        return { textStream: (async function* () { yield "I've let the team know."; })(), totalUsage: Promise.resolve({ inputTokens: 1, outputTokens: 1, totalTokens: 2 }), finishReason: Promise.resolve("stop"), steps: Promise.resolve([{}]) };
       }),
     }));
 
@@ -443,5 +457,6 @@ describe("POST /api/widget/chat", () => {
       provider: "unknown",
       model: "unknown",
     })));
+    expect(mocks.recordAgentReplyFinished).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ conversationId, channel: "web_chat", finishReason: "error", visitorLeft: false }));
   });
 });
