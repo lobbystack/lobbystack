@@ -44,7 +44,8 @@ vi.mock("@lobbystack/db", () => ({
   withBusinessTransaction: mocks.withBusinessTransaction,
 }));
 
-vi.mock("@lobbystack/agent-core/model", () => ({
+vi.mock("@lobbystack/agent-core/model", async (original) => ({
+  ...await original<typeof import("@lobbystack/agent-core/model")>(),
   createAgentModel: mocks.createAgentModel,
   describeAgentUsage: (raw: { inputTokens?: number; outputTokens?: number } | undefined, latencyMs: number) => ({ provider: "test", model: "test", latencyMs, ...raw }),
 }));
