@@ -116,7 +116,7 @@ describe("Telnyx numbers", () => {
     const html = new TelnyxClient({ apiKey: "KEY", fetch: fetch as typeof globalThis.fetch });
     await expect(createTelnyxCarrier(env, { client: html })!.inventory!.releasePhoneNumber({ providerPhoneId: "pn_1" })).rejects.toMatchObject({ name: "TelnyxApiError", status: 502 });
     const notFound = new TelnyxClient({ apiKey: "KEY", fetch: (async () => new Response("Not Found", { status: 404 })) as typeof globalThis.fetch });
-    await expect(createTelnyxCarrier(env, { client: notFound })!.inventory!.releasePhoneNumber({ providerPhoneId: "pn_gone" })).rejects.toMatchObject({ status: 404 });
+    await expect(createTelnyxCarrier(env, { client: notFound })!.inventory!.releasePhoneNumber({ providerPhoneId: "pn_gone" })).rejects.toMatchObject({ name: "CarrierNumberMissingError", cause: expect.objectContaining({ status: 404 }) });
   });
 
   it("releases a number and the SIP connection it had to itself, but never a shared one", async () => {
@@ -145,9 +145,18 @@ describe("Telnyx numbers", () => {
     expect(calls.find((call) => call.method === "PATCH")?.body).toEqual({ outbound: { fqdn_authentication_method: "ip-authentication", outbound_voice_profile_id: "ovp_1" } });
   });
 
-  it("answers a release of a number Telnyx no longer has with a 404", async () => {
+  it("reports a number Telnyx no longer has as missing, whether released or routed", async () => {
     const { client } = fakeTelnyx({});
-    await expect(createTelnyxCarrier(env, { client })!.inventory!.releasePhoneNumber({ providerPhoneId: "pn_gone" })).rejects.toMatchObject({ status: 404 });
+    const carrier = createTelnyxCarrier(env, { client })!;
+    const missing = { name: "CarrierNumberMissingError", carrier: "telnyx", providerPhoneId: "pn_gone" };
+    await expect(carrier.inventory!.releasePhoneNumber({ providerPhoneId: "pn_gone" })).rejects.toMatchObject(missing);
+    await expect(carrier.routing!.routeNumber({ providerPhoneId: "pn_gone", mode: "receptionist", carrierConnectionId: "nc_1" })).rejects.toMatchObject(missing);
+    await expect(carrier.routing!.routeNumber({ providerPhoneId: "pn_gone", mode: "fallback" })).rejects.toMatchObject(missing);
+  });
+
+  it("doesn't call a number missing when only its connection is", async () => {
+    const { client } = fakeTelnyx({ "GET /phone_numbers/pn_1": () => ({ data: { id: "pn_1", phone_number: "+12125550100", connection_id: null } }) });
+    await expect(createTelnyxCarrier(env, { client })!.routing!.routeNumber({ providerPhoneId: "pn_1", mode: "receptionist" })).rejects.toMatchObject({ name: "TelnyxApiError", status: 404 });
   });
 });
 

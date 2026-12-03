@@ -175,9 +175,12 @@ Outbox health is reported durably from the worker. A tenant-scoped `outbox.backl
 
 `ops.trial_number_early_text` fires when a free trial number gets a text within 30 minutes of its claim. A text that early points to a number claimed to receive another service's verification code. It carries `minutesSinceClaim`, to one decimal, and `senderKind`: `short_code`, `alphanumeric` or `phone_number`. It never carries the text or a phone number, and recording it leaves the trial and the number as they were. See [Respond to critical alerts](../operations/alerts.md#trialnumberearlytext).
 
+`ops.carrier_number_missing` fires when Twilio or Telnyx answers that it no longer has a number a business holds, such as one released at the carrier by hand. The routing or release job that hit it marks the number released, ends a trial that held it, and finishes without an error. It carries `carrier` and `job` (`route` or `release`), never the number.
+
 - `ops.outbox.backlog_sample`
 - `ops.outbox.flush_failed`
 - `ops.trial_number_early_text`
+- `ops.carrier_number_missing`
 
 ## Shared defaults
 
