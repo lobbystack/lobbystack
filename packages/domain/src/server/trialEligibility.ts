@@ -1,66 +1,73 @@
+import { disposableEmailBlocklistSet } from "disposable-email-domains-js";
+
 import { countryCodeForTimezone } from "./phoneNumberMarket";
 
 // A free trial number is once per person, and a verified mobile is what used
 // to prove that. Without the text, a clean network and a real email address
-// are the evidence instead. These domains hand out inboxes anyone can make in
-// a minute, so a trial claimed with one is refused rather than texted.
-const DISPOSABLE_EMAIL_DOMAINS = [
-  "10minutemail.com",
+// are the evidence instead. Disposable inbox services hand out addresses
+// anyone can make in a minute, so a trial claimed with one is refused rather
+// than texted. The list is the community-kept disposable-email-domains list,
+// which Dependabot keeps current; these are the ones it lacks that trial
+// claims used, or that the hand-kept list before it refused.
+const EXTRA_DISPOSABLE_DOMAINS = [
   "33mail.com",
   "burnermail.io",
-  "discard.email",
-  "discardmail.com",
-  "dispostable.com",
-  "emailfake.com",
-  "emailondeck.com",
-  "fakeinbox.com",
   "fake-mail.net",
-  "generator.email",
-  "getnada.com",
-  "guerrillamail.com",
-  "guerrillamail.net",
-  "guerrillamail.org",
-  "inboxalias.com",
-  "inboxkitten.com",
-  "jetable.org",
   "luxusmail.org",
-  "mail-temporaire.fr",
-  "mail7.io",
-  "mailcatch.com",
-  "maildrop.cc",
-  "mailinator.com",
-  "mailinator.net",
-  "mailnesia.com",
-  "mailpoof.com",
-  "mintemail.com",
-  "moakt.com",
-  "mohmal.com",
-  "mytemp.email",
-  "sharklasers.com",
-  "spam4.me",
   "spamgourmet.com",
-  "tempinbox.com",
   "tempmail.com",
-  "tempmailo.com",
-  "tempr.email",
+  "tempomailusa.com",
   "throwaway.email",
-  "throwawaymail.com",
-  "trash-mail.com",
-  "trashmail.com",
-  "yopmail.com",
-  "yopmail.fr",
 ] as const;
 
-const disposableDomains = new Set<string>(DISPOSABLE_EMAIL_DOMAINS);
+const extraDisposableDomains = new Set<string>(EXTRA_DISPOSABLE_DOMAINS);
+
+/** Whether the domain, or a domain it is a subdomain of, hands out disposable inboxes. */
+export function isDisposableDomain(value: string): boolean {
+  const domain = value.trim().toLowerCase().replace(/\.+$/, "");
+  if (!domain) return false;
+  const listed = disposableEmailBlocklistSet();
+  const parts = domain.split(".");
+  // Every suffix with at least two labels: inbox.mailinator.com, then mailinator.com.
+  for (let index = 0; index < parts.length - 1; index += 1) {
+    const suffix = parts.slice(index).join(".");
+    if (listed.has(suffix) || extraDisposableDomains.has(suffix)) return true;
+  }
+  return false;
+}
 
 /**
  * Whether a trial may not use this address: a disposable inbox, or one of its
  * subdomains. Sign-up still accepts the address; only the free trial refuses it.
  */
 export function isDisposableTrialEmail(email: string): boolean {
-  const domain = email.trim().toLowerCase().split("@").at(-1)?.replace(/\.+$/, "") ?? "";
-  if (!domain) return false;
-  return domain.split(".").some((_, index, parts) => disposableDomains.has(parts.slice(index).join(".")));
+  const at = email.lastIndexOf("@");
+  return at >= 0 && isDisposableDomain(email.slice(at + 1));
+}
+
+/**
+ * Whether a business website points at a disposable inbox service, as when
+ * someone enters the inbox's site to get through the website step. The
+ * website itself is kept; only the free trial refuses it. False without a
+ * website or for one that doesn't parse.
+ */
+export function isDisposableTrialWebsite(websiteUrl: string | null | undefined): boolean {
+  const value = websiteUrl?.trim();
+  if (!value) return false;
+  try {
+    const url = new URL(/^[a-z][a-z\d+\-.]*:\/\//i.test(value) ? value : `https://${value}`);
+    return isDisposableDomain(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Whether the person's email or the business's website rules out the free
+ * trial number: either one on a disposable inbox service.
+ */
+export function isDisposableTrialIdentity(input: { email: string; websiteUrl?: string | null | undefined }): boolean {
+  return isDisposableTrialEmail(input.email) || isDisposableTrialWebsite(input.websiteUrl);
 }
 
 // Cloudflare's country for an unknown address, and for Tor. Neither says
