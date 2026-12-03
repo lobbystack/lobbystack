@@ -9,9 +9,9 @@ import { requireBusinessAdmin } from "../authz";
 import type { DomainContext } from "./context";
 import { loadBusinessBilling } from "./entitlement";
 import { extraNumbersSubscriptionLiveInTransaction } from "./extraNumbersSubscription";
-import { numberCountryLocked } from "./numberTrials";
+import { sightDashboardNumberCountry } from "./numberCountrySighting";
 import { resolveBusinessNumberMarket } from "./phoneNumberMarket";
-import { assertNumberCountryAllowed, assertOfferInLockedCountry, claimRefusal, lockedNumberCountry, offerBusinessNumbers, readNumberOffer, refused, type NumberInventoryProvider, type NumberOffer, type NumberSelection } from "./phoneNumbers";
+import { assertClaimInSightedCountry, assertNumberCountryAllowed, claimRefusal, offerBusinessNumbers, reportingCountryMismatch, sightedNumberCountry, readNumberOffer, refused, type NumberInventoryProvider, type NumberOffer, type NumberSelection } from "./phoneNumbers";
 
 // Extra numbers (migrations 0216 and 0217). Starter, Pro and Enterprise
 // include one number, and a business on any of them buys more, each for one of
@@ -83,14 +83,17 @@ function unsupportedKind(): Error {
  * from extraNumberPrices, or none on a self-hosted server. Throws the claim
  * refusals when the business can't buy one.
  */
-export async function searchExtraNumbers(context: DomainContext, input: { userId: string; businessId: string; selection?: Partial<NumberSelection> | undefined; limit?: number | undefined; claimTokenSecret: string; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined }, provider: NumberInventoryProvider) {
-  assertNumberCountryAllowed(input.ipCountry);
-  const { found, partnerMember } = await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
-    const access = await requireBusinessAdmin(tx, input);
-    return { found: await extraNumberSearchInTransaction(tx, input.businessId), partnerMember: access.via === "partner" };
+export async function searchExtraNumbers(context: DomainContext, input: { userId: string; businessId: string; selection?: Partial<NumberSelection> | undefined; limit?: number | undefined; claimTokenSecret: string; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }, provider: NumberInventoryProvider) {
+  // The dashboard offers a cloud business's team numbers only in the
+  // workspace's first-sighted country, recorded and committed before any
+  // refusal.
+  const { cloud, sighting: countrySighting } = await sightDashboardNumberCountry(context, { ...input, trialCountries: [] });
+  assertNumberCountryAllowed(input.ipCountry, input.browserTimezone, cloud);
+  const lockedCountry = await reportingCountryMismatch(context, { ...input, operation: "search" }, async () => countrySighting ? sightedNumberCountry(countrySighting) : null);
+  const found = await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
+    await requireBusinessAdmin(tx, input);
+    return await extraNumberSearchInTransaction(tx, input.businessId);
   });
-  // The dashboard offers a cloud business's team numbers only in the country the person is in.
-  const lockedCountry = lockedNumberCountry({ browserTimezone: input.browserTimezone, locked: numberCountryLocked({ deploymentMode: found.deploymentMode, partnerMember }) });
   const selection = lockedCountry ? { ...input.selection, countryCode: lockedCountry } : input.selection;
   return { ...await offerExtraNumbers({ ...input, ...found, selection, countryLocked: lockedCountry !== null }, provider), countryFixed: lockedCountry !== null };
 }
@@ -122,11 +125,12 @@ export async function offerExtraNumbers(input: { userId: string; businessId: str
  * purchase. The offer's price must still be what the business's plan charges
  * for the country, so the operator pays what they saw.
  */
-export async function reserveExtraNumberClaim(context: DomainContext, input: { userId: string; businessId: string; agentId: string; claimToken: string; claimTokenSecret: string; idempotencyKey: string; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined }): Promise<string> {
+export async function reserveExtraNumberClaim(context: DomainContext, input: { userId: string; businessId: string; agentId: string; claimToken: string; claimTokenSecret: string; idempotencyKey: string; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }): Promise<string> {
   const offer = readNumberOffer(input.claimToken, input.claimTokenSecret);
   if (offer.purpose !== "extra" || offer.businessId !== input.businessId || offer.userId !== input.userId) throw Object.assign(new Error("Number claim token does not belong to this purchase."), { status: 400, code: "number_offer_invalid" });
-  assertNumberCountryAllowed(input.ipCountry);
-  assertOfferInLockedCountry(offer, input.browserTimezone);
+  const { cloud, sighting } = await sightDashboardNumberCountry(context, { ...input, trialCountries: [] });
+  assertNumberCountryAllowed(input.ipCountry, input.browserTimezone, cloud);
+  await reportingCountryMismatch(context, { ...input, operation: "claim" }, async () => assertClaimInSightedCountry(offer, sighting, input.browserTimezone));
   return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
     const price = await checkExtraNumberOfferInTransaction(tx, { businessId: input.businessId, agentId: input.agentId, offer });

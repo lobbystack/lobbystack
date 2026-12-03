@@ -1,15 +1,10 @@
 import "server-only";
 
-import { createHmac } from "node:crypto";
-
-import { normalizeIP } from "@better-auth/core/utils/ip";
-
 import type { OnboardingPhoneVerifyProvider } from "@lobbystack/domain";
 import { numberCarriersConfigured } from "@lobbystack/providers/telephony/config";
 import { createTelephony, type Telephony } from "@lobbystack/providers/telephony/registry";
 
 import { jsonError } from "./api-helpers";
-import { trustedClientIp } from "./trusted-client-ip";
 
 let telephony: Telephony | undefined;
 
@@ -52,13 +47,3 @@ export function getOnboardingPhoneVerifyProvider(): OnboardingPhoneVerifyProvide
   };
 }
 
-/**
- * A keyed hash of the caller's IP address, to allow one free trial per
- * address every 30 days without storing the address. Only the trusted ingress
- * header counts: a caller sets x-forwarded-for to anything.
- */
-export function requestIpHash(request: Request): string | null {
-  const ip = trustedClientIp(request);
-  // One host usually owns a whole IPv6 /64, so count the subnet as one network.
-  return ip ? createHmac("sha256", getNumberClaimTokenSecret()).update(`trial-ip:${normalizeIP(ip, { ipv6Subnet: 64 })}`).digest("hex") : null;
-}

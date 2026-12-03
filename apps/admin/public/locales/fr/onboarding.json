@@ -155,7 +155,7 @@
       "countryMismatch": "Un numéro d'essai gratuit doit être dans le pays où vous vous trouvez.",
       "countryRestricted": "Les numéros de téléphone ne sont pas disponibles dans votre pays.",
       "countryUnknown": "Réglez votre appareil sur votre fuseau horaire local pour obtenir un numéro de téléphone.",
-      "countryChanged": "Relancez la recherche pour voir les numéros du pays où vous vous trouvez."
+      "countryChanged": "Réglez votre appareil sur le fuseau horaire où vous avez commencé à utiliser {{appName}} pour obtenir un numéro de téléphone."
     },
     "title": "Choisissez le numéro de votre agent",
     "countryLabel": "Pays",

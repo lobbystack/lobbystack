@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -259,5 +259,58 @@ describe("onboarding number API adapter", () => {
     cleanup();
     setup("phone_number", false, false, undefined, "dedicated_number_requires_paid_plan");
     expect(await screen.findByText("number.refusals.paidPlan")).toBeTruthy();
+  });
+});
+
+describe("a free trial's mobile", () => {
+  /** A direct owner on the number step whose trial needs a mobile, with `verified` once the code checks out. */
+  function setupTrialPhone(suggestion: () => Response = () => Response.json({ market: { countryCode: "CA" }, countryFixed: true, numbers: [{ phoneE164: "+14165550100", countryCode: "CA", claimToken: "signed-offer", capabilities: { sms: true, voice: true } }] })) {
+    Object.defineProperty(document, "elementFromPoint", { configurable: true, value: () => null });
+    const state = { verified: false };
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } }); clients.push(client);
+    client.setQueryData(["businesses"], { businesses: [{ businessId: "business-1", active: true, onboardingStage: "phone_number" }] });
+    client.setQueryData(["onboarding-primary-number", "business-1"], { activeClaim: null, phoneNumbers: [] });
+    const outlook = () => ({ countries: ["US", "CA"], trialCountries: ["US", "CA"], suggestedCountry: "CA", verifyPhone: !state.verified, trialPhoneRequired: !state.verified, trialRefusal: null, verifiedPhone: state.verified ? "+14165550123" : null, numberRequired: true, countryLocked: true });
+    client.setQueryData(["onboarding-number-countries", "business-1"], outlook());
+    const fetchMock = vi.fn(async (input: string) => {
+      if (input.includes("/api/onboarding/numbers?")) return Response.json(outlook());
+      if (input.includes("/phone-verification/check?")) { state.verified = true; return Response.json({ approved: true, status: "approved" }); }
+      if (input.includes("/phone-verification?")) return Response.json({ attemptId: "attempt-1", phoneE164: "+14165550123" }, { status: 202 });
+      if (input.includes("/suggestion?")) return suggestion();
+      throw new Error(`Unexpected request: ${input}`);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<QueryClientProvider client={client}><OnboardingNumberSurface /></QueryClientProvider>);
+    return { fetchMock, state };
+  }
+
+  it("asks for the mobile first, with labels and buttons only, then searches", async () => {
+    const { fetchMock } = setupTrialPhone();
+    expect(await screen.findByRole("heading", { name: "phoneNumber.trialPhone.title" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "number.select" })).toBeNull();
+    expect(screen.queryByText("phoneNumber.trialPhone.description")).toBeNull();
+    expect(fetchMock.mock.calls.some(([url]) => url.includes("/suggestion?"))).toBe(false);
+    await userEvent.type(screen.getByLabelText("phoneNumber.trialPhone.fields.mobileNumber"), "4165550123");
+    await userEvent.click(screen.getByRole("button", { name: "phoneNumber.trialPhone.sendCode" }));
+    await userEvent.type(await screen.findByRole("textbox", { name: "phoneNumber.trialPhone.code.label" }), "123456");
+    expect(await screen.findByRole("button", { name: "number.select" })).toBeTruthy();
+    telemetryRef.current!.expectEvent("web.onboarding.phone_verified", { businessId: "business-1", countryCode: "CA" });
+  });
+
+  it("names a mobile that already had a trial", async () => {
+    setupTrialPhone();
+    vi.mocked(fetch).mockImplementation(async (input) => String(input).includes("/phone-verification?") ? Response.json({ error: "Used.", code: "trial_already_used" }, { status: 409 }) : Response.json({}));
+    await userEvent.type(await screen.findByLabelText("phoneNumber.trialPhone.fields.mobileNumber"), "4165550123");
+    await userEvent.click(screen.getByRole("button", { name: "phoneNumber.trialPhone.sendCode" }));
+    expect(await screen.findByText("phoneNumber.trialPhone.errors.trialUsed")).toBeTruthy();
+  });
+
+  it("goes back to the mobile when the search says the trial needs one", async () => {
+    setupTrialPhone(() => Response.json({ error: "Verify.", code: "phone_verification_required" }, { status: 409 }));
+    // The cached outlook said the mobile was verified; the search and a fresh outlook disagree.
+    act(() => { clients[0]!.setQueryData(["onboarding-number-countries", "business-1"], { countries: ["US", "CA"], trialCountries: ["US", "CA"], suggestedCountry: "CA", trialPhoneRequired: false, trialRefusal: null, numberRequired: true, countryLocked: true }); });
+    await waitFor(() => expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).includes("/suggestion?"))).toBe(true));
+    expect(await screen.findByRole("heading", { name: "phoneNumber.trialPhone.title" })).toBeTruthy();
+    expect(screen.queryByText("number.refusals.verification")).toBeNull();
   });
 });

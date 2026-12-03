@@ -8,7 +8,8 @@ import { enqueueOutbox, onboardingPhoneVerifications, withBusinessTransaction, t
 import { AuthorizationError, requireBusinessMembership, requireTeamMembership } from "../authz";
 import type { DomainContext } from "./context";
 import { enableOperatorSmsAlertsWithConsent } from "./notifications";
-import { enqueueRefusedCallForwardRefresh, isNumberCountry, trialCountries } from "./numberTrials";
+import { enqueueRefusedCallForwardRefresh, isNumberCountry, numberTrialPhoneUsedInTransaction, offersHostTrialInTransaction, TRIAL_PHONE_LINE_TYPE, trialCountries } from "./numberTrials";
+import { recordBusinessNumberCountryInTransaction } from "./numberCountrySighting";
 import { partnerNumberAvailabilityInTransaction } from "./partnerNumbers";
 import { resolveSmsSender } from "./smsSender";
 import { VERIFICATION_CODE_TTL_MS, newVerificationCode, verificationCodeSecret } from "./verificationCode";
@@ -244,6 +245,31 @@ async function requirePhoneStepAccess(tx: DatabaseTransaction, input: { userId: 
   return via;
 }
 
+/**
+ * The host's free trial checks a phone before any lookup or text: its number
+ * comes from the phone's country, which has to have trial numbers and be the
+ * workspace's first-sighted country, and a phone backs one trial, ever.
+ */
+async function assertHostTrialPhone(tx: DatabaseTransaction, input: { userId: string; businessId: string; phoneE164: string; countryCode: string }): Promise<void> {
+  if (!(trialCountries() as string[]).includes(input.countryCode)) throw phoneVerificationError(422, "phone_country_unsupported", "Trial numbers aren't available in this country.");
+  // The workspace's first-sighted country, which its trial number comes from. A null country only reads it.
+  const sighted = await recordBusinessNumberCountryInTransaction(tx, { userId: input.userId, businessId: input.businessId, country: null });
+  if (sighted && sighted.toUpperCase() !== input.countryCode) throw phoneVerificationError(422, "phone_country_mismatch", "Use a mobile from the country your number comes from.");
+  if (await numberTrialPhoneUsedInTransaction(tx, { userId: input.userId, businessId: input.businessId, phone: input.phoneE164 })) throw phoneVerificationError(409, "trial_already_used", "This mobile already had a free trial.");
+}
+
+/**
+ * Why the lookup's line type rules the phone out, or undefined. Internet
+ * (VoIP) numbers never pass. The host's free trial takes only a line the
+ * lookup calls a mobile; a partner's phone step also takes a personal number
+ * or one the carrier can't place.
+ */
+export function lineTypeRefusal(lineType: string | null, hostTrial: boolean): PhoneVerificationError | undefined {
+  if (lineType === "fixedVoip" || lineType === "nonFixedVoip") return phoneVerificationError(422, "phone_voip_refused", "Use your mobile number. Internet phone numbers can't be verified.");
+  if (hostTrial) return lineType === TRIAL_PHONE_LINE_TYPE ? undefined : phoneVerificationError(422, "phone_not_mobile", "Use a mobile number that can receive texts.");
+  return lineType && !["mobile", "personal", "unknown"].includes(lineType) ? phoneVerificationError(422, "phone_not_mobile", "Use a mobile number that can receive texts.") : undefined;
+}
+
 /** Twilio Verify and Lookup, as the onboarding phone step uses them. */
 export type OnboardingPhoneVerifyProvider = {
   lookupLineType(phoneE164: string): Promise<string | null>;
@@ -255,7 +281,11 @@ export type OnboardingPhoneVerifyProvider = {
  * Starts the onboarding phone step. Twilio Verify texts the code, so phones
  * outside the US and Canada get one too. The trial number needs a real
  * person's mobile, so internet (VoIP) numbers, which come cheap in bulk, are
- * refused, and so are lines that can't receive a text.
+ * refused, and so are lines that can't receive a text. For the host's free
+ * trial, which every direct cloud business without a plan takes its number
+ * through, the lookup has to call the line a mobile, the phone has to be from
+ * a trial country and the workspace's first-sighted country, and it can't have
+ * backed a trial before; those checks run before the lookup and the text.
  */
 export async function startOnboardingPhoneVerification(
   context: DomainContext,
@@ -268,10 +298,14 @@ export async function startOnboardingPhoneVerification(
   if (!isNumberCountry(countryCode)) throw phoneVerificationError(422, "phone_country_unsupported", "Phone numbers aren't available in this country yet.");
   const fingerprint = createHash("sha256").update(`${input.userId}:${input.phoneE164}`).digest("hex");
   let attemptId: string;
+  let hostTrial = false;
   try {
     attemptId = await withBusinessTransaction(context.db, { userId: input.userId, businessId: input.businessId, actorType: "operator" }, async (tx) => {
+      const access = await requirePhoneStepAccess(tx, input);
       // A partner member verifies only for the trial, so only from a trial country.
-      if (await requirePhoneStepAccess(tx, input) === "partner" && !(trialCountries() as string[]).includes(countryCode)) throw phoneVerificationError(422, "phone_country_unsupported", "Trial numbers aren't available in this country.");
+      if (access === "partner" && !(trialCountries() as string[]).includes(countryCode)) throw phoneVerificationError(422, "phone_country_unsupported", "Trial numbers aren't available in this country.");
+      hostTrial = access === "membership" && await offersHostTrialInTransaction(tx, input.businessId);
+      if (hostTrial) await assertHostTrialPhone(tx, { ...input, countryCode });
       const result = await tx.execute(sql`SELECT app.reserve_phone_verification_attempt(${input.businessId}::uuid, ${input.userId}::uuid, ${input.phoneE164}, ${countryCode}, ${null}, ${fingerprint}) AS id`);
       const id = String((result.rows[0] as { id?: unknown } | undefined)?.id ?? "");
       if (!id) throw new Error("Phone verification could not be reserved.");
@@ -292,9 +326,7 @@ export async function startOnboardingPhoneVerification(
       .catch((cleanupError: unknown) => console.error("[phone-verification] attempt not dropped", cleanupError instanceof Error ? cleanupError.message : cleanupError));
     throw error;
   });
-  const refusal = lineType === "fixedVoip" || lineType === "nonFixedVoip"
-    ? phoneVerificationError(422, "phone_voip_refused", "Use your mobile number. Internet phone numbers can't be verified.")
-    : lineType && !["mobile", "personal", "unknown"].includes(lineType) ? phoneVerificationError(422, "phone_not_mobile", "Use a mobile number that can receive texts.") : undefined;
+  const refusal = lineTypeRefusal(lineType, hostTrial);
   if (refusal) {
     await closeAttempt(refusal.message, lineType);
     throw refusal;

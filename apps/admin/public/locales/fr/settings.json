@@ -434,7 +434,8 @@
         "countryMismatch": "Ce numéro ne vient pas du pays choisi.",
         "invalidNumber": "Entrez un numéro de mobile valide.",
         "rateLimited": "Trop de codes demandés. Patientez un moment, puis réessayez.",
-        "sendFailed": "Impossible d'envoyer le code. Réessayez."
+        "sendFailed": "Impossible d'envoyer le code. Réessayez.",
+        "trialUsed": "Ce numéro de mobile a déjà eu un essai gratuit."
       },
       "code": {
         "sentTo": "Entrez le code à 6 chiffres envoyé au {{phone}}.",
@@ -493,7 +494,7 @@
     },
     "countryRestricted": "Les numéros de téléphone ne sont pas disponibles dans votre pays.",
     "countryUnknown": "Réglez votre appareil sur votre fuseau horaire local pour obtenir un numéro de téléphone.",
-    "countryChanged": "Relancez la recherche pour voir les numéros du pays où vous vous trouvez.",
+    "countryChanged": "Réglez votre appareil sur le fuseau horaire où vous avez commencé à utiliser {{appName}} pour obtenir un numéro de téléphone.",
     "countryMismatch": "Un numéro d'essai gratuit doit être dans le pays où vous vous trouvez. Pour obtenir un numéro, choisissez un forfait."
   },
   "appearance": {

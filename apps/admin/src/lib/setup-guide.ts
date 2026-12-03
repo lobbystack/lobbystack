@@ -55,30 +55,36 @@ export function isSetupGuideFinished({ skippedSteps, steps }: SetupGuide): boole
   return steps.every((step) => isSetupStepDone(step, skippedSteps));
 }
 
-export type NumberPath = "claim" | "trial" | "verify" | "plan" | "partnerLimit" | "partnerUnavailable" | "unavailable" | "restricted" | "countryUnknown";
+export type NumberPath = "claim" | "trial" | "trialVerify" | "verify" | "plan" | "partnerLimit" | "partnerUnavailable" | "unavailable" | "restricted" | "countryUnknown" | "countryChanged";
 
 type NumberAccess = {
   /** From a partner's business's number response; null for a direct business. */
   partnerNumbers: { available: boolean; trial?: boolean; refusal?: string | null; phoneVerified?: boolean } | null | undefined;
   trialAvailable: boolean;
+  /** Whether the owner verified the mobile the free trial needs. */
+  trialPhoneVerified?: boolean;
   /** The request comes from a country that gets no number on any plan. */
   numberRestricted?: boolean;
   /** The browser's time zone names no country, so no number can be offered. */
   numberCountryUnknown?: boolean;
+  /** The browser's time zone is in another country than the account's first. */
+  numberCountryChanged?: boolean;
   /** How many numbers the plan includes, null for no limit, undefined when the person can't read billing. */
   includedNumbers: number | null | undefined;
 };
 
 /** How a business with no number gets one. */
-export function numberPath({ includedNumbers, numberCountryUnknown, numberRestricted, partnerNumbers, trialAvailable }: NumberAccess): NumberPath {
+export function numberPath({ includedNumbers, numberCountryChanged, numberCountryUnknown, numberRestricted, partnerNumbers, trialAvailable, trialPhoneVerified }: NumberAccess): NumberPath {
   // No plan, partner tier or trial gets a number there.
   if (numberRestricted) return "restricted";
   if (numberCountryUnknown) return "countryUnknown";
+  if (numberCountryChanged) return "countryChanged";
   if (partnerNumbers) {
     if (!partnerNumbers.available) return partnerNumbers.refusal === "partner_number_limit_reached" ? "partnerLimit" : "partnerUnavailable";
     return partnerNumbers.trial && partnerNumbers.phoneVerified === false ? "verify" : "claim";
   }
-  if (trialAvailable) return "trial";
+  // A free trial asks for the mobile first, then searches.
+  if (trialAvailable) return trialPhoneVerified ? "trial" : "trialVerify";
   if (includedNumbers === undefined) return "unavailable";
   return includedNumbers === null || includedNumbers > 0 ? "claim" : "plan";
 }

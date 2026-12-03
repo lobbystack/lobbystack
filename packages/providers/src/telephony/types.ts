@@ -63,6 +63,7 @@ export interface NumberInventory {
    * instead of placing another.
    */
   purchasePhoneNumber(input: { e164: string; countryCode: string; kind: NumberKind; label: string; pendingOrderId?: string }): Promise<{ providerPhoneId: string; e164: string; smsUrl?: string; carrierConnectionId?: string }>;
+  /** Throws CarrierNumberMissingError when the carrier no longer has the number. */
   releasePhoneNumber(input: { providerPhoneId: string }): Promise<void>;
   /** Whether a purchase failed because the number is no longer for sale. */
   isNumberUnavailableError(error: unknown): boolean;
@@ -76,6 +77,26 @@ export class NumberOrderPendingError extends Error {
     this.name = "NumberOrderPendingError";
     this.orderId = orderId;
   }
+}
+
+/**
+ * The carrier has no number with this id, such as one released at the
+ * carrier by hand. Thrown only by calls on the number itself, never by a
+ * missing trunk, connection or other resource.
+ */
+export class CarrierNumberMissingError extends Error {
+  readonly carrier: CarrierId;
+  readonly providerPhoneId: string;
+  constructor(carrier: CarrierId, providerPhoneId: string, cause?: unknown) {
+    super(`${carrier} has no number ${providerPhoneId}.`, cause === undefined ? undefined : { cause });
+    this.name = "CarrierNumberMissingError";
+    this.carrier = carrier;
+    this.providerPhoneId = providerPhoneId;
+  }
+}
+
+export function isCarrierNumberMissingError(error: unknown): error is CarrierNumberMissingError {
+  return error instanceof CarrierNumberMissingError || (error instanceof Error && error.name === "CarrierNumberMissingError");
 }
 
 /**
@@ -102,7 +123,8 @@ export interface NumberRouting {
    * carrier's SIP path isn't configured. `refusedCallsForwardTo` is where a
    * call the agent refuses goes, or null to let it fail.
    * `carrierConnectionId` is the connection only this number uses, for a
-   * carrier whose calls name it instead of the dialled number.
+   * carrier whose calls name it instead of the dialled number. Throws
+   * CarrierNumberMissingError when the carrier no longer has the number.
    */
   routeNumber(input: { providerPhoneId: string; mode: NumberRoutingMode; refusedCallsForwardTo?: string | null; carrierConnectionId?: string | null | undefined }): Promise<{ target: string; carrierConnectionId?: string }>;
 }

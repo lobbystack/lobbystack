@@ -155,7 +155,7 @@
       "countryMismatch": "Un número de prueba gratuito tiene que ser del país donde se encuentra.",
       "countryRestricted": "Los números de teléfono no están disponibles en su país.",
       "countryUnknown": "Configure su dispositivo con su zona horaria local para obtener un número de teléfono.",
-      "countryChanged": "Vuelva a buscar para ver números del país donde se encuentra."
+      "countryChanged": "Configure su dispositivo con la zona horaria en la que empezó a usar {{appName}} para obtener un número de teléfono."
     },
     "title": "Elija el número de teléfono de su agente",
     "countryLabel": "País",

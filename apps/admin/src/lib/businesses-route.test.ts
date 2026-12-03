@@ -1,5 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
+vi.mock("server-only", () => ({}));
+
 const mocks = vi.hoisted(() => ({ createBusiness: vi.fn() }));
 vi.mock("@lobbystack/domain", async (original) => ({ ...await original<typeof import("@lobbystack/domain")>(), createBusiness: mocks.createBusiness }));
 vi.mock("@/lib/operator-request", () => import("@/lib/operator-request.fake"));

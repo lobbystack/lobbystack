@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { captureAffiliateReferralFromUrl, getAffiliateVisitorId } from "@/lib/affiliate-referral";
 
 import { buildAuthPathWithReturnTo, buildPartnerAuthPath, getSafeReturnTo } from "@/lib/auth-return-to";
+import { BROWSER_TIMEZONE_HEADER, currentBrowserTimezone } from "@/lib/browser-timezone";
 import googleIcon from "@iconify-icons/logos/google-icon";
 import { Icon } from "@iconify/react/offline";
 
@@ -30,6 +31,12 @@ function GoogleLogo() {
 
 /** White Label's own sign-in and sign-up: they link to each other and land back in the partner console. */
 export type PartnerAuth = { returnTo: string };
+
+/** JSON headers, with the browser's time zone, which the server reads to refuse a signup from a blocked country. */
+function authHeaders(): Record<string, string> {
+  const zone = currentBrowserTimezone();
+  return { "content-type": "application/json", ...(zone ? { [BROWSER_TIMEZONE_HEADER]: zone } : {}) };
+}
 
 export function AuthCard({ mode, google = false, passkey = false, partner }: { mode: "login" | "signup"; google?: boolean; passkey?: boolean; partner?: PartnerAuth | undefined }) {
   const router = useRouter();
@@ -151,7 +158,7 @@ export function AuthCard({ mode, google = false, passkey = false, partner }: { m
     setLoading(true);
     try {
       const body = mode === "login" ? { email, password } : { name: email.split("@")[0] || email, email, password, preferredLocale: resolveLocale(i18n.resolvedLanguage, i18n.language), ...(verifiedToken ? { turnstileToken: verifiedToken } : {}) };
-      const response = await fetch(`/api/auth/${mode === "login" ? "sign-in/email" : "sign-up/email"}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const response = await fetch(`/api/auth/${mode === "login" ? "sign-in/email" : "sign-up/email"}`, { method: "POST", headers: authHeaders(), body: JSON.stringify(body) });
       if (!response.ok) {
         const failure = await response.json().catch(() => null) as { code?: string } | null;
         if (login && failure?.code === "EMAIL_NOT_VERIFIED") {
@@ -159,6 +166,7 @@ export function AuthCard({ mode, google = false, passkey = false, partner }: { m
           return;
         }
         const accountExists = ["USER_ALREADY_EXISTS", "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL"].includes(failure?.code ?? "");
+        if (!login && failure?.code === "COUNTRY_UNAVAILABLE") throw new Error(t("errors.countryUnavailable"));
         throw new Error(login ? t("errors.incorrectCredentials") : t(accountExists ? "errors.accountExists" : "errors.signupFailed"));
       }
       const result = await response.json() as { token?: string | null };
@@ -190,10 +198,15 @@ export function AuthCard({ mode, google = false, passkey = false, partner }: { m
       };
       const response = await fetch("/api/auth/sign-in/social", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: authHeaders(),
         body: JSON.stringify({ provider: "google", callbackURL: back("login"), newUserCallbackURL: back("signup"), errorCallbackURL: back(), additionalData: { preferredLocale: authLocale } }),
       });
       const result = response.ok ? await response.json() as { url?: unknown } : null;
+      if (!response.ok && (await response.json().catch(() => null) as { code?: string } | null)?.code === "COUNTRY_UNAVAILABLE") {
+        setGoogleError("errors.countryUnavailable");
+        setGoogleLoading(false);
+        return;
+      }
       if (typeof result?.url !== "string") throw new Error("Google sign-in did not start.");
       // The button stays busy until the browser leaves for Google: a second click would start
       // another flow and replace this one's state cookie.

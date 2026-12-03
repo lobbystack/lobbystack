@@ -15,6 +15,7 @@ import { partnerFeatures } from "@lobbystack/shared";
 import { configuredAppOrigins } from "./app-origins";
 import { isPasskeyPath, isPasskeyRegistrationPath, passkeyAllowed, passkeyRpId } from "./passkey";
 import { loadRequestEmailBrand } from "./branding";
+import { refusesSignupCountry } from "./signup-country";
 import { getDatabase } from "./databases";
 import { SUPPORTED_LOCALES, resolveLocale } from "./locale";
 import { ensureMcpResource, isDisabledOAuthEndpoint, mcpOAuthPlugins, needsMcpResource, oauthProviderSchema, registrationWithApplicationType } from "./oauth-provider";
@@ -583,6 +584,10 @@ function createAuth(adapterDatabase?: Parameters<typeof drizzleAdapter>[0]) {
         }
         // A new password ends every other session, whatever the client asked for.
         if (ctx.path === "/change-password") return { context: { body: { ...ctx.body, revokeOtherSessions: true } } };
+        // No new account on the cloud from a browser whose time zone is in a blocked country.
+        if (refusesSignupCountry(ctx.path, ctx.headers)) {
+          throw new APIError("FORBIDDEN", { code: "COUNTRY_UNAVAILABLE", message: "LobbyStack isn't available in your country yet." });
+        }
         if (ctx.path !== "/sign-up/email") {
           return;
         }

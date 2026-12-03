@@ -45,9 +45,10 @@ Do not duplicate ownership between runtimes unless there is a specific analytics
 - `web.messages.thread_opened`
 - `web.messages.reply_sent`
 - `web.agent.settings_saved`
+- `web.onboarding.phone_verified`: an owner verified a mobile by text, with `countryCode`, on a partner's phone step or on the number step, where every free trial asks for one before the search
 - `web.onboarding.number_claim_started`
 - `web.onboarding.number_claim_completed`
-- `web.onboarding.number_unavailable`: the number step showed a refusal instead of the picker, with `code` set to the refusal, such as `trial_already_used`, `trial_ip_limited` or `trial_country_mismatch`; every code shows the plans except `number_country_restricted`, which offers no number at all
+- `web.onboarding.number_unavailable`: the number step showed a refusal instead of the picker, with `code` set to the refusal, such as `trial_already_used`, `trial_device_limited` or `trial_country_mismatch`; every code shows the plans except `number_country_restricted`, which offers no number at all
 - `web.onboarding.plan_checkout_completed`
 - `web.onboarding.language_submitted`: an owner with no website picked the language, with `locale`
 - `web.onboarding.meet_completed`: an owner left Meet your agent for the dashboard
@@ -158,10 +159,13 @@ The answer gap skips caller speech that ended while the agent was still talking,
 
 `billing.extra_number_bought` fires once, when the worker finishes buying an extra number for one of a business's agents. It carries `countryCode` and `charged`, which is false on a plan with no number limit, and never the price.
 
+`billing.number_country_mismatch` fires when the dashboard refuses a number search or claim because the browser's time zone is in another country than the account's first-sighted one, which numbers come from. It carries `operation` (`search` or `claim`), `firstCountry` and `requestCountry`, two-letter country codes, and is recorded after the refusal, so a reporting failure never changes it.
+
 - `billing.subscription_started`
 - `billing.subscription_canceled`
 - `billing.package_subscription_started`
 - `billing.extra_number_bought`
+- `billing.number_country_mismatch`
 
 ### Operations events
 
@@ -169,8 +173,14 @@ Outbox health is reported durably from the worker. A tenant-scoped `outbox.backl
 
 `ops.outbox.flush_failed` remains a registered but undelivered contract. The dispatcher runs as `lobbystack_dispatcher`, which has no write grant on `product_events`, and a global poll failure has no tenant to scope an RLS-safe row to. Until a worker-role consumer exists, dispatcher failures are tracked by OpenTelemetry counters (`lobbystack.outbox.dispatch_failures`, `lobbystack.outbox.dead_lettered`, `lobbystack.outbox.poll_failures`).
 
+`ops.trial_number_early_text` fires when a free trial number gets a text within 30 minutes of its claim. A text that early points to a number claimed to receive another service's verification code. It carries `minutesSinceClaim`, to one decimal, and `senderKind`: `short_code`, `alphanumeric` or `phone_number`. It never carries the text or a phone number, and recording it leaves the trial and the number as they were. See [Respond to critical alerts](../operations/alerts.md#trialnumberearlytext).
+
+`ops.carrier_number_missing` fires when Twilio or Telnyx answers that it no longer has a number a business holds, such as one released at the carrier by hand. The routing or release job that hit it marks the number released, ends a trial that held it, and finishes without an error. It carries `carrier` and `job` (`route` or `release`), never the number.
+
 - `ops.outbox.backlog_sample`
 - `ops.outbox.flush_failed`
+- `ops.trial_number_early_text`
+- `ops.carrier_number_missing`
 
 ## Shared defaults
 

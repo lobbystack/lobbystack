@@ -9,7 +9,7 @@ import { HOST_EMAIL_BRAND, billingMeterEventNames, detectSiteLanguage, emailSend
 import { appointments, calls, contacts, enqueueOutbox, knowledgeChunks, knowledgeDocuments, messages, notifications, phoneNumbers, storageObjects, websiteIngestionJobs, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
 import { enqueueKnowledgeDerivedRefresh, finishBusinessProfileRegenerate, forgetStaleRetiredCalendarTokens, loadBusinessHoursInput, loadBusinessProfileInput, markBusinessHoursChecked, websiteExcludedPageUrls, recordBusinessProfileGenerated, resetGeneratedBusinessProfile, saveGeneratedBusinessHours, saveGeneratedBusinessProfile, type ProfileRegenerateOutcome } from "@lobbystack/domain";
 import { billingCheckoutLeaseEndsAt, checkKnowledgeStorageLimit, claimBillingCheckoutRequest, countPublishableOutboxMessages, deferBillingCheckoutRequest, deleteCallRecordingForRetention, deleteExpiredObjectsForBusiness, deleteStoredObjects, deleteSentProductEventsBefore, expireProspectDemos, finalizeConversationSession, loadCallSummaryInput, generateAffiliatePayoutRun, indexCrawledWebsitePage, indexDocumentText, loadBillingCheckoutRequest, loadBillingUsageEvent, loadPendingProductEvents, markBillingCheckoutCreated, markBillingCheckoutFailed, markBillingUsageSynced, markKnowledgeDocumentFailed, markProductEventsSent, reconcileBillingProviderEvent, recordAiGenerationEvent, recordCallProviderPricing, loadLiveCallForPricing, recordProductEvent, recordSmsProviderPricing, refreshBusinessSnapshot, runPrivacyRetentionSweep, updateNotificationDeliveryStatus, updateOperatorNotificationDeliveryStatus, chunkText, embeddingInputsForChunk, hashContent, upsertWebsiteDocument, planReminderOf, queuePlanReminderEmail, queueWelcomeEmail, type GeneratedCallSummary } from "@lobbystack/domain";
-import { PRODUCT_UPDATE_ENTRIES, postNumberReleasedInTransaction, postProductUpdates, pruneNumberTrialMarks } from "@lobbystack/domain";
+import { PRODUCT_UPDATE_ENTRIES, markNumberMissingAtCarrier, postNumberReleasedInTransaction, postProductUpdates, pruneNumberTrialMarks } from "@lobbystack/domain";
 import { deliverOutbound, markFeedbackEmailFailed, markFeedbackEmailSent, queueDailyOperatorSummaries, refreshUnitEconomicsMonth } from "@lobbystack/domain";
 import { NUMBER_ORDER_MAX_WAIT_MS, claimNumberProvisioning, completeNumberProvisioning, deferNumberProvisioning, desiredNumberRouting, refreshStaleRefusedCallForwards, enqueueNumberRouting, resolveRefusedCallForward, failNumberProvisioning, isSharedSmsSender, loadNumberReleaseEmail, loadNumberTrialEmail, numberProvisioningLeaseEndsAt, sharedSmsSender, sweepNumberReleases, sweepNumberTrial } from "@lobbystack/domain";
 import { createWebhookSender, processWebhookDelivery, pruneApiHistory, prunePartnerApiIdempotencyKeys, type WebhookSender } from "@lobbystack/domain";
@@ -31,7 +31,7 @@ import type { DomainContext } from "@lobbystack/domain";
 import { numberReleaseEmailSubject, numberTrialEmailSubject, isMarketingEmailTemplate, isPermanentSmtpRejection, type EmailUnsubscribeLinks, type SmtpEmailProvider } from "@lobbystack/providers/email/smtp";
 import { PolarRequestError } from "@lobbystack/providers/polar/polarBilling";
 import type { RuntimeStorageProvider } from "@lobbystack/providers/storage/provider";
-import { NumberOrderPendingError } from "@lobbystack/providers/telephony/types";
+import { NumberOrderPendingError, isCarrierId, isCarrierNumberMissingError } from "@lobbystack/providers/telephony/types";
 import type { Telephony } from "@lobbystack/providers/telephony/registry";
 import type OpenAI from "openai";
 import { extractDocumentTextInThread, type OcrRecorder } from "./documentExtraction";
@@ -1441,6 +1441,11 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
         });
         return { status: "completed", entityId: phoneNumberId };
       } catch (error) {
+        // A number the carrier no longer has is released already, such as by hand at the carrier.
+        if (isCarrierNumberMissingError(error) && isCarrierId(claimed.carrier)) {
+          await markNumberMissingAtCarrier(dependencies.domain, { businessId, phoneNumberId: claimed.id, carrier: claimed.carrier, job: "release" });
+          return { status: "completed", entityId: phoneNumberId };
+        }
         await withBusinessTransaction(dependencies.domain.db, { businessId, actorType: "worker" }, async (tx) => {
           await tx.update(phoneNumbers).set({ status: "active", updatedAt: new Date() }).where(and(eq(phoneNumbers.id, claimed.id), eq(phoneNumbers.businessId, businessId), eq(phoneNumbers.status, "reclaiming")));
         });
@@ -1460,7 +1465,8 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
         await inventory.releasePhoneNumber({ providerPhoneId });
       } catch (error) {
         // A number the provider no longer has is released already, such as by a reclaim that was under way.
-        if ((error as { status?: unknown } | null)?.status !== 404) throw error;
+        // Its business and row are gone, so nothing is left to mark.
+        if (!isCarrierNumberMissingError(error)) throw error;
         return { status: "skipped", entityId: providerPhoneId };
       }
       return { status: "completed", entityId: providerPhoneId };
@@ -1475,7 +1481,16 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
       const routing = dependencies.telephony.forNumber(desired.carrier)?.routing;
       if (!routing) throw new Error(`${desired.carrier} can't route numbers on this deployment. Check its credentials.`);
       const refusedCallsForwardTo = routing.forwardsRefusedCalls ? await resolveRefusedCallForward(dependencies.domain, { businessId, e164: desired.e164 }) : undefined;
-      const { target, carrierConnectionId } = await routing.routeNumber({ providerPhoneId: desired.providerPhoneId, mode: desired.mode, carrierConnectionId: desired.carrierConnectionId, ...(refusedCallsForwardTo !== undefined ? { refusedCallsForwardTo } : {}) });
+      let routed: Awaited<ReturnType<typeof routing.routeNumber>>;
+      try {
+        routed = await routing.routeNumber({ providerPhoneId: desired.providerPhoneId, mode: desired.mode, carrierConnectionId: desired.carrierConnectionId, ...(refusedCallsForwardTo !== undefined ? { refusedCallsForwardTo } : {}) });
+      } catch (error) {
+        // A number the carrier no longer has, such as one released by hand at the carrier, has nowhere to route.
+        if (!isCarrierNumberMissingError(error)) throw error;
+        await markNumberMissingAtCarrier(dependencies.domain, { businessId, phoneNumberId, carrier: desired.carrier, job: "route" });
+        return { status: "skipped", entityId: phoneNumberId };
+      }
+      const { target, carrierConnectionId } = routed;
       await withBusinessTransaction(dependencies.domain.db, { businessId, actorType: "worker" }, async (tx) => {
         await tx.update(phoneNumbers).set({ voiceWebhookTargetUrl: target, voiceWebhookStatus: "synced", voiceWebhookLastSyncedAt: new Date(), ...(refusedCallsForwardTo !== undefined ? { refusedCallsForwardTo: desired.mode === "receptionist" ? refusedCallsForwardTo : null } : {}), ...(carrierConnectionId ? { carrierConnectionId } : {}), updatedAt: new Date() }).where(and(eq(phoneNumbers.id, phoneNumberId), eq(phoneNumbers.businessId, businessId)));
       });

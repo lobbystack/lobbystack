@@ -427,7 +427,8 @@
         "countryMismatch": "This number isn't from the country you picked.",
         "invalidNumber": "Enter a valid mobile number.",
         "rateLimited": "Too many codes. Wait a moment and try again.",
-        "sendFailed": "We couldn't send the code. Try again."
+        "sendFailed": "We couldn't send the code. Try again.",
+        "trialUsed": "This mobile number already had a free trial."
       },
       "code": {
         "sentTo": "Enter the 6-digit code we sent to {{phone}}.",
@@ -485,7 +486,7 @@
     },
     "countryRestricted": "Phone numbers aren't available in your country.",
     "countryUnknown": "Set your device to your local time zone to get a phone number.",
-    "countryChanged": "Search again to see numbers in the country you're in.",
+    "countryChanged": "Set your device to the time zone you first used {{appName}} in to get a phone number.",
     "countryMismatch": "A free trial number has to be in the country you're in. To get a number, choose a plan."
   },
   "appearance": {

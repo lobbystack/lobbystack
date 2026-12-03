@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({ loadEntitlement: vi.fn(), requireBusinessMembe
 
 vi.mock("../authz", () => ({ hasMinimumRole: vi.fn(), requireBusinessAdmin: vi.fn(), requireBusinessMembership: mocks.requireBusinessMembership }));
 vi.mock("./entitlement", () => ({ loadEntitlement: mocks.loadEntitlement }));
+vi.mock("./numberCountrySighting", async () => (await import("./numberCountrySighting.fake")).fakeNumberCountrySighting);
 
 import { assertTransferNumberAllowed, transferNumberRefusalInTransaction, numberCountries, numberTrialEmailDueAt, numberTrialEndsAt, numberTrialReleaseAt, onboardingNumberTrialOutlookInTransaction, trialCountries } from "./numberTrials";
 
@@ -103,14 +104,13 @@ type Setup = {
   attempt?: unknown[];
   email?: { email: string; emailVerified: boolean } | null;
   used?: boolean;
-  ipLimited?: boolean;
   deviceLimited?: boolean;
   deviceHash?: string | null;
-  ipHash?: string | null;
   ipCountry?: string | null;
   /** The browser's time zone. By default, one in the request's country, or Toronto. */
   browserTimezone?: string | null;
   partnerMember?: boolean;
+  websiteUrl?: string | null;
 };
 
 // A time zone in each country these tests browse from.
@@ -120,43 +120,38 @@ const zoneFor = (country: string | null) => ZONES[country?.toUpperCase() ?? ""] 
 const ownerEmail = { email: "owner@example.invalid", emailVerified: true };
 
 /** The trial outlook for a business, with the reads it makes in the order it makes them. */
-function outlook({ deploymentMode = "cloud", timezone = "America/Toronto", partnerId = null, live = false, number = [], phone = [{ phone: null }], attempt = [], email = ownerEmail, used = false, ipLimited = false, deviceLimited = false, deviceHash = "device-hash", ipHash = "network-hash", ipCountry = "CA", browserTimezone = zoneFor(ipCountry), partnerMember }: Setup = {}) {
+function outlook({ deploymentMode = "cloud", timezone = "America/Toronto", partnerId = null, live = false, number = [], phone = [{ phone: null }], attempt = [], email = ownerEmail, used = false, deviceLimited = false, deviceHash = "device-hash", ipCountry = "CA", browserTimezone = zoneFor(ipCountry), partnerMember, websiteUrl = null }: Setup = {}) {
   mocks.loadEntitlement.mockResolvedValue({ live });
   // verifiedPhone reads the phone's attempts only when the account has one.
   const hasPhone = Boolean((phone[0] as { phone?: string | null } | undefined)?.phone);
   // The outlook reads these in order: business, number, email, phone, attempts.
-  const rows = [[{ deploymentMode, timezone, partnerId }], number, email === null ? [] : [email], phone, ...(hasPhone ? [attempt] : [])];
+  const rows = [[{ deploymentMode, timezone, partnerId, websiteUrl }], number, email === null ? [] : [email], phone, ...(hasPhone ? [attempt] : [])];
   let trialReads = 0;
   const tx = {
     select: () => chain(rows.shift() ?? []),
-    // The definer functions, in order: the trial used, the network, the device.
-    execute: vi.fn(async () => ({ rows: [{ used: [used, ipLimited, deviceLimited][trialReads++] ?? false }] })),
+    // The definer functions, in order: the trial used, the device.
+    execute: vi.fn(async () => ({ rows: [{ used: [used, deviceLimited][trialReads++] ?? false }] })),
   };
-  return onboardingNumberTrialOutlookInTransaction(tx as never, { userId: "user-1", businessId: "business-1", ipHash, ipCountry, browserTimezone, deviceHash, ...(partnerMember === undefined ? {} : { partnerMember }) }).then((result) => ({ result, tx }));
+  return onboardingNumberTrialOutlookInTransaction(tx as never, { userId: "user-1", businessId: "business-1", ipCountry, browserTimezone, deviceHash, ...(partnerMember === undefined ? {} : { partnerMember }) }).then((result) => ({ result, tx }));
 }
 
 beforeEach(() => { vi.clearAllMocks(); });
 afterEach(() => { vi.unstubAllEnvs(); });
 
 describe("the number step's trial outlook", () => {
-  it("starts a trial without a text when the email is verified and the network is known", async () => {
+  it("asks for a mobile before every trial, from a known network too", async () => {
     const { result } = await outlook();
-    expect(result).toEqual({ verificationNeeded: false, refusal: null });
+    expect(result).toEqual({ verificationNeeded: true, refusal: null });
   });
 
-  it("offers the plans when the request has no trusted client address", async () => {
-    const { result } = await outlook({ ipHash: null });
-    expect(result).toEqual({ verificationNeeded: false, refusal: "trial_not_available" });
-  });
-
-  it.each([null, "", "X", "XX", "T1"])("offers the plans when cf-ipcountry is %s", async (ipCountry) => {
+  it.each([null, "", "X", "XX", "T1"])("asks for a mobile when cf-ipcountry is %s", async (ipCountry) => {
     const { result } = await outlook({ ipCountry });
-    expect(result).toEqual({ verificationNeeded: false, refusal: "trial_not_available" });
+    expect(result).toEqual({ verificationNeeded: true, refusal: null });
   });
 
   it("accepts any trial country Cloudflare reports", async () => {
     const { result } = await outlook({ ipCountry: "us" });
-    expect(result).toEqual({ verificationNeeded: false, refusal: null });
+    expect(result).toEqual({ verificationNeeded: true, refusal: null });
   });
 
   it("offers the plans before a search to someone in a country without trial numbers", async () => {
@@ -166,16 +161,22 @@ describe("the number step's trial outlook", () => {
 
   it("leaves a browser in a country without numbers to the way on without one, whatever the network says", async () => {
     expect((await outlook({ ipCountry: "FR" })).result).toEqual({ verificationNeeded: false, refusal: null });
-    expect((await outlook({ ipCountry: "US", browserTimezone: "Asia/Dhaka" })).result).toEqual({ verificationNeeded: false, refusal: null });
+    expect((await outlook({ ipCountry: "US", browserTimezone: "Europe/Belgrade" })).result).toEqual({ verificationNeeded: false, refusal: null });
   });
 
-  it("offers the plans when the browser's time zone and the network disagree on the country", async () => {
-    expect((await outlook({ ipCountry: "US", browserTimezone: "America/Toronto" })).result).toEqual({ verificationNeeded: false, refusal: "trial_not_available" });
-    expect((await outlook({ ipCountry: "CA", browserTimezone: "America/Chicago" })).result).toEqual({ verificationNeeded: false, refusal: "trial_not_available" });
+  it("offers no number at all to a browser in a blocked country, whatever the network says", async () => {
+    for (const browserTimezone of ["Asia/Dhaka", "Asia/Kolkata", "Asia/Singapore", "Africa/Cairo"]) {
+      expect((await outlook({ ipCountry: "US", browserTimezone })).result, browserTimezone).toEqual({ verificationNeeded: false, refusal: "number_country_restricted" });
+    }
+  });
+
+  it("asks for a mobile when the browser's time zone and the network disagree on the country", async () => {
+    expect((await outlook({ ipCountry: "US", browserTimezone: "America/Toronto" })).result).toEqual({ verificationNeeded: true, refusal: null });
+    expect((await outlook({ ipCountry: "CA", browserTimezone: "America/Chicago" })).result).toEqual({ verificationNeeded: true, refusal: null });
   });
 
   it("goes by the network alone for a partner member's browser without a time zone", async () => {
-    expect((await outlook({ ipCountry: "CA", browserTimezone: null, partnerMember: true })).result).toEqual({ verificationNeeded: false, refusal: null });
+    expect((await outlook({ ipCountry: "CA", browserTimezone: null, partnerMember: true })).result).toEqual({ verificationNeeded: true, refusal: null });
   });
 
   it("offers no number when the browser's time zone names no country", async () => {
@@ -184,7 +185,7 @@ describe("the number step's trial outlook", () => {
   });
 
   it("lets a partner member setting up one of the partner's businesses go by the network alone", async () => {
-    expect((await outlook({ browserTimezone: null, partnerMember: true })).result).toEqual({ verificationNeeded: false, refusal: null });
+    expect((await outlook({ browserTimezone: null, partnerMember: true })).result).toEqual({ verificationNeeded: true, refusal: null });
   });
 
   it("sends a browser in Australia, whose numbers are paid only, to the plans", async () => {
@@ -214,26 +215,21 @@ describe("the number step's trial outlook", () => {
   });
 
   it.each(["VI", "GU", "AS", "MP"])("offers a US territory's owner (%s) a trial, which is a US number", async (ipCountry) => {
-    expect((await outlook({ ipCountry })).result).toEqual({ verificationNeeded: false, refusal: null });
+    expect((await outlook({ ipCountry })).result).toEqual({ verificationNeeded: true, refusal: null });
     expect((await outlook({ ipCountry, phone: [{ phone: "+13405550123" }], attempt: [{ countryCode: "US" }] })).result).toEqual({ verificationNeeded: false, refusal: null });
     expect((await outlook({ ipCountry, phone: [{ phone: "+14165550123" }], attempt: [{ countryCode: "CA" }] })).result).toEqual({ verificationNeeded: false, refusal: "trial_country_mismatch" });
   });
 
-  it("offers the plans when this network already started a trial in the last 30 days", async () => {
-    const { result } = await outlook({ ipLimited: true });
-    expect(result).toEqual({ verificationNeeded: false, refusal: "trial_ip_limited" });
-  });
-
-  it("offers the plans when this device already started a trial in the last 30 days", async () => {
+  it("offers the plans before any text when this device already started a trial in the last 30 days", async () => {
     const { result, tx } = await outlook({ deviceLimited: true });
     expect(result).toEqual({ verificationNeeded: false, refusal: "trial_device_limited" });
-    expect(tx.execute).toHaveBeenCalledTimes(3);
+    expect(tx.execute).toHaveBeenCalledTimes(2);
   });
 
   it("skips the device check without a device cookie", async () => {
     const { result, tx } = await outlook({ deviceLimited: true, deviceHash: null });
-    expect(result).toEqual({ verificationNeeded: false, refusal: null });
-    expect(tx.execute).toHaveBeenCalledTimes(2);
+    expect(result).toEqual({ verificationNeeded: true, refusal: null });
+    expect(tx.execute).toHaveBeenCalledTimes(1);
   });
 
   it("sends an unverified email to the plans until it verifies", async () => {
@@ -244,6 +240,12 @@ describe("the number step's trial outlook", () => {
   it("sends a disposable email domain to the plans", async () => {
     const { result } = await outlook({ email: { email: "sam@mailinator.com", emailVerified: true } });
     expect(result).toEqual({ verificationNeeded: false, refusal: "trial_not_available" });
+  });
+
+  it("sends a business whose website is a disposable inbox service to the plans", async () => {
+    const { result } = await outlook({ websiteUrl: "https://tempomailusa.com/" });
+    expect(result).toEqual({ verificationNeeded: false, refusal: "trial_not_available" });
+    expect((await outlook({ websiteUrl: "https://acmedental.ca/" })).result).toEqual({ verificationNeeded: true, refusal: null });
   });
 
   it("skips the phone on a live plan, which includes a number", async () => {
@@ -276,8 +278,15 @@ describe("the number step's trial outlook", () => {
     expect(result).toEqual({ verificationNeeded: false, refusal: "trial_already_used" });
   });
 
-  it("lets the number's own country decide, so an Australian market still reaches the picker", async () => {
+  it("lets the number's own country decide, so an Australian market still reaches the phone step", async () => {
     const { result } = await outlook({ timezone: "Australia/Sydney" });
-    expect(result).toEqual({ verificationNeeded: false, refusal: null });
+    expect(result).toEqual({ verificationNeeded: true, refusal: null });
+  });
+
+  it("offers the plans to an owner whose verified mobile is from a country without trial numbers", async () => {
+    vi.stubEnv("TWILIO_AU_BUNDLE_SID", "BU2");
+    vi.stubEnv("TWILIO_AU_ADDRESS_SID", "AD2");
+    const { result } = await outlook({ phone: [{ phone: "+61412345678" }], attempt: [{ countryCode: "AU" }], ipCountry: "CA" });
+    expect(result).toEqual({ verificationNeeded: false, refusal: "dedicated_number_requires_paid_plan" });
   });
 });

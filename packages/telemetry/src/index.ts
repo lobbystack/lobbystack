@@ -145,6 +145,7 @@ export const BILLING_EVENT_NAMES = [
   "billing.subscription_canceled",
   "billing.package_subscription_started",
   "billing.extra_number_bought",
+  "billing.number_country_mismatch",
 ] as const;
 
 export const OPERATIONS_EVENT_NAMES = [
@@ -153,6 +154,8 @@ export const OPERATIONS_EVENT_NAMES = [
   "ops.billing.unit_economics_rollup_recorded",
   "ops.outbox.backlog_sample",
   "ops.outbox.flush_failed",
+  "ops.trial_number_early_text",
+  "ops.carrier_number_missing",
 ] as const;
 
 export const TELEMETRY_EVENT_NAMES = [
@@ -402,6 +405,8 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   "billing.package_subscription_started": ["businessId", "partnerId", "packageId", "currency"],
   // The worker bought an extra number. charged: whether it costs the business each month, false on a plan with no number limit.
   "billing.extra_number_bought": ["businessId", "countryCode", "charged"],
+  // The dashboard refused a number search or claim whose browser time zone is in another country than the account's first sighting.
+  "billing.number_country_mismatch": ["businessId", "operation", "firstCountry", "requestCountry"],
   "voice.call_started": [
     "businessId",
     "deploymentMode",
@@ -607,6 +612,10 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   ],
   "ops.outbox.backlog_sample": ["deploymentMode", "backlogBucket"],
   "ops.outbox.flush_failed": ["deploymentMode"],
+  // A free trial number got a text within 30 minutes of its claim. minutesSinceClaim: to one decimal. senderKind: short_code, alphanumeric or phone_number. Never the text or a phone number.
+  "ops.trial_number_early_text": ["businessId", "deploymentMode", "minutesSinceClaim", "senderKind"],
+  // The carrier no longer had a number we held, so the worker marked it released. carrier: twilio or telnyx. job: route or release, the job that found it. Never the number.
+  "ops.carrier_number_missing": ["businessId", "deploymentMode", "carrier", "job"],
 } satisfies Record<TelemetryEventName, ReadonlyArray<string>>;
 
 export type TelemetryValidationInput = Partial<TelemetryContext> & {

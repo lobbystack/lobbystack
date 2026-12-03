@@ -153,7 +153,7 @@
       "countryMismatch": "A free trial number has to be in the country you're in.",
       "countryRestricted": "Phone numbers aren't available in your country.",
       "countryUnknown": "Set your device to your local time zone to get a phone number.",
-      "countryChanged": "Search again to see numbers in the country you're in."
+      "countryChanged": "Set your device to the time zone you first used {{appName}} in to get a phone number."
     },
     "title": "Pick your agent's phone number",
     "countryLabel": "Country",

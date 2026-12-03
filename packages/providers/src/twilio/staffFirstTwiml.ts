@@ -73,9 +73,13 @@ export function emptyTwiml(): string {
   return respond(() => undefined);
 }
 
-/** Forwards a call the agent won't take. Twilio's default limit is four hours, and the call uses no plan minutes. */
-export function forwardTwiml(to: string): string {
-  return respond((response) => { response.dial({ timeLimit: FORWARDED_CALL_LIMIT_SECONDS }, to); });
+/**
+ * Forwards a call the agent won't take. Twilio's default limit is four hours,
+ * and the call uses no plan minutes. Twilio posts to `actionUrl` when the
+ * forward ends, whoever hangs up, which frees its slot in the plan's calls at once.
+ */
+export function forwardTwiml(to: string, actionUrl?: string): string {
+  return respond((response) => { response.dial({ timeLimit: FORWARDED_CALL_LIMIT_SECONDS, ...(actionUrl ? { action: actionUrl, method: "POST" as const } : {}) }, to); });
 }
 
 /** The optional message, then the staff phone. The caller hears ringing, and the staff leg answers `promptUrl` before it bridges. */
