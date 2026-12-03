@@ -3,11 +3,10 @@ import { isBlockedCountry, SANCTIONED_COUNTRIES } from "@lobbystack/shared";
 
 import { countryCodeForTimezone } from "./phoneNumberMarket";
 
-// A free trial number is once per person, and a verified mobile is what used
-// to prove that. Without the text, a clean network and a real email address
-// are the evidence instead. Disposable inbox services hand out addresses
-// anyone can make in a minute, so a trial claimed with one is refused rather
-// than texted. The list is the community-kept disposable-email-domains list,
+// A free trial number is once per person, which a verified mobile proves. A
+// real email address is asked for as well: disposable inbox services hand out
+// addresses anyone can make in a minute, so a trial claimed with one is
+// refused before any text. The list is the community-kept disposable-email-domains list,
 // which Dependabot keeps current; these are the ones it lacks that trial
 // claims used, or that the hand-kept list before it refused.
 const EXTRA_DISPOSABLE_DOMAINS = [
@@ -122,8 +121,8 @@ export function browserNumberCountry(timezone: string | null | undefined): strin
  * Whether a host trial number in `numberCountry` suits someone browsing from
  * `ipCountry`: a free trial number is for the country the person is in. With
  * no trusted country there is nothing to compare, so it passes, which keeps
- * self-hosted and untrusted-edge deployments working as before; the network
- * rules in trialNeedsPhoneVerification still apply to those.
+ * self-hosted and untrusted-edge deployments working as before; the verified
+ * mobile a trial needs still applies to those.
  */
 export function trialCountryMatches(ipCountry: string | null | undefined, numberCountry: string): boolean {
   const country = trialNumberCountryForIp(ipCountry);
@@ -170,41 +169,13 @@ export function hostTrialCountryRefusal(input: { ipCountry: string | null | unde
 }
 
 /**
- * Whether the network and the browser disagree about the country the person
- * is in: `cf-ipcountry` names one (the US for a US territory) and the
- * browser's time zone another. A network that moves between countries on
- * every reload, as some VPNs do, rarely matches the zone. Without either
- * signal there's nothing to compare.
+ * Whether claiming a free trial number needs a verified mobile first. Every
+ * trial does: the network, the browser's time zone and the device cookie are
+ * all in the caller's hands, so only a mobile verified by text, from the
+ * number's country, ties a trial to a person. Paid plans, a partner's
+ * businesses and self-hosted installs have no host trial, so the rule doesn't
+ * reach them.
  */
-export function trialSignalsDisagree(input: { ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined }): boolean {
-  const network = trialNumberCountryForIp(input.ipCountry);
-  const browser = browserNumberCountry(input.browserTimezone);
-  return network !== null && browser !== null && network !== browser;
-}
-
-export type TrialNetworkSignals = {
-  /** The HMAC the dashboard stores for the caller's network, or null without a trusted address. */
-  ipHash?: string | null | undefined;
-  /** `cf-ipcountry`, which the deployment trusts only when it trusts the client IP header too. */
-  ipCountry?: string | null | undefined;
-  /** Whether this network started a trial in the last 30 days, as app.number_trial_ip_used answers. */
-  networkTrialStarted?: boolean;
-  /** The dashboard's browser time zone, a second opinion on the country. */
-  browserTimezone?: string | null | undefined;
-};
-
-/**
- * Whether claiming a trial needs a verified mobile first. A free trial number
- * normally needs no text: a verified email, a real inbox and the quotas are
- * enough. The mobile comes back as proof when the network can't identify the
- * caller (no trusted address, no usable country), when the browser's time
- * zone puts the person in another country than the network does, or when the
- * network already started a trial in the last 30 days. The public API passes
- * no signals and always verifies.
- */
-export function trialNeedsPhoneVerification(input: TrialNetworkSignals): boolean {
-  if (!input.ipHash) return true;
-  if (!isTrustedTrialIpCountry(input.ipCountry)) return true;
-  if (trialSignalsDisagree(input)) return true;
-  return Boolean(input.networkTrialStarted);
+export function trialNeedsPhoneVerification(): true {
+  return true;
 }

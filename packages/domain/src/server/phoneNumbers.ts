@@ -8,12 +8,12 @@ import { isCarrierId, type CarrierId } from "@lobbystack/providers/telephony/typ
 import { requireBusinessAdmin } from "../authz";
 import type { DomainContext } from "./context";
 import { loadEntitlement } from "./entitlement";
-import { activateNumberTrialInTransaction, enqueueNumberRouting, failNumberTrialInTransaction, isNumberCountry, keepBusinessNumbersInTransaction, trialCountries, trialDeviceUsedInTransaction, trialEmailInTransaction, directTrialNetworkRefusalInTransaction, numberCountryLocked, trialNumberPaidForInTransaction, verifiedPhone, type NumberCountry } from "./numberTrials";
+import { activateNumberTrialInTransaction, enqueueNumberRouting, failNumberTrialInTransaction, isNumberCountry, keepBusinessNumbersInTransaction, trialCountries, trialDeviceUsedInTransaction, trialEmailInTransaction, numberCountryLocked, trialNumberPaidForInTransaction, trialVerifiedPhone, verifiedPhone, type NumberCountry } from "./numberTrials";
 import { isPastNumberStage, LEGACY_PHONE_STAGES, soldNumberKind } from "@lobbystack/shared";
 import { normalizeOnboardingStage, NUMBER_CLAIM_STAGES, numberRequired } from "./onboarding";
 import { loadPartnerNumberStanding, newPartnerNumberRefusal, numberCountsForPartnerInTransaction, partnerKeyNumberRefusal, partnerReplacementRefusal, partnerTrialOffered, recordPartnerNumberCostInTransaction, unclaimedPartnerDemoInTransaction } from "./partnerNumbers";
 import { resolveBusinessNumberMarket, type BusinessNumberMarket } from "./phoneNumberMarket";
-import { browserNumberCountry, hostTrialCountryRefusal, isDisposableTrialIdentity, isRestrictedNumberRequest, trialCountryMatches, trialNumberCountryForIp, trialSignalsDisagree } from "./trialEligibility";
+import { browserNumberCountry, hostTrialCountryRefusal, isDisposableTrialIdentity, isRestrictedNumberRequest, trialCountryMatches, trialNumberCountryForIp } from "./trialEligibility";
 import { postBusinessNotificationInTransaction, resolveBusinessNotificationsInTransaction } from "./businessNotifications";
 import { recordProductEventBestEffort, recordProductEventInTransaction } from "./productEvents";
 import { getPostHogDistinctIdForBusinessSystem, getPostHogDistinctIdForUser } from "@lobbystack/telemetry";
@@ -30,8 +30,6 @@ export type NumberSelection = {
   sms?: boolean;
   trial?: boolean;
   verifiedPhone?: string;
-  /** A trial the dashboard checked for a verified email and a clean network, so it needs no text. */
-  withoutSms?: boolean;
   /** The carrier that sells the number, so the worker buys it there. */
   carrier?: CarrierId;
   /** The dashboard offered the number only in the country of the browser's time zone, so the claim has to come from there too. */
@@ -209,23 +207,23 @@ async function apiVerifiedPhone(tx: DatabaseTransaction, input: { userId: string
 }
 
 /** What a business may pick a number for now, and where to search. */
-export type NumberEligibility = { market: BusinessNumberMarket; trial: { verifiedPhone: string | null } | undefined; countryFixed: boolean; smsRequired: boolean; /** Offers carry NumberSelection.countryLocked. */ countryLocked?: boolean };
+export type NumberEligibility = { market: BusinessNumberMarket; trial: { verifiedPhone: string } | undefined; countryFixed: boolean; smsRequired: boolean; /** Offers carry NumberSelection.countryLocked. */ countryLocked?: boolean };
 
 /**
  * Checks that the business may pick a number for this purpose now, as the
  * person picking: the onboarding stage, the one replacement, and the paid-plan
  * rule, under which a cloud business without a live entitlement gets a free
  * trial number during onboarding. A dashboard trial starts with a verified
- * email and a clean network; it asks for a mobile only when the network can't
- * identify the caller or already started a trial this month, and its number
- * is in the country the request comes from when the deployment trusts one. A
+ * email and a mobile verified by text, which the carrier's lookup called a
+ * mobile, and its number is in that mobile's country, which has to be the one
+ * the request comes from when the deployment trusts one. A
  * request from a sanctioned country gets no number at all. The API has no
  * person's network, browser or device, so it offers no trial: a free
  * business's key gets the paid-plan refusal. Throws the claim refusals the
  * dashboard shows. The API runs in a worker transaction and
  * skips the onboarding stage order.
  */
-export async function numberEligibilityInTransaction(tx: DatabaseTransaction, input: { businessId: string; purpose: NumberClaimPurpose; selection?: Partial<NumberSelection> | undefined; ipHash?: string | null | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined; partnerMember?: boolean | undefined; /** The dashboard's sighting (sightDashboardNumberCountry), which a locked search needs. */ countrySighting?: NumberCountrySighting | null | undefined } & ({ userId: string; via: "dashboard" | "api" } | { userId: null; via: "api" })): Promise<NumberEligibility> {
+export async function numberEligibilityInTransaction(tx: DatabaseTransaction, input: { businessId: string; purpose: NumberClaimPurpose; selection?: Partial<NumberSelection> | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined; partnerMember?: boolean | undefined; /** The dashboard's sighting (sightDashboardNumberCountry), which a locked search needs. */ countrySighting?: NumberCountrySighting | null | undefined } & ({ userId: string; via: "dashboard" | "api" } | { userId: null; via: "api" })): Promise<NumberEligibility> {
   const { purpose } = input;
   const business = (await tx.select({ stage: businesses.onboardingStage, timezone: businesses.timezone, deploymentMode: businesses.deploymentMode, replacementUsedAt: businesses.phoneNumberReplacementUsedAt, websiteUrl: businesses.websiteUrl }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1))[0];
   const entitlement = await loadEntitlement(tx, input.businessId);
@@ -270,10 +268,10 @@ export async function numberEligibilityInTransaction(tx: DatabaseTransaction, in
     const refusal = entitlement.poolPartnerId ? partnerReplacementRefusal(await loadPartnerNumberStanding(tx, entitlement.poolPartnerId)) : null;
     if (refusal) throw refused(refusal);
   }
-  const verified = input.userId === null ? null : input.via === "dashboard" ? await verifiedPhone(tx, { userId: input.userId, businessId: input.businessId }) : await apiVerifiedPhone(tx, { userId: input.userId, businessId: input.businessId });
   // The host's free trial during onboarding, for a cloud business without a
-  // live plan or a partner.
+  // live plan or a partner. Its mobile has to be one the lookup called a mobile.
   const hostTrial = !partnerTrial && business.deploymentMode === "cloud" && !entitlement.live && !entitlement.poolPartnerId && purpose === "onboarding";
+  const verified = input.userId === null ? null : input.via === "api" ? await apiVerifiedPhone(tx, { userId: input.userId, businessId: input.businessId }) : hostTrial ? await trialVerifiedPhone(tx, { userId: input.userId, businessId: input.businessId }) : await verifiedPhone(tx, { userId: input.userId, businessId: input.businessId });
   // The country the dashboard's request comes from, or null when the
   // deployment doesn't trust one (it passes none) or Cloudflare couldn't place
   // the person (XX, T1). Without one, the trial rules stay as they were. The
@@ -281,17 +279,16 @@ export async function numberEligibilityInTransaction(tx: DatabaseTransaction, in
   const ipCountry = input.via === "dashboard" ? input.ipCountry : null;
   const trialCountryList = trialCountries() as string[];
   // A free trial number is in the country the person is in (the US for a US
-  // territory), so a trial without a verified mobile searches there and the
-  // chooser offers no other.
+  // territory). A trial's search needs a verified mobile, whose country
+  // decides; the request's country only fills in for a search that refuses.
   const ipNumberCountry = trialNumberCountryForIp(ipCountry);
   const ipTrialCountry = hostTrial && !verified && ipNumberCountry && trialCountryList.includes(ipNumberCountry) ? ipNumberCountry : null;
-  // A verified phone's country decides the number's country, and then the
-  // request's country for a trial. Without either, the search's own selection
-  // does, and the market's time zone only suggests it.
+  // A verified phone's country decides the number's country. Without one, the
+  // search's own selection does, and the market's time zone only suggests it.
   const requested = (lockedCountry ?? verified?.countryCode ?? ipTrialCountry ?? input.selection?.countryCode)?.trim().toUpperCase();
   if (requested && !isNumberCountry(requested)) throw numberClaimError(400, "unsupported_country", "Phone numbers aren't available in this country yet.");
   const market = resolveBusinessNumberMarket({ selection: requested ? { ...input.selection, countryCode: requested } : input.selection, timezone: business.timezone });
-  let trial: { verifiedPhone: string | null } | undefined;
+  let trial: { verifiedPhone: string } | undefined;
   if (partnerTrial) {
     // The partner's trial runs by the host's trial rules: a live business,
     // the verified mobile of the person claiming, in a trial country, once.
@@ -329,30 +326,23 @@ export async function numberEligibilityInTransaction(tx: DatabaseTransaction, in
     if (isDisposableTrialIdentity({ email: trialEmail.email, websiteUrl: business.websiteUrl })) throw refused("trial_not_available");
     const used = await tx.select({ id: numberTrials.id }).from(numberTrials).where(and(eq(numberTrials.businessId, input.businessId), ne(numberTrials.status, "failed"))).limit(1);
     if (used.length) throw refused("trial_already_used");
-    // A verified mobile is proof enough, and the number follows its country.
-    if (verified) {
-      if (!trialCountryList.includes(verified.countryCode)) throw refused("dedicated_number_requires_paid_plan");
-      // The mobile's country has to be the one the person is in too.
-      const countryRefusal = hostTrialCountryRefusal({ ipCountry, verifiedCountry: verified.countryCode, trialCountries: trialCountryList });
-      if (countryRefusal) throw refused(countryRefusal);
-      if (lockedCountry && lockedCountry !== verified.countryCode) throw refused("trial_country_mismatch");
-      // A trial with a text is once per device in 30 days too.
-      if (await trialDeviceUsedInTransaction(tx, { userId: input.userId, businessId: input.businessId, deviceHash: input.deviceHash })) throw refused("trial_device_limited");
-      trial = { verifiedPhone: verified.phone };
-    } else {
-      // The dashboard checks the request's own network and country, and a
-      // direct owner has no phone step, so a network that can't start a trial
-      // gets the plans. Someone in a country without trial numbers gets the
-      // plans, as onboardingNumberTrialOutlookInTransaction says before the
-      // search.
+    // Someone in a country without trial numbers gets the plans before the
+    // phone step, as onboardingNumberTrialOutlookInTransaction says.
+    if (!verified) {
       const countryRefusal = hostTrialCountryRefusal({ ipCountry, verifiedCountry: null, trialCountries: trialCountryList });
       if (countryRefusal) throw refused(countryRefusal);
-      const networkRefusal = await directTrialNetworkRefusalInTransaction(tx, { userId: input.userId, businessId: input.businessId, ipHash: input.ipHash, ipCountry: input.ipCountry, browserTimezone: input.browserTimezone, deviceHash: input.deviceHash });
-      if (networkRefusal) throw refused(networkRefusal);
-      // The selected country is the number's country, and only a trial country has one.
-      if (!trialCountryList.includes(market.countryCode)) throw refused("dedicated_number_requires_paid_plan");
-      trial = { verifiedPhone: null };
+      // trialNeedsPhoneVerification: every trial does.
+      throw refused("phone_verification_required");
     }
+    // The number follows the mobile's country, which has to be a trial country
+    // and the one the person is in.
+    if (!trialCountryList.includes(verified.countryCode)) throw refused("dedicated_number_requires_paid_plan");
+    const countryRefusal = hostTrialCountryRefusal({ ipCountry, verifiedCountry: verified.countryCode, trialCountries: trialCountryList });
+    if (countryRefusal) throw refused(countryRefusal);
+    if (lockedCountry && lockedCountry !== verified.countryCode) throw refused("trial_country_mismatch");
+    // Every trial is once per device in 30 days.
+    if (await trialDeviceUsedInTransaction(tx, { userId: input.userId, businessId: input.businessId, deviceHash: input.deviceHash })) throw refused("trial_device_limited");
+    trial = { verifiedPhone: verified.phone };
   }
   // Hosted businesses text from the shared sender; a self-hosted one texts from this number.
   return { market, trial, countryFixed: Boolean(lockedCountry ?? verified ?? ipTrialCountry), smsRequired: business.deploymentMode !== "cloud", ...(lockedCountry ? { countryLocked: true } : {}) };
@@ -370,18 +360,18 @@ export async function offerBusinessNumbers(input: { userId: string; businessId: 
   const limit = Math.max(1, Math.min(20, Math.trunc(input.limit ?? 10)));
   const exp = Date.now() + offerLifetimeMs;
   return (await provider.listAvailablePhoneNumbers({ ...selection, limit, ...(smsRequired ? { sms: true } : {}) })).filter(number => number.capabilities.voice && (!smsRequired || number.capabilities.sms)).slice(0, limit).map(({ carrier, ...number }) => {
-    const offered: NumberSelection = { ...selection, sms: number.capabilities.sms, ...(input.monthlyPriceCents !== undefined ? { monthlyPriceCents: input.monthlyPriceCents } : {}), ...(trial ? { trial: true, ...(trial.verifiedPhone ? { verifiedPhone: trial.verifiedPhone } : { withoutSms: true }) } : {}), ...(carrier ? { carrier } : {}), ...(countryLocked ? { countryLocked: true } : {}) };
+    const offered: NumberSelection = { ...selection, sms: number.capabilities.sms, ...(input.monthlyPriceCents !== undefined ? { monthlyPriceCents: input.monthlyPriceCents } : {}), ...(trial ? { trial: true, verifiedPhone: trial.verifiedPhone } : {}), ...(carrier ? { carrier } : {}), ...(countryLocked ? { countryLocked: true } : {}) };
     return { ...number, kind, trial: Boolean(trial), claimToken: issueOffer({ v: 1, purpose: input.purpose, businessId: input.businessId, userId: input.userId, e164: number.phoneE164, countryCode: number.countryCode, kind, capabilities: { sms: number.capabilities.sms, voice: true }, selection: offered, exp, ...(input.via ? { via: input.via } : {}) }, input.claimTokenSecret), expiresAt: new Date(exp) };
   });
 }
 
-export async function searchBusinessNumberInventory(context: DomainContext, input: { userId: string; businessId: string; purpose?: NumberClaimPurpose; selection?: Partial<NumberSelection>; limit?: number; claimTokenSecret: string; ipHash?: string | null | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }, provider: NumberInventoryProvider) {
+export async function searchBusinessNumberInventory(context: DomainContext, input: { userId: string; businessId: string; purpose?: NumberClaimPurpose; selection?: Partial<NumberSelection>; limit?: number; claimTokenSecret: string; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }, provider: NumberInventoryProvider) {
   const purpose = input.purpose ?? "onboarding";
   // Recorded and committed first, so a search refused below still counts.
   const countrySighting = await sightDashboardNumberCountry(context, { ...input, trialCountries: trialCountries() });
   const eligibility = await reportingCountryMismatch(context, { ...input, operation: "search" }, async () => await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     const access = await requireBusinessAdmin(tx, input);
-    return await numberEligibilityInTransaction(tx, { userId: input.userId, businessId: input.businessId, purpose, selection: input.selection, via: "dashboard", ipHash: input.ipHash, ipCountry: input.ipCountry, browserTimezone: input.browserTimezone, deviceHash: input.deviceHash, partnerMember: access.via === "partner", countrySighting });
+    return await numberEligibilityInTransaction(tx, { userId: input.userId, businessId: input.businessId, purpose, selection: input.selection, via: "dashboard", ipCountry: input.ipCountry, browserTimezone: input.browserTimezone, deviceHash: input.deviceHash, partnerMember: access.via === "partner", countrySighting });
   }));
   const numbers = (await offerBusinessNumbers({ userId: input.userId, businessId: input.businessId, purpose, eligibility, selection: input.selection, limit: input.limit, claimTokenSecret: input.claimTokenSecret, via: "dashboard" }, provider))
     .map(({ kind: _kind, trial: _trial, expiresAt: _expiresAt, ...number }) => number);
@@ -390,14 +380,14 @@ export async function searchBusinessNumberInventory(context: DomainContext, inpu
 }
 
 /**
- * Reserves an onboarding offer. A trial offer carries either the verified
- * mobile it needs or the dashboard's SMS-free eligibility. Only an SMS-free
- * trial records the network, so the mobile buys the identity instead when the
- * claim has one; a signed offer that expects no text but arrives without a
- * trusted address gets the phone step, not a refusal. The request's country
- * is checked again, since it can change between the search and the claim.
+ * Reserves an onboarding offer. A trial offer carries the verified mobile it
+ * needs. For the host's trial, the claimer's mobile has to still be that one,
+ * verified as a mobile, in the number's country; an offer without one, such
+ * as one signed before every trial needed a text, gets the phone step. The
+ * request's country is checked again, since it can change between the search
+ * and the claim.
  */
-export async function reserveOnboardingNumberClaim(context: DomainContext, input: { userId: string; businessId: string; claimToken: string; claimTokenSecret: string; idempotencyKey: string; ipHash?: string | null; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }): Promise<string> {
+export async function reserveOnboardingNumberClaim(context: DomainContext, input: { userId: string; businessId: string; claimToken: string; claimTokenSecret: string; idempotencyKey: string; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }): Promise<string> {
   const offer = readNumberOffer(input.claimToken, input.claimTokenSecret);
   if (offer.purpose !== "onboarding" || offer.businessId !== input.businessId || offer.userId !== input.userId) throw numberClaimError(400, "number_offer_invalid", "Number claim token does not belong to this onboarding flow.");
   const sighting = await sightDashboardNumberCountry(context, { ...input, trialCountries: trialCountries() });
@@ -405,29 +395,23 @@ export async function reserveOnboardingNumberClaim(context: DomainContext, input
   await reportingCountryMismatch(context, { ...input, operation: "claim" }, async () => assertClaimInSightedCountry(offer, sighting, input.browserTimezone));
   return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
-    // The host's trial number is in the country the person is in; a partner's trial keeps its own rules.
-    if (offer.selection.trial === true && !trialCountryMatches(input.ipCountry, offer.countryCode) && !(await loadEntitlement(tx, input.businessId)).poolPartnerId) throw refused("trial_country_mismatch");
+    // The host's trial number is in the country the person is in, and needs
+    // the claimer's mobile, verified as one, from the number's country. A
+    // partner's trial keeps its own rules, which the claim function checks.
+    if (offer.selection.trial === true && !(await loadEntitlement(tx, input.businessId)).poolPartnerId) {
+      if (!trialCountryMatches(input.ipCountry, offer.countryCode)) throw refused("trial_country_mismatch");
+      const verified = await trialVerifiedPhone(tx, input);
+      if (!verified || !offer.selection.verifiedPhone || verified.phone !== offer.selection.verifiedPhone) throw refused("phone_verification_required");
+      if (verified.countryCode !== offer.countryCode.toUpperCase()) throw refused("trial_country_mismatch");
+    }
     const tokenHash = createHash("sha256").update(input.claimToken).digest("hex");
     const selection = JSON.stringify(offer.selection);
-    const withoutSms = offer.selection.trial === true && !offer.selection.verifiedPhone;
-    let ipHash: string | null = null;
-    if (withoutSms) {
-      // Only the dashboard signs these offers, after checking the network. An
-      // offer that arrives without a trusted address, or from a network that
-      // started a trial since (a second tab), gets the plans.
-      ipHash = input.ipHash ?? null;
-      if (!ipHash) throw refused("trial_not_available");
-      // The browser's time zone has to agree with the network on the country, as at the search.
-      if (trialSignalsDisagree(input)) throw refused("trial_not_available");
-      const used = await tx.execute(sql`SELECT app.number_trial_ip_used(${input.businessId}::uuid, ${input.userId}::uuid, ${ipHash}) AS used`);
-      if ((used.rows[0] as { used?: boolean } | undefined)?.used) throw refused("trial_ip_limited");
-    }
     // The claim function checks the stored stage. A direct business old code
     // left on the phone step goes on to the number first.
     await tx.update(businesses).set({ onboardingStage: "phone_number", updatedAt: new Date() }).where(and(eq(businesses.id, input.businessId), isNull(businesses.partnerId), inArray(businesses.onboardingStage, ["verify_phone", ...LEGACY_PHONE_STAGES])));
     // A trial's claim records the device and the browser's time zone, and refuses a device that started any trial in the last 30 days.
     const result = offer.selection.trial
-      ? await tx.execute(sql`SELECT app.reserve_trial_number_claim(${input.businessId}::uuid, ${input.userId}::uuid, ${offer.e164}, ${selection}::jsonb, ${tokenHash}, ${input.idempotencyKey}, ${ipHash}, ${input.deviceHash ?? null}::text, ${input.browserTimezone ?? null}::text) AS id`)
+      ? await tx.execute(sql`SELECT app.reserve_trial_number_claim(${input.businessId}::uuid, ${input.userId}::uuid, ${offer.e164}, ${selection}::jsonb, ${tokenHash}, ${input.idempotencyKey}, ${null}::text, ${input.deviceHash ?? null}::text, ${input.browserTimezone ?? null}::text) AS id`)
       : await tx.execute(sql`SELECT app.reserve_onboarding_number_claim(${input.businessId}::uuid, ${input.userId}::uuid, ${offer.e164}, ${selection}::jsonb, ${tokenHash}, ${input.idempotencyKey}) AS id`);
     const claimId = String((result.rows[0] as { id?: unknown } | undefined)?.id ?? ""); if (!claimId) throw new Error("Number claim could not be reserved.");
     await enqueueOutbox(tx, { topic: "phoneNumber.provision", businessId: input.businessId, aggregateType: "number_claim", aggregateId: claimId, dedupeKey: `phone-claim:${claimId}:provision`, payload: { claimId } });
