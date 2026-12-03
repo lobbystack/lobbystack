@@ -96,6 +96,7 @@ export const translatedBasePaths = [
   "/blog/dental-answering-service/",
   "/blog/bilingual-answering-service/",
   "/blog/n8n-ai-receptionist/",
+  "/blog/real-estate-answering-service/",
   "/affiliate-program/",
   "/white-label/",
   "/about/",

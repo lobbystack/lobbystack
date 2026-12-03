@@ -293,3 +293,5 @@ Sources :
 - **Des visites dans Google Calendar, Cal.com ou Calendly, un tri des urgences hors horaires vers un numéro d'astreinte pour 30 $ à 100 $ par mois, et des locataires qui parlent toutes sortes de langues :** LobbyStack.
 
 Vous voulez entendre LobbyStack distinguer une fuite à 2 h du matin d'un robinet qui goutte avant de payer ? [Créez un compte gratuit](https://app.lobbystack.com/fr/signup), rédigez votre liste d'urgences et testez-le avec 30 minutes vocales et un numéro gratuit pendant 14 jours, sans carte. Pour garder le numéro, les forfaits payants commencent à 30 $ par mois, sans frais de mise en service. Voyez comment fonctionnent le tri et les visites sur la [page consacrée à la gestion locative](/fr/solutions/property-management-answering-service/).
+
+Si votre équipe vend aussi des biens, notre comparatif de [permanence téléphonique immobilier](/fr/blog/real-estate-answering-service/) passe en revue les options pour les appels d'acheteurs et de vendeurs.
