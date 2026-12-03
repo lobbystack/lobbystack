@@ -263,8 +263,8 @@
     "backToPlans": "Retour aux forfaits",
     "subscribe": "S'abonner",
     "trial": {
-      "description": "14 jours, sans carte",
-      "start": "Commencer l'essai gratuit de 14 jours"
+      "description": "Sans carte bancaire",
+      "start": "Commencer gratuitement"
     }
   },
   "noBusinesses": {

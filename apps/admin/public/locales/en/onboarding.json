@@ -261,8 +261,8 @@
     "backToPlans": "Back to plans",
     "subscribe": "Subscribe",
     "trial": {
-      "description": "14 days, no card needed",
-      "start": "Start 14-day free trial"
+      "description": "No card needed",
+      "start": "Start free"
     }
   },
   "noBusinesses": {

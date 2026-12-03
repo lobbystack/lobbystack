@@ -263,8 +263,8 @@
     "backToPlans": "Nazad na pakete",
     "subscribe": "Pretplatite se",
     "trial": {
-      "description": "14 dana, bez kartice",
-      "start": "Započnite besplatnu probu od 14 dana"
+      "description": "Bez kartice",
+      "start": "Počnite besplatno"
     }
   },
   "noBusinesses": {

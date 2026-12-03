@@ -263,8 +263,8 @@
     "backToPlans": "Volver a los planes",
     "subscribe": "Suscribirse",
     "trial": {
-      "description": "14 días, sin tarjeta",
-      "start": "Empezar la prueba gratuita de 14 días"
+      "description": "Sin tarjeta",
+      "start": "Empezar gratis"
     }
   },
   "noBusinesses": {
