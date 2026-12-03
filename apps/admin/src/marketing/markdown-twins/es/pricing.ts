@@ -18,7 +18,7 @@ LobbyStack ofrece los planes Free, Starter, Pro y Enterprise. Los planes crecen 
 
 | Plan | Precio | Uso incluido |
 | --- | ---: | --- |
-| Free | $0/mes | 30 minutos de voz, un número de teléfono gratis durante 14 días, base de conocimiento de 1 MB, 5 llamadas a la vez |
+| Free | $0/mes | 30 minutos de voz al mes, un número de teléfono gratis durante 14 días, base de conocimiento de 1 MB, 5 llamadas a la vez |
 | Starter | $30/mes o $288/año | 150 minutos de voz, 20 intentos de transferencia, 50 segmentos de notificaciones por SMS, base de conocimiento de 5 MB, 10 llamadas a la vez |
 | Pro | $100/mes o $960/año | 500 minutos de voz, 100 intentos de transferencia, 200 segmentos de notificaciones por SMS, base de conocimiento de 20 MB, llamadas simultáneas sin límite |
 | Enterprise | Personalizado | Volumen personalizado, varios números y soporte para implementar el autoalojamiento, llamadas simultáneas sin límite |
@@ -37,7 +37,7 @@ LobbyStack ofrece los planes Free, Starter, Pro y Enterprise. Los planes crecen 
 
 ### ¿El plan Free incluye minutos de voz?
 
-Sí. Free incluye 30 minutos de voz. Puede usarlos en llamadas de prueba desde el navegador y, donde haya prueba gratuita, en un número de teléfono gratis durante 14 días.
+Sí. Free incluye 30 minutos de voz al mes. Puede usarlos en llamadas de prueba desde el navegador y, donde haya prueba gratuita, en un número de teléfono gratis durante 14 días.
 
 ### ¿Cómo funcionan los planes de pago?
 

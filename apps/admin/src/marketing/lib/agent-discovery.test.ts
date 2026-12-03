@@ -30,7 +30,7 @@ describe("markdownAlternatePath", () => {
 describe("featuresMarkdown", () => {
   it("distinguishes the Free trial number from paid telephone features", () => {
     const everyPlan = featuresMarkdown.split("## Every Plan Includes\n\n")[1]
-    expect(everyPlan).toContain("Free includes 30 voice minutes and a US or Canadian phone number free for 14 days.")
+    expect(everyPlan).toContain("Free includes 30 voice minutes a month and a US or Canadian phone number free for 14 days.")
     expect(everyPlan).toContain("Starter and Pro include a dedicated telephone number for inbound phone calls and call transfers.")
     expect(everyPlan).not.toMatch(/Every plan includes[^\n]*\b(outbound calls|transfers|telephone call answering)\b/)
     expect(everyPlan).toContain("Free takes 5 calls at once, Starter 10, and Pro has no limit.")

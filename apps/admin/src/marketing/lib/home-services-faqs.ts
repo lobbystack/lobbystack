@@ -44,6 +44,6 @@ export const homeServicesFaqs: FaqItem[] = [
   {
     question: "How much does it cost for a home services business?",
     answer:
-      "Free includes 30 voice minutes to test it. Starter costs $30 a month for 150 minutes, then $0.20 a minute. Pro costs $100 a month for 500 minutes, then $0.18 a minute. Spam calls and calls under 10 seconds don't count.",
+      "Free includes 30 voice minutes a month to test it. Starter costs $30 a month for 150 minutes, then $0.20 a minute. Pro costs $100 a month for 500 minutes, then $0.18 a minute. Spam calls and calls under 10 seconds don't count.",
   },
 ]
