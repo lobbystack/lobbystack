@@ -290,6 +290,22 @@ describe("Continue with Google", () => {
     render(<AuthCard google mode="login" />);
     expect(screen.getByText("errors.googleAccountNotLinked")).toBeTruthy();
   });
+  it.each([
+    ["state_mismatch", "/en/login?error=state_mismatch"],
+    ["state_not_found", "/en/login?error=state_not_found"],
+    ["state_invalid", "/en/login?error=state_invalid"],
+    // A second tab or a cookie that didn't match sends the sign-in back to its own page.
+    ["state_mismatch from its page", "/fr/signup?returnTo=%2Fagent&google=error&error=state_mismatch"],
+  ] as const)("says an expired or crossed Google sign-in (%s) expired, with the Google button to start again", async (_code, url) => {
+    window.history.replaceState(null, "", url);
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({ url: "https://accounts.google.com/o/oauth2/v2/auth?state=fixture", redirect: true }));
+    render(<AuthCard google mode={url.includes("/signup") ? "signup" : "login"} />);
+    expect(screen.getByText("errors.googleExpired")).toBeTruthy();
+    expect(screen.queryByText("errors.googleFailed")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "google.continue" }));
+    await waitFor(() => expect(fetch).toHaveBeenCalledExactlyOnceWith("/api/auth/sign-in/social", expect.anything()));
+    expect(screen.queryByText("errors.googleExpired")).toBeNull();
+  });
   it("shows an error and re-enables the button when Google sign-in cannot start", async () => {
     vi.mocked(fetch).mockResolvedValueOnce(Response.json({ code: "PROVIDER_NOT_FOUND" }, { status: 404 }));
     render(<AuthCard google mode="login" />);

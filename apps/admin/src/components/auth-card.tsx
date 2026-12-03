@@ -32,6 +32,17 @@ function GoogleLogo() {
 /** White Label's own sign-in and sign-up: they link to each other and land back in the partner console. */
 export type PartnerAuth = { returnTo: string };
 
+// Better Auth's codes for a Google sign-in whose saved state is gone or doesn't match. Each start
+// replaces the one state cookie, so a second tab breaks the first; a reload, Back or ten minutes on
+// Google's screens find the state used or expired. Starting again fixes all of them.
+const expiredGoogleSignIn = new Set(["state_mismatch", "state_not_found", "state_invalid", "state_security_mismatch"]);
+
+/** The message for the `?error=` Better Auth sends a failed Google sign-in back with. */
+export function googleErrorMessage(code: string): string {
+  if (code === "account_not_linked") return "errors.googleAccountNotLinked";
+  return expiredGoogleSignIn.has(code) ? "errors.googleExpired" : "errors.googleFailed";
+}
+
 /** JSON headers, with the browser's time zone, which the server reads to refuse a signup from a blocked country. */
 function authHeaders(): Record<string, string> {
   const zone = currentBrowserTimezone();
@@ -55,7 +66,7 @@ export function AuthCard({ mode, google = false, passkey = false, partner }: { m
     setSignupSource(params.get("source") === "calculator" ? "calculator" : null);
     // Better Auth sends a failed Google sign-in back here with ?error=.
     const googleFailure = params.get("error");
-    if (googleFailure) setGoogleError(googleFailure === "account_not_linked" ? "errors.googleAccountNotLinked" : "errors.googleFailed");
+    if (googleFailure) setGoogleError(googleErrorMessage(googleFailure));
   }, [partner?.returnTo]);
   // A White Label visitor who resets their password comes back to the partner console, not the dashboard.
   const forgotPasswordPath = partner ? `${localizePublicPath("/forgot-password", authLocale)}?returnTo=${encodeURIComponent(getSafeReturnTo(returnTo) ?? partner.returnTo)}` : localizePublicPath("/forgot-password", authLocale);
