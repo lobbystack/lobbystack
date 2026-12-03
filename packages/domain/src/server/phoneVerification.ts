@@ -9,6 +9,7 @@ import { AuthorizationError, requireBusinessMembership, requireTeamMembership } 
 import type { DomainContext } from "./context";
 import { enableOperatorSmsAlertsWithConsent } from "./notifications";
 import { enqueueRefusedCallForwardRefresh, isNumberCountry, numberTrialPhoneUsedInTransaction, offersHostTrialInTransaction, TRIAL_PHONE_LINE_TYPE, trialCountries } from "./numberTrials";
+import { recordBusinessNumberCountryInTransaction } from "./numberCountrySighting";
 import { partnerNumberAvailabilityInTransaction } from "./partnerNumbers";
 import { resolveSmsSender } from "./smsSender";
 import { VERIFICATION_CODE_TTL_MS, newVerificationCode, verificationCodeSecret } from "./verificationCode";
@@ -247,11 +248,12 @@ async function requirePhoneStepAccess(tx: DatabaseTransaction, input: { userId: 
 /**
  * The host's free trial checks a phone before any lookup or text: its number
  * comes from the phone's country, which has to have trial numbers and be the
- * account's first-sighted country, and a phone backs one trial, ever.
+ * workspace's first-sighted country, and a phone backs one trial, ever.
  */
 async function assertHostTrialPhone(tx: DatabaseTransaction, input: { userId: string; businessId: string; phoneE164: string; countryCode: string }): Promise<void> {
   if (!(trialCountries() as string[]).includes(input.countryCode)) throw phoneVerificationError(422, "phone_country_unsupported", "Trial numbers aren't available in this country.");
-  const sighted = (await tx.execute<{ number_country: string | null }>(sql`select number_country from app.user_number_country_sighting(${input.userId}::uuid)`)).rows[0]?.number_country ?? null;
+  // The workspace's first-sighted country, which its trial number comes from. A null country only reads it.
+  const sighted = await recordBusinessNumberCountryInTransaction(tx, { userId: input.userId, businessId: input.businessId, country: null });
   if (sighted && sighted.toUpperCase() !== input.countryCode) throw phoneVerificationError(422, "phone_country_mismatch", "Use a mobile from the country your number comes from.");
   if (await numberTrialPhoneUsedInTransaction(tx, { userId: input.userId, businessId: input.businessId, phone: input.phoneE164 })) throw phoneVerificationError(409, "trial_already_used", "This mobile already had a free trial.");
 }
@@ -282,7 +284,7 @@ export type OnboardingPhoneVerifyProvider = {
  * refused, and so are lines that can't receive a text. For the host's free
  * trial, which every direct cloud business without a plan takes its number
  * through, the lookup has to call the line a mobile, the phone has to be from
- * a trial country and the account's first-sighted country, and it can't have
+ * a trial country and the workspace's first-sighted country, and it can't have
  * backed a trial before; those checks run before the lookup and the text.
  */
 export async function startOnboardingPhoneVerification(

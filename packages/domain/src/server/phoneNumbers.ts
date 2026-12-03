@@ -111,14 +111,15 @@ export function refused(reason: string): Error {
 }
 
 /**
- * Refuses a dashboard request from a sanctioned network, or from a browser
- * whose time zone is in a blocked country, with number_country_restricted, on
- * any plan: every number search and claim the dashboard makes, and the number
- * step's way on without a number, go by it. The API has no person's network
- * or browser, so it passes neither.
+ * Refuses a dashboard request from a sanctioned network, or, for a business on
+ * the hosted cloud, from a browser whose time zone is in a blocked country,
+ * with number_country_restricted, on any plan (isRestrictedNumberRequest):
+ * every number search and claim the dashboard makes, and the number step's way
+ * on without a number, go by it. The API has no person's network or browser,
+ * so it passes neither.
  */
-export function assertNumberCountryAllowed(ipCountry: string | null | undefined, browserTimezone?: string | null | undefined): void {
-  if (isRestrictedNumberRequest({ ipCountry, browserTimezone })) throw refused("number_country_restricted");
+export function assertNumberCountryAllowed(ipCountry: string | null | undefined, browserTimezone: string | null | undefined, cloud: boolean): void {
+  if (isRestrictedNumberRequest({ ipCountry, browserTimezone, cloud })) throw refused("number_country_restricted");
 }
 
 /** number_country_mismatch, with the two countries for telemetry. Neither reaches the response. */
@@ -129,22 +130,24 @@ const COUNTRY_MISMATCH = Symbol("numberCountryMismatch");
 
 /**
  * The one country a locked dashboard request may get a number in: the
- * account's first-sighted country (sightNumberCountryInTransaction). Throws
+ * workspace's first-sighted country (sightNumberCountryInTransaction). Throws
  * number_country_unknown without a zone that names a country,
  * number_country_mismatch when the request's zone is in another country than
- * the first sighting, and unsupported_country where we sell no numbers.
+ * the account's first sighting, and unsupported_country where we sell no
+ * numbers.
  */
 export function sightedNumberCountry(sighting: NumberCountrySighting): NumberCountry {
   if (sighting.refusal === "number_country_unknown" || !sighting.country) throw refused("number_country_unknown");
-  if (sighting.refusal === "number_country_mismatch") throw countryMismatch(sighting.country, sighting.requestCountry);
+  if (sighting.refusal === "number_country_mismatch") throw countryMismatch(sighting.personCountry ?? sighting.country, sighting.requestCountry);
   if (!isNumberCountry(sighting.country)) throw numberClaimError(400, "unsupported_country", "Phone numbers aren't available in this country yet.");
   return sighting.country;
 }
 
 /**
  * Refuses the claim of an offer the dashboard locked to a country
- * (NumberSelection.countryLocked), the account's first-sighted one, from a
- * browser whose time zone names another, such as one changed since the search.
+ * (NumberSelection.countryLocked) from a browser whose time zone names
+ * another, for a person whose numbers are no longer locked to the workspace's
+ * country, such as one who became a partner member since the search.
  */
 export function assertOfferInLockedCountry(offer: NumberOffer, browserTimezone: string | null | undefined): void {
   if (offer.selection.countryLocked !== true) return;
@@ -155,15 +158,18 @@ export function assertOfferInLockedCountry(offer: NumberOffer, browserTimezone: 
 }
 
 /**
- * The claim's checks of the country: the offer's lock (assertOfferInLockedCountry),
- * and for a person whose numbers are locked, the account's first-sighted
- * country, which the offer and the request have to be in, and, for a trial
- * offer, sightings that allow a trial. A signed offer comes from a search that
- * checked the same, so this holds even if a signing secret leaked.
+ * The claim's checks of the country. For a person whose numbers are locked:
+ * the request's time zone has to be in the account's first-sighted country,
+ * the offer in the workspace's, and a trial offer needs sightings that allow a
+ * trial. Otherwise, the offer's own lock (assertOfferInLockedCountry). A
+ * signed offer comes from a search that checked the same, so this holds even
+ * if a signing secret leaked.
  */
 export function assertClaimInSightedCountry(offer: NumberOffer, sighting: NumberCountrySighting | null, browserTimezone: string | null | undefined): void {
-  assertOfferInLockedCountry(offer, browserTimezone);
-  if (!sighting) return;
+  if (!sighting) {
+    assertOfferInLockedCountry(offer, browserTimezone);
+    return;
+  }
   const country = sightedNumberCountry(sighting);
   if (offer.selection.countryCode.toUpperCase() !== country) throw countryMismatch(country, offer.selection.countryCode.toUpperCase());
   if (offer.selection.trial === true && sighting.trialRefused) throw refused("trial_not_available");
@@ -228,10 +234,11 @@ export async function numberEligibilityInTransaction(tx: DatabaseTransaction, in
   const business = (await tx.select({ stage: businesses.onboardingStage, timezone: businesses.timezone, deploymentMode: businesses.deploymentMode, replacementUsedAt: businesses.phoneNumberReplacementUsedAt, websiteUrl: businesses.websiteUrl }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1))[0];
   const entitlement = await loadEntitlement(tx, input.businessId);
   if (!business) throw numberClaimError(404, "not_found", "Workspace not found.");
-  if (input.via === "dashboard") assertNumberCountryAllowed(input.ipCountry, input.browserTimezone);
+  if (input.via === "dashboard") assertNumberCountryAllowed(input.ipCountry, input.browserTimezone, business.deploymentMode === "cloud");
   // The dashboard offers a cloud business's team numbers only in the
-  // account's first-sighted country (numberCountryLocked), so a later time
-  // zone in another country gets no number, and sightings that disagree get no
+  // workspace's first-sighted country (numberCountryLocked), and only to a
+  // request from the account's own first-sighted country, so a later time zone
+  // in another country gets no number, and sightings that disagree get no
   // trial.
   const locked = input.via === "dashboard" && numberCountryLocked({ deploymentMode: business.deploymentMode, partnerMember: input.partnerMember === true });
   const sighting = locked ? input.countrySighting : null;
@@ -368,7 +375,7 @@ export async function offerBusinessNumbers(input: { userId: string; businessId: 
 export async function searchBusinessNumberInventory(context: DomainContext, input: { userId: string; businessId: string; purpose?: NumberClaimPurpose; selection?: Partial<NumberSelection>; limit?: number; claimTokenSecret: string; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }, provider: NumberInventoryProvider) {
   const purpose = input.purpose ?? "onboarding";
   // Recorded and committed first, so a search refused below still counts.
-  const countrySighting = await sightDashboardNumberCountry(context, { ...input, trialCountries: trialCountries() });
+  const { sighting: countrySighting } = await sightDashboardNumberCountry(context, { ...input, trialCountries: trialCountries() });
   const eligibility = await reportingCountryMismatch(context, { ...input, operation: "search" }, async () => await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     const access = await requireBusinessAdmin(tx, input);
     return await numberEligibilityInTransaction(tx, { userId: input.userId, businessId: input.businessId, purpose, selection: input.selection, via: "dashboard", ipCountry: input.ipCountry, browserTimezone: input.browserTimezone, deviceHash: input.deviceHash, partnerMember: access.via === "partner", countrySighting });
@@ -390,8 +397,8 @@ export async function searchBusinessNumberInventory(context: DomainContext, inpu
 export async function reserveOnboardingNumberClaim(context: DomainContext, input: { userId: string; businessId: string; claimToken: string; claimTokenSecret: string; idempotencyKey: string; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }): Promise<string> {
   const offer = readNumberOffer(input.claimToken, input.claimTokenSecret);
   if (offer.purpose !== "onboarding" || offer.businessId !== input.businessId || offer.userId !== input.userId) throw numberClaimError(400, "number_offer_invalid", "Number claim token does not belong to this onboarding flow.");
-  const sighting = await sightDashboardNumberCountry(context, { ...input, trialCountries: trialCountries() });
-  assertNumberCountryAllowed(input.ipCountry, input.browserTimezone);
+  const { cloud, sighting } = await sightDashboardNumberCountry(context, { ...input, trialCountries: trialCountries() });
+  assertNumberCountryAllowed(input.ipCountry, input.browserTimezone, cloud);
   await reportingCountryMismatch(context, { ...input, operation: "claim" }, async () => assertClaimInSightedCountry(offer, sighting, input.browserTimezone));
   return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
@@ -426,8 +433,8 @@ export async function reserveOnboardingNumberClaim(context: DomainContext, input
 export async function reserveReplacementNumberClaim(context: DomainContext, input: { userId: string; businessId: string; claimToken: string; claimTokenSecret: string; idempotencyKey: string; phoneNumberId?: string | null | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }): Promise<string> {
   const offer = readNumberOffer(input.claimToken, input.claimTokenSecret);
   if (offer.purpose !== "replacement" || offer.businessId !== input.businessId || offer.userId !== input.userId) throw numberClaimError(400, "number_offer_invalid", "Number claim token does not belong to this replacement flow.");
-  const sighting = await sightDashboardNumberCountry(context, { ...input, trialCountries: trialCountries() });
-  assertNumberCountryAllowed(input.ipCountry, input.browserTimezone);
+  const { cloud, sighting } = await sightDashboardNumberCountry(context, { ...input, trialCountries: trialCountries() });
+  assertNumberCountryAllowed(input.ipCountry, input.browserTimezone, cloud);
   await reportingCountryMismatch(context, { ...input, operation: "claim" }, async () => assertClaimInSightedCountry(offer, sighting, input.browserTimezone));
   return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
@@ -644,10 +651,13 @@ export async function skipOnboardingNumber(context: DomainContext, input: { user
   const detected = input.browserTimezone ? browserNumberCountry(input.browserTimezone) : null;
   const countryUnknown = Boolean(input.browserTimezone) && detected === null;
   const countryCode = detected ?? picked;
-  assertNumberCountryAllowed(input.ipCountry, input.browserTimezone);
+  // A sanctioned network is refused on every deployment, before anything is
+  // read; a blocked time zone only on the cloud, once the business says where.
+  assertNumberCountryAllowed(input.ipCountry, null, false);
   const moved = await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
     const [business] = await tx.select({ stage: businesses.onboardingStage, partnerId: businesses.partnerId, deploymentMode: businesses.deploymentMode }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1);
+    assertNumberCountryAllowed(input.ipCountry, input.browserTimezone, business?.deploymentMode === "cloud");
     const stage = normalizeOnboardingStage(business?.stage, business);
     // From a later step, as from the dashboard, the skip only leaves the picker.
     if (business && !business.partnerId && isPastNumberStage(stage)) return false;

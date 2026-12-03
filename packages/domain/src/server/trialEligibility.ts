@@ -144,9 +144,14 @@ export function isBlockedBrowserTimezone(timezone: string | null | undefined): b
   return isBlockedCountry(countryCodeForTimezone(timezone));
 }
 
-/** Whether a dashboard request gets no number at all: from a sanctioned network, or a browser in a blocked country. */
-export function isRestrictedNumberRequest(input: { ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined }): boolean {
-  return isRestrictedNumberIpCountry(input.ipCountry) || isBlockedBrowserTimezone(input.browserTimezone);
+/**
+ * Whether a dashboard request gets no number at all: from a sanctioned
+ * network, on any deployment, or, for a business on the hosted cloud
+ * (`cloud`), from a browser in a blocked country. A self-hosted install buys
+ * numbers from its own carrier account, so the blocked list isn't its.
+ */
+export function isRestrictedNumberRequest(input: { ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; cloud: boolean }): boolean {
+  return isRestrictedNumberIpCountry(input.ipCountry) || (input.cloud && isBlockedBrowserTimezone(input.browserTimezone));
 }
 
 /** Why the request's country rules out a number or the host's free trial. */

@@ -397,7 +397,7 @@ describe("the number step", () => {
     const field = await screen.findByLabelText(settingsEn.phoneNumber.trialPhone.fields.mobileNumber);
     expect(screen.queryByRole("button", { name: en.activation.freeTrial.cta })).toBeNull();
     expect(screen.queryByText(settingsEn.phoneNumber.trialPhone.description)).toBeNull();
-    // The account's numbers are Canadian, so the form offers no other country.
+    // The workspace's numbers are Canadian, so the form offers no other country.
     expect(screen.getByRole("combobox", { name: settingsEn.phoneNumber.trialPhone.fields.country }).textContent).toContain("+1");
     await userEvent.type(field, "4165550123");
     await userEvent.click(screen.getByRole("button", { name: settingsEn.phoneNumber.trialPhone.sendCode }));

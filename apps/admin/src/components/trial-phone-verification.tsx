@@ -37,7 +37,7 @@ function errorCode(error: unknown): string | undefined {
  * number: the host's, which every trial needs a mobile for, or a partner's,
  * whose calls transfer only to the mobile of whoever claims it. It runs the
  * onboarding phone step's checks, from a trial country, without moving the
- * owner's onboarding. When the account's numbers are locked to one country,
+ * owner's onboarding. When the workspace's numbers are locked to one country,
  * the mobile has to be from it, so that's the only country offered.
  */
 export function TrialPhoneVerification({ businessId, onVerified }: { businessId: string; onVerified: (verified: { countryCode: string }) => Promise<unknown> }) {
