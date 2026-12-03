@@ -283,7 +283,7 @@ LobbyStack's limits:
 - Free answers real calls on a US or Canadian number for 14 days. To keep the number, choose Starter or Pro.
 - It books only into Google Calendar, Cal.com or Calendly. CRMs, field-service and dental software connect only through webhooks and the REST API.
 - The AI doesn't reply to texts. Your team replies from the dashboard.
-- Transfers go to one number per business, and a phone call ends at 30 minutes.
+- Transfers go to your transfer number, or to an employee the caller asks for by name, and a phone call ends at 30 minutes.
 - Booking confirmation and reminder texts reach US and Canadian numbers only.
 
 Pick another vendor in these cases:

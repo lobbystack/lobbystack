@@ -29,7 +29,7 @@ Goodcall never meters minutes, so its model can favor repeated long calls from t
 | Annual billing | Not offered | $24 or $80 a month |
 | Call duration | Minutes not metered | Counts against minute allowance |
 | Spam | Spam and wrong numbers don't count | Spam the receptionist hangs up on and calls under 10 seconds don't count |
-| Transfers | Up to three escalation contacts, with retries | Blind transfer to one number |
+| Transfers | Up to three escalation contacts, with retries | Blind transfer to your number, or to an employee by name |
 | History | 30 days on Starter, 90 on Growth, unlimited on Scale | Recordings and transcripts kept 90 days on paid plans, 30 on Free |
 | Deployment | Hosted | Managed cloud or self-hosted |
 
@@ -92,7 +92,7 @@ Goodcall's pricing depends on unique callers, so ask how it treats shared family
 
 Test the routing rules with calls that cross departments. Ask the agent for leasing, report an urgent repair, then change the subject during the same call. Check whether it preserves the caller's details when it transfers the conversation, and what happens when the first contact doesn't answer.
 
-Run the same calls through LobbyStack and compare the records your staff receives. LobbyStack hands the call to one transfer number without briefing the person who answers. If the transfer can't go through, the receptionist offers to take a message, and your team can get a "Live call transfer failed" alert. Review the transcript, summary, transfer outcome, and any booking or message.
+Run the same calls through LobbyStack and compare the records your staff receives. LobbyStack hands the call to your transfer number, or to an employee the caller asks for by name, without briefing the person who answers. If the transfer can't go through, the receptionist offers to take a message, and your team can get a "Live call transfer failed" alert. Review the transcript, summary, transfer outcome, and any booking or message.
 
 ## Choose Goodcall when
 

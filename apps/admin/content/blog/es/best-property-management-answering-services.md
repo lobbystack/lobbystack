@@ -134,9 +134,9 @@ El plan de $49 de Rosie cubre 250 minutos, sin transferencias, y solo agenda con
 
 El plan Starter de LobbyStack cuesta $30 al mes por 150 minutos, luego $0.20 por minuto. Pro cuesta $100 por 500 minutos, luego $0.18. Con facturación anual cuestan $24 y $80 al mes, y ningún plan tiene tarifa de configuración. LobbyStack mide el uso en segundos, y no cobra el spam ni las llamadas de menos de 10 segundos. Starter contesta 10 llamadas a la vez y Pro no tiene límite, algo útil cuando una falla en todo un edificio hace que muchos inquilinos llamen al mismo tiempo.
 
-La recepcionista habla más de 70 idiomas con OpenAI GPT-Live, entre ellos español y serbio. Usted escribe su lista de emergencias en lenguaje sencillo, y ella transfiere las llamadas que coinciden a un número. Si la transferencia no se completa, se lo dice a quien llama, ofrece tomar un mensaje, y su equipo puede recibir una alerta "Live call transfer failed". Agenda visitas en Google Calendar, Cal.com o Calendly y, si la persona acepta, envía por SMS una confirmación y un recordatorio 24 horas antes a números de Estados Unidos y Canadá. Cada llamada deja un resumen, una transcripción y una grabación en el panel, y cada mensaje genera una alerta por correo electrónico.
+La recepcionista habla más de 70 idiomas con OpenAI GPT-Live, entre ellos español y serbio. Usted escribe su lista de emergencias en lenguaje sencillo, y ella transfiere las llamadas que coinciden a su número de transferencia. Si la transferencia no se completa, se lo dice a quien llama, ofrece tomar un mensaje, y su equipo puede recibir una alerta "Live call transfer failed". Agenda visitas en Google Calendar, Cal.com o Calendly y, si la persona acepta, envía por SMS una confirmación y un recordatorio 24 horas antes a números de Estados Unidos y Canadá. Cada llamada deja un resumen, una transcripción y una grabación en el panel, y cada mensaje genera una alerta por correo electrónico.
 
-LobbyStack no se sincroniza con AppFolio, Buildium, Yardi ni Rent Manager, así que no crea órdenes de trabajo ahí. Los webhooks firmados para 6 eventos y una API REST pueden enviar los datos de la llamada a otras herramientas si alguien de su equipo lo configura. Las transferencias van a un solo número y sin aviso previo a quien recibe, así que no hay rotación de guardias, y un propietario no puede llegar en vivo a otra persona distinta de la que recibe las emergencias. No hay agentes humanos detrás, y la IA no responde mensajes de texto. El plan gratuito incluye 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. Vea cómo clasifica las llamadas de inquilinos en la [página para administración de propiedades](/es/solutions/property-management-answering-service/).
+LobbyStack no se sincroniza con AppFolio, Buildium, Yardi ni Rent Manager, así que no crea órdenes de trabajo ahí. Los webhooks firmados para 6 eventos y una API REST pueden enviar los datos de la llamada a otras herramientas si alguien de su equipo lo configura. Las llamadas urgentes van a su número de transferencia sin aviso previo a quien recibe, así que no hay rotación de guardias. Un propietario llega en vivo a otra persona solo si pide a ese empleado por su nombre. No hay agentes humanos detrás, y la IA no responde mensajes de texto. El plan gratuito incluye 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. Vea cómo clasifica las llamadas de inquilinos en la [página para administración de propiedades](/es/solutions/property-management-answering-service/).
 
 ## ¿Cuánto cuesta un call center para administración de propiedades?
 
@@ -194,13 +194,13 @@ Los olores a gas, los incendios y las alarmas de monóxido de carbono van primer
 | Rent Manager Call Center | Los agentes atienden emergencias y despacho | No descrito | No indicados |
 | Goodcall | Transfiere a un contacto de escalamiento, con uno de respaldo | No descrito | No publicados |
 | Rosie | Avisos; transferencias desde $149, en cascada con $299 | La cascada prueba varios números | Inglés, español |
-| LobbyStack (nuestro) | Su lista en lenguaje sencillo; transferencia a un número; mensaje y alerta si falla | Un número de transferencia que cambia en la configuración | Habla más de 70 idiomas |
+| LobbyStack (nuestro) | Su lista en lenguaje sencillo; transferencia a su número de transferencia; mensaje y alerta si falla | Sin calendario; usted cambia el número de transferencia en la configuración | Habla más de 70 idiomas |
 
 ## ¿Deben ir a lugares distintos las llamadas de inquilinos, propietarios y prospectos?
 
 Sí, porque necesitan personas distintas y tiempos distintos. Un inquilino con agua cayendo del techo necesita al técnico de guardia ya. Un propietario que pregunta por su estado de cuenta puede esperar al administrador hasta la mañana. Un prospecto que pregunta si aceptan mascotas quiere una cita de visita antes de llamar al siguiente anuncio.
 
-PATLive dice que dirige las llamadas por tipo de persona, así que los propietarios le llegan a usted y los inquilinos a la línea de mantenimiento. Smith.ai registra a los inquilinos actuales en su ficha y crea un registro para los prospectos nuevos. MAP, Ambs y SAS describen llamadas de inquilinos y prospectos, pero no explican cómo atienden a los propietarios, así que pregunte. Con LobbyStack, usted escribe una regla para cada tipo de persona, como tomar un mensaje de los propietarios y agendar visitas para los prospectos. Todas las transferencias en vivo van al mismo número.
+PATLive dice que dirige las llamadas por tipo de persona, así que los propietarios le llegan a usted y los inquilinos a la línea de mantenimiento. Smith.ai registra a los inquilinos actuales en su ficha y crea un registro para los prospectos nuevos. MAP, Ambs y SAS describen llamadas de inquilinos y prospectos, pero no explican cómo atienden a los propietarios, así que pregunte. Con LobbyStack, usted escribe una regla para cada tipo de persona, como tomar un mensaje de los propietarios y agendar visitas para los prospectos. Las transferencias en vivo van a su número de transferencia, salvo que quien llama pida a un empleado por su nombre.
 
 ## ¿Qué servicios se sincronizan con AppFolio, Buildium, Yardi y Rent Manager?
 
@@ -264,7 +264,7 @@ Sí. MAP, Ambs, Smith.ai y Rosie ofrecen inglés y español, y PATLive ofrece es
 
 ### ¿Qué pasa si el técnico de guardia no contesta?
 
-MAP sigue escalando hasta recibir confirmación. Goodcall puede probar un contacto de respaldo, y el plan de $299 de Rosie prueba varios números. LobbyStack transfiere a un solo número; si la transferencia falla, se lo dice a quien llama, ofrece tomar un mensaje y puede enviar una alerta "Live call transfer failed". Pregunte a los demás durante la prueba.
+MAP sigue escalando hasta recibir confirmación. Goodcall puede probar un contacto de respaldo, y el plan de $299 de Rosie prueba varios números. LobbyStack transfiere las urgencias a su número de transferencia; si la transferencia falla, se lo dice a quien llama, ofrece tomar un mensaje y puede enviar una alerta "Live call transfer failed". Pregunte a los demás durante la prueba.
 
 ## Cómo revisamos estos servicios
 

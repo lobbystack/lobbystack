@@ -66,7 +66,7 @@ LobbyStack je jedna od alternativa za Rosie AI. Tabela poredi limite koji menjaj
 | Jedinica naplate | Svaki poziv se zaokružuje naviše na sledećih 60 sekundi | Po sekundi, bez zaokruživanja naviše |
 | Besplatna opcija | Besplatan probni period od 7 dana; uslovi traže način plaćanja na nalogu | Besplatan paket: 30 minuta razgovora mesečno, bez kartice, broj iz SAD ili Kanade besplatno 14 dana |
 | Kalendari | Google Calendar, Calendly, Acuity, Appointlet (od paketa Scale) | Google Calendar, Cal.com, Calendly (za Calendly treba plaćeni Calendly paket) |
-| Preusmeravanje | Uživo i uz najavu (Scale), kaskadno (Growth) | Preusmeravanje bez najave na jedan broj (Starter i Pro) |
+| Preusmeravanje | Uživo i uz najavu (Scale), kaskadno (Growth) | Preusmeravanje bez najave na Vaš broj ili na zaposlenog po imenu (Starter i Pro) |
 | SMS pozivaocima | Linkovi za zakazivanje na svakom paketu; SMS tokom poziva od paketa Scale | Potvrda termina i podsetnik 24 sata ranije kada se pozivalac složi, na američke i kanadske brojeve; AI ne odgovara na SMS poruke |
 | Jezici pozivalaca | Engleski i španski na svakom pozivu | Govori više od 70 jezika, uključujući španski |
 | Chat na sajtu | Besplatan na svakom paketu | Ne nudi ga; samo telefonski pozivi |
@@ -125,14 +125,14 @@ Pre izbora proverite kako svaki proizvod rešava trajanje usluge, rasporede friz
 
 Rosie daje više minuta po dolaru kada imate mnogo poziva. Paket Scale sa 1,000 minuta za $149 košta manje od LobbyStack Pro od oko 773 do 1,000 minuta, a Growth sa 2,000 minuta za $299 košta manje od oko 1,606 do 2,000 minuta. Rosie nudi i:
 
-- Preusmeravanje uz najavu, koje prvo obavesti Vaš tim, i kaskadno preusmeravanje, koje redom pokušava nekoliko brojeva. LobbyStack preusmerava bez najave, na jedan broj.
+- Preusmeravanje uz najavu, koje prvo obavesti Vaš tim, i kaskadno preusmeravanje, koje redom pokušava nekoliko brojeva. LobbyStack preusmerava bez najave, na Vaš broj ili na zaposlenog koga pozivalac imenuje.
 - Četiri kalendara na paketu Scale: Google Calendar, Calendly, Acuity i Appointlet. LobbyStack se povezuje sa Google Calendar-om, Cal.com-om i Calendly-jem, ali ne i sa Acuity ili Appointlet.
 - Besplatan chat na sajtu na svakom paketu.
 - Nativne iOS i Android aplikacije i izbor od 10+ glasova.
 - Automatsku obuku iz Vašeg Google Business Profile naloga i sajta.
 - E-poruke sa upozorenjem pre nego što dostignete limit minuta.
 
-LobbyStack ima četiri nedostatka zbog kojih Vam možda ne odgovara. Ne nudi chat na sajtu. Njegov AI ne odgovara na SMS poruke, pa Vaš tim na njih odgovara ručno iz kontrolne table. Preusmerava na jedan broj i ne povezuje se ni sa jednim kalendarom osim Google Calendar-a, Cal.com-a i Calendly-ja. Rosie uključuje chat na sajtu na svakom paketu, a više vrsta preusmeravanja i kalendara na paketima Scale i Growth.
+LobbyStack ima četiri nedostatka zbog kojih Vam možda ne odgovara. Ne nudi chat na sajtu. Njegov AI ne odgovara na SMS poruke, pa Vaš tim na njih odgovara ručno iz kontrolne table. Preusmerava samo na Vaš broj ili na zaposlenog koga pozivalac imenuje, i ne povezuje se ni sa jednim kalendarom osim Google Calendar-a, Cal.com-a i Calendly-ja. Rosie uključuje chat na sajtu na svakom paketu, a više vrsta preusmeravanja i kalendara na paketima Scale i Growth.
 
 ## Na kojim jezicima odgovaraju Rosie i LobbyStack?
 

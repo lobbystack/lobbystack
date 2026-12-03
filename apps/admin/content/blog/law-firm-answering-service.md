@@ -125,9 +125,9 @@ Upfirst bills per call: $24.95 a month for 30 calls, $59.95 for 90, $159.95 for 
 
 LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute. Pro costs $100 for 500 minutes, then $0.18. Billed annually, they cost $24 and $80 a month, and no plan has a setup fee. LobbyStack counts usage in seconds and doesn't bill spam or calls under 10 seconds.
 
-It answers every call or only overflow and after-hours calls, on a number in the US, Canada, the UK, Australia or New Zealand, or on your existing number through call forwarding. It asks the intake questions you write, takes messages and books consultations into Google Calendar, Cal.com or Calendly. When the caller agrees, it texts a confirmation and a 24-hour reminder to US and Canadian numbers. It transfers urgent calls, such as an arrest or a hearing tomorrow, to one number. The receptionist speaks 70+ languages on OpenAI GPT-Live, Spanish included. The dashboard keeps a summary, transcript and recording of every call, and you get an email alert when it takes a message.
+It answers every call or only overflow and after-hours calls, on a number in the US, Canada, the UK, Australia or New Zealand, or on your existing number through call forwarding. It asks the intake questions you write, takes messages and books consultations into Google Calendar, Cal.com or Calendly. When the caller agrees, it texts a confirmation and a 24-hour reminder to US and Canadian numbers. It transfers urgent calls, such as an arrest or a hearing tomorrow, to your transfer number. The receptionist speaks 70+ languages on OpenAI GPT-Live, Spanish included. The dashboard keeps a summary, transcript and recording of every call, and you get an email alert when it takes a message.
 
-These limits matter for a law firm. It has no Clio, MyCase or Lawmatics integration, and it connects to other tools through signed webhooks for 6 events and a REST API. It doesn't run conflict checks, score intake or give legal advice. Transfers are blind and go to one number, with no briefing for the attorney. If a transfer can't go through, it tells the caller, offers to take a message, and your team can get a "Live call transfer failed" alert. No human receptionist backs it up, and the AI doesn't reply to texts. Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. After 14 days, answering your firm's line takes Starter or Pro.
+These limits matter for a law firm. It has no Clio, MyCase or Lawmatics integration, and it connects to other tools through signed webhooks for 6 events and a REST API. It doesn't run conflict checks, score intake or give legal advice. Transfers are blind and go to your transfer number, or to an attorney the caller asks for by name, with no briefing. If a transfer can't go through, it tells the caller, offers to take a message, and your team can get a "Live call transfer failed" alert. No human receptionist backs it up, and the AI doesn't reply to texts. Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. After 14 days, answering your firm's line takes Starter or Pro.
 
 ## How much does a law firm answering service cost?
 
@@ -229,7 +229,7 @@ Smith.ai's live receptionists can, for $0.50 a call; its pricing page says they 
 
 ### Can an AI receptionist give legal advice?
 
-It shouldn't, and your instructions should say so. Have the receptionist tell callers it can't give legal advice and that an attorney will follow up, then take a message or book a consultation. LobbyStack gives no legal advice. It takes intake details and messages, books consultations and transfers urgent calls to one number.
+It shouldn't, and your instructions should say so. Have the receptionist tell callers it can't give legal advice and that an attorney will follow up, then take a message or book a consultation. LobbyStack gives no legal advice. It takes intake details and messages, books consultations and transfers urgent calls to your transfer number.
 
 ### Is there a free legal answering service?
 

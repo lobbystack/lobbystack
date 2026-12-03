@@ -25,7 +25,7 @@ Upfirst cobra por llamada atendida, mientras que LobbyStack cobra por minuto de 
 | Plan de entrada | $24.95 por 30 llamadas | Gratis para 30 minutos de voz al mes |
 | Uso de pago | Asignaciones de llamadas y excedentes por llamada | Asignaciones de minutos y excedentes por minuto |
 | Reservas | Agenda directa en el calendario | Reservas, cambios y reglas del negocio |
-| Transferencias | Transferencias asistidas y en cascada | Transferencia ciega a un solo número |
+| Transferencias | Transferencias asistidas y en cascada | Transferencia ciega a su número, o a un empleado por su nombre |
 | Idiomas | Más de 35 anunciados | Habla más de 70 idiomas |
 | Despliegue | Servicio alojado | Nube gestionada o autoalojado |
 | Código fuente | Las páginas públicas no anuncian acceso al código | Repositorio público con licencia MIT |

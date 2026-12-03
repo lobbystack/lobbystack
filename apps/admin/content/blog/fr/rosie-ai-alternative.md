@@ -66,7 +66,7 @@ LobbyStack est une des alternatives à Rosie AI. Le tableau aligne les limites q
 | Unité de facturation | Chaque appel arrondi aux 60 secondes supérieures | À la seconde, sans arrondi |
 | Option gratuite | Essai gratuit de 7 jours ; les conditions exigent un moyen de paiement enregistré | Forfait gratuit : 30 minutes vocales par mois, sans carte, numéro américain ou canadien gratuit pendant 14 jours |
 | Calendriers | Google Calendar, Calendly, Acuity, Appointlet (Scale et plus) | Google Calendar, Cal.com, Calendly (Calendly exige un forfait Calendly payant) |
-| Transferts | En direct et assistés (Scale), en cascade (Growth) | Transfert à l'aveugle vers un numéro (Starter et Pro) |
+| Transferts | En direct et assistés (Scale), en cascade (Growth) | Transfert à l'aveugle vers votre numéro, ou vers un employé demandé par son nom (Starter et Pro) |
 | SMS aux appelants | Liens de réservation sur chaque forfait ; SMS pendant l'appel à partir de Scale | Confirmation de rendez-vous et rappel 24 heures avant, si l'appelant accepte, vers les numéros américains et canadiens ; l'IA ne répond pas aux SMS |
 | Langues des appelants | Anglais et espagnol à chaque appel | Parle plus de 70 langues, dont l'espagnol |
 | Chat sur votre site | Gratuit sur chaque forfait | Non proposé ; appels téléphoniques seulement |
@@ -125,14 +125,14 @@ Avant de choisir, testez comment chaque produit gère la durée des prestations,
 
 Rosie vous donne plus de minutes par dollar à gros volume. Les 1 000 minutes de Scale à 149 $ coûtent moins cher que LobbyStack Pro d'environ 773 à 1 000 minutes, et les 2 000 minutes de Growth à 299 $ coûtent moins cher d'environ 1 606 à 2 000 minutes. Rosie propose aussi :
 
-- Des transferts assistés qui préviennent d'abord votre équipe, et des transferts en cascade qui essaient plusieurs numéros. LobbyStack fait un transfert à l'aveugle vers un seul numéro.
+- Des transferts assistés qui préviennent d'abord votre équipe, et des transferts en cascade qui essaient plusieurs numéros. LobbyStack fait un transfert à l'aveugle vers votre numéro, ou vers un employé que l'appelant nomme.
 - Quatre calendriers sur Scale : Google Calendar, Calendly, Acuity et Appointlet. LobbyStack se connecte à Google Calendar, Cal.com et Calendly, mais pas à Acuity ni à Appointlet.
 - Le chat gratuit sur votre site, sur chaque forfait.
 - Des applis natives iOS et Android et le choix entre plus de 10 voix.
 - Une formation automatique à partir de votre fiche Google Business Profile et de votre site.
 - Des e-mails d'avertissement avant que vous atteigniez votre limite de minutes.
 
-Quatre lacunes pourraient vous faire écarter LobbyStack. Il ne propose pas de chat sur votre site. Son IA ne répond pas aux SMS, donc votre équipe y répond à la main depuis le tableau de bord. Il transfère vers un seul numéro et ne se connecte ni à Acuity ni à Appointlet. Rosie inclut le chat sur votre site dans chaque forfait, et ajoute d'autres types de transfert et de calendriers sur Scale et Growth.
+Quatre lacunes pourraient vous faire écarter LobbyStack. Il ne propose pas de chat sur votre site. Son IA ne répond pas aux SMS, donc votre équipe y répond à la main depuis le tableau de bord. Il ne transfère que vers votre numéro ou vers un employé que l'appelant nomme, et ne se connecte ni à Acuity ni à Appointlet. Rosie inclut le chat sur votre site dans chaque forfait, et ajoute d'autres types de transfert et de calendriers sur Scale et Growth.
 
 ## Dans quelles langues Rosie et LobbyStack répondent-ils ?
 

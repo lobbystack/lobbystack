@@ -90,7 +90,7 @@ Posh naplaćuje po kalendarskom mesecu, a ne na svakih 28 dana, nema dugoročni 
 
 ## Koje AI usluge postoje za izvođače radova?
 
-Jobber i Housecall Pro prodaju AI recepcionere unutar svog softvera. Sameday AI među svojim vezama navodi ServiceTitan, JobNimbus i AccuLynx. OnCrew je napravljen za zanatlije i naplaćuje po pozivu. Smith.ai iza svog AI-a drži recepcionere uživo. LobbyStack zakazuje u Google Calendar, Cal.com ili Calendly i preusmerava hitne pozive na jedan broj. Izaberite AI uslugu koja zakazuje tamo gde Vaši poslovi već žive.
+Jobber i Housecall Pro prodaju AI recepcionere unutar svog softvera. Sameday AI među svojim vezama navodi ServiceTitan, JobNimbus i AccuLynx. OnCrew je napravljen za zanatlije i naplaćuje po pozivu. Smith.ai iza svog AI-a drži recepcionere uživo. LobbyStack zakazuje u Google Calendar, Cal.com ili Calendly i preusmerava hitne pozive na Vaš broj za preusmeravanje. Izaberite AI uslugu koja zakazuje tamo gde Vaši poslovi već žive.
 
 ### Jobber Receptionist: najbolji za firme u Jobber-u
 
@@ -124,7 +124,7 @@ LobbyStack Starter košta $30 mesečno za 150 minuta, zatim $0.20 po minutu. Pro
 
 Dobijate broj u SAD, Kanadi, Ujedinjenom Kraljevstvu, Australiji ili na Novom Zelandu i na njega možete da preusmerite svoj postojeći poslovni broj. Odgovara na sve pozive ili samo na pozive kada je linija zauzeta ili van radnog vremena. Izlaske za predračun zakazuje u Google Calendar, Cal.com ili Calendly i, kada pozivalac pristane, šalje SMS potvrdu i podsetnik 24 sata unapred na američke i kanadske brojeve. Rezime, transkript i snimak svakog poziva stižu u kontrolnu tablu, a imejl dobijate kada primi poruku, uz opcione SMS obaveštenja. LobbyStack govori više od 70 jezika na OpenAI GPT-Live modelu, uključujući španski i srpski. Kod je otvoren pod MIT licencom i možete sami da ga hostujete.
 
-Nema integraciju sa Jobber, Housecall Pro, ServiceTitan, JobNimbus ni sa bilo kojim CRM-om, a od kalendara radi samo sa Google Calendar-om, Cal.com-om i Calendly-jem. Potpisani webhook-ovi za 6 događaja i REST API mogu da šalju podatke o pozivima drugim alatima, ali tu vezu pravite Vi. Preusmerenja su direktna, bez najave pozivaoca, i idu na jedan broj. Ako preusmeravanje ne uspe, kaže to pozivaocu, nudi da primi poruku, a Vaš tim može da dobije obaveštenje o neuspelom preusmeravanju. Iza njega ne stoje ljudski agenti, a AI ne odgovara na SMS poruke. Besplatan paket Vam daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Tokom probnog perioda preusmeravanja idu samo na mobilni broj koji ste potvrdili. Kako radi sa pozivima posle oluje, pogledajte na stranici [usluga odgovaranja na pozive za krovopokrivače](/sr/solutions/roofing-answering-service/).
+Nema integraciju sa Jobber, Housecall Pro, ServiceTitan, JobNimbus ni sa bilo kojim CRM-om, a od kalendara radi samo sa Google Calendar-om, Cal.com-om i Calendly-jem. Potpisani webhook-ovi za 6 događaja i REST API mogu da šalju podatke o pozivima drugim alatima, ali tu vezu pravite Vi. Preusmerenja su direktna, bez najave pozivaoca, i idu na Vaš broj za preusmeravanje ili na zaposlenog koga pozivalac traži po imenu. Ako preusmeravanje ne uspe, kaže to pozivaocu, nudi da primi poruku, a Vaš tim može da dobije obaveštenje o neuspelom preusmeravanju. Iza njega ne stoje ljudski agenti, a AI ne odgovara na SMS poruke. Besplatan paket Vam daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Tokom probnog perioda preusmeravanja idu samo na mobilni broj koji ste potvrdili. Kako radi sa pozivima posle oluje, pogledajte na stranici [usluga odgovaranja na pozive za krovopokrivače](/sr/solutions/roofing-answering-service/).
 
 ## Koliko košta usluga odgovaranja na pozive za izvođače radova?
 
@@ -189,7 +189,7 @@ Sve usluge na ovom spisku odgovaraju noću i vikendom, a nijedna od onih koje ob
 | Housecall Pro CSR AI | Na broj koji izaberete ili Housecall Pro Assist agentu | 24/7 |
 | Sameday AI | Red "Emergency line" zvoni svim članovima tima | Redovi za noć, vikend i van radnog vremena |
 | OnCrew | SMS i imejl dežurnom timu; preusmeravanje koje najavljuje pozivaoca | 24/7 |
-| LobbyStack (naš) | Vaša pravila određuju šta je hitno; direktno preusmeravanje na jedan broj; poruka i obaveštenje ako ne uspe | Odgovara na sve što Vaš operater preusmeri |
+| LobbyStack (naš) | Vaša pravila određuju šta je hitno; direktno preusmeravanje na Vaš broj za preusmeravanje; poruka i obaveštenje ako ne uspe | Odgovara na sve što Vaš operater preusmeri |
 
 ### Šta oluja menja kod svake vrste usluge
 

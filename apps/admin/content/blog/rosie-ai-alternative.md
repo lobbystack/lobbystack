@@ -66,7 +66,7 @@ LobbyStack is one Rosie AI alternative. The table lines up the limits that chang
 | Billing increment | Each call rounded up to the next 60 seconds | Counted in seconds, with no rounding up |
 | Free option | 7-day free trial; the terms require a payment method on file | Free plan: 30 voice minutes a month, no card, US or Canadian number free for 14 days |
 | Calendars | Google Calendar, Calendly, Acuity, Appointlet (Scale and up) | Google Calendar, Cal.com, Calendly (Calendly needs a paid Calendly plan) |
-| Transfers | Live and warm (Scale), waterfall (Growth) | Blind transfer to one number (Starter and Pro) |
+| Transfers | Live and warm (Scale), waterfall (Growth) | Blind transfer to your number, or to an employee by name (Starter and Pro) |
 | Texts to callers | Booking links on every plan; texts during the call on Scale and up | Booking confirmation and 24-hour reminder when the caller agrees, to US and Canadian numbers; the AI doesn't reply to texts |
 | Caller languages | English and Spanish on every call | Speaks 70+ languages, including Spanish |
 | Website chat | Free on every plan | Not offered; phone calls only |
@@ -125,14 +125,14 @@ Before you pick, test how each product handles service length, stylist schedules
 
 Rosie gives you more minutes per dollar at high volume. Scale's 1,000 minutes for $149 cost less than LobbyStack Pro from about 773 to 1,000 minutes, and Growth's 2,000 minutes for $299 cost less from about 1,606 to 2,000 minutes. Rosie also offers:
 
-- Warm transfers that brief your team first, and waterfall transfers that try several numbers. LobbyStack sends a blind transfer to one number.
+- Warm transfers that brief your team first, and waterfall transfers that try several numbers. LobbyStack sends a blind transfer to your number, or to an employee the caller names.
 - Four calendars on Scale: Google Calendar, Calendly, Acuity and Appointlet. LobbyStack connects to Google Calendar, Cal.com and Calendly, but not Acuity or Appointlet.
 - Free website chat on every plan.
 - Native iOS and Android apps and a choice of 10+ voices.
 - Automatic training from your Google Business Profile and website.
 - Warning emails before you reach your minute limit.
 
-LobbyStack has four gaps that might rule it out. It offers no website chat. Its AI doesn't reply to texts, so your team answers them by hand from the dashboard. It transfers to one number, and it connects to no calendar except Google Calendar, Cal.com and Calendly. Rosie includes website chat on every plan, and more transfer types and calendars on Scale and Growth.
+LobbyStack has four gaps that might rule it out. It offers no website chat. Its AI doesn't reply to texts, so your team answers them by hand from the dashboard. Its transfers go only to your number or to an employee the caller names, and it connects to no calendar except Google Calendar, Cal.com and Calendly. Rosie includes website chat on every plan, and more transfer types and calendars on Scale and Growth.
 
 ## Which languages do Rosie and LobbyStack answer in?
 

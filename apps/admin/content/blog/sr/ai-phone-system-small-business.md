@@ -112,7 +112,7 @@ LobbyStack naplaćuje $0.20 po dodatnom minutu, u donjem delu raspona francuskih
 - Naplata u američkim dolarima: iznos u evrima zavisi od kursa i Vaše banke.
 - Potvrde i podsetnici za termine stižu SMS-om samo na brojeve iz SAD i Kanade. Obaveštenja timu imejlom rade u svakoj zemlji.
 - Samo Google kalendar, Cal.com i Calendly, bez direktne integracije sa CRM-om ili poslovnim softverom: druge alate povezujete preko potpisanih webhookova ili REST API-ja.
-- Prebacivanje ide na jedan broj, bez predstavljanja pozivaoca osobi koja se javi.
+- Prebacivanje ide na Vaš broj za preusmeravanje, ili na telefon zaposlenog kada ga pozivalac traži po imenu, bez predstavljanja pozivaoca osobi koja se javi.
 
 Izaberite francuskog dobavljača ako želite francuski broj, SMS poruke na mobilne telefone klijenata ili račun u evrima. Konten ima najjeftiniji minut među početnim paketima, ali ne zakazuje termine, Callsens prima pet poziva odjednom već na početnom paketu, a Elio poklanja podešavanje. LobbyStack više odgovara ako Vaši pozivaoci govore mnogo jezika, ako Vaš tim želi sam da hostuje kod ili ako poslujete i u SAD, Kanadi, Velikoj Britaniji, Australiji ili na Novom Zelandu.
 
@@ -141,7 +141,7 @@ Eksterni call centar stavlja čoveka na vezu i naplaćuje po pozivu; AI telefons
 
 ### Može li da prebaci poziv čoveku?
 
-Da, svih pet dobavljača iz ovog vodiča opisuje prebacivanje na Vaš tim. Vi odlučujete kada: hitni pozivi, zahtev pozivaoca ili određeni sati. Kod LobbyStacka prebacivanje ide na jedan broj. Ako ne uspe, recepcioner to kaže pozivaocu, nudi da primi poruku, a Vaš tim može da dobije obaveštenje.
+Da, svih pet dobavljača iz ovog vodiča opisuje prebacivanje na Vaš tim. Vi odlučujete kada: hitni pozivi, zahtev pozivaoca ili određeni sati. Kod LobbyStacka prebacivanje ide na Vaš broj za preusmeravanje, ili na telefon zaposlenog kada ga pozivalac traži po imenu. Ako ne uspe, recepcioner to kaže pozivaocu, nudi da primi poruku, a Vaš tim može da dobije obaveštenje.
 
 ### Da li moram da promenim operatera?
 

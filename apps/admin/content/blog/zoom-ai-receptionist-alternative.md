@@ -27,7 +27,7 @@ LobbyStack includes booking, call transfers, SMS alerts, transcripts, summaries,
 | Extra minutes | Price not published | $0.20 on Starter, $0.18 on Pro |
 | Existing phone system | Works with any phone system, no Zoom Phone required | Forward calls from your current number |
 | Booking | Zoom Scheduler, Google, Microsoft, and Calendly | Booking into Google Calendar, Cal.com, or Calendly with business rules |
-| Transfers | Warm transfer and transfer by name | Blind transfer to one number |
+| Transfers | Warm transfer and transfer by name | Blind transfer to your number, or to an employee by name |
 | Languages | 23 in Zoom's pricing table | Speaks 70+ languages |
 | Source code | Not advertised | Public MIT-licensed repository |
 | Deployment | Zoom-managed service | Managed cloud or self-hosted |
@@ -74,7 +74,7 @@ An accounting firm has four offices and an existing phone provider. It wants one
 
 Zoom may fit if it connects to the existing phone system without changing extensions and if the firm's Microsoft or Google calendar configuration matches the advertised booking flow. The IT team should test transfers by name, office hours, permissions, and reporting across locations.
 
-LobbyStack transfers calls to one number per business and does not route callers across several offices. It may fit if each office runs its own receptionist, or if the firm needs a deployment inside controlled infrastructure. The team should test calendar access, failover, and the work required to operate the stack.
+LobbyStack transfers calls to the business's transfer number, or to an employee the caller asks for by name, and does not route callers across several offices. It may fit if each office runs its own receptionist, or if the firm needs a deployment inside controlled infrastructure. The team should test calendar access, failover, and the work required to operate the stack.
 
 Both products should face the same calls before the firm forwards a public number.
 
@@ -84,7 +84,7 @@ Confirm whether the standalone price applies to your region, contract term, and 
 
 Then test a transfer between the AI receptionist and an existing Zoom queue. Have one caller request a named employee and another call after hours with an urgent issue. Check the caller ID, context, and fallback when nobody answers.
 
-Run those calls through LobbyStack with your chosen phone provider. LobbyStack hands the call to one transfer number without briefing the person who answers. If the transfer can't go through, the receptionist offers to take a message, and your team can get a "Live call transfer failed" alert. A clean Zoom handoff may outweigh source access for a company that already runs its phones there. A team with provider contracts or infrastructure rules should calculate the work of fitting Zoom into those constraints.
+Run those calls through LobbyStack with your chosen phone provider. LobbyStack hands the call to your transfer number, or to an employee the caller asks for by name, without briefing the person who answers. If the transfer can't go through, the receptionist offers to take a message, and your team can get a "Live call transfer failed" alert. A clean Zoom handoff may outweigh source access for a company that already runs its phones there. A team with provider contracts or infrastructure rules should calculate the work of fitting Zoom into those constraints.
 
 ## Choose Zoom when
 

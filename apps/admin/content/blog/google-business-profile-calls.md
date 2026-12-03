@@ -129,7 +129,7 @@ With LobbyStack as the example:
 
 - You get a LobbyStack number (available in the US, Canada, the UK, Australia and New Zealand) and forward your business number to it. It can answer every call or only overflow or after-hours calls.
 - It books into Google Calendar, Cal.com or Calendly. With the caller's consent, it texts a confirmation and a reminder 24 hours before the appointment to US and Canadian numbers.
-- It transfers urgent calls to one number per business. Transfers are blind, so it doesn't brief the person who picks up. If a transfer can't go through, it tells the caller, offers to take a message, and your team can get a "Live call transfer failed" alert.
+- It transfers urgent calls to your transfer number, and callers who ask for an employee by name to that employee's phone. Transfers are blind, so it doesn't brief the person who picks up. If a transfer can't go through, it tells the caller, offers to take a message, and your team can get a "Live call transfer failed" alert.
 - Each call gets a summary, transcript and recording. You get an email alert when it takes a message, and text alerts are optional.
 - The receptionist speaks 70+ languages, including Spanish.
 - LobbyStack doesn't bill spam calls or calls under 10 seconds.
@@ -170,7 +170,7 @@ Yes. Google shows Performance data only for verified Business Profiles, and you 
 
 ### Can an AI receptionist answer calls from my Google Business Profile?
 
-Yes. Keep your number on the profile and forward it to the AI receptionist for missed calls, after-hours calls or every call. LobbyStack answers forwarded calls, books into Google Calendar, Cal.com or Calendly, transfers urgent calls to one number, and saves a summary, transcript and recording of each call. Paid plans start at $30 a month, or $24 billed annually.
+Yes. Keep your number on the profile and forward it to the AI receptionist for missed calls, after-hours calls or every call. LobbyStack answers forwarded calls, books into Google Calendar, Cal.com or Calendly, transfers urgent calls to your transfer number, and saves a summary, transcript and recording of each call. Paid plans start at $30 a month, or $24 billed annually.
 
 ## Answer the calls your profile already sends you
 

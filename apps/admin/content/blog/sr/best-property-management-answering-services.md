@@ -134,9 +134,9 @@ Rosie paket od $49 pokriva 250 minuta, bez preusmeravanja poziva, i zakazuje sam
 
 LobbyStack Starter paket košta $30 mesečno za 150 minuta, zatim $0.20 po minutu. Pro košta $100 za 500 minuta, zatim $0.18. Uz godišnju naplatu koštaju $24 i $80 mesečno, i nijedan paket nema naknadu za aktivaciju. LobbyStack meri potrošnju u sekundama, a neželjeni pozivi i pozivi kraći od 10 sekundi se ne naplaćuju. Starter prima 10 poziva istovremeno, a Pro nema ograničenje, što je važno kada kvar u celoj zgradi natera mnogo stanara da zovu u isto vreme.
 
-LobbyStack govori više od 70 jezika na OpenAI GPT-Live modelu, uključujući španski i srpski. Recepcioner odgovara na jeziku pozivaoca. Listu hitnih slučajeva pišete običnim jezikom, a on poklapajuće pozive preusmerava na jedan broj. Ako preusmeravanje ne uspe, kaže to pozivaocu, ponudi da primi poruku, a Vaš tim može da dobije upozorenje „Live call transfer failed“. Razgledanja zakazuje u Google Calendar, Cal.com ili Calendly i, uz pristanak pozivaoca, šalje SMS potvrdu i podsetnik 24 sata ranije na brojeve u SAD i Kanadi. Za svaki poziv ostaju rezime, transkript i snimak u kontrolnoj tabli, a svaka poruka šalje upozorenje mejlom.
+LobbyStack govori više od 70 jezika na OpenAI GPT-Live modelu, uključujući španski i srpski. Recepcioner odgovara na jeziku pozivaoca. Listu hitnih slučajeva pišete običnim jezikom, a on poklapajuće pozive preusmerava na Vaš broj za preusmeravanje. Ako preusmeravanje ne uspe, kaže to pozivaocu, ponudi da primi poruku, a Vaš tim može da dobije upozorenje „Live call transfer failed“. Razgledanja zakazuje u Google Calendar, Cal.com ili Calendly i, uz pristanak pozivaoca, šalje SMS potvrdu i podsetnik 24 sata ranije na brojeve u SAD i Kanadi. Za svaki poziv ostaju rezime, transkript i snimak u kontrolnoj tabli, a svaka poruka šalje upozorenje mejlom.
 
-LobbyStack se ne povezuje sa AppFolio, Buildium, Yardi ni Rent Manager sistemom, pa u njima ne otvara radne naloge. Potpisani webhookovi za 6 događaja i REST API mogu da pošalju podatke o pozivu u druge alate ako to neko iz Vašeg tima podesi. Preusmeravanje ide na jedan broj, bez najave osobi koja prima poziv, pa nema rotacije dežurstava, a vlasnik ne može uživo da dobije drugu osobu od one koja prima hitne slučajeve. Iza AI-ja ne stoje ljudi, a AI ne odgovara na SMS poruke. Besplatni paket daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Pogledajte kako razvrstava pozive stanara na [stranici za upravljanje nekretninama](/sr/solutions/property-management-answering-service/).
+LobbyStack se ne povezuje sa AppFolio, Buildium, Yardi ni Rent Manager sistemom, pa u njima ne otvara radne naloge. Potpisani webhookovi za 6 događaja i REST API mogu da pošalju podatke o pozivu u druge alate ako to neko iz Vašeg tima podesi. Hitni pozivi idu na Vaš broj za preusmeravanje, bez najave osobi koja prima poziv, pa nema rotacije dežurstava. Vlasnik uživo dobija drugu osobu samo ako tog zaposlenog traži po imenu. Iza AI-ja ne stoje ljudi, a AI ne odgovara na SMS poruke. Besplatni paket daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Pogledajte kako razvrstava pozive stanara na [stranici za upravljanje nekretninama](/sr/solutions/property-management-answering-service/).
 
 ## Koliko košta usluga odgovaranja na pozive za upravljanje nekretninama?
 
@@ -194,13 +194,13 @@ Miris gasa, požar i alarm za ugljen-monoksid idu prvo hitnim službama ili dist
 | Rent Manager Call Center | Agenti rešavaju hitne slučajeve i slanje tehničara | Nije opisan | Nisu navedeni |
 | Goodcall | Preusmerava na kontakt za eskalaciju, uz rezervni kontakt | Nije opisan | Nisu objavljeni |
 | Rosie | Obaveštenja; preusmeravanje od $149, kaskadno na $299 | Kaskada proba više brojeva | Engleski, španski |
-| LobbyStack (naš) | Vaša lista običnim jezikom; preusmeravanje na jedan broj; poruka i upozorenje ako ne uspe | Jedan broj za preusmeravanje, menjate ga u podešavanjima | Govori više od 70 jezika |
+| LobbyStack (naš) | Vaša lista običnim jezikom; preusmeravanje na Vaš broj za preusmeravanje; poruka i upozorenje ako ne uspe | Bez rasporeda; broj za preusmeravanje menjate u podešavanjima | Govori više od 70 jezika |
 
 ## Da li pozivi stanara, vlasnika i potencijalnih zakupaca treba da idu na različita mesta?
 
 Da, jer im trebaju različiti ljudi i različita brzina. Stanaru kome voda curi sa plafona dežurni tehničar treba odmah. Vlasnik koji pita za mesečni izveštaj može da sačeka upravnika do jutra. Potencijalni zakupac koji pita da li su ljubimci dozvoljeni želi termin za razgledanje pre nego što pozove sledeći oglas.
 
-PATLive kaže da usmerava pozive prema vrsti pozivaoca, pa vlasnici dobijaju Vas, a stanari liniju za održavanje. Smith.ai beleži postojeće stanare u njihov karton i pravi zapis za nove zakupce. MAP, Ambs i SAS opisuju pozive stanara i potencijalnih zakupaca, ali ne i vlasnika, pa pitajte. U LobbyStack-u pišete pravilo za svaku vrstu pozivaoca, na primer da primi poruku od vlasnika i zakaže razgledanje potencijalnom zakupcu. Svako preusmeravanje uživo ide na isti broj.
+PATLive kaže da usmerava pozive prema vrsti pozivaoca, pa vlasnici dobijaju Vas, a stanari liniju za održavanje. Smith.ai beleži postojeće stanare u njihov karton i pravi zapis za nove zakupce. MAP, Ambs i SAS opisuju pozive stanara i potencijalnih zakupaca, ali ne i vlasnika, pa pitajte. U LobbyStack-u pišete pravilo za svaku vrstu pozivaoca, na primer da primi poruku od vlasnika i zakaže razgledanje potencijalnom zakupcu. Preusmeravanja uživo idu na Vaš broj za preusmeravanje, osim kada pozivalac traži zaposlenog po imenu.
 
 ## Koje usluge rade sa AppFolio, Buildium, Yardi i Rent Manager sistemom?
 
@@ -264,7 +264,7 @@ Da. MAP, Ambs, Smith.ai i Rosie nude engleski i španski, a PATLive španski od 
 
 ### Šta ako se dežurni tehničar ne javi?
 
-MAP eskalira dok ne dobije potvrdu prijema. Goodcall može da proba rezervni kontakt, a Rosie paket od $299 proba više brojeva redom. LobbyStack preusmerava na jedan broj; ako preusmeravanje ne uspe, kaže to pozivaocu, ponudi da primi poruku i može da pošalje upozorenje „Live call transfer failed“. Ostale dobavljače pitajte tokom probnog perioda.
+MAP eskalira dok ne dobije potvrdu prijema. Goodcall može da proba rezervni kontakt, a Rosie paket od $299 proba više brojeva redom. LobbyStack preusmerava hitne pozive na Vaš broj za preusmeravanje; ako preusmeravanje ne uspe, kaže to pozivaocu, ponudi da primi poruku i može da pošalje upozorenje „Live call transfer failed“. Ostale dobavljače pitajte tokom probnog perioda.
 
 ## Kako smo proverili ove usluge
 

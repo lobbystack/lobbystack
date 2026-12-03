@@ -91,7 +91,7 @@ LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute
 - **Forwarding goes abroad.** Your carrier bills the forwarded leg of each call as a call to the country of your LobbyStack number, unless your plan includes that destination. Free's Forfait Free 5G+, for example, includes calls to US and Canadian mobiles, but its page says nothing about forwarded calls. Ask your carrier for the exact price before you turn forwarding on. Your caller still pays for a call to your French number, as before.
 - **Billing in dollars.** LobbyStack bills in US dollars. The euro amount depends on the exchange rate and your bank's fees.
 - **No texts to French mobiles.** Booking confirmations and the reminder 24 hours before the appointment only go to US and Canadian numbers, so your French customers won't get them. Email alerts to your team work anywhere; text alerts go to a US or Canadian mobile.
-- **No human operator.** Transfers go to one number, your team's, with no introduction of the caller. If a transfer fails, the receptionist tells the caller and offers to take a message.
+- **No human operator.** Transfers go to your team's number, or to an employee the caller asks for by name, with no introduction of the caller. If a transfer fails, the receptionist tells the caller and offers to take a message.
 - **Self-hosting doesn't solve the number.** The code is MIT open source and runs on your own OpenAI and Twilio accounts, but the published code also offers numbers in those five countries only.
 
 To compare AI phone systems sold in France, with French numbers and euro prices, read our guide to an [AI phone system for small businesses in France](/blog/ai-phone-system-small-business/).

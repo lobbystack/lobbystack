@@ -27,7 +27,7 @@ LobbyStack incluye reservas, transferencia de llamadas, alertas por SMS, transcr
 | Minutos adicionales | Precio no publicado | $0.20 en Starter, $0.18 en Pro |
 | Sistema telefónico existente | Funciona con cualquier sistema, sin Zoom Phone | Desvío de llamadas desde su número actual |
 | Reservas | Zoom Scheduler, Google, Microsoft y Calendly | Reservas en Google Calendar, Cal.com o Calendly con reglas del negocio |
-| Transferencias | Transferencia asistida y transferencia por nombre | Transferencia ciega a un solo número |
+| Transferencias | Transferencia asistida y transferencia por nombre | Transferencia ciega a su número, o a un empleado por su nombre |
 | Idiomas | 23 en la tabla de precios de Zoom | Habla más de 70 idiomas |
 | Código fuente | No se anuncia | Repositorio público con licencia MIT |
 | Implementación | Servicio gestionado por Zoom | Nube gestionada o autoalojamiento |
@@ -74,7 +74,7 @@ Una firma de contabilidad tiene cuatro oficinas y un proveedor de telefonía act
 
 Zoom puede encajar si se conecta al sistema telefónico existente sin cambiar las extensiones y si la configuración de calendario de Microsoft o Google de la firma coincide con el flujo de reservas anunciado. El equipo de TI debería probar las transferencias por nombre, el horario de las oficinas, los permisos y los informes en todas las sedes.
 
-LobbyStack transfiere las llamadas a un solo número por negocio y no las dirige entre varias oficinas. Puede encajar si cada oficina tiene su propia recepcionista, o si la firma necesita una implementación dentro de una infraestructura controlada. El equipo debería probar el acceso al calendario, la conmutación por error y el trabajo necesario para operar la plataforma.
+LobbyStack transfiere las llamadas al número de transferencia del negocio, o a un empleado que quien llama pide por su nombre, y no las dirige entre varias oficinas. Puede encajar si cada oficina tiene su propia recepcionista, o si la firma necesita una implementación dentro de una infraestructura controlada. El equipo debería probar el acceso al calendario, la conmutación por error y el trabajo necesario para operar la plataforma.
 
 Ambos productos deberían enfrentarse a las mismas llamadas antes de que la firma desvíe un número público.
 
@@ -84,7 +84,7 @@ Confirme si el precio del producto independiente se aplica a su región, a la du
 
 Después pruebe una transferencia entre la recepcionista con IA y una cola existente de Zoom. Haga que una persona pida hablar con un empleado concreto y que otra llame fuera de horario con un problema urgente. Compruebe el identificador de llamadas, el contexto y el plan alternativo cuando nadie contesta.
 
-Haga esas mismas llamadas con LobbyStack y el proveedor telefónico que elija. LobbyStack pasa la llamada a un solo número de transferencia sin presentar el caso a quien contesta. Si la transferencia no se completa, la recepcionista ofrece tomar un mensaje, y su equipo puede recibir la alerta "Falló la transferencia de una llamada en vivo". Un traspaso limpio en Zoom puede pesar más que el acceso al código para una empresa que ya gestiona allí sus teléfonos. Un equipo con contratos de proveedores o reglas de infraestructura debería calcular el trabajo de adaptar Zoom a esas restricciones.
+Haga esas mismas llamadas con LobbyStack y el proveedor telefónico que elija. LobbyStack pasa la llamada a su número de transferencia, o a un empleado que quien llama pide por su nombre, sin presentar el caso a quien contesta. Si la transferencia no se completa, la recepcionista ofrece tomar un mensaje, y su equipo puede recibir la alerta "Falló la transferencia de una llamada en vivo". Un traspaso limpio en Zoom puede pesar más que el acceso al código para una empresa que ya gestiona allí sus teléfonos. Un equipo con contratos de proveedores o reglas de infraestructura debería calcular el trabajo de adaptar Zoom a esas restricciones.
 
 ## Elija Zoom si
 

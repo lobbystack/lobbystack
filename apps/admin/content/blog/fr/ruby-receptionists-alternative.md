@@ -96,7 +96,7 @@ Pour les tarifs d'autres services en direct, voyez [combien coûte un service de
 | Changer de forfait | Forfait supérieur gardé au moins trois périodes ; forfait inférieur après trois | Passer au forfait supérieur ou inférieur, ou résilier, depuis les paramètres de facturation, sans frais de résiliation |
 | Langues des appelants | Anglais et espagnol | Parle plus de 70 langues, dont l'espagnol |
 | Réservation | Les réceptionnistes prennent les rendez-vous | Réserve dans Google Agenda, Cal.com ou Calendly uniquement |
-| Transferts | Vers le numéro de votre choix ; frais possibles hors Amérique du Nord | Transfert à l'aveugle vers un seul numéro par entreprise |
+| Transferts | Vers le numéro de votre choix ; frais possibles hors Amérique du Nord | Transfert à l'aveugle vers votre numéro, ou vers un employé demandé par son nom |
 | Messages | E-mail, SMS ou notification dans l'appli | Alerte par e-mail quand il prend un message ; alertes SMS en option |
 | Historique des appels | Transcriptions par IA des appels et des messages vocaux | Enregistrement, transcription et résumé de chaque appel |
 | Autres services | Encaissement, formulaires d'accueil, appels sortants, chat sur le site | Aucun ; il répond aux appels téléphoniques |
@@ -142,13 +142,13 @@ Ruby place une personne formée sur chaque appel qu'elle prend, et LobbyStack ne
 
 - Des réceptionnistes hispanophones sur chaque forfait, sans supplément. Une réponse de la FAQ parle d'un service 24 h/24, une autre limite le service bilingue du lundi au vendredi, de 8 h à 21 h (heure de l'Est) : demandez lequel s'applique.
 - L'encaissement de paiements, des formulaires d'accueil et des appels sortants.
-- Des transferts vers le numéro de votre choix. LobbyStack fait un transfert à l'aveugle vers un seul numéro.
+- Des transferts vers le numéro de votre choix. LobbyStack fait un transfert à l'aveugle vers votre numéro, ou vers un employé que l'appelant nomme.
 - Le chat sur votre site dans le même compte, et les appels et SMS depuis votre numéro professionnel.
 - L'hébergement de votre numéro, qui peut remplacer votre service téléphonique.
 - Des services conformes à HIPAA, selon sa page de prix. LobbyStack ne revendique pas la conformité HIPAA.
 - Plus de 20 ans au service des petites entreprises, selon la page d'accueil de Ruby.
 
-LobbyStack a des limites qui peuvent l'écarter. Aucune personne ne décroche. Son IA ne répond pas aux SMS : votre équipe y répond à la main depuis le tableau de bord. Il réserve uniquement dans Google Agenda, Cal.com ou Calendly, transfère vers un seul numéro, ne propose pas de chat sur votre site et se connecte aux CRM et logiciels métier par webhooks et par l'API, sans intégration native.
+LobbyStack a des limites qui peuvent l'écarter. Aucune personne ne décroche. Son IA ne répond pas aux SMS : votre équipe y répond à la main depuis le tableau de bord. Il réserve uniquement dans Google Agenda, Cal.com ou Calendly, ne transfère que vers votre numéro ou un employé nommé, ne propose pas de chat sur votre site et se connecte aux CRM et logiciels métier par webhooks et par l'API, sans intégration native.
 
 ## Quand LobbyStack est le meilleur choix
 

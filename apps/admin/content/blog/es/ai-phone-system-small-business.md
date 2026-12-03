@@ -112,7 +112,7 @@ Lo que no funciona desde Francia:
 - Facturación en dólares estadounidenses: el monto en euros depende del tipo de cambio y de su banco.
 - Las confirmaciones de cita y los recordatorios por SMS solo llegan a números de Estados Unidos y Canadá. Los avisos por correo a su equipo funcionan en cualquier país.
 - Solo Google Calendar, Cal.com y Calendly como calendarios, y ninguna integración directa con un CRM o software de gestión: otras herramientas se conectan con webhooks firmados o la API REST.
-- Las transferencias van a un solo número, sin presentar a quien llama a la persona que contesta.
+- Las transferencias van a su número de transferencia, o al teléfono de un empleado cuando quien llama lo pide por su nombre, sin presentar a quien llama a la persona que contesta.
 
 Elija un proveedor francés si quiere un número francés, SMS a los móviles de sus clientes o una factura en euros. Konten tiene el minuto más barato entre los planes de entrada pero no agenda citas, Callsens atiende cinco llamadas a la vez desde su plan de entrada y Elio regala su configuración. LobbyStack encaja mejor si sus clientes hablan muchos idiomas, si su equipo quiere alojar el código por su cuenta o si también opera en Estados Unidos, Canadá, Reino Unido, Australia o Nueva Zelanda.
 
@@ -141,7 +141,7 @@ Una secretaria virtual pone a una persona al teléfono y cobra por llamada; un c
 
 ### ¿Puede transferir la llamada a una persona?
 
-Sí, los cinco proveedores de esta guía describen transferencias a su equipo. Usted decide cuándo: urgencias, petición de quien llama o ciertos horarios. En LobbyStack, la transferencia va a un solo número. Si falla, la recepcionista se lo dice a quien llama, ofrece tomar un mensaje, y su equipo puede recibir un aviso.
+Sí, los cinco proveedores de esta guía describen transferencias a su equipo. Usted decide cuándo: urgencias, petición de quien llama o ciertos horarios. En LobbyStack, la transferencia va a su número de transferencia, o al teléfono de un empleado cuando quien llama lo pide por su nombre. Si falla, la recepcionista se lo dice a quien llama, ofrece tomar un mensaje, y su equipo puede recibir un aviso.
 
 ### ¿Tengo que cambiar de operador telefónico?
 

@@ -137,9 +137,9 @@ El plan de $49 de Rosie solo agenda con un enlace por mensaje de texto y no tien
 
 El plan Starter de LobbyStack cuesta $30 al mes por 150 minutos, y luego $0.20 por minuto. Pro cuesta $100 por 500 minutos, y luego $0.18. Con pago anual cuestan $24 y $80 al mes, y ningún plan tiene tarifa de configuración. LobbyStack mide el uso por segundos y no cobra el spam ni las llamadas de menos de 10 segundos. Starter contesta hasta 10 llamadas a la vez y Pro no tiene límite; las llamadas simultáneas comparten los mismos minutos.
 
-La recepcionista habla más de 70 idiomas con OpenAI GPT-Live, entre ellos español y serbio. Usted le indica qué llamadas son urgentes, como agua que no se puede detener o aguas negras que salen por una coladera, y ella las transfiere a un solo número. Si la transferencia no se completa, se lo dice a quien llama, ofrece tomar un mensaje y su equipo puede recibir una alerta "Live call transfer failed". Reserva en Google Calendar, Cal.com o Calendly y, si quien llama acepta, envía por mensaje de texto una confirmación y un recordatorio 24 horas antes a números de Estados Unidos y Canadá. Cada llamada deja un resumen, una transcripción y una grabación en el panel, y usted recibe un correo electrónico cuando la recepcionista toma un mensaje.
+La recepcionista habla más de 70 idiomas con OpenAI GPT-Live, entre ellos español y serbio. Usted le indica qué llamadas son urgentes, como agua que no se puede detener o aguas negras que salen por una coladera, y ella las transfiere a su número de transferencia. Si la transferencia no se completa, se lo dice a quien llama, ofrece tomar un mensaje y su equipo puede recibir una alerta "Live call transfer failed". Reserva en Google Calendar, Cal.com o Calendly y, si quien llama acepta, envía por mensaje de texto una confirmación y un recordatorio 24 horas antes a números de Estados Unidos y Canadá. Cada llamada deja un resumen, una transcripción y una grabación en el panel, y usted recibe un correo electrónico cuando la recepcionista toma un mensaje.
 
-No se sincroniza con ServiceTitan, Housecall Pro ni Jobber, y solo reserva en Google Calendar, Cal.com o Calendly. Las transferencias van a un solo número sin resumen previo, y no hay rotación de guardias. No hay agentes humanos de respaldo, y la IA no contesta mensajes de texto. El plan gratis da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. Vea cómo maneja las llamadas urgentes en la página de [recepcionista con IA para plomeros](/es/solutions/ai-receptionist-for-plumbers/).
+No se sincroniza con ServiceTitan, Housecall Pro ni Jobber, y solo reserva en Google Calendar, Cal.com o Calendly. Las llamadas urgentes van a su número de transferencia sin resumen previo, y no hay rotación de guardias. No hay agentes humanos de respaldo, y la IA no contesta mensajes de texto. El plan gratis da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. Vea cómo maneja las llamadas urgentes en la página de [recepcionista con IA para plomeros](/es/solutions/ai-receptionist-for-plumbers/).
 
 ## ¿Cuánto cuesta la atención telefónica para plomeros?
 
@@ -173,7 +173,7 @@ LobbyStack no tiene tarifa de configuración en ningún plan. En Starter y Pro, 
 
 ## ¿Quién atiende una tubería reventada o un regreso de aguas negras a las 2 a. m.?
 
-Un servicio que sigue su calendario de guardias puede localizar a quien esté de guardia esa noche. A Message Center, MAP y SAS dicen hacerlo. La mayoría de los servicios de IA envían las llamadas urgentes a un solo número de escalamiento, prueban una lista corta de contactos por turno o hacen sonar una cola del equipo. LobbyStack usa un solo número.
+Un servicio que sigue su calendario de guardias puede localizar a quien esté de guardia esa noche. A Message Center, MAP y SAS dicen hacerlo. La mayoría de los servicios de IA envían las llamadas urgentes a un solo número de escalamiento, prueban una lista corta de contactos por turno o hacen sonar una cola del equipo. LobbyStack las envía a su número de transferencia.
 
 | Servicio | Qué dicen sus páginas sobre urgencias | Calendario de guardias | Idiomas |
 |---|---|---|---|
@@ -190,7 +190,7 @@ Un servicio que sigue su calendario de guardias puede localizar a quien esté de
 | Avoca | Un registro de ejemplo muestra una tubería reventada y un regreso de aguas negras "Routed to Tech" | No descrito | No indicado |
 | Goodcall | Dirige con "burst pipe, flooding, and sewer backup"; prueba hasta tres contactos | No descrito | No publicado |
 | Rosie | No puede enviar plomeros; da instrucciones fuera de horario y le avisa | Transferencias en cascada en $299 | Inglés, español |
-| LobbyStack (nuestro) | Usted fija qué llamadas son urgentes; transferencia a un solo número; mensaje y alerta si la transferencia falla | Un solo número de transferencia | Habla más de 70 idiomas |
+| LobbyStack (nuestro) | Usted fija qué llamadas son urgentes; transferencia a su número de transferencia; mensaje y alerta si la transferencia falla | Sin calendario; usted cambia el número de transferencia en la configuración | Habla más de 70 idiomas |
 
 ### Servicios que siguen un calendario de guardias
 

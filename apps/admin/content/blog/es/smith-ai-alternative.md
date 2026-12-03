@@ -45,7 +45,7 @@ Smith.ai lleva años construyendo operaciones de recepción. Su producto de IA a
 
 Ese modelo de servicio encaja con despachos de abogados, consultoras y otros negocios en los que una llamada difícil puede necesitar a una persona formada ajena al propio personal del cliente. También puede reducir el trabajo de organizar un turno de escalado.
 
-LobbyStack transfiere la llamada al único número que usted configura, y la persona que contesta no recibe antes ningún resumen. Su equipo puede leer la transcripción y el resumen en el panel. LobbyStack no incluye un equipo externo de recepcionistas. La conversación humana queda en manos de su personal o del servicio de atención telefónica que usted elija.
+LobbyStack transfiere la llamada al número que usted configura, o a un empleado que quien llama pide por su nombre, y la persona que contesta no recibe antes ningún resumen. Su equipo puede leer la transcripción y el resumen en el panel. LobbyStack no incluye un equipo externo de recepcionistas. La conversación humana queda en manos de su personal o del servicio de atención telefónica que usted elija.
 
 ## El precio incluye modelos de trabajo distintos
 

@@ -90,7 +90,7 @@ Posh factura por mes calendario y no cada 28 días, no exige contrato largo y di
 
 ## ¿Qué servicios de IA existen para contratistas?
 
-Jobber y Housecall Pro venden recepcionistas con IA dentro de su propio software. Sameday AI nombra ServiceTitan, JobNimbus y AccuLynx entre sus conexiones. OnCrew está hecho para oficios y cobra por llamada. Smith.ai pone recepcionistas en vivo detrás de su IA. LobbyStack agenda en Google Calendar, Cal.com o Calendly y transfiere las llamadas urgentes a un número. Elija el servicio de IA que agenda donde ya viven sus trabajos.
+Jobber y Housecall Pro venden recepcionistas con IA dentro de su propio software. Sameday AI nombra ServiceTitan, JobNimbus y AccuLynx entre sus conexiones. OnCrew está hecho para oficios y cobra por llamada. Smith.ai pone recepcionistas en vivo detrás de su IA. LobbyStack agenda en Google Calendar, Cal.com o Calendly y transfiere las llamadas urgentes a su número de transferencia. Elija el servicio de IA que agenda donde ya viven sus trabajos.
 
 ### Jobber Receptionist: la mejor para empresas en Jobber
 
@@ -124,7 +124,7 @@ El plan Starter de LobbyStack cuesta $30 al mes por 150 minutos, luego $0.20 por
 
 Usted obtiene un número en Estados Unidos, Canadá, el Reino Unido, Australia o Nueva Zelanda y puede desviar a él su número actual. Contesta todas las llamadas o solo las de desborde o fuera de horario. Agenda visitas de presupuesto en Google Calendar, Cal.com o Calendly y, si quien llama lo acepta, envía por SMS una confirmación y un recordatorio 24 horas antes a números de Estados Unidos y Canadá. El resumen, la transcripción y la grabación de cada llamada quedan en el panel, y usted recibe un correo cuando toma un mensaje, con alertas por SMS opcionales. La recepcionista habla más de 70 idiomas con GPT-Live de OpenAI, incluido el español. El código es abierto con licencia MIT, y puede alojarlo usted mismo.
 
-No tiene integración con Jobber, Housecall Pro, ServiceTitan, JobNimbus ni ningún CRM, y solo agenda en Google Calendar, Cal.com o Calendly. Los webhooks firmados para 6 eventos y una API REST pueden enviar los datos de llamadas a otras herramientas, pero esa conexión la construye usted. Las transferencias son directas, sin presentar a quien llama, y van a un solo número. Si una transferencia no se completa, se lo dice a quien llama, ofrece tomar un mensaje y su equipo puede recibir una alerta de transferencia fallida. Ninguna persona la respalda, y la IA no contesta mensajes de texto. El plan gratuito le da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. Durante la prueba, las transferencias solo van al celular que usted verificó. Vea cómo atiende las llamadas tras una tormenta en la página de [atención telefónica para techadores](/es/solutions/roofing-answering-service/).
+No tiene integración con Jobber, Housecall Pro, ServiceTitan, JobNimbus ni ningún CRM, y solo agenda en Google Calendar, Cal.com o Calendly. Los webhooks firmados para 6 eventos y una API REST pueden enviar los datos de llamadas a otras herramientas, pero esa conexión la construye usted. Las transferencias son directas, sin presentar a quien llama, y van a su número de transferencia o a un empleado que quien llama pide por su nombre. Si una transferencia no se completa, se lo dice a quien llama, ofrece tomar un mensaje y su equipo puede recibir una alerta de transferencia fallida. Ninguna persona la respalda, y la IA no contesta mensajes de texto. El plan gratuito le da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. Durante la prueba, las transferencias solo van al celular que usted verificó. Vea cómo atiende las llamadas tras una tormenta en la página de [atención telefónica para techadores](/es/solutions/roofing-answering-service/).
 
 ## ¿Cuánto cuesta un servicio de atención telefónica para contratistas?
 
@@ -189,7 +189,7 @@ Todos los servicios de esta lista contestan en noches y fines de semana, y ningu
 | Housecall Pro CSR AI | Un número que usted elija o un agente de Housecall Pro Assist | 24/7 |
 | Sameday AI | La cola "Emergency line" hace sonar a todo el equipo | Colas de noche, fin de semana y fuera de horario |
 | OnCrew | SMS y correo al equipo de guardia; transferencias que anuncian a quien llama | 24/7 |
-| LobbyStack (la nuestra) | Sus reglas deciden qué es urgente; transferencia directa a un número; mensaje y alerta si falla | Contesta lo que su operador desvíe |
+| LobbyStack (la nuestra) | Sus reglas deciden qué es urgente; transferencia directa a su número de transferencia; mensaje y alerta si falla | Contesta lo que su operador desvíe |
 
 ### Qué cambia una tormenta en cada tipo de servicio
 

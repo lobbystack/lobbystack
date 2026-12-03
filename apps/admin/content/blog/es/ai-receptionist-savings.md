@@ -283,7 +283,7 @@ Los límites de LobbyStack:
 - En Free, el número de EE. UU. o Canadá contesta llamadas reales durante 14 días, y las transferencias solo van al celular que usted verificó. Después, el número deja de contestar si no elige Starter o Pro.
 - Solo reserva en Google Calendar, Cal.com o Calendly. Los CRM y el software para servicios de campo o clínicas dentales necesitan webhooks o la API REST para conectarse.
 - La IA no responde mensajes de texto. Su equipo los responde desde el panel.
-- Las transferencias van a un solo número por negocio, y una llamada telefónica termina a los 30 minutos.
+- Las transferencias van a su número de transferencia, o a un empleado que quien llama pide por su nombre, y una llamada telefónica termina a los 30 minutos.
 - Los SMS de confirmación y recordatorio de reservas solo llegan a números de Estados Unidos y Canadá.
 
 Elija otro proveedor en estos casos:

@@ -96,7 +96,7 @@ For other live services' rates, see [what an answering service costs](/blog/how-
 | Plan changes | Upgrades hold for at least three billing periods; downgrades after three | Upgrade, downgrade or cancel from billing settings, with no cancellation fee |
 | Caller languages | English and Spanish | Speaks 70+ languages, including Spanish |
 | Booking | Receptionists schedule appointments | Books into Google Calendar, Cal.com or Calendly only |
-| Transfers | To any number you choose; fees may apply outside North America | Blind transfer to one number per business |
+| Transfers | To any number you choose; fees may apply outside North America | Blind transfer to your number, or to an employee by name |
 | Messages | Email, text or app notification | Email alert when it takes a message; text alerts optional |
 | Call records | AI transcripts of calls and voicemails | Recording, transcript and summary of every call |
 | Other services | Payment collection, intake forms, outbound call assists, website chat | None of these; it answers phone calls |
@@ -142,13 +142,13 @@ Ruby puts a trained person on every call it answers, and LobbyStack can't match 
 
 - Spanish-speaking receptionists on every plan at no extra cost. One FAQ answer calls the service 24/7; another lists bilingual service Monday to Friday, 8am to 9pm Eastern, so ask which applies.
 - Payment collection, intake forms and outbound call assists.
-- Transfers to any number you choose. LobbyStack sends a blind transfer to one number.
+- Transfers to any number you choose. LobbyStack sends a blind transfer to your number, or to an employee the caller names.
 - Website chat in the same account, and calls and texts from your business number.
 - Number hosting that can replace your phone service.
 - HIPAA-compliant services, per its pricing page. LobbyStack makes no HIPAA claim.
 - More than 20 years of serving small businesses, per Ruby's homepage.
 
-LobbyStack has gaps that might rule it out. No person ever picks up. Its AI doesn't reply to texts, so your team answers them by hand from the dashboard. It books only into Google Calendar, Cal.com or Calendly, transfers to one number, offers no website chat, and reaches CRMs and practice software through webhooks and the API, with no native integration.
+LobbyStack has gaps that might rule it out. No person ever picks up. Its AI doesn't reply to texts, so your team answers them by hand from the dashboard. It books only into Google Calendar, Cal.com or Calendly, transfers only to your number or a named employee, offers no website chat, and reaches CRMs and practice software through webhooks and the API, with no native integration.
 
 ## Where LobbyStack is the better choice
 

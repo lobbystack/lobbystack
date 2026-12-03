@@ -96,7 +96,7 @@ Za cene drugih usluga sa živim recepcionerima, pogledajte [koliko košta usluga
 | Promena paketa | Viši paket važi najmanje tri perioda; niži posle tri | Prelazak na viši ili niži paket ili otkaz u podešavanjima naplate, bez naknade za otkazivanje |
 | Jezici pozivalaca | Engleski i španski | Govori više od 70 jezika, uključujući španski |
 | Zakazivanje | Recepcioneri zakazuju termine | Samo u Google Calendar, Cal.com ili Calendly |
-| Preusmeravanje | Na broj koji izaberete; van Severne Amerike moguće su dodatne naknade | Preusmeravanje bez najave na jedan broj po firmi |
+| Preusmeravanje | Na broj koji izaberete; van Severne Amerike moguće su dodatne naknade | Preusmeravanje bez najave na Vaš broj ili na zaposlenog po imenu |
 | Poruke | E-pošta, SMS ili obaveštenje u aplikaciji | Obaveštenje e-poštom kada primi poruku; SMS obaveštenja opciono |
 | Evidencija poziva | AI transkripti poziva i govorne pošte | Snimak, transkript i rezime svakog poziva |
 | Druge usluge | Naplata, formulari za prijem klijenata, odlazni pozivi, chat na sajtu | Nijedna; odgovara na telefonske pozive |
@@ -142,13 +142,13 @@ Ruby stavlja obučenu osobu na svaki poziv koji primi, a to LobbyStack ne može 
 
 - Recepcionere koji govore španski na svakom paketu, bez doplate. Jedan odgovor u čestim pitanjima kaže da je usluga dostupna 0-24, a drugi ograničava dvojezičnu uslugu na radne dane od 8 do 21 čas po istočnom američkom vremenu, pa pitajte šta važi.
 - Naplatu, formulare za prijem klijenata i odlazne pozive.
-- Preusmeravanje na broj koji izaberete. LobbyStack preusmerava bez najave na jedan broj.
+- Preusmeravanje na broj koji izaberete. LobbyStack preusmerava bez najave na Vaš broj ili na zaposlenog koga pozivalac imenuje.
 - Chat na sajtu u istom nalogu, kao i pozive i SMS sa broja Vaše firme.
 - Hostovanje Vašeg broja, koje može da zameni Vašu telefonsku uslugu.
 - Usluge u skladu sa HIPAA, prema stranici sa cenama. LobbyStack ne tvrdi da je u skladu sa HIPAA.
 - Više od 20 godina rada sa malim firmama, prema Ruby početnoj stranici.
 
-LobbyStack ima nedostatke koji mogu da ga isključe. Nijedna osoba se ne javlja. Njegov AI ne odgovara na SMS poruke, pa Vaš tim na njih odgovara ručno sa kontrolne table. Zakazuje samo u Google Calendar, Cal.com ili Calendly, preusmerava na jedan broj, ne nudi chat na sajtu i sa CRM sistemima i poslovnim softverom se povezuje preko webhookova i API-ja, bez nativne integracije.
+LobbyStack ima nedostatke koji mogu da ga isključe. Nijedna osoba se ne javlja. Njegov AI ne odgovara na SMS poruke, pa Vaš tim na njih odgovara ručno sa kontrolne table. Zakazuje samo u Google Calendar, Cal.com ili Calendly, preusmerava samo na Vaš broj ili na imenovanog zaposlenog, ne nudi chat na sajtu i sa CRM sistemima i poslovnim softverom se povezuje preko webhookova i API-ja, bez nativne integracije.
 
 ## Kada je LobbyStack bolji izbor
 

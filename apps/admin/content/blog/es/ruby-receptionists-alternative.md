@@ -96,7 +96,7 @@ Para las tarifas de otros servicios en vivo, vea [cuánto cuesta un servicio de 
 | Cambios de plan | Subir de plan obliga a por lo menos tres periodos; bajar, después de tres | Subir, bajar o cancelar desde la configuración de facturación, sin cargo por cancelación |
 | Idiomas de quien llama | Inglés y español | Habla más de 70 idiomas, incluido el español |
 | Reservas | Las recepcionistas agendan citas | Reserva solo en Google Calendar, Cal.com o Calendly |
-| Transferencias | Al número que usted elija; puede haber cargos fuera de Norteamérica | Transferencia ciega a un solo número por negocio |
+| Transferencias | Al número que usted elija; puede haber cargos fuera de Norteamérica | Transferencia ciega a su número, o a un empleado por su nombre |
 | Mensajes | Correo electrónico, SMS o notificación en la app | Alerta por correo cuando toma un mensaje; alertas por SMS opcionales |
 | Registro de llamadas | Transcripciones con IA de llamadas y buzón de voz | Grabación, transcripción y resumen de cada llamada |
 | Otros servicios | Cobro de pagos, formularios de admisión, llamadas salientes, chat web | Ninguno; contesta llamadas telefónicas |
@@ -142,13 +142,13 @@ Ruby pone a una persona capacitada en cada llamada que contesta, y LobbyStack no
 
 - Recepcionistas que hablan español en cada plan, sin costo extra. Una respuesta de sus preguntas frecuentes habla de servicio 24/7; otra limita el servicio bilingüe de lunes a viernes, de 8 a. m. a 9 p. m., hora del Este, así que pregunte cuál aplica.
 - Cobro de pagos, formularios de admisión y llamadas salientes.
-- Transferencias al número que usted elija. LobbyStack hace una transferencia ciega a un solo número.
+- Transferencias al número que usted elija. LobbyStack hace una transferencia ciega a su número, o a un empleado que quien llama nombra.
 - Chat web en la misma cuenta, y llamadas y SMS desde el número de su negocio.
 - Alojamiento de su número, que puede sustituir su servicio telefónico.
 - Servicios conformes con HIPAA, según su página de precios. LobbyStack no afirma cumplir con HIPAA.
 - Más de 20 años al servicio de pequeñas empresas, según la página de inicio de Ruby.
 
-LobbyStack tiene carencias que podrían descartarlo. Ninguna persona contesta. Su IA no responde mensajes de texto, así que su equipo los contesta a mano desde el panel. Reserva solo en Google Calendar, Cal.com o Calendly, transfiere a un solo número, no ofrece chat web y se conecta con CRM y software del sector a través de webhooks y la API, sin integración nativa.
+LobbyStack tiene carencias que podrían descartarlo. Ninguna persona contesta. Su IA no responde mensajes de texto, así que su equipo los contesta a mano desde el panel. Reserva solo en Google Calendar, Cal.com o Calendly, solo transfiere a su número o a un empleado nombrado, no ofrece chat web y se conecta con CRM y software del sector a través de webhooks y la API, sin integración nativa.
 
 ## Cuándo LobbyStack es la mejor opción
 

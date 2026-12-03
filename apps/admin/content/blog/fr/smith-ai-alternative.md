@@ -44,7 +44,7 @@ Smith.ai annonce l'admission, la qualification, la réservation, le routage assi
 
 Ce modèle convient à un cabinet juridique ou à une société de conseil qui veut une personne externe pour les appels délicats. Il réduit aussi le travail nécessaire pour organiser une permanence.
 
-LobbyStack transfère l'appel vers le seul numéro que vous avez défini, sans présenter l'appelant à la personne qui décroche. Votre équipe retrouve la transcription et le résumé dans le tableau de bord. LobbyStack ne fournit pas d'équipe externe.
+LobbyStack transfère l'appel vers le numéro que vous avez défini, ou vers un employé que l'appelant demande par son nom, sans présenter l'appelant à la personne qui décroche. Votre équipe retrouve la transcription et le résumé dans le tableau de bord. LobbyStack ne fournit pas d'équipe externe.
 
 ## Les prix couvrent des services différents
 

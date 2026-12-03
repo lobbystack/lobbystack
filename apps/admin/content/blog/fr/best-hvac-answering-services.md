@@ -124,9 +124,9 @@ Le forfait à 49 $ de Rosie ne réserve que par un lien envoyé par SMS et n'off
 
 Le forfait Starter de LobbyStack coûte 30 $ par mois pour 150 minutes, puis 0,20 $ la minute. Pro coûte 100 $ pour 500 minutes, puis 0,18 $. En facturation annuelle, ils reviennent à 24 $ et 80 $ par mois, et aucun forfait n'a de frais de mise en service. LobbyStack compte l'utilisation à la seconde, et les appels de moins de 10 secondes ou ceux qu'il termine comme spam ne comptent pas. Starter répond à 10 appels en même temps et Pro n'a pas de limite ; les appels simultanés puisent dans les mêmes minutes.
 
-LobbyStack parle plus de 70 langues avec GPT-Live d'OpenAI, dont l'espagnol et le serbe. Le réceptionniste répond dans la langue de l'appelant. Vous décidez en langage courant quels appels sont urgents, et il peut les transférer vers un numéro. Si le transfert échoue, il propose de prendre un message, et votre équipe peut recevoir une alerte « Transfert d'appel échoué ». Il réserve dans Google Calendar, Cal.com ou Calendly et, si l'appelant accepte, envoie par SMS une confirmation et un rappel 24 heures avant aux numéros américains et canadiens.
+LobbyStack parle plus de 70 langues avec GPT-Live d'OpenAI, dont l'espagnol et le serbe. Le réceptionniste répond dans la langue de l'appelant. Vous décidez en langage courant quels appels sont urgents, et il peut les transférer vers votre numéro de transfert. Si le transfert échoue, il propose de prendre un message, et votre équipe peut recevoir une alerte « Transfert d'appel échoué ». Il réserve dans Google Calendar, Cal.com ou Calendly et, si l'appelant accepte, envoie par SMS une confirmation et un rappel 24 heures avant aux numéros américains et canadiens.
 
-LobbyStack ne se synchronise ni avec ServiceTitan, ni avec Housecall Pro, ni avec Jobber, et il ne réserve que dans Google Calendar, Cal.com ou Calendly. Les transferts vont vers un seul numéro, sans présenter l'appelant au technicien, et vous n'avez pas de rotation de garde. Aucun agent humain ne prend le relais, et l'IA ne répond pas aux SMS. Le forfait Gratuit vous donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Voyez comment il traite les appels urgents sur la page [réceptionniste IA en chauffage et climatisation](/fr/solutions/ai-receptionist-for-hvac/).
+LobbyStack ne se synchronise ni avec ServiceTitan, ni avec Housecall Pro, ni avec Jobber, et il ne réserve que dans Google Calendar, Cal.com ou Calendly. Les appels urgents vont vers votre numéro de transfert, sans présenter l'appelant au technicien, et vous n'avez pas de rotation de garde. Aucun agent humain ne prend le relais, et l'IA ne répond pas aux SMS. Le forfait Gratuit vous donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Voyez comment il traite les appels urgents sur la page [réceptionniste IA en chauffage et climatisation](/fr/solutions/ai-receptionist-for-hvac/).
 
 ## Combien coûte une permanence téléphonique en chauffage et climatisation ?
 
@@ -160,7 +160,7 @@ LobbyStack ne facture de frais de mise en service sur aucun forfait. Sur Starter
 
 ## Un service de réponse téléphonique peut-il joindre votre technicien de garde ?
 
-Oui, s'il travaille à partir de votre calendrier de garde. A Message Center, MAP et SAS disent en suivre un, et peuvent donc joindre la personne de garde cette nuit-là. La plupart des services IA envoient les appels urgents vers un numéro d'escalade, essaient tour à tour une courte liste de contacts ou font sonner une file d'équipe. LobbyStack utilise un seul numéro. Pour couvrir les nuits et les week-ends sans plus, voyez notre page [réponse hors horaires pour entrepreneurs](/fr/solutions/after-hours-answering-service-for-contractors/).
+Oui, s'il travaille à partir de votre calendrier de garde. A Message Center, MAP et SAS disent en suivre un, et peuvent donc joindre la personne de garde cette nuit-là. La plupart des services IA envoient les appels urgents vers un numéro d'escalade, essaient tour à tour une courte liste de contacts ou font sonner une file d'équipe. LobbyStack les envoie vers votre numéro de transfert. Pour couvrir les nuits et les week-ends sans plus, voyez notre page [réponse hors horaires pour entrepreneurs](/fr/solutions/after-hours-answering-service-for-contractors/).
 
 | Service | Appels urgents | Calendrier de garde | Langues |
 |---|---|---|---|
@@ -177,7 +177,7 @@ Oui, s'il travaille à partir de votre calendrier de garde. A Message Center, MA
 | Sameday AI | L'Emergency line fait sonner tous les membres les nuits et les week-ends | Files à tour de rôle | Multilingue sur Enterprise |
 | Goodcall | Flux d'orientation et de répartition ; transfert vers un contact d'escalade, jusqu'à trois essais | Non décrit | Non publiées |
 | Rosie | Transferts dès 149 $ ; en cascade sur 299 $ | La cascade essaie plusieurs numéros | Anglais, espagnol |
-| LobbyStack (le nôtre) | Vos règles décident de l'urgence ; transfert vers un numéro ; message et alerte si le transfert échoue | Un numéro de transfert que vous changez dans les réglages | Parle plus de 70 langues |
+| LobbyStack (le nôtre) | Vos règles décident de l'urgence ; transfert vers votre numéro de transfert ; message et alerte si le transfert échoue | Pas de planning ; vous changez le numéro de transfert dans les réglages | Parle plus de 70 langues |
 
 ### Les services qui suivent un calendrier de garde
 

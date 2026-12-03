@@ -137,9 +137,9 @@ Rosie's $49 plan books only by texted link and has no transfers. The $149 plan a
 
 LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute. Pro costs $100 for 500 minutes, then $0.18. Billed annually, they cost $24 and $80 a month, and no plan has a setup fee. LobbyStack counts usage in seconds and doesn't bill spam or calls under 10 seconds. Starter answers up to 10 calls at once, Pro has no limit, and simultaneous calls share the same minutes.
 
-The receptionist speaks 70+ languages on OpenAI GPT-Live, including Spanish and Serbian. You tell it which calls count as urgent, such as water that won't stop or sewage coming up a drain, and it transfers them to one number. If the transfer doesn't go through, it tells the caller, offers to take a message, and your team can get a "Live call transfer failed" alert. It books into Google Calendar, Cal.com or Calendly and, when the caller agrees, texts a confirmation and a 24-hour reminder to US and Canadian numbers. Every call leaves a summary, transcript and recording in the dashboard, and you get an email when it takes a message.
+The receptionist speaks 70+ languages on OpenAI GPT-Live, including Spanish and Serbian. You tell it which calls count as urgent, such as water that won't stop or sewage coming up a drain, and it transfers them to your transfer number. If the transfer doesn't go through, it tells the caller, offers to take a message, and your team can get a "Live call transfer failed" alert. It books into Google Calendar, Cal.com or Calendly and, when the caller agrees, texts a confirmation and a 24-hour reminder to US and Canadian numbers. Every call leaves a summary, transcript and recording in the dashboard, and you get an email when it takes a message.
 
-It doesn't sync with ServiceTitan, Housecall Pro or Jobber, and it books only into Google Calendar, Cal.com or Calendly. Transfers go to one number with no briefing, and you get no on-call rotation. No human agents back it up, and the AI doesn't reply to texts. Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. See how it handles urgent calls on the [AI receptionist for plumbers](/solutions/ai-receptionist-for-plumbers/) page.
+It doesn't sync with ServiceTitan, Housecall Pro or Jobber, and it books only into Google Calendar, Cal.com or Calendly. Urgent calls go to your transfer number with no briefing, and you get no on-call rotation. No human agents back it up, and the AI doesn't reply to texts. Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. See how it handles urgent calls on the [AI receptionist for plumbers](/solutions/ai-receptionist-for-plumbers/) page.
 
 ## How much does an answering service for plumbers cost?
 
@@ -173,7 +173,7 @@ LobbyStack has no setup fee on any plan. On Starter and Pro, owners can set a mo
 
 ## Who handles a burst pipe or sewer backup at 2 a.m.?
 
-A service that follows your on-call schedule can reach whoever is on duty that night. A Message Center, MAP and SAS describe doing that. Most AI services send urgent calls to one escalation number, try a short list of contacts in turn, or ring a team queue. LobbyStack uses one number.
+A service that follows your on-call schedule can reach whoever is on duty that night. A Message Center, MAP and SAS describe doing that. Most AI services send urgent calls to one escalation number, try a short list of contacts in turn, or ring a team queue. LobbyStack sends them to your transfer number.
 
 | Service | What its pages say about emergencies | On-call schedule | Languages |
 |---|---|---|---|
@@ -190,7 +190,7 @@ A service that follows your on-call schedule can reach whoever is on duty that n
 | Avoca | Sample log shows burst pipe and sewer backup calls "Routed to Tech" | Not described | Not stated |
 | Goodcall | Routes on "burst pipe, flooding, and sewer backup"; tries up to three contacts | Not described | Not published |
 | Rosie | Can't dispatch plumbers; gives after-hours instructions and notifies you | Waterfall transfers on $299 | English, Spanish |
-| LobbyStack (ours) | You set which calls are urgent; transfer to one number; message and alert if the transfer fails | One transfer number | Speaks 70+ languages |
+| LobbyStack (ours) | You set which calls are urgent; transfer to your transfer number; message and alert if the transfer fails | No schedule; you change the transfer number in settings | Speaks 70+ languages |
 
 ### Services that follow an on-call schedule
 

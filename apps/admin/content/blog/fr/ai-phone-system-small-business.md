@@ -112,7 +112,7 @@ Ce qui coince depuis la France :
 - Une facture en dollars américains : le montant en euros dépend du taux de change et de votre banque.
 - Les SMS de confirmation et de rappel partent vers les seuls numéros des États-Unis et du Canada. Les alertes de l'équipe par e-mail fonctionnent partout.
 - Aucun agenda en dehors de Google Agenda, Cal.com et Calendly, et aucune intégration directe avec un CRM ou un logiciel métier : il faut passer par les webhooks signés ou l'API REST.
-- Le transfert va vers un seul numéro, sans présenter l'appelant à la personne qui décroche.
+- Le transfert va vers votre numéro de transfert, ou vers le téléphone d'un employé quand l'appelant le demande par son nom, sans présenter l'appelant à la personne qui décroche.
 
 Choisissez une offre française si vous voulez un numéro français, des SMS vers les portables de vos clients ou une facture en euros. Konten affiche la minute la moins chère des offres d'entrée mais ne prend pas de rendez-vous, Callsens prend cinq appels à la fois dès son offre d'entrée, et Elio offre sa mise en place. LobbyStack convient mieux si vos appelants parlent beaucoup de langues, si votre équipe veut héberger le code elle-même, ou si vous avez aussi une activité aux États-Unis, au Canada, au Royaume-Uni, en Australie ou en Nouvelle-Zélande.
 
@@ -141,7 +141,7 @@ Une permanence met une personne au bout du fil et facture à l'appel ; un stand
 
 ### Un standard téléphonique IA peut-il transférer vers un humain ?
 
-Oui, les cinq éditeurs de ce guide décrivent un transfert vers votre équipe. Vous choisissez quand : urgence, demande de l'appelant ou horaires. Chez LobbyStack, le transfert va vers un seul numéro. S'il échoue, le réceptionniste le dit à l'appelant et propose de prendre un message, et votre équipe peut recevoir une alerte.
+Oui, les cinq éditeurs de ce guide décrivent un transfert vers votre équipe. Vous choisissez quand : urgence, demande de l'appelant ou horaires. Chez LobbyStack, le transfert va vers votre numéro de transfert, ou vers le téléphone d'un employé quand l'appelant le demande par son nom. S'il échoue, le réceptionniste le dit à l'appelant et propose de prendre un message, et votre équipe peut recevoir une alerte.
 
 ### Faut-il changer d'opérateur téléphonique ?
 

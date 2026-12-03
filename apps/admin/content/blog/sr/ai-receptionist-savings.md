@@ -283,7 +283,7 @@ Ograničenja LobbyStack-a:
 - Free 14 dana odgovara na prave pozive na broju iz SAD ili Kanade. Da biste zadržali broj, izaberite Starter ili Pro.
 - Zakazuje samo u Google Calendar, Cal.com ili Calendly. CRM sistemi i softver za terenske usluge i ordinacije povezuju se samo preko webhookova i REST API-ja.
 - AI ne odgovara na SMS poruke. Na njih odgovara Vaš tim iz kontrolne table.
-- Preusmeravanje ide na jedan broj po firmi, a telefonski poziv se prekida posle 30 minuta.
+- Preusmeravanje ide na Vaš broj za preusmeravanje, ili na zaposlenog koga pozivalac traži po imenu, a telefonski poziv se prekida posle 30 minuta.
 - SMS potvrde i podsetnici za termine stižu samo na brojeve u SAD i Kanadi.
 
 Izaberite drugog ponuđača u ovim slučajevima:

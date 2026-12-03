@@ -303,7 +303,7 @@ Sa LobbyStack-om kao primerom (više na stranici [AI odgovaranje na pozive](/sr/
 
 - **Pozdrav i jezik.** Svaki poziv počinje Vašim pozdravom. LobbyStack govori više od 70 jezika preko OpenAI GPT-Live, uključujući srpski i španski, a recepcioner odgovara na jeziku pozivaoca.
 - **Zakazivanje.** Zakazuje u Google Calendar, Cal.com ili Calendly, jedine kalendare koje povezuje. Uz saglasnost pozivaoca šalje SMS potvrdu i podsetnik 24 sata pre termina na američke i kanadske brojeve.
-- **Preusmeravanje.** Preusmeravanja su direktna i idu na jedan broj po firmi, pa recepcioner ne najavljuje poziv osobi koja se javi. Na preusmerene pozive javljajte se nazivom firme i pitajte o čemu se radi. Ako preusmeravanje ne uspe, recepcioner to kaže pozivaocu i ponudi da primi poruku, a Vaš tim može da dobije upozorenje „Live call transfer failed“.
+- **Preusmeravanje.** Preusmeravanja su direktna i idu na Vaš broj za preusmeravanje, ili na zaposlenog koga pozivalac traži po imenu, pa recepcioner ne najavljuje poziv osobi koja se javi. Na preusmerene pozive javljajte se nazivom firme i pitajte o čemu se radi. Ako preusmeravanje ne uspe, recepcioner to kaže pozivaocu i ponudi da primi poruku, a Vaš tim može da dobije upozorenje „Live call transfer failed“.
 - **Poruke.** Kada primi poruku, dobijate obaveštenje mejlom, a SMS obaveštenja su opcija. LobbyStack čuva sažetak, transkript i snimak svakog poziva na kontrolnoj tabli.
 - **Neželjeni pozivi.** LobbyStack ne naplaćuje neželjene pozive ni pozive kraće od 10 sekundi.
 - **SMS.** AI ne odgovara na SMS poruke, pa neka osoba vodi računa o svakom broju za poruke koji objavljujete.

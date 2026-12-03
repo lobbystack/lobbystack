@@ -283,7 +283,7 @@ Les limites de LobbyStack :
 - Le numéro du forfait Gratuit répond pendant 14 jours, et ses transferts vont uniquement vers le numéro mobile que vous avez vérifié. Pour garder un numéro, choisissez Starter ou Pro.
 - Il ne réserve que dans Google Calendar, Cal.com ou Calendly. Les CRM et les logiciels de gestion des interventions ou de cabinet dentaire ne s'y connectent que par les webhooks et l'API REST.
 - L'IA ne répond pas aux SMS. Votre équipe y répond depuis le tableau de bord.
-- Les transferts vont vers un seul numéro par entreprise, et un appel téléphonique se termine au bout de 30 minutes.
+- Les transferts vont vers votre numéro de transfert, ou vers un employé que l'appelant demande par son nom, et un appel téléphonique se termine au bout de 30 minutes.
 - Les SMS de confirmation et de rappel de rendez-vous n'atteignent que les numéros américains et canadiens.
 
 Choisissez un autre fournisseur dans ces cas :

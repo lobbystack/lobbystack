@@ -45,7 +45,7 @@ Smith.ai has spent years building receptionist operations. Its AI product advert
 
 That service model fits law firms, consultancies, and other businesses where a difficult call may need a trained person outside the customer's own staff. It can also reduce the work of building an escalation roster.
 
-LobbyStack transfers a call to the one number you set, and the person who answers gets no briefing first. Your team can read the transcript and summary in the dashboard. LobbyStack does not include a third-party receptionist workforce. Your staff or chosen answering partner owns the human conversation.
+LobbyStack transfers a call to the number you set, or to an employee the caller asks for by name, and the person who answers gets no briefing first. Your team can read the transcript and summary in the dashboard. LobbyStack does not include a third-party receptionist workforce. Your staff or chosen answering partner owns the human conversation.
 
 ## The price includes different labor models
 

@@ -112,7 +112,7 @@ What doesn't, from France:
 - Billing in US dollars: the euro amount depends on the exchange rate and your bank.
 - Booking confirmation and reminder texts only go to US and Canadian numbers. Email alerts to your team work anywhere.
 - Google Calendar, Cal.com and Calendly are the only calendars, and there's no direct CRM or business-software integration: you connect other tools through signed webhooks or the REST API.
-- Transfers go to one number, with no introduction of the caller to the person who answers.
+- Transfers go to your transfer number, or to an employee's phone when the caller asks for them by name. The person who answers gets no introduction of the caller.
 
 Pick a French provider if you want a French number, texts to your customers' mobiles or an invoice in euros. Konten has the cheapest minute among the entry plans but doesn't book appointments, Callsens takes five calls at once on its entry plan, and Elio waives its setup fee. LobbyStack fits better if your callers speak many languages, if your team wants to host the code itself, or if you also operate in the US, Canada, the UK, Australia or New Zealand.
 
@@ -141,7 +141,7 @@ A phone answering service puts a person on the line and charges per call; an AI 
 
 ### Can an AI phone system transfer calls to a person?
 
-Yes, all five providers in this guide describe transfers to your team. You decide when: urgent calls, caller requests or certain hours. At LobbyStack, transfers go to one number. If a transfer fails, the receptionist tells the caller and offers to take a message, and your team can get an alert.
+Yes, all five providers in this guide describe transfers to your team. You decide when: urgent calls, caller requests or certain hours. At LobbyStack, transfers go to your transfer number, or to an employee's phone when the caller asks for them by name. If a transfer fails, the receptionist tells the caller and offers to take a message, and your team can get an alert.
 
 ### Do I need to switch phone carriers?
 

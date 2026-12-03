@@ -100,7 +100,7 @@ Peerlogic sells a dental phone system with AI on top ([pricing page](https://www
 
 LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute. Pro costs $100 for 500 minutes, then $0.18. Billed annually, they cost $24 and $80 a month, and no plan has a setup fee. LobbyStack counts usage in seconds and doesn't bill spam or calls under 10 seconds.
 
-It answers your practice's line when you forward it: overflow, lunch, after hours or every call. It collects a new patient's name, insurance carrier and reason for the visit, then books an open slot in Google Calendar, Cal.com or Calendly within your opening hours. When the patient agrees, it texts a confirmation and a 24-hour reminder to US and Canadian numbers. You decide which symptoms count as urgent, such as swelling, fever or a knocked-out tooth, and it transfers those calls to one on-call number. Each call opens in your practice's default language, and the receptionist switches when a patient speaks another one, across 70+ languages on OpenAI GPT-Live.
+It answers your practice's line when you forward it: overflow, lunch, after hours or every call. It collects a new patient's name, insurance carrier and reason for the visit, then books an open slot in Google Calendar, Cal.com or Calendly within your opening hours. When the patient agrees, it texts a confirmation and a 24-hour reminder to US and Canadian numbers. You decide which symptoms count as urgent, such as swelling, fever or a knocked-out tooth, and it transfers those calls to your transfer number, such as the on-call dentist's mobile. Each call opens in your practice's default language, and the receptionist switches when a patient speaks another one, across 70+ languages on OpenAI GPT-Live.
 
 The limits matter more in a dental office than in most businesses. LobbyStack makes no HIPAA claim. It doesn't connect to Dentrix, Open Dental, Eaglesoft or any other practice software, so your team copies bookings over. It doesn't verify insurance, run recall campaigns or reply to patient texts. Self-hosting keeps LobbyStack's copy of call records on your own servers, but Twilio and OpenAI still process the audio. Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. The [AI receptionist for dental offices](/solutions/ai-receptionist-for-dental-offices/) page covers the setup.
 
@@ -169,7 +169,7 @@ The services differ in who decides what counts as urgent, how the on-call dentis
 - **PATLive:** agents relay urgent after-hours details to your on-call team.
 - **Dentina:** emergency and after-hours call forwarding and warm transfers come with Premium.
 - **Viva AI:** emergencies trigger alerts, and Platinum lists live call transfer.
-- **LobbyStack (ours):** you set the triage questions and which answers count as urgent, and it transfers to one on-call number. If the transfer doesn't connect, it offers to take a message and your team can get a "Live call transfer failed" alert.
+- **LobbyStack (ours):** you set the triage questions and which answers count as urgent, and it transfers urgent calls to your transfer number. If the transfer doesn't connect, it offers to take a message and your team can get a "Live call transfer failed" alert.
 
 Put your own after-hours instructions in the script, in your words, and have your dentist approve them. Test one emergency call on each finalist before you sign.
 

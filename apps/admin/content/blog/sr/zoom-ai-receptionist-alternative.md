@@ -27,7 +27,7 @@ LobbyStack uključuje zakazivanje, preusmeravanje poziva, SMS obaveštenja, tran
 | Dodatni minuti | Cena nije objavljena | $0.20 na Starter paketu, $0.18 na Pro paketu |
 | Postojeći telefonski sistem | Radi sa bilo kojim sistemom, bez Zoom Phone | Prosleđivanje poziva sa Vašeg postojećeg broja |
 | Zakazivanje | Zoom Scheduler, Google, Microsoft i Calendly | Zakazivanje u Google Calendar, Cal.com ili Calendly uz poslovna pravila |
-| Preusmeravanje | Asistirano preusmeravanje i preusmeravanje po imenu | Direktno preusmeravanje na jedan broj, bez najave |
+| Preusmeravanje | Asistirano preusmeravanje i preusmeravanje po imenu | Direktno preusmeravanje na Vaš broj ili na zaposlenog po imenu, bez najave |
 | Jezici | 23 u Zoom tabeli cena | Govori više od 70 jezika |
 | Izvorni kod | Nije naveden | Javni repozitorijum pod MIT licencom |
 | Primena | Usluga kojom upravlja Zoom | Upravljani cloud ili samostalno hostovanje |
@@ -74,7 +74,7 @@ Računovodstvena firma ima četiri kancelarije i postojećeg telefonskog provajd
 
 Zoom može da odgovara ako se poveže sa postojećim telefonskim sistemom bez promene lokala i ako se Microsoft ili Google kalendar firme uklapa u navedeni tok zakazivanja. IT tim treba da testira preusmeravanje po imenu, radno vreme, dozvole i izveštaje za sve lokacije.
 
-LobbyStack preusmerava pozive na jedan broj po firmi i ne usmerava pozivaoce između više kancelarija. Može da odgovara ako svaka kancelarija ima svog recepcionera ili ako firmi treba primena unutar infrastrukture koju kontroliše. Tim treba da testira pristup kalendaru, rezervni rad pri otkazu i posao potreban za održavanje steka.
+LobbyStack preusmerava pozive na broj za preusmeravanje firme, ili na zaposlenog koga pozivalac traži po imenu, i ne usmerava pozivaoce između više kancelarija. Može da odgovara ako svaka kancelarija ima svog recepcionera ili ako firmi treba primena unutar infrastrukture koju kontroliše. Tim treba da testira pristup kalendaru, rezervni rad pri otkazu i posao potreban za održavanje steka.
 
 Oba proizvoda treba da prođu kroz iste pozive pre nego što firma prosledi javni broj.
 
@@ -84,7 +84,7 @@ Proverite da li se cena samostalnog proizvoda odnosi na Vaš region, trajanje ug
 
 Zatim testirajte preusmeravanje između AI recepcionera i postojećeg Zoom reda čekanja. Neka jedan pozivalac traži određenog zaposlenog, a drugi pozove van radnog vremena zbog hitnog problema. Proverite prikaz broja pozivaoca, kontekst i rezervni put kada se niko ne javi.
 
-Pustite iste pozive kroz LobbyStack sa telefonskim provajderom koji ste izabrali. LobbyStack preusmerava poziv na jedan broj, bez najave osobi koja se javi. Ako preusmeravanje ne uspe, recepcioner nudi da primi poruku, a Vaš tim može da dobije obaveštenje „Preusmeravanje poziva nije uspelo“. Za firmu čiji telefoni već rade na Zoomu, besprekorna predaja poziva u Zoomu može biti važnija od pristupa izvornom kodu. Tim sa ugovorima sa provajderima ili pravilima za infrastrukturu treba da izračuna koliko posla traži uklapanje Zooma u ta ograničenja.
+Pustite iste pozive kroz LobbyStack sa telefonskim provajderom koji ste izabrali. LobbyStack preusmerava poziv na Vaš broj za preusmeravanje, ili na zaposlenog koga pozivalac traži po imenu, bez najave osobi koja se javi. Ako preusmeravanje ne uspe, recepcioner nudi da primi poruku, a Vaš tim može da dobije obaveštenje „Preusmeravanje poziva nije uspelo“. Za firmu čiji telefoni već rade na Zoomu, besprekorna predaja poziva u Zoomu može biti važnija od pristupa izvornom kodu. Tim sa ugovorima sa provajderima ili pravilima za infrastrukturu treba da izračuna koliko posla traži uklapanje Zooma u ta ograničenja.
 
 ## Izaberite Zoom ako
 

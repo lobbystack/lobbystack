@@ -134,9 +134,9 @@ Rosie's $49 plan covers 250 minutes but has no transfers and books only by texte
 
 LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute. Pro costs $100 for 500 minutes, then $0.18. Billed annually, they cost $24 and $80 a month, and no plan has a setup fee. LobbyStack counts usage in seconds, and spam and calls under 10 seconds aren't billed. Starter answers 10 calls at once and Pro has no limit, which matters when a building-wide outage sends many tenants to the phone together.
 
-The receptionist speaks 70+ languages on OpenAI GPT-Live, including Spanish and Serbian. You write your emergency list in plain language, and it transfers matching calls to one number. If the transfer can't go through, it tells the caller, offers to take a message, and your team can get a "Live call transfer failed" alert. It books showings into Google Calendar, Cal.com or Calendly and, when the caller agrees, texts a confirmation and a 24-hour reminder to US and Canadian numbers. Every call gets a summary, transcript and recording in the dashboard, and messages trigger an email alert.
+The receptionist speaks 70+ languages on OpenAI GPT-Live, including Spanish and Serbian. You write your emergency list in plain language, and it transfers matching calls to your transfer number. If the transfer can't go through, it tells the caller, offers to take a message, and your team can get a "Live call transfer failed" alert. It books showings into Google Calendar, Cal.com or Calendly and, when the caller agrees, texts a confirmation and a 24-hour reminder to US and Canadian numbers. Every call gets a summary, transcript and recording in the dashboard, and messages trigger an email alert.
 
-LobbyStack doesn't sync with AppFolio, Buildium, Yardi or Rent Manager, so it creates no work orders there. Signed webhooks for 6 events and a REST API can push call details into other tools if someone on your team builds it. Transfers go to one number with no briefing, so there's no on-call rotation, and owner calls can't go live to a different person than emergencies. No human agents back it up, and the AI doesn't reply to texts. Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. See how it sorts tenant calls on the [property management answering page](/solutions/property-management-answering-service/).
+LobbyStack doesn't sync with AppFolio, Buildium, Yardi or Rent Manager, so it creates no work orders there. Signed webhooks for 6 events and a REST API can push call details into other tools if someone on your team builds it. Urgent calls go to your transfer number with no briefing, so there's no on-call rotation. Owners reach a different person live only when they ask for that employee by name. No human agents back it up, and the AI doesn't reply to texts. Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. See how it sorts tenant calls on the [property management answering page](/solutions/property-management-answering-service/).
 
 ## How much do property management answering services cost?
 
@@ -194,13 +194,13 @@ Gas smells, fires and carbon monoxide alarms go to 911 or the gas utility first.
 | Rent Manager Call Center | Agents handle emergencies and dispatching | Not described | Not stated |
 | Goodcall | Transfers to an escalation contact, with a backup | Not described | Not published |
 | Rosie | Notifications; transfers from $149, waterfall on $299 | Waterfall tries several numbers | English, Spanish |
-| LobbyStack (ours) | Your plain-language list; transfer to one number; message and alert if it fails | One transfer number you change in settings | Speaks 70+ languages |
+| LobbyStack (ours) | Your plain-language list; transfer to your transfer number; message and alert if it fails | No schedule; you change the transfer number in settings | Speaks 70+ languages |
 
 ## Should tenant, owner and prospect calls go to different places?
 
 Yes, because they need different people and different speeds. A tenant with water coming through the ceiling needs the on-call tech now. An owner asking about a statement can wait for the manager in the morning. A prospect asking about pets wants a showing slot before they call the next listing.
 
-PATLive says it routes by caller type, so owners reach you and tenants reach the maintenance line. Smith.ai logs existing tenants to their record and creates a lead for new prospects. MAP, Ambs and SAS describe tenant and prospect calls but don't describe owner handling, so ask. With LobbyStack, you write a rule for each caller type, such as taking a message from owners and booking prospects into a showing slot. Every live transfer goes to the same one number.
+PATLive says it routes by caller type, so owners reach you and tenants reach the maintenance line. Smith.ai logs existing tenants to their record and creates a lead for new prospects. MAP, Ambs and SAS describe tenant and prospect calls but don't describe owner handling, so ask. With LobbyStack, you write a rule for each caller type, such as taking a message from owners and booking prospects into a showing slot. Live transfers go to your transfer number, unless the caller asks for an employee by name.
 
 ## Which answering services sync with AppFolio, Buildium, Yardi and Rent Manager?
 
@@ -264,7 +264,7 @@ Yes. MAP, Ambs, Smith.ai and Rosie list English and Spanish, and PATLive offers 
 
 ### What happens if the on-call tech doesn't answer?
 
-MAP keeps escalating until your on-call person confirms receipt. Goodcall can try a backup contact, and Rosie's $299 plan tries several numbers in turn. LobbyStack transfers to one number; if the transfer can't go through, it tells the caller, offers to take a message and can send a "Live call transfer failed" alert. Ask other vendors during the trial.
+MAP keeps escalating until your on-call person confirms receipt. Goodcall can try a backup contact, and Rosie's $299 plan tries several numbers in turn. LobbyStack transfers urgent calls to your transfer number; if the transfer can't go through, it tells the caller, offers to take a message and can send a "Live call transfer failed" alert. Ask other vendors during the trial.
 
 ## How we checked these services
 
@@ -290,7 +290,7 @@ Sources:
 - **People on every emergency call and a confirmed handoff:** MAP Communications, Specialty Answering Service or Ambs Call Center.
 - **Work orders written in your software by live agents:** PATLive or Continental Message Solution, or your software vendor's own line if you run Buildium, AppFolio or Rent Manager.
 - **AI with live receptionists to fall back on:** Smith.ai.
-- **Showings in Google Calendar, Cal.com or Calendly, after-hours triage to one on-call number for $30 to $100 a month, and tenants who speak many languages:** LobbyStack.
+- **Showings in Google Calendar, Cal.com or Calendly, after-hours triage to your on-call number for $30 to $100 a month, and tenants who speak many languages:** LobbyStack.
 
 Want to hear LobbyStack tell a 2 a.m. leak from a dripping faucet before you pay? [Create a free account](https://app.lobbystack.com/en/signup), write your emergency list, and test it with 30 voice minutes a month and a free number for 14 days, no card needed. To keep the number, paid plans start at $30 a month with no setup fee. See how triage and showings work on the [property management answering page](/solutions/property-management-answering-service/).
 

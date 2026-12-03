@@ -45,7 +45,7 @@ Smith.ai godinama gradi službu recepcionera. Njegov AI proizvod navodi prijem p
 
 Taj model usluge odgovara advokatskim kancelarijama, konsultantskim firmama i drugim delatnostima u kojima težak poziv možda zahteva obučenu osobu izvan osoblja same firme. Može i da smanji posao oko pravljenja rasporeda dežurstava.
 
-LobbyStack preusmerava poziv na jedan broj koji podesite, a osoba koja se javi ne dobija prethodno nikakav rezime. Vaš tim može da pročita transkript i rezime na kontrolnoj tabli. LobbyStack ne uključuje recepcionere spoljne firme. Razgovor sa čovekom vodi Vaše osoblje ili partner za javljanje koga izaberete.
+LobbyStack preusmerava poziv na broj koji podesite, ili na zaposlenog koga pozivalac traži po imenu, a osoba koja se javi ne dobija prethodno nikakav rezime. Vaš tim može da pročita transkript i rezime na kontrolnoj tabli. LobbyStack ne uključuje recepcionere spoljne firme. Razgovor sa čovekom vodi Vaše osoblje ili partner za javljanje koga izaberete.
 
 ## Cena uključuje različite modele rada
 
