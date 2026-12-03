@@ -115,7 +115,7 @@ Jeste, za firmu koja već koristi RingEX ili kojoj trebaju CRM sinhronizacija i 
 ### Gde AIR košta više ili nudi manje
 
 - Prekoračenje košta $0.50 po minutu uz zaokruživanje na 30 sekundi, a RingCentral ne objavljuje cene paketa minuta.
-- Česta pitanja navode šest jezika: engleski, španski, francuski, italijanski, nemački i portugalski, a još jezika stiže "uskoro".
+- Stranica proizvoda navodi da podržava više od 10 jezika i imenuje šest: engleski, španski, francuski, italijanski, nemački i portugalski, a još jezika stiže "uskoro".
 - Integracije sa Calendly, Shopify i WhatsApp RingCentral označava kao "uskoro".
 - Posle probnog perioda od 14 dana nema besplatnog paketa.
 - Dodatak od $39 traži plaćenu RingEX licencu.
@@ -194,7 +194,7 @@ Sve smo proverili 9. oktobra 2026. godine:
 - [RingCentral AI Receptionist cene (Kanada)](https://www.ringcentral.com/ca/en/pricing/ai-receptionist.html)
 - [RingCentral AI Receptionist cene (Velika Britanija)](https://www.ringcentral.com/gb/en/pricing/ai-receptionist.html)
 - [RingCentral AI Receptionist cene (Australija)](https://www.ringcentral.com/au/en/pricing/ai-receptionist.html)
-- [RingCentral AI Receptionist: stranica proizvoda i česta pitanja](https://www.ringcentral.com/air.html)
+- [RingCentral AI Receptionist: stranica proizvoda i česta pitanja](https://www.ringcentral.com/products/ai-receptionist)
 - [RingCentral uslovi za dodatne usluge](https://www.ringcentral.com/legal/add-on-services.html)
 - [RingCentral paketi i cene](https://www.ringcentral.com/office/plansandpricing.html)
 - [RingCentral blog: AI Receptionist, SMS poruke, redovi čekanja i integracije](https://www.ringcentral.com/us/en/blog/ai-receptionist-texts-call-queues-integrations/)
