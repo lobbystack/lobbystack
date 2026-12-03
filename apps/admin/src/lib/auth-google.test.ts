@@ -25,8 +25,8 @@ function idToken(claims: Record<string, unknown>): string {
   return `${part({ alg: "RS256", kid: "fixture" })}.${part({ iss: "https://accounts.google.com", aud: "client-id", ...claims })}.signature`;
 }
 
-/** Starts Google sign-in the way AuthCard does, then returns from Google as the given account. */
-async function signInWithGoogle(account: { sub: string; email: string; email_verified: boolean }) {
+/** Starts Google sign-in the way AuthCard does. */
+async function startGoogle() {
   const { getAuth } = await import("./auth");
   const auth = getAuth() as { handler: (request: Request) => Promise<Response> };
   const start = await auth.handler(new Request(`${base}/api/auth/sign-in/social`, {
@@ -35,6 +35,12 @@ async function signInWithGoogle(account: { sub: string; email: string; email_ver
     body: JSON.stringify({ provider: "google", callbackURL: `${page}&google=login`, newUserCallbackURL: `${page}&google=signup`, errorCallbackURL: page, additionalData: { preferredLocale: "fr" } }),
   }));
   const authorize = new URL((await start.json() as { url: string }).url);
+  return { auth, start, authorize };
+}
+
+/** Starts Google sign-in, then returns from Google as the given account. */
+async function signInWithGoogle(account: { sub: string; email: string; email_verified: boolean }) {
+  const { auth, start, authorize } = await startGoogle();
   vi.stubGlobal("fetch", vi.fn(async () => Response.json({ access_token: "access", id_token: idToken({ ...account, name: "Owner" }), token_type: "Bearer", expires_in: 3600, scope: "openid https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile" })));
   const cookie = start.headers.getSetCookie().map(value => value.split(";")[0]).join("; ");
   const callback = await auth.handler(new Request(`${base}/api/auth/callback/google?code=fixture&state=${authorize.searchParams.get("state")}`, { headers: { cookie, ...hostBrand } }));
@@ -70,6 +76,33 @@ it("asks Google for the sign-in scopes only and creates a new user in the page's
   expect(callback.headers.getSetCookie().some(value => value.startsWith("better-auth.session_token="))).toBe(true);
   expect(store.tables.user).toEqual([expect.objectContaining({ email: "new@example.invalid", emailVerified: true, preferredLocale: "fr" })]);
   expect(store.tables.account).toEqual([expect.objectContaining({ providerId: "google", accountId: "google-new" })]);
+});
+
+it("keeps the state cookie as long as Better Auth keeps the sign-in state", async () => {
+  const before = Date.now();
+  const { start } = await startGoogle();
+  const attributes = start.headers.getSetCookie().find(value => value.startsWith("better-auth.state="))?.split(";").map(part => part.trim().toLowerCase());
+  // Better Auth keeps the state for ten minutes; a cookie that expired sooner failed people who took longer on Google's screens.
+  const storedUntil = (store.tables.verification?.[0]?.expiresAt as Date).getTime();
+  expect(storedUntil - before).toBeGreaterThanOrEqual(600_000);
+  expect(storedUntil - before).toBeLessThan(605_000);
+  expect(attributes).toContain("max-age=600");
+  expect(attributes).toEqual(expect.arrayContaining(["httponly", "samesite=lax", "path=/"]));
+});
+
+it("sends a Google answer it can't match to a sign-in back to the sign-in page with the error", async () => {
+  const { getAuth } = await import("./auth");
+  const { isLegacyPublicRoutePath } = await import("./locale-path");
+  const auth = getAuth() as { handler: (request: Request) => Promise<Response> };
+  // With no sign-in state there's no page to go back to, so Better Auth uses its error URL.
+  const unknown = await auth.handler(new Request(`${base}/api/auth/callback/google?code=fixture&state=unknown`, { headers: hostBrand }));
+  expect(unknown.headers.get("location")).toBe("/login?error=state_mismatch");
+  const missing = await auth.handler(new Request(`${base}/api/auth/callback/google?code=fixture`, { headers: hostBrand }));
+  expect(missing.headers.get("location")).toBe("/login?error=state_not_found");
+  const errorPage = await auth.handler(new Request(`${base}/api/auth/error?error=state_mismatch`, { headers: hostBrand }));
+  expect(errorPage.headers.get("location")).toBe("/login?error=state_mismatch");
+  // The proxy sends /login on to the sign-in page in the visitor's language, query included.
+  expect(isLegacyPublicRoutePath("/login")).toBe(true);
 });
 
 it("links Google to an existing verified account with the same email", async () => {

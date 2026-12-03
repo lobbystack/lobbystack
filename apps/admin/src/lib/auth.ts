@@ -85,6 +85,9 @@ export function googleSignInAllowed(headers: Headers): boolean {
 // Better Auth's paths that start or finish a sign-in with Google, or link a Google account.
 const socialSignInPaths = new Set(["/sign-in/social", "/link-social", "/callback/:id"]);
 
+/** How long Better Auth keeps an OAuth sign-in's state (`expiresAt` in better-auth's state.mjs). */
+const GOOGLE_STATE_TTL_SECONDS = 600;
+
 const DEFAULT_APP_ORIGIN = "http://localhost:3000";
 
 /**
@@ -375,9 +378,15 @@ function createAuth(adapterDatabase?: Parameters<typeof drizzleAdapter>[0]) {
     trustedOrigins: authTrustedOrigins,
     secret: process.env.BETTER_AUTH_SECRET ?? process.env.SESSION_ENCRYPTION_KEY ?? "development-only-change-me",
     ...(secondaryStorage ? { secondaryStorage } : {}),
+    // A Google answer that carries no page to return to lands on the sign-in page, which shows
+    // the error, instead of Better Auth's own error page. The proxy adds the visitor's locale.
+    onAPIError: { errorURL: "/login" },
     advanced: {
       useSecureCookies: secureCookies,
       database: { generateId: () => randomUUID() },
+      // Better Auth keeps Google's sign-in state for 10 minutes but its cookie for 5, so
+      // anyone slower on Google's screens came back to "State mismatch". Match the two.
+      cookies: { state: { attributes: { maxAge: GOOGLE_STATE_TTL_SECONDS } } },
       // Only an explicitly configured, ingress-controlled single-value header
       // is trusted. Without the opt-in Better Auth keeps its default
       // `x-forwarded-for`, which rejects a multi-hop chain and fails closed to
