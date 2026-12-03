@@ -5,7 +5,7 @@ export const pricingSectionCopy = {
   en: {
     heading: "Plans for businesses of every size",
     intro:
-      "Start free for 14 days. Starter and Pro add a dedicated number, more minutes and clear overage rates.",
+      "Start free. Starter and Pro add a dedicated number, more minutes and clear overage rates.",
     monthly: "Monthly",
     annual: "Annual",
     save: "Save 20%",
@@ -25,7 +25,7 @@ export const pricingSectionCopy = {
   fr: {
     heading: "Des forfaits pour entreprises de toute taille",
     intro:
-      "Commencez gratuitement pendant 14 jours. Starter et Pro ajoutent un numéro dédié, plus de minutes et des tarifs de dépassement clairs.",
+      "Commencez gratuitement. Starter et Pro ajoutent un numéro dédié, plus de minutes et des tarifs de dépassement clairs.",
     monthly: "Mensuel",
     annual: "Annuel",
     save: "Économisez 20 %",
@@ -45,7 +45,7 @@ export const pricingSectionCopy = {
   es: {
     heading: "Planes para negocios de todos los tamaños",
     intro:
-      "Empiece gratis durante 14 días. Starter y Pro añaden un número dedicado, más minutos y tarifas de excedente claras.",
+      "Empiece gratis. Starter y Pro añaden un número dedicado, más minutos y tarifas de excedente claras.",
     monthly: "Mensual",
     annual: "Anual",
     save: "Ahorre 20%",
@@ -65,7 +65,7 @@ export const pricingSectionCopy = {
   sr: {
     heading: "Paketi za firme svih veličina",
     intro:
-      "Počnite besplatno na 14 dana. Starter i Pro donose namenski broj, više minuta i jasne cene prekoračenja.",
+      "Počnite besplatno. Starter i Pro donose namenski broj, više minuta i jasne cene prekoračenja.",
     monthly: "Mesečno",
     annual: "Godišnje",
     save: "Uštedite 20%",
