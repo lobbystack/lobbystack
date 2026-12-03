@@ -741,13 +741,16 @@ describe("worker handlers", () => {
       // Twilio answers 404 for a number the account no longer has, which the provider reports as missing.
       if (!owned.delete(providerPhoneId)) throw new CarrierNumberMissingError("twilio", providerPhoneId);
     });
-    const twilio = { releasePhoneNumber };
+    // The SIP trunk answers, so the account is this deployment's and a 404 means the number is gone.
+    const fetchSipTrunk = vi.fn(async () => undefined);
+    const twilio = { releasePhoneNumber, fetchSipTrunk };
+    const trunked = { TWILIO_SIP_TRUNK_SID: "TK1" };
     // The business is gone, so the job names none.
     const job = (payload: Record<string, unknown>): JobEnvelope => ({ jobId: randomUUID(), type: "phoneNumber.releaseDeleted", queue: "maintenance", businessId: null, payload, trace: {}, idempotencyKey: `phone-number:${randomUUID()}:release-deleted`, scheduled: false });
 
     expect(await handleJob(job({ providerPhoneId: "PN1", e164: "+14165550101" }), { domain, telephony: twilioTelephony(twilio) })).toEqual({ status: "completed", entityId: "PN1" });
     // Run again, or after a reclaim got there first, it finds the number released already.
-    expect(await handleJob(job({ providerPhoneId: "PN1", e164: "+14165550101" }), { domain, telephony: twilioTelephony(twilio) })).toEqual({ status: "skipped", entityId: "PN1" });
+    expect(await handleJob(job({ providerPhoneId: "PN1", e164: "+14165550101" }), { domain, telephony: twilioTelephony(twilio, trunked) })).toEqual({ status: "skipped", entityId: "PN1" });
     expect(await handleJob(job({ providerPhoneId: "PN2", e164: "+14165550000" }), { domain, telephony: twilioTelephony(twilio) })).toEqual({ status: "skipped", entityId: "PN2" });
     expect(owned.has("PN2")).toBe(true);
     // Any other failure, or a worker that can't release numbers, runs the job again.
@@ -757,6 +760,9 @@ describe("worker handlers", () => {
     expect(await handleJob(job({ providerPhoneId: "PN3", e164: "+14165550103" }), { domain, telephony: twilioTelephony(twilio) })).toEqual({ status: "completed", entityId: "PN3" });
     expect(await handleJob(job({}), { domain, telephony: twilioTelephony(twilio) })).toEqual({ status: "skipped", entityId: "" });
     expect(owned).toEqual(new Set(["PN2"]));
+    expect(fetchSipTrunk).toHaveBeenCalledWith({ trunkSid: "TK1" });
+    // Without a trunk to confirm the account, a 404 might be another account's, so the job fails and runs again.
+    await expect(handleJob(job({ providerPhoneId: "PN1", e164: "+14165550101" }), { domain, telephony: twilioTelephony(twilio, { TWILIO_SIP_TRUNK_SID: "" }) })).rejects.toMatchObject({ name: "CarrierAccountUnconfirmedError" });
   });
 
   it("queues a bounded continuation when expired product events remain", async () => {
@@ -1984,6 +1990,6 @@ describe("worker handlers", () => {
 });
 
 /** The Twilio adapter over a fake Twilio client, built after the test's env stubs. */
-function twilioTelephony(twilio: Record<string, unknown>) {
-  return createTelephony({ ...process.env, TWILIO_ACCOUNT_SID: "AC_test", TWILIO_AUTH_TOKEN: "secret" }, { twilio: (env) => createTwilioCarrier(env, twilio as never), telnyx: () => undefined });
+function twilioTelephony(twilio: Record<string, unknown>, env: Record<string, string> = {}) {
+  return createTelephony({ ...process.env, TWILIO_ACCOUNT_SID: "AC_test", TWILIO_AUTH_TOKEN: "secret", ...env }, { twilio: (env) => createTwilioCarrier(env, twilio as never), telnyx: () => undefined });
 }
