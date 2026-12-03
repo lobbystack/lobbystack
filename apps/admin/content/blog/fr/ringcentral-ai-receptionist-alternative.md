@@ -115,7 +115,7 @@ Oui, pour une entreprise qui utilise déjà RingEX ou qui a besoin de synchronis
 ### Où AIR coûte plus ou fait moins
 
 - Le dépassement coûte 0,50 $ la minute avec arrondi à 30 secondes, et RingCentral ne publie pas le prix des blocs de minutes.
-- Sa FAQ liste six langues : anglais, espagnol, français, italien, allemand et portugais. RingCentral en annonce d'autres à venir.
+- Sa page produit annonce plus de 10 langues et en nomme six : anglais, espagnol, français, italien, allemand et portugais. RingCentral en annonce d'autres à venir.
 - RingCentral annonce ses intégrations Calendly, Shopify et WhatsApp comme à venir (« coming soon »).
 - Aucun forfait gratuit ne prend le relais après l'essai de 14 jours.
 - L'option à 39 $ exige un poste RingEX payant.
@@ -194,7 +194,7 @@ Toutes consultées le 9 octobre 2026 :
 - [Prix de RingCentral AI Receptionist (Canada)](https://www.ringcentral.com/ca/en/pricing/ai-receptionist.html)
 - [Prix de RingCentral AI Receptionist (Royaume-Uni)](https://www.ringcentral.com/gb/en/pricing/ai-receptionist.html)
 - [Prix de RingCentral AI Receptionist (Australie)](https://www.ringcentral.com/au/en/pricing/ai-receptionist.html)
-- [Page produit et FAQ de RingCentral AI Receptionist](https://www.ringcentral.com/ai-receptionist.html)
+- [Page produit et FAQ de RingCentral AI Receptionist](https://www.ringcentral.com/products/ai-receptionist)
 - [Conditions de service des options RingCentral](https://www.ringcentral.com/legal/add-on-services.html)
 - [Forfaits et prix RingCentral](https://www.ringcentral.com/office/plansandpricing.html)
 - [Blog RingCentral : SMS, files d'attente et intégrations d'AI Receptionist](https://www.ringcentral.com/us/en/blog/ai-receptionist-texts-call-queues-integrations/)
