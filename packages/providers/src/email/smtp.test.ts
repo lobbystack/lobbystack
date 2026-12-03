@@ -187,6 +187,9 @@ describe("SMTP delivery", () => {
     // A provider that refuses the recipient only after DATA names it with a recipient status.
     expect(isSmtpRecipientRejection(smtpError("Message failed", "550 5.1.1 The email account that you tried to reach does not exist", "DATA"))).toBe(true);
     expect(isSmtpRecipientRejection({ response: "  553-5.1.3 Bad destination mailbox address syntax" })).toBe(true);
+    expect(isSmtpRecipientRejection(smtpError("Can't send mail - all recipients were rejected", "550 5.1.1 <nobody@example.org>: Recipient address rejected: User unknown", "RCPT TO", { rejected: ["nobody@example.org"] }))).toBe(true);
+    expect(isSmtpRecipientRejection(smtpError("Recipient command failed", "550 5.2.1 Mailbox disabled", "RCPT TO"))).toBe(true);
+    expect(isSmtpRecipientRejection(smtpError("Recipient command failed", "553 Requested action not taken: mailbox name not allowed", "RCPT TO"))).toBe(true);
 
     // The sender, the credentials or the message: still reported.
     expect(isSmtpRecipientRejection(Object.assign(new Error("Message failed: 550 This API key is not authorized to send emails from receptionistportal.com"), { responseCode: 550, code: "EENVELOPE" }))).toBe(false);
@@ -194,6 +197,11 @@ describe("SMTP delivery", () => {
     expect(isSmtpRecipientRejection(smtpError("Invalid login", "535 5.7.8 Authentication credentials invalid", "AUTH PLAIN"))).toBe(false);
     expect(isSmtpRecipientRejection(smtpError("Message failed", "554 5.7.1 Message rejected as spam", "DATA"))).toBe(false);
     expect(isSmtpRecipientRejection(smtpError("Message failed", "550 5.1.1234567890 Not a status code", "DATA"))).toBe(false);
+    // A relay that refuses this sender or its credentials answers RCPT TO, and nodemailer lists the recipient as rejected.
+    expect(isSmtpRecipientRejection(smtpError("Can't send mail - all recipients were rejected", "554 5.7.1 <owner@example.org>: Relay access denied", "RCPT TO", { rejected: ["owner@example.org"] }))).toBe(false);
+    expect(isSmtpRecipientRejection(smtpError("Can't send mail - all recipients were rejected", "550 5.7.54 SMTP; Unable to relay recipient in non-accepted domain", "RCPT TO", { rejected: ["owner@example.org"] }))).toBe(false);
+    expect(isSmtpRecipientRejection(smtpError("Recipient command failed", "554 Relay access denied", "RCPT TO"))).toBe(false);
+    expect(isSmtpRecipientRejection(smtpError("Message failed", "550 Invalid recipient", "DATA"))).toBe(false);
     // A temporary rejection of the recipient retries.
     expect(isSmtpRecipientRejection(smtpError("Recipient command failed", "450 4.2.1 Mailbox busy", "RCPT TO"))).toBe(false);
     expect(isSmtpRecipientRejection(new Error("connect ECONNREFUSED 127.0.0.1:587"))).toBe(false);
