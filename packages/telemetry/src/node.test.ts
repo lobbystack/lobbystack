@@ -17,13 +17,16 @@ describe("trace sampling", () => {
 });
 
 describe("exception capture", () => {
-  it("sends exceptions from a deployed build and keeps a local runtime's out, unless it opts in", () => {
+  it("sends exceptions from a production runtime and keeps a local runtime's out, unless it opts in", () => {
     expect(exceptionCaptureEnabled({ NODE_ENV: "production", SERVICE_VERSION: "3f96ae77f" })).toBe(true);
     expect(exceptionCaptureEnabled({ NODE_ENV: "production", RAILWAY_GIT_COMMIT_SHA: "3f96ae77f", SERVICE_VERSION: "development" })).toBe(true);
+    // A Docker Compose self-host builds with SERVICE_VERSION=development from .env.example and runs with NODE_ENV=production.
+    expect(exceptionCaptureEnabled({ NODE_ENV: "production", SERVICE_VERSION: "development" })).toBe(true);
+    expect(exceptionCaptureEnabled({ NODE_ENV: "production" })).toBe(true);
+    // `next dev` sets NODE_ENV to development; the worker's `tsx watch` leaves it unset.
     expect(exceptionCaptureEnabled({ NODE_ENV: "development", SERVICE_VERSION: "development" })).toBe(false);
     expect(exceptionCaptureEnabled({ NODE_ENV: "development", SERVICE_VERSION: "3f96ae77f" })).toBe(false);
-    expect(exceptionCaptureEnabled({ NODE_ENV: "production" })).toBe(false);
-    expect(exceptionCaptureEnabled({ NODE_ENV: "production", SERVICE_VERSION: "development" })).toBe(false);
+    expect(exceptionCaptureEnabled({ SERVICE_VERSION: "development" })).toBe(false);
     expect(exceptionCaptureEnabled({})).toBe(false);
     expect(exceptionCaptureEnabled({ NODE_ENV: "development", POSTHOG_CAPTURE_DEV_EXCEPTIONS: "true" })).toBe(true);
     expect(exceptionCaptureEnabled({ NODE_ENV: "development", POSTHOG_CAPTURE_DEV_EXCEPTIONS: "1" })).toBe(false);

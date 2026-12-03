@@ -28,6 +28,14 @@ describe("server exception reporting", () => {
     expect(mocks.capture).toHaveBeenCalledTimes(1);
     expect(mocks.capture.mock.calls[0]![2]).toMatchObject({ service: "lobbystack-admin", environment: "development", release: "development" });
   });
+  it("reports a Docker Compose self-host's exceptions, whose release reads development", async () => {
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN", "fixture");
+    vi.stubEnv("SERVICE_VERSION", "development");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await reportServerError(new Error("Self-hosted failure"), { operation: "fixture" });
+    expect(mocks.capture).toHaveBeenCalledTimes(1);
+    expect(mocks.capture.mock.calls[0]![2]).toMatchObject({ service: "lobbystack-admin", release: "development" });
+  });
   it("captures sanitized diagnostics once and retains correlation", async () => {
     vi.stubEnv("NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN", "fixture");
     vi.spyOn(console, "error").mockImplementation(() => {});

@@ -376,16 +376,18 @@ export function telemetryRelease(env: Record<string, string | undefined> = proce
 }
 
 /**
- * Whether this process sends exceptions to PostHog error tracking. A local
- * runtime, one whose NODE_ENV isn't production or whose release is
- * "development", often holds the production project key, so its exceptions
- * stay out of production error tracking unless
- * POSTHOG_CAPTURE_DEV_EXCEPTIONS is "true". Product analytics events don't
- * read this.
+ * Whether this process sends exceptions to PostHog error tracking. A
+ * production runtime always does: the release images and Docker Compose set
+ * NODE_ENV to production, and a self-hosted image may still carry the release
+ * "development". `pnpm dev` doesn't: `next dev` sets NODE_ENV to development
+ * and the worker's `tsx watch` leaves it unset. Since that runtime often holds
+ * the production project key, its exceptions stay out of production error
+ * tracking unless POSTHOG_CAPTURE_DEV_EXCEPTIONS is "true". Product analytics
+ * events don't read this.
  */
 export function exceptionCaptureEnabled(env: Record<string, string | undefined> = process.env): boolean {
   if (env.POSTHOG_CAPTURE_DEV_EXCEPTIONS?.trim() === "true") return true;
-  return env.NODE_ENV === "production" && telemetryRelease(env) !== "development";
+  return env.NODE_ENV === "production";
 }
 
 export type ExceptionProperties = Record<string, string | number | boolean | null | undefined | Record<string, string>>;

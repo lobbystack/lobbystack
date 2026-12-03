@@ -42,9 +42,21 @@ describe("worker failure reporting", () => {
     mocks.capture.mockClear();
   });
 
+  it("captures the failures of a Docker Compose self-host, whose release reads development", async () => {
+    vi.stubEnv("SERVICE_VERSION", "development");
+    vi.stubEnv("RAILWAY_GIT_COMMIT_SHA", undefined);
+    vi.stubEnv("RAILWAY_DEPLOYMENT_ID", undefined);
+    const events = new EventEmitter();
+    createFailureReporter().attach(events as never, "default");
+    events.emit("failed", job(5, 5), new Error("Polar API returned 503"));
+    await vi.waitFor(() => expect(mocks.capture).toHaveBeenCalledTimes(1));
+    expect(mocks.capture.mock.calls[0]![2]).toMatchObject({ service: "lobbystack-worker", release: "development" });
+  });
+
   it.each([
     ["a development runtime", { NODE_ENV: "development" }],
-    ["a production build without a release", { SERVICE_VERSION: undefined, RAILWAY_GIT_COMMIT_SHA: undefined, RAILWAY_DEPLOYMENT_ID: undefined }],
+    // `pnpm dev:worker` runs `tsx watch`, which leaves NODE_ENV unset.
+    ["a runtime without NODE_ENV, as `pnpm dev:worker` runs", { NODE_ENV: undefined, SERVICE_VERSION: undefined, RAILWAY_GIT_COMMIT_SHA: undefined, RAILWAY_DEPLOYMENT_ID: undefined }],
   ])("keeps the failures of %s out of PostHog error tracking, unless it opts in", async (_label, env) => {
     for (const [name, value] of Object.entries(env)) vi.stubEnv(name, value);
     const events = new EventEmitter();
