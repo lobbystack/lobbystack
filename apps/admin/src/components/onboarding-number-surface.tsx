@@ -31,10 +31,11 @@ const REFUSAL_KEYS: Record<string, string> = {
   trial_country_mismatch: "number.refusals.countryMismatch",
   number_country_restricted: "number.refusals.countryRestricted",
   number_country_unknown: "number.refusals.countryUnknown",
+  number_country_mismatch: "number.refusals.countryChanged",
 };
 
 // No plan gets a number here, so the step shows the line alone.
-const NO_PLAN_REFUSALS = new Set(["number_country_restricted", "number_country_unknown"]);
+const NO_PLAN_REFUSALS = new Set(["number_country_restricted", "number_country_unknown", "number_country_mismatch"]);
 
 /**
  * countryLocked: numbers come only from suggestedCountry, the country of the
