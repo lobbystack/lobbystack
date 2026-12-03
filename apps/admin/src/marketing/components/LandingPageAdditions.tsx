@@ -111,7 +111,7 @@ export const homeSectionsCopy = {
           name: "Free",
           price: "$0",
           description:
-            "30 voice minutes and a US or Canadian number free for 14 days.",
+            "30 voice minutes a month and a US or Canadian number free for 14 days.",
         },
         {
           name: "Starter",
@@ -248,7 +248,7 @@ export const homeSectionsCopy = {
           name: "Free",
           price: "$0",
           description:
-            "30 minutes vocales et un numéro américain ou canadien gratuit pendant 14 jours.",
+            "30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours.",
         },
         {
           name: "Starter",
@@ -384,7 +384,7 @@ export const homeSectionsCopy = {
           name: "Free",
           price: "$0",
           description:
-            "30 minutos de voz y un número de EE. UU. o Canadá gratis durante 14 días.",
+            "30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días.",
         },
         {
           name: "Starter",
@@ -520,7 +520,7 @@ export const homeSectionsCopy = {
           name: "Free",
           price: "$0",
           description:
-            "30 minuta razgovora i broj iz SAD ili Kanade besplatno 14 dana.",
+            "30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana.",
         },
         {
           name: "Starter",

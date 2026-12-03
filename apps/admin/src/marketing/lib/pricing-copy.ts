@@ -11,7 +11,7 @@ export const pricingSectionCopy = {
     save: "Save 20%",
     compareHeading: "Compare plans in detail",
     compareIntro:
-      "Free gives you 30 voice minutes and a phone number for 14 days. Starter and Pro add a dedicated number and monthly allowances.",
+      "Free gives you 30 voice minutes a month and a phone number for 14 days. Starter and Pro add a dedicated number and monthly allowances.",
     billingLabel: "Billing interval",
     tableLabel: "Plan comparison table",
     caption:
@@ -31,7 +31,7 @@ export const pricingSectionCopy = {
     save: "Économisez 20 %",
     compareHeading: "Comparer les forfaits en détail",
     compareIntro:
-      "Free vous donne 30 minutes vocales et un numéro de téléphone pendant 14 jours. Starter et Pro ajoutent un numéro dédié et des volumes mensuels.",
+      "Free vous donne 30 minutes vocales par mois et un numéro de téléphone pendant 14 jours. Starter et Pro ajoutent un numéro dédié et des volumes mensuels.",
     billingLabel: "Intervalle de facturation",
     tableLabel: "Tableau de comparaison des forfaits",
     caption:
@@ -51,7 +51,7 @@ export const pricingSectionCopy = {
     save: "Ahorre 20%",
     compareHeading: "Compare los planes en detalle",
     compareIntro:
-      "Free le da 30 minutos de voz y un número de teléfono durante 14 días. Starter y Pro añaden un número dedicado y minutos mensuales incluidos.",
+      "Free le da 30 minutos de voz al mes y un número de teléfono durante 14 días. Starter y Pro añaden un número dedicado y minutos mensuales incluidos.",
     billingLabel: "Periodo de facturación",
     tableLabel: "Tabla comparativa de planes",
     caption:
@@ -71,7 +71,7 @@ export const pricingSectionCopy = {
     save: "Uštedite 20%",
     compareHeading: "Detaljno uporedite pakete",
     compareIntro:
-      "Free Vam daje 30 minuta razgovora i broj telefona na 14 dana. Starter i Pro dodaju namenski broj i mesečne kvote.",
+      "Free Vam daje 30 minuta razgovora mesečno i broj telefona na 14 dana. Starter i Pro dodaju namenski broj i mesečne kvote.",
     billingLabel: "Period naplate",
     tableLabel: "Tabela poređenja paketa",
     caption: "Poređenje funkcija paketa Free, Starter, Pro i Enterprise.",

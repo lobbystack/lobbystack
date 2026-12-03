@@ -20,7 +20,7 @@ export const pricingFaqs: FaqItem[] = [
   {
     question: "Can I use LobbyStack for free?",
     answer:
-      "Yes. Free includes 30 voice minutes, with no credit card. Test your receptionist in your browser and, where a free trial is available, get a phone number free for 14 days. Pick Starter or Pro to keep the number.",
+      "Yes. Free includes 30 voice minutes a month, with no credit card. Test your receptionist in your browser and, where a free trial is available, get a phone number free for 14 days. Pick Starter or Pro to keep the number.",
   },
   {
     question: "What AI receptionist features are available today?",
@@ -49,7 +49,7 @@ export const pricingFaqsFr: FaqItem[] = [
   {
     question: "Puis-je utiliser LobbyStack gratuitement ?",
     answer:
-      "Oui. Free inclut 30 minutes vocales, sans carte bancaire. Testez votre réceptionniste dans le navigateur et, là où l’essai gratuit est proposé, obtenez un numéro de téléphone gratuit pendant 14 jours. Choisissez Starter ou Pro pour garder le numéro.",
+      "Oui. Free inclut 30 minutes vocales par mois, sans carte bancaire. Testez votre réceptionniste dans le navigateur et, là où l’essai gratuit est proposé, obtenez un numéro de téléphone gratuit pendant 14 jours. Choisissez Starter ou Pro pour garder le numéro.",
   },
   {
     question:
@@ -78,7 +78,7 @@ export const pricingFaqsEs: FaqItem[] = [
   {
     question: "¿Puedo usar LobbyStack gratis?",
     answer:
-      "Sí. Free incluye 30 minutos de voz, sin tarjeta de crédito. Pruebe a su recepcionista en el navegador y, donde haya prueba gratuita, obtenga un número de teléfono gratis durante 14 días. Elija Starter o Pro para conservar el número.",
+      "Sí. Free incluye 30 minutos de voz al mes, sin tarjeta de crédito. Pruebe a su recepcionista en el navegador y, donde haya prueba gratuita, obtenga un número de teléfono gratis durante 14 días. Elija Starter o Pro para conservar el número.",
   },
   {
     question: "¿Qué funciones de recepcionista con IA están disponibles hoy?",
@@ -106,7 +106,7 @@ export const pricingFaqsSr: FaqItem[] = [
   {
     question: "Mogu li da koristim LobbyStack besplatno?",
     answer:
-      "Da. Free uključuje 30 minuta razgovora, bez platne kartice. Isprobajte Vašeg AI recepcionera u pregledaču, a gde je dostupna besplatna proba, dobijate i broj telefona besplatno na 14 dana. Izaberite Starter ili Pro da zadržite broj.",
+      "Da. Free uključuje 30 minuta razgovora mesečno, bez platne kartice. Isprobajte Vašeg AI recepcionera u pregledaču, a gde je dostupna besplatna proba, dobijate i broj telefona besplatno na 14 dana. Izaberite Starter ili Pro da zadržite broj.",
   },
   {
     question: "Koje funkcije AI recepcionera su dostupne danas?",

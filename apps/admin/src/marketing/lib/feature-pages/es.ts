@@ -455,7 +455,7 @@ export const featurePagesEs: FeaturePagesCopy = {
       {
         question: "¿Va a sonar robótica?",
         answer:
-          "Llame y juzgue. El plan Free incluye 30 minutos de voz, y puede hacer una llamada de prueba desde su navegador.",
+          "Llame y juzgue. El plan Free incluye 30 minutos de voz al mes, y puede hacer una llamada de prueba desde su navegador.",
       },
       {
         question: "¿Puedo cambiar la voz más adelante?",

@@ -9,7 +9,7 @@ export const aiPhoneAnsweringFaqs: FaqItem[] = [
   {
     question: "Is it a good AI answering service for a small business?",
     answer:
-      "Yes. LobbyStack is made for owner-run shops, trades, clinics and salons whose phone rings while everyone is busy. The free plan includes 30 voice minutes. Starter costs $30 a month for 150 minutes and Pro costs $100 a month for 500, with no setup fee on any plan.",
+      "Yes. LobbyStack is made for owner-run shops, trades, clinics and salons whose phone rings while everyone is busy. The free plan includes 30 voice minutes a month. Starter costs $30 a month for 150 minutes and Pro costs $100 a month for 500, with no setup fee on any plan.",
   },
   {
     question: "How long does setup take?",
