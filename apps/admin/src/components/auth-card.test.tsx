@@ -272,6 +272,20 @@ describe("Continue with Google", () => {
     await new Promise(resolve => setTimeout(resolve, 20));
     expect(fetch).toHaveBeenCalledOnce();
   });
+  it("keeps the page's hash when it starts Google from the marketing site's link", async () => {
+    window.history.replaceState(null, "", "/fr/signup?provider=google&source=calculator#plans");
+    vi.mocked(fetch).mockResolvedValue(Response.json({ url: "https://accounts.google.com/o/oauth2/v2/auth?state=fixture", redirect: true }));
+    render(<AuthCard google mode="signup" />);
+    await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+    expect(`${window.location.pathname}${window.location.search}${window.location.hash}`).toBe("/fr/signup?source=calculator#plans");
+  });
+  it("doesn't start Google from the marketing site's link when Google sent an error back", async () => {
+    window.history.replaceState(null, "", "/fr/signup?provider=google&google=error&error=state_mismatch");
+    render(<AuthCard google mode="signup" />);
+    expect(screen.getByText("errors.googleExpired")).toBeTruthy();
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(fetch).not.toHaveBeenCalled();
+  });
   it("keeps the Google button busy after the flow starts, until the browser brings the page back from its cache", async () => {
     vi.mocked(fetch).mockResolvedValue(Response.json({ url: "https://accounts.google.com/o/oauth2/v2/auth?state=fixture", redirect: true }));
     render(<AuthCard google mode="login" />);
