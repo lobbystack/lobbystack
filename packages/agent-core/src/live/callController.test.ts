@@ -1674,6 +1674,45 @@ describe("LiveCallController transcript and silence", () => {
     expect(checkIns(socket)).toHaveLength(1);
   });
 
+  // On a call on December 2, GPT-Live started speaking an answer 25 to 38
+  // seconds after the worker sent it, and a check-in came on top of it.
+  async function answerSent() {
+    const call = await greetedCall();
+    // The caller's words place the session timeline: 3,000 ms in, now.
+    await vi.advanceTimersByTimeAsync(2_000);
+    delegate(call.socket, "item_1", "Which voices do you have?", 3_000);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(sentOfType(call.socket, "session.commentary.append").map((event) => event.event_id)).toContain("answer_item_1");
+    return call;
+  }
+
+  it("doesn't check in on an answer that hasn't been spoken yet, and counts silence once it plays", async () => {
+    fakeTimers();
+    const { socket } = await answerSent();
+    await vi.advanceTimersByTimeAsync(25_000);
+    expect(checkIns(socket)).toHaveLength(0);
+    // GPT-Live speaks the answer 29,000 ms in, and it plays until 33,000 ms.
+    socket.emit("session.output_transcript.delta", { delta: "We have six voices, three female and three male.", start_ms: 29_000, end_ms: 33_000 });
+    await vi.advanceTimersByTimeAsync(13_999);
+    expect(checkIns(socket)).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(checkIns(socket)).toHaveLength(1);
+  });
+
+  it("still checks in when an answer goes unspoken for 40 seconds", async () => {
+    fakeTimers();
+    const { socket, onTimeout } = await answerSent();
+    // The answer went out between 3 and 4 seconds in.
+    await vi.advanceTimersByTimeAsync(38_900);
+    expect(checkIns(socket)).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(1_200);
+    expect(checkIns(socket)).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(checkIns(socket)).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(onTimeout).toHaveBeenCalledWith("silence_timeout");
+  });
+
   it("counts silence once the greeting commands have gone unspoken", async () => {
     fakeTimers();
     const { socket } = setup({ silenceCheckInMs: 10_000, silenceTimeoutMs: 10_000 });
