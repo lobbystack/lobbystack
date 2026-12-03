@@ -293,3 +293,5 @@ Izvori:
 - **Razgledanja u Google Calendar, Cal.com ili Calendly, trijaža hitnih slučajeva van radnog vremena na jedan dežurni broj za $30 do $100 mesečno, i stanari koji govore mnogo jezika:** LobbyStack.
 
 Želite da čujete kako LobbyStack razlikuje curenje vode u 2 ujutru od slavine koja kaplje pre nego što platite? [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup), napišite listu hitnih slučajeva i testirajte ga sa 30 minuta razgovora i besplatnim brojem na 14 dana, bez kartice. Ako želite da zadržite broj, plaćeni paketi počinju od $30 mesečno, bez naknade za aktivaciju. Pogledajte kako rade trijaža i razgledanja na [stranici za upravljanje nekretninama](/sr/solutions/property-management-answering-service/).
+
+Ako Vaš tim i prodaje nekretnine, naš vodič za [javljanje na pozive za agente za nekretnine](/sr/blog/real-estate-answering-service/) poredi opcije za pozive kupaca i prodavaca.
