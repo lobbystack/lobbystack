@@ -155,6 +155,7 @@ export const OPERATIONS_EVENT_NAMES = [
   "ops.outbox.backlog_sample",
   "ops.outbox.flush_failed",
   "ops.trial_number_early_text",
+  "ops.carrier_number_missing",
 ] as const;
 
 export const TELEMETRY_EVENT_NAMES = [
@@ -613,6 +614,8 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   "ops.outbox.flush_failed": ["deploymentMode"],
   // A free trial number got a text within 30 minutes of its claim. minutesSinceClaim: to one decimal. senderKind: short_code, alphanumeric or phone_number. Never the text or a phone number.
   "ops.trial_number_early_text": ["businessId", "deploymentMode", "minutesSinceClaim", "senderKind"],
+  // The carrier no longer had a number we held, so the worker marked it released. carrier: twilio or telnyx. job: route or release, the job that found it. Never the number.
+  "ops.carrier_number_missing": ["businessId", "deploymentMode", "carrier", "job"],
 } satisfies Record<TelemetryEventName, ReadonlyArray<string>>;
 
 export type TelemetryValidationInput = Partial<TelemetryContext> & {

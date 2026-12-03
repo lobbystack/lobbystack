@@ -23,6 +23,7 @@ vi.mock("twilio", () => ({ default: vi.fn(() => mocks.client) }));
 
 import { getTwilioProviderErrorCode, TwilioProvider } from "./twilioProvider";
 import twilio from "twilio";
+import { CarrierNumberMissingError } from "../telephony/types";
 
 describe("TwilioProvider phone provisioning", () => {
   beforeEach(() => vi.clearAllMocks());
@@ -88,6 +89,27 @@ describe("TwilioProvider phone provisioning", () => {
     expect(mocks.numberResource.update).toHaveBeenNthCalledWith(1, { emergencyStatus: "Inactive" });
     expect(mocks.numberResource.update).toHaveBeenNthCalledWith(2, { emergencyAddressSid: "" });
     expect(mocks.numberResource.remove).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports a number the account no longer has, and only that number, as missing", async () => {
+    const notFound = () => Object.assign(new Error("The requested resource was not found"), { status: 404, code: 20404 });
+    const trunkNumbers = { create: vi.fn(), remove: vi.fn() };
+    Object.assign(mocks.client, { trunking: { v1: { trunks: vi.fn(() => ({ phoneNumbers: Object.assign(vi.fn(() => trunkNumbers), trunkNumbers) })) } } });
+
+    mocks.numberResource.remove.mockRejectedValueOnce(notFound());
+    await expect(provider().releasePhoneNumber({ providerPhoneId: "PN404" })).rejects.toMatchObject({ name: "CarrierNumberMissingError", carrier: "twilio", providerPhoneId: "PN404" });
+    mocks.numberResource.fetch.mockRejectedValueOnce(notFound());
+    await expect(provider().routeNumber({ providerPhoneId: "PN404", trunkSid: "TK1", mode: "fallback", fallbackUrl: "https://example.test/voice" })).rejects.toBeInstanceOf(CarrierNumberMissingError);
+    mocks.numberResource.fetch.mockRejectedValueOnce(notFound());
+    await expect(provider().addNumberToSipTrunk({ trunkSid: "TK1", providerPhoneId: "PN404" })).rejects.toBeInstanceOf(CarrierNumberMissingError);
+
+    // A missing trunk answers 404 too, and isn't the number.
+    mocks.numberResource.fetch.mockResolvedValueOnce({ trunkSid: null });
+    trunkNumbers.create.mockRejectedValueOnce(notFound());
+    await expect(provider().addNumberToSipTrunk({ trunkSid: "TK404", providerPhoneId: "PN1" })).rejects.not.toBeInstanceOf(CarrierNumberMissingError);
+    // Nor is any other error on the number.
+    mocks.numberResource.remove.mockRejectedValueOnce(Object.assign(new Error("Server error"), { status: 500 }));
+    await expect(provider().releasePhoneNumber({ providerPhoneId: "PN1" })).rejects.toThrow("Server error");
   });
 
   it("preserves actionable purchase error codes", () => {

@@ -1,7 +1,7 @@
 import { assertCertificationOperationAllowed, assertCertificationRecipient } from "@lobbystack/shared";
 
 import { alertSmsFrom, appBaseUrl } from "../telephony/config";
-import { CARRIERS_FORWARDING_REFUSED_CALLS, NumberOrderPendingError, type AlertSmsSender, type AvailablePhoneNumber, type CallCostLookup, type CarrierAdapters, type LineType, type LineTypeLookup, type NumberInventory, type NumberRouting, type PhoneVerifier, type SmsSender, type SmsStatusCallbackIds } from "../telephony/types";
+import { CARRIERS_FORWARDING_REFUSED_CALLS, CarrierNumberMissingError, NumberOrderPendingError, type AlertSmsSender, type AvailablePhoneNumber, type CallCostLookup, type CarrierAdapters, type LineType, type LineTypeLookup, type NumberInventory, type NumberRouting, type PhoneVerifier, type SmsSender, type SmsStatusCallbackIds } from "../telephony/types";
 import { telnyxConfigured, telnyxRegistration, telnyxRequirementGroupId } from "./registration";
 import { TelnyxApiError, TelnyxClient, telnyxPathNumber } from "./telnyxClient";
 import { permanentTelnyxSmsErrorCode, telnyxMessagePricing, type TelnyxMessage } from "./webhooks";
@@ -34,6 +34,20 @@ export type TelnyxCarrierOptions = {
   orderPoll?: { intervalMs: number; attempts: number };
   sleep?: (ms: number) => Promise<void>;
 };
+
+/**
+ * Runs a call on one /phone_numbers resource. Telnyx answers 404 when the
+ * account no longer has the number, which becomes CarrierNumberMissingError.
+ * Wrap only calls on the number itself: a missing connection answers 404 too.
+ */
+async function onNumber<T>(providerPhoneId: string, call: () => Promise<T>): Promise<T> {
+  try {
+    return await call();
+  } catch (error) {
+    if (error instanceof TelnyxApiError && error.status === 404) throw new CarrierNumberMissingError("telnyx", providerPhoneId, error);
+    throw error;
+  }
+}
 
 const digits = (phone: string) => phone.replace(/\D/g, "");
 const E164 = /^\+[1-9]\d{7,14}$/;
@@ -237,8 +251,8 @@ export function createTelnyxCarrier(env: Env = process.env, options: TelnyxCarri
     releasePhoneNumber: async ({ providerPhoneId }) => {
       assertCertificationOperationAllowed();
       const path = `/phone_numbers/${encodeURIComponent(providerPhoneId)}`;
-      const connectionId = (await client.get<Data<TelnyxPhoneNumber>>(path)).data.connection_id;
-      await client.delete(path);
+      const connectionId = (await onNumber(providerPhoneId, () => client.get<Data<TelnyxPhoneNumber>>(path))).data.connection_id;
+      await onNumber(providerPhoneId, () => client.delete(path));
       if (connectionId) await deleteNumberConnection(String(connectionId));
     },
     isNumberUnavailableError: (error) => error instanceof TelnyxNumberOrderError && error.unavailable,
@@ -257,21 +271,21 @@ export function createTelnyxCarrier(env: Env = process.env, options: TelnyxCarri
         const missing = routing.missingSetup();
         if (missing) throw new Error(missing);
         // A number without a connection of its own, such as one on the shared TELNYX_SIP_CONNECTION_ID, gets one.
-        const number = (await client.get<Data<TelnyxPhoneNumber>>(path)).data;
+        const number = (await onNumber(providerPhoneId, () => client.get<Data<TelnyxPhoneNumber>>(path))).data;
         const connectionId = carrierConnectionId ?? await createNumberConnection(number.phone_number);
-        await client.patch(path, { connection_id: connectionId });
+        await onNumber(providerPhoneId, () => client.patch(path, { connection_id: connectionId }));
         // The translated number puts the OpenAI project in the Request-URI, which is how OpenAI finds the project. ignore_for_to_header keeps the dialled number in To.
-        await client.patch(`${path}/voice`, {
+        await onNumber(providerPhoneId, () => client.patch(`${path}/voice`, {
           translated_number: openAiProjectId,
           translated_number_config: "ignore_for_to_header",
           call_forwarding: refusedCallsForwardTo ? { call_forwarding_enabled: true, forwards_to: refusedCallsForwardTo, forwarding_type: "on-failure" } : { call_forwarding_enabled: false },
-        });
+        }));
         return { target: `sip-connection:${connectionId}`, carrierConnectionId: connectionId };
       }
       if (!texmlApplicationId) throw new Error("TELNYX_TEXML_APPLICATION_ID is required to route a Telnyx number to the fallback. See docs/voice/runtime.md.");
       // Telnyx won't keep forwarding on a number assigned to an application, and TeXML must see the dialled number, not the project.
-      await client.patch(`${path}/voice`, { translated_number: "", call_forwarding: { call_forwarding_enabled: false } });
-      await client.patch(path, { connection_id: texmlApplicationId });
+      await onNumber(providerPhoneId, () => client.patch(`${path}/voice`, { translated_number: "", call_forwarding: { call_forwarding_enabled: false } }));
+      await onNumber(providerPhoneId, () => client.patch(path, { connection_id: texmlApplicationId }));
       // The number's own connection stays, for when it comes back to the agent.
       return { target: fallbackUrl, ...(carrierConnectionId ? { carrierConnectionId } : {}) };
     },
