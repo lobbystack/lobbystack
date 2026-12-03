@@ -11,10 +11,11 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/c
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { PhoneCountrySelect } from "@/components/phone-country-select";
+import { VerifyPhoneFormSkeleton } from "@/components/loading-skeletons";
 import { formatPhoneNumberDisplay, getPhoneCountryOptions } from "@/lib/phone";
 import { requestJson } from "@/lib/request-json";
 
-type NumberCountries = { trialCountries: string[]; suggestedCountry: string | null };
+type NumberCountries = { trialCountries: string[]; suggestedCountry: string | null; countryLocked?: boolean };
 type CheckResult = { approved: boolean; status: string; remainingAttempts?: number };
 
 const startErrorKeys: Record<string, string> = {
@@ -24,6 +25,7 @@ const startErrorKeys: Record<string, string> = {
   phone_number_invalid: "invalidNumber",
   verification_rate_limited: "rateLimited",
   verification_cooldown: "rateLimited",
+  trial_already_used: "trialUsed",
 };
 
 function errorCode(error: unknown): string | undefined {
@@ -31,18 +33,21 @@ function errorCode(error: unknown): string | undefined {
 }
 
 /**
- * Verifies the signed-in person's mobile before they pick a partner's trial
- * number, whose calls transfer only to the mobile of whoever claims it. It
- * runs the onboarding phone step's checks, from a trial country, without
- * moving the owner's onboarding. A partner member who opened the business
- * verifies here, and so does an owner who has no verified mobile in it yet.
+ * Verifies the signed-in person's mobile before they pick a free trial
+ * number: the host's, which every trial needs a mobile for, or a partner's,
+ * whose calls transfer only to the mobile of whoever claims it. It runs the
+ * onboarding phone step's checks, from a trial country, without moving the
+ * owner's onboarding. When the account's numbers are locked to one country,
+ * the mobile has to be from it, so that's the only country offered.
  */
-export function TrialPhoneVerification({ businessId, onVerified }: { businessId: string; onVerified: () => Promise<unknown> }) {
+export function TrialPhoneVerification({ businessId, onVerified }: { businessId: string; onVerified: (verified: { countryCode: string }) => Promise<unknown> }) {
   const { i18n, t } = useTranslation("settings");
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const query = `businessId=${encodeURIComponent(businessId)}`;
   const numbers = useQuery({ queryKey: ["onboarding-number-countries", businessId], queryFn: () => requestJson<NumberCountries>(`/api/onboarding/numbers?${query}`) });
-  const trialCountries = numbers.data?.trialCountries;
+  const locked = numbers.data?.countryLocked === true ? numbers.data.suggestedCountry : null;
+  const allTrialCountries = numbers.data?.trialCountries;
+  const trialCountries = useMemo(() => locked ? allTrialCountries?.filter((code) => code === locked) : allTrialCountries, [allTrialCountries, locked]);
   const options = useMemo(() => getPhoneCountryOptions(locale).filter((option) => trialCountries?.includes(option.code)), [locale, trialCountries]);
   const [country, setCountry] = useState<Country | null>(null);
   const [phone, setPhone] = useState("");
@@ -66,7 +71,7 @@ export function TrialPhoneVerification({ businessId, onVerified }: { businessId:
   const check = useMutation({
     mutationFn: (value: string) => requestJson<CheckResult>(`/api/onboarding/phone-verification/check?${query}`, { method: "POST", body: JSON.stringify({ attemptId: attempt!.id, code: value }) }),
     onSuccess: async (result) => {
-      if (result.approved) { await onVerified(); return; }
+      if (result.approved) { await onVerified({ countryCode: country ?? "" }); return; }
       setError(result.status === "invalid" && result.remainingAttempts !== undefined ? t("phoneNumber.trialPhone.code.invalid", { count: result.remainingAttempts }) : result.status === "expired" ? t("phoneNumber.trialPhone.code.expired") : t("phoneNumber.trialPhone.code.locked"));
     },
     onError: () => setError(t("phoneNumber.trialPhone.code.failed")),
@@ -87,7 +92,7 @@ export function TrialPhoneVerification({ businessId, onVerified }: { businessId:
     send.mutate();
   }
 
-  if (!country) return <div className="flex justify-center p-6"><LoaderCircle className="size-5 animate-spin text-muted-foreground" /></div>;
+  if (!country) return <VerifyPhoneFormSkeleton labels={{ mobileNumber: t("phoneNumber.trialPhone.fields.mobileNumber"), hint: t("phoneNumber.trialPhone.hint"), submit: t("phoneNumber.trialPhone.sendCode") }} />;
 
   if (attempt) {
     return (

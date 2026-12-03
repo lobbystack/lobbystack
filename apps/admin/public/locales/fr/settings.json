@@ -434,7 +434,8 @@
         "countryMismatch": "Ce numéro ne vient pas du pays choisi.",
         "invalidNumber": "Entrez un numéro de mobile valide.",
         "rateLimited": "Trop de codes demandés. Patientez un moment, puis réessayez.",
-        "sendFailed": "Impossible d'envoyer le code. Réessayez."
+        "sendFailed": "Impossible d'envoyer le code. Réessayez.",
+        "trialUsed": "Ce numéro de mobile a déjà eu un essai gratuit."
       },
       "code": {
         "sentTo": "Entrez le code à 6 chiffres envoyé au {{phone}}.",
