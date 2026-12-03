@@ -45,7 +45,7 @@ async function workspaceWithProvisioningClaim(tx: DatabaseTransaction, idleMinut
   return { userId, businessId, stalledId: stalled!.id };
 }
 
-/** A cloud workspace on the number step whose owner verified no mobile: its trial gets its identity from the network. */
+/** A cloud workspace on the number step whose owner verified no mobile. */
 async function noTextTrialWorkspace(tx: DatabaseTransaction) {
   const userId = randomUUID();
   await tx.insert(users).values({ id: userId, email: `${userId}@example.invalid`, normalizedEmail: `${userId}@example.invalid`, name: "Sam", emailVerified: true });
@@ -65,12 +65,13 @@ async function trialWorkspace(tx: DatabaseTransaction, input: { phone: string; u
   const { businessId } = await createBusiness({ db: tx as unknown as Database }, { userId, name: "Trial workspace", timezone: "America/Toronto", businessType: "test" });
   await tx.execute(sql`reset role`);
   await tx.update(businesses).set({ onboardingStage: "phone_number", deploymentMode: "cloud" }).where(eq(businesses.id, businessId));
-  await tx.insert(onboardingPhoneVerifications).values({ businessId, userId, phoneE164: input.phone, countryCode: "CA", status: "approved", approvedAt: new Date(), expiresAt: new Date(Date.now() + 600_000), requestFingerprint: "test" });
+  // Verified at the phone step, where the lookup called it a mobile.
+  await tx.insert(onboardingPhoneVerifications).values({ businessId, userId, phoneE164: input.phone, countryCode: "CA", lineType: "mobile", status: "approved", approvedAt: new Date(), expiresAt: new Date(Date.now() + 600_000), requestFingerprint: "test" });
   return { userId, businessId };
 }
 
 // The reservation function trusts only the app's login identity, so switch session_user rather than the current role.
-async function reserveAsApp(tx: DatabaseTransaction, input: { userId: string; businessId: string; ipHash?: string; ipCountry?: string }) {
+async function reserveAsApp(tx: DatabaseTransaction, input: { userId: string; businessId: string; ipCountry?: string }) {
   await tx.execute(sql`set local session authorization lobbystack_app`);
   try {
     const db = tx as unknown as Database;
@@ -100,29 +101,26 @@ describe.skipIf(!testUrl)("onboarding number claims against dedicated PostgreSQL
     });
   });
 
-  it("gives one free trial number per account and verified phone, and one per network without a phone", async () => {
+  it("gives one free trial number per account and verified phone, and none without a verified mobile", async () => {
     await rollbackTest(async (tx) => {
       // A verified phone is the identity, so the network isn't recorded or limited.
       const first = await trialWorkspace(tx, { phone: "+14165550111" });
-      expect(await reserveAsApp(tx, { ...first, ipHash: "network-1" })).toMatch(/^[0-9a-f-]{36}$/);
+      expect(await reserveAsApp(tx, { ...first, ipCountry: "CA" })).toMatch(/^[0-9a-f-]{36}$/);
       const trials = await tx.select({ status: numberTrials.status, verifiedPhone: numberTrials.verifiedPhone, ipHash: numberTrials.ipHash }).from(numberTrials).where(eq(numberTrials.businessId, first.businessId));
       expect(trials).toEqual([{ status: "reserved", verifiedPhone: "+14165550111", ipHash: null }]);
 
       const sameAccount = await trialWorkspace(tx, { phone: "+14165550111", userId: first.userId });
-      await expect(reserveAsApp(tx, { ...sameAccount, ipHash: "network-2" })).rejects.toMatchObject({ status: 409, code: "trial_already_used" });
+      await expect(reserveAsApp(tx, sameAccount)).rejects.toMatchObject({ status: 409, code: "trial_already_used" });
       const samePhone = await trialWorkspace(tx, { phone: "+14165550111" });
-      await expect(reserveAsApp(tx, { ...samePhone, ipHash: "network-2" })).rejects.toMatchObject({ status: 409, code: "trial_already_used" });
+      await expect(reserveAsApp(tx, samePhone)).rejects.toMatchObject({ status: 409, code: "trial_already_used" });
       // Another phone verified on the same network is a different person.
       const sameNetwork = await trialWorkspace(tx, { phone: "+14165550122" });
-      expect(await reserveAsApp(tx, { ...sameNetwork, ipHash: "network-1" })).toMatch(/^[0-9a-f-]{36}$/);
+      expect(await reserveAsApp(tx, { ...sameNetwork, ipCountry: "CA" })).toMatch(/^[0-9a-f-]{36}$/);
 
-      // Without a phone, the network is the identity and gets one trial every 30 days.
+      // Without a verified mobile, there is no trial, from a clean network in a trial country too.
       const noText = await noTextTrialWorkspace(tx);
-      expect(await reserveAsApp(tx, { ...noText, ipHash: "network-3", ipCountry: "CA" })).toMatch(/^[0-9a-f-]{36}$/);
-      expect((await tx.select({ verifiedPhone: numberTrials.verifiedPhone, ipHash: numberTrials.ipHash }).from(numberTrials).where(eq(numberTrials.businessId, noText.businessId)))[0]).toEqual({ verifiedPhone: null, ipHash: "network-3" });
-      const secondNoText = await noTextTrialWorkspace(tx);
-      // A direct owner has no phone step to prove themselves with, so the same network gets the plans.
-      await expect(reserveAsApp(tx, { ...secondNoText, ipHash: "network-3", ipCountry: "CA" })).rejects.toMatchObject({ status: 429, code: "trial_ip_limited" });
+      await expect(reserveAsApp(tx, { ...noText, ipCountry: "CA" })).rejects.toMatchObject({ status: 409, code: "phone_verification_required" });
+      expect(await tx.select({ id: numberTrials.id }).from(numberTrials).where(eq(numberTrials.businessId, noText.businessId))).toEqual([]);
     });
   });
 });

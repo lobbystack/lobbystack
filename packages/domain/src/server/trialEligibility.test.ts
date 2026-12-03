@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { browserNumberCountry, hostTrialCountryRefusal, isDisposableTrialEmail, isDisposableTrialIdentity, isDisposableTrialWebsite, isRestrictedNumberIpCountry, isTrustedTrialIpCountry, trialCountryMatches, trialNeedsPhoneVerification, trialNumberCountryForIp, trialSignalsDisagree, trustedTrialIpCountry } from "./trialEligibility";
+import { browserNumberCountry, hostTrialCountryRefusal, isDisposableTrialEmail, isDisposableTrialIdentity, isDisposableTrialWebsite, isRestrictedNumberIpCountry, isTrustedTrialIpCountry, trialCountryMatches, trialNeedsPhoneVerification, trialNumberCountryForIp, trustedTrialIpCountry } from "./trialEligibility";
 
 describe("a trial's disposable email check", () => {
   it("refuses the listed domains and their subdomains, whatever the case", () => {
@@ -54,48 +54,9 @@ describe("a trial's disposable website check", () => {
 });
 
 describe("whether a trial needs a text", () => {
-  const knownNetwork = { ipHash: "network-hash", ipCountry: "CA" };
-
-  it("needs no text when the network and its country are known and new", () => {
-    expect(trialNeedsPhoneVerification(knownNetwork)).toBe(false);
-  });
-
-  it("needs a text when there is no trusted client address", () => {
-    expect(trialNeedsPhoneVerification({ ipCountry: "CA" })).toBe(true);
-    expect(trialNeedsPhoneVerification({ ipHash: null, ipCountry: "CA" })).toBe(true);
-  });
-
-  it("needs a text when the edge could not place the caller", () => {
-    for (const ipCountry of [undefined, null, "", "X", "XXX", "XX", "T1"]) {
-      expect(trialNeedsPhoneVerification({ ...knownNetwork, ipCountry }), String(ipCountry)).toBe(true);
-    }
-  });
-
-  // Whether the number's country fits is trialCountryMatches's question.
-  it("needs no text from a known network in any real country", () => {
-    expect(trialNeedsPhoneVerification({ ...knownNetwork, ipCountry: "fr" })).toBe(false);
-  });
-
-  it("needs a text when the network already started a trial this month", () => {
-    expect(trialNeedsPhoneVerification({ ...knownNetwork, networkTrialStarted: true })).toBe(true);
-  });
-
-  it("needs a text when the browser's time zone puts the person in another country than the network", () => {
-    // A US network from a browser in Dhaka, as a VPN that moves between US cities on each reload shows.
-    expect(trialNeedsPhoneVerification({ ...knownNetwork, ipCountry: "US", browserTimezone: "Asia/Dhaka" })).toBe(true);
-    expect(trialNeedsPhoneVerification({ ...knownNetwork, ipCountry: "CA", browserTimezone: "America/New_York" })).toBe(true);
-    expect(trialNeedsPhoneVerification({ ...knownNetwork, ipCountry: "CA", browserTimezone: "America/Vancouver" })).toBe(false);
-    // A US territory's network is a US one, and so is its zone.
-    expect(trialNeedsPhoneVerification({ ...knownNetwork, ipCountry: "GU", browserTimezone: "Pacific/Guam" })).toBe(false);
-    expect(trialNeedsPhoneVerification({ ...knownNetwork, ipCountry: "US", browserTimezone: "America/St_Thomas" })).toBe(false);
-  });
-
-  it("goes by the network alone without a zone that names a country", () => {
-    for (const browserTimezone of [undefined, null, "", "Etc/UTC", "Mars/Olympus"]) {
-      expect(trialNeedsPhoneVerification({ ...knownNetwork, browserTimezone }), String(browserTimezone)).toBe(false);
-      expect(trialSignalsDisagree({ ipCountry: "CA", browserTimezone })).toBe(false);
-    }
-    expect(trialSignalsDisagree({ ipCountry: null, browserTimezone: "Asia/Dhaka" })).toBe(false);
+  // The network, the time zone and the device cookie are the caller's to set, so none of them stands in for a verified mobile.
+  it("needs a text for every trial", () => {
+    expect(trialNeedsPhoneVerification()).toBe(true);
   });
 
   it("reads Cloudflare's sentinel countries as unknown", () => {

@@ -52,7 +52,10 @@ describe("numberPath", () => {
   const direct = { partnerNumbers: null, trialAvailable: false, includedNumbers: 0 };
 
   it("offers a free business its trial, and a plan once it can't have one", () => {
-    expect(numberPath({ ...direct, trialAvailable: true })).toBe("trial");
+    expect(numberPath({ ...direct, trialAvailable: true, trialPhoneVerified: true })).toBe("trial");
+    // The trial asks for the owner's mobile before the search.
+    expect(numberPath({ ...direct, trialAvailable: true, trialPhoneVerified: false })).toBe("trialVerify");
+    expect(numberPath({ ...direct, trialAvailable: true })).toBe("trialVerify");
     expect(numberPath(direct)).toBe("plan");
   });
 

@@ -135,70 +135,48 @@ describe("searchBusinessNumberInventory", () => {
       expect(listAvailablePhoneNumbers).not.toHaveBeenCalled();
     });
 
-    it("offers the plans when no verified phone and no trusted network can identify the claimer", async () => {
-      entitled(planEntitlement("free_cloud"));
-      const selects = [[{ stage: "phone_number", timezone: "America/Toronto", deploymentMode: "cloud", replacementUsedAt: null }], [{ phone: null }], [{ email: "owner@example.invalid", emailVerified: true }]];
-      const execute = vi.fn(async () => ({ rows: [{ used: false }] }));
-      mocks.withBusinessTransaction.mockImplementation(async (_db: unknown, _scope: unknown, callback: (tx: unknown) => unknown) => await callback({ select: () => chain(selects.shift() ?? []), execute }));
-      await expect(searchBusinessNumberInventory(context, scope, { listAvailablePhoneNumbers: async () => [] })).rejects.toMatchObject({ status: 409, code: "trial_not_available" });
-    });
-
-    it("signs a trial without a phone when the email and network are clean", async () => {
-      entitled(planEntitlement("free_cloud"));
-      const selects = [[{ stage: "phone_number", timezone: "America/Toronto", deploymentMode: "cloud", replacementUsedAt: null }], [{ phone: null }], [{ email: "owner@example.invalid", emailVerified: true }]];
-      const execute = vi.fn(async () => ({ rows: [{ used: false }] }));
-      mocks.withBusinessTransaction.mockImplementation(async (_db: unknown, _scope: unknown, callback: (tx: unknown) => unknown) => await callback({ select: () => chain(selects.shift() ?? []), execute }));
-      const result = await searchBusinessNumberInventory(context, { ...scope, ipHash: "network-hash", ipCountry: "CA" }, { listAvailablePhoneNumbers: async () => [{ phoneE164: phone, countryCode: "CA", capabilities: { sms: true, voice: true } }] });
-      const payload = JSON.parse(Buffer.from(result.numbers[0]!.claimToken.split(".")[0]!, "base64url").toString("utf8")) as { selection: { trial?: boolean; verifiedPhone?: string; withoutSms?: boolean } };
-      expect(payload.selection).toMatchObject({ trial: true, withoutSms: true });
-      expect(payload.selection.verifiedPhone).toBeUndefined();
-      // The request's country picked the number's, so the chooser offers no other.
-      expect(result.countryFixed).toBe(true);
-    });
-
-    /** A business on Free whose owner verified no phone, searching from a clean network. */
+    /** A business on Free whose owner verified no phone. */
     function noPhoneSetup() {
       entitled(planEntitlement("free_cloud"));
-      const selects = [[{ stage: "phone_number", timezone: "America/Toronto", deploymentMode: "cloud", replacementUsedAt: null }], [{ phone: null }], [{ email: "owner@example.invalid", emailVerified: true }]];
+      const selects = [[{ stage: "phone_number", timezone: "America/Toronto", deploymentMode: "cloud", replacementUsedAt: null }], [{ phone: null }], [{ email: "owner@example.invalid", emailVerified: true }], []];
       const execute = vi.fn(async () => ({ rows: [{ used: false }] }));
       mocks.withBusinessTransaction.mockImplementation(async (_db: unknown, _scope: unknown, callback: (tx: unknown) => unknown) => await callback({ select: () => chain(selects.shift() ?? []), execute }));
     }
 
-    it("searches the country the request comes from, whatever country the search asked for", async () => {
-      noPhoneSetup();
-      const listAvailablePhoneNumbers = vi.fn(async () => [{ phoneE164: phone, countryCode: "CA", capabilities: { sms: true, voice: true } }]);
-      const result = await searchBusinessNumberInventory(context, { ...scope, selection: { countryCode: "US", kind: "local" }, ipHash: "network-hash", ipCountry: "CA" }, { listAvailablePhoneNumbers });
-      expect(listAvailablePhoneNumbers).toHaveBeenCalledWith(expect.objectContaining({ countryCode: "CA" }));
-      expect(result).toMatchObject({ market: { countryCode: "CA" }, trial: true, countryFixed: true });
+    it("asks for a verified mobile before any trial search, from a known network in a trial country too", async () => {
+      for (const request of [{ ipCountry: "CA" }, { ipCountry: undefined }, { ipCountry: "US", browserTimezone: "America/Toronto" }]) {
+        noPhoneSetup();
+        const listAvailablePhoneNumbers = vi.fn(async () => [{ phoneE164: phone, countryCode: "CA" as const, capabilities: { sms: true, voice: true } }]);
+        await expect(searchBusinessNumberInventory(context, { ...scope, ...request }, { listAvailablePhoneNumbers })).rejects.toMatchObject({ status: 409, code: "phone_verification_required" });
+        expect(listAvailablePhoneNumbers).not.toHaveBeenCalled();
+      }
     });
 
-    it("offers the plans when the network and the browser's time zone are in different countries", async () => {
-      noPhoneSetup();
-      await expect(searchBusinessNumberInventory(context, { ...scope, ipHash: "network-hash", ipCountry: "US", browserTimezone: "America/Toronto" }, { listAvailablePhoneNumbers: async () => [] })).rejects.toMatchObject({ status: 409, code: "trial_not_available" });
+    it("signs the dashboard's trial offers as the dashboard's, with the verified mobile", async () => {
+      trialSetup("CA");
+      const { numbers } = await searchBusinessNumberInventory(context, { ...scope, ipCountry: "CA" }, { listAvailablePhoneNumbers: async () => [{ phoneE164: phone, countryCode: "CA", capabilities: { sms: true, voice: true } }] });
+      const offer = readNumberOffer(numbers[0]!.claimToken, scope.claimTokenSecret);
+      expect(offer.via).toBe("dashboard");
+      expect(offer.selection).toMatchObject({ trial: true, verifiedPhone: "+14165550123" });
+      expect(offer.selection).not.toHaveProperty("withoutSms");
     });
 
-    it("signs the dashboard's offers as the dashboard's", async () => {
-      noPhoneSetup();
-      const { numbers } = await searchBusinessNumberInventory(context, { ...scope, ipHash: "network-hash", ipCountry: "CA" }, { listAvailablePhoneNumbers: async () => [{ phoneE164: phone, countryCode: "CA", capabilities: { sms: true, voice: true } }] });
-      expect(readNumberOffer(numbers[0]!.claimToken, scope.claimTokenSecret).via).toBe("dashboard");
-    });
-
-    it.each([["VI", "America/St_Thomas"], ["GU", "Pacific/Guam"], ["AS", "Pacific/Pago_Pago"], ["MP", "Pacific/Saipan"]])("searches US numbers for an owner in a US territory (%s)", async (ipCountry, browserTimezone) => {
-      noPhoneSetup();
+    it.each([["VI", "America/St_Thomas"], ["GU", "Pacific/Guam"], ["AS", "Pacific/Pago_Pago"], ["MP", "Pacific/Saipan"]])("searches US numbers for an owner in a US territory (%s) with a US mobile", async (ipCountry, browserTimezone) => {
+      trialSetup("US");
       const listAvailablePhoneNumbers = vi.fn(async () => [{ phoneE164: "+13405550100", countryCode: "US", capabilities: { sms: true, voice: true } }]);
-      const result = await searchBusinessNumberInventory(context, { ...scope, selection: { countryCode: "CA", kind: "local" }, ipHash: "network-hash", ipCountry, browserTimezone }, { listAvailablePhoneNumbers });
+      const result = await searchBusinessNumberInventory(context, { ...scope, selection: { countryCode: "CA", kind: "local" }, ipCountry, browserTimezone }, { listAvailablePhoneNumbers });
       expect(listAvailablePhoneNumbers).toHaveBeenCalledWith(expect.objectContaining({ countryCode: "US" }));
       expect(result).toMatchObject({ market: { countryCode: "US" }, trial: true, countryFixed: true });
     });
 
     it("offers the plans to someone in a country without trial numbers", async () => {
       noPhoneSetup();
-      await expect(searchBusinessNumberInventory(context, { ...scope, selection: { countryCode: "US", kind: "local" }, ipHash: "network-hash", ipCountry: "BD" }, { listAvailablePhoneNumbers: async () => [] })).rejects.toMatchObject({ status: 409, code: "trial_country_mismatch" });
+      await expect(searchBusinessNumberInventory(context, { ...scope, selection: { countryCode: "US", kind: "local" }, ipCountry: "BD" }, { listAvailablePhoneNumbers: async () => [] })).rejects.toMatchObject({ status: 409, code: "trial_country_mismatch" });
     });
 
     it("offers the plans when the verified mobile's country isn't the one the request comes from", async () => {
       trialSetup("CA");
-      await expect(searchBusinessNumberInventory(context, { ...scope, ipHash: "network-hash", ipCountry: "US" }, { listAvailablePhoneNumbers: async () => [] })).rejects.toMatchObject({ status: 409, code: "trial_country_mismatch" });
+      await expect(searchBusinessNumberInventory(context, { ...scope, ipCountry: "US" }, { listAvailablePhoneNumbers: async () => [] })).rejects.toMatchObject({ status: 409, code: "trial_country_mismatch" });
     });
 
     it("keeps the verified mobile's trial when the deployment trusts no country", async () => {
@@ -339,26 +317,45 @@ describe("number claims", () => {
     expect(tx.execute).not.toHaveBeenCalled();
   });
 
-  it("checks a trial offer's country again at the claim, so switching networks after the search gets the plans", async () => {
+  /** A business on Free whose owner verified a Canadian mobile: the search's reads, then the claim's. */
+  function verifiedTrial(claimReads: unknown[][] = [[{ phone }], [{ countryCode: "CA" }]], countryCode = "CA") {
     entitled(planEntitlement("free_cloud"));
-    const selects = [[{ stage: "phone_number", timezone: "America/Toronto", deploymentMode: "cloud", replacementUsedAt: null }], [{ phone: null }], [{ email: "owner@example.invalid", emailVerified: true }]];
-    const execute = vi.fn(async () => ({ rows: [{ used: false }] }));
-    mocks.withBusinessTransaction.mockImplementation(async (_db: unknown, _scope: unknown, callback: (tx: unknown) => unknown) => await callback({ select: () => chain(selects.shift() ?? []), execute }));
-    const { numbers } = await searchBusinessNumberInventory(context, { ...scope, ipHash: "network-hash", ipCountry: "CA" }, { listAvailablePhoneNumbers: async () => [{ phoneE164: phone, countryCode: "CA", capabilities: { sms: true, voice: true } }] });
-    execute.mockClear();
-    await expect(reserveOnboardingNumberClaim(context, { ...scope, claimToken: numbers[0]!.claimToken, idempotencyKey: "key", ipHash: "network-hash", ipCountry: "US" })).rejects.toMatchObject({ status: 409, code: "trial_country_mismatch" });
-    expect(execute).not.toHaveBeenCalled();
-  });
-
-  it("claims a US trial offer from a US territory", async () => {
-    entitled(planEntitlement("free_cloud"));
-    const selects = [[{ stage: "phone_number", timezone: "America/Toronto", deploymentMode: "cloud", replacementUsedAt: null }], [{ phone: null }], [{ email: "owner@example.invalid", emailVerified: true }]];
+    const selects = [[{ stage: "phone_number", timezone: "America/Toronto", deploymentMode: "cloud", replacementUsedAt: null }], [{ phone }], [{ countryCode }], [{ email: "owner@example.invalid", emailVerified: true }], [], ...claimReads];
     const execute = vi.fn(async () => ({ rows: [{ used: false, id: "claim-1" }] }));
     const tx = { select: () => chain(selects.shift() ?? []), update: () => ({ set: () => ({ where: async () => [] }) }), execute };
     mocks.withBusinessTransaction.mockImplementation(async (_db: unknown, _scope: unknown, callback: (tx: unknown) => unknown) => await callback(tx));
-    const { numbers } = await searchBusinessNumberInventory(context, { ...scope, ipHash: "network-hash", ipCountry: "US", browserTimezone: "America/New_York" }, { listAvailablePhoneNumbers: async () => [{ phoneE164: "+13405550100", countryCode: "US", capabilities: { sms: true, voice: true } }] });
+    return execute;
+  }
+
+  it("checks a trial offer's country again at the claim, so switching networks after the search gets the plans", async () => {
+    const execute = verifiedTrial();
+    const { numbers } = await searchBusinessNumberInventory(context, { ...scope, ipCountry: "CA" }, { listAvailablePhoneNumbers: async () => [{ phoneE164: phone, countryCode: "CA", capabilities: { sms: true, voice: true } }] });
+    execute.mockClear();
+    await expect(reserveOnboardingNumberClaim(context, { ...scope, claimToken: numbers[0]!.claimToken, idempotencyKey: "key", ipCountry: "US" })).rejects.toMatchObject({ status: 409, code: "trial_country_mismatch" });
+    expect(execute).not.toHaveBeenCalled();
+  });
+
+  it("claims a trial offer with the mobile the claimer still has verified", async () => {
+    verifiedTrial();
+    const { numbers } = await searchBusinessNumberInventory(context, { ...scope, ipCountry: "CA" }, { listAvailablePhoneNumbers: async () => [{ phoneE164: phone, countryCode: "CA", capabilities: { sms: true, voice: true } }] });
+    expect(await reserveOnboardingNumberClaim(context, { ...scope, claimToken: numbers[0]!.claimToken, idempotencyKey: "key", ipCountry: "CA" })).toBe("claim-1");
+  });
+
+  it("refuses a trial claim whose mobile is no longer verified, or was verified in another country", async () => {
+    for (const [claimReads, code] of [[[[{ phone: null }]], "phone_verification_required"], [[[{ phone: "+14165550999" }], [{ countryCode: "CA" }]], "phone_verification_required"], [[[{ phone }], []], "phone_verification_required"], [[[{ phone }], [{ countryCode: "US" }]], "trial_country_mismatch"]] as const) {
+      const execute = verifiedTrial(claimReads as unknown as unknown[][]);
+      const { numbers } = await searchBusinessNumberInventory(context, { ...scope, ipCountry: "CA" }, { listAvailablePhoneNumbers: async () => [{ phoneE164: phone, countryCode: "CA", capabilities: { sms: true, voice: true } }] });
+      execute.mockClear();
+      await expect(reserveOnboardingNumberClaim(context, { ...scope, claimToken: numbers[0]!.claimToken, idempotencyKey: "key", ipCountry: "CA" })).rejects.toMatchObject({ status: 409, code });
+      expect(execute).not.toHaveBeenCalled();
+    }
+  });
+
+  it("claims a US trial offer from a US territory", async () => {
+    verifiedTrial([[{ phone }], [{ countryCode: "US" }]], "US");
+    const { numbers } = await searchBusinessNumberInventory(context, { ...scope, ipCountry: "US", browserTimezone: "America/New_York" }, { listAvailablePhoneNumbers: async () => [{ phoneE164: "+13405550100", countryCode: "US", capabilities: { sms: true, voice: true } }] });
     mocks.loadEntitlement.mockResolvedValue(planEntitlement("free_cloud"));
-    expect(await reserveOnboardingNumberClaim(context, { ...scope, claimToken: numbers[0]!.claimToken, idempotencyKey: "key", ipHash: "network-hash", ipCountry: "VI", browserTimezone: "America/St_Thomas" })).toBe("claim-1");
+    expect(await reserveOnboardingNumberClaim(context, { ...scope, claimToken: numbers[0]!.claimToken, idempotencyKey: "key", ipCountry: "VI", browserTimezone: "America/St_Thomas" })).toBe("claim-1");
   });
 
   it.each([
