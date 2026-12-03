@@ -1132,7 +1132,7 @@ export const calls = pgTable(
   ],
 );
 
-/** A call Twilio forwarded to the business's own phone, counted toward its calls at once until the <Dial> ends (migration 0235). Not in the call log. */
+/** A call Twilio forwarded to the business's own phone, counted toward its calls at once until the <Dial> ends (migration 0237). Not in the call log. */
 export const refusedCallForwards = pgTable(
   "refused_call_forwards",
   {
