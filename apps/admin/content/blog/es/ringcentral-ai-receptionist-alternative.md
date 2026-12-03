@@ -194,7 +194,7 @@ Todas revisadas el 9 de octubre de 2026:
 - [Precios de RingCentral AI Receptionist (Canadá)](https://www.ringcentral.com/ca/en/pricing/ai-receptionist.html)
 - [Precios de RingCentral AI Receptionist (Reino Unido)](https://www.ringcentral.com/gb/en/pricing/ai-receptionist.html)
 - [Precios de RingCentral AI Receptionist (Australia)](https://www.ringcentral.com/au/en/pricing/ai-receptionist.html)
-- [Página de producto y preguntas frecuentes de RingCentral AI Receptionist](https://www.ringcentral.com/ai-receptionist.html)
+- [Página de producto y preguntas frecuentes de RingCentral AI Receptionist](https://www.ringcentral.com/air.html)
 - [Condiciones de servicio de los complementos de RingCentral](https://www.ringcentral.com/legal/add-on-services.html)
 - [Planes y precios de RingCentral](https://www.ringcentral.com/office/plansandpricing.html)
 - [Blog de RingCentral: mensajes de texto, colas de llamadas e integraciones de AI Receptionist](https://www.ringcentral.com/us/en/blog/ai-receptionist-texts-call-queues-integrations/)
