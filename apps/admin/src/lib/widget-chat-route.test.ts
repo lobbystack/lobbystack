@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { BusinessContextSnapshot } from "@lobbystack/shared";
+import { demoSnapshot, type BusinessContextSnapshot } from "@lobbystack/shared";
 
 const mocks = vi.hoisted(() => ({
   readJson: vi.fn(),
@@ -390,6 +390,33 @@ describe("POST /api/widget/chat", () => {
     expect(body).toContain(JSON.stringify(fallback).slice(1, -1));
     expect(body).not.toContain("The chat could not be processed.");
     expect(savedReplies()).toEqual([expect.objectContaining({ body: fallback, channel: "web_chat" })]);
+  });
+
+  // The real agent and the model output it hides: only the model is a fake.
+  it("shows and saves a reply the output cap cut only up to its last complete sentence", async () => {
+    const { createConversationAgent } = await vi.importActual<typeof import("@lobbystack/agent-core/agent")>("@lobbystack/agent-core/agent");
+    const { convertArrayToReadableStream, MockLanguageModelV4 } = await import("ai/test");
+    mocks.createConversationAgent.mockImplementation(createConversationAgent);
+    mocks.createAgentModel.mockReturnValue(new MockLanguageModelV4({
+      doStream: async () => ({
+        stream: convertArrayToReadableStream([
+          { type: "stream-start", warnings: [] },
+          { type: "text-start", id: "text_1" },
+          ...["Siamo aperti ", "fino alle 18. Il taglio ", "costa $25", ".25. Se ", "vuole,"].map((delta) => ({ type: "text-delta" as const, id: "text_1", delta })),
+          { type: "finish", finishReason: { unified: "length", raw: "max_output_tokens" }, usage: { inputTokens: { total: 10, noCache: 10, cacheRead: undefined, cacheWrite: undefined }, outputTokens: { total: 4_000, text: 40, reasoning: 3_960 } } },
+        ]),
+      }),
+    }));
+    mocks.getCachedBusinessSnapshot.mockResolvedValue({ ...demoSnapshot, businessId });
+    mocks.loadWidgetChatHistory.mockResolvedValue([{ id: "m1", direction: "inbound", body: "Quali sono gli orari?", createdAt: new Date() }]);
+
+    const body = await readSse(await POST(widgetRequest({ locale: "it" })));
+
+    expect(body).toContain("Siamo aperti ");
+    expect(body).toContain("costa $25.25.");
+    expect(body).not.toContain("Se vuole");
+    expect(body).not.toContain("The chat could not be processed.");
+    expect(savedReplies()).toEqual([expect.objectContaining({ body: "Siamo aperti fino alle 18. Il taglio costa $25.25.", aiGenerated: true })]);
   });
 
   it("keeps the error for an empty reply that didn't hit the cap", async () => {

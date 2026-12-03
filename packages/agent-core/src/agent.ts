@@ -1,8 +1,9 @@
-import { Output, ToolLoopAgent, type LanguageModel, type OutputInterface, type StopCondition, type ToolSet } from "ai";
+import { Output, ToolLoopAgent, wrapLanguageModel, type LanguageModel, type OutputInterface, type StopCondition, type ToolSet } from "ai";
 
 import { isWrittenChannel } from "@lobbystack/shared";
 
 import { toolUse } from "./capabilities";
+import { completeSentencesMiddleware } from "./completeSentences";
 import { buildAgentInstructions } from "./instructions";
 import { directToolAnswer } from "./live/directAnswer";
 import { LIVE_ANSWER_SCHEMA } from "./live/messageOffer";
@@ -50,7 +51,9 @@ export function createConversationAgent(input: {
   const tools = createAgentTools(input.context);
   const written = isWrittenChannel(input.context.channel);
   return new ToolLoopAgent({
-    model: input.model,
+    // A written reply cut by the output cap keeps only its complete sentences.
+    // A model given by name can't be wrapped; every caller passes a model object.
+    model: written && typeof input.model !== "string" ? wrapLanguageModel({ model: input.model, middleware: completeSentencesMiddleware }) : input.model,
     instructions: [buildAgentInstructions(input.context.snapshot, input.context), input.extraInstructions].filter(Boolean).join("\n\n"),
     tools,
     stopWhen,

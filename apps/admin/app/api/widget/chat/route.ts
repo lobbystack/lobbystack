@@ -21,8 +21,9 @@ export const maxDuration = 30;
 
 const SAFE_CHAT_ERROR = "The chat could not be processed.";
 
-// The reply when a model step hits the agent's output cap before writing any
-// text: OpenAI counts reasoning toward the cap, so high reasoning can use it up.
+// The reply when a model step hits the agent's output cap before writing a
+// complete sentence: OpenAI counts reasoning toward the cap, so high reasoning
+// can use it up. The agent drops the unfinished sentence of a cut reply.
 const CUT_OFF_REPLY: Record<RuntimeLocale, string> = {
   en: "Sorry, my answer got cut off. Please ask again, or leave your name and number and someone from the team will get back to you.",
   fr: "Désolé, ma réponse a été coupée. Posez votre question à nouveau, ou laissez votre nom et votre numéro, et quelqu'un de l'équipe vous recontactera.",
