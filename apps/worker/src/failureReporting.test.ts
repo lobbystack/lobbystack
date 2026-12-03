@@ -22,6 +22,10 @@ describe("worker failure reporting", () => {
   beforeEach(() => {
     vi.stubEnv("POSTHOG_API_KEY", "phc_fixture");
     vi.stubEnv("POSTHOG_HOST", "https://posthog.example.test");
+    // A deployed worker: a production build with a release, which sends exceptions.
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("SERVICE_VERSION", "3f96ae77f");
+    vi.stubEnv("POSTHOG_CAPTURE_DEV_EXCEPTIONS", undefined);
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     logRecords.length = 0;
@@ -36,6 +40,23 @@ describe("worker failure reporting", () => {
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
     mocks.capture.mockClear();
+  });
+
+  it.each([
+    ["a development runtime", { NODE_ENV: "development" }],
+    ["a production build without a release", { SERVICE_VERSION: undefined, RAILWAY_GIT_COMMIT_SHA: undefined, RAILWAY_DEPLOYMENT_ID: undefined }],
+  ])("keeps the failures of %s out of PostHog error tracking, unless it opts in", async (_label, env) => {
+    for (const [name, value] of Object.entries(env)) vi.stubEnv(name, value);
+    const events = new EventEmitter();
+    createFailureReporter().attach(events as never, "default");
+    events.emit("failed", job(5, 5), new Error("Authentication email delivery requires SMTP configuration."));
+    await vi.waitFor(() => expect(console.error).toHaveBeenCalled());
+    expect(mocks.capture).not.toHaveBeenCalled();
+
+    vi.stubEnv("POSTHOG_CAPTURE_DEV_EXCEPTIONS", "true");
+    events.emit("failed", job(5, 5), new Error("Authentication email delivery requires SMTP configuration."));
+    await vi.waitFor(() => expect(mocks.capture).toHaveBeenCalledTimes(1));
+    expect(mocks.capture.mock.calls[0]![2]).toMatchObject({ service: "lobbystack-worker" });
   });
 
   it("captures the final attempt of a job as one PostHog issue", async () => {

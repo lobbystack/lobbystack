@@ -19,6 +19,12 @@ Staging has its own webhook endpoint on the live Polar organization, so it gets 
 
 The admin takes `environment` from `RAILWAY_ENVIRONMENT_NAME` when Railway sets it. Otherwise it's `staging` when `APP_BASE_URL` points at `staging.lobbystack.com`, as it does on Dokploy staging, and `NODE_ENV` for any other deployment, which a production build sets to `production`.
 
+## Local development
+
+The admin and the worker send exceptions only from a deployed build: `NODE_ENV` is `production` and `RAILWAY_GIT_COMMIT_SHA`, `RAILWAY_DEPLOYMENT_ID` or `SERVICE_VERSION` names the release. Release images set `SERVICE_VERSION` to the commit SHA. On a machine running `pnpm dev`, or in an image built without `SERVICE_VERSION`, the release is `development`, so errors go to the console and PostHog gets nothing, even when `.env.local` holds the production project key.
+
+To try error tracking locally, set `POSTHOG_CAPTURE_DEV_EXCEPTIONS=true` on the admin or the worker. Product analytics events don't read this setting.
+
 ## Notes
 
 Keep Product Analytics alert slots for absence checks, such as missing worker heartbeats. Error Tracking can't notify on an event that never arrived, so those checks need Product Analytics.

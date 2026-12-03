@@ -5,10 +5,29 @@ import { reportPolarWebhookError, reportServerError } from "./error-reporting";
 
 // Exercise the public-token fallback independently of the invoking shell's
 // server telemetry configuration (release fixtures explicitly disable it).
-beforeEach(() => { vi.stubEnv("POSTHOG_KEY", undefined); });
+// A deployed admin: a production build with a release, which sends exceptions.
+beforeEach(() => {
+  vi.stubEnv("POSTHOG_KEY", undefined);
+  vi.stubEnv("NODE_ENV", "production");
+  vi.stubEnv("SERVICE_VERSION", "3f96ae77f");
+  vi.stubEnv("POSTHOG_CAPTURE_DEV_EXCEPTIONS", undefined);
+});
 
 afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); mocks.capture.mockClear(); });
 describe("server exception reporting", () => {
+  it("keeps a local development server's exceptions out of PostHog error tracking, unless it opts in", async () => {
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN", "fixture");
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("SERVICE_VERSION", undefined);
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    await reportServerError(new Error("Local failure"), { operation: "fixture" });
+    expect(logged).toHaveBeenCalled();
+    expect(mocks.capture).not.toHaveBeenCalled();
+    vi.stubEnv("POSTHOG_CAPTURE_DEV_EXCEPTIONS", "true");
+    await reportServerError(new Error("Local failure the developer wants to see"), { operation: "fixture" });
+    expect(mocks.capture).toHaveBeenCalledTimes(1);
+    expect(mocks.capture.mock.calls[0]![2]).toMatchObject({ service: "lobbystack-admin", environment: "development", release: "development" });
+  });
   it("captures sanitized diagnostics once and retains correlation", async () => {
     vi.stubEnv("NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN", "fixture");
     vi.spyOn(console, "error").mockImplementation(() => {});

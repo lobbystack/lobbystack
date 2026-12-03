@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createServer } from "node:http";
 
-import { forceFlushTelemetryLogs, getLogger, traceSampleRatio, initializeTelemetry, isStorageHttpRequest, redactExportAttributes, redactExportLogValue, redactOtelExceptionText, registerStorageHttpEndpoint, shutdownTelemetry } from "./node";
+import { exceptionCaptureEnabled, forceFlushTelemetryLogs, getLogger, telemetryRelease, traceSampleRatio, initializeTelemetry, isStorageHttpRequest, redactExportAttributes, redactExportLogValue, redactOtelExceptionText, registerStorageHttpEndpoint, shutdownTelemetry } from "./node";
 
 afterEach(async () => {
   vi.unstubAllEnvs();
@@ -13,6 +13,26 @@ describe("trace sampling", () => {
     expect(traceSampleRatio({})).toBe(0.1);
     expect(traceSampleRatio({ OTEL_TRACES_SAMPLER_ARG: "0.05" })).toBe(0.05);
     for (const value of ["2", "-1", "all"]) expect(traceSampleRatio({ OTEL_TRACES_SAMPLER_ARG: value })).toBe(0.1);
+  });
+});
+
+describe("exception capture", () => {
+  it("sends exceptions from a deployed build and keeps a local runtime's out, unless it opts in", () => {
+    expect(exceptionCaptureEnabled({ NODE_ENV: "production", SERVICE_VERSION: "3f96ae77f" })).toBe(true);
+    expect(exceptionCaptureEnabled({ NODE_ENV: "production", RAILWAY_GIT_COMMIT_SHA: "3f96ae77f", SERVICE_VERSION: "development" })).toBe(true);
+    expect(exceptionCaptureEnabled({ NODE_ENV: "development", SERVICE_VERSION: "development" })).toBe(false);
+    expect(exceptionCaptureEnabled({ NODE_ENV: "development", SERVICE_VERSION: "3f96ae77f" })).toBe(false);
+    expect(exceptionCaptureEnabled({ NODE_ENV: "production" })).toBe(false);
+    expect(exceptionCaptureEnabled({ NODE_ENV: "production", SERVICE_VERSION: "development" })).toBe(false);
+    expect(exceptionCaptureEnabled({})).toBe(false);
+    expect(exceptionCaptureEnabled({ NODE_ENV: "development", POSTHOG_CAPTURE_DEV_EXCEPTIONS: "true" })).toBe(true);
+    expect(exceptionCaptureEnabled({ NODE_ENV: "development", POSTHOG_CAPTURE_DEV_EXCEPTIONS: "1" })).toBe(false);
+  });
+
+  it("names the release from Railway's commit, then SERVICE_VERSION", () => {
+    expect(telemetryRelease({ RAILWAY_GIT_COMMIT_SHA: "abc", SERVICE_VERSION: "def" })).toBe("abc");
+    expect(telemetryRelease({ SERVICE_VERSION: "def" })).toBe("def");
+    expect(telemetryRelease({ SERVICE_VERSION: "" })).toBe("development");
   });
 });
 
