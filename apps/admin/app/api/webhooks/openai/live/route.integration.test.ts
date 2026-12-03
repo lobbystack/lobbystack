@@ -42,7 +42,7 @@ vi.mock("@/lib/domain-context", async () => {
   return { createWorkerDomainContext: () => ({ db: getWorkerDatabase().db }) };
 });
 
-import { agents, businessContextSnapshots, businesses, businessNotifications, calls, createDatabaseClient, partnerLifecycles, partners, phoneNumbers, productEvents, unitEconomicsEvents, defaultAgentIdOf } from "@lobbystack/db";
+import { agents, businessContextSnapshots, businesses, businessNotifications, calls, createDatabaseClient, partnerLifecycles, partners, phoneNumbers, productEvents, refusedCallForwards, unitEconomicsEvents, defaultAgentIdOf } from "@lobbystack/db";
 import { finishLiveCall, startLivePhoneCall } from "@lobbystack/domain";
 import { getWorkerDatabase } from "@/lib/api-helpers";
 
@@ -68,14 +68,18 @@ async function ring(forwarded: Array<{ name: string; value: string }> = [], sess
   return sessionId;
 }
 
-/** Twilio asking where the call the trunk failed over goes, signed as Twilio signs it. */
-async function failOver(): Promise<string> {
-  const params = { CallSid: `CA${randomUUID().replaceAll("-", "")}`, From: "+14165550134", To: line };
-  const url = "https://desk.example.test/api/webhooks/twilio/voice";
-  const signed = url + Object.keys(params).sort().map((key) => key + params[key as keyof typeof params]).join("");
+/** A request to the voice webhook, signed as Twilio signs it: the full URL, query included, then the sorted fields. */
+async function twilioVoice(params: Record<string, string>, query = ""): Promise<string> {
+  const url = `https://desk.example.test/api/webhooks/twilio/voice${query}`;
+  const signed = url + Object.keys(params).sort().map((key) => key + params[key]).join("");
   const signature = createHmac("sha1", "twilio-test-token").update(signed).digest("base64");
   const response = await forwardCall(new Request(url, { method: "POST", headers: { "x-twilio-signature": signature, "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(params) }));
   return await response.text();
+}
+
+/** Twilio asking where the call the trunk failed over goes. */
+async function failOver(callSid = `CA${randomUUID().replaceAll("-", "")}`): Promise<string> {
+  return await twilioVoice({ CallSid: callSid, From: "+14165550134", To: line });
 }
 
 beforeAll(async () => {
@@ -106,7 +110,14 @@ describe.skipIf(!admin)("a call to a paused partner's business", () => {
     expect(setup.reject).toHaveBeenCalledWith(sessionId, { status_code: 503 });
     expect(setup.accept).not.toHaveBeenCalled();
     expect(await admin!.db.select({ id: calls.id }).from(calls).where(eq(calls.businessId, businessId))).toEqual([]);
-    expect(await failOver()).toBe(`<?xml version="1.0" encoding="UTF-8"?><Response><Dial timeLimit="1800">${transfer}</Dial></Response>`);
+    const callSid = `CA${randomUUID().replaceAll("-", "")}`;
+    const forwardEnded = `https://desk.example.test/api/webhooks/twilio/voice?forwardEnded=${businessId}`;
+    expect(await failOver(callSid)).toBe(`<?xml version="1.0" encoding="UTF-8"?><Response><Dial timeLimit="1800" action="${forwardEnded}" method="POST">${transfer}</Dial></Response>`);
+    // The forward counts toward the business's forwards at once until Twilio reports it over.
+    const forward = async () => await admin!.db.select({ endedAt: refusedCallForwards.endedAt }).from(refusedCallForwards).where(and(eq(refusedCallForwards.businessId, businessId), eq(refusedCallForwards.providerCallId, callSid)));
+    expect(await forward()).toEqual([{ endedAt: null }]);
+    expect(await twilioVoice({ CallSid: callSid, From: "+14165550134", To: line, DialCallStatus: "completed", DialCallDuration: "42" }, `?forwardEnded=${businessId}`)).toBe('<?xml version="1.0" encoding="UTF-8"?><Response><Hangup/></Response>');
+    expect(await forward()).toEqual([{ endedAt: expect.any(Date) }]);
   });
 
   it("is answered again once the partner pays for a tier", async () => {

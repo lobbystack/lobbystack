@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { browserNumberCountry, hostTrialCountryRefusal, isDisposableTrialEmail, isRestrictedNumberIpCountry, isTrustedTrialIpCountry, trialCountryMatches, trialNeedsPhoneVerification, trialNumberCountryForIp, trialSignalsDisagree, trustedTrialIpCountry } from "./trialEligibility";
+import { browserNumberCountry, hostTrialCountryRefusal, isDisposableTrialEmail, isDisposableTrialIdentity, isDisposableTrialWebsite, isRestrictedNumberIpCountry, isTrustedTrialIpCountry, trialCountryMatches, trialNeedsPhoneVerification, trialNumberCountryForIp, trialSignalsDisagree, trustedTrialIpCountry } from "./trialEligibility";
 
 describe("a trial's disposable email check", () => {
   it("refuses the listed domains and their subdomains, whatever the case", () => {
@@ -13,10 +13,43 @@ describe("a trial's disposable email check", () => {
 
   it("accepts a real business address, including one that only looks like a listed domain", () => {
     expect(isDisposableTrialEmail("sam@acmedental.ca")).toBe(false);
-    expect(isDisposableTrialEmail("sam@notmailinator.com")).toBe(false);
+    expect(isDisposableTrialEmail("sam@mailinatorclinic.ca")).toBe(false);
     expect(isDisposableTrialEmail("sam@mailinator.com.example")).toBe(false);
     expect(isDisposableTrialEmail("no-at-sign")).toBe(false);
     expect(isDisposableTrialEmail("")).toBe(false);
+  });
+
+  it("refuses domains from the maintained list and the ones it lacks", () => {
+    // From the disposable-email-domains list, missing from the old hand-kept one.
+    expect(isDisposableTrialEmail("sam@10minutemail.net")).toBe(true);
+    expect(isDisposableTrialEmail("sam@tempomailusa.com")).toBe(true);
+    expect(isDisposableTrialEmail("sam@33mail.com")).toBe(true);
+    expect(isDisposableTrialEmail("sam@gmail.com")).toBe(false);
+    expect(isDisposableTrialEmail("sam@outlook.com")).toBe(false);
+  });
+});
+
+describe("a trial's disposable website check", () => {
+  it("refuses a website on a disposable inbox service, with or without a scheme or www", () => {
+    expect(isDisposableTrialWebsite("https://tempomailusa.com/")).toBe(true);
+    expect(isDisposableTrialWebsite("tempomailusa.com")).toBe(true);
+    expect(isDisposableTrialWebsite("https://www.TempoMailUSA.com/inbox?x=1")).toBe(true);
+    expect(isDisposableTrialWebsite("http://mailinator.com")).toBe(true);
+  });
+
+  it("accepts a business's own site, nothing, and a value that isn't a URL", () => {
+    expect(isDisposableTrialWebsite("https://acmedental.ca/")).toBe(false);
+    expect(isDisposableTrialWebsite("https://yopmaildental.ca")).toBe(false);
+    expect(isDisposableTrialWebsite(null)).toBe(false);
+    expect(isDisposableTrialWebsite("")).toBe(false);
+    expect(isDisposableTrialWebsite("https://")).toBe(false);
+  });
+
+  it("refuses the trial when either the email or the website is disposable", () => {
+    expect(isDisposableTrialIdentity({ email: "sam@acmedental.ca", websiteUrl: "https://acmedental.ca" })).toBe(false);
+    expect(isDisposableTrialIdentity({ email: "sam@acmedental.ca", websiteUrl: null })).toBe(false);
+    expect(isDisposableTrialIdentity({ email: "sam@yopmail.com", websiteUrl: "https://acmedental.ca" })).toBe(true);
+    expect(isDisposableTrialIdentity({ email: "sam@gmail.com", websiteUrl: "https://tempomailusa.com/" })).toBe(true);
   });
 });
 

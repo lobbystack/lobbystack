@@ -13,6 +13,8 @@ import { accessCapabilities, brandPartnerId, businessShowsOnBrand, capabilityNam
 import { enqueueBusinessProfileRefresh } from "./businessProfile";
 import { postBusinessNotificationInTransaction } from "./businessNotifications";
 import type { DomainContext } from "./context";
+import { recordBusinessNumberCountryInTransaction, recordNumberCountrySightingInTransaction, recordUserNumberCountryInTransaction } from "./numberCountrySighting";
+import { browserNumberCountry } from "./trialEligibility";
 import { normalizeOnboardingStage } from "@lobbystack/shared";
 import type { OnboardingStage } from "./onboarding";
 import { invitationOfferInTransaction, type InvitationPayment } from "./packageBilling";
@@ -30,6 +32,10 @@ export type CreateBusinessInput = {
   defaultLocale?: string | undefined;
   /** defaultLocale came from the browser, not from a person, so the website's language can replace it. */
   defaultLocaleGuessed?: boolean | undefined;
+  /** The dashboard's browser time zone, whose country is the workspace's and, if it has none yet, the account's first-sighted one. */
+  browserTimezone?: string | null | undefined;
+  /** The keyed hash of the dashboard's device cookie, which records the country too. */
+  deviceHash?: string | null | undefined;
 };
 
 function cleanSlug(slug: string): string {
@@ -89,6 +95,15 @@ export async function createBusiness(
     }
     const created = await insertBusinessInTransaction(tx, { businessId, userId: input.userId, name: input.name, slug: input.slug, timezone, businessType: input.businessType, deploymentMode: input.deploymentMode, defaultLocale: input.defaultLocale, defaultLocaleGuessed: input.defaultLocaleGuessed });
     await tx.update(users).set({ activeBusinessId: businessId, updatedAt: new Date() }).where(eq(users.id, input.userId));
+    // The country numbers come from is decided once, the first time it's seen:
+    // the workspace's now, for its whole team, and the account's unless it has
+    // one already.
+    const sighted = browserNumberCountry(input.browserTimezone) ?? browserNumberCountry(timezone);
+    if (sighted) {
+      await recordNumberCountrySightingInTransaction(tx, { userId: input.userId, businessId, deviceHash: input.deviceHash, country: sighted });
+      await recordUserNumberCountryInTransaction(tx, { userId: input.userId, requestCountry: sighted });
+      await recordBusinessNumberCountryInTransaction(tx, { userId: input.userId, businessId, country: sighted });
+    }
     return created;
   });
 }

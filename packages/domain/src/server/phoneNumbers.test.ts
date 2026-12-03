@@ -11,7 +11,9 @@ vi.mock("@lobbystack/db", async (original) => ({
 }));
 vi.mock("../authz", () => ({ requireBusinessAdmin: mocks.requireBusinessAdmin }));
 vi.mock("./entitlement", () => ({ loadEntitlement: mocks.loadEntitlement }));
+vi.mock("./numberCountrySighting", async () => (await import("./numberCountrySighting.fake")).fakeNumberCountrySighting);
 
+import { sightDashboardNumberCountry } from "./numberCountrySighting";
 import { readNumberOffer, reserveOnboardingNumberClaim, reserveReplacementNumberClaim, searchBusinessNumberInventory, skipOnboardingNumber } from "./phoneNumbers";
 
 const context = { db: {} as never };
@@ -122,6 +124,15 @@ describe("searchBusinessNumberInventory", () => {
       expect(result.trial).toBe(true);
       const payload = JSON.parse(Buffer.from(result.numbers[0]!.claimToken.split(".")[0]!, "base64url").toString("utf8")) as { selection: { trial?: boolean; verifiedPhone?: string } };
       expect(payload.selection).toMatchObject({ trial: true, verifiedPhone: "+14165550123" });
+    });
+
+    it("refuses a trial for a business whose website is a disposable inbox service", async () => {
+      entitled(planEntitlement("free_cloud"));
+      const selects = [[{ stage: "phone_number", timezone: "America/Toronto", deploymentMode: "cloud", replacementUsedAt: null, websiteUrl: "https://tempomailusa.com/" }], [{ phone: "+14165550123" }], [{ countryCode: "CA" }], [{ email: "owner@example.invalid", emailVerified: true }], []];
+      mocks.withBusinessTransaction.mockImplementation(async (_db: unknown, _scope: unknown, callback: (tx: unknown) => unknown) => await callback({ select: () => chain(selects.shift() ?? []) }));
+      const listAvailablePhoneNumbers = vi.fn(async () => []);
+      await expect(searchBusinessNumberInventory(context, scope, { listAvailablePhoneNumbers })).rejects.toMatchObject({ status: 409, code: "trial_not_available" });
+      expect(listAvailablePhoneNumbers).not.toHaveBeenCalled();
     });
 
     it("offers the plans when no verified phone and no trusted network can identify the claimer", async () => {
@@ -248,10 +259,12 @@ describe("the country a cloud business's numbers come from", () => {
     expect(signed(result.numbers[0]!.claimToken)).toMatchObject({ countryCode: "US", countryLocked: true });
   });
 
-  it("refuses a browser in a country we sell no numbers in, on a paid plan too", async () => {
+  it("refuses a browser in a country we sell no numbers in, on a paid plan too, and one in a blocked country outright", async () => {
     paidCloud();
     const listAvailablePhoneNumbers = vi.fn(async () => [usNumber]);
-    await expect(searchBusinessNumberInventory(context, { ...scope, browserTimezone: "Asia/Dhaka", ipCountry: "US", selection: { countryCode: "US", kind: "local" } }, { listAvailablePhoneNumbers })).rejects.toMatchObject({ status: 400, code: "unsupported_country" });
+    await expect(searchBusinessNumberInventory(context, { ...scope, browserTimezone: "Europe/Belgrade", ipCountry: "US", selection: { countryCode: "US", kind: "local" } }, { listAvailablePhoneNumbers })).rejects.toMatchObject({ status: 400, code: "unsupported_country" });
+    paidCloud();
+    await expect(searchBusinessNumberInventory(context, { ...scope, browserTimezone: "Asia/Dhaka", ipCountry: "US", selection: { countryCode: "US", kind: "local" } }, { listAvailablePhoneNumbers })).rejects.toMatchObject({ status: 403, code: "number_country_restricted" });
     expect(listAvailablePhoneNumbers).not.toHaveBeenCalled();
   });
 
@@ -264,7 +277,7 @@ describe("the country a cloud business's numbers come from", () => {
     mocks.requireBusinessAdmin.mockResolvedValue({ via: "partner" });
     paidCloud();
     const listAvailablePhoneNumbers = vi.fn(async () => [caNumber]);
-    const result = await searchBusinessNumberInventory(context, { ...scope, browserTimezone: "Asia/Dhaka", selection: { countryCode: "CA", kind: "local" } }, { listAvailablePhoneNumbers });
+    const result = await searchBusinessNumberInventory(context, { ...scope, browserTimezone: "Europe/Belgrade", selection: { countryCode: "CA", kind: "local" } }, { listAvailablePhoneNumbers });
     expect(listAvailablePhoneNumbers).toHaveBeenCalledWith(expect.objectContaining({ countryCode: "CA" }));
     expect(result.countryFixed).toBe(false);
     expect(signed(result.numbers[0]!.claimToken).countryLocked).toBeUndefined();
@@ -285,8 +298,10 @@ describe("the country a cloud business's numbers come from", () => {
 
   it("claims a partner member's offer from anywhere", async () => {
     mocks.requireBusinessAdmin.mockResolvedValue({ via: "partner" });
+    // A partner member's numbers aren't locked to a country, so there's no sighting.
+    vi.mocked(sightDashboardNumberCountry).mockResolvedValueOnce({ cloud: true, sighting: null }).mockResolvedValueOnce({ cloud: true, sighting: null });
     paidCloud();
-    const { numbers } = await searchBusinessNumberInventory(context, { ...scope, browserTimezone: "Asia/Dhaka", selection: { countryCode: "CA", kind: "local" } }, { listAvailablePhoneNumbers: async () => [caNumber] });
+    const { numbers } = await searchBusinessNumberInventory(context, { ...scope, browserTimezone: "Europe/Belgrade", selection: { countryCode: "CA", kind: "local" } }, { listAvailablePhoneNumbers: async () => [caNumber] });
     paidCloud();
     await expect(reserveOnboardingNumberClaim(context, { ...scope, claimToken: numbers[0]!.claimToken, idempotencyKey: "key", browserTimezone: null })).resolves.toBe("claim-1");
   });
@@ -394,7 +409,7 @@ describe("skipping the number step", () => {
     numberStep();
     await expect(skipOnboardingNumber(context, { userId: "user-1", businessId: "business-1", countryCode: "FR", browserTimezone: "America/Toronto" })).rejects.toMatchObject({ code: "number_required" });
     const update = numberStep();
-    await expect(skipOnboardingNumber(context, { userId: "user-1", businessId: "business-1", countryCode: "US", browserTimezone: "Asia/Dhaka" })).resolves.toBeUndefined();
+    await expect(skipOnboardingNumber(context, { userId: "user-1", businessId: "business-1", countryCode: "US", browserTimezone: "Europe/Belgrade" })).resolves.toBeUndefined();
     expect(update).toHaveBeenCalled();
   });
 
