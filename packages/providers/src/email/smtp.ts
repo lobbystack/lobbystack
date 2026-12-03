@@ -56,6 +56,48 @@ export function isPermanentSmtpRejection(error: unknown): boolean {
   return false;
 }
 
+/**
+ * RFC 3463 address statuses about the recipient: bad destination mailbox
+ * (5.1.1), system (5.1.2) or syntax (5.1.3), an ambiguous mailbox (5.1.4), a
+ * mailbox that moved (5.1.6), and RFC 7505's null MX domain (5.1.10), which a
+ * reserved domain such as example.com publishes. 5.1.7 and 5.1.8 are about
+ * the sender and stay out.
+ */
+const RECIPIENT_STATUS_CODES = new Set(["5.1.1", "5.1.2", "5.1.3", "5.1.4", "5.1.6", "5.1.10"]);
+
+/** The enhanced status code after a reply's 3-digit code, such as 5.1.1 in "550 5.1.1 No such user", read without a regex. */
+function enhancedStatusCode(response: string): string | undefined {
+  let index = 0;
+  while (index < response.length && response[index] === " ") index += 1;
+  index += 3;
+  if (response[index] !== " " && response[index] !== "-") return undefined;
+  index += 1;
+  let end = index;
+  // A status code is at most 9 characters, so a longer token isn't one.
+  while (end < response.length && end - index <= 9 && response[end] !== " ") end += 1;
+  const token = response.slice(index, end);
+  const parts = token.split(".");
+  return parts.length === 3 && parts.every((part) => part.length > 0 && part.length <= 3 && [...part].every((char) => char >= "0" && char <= "9")) ? token : undefined;
+}
+
+/**
+ * Whether the mail provider refused the recipient for good, such as an
+ * address on a reserved test domain or one with no mailbox. Nodemailer marks
+ * a rejected RCPT TO with that command and, once every recipient is
+ * rejected, lists them in `rejected`. A provider that rejects the recipient
+ * later, at DATA, says so with an RFC 3463 recipient status. A rejection of
+ * the sender, the credentials or the message doesn't count.
+ */
+export function isSmtpRecipientRejection(error: unknown): boolean {
+  if (!isPermanentSmtpRejection(error)) return false;
+  const { command, rejected, response } = error as { command?: unknown; rejected?: unknown; response?: unknown };
+  if (command === "RCPT TO") return true;
+  if (Array.isArray(rejected) && rejected.length > 0) return true;
+  if (typeof response !== "string") return false;
+  const status = enhancedStatusCode(response);
+  return status !== undefined && RECIPIENT_STATUS_CODES.has(status);
+}
+
 export class SmtpEmailProvider {
   private readonly transporter: Transporter;
   private readonly config: SmtpConfig;
@@ -96,6 +138,11 @@ export class SmtpEmailProvider {
       ...(input.idempotencyKey ? { messageId: `<${createHash("sha256").update(input.idempotencyKey).digest("hex")}@mail.lobbystack.internal>` } : {}),
     });
     return { messageId: result.messageId };
+  }
+
+  /** Whether a send failed because the mail provider refused the recipient for good. See isSmtpRecipientRejection. */
+  isRecipientRejection(error: unknown): boolean {
+    return isSmtpRecipientRejection(error);
   }
 }
 

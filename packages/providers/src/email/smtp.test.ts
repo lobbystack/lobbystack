@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { emailSender, hostBrand, resolveBrandLinks, type Brand } from "@lobbystack/shared";
 
 import hostEmails from "./__fixtures__/host-emails.json";
-import { MARKETING_EMAIL_TEMPLATES, SmtpEmailProvider, isMarketingEmailTemplate, isPermanentSmtpRejection } from "./smtp";
+import { MARKETING_EMAIL_TEMPLATES, SmtpEmailProvider, isMarketingEmailTemplate, isPermanentSmtpRejection, isSmtpRecipientRejection } from "./smtp";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -174,6 +174,38 @@ describe("SMTP delivery", () => {
     expect(isPermanentSmtpRejection(Object.assign(new Error("Try again later"), { responseCode: 451 }))).toBe(false);
     expect(isPermanentSmtpRejection(new Error("connect ECONNREFUSED 127.0.0.1:587"))).toBe(false);
     expect(isPermanentSmtpRejection(undefined)).toBe(false);
+  });
+
+  /** An error as nodemailer's SMTP connection builds it: the reply, its code and the command it answered. */
+  const smtpError = (message: string, response: string, command: string, extra: Record<string, unknown> = {}) =>
+    Object.assign(new Error(`${message}: ${response}`), { code: command === "AUTH PLAIN" ? "EAUTH" : "EENVELOPE", response, responseCode: Number(response.slice(0, 3)), command, ...extra });
+
+  it("tells a permanent rejection of the recipient from one of the sender, credentials or message", () => {
+    // Every recipient refused at RCPT TO, as nodemailer reports a message to a reserved test domain.
+    expect(isSmtpRecipientRejection(smtpError("Can't send mail - all recipients were rejected", "550 5.1.10 Recipient address rejected: Domain example.com does not accept mail", "RCPT TO", { rejected: ["owner@example.com"] }))).toBe(true);
+    expect(isSmtpRecipientRejection(smtpError("Recipient command failed", "550 Invalid recipient", "RCPT TO"))).toBe(true);
+    // A provider that refuses the recipient only after DATA names it with a recipient status.
+    expect(isSmtpRecipientRejection(smtpError("Message failed", "550 5.1.1 The email account that you tried to reach does not exist", "DATA"))).toBe(true);
+    expect(isSmtpRecipientRejection({ response: "  553-5.1.3 Bad destination mailbox address syntax" })).toBe(true);
+
+    // The sender, the credentials or the message: still reported.
+    expect(isSmtpRecipientRejection(Object.assign(new Error("Message failed: 550 This API key is not authorized to send emails from receptionistportal.com"), { responseCode: 550, code: "EENVELOPE" }))).toBe(false);
+    expect(isSmtpRecipientRejection(smtpError("Mail command failed", "550 5.1.8 Bad sender's system address", "MAIL FROM"))).toBe(false);
+    expect(isSmtpRecipientRejection(smtpError("Invalid login", "535 5.7.8 Authentication credentials invalid", "AUTH PLAIN"))).toBe(false);
+    expect(isSmtpRecipientRejection(smtpError("Message failed", "554 5.7.1 Message rejected as spam", "DATA"))).toBe(false);
+    expect(isSmtpRecipientRejection(smtpError("Message failed", "550 5.1.1234567890 Not a status code", "DATA"))).toBe(false);
+    // A temporary rejection of the recipient retries.
+    expect(isSmtpRecipientRejection(smtpError("Recipient command failed", "450 4.2.1 Mailbox busy", "RCPT TO"))).toBe(false);
+    expect(isSmtpRecipientRejection(new Error("connect ECONNREFUSED 127.0.0.1:587"))).toBe(false);
+    expect(isSmtpRecipientRejection(undefined)).toBe(false);
+  });
+
+  it("names a recipient rejection from its own send", async () => {
+    const rejection = smtpError("Can't send mail - all recipients were rejected", "550 5.1.10 Null MX", "RCPT TO", { rejected: ["owner@example.com"] });
+    const provider = new SmtpEmailProvider({ host: "localhost", port: 1025, secure: false, username: "", password: "", from: "LobbyStack <no-reply@example.test>" }, { sendMail: vi.fn().mockRejectedValue(rejection) } as never);
+    const error = await provider.sendTemplate({ template: "verify_email", to: "owner@example.com", variables: { code: "123456" }, brand }).catch((caught: unknown) => caught);
+    expect(provider.isRecipientRejection(error)).toBe(true);
+    expect(provider.isRecipientRejection(smtpError("Invalid login", "535 5.7.8 Authentication credentials invalid", "AUTH PLAIN"))).toBe(false);
   });
   it("blocks unapproved certification recipients before SMTP delivery", async () => {
     vi.stubEnv("LOBBYSTACK_CERTIFICATION_MODE", "true");

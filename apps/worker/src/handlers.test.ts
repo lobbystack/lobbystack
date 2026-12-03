@@ -230,6 +230,29 @@ describe("worker handlers", () => {
     await expect(handleJob(job, { domain: { db: savedBranding(null) }, email })).rejects.toMatchObject({ name: "UnrecoverableError", message: expect.stringContaining("receptionistportal.com") });
   });
 
+  it("finishes an email the mail provider refuses for its recipient, without retrying or reporting it", async () => {
+    // As nodemailer reports a message whose only recipient is on a reserved test domain.
+    const error = Object.assign(new Error("Can't send mail - all recipients were rejected: 550 5.1.10 Recipient address rejected"), { code: "EENVELOPE", response: "550 5.1.10 Recipient address rejected", responseCode: 550, command: "RCPT TO", rejected: ["owner@example.com"] });
+    const email = { sendTemplate: vi.fn().mockRejectedValue(error) };
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const errorLog = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const job = { jobId: randomUUID(), businessId: null, type: "email.send" as const, queue: "default" as const, payload: { template: "verify_email", to: "owner@example.com", variables: { code: "123456" }, brand: { kind: "host" }, replyTo: null }, trace: {}, idempotencyKey: randomUUID(), scheduled: false };
+    await expect(handleJob(job, { domain: { db: savedBranding(null) }, email })).resolves.toEqual({ status: "skipped" });
+    expect(email.sendTemplate).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(JSON.stringify({ event: "email.recipient_rejected", template: "verify_email", code: 550 }));
+    expect(JSON.stringify(warn.mock.calls)).not.toContain("example.com");
+    expect(errorLog).not.toHaveBeenCalled();
+    warn.mockRestore();
+    errorLog.mockRestore();
+  });
+
+  it("still reports a permanent rejection that isn't about the recipient", async () => {
+    const error = Object.assign(new Error("Invalid login: 535 5.7.8 Authentication credentials invalid"), { code: "EAUTH", response: "535 5.7.8 Authentication credentials invalid", responseCode: 535, command: "AUTH PLAIN" });
+    const email = { sendTemplate: vi.fn().mockRejectedValue(error) };
+    const job = { jobId: randomUUID(), businessId: null, type: "email.send" as const, queue: "default" as const, payload: { template: "verify_email", to: "owner@example.test", variables: { code: "123456" }, brand: { kind: "host" }, replyTo: null }, trace: {}, idempotencyKey: randomUUID(), scheduled: false };
+    await expect(handleJob(job, { domain: { db: savedBranding(null) }, email })).rejects.toMatchObject({ name: "UnrecoverableError", message: expect.stringContaining("Authentication credentials invalid") });
+  });
+
   it("still retries a temporary SMTP rejection", async () => {
     const error = Object.assign(new Error("Try again later"), { responseCode: 451 });
     const email = { sendTemplate: vi.fn().mockRejectedValue(error) };
