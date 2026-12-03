@@ -45,8 +45,6 @@ pnpm build
 
 Run `pnpm db:check` and `pnpm db:verify-rls` after changing migrations, roles, or row-level security.
 
-CI also runs the replacement validation (`replacement / replacement-validate`, about 25 minutes) on a pull request that changes the apps, packages, scripts, migrations, Docker setup, dependencies, or the CI workflows. The `changes` job in `.github/workflows/ci.yml` lists the paths. A pull request that changes only docs or the Help Center skips it, and every push to `main` runs it before a release.
-
 ## Follow the code style
 
 - Use TypeScript with strict types at system boundaries
