@@ -497,6 +497,19 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
       });
     });
 
+    it("offers the plans to a business whose website is a disposable inbox service, and keeps the website", async () => {
+      await rollbackTest(async (tx) => {
+        const owner = await onNumberStep(tx, "Disposable website clinic");
+        await tx.update(businesses).set({ websiteUrl: "https://tempomailusa.com/" }).where(eq(businesses.id, owner.businessId));
+        expect(await outlook(tx, owner, { ipHash: "network-disposable", ipCountry: "CA" })).toEqual({ verificationNeeded: false, refusal: "trial_not_available" });
+        await expect(search(tx, owner, { ipHash: "network-disposable", ipCountry: "CA" })).rejects.toMatchObject({ status: 409, code: "trial_not_available" });
+        expect((await tx.select({ websiteUrl: businesses.websiteUrl }).from(businesses).where(eq(businesses.id, owner.businessId)))[0]?.websiteUrl).toBe("https://tempomailusa.com/");
+        // Its own site gets the trial.
+        await tx.update(businesses).set({ websiteUrl: "https://disposable-website-clinic.example/" }).where(eq(businesses.id, owner.businessId));
+        expect(await outlook(tx, owner, { ipHash: "network-disposable", ipCountry: "CA" })).toEqual({ verificationNeeded: false, refusal: null });
+      });
+    });
+
     it("keeps today's refusal without a text when the deployment trusts no country", async () => {
       await rollbackTest(async (tx) => {
         const owner = await onNumberStep(tx, "Untrusted clinic");

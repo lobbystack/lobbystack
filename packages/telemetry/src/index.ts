@@ -153,6 +153,7 @@ export const OPERATIONS_EVENT_NAMES = [
   "ops.billing.unit_economics_rollup_recorded",
   "ops.outbox.backlog_sample",
   "ops.outbox.flush_failed",
+  "ops.trial_number_early_text",
 ] as const;
 
 export const TELEMETRY_EVENT_NAMES = [
@@ -607,6 +608,8 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   ],
   "ops.outbox.backlog_sample": ["deploymentMode", "backlogBucket"],
   "ops.outbox.flush_failed": ["deploymentMode"],
+  // A free trial number got a text within 30 minutes of its claim. minutesSinceClaim: to one decimal. senderKind: short_code, alphanumeric or phone_number. Never the text or a phone number.
+  "ops.trial_number_early_text": ["businessId", "deploymentMode", "minutesSinceClaim", "senderKind"],
 } satisfies Record<TelemetryEventName, ReadonlyArray<string>>;
 
 export type TelemetryValidationInput = Partial<TelemetryContext> & {

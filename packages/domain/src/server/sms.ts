@@ -14,6 +14,7 @@ import { numberAgentIdInTransaction } from "./numberTrials";
 import { recordProductEventInTransaction } from "./productEvents";
 import { recordSmsDeliveryFailedInTransaction } from "./smsTelemetry";
 import { emitWebhookEventInTransaction } from "./publicApi/webhooks";
+import { recordTrialEarlyTextInTransaction } from "./trialEarlyText";
 import { businessSmsNumber, isSelfHostedBusiness, isSharedSmsSender } from "./smsSender";
 import { recordUnitEconomicsEventInTransaction } from "./unitEconomics";
 import { requireBusinessAdmin, requireBusinessMembership } from "../authz";
@@ -244,6 +245,8 @@ export async function receiveInboundSms(
     await tx.update(conversations).set({ updatedAt: new Date() }).where(and(eq(conversations.id, conversation.id), eq(conversations.businessId, input.businessId)));
     await enqueueOutbox(tx, { topic: "realtime.publish", businessId: input.businessId, aggregateType: "message", aggregateId: message.id, dedupeKey: `message:${message.id}:created`, payload: { type: "message.upserted", entityId: message.id, conversationId: conversation.id } });
     await recordProductEventInTransaction(tx, { name: "sms.inbound_received", distinctId: getPostHogDistinctIdForBusinessSystem(input.businessId), businessId: input.businessId, actorType: "worker", properties: { conversationId: conversation.id, messageId: message.id, channel: "sms", provider: carrier } });
+    // A free trial number texted right after its claim is an ops alert, with nothing released.
+    await recordTrialEarlyTextInTransaction(tx, { businessId: input.businessId, to: input.to, from: input.from });
     if (consentUpdate) {
       const now = new Date();
       // STOP clears the opt-in confirmation. START's reply confirms the opt-in itself.
