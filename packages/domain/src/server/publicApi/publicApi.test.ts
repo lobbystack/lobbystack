@@ -208,8 +208,8 @@ describe("phone numbers", () => {
   });
 
   it("refuses every free trial offer, which only the dashboard claims", async () => {
-    const trialToken = async (trial: { verifiedPhone: string | null }, via?: "dashboard") => (await offerBusinessNumbers({ businessId, userId, purpose: "onboarding", eligibility: { market: { countryCode: "CA", source: "selection" }, trial, countryFixed: true, smsRequired: false }, claimTokenSecret: secret, ...(via ? { via } : {}) }, provider))[0]!.claimToken;
-    for (const token of [await trialToken({ verifiedPhone: null }, "dashboard"), await trialToken({ verifiedPhone: "+14165550199" }, "dashboard"), await trialToken({ verifiedPhone: null })]) {
+    const trialToken = async (trial: { verifiedPhone: string }, via?: "dashboard") => (await offerBusinessNumbers({ businessId, userId, purpose: "onboarding", eligibility: { market: { countryCode: "CA", source: "selection" }, trial, countryFixed: true, smsRequired: false }, claimTokenSecret: secret, ...(via ? { via } : {}) }, provider))[0]!.claimToken;
+    for (const token of [await trialToken({ verifiedPhone: "+14165550199" }, "dashboard"), await trialToken({ verifiedPhone: "+14165550199" })]) {
       expect(await refusal(token)).toMatchObject({ status: 400, message: expect.stringContaining("claimed in the dashboard") });
     }
   });

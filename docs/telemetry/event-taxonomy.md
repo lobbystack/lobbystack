@@ -45,9 +45,10 @@ Do not duplicate ownership between runtimes unless there is a specific analytics
 - `web.messages.thread_opened`
 - `web.messages.reply_sent`
 - `web.agent.settings_saved`
+- `web.onboarding.phone_verified`: an owner verified a mobile by text, with `countryCode`, on a partner's phone step or on the number step, where every free trial asks for one before the search
 - `web.onboarding.number_claim_started`
 - `web.onboarding.number_claim_completed`
-- `web.onboarding.number_unavailable`: the number step showed a refusal instead of the picker, with `code` set to the refusal, such as `trial_already_used`, `trial_ip_limited` or `trial_country_mismatch`; every code shows the plans except `number_country_restricted`, which offers no number at all
+- `web.onboarding.number_unavailable`: the number step showed a refusal instead of the picker, with `code` set to the refusal, such as `trial_already_used`, `trial_device_limited` or `trial_country_mismatch`; every code shows the plans except `number_country_restricted`, which offers no number at all
 - `web.onboarding.plan_checkout_completed`
 - `web.onboarding.language_submitted`: an owner with no website picked the language, with `locale`
 - `web.onboarding.meet_completed`: an owner left Meet your agent for the dashboard

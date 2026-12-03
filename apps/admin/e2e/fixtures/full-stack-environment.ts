@@ -6,6 +6,10 @@ export const THIRD_PARTY_PORT = 18092;
 export const THIRD_PARTY_ORIGIN = `http://127.0.0.1:${THIRD_PARTY_PORT}`;
 export const TWILIO_AUTH_TOKEN = "full-stack-e2e-twilio-auth-token";
 export const TWILIO_TRUNK_SID = `TK${"e2e0".repeat(8)}`;
+/** The code the Twilio Verify fake approves; it refuses any other. */
+export const TWILIO_VERIFY_CODE = "424242";
+/** A number the Twilio Lookup fake calls an internet (VoIP) phone. Every other number is a mobile. */
+export const TWILIO_LOOKUP_VOIP_NUMBER = "+14385550199";
 export const POLAR_WEBHOOK_SECRET = "full-stack-e2e-polar-webhook-secret";
 export const POLAR_EXTRA_NUMBERS_PRODUCT_ID = "e2e-extra-numbers-monthly";
 
@@ -33,6 +37,8 @@ export function fullStackEnvironment(baseURL: string, carrierRedirect: string): 
     TWILIO_ACCOUNT_SID: `AC${"e2e0".repeat(8)}`,
     TWILIO_AUTH_TOKEN,
     TWILIO_SIP_TRUNK_SID: TWILIO_TRUNK_SID,
+    // The phone step texts its code through Twilio Verify, and asks Twilio Lookup for the line type: both fakes.
+    TWILIO_VERIFY_SERVICE_SID: `VA${"e2e0".repeat(8)}`,
     TWILIO_SMS_WEBHOOK_URL: `${baseURL}/api/webhooks/twilio/sms`,
     TWILIO_STATUS_CALLBACK_URL: `${baseURL}/api/webhooks/twilio/status`,
     CALENDLY_CLIENT_ID: "full-stack-e2e-calendly-client",

@@ -427,7 +427,8 @@
         "countryMismatch": "This number isn't from the country you picked.",
         "invalidNumber": "Enter a valid mobile number.",
         "rateLimited": "Too many codes. Wait a moment and try again.",
-        "sendFailed": "We couldn't send the code. Try again."
+        "sendFailed": "We couldn't send the code. Try again.",
+        "trialUsed": "This mobile number already had a free trial."
       },
       "code": {
         "sentTo": "Enter the 6-digit code we sent to {{phone}}.",

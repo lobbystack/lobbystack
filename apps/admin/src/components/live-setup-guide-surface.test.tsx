@@ -28,18 +28,19 @@ vi.mock("@/components/product-analytics", () => ({ useTelemetry: () => telemetry
 const copy = en.setupGuide;
 const order = ["fullScan", "sources", "testCall", "phoneNumber"] as const;
 const clients: QueryClient[] = [];
-beforeEach(() => { telemetryRef.current = createRecordedBrowserTelemetry(); });
+// The code field (input-otp) reads elementFromPoint, which jsdom lacks.
+beforeEach(() => { telemetryRef.current = createRecordedBrowserTelemetry(); Object.defineProperty(document, "elementFromPoint", { configurable: true, value: () => null }); });
 afterEach(() => { cleanup(); clients.forEach((client) => client.clear()); clients.length = 0; vi.unstubAllGlobals(); vi.clearAllMocks(); search.value = ""; });
 
 const summary = (firstRealConversationAt: string | null) => ({ businessId: "business", kpis: { calls: { total: 0, deltaPercent: 0 }, appointments: { total: 0, deltaPercent: 0 }, averageDuration: { totalSeconds: 0, deltaSeconds: 0 } }, monthlyCalls: [], recentCalls: [], actionRequired: [], upcoming: [], firstRealConversationAt });
-type Setup = { firstRealConversationAt?: string | null; role?: string; capabilities?: Capability[]; activation?: Record<string, unknown>; numbers?: unknown[]; trial?: Record<string, unknown>; includedNumbers?: number | null; partnerNumbers?: Record<string, unknown> | null; complete?: string[]; skipped?: string[]; setupDown?: boolean; numberList?: { forwardedFrom?: string | null; numberLost?: boolean }; noWebsite?: boolean; suggestion?: { status: number; code: string }; trialGate?: Promise<unknown> };
+type Setup = { firstRealConversationAt?: string | null; role?: string; capabilities?: Capability[]; activation?: Record<string, unknown>; numbers?: unknown[]; trial?: Record<string, unknown>; includedNumbers?: number | null; partnerNumbers?: Record<string, unknown> | null; complete?: string[]; skipped?: string[]; setupDown?: boolean; numberList?: { forwardedFrom?: string | null; numberLost?: boolean }; noWebsite?: boolean; suggestion?: { status: number; code: string }; trialGate?: Promise<unknown>; trialAfterVerifying?: Record<string, unknown> };
 
 const numberOrder = ["fullScan", "callNumber", "forwardCalls", "sources"] as const;
 // Without a website read in onboarding, adding one takes the place of reading the rest.
 const noWebsiteOrder = ["website", "sources", "testCall", "phoneNumber"] as const;
 const noWebsiteNumberOrder = ["callNumber", "forwardCalls", "website", "sources"] as const;
 
-async function setup({ activation = {}, capabilities, complete = [], firstRealConversationAt = null, includedNumbers = 0, noWebsite = false, numberList, numbers = [], partnerNumbers = null, role = "business_owner", setupDown = false, skipped = [], suggestion, trial = { status: "none" }, trialGate }: Setup = {}) {
+async function setup({ activation = {}, capabilities, complete = [], firstRealConversationAt = null, includedNumbers = 0, noWebsite = false, numberList, numbers = [], partnerNumbers = null, role = "business_owner", setupDown = false, skipped = [], suggestion, trial = { status: "none" }, trialGate, trialAfterVerifying }: Setup = {}) {
   vi.stubGlobal("localStorage", { getItem: () => null, setItem: vi.fn(), removeItem: vi.fn() });
   vi.stubGlobal("EventSource", class { addEventListener() {} removeEventListener() {} close() {} });
   // Home's appointment details sheet picks its side from the screen width.
@@ -47,6 +48,7 @@ async function setup({ activation = {}, capabilities, complete = [], firstRealCo
   const skips = new Set(skipped);
   const done = new Set(complete);
   let confirmed = false;
+  let verified = false;
   const steps = () => (noWebsite ? (numberList ? noWebsiteNumberOrder : noWebsiteOrder) : numberList ? numberOrder : order).map((id) => ({ id, documentId: id === "fullScan" ? "doc_1" : null, status: done.has(id) ? "complete" : skips.has(id) ? "skipped" : "needs setup" }));
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
     if (url.startsWith("/api/setup/forwarding") && init?.method === "POST") { confirmed = true; done.add("forwardCalls"); return Response.json({ confirmed: true }); }
@@ -56,7 +58,10 @@ async function setup({ activation = {}, capabilities, complete = [], firstRealCo
     if (url.startsWith("/api/activation")) return Response.json({ deploymentMode: "cloud", plan: "free_cloud", paidPlanLive: false, hasDedicatedNumber: numbers.length > 0, completedWebCalls: 0, lastTestCall: null, country: "CA", widgetsEnabled: true, websiteImport: null, ...activation });
     if (url.startsWith("/api/phone-numbers")) return Response.json({ phoneNumbers: numbers, activeClaim: null, replacement: { usedAt: null, activeClaim: null }, partnerNumbers });
     if (url.startsWith("/api/billing")) return Response.json({ entitlement: { includedNumbers } });
-    if (url.startsWith("/api/number-trial")) { await trialGate; return Response.json({ trial }); }
+    if (url.startsWith("/api/number-trial")) { await trialGate; return Response.json({ trial: verified && trialAfterVerifying ? trialAfterVerifying : trial }); }
+    if (url.startsWith("/api/onboarding/numbers")) return Response.json({ countries: ["US", "CA"], trialCountries: ["US", "CA"], suggestedCountry: "CA", countryLocked: true, verifyPhone: true, trialPhoneRequired: !verified });
+    if (url.startsWith("/api/onboarding/phone-verification/check")) { verified = true; return Response.json({ approved: true, status: "approved" }); }
+    if (url.startsWith("/api/onboarding/phone-verification")) return Response.json({ attemptId: "attempt-1", phoneE164: "+14165550123" }, { status: 202 });
     if (url.startsWith("/api/onboarding/phone-numbers/suggestion") && suggestion) return Response.json({ error: "Refused.", code: suggestion.code }, { status: suggestion.status });
     if (url.startsWith("/api/knowledge?") && init?.method === "POST") { done.add("website"); return Response.json({ id: "doc_2" }); }
     if (url.startsWith("/api/knowledge/")) return Response.json({});
@@ -382,15 +387,30 @@ describe("the number step", () => {
   const before = { complete: ["fullScan", "sources", "testCall"] };
 
   it("offers a free business its trial number", async () => {
-    await setup({ ...before, trial: { status: "available" } });
+    await setup({ ...before, trial: { status: "available", phoneVerified: true } });
     expect(await screen.findByRole("button", { name: en.activation.freeTrial.cta })).toBeTruthy();
     expect(screen.getByText(copy.stepDescriptions.phoneNumberTrial)).toBeTruthy();
+  });
+
+  it("asks a free business for its mobile first, with no explanation, then searches for the number", async () => {
+    const { fetchMock } = await setup({ ...before, trial: { status: "available", phoneVerified: false }, trialAfterVerifying: { status: "available", phoneVerified: true } });
+    const field = await screen.findByLabelText(settingsEn.phoneNumber.trialPhone.fields.mobileNumber);
+    expect(screen.queryByRole("button", { name: en.activation.freeTrial.cta })).toBeNull();
+    expect(screen.queryByText(settingsEn.phoneNumber.trialPhone.description)).toBeNull();
+    // The workspace's numbers are Canadian, so the form offers no other country.
+    expect(screen.getByRole("combobox", { name: settingsEn.phoneNumber.trialPhone.fields.country }).textContent).toContain("+1");
+    await userEvent.type(field, "4165550123");
+    await userEvent.click(screen.getByRole("button", { name: settingsEn.phoneNumber.trialPhone.sendCode }));
+    await userEvent.type(await screen.findByRole("textbox", { name: settingsEn.phoneNumber.trialPhone.code.label }), "123456");
+    await waitFor(() => expect(apiCalls(fetchMock).some((url) => url.startsWith("/api/onboarding/phone-numbers/suggestion"))).toBe(true));
+    const start = fetchMock.mock.calls.find(([url, init]) => String(url).startsWith("/api/onboarding/phone-verification?") && init?.method === "POST");
+    expect(JSON.parse(String(start?.[1]?.body))).toMatchObject({ countryCode: "CA" });
   });
 
   it("waits for the trial state before it offers anything, so the plans never flash first", async () => {
     let release!: () => void;
     const trialGate = new Promise<void>((resolve) => { release = resolve; });
-    const { fetchMock } = await setup({ ...before, trial: { status: "available" }, includedNumbers: 0, trialGate });
+    const { fetchMock } = await setup({ ...before, trial: { status: "available", phoneVerified: true }, includedNumbers: 0, trialGate });
     await waitFor(() => expect(apiCalls(fetchMock).some((url) => url.startsWith("/api/billing"))).toBe(true));
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
     expect(screen.queryByRole("button", { name: en.activation.upgrade.cta })).toBeNull();
@@ -414,7 +434,7 @@ describe("the number step", () => {
   });
 
   it("offers the plans when the search refuses a trial in another country", async () => {
-    await setup({ ...before, trial: { status: "available" }, includedNumbers: 0, suggestion: { status: 409, code: "trial_country_mismatch" } });
+    await setup({ ...before, trial: { status: "available", phoneVerified: true }, includedNumbers: 0, suggestion: { status: 409, code: "trial_country_mismatch" } });
     await userEvent.click(await screen.findByRole("button", { name: en.activation.freeTrial.cta }));
     expect(await screen.findByRole("button", { name: en.activation.upgrade.cta })).toBeTruthy();
     expect(screen.queryByRole("button", { name: en.activation.freeTrial.cta })).toBeNull();
@@ -441,7 +461,7 @@ describe("the number step", () => {
   });
 
   it("says no number is available, with no plans, when the search refuses the country", async () => {
-    await setup({ ...before, trial: { status: "available" }, includedNumbers: 0, suggestion: { status: 403, code: "number_country_restricted" } });
+    await setup({ ...before, trial: { status: "available", phoneVerified: true }, includedNumbers: 0, suggestion: { status: 403, code: "number_country_restricted" } });
     await userEvent.click(await screen.findByRole("button", { name: en.activation.freeTrial.cta }));
     expect(await screen.findByText(settingsEn.phoneNumber.countryRestricted)).toBeTruthy();
     expect(screen.queryByRole("button", { name: en.activation.upgrade.cta })).toBeNull();
@@ -471,14 +491,14 @@ describe("the number step", () => {
   });
 
   it("asks for a number until there is one", async () => {
-    await setup({ ...before, trial: { status: "available" } });
+    await setup({ ...before, trial: { status: "available", phoneVerified: true } });
     expect(await screen.findByText(copy.steps.phoneNumber)).toBeTruthy();
     expect(screen.queryByText(copy.steps.forwardCalls)).toBeNull();
   });
 
   it("opens from the welcome email's link, ahead of the steps before it", async () => {
     search.value = "setup=phoneNumber";
-    await setup({ complete: ["fullScan"], trial: { status: "available" } });
+    await setup({ complete: ["fullScan"], trial: { status: "available", phoneVerified: true } });
     expect(await screen.findByRole("button", { name: en.activation.freeTrial.cta })).toBeTruthy();
     expect(screen.queryByRole("button", { name: copy.stepActions.sources })).toBeNull();
     expect(router.replace).toHaveBeenCalledWith("/", { scroll: false });

@@ -83,9 +83,11 @@ export function useActivation(businessId: string | undefined) {
   });
 
   // The same request as the trial banner, so the two share one cached answer.
-  const trial = useQuery({ queryKey: ["number-trial", businessId], enabled: Boolean(businessId) && canSetUp, queryFn: () => requestJson<{ trial: { status: string; e164?: string; refusal?: string } }>(`/api/number-trial?businessId=${encodeURIComponent(businessId!)}`) });
+  const trial = useQuery({ queryKey: ["number-trial", businessId], enabled: Boolean(businessId) && canSetUp, queryFn: () => requestJson<{ trial: { status: string; e164?: string; refusal?: string; phoneVerified?: boolean } }>(`/api/number-trial?businessId=${encodeURIComponent(businessId!)}`) });
   const trialNumber = trial.data?.trial?.status === "active" ? trial.data.trial.e164 ?? null : null;
   const trialAvailable = trial.data?.trial?.status === "available";
+  // The trial needs the owner's mobile, verified by text, before the number search.
+  const trialPhoneVerified = trial.data?.trial?.phoneVerified === true;
   // The request comes from a country that gets no number, or the browser's time
   // zone names one we sell none in, so no plan is offered for one.
   const numberRestricted = trial.data?.trial?.refusal === "number_country_restricted" || trial.data?.trial?.refusal === "number_country_unavailable";
@@ -127,5 +129,5 @@ export function useActivation(businessId: string | undefined) {
     openUpgradePlanDialog();
   }, [businessId, openUpgradePlanDialog, telemetry]);
 
-  return { canSetUp, data, eligible, heardItWork, needsNumberClaim, numberCountryChanged, numberCountryUnknown, numberRestricted, trialAvailable, trialNumber, trialPending, upgrade };
+  return { canSetUp, data, eligible, heardItWork, needsNumberClaim, numberCountryChanged, numberCountryUnknown, numberRestricted, trialAvailable, trialNumber, trialPending, trialPhoneVerified, upgrade };
 }

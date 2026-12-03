@@ -792,7 +792,7 @@ export const numberCountrySightings = pgTable("number_country_sightings", {
 export const numberTrialMarks = pgTable("number_trial_marks", {
   id: uuid("id").defaultRandom().primaryKey(),
   trialId: uuid("trial_id").unique().references(() => numberTrials.id, { onDelete: "set null" }),
-  userHash: text("user_hash").notNull(),
+  userHash: text("user_hash"),
   phoneHash: text("phone_hash"),
   ipHash: text("ip_hash"),
   deviceHash: text("device_hash"),
