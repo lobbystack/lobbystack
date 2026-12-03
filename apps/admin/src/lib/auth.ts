@@ -11,12 +11,11 @@ import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { assertDatabaseRole, enqueueOutbox, withBusinessTransaction } from "@lobbystack/db";
 import { accounts, passkeys, sessions, users, verifications } from "@lobbystack/db";
 import { partnerFeatures } from "@lobbystack/shared";
-import { isBlockedBrowserTimezone } from "@lobbystack/domain";
 
 import { configuredAppOrigins } from "./app-origins";
-import { BROWSER_TIMEZONE_HEADER } from "./browser-timezone";
 import { isPasskeyPath, isPasskeyRegistrationPath, passkeyAllowed, passkeyRpId } from "./passkey";
 import { loadRequestEmailBrand } from "./branding";
+import { refusesSignupCountry } from "./signup-country";
 import { getDatabase } from "./databases";
 import { SUPPORTED_LOCALES, resolveLocale } from "./locale";
 import { ensureMcpResource, isDisabledOAuthEndpoint, mcpOAuthPlugins, needsMcpResource, oauthProviderSchema, registrationWithApplicationType } from "./oauth-provider";
@@ -585,9 +584,8 @@ function createAuth(adapterDatabase?: Parameters<typeof drizzleAdapter>[0]) {
         }
         // A new password ends every other session, whatever the client asked for.
         if (ctx.path === "/change-password") return { context: { body: { ...ctx.body, revokeOtherSessions: true } } };
-        // No new account from a browser whose time zone is in a blocked country. Google
-        // signs in and signs up through the same path, so it's refused there too.
-        if ((ctx.path === "/sign-up/email" || ctx.path === "/sign-in/social") && ctx.headers && isBlockedBrowserTimezone(ctx.headers.get(BROWSER_TIMEZONE_HEADER))) {
+        // No new account on the cloud from a browser whose time zone is in a blocked country.
+        if (refusesSignupCountry(ctx.path, ctx.headers)) {
           throw new APIError("FORBIDDEN", { code: "COUNTRY_UNAVAILABLE", message: "LobbyStack isn't available in your country yet." });
         }
         if (ctx.path !== "/sign-up/email") {
