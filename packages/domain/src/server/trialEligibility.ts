@@ -1,4 +1,5 @@
 import { disposableEmailBlocklistSet } from "disposable-email-domains-js";
+import { isBlockedCountry, SANCTIONED_COUNTRIES } from "@lobbystack/shared";
 
 import { countryCodeForTimezone } from "./phoneNumberMarket";
 
@@ -131,12 +132,27 @@ export function trialCountryMatches(ipCountry: string | null | undefined, number
 
 // Countries under comprehensive US sanctions. Nobody browsing from one gets a
 // phone number from the dashboard, paid or free.
-const RESTRICTED_NUMBER_COUNTRIES = new Set(["CU", "IR", "KP", "SY"]);
+const RESTRICTED_NUMBER_COUNTRIES = SANCTIONED_COUNTRIES;
 
 /** Whether `cf-ipcountry` places the person in a country we can't sell phone numbers to. */
 export function isRestrictedNumberIpCountry(value: string | null | undefined): boolean {
   const country = trustedTrialIpCountry(value);
   return country !== null && RESTRICTED_NUMBER_COUNTRIES.has(country);
+}
+
+/** Whether the browser's time zone is in a country the dashboard gives no account or number to (BLOCKED_COUNTRIES). */
+export function isBlockedBrowserTimezone(timezone: string | null | undefined): boolean {
+  return isBlockedCountry(countryCodeForTimezone(timezone));
+}
+
+/**
+ * Whether a dashboard request gets no number at all: from a sanctioned
+ * network, on any deployment, or, for a business on the hosted cloud
+ * (`cloud`), from a browser in a blocked country. A self-hosted install buys
+ * numbers from its own carrier account, so the blocked list isn't its.
+ */
+export function isRestrictedNumberRequest(input: { ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; cloud: boolean }): boolean {
+  return isRestrictedNumberIpCountry(input.ipCountry) || (input.cloud && isBlockedBrowserTimezone(input.browserTimezone));
 }
 
 /** Why the request's country rules out a number or the host's free trial. */

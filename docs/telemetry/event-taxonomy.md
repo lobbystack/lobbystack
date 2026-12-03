@@ -158,10 +158,13 @@ The answer gap skips caller speech that ended while the agent was still talking,
 
 `billing.extra_number_bought` fires once, when the worker finishes buying an extra number for one of a business's agents. It carries `countryCode` and `charged`, which is false on a plan with no number limit, and never the price.
 
+`billing.number_country_mismatch` fires when the dashboard refuses a number search or claim because the browser's time zone is in another country than the account's first-sighted one, which numbers come from. It carries `operation` (`search` or `claim`), `firstCountry` and `requestCountry`, two-letter country codes, and is recorded after the refusal, so a reporting failure never changes it.
+
 - `billing.subscription_started`
 - `billing.subscription_canceled`
 - `billing.package_subscription_started`
 - `billing.extra_number_bought`
+- `billing.number_country_mismatch`
 
 ### Operations events
 

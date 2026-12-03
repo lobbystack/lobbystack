@@ -91,6 +91,8 @@ export function useActivation(businessId: string | undefined) {
   const numberRestricted = trial.data?.trial?.refusal === "number_country_restricted" || trial.data?.trial?.refusal === "number_country_unavailable";
   // The browser's time zone names no country, and numbers come only from that country.
   const numberCountryUnknown = trial.data?.trial?.refusal === "number_country_unknown";
+  // The browser's time zone is in another country than the account's first, which numbers come from.
+  const numberCountryChanged = trial.data?.trial?.refusal === "number_country_mismatch";
   // Until the trial state arrives, a free business can't tell a trial offer from the plans.
   const trialPending = Boolean(businessId) && canSetUp && trial.isPending;
 
@@ -105,7 +107,7 @@ export function useActivation(businessId: string | undefined) {
   // screen; the upgrade dialog disables their current plan and hands out no numbers.
   const needsNumberClaim = Boolean(data?.paidPlanLive);
   // A live trial number already answers; the next step is forwarding the real line to it, and the banner asks for a plan.
-  const showsUpgrade = eligible && heardItWork && !needsNumberClaim && !trialNumber && !trialAvailable && !numberRestricted && !numberCountryUnknown;
+  const showsUpgrade = eligible && heardItWork && !needsNumberClaim && !trialNumber && !trialAvailable && !numberRestricted && !numberCountryUnknown && !numberCountryChanged;
 
   useEffect(() => {
     // Marking an ineligible workspace would also suppress the real report once
@@ -125,5 +127,5 @@ export function useActivation(businessId: string | undefined) {
     openUpgradePlanDialog();
   }, [businessId, openUpgradePlanDialog, telemetry]);
 
-  return { canSetUp, data, eligible, heardItWork, needsNumberClaim, numberCountryUnknown, numberRestricted, trialAvailable, trialNumber, trialPending, upgrade };
+  return { canSetUp, data, eligible, heardItWork, needsNumberClaim, numberCountryChanged, numberCountryUnknown, numberRestricted, trialAvailable, trialNumber, trialPending, upgrade };
 }

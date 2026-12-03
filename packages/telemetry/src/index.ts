@@ -145,6 +145,7 @@ export const BILLING_EVENT_NAMES = [
   "billing.subscription_canceled",
   "billing.package_subscription_started",
   "billing.extra_number_bought",
+  "billing.number_country_mismatch",
 ] as const;
 
 export const OPERATIONS_EVENT_NAMES = [
@@ -403,6 +404,8 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   "billing.package_subscription_started": ["businessId", "partnerId", "packageId", "currency"],
   // The worker bought an extra number. charged: whether it costs the business each month, false on a plan with no number limit.
   "billing.extra_number_bought": ["businessId", "countryCode", "charged"],
+  // The dashboard refused a number search or claim whose browser time zone is in another country than the account's first sighting.
+  "billing.number_country_mismatch": ["businessId", "operation", "firstCountry", "requestCountry"],
   "voice.call_started": [
     "businessId",
     "deploymentMode",

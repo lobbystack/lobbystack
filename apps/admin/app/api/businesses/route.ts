@@ -4,6 +4,8 @@ import { NextResponse } from "next/server";
 import { attributeBusiness, createBusiness, deleteBusiness, ianaTimeZone, listUserBusinesses, updateBusiness } from "@lobbystack/domain";
 import { PolarBillingProvider } from "@lobbystack/providers";
 import { jsonError } from "@/lib/api-helpers";
+import { requestBrowserTimezone } from "@/lib/browser-timezone";
+import { requestTrialDeviceHash } from "@/lib/trial-device";
 import { operatorRoute, signedInRoute } from "@/lib/operator-request";
 import { requestBrandScope } from "@/lib/request-brand";
 
@@ -23,7 +25,7 @@ export const POST = signedInRoute(async ({ request, userId, body: input, domain 
     return jsonError("slug must be a nonempty string when supplied.", 400);
   }
   // The browser names the zone and the server's time zone data may not know it; owners can change it in AI settings.
-  const created = await createBusiness(domain, { userId, name: body.name, ...(body.slug !== undefined ? { slug: body.slug } : {}), timezone: ianaTimeZone(body.timezone) ?? "UTC", businessType: body.businessType, ...(isRuntimeLocale(body.browserLocale) ? { defaultLocale: body.browserLocale, defaultLocaleGuessed: true } : {}) });
+  const created = await createBusiness(domain, { userId, name: body.name, ...(body.slug !== undefined ? { slug: body.slug } : {}), timezone: ianaTimeZone(body.timezone) ?? "UTC", businessType: body.businessType, browserTimezone: requestBrowserTimezone(request), deviceHash: requestTrialDeviceHash(request), ...(isRuntimeLocale(body.browserLocale) ? { defaultLocale: body.browserLocale, defaultLocaleGuessed: true } : {}) });
   // Attribute at creation, before the plan step can take a payment, so the
   // referrer earns commission on the first order too.
   if (typeof body.referralCode === "string" && body.referralCode) {

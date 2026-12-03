@@ -17,10 +17,14 @@ import { postBusinessNotificationInTransaction, resolveBusinessNotificationsInTr
 import { businessGetsHostEmails } from "./hostEmails";
 import { loadPartnerNumberStanding } from "./partnerNumbers";
 import { sharedSmsSender } from "./smsSender";
-import { browserNumberCountry, hostTrialCountryRefusal, isDisposableTrialIdentity, isRestrictedNumberIpCountry, trialNeedsPhoneVerification, trialSignalsDisagree, type NumberCountryRefusal } from "./trialEligibility";
+import { numberCountryLocked } from "./numberCountryLock";
+import { numberCountrySightingsInTransaction, recordBusinessNumberCountryInTransaction, sightNumberCountryInTransaction } from "./numberCountrySighting";
+import { browserNumberCountry, hostTrialCountryRefusal, isDisposableTrialIdentity, isRestrictedNumberRequest, trialNeedsPhoneVerification, trialSignalsDisagree, type NumberCountryRefusal } from "./trialEligibility";
 import { getVoiceSecondsLeftInTransaction, readEndedVoiceSecondsLeftInTransaction } from "./usage";
 import { greetingName } from "./emailGreeting";
 import { recordProductEventInTransaction } from "./productEvents";
+
+export { numberCountryLocked } from "./numberCountryLock";
 
 export type NumberCountry = "US" | "CA" | "PR" | "GB" | "AU" | "NZ";
 
@@ -489,24 +493,13 @@ export async function isNumberTrialEnded(context: DomainContext, input: { busine
   });
 }
 
-/**
- * Whether the dashboard offers this person numbers for the business only in
- * the country of their browser's time zone: on the cloud, for the business's
- * own team. A partner member setting up one of the partner's businesses
- * picks the country, since partners set up businesses abroad. A self-hosted install
- * buys numbers from its own carrier account, and the API names its own
- * country.
- */
-export function numberCountryLocked(input: { deploymentMode: string | null | undefined; partnerMember: boolean }): boolean {
-  return !input.partnerMember && input.deploymentMode === "cloud";
-}
 
 export type NumberTrialState =
   // No trial to offer. number_country_restricted: the request comes from a
   // country that gets no number at all, so Home offers no plan for one either.
   // number_country_unavailable: we sell no numbers in the country of the
   // browser's time zone. number_country_unknown: the zone names no country.
-  | { status: "none"; refusal?: "number_country_restricted" | "number_country_unavailable" | "number_country_unknown" }
+  | { status: "none"; refusal?: "number_country_restricted" | "number_country_unavailable" | "number_country_unknown" | "number_country_mismatch" }
   // No trial yet, and this workspace can start one.
   | { status: "available" }
   | { status: "active"; e164: string; endsAt: string; daysLeft: number; minutesExhausted: boolean; forwardTo: string | null }
@@ -552,8 +545,10 @@ async function offersHostTrialInTransaction(tx: DatabaseTransaction, businessId:
 // The workspace checks the number search makes before it offers a trial. The claim itself also
 // enforces once per user, phone and network; when it refuses, the number step offers the plans.
 // The request's country rules a trial out as the number step's outlook does.
-async function trialAvailableInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; numberCountry: string | null }): Promise<boolean> {
+async function trialAvailableInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; numberCountry: string | null; sightingsRefuseTrial: boolean }): Promise<boolean> {
   if (!await offersHostTrialInTransaction(tx, input.businessId)) return false;
+  // The account's, the workspace's and the device's first sightings have to agree, in a trial country.
+  if (input.sightingsRefuseTrial) return false;
   const number = await tx.select({ id: phoneNumbers.id }).from(phoneNumbers).where(and(eq(phoneNumbers.businessId, input.businessId), inArray(phoneNumbers.status, ["active", "provisioning"]))).limit(1);
   // The same once-per-workspace, per-user and per-phone rule the claim enforces.
   if (number.length || await numberTrialUsedInTransaction(tx, input)) return false;
@@ -570,7 +565,7 @@ async function trialAvailableInTransaction(tx: DatabaseTransaction, input: { use
 }
 
 /** Why the number step can't offer a trial now. number_country_restricted rules out any number, so it isn't only a trial's refusal. */
-export type NumberStepRefusal = "dedicated_number_requires_paid_plan" | "trial_already_used" | "trial_ip_limited" | "trial_device_limited" | "trial_not_available" | "email_verification_required" | "number_country_unknown" | NumberCountryRefusal;
+export type NumberStepRefusal = "dedicated_number_requires_paid_plan" | "trial_already_used" | "trial_ip_limited" | "trial_device_limited" | "trial_not_available" | "email_verification_required" | "number_country_unknown" | "number_country_mismatch" | NumberCountryRefusal;
 
 export type OnboardingNumberTrialOutlook = {
   /** Whether a mobile must be verified before the number step can offer a trial. */
@@ -600,6 +595,9 @@ export async function trialEmailInTransaction(tx: DatabaseTransaction, userId: s
  */
 export async function directTrialNetworkRefusalInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string; ipHash?: string | null | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }): Promise<"trial_ip_limited" | "trial_device_limited" | "trial_not_available" | null> {
   if (trialNeedsPhoneVerification(input)) return "trial_not_available";
+  // An account, a workspace or a device that ever reported a country without trial numbers gets none.
+  const countries = trialCountries() as string[];
+  if ((await numberCountrySightingsInTransaction(tx, input)).some((sighted) => !countries.includes(sighted))) return "trial_not_available";
   const limited = await tx.execute(sql`SELECT app.number_trial_ip_used(${input.businessId}::uuid, ${input.userId}::uuid, ${input.ipHash}) AS used`);
   if ((limited.rows[0] as { used?: boolean } | undefined)?.used) return "trial_ip_limited";
   return await trialDeviceUsedInTransaction(tx, input) ? "trial_device_limited" : null;
@@ -641,9 +639,15 @@ export async function pruneNumberTrialMarks(context: DomainContext, input: { now
 export async function onboardingNumberTrialOutlookInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string; ipHash?: string | null | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined; partnerMember?: boolean | undefined }): Promise<OnboardingNumberTrialOutlook> {
   const business = (await tx.select({ deploymentMode: businesses.deploymentMode, timezone: businesses.timezone, partnerId: businesses.partnerId, websiteUrl: businesses.websiteUrl }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1))[0];
   if (!business) return { verificationNeeded: false, refusal: null };
-  // The number search refuses the same, on every plan and deployment. A
-  // partner's business still verifies the mobile its calls forward to.
-  if (isRestrictedNumberIpCountry(input.ipCountry)) return { verificationNeeded: business.deploymentMode === "cloud" && Boolean(business.partnerId), refusal: "number_country_restricted" };
+  // The number is in the workspace's first-sighted country, and the request's
+  // time zone has to be in the account's. The sighting is recorded before any
+  // refusal, so a request from a blocked country still counts.
+  const locked = numberCountryLocked({ deploymentMode: business.deploymentMode, partnerMember: input.partnerMember === true });
+  const sighting = locked ? await sightNumberCountryInTransaction(tx, { userId: input.userId, businessId: input.businessId, browserTimezone: input.browserTimezone, deviceHash: input.deviceHash, trialCountries: trialCountries() }) : null;
+  // The number search refuses the same, on every plan: a sanctioned network
+  // anywhere, and a blocked time zone on the cloud. A partner's business still
+  // verifies the mobile its calls forward to.
+  if (isRestrictedNumberRequest({ ...input, cloud: business.deploymentMode === "cloud" })) return { verificationNeeded: business.deploymentMode === "cloud" && Boolean(business.partnerId), refusal: "number_country_restricted" };
   // A self-hosted install has no host trial; it buys its numbers directly.
   if (business.deploymentMode !== "cloud") return { verificationNeeded: false, refusal: null };
   // A partner's business gets its numbers from its partner, and still verifies
@@ -654,11 +658,11 @@ export async function onboardingNumberTrialOutlookInTransaction(tx: DatabaseTran
   if (entitlement.live) return { verificationNeeded: false, refusal: null };
   const number = await tx.select({ id: phoneNumbers.id }).from(phoneNumbers).where(and(eq(phoneNumbers.businessId, input.businessId), inArray(phoneNumbers.status, ["active", "provisioning"]))).limit(1);
   if (number.length) return { verificationNeeded: false, refusal: null };
-  // The number is in the country of the browser's time zone. Where we sell
-  // none, the number step offers the way on without one instead.
-  const locked = numberCountryLocked({ deploymentMode: business.deploymentMode, partnerMember: input.partnerMember === true });
-  const numberCountry = locked ? browserNumberCountry(input.browserTimezone) : null;
-  if (locked && numberCountry === null) return { verificationNeeded: false, refusal: "number_country_unknown" };
+  // Where we sell no numbers in that country, the number step offers the way
+  // on without one instead.
+  if (sighting?.refusal) return { verificationNeeded: false, refusal: sighting.refusal };
+  const numberCountry = sighting?.country ?? null;
+  const sightingsRefuseTrial = sighting?.trialRefused ?? false;
   if (numberCountry !== null && !(numberCountries() as string[]).includes(numberCountry)) return { verificationNeeded: false, refusal: null };
   const email = await trialEmailInTransaction(tx, input.userId);
   if (!email?.emailVerified) return { verificationNeeded: false, refusal: "email_verification_required" };
@@ -670,6 +674,7 @@ export async function onboardingNumberTrialOutlookInTransaction(tx: DatabaseTran
   if (verified) {
     const refusal = hostTrialCountryRefusal({ ipCountry: input.ipCountry, verifiedCountry: verified.countryCode, trialCountries: countries });
     if (refusal || (numberCountry !== null && numberCountry !== verified.countryCode)) return { verificationNeeded: false, refusal: refusal ?? "trial_country_mismatch" };
+    if (sightingsRefuseTrial) return { verificationNeeded: false, refusal: "trial_not_available" };
     // The same once-per-account and per-phone rule the claim applies, and a trial with a text is once per device in 30 days too.
     if (await numberTrialUsedInTransaction(tx, input)) return { verificationNeeded: false, refusal: "trial_already_used" };
     return { verificationNeeded: false, refusal: await trialDeviceUsedInTransaction(tx, input) ? "trial_device_limited" : null };
@@ -682,16 +687,25 @@ export async function onboardingNumberTrialOutlookInTransaction(tx: DatabaseTran
   if (countryRefusal) return { verificationNeeded: false, refusal: countryRefusal };
   // A country with numbers but no free trial ones, such as Australia, gets the plans.
   if (numberCountry !== null && !countries.includes(numberCountry)) return { verificationNeeded: false, refusal: "dedicated_number_requires_paid_plan" };
+  // The account's, the workspace's and the device's first sightings have to agree.
+  if (sightingsRefuseTrial) return { verificationNeeded: false, refusal: "trial_not_available" };
   // The number's country is the trusted country when the request has one, and
   // otherwise the search's selection. A direct owner has no phone step, so a
   // network that can't start a trial gets the plans.
   return { verificationNeeded: false, refusal: await directTrialNetworkRefusalInTransaction(tx, input) };
 }
 
-export async function onboardingNumberTrialOutlook(context: DomainContext, input: { userId: string; businessId: string; ipHash?: string | null | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }): Promise<OnboardingNumberTrialOutlook & { partnerMember: boolean }> {
+/**
+ * The number step's outlook, with whether the person is a partner member and
+ * the workspace's first-sighted country, which a locked number step shows.
+ */
+export async function onboardingNumberTrialOutlook(context: DomainContext, input: { userId: string; businessId: string; ipHash?: string | null | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }): Promise<OnboardingNumberTrialOutlook & { partnerMember: boolean; numberCountry: string | null }> {
   return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     const partnerMember = (await requireBusinessMembership(tx, input)).via === "partner";
-    return { ...await onboardingNumberTrialOutlookInTransaction(tx, { ...input, partnerMember }), partnerMember };
+    const outlook = await onboardingNumberTrialOutlookInTransaction(tx, { ...input, partnerMember });
+    // The outlook recorded a locked workspace's country already, so this only reads it.
+    const numberCountry = partnerMember ? null : await recordBusinessNumberCountryInTransaction(tx, { userId: input.userId, businessId: input.businessId, country: null });
+    return { ...outlook, partnerMember, numberCountry };
   });
 }
 
@@ -718,7 +732,7 @@ export async function numberStepRedirect(context: DomainContext, input: { userId
  * trial is offered only where the number step would offer one, and Home says
  * so when no plan gets a number here either.
  */
-export async function getNumberTrialState(context: DomainContext, input: { userId: string; businessId: string; now?: Date; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined }): Promise<NumberTrialState> {
+export async function getNumberTrialState(context: DomainContext, input: { userId: string; businessId: string; now?: Date; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }): Promise<NumberTrialState> {
   const now = input.now ?? new Date();
   return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     const { role, via } = await requireBusinessMembership(tx, input);
@@ -730,15 +744,19 @@ export async function getNumberTrialState(context: DomainContext, input: { userI
       .limit(1))[0];
     // Only admins can search and claim numbers, so only they see the offer.
     if (!row) {
-      if (isRestrictedNumberIpCountry(input.ipCountry)) return { status: "none", refusal: "number_country_restricted" };
-      // A cloud business's team gets numbers only in the country of the
-      // browser's time zone (numberCountryLocked).
+      // A cloud business's team gets numbers only in the workspace's
+      // first-sighted country (numberCountryLocked), and only from the
+      // account's own first-sighted country. The sighting is recorded before
+      // any refusal.
       const business = (await tx.select({ deploymentMode: businesses.deploymentMode }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1))[0];
       const locked = numberCountryLocked({ deploymentMode: business?.deploymentMode, partnerMember: via === "partner" });
-      const numberCountry = locked ? browserNumberCountry(input.browserTimezone) : null;
-      if (locked && numberCountry === null) return { status: "none", refusal: "number_country_unknown" };
+      const sighting = locked ? await sightNumberCountryInTransaction(tx, { userId: input.userId, businessId: input.businessId, browserTimezone: input.browserTimezone, deviceHash: input.deviceHash, trialCountries: trialCountries() }) : null;
+      if (isRestrictedNumberRequest({ ...input, cloud: business?.deploymentMode === "cloud" })) return { status: "none", refusal: "number_country_restricted" };
+      if (sighting?.refusal) return { status: "none", refusal: sighting.refusal };
+      const numberCountry = sighting?.country ?? null;
+      const sightingsRefuseTrial = sighting?.trialRefused ?? false;
       if (numberCountry !== null && !(numberCountries() as string[]).includes(numberCountry)) return { status: "none", refusal: "number_country_unavailable" };
-      return hasMinimumRole(role, "business_admin") && await trialAvailableInTransaction(tx, { ...input, numberCountry }) ? { status: "available" } : { status: "none" };
+      return hasMinimumRole(role, "business_admin") && await trialAvailableInTransaction(tx, { ...input, numberCountry, sightingsRefuseTrial }) ? { status: "available" } : { status: "none" };
     }
     if (row.status === "active" && row.e164 && row.endsAt) {
       return { status: "active", e164: row.e164, endsAt: row.endsAt.toISOString(), daysLeft: Math.max(1, Math.ceil((row.endsAt.getTime() - now.getTime()) / 86_400_000)), minutesExhausted: Boolean(row.minutesExhaustedAt), forwardTo: row.minutesExhaustedAt ? row.transferNumber?.trim() || row.verifiedPhone : null };

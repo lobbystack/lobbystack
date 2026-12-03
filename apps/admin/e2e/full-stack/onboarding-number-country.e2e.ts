@@ -1,8 +1,9 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import { numberTrials, onboardingNumberClaimEvents } from "@lobbystack/db";
+import auth from "../../public/locales/en/auth.json" with { type: "json" };
 import onboarding from "../../public/locales/en/onboarding.json" with { type: "json" };
 
 import { isolateAuthRateLimit } from "../fixtures/email-verification";
@@ -10,14 +11,15 @@ import { migrator, removeFixtures, signUp, type Migrator } from "../fixtures/ful
 import { startThirdParties, type ThirdParties } from "../fixtures/third-parties";
 
 // The number step reads Cloudflare's country, which playwright.config.ts has
-// the server trust, and the browser's time zone, whose country is the only
-// one it offers numbers in. Someone on a network in a country without trial
-// numbers sees the plans before any search. Someone whose time zone is in a
-// country without numbers sees that country named, with the way on without a
-// number, whatever country the network says, and the server refuses a search
-// there. Someone in a sanctioned country sees that numbers aren't available
-// there, with no plans and no way on, and the server refuses the skip the page
-// doesn't offer.
+// the server trust, and the browser's time zone. The account's first-sighted
+// time zone country is the only one it offers numbers in. Someone on a network
+// in a country without trial numbers sees the plans before any search, and a
+// search from a time zone in another country is refused. Someone whose time
+// zone is in a country without numbers sees that country named, with the way
+// on without a number, whatever country the network says. A browser in a
+// blocked country can't sign up. Someone on a sanctioned network sees that
+// numbers aren't available there, with no plans and no way on, and the server
+// refuses the skip the page doesn't offer.
 
 const prefix = "onboarding-number-country";
 let database: Migrator;
@@ -64,15 +66,35 @@ test.describe("a browser in Canada", () => {
   });
 });
 
-test.describe("a browser in Bangladesh on a US network", () => {
-  test.use({ timezoneId: "Asia/Dhaka" });
+test.describe("an account first seen in Canada", () => {
+  test.use({ timezoneId: "America/Toronto" });
 
-  test("sees Bangladesh named with the way on without a number, and the server offers no number", async ({ page }, testInfo) => {
+  test("gets no number once its browser's time zone moves to another country", async ({ page }, testInfo) => {
     test.setTimeout(120_000);
     const cleanup = { emails: [] as string[], businessIds: [] as string[] };
     try {
       const businessId = await reachNumberStep(page, testInfo, "US", cleanup);
-      await expect(page.getByText("Bangladesh", { exact: true })).toBeVisible();
+      const searched = await page.evaluate(async (id) => {
+        const response = await fetch(`/api/onboarding/phone-numbers/search?businessId=${encodeURIComponent(id)}`, { method: "POST", headers: { "content-type": "application/json", "x-browser-timezone": "America/New_York" }, body: JSON.stringify({ selection: { countryCode: "US", kind: "local" } }) });
+        return { status: response.status, code: (await response.json() as { code?: string }).code };
+      }, businessId);
+      expect(searched).toEqual({ status: 409, code: "number_country_mismatch" });
+      expect(await database.db.select({ id: numberTrials.id }).from(numberTrials).where(eq(numberTrials.businessId, businessId))).toEqual([]);
+    } finally {
+      await removeFixtures(database, cleanup);
+    }
+  });
+});
+
+test.describe("a browser in Serbia on a US network", () => {
+  test.use({ timezoneId: "Europe/Belgrade" });
+
+  test("sees Serbia named with the way on without a number, and the server offers no number", async ({ page }, testInfo) => {
+    test.setTimeout(120_000);
+    const cleanup = { emails: [] as string[], businessIds: [] as string[] };
+    try {
+      const businessId = await reachNumberStep(page, testInfo, "US", cleanup);
+      await expect(page.getByText("Serbia", { exact: true })).toBeVisible();
       await expect(page.getByRole("combobox", { name: onboarding.number.country.label })).toHaveCount(0);
       await expect(page.getByRole("button", { name: onboarding.number.country.back })).toHaveCount(0);
       await expect(page.getByRole("button", { name: onboarding.number.select })).toHaveCount(0);
@@ -97,8 +119,27 @@ test.describe("a browser in Bangladesh on a US network", () => {
   });
 });
 
-test.describe("a browser in Iran", () => {
-  test.use({ timezoneId: "Asia/Tehran" });
+test.describe("a browser in a blocked country", () => {
+  test.use({ timezoneId: "Asia/Dhaka" });
+
+  test("can't sign up", async ({ page }, testInfo) => {
+    test.setTimeout(60_000);
+    const email = `${prefix}-${randomUUID()}@example.invalid`;
+    await isolateAuthRateLimit(page, email, testInfo);
+    await page.goto("/en/signup");
+    await page.locator('input[type="email"]').fill(email);
+    await page.locator('input[type="password"]').fill("Blocked-Country-Password-123!");
+    const refused = page.waitForResponse((response) => response.url().endsWith("/api/auth/sign-up/email") && response.request().method() === "POST");
+    await page.locator('button[type="submit"]').click();
+    expect((await refused).status()).toBe(403);
+    await expect(page.getByText(auth.errors.countryUnavailable.replace("{{appName}}", "LobbyStack"))).toBeVisible();
+    await expect(page).toHaveURL(/\/en\/signup/);
+    expect(await database.db.execute(sql`select id from public.users where normalized_email = ${email}`).then((result) => result.rows)).toEqual([]);
+  });
+});
+
+test.describe("a browser in Canada on a sanctioned network", () => {
+  test.use({ timezoneId: "America/Toronto" });
 
   test("an owner in a sanctioned country sees that numbers aren't available, with no plans and no way on", async ({ page }, testInfo) => {
     test.setTimeout(120_000);
