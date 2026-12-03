@@ -10,6 +10,7 @@ import { errorCode, normalizeInterfaceLocale, type InterfaceLocale } from "@lobb
 
 import { AuthorizationError, hasMinimumRole, requireBusinessAdmin, requireBusinessMembership } from "../authz";
 import { enqueueAgentSnapshotRefresh } from "./agentSnapshot";
+import { admitRefusedCallForwardInTransaction } from "./concurrentCalls";
 import type { DomainContext } from "./context";
 import { loadEntitlement } from "./entitlement";
 import { postBusinessNotificationInTransaction, resolveBusinessNotificationsInTransaction } from "./businessNotifications";
@@ -377,10 +378,13 @@ export async function checkNumberTrialMinutes(context: DomainContext, input: { b
  *
  * With `call`, a carrier is asking about a call ringing now: a forward to the
  * line that forwarded the call here is refused, since it would loop, and a
- * forward records voice.call_forwarded. Without it, the worker is asking for
- * the forward a carrier stores.
+ * forward records voice.call_forwarded. With the carrier's call ID too, the
+ * forward has to fit under the business's forwards at once
+ * (admitRefusedCallForwardInTransaction), and one that doesn't is rejected
+ * and not recorded. Without `call`, the worker is asking for the forward a
+ * carrier stores.
  */
-export async function resolveNumberFallback(context: DomainContext, input: { businessId: string; e164: string; call?: { provider: CarrierId; forwardedFrom?: string | null | undefined } }): Promise<{ action: "forward"; to: string } | { action: "reject" }> {
+export async function resolveNumberFallback(context: DomainContext, input: { businessId: string; e164: string; call?: { provider: CarrierId; forwardedFrom?: string | null | undefined; providerCallId?: string | undefined } }): Promise<{ action: "forward"; to: string } | { action: "reject" }> {
   return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
     const row = (await tx.select({ trialStatus: numberTrials.status, trialPhone: numberTrials.verifiedPhone, transferNumber: agents.transferNumber })
       .from(phoneNumbers)
@@ -406,6 +410,7 @@ export async function resolveNumberFallback(context: DomainContext, input: { bus
       }
     }
     if (!chosen || (input.call && chosen.phone === input.call.forwardedFrom)) return { action: "reject" };
+    if (input.call?.providerCallId && await admitRefusedCallForwardInTransaction(tx, { businessId: input.businessId, providerCallId: input.call.providerCallId })) return { action: "reject" };
     if (input.call) await recordProductEventInTransaction(tx, { name: "voice.call_forwarded", distinctId: getPostHogDistinctIdForBusinessSystem(input.businessId), businessId: input.businessId, actorType: "worker", properties: { provider: input.call.provider, destination: chosen.destination, trial: row.trialStatus === "active" } });
     return { action: "forward", to: chosen.phone };
   });
@@ -466,10 +471,12 @@ export async function refreshStaleRefusedCallForwards(context: DomainContext, in
  * the call here, which would loop. Both the carrier voice webhooks and
  * carriers that store the forward themselves (CARRIERS_FORWARDING_REFUSED_CALLS)
  * go by it. A webhook passes the carrier as `provider`, which records the
- * forward as voice.call_forwarded.
+ * forward as voice.call_forwarded. Twilio's webhooks also pass the call as
+ * `providerCallId`, which counts the forward toward the business's forwards at
+ * once and answers null past that limit.
  */
-export async function resolveRefusedCallForward(context: DomainContext, input: { businessId: string; e164: string; forwardedFrom?: string | null | undefined; provider?: CarrierId }): Promise<string | null> {
-  const fallback = await resolveNumberFallback(context, { businessId: input.businessId, e164: input.e164, ...(input.provider ? { call: { provider: input.provider, forwardedFrom: input.forwardedFrom } } : {}) });
+export async function resolveRefusedCallForward(context: DomainContext, input: { businessId: string; e164: string; forwardedFrom?: string | null | undefined; provider?: CarrierId; providerCallId?: string | undefined }): Promise<string | null> {
+  const fallback = await resolveNumberFallback(context, { businessId: input.businessId, e164: input.e164, ...(input.provider ? { call: { provider: input.provider, forwardedFrom: input.forwardedFrom, ...(input.providerCallId ? { providerCallId: input.providerCallId } : {}) } } : {}) });
   if (fallback.action !== "forward" || !E164.test(fallback.to) || fallback.to === input.e164 || fallback.to === input.forwardedFrom) return null;
   return fallback.to;
 }

@@ -1,4 +1,4 @@
-import { admitRefusedCallForward, resolveRefusedCallForward, type DomainContext } from "@lobbystack/domain";
+import { resolveRefusedCallForward, type DomainContext } from "@lobbystack/domain";
 import { appBaseUrl } from "@lobbystack/providers/telephony/config";
 import { forwardTwiml, rejectTwiml } from "@lobbystack/providers/twilio/staffFirstTwiml";
 
@@ -20,9 +20,8 @@ export function forwardEndedUrl(businessId: string): string {
  * caller gets a busy signal too.
  */
 export async function refusedCallTwiml(context: DomainContext, input: { businessId: string; called: string; forwardedFrom?: string | undefined; callSid?: string | undefined }): Promise<string> {
-  const to = await resolveRefusedCallForward(context, { businessId: input.businessId, e164: input.called, forwardedFrom: input.forwardedFrom, provider: "twilio" });
   // Twilio sends CallSid with every call; without it the forward couldn't be counted or freed.
-  if (!to || !input.callSid) return rejectTwiml();
-  if (await admitRefusedCallForward(context, { businessId: input.businessId, providerCallId: input.callSid })) return rejectTwiml();
-  return forwardTwiml(to, forwardEndedUrl(input.businessId));
+  if (!input.callSid) return rejectTwiml();
+  const to = await resolveRefusedCallForward(context, { businessId: input.businessId, e164: input.called, forwardedFrom: input.forwardedFrom, provider: "twilio", providerCallId: input.callSid });
+  return to ? forwardTwiml(to, forwardEndedUrl(input.businessId)) : rejectTwiml();
 }

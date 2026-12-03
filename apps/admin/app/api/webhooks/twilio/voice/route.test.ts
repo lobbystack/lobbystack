@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ valid: vi.fn(), execute: vi.fn(), fallback: vi.fn(), admit: vi.fn(), end: vi.fn() }));
-vi.mock("@lobbystack/domain", () => ({ resolveRefusedCallForward: mocks.fallback, admitRefusedCallForward: mocks.admit, endRefusedCallForward: mocks.end }));
+const mocks = vi.hoisted(() => ({ valid: vi.fn(), execute: vi.fn(), fallback: vi.fn(), end: vi.fn() }));
+vi.mock("@lobbystack/domain", () => ({ resolveRefusedCallForward: mocks.fallback, endRefusedCallForward: mocks.end }));
 vi.mock("@lobbystack/providers/twilio/webhookSecurity", () => ({ resolveTwilioWebhookUrl: (url: string) => url, validateTwilioSignature: mocks.valid }));
 vi.mock("@/lib/api-helpers", () => ({ getAppDatabase: () => ({ db: { execute: mocks.execute } }) }));
 vi.mock("@/lib/domain-context", () => ({ createWorkerDomainContext: () => ({}) }));
@@ -16,7 +16,6 @@ beforeEach(() => {
   vi.stubEnv("APP_BASE_URL", "https://admin.example.invalid");
   mocks.valid.mockReturnValue(true);
   mocks.execute.mockResolvedValue({ rows: [{ business_id: BUSINESS }] });
-  mocks.admit.mockResolvedValue(null);
   mocks.end.mockResolvedValue(undefined);
 });
 
@@ -24,14 +23,22 @@ it("forwards a call the agent refused at the plan's limit to where the business'
   mocks.fallback.mockResolvedValue("+14165550111");
   const response = await POST(request({ To: NUMBER }));
   expect(await response.text()).toBe(twiml(`<Dial timeLimit="1800" action="${forwardEnded}" method="POST">+14165550111</Dial>`));
-  expect(mocks.fallback).toHaveBeenCalledWith({}, { businessId: BUSINESS, e164: NUMBER, provider: "twilio" });
-  expect(mocks.admit).toHaveBeenCalledWith({}, { businessId: BUSINESS, providerCallId: "CAfixture" });
+  // The call ID counts the forward toward the business's forwards at once.
+  expect(mocks.fallback).toHaveBeenCalledWith({}, { businessId: BUSINESS, e164: NUMBER, provider: "twilio", providerCallId: "CAfixture" });
 });
 
 it("gives a busy signal instead of forwarding when the business is already on all its forwards at once", async () => {
-  mocks.fallback.mockResolvedValue("+14165550111");
-  mocks.admit.mockResolvedValue({ limit: 5, plan: "free_cloud" });
+  // resolveRefusedCallForward answers null past the limit.
+  mocks.fallback.mockResolvedValue(null);
   expect(await (await POST(request({ To: NUMBER }))).text()).toBe(twiml('<Reject reason="busy"/>'));
+  expect(mocks.fallback).toHaveBeenCalledWith({}, expect.objectContaining({ providerCallId: "CAfixture" }));
+});
+
+it("gives a busy signal to a call with no CallSid, whose forward couldn't be counted", async () => {
+  mocks.fallback.mockResolvedValue("+14165550111");
+  const body = new URLSearchParams({ From: "+14165550134", To: NUMBER });
+  expect(await (await POST(new Request("https://admin.example.invalid/api/webhooks/twilio/voice", { method: "POST", body }))).text()).toBe(twiml('<Reject reason="busy"/>'));
+  expect(mocks.fallback).not.toHaveBeenCalled();
 });
 
 it("frees the forward's slot when Twilio reports the forward over, and hangs up", async () => {
@@ -39,7 +46,6 @@ it("frees the forward's slot when Twilio reports the forward over, and hangs up"
   expect(await response.text()).toBe(twiml("<Hangup/>"));
   expect(mocks.end).toHaveBeenCalledWith({}, { businessId: BUSINESS, providerCallId: "CAfixture" });
   expect(mocks.fallback).not.toHaveBeenCalled();
-  expect(mocks.admit).not.toHaveBeenCalled();
 });
 
 it("still hangs up when the forward's end can't be saved", async () => {
@@ -65,19 +71,18 @@ it("refuses an unsigned forward report", async () => {
 it("gives a busy signal when the business has nowhere to forward the call", async () => {
   mocks.fallback.mockResolvedValue(null);
   expect(await (await POST(request({ To: NUMBER }))).text()).toBe(twiml('<Reject reason="busy"/>'));
-  expect(mocks.admit).not.toHaveBeenCalled();
 });
 
 it("finds the dialled number in Called when a trunk failover addresses To to the SIP URI", async () => {
   mocks.fallback.mockResolvedValue("+14165550111");
   await POST(request({ To: "sip:proj_1@sip.api.openai.com", Called: NUMBER }));
-  expect(mocks.fallback).toHaveBeenCalledWith({}, { businessId: BUSINESS, e164: NUMBER, provider: "twilio" });
+  expect(mocks.fallback).toHaveBeenCalledWith({}, { businessId: BUSINESS, e164: NUMBER, provider: "twilio", providerCallId: "CAfixture" });
 });
 
 it("passes the line that forwarded the call here, which the forward must not ring", async () => {
   mocks.fallback.mockResolvedValue(null);
   expect(await (await POST(request({ To: NUMBER, ForwardedFrom: "+14165550111" }))).text()).toBe(twiml('<Reject reason="busy"/>'));
-  expect(mocks.fallback).toHaveBeenCalledWith({}, { businessId: BUSINESS, e164: NUMBER, forwardedFrom: "+14165550111", provider: "twilio" });
+  expect(mocks.fallback).toHaveBeenCalledWith({}, { businessId: BUSINESS, e164: NUMBER, forwardedFrom: "+14165550111", provider: "twilio", providerCallId: "CAfixture" });
 });
 
 it("gives a busy signal to a number no business owns", async () => {

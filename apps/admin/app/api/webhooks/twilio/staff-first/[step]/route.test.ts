@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ valid: vi.fn(), execute: vi.fn(), decide: vi.fn(), forward: vi.fn(), prompt: vi.fn(), handover: vi.fn(), record: vi.fn(), admit: vi.fn() }));
-vi.mock("@lobbystack/domain", () => ({ decideStaffFirstCall: mocks.decide, resolveRefusedCallForward: mocks.forward, admitRefusedCallForward: mocks.admit, loadStaffPrompt: mocks.prompt, loadStaffFirstHandover: mocks.handover, recordStaffAnsweredCall: mocks.record }));
+const mocks = vi.hoisted(() => ({ valid: vi.fn(), execute: vi.fn(), decide: vi.fn(), forward: vi.fn(), prompt: vi.fn(), handover: vi.fn(), record: vi.fn() }));
+vi.mock("@lobbystack/domain", () => ({ decideStaffFirstCall: mocks.decide, resolveRefusedCallForward: mocks.forward, loadStaffPrompt: mocks.prompt, loadStaffFirstHandover: mocks.handover, recordStaffAnsweredCall: mocks.record }));
 vi.mock("@lobbystack/providers/twilio/webhookSecurity", () => ({ resolveTwilioWebhookUrl: (url: string) => url, validateTwilioSignature: mocks.valid }));
 vi.mock("@/lib/api-helpers", () => ({ getAppDatabase: () => ({ db: { execute: mocks.execute } }) }));
 vi.mock("@/lib/domain-context", () => ({ createWorkerDomainContext: () => ({}) }));
@@ -25,7 +25,6 @@ beforeEach(() => {
   mocks.execute.mockResolvedValue({ rows: [{ business_id: BUSINESS }] });
   mocks.handover.mockResolvedValue({ locale: "en" });
   mocks.record.mockResolvedValue(undefined);
-  mocks.admit.mockResolvedValue(null);
 });
 
 it("refuses a request without a valid Twilio signature", async () => {
@@ -91,7 +90,7 @@ it("forwards as a refused call when the deployment has no OpenAI project", async
   mocks.decide.mockResolvedValue({ action: "agent", locale: "en" });
   mocks.forward.mockResolvedValue(STAFF);
   expect((await post("incoming", { To: NUMBER })).body).toContain(`<Dial timeLimit="1800" ${forwardEnded}>${STAFF}</Dial>`);
-  expect(mocks.admit).toHaveBeenCalledWith({}, { businessId: BUSINESS, providerCallId: "CAfixture" });
+  expect(mocks.forward).toHaveBeenCalledWith({}, expect.objectContaining({ businessId: BUSINESS, provider: "twilio", providerCallId: "CAfixture" }));
 });
 
 it("reads the staff prompt with the caller's details", async () => {
@@ -152,7 +151,7 @@ it.each([["503"], ["486"], [undefined]])("forwards a call GPT-Live refused with 
   mocks.forward.mockResolvedValue("+14165550111");
   const { body } = await post("receptionist-result", { DialCallStatus: "failed", DialBridged: "false", ...(code ? { DialSipResponseCode: code } : {}) }, routed);
   expect(body).toContain(`<Dial timeLimit="1800" ${forwardEnded}>+14165550111</Dial>`);
-  expect(mocks.forward).toHaveBeenCalledWith({}, { businessId: BUSINESS, e164: NUMBER, forwardedFrom: undefined, provider: "twilio" });
+  expect(mocks.forward).toHaveBeenCalledWith({}, { businessId: BUSINESS, e164: NUMBER, forwardedFrom: undefined, provider: "twilio", providerCallId: "CAfixture" });
 });
 
 it("gives a busy signal when a ring ends with no OpenAI project and the forward can't be read", async () => {
@@ -164,11 +163,12 @@ it("gives a busy signal when a ring ends with no OpenAI project and the forward 
 });
 
 it("gives a busy signal instead of forwarding when the business is on all its forwards at once", async () => {
-  mocks.forward.mockResolvedValue("+14165550111");
-  mocks.admit.mockResolvedValue({ limit: 5, plan: "free_cloud" });
+  // resolveRefusedCallForward answers null past the limit.
+  mocks.forward.mockResolvedValue(null);
   const { body } = await post("receptionist-result", { DialCallStatus: "failed", DialBridged: "false" }, routed);
   expect(body).toContain('<Reject reason="busy"/>');
   expect(body).not.toContain("<Dial");
+  expect(mocks.forward).toHaveBeenCalledWith({}, expect.objectContaining({ providerCallId: "CAfixture" }));
 });
 
 it("gives a busy signal when a refused call has nowhere to go", async () => {
