@@ -53,6 +53,16 @@ describe("worker failure reporting", () => {
     expect(mocks.capture.mock.calls[0]![2]).toMatchObject({ service: "lobbystack-worker", release: "development" });
   });
 
+  it("names the release as the telemetry resource does, skipping an empty Railway variable", async () => {
+    vi.stubEnv("RAILWAY_GIT_COMMIT_SHA", "");
+    vi.stubEnv("RAILWAY_DEPLOYMENT_ID", "");
+    const events = new EventEmitter();
+    createFailureReporter().attach(events as never, "default");
+    events.emit("failed", job(5, 5), new Error("Polar API returned 503"));
+    await vi.waitFor(() => expect(mocks.capture).toHaveBeenCalledTimes(1));
+    expect(mocks.capture.mock.calls[0]![2]).toMatchObject({ release: "3f96ae77f" });
+  });
+
   it.each([
     ["a development runtime", { NODE_ENV: "development" }],
     // `pnpm dev:worker` runs `tsx watch`, which leaves NODE_ENV unset.

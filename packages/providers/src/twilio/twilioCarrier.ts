@@ -1,7 +1,7 @@
 import { permanentSmsErrorCode } from "@lobbystack/shared";
 
 import { alertSmsFrom, appBaseUrl, sipAddress } from "../telephony/config";
-import { guardNumberMissing } from "../telephony/numberMissing";
+import { CarrierSettingMissingError, guardNumberMissing } from "../telephony/numberMissing";
 import type { AlertSmsSender, CallCostLookup, CarrierAdapters, NumberInventory, NumberRouting, PhoneVerifier, LineTypeLookup, SmsSender, SmsStatusCallbackIds } from "../telephony/types";
 import { twilioConfigured, twilioRegistration, twilioRegulatoryDocuments } from "./registration";
 import { getTwilioProviderErrorCode, TwilioProvider } from "./twilioProvider";
@@ -54,7 +54,7 @@ export function createTwilioCarrier(env: Env = process.env, provider?: TwilioPro
     resource: "the SIP trunk in TWILIO_SIP_TRUNK_SID",
     confirm: async () => {
       const trunkSid = env.TWILIO_SIP_TRUNK_SID?.trim();
-      if (!trunkSid) throw new Error("TWILIO_SIP_TRUNK_SID isn't set");
+      if (!trunkSid) throw new CarrierSettingMissingError("TWILIO_SIP_TRUNK_SID");
       await twilio.fetchSipTrunk({ trunkSid });
     },
   });
