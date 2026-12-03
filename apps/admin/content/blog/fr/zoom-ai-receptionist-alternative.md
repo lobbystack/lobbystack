@@ -13,7 +13,7 @@ locale: "fr"
 canonicalSlug: "zoom-ai-receptionist-alternative"
 ---
 
-Une **alternative au réceptionniste IA de Zoom** peut inclure 50 % de minutes en plus au même prix mensuel. Zoom a lancé son produit autonome le 9 juillet 2026. Il affiche aujourd'hui 29,99 $ par mois pour 100 minutes, ou 25,00 $ par mois en paiement annuel. LobbyStack facture 30 $ pour 150 minutes, ou 24 $ par mois en annuel, et offre 30 minutes gratuites avant tout paiement.
+Une **alternative au réceptionniste IA de Zoom** peut inclure 50 % de minutes en plus au même prix mensuel. Zoom a lancé son produit autonome le 9 juillet 2026. Il affiche aujourd'hui 29,99 $ par mois pour 100 minutes, ou 25,00 $ par mois en paiement annuel. LobbyStack facture 30 $ pour 150 minutes, ou 24 $ par mois en annuel, et offre 30 minutes gratuites par mois avant tout paiement.
 
 LobbyStack inclut réservation, transfert d'appel, alertes SMS, transcriptions, résumés et historique. Les équipes techniques obtiennent aussi le code public, le choix des fournisseurs et l'auto-hébergement.
 
@@ -21,7 +21,7 @@ LobbyStack inclut réservation, transfert d'appel, alertes SMS, transcriptions, 
 
 | Critère | Zoom | LobbyStack |
 | --- | --- | --- |
-| Option gratuite | Essai gratuit proposé, durée non précisée | 30 minutes vocales, sans carte, numéro américain ou canadien gratuit pendant 14 jours |
+| Option gratuite | Essai gratuit proposé, durée non précisée | 30 minutes vocales par mois, sans carte, numéro américain ou canadien gratuit pendant 14 jours |
 | Prix mensuel | 29,99 $ pour 100 minutes | 30 $ pour 150 minutes |
 | Prix annuel | 25,00 $ par mois pour 100 minutes | 24 $ par mois pour 150 minutes |
 | Minutes supplémentaires | Prix non publié | 0,20 $ sur Starter, 0,18 $ sur Pro |
@@ -86,7 +86,7 @@ Choisissez Zoom si vous voulez un service géré par un grand fournisseur, des t
 
 ## Choisissez LobbyStack si
 
-Choisissez LobbyStack pour 30 minutes gratuites, 50 % d'usage en plus près de 30 $, un prix annuel inférieur, des dossiers d'appel complets, le code public, l'auto-hébergement ou le choix des fournisseurs.
+Choisissez LobbyStack pour 30 minutes gratuites par mois, 50 % d'usage en plus près de 30 $, un prix annuel inférieur, des dossiers d'appel complets, le code public, l'auto-hébergement ou le choix des fournisseurs.
 
 ## Sources
 

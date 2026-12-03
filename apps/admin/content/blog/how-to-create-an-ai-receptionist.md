@@ -39,7 +39,7 @@ New businesses start with the voice Marin, and you can pick another of [GPT-Live
 
 Start a test call and talk the way a caller would. Ask about your prices, your hours and the thing customers always get wrong. Each wrong answer tells you what to add in step 6.
 
-Test calls count toward the Free plan's 30 voice minutes, so keep them short.
+Test calls count toward the Free plan's 30 voice minutes a month, so keep them short.
 
 ## Step 4: Get a phone number
 

@@ -15,7 +15,7 @@ canonicalSlug: "ruby-receptionists-alternative"
 
 **Ruby receptionist pricing** starts at $250 a month for 50 minutes, then $395 for 100, $720 for 200 and $1,725 for 500, as of October 10, 2026. Ruby's help center lists extra minutes at $5.40 to $4.00 on those plans. Ruby rounds each call up to the next minute and counts hold time.
 
-LobbyStack wrote this page, and we sell an AI receptionist that competes with Ruby Receptionists. The two answer your phone in different ways: Ruby puts a trained person on the line, and LobbyStack puts an AI on it. Our [Starter plan](/pricing/) costs $30 a month for 150 minutes, with booking and transfers. Free gives you 30 voice minutes and a US or Canadian number free for 14 days, with no card. No LobbyStack plan has a setup fee. We read Ruby's pricing page, FAQ, terms and help center on October 10, 2026, and link them under Sources.
+LobbyStack wrote this page, and we sell an AI receptionist that competes with Ruby Receptionists. The two answer your phone in different ways: Ruby puts a trained person on the line, and LobbyStack puts an AI on it. Our [Starter plan](/pricing/) costs $30 a month for 150 minutes, with booking and transfers. Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. No LobbyStack plan has a setup fee. We read Ruby's pricing page, FAQ, terms and help center on October 10, 2026, and link them under Sources.
 
 ## What is a Ruby receptionist?
 
@@ -92,7 +92,7 @@ For other live services' rates, see [what an answering service costs](/blog/how-
 | Larger plans | $720 for 200 minutes, $1,725 for 500 | $100 for 500 minutes (Pro) |
 | Extra minutes | $5.40 to $3.30 a minute, per Ruby's help center | $0.20 on Starter, $0.18 on Pro, with an optional spending cap |
 | Billing increment | Each call rounded up to the next 60 seconds; hold time and after-call work count | Counted in seconds; calls under 10 seconds and calls the receptionist ends as spam don't count |
-| Try it first | Money-back guarantee for first-time users: 21 days or 500 minutes | Free plan: 30 voice minutes, no card, US or Canadian number free for 14 days |
+| Try it first | Money-back guarantee for first-time users: 21 days or 500 minutes | Free plan: 30 voice minutes a month, no card, US or Canadian number free for 14 days |
 | Plan changes | Upgrades hold for at least three billing periods; downgrades after three | Upgrade, downgrade or cancel from billing settings, with no cancellation fee |
 | Caller languages | English and Spanish | Speaks 70+ languages, including Spanish |
 | Booking | Receptionists schedule appointments | Books into Google Calendar, Cal.com or Calendly only |

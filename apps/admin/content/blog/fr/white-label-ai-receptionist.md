@@ -145,7 +145,7 @@ C'est une réceptionniste IA qu'une agence ou un revendeur vend à ses clients s
 
 ### Combien coûte LobbyStack White Label ?
 
-Le palier Gratuit coûte 0 $ et comprend 30 minutes vocales, 50 clavardages et un numéro d'essai de 14 jours. Les paliers payants coûtent 49 $, 199 $ et 499 $ par mois, en octobre 2026, chacun avec une réserve partagée plus grande et des numéros inclus.
+Le palier Gratuit coûte 0 $ et comprend 30 minutes vocales et 50 clavardages par mois, plus un numéro d'essai de 14 jours. Les paliers payants coûtent 49 $, 199 $ et 499 $ par mois, en octobre 2026, chacun avec une réserve partagée plus grande et des numéros inclus.
 
 ### Puis-je auto-héberger LobbyStack White Label ?
 

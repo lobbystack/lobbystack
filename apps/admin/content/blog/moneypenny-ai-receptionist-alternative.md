@@ -21,7 +21,7 @@ Moneypenny adds managed onboarding and can pass calls to one of its own receptio
 
 | Area | Moneypenny AI Receptionist | LobbyStack |
 | --- | --- | --- |
-| Ongoing free plan | Not advertised | 30 voice minutes, no card, US or Canadian number free for 14 days |
+| Ongoing free plan | Not advertised | 30 voice minutes a month, no card, US or Canadian number free for 14 days |
 | Entry paid plan | $69 for 25 AI calls | $30 for 150 minutes |
 | 100-unit tier | $199 for 100 AI calls | $100 for 500 minutes |
 | Extra usage | $2.49 to $1.89 per extra call | $0.20 or $0.18 per extra minute |

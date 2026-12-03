@@ -133,7 +133,7 @@ Sí. Las cinco ofertas francesas de esta guía responden en francés. LobbyStack
 
 ### ¿Se puede probar gratis?
 
-Sí, en varios proveedores. Konten da 100 minutos sin tarjeta, Callsens 7 días sin cobro y Tala 7 días por €1 sin IVA. Elio no tiene prueba gratis. El plan gratuito de LobbyStack le da 30 minutos de voz en el navegador, sin tarjeta ni número de teléfono, así que no contesta la línea de su empresa.
+Sí, en varios proveedores. Konten da 100 minutos sin tarjeta, Callsens 7 días sin cobro y Tala 7 días por €1 sin IVA. Elio no tiene prueba gratis. El plan gratuito de LobbyStack le da 30 minutos de voz al mes, sin tarjeta. Su número de prueba de 14 días es solo para Estados Unidos, Canadá y Puerto Rico, así que desde Francia lo prueba en el navegador y no contesta la línea de su empresa.
 
 ### ¿En qué se diferencia de una secretaria virtual?
 
@@ -149,4 +149,4 @@ No. Conserva su línea y la desvía al número del conmutador con IA: todas las 
 
 ## Pruebe un conmutador con IA con sus llamadas reales
 
-Anote cuántas llamadas recibió el mes pasado y su duración media, y compare dos o tres planes en la tabla de 40 y 100 llamadas. Para probar LobbyStack, el plan gratuito le da 30 minutos de voz en el navegador, sin tarjeta ni número de teléfono. Llámelo en francés con sus preguntas más difíciles antes de pagar un plan y activar el desvío. [Cree una cuenta gratis](https://app.lobbystack.com/es/signup) o [vea los precios](/es/pricing/).
+Anote cuántas llamadas recibió el mes pasado y su duración media, y compare dos o tres planes en la tabla de 40 y 100 llamadas. Para probar LobbyStack, el plan gratuito le da 30 minutos de voz al mes, sin tarjeta. Desde Francia, los usa en el navegador, porque el número de prueba de 14 días es solo para Estados Unidos, Canadá y Puerto Rico. Llámelo en francés con sus preguntas más difíciles antes de pagar un plan y activar el desvío. [Cree una cuenta gratis](https://app.lobbystack.com/es/signup) o [vea los precios](/es/pricing/).

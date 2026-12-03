@@ -13,7 +13,7 @@ locale: "fr"
 canonicalSlug: "upfirst-alternative"
 ---
 
-Vous pouvez tester une **alternative à Upfirst** sans acheter de forfait. Avec LobbyStack, vous obtenez 30 minutes vocales sur Gratuit et un numéro américain ou canadien gratuit pendant 14 jours. Le premier niveau Upfirst coûte 24,95 $ pour 30 appels.
+Vous pouvez tester une **alternative à Upfirst** sans acheter de forfait. Avec LobbyStack, vous obtenez 30 minutes vocales par mois sur Gratuit et un numéro américain ou canadien gratuit pendant 14 jours. Le premier niveau Upfirst coûte 24,95 $ pour 30 appels.
 
 Upfirst facture chaque appel traité. LobbyStack facture les minutes et ajoute le code public, le contrôle des fournisseurs et l'auto-hébergement que les pages Upfirst consultées n'annoncent pas.
 
@@ -21,8 +21,8 @@ Upfirst facture chaque appel traité. LobbyStack facture les minutes et ajoute l
 
 | Critère | Upfirst | LobbyStack |
 | --- | --- | --- |
-| Forfait gratuit durable | Non, essai de 14 jours annoncé | 30 minutes vocales, sans carte, numéro américain ou canadien gratuit pendant 14 jours |
-| Forfait d'entrée | 24,95 $ pour 30 appels | Gratuit pour 30 minutes vocales |
+| Forfait gratuit durable | Non, essai de 14 jours annoncé | 30 minutes vocales par mois, sans carte, numéro américain ou canadien gratuit pendant 14 jours |
+| Forfait d'entrée | 24,95 $ pour 30 appels | Gratuit pour 30 minutes vocales par mois |
 | Usage payant | Quotas et dépassements par appel | Quotas et dépassements par minute |
 | Réservation | Calendrier pendant l'appel | Réservation, modifications et règles métier |
 | Transferts | Transferts assistés et en cascade | Transfert à l'aveugle vers un seul numéro |

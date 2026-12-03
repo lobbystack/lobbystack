@@ -116,7 +116,7 @@ Kad potrošite 30 minuta, probni pozivi staju do sledećeg meseca ili dok ne pre
 
 | LobbyStack paket | Cena mesečno | Uključeno | Posle toga |
 | --- | --- | --- | --- |
-| Free | $0 | 30 minuta razgovora, broj iz SAD ili Kanade besplatno 14 dana | Pozivi staju do sledećeg meseca |
+| Free | $0 | 30 minuta razgovora mesečno, broj iz SAD ili Kanade besplatno 14 dana | Pozivi se preusmeravaju na Vaš broj za preusmeravanje do sledećeg meseca |
 | Starter | $30, ili $24 uz godišnje plaćanje | 150 minuta, jedan poslovni broj | $0.20 po minutu |
 | Pro | $100, ili $80 uz godišnje plaćanje | 500 minuta, jedan poslovni broj | $0.18 po minutu |
 

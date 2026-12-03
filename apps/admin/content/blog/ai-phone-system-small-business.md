@@ -133,7 +133,7 @@ Yes. The five French plans in this guide answer in French. LobbyStack speaks 70+
 
 ### Can I try an AI phone system for free?
 
-Yes, at several providers. Konten gives 100 minutes with no card, Callsens 7 days with nothing charged, and Tala 7 days for €1 before VAT. Elio has no free trial. LobbyStack's free plan gives you 30 browser voice minutes with no card and no telephone number, so it can't answer your business line.
+Yes, at several providers. Konten gives 100 minutes with no card, Callsens 7 days with nothing charged, and Tala 7 days for €1 before VAT. Elio has no free trial. LobbyStack's free plan gives you 30 voice minutes a month with no card. Its 14-day trial number is only for the US, Canada and Puerto Rico, so from France you test it with browser calls and it can't answer your business line.
 
 ### How is an AI phone system different from a phone answering service?
 
@@ -149,4 +149,4 @@ No. You keep your line and forward it to the AI phone system's number: all calls
 
 ## Test an AI phone system on your real calls
 
-Note last month's call count and average length, then compare two or three plans in the 40 and 100 call table. To test LobbyStack, the free plan gives you 30 browser voice minutes with no card and no telephone number. Call it in French with your hardest questions before you pay for a plan and set up forwarding. [Create a free account](https://app.lobbystack.com/en/signup) or [see pricing](/pricing/).
+Note last month's call count and average length, then compare two or three plans in the 40 and 100 call table. To test LobbyStack, the free plan gives you 30 voice minutes a month with no card. From France, you use them on browser calls, since the 14-day trial number is only for the US, Canada and Puerto Rico. Call it in French with your hardest questions before you pay for a plan and set up forwarding. [Create a free account](https://app.lobbystack.com/en/signup) or [see pricing](/pricing/).

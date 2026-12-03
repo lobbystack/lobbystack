@@ -15,7 +15,7 @@ canonicalSlug: "rosie-ai-alternative"
 
 Le réceptionniste IA **Rosie AI** coûte 49 $ par mois pour 250 minutes, 149 $ pour 1 000 et 299 $ pour 2 000, au 9 octobre 2026. Le forfait Professional à 49 $ prend des messages et envoie un lien de réservation par SMS. La réservation dans le calendrier, les transferts et les SMS pendant l'appel commencent avec Scale. Si vous dépassez 250 minutes, Rosie vous fait passer à Scale jusqu'à ce que vous repassiez au forfait inférieur.
 
-LobbyStack a écrit cette page, et nous vendons un réceptionniste IA concurrent. Notre [forfait Starter](/fr/pricing/) coûte 30 $ par mois pour 150 minutes et inclut la réservation et les transferts. Le forfait gratuit vous donne 30 minutes vocales et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Aucun forfait LobbyStack n'a de frais de mise en service. Nous avons vérifié les prix de Rosie le 9 octobre 2026 sur sa page de prix, sa FAQ et ses conditions de service, dont les liens figurent dans la section Sources.
+LobbyStack a écrit cette page, et nous vendons un réceptionniste IA concurrent. Notre [forfait Starter](/fr/pricing/) coûte 30 $ par mois pour 150 minutes et inclut la réservation et les transferts. Le forfait gratuit vous donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Aucun forfait LobbyStack n'a de frais de mise en service. Nous avons vérifié les prix de Rosie le 9 octobre 2026 sur sa page de prix, sa FAQ et ses conditions de service, dont les liens figurent dans la section Sources.
 
 ## Qu'est-ce que Rosie AI ?
 
@@ -64,7 +64,7 @@ LobbyStack est une des alternatives à Rosie AI. Le tableau aligne les limites q
 | Forfait libre-service le plus élevé | 299 $ pour 2 000 minutes (Growth) | 100 $ pour 500 minutes (Pro) |
 | Dépassement de vos minutes | Vous fait passer au forfait suivant, à son prix standard, jusqu'à ce que vous repassiez au forfait inférieur (voir la note sur les conditions plus haut) | 0,20 $ la minute sur Starter, 0,18 $ sur Pro, avec un plafond de dépenses facultatif |
 | Unité de facturation | Chaque appel arrondi aux 60 secondes supérieures | À la seconde, sans arrondi |
-| Option gratuite | Essai gratuit de 7 jours ; les conditions exigent un moyen de paiement enregistré | Forfait gratuit : 30 minutes vocales, sans carte, numéro américain ou canadien gratuit pendant 14 jours |
+| Option gratuite | Essai gratuit de 7 jours ; les conditions exigent un moyen de paiement enregistré | Forfait gratuit : 30 minutes vocales par mois, sans carte, numéro américain ou canadien gratuit pendant 14 jours |
 | Calendriers | Google Calendar, Calendly, Acuity, Appointlet (Scale et plus) | Google Calendar, Cal.com, Calendly (Calendly exige un forfait Calendly payant) |
 | Transferts | En direct et assistés (Scale), en cascade (Growth) | Transfert à l'aveugle vers un numéro (Starter et Pro) |
 | SMS aux appelants | Liens de réservation sur chaque forfait ; SMS pendant l'appel à partir de Scale | Confirmation de rendez-vous et rappel 24 heures avant, si l'appelant accepte, vers les numéros américains et canadiens ; l'IA ne répond pas aux SMS |

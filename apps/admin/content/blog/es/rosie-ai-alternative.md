@@ -15,7 +15,7 @@ canonicalSlug: "rosie-ai-alternative"
 
 **Rosie AI** cuesta $49 al mes por 250 minutos, $149 por 1,000 y $299 por 2,000, al 9 de octubre de 2026. El plan Professional de $49 toma mensajes y envía por SMS un enlace para reservar. La reserva en calendario, las transferencias y los SMS durante la llamada empiezan en Scale. Si pasa de 250 minutos, Rosie lo cambia a Scale hasta que usted vuelva a bajar de plan.
 
-LobbyStack escribió esta página, y vendemos una recepcionista con IA que compite con Rosie. Nuestro [plan Starter](/es/pricing/) cuesta $30 al mes por 150 minutos e incluye reservas y transferencias. Free le da 30 minutos de voz y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. Ningún plan de LobbyStack tiene tarifa de configuración. Revisamos los precios el 9 de octubre de 2026 en la página de precios, las preguntas frecuentes y las condiciones de servicio de Rosie, que enlazamos en Fuentes.
+LobbyStack escribió esta página, y vendemos una recepcionista con IA que compite con Rosie. Nuestro [plan Starter](/es/pricing/) cuesta $30 al mes por 150 minutos e incluye reservas y transferencias. Free le da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. Ningún plan de LobbyStack tiene tarifa de configuración. Revisamos los precios el 9 de octubre de 2026 en la página de precios, las preguntas frecuentes y las condiciones de servicio de Rosie, que enlazamos en Fuentes.
 
 ## ¿Qué es Rosie AI?
 
@@ -64,7 +64,7 @@ LobbyStack es una alternativa a Rosie AI. La tabla reúne los límites que cambi
 | Plan de autoservicio más alto | $299 por 2,000 minutos (Growth) | $100 por 500 minutos (Pro) |
 | Si se pasa de sus minutos | Lo cambia al plan siguiente a su precio normal hasta que baje de plan (vea la nota sobre las condiciones más arriba) | $0.20 el minuto en Starter, $0.18 en Pro, con un tope de gasto opcional |
 | Unidad de facturación | Redondea cada llamada a los 60 segundos siguientes | Por segundo, sin redondeo |
-| Opción gratuita | Prueba gratuita de 7 días; las condiciones exigen un método de pago registrado | Plan Free: 30 minutos de voz, sin tarjeta, número de EE. UU. o Canadá gratis durante 14 días |
+| Opción gratuita | Prueba gratuita de 7 días; las condiciones exigen un método de pago registrado | Plan Free: 30 minutos de voz al mes, sin tarjeta, número de EE. UU. o Canadá gratis durante 14 días |
 | Calendarios | Google Calendar, Calendly, Acuity, Appointlet (desde Scale) | Google Calendar, Cal.com, Calendly (Calendly exige un plan de pago de Calendly) |
 | Transferencias | En vivo y asistidas (Scale), en cascada (Growth) | Transferencia directa, sin aviso previo, a un número (Starter y Pro) |
 | SMS a quien llama | Enlaces para reservar en todos los planes; SMS durante la llamada desde Scale | Confirmación de la reserva y recordatorio 24 horas antes si quien llama acepta, a números de Estados Unidos y Canadá; la IA no responde mensajes de texto |

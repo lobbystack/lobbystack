@@ -21,7 +21,7 @@ Smith.ai kombinuje AI sa pristupom mreži recepcionera iz Severne Amerike. Lobby
 
 | Oblast | Smith.ai AI Receptionist | LobbyStack |
 | --- | --- | --- |
-| Besplatno uključeno | 25 poziva; potrebna kartica | 30 minuta razgovora, bez kartice, broj iz SAD ili Kanade besplatno 14 dana |
+| Besplatno uključeno | 25 poziva; potrebna kartica | 30 minuta razgovora mesečno, bez kartice, broj iz SAD ili Kanade besplatno 14 dana |
 | Plaćeni ulazni paket | Pro od $150 za 75 poziva | Starter za $30 sa 150 minuta |
 | Rezervna ljudska podrška | Mreža agenata; neki zadaci živih agenata naplaćuju se po pozivu | Preusmeravanje na tim koji podesite |
 | Zakazivanje i prijem podataka | Navedeni | Uključeni, uz pravila koja možete da podesite |
@@ -51,7 +51,7 @@ LobbyStack preusmerava poziv na jedan broj koji podesite, a osoba koja se javi n
 
 Smith.ai navodi 25 poziva na besplatnom nivou. Pro počinje od $150 za 75 poziva, uz objavljenu osnovnu cenu od $2 po pozivu. Enterprise počinje od $500 za 300 poziva, uz objavljenu osnovnu cenu od $1.67 po pozivu.
 
-LobbyStack navodi 30 besplatnih minuta razgovora, 150 minuta za $30 i 500 minuta za $100. Potrošnja iznad uključenih minuta naplaćuje se po ceni minuta iz paketa.
+LobbyStack navodi 30 besplatnih minuta razgovora mesečno, 150 minuta za $30 i 500 minuta za $100. Potrošnja iznad uključenih minuta naplaćuje se po ceni minuta iz paketa.
 
 Smith.ai košta više na objavljenim ulaznim nivoima, ali čisto poređenje cena propušta njegov sloj usluge. Kapacitet živih agenata, upravljano uvođenje i zrela služba recepcije imaju svoju cenu. LobbyStack snižava ulaznu cenu softvera i glasa, a od Vašeg tima traži da preuzme eskalacije.
 
@@ -87,7 +87,7 @@ Izaberite Smith.ai ako je upravljana rezervna podrška živih agenata suština k
 
 ## Izaberite LobbyStack ako
 
-Izaberite LobbyStack ako Vaše osoblje može da preuzme eskalacije i želite 30 besplatnih minuta, plaćeni ulaz od $30, zakazivanje i prebacivanje na zaposlenog, javni kod, kontrolu nad provajderima ili samostalno hostovanje.
+Izaberite LobbyStack ako Vaše osoblje može da preuzme eskalacije i želite 30 besplatnih minuta mesečno, plaćeni ulaz od $30, zakazivanje i prebacivanje na zaposlenog, javni kod, kontrolu nad provajderima ili samostalno hostovanje.
 
 ## Izvori
 

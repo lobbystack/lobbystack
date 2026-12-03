@@ -21,7 +21,7 @@ LobbyStack uključuje zakazivanje, preusmeravanje poziva, SMS obaveštenja, tran
 
 | Oblast | Zoom Virtual Agent Receptionist | LobbyStack |
 | --- | --- | --- |
-| Besplatna opcija | Ponuđena besplatna proba, trajanje nije navedeno | 30 minuta razgovora, bez kartice, broj iz SAD ili Kanade besplatno 14 dana |
+| Besplatna opcija | Ponuđena besplatna proba, trajanje nije navedeno | 30 minuta razgovora mesečno, bez kartice, broj iz SAD ili Kanade besplatno 14 dana |
 | Mesečna cena | $29.99 za 100 minuta | $30 za 150 minuta |
 | Godišnja cena | $25.00 mesečno za 100 minuta | $24 mesečno za 150 minuta |
 | Dodatni minuti | Cena nije objavljena | $0.20 na Starter paketu, $0.18 na Pro paketu |
@@ -36,7 +36,7 @@ Cene i funkcije su proverene 9. oktobra 2026.
 
 ## LobbyStack Vam daje više prostora da proverite tok rada
 
-Samostalni Zoom paket uključuje 100 minuta. LobbyStack Starter uključuje 150 za jedan cent više. Na paketu Free možete da testirate 30 minuta razgovora, uz broj iz SAD ili Kanade besplatno 14 dana. Uz godišnju naplatu, LobbyStack košta $1 manje mesečno i uključuje 50 minuta više.
+Samostalni Zoom paket uključuje 100 minuta. LobbyStack Starter uključuje 150 za jedan cent više. Na paketu Free možete da testirate 30 minuta razgovora mesečno, uz broj iz SAD ili Kanade besplatno 14 dana. Uz godišnju naplatu, LobbyStack košta $1 manje mesečno i uključuje 50 minuta više.
 
 Taj dodatni kapacitet maloj firmi daje više prostora da testira pravila zakazivanja, preusmeravanja van radnog vremena, pitanja pozivalaca i postupanje u slučaju greške. Tim može da pregleda transkripte i rezimee pre nego što prosledi sav saobraćaj.
 
@@ -92,7 +92,7 @@ Izaberite Zoom ako želite upravljanog recepcionera od proverenog dobavljača ko
 
 ## Izaberite LobbyStack ako
 
-Izaberite LobbyStack ako želite 30 besplatnih minuta za test, 50% više uključene potrošnje za oko $30, kompletnu evidenciju poziva, javni kod, samostalno hostovanje ili izbor provajdera. Upravljana cloud verzija ostaje dostupna ako ne želite sami da ga održavate.
+Izaberite LobbyStack ako želite 30 besplatnih minuta mesečno za test, 50% više uključene potrošnje za oko $30, kompletnu evidenciju poziva, javni kod, samostalno hostovanje ili izbor provajdera. Upravljana cloud verzija ostaje dostupna ako ne želite sami da ga održavate.
 
 ## Izvori
 

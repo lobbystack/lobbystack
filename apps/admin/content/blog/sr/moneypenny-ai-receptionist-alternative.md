@@ -21,7 +21,7 @@ Moneypenny dodaje upravljano uvođenje i može da prebaci poziv nekom od svojih 
 
 | Oblast | Moneypenny AI Receptionist | LobbyStack |
 | --- | --- | --- |
-| Trajni besplatni paket | Nije naveden | 30 minuta razgovora, bez kartice, broj iz SAD ili Kanade besplatno 14 dana |
+| Trajni besplatni paket | Nije naveden | 30 minuta razgovora mesečno, bez kartice, broj iz SAD ili Kanade besplatno 14 dana |
 | Ulazni plaćeni paket | $69 za 25 AI poziva | $30 za 150 minuta |
 | Nivo od 100 jedinica | $199 za 100 AI poziva | $100 za 500 minuta |
 | Dodatna potrošnja | Od $2.49 do $1.89 po dodatnom pozivu | $0.20 ili $0.18 po dodatnom minutu |

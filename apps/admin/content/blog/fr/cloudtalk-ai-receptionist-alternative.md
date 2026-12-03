@@ -15,13 +15,13 @@ canonicalSlug: "cloudtalk-ai-receptionist-alternative"
 
 Une **alternative à CloudTalk AI Receptionist** ne devrait pas exiger un abonnement de centre de contact pour répondre et réserver. CloudTalk affiche 99 $ pour 200 minutes IA et 199 $ pour 500, en plus de sa plateforme téléphonique. LobbyStack offre 150 minutes pour 30 $ et 500 pour 100 $, sans siège CloudTalk.
 
-Vous pouvez tester LobbyStack sur le forfait gratuit avec 30 minutes vocales et un numéro américain ou canadien gratuit pendant 14 jours. Choisissez Starter ou Pro pour recevoir des appels sur un numéro dédié.
+Vous pouvez tester LobbyStack sur le forfait gratuit avec 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours. Choisissez Starter ou Pro pour recevoir des appels sur un numéro dédié.
 
 ## CloudTalk et LobbyStack
 
 | Critère | CloudTalk | LobbyStack |
 | --- | --- | --- |
-| Forfait gratuit durable | Non, 50 minutes le premier mois | 30 minutes vocales, sans carte, numéro américain ou canadien gratuit pendant 14 jours |
+| Forfait gratuit durable | Non, 50 minutes le premier mois | 30 minutes vocales par mois, sans carte, numéro américain ou canadien gratuit pendant 14 jours |
 | Entrée IA | 99 $ pour 200 minutes | 30 $ pour 150 minutes |
 | Niveau 500 minutes | 199 $ | 100 $ |
 | Plateforme de base | Abonnement par utilisateur | Aucun centre de contact requis |
@@ -81,7 +81,7 @@ Choisissez CloudTalk si vous avez besoin d'une téléphonie ou d'un centre de co
 
 ## Choisissez LobbyStack si
 
-Choisissez LobbyStack si la réception constitue l'achat principal. Vous obtenez 30 minutes gratuites, 150 minutes pour 30 $, 500 pour 100 $, la réservation, le relais, les alertes SMS, le code public et l'auto-hébergement sans abonnement téléphonique imposé.
+Choisissez LobbyStack si la réception constitue l'achat principal. Vous obtenez 30 minutes gratuites par mois, 150 minutes pour 30 $, 500 pour 100 $, la réservation, le relais, les alertes SMS, le code public et l'auto-hébergement sans abonnement téléphonique imposé.
 
 ## Sources
 

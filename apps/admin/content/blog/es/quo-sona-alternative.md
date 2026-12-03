@@ -13,7 +13,7 @@ locale: "es"
 canonicalSlug: "quo-sona-alternative"
 ---
 
-Una **alternativa a Quo Sona** puede responder, reservar y transferir llamadas sin exigir un plan telefónico de pago de Quo. LobbyStack incluye 30 minutos de voz gratis y 150 minutos por $30. Sona ofrece unas 10 llamadas gratis y luego cobra $25 por 40 créditos de llamada, además de Quo.
+Una **alternativa a Quo Sona** puede responder, reservar y transferir llamadas sin exigir un plan telefónico de pago de Quo. LobbyStack incluye 30 minutos de voz gratis al mes y 150 minutos por $30. Sona ofrece unas 10 llamadas gratis y luego cobra $25 por 40 créditos de llamada, además de Quo.
 
 Sona se centra en responder, captar clientes potenciales, tomar mensajes y generar resúmenes dentro de Quo. LobbyStack añade la reserva efectiva de citas, el traspaso a una persona, alertas por SMS, registros completos de llamadas, código fuente público y despliegue gestionado o autoalojado.
 
@@ -21,7 +21,7 @@ Sona se centra en responder, captar clientes potenciales, tomar mensajes y gener
 
 | Aspecto | Quo Sona | LobbyStack |
 | --- | --- | --- |
-| Asignación sin complemento | Unas 10 llamadas, pero requiere Quo de pago | 30 minutos de voz, sin tarjeta, número de EE. UU. o Canadá gratis durante 14 días |
+| Asignación sin complemento | Unas 10 llamadas, pero requiere Quo de pago | 30 minutos de voz al mes, sin tarjeta, número de EE. UU. o Canadá gratis durante 14 días |
 | Entrada de pago | $25 por 40 llamadas | $30 por 150 minutos |
 | Requisito de plataforma | Plan telefónico de pago de Quo | No requiere una suite de telefonía empresarial |
 | Función principal | Respuesta, captación de clientes potenciales y mensajes | Respuesta, reservas, traspaso, gestión de llamadas |

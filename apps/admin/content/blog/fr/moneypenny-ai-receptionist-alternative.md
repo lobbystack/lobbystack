@@ -21,7 +21,7 @@ Moneypenny ajoute un accompagnement et peut passer l'appel à l'un de ses récep
 
 | Critère | Moneypenny | LobbyStack |
 | --- | --- | --- |
-| Forfait gratuit durable | Non annoncé | 30 minutes vocales, sans carte, numéro américain ou canadien gratuit pendant 14 jours |
+| Forfait gratuit durable | Non annoncé | 30 minutes vocales par mois, sans carte, numéro américain ou canadien gratuit pendant 14 jours |
 | Entrée payante | 69 $ pour 25 appels IA | 30 $ pour 150 minutes |
 | Niveau 100 unités | 199 $ pour 100 appels IA | 100 $ pour 500 minutes |
 | Usage supplémentaire | De 2,49 $ à 1,89 $ par appel en plus | 0,20 $ ou 0,18 $ par minute en plus |

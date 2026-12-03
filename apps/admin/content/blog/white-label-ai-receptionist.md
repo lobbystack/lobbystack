@@ -145,7 +145,7 @@ It's an AI receptionist that an agency or reseller sells to clients under its ow
 
 ### How much does LobbyStack White Label cost?
 
-The Free tier costs $0 and includes 30 voice minutes, 50 chats and one 14-day trial number. Paid tiers cost $49, $199 and $499 a month, as of October 2026, each with a larger shared pool and included phone numbers.
+The Free tier costs $0 and includes 30 voice minutes and 50 chats a month, plus one 14-day trial number. Paid tiers cost $49, $199 and $499 a month, as of October 2026, each with a larger shared pool and included phone numbers.
 
 ### Can I self-host LobbyStack White Label?
 

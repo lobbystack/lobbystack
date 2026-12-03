@@ -39,7 +39,7 @@ Los negocios nuevos empiezan con la voz Marin, y más adelante puede elegir otra
 
 Inicie una llamada de prueba y hable como lo haría quien llama. Pregunte por sus precios, sus horarios y eso que los clientes siempre entienden mal. Cada respuesta incorrecta le indica qué añadir en el paso 6.
 
-Las llamadas de prueba cuentan para los 30 minutos de voz del plan Free, así que hágalas cortas.
+Las llamadas de prueba cuentan para los 30 minutos de voz mensuales del plan Free, así que hágalas cortas.
 
 ## Paso 4: consiga un número de teléfono
 

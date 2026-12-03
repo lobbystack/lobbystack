@@ -15,7 +15,7 @@ canonicalSlug: "ruby-receptionists-alternative"
 
 **Cene Ruby Receptionists** počinju od $250 mesečno za 50 minuta, zatim $395 za 100, $720 za 200 i $1,725 za 500, prema stanju od 10. oktobra 2026. Ruby centar za pomoć naplaćuje dodatne minute od $5.40 do $4.00 na tim paketima. Ruby zaokružuje svaki poziv naviše na sledeći minut i računa vreme čekanja.
 
-LobbyStack je napisao ovu stranicu i prodaje AI recepcionera koji je konkurent servisu Ruby. Ova dva servisa se javljaju na Vaš telefon na različite načine: kod servisa Ruby poziv prima obučena osoba, a kod LobbyStack-a AI. Naš [paket Starter](/sr/pricing/) košta $30 mesečno za 150 minuta, sa zakazivanjem i preusmeravanjem. Besplatni paket daje 30 minuta razgovora i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Nijedan LobbyStack paket nema naknadu za podešavanje. Ruby stranicu sa cenama, česta pitanja, uslove i centar za pomoć pročitali smo 10. oktobra 2026, a linkove smo stavili u odeljak Izvori.
+LobbyStack je napisao ovu stranicu i prodaje AI recepcionera koji je konkurent servisu Ruby. Ova dva servisa se javljaju na Vaš telefon na različite načine: kod servisa Ruby poziv prima obučena osoba, a kod LobbyStack-a AI. Naš [paket Starter](/sr/pricing/) košta $30 mesečno za 150 minuta, sa zakazivanjem i preusmeravanjem. Besplatni paket daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Nijedan LobbyStack paket nema naknadu za podešavanje. Ruby stranicu sa cenama, česta pitanja, uslove i centar za pomoć pročitali smo 10. oktobra 2026, a linkove smo stavili u odeljak Izvori.
 
 ## Šta je Ruby virtuelna recepcija?
 
@@ -92,7 +92,7 @@ Za cene drugih usluga sa živim recepcionerima, pogledajte [koliko košta usluga
 | Veći paketi | $720 za 200 minuta, $1,725 za 500 | $100 za 500 minuta (Pro) |
 | Dodatni minuti | $5.40 do $3.30 po minutu, prema Ruby centru za pomoć | $0.20 na paketu Starter, $0.18 na paketu Pro, uz opcionu gornju granicu potrošnje |
 | Jedinica naplate | Svaki poziv se zaokružuje naviše na sledećih 60 sekundi; računaju se čekanje i rad posle poziva | Po sekundi; pozivi kraći od 10 sekundi i pozivi koje recepcioner prekine kao spam se ne računaju |
-| Isprobavanje | Garancija povraćaja novca za nove korisnike: 21 dan ili 500 minuta | Besplatan paket: 30 minuta razgovora, bez kartice, broj iz SAD ili Kanade besplatno 14 dana |
+| Isprobavanje | Garancija povraćaja novca za nove korisnike: 21 dan ili 500 minuta | Besplatan paket: 30 minuta razgovora mesečno, bez kartice, broj iz SAD ili Kanade besplatno 14 dana |
 | Promena paketa | Viši paket važi najmanje tri perioda; niži posle tri | Prelazak na viši ili niži paket ili otkaz u podešavanjima naplate, bez naknade za otkazivanje |
 | Jezici pozivalaca | Engleski i španski | Govori više od 70 jezika, uključujući španski |
 | Zakazivanje | Recepcioneri zakazuju termine | Samo u Google Calendar, Cal.com ili Calendly |

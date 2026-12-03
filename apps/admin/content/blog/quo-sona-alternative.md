@@ -13,7 +13,7 @@ locale: "en"
 canonicalSlug: "quo-sona-alternative"
 ---
 
-A **Quo Sona alternative** can answer, book, and transfer calls without requiring a paid Quo phone plan. LobbyStack includes 30 voice minutes free and 150 minutes for $30. Sona offers about 10 calls free, then charges $25 for 40 call credits on top of Quo.
+A **Quo Sona alternative** can answer, book, and transfer calls without requiring a paid Quo phone plan. LobbyStack includes 30 free voice minutes a month and 150 minutes for $30. Sona offers about 10 calls free, then charges $25 for 40 call credits on top of Quo.
 
 Sona focuses on answering, lead capture, messages, and summaries inside Quo. LobbyStack adds appointment execution, human handoff, SMS alerts, full call records, public source code, and managed or self-hosted deployment.
 
@@ -21,7 +21,7 @@ Sona focuses on answering, lead capture, messages, and summaries inside Quo. Lob
 
 | Area | Quo Sona | LobbyStack |
 | --- | --- | --- |
-| No-add-on allowance | About 10 calls, but paid Quo is required | 30 voice minutes, no card, US or Canadian number free for 14 days |
+| No-add-on allowance | About 10 calls, but paid Quo is required | 30 voice minutes a month, no card, US or Canadian number free for 14 days |
 | Paid entry | $25 for 40 calls | $30 for 150 minutes |
 | Platform requirement | Paid Quo phone plan | No business-phone suite required |
 | Main job | Answering, lead and message capture | Answering, booking, handoff, call operations |

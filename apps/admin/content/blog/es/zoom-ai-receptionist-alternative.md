@@ -13,7 +13,7 @@ locale: "es"
 canonicalSlug: "zoom-ai-receptionist-alternative"
 ---
 
-Una **alternativa a Zoom AI Receptionist** puede incluir un 50% más de tiempo de voz por el mismo precio mensual. Zoom lanzó su Virtual Agent Receptionist independiente el 9 de julio de 2026. Hoy publica $29.99 al mes por 100 minutos, o $25.00 al mes con facturación anual. LobbyStack cobra $30 por 150 minutos, o $24 al mes con facturación anual, y ofrece 30 minutos gratis antes de que un negocio pague nada.
+Una **alternativa a Zoom AI Receptionist** puede incluir un 50% más de tiempo de voz por el mismo precio mensual. Zoom lanzó su Virtual Agent Receptionist independiente el 9 de julio de 2026. Hoy publica $29.99 al mes por 100 minutos, o $25.00 al mes con facturación anual. LobbyStack cobra $30 por 150 minutos, o $24 al mes con facturación anual, y ofrece 30 minutos gratis al mes antes de que un negocio pague nada.
 
 LobbyStack incluye reservas, transferencia de llamadas, alertas por SMS, transcripciones, resúmenes e historial de llamadas. También da a los equipos técnicos código fuente público, elección de proveedores y autoalojamiento.
 
@@ -21,7 +21,7 @@ LobbyStack incluye reservas, transferencia de llamadas, alertas por SMS, transcr
 
 | Área | Zoom Virtual Agent Receptionist | LobbyStack |
 | --- | --- | --- |
-| Opción gratuita | Prueba gratuita ofrecida, sin duración indicada | 30 minutos de voz, sin tarjeta, número de EE. UU. o Canadá gratis durante 14 días |
+| Opción gratuita | Prueba gratuita ofrecida, sin duración indicada | 30 minutos de voz al mes, sin tarjeta, número de EE. UU. o Canadá gratis durante 14 días |
 | Precio mensual | $29.99 por 100 minutos | $30 por 150 minutos |
 | Precio anual | $25.00 al mes por 100 minutos | $24 al mes por 150 minutos |
 | Minutos adicionales | Precio no publicado | $0.20 en Starter, $0.18 en Pro |
@@ -36,7 +36,7 @@ Precios y funciones verificados el 9 de octubre de 2026.
 
 ## LobbyStack le da más margen para validar el flujo
 
-El plan independiente de Zoom incluye 100 minutos. LobbyStack Starter incluye 150 por un centavo más. Puede probar 30 minutos de voz en Free, con un número de EE. UU. o Canadá gratis durante 14 días. Con facturación anual, LobbyStack cuesta $1 menos al mes e incluye 50 minutos más.
+El plan independiente de Zoom incluye 100 minutos. LobbyStack Starter incluye 150 por un centavo más. Puede probar 30 minutos de voz al mes en Free, con un número de EE. UU. o Canadá gratis durante 14 días. Con facturación anual, LobbyStack cuesta $1 menos al mes e incluye 50 minutos más.
 
 Esa capacidad adicional da a un pequeño negocio más margen para probar las reglas de reserva, las transferencias fuera de horario, las preguntas de quienes llaman y la gestión de fallos. El equipo puede revisar transcripciones y resúmenes antes de desviar todo el tráfico.
 
@@ -92,7 +92,7 @@ Elija Zoom si quiere una recepcionista gestionada de un proveedor de comunicacio
 
 ## Elija LobbyStack si
 
-Elija LobbyStack si quiere 30 minutos de prueba gratis, un 50% más de uso incluido por unos $30, registros de llamadas completos, código público, autoalojamiento o elección de proveedores. La nube gestionada sigue disponible si no quiere operarla usted.
+Elija LobbyStack si quiere 30 minutos de prueba gratis al mes, un 50% más de uso incluido por unos $30, registros de llamadas completos, código público, autoalojamiento o elección de proveedores. La nube gestionada sigue disponible si no quiere operarla usted.
 
 ## Fuentes
 

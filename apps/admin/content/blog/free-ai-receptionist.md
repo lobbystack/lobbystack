@@ -116,7 +116,7 @@ After you use the 30 minutes, test calls stop until the next month or until you 
 
 | LobbyStack plan | Price per month | Included | After that |
 | --- | --- | --- | --- |
-| Free | $0 | 30 voice minutes, US or Canadian number free for 14 days | Calls stop until next month |
+| Free | $0 | 30 voice minutes a month, US or Canadian number free for 14 days | Calls forward to your transfer number until next month |
 | Starter | $30, or $24 billed annually | 150 minutes, one business number | $0.20 a minute |
 | Pro | $100, or $80 billed annually | 500 minutes, one business number | $0.18 a minute |
 

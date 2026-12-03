@@ -15,7 +15,7 @@ canonicalSlug: "rosie-ai-alternative"
 
 **Rosie AI answering service** costs $49 a month for 250 minutes, $149 for 1,000 and $299 for 2,000, as of October 9, 2026. The $49 Professional plan takes messages and texts booking links. Calendar booking, transfers and texts during the call start on Scale. Go over 250 minutes and Rosie moves you to Scale until you downgrade.
 
-LobbyStack wrote this page, and we sell a competing AI receptionist. Our [Starter plan](/pricing/) costs $30 a month for 150 minutes and includes booking and transfers. Free gives you 30 voice minutes and a US or Canadian number free for 14 days, with no card. No LobbyStack plan has a setup fee. Prices checked October 9, 2026, on Rosie's pricing page, FAQ and terms, linked under Sources.
+LobbyStack wrote this page, and we sell a competing AI receptionist. Our [Starter plan](/pricing/) costs $30 a month for 150 minutes and includes booking and transfers. Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. No LobbyStack plan has a setup fee. Prices checked October 9, 2026, on Rosie's pricing page, FAQ and terms, linked under Sources.
 
 ## What is Rosie AI answering service?
 
@@ -64,7 +64,7 @@ LobbyStack is one Rosie AI alternative. The table lines up the limits that chang
 | Top self-serve plan | $299 for 2,000 minutes (Growth) | $100 for 500 minutes (Pro) |
 | Going over your minutes | Moves you to the next plan at its standard price until you downgrade (see the terms note above) | $0.20 a minute on Starter, $0.18 on Pro, with an optional spending cap |
 | Billing increment | Each call rounded up to the next 60 seconds | Counted in seconds, with no rounding up |
-| Free option | 7-day free trial; the terms require a payment method on file | Free plan: 30 voice minutes, no card, US or Canadian number free for 14 days |
+| Free option | 7-day free trial; the terms require a payment method on file | Free plan: 30 voice minutes a month, no card, US or Canadian number free for 14 days |
 | Calendars | Google Calendar, Calendly, Acuity, Appointlet (Scale and up) | Google Calendar, Cal.com, Calendly (Calendly needs a paid Calendly plan) |
 | Transfers | Live and warm (Scale), waterfall (Growth) | Blind transfer to one number (Starter and Pro) |
 | Texts to callers | Booking links on every plan; texts during the call on Scale and up | Booking confirmation and 24-hour reminder when the caller agrees, to US and Canadian numbers; the AI doesn't reply to texts |

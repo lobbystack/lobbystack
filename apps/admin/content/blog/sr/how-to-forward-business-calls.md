@@ -179,4 +179,4 @@ Da. Preusmeravate na broj AI recepcionera kao na bilo koji drugi broj. Ooma Offi
 
 ## Poslušajte recepcionera pre nego što preusmerite liniju
 
-Paket Free u LobbyStack-u daje Vam 30 minuta razgovora i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Pozovite svoj kod za preusmeravanje bez odgovora, šaljite mu samo propuštene pozive i pogledajte kako ih vodi. Ako želite da zadržite broj, Starter košta $30 mesečno ($24 mesečno uz godišnje plaćanje) za 150 minuta, bez naknade za aktivaciju, a pretplatu otkazujete bez naknade. [Počnite besplatno](https://app.lobbystack.com/sr/signup) ili [uporedite pakete](/sr/pricing/).
+Paket Free u LobbyStack-u daje Vam 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Pozovite svoj kod za preusmeravanje bez odgovora, šaljite mu samo propuštene pozive i pogledajte kako ih vodi. Ako želite da zadržite broj, Starter košta $30 mesečno ($24 mesečno uz godišnje plaćanje) za 150 minuta, bez naknade za aktivaciju, a pretplatu otkazujete bez naknade. [Počnite besplatno](https://app.lobbystack.com/sr/signup) ili [uporedite pakete](/sr/pricing/).

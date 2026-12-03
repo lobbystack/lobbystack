@@ -21,7 +21,7 @@ Moneypenny añade una configuración inicial gestionada y puede pasar la llamada
 
 | Aspecto | Moneypenny AI Receptionist | LobbyStack |
 | --- | --- | --- |
-| Plan gratuito permanente | No se anuncia | 30 minutos de voz, sin tarjeta, número de EE. UU. o Canadá gratis durante 14 días |
+| Plan gratuito permanente | No se anuncia | 30 minutos de voz al mes, sin tarjeta, número de EE. UU. o Canadá gratis durante 14 días |
 | Plan de pago de entrada | $69 por 25 llamadas de IA | $30 por 150 minutos |
 | Nivel de 100 unidades | $199 por 100 llamadas de IA | $100 por 500 minutos |
 | Uso adicional | De $2.49 a $1.89 por llamada adicional | $0.20 o $0.18 por minuto adicional |

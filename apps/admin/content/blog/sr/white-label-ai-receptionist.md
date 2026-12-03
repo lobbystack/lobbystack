@@ -145,7 +145,7 @@ To je AI recepcioner koji agencija ili preprodavac prodaje klijentima pod svojim
 
 ### Koliko košta LobbyStack White Label?
 
-Nivo Free košta $0 i uključuje 30 minuta razgovora, 50 četova i jedan probni broj na 14 dana. Plaćeni nivoi koštaju $49, $199 i $499 mesečno, prema cenama iz oktobra 2026, i svaki ima veći zajednički fond i uključene brojeve telefona.
+Nivo Free košta $0 i uključuje 30 minuta razgovora i 50 četova mesečno, uz jedan probni broj na 14 dana. Plaćeni nivoi koštaju $49, $199 i $499 mesečno, prema cenama iz oktobra 2026, i svaki ima veći zajednički fond i uključene brojeve telefona.
 
 ### Mogu li sam da hostujem LobbyStack White Label?
 

@@ -102,7 +102,7 @@ LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute
 
 It answers your practice's line when you forward it: overflow, lunch, after hours or every call. It collects a new patient's name, insurance carrier and reason for the visit, then books an open slot in Google Calendar, Cal.com or Calendly within your opening hours. When the patient agrees, it texts a confirmation and a 24-hour reminder to US and Canadian numbers. You decide which symptoms count as urgent, such as swelling, fever or a knocked-out tooth, and it transfers those calls to one on-call number. Each call opens in your practice's default language, and the receptionist switches when a patient speaks another one, across 70+ languages on OpenAI GPT-Live.
 
-The limits matter more in a dental office than in most businesses. LobbyStack makes no HIPAA claim. It doesn't connect to Dentrix, Open Dental, Eaglesoft or any other practice software, so your team copies bookings over. It doesn't verify insurance, run recall campaigns or reply to patient texts. Self-hosting keeps LobbyStack's copy of call records on your own servers, but Twilio and OpenAI still process the audio. Free gives you 30 voice minutes and a US or Canadian number free for 14 days, with no card. The [AI receptionist for dental offices](/solutions/ai-receptionist-for-dental-offices/) page covers the setup.
+The limits matter more in a dental office than in most businesses. LobbyStack makes no HIPAA claim. It doesn't connect to Dentrix, Open Dental, Eaglesoft or any other practice software, so your team copies bookings over. It doesn't verify insurance, run recall campaigns or reply to patient texts. Self-hosting keeps LobbyStack's copy of call records on your own servers, but Twilio and OpenAI still process the audio. Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. The [AI receptionist for dental offices](/solutions/ai-receptionist-for-dental-offices/) page covers the setup.
 
 ## How much does a dental answering service cost?
 
@@ -185,7 +185,7 @@ If your practice requires a BAA, drop every vendor that won't sign one before yo
 
 ### 3. Place three test calls
 
-Call each finalist three times: a new patient asking whether you take their insurance, a patient with swelling at 9 p.m., and an existing patient moving a cleaning. Make one in Spanish if your patients speak it. Check what the summary said, where the booking landed, and whether the on-call phone rang. Trials: SAS 14 days, Dentina and Viva 30 days, PATLive free trial, and LobbyStack Free, with 30 minutes and a US or Canadian number free for 14 days.
+Call each finalist three times: a new patient asking whether you take their insurance, a patient with swelling at 9 p.m., and an existing patient moving a cleaning. Make one in Spanish if your patients speak it. Check what the summary said, where the booking landed, and whether the on-call phone rang. Trials: SAS 14 days, Dentina and Viva 30 days, PATLive free trial, and LobbyStack Free, with 30 minutes a month and a US or Canadian number free for 14 days.
 
 ### 4. Keep your practice number
 
@@ -234,4 +234,4 @@ Sources:
 - **A new phone system with AI included:** Peerlogic.
 - **Overflow and after-hours calls booked into Google Calendar, Cal.com or Calendly for $30 to $100 a month, with no HIPAA requirement from your compliance review:** LobbyStack.
 
-Want to hear LobbyStack take a new-patient call before you pay? [Create a free account](https://app.lobbystack.com/en/signup) and test it with 30 voice minutes and a free number for 14 days, no card needed. Then compare plans on [LobbyStack pricing](/pricing/), or read how it handles patients' calls on the [AI receptionist for dental offices](/solutions/ai-receptionist-for-dental-offices/) page.
+Want to hear LobbyStack take a new-patient call before you pay? [Create a free account](https://app.lobbystack.com/en/signup) and test it with 30 voice minutes a month and a free number for 14 days, no card needed. Then compare plans on [LobbyStack pricing](/pricing/), or read how it handles patients' calls on the [AI receptionist for dental offices](/solutions/ai-receptionist-for-dental-offices/) page.

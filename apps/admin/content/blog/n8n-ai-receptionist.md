@@ -146,4 +146,4 @@ Yes. LobbyStack sends signed webhooks to an n8n Webhook node when a call ends, a
 - **You're a developer building a product, or your calls need behavior no platform offers:** vibe code it, and consider starting from open-source code instead of an empty folder.
 - **You need callers answered and booked this week, and you'd rather automate the follow-up than the call:** a ready platform, with n8n or your AI coding tool working around it.
 
-Want to hear the platform path before you build anything? [Create a free LobbyStack account](https://app.lobbystack.com/en/signup) and test it with 30 voice minutes and a US or Canadian number free for 14 days, no card needed. For a longer breakdown of the costs of building, read [Should you build or buy an AI receptionist?](/blog/build-or-buy-ai-receptionist/)
+Want to hear the platform path before you build anything? [Create a free LobbyStack account](https://app.lobbystack.com/en/signup) and test it with 30 voice minutes a month and a US or Canadian number free for 14 days, no card needed. For a longer breakdown of the costs of building, read [Should you build or buy an AI receptionist?](/blog/build-or-buy-ai-receptionist/)
