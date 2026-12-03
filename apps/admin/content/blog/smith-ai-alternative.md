@@ -35,7 +35,7 @@ Pricing and features were checked on July 30, 2026.
 
 Smith.ai's live-agent network creates real value for a company with nobody available to take a difficult call. Buyers should confirm which escalations the plan includes and which live-agent verification or scheduling tasks add a per-call charge.
 
-Many small businesses already have an owner, dispatcher, or on-call employee for urgent work. LobbyStack handles routine questions and bookings, then transfers the calls that need judgment to that person's number. The Free plan lets the team test 30 minutes of those conversations in the browser before paying.
+Many small businesses already have an owner, dispatcher, or on-call employee for urgent work. LobbyStack handles routine questions and bookings, then transfers the calls that need judgment to that person's number. The Free plan lets the team test 30 minutes a month of those conversations before paying.
 
 LobbyStack also keeps the workflow inspectable. Teams can control providers, retention, prompts, and infrastructure instead of waiting for an enterprise tier to unlock deeper customization.
 

@@ -34,7 +34,7 @@ Prix et fonctions vérifiés le 30 juillet 2026.
 
 Le réseau Smith.ai apporte une vraie valeur quand personne dans l'entreprise ne peut reprendre un appel difficile. L'acheteur doit confirmer les relais inclus et les tâches humaines de vérification ou réservation facturées par appel.
 
-Beaucoup de petites entreprises ont déjà un propriétaire, un répartiteur ou un employé de garde. LobbyStack traite les questions et rendez-vous courants, puis transfère les cas sensibles au numéro de cette personne. Gratuit permet de tester 30 minutes de conversation dans le navigateur avant tout paiement.
+Beaucoup de petites entreprises ont déjà un propriétaire, un répartiteur ou un employé de garde. LobbyStack traite les questions et rendez-vous courants, puis transfère les cas sensibles au numéro de cette personne. Gratuit permet de tester 30 minutes de conversation par mois avant tout paiement.
 
 LobbyStack garde aussi le workflow vérifiable. L'équipe contrôle fournisseurs, conservation, consignes et infrastructure sans attendre un niveau Enterprise.
 

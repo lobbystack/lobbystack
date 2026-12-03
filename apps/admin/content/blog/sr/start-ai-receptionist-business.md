@@ -37,7 +37,7 @@ U LobbyStack partnerskoj konzoli otvorite **Demos** i kliknite **Create demo**. 
 
 Nekoliko stvari koje treba da znate:
 
-- Pozivi u demo verziji troše minute iz vašeg partnerskog fonda. Nivo Free uključuje 30 minuta, dovoljno za nekoliko demo verzija.
+- Pozivi u demo verziji troše minute iz vašeg partnerskog fonda. Nivo Free uključuje 30 minuta mesečno, dovoljno za nekoliko demo verzija.
 - Demo ističe 30 dana posle pravljenja, a link možete da zamenite novim ili da ga isključite.
 - Kada potencijalni klijent klikne **Claim this receptionist**, demo postaje jedna od vaših firmi, a on njen vlasnik, i zadržava svako podešavanje koje ste promenili.
 

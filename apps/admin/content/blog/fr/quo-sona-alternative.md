@@ -34,7 +34,7 @@ Prix et fonctions vérifiés le 30 juillet 2026.
 
 Les pages Sona consultées mettent en avant les réponses et la collecte de prospects ou messages. Elles n'annoncent pas l'exécution directe des rendez-vous. LobbyStack vérifie les disponibilités, applique les règles, réserve ou modifie, transfère une urgence et conserve le résultat.
 
-LobbyStack fonctionne aussi sans abonnement Quo. Gratuit donne 30 minutes pour tester ces actions. Starter fournit 150 minutes pour 30 $, avec alertes SMS et 20 tentatives de transfert incluses.
+LobbyStack fonctionne aussi sans abonnement Quo. Gratuit donne 30 minutes par mois pour tester ces actions. Starter fournit 150 minutes pour 30 $, avec alertes SMS et 20 tentatives de transfert incluses.
 
 Sona convient à une équipe déjà engagée dans Quo qui veut des messages dans sa boîte partagée. LobbyStack convient à celle qui veut accomplir plus de travail et rester portable entre fournisseurs.
 

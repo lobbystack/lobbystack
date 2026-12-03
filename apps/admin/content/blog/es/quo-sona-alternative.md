@@ -35,7 +35,7 @@ Precios y funciones revisados el 30 de julio de 2026.
 
 Las páginas de Sona revisadas destacan la respuesta a preguntas y la recogida de clientes potenciales o mensajes. No anuncian la reserva directa de citas. LobbyStack puede consultar la disponibilidad, aplicar las reglas del negocio, reservar o cambiar una cita, transferir a una persona con una urgencia y registrar el resultado.
 
-LobbyStack también funciona sin una suscripción a Quo. El plan Free da a un negocio 30 minutos para probar esos flujos. Starter ofrece 150 minutos por $30, con alertas por SMS y 20 intentos de transferencia incluidos.
+LobbyStack también funciona sin una suscripción a Quo. El plan Free da a un negocio 30 minutos al mes para probar esos flujos. Starter ofrece 150 minutos por $30, con alertas por SMS y 20 intentos de transferencia incluidos.
 
 Sona encaja con un equipo que ya quiere Quo y necesita tomar mensajes dentro de su bandeja compartida. LobbyStack encaja con un equipo que quiere que la recepcionista complete más trabajo y siga siendo portátil entre proveedores telefónicos.
 

@@ -35,7 +35,7 @@ Precios y funciones revisados el 30 de julio de 2026.
 
 La red de agentes en vivo de Smith.ai aporta un valor real a una empresa sin nadie disponible para atender una llamada difícil. Los compradores deberían confirmar qué escalaciones incluye el plan y qué tareas de verificación o agenda con agentes en vivo añaden un cargo por llamada.
 
-Muchos pequeños negocios ya tienen un dueño, un despachador o un empleado de guardia para el trabajo urgente. LobbyStack resuelve las preguntas rutinarias y las reservas, y luego transfiere al número de esa persona las llamadas que requieren criterio. El plan Free permite al equipo probar 30 minutos de esas conversaciones en el navegador antes de pagar.
+Muchos pequeños negocios ya tienen un dueño, un despachador o un empleado de guardia para el trabajo urgente. LobbyStack resuelve las preguntas rutinarias y las reservas, y luego transfiere al número de esa persona las llamadas que requieren criterio. El plan Free permite al equipo probar 30 minutos al mes de esas conversaciones antes de pagar.
 
 LobbyStack también mantiene el flujo de trabajo inspeccionable. Los equipos pueden controlar proveedores, retención de datos, prompts e infraestructura en lugar de esperar a un nivel empresarial para desbloquear una personalización más profunda.
 

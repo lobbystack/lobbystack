@@ -35,7 +35,7 @@ Cene i funkcije su proverene 30. jula 2026.
 
 Smith.ai mreža živih agenata donosi stvarnu vrednost firmi u kojoj niko nije dostupan da primi težak poziv. Kupci treba da potvrde koja prebacivanja paket uključuje i koji zadaci provere ili zakazivanja od strane živih agenata dodaju naplatu po pozivu.
 
-Mnoge male firme već imaju vlasnika, dispečera ili dežurnog zaposlenog za hitne poslove. LobbyStack obrađuje rutinska pitanja i zakazivanja, a zatim pozive kojima je potrebna procena prebacuje na broj te osobe. Paket Free omogućava timu da pre plaćanja testira 30 minuta takvih razgovora u pregledaču.
+Mnoge male firme već imaju vlasnika, dispečera ili dežurnog zaposlenog za hitne poslove. LobbyStack obrađuje rutinska pitanja i zakazivanja, a zatim pozive kojima je potrebna procena prebacuje na broj te osobe. Paket Free omogućava timu da pre plaćanja testira 30 minuta takvih razgovora mesečno.
 
 LobbyStack i tok rada ostavlja dostupnim za pregled. Timovi mogu da kontrolišu provajdere, čuvanje podataka, promptove i infrastrukturu, umesto da čekaju da Enterprise nivo otključa dublje prilagođavanje.
 

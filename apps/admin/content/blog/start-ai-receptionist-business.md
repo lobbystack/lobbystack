@@ -37,7 +37,7 @@ In the LobbyStack partner console, open **Demos** and click **Create demo**. Ent
 
 A few things to know:
 
-- Demo calls use your partner pool's minutes. The Free tier includes 30 minutes, enough for a few demos.
+- Demo calls use your partner pool's minutes. The Free tier includes 30 minutes a month, enough for a few demos.
 - A demo expires 30 days after you create it, and you can rotate the link or turn it off.
 - When the prospect clicks **Claim this receptionist**, the demo becomes one of your businesses with the prospect as owner, and keeps any settings you changed.
 

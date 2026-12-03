@@ -35,7 +35,7 @@ Cene i funkcije su proverene 30. jula 2026.
 
 Pregledane Sona stranice ističu odgovaranje na pitanja i prikupljanje potencijalnih klijenata ili poruka. Ne navode direktno zakazivanje termina. LobbyStack može da proveri dostupnost, primeni pravila firme, zakaže ili izmeni termin, preusmeri hitnog pozivaoca i zabeleži ishod.
 
-LobbyStack radi i bez Quo pretplate. Paket Free daje firmi 30 minuta da testira te tokove rada. Starter donosi 150 minuta za $30, uz uključena SMS obaveštenja i 20 pokušaja preusmeravanja.
+LobbyStack radi i bez Quo pretplate. Paket Free daje firmi 30 minuta mesečno da testira te tokove rada. Starter donosi 150 minuta za $30, uz uključena SMS obaveštenja i 20 pokušaja preusmeravanja.
 
 Sona odgovara timu koji već želi Quo i treba mu beleženje poruka u zajedničkom sandučetu. LobbyStack odgovara timu koji želi da recepcioner završi više posla i ostane prenosiv između telefonskih provajdera.
 

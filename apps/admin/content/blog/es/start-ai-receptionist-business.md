@@ -37,7 +37,7 @@ En la consola de socio de LobbyStack, abra **Demos** y haga clic en **Crear demo
 
 Conviene saber que:
 
-- Las llamadas de demo usan los minutos de la bolsa de su cuenta de socio. El nivel Free incluye 30 minutos, suficientes para algunas demos.
+- Las llamadas de demo usan los minutos de la bolsa de su cuenta de socio. El nivel Free incluye 30 minutos al mes, suficientes para algunas demos.
 - Una demo vence 30 días después de crearla, y puede renovar el enlace o desactivarla.
 - Cuando el cliente potencial hace clic en **Quedarme con esta recepcionista**, la demo pasa a ser uno de sus negocios, con él como propietario, y conserva los ajustes que usted cambió.
 

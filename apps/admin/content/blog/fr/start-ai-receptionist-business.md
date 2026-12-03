@@ -37,7 +37,7 @@ Dans la console partenaire LobbyStack, ouvrez **Démos** et cliquez sur **Créer
 
 À savoir :
 
-- Les appels de démo consomment les minutes de votre réserve partenaire. Le palier Gratuit inclut 30 minutes, de quoi faire quelques démos.
+- Les appels de démo consomment les minutes de votre réserve partenaire. Le palier Gratuit inclut 30 minutes par mois, de quoi faire quelques démos.
 - Une démo expire 30 jours après sa création, et vous pouvez changer le lien ou la désactiver.
 - Quand le prospect clique sur **Réclamer cette réceptionniste**, la démo devient l'une de vos entreprises, avec le prospect comme propriétaire, et garde les réglages que vous avez modifiés.
 

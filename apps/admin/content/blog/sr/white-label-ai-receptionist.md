@@ -97,7 +97,7 @@ Agencije isto podešavanje prodaju mnogo puta, pa smo napravili tri alata za pos
 
 **Šabloni** kopiraju podešavanja recepcionera, radno vreme, usluge, pravila, česta pitanja, SMS poruke i dokumente jedne firme. Izostavljaju ono što pripada samo toj firmi: ime, sajt, brojeve telefona, vlasnika i pozdrav koji pominje ime. Šabloni koriste isti format fajla kao `lobbystack onboard`, naš alat za komandnu liniju, pa održavamo samo jedan format.
 
-**Demo verzije** prave recepcionera od sajta potencijalnog klijenta. Agencija ga objavljuje, šalje bezbedan link na svom domenu, a potencijalni klijent razgovara sa recepcionerom koji već zna njegov posao. Kada potencijalni klijent preuzme demo, on postaje jedna od firmi partnera, a potencijalni klijent njen vlasnik. Pozivi u demo verziji troše fond partnera kao i pozivi bilo kog klijenta, pa partner na nivou Free može da pokrene nekoliko demo verzija sa svojih 30 minuta.
+**Demo verzije** prave recepcionera od sajta potencijalnog klijenta. Agencija ga objavljuje, šalje bezbedan link na svom domenu, a potencijalni klijent razgovara sa recepcionerom koji već zna njegov posao. Kada potencijalni klijent preuzme demo, on postaje jedna od firmi partnera, a potencijalni klijent njen vlasnik. Pozivi u demo verziji troše fond partnera kao i pozivi bilo kog klijenta, pa partner na nivou Free može da pokrene nekoliko demo verzija sa svojih 30 minuta mesečno.
 
 **Platformski ključevi** omogućavaju kodu agencije da pravi firme preko [v1 API-ja](/sr/docs/api/). Partner pravi ključeve u svojoj konzoli, a ključ dopire samo do firmi tog partnera. Isti ključ radi sa `lobbystack onboard`, koji pravi firmu iz jednog YAML fajla i pri ponovnom pokretanju menja samo ono što se razlikuje.
 
