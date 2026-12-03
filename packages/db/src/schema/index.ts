@@ -1111,6 +1111,24 @@ export const calls = pgTable(
   ],
 );
 
+/** A call Twilio forwarded to the business's own phone, counted toward its calls at once until the <Dial> ends (migration 0235). Not in the call log. */
+export const refusedCallForwards = pgTable(
+  "refused_call_forwards",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    providerCallId: varchar("provider_call_id", { length: 64 }).notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }).defaultNow().notNull(),
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("refused_call_forwards_provider_call_unique").on(table.providerCallId),
+    index("refused_call_forwards_business_started_idx").on(table.businessId, table.startedAt),
+  ],
+);
+
 export const inboxItems = pgTable(
   "inbox_items",
   {

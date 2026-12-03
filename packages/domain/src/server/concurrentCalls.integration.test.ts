@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 
 import { and, eq, inArray } from "drizzle-orm";
 import { afterAll, describe, expect, it, vi } from "vitest";
-import { billingAccounts, businesses, businessNotifications, calls, contacts, createDatabaseClient, productEvents } from "@lobbystack/db";
+import { billingAccounts, businesses, businessNotifications, calls, contacts, createDatabaseClient, productEvents, refusedCallForwards } from "@lobbystack/db";
 
-import { CONCURRENT_CALL_STALE_MS, checkWebCallRoom } from "./concurrentCalls";
+import { CONCURRENT_CALL_STALE_MS, REFUSED_CALL_FORWARD_STALE_MS, admitRefusedCallForward, checkWebCallRoom, endRefusedCallForward } from "./concurrentCalls";
 import { blockLiveCaller, finishLiveCall, startLivePhoneCall, startLiveWebCall } from "./liveCalls";
 
 // The plan's limit on calls at once, against PostgreSQL. Each call commits
@@ -51,6 +51,9 @@ async function openCall(businessId: string, ageMs = 60_000) {
 
 const ring = (businessId: string, from?: string) => startLivePhoneCall(context, { businessId, sessionId: `live_${randomUUID()}`, ...(from ? { from } : {}), to: "+15815550100" });
 const browserCall = (businessId: string, billable = true) => startLiveWebCall(context, { businessId, sessionId: `live_${randomUUID()}`, widgetId: "lobbystack-dashboard-test-call", billable });
+const callSid = () => `CA${randomUUID().replace(/-/g, "")}`;
+const forward = (businessId: string, providerCallId: string, now?: Date) => admitRefusedCallForward(context, { businessId, providerCallId, ...(now ? { now } : {}) });
+const forwards = async (businessId: string) => await admin!.db.select({ providerCallId: refusedCallForwards.providerCallId, endedAt: refusedCallForwards.endedAt }).from(refusedCallForwards).where(eq(refusedCallForwards.businessId, businessId));
 const openCount = async (businessId: string) => (await admin!.db.select({ id: calls.id }).from(calls).where(and(eq(calls.businessId, businessId), eq(calls.status, "started")))).length;
 
 describe.skipIf(!testUrl)("calls at once against PostgreSQL", () => {
@@ -185,5 +188,51 @@ describe.skipIf(!testUrl)("calls at once against PostgreSQL", () => {
     expect(JSON.stringify(events)).not.toContain("4165550138");
     const notes = await admin!.db.select({ kind: businessNotifications.kind, params: businessNotifications.params, href: businessNotifications.href }).from(businessNotifications).where(eq(businessNotifications.businessId, businessId));
     expect(notes).toEqual([{ kind: "calls_at_limit", params: { limit: 5 }, href: null }]);
+  });
+
+  it("gives a forward a busy signal when the business is on all its calls at once, and records nothing", async () => {
+    const businessId = await business({ plan: "free_cloud", open: 5 });
+    await expect(forward(businessId, callSid())).resolves.toEqual({ limit: 5, plan: "free_cloud" });
+    expect(await forwards(businessId)).toEqual([]);
+  });
+
+  it("counts a forward while it's open, and frees its slot when Twilio reports it over", async () => {
+    const businessId = await business({ plan: "free_cloud", open: 4 });
+    const sid = callSid();
+    await expect(forward(businessId, sid)).resolves.toBeNull();
+    await expect(ring(businessId)).rejects.toMatchObject({ code: "concurrent_call_limit_reached", limit: 5 });
+    await expect(forward(businessId, callSid())).resolves.toEqual({ limit: 5, plan: "free_cloud" });
+    await expect(checkWebCallRoom(context, { businessId, provider: "openai_live" })).resolves.toEqual({ limit: 5, plan: "free_cloud" });
+    await endRefusedCallForward(context, { businessId, providerCallId: sid });
+    expect(await forwards(businessId)).toEqual([{ providerCallId: sid, endedAt: expect.any(Date) }]);
+    await expect(ring(businessId)).resolves.toMatchObject({ duplicate: false });
+  });
+
+  it("admits a retried forward webhook at the limit without counting it twice", async () => {
+    const businessId = await business({ plan: "free_cloud", open: 4 });
+    const sid = callSid();
+    await expect(forward(businessId, sid)).resolves.toBeNull();
+    await expect(forward(businessId, sid)).resolves.toBeNull();
+    expect(await forwards(businessId)).toHaveLength(1);
+  });
+
+  it("stops counting a forward whose end never arrived, and deletes it with the next forward", async () => {
+    const businessId = await business({ plan: "free_cloud", open: 3 });
+    const lost = callSid();
+    await expect(forward(businessId, lost, new Date(Date.now() - REFUSED_CALL_FORWARD_STALE_MS - 60_000))).resolves.toBeNull();
+    // A forward still within that time counts.
+    const recent = callSid();
+    await expect(forward(businessId, recent, new Date(Date.now() - REFUSED_CALL_FORWARD_STALE_MS + 60_000))).resolves.toBeNull();
+    await expect(ring(businessId)).resolves.toMatchObject({ duplicate: false });
+    await expect(forward(businessId, callSid())).resolves.toEqual({ limit: 5, plan: "free_cloud" });
+    // The next forward admitted clears the stale one.
+    await endRefusedCallForward(context, { businessId, providerCallId: recent });
+    await expect(forward(businessId, callSid())).resolves.toBeNull();
+    expect((await forwards(businessId)).map((row) => row.providerCallId)).not.toContain(lost);
+  });
+
+  it("never refuses a forward on Pro", async () => {
+    const businessId = await business({ plan: "pro", open: 25 });
+    await expect(forward(businessId, callSid())).resolves.toBeNull();
   });
 });
