@@ -63,7 +63,7 @@
     "react": "19.3.1",
     "react-day-picker": "^10.0.2",
     "react-dom": "19.3.1",
-    "react-i18next": "^17.0.15",
+    "react-i18next": "^18.0.3",
     "react-phone-number-input": "^3.4.18",
     "recharts": "3.10.1",
     "rehype-stringify": "^10.0.1",
