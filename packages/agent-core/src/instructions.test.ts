@@ -619,9 +619,15 @@ describe("staying on topic", () => {
 
   it("has the agent answer business questions only from its tools and facts, and offer a message when they don't have the answer and none was offered yet", () => {
     const line = "Answer questions about the business only from your tools and the business facts below, never from general knowledge or a guess. When they don't have the answer, say you don't have that information, and offer to take a message so the team can follow up, unless one was already offered.";
-    expect(buildAgentInstructions(demoSnapshot, { channel: "web_chat" })).toContain(line);
-    expect(buildAgentInstructions(demoSnapshot, { channel: "voice" })).toContain(line);
     expect(buildAgentInstructions(demoSnapshot, { channel: "web_chat", intakeOnly: true })).toContain(line);
+    expect(buildAgentInstructions(demoSnapshot, { channel: "web_chat", testChat: true })).toContain(line);
+  });
+
+  // On a web call on December 2, the agent offered a message for a question it
+  // couldn't answer, and the question never reached the list.
+  it("has the agent save a question it can't answer before it offers a message", () => {
+    const line = "Answer questions about the business only from your tools and the business facts below, never from general knowledge or a guess. When they don't have the answer, first save the question with saveUnansweredQuestion, then say you don't have that information and offer to take a message so the team can follow up, unless one was already offered.";
+    for (const channel of ["web_chat", "voice", "web_voice", "sms", "instagram"] as const) expect(buildAgentInstructions(demoSnapshot, { channel })).toContain(line);
   });
 
   it("has the agent save every question it can't answer, except on a prospect demo or a test chat", () => {

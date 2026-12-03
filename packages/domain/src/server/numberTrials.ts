@@ -17,7 +17,7 @@ import { postBusinessNotificationInTransaction, resolveBusinessNotificationsInTr
 import { businessGetsHostEmails } from "./hostEmails";
 import { loadPartnerNumberStanding } from "./partnerNumbers";
 import { sharedSmsSender } from "./smsSender";
-import { browserNumberCountry, hostTrialCountryRefusal, isDisposableTrialEmail, isRestrictedNumberIpCountry, trialNeedsPhoneVerification, trialSignalsDisagree, type NumberCountryRefusal } from "./trialEligibility";
+import { browserNumberCountry, hostTrialCountryRefusal, isDisposableTrialIdentity, isRestrictedNumberIpCountry, trialNeedsPhoneVerification, trialSignalsDisagree, type NumberCountryRefusal } from "./trialEligibility";
 import { getVoiceSecondsLeftInTransaction, readEndedVoiceSecondsLeftInTransaction } from "./usage";
 import { greetingName } from "./emailGreeting";
 import { recordProductEventInTransaction } from "./productEvents";
@@ -639,7 +639,7 @@ export async function pruneNumberTrialMarks(context: DomainContext, input: { now
  * claim keeps enforcing every rule itself.
  */
 export async function onboardingNumberTrialOutlookInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string; ipHash?: string | null | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined; partnerMember?: boolean | undefined }): Promise<OnboardingNumberTrialOutlook> {
-  const business = (await tx.select({ deploymentMode: businesses.deploymentMode, timezone: businesses.timezone, partnerId: businesses.partnerId }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1))[0];
+  const business = (await tx.select({ deploymentMode: businesses.deploymentMode, timezone: businesses.timezone, partnerId: businesses.partnerId, websiteUrl: businesses.websiteUrl }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1))[0];
   if (!business) return { verificationNeeded: false, refusal: null };
   // The number search refuses the same, on every plan and deployment. A
   // partner's business still verifies the mobile its calls forward to.
@@ -662,7 +662,7 @@ export async function onboardingNumberTrialOutlookInTransaction(tx: DatabaseTran
   if (numberCountry !== null && !(numberCountries() as string[]).includes(numberCountry)) return { verificationNeeded: false, refusal: null };
   const email = await trialEmailInTransaction(tx, input.userId);
   if (!email?.emailVerified) return { verificationNeeded: false, refusal: "email_verification_required" };
-  if (isDisposableTrialEmail(email.email)) return { verificationNeeded: false, refusal: "trial_not_available" };
+  if (isDisposableTrialIdentity({ email: email.email, websiteUrl: business.websiteUrl })) return { verificationNeeded: false, refusal: "trial_not_available" };
   const countries = trialCountries() as string[];
   // An owner who already verified continues to the number itself, whose
   // country follows the mobile and has to be the one they're in.

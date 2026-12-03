@@ -774,6 +774,9 @@ importers:
       '@lobbystack/telemetry':
         specifier: workspace:*
         version: link:../telemetry
+      disposable-email-domains-js:
+        specifier: ^2.4.0
+        version: 2.4.0
       drizzle-orm:
         specifier: ^0.45.3
         version: 0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(kysely@0.29.6)(pg@8.23.1)
@@ -4753,6 +4756,9 @@ packages:
 
   dingbat-to-unicode@1.0.2:
     resolution: {integrity: sha512-R0bRerYzy/EZP6QzD3Hkl6JjUDA1Mnn+pd928w0nWjPzihnbAR6dcjGJGiRyznj5E4S1duEKzWrTqw02DPcdzg==}
+
+  disposable-email-domains-js@2.4.0:
+    resolution: {integrity: sha512-O8Y0HtaLEtdmSbkFneiJYvujO8k9ktiW4CiHWb3W8i9rRXrtktdMSsCxqRIF7tvh7if1PDJXIr4Kq5P0ZRycYA==}
 
   dlv@1.1.3:
     resolution: {integrity: sha512-+HlytyjlPKnIG8XuRG8WvmBP8xs8P71y+SKKS6ZXWoEgLuePxtDoUEiH7WkdePWrQ5JBpE6aoVqfZfJUQkjXwA==}
@@ -12996,6 +13002,8 @@ snapshots:
   diff@8.0.4: {}
 
   dingbat-to-unicode@1.0.2: {}
+
+  disposable-email-domains-js@2.4.0: {}
 
   dlv@1.1.3: {}
 

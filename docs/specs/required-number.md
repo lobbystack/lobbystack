@@ -57,7 +57,7 @@ The product owner made these calls. Each one is settled.
 
 This feature builds on the trial in `packages/domain/src/server/numberTrials.ts` and adds no second one.
 
-- **Claim:** a cloud business on Free claims its first number through `app.reserve_trial_number_claim`. The claim refuses a second trial for the same workspace, user, verified phone or network (`app.number_trial_used`, `app.number_trial_ip_used`), an unverified email, and a disposable email. Australia has no trial.
+- **Claim:** a cloud business on Free claims its first number through `app.reserve_trial_number_claim`. The claim refuses a second trial for the same workspace, user, verified phone or network (`app.number_trial_used`, `app.number_trial_ip_used`), an unverified email, a disposable email, and a business website on a disposable inbox service. Australia has no trial.
 - **Start:** `activateNumberTrialInTransaction` starts the clock when the worker has bought the number. The trial ends at the end of its 14th day in the business's time zone (`numberTrialEndsAt`).
 - **Emails:** `sweepNumberTrial` queues the day 10, day 13 and "ended" emails, and `markNumberTrialMinutesExhausted` queues one when the minutes run out.
 - **End:** on day 15 the trial moves to `ended`, the number moves to `fallback` routing, and calls go unanswered. The number stays the business's until the day before its next carrier bill (`numberTrialReleaseAt`), and then the `phoneNumber.reclaim` job releases it.
@@ -123,7 +123,7 @@ After checkout, `/billing/success` sends the owner back to the number step with 
 
 ### Without the phone step
 
-A direct owner no longer verifies a mobile in onboarding. The dashboard's trial claim keeps every other guard: once per workspace and per user, once per network in 30 days, a verified email, no disposable inbox, and no Australia.
+A direct owner no longer verifies a mobile in onboarding. The dashboard's trial claim keeps every other guard: once per workspace and per user, once per network in 30 days, a verified email, no disposable inbox for the email or the business website, and no Australia.
 
 Where the dashboard asked for a mobile before, it now refuses the trial and shows the paid plans:
 

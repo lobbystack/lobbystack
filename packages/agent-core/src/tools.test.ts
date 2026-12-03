@@ -599,6 +599,19 @@ describe("unanswered questions", () => {
       expect(recordUnansweredQuestion).not.toHaveBeenCalled();
     });
 
+    // A message used to be the listed way to handle a question the agent
+    // couldn't answer, so the question never reached the list.
+    it("comes before a message for a question the agent couldn't answer", () => {
+      for (const conversation of [{ channel: "voice", callControl }, { channel: "web_chat" }] as Conversation[]) {
+        const description = createAgentTools({ domain: { db: {} as never }, snapshot: demoSnapshot, ...conversation }).takeMessage!.description;
+        expect(description).not.toContain("a question you couldn't answer, or");
+        expect(description).toContain("save that question with saveUnansweredQuestion before you offer a message");
+      }
+      // A prospect demo takes messages but saves no questions.
+      const demo = createAgentTools({ domain: { db: {} as never }, snapshot: demoSnapshot, channel: "web_voice", intakeOnly: true, callControl }).takeMessage!.description;
+      expect(demo).not.toContain("saveUnansweredQuestion");
+    });
+
     it("isn't offered on a prospect demo or a test chat", () => {
       for (const conversation of [{ channel: "web_voice", intakeOnly: true, callControl }, { channel: "web_chat", testChat: true }] as Conversation[]) {
         expect(createAgentTools({ domain: { db: {} as never }, snapshot: demoSnapshot, ...conversation }).saveUnansweredQuestion).toBeUndefined();

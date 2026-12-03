@@ -325,6 +325,13 @@ const WRAP_UP: Record<LiveCallWrapUp, string> = {
  */
 export const SILENCE_CHECK_IN_MS = 8_000;
 export const SILENCE_TIMEOUT_MS = 8_000;
+// GPT-Live can start speaking an answer long after the worker sends it: on a
+// call on December 2 it started 25 to 38 seconds later, and a check-in landed
+// on top of it. Silence doesn't count while an answer waits to be spoken, up
+// to this long after it was sent. That covers the slowest start seen, and a
+// lost answer still gets its check-in, though a caller left waiting that long
+// usually speaks up first and GPT-Live replies to them.
+const UNSPOKEN_ANSWER_WAIT_MS = 40_000;
 // Commands for GPT-Live when nobody has spoken for silenceCheckInMs, in order.
 const SILENCE_CHECK_INS = [
   "Nobody has spoken for a few seconds. In the language of the conversation, briefly ask whether the caller is still there.",
@@ -1281,14 +1288,23 @@ export class LiveCallController {
     // request still being answered counts as activity too. Reflected output
     // audio doesn't: it can cover silence.
     if (!this.options.silenceTimeoutMs || !this.silenceArmed || this.finished || this.ending || this.runningDelegations > 0) return;
-    // Silence starts once the agent's audio has played, which can trail its transcript.
-    const playingMs = Math.max(0, this.playbackEndsAt() - performance.now());
+    // Silence starts once the agent's audio has played, which can trail its
+    // transcript, and an answer it hasn't spoken yet holds it.
+    const now = performance.now();
+    const playingMs = Math.max(0, this.playbackEndsAt() - now);
+    const heldMs = Math.max(0, this.unspokenAnswerHeldUntil() - now);
     const checkInMs = this.options.silenceCheckInMs;
     if (checkInMs && this.silenceCheckIns < SILENCE_CHECK_INS.length) {
-      this.silenceTimer = setTimeout(() => this.checkInOnSilence(), playingMs + checkInMs);
+      this.silenceTimer = setTimeout(() => this.checkInOnSilence(), Math.max(playingMs + checkInMs, heldMs));
       return;
     }
-    this.silenceTimer = setTimeout(() => this.options.onTimeout?.("silence_timeout"), playingMs + this.options.silenceTimeoutMs);
+    this.silenceTimer = setTimeout(() => this.options.onTimeout?.("silence_timeout"), Math.max(playingMs + this.options.silenceTimeoutMs, heldMs));
+  }
+
+  /** Until when an answer sent after the agent last spoke holds the silence timer, in performance.now() time. */
+  private unspokenAnswerHeldUntil(): number {
+    const sentAt = this.lastAnswerSentAt;
+    return sentAt !== undefined && sentAt > this.lastSpeechAt ? sentAt + UNSPOKEN_ANSWER_WAIT_MS : Number.NEGATIVE_INFINITY;
   }
 
   // The agent's own speech resets the timer but not the count, so the
