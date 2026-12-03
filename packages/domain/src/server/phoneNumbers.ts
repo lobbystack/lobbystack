@@ -13,7 +13,7 @@ import { isPastNumberStage, LEGACY_PHONE_STAGES, soldNumberKind } from "@lobbyst
 import { normalizeOnboardingStage, NUMBER_CLAIM_STAGES, numberRequired } from "./onboarding";
 import { loadPartnerNumberStanding, newPartnerNumberRefusal, numberCountsForPartnerInTransaction, partnerKeyNumberRefusal, partnerReplacementRefusal, partnerTrialOffered, recordPartnerNumberCostInTransaction, unclaimedPartnerDemoInTransaction } from "./partnerNumbers";
 import { resolveBusinessNumberMarket, type BusinessNumberMarket } from "./phoneNumberMarket";
-import { browserNumberCountry, hostTrialCountryRefusal, isDisposableTrialEmail, isRestrictedNumberRequest, trialCountryMatches, trialNumberCountryForIp, trialSignalsDisagree } from "./trialEligibility";
+import { browserNumberCountry, hostTrialCountryRefusal, isDisposableTrialIdentity, isRestrictedNumberRequest, trialCountryMatches, trialNumberCountryForIp, trialSignalsDisagree } from "./trialEligibility";
 import { postBusinessNotificationInTransaction, resolveBusinessNotificationsInTransaction } from "./businessNotifications";
 import { recordProductEventBestEffort, recordProductEventInTransaction } from "./productEvents";
 import { getPostHogDistinctIdForBusinessSystem, getPostHogDistinctIdForUser } from "@lobbystack/telemetry";
@@ -227,7 +227,7 @@ export type NumberEligibility = { market: BusinessNumberMarket; trial: { verifie
  */
 export async function numberEligibilityInTransaction(tx: DatabaseTransaction, input: { businessId: string; purpose: NumberClaimPurpose; selection?: Partial<NumberSelection> | undefined; ipHash?: string | null | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined; partnerMember?: boolean | undefined; /** The dashboard's sighting (sightDashboardNumberCountry), which a locked search needs. */ countrySighting?: NumberCountrySighting | null | undefined } & ({ userId: string; via: "dashboard" | "api" } | { userId: null; via: "api" })): Promise<NumberEligibility> {
   const { purpose } = input;
-  const business = (await tx.select({ stage: businesses.onboardingStage, timezone: businesses.timezone, deploymentMode: businesses.deploymentMode, replacementUsedAt: businesses.phoneNumberReplacementUsedAt }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1))[0];
+  const business = (await tx.select({ stage: businesses.onboardingStage, timezone: businesses.timezone, deploymentMode: businesses.deploymentMode, replacementUsedAt: businesses.phoneNumberReplacementUsedAt, websiteUrl: businesses.websiteUrl }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1))[0];
   const entitlement = await loadEntitlement(tx, input.businessId);
   if (!business) throw numberClaimError(404, "not_found", "Workspace not found.");
   if (input.via === "dashboard") assertNumberCountryAllowed(input.ipCountry, input.browserTimezone);
@@ -299,11 +299,11 @@ export async function numberEligibilityInTransaction(tx: DatabaseTransaction, in
     // a demo nobody claimed would spend the partner's one trial and expire.
     if (!entitlement.live || await unclaimedPartnerDemoInTransaction(tx, input.businessId)) throw refused("partner_numbers_unavailable");
     if (sightingsRefuseTrial) throw refused("trial_not_available");
-    // A trial belongs to a person with a verified, non-disposable email.
+    // A trial belongs to a person with a verified, non-disposable email, for a business whose website isn't a disposable inbox service.
     if (input.userId === null) throw refused("phone_verification_required");
     const trialEmail = await trialEmailInTransaction(tx, input.userId);
     if (!trialEmail?.emailVerified) throw refused("email_verification_required");
-    if (isDisposableTrialEmail(trialEmail.email)) throw refused("trial_not_available");
+    if (isDisposableTrialIdentity({ email: trialEmail.email, websiteUrl: business.websiteUrl })) throw refused("trial_not_available");
     if (!verified) throw refused("phone_verification_required");
     if (!trialCountryList.includes(verified.countryCode)) throw refused("partner_number_limit_reached");
     // The business's own team gets its trial number where it is, which has to be a trial country.
@@ -326,7 +326,7 @@ export async function numberEligibilityInTransaction(tx: DatabaseTransaction, in
     if (sightingsRefuseTrial) throw refused("trial_not_available");
     const trialEmail = await trialEmailInTransaction(tx, input.userId);
     if (!trialEmail?.emailVerified) throw refused("email_verification_required");
-    if (isDisposableTrialEmail(trialEmail.email)) throw refused("trial_not_available");
+    if (isDisposableTrialIdentity({ email: trialEmail.email, websiteUrl: business.websiteUrl })) throw refused("trial_not_available");
     const used = await tx.select({ id: numberTrials.id }).from(numberTrials).where(and(eq(numberTrials.businessId, input.businessId), ne(numberTrials.status, "failed"))).limit(1);
     if (used.length) throw refused("trial_already_used");
     // A verified mobile is proof enough, and the number follows its country.

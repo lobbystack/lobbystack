@@ -126,6 +126,15 @@ describe("searchBusinessNumberInventory", () => {
       expect(payload.selection).toMatchObject({ trial: true, verifiedPhone: "+14165550123" });
     });
 
+    it("refuses a trial for a business whose website is a disposable inbox service", async () => {
+      entitled(planEntitlement("free_cloud"));
+      const selects = [[{ stage: "phone_number", timezone: "America/Toronto", deploymentMode: "cloud", replacementUsedAt: null, websiteUrl: "https://tempomailusa.com/" }], [{ phone: "+14165550123" }], [{ countryCode: "CA" }], [{ email: "owner@example.invalid", emailVerified: true }], []];
+      mocks.withBusinessTransaction.mockImplementation(async (_db: unknown, _scope: unknown, callback: (tx: unknown) => unknown) => await callback({ select: () => chain(selects.shift() ?? []) }));
+      const listAvailablePhoneNumbers = vi.fn(async () => []);
+      await expect(searchBusinessNumberInventory(context, scope, { listAvailablePhoneNumbers })).rejects.toMatchObject({ status: 409, code: "trial_not_available" });
+      expect(listAvailablePhoneNumbers).not.toHaveBeenCalled();
+    });
+
     it("offers the plans when no verified phone and no trusted network can identify the claimer", async () => {
       entitled(planEntitlement("free_cloud"));
       const selects = [[{ stage: "phone_number", timezone: "America/Toronto", deploymentMode: "cloud", replacementUsedAt: null }], [{ phone: null }], [{ email: "owner@example.invalid", emailVerified: true }]];

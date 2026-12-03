@@ -172,8 +172,11 @@ Outbox health is reported durably from the worker. A tenant-scoped `outbox.backl
 
 `ops.outbox.flush_failed` remains a registered but undelivered contract. The dispatcher runs as `lobbystack_dispatcher`, which has no write grant on `product_events`, and a global poll failure has no tenant to scope an RLS-safe row to. Until a worker-role consumer exists, dispatcher failures are tracked by OpenTelemetry counters (`lobbystack.outbox.dispatch_failures`, `lobbystack.outbox.dead_lettered`, `lobbystack.outbox.poll_failures`).
 
+`ops.trial_number_early_text` fires when a free trial number gets a text within 30 minutes of its claim. A text that early points to a number claimed to receive another service's verification code. It carries `minutesSinceClaim`, to one decimal, and `senderKind`: `short_code`, `alphanumeric` or `phone_number`. It never carries the text or a phone number, and recording it leaves the trial and the number as they were. See [Respond to critical alerts](../operations/alerts.md#trialnumberearlytext).
+
 - `ops.outbox.backlog_sample`
 - `ops.outbox.flush_failed`
+- `ops.trial_number_early_text`
 
 ## Shared defaults
 

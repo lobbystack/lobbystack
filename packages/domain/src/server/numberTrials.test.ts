@@ -112,6 +112,7 @@ type Setup = {
   /** The browser's time zone. By default, one in the request's country, or Toronto. */
   browserTimezone?: string | null;
   partnerMember?: boolean;
+  websiteUrl?: string | null;
 };
 
 // A time zone in each country these tests browse from.
@@ -121,12 +122,12 @@ const zoneFor = (country: string | null) => ZONES[country?.toUpperCase() ?? ""] 
 const ownerEmail = { email: "owner@example.invalid", emailVerified: true };
 
 /** The trial outlook for a business, with the reads it makes in the order it makes them. */
-function outlook({ deploymentMode = "cloud", timezone = "America/Toronto", partnerId = null, live = false, number = [], phone = [{ phone: null }], attempt = [], email = ownerEmail, used = false, ipLimited = false, deviceLimited = false, deviceHash = "device-hash", ipHash = "network-hash", ipCountry = "CA", browserTimezone = zoneFor(ipCountry), partnerMember }: Setup = {}) {
+function outlook({ deploymentMode = "cloud", timezone = "America/Toronto", partnerId = null, live = false, number = [], phone = [{ phone: null }], attempt = [], email = ownerEmail, used = false, ipLimited = false, deviceLimited = false, deviceHash = "device-hash", ipHash = "network-hash", ipCountry = "CA", browserTimezone = zoneFor(ipCountry), partnerMember, websiteUrl = null }: Setup = {}) {
   mocks.loadEntitlement.mockResolvedValue({ live });
   // verifiedPhone reads the phone's attempts only when the account has one.
   const hasPhone = Boolean((phone[0] as { phone?: string | null } | undefined)?.phone);
   // The outlook reads these in order: business, number, email, phone, attempts.
-  const rows = [[{ deploymentMode, timezone, partnerId }], number, email === null ? [] : [email], phone, ...(hasPhone ? [attempt] : [])];
+  const rows = [[{ deploymentMode, timezone, partnerId, websiteUrl }], number, email === null ? [] : [email], phone, ...(hasPhone ? [attempt] : [])];
   let trialReads = 0;
   const tx = {
     select: () => chain(rows.shift() ?? []),
@@ -251,6 +252,12 @@ describe("the number step's trial outlook", () => {
   it("sends a disposable email domain to the plans", async () => {
     const { result } = await outlook({ email: { email: "sam@mailinator.com", emailVerified: true } });
     expect(result).toEqual({ verificationNeeded: false, refusal: "trial_not_available" });
+  });
+
+  it("sends a business whose website is a disposable inbox service to the plans", async () => {
+    const { result } = await outlook({ websiteUrl: "https://tempomailusa.com/" });
+    expect(result).toEqual({ verificationNeeded: false, refusal: "trial_not_available" });
+    expect((await outlook({ websiteUrl: "https://acmedental.ca/" })).result).toEqual({ verificationNeeded: false, refusal: null });
   });
 
   it("skips the phone on a live plan, which includes a number", async () => {
