@@ -62,7 +62,7 @@ export function SchedulerSections() {
         intro="When a caller gets voicemail, the next business they try can book them before you call back. LobbyStack answers, offers open times from your Google Calendar, Cal.com or Calendly, books the one the caller picks and texts a confirmation."
         primary={signupLink("Try for free", signup, "scheduler_hero")}
         secondary={{ label: "View pricing", href: "/pricing/" }}
-        footnote="Free plan with 30 voice minutes. No credit card required."
+        footnote="Free plan with 30 voice minutes a month. No credit card required."
         art={<SceneArt scene={{ product: "booking" }} locale={locale} fit="hero" />}
       />
 
@@ -204,7 +204,7 @@ export function SchedulerSections() {
 
       <SolutionClosing
         title="Book your next caller while they're still on the line"
-        body="Add your services, connect Google Calendar, Cal.com or Calendly and call your number to book a test appointment. The free plan includes 30 voice minutes."
+        body="Add your services, connect Google Calendar, Cal.com or Calendly and call your number to book a test appointment. The free plan includes 30 voice minutes a month."
         primary={signupLink("Try for free", signup, "scheduler_closing")}
         secondary={{ label: "View pricing", href: "/pricing/" }}
         footnote="No credit card required. Cancel anytime."

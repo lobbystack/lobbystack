@@ -119,7 +119,7 @@ export const companyPages: SeoLandingPage[] = [
       { label: "GitHub", href: "https://github.com/lobbystack/lobbystack" },
     ],
     ctaHeading: "Try LobbyStack on your own calls",
-    ctaBody: "Start on the free plan with 30 voice minutes and no card, or read the code on GitHub first.",
+    ctaBody: "Start on the free plan with 30 voice minutes a month and no card, or read the code on GitHub first.",
     ctaSecondaryLabel: "Read the code on GitHub",
     ctaSecondaryHref: "https://github.com/lobbystack/lobbystack",
   },
@@ -143,7 +143,7 @@ export const solutionPages: SeoLandingPage[] = [
     proofPoints: [
       "Answers on your current number after you close",
       "Transfers emergencies to your on-call phone",
-      "Free plan with 30 minutes, then $30 a month for 150",
+      "Free plan with 30 minutes a month, then $30 a month for 150",
     ],
     sections: [
       {
@@ -174,7 +174,7 @@ export const solutionPages: SeoLandingPage[] = [
         title: "What an after-hours answering service costs",
         body: "Live answering services usually bill by the minute or by the call, and some add holiday fees. LobbyStack charges a monthly plan with minutes included, and a minute at 3 a.m. on a holiday costs the same as any other. Say you get 40 after-hours calls a month at about 3 minutes each. That's 120 minutes, which fits in Starter for $30.",
         points: [
-          "Free: 30 voice minutes and a US or Canadian number for 14 days, without a card",
+          "Free: 30 voice minutes a month and a US or Canadian number for 14 days, without a card",
           "Starter: $30 a month for 150 minutes, then $0.20 a minute",
           "Pro: $100 a month for 500 minutes, then $0.18 a minute",
         ],
@@ -200,7 +200,7 @@ export const solutionPages: SeoLandingPage[] = [
     ],
     ctaHeading: "Let LobbyStack take tonight's calls",
     ctaBody:
-      "Write your emergency rules, forward your number when you close and call it yourself. The free plan includes 30 minutes.",
+      "Write your emergency rules, forward your number when you close and call it yourself. The free plan includes 30 minutes a month.",
     ctaPrimaryLabel: "Try for free",
     ctaSecondaryLabel: "View pricing",
   },
@@ -260,7 +260,7 @@ export const solutionPages: SeoLandingPage[] = [
         title: "What a dental AI receptionist costs",
         body: "No plan has a setup fee, and prices are in US dollars. LobbyStack counts usage by the second, and calls under 10 seconds or ended as spam don't count. Annual billing costs 20% less, which brings Starter to $24 a month and Pro to $80. Dental-specific receptionists that publish prices ran from $299 to $1,199 a month when we checked their websites on October 27, 2026.",
         points: [
-          "Free: 30 voice minutes and a US or Canadian number for 14 days, without a card",
+          "Free: 30 voice minutes a month and a US or Canadian number for 14 days, without a card",
           "Starter: $30 a month for 150 minutes and one number, then $0.20 a minute",
           "Pro: $100 a month for 500 minutes, then $0.18 a minute",
         ],
@@ -302,7 +302,7 @@ export const solutionPages: SeoLandingPage[] = [
     ],
     ctaHeading: "Book the patients who call during lunch",
     ctaBody:
-      "Add your accepted plans, hours and emergency rules, then call your number to test it. The free plan includes 30 minutes.",
+      "Add your accepted plans, hours and emergency rules, then call your number to test it. The free plan includes 30 minutes a month.",
     ctaPrimaryLabel: "Try for free",
     ctaSecondaryLabel: "View pricing",
   },
@@ -372,7 +372,7 @@ export const solutionPages: SeoLandingPage[] = [
     ],
     ctaHeading: "Keep booking while you're with a client",
     ctaBody:
-      "Start free with 30 voice minutes. Add your services, stylists and hours, then book yourself a test appointment from your browser.",
+      "Start free with 30 voice minutes a month. Add your services, stylists and hours, then book yourself a test appointment from your browser.",
     ctaPrimaryLabel: "Try for free",
     ctaSecondaryLabel: "View pricing",
   },
@@ -1034,7 +1034,7 @@ export const solutionPages: SeoLandingPage[] = [
         title: "Or let LobbyStack host it",
         body: "LobbyStack Cloud runs the same open-source code for you, with voice minutes in each plan. Start on the free plan and test the receptionist in your browser before you forward a number.",
         points: [
-          "Free plan with 30 voice minutes and a 14-day trial number",
+          "Free plan with 30 voice minutes a month and a 14-day trial number",
           "Hosting, updates and backups handled for you",
           "Starter at $30 a month with 150 minutes",
         ],
@@ -1150,7 +1150,7 @@ export const solutionPages: SeoLandingPage[] = [
       {
         question: "How much does it cost?",
         answer:
-          "LobbyStack bills in US dollars. The free plan includes 30 voice minutes. Starter costs US$30 a month for 150 minutes and Pro US$100 a month for 500, then US$0.20 and US$0.18 per extra minute. No plan has a setup fee, and calls under 10 seconds or ended as spam don't count.",
+          "LobbyStack bills in US dollars. The free plan includes 30 voice minutes a month. Starter costs US$30 a month for 150 minutes and Pro US$100 a month for 500, then US$0.20 and US$0.18 per extra minute. No plan has a setup fee, and calls under 10 seconds or ended as spam don't count.",
       },
     ],
     faqHeading: "Questions about AI receptionists in Quebec",
@@ -1163,7 +1163,7 @@ export const solutionPages: SeoLandingPage[] = [
     ],
     ctaHeading: "Hear it answer in French before your customers do",
     ctaBody:
-      "Start free with 30 voice minutes. Add your services and hours in French, call it from your browser, then forward your line.",
+      "Start free with 30 voice minutes a month. Add your services and hours in French, call it from your browser, then forward your line.",
     ctaPrimaryLabel: "Try for free",
     ctaSecondaryLabel: "View pricing",
   },
@@ -1248,7 +1248,7 @@ export const solutionPages: SeoLandingPage[] = [
       {
         question: "How much does it cost?",
         answer:
-          "The free plan includes 30 voice minutes and a US or Canadian number for 14 days. Starter costs US$30 a month for 150 minutes and Pro US$100 a month for 500, then US$0.20 and US$0.18 per extra minute. Calls under 10 seconds or ended as spam don't count.",
+          "The free plan includes 30 voice minutes a month and a US or Canadian number for 14 days. Starter costs US$30 a month for 150 minutes and Pro US$100 a month for 500, then US$0.20 and US$0.18 per extra minute. Calls under 10 seconds or ended as spam don't count.",
       },
     ],
     faqHeading: "Questions about AI receptionists for renovation contractors",
@@ -1264,7 +1264,7 @@ export const solutionPages: SeoLandingPage[] = [
     ],
     ctaHeading: "Book your next estimate without leaving this job",
     ctaBody:
-      "Add your services, service area and emergency rule, then call your number to test it. The free plan includes 30 voice minutes.",
+      "Add your services, service area and emergency rule, then call your number to test it. The free plan includes 30 voice minutes a month.",
     ctaPrimaryLabel: "Try for free",
     ctaSecondaryLabel: "View pricing",
   },

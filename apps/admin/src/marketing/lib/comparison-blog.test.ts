@@ -47,6 +47,7 @@ const comparisonSlugs = [
   "dental-answering-service",
   "bilingual-answering-service",
   "n8n-ai-receptionist",
+  "real-estate-answering-service",
 ] as const
 
 const rootPath = (path: string) =>

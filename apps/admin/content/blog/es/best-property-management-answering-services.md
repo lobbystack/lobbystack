@@ -293,3 +293,5 @@ Fuentes:
 - **Visitas en Google Calendar, Cal.com o Calendly, clasificación de emergencias fuera de horario hacia un número de guardia por $30 a $100 al mes, e inquilinos que hablan muchos idiomas:** LobbyStack.
 
 ¿Quiere escuchar cómo LobbyStack distingue una fuga a las 2 a. m. de una llave que gotea antes de pagar? [Cree una cuenta gratis](https://app.lobbystack.com/es/signup), escriba su lista de emergencias y pruébelo con 30 minutos de voz y un número gratis durante 14 días, sin tarjeta. Para conservar el número, los planes de pago empiezan en $30 al mes, sin tarifa de configuración. Vea cómo funcionan la clasificación y las visitas en la [página para administración de propiedades](/es/solutions/property-management-answering-service/).
+
+Si su equipo también vende propiedades, nuestra guía de [atención telefónica para inmobiliarias](/es/blog/real-estate-answering-service/) compara las opciones para llamadas de compradores y vendedores.

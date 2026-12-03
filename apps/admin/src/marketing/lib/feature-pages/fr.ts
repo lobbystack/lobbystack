@@ -459,7 +459,7 @@ export const featurePagesFr: FeaturePagesCopy = {
       {
         question: "Aura-t-il une voix robotique ?",
         answer:
-          "Appelez-le et jugez. Le forfait Free inclut 30 minutes vocales, et vous pouvez lancer un appel test depuis votre navigateur.",
+          "Appelez-le et jugez. Le forfait Free inclut 30 minutes vocales par mois, et vous pouvez lancer un appel test depuis votre navigateur.",
       },
       {
         question: "Puis-je changer de voix plus tard ?",

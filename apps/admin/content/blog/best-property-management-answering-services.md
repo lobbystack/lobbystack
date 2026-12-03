@@ -293,3 +293,5 @@ Sources:
 - **Showings in Google Calendar, Cal.com or Calendly, after-hours triage to one on-call number for $30 to $100 a month, and tenants who speak many languages:** LobbyStack.
 
 Want to hear LobbyStack tell a 2 a.m. leak from a dripping faucet before you pay? [Create a free account](https://app.lobbystack.com/en/signup), write your emergency list, and test it with 30 voice minutes and a free number for 14 days, no card needed. To keep the number, paid plans start at $30 a month with no setup fee. See how triage and showings work on the [property management answering page](/solutions/property-management-answering-service/).
+
+If your team also lists and sells homes, our guide to [real estate answering services](/blog/real-estate-answering-service/) compares the options for buyer and seller calls.

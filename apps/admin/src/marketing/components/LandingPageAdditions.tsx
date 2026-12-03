@@ -102,7 +102,7 @@ export const homeSectionsCopy = {
     },
     pricing: {
       heading: "Start free. Upgrade when calls grow.",
-      body: "Try LobbyStack free for 14 days, then pick Starter or Pro for a dedicated number and more minutes.",
+      body: "Try LobbyStack free, then pick Starter or Pro for a dedicated number and more minutes.",
       badge: "Most popular",
       viewDetails: "View pricing details",
       note: "No credit card required to start.",
@@ -111,7 +111,7 @@ export const homeSectionsCopy = {
           name: "Free",
           price: "$0",
           description:
-            "30 voice minutes and a US or Canadian number free for 14 days.",
+            "30 voice minutes a month and a US or Canadian number free for 14 days.",
         },
         {
           name: "Starter",
@@ -239,7 +239,7 @@ export const homeSectionsCopy = {
     pricing: {
       heading:
         "Commencez gratuitement. Passez au forfait supérieur quand les appels augmentent.",
-      body: "Essayez LobbyStack gratuitement pendant 14 jours, puis choisissez Starter ou Pro pour un numéro dédié et plus de minutes.",
+      body: "Essayez LobbyStack gratuitement, puis choisissez Starter ou Pro pour un numéro dédié et plus de minutes.",
       badge: "Le plus populaire",
       viewDetails: "Voir le détail des tarifs",
       note: "Aucune carte bancaire requise pour commencer.",
@@ -248,7 +248,7 @@ export const homeSectionsCopy = {
           name: "Free",
           price: "$0",
           description:
-            "30 minutes vocales et un numéro américain ou canadien gratuit pendant 14 jours.",
+            "30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours.",
         },
         {
           name: "Starter",
@@ -375,7 +375,7 @@ export const homeSectionsCopy = {
     },
     pricing: {
       heading: "Empiece gratis. Mejore su plan cuando crezcan las llamadas.",
-      body: "Pruebe LobbyStack gratis durante 14 días y luego elija Starter o Pro para tener un número dedicado y más minutos.",
+      body: "Pruebe LobbyStack gratis y luego elija Starter o Pro para tener un número dedicado y más minutos.",
       badge: "Más popular",
       viewDetails: "Ver detalles de precios",
       note: "No necesita tarjeta de crédito para empezar.",
@@ -384,7 +384,7 @@ export const homeSectionsCopy = {
           name: "Free",
           price: "$0",
           description:
-            "30 minutos de voz y un número de EE. UU. o Canadá gratis durante 14 días.",
+            "30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días.",
         },
         {
           name: "Starter",
@@ -511,7 +511,7 @@ export const homeSectionsCopy = {
     },
     pricing: {
       heading: "Počnite besplatno. Pređite na veći paket kada pozivi porastu.",
-      body: "Isprobajte LobbyStack besplatno 14 dana, pa izaberite Starter ili Pro za namenski broj i više minuta.",
+      body: "Isprobajte LobbyStack besplatno, pa izaberite Starter ili Pro za namenski broj i više minuta.",
       badge: "Najpopularniji",
       viewDetails: "Detalji o cenama",
       note: "Za početak nije potrebna kreditna kartica.",
@@ -520,7 +520,7 @@ export const homeSectionsCopy = {
           name: "Free",
           price: "$0",
           description:
-            "30 minuta razgovora i broj iz SAD ili Kanade besplatno 14 dana.",
+            "30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana.",
         },
         {
           name: "Starter",
