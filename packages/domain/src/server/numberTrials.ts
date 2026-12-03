@@ -608,8 +608,11 @@ export async function trialDeviceUsedInTransaction(tx: DatabaseTransaction, inpu
 
 /**
  * The worker's hourly sweep of the trial marks that outlive deleted
- * workspaces and accounts: network and device hashes go after 31 days, and a
- * mark 12 months after its trial started. Returns how many marks it deleted.
+ * workspaces and accounts: network and device hashes go after 31 days, and
+ * the email hash after 12 months. A mark with a phone hash goes 36 months
+ * after its trial started, and one without a phone after 12 months. A
+ * device's country sightings go after 12 months. Returns how many marks it
+ * deleted.
  */
 export async function pruneNumberTrialMarks(context: DomainContext, input: { now?: Date } = {}): Promise<{ deleted: number }> {
   return await withBusinessTransaction(context.db, { actorType: "worker" }, async (tx) => {

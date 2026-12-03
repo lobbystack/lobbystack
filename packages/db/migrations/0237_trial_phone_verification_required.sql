@@ -76,9 +76,14 @@ END $$;
 REVOKE ALL ON FUNCTION app.number_trial_phone_used(uuid, uuid, text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.number_trial_phone_used(uuid, uuid, text) TO lobbystack_app;
 
--- A verified phone backs one trial, ever, so a mark with a phone hash stays
--- past 12 months. Network and device hashes still go after 31 days, and a
--- mark without a phone, from before every trial needed one, after 12 months.
+-- A verified phone backs one trial for 36 months after it started, so a mark
+-- with a phone hash stays that long. The per-phone rule needs only the phone
+-- hash, so a mark's email hash goes after 12 months, which means the column
+-- can now be empty. Network and device hashes still go after 31 days, a mark
+-- without a phone, from before every trial needed one, after 12 months, and a
+-- device's country sightings after 12 months, as migration 0236 added.
+ALTER TABLE public.number_trial_marks ALTER COLUMN user_hash DROP NOT NULL;
+
 CREATE OR REPLACE FUNCTION app.prune_number_trial_marks(p_now timestamptz)
 RETURNS integer LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public, pg_catalog AS $$
 DECLARE deleted integer;
@@ -86,8 +91,12 @@ BEGIN
   -- Inside SECURITY DEFINER current_user is the owner, so read the caller's setting.
   IF COALESCE(NULLIF(current_setting('app.actor_type', true), ''), 'none') <> 'worker' THEN RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501'; END IF;
   UPDATE public.number_trial_marks SET ip_hash = NULL, device_hash = NULL WHERE created_at < p_now - interval '31 days' AND (ip_hash IS NOT NULL OR device_hash IS NOT NULL);
-  DELETE FROM public.number_trial_marks WHERE created_at < p_now - interval '12 months' AND phone_hash IS NULL;
+  UPDATE public.number_trial_marks SET user_hash = NULL WHERE created_at < p_now - interval '12 months' AND user_hash IS NOT NULL;
+  DELETE FROM public.number_trial_marks
+    WHERE (phone_hash IS NULL AND created_at < p_now - interval '12 months')
+      OR created_at < p_now - interval '36 months';
   GET DIAGNOSTICS deleted = ROW_COUNT;
+  DELETE FROM public.number_country_sightings WHERE device_hash IS NOT NULL AND first_seen_at < p_now - interval '12 months';
   RETURN deleted;
 END $$;
 REVOKE ALL ON FUNCTION app.prune_number_trial_marks(timestamptz) FROM PUBLIC;

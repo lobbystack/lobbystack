@@ -390,7 +390,7 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
       return await as(tx, "lobbystack_app", db => reserveOnboardingNumberClaim({ db }, { ...owner, ...signals, ipCountry: "CA", claimToken: offered.numbers[0]!.claimToken, claimTokenSecret, idempotencyKey: randomUUID() }));
     }
     const claimRefusal = async (claim: Promise<unknown>) => await claim.then(() => null, (error: { code?: string }) => error.code);
-    const marks = async (tx: DatabaseTransaction) => (await tx.execute<{ trial_id: string | null; user_hash: string; phone_hash: string | null; ip_hash: string | null; device_hash: string | null; failed: boolean; created_at: Date }>(sql`select trial_id, user_hash, phone_hash, ip_hash, device_hash, failed, created_at from public.number_trial_marks order by created_at`)).rows;
+    const marks = async (tx: DatabaseTransaction) => (await tx.execute<{ trial_id: string | null; user_hash: string | null; phone_hash: string | null; ip_hash: string | null; device_hash: string | null; failed: boolean; created_at: Date }>(sql`select trial_id, user_hash, phone_hash, ip_hash, device_hash, failed, created_at from public.number_trial_marks order by created_at`)).rows;
 
     it("keeps every once-per rule after the workspace that claimed the trial is deleted", async () => {
       await rollbackTest(async (tx) => {
@@ -477,22 +477,35 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
       });
     });
 
-    it("clears a mark's network and device after 31 days, keeps a phone's mark for good, and drops one without a phone after 12 months", async () => {
+    it("clears a mark's network and device after 31 days and its email after 12 months, keeps a phone's mark 36 months, and drops old device sightings", async () => {
       await rollbackTest(async (tx) => {
         const owner = await ownerWithEmail(tx, `${randomUUID()}@example.invalid`, "Pruned clinic");
         await verifyPhone(tx, owner, "+14165550181");
         expect(await claimTrial(tx, owner, { deviceHash: "device-pruned" })).toBeTruthy();
         // A mark from before every trial needed a mobile.
         await tx.execute(sql`insert into public.number_trial_marks(user_hash, phone_hash, ip_hash, device_hash) values ('old-user-hash', null, 'network-old', null)`);
+        // A device's country sightings: the trial's device, and one seen 13 months ago.
+        await tx.execute(sql`insert into public.number_country_sightings(device_hash, country, first_seen_at) values ('device-sighted-long-ago', 'CA', now() - interval '13 months')`);
+        const deviceSightings = async () => (await tx.execute<{ device_hash: string }>(sql`select device_hash from public.number_country_sightings where device_hash in ('device-sighted-long-ago', ${"device-pruned"}) order by device_hash`)).rows.map((row) => row.device_hash);
         const now = new Date();
         const day = 86_400_000;
         await as(tx, "lobbystack_worker", db => pruneNumberTrialMarks({ db }, { now: new Date(now.getTime() + 30 * day) }));
         expect(await marks(tx)).toMatchObject([{ device_hash: "device-pruned" }, { ip_hash: "network-old" }]);
+        // The sweep deletes a device sighting older than 12 months, and keeps a newer one.
+        expect(await deviceSightings()).toEqual(["device-pruned"]);
         await as(tx, "lobbystack_worker", db => pruneNumberTrialMarks({ db }, { now: new Date(now.getTime() + 32 * day) }));
         expect(await marks(tx)).toMatchObject([{ ip_hash: null, device_hash: null }, { ip_hash: null, device_hash: null }]);
+        // After 12 months the mark without a phone goes, and the phone's mark keeps only its phone hash.
         expect(await as(tx, "lobbystack_worker", db => pruneNumberTrialMarks({ db }, { now: new Date(now.getTime() + 367 * day) }))).toEqual({ deleted: 1 });
-        expect(await marks(tx)).toMatchObject([{ phone_hash: expect.any(String) }]);
-        expect(await as(tx, "lobbystack_worker", db => pruneNumberTrialMarks({ db }, { now: new Date(now.getTime() + 5 * 365 * day) }))).toEqual({ deleted: 0 });
+        expect(await marks(tx)).toMatchObject([{ phone_hash: expect.any(String), user_hash: null }]);
+        expect(await deviceSightings()).toEqual([]);
+        // The phone still backs its one trial for that time.
+        const samePhone = await ownerWithEmail(tx, `${randomUUID()}@example.invalid`, "Same phone later");
+        await expect(as(tx, "lobbystack_app", db => startOnboardingPhoneVerification({ db }, { ...samePhone, phoneE164: "+14165550181", countryCode: "CA" }, verify))).rejects.toMatchObject({ status: 409, code: "trial_already_used" });
+        expect(await as(tx, "lobbystack_worker", db => pruneNumberTrialMarks({ db }, { now: new Date(now.getTime() + 35 * 30 * day) }))).toEqual({ deleted: 0 });
+        // 36 months after the trial started, the mark goes.
+        expect(await as(tx, "lobbystack_worker", db => pruneNumberTrialMarks({ db }, { now: new Date(now.getTime() + 37 * 31 * day) }))).toEqual({ deleted: 1 });
+        expect(await marks(tx)).toEqual([]);
         // Only the worker prunes, and no runtime role reads the marks.
         await expect(as(tx, "lobbystack_app", db => pruneNumberTrialMarks({ db }))).rejects.toThrow();
         await expect(as(tx, "lobbystack_app", async (db) => await db.execute(sql`select count(*) from public.number_trial_marks`))).rejects.toThrow();
