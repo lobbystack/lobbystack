@@ -257,7 +257,7 @@ describe("Continue with Google", () => {
     expect(screen.getByText("errors.googleFailed")).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: "google.continue" }));
     const back = `/en/${mode}?returnTo=%2Fagent&source=calculator&plan=pro`;
-    await waitFor(() => expect(fetch).toHaveBeenCalledExactlyOnceWith("/api/auth/sign-in/social", expect.objectContaining({ method: "POST", body: JSON.stringify({ provider: "google", callbackURL: `${back}&google=login`, newUserCallbackURL: `${back}&google=signup`, errorCallbackURL: back, additionalData: { preferredLocale: "en" } }) })));
+    await waitFor(() => expect(fetch).toHaveBeenCalledExactlyOnceWith("/api/auth/sign-in/social", expect.objectContaining({ method: "POST", body: JSON.stringify({ provider: "google", callbackURL: `${back}&google=login`, newUserCallbackURL: `${back}&google=signup`, errorCallbackURL: `${back}&google=error`, additionalData: { preferredLocale: "en" } }) })));
     expect(screen.queryByText("errors.googleFailed")).toBeNull();
     expect(analytics.record).not.toHaveBeenCalled();
   });
@@ -305,6 +305,42 @@ describe("Continue with Google", () => {
     await userEvent.click(screen.getByRole("button", { name: "google.continue" }));
     await waitFor(() => expect(fetch).toHaveBeenCalledExactlyOnceWith("/api/auth/sign-in/social", expect.anything()));
     expect(screen.queryByText("errors.googleExpired")).toBeNull();
+  });
+  it("reads any error Google sends back to its page as a Google error", () => {
+    window.history.replaceState(null, "", "/fr/signup?returnTo=%2Fagent&google=error&error=temporarily_unavailable");
+    render(<AuthCard google mode="signup" />);
+    expect(screen.getByText("errors.googleFailed")).toBeTruthy();
+    expect(screen.queryByText("errors.signInFailed")).toBeNull();
+  });
+  it.each([
+    "/en/login?error=invalid_client&error_description=client+not+found",
+    "/en/login?error=invalid_redirect&error_description=invalid+redirect+uri",
+    "/en/login?error=unsupported_response_type",
+    "/en/login?error=internal_server_error",
+  ])("shows an error that didn't come from Google (%s) with the form, not as a Google error", async url => {
+    window.history.replaceState(null, "", url);
+    render(<AuthCard google mode="login" />);
+    expect(screen.getByText("errors.signInFailed")).toBeTruthy();
+    expect(screen.queryByText("errors.googleFailed")).toBeNull();
+    expect(screen.queryByText("errors.googleExpired")).toBeNull();
+    await userEvent.type(screen.getByLabelText("login.email"), "owner@example.invalid");
+    await userEvent.type(screen.getByLabelText("login.password"), "password1!");
+    await userEvent.click(screen.getByRole("button", { name: "login.submit" }));
+    expect(await screen.findByText("errors.incorrectCredentials")).toBeTruthy();
+    expect(screen.queryByText("errors.signInFailed")).toBeNull();
+  });
+  it("shows an error that didn't come from Google on a page that doesn't offer Google", () => {
+    window.history.replaceState(null, "", "/en/login?error=invalid_client");
+    render(<AuthCard mode="login" />);
+    expect(screen.getByText("errors.signInFailed")).toBeTruthy();
+  });
+  it("clears an error that didn't come from Google once Google sign-in starts", async () => {
+    window.history.replaceState(null, "", "/en/login?error=invalid_client");
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({ url: "https://accounts.google.com/o/oauth2/v2/auth?state=fixture", redirect: true }));
+    render(<AuthCard google mode="login" />);
+    await userEvent.click(screen.getByRole("button", { name: "google.continue" }));
+    await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+    expect(screen.queryByText("errors.signInFailed")).toBeNull();
   });
   it("shows an error and re-enables the button when Google sign-in cannot start", async () => {
     vi.mocked(fetch).mockResolvedValueOnce(Response.json({ code: "PROVIDER_NOT_FOUND" }, { status: 404 }));
