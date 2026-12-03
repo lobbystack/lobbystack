@@ -38,7 +38,7 @@ const onCallFaq = (who: string) => ({
 })
 
 const planPrices =
-  "Le forfait gratuit inclut 30 minutes vocales. Starter coûte 30 $ par mois pour 150 minutes et Pro 100 $ par mois pour 500, puis 0,20 $ et 0,18 $ la minute supplémentaire."
+  "Le forfait gratuit inclut 30 minutes vocales par mois. Starter coûte 30 $ par mois pour 150 minutes et Pro 100 $ par mois pour 500, puis 0,20 $ et 0,18 $ la minute supplémentaire."
 
 const priceFaq = (question: string) => ({
   question,
@@ -117,7 +117,7 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
     ],
     ctaHeading: "Essayez LobbyStack avec vos propres appels",
     ctaBody:
-      "Commencez avec le forfait gratuit et ses 30 minutes vocales, sans carte, ou lisez d’abord le code sur GitHub.",
+      "Commencez avec le forfait gratuit et ses 30 minutes vocales par mois, sans carte, ou lisez d’abord le code sur GitHub.",
     ctaSecondaryLabel: "Lire le code sur GitHub",
     ctaSecondaryHref: "https://github.com/lobbystack/lobbystack",
   }),
@@ -137,7 +137,7 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
       proofPoints: [
         "Répond sur votre numéro actuel après la fermeture",
         "Transfère les urgences à votre téléphone de garde",
-        "Forfait gratuit avec 30 minutes, puis 30 $ par mois pour 150",
+        "Forfait gratuit avec 30 minutes par mois, puis 30 $ par mois pour 150",
       ],
       sections: [
         {
@@ -169,7 +169,7 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
           title: "Ce que coûte un service de réponse téléphonique hors heures",
           body: "Les services de réponse assurés par des personnes facturent souvent à la minute ou à l’appel, et certains ajoutent des frais pour les jours fériés. LobbyStack facture un forfait mensuel avec des minutes incluses, et une minute à 3 h du matin un jour férié coûte le même prix que n’importe quelle autre. Disons que vous recevez 40 appels hors heures par mois, d’environ 3 minutes chacun. Cela fait 120 minutes, ce qui entre dans Starter à 30 $.",
           points: [
-            "Gratuit : 30 minutes vocales et un numéro américain ou canadien pendant 14 jours, sans carte",
+            "Gratuit : 30 minutes vocales par mois et un numéro américain ou canadien pendant 14 jours, sans carte",
             "Starter : 30 $ par mois pour 150 minutes, puis 0,20 $ la minute",
             "Pro : 100 $ par mois pour 500 minutes, puis 0,18 $ la minute",
           ],
@@ -217,7 +217,7 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
           question:
             "Combien coûte un service de réponse téléphonique hors heures ?",
           answer:
-            "Le forfait gratuit de LobbyStack inclut 30 minutes vocales. Starter coûte 30 $ par mois pour 150 minutes, puis 0,20 $ la minute, et Pro coûte 100 $ par mois pour 500 minutes, puis 0,18 $ la minute. Les minutes de nuit et des jours fériés coûtent le même prix que les autres, et les appels indésirables et les appels de moins de 10 secondes ne comptent pas.",
+            "Le forfait gratuit de LobbyStack inclut 30 minutes vocales par mois. Starter coûte 30 $ par mois pour 150 minutes, puis 0,20 $ la minute, et Pro coûte 100 $ par mois pour 500 minutes, puis 0,18 $ la minute. Les minutes de nuit et des jours fériés coûtent le même prix que les autres, et les appels indésirables et les appels de moins de 10 secondes ne comptent pas.",
         },
         {
           question: "En quoi est-ce différent de la messagerie vocale ?",
@@ -248,7 +248,7 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
       ],
       ctaHeading: "Laissez LobbyStack prendre les appels de ce soir",
       ctaBody:
-        "Écrivez vos règles d’urgence, renvoyez votre numéro quand vous fermez et appelez-le vous-même. Le forfait gratuit inclut 30 minutes.",
+        "Écrivez vos règles d’urgence, renvoyez votre numéro quand vous fermez et appelez-le vous-même. Le forfait gratuit inclut 30 minutes par mois.",
       ctaPrimaryLabel: "Essayer gratuitement",
       ctaSecondaryLabel: "Voir les tarifs",
     }
@@ -308,7 +308,7 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
           title: "Ce que coûte un réceptionniste dentaire IA",
           body: "Aucun forfait n’a de frais de mise en service, et les prix sont en dollars américains. LobbyStack compte l’utilisation à la seconde, et les appels de moins de 10 secondes ou terminés comme indésirables ne comptent pas. La facturation annuelle coûte 20 % de moins, ce qui ramène Starter à 24 $ par mois et Pro à 80 $. Les réceptionnistes spécialisés en dentaire qui publient leurs prix allaient de 299 $ à 1 199 $ par mois quand nous avons consulté leurs sites le 27 octobre 2026.",
           points: [
-            "Gratuit : 30 minutes vocales et un numéro américain ou canadien pendant 14 jours, sans carte",
+            "Gratuit : 30 minutes vocales par mois et un numéro américain ou canadien pendant 14 jours, sans carte",
             "Starter : 30 $ par mois pour 150 minutes et un numéro, puis 0,20 $ la minute",
             "Pro : 100 $ par mois pour 500 minutes, puis 0,18 $ la minute",
           ],
@@ -411,7 +411,7 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
       ],
       ctaHeading: "Réservez les patients qui appellent le midi",
       ctaBody:
-        "Ajoutez vos assurances acceptées, vos heures et vos règles d’urgence, puis appelez votre numéro pour le tester. Le forfait gratuit inclut 30 minutes.",
+        "Ajoutez vos assurances acceptées, vos heures et vos règles d’urgence, puis appelez votre numéro pour le tester. Le forfait gratuit inclut 30 minutes par mois.",
       ctaPrimaryLabel: "Essayer gratuitement",
       ctaSecondaryLabel: "Voir les tarifs",
     }
@@ -519,7 +519,7 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "Combien coûte un réceptionniste IA pour un salon ?",
           answer:
-            "Vous pouvez commencer gratuitement. Le forfait Free comprend 30 minutes vocales et un numéro américain ou canadien pendant 14 jours, sans carte. Starter coûte 30 $ US par mois pour 150 minutes, puis 0,20 $ US la minute, et Pro, 100 $ US par mois pour 500 minutes, puis 0,18 $ US la minute. La facturation annuelle coûte 20 % de moins. Les appels de moins de 10 secondes et ceux terminés comme indésirables ne comptent pas.",
+            "Vous pouvez commencer gratuitement. Le forfait Free comprend 30 minutes vocales par mois et un numéro américain ou canadien pendant 14 jours, sans carte. Starter coûte 30 $ US par mois pour 150 minutes, puis 0,20 $ US la minute, et Pro, 100 $ US par mois pour 500 minutes, puis 0,18 $ US la minute. La facturation annuelle coûte 20 % de moins. Les appels de moins de 10 secondes et ceux terminés comme indésirables ne comptent pas.",
         },
       ],
       faqHeading: "Questions sur les réceptionnistes IA pour salons et spas",
@@ -536,7 +536,7 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
       ],
       ctaHeading: "Continuez à réserver pendant que vous êtes avec un client",
       ctaBody:
-        "Commencez gratuitement avec 30 minutes vocales. Ajoutez vos services, vos stylistes et vos heures, puis réservez-vous un rendez-vous d’essai depuis votre navigateur.",
+        "Commencez gratuitement avec 30 minutes vocales par mois. Ajoutez vos services, vos stylistes et vos heures, puis réservez-vous un rendez-vous d’essai depuis votre navigateur.",
       ctaPrimaryLabel: "Essayer gratuitement",
       ctaSecondaryLabel: "Voir les tarifs",
     }
@@ -879,7 +879,7 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
           question:
             "Combien coûte un réceptionniste IA en chauffage et climatisation ?",
           answer:
-            "Prix d’octobre 2026 : le forfait gratuit inclut 30 minutes vocales. Starter coûte 30 $ par mois pour 150 minutes et Pro 100 $ par mois pour 500, puis 0,20 $ et 0,18 $ la minute supplémentaire. Avec la facturation annuelle, Starter coûte 288 $ par an et Pro 960 $. Aucun forfait n’a de frais de mise en service, et les appels de moins de 10 secondes ou terminés comme indésirables ne comptent pas dans vos minutes.",
+            "Prix d’octobre 2026 : le forfait gratuit inclut 30 minutes vocales par mois. Starter coûte 30 $ par mois pour 150 minutes et Pro 100 $ par mois pour 500, puis 0,20 $ et 0,18 $ la minute supplémentaire. Avec la facturation annuelle, Starter coûte 288 $ par an et Pro 960 $. Aucun forfait n’a de frais de mise en service, et les appels de moins de 10 secondes ou terminés comme indésirables ne comptent pas dans vos minutes.",
         },
       ],
       faqHeading:
@@ -1753,7 +1753,7 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
           title: "Ou laissez LobbyStack l’héberger",
           body: "LobbyStack Cloud fait tourner le même code open source pour vous, avec des minutes vocales dans chaque forfait. Commencez avec le forfait gratuit et testez le réceptionniste dans votre navigateur avant de transférer un numéro.",
           points: [
-            "Forfait gratuit avec 30 minutes vocales et un numéro d’essai de 14 jours",
+            "Forfait gratuit avec 30 minutes vocales par mois et un numéro d’essai de 14 jours",
             "Hébergement, mises à jour et sauvegardes pris en charge",
             "Starter à 30 $ par mois avec 150 minutes",
           ],
@@ -1916,7 +1916,7 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "Combien coûte-t-il ?",
           answer:
-            "LobbyStack facture en dollars américains. Le forfait gratuit inclut 30 minutes vocales. Starter coûte 30 $ US par mois pour 150 minutes et Pro 100 $ US par mois pour 500, puis 0,20 $ US et 0,18 $ US la minute supplémentaire. Aucun forfait n’a de frais de mise en service, et les appels de moins de 10 secondes ou terminés comme indésirables ne comptent pas.",
+            "LobbyStack facture en dollars américains. Le forfait gratuit inclut 30 minutes vocales par mois. Starter coûte 30 $ US par mois pour 150 minutes et Pro 100 $ US par mois pour 500, puis 0,20 $ US et 0,18 $ US la minute supplémentaire. Aucun forfait n’a de frais de mise en service, et les appels de moins de 10 secondes ou terminés comme indésirables ne comptent pas.",
         },
       ],
       faqHeading: "Questions sur les réceptionnistes IA au Québec",
@@ -1935,7 +1935,7 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
       ],
       ctaHeading: "Écoutez-le répondre en français avant vos clients",
       ctaBody:
-        "Commencez gratuitement avec 30 minutes vocales. Ajoutez vos services et vos heures en français, appelez-le depuis votre navigateur, puis renvoyez votre ligne.",
+        "Commencez gratuitement avec 30 minutes vocales par mois. Ajoutez vos services et vos heures en français, appelez-le depuis votre navigateur, puis renvoyez votre ligne.",
       ctaPrimaryLabel: "Essayer gratuitement",
       ctaSecondaryLabel: "Voir les tarifs",
     }
@@ -2017,7 +2017,7 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "Combien coûte-t-il ?",
           answer:
-            "Le forfait gratuit inclut 30 minutes vocales et un numéro américain ou canadien pendant 14 jours. Starter coûte 30 $ US par mois pour 150 minutes et Pro 100 $ US par mois pour 500, puis 0,20 $ US et 0,18 $ US la minute supplémentaire. Les appels de moins de 10 secondes ou terminés comme indésirables ne comptent pas.",
+            "Le forfait gratuit inclut 30 minutes vocales par mois et un numéro américain ou canadien pendant 14 jours. Starter coûte 30 $ US par mois pour 150 minutes et Pro 100 $ US par mois pour 500, puis 0,20 $ US et 0,18 $ US la minute supplémentaire. Les appels de moins de 10 secondes ou terminés comme indésirables ne comptent pas.",
         },
       ],
       faqHeading: "Questions sur les réceptionnistes IA pour entrepreneurs en rénovation",
@@ -2036,7 +2036,7 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
       ],
       ctaHeading: "Réservez la prochaine soumission sans quitter ce chantier",
       ctaBody:
-        "Ajoutez vos services, votre territoire et votre règle d’urgence, puis appelez votre numéro pour le tester. Le forfait gratuit inclut 30 minutes vocales.",
+        "Ajoutez vos services, votre territoire et votre règle d’urgence, puis appelez votre numéro pour le tester. Le forfait gratuit inclut 30 minutes vocales par mois.",
     }
   ),
 }

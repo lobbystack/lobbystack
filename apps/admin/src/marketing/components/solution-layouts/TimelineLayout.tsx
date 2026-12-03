@@ -124,7 +124,7 @@ export function TimelineLayout({ page, locale }: SeoLandingPageProps) {
         intro={page.intro}
         primary={signupLink(primaryLabel, signupHref, `${page.slug}_hero`)}
         secondary={{ label: secondaryLabel, href: pricingHref }}
-        footnote="Free plan with 30 voice minutes. Works with your existing business number."
+        footnote="Free plan with 30 voice minutes a month. Works with your existing business number."
         art={<SceneArt scene={config.hero} locale={locale} fit="hero" />}
       />
 

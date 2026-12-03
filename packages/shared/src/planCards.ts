@@ -31,7 +31,8 @@ type Copy = {
   integrations: string;
   /** The agent limit on a card: a number of agents, or none. */
   agents: (limit: number | null) => string;
-  free: { description: string; cta: string; number: string; support: string };
+  /** Free's minutes reset each month; only its number is a 14-day trial. */
+  free: { description: string; minutes: (count: number) => string; cta: string; number: string; numberTrial: string; support: string };
   starter: { cta: string; number: string; support: string };
   pro: { cta: string; number: string; support: string };
   enterprise: { price: string; description: string; cta: string; numbers: string; limits: string; support: string };
@@ -50,7 +51,7 @@ const copy: Record<PlanCardLocale, Copy> = {
     calls: (limit) => limit === null ? "Unlimited calls at once" : limit === 1 ? "1 call at once" : `${limit} calls at once`,
     integrations: "Zapier, webhook and MCP integrations",
     agents: (limit) => limit === null ? "Unlimited agents" : limit === 1 ? "1 agent" : `${limit} agents`,
-    free: { description: "Full access for 14 days", cta: "Start free", number: "1 phone number", support: "Community support" },
+    free: { description: "No card needed", minutes: (count) => `${count} voice minutes a month`, cta: "Start free", number: "1 phone number", numberTrial: "14-day trial", support: "Community support" },
     starter: { cta: "Get Starter", number: "1 dedicated business number", support: "Email support" },
     pro: { cta: "Get Pro", number: "1 dedicated business number", support: "Priority email support" },
     enterprise: { price: "Custom", description: "For higher volume", cta: "Contact us", numbers: "Multiple dedicated numbers", limits: "Custom usage limits", support: "Dedicated implementation support" },
@@ -65,7 +66,7 @@ const copy: Record<PlanCardLocale, Copy> = {
     calls: (limit) => limit === null ? "Appels simultanés illimités" : limit === 1 ? "1 appel à la fois" : `${limit} appels simultanés`,
     integrations: "Intégrations Zapier, webhooks et MCP",
     agents: (limit) => limit === null ? "Agents illimités" : limit === 1 ? "1 agent" : `${limit} agents`,
-    free: { description: "Accès complet pendant 14 jours", cta: "Commencer gratuitement", number: "1 numéro de téléphone", support: "Support communautaire" },
+    free: { description: "Sans carte bancaire", minutes: (count) => `${count} minutes vocales par mois`, cta: "Commencer gratuitement", number: "1 numéro de téléphone", numberTrial: "Essai de 14 jours", support: "Support communautaire" },
     starter: { cta: "Choisir Starter", number: "1 numéro d'entreprise dédié", support: "Support par courriel" },
     pro: { cta: "Choisir Pro", number: "1 numéro d'entreprise dédié", support: "Support prioritaire par courriel" },
     enterprise: { price: "Sur mesure", description: "Pour les volumes élevés", cta: "Nous contacter", numbers: "Plusieurs numéros dédiés", limits: "Limites d'utilisation sur mesure", support: "Accompagnement dédié à l’implémentation" },
@@ -80,7 +81,7 @@ const copy: Record<PlanCardLocale, Copy> = {
     calls: (limit) => limit === null ? "Llamadas simultáneas ilimitadas" : limit === 1 ? "1 llamada a la vez" : `${limit} llamadas simultáneas`,
     integrations: "Integraciones con Zapier, webhooks y MCP",
     agents: (limit) => limit === null ? "Agentes ilimitados" : limit === 1 ? "1 agente" : `${limit} agentes`,
-    free: { description: "Acceso completo durante 14 días", cta: "Empezar gratis", number: "1 número de teléfono", support: "Soporte de la comunidad" },
+    free: { description: "Sin tarjeta", minutes: (count) => `${count} minutos de voz al mes`, cta: "Empezar gratis", number: "1 número de teléfono", numberTrial: "Prueba de 14 días", support: "Soporte de la comunidad" },
     starter: { cta: "Elegir Starter", number: "1 número dedicado para su negocio", support: "Soporte por correo" },
     pro: { cta: "Elegir Pro", number: "1 número dedicado para su negocio", support: "Soporte prioritario por correo" },
     enterprise: { price: "A medida", description: "Para mayor volumen", cta: "Contáctenos", numbers: "Varios números dedicados", limits: "Límites de uso a medida", support: "Soporte dedicado para la implementación" },
@@ -102,7 +103,7 @@ const copy: Record<PlanCardLocale, Copy> = {
     },
     integrations: "Zapier, webhook i MCP integracije",
     agents: (limit) => limit === null ? "Neograničen broj agenata" : limit === 1 ? "1 agent" : `${limit} agenta`,
-    free: { description: "Pun pristup 14 dana", cta: "Počnite besplatno", number: "1 broj telefona", support: "Podrška zajednice" },
+    free: { description: "Bez kartice", minutes: (count) => `${count} minuta razgovora mesečno`, cta: "Počnite besplatno", number: "1 broj telefona", numberTrial: "Proba od 14 dana", support: "Podrška zajednice" },
     starter: { cta: "Izaberite Starter", number: "1 namenski poslovni broj", support: "Podrška putem e-pošte" },
     pro: { cta: "Izaberite Pro", number: "1 namenski poslovni broj", support: "Prioritetna podrška putem e-pošte" },
     enterprise: { price: "Po dogovoru", description: "Za veći obim", cta: "Kontaktirajte nas", numbers: "Više namenskih brojeva", limits: "Prilagođeni limiti potrošnje", support: "Posvećena podrška pri implementaciji" },
@@ -144,7 +145,7 @@ export function planCards(locale: string): PlanCard[] {
       period: "",
       description: { monthly: c.free.description, annual: c.free.description },
       cta: c.free.cta,
-      lines: [{ label: c.minutes(free.voiceSecondsIncluded / 60) }, { label: c.free.number }, { label: c.agents(free.includedAgents) }, { label: c.calls(free.concurrentCalls) }, { label: c.integrations }, { label: c.free.support }],
+      lines: [{ label: c.free.minutes(free.voiceSecondsIncluded / 60) }, { label: c.free.number, sublabel: c.free.numberTrial }, { label: c.agents(free.includedAgents) }, { label: c.calls(free.concurrentCalls) }, { label: c.integrations }, { label: c.free.support }],
       featured: false,
     },
     paidCard("starter", c, "Starter"),
