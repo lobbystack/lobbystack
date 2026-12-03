@@ -292,7 +292,10 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
     }),
 
     takeMessage: tool({
-      description: `Save a message for the team to follow up on: a callback request, a question you couldn't answer, or anything the caller wants passed on. It needs ${messageContact}. Save it as soon as the caller agrees and gives one, not at the end of the conversation.`,
+      // A question it couldn't answer used to be a reason listed here, so the
+      // agent took a message for it and the question never reached the
+      // business's list of unanswered questions.
+      description: `Save a message for the team to follow up on: a callback request or anything the caller wants passed on. It needs ${messageContact}. Save it as soon as the caller agrees and gives one, not at the end of the conversation.${offered("saveUnansweredQuestion") ? " A message doesn't put a question you couldn't answer on the list of unanswered questions: save that question with saveUnansweredQuestion before you offer a message." : ""}`,
       inputSchema: z.object({
         message: z.string().describe(`What the caller needs, summarized for staff. ${forTeam}`),
         callerName: z.string().optional(),
