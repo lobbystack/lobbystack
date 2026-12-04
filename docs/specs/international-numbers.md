@@ -125,7 +125,7 @@ One migration adds `number_registrations`, scoped to a business:
 | `rejection_reason`, `rejected_fields` | The carrier's reason and flagged items |
 | `submitted_at`, `decided_at`, `last_synced_at` | Timeline |
 
-The migration enables and forces row-level security with the business policy the other tenant tables use, grants the app and worker roles, and adds a unique index on one open registration per business, country and kind. `business_number_charges` gains `billed_at_cost boolean not null default false`. The highest migration on `main` today is `0226`.
+The migration enables and forces row-level security with the business policy the other tenant tables use, grants the app and worker roles, and adds a unique index on one open registration per business, country and kind. `business_number_charges` gains `billed_at_cost boolean not null default false`. The highest migration on `main` today is `0238`, and open pull request #496 takes `0239`, so this one takes `0240`.
 
 ## Telemetry
 
