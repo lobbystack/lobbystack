@@ -216,8 +216,8 @@ describe("knowledge.crawlWebsite", () => {
     await expect(handleJob(job, dependencies)).resolves.toMatchObject({ status: "completed" });
     // The read starts with no count, then climbs before a single page is indexed.
     expect(seen).toEqual([[0, null], [1, 10], [7, 10]]);
-    const indexing = mocks.updates.findIndex((update) => update.table === websiteIngestionJobs && update.set.status === "indexing");
-    expect(indexing).toBeGreaterThan(mocks.updates.findLastIndex((update) => update.table === websiteIngestionJobs && update.set.status === "crawling"));
+    const statuses = mocks.updates.filter((update) => update.table === websiteIngestionJobs).map((update) => update.set.status);
+    expect(statuses.indexOf("indexing")).toBeGreaterThan(statuses.lastIndexOf("crawling"));
   });
 
   it("stops before indexing when a progress write finds the read cancelled", async () => {
