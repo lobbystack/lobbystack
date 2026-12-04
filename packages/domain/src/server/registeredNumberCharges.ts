@@ -5,7 +5,7 @@ import { enqueueOutbox, numberRegistrations, type DatabaseTransaction } from "@l
 /**
  * Starts the monthly charges of a number bought under the business's own
  * carrier registration, through app.start_registered_number_charge
- * (migration 0241): the price shown when the business sent its documents,
+ * (migration 0243): the price shown when the business sent its documents,
  * billed through the extra numbers add-on from now on, whether or not it's
  * the business's first number. Returns whether a charge started.
  */

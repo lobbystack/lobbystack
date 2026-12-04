@@ -1,4 +1,4 @@
--- Numbers a business buys under its own carrier registration (migration 0240)
+-- Numbers a business buys under its own carrier registration (migration 0242)
 -- cost what the carrier charges for them, with no margin, and none of them is
 -- the plan's included number. Each bills through the extra numbers add-on's
 -- meter, from the month it's bought or, for a free trial number, from the
