@@ -2828,3 +2828,35 @@ export const schema = {
 };
 
 export type Schema = typeof schema;
+
+// A business's own registration with a carrier for a country that needs one (migration 0240): a Twilio bundle or a Telnyx requirement group. Carrier IDs and the review's outcome only; the submitted names, numbers and documents stay with the carrier.
+export const numberRegistrations = pgTable(
+  "number_registrations",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    carrier: varchar("carrier", { length: 32 }).notNull(),
+    countryCode: varchar("country_code", { length: 2 }).notNull(),
+    numberKind: varchar("number_kind", { length: 16 }).$type<"local" | "mobile" | "toll_free">().notNull(),
+    status: varchar("status", { length: 24 }).$type<"submitting" | "in_review" | "approved" | "rejected" | "failed" | "canceled">().default("submitting").notNull(),
+    carrierRegistrationId: varchar("carrier_registration_id", { length: 128 }),
+    carrierEndUserId: varchar("carrier_end_user_id", { length: 128 }),
+    carrierAddressId: varchar("carrier_address_id", { length: 128 }),
+    carrierDocumentIds: jsonb("carrier_document_ids").$type<string[]>().default([]).notNull(),
+    selection: jsonb("selection").$type<{ areaCode?: string; city?: string; regionCode?: string; preferredE164?: string }>().default({}).notNull(),
+    monthlyPriceCents: integer("monthly_price_cents"),
+    rejectionReason: text("rejection_reason"),
+    rejectedFields: jsonb("rejected_fields").$type<string[]>().default([]).notNull(),
+    claimId: uuid("claim_id").references(() => onboardingNumberClaimEvents.id, { onDelete: "set null" }),
+    submittedAt: timestamp("submitted_at", { withTimezone: true }),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (table) => [
+    uniqueIndex("number_registrations_open_unique").on(table.businessId, table.countryCode, table.numberKind).where(sql`status IN ('submitting', 'in_review', 'approved')`),
+    index("number_registrations_business_idx").on(table.businessId, table.createdAt.desc()),
+    index("number_registrations_in_review_idx").on(table.businessId, table.lastSyncedAt).where(sql`status = 'in_review'`),
+  ],
+);

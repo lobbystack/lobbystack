@@ -161,11 +161,16 @@ The answer gap skips caller speech that ended while the agent was still talking,
 
 `billing.number_country_mismatch` fires when the dashboard refuses a number search or claim because the browser's time zone is in another country than the account's first-sighted one, which numbers come from. It carries `operation` (`search` or `claim`), `firstCountry` and `requestCountry`, two-letter country codes, and is recorded after the refusal, so a reporting failure never changes it.
 
+`billing.number_registration_submitted` fires when a business's registration with a carrier, for a country whose regulator wants the business on the paperwork, reaches review. `billing.number_registration_decided` fires once when the worker reads the carrier's decision, with `outcome` (`approved`, `rejected`, or `failed` for a review past 60 days) and `hoursInReview`. `billing.number_registration_number_bought` fires when the worker finishes buying the number under the registration, with the carrier's `monthlyPriceCents`. All three carry `countryCode`, `kind` and `carrier`, and never a submitted value, file name or carrier ID.
+
 - `billing.subscription_started`
 - `billing.subscription_canceled`
 - `billing.package_subscription_started`
 - `billing.extra_number_bought`
 - `billing.number_country_mismatch`
+- `billing.number_registration_submitted`
+- `billing.number_registration_decided`
+- `billing.number_registration_number_bought`
 
 ### Operations events
 

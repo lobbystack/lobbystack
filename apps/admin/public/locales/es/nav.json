@@ -250,6 +250,10 @@
         "line": "Elija un número para intentarlo de nuevo.",
         "lineUnavailable": "Otra persona lo tomó. Elija otro número."
       },
+      "number_registration_rejected": {
+        "title": "Sus documentos no fueron aprobados",
+        "line": "Revíselos y envíelos de nuevo."
+      },
       "number_release_soon": {
         "title": "Liberamos el {{number}} el {{date}}",
         "line": "Elija un plan para conservarlo."
@@ -309,6 +313,10 @@
       "forwarding_detected": {
         "title": "El desvío de llamadas funciona",
         "line": "Las llamadas al {{from}} ahora llegan a su agente."
+      },
+      "number_registration_approved": {
+        "title": "Sus documentos fueron aprobados",
+        "line": "Estamos preparando su número."
       },
       "calls_at_limit": {
         "title": "Alguien no pudo comunicarse con su agente",

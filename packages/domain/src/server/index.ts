@@ -98,3 +98,4 @@ export * from "./usage";
 export * from "./unitEconomics";
 export { recordCallSchedulingProgress } from "./callOutcome";
 export * from "./teamActivity";
+export * from "./numberRegistrations";

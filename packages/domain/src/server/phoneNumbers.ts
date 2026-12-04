@@ -605,6 +605,8 @@ export async function completeNumberProvisioning(context: DomainContext, input: 
       // An extra number changes nothing about onboarding or a trial.
       await recordProductEventInTransaction(tx, { name: "billing.extra_number_bought", businessId: input.businessId, distinctId: getPostHogDistinctIdForBusinessSystem(input.businessId), actorType: "system", properties: { countryCode: typeof claim.selection.countryCode === "string" ? claim.selection.countryCode : "unknown", charged: claim.monthlyPriceCents !== null } });
     } else {
+      // A number bought under the business's own registration with the carrier.
+      if (typeof claim.selection.registrationId === "string") await recordProductEventInTransaction(tx, { name: "billing.number_registration_number_bought", businessId: input.businessId, distinctId: getPostHogDistinctIdForBusinessSystem(input.businessId), actorType: "system", properties: { countryCode: String(claim.selection.countryCode ?? "unknown"), kind: String(claim.selection.kind ?? "unknown"), carrier: input.carrier ?? "twilio", monthlyPriceCents: claim.monthlyPriceCents ?? (typeof claim.selection.monthlyPriceCents === "number" ? claim.selection.monthlyPriceCents : 0) } });
       const activated = await activateNumberTrialInTransaction(tx, { businessId: input.businessId, claimId: input.claimId, phoneNumberId: number.id });
       // The owner, or for a partner's trial the partner, may have paid while we bought the number: that payment found no trial to convert, so convert it now.
       if (activated && await trialNumberPaidForInTransaction(tx, input.businessId)) await keepBusinessNumbersInTransaction(tx, { businessId: input.businessId });

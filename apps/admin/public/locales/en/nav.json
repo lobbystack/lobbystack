@@ -245,6 +245,10 @@
         "line": "Pick a number to try again.",
         "lineUnavailable": "Someone else took it. Pick another number."
       },
+      "number_registration_rejected": {
+        "title": "Your documents weren't approved",
+        "line": "Check them and send them again."
+      },
       "number_release_soon": {
         "title": "We release {{number}} on {{date}}",
         "line": "Choose a plan to keep it."
@@ -303,6 +307,10 @@
       "forwarding_detected": {
         "title": "Call forwarding works",
         "line": "Calls to {{from}} now reach your agent."
+      },
+      "number_registration_approved": {
+        "title": "Your documents were approved",
+        "line": "We're setting up your number."
       },
       "calls_at_limit": {
         "title": "A caller couldn't reach your agent",
