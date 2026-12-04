@@ -13,7 +13,7 @@ import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from "./ui/field
 import { Input } from "./ui/input";
 import { NativeSelect, NativeSelectOption } from "./ui/native-select";
 import { Status, type StatusVariant } from "./ui/status";
-import { Surface } from "./ui/surface";
+import { Item, ItemActions, ItemContent, ItemTitle } from "./ui/item";
 
 // A business's own registration with the carrier, for a country whose
 // regulator wants the business on the paperwork. The form is the carrier's,
@@ -173,13 +173,13 @@ export function NumberRegistrationStatus({ registration, onResubmit }: { registr
   const { t, i18n } = useTranslation("settings");
   const country = new Intl.DisplayNames([i18n.resolvedLanguage ?? i18n.language], { type: "region" }).of(registration.countryCode) ?? registration.countryCode;
   return (
-    <Surface className="flex flex-wrap items-center justify-between gap-4 px-6 py-5">
-      <div className="flex min-w-0 flex-col gap-1">
-        <span className="type-title">{t("phoneNumber.registration.statusTitle", { country })}</span>
+    <Item variant="outline">
+      <ItemContent>
+        <ItemTitle>{t("phoneNumber.registration.statusTitle", { country })}</ItemTitle>
         <Status variant={STATUS_VARIANTS[registration.status]}>{t(`phoneNumber.registration.status.${registration.status}`)}</Status>
-      </div>
-      {onResubmit && (registration.status === "rejected" || registration.status === "failed") ? <Button onClick={onResubmit} variant="outline">{t("phoneNumber.registration.resubmit")}</Button> : null}
-    </Surface>
+      </ItemContent>
+      {onResubmit && (registration.status === "rejected" || registration.status === "failed") ? <ItemActions><Button onClick={onResubmit} size="sm" variant="outline">{t("phoneNumber.registration.resubmit")}</Button></ItemActions> : null}
+    </Item>
   );
 }
 

@@ -117,17 +117,17 @@ test("a French owner sends the documents from the number step, in French, and se
     await database.db.update(businesses).set({ onboardingStage: "phone_number" }).where(eq(businesses.id, owner.businessId));
 
     await page.goto("/onboarding/number");
-    await expect(page.getByLabel(registration.businessName)).toBeVisible();
+    await expect(page.getByLabel(registration.businessName, { exact: true })).toBeVisible();
     await expect(page.getByText(/1,35/)).toBeVisible();
     await capture(page, "number-step-form");
-    await page.getByLabel(registration.businessName).fill("Boulangerie Martin");
-    await page.getByLabel(registration.fields.business_registration_number).fill("123456789");
-    await page.getByLabel(registration.fields.first_name).fill("Claire");
-    await page.getByLabel(registration.fields.last_name).fill("Martin");
-    await page.getByLabel(registration.address.street).fill("12 rue de la Paix");
-    await page.getByLabel(registration.address.postalCode).fill("75002");
-    await page.getByLabel(registration.address.city).fill("Paris");
-    await page.getByLabel(registration.file).setInputFiles(bill);
+    await page.getByLabel(registration.businessName, { exact: true }).fill("Boulangerie Martin");
+    await page.getByLabel(registration.fields.business_registration_number, { exact: true }).fill("123456789");
+    await page.getByLabel(registration.fields.first_name, { exact: true }).fill("Claire");
+    await page.getByLabel(registration.fields.last_name, { exact: true }).fill("Martin");
+    await page.getByLabel(registration.address.street, { exact: true }).fill("12 rue de la Paix");
+    await page.getByLabel(registration.address.postalCode, { exact: true }).fill("75002");
+    await page.getByLabel(registration.address.city, { exact: true }).fill("Paris");
+    await page.getByLabel(registration.file, { exact: true }).setInputFiles(bill);
     await page.getByRole("button", { name: registration.submit }).click();
 
     await expect(page.getByText(registration.status.in_review)).toBeVisible();
