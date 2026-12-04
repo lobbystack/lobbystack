@@ -59,6 +59,11 @@ async function submitRegistration(input: { businessId: string; countryCode: stri
   return { id: payload?.id ?? "" };
 }
 
+function submitErrorKey(code: string | undefined): string {
+  if (code === "number_trial_unavailable") return "phoneNumber.planRequired";
+  return code === "number_registration_unavailable" || code === "phone_not_accepted" ? "phoneNumber.registration.unavailable" : "phoneNumber.registration.submitFailed";
+}
+
 function useRegistrationLabels() {
   const { t, i18n } = useTranslation("settings");
   const known = (group: "fields" | "documents" | "types", key: string, fallback: string) => {
@@ -69,7 +74,7 @@ function useRegistrationLabels() {
 }
 
 /** The carrier's form for the country: fields, the address, and one file for each document. */
-export function NumberRegistrationForm({ businessId, countryCode, onSubmitted }: { businessId: string; countryCode: string; onSubmitted: () => void }) {
+export function NumberRegistrationForm({ businessId, countryCode, onSubmitted, onRefused }: { businessId: string; countryCode: string; onSubmitted: () => void; onRefused?: (() => void) | undefined }) {
   const { t, i18n, known } = useRegistrationLabels();
   const queryClient = useQueryClient();
   const [flagged, setFlagged] = useState<string[]>([]);
@@ -85,7 +90,11 @@ export function NumberRegistrationForm({ businessId, countryCode, onSubmitted }:
       await queryClient.invalidateQueries({ queryKey: numberRegistrationsQueryKey(businessId) });
       onSubmitted();
     },
-    onError: (error) => setFlagged((error as { fields?: string[] }).fields ?? []),
+    onError: (error) => {
+      setFlagged((error as { fields?: string[] }).fields ?? []);
+      // A trial the checks refused, or a mobile they didn't take: the page shows the plans or the phone step instead.
+      if (["number_trial_unavailable", "phone_not_accepted"].includes((error as { code?: string }).code ?? "")) onRefused?.();
+    },
     meta: { inlineError: true },
   });
   const labels = { businessName: t("phoneNumber.registration.businessName"), address: t("phoneNumber.registration.address.title"), submit: t("phoneNumber.registration.submit") };
@@ -169,7 +178,7 @@ export function NumberRegistrationForm({ businessId, countryCode, onSubmitted }:
           <FieldError>{t("phoneNumber.registration.addOnRequired")}</FieldError>
           <Button className="w-full sm:w-fit" disabled={addOn.pending} onClick={addOn.start} type="button" variant="outline">{t("billing.addOns.get")}</Button>
         </div>
-      ) : submit.isError && !flagged.length ? <FieldError>{t((submit.error as { code?: string }).code === "number_registration_unavailable" ? "phoneNumber.registration.unavailable" : "phoneNumber.registration.submitFailed")}</FieldError> : null}
+      ) : submit.isError && !flagged.length ? <FieldError>{t(submitErrorKey((submit.error as { code?: string }).code))}</FieldError> : null}
       <Button className="w-full sm:w-fit" disabled={submit.isPending} type="submit">{submit.isPending ? t("phoneNumber.registration.submitting") : labels.submit}</Button>
     </form>
   );
@@ -194,12 +203,12 @@ export function NumberRegistrationStatus({ registration, onResubmit }: { registr
  * The registration for one country: its status once sent, or the form. A
  * turned-down one opens the form again on request.
  */
-export function NumberRegistrationPanel({ businessId, countryCode, onSubmitted }: { businessId: string; countryCode: string; onSubmitted?: () => void }) {
+export function NumberRegistrationPanel({ businessId, countryCode, onSubmitted, onRefused }: { businessId: string; countryCode: string; onSubmitted?: () => void; onRefused?: () => void }) {
   const { t } = useTranslation("settings");
   const registrations = useNumberRegistrations(businessId);
   const [resubmitting, setResubmitting] = useState(false);
   if (registrations.isLoading) return <NumberRegistrationFormSkeleton labels={{ businessName: t("phoneNumber.registration.businessName"), address: t("phoneNumber.registration.address.title"), submit: t("phoneNumber.registration.submit") }} />;
   const current = currentRegistration(registrations.data?.registrations, countryCode);
   if (current && !resubmitting) return <NumberRegistrationStatus onResubmit={() => setResubmitting(true)} registration={current} />;
-  return <NumberRegistrationForm businessId={businessId} countryCode={countryCode} onSubmitted={() => { setResubmitting(false); onSubmitted?.(); }} />;
+  return <NumberRegistrationForm businessId={businessId} countryCode={countryCode} onRefused={onRefused} onSubmitted={() => { setResubmitting(false); onSubmitted?.(); }} />;
 }

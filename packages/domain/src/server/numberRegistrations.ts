@@ -1,6 +1,6 @@
-import { and, desc, eq, inArray, isNull, lt, ne, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 
-import { businesses, enqueueOutbox, numberRegistrations, numberTrials, phoneNumbers, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
+import { businesses, enqueueOutbox, numberRegistrations, phoneNumbers, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 import type { CarrierRegistration, RegistrationState } from "@lobbystack/providers/telephony/numberRegistration";
 import type { CarrierId, NumberKind, PurchaseRegistration } from "@lobbystack/providers/telephony/types";
 import { LEGACY_PHONE_STAGES } from "@lobbystack/shared";
@@ -11,8 +11,11 @@ import { postBusinessNotificationInTransaction, resolveBusinessNotificationsInTr
 import type { DomainContext } from "./context";
 import { loadEntitlement } from "./entitlement";
 import { sightDashboardNumberCountry } from "./numberCountrySighting";
+import { isNumberRegistrationCountry, NUMBER_REGISTRATION_KINDS } from "./numberRegistrationCountries";
 import { extraNumbersSubscriptionLiveInTransaction } from "./extraNumbersSubscription";
+import { numberTrialMarkKeysInTransaction, registrationTrialRefusalInTransaction } from "./numberTrials";
 import { claimRefusal, refused } from "./phoneNumbers";
+import { neutralRefusal } from "./publicRefusals";
 import { isRestrictedNumberRequest } from "./trialEligibility";
 import { recordProductEventInTransaction } from "./productEvents";
 
@@ -23,18 +26,7 @@ import { recordProductEventInTransaction } from "./productEvents";
 // approves. LobbyStack keeps the carrier's IDs and the outcome, never what was
 // submitted. See docs/specs/international-numbers.md.
 
-/** The countries this flow can open, and the kind of number each sells. */
-export const NUMBER_REGISTRATION_KINDS: Readonly<Record<string, NumberKind>> = { FR: "local", DE: "local", MX: "local", ES: "local", IT: "local", RS: "local" };
-
-/** The countries open to this flow on this deployment: NUMBER_REGISTRATION_COUNTRIES, such as `FR,DE,MX`. */
-export function numberRegistrationCountries(env: NodeJS.ProcessEnv = process.env): string[] {
-  const listed = (env.NUMBER_REGISTRATION_COUNTRIES ?? "").split(",").map((country) => country.trim().toUpperCase());
-  return Object.keys(NUMBER_REGISTRATION_KINDS).filter((country) => listed.includes(country));
-}
-
-export function isNumberRegistrationCountry(country: string | null | undefined, env: NodeJS.ProcessEnv = process.env): boolean {
-  return Boolean(country) && numberRegistrationCountries(env).includes(country!.toUpperCase());
-}
+export { isNumberRegistrationCountry, NUMBER_REGISTRATION_KINDS, numberRegistrationCountries } from "./numberRegistrationCountries";
 
 /** The most a number may cost the carrier each month to start a free trial, in US cents. Serbia's numbers, and Australia's under the same rule, cost more. */
 export const NUMBER_REGISTRATION_TRIAL_MAX_CENTS = 700;
@@ -104,7 +96,7 @@ export async function listNumberRegistrations(context: DomainContext, input: { u
  * country this deployment opened, on a live plan or a self-hosted server.
  * The caller has checked the country against the workspace's locked one.
  */
-export async function beginNumberRegistration(context: DomainContext, input: { userId: string; businessId: string; countryCode: string; carrier: CarrierId; selection: NumberRegistrationSelection; monthlyPriceCents?: number | undefined }): Promise<{ id: string; kind: NumberKind }> {
+export async function beginNumberRegistration(context: DomainContext, input: { userId: string; businessId: string; countryCode: string; carrier: CarrierId; selection: NumberRegistrationSelection; monthlyPriceCents?: number | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }): Promise<{ id: string; kind: NumberKind }> {
   const countryCode = input.countryCode.toUpperCase();
   const kind = NUMBER_REGISTRATION_KINDS[countryCode];
   if (!kind || !isNumberRegistrationCountry(countryCode)) throw registrationUnavailable();
@@ -113,15 +105,18 @@ export async function beginNumberRegistration(context: DomainContext, input: { u
     const [business] = await tx.select({ partnerId: businesses.partnerId, deploymentMode: businesses.deploymentMode }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1);
     if (!business || business.partnerId) throw registrationUnavailable();
     // On the cloud, a paying business buys at the carrier's price through the extra numbers add-on.
-    // One that doesn't pay can submit for its free trial, for a number cheap enough to give away.
+    // One that doesn't pay can submit for its free trial, for a number cheap enough to give away,
+    // once it passes every free trial's checks, the verified mobile among them.
     let trial = false;
+    let trialMarks: { version: number | null; userKey: string | null; phoneKey: string | null } | null = null;
     if (business.deploymentMode === "cloud") {
       if ((await loadEntitlement(tx, input.businessId)).live) {
         if (!(await extraNumbersSubscriptionLiveInTransaction(tx, input.businessId))) throw refused("extra_numbers_subscription_required");
       } else {
-        if (input.monthlyPriceCents === undefined || input.monthlyPriceCents > NUMBER_REGISTRATION_TRIAL_MAX_CENTS) throw registrationUnavailable();
-        const [used] = await tx.select({ id: numberTrials.id }).from(numberTrials).where(and(eq(numberTrials.businessId, input.businessId), ne(numberTrials.status, "failed"))).limit(1);
-        if (used) throw registrationUnavailable();
+        if (input.monthlyPriceCents === undefined || input.monthlyPriceCents > NUMBER_REGISTRATION_TRIAL_MAX_CENTS) throw neutralRefusal("trial_not_available");
+        const refusal = await registrationTrialRefusalInTransaction(tx, { userId: input.userId, businessId: input.businessId, countryCode, ipCountry: input.ipCountry, browserTimezone: input.browserTimezone, deviceHash: input.deviceHash });
+        if (refusal) throw neutralRefusal(refusal);
+        trialMarks = await numberTrialMarkKeysInTransaction(tx, input.userId);
         trial = true;
       }
     }
@@ -129,7 +124,7 @@ export async function beginNumberRegistration(context: DomainContext, input: { u
     if (held) throw registrationUnavailable();
     // A submission the admin never finished, such as one cut off mid-request, gives way to a new one.
     await tx.delete(numberRegistrations).where(and(eq(numberRegistrations.businessId, input.businessId), eq(numberRegistrations.status, "submitting"), lt(numberRegistrations.createdAt, new Date(Date.now() - 10 * 60_000))));
-    const [created] = await tx.insert(numberRegistrations).values({ businessId: input.businessId, createdBy: input.userId, carrier: input.carrier, countryCode, numberKind: kind, selection: input.selection, trial, ...(input.monthlyPriceCents !== undefined ? { monthlyPriceCents: input.monthlyPriceCents } : {}) })
+    const [created] = await tx.insert(numberRegistrations).values({ businessId: input.businessId, createdBy: input.userId, carrier: input.carrier, countryCode, numberKind: kind, selection: input.selection, trial, ...(trial ? { trialDeviceHash: input.deviceHash ?? null, trialBrowserTimezone: input.browserTimezone?.slice(0, 64) ?? null, trialUserKey: trialMarks?.userKey ?? null, trialPhoneKey: trialMarks?.phoneKey ?? null, trialKeyVersion: trialMarks?.version ?? null } : {}), ...(input.monthlyPriceCents !== undefined ? { monthlyPriceCents: input.monthlyPriceCents } : {}) })
       .onConflictDoNothing().returning({ id: numberRegistrations.id });
     if (!created) throw registrationError(409, "number_registration_exists", "This workspace already has a registration for this country.");
     return { id: created.id, kind };

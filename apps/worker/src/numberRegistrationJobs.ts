@@ -8,7 +8,7 @@ import type { Telephony } from "@lobbystack/providers/telephony/registry";
 type JobResult = { status: "completed" | "skipped"; entityId?: string } | { status: "deferred"; entityId: string; retryAt: Date };
 type Carriers = Pick<Telephony, "forNumber">;
 
-const WAITING_REFUSALS = new Set(["trial_already_used", "dedicated_number_requires_paid_plan", "number_claim_in_progress"]);
+const WAITING_REFUSALS = new Set(["trial_already_used", "trial_device_limited", "phone_verification_required", "email_verification_required", "dedicated_number_requires_paid_plan", "number_claim_in_progress"]);
 
 /** How long the worker waits to search again when the carrier has no number in the area. */
 export const REGISTERED_NUMBER_RETRY_MS = 6 * 60 * 60_000;
@@ -51,7 +51,9 @@ export async function purchaseRegisteredNumber(domain: DomainContext, telephony:
     return { status: "completed", entityId: claimId };
   } catch (error) {
     // The business no longer qualifies, such as a trial used since or a plan that ended: the registration stays approved and buys once it does.
-    if (WAITING_REFUSALS.has((error as { code?: unknown }).code as string)) return { status: "deferred", entityId: input.registrationId, retryAt: new Date((input.now ?? new Date()).getTime() + REGISTERED_NUMBER_RETRY_MS) };
+    // A refusal's reason, or its code when it has none.
+    const { code, reason } = error as { code?: unknown; reason?: unknown };
+    if (WAITING_REFUSALS.has(String(reason ?? code))) return { status: "deferred", entityId: input.registrationId, retryAt: new Date((input.now ?? new Date()).getTime() + REGISTERED_NUMBER_RETRY_MS) };
     throw error;
   }
 }

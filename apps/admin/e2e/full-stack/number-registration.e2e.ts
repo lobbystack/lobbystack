@@ -9,6 +9,7 @@ import { billingAccounts, businesses, businessNumberCharges, numberRegistrations
 import settingsFrench from "../../public/locales/fr/settings.json" with { type: "json" };
 
 import { migrator, removeFixtures, setPlan, signUpOwner, twilioSignature, type Migrator } from "../fixtures/full-stack";
+import { TWILIO_VERIFY_CODE } from "../fixtures/full-stack-environment";
 import { startThirdParties, type ThirdParties } from "../fixtures/third-parties";
 
 // A French owner on Starter submits what Twilio asks for a French local
@@ -154,7 +155,7 @@ test("a French owner sends the documents from the number step, in French, and se
   }
 });
 
-test("a French owner on Free sends the documents for the free trial, and gets the trial number once Twilio approves them", async ({ page, baseURL }, testInfo) => {
+test("a French owner on Free verifies a French mobile, sends the documents for the free trial, and gets the trial number once Twilio approves them", async ({ page, baseURL }, testInfo) => {
   test.setTimeout(180_000);
   const emails: string[] = [];
   const businessIds: string[] = [];
@@ -166,7 +167,19 @@ test("a French owner on Free sends the documents for the free trial, and gets th
     const headers = { origin: new URL(baseURL!).origin, "x-browser-timezone": "Europe/Paris", "x-business-id": owner.businessId };
     const fields = JSON.stringify({ business_registration_number: "123456789", first_name: "Claire", last_name: "Martin" });
     const address = JSON.stringify({ street: "12 rue de la Paix", city: "Paris", postalCode: "75002" });
-    const submitted = await page.request.post("/api/phone-numbers/registrations?countryCode=FR", { headers, multipart: { businessName: "Boulangerie Martin", fields, address, "documentType:business_address_proof_info": "utility_bill", "document:business_address_proof_info": bill } });
+    const send = async () => await page.request.post("/api/phone-numbers/registrations?countryCode=FR", { headers, multipart: { businessName: "Boulangerie Martin", fields, address, "documentType:business_address_proof_info": "utility_bill", "document:business_address_proof_info": bill } });
+    // A trial needs a mobile verified by text first, as every free trial does, and nothing reaches Twilio without one.
+    const refused = await send();
+    expect(refused.status()).toBe(422);
+    expect(await refused.json()).toMatchObject({ code: "phone_not_accepted" });
+    expect(thirdParties.carrier.bundles.size).toBe(0);
+    const mobile = `+3361234${String(1000 + Math.floor(Math.random() * 9000))}`;
+    const started = await page.request.post("/api/onboarding/phone-verification", { headers, data: { phoneNumber: mobile, countryCode: "FR" } });
+    expect(started.status(), await started.text()).toBe(202);
+    const { attemptId } = await started.json() as { attemptId: string };
+    const checked = await page.request.post("/api/onboarding/phone-verification/check", { headers, data: { attemptId, code: TWILIO_VERIFY_CODE } });
+    expect(await checked.json()).toMatchObject({ approved: true });
+    const submitted = await send();
     expect(submitted.status(), await submitted.text()).toBe(201);
     const { id } = await submitted.json() as { id: string };
     expect((await database.db.select({ trial: numberRegistrations.trial }).from(numberRegistrations).where(eq(numberRegistrations.id, id)))[0]?.trial).toBe(true);
@@ -178,7 +191,7 @@ test("a French owner on Free sends the documents for the free trial, and gets th
     const signed = await page.request.post(callback, { form: params, headers: { "x-twilio-signature": twilioSignature(callback, params) } });
     expect(signed.status(), await signed.text()).toBe(200);
 
-    await expect.poll(async () => (await database.db.select({ status: numberTrials.status, verifiedPhone: numberTrials.verifiedPhone }).from(numberTrials).where(eq(numberTrials.businessId, owner.businessId)))[0], { timeout: 60_000 }).toEqual({ status: "active", verifiedPhone: null });
+    await expect.poll(async () => (await database.db.select({ status: numberTrials.status, verifiedPhone: numberTrials.verifiedPhone }).from(numberTrials).where(eq(numberTrials.businessId, owner.businessId)))[0], { timeout: 60_000 }).toEqual({ status: "active", verifiedPhone: mobile });
     const [number] = await database.db.select({ id: phoneNumbers.id, reason: phoneNumbers.reclaimReason }).from(phoneNumbers).where(and(eq(phoneNumbers.businessId, owner.businessId), like(phoneNumbers.e164, "+33%")));
     expect(number?.reason).toBe("trial");
     // The trial costs the business nothing until it pays.

@@ -68,6 +68,7 @@ function RefusedCountryPicker({ countries, initial, onUnsold }: { countries: rea
 
 export function OnboardingNumberSurface() {
   const { t } = useTranslation("onboarding");
+  const { t: tSettings } = useTranslation("settings");
   const router = useRouter();
   const telemetry = useTelemetry();
   const [claiming, setClaiming] = useState(false);
@@ -142,7 +143,10 @@ export function OnboardingNumberSurface() {
   const suggested = outlook.data?.suggestedCountry ?? null;
   const suggestedWithoutNumbers = suggested && !countries.includes(suggested) ? suggested : null;
   const openFallback = countryFallback === undefined ? (suggestedWithoutNumbers ? { country: suggestedWithoutNumbers } : null) : countryFallback;
-  const showsCountryFallback = Boolean(outlook.data) && (countries.length === 0 || openFallback !== null);
+  // Where the regulator wants the business on the paperwork, it sends its documents instead of picking a number.
+  const registrationCountry = business && countryLocked && suggested && outlook.data?.registrationCountries?.includes(suggested) ? suggested : null;
+  const registration = currentRegistration(registrations.data?.registrations, registrationCountry);
+  const showsCountryFallback = Boolean(outlook.data) && !registrationCountry && (countries.length === 0 || openFallback !== null);
   // While the step asks for the mobile, the page's title says so.
   useOnboardingTitle(business && outlook.data?.trialPhoneRequired && !refusalCode && !showsCountryFallback ? "verifyPhone.title" : null);
   if (!phones.data || (!claiming && phones.data.activeClaim) || outlook.isLoading || primary) return <div className="mx-auto w-full max-w-lg"><PhoneNumberChooserSkeleton labels={{ country: t("number.countryLabel"), areaCode: t("number.areaCodeLabel"), search: t("number.search"), phoneNumber: t("number.tableHeaders.phoneNumber") }} /></div>;
@@ -156,12 +160,12 @@ export function OnboardingNumberSurface() {
       </div>
     );
   }
-  // Where the regulator wants the business on the paperwork, it sends its documents and goes on while the carrier reviews them.
-  if (business && countryLocked && suggested && outlook.data?.registrationCountries?.includes(suggested)) {
+  // The documents come after every free trial's checks: a trial that needs the mobile verifies it first, and a refused one gets the plans below.
+  if (business && registrationCountry && (registration || (!refusalCode && !outlook.data?.trialPhoneRequired))) {
     return (
       <div className="mx-auto flex w-full max-w-lg flex-col gap-6">
-        <NumberRegistrationPanel businessId={business.businessId} countryCode={suggested} />
-        {currentRegistration(registrations.data?.registrations, suggested)?.status === "in_review" ? <Button className="w-full" onClick={() => router.push(withoutNumber)}>{tSettings("phoneNumber.registration.continue")}</Button> : null}
+        <NumberRegistrationPanel businessId={business.businessId} countryCode={registrationCountry} onRefused={() => void outlook.refetch()} />
+        {registration?.status === "in_review" ? <Button className="w-full" onClick={() => router.push(withoutNumber)}>{tSettings("phoneNumber.registration.continue")}</Button> : null}
       </div>
     );
   }

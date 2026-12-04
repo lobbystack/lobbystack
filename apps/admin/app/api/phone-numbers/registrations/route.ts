@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     if (Number(request.headers.get("content-length") ?? 0) > maxSubmissionBytes(requirements)) throw jsonError("The request body is too large.", 413, "body_too_large");
     const form = await request.formData().catch(() => { throw jsonError("Invalid registration.", 400, "invalid_request"); });
     const price = await getTelephony().carriers[carrier]?.inventory?.getPhoneNumberMonthlyPrice({ countryCode, kind }).catch(() => null);
-    const { id } = await beginNumberRegistration(domain, { userId, businessId, countryCode, carrier, selection: readSelection(form.get("selection")), ...(price ? { monthlyPriceCents: price.monthlyCents } : {}) });
+    const { id } = await beginNumberRegistration(domain, { userId, businessId, countryCode, carrier, selection: readSelection(form.get("selection")), ...(price ? { monthlyPriceCents: price.monthlyCents } : {}), ipCountry: trustedClientCountry(request), browserTimezone: requestBrowserTimezone(request), deviceHash: requestTrialDeviceHash(request) });
     try {
       const submission = await readSubmission(form, requirements, { label: `LobbyStack ${id}`, ...(carrier === "twilio" ? { statusCallbackUrl: registrationStatusCallbackUrl({ businessId, registrationId: id }) } : {}) });
       const registration = await registrar.submit(submission);

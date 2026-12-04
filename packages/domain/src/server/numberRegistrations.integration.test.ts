@@ -2,11 +2,12 @@ import { randomUUID } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { billingAccounts, businesses, businessNotifications, businessNumberCharges, createDatabaseClient, numberRegistrations, numberTrials, onboardingNumberClaimEvents, outboxMessages, phoneNumbers, productEvents, users, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
+import { billingAccounts, businesses, businessNotifications, businessNumberCharges, createDatabaseClient, numberRegistrations, numberTrials, onboardingNumberClaimEvents, onboardingPhoneVerifications, outboxMessages, phoneNumbers, productEvents, users, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
 
 import { applyNumberRegistrationState, approvedNumberRegistration, assertNumberRegistrationCountry, beginNumberRegistration, dueNumberRegistrations, listNumberRegistrations, NUMBER_REGISTRATION_MAX_REVIEW_MS, purchaseRegistrationFor, recordNumberRegistrationSubmitted, reserveRegisteredNumberClaim } from "./numberRegistrations";
 import { claimNumberProvisioning, completeNumberProvisioning, failNumberProvisioning } from "./phoneNumbers";
 import { convertNumberTrialInTransaction, transferNumberRefusalInTransaction } from "./numberTrials";
+import { checkOnboardingPhoneVerificationCode, startOnboardingPhoneVerification } from "./phoneVerification";
 import { createBusiness } from "./tenancy";
 
 // Explicit opt-in only; never fall back to DATABASE_URL or load an env file.
@@ -67,7 +68,8 @@ async function outcome(run: Promise<unknown>): Promise<string> {
     await run;
     return "ok";
   } catch (error) {
-    return (error as { code?: string }).code ?? String(error);
+    // A neutral refusal's reason, which only logs and telemetry see, or the error's code.
+    return (error as { reason?: string; code?: string }).reason ?? (error as { code?: string }).code ?? String(error);
   }
 }
 
@@ -81,9 +83,29 @@ async function buy(tx: DatabaseTransaction, businessId: string, claimId: string)
   });
 }
 
+/** A random French mobile, so tests running at once never share one. */
+function frenchMobile(): string {
+  return `+336${String(Math.floor(Math.random() * 100_000_000)).padStart(8, "0")}`;
+}
+
+/** The owner verified this mobile by text at the phone step, where the lookup called it a mobile, as a free trial needs. */
+async function verifyMobile(tx: DatabaseTransaction, owner: { userId: string; businessId: string }, phone = frenchMobile(), countryCode = "FR"): Promise<string> {
+  await tx.update(users).set({ phone, phoneVerifiedAt: new Date() }).where(eq(users.id, owner.userId));
+  await tx.insert(onboardingPhoneVerifications).values({ businessId: owner.businessId, userId: owner.userId, phoneE164: phone, countryCode, lineType: "mobile", status: "approved", approvedAt: new Date(), expiresAt: new Date(Date.now() + 600_000), requestFingerprint: "test" });
+  return phone;
+}
+
+/** The request a French owner's browser sends: its time zone and its device cookie's hash. */
+const request = (deviceHash = randomUUID()) => ({ browserTimezone: PARIS, deviceHash });
+
+/** Starts a French registration as the dashboard's route does, before anything reaches the carrier. */
+async function begin(tx: DatabaseTransaction, owner: { userId: string; businessId: string }, options: { deviceHash?: string; monthlyPriceCents?: number } = {}) {
+  return await as(tx, "lobbystack_app", async (db) => await beginNumberRegistration({ db }, { ...owner, countryCode: "FR", carrier: "twilio", selection: { areaCode: "1", preferredE164: "+33100000001" }, monthlyPriceCents: options.monthlyPriceCents ?? 135, ...request(options.deviceHash) }));
+}
+
 /** Opens and submits a French registration, as the dashboard's route does once the carrier accepted it. */
-async function submitted(tx: DatabaseTransaction, owner: { userId: string; businessId: string }) {
-  const { id } = await as(tx, "lobbystack_app", async (db) => await beginNumberRegistration({ db }, { ...owner, countryCode: "FR", carrier: "twilio", selection: { areaCode: "1", preferredE164: "+33100000001" }, monthlyPriceCents: 135 }));
+async function submitted(tx: DatabaseTransaction, owner: { userId: string; businessId: string }, options: { deviceHash?: string } = {}) {
+  const { id } = await begin(tx, owner, options);
   await as(tx, "lobbystack_app", async (db) => await recordNumberRegistrationSubmitted({ db }, { ...owner, registrationId: id, registration: carrierRegistration }));
   return id;
 }
@@ -106,8 +128,9 @@ describe.skipIf(!testUrl)("number registrations against dedicated PostgreSQL rol
     await rollbackTest(async (tx) => {
       const free = await frenchBusiness(tx, { plan: "free_cloud", subscriptionState: "active" });
       // Free starts a trial only for a number cheap enough to give away.
-      expect(await as(tx, "lobbystack_app", async (db) => await outcome(beginNumberRegistration({ db }, { ...free, countryCode: "FR", carrier: "twilio", selection: {}, monthlyPriceCents: 2500 })))).toBe("number_registration_unavailable");
-      expect(await as(tx, "lobbystack_app", async (db) => await outcome(beginNumberRegistration({ db }, { ...free, countryCode: "FR", carrier: "twilio", selection: {} })))).toBe("number_registration_unavailable");
+      await verifyMobile(tx, free);
+      expect(await outcome(begin(tx, free, { monthlyPriceCents: 2500 }))).toBe("trial_not_available");
+      expect(await as(tx, "lobbystack_app", async (db) => await outcome(beginNumberRegistration({ db }, { ...free, countryCode: "FR", carrier: "twilio", selection: {}, ...request() })))).toBe("trial_not_available");
       const unsubscribed = await frenchBusiness(tx, { plan: "pro", subscriptionState: "active" }, false);
       expect(await as(tx, "lobbystack_app", async (db) => await outcome(beginNumberRegistration({ db }, { ...unsubscribed, countryCode: "FR", carrier: "twilio", selection: {}, monthlyPriceCents: 135 })))).toBe("extra_numbers_subscription_required");
       const paying = await frenchBusiness(tx);
@@ -198,21 +221,71 @@ describe.skipIf(!testUrl)("number registrations against dedicated PostgreSQL rol
     });
   });
 
-  it("gives a business on Free its trial number with no verified mobile, transfers calls within its country, and starts billing at cost when it pays", async () => {
+  it("refuses a trial registration, before anything reaches the carrier, without a mobile verified in the number's country", async () => {
     await rollbackTest(async (tx) => {
       const owner = await frenchBusiness(tx, { plan: "free_cloud", subscriptionState: "active" });
-      const id = await submitted(tx, owner);
+      expect(await outcome(begin(tx, owner))).toBe("trial_phone_missing");
+      // A mobile from another country than the number's, or a line the lookup didn't call a mobile.
+      await verifyMobile(tx, owner, "+4915112345678", "DE");
+      expect(await outcome(begin(tx, owner))).toBe("phone_country_mismatch");
+      const landline = frenchMobile();
+      await tx.update(users).set({ phone: landline, phoneVerifiedAt: new Date() }).where(eq(users.id, owner.userId));
+      await tx.insert(onboardingPhoneVerifications).values({ businessId: owner.businessId, userId: owner.userId, phoneE164: landline, countryCode: "FR", lineType: "landline", status: "approved", approvedAt: new Date(), expiresAt: new Date(Date.now() + 600_000), requestFingerprint: "test" });
+      expect(await outcome(begin(tx, owner))).toBe("trial_phone_missing");
+      // Every one is neutral to the caller.
+      const refused = await begin(tx, owner).catch((error: unknown) => error as { code?: string; message?: string });
+      expect(refused).toMatchObject({ code: "phone_not_accepted" });
+      expect(await tx.select({ id: numberRegistrations.id }).from(numberRegistrations).where(eq(numberRegistrations.businessId, owner.businessId))).toEqual([]);
+    });
+  });
+
+  it("refuses a trial registration when the workspace, the person, the phone or the device already had a trial", async () => {
+    await rollbackTest(async (tx) => {
+      // The phone backed a trial in another workspace.
+      const phoneOwner = await frenchBusiness(tx, { plan: "free_cloud", subscriptionState: "active" });
+      const phone = await verifyMobile(tx, phoneOwner);
+      const elsewhere = await frenchBusiness(tx, { plan: "free_cloud", subscriptionState: "active" });
+      await tx.insert(numberTrials).values({ businessId: elsewhere.businessId, userId: elsewhere.userId, verifiedPhone: phone, status: "ended" });
+      expect(await outcome(begin(tx, phoneOwner))).toBe("trial_already_used");
+      // The person started a trial in another workspace.
+      const person = await frenchBusiness(tx, { plan: "free_cloud", subscriptionState: "active" });
+      await verifyMobile(tx, person);
+      const other = await frenchBusiness(tx, { plan: "free_cloud", subscriptionState: "active" });
+      await tx.insert(numberTrials).values({ businessId: other.businessId, userId: person.userId, status: "ended" });
+      expect(await outcome(begin(tx, person))).toBe("trial_already_used");
+      // The workspace had a trial.
+      const workspace = await frenchBusiness(tx, { plan: "free_cloud", subscriptionState: "active" });
+      await verifyMobile(tx, workspace);
+      await tx.insert(numberTrials).values({ businessId: workspace.businessId, userId: workspace.userId, status: "ended" });
+      expect(await outcome(begin(tx, workspace))).toBe("trial_already_used");
+      // The device started a trial in the last 30 days.
+      const device = randomUUID();
+      const deviceOwner = await frenchBusiness(tx, { plan: "free_cloud", subscriptionState: "active" });
+      await verifyMobile(tx, deviceOwner);
+      const third = await frenchBusiness(tx, { plan: "free_cloud", subscriptionState: "active" });
+      await tx.insert(numberTrials).values({ businessId: third.businessId, userId: third.userId, deviceHash: device, status: "ended" });
+      expect(await outcome(begin(tx, deviceOwner, { deviceHash: device }))).toBe("trial_device_limited");
+    });
+  });
+
+  it("gives a business on Free its trial number with a fresh mobile verified in the number's country, transfers calls only to it, and starts billing at cost when it pays", async () => {
+    await rollbackTest(async (tx) => {
+      const owner = await frenchBusiness(tx, { plan: "free_cloud", subscriptionState: "active" });
+      const mobile = await verifyMobile(tx, owner);
+      const device = randomUUID();
+      const id = await submitted(tx, owner, { deviceHash: device });
       expect((await tx.select({ trial: numberRegistrations.trial }).from(numberRegistrations).where(eq(numberRegistrations.id, id)))[0]?.trial).toBe(true);
       await as(tx, "lobbystack_worker", async (db) => await applyNumberRegistrationState({ db }, { businessId: owner.businessId, registrationId: id, state: { status: "approved", flagged: [] } }));
       const approved = await as(tx, "lobbystack_worker", async (db) => await approvedNumberRegistration({ db }, { businessId: owner.businessId, registrationId: id }));
       const claimId = await as(tx, "lobbystack_worker", async (db) => await reserveRegisteredNumberClaim({ db }, { businessId: owner.businessId, registration: approved!, e164: "+33100000004" }));
       const phoneNumberId = await buy(tx, owner.businessId, claimId);
-      expect((await tx.select({ status: numberTrials.status, verifiedPhone: numberTrials.verifiedPhone }).from(numberTrials).where(eq(numberTrials.businessId, owner.businessId)))[0]).toEqual({ status: "active", verifiedPhone: null });
+      expect((await tx.select({ status: numberTrials.status, verifiedPhone: numberTrials.verifiedPhone, deviceHash: numberTrials.deviceHash }).from(numberTrials).where(eq(numberTrials.businessId, owner.businessId)))[0]).toEqual({ status: "active", verifiedPhone: mobile, deviceHash: device });
       expect((await tx.select({ reason: phoneNumbers.reclaimReason }).from(phoneNumbers).where(eq(phoneNumbers.id, phoneNumberId)))[0]?.reason).toBe("trial");
       expect(await tx.select({ id: businessNumberCharges.id }).from(businessNumberCharges).where(eq(businessNumberCharges.phoneNumberId, phoneNumberId))).toEqual([]);
       const refusal = async (phone: string) => await as(tx, "lobbystack_worker", async (db) => await withBusinessTransaction(db, { businessId: owner.businessId, actorType: "worker" }, async (inner) => await transferNumberRefusalInTransaction(inner, { businessId: owner.businessId, phone })));
-      expect(await refusal("+33612345678")).toBeNull();
-      expect(await refusal("+4915112345678")).toBe("trial_transfer_us_canada_only");
+      // As every trial: calls transfer only to the mobile that backs it.
+      expect(await refusal(mobile)).toBeNull();
+      expect(await refusal(frenchMobile())).toBe("trial_transfer_locked");
       await as(tx, "lobbystack_worker", async (db) => await withBusinessTransaction(db, { businessId: owner.businessId, actorType: "worker" }, async (inner) => await convertNumberTrialInTransaction(inner, { businessId: owner.businessId })));
       expect((await tx.select({ billedAtCost: businessNumberCharges.billedAtCost, price: businessNumberCharges.monthlyPriceCents }).from(businessNumberCharges).where(eq(businessNumberCharges.phoneNumberId, phoneNumberId)))[0]).toEqual({ billedAtCost: true, price: 135 });
     });
@@ -221,9 +294,15 @@ describe.skipIf(!testUrl)("number registrations against dedicated PostgreSQL rol
   it("waits for a plan when the trial was used since, and picks another number after a failed purchase", async () => {
     await rollbackTest(async (tx) => {
       const owner = await frenchBusiness(tx, { plan: "free_cloud", subscriptionState: "active" });
+      await verifyMobile(tx, owner);
       const id = await submitted(tx, owner);
       await as(tx, "lobbystack_worker", async (db) => await applyNumberRegistrationState({ db }, { businessId: owner.businessId, registrationId: id, state: { status: "approved", flagged: [] } }));
       const approved = await as(tx, "lobbystack_worker", async (db) => await approvedNumberRegistration({ db }, { businessId: owner.businessId, registrationId: id }));
+      // The phone's verification goes away before the purchase: the claim checks it again, and waits.
+      await tx.update(onboardingPhoneVerifications).set({ status: "canceled" }).where(eq(onboardingPhoneVerifications.businessId, owner.businessId));
+      expect(await as(tx, "lobbystack_worker", async (db) => await outcome(reserveRegisteredNumberClaim({ db }, { businessId: owner.businessId, registration: approved!, e164: "+33100000005" })))).toBe("phone_verification_required");
+      await tx.update(onboardingPhoneVerifications).set({ status: "approved" }).where(eq(onboardingPhoneVerifications.businessId, owner.businessId));
+      // A trial used since the submission waits for a plan.
       await tx.insert(numberTrials).values({ businessId: owner.businessId, userId: owner.userId, status: "ended" });
       expect(await as(tx, "lobbystack_worker", async (db) => await outcome(reserveRegisteredNumberClaim({ db }, { businessId: owner.businessId, registration: approved!, e164: "+33100000005" })))).toBe("trial_already_used");
       await tx.delete(numberTrials).where(eq(numberTrials.businessId, owner.businessId));
@@ -234,6 +313,28 @@ describe.skipIf(!testUrl)("number registrations against dedicated PostgreSQL rol
       expect(await tx.select({ id: outboxMessages.id }).from(outboxMessages).where(and(eq(outboxMessages.businessId, owner.businessId), eq(outboxMessages.topic, "numberRegistration.purchase")))).toHaveLength(2);
       const second = await as(tx, "lobbystack_worker", async (db) => await reserveRegisteredNumberClaim({ db }, { businessId: owner.businessId, registration: approved!, e164: "+33100000006" }));
       expect(second).not.toBe(claimId);
+    });
+  });
+
+  it("verifies a French mobile at the phone step for a registration country's trial, and refuses another country's or an internet number", async () => {
+    await rollbackTest(async (tx) => {
+      const owner = await frenchBusiness(tx, { plan: "free_cloud", subscriptionState: "active" });
+      const verify = { lookupLineType: async () => "mobile", sendCode: async () => ({ sid: "VE-test" }), checkCode: async () => "approved" };
+      expect(await as(tx, "lobbystack_app", async (db) => await outcome(startOnboardingPhoneVerification({ db }, { ...owner, phoneE164: "+4915112345678", countryCode: "DE" }, verify)))).toBe("phone_country_mismatch");
+      expect(await as(tx, "lobbystack_app", async (db) => await outcome(startOnboardingPhoneVerification({ db }, { ...owner, phoneE164: frenchMobile(), countryCode: "FR" }, { ...verify, lookupLineType: async () => "nonFixedVoip" })))).toBe("phone_voip_refused");
+      const mobile = frenchMobile();
+      const { attemptId } = await as(tx, "lobbystack_app", async (db) => await startOnboardingPhoneVerification({ db }, { ...owner, phoneE164: mobile, countryCode: "FR" }, verify));
+      expect(await as(tx, "lobbystack_app", async (db) => await checkOnboardingPhoneVerificationCode({ db }, { ...owner, attemptId, code: "123456" }, verify))).toMatchObject({ approved: true });
+      const { id } = await begin(tx, owner);
+      expect((await tx.select({ trial: numberRegistrations.trial }).from(numberRegistrations).where(eq(numberRegistrations.id, id)))[0]?.trial).toBe(true);
+    });
+  });
+
+  it("asks a paying business for no mobile, as before", async () => {
+    await rollbackTest(async (tx) => {
+      const owner = await frenchBusiness(tx);
+      const { id } = await begin(tx, owner);
+      expect((await tx.select({ trial: numberRegistrations.trial }).from(numberRegistrations).where(eq(numberRegistrations.id, id)))[0]?.trial).toBe(false);
     });
   });
 });

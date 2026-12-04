@@ -16,7 +16,7 @@ The owner decided:
 
 - **Countries**: Spain, Italy, Mexico, France and Germany
 - **Price**: each number costs exactly what the carrier charges LobbyStack for it each month, with no margin, on paid plans
-- **Free trials**: allowed in these countries, because the documents and the carrier's review stand in for the mobile verification other countries use
+- **Free trials**: allowed in these countries, through the same checks as every other free trial number, the mobile verified by text among them, with the documents and the carrier's review on top
 - **No manual step**: from the form to a live number, everything runs through carrier APIs
 
 ## Research
@@ -96,10 +96,11 @@ The trial number costs the business nothing, and LobbyStack pays the carrier's f
 
 ## Trial rules
 
-- The documents and the carrier's approval replace the verified mobile. A registration country doesn't ask for one.
-- One trial per business, user, device and network, as today. The checks run at submission and again at purchase.
+- A trial registration goes through the same checks as every other free trial number: a verified email, a mobile verified by text in the number's country, with internet numbers and landlines refused, and once per business, person, phone and device, by trial and by mark. The documents and the carrier's review come on top.
+- The checks run when the business sends its documents, before anything reaches the carrier, and again when the worker buys the number. A refusal is neutral: `number_trial_unavailable` with the plans, or `phone_not_accepted` for the mobile.
+- On Free, the number step asks for the mobile first, then shows the documents form.
 - The country lock and the blocked countries stay as they are.
-- During the trial, calls transfer to ordinary numbers in the number's country, as well as the numbers allowed today. Premium-rate, shared-cost and personal numbers stay refused.
+- During the trial, calls transfer only to the mobile that backs it, as on every trial.
 - A business that runs out of trial days before approval still gets its number if it subscribes. Without a plan, the registration stays approved and buys nothing.
 
 ## Surfaces

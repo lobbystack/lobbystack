@@ -2862,6 +2862,12 @@ export const numberRegistrations = pgTable(
     monthlyPriceCents: integer("monthly_price_cents"),
     // Submitted for the free trial (migration 0243): its number starts the trial unless the business pays by the time it's bought.
     trial: boolean("trial").default(false).notNull(),
+    // The device, browser time zone and keyed trial marks a trial registration came with, which its trial's claim checks and records.
+    trialDeviceHash: text("trial_device_hash"),
+    trialBrowserTimezone: text("trial_browser_timezone"),
+    trialUserKey: text("trial_user_key"),
+    trialPhoneKey: text("trial_phone_key"),
+    trialKeyVersion: smallint("trial_key_version"),
     rejectionReason: text("rejection_reason"),
     rejectedFields: jsonb("rejected_fields").$type<string[]>().default([]).notNull(),
     claimId: uuid("claim_id").references(() => onboardingNumberClaimEvents.id, { onDelete: "set null" }),

@@ -36,11 +36,6 @@ export function transferPhoneRefusal(phone: string): TransferPhoneRefusal | null
   return type && REFUSED_NUMBER_TYPES.has(type) ? "number_type" : null;
 }
 
-/** The country an E.164 number belongs to, or undefined when libphonenumber can't place it. */
-export function phoneCountry(phone: string): string | undefined {
-  return parsePhoneNumberFromString(phone)?.country;
-}
-
 /** Whether calls can be forwarded or transferred to this number. */
 export function isAllowedTransferPhone(phone: string): boolean {
   return transferPhoneRefusal(phone) === null;
