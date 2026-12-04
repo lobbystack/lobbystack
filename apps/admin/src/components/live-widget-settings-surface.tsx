@@ -22,7 +22,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem,
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "./ui/field";
 import { Input } from "./ui/input";
 import { NativeSelect, NativeSelectOption } from "./ui/native-select";
-import { Skeleton } from "./ui/skeleton";
+import { WidgetKeyCardsSkeleton } from "./loading-skeletons";
 import { surfaceClassName } from "./ui/surface";
 import { Switch } from "./ui/switch";
 import { Textarea } from "./ui/textarea";
@@ -175,9 +175,8 @@ export function LiveWidgetSettingsSurface({ agentId, startAdding = false }: { ag
     <PageSurface title={t("widget.title")}>
       <SectionBlock title={t("widget.keys.title")} action={rows.length ? newKeyButton : null}>
         {businesses.isLoading || keys.isLoading ? (
-          <div className="flex flex-col gap-3" role="status" aria-label={t("widget.keys.loading")}>
-            <Skeleton className="h-[88px] w-full rounded-xl" />
-            <Skeleton className="h-[88px] w-full rounded-xl" />
+          <div role="status" aria-label={t("widget.keys.loading")}>
+            <WidgetKeyCardsSkeleton labels={{ status: t("widget.status.active"), copy: t("widget:manage.copySnippet"), edit: t("widget:manage.edit"), neverUsed: t("widget:manage.neverUsed") }} />
           </div>
         ) : businesses.isError || keys.isError ? (
           <p className="rounded-xl border border-dashed p-8 text-center type-body text-destructive">{t("widget.keys.unavailable")}</p>

@@ -44,8 +44,9 @@ afterEach(() => {
 });
 
 describe("the website widgets list", () => {
-  it("offers a new widget from the empty list with no explanation", async () => {
+  it("shows the list's skeleton while the widgets load, then offers a new widget from the empty list with no explanation", async () => {
     setup();
+    expect(screen.getByRole("status", { name: "widget.keys.loading" }).querySelector("[aria-busy=true]")).toBeTruthy();
     expect(await screen.findByRole("button", { name: "widget:manage.newKey" })).toBeTruthy();
     expect(screen.getByText("widget.keys.empty")).toBeTruthy();
     expect(screen.queryByText("widget.create.description")).toBeNull();

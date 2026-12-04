@@ -688,6 +688,37 @@ export function SectionSkeleton({ title, description, action, children }: { titl
   );
 }
 
+/**
+ * The website widgets list while it loads: each card's color dot, name and status, websites and last
+ * activity, with its copy, edit and menu buttons. Buttons hold their real labels, hidden.
+ */
+export function WidgetKeyCardsSkeleton({ labels, rows = 2 }: { labels: { status: string; copy: string; edit: string; neverUsed: string }; rows?: number }) {
+  return (
+    <div aria-busy="true" className="flex flex-col gap-3">
+      {Array.from({ length: rows }).map((_, index) => (
+        <div aria-hidden="true" className={`${surfaceClassName} flex flex-col gap-4 p-4 sm:flex-row sm:items-center`} key={index}>
+          <div className="flex min-w-0 flex-1 items-start gap-3">
+            <Skeleton className="mt-1.5 size-3 shrink-0 rounded-full" />
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <div className="flex min-w-0 items-center gap-2">
+                <div className="flex h-6 items-center"><Skeleton className="h-4 w-36" /></div>
+                <StatusSkeleton>{labels.status}</StatusSkeleton>
+              </div>
+              <div className="flex h-5 items-center"><Skeleton className="h-3.5 w-56 max-w-full" /></div>
+              <HiddenTextSkeleton className="type-caption">{labels.neverUsed}</HiddenTextSkeleton>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-2 sm:justify-end">
+            <SmallButtonSkeleton label={labels.copy} />
+            <SmallButtonSkeleton label={labels.edit} />
+            <Skeleton className="size-8 rounded-full" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** Placeholder rows for a list of credentials, such as API keys or MCP connections, with the real rows' padding and two text lines. */
 export function CredentialRowsSkeleton({ actions, rows = 2 }: { actions: number; rows?: number }) {
   return (
