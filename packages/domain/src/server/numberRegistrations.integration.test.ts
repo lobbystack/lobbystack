@@ -96,7 +96,7 @@ async function verifyMobile(tx: DatabaseTransaction, owner: { userId: string; bu
 }
 
 /** The request a French owner's browser sends: its time zone and its device cookie's hash. */
-const request = (deviceHash = randomUUID()) => ({ browserTimezone: PARIS, deviceHash });
+const request = (deviceHash: string = randomUUID()) => ({ browserTimezone: PARIS, deviceHash });
 
 /** Starts a French registration as the dashboard's route does, before anything reaches the carrier. */
 async function begin(tx: DatabaseTransaction, owner: { userId: string; businessId: string }, options: { deviceHash?: string; monthlyPriceCents?: number } = {}) {
