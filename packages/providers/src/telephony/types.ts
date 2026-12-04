@@ -1,3 +1,5 @@
+import type { NumberRegistrar } from "./numberRegistration";
+
 /**
  * The carriers LobbyStack can buy numbers from, text through and take calls
  * on. Adding one means a new adapter that implements the capabilities below,
@@ -62,12 +64,19 @@ export interface NumberInventory {
    * order; passing its `orderId` back as `pendingOrderId` checks that order
    * instead of placing another.
    */
-  purchasePhoneNumber(input: { e164: string; countryCode: string; kind: NumberKind; label: string; pendingOrderId?: string }): Promise<{ providerPhoneId: string; e164: string; smsUrl?: string; carrierConnectionId?: string }>;
+  purchasePhoneNumber(input: { e164: string; countryCode: string; kind: NumberKind; label: string; pendingOrderId?: string; registration?: PurchaseRegistration }): Promise<{ providerPhoneId: string; e164: string; smsUrl?: string; carrierConnectionId?: string }>;
   /** Throws CarrierNumberMissingError when the carrier no longer has the number. */
   releasePhoneNumber(input: { providerPhoneId: string }): Promise<void>;
   /** Whether a purchase failed because the number is no longer for sale. */
   isNumberUnavailableError(error: unknown): boolean;
 }
+
+/**
+ * The business's own approved registration, which a purchase in a country
+ * that needs one goes under instead of the deployment's: a Twilio bundle and
+ * its address, or a Telnyx requirement group.
+ */
+export type PurchaseRegistration = { registrationId: string; addressId?: string | undefined };
 
 /** A number order the carrier accepted but hadn't finished when the purchase stopped waiting. */
 export class NumberOrderPendingError extends Error {
@@ -201,4 +210,5 @@ export type CarrierAdapters = {
   verifier?: PhoneVerifier;
   lineTypes?: LineTypeLookup;
   callCost?: CallCostLookup;
+  registrar?: NumberRegistrar;
 };

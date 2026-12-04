@@ -4,6 +4,7 @@ import { alertSmsFrom, appBaseUrl, sipAddress } from "../telephony/config";
 import type { AlertSmsSender, CallCostLookup, CarrierAdapters, NumberInventory, NumberRouting, PhoneVerifier, LineTypeLookup, SmsSender, SmsStatusCallbackIds } from "../telephony/types";
 import { twilioConfigured, twilioRegistration, twilioRegulatoryDocuments } from "./registration";
 import { getTwilioProviderErrorCode, TwilioProvider } from "./twilioProvider";
+import { createTwilioRegistrar } from "./twilioRegistrar";
 
 type Env = Record<string, string | undefined>;
 
@@ -54,9 +55,13 @@ export function createTwilioCarrier(env: Env = process.env, provider?: TwilioPro
     getPhoneNumberMonthlyPrice: (input) => twilio.getPhoneNumberMonthlyPrice(input),
     findOwnedPhoneNumber: (input) => twilio.findOwnedPhoneNumber(input),
     purchasePhoneNumber: async (input) => {
-      const missing = twilioRegistration(input.countryCode, env)?.missing[0];
+      // A business's own bundle stands in for the deployment's.
+      const documents = input.registration
+        ? { bundleSid: input.registration.registrationId, ...(input.registration.addressId ? { addressSid: input.registration.addressId } : {}) }
+        : twilioRegulatoryDocuments(input.countryCode, env);
+      const missing = input.registration ? undefined : twilioRegistration(input.countryCode, env)?.missing[0];
       if (missing) throw new Error(`${missing} is required to buy a number in ${input.countryCode.toUpperCase()}. See docs/voice/runtime.md.`);
-      return await twilio.purchasePhoneNumber({ e164: input.e164, friendlyName: input.label, smsUrl: webhook("sms"), statusCallbackUrl: webhook("status"), ...twilioRegulatoryDocuments(input.countryCode, env) });
+      return await twilio.purchasePhoneNumber({ e164: input.e164, friendlyName: input.label, smsUrl: webhook("sms"), statusCallbackUrl: webhook("status"), ...documents });
     },
     releasePhoneNumber: (input) => twilio.releasePhoneNumber(input),
     isNumberUnavailableError: (error) => getTwilioProviderErrorCode(error) === 21422,
@@ -107,7 +112,11 @@ export function createTwilioCarrier(env: Env = process.env, provider?: TwilioPro
     } : {}),
     getCallPricing: (input) => twilio.getCallTreePricing(input),
   };
-  return { carrier: "twilio", inventory, routing, sms: smsSender(twilio, env), ...(verifier ? { verifier } : {}), lineTypes, callCost };
+  // Bundles in a business's own name upload documents with the account's auth token.
+  const accountSid = env.TWILIO_ACCOUNT_SID?.trim();
+  const authToken = env.TWILIO_AUTH_TOKEN?.trim();
+  const registrar = accountSid && authToken ? createTwilioRegistrar({ accountSid, authToken, email: env.TWILIO_REGULATORY_EMAIL?.trim() || undefined }) : undefined;
+  return { carrier: "twilio", inventory, routing, sms: smsSender(twilio, env), ...(verifier ? { verifier } : {}), lineTypes, callCost, ...(registrar ? { registrar } : {}) };
 }
 
 /**
