@@ -6,16 +6,16 @@ This page lists the limits that keep a business's website chat from running up A
 
 The plan catalog in `packages/shared/src/billing.ts` sets every limit below, and `widgetChatLimitsFor` turns a business's plan into them. A partner's business gets a paid plan's limits, since its partner pays for its chats. A self-hosted server sets none of its own.
 
-| Plan | Conversations a month | Visitor messages per conversation | AI spend cap a month | Bot check on new sessions |
+| Plan | Conversations included a month | Visitor messages per conversation | AI spend cap a month | Bot check on new sessions |
 | --- | --- | --- | --- | --- |
 | Free | 50 | 20 | $1 | Yes |
 | Starter | 500 | 50 | None | No |
 | Pro | 2,000 | 50 | None | No |
-| Enterprise | No limit | 50 | None | No |
+| Enterprise | Custom | 50 | None | No |
 | Partner's business | Its package or pool | 50 | None | No |
 | Self-hosted | No limit | No limit | None | No |
 
-A conversation counts once against the month's allowance, on the first message the agent answers. Past the allowance, the chat stops: plans bill no chats past it, so Starter and Pro stop there too. A partner's package can still price chats past its allowance.
+A conversation counts once against the month's allowance, on the first message the agent answers. Website chat, AI text replies and Instagram share the allowance. What happens past it on each plan is set in the plan catalog and enforced in `reserveUsageInTransaction` in `packages/domain/src/server/usage.ts`. A partner's package keeps its own terms.
 
 Paid plans get 50 messages per conversation, room for a long booking conversation with follow-up questions. Without a cap, a conversation stays open until it goes 24 hours without a message, so one counted conversation could take any number of AI replies.
 
@@ -25,8 +25,8 @@ Paid plans get 50 messages per conversation, room for a long booking conversatio
 
 1. **Message length**: the request schema refuses a message over 1,000 characters, and the widget's message box stops at 1,000.
 2. **Rate limits**: `enforceWidgetRateLimits` applies the plan's tier from `apps/admin/src/lib/widget-policy.ts`.
-3. **Start of a conversation**: a visitor with no open chat starts one only when `canStartWidgetChat` finds the month's AI spend under the cap and a conversation left in the allowance.
-4. **Admission**: `admitWidgetChatMessageInTransaction` in `packages/domain/src/server/widgetChatLimits.ts` counts the conversation's visitor messages, checks the AI spend, and reserves the conversation in the allowance. A conversation the team has taken over costs no AI, so only the message cap applies to it.
+3. **Start of a conversation**: a visitor with no open chat starts one only when `canStartWidgetChat` finds the month's AI spend under the cap and room for another conversation this month.
+4. **Admission**: `admitWidgetChatMessageInTransaction` in `packages/domain/src/server/widgetChatLimits.ts` counts the conversation's visitor messages, checks the AI spend, and reserves the conversation in the month's usage. A conversation the team has taken over costs no AI, so only the message cap applies to it.
 
 Every refusal answers `403` with code `chat_unavailable` and the text "The chat isn't available right now." The visitor sees the same line in their language whatever refused the message, and the response never names the limit. Refusals on the message cap, the AI spend or the allowance record `billing.website_chat_refused` with the reason; rate limit refusals record nothing.
 
