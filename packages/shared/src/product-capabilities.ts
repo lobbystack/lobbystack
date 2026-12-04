@@ -61,6 +61,10 @@ export type CloudPlanFactSheet = {
   outboundCallAttemptsIncluded: number | null;
   knowledgeStorageBytes: number | null;
   dedicatedBusinessNumbers: number | null;
+  /** Website chat conversations a month. Null means no limit. */
+  websiteChatsIncluded: number | null;
+  /** Messages a visitor may send in one website chat conversation. Null means no limit. */
+  websiteChatMessagesPerConversation: number | null;
   /** True when the plan includes voice testing without a telephone number. */
   browserVoiceOnly: boolean;
 };
@@ -81,6 +85,8 @@ export function getCloudPlanFactSheet(
     outboundCallAttemptsIncluded: plan.outboundCallAttemptsIncluded,
     knowledgeStorageBytes: plan.knowledgeStorageBytes,
     dedicatedBusinessNumbers: plan.includedBusinessNumbers,
+    websiteChatsIncluded: plan.chatAiTokensIncluded,
+    websiteChatMessagesPerConversation: plan.chatVisitorMessagesPerConversation,
     browserVoiceOnly:
       plan.voiceSecondsIncluded !== null &&
       (plan.includedBusinessNumbers ?? 0) === 0,

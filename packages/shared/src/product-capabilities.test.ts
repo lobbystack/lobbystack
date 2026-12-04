@@ -54,6 +54,11 @@ describe("cloud plan fact sheets", () => {
     expect(enterprise.browserVoiceOnly).toBe(false);
   });
 
+  it("gives each plan's website chats from the billing catalog", () => {
+    expect([getCloudPlanFactSheet("free_cloud"), getCloudPlanFactSheet("starter"), getCloudPlanFactSheet("pro"), getCloudPlanFactSheet("enterprise")].map((facts) => [facts.websiteChatsIncluded, facts.websiteChatMessagesPerConversation])).toEqual([[50, 20], [500, 50], [2_000, 50], [null, 50]]);
+    for (const slug of ["free_cloud", "starter", "pro", "enterprise"] as const) expect(getCloudPlanFactSheet(slug).websiteChatsIncluded).toBe(billingPlanCatalog[slug].chatAiTokensIncluded);
+  });
+
   it("indexes every hosted plan", () => {
     expect(Object.keys(cloudPlanFactSheets).sort()).toEqual(
       ["enterprise", "free_cloud", "pro", "starter"],
