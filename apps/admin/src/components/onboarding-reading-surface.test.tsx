@@ -39,6 +39,24 @@ describe("the wait after the website step", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
+  it("names the site without a count until the first page is in, then fills the bar as pages come in", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let answer: unknown[] = [{ id: "document", websiteImport: { ...running, importedCount: 0, expectedCount: 10 } }];
+    setup(() => answer, "document");
+    await screen.findByText("reading.starting");
+    expect(screen.queryByText("reading.status")).toBeNull();
+    const bar = () => (document.querySelector("[aria-hidden='true'] > div") as HTMLElement).style.width;
+    expect(bar()).toBe("10%");
+    answer = [{ id: "document", websiteImport: { ...running, importedCount: 4, expectedCount: 10 } }];
+    await act(() => vi.advanceTimersByTimeAsync(2_000));
+    await screen.findByText("reading.status");
+    expect(bar()).toBe("30%");
+    answer = [{ id: "document", websiteImport: { ...running, importedCount: 10, expectedCount: 10 } }];
+    await act(() => vi.advanceTimersByTimeAsync(2_000));
+    await waitFor(() => expect(bar()).toBe("60%"));
+    expect(push).not.toHaveBeenCalled();
+  });
+
   it("moves on when the submitted import fails", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     let answer: unknown[] = [{ id: "document", websiteImport: running }];

@@ -36,7 +36,7 @@ type Activation = {
   paidPlanLive: boolean;
   hasDedicatedNumber: boolean;
   completedWebCalls: number;
-  websiteImport: { status: string; websiteUrl: string; importedCount: number; indexedCount: number } | null;
+  websiteImport: { status: string; websiteUrl: string; importedCount: number; indexedCount: number; expectedCount?: number | null } | null;
 };
 
 function activationBody(activation: Partial<Activation>): Activation {
@@ -101,6 +101,16 @@ describe("dashboard activation card", () => {
     setup({ websiteImport: { status: "crawling", websiteUrl: "https://example.com", importedCount: 4, indexedCount: 0 } });
     expect(await screen.findByText("websiteImport.runningTitle")).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("moves the crawl's bar by pages fetched, and names the site alone until the first page is in", async () => {
+    setup({ websiteImport: { status: "crawling", websiteUrl: "https://example.com", importedCount: 0, indexedCount: 0, expectedCount: 20 } });
+    expect(await screen.findByText("websiteImport.runningTitle")).toBeTruthy();
+    expect(screen.queryByText("websiteImport.runningHint")).toBeNull();
+    cleanup();
+    setup({ websiteImport: { status: "crawling", websiteUrl: "https://example.com", importedCount: 10, indexedCount: 0, expectedCount: 20 } });
+    expect(await screen.findByText("websiteImport.runningHint")).toBeTruthy();
+    expect((document.querySelector("[aria-hidden='true'].bg-muted > div") as HTMLElement).style.width).toBe("35%");
   });
 
   it("invites the operator to hear the agent once the import finishes", async () => {

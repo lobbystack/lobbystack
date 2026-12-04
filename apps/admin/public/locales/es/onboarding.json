@@ -69,6 +69,7 @@
   },
   "reading": {
     "title": "Leyendo su sitio web",
+    "starting": "Leyendo {{host}}…",
     "status_one": "Leyendo {{host}}: {{count}} página hasta ahora",
     "status_many": "Leyendo {{host}}: {{count}} páginas hasta ahora",
     "status_other": "Leyendo {{host}}: {{count}} páginas hasta ahora",

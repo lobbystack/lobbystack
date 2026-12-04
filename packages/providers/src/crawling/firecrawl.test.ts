@@ -109,6 +109,41 @@ describe("FirecrawlProvider", () => {
     expect((await provider().crawl({ url: "https://example.com", locale: "en" })).map((page) => page.url)).toEqual(["https://example.com/pricing", "https://example.com", "https://example.com/blog/post"]);
   });
 
+  it("reports the provider's page counts on every check while the crawl runs", async () => {
+    responses(
+      { id: "job" },
+      { status: "scraping", completed: 0, total: 0, data: [] },
+      { status: "scraping", completed: 2, total: 6, data: [] },
+      // A link crawl's total grows as it finds links; the counts stop at the limit.
+      { status: "scraping", completed: 7, total: 12, data: [] },
+      { status: "completed", completed: 10, total: 10, data: [page("https://example.com/")] },
+    );
+    const onProgress = vi.fn();
+    expect(await provider().crawl({ url: "https://example.com", limit: 8, onProgress })).toHaveLength(1);
+    expect(onProgress.mock.calls.map(([progress]) => progress)).toEqual([
+      { fetched: 0, total: 8 },
+      { fetched: 2, total: 6 },
+      { fetched: 7, total: 8 },
+      { fetched: 8, total: 8 },
+    ]);
+  });
+
+  it("keeps reading when the progress listener throws, and fails as before when the job does", async () => {
+    responses({ id: "job" }, { status: "scraping", completed: 1, total: 2 }, { status: "completed", completed: 2, total: 2, data: [page("https://example.com/")] });
+    expect(await provider().crawl({ url: "https://example.com", onProgress: () => { throw new Error("listener"); } })).toHaveLength(1);
+    const onProgress = vi.fn();
+    responses({ id: "job" }, { status: "scraping", completed: 1, total: 2 }, { status: "failed", completed: 1, total: 2 });
+    await expect(provider().crawl({ url: "https://example.com", onProgress })).rejects.toThrow("crawling provider");
+    expect(onProgress).toHaveBeenCalledWith({ fetched: 1, total: 2 });
+  });
+
+  it("reports nothing when the provider sends no counts", async () => {
+    responses({ id: "job" }, { status: "scraping" }, { status: "completed", data: [page("https://example.com/")] });
+    const onProgress = vi.fn();
+    await provider().crawl({ url: "https://example.com", onProgress });
+    expect(onProgress).not.toHaveBeenCalled();
+  });
+
   it("drops a page someone deleted from the link crawl's pages", async () => {
     responses({ id: "job" }, { status: "completed", data: [page("https://example.com/"), page("https://www.example.com/hours/")] });
     expect((await provider().crawl({ url: "https://example.com", exclude: ["https://example.com/hours"] })).map((entry) => entry.url)).toEqual(["https://example.com/"]);
@@ -195,6 +230,13 @@ describe("refresh reads", () => {
     expect((await provider().scrapePages({ site: "https://example.com", urls: ["https://example.com/a", "https://example.com/b"] })).map((scraped) => scraped.url)).toEqual(["https://example.com/a", "https://example.com/b"]);
     expect(JSON.parse(String(fetcher.mock.calls[0]?.[1].body))).toMatchObject({ urls: ["https://example.com/a", "https://example.com/b"] });
     expect(String(fetcher.mock.calls[0]?.[0])).toBe("https://api.firecrawl.dev/v2/batch/scrape");
+  });
+
+  it("reports a batch's progress out of the pages it was given", async () => {
+    responses({ id: "job" }, { status: "scraping", completed: 1, total: 2, data: [] }, { status: "completed", completed: 2, total: 2, data: [page("https://example.com/a"), page("https://example.com/b")] });
+    const onProgress = vi.fn();
+    await provider().scrapePages({ site: "https://example.com", urls: ["https://example.com/a", "https://example.com/b"], onProgress });
+    expect(onProgress.mock.calls.map(([progress]) => progress)).toEqual([{ fetched: 1, total: 2 }, { fetched: 2, total: 2 }]);
   });
 
   it("asks for nothing when there's nothing to scrape", async () => {
