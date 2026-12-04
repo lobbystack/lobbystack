@@ -53,6 +53,7 @@ export async function currentWebsiteIngestion(tx: DatabaseTransaction, businessI
     importedCount: websiteIngestionJobs.importedCount,
     indexedCount: websiteIngestionJobs.indexedCount,
     pageLimit: websiteIngestionJobs.pageLimit,
+    expectedCount: sql<number | null>`coalesce(${websiteIngestionJobs.expectedCount}, ${websiteIngestionJobs.pageLimit})`,
     updatedAt: websiteIngestionJobs.updatedAt,
     dispatch: sql<WebsiteImportDispatch | null>`${websiteImportDispatchSql("website_ingestion_jobs")}`,
   }).from(websiteIngestionJobs).where(eq(websiteIngestionJobs.businessId, businessId)).orderBy(
