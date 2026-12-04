@@ -88,7 +88,7 @@ Yes. You turn on call forwarding with your phone provider to the assistant's num
 
 ### Can I try it for free?
 
-Yes. LobbyStack's free plan includes 30 voice minutes and a US or Canadian number free for 14 days, with no card. During the trial, transfers go only to the cell phone you verified.
+Yes. LobbyStack's free plan includes 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. During the trial, transfers go only to the cell phone you verified.
 
 ## Set yours up tonight
 

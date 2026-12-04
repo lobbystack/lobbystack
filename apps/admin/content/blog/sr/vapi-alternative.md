@@ -24,7 +24,7 @@ Vapi [stranicu sa cenama](https://vapi.ai/pricing) i [dokumentaciju](https://doc
 | Šta je | AI recepcioner sa API-jem | „Razvojna platforma za pravljenje glasovnih AI agenata“ |
 | Vi podešavate | Znanje, pozdrav, pravila, usluge, prebacivanja | Asistente, squads, alate i promptove |
 | Model | GPT-Live | Transkripciju, model i glas birate sami |
-| Besplatan početak | 30 minuta razgovora i broj iz SAD ili Kanade besplatno 14 dana | $0 za početak, zatim plaćanje po potrošnji |
+| Besplatan početak | 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana | $0 za početak, zatim plaćanje po potrošnji |
 | Plaćena cena | Starter $30, Pro $100 mesečno; partnerski nivoi od $49 | $0.05 po minutu za hostovanje, plus provajderi; Core $29 mesečno |
 | Zakazivanje | Usluge i dostupnost, sa Google Calendar-om, Cal.com-om ili Calendly-jem | Google Calendar alati koje dodajete asistentu |
 | Mnogo kupaca | Jedna firma po kupcu pod platformskim ključem | Dizajnirate sami, uz broj organizacija ograničen paketom |
@@ -98,7 +98,7 @@ Izaberite Vapi ako vam trebaju odlazni pozivi, sopstveni provajderi modela i gla
 
 Izaberite LobbyStack ako vašim kupcima treba da se pozivi prime, zakažu i rezimiraju, i radije biste pravili svoj proizvod nego recepcionera. Odgovara i kada želite kod koji možete da čitate i sami pokrećete: [repozitorijum](https://github.com/lobbystack/lobbystack) je pod MIT licencom, a [Railway šablon](https://docs.lobbystack.com/self-hosting/overview) ga postavlja sa vašim OpenAI i Twilio pristupnim podacima.
 
-Besplatni paket uključuje 30 minuta razgovora i broj iz SAD ili Kanade besplatno 14 dana, pa možete da ga čujete na sadržaju svog sajta pre nego što napišete bilo kakav kod. Glasovi dolaze iz GPT-Live modela, a LobbyStack ne klonira glasove. Ne odgovara AI-jem na dolazne SMS poruke, a čet na sajtu nije deo hostovanih paketa.
+Besplatni paket uključuje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, pa možete da ga čujete na sadržaju svog sajta pre nego što napišete bilo kakav kod. Glasovi dolaze iz GPT-Live modela, a LobbyStack ne klonira glasove. Ne odgovara AI-jem na dolazne SMS poruke, a čet na sajtu nije deo hostovanih paketa.
 
 ## Izvori
 

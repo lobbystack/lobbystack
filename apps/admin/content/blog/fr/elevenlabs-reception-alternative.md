@@ -21,7 +21,7 @@ Reception offre d'excellentes voix et parle plus de 70 langues. LobbyStack vous 
 
 | Critère | ElevenLabs Reception | LobbyStack |
 | --- | --- | --- |
-| Option gratuite | Essai de 14 jours avec 30 crédits, sans carte | 30 minutes vocales, sans carte, numéro américain ou canadien gratuit pendant 14 jours |
+| Option gratuite | Essai de 14 jours avec 30 crédits, sans carte | 30 minutes vocales par mois, sans carte, numéro américain ou canadien gratuit pendant 14 jours |
 | Entrée payante | 29 $ pour 75 crédits (24 $ par mois à l'année) | 30 $ pour 150 minutes (24 $ par mois à l'année) |
 | Dépassement d'entrée | 0,45 $ par crédit | 0,20 $ par minute |
 | Faux numéros et spams | Comptés comme crédits utilisés | Appels de moins de 10 secondes et spams non facturés |
@@ -86,7 +86,7 @@ Choisissez ElevenLabs Reception si la qualité de la voix et le nombre de langue
 
 ## Choisissez LobbyStack si
 
-Choisissez LobbyStack pour 150 minutes à 30 $ et un dépassement à 0,20 $. Vous pouvez tester 30 minutes vocales sur Gratuit, avec un numéro américain ou canadien gratuit pendant 14 jours. Avec le code MIT, vous pouvez auto-héberger, modifier le produit ou le revendre à vos clients.
+Choisissez LobbyStack pour 150 minutes à 30 $ et un dépassement à 0,20 $. Vous pouvez tester 30 minutes vocales par mois sur Gratuit, avec un numéro américain ou canadien gratuit pendant 14 jours. Avec le code MIT, vous pouvez auto-héberger, modifier le produit ou le revendre à vos clients.
 
 ## Sources
 
@@ -103,4 +103,4 @@ Pour d'autres comparaisons, lisez nos guides [Alternative à Rosie](/fr/blog/ros
 
 LobbyStack vous en donne plus pour votre argent. Au même prix annuel de 24 $, vous obtenez deux fois plus de minutes, un dépassement deux fois moins cher, et le premier niveau répond à deux appels à la fois. Reception l'emporte sur les voix, les langues et son mode personnel en premier, et reste un bon choix pour une entreprise qui préfère ces atouts aux minutes et à la propriété du logiciel.
 
-[Essayez LobbyStack avec 30 minutes gratuites](/fr/pricing/), puis comparez le forfait Reception complet avec votre vrai volume d'appels et de chat.
+[Essayez LobbyStack avec 30 minutes gratuites par mois](/fr/pricing/), puis comparez le forfait Reception complet avec votre vrai volume d'appels et de chat.

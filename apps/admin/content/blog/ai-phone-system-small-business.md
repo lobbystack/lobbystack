@@ -112,7 +112,7 @@ What doesn't, from France:
 - Billing in US dollars: the euro amount depends on the exchange rate and your bank.
 - Booking confirmation and reminder texts only go to US and Canadian numbers. Email alerts to your team work anywhere.
 - Google Calendar, Cal.com and Calendly are the only calendars, and there's no direct CRM or business-software integration: you connect other tools through signed webhooks or the REST API.
-- Transfers go to one number, with no introduction of the caller to the person who answers.
+- Transfers go to your transfer number, or to an employee's phone when the caller asks for them by name. The person who answers gets no introduction of the caller.
 
 Pick a French provider if you want a French number, texts to your customers' mobiles or an invoice in euros. Konten has the cheapest minute among the entry plans but doesn't book appointments, Callsens takes five calls at once on its entry plan, and Elio waives its setup fee. LobbyStack fits better if your callers speak many languages, if your team wants to host the code itself, or if you also operate in the US, Canada, the UK, Australia or New Zealand.
 
@@ -133,7 +133,7 @@ Yes. The five French plans in this guide answer in French. LobbyStack speaks 70+
 
 ### Can I try an AI phone system for free?
 
-Yes, at several providers. Konten gives 100 minutes with no card, Callsens 7 days with nothing charged, and Tala 7 days for €1 before VAT. Elio has no free trial. LobbyStack's free plan gives you 30 browser voice minutes with no card and no telephone number, so it can't answer your business line.
+Yes, at several providers. Konten gives 100 minutes with no card, Callsens 7 days with nothing charged, and Tala 7 days for €1 before VAT. Elio has no free trial. LobbyStack's free plan gives you 30 voice minutes a month with no card. Its 14-day trial number is only for the US, Canada and Puerto Rico, so from France you test it with browser calls and it can't answer your business line.
 
 ### How is an AI phone system different from a phone answering service?
 
@@ -141,7 +141,7 @@ A phone answering service puts a person on the line and charges per call; an AI 
 
 ### Can an AI phone system transfer calls to a person?
 
-Yes, all five providers in this guide describe transfers to your team. You decide when: urgent calls, caller requests or certain hours. At LobbyStack, transfers go to one number. If a transfer fails, the receptionist tells the caller and offers to take a message, and your team can get an alert.
+Yes, all five providers in this guide describe transfers to your team. You decide when: urgent calls, caller requests or certain hours. At LobbyStack, transfers go to your transfer number, or to an employee's phone when the caller asks for them by name. If a transfer fails, the receptionist tells the caller and offers to take a message, and your team can get an alert.
 
 ### Do I need to switch phone carriers?
 
@@ -149,4 +149,4 @@ No. You keep your line and forward it to the AI phone system's number: all calls
 
 ## Test an AI phone system on your real calls
 
-Note last month's call count and average length, then compare two or three plans in the 40 and 100 call table. To test LobbyStack, the free plan gives you 30 browser voice minutes with no card and no telephone number. Call it in French with your hardest questions before you pay for a plan and set up forwarding. [Create a free account](https://app.lobbystack.com/en/signup) or [see pricing](/pricing/).
+Note last month's call count and average length, then compare two or three plans in the 40 and 100 call table. To test LobbyStack, the free plan gives you 30 voice minutes a month with no card. From France, you use them on browser calls, since the 14-day trial number is only for the US, Canada and Puerto Rico. Call it in French with your hardest questions before you pay for a plan and set up forwarding. [Create a free account](https://app.lobbystack.com/en/signup) or [see pricing](/pricing/).

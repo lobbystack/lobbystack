@@ -9,7 +9,11 @@ import { assertPublicHttpUrl } from "./urlSafety";
 
 export type CrawlPage = { url: string; title?: string; markdown?: string; language?: string };
 type JobPage = { metadata?: { sourceURL?: string; url?: string; title?: string; language?: string; statusCode?: number }; markdown?: string };
-type JobResponse = { success?: boolean; id?: string; status?: string; next?: string | null; data?: JobPage[] };
+type JobResponse = { success?: boolean; id?: string; status?: string; completed?: number; total?: number; next?: string | null; data?: JobPage[] };
+
+/** How far a running read is: pages fetched so far, out of the pages it expects to fetch. */
+export type CrawlProgress = { fetched: number; total: number };
+export type CrawlProgressListener = (progress: CrawlProgress) => void;
 
 /**
  * A refused crawl request. `transient` marks a rate limit or a server error,
@@ -67,6 +71,24 @@ function without<T extends { url: string }>(pages: T[], exclude: readonly string
   return pages.filter((page) => !excluded.has(pageExclusionKey(page.url) ?? ""));
 }
 
+/**
+ * Passes on a job's page counts. A link crawl's total grows as it finds links,
+ * so both counts stop at the most pages the job takes. A listener that throws
+ * doesn't stop the read.
+ */
+function reportProgress(payload: JobResponse, limit: number, onProgress: CrawlProgressListener): void {
+  const count = (value: unknown) => typeof value === "number" && Number.isFinite(value) ? Math.max(0, Math.floor(value)) : undefined;
+  const completed = count(payload.completed);
+  const total = count(payload.total);
+  if (completed === undefined && total === undefined) return;
+  const expected = Math.min(limit, Math.max(total ?? 0, completed ?? 0) || limit);
+  try {
+    onProgress({ fetched: Math.min(completed ?? 0, expected), total: expected });
+  } catch {
+    // Progress is for show: the read goes on.
+  }
+}
+
 /** The pages whose URL is in `order`, sorted as it lists them. */
 function inOrder(pages: CrawlPage[], order: string[]): CrawlPage[] {
   const rank = new Map(order.map((url, index) => [url, index]));
@@ -87,8 +109,11 @@ export class FirecrawlProvider {
     this.fetchText = config.fetchText ?? createPublicTextFetcher();
   }
 
-  /** Reads up to `limit` pages of the site at `url`, none of those in `exclude`. `locale` is the business's language; without it, the site's own. */
-  async crawl(input: { url: string; limit?: number; locale?: string | null; exclude?: readonly string[] }): Promise<CrawlPage[]> {
+  /**
+   * Reads up to `limit` pages of the site at `url`, none of those in `exclude`. `locale` is the business's language; without it, the site's own.
+   * `onProgress` hears the provider's page counts each time it checks on the read.
+   */
+  async crawl(input: { url: string; limit?: number; locale?: string | null; exclude?: readonly string[]; onProgress?: CrawlProgressListener }): Promise<CrawlPage[]> {
     const url = await assertPublicHttpUrl(input.url);
     const limit = Math.max(1, Math.min(MAX_PAGES, Math.floor(input.limit ?? 50)));
     const deadline = Date.now() + (this.config.timeoutMs ?? 5 * 60_000);
@@ -98,10 +123,10 @@ export class FirecrawlProvider {
       // The address the operator gave is read even when the sitemap leaves it out.
       const candidates = without(listed.some((page) => page.url === url.toString()) ? listed : [{ url: url.toString(), language: null }, ...listed], input.exclude);
       const chosen = selectWebsitePages(candidates, { locale: input.locale, limit });
-      const scraped = await this.runJob("v2/batch/scrape", { urls: chosen, ...SCRAPE_OPTIONS, ignoreInvalidURLs: true }, deadline, chosen.length, url);
+      const scraped = await this.runJob("v2/batch/scrape", { urls: chosen, ...SCRAPE_OPTIONS, ignoreInvalidURLs: true }, deadline, chosen.length, url, input.onProgress);
       return keepLanguage(inOrder(scraped, chosen), input.locale);
     }
-    const crawled = await this.runJob("v1/crawl", { url: url.toString(), limit, scrapeOptions: SCRAPE_OPTIONS }, deadline, limit, url);
+    const crawled = await this.runJob("v1/crawl", { url: url.toString(), limit, scrapeOptions: SCRAPE_OPTIONS }, deadline, limit, url, input.onProgress);
     // The link crawl can't skip a page before reading it, so a deleted one is dropped after.
     const inLanguage = pagesInLanguage(without(crawled, input.exclude), input.locale);
     return keepLanguage(inOrder(inLanguage, selectWebsitePages(inLanguage, { locale: input.locale, limit })), input.locale);
@@ -122,17 +147,17 @@ export class FirecrawlProvider {
   }
 
   /** Scrapes exactly these pages of the site at `site` in one batch, in their order. Each costs a crawling credit. */
-  async scrapePages(input: { site: string; urls: string[] }): Promise<CrawlPage[]> {
+  async scrapePages(input: { site: string; urls: string[]; onProgress?: CrawlProgressListener }): Promise<CrawlPage[]> {
     const site = await assertPublicHttpUrl(input.site);
     const urls = input.urls.slice(0, MAX_PAGES);
     if (!urls.length) return [];
     const deadline = Date.now() + (this.config.timeoutMs ?? 5 * 60_000);
-    const scraped = await this.runJob("v2/batch/scrape", { urls, ...SCRAPE_OPTIONS, ignoreInvalidURLs: true }, deadline, urls.length, site);
+    const scraped = await this.runJob("v2/batch/scrape", { urls, ...SCRAPE_OPTIONS, ignoreInvalidURLs: true }, deadline, urls.length, site, input.onProgress);
     return inOrder(scraped, urls.map((url) => normalizedPageUrl(url) ?? url));
   }
 
   /** Starts a Firecrawl job, waits for it, and collects its pages across result pages. */
-  private async runJob(path: string, body: object, deadline: number, limit: number, site: URL): Promise<CrawlPage[]> {
+  private async runJob(path: string, body: object, deadline: number, limit: number, site: URL, onProgress?: CrawlProgressListener): Promise<CrawlPage[]> {
     const baseUrl = (this.config.baseUrl ?? "https://api.firecrawl.dev").replace(/\/$/, "");
     const request = async (endpoint: string, payload?: object): Promise<JobResponse> => {
       let response: Response;
@@ -161,6 +186,7 @@ export class FirecrawlProvider {
     let payload: JobResponse;
     do {
       payload = await request(statusUrl.toString());
+      if (onProgress) reportProgress(payload, limit, onProgress);
       if (payload.status === "completed") break;
       if (payload.status !== "scraping" && payload.status !== "queued") throw new Error("Website crawl returned an unknown job status.");
       const remaining = deadline - Date.now();

@@ -22,14 +22,14 @@ Goodcall nikad ne meri minute, pa njegov model može da odgovara ponovljenim dug
 | Oblast | Goodcall | LobbyStack |
 | --- | --- | --- |
 | Jedinica naplate | Jedinstveni pozivaoci mesečno, uz paket za svakog agenta | Minuti razgovora, računati po sekundi |
-| Besplatna opcija | Besplatan demo agent; naplata počinje kada povežete broj | Free: 30 minuta razgovora, bez kartice, broj iz SAD ili Kanade besplatno 14 dana |
+| Besplatna opcija | Besplatan demo agent; naplata počinje kada povežete broj | Free: 30 minuta razgovora mesečno, bez kartice, broj iz SAD ili Kanade besplatno 14 dana |
 | Prvi plaćeni paket | $79 za 100 jedinstvenih pozivalaca (oko 150 poziva) | $30 za 150 minuta |
 | Viši nivoi | $129 za 500 pozivalaca, $299 za 2,000 | $100 za 500 minuta |
 | Dodatna potrošnja | 79¢, 26¢ ili 15¢ po dodatnom pozivaocu | $0.20 ili $0.18 po dodatnom minutu |
 | Godišnja naplata | Ne nudi se | $24 ili $80 mesečno |
 | Trajanje poziva | Minuti se ne mere | Troši uključene minute |
 | Spam | Spam i pogrešni brojevi se ne računaju | Ne računaju se spam pozivi koje recepcioner prekine i pozivi kraći od 10 sekundi |
-| Preusmeravanje | Do tri kontakta za eskalaciju, uz ponovne pokušaje | Direktno preusmeravanje na jedan broj, bez najave |
+| Preusmeravanje | Do tri kontakta za eskalaciju, uz ponovne pokušaje | Direktno preusmeravanje na Vaš broj ili na zaposlenog po imenu, bez najave |
 | Istorija | 30 dana na Starter, 90 na Growth, neograničeno na Scale paketu | Snimci i transkripti se čuvaju 90 dana na plaćenim paketima, 30 na Free |
 | Primena | Hostovano | Upravljani cloud ili samostalno hostovanje |
 
@@ -92,7 +92,7 @@ Goodcall cena zavisi od jedinstvenih pozivalaca, pa pitajte kako tretira zajedni
 
 Testirajte pravila preusmeravanja pozivima koji prelaze iz jednog odeljenja u drugo. Pitajte agenta za izdavanje, prijavite hitan kvar, a zatim promenite temu u istom pozivu. Proverite da li čuva podatke pozivaoca kada preusmeri razgovor i šta se dešava kada se prvi kontakt ne javi.
 
-Pustite iste pozive kroz LobbyStack i uporedite evidenciju koju dobija Vaše osoblje. LobbyStack preusmerava poziv na jedan broj, bez najave osobi koja se javi. Ako preusmeravanje ne uspe, recepcioner nudi da primi poruku, a Vaš tim može da dobije obaveštenje „Preusmeravanje poziva nije uspelo“. Pregledajte transkript, rezime, ishod preusmeravanja i eventualno zakazivanje ili poruku.
+Pustite iste pozive kroz LobbyStack i uporedite evidenciju koju dobija Vaše osoblje. LobbyStack preusmerava poziv na Vaš broj za preusmeravanje, ili na zaposlenog koga pozivalac traži po imenu, bez najave osobi koja se javi. Ako preusmeravanje ne uspe, recepcioner nudi da primi poruku, a Vaš tim može da dobije obaveštenje „Preusmeravanje poziva nije uspelo“. Pregledajte transkript, rezime, ishod preusmeravanja i eventualno zakazivanje ili poruku.
 
 ## Izaberite Goodcall ako
 

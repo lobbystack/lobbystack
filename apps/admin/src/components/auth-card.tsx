@@ -195,7 +195,7 @@ export function AuthCard({ mode, google = false, passkey = false, partner }: { m
           return;
         }
         const accountExists = ["USER_ALREADY_EXISTS", "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL"].includes(failure?.code ?? "");
-        if (!login && failure?.code === "COUNTRY_UNAVAILABLE") throw new Error(t("errors.countryUnavailable"));
+        if (!login && failure?.code === "SIGNUP_UNAVAILABLE") throw new Error(t("errors.signupUnavailable"));
         throw new Error(login ? t("errors.incorrectCredentials") : t(accountExists ? "errors.accountExists" : "errors.signupFailed"));
       }
       const result = await response.json() as { token?: string | null };
@@ -233,8 +233,8 @@ export function AuthCard({ mode, google = false, passkey = false, partner }: { m
         body: JSON.stringify({ provider: "google", callbackURL: back("login"), newUserCallbackURL: back("signup"), errorCallbackURL: back("error"), additionalData: { preferredLocale: authLocale } }),
       });
       const result = response.ok ? await response.json() as { url?: unknown } : null;
-      if (!response.ok && (await response.json().catch(() => null) as { code?: string } | null)?.code === "COUNTRY_UNAVAILABLE") {
-        setGoogleError("errors.countryUnavailable");
+      if (!response.ok && (await response.json().catch(() => null) as { code?: string } | null)?.code === "SIGNUP_UNAVAILABLE") {
+        setGoogleError("errors.signupUnavailable");
         setGoogleLoading(false);
         return;
       }
