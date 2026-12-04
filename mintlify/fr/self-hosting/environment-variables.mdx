@@ -20,6 +20,7 @@ Utilisez `.env.example` comme source de référence. Stockez les valeurs de prod
 | `PASSKEY_RP_ID` | Facultatif. Le domaine auquel les clés d'accès sont liées. Par défaut, c'est le nom d'hôte de `APP_BASE_URL`. Indiquez un domaine parent comme `example.com` pour que tous les hôtes en dessous partagent les clés d'accès, ou votre hôte de tunnel pour vos tests. Le modifier rend inutilisables les clés d'accès existantes. |
 | `ENCRYPTION_KEY` | Chiffre les identifiants d'application stockés. |
 | `OTP_HASH_SECRET` | Hache les codes de vérification à usage unique et les codes PIN des appelants. Définissez la même valeur sur l'admin et le worker. La changer rend inutilisables tous les codes PIN enregistrés. |
+| `NUMBER_TRIAL_MARK_SECRET` | Facultatif. Quand `DEPLOYMENT_MODE` vaut `cloud`, l'admin s'en sert comme clé pour ce qu'il garde du courriel et du mobile de chaque essai gratuit, afin qu'une copie de la base de données ne les révèle pas. Utilisez au moins 32 caractères aléatoires et gardez la même valeur une fois définie. Une installation auto-hébergée n'offre pas d'essai gratuit et peut la laisser vide. |
 
 ## Image de marque
 
