@@ -27,6 +27,7 @@ import { useExtraNumbersCheckoutReturn, useStartExtraNumbersCheckout } from "./e
 
 type NumbersResponse = {
   phoneNumbers: PhoneNumberViewModel[];
+  registrationCountries?: string[];
   activeClaim?: { id: string; status: string } | null;
   replacement: { usedAt: string | null; activeClaim?: { id: string; status: string } | null };
   /**
@@ -178,11 +179,11 @@ export function LivePhoneNumberSettingsSurface({ agentId }: { agentId?: string }
   const trial = useQuery({ queryKey: ["number-trial", businessId], enabled: Boolean(businessId) && showPaidPlanRequired && !hasPhoneNumber, queryFn: () => requestJson<{ trial: { status: string } }>(`/api/number-trial?businessId=${encodeURIComponent(businessId)}`) });
   const offersFreeTrial = showPaidPlanRequired && !hasPhoneNumber && !buysExtra && trial.data?.trial?.status === "available";
   // In a country whose regulator wants the business on the paperwork, the business sends its documents instead of picking a number.
-  const outlook = useQuery({ queryKey: ["onboarding-number-countries", businessId], enabled: Boolean(businessId) && canManageTenant && numbers.isSuccess && !businessHasNumber && !numbers.data?.partnerNumbers, queryFn: () => requestJson<{ suggestedCountry: string | null; countryLocked?: boolean; registrationCountries?: string[] }>(`/api/onboarding/numbers?businessId=${encodeURIComponent(businessId)}`) });
+  const outlook = useQuery({ queryKey: ["onboarding-number-countries", businessId], enabled: Boolean(businessId) && canManageTenant && !businessHasNumber && !numbers.data?.partnerNumbers && Boolean(numbers.data?.registrationCountries?.length), queryFn: () => requestJson<{ suggestedCountry: string | null; countryLocked?: boolean; registrationCountries?: string[] }>(`/api/onboarding/numbers?businessId=${encodeURIComponent(businessId)}`) });
   const registrationCountry = !businessHasNumber && outlook.data?.countryLocked && outlook.data.suggestedCountry && outlook.data.registrationCountries?.includes(outlook.data.suggestedCountry) ? outlook.data.suggestedCountry : null;
 
   // The button's label and state come from the number, the plan and the trial, which load one after another, so everything waits for all of them.
-  if (businesses.isLoading || numbers.isLoading || billing.isLoading || trial.isLoading || outlook.isLoading) return (
+  if (businesses.isLoading || numbers.isLoading || billing.isLoading || trial.isLoading) return (
     <div className="flex flex-1 flex-col">
       <div className="w-full space-y-4">
         <ItemGroup spacing="section">
