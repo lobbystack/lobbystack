@@ -23,6 +23,7 @@ import { browserNumberCountry, hostTrialCountryRefusal, isDisposableTrialIdentit
 import { getVoiceSecondsLeftInTransaction, readEndedVoiceSecondsLeftInTransaction } from "./usage";
 import { greetingName } from "./emailGreeting";
 import { recordProductEventInTransaction } from "./productEvents";
+import { NO_NUMBER_TRIAL_MARK_KEYS, numberTrialMarkKeys, numberTrialMarkSecret, type NumberTrialMarkKeys } from "./numberTrialMarks";
 
 export { numberCountryLocked } from "./numberCountryLock";
 
@@ -531,6 +532,20 @@ export async function trialVerifiedPhone(tx: DatabaseTransaction, input: { userI
 }
 
 /**
+ * The keyed trial marks of the person's email and phone, read from their
+ * users row in this transaction, or null keys when the deployment has no
+ * NUMBER_TRIAL_MARK_SECRET. The app role can't read normalized_email or
+ * phone_verified_at: the key trims and lowercases the email as the column
+ * does, and the database functions use the phone's key only while the phone
+ * is verified.
+ */
+export async function numberTrialMarkKeysInTransaction(tx: DatabaseTransaction, userId: string): Promise<NumberTrialMarkKeys> {
+  if (!numberTrialMarkSecret()) return NO_NUMBER_TRIAL_MARK_KEYS;
+  const [user] = await tx.select({ email: users.email, phone: users.phone }).from(users).where(eq(users.id, userId)).limit(1);
+  return numberTrialMarkKeys({ email: user?.email, phone: user?.phone });
+}
+
+/**
  * Whether the business, the person or their verified phone already had a
  * trial. The database function checks the person's membership again, in a
  * snapshot of its own, so someone removed from the team, or a business
@@ -539,7 +554,8 @@ export async function trialVerifiedPhone(tx: DatabaseTransaction, input: { userI
  */
 export async function numberTrialUsedInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string }): Promise<boolean> {
   try {
-    const used = await tx.execute(sql`SELECT app.number_trial_used(${input.businessId}::uuid, ${input.userId}::uuid) AS used`);
+    const keys = await numberTrialMarkKeysInTransaction(tx, input.userId);
+    const used = await tx.execute(sql`SELECT app.number_trial_used(${input.businessId}::uuid, ${input.userId}::uuid, ${keys.userKey}::text, ${keys.phoneKey}::text) AS used`);
     return Boolean((used.rows[0] as { used?: boolean } | undefined)?.used);
   } catch (error) {
     if (errorCode(error) === "42501") throw new AuthorizationError();
@@ -598,7 +614,8 @@ export async function trialEmailInTransaction(tx: DatabaseTransaction, userId: s
  * deleted since, as the claim's per-phone rule reads the trial marks.
  */
 export async function numberTrialPhoneUsedInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string; phone: string }): Promise<boolean> {
-  const used = await tx.execute(sql`SELECT app.number_trial_phone_used(${input.businessId}::uuid, ${input.userId}::uuid, ${input.phone}) AS used`);
+  const { phoneKey } = numberTrialMarkKeys({ phone: input.phone });
+  const used = await tx.execute(sql`SELECT app.number_trial_phone_used(${input.businessId}::uuid, ${input.userId}::uuid, ${input.phone}, ${phoneKey}::text) AS used`);
   return Boolean((used.rows[0] as { used?: boolean } | undefined)?.used);
 }
 

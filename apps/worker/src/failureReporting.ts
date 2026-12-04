@@ -1,7 +1,7 @@
 import type { Job, Worker } from "bullmq";
 
 import type { JobEnvelope } from "@lobbystack/jobs";
-import { captureExceptionToPostHog, emitErrorLog, redactOtelExceptionText } from "@lobbystack/telemetry/node";
+import { captureExceptionToPostHog, emitErrorLog, redactOtelExceptionText, telemetryRelease } from "@lobbystack/telemetry/node";
 
 // A dead Redis or provider stream can emit thousands of these in a minute.
 // Report at most one per kind per window; the next one after the window tells
@@ -74,7 +74,7 @@ function serviceProperties(): Properties {
   return {
     service: "lobbystack-worker",
     environment: process.env.RAILWAY_ENVIRONMENT_NAME ?? process.env.NODE_ENV,
-    release: process.env.RAILWAY_GIT_COMMIT_SHA ?? process.env.RAILWAY_DEPLOYMENT_ID ?? process.env.SERVICE_VERSION ?? "development",
+    release: telemetryRelease(),
   };
 }
 

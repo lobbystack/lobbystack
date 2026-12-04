@@ -6,6 +6,7 @@ import { agents, billingAccounts, businessMemberships, businesses, businessNotif
 import { numberTrialUsedInTransaction, pruneNumberTrialMarks, convertNumberTrialInTransaction, enqueueRefusedCallForwardRefresh, getNumberTrialState, onboardingNumberTrialOutlook, postNumberReleasedInTransaction, sweepNumberReleases, isNumberTrialEnded, joinNumberWaitlist, keepBusinessNumbersInTransaction, loadNumberTrialEmail, markNumberTrialMinutesExhausted, numberStepRedirect, refreshStaleRefusedCallForwards, resolveNumberFallback, resolveRefusedCallForward, sweepNumberTrial } from "./numberTrials";
 import { claimNumberProvisioning, completeNumberProvisioning, failNumberProvisioning, offerBusinessNumbers, reserveOnboardingNumberClaim, searchBusinessNumberInventory, skipOnboardingNumber } from "./phoneNumbers";
 import { checkOnboardingPhoneVerificationCode, startOnboardingPhoneVerification } from "./phoneVerification";
+import { numberTrialMarkKey } from "./numberTrialMarks";
 import { createBusiness } from "./tenancy";
 
 // Explicit opt-in only; never fall back to DATABASE_URL or load an env file.
@@ -20,6 +21,21 @@ const client = testUrl ? createDatabaseClient("lobbystack_migrator", { DATABASE_
 afterAll(async () => { await client?.pool.end(); });
 
 const claimTokenSecret = "number-trial-test-secret";
+// A test-only NUMBER_TRIAL_MARK_SECRET.
+const markSecret = "test-only-number-trial-mark-secret-0123456789";
+
+/** Runs with NUMBER_TRIAL_MARK_SECRET set to the test secret, or unset, then restores it. */
+async function withMarkSecret<T>(run: () => Promise<T>, value: string | null = markSecret): Promise<T> {
+  const previous = process.env.NUMBER_TRIAL_MARK_SECRET;
+  if (value === null) delete process.env.NUMBER_TRIAL_MARK_SECRET;
+  else process.env.NUMBER_TRIAL_MARK_SECRET = value;
+  try {
+    return await run();
+  } finally {
+    if (previous === undefined) delete process.env.NUMBER_TRIAL_MARK_SECRET;
+    else process.env.NUMBER_TRIAL_MARK_SECRET = previous;
+  }
+}
 // The browser time zone the dashboard sends, in Canada like these owners.
 const toronto = "America/Toronto";
 const ownerPhone = "+14165550111";
@@ -510,6 +526,125 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
         await expect(as(tx, "lobbystack_app", db => pruneNumberTrialMarks({ db }))).rejects.toThrow();
         await expect(as(tx, "lobbystack_app", async (db) => await db.execute(sql`select count(*) from public.number_trial_marks`))).rejects.toThrow();
       });
+    });
+
+    const markKeys = async (tx: DatabaseTransaction) => (await tx.execute<{ user_hash: string | null; phone_hash: string | null; user_key: string | null; phone_key: string | null; key_version: number | null }>(sql`select user_hash, phone_hash, user_key, phone_key, key_version from public.number_trial_marks order by created_at, user_key collate "C", phone_key collate "C"`)).rows;
+    /** Gives the owner a verified mobile the way a phone step would, without the step's own trial check. */
+    async function verifiedElsewhere(tx: DatabaseTransaction, owner: { userId: string; businessId: string }, phoneE164: string) {
+      await tx.update(users).set({ phone: phoneE164, phoneVerifiedAt: new Date() }).where(eq(users.id, owner.userId));
+      await tx.insert(onboardingPhoneVerifications).values({ businessId: owner.businessId, userId: owner.userId, phoneE164, countryCode: "CA", lineType: "mobile", status: "approved", approvedAt: new Date(), expiresAt: new Date(Date.now() + 600_000), requestFingerprint: "elsewhere" });
+    }
+    /** The claim function called directly, with keys or, for the previous admin, without (9 arguments). */
+    const reserveDirect = (tx: DatabaseTransaction, owner: { userId: string; businessId: string }, phoneE164: string, keys?: { userKey: string | null; phoneKey: string | null }) => {
+      const selection = JSON.stringify({ countryCode: "CA", kind: "local", trial: true, verifiedPhone: phoneE164 });
+      return as(tx, "lobbystack_app", db => withBusinessTransaction(db, { userId: owner.userId, businessId: owner.businessId, actorType: "operator" }, async (inner) => {
+        await (keys
+          ? inner.execute(sql`SELECT app.reserve_trial_number_claim(${owner.businessId}::uuid, ${owner.userId}::uuid, ${trialNumber}, ${selection}::jsonb, ${"token-hash"}, ${randomUUID()}, ${null}::text, ${null}::text, ${toronto}::text, ${1}::smallint, ${keys.userKey}::text, ${keys.phoneKey}::text)`)
+          : inner.execute(sql`SELECT app.reserve_trial_number_claim(${owner.businessId}::uuid, ${owner.userId}::uuid, ${trialNumber}, ${selection}::jsonb, ${"token-hash"}, ${randomUUID()}, ${null}::text, ${null}::text, ${toronto}::text)`));
+      }));
+    };
+    /** The exception a database function raised, or null when the call went through. */
+    const sqlRefusal = async (call: Promise<unknown>) => await call.then(() => null, (error: { message?: string; cause?: { message?: string } }) => error.cause?.message ?? error.message ?? null);
+    /** The checks the previous admin calls, without keys. */
+    const previousAdminChecks = (tx: DatabaseTransaction, owner: { userId: string; businessId: string }, phoneE164: string) => as(tx, "lobbystack_app", db => withBusinessTransaction(db, { userId: owner.userId, businessId: owner.businessId, actorType: "operator" }, async (inner) => ({
+      used: (await inner.execute<{ used: boolean }>(sql`SELECT app.number_trial_used(${owner.businessId}::uuid, ${owner.userId}::uuid) AS used`)).rows[0]?.used,
+      phoneUsed: (await inner.execute<{ used: boolean }>(sql`SELECT app.number_trial_phone_used(${owner.businessId}::uuid, ${owner.userId}::uuid, ${phoneE164}) AS used`)).rows[0]?.used,
+    })));
+
+    it("keys a trial's mark under NUMBER_TRIAL_MARK_SECRET, and the key alone refuses a second trial for the same email and phone", async () => {
+      await withMarkSecret(async () => rollbackTest(async (tx) => {
+        const email = `${randomUUID()}@example.invalid`;
+        const phone = "+14165550191";
+        const first = await ownerWithEmail(tx, email, "Keyed clinic");
+        await verifyPhone(tx, first, phone);
+        expect(await claimTrial(tx, first)).toBeTruthy();
+        const userKey = numberTrialMarkKey(markSecret, "user", email);
+        const phoneKey = numberTrialMarkKey(markSecret, "phone", phone);
+        expect((await tx.select({ userKey: numberTrials.userKey, phoneKey: numberTrials.phoneKey, keyVersion: numberTrials.keyVersion }).from(numberTrials).where(eq(numberTrials.businessId, first.businessId)))[0]).toEqual({ userKey, phoneKey, keyVersion: 1 });
+        // The mark keeps the unsalted hashes too, for the previous admin during a release.
+        expect(await markKeys(tx)).toEqual([{ user_hash: expect.any(String), phone_hash: expect.any(String), user_key: userKey, phone_key: phoneKey, key_version: 1 }]);
+        await tx.delete(businesses).where(eq(businesses.id, first.businessId));
+        await tx.delete(users).where(eq(users.id, first.userId));
+        // A mark with only its keys, as once the unsalted hashes are gone.
+        await tx.execute(sql`update public.number_trial_marks set user_hash = null, phone_hash = null`);
+        const mark = JSON.stringify(await markKeys(tx));
+        expect(mark).not.toContain(email);
+        expect(mark).not.toContain(phone);
+
+        // The same email signs up again, with a new mobile: the number step and the claim refuse it.
+        const returning = await ownerWithEmail(tx, email, "Returning keyed clinic");
+        expect(await outlook(tx, returning, { ipCountry: "CA" })).toEqual({ verificationNeeded: false, refusal: "trial_already_used" });
+        await verifyPhone(tx, returning, "+14165550192");
+        expect(await outlook(tx, returning, { ipCountry: "CA" })).toEqual({ verificationNeeded: false, refusal: "trial_already_used" });
+        expect(await sqlRefusal(reserveDirect(tx, returning, "+14165550192", { userKey, phoneKey: numberTrialMarkKey(markSecret, "phone", "+14165550192") }))).toBe("trial_already_used");
+        // Another account gets no text for the same mobile, nor a trial with it verified some other way.
+        const samePhone = await ownerWithEmail(tx, `${randomUUID()}@example.invalid`, "Same keyed phone");
+        await expect(as(tx, "lobbystack_app", db => startOnboardingPhoneVerification({ db }, { ...samePhone, phoneE164: phone, countryCode: "CA" }, verify))).rejects.toMatchObject({ status: 409, code: "trial_already_used" });
+        await verifiedElsewhere(tx, samePhone, phone);
+        expect(await outlook(tx, samePhone, { ipCountry: "CA" })).toEqual({ verificationNeeded: false, refusal: "trial_already_used" });
+        expect(await sqlRefusal(reserveDirect(tx, samePhone, phone, { userKey: null, phoneKey }))).toBe("trial_already_used");
+        expect(await tx.select({ id: numberTrials.id }).from(numberTrials).where(eq(numberTrials.businessId, samePhone.businessId))).toEqual([]);
+      }));
+    });
+
+    it("records no keys without the secret, and a mark with only the unsalted hashes still refuses once the secret is set, through the old calls too", async () => {
+      await rollbackTest(async (tx) => {
+        const email = `${randomUUID()}@example.invalid`;
+        const phone = "+14165550193";
+        const first = await ownerWithEmail(tx, email, "Unkeyed clinic");
+        await verifyPhone(tx, first, phone);
+        // With the secret unset, the claim works as before and keys nothing.
+        expect(await withMarkSecret(async () => await claimTrial(tx, first), null)).toBeTruthy();
+        expect((await tx.select({ userKey: numberTrials.userKey, phoneKey: numberTrials.phoneKey, keyVersion: numberTrials.keyVersion }).from(numberTrials).where(eq(numberTrials.businessId, first.businessId)))[0]).toEqual({ userKey: null, phoneKey: null, keyVersion: null });
+        expect(await markKeys(tx)).toEqual([{ user_hash: expect.any(String), phone_hash: expect.any(String), user_key: null, phone_key: null, key_version: null }]);
+        await tx.delete(businesses).where(eq(businesses.id, first.businessId));
+        await tx.delete(users).where(eq(users.id, first.userId));
+
+        await withMarkSecret(async () => {
+          // The same email, by the unsalted hash.
+          const returning = await ownerWithEmail(tx, email, "Returning unkeyed clinic");
+          await verifyPhone(tx, returning, "+14165550194");
+          expect(await outlook(tx, returning, { ipCountry: "CA" })).toEqual({ verificationNeeded: false, refusal: "trial_already_used" });
+          expect(await claimRefusal(claimTrial(tx, returning))).toBe("trial_already_used");
+          // The same mobile, by the unsalted hash.
+          const samePhone = await ownerWithEmail(tx, `${randomUUID()}@example.invalid`, "Same unkeyed phone");
+          await expect(as(tx, "lobbystack_app", db => startOnboardingPhoneVerification({ db }, { ...samePhone, phoneE164: phone, countryCode: "CA" }, verify))).rejects.toMatchObject({ status: 409, code: "trial_already_used" });
+          await verifiedElsewhere(tx, samePhone, phone);
+          expect(await sqlRefusal(reserveDirect(tx, samePhone, phone, { userKey: null, phoneKey: numberTrialMarkKey(markSecret, "phone", phone) }))).toBe("trial_already_used");
+          // The previous admin's calls, without keys, read the same marks.
+          expect(await previousAdminChecks(tx, returning, phone)).toEqual({ used: true, phoneUsed: true });
+          expect(await sqlRefusal(reserveDirect(tx, samePhone, phone))).toBe("trial_already_used");
+          // And still claim a trial where no mark stands, with keys left empty.
+          const fresh = await ownerWithEmail(tx, `${randomUUID()}@example.invalid`, "Previous admin keyed clinic");
+          await verifyPhone(tx, fresh, "+14165550195");
+          expect(await previousAdminChecks(tx, fresh, "+14165550195")).toEqual({ used: false, phoneUsed: false });
+          await reserveDirect(tx, fresh, "+14165550195");
+          expect((await tx.select({ userKey: numberTrials.userKey, phoneKey: numberTrials.phoneKey, keyVersion: numberTrials.keyVersion }).from(numberTrials).where(eq(numberTrials.businessId, fresh.businessId)))[0]).toEqual({ userKey: null, phoneKey: null, keyVersion: null });
+        });
+      });
+    });
+
+    it("clears a mark's email key with its hash after 12 months and keeps a keyed phone's mark 36 months", async () => {
+      await withMarkSecret(async () => rollbackTest(async (tx) => {
+        const owner = await ownerWithEmail(tx, `${randomUUID()}@example.invalid`, "Pruned keyed clinic");
+        await verifyPhone(tx, owner, "+14165550196");
+        expect(await claimTrial(tx, owner)).toBeTruthy();
+        // Marks with keys and no unsalted hashes: one with a phone, one without.
+        await tx.execute(sql`insert into public.number_trial_marks(user_key, phone_key, key_version) values ('user-key-with-phone', 'phone-key-only', 1), ('user-key-without-phone', null, 1)`);
+        const now = new Date();
+        const day = 86_400_000;
+        expect(await as(tx, "lobbystack_worker", db => pruneNumberTrialMarks({ db }, { now: new Date(now.getTime() + 300 * day) }))).toEqual({ deleted: 0 });
+        expect((await markKeys(tx)).map((mark) => mark.user_key)).toEqual([expect.any(String), "user-key-with-phone", "user-key-without-phone"]);
+        // After 12 months the mark without a phone goes, and the others keep only their phone.
+        expect(await as(tx, "lobbystack_worker", db => pruneNumberTrialMarks({ db }, { now: new Date(now.getTime() + 367 * day) }))).toEqual({ deleted: 1 });
+        expect(await markKeys(tx)).toEqual([
+          { user_hash: null, user_key: null, phone_hash: expect.any(String), phone_key: numberTrialMarkKey(markSecret, "phone", "+14165550196"), key_version: 1 },
+          { user_hash: null, user_key: null, phone_hash: null, phone_key: "phone-key-only", key_version: 1 },
+        ]);
+        expect(await as(tx, "lobbystack_worker", db => pruneNumberTrialMarks({ db }, { now: new Date(now.getTime() + 35 * 30 * day) }))).toEqual({ deleted: 0 });
+        expect(await as(tx, "lobbystack_worker", db => pruneNumberTrialMarks({ db }, { now: new Date(now.getTime() + 37 * 31 * day) }))).toEqual({ deleted: 2 });
+        expect(await markKeys(tx)).toEqual([]);
+      }));
     });
 
     it("checks the country again at the claim, so a network switched after the search gets the plans", async () => {
