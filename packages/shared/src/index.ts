@@ -624,10 +624,13 @@ export const widgetSessionResponseSchema = z.object({
 });
 export type WidgetSessionResponse = z.infer<typeof widgetSessionResponseSchema>;
 
+/** The longest message a visitor may send in the website chat. */
+export const WIDGET_CHAT_MESSAGE_MAX_LENGTH = 1_000;
+
 export const widgetChatRequestSchema = z.object({
   visitorId: z.guid(),
   messageId: z.guid(),
-  content: z.string().min(1).max(4_000),
+  content: z.string().min(1).max(WIDGET_CHAT_MESSAGE_MAX_LENGTH),
   locale: z.enum(runtimeLocales).optional(),
 });
 
