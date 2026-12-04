@@ -647,14 +647,17 @@ export async function searchKnowledge(
 const SEARCH_CANDIDATES = 24;
 
 // A chunk's first line: the heading of the section it opens, since chunkText
-// starts a chunk at each Markdown heading. Each retrieval list keeps
-// KNOWLEDGE_PASSAGES_PER_SECTION chunks that open with the same line, so a
-// section that many pages repeat, such as a price FAQ on every industry page,
-// can't fill the list and keep other pages out of the candidates. The first
-// 200 characters, compared bytewise, keep the key cheap for a chunk without a
-// line break, and only each side's best SECTION_SCAN chunks are grouped.
+// starts a chunk at each Markdown heading. Each retrieval list ranks
+// KNOWLEDGE_PASSAGES_PER_SECTION chunks that open with the same line in their
+// place and moves the rest after every other chunk, so a section that many
+// pages repeat, such as a price FAQ on every industry page, can't fill the
+// list and keep other pages out of the candidates. The moved chunks stay in
+// the list, so they still fill the results when little else matched, as when
+// several uploaded files open with the same heading. The first 200
+// characters, compared bytewise, keep the key cheap for a chunk without a line
+// break, and only each side's best SECTION_SCAN chunks are grouped.
 const sectionKey = sql`lower(left(split_part(content, chr(10), 1), 200)) COLLATE "C"`;
-const sectionRepeatsKept = sql.raw(String(KNOWLEDGE_PASSAGES_PER_SECTION));
+const sectionRepeatLast = sql`repeat > ${sql.raw(String(KNOWLEDGE_PASSAGES_PER_SECTION))}`;
 const SECTION_SCAN = sql.raw("400");
 const candidateColumns = sql`"chunkId", "documentId", title, content, "sourceUrl", "sourceRevision", sequence`;
 
@@ -677,7 +680,7 @@ function passageFilters(scope: SearchScope) {
  * parsing every chunk's text on each query ran past the statement timeout at a
  * few thousand chunks. A chunk written before 0227 and not yet filled parses its
  * text here. Prefixing the title's words matches ranking the title and content
- * as one text. A section many pages repeat keeps its best-ranked chunks only.
+ * as one text. A section many pages repeat ranks its further chunks last.
  */
 export function keywordSearchStatement(scope: SearchScope, terms: string[]) {
   if (!terms.length) return null;
@@ -692,8 +695,8 @@ export function keywordSearchStatement(scope: SearchScope, terms: string[]) {
         AND (${chunkWords} @@ to_tsquery('simple', ${any}) OR to_tsvector('simple', d.title) @@ to_tsquery('simple', ${any}))
         ORDER BY rank_all DESC, rank_any DESC, "chunkId" LIMIT ${SECTION_SCAN}
       ) best
-    ) ranked WHERE repeat <= ${sectionRepeatsKept}
-    ORDER BY rank_all DESC, rank_any DESC, "chunkId"
+    ) ranked
+    ORDER BY ${sectionRepeatLast}, rank_all DESC, rank_any DESC, "chunkId"
     LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`;
 }
 
@@ -704,7 +707,7 @@ export function keywordSearchStatement(scope: SearchScope, terms: string[]) {
  * business's chunks once filters apply, and a business's chunks are few enough
  * to compare in tens of milliseconds. The distance is taken inside the CTE so
  * it holds a number per chunk rather than the vector. A section many pages
- * repeat keeps its nearest chunks only.
+ * repeat ranks its further chunks last.
  */
 export function semanticSearchStatement(scope: SearchScope, embedding: number[], fingerprint?: string) {
   return sql`WITH eligible AS MATERIALIZED (SELECT ${passageFields}, c.embedding <=> ${JSON.stringify(embedding)}::vector AS distance ${passageFrom}
@@ -714,8 +717,8 @@ export function semanticSearchStatement(scope: SearchScope, embedding: number[],
       SELECT *, row_number() OVER (PARTITION BY ${sectionKey} ORDER BY distance, "chunkId") AS repeat FROM (
         SELECT * FROM eligible ORDER BY distance, "chunkId" LIMIT ${SECTION_SCAN}
       ) nearest
-    ) ranked WHERE repeat <= ${sectionRepeatsKept}
-    ORDER BY distance, "chunkId" LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`;
+    ) ranked
+    ORDER BY ${sectionRepeatLast}, distance, "chunkId" LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`;
 }
 
 const SEARCH_FAILURE_REASONS = ["embedding_unavailable", "embedding_timeout", "invalid_embedding"] as const;
