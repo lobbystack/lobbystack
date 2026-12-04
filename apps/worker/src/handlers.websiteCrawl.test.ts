@@ -8,13 +8,13 @@ import { applySiteLanguageInTransaction, websiteExcludedPageUrls, endFailedWebsi
 import { WebsiteNotFoundError } from "@lobbystack/providers";
 import { WEBSITE_NOT_FOUND_ERROR } from "@lobbystack/shared";
 
-const mocks = vi.hoisted(() => ({ updates: [] as Array<{ table: unknown; set: Record<string, unknown> }> }));
+const mocks = vi.hoisted(() => ({ updates: [] as Array<{ table: unknown; set: Record<string, unknown> }>, updatesMatchNothing: false }));
 
 /** Every query chains; the import reads as in progress and every update matches a row. */
 function query(table?: unknown): unknown {
   const chain: unknown = new Proxy(function () {}, {
     get(_target, property) {
-      if (property === "then") return (resolve: (rows: unknown[]) => unknown) => resolve([{ id: "row", revision: 0, status: "processing" }]);
+      if (property === "then") return (resolve: (rows: unknown[]) => unknown) => resolve(table && mocks.updatesMatchNothing ? [] : [{ id: "row", revision: 0, status: "processing" }]);
       if (property === "set") return (set: Record<string, unknown>) => { mocks.updates.push({ table, set }); return chain; };
       return () => chain;
     },
@@ -47,7 +47,7 @@ vi.mock("@lobbystack/domain", async (importOriginal) => ({
 
 import { handleJob } from "./handlers";
 
-afterEach(() => { vi.clearAllMocks(); mocks.updates.length = 0; });
+afterEach(() => { vi.clearAllMocks(); vi.useRealTimers(); mocks.updates.length = 0; mocks.updatesMatchNothing = false; });
 
 function crawl(): { job: JobEnvelope; documentId: string; dependencies: Parameters<typeof handleJob>[1] & { crawler: { crawl: ReturnType<typeof vi.fn> } } } {
   const documentId = randomUUID();
@@ -192,7 +192,45 @@ describe("knowledge.crawlWebsite", () => {
     vi.mocked(indexCrawledWebsitePage).mockResolvedValue({ chunkCount: 1 });
 
     await handleJob({ ...job, payload: { ...job.payload, limit: 320 } }, dependencies);
-    expect(dependencies.crawler.crawl).toHaveBeenCalledWith({ url: "https://example.com/", locale: "en", limit: 320 });
+    expect(dependencies.crawler.crawl).toHaveBeenCalledWith({ url: "https://example.com/", locale: "en", limit: 320, onProgress: expect.any(Function) });
+  });
+
+  it("writes the pages fetched so far while the provider reads the site, at most once every few seconds", async () => {
+    const { job, dependencies } = crawl();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.mocked(indexCrawledWebsitePage).mockResolvedValue({ chunkCount: 1 });
+    const crawling = () => mocks.updates.filter((update) => update.table === websiteIngestionJobs && update.set.status === "crawling").map((update) => [update.set.importedCount, update.set.expectedCount]);
+    const seen: unknown[][] = [];
+    dependencies.crawler.crawl.mockImplementationOnce((async ({ onProgress }: { onProgress: (progress: { fetched: number; total: number }) => void }) => {
+      onProgress({ fetched: 1, total: 10 });
+      await vi.waitFor(() => expect(crawling()).toHaveLength(2));
+      // Too soon after the last write: dropped.
+      onProgress({ fetched: 4, total: 10 });
+      vi.advanceTimersByTime(3000);
+      onProgress({ fetched: 7, total: 10 });
+      await vi.waitFor(() => expect(crawling()).toHaveLength(3));
+      seen.push(...crawling());
+      return [{ url: "https://example.com/", markdown: "Home" }];
+    }) as never);
+
+    await expect(handleJob(job, dependencies)).resolves.toMatchObject({ status: "completed" });
+    // The read starts with no count, then climbs before a single page is indexed.
+    expect(seen).toEqual([[0, null], [1, 10], [7, 10]]);
+    const indexing = mocks.updates.findIndex((update) => update.table === websiteIngestionJobs && update.set.status === "indexing");
+    expect(indexing).toBeGreaterThan(mocks.updates.findLastIndex((update) => update.table === websiteIngestionJobs && update.set.status === "crawling"));
+  });
+
+  it("stops before indexing when a progress write finds the read cancelled", async () => {
+    const { job, dependencies } = crawl();
+    dependencies.crawler.crawl.mockImplementationOnce((async ({ onProgress }: { onProgress: (progress: { fetched: number; total: number }) => void }) => {
+      mocks.updatesMatchNothing = true;
+      onProgress({ fetched: 1, total: 10 });
+      return [{ url: "https://example.com/", markdown: "Home" }];
+    }) as never);
+
+    await expect(handleJob(job, dependencies)).resolves.toMatchObject({ status: "skipped" });
+    expect(indexCrawledWebsitePage).not.toHaveBeenCalled();
+    expect(reuseUnchangedWebsitePage).not.toHaveBeenCalled();
   });
 
   it("replaces the website's pages with the ones the read selected", async () => {
