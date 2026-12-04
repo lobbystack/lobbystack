@@ -37,7 +37,7 @@ U LobbyStack partnerskoj konzoli otvorite **Demos** i kliknite **Create demo**. 
 
 Nekoliko stvari koje treba da znate:
 
-- Pozivi u demo verziji troše minute iz vašeg partnerskog fonda. Nivo Free uključuje 30 minuta, dovoljno za nekoliko demo verzija.
+- Pozivi u demo verziji troše minute iz vašeg partnerskog fonda. Nivo Free uključuje 30 minuta mesečno, dovoljno za nekoliko demo verzija.
 - Demo ističe 30 dana posle pravljenja, a link možete da zamenite novim ili da ga isključite.
 - Kada potencijalni klijent klikne **Claim this receptionist**, demo postaje jedna od vaših firmi, a on njen vlasnik, i zadržava svako podešavanje koje ste promenili.
 
@@ -49,7 +49,7 @@ Cene određujete sami. Na stranici **Packages** svaka ponuda ima ime, mesečnu c
 
 Cenu računajte od svojih troškova. Na LobbyStack-u plaćate partnerski nivo, a svi vaši klijenti dele njegov fond:
 
-| Nivo | Mesečna cena | Zajednički fond | Uključeni brojevi telefona |
+| Nivo | Mesečna cena | Zajednički fond mesečno | Uključeni brojevi telefona |
 | --- | --- | --- | --- |
 | Free | $0 | 30 minuta, 50 četova | Jedan probni broj na 14 dana |
 | Starter | $49 | 250 minuta, 1,000 četova | 2 |
@@ -109,7 +109,7 @@ Možete. LobbyStack kod je pod MIT licencom, a svaka partnerska funkcija radi na
 
 ### Koliko košta pokretanje AI agencije za recepcionere?
 
-Na LobbyStack-u možete da počnete za $0. Nivo Free ne traži karticu i uključuje 30 minuta, 50 četova i jedan probni broj na 14 dana. Kada potpišete prvog klijenta, Starter košta $49 mesečno, prema cenama iz oktobra 2026.
+Na LobbyStack-u možete da počnete za $0. Nivo Free ne traži karticu i uključuje 30 minuta i 50 četova mesečno, uz jedan probni broj na 14 dana. Kada potpišete prvog klijenta, Starter košta $49 mesečno, prema cenama iz oktobra 2026.
 
 ### Kako prodati AI glasovne agente lokalnim firmama?
 

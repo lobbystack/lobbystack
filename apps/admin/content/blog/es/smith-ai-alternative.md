@@ -13,7 +13,7 @@ locale: "es"
 canonicalSlug: "smith-ai-alternative"
 ---
 
-Una **alternativa a Smith.ai** puede bajar la entrada de pago de $150 a $30 cuando su propio equipo atiende las escalaciones. LobbyStack incluye 150 minutos de voz en Starter y 30 minutos gratis. Smith.ai Pro empieza en $150 por 75 llamadas.
+Una **alternativa a Smith.ai** puede bajar la entrada de pago de $150 a $30 cuando su propio equipo atiende las escalaciones. LobbyStack incluye 150 minutos de voz en Starter y 30 minutos gratis al mes. Smith.ai Pro empieza en $150 por 75 llamadas.
 
 Smith.ai combina la IA con el acceso a una red de recepcionistas en Norteamérica. LobbyStack ofrece a los negocios reservas, traspaso a una persona, alertas por SMS, transcripciones, resúmenes, código público y autoalojamiento sin cobrar por una capa de personal externo.
 
@@ -21,7 +21,7 @@ Smith.ai combina la IA con el acceso a una red de recepcionistas en Norteaméric
 
 | Aspecto | Smith.ai AI Receptionist | LobbyStack |
 | --- | --- | --- |
-| Asignación gratuita | 25 llamadas; requiere tarjeta | 30 minutos de voz, sin tarjeta, número de EE. UU. o Canadá gratis durante 14 días |
+| Asignación gratuita | 25 llamadas; requiere tarjeta | 30 minutos de voz al mes, sin tarjeta, número de EE. UU. o Canadá gratis durante 14 días |
 | Entrada de pago | Pro desde $150 por 75 llamadas | Starter a $30 por 150 minutos |
 | Respaldo humano | Red de agentes; algunas tareas en vivo se cobran por llamada | Transferencia al equipo que usted configure |
 | Reservas y recogida de datos | Anunciadas | Incluidas con reglas configurables |
@@ -35,7 +35,7 @@ Precios y funciones revisados el 30 de julio de 2026.
 
 La red de agentes en vivo de Smith.ai aporta un valor real a una empresa sin nadie disponible para atender una llamada difícil. Los compradores deberían confirmar qué escalaciones incluye el plan y qué tareas de verificación o agenda con agentes en vivo añaden un cargo por llamada.
 
-Muchos pequeños negocios ya tienen un dueño, un despachador o un empleado de guardia para el trabajo urgente. LobbyStack resuelve las preguntas rutinarias y las reservas, y luego transfiere al número de esa persona las llamadas que requieren criterio. El plan Free permite al equipo probar 30 minutos de esas conversaciones en el navegador antes de pagar.
+Muchos pequeños negocios ya tienen un dueño, un despachador o un empleado de guardia para el trabajo urgente. LobbyStack resuelve las preguntas rutinarias y las reservas, y luego transfiere al número de esa persona las llamadas que requieren criterio. El plan Free permite al equipo probar 30 minutos al mes de esas conversaciones antes de pagar.
 
 LobbyStack también mantiene el flujo de trabajo inspeccionable. Los equipos pueden controlar proveedores, retención de datos, prompts e infraestructura en lugar de esperar a un nivel empresarial para desbloquear una personalización más profunda.
 
@@ -45,13 +45,13 @@ Smith.ai lleva años construyendo operaciones de recepción. Su producto de IA a
 
 Ese modelo de servicio encaja con despachos de abogados, consultoras y otros negocios en los que una llamada difícil puede necesitar a una persona formada ajena al propio personal del cliente. También puede reducir el trabajo de organizar un turno de escalado.
 
-LobbyStack transfiere la llamada al único número que usted configura, y la persona que contesta no recibe antes ningún resumen. Su equipo puede leer la transcripción y el resumen en el panel. LobbyStack no incluye un equipo externo de recepcionistas. La conversación humana queda en manos de su personal o del servicio de atención telefónica que usted elija.
+LobbyStack transfiere la llamada al número que usted configura, o a un empleado que quien llama pide por su nombre, y la persona que contesta no recibe antes ningún resumen. Su equipo puede leer la transcripción y el resumen en el panel. LobbyStack no incluye un equipo externo de recepcionistas. La conversación humana queda en manos de su personal o del servicio de atención telefónica que usted elija.
 
 ## El precio incluye modelos de trabajo distintos
 
 Smith.ai ofrece 25 llamadas en su nivel gratuito. Pro empieza en $150 por 75 llamadas, con una tarifa base publicada de $2 por llamada. Enterprise empieza en $500 por 300 llamadas, con una tarifa base publicada de $1.67 por llamada.
 
-LobbyStack ofrece 30 minutos de voz gratis, 150 minutos por $30 y 500 minutos por $100. El uso por encima de la asignación sigue el precio por minuto del plan.
+LobbyStack ofrece 30 minutos de voz gratis al mes, 150 minutos por $30 y 500 minutos por $100. El uso por encima de la asignación sigue el precio por minuto del plan.
 
 Smith.ai cuesta más en sus puntos de entrada publicados, pero una comparación solo de precio pasa por alto su capa de servicio. La capacidad de agentes en vivo, la configuración inicial gestionada y una operación de recepción madura tienen un costo. LobbyStack baja el precio de entrada del software y de la voz, y deja el escalado en manos de su equipo.
 
@@ -87,7 +87,7 @@ Elija Smith.ai si el respaldo gestionado de agentes en vivo es el centro de la c
 
 ## Elija LobbyStack si
 
-Elija LobbyStack si su personal puede atender las escalaciones y usted quiere 30 minutos gratis, una entrada de pago de $30, reservas y traspaso a una persona, código público, control de proveedores o autoalojamiento.
+Elija LobbyStack si su personal puede atender las escalaciones y usted quiere 30 minutos gratis al mes, una entrada de pago de $30, reservas y traspaso a una persona, código público, control de proveedores o autoalojamiento.
 
 ## Fuentes
 

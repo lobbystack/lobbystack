@@ -106,7 +106,7 @@ Le forfait Starter de LobbyStack coûte 30 $ par mois pour 150 minutes, puis 0,2
 
 Chaque appel commence dans la langue par défaut de votre entreprise, qui peut être le français, l'anglais ou l'espagnol, et le réceptionniste change de langue quand un appelant en parle une autre, parmi plus de 70 langues avec OpenAI GPT-Live. Un réglage distinct, la langue de l'équipe, fixe la langue des messages, notes et demandes qu'il rédige pour vous : un appel en vietnamien ou en espagnol vous arrive donc en français. Il réserve dans Google Calendar, Cal.com ou Calendly, envoie des confirmations par texto aux numéros américains et canadiens quand l'appelant accepte, et transfère les appels urgents à votre équipe.
 
-Ses limites : il n'a pas d'agents humains, donc un appelant qui demande une personne hispanophone arrive chez votre équipe ou laisse un message. Le réceptionniste ne répond pas aux textos. Le forfait Free vous donne 30 minutes vocales et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. La page [réponse téléphonique par IA](/fr/solutions/ai-phone-answering/) montre comment il traite un appel.
+Ses limites : il n'a pas d'agents humains, donc un appelant qui demande une personne hispanophone arrive chez votre équipe ou laisse un message. Le réceptionniste ne répond pas aux textos. Le forfait Free vous donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. La page [réponse téléphonique par IA](/fr/solutions/ai-phone-answering/) montre comment il traite un appel.
 
 ## Combien coûte un secrétariat téléphonique bilingue ?
 
@@ -221,4 +221,4 @@ Sources :
 - **L'espagnol à toute heure pour la facture la plus basse :** Upfirst ou LobbyStack.
 - **Des appelants qui parlent vietnamien, portugais, polonais ou une autre langue que l'espagnol, avec des rendez-vous dans Google Calendar, Cal.com ou Calendly pour 30 $ à 100 $ par mois :** LobbyStack.
 
-Vous voulez entendre LobbyStack passer à l'espagnol avant de payer ? [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) et testez-le avec 30 minutes vocales et un numéro gratuit pendant 14 jours, sans carte. Comparez ensuite les forfaits sur la [page tarifaire de LobbyStack](/fr/pricing/), ou voyez l'ensemble du marché dans [les meilleurs services de réponse téléphonique pour petites entreprises](/fr/blog/best-answering-service-for-small-business/).
+Vous voulez entendre LobbyStack passer à l'espagnol avant de payer ? [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) et testez-le avec 30 minutes vocales par mois et un numéro gratuit pendant 14 jours, sans carte. Comparez ensuite les forfaits sur la [page tarifaire de LobbyStack](/fr/pricing/), ou voyez l'ensemble du marché dans [les meilleurs services de réponse téléphonique pour petites entreprises](/fr/blog/best-answering-service-for-small-business/).

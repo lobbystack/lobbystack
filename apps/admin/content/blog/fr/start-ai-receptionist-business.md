@@ -37,7 +37,7 @@ Dans la console partenaire LobbyStack, ouvrez **Démos** et cliquez sur **Créer
 
 À savoir :
 
-- Les appels de démo consomment les minutes de votre réserve partenaire. Le palier Gratuit inclut 30 minutes, de quoi faire quelques démos.
+- Les appels de démo consomment les minutes de votre réserve partenaire. Le palier Gratuit inclut 30 minutes par mois, de quoi faire quelques démos.
 - Une démo expire 30 jours après sa création, et vous pouvez changer le lien ou la désactiver.
 - Quand le prospect clique sur **Réclamer cette réceptionniste**, la démo devient l'une de vos entreprises, avec le prospect comme propriétaire, et garde les réglages que vous avez modifiés.
 
@@ -49,7 +49,7 @@ Vous fixez vos propres prix. Sur la page **Formules**, chaque formule a un nom, 
 
 Partez de vos coûts. Sur LobbyStack, vous payez un palier partenaire, et tous vos clients partagent sa réserve :
 
-| Palier | Prix mensuel | Réserve partagée | Numéros inclus |
+| Palier | Prix mensuel | Réserve partagée par mois | Numéros inclus |
 | --- | --- | --- | --- |
 | Gratuit | 0 $ | 30 minutes, 50 clavardages | Un numéro d'essai de 14 jours |
 | Starter | 49 $ | 250 minutes, 1 000 clavardages | 2 |
@@ -109,7 +109,7 @@ Oui. Le code de LobbyStack est sous licence MIT, et chaque fonction partenaire m
 
 ### Combien coûte la création d'une agence de réceptionnistes IA ?
 
-Sur LobbyStack, vous pouvez commencer à 0 $. Le palier Gratuit ne demande aucune carte et inclut 30 minutes, 50 clavardages et un numéro d'essai de 14 jours. Quand votre premier client signe, Starter coûte 49 $ par mois, en octobre 2026.
+Sur LobbyStack, vous pouvez commencer à 0 $. Le palier Gratuit ne demande aucune carte et inclut 30 minutes et 50 clavardages par mois, plus un numéro d'essai de 14 jours. Quand votre premier client signe, Starter coûte 49 $ par mois, en octobre 2026.
 
 ### Comment vendre des agents vocaux IA aux entreprises locales ?
 

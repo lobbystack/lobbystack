@@ -37,7 +37,7 @@ In the LobbyStack partner console, open **Demos** and click **Create demo**. Ent
 
 A few things to know:
 
-- Demo calls use your partner pool's minutes. The Free tier includes 30 minutes, enough for a few demos.
+- Demo calls use your partner pool's minutes. The Free tier includes 30 minutes a month, enough for a few demos.
 - A demo expires 30 days after you create it, and you can rotate the link or turn it off.
 - When the prospect clicks **Claim this receptionist**, the demo becomes one of your businesses with the prospect as owner, and keeps any settings you changed.
 
@@ -49,7 +49,7 @@ You set your own prices. On the **Packages** page, each package has a name, a mo
 
 Price from your costs. On LobbyStack, you pay for a partner tier, and all your clients share its pool:
 
-| Tier | Monthly price | Shared pool | Phone numbers included |
+| Tier | Monthly price | Shared pool each month | Phone numbers included |
 | --- | --- | --- | --- |
 | Free | $0 | 30 minutes, 50 chats | One 14-day trial number |
 | Starter | $49 | 250 minutes, 1,000 chats | 2 |
@@ -109,7 +109,7 @@ Yes. LobbyStack's code is MIT licensed, and every partner feature works on a sel
 
 ### How much does it cost to start an AI receptionist business?
 
-On LobbyStack, you can start for $0. The Free tier needs no card and includes 30 minutes, 50 chats and one 14-day trial number. When your first client signs, Starter costs $49 a month, as of October 2026.
+On LobbyStack, you can start for $0. The Free tier needs no card and includes 30 minutes and 50 chats a month, plus one 14-day trial number. When your first client signs, Starter costs $49 a month, as of October 2026.
 
 ### How do you sell AI voice agents to local businesses?
 

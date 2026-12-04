@@ -89,7 +89,7 @@ Oba proizvoda, stanje od 9. oktobra 2026. godine:
 | Kalendari | Google i Outlook | Google Calendar, Cal.com i Calendly |
 | CRM | Ugrađeni Salesforce, HubSpot i Zoho | Webhookovi i REST API; Zapier se povezuje preko njih |
 | AI odgovori na SMS poruke | Da, preko AI SMS agenta (RingCentral napominje da mogu nastati dodatni troškovi) | Ne; Vaš tim odgovara ručno |
-| Preusmeravanje i usmeravanje | Po imenu, lokaciji i ključnoj reči, uz predaju poziva zaposlenom uživo | Jedan broj za preusmeravanje i poruka ako preusmeravanje ne uspe |
+| Preusmeravanje i usmeravanje | Po imenu, lokaciji i ključnoj reči, uz predaju poziva zaposlenom uživo | Vaš broj za preusmeravanje ili zaposleni po imenu, i poruka ako preusmeravanje ne uspe |
 | Glasovi | 8 | Jedan ugrađeni telefonski glas |
 | Naknada za podešavanje | Nije navedena | Nema je ni na jednom paketu |
 | Izvorni kod i samostalno hostovanje | Nije reklamirano | MIT licenca; samostalno hostovanje uz Docker Compose ili Railway |

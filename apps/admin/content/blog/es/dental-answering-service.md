@@ -100,9 +100,9 @@ Peerlogic vende un conmutador telefónico dental con IA encima ([página de prec
 
 El plan Starter de LobbyStack cuesta $30 al mes por 150 minutos y luego $0.20 por minuto. Pro cuesta $100 por 500 minutos y luego $0.18. Con pago anual cuestan $24 y $80 al mes, y ningún plan tiene cargo de configuración. LobbyStack mide el uso por segundo y no cobra el spam ni las llamadas de menos de 10 segundos.
 
-Contesta la línea de su consultorio cuando usted la desvía: en desborde, a la hora de la comida, fuera de horario o en todas las llamadas. Toma el nombre de un paciente nuevo, su aseguradora y el motivo de la visita, y agenda un horario libre en Google Calendar, Cal.com o Calendly dentro de su horario de atención. Si el paciente acepta, envía por mensaje de texto una confirmación y un recordatorio 24 horas antes a números de EE. UU. y Canadá. Usted decide qué síntomas son urgentes, como hinchazón, fiebre o un diente que se cayó por un golpe, y la recepcionista transfiere esas llamadas a un solo número de guardia. Cada llamada empieza en el idioma predeterminado del consultorio, y la recepcionista cambia cuando el paciente habla otro, entre más de 70 idiomas con OpenAI GPT-Live.
+Contesta la línea de su consultorio cuando usted la desvía: en desborde, a la hora de la comida, fuera de horario o en todas las llamadas. Toma el nombre de un paciente nuevo, su aseguradora y el motivo de la visita, y agenda un horario libre en Google Calendar, Cal.com o Calendly dentro de su horario de atención. Si el paciente acepta, envía por mensaje de texto una confirmación y un recordatorio 24 horas antes a números de EE. UU. y Canadá. Usted decide qué síntomas son urgentes, como hinchazón, fiebre o un diente que se cayó por un golpe, y la recepcionista transfiere esas llamadas a su número de transferencia, por ejemplo el celular del dentista de guardia. Cada llamada empieza en el idioma predeterminado del consultorio, y la recepcionista cambia cuando el paciente habla otro, entre más de 70 idiomas con OpenAI GPT-Live.
 
-Sus límites pesan más en un consultorio dental que en la mayoría de los negocios. LobbyStack no declara cumplir HIPAA. No se conecta a Dentrix, Open Dental, Eaglesoft ni a ningún otro software de gestión, así que su equipo copia las citas. No verifica seguros, no hace campañas de recordatorio y no responde los mensajes de texto de los pacientes. El autoalojamiento guarda la copia de las llamadas de LobbyStack en sus propios servidores, pero Twilio y OpenAI siguen procesando el audio. El plan Free le da 30 minutos de voz y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. La página de la [recepcionista con IA para consultorios dentales](/es/solutions/ai-receptionist-for-dental-offices/) explica la configuración.
+Sus límites pesan más en un consultorio dental que en la mayoría de los negocios. LobbyStack no declara cumplir HIPAA. No se conecta a Dentrix, Open Dental, Eaglesoft ni a ningún otro software de gestión, así que su equipo copia las citas. No verifica seguros, no hace campañas de recordatorio y no responde los mensajes de texto de los pacientes. El autoalojamiento guarda la copia de las llamadas de LobbyStack en sus propios servidores, pero Twilio y OpenAI siguen procesando el audio. El plan Free le da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. La página de la [recepcionista con IA para consultorios dentales](/es/solutions/ai-receptionist-for-dental-offices/) explica la configuración.
 
 ## ¿Cuánto cuesta un servicio de recepcionista dental?
 
@@ -169,7 +169,7 @@ Los servicios difieren en quién decide qué es urgente, cómo se entera el dent
 - **PATLive:** los agentes pasan los detalles urgentes a su equipo de guardia.
 - **Dentina:** el desvío de urgencias y llamadas fuera de horario y las transferencias con resumen vienen con Premium.
 - **Viva AI:** las urgencias activan alertas, y Platinum menciona la transferencia en vivo.
-- **LobbyStack (la nuestra):** usted fija las preguntas de triaje y qué respuestas son urgentes, y transfiere a un solo número de guardia. Si la transferencia no conecta, ofrece tomar un mensaje y su equipo puede recibir una alerta "Live call transfer failed".
+- **LobbyStack (la nuestra):** usted fija las preguntas de triaje y qué respuestas son urgentes, y transfiere las urgencias a su número de transferencia. Si la transferencia no conecta, ofrece tomar un mensaje y su equipo puede recibir una alerta "Live call transfer failed".
 
 Ponga sus propias instrucciones para después del cierre en el guion, con sus palabras, y pida a su dentista que las apruebe. Pruebe una llamada de urgencia con cada finalista antes de firmar.
 
@@ -185,7 +185,7 @@ Si su consultorio exige un BAA, descarte a todo proveedor que no lo firme antes 
 
 ### 3. Haga tres llamadas de prueba
 
-Llame a cada finalista tres veces: un paciente nuevo que pregunta si aceptan su seguro, un paciente con hinchazón a las 9 p. m. y un paciente que mueve una limpieza. Haga una en inglés si parte de sus pacientes lo habla. Revise qué dijo el resumen, dónde quedó la cita y si sonó el teléfono de guardia. Pruebas: SAS 14 días, Dentina y Viva 30 días, prueba gratis en PATLive, y LobbyStack Free, con 30 minutos y un número de EE. UU. o Canadá gratis durante 14 días.
+Llame a cada finalista tres veces: un paciente nuevo que pregunta si aceptan su seguro, un paciente con hinchazón a las 9 p. m. y un paciente que mueve una limpieza. Haga una en inglés si parte de sus pacientes lo habla. Revise qué dijo el resumen, dónde quedó la cita y si sonó el teléfono de guardia. Pruebas: SAS 14 días, Dentina y Viva 30 días, prueba gratis en PATLive, y LobbyStack Free, con 30 minutos al mes y un número de EE. UU. o Canadá gratis durante 14 días.
 
 ### 4. Conserve el número del consultorio
 
@@ -234,4 +234,4 @@ Fuentes:
 - **Un conmutador nuevo con IA incluida:** Peerlogic.
 - **Llamadas de desborde y fuera de horario agendadas en Google Calendar, Cal.com o Calendly por $30 a $100 al mes, sin requisito de HIPAA en su revisión de cumplimiento:** LobbyStack.
 
-¿Quiere oír a LobbyStack atender la llamada de un paciente nuevo antes de pagar? [Cree una cuenta gratis](https://app.lobbystack.com/es/signup) y pruébela con 30 minutos de voz y un número gratis durante 14 días, sin tarjeta. Luego compare los planes en la [página de precios de LobbyStack](/es/pricing/) o lea cómo atiende a los pacientes en la página de la [recepcionista con IA para consultorios dentales](/es/solutions/ai-receptionist-for-dental-offices/).
+¿Quiere oír a LobbyStack atender la llamada de un paciente nuevo antes de pagar? [Cree una cuenta gratis](https://app.lobbystack.com/es/signup) y pruébela con 30 minutos de voz al mes y un número gratis durante 14 días, sin tarjeta. Luego compare los planes en la [página de precios de LobbyStack](/es/pricing/) o lea cómo atiende a los pacientes en la página de la [recepcionista con IA para consultorios dentales](/es/solutions/ai-receptionist-for-dental-offices/).
