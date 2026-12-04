@@ -36,7 +36,7 @@ type Activation = {
   paidPlanLive: boolean;
   hasDedicatedNumber: boolean;
   completedWebCalls: number;
-  websiteImport: { status: string; websiteUrl: string; importedCount: number; indexedCount: number } | null;
+  websiteImport: { status: string; websiteUrl: string; importedCount: number; indexedCount: number; expectedCount?: number | null } | null;
 };
 
 function activationBody(activation: Partial<Activation>): Activation {
