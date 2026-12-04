@@ -581,7 +581,7 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
         expect(await sqlRefusal(reserveDirect(tx, returning, "+14165550192", { userKey, phoneKey: numberTrialMarkKey(markSecret, "phone", "+14165550192") }))).toBe("trial_already_used");
         // Another account gets no text for the same mobile, nor a trial with it verified some other way.
         const samePhone = await ownerWithEmail(tx, `${randomUUID()}@example.invalid`, "Same keyed phone");
-        await expect(as(tx, "lobbystack_app", db => startOnboardingPhoneVerification({ db }, { ...samePhone, phoneE164: phone, countryCode: "CA" }, verify))).rejects.toMatchObject({ status: 409, code: "trial_already_used" });
+        await expect(as(tx, "lobbystack_app", db => startOnboardingPhoneVerification({ db }, { ...samePhone, phoneE164: phone, countryCode: "CA" }, verify))).rejects.toMatchObject({ status: 422, reason: "trial_phone_used" });
         await verifiedElsewhere(tx, samePhone, phone);
         expect(await outlook(tx, samePhone, { ipCountry: "CA" })).toEqual({ verificationNeeded: false, refusal: "trial_already_used" });
         expect(await sqlRefusal(reserveDirect(tx, samePhone, phone, { userKey: null, phoneKey }))).toBe("trial_already_used");
@@ -610,7 +610,7 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
           expect(await claimRefusal(claimTrial(tx, returning))).toBe("trial_already_used");
           // The same mobile, by the unsalted hash.
           const samePhone = await ownerWithEmail(tx, `${randomUUID()}@example.invalid`, "Same unkeyed phone");
-          await expect(as(tx, "lobbystack_app", db => startOnboardingPhoneVerification({ db }, { ...samePhone, phoneE164: phone, countryCode: "CA" }, verify))).rejects.toMatchObject({ status: 409, code: "trial_already_used" });
+          await expect(as(tx, "lobbystack_app", db => startOnboardingPhoneVerification({ db }, { ...samePhone, phoneE164: phone, countryCode: "CA" }, verify))).rejects.toMatchObject({ status: 422, reason: "trial_phone_used" });
           await verifiedElsewhere(tx, samePhone, phone);
           expect(await sqlRefusal(reserveDirect(tx, samePhone, phone, { userKey: null, phoneKey: numberTrialMarkKey(markSecret, "phone", phone) }))).toBe("trial_already_used");
           // The previous admin's calls, without keys, read the same marks.
