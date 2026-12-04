@@ -169,10 +169,12 @@ test("a French owner on Free verifies a French mobile, sends the documents for t
     const address = JSON.stringify({ street: "12 rue de la Paix", city: "Paris", postalCode: "75002" });
     const send = async () => await page.request.post("/api/phone-numbers/registrations?countryCode=FR", { headers, multipart: { businessName: "Boulangerie Martin", fields, address, "documentType:business_address_proof_info": "utility_bill", "document:business_address_proof_info": bill } });
     // A trial needs a mobile verified by text first, as every free trial does, and nothing reaches Twilio without one.
+    // The fake serves every test in this file, so count the bundles from here.
+    const bundlesBefore = thirdParties.carrier.bundles.size;
     const refused = await send();
     expect(refused.status()).toBe(422);
     expect(await refused.json()).toMatchObject({ code: "phone_not_accepted" });
-    expect(thirdParties.carrier.bundles.size).toBe(0);
+    expect(thirdParties.carrier.bundles.size).toBe(bundlesBefore);
     const mobile = `+3361234${String(1000 + Math.floor(Math.random() * 9000))}`;
     const started = await page.request.post("/api/onboarding/phone-verification", { headers, data: { phoneNumber: mobile, countryCode: "FR" } });
     expect(started.status(), await started.text()).toBe(202);
