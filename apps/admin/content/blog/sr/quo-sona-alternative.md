@@ -13,7 +13,7 @@ locale: "sr"
 canonicalSlug: "quo-sona-alternative"
 ---
 
-**Alternativa za Quo Sona** može da odgovara na pozive, zakazuje termine i preusmerava pozive bez plaćenog Quo telefonskog paketa. LobbyStack uključuje 30 besplatnih minuta razgovora i 150 minuta za $30. Sona nudi oko 10 besplatnih poziva, a zatim naplaćuje $25 za 40 kredita za pozive, povrh Quo pretplate.
+**Alternativa za Quo Sona** može da odgovara na pozive, zakazuje termine i preusmerava pozive bez plaćenog Quo telefonskog paketa. LobbyStack uključuje 30 besplatnih minuta razgovora mesečno i 150 minuta za $30. Sona nudi oko 10 besplatnih poziva, a zatim naplaćuje $25 za 40 kredita za pozive, povrh Quo pretplate.
 
 Sona se fokusira na javljanje, prikupljanje potencijalnih klijenata, poruke i rezimee unutar Quo. LobbyStack dodaje stvarno zakazivanje termina, prebacivanje na čoveka, SMS obaveštenja, potpunu evidenciju poziva, javni izvorni kod i upravljanu ili samostalno hostovanu primenu.
 
@@ -21,7 +21,7 @@ Sona se fokusira na javljanje, prikupljanje potencijalnih klijenata, poruke i re
 
 | Oblast | Quo Sona | LobbyStack |
 | --- | --- | --- |
-| Uključeno bez dodatka | Oko 10 poziva, ali je potreban plaćeni Quo | 30 minuta razgovora, bez kartice, broj iz SAD ili Kanade besplatno 14 dana |
+| Uključeno bez dodatka | Oko 10 poziva, ali je potreban plaćeni Quo | 30 minuta razgovora mesečno, bez kartice, broj iz SAD ili Kanade besplatno 14 dana |
 | Plaćeni ulazni paket | $25 za 40 poziva | $30 za 150 minuta |
 | Zahtev za platformu | Plaćeni Quo telefonski paket | Nije potreban paket poslovne telefonije |
 | Glavni posao | Javljanje, beleženje potencijalnih klijenata i poruka | Javljanje, zakazivanje, prebacivanje na zaposlenog, rad sa pozivima |
@@ -35,7 +35,7 @@ Cene i funkcije su proverene 30. jula 2026.
 
 Pregledane Sona stranice ističu odgovaranje na pitanja i prikupljanje potencijalnih klijenata ili poruka. Ne navode direktno zakazivanje termina. LobbyStack može da proveri dostupnost, primeni pravila firme, zakaže ili izmeni termin, preusmeri hitnog pozivaoca i zabeleži ishod.
 
-LobbyStack radi i bez Quo pretplate. Paket Free daje firmi 30 minuta da testira te tokove rada. Starter donosi 150 minuta za $30, uz uključena SMS obaveštenja i 20 pokušaja preusmeravanja.
+LobbyStack radi i bez Quo pretplate. Paket Free daje firmi 30 minuta mesečno da testira te tokove rada. Starter donosi 150 minuta za $30, uz uključena SMS obaveštenja i 20 pokušaja preusmeravanja.
 
 Sona odgovara timu koji već želi Quo i treba mu beleženje poruka u zajedničkom sandučetu. LobbyStack odgovara timu koji želi da recepcioner završi više posla i ostane prenosiv između telefonskih provajdera.
 

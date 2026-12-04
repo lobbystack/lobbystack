@@ -13,7 +13,7 @@ locale: "en"
 canonicalSlug: "upfirst-alternative"
 ---
 
-You can test an **Upfirst alternative** without buying a plan. With LobbyStack, you get 30 voice minutes on Free and a US or Canadian number free for 14 days. Upfirst's first published tier costs $24.95 for 30 calls.
+You can test an **Upfirst alternative** without buying a plan. With LobbyStack, you get 30 voice minutes a month on Free and a US or Canadian number free for 14 days. Upfirst's first published tier costs $24.95 for 30 calls.
 
 Upfirst charges by handled call, while LobbyStack charges by voice minute. LobbyStack adds public source code, provider control, and self-hosting that Upfirst's reviewed pages do not advertise.
 
@@ -21,11 +21,11 @@ Upfirst charges by handled call, while LobbyStack charges by voice minute. Lobby
 
 | Area | Upfirst | LobbyStack |
 | --- | --- | --- |
-| Ongoing free plan | No; 14-day trial advertised | 30 voice minutes, no card, US or Canadian number free for 14 days |
-| Entry plan | $24.95 for 30 calls | Free for 30 voice minutes |
+| Ongoing free plan | No; 14-day trial advertised | 30 voice minutes a month, no card, US or Canadian number free for 14 days |
+| Entry plan | $24.95 for 30 calls | Free for 30 voice minutes a month |
 | Paid usage | Call allowances and per-call overages | Minute allowances and per-minute overages |
 | Booking | Direct calendar scheduling | Booking, changes, and business rules |
-| Transfers | Warm and waterfall transfers | Blind transfer to one number |
+| Transfers | Warm and waterfall transfers | Blind transfer to your number, or to an employee by name |
 | Languages | More than 35 advertised | Speaks 70+ languages |
 | Deployment | Hosted service | Managed cloud or self-hosted |
 | Source code | Public pages do not advertise source access | Public MIT-licensed repository |

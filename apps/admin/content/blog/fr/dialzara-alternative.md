@@ -13,7 +13,7 @@ locale: "fr"
 canonicalSlug: "dialzara-alternative"
 ---
 
-Une **alternative à Dialzara** peut fournir plus de deux fois le temps vocal au même prix. Dialzara facture 29 $ pour 60 minutes et 99 $ pour 220. LobbyStack facture 30 $ pour 150 minutes et 100 $ pour 500, avec 30 minutes gratuites pour commencer.
+Une **alternative à Dialzara** peut fournir plus de deux fois le temps vocal au même prix. Dialzara facture 29 $ pour 60 minutes et 99 $ pour 220. LobbyStack facture 30 $ pour 150 minutes et 100 $ pour 500, avec 30 minutes gratuites par mois pour commencer.
 
 LobbyStack inclut aussi réservation, relais humain, alertes SMS, transcriptions, résumés et historique sans répartir le travail entre plusieurs options. Une équipe technique peut examiner le code ou auto-héberger.
 
@@ -21,7 +21,7 @@ LobbyStack inclut aussi réservation, relais humain, alertes SMS, transcriptions
 
 | Critère | Dialzara | LobbyStack |
 | --- | --- | --- |
-| Forfait gratuit durable | Non, essai de 7 jours annoncé | 30 minutes vocales, sans carte, numéro américain ou canadien gratuit pendant 14 jours |
+| Forfait gratuit durable | Non, essai de 7 jours annoncé | 30 minutes vocales par mois, sans carte, numéro américain ou canadien gratuit pendant 14 jours |
 | Entrée payante | 29 $ pour 60 minutes | 30 $ pour 150 minutes |
 | Niveau intermédiaire | 99 $ pour 220 minutes | 100 $ pour 500 minutes |
 | Réservation et transfert | À partir de 99 $ | Workflows pris en charge |
@@ -100,4 +100,4 @@ Choisissez LobbyStack pour 150 minutes à 30 $ ou 500 à 100 $, avec un numéro 
 
 LobbyStack offre la meilleure valeur aux deux niveaux payants comparables. Dialzara sert bien les agences qui veulent son catalogue hébergé, mais facture moins de minutes et réserve plusieurs fonctions d'appel au niveau supérieur.
 
-[Essayez LobbyStack avec 30 minutes gratuites](/fr/pricing/), puis comparez le prix Dialzara avec SMS, calendrier, transferts et règles hors horaires.
+[Essayez LobbyStack avec 30 minutes gratuites par mois](/fr/pricing/), puis comparez le prix Dialzara avec SMS, calendrier, transferts et règles hors horaires.

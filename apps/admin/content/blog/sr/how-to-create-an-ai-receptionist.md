@@ -39,7 +39,7 @@ Nove firme počinju sa glasom Marin, a kasnije možete da izaberete neki drugi o
 
 Započnite probni poziv i govorite kao što bi pozivalac govorio. Pitajte za cene, radno vreme i ono što kupci uvek pogrešno razumeju. Svaki pogrešan odgovor vam govori šta treba da dodate u koraku 6.
 
-Probni pozivi se računaju u 30 minuta razgovora iz paketa Free, pa neka budu kratki.
+Probni pozivi se računaju u 30 minuta razgovora mesečno iz paketa Free, pa neka budu kratki.
 
 ## Korak 4: Nabavite broj telefona
 

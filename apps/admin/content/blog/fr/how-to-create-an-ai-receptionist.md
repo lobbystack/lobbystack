@@ -39,7 +39,7 @@ Les nouvelles entreprises commencent avec la voix Marin, et vous pourrez choisir
 
 Lancez un appel de test et parlez comme le ferait un appelant. Posez des questions sur vos prix, vos horaires et le point que vos clients comprennent toujours de travers. Chaque mauvaise réponse vous indique quoi ajouter à l'étape 6.
 
-Les appels de test comptent dans les 30 minutes vocales du forfait Gratuit : gardez-les courts.
+Les appels de test comptent dans les 30 minutes vocales mensuelles du forfait Gratuit : gardez-les courts.
 
 ## Étape 4 : obtenir un numéro de téléphone
 

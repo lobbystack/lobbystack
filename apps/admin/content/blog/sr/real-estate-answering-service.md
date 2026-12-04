@@ -93,7 +93,7 @@ LobbyStack-ov paket Starter košta 30 dolara mesečno za 150 minuta, a zatim 0,2
 
 Odgovara na sve pozive ili samo na one koje Vaš operater preusmeri, na primer kada ne stignete da se javite tokom razgledanja i uveče. Dodajte svakog agenta kao zaposlenog sa njegovim brojem: pozivalac koji traži Mariju po imenu stiže na Marijin telefon, a ostali pozivi idu na Vaš podrazumevani broj za prebacivanje. Otpremite listove oglasa kao PDF ili uvezite stranice sa svog sajta, i on odgovara na pitanja o ceni, sobama i danima otvorenih vrata na osnovu njih. Zakazuje razgledanja u Google Calendar, Cal.com ili Calendly, ili svako čuva kao zahtev koji Vaš tim potvrđuje kada proveri pristup sa agentom prodavca. Kada pozivalac pristane, šalje SMS potvrdu i podsetnik 24 sata ranije na brojeve iz SAD i Kanade. Recepcioner govori 70+ jezika na OpenAI GPT-Live.
 
-Ograničenja su u nekretninama važna. LobbyStack nema integraciju sa Follow Up Boss-om, kvCORE-om, BoomTown-om ni MLS-om; pozive, termine i nove kontakte šalje u Vaše alate preko webhookova i REST API-ja. Njegovi odgovori su tačni koliko i listovi oglasa koje unesete, pa uklonite nekretninu čim se proda ili uđe u postupak kupoprodaje. Ne obaveštava agenta pre prebacivanja, ne odgovara na SMS poruke, i nijedan recepcioner uživo ne stoji iza njega. Starter prima 10 poziva istovremeno, što može da bude važno za vikend otvorenih vrata; Pro nema ograničenje. Paket Free Vam daje 30 minuta razgovora i broj iz SAD ili Kanade besplatno 14 dana, bez kartice.
+Ograničenja su u nekretninama važna. LobbyStack nema integraciju sa Follow Up Boss-om, kvCORE-om, BoomTown-om ni MLS-om; pozive, termine i nove kontakte šalje u Vaše alate preko webhookova i REST API-ja. Njegovi odgovori su tačni koliko i listovi oglasa koje unesete, pa uklonite nekretninu čim se proda ili uđe u postupak kupoprodaje. Ne obaveštava agenta pre prebacivanja, ne odgovara na SMS poruke, i nijedan recepcioner uživo ne stoji iza njega. Starter prima 10 poziva istovremeno, što može da bude važno za vikend otvorenih vrata; Pro nema ograničenje. Paket Free Vam daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice.
 
 ## Koliko košta usluga javljanja na pozive za agenta za nekretnine?
 
@@ -152,7 +152,7 @@ Preusmerite postojeći broj kod svog operatera, da bi kupci i dalje zvali broj s
 
 ### 4. Obavite tri probna poziva
 
-Pozovite svakog finalistu tri puta: kao kupac koji pita za oglas, kao prodavac koji pita koliko mu vredi kuća, i kao klijent u toku kupoprodaje koji u 20 časova traži svog agenta. Jedan poziv obavite na engleskom ako Vaši kupci govore engleski. Proverite sažetak, gde je razgledanje završilo i da li je zazvonio pravi telefon. Probe: PATLive 14 dana, Upfirst 14 dana ili 100 poziva, Rosie 7 dana, Smith.ai AI 25 besplatnih poziva mesečno, i LobbyStack Free, sa 30 minuta i brojem iz SAD ili Kanade besplatno 14 dana.
+Pozovite svakog finalistu tri puta: kao kupac koji pita za oglas, kao prodavac koji pita koliko mu vredi kuća, i kao klijent u toku kupoprodaje koji u 20 časova traži svog agenta. Jedan poziv obavite na engleskom ako Vaši kupci govore engleski. Proverite sažetak, gde je razgledanje završilo i da li je zazvonio pravi telefon. Probe: PATLive 14 dana, Upfirst 14 dana ili 100 poziva, Rosie 7 dana, Smith.ai AI 25 besplatnih poziva mesečno, i LobbyStack Free, sa 30 minuta mesečno i brojem iz SAD ili Kanade besplatno 14 dana.
 
 ## Pitanja o uslugama javljanja na pozive za nekretnine
 
@@ -201,4 +201,4 @@ Izvori:
 - **Prvo AI, a osoblje Smith.ai-ja za teške pozive:** Smith.ai AI Receptionist.
 - **Višak poziva i večernji pozivi upućeni svakom agentu po imenu, i razgledanja zakazana u Google Calendar, Cal.com ili Calendly za 30 do 100 dolara mesečno:** LobbyStack.
 
-Želite da čujete kako LobbyStack prima zahtev za razgledanje pre nego što platite? [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) i isprobajte ga sa 30 minuta razgovora i besplatnim brojem 14 dana, bez kartice. Zatim uporedite pakete na [LobbyStack stranici sa cenama](/sr/pricing/), ili pogledajte kako odgovara na poziv na stranici [AI javljanje na telefon](/sr/solutions/ai-phone-answering/).
+Želite da čujete kako LobbyStack prima zahtev za razgledanje pre nego što platite? [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) i isprobajte ga sa 30 minuta razgovora mesečno i besplatnim brojem 14 dana, bez kartice. Zatim uporedite pakete na [LobbyStack stranici sa cenama](/sr/pricing/), ili pogledajte kako odgovara na poziv na stranici [AI javljanje na telefon](/sr/solutions/ai-phone-answering/).

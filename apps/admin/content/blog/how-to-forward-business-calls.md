@@ -137,7 +137,7 @@ For after-hours coverage, turn on all-calls forwarding when you close and turn i
 
 ### Where LobbyStack fits
 
-LobbyStack answers the calls your carrier forwards to its number. It has no built-in overflow schedule, so your forwarding rule decides which calls it gets. A caller you miss can still get answers from your business information and book a time in your Google Calendar, Cal.com or Calendly. The receptionist also takes messages, emails your team an alert, and transfers urgent calls to one number. Each call gets a summary, a transcript and a recording in the dashboard. The receptionist speaks 70+ languages on OpenAI GPT-Live.
+LobbyStack answers the calls your carrier forwards to its number. It has no built-in overflow schedule, so your forwarding rule decides which calls it gets. A caller you miss can still get answers from your business information and book a time in your Google Calendar, Cal.com or Calendly. The receptionist also takes messages, emails your team an alert, and transfers urgent calls to your transfer number. Each call gets a summary, a transcript and a recording in the dashboard. The receptionist speaks 70+ languages on OpenAI GPT-Live.
 
 Set the transfer number to a phone that doesn't forward its missed calls back to LobbyStack. Otherwise a transfer nobody answers can land on the receptionist again. To decide what it should say on each call, start from these [phone answering scripts](/blog/phone-answering-script/). If you're still weighing a person against software, read [what a phone answering service is](/blog/what-is-a-phone-answering-service/) and [where voicemail still works](/blog/ai-receptionist-vs-voicemail/).
 
@@ -179,4 +179,4 @@ Yes. You forward to the AI receptionist's phone number like any other number. Oo
 
 ## Hear the receptionist before you forward a line
 
-LobbyStack's Free plan gives you 30 voice minutes and a US or Canadian number free for 14 days, with no card. Dial your no-answer code to send it only the calls you miss, and see how it handles them. To keep the number, Starter costs $30 a month ($24 a month billed annually) for 150 minutes, with no setup fee, and you can cancel without a fee. [Start free](https://app.lobbystack.com/en/signup) or [compare plans](/pricing/).
+LobbyStack's Free plan gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. Dial your no-answer code to send it only the calls you miss, and see how it handles them. To keep the number, Starter costs $30 a month ($24 a month billed annually) for 150 minutes, with no setup fee, and you can cancel without a fee. [Start free](https://app.lobbystack.com/en/signup) or [compare plans](/pricing/).

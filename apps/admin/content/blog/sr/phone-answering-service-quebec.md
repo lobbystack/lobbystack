@@ -112,4 +112,4 @@ Call centri iz tabele nude uslugu 24/7, često u skupljem paketu od paketa za ra
 
 ## Isprobajte pre nego što izaberete
 
-Uzmite broj poziva iz prošlog meseca i nađite svoj red u tabeli za 40 poziva. Ako Vas zanima AI recepcioner, besplatni paket LobbyStacka daje 30 minuta razgovora i besplatan američki ili kanadski broj na 14 dana, bez kartice. Pozovite ga na francuskom sa svojim pravim pitanjima. [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) ili [pogledajte cene](/sr/pricing/).
+Uzmite broj poziva iz prošlog meseca i nađite svoj red u tabeli za 40 poziva. Ako Vas zanima AI recepcioner, besplatni paket LobbyStacka daje 30 minuta razgovora mesečno i besplatan američki ili kanadski broj na 14 dana, bez kartice. Pozovite ga na francuskom sa svojim pravim pitanjima. [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) ili [pogledajte cene](/sr/pricing/).

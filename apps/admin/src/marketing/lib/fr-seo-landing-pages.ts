@@ -1113,9 +1113,9 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
   "/solutions/ai-receptionist-for-appliance-repair/": tradeCopy(
     "/solutions/ai-receptionist-for-appliance-repair/",
     {
-      title: "Réceptionniste IA pour la réparation d’électroménagers | LobbyStack",
+      title: "Réceptionniste IA en réparation d’électroménagers, 24 h/24 | LobbyStack",
       description:
-        "Réceptionniste IA pour la réparation d’électroménagers qui note la marque, le modèle et la panne, annonce vos frais de diagnostic et réserve la visite.",
+        "Réceptionniste IA pour réparateurs d’électroménagers : répond 24 h/24, note marque, modèle et panne, annonce vos frais de diagnostic et réserve la visite. Dès 30 $/mois.",
       eyebrow: "Réparation d’électroménagers",
       h1: "Un réceptionniste IA pour la réparation d’électroménagers qui note le modèle avant la visite",
       intro:

@@ -22,14 +22,14 @@ Goodcall ne compte jamais les minutes, et son modèle favorise donc les appels l
 | Critère | Goodcall | LobbyStack |
 | --- | --- | --- |
 | Unité | Appelants uniques par mois, un forfait par agent | Minutes vocales, comptées à la seconde |
-| Option gratuite | Agent de démonstration gratuit ; facturation à la connexion d'un numéro | Gratuit : 30 minutes vocales, sans carte, numéro américain ou canadien gratuit pendant 14 jours |
+| Option gratuite | Agent de démonstration gratuit ; facturation à la connexion d'un numéro | Gratuit : 30 minutes vocales par mois, sans carte, numéro américain ou canadien gratuit pendant 14 jours |
 | Premier forfait payant | 79 $ pour 100 appelants uniques (environ 150 appels) | 30 $ pour 150 minutes |
 | Niveaux supérieurs | 129 $ pour 500 appelants, 299 $ pour 2 000 | 100 $ pour 500 minutes |
 | Usage supplémentaire | 0,79 $, 0,26 $ ou 0,15 $ par appelant en plus | 0,20 $ ou 0,18 $ par minute en plus |
 | Paiement annuel | Non proposé | 24 $ ou 80 $ par mois |
 | Durée | Minutes non comptées | Déduites du quota |
 | Spam | Spam et faux numéros non comptés | Spam raccroché par le réceptionniste et appels de moins de 10 secondes non comptés |
-| Transferts | Jusqu'à trois contacts d'escalade, avec nouvelles tentatives | Transfert aveugle vers un seul numéro |
+| Transferts | Jusqu'à trois contacts d'escalade, avec nouvelles tentatives | Transfert aveugle vers votre numéro, ou vers un employé demandé par son nom |
 | Historique | 30 jours sur Starter, 90 sur Growth, illimité sur Scale | Enregistrements et transcriptions conservés 90 jours sur les forfaits payants, 30 sur Gratuit |
 | Déploiement | Hébergé | Cloud géré ou auto-hébergement |
 
@@ -90,7 +90,7 @@ Le prix Goodcall dépend des appelants uniques. Demandez comment le service trai
 
 Testez ensuite les règles entre services. Demandez la location, signalez une réparation urgente, puis changez de sujet pendant l'appel. Vérifiez si l'agent conserve le nom, le motif et les coordonnées pendant le transfert, et ce qui se passe si le premier contact ne répond pas.
 
-Faites passer les mêmes appels dans LobbyStack. Le réceptionniste transfère l'appel vers un seul numéro sans présenter l'appel à la personne qui décroche. Si le transfert échoue, il propose de prendre un message, et votre équipe peut recevoir une alerte « Transfert d'appel échoué ». Comparez la transcription, le résumé, le transfert et le message laissé.
+Faites passer les mêmes appels dans LobbyStack. Le réceptionniste transfère l'appel vers votre numéro de transfert, ou vers un employé que l'appelant demande par son nom, sans présenter l'appel à la personne qui décroche. Si le transfert échoue, il propose de prendre un message, et votre équipe peut recevoir une alerte « Transfert d'appel échoué ». Comparez la transcription, le résumé, le transfert et le message laissé.
 
 ## Choisissez Goodcall si
 
