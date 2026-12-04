@@ -13,7 +13,7 @@ locale: "en"
 canonicalSlug: "dialzara-alternative"
 ---
 
-A **Dialzara alternative** can include more voice time at a similar price. Dialzara charges $29 for 60 minutes and $99 for 220. LobbyStack charges $30 for 150 minutes and $100 for 500. You can test 30 voice minutes on Free, with a US or Canadian number free for 14 days.
+A **Dialzara alternative** can include more voice time at a similar price. Dialzara charges $29 for 60 minutes and $99 for 220. LobbyStack charges $30 for 150 minutes and $100 for 500. You can test 30 voice minutes a month on Free, with a US or Canadian number free for 14 days.
 
 LobbyStack also includes booking, human handoff, SMS alerts, transcripts, summaries, and call history without pushing the receptionist workflow into separate add-ons. Technical teams can inspect the source or self-host it.
 
@@ -21,7 +21,7 @@ LobbyStack also includes booking, human handoff, SMS alerts, transcripts, summar
 
 | Area | Dialzara | LobbyStack |
 | --- | --- | --- |
-| Ongoing free plan | No; 7-day trial advertised | 30 voice minutes, no card, US or Canadian number free for 14 days |
+| Ongoing free plan | No; 7-day trial advertised | 30 voice minutes a month, no card, US or Canadian number free for 14 days |
 | Entry paid plan | $29 for 60 minutes | $30 for 150 minutes |
 | Mid-tier plan | $99 for 220 minutes | $100 for 500 minutes |
 | Booking and warm transfer | Starts on the $99 plan | Supported receptionist workflows |
@@ -110,4 +110,4 @@ Choose LobbyStack for 150 minutes at $30 or 500 at $100, with a dedicated number
 
 LobbyStack offers the stronger receptionist value at both comparable paid tiers. Dialzara deserves consideration for its hosted agency and white-label catalog, but buyers pay more for less voice time and must move upmarket for several core call features.
 
-[Try LobbyStack with 30 free voice minutes](/pricing/), then compare the finished Dialzara configuration with SMS, booking, transfers, and after-hours rules included.
+[Try LobbyStack with 30 free voice minutes a month](/pricing/), then compare the finished Dialzara configuration with SMS, booking, transfers, and after-hours rules included.

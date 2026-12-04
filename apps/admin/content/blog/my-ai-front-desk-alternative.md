@@ -28,7 +28,7 @@ Frontdesk, formerly My AI Front Desk, now sells a broad AI sales workspace. Lobb
 | Product scope | Omnichannel AI workforce and CRM | AI phone receptionist and call operations |
 | Channels | Voice, two-way SMS, chat, email, forms | Voice, owner alerts by email or SMS, dashboard |
 | Booking | Google Calendar, Outlook, or Calendly | Google Calendar, Cal.com, or Calendly |
-| Transfers | Warm transfers under rules you set | Blind transfer to one number |
+| Transfers | Warm transfers under rules you set | Blind transfer to your number, or to an employee by name |
 | Languages | 20+ languages, with caller-language detection | Speaks 70+ languages |
 | CRM | Built-in CRM and sequences, plus HubSpot and Salesforce sync | Call records, webhooks, and REST API, no native CRM sync |
 | Deployment | Hosted | Managed cloud or self-hosted |

@@ -33,6 +33,7 @@ export const fakeOperator = defaults();
 
 export function resetFakeOperator(): void {
   Object.assign(fakeOperator, defaults());
+  reportedRefusals.length = 0;
 }
 
 async function operator(request: Request, options: RouteOptions = {}): Promise<OperatorRequest> {
@@ -64,6 +65,13 @@ function route<Input, Params>(resolve: (request: Request) => Promise<Input>, han
       return asApiResponse(error);
     }
   };
+}
+
+/** The refusals a route reported, with the reason the response leaves out. */
+export const reportedRefusals: Array<{ path: string; reason: unknown }> = [];
+
+export async function reportRefusal(request: Request, _user: unknown, error: unknown): Promise<void> {
+  reportedRefusals.push({ path: new URL(request.url).pathname, reason: (error as { reason?: unknown } | null)?.reason });
 }
 
 export function signedInRoute<Params = object>(handler: (user: SignedInRequest, params: Params) => Promise<Response>, options: RouteOptions = {}) {

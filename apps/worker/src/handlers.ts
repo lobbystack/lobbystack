@@ -34,6 +34,7 @@ import type { RuntimeStorageProvider } from "@lobbystack/providers/storage/provi
 import { NumberOrderPendingError, isCarrierId, isCarrierNumberMissingError } from "@lobbystack/providers/telephony/types";
 import type { Telephony } from "@lobbystack/providers/telephony/registry";
 import type OpenAI from "openai";
+import { throttledCrawlProgress, type CrawlProgressListener } from "./crawlProgress";
 import { extractDocumentTextInThread, type OcrRecorder } from "./documentExtraction";
 import { isLivePrototypeEnabled, type LiveRecoveryOutcome } from "./liveCalls";
 import { deleteReleasedCalendarEvent, reconcileBusinessCalendar, retireCalendarWebhook, syncAppointmentCalendar, type CalendarProviders } from "./calendarJobs";
@@ -87,9 +88,9 @@ export type WorkerDependencies = {
    * lists the pages and scrapes only the ones that changed, when the crawler can. Neither reads a page in exclude.
    */
   crawler?: {
-    crawl(input: { url: string; limit?: number; locale?: string | null; exclude?: readonly string[] }): Promise<Array<{ url: string; title?: string; markdown?: string; language?: string }>>;
+    crawl(input: { url: string; limit?: number; locale?: string | null; exclude?: readonly string[]; onProgress?: CrawlProgressListener }): Promise<Array<{ url: string; title?: string; markdown?: string; language?: string }>>;
     listPages?(input: { url: string; limit?: number; locale?: string | null; exclude?: readonly string[] }): Promise<{ pages: Array<{ url: string; lastModified?: string | null | undefined }>; fromSitemap: boolean }>;
-    scrapePages?(input: { site: string; urls: string[] }): Promise<Array<{ url: string; title?: string; markdown?: string; language?: string }>>;
+    scrapePages?(input: { site: string; urls: string[]; onProgress?: CrawlProgressListener }): Promise<Array<{ url: string; title?: string; markdown?: string; language?: string }>>;
   };
   /** Reads a customer's page with a plain request, as the refresh checks it for changes. Without it, every refresh scrapes. */
   pageFetcher?: PublicTextFetcher;
@@ -524,29 +525,33 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
         if (websiteIngestionJobId && !documentId) await updateWebsiteIngestion(dependencies.domain.db, { businessId: businessIdOrThrow(job), websiteIngestionJobId, status: url ? "unavailable" : "failed", error: url ? "Website crawling is not configured." : "The website address is missing." });
         return { status: "skipped", entityId: String(job.payload.jobId ?? "") };
       }
-      const progress = async (status: string, importedCount = 0, indexedCount = 0) => {
+      // expectedCount is left as it is when it's undefined.
+      const progress = async (status: string, importedCount = 0, indexedCount = 0, expectedCount?: number | null) => {
         if (!websiteIngestionJobId) return true;
         return await withBusinessTransaction(dependencies.domain.db, { businessId: businessIdOrThrow(job), actorType: "worker" }, async tx => {
           if (importGuard) {
             const current = (await tx.select({ revision: knowledgeDocuments.revision, status: knowledgeDocuments.status }).from(knowledgeDocuments).where(and(eq(knowledgeDocuments.id, importGuard.documentId), eq(knowledgeDocuments.businessId, businessIdOrThrow(job)))).limit(1).for("update"))[0];
             if (!current || current.revision !== importGuard.revision || current.status !== "processing") return false;
           }
-          const changed = await tx.update(websiteIngestionJobs).set({ status, importedCount, indexedCount, updatedAt: new Date() }).where(and(eq(websiteIngestionJobs.id, websiteIngestionJobId), eq(websiteIngestionJobs.businessId, businessIdOrThrow(job)), ne(websiteIngestionJobs.status, "cancelled"), ne(websiteIngestionJobs.status, "completed"))).returning({ id: websiteIngestionJobs.id });
+          const changed = await tx.update(websiteIngestionJobs).set({ status, importedCount, indexedCount, ...(expectedCount !== undefined ? { expectedCount } : {}), updatedAt: new Date() }).where(and(eq(websiteIngestionJobs.id, websiteIngestionJobId), eq(websiteIngestionJobs.businessId, businessIdOrThrow(job)), ne(websiteIngestionJobs.status, "cancelled"), ne(websiteIngestionJobs.status, "completed"))).returning({ id: websiteIngestionJobs.id });
           return changed.length > 0;
         });
       };
-      if (!await progress("crawling")) return { status: "skipped", entityId: documentId ?? websiteIngestionJobId ?? "" };
+      if (!await progress("crawling", 0, 0, null)) return { status: "skipped", entityId: documentId ?? websiteIngestionJobId ?? "" };
+      // The dashboard watches the pages come in while the provider reads the site.
+      const crawlProgress = throttledCrawlProgress(({ fetched, total }) => progress("crawling", fetched, 0, total));
       // The weekly read sends only new and changed pages to the crawling provider.
       if (refresh && importGuard && websiteIngestionJobId && dependencies.crawler.listPages && dependencies.crawler.scrapePages && dependencies.pageFetcher) {
-        return await refreshWebsite(dependencies, { businessId: businessIdOrThrow(job), documentId: importGuard.documentId, revision: importGuard.revision, websiteIngestionJobId, url, ...(typeof job.payload.limit === "number" ? { limit: job.payload.limit } : {}) });
+        return await refreshWebsite(dependencies, { businessId: businessIdOrThrow(job), documentId: importGuard.documentId, revision: importGuard.revision, websiteIngestionJobId, url, ...(typeof job.payload.limit === "number" ? { limit: job.payload.limit } : {}), progress: crawlProgress });
       }
       let pages: Array<{ url: string; title?: string; markdown?: string; language?: string }>;
       try {
         const locale = await websiteCrawlLocale(dependencies.domain, { businessId: businessIdOrThrow(job) });
         // Pages someone deleted from the website stay out of it.
         const exclude = importGuard ? await websiteExcludedPageUrls(dependencies.domain, { businessId: businessIdOrThrow(job), documentId: importGuard.documentId }) : [];
-        pages = withoutPages(await dependencies.crawler.crawl({ url, locale, ...(typeof job.payload.limit === "number" ? { limit: job.payload.limit } : {}), ...(exclude.length ? { exclude } : {}) }), exclude);
+        pages = withoutPages(await dependencies.crawler.crawl({ url, locale, ...(typeof job.payload.limit === "number" ? { limit: job.payload.limit } : {}), ...(exclude.length ? { exclude } : {}), onProgress: crawlProgress.report }), exclude);
       } catch (error) {
+        await crawlProgress.settle();
         // An account out of credits stays out for a while: retrying would only fail again.
         if ((error as { outOfCredits?: unknown }).outOfCredits === true) {
           await failImport("Website crawling is out of credits.");
@@ -574,6 +579,8 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
         }
         throw error;
       }
+      // A cancelled or replaced read stops here, before any page is indexed.
+      if (!await crawlProgress.settle()) return { status: "skipped", entityId: documentId ?? websiteIngestionJobId ?? "" };
       let indexedChunks = 0;
       let indexedPages = 0;
       let failedPages = 0;
@@ -1848,7 +1855,7 @@ async function recordReadPageSignals(dependencies: WorkerDependencies, businessI
  */
 async function refreshWebsite(
   dependencies: WorkerDependencies,
-  input: { businessId: string; documentId: string; revision: number; websiteIngestionJobId: string; url: string; limit?: number },
+  input: { businessId: string; documentId: string; revision: number; websiteIngestionJobId: string; url: string; limit?: number; progress?: ReturnType<typeof throttledCrawlProgress> },
 ): Promise<JobResult> {
   const { businessId, documentId } = input;
   const crawler = dependencies.crawler!;
@@ -1898,8 +1905,9 @@ async function refreshWebsite(
   let scraped: Array<{ url: string; title?: string; markdown?: string; language?: string }> = [];
   if (sending.length) {
     try {
-      scraped = await crawler.scrapePages!({ site: input.url, urls: sending.map((entry) => entry.page.url) });
+      scraped = await crawler.scrapePages!({ site: input.url, urls: sending.map((entry) => entry.page.url), ...(input.progress ? { onProgress: input.progress.report } : {}) });
     } catch (error) {
+      await input.progress?.settle();
       if ((error as { outOfCredits?: unknown }).outOfCredits === true) {
         counts.outOfCredits = true;
         await stopWebsiteRefreshesToday(dependencies.domain);
@@ -1908,6 +1916,7 @@ async function refreshWebsite(
       return await leaveAsItWas((error as { outOfCredits?: unknown }).outOfCredits === true ? "Website crawling is out of credits." : websiteNotFound(error) ? WEBSITE_NOT_FOUND_ERROR : "Website crawling failed.");
     }
   }
+  await input.progress?.settle();
 
   const changes = { updated: 0, added: 0, removed: 0 };
   const read = new Set<string>();

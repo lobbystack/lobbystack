@@ -75,20 +75,20 @@ describe("lineTypeRefusal", () => {
   it("takes only a line the lookup calls a mobile for the host's free trial", () => {
     expect(lineTypeRefusal("mobile", true)).toBeUndefined();
     for (const lineType of ["landline", "personal", "unknown", "tollFree", "premium", "sharedCost", "uan", "voicemail", "pager", null]) {
-      expect(lineTypeRefusal(lineType, true), String(lineType)).toMatchObject({ status: 422, code: "phone_not_mobile" });
+      expect(lineTypeRefusal(lineType, true), String(lineType)).toMatchObject({ status: 422, reason: "phone_not_mobile" });
     }
   });
 
   it("refuses internet phones everywhere", () => {
     for (const hostTrial of [true, false]) {
-      expect(lineTypeRefusal("fixedVoip", hostTrial)).toMatchObject({ status: 422, code: "phone_voip_refused" });
-      expect(lineTypeRefusal("nonFixedVoip", hostTrial)).toMatchObject({ status: 422, code: "phone_voip_refused" });
+      expect(lineTypeRefusal("fixedVoip", hostTrial)).toMatchObject({ status: 422, reason: "phone_voip_refused" });
+      expect(lineTypeRefusal("nonFixedVoip", hostTrial)).toMatchObject({ status: 422, reason: "phone_voip_refused" });
     }
   });
 
   it("keeps a partner's phone step as it was: a mobile, a personal number, or one the carrier can't place", () => {
     for (const lineType of ["mobile", "personal", "unknown", null]) expect(lineTypeRefusal(lineType, false), String(lineType)).toBeUndefined();
-    expect(lineTypeRefusal("landline", false)).toMatchObject({ code: "phone_not_mobile" });
+    expect(lineTypeRefusal("landline", false)).toMatchObject({ reason: "phone_not_mobile" });
   });
 });
 

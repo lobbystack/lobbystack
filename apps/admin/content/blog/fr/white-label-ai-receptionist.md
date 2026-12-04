@@ -97,7 +97,7 @@ Une agence vend la même configuration plusieurs fois, donc nous avons construit
 
 Les **modèles** copient les réglages de la réceptionniste d'une entreprise, ses heures, services, règles, FAQ, textos et documents. Ils laissent de côté ce qui appartient à une seule entreprise : son nom, son site, ses numéros, son propriétaire et l'accueil qui la nomme. Les modèles utilisent le même format de fichier que `lobbystack onboard`, notre outil en ligne de commande : nous n'avons qu'un format à maintenir.
 
-Les **démos** construisent une réceptionniste à partir du site d'un prospect. L'agence la publie, envoie un lien sécurisé sur son propre domaine, et le prospect parle à une réceptionniste qui connaît déjà son entreprise. Quand le prospect la réclame, la démo devient l'une des entreprises du partenaire, avec le prospect comme propriétaire. Les appels de démo puisent dans la réserve du partenaire comme ceux de n'importe quel client, donc un partenaire Gratuit peut faire quelques démos avec ses 30 minutes.
+Les **démos** construisent une réceptionniste à partir du site d'un prospect. L'agence la publie, envoie un lien sécurisé sur son propre domaine, et le prospect parle à une réceptionniste qui connaît déjà son entreprise. Quand le prospect la réclame, la démo devient l'une des entreprises du partenaire, avec le prospect comme propriétaire. Les appels de démo puisent dans la réserve du partenaire comme ceux de n'importe quel client, donc un partenaire Gratuit peut faire quelques démos avec ses 30 minutes par mois.
 
 Les **clés de plateforme** permettent au code de l'agence de créer des entreprises par l'[API v1](/fr/docs/api/). Un partenaire crée ses clés dans sa console, et une clé n'atteint que les entreprises de ce partenaire. La même clé fonctionne avec `lobbystack onboard`, qui construit une entreprise à partir d'un fichier YAML et ne change que ce qui diffère quand vous le relancez.
 
@@ -145,7 +145,7 @@ C'est une réceptionniste IA qu'une agence ou un revendeur vend à ses clients s
 
 ### Combien coûte LobbyStack White Label ?
 
-Le palier Gratuit coûte 0 $ et comprend 30 minutes vocales, 50 clavardages et un numéro d'essai de 14 jours. Les paliers payants coûtent 49 $, 199 $ et 499 $ par mois, en octobre 2026, chacun avec une réserve partagée plus grande et des numéros inclus.
+Le palier Gratuit coûte 0 $ et comprend 30 minutes vocales et 50 clavardages par mois, plus un numéro d'essai de 14 jours. Les paliers payants coûtent 49 $, 199 $ et 499 $ par mois, en octobre 2026, chacun avec une réserve partagée plus grande et des numéros inclus.
 
 ### Puis-je auto-héberger LobbyStack White Label ?
 

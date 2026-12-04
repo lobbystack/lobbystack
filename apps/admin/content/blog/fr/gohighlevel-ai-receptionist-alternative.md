@@ -62,7 +62,7 @@ Si votre agence paie déjà 297 $ pour HighLevel, son option à la minute coûte
 
 **Vous vendez un seul produit.** Votre client obtient une réceptionniste qui répond aux appels, prend les rendez-vous, prend des messages et transfère les appels urgents. Il se connecte à un petit tableau de bord à votre marque, et vous évitez la formation au CRM.
 
-**Vous pouvez commencer à 0 $.** Le palier Gratuit ne demande aucune carte et inclut 30 minutes vocales, de quoi envoyer aux prospects une [démo construite à partir de leur propre site](https://docs.lobbystack.com/fr/white-label/demos). Les clients directs ont aussi un forfait gratuit avec 30 minutes vocales et un numéro américain ou canadien gratuit pendant 14 jours.
+**Vous pouvez commencer à 0 $.** Le palier Gratuit ne demande aucune carte et inclut 30 minutes vocales par mois, de quoi envoyer aux prospects une [démo construite à partir de leur propre site](https://docs.lobbystack.com/fr/white-label/demos). Les clients directs ont aussi un forfait gratuit avec 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours.
 
 **Vous gardez les paiements.** Les clients paient sur une page de paiement au nom de votre société, sur votre compte Stripe, et LobbyStack ne prend aucune part. Notre guide pour [créer une agence IA de réceptionnistes](/fr/blog/start-ai-receptionist-business/) détaille les formules et les prix.
 

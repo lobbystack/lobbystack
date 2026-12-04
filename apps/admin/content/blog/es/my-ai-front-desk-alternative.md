@@ -28,7 +28,7 @@ Frontdesk, antes My AI Front Desk, vende ahora un amplio espacio de ventas con I
 | Alcance del producto | Fuerza laboral de IA omnicanal y CRM | Recepcionista telefónica con IA y operaciones de llamadas |
 | Canales | Voz, SMS bidireccionales, chat, correo electrónico, formularios | Voz, alertas al propietario por correo electrónico o SMS, panel |
 | Reservas | Google Calendar, Outlook o Calendly | Google Calendar, Cal.com o Calendly |
-| Transferencias | Transferencias asistidas según sus reglas | Transferencia ciega a un solo número |
+| Transferencias | Transferencias asistidas según sus reglas | Transferencia ciega a su número, o a un empleado por su nombre |
 | Idiomas | Más de 20 idiomas, con detección del idioma de quien llama | Habla más de 70 idiomas |
 | CRM | CRM integrado y secuencias, con sincronización con HubSpot y Salesforce | Registros de llamadas, webhooks y API REST, sin sincronización nativa con CRM |
 | Implementación | Alojado | Nube gestionada o autoalojamiento |

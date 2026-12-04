@@ -419,23 +419,18 @@
       "description": "Los números de teléfono todavía no están disponibles para este espacio de trabajo."
     },
     "trialPhone": {
-      "title": "Verifique su número de móvil",
-      "description": "Durante la prueba de 14 días, el agente solo transfiere llamadas a este móvil.",
+      "title": "Comprobemos que es usted",
       "fields": {
         "mobileNumber": "Número de móvil",
         "country": "País"
       },
-      "hint": "Use un móvil que reciba SMS. Los números de internet no funcionan.",
       "sendCode": "Enviarme un código",
       "sending": "Enviando…",
       "errors": {
-        "voip": "Use su número de móvil. Los números de internet no se pueden verificar.",
-        "notMobile": "Use un número de móvil que reciba SMS.",
-        "countryMismatch": "Este número no es del país que eligió.",
         "invalidNumber": "Escriba un número de móvil válido.",
+        "notAccepted": "No podemos verificar este número. Pruebe con otro.",
         "rateLimited": "Demasiados códigos. Espere un momento y vuelva a intentarlo.",
-        "sendFailed": "No pudimos enviar el código. Inténtelo de nuevo.",
-        "trialUsed": "Este número de móvil ya tuvo una prueba gratuita."
+        "sendFailed": "No pudimos enviar el código. Inténtelo de nuevo."
       },
       "code": {
         "sentTo": "Escriba el código de 6 dígitos que enviamos al {{phone}}.",
@@ -492,10 +487,8 @@
       "priceChanged": "El precio cambió. Busque de nuevo para verlo.",
       "unavailable": "Este espacio de trabajo no puede comprar más números."
     },
-    "countryRestricted": "Los números de teléfono no están disponibles en su país.",
-    "countryUnknown": "Configure su dispositivo con su zona horaria local para obtener un número de teléfono.",
-    "countryChanged": "Configure su dispositivo con la zona horaria en la que empezó a usar {{appName}} para obtener un número de teléfono.",
-    "countryMismatch": "Un número de prueba gratuito tiene que ser del país donde se encuentra. Para obtener un número, elija un plan."
+    "countryUnavailable": "Los números de teléfono no están disponibles.",
+    "planRequired": "Para obtener un número, elija un plan."
   },
   "appearance": {
     "title": "Preferencias",

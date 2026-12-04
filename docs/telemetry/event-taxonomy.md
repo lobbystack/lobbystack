@@ -48,7 +48,7 @@ Do not duplicate ownership between runtimes unless there is a specific analytics
 - `web.onboarding.phone_verified`: an owner verified a mobile by text, with `countryCode`, on a partner's phone step or on the number step, where every free trial asks for one before the search
 - `web.onboarding.number_claim_started`
 - `web.onboarding.number_claim_completed`
-- `web.onboarding.number_unavailable`: the number step showed a refusal instead of the picker, with `code` set to the refusal, such as `trial_already_used`, `trial_device_limited` or `trial_country_mismatch`; every code shows the plans except `number_country_restricted`, which offers no number at all
+- `web.onboarding.number_unavailable`: the number step showed a refusal instead of the picker, with `code` set to the code the dashboard received: `number_trial_unavailable` and `dedicated_number_requires_paid_plan` show the plans, `number_country_unavailable` offers no number, and `email_verification_required` asks for the email first. The browser never learns why a trial or number was refused; `onboarding.request_refused` records that on the server
 - `web.onboarding.plan_checkout_completed`
 - `web.onboarding.language_submitted`: an owner with no website picked the language, with `locale`
 - `web.onboarding.meet_completed`: an owner left Meet your agent for the dashboard
@@ -109,6 +109,7 @@ The answer gap skips caller speech that ended while the agent was still talking,
 - `sms.provider_cost_recorded`: the carrier's price for a conversation text, with `costUsd` and `segments`.
 - `conversation.first_real_recorded`: a business's first real conversation, once per business, with `channel`. `kpi-spec.md` says what counts.
 - `onboarding.check_in_answered`: an owner confirmed an answer from the founder's check-in email, which LobbyStack no longer sends; links in emails already sent work for 30 days, with `answer` set to `still_testing`, `connect_number`, `test_call_mistakes`, or `not_a_fit`. The server records it once per business and answer.
+- `onboarding.request_refused`: the dashboard refused a number or phone request without saying why, with `code` set to the neutral code the response showed (`number_trial_unavailable`, `number_country_unavailable` or `phone_not_accepted`), `reason` set to the check that refused it, such as `trial_device_limited`, `number_country_mismatch` or `phone_voip_refused`, and `path` set to the route. The server records it after the refusal, from the operator route and the number step's outlook, so a reporting failure never changes the response, and writes the same line to the server log
 - `conversation.automation_paused`
 - `conversation.team_requested`: a website visitor asked for a person and the team was alerted.
 - `conversation.team_joined`: a team member replied or pressed Join while the visitor waited. `waitSeconds` is how long the visitor waited.

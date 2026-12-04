@@ -124,9 +124,9 @@ Rosie paket od $49 zakazuje samo preko linka u SMS poruci i nema preusmeravanje.
 
 LobbyStack Starter košta $30 mesečno za 150 minuta, zatim $0.20 po minutu. Pro košta $100 za 500 minuta, zatim $0.18. Uz godišnju naplatu izlaze $24 i $80 mesečno, a nijedan paket nema naknadu za aktivaciju. LobbyStack računa potrošnju u sekundama i ne računa pozive kraće od 10 sekundi ni pozive koje završi kao spam. Starter prima do 10 poziva istovremeno, Pro nema ograničenje, a istovremeni pozivi troše iste minute.
 
-LobbyStack govori više od 70 jezika na OpenAI GPT-Live modelu, uključujući španski i srpski. Recepcioner odgovara na jeziku pozivaoca. Vaša pravila napisana običnim jezikom određuju koji pozivi su hitni, a recepcioner te pozive može da preusmeri na jedan broj. Ako preusmeravanje ne uspe, nudi da primi poruku, a Vaš tim može da dobije obaveštenje „Preusmeravanje poziva nije uspelo“. Zakazuje u Google Calendar, Cal.com ili Calendly i, kada pozivalac pristane, šalje SMS potvrdu i podsetnik 24 sata unapred na američke i kanadske brojeve.
+LobbyStack govori više od 70 jezika na OpenAI GPT-Live modelu, uključujući španski i srpski. Recepcioner odgovara na jeziku pozivaoca. Vaša pravila napisana običnim jezikom određuju koji pozivi su hitni, a recepcioner te pozive može da preusmeri na Vaš broj za preusmeravanje. Ako preusmeravanje ne uspe, nudi da primi poruku, a Vaš tim može da dobije obaveštenje „Preusmeravanje poziva nije uspelo“. Zakazuje u Google Calendar, Cal.com ili Calendly i, kada pozivalac pristane, šalje SMS potvrdu i podsetnik 24 sata unapred na američke i kanadske brojeve.
 
-Ne sinhronizuje se sa ServiceTitan, Housecall Pro ni Jobber, a od kalendara radi samo sa Google Calendar-om, Cal.com-om i Calendly-jem. Preusmerenja idu na jedan broj, bez najave, i nemate rotaciju dežurstava. Iza njega ne stoje ljudski agenti, a AI ne odgovara na SMS poruke. Paket Free Vam daje 30 minuta razgovora i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Rad sa hitnim pozivima opisuje stranica [AI recepcioner za grejanje i klimatizaciju](/sr/solutions/ai-receptionist-for-hvac/).
+Ne sinhronizuje se sa ServiceTitan, Housecall Pro ni Jobber, a od kalendara radi samo sa Google Calendar-om, Cal.com-om i Calendly-jem. Hitni pozivi idu na Vaš broj za preusmeravanje, bez najave, i nemate rotaciju dežurstava. Iza njega ne stoje ljudski agenti, a AI ne odgovara na SMS poruke. Paket Free Vam daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Rad sa hitnim pozivima opisuje stranica [AI recepcioner za grejanje i klimatizaciju](/sr/solutions/ai-receptionist-for-hvac/).
 
 ## Koliko košta usluga odgovaranja na pozive za HVAC firme?
 
@@ -160,7 +160,7 @@ LobbyStack nema naknadu za aktivaciju ni na jednom paketu. Na paketima Starter i
 
 ## Može li usluga odgovaranja da pošalje Vašeg dežurnog tehničara?
 
-Može, ako radi po Vašem rasporedu dežurstava. A Message Center, MAP i SAS opisuju takav rad, pa mogu da dođu do onoga ko dežura te noći. Većina AI usluga šalje hitne pozive na jedan broj za eskalaciju, redom proba kratak spisak kontakata ili zvoni timskom redu. LobbyStack koristi jedan broj. Ako Vam treba pokrivenost samo noću i vikendom, pogledajte [javljanje na pozive van radnog vremena za izvođače](/sr/solutions/after-hours-answering-service-for-contractors/).
+Može, ako radi po Vašem rasporedu dežurstava. A Message Center, MAP i SAS opisuju takav rad, pa mogu da dođu do onoga ko dežura te noći. Većina AI usluga šalje hitne pozive na jedan broj za eskalaciju, redom proba kratak spisak kontakata ili zvoni timskom redu. LobbyStack ih šalje na Vaš broj za preusmeravanje. Ako Vam treba pokrivenost samo noću i vikendom, pogledajte [javljanje na pozive van radnog vremena za izvođače](/sr/solutions/after-hours-answering-service-for-contractors/).
 
 | Usluga | Hitni pozivi | Raspored dežurstava | Jezici |
 |---|---|---|---|
@@ -177,7 +177,7 @@ Može, ako radi po Vašem rasporedu dežurstava. A Message Center, MAP i SAS opi
 | Sameday AI | Emergency line zvoni svim članovima noću i vikendom | Redovi sa kružnom raspodelom | Više jezika na paketu Enterprise |
 | Goodcall | Tokovi za usmeravanje i slanje tehničara; preusmerava kontaktu za eskalaciju i proba do tri kontakta | Nije opisano | Nije objavljeno |
 | Rosie | Preusmeravanje od $149; kaskadno na paketu od $299 | Kaskadno preusmeravanje proba nekoliko brojeva | Engleski, španski |
-| LobbyStack (naš) | Vaša pravila određuju šta je hitno; preusmeravanje na jedan broj; poruka i obaveštenje ako preusmeravanje ne uspe | Jedan broj za preusmeravanje koji menjate u podešavanjima | Govori više od 70 jezika |
+| LobbyStack (naš) | Vaša pravila određuju šta je hitno; preusmeravanje na Vaš broj za preusmeravanje; poruka i obaveštenje ako preusmeravanje ne uspe | Bez rasporeda; broj za preusmeravanje menjate u podešavanjima | Govori više od 70 jezika |
 
 ### Usluge koje rade po rasporedu dežurstava
 
@@ -226,7 +226,7 @@ Sa računa za telefon uzmite broj poziva i prosečno trajanje poziva za prošli 
 
 ### 2. Pozovite tri puta pre potpisivanja
 
-Pozovite svakog finalistu tri puta: kao roditelj bebe kome u 2 ujutru ne radi grejanje, kao neko ko zakazuje redovan servis i kao pozivalac koji govori španski. Proverite ko se javio, šta piše u rezimeu i da li je poziv stigao do dežurnog tehničara. Probe: PATLive 14 dana, SAS 14 dana ili 200 minuta, MAP i Housecall Pro besplatne probe, Rosie 7 dana, Smith.ai paket AI Free i LobbyStack Free sa 30 minuta i brojem iz SAD ili Kanade besplatno 14 dana.
+Pozovite svakog finalistu tri puta: kao roditelj bebe kome u 2 ujutru ne radi grejanje, kao neko ko zakazuje redovan servis i kao pozivalac koji govori španski. Proverite ko se javio, šta piše u rezimeu i da li je poziv stigao do dežurnog tehničara. Probe: PATLive 14 dana, SAS 14 dana ili 200 minuta, MAP i Housecall Pro besplatne probe, Rosie 7 dana, Smith.ai paket AI Free i LobbyStack Free sa 30 minuta mesečno i brojem iz SAD ili Kanade besplatno 14 dana.
 
 ### 3. Pročitajte uslove naplate i naknade
 
@@ -282,4 +282,4 @@ Izvori, svi pročitani 9. oktobra 2026:
 - **Jobber ili Housecall Pro:** prvo probajte ugrađenog recepcionera.
 - **Zakazivanje u Google Calendar, Cal.com ili Calendly, višak poziva i pozivi van radnog vremena za $30 do $100 mesečno, uz pozivaoce na drugim jezicima:** LobbyStack.
 
-Poslušajte kako LobbyStack prima poziv zbog pokvarenog grejanja pre nego što platite: [napravite besplatan nalog](https://app.lobbystack.com/sr/signup) i testirajte ga sa 30 minuta razgovora i besplatnim brojem na 14 dana, bez kartice. Plaćeni paketi nemaju naknadu za aktivaciju, a pretplatu otkazujete u podešavanjima naplate, bez naknade za otkazivanje. Zatim na stranici [AI recepcioner za grejanje i klimatizaciju](/sr/solutions/ai-receptionist-for-hvac/) pogledajte kako rade hitni pozivi, zakazivanje i preusmeravanje.
+Poslušajte kako LobbyStack prima poziv zbog pokvarenog grejanja pre nego što platite: [napravite besplatan nalog](https://app.lobbystack.com/sr/signup) i testirajte ga sa 30 minuta razgovora mesečno i besplatnim brojem na 14 dana, bez kartice. Plaćeni paketi nemaju naknadu za aktivaciju, a pretplatu otkazujete u podešavanjima naplate, bez naknade za otkazivanje. Zatim na stranici [AI recepcioner za grejanje i klimatizaciju](/sr/solutions/ai-receptionist-for-hvac/) pogledajte kako rade hitni pozivi, zakazivanje i preusmeravanje.

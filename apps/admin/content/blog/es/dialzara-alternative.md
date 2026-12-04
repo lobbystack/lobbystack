@@ -13,7 +13,7 @@ locale: "es"
 canonicalSlug: "dialzara-alternative"
 ---
 
-Una **alternativa a Dialzara** puede incluir más tiempo de voz por un precio similar. Dialzara cobra $29 por 60 minutos y $99 por 220. LobbyStack cobra $30 por 150 minutos y $100 por 500. Puede probar 30 minutos de voz en Free, con un número de EE. UU. o Canadá gratis durante 14 días.
+Una **alternativa a Dialzara** puede incluir más tiempo de voz por un precio similar. Dialzara cobra $29 por 60 minutos y $99 por 220. LobbyStack cobra $30 por 150 minutos y $100 por 500. Puede probar 30 minutos de voz al mes en Free, con un número de EE. UU. o Canadá gratis durante 14 días.
 
 LobbyStack también incluye reservas, traspaso a una persona, alertas por SMS, transcripciones, resúmenes e historial de llamadas sin repartir el flujo de recepción en complementos separados. Los equipos técnicos pueden revisar el código fuente o autoalojarlo.
 
@@ -21,7 +21,7 @@ LobbyStack también incluye reservas, traspaso a una persona, alertas por SMS, t
 
 | Área | Dialzara | LobbyStack |
 | --- | --- | --- |
-| Plan gratuito permanente | No; prueba de 7 días anunciada | 30 minutos de voz, sin tarjeta, número de EE. UU. o Canadá gratis durante 14 días |
+| Plan gratuito permanente | No; prueba de 7 días anunciada | 30 minutos de voz al mes, sin tarjeta, número de EE. UU. o Canadá gratis durante 14 días |
 | Plan de pago de entrada | $29 por 60 minutos | $30 por 150 minutos |
 | Plan intermedio | $99 por 220 minutos | $100 por 500 minutos |
 | Reservas y transferencia asistida | Desde el plan de $99 | Flujos de recepción compatibles |
@@ -110,4 +110,4 @@ Elija LobbyStack para tener 150 minutos por $30 o 500 por $100, con un número d
 
 LobbyStack ofrece más valor como recepcionista en los dos niveles de pago comparables. Dialzara merece consideración por su catálogo alojado para agencias y de marca blanca, pero quien compra paga más por menos tiempo de voz y debe subir de nivel para obtener varias funciones de llamada esenciales.
 
-[Pruebe LobbyStack con 30 minutos de voz gratis](/es/pricing/) y luego compare la configuración final de Dialzara con SMS, reservas, transferencias y reglas fuera de horario incluidas.
+[Pruebe LobbyStack con 30 minutos de voz gratis al mes](/es/pricing/) y luego compare la configuración final de Dialzara con SMS, reservas, transferencias y reglas fuera de horario incluidas.

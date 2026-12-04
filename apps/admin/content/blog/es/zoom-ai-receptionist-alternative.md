@@ -13,7 +13,7 @@ locale: "es"
 canonicalSlug: "zoom-ai-receptionist-alternative"
 ---
 
-Una **alternativa a Zoom AI Receptionist** puede incluir un 50% más de tiempo de voz por el mismo precio mensual. Zoom lanzó su Virtual Agent Receptionist independiente el 9 de julio de 2026. Hoy publica $29.99 al mes por 100 minutos, o $25.00 al mes con facturación anual. LobbyStack cobra $30 por 150 minutos, o $24 al mes con facturación anual, y ofrece 30 minutos gratis antes de que un negocio pague nada.
+Una **alternativa a Zoom AI Receptionist** puede incluir un 50% más de tiempo de voz por el mismo precio mensual. Zoom lanzó su Virtual Agent Receptionist independiente el 9 de julio de 2026. Hoy publica $29.99 al mes por 100 minutos, o $25.00 al mes con facturación anual. LobbyStack cobra $30 por 150 minutos, o $24 al mes con facturación anual, y ofrece 30 minutos gratis al mes antes de que un negocio pague nada.
 
 LobbyStack incluye reservas, transferencia de llamadas, alertas por SMS, transcripciones, resúmenes e historial de llamadas. También da a los equipos técnicos código fuente público, elección de proveedores y autoalojamiento.
 
@@ -21,13 +21,13 @@ LobbyStack incluye reservas, transferencia de llamadas, alertas por SMS, transcr
 
 | Área | Zoom Virtual Agent Receptionist | LobbyStack |
 | --- | --- | --- |
-| Opción gratuita | Prueba gratuita ofrecida, sin duración indicada | 30 minutos de voz, sin tarjeta, número de EE. UU. o Canadá gratis durante 14 días |
+| Opción gratuita | Prueba gratuita ofrecida, sin duración indicada | 30 minutos de voz al mes, sin tarjeta, número de EE. UU. o Canadá gratis durante 14 días |
 | Precio mensual | $29.99 por 100 minutos | $30 por 150 minutos |
 | Precio anual | $25.00 al mes por 100 minutos | $24 al mes por 150 minutos |
 | Minutos adicionales | Precio no publicado | $0.20 en Starter, $0.18 en Pro |
 | Sistema telefónico existente | Funciona con cualquier sistema, sin Zoom Phone | Desvío de llamadas desde su número actual |
 | Reservas | Zoom Scheduler, Google, Microsoft y Calendly | Reservas en Google Calendar, Cal.com o Calendly con reglas del negocio |
-| Transferencias | Transferencia asistida y transferencia por nombre | Transferencia ciega a un solo número |
+| Transferencias | Transferencia asistida y transferencia por nombre | Transferencia ciega a su número, o a un empleado por su nombre |
 | Idiomas | 23 en la tabla de precios de Zoom | Habla más de 70 idiomas |
 | Código fuente | No se anuncia | Repositorio público con licencia MIT |
 | Implementación | Servicio gestionado por Zoom | Nube gestionada o autoalojamiento |
@@ -36,7 +36,7 @@ Precios y funciones verificados el 9 de octubre de 2026.
 
 ## LobbyStack le da más margen para validar el flujo
 
-El plan independiente de Zoom incluye 100 minutos. LobbyStack Starter incluye 150 por un centavo más. Puede probar 30 minutos de voz en Free, con un número de EE. UU. o Canadá gratis durante 14 días. Con facturación anual, LobbyStack cuesta $1 menos al mes e incluye 50 minutos más.
+El plan independiente de Zoom incluye 100 minutos. LobbyStack Starter incluye 150 por un centavo más. Puede probar 30 minutos de voz al mes en Free, con un número de EE. UU. o Canadá gratis durante 14 días. Con facturación anual, LobbyStack cuesta $1 menos al mes e incluye 50 minutos más.
 
 Esa capacidad adicional da a un pequeño negocio más margen para probar las reglas de reserva, las transferencias fuera de horario, las preguntas de quienes llaman y la gestión de fallos. El equipo puede revisar transcripciones y resúmenes antes de desviar todo el tráfico.
 
@@ -74,7 +74,7 @@ Una firma de contabilidad tiene cuatro oficinas y un proveedor de telefonía act
 
 Zoom puede encajar si se conecta al sistema telefónico existente sin cambiar las extensiones y si la configuración de calendario de Microsoft o Google de la firma coincide con el flujo de reservas anunciado. El equipo de TI debería probar las transferencias por nombre, el horario de las oficinas, los permisos y los informes en todas las sedes.
 
-LobbyStack transfiere las llamadas a un solo número por negocio y no las dirige entre varias oficinas. Puede encajar si cada oficina tiene su propia recepcionista, o si la firma necesita una implementación dentro de una infraestructura controlada. El equipo debería probar el acceso al calendario, la conmutación por error y el trabajo necesario para operar la plataforma.
+LobbyStack transfiere las llamadas al número de transferencia del negocio, o a un empleado que quien llama pide por su nombre, y no las dirige entre varias oficinas. Puede encajar si cada oficina tiene su propia recepcionista, o si la firma necesita una implementación dentro de una infraestructura controlada. El equipo debería probar el acceso al calendario, la conmutación por error y el trabajo necesario para operar la plataforma.
 
 Ambos productos deberían enfrentarse a las mismas llamadas antes de que la firma desvíe un número público.
 
@@ -84,7 +84,7 @@ Confirme si el precio del producto independiente se aplica a su región, a la du
 
 Después pruebe una transferencia entre la recepcionista con IA y una cola existente de Zoom. Haga que una persona pida hablar con un empleado concreto y que otra llame fuera de horario con un problema urgente. Compruebe el identificador de llamadas, el contexto y el plan alternativo cuando nadie contesta.
 
-Haga esas mismas llamadas con LobbyStack y el proveedor telefónico que elija. LobbyStack pasa la llamada a un solo número de transferencia sin presentar el caso a quien contesta. Si la transferencia no se completa, la recepcionista ofrece tomar un mensaje, y su equipo puede recibir la alerta "Falló la transferencia de una llamada en vivo". Un traspaso limpio en Zoom puede pesar más que el acceso al código para una empresa que ya gestiona allí sus teléfonos. Un equipo con contratos de proveedores o reglas de infraestructura debería calcular el trabajo de adaptar Zoom a esas restricciones.
+Haga esas mismas llamadas con LobbyStack y el proveedor telefónico que elija. LobbyStack pasa la llamada a su número de transferencia, o a un empleado que quien llama pide por su nombre, sin presentar el caso a quien contesta. Si la transferencia no se completa, la recepcionista ofrece tomar un mensaje, y su equipo puede recibir la alerta "Falló la transferencia de una llamada en vivo". Un traspaso limpio en Zoom puede pesar más que el acceso al código para una empresa que ya gestiona allí sus teléfonos. Un equipo con contratos de proveedores o reglas de infraestructura debería calcular el trabajo de adaptar Zoom a esas restricciones.
 
 ## Elija Zoom si
 
@@ -92,7 +92,7 @@ Elija Zoom si quiere una recepcionista gestionada de un proveedor de comunicacio
 
 ## Elija LobbyStack si
 
-Elija LobbyStack si quiere 30 minutos de prueba gratis, un 50% más de uso incluido por unos $30, registros de llamadas completos, código público, autoalojamiento o elección de proveedores. La nube gestionada sigue disponible si no quiere operarla usted.
+Elija LobbyStack si quiere 30 minutos de prueba gratis al mes, un 50% más de uso incluido por unos $30, registros de llamadas completos, código público, autoalojamiento o elección de proveedores. La nube gestionada sigue disponible si no quiere operarla usted.
 
 ## Fuentes
 

@@ -7,7 +7,7 @@ import type { Country } from "react-phone-number-input/input";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { PhoneCountrySelect } from "@/components/phone-country-select";
@@ -18,14 +18,12 @@ import { requestJson } from "@/lib/request-json";
 type NumberCountries = { trialCountries: string[]; suggestedCountry: string | null; countryLocked?: boolean };
 type CheckResult = { approved: boolean; status: string; remainingAttempts?: number };
 
+// A refused phone gets one line, whatever the reason.
 const startErrorKeys: Record<string, string> = {
-  phone_voip_refused: "voip",
-  phone_not_mobile: "notMobile",
-  phone_country_mismatch: "countryMismatch",
+  phone_not_accepted: "notAccepted",
   phone_number_invalid: "invalidNumber",
   verification_rate_limited: "rateLimited",
   verification_cooldown: "rateLimited",
-  trial_already_used: "trialUsed",
 };
 
 function errorCode(error: unknown): string | undefined {
@@ -92,7 +90,7 @@ export function TrialPhoneVerification({ businessId, onVerified }: { businessId:
     send.mutate();
   }
 
-  if (!country) return <VerifyPhoneFormSkeleton labels={{ mobileNumber: t("phoneNumber.trialPhone.fields.mobileNumber"), hint: t("phoneNumber.trialPhone.hint"), submit: t("phoneNumber.trialPhone.sendCode") }} />;
+  if (!country) return <VerifyPhoneFormSkeleton labels={{ mobileNumber: t("phoneNumber.trialPhone.fields.mobileNumber"), submit: t("phoneNumber.trialPhone.sendCode") }} />;
 
   if (attempt) {
     return (
@@ -120,7 +118,6 @@ export function TrialPhoneVerification({ businessId, onVerified }: { businessId:
             <PhoneCountrySelect ariaLabel={t("phoneNumber.trialPhone.fields.country")} className="rounded-l-xl rounded-r-none font-medium" countries={options} onChange={(next) => { setCountry(next as Country); setPhone(""); setError(null); }} value={country} />
             <PhoneInput autoFocus className="rounded-l-none border-l-0" containerClassName="min-w-0 flex-1" country={country} id="trial-phone" limitNationalDigits onChange={(value) => { setPhone(value ?? ""); setError(null); }} value={phone} />
           </div>
-          <FieldDescription>{t("phoneNumber.trialPhone.hint")}</FieldDescription>
         </Field>
         {error ? <FieldError>{error}</FieldError> : null}
         <Button className="mt-2 w-full" disabled={phone.trim().length === 0} loading={send.isPending} loadingLabel={t("phoneNumber.trialPhone.sending")} type="submit">{t("phoneNumber.trialPhone.sendCode")}</Button>
