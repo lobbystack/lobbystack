@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { LINEAR_TIME_TEST_TIMEOUT_MS, expectLinearTime } from "../../../shared/src/linearTime.testing";
 import { checkWebsitePage, normalizedPageText, pageTextFingerprint } from "./pageChanges";
 
 const page = (main: string, extra = "") => `<!doctype html><html><head><title>Clinic</title><script>window.nonce="${Math.random()}"</script><style>body{}</style></head><body><header>Menu</header><nav><a href="/">Home</a></nav><main>${main}</main>${extra}<footer>© 2026 Clinic · Built 2026-11-28T10:00:00Z</footer></body></html>`;
@@ -20,13 +21,10 @@ describe("normalizedPageText", () => {
   });
 
   it("stays fast on elements that never close", () => {
-    const started = performance.now();
-    normalizedPageText("<script>".repeat(100_000));
-    normalizedPageText(`<p>${"<nav ".repeat(100_000)}`);
-    normalizedPageText("<!--".repeat(100_000));
-    normalizedPageText(`${"a-".repeat(100_000)}${"7".repeat(100_000)}`);
-    expect(performance.now() - started).toBeLessThan(2_000);
-  });
+    for (const body of [(size: number) => "<script>".repeat(size), (size: number) => `<p>${"<nav ".repeat(size)}`, (size: number) => "<!--".repeat(size), (size: number) => `${"a-".repeat(size)}${"7".repeat(size)}`]) {
+      expectLinearTime({ input: body, run: normalizedPageText });
+    }
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 });
 
 describe("checkWebsitePage", () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { isPublicWebsiteAddress, parseWebsiteAddress, primaryLanguage, websiteHostProblem, websitePageKey, websitePageKind, websitePathLanguage, withoutTrailingSlashes } from "./websitePages";
+import { LINEAR_TIME_TEST_TIMEOUT_MS, expectLinearTime } from "./linearTime.testing";
 
 describe("websitePageKind", () => {
   it.each([
@@ -69,12 +70,12 @@ describe("withoutTrailingSlashes", () => {
     expect(withoutTrailingSlashes("/a/b//")).toBe("/a/b");
     expect(withoutTrailingSlashes("/")).toBe("");
     expect(withoutTrailingSlashes("/a/b")).toBe("/a/b");
+    expectLinearTime({ input: (size) => `${"/".repeat(size)}x`, run: withoutTrailingSlashes });
+    expectLinearTime({ input: (size) => `/x${"/".repeat(size)}`, run: withoutTrailingSlashes });
     const path = `${"/".repeat(200_000)}x`;
-    const started = performance.now();
     expect(withoutTrailingSlashes(path)).toBe(path);
     expect(withoutTrailingSlashes(`/x${"/".repeat(200_000)}`)).toBe("/x");
-    expect(performance.now() - started).toBeLessThan(100);
-  });
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 });
 
 describe("website addresses", () => {
@@ -99,12 +100,14 @@ describe("website addresses", () => {
   });
 
   it("checks a long adversarial host in linear time", () => {
-    const started = performance.now();
+    for (const host of [(size: number) => "a.".repeat(size), (size: number) => `${"1.".repeat(size)}x`, (size: number) => ".".repeat(size), (size: number) => "a".repeat(2 * size)]) {
+      expectLinearTime({ input: host, run: websiteHostProblem });
+    }
+    expectLinearTime({ input: (size) => `https://${"a-".repeat(size)}x`, run: isPublicWebsiteAddress });
     expect(websiteHostProblem(`${"a.".repeat(200_000)}`)).toBeNull();
     expect(websiteHostProblem(`${"1.".repeat(200_000)}x`)).toBeNull();
     expect(websiteHostProblem(`${".".repeat(200_000)}`)).toBe("no_domain");
     expect(websiteHostProblem("a".repeat(400_000))).toBe("no_domain");
     expect(isPublicWebsiteAddress(`https://${"a-".repeat(100_000)}x`)).toBe(false);
-    expect(performance.now() - started).toBeLessThan(200);
-  });
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 });
