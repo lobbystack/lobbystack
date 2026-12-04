@@ -16,7 +16,7 @@ import { isRestrictedNumberRequest } from "./trialEligibility";
 import { recordProductEventInTransaction } from "./productEvents";
 
 // Numbers in countries whose regulator wants the business on the paperwork
-// (migration 0240). The business submits what the carrier asks for, the admin
+// (migration 0242). The business submits what the carrier asks for, the admin
 // creates and submits the carrier's registration in the same request, and
 // the worker follows the review and buys the number once the carrier
 // approves. LobbyStack keeps the carrier's IDs and the outcome, never what was
