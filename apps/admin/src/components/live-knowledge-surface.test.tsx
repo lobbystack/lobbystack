@@ -18,7 +18,7 @@ beforeEach(() => { telemetryRef.current = createRecordedBrowserTelemetry(); });
 afterEach(() => { cleanup(); clients.forEach(client => client.clear()); clients.length = 0; vi.unstubAllGlobals(); vi.clearAllMocks(); });
 
 const at = "2026-09-01T12:00:00Z";
-const job = (status: string, extra: Partial<WebsiteImport> = {}): WebsiteImport => ({ id: "job", status, websiteUrl: "https://example.invalid", importedCount: 10, indexedCount: 0, documentCount: 0, crawlFinishedCount: null, crawlTotalCount: null, stalled: false, ...extra });
+const job = (status: string, extra: Partial<WebsiteImport> = {}): WebsiteImport => ({ id: "job", status, websiteUrl: "https://example.invalid", importedCount: 10, indexedCount: 0, expectedCount: null, documentCount: 0, crawlFinishedCount: null, crawlTotalCount: null, stalled: false, ...extra });
 function source(input: Partial<KnowledgeSource> & Pick<KnowledgeSource, "kind" | "id">): KnowledgeSource {
   return { title: "Clinic hours", sourceUrl: null, agentId: null, active: true, status: "indexed", error: null, preview: "**Clinic** [hours](https://example.invalid)", createdAt: at, updatedAt: at, processingProgress: 100, revision: 1, ...input };
 }
