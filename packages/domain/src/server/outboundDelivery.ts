@@ -18,7 +18,11 @@ import { estimateSmsSegments } from "./usage";
 import { verificationCodeSmsBody } from "./verificationCode";
 import { issueWebCallPhoneCode, markWebCallPhoneCodeSent, releaseWebCallPhoneCode } from "./webCallPhoneChecks";
 
-type EmailProvider = { sendTemplate(input: { template: "operator_alert" | "call_summary"; to: string; subject?: string; variables: Record<string, string>; brand: EmailBrand; idempotencyKey: string; from?: string; replyTo?: string }): Promise<{ messageId: string }> };
+type EmailProvider = {
+  sendTemplate(input: { template: "operator_alert" | "call_summary"; to: string; subject?: string; variables: Record<string, string>; brand: EmailBrand; idempotencyKey: string; from?: string; replyTo?: string }): Promise<{ messageId: string }>;
+  /** Whether a send failed because the mail provider refused the recipient for good, such as an address on a reserved test domain. */
+  isRecipientRejection?(error: unknown): boolean;
+};
 
 /** The adapters a delivery goes out through: the telephony carriers and SMTP in production, fakes in tests. */
 export type OutboundProviders = {
@@ -131,6 +135,11 @@ export async function deliverOutbound(context: DomainContext, providers: Outboun
       // The carrier rejects this destination on every attempt, so don't retry.
       await lease.close("failed", `${carrierName(sms?.carrier)} error ${permanentCode}.`);
       if (outgoing.channel === "sms") await recordSmsDelivery(context, { delivery, entityId: lease.id, carrier: sms?.carrier, providerStatus: "rejected" });
+      return skipped;
+    }
+    if (outgoing.channel === "email" && providers.email?.isRecipientRejection?.(error)) {
+      // The mail provider refuses this address on every attempt, so don't retry or report it.
+      await lease.close("failed", "The mail provider rejected the recipient.");
       return skipped;
     }
     if (execution.isFinalAttempt === false) await lease.release();

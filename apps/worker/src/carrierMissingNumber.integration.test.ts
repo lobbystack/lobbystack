@@ -6,6 +6,8 @@ import type { JobEnvelope } from "@lobbystack/contracts";
 import { businesses, businessNotifications, createDatabaseClient, defaultAgentIdOf, numberTrials, outboxMessages, phoneNumbers, productEvents, users, type Database, type DatabaseTransaction } from "@lobbystack/db";
 import { createBusiness } from "@lobbystack/domain";
 import { CarrierNumberMissingError, type CarrierAdapters } from "@lobbystack/providers/telephony/types";
+import { createTwilioCarrier } from "@lobbystack/providers/twilio/twilioCarrier";
+import type { TwilioProvider } from "@lobbystack/providers/twilio/twilioProvider";
 
 import { handleJob } from "./handlers";
 
@@ -48,6 +50,22 @@ function goneTwilio() {
   const routeNumber = vi.fn(async ({ providerPhoneId }: { providerPhoneId: string }) => { throw new CarrierNumberMissingError("twilio", providerPhoneId); });
   const adapters = { carrier: "twilio", inventory: { carrier: "twilio", releasePhoneNumber }, routing: { carrier: "twilio", forwardsRefusedCalls: false, missingSetup: () => undefined, routeNumber } } as unknown as CarrierAdapters;
   return { releasePhoneNumber, routeNumber, telephony: { forNumber: (carrier: string | null | undefined) => (carrier === "twilio" ? adapters : undefined) } as never };
+}
+
+/**
+ * The real Twilio adapter on credentials from another account: every number
+ * answers 404, and so does the SIP trunk in TWILIO_SIP_TRUNK_SID.
+ */
+function otherAccountTwilio() {
+  const notFound = () => Object.assign(new Error("The requested resource was not found"), { status: 404, code: 20404 });
+  const provider = {
+    releasePhoneNumber: vi.fn(async ({ providerPhoneId }: { providerPhoneId: string }) => { throw new CarrierNumberMissingError("twilio", providerPhoneId, notFound()); }),
+    routeNumber: vi.fn(async ({ providerPhoneId }: { providerPhoneId: string }) => { throw new CarrierNumberMissingError("twilio", providerPhoneId, notFound()); }),
+    addNumberToSipTrunk: vi.fn(async ({ providerPhoneId }: { providerPhoneId: string }) => { throw new CarrierNumberMissingError("twilio", providerPhoneId, notFound()); }),
+    fetchSipTrunk: vi.fn(async () => { throw notFound(); }),
+  };
+  const adapters = createTwilioCarrier({ APP_BASE_URL: "https://app.example.test", TWILIO_SIP_TRUNK_SID: "TK1" }, provider as unknown as TwilioProvider)!;
+  return { provider, telephony: { forNumber: (carrier: string | null | undefined) => (carrier === "twilio" ? adapters : undefined) } as never };
 }
 
 const job = (type: JobEnvelope["type"], businessId: string, payload: Record<string, unknown>): JobEnvelope => ({ jobId: randomUUID(), type, queue: "maintenance", businessId, payload, trace: {}, idempotencyKey: randomUUID(), scheduled: false });
@@ -121,6 +139,24 @@ describe.skipIf(!client)("a number the carrier no longer has, against PostgreSQL
       // Its scheduled release never comes up.
       await expect(asWorker(tx, (db) => handleJob(job("phoneNumber.reclaim", businessId, { phoneNumberId }), { domain: { db }, telephony: twilio.telephony }))).resolves.toMatchObject({ status: "skipped" });
       expect(twilio.releasePhoneNumber).not.toHaveBeenCalled();
+    });
+  });
+  it("is left as it is when the credentials belong to another account", async () => {
+    await rollbackTest(async (tx) => {
+      const { businessId, phoneNumberId } = await trialBusiness(tx, { releaseAt: new Date(Date.now() - 60_000) });
+      const twilio = otherAccountTwilio();
+
+      await expect(asWorker(tx, (db) => handleJob(job("phoneNumber.route", businessId, { phoneNumberId }), { domain: { db }, telephony: twilio.telephony }))).rejects.toMatchObject({ name: "CarrierAccountUnconfirmedError" });
+      await expect(asWorker(tx, (db) => handleJob(job("phoneNumber.reclaim", businessId, { phoneNumberId }), { domain: { db }, telephony: twilio.telephony }))).rejects.toMatchObject({ name: "CarrierAccountUnconfirmedError" });
+      expect(twilio.provider.fetchSipTrunk).toHaveBeenCalledTimes(2);
+
+      // The number is still the business's, its trial runs on, and nothing says it was released.
+      const after = await state(tx, businessId, phoneNumberId);
+      expect(after.number).toMatchObject({ status: "active", reason: "trial", voice: true });
+      expect(after.number!.releaseAt).not.toBeNull();
+      expect(after.trial).toBe("active");
+      expect(after.events).toEqual([]);
+      expect(after.bell).toEqual([]);
     });
   });
 });
