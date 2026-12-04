@@ -244,6 +244,10 @@
         "title": "Potrošili ste sve minute",
         "line": "{{used}} od {{included}} minuta ovog meseca."
       },
+      "conversations_used": {
+        "title": "Razgovori ovog meseca",
+        "line": "Iskoristili ste {{included}} razgovora za ovaj mesec."
+      },
       "number_purchase_failed": {
         "title": "Nismo uspeli da kupimo broj {{number}}",
         "titleNoNumber": "Nismo uspeli da kupimo broj",

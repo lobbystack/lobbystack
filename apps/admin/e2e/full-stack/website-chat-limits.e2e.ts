@@ -6,6 +6,7 @@ import { and, eq } from "drizzle-orm";
 import { billingUsageEvents, conversations, defaultAgentIdOf, messages, productEvents, unitEconomicsEvents, widgetKeys } from "@lobbystack/db";
 import { refreshBusinessSnapshot } from "@lobbystack/domain";
 
+import navCopy from "../../public/locales/en/nav.json" with { type: "json" };
 import widget from "../../public/locales/en/widget.json" with { type: "json" };
 
 import { migrator, removeFixtures, setPlan, signUpOwner, type Migrator } from "../fixtures/full-stack";
@@ -185,6 +186,33 @@ test("Free's rate limits turn chat messages away with the same answer, and cap n
     expect(await visitorMessages(owner.businessId)).toBe(before);
     // A rate limit refusal records nothing.
     expect(await refusals(owner.businessId)).toEqual([]);
+  } finally {
+    await removeFixtures(database, { emails, businessIds });
+  }
+});
+
+test("a Starter owner hears once when the month's conversations reach 500, and the 501st is answered", async ({ page, request }, testInfo) => {
+  test.setTimeout(240_000);
+  const emails: string[] = [];
+  const businessIds: string[] = [];
+  try {
+    const owner = await signUpOwner(database, page, testInfo, `${prefix}-starter`);
+    emails.push(owner.email);
+    businessIds.push(owner.businessId);
+    await setPlan(database, owner.businessId, "starter");
+    await refreshBusinessSnapshot({ db: database.db }, { businessId: owner.businessId });
+    const key = await widgetFor(owner.businessId);
+    await database.db.insert(billingUsageEvents).values({ businessId: owner.businessId, periodKey: new Date().toISOString().slice(0, 7), sourceKey: `chat:bulk:${randomUUID()}`, usageKind: "chat_ai_tokens", quantity: 499, isFinal: true, planAtRecordTime: "starter", syncStatus: "skipped" });
+    for (let index = 0; index < 2; index += 1) {
+      const response = await send(request, await session(request, key));
+      expect(response.status()).toBe(200);
+      await response.text();
+    }
+    await page.goto("/");
+    await page.locator("[data-notification-bell]:visible").click();
+    const item = page.locator("[data-notification-panel] [data-kind=conversations_used]");
+    await expect(item).toHaveCount(1);
+    await expect(item).toContainText(navCopy.notifications.kinds.conversations_used.line.replace("{{included}}", "500"));
   } finally {
     await removeFixtures(database, { emails, businessIds });
   }

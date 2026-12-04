@@ -14,6 +14,7 @@ export const BUSINESS_NOTIFICATION_KINDS = [
   "plan_canceled",
   "minutes_80",
   "minutes_100",
+  "conversations_used",
   "number_purchase_failed",
   "number_release_soon",
   "calendar_sync_failing",
@@ -66,6 +67,8 @@ export const BUSINESS_NOTIFICATION_RULES: Record<BusinessNotificationKind, Busin
   // A partner's business sees its usage, without prices, on the Usage page.
   minutes_80: action("activity", "/workspace/usage"),
   minutes_100: action("activity", "/workspace/usage"),
+  // A direct plan's conversations reached its allowance. It opens the plans.
+  conversations_used: { category: "update", capability: "billing", minimumRole: "business_admin", href: "/workspace/billing" },
   number_purchase_failed: action("setup", "/agents/primary/channels/phone"),
   number_release_soon: action("billing", "/workspace/billing"),
   calendar_sync_failing: action("setup", "/business/integrations"),

@@ -164,8 +164,13 @@ export function widgetChatLimitsFor(plan: BillingPlanSlug, entitlement: Pick<Ent
     visitorMessagesPerConversation: terms.chatVisitorMessagesPerConversation,
     monthlyAiSpendCapCents: terms.chatAiMonthlySpendCapCents,
     challengeRequired: !terms.paid,
-    rateTier: !terms.paid ? "free" : terms.chatAiTokensIncluded === null ? "unlimited" : "paid",
+    rateTier: !terms.paid ? "free" : plan === "enterprise" ? "unlimited" : "paid",
   };
+}
+
+/** Where a direct plan's conversations stop for the month. A partner's business follows its package or pool, and a self-hosted server has none. */
+export function conversationCeilingFor(plan: BillingPlanSlug, entitlement: Pick<Entitlement, "source">): number | null {
+  return entitlement.source === "plan" ? billingPlanCatalog[plan].chatAiTokensCeiling : null;
 }
 
 /** Whether a package's Stripe subscription is paying, past_due included, as a plan's is. */
@@ -373,6 +378,7 @@ export const billingPlanCatalog = {
     alertSmsSegmentsIncluded: null,
     outboundCallAttemptsIncluded: null,
     chatAiTokensIncluded: null,
+    chatAiTokensCeiling: null,
     chatVisitorMessagesPerConversation: null,
     chatAiMonthlySpendCapCents: null,
     includedBusinessNumbers: null,
@@ -394,6 +400,7 @@ export const billingPlanCatalog = {
     alertSmsSegmentsIncluded: 10,
     outboundCallAttemptsIncluded: 2,
     chatAiTokensIncluded: 50,
+    chatAiTokensCeiling: 50,
     chatVisitorMessagesPerConversation: 20,
     chatAiMonthlySpendCapCents: 100,
     includedBusinessNumbers: 0,
@@ -415,6 +422,7 @@ export const billingPlanCatalog = {
     alertSmsSegmentsIncluded: 50,
     outboundCallAttemptsIncluded: 20,
     chatAiTokensIncluded: 500,
+    chatAiTokensCeiling: 1_000,
     chatVisitorMessagesPerConversation: 50,
     chatAiMonthlySpendCapCents: null,
     includedBusinessNumbers: 1,
@@ -436,6 +444,7 @@ export const billingPlanCatalog = {
     alertSmsSegmentsIncluded: 200,
     outboundCallAttemptsIncluded: 100,
     chatAiTokensIncluded: 2_000,
+    chatAiTokensCeiling: 4_000,
     chatVisitorMessagesPerConversation: 50,
     chatAiMonthlySpendCapCents: null,
     includedBusinessNumbers: 1,
@@ -456,7 +465,8 @@ export const billingPlanCatalog = {
     voiceSecondsIncluded: null,
     alertSmsSegmentsIncluded: null,
     outboundCallAttemptsIncluded: null,
-    chatAiTokensIncluded: null,
+    chatAiTokensIncluded: 10_000,
+    chatAiTokensCeiling: 20_000,
     chatVisitorMessagesPerConversation: 50,
     chatAiMonthlySpendCapCents: null,
     // One number is included; more cost what they do on Starter and Pro.
@@ -481,8 +491,10 @@ export const billingPlanCatalog = {
     voiceSecondsIncluded: number | null;
     alertSmsSegmentsIncluded: number | null;
     outboundCallAttemptsIncluded: number | null;
-    /** Website chat conversations a month; each counts once, however long it runs. Null means no limit. */
+    /** Conversations a month across website chat, AI text replies and Instagram; each counts once. Owners and admins hear when the month reaches it. Null means no limit. */
     chatAiTokensIncluded: number | null;
+    /** Internal: conversations a month past which chat stops until next month. Null means no limit. */
+    chatAiTokensCeiling: number | null;
     /** Messages a visitor may send in one website chat conversation. Null means no limit. */
     chatVisitorMessagesPerConversation: number | null;
     /** What website chat replies may cost in AI each month, in US cents, before chat stops. Null means no cap. */

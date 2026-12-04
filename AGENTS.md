@@ -96,6 +96,8 @@ When a PR lets customers do something new that's worth announcing, add a changel
 
 Keep interface copy minimal. Screens should work from titles, labels and buttons. Add a description only when the user can't act without it, keep it to one short sentence, and never explain how the page works or what will happen to it. If a line restates its title, cut it.
 
+Internal limits, ceilings and safety rules never appear in customer-facing copy, docs, the changelog or PR text.
+
 ## Testing
 
 - Vitest is the default test runner; keep `*.test.ts` and `*.test.tsx` near their source.

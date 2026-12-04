@@ -5,6 +5,7 @@ import {
   billableVoiceSeconds,
   billingPlanCatalog,
   widgetChatLimitsFor,
+  conversationCeilingFor,
   billingMeterEventNames,
   billingUsageKinds,
   contentRetentionCategories,
@@ -57,7 +58,7 @@ describe("direct plan entitlements", () => {
     expect(planEntitlement("free_cloud")).toMatchObject({ source: "plan", allowance: { voiceSeconds: 1_800, chats: 50, alertSms: 10, outboundAttempts: 2 }, overage: { enabled: false }, includedNumbers: 0 });
     expect(planEntitlement("starter", { live: true, capMinor: 1_000 })).toMatchObject({ live: true, overage: { enabled: true, currency: "USD", rates: { voiceMinute: 20, chat: 0, alertSms: 2, outboundAttempt: 2 }, capMinor: 1_000 }, includedNumbers: 1 });
     expect(planEntitlement("pro").overage.rates).toEqual({ voiceMinute: 18, chat: 0, alertSms: 2, outboundAttempt: 2 });
-    expect(planEntitlement("enterprise")).toMatchObject({ source: "plan", allowance: { voiceSeconds: null, chats: null, alertSms: null, outboundAttempts: null }, overage: { enabled: true }, includedNumbers: 1 });
+    expect(planEntitlement("enterprise")).toMatchObject({ source: "plan", allowance: { voiceSeconds: null, chats: 10_000, alertSms: null, outboundAttempts: null }, overage: { enabled: true }, includedNumbers: 1 });
     expect(planEntitlement("self_host")).toMatchObject({ source: "unlimited", overage: { enabled: false }, includedNumbers: null, poolPartnerId: null });
   });
 
@@ -163,7 +164,12 @@ describe("website chat AI sessions", () => {
     expect(billingPlanCatalog.starter.chatAiTokensIncluded).toBe(500);
     expect(billingPlanCatalog.pro.chatAiTokensIncluded).toBe(2_000);
     expect(billingPlanCatalog.self_host.chatAiTokensIncluded).toBeNull();
-    expect(billingPlanCatalog.enterprise.chatAiTokensIncluded).toBeNull();
+    expect(billingPlanCatalog.enterprise.chatAiTokensIncluded).toBe(10_000);
+  });
+
+  it("stops Free's conversations at its allowance and every other plan's at its ceiling, and a partner's or self-hosted business at none", () => {
+    expect((["free_cloud", "starter", "pro", "enterprise"] as const).map((plan) => conversationCeilingFor(plan, { source: "plan" }))).toEqual([50, 1_000, 4_000, 20_000]);
+    for (const source of ["package", "billed_outside", "unlimited"] as const) expect(conversationCeilingFor("starter", { source })).toBeNull();
   });
 
   it("caps each conversation, and Free's AI spend, by plan", () => {
