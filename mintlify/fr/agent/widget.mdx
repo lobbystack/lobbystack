@@ -7,9 +7,7 @@ contentType: "How-to"
 
 Un widget de site Web est l'un des canaux d'un agent. Les visiteurs peuvent y clavarder, laisser leurs coordonnées et lancer un appel depuis leur navigateur, et l'agent à qui appartient le widget leur répond. Chaque agent peut avoir ses propres widgets, par exemple un par site Web.
 
-<Note>
-  Le clavardage sur le site Web est restreint et ne fait pas partie des forfaits hébergés. La création de nouvelles clés de widget est désactivée par défaut. Sur un déploiement auto-hébergé, définissez `WIDGET_KEY_ISSUANCE_ENABLED=true` pour en créer. Les clés existantes continuent de fonctionner.
-</Note>
+Le clavardage sur le site Web est offert dans tous les forfaits, jusqu'au nombre de [clavardages par mois](#limites-du-clavardage-sur-le-site-web) de votre forfait.
 
 ## Configurer le widget
 
@@ -36,6 +34,21 @@ Un widget de site Web est l'un des canaux d'un agent. Les visiteurs peuvent y cl
 LobbyStack signe les sessions du widget et compare l'origine de la page parente du visiteur aux origines autorisées pour la clé du widget avant de lancer un appel.
 
 Utilisez un site Web en HTTPS en production. Gardez `WIDGET_SESSION_SECRET` et les autres identifiants de signature sur le serveur.
+
+## Limites du clavardage sur le site Web
+
+Un clavardage compte une seule fois dans votre mois, au premier message auquel l'agent répond, quel que soit le nombre de messages qui suivent. Chaque forfait fixe le nombre de clavardages par mois et le nombre de messages qu'un visiteur peut envoyer dans un même clavardage :
+
+| Forfait | Clavardages par mois | Messages du visiteur par clavardage |
+| --- | --- | --- |
+| Free | 50 | 20 |
+| Starter | 500 | 50 |
+| Pro | 2 000 | 50 |
+| Enterprise | Aucune limite | 50 |
+
+Un clavardage se ferme après 24 heures sans message, et le message suivant du visiteur en commence un nouveau. Les clavardages s'arrêtent à la limite de votre forfait, sans dépassement facturé : un visiteur dont le message dépasse une limite voit **La discussion n'est pas disponible pour le moment.** Il ne voit pas de quelle limite il s'agit. Vos clavardages repartent à zéro au début de chaque mois, ou [passez à un forfait supérieur](/fr/billing/plans) pour en avoir plus.
+
+Avec le forfait Free, un visiteur qui ouvre le clavardage pour la première fois peut voir une courte vérification de sécurité de Cloudflare.
 
 ## Clavardage en direct avec votre équipe
 

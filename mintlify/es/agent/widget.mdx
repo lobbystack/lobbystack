@@ -7,9 +7,7 @@ contentType: "How-to"
 
 Un widget del sitio web es uno de los canales de un agente. Desde él, los visitantes pueden chatear, dejar sus datos de contacto e iniciar una llamada desde el navegador, y les contesta el agente al que pertenece el widget. Cada agente puede tener sus propios widgets, como uno por sitio web.
 
-<Note>
-  El chat del sitio web tiene acceso restringido y no forma parte de los planes alojados. Las nuevas claves del widget están desactivadas de forma predeterminada. En una implementación autoalojada, defina `WIDGET_KEY_ISSUANCE_ENABLED=true` para crearlas. Las claves existentes siguen funcionando.
-</Note>
+El chat del sitio web está en todos los planes, hasta los [chats al mes](#límites-del-chat-del-sitio-web) de su plan.
 
 ## Configure el widget
 
@@ -36,6 +34,21 @@ Un widget del sitio web es uno de los canales de un agente. Desde él, los visit
 LobbyStack firma las sesiones del widget y, antes de iniciar una llamada, comprueba que el origen de la página principal del visitante esté entre los orígenes permitidos de la clave del widget.
 
 Use un sitio web con HTTPS en producción. Mantenga `WIDGET_SESSION_SECRET` y las demás credenciales de firma en el servidor.
+
+## Límites del chat del sitio web
+
+Un chat cuenta una sola vez en su mes, en el primer mensaje que responde el agente, sin importar cuántos mensajes sigan. Cada plan fija los chats al mes y los mensajes que un visitante puede enviar en un mismo chat:
+
+| Plan | Chats al mes | Mensajes del visitante por chat |
+| --- | --- | --- |
+| Free | 50 | 20 |
+| Starter | 500 | 50 |
+| Pro | 2000 | 50 |
+| Enterprise | Sin límite | 50 |
+
+Un chat se cierra tras 24 horas sin mensajes, y el siguiente mensaje del visitante inicia uno nuevo. Los chats se detienen en el límite de su plan, sin excedentes: un visitante cuyo mensaje supera un límite ve **El chat no está disponible en este momento.** No ve qué límite es. Sus chats se reinician al comienzo de cada mes, o [cambie de plan](/es/billing/plans) para tener más.
+
+En el plan Free, un visitante que abre el chat por primera vez puede ver una breve verificación de seguridad de Cloudflare.
 
 ## Chat en vivo con su equipo
 

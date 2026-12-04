@@ -1,15 +1,13 @@
 ---
 title: "Add the website widget"
-description: "Configure LobbyStack's embeddable chat and web-call widget, then add the loader script to your website."
+description: "Add LobbyStack's chat and web-call widget to your website, and see how many chats each plan includes."
 sidebarTitle: "Website widget"
 contentType: "How-to"
 ---
 
 A website widget is one of an agent's channels. Visitors can chat, leave contact details, and start a browser call from it, and the agent that owns the widget answers them. Each agent can have its own widgets, such as one per website.
 
-<Note>
-  Website chat is restricted and isn't part of the hosted plans. New widget keys are off by default. On a self-hosted deployment, set `WIDGET_KEY_ISSUANCE_ENABLED=true` to create them. Existing keys keep working.
-</Note>
+Website chat is on every plan, up to your plan's [chats a month](#website-chat-limits).
 
 ## Configure the widget
 
@@ -36,6 +34,21 @@ A website widget is one of an agent's channels. Visitors can chat, leave contact
 LobbyStack signs widget sessions and checks the visitor's parent origin against the widget key's allowed origins before it starts a call.
 
 Use an HTTPS website in production. Keep `WIDGET_SESSION_SECRET` and other signing credentials on the server.
+
+## Website chat limits
+
+A chat counts once toward your month, on the first message the agent answers, however many messages follow. Each plan sets the chats a month and the messages a visitor can send in one chat:
+
+| Plan | Chats a month | Visitor messages per chat |
+| --- | --- | --- |
+| Free | 50 | 20 |
+| Starter | 500 | 50 |
+| Pro | 2,000 | 50 |
+| Enterprise | No limit | 50 |
+
+A chat closes after 24 hours without a message, and the visitor's next message starts a new one. Chats stop at your plan's limit, with no overage: a visitor whose message goes over a limit sees **The chat isn't available right now.** They don't see which limit. Your chats reset at the start of each month, or [upgrade](/billing/plans) for more.
+
+On Free, a visitor who opens the chat for the first time may see a short security check from Cloudflare.
 
 ## Live chat with your team
 
