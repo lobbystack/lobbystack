@@ -8,6 +8,7 @@ import { BROWSER_TIMEZONE_HEADER, currentBrowserTimezone } from "@/lib/browser-t
 import { requestJson } from "@/lib/request-json";
 import { intlLocale } from "@lobbystack/shared";
 import { NumberRegistrationFormSkeleton } from "./loading-skeletons";
+import { useStartExtraNumbersCheckout } from "./extra-numbers-checkout";
 import { Button } from "./ui/button";
 import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from "./ui/field";
 import { Input } from "./ui/input";
@@ -72,6 +73,7 @@ export function NumberRegistrationForm({ businessId, countryCode, onSubmitted }:
   const { t, i18n, known } = useRegistrationLabels();
   const queryClient = useQueryClient();
   const [flagged, setFlagged] = useState<string[]>([]);
+  const addOn = useStartExtraNumbersCheckout(businessId, undefined, { forRegistration: true });
   const read = useQuery({
     queryKey: ["number-registration-requirements", businessId, countryCode],
     queryFn: () => requestJson<{ requirements: Requirements; monthlyPriceCents: number | null }>(`/api/phone-numbers/registrations/requirements?businessId=${encodeURIComponent(businessId)}&countryCode=${encodeURIComponent(countryCode)}`),
@@ -162,7 +164,12 @@ export function NumberRegistrationForm({ businessId, countryCode, onSubmitted }:
           {check(document.key)}
         </FieldSet>
       ))}
-      {submit.isError && !flagged.length ? <FieldError>{t((submit.error as { code?: string }).code === "number_registration_unavailable" ? "phoneNumber.registration.unavailable" : "phoneNumber.registration.submitFailed")}</FieldError> : null}
+      {submit.isError && (submit.error as { code?: string }).code === "extra_numbers_subscription_required" ? (
+        <div className="flex flex-col gap-3">
+          <FieldError>{t("phoneNumber.registration.addOnRequired")}</FieldError>
+          <Button className="w-full sm:w-fit" disabled={addOn.pending} onClick={addOn.start} type="button" variant="outline">{t("billing.addOns.get")}</Button>
+        </div>
+      ) : submit.isError && !flagged.length ? <FieldError>{t((submit.error as { code?: string }).code === "number_registration_unavailable" ? "phoneNumber.registration.unavailable" : "phoneNumber.registration.submitFailed")}</FieldError> : null}
       <Button className="w-full sm:w-fit" disabled={submit.isPending} type="submit">{submit.isPending ? t("phoneNumber.registration.submitting") : labels.submit}</Button>
     </form>
   );

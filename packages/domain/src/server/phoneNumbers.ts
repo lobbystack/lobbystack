@@ -18,6 +18,7 @@ import { postBusinessNotificationInTransaction, resolveBusinessNotificationsInTr
 import { recordProductEventBestEffort, recordProductEventInTransaction } from "./productEvents";
 import { getPostHogDistinctIdForBusinessSystem, getPostHogDistinctIdForUser } from "@lobbystack/telemetry";
 import { sightDashboardNumberCountry, type NumberCountrySighting } from "./numberCountrySighting";
+import { releaseRegistrationClaimInTransaction, startRegisteredNumberChargeInTransaction } from "./registeredNumberCharges";
 
 export type NumberSelection = {
   countryCode: NumberCountry;
@@ -608,6 +609,8 @@ export async function completeNumberProvisioning(context: DomainContext, input: 
       // A number bought under the business's own registration with the carrier.
       if (typeof claim.selection.registrationId === "string") await recordProductEventInTransaction(tx, { name: "billing.number_registration_number_bought", businessId: input.businessId, distinctId: getPostHogDistinctIdForBusinessSystem(input.businessId), actorType: "system", properties: { countryCode: String(claim.selection.countryCode ?? "unknown"), kind: String(claim.selection.kind ?? "unknown"), carrier: input.carrier ?? "twilio", monthlyPriceCents: claim.monthlyPriceCents ?? (typeof claim.selection.monthlyPriceCents === "number" ? claim.selection.monthlyPriceCents : 0) } });
       const activated = await activateNumberTrialInTransaction(tx, { businessId: input.businessId, claimId: input.claimId, phoneNumberId: number.id });
+      // A paid number bought under the business's own registration costs what the carrier charges; a trial one starts costing when the trial converts.
+      if (!activated && typeof claim.selection.registrationId === "string") await startRegisteredNumberChargeInTransaction(tx, { businessId: input.businessId, phoneNumberId: number.id });
       // The owner, or for a partner's trial the partner, may have paid while we bought the number: that payment found no trial to convert, so convert it now.
       if (activated && await trialNumberPaidForInTransaction(tx, input.businessId)) await keepBusinessNumbersInTransaction(tx, { businessId: input.businessId });
       // A direct business answers the attribution question next; the plans
@@ -629,6 +632,8 @@ export async function failNumberProvisioning(context: DomainContext, input: { bu
   await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
     const claim = (await tx.update(onboardingNumberClaimEvents).set({ status: input.unavailable ? "unavailable" : "failed", lastError: input.unavailable ? "The selected number is no longer available." : "Number provisioning failed.", completedAt: new Date(), updatedAt: new Date() }).where(and(eq(onboardingNumberClaimEvents.id, input.claimId), eq(onboardingNumberClaimEvents.businessId, input.businessId))).returning({ purpose: onboardingNumberClaimEvents.purpose, e164: onboardingNumberClaimEvents.requestedE164 }))[0];
     if (claim) await postBusinessNotificationInTransaction(tx, { businessId: input.businessId, kind: "number_purchase_failed", key: `number_purchase_failed:${input.claimId}`, params: { number: claim.e164, unavailable: input.unavailable } });
+    // An approved registration picks another number and tries again.
+    if (claim) await releaseRegistrationClaimInTransaction(tx, { businessId: input.businessId, claimId: input.claimId });
     if (claim?.purpose === "replacement") await tx.update(businesses).set({ phoneNumberReplacementReservedAt: null, updatedAt: new Date() }).where(and(eq(businesses.id, input.businessId), sql`${businesses.phoneNumberReplacementReservedAt} = (SELECT reserved_at FROM onboarding_number_claim_events WHERE id = ${input.claimId}::uuid)`));
     else if (claim && claim.purpose !== "extra") {
       // Back to picking a number, from claiming one only: an API claim leaves a business on an earlier step where it is.

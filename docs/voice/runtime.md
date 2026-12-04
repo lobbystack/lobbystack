@@ -400,6 +400,8 @@ In France, Germany, Mexico, Spain, Italy and Serbia, the regulator wants the bus
 
 The admin reads the carrier's requirements, cached for a day, and builds the form from them. On submission it creates the carrier's address, end user, documents and bundle, or Telnyx's address, documents and requirement group, and submits it in the same request. Files pass through memory to the carrier, and `number_registrations` keeps only the carrier's IDs and the outcome. Twilio reports status changes to `/api/webhooks/twilio/regulatory`, and the worker's `numberRegistration.sweep` reads every registration in review each half hour, because Telnyx sends no webhook for requirement groups. Once the carrier approves, `numberRegistration.purchase` picks a number in the area the business chose and buys it under the business's bundle and address, or its requirement group.
 
+A paying business needs the extra numbers add-on before it sends its documents, and its number bills at the carrier's price through it, even as its first number. A business that doesn't pay can send its documents for the free trial when the number costs $7 a month or less. `app.reserve_registered_number_claim` then reserves the number as its trial, with no verified mobile, and the trial transfers calls to ordinary numbers in the number's country as well as the US, Canada and Puerto Rico. If the business used its trial before the carrier approves, the registration stays approved and buys the number once the business pays.
+
 ## Choose carriers
 
 One deployment can buy numbers from Twilio and Telnyx at once and send each capability to either. Every setting defaults to Twilio, so a deployment that sets none works as it did before carriers were configurable.

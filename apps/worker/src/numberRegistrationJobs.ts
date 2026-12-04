@@ -8,6 +8,8 @@ import type { Telephony } from "@lobbystack/providers/telephony/registry";
 type JobResult = { status: "completed" | "skipped"; entityId?: string } | { status: "deferred"; entityId: string; retryAt: Date };
 type Carriers = Pick<Telephony, "forNumber">;
 
+const WAITING_REFUSALS = new Set(["trial_already_used", "dedicated_number_requires_paid_plan", "number_claim_in_progress"]);
+
 /** How long the worker waits to search again when the carrier has no number in the area. */
 export const REGISTERED_NUMBER_RETRY_MS = 6 * 60 * 60_000;
 
@@ -44,6 +46,12 @@ export async function purchaseRegisteredNumber(domain: DomainContext, telephony:
   if (!offered.length && Object.keys(area).length) offered = await inventory.listAvailablePhoneNumbers({ countryCode, kind, limit: 20 });
   const pick = offered.find((number) => number.phoneE164 === selection.preferredE164) ?? offered.find((number) => number.capabilities.voice);
   if (!pick) return { status: "deferred", entityId: input.registrationId, retryAt: new Date((input.now ?? new Date()).getTime() + REGISTERED_NUMBER_RETRY_MS) };
-  const claimId = await reserveRegisteredNumberClaim(domain, { businessId: input.businessId, registration, e164: pick.phoneE164 });
-  return { status: "completed", entityId: claimId };
+  try {
+    const claimId = await reserveRegisteredNumberClaim(domain, { businessId: input.businessId, registration, e164: pick.phoneE164 });
+    return { status: "completed", entityId: claimId };
+  } catch (error) {
+    // The business no longer qualifies, such as a trial used since or a plan that ended: the registration stays approved and buys once it does.
+    if (WAITING_REFUSALS.has((error as { code?: unknown }).code as string)) return { status: "deferred", entityId: input.registrationId, retryAt: new Date((input.now ?? new Date()).getTime() + REGISTERED_NUMBER_RETRY_MS) };
+    throw error;
+  }
 }

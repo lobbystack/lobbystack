@@ -68,4 +68,12 @@ describe("purchaseRegisteredNumber", () => {
     expect(listAvailablePhoneNumbers).toHaveBeenLastCalledWith({ countryCode: "FR", kind: "local", limit: 20 });
     expect(domain.reserveRegisteredNumberClaim).not.toHaveBeenCalled();
   });
+
+  it("waits and tries again later when the business no longer qualifies, such as a trial used since", async () => {
+    domain.approvedNumberRegistration.mockResolvedValue(registration);
+    domain.reserveRegisteredNumberClaim.mockRejectedValue(Object.assign(new Error("used"), { code: "trial_already_used" }));
+    const listAvailablePhoneNumbers = vi.fn().mockResolvedValue([number("+33100000001")]);
+    const now = new Date("2026-12-04T12:00:00Z");
+    expect(await purchaseRegisteredNumber(context, carriers({ inventory: { listAvailablePhoneNumbers } }), { ...input, now })).toEqual({ status: "deferred", entityId: input.registrationId, retryAt: new Date(now.getTime() + REGISTERED_NUMBER_RETRY_MS) });
+  });
 });

@@ -560,7 +560,8 @@
         "passport": "Passeport",
         "power_of_attorney": "Procuration",
         "articles_of_incorporation": "Statuts"
-      }
+      },
+      "addOnRequired": "Les numéros de ce pays sont facturés avec le module Numéros supplémentaires."
     }
   },
   "appearance": {

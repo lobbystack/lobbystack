@@ -1,10 +1,10 @@
 import { DateTime } from "luxon";
 import { and, desc, eq, gt, gte, inArray, isNull, lte, ne, notInArray, sql } from "drizzle-orm";
 
-import { agentOfRow, agents, businesses, calls, defaultAgentOf, enqueueOutbox, numberTrials, numberWaitlist, onboardingPhoneVerifications, phoneNumbers, users, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
+import { agentOfRow, agents, businesses, calls, onboardingNumberClaimEvents, defaultAgentOf, enqueueOutbox, numberTrials, numberWaitlist, onboardingPhoneVerifications, phoneNumbers, users, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 import { numberCountryReady } from "@lobbystack/providers/telephony/config";
 import { CARRIERS_FORWARDING_REFUSED_CALLS, CARRIERS_WITH_STAFF_FIRST, isCarrierId, type CarrierId, type NumberRoutingMode } from "@lobbystack/providers/telephony/types";
-import { isTrialTransferPhone, transferPhoneRefusal } from "@lobbystack/providers/telephony/transferPhone";
+import { isTrialTransferPhone, phoneCountry, transferPhoneRefusal } from "@lobbystack/providers/telephony/transferPhone";
 import { getPostHogDistinctIdForBusinessSystem } from "@lobbystack/telemetry";
 import { errorCode, normalizeInterfaceLocale, type InterfaceLocale } from "@lobbystack/shared";
 
@@ -23,6 +23,7 @@ import { browserNumberCountry, hostTrialCountryRefusal, isDisposableTrialIdentit
 import { getVoiceSecondsLeftInTransaction, readEndedVoiceSecondsLeftInTransaction } from "./usage";
 import { greetingName } from "./emailGreeting";
 import { recordProductEventInTransaction } from "./productEvents";
+import { startRegisteredNumberChargeInTransaction } from "./registeredNumberCharges";
 
 export { numberCountryLocked } from "./numberCountryLock";
 
@@ -125,10 +126,13 @@ export type TransferNumberRefusal = "transfer_country_unsupported" | "transfer_n
 export async function transferNumberRefusalInTransaction(tx: DatabaseTransaction, input: { businessId: string; phone: string }): Promise<TransferNumberRefusal | null> {
   const refusal = transferPhoneRefusal(input.phone);
   if (refusal) return refusal === "country" ? "transfer_country_unsupported" : "transfer_number_type_unsupported";
-  const trial = (await tx.select({ verifiedPhone: numberTrials.verifiedPhone }).from(numberTrials).where(and(eq(numberTrials.businessId, input.businessId), inArray(numberTrials.status, ["reserved", "active", "ended"]))).limit(1))[0];
+  const trial = (await tx.select({ verifiedPhone: numberTrials.verifiedPhone, claimId: numberTrials.claimId }).from(numberTrials).where(and(eq(numberTrials.businessId, input.businessId), inArray(numberTrials.status, ["reserved", "active", "ended"]))).limit(1))[0];
   if (!trial) return null;
   if (trial.verifiedPhone) return input.phone === trial.verifiedPhone ? null : "trial_transfer_locked";
   if (isTrialTransferPhone(input.phone)) return null;
+  // A trial number bought under the business's own registration also transfers to ordinary numbers in its own country.
+  const registered = trial.claimId ? (await tx.select({ selection: onboardingNumberClaimEvents.selectionContext }).from(onboardingNumberClaimEvents).where(and(eq(onboardingNumberClaimEvents.id, trial.claimId), eq(onboardingNumberClaimEvents.businessId, input.businessId))).limit(1))[0]?.selection : undefined;
+  if (typeof registered?.registrationId === "string" && typeof registered.countryCode === "string" && phoneCountry(input.phone) === registered.countryCode.toUpperCase()) return null;
   const verified = await tx.select({ id: onboardingPhoneVerifications.id }).from(onboardingPhoneVerifications)
     .where(and(eq(onboardingPhoneVerifications.businessId, input.businessId), eq(onboardingPhoneVerifications.phoneE164, input.phone), eq(onboardingPhoneVerifications.status, "approved"))).limit(1);
   return verified.length ? null : "trial_transfer_us_canada_only";
@@ -171,6 +175,8 @@ export async function convertNumberTrialInTransaction(tx: DatabaseTransaction, i
     .returning({ phoneNumberId: numberTrials.phoneNumberId });
   if (trial) await resolveBusinessNotificationsInTransaction(tx, { businessId: input.businessId, kinds: TRIAL_NOTIFICATION_KINDS, now });
   if (!trial?.phoneNumberId) return false;
+  // A trial number bought under the business's own registration costs what the carrier charges from now on.
+  await startRegisteredNumberChargeInTransaction(tx, { businessId: input.businessId, phoneNumberId: trial.phoneNumberId });
   const restored = await tx.update(phoneNumbers)
     .set({ reclaimScheduledAt: null, reclaimReason: null, updatedAt: now })
     .where(and(eq(phoneNumbers.id, trial.phoneNumberId), eq(phoneNumbers.businessId, input.businessId), eq(phoneNumbers.status, "active"), eq(phoneNumbers.reclaimReason, "trial")))

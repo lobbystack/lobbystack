@@ -1942,6 +1942,8 @@ export const businessNumberCharges = pgTable(
     startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
     monthsSettled: integer("months_settled").default(0).notNull(),
     monthsCharged: integer("months_charged").default(0).notNull(),
+    // A number bought under the business's own carrier registration (migration 0241): billed at the carrier's price even as the business's first number.
+    billedAtCost: boolean("billed_at_cost").default(false).notNull(),
     ...timestamps,
   },
   (table) => [
@@ -2846,6 +2848,8 @@ export const numberRegistrations = pgTable(
     carrierDocumentIds: jsonb("carrier_document_ids").$type<string[]>().default([]).notNull(),
     selection: jsonb("selection").$type<{ areaCode?: string; city?: string; regionCode?: string; preferredE164?: string }>().default({}).notNull(),
     monthlyPriceCents: integer("monthly_price_cents"),
+    // Submitted for the free trial (migration 0241): its number starts the trial unless the business pays by the time it's bought.
+    trial: boolean("trial").default(false).notNull(),
     rejectionReason: text("rejection_reason"),
     rejectedFields: jsonb("rejected_fields").$type<string[]>().default([]).notNull(),
     claimId: uuid("claim_id").references(() => onboardingNumberClaimEvents.id, { onDelete: "set null" }),

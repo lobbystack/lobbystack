@@ -560,7 +560,8 @@
         "passport": "Pasaporte",
         "power_of_attorney": "Poder notarial",
         "articles_of_incorporation": "Escritura de constitución"
-      }
+      },
+      "addOnRequired": "Los números de este país se facturan con el complemento Números adicionales."
     }
   },
   "appearance": {

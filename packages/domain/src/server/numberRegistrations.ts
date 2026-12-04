@@ -1,6 +1,6 @@
-import { and, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, lt, ne, or, sql } from "drizzle-orm";
 
-import { businesses, enqueueOutbox, numberRegistrations, phoneNumbers, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
+import { businesses, enqueueOutbox, numberRegistrations, numberTrials, phoneNumbers, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 import type { CarrierRegistration, RegistrationState } from "@lobbystack/providers/telephony/numberRegistration";
 import type { CarrierId, NumberKind, PurchaseRegistration } from "@lobbystack/providers/telephony/types";
 import { LEGACY_PHONE_STAGES } from "@lobbystack/shared";
@@ -11,7 +11,8 @@ import { postBusinessNotificationInTransaction, resolveBusinessNotificationsInTr
 import type { DomainContext } from "./context";
 import { loadEntitlement } from "./entitlement";
 import { sightDashboardNumberCountry } from "./numberCountrySighting";
-import { claimRefusal } from "./phoneNumbers";
+import { extraNumbersSubscriptionLiveInTransaction } from "./extraNumbersSubscription";
+import { claimRefusal, refused } from "./phoneNumbers";
 import { isRestrictedNumberRequest } from "./trialEligibility";
 import { recordProductEventInTransaction } from "./productEvents";
 
@@ -34,6 +35,9 @@ export function numberRegistrationCountries(env: NodeJS.ProcessEnv = process.env
 export function isNumberRegistrationCountry(country: string | null | undefined, env: NodeJS.ProcessEnv = process.env): boolean {
   return Boolean(country) && numberRegistrationCountries(env).includes(country!.toUpperCase());
 }
+
+/** The most a number may cost the carrier each month to start a free trial, in US cents. Serbia's numbers, and Australia's under the same rule, cost more. */
+export const NUMBER_REGISTRATION_TRIAL_MAX_CENTS = 700;
 
 /** A review that runs past this fails, so a registration the carrier never answers doesn't stay open. */
 export const NUMBER_REGISTRATION_MAX_REVIEW_MS = 60 * 86_400_000;
@@ -108,12 +112,24 @@ export async function beginNumberRegistration(context: DomainContext, input: { u
     await requireBusinessAdmin(tx, input);
     const [business] = await tx.select({ partnerId: businesses.partnerId, deploymentMode: businesses.deploymentMode }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1);
     if (!business || business.partnerId) throw registrationUnavailable();
-    if (business.deploymentMode === "cloud" && !(await loadEntitlement(tx, input.businessId)).live) throw registrationUnavailable();
+    // On the cloud, a paying business buys at the carrier's price through the extra numbers add-on.
+    // One that doesn't pay can submit for its free trial, for a number cheap enough to give away.
+    let trial = false;
+    if (business.deploymentMode === "cloud") {
+      if ((await loadEntitlement(tx, input.businessId)).live) {
+        if (!(await extraNumbersSubscriptionLiveInTransaction(tx, input.businessId))) throw refused("extra_numbers_subscription_required");
+      } else {
+        if (input.monthlyPriceCents === undefined || input.monthlyPriceCents > NUMBER_REGISTRATION_TRIAL_MAX_CENTS) throw registrationUnavailable();
+        const [used] = await tx.select({ id: numberTrials.id }).from(numberTrials).where(and(eq(numberTrials.businessId, input.businessId), ne(numberTrials.status, "failed"))).limit(1);
+        if (used) throw registrationUnavailable();
+        trial = true;
+      }
+    }
     const [held] = await tx.select({ id: phoneNumbers.id }).from(phoneNumbers).where(and(eq(phoneNumbers.businessId, input.businessId), inArray(phoneNumbers.status, ["active", "provisioning"]))).limit(1);
     if (held) throw registrationUnavailable();
     // A submission the admin never finished, such as one cut off mid-request, gives way to a new one.
     await tx.delete(numberRegistrations).where(and(eq(numberRegistrations.businessId, input.businessId), eq(numberRegistrations.status, "submitting"), lt(numberRegistrations.createdAt, new Date(Date.now() - 10 * 60_000))));
-    const [created] = await tx.insert(numberRegistrations).values({ businessId: input.businessId, createdBy: input.userId, carrier: input.carrier, countryCode, numberKind: kind, selection: input.selection, ...(input.monthlyPriceCents !== undefined ? { monthlyPriceCents: input.monthlyPriceCents } : {}) })
+    const [created] = await tx.insert(numberRegistrations).values({ businessId: input.businessId, createdBy: input.userId, carrier: input.carrier, countryCode, numberKind: kind, selection: input.selection, trial, ...(input.monthlyPriceCents !== undefined ? { monthlyPriceCents: input.monthlyPriceCents } : {}) })
       .onConflictDoNothing().returning({ id: numberRegistrations.id });
     if (!created) throw registrationError(409, "number_registration_exists", "This workspace already has a registration for this country.");
     return { id: created.id, kind };
@@ -234,18 +250,16 @@ export async function approvedNumberRegistration(context: DomainContext, input: 
  */
 export async function reserveRegisteredNumberClaim(context: DomainContext, input: { businessId: string; registration: ApprovedNumberRegistration; e164: string }): Promise<string> {
   const { registration } = input;
-  if (!registration.createdBy) throw new Error("The number registration's submitter no longer exists.");
   return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
     const selection = { countryCode: registration.countryCode, kind: registration.kind, carrier: registration.carrier, registrationId: registration.id, sms: false, ...registration.selection.areaCode ? { areaCode: registration.selection.areaCode } : {}, ...(registration.monthlyPriceCents !== null ? { monthlyPriceCents: registration.monthlyPriceCents } : {}) };
     let result;
     try {
-      result = await tx.execute(sql`SELECT app.reserve_api_number_claim(${input.businessId}::uuid, ${registration.createdBy}::uuid, 'onboarding'::text, NULL::uuid, ${input.e164}::text, ${JSON.stringify(selection)}::jsonb, ${`registration:${registration.id}`}::text, ${`registration:${registration.id}`}::text, NULL::text, true) AS id`);
+      result = await tx.execute(sql`SELECT app.reserve_registered_number_claim(${input.businessId}::uuid, ${registration.id}::uuid, ${input.e164}::text, ${JSON.stringify(selection)}::jsonb) AS id`);
     } catch (error) {
       throw claimRefusal(error) ?? error;
     }
     const claimId = String((result.rows[0] as { id?: unknown } | undefined)?.id ?? "");
     if (!claimId) throw new Error("Number claim could not be reserved.");
-    await tx.update(numberRegistrations).set({ claimId, updatedAt: new Date() }).where(eq(numberRegistrations.id, registration.id));
     await enqueueOutbox(tx, { topic: "phoneNumber.provision", businessId: input.businessId, aggregateType: "number_claim", aggregateId: claimId, dedupeKey: `phone-claim:${claimId}:provision`, payload: { claimId } });
     return claimId;
   });

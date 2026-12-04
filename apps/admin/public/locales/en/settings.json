@@ -552,7 +552,8 @@
         "passport": "Passport",
         "power_of_attorney": "Power of attorney",
         "articles_of_incorporation": "Articles of incorporation"
-      }
+      },
+      "addOnRequired": "Numbers in this country bill through the Extra phone numbers add-on."
     }
   },
   "appearance": {

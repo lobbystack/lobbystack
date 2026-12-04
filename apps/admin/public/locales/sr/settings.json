@@ -560,7 +560,8 @@
         "passport": "Pasoš",
         "power_of_attorney": "Punomoćje",
         "articles_of_incorporation": "Osnivački akt"
-      }
+      },
+      "addOnRequired": "Brojevi u ovoj zemlji se naplaćuju kroz dodatak Dodatni brojevi."
     }
   },
   "appearance": {

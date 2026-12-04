@@ -2,10 +2,11 @@ import { randomUUID } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { billingAccounts, businesses, businessNotifications, createDatabaseClient, numberRegistrations, onboardingNumberClaimEvents, outboxMessages, productEvents, users, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
+import { billingAccounts, businesses, businessNotifications, businessNumberCharges, createDatabaseClient, numberRegistrations, numberTrials, onboardingNumberClaimEvents, outboxMessages, phoneNumbers, productEvents, users, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
 
 import { applyNumberRegistrationState, approvedNumberRegistration, assertNumberRegistrationCountry, beginNumberRegistration, dueNumberRegistrations, listNumberRegistrations, NUMBER_REGISTRATION_MAX_REVIEW_MS, purchaseRegistrationFor, recordNumberRegistrationSubmitted, reserveRegisteredNumberClaim } from "./numberRegistrations";
-import { claimNumberProvisioning, completeNumberProvisioning } from "./phoneNumbers";
+import { claimNumberProvisioning, completeNumberProvisioning, failNumberProvisioning } from "./phoneNumbers";
+import { convertNumberTrialInTransaction, transferNumberRefusalInTransaction } from "./numberTrials";
 import { createBusiness } from "./tenancy";
 
 // Explicit opt-in only; never fall back to DATABASE_URL or load an env file.
@@ -48,7 +49,7 @@ async function as<T>(tx: DatabaseTransaction, role: "lobbystack_app" | "lobbysta
 const PARIS = "Europe/Paris";
 
 /** A French owner's business on the plan given, still on the number step. */
-async function frenchBusiness(tx: DatabaseTransaction, plan: { plan: string; subscriptionState: string } = { plan: "pro", subscriptionState: "active" }) {
+async function frenchBusiness(tx: DatabaseTransaction, plan: { plan: string; subscriptionState: string } = { plan: "pro", subscriptionState: "active" }, addOn = plan.plan !== "free_cloud") {
   const userId = randomUUID();
   await tx.insert(users).values({ id: userId, email: `${userId}@example.invalid`, normalizedEmail: `${userId}@example.invalid`, name: "Claire Martin", emailVerified: true });
   await tx.execute(sql`set local role lobbystack_app`);
@@ -56,7 +57,8 @@ async function frenchBusiness(tx: DatabaseTransaction, plan: { plan: string; sub
   await tx.execute(sql`reset role`);
   await tx.update(businesses).set({ onboardingStage: "phone_number", deploymentMode: "cloud" }).where(eq(businesses.id, businessId));
   await tx.delete(billingAccounts).where(eq(billingAccounts.businessId, businessId));
-  await tx.insert(billingAccounts).values({ businessId, billingKey: `business:${businessId}`, ...plan });
+  // A paying business's numbers here bill through the extra numbers add-on.
+  await tx.insert(billingAccounts).values({ businessId, billingKey: `business:${businessId}`, ...plan, ...(addOn ? { extraNumbersSubscriptionId: `sub_extra_${businessId}`, extraNumbersSubscriptionState: "active" } : {}) });
   return { userId, businessId };
 }
 
@@ -70,6 +72,14 @@ async function outcome(run: Promise<unknown>): Promise<string> {
 }
 
 const carrierRegistration = { registrationId: "BU00000000000000000000000000000001", endUserId: "IT00000000000000000000000000000001", addressId: "AD00000000000000000000000000000001", documentIds: ["RD00000000000000000000000000000001"] };
+
+/** Buys the claim's number the way the worker does. */
+async function buy(tx: DatabaseTransaction, businessId: string, claimId: string): Promise<string> {
+  return await as(tx, "lobbystack_worker", async (db) => {
+    const claim = await claimNumberProvisioning({ db }, { businessId, claimId });
+    return await completeNumberProvisioning({ db }, { businessId, claimId, carrier: "twilio", e164: claim!.e164, providerPhoneId: `PN${randomUUID().replaceAll("-", "")}`, voiceUrl: "sip-trunk:TK-test" });
+  });
+}
 
 /** Opens and submits a French registration, as the dashboard's route does once the carrier accepted it. */
 async function submitted(tx: DatabaseTransaction, owner: { userId: string; businessId: string }) {
@@ -95,7 +105,11 @@ describe.skipIf(!testUrl)("number registrations against dedicated PostgreSQL rol
   it("refuses with the same neutral code on Free, for a country this deployment didn't open, and outside the workspace's country", async () => {
     await rollbackTest(async (tx) => {
       const free = await frenchBusiness(tx, { plan: "free_cloud", subscriptionState: "active" });
+      // Free starts a trial only for a number cheap enough to give away.
+      expect(await as(tx, "lobbystack_app", async (db) => await outcome(beginNumberRegistration({ db }, { ...free, countryCode: "FR", carrier: "twilio", selection: {}, monthlyPriceCents: 2500 })))).toBe("number_registration_unavailable");
       expect(await as(tx, "lobbystack_app", async (db) => await outcome(beginNumberRegistration({ db }, { ...free, countryCode: "FR", carrier: "twilio", selection: {} })))).toBe("number_registration_unavailable");
+      const unsubscribed = await frenchBusiness(tx, { plan: "pro", subscriptionState: "active" }, false);
+      expect(await as(tx, "lobbystack_app", async (db) => await outcome(beginNumberRegistration({ db }, { ...unsubscribed, countryCode: "FR", carrier: "twilio", selection: {}, monthlyPriceCents: 135 })))).toBe("extra_numbers_subscription_required");
       const paying = await frenchBusiness(tx);
       expect(await as(tx, "lobbystack_app", async (db) => await outcome(beginNumberRegistration({ db }, { ...paying, countryCode: "IT", carrier: "telnyx", selection: {} })))).toBe("number_registration_unavailable");
       expect(await as(tx, "lobbystack_app", async (db) => await outcome(assertNumberRegistrationCountry({ db }, { ...paying, countryCode: "DE", browserTimezone: PARIS })))).toBe("number_registration_unavailable");
@@ -167,6 +181,59 @@ describe.skipIf(!testUrl)("number registrations against dedicated PostgreSQL rol
       const later = new Date(Date.now() + NUMBER_REGISTRATION_MAX_REVIEW_MS + 60_000);
       expect(await as(tx, "lobbystack_worker", async (db) => await applyNumberRegistrationState({ db }, { businessId: owner.businessId, registrationId: id, state: { status: "in_review", flagged: [] }, now: later }))).toBe("failed");
       expect(await as(tx, "lobbystack_worker", async (db) => await applyNumberRegistrationState({ db }, { businessId: owner.businessId, registrationId: id, state: { status: "approved", flagged: [] } }))).toBeNull();
+    });
+  });
+  it("bills a paid number at the carrier's price through the add-on, even as the business's only number", async () => {
+    await rollbackTest(async (tx) => {
+      const owner = await frenchBusiness(tx);
+      const id = await submitted(tx, owner);
+      await as(tx, "lobbystack_worker", async (db) => await applyNumberRegistrationState({ db }, { businessId: owner.businessId, registrationId: id, state: { status: "approved", flagged: [] } }));
+      const approved = await as(tx, "lobbystack_worker", async (db) => await approvedNumberRegistration({ db }, { businessId: owner.businessId, registrationId: id }));
+      const claimId = await as(tx, "lobbystack_worker", async (db) => await reserveRegisteredNumberClaim({ db }, { businessId: owner.businessId, registration: approved!, e164: "+33100000003" }));
+      const phoneNumberId = await buy(tx, owner.businessId, claimId);
+      const [charge] = await tx.select().from(businessNumberCharges).where(eq(businessNumberCharges.phoneNumberId, phoneNumberId));
+      expect(charge).toMatchObject({ countryCode: "FR", monthlyPriceCents: 135, billedAtCost: true });
+      const due = await as(tx, "lobbystack_worker", async (db) => await withBusinessTransaction(db, { actorType: "worker" }, async (inner) => (await inner.execute<{ business_id: string; amount_cents: number; charged: boolean }>(sql`select business_id, amount_cents, charged from app.due_business_number_charges(${new Date(Date.now() + 60_000).toISOString()}::timestamptz, 500, '{}'::uuid[])`)).rows.filter((row) => row.business_id === owner.businessId)));
+      expect(due).toEqual([{ business_id: owner.businessId, amount_cents: 135, charged: true }]);
+    });
+  });
+
+  it("gives a business on Free its trial number with no verified mobile, transfers calls within its country, and starts billing at cost when it pays", async () => {
+    await rollbackTest(async (tx) => {
+      const owner = await frenchBusiness(tx, { plan: "free_cloud", subscriptionState: "active" });
+      const id = await submitted(tx, owner);
+      expect((await tx.select({ trial: numberRegistrations.trial }).from(numberRegistrations).where(eq(numberRegistrations.id, id)))[0]?.trial).toBe(true);
+      await as(tx, "lobbystack_worker", async (db) => await applyNumberRegistrationState({ db }, { businessId: owner.businessId, registrationId: id, state: { status: "approved", flagged: [] } }));
+      const approved = await as(tx, "lobbystack_worker", async (db) => await approvedNumberRegistration({ db }, { businessId: owner.businessId, registrationId: id }));
+      const claimId = await as(tx, "lobbystack_worker", async (db) => await reserveRegisteredNumberClaim({ db }, { businessId: owner.businessId, registration: approved!, e164: "+33100000004" }));
+      const phoneNumberId = await buy(tx, owner.businessId, claimId);
+      expect((await tx.select({ status: numberTrials.status, verifiedPhone: numberTrials.verifiedPhone }).from(numberTrials).where(eq(numberTrials.businessId, owner.businessId)))[0]).toEqual({ status: "active", verifiedPhone: null });
+      expect((await tx.select({ reason: phoneNumbers.reclaimReason }).from(phoneNumbers).where(eq(phoneNumbers.id, phoneNumberId)))[0]?.reason).toBe("trial");
+      expect(await tx.select({ id: businessNumberCharges.id }).from(businessNumberCharges).where(eq(businessNumberCharges.phoneNumberId, phoneNumberId))).toEqual([]);
+      const refusal = async (phone: string) => await as(tx, "lobbystack_worker", async (db) => await withBusinessTransaction(db, { businessId: owner.businessId, actorType: "worker" }, async (inner) => await transferNumberRefusalInTransaction(inner, { businessId: owner.businessId, phone })));
+      expect(await refusal("+33612345678")).toBeNull();
+      expect(await refusal("+4915112345678")).toBe("trial_transfer_us_canada_only");
+      await as(tx, "lobbystack_worker", async (db) => await withBusinessTransaction(db, { businessId: owner.businessId, actorType: "worker" }, async (inner) => await convertNumberTrialInTransaction(inner, { businessId: owner.businessId })));
+      expect((await tx.select({ billedAtCost: businessNumberCharges.billedAtCost, price: businessNumberCharges.monthlyPriceCents }).from(businessNumberCharges).where(eq(businessNumberCharges.phoneNumberId, phoneNumberId)))[0]).toEqual({ billedAtCost: true, price: 135 });
+    });
+  });
+
+  it("waits for a plan when the trial was used since, and picks another number after a failed purchase", async () => {
+    await rollbackTest(async (tx) => {
+      const owner = await frenchBusiness(tx, { plan: "free_cloud", subscriptionState: "active" });
+      const id = await submitted(tx, owner);
+      await as(tx, "lobbystack_worker", async (db) => await applyNumberRegistrationState({ db }, { businessId: owner.businessId, registrationId: id, state: { status: "approved", flagged: [] } }));
+      const approved = await as(tx, "lobbystack_worker", async (db) => await approvedNumberRegistration({ db }, { businessId: owner.businessId, registrationId: id }));
+      await tx.insert(numberTrials).values({ businessId: owner.businessId, userId: owner.userId, status: "ended" });
+      expect(await as(tx, "lobbystack_worker", async (db) => await outcome(reserveRegisteredNumberClaim({ db }, { businessId: owner.businessId, registration: approved!, e164: "+33100000005" })))).toBe("trial_already_used");
+      await tx.delete(numberTrials).where(eq(numberTrials.businessId, owner.businessId));
+      await tx.update(billingAccounts).set({ plan: "pro", subscriptionState: "active" }).where(eq(billingAccounts.businessId, owner.businessId));
+      const claimId = await as(tx, "lobbystack_worker", async (db) => await reserveRegisteredNumberClaim({ db }, { businessId: owner.businessId, registration: approved!, e164: "+33100000005" }));
+      await as(tx, "lobbystack_worker", async (db) => { await claimNumberProvisioning({ db }, { businessId: owner.businessId, claimId }); await failNumberProvisioning({ db }, { businessId: owner.businessId, claimId, unavailable: true }); });
+      expect(await as(tx, "lobbystack_worker", async (db) => await approvedNumberRegistration({ db }, { businessId: owner.businessId, registrationId: id }))).not.toBeNull();
+      expect(await tx.select({ id: outboxMessages.id }).from(outboxMessages).where(and(eq(outboxMessages.businessId, owner.businessId), eq(outboxMessages.topic, "numberRegistration.purchase")))).toHaveLength(2);
+      const second = await as(tx, "lobbystack_worker", async (db) => await reserveRegisteredNumberClaim({ db }, { businessId: owner.businessId, registration: approved!, e164: "+33100000006" }));
+      expect(second).not.toBe(claimId);
     });
   });
 });
