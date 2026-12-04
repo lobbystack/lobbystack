@@ -106,20 +106,17 @@
     "tryAgain": "Réessayer"
   },
   "verifyPhone": {
-    "title": "Vérifiez votre numéro de mobile",
+    "title": "Vérifions que c'est bien vous",
     "fields": {
       "mobileNumber": "Numéro de mobile",
       "country": "Pays"
     },
-    "hint": "Utilisez un mobile qui reçoit les SMS. Les numéros Internet ne fonctionnent pas.",
     "sendCode": "M'envoyer un code",
     "sending": "Envoi…",
     "sendFailed": "Impossible d'envoyer le code. Réessayez.",
     "errors": {
-      "voip": "Utilisez votre numéro de mobile. Les numéros Internet ne peuvent pas être vérifiés.",
-      "notMobile": "Utilisez un numéro de mobile qui reçoit les SMS.",
-      "countryMismatch": "Ce numéro ne vient pas du pays choisi.",
       "invalidNumber": "Entrez un numéro de mobile valide.",
+      "notAccepted": "Impossible de vérifier ce numéro. Essayez-en un autre.",
       "rateLimited": "Trop de codes demandés. Patientez un moment, puis réessayez."
     },
     "code": {
@@ -136,26 +133,16 @@
     },
     "unavailable": {
       "failed": "Une erreur est survenue. Réessayez.",
-      "partnerTitle": "Nous ne pouvons pas encore vérifier les téléphones dans ce pays ({{country}}).",
-      "partnerBody": "Vous pouvez terminer la configuration sans téléphone vérifié.",
+      "partnerTitle": "Les numéros de téléphone ne sont pas disponibles.",
       "partnerContinue": "Continuer"
     },
     "continue": "Continuer"
   },
   "number": {
     "planRequired": "Pour obtenir un numéro, choisissez un forfait.",
+    "countryUnavailable": "Les numéros de téléphone ne sont pas disponibles.",
     "refusals": {
-      "paidPlan": "Obtenir un numéro ici exige un forfait payant.",
-      "trialUsed": "Cet espace de travail ou votre téléphone a déjà utilisé son essai gratuit.",
-      "network": "Un essai gratuit a déjà démarré depuis ce réseau au cours des 30 derniers jours.",
-      "device": "Un essai gratuit a déjà démarré sur cet appareil au cours des 30 derniers jours.",
-      "unavailable": "Aucun numéro d'essai gratuit n'est disponible pour cet espace de travail.",
-      "verification": "Un numéro gratuit exige un téléphone vérifié.",
-      "emailVerification": "Vérifiez votre adresse courriel avant de choisir un numéro d'essai.",
-      "countryMismatch": "Un numéro d'essai gratuit doit être dans le pays où vous vous trouvez.",
-      "countryRestricted": "Les numéros de téléphone ne sont pas disponibles dans votre pays.",
-      "countryUnknown": "Réglez votre appareil sur votre fuseau horaire local pour obtenir un numéro de téléphone.",
-      "countryChanged": "Réglez votre appareil sur le fuseau horaire où vous avez commencé à utiliser {{appName}} pour obtenir un numéro de téléphone."
+      "emailVerification": "Vérifiez votre adresse courriel avant de choisir un numéro d'essai."
     },
     "title": "Choisissez le numéro de votre agent",
     "countryLabel": "Pays",
@@ -186,8 +173,7 @@
     "selectedTitle": "Le numéro de votre agent",
     "numbersUnavailable": "Les numéros de téléphone ne sont pas encore configurés sur ce tableau de bord. Demandez à la personne qui le gère de connecter un fournisseur de téléphonie.",
     "country": {
-      "title": "Nous n'offrons pas encore de numéros dans ce pays ({{country}}).",
-      "body": "Vous pouvez quand même utiliser votre agent dans le navigateur, et nous pouvons vous écrire quand les numéros y arriveront.",
+      "title": "Les numéros de téléphone ne sont pas disponibles.",
       "notify": "M'écrire quand ils seront disponibles",
       "joined": "C'est noté. Nous vous écrirons.",
       "continue": "Continuer sans numéro",

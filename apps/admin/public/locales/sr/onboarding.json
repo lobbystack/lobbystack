@@ -106,20 +106,17 @@
     "tryAgain": "Pokušaj ponovo"
   },
   "verifyPhone": {
-    "title": "Potvrdite broj mobilnog telefona",
+    "title": "Potvrdite da ste to vi",
     "fields": {
       "mobileNumber": "Broj mobilnog telefona",
       "country": "Zemlja"
     },
-    "hint": "Koristite mobilni koji prima SMS poruke. Internet brojevi ne rade.",
     "sendCode": "Pošalji mi kôd",
     "sending": "Slanje…",
     "sendFailed": "Nismo mogli da pošaljemo kôd. Pokušajte ponovo.",
     "errors": {
-      "voip": "Koristite broj mobilnog telefona. Internet brojevi ne mogu da se potvrde.",
-      "notMobile": "Koristite broj mobilnog telefona koji prima SMS poruke.",
-      "countryMismatch": "Ovaj broj nije iz zemlje koju ste izabrali.",
       "invalidNumber": "Unesite ispravan broj mobilnog telefona.",
+      "notAccepted": "Ovaj broj ne možemo da potvrdimo. Pokušajte sa drugim.",
       "rateLimited": "Previše kodova. Sačekajte malo i pokušajte ponovo."
     },
     "code": {
@@ -136,26 +133,16 @@
     },
     "unavailable": {
       "failed": "Nešto nije u redu. Pokušajte ponovo.",
-      "partnerTitle": "Još ne možemo da potvrdimo telefone u ovoj zemlji ({{country}}).",
-      "partnerBody": "Podešavanje možete da završite bez potvrđenog telefona.",
+      "partnerTitle": "Brojevi telefona nisu dostupni.",
       "partnerContinue": "Nastavi"
     },
     "continue": "Nastavi"
   },
   "number": {
     "planRequired": "Da biste dobili broj, izaberite paket.",
+    "countryUnavailable": "Brojevi telefona nisu dostupni.",
     "refusals": {
-      "paidPlan": "Dobijanje broja ovde zahteva plaćeni paket.",
-      "trialUsed": "Ovaj radni prostor ili vaš telefon je već iskoristio besplatnu probu.",
-      "network": "Besplatna proba je već počela sa ove mreže u poslednjih 30 dana.",
-      "device": "Besplatna proba je već počela na ovom uređaju u poslednjih 30 dana.",
-      "unavailable": "Besplatan probni broj nije dostupan za ovaj radni prostor.",
-      "verification": "Besplatan broj zahteva verifikovan telefon.",
-      "emailVerification": "Verifikujte svoju imejl adresu pre nego što izaberete probni broj.",
-      "countryMismatch": "Besplatan probni broj mora biti u zemlji u kojoj se nalazite.",
-      "countryRestricted": "Brojevi telefona nisu dostupni u vašoj zemlji.",
-      "countryUnknown": "Podesite uređaj na svoju lokalnu vremensku zonu da biste dobili broj telefona.",
-      "countryChanged": "Podesite uređaj na vremensku zonu u kojoj ste počeli da koristite {{appName}} da biste dobili broj telefona."
+      "emailVerification": "Verifikujte svoju imejl adresu pre nego što izaberete probni broj."
     },
     "title": "Izaberite broj telefona za svog agenta",
     "countryLabel": "Zemlja",
@@ -186,8 +173,7 @@
     "selectedTitle": "Broj telefona Vašeg agenta",
     "numbersUnavailable": "Brojevi telefona još nisu podešeni na ovoj kontrolnoj tabli. Zamolite osobu koja njome upravlja da poveže telefonskog provajdera.",
     "country": {
-      "title": "Brojevi još nisu dostupni u ovoj zemlji ({{country}}).",
-      "body": "Agenta i dalje možete da koristite u pregledaču, a možemo i da Vam pišemo kada brojevi stignu tamo.",
+      "title": "Brojevi telefona nisu dostupni.",
       "notify": "Javite mi kada budu dostupni",
       "joined": "Važi. Pisaćemo Vam.",
       "continue": "Nastavi bez broja",
