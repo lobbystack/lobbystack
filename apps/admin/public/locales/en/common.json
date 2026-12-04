@@ -382,6 +382,7 @@
   },
   "websiteImport": {
     "runningTitle": "Reading {{host}}",
+    "inlineStarting": "Reading {{host}}…",
     "runningHint": "{{imported}} pages read so far, {{indexed}} ready for questions.",
     "doneTitle": "Your agent has read {{host}}",
     "doneHint_one": "{{count}} page is ready for questions.",

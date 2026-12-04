@@ -106,7 +106,7 @@ LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute
 
 Each call opens in your business's default language, which can be English or Spanish, and the receptionist switches when a caller speaks another one, across 70+ languages on OpenAI GPT-Live. A separate team language setting decides the language of the messages, notes and requests it writes for you, so a Vietnamese or Spanish call still reaches you in English. It books into Google Calendar, Cal.com or Calendly, texts confirmations to US and Canadian numbers when the caller agrees, and transfers urgent calls to your team.
 
-The limits: there are no human agents, so a caller who asks for a Spanish-speaking person reaches your own team or leaves a message. The receptionist doesn't reply to text messages. Free gives you 30 voice minutes and a US or Canadian number free for 14 days, with no card. The [AI phone answering](/solutions/ai-phone-answering/) page shows how it handles a call.
+The limits: there are no human agents, so a caller who asks for a Spanish-speaking person reaches your own team or leaves a message. The receptionist doesn't reply to text messages. Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. The [AI phone answering](/solutions/ai-phone-answering/) page shows how it handles a call.
 
 ## How much does a bilingual answering service cost?
 
@@ -221,4 +221,4 @@ Sources:
 - **Spanish at any hour for the lowest bill:** Upfirst or LobbyStack.
 - **Callers who speak Vietnamese, Portuguese, Polish or another language besides Spanish, with bookings in Google Calendar, Cal.com or Calendly for $30 to $100 a month:** LobbyStack.
 
-Want to hear LobbyStack switch to Spanish before you pay? [Create a free account](https://app.lobbystack.com/en/signup) and test it with 30 voice minutes and a free number for 14 days, no card needed. Then compare plans on [LobbyStack pricing](/pricing/), or see the full market in [the best answering services for small business](/blog/best-answering-service-for-small-business/).
+Want to hear LobbyStack switch to Spanish before you pay? [Create a free account](https://app.lobbystack.com/en/signup) and test it with 30 voice minutes a month and a free number for 14 days, no card needed. Then compare plans on [LobbyStack pricing](/pricing/), or see the full market in [the best answering services for small business](/blog/best-answering-service-for-small-business/).

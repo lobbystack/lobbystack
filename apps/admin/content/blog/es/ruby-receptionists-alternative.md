@@ -15,7 +15,7 @@ canonicalSlug: "ruby-receptionists-alternative"
 
 Los **precios de Ruby Receptionists** empiezan en $250 al mes por 50 minutos, luego $395 por 100, $720 por 200 y $1,725 por 500, al 10 de octubre de 2026. El centro de ayuda de Ruby cobra los minutos extra de $5.40 a $4.00 en esos planes. Ruby redondea cada llamada al minuto siguiente y cuenta el tiempo en espera.
 
-LobbyStack escribió esta página, y vendemos una recepcionista con IA que compite con Ruby. Las dos contestan su teléfono de forma distinta: en Ruby atiende una recepcionista virtual capacitada, y en LobbyStack atiende una IA. Nuestro [plan Starter](/es/pricing/) cuesta $30 al mes por 150 minutos, con reservas y transferencias. Free le da 30 minutos de voz y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. Ningún plan de LobbyStack tiene tarifa de configuración. Leímos la página de precios, las preguntas frecuentes, las condiciones y el centro de ayuda de Ruby el 10 de octubre de 2026, y los enlazamos en Fuentes.
+LobbyStack escribió esta página, y vendemos una recepcionista con IA que compite con Ruby. Las dos contestan su teléfono de forma distinta: en Ruby atiende una recepcionista virtual capacitada, y en LobbyStack atiende una IA. Nuestro [plan Starter](/es/pricing/) cuesta $30 al mes por 150 minutos, con reservas y transferencias. Free le da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. Ningún plan de LobbyStack tiene tarifa de configuración. Leímos la página de precios, las preguntas frecuentes, las condiciones y el centro de ayuda de Ruby el 10 de octubre de 2026, y los enlazamos en Fuentes.
 
 ## ¿Qué es Ruby, la recepcionista virtual?
 
@@ -92,11 +92,11 @@ Para las tarifas de otros servicios en vivo, vea [cuánto cuesta un servicio de 
 | Planes más grandes | $720 por 200 minutos, $1,725 por 500 | $100 por 500 minutos (Pro) |
 | Minutos extra | $5.40 a $3.30 el minuto, según el centro de ayuda de Ruby | $0.20 en Starter, $0.18 en Pro, con un tope de gasto opcional |
 | Unidad de cobro | Cada llamada redondeada a los 60 segundos siguientes; cuentan la espera y el trabajo posterior | Por segundo; las llamadas de menos de 10 segundos y las que la recepcionista corta como spam no cuentan |
-| Probar primero | Garantía de devolución para clientes nuevos: 21 días o 500 minutos | Plan Free: 30 minutos de voz, sin tarjeta, número de EE. UU. o Canadá gratis durante 14 días |
+| Probar primero | Garantía de devolución para clientes nuevos: 21 días o 500 minutos | Plan Free: 30 minutos de voz al mes, sin tarjeta, número de EE. UU. o Canadá gratis durante 14 días |
 | Cambios de plan | Subir de plan obliga a por lo menos tres periodos; bajar, después de tres | Subir, bajar o cancelar desde la configuración de facturación, sin cargo por cancelación |
 | Idiomas de quien llama | Inglés y español | Habla más de 70 idiomas, incluido el español |
 | Reservas | Las recepcionistas agendan citas | Reserva solo en Google Calendar, Cal.com o Calendly |
-| Transferencias | Al número que usted elija; puede haber cargos fuera de Norteamérica | Transferencia ciega a un solo número por negocio |
+| Transferencias | Al número que usted elija; puede haber cargos fuera de Norteamérica | Transferencia ciega a su número, o a un empleado por su nombre |
 | Mensajes | Correo electrónico, SMS o notificación en la app | Alerta por correo cuando toma un mensaje; alertas por SMS opcionales |
 | Registro de llamadas | Transcripciones con IA de llamadas y buzón de voz | Grabación, transcripción y resumen de cada llamada |
 | Otros servicios | Cobro de pagos, formularios de admisión, llamadas salientes, chat web | Ninguno; contesta llamadas telefónicas |
@@ -142,13 +142,13 @@ Ruby pone a una persona capacitada en cada llamada que contesta, y LobbyStack no
 
 - Recepcionistas que hablan español en cada plan, sin costo extra. Una respuesta de sus preguntas frecuentes habla de servicio 24/7; otra limita el servicio bilingüe de lunes a viernes, de 8 a. m. a 9 p. m., hora del Este, así que pregunte cuál aplica.
 - Cobro de pagos, formularios de admisión y llamadas salientes.
-- Transferencias al número que usted elija. LobbyStack hace una transferencia ciega a un solo número.
+- Transferencias al número que usted elija. LobbyStack hace una transferencia ciega a su número, o a un empleado que quien llama nombra.
 - Chat web en la misma cuenta, y llamadas y SMS desde el número de su negocio.
 - Alojamiento de su número, que puede sustituir su servicio telefónico.
 - Servicios conformes con HIPAA, según su página de precios. LobbyStack no afirma cumplir con HIPAA.
 - Más de 20 años al servicio de pequeñas empresas, según la página de inicio de Ruby.
 
-LobbyStack tiene carencias que podrían descartarlo. Ninguna persona contesta. Su IA no responde mensajes de texto, así que su equipo los contesta a mano desde el panel. Reserva solo en Google Calendar, Cal.com o Calendly, transfiere a un solo número, no ofrece chat web y se conecta con CRM y software del sector a través de webhooks y la API, sin integración nativa.
+LobbyStack tiene carencias que podrían descartarlo. Ninguna persona contesta. Su IA no responde mensajes de texto, así que su equipo los contesta a mano desde el panel. Reserva solo en Google Calendar, Cal.com o Calendly, solo transfiere a su número o a un empleado nombrado, no ofrece chat web y se conecta con CRM y software del sector a través de webhooks y la API, sin integración nativa.
 
 ## Cuándo LobbyStack es la mejor opción
 

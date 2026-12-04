@@ -83,7 +83,7 @@ Nuestro [artículo sobre la licencia MIT](/es/blog/lobbystack-mit-license-ai-rec
 
 En la nube de LobbyStack, usted paga un nivel, y cada cliente consume de su bolsa compartida de minutos. Puede tener tantos negocios como quiera en cualquier nivel.
 
-| Nivel | Precio mensual | Bolsa | Números de teléfono | Minuto adicional |
+| Nivel | Precio mensual | Bolsa al mes | Números de teléfono | Minuto adicional |
 | --- | --- | --- | --- | --- |
 | Free | $0 | 30 minutos | 1 número de prueba durante 14 días | Ninguno |
 | Starter | $49 | 250 minutos | 2 | $0.20 |

@@ -62,7 +62,7 @@ export function LiveSetupGuideSurface({ businessId }: { businessId: string }) {
   const { t } = useTranslation("dashboard");
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { data: activation, needsNumberClaim, numberCountryChanged, numberCountryUnknown, numberRestricted, trialAvailable, trialPending, trialPhoneVerified, upgrade } = useActivation(businessId);
+  const { data: activation, needsNumberClaim, numberRestricted, trialAvailable, trialPending, trialPhoneVerified, upgrade } = useActivation(businessId);
   const job = activation?.websiteImport;
   const importing = isWebsiteImportRunning(job);
   const stalled = isWebsiteImportStalled(job);
@@ -162,7 +162,7 @@ export function LiveSetupGuideSurface({ businessId }: { businessId: string }) {
                 ) : step.id === "testCall" ? (
                   <TestCallStep call={activation?.lastTestCall ?? null} skip={skipLink} />
                 ) : step.id === "phoneNumber" ? (
-                  <NumberStep activation={activation} businessId={businessId} needsNumberClaim={needsNumberClaim} numberCountryChanged={numberCountryChanged} numberCountryUnknown={numberCountryUnknown} numberRestricted={numberRestricted} skip={skipLink} trialAvailable={trialAvailable} trialPending={trialPending} trialPhoneVerified={trialPhoneVerified} upgrade={upgrade} />
+                  <NumberStep activation={activation} businessId={businessId} needsNumberClaim={needsNumberClaim} numberRestricted={numberRestricted} skip={skipLink} trialAvailable={trialAvailable} trialPending={trialPending} trialPhoneVerified={trialPhoneVerified} upgrade={upgrade} />
                 ) : step.id === "callNumber" || step.id === "forwardCalls" ? (
                   <NumberListStep businessId={businessId} guide={setup.data!} skip={skipLink} step={step} upgrade={upgrade} />
                 ) : null}
@@ -279,8 +279,6 @@ type NumberStepProps = {
   activation: Activation | undefined;
   businessId: string;
   needsNumberClaim: boolean;
-  numberCountryChanged: boolean;
-  numberCountryUnknown: boolean;
   numberRestricted: boolean;
   skip: ReactNode;
   trialAvailable: boolean;
@@ -289,7 +287,7 @@ type NumberStepProps = {
   upgrade: () => void;
 };
 
-function NumberStep({ activation, businessId, needsNumberClaim, numberCountryChanged, numberCountryUnknown, numberRestricted, skip, trialAvailable, trialPending, trialPhoneVerified, upgrade }: NumberStepProps) {
+function NumberStep({ activation, businessId, needsNumberClaim, numberRestricted, skip, trialAvailable, trialPending, trialPhoneVerified, upgrade }: NumberStepProps) {
   const can = useBusinessCan();
   const numbers = useQuery({ queryKey: ["phone-numbers", businessId], refetchInterval: (query) => query.state.data?.activeClaim || query.state.data?.replacement.activeClaim ? 1000 : false, queryFn: () => requestJson<NumbersResponse>(`/api/phone-numbers?businessId=${encodeURIComponent(businessId)}`) });
   const billing = useQuery({ queryKey: ["billing", businessId], enabled: can("billing"), queryFn: () => requestJson<Pick<BillingUsageViewModel, "entitlement">>(`/api/billing?businessId=${encodeURIComponent(businessId)}`) });
@@ -301,12 +299,12 @@ function NumberStep({ activation, businessId, needsNumberClaim, numberCountryCha
   if (numbers.data.activeClaim) return loading;
   // Both decide the path: without the trial state, a free business would see the plans before its trial offer.
   if (trialPending && !numbers.data.partnerNumbers) return loading;
-  if (can("billing") && billing.isPending && !numbers.data.partnerNumbers && !trialAvailable && !numberRestricted && !numberCountryUnknown && !numberCountryChanged) return loading;
-  const path = numberPath({ includedNumbers: billing.data?.entitlement.includedNumbers, numberCountryChanged, numberCountryUnknown, numberRestricted, partnerNumbers: numbers.data.partnerNumbers, trialAvailable, trialPhoneVerified });
+  if (can("billing") && billing.isPending && !numbers.data.partnerNumbers && !trialAvailable && !numberRestricted) return loading;
+  const path = numberPath({ includedNumbers: billing.data?.entitlement.includedNumbers, numberRestricted, partnerNumbers: numbers.data.partnerNumbers, trialAvailable, trialPhoneVerified });
   return <NumberPathOffer businessId={businessId} needsNumberClaim={needsNumberClaim} path={path} skip={skip} upgrade={upgrade} />;
 }
 
-const PLAN_REQUIRED = new Set(["dedicated_number_requires_paid_plan", "trial_already_used", "trial_ip_limited", "trial_device_limited", "trial_not_available", "trial_country_mismatch"]);
+const PLAN_REQUIRED = new Set(["dedicated_number_requires_paid_plan", "number_trial_unavailable"]);
 
 function errorCode(error: unknown): string | undefined {
   const code = error && typeof error === "object" ? (error as { code?: unknown }).code : undefined;
@@ -320,7 +318,7 @@ function NumberPathOffer({ businessId, needsNumberClaim, path, skip, upgrade }: 
   const telemetry = useTelemetry();
   const [choosing, setChoosing] = useState(false);
   // The search can say what the status couldn't: the owner needs a verified mobile, a plan, or can't get a number here.
-  const [override, setOverride] = useState<"verify" | "trialVerify" | "plan" | "restricted" | "countryUnknown" | "countryChanged" | null>(null);
+  const [override, setOverride] = useState<"verify" | "trialVerify" | "plan" | "restricted" | null>(null);
   // A free trial's search that wants a mobile goes back to the trial's own phone form.
   const hostTrial = path === "trial" || path === "trialVerify";
   const active = override ?? path;
@@ -331,9 +329,7 @@ function NumberPathOffer({ businessId, needsNumberClaim, path, skip, upgrade }: 
     const noticed = (error: unknown) => {
       if (PLAN_REQUIRED.has(errorCode(error) ?? "")) setOverride("plan");
       if (errorCode(error) === "phone_verification_required") setOverride(hostTrial ? "trialVerify" : "verify");
-      if (errorCode(error) === "number_country_restricted" || errorCode(error) === "unsupported_country") setOverride("restricted");
-      if (errorCode(error) === "number_country_unknown") setOverride("countryUnknown");
-      if (errorCode(error) === "number_country_mismatch") setOverride("countryChanged");
+      if (errorCode(error) === "number_country_unavailable" || errorCode(error) === "unsupported_country") setOverride("restricted");
     };
     return {
       ...api,
@@ -355,7 +351,7 @@ function NumberPathOffer({ businessId, needsNumberClaim, path, skip, upgrade }: 
       setOverride(null);
       setChoosing(true);
     };
-    return <><div className="max-w-sm">{active === "verify" ? <p className="type-body-muted mb-4">{tSettings("phoneNumber.trialPhone.description")}</p> : null}<TrialPhoneVerification businessId={businessId} onVerified={verified} /></div><StepActions skip={skip} /></>;
+    return <><div className="max-w-sm"><TrialPhoneVerification businessId={businessId} onVerified={verified} /></div><StepActions skip={skip} /></>;
   }
   if (choosing) {
     const text = phoneNumberChooserText(tSettings);
@@ -366,9 +362,7 @@ function NumberPathOffer({ businessId, needsNumberClaim, path, skip, upgrade }: 
   if (active === "plan") return needsNumberClaim ? note(tSettings("phoneNumber.current.empty")) : offer(t("setupGuide.stepDescriptions.phoneNumber"), t("activation.upgrade.cta"), upgrade);
   if (active === "partnerLimit") return note(tSettings("phoneNumber.partnerTierRequired.description"));
   if (active === "partnerUnavailable") return note(tSettings("phoneNumber.partnerNumbersUnavailable.description"));
-  if (active === "restricted") return note(tSettings("phoneNumber.countryRestricted"));
-  if (active === "countryUnknown") return note(tSettings("phoneNumber.countryUnknown"));
-  if (active === "countryChanged") return note(tSettings("phoneNumber.countryChanged"));
+  if (active === "restricted") return note(tSettings("phoneNumber.countryUnavailable"));
   return note(tSettings("phoneNumber.current.empty"));
 }
 

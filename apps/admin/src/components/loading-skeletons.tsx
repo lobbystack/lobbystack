@@ -871,7 +871,7 @@ export function OnboardingBrandSkeleton({ labels }: { labels: { name: string; na
 }
 
 /** Stands in for the mobile number form on the Verify phone step. */
-export function VerifyPhoneFormSkeleton({ labels }: { labels: { mobileNumber: string; hint: string; submit: string } }) {
+export function VerifyPhoneFormSkeleton({ labels }: { labels: { mobileNumber: string; submit: string } }) {
   return (
     <div aria-busy="true" className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
@@ -880,7 +880,6 @@ export function VerifyPhoneFormSkeleton({ labels }: { labels: { mobileNumber: st
           <Skeleton aria-hidden="true" className="h-10 w-24 rounded-l-xl rounded-r-none" />
           <Skeleton aria-hidden="true" className="h-10 min-w-0 flex-1 rounded-l-none rounded-r-xl" />
         </div>
-        <HiddenTextSkeleton className="type-body">{labels.hint}</HiddenTextSkeleton>
       </div>
       <HiddenTextSkeleton className="mt-2" skeletonClassName="flex h-10 w-full items-center justify-center rounded-full type-button">{labels.submit}</HiddenTextSkeleton>
     </div>

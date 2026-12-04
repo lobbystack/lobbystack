@@ -116,7 +116,7 @@ Cuando usa los 30 minutos, las llamadas de prueba se detienen hasta el mes sigui
 
 | Plan de LobbyStack | Precio al mes | Incluye | Después |
 | --- | --- | --- | --- |
-| Free | $0 | 30 minutos de voz, número de EE. UU. o Canadá gratis durante 14 días | Las llamadas se detienen hasta el mes siguiente |
+| Free | $0 | 30 minutos de voz al mes, número de EE. UU. o Canadá gratis durante 14 días | Las llamadas se desvían a su número de transferencia hasta el mes siguiente |
 | Starter | $30, o $24 con pago anual | 150 minutos, un número del negocio | $0.20 por minuto |
 | Pro | $100, o $80 con pago anual | 500 minutos, un número del negocio | $0.18 por minuto |
 

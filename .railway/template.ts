@@ -167,6 +167,7 @@ export default defineRailway((ctx) => {
       INTERNAL_SERVICE_SECRET: preserve(),
       INTERNAL_SERVICE_TOKEN: preserve(),
       NUMBER_CLAIM_TOKEN_SECRET: preserve(),
+      NUMBER_TRIAL_MARK_SECRET: preserve(),
       OTP_HASH_SECRET: preserve(),
       WIDGET_SESSION_SECRET: preserve(),
       // Railway's controlled ingress overwrites x-real-ip with the remote

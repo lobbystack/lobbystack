@@ -414,23 +414,18 @@
       "description": "Brojevi telefona još nisu dostupni za ovaj radni prostor."
     },
     "trialPhone": {
-      "title": "Potvrdite broj mobilnog telefona",
-      "description": "Tokom probe od 14 dana agent prebacuje pozive samo na ovaj mobilni.",
+      "title": "Potvrdite da ste to vi",
       "fields": {
         "mobileNumber": "Broj mobilnog telefona",
         "country": "Zemlja"
       },
-      "hint": "Koristite mobilni koji prima SMS poruke. Internet brojevi ne rade.",
       "sendCode": "Pošalji mi kôd",
       "sending": "Slanje…",
       "errors": {
-        "voip": "Koristite broj mobilnog telefona. Internet brojevi ne mogu da se potvrde.",
-        "notMobile": "Koristite broj mobilnog telefona koji prima SMS poruke.",
-        "countryMismatch": "Ovaj broj nije iz zemlje koju ste izabrali.",
         "invalidNumber": "Unesite ispravan broj mobilnog telefona.",
+        "notAccepted": "Ovaj broj ne možemo da potvrdimo. Pokušajte sa drugim.",
         "rateLimited": "Previše kodova. Sačekajte malo i pokušajte ponovo.",
-        "sendFailed": "Nismo mogli da pošaljemo kôd. Pokušajte ponovo.",
-        "trialUsed": "Ovaj broj mobilnog telefona je već iskoristio besplatnu probu."
+        "sendFailed": "Nismo mogli da pošaljemo kôd. Pokušajte ponovo."
       },
       "code": {
         "sentTo": "Unesite šestocifreni kôd koji smo poslali na {{phone}}.",
@@ -487,10 +482,8 @@
       "priceChanged": "Cena se promenila. Pretražite ponovo da biste je videli.",
       "unavailable": "Ovaj radni prostor ne može da kupi još brojeva."
     },
-    "countryRestricted": "Brojevi telefona nisu dostupni u vašoj zemlji.",
-    "countryUnknown": "Podesite uređaj na svoju lokalnu vremensku zonu da biste dobili broj telefona.",
-    "countryChanged": "Podesite uređaj na vremensku zonu u kojoj ste počeli da koristite {{appName}} da biste dobili broj telefona.",
-    "countryMismatch": "Besplatan probni broj mora biti u zemlji u kojoj se nalazite. Da biste dobili broj, izaberite paket."
+    "countryUnavailable": "Brojevi telefona nisu dostupni.",
+    "planRequired": "Da biste dobili broj, izaberite paket."
   },
   "appearance": {
     "title": "Postavke",

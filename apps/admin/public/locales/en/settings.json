@@ -407,23 +407,18 @@
       "description": "Phone numbers aren't available for this workspace yet."
     },
     "trialPhone": {
-      "title": "Verify your mobile number",
-      "description": "During the 14-day trial, the agent transfers calls only to this mobile.",
+      "title": "Verify you're real",
       "fields": {
         "mobileNumber": "Mobile number",
         "country": "Country"
       },
-      "hint": "Use a mobile that gets texts. Internet phone numbers won't work.",
       "sendCode": "Text me a code",
       "sending": "Sending…",
       "errors": {
-        "voip": "Use your mobile number. Internet phone numbers can't be verified.",
-        "notMobile": "Use a mobile number that gets texts.",
-        "countryMismatch": "This number isn't from the country you picked.",
         "invalidNumber": "Enter a valid mobile number.",
+        "notAccepted": "This number can't be verified. Try another one.",
         "rateLimited": "Too many codes. Wait a moment and try again.",
-        "sendFailed": "We couldn't send the code. Try again.",
-        "trialUsed": "This mobile number already had a free trial."
+        "sendFailed": "We couldn't send the code. Try again."
       },
       "code": {
         "sentTo": "Enter the 6-digit code we sent to {{phone}}.",
@@ -479,10 +474,8 @@
       "priceChanged": "The price changed. Search again to see it.",
       "unavailable": "This workspace can't buy more numbers."
     },
-    "countryRestricted": "Phone numbers aren't available in your country.",
-    "countryUnknown": "Set your device to your local time zone to get a phone number.",
-    "countryChanged": "Set your device to the time zone you first used {{appName}} in to get a phone number.",
-    "countryMismatch": "A free trial number has to be in the country you're in. To get a number, choose a plan."
+    "countryUnavailable": "Phone numbers aren't available.",
+    "planRequired": "To get a number, choose a plan."
   },
   "appearance": {
     "title": "Preferences",

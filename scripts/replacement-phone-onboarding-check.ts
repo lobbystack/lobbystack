@@ -21,7 +21,8 @@ async function main(): Promise<void> {
     // The dashboard sends the browser's time zone, and a cloud business's team
     // gets numbers only in that zone's country.
     const browserTimezone = "America/Toronto";
-    const refusalCode = async (run: Promise<unknown>) => await run.then(() => "", (error: unknown) => String((error as { code?: unknown }).code));
+    // A neutral refusal shows a public code; the check reads the reason behind it.
+    const refusalCode = async (run: Promise<unknown>) => await run.then(() => "", (error: unknown) => String((error as { reason?: unknown }).reason ?? (error as { code?: unknown }).code));
 
     // A paid plan's number search needs no personal verified phone. The
     // browser's time zone picks the market, and the chooser can't change it.
@@ -121,7 +122,7 @@ async function main(): Promise<void> {
     const trialOffers = await searchBusinessNumberInventory({ db: app.db }, { ...trialOwner, browserTimezone, claimTokenSecret: secret }, trialInventory);
     assert(trialOffers.trial && trialOffers.market.countryCode === "CA", "A verified mobile didn't get a trial number in its country.");
     await reserveOnboardingNumberClaim({ db: app.db }, { ...trialOwner, browserTimezone, claimToken: trialOffers.numbers[0]!.claimToken, claimTokenSecret: secret, idempotencyKey: "certification-trial" });
-    assert(await refusalCode(verifyTrialPhone(secondTrialOwner, trialMobile)) === "trial_already_used", "A mobile that backed a trial was texted for a second one.");
+    assert(await refusalCode(verifyTrialPhone(secondTrialOwner, trialMobile)) === "trial_phone_used", "A mobile that backed a trial was texted for a second one.");
     console.log(JSON.stringify({ noPersonalPhoneRequired: true, trialPhoneRequired: true, trialVoipRefused: true, trialLandlineRefused: true, trialPhoneCountryEnforced: true, trialPhoneOncePerMobile: true, browserCountryMarket: true, otherCountryRefused: true, missingTimezoneRefused: true, unsupportedCountryDenied: true, signedOfferIssued: true, claimIdempotent: true, numberProvisioned: true, replacementIdempotent: true, replacementActivatedBeforeRetirement: true, replacementEntitlementConsumed: true, retirementWindowScheduled: true, providerSidSafeReclaim: true, completedOnboardingRevisit: true, revisitPurchaseQuotaPreserved: true, concurrentClaimDenied: true, completedProgressPreserved: true }));
   } finally {
     for (const id of [businessId, foreignBusinessId, ...trialOwners.map((owner) => owner.businessId)]) await withBusinessTransaction(worker.db, { businessId: id, actorType: "worker" }, async (tx) => await tx.delete(businesses).where(eq(businesses.id, id))).catch(() => undefined);

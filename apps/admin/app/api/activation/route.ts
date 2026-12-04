@@ -34,6 +34,6 @@ export const GET = operatorRoute(async ({ businessId, transaction }) => NextResp
     lastTestCall: lastTestCall ? { id: lastTestCall.id, startedAt: lastTestCall.startedAt, durationSeconds: lastTestCall.providerDurationSeconds ?? (lastTestCall.endedAt ? Math.max(0, Math.round((lastTestCall.endedAt.getTime() - lastTestCall.startedAt.getTime()) / 1_000)) : 0) } : null,
     // The country the business's time zone points to, which picks the carriers the forwarding steps list.
     country: countryCodeForBusinessTimezone(business?.timezone) ?? null,
-    websiteImport: ingestion ? { status: ingestion.status, websiteUrl: ingestion.websiteUrl, importedCount: ingestion.importedCount, indexedCount: ingestion.indexedCount, stalled: ingestion.stalled } : null,
+    websiteImport: ingestion ? { status: ingestion.status, websiteUrl: ingestion.websiteUrl, importedCount: ingestion.importedCount, indexedCount: ingestion.indexedCount, expectedCount: ingestion.expectedCount, stalled: ingestion.stalled } : null,
   };
 })));

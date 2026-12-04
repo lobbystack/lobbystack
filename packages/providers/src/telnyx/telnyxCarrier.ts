@@ -5,6 +5,7 @@ import { guardNumberMissing } from "../telephony/numberMissing";
 import { CARRIERS_FORWARDING_REFUSED_CALLS, CarrierNumberMissingError, NumberOrderPendingError, type AlertSmsSender, type AvailablePhoneNumber, type CallCostLookup, type CarrierAdapters, type LineType, type LineTypeLookup, type NumberInventory, type NumberRouting, type PhoneVerifier, type SmsSender, type SmsStatusCallbackIds } from "../telephony/types";
 import { telnyxConfigured, telnyxRegistration, telnyxRequirementGroupId } from "./registration";
 import { TelnyxApiError, TelnyxClient, telnyxPathNumber } from "./telnyxClient";
+import { createTelnyxRegistrar } from "./telnyxRegistrar";
 import { permanentTelnyxSmsErrorCode, telnyxMessagePricing, type TelnyxMessage } from "./webhooks";
 
 type Env = Record<string, string | undefined>;
@@ -223,17 +224,18 @@ export function createTelnyxCarrier(env: Env = process.env, options: TelnyxCarri
      * can take days, so a pending order throws NumberOrderPendingError and
      * the next attempt passes its id back to check it again.
      */
-    purchasePhoneNumber: async ({ e164, countryCode, label, pendingOrderId }) => {
+    purchasePhoneNumber: async ({ e164, countryCode, label, pendingOrderId, registration }) => {
       assertCertificationOperationAllowed();
       const fetchOrder = async (id: string) => (await client.get<Data<TelnyxNumberOrder>>(`/number_orders/${encodeURIComponent(id)}`)).data;
       let order: TelnyxNumberOrder;
       if (pendingOrderId) order = await fetchOrder(pendingOrderId);
       else {
-        const missing = telnyxRegistration(countryCode, env)?.missing[0];
+        // A business's own requirement group stands in for the deployment's.
+        const missing = registration ? undefined : telnyxRegistration(countryCode, env)?.missing[0];
         if (missing) throw new Error(`${missing} is required to buy a number in ${countryCode.toUpperCase()}. See docs/voice/runtime.md.`);
         const setup = routing.missingSetup();
         if (setup) throw new Error(setup);
-        const requirementGroupId = telnyxRequirementGroupId(countryCode, env);
+        const requirementGroupId = registration?.registrationId ?? telnyxRequirementGroupId(countryCode, env);
         const connectionId = await createNumberConnection(e164);
         try {
           order = (await client.post<Data<TelnyxNumberOrder>>("/number_orders", {
@@ -355,7 +357,7 @@ export function createTelnyxCarrier(env: Env = process.env, options: TelnyxCarri
     }),
   };
 
-  return { carrier: "telnyx", inventory, routing, sms: smsSender(client, env), ...(verifier ? { verifier } : {}), lineTypes, callCost };
+  return { carrier: "telnyx", inventory, routing, sms: smsSender(client, env), ...(verifier ? { verifier } : {}), lineTypes, callCost, registrar: createTelnyxRegistrar(client) };
 }
 
 /** The shared sender on Telnyx, through the account's API key. It sends only from the shared sender. */
