@@ -295,3 +295,57 @@ it("tells the chat when it opens as a phone's full-screen sheet, and again when 
   listener!();
   expect(post).toHaveBeenCalledWith({ type: "layout", sheet: false }, "https://admin.example.test");
 });
+
+it("has the chat page solve a bot check when the server asks for one, then asks again with its token", async () => {
+  const fetchMock = vi.fn()
+    .mockResolvedValueOnce(Response.json({ code: "widget_challenge_required" }, { status: 403 }))
+    .mockResolvedValueOnce(Response.json({ token: "checked-session", expiresAt: "2099-01-01T00:00:00Z" }));
+  vi.stubGlobal("fetch", fetchMock);
+  const frame = mountWidget();
+  window.LobbyStack!.open();
+  const post = vi.spyOn(frame.contentWindow!, "postMessage");
+  await flush();
+  // The chat page hasn't loaded yet, so it gets the request once it does.
+  expect(post).not.toHaveBeenCalledWith({ type: "challenge" }, "https://admin.example.test");
+  window.dispatchEvent(new MessageEvent("message", { origin: "https://admin.example.test", source: frame.contentWindow, data: { type: "ready" } }));
+  expect(post).toHaveBeenCalledWith({ type: "challenge" }, "https://admin.example.test");
+  expect(post).not.toHaveBeenCalledWith(expect.objectContaining({ type: "session-error" }), "https://admin.example.test");
+  // A token from anywhere but the chat page counts for nothing.
+  window.dispatchEvent(new MessageEvent("message", { origin: "https://elsewhere.example.test", source: window, data: { type: "challenge-solved", token: "forged" } }));
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  window.dispatchEvent(new MessageEvent("message", { origin: "https://admin.example.test", source: frame.contentWindow, data: { type: "challenge-solved", token: "solved" } }));
+  await flush();
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+  expect(JSON.parse(fetchMock.mock.calls[1]![1].body as string)).toMatchObject({ widgetKey: "fixture-key", challengeToken: "solved" });
+  expect(post).toHaveBeenCalledWith(expect.objectContaining({ type: "session", token: "checked-session" }), "https://admin.example.test");
+});
+
+it("renews a session with the live one, so the visitor solves no second check", async () => {
+  const fetchMock = vi.fn().mockImplementation(async () => Response.json({ token: `session-${fetchMock.mock.calls.length}`, expiresAt: new Date(Date.now() + 120_000).toISOString() }));
+  vi.stubGlobal("fetch", fetchMock);
+  mountWidget();
+  window.LobbyStack!.open();
+  await flush();
+  expect(JSON.parse(fetchMock.mock.calls[0]![1].body as string)).not.toHaveProperty("sessionToken");
+  await vi.advanceTimersByTimeAsync(60_000);
+  await flush();
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+  expect(JSON.parse(fetchMock.mock.calls[1]![1].body as string)).toMatchObject({ sessionToken: "session-1" });
+});
+
+it("tells the chat page the session failed when the bot check can't be solved", async () => {
+  const fetchMock = vi.fn().mockResolvedValue(Response.json({ code: "widget_challenge_required" }, { status: 403 }));
+  vi.stubGlobal("fetch", fetchMock);
+  const frame = mountWidget();
+  window.LobbyStack!.open();
+  const post = vi.spyOn(frame.contentWindow!, "postMessage");
+  await flush();
+  window.dispatchEvent(new MessageEvent("message", { origin: "https://admin.example.test", source: frame.contentWindow, data: { type: "ready" } }));
+  window.dispatchEvent(new MessageEvent("message", { origin: "https://admin.example.test", source: frame.contentWindow, data: { type: "challenge-failed" } }));
+  expect(post).toHaveBeenCalledWith({ type: "session-error", code: "widget_session_failed" }, "https://admin.example.test");
+  // A later open asks again.
+  window.LobbyStack!.close();
+  window.LobbyStack!.open();
+  await flush();
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+});

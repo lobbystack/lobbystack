@@ -614,6 +614,10 @@ export const widgetConfigSchema = z.object({
 export const widgetSessionRequestSchema = z.object({
   widgetKey: z.string().min(1),
   visitorId: z.guid(),
+  /** A solved bot check, which a new session on a free plan needs. */
+  challengeToken: z.string().min(1).max(4_096).optional(),
+  /** The session being renewed. A live one for the same visitor needs no new bot check. */
+  sessionToken: z.string().min(1).max(4_096).optional(),
 });
 export type WidgetSessionRequest = z.infer<typeof widgetSessionRequestSchema>;
 
