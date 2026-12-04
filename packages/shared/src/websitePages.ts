@@ -68,9 +68,9 @@ export type WebsitePageKind = (typeof websitePageKinds)[number];
 // Path segments in English plus the interface languages, lowercased and without accents.
 const SEGMENT_KINDS: Record<Exclude<WebsitePageKind, "other" | "reference">, ReadonlySet<string>> = {
   pricing: new Set([
-    "pricing", "price", "prices", "plans", "plan", "rates",
+    "pricing", "price", "prices", "rates",
     "tarifs", "tarif", "prix", "forfaits",
-    "precios", "precio", "planes",
+    "precios", "precio",
     "cene", "cena", "cenovnik",
   ]),
   product: new Set([
@@ -155,17 +155,37 @@ export function isWebsiteReferencePage(url: string): boolean {
   return websitePageKind(url) === "reference";
 }
 
-/** The kind of page a URL points to: reference when any path segment names one, else from its first path segment that names a kind. The home page is general. */
+// Words that name a pricing page only as a path's last segment, as in
+// /plans. With a page under them, as in /plans/the-aspen, they're more often
+// floor plans or treatment plans.
+const PLAN_SEGMENTS: ReadonlySet<string> = new Set(["plans", "plan", "planes"]);
+
+function segmentKind(segment: string, last: boolean): Exclude<WebsitePageKind, "other" | "reference"> | null {
+  if (PLAN_SEGMENTS.has(segment)) return last ? "pricing" : null;
+  for (const kind of ["blog", "docs", "pricing", "product", "general"] as const) {
+    if (SEGMENT_KINDS[kind].has(segment)) return kind;
+  }
+  return null;
+}
+
+/**
+ * The kind of page a URL points to: reference when any path segment names
+ * one, else from its first path segment that names a kind. A pricing segment
+ * under a product or general one still makes a pricing page, as in
+ * /solutions/clinics/pricing. The home page is general.
+ */
 export function websitePageKind(url: string): WebsitePageKind {
   const segments = websitePageSegments(url);
   if (segments.some((segment) => REFERENCE_SEGMENTS.has(segment) || /^(?:openapi|swagger)\b/u.test(segment))) return "reference";
   if (segments.length === 0 || (segments.length === 1 && /^(?:index|home|accueil|inicio|pocetna)$/u.test(segments[0]!))) return "general";
-  for (const segment of segments) {
-    for (const kind of ["blog", "docs", "pricing", "product", "general"] as const) {
-      if (SEGMENT_KINDS[kind].has(segment)) return kind;
-    }
+  let section: "product" | "general" | null = null;
+  for (const [index, segment] of segments.entries()) {
+    const kind = segmentKind(segment, index === segments.length - 1);
+    if (!kind) continue;
+    if (kind === "product" || kind === "general") section ??= kind;
+    else if (section === null || kind === "pricing") return kind;
   }
-  return "other";
+  return section ?? "other";
 }
 
 /** Where a page kind sorts: 0 first. */
