@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
@@ -175,7 +176,7 @@ test("a French owner on Free verifies a French mobile, sends the documents for t
     expect(refused.status()).toBe(422);
     expect(await refused.json()).toMatchObject({ code: "phone_not_accepted" });
     expect(thirdParties.carrier.bundles.size).toBe(bundlesBefore);
-    const mobile = `+3361234${String(1000 + Math.floor(Math.random() * 9000))}`;
+    const mobile = `+3361234${String(randomInt(1000, 10000))}`;
     const started = await page.request.post("/api/onboarding/phone-verification", { headers, data: { phoneNumber: mobile, countryCode: "FR" } });
     expect(started.status(), await started.text()).toBe(202);
     const { attemptId } = await started.json() as { attemptId: string };
