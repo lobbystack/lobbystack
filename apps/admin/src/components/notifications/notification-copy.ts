@@ -52,6 +52,8 @@ export function notificationCopy(item: Pick<BusinessNotificationItem, "kind" | "
     case "minutes_80":
     case "minutes_100":
       return { title: k("title"), line: k("line", { used: number(p.used), included: number(p.included) }) };
+    case "conversations_used":
+      return { title: k("title"), line: k("line", { included: number(p.included) }) };
     case "number_purchase_failed":
       return { title: text(p.number) ? k("title", { number: p.number }) : k("titleNoNumber"), line: k(p.unavailable ? "lineUnavailable" : "line") };
     case "number_release_soon":

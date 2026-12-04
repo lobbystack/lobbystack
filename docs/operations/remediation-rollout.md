@@ -52,7 +52,7 @@ Migration `0056` marks phone-verified accounts as email-verified so they keep ac
 
 Admin startup checks the application, authentication, worker, and dispatcher roles. Worker startup checks its worker and dispatcher roles. Startup retries a transient role-check failure on the next request instead of caching it. Maintenance mode skips those checks to preserve maintenance health endpoints; restart outside maintenance mode before accepting traffic.
 
-When `TRUSTED_CLIENT_IP_HEADER` is unset in production, the admin logs one warning and falls back to shared per-path limits instead of trusting a client-supplied header. Set the variable so IP limits stay per-client.
+When `TRUSTED_CLIENT_IP_HEADER` is unset in production, the admin logs one warning and falls back to shared per-path limits instead of trusting a client-supplied header. Set the variable so IP limits stay per-client. [Website chat limits](website-chat-limits.md#client-ip-setting) covers what the website chat's limits read from it.
 
 ## Replace the runtimes together
 

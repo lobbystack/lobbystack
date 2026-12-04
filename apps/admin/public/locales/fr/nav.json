@@ -244,6 +244,10 @@
         "title": "Vous avez utilisé toutes vos minutes",
         "line": "{{used}} minutes sur {{included}} ce mois-ci."
       },
+      "conversations_used": {
+        "title": "Conversations du mois",
+        "line": "Vous avez utilisé les {{included}} conversations de ce mois-ci."
+      },
       "number_purchase_failed": {
         "title": "Nous n'avons pas pu acheter le {{number}}",
         "titleNoNumber": "Nous n'avons pas pu acheter votre numéro",

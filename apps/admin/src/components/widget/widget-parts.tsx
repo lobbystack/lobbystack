@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { ArrowUp, ChevronDown, LoaderCircle, MessageCircle } from "lucide-react";
+import { WIDGET_CHAT_MESSAGE_MAX_LENGTH } from "@lobbystack/shared";
 
 import { cn } from "@/lib/utils";
 
@@ -71,6 +72,7 @@ export function WidgetComposerField({ color, onColor, value, onChange, placehold
         className="h-9 min-w-0 flex-1 bg-transparent text-base text-zinc-900 outline-none placeholder:text-zinc-400 disabled:cursor-not-allowed"
         placeholder={placeholder}
         value={value}
+        maxLength={WIDGET_CHAT_MESSAGE_MAX_LENGTH}
         onChange={(event) => onChange?.(event.target.value)}
         disabled={disabled}
         readOnly={!onChange}
