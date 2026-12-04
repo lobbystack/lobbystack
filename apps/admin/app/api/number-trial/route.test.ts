@@ -3,7 +3,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 const fixture = vi.hoisted(() => ({ domain: vi.fn() }));
 vi.mock("@/lib/operator-request", () => import("@/lib/operator-request.fake"));
-vi.mock("@lobbystack/domain", () => ({ getNumberTrialState: fixture.domain }));
+vi.mock("@lobbystack/domain", async (original) => ({ publicRefusalCode: (await original<typeof import("@lobbystack/domain")>()).publicRefusalCode, getNumberTrialState: fixture.domain }));
 
 import { resetFakeOperator } from "@/lib/operator-request.fake";
 import { GET } from "./route";
@@ -44,4 +44,10 @@ it("gives the browser its device cookie, which the trial checks read", async () 
   vi.stubEnv("NUMBER_CLAIM_TOKEN_SECRET", "s".repeat(40));
   const response = await GET(request({}));
   expect(response.headers.get("set-cookie")).toMatch(/^lobbystack\.device=[^;]+; Path=\/api; HttpOnly/);
+});
+
+it.each(["number_country_restricted", "number_country_unavailable", "number_country_unknown", "number_country_mismatch"])("shows %s as number_country_unavailable, never the reason", async (refusal) => {
+  fixture.domain.mockResolvedValue({ status: "none", refusal });
+  const response = await GET(request({}));
+  expect(await response.json()).toEqual({ trial: { status: "none", refusal: "number_country_unavailable" } });
 });

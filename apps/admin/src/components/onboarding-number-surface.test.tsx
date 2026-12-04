@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OnboardingNumberSurface } from "./onboarding-number-surface";
+import { OnboardingTitleProvider } from "./onboarding-title";
 import { createRecordedBrowserTelemetry } from "@/lib/telemetry-testing";
 const navigation = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 const telemetryRef = vi.hoisted(() => ({ current: null as ReturnType<typeof createRecordedBrowserTelemetry> | null }));
@@ -56,26 +57,26 @@ describe("a number step locked to the browser's country", () => {
     await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => url.includes("/skip?"))).toBe(true));
   });
 
-  it("offers the plans when this device already started a trial, and reports why", async () => {
-    setup("phone_number", false, false, undefined, "trial_device_limited", "CA", true, true);
-    expect(await screen.findByText("number.refusals.device")).toBeTruthy();
+  it("offers the plans when the trial is refused, without saying why, and reports the neutral code", async () => {
+    setup("phone_number", false, false, undefined, "number_trial_unavailable", "CA", true, true);
+    expect(await screen.findByText("number.planRequired")).toBeTruthy();
     expect(screen.getByText("plans")).toBeTruthy();
-    await waitFor(() => telemetryRef.current!.expectEvent("web.onboarding.number_unavailable", { businessId: "business-1", code: "trial_device_limited" }));
+    await waitFor(() => telemetryRef.current!.expectEvent("web.onboarding.number_unavailable", { businessId: "business-1", code: "number_trial_unavailable" }));
   });
 
   it("offers the plans with no country picker beside them", async () => {
-    setup("phone_number", false, false, undefined, "trial_already_used", "CA", true, true);
-    expect(await screen.findByText("number.refusals.trialUsed")).toBeTruthy();
+    setup("phone_number", false, false, undefined, "number_trial_unavailable", "CA", true, true);
+    expect(await screen.findByText("number.planRequired")).toBeTruthy();
     expect(screen.queryByRole("combobox")).toBeNull();
   });
 
-  it("says what to change when the time zone names no country, and lets the owner go on without a number", async () => {
-    const fetchMock = setup("phone_number", false, false, undefined, "number_country_unknown", null, true, true);
-    expect(await screen.findByText("number.refusals.countryUnknown")).toBeTruthy();
+  it("says numbers aren't available, and lets the owner go on without one where the server allows it", async () => {
+    const fetchMock = setup("phone_number", false, false, undefined, "number_country_unavailable", null, false, true);
+    expect(await screen.findByText("number.countryUnavailable")).toBeTruthy();
     expect(screen.queryByText("plans")).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "number.skipLater" }));
     await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => url.includes("/skip?"))).toBe(true));
-    await waitFor(() => telemetryRef.current!.expectEvent("web.onboarding.number_unavailable", { businessId: "business-1", code: "number_country_unknown" }));
+    await waitFor(() => telemetryRef.current!.expectEvent("web.onboarding.number_unavailable", { businessId: "business-1", code: "number_country_unavailable" }));
   });
 });
 
@@ -115,16 +116,16 @@ describe("onboarding number API adapter", () => {
   });
   it("shows the plans where a number needs one", async () => {
     setup("phone_number", false, false, () => Response.json({ error: "No trial here.", code: "dedicated_number_requires_paid_plan" }, { status: 402 }));
-    expect(await screen.findByText("number.refusals.paidPlan")).toBeTruthy();
+    expect(await screen.findByText("number.planRequired")).toBeTruthy();
     expect(screen.getByText("plans")).toBeTruthy();
     await waitFor(() => telemetryRef.current!.expectEvent("web.onboarding.number_unavailable", { businessId: "business-1", code: "dedicated_number_requires_paid_plan" }));
   });
   it("shows the paid plans before a search when the trial is already used, with no way on but a country without numbers", async () => {
-    const fetchMock = setup("phone_number", false, false, undefined, "trial_already_used");
-    expect(await screen.findByText("number.refusals.trialUsed")).toBeTruthy();
+    const fetchMock = setup("phone_number", false, false, undefined, "number_trial_unavailable");
+    expect(await screen.findByText("number.planRequired")).toBeTruthy();
     expect(screen.getByText("plans")).toBeTruthy();
     expect(fetchMock.mock.calls.some(([url]) => url.includes("/suggestion?"))).toBe(false);
-    await waitFor(() => telemetryRef.current!.expectEvent("web.onboarding.number_unavailable", { businessId: "business-1", code: "trial_already_used" }));
+    await waitFor(() => telemetryRef.current!.expectEvent("web.onboarding.number_unavailable", { businessId: "business-1", code: "number_trial_unavailable" }));
     expect(screen.queryByRole("button", { name: "number.skipLater" })).toBeNull();
     // The way on without a number waits for a country we sell none in.
     expect(screen.queryByRole("button", { name: "number.country.continue" })).toBeNull();
@@ -152,11 +153,11 @@ describe("onboarding number API adapter", () => {
   });
 
   it("starts the plans' country on the time zone's country, or on none", async () => {
-    setup("phone_number", false, false, undefined, "trial_already_used", "US");
+    setup("phone_number", false, false, undefined, "number_trial_unavailable", "US");
     const field = await screen.findByRole("combobox", { name: "number.country.label" }) as HTMLInputElement;
     expect(field.value).toBe("United States");
     cleanup();
-    setup("phone_number", false, false, undefined, "trial_already_used", null);
+    setup("phone_number", false, false, undefined, "number_trial_unavailable", null);
     const empty = await screen.findByRole("combobox", { name: "number.country.label" }) as HTMLInputElement;
     // No country rather than the first one we sell numbers in.
     expect(empty.value).toBe("");
@@ -164,7 +165,7 @@ describe("onboarding number API adapter", () => {
   });
 
   it("filters the countries as the owner types in the field itself", async () => {
-    setup("phone_number", false, false, undefined, "trial_already_used", null);
+    setup("phone_number", false, false, undefined, "number_trial_unavailable", null);
     const field = await screen.findByRole("combobox", { name: "number.country.label" });
     await userEvent.type(field, "381");
     expect(await screen.findByRole("option", { name: /Serbia/ })).toBeTruthy();
@@ -173,7 +174,7 @@ describe("onboarding number API adapter", () => {
     expect(await screen.findByRole("button", { name: "number.country.continue" })).toBeTruthy();
   });
   it("opens the way on without a number once the owner picks a country we sell none in, beside the paid plans", async () => {
-    const fetchMock = setup("phone_number", false, false, undefined, "trial_already_used");
+    const fetchMock = setup("phone_number", false, false, undefined, "number_trial_unavailable");
     const country = await screen.findByRole("combobox", { name: "number.country.label" });
     // A country we sell numbers in keeps the owner on the plans.
     await userEvent.click(country);
@@ -210,38 +211,32 @@ describe("onboarding number API adapter", () => {
     expect(await screen.findByText("number.refusals.emailVerification")).toBeTruthy();
     await waitFor(() => telemetryRef.current!.expectEvent("web.onboarding.number_unavailable", { businessId: "business-1", code: "email_verification_required" }));
   });
-  it("shows the plans before a search when the trial number would be in another country than the owner's", async () => {
-    const fetchMock = setup("phone_number", false, false, undefined, "trial_country_mismatch");
-    expect(await screen.findByText("number.refusals.countryMismatch")).toBeTruthy();
-    expect(screen.getByText("plans")).toBeTruthy();
-    expect(fetchMock.mock.calls.some(([url]) => url.includes("/suggestion?"))).toBe(false);
-    await waitFor(() => telemetryRef.current!.expectEvent("web.onboarding.number_unavailable", { businessId: "business-1", code: "trial_country_mismatch" }));
-  });
-  it("shows the plans when the search refuses the country", async () => {
-    setup("phone_number", false, false, () => Response.json({ error: "Wrong country.", code: "trial_country_mismatch" }, { status: 409 }));
-    expect(await screen.findByText("number.refusals.countryMismatch")).toBeTruthy();
+  it("shows the plans when the search refuses a trial", async () => {
+    setup("phone_number", false, false, () => Response.json({ error: "To get a number, choose a plan.", code: "number_trial_unavailable" }, { status: 409 }));
+    expect(await screen.findByText("number.planRequired")).toBeTruthy();
     expect(screen.getByText("plans")).toBeTruthy();
   });
-  it("offers no number and no plans in a country we can't sell numbers to", async () => {
-    const fetchMock = setup("phone_number", false, false, undefined, "number_country_restricted", "IR");
-    expect(await screen.findByText("number.refusals.countryRestricted")).toBeTruthy();
+  it("offers no number and no plans where numbers aren't available", async () => {
+    const fetchMock = setup("phone_number", false, false, undefined, "number_country_unavailable", "IR");
+    expect(await screen.findByText("number.countryUnavailable")).toBeTruthy();
     expect(screen.queryByText("plans")).toBeNull();
     expect(screen.queryByRole("button", { name: "number.select" })).toBeNull();
     // The time zone's country has no numbers, but the way on without one stays closed.
     expect(screen.queryByRole("button", { name: "number.country.continue" })).toBeNull();
     expect(screen.queryByRole("combobox", { name: "number.country.label" })).toBeNull();
     expect(fetchMock.mock.calls.some(([url]) => url.includes("/suggestion?"))).toBe(false);
-    await waitFor(() => telemetryRef.current!.expectEvent("web.onboarding.number_unavailable", { businessId: "business-1", code: "number_country_restricted" }));
+    await waitFor(() => telemetryRef.current!.expectEvent("web.onboarding.number_unavailable", { businessId: "business-1", code: "number_country_unavailable" }));
+    expect(screen.queryByRole("button", { name: "number.skipLater" })).toBeNull();
   });
-  it("offers no plans when the search refuses a sanctioned country", async () => {
-    setup("phone_number", false, false, () => Response.json({ error: "Not here.", code: "number_country_restricted" }, { status: 403 }));
-    expect(await screen.findByText("number.refusals.countryRestricted")).toBeTruthy();
+  it("offers no plans when the search says numbers aren't available", async () => {
+    setup("phone_number", false, false, () => Response.json({ error: "Phone numbers aren't available.", code: "number_country_unavailable" }, { status: 403 }));
+    expect(await screen.findByText("number.countryUnavailable")).toBeTruthy();
     expect(screen.queryByText("plans")).toBeNull();
-    await waitFor(() => telemetryRef.current!.expectEvent("web.onboarding.number_unavailable", { businessId: "business-1", code: "number_country_restricted" }));
+    await waitFor(() => telemetryRef.current!.expectEvent("web.onboarding.number_unavailable", { businessId: "business-1", code: "number_country_unavailable" }));
   });
   it.each([
-    ["trial_country_mismatch", 409, "number.refusals.countryMismatch", true],
-    ["number_country_restricted", 403, "number.refusals.countryRestricted", false],
+    ["number_trial_unavailable", 409, "number.planRequired", true],
+    ["number_country_unavailable", 403, "number.countryUnavailable", false],
   ] as const)("routes %s from an area code search to its screen", async (code, status, text, plans) => {
     setup("phone_number");
     await screen.findByRole("button", { name: "number.select" });
@@ -253,12 +248,12 @@ describe("onboarding number API adapter", () => {
     expect(screen.queryByRole("button", { name: "number.select" })).toBeNull();
     await waitFor(() => telemetryRef.current!.expectEvent("web.onboarding.number_unavailable", { businessId: "business-1", code }));
   });
-  it("names the network limit, and the market without a trial", async () => {
-    setup("phone_number", false, false, undefined, "trial_ip_limited");
-    expect(await screen.findByText("number.refusals.network")).toBeTruthy();
-    cleanup();
-    setup("phone_number", false, false, undefined, "dedicated_number_requires_paid_plan");
-    expect(await screen.findByText("number.refusals.paidPlan")).toBeTruthy();
+  it("shows one line for every trial refusal", async () => {
+    for (const refusal of ["number_trial_unavailable", "dedicated_number_requires_paid_plan"]) {
+      setup("phone_number", false, false, undefined, refusal);
+      expect(await screen.findByText("number.planRequired")).toBeTruthy();
+      cleanup();
+    }
   });
 });
 
@@ -266,7 +261,7 @@ describe("a free trial's mobile", () => {
   /** A direct owner on the number step whose trial needs a mobile, with `verified` once the code checks out. */
   function setupTrialPhone(suggestion: () => Response = () => Response.json({ market: { countryCode: "CA" }, countryFixed: true, numbers: [{ phoneE164: "+14165550100", countryCode: "CA", claimToken: "signed-offer", capabilities: { sms: true, voice: true } }] })) {
     Object.defineProperty(document, "elementFromPoint", { configurable: true, value: () => null });
-    const state = { verified: false };
+    const state = { verified: false, title: null as string | null };
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } }); clients.push(client);
     client.setQueryData(["businesses"], { businesses: [{ businessId: "business-1", active: true, onboardingStage: "phone_number" }] });
     client.setQueryData(["onboarding-primary-number", "business-1"], { activeClaim: null, phoneNumbers: [] });
@@ -280,37 +275,41 @@ describe("a free trial's mobile", () => {
       throw new Error(`Unexpected request: ${input}`);
     });
     vi.stubGlobal("fetch", fetchMock);
-    render(<QueryClientProvider client={client}><OnboardingNumberSurface /></QueryClientProvider>);
+    render(<QueryClientProvider client={client}><OnboardingTitleProvider value={(key) => { state.title = key; }}><OnboardingNumberSurface /></OnboardingTitleProvider></QueryClientProvider>);
     return { fetchMock, state };
   }
 
-  it("asks for the mobile first, with labels and buttons only, then searches", async () => {
-    const { fetchMock } = setupTrialPhone();
-    expect(await screen.findByRole("heading", { name: "phoneNumber.trialPhone.title" })).toBeTruthy();
+  it("asks for the mobile first under the verification's title, with labels and buttons only, then searches", async () => {
+    const { fetchMock, state } = setupTrialPhone();
+    await screen.findByLabelText("phoneNumber.trialPhone.fields.mobileNumber");
+    await waitFor(() => expect(state.title).toBe("verifyPhone.title"));
+    expect(screen.queryByRole("heading")).toBeNull();
+    expect(document.querySelector("[data-slot='field-description']")).toBeNull();
     expect(screen.queryByRole("button", { name: "number.select" })).toBeNull();
-    expect(screen.queryByText("phoneNumber.trialPhone.description")).toBeNull();
     expect(fetchMock.mock.calls.some(([url]) => url.includes("/suggestion?"))).toBe(false);
     await userEvent.type(screen.getByLabelText("phoneNumber.trialPhone.fields.mobileNumber"), "4165550123");
     await userEvent.click(screen.getByRole("button", { name: "phoneNumber.trialPhone.sendCode" }));
     await userEvent.type(await screen.findByRole("textbox", { name: "phoneNumber.trialPhone.code.label" }), "123456");
     expect(await screen.findByRole("button", { name: "number.select" })).toBeTruthy();
+    // Past the mobile, the page's own title comes back.
+    expect(state.title).toBeNull();
     telemetryRef.current!.expectEvent("web.onboarding.phone_verified", { businessId: "business-1", countryCode: "CA" });
   });
 
-  it("names a mobile that already had a trial", async () => {
+  it("refuses a mobile without saying why", async () => {
     setupTrialPhone();
-    vi.mocked(fetch).mockImplementation(async (input) => String(input).includes("/phone-verification?") ? Response.json({ error: "Used.", code: "trial_already_used" }, { status: 409 }) : Response.json({}));
+    vi.mocked(fetch).mockImplementation(async (input) => String(input).includes("/phone-verification?") ? Response.json({ error: "This number can't be verified. Try another one.", code: "phone_not_accepted" }, { status: 422 }) : Response.json({}));
     await userEvent.type(await screen.findByLabelText("phoneNumber.trialPhone.fields.mobileNumber"), "4165550123");
     await userEvent.click(screen.getByRole("button", { name: "phoneNumber.trialPhone.sendCode" }));
-    expect(await screen.findByText("phoneNumber.trialPhone.errors.trialUsed")).toBeTruthy();
+    expect(await screen.findByText("phoneNumber.trialPhone.errors.notAccepted")).toBeTruthy();
   });
 
   it("goes back to the mobile when the search says the trial needs one", async () => {
-    setupTrialPhone(() => Response.json({ error: "Verify.", code: "phone_verification_required" }, { status: 409 }));
+    const { state } = setupTrialPhone(() => Response.json({ error: "Verify.", code: "phone_verification_required" }, { status: 409 }));
     // The cached outlook said the mobile was verified; the search and a fresh outlook disagree.
     act(() => { clients[0]!.setQueryData(["onboarding-number-countries", "business-1"], { countries: ["US", "CA"], trialCountries: ["US", "CA"], suggestedCountry: "CA", trialPhoneRequired: false, trialRefusal: null, numberRequired: true, countryLocked: true }); });
     await waitFor(() => expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).includes("/suggestion?"))).toBe(true));
-    expect(await screen.findByRole("heading", { name: "phoneNumber.trialPhone.title" })).toBeTruthy();
-    expect(screen.queryByText("number.refusals.verification")).toBeNull();
+    expect(await screen.findByLabelText("phoneNumber.trialPhone.fields.mobileNumber")).toBeTruthy();
+    await waitFor(() => expect(state.title).toBe("verifyPhone.title"));
   });
 });
