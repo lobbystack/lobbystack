@@ -62,9 +62,15 @@ export function websiteImportDispatchSql(ingestion: string): SQL {
   return sql`(case when ${alias}.status in ('queued', 'pending') then (select json_build_object('createdAt', message.created_at, 'publishedAt', message.published_at) from outbox_messages message where message.business_id = ${alias}.business_id and message.topic = 'knowledge.crawlWebsite' and message.payload->>'websiteIngestionJobId' = ${alias}.id::text order by message.created_at desc limit 1) end)`;
 }
 
-/** A knowledge document's crawl as the dashboard reads it: the import summary, plus the clock that says whether it stalled. */
+/**
+ * A knowledge document's crawl as the dashboard reads it: the import summary,
+ * plus the clock that says whether it stalled. expectedCount is the pages the
+ * read expects, from the crawling provider or else the read's page limit. The
+ * crawl counts are pages fetched out of that while it reads, then pages
+ * indexed out of those fetched.
+ */
 export function websiteImportSummarySql(): SQL {
-  return sql`(select json_build_object('id', ingestion.id, 'status', ingestion.status, 'websiteUrl', ingestion.website_url, 'importedCount', ingestion.imported_count, 'indexedCount', ingestion.indexed_count, 'documentCount', ingestion.indexed_count, 'crawlFinishedCount', nullif(ingestion.imported_count, 0), 'crawlTotalCount', nullif(ingestion.imported_count, 0), 'updatedAt', ingestion.updated_at, 'dispatch', ${websiteImportDispatchSql("ingestion")}) from website_ingestion_jobs ingestion where ingestion.root_document_id = knowledge_documents.id and ingestion.business_id = knowledge_documents.business_id limit 1)`;
+  return sql`(select json_build_object('id', ingestion.id, 'status', ingestion.status, 'websiteUrl', ingestion.website_url, 'importedCount', ingestion.imported_count, 'indexedCount', ingestion.indexed_count, 'documentCount', ingestion.indexed_count, 'expectedCount', coalesce(ingestion.expected_count, ingestion.page_limit), 'crawlFinishedCount', case when ingestion.status = 'indexing' then ingestion.indexed_count else nullif(ingestion.imported_count, 0) end, 'crawlTotalCount', case when ingestion.status = 'indexing' then nullif(ingestion.imported_count, 0) else coalesce(ingestion.expected_count, ingestion.page_limit, nullif(ingestion.imported_count, 0)) end, 'updatedAt', ingestion.updated_at, 'dispatch', ${websiteImportDispatchSql("ingestion")}) from website_ingestion_jobs ingestion where ingestion.root_document_id = knowledge_documents.id and ingestion.business_id = knowledge_documents.business_id limit 1)`;
 }
 
 export type WithWebsiteImportHealth<T> = Omit<T, "updatedAt" | "dispatch"> & { stalled: boolean };

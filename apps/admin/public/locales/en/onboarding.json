@@ -69,6 +69,7 @@
   },
   "reading": {
     "title": "Reading your website",
+    "starting": "Reading {{host}}…",
     "status_one": "Reading {{host}}: {{count}} page so far",
     "status_other": "Reading {{host}}: {{count}} pages so far",
     "previous": "Previous",

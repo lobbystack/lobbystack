@@ -384,6 +384,7 @@
   },
   "websiteImport": {
     "runningTitle": "Čitanje sajta {{host}}",
+    "inlineStarting": "Čitanje sajta {{host}}…",
     "runningHint": "Pročitano stranica: {{imported}}, spremno za pitanja: {{indexed}}.",
     "doneTitle": "Vaš agent je pročitao sajt {{host}}",
     "doneHint_one": "{{count}} stranica je spremna za pitanja.",
