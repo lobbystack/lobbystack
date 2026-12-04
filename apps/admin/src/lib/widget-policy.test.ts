@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildWidgetLoaderRateLimits, buildWidgetRateLimits } from "./widget-policy";
+import { buildWidgetLoaderRateLimits, buildWidgetRateLimits, WIDGET_CHAT_RATE_LIMITS } from "./widget-policy";
 
 const keyFor = (operation: "config" | "chat", name: string) =>
   buildWidgetRateLimits({ businessId: "business", widgetKeyId: "key", operation }).find((entry) => entry.name === `${operation}-${name}`)!.key;
@@ -21,6 +21,20 @@ describe("widget policy", () => {
     // Opening widgets keeps its own, smaller budget.
     expect(max("config", "key-minute")).toBe(180);
     expect(max("config", "key-hour")).toBe(1_000);
+  });
+
+  it("holds chat and new sessions to the business's plan, tightest on Free", () => {
+    const limits = (tier: "free" | "paid" | "unlimited" | undefined, operation: "chat" | "session") => Object.fromEntries(buildWidgetRateLimits({ businessId: "business", widgetKeyId: "key", ipHash: "ip", visitorId: "visitor", operation, tier }).map((entry) => [entry.name.replace(`${operation}-`, ""), entry.limit]));
+    expect(limits("free", "chat")).toEqual({ "ip-hour": 30, "ip-day": 100, "visitor-hour": 30, "visitor-day": 100, "key-minute": 20, "key-hour": 200 });
+    expect(limits("paid", "chat")).toEqual({ "ip-hour": 60, "ip-day": 300, "visitor-hour": 60, "visitor-day": 300, "key-minute": 60, "key-hour": 600 });
+    expect(limits("unlimited", "chat")).toEqual({ "ip-hour": 60, "ip-day": 300, "visitor-hour": 60, "visitor-day": 300, "key-minute": 120, "key-hour": 2_400 });
+    // A business whose plan isn't known gets the paid limits every plan had before.
+    expect(limits(undefined, "chat")).toEqual(limits("paid", "chat"));
+    expect([limits("free", "session")["business-minute"], limits("paid", "session")["business-minute"], limits("unlimited", "session")["business-minute"]]).toEqual([20, 60, 120]);
+    // A Free conversation takes 20 messages, so a visitor's hour holds one full conversation and more.
+    expect(WIDGET_CHAT_RATE_LIMITS.free.personHour).toBeGreaterThan(20);
+    // The plan changes the limits, never the counters, so a plan change mid-hour doesn't reset them.
+    expect(buildWidgetRateLimits({ businessId: "business", widgetKeyId: "key", operation: "chat", tier: "free" }).map((entry) => entry.key)).toEqual(buildWidgetRateLimits({ businessId: "business", widgetKeyId: "key", operation: "chat", tier: "unlimited" }).map((entry) => entry.key));
   });
 
   it("has no platform-wide counter shared by every business", () => {
