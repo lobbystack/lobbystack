@@ -160,6 +160,9 @@ export function isWebsiteReferencePage(url: string): boolean {
 // floor plans or treatment plans.
 const PLAN_SEGMENTS: ReadonlySet<string> = new Set(["plans", "plan", "planes"]);
 
+/** Every path segment that can make a pricing page, lowercased and without accents. */
+export const websitePricingSegments: readonly string[] = [...SEGMENT_KINDS.pricing, ...PLAN_SEGMENTS];
+
 function segmentKind(segment: string, last: boolean): Exclude<WebsitePageKind, "other" | "reference"> | null {
   if (PLAN_SEGMENTS.has(segment)) return last ? "pricing" : null;
   for (const kind of ["blog", "docs", "pricing", "product", "general"] as const) {
