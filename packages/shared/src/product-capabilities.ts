@@ -85,7 +85,8 @@ export function getCloudPlanFactSheet(
     outboundCallAttemptsIncluded: plan.outboundCallAttemptsIncluded,
     knowledgeStorageBytes: plan.knowledgeStorageBytes,
     dedicatedBusinessNumbers: plan.includedBusinessNumbers,
-    websiteChatsIncluded: plan.chatAiTokensIncluded,
+    // Enterprise shows no limit.
+    websiteChatsIncluded: slug === "enterprise" ? null : plan.chatAiTokensIncluded,
     websiteChatMessagesPerConversation: plan.chatVisitorMessagesPerConversation,
     browserVoiceOnly:
       plan.voiceSecondsIncluded !== null &&

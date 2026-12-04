@@ -169,7 +169,7 @@ export function planCards(requested: string): PlanCard[] {
       period: "",
       description: { monthly: c.enterprise.description, annual: c.enterprise.description },
       cta: c.enterprise.cta,
-      lines: [{ label: c.enterprise.numbers }, { label: c.chats(count(locale, billingPlanCatalog.enterprise.chatAiTokensIncluded)) }, { label: c.agents(billingPlanCatalog.enterprise.includedAgents) }, { label: c.calls(billingPlanCatalog.enterprise.concurrentCalls) }, { label: c.integrations }, { label: c.enterprise.limits }, { label: c.enterprise.support }],
+      lines: [{ label: c.enterprise.numbers }, { label: c.chats(null) }, { label: c.agents(billingPlanCatalog.enterprise.includedAgents) }, { label: c.calls(billingPlanCatalog.enterprise.concurrentCalls) }, { label: c.integrations }, { label: c.enterprise.limits }, { label: c.enterprise.support }],
       featured: false,
     },
   ];

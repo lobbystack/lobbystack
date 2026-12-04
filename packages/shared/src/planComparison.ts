@@ -148,14 +148,14 @@ export function planComparison(requested: string): ComparisonGroup[] {
   const allowance = (count: number, rateCents: number, unit: "min" | "attempt" | "segment", noun: "minutes" | "attempts" | "notifications") => ({ included: c.included(count, noun), then: c.then(c.rate(rateCents), unit) });
   const mb = (bytes: number) => c.megabytes(bytes / (1024 * 1024));
   const number = (value: number) => new Intl.NumberFormat(intlLocale(locale)).format(value);
-  // A plan's chats stop at the allowance: nothing prices one past it.
+  // Enterprise shows no limit.
   const chats = (included: number | null) => included === null ? c.unlimited.m : { included: c.included(number(included), "chats") };
   const agentLimit = (limit: number | null) => limit === null ? c.unlimited.m : String(limit);
   const callLimit = (limit: number | null) => limit === null ? c.unlimitedCalls : String(limit);
   return [
     { category: c.groups[0], rows: [
       row("voiceMinutes", { included: c.included(free.voiceSecondsIncluded / 60, "minutes") }, { starter: allowance(starter.voiceSecondsIncluded / 60, starter.voiceOverageRatePerMinuteCents, "min", "minutes"), pro: allowance(pro.voiceSecondsIncluded / 60, pro.voiceOverageRatePerMinuteCents, "min", "minutes") }, c.custom),
-      row("websiteChats", chats(free.chatAiTokensIncluded), { starter: chats(starter.chatAiTokensIncluded), pro: chats(pro.chatAiTokensIncluded) }, chats(enterprise.chatAiTokensIncluded)),
+      row("websiteChats", chats(free.chatAiTokensIncluded), { starter: chats(starter.chatAiTokensIncluded), pro: chats(pro.chatAiTokensIncluded) }, chats(null)),
       row("outboundCalls", { included: c.included(free.outboundCallAttemptsIncluded, "attempts") }, { starter: allowance(starter.outboundCallAttemptsIncluded, starter.outboundCallAttemptOverageRateCents, "attempt", "attempts"), pro: allowance(pro.outboundCallAttemptsIncluded, pro.outboundCallAttemptOverageRateCents, "attempt", "attempts") }, c.custom),
       row("alertSms", { included: c.included(free.alertSmsSegmentsIncluded, "notifications") }, { starter: allowance(starter.alertSmsSegmentsIncluded, starter.alertSmsOverageRatePerSegmentCents, "segment", "notifications"), pro: allowance(pro.alertSmsSegmentsIncluded, pro.alertSmsOverageRatePerSegmentCents, "segment", "notifications") }, c.custom),
       row("knowledgeStorage", mb(free.knowledgeStorageBytes), { starter: mb(starter.knowledgeStorageBytes), pro: mb(pro.knowledgeStorageBytes) }, c.custom),
