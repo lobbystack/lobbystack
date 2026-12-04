@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { and, eq, like } from "drizzle-orm";
 
-import { businesses, numberRegistrations, phoneNumbers } from "@lobbystack/db";
+import { billingAccounts, businesses, businessNumberCharges, numberRegistrations, numberTrials, phoneNumbers } from "@lobbystack/db";
 
 import settingsFrench from "../../public/locales/fr/settings.json" with { type: "json" };
 
@@ -26,6 +26,11 @@ test.use({ timezoneId: "Europe/Paris" });
 
 test.beforeAll(async () => { thirdParties = await startThirdParties(); database = migrator(); });
 test.afterAll(async () => { await thirdParties.close(); await database.pool.end(); });
+
+/** The extra numbers add-on bills, as its Polar webhook would leave it: numbers here bill through it. */
+async function subscribeAddOn(businessId: string): Promise<void> {
+  await database.db.update(billingAccounts).set({ extraNumbersSubscriptionId: `sub_extra_${businessId}`, extraNumbersSubscriptionState: "active" }).where(eq(billingAccounts.businessId, businessId));
+}
 
 const bill = { name: "facture.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 fake utility bill") };
 const registration = settingsFrench.phoneNumber.registration;
@@ -56,6 +61,7 @@ test("a French business sends its documents, Twilio approves them, and the worke
     emails.push(owner.email);
     businessIds.push(owner.businessId);
     await setPlan(database, owner.businessId, "starter");
+    await subscribeAddOn(owner.businessId);
     const headers = { origin: new URL(baseURL!).origin, "x-browser-timezone": "Europe/Paris", "x-business-id": owner.businessId };
 
     const read = await page.request.get("/api/phone-numbers/registrations/requirements?countryCode=FR", { headers });
@@ -100,6 +106,9 @@ test("a French business sends its documents, Twilio approves them, and the worke
     const purchase = thirdParties.carrier.calls.find((call) => call.path.endsWith("/IncomingPhoneNumbers.json") && call.method === "POST" && call.form.PhoneNumber?.startsWith("+33"));
     expect(purchase?.form).toMatchObject({ BundleSid: bundleSid, AddressSid: row!.carrierAddressId });
     expect((await database.db.select({ status: numberRegistrations.status }).from(numberRegistrations).where(eq(numberRegistrations.id, id)))[0]?.status).toBe("approved");
+    // The number bills at Twilio's price through the add-on, though it's the business's only one.
+    const [bought] = await database.db.select({ id: phoneNumbers.id }).from(phoneNumbers).where(and(eq(phoneNumbers.businessId, owner.businessId), like(phoneNumbers.e164, "+33%")));
+    expect((await database.db.select({ price: businessNumberCharges.monthlyPriceCents, atCost: businessNumberCharges.billedAtCost }).from(businessNumberCharges).where(eq(businessNumberCharges.phoneNumberId, bought!.id)))[0]).toEqual({ price: 135, atCost: true });
   } finally {
     await removeFixtures(database, { emails, businessIds });
   }
@@ -114,6 +123,7 @@ test("a French owner sends the documents from the number step, in French, and se
     emails.push(owner.email);
     businessIds.push(owner.businessId);
     await setPlan(database, owner.businessId, "starter");
+    await subscribeAddOn(owner.businessId);
     await database.db.update(businesses).set({ onboardingStage: "phone_number" }).where(eq(businesses.id, owner.businessId));
 
     await page.goto("/onboarding/number");
@@ -139,6 +149,40 @@ test("a French owner sends the documents from the number step, in French, and se
     await page.goto("/agents/primary/channels/phone");
     await expect(page.getByText(registration.status.in_review)).toBeVisible();
     await capture(page, "phone-page-in-review");
+  } finally {
+    await removeFixtures(database, { emails, businessIds });
+  }
+});
+
+test("a French owner on Free sends the documents for the free trial, and gets the trial number once Twilio approves them", async ({ page, baseURL }, testInfo) => {
+  test.setTimeout(180_000);
+  const emails: string[] = [];
+  const businessIds: string[] = [];
+  try {
+    const owner = await signUpOwner(database, page, testInfo, prefix);
+    emails.push(owner.email);
+    businessIds.push(owner.businessId);
+    await setPlan(database, owner.businessId, "free_cloud");
+    const headers = { origin: new URL(baseURL!).origin, "x-browser-timezone": "Europe/Paris", "x-business-id": owner.businessId };
+    const fields = JSON.stringify({ business_registration_number: "123456789", first_name: "Claire", last_name: "Martin" });
+    const address = JSON.stringify({ street: "12 rue de la Paix", city: "Paris", postalCode: "75002" });
+    const submitted = await page.request.post("/api/phone-numbers/registrations?countryCode=FR", { headers, multipart: { businessName: "Boulangerie Martin", fields, address, "documentType:business_address_proof_info": "utility_bill", "document:business_address_proof_info": bill } });
+    expect(submitted.status(), await submitted.text()).toBe(201);
+    const { id } = await submitted.json() as { id: string };
+    expect((await database.db.select({ trial: numberRegistrations.trial }).from(numberRegistrations).where(eq(numberRegistrations.id, id)))[0]?.trial).toBe(true);
+
+    const bundleSid = (await database.db.select({ sid: numberRegistrations.carrierRegistrationId }).from(numberRegistrations).where(eq(numberRegistrations.id, id)))[0]!.sid!;
+    thirdParties.carrier.bundles.get(bundleSid)!.status = "twilio-approved";
+    const callback = `${baseURL}/api/webhooks/twilio/regulatory?businessId=${owner.businessId}&registrationId=${id}`;
+    const params = { BundleSid: bundleSid, Status: "twilio-approved" };
+    const signed = await page.request.post(callback, { form: params, headers: { "x-twilio-signature": twilioSignature(callback, params) } });
+    expect(signed.status(), await signed.text()).toBe(200);
+
+    await expect.poll(async () => (await database.db.select({ status: numberTrials.status, verifiedPhone: numberTrials.verifiedPhone }).from(numberTrials).where(eq(numberTrials.businessId, owner.businessId)))[0], { timeout: 60_000 }).toEqual({ status: "active", verifiedPhone: null });
+    const [number] = await database.db.select({ id: phoneNumbers.id, reason: phoneNumbers.reclaimReason }).from(phoneNumbers).where(and(eq(phoneNumbers.businessId, owner.businessId), like(phoneNumbers.e164, "+33%")));
+    expect(number?.reason).toBe("trial");
+    // The trial costs the business nothing until it pays.
+    expect(await database.db.select({ id: businessNumberCharges.id }).from(businessNumberCharges).where(eq(businessNumberCharges.phoneNumberId, number!.id))).toEqual([]);
   } finally {
     await removeFixtures(database, { emails, businessIds });
   }
