@@ -249,6 +249,15 @@ export class TwilioProvider {
     return number ? { providerPhoneId: number.sid, e164: number.phoneNumber, ...(number.friendlyName ? { friendlyName: number.friendlyName } : {}) } : null;
   }
 
+  /**
+   * Fetches an Elastic SIP trunk. Twilio answers 404 (error 20404) when the
+   * account has no such trunk, as for another account's credentials, and 401
+   * when the credentials are wrong.
+   */
+  async fetchSipTrunk(input: { trunkSid: string }): Promise<void> {
+    await this.client.trunking.v1.trunks(input.trunkSid).fetch();
+  }
+
   /** Routes the number's calls through an Elastic SIP trunk (to GPT-Live) instead of its voice URL. */
   async addNumberToSipTrunk(input: { trunkSid: string; providerPhoneId: string }): Promise<void> {
     assertCertificationOperationAllowed();
