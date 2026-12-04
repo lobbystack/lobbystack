@@ -755,6 +755,10 @@ export const numberTrials = pgTable("number_trials", {
   // The keyed hash of the dashboard's device cookie and the browser's time zone at the claim (migration 0229).
   deviceHash: text("device_hash"),
   browserTimezone: text("browser_timezone"),
+  // HMAC-SHA-256 keys of the claimer's email and verified phone under NUMBER_TRIAL_MARK_SECRET, which the trigger copies to the trial's mark, and the secret's version (migration 0239). Null without the secret.
+  userKey: text("user_key"),
+  phoneKey: text("phone_key"),
+  keyVersion: smallint("key_version"),
   status: varchar("status", { length: 16 }).default("reserved").notNull(),
   startedAt: timestamp("started_at", { withTimezone: true }),
   endsAt: timestamp("ends_at", { withTimezone: true }),
@@ -796,11 +800,17 @@ export const numberTrialMarks = pgTable("number_trial_marks", {
   phoneHash: text("phone_hash"),
   ipHash: text("ip_hash"),
   deviceHash: text("device_hash"),
+  // The keyed marks of the email and phone, and the secret's version (migration 0239).
+  userKey: text("user_key"),
+  phoneKey: text("phone_key"),
+  keyVersion: smallint("key_version"),
   failed: boolean("failed").default(false).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 }, (table) => [
   index("number_trial_marks_user_idx").on(table.userHash),
   index("number_trial_marks_phone_idx").on(table.phoneHash),
+  index("number_trial_marks_user_key_idx").on(table.userKey),
+  index("number_trial_marks_phone_key_idx").on(table.phoneKey),
   index("number_trial_marks_ip_created_idx").on(table.ipHash, table.createdAt),
   index("number_trial_marks_device_created_idx").on(table.deviceHash, table.createdAt),
   index("number_trial_marks_created_idx").on(table.createdAt),
@@ -1496,6 +1506,8 @@ export const websiteIngestionJobs = pgTable(
     errorCount: integer("error_count").default(0).notNull(),
     /** The cap the crawl ran with, so a sample stays distinguishable from a full read. */
     pageLimit: integer("page_limit"),
+    /** The pages a running read expects to fetch, as the crawling provider counts them (migration 0240). */
+    expectedCount: integer("expected_count"),
     // Pages someone deleted from the website: its reads skip them (migration 0226).
     excludedPageUrls: text("excluded_page_urls").array().default(sql`'{}'::text[]`).notNull(),
     lastError: text("last_error"),

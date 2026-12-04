@@ -35,6 +35,7 @@ export function fullStackEnvironment(baseURL: string, carrierRedirect: string): 
     POLAR_EXTRA_NUMBERS_PRODUCT_ID: POLAR_EXTRA_NUMBERS_PRODUCT_ID,
     OPENAI_PROJECT_ID: "proj_full_stack_e2e",
     NUMBER_CLAIM_TOKEN_SECRET: "full-stack-e2e-number-claim-secret-0123456789",
+    NUMBER_TRIAL_MARK_SECRET: "full-stack-e2e-number-trial-mark-secret-0123456789",
     TWILIO_ACCOUNT_SID: `AC${"e2e0".repeat(8)}`,
     TWILIO_AUTH_TOKEN,
     TWILIO_SIP_TRUNK_SID: TWILIO_TRUNK_SID,

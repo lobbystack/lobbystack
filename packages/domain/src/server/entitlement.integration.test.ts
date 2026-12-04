@@ -188,7 +188,7 @@ const inventory = { listAvailablePhoneNumbers: async () => [{ phoneE164: testNum
 
 /** "allowed", or the refusal's code. */
 async function outcome(attempt: Promise<unknown>): Promise<string> {
-  return await attempt.then(() => "allowed", (error: { code?: string }) => error.code ?? String(error));
+  return await attempt.then(() => "allowed", (error: { reason?: string; code?: string }) => error.reason ?? error.code ?? String(error));
 }
 
 describe.skipIf(!testUrl)("number rules per direct plan against dedicated PostgreSQL roles", () => {

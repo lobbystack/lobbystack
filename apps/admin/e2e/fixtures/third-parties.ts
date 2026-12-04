@@ -66,6 +66,8 @@ export type ThirdParties = {
     starts: Array<{ url: string; status: number }>;
     /** The pages the next crawls return. Unset, a crawl returns one page at the site's address. */
     pages?: Array<{ url: string; title: string; markdown: string }>;
+    /** While set, crawls report these page counts and keep running. Unset, they finish. */
+    running?: { completed: number; total: number } | undefined;
   };
   close(): Promise<void>;
 };
@@ -273,7 +275,8 @@ export async function startThirdParties(): Promise<ThirdParties> {
     }
     const site = crawls.get(/^\/firecrawl\/v1\/crawl\/([^/]+)$/.exec(url.pathname)?.[1] ?? "");
     const pages = firecrawl.pages ?? [{ url: site ?? "", title: "Harbour Plumbing", markdown: "Harbour Plumbing fixes leaks and installs water heaters. We are open Monday to Friday, 8 to 6." }];
-    if (site && request.method === "GET") return send(response, 200, { status: "completed", data: pages.map((page) => ({ metadata: { sourceURL: page.url, title: page.title, language: "en" }, markdown: page.markdown })) });
+    if (site && request.method === "GET" && firecrawl.running) return send(response, 200, { status: "scraping", ...firecrawl.running, data: [] });
+    if (site && request.method === "GET") return send(response, 200, { status: "completed", completed: pages.length, total: pages.length, data: pages.map((page) => ({ metadata: { sourceURL: page.url, title: page.title, language: "en" }, markdown: page.markdown })) });
     send(response, 404, { success: false, error: `The fake has no ${request.method} ${url.pathname}.` });
   }
 

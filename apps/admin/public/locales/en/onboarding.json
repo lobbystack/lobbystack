@@ -69,6 +69,7 @@
   },
   "reading": {
     "title": "Reading your website",
+    "starting": "Reading {{host}}…",
     "status_one": "Reading {{host}}: {{count}} page so far",
     "status_other": "Reading {{host}}: {{count}} pages so far",
     "previous": "Previous",
@@ -105,20 +106,17 @@
     "tryAgain": "Try again"
   },
   "verifyPhone": {
-    "title": "Verify your mobile number",
+    "title": "Verify you're real",
     "fields": {
       "mobileNumber": "Mobile number",
       "country": "Country"
     },
-    "hint": "Use a mobile that gets texts. Internet phone numbers won't work.",
     "sendCode": "Text me a code",
     "sending": "Sending…",
     "sendFailed": "We couldn't send the code. Try again.",
     "errors": {
-      "voip": "Use your mobile number. Internet phone numbers can't be verified.",
-      "notMobile": "Use a mobile number that gets texts.",
-      "countryMismatch": "This number isn't from the country you picked.",
       "invalidNumber": "Enter a valid mobile number.",
+      "notAccepted": "This number can't be verified. Try another one.",
       "rateLimited": "Too many codes. Wait a moment and try again."
     },
     "code": {
@@ -134,26 +132,16 @@
     },
     "unavailable": {
       "failed": "Something went wrong. Try again.",
-      "partnerTitle": "We can't verify phones in this country yet ({{country}}).",
-      "partnerBody": "You can finish setup without a verified phone.",
+      "partnerTitle": "Phone numbers aren't available.",
       "partnerContinue": "Continue"
     },
     "continue": "Continue"
   },
   "number": {
     "planRequired": "To get a number, choose a plan.",
+    "countryUnavailable": "Phone numbers aren't available.",
     "refusals": {
-      "paidPlan": "Getting a number here needs a paid plan.",
-      "trialUsed": "This workspace or your phone already used its free trial.",
-      "network": "A free trial already started from this network in the last 30 days.",
-      "device": "A free trial already started on this device in the last 30 days.",
-      "unavailable": "A free trial number isn't available for this workspace.",
-      "verification": "A free number needs a verified phone.",
-      "emailVerification": "Verify your email address before you choose a trial number.",
-      "countryMismatch": "A free trial number has to be in the country you're in.",
-      "countryRestricted": "Phone numbers aren't available in your country.",
-      "countryUnknown": "Set your device to your local time zone to get a phone number.",
-      "countryChanged": "Set your device to the time zone you first used {{appName}} in to get a phone number."
+      "emailVerification": "Verify your email address before you choose a trial number."
     },
     "title": "Pick your agent's phone number",
     "countryLabel": "Country",
@@ -184,8 +172,7 @@
     "selectedTitle": "Your agent's phone number",
     "numbersUnavailable": "Phone numbers aren't set up on this dashboard yet. Ask whoever runs it to connect a phone provider.",
     "country": {
-      "title": "We don't offer numbers in this country yet ({{country}}).",
-      "body": "You can still use your agent in the browser, and we can email you when numbers arrive there.",
+      "title": "Phone numbers aren't available.",
       "notify": "Email me when they're available",
       "joined": "Done. We'll email you.",
       "continue": "Continue without a number",

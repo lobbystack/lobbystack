@@ -781,7 +781,7 @@ describe.skipIf(!client)("a partner's trial number", () => {
       const forbidden = { status: 403, code: "forbidden" };
 
       // The member verifies only for the trial, so only from a trial country. The owner's phone step still takes Australia.
-      expect(await refusal(start(member, "AU"))).toMatchObject({ status: 422, code: "phone_country_unsupported" });
+      expect(await refusal(start(member, "AU"))).toMatchObject({ status: 422, reason: "phone_country_unsupported" });
       await expect(start({ userId: harbor.owner.userId, businessId: harbor.businessId }, "AU")).resolves.toMatchObject({ attemptId: expect.any(String) });
       await expect(start(member, "CA")).resolves.toMatchObject({ attemptId: expect.any(String) });
 
@@ -811,7 +811,7 @@ describe.skipIf(!client)("a partner's trial number", () => {
       // The host's own trial would refuse a Canadian mobile from the US; the partner's trial follows the mobile alone.
       const search = await searchBusinessNumberInventory(acme.context, { userId: harbor.owner.userId, businessId: harbor.businessId, browserTimezone: "America/Toronto", claimTokenSecret, ipCountry: "US" }, inventory());
       expect(search).toMatchObject({ trial: true, market: { countryCode: "CA" } });
-      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: harbor.owner.userId, businessId: harbor.businessId, browserTimezone: "America/Toronto", claimTokenSecret, ipCountry: "IR" }, inventory()))).toMatchObject({ status: 403, code: "number_country_restricted" });
+      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: harbor.owner.userId, businessId: harbor.businessId, browserTimezone: "America/Toronto", claimTokenSecret, ipCountry: "IR" }, inventory()))).toMatchObject({ status: 403, reason: "number_country_restricted" });
       // The claim's country recheck is the host's trial's, so a partner's trial claims from a country without trial numbers too.
       const claimId = await asAppSession(tx, async () => await reserveOnboardingNumberClaim(acme.context, { userId: harbor.owner.userId, businessId: harbor.businessId, claimToken: search.numbers[0]!.claimToken, browserTimezone: "America/Toronto", claimTokenSecret, idempotencyKey: randomUUID(), ipCountry: "BD" }));
       expect(claimId).toBeTruthy();

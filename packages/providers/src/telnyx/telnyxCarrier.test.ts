@@ -115,7 +115,8 @@ describe("Telnyx numbers", () => {
     const fetch = vi.fn(async () => new Response("<html>Bad Gateway</html>", { status: 502 }));
     const html = new TelnyxClient({ apiKey: "KEY", fetch: fetch as typeof globalThis.fetch });
     await expect(createTelnyxCarrier(env, { client: html })!.inventory!.releasePhoneNumber({ providerPhoneId: "pn_1" })).rejects.toMatchObject({ name: "TelnyxApiError", status: 502 });
-    const notFound = new TelnyxClient({ apiKey: "KEY", fetch: (async () => new Response("Not Found", { status: 404 })) as typeof globalThis.fetch });
+    // Only the TeXML application answers, which confirms the account.
+    const notFound = new TelnyxClient({ apiKey: "KEY", fetch: (async (input: URL | RequestInfo) => String(input).includes("/texml_applications/texml_1") ? new Response(JSON.stringify({ data: { id: "texml_1" } })) : new Response("Not Found", { status: 404 })) as typeof globalThis.fetch });
     await expect(createTelnyxCarrier(env, { client: notFound })!.inventory!.releasePhoneNumber({ providerPhoneId: "pn_gone" })).rejects.toMatchObject({ name: "CarrierNumberMissingError", cause: expect.objectContaining({ status: 404 }) });
   });
 
@@ -146,12 +147,45 @@ describe("Telnyx numbers", () => {
   });
 
   it("reports a number Telnyx no longer has as missing, whether released or routed", async () => {
-    const { client } = fakeTelnyx({});
+    const { client } = fakeTelnyx({ "GET /texml_applications/texml_1": () => ({ data: { id: "texml_1" } }) });
     const carrier = createTelnyxCarrier(env, { client })!;
     const missing = { name: "CarrierNumberMissingError", carrier: "telnyx", providerPhoneId: "pn_gone" };
     await expect(carrier.inventory!.releasePhoneNumber({ providerPhoneId: "pn_gone" })).rejects.toMatchObject(missing);
     await expect(carrier.routing!.routeNumber({ providerPhoneId: "pn_gone", mode: "receptionist", carrierConnectionId: "nc_1" })).rejects.toMatchObject(missing);
     await expect(carrier.routing!.routeNumber({ providerPhoneId: "pn_gone", mode: "fallback" })).rejects.toMatchObject(missing);
+  });
+
+  it("calls a number missing only once the account answers for the TeXML application", async () => {
+    const { client, calls } = fakeTelnyx({ "GET /texml_applications/texml_1": () => ({ data: { id: "texml_1" } }) });
+    const carrier = createTelnyxCarrier(env, { client })!;
+    await expect(carrier.inventory!.releasePhoneNumber({ providerPhoneId: "pn_gone" })).rejects.toMatchObject({ name: "CarrierNumberMissingError" });
+    await expect(carrier.routing!.routeNumber({ providerPhoneId: "pn_other", mode: "fallback" })).rejects.toMatchObject({ name: "CarrierNumberMissingError", providerPhoneId: "pn_other" });
+    // The confirmation holds for a while, so the second number doesn't check again.
+    expect(calls.filter((call) => call.url.pathname === "/v2/texml_applications/texml_1")).toHaveLength(1);
+  });
+
+  it.each([
+    ["answers 404, as for another account's key", () => new Response(JSON.stringify({ errors: [{ code: "10005", title: "Resource not found" }] }), { status: 404 })],
+    ["answers 401", () => new Response(JSON.stringify({ errors: [{ code: "10009", title: "Authentication failed" }] }), { status: 401 })],
+    ["can't be reached", () => { throw new TypeError("fetch failed"); }],
+  ])("doesn't call a number missing when the TeXML application %s", async (_label, answer) => {
+    const { client } = fakeTelnyx({ "GET /texml_applications/texml_1": answer });
+    const carrier = createTelnyxCarrier(env, { client })!;
+    const unconfirmed = { name: "CarrierAccountUnconfirmedError", carrier: "telnyx", providerPhoneId: "pn_gone", message: expect.stringContaining("TELNYX_TEXML_APPLICATION_ID") };
+    await expect(carrier.inventory!.releasePhoneNumber({ providerPhoneId: "pn_gone" })).rejects.toMatchObject(unconfirmed);
+    await expect(carrier.routing!.routeNumber({ providerPhoneId: "pn_gone", mode: "fallback" })).rejects.toMatchObject(unconfirmed);
+  });
+
+  it("confirms the account through the outbound voice or messaging profile without a TeXML application", async () => {
+    const { client, calls } = fakeTelnyx({ "GET /outbound_voice_profiles/ovp_1": () => ({ data: { id: "ovp_1" } }) });
+    const withProfile = createTelnyxCarrier({ ...env, TELNYX_TEXML_APPLICATION_ID: "", TELNYX_OUTBOUND_VOICE_PROFILE_ID: "ovp_1" }, { client })!;
+    await expect(withProfile.inventory!.releasePhoneNumber({ providerPhoneId: "pn_gone" })).rejects.toMatchObject({ name: "CarrierNumberMissingError" });
+    expect(calls.at(-1)!.url.pathname).toBe("/v2/outbound_voice_profiles/ovp_1");
+    // The messaging profile in env isn't on this fake account.
+    const withMessaging = createTelnyxCarrier({ ...env, TELNYX_TEXML_APPLICATION_ID: "" }, { client })!;
+    await expect(withMessaging.inventory!.releasePhoneNumber({ providerPhoneId: "pn_gone" })).rejects.toMatchObject({ name: "CarrierAccountUnconfirmedError", message: expect.stringContaining("TELNYX_MESSAGING_PROFILE_ID") });
+    const withNothing = createTelnyxCarrier({ ...env, TELNYX_TEXML_APPLICATION_ID: "", TELNYX_MESSAGING_PROFILE_ID: "" }, { client })!;
+    await expect(withNothing.inventory!.releasePhoneNumber({ providerPhoneId: "pn_gone" })).rejects.toMatchObject({ name: "CarrierAccountUnconfirmedError" });
   });
 
   it("doesn't call a number missing when only its connection is", async () => {

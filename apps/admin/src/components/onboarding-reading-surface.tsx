@@ -8,7 +8,7 @@ import { resolveOnboardingRoute, stageAfterWebsite } from "@lobbystack/shared";
 import { ReadingStatusSkeleton } from "@/components/loading-skeletons";
 import { ImportWaitSlides, useImportWait } from "@/components/onboarding-import-wait";
 import { Button } from "@/components/ui/button";
-import { currentWebsiteImport, isWebsiteImportRunning, isWebsiteImportStalled, websiteImportHost, websiteImportPercent, type WebsiteImportSummary } from "@/components/website-import-progress";
+import { currentWebsiteImport, isWebsiteImportRunning, isWebsiteImportStalled, isWebsiteImportStarting, websiteImportHost, websiteImportPercent, type WebsiteImportSummary } from "@/components/website-import-progress";
 import { useActiveBusiness } from "@/hooks/use-active-business";
 import { requestJson } from "@/lib/request-json";
 import { useStepNavigation } from "@/lib/use-step-navigation";
@@ -60,14 +60,15 @@ export function OnboardingReadingSurface({ documentId }: { documentId?: string |
   // Without a submitted document, the import shown is the current one, which belongs to a document too.
   const importDocumentId = documentId ?? documents.data?.documents.find((document) => document.websiteImport && document.websiteImport === websiteImport)?.id;
   const status = documentId && documents.isPending
-    ? <ReadingStatusSkeleton label={t("reading.status", { host: websiteImportHost(business?.websiteUrl ?? ""), count: 0 })} />
+    ? <ReadingStatusSkeleton label={t("reading.starting", { host: websiteImportHost(business?.websiteUrl ?? "") })} />
     : websiteImport && (!documentId || submitted?.websiteImport) ? <ReadingStatus documentId={importDocumentId} job={websiteImport} onRetried={() => void documents.refetch()} /> : null;
   return <ImportWaitSlides status={status} />;
 }
 
 /**
  * The site being read and how many pages are in, as a line and a bar under
- * the slide. A read that stalled says so and offers to start it again, at the
+ * the slide. The bar fills as pages come in, out of the pages the read
+ * expects. A read that stalled says so and offers to start it again, at the
  * same sample size.
  */
 function ReadingStatus({ documentId, job, onRetried }: { documentId?: string | undefined; job: WebsiteImportSummary; onRetried: () => void }) {
@@ -87,7 +88,7 @@ function ReadingStatus({ documentId, job, onRetried }: { documentId?: string | u
   }
   return (
     <div aria-live="polite" className="flex flex-col gap-3">
-      <p className="truncate text-center type-body text-muted-foreground">{t("reading.status", { host: websiteImportHost(job.websiteUrl), count: job.importedCount })}</p>
+      <p className="truncate text-center type-body text-muted-foreground">{isWebsiteImportStarting(job) ? t("reading.starting", { host: websiteImportHost(job.websiteUrl) }) : t("reading.status", { host: websiteImportHost(job.websiteUrl), count: job.importedCount })}</p>
       <div aria-hidden="true" className="h-1 w-full overflow-hidden rounded-full bg-muted">
         <div className="h-full rounded-full bg-foreground transition-[width] duration-500" style={{ width: `${websiteImportPercent(job)}%` }} />
       </div>
