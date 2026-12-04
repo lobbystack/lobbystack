@@ -30,12 +30,7 @@
     },
     "create": {
       "title": "Add a widget",
-      "description": "Each widget has its own look and its own list of websites.",
       "action": "Create widget"
-    },
-    "restricted": {
-      "title": "You can't add new widgets yet",
-      "description": "Website chat is in limited release. Your existing widgets keep working, and you can still edit or pause them."
     },
     "fields": {
       "label": "Name",

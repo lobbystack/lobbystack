@@ -10,7 +10,7 @@ vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams()
 vi.mock("@/components/business-capabilities-provider", () => ({ useBusinessCan: () => (capability: string) => fixture.capabilities.includes(capability) }));
 vi.mock("@/components/product-analytics", () => ({ useTelemetry: () => ({ track: vi.fn() }) }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
-vi.mock("@/components/agents/channels-section", () => ({ ChannelsSection: ({ agentId, widgetsEnabled }: { agentId: string; widgetsEnabled: boolean }) => <p>channels for {agentId}{widgetsEnabled ? " with widgets" : ""}</p> }));
+vi.mock("@/components/agents/channels-section", () => ({ ChannelsSection: ({ agentId }: { agentId: string }) => <p>channels for {agentId}</p> }));
 
 import { AgentChannelsPage, AgentSettingsPage } from "./agent-pages";
 
@@ -22,11 +22,8 @@ function renderWith(node: React.ReactNode) {
   render(<QueryClientProvider client={client}>{node}</QueryClientProvider>);
 }
 
-it("shows the agent's channels, with widgets when the server makes them", () => {
-  renderWith(<AgentChannelsPage agentId="agent-2" widgetsEnabled />);
-  expect(screen.getByText("channels for agent-2 with widgets")).toBeTruthy();
-  cleanup();
-  renderWith(<AgentChannelsPage agentId="agent-2" widgetsEnabled={false} />);
+it("shows the agent's channels", () => {
+  renderWith(<AgentChannelsPage agentId="agent-2" />);
   expect(screen.getByText("channels for agent-2")).toBeTruthy();
 });
 

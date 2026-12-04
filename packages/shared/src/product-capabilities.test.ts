@@ -5,14 +5,13 @@ import {
   cloudPlanFactSheets,
   getCloudPlanFactSheet,
   isProductCapabilityRestricted,
-  isWidgetKeyIssuanceEnabled,
   productCapabilityIds,
   productCapabilities,
 } from "./product-capabilities";
 
 describe("product capability metadata", () => {
-  it("marks website chat and AI SMS restricted and telephone voice available", () => {
-    expect(isProductCapabilityRestricted("website_chat")).toBe(true);
+  it("marks AI SMS restricted, and website chat and telephone voice available", () => {
+    expect(isProductCapabilityRestricted("website_chat")).toBe(false);
     expect(isProductCapabilityRestricted("ai_sms")).toBe(true);
     expect(isProductCapabilityRestricted("alert_sms")).toBe(false);
     expect(isProductCapabilityRestricted("telephone_voice")).toBe(false);
@@ -59,17 +58,5 @@ describe("cloud plan fact sheets", () => {
     expect(Object.keys(cloudPlanFactSheets).sort()).toEqual(
       ["enterprise", "free_cloud", "pro", "starter"],
     );
-  });
-});
-
-describe("widget key issuance gate", () => {
-  it("is disabled by default while website chat is restricted", () => {
-    expect(isWidgetKeyIssuanceEnabled()).toBe(false);
-    expect(isWidgetKeyIssuanceEnabled({})).toBe(false);
-    expect(isWidgetKeyIssuanceEnabled({ WIDGET_KEY_ISSUANCE_ENABLED: "false" })).toBe(false);
-  });
-
-  it("opens only with an explicit operator opt-in", () => {
-    expect(isWidgetKeyIssuanceEnabled({ WIDGET_KEY_ISSUANCE_ENABLED: "true" })).toBe(true);
   });
 });

@@ -14,7 +14,7 @@ import { LiveWidgetSettingsSurface } from "./live-widget-settings-surface";
 const clients: QueryClient[] = [];
 const savedKey = { id: "widget", key: "wk_live_saved", label: "Website", status: "active", allowedOrigins: ["https://a.com"], config: {}, lastUsedAt: null, createdAt: "2026-09-23T12:00:00.000Z" };
 
-function setup(issuanceEnabled: boolean, keys: Array<Record<string, unknown>> = [], agentId?: string, startAdding = false) {
+function setup(keys: Array<Record<string, unknown>> = [], agentId?: string, startAdding = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
   clients.push(client);
   client.setQueryData(["businesses"], { businesses: [{ businessId: "business", name: "Acme", active: true }] });
@@ -23,7 +23,7 @@ function setup(issuanceEnabled: boolean, keys: Array<Record<string, unknown>> = 
     if (url.includes("/api/billing")) return Response.json({ error: "You can't do that in this business." }, { status: 403 });
     if (url.includes("/api/widget-keys") && init?.method === "POST") return Response.json({ ok: true, key: { id: "created", key: "wk_live_created" } });
     if (url.includes("/api/widget-keys") && init?.method === "PATCH") return Response.json({ ok: true });
-    if (url.includes("/api/widget-keys")) return Response.json({ keys, issuanceEnabled });
+    if (url.includes("/api/widget-keys")) return Response.json({ keys });
     return Response.json({ businesses: [{ businessId: "business", name: "Acme", active: true }] });
   });
   vi.stubGlobal("fetch", fetchMock);
@@ -43,32 +43,24 @@ afterEach(() => {
   vi.mocked(toast.success).mockClear();
 });
 
-describe("website widget issuance restriction", () => {
-  it("shows the restricted notice and offers no new key when issuance is disabled", async () => {
-    setup(false);
-    expect(await screen.findByText("widget.restricted.title")).toBeTruthy();
-    expect(screen.getByText("widget.keys.empty")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "widget:manage.newKey" })).toBeNull();
-  });
-
-  it("offers a new key from the empty list once an operator enables issuance", async () => {
-    setup(true);
+describe("the website widgets list", () => {
+  it("offers a new widget from the empty list with no explanation", async () => {
+    setup();
     expect(await screen.findByRole("button", { name: "widget:manage.newKey" })).toBeTruthy();
-    expect(screen.getByText("widget:manage.emptyDescription")).toBeTruthy();
-    expect(screen.queryByText("widget.restricted.title")).toBeNull();
+    expect(screen.getByText("widget.keys.empty")).toBeTruthy();
+    expect(screen.queryByText("widget.create.description")).toBeNull();
   });
 
   it("offers a new key at a business without billing, such as a partner's at full access, from the key list alone", async () => {
-    const { fetchMock } = setup(true, [savedKey]);
+    const { fetchMock } = setup([savedKey]);
     expect(await screen.findByRole("button", { name: "widget:manage.newKey" })).toBeTruthy();
-    expect(screen.queryByText("widget.restricted.title")).toBeNull();
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/billing"))).toBe(false);
   });
 });
 
 describe("creating a widget key", () => {
   it("creates the key from the dialog, shows its snippet, and starts the next one over", async () => {
-    const { user, sent } = setup(true);
+    const { user, sent } = setup();
     await user.click(await screen.findByRole("button", { name: "widget:manage.newKey" }));
     const dialog = screen.getByRole("dialog");
     await user.type(within(dialog).getByLabelText("widget.fields.origins"), "https://shop.example");
@@ -90,7 +82,7 @@ describe("creating a widget key", () => {
   });
 
   it("asks for the lead form's options only once the form is on", async () => {
-    const { user, sent } = setup(true);
+    const { user, sent } = setup();
     await user.click(await screen.findByRole("button", { name: "widget:manage.newKey" }));
     expect(screen.queryByLabelText("widget.fields.requireEmail")).toBeNull();
     await user.click(screen.getByRole("switch", { name: "widget.fields.leadEnabled" }));
@@ -103,7 +95,7 @@ describe("creating a widget key", () => {
 
 describe("one agent's widgets", () => {
   it("lists only the agent's keys, and a new key answers as that agent", async () => {
-    const { user, sent } = setup(true, [{ ...savedKey, agentId: "agent-2" }, { ...savedKey, id: "other", label: "Other site", agentId: "agent-1" }], "agent-2");
+    const { user, sent } = setup([{ ...savedKey, agentId: "agent-2" }, { ...savedKey, id: "other", label: "Other site", agentId: "agent-1" }], "agent-2");
     expect(await screen.findByText("Website")).toBeTruthy();
     expect(screen.queryByText("Other site")).toBeNull();
     await user.click(screen.getByRole("button", { name: "widget:manage.newKey" }));
@@ -112,23 +104,19 @@ describe("one agent's widgets", () => {
     await waitFor(() => expect(sent("POST")?.agentId).toBe("agent-2"));
   });
 
-  it("opens the new widget form when the agent's Channels page asks, once it can make one", async () => {
+  it("opens the new widget form when the agent's Channels page asks", async () => {
     window.history.replaceState(null, "", "/agents/agent-2/channels/widget?add=1");
-    setup(true, [], "agent-2", true);
+    setup([], "agent-2", true);
     expect(await screen.findByLabelText("widget.fields.origins")).toBeTruthy();
     // It opens once, so a reload shows the list.
     await waitFor(() => expect(window.location.search).toBe(""));
     expect(window.location.pathname).toBe("/agents/agent-2/channels/widget");
-    cleanup();
-    setup(false, [], "agent-2", true);
-    await screen.findByText("widget.restricted.title");
-    expect(screen.queryByLabelText("widget.fields.origins")).toBeNull();
   });
 });
 
 describe("a saved widget key", () => {
   it("saves an edit, closes the dialog, and says when its look reaches the website", async () => {
-    const { user, sent } = setup(true, [savedKey]);
+    const { user, sent } = setup([savedKey]);
     await user.click(await screen.findByRole("button", { name: "widget:manage.edit" }));
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByText("widget.keys.appearanceHint")).toBeTruthy();
@@ -140,7 +128,7 @@ describe("a saved widget key", () => {
   });
 
   it("copies a saved key's snippet from its card, and shows it while editing", async () => {
-    const { user } = setup(true, [savedKey]);
+    const { user } = setup([savedKey]);
     // user-event puts its own clipboard on navigator.
     const writeText = vi.spyOn(navigator.clipboard, "writeText");
     const snippet = `<script src="${window.location.origin}/embed.js?key=wk_live_saved" data-widget-key="wk_live_saved" defer></script>`;
@@ -152,7 +140,7 @@ describe("a saved widget key", () => {
   });
 
   it("explains why an older key has no snippet, and offers nothing on a revoked key", async () => {
-    const { user } = setup(true, [
+    const { user } = setup([
       { ...savedKey, id: "older", key: null, label: "Older" },
       { ...savedKey, id: "revoked", key: null, label: "Gone", status: "revoked", allowedOrigins: ["https://b.com"] },
     ]);
@@ -164,20 +152,20 @@ describe("a saved widget key", () => {
   });
 
   it("lists revoked keys after the others", async () => {
-    setup(true, [{ ...savedKey, id: "revoked", label: "Gone", status: "revoked" }, { ...savedKey, id: "live", label: "Live" }]);
+    setup([{ ...savedKey, id: "revoked", label: "Gone", status: "revoked" }, { ...savedKey, id: "live", label: "Live" }]);
     expect(await screen.findByText("Gone")).toBeTruthy();
     expect(screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)).toEqual(["Live", "Gone"]);
   });
 
   it("formats the last-used date with the active dashboard locale", async () => {
     const lastUsedAt = "2026-09-23T12:00:00.000Z";
-    setup(true, [{ ...savedKey, lastUsedAt }]);
+    setup([{ ...savedKey, lastUsedAt }]);
     const expected = new Intl.DateTimeFormat("fr", { dateStyle: "medium" }).format(new Date(lastUsedAt));
     expect(await screen.findByText(`widget.keys.lastUsed:${expected}`)).toBeTruthy();
   });
 
   it("turns live chat with the team on for a saved key", async () => {
-    const { user, sent } = setup(true, [{ ...savedKey, config: { liveChat: { enabled: false } } }]);
+    const { user, sent } = setup([{ ...savedKey, config: { liveChat: { enabled: false } } }]);
     await user.click(await screen.findByRole("button", { name: "widget:manage.edit" }));
     const toggle = screen.getByRole("switch", { name: /^widget\.fields\.liveChat/ });
     expect(toggle.getAttribute("aria-checked")).toBe("false");
@@ -187,7 +175,7 @@ describe("a saved widget key", () => {
   });
 
   it("keeps every saved origin separate when the operator adds another and saves", async () => {
-    const { user, sent } = setup(true, [{ ...savedKey, allowedOrigins: ["https://a.com", "https://b.com"] }]);
+    const { user, sent } = setup([{ ...savedKey, allowedOrigins: ["https://a.com", "https://b.com"] }]);
     await user.click(await screen.findByRole("button", { name: "widget:manage.edit" }));
     await user.type(screen.getByLabelText("widget.fields.origins"), ", https://c.com");
     await user.click(screen.getByRole("button", { name: "widget.keys.save" }));
@@ -195,7 +183,7 @@ describe("a saved widget key", () => {
   });
 
   it("pauses a key from its menu and revokes it only after the operator confirms", async () => {
-    const { user, sent } = setup(true, [savedKey]);
+    const { user, sent } = setup([savedKey]);
     await user.click(await screen.findByRole("button", { name: "widget:manage.moreActions:Website" }));
     await user.click(await screen.findByRole("menuitem", { name: "widget.keys.pause" }));
     await waitFor(() => expect(sent("PATCH")).toEqual({ status: "disabled" }));

@@ -15,7 +15,6 @@ import { ConfirmActionDialog } from "./confirm-action-dialog";
 import { LiveNotificationSettingsSurface } from "./live-notification-settings-surface";
 import { PageSurface } from "./page-surface";
 import { SectionBlock } from "./section-block";
-import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { Button } from "./ui/button";
 import { Checkbox } from "./ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "./ui/dialog";
@@ -45,7 +44,7 @@ type WidgetPosition = "bottom-right" | "bottom-left";
 type WidgetKeyConfig = { color?: string; position?: WidgetPosition; title?: string; subtitle?: string; greeting?: string; localeOverride?: InterfaceLocale; leadForm?: { enabled?: boolean; requirePhone?: boolean; requireEmail?: boolean; showBeforeChat?: boolean }; liveChat?: { enabled: boolean } };
 // `key` is null for revoked keys and for keys created before keys were kept.
 type WidgetKeyRecord = { id: string; agentId?: string | null; key: string | null; label: string | null; status: "active" | "disabled" | "revoked"; allowedOrigins: string[]; config: WidgetKeyConfig; lastUsedAt: string | null; createdAt: string };
-type KeysResponse = { keys: WidgetKeyRecord[]; issuanceEnabled?: boolean };
+type KeysResponse = { keys: WidgetKeyRecord[] };
 type CreatedKey = { id: string; key: string } | null;
 /** What the form edits. Text fields stay untrimmed while the operator types. */
 type WidgetDraft = { label: string; origins: string; color: string; position: WidgetPosition; title: string; subtitle: string; greeting: string; localeOverride: "" | InterfaceLocale; leadEnabled: boolean; leadRequireEmail: boolean; leadRequirePhone: boolean; leadShowBeforeChat: boolean; liveChatEnabled: boolean };
@@ -153,13 +152,12 @@ export function LiveWidgetSettingsSurface({ agentId, startAdding = false }: { ag
   // Revoked keys go last: they only stay listed as a record.
   const rows = (keys.data?.keys ?? []).filter((row) => !agentId || row.agentId === agentId).toSorted((a, b) => Number(a.status === "revoked") - Number(b.status === "revoked"));
   const embedOrigin = typeof window !== "undefined" ? window.location.origin : "";
-  const issuanceEnabled = keys.data?.issuanceEnabled === true;
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const keyName = (row: WidgetKeyRecord) => row.label || t("widget.keys.untitled");
   const openCreate = () => { create.reset(); setCreatedKey(null); setEditing({ mode: "create" }); };
   const closeDialog = () => { setEditing(null); setCreatedKey(null); };
   const [startedAdding, setStartedAdding] = useState(false);
-  if (startAdding && !startedAdding && issuanceEnabled) {
+  if (startAdding && !startedAdding) {
     setStartedAdding(true);
     setEditing({ mode: "create" });
   }
@@ -171,18 +169,11 @@ export function LiveWidgetSettingsSurface({ agentId, startAdding = false }: { ag
     url.searchParams.delete("add");
     window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
   }, [startedAdding]);
-  const newKeyButton = issuanceEnabled ? <Button onClick={openCreate}><Plus data-icon="inline-start" />{t("widget:manage.newKey")}</Button> : null;
+  const newKeyButton = <Button onClick={openCreate}><Plus data-icon="inline-start" />{t("widget:manage.newKey")}</Button>;
 
   return (
     <PageSurface title={t("widget.title")}>
-      {!issuanceEnabled && keys.isSuccess ? (
-        <Alert>
-          <AlertTitle>{t("widget.restricted.title")}</AlertTitle>
-          <AlertDescription>{t("widget.restricted.description")}</AlertDescription>
-        </Alert>
-      ) : null}
-
-      <SectionBlock title={t("widget.keys.title")} description={t("widget.create.description")} action={rows.length ? newKeyButton : null}>
+      <SectionBlock title={t("widget.keys.title")} action={rows.length ? newKeyButton : null}>
         {businesses.isLoading || keys.isLoading ? (
           <div className="flex flex-col gap-3" role="status" aria-label={t("widget.keys.loading")}>
             <Skeleton className="h-[88px] w-full rounded-xl" />
@@ -209,7 +200,7 @@ export function LiveWidgetSettingsSurface({ agentId, startAdding = false }: { ag
             {setStatus.isError ? <p className="type-body text-destructive">{setStatus.error.message}</p> : null}
           </div>
         ) : (
-          <EmptyState action={newKeyButton} description={issuanceEnabled ? t("widget:manage.emptyDescription") : undefined} title={t("widget.keys.empty")} />
+          <EmptyState action={newKeyButton} title={t("widget.keys.empty")} />
         )}
       </SectionBlock>
 
