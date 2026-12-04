@@ -156,6 +156,49 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/replacement-platform.yml
 
+  # The two jobs below run only on pull requests, and no job that runs on a push
+  # to main needs them. A skipped job skips every job that needs it, directly or
+  # not, so a push-path job that needed one of them would stop the release.
+  # scripts/ci-push-path-check.mjs checks that the push path stays unchanged.
+  replacement-changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.diff.outputs.run }}
+    steps:
+      # The pull request's merge commit; its first parent is the base branch.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: List changed files the replacement validation depends on
+        id: diff
+        run: |
+          paths=(
+            packages/db packages/domain packages/providers packages/shared
+            packages/contracts packages/jobs packages/telemetry
+            scripts apps/worker/src apps/admin/src/lib
+            docker/postgres/init docker-compose.yml
+            package.json pnpm-lock.yaml 'tsconfig*.json'
+            .github/workflows/ci.yml .github/workflows/replacement-platform.yml
+          )
+          matched="$(git diff --name-only --no-renames HEAD^1 HEAD -- "${paths[@]}")"
+          if [ -n "$matched" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            printf 'Runs the replacement validation for:\n%s\n' "$matched"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "No file the replacement validation depends on changed."
+          fi
+
+  replacement-pr:
+    needs: replacement-changes
+    if: github.event_name == 'pull_request' && needs.replacement-changes.outputs.run == 'true'
+    uses: ./.github/workflows/replacement-platform.yml
+    with:
+      target: replacement-validate
+
   validate:
     if: always()
     needs: [checks, zapier, database, e2e, images]
