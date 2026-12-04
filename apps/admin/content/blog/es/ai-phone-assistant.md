@@ -88,7 +88,7 @@ Sí. Usted activa con su compañía telefónica un desvío de llamadas al númer
 
 ### ¿Puedo probarlo gratis?
 
-Sí. El plan gratuito de LobbyStack incluye 30 minutos de voz y un número gratuito de Estados Unidos o de Canadá durante 14 días, sin tarjeta. Durante la prueba, las transferencias van solo al celular que usted verificó.
+Sí. El plan gratuito de LobbyStack incluye 30 minutos de voz al mes y un número gratuito de Estados Unidos o de Canadá durante 14 días, sin tarjeta. Durante la prueba, las transferencias van solo al celular que usted verificó.
 
 ## Configure el suyo esta tarde
 

@@ -22,14 +22,14 @@ Goodcall nunca mide los minutos, así que su modelo puede favorecer las llamadas
 | Área | Goodcall | LobbyStack |
 | --- | --- | --- |
 | Unidad de cobro | Personas únicas que llaman al mes, con un plan por agente | Minutos de voz, contados por segundo |
-| Opción gratuita | Agente de demostración gratis; el cobro empieza al conectar un número | Free: 30 minutos de voz, sin tarjeta, número de EE. UU. o Canadá gratis durante 14 días |
+| Opción gratuita | Agente de demostración gratis; el cobro empieza al conectar un número | Free: 30 minutos de voz al mes, sin tarjeta, número de EE. UU. o Canadá gratis durante 14 días |
 | Primer plan de pago | $79 por 100 personas únicas (unas 150 llamadas) | $30 por 150 minutos |
 | Niveles superiores | $129 por 500 personas, $299 por 2,000 | $100 por 500 minutos |
 | Uso adicional | 79¢, 26¢ o 15¢ por cada persona adicional | $0.20 o $0.18 por minuto adicional |
 | Facturación anual | No se ofrece | $24 o $80 al mes |
 | Duración de las llamadas | Minutos sin medir | Se descuenta de la cuota de minutos |
 | Spam | El spam y los números equivocados no cuentan | No cuentan el spam que cuelga la recepcionista ni las llamadas de menos de 10 segundos |
-| Transferencias | Hasta tres contactos de escalado, con reintentos | Transferencia ciega a un solo número |
+| Transferencias | Hasta tres contactos de escalado, con reintentos | Transferencia ciega a su número, o a un empleado por su nombre |
 | Historial | 30 días en Starter, 90 en Growth, sin límite en Scale | Grabaciones y transcripciones durante 90 días en planes de pago, 30 en Free |
 | Implementación | Alojado | Nube gestionada o autoalojamiento |
 
@@ -92,7 +92,7 @@ El precio de Goodcall depende de las personas únicas que llaman, así que pregu
 
 Pruebe las reglas de enrutamiento con llamadas que crucen departamentos. Pida al agente información sobre alquileres, informe de una reparación urgente y luego cambie de tema en la misma llamada. Compruebe si conserva los datos de la persona cuando transfiere la conversación y qué pasa si el primer contacto no contesta.
 
-Haga las mismas llamadas con LobbyStack y compare los registros que recibe su personal. LobbyStack pasa la llamada a un solo número de transferencia sin presentar el caso a quien contesta. Si la transferencia no se completa, la recepcionista ofrece tomar un mensaje, y su equipo puede recibir la alerta "Falló la transferencia de una llamada en vivo". Revise la transcripción, el resumen, el resultado de la transferencia y cualquier reserva o mensaje.
+Haga las mismas llamadas con LobbyStack y compare los registros que recibe su personal. LobbyStack pasa la llamada a su número de transferencia, o a un empleado que quien llama pide por su nombre, sin presentar el caso a quien contesta. Si la transferencia no se completa, la recepcionista ofrece tomar un mensaje, y su equipo puede recibir la alerta "Falló la transferencia de una llamada en vivo". Revise la transcripción, el resumen, el resultado de la transferencia y cualquier reserva o mensaje.
 
 ## Elija Goodcall si
 

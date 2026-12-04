@@ -110,9 +110,9 @@ describe.skipIf(!testUrl)("onboarding number claims against dedicated PostgreSQL
       expect(trials).toEqual([{ status: "reserved", verifiedPhone: "+14165550111", ipHash: null }]);
 
       const sameAccount = await trialWorkspace(tx, { phone: "+14165550111", userId: first.userId });
-      await expect(reserveAsApp(tx, sameAccount)).rejects.toMatchObject({ status: 409, code: "trial_already_used" });
+      await expect(reserveAsApp(tx, sameAccount)).rejects.toMatchObject({ status: 409, reason: "trial_already_used" });
       const samePhone = await trialWorkspace(tx, { phone: "+14165550111" });
-      await expect(reserveAsApp(tx, samePhone)).rejects.toMatchObject({ status: 409, code: "trial_already_used" });
+      await expect(reserveAsApp(tx, samePhone)).rejects.toMatchObject({ status: 409, reason: "trial_already_used" });
       // Another phone verified on the same network is a different person.
       const sameNetwork = await trialWorkspace(tx, { phone: "+14165550122" });
       expect(await reserveAsApp(tx, { ...sameNetwork, ipCountry: "CA" })).toMatch(/^[0-9a-f-]{36}$/);

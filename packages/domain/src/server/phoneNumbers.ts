@@ -8,7 +8,7 @@ import { isCarrierId, type CarrierId } from "@lobbystack/providers/telephony/typ
 import { requireBusinessAdmin } from "../authz";
 import type { DomainContext } from "./context";
 import { loadEntitlement } from "./entitlement";
-import { activateNumberTrialInTransaction, enqueueNumberRouting, failNumberTrialInTransaction, isNumberCountry, keepBusinessNumbersInTransaction, trialCountries, trialDeviceUsedInTransaction, trialEmailInTransaction, numberCountryLocked, trialNumberPaidForInTransaction, trialVerifiedPhone, verifiedPhone, type NumberCountry } from "./numberTrials";
+import { activateNumberTrialInTransaction, enqueueNumberRouting, failNumberTrialInTransaction, isNumberCountry, keepBusinessNumbersInTransaction, numberTrialMarkKeysInTransaction, trialCountries, trialDeviceUsedInTransaction, trialEmailInTransaction, numberCountryLocked, trialNumberPaidForInTransaction, trialVerifiedPhone, verifiedPhone, type NumberCountry } from "./numberTrials";
 import { isPastNumberStage, LEGACY_PHONE_STAGES, soldNumberKind } from "@lobbystack/shared";
 import { normalizeOnboardingStage, NUMBER_CLAIM_STAGES, numberRequired } from "./onboarding";
 import { loadPartnerNumberStanding, newPartnerNumberRefusal, numberCountsForPartnerInTransaction, partnerKeyNumberRefusal, partnerReplacementRefusal, partnerTrialOffered, recordPartnerNumberCostInTransaction, unclaimedPartnerDemoInTransaction } from "./partnerNumbers";
@@ -19,6 +19,7 @@ import { recordProductEventBestEffort, recordProductEventInTransaction } from ".
 import { getPostHogDistinctIdForBusinessSystem, getPostHogDistinctIdForUser } from "@lobbystack/telemetry";
 import { sightDashboardNumberCountry, type NumberCountrySighting } from "./numberCountrySighting";
 import { releaseRegistrationClaimInTransaction, startRegisteredNumberChargeInTransaction } from "./registeredNumberCharges";
+import { neutralRefusal, publicRefusalCode } from "./publicRefusals";
 
 export type NumberSelection = {
   countryCode: NumberCountry;
@@ -78,20 +79,12 @@ const claimRefusals: Record<string, [status: number, message: string]> = {
   number_claim_rate_limited: [429, "You've tried to claim too many numbers this hour. Try again later."],
   daily_claim_quota_reached: [429, "You've reached today's limit for new numbers. Try again tomorrow."],
   monthly_claim_quota_reached: [429, "You've reached the 30-day limit for new numbers. Try again later."],
-  // app.reserve_trial_number_claim
+  // app.reserve_trial_number_claim. Its other reasons, and the dashboard's
+  // checks of the request's country (trialEligibility.ts) and of the number's
+  // country (sightedNumberCountry), are neutral refusals (publicRefusals.ts).
   phone_verification_required: [409, "Verify your mobile number before you choose a trial number."],
   email_verification_required: [409, "Verify your email address before you choose a trial number."],
-  trial_already_used: [409, "This phone number or account has already had a free trial. Choose a plan to get a number."],
-  trial_ip_limited: [429, "A free trial already started from this network in the last 30 days. Choose a plan to get a number."],
-  trial_device_limited: [429, "A free trial already started on this device in the last 30 days. Choose a plan to get a number."],
   trial_not_needed: [409, "Your plan already includes a number. Search again to pick one."],
-  trial_not_available: [409, "A free trial number isn't available for this workspace. Choose a plan to get a number."],
-  // The dashboard's own checks of the request's trusted country (trialEligibility.ts).
-  trial_country_mismatch: [409, "A free trial number has to be in the country you're in. Choose a plan to get a number."],
-  number_country_restricted: [403, "Phone numbers aren't available in your country."],
-  // The dashboard's lock on the number's country (sightedNumberCountry).
-  number_country_unknown: [409, "Set your device to your local time zone to get a phone number."],
-  number_country_mismatch: [409, "Set your device to the time zone you first used this app in to get a phone number."],
   // The partner check on onboarding_number_claim_events (migrations 0147 and 0154), which also counts the daily and 30-day quotas above across a partner's businesses.
   partner_numbers_unavailable: [409, "Phone numbers aren't available for this business yet."],
   partner_number_limit_reached: [409, "This business's partner needs a paid tier for more phone numbers."],
@@ -105,8 +98,13 @@ const claimRefusals: Record<string, [status: number, message: string]> = {
   extra_numbers_subscription_required: [409, "Get the extra phone numbers add-on before you buy one."],
 };
 
-/** The refusal the dashboard shows for a claim check's reason. */
+/**
+ * The refusal the dashboard shows for a claim check's reason. A trial or
+ * country reason becomes its neutral refusal, which keeps the reason only for
+ * logs and telemetry.
+ */
 export function refused(reason: string): Error {
+  if (publicRefusalCode(reason)) return neutralRefusal(reason);
   const [status, text] = claimRefusals[reason]!;
   return numberClaimError(status, reason, text);
 }
@@ -202,7 +200,7 @@ export async function reportingCountryMismatch<T>(context: DomainContext, input:
 export function claimRefusal(error: unknown): Error | undefined {
   for (let current: unknown = error, depth = 0; current && typeof current === "object" && depth < 4; current = (current as { cause?: unknown }).cause, depth += 1) {
     const message = (current as { message?: unknown }).message;
-    if (typeof message === "string" && Object.hasOwn(claimRefusals, message)) return refused(message);
+    if (typeof message === "string" && (Object.hasOwn(claimRefusals, message) || publicRefusalCode(message))) return refused(message);
   }
   return undefined;
 }
@@ -418,8 +416,10 @@ export async function reserveOnboardingNumberClaim(context: DomainContext, input
     // left on the phone step goes on to the number first.
     await tx.update(businesses).set({ onboardingStage: "phone_number", updatedAt: new Date() }).where(and(eq(businesses.id, input.businessId), isNull(businesses.partnerId), inArray(businesses.onboardingStage, ["verify_phone", ...LEGACY_PHONE_STAGES])));
     // A trial's claim records the device and the browser's time zone, and refuses a device that started any trial in the last 30 days.
-    const result = offer.selection.trial
-      ? await tx.execute(sql`SELECT app.reserve_trial_number_claim(${input.businessId}::uuid, ${input.userId}::uuid, ${offer.e164}, ${selection}::jsonb, ${tokenHash}, ${input.idempotencyKey}, ${null}::text, ${input.deviceHash ?? null}::text, ${input.browserTimezone ?? null}::text) AS id`)
+    // Its keyed marks come from the claimer's users row, which the claim function reads too.
+    const keys = offer.selection.trial ? await numberTrialMarkKeysInTransaction(tx, input.userId) : null;
+    const result = keys
+      ? await tx.execute(sql`SELECT app.reserve_trial_number_claim(${input.businessId}::uuid, ${input.userId}::uuid, ${offer.e164}, ${selection}::jsonb, ${tokenHash}, ${input.idempotencyKey}, ${null}::text, ${input.deviceHash ?? null}::text, ${input.browserTimezone ?? null}::text, ${keys.version}::smallint, ${keys.userKey}::text, ${keys.phoneKey}::text) AS id`)
       : await tx.execute(sql`SELECT app.reserve_onboarding_number_claim(${input.businessId}::uuid, ${input.userId}::uuid, ${offer.e164}, ${selection}::jsonb, ${tokenHash}, ${input.idempotencyKey}) AS id`);
     const claimId = String((result.rows[0] as { id?: unknown } | undefined)?.id ?? ""); if (!claimId) throw new Error("Number claim could not be reserved.");
     await enqueueOutbox(tx, { topic: "phoneNumber.provision", businessId: input.businessId, aggregateType: "number_claim", aggregateId: claimId, dedupeKey: `phone-claim:${claimId}:provision`, payload: { claimId } });

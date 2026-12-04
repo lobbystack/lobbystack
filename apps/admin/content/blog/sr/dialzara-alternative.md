@@ -13,7 +13,7 @@ locale: "sr"
 canonicalSlug: "dialzara-alternative"
 ---
 
-**Alternativa za Dialzara** može da uključi više vremena za razgovor po sličnoj ceni. Dialzara naplaćuje $29 za 60 minuta i $99 za 220. LobbyStack naplaćuje $30 za 150 minuta i $100 za 500. Na paketu Free možete da testirate 30 minuta razgovora, uz broj iz SAD ili Kanade besplatno 14 dana.
+**Alternativa za Dialzara** može da uključi više vremena za razgovor po sličnoj ceni. Dialzara naplaćuje $29 za 60 minuta i $99 za 220. LobbyStack naplaćuje $30 za 150 minuta i $100 za 500. Na paketu Free možete da testirate 30 minuta razgovora mesečno, uz broj iz SAD ili Kanade besplatno 14 dana.
 
 LobbyStack uključuje i zakazivanje, predaju razgovora čoveku, SMS obaveštenja, transkripte, rezimee i istoriju poziva, bez razbijanja toka rada recepcije na zasebne dodatke. Tehnički timovi mogu da pregledaju izvorni kod ili da ga sami hostuju.
 
@@ -21,7 +21,7 @@ LobbyStack uključuje i zakazivanje, predaju razgovora čoveku, SMS obaveštenja
 
 | Oblast | Dialzara | LobbyStack |
 | --- | --- | --- |
-| Trajni besplatni paket | Nema; naveden probni period od 7 dana | 30 minuta razgovora, bez kartice, broj iz SAD ili Kanade besplatno 14 dana |
+| Trajni besplatni paket | Nema; naveden probni period od 7 dana | 30 minuta razgovora mesečno, bez kartice, broj iz SAD ili Kanade besplatno 14 dana |
 | Početni plaćeni paket | $29 za 60 minuta | $30 za 150 minuta |
 | Srednji paket | $99 za 220 minuta | $100 za 500 minuta |
 | Zakazivanje i preusmeravanje uz najavu | Od paketa od $99 | Podržani tokovi rada recepcije |
@@ -110,4 +110,4 @@ Izaberite LobbyStack za 150 minuta po ceni od $30 ili 500 po ceni od $100, uz na
 
 LobbyStack nudi bolju vrednost za recepciju na oba uporediva plaćena nivoa. Dialzara zaslužuje pažnju zbog hostovanog kataloga za agencije i white-label, ali kupci plaćaju više za manje vremena za razgovor i moraju da pređu na skuplje pakete za nekoliko osnovnih funkcija poziva.
 
-[Isprobajte LobbyStack sa 30 besplatnih minuta razgovora](/sr/pricing/), a zatim uporedite gotovu Dialzara konfiguraciju sa uključenim SMS-om, zakazivanjem, preusmeravanjem i pravilima van radnog vremena.
+[Isprobajte LobbyStack sa 30 besplatnih minuta razgovora mesečno](/sr/pricing/), a zatim uporedite gotovu Dialzara konfiguraciju sa uključenim SMS-om, zakazivanjem, preusmeravanjem i pravilima van radnog vremena.

@@ -91,7 +91,10 @@ export class NumberOrderPendingError extends Error {
 /**
  * The carrier has no number with this id, such as one released at the
  * carrier by hand. Thrown only by calls on the number itself, never by a
- * missing trunk, connection or other resource.
+ * missing trunk, connection or other resource. The adapters throw it only
+ * after the account answered for a resource the deployment depends on (see
+ * guardNumberMissing), so a 404 from another account's credentials never
+ * reaches callers as this error.
  */
 export class CarrierNumberMissingError extends Error {
   readonly carrier: CarrierId;

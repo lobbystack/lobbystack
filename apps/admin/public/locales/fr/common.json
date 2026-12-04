@@ -384,6 +384,7 @@
   },
   "websiteImport": {
     "runningTitle": "Lecture de {{host}}",
+    "inlineStarting": "Lecture de {{host}}…",
     "runningHint": "{{imported}} pages lues jusqu'ici, {{indexed}} prêtes à répondre.",
     "doneTitle": "Votre agent a lu {{host}}",
     "doneHint_one": "{{count}} page est prête à répondre.",

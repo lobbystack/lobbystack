@@ -25,10 +25,9 @@ export function getSafeOnboardingErrorMessage(
     return t("website.invalidUrl");
   }
 
+  // A refusal never says why, so every refused phone gets the same line.
   const phoneErrors: Record<string, string> = {
-    phone_voip_refused: "verifyPhone.errors.voip",
-    phone_not_mobile: "verifyPhone.errors.notMobile",
-    phone_country_mismatch: "verifyPhone.errors.countryMismatch",
+    phone_not_accepted: "verifyPhone.errors.notAccepted",
     phone_number_invalid: "verifyPhone.errors.invalidNumber",
     verification_rate_limited: "verifyPhone.errors.rateLimited",
     verification_cooldown: "verifyPhone.errors.rateLimited",
@@ -57,20 +56,12 @@ export function getSafeOnboardingErrorMessage(
     return t("number.claimRateLimited");
   }
 
-  if (code === "number_country_restricted") {
-    return t("number.refusals.countryRestricted");
+  if (code === "number_country_unavailable") {
+    return t("number.countryUnavailable");
   }
 
-  if (code === "trial_country_mismatch") {
-    return t("number.refusals.countryMismatch");
-  }
-
-  if (code === "number_country_unknown") {
-    return t("number.refusals.countryUnknown");
-  }
-
-  if (code === "number_country_mismatch") {
-    return t("number.refusals.countryChanged");
+  if (code === "number_trial_unavailable") {
+    return t("number.planRequired");
   }
 
   if (code === "partner_number_limit_reached") {

@@ -419,23 +419,18 @@
       "description": "Les numéros de téléphone ne sont pas encore disponibles pour cet espace de travail."
     },
     "trialPhone": {
-      "title": "Vérifiez votre numéro de mobile",
-      "description": "Pendant l'essai de 14 jours, l'agent transfère les appels uniquement vers ce mobile.",
+      "title": "Vérifions que c'est bien vous",
       "fields": {
         "mobileNumber": "Numéro de mobile",
         "country": "Pays"
       },
-      "hint": "Utilisez un mobile qui reçoit les SMS. Les numéros Internet ne fonctionnent pas.",
       "sendCode": "M'envoyer un code",
       "sending": "Envoi…",
       "errors": {
-        "voip": "Utilisez votre numéro de mobile. Les numéros Internet ne peuvent pas être vérifiés.",
-        "notMobile": "Utilisez un numéro de mobile qui reçoit les SMS.",
-        "countryMismatch": "Ce numéro ne vient pas du pays choisi.",
         "invalidNumber": "Entrez un numéro de mobile valide.",
+        "notAccepted": "Impossible de vérifier ce numéro. Essayez-en un autre.",
         "rateLimited": "Trop de codes demandés. Patientez un moment, puis réessayez.",
-        "sendFailed": "Impossible d'envoyer le code. Réessayez.",
-        "trialUsed": "Ce numéro de mobile a déjà eu un essai gratuit."
+        "sendFailed": "Impossible d'envoyer le code. Réessayez."
       },
       "code": {
         "sentTo": "Entrez le code à 6 chiffres envoyé au {{phone}}.",
@@ -492,10 +487,8 @@
       "priceChanged": "Le prix a changé. Relancez la recherche pour le voir.",
       "unavailable": "Cet espace de travail ne peut pas acheter d'autres numéros."
     },
-    "countryRestricted": "Les numéros de téléphone ne sont pas disponibles dans votre pays.",
-    "countryUnknown": "Réglez votre appareil sur votre fuseau horaire local pour obtenir un numéro de téléphone.",
-    "countryChanged": "Réglez votre appareil sur le fuseau horaire où vous avez commencé à utiliser {{appName}} pour obtenir un numéro de téléphone.",
-    "countryMismatch": "Un numéro d'essai gratuit doit être dans le pays où vous vous trouvez. Pour obtenir un numéro, choisissez un forfait.",
+    "countryUnavailable": "Les numéros de téléphone ne sont pas disponibles.",
+    "planRequired": "Pour obtenir un numéro, choisissez un forfait.",
     "registration": {
       "businessName": "Raison sociale",
       "address": {
