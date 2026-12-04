@@ -495,7 +495,73 @@
     "countryRestricted": "Los números de teléfono no están disponibles en su país.",
     "countryUnknown": "Configure su dispositivo con su zona horaria local para obtener un número de teléfono.",
     "countryChanged": "Configure su dispositivo con la zona horaria en la que empezó a usar {{appName}} para obtener un número de teléfono.",
-    "countryMismatch": "Un número de prueba gratuito tiene que ser del país donde se encuentra. Para obtener un número, elija un plan."
+    "countryMismatch": "Un número de prueba gratuito tiene que ser del país donde se encuentra. Para obtener un número, elija un plan.",
+    "registration": {
+      "businessName": "Razón social",
+      "address": {
+        "title": "Dirección de la empresa",
+        "street": "Dirección",
+        "postalCode": "Código postal",
+        "city": "Ciudad"
+      },
+      "documentType": "Tipo de documento",
+      "file": "Archivo",
+      "price": "{{price}} al mes",
+      "submit": "Enviar documentos",
+      "submitting": "Enviando…",
+      "check": "Revise este campo",
+      "submitFailed": "No se pudieron enviar sus documentos. Inténtelo de nuevo.",
+      "loadFailed": "No se pudo cargar el formulario. Recargue la página.",
+      "unavailable": "Los números de teléfono no están disponibles para este espacio en este país.",
+      "statusTitle": "Número en {{country}}",
+      "status": {
+        "in_review": "En revisión",
+        "approved": "Aprobado",
+        "rejected": "No aprobado",
+        "failed": "No aprobado"
+      },
+      "resubmit": "Enviar de nuevo",
+      "continue": "Continuar",
+      "fields": {
+        "business_registration_number": "Número de registro",
+        "business_website": "Sitio web",
+        "first_name": "Nombre del representante",
+        "last_name": "Apellidos del representante",
+        "email": "Correo del representante",
+        "comments": "Comentarios",
+        "birth_date": "Fecha de nacimiento del representante",
+        "birth_place": "Lugar de nacimiento del representante",
+        "nationality": "Nacionalidad del representante",
+        "vat": "Número de IVA",
+        "tax_id_number": "Número de identificación fiscal",
+        "document_number": "Número del documento de identidad",
+        "issuing_authority": "Expedido por",
+        "issue_date": "Fecha de expedición"
+      },
+      "documents": {
+        "business_name_info": "Comprobante de la razón social",
+        "business_registration_number_info": "Comprobante de registro",
+        "business_address_proof_info": "Comprobante de domicilio",
+        "business_address_info": "Comprobante de domicilio",
+        "spanish_fiscal_identification_number_info": "Comprobante del NIF",
+        "name_of_auth_rep_info": "Documento de identidad del representante",
+        "auth_of_auth_rep_info": "Comprobante de representación"
+      },
+      "types": {
+        "commercial_registrar_excerpt": "Nota simple del registro mercantil",
+        "utility_bill": "Factura de luz, agua o internet",
+        "tax_document": "Documento fiscal",
+        "rental_receipt": "Recibo de alquiler",
+        "title_deed": "Escritura de propiedad",
+        "trade_license": "Licencia de actividad",
+        "business_registration": "Certificado de registro de la empresa",
+        "government_correspondence": "Carta de una entidad pública",
+        "government_issued_document": "Documento de identidad",
+        "passport": "Pasaporte",
+        "power_of_attorney": "Poder notarial",
+        "articles_of_incorporation": "Escritura de constitución"
+      }
+    }
   },
   "appearance": {
     "title": "Preferencias",

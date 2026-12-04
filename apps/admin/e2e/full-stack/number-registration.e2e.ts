@@ -1,7 +1,12 @@
-import { expect, test } from "@playwright/test";
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+
+import { expect, test, type Page } from "@playwright/test";
 import { and, eq, like } from "drizzle-orm";
 
-import { numberRegistrations, phoneNumbers } from "@lobbystack/db";
+import { businesses, numberRegistrations, phoneNumbers } from "@lobbystack/db";
+
+import settingsFrench from "../../public/locales/fr/settings.json" with { type: "json" };
 
 import { migrator, removeFixtures, setPlan, signUpOwner, twilioSignature, type Migrator } from "../fixtures/full-stack";
 import { startThirdParties, type ThirdParties } from "../fixtures/third-parties";
@@ -23,6 +28,24 @@ test.beforeAll(async () => { thirdParties = await startThirdParties(); database 
 test.afterAll(async () => { await thirdParties.close(); await database.pool.end(); });
 
 const bill = { name: "facture.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 fake utility bill") };
+const registration = settingsFrench.phoneNumber.registration;
+// Set to a folder to keep screenshots of each screen at 390 and 1280 px, light and dark.
+const screenshots = process.env.NUMBER_REGISTRATION_SCREENSHOTS_DIR;
+
+async function capture(page: Page, name: string): Promise<void> {
+  if (!screenshots) return;
+  mkdirSync(screenshots, { recursive: true });
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const scheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.waitForTimeout(150);
+      await page.screenshot({ fullPage: true, path: join(screenshots, `${name}-${width}-${scheme}.png`) });
+    }
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ colorScheme: "light" });
+}
 
 test("a French business sends its documents, Twilio approves them, and the worker buys its number under its own bundle", async ({ page, baseURL }, testInfo) => {
   test.setTimeout(180_000);
@@ -77,6 +100,45 @@ test("a French business sends its documents, Twilio approves them, and the worke
     const purchase = thirdParties.carrier.calls.find((call) => call.path.endsWith("/IncomingPhoneNumbers.json") && call.method === "POST" && call.form.PhoneNumber?.startsWith("+33"));
     expect(purchase?.form).toMatchObject({ BundleSid: bundleSid, AddressSid: row!.carrierAddressId });
     expect((await database.db.select({ status: numberRegistrations.status }).from(numberRegistrations).where(eq(numberRegistrations.id, id)))[0]?.status).toBe("approved");
+  } finally {
+    await removeFixtures(database, { emails, businessIds });
+  }
+});
+
+test("a French owner sends the documents from the number step, in French, and sees them in review on the phone page", async ({ page }, testInfo) => {
+  test.setTimeout(180_000);
+  const emails: string[] = [];
+  const businessIds: string[] = [];
+  try {
+    const owner = await signUpOwner(database, page, testInfo, prefix, { locale: "fr" });
+    emails.push(owner.email);
+    businessIds.push(owner.businessId);
+    await setPlan(database, owner.businessId, "starter");
+    await database.db.update(businesses).set({ onboardingStage: "phone_number" }).where(eq(businesses.id, owner.businessId));
+
+    await page.goto("/onboarding/number");
+    await expect(page.getByLabel(registration.businessName)).toBeVisible();
+    await expect(page.getByText(/1,35/)).toBeVisible();
+    await capture(page, "number-step-form");
+    await page.getByLabel(registration.businessName).fill("Boulangerie Martin");
+    await page.getByLabel(registration.fields.business_registration_number).fill("123456789");
+    await page.getByLabel(registration.fields.first_name).fill("Claire");
+    await page.getByLabel(registration.fields.last_name).fill("Martin");
+    await page.getByLabel(registration.address.street).fill("12 rue de la Paix");
+    await page.getByLabel(registration.address.postalCode).fill("75002");
+    await page.getByLabel(registration.address.city).fill("Paris");
+    await page.getByLabel(registration.file).setInputFiles(bill);
+    await page.getByRole("button", { name: registration.submit }).click();
+
+    await expect(page.getByText(registration.status.in_review)).toBeVisible();
+    await capture(page, "number-step-in-review");
+    await page.getByRole("button", { name: registration.continue }).click();
+    await expect(page).toHaveURL(/\/onboarding\/attribution/);
+
+    await database.db.update(businesses).set({ onboardingStage: "complete" }).where(eq(businesses.id, owner.businessId));
+    await page.goto("/agents/primary/channels/phone");
+    await expect(page.getByText(registration.status.in_review)).toBeVisible();
+    await capture(page, "phone-page-in-review");
   } finally {
     await removeFixtures(database, { emails, businessIds });
   }

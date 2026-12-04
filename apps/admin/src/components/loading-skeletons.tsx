@@ -839,6 +839,38 @@ export function OnboardingBrandSkeleton({ labels }: { labels: { name: string; na
   );
 }
 
+/** Stands in for the documents form a number in a registration country needs: the business name, the address and a file, holding each label. */
+export function NumberRegistrationFormSkeleton({ labels }: { labels: { businessName: string; address: string; submit: string } }) {
+  return (
+    <div aria-busy="true" className="flex flex-col gap-6">
+      <Skeleton aria-hidden="true" className="h-5 w-32" />
+      <div className="flex flex-col gap-2">
+        <span className="type-title">{labels.businessName}</span>
+        <Skeleton aria-hidden="true" className="h-10 w-full rounded-xl" />
+      </div>
+      {[0, 1].map((field) => (
+        <div className="flex flex-col gap-2" key={field}>
+          <Skeleton aria-hidden="true" className="h-5 w-40" />
+          <Skeleton aria-hidden="true" className="h-10 w-full rounded-xl" />
+        </div>
+      ))}
+      <div className="flex flex-col gap-2">
+        <span className="type-title">{labels.address}</span>
+        <Skeleton aria-hidden="true" className="h-10 w-full rounded-xl" />
+        <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">
+          <Skeleton aria-hidden="true" className="h-10 w-full rounded-xl" />
+          <Skeleton aria-hidden="true" className="h-10 w-full rounded-xl" />
+        </div>
+      </div>
+      <div className="flex flex-col gap-2">
+        <Skeleton aria-hidden="true" className="h-5 w-48" />
+        <Skeleton aria-hidden="true" className="h-10 w-full rounded-xl" />
+      </div>
+      <HiddenTextSkeleton skeletonClassName="flex h-10 w-full items-center justify-center rounded-full px-5 type-button sm:w-fit">{labels.submit}</HiddenTextSkeleton>
+    </div>
+  );
+}
+
 /** Stands in for the mobile number form on the Verify phone step. */
 export function VerifyPhoneFormSkeleton({ labels }: { labels: { mobileNumber: string; hint: string; submit: string } }) {
   return (

@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 import { businesses } from "@lobbystack/db";
-import { countryCodeForTimezone, joinNumberWaitlist, numberCountries, onboardingNumberTrialOutlook, trialCountries, verifiedPhone } from "@lobbystack/domain";
+import { countryCodeForTimezone, joinNumberWaitlist, numberCountries, numberRegistrationCountries, onboardingNumberTrialOutlook, trialCountries, verifiedPhone } from "@lobbystack/domain";
 import { jsonError } from "@/lib/api-helpers";
 import { operatorRoute } from "@/lib/operator-request";
 import { requestBrowserTimezone } from "@/lib/browser-timezone";
@@ -33,8 +33,9 @@ export const GET = operatorRoute(async ({ request, userId, businessId, transacti
   // verifiedPhone lets an owner who comes back see the phone they already verified.
   // trialPhoneRequired: the host's free trial needs this owner's mobile first, so the number step asks for it before the search. A partner's business verifies on its own phone step.
   // numberRequired: a direct cloud owner goes on without a number only where we sell none. Self-hosted keeps its skip.
+  // registrationCountries: where the business sends the carrier its documents instead of picking a number.
   // The number step's first read gives the browser its device cookie, which the search and the claim read.
-  return attachTrialDevice(request, NextResponse.json({ countries: numberCountries(), trialCountries: trialCountries(), suggestedCountry, verifyPhone: trial.verificationNeeded, trialPhoneRequired: trial.verificationNeeded && !business?.partnerId && !trial.partnerMember, trialRefusal: trial.refusal, verifiedPhone: verified?.phone ?? null, numberRequired: business?.deploymentMode === "cloud", countryLocked }));
+  return attachTrialDevice(request, NextResponse.json({ countries: numberCountries(), trialCountries: trialCountries(), suggestedCountry, verifyPhone: trial.verificationNeeded, trialPhoneRequired: trial.verificationNeeded && !business?.partnerId && !trial.partnerMember, trialRefusal: trial.refusal, verifiedPhone: verified?.phone ?? null, numberRequired: business?.deploymentMode === "cloud", countryLocked, registrationCountries: numberRegistrationCountries() }));
 });
 
 // An owner in a country without numbers asks to hear when numbers arrive there.

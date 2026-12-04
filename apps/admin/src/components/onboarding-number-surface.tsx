@@ -17,6 +17,8 @@ import { useTelemetry } from "@/components/product-analytics";
 import { PhoneNumberChooserSkeleton } from "./loading-skeletons";
 import { TrialPhoneVerification } from "./trial-phone-verification";
 import { FieldError } from "./ui/field";
+import { Button } from "./ui/button";
+import { currentRegistration, NumberRegistrationPanel, useNumberRegistrations } from "./number-registration";
 
 const onboardingNumbers = phoneNumberChooserApi(false);
 
@@ -43,7 +45,7 @@ const NO_PLAN_REFUSALS = new Set(["number_country_restricted", "number_country_u
  * browser's time zone, so the step shows it and offers no other. A partner
  * member setting up one of the partner's businesses still picks one.
  */
-type NumberOutlook = { trialRefusal: string | null; countries: string[]; suggestedCountry: string | null; numberRequired?: boolean; countryLocked?: boolean; trialPhoneRequired?: boolean };
+type NumberOutlook = { trialRefusal: string | null; countries: string[]; suggestedCountry: string | null; numberRequired?: boolean; countryLocked?: boolean; trialPhoneRequired?: boolean; registrationCountries?: string[] };
 
 function errorCode(error: unknown): string | undefined {
   const code = error && typeof error === "object" ? (error as { code?: unknown }).code : undefined;
@@ -132,6 +134,7 @@ export function OnboardingNumberSurface() {
     } finally { setClaiming(false); }
   }, [refuse]);
   const getErrorMessage = useCallback((error: unknown, fallback: string) => getSafeOnboardingErrorMessage(error, t, fallback), [t]);
+  const registrations = useNumberRegistrations(outlook.data?.registrationCountries?.length ? business?.businessId : undefined);
   const skip = useMutation({ mutationFn: () => requestJson(`/api/onboarding/phone-numbers/skip?businessId=${encodeURIComponent(business!.businessId)}`, { method: "POST" }), onSuccess: () => router.push(withoutNumber), meta: { inlineError: true } });
 
   // Meet your agent shows the number to call, so a number moves straight on.
@@ -154,6 +157,15 @@ export function OnboardingNumberSurface() {
         <p className="text-center type-body-muted">{t(REFUSAL_KEYS[refusalCode]!)}</p>
         {business && (skipAllowed || returnTo || refusalCode === "number_country_unknown") ? <button className="type-title text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50" disabled={skip.isPending} onClick={() => skip.mutate()} type="button">{skip.isPending ? t("number.skipping") : t("number.skipLater")}</button> : null}
         {skip.isError ? <FieldError>{t("number.skipFailed")}</FieldError> : null}
+      </div>
+    );
+  }
+  // Where the regulator wants the business on the paperwork, it sends its documents and goes on while the carrier reviews them.
+  if (business && countryLocked && suggested && outlook.data?.registrationCountries?.includes(suggested)) {
+    return (
+      <div className="mx-auto flex w-full max-w-lg flex-col gap-6">
+        <NumberRegistrationPanel businessId={business.businessId} countryCode={suggested} />
+        {currentRegistration(registrations.data?.registrations, suggested)?.status === "in_review" ? <Button className="w-full" onClick={() => router.push(withoutNumber)}>{tSettings("phoneNumber.registration.continue")}</Button> : null}
       </div>
     );
   }
