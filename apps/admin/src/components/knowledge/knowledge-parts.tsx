@@ -150,7 +150,7 @@ export function SourceMenu({ source, actions, onEdit, isOff }: { source: Knowled
         {isImporting(source) ? <DropdownMenuItem onClick={() => actions.confirmCancel(source)} variant="destructive"><Trash2 />{t("actions.cancelImport")}</DropdownMenuItem> : <>
           {source.kind === "text" ? <><DropdownMenuItem onClick={() => onEdit(source)}><Pencil />{t("actions.edit")}</DropdownMenuItem><DropdownMenuSeparator /></> : null}
           {source.kind === "website" ? <DropdownMenuItem onClick={() => void actions.run("reimport", [source])}><RefreshCw />{t("sections.knowledge.batch.reimport")}</DropdownMenuItem> : null}
-          <DropdownMenuItem onClick={() => void actions.run(isOff ? "enable" : "disable", [source])}>{isOff ? <Play /> : <Pause />}{t(isOff ? "sections.knowledge.batch.enable" : "sections.knowledge.batch.disable")}</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => void actions.run(isOff ? "enable" : "disable", [source])}>{isOff ? <Play /> : <Pause />}<span key={isOff ? "enable" : "disable"}>{t(isOff ? "sections.knowledge.batch.enable" : "sections.knowledge.batch.disable")}</span></DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => actions.confirmDelete([source])} variant="destructive"><Trash2 />{t("actions.delete")}</DropdownMenuItem>
         </>}
