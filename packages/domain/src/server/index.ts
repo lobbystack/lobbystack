@@ -73,6 +73,7 @@ export * from "./extraNumbersSubscription";
 export * from "./partnerLifecycle";
 export * from "./outboundDelivery";
 export * from "./phoneVerification";
+export * from "./publicRefusals";
 export { verificationCodeSmsBody } from "./verificationCode";
 export * from "./phoneNumbers";
 export * from "./widgetLiveChat";

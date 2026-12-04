@@ -533,10 +533,10 @@ const numberRefusalMessages: Record<string, string> = {
   active_number_required: "Only an active number that isn't scheduled for release can be replaced.",
   phone_verification_required: `A free trial number claimed with an API key needs the mobile number of the account this key acts as, verified for this business in the dashboard. Or: ${checkout}`,
   email_verification_required: `A free trial number needs the account this key acts as to have a verified email address. Or: ${checkout}`,
-  trial_already_used: `This business, the account this key acts as, or its verified phone already had a free trial number. ${checkout}`,
-  trial_ip_limited: `A free trial number already started from this network in the last 30 days. ${checkout}`,
   trial_not_needed: "This business has a paid plan now, so its number isn't a trial. Search again.",
-  trial_not_available: `A free trial number isn't available for this business. ${checkout}`,
+  // The neutral refusals (publicRefusals.ts), which never say why.
+  number_trial_unavailable: `This business can't get a free trial number. ${checkout}`,
+  number_country_unavailable: "Phone numbers aren't available.",
   number_claim_rate_limited: "Too many numbers were claimed in the last hour. Try again later.",
   daily_claim_quota_reached: "Too many numbers were claimed today. Try again tomorrow.",
   monthly_claim_quota_reached: "Too many numbers were claimed in the last 30 days. Try again later.",
@@ -546,7 +546,7 @@ const numberRefusalMessages: Record<string, string> = {
 };
 
 // The claim limits know only that a window is full, so Retry-After is its length, at most a day.
-const numberRetryAfter: Record<string, string> = { number_claim_rate_limited: "3600", daily_claim_quota_reached: "86400", monthly_claim_quota_reached: "86400", trial_ip_limited: "86400" };
+const numberRetryAfter: Record<string, string> = { number_claim_rate_limited: "3600", daily_claim_quota_reached: "86400", monthly_claim_quota_reached: "86400" };
 
 /** Turns a refusal from the number rules, which carry a status and code, into the API's error. */
 function numberRefusal(error: unknown): unknown {
@@ -556,6 +556,7 @@ function numberRefusal(error: unknown): unknown {
   const message = numberRefusalMessages[code] ?? error.message;
   if (status === 429) return new PublicApiError(429, "rate_limited", message, undefined, { "Retry-After": numberRetryAfter[code] ?? "3600" });
   if (status === 404) return notFound("Business");
+  if (code === "number_country_unavailable") return conflict(message);
   if (code === "unsupported_country") return invalidRequest(message, [{ path: "country", message: "Not available." }]);
   if (code === "replacement_number_must_differ") return invalidRequest("Pick a number other than the one being replaced.", [{ path: "offer_token", message: "The same number as the one being replaced." }]);
   if (code === "number_offer_invalid" || code === "number_offer_expired") return invalidRequest("The offer is invalid or has expired. Search again.", [{ path: "offer_token", message: "Invalid or expired." }]);
