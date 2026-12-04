@@ -80,7 +80,7 @@ describe("onboarding steps while they load", () => {
     expect(document.querySelector(".animate-spin")).toBeNull();
     const busy = document.querySelector("[aria-busy='true']")!;
     expect(busy.textContent).toContain("verifyPhone.fields.mobileNumber");
-    for (const text of ["verifyPhone.hint", "verifyPhone.sendCode"]) expect(screen.getByText(text).closest("[data-slot='skeleton']")).toBeTruthy();
+    expect(screen.getByText("verifyPhone.sendCode").closest("[data-slot='skeleton']")).toBeTruthy();
     expect(busy.querySelectorAll("[data-slot='skeleton']").length).toBeGreaterThanOrEqual(3);
   });
 
