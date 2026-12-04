@@ -315,6 +315,8 @@ function usageStatusFrom(input: { periodKey: string; billing: BillingContext; ev
   // would take the spend past the cap. A plan's chats cost nothing, so its
   // cap never stops them.
   const chatPastCap = overage.enabled && capCents !== null && overage.rates.chat > 0 && replay.rawSpendCents + overage.rates.chat > capCents;
+  // A plan never bills website chats, so its chats stop at the allowance.
+  const chatStops = !overage.enabled || chatPastCap || input.billing.entitlement.source === "plan";
   return {
     periodKey: input.periodKey,
     plan,
@@ -329,7 +331,7 @@ function usageStatusFrom(input: { periodKey: string; billing: BillingContext; ev
     voiceBlocked: (!overage.enabled && allowance.voiceSeconds !== null && replay.usage.voice_seconds >= allowance.voiceSeconds) || capReached,
     alertSmsBlocked: (!overage.enabled && allowance.alertSms !== null && replay.usage.alert_sms_segments >= allowance.alertSms) || (capReached && allowance.alertSms !== null),
     outboundCallAttemptsBlocked: (!overage.enabled && allowance.outboundAttempts !== null && replay.usage.outbound_call_attempts >= allowance.outboundAttempts) || (capReached && allowance.outboundAttempts !== null),
-    chatAiBlocked: (!overage.enabled || chatPastCap) && allowance.chats !== null && replay.usage.chat_ai_tokens >= allowance.chats,
+    chatAiBlocked: chatStops && allowance.chats !== null && replay.usage.chat_ai_tokens >= allowance.chats,
     overageSpendCents,
     overageSpendingCapCents: capCents,
     overageSpendingCapReached: capReached,
@@ -528,7 +530,9 @@ export async function reserveUsageInTransaction(tx: DatabaseTransaction, input: 
   quantity = Math.max(0, quantity ?? 0);
   if (quantity <= 0) return refused;
   const included = includedQuantity(billing.entitlement, input.usageKind);
-  if (!billing.entitlement.overage.enabled && included !== null && current.usage[input.usageKind] + quantity > included) return refused;
+  // A plan prices no chats past its allowance, so they stop there whatever its overage covers.
+  const stopsAtAllowance = !billing.entitlement.overage.enabled || (input.usageKind === "chat_ai_tokens" && billing.entitlement.source === "plan");
+  if (stopsAtAllowance && included !== null && current.usage[input.usageKind] + quantity > included) return refused;
   if (quantity > poolHas) return refused;
   const eventPayload = { sourceKey: input.sourceKey, quantity, usageKind: input.usageKind, planAtRecordTime: billing.plan, billingIntervalAtRecordTime: billing.billingInterval, createdAt: recordedAt, isFinal: input.usageKind === "outbound_call_attempts" || input.usageKind === "chat_ai_tokens" };
   const simulated = replayEvents([...events, eventPayload], billing);

@@ -4,6 +4,7 @@ import {
   billedOutsideEntitlement,
   billableVoiceSeconds,
   billingPlanCatalog,
+  widgetChatLimitsFor,
   billingMeterEventNames,
   billingUsageKinds,
   contentRetentionCategories,
@@ -53,7 +54,7 @@ describe("direct plan entitlements", () => {
   });
 
   it("takes each plan's allowance, overage rates and numbers from the catalog", () => {
-    expect(planEntitlement("free_cloud")).toMatchObject({ source: "plan", allowance: { voiceSeconds: 1_800, chats: 5, alertSms: 10, outboundAttempts: 2 }, overage: { enabled: false }, includedNumbers: 0 });
+    expect(planEntitlement("free_cloud")).toMatchObject({ source: "plan", allowance: { voiceSeconds: 1_800, chats: 50, alertSms: 10, outboundAttempts: 2 }, overage: { enabled: false }, includedNumbers: 0 });
     expect(planEntitlement("starter", { live: true, capMinor: 1_000 })).toMatchObject({ live: true, overage: { enabled: true, currency: "USD", rates: { voiceMinute: 20, chat: 0, alertSms: 2, outboundAttempt: 2 }, capMinor: 1_000 }, includedNumbers: 1 });
     expect(planEntitlement("pro").overage.rates).toEqual({ voiceMinute: 18, chat: 0, alertSms: 2, outboundAttempt: 2 });
     expect(planEntitlement("enterprise")).toMatchObject({ source: "plan", allowance: { voiceSeconds: null, chats: null, alertSms: null, outboundAttempts: null }, overage: { enabled: true }, includedNumbers: 1 });
@@ -158,11 +159,22 @@ describe("website chat AI sessions", () => {
   });
 
   it("configures chat session allowances per plan", () => {
-    expect(billingPlanCatalog.free_cloud.chatAiTokensIncluded).toBe(5);
-    expect(billingPlanCatalog.starter.chatAiTokensIncluded).toBe(50);
-    expect(billingPlanCatalog.pro.chatAiTokensIncluded).toBe(200);
+    expect(billingPlanCatalog.free_cloud.chatAiTokensIncluded).toBe(50);
+    expect(billingPlanCatalog.starter.chatAiTokensIncluded).toBe(500);
+    expect(billingPlanCatalog.pro.chatAiTokensIncluded).toBe(2_000);
     expect(billingPlanCatalog.self_host.chatAiTokensIncluded).toBeNull();
     expect(billingPlanCatalog.enterprise.chatAiTokensIncluded).toBeNull();
+  });
+
+  it("caps each conversation, and Free's AI spend, by plan", () => {
+    expect(widgetChatLimitsFor("free_cloud", { source: "plan" })).toEqual({ visitorMessagesPerConversation: 20, monthlyAiSpendCapCents: 100, challengeRequired: true, rateTier: "free" });
+    expect(widgetChatLimitsFor("starter", { source: "plan" })).toEqual({ visitorMessagesPerConversation: 50, monthlyAiSpendCapCents: null, challengeRequired: false, rateTier: "paid" });
+    expect(widgetChatLimitsFor("pro", { source: "plan" })).toEqual({ visitorMessagesPerConversation: 50, monthlyAiSpendCapCents: null, challengeRequired: false, rateTier: "paid" });
+    expect(widgetChatLimitsFor("enterprise", { source: "plan" })).toEqual({ visitorMessagesPerConversation: 50, monthlyAiSpendCapCents: null, challengeRequired: false, rateTier: "unlimited" });
+    // A self-hosted server sets no limits of its own.
+    expect(widgetChatLimitsFor("self_host", { source: "unlimited" })).toEqual({ visitorMessagesPerConversation: null, monthlyAiSpendCapCents: null, challengeRequired: false, rateTier: "unlimited" });
+    // A partner's business gets a paid plan's limits whatever plan its account names: its partner pays for its chats.
+    for (const source of ["package", "billed_outside"] as const) expect(widgetChatLimitsFor("free_cloud", { source })).toEqual({ visitorMessagesPerConversation: 50, monthlyAiSpendCapCents: null, challengeRequired: false, rateTier: "paid" });
   });
 });
 
