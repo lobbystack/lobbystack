@@ -113,7 +113,7 @@ const pro = (capMinor: number | null): Entitlement => ({
 });
 const unlimitedAllowance = { voiceSeconds: null, chats: null, alertSms: null, outboundAttempts: null };
 const noRates = { voiceMinute: 0, chat: 0, alertSms: 0, outboundAttempt: 0 };
-const enterprise: Entitlement = { live: true, source: "plan", allowance: unlimitedAllowance, overage: { enabled: true, currency: "USD", rates: noRates, capMinor: null }, poolPartnerId: null, includedNumbers: 1, includedAgents: null, concurrentCalls: null };
+const enterprise: Entitlement = { live: true, source: "plan", allowance: { ...unlimitedAllowance, chats: 10_000 }, overage: { enabled: true, currency: "USD", rates: noRates, capMinor: null }, poolPartnerId: null, includedNumbers: 1, includedAgents: null, concurrentCalls: null };
 const selfHosted: Entitlement = { live: false, source: "unlimited", allowance: unlimitedAllowance, overage: { enabled: false, currency: "USD", rates: noRates, capMinor: null }, poolPartnerId: null, includedNumbers: null, includedAgents: null, concurrentCalls: null };
 
 const cloud = (account: Account | null): PlanCase => ({ deploymentMode: "cloud", account });
@@ -294,7 +294,7 @@ describe.skipIf(!testUrl)("usage limits per direct plan against dedicated Postgr
     });
   });
 
-  it("lets Starter and Pro go past the allowance at their rates, up to the cap, and syncs them to Polar, but stops website chats at the allowance", async () => {
+  it("lets Starter and Pro go past the allowance at their rates, up to the cap, and syncs them to Polar", async () => {
     await rollbackTest(async (tx) => {
       const starterBusiness = (await numberStepBusiness(tx)).businessId;
       // $10 pays for 3,000 more seconds at 20 cents a minute, or 500 alert texts at 2 cents each.
@@ -304,10 +304,10 @@ describe.skipIf(!testUrl)("usage limits per direct plan against dedicated Postgr
         expect((await getVoiceSecondsLeftInTransaction(inner, { businessId: starterBusiness })).seconds).toBe(12_000);
         expect(await reserveUsageInTransaction(inner, { businessId: starterBusiness, usageKind: "alert_sms_segments", sourceKey: `sms:${randomUUID()}`, quantity: 550 })).toMatchObject({ allowed: true, syncNeeded: true, plan: "starter" });
         expect(await reserveUsageInTransaction(inner, { businessId: starterBusiness, usageKind: "alert_sms_segments", sourceKey: `sms:${randomUUID()}`, quantity: 1 })).toMatchObject({ allowed: false, errorCode: "alert_sms_limit_reached" });
-        // Spend at the cap leaves the included seconds and no more. The plan bills no chats, so the 500th is the last.
+        // Spend at the cap leaves the included seconds and no more. The plan bills no chats, and spend never stops them.
         expect((await getVoiceSecondsLeftInTransaction(inner, { businessId: starterBusiness })).seconds).toBe(9_000);
         expect(await reserveWidgetChatUsageInTransaction(inner, { businessId: starterBusiness, conversationId: randomUUID() })).toEqual({ allowed: true, errorCode: null, plan: "starter" });
-        expect(await reserveWidgetChatUsageInTransaction(inner, { businessId: starterBusiness, conversationId: randomUUID() })).toEqual({ allowed: false, errorCode: "chat_ai_limit_reached", plan: "starter" });
+        expect(await reserveWidgetChatUsageInTransaction(inner, { businessId: starterBusiness, conversationId: randomUUID() })).toEqual({ allowed: true, errorCode: null, plan: "starter" });
       });
 
       const proBusiness = (await numberStepBusiness(tx)).businessId;
