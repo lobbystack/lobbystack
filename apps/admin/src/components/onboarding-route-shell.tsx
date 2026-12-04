@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -12,6 +12,7 @@ import { useActiveBusiness } from "@/hooks/use-active-business";
 import { useSignOut } from "@/hooks/use-sign-out";
 import { NestedPageSurfaceProvider } from "@/components/page-surface";
 import { onboardingRoutes as routes, ReplacementOnboardingShell } from "@/components/replacement-onboarding-shell";
+import { OnboardingTitleProvider } from "@/components/onboarding-title";
 
 type Numbers = { phoneNumbers: Array<{ id: string; e164: string; reclaimScheduledAt: string | null }> };
 
@@ -73,6 +74,8 @@ export function OnboardingRouteShell({ children }: { children: React.ReactNode }
   // Back to dashboard takes Sign out's place. Neither shows until the
   // workspaces load, so one never swaps for the other.
   const showSignOut = !businesses.isPending && !returnTarget;
+  // A step can show another title for part of its page (useOnboardingTitle).
+  const [titleKey, setTitleKey] = useState<string | null>(null);
   return (
     <ReplacementOnboardingShell
       description={DESCRIBED.has(route.key) ? t(`${route.key}.description`) : ""}
@@ -80,10 +83,10 @@ export function OnboardingRouteShell({ children }: { children: React.ReactNode }
       onBackToDashboard={returnTarget ? () => void backToDashboard() : undefined}
       onSignOut={showSignOut ? () => void signOut() : undefined}
       progress={onboardingProgress(pathname, business?.partnerAccessLevel)}
-      title={t(selectedNumber ? "number.selectedTitle" : `${route.key}.title`)}
+      title={t(titleKey ?? (selectedNumber ? "number.selectedTitle" : `${route.key}.title`))}
       width={route.width}
     >
-      <NestedPageSurfaceProvider>{children}</NestedPageSurfaceProvider>
+      <OnboardingTitleProvider value={setTitleKey}><NestedPageSurfaceProvider>{children}</NestedPageSurfaceProvider></OnboardingTitleProvider>
     </ReplacementOnboardingShell>
   );
 }

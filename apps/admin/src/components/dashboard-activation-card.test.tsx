@@ -151,7 +151,7 @@ describe("dashboard activation card", () => {
   });
 
   it("offers no free trial and no plan for a number where the trial state rules out any number", async () => {
-    setup({ completedWebCalls: 1 }, { status: "none", refusal: "number_country_restricted" });
+    setup({ completedWebCalls: 1 }, { status: "none", refusal: "number_country_unavailable" });
     await activationLoaded();
     await waitFor(() => expect(clients.at(-1)!.getQueryState(["number-trial", "business"])?.status).toBe("success"));
     await act(async () => {});
@@ -161,7 +161,7 @@ describe("dashboard activation card", () => {
   });
 
   it("still asks an owner there to hear the agent first", async () => {
-    setup({ completedWebCalls: 0 }, { status: "none", refusal: "number_country_restricted" });
+    setup({ completedWebCalls: 0 }, { status: "none", refusal: "number_country_unavailable" });
     expect(await screen.findByText("activation.hearIt.title")).toBeTruthy();
   });
 

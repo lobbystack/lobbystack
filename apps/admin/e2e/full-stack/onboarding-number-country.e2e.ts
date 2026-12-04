@@ -56,7 +56,7 @@ test.describe("a browser in Canada", () => {
     const cleanup = { emails: [] as string[], businessIds: [] as string[] };
     try {
       const businessId = await reachNumberStep(page, testInfo, "BD", cleanup);
-      await expect(page.getByText(onboarding.number.refusals.countryMismatch)).toBeVisible();
+      await expect(page.getByText(onboarding.number.planRequired)).toBeVisible();
       await expect(page.getByRole("button", { name: onboarding.plan.subscribe }).first()).toBeVisible();
       await expect(page.getByRole("button", { name: onboarding.number.select })).toHaveCount(0);
       expect(await database.db.select({ id: numberTrials.id }).from(numberTrials).where(eq(numberTrials.businessId, businessId))).toEqual([]);
@@ -76,9 +76,10 @@ test.describe("an account first seen in Canada", () => {
       const businessId = await reachNumberStep(page, testInfo, "US", cleanup);
       const searched = await page.evaluate(async (id) => {
         const response = await fetch(`/api/onboarding/phone-numbers/search?businessId=${encodeURIComponent(id)}`, { method: "POST", headers: { "content-type": "application/json", "x-browser-timezone": "America/New_York" }, body: JSON.stringify({ selection: { countryCode: "US", kind: "local" } }) });
-        return { status: response.status, code: (await response.json() as { code?: string }).code };
+        return { status: response.status, body: await response.json() as unknown };
       }, businessId);
-      expect(searched).toEqual({ status: 409, code: "number_country_mismatch" });
+      // The refusal never says why.
+      expect(searched).toEqual({ status: 403, body: { error: "Phone numbers aren't available.", code: "number_country_unavailable" } });
       expect(await database.db.select({ id: numberTrials.id }).from(numberTrials).where(eq(numberTrials.businessId, businessId))).toEqual([]);
     } finally {
       await removeFixtures(database, cleanup);
@@ -108,7 +109,7 @@ test.describe("a browser in Serbia on a US network", () => {
         };
         return [await search({ "x-browser-timezone": Intl.DateTimeFormat().resolvedOptions().timeZone }), await search({})];
       }, businessId);
-      expect(searched).toEqual([{ status: 400, code: "unsupported_country" }, { status: 409, code: "number_country_unknown" }]);
+      expect(searched).toEqual([{ status: 400, code: "unsupported_country" }, { status: 403, code: "number_country_unavailable" }]);
 
       await page.getByRole("button", { name: onboarding.number.country.continue }).click();
       await expect(page).toHaveURL("/onboarding/attribution");
@@ -132,7 +133,7 @@ test.describe("a browser in a blocked country", () => {
     const refused = page.waitForResponse((response) => response.url().endsWith("/api/auth/sign-up/email") && response.request().method() === "POST");
     await page.locator('button[type="submit"]').click();
     expect((await refused).status()).toBe(403);
-    await expect(page.getByText(auth.errors.countryUnavailable.replace("{{appName}}", "LobbyStack"))).toBeVisible();
+    await expect(page.getByText(auth.errors.signupUnavailable)).toBeVisible();
     await expect(page).toHaveURL(/\/en\/signup/);
     expect(await database.db.execute(sql`select id from public.users where normalized_email = ${email}`).then((result) => result.rows)).toEqual([]);
   });
@@ -146,7 +147,7 @@ test.describe("a browser in Canada on a sanctioned network", () => {
     const cleanup = { emails: [] as string[], businessIds: [] as string[] };
     try {
       const businessId = await reachNumberStep(page, testInfo, "IR", cleanup);
-      await expect(page.getByText(onboarding.number.refusals.countryRestricted)).toBeVisible();
+      await expect(page.getByText(onboarding.number.countryUnavailable)).toBeVisible();
       await expect(page.getByRole("button", { name: onboarding.plan.subscribe })).toHaveCount(0);
       await expect(page.getByRole("button", { name: onboarding.number.select })).toHaveCount(0);
       await expect(page.getByRole("button", { name: onboarding.number.skipLater })).toHaveCount(0);
@@ -158,10 +159,10 @@ test.describe("a browser in Canada on a sanctioned network", () => {
         const response = await fetch(`/api/onboarding/phone-numbers/skip?businessId=${encodeURIComponent(id)}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ countryCode: "IR" }) });
         return { status: response.status, body: await response.json() as { code?: string } };
       }, businessId);
-      expect(skipped).toMatchObject({ status: 403, body: { code: "number_country_restricted" } });
+      expect(skipped).toEqual({ status: 403, body: { error: "Phone numbers aren't available.", code: "number_country_unavailable" } });
       await page.reload();
       await expect(page).toHaveURL("/onboarding/number");
-      await expect(page.getByText(onboarding.number.refusals.countryRestricted)).toBeVisible();
+      await expect(page.getByText(onboarding.number.countryUnavailable)).toBeVisible();
       expect(await database.db.select({ id: onboardingNumberClaimEvents.id }).from(onboardingNumberClaimEvents).where(eq(onboardingNumberClaimEvents.businessId, businessId))).toEqual([]);
     } finally {
       await removeFixtures(database, cleanup);

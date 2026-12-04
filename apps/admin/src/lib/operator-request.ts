@@ -1,6 +1,7 @@
 import type { AuthzRole } from "@lobbystack/contracts";
 import { withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
-import { readActiveBusinessId, requireBusinessAccess, type BusinessAccess, type DomainContext } from "@lobbystack/domain";
+import { publicRefusalCode, readActiveBusinessId, recordProductEventBestEffort, refusalReason, requireBusinessAccess, type BusinessAccess, type DomainContext } from "@lobbystack/domain";
+import { getPostHogDistinctIdForUser } from "@lobbystack/telemetry";
 import { isUuid } from "@lobbystack/shared";
 
 import { asApiResponse, jsonError, requireApiSession } from "./api-helpers";
@@ -114,11 +115,29 @@ async function forBusiness(user: SignedInRequest): Promise<OperatorRequest> {
   };
 }
 
-function route<Input, Params>(resolve: (request: Request) => Promise<Input>, handler: (input: Input, params: Params) => Promise<Response>): Route<Params> {
+/**
+ * Records why the dashboard refused a request, which the response leaves out
+ * (publicRefusals.ts): in the server log and as onboarding.request_refused.
+ * Telemetry never changes the response.
+ */
+export async function reportRefusal(request: Request, user: { userId: string; businessId?: string | undefined; domain: DomainContext } | undefined, error: unknown): Promise<void> {
+  const reason = refusalReason(error);
+  if (!reason) return;
+  const code = publicRefusalCode(reason)!;
+  const path = new URL(request.url).pathname;
+  console.info(JSON.stringify({ event: "onboarding.request_refused", path, code, reason, ...(user?.businessId ? { businessId: user.businessId } : {}) }));
+  if (!user?.businessId) return;
+  await recordProductEventBestEffort(user.domain, { name: "onboarding.request_refused", businessId: user.businessId, distinctId: getPostHogDistinctIdForUser(user.userId), properties: { path, code, reason } });
+}
+
+function route<Input extends SignedInRequest, Params>(resolve: (request: Request) => Promise<Input>, handler: (input: Input, params: Params) => Promise<Response>): Route<Params> {
   return async (request, context) => {
+    let input: Input | undefined;
     try {
-      return await handler(await resolve(request), (await context?.params) as Params);
+      input = await resolve(request);
+      return await handler(input, (await context?.params) as Params);
     } catch (error) {
+      await reportRefusal(request, input, error).catch(() => undefined);
       return asApiResponse(error);
     }
   };

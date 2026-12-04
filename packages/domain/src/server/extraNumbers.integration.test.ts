@@ -114,7 +114,8 @@ async function outcome(run: Promise<unknown>): Promise<string> {
     await run;
     return "ok";
   } catch (error) {
-    return (error as { code?: string }).code ?? String(error);
+    // A neutral refusal keeps its reason beside the public code.
+    return (error as { reason?: string; code?: string }).reason ?? (error as { code?: string }).code ?? String(error);
   }
 }
 

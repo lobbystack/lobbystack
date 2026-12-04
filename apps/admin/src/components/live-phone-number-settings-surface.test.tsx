@@ -106,8 +106,8 @@ describe("the settings number chooser's errors", () => {
   const text = phoneNumberChooserText(((key: string) => key) as never);
   const refused = (code: string) => text.getErrorMessage(Object.assign(new Error("Server text in English."), { code }), "phoneNumber.picker.searchFailed");
 
-  it("shows the translated country refusals instead of the server's English", () => {
-    expect(refused("number_country_restricted")).toBe("phoneNumber.countryRestricted");
-    expect(refused("trial_country_mismatch")).toBe("phoneNumber.countryMismatch");
+  it("shows the translated neutral refusals instead of the server's English", () => {
+    expect(refused("number_country_unavailable")).toBe("phoneNumber.countryUnavailable");
+    expect(refused("number_trial_unavailable")).toBe("phoneNumber.planRequired");
   });
 });
