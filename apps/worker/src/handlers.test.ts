@@ -230,6 +230,29 @@ describe("worker handlers", () => {
     await expect(handleJob(job, { domain: { db: savedBranding(null) }, email })).rejects.toMatchObject({ name: "UnrecoverableError", message: expect.stringContaining("receptionistportal.com") });
   });
 
+  it("finishes an email the mail provider refuses for its recipient, without retrying or reporting it", async () => {
+    // As nodemailer reports a message whose only recipient is on a reserved test domain.
+    const error = Object.assign(new Error("Can't send mail - all recipients were rejected: 550 5.1.10 Recipient address rejected"), { code: "EENVELOPE", response: "550 5.1.10 Recipient address rejected", responseCode: 550, command: "RCPT TO", rejected: ["owner@example.com"] });
+    const email = { sendTemplate: vi.fn().mockRejectedValue(error) };
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const errorLog = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const job = { jobId: randomUUID(), businessId: null, type: "email.send" as const, queue: "default" as const, payload: { template: "verify_email", to: "owner@example.com", variables: { code: "123456" }, brand: { kind: "host" }, replyTo: null }, trace: {}, idempotencyKey: randomUUID(), scheduled: false };
+    await expect(handleJob(job, { domain: { db: savedBranding(null) }, email })).resolves.toEqual({ status: "skipped" });
+    expect(email.sendTemplate).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(JSON.stringify({ event: "email.recipient_rejected", template: "verify_email", code: 550 }));
+    expect(JSON.stringify(warn.mock.calls)).not.toContain("example.com");
+    expect(errorLog).not.toHaveBeenCalled();
+    warn.mockRestore();
+    errorLog.mockRestore();
+  });
+
+  it("still reports a permanent rejection that isn't about the recipient", async () => {
+    const error = Object.assign(new Error("Invalid login: 535 5.7.8 Authentication credentials invalid"), { code: "EAUTH", response: "535 5.7.8 Authentication credentials invalid", responseCode: 535, command: "AUTH PLAIN" });
+    const email = { sendTemplate: vi.fn().mockRejectedValue(error) };
+    const job = { jobId: randomUUID(), businessId: null, type: "email.send" as const, queue: "default" as const, payload: { template: "verify_email", to: "owner@example.test", variables: { code: "123456" }, brand: { kind: "host" }, replyTo: null }, trace: {}, idempotencyKey: randomUUID(), scheduled: false };
+    await expect(handleJob(job, { domain: { db: savedBranding(null) }, email })).rejects.toMatchObject({ name: "UnrecoverableError", message: expect.stringContaining("Authentication credentials invalid") });
+  });
+
   it("still retries a temporary SMTP rejection", async () => {
     const error = Object.assign(new Error("Try again later"), { responseCode: 451 });
     const email = { sendTemplate: vi.fn().mockRejectedValue(error) };
@@ -741,13 +764,16 @@ describe("worker handlers", () => {
       // Twilio answers 404 for a number the account no longer has, which the provider reports as missing.
       if (!owned.delete(providerPhoneId)) throw new CarrierNumberMissingError("twilio", providerPhoneId);
     });
-    const twilio = { releasePhoneNumber };
+    // The SIP trunk answers, so the account is this deployment's and a 404 means the number is gone.
+    const fetchSipTrunk = vi.fn(async () => undefined);
+    const twilio = { releasePhoneNumber, fetchSipTrunk };
+    const trunked = { TWILIO_SIP_TRUNK_SID: "TK1" };
     // The business is gone, so the job names none.
     const job = (payload: Record<string, unknown>): JobEnvelope => ({ jobId: randomUUID(), type: "phoneNumber.releaseDeleted", queue: "maintenance", businessId: null, payload, trace: {}, idempotencyKey: `phone-number:${randomUUID()}:release-deleted`, scheduled: false });
 
     expect(await handleJob(job({ providerPhoneId: "PN1", e164: "+14165550101" }), { domain, telephony: twilioTelephony(twilio) })).toEqual({ status: "completed", entityId: "PN1" });
     // Run again, or after a reclaim got there first, it finds the number released already.
-    expect(await handleJob(job({ providerPhoneId: "PN1", e164: "+14165550101" }), { domain, telephony: twilioTelephony(twilio) })).toEqual({ status: "skipped", entityId: "PN1" });
+    expect(await handleJob(job({ providerPhoneId: "PN1", e164: "+14165550101" }), { domain, telephony: twilioTelephony(twilio, trunked) })).toEqual({ status: "skipped", entityId: "PN1" });
     expect(await handleJob(job({ providerPhoneId: "PN2", e164: "+14165550000" }), { domain, telephony: twilioTelephony(twilio) })).toEqual({ status: "skipped", entityId: "PN2" });
     expect(owned.has("PN2")).toBe(true);
     // Any other failure, or a worker that can't release numbers, runs the job again.
@@ -757,6 +783,9 @@ describe("worker handlers", () => {
     expect(await handleJob(job({ providerPhoneId: "PN3", e164: "+14165550103" }), { domain, telephony: twilioTelephony(twilio) })).toEqual({ status: "completed", entityId: "PN3" });
     expect(await handleJob(job({}), { domain, telephony: twilioTelephony(twilio) })).toEqual({ status: "skipped", entityId: "" });
     expect(owned).toEqual(new Set(["PN2"]));
+    expect(fetchSipTrunk).toHaveBeenCalledWith({ trunkSid: "TK1" });
+    // Without a trunk to confirm the account, a 404 might be another account's, so the job fails and runs again.
+    await expect(handleJob(job({ providerPhoneId: "PN1", e164: "+14165550101" }), { domain, telephony: twilioTelephony(twilio, { TWILIO_SIP_TRUNK_SID: "" }) })).rejects.toMatchObject({ name: "CarrierAccountUnconfirmedError" });
   });
 
   it("queues a bounded continuation when expired product events remain", async () => {
@@ -1984,6 +2013,6 @@ describe("worker handlers", () => {
 });
 
 /** The Twilio adapter over a fake Twilio client, built after the test's env stubs. */
-function twilioTelephony(twilio: Record<string, unknown>) {
-  return createTelephony({ ...process.env, TWILIO_ACCOUNT_SID: "AC_test", TWILIO_AUTH_TOKEN: "secret" }, { twilio: (env) => createTwilioCarrier(env, twilio as never), telnyx: () => undefined });
+function twilioTelephony(twilio: Record<string, unknown>, env: Record<string, string> = {}) {
+  return createTelephony({ ...process.env, TWILIO_ACCOUNT_SID: "AC_test", TWILIO_AUTH_TOKEN: "secret", ...env }, { twilio: (env) => createTwilioCarrier(env, twilio as never), telnyx: () => undefined });
 }

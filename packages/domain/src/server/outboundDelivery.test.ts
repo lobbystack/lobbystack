@@ -25,6 +25,7 @@ vi.mock("./branding", () => rows.branding);
 vi.mock("./smsSender", () => rows.sender);
 vi.mock("./brands", async (importOriginal) => ({ ...await importOriginal<typeof import("./brands")>(), ...rows.brands }));
 
+import { isSmtpRecipientRejection } from "@lobbystack/providers/email/smtp";
 import { twilioStatusCallbackUrl } from "@lobbystack/providers/twilio/twilioCarrier";
 import { permanentSmsErrorCode } from "@lobbystack/shared";
 
@@ -336,6 +337,32 @@ describe("notifications", () => {
     const sender = providers();
     await expect(deliverOutbound(context, sender, kinds.operatorNotification.delivery)).resolves.toEqual({ status: "completed", entityId: "delivery-1" });
     expect(sender.email.sendTemplate).toHaveBeenCalledWith({ template: "call_summary", to: "operator@example.test", variables: details, brand, replyTo: "help@desk.example.test", idempotencyKey: "operator-notification:delivery-1" });
+  });
+
+  describe("an email the mail provider refuses", () => {
+    /** An operator alert by email, through a mail provider that fails with `error` and reads it as the SMTP provider does. */
+    function failingEmail(error: Error) {
+      rows.brands.brandForBusiness.mockResolvedValue({ kind: "host", partnerId: null, name: "Acme Desk", logoUrl: null, faviconUrl: null, color: null, origin: "https://desk.example.test", links: { website: null, terms: null, privacy: null, support: null }, email: { fromName: "Acme Desk", fromAddress: "no-reply@desk.example.test", replyTo: null } });
+      notifications.claimOperatorNotificationDelivery.mockResolvedValue(true);
+      notifications.loadOperatorNotificationDelivery.mockResolvedValue({ id: "delivery-1", eventKind: "voiceMessage", channel: "email", destination: "operator@example.com", sender: null, subject: "New message", body: "A caller left a message." });
+      return { email: { sendTemplate: vi.fn().mockRejectedValue(error), isRecipientRejection: isSmtpRecipientRejection } };
+    }
+
+    it("closes the delivery without retrying when the provider refuses the recipient", async () => {
+      const rejected = Object.assign(new Error("Can't send mail - all recipients were rejected: 550 5.1.10 Null MX"), { code: "EENVELOPE", response: "550 5.1.10 Null MX", responseCode: 550, command: "RCPT TO", rejected: ["operator@example.com"] });
+      const sender = failingEmail(rejected);
+      await expect(deliverOutbound(context, sender, kinds.operatorNotification.delivery, { isFinalAttempt: false })).resolves.toEqual({ status: "skipped", entityId: "delivery-1" });
+      expect(sender.email.sendTemplate).toHaveBeenCalledTimes(1);
+      expect(notifications.markOperatorNotificationSkipped).toHaveBeenCalledWith(context, { businessId, deliveryId: "delivery-1", error: "The mail provider rejected the recipient." });
+      expect(notifications.releaseOperatorNotificationDelivery).not.toHaveBeenCalled();
+    });
+
+    it("hands the delivery back and fails when the provider refuses anything else", async () => {
+      const auth = Object.assign(new Error("Invalid login: 535 5.7.8 Authentication credentials invalid"), { code: "EAUTH", response: "535 5.7.8 Authentication credentials invalid", responseCode: 535, command: "AUTH PLAIN" });
+      await expect(deliverOutbound(context, failingEmail(auth), kinds.operatorNotification.delivery, { isFinalAttempt: false })).rejects.toBe(auth);
+      expect(notifications.releaseOperatorNotificationDelivery).toHaveBeenCalled();
+      expect(notifications.markOperatorNotificationSkipped).not.toHaveBeenCalled();
+    });
   });
 
   it.each([

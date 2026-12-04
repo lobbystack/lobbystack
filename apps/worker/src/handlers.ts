@@ -28,7 +28,7 @@ import type { SubscriptionPages } from "@lobbystack/shared";
 import { checkPartnerCustomDomains, provisionPartnerCustomDomain, removePartnerCustomHostname, type CustomDomainProviders } from "@lobbystack/domain";
 import { brandForEmail, businessExists, businessGetsHostEmails, hostBrandFromEnvironment, isHostOnlyEmailTemplate, marketingEmailRecipient, marketingUnsubscribeLinks } from "@lobbystack/domain";
 import type { DomainContext } from "@lobbystack/domain";
-import { numberReleaseEmailSubject, numberTrialEmailSubject, isMarketingEmailTemplate, isPermanentSmtpRejection, type EmailUnsubscribeLinks, type SmtpEmailProvider } from "@lobbystack/providers/email/smtp";
+import { numberReleaseEmailSubject, numberTrialEmailSubject, isMarketingEmailTemplate, isPermanentSmtpRejection, isSmtpRecipientRejection, type EmailUnsubscribeLinks, type SmtpEmailProvider } from "@lobbystack/providers/email/smtp";
 import { PolarRequestError } from "@lobbystack/providers/polar/polarBilling";
 import type { RuntimeStorageProvider } from "@lobbystack/providers/storage/provider";
 import { NumberOrderPendingError, isCarrierId, isCarrierNumberMissingError } from "@lobbystack/providers/telephony/types";
@@ -805,6 +805,14 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
           if (feedbackSubmissionId) await markFeedbackEmailSent(dependencies.domain, { feedbackSubmissionId, ...(businessId ? { businessId } : {}), providerMessageId: sent.messageId });
         } catch (error) {
           if (feedbackSubmissionId) await markFeedbackEmailFailed(dependencies.domain, { feedbackSubmissionId, ...(businessId ? { businessId } : {}), error: error instanceof Error ? error.message : String(error) }).catch(() => undefined);
+          // An address the provider refuses for good, such as one on a reserved
+          // test domain, fails on every attempt. Log it without the address and
+          // finish, so it neither retries nor alerts.
+          if (isSmtpRecipientRejection(error)) {
+            const code = typeof (error as { responseCode?: unknown }).responseCode === "number" ? (error as { responseCode: number }).responseCode : null;
+            console.warn(JSON.stringify({ event: "email.recipient_rejected", template, code }));
+            return { status: "skipped", ...(businessId ? { entityId: businessId } : {}) };
+          }
           // A 5xx SMTP response refuses this sender or message for good;
           // retrying it only fills the failed set. Report it and give up.
           if (isPermanentSmtpRejection(error)) {
