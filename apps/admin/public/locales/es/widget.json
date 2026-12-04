@@ -7,7 +7,7 @@
     "close": "Cerrar el chat",
     "sendingFailed": "No pudimos enviar su mensaje. Inténtelo de nuevo.",
     "loadingTranscript": "Cargando su conversación…",
-    "limitReached": "No podemos responder aquí en este momento. Llámenos o inténtelo más tarde.",
+    "unavailable": "El chat no está disponible en este momento.",
     "pendingLabel": "Escribiendo…",
     "handoffBanner": "Alguien de nuestro equipo le responderá aquí pronto.",
     "waitingForTeam": "Pedimos a alguien de nuestro equipo que se una. Puede seguir escribiendo mientras tanto.",

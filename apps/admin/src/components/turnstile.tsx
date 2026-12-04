@@ -2,6 +2,8 @@
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 
+import { cn } from "@/lib/utils";
+
 type TurnstileWidgetOptions = {
   sitekey: string;
   callback: (token: string) => void;
@@ -107,6 +109,9 @@ function loadTurnstileScript(): Promise<void> {
 
 type TurnstileProps = {
   siteKey: string;
+  /** "interaction-only" shows nothing unless Cloudflare wants the visitor to act. */
+  appearance?: "always" | "interaction-only";
+  theme?: "auto" | "light" | "dark";
   onTokenChange: (token: string | null) => void;
   onError?: (errorCode?: string) => void;
 };
@@ -116,7 +121,7 @@ export type TurnstileHandle = {
 };
 
 export const Turnstile = forwardRef<TurnstileHandle, TurnstileProps>(function Turnstile(
-  { siteKey, onTokenChange, onError },
+  { siteKey, appearance = "always", theme = "auto", onTokenChange, onError },
   ref,
 ) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -147,12 +152,12 @@ export const Turnstile = forwardRef<TurnstileHandle, TurnstileProps>(function Tu
 
     widgetIdRef.current = window.turnstile.render(containerRef.current, {
       sitekey: siteKey,
-      appearance: "always",
+      appearance,
       execution: "render",
       "response-field": false,
       size: "flexible",
       tabindex: 0,
-      theme: "auto",
+      theme,
       callback: (token) => {
         onTokenChangeRef.current(token);
       },
@@ -273,8 +278,8 @@ export const Turnstile = forwardRef<TurnstileHandle, TurnstileProps>(function Tu
   }, [siteKey]);
 
   return (
-    <div className="flex min-h-[80px] w-full flex-col items-start justify-center gap-2">
-      <div className="min-h-[80px] w-full" ref={containerRef} />
+    <div className={cn("flex w-full flex-col items-start justify-center gap-2", appearance === "always" && "min-h-[80px]")}>
+      <div className={cn("w-full", appearance === "always" && "min-h-[80px]")} ref={containerRef} />
     </div>
   );
 });

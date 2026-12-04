@@ -239,6 +239,10 @@
         "title": "You've used all your minutes",
         "line": "{{used}} of {{included}} minutes this month."
       },
+      "conversations_used": {
+        "title": "Conversations this month",
+        "line": "You've used this month's {{included}} conversations."
+      },
       "number_purchase_failed": {
         "title": "We couldn't buy {{number}}",
         "titleNoNumber": "We couldn't buy your number",

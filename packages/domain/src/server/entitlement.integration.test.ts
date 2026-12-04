@@ -84,7 +84,7 @@ async function numberStepBusiness(tx: DatabaseTransaction, input: { withNumber?:
 const free: Entitlement = {
   live: false,
   source: "plan",
-  allowance: { voiceSeconds: 1_800, chats: 5, alertSms: 10, outboundAttempts: 2 },
+  allowance: { voiceSeconds: 1_800, chats: 50, alertSms: 10, outboundAttempts: 2 },
   overage: { enabled: false, currency: "USD", rates: { voiceMinute: 0, chat: 0, alertSms: 0, outboundAttempt: 0 }, capMinor: null },
   poolPartnerId: null,
   includedNumbers: 0,
@@ -94,7 +94,7 @@ const free: Entitlement = {
 const starter = (capMinor: number | null): Entitlement => ({
   live: true,
   source: "plan",
-  allowance: { voiceSeconds: 9_000, chats: 50, alertSms: 50, outboundAttempts: 20 },
+  allowance: { voiceSeconds: 9_000, chats: 500, alertSms: 50, outboundAttempts: 20 },
   overage: { enabled: true, currency: "USD", rates: { voiceMinute: 20, chat: 0, alertSms: 2, outboundAttempt: 2 }, capMinor },
   poolPartnerId: null,
   includedNumbers: 1,
@@ -104,7 +104,7 @@ const starter = (capMinor: number | null): Entitlement => ({
 const pro = (capMinor: number | null): Entitlement => ({
   live: true,
   source: "plan",
-  allowance: { voiceSeconds: 30_000, chats: 200, alertSms: 200, outboundAttempts: 100 },
+  allowance: { voiceSeconds: 30_000, chats: 2_000, alertSms: 200, outboundAttempts: 100 },
   overage: { enabled: true, currency: "USD", rates: { voiceMinute: 18, chat: 0, alertSms: 2, outboundAttempt: 2 }, capMinor },
   poolPartnerId: null,
   includedNumbers: 1,
@@ -113,7 +113,7 @@ const pro = (capMinor: number | null): Entitlement => ({
 });
 const unlimitedAllowance = { voiceSeconds: null, chats: null, alertSms: null, outboundAttempts: null };
 const noRates = { voiceMinute: 0, chat: 0, alertSms: 0, outboundAttempt: 0 };
-const enterprise: Entitlement = { live: true, source: "plan", allowance: unlimitedAllowance, overage: { enabled: true, currency: "USD", rates: noRates, capMinor: null }, poolPartnerId: null, includedNumbers: 1, includedAgents: null, concurrentCalls: null };
+const enterprise: Entitlement = { live: true, source: "plan", allowance: { ...unlimitedAllowance, chats: 10_000 }, overage: { enabled: true, currency: "USD", rates: noRates, capMinor: null }, poolPartnerId: null, includedNumbers: 1, includedAgents: null, concurrentCalls: null };
 const selfHosted: Entitlement = { live: false, source: "unlimited", allowance: unlimitedAllowance, overage: { enabled: false, currency: "USD", rates: noRates, capMinor: null }, poolPartnerId: null, includedNumbers: null, includedAgents: null, concurrentCalls: null };
 
 const cloud = (account: Account | null): PlanCase => ({ deploymentMode: "cloud", account });
@@ -258,7 +258,7 @@ describe.skipIf(!testUrl)("usage limits per direct plan against dedicated Postgr
       // A canceled Pro plan meters as Free.
       await setPlan(tx, businessId, cloud({ plan: "pro", subscriptionState: "canceled" }));
       await seedUsage(tx, businessId, "free_cloud", "alert_sms_segments", 9);
-      await seedUsage(tx, businessId, "free_cloud", "chat_ai_tokens", 1, 4);
+      await seedUsage(tx, businessId, "free_cloud", "chat_ai_tokens", 1, 49);
       await seedUsage(tx, businessId, "free_cloud", "outbound_call_attempts", 1, 2);
       await asWorker(tx, businessId, async (inner) => {
         expect((await getVoiceSecondsLeftInTransaction(inner, { businessId })).seconds).toBe(1_800);
@@ -277,7 +277,7 @@ describe.skipIf(!testUrl)("usage limits per direct plan against dedicated Postgr
     await rollbackTest(async (tx) => {
       const { businessId } = await numberStepBusiness(tx);
       await setPlan(tx, businessId, cloud({ plan: "free_cloud", subscriptionState: null }));
-      await seedUsage(tx, businessId, "free_cloud", "chat_ai_tokens", 1, 4);
+      await seedUsage(tx, businessId, "free_cloud", "chat_ai_tokens", 1, 49);
       const conversationId = randomUUID();
       // Two days of this month, which is the period the seeded usage sits in.
       const today = new Date();
@@ -299,13 +299,14 @@ describe.skipIf(!testUrl)("usage limits per direct plan against dedicated Postgr
       const starterBusiness = (await numberStepBusiness(tx)).businessId;
       // $10 pays for 3,000 more seconds at 20 cents a minute, or 500 alert texts at 2 cents each.
       await setPlan(tx, starterBusiness, cloud({ plan: "starter", subscriptionState: "active", overageSpendingCapCents: 1_000 }));
-      await seedUsage(tx, starterBusiness, "starter", "chat_ai_tokens", 1, 50);
+      await seedUsage(tx, starterBusiness, "starter", "chat_ai_tokens", 1, 499);
       await asWorker(tx, starterBusiness, async (inner) => {
         expect((await getVoiceSecondsLeftInTransaction(inner, { businessId: starterBusiness })).seconds).toBe(12_000);
         expect(await reserveUsageInTransaction(inner, { businessId: starterBusiness, usageKind: "alert_sms_segments", sourceKey: `sms:${randomUUID()}`, quantity: 550 })).toMatchObject({ allowed: true, syncNeeded: true, plan: "starter" });
         expect(await reserveUsageInTransaction(inner, { businessId: starterBusiness, usageKind: "alert_sms_segments", sourceKey: `sms:${randomUUID()}`, quantity: 1 })).toMatchObject({ allowed: false, errorCode: "alert_sms_limit_reached" });
-        // Spend at the cap leaves the included seconds and no more, and a chat past the 50 included still goes through.
+        // Spend at the cap leaves the included seconds and no more. The plan bills no chats, and spend never stops them.
         expect((await getVoiceSecondsLeftInTransaction(inner, { businessId: starterBusiness })).seconds).toBe(9_000);
+        expect(await reserveWidgetChatUsageInTransaction(inner, { businessId: starterBusiness, conversationId: randomUUID() })).toEqual({ allowed: true, errorCode: null, plan: "starter" });
         expect(await reserveWidgetChatUsageInTransaction(inner, { businessId: starterBusiness, conversationId: randomUUID() })).toEqual({ allowed: true, errorCode: null, plan: "starter" });
       });
 
