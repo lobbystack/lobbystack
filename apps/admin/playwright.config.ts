@@ -53,8 +53,6 @@ const adminEnv = {
   TRUSTED_CLIENT_COUNTRY_HEADER: "cf-ipcountry",
   // The setup prompts journey opens the marketing site, which this hostname serves.
   MARKETING_HOSTS: "lobbystack.localhost",
-  // The widget settings journey creates a widget key, which stays off unless an operator opts in.
-  WIDGET_KEY_ISSUANCE_ENABLED: "true",
   // The first-visit intro cards open only for a browser with the opt-in
   // cookie (e2e/fixtures/page-intros.ts), so other specs never wait behind one.
   PAGE_INTROS_E2E_OPT_IN: "true",

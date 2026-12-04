@@ -30,12 +30,7 @@
     },
     "create": {
       "title": "Ajouter un widget",
-      "description": "Chaque widget a sa propre apparence et sa propre liste de sites.",
       "action": "Créer le widget"
-    },
-    "restricted": {
-      "title": "Vous ne pouvez pas encore ajouter de widgets",
-      "description": "Le clavardage sur le site Web est offert en accès limité. Vos widgets existants continuent de fonctionner, et vous pouvez toujours les modifier ou les mettre en pause."
     },
     "fields": {
       "label": "Nom",

@@ -18,7 +18,6 @@ export type Activation = {
   completedWebCalls: number;
   lastTestCall?: { id: string; startedAt: string; durationSeconds: number } | null;
   country?: string | null;
-  widgetsEnabled?: boolean;
   websiteImport: WebsiteImportSummary | null;
 };
 

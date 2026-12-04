@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 
 import { widgetKeys } from "@lobbystack/db";
 import { insertWidgetKeyInTransaction, requireActiveAgentInTransaction } from "@lobbystack/domain";
-import { isUuid, isWidgetKeyIssuanceEnabled, widgetConfigSchema } from "@lobbystack/shared";
+import { isUuid, widgetConfigSchema } from "@lobbystack/shared";
 
 import { jsonError } from "@/lib/api-helpers";
 import { operatorRoute } from "@/lib/operator-request";
@@ -35,17 +35,14 @@ function parseConfig(value: unknown): Record<string, unknown> {
   return parsed.data as unknown as Record<string, unknown>;
 }
 
-// The list also says whether this server makes new keys, so the widget page
-// needs no billing to know it: a partner's business has none. Each key names
-// the agent it answers as.
+// Each key names the agent it answers as.
 export const GET = operatorRoute(async ({ businessId, transaction }) => NextResponse.json(await transaction(async (tx) => {
   const rows = await tx.select().from(widgetKeys).where(eq(widgetKeys.businessId, businessId)).orderBy(desc(widgetKeys.createdAt));
   // The key is public (it sits in the website's script tag), so the dashboard can show its snippet again. Older keys kept only a hash.
-  return { keys: rows.map((row) => ({ ...serializeWidgetKeyConfig(row), agentId: row.agentId, key: row.status === "revoked" ? null : row.keyValue })), issuanceEnabled: isWidgetKeyIssuanceEnabled(process.env) };
+  return { keys: rows.map((row) => ({ ...serializeWidgetKeyConfig(row), agentId: row.agentId, key: row.status === "revoked" ? null : row.keyValue })) };
 })));
 
 export const POST = operatorRoute(async ({ businessId, body: input, transaction }) => NextResponse.json(await transaction(async (tx) => {
-  if (!isWidgetKeyIssuanceEnabled(process.env)) throw jsonError("New website chat widgets are not available yet.", 403, "widget_issuance_disabled");
   const body = input as { label?: string; allowedOrigins?: string[]; config?: Record<string, unknown>; agentId?: unknown };
   const agentId = body.agentId;
   if (agentId !== undefined && !isUuid(agentId)) throw jsonError("agentId must be a UUID.", 400, "invalid_request");

@@ -30,12 +30,7 @@
     },
     "create": {
       "title": "Agregar un widget",
-      "description": "Cada widget tiene su propio aspecto y su propia lista de sitios web.",
       "action": "Crear widget"
-    },
-    "restricted": {
-      "title": "Todavía no puede agregar widgets",
-      "description": "El chat del sitio web está en acceso limitado. Sus widgets actuales siguen funcionando y puede editarlos o pausarlos."
     },
     "fields": {
       "label": "Nombre",
