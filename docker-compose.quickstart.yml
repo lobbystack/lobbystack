@@ -149,6 +149,7 @@ services:
       INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:?Run scripts/quickstart.sh to generate .env}
       WIDGET_SESSION_SECRET: ${WIDGET_SESSION_SECRET:?Run scripts/quickstart.sh to generate .env}
       NUMBER_CLAIM_TOKEN_SECRET: ${NUMBER_CLAIM_TOKEN_SECRET:?Run scripts/quickstart.sh to generate .env}
+      NUMBER_TRIAL_MARK_SECRET: ${NUMBER_TRIAL_MARK_SECRET:-}
       WORKER_INTERNAL_URL: http://worker:3002
       # Phone calls only: the signing secret of the OpenAI webhook that points at
       # APP_BASE_URL/api/webhooks/openai/live.
