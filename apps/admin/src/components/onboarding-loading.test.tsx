@@ -96,7 +96,7 @@ describe("onboarding steps while they load", () => {
   it("holds the reading line and bar under the slide while the knowledge list answers", () => {
     renderLoading(<OnboardingReadingSurface documentId="document" />, true);
     const busy = document.querySelector("[aria-busy='true']")!;
-    expect(busy.textContent).toContain("reading.status");
+    expect(busy.textContent).toContain("reading.starting");
     expect(busy.querySelectorAll("[data-slot='skeleton']")).toHaveLength(2);
     expect(busy.closest("[data-slot='surface']")).toBeNull();
   });

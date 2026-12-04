@@ -23,11 +23,13 @@ import { RowCheckbox, SelectAllCheckbox, type Selection } from "./selection";
 
 export type WebsiteImport = NonNullable<KnowledgeSource["websiteImport"]>;
 
+/** Reading fills the bar to 70% by pages fetched, and indexing the rest by pages indexed. */
 export function websiteImportProgress(job: Pick<WebsiteImport, "status"> & Partial<WebsiteImport>): number {
   if (job.status === "queued") return 8;
   if (job.status === "failed") return 100;
-  const progress = job.crawlTotalCount && typeof job.crawlFinishedCount === "number" ? Math.round(job.crawlFinishedCount / job.crawlTotalCount * 100) : job.status === "indexing" ? 72 : 12;
-  return Math.max(job.status === "indexing" ? 72 : 8, Math.min(99, progress));
+  const share = job.crawlTotalCount && typeof job.crawlFinishedCount === "number" ? Math.min(1, job.crawlFinishedCount / job.crawlTotalCount) : null;
+  if (job.status === "indexing") return Math.min(99, 72 + Math.round((share ?? 0) * 27));
+  return share === null ? 12 : Math.max(8, Math.min(70, 8 + Math.round(share * 62)));
 }
 
 function summarize(value: string, length: number): string {

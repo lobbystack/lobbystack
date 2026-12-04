@@ -74,7 +74,7 @@ describe("the business's knowledge, one row per source", () => {
 
   it("shows import progress, and lets an import be cancelled after confirming", async () => {
     const fetchMock = setup({ rows: [website({ status: "processing", pageCount: 0, pagesOff: 0, websiteImport: job("crawling", { crawlFinishedCount: 8, crawlTotalCount: 10 }) })] });
-    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("80");
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("58");
     expect(screen.getByText("sections.knowledge.websiteImport.status.inProgress")).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: "actions.moreOptions" }));
     await userEvent.click(await screen.findByRole("menuitem", { name: "actions.cancelImport" }));
@@ -82,11 +82,14 @@ describe("the business's knowledge, one row per source", () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/knowledge/site?businessId=business", expect.objectContaining({ method: "PATCH", body: JSON.stringify({ action: "cancel" }) })));
   });
 
-  it("uses the original crawl and indexing progress bounds", () => {
+  it("fills the bar by pages fetched while the site is read, then by pages indexed", () => {
     const base = { id: "job", websiteUrl: "https://example.invalid", importedCount: 0, indexedCount: 0 };
     expect(websiteImportProgress({ ...base, status: "crawling" })).toBe(12);
+    expect(websiteImportProgress({ ...base, status: "crawling", crawlFinishedCount: null, crawlTotalCount: 50 })).toBe(12);
+    expect(websiteImportProgress({ ...base, status: "crawling", crawlFinishedCount: 5, crawlTotalCount: 10 })).toBe(39);
+    expect(websiteImportProgress({ ...base, status: "crawling", crawlFinishedCount: 20, crawlTotalCount: 10 })).toBe(70);
     expect(websiteImportProgress({ ...base, status: "indexing" })).toBe(72);
-    expect(websiteImportProgress({ ...base, status: "crawling", importedCount: 10, crawlFinishedCount: 20, crawlTotalCount: 10 })).toBe(99);
+    expect(websiteImportProgress({ ...base, status: "indexing", crawlFinishedCount: 10, crawlTotalCount: 10 })).toBe(99);
   });
 
   it("says a stalled website import stopped, and Try again reads the site again", async () => {
