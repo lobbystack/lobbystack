@@ -2829,7 +2829,7 @@ export const schema = {
 
 export type Schema = typeof schema;
 
-// A business's own registration with a carrier for a country that needs one (migration 0240): a Twilio bundle or a Telnyx requirement group. Carrier IDs and the review's outcome only; the submitted names, numbers and documents stay with the carrier.
+// A business's own registration with a carrier for a country that needs one (migration 0242): a Twilio bundle or a Telnyx requirement group. Carrier IDs and the review's outcome only; the submitted names, numbers and documents stay with the carrier.
 export const numberRegistrations = pgTable(
   "number_registrations",
   {
