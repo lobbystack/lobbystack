@@ -71,7 +71,7 @@ The business moves through one registration per country and kind of number. An a
 5. **Status**: Twilio calls `/api/webhooks/twilio/regulatory`, signed as its other webhooks are. The route checks the signature and queues `numberRegistration.sync`; the worker reads the bundle from Twilio and trusts nothing in the callback's body. Telnyx documents no requirement-group webhook, so a sweep every 30 minutes syncs open registrations on both carriers. A registration open 60 days fails.
 6. **Approval**: the worker searches the saved area, takes the preferred number if it's still for sale or the first other one, and creates a number claim with the registration's carrier IDs. `phoneNumber.provision` buys and routes it as today, passing the bundle and address (Twilio) or requirement group (Telnyx) instead of the deployment's.
 7. **Notifications**: approval and rejection each post a business notification and email the owner and admins. A bought number shows in the Numbers list as any other.
-8. **Rejection**: the registration shows **Not approved** and **Submit again**, which reopens the form empty. When the carrier names a field or document, the form marks it. The carrier's own reason text stays in the database for support, and the dashboard doesn't show it.
+8. **Rejection**: the registration shows **Not approved** and **Send again**, which reopens the form empty. When the carrier names a field or document, the form marks it. The carrier's own reason text stays in the database for support, and the dashboard doesn't show it.
 
 ### Where documents live
 
@@ -84,7 +84,7 @@ Numbers in these countries bill through the extra numbers add-on that exists tod
 The differences from extra numbers today:
 
 - **Every number costs**: plans include one number, and a number in these six countries is never the included one. `business_number_charges` gains `billed_at_cost`, and `billing.chargeExtraNumbers` bills those months even for the business's oldest number.
-- **Price from the carrier**: the search reads `getPhoneNumberMonthlyPrice` and signs the offer with it, and the worker reads it again before it buys. If the price at purchase is higher, the registration waits in **Price changed** until the owner accepts the new price.
+- **Price from the carrier**: the admin reads `getPhoneNumberMonthlyPrice` when the business opens the form and again when it submits, and stores that price with the registration. The number bills at that price.
 - **Proration**: none. The carrier bills a full month from purchase, so the business pays a full month too, at the add-on's next renewal.
 - **Add-on first**: a paid registration needs the add-on live before it submits, through the checkout extra numbers use.
 
@@ -104,20 +104,20 @@ The trial number costs the business nothing, and LobbyStack pays the carrier's f
 
 - **Onboarding number step**: area picker, the form, then **In review** with **Continue**
 - **Agent phone page**: **Buy a number** opens the same form in a registration country without an approved registration, and buys at once with one
-- **Numbers settings**: a **Registrations** section lists each registration's country, kind and status (**In review**, **Approved**, **Not approved**, **Price changed**), with **Submit again** on a rejected one
+- **Agent phone page**: the registration's country and status (**In review**, **Approved**, **Not approved**), with **Send again** on a rejected one
 - **Public API and CLI**: unchanged in the first version. A search in a registration country answers `409 number_registration_required`
 
 Every refusal stays neutral: no copy explains the review, the documents' purpose or anti-abuse rules.
 
 ## Data, RLS and migrations
 
-One migration adds `number_registrations`, scoped to a business:
+Migration 0240 adds `number_registrations`, scoped to a business. Migration 0241 adds its `trial` column, `business_number_charges.billed_at_cost`, and the functions that reserve a registered number and start its charges:
 
 | Column | Holds |
 | --- | --- |
 | `business_id`, `agent_id`, `created_by` | Owner, the agent the number joins, who submitted |
 | `carrier`, `country_code`, `number_kind` | Carrier and what it covers |
-| `status` | `in_review`, `approved`, `rejected`, `price_changed`, `failed`, `canceled` |
+| `status` | `submitting`, `in_review`, `approved`, `rejected`, `failed`, `canceled` |
 | `carrier_registration_id`, `carrier_end_user_id`, `carrier_address_id`, `carrier_document_ids` | Carrier IDs only |
 | `selection` | Area and preferred number |
 | `monthly_price_cents` | Price shown at submission |
@@ -125,7 +125,7 @@ One migration adds `number_registrations`, scoped to a business:
 | `rejection_reason`, `rejected_fields` | The carrier's reason and flagged items |
 | `submitted_at`, `decided_at`, `last_synced_at` | Timeline |
 
-The migration enables and forces row-level security with the business policy the other tenant tables use, grants the app and worker roles, and adds a unique index on one open registration per business, country and kind. `business_number_charges` gains `billed_at_cost boolean not null default false`. The highest migration on `main` today is `0238`, and open pull request #496 takes `0239`, so this one takes `0240`.
+The migration enables and forces row-level security with the business policy the other tenant tables use, grants the app and worker roles, and adds a unique index on one open registration per business, country and kind. `business_number_charges` gains `billed_at_cost boolean not null default false`. The highest migration on `main` today is `0238`, and open pull request #496 takes `0239`.
 
 ## Telemetry
 
@@ -154,9 +154,10 @@ No event carries a field value, file name or carrier ID.
 ## Pull requests
 
 1. This spec.
-2. Backend: migration, carrier registration adapters for Twilio and Telnyx, the domain module, the submit and status routes, the webhook, the sync and sweep jobs, purchase on approval, notifications and telemetry.
-3. Dashboard: the area picker, the form, the statuses in onboarding and on the phone and Numbers pages, in four languages.
-4. Billing at cost, the trial rules, the Help Center in English, French and Spanish, and the changelog in four languages.
+2. Carrier registrars for Twilio and Telnyx, and purchases under a business's registration.
+3. The lifecycle: migration 0240, the domain module, the submit and status routes, the webhook, the sync and sweep jobs, purchase on approval, notifications and telemetry.
+4. Dashboard: the form and the statuses in onboarding and on the agent's phone page, in four languages. The area picker waits for a later change; the worker buys in the country when no area is set.
+5. Billing at cost, the trial rules, the Help Center in English, French and Spanish, and the changelog in four languages.
 
 ## Verification
 
