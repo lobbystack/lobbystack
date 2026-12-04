@@ -146,6 +146,7 @@ export const BILLING_EVENT_NAMES = [
   "billing.package_subscription_started",
   "billing.extra_number_bought",
   "billing.number_country_mismatch",
+  "billing.website_chat_refused",
 ] as const;
 
 export const OPERATIONS_EVENT_NAMES = [
@@ -407,6 +408,8 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   "billing.extra_number_bought": ["businessId", "countryCode", "charged"],
   // The dashboard refused a number search or claim whose browser time zone is in another country than the account's first sighting.
   "billing.number_country_mismatch": ["businessId", "operation", "firstCountry", "requestCountry"],
+  // A website chat message the plan's limits refused. reason: message_cap, ai_spend_cap or chat_allowance. Never the message or the visitor.
+  "billing.website_chat_refused": ["businessId", "plan", "reason"],
   "voice.call_started": [
     "businessId",
     "deploymentMode",

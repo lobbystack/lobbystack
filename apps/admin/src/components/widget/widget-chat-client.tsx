@@ -25,7 +25,6 @@ type WidgetConfigPayload = {
     localeOverride?: InterfaceLocale;
     leadForm?: { enabled: boolean; requirePhone?: boolean; requireEmail?: boolean; showBeforeChat?: boolean };
   };
-  billing: { chatAllowed: boolean; plan: string };
   greeting?: string;
   snapshotPresent: boolean;
   businessSlug?: string;
@@ -65,7 +64,8 @@ function chatErrorKey(error: unknown): string {
   if (!(error instanceof Error)) return "chat.sendingFailed";
   try {
     const parsed = JSON.parse(error.message) as { code?: unknown };
-    return parsed.code === "chat_ai_limit_reached" ? "chat.limitReached" : "chat.sendingFailed";
+    // Whatever refused the message, the visitor sees the same line.
+    return parsed.code === "chat_unavailable" ? "chat.unavailable" : "chat.sendingFailed";
   } catch {
     return "chat.sendingFailed";
   }

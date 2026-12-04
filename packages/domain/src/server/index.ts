@@ -77,6 +77,7 @@ export { verificationCodeSmsBody } from "./verificationCode";
 export * from "./phoneNumbers";
 export * from "./widgetLiveChat";
 export * from "./widgetKeys";
+export * from "./widgetChatLimits";
 export * from "./privacy";
 export * from "./publicApi";
 export * from "./oauth";

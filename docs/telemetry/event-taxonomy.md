@@ -161,11 +161,14 @@ The answer gap skips caller speech that ended while the agent was still talking,
 
 `billing.number_country_mismatch` fires when the dashboard refuses a number search or claim because the browser's time zone is in another country than the account's first-sighted one, which numbers come from. It carries `operation` (`search` or `claim`), `firstCountry` and `requestCountry`, two-letter country codes, and is recorded after the refusal, so a reporting failure never changes it.
 
+`billing.website_chat_refused` fires when the chat route turns a visitor's website chat message away on the business's limits, before anything saves the message. `reason` is `message_cap` when the conversation already has its plan's visitor messages, `ai_spend_cap` when the month's chat replies cost the plan's AI cap, or `chat_allowance` when the month's conversations are used up. It also carries `plan`, and never the message or the visitor. Rate limit refusals don't record it.
+
 - `billing.subscription_started`
 - `billing.subscription_canceled`
 - `billing.package_subscription_started`
 - `billing.extra_number_bought`
 - `billing.number_country_mismatch`
+- `billing.website_chat_refused`
 
 ### Operations events
 

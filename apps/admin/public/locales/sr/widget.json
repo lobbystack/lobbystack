@@ -7,7 +7,7 @@
     "close": "Zatvori čet",
     "sendingFailed": "Nismo uspeli da pošaljemo poruku. Pokušajte ponovo.",
     "loadingTranscript": "Učitavamo Vaš razgovor…",
-    "limitReached": "Trenutno ne možemo da odgovorimo ovde. Pozovite nas ili pokušajte kasnije.",
+    "unavailable": "Čet trenutno nije dostupan.",
     "pendingLabel": "Piše…",
     "handoffBanner": "Neko iz našeg tima će Vam uskoro odgovoriti ovde.",
     "waitingForTeam": "Zamolili smo nekoga iz našeg tima da Vam se pridruži. U međuvremenu možete nastaviti da pišete.",

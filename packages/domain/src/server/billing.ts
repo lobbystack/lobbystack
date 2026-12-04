@@ -88,17 +88,22 @@ export async function getWidgetChatAllowance(
   context: DomainContext,
   input: { businessId: string },
 ): Promise<WidgetChatBillingAllowance> {
-  return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
-    // Decides whether to offer the chat without writing; each chat's reservation counts again.
-    const status = await readUsageStatusInTransaction(tx, { businessId: input.businessId });
-    const { allowance, overage, poolPartnerId } = await loadEntitlement(tx, input.businessId);
-    const refused = { allowed: false, errorCode: billingErrorCodes.chatAiLimitReached, plan: status.plan };
-    // Past its allowance, a chat needs overage, and room under the cap when a package prices it.
-    if (allowance.chats !== null && (status.chatAiBlocked || (!overage.enabled && Math.max(0, allowance.chats - status.chatAiTokensUsed) < 1))) return refused;
-    // A partner's business also needs a chat left in its partner's pool: its tier's, or the one its host set.
-    if (poolPartnerId && poolLeft(await readPartnerPoolInTransaction(tx, { partnerId: poolPartnerId, periodKey: periodKeyFor() }), "chat_ai_tokens") < 1) return refused;
-    return { allowed: true, errorCode: null, plan: status.plan };
-  });
+  return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => await readWidgetChatAllowanceInTransaction(tx, input));
+}
+
+/** Whether the business has a chat left, read without writing; each chat's reservation counts again. */
+export async function readWidgetChatAllowanceInTransaction(
+  tx: DatabaseTransaction,
+  input: { businessId: string },
+): Promise<WidgetChatBillingAllowance> {
+  const status = await readUsageStatusInTransaction(tx, { businessId: input.businessId });
+  const { allowance, overage, poolPartnerId } = await loadEntitlement(tx, input.businessId);
+  const refused = { allowed: false, errorCode: billingErrorCodes.chatAiLimitReached, plan: status.plan };
+  // Past its allowance, a chat needs overage, and room under the cap when a package prices it.
+  if (allowance.chats !== null && (status.chatAiBlocked || (!overage.enabled && Math.max(0, allowance.chats - status.chatAiTokensUsed) < 1))) return refused;
+  // A partner's business also needs a chat left in its partner's pool: its tier's, or the one its host set.
+  if (poolPartnerId && poolLeft(await readPartnerPoolInTransaction(tx, { partnerId: poolPartnerId, periodKey: periodKeyFor() }), "chat_ai_tokens") < 1) return refused;
+  return { allowed: true, errorCode: null, plan: status.plan };
 }
 
 export async function reserveWidgetChatUsageInTransaction(
