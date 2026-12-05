@@ -169,14 +169,21 @@ export type KnowledgePassage = {
 };
 
 // How much a website page's kind weighs in search. A business's pricing page
-// comes first, then its product, service and solution pages, which often
+// comes first on price questions, then its product, service and solution pages, which often
 // repeat a short price FAQ, then its home, about and contact pages, its blog
 // posts, and API reference and changelog pages last.
 const PAGE_KIND_WEIGHTS: Record<WebsitePageKind, number> = { pricing: 2, product: 1.5, general: 1.3, docs: 1.1, other: 1, blog: 0.8, reference: 0.6 };
 
-/** A passage's search weight: its website page's kind, or 1 for a file. */
-export function knowledgePassageWeight(passage: Pick<KnowledgePassage, "sourceUrl">): number {
-  return passage.sourceUrl ? PAGE_KIND_WEIGHTS[websitePageKind(passage.sourceUrl)] : 1;
+/**
+ * A passage's search weight: its website page's kind, or 1 for a file. A
+ * pricing page weighs as a pricing page only on a price question, and as any
+ * other page on the rest, so its plan tables don't answer "does it go through
+ * a SIP trunk".
+ */
+export function knowledgePassageWeight(passage: Pick<KnowledgePassage, "sourceUrl">, options: { priceQuestion?: boolean } = {}): number {
+  if (!passage.sourceUrl) return 1;
+  const kind = websitePageKind(passage.sourceUrl);
+  return kind === "pricing" && options.priceQuestion === false ? PAGE_KIND_WEIGHTS.other : PAGE_KIND_WEIGHTS[kind];
 }
 
 // The most passages one page or file takes of a search's results while other
@@ -261,13 +268,15 @@ export function isPricingPassage(passage: Pick<KnowledgePassage, "sourceUrl">): 
  * KNOWLEDGE_PASSAGES_PER_SECTION; their further passages fill the places
  * other passages leave. Returns the top `limit`.
  *
- * For a price question, pass the pricing pages' passages as `pricingPages`.
+ * Pass `priceQuestion` false for a question that isn't about price, so
+ * pricing pages weigh as other pages. For a price question, pass the pricing
+ * pages' passages as `pricingPages`.
  * Each scores one more first place, so they rise above other pages while the
  * lists still decide their order and which language copy stays; their order
  * in `pricingPages` breaks ties. The best pricing passage then takes first
  * place, even when it ranked below a page that both lists placed first.
  */
-export function fuseKnowledgeRanks(lists: KnowledgePassage[][], limit = 6, options: { pricingPages?: KnowledgePassage[] } = {}): KnowledgePassage[] {
+export function fuseKnowledgeRanks(lists: KnowledgePassage[][], limit = 6, options: { pricingPages?: KnowledgePassage[]; priceQuestion?: boolean } = {}): KnowledgePassage[] {
   const ranked = new Map<string, { passage: KnowledgePassage; score: number }>();
   const add = (passage: KnowledgePassage, score: number) => {
     const existing = ranked.get(passage.chunkId);
@@ -289,7 +298,7 @@ export function fuseKnowledgeRanks(lists: KnowledgePassage[][], limit = 6, optio
   }
   const tieOrder = (passage: KnowledgePassage) => pricingOrder.get(passage.chunkId) ?? Infinity;
   const ordered = [...ranked.values()]
-    .map(row => ({ ...row, score: row.score * knowledgePassageWeight(row.passage) }))
+    .map(row => ({ ...row, score: row.score * knowledgePassageWeight(row.passage, options.priceQuestion === undefined ? {} : { priceQuestion: options.priceQuestion }) }))
     .sort((a, b) => b.score - a.score || tieOrder(a.passage) - tieOrder(b.passage) || a.passage.chunkId.localeCompare(b.passage.chunkId))
     .map(row => row.passage);
   const copyOf = new Map<string, string>();

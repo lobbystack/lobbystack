@@ -828,7 +828,7 @@ export async function searchKnowledgeEvidence(
   const candidates = fuseKnowledgeRanks([
     lexicalResult.status === "fulfilled" ? lexicalResult.value : [],
     semanticResult.status === "fulfilled" ? semanticResult.value : [],
-  ], Math.min(6, Math.max(1, input.limit ?? 6)), priceQuestion ? { pricingPages: pricingResult.status === "fulfilled" ? pricingResult.value : [] } : {});
+  ], Math.min(6, Math.max(1, input.limit ?? 6)), priceQuestion ? { priceQuestion, pricingPages: pricingResult.status === "fulfilled" ? pricingResult.value : [] } : { priceQuestion });
   // Recheck revisions after parallel retrieval so an in-flight edit cannot label old chunks as current.
   let validationFailed = false;
   const current = candidates.length ? await execute(sql`${select} WHERE ${filters} AND (${sql.join(candidates.map(p => sql`(c.document_id = ${p.documentId} AND d.revision = ${p.sourceRevision} AND c.sequence BETWEEN ${p.sequence - 1} AND ${p.sequence + 1})`), sql` OR `)})`).catch(() => { validationFailed = true; return []; }) : [];

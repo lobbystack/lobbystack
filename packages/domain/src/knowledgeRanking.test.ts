@@ -43,6 +43,15 @@ describe("knowledge ranking", () => {
     expect(weight("https://example.com/solutions/dental-clinics")).toBeGreaterThan(weight("https://example.com/about"));
     expect(weight("https://example.com/blog/pricing-compared")).toBeLessThan(weight(null));
   });
+  it("weighs a pricing page as any other page on a question that isn't about price", () => {
+    expect(knowledgePassageWeight({ sourceUrl: "https://example.com/pricing" }, { priceQuestion: false })).toBe(knowledgePassageWeight({ sourceUrl: "https://example.com/careers" }));
+    expect(knowledgePassageWeight({ sourceUrl: "https://example.com/pricing" }, { priceQuestion: true })).toBeGreaterThan(knowledgePassageWeight({ sourceUrl: "https://example.com/solutions/dental-clinics" }));
+    const page = (id: string, url: string): KnowledgePassage => ({ ...passage(id), documentId: url, sourceUrl: url });
+    const pricing = page("pricing", "https://example.com/pricing");
+    const setup = page("setup", "https://docs.example.com/self-hosting/phone-calls");
+    expect(fuseKnowledgeRanks([[setup, pricing], [setup, pricing]], 6, { priceQuestion: false }).map(p => p.chunkId)).toEqual(["setup", "pricing"]);
+    expect(fuseKnowledgeRanks([[setup, pricing], [setup, pricing]]).map(p => p.chunkId)).toEqual(["pricing", "setup"]);
+  });
   it("ranks a guide above API reference and changelog pages that matched the question better", () => {
     const page = (id: string, url: string): KnowledgePassage => ({ ...passage(id), documentId: url, sourceUrl: url });
     const reference = Array.from({ length: 6 }, (_, i) => page(`reference-${i}`, `https://docs.example.com/api-reference/calls/operation-${i}`));
