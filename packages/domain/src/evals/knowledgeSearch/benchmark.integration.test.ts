@@ -43,7 +43,7 @@ describe.skipIf(!owner)("knowledge search benchmark, keywords only", () => {
   afterAll(async () => {
     if (owner && businessId) await deleteBenchmarkBusinesses(owner.db, [businessId]);
     await Promise.all([owner?.pool.end(), worker?.pool.end()]);
-  });
+  }, 60_000);
 
   it("finds the answers it found before", () => {
     expect(report.recallAt6).toBeGreaterThanOrEqual(0.55);
