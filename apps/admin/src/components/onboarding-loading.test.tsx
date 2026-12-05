@@ -106,8 +106,8 @@ describe("onboarding steps while they load", () => {
     const busy = Array.from(document.querySelectorAll("[aria-busy='true']"));
     expect(busy).toHaveLength(2);
     const form = busy.find((element) => element.textContent?.includes("meet.name"))!;
-    for (const label of ["meet.name", "fields.voice.label", "meet.greeting", "meet.language"]) expect(form.textContent).toContain(label);
-    expect(form.querySelectorAll("[data-slot='skeleton']")).toHaveLength(4);
+    for (const label of ["meet.name", "fields.voice.label", "meet.greeting", "meet.greetingNotice", "meet.language"]) expect(form.textContent).toContain(label);
+    expect(form.querySelectorAll("[data-slot='skeleton']")).toHaveLength(5);
     expect(screen.queryByText("test panel")).toBeNull();
   });
 });

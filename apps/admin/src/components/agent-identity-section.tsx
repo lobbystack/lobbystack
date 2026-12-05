@@ -72,7 +72,7 @@ export function AgentIdentitySection({ agentId, businessId, canManage }: AgentSe
       <h2 className="type-title">{t("agent:identity.title")}</h2>
       <Surface className="flex flex-col">
         <TextSettingRow description={t("agent:fields.name.hint")} disabled={loading || !profile} id="agent-name" label={t("agent:fields.name.label")} maxLength={AGENT_NAME_MAX_LENGTH} onSave={(value) => saveText("name", value)} placeholder={t("agent:fields.name.placeholder")} readOnly={!canManage} singleLine value={profile?.name ?? ""} />
-        <TextSettingRow description={t("agent:fields.greeting.hint")} disabled={loading || !profile} id="agent-greeting" label={t("agent:fields.greeting.label")} maxLength={AGENT_TEXT_MAX_LENGTH} onSave={(value) => saveText("greeting", value)} placeholder={t("agent:fields.greeting.placeholder")} readOnly={!canManage} value={profile?.greeting ?? ""} />
+        <TextSettingRow description={t("agent:fields.greeting.hint")} disabled={loading || !profile} id="agent-greeting" label={t("agent:fields.greeting.label")} maxLength={AGENT_TEXT_MAX_LENGTH} note={t("agent:fields.greeting.notice")} onSave={(value) => saveText("greeting", value)} placeholder={t("agent:fields.greeting.placeholder")} readOnly={!canManage} value={profile?.greeting ?? ""} />
         <Item className={settingRowClassName} variant="default">
           <ItemContent>
             <ItemTitle>{t("agent:fields.voice.label")}</ItemTitle>

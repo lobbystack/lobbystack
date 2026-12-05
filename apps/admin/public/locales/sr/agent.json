@@ -312,7 +312,8 @@
     "greeting": {
       "label": "Pozdrav",
       "placeholder": "Dobar dan, hvala što ste nas pozvali…",
-      "hint": "Prvo što vaš agent kaže."
+      "hint": "Prvo što vaš agent kaže.",
+      "notice": "Pozivi se snimaju i na njih odgovara AI. Prema važećem zakonu, obaveštavanje pozivalaca je vaša odgovornost."
     },
     "defaultLocale": {
       "label": "Jezik pozivalaca",
