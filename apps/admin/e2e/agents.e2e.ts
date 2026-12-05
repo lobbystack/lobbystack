@@ -38,6 +38,8 @@ test("on Free, adding a second agent opens the plans instead", async ({ page }, 
     await dialog.getByRole("button", { name: navCopy.agents.add, exact: true }).click();
     expect((await refused).status()).toBe(402);
     await expect(page.getByRole("dialog").getByText(settingsCopy.billing.upgradeDialog.title, { exact: true })).toBeVisible();
+    // The plans answer the refusal on their own, with no error toast.
+    await expect(page.locator("[data-sonner-toast]")).toHaveCount(0);
     await expect(page).toHaveURL(/\/agents$/);
     expect(await database.db.select({ id: agents.id }).from(agents).where(eq(agents.businessId, owner.businessId))).toHaveLength(1);
   } finally {
