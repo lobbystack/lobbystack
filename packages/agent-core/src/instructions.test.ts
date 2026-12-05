@@ -3,7 +3,7 @@ import { demoSnapshot, runtimeLocales } from "@lobbystack/shared";
 import { DateTime } from "luxon";
 import { describe, expect, it, vi } from "vitest";
 
-import { buildAgentInstructions, buildLiveInstructions, liveLanguage, UNANSWERED_QUESTION_RULE } from "./instructions";
+import { buildAgentInstructions, buildLiveInstructions, FACTS_FIRST_RULE, liveLanguage, partialAnswerRule, PLAIN_CONCLUSION_RULE, UNANSWERED_QUESTION_RULE } from "./instructions";
 
 const callStart = DateTime.fromISO("2026-10-01T18:30:00.000Z");
 
@@ -74,7 +74,7 @@ describe("buildLiveInstructions", () => {
       ],
     }, "voice", callStart);
 
-    expect(instructions).toContain("answer questions about them yourself without delegating");
+    expect(instructions).toContain("When the facts list the opening hours or the services, answer questions about them yourself too.");
     expect(instructions).toContain("The call started on Thursday, October 1, 2026, at 2:30 PM (America/Toronto).");
     expect(instructions).toContain("Opening hours (America/Toronto):\nSunday: closed\nMonday: 9:00 AM to 5:00 PM");
     expect(instructions).toContain("Friday: 9:00 AM to 4:00 PM\nSaturday: closed");
@@ -206,7 +206,7 @@ describe("buildLiveInstructions", () => {
     expect(instructions).toContain("- Appointment requests: pass a requested day and time to the team");
     expect(instructions).not.toContain("- Appointments: check open times");
     expect(instructions).not.toContain("- Transfers:");
-    expect(instructions).toContain("Do not delegate to the backend when:\n- The business facts below answer the question.");
+    expect(instructions).toContain("Do not delegate to the backend when:\n- The business facts below answer the question, the \"About the business\" profile included.");
   });
 
   // The profile is written from the text entries first, so they don't go in the prompts again.
@@ -668,6 +668,50 @@ describe("staying on topic", () => {
     expect(instructions).toContain(topic);
     expect(instructions).toContain(`Decline it yourself without delegating: say briefly that you can only help with questions about ${demoSnapshot.displayName}, and ask what you can help with.`);
     expect(instructions.indexOf(topic)).toBeLessThan(instructions.indexOf("Delegation policy:"));
+  });
+
+  // On LobbyStack calls on 2026-12-01 and 2026-12-04, the profile held the
+  // answer, yet the agent searched, found nothing and said it didn't know.
+  it("has the backend and website chat answer from the profile before searching", () => {
+    for (const channel of ["web_chat", "sms", "instagram", "voice", "web_voice"] as const) {
+      const instructions = buildAgentInstructions(demoSnapshot, { channel });
+      expect(instructions).toContain(FACTS_FIRST_RULE);
+      expect(instructions).toContain("Never state availability, prices or policies that neither the business facts below nor a tool result gives.");
+      expect(instructions).not.toContain("you haven't looked up");
+    }
+  });
+
+  it("lets the backend, website chat and GPT-Live state a conclusion a fact states plainly, and nothing from general knowledge", () => {
+    for (const instructions of [buildAgentInstructions(demoSnapshot, { channel: "web_chat" }), buildAgentInstructions(demoSnapshot, { channel: "voice" }), buildLiveInstructions(demoSnapshot, "voice", callStart), buildLiveInstructions(demoSnapshot, "web_voice", callStart)]) {
+      expect(instructions).toContain(PLAIN_CONCLUSION_RULE);
+    }
+    expect(PLAIN_CONCLUSION_RULE).toContain("Never fill a gap with general knowledge about the world.");
+  });
+
+  it("has GPT-Live answer from the profile itself, and still delegate open times and bookings", () => {
+    const instructions = buildLiveInstructions({ ...demoSnapshot, summary: "Plans start at $30 a month." }, "voice", callStart);
+    expect(instructions).toContain("Answer questions about what the business offers, its plans and prices, and about you from the profile yourself, without delegating.");
+    expect(instructions).toContain("Open times and bookings still go to the backend.");
+    expect(instructions).toContain("- The caller wants an appointment or to change one, wants a person, or wants to leave a message.");
+  });
+
+  it("has the backend and website chat prefer the business's own price over an example", () => {
+    for (const channel of ["web_chat", "voice"] as const) {
+      expect(buildAgentInstructions(demoSnapshot, { channel })).toContain("When the business facts and a search result give different prices, use the one that is specific and clearly the business's own offer, never an example or illustration.");
+    }
+  });
+
+  // On a LobbyStack browser call on 2026-12-01, the agent said it had nothing on a question it could half answer.
+  it("has the backend and website chat give the part of an answer they have, and save the rest", () => {
+    for (const channel of ["web_chat", "voice", "web_voice"] as const) {
+      const instructions = buildAgentInstructions(demoSnapshot, { channel });
+      expect(instructions).toContain(partialAnswerRule(true));
+      expect(partialAnswerRule(true)).toContain("give that part, then say which part you don't have, save that part with saveUnansweredQuestion, and offer a message for that part only.");
+    }
+    // A prospect demo saves nothing, so its rule doesn't name the tool.
+    const demo = buildAgentInstructions(demoSnapshot, { channel: "web_voice", intakeOnly: true });
+    expect(demo).toContain(partialAnswerRule(false));
+    expect(partialAnswerRule(false)).not.toContain("saveUnansweredQuestion");
   });
 
   it("keeps website chat replies short", () => {

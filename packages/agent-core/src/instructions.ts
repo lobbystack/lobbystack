@@ -104,6 +104,28 @@ function topicRule(snapshot: BusinessContextSnapshot, decline: string, selfQuest
 export const CLAIMED_ACTIONS_RULE = "Never say you did, set up, created, checked or looked something up unless a tool did it in this conversation. Don't ask for details for something no tool here does, such as setting up an account.";
 const LIVE_CLAIMED_ACTIONS_RULE = "Never say you did, set up, created, checked or looked something up unless a backend result on this call says it was done. Don't ask for details for something the backend can't do, such as setting up an account.";
 
+// On a LobbyStack call on 2026-12-04, the business profile said which model
+// the voice runs on. GPT-Live still delegated whether it runs on another
+// company's, and the backend searched, found nothing and said it didn't know.
+// Both read the profile as something to check rather than an answer, and
+// neither would conclude "no" from a fact that names the one it uses.
+/** The backend agent and website chat answer from the profile when it has the answer, and search when it doesn't. */
+export const FACTS_FIRST_RULE = "The business profile and the other business facts below count as looked up. When they answer a question, answer from them without searching, and search when they don't. Use your tools for opening hours, open times, appointments and messages.";
+/** Shared by GPT-Live and the backend agent: no guesses, but a conclusion a fact states plainly is an answer. */
+export const PLAIN_CONCLUSION_RULE = "You may state a conclusion that follows directly from a fact you have: when the facts name the provider or product the business uses, that answers whether it uses a different one. Never fill a gap with general knowledge about the world.";
+// The profile and a searched page can both quote prices, and a page can show
+// an example. One short line, so it doesn't crowd the rest.
+const CONFLICTING_PRICES_RULE = "When the business facts and a search result give different prices, use the one that is specific and clearly the business's own offer, never an example or illustration. If you can't tell, say only what you're sure of and offer to take a message.";
+
+// On a LobbyStack browser call on 2026-12-01, a caller asked how minutes and
+// phone lines work when self-hosting. The profile and a search passage both
+// said who the self-hoster pays, but the agent said it had nothing that
+// answered, because neither covered one part of the question.
+/** The backend agent and website chat give the part of an answer they have. */
+export function partialAnswerRule(saves: boolean): string {
+  return `When what you have answers part of a question, give that part, then say which part you don't have${saves ? ", save that part with saveUnansweredQuestion," : ""} and offer a message for that part only. Never say you have nothing on a question you can partly answer.`;
+}
+
 /** Questions the agent can't answer reach the business's list of unanswered questions through this. */
 export const UNANSWERED_QUESTION_RULE = "Whenever you can't answer a question about the business, because neither your tools nor the business facts answer it, save the question with saveUnansweredQuestion before you say so, even when the caller doesn't want a message.";
 
@@ -155,7 +177,11 @@ export function buildAgentInstructions(snapshot: BusinessContextSnapshot, conver
     voice
       ? "Return the relevant facts, the request's current status, and the next step, in a few short plain sentences with no markdown, lists or URLs. Report an action as complete only after the tool confirms success. If the outcome is unclear, say so and what needs to be checked. When it helps the caller, give the next step that moves them forward, such as offering to book, a detail you still need, or asking whether they need anything else."
       : "",
-    "Use your tools for hours, services, business facts, appointments and messages. Never state availability, prices or policies you haven't looked up.",
+    FACTS_FIRST_RULE,
+    "Never state availability, prices or policies that neither the business facts below nor a tool result gives.",
+    PLAIN_CONCLUSION_RULE,
+    CONFLICTING_PRICES_RULE,
+    partialAnswerRule(capabilities.tools.includes("saveUnansweredQuestion")),
     // Told only to say so and offer a message, the agent offered one and skipped the save.
     capabilities.tools.includes("saveUnansweredQuestion")
       ? "Answer questions about the business only from your tools and the business facts below, never from general knowledge or a guess. When they don't have the answer, first save the question with saveUnansweredQuestion, then say you don't have that information and offer to take a message so the team can follow up, unless one was already offered."
@@ -323,7 +349,8 @@ export function buildLiveInstructions(snapshot: BusinessContextSnapshot, channel
       "- The caller says goodbye or is done (\"that's it\", \"nothing else\"), so the backend can end the call.",
       "- The call is spam or the caller is abusive, so the backend can end the call.",
       "Do not delegate to the backend when:",
-      "- The business facts below answer the question. When they list the opening hours or the services, answer questions about them yourself without delegating.",
+      // See FACTS_FIRST_RULE: GPT-Live delegated a question the profile answered.
+      "- The business facts below answer the question, the \"About the business\" profile included. Answer questions about what the business offers, its plans and prices, and about you from the profile yourself, without delegating. When the facts list the opening hours or the services, answer questions about them yourself too. Open times and bookings still go to the backend.",
       "- You can answer from the conversation or from a backend result that still answers it.",
       "- You need a brief clarification to understand the request.",
       "Ending the call always goes to the backend, even though you could answer a goodbye yourself.",
@@ -342,6 +369,7 @@ export function buildLiveInstructions(snapshot: BusinessContextSnapshot, channel
       ...(phone ? ["When a backend result says the call is being transferred, tell the caller you're connecting them now, then stop talking."] : []),
     ].join("\n"),
     "Never make up availability, prices, or policies.",
+    PLAIN_CONCLUSION_RULE,
     LIVE_CLAIMED_ACTIONS_RULE,
     phone ? "" : WEB_MESSAGE_CONTACT,
     EMAIL_SPELLING_RULE,
