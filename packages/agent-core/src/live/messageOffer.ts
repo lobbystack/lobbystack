@@ -8,15 +8,28 @@ import { z } from "zod";
 // from the model, not from matching its words, so this works in every caller
 // language.
 
-/** What the agent returns for each delegated request on a live call. */
-export const LIVE_ANSWER_SCHEMA = z.object({
+const MESSAGE_FIELDS = {
   answer: z.string().describe("What to tell the caller: the relevant facts and the request's current status, in a few short plain sentences with no markdown, lists or URLs. Leave out the next step, and never put an offer to take a message here."),
   nextStep: z.string().describe("The next step to offer the caller, in one short sentence, or an empty string when there is none."),
   nextStepOffersMessage: z.boolean().describe("True when nextStep offers to take a message, to pass the question on, or to have the team get back to the caller. Asking for a detail of a message the caller already agreed to leave isn't an offer."),
   callerDeclinedMessage: z.boolean().describe("True when the caller turned down an offer to take a message anywhere in the conversation."),
   callerAskedForTeam: z.boolean().describe("True when the caller's most recent request is to leave a message or to reach the team."),
   callerLeavingMessage: z.boolean().describe("True when the caller agreed to leave a message, by asking or by accepting an offer, and it isn't saved yet."),
-});
+};
+
+// The unanswered question is decided with the answer in view. Saved with a
+// tool before the answer, the question went on the list even when the answer
+// gave it, such as "do you use another provider?" when the facts name the one
+// the business uses.
+const unansweredQuestion = (teamLanguage: string) => z.string().describe(`When your answer says the business's information doesn't answer a question the caller asked about the business, that part as a short, self-contained question for the team, in ${teamLanguage}. An empty string otherwise: when the answer gives it, fully or by a plain conclusion, for a question the caller didn't ask, and for a general question or a request outside the business.`);
+
+/** What the agent returns for each delegated request on a live call, with the question for the team in its language. */
+export function liveAnswerSchema(teamLanguage: string) {
+  return z.object({ ...MESSAGE_FIELDS, unansweredQuestion: unansweredQuestion(teamLanguage) });
+}
+
+/** Reads an answer. An answer without the unanswered question still reads, as from a model that left it out. */
+export const LIVE_ANSWER_SCHEMA = z.object({ ...MESSAGE_FIELDS, unansweredQuestion: z.string().optional() });
 
 export type LiveAnswer = z.infer<typeof LIVE_ANSWER_SCHEMA>;
 
