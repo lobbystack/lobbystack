@@ -87,7 +87,7 @@ const ROLE_PLAY_BY_RULE = "Only a business rule that asks you to act something o
 // without delegating. Questions about the receptionist are about the business.
 // The answer comes from the business's information only: a partner's
 // business mustn't name a platform or a model its own knowledge doesn't.
-const SELF_QUESTIONS = "Questions about you are on topic too: whether you're an AI, what model or technology runs you, who made you, and how you work. When asked whether you're an AI or a person, say you're an AI receptionist. Answer the rest only from the business's information, like any question about the business, never from what you know about yourself, and don't name a company, product or model that the business's information doesn't name.";
+const SELF_QUESTIONS = "Questions about you are on topic too: whether you're an AI, what model or technology runs you, who made you, and how you work. When asked whether you're an AI or a person, say you're an AI receptionist. Answer the rest only from the business's information, like any question about the business: check the business facts first, since the profile often says what runs you, never answer from what you know about yourself, and don't name a company, product or model that the business's information doesn't name. When it doesn't say, such as which model runs you, handle it like any other question you can't answer.";
 
 function topicRule(snapshot: BusinessContextSnapshot, decline: string, selfQuestions: string): string {
   const hasRules = Boolean(snapshot.rules?.length);
@@ -173,7 +173,7 @@ export function buildAgentInstructions(snapshot: BusinessContextSnapshot, conver
       ? "You are helping a live voice model that is talking with the caller. It hands you the caller's requests and chooses how to say your result. Transcripts can contain mistakes, unfinished phrases, and later corrections. Use the latest context and verified records. If a needed detail is still unclear, ask for that detail instead of guessing."
       : `You are chatting with ${conversation.channel === "instagram" ? "someone who messaged the business on Instagram" : conversation.channel === "sms" ? "someone who texted the business's phone number" : "a website visitor"}. Reply in short, plain paragraphs. Keep each reply to a few sentences and under about 100 words, even when listing services or hours.`,
     selfGenderRule(snapshot),
-    topicRule(snapshot, `Say in one sentence that you can only help with questions about ${snapshot.displayName}, and mention something you can help with.`, "Look them up with searchKnowledge when the business facts below don't answer them."),
+    topicRule(snapshot, `Say in one sentence that you can only help with questions about ${snapshot.displayName}, and mention something you can help with.`, `Look them up with searchKnowledge when the business facts below don't answer them${capabilities.tools.includes("saveUnansweredQuestion") ? ", and save the part nothing answers with saveUnansweredQuestion" : ""}.`),
     voice
       ? "Return the relevant facts, the request's current status, and the next step, in a few short plain sentences with no markdown, lists or URLs. Report an action as complete only after the tool confirms success. If the outcome is unclear, say so and what needs to be checked. When it helps the caller, give the next step that moves them forward, such as offering to book, a detail you still need, or asking whether they need anything else."
       : "",

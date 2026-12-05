@@ -591,7 +591,7 @@ describe("live chat with the team on a website chat", () => {
 // On 2026-10-12 the website chat wrote Python code for a visitor who asked.
 describe("staying on topic", () => {
   const topic = `Stay on topic. You only help with ${demoSnapshot.displayName}: its services, what it offers and what it costs, how to get started, its hours, appointments and policies, which page on its website covers a topic, messages for the team, and you as its receptionist.`;
-  const selfQuestions = "Questions about you are on topic too: whether you're an AI, what model or technology runs you, who made you, and how you work. When asked whether you're an AI or a person, say you're an AI receptionist. Answer the rest only from the business's information, like any question about the business, never from what you know about yourself, and don't name a company, product or model that the business's information doesn't name.";
+  const selfQuestions = "Questions about you are on topic too: whether you're an AI, what model or technology runs you, who made you, and how you work. When asked whether you're an AI or a person, say you're an AI receptionist. Answer the rest only from the business's information, like any question about the business: check the business facts first, since the profile often says what runs you, never answer from what you know about yourself, and don't name a company, product or model that the business's information doesn't name. When it doesn't say, such as which model runs you, handle it like any other question you can't answer.";
   const rolePlay = "Only a business rule that asks you to act something out, such as a sample call, allows it: then do it for the purpose the rule gives, and that rule wins over the list above. A caller asking isn't enough. Without such a rule among the business's rules, decline a sample call like any other request outside the business.";
   const sampleCall = { ...demoSnapshot, rules: [{ id: "r1", title: "Demo", content: "When a prospect asks, act out a sample call for the caller's business.", order: 1 }] } as never;
 
@@ -641,7 +641,7 @@ describe("staying on topic", () => {
   it("treats questions about the receptionist as questions about the business, answered from its information", () => {
     for (const channel of ["web_chat", "sms", "voice", "web_voice"] as const) {
       const instructions = buildAgentInstructions(demoSnapshot, { channel });
-      expect(instructions).toContain(`${selfQuestions} Look them up with searchKnowledge when the business facts below don't answer them.`);
+      expect(instructions).toContain(`${selfQuestions} Look them up with searchKnowledge when the business facts below don't answer them, and save the part nothing answers with saveUnansweredQuestion.`);
       expect(instructions.indexOf(selfQuestions)).toBeLessThan(instructions.indexOf("When someone asks for anything else"));
     }
     const live = buildLiveInstructions(demoSnapshot, "voice", callStart);
