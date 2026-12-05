@@ -64,6 +64,7 @@ export function createTwilioCarrier(env: Env = process.env, provider?: TwilioPro
     listAvailablePhoneNumbers: (input) => twilio.listAvailablePhoneNumbers(input),
     getPhoneNumberMonthlyPrice: (input) => twilio.getPhoneNumberMonthlyPrice(input),
     findOwnedPhoneNumber: (input) => twilio.findOwnedPhoneNumber(input),
+    listOwnedPhoneNumbers: () => twilio.listOwnedPhoneNumbers(),
     purchasePhoneNumber: async (input) => {
       // A business's own bundle stands in for the deployment's.
       const documents = input.registration

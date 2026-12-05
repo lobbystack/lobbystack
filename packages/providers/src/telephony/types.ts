@@ -51,6 +51,12 @@ export type AvailablePhoneNumber = {
 
 export type OwnedPhoneNumber = { providerPhoneId: string; e164: string; friendlyName?: string };
 
+/**
+ * Every number on the carrier account. `reportedTotal` is the count the
+ * carrier reported alongside the pages, or null when it reports none.
+ */
+export type OwnedNumberList = { numbers: Array<{ providerPhoneId: string; e164: string }>; reportedTotal: number | null };
+
 /** Searching, buying and releasing numbers. Each adapter applies its own regulatory documents and webhooks. */
 export interface NumberInventory {
   readonly carrier: CarrierId;
@@ -58,6 +64,11 @@ export interface NumberInventory {
   /** What the carrier charges each month for a number of this kind in this country, in US cents. */
   getPhoneNumberMonthlyPrice(input: { countryCode: string; kind: NumberKind }): Promise<{ monthlyCents: number }>;
   findOwnedPhoneNumber(input: { e164: string }): Promise<OwnedPhoneNumber | null>;
+  /**
+   * Every number on the account, read through all its pages. Throws when a
+   * page fails or the pages don't add up, and never returns part of the list.
+   */
+  listOwnedPhoneNumbers(): Promise<OwnedNumberList>;
   /** Buys the number with the carrier's messaging webhooks and, where the country needs them, its regulatory documents. */
   /**
    * Throws NumberOrderPendingError when the carrier is still working on the

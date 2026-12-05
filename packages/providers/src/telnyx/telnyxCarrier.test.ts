@@ -59,6 +59,49 @@ describe("Telnyx numbers", () => {
     expect((await createTelnyxCarrier(env, { client })!.inventory!.listAvailablePhoneNumbers({ countryCode: "US", kind: "local", limit: 5 })).map((number) => number.phoneE164)).toEqual(["+12125550100"]);
   });
 
+  describe("the account's own numbers", () => {
+    /** Telnyx's /phone_numbers pages: `total` numbers, 250 a page, with `override` changing what one page says. */
+    const ownedPages = (total: number, override: (page: number, answer: { data: unknown[]; meta: Record<string, number> }) => unknown = (_page, answer) => answer) => (call: Call) => {
+      const page = Number(call.url.searchParams.get("page[number]"));
+      const size = Number(call.url.searchParams.get("page[size]"));
+      const start = (page - 1) * size;
+      const data = Array.from({ length: Math.max(0, Math.min(size, total - start)) }, (_, offset) => ({ id: `pn_${start + offset}`, phone_number: `+1212555${String(start + offset).padStart(4, "0")}`, status: "active" }));
+      return override(page, { data, meta: { total_results: total, total_pages: Math.ceil(total / size), page_number: page, page_size: size } });
+    };
+    const listOwned = (route: (call: Call) => unknown) => {
+      const telnyx = fakeTelnyx({ "GET /phone_numbers": route });
+      return { calls: telnyx.calls, result: createTelnyxCarrier(env, { client: telnyx.client })!.inventory!.listOwnedPhoneNumbers() };
+    };
+
+    it("reads every page, 250 numbers at a time", async () => {
+      const { calls, result } = listOwned(ownedPages(503));
+      const owned = await result;
+      expect(owned.reportedTotal).toBe(503);
+      expect(owned.numbers).toHaveLength(503);
+      expect(owned.numbers[502]).toEqual({ providerPhoneId: "pn_502", e164: "+12125550502" });
+      expect(calls.map((call) => [call.url.searchParams.get("page[number]"), call.url.searchParams.get("page[size]")])).toEqual([["1", "250"], ["2", "250"], ["3", "250"]]);
+    });
+
+    it("reads an account with no numbers as an empty list", async () => {
+      await expect(listOwned(ownedPages(0)).result).resolves.toEqual({ numbers: [], reportedTotal: 0 });
+    });
+
+    it("throws when a page fails", async () => {
+      await expect(listOwned(ownedPages(503, (page, answer) => (page === 2 ? new Response(JSON.stringify({ errors: [{ code: "10007" }] }), { status: 500 }) : answer))).result).rejects.toMatchObject({ name: "TelnyxApiError", status: 500 });
+    });
+
+    it.each([
+      ["a short page before the last", (page: number, answer: { data: unknown[]; meta: Record<string, number> }) => (page === 1 ? { ...answer, data: answer.data.slice(1) } : answer), "short of 250"],
+      ["a total that changes between pages", (page: number, answer: { data: unknown[]; meta: Record<string, number> }) => (page === 2 ? { ...answer, meta: { ...answer.meta, total_results: 504 } } : answer), "changed while Telnyx listed them"],
+      ["fewer numbers than the reported total", (page: number, answer: { data: unknown[]; meta: Record<string, number> }) => (page === 3 ? { ...answer, data: answer.data.slice(1) } : answer), "reported 503"],
+      ["a page without its paging", (page: number, answer: { data: unknown[]; meta: Record<string, number> }) => (page === 2 ? { data: answer.data } : answer), "without its data or paging"],
+      ["the wrong page", (page: number, answer: { data: unknown[]; meta: Record<string, number> }) => (page === 2 ? { ...answer, meta: { ...answer.meta, page_number: 1 } } : answer), "without its data or paging"],
+      ["a number listed twice", (page: number, answer: { data: unknown[]; meta: Record<string, number> }) => (page === 2 ? { ...answer, data: [{ id: "pn_0", phone_number: "+12125550000" }, ...answer.data.slice(1)] } : answer), "twice"],
+    ])("throws on %s, rather than return part of the list", async (_name, override, message) => {
+      await expect(listOwned(ownedPages(503, override)).result).rejects.toThrow(message);
+    });
+  });
+
   it("prices a kind of number from what Telnyx offers, in US cents", async () => {
     const { client } = fakeTelnyx({ "GET /available_phone_numbers": () => ({ data: [{ phone_number: "+12125550100", cost_information: { monthly_cost: "1.00", currency: "USD" } }] }) });
     expect(await createTelnyxCarrier(env, { client })!.inventory!.getPhoneNumberMonthlyPrice({ countryCode: "US", kind: "local" })).toEqual({ monthlyCents: 100 });

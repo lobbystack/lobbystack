@@ -2,7 +2,7 @@ import { assertCertificationOperationAllowed, assertCertificationRecipient } fro
 
 import { alertSmsFrom, appBaseUrl } from "../telephony/config";
 import { guardNumberMissing } from "../telephony/numberMissing";
-import { CARRIERS_FORWARDING_REFUSED_CALLS, CarrierNumberMissingError, NumberOrderPendingError, type AlertSmsSender, type AvailablePhoneNumber, type CallCostLookup, type CarrierAdapters, type LineType, type LineTypeLookup, type NumberInventory, type NumberRouting, type PhoneVerifier, type SmsSender, type SmsStatusCallbackIds } from "../telephony/types";
+import { CARRIERS_FORWARDING_REFUSED_CALLS, CarrierNumberMissingError, NumberOrderPendingError, type AlertSmsSender, type AvailablePhoneNumber, type CallCostLookup, type CarrierAdapters, type LineType, type LineTypeLookup, type NumberInventory, type NumberRouting, type OwnedNumberList, type PhoneVerifier, type SmsSender, type SmsStatusCallbackIds } from "../telephony/types";
 import { telnyxConfigured, telnyxRegistration, telnyxRequirementGroupId } from "./registration";
 import { TelnyxApiError, TelnyxClient, telnyxPathNumber } from "./telnyxClient";
 import { createTelnyxRegistrar } from "./telnyxRegistrar";
@@ -58,6 +58,10 @@ export const TELNYX_NUMBER_CONNECTION_TAG = "lobbystack-number";
 const detailRecordPageSize = 50;
 // 20 pages of 50 cover 1,000 calls on the account since the one being priced.
 const maxDetailRecordPages = 20;
+// Telnyx's largest page of numbers.
+const ownedNumbersPageSize = 250;
+const maxOwnedNumberPages = 400;
+type TelnyxPageMeta = { total_pages?: number; total_results?: number; page_number?: number; page_size?: number };
 
 /** Telnyx's Number Lookup carrier types, in the line types the onboarding phone step checks. */
 export function telnyxLineType(type: string | null | undefined): LineType | null {
@@ -200,8 +204,37 @@ export function createTelnyxCarrier(env: Env = process.env, options: TelnyxCarri
     // The filter matches digits anywhere in the number, so compare the whole number here.
     ((await client.get<Data<TelnyxPhoneNumber[]>>("/phone_numbers", { "filter[phone_number]": digits(e164), "page[size]": 20 })).data ?? []).find((number) => number.phone_number === e164) ?? null;
 
+  /**
+   * Every number on the account. Each page must carry its own number and the
+   * same totals as the first, every page before the last must be full, and
+   * the numbers must add up to the reported total. Anything else throws.
+   */
+  const listOwned = async (): Promise<OwnedNumberList> => {
+    const numbers = new Map<string, string>();
+    let totals: { results: number; pages: number } | undefined;
+    for (let page = 1; ; page += 1) {
+      const answer = await client.get<{ data?: unknown; meta?: TelnyxPageMeta }>("/phone_numbers", { "page[number]": page, "page[size]": ownedNumbersPageSize });
+      const meta = answer.meta;
+      if (!Array.isArray(answer.data) || !meta || !Number.isInteger(meta.total_results) || !Number.isInteger(meta.total_pages) || meta.page_number !== page) throw new Error(`Telnyx answered page ${page} of the account's numbers without its data or paging.`);
+      totals ??= { results: meta.total_results!, pages: meta.total_pages! };
+      if (meta.total_results !== totals.results || meta.total_pages !== totals.pages) throw new Error(`The account's numbers changed while Telnyx listed them (page ${page}).`);
+      const data = answer.data as Array<Partial<TelnyxPhoneNumber>>;
+      if (page < totals.pages && data.length !== ownedNumbersPageSize) throw new Error(`Telnyx answered ${data.length} numbers on page ${page} of ${totals.pages}, short of ${ownedNumbersPageSize}.`);
+      for (const number of data) {
+        if (typeof number.id !== "string" || !number.id || typeof number.phone_number !== "string" || !number.phone_number) throw new Error(`Telnyx listed a number without its id or phone number on page ${page}.`);
+        if (numbers.has(number.id)) throw new Error(`Telnyx listed number ${number.id} twice.`);
+        numbers.set(number.id, number.phone_number);
+      }
+      if (page >= totals.pages) break;
+      if (page >= maxOwnedNumberPages) throw new Error(`The account has more than ${maxOwnedNumberPages} pages of numbers.`);
+    }
+    if (numbers.size !== totals.results) throw new Error(`Telnyx listed ${numbers.size} numbers but reported ${totals.results}.`);
+    return { numbers: [...numbers].map(([providerPhoneId, e164]) => ({ providerPhoneId, e164 })), reportedTotal: totals.results };
+  };
+
   const inventory: NumberInventory = {
     carrier: "telnyx",
+    listOwnedPhoneNumbers: listOwned,
     // Telnyx has no postal code filter, so a postal code search searches the whole country.
     // An account Telnyx hasn't verified sees numbers with masked digits, such as +14353------, which can't be ordered.
     listAvailablePhoneNumbers: async (input) => (await search(input)).filter((number) => E164.test(number.phone_number)).map((number) => availableNumber(number, input.countryCode)).filter((number) => number.capabilities.voice && (!input.sms || number.capabilities.sms)),
