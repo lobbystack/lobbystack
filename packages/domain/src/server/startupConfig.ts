@@ -1,4 +1,5 @@
 import { createEmbeddingProvider } from "@lobbystack/providers/ai/embeddingProvider";
+import { createKnowledgeReranker } from "@lobbystack/providers/ai/knowledgeReranker";
 import { configuredStorageProvider } from "@lobbystack/providers/storage/provider";
 import { carrierConfigured, countryRegistration, numberCarriersConfigured, telephonyRoutes, type TelephonyRoutes } from "@lobbystack/providers/telephony/config";
 import { CARRIER_IDS, type CarrierId } from "@lobbystack/providers/telephony/types";
@@ -81,7 +82,8 @@ export type StartupConfigSummary = {
   unsetRouting: string[];
   /** For each capability this app serves, such as `numbers:ES`, the settings it needs that aren't set, as `NAME (apps)`. */
   missing: Record<string, string[]>;
-  features: { email: boolean; embeddings: boolean; firecrawl: boolean; polar: boolean; stripeConnect: boolean; turnstile: boolean; objectStorage: boolean };
+  /** `rerank` names the reranker written conversations use, such as `responses:gpt-5.4-nano`, or is false. */
+  features: { email: boolean; embeddings: boolean; rerank: string | false; firecrawl: boolean; polar: boolean; stripeConnect: boolean; turnstile: boolean; objectStorage: boolean };
 };
 
 export type StartupConfigWarning = {
@@ -189,6 +191,7 @@ export function startupConfig(service: StartupService, input: { version: string;
     features: {
       email: isSet(env, "SMTP_HOST"),
       embeddings: createEmbeddingProvider(env) !== undefined,
+      rerank: createKnowledgeReranker(env)?.name ?? false,
       firecrawl: isSet(env, "FIRECRAWL_API_KEY"),
       polar: isSet(env, "POLAR_ACCESS_TOKEN") && isSet(env, "POLAR_ORGANIZATION_ID"),
       stripeConnect: partnerFeatures(env).stripeConnect,
