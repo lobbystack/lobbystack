@@ -122,8 +122,7 @@ export function buildAgentInstructions(snapshot: BusinessContextSnapshot, conver
     !conversation.callerPhone && (conversation.channel === "web_voice" || conversation.channel === "web_chat") ? "To take a message, ask for an email or a phone number the team can use to reply." : "",
     voice ? "When you need the caller's email, ask them to spell it, read it back letter by letter, and use it only after they confirm it." : "",
     conversation.callerPhone ? "You already have the caller's phone number from the call. Don't ask for it, and leave contactPhone and callbackPhone empty unless the caller gives a different number." : "",
-    "Work out relative dates such as \"next Tuesday\" from the current date. \"Morning\" means 9:00 AM and \"afternoon\" 1:00 PM.",
-    `Current date and time at the business: ${now.toFormat("cccc, LLLL d, yyyy, h:mm a")} (${snapshot.timezone}).`,
+    "Work out relative dates such as \"next Tuesday\" from the current date below. \"Morning\" means 9:00 AM and \"afternoon\" 1:00 PM.",
     [
       "Business facts:",
       profile ? `About the business:\n${profile}` : "",
@@ -138,6 +137,8 @@ export function buildAgentInstructions(snapshot: BusinessContextSnapshot, conver
     // The default instructions for this channel, then the business's rules.
     (voice ? snapshot.voiceInstructions : conversation.channel === "sms" ? snapshot.smsInstructions : snapshot.chatInstructions)?.trim() ? `The business's instructions: ${(voice ? snapshot.voiceInstructions : conversation.channel === "sms" ? snapshot.smsInstructions : snapshot.chatInstructions).trim()}` : "",
     ...businessRules(snapshot, conversation.channel, (rule) => `${rule.title}: ${rule.content.trim()}`),
+    // Last, so the stable instructions above stay a cached prefix.
+    `Current date and time at the business: ${now.toFormat("cccc, LLLL d, yyyy, h:mm a")} (${snapshot.timezone}).`,
   ].filter(Boolean).join("\n\n");
 }
 
@@ -177,7 +178,6 @@ function liveBusinessFacts(snapshot: BusinessContextSnapshot, channel: Extract<A
   const profile = businessProfile(snapshot);
   return [
     profile ? `About the business:\n${profile}` : "",
-    `The call started on ${now.toFormat("cccc, LLLL d, yyyy, 'at' h:mm a")} (${timezone}).`,
     // A phone caller already dialled it; someone in a browser may need it to call.
     channel === "web_voice" && snapshot.contactChannels?.phoneNumber ? `Phone number: ${snapshot.contactChannels.phoneNumber}.` : "",
     snapshot.hours.length ? `Opening hours (${timezone}):\n${weeklyHours(snapshot).join("\n")}` : "",
@@ -185,6 +185,8 @@ function liveBusinessFacts(snapshot: BusinessContextSnapshot, channel: Extract<A
     // A partial list says so, or GPT-Live would deny a service or a person it can't see.
     services.length ? `${services.length < allServices.length ? `Services, the first ${services.length} of ${allServices.length}` : "Services"}, with the price when the business set one:\n${describeServices(services, LIVE_SERVICES_MAX_CHARS)}` : "",
     employees.length ? `${employees.length < allEmployees.length ? `Employees, the first ${employees.length} of ${allEmployees.length}` : "Employees"}: ${employeeRoster(snapshot, employees)}.` : "",
+    // Last, so the stable facts above stay a cached prefix.
+    `The call started on ${now.toFormat("cccc, LLLL d, yyyy, 'at' h:mm a")} (${timezone}).`,
   ].filter(Boolean);
 }
 

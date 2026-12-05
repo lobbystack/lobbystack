@@ -348,10 +348,12 @@ describe("buildAgentInstructions", () => {
     expect(buildAgentInstructions(demoSnapshot, { channel: "web_voice" })).not.toContain("You already have the caller's phone number");
   });
 
-  it("gives the date, and how to read relative dates and parts of the day", () => {
+  // The date changes on every call, so it goes last and the rest stays a cached prefix.
+  it("gives the date last, and how to read relative dates and parts of the day", () => {
     const instructions = buildAgentInstructions(demoSnapshot, { channel: "web_chat" });
-    expect(instructions).toContain("Work out relative dates such as \"next Tuesday\" from the current date. \"Morning\" means 9:00 AM and \"afternoon\" 1:00 PM.");
-    expect(instructions).toContain("Current date and time at the business: ");
+    expect(instructions).toContain("Work out relative dates such as \"next Tuesday\" from the current date below. \"Morning\" means 9:00 AM and \"afternoon\" 1:00 PM.");
+    expect(instructions).toMatch(/\n\nCurrent date and time at the business: [^\n]+\)\.$/);
+    expect(live()).toMatch(/\n\nThe call started on Thursday, October 1, 2026, at 2:30 PM \(America\/Toronto\)\.$/);
   });
 
   it("gives the profile, the services, the booking policy, and the transfer rule on a phone call or the number elsewhere", () => {
@@ -707,9 +709,10 @@ describe("rules kept to one channel", () => {
     for (const other of new Set(Object.values(channelRules))) if (other !== own) expect(prompt).not.toContain(other);
   });
 
-  it("go after the channel's default instructions, at the end where they win over the defaults", () => {
+  it("go after the channel's default instructions, after the principles they win over", () => {
     const prompt = buildAgentInstructions(snapshot, { channel: "sms" });
-    expect(prompt.endsWith(`The business's instructions: ${demoSnapshot.smsInstructions}\n\nThe business's rules, in priority order:\nUrgent: Transfer urgent issues.\n\nThe business's rules for text messages, in priority order:\nIn texts: Sign texts with the clinic's name.`)).toBe(true);
+    expect(prompt).toContain(`The business's instructions: ${demoSnapshot.smsInstructions}\n\nThe business's rules, in priority order:\nUrgent: Transfer urgent issues.\n\nThe business's rules for text messages, in priority order:\nIn texts: Sign texts with the clinic's name.\n\nCurrent date and time at the business: `);
+    expect(prompt.indexOf("Urgent: Transfer urgent issues.")).toBeGreaterThan(prompt.indexOf("How to answer:"));
   });
 
   it("give GPT-Live the call rules after the greeting, and none for other channels", () => {
