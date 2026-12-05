@@ -132,7 +132,7 @@ export const QUALITY_SCENARIOS: CallScenario[] = [
 const PLATFORM_BUSINESS: Partial<BusinessContextSnapshot> = {
   displayName: "Northwind Desk",
   greeting: "Thanks for calling Northwind Desk. How can I help?",
-  businessType: "software",
+  businessType: "other",
   voiceInstructions: "",
   summary: [
     "Northwind Desk is an AI receptionist for small businesses. It answers calls, books appointments, takes messages and answers website chats.",
