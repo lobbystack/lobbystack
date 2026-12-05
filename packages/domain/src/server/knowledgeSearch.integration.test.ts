@@ -159,6 +159,27 @@ describe.skipIf(!migrator)("knowledge search across languages", () => {
   });
 });
 
+describe.skipIf(!migrator)("knowledge search across files that share a heading", () => {
+  let businessId = "";
+
+  beforeAll(async () => {
+    businessId = await createBusiness();
+    for (const [index, topic] of ["parking", "insurance", "payments", "cancellations", "referrals", "new patients"].entries()) {
+      const text = `## Introduction\nThis guide covers ${topic} at the clinic, for patients and their families.`;
+      const [document] = await migrator!.db.insert(knowledgeDocuments).values({ businessId, sourceType: "upload", title: `${topic}.pdf`, status: "processing" }).returning({ id: knowledgeDocuments.id });
+      await indexDocumentText({ db: worker!.db }, { businessId, documentId: document!.id, text, embeddings: [axis(index)], embeddingFingerprint: "heading-test" });
+    }
+  }, 60_000);
+
+  it("returns every file once no other passage matched", async () => {
+    const embeddings = { fingerprint: "heading-test", embed: async (values: string[]) => values.map(() => axis(0)) };
+    const result = await searchKnowledgeEvidence({ db: worker!.db, embeddings }, { businessId, query: "What does the guide cover for patients?", agentId: null });
+    expect(result).toMatchObject({ mode: "hybrid", outcome: "found" });
+    expect(result.matches).toHaveLength(6);
+    expect(new Set(result.matches.map((match) => match.documentId)).size).toBe(6);
+  });
+});
+
 // Function words a sentence embedding gives little weight, and words it
 // places beside "price".
 const FUNCTION_WORDS = new Set("a an and are at be by can do does for from how in is it its much of on or per the to what with you your".split(" "));
@@ -280,6 +301,7 @@ describe.skipIf(!migrator)("knowledge search on a site that repeats a price FAQ"
       ...INDUSTRIES.map((industry, index): [string, string, string] => [`https://example.com/solutions/${industry[0]}`, `AI receptionist for ${industry[1]}`, industryPage(index, industry)]),
       ["https://example.com/solutions/medical-practices", "AI receptionist for medical practices", MEDICAL_PAGE],
       ["https://example.com/pricing", "Pricing", PRICING_PAGE],
+      ["https://example.com/blog/pricing", "Our prices, explained", "# Our prices, explained\n\nWhy we bill per month, and what a call costs us to answer."],
     ];
     for (const [url, title, text] of pages) {
       const [document] = await migrator!.db.insert(knowledgeDocuments).values({ businessId, sourceType: "website", title, sourceUrl: url, status: "processing" }).returning({ id: knowledgeDocuments.id });
@@ -298,5 +320,19 @@ describe.skipIf(!migrator)("knowledge search on a site that repeats a price FAQ"
     const perPage = new Map<string | undefined, number>();
     for (const url of ranked) perPage.set(url, (perPage.get(url) ?? 0) + 1);
     expect(Math.max(...perPage.values())).toBeLessThanOrEqual(2);
+  });
+
+  it("puts the pricing page first for a price question in another language than the site", async () => {
+    const embeddings = { fingerprint: "price-faq-test", embed: async (values: string[]) => values.map(bagOfWords) };
+    const result = await searchKnowledgeEvidence({ db: worker!.db, embeddings }, { businessId, query: "Combien coûte un appel ?", agentId: null });
+    expect(result).toMatchObject({ mode: "hybrid", outcome: "found" });
+    expect(urls.get(result.matches[0]!.documentId)).toBe("https://example.com/pricing");
+  });
+
+  it("reads the pricing page's first passages for a price question without embeddings, and no blog post", async () => {
+    const result = await searchKnowledgeEvidence({ db: worker!.db }, { businessId, query: "Combien coûte un appel ?", agentId: null });
+    expect(result).toMatchObject({ mode: "keyword", outcome: "found" });
+    expect(result.matches.map((match) => urls.get(match.documentId))).toEqual(["https://example.com/pricing", "https://example.com/pricing"]);
+    expect(result.matches[0]!.content).toContain("# Pricing");
   });
 });

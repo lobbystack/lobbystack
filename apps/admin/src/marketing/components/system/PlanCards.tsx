@@ -1,11 +1,13 @@
 "use client"
 
 import { CircleCheck } from "lucide-react"
-import { useState } from "react"
+import { Fragment, useState } from "react"
 
 import { BillingIntervalSwitch, type BillingInterval } from "@/marketing/components/BillingIntervalSwitch"
 import { ButtonLink } from "@/marketing/components/system/ButtonLink"
 import { cn } from "@/marketing/lib/utils"
+
+const billingIntervals: BillingInterval[] = ["monthly", "annual"]
 
 export type PlanFeature = string | { label: string; sublabel: string }
 
@@ -47,7 +49,15 @@ export function PlanCards({ cards, labels, defaultInterval = "annual", headingLe
       </div>
       <div className={cn("mt-10 grid gap-6 md:grid-cols-2", cards.length >= 4 ? "xl:grid-cols-4" : "lg:grid-cols-3")}>
         {cards.map((card) => {
-          const price = card.price[interval]
+          // Both intervals' prices are in the HTML, so a page reader gets each one
+          // with its billing line; the switch shows one. A plan priced the same on
+          // both, like a free one, shows its price once.
+          const prices = billingIntervals.filter(
+            (shown) =>
+              shown === interval ||
+              card.price[shown].amount !== card.price[interval].amount ||
+              card.price[shown].note !== card.price[interval].note
+          )
           return (
             <article
               key={card.key}
@@ -60,13 +70,19 @@ export function PlanCards({ cards, labels, defaultInterval = "annual", headingLe
               {withDescriptions && (
                 <p className="mt-3 text-base leading-6 text-muted-foreground md:min-h-[4.5rem]">{card.description}</p>
               )}
-              <div className="mt-4 flex items-baseline gap-1">
-                <span key={price.amount} className="swap-in font-heading text-4xl font-medium tracking-[-0.05em] tabular-nums">
-                  {price.amount}
-                </span>
-                {card.period && <span className="text-sm text-muted-foreground">{card.period}</span>}
-              </div>
-              <p className="mt-3 min-h-5 text-sm text-muted-foreground">{price.note}</p>
+              {prices.map((shown) => (
+                <Fragment key={`${card.price[shown].amount} ${card.price[shown].note ?? ""}`}>
+                  <div className="mt-4 flex items-baseline gap-1" hidden={shown !== interval}>
+                    <span className="swap-in font-heading text-4xl font-medium tracking-[-0.05em] tabular-nums">
+                      {card.price[shown].amount}
+                    </span>
+                    {card.period && <span className="text-sm text-muted-foreground">{card.period}</span>}
+                  </div>
+                  <p className="mt-3 min-h-5 text-sm text-muted-foreground" hidden={shown !== interval}>
+                    {card.price[shown].note}
+                  </p>
+                </Fragment>
+              ))}
               <ButtonLink
                 href={card.cta.href}
                 variant={card.highlighted ? "default" : "secondary"}

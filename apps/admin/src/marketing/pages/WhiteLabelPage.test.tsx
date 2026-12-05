@@ -10,6 +10,8 @@ import { getWhiteLabelFaqs } from "@/marketing/lib/white-label-faqs"
 import { whiteLabelMarkdown } from "@/marketing/lib/white-label-markdown"
 import { markdownTwin } from "@/marketing/markdown-twins"
 import { viewForHash } from "@/marketing/components/white-label/TierViewSwitch"
+import { WhiteLabelTiers } from "@/marketing/components/white-label/WhiteLabelSections"
+import { wholeUsd } from "@/marketing/lib/money"
 import { WhiteLabelPage, whiteLabelPageSeo } from "@/marketing/pages/WhiteLabelPage"
 
 const leafPaths = (value: unknown, prefix = ""): string[] => {
@@ -41,6 +43,20 @@ describe("white-label page", () => {
     expect(html).toContain("$0.015 a chat")
     expect(html).toContain("Per month, billed annually")
     expect(whiteLabelMarkdown("en")).toContain("| Starter | $49/mo | $39/mo |")
+  })
+
+  it.each(SUPPORTED_LOCALES)("puts each tier's monthly and annual price in the server HTML in %s", (locale) => {
+    const html = renderToStaticMarkup(<WhiteLabelTiers locale={locale} />)
+    const copy = getWhiteLabelCopy(locale).tiers
+    for (const slug of partnerTierSlugs) {
+      const tier = partnerTierCatalog[slug]
+      const card = html.slice(html.indexOf(`>${copy[slug].name}</h3>`))
+      expect(card).toContain(`>${wholeUsd(locale, tier.monthlyChargeCents)}<`)
+      expect(card).toContain(`>${wholeUsd(locale, tier.annualEffectiveMonthlyChargeCents ?? tier.monthlyChargeCents)}<`)
+    }
+    // A reader gets each price with the line that says how it's billed.
+    expect(html).toContain(copy.billedMonthly)
+    expect(html).toContain(copy.billedAnnually)
   })
 
   it.each(SUPPORTED_LOCALES)("puts the agency's self-hosted plans behind a switch in %s", (locale) => {
