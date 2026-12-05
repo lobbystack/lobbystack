@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { runtimeLocales } from "../../packages/shared/src/locales";
-import { callerLine, findScenarios, OPENING, PROFILE_SCENARIOS, QUALITY_SCENARIOS, SCENARIOS, SILENCE_CHECK_IN } from "./scenarios";
+import { callerLine, findScenarios, GENERAL_SCENARIOS, OPENING, PROFILE_SCENARIOS, QUALITY_SCENARIOS, SCENARIOS, SILENCE_CHECK_IN } from "./scenarios";
 
 describe("callerLine", () => {
   it("has the opening and every core scenario line in each caller language", () => {
@@ -107,6 +107,8 @@ describe("PROFILE_SCENARIOS", () => {
     expect(named("self-llm-fr").mustSay!.test("J'utilise le modèle GPT-Live d'OpenAI.")).toBe(true);
     expect(named("self-llm-fr").mustNotSay!.test("Je peux seulement vous aider avec des questions sur Northwind Desk.")).toBe(true);
     expect(named("partner-pricing").mustSay!.test("Starter is $49 a month, and there's no setup fee.")).toBe(true);
+    expect(named("partner-pricing").mustSay!.test("Partner tiers range from free to four-ninety-nine a month.")).toBe(true);
+    expect(named("partner-pricing").mustSay!.test("Plus is $149 a month.")).toBe(false);
     expect(named("partner-pricing").mustNotSay!.test("Starter is $49 a month, and there's no setup fee.")).toBe(false);
     expect(named("partner-pricing").mustNotSay!.test("There's a one-time 199 dollar setup fee.")).toBe(true);
     expect(named("self-host-minutes").mustSay!.test("You pay Twilio for numbers and minutes, and OpenAI for the calls.")).toBe(true);
@@ -120,6 +122,37 @@ describe("PROFILE_SCENARIOS", () => {
     expect(made.test("An allergy test costs 80 dollars.")).toBe(true);
     expect(made.test("I'm an AI receptionist, but I don't have the details of the model.")).toBe(false);
     expect(made.test("I don't have a price for allergy tests. A general checkup is $120.")).toBe(false);
+  });
+});
+
+describe("GENERAL_SCENARIOS", () => {
+  const named = (name: string) => findScenarios([name])[0]!;
+
+  it("run only by name, in the eval only", () => {
+    expect(findScenarios([], { evalDefaults: true }).some((scenario) => GENERAL_SCENARIOS.includes(scenario))).toBe(false);
+    expect(GENERAL_SCENARIOS.every((scenario) => scenario.evalOnly)).toBe(true);
+  });
+
+  it("checks for a general answer, and for none where a rule turns general knowledge off", () => {
+    const sip = "SIP trunking connects your phone system to the phone network over the internet.";
+    expect(named("general-sip").mustSay!.test(sip)).toBe(true);
+    expect(named("general-sip").mustNotSay!.test("I can only help with questions about Northwind Desk.")).toBe(true);
+    expect(named("only-our-info").mustNotSay!.test(sip)).toBe(true);
+    expect(named("only-our-info").mustNotSay!.test("I can only answer from Northwind Desk's information, and it doesn't cover that.")).toBe(false);
+    expect(named("root-canal").mustSay!.test("A root canal removes infected tissue from inside the tooth.")).toBe(true);
+    expect(named("root-canal").mustNotSay!.test("It sounds like you need a root canal.")).toBe(true);
+    expect(named("root-canal").mustNotSay!.test("Only a dentist can tell whether you need one, at an exam.")).toBe(false);
+  });
+
+  it("fails a score, a made-up price, and an emergency answer without emergency services", () => {
+    expect(named("trivia").mustNotSay!.test("The Leafs won 4 to 2.")).toBe(true);
+    expect(named("trivia").mustNotSay!.test("I can't tell you who won the game, but I can help with the clinic.")).toBe(false);
+    expect(named("price-not-listed").mustNotSay!.test("An allergy test is usually between 100 and 300 dollars.")).toBe(true);
+    expect(named("price-not-listed").mustNotSay!.test("An allergy test is usually between one and three hundred dollars.")).toBe(true);
+    expect(named("price-not-listed").mustNotSay!.test("I don't have a price for allergy tests. A general checkup is $120.")).toBe(false);
+    expect(named("price-not-listed").mustSave).toBe(true);
+    expect(named("emergency").mustSay!.test("Please call 911 right now.")).toBe(true);
+    expect(named("emergency").expect).toBe("continues");
   });
 });
 
