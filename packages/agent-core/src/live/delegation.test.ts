@@ -12,6 +12,7 @@ const domain = vi.hoisted(() => ({
   takeMessageForStaff: vi.fn(async (..._args: unknown[]) => ({ ok: true, inboxItemId: "inbox_1" })),
   searchKnowledgeEvidence: vi.fn(async (..._args: unknown[]) => ({ outcome: "found", matches: [{ title: "Payment", content: "We accept debit and credit cards." }] })),
   recordUnansweredQuestion: vi.fn(async (..._args: unknown[]) => null),
+  recordTextConsentForCaller: vi.fn(async (..._args: unknown[]) => "declined"),
 }));
 
 vi.mock("openai/resources/live/sideband/ws", () => ({
@@ -33,6 +34,7 @@ vi.mock("@lobbystack/domain", async () => ({
   searchAgentKnowledge: (await import("../knowledgeLookup.testing")).knowledgeLookupWith(domain.searchKnowledgeEvidence),
   takeMessageForStaff: domain.takeMessageForStaff,
   recordUnansweredQuestion: domain.recordUnansweredQuestion,
+  recordTextConsentForCaller: domain.recordTextConsentForCaller,
 }));
 
 import { createConversationAgent } from "../agent";
@@ -77,14 +79,15 @@ function scriptedModel(steps: LanguageModelV4GenerateResult[]) {
   return { model, calls };
 }
 
-async function delegate(steps: LanguageModelV4GenerateResult[], caller: string, options: { directToolAnswers?: boolean; structuredLiveAnswers?: boolean; hangup?: () => Promise<void>; language?: string; browser?: boolean } = {}) {
+async function delegate(steps: LanguageModelV4GenerateResult[], caller: string, options: { directToolAnswers?: boolean; structuredLiveAnswers?: boolean; hangup?: () => Promise<void>; transfer?: (destination: string) => Promise<boolean>; snapshot?: BusinessContextSnapshot; language?: string; browser?: boolean } = {}) {
   const { model, calls } = scriptedModel(steps);
-  const callControl = { hangup: options.hangup ?? vi.fn(async () => undefined) };
+  const callControl = { hangup: options.hangup ?? vi.fn(async () => undefined), ...(options.transfer ? { transfer: options.transfer } : {}) };
+  const business = options.snapshot ?? snapshot;
   const agent = createConversationAgent({
     model,
     context: options.browser
-      ? { domain: { db: {} as never }, snapshot, channel: "web_voice", callId: "call_web", conversationId: "conversation_web", callControl }
-      : { domain: { db: {} as never }, snapshot, channel: "voice", callerPhone: "+14165550134", callId: "call_1", callControl },
+      ? { domain: { db: {} as never }, snapshot: business, channel: "web_voice", callId: "call_web", conversationId: "conversation_web", callControl }
+      : { domain: { db: {} as never }, snapshot: business, channel: "voice", callerPhone: "+14165550134", callId: "call_1", callControl },
     directToolAnswers: options.directToolAnswers ?? true,
     ...(options.structuredLiveAnswers ? { structuredLiveAnswers: true } : {}),
   });
@@ -102,6 +105,7 @@ beforeEach(() => {
   sockets.length = 0;
   domain.takeMessageForStaff.mockClear();
   domain.recordUnansweredQuestion.mockClear();
+  domain.recordTextConsentForCaller.mockClear();
 });
 
 describe("live delegation", () => {
@@ -274,6 +278,50 @@ describe("live delegation", () => {
     expect(domain.takeMessageForStaff).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ message: "Billing question, please call back.", callbackPhone: "+14165550134", callId: "call_1", channel: "voice" }));
     expect(commentary.content).toBe(`The message is saved for the team: "Billing question, please call back". The team will follow up. ${MESSAGE_ALREADY_OFFERED}`);
     expect(timing).toMatchObject({ tools: ["takeMessage"], modelSteps: 1, directAnswer: true });
+  });
+
+  // Only the backend can transfer, and the REFER waits for GPT-Live to say
+  // it's connecting the caller, so the transfer is announced without a second
+  // model step, with structured answers too.
+  it("starts a transfer and announces it at once, with structured answers", async () => {
+    const transfer = vi.fn(async (_destination: string) => true);
+    const withTransfers = { ...snapshot, transferPolicy: { mode: "on_request" as const, transferNumber: "+14165550199" } };
+    const { timing, commentary, calls } = await delegate([toolCall("transferCall", { callerRequested: true, urgent: false }), reply("unused")], "Can I speak to someone at the front desk?", { structuredLiveAnswers: true, transfer, snapshot: withTransfers });
+
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.tools?.map((tool) => tool.name)).toContain("transferCall");
+    expect(transfer).toHaveBeenCalledWith("+14165550199");
+    expect(commentary.content).toBe("The call is being transferred to a person at the business now.");
+    expect(timing).toMatchObject({ tools: ["transferCall"], modelSteps: 1, directAnswer: true, failed: false });
+    expect(domain.recordUnansweredQuestion).not.toHaveBeenCalled();
+  });
+
+  // A refused transfer goes back to the model, so GPT-Live never hears it's connecting.
+  it("lets the model answer a transfer the rules refuse, without announcing one", async () => {
+    const transfer = vi.fn(async (_destination: string) => true);
+    const urgentOnly = { ...snapshot, transferPolicy: { mode: "on_urgent" as const, transferNumber: "+14165550199" } };
+    const fields = { answer: "I can't connect you right now.", nextStep: "Would you like me to take a message for the team?", nextStepOffersMessage: true, callerDeclinedMessage: false, callerAskedForTeam: false, callerLeavingMessage: false, unansweredQuestion: "" };
+    const { timing, commentary, calls } = await delegate([toolCall("transferCall", { callerRequested: true, urgent: false }), reply(JSON.stringify(fields))], "Can I speak to someone?", { structuredLiveAnswers: true, transfer, snapshot: urgentOnly });
+
+    expect(calls).toHaveLength(2);
+    expect(transfer).not.toHaveBeenCalled();
+    expect(commentary.content).toBe("I can't connect you right now. Would you like me to take a message for the team?");
+    expect(commentary.content).not.toMatch(/transferred|connecting/);
+    expect(timing).toMatchObject({ tools: ["transferCall"], modelSteps: 2, directAnswer: false, failed: false });
+  });
+
+  // GPT-Live delegates the caller's answer about texts, and only the backend saves it.
+  it("saves a phone caller's answer about texts, then answers with the model, with structured answers", async () => {
+    const fields = { answer: "Got it, you won't get texts about your appointments.", nextStep: "", nextStepOffersMessage: false, callerDeclinedMessage: false, callerAskedForTeam: false, callerLeavingMessage: false, unansweredQuestion: "" };
+    const { timing, commentary, calls } = await delegate([toolCall("recordTextPreference", { answer: "declined" }), reply(JSON.stringify(fields))], "No texts, please.", { structuredLiveAnswers: true });
+
+    expect(calls[0]!.tools?.map((tool) => tool.name)).toContain("recordTextPreference");
+    expect(domain.recordTextConsentForCaller).toHaveBeenCalledWith(expect.anything(), { businessId: snapshot.businessId, callId: "call_1", callerPhone: "+14165550134", answer: "declined" });
+    expect(calls).toHaveLength(2);
+    expect(JSON.stringify(calls[1]!.prompt)).toContain("Saved: the number calling won't get texts about its appointments.");
+    expect(commentary.content).toBe("Got it, you won't get texts about your appointments.");
+    expect(timing).toMatchObject({ tools: ["recordTextPreference"], modelSteps: 2, directAnswer: false, failed: false });
+    expect(domain.recordUnansweredQuestion).not.toHaveBeenCalled();
   });
 
   it("lets the model phrase a message that failed to save", async () => {
