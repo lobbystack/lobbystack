@@ -11,7 +11,7 @@ import { enqueueKnowledgeDerivedRefresh, finishBusinessProfileRegenerate, forget
 import { billingCheckoutLeaseEndsAt, checkKnowledgeStorageLimit, claimBillingCheckoutRequest, countPublishableOutboxMessages, deferBillingCheckoutRequest, deleteCallRecordingForRetention, deleteExpiredObjectsForBusiness, deleteStoredObjects, deleteSentProductEventsBefore, expireProspectDemos, finalizeConversationSession, loadCallSummaryInput, generateAffiliatePayoutRun, indexCrawledWebsitePage, indexDocumentText, loadBillingCheckoutRequest, loadBillingUsageEvent, loadPendingProductEvents, markBillingCheckoutCreated, markBillingCheckoutFailed, markBillingUsageSynced, markKnowledgeDocumentFailed, markProductEventsSent, reconcileBillingProviderEvent, recordAiGenerationEvent, recordCallProviderPricing, loadLiveCallForPricing, recordProductEvent, recordSmsProviderPricing, refreshBusinessSnapshot, runPrivacyRetentionSweep, updateNotificationDeliveryStatus, updateOperatorNotificationDeliveryStatus, chunkText, embeddingInputsForChunk, hashContent, upsertWebsiteDocument, planReminderOf, queuePlanReminderEmail, queueWelcomeEmail, type GeneratedCallSummary } from "@lobbystack/domain";
 import { PRODUCT_UPDATE_ENTRIES, markNumberMissingAtCarrier, postNumberReleasedInTransaction, postProductUpdates, pruneNumberTrialMarks } from "@lobbystack/domain";
 import { deliverOutbound, markFeedbackEmailFailed, markFeedbackEmailSent, queueDailyOperatorSummaries, refreshUnitEconomicsMonth } from "@lobbystack/domain";
-import { NUMBER_ORDER_MAX_WAIT_MS, purchaseRegistrationFor, claimNumberProvisioning, completeNumberProvisioning, deferNumberProvisioning, desiredNumberRouting, refreshStaleRefusedCallForwards, enqueueNumberRouting, resolveRefusedCallForward, failNumberProvisioning, isSharedSmsSender, loadNumberReleaseEmail, loadNumberTrialEmail, numberProvisioningLeaseEndsAt, sharedSmsSender, sweepNumberReleases, sweepNumberTrial } from "@lobbystack/domain";
+import { NUMBER_ORDER_MAX_WAIT_MS, purchaseRegistrationFor, claimNumberProvisioning, completeNumberProvisioning, deferNumberProvisioning, desiredNumberRouting, refreshStaleRefusedCallForwards, enqueueNumberRouting, resolveRefusedCallForward, failNumberProvisioning, isSharedSmsSender, loadNumberReleaseEmail, loadNumberTrialEmail, numberProvisioningLeaseEndsAt, queueNumberWaitlistEmails, sharedSmsSender, sweepNumberReleases, sweepNumberTrial } from "@lobbystack/domain";
 import { createWebhookSender, processWebhookDelivery, pruneApiHistory, prunePartnerApiIdempotencyKeys, type WebhookSender } from "@lobbystack/domain";
 import { LIVE_RECORDING_ATTEMPTS, listBusinessesWithOpenLiveCalls, listOpenLiveCalls, liveCallHasRecording, persistCallRecording, retryLiveCallRecording, type OpenLiveCall } from "@lobbystack/domain";
 import { applySiteLanguageInTransaction, closePassedAppointmentRequests, expireTeamRequest, postWebsiteImportFinishedInTransaction, postWebsiteRefreshedInTransaction, websitePageUrl, websitePageUrls } from "@lobbystack/domain";
@@ -297,6 +297,25 @@ async function recordWorkflowEvent(
   }
 }
 
+/**
+ * Records that a number waitlist email went out, with its country and never
+ * the address. The email is gone by then, so a failure here only logs: a
+ * retry would send it again.
+ */
+async function recordNumberWaitlistEmailed(dependencies: WorkerDependencies, businessId: string, countryCode: string): Promise<void> {
+  try {
+    await recordProductEvent(dependencies.domain, {
+      name: "onboarding.number_waitlist_emailed",
+      businessId,
+      distinctId: getPostHogDistinctIdForBusinessSystem(businessId),
+      actorType: "worker",
+      properties: { countryCode },
+    });
+  } catch (error) {
+    console.warn(JSON.stringify({ event: "telemetry.record_failed", name: "onboarding.number_waitlist_emailed", error: error instanceof Error ? error.message : String(error) }));
+  }
+}
+
 async function recordBillingUsageSyncFailed(
   dependencies: WorkerDependencies,
   input: { businessId: string; provider?: "polar" | "stripe" },
@@ -439,7 +458,7 @@ async function recordOutboxBacklogSample(
 // The templates an email job may name. A worker before the notices doesn't
 // route email.sendNotice, so only that job sends them. Anything else goes out
 // as a plain alert.
-const EMAIL_SEND_TEMPLATES = ["existing_account", "account_setup", "verify_email", "password_reset", "passkey_added", "invitation", "operator_alert", "feedback_submission", "welcome", "plan_reminder", "partner_pool_alert", "business_allowance_alert", "partner_business_allowance_alert", "conversations_alert"] as const;
+const EMAIL_SEND_TEMPLATES = ["existing_account", "account_setup", "verify_email", "password_reset", "passkey_added", "invitation", "operator_alert", "feedback_submission", "welcome", "plan_reminder", "number_waitlist", "partner_pool_alert", "business_allowance_alert", "partner_business_allowance_alert", "conversations_alert"] as const;
 const EMAIL_NOTICE_TEMPLATES = ["business_released", "business_deleted"] as const;
 type QueuedEmailTemplate = (typeof EMAIL_SEND_TEMPLATES)[number] | (typeof EMAIL_NOTICE_TEMPLATES)[number];
 
@@ -805,6 +824,7 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
             }),
           });
           if (feedbackSubmissionId) await markFeedbackEmailSent(dependencies.domain, { feedbackSubmissionId, ...(businessId ? { businessId } : {}), providerMessageId: sent.messageId });
+          if (template === "number_waitlist" && businessId) await recordNumberWaitlistEmailed(dependencies, businessId, variables.countryCode ?? "");
         } catch (error) {
           if (feedbackSubmissionId) await markFeedbackEmailFailed(dependencies.domain, { feedbackSubmissionId, ...(businessId ? { businessId } : {}), error: error instanceof Error ? error.message : String(error) }).catch(() => undefined);
           // An address the provider refuses for good, such as one on a reserved
@@ -1530,7 +1550,9 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
       const swept = await sweepNumberTrial(dependencies.domain, { businessId });
       const reminders = await sweepNumberReleases(dependencies.domain, { businessId });
       const rerouted = await refreshStaleRefusedCallForwards(dependencies.domain, { businessId });
-      return { status: swept.ended || swept.emails.length || reminders || rerouted ? "completed" : "skipped", entityId: businessId };
+      // An owner on the number waitlist hears within the hour that numbers opened in their country.
+      const waitlisted = await queueNumberWaitlistEmails(dependencies.domain, { businessId });
+      return { status: swept.ended || swept.emails.length || reminders || rerouted || waitlisted ? "completed" : "skipped", entityId: businessId };
     }
     case "phoneNumber.releaseEmail": {
       const businessId = businessIdOrThrow(job);

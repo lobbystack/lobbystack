@@ -96,6 +96,7 @@ export const SMS_EVENT_NAMES = [
   "conversation.first_real_recorded",
   "onboarding.check_in_answered",
   "onboarding.request_refused",
+  "onboarding.number_waitlist_emailed",
   "conversation.automation_paused",
   "conversation.team_requested",
   "conversation.team_joined",
@@ -539,6 +540,8 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   // The dashboard refused a number or phone request with a neutral code: number_trial_unavailable, number_country_unavailable or phone_not_accepted.
   // reason: the check that refused it, such as trial_device_limited or phone_voip_refused, which the response never shows. path: the route.
   "onboarding.request_refused": ["businessId", "path", "code", "reason"],
+  // The worker emailed an owner on the number waitlist that numbers opened in their country. Never the address.
+  "onboarding.number_waitlist_emailed": ["businessId", "deploymentMode", "countryCode"],
   "conversation.automation_paused": [
     "businessId",
     "deploymentMode",
