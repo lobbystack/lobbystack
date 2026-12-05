@@ -44,10 +44,11 @@ const MAX_PAGES = 1000;
  * Each page's main content as markdown, without its scripts, styles or
  * site navigation. A docs site's inline scripts otherwise end up in its
  * pages' text and fill the business's knowledge storage. What a page hides
- * from screen readers stays out too: it's decoration, such as an
- * illustration's sample prices, which the agent read as the business's own.
+ * from screen readers stays in: closed accordion panels, inactive tabs and
+ * carousel slides, and a whole page behind an open modal are marked
+ * aria-hidden, and Firecrawl removes an excluded element with its text.
  */
-export const SCRAPE_OPTIONS = { formats: ["markdown"], onlyMainContent: true, excludeTags: ["script", "style", "noscript", "template", "nav", "footer", "[aria-hidden=\"true\"]"] };
+export const SCRAPE_OPTIONS = { formats: ["markdown"], onlyMainContent: true, excludeTags: ["script", "style", "noscript", "template", "nav", "footer"] };
 
 /** Whether a read leaves out what a page hides from screen readers. The knowledge search benchmark builds its pages to match. */
 export function firecrawlDropsHiddenContent(): boolean {

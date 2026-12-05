@@ -50,9 +50,9 @@ describe.skipIf(!owner)("knowledge search benchmark, keywords only", () => {
     expect(report.mrr).toBeGreaterThanOrEqual(0.4);
   });
 
-  it("returns no page code, illustration text or illustration prices", () => {
+  // Reads keep what a page hides from screen readers, illustrations included, so their text can match; their sample prices must not answer a price question.
+  it("returns no page code, and no illustration's sample prices", () => {
     expect(report.pageCodeResults).toBe(0);
-    expect(report.decorativeResults).toBe(0);
     expect(report.forbiddenResults).toBe(0);
   });
 
