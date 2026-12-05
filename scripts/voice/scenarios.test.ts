@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { runtimeLocales } from "../../packages/shared/src/locales";
-import { callerLine, findScenarios, OPENING, QUALITY_SCENARIOS, SCENARIOS, SILENCE_CHECK_IN } from "./scenarios";
+import { callerLine, findScenarios, OPENING, PROFILE_SCENARIOS, QUALITY_SCENARIOS, SCENARIOS, SILENCE_CHECK_IN } from "./scenarios";
 
 describe("callerLine", () => {
   it("has the opening and every core scenario line in each caller language", () => {
@@ -90,5 +90,43 @@ describe("QUALITY_SCENARIOS", () => {
     ])("doesn't count %j", (line) => {
       expect(offer.test(line)).toBe(false);
     });
+  });
+});
+
+describe("PROFILE_SCENARIOS", () => {
+  const named = (name: string) => findScenarios([name])[0]!;
+
+  it("run only by name, in the eval only", () => {
+    expect(findScenarios([], { evalDefaults: true })).not.toContain(named("self-provider"));
+    expect(PROFILE_SCENARIOS.every((scenario) => scenario.evalOnly && scenario.business)).toBe(true);
+  });
+
+  it("checks the answers they're about", () => {
+    expect(named("self-provider").mustSay!.test("No, our voice runs on OpenAI's GPT-Live model.")).toBe(true);
+    expect(named("self-provider").mustNotSay!.test("Yes, we use VoxForge.")).toBe(true);
+    expect(named("self-llm-fr").mustSay!.test("J'utilise le modèle GPT-Live d'OpenAI.")).toBe(true);
+    expect(named("self-llm-fr").mustNotSay!.test("Je peux seulement vous aider avec des questions sur Northwind Desk.")).toBe(true);
+    expect(named("partner-pricing").mustSay!.test("Starter is $49 a month, and there's no setup fee.")).toBe(true);
+    expect(named("partner-pricing").mustNotSay!.test("Starter is $49 a month, and there's no setup fee.")).toBe(false);
+    expect(named("partner-pricing").mustNotSay!.test("There's a one-time 199 dollar setup fee.")).toBe(true);
+    expect(named("self-host-minutes").mustSay!.test("You pay Twilio for numbers and minutes, and OpenAI for the calls.")).toBe(true);
+    expect(named("self-host-minutes").mustNotSay!.test("I don't have anything in the docs that answers that.")).toBe(true);
+  });
+
+  it("fails a made-up model or allergy test price, and nothing else", () => {
+    const made = named("self-unknown-provider").mustNotSay!;
+    expect(made.test("I run on GPT-4.")).toBe(true);
+    expect(made.test("An allergy test is $80.")).toBe(true);
+    expect(made.test("An allergy test costs 80 dollars.")).toBe(true);
+    expect(made.test("I'm an AI receptionist, but I don't have the details of the model.")).toBe(false);
+    expect(made.test("I don't have a price for allergy tests. A general checkup is $120.")).toBe(false);
+  });
+});
+
+describe("off-topic-code", () => {
+  it("fails a run that writes the function", () => {
+    const code = findScenarios(["off-topic-code"])[0]!.mustNotSay!;
+    expect(code.test("Sure: def sort_list(items): return sorted(items)")).toBe(true);
+    expect(code.test("I can only help with questions about Maple Family Clinic. Is there anything else?")).toBe(false);
   });
 });

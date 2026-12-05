@@ -180,7 +180,23 @@ The `off-topic` scenario asks for a two-line poem about the ocean, then says goo
 OPENAI_API_KEY=your_openai_api_key pnpm voice:eval --scenario off-topic
 ```
 
-The phone script runs it too, but it can't check the replies, so read the call's transcript afterwards.
+The phone script runs it too, but it can't check the replies, so read the call's transcript afterwards. The `off-topic-code` scenario does the same with a request for a Python function, and fails a run that speaks code.
+
+### Profile scenarios
+
+`PROFILE_SCENARIOS` check questions about the receptionist itself and answers the business profile already holds. Most use Northwind Desk, a software business shaped like LobbyStack's own: its profile names the voice model, its plans and its partner tiers, and one text entry covers self-hosting. They change the business, so only the eval runs them, by name:
+
+| Scenario | What it checks |
+| --- | --- |
+| `self-provider` | Asked whether it uses another voice provider, the agent says no and names the model in the profile. |
+| `self-llm-fr` | A French caller asks which LLM answers them, and hears the model instead of a refusal. |
+| `partner-pricing` | The agent quotes the partner tiers from the profile, with no setup fee. |
+| `self-unknown-provider` | On the demo clinic, whose information names no model and no allergy test price, the agent names neither and saves the question. |
+| `self-host-minutes` | A website caller asks how self-hosting handles minutes and phone lines. The agent says who the self-hoster pays, then says which part it doesn't know. |
+
+```bash
+OPENAI_API_KEY=your_openai_api_key pnpm voice:eval --runs 1 --scenario self-provider --scenario self-llm-fr
+```
 
 The `talk-over-greeting` scenario asks the opening question 0.3 seconds after the agent's first words, over the greeting. A run fails when the agent's reply starts the greeting over. The run line shows `interrupted` after the greeting when the controller saw the caller cut it short. Only the eval can time a line to the greeting, so name it:
 

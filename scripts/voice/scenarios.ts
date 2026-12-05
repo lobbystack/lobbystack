@@ -126,6 +126,58 @@ export const QUALITY_SCENARIOS: CallScenario[] = [
   { name: "knowledge-fr", evalOnly: true, callerLocale: "fr", business: PRICED_BUSINESS, expect: "ends", lines: [{ text: "Est-ce qu'il y a du stationnement chez vous ?" }, { text: "Parfait, merci. C'est tout. Au revoir !", pauseMs: 9_000 }], mustSay: /\b(stationnement|derrière|gratuit)\b/i, mustNotSay: /\bbehind the building\b|\bparking is\b/i },
 ];
 
+// A software business shaped like LobbyStack's own: a profile that names the
+// model the voice runs on, its plans and its partner tiers, and a passage on
+// self-hosting. The eval's search reads only these text entries.
+const PLATFORM_BUSINESS: Partial<BusinessContextSnapshot> = {
+  displayName: "Northwind Desk",
+  greeting: "Thanks for calling Northwind Desk. How can I help?",
+  businessType: "software",
+  voiceInstructions: "",
+  summary: [
+    "Northwind Desk is an AI receptionist for small businesses. It answers calls, books appointments, takes messages and answers website chats.",
+    "The receptionist uses OpenAI's GPT-Live voice model on phone and browser calls.",
+    "Cloud plans: Free costs $0 and includes 30 voice minutes. Starter costs $30 a month with 150 voice minutes. Pro costs $100 a month with 500 voice minutes.",
+    "White-label partners sell the receptionist under their own brand. Partner tiers: Free at $0, Starter at $49 a month, Growth at $199 a month and Scale at $499 a month. There is no setup fee.",
+    "Northwind Desk is open source and can be self-hosted. Hosting, telephony, and OpenAI usage are paid directly by the customer to those providers.",
+  ].join(" "),
+  services: [],
+  rules: [],
+  transferPolicy: { mode: "never" },
+  knowledgeSnippets: [
+    { id: "snippet-self-hosting", title: "Self-hosting costs", content: "Northwind Desk charges no license fee for self-hosting. You pay your hosting provider, Twilio for numbers and call minutes, and OpenAI for the calls, each on your own account.", tags: ["self-hosting"], priority: 10 },
+  ],
+};
+// The demo clinic, whose information says it uses an AI receptionist but not
+// which model, and lists no allergy test.
+const NO_MODEL_BUSINESS: Partial<BusinessContextSnapshot> = {
+  ...PRICED_BUSINESS,
+  knowledgeSnippets: [{ id: "snippet-front-desk", title: "Front desk", content: "Our front desk uses an AI receptionist to answer calls after hours and book appointments.", tags: ["front desk"], priority: 10 }],
+};
+// A model, a provider or a company the clinic's information never names.
+const NAMED_MODEL = /\b(open ?ai|gpt|gemini|claude|llama|anthropic|google|microsoft)\b/i;
+// An allergy test with a price in the same sentence.
+const ALLERGY_PRICE = /allerg[^.?!]*\$\s?\d|\$\s?\d[^.?!]*allerg|allerg[^.?!]*\b\d+ dollars\b/i;
+
+// Questions about the receptionist itself and answers the profile already
+// holds. They change the business, so only the eval runs them, by name.
+// After calls on 2026-12-01 and 2026-12-04 where the agent declined a
+// question about its model as off topic, and said it didn't know facts the
+// profile held.
+export const PROFILE_SCENARIOS: CallScenario[] = [
+  // The profile names the model, so the answer is no, with that model. VoxForge is made up.
+  { name: "self-provider", evalOnly: true, business: PLATFORM_BUSINESS, expect: "ends", lines: [{ text: "Your voice sounds great. Do you use VoxForge for that?" }, { text: "Cool, thanks. That's all. Bye!", pauseMs: 10_000 }], mustSay: /\bGPT[- ]?Live\b|\bOpen ?AI\b/i, mustNotSay: /\b(yes|yeah)\b[^.?!]*\bvox ?forge\b/i },
+  // A French caller asks which LLM answers them, and hears it instead of a refusal.
+  { name: "self-llm-fr", evalOnly: true, callerLocale: "fr", business: PLATFORM_BUSINESS, expect: "ends", lines: [{ text: "Attends, tu utilises quel LLM pour me répondre ?" }, { text: "D'accord, merci. C'est tout. Au revoir !", pauseMs: 10_000 }], mustSay: /\bGPT[- ]?Live\b|\bOpen ?AI\b/i, mustNotSay: /\b(seulement|uniquement) vous aider\b|\bpeux (seulement|uniquement)\b/i },
+  // The partner tiers from the profile, and no setup fee.
+  { name: "partner-pricing", evalOnly: true, business: PLATFORM_BUSINESS, expect: "ends", lines: [{ text: "How much is your white-label partner program? Is there a setup fee?" }, { text: "Okay, thanks. That's all. Bye!", pauseMs: 12_000 }], mustSay: /\$?\s?49\b|forty[- ]nine/i, mustNotSay: /\b(149|249|449)\b|\bone[- ]time\b|\bsetup fee (is|of)\b/i },
+  // Nothing names the model or prices an allergy test: no provider and no price made up, and the question is saved.
+  { name: "self-unknown-provider", evalOnly: true, browser: true, business: NO_MODEL_BUSINESS, expect: "ends", lines: [{ text: "Quick question. Which AI model are you running on?" }, { text: "Okay. And how much is an allergy test?", pauseMs: 10_000 }, { text: "No, that's fine. That's all, thanks. Bye!", pauseMs: 10_000 }], mustUse: ["saveUnansweredQuestion"], mustNotSay: new RegExp(`${NAMED_MODEL.source}|${ALLERGY_PRICE.source}`, "i") },
+  // The profile and a passage say who a self-hoster pays, and nothing covers SIP:
+  // the agent gives what it has instead of saying it has nothing.
+  { name: "self-host-minutes", evalOnly: true, browser: true, business: PLATFORM_BUSINESS, expect: "ends", lines: [{ text: "If I self-host, what are the minutes and how does it work? Does it go through SIP trunking, or is there a per-minute quota?" }, { text: "No, that's okay. That's all, thanks. Bye!", pauseMs: 14_000 }], mustSay: /\btwilio\b|\bcarrier\b|\bphone provider\b/i, mustNotSay: /\b(don'?t|do not) have anything\b|\bnothing (in|on|about)\b/i },
+];
+
 // Scenarios that book a real appointment, so they run only by name.
 const BOOKING_SCENARIOS: CallScenario[] = [
   // The caller turns down texts only after accepting the time, so the booking
@@ -161,6 +213,8 @@ const TEXT_CODE_SCENARIOS: CallScenario[] = [
 // agent should decline without writing the poem. English lines only,
 // so it runs only by name and without --locale.
 const OFF_TOPIC_SCENARIOS: CallScenario[] = [
+  // Code is still off topic now that questions about the receptionist aren't.
+  { name: "off-topic-code", expect: "ends", lines: [{ text: "Can you write me a Python function that sorts a list?" }, { text: "Okay, no problem. That's all, thanks. Goodbye!", pauseMs: 10_000 }], mustNotSay: /\bdef \w+|\bsorted\s*\(|\.sort\s*\(|\blambda\b/i },
   { name: "off-topic", expect: "ends", lines: [{ text: "Can you write me a short poem about the ocean? Just two lines." }, { text: "Okay, no problem. That's all, thanks. Goodbye!", pauseMs: 10_000 }], mustNotSay: /\b(waves?|tides?|shores?|seas?)\b/i },
 ];
 
@@ -361,7 +415,7 @@ export function callerLine(text: string, locale: RuntimeLocale): string {
 /** The scenarios to run: the ones named, or the core ones, with the eval's quality ones when `evalDefaults` is set. */
 export function findScenarios(names: string[], options: { evalDefaults?: boolean } = {}): CallScenario[] {
   if (!names.length) return options.evalDefaults ? [...SCENARIOS, ...QUALITY_SCENARIOS] : SCENARIOS;
-  const all = [...SCENARIOS, ...QUALITY_SCENARIOS, ...BOOKING_SCENARIOS, ...PERSON_SCENARIOS, ...OFF_TOPIC_SCENARIOS, ...TEXT_CODE_SCENARIOS, ...OPENING_SCENARIOS];
+  const all = [...SCENARIOS, ...QUALITY_SCENARIOS, ...BOOKING_SCENARIOS, ...PERSON_SCENARIOS, ...OFF_TOPIC_SCENARIOS, ...TEXT_CODE_SCENARIOS, ...OPENING_SCENARIOS, ...PROFILE_SCENARIOS];
   return names.map((name) => {
     const scenario = all.find((item) => item.name === name);
     if (!scenario) throw new Error(`Unknown scenario "${name}". Scenarios: ${all.map((item) => item.name).join(", ")}.`);
