@@ -33,7 +33,7 @@ test("Home shows booked value and an Upcoming row with a chevron, and Analytics 
     const [conversation] = await database.db.insert(conversations).values({ businessId, contactId: contact!.id, channel: "voice" }).returning();
     // An hour ago falls inside the business's last 30 days at any hour, even when it is already tomorrow in UTC.
     const startedAt = new Date(Date.now() - 60 * 60_000);
-    await database.db.insert(calls).values({ businessId, contactId: contact!.id, conversationId: conversation!.id, providerCallId: randomUUID(), transport: "voice", status: "completed", startedAt, endedAt: new Date(startedAt.getTime() + 120_000), providerDurationSeconds: 120 });
+    const [call] = await database.db.insert(calls).values({ businessId, contactId: contact!.id, conversationId: conversation!.id, providerCallId: randomUUID(), transport: "voice", status: "completed", startedAt, endedAt: new Date(startedAt.getTime() + 120_000), providerDurationSeconds: 120 }).returning({ id: calls.id });
 
     await page.goto("/");
     const bookedValue = page.getByRole("heading", { name: dashboardCopy.home.results.bookedValue, exact: true }).locator("..");
@@ -47,6 +47,12 @@ test("Home shows booked value and an Upcoming row with a chevron, and Analytics 
     await row.click();
     await expect(page.getByRole("dialog")).toContainText("Cut");
     await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    // A recent call opens in the inbox.
+    const recentCall = page.getByRole("link", { name: /^Ana Silva/ });
+    await expect(recentCall).toHaveAttribute("href", `/inbox?call=${call!.id}`);
+    await recentCall.click();
+    await expect(page).toHaveURL(new RegExp(`/inbox\\?call=${call!.id}$`));
 
     await page.goto("/analytics");
     // The overview's Calls card comes first; the chart card below it has the same title.

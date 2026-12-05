@@ -318,7 +318,9 @@ function NumberPathOffer({ businessId, needsNumberClaim, path, skip, upgrade }: 
   const telemetry = useTelemetry();
   const [choosing, setChoosing] = useState(false);
   // The search can say what the status couldn't: the owner needs a verified mobile, a plan, or can't get a number here.
-  const [override, setOverride] = useState<"verify" | "trialVerify" | "plan" | "restricted" | null>(null);
+  // That answer holds only while the status still points to the path it refused; a new trial state or plan decides again.
+  const [refusal, setRefusal] = useState<{ to: "verify" | "trialVerify" | "plan" | "restricted"; from: NumberPath } | null>(null);
+  const override = refusal?.from === path ? refusal.to : null;
   // A free trial's search that wants a mobile goes back to the trial's own phone form.
   const hostTrial = path === "trial" || path === "trialVerify";
   const active = override ?? path;
@@ -327,16 +329,20 @@ function NumberPathOffer({ businessId, needsNumberClaim, path, skip, upgrade }: 
   const api = useMemo(() => phoneNumberChooserApi(false), []);
   const chooser = useMemo(() => {
     const noticed = (error: unknown) => {
-      if (PLAN_REQUIRED.has(errorCode(error) ?? "")) setOverride("plan");
-      if (errorCode(error) === "phone_verification_required") setOverride(hostTrial ? "trialVerify" : "verify");
-      if (errorCode(error) === "number_country_unavailable" || errorCode(error) === "unsupported_country") setOverride("restricted");
+      const code = errorCode(error) ?? "";
+      const restricted = code === "number_country_unavailable" || code === "unsupported_country";
+      if (PLAN_REQUIRED.has(code)) setRefusal({ to: "plan", from: path });
+      if (code === "phone_verification_required") setRefusal({ to: hostTrial ? "trialVerify" : "verify", from: path });
+      if (restricted) setRefusal({ to: "restricted", from: path });
+      // The status offered what the search refused, so fetch the trial state and the plan again.
+      if (restricted || PLAN_REQUIRED.has(code)) for (const key of ["number-trial", "billing"]) void queryClient.invalidateQueries({ queryKey: [key, businessId] });
     };
     return {
       ...api,
       getInitialNumberSuggestion: async (args: Parameters<typeof api.getInitialNumberSuggestion>[0]) => { try { return await api.getInitialNumberSuggestion(args); } catch (error) { noticed(error); throw error; } },
       claimNumber: async (args: Parameters<typeof api.claimNumber>[0]) => { try { return await api.claimNumber(args); } catch (error) { noticed(error); throw error; } },
     };
-  }, [api, hostTrial]);
+  }, [api, businessId, hostTrial, path, queryClient]);
   const claimed = useCallback(() => {
     toast.success(tSettings("phoneNumber.toast.added"));
     for (const key of ["phone-numbers", "activation", "number-trial", "setup"]) void queryClient.invalidateQueries({ queryKey: [key, businessId] });
@@ -348,7 +354,7 @@ function NumberPathOffer({ businessId, needsNumberClaim, path, skip, upgrade }: 
     const verified = async () => {
       // The trial state says whether the mobile is verified, so the search waits for it.
       await Promise.all(["phone-numbers", "number-trial"].map((key) => queryClient.invalidateQueries({ queryKey: [key, businessId] })));
-      setOverride(null);
+      setRefusal(null);
       setChoosing(true);
     };
     return <><div className="max-w-sm"><TrialPhoneVerification businessId={businessId} onVerified={verified} /></div><StepActions skip={skip} /></>;
