@@ -175,6 +175,14 @@ describe("dashboard contact and channel labels", () => {
     expect(screen.getByText("Web caller")).toBeTruthy();
     expect(screen.queryByText(/Unknown/)).toBeNull();
   });
+  it("opens each recent call in the inbox", async () => {
+    await setup("en", null, { upcoming: [], recentCalls: [
+      { id: "phone", startedAt: "2026-09-04T14:30:00Z", status: "completed", transport: "voice", durationSeconds: 30, contactName: null, contactPhone: "+14155550123", contactEmail: null },
+      { id: "web call", startedAt: "2026-09-04T15:30:00Z", status: "completed", transport: "web_voice", durationSeconds: 40, contactName: null, contactPhone: null, contactEmail: null },
+    ] });
+    expect(screen.getByText("(415) 555-0123").closest("a")?.getAttribute("href")).toBe("/inbox?call=phone");
+    expect(screen.getByText("Web caller").closest("a")?.getAttribute("href")).toBe("/inbox?call=web%20call");
+  });
 });
 describe("session replay masking on Home", () => {
   it("masks caller names and numbers in every card that lists them", async () => {
