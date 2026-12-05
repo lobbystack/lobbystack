@@ -35,7 +35,7 @@ describe("what a website read keeps of a page's hidden panels", () => {
     for (const [name, text] of HIDDEN_TEXT) expect(textWithout(fixture(name), [...SCRAPE_OPTIONS.excludeTags, '[aria-hidden="true"]'])).not.toContain(text);
   });
 
-  // jquery-ui-accordion.md is what Firecrawl returned for the accordion demo with these options.
+  // jquery-ui-accordion.md is what Firecrawl returned for the accordion demo with these options, and jquery-ui-accordion.html the page as it rendered it, without its scripts and stylesheets.
   it("keeps every accordion section through the page cleaner", () => {
     const markdown = cleanPageMarkdown(fixture("jquery-ui-accordion.md"));
     for (const heading of ["### Section 1", "### Section 2", "### Section 3", "### Section 4"]) expect(markdown).toContain(heading);
