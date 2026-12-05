@@ -220,6 +220,7 @@
     "title": "Conozca a su agente",
     "name": "Nombre del agente",
     "greeting": "Saludo",
+    "greetingNotice": "Las llamadas se graban y las atiende una IA. Según la ley aplicable, informar a quienes llaman es su responsabilidad.",
     "language": "Idioma de las llamadas",
     "finish": "Ir al panel",
     "finishing": "Abriendo...",
