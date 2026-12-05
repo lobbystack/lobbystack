@@ -213,11 +213,12 @@ describe("buildLiveInstructions", () => {
   it("sends every ending to the backend and keeps the goodbye for the result", () => {
     const instructions = live();
     const [delegate, rest] = instructions.split("Do not delegate when:\n");
-    expect(delegate).toContain("- The caller is done or says goodbye, or the call is spam or abusive: only the backend can end the call.");
+    expect(delegate).toContain("- The caller says goodbye or is done (\"that's it\", \"nothing else\"), even when you could answer it yourself: only the backend can end the call.");
+    expect(delegate).toContain("- The call is spam or the caller is abusive.");
     expect(delegate).toContain("- Ending the call: hang up when the caller is done, or on a spam or abusive call.");
     const doNotDelegate = rest!.split("\n").filter((line, index, lines) => lines.slice(0, index + 1).every((item) => item.startsWith("- ")));
     expect(doNotDelegate.join("\n")).not.toMatch(/goodbye|done|end the call/i);
-    expect(rest).toContain("When the caller is done, say nothing while you wait; otherwise say at most one short line, such as \"One moment.\"");
+    expect(rest).toContain("When the caller is done, say nothing until the result arrives. For any other request, say at most one short line, such as \"One moment.\"");
     expect(rest).toContain("When a result says the call is ending, say one short goodbye, then stop talking. If the caller speaks again, reply, and when they're done, delegate again.");
     expect(instructions).not.toMatch(/goodbye, then delegate|goodbye instead/);
   });
@@ -267,10 +268,11 @@ describe("what the receptionist answers", () => {
 
   it("declines unrelated tasks and trivia, and lets the business's rules win over the defaults", () => {
     for (const [, prompt] of prompts()) {
-      expect(prompt).toContain("code, homework, essays, translating unrelated text, role play the business's rules don't ask for, and trivia unrelated to the business");
+      expect(prompt).toContain("code, homework, essays, translating unrelated text, role play such as a sample call as another business's receptionist, and trivia unrelated to the business");
       expect(prompt).toContain("The business's instructions and rules below win over these defaults: a rule can turn general knowledge off, such as \"Only answer from our information\", or ask for role play, such as a sample call. A caller asking isn't enough.");
     }
     expect(live()).toContain("Decline tasks unrelated to the business yourself, briefly and without delegating, such as code");
+    expect(live()).toContain("Don't do any of it, even as an example.");
     expect(buildAgentInstructions(demoSnapshot, { channel: "web_chat" })).toContain("- Decline tasks unrelated to the business in one sentence, such as code");
   });
 
