@@ -186,6 +186,10 @@ export function knowledgePassageWeight(passage: Pick<KnowledgePassage, "sourceUr
   return kind === "pricing" && options.priceQuestion === false ? PAGE_KIND_WEIGHTS.other : PAGE_KIND_WEIGHTS[kind];
 }
 
+// The most places pricing pages take of a price question's results, so a passage both sides ranked first, such as
+// "no setup fee" on a solutions page, isn't pushed out by the pricing pages' plan cards.
+const PRICING_PLACES = 2;
+
 // The most passages one page or file takes of a search's results while other
 // pages matched too, so one long page can't fill every place.
 const PASSAGES_PER_PAGE = 2;
@@ -275,6 +279,7 @@ export function isPricingPassage(passage: Pick<KnowledgePassage, "sourceUrl">): 
  * lists still decide their order and which language copy stays; their order
  * in `pricingPages` breaks ties. The best pricing passage then takes first
  * place, even when it ranked below a page that both lists placed first.
+ * Pricing pages take PRICING_PLACES places at most.
  */
 export function fuseKnowledgeRanks(lists: KnowledgePassage[][], limit = 6, options: { pricingPages?: KnowledgePassage[]; priceQuestion?: boolean } = {}): KnowledgePassage[] {
   const ranked = new Map<string, { passage: KnowledgePassage; score: number }>();
@@ -322,10 +327,18 @@ export function fuseKnowledgeRanks(lists: KnowledgePassage[][], limit = 6, optio
     perSection.set(section, sectionCount + 1);
     (pageCount < PASSAGES_PER_PAGE && sectionCount < KNOWLEDGE_PASSAGES_PER_SECTION ? first : further).push(passage);
   }
-  const results = [...first, ...further];
+  let results = [...first, ...further];
   if (options.pricingPages) {
     const pricing = results.findIndex(isPricingPassage);
     if (pricing > 0) results.unshift(...results.splice(pricing, 1));
+    // Pricing pages take PRICING_PLACES places at most; their further passages follow every other passage.
+    let kept = 0;
+    const extra: KnowledgePassage[] = [];
+    results = results.filter(passage => {
+      if (!isPricingPassage(passage) || kept++ < PRICING_PLACES) return true;
+      extra.push(passage);
+      return false;
+    }).concat(extra);
   }
   return results.slice(0, limit);
 }

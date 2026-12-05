@@ -312,3 +312,16 @@ describe("rankKnowledgeEntries", () => {
   });
 });
 
+describe("pricing pages on a price question", () => {
+  const page = (id: string, url: string): KnowledgePassage => ({ chunkId: id, documentId: id, title: id, content: `${id} text`, sourceUrl: url, sourceRevision: 1, sequence: 0 });
+
+  it("take two places at most, so a passage both sides ranked first stays in", () => {
+    const setupFee = page("setup-fee", "https://example.com/solutions/dental");
+    // Two passages each of the pricing page and the self-hosted pricing page.
+    const pricing = ["plans", "faq", "support", "editions"].map((id, index) => ({ ...page(id, index < 2 ? "https://example.com/pricing" : "https://example.com/pricing/self-hosted"), documentId: index < 2 ? "pricing" : "self-hosted" }));
+    const fused = fuseKnowledgeRanks([[setupFee, ...pricing], [setupFee, ...pricing]], 6, { priceQuestion: true, pricingPages: pricing });
+    expect(fused.slice(0, 3).map((passage) => passage.chunkId)).toContain("setup-fee");
+    expect(fused.slice(0, 3).filter((passage) => passage.sourceUrl?.includes("/pricing")).length).toBe(2);
+    expect(fused).toHaveLength(5);
+  });
+});
