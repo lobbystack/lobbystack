@@ -1,7 +1,7 @@
 import { intlLocale } from "@lobbystack/shared"
 import { Bell, Building2, CreditCard, Palette, Tag } from "lucide-react"
 
-import { Badge, Footprint, GuideLines, plane, planes, Tile } from "@/marketing/components/system/art"
+import { Badge, Footprint, GuideLines, Illustration, plane, planes, Tile } from "@/marketing/components/system/art"
 import type { Locale } from "@/marketing/i18n"
 import { cn } from "@/marketing/lib/utils"
 import type { WhiteLabelCopy } from "@/marketing/lib/white-label-copy"
@@ -23,7 +23,7 @@ export function HeroIllustration({ copy, className }: { copy: WhiteLabelCopy["he
     { label: copy.prices, icon: Tag, style: { left: "0px", top: "236px" } },
   ]
   return (
-    <div aria-hidden="true" className={cn("relative h-[26rem] w-[34rem] [perspective:1800px]", className)}>
+    <Illustration className={cn("relative h-[26rem] w-[34rem] [perspective:1800px]", className)}>
       {/* The strokes run behind the cards, flat on the page, like light across the plane. */}
       <svg viewBox="0 0 544 416" className="absolute inset-0 h-full w-full" fill="none">
         <defs>
@@ -62,7 +62,7 @@ export function HeroIllustration({ copy, className }: { copy: WhiteLabelCopy["he
       </div>
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-background to-transparent" />
-    </div>
+    </Illustration>
   )
 }
 
@@ -74,7 +74,7 @@ export function PackagesArt({ locale, copy }: { locale: Locale; copy: WhiteLabel
     { name: copy.pro, price: money(locale, 449) },
   ]
   return (
-    <div aria-hidden="true" className="relative h-full w-full scale-[1.18] [perspective:1400px] md:scale-[1.22]">
+    <Illustration className="relative h-full w-full scale-[1.18] [perspective:1400px] md:scale-[1.22]">
       <div className="absolute top-[3.25rem] left-1/2 h-[14rem] w-[15rem] -translate-x-[42%]" style={plane}>
         <Footprint className="-inset-5" />
         {packages.map(({ name, price, accent }, index) => (
@@ -89,14 +89,14 @@ export function PackagesArt({ locale, copy }: { locale: Locale; copy: WhiteLabel
           </div>
         ))}
       </div>
-    </div>
+    </Illustration>
   )
 }
 
 /** Setup fees: a one-time line on the first invoice, collected by Stripe. */
 export function SetupFeeArt({ locale, copy }: { locale: Locale; copy: WhiteLabelCopy["earnArt"] }) {
   return (
-    <div aria-hidden="true" className="relative h-full w-full scale-[1.18] [perspective:1400px] md:scale-[1.22]">
+    <Illustration className="relative h-full w-full scale-[1.18] [perspective:1400px] md:scale-[1.22]">
       <div className="absolute top-[4.5rem] left-1/2 h-[11rem] w-[14rem] -translate-x-1/2" style={planes.flat}>
         <Footprint className="-inset-6" />
         <Tile className="absolute inset-0" innerClassName="flex h-full flex-col justify-between p-5">
@@ -113,7 +113,7 @@ export function SetupFeeArt({ locale, copy }: { locale: Locale; copy: WhiteLabel
           <CreditCard className="size-[1.125rem]" strokeWidth={1.75} />
         </Badge>
       </div>
-    </div>
+    </Illustration>
   )
 }
 
@@ -121,7 +121,7 @@ export function SetupFeeArt({ locale, copy }: { locale: Locale; copy: WhiteLabel
 export function OverageArt({ locale, copy }: { locale: Locale; copy: WhiteLabelCopy["earnArt"] }) {
   const number = (value: number) => new Intl.NumberFormat(intlLocale(locale)).format(value)
   return (
-    <div aria-hidden="true" className="relative h-full w-full scale-[1.18] [perspective:1400px] md:scale-[1.22]">
+    <Illustration className="relative h-full w-full scale-[1.18] [perspective:1400px] md:scale-[1.22]">
       <div className="absolute top-[4.5rem] left-1/2 h-[10.5rem] w-[15rem] -translate-x-[67%]" style={planes.left}>
         <Footprint className="-inset-6" />
         <Tile className="absolute inset-0" innerClassName="flex h-full flex-col justify-between p-5">
@@ -143,7 +143,7 @@ export function OverageArt({ locale, copy }: { locale: Locale; copy: WhiteLabelC
           {copy.alertSent}
         </span>
       </div>
-    </div>
+    </Illustration>
   )
 }
 
