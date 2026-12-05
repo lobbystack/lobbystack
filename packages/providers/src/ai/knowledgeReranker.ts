@@ -45,10 +45,12 @@ function numbered(candidates: readonly RerankCandidate[]): string {
  * such as a sentence, throws.
  */
 export function parseRerankReply(reply: string, count: number, limit: number): number[] {
-  if (/^\s*none\.?\s*$/i.test(reply)) return [];
-  if (!/^[\s\d,[\]]*\.?\s*$/.test(reply)) throw new Error("rerank_unreadable");
+  const text = reply.trim();
+  if (/^none\.?$/i.test(text)) return [];
+  // Trimmed first, so no two parts of the pattern can match the same run of spaces.
+  if (!/^[\d,\s[\]]*\.?$/.test(text)) throw new Error("rerank_unreadable");
   const order: number[] = [];
-  for (const match of reply.matchAll(/\d+/g)) {
+  for (const match of text.matchAll(/\d+/g)) {
     const index = Number(match[0]);
     if (index < count && !order.includes(index)) order.push(index);
     if (order.length === limit) break;
