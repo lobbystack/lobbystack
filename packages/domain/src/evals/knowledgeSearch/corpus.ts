@@ -32,8 +32,8 @@ const SITE = "https://lobbystack.com";
 export const PAGE_CODE_MARKERS = /_jsx|data-mint-head|compiledSource|docsConfig|"@context"|sidebarTitle|!important|\\u003c|feature_enabled/;
 
 /**
- * The illustrations' text on the LobbyStack site that a crawl read before
- * aria-hidden content was excluded: sample prices and screens drawn for show.
+ * The illustrations' text on the LobbyStack site as a crawl reads it, since
+ * reads keep aria-hidden content: sample prices and screens drawn for show.
  * The white-label page's sample partner packages are the ones a caller heard
  * as LobbyStack's prices.
  */
@@ -81,6 +81,31 @@ function filesUnder(directory: string, extension: string): string[] {
 }
 
 /**
+ * A line of MDX with its components' tags dropped in one pass: an imported
+ * snippet's tag becomes the snippet, a component's title stays as bold text,
+ * and other tags go.
+ */
+function componentText(line: string, imports: ReadonlyMap<string, string>): string {
+  let text = "";
+  for (let index = 0; index < line.length;) {
+    const end = line.indexOf(">", index);
+    const opensTag = line[index] === "<" && /[A-Za-z/]/.test(line[index + 1] ?? "") && end !== -1;
+    if (!opensTag) {
+      text += line[index];
+      index += 1;
+      continue;
+    }
+    const tag = line.slice(index + 1, end);
+    const name = tag.replace(/^\//, "").split(/[\s/]/)[0] ?? "";
+    const titleAt = tag.indexOf('title="');
+    if (tag.endsWith("/") && imports.has(name)) text += imports.get(name);
+    else if (titleAt !== -1 && /^[A-Z]/.test(name)) text += `\n**${tag.slice(titleAt + 7, tag.indexOf('"', titleAt + 7))}**\n`;
+    index = end + 1;
+  }
+  return text;
+}
+
+/**
  * A Help Center page as its site shows it: snippets in place, components'
  * titles kept as text and their tags dropped, imports gone. Fenced code stays.
  */
@@ -99,10 +124,7 @@ function mdxText(source: string): string {
       lines.push(line);
       continue;
     }
-    lines.push(line
-      .replace(/<(\w+)\s*\/>/g, (tag, name: string) => imports.get(name) ?? "")
-      .replace(/<[A-Z]\w*\b[^>]*\btitle="([^"]*)"[^>]*>/g, "\n**$1**\n")
-      .replace(/<\/?[A-Za-z][\w.]*\b[^>]*>/g, ""));
+    lines.push(componentText(line, imports));
   }
   return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
@@ -117,7 +139,7 @@ function helpCenterPages(): BenchmarkPage[] {
     const title = fields.title ?? page;
     const text = mdxText(body);
     if (!text) return [];
-    return [{ url: `${DOCS_SITE}/${page === "introduction" ? "" : page}`.replace(/\/$/, "/"), title, markdown: `# ${title}\n\n${fields.description ? `${fields.description}\n\n` : ""}${text}` }];
+    return [{ url: page === "introduction" ? `${DOCS_SITE}/` : `${DOCS_SITE}/${page}`, title, markdown: `# ${title}\n\n${fields.description ? `${fields.description}\n\n` : ""}${text}` }];
   });
 }
 
@@ -162,8 +184,8 @@ function crawledHelpCenterPage(page: BenchmarkPage, navigation: unknown): Benchm
     `<link data-mint-head rel="canonical" href="${page.url}"><link data-mint-head rel="alternate" hreflang="x-default" href="${page.url}">`,
   ].join("");
   const css = `#navbar a[href*="github.com/lobbystack/lobbystack"] span,#navbar *:has(>a[href*="github.com/lobbystack/lobbystack"]) p{display:none!important}#navbar .nav-tabs-item,#navbar .nav-tabs-item *,nav-tabs-item{font-weight:400!important}[data-testid="primary-header-button"]:empty::before{content:"Try for free"}`;
-  const compiled = `"use strict";const{Fragment:_Fragment,jsx:_jsx,jsxs:_jsxs}=arguments[0];function _createMdxContent(props){const _components={a:"a",p:"p",li:"li",...props.components};return _jsxs(_Fragment,{children:[${paragraphs.map((paragraph) => `_jsx(_components.p,{children:\`${paragraph.replace(/`/g, "\\`")}\`})`).join(",\\n")}]})}\\nfunction MDXContent(props = {}) {\\n const {wrapper: MDXLayout} = {\\n ...props.components\\n };\\n return MDXLayout ? _jsx(MDXLayout, {\\n ...props,\\n children: _jsx(_createMdxContent, {\\n ...props\\n })\\n }) : _createMdxContent(props);\\n}\\nreturn {\\n default: MDXContent\\n};`;
-  const config = { docsConfig: { theme: "almond", $schema: "https://mintlify.com/docs.json", name: "LobbyStack", description: "Help Center and developer documentation for LobbyStack.", navigation }, head: head.replace(/</g, "\\u003c").replace(/"/g, '\\"') };
+  const compiled = `"use strict";const{Fragment:_Fragment,jsx:_jsx,jsxs:_jsxs}=arguments[0];function _createMdxContent(props){const _components={a:"a",p:"p",li:"li",...props.components};return _jsxs(_Fragment,{children:[${paragraphs.map((paragraph) => `_jsx(_components.p,{children:${JSON.stringify(paragraph)}})`).join(",\\n")}]})}\\nfunction MDXContent(props = {}) {\\n const {wrapper: MDXLayout} = {\\n ...props.components\\n };\\n return MDXLayout ? _jsx(MDXLayout, {\\n ...props,\\n children: _jsx(_createMdxContent, {\\n ...props\\n })\\n }) : _createMdxContent(props);\\n}\\nreturn {\\n default: MDXContent\\n};`;
+  const config = { docsConfig: { theme: "almond", $schema: "https://mintlify.com/docs.json", name: "LobbyStack", description: "Help Center and developer documentation for LobbyStack.", navigation }, head: JSON.stringify(head).slice(1, -1).replace(/</g, "\\u003c") };
   const data = { page: { pagePath: page.url.slice(DOCS_SITE.length + 1), pageMetadata: { title: page.title, description, href: page.url.slice(DOCS_SITE.length) }, mdx: { mdxSource: { compiledSource: compiled, frontmatter: {}, scope: {} } } } };
   const schema = { "@context": "https://schema.org", "@graph": [{ "@type": "Organization", "@id": `${DOCS_SITE}/#organization`, name: "LobbyStack", url: DOCS_SITE }, { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "LobbyStack", item: DOCS_SITE }, { "@type": "ListItem", position: 2, name: page.title, item: page.url }] }] };
   const flags = { flags: ["turbopuffer-dual-write", "approve-review-flow", "editor-metadata"].map((name) => ({ name, enabled: true, variant: { name: "disabled", enabled: false, feature_enabled: true }, impressionData: false })) };
@@ -175,7 +197,7 @@ function crawledHelpCenterPage(page: BenchmarkPage, navigation: unknown): Benchm
       "Ctrl+I",
       markdownEscaped(css),
       ` ${markdownEscaped(JSON.stringify(config))}`,
-      markdownEscaped(head.replace(/</g, "\\\\u003c").replace(/"/g, '\\\\"')),
+      markdownEscaped(JSON.stringify(JSON.stringify(head).slice(1, -1).replace(/</g, "\\u003c")).slice(1, -1)),
       ` ${markdownEscaped(JSON.stringify(data))}`,
       markdownEscaped(JSON.stringify(schema)),
       markdownEscaped(JSON.stringify(flags)),
