@@ -45,7 +45,7 @@ describe("createAgentTools", () => {
   // GPT-Live said goodbye before it handed the call over, so a reply would be a second one.
   it("tells the agent a caller who is done gets no reply", () => {
     const endCall = createAgentTools({ domain: { db: {} as never }, channel: "voice", snapshot: demoSnapshot, callControl: { hangup: vi.fn() } }).endCall!;
-    expect(endCall.description).toBe("End the call. Use the reason caller_finished when the caller is done or is saying goodbye: the voice model says goodbye when it hears the call is ending, so don't write a reply. Use spam or abuse for a spam or abusive call.");
+    expect(endCall.description).toBe("End the call, only when the caller is done or is saying goodbye, with the reason caller_finished, or on a spam or abusive call, with spam or abuse. The voice model says goodbye when it hears the call is ending, so don't write a reply. Never end a call for anything else: in an emergency, the caller needs to hear to call emergency services.");
   });
 
   it("refuses a transfer the rules don't allow", async () => {
@@ -618,10 +618,16 @@ describe("unanswered questions", () => {
       }
     });
 
-    // On a call its result is spoken without another model step; in a chat the agent still writes the reply.
-    it("tells the agent whether to write a reply", () => {
-      expect(createAgentTools({ domain: { db: {} as never }, snapshot: demoSnapshot, channel: "voice", callControl }).saveUnansweredQuestion!.description).toContain("don't write a reply");
-      expect(createAgentTools({ domain: { db: {} as never }, snapshot: demoSnapshot, channel: "web_chat" }).saveUnansweredQuestion!.description).toContain("Then tell the person you don't have that information.");
+    // On a call the save's result is the whole answer, so the part the agent could answer goes in it.
+    // The agent writes its reply after saving, with the part of the answer it
+    // has, so the tool takes only the question on every channel.
+    it("takes only the question, and leaves the reply to the agent, on every channel", () => {
+      for (const channel of ["voice", "web_voice", "web_chat"] as const) {
+        const tool = createAgentTools({ domain: { db: {} as never }, snapshot: demoSnapshot, channel, callControl }).saveUnansweredQuestion!;
+        expect(Object.keys((tool.inputSchema as unknown as { shape: object }).shape)).toEqual(["question"]);
+        expect(tool.description).toContain("Use it when you tell the person the business's information doesn't answer what they asked, for that part only. Not for anything you answered, fully or by a plain conclusion from a fact");
+        expect(tool.description).not.toContain("don't write a reply");
+      }
     });
   });
 
