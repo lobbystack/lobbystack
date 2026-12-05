@@ -1,6 +1,7 @@
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { businesses, enqueueOutbox, numberWaitlist, phoneNumbers, withBusinessTransaction } from "@lobbystack/db";
+import { carrierConfigured, numbersCarrierFor, telephonyRoutes } from "@lobbystack/providers/telephony/config";
 import { HOST_EMAIL_BRAND, isBlockedCountry, normalizeInterfaceLocale } from "@lobbystack/shared";
 
 import { appBaseUrl } from "./appBaseUrl";
@@ -17,11 +18,15 @@ import { numberCountries } from "./numberTrials";
 /**
  * The countries where the number step offers a number on this deployment: the
  * countries it sells numbers in, with or without a trial, and the countries
- * where a business registers with the carrier for its own. A blocked country
- * never counts, whatever the settings say.
+ * where a business registers with the carrier for its own. A country counts
+ * only once the carrier TELEPHONY_NUMBERS routes it to has credentials, since
+ * the number step's search fails without them. A blocked country never
+ * counts, whatever the settings say.
  */
 export function numberWaitlistOpenCountries(env: NodeJS.ProcessEnv = process.env): string[] {
-  return [...new Set<string>([...numberCountries(env), ...numberRegistrationCountries(env)])].filter((country) => !isBlockedCountry(country));
+  const routes = telephonyRoutes(env);
+  return [...new Set<string>([...numberCountries(env), ...numberRegistrationCountries(env)])]
+    .filter((country) => !isBlockedCountry(country) && carrierConfigured(numbersCarrierFor(routes, country), env));
 }
 
 /** Where the email's button lands: the agent's phone page, which opens the number step. */

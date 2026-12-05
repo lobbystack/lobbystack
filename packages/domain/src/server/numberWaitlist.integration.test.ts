@@ -19,7 +19,9 @@ const client = testUrl ? createDatabaseClient("lobbystack_migrator", { DATABASE_
 afterAll(async () => { await client?.pool.end(); });
 
 // A deployment that sells numbers in France through registration, and one that doesn't yet.
-const franceOpen = { NUMBER_REGISTRATION_COUNTRIES: "FR" } as NodeJS.ProcessEnv;
+// A country opens only once the carrier that sells its numbers has credentials.
+const twilio = { TWILIO_ACCOUNT_SID: "AC00000000000000000000000000000000", TWILIO_AUTH_TOKEN: "integration-test-token" };
+const franceOpen = { ...twilio, NUMBER_REGISTRATION_COUNTRIES: "FR" } as NodeJS.ProcessEnv;
 const franceClosed = {} as NodeJS.ProcessEnv;
 
 async function rollbackTest(run: (tx: DatabaseTransaction) => Promise<void>) {
@@ -107,11 +109,19 @@ describe.skipIf(!testUrl)("number waitlist emails against dedicated PostgreSQL r
     });
   });
 
+  it("waits while the country's carrier has no credentials, as Spain and Italy on Telnyx do", async () => {
+    await rollbackTest(async (tx) => {
+      const { businessId } = await waitlistedOwner(tx);
+      await expect(sweep(tx, businessId, { ...franceOpen, TELEPHONY_NUMBERS: "FR:telnyx,*:twilio" } as NodeJS.ProcessEnv)).resolves.toBe(0);
+      expect(await notifiedAt(tx, businessId)).toBeNull();
+    });
+  });
+
   it("never emails about a blocked country", async () => {
     await rollbackTest(async (tx) => {
       const { businessId } = await waitlistedOwner(tx, { countryCode: "IN" });
       await tx.update(businesses).set({ numberCountry: null }).where(eq(businesses.id, businessId));
-      await expect(sweep(tx, businessId, { NUMBER_REGISTRATION_COUNTRIES: "FR,IN" } as NodeJS.ProcessEnv)).resolves.toBe(0);
+      await expect(sweep(tx, businessId, { ...twilio, NUMBER_REGISTRATION_COUNTRIES: "FR,IN" } as NodeJS.ProcessEnv)).resolves.toBe(0);
       expect(await notifiedAt(tx, businessId)).toBeNull();
     });
   });
@@ -181,7 +191,7 @@ describe.skipIf(!testUrl)("number waitlist emails against dedicated PostgreSQL r
 
       const locked = await waitlistedOwner(tx);
       await tx.update(businesses).set({ numberCountry: "DE" }).where(eq(businesses.id, locked.businessId));
-      await expect(sweep(tx, locked.businessId, { NUMBER_REGISTRATION_COUNTRIES: "FR,DE" } as NodeJS.ProcessEnv)).resolves.toBe(0);
+      await expect(sweep(tx, locked.businessId, { ...twilio, NUMBER_REGISTRATION_COUNTRIES: "FR,DE" } as NodeJS.ProcessEnv)).resolves.toBe(0);
       expect(await notifiedAt(tx, locked.businessId)).toBeNull();
     });
   });
