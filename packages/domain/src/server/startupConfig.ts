@@ -2,7 +2,7 @@ import { createEmbeddingProvider } from "@lobbystack/providers/ai/embeddingProvi
 import { configuredStorageProvider } from "@lobbystack/providers/storage/provider";
 import { carrierConfigured, countryRegistration, numberCarriersConfigured, telephonyRoutes, type TelephonyRoutes } from "@lobbystack/providers/telephony/config";
 import { CARRIER_IDS, type CarrierId } from "@lobbystack/providers/telephony/types";
-import { partnerFeatures } from "@lobbystack/shared";
+import { parseDeploymentMode, partnerFeatures } from "@lobbystack/shared";
 import { emitInfoLog, emitWarnLog, telemetryRelease } from "@lobbystack/telemetry/node";
 
 import { numberRegistrationCountries } from "./numberRegistrationCountries";
@@ -61,6 +61,12 @@ const ROUTING_SETTINGS = {
   alertSms: { name: "TELEPHONY_ALERT_SMS", apps: BOTH },
 } as const;
 
+/** The routing settings docs/voice/runtime.md puts on both apps. Listed when unset, so the two lines show when the apps disagree. */
+const SHARED_ROUTING_SETTINGS = ["TELEPHONY_NUMBERS", "NUMBER_REGISTRATION_COUNTRIES"] as const;
+
+/** A Twilio number rings a staff phone first through the admin's webhooks, which dial GPT-Live at the project's SIP address. */
+const STAFF_FIRST_SETTINGS: Setting[] = [{ name: "OPENAI_PROJECT_ID", apps: BOTH }];
+
 export type StartupConfigSummary = {
   event: "startup.config";
   service: StartupService;
@@ -71,6 +77,8 @@ export type StartupConfigSummary = {
   /** The parsed routing, by country for numbers with `*` for the rest. Null for a setting that doesn't parse. */
   routing: { numbers: Record<string, CarrierId> | null; verify: CarrierId | null; lookup: CarrierId | null; alertSms: CarrierId | null };
   registrationCountries: string[];
+  /** TELEPHONY_NUMBERS and NUMBER_REGISTRATION_COUNTRIES when unset here. Both apps need the same values. */
+  unsetRouting: string[];
   /** For each capability this app serves, such as `numbers:ES`, the settings it needs that aren't set, as `NAME (apps)`. */
   missing: Record<string, string[]>;
   features: { email: boolean; embeddings: boolean; firecrawl: boolean; polar: boolean; stripeConnect: boolean; turnstile: boolean; objectStorage: boolean };
@@ -155,6 +163,9 @@ export function startupConfig(service: StartupService, input: { version: string;
     const from = isSet(env, "TELEPHONY_ALERT_SMS_FROM") || isSet(env, "TWILIO_ALERT_SMS_FROM") ? [] : [{ name: "TELEPHONY_ALERT_SMS_FROM", apps: BOTH }];
     check("alertSms", routes.alertSms, isSet(env, "TELEPHONY_ALERT_SMS"), BOTH, from);
   }
+  // Any Twilio number can ring staff first. Without the project, the admin
+  // refuses the setting and the worker won't route a number to the webhooks.
+  check("staffFirst", "twilio", false, BOTH, STAFF_FIRST_SETTINGS);
   if (service === "admin" && invalid.length === 0 && numberTrialMarkSecretWarning(env, numberCarriersConfigured(env))) {
     missing.numberTrials = [label({ name: "NUMBER_TRIAL_MARK_SECRET", apps: ADMIN })];
   }
@@ -164,7 +175,7 @@ export function startupConfig(service: StartupService, input: { version: string;
     event: "startup.config",
     service,
     version: input.version,
-    deploymentMode: env.DEPLOYMENT_MODE?.trim() || null,
+    deploymentMode: parseDeploymentMode(env.DEPLOYMENT_MODE) ?? null,
     carriers,
     routing: {
       numbers: routes.numbers ? { ...routes.numbers.byCountry, "*": routes.numbers.fallback } : null,
@@ -173,6 +184,7 @@ export function startupConfig(service: StartupService, input: { version: string;
       alertSms: routes.alertSms ?? null,
     },
     registrationCountries,
+    unsetRouting: SHARED_ROUTING_SETTINGS.filter((name) => !isSet(env, name)),
     missing,
     features: {
       email: isSet(env, "SMTP_HOST"),
@@ -200,10 +212,22 @@ export function startupConfigAttributes(record: StartupConfigSummary | StartupCo
  */
 export function logStartupConfig(service: StartupService, env: Env = process.env): void {
   const loggerName = `lobbystack-${service}`;
-  const { summary, warning } = startupConfig(service, { version: telemetryRelease(env), env });
-  console.info(JSON.stringify(summary));
-  emitInfoLog(loggerName, summary.event, startupConfigAttributes(summary));
-  if (!warning) return;
-  console.warn(JSON.stringify(warning));
-  emitWarnLog(loggerName, warning.event, startupConfigAttributes(warning));
+  try {
+    const { summary, warning } = startupConfig(service, { version: telemetryRelease(env), env });
+    console.info(JSON.stringify(summary));
+    emitInfoLog(loggerName, summary.event, startupConfigAttributes(summary));
+    if (!warning) return;
+    console.warn(JSON.stringify(warning));
+    emitWarnLog(loggerName, warning.event, startupConfigAttributes(warning));
+  } catch (error) {
+    // The line is a report and never stops a start. An error's message can
+    // quote a setting's value, so only its name goes out.
+    const failure = { event: "startup.config_failed", service, error: error instanceof Error ? error.name : typeof error };
+    try {
+      console.warn(JSON.stringify(failure));
+      emitWarnLog(loggerName, failure.event, failure);
+    } catch {
+      // Nothing left to report to.
+    }
+  }
 }

@@ -45,7 +45,15 @@ Keep these settings when you change a service:
 
 ## Check a service's settings
 
-Dokploy's API hides environment variables, so check a service's settings in its logs. At start, the admin and the worker each print a `startup.config` JSON line and send it to PostHog Logs, with setting names and no values. The line lists the carriers with credentials, the parsed `TELEPHONY_*` routing, `NUMBER_REGISTRATION_COUNTRIES` and the optional features that are on. Under `missing`, it names each setting a routed country or capability needs that the service lacks, with the services it belongs on, such as `TELNYX_TEXML_APPLICATION_ID (worker)`. A `startup.config_warning` line follows when a setting is missing or a country goes to a carrier without credentials.
+Dokploy's API hides environment variables, so check a service's settings in its logs. At start, the admin and the worker each print a `startup.config` JSON line and send it to PostHog Logs. The line holds setting names, carriers and country codes, never a setting's value:
+
+- `carriers`: the carriers with credentials
+- `routing` and `registrationCountries`: the parsed `TELEPHONY_*` settings and `NUMBER_REGISTRATION_COUNTRIES`
+- `unsetRouting`: `TELEPHONY_NUMBERS` or `NUMBER_REGISTRATION_COUNTRIES` when the service lacks it. Both services need the same values, so compare the two lines.
+- `missing`: each setting a routed country, staff answers first or another capability needs that the service lacks, with the services it belongs on, such as `TELNYX_TEXML_APPLICATION_ID (worker)`
+- `features`: the optional features that are on
+
+A `startup.config_warning` line follows when a setting is missing, a country goes to a carrier without credentials, or a routing setting doesn't parse.
 
 ## Images and releases
 

@@ -32,6 +32,15 @@ const SECRETS: Record<string, string> = {
   STRIPE_CONNECT_SECRET_KEY: ["sk_live_51Hq8", "ZvKw3Ry7Tp2Nm"].join(""),
   STRIPE_CONNECT_WEBHOOK_SECRET: ["whsec_Lx5Qz", "9Wv3Ky8Rn2Bt"].join(""),
   TURNSTILE_SECRET_KEY: ["0x4AAAAAAAb", "Q7zWk3Nv9Ym"].join(""),
+  TWILIO_FR_BUNDLE_SID: ["BUa1Qz8Wx3Ec", "7Rv5Tb9Yn2Um"].join(""),
+  TWILIO_ES_BUNDLE_SID: ["BUk4Lo6Pi8Ju", "1Hy3Gt5Fr7De"].join(""),
+  TELNYX_GB_REQUIREMENT_GROUP_ID: ["6b1f9d2e-0c47-4a83", "-b5e9-3d7a2c8f1e64"].join(""),
+  TELEPHONY_ALERT_SMS_FROM: ["+1438", "5550172"].join(""),
+  TWILIO_ALERT_SMS_FROM: ["+1514", "5550193"].join(""),
+  AI_EMBEDDING_API_KEY: ["sk-emb-Qx4Wn7", "Ry2Kp9Tz5Lv"].join(""),
+  AI_EMBEDDING_BASE_URL: ["https://embq7", "zx.example/v1"].join(""),
+  S3_ENDPOINT: ["https://s3hq", "7zp.example"].join(""),
+  S3_REGION: ["ca-centr", "q7-9"].join(""),
   S3_BUCKET: ["lsbucke", "t-hq7zp"].join(""),
   S3_ACCESS_KEY_ID: ["AKIAQZ7W3R", "8T2Y6U4I1O"].join(""),
   S3_SECRET_ACCESS_KEY: ["wJr8Xq2Lz7Vn4Kb9", "Ty3Mp6Hd1Fc5Gs0Ea"].join(""),
@@ -76,8 +85,8 @@ describe("startupConfig", () => {
       registrationCountries: ["FR", "ES"],
       features: { email: true, embeddings: true, firecrawl: true, polar: true, stripeConnect: true, turnstile: true, objectStorage: true },
     });
-    expect(summary.missing).toEqual({ alertSms: ["TELEPHONY_ALERT_SMS_FROM (admin, worker)"] });
-    expect(warning?.noCredentials).toEqual({});
+    expect(summary.missing).toEqual({});
+    expect(warning).toBeNull();
   });
 
   it("names each missing setting with the app it belongs on, and only the ones this app reads", () => {
@@ -106,6 +115,25 @@ describe("startupConfig", () => {
     expect(warning).toBeNull();
   });
 
+  it("tells a worker with no routing settings what it lacks next to the admin", () => {
+    // Production's worker in December 2026: Twilio only, no routing, no OpenAI project.
+    const env = { DEPLOYMENT_MODE: "cloud", NODE_ENV: "production", TWILIO_ACCOUNT_SID: SECRETS.TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN: SECRETS.TWILIO_AUTH_TOKEN, TWILIO_SIP_TRUNK_SID: SECRETS.TWILIO_SIP_TRUNK_SID, TWILIO_ALERT_SMS_FROM: SECRETS.TWILIO_ALERT_SMS_FROM };
+    const { summary, warning } = startupConfig("worker", { version: "v", env });
+    expect(summary.routing.numbers).toEqual({ "*": "twilio" });
+    expect(summary.unsetRouting).toEqual(["TELEPHONY_NUMBERS", "NUMBER_REGISTRATION_COUNTRIES"]);
+    expect(summary.missing).toEqual({ staffFirst: ["OPENAI_PROJECT_ID (admin, worker)"] });
+    expect(warning?.missing).toEqual({ staffFirst: ["OPENAI_PROJECT_ID (admin, worker)"] });
+  });
+
+  it("doesn't throw on odd values, and prints no unknown deployment mode", () => {
+    const env = { DEPLOYMENT_MODE: "prod-Zq8Wx", TELEPHONY_NUMBERS: ",,*:,ES:TELNYX,", TELEPHONY_VERIFY: "  ", TELEPHONY_ALERT_SMS: "TELNYX", NUMBER_REGISTRATION_COUNTRIES: " es ,xx,", AI_EMBEDDING_TIMEOUT_MS: "soon", AI_EMBEDDING_BASE_URL: "not a url", STORAGE_PROVIDER: "gcs" };
+    for (const service of ["admin", "worker"] as const) {
+      const { summary } = startupConfig(service, { version: "v", env });
+      expect(summary.deploymentMode).toBeNull();
+      expect(JSON.stringify(summary)).not.toContain("Zq8Wx");
+    }
+  });
+
   it("names a routing setting that doesn't parse, without its value", () => {
     const { summary, warning } = startupConfig("admin", { version: "v", env: { TELEPHONY_NUMBERS: "ES=telnyx", TELEPHONY_LOOKUP: "telnyx" } });
     expect(summary.routing.numbers).toBeNull();
@@ -124,6 +152,17 @@ describe("logStartupConfig", () => {
     expect(telemetry.emitInfoLog).toHaveBeenCalledWith("lobbystack-worker", "startup.config", expect.objectContaining({ service: "worker", carriers: JSON.stringify({ twilio: false, telnyx: false }) }));
     expect(JSON.parse(warn.mock.calls[0]![0] as string)).toMatchObject({ event: "startup.config_warning", noCredentials: { "numbers:ES": "telnyx" } });
     expect(telemetry.emitWarnLog).toHaveBeenCalledWith("lobbystack-worker", "startup.config_warning", expect.objectContaining({ noCredentials: JSON.stringify({ "numbers:ES": "telnyx" }) }));
+    info.mockRestore();
+    warn.mockRestore();
+  });
+
+  it("reports a failure by the error's name only, without throwing", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const info = vi.spyOn(console, "info").mockImplementation(() => { throw new TypeError(`bad ${SECRETS.TELNYX_API_KEY}`); });
+    expect(() => logStartupConfig("admin", {})).not.toThrow();
+    const printed = warn.mock.calls.map((call) => String(call[0])).join("\n");
+    expect(JSON.parse(printed)).toEqual({ event: "startup.config_failed", service: "admin", error: "TypeError" });
+    expect(printed).not.toContain(SECRETS.TELNYX_API_KEY!.slice(0, 8));
     info.mockRestore();
     warn.mockRestore();
   });
