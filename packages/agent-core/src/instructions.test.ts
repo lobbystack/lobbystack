@@ -254,7 +254,7 @@ describe("what the receptionist answers", () => {
 
   it("takes business facts only from the business's information, never from general knowledge", () => {
     for (const channel of backendChannels) {
-      expect(buildAgentInstructions(demoSnapshot, { channel })).toContain("- Facts about the business, such as its prices (ranges and estimates included), hours and availability, policies, guarantees and refunds, staff, and the providers, brands or products it uses, come only from its information: the business facts below first, then searchKnowledge. Never answer them from general knowledge or a guess.");
+      expect(buildAgentInstructions(demoSnapshot, { channel })).toContain("- Facts about the business, such as its prices (ranges and estimates included), hours and availability, policies, guarantees and refunds, staff, and the providers, brands or products it uses, come only from its information: the business facts below first, then your tools, such as getBusinessHours for opening hours and searchKnowledge for the rest. Never answer them from general knowledge or a guess.");
     }
     expect(live()).toContain("Facts about the business, such as its prices (ranges and estimates included), hours and availability, policies, guarantees and refunds, staff, and the providers, brands or products it uses, come only from the business facts below or from the backend. Never guess them.");
   });
