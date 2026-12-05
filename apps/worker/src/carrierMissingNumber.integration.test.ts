@@ -176,6 +176,63 @@ describe.skipIf(!client)("the daily carrier reconciliation, against PostgreSQL",
   });
 });
 
+/** A Twilio that releases every number it's asked to. */
+function releasingTwilio() {
+  const releasePhoneNumber = vi.fn(async () => undefined);
+  const adapters = { carrier: "twilio", inventory: { carrier: "twilio", releasePhoneNumber } } as unknown as CarrierAdapters;
+  return { releasePhoneNumber, telephony: { forNumber: (carrier: string | null | undefined) => (carrier === "twilio" ? adapters : undefined) } as never };
+}
+
+describe.skipIf(!client)("a release left reclaiming, against PostgreSQL", () => {
+  /** Leaves the trial's number as a release whose worker stopped `minutesAgo` minutes ago left it. */
+  async function leftReclaiming(tx: DatabaseTransaction, minutesAgo: number) {
+    const trial = await trialBusiness(tx, { releaseAt: new Date(Date.now() - 2 * 86_400_000) });
+    await tx.update(phoneNumbers).set({ status: "reclaiming", updatedAt: new Date(Date.now() - minutesAgo * 60_000) }).where(eq(phoneNumbers.id, trial.phoneNumberId));
+    return trial;
+  }
+  const queuedReleases = async (tx: DatabaseTransaction, businessId: string) => (await tx.select({ payload: outboxMessages.payload }).from(outboxMessages).where(and(eq(outboxMessages.businessId, businessId), eq(outboxMessages.topic, "phoneNumber.reclaim")))).map((row) => row.payload);
+
+  it("is released by the hourly sweep once it has been reclaiming for over an hour", async () => {
+    await rollbackTest(async (tx) => {
+      const { businessId, phoneNumberId } = await leftReclaiming(tx, 90);
+      const twilio = releasingTwilio();
+
+      await asWorker(tx, (db) => handleJob(job("phoneNumber.reclaim", businessId, {}), { domain: { db }, telephony: twilio.telephony }));
+      expect(await queuedReleases(tx, businessId)).toEqual([{ phoneNumberId }]);
+      await expect(asWorker(tx, (db) => handleJob(job("phoneNumber.reclaim", businessId, { phoneNumberId }), { domain: { db }, telephony: twilio.telephony }))).resolves.toEqual({ status: "completed", entityId: phoneNumberId });
+
+      expect(twilio.releasePhoneNumber).toHaveBeenCalledTimes(1);
+      const after = await state(tx, businessId, phoneNumberId);
+      expect(after.number).toMatchObject({ status: "reclaimed", reason: "trial", releaseAt: null, voice: false });
+      expect(after.bell).toEqual(["number_released"]);
+    });
+  });
+
+  it("goes through the missing-number path when the carrier no longer has it", async () => {
+    await rollbackTest(async (tx) => {
+      const { businessId, phoneNumberId } = await leftReclaiming(tx, 90);
+      const twilio = goneTwilio();
+      await expect(asWorker(tx, (db) => handleJob(job("phoneNumber.reclaim", businessId, { phoneNumberId }), { domain: { db }, telephony: twilio.telephony }))).resolves.toEqual({ status: "completed", entityId: phoneNumberId });
+      const after = await state(tx, businessId, phoneNumberId);
+      expect(after.number).toMatchObject({ status: "reclaimed", reason: "carrier_missing" });
+      expect(after.events).toEqual([expect.objectContaining({ carrier: "twilio", job: "release" })]);
+    });
+  });
+
+  it("is left to the release under way for its first hour", async () => {
+    await rollbackTest(async (tx) => {
+      const { businessId, phoneNumberId } = await leftReclaiming(tx, 10);
+      const twilio = releasingTwilio();
+
+      await expect(asWorker(tx, (db) => handleJob(job("phoneNumber.reclaim", businessId, {}), { domain: { db }, telephony: twilio.telephony }))).resolves.toMatchObject({ status: "skipped" });
+      expect(await queuedReleases(tx, businessId)).toEqual([]);
+      await expect(asWorker(tx, (db) => handleJob(job("phoneNumber.reclaim", businessId, { phoneNumberId }), { domain: { db }, telephony: twilio.telephony }))).resolves.toEqual({ status: "skipped", entityId: phoneNumberId });
+      expect(twilio.releasePhoneNumber).not.toHaveBeenCalled();
+      expect((await state(tx, businessId, phoneNumberId)).number).toMatchObject({ status: "reclaiming" });
+    });
+  });
+});
+
 describe.skipIf(!client)("a number the carrier no longer has, against PostgreSQL", () => {
   it("is marked released by the hourly sweep's release, which never tries it again", async () => {
     await rollbackTest(async (tx) => {

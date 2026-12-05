@@ -59,6 +59,8 @@ const sentProductEventRetentionContinuationDelayMs = 10_000;
 // The admin attaches a worker within seconds of a call's start, so a call this
 // old with no attach lock has lost its worker.
 const ORPHANED_LIVE_CALL_MIN_AGE_MS = 60_000;
+// A release takes a minute at most, so a number still reclaiming after an hour lost its worker.
+const STUCK_RECLAIM_MS = 60 * 60_000;
 
 type JobExecution = {
   isFinalAttempt?: boolean;
@@ -1439,9 +1441,11 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
     case "phoneNumber.reclaim": {
       const businessId = businessIdOrThrow(job);
       const phoneNumberId = String(job.payload.phoneNumberId ?? "");
+      // A due number, or one a release left reclaiming for over an hour, such as when its worker stopped. Releasing it again is safe.
+      const releasable = () => and(lte(phoneNumbers.reclaimScheduledAt, new Date()), or(eq(phoneNumbers.status, "active"), and(eq(phoneNumbers.status, "reclaiming"), lte(phoneNumbers.updatedAt, new Date(Date.now() - STUCK_RECLAIM_MS)))));
       if (!phoneNumberId) {
         const queued = await withBusinessTransaction(dependencies.domain.db, { businessId, actorType: "worker" }, async (tx) => {
-          const due = await tx.select({ id: phoneNumbers.id }).from(phoneNumbers).where(and(eq(phoneNumbers.businessId, businessId), eq(phoneNumbers.status, "active"), lte(phoneNumbers.reclaimScheduledAt, new Date())));
+          const due = await tx.select({ id: phoneNumbers.id }).from(phoneNumbers).where(and(eq(phoneNumbers.businessId, businessId), releasable()));
           for (const number of due) {
             // One key per hour, so a release that failed is tried again by the next sweep.
             await enqueueOutbox(tx, { topic: "phoneNumber.reclaim", businessId, aggregateType: "phone_number", aggregateId: number.id, dedupeKey: `phone-number:${number.id}:reclaim:${new Date().toISOString().slice(0, 13)}`, payload: { phoneNumberId: number.id } });
@@ -1455,7 +1459,7 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
       const claimed = await withBusinessTransaction(dependencies.domain.db, { businessId, actorType: "worker" }, async (tx) => {
         const rows = await tx.update(phoneNumbers)
           .set({ status: "reclaiming", updatedAt: new Date() })
-          .where(and(eq(phoneNumbers.id, phoneNumberId), eq(phoneNumbers.businessId, businessId), eq(phoneNumbers.status, "active"), lte(phoneNumbers.reclaimScheduledAt, new Date()), ...(sharedSender ? [ne(phoneNumbers.e164, sharedSender)] : [])))
+          .where(and(eq(phoneNumbers.id, phoneNumberId), eq(phoneNumbers.businessId, businessId), releasable(), ...(sharedSender ? [ne(phoneNumbers.e164, sharedSender)] : [])))
           .returning({ id: phoneNumbers.id, providerPhoneId: phoneNumbers.providerPhoneId, carrier: phoneNumbers.carrier, e164: phoneNumbers.e164, reclaimReason: phoneNumbers.reclaimReason });
         return rows[0] ?? null;
       });
