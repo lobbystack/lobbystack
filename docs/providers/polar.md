@@ -119,6 +119,10 @@ Until `POLAR_EXTRA_NUMBERS_PRODUCT_ID` is set, the dashboard tells a priced busi
 5. **Which numbers are extra.** The business's oldest number is the included one. If it's released, the next one becomes included and stops costing extra.
 6. **`external_id`.** `extra-number:`, the charge's ID and the month, so Polar charges each month once.
 
+### Numbers bought under a business's own registration
+
+In the countries where a business sends the carrier its documents ([International numbers](../specs/international-numbers.md)), every number bills through the same add-on and meter at the carrier's monthly price, read from the carrier when the business sends its documents. None of them is the plan's included number: `business_number_charges.billed_at_cost` marks them, and `app.due_business_number_charges` charges them whatever their place and leaves them out of the count that finds the included one. A paying business gets the add-on before it sends its documents, through the same checkout. A free trial number starts billing when the business starts paying. Nothing new is needed in Polar.
+
 ### When billing stops
 
 - **The plan ends.** As before, the business keeps its numbers for 30 days, then LobbyStack releases them, and their months stop when the plan ends. Reconcile queues `billing.syncExtraNumbersSubscription`, which sets the add-on to cancel at the end of its period, so Polar still bills the months already reported. If the plan starts again before then, the same job takes the cancellation back.

@@ -254,6 +254,10 @@
         "line": "Izaberite broj i pokušajte ponovo.",
         "lineUnavailable": "Neko drugi ga je uzeo. Izaberite drugi broj."
       },
+      "number_registration_rejected": {
+        "title": "Dokumenti nisu odobreni",
+        "line": "Proverite ih i pošaljite ponovo."
+      },
       "number_release_soon": {
         "title": "Broj {{number}} oslobađamo {{date}}",
         "line": "Izaberite paket da ga zadržite."
@@ -313,6 +317,10 @@
       "forwarding_detected": {
         "title": "Preusmeravanje poziva radi",
         "line": "Pozivi na {{from}} sada stižu do agenta."
+      },
+      "number_registration_approved": {
+        "title": "Dokumenti su odobreni",
+        "line": "Pripremamo vaš broj."
       },
       "calls_at_limit": {
         "title": "Pozivalac nije mogao da dobije agenta",

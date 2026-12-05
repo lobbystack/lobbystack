@@ -483,7 +483,74 @@
       "unavailable": "Ovaj radni prostor ne može da kupi još brojeva."
     },
     "countryUnavailable": "Brojevi telefona nisu dostupni.",
-    "planRequired": "Da biste dobili broj, izaberite paket."
+    "planRequired": "Da biste dobili broj, izaberite paket.",
+    "registration": {
+      "businessName": "Poslovno ime",
+      "address": {
+        "title": "Adresa firme",
+        "street": "Ulica i broj",
+        "postalCode": "Poštanski broj",
+        "city": "Grad"
+      },
+      "documentType": "Vrsta dokumenta",
+      "file": "Fajl",
+      "price": "{{price}} mesečno",
+      "submit": "Pošalji dokumente",
+      "submitting": "Slanje…",
+      "check": "Proverite ovo polje",
+      "submitFailed": "Slanje dokumenata nije uspelo. Pokušajte ponovo.",
+      "loadFailed": "Obrazac nije učitan. Osvežite stranicu.",
+      "unavailable": "Brojevi telefona nisu dostupni za ovaj prostor u ovoj zemlji.",
+      "statusTitle": "Broj u zemlji: {{country}}",
+      "status": {
+        "in_review": "Na proveri",
+        "approved": "Odobreno",
+        "rejected": "Nije odobreno",
+        "failed": "Nije odobreno"
+      },
+      "resubmit": "Pošalji ponovo",
+      "continue": "Nastavi",
+      "fields": {
+        "business_registration_number": "Matični broj",
+        "business_website": "Veb-sajt",
+        "first_name": "Ime zastupnika",
+        "last_name": "Prezime zastupnika",
+        "email": "Imejl zastupnika",
+        "comments": "Napomene",
+        "birth_date": "Datum rođenja zastupnika",
+        "birth_place": "Mesto rođenja zastupnika",
+        "nationality": "Državljanstvo zastupnika",
+        "vat": "PDV broj",
+        "tax_id_number": "Poreski identifikacioni broj",
+        "document_number": "Broj lične isprave",
+        "issuing_authority": "Izdao",
+        "issue_date": "Datum izdavanja"
+      },
+      "documents": {
+        "business_name_info": "Dokaz o poslovnom imenu",
+        "business_registration_number_info": "Dokaz o registraciji",
+        "business_address_proof_info": "Dokaz o adresi",
+        "business_address_info": "Dokaz o adresi",
+        "spanish_fiscal_identification_number_info": "Dokaz o poreskom broju",
+        "name_of_auth_rep_info": "Lična isprava zastupnika",
+        "auth_of_auth_rep_info": "Dokaz o ovlašćenju"
+      },
+      "types": {
+        "commercial_registrar_excerpt": "Izvod iz registra privrednih subjekata",
+        "utility_bill": "Račun za struju, vodu ili internet",
+        "tax_document": "Poreski dokument",
+        "rental_receipt": "Potvrda o plaćenoj zakupnini",
+        "title_deed": "Dokaz o vlasništvu",
+        "trade_license": "Dozvola za rad",
+        "business_registration": "Rešenje o registraciji",
+        "government_correspondence": "Dopis državnog organa",
+        "government_issued_document": "Lična karta",
+        "passport": "Pasoš",
+        "power_of_attorney": "Punomoćje",
+        "articles_of_incorporation": "Osnivački akt"
+      },
+      "addOnRequired": "Brojevi u ovoj zemlji se naplaćuju kroz dodatak Dodatni brojevi."
+    }
   },
   "appearance": {
     "title": "Postavke",

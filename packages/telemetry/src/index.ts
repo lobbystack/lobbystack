@@ -147,6 +147,9 @@ export const BILLING_EVENT_NAMES = [
   "billing.package_subscription_started",
   "billing.extra_number_bought",
   "billing.number_country_mismatch",
+  "billing.number_registration_submitted",
+  "billing.number_registration_decided",
+  "billing.number_registration_number_bought",
   "billing.website_chat_refused",
   "billing.conversations_allowance_reached",
 ] as const;
@@ -410,6 +413,12 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   "billing.extra_number_bought": ["businessId", "countryCode", "charged"],
   // The dashboard refused a number search or claim whose browser time zone is in another country than the account's first sighting.
   "billing.number_country_mismatch": ["businessId", "operation", "firstCountry", "requestCountry"],
+  // A business submitted its own registration with a carrier for a country that needs one. Never a submitted value, file name or carrier ID.
+  "billing.number_registration_submitted": ["businessId", "countryCode", "kind", "carrier"],
+  // The carrier approved or rejected it, or the review ran past 60 days (outcome "failed").
+  "billing.number_registration_decided": ["businessId", "countryCode", "kind", "carrier", "outcome", "hoursInReview"],
+  // The worker bought the number an approved registration was for. monthlyPriceCents: what the carrier charges each month.
+  "billing.number_registration_number_bought": ["businessId", "countryCode", "kind", "carrier", "monthlyPriceCents"],
   // A website chat message the plan's limits refused. reason: message_cap, ai_spend_cap or chat_allowance. Never the message or the visitor.
   "billing.website_chat_refused": ["businessId", "plan", "reason"],
   // A direct business's month reached its plan's included conversations. Once a month.
