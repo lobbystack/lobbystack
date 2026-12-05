@@ -9,7 +9,8 @@ import type { z } from "zod";
 const DEFAULT_BASE_URL = "https://api.openai.com/v1";
 const DEFAULT_MODEL = "gpt-6-luna";
 const DEFAULT_REASONING_EFFORT = "high";
-const REASONING_EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh"] as const;
+// The efforts gpt-6-luna accepts.
+const REASONING_EFFORTS = ["none", "low", "medium", "high", "xhigh", "max"] as const;
 type ReasoningEffort = (typeof REASONING_EFFORTS)[number];
 const SERVICE_TIERS = ["auto", "default", "flex", "priority"] as const;
 type ServiceTier = (typeof SERVICE_TIERS)[number];

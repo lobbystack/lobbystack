@@ -178,6 +178,28 @@ describe("unanswered questions in a website chat", () => {
   });
 });
 
+// On a call with structured answers, the answer carries the unanswered
+// question, so the agent has no tool for it and the call saves it.
+describe("unanswered questions on a call with structured answers", () => {
+  const model = new MockLanguageModelV4({ doGenerate: async () => { throw new Error("not called"); } });
+  const call = { domain: { db: {} as never }, snapshot: demoSnapshot, channel: "voice" as const, callId: "call_1", callControl: { hangup: async () => undefined } };
+
+  it("takes the question in the answer and saves it for the business, instead of offering the tool", async () => {
+    recordUnansweredQuestion.mockClear();
+    const agent = createConversationAgent({ model, context: call, structuredLiveAnswers: true });
+    expect(Object.keys(agent.tools)).not.toContain("saveUnansweredQuestion");
+    agent.saveUnansweredQuestion!("Do you do allergy testing?");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), { businessId: demoSnapshot.businessId, question: "Do you do allergy testing?", channel: "voice", callId: "call_1" });
+  });
+
+  it("keeps the tool without structured answers, and saves nothing on a prospect demo", () => {
+    expect(Object.keys(createConversationAgent({ model, context: call }).tools)).toContain("saveUnansweredQuestion");
+    expect(createConversationAgent({ model, context: call }).saveUnansweredQuestion).toBeUndefined();
+    expect(createConversationAgent({ model, context: { ...call, intakeOnly: true }, structuredLiveAnswers: true }).saveUnansweredQuestion).toBeUndefined();
+  });
+});
+
 describe("safety identifier", () => {
   afterEach(() => { vi.unstubAllGlobals(); });
 

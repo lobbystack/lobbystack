@@ -64,6 +64,7 @@
     "websiteUrl": "Website URL",
     "greeting": "Greeting",
     "greetingPlaceholder": "e.g. Hello, thanks for calling. How can I help?",
+    "greetingNotice": "Calls are recorded and answered by AI. Under applicable law, telling callers is your responsibility.",
     "suggestedPrompts": "Suggested prompts",
     "create": "Create demo",
     "ingestion": "Website:",

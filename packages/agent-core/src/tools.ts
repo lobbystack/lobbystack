@@ -170,6 +170,41 @@ function latestSearch(messages: readonly ModelMessage[]): "empty" | "failed" | "
   return undefined;
 }
 
+export const SEARCH_KNOWLEDGE_DESCRIPTION = "Look up any business-specific fact not in your instructions: prices, policies, parking, payment methods, what to bring, and so on. Never guess. Make the query self-contained. Put a translation in restatements in the same call rather than searching again.";
+
+/** The searchKnowledge tool's input. Every phrasing is searched at once, so restatements add no step to a call. */
+export const searchKnowledgeInput = z.object({
+  query: z.string().describe("The question, self-contained, in the caller's words and language."),
+  restatements: z.array(z.string()).max(2).optional().describe("When the caller spoke a language other than the business's, the question translated into the business's language, searched with it. Leave it out when the caller spoke the business's language."),
+});
+
+/** The language the team reads what the agent writes for it, whatever language the caller spoke. */
+export function teamLanguage(snapshot: BusinessContextSnapshot): string {
+  return runtimeLocaleName(normalizeRuntimeLocale(snapshot.teamLocale ?? snapshot.defaultLocale));
+}
+
+/**
+ * Puts a question the agent couldn't answer on the business's list of
+ * questions to answer. In the background: the reply never waits for it, and a
+ * failed save only logs. Prospect demos and test chats aren't the business's
+ * callers, so they're skipped.
+ */
+export function unansweredQuestionRecorder(context: AgentToolContext): (question: string) => void {
+  const { domain, snapshot, channel } = context;
+  return (question) => {
+    if (context.intakeOnly || context.testChat || !question.trim()) return;
+    void Promise.resolve()
+      .then(() => recordUnansweredQuestion(domain, {
+        businessId: snapshot.businessId,
+        question: question.trim(),
+        channel,
+        ...(context.callId ? { callId: context.callId } : {}),
+        ...(context.conversationId ? { conversationId: context.conversationId } : {}),
+      }))
+      .catch((error: unknown) => console.warn("[knowledge] couldn't save an unanswered question", error instanceof Error ? error.message : error));
+  };
+}
+
 export function createAgentTools(context: AgentToolContext): ToolSet {
   const { domain, snapshot } = context;
   const businessId = snapshot.businessId;
@@ -177,9 +212,7 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
   const agent = snapshot.agentId ? { agentId: snapshot.agentId } : {};
   const timezone = snapshot.timezone;
   const channel = context.channel;
-  // The team reads what the agent writes for them in its own language, whatever language the caller spoke.
-  const teamLanguage = runtimeLocaleName(normalizeRuntimeLocale(snapshot.teamLocale ?? snapshot.defaultLocale));
-  const forTeam = `Write it in ${teamLanguage}, even when the caller spoke another language.`;
+  const forTeam = `Write it in ${teamLanguage(snapshot)}, even when the caller spoke another language.`;
   const standIns = context.standIns ?? {};
   // capabilities.ts decides which tools this conversation gets.
   const { tools: offeredTools, callerTextable } = agentCapabilities(snapshot, context);
@@ -206,27 +239,12 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
   };
   // The agent answering searches its own sources and the shared ones still on
   // for it, then the entries its snapshot holds, as v1's knowledge search does.
-  async function searchKnowledge(query: string): Promise<{ outcome: string; matches: KnowledgeMatch[] }> {
-    const result = await searchAgentKnowledge(domain, { businessId, query, agentId: snapshot.agentId ?? null, entries: snapshot.knowledgeSnippets ?? [], ...(context.callId ? { callId: context.callId } : {}) });
+  async function searchKnowledge(query: string, restatements: readonly string[] = []): Promise<{ outcome: string; matches: KnowledgeMatch[] }> {
+    const result = await searchAgentKnowledge(domain, { businessId, query, restatements, agentId: snapshot.agentId ?? null, entries: snapshot.knowledgeSnippets ?? [], ...(context.callId ? { callId: context.callId } : {}) });
     return { outcome: result.outcome, matches: result.matches.map(({ title, text }) => ({ title, text })) };
   }
 
-  // A question the agent couldn't answer goes on the business's list of
-  // questions to answer. In the background: the reply never waits for it, and
-  // a failed save only logs. Prospect demos and test chats aren't the
-  // business's callers, so they're skipped.
-  function recordKnowledgeMiss(query: string): void {
-    if (context.intakeOnly || context.testChat) return;
-    void Promise.resolve()
-      .then(() => recordUnansweredQuestion(domain, {
-        businessId,
-        question: query,
-        channel,
-        ...(context.callId ? { callId: context.callId } : {}),
-        ...(context.conversationId ? { conversationId: context.conversationId } : {}),
-      }))
-      .catch((error: unknown) => console.warn("[knowledge] couldn't save an unanswered question", error instanceof Error ? error.message : error));
-  }
+  const recordKnowledgeMiss = unansweredQuestionRecorder(context);
 
   const tools: ToolSet = {
     getBusinessHours: tool({
@@ -266,10 +284,10 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
     }),
 
     searchKnowledge: tool({
-      description: "Look up any business-specific fact not in your instructions: prices, policies, parking, payment methods, what to bring, and so on. Never guess. Make the query self-contained.",
-      inputSchema: z.object({ query: z.string() }),
-      execute: async ({ query }) => {
-        const result = await searchKnowledge(query);
+      description: SEARCH_KNOWLEDGE_DESCRIPTION,
+      inputSchema: searchKnowledgeInput,
+      execute: async ({ query, restatements }) => {
+        const result = await searchKnowledge(query, restatements);
         // "empty" means the search ran and found nothing; "unavailable" is our failure, not a gap in the knowledge.
         if (result.outcome === "empty") recordKnowledgeMiss(query);
         return result;
@@ -278,10 +296,11 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
 
     // Search nearly always finds passages, so it can't tell when none of them
     // answers. The agent can: on LobbyStack's own calls it told callers it
-    // didn't have the detail, and nothing reached the list.
+    // didn't have the detail, and nothing reached the list. Once it has saved,
+    // the agent writes its reply, with the part of the answer it has.
     saveUnansweredQuestion: tool({
-      description: `Put the caller's question on the business's list of unanswered questions, so the team can add the answer. Use it whenever you'd have to say you don't have the information: your tools and the business facts don't answer a question about the business. Not for requests outside the business, and not when a tool failed. ${voice ? "Its result is passed on for you, so don't write a reply." : "Then tell the person you don't have that information."}`,
-      inputSchema: z.object({ question: z.string().describe(`The question, self-contained and short, as the caller would ask it. ${forTeam}`) }),
+      description: "Put a question about the business on the business's list of unanswered questions, so the team can add the answer. Use it when you tell the person the business's information doesn't answer what they asked, for that part only. Not for anything you answered, fully or by a plain conclusion from a fact, not for a general question or a request outside the business, and not when a tool failed.",
+      inputSchema: z.object({ question: z.string().describe(`The unanswered question, self-contained and short, as the caller would ask it. ${forTeam}`) }),
       execute: async ({ question }, { messages }) => {
         const search = latestSearch(messages);
         if (search === "failed") return { ok: false as const, reason: "Not saved: the search failed, so it isn't known whether the business's information answers this. Say you can't check that right now." };
@@ -724,12 +743,13 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
   const transfer = callControl?.transfer?.bind(callControl);
   if (offered("transferCall") && transfer) {
     tools.transferCall = tool({
-      description: "Transfer the call to a person at the business when the transfer rules allow it and the caller asks for a person or has an urgent problem.",
+      description: "Transfer the call to a person at the business when the caller asks for one or has an urgent problem the business handles, such as a burst pipe or a lockout. Never transfer for a danger the business doesn't handle, such as a medical emergency: that's for emergency services. The business's transfer rules decide whether it goes through.",
       inputSchema: z.object({
         callerRequested: z.boolean().describe("True only if the caller explicitly asked for a person."),
-        urgent: z.boolean().describe("True only if the caller described an urgent situation."),
+        urgent: z.boolean().describe("True when the caller has an urgent problem the business handles."),
         reason: z.string().optional(),
         employeeName: z.string().optional().describe("Only when the caller asked for a specific employee: that employee's name."),
+        safetyStep: z.string().optional().describe("Only when someone's safety is at risk: what the caller must do first, in a sentence. The caller hears it before the transfer."),
       }),
       execute: async (input) => {
         const businessNumber = snapshot.transferPolicy.transferNumber;
@@ -763,7 +783,7 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
   }
   if (offered("endCall") && callControl) {
     tools.endCall = tool({
-      description: "End the call. Use the reason caller_finished when the caller is done or is saying goodbye: the voice model says goodbye when it hears the call is ending, so don't write a reply. Use spam or abuse for a spam or abusive call.",
+      description: "End the call, only when the caller is done or is saying goodbye, with the reason caller_finished, or on a spam or abusive call, with spam or abuse. The voice model says goodbye when it hears the call is ending, so don't write a reply. Never end a call for anything else: a caller with an emergency or an urgent problem needs an answer.",
       inputSchema: z.object({ reason: z.enum(["caller_finished", "spam", "abuse"]) }),
       execute: async ({ reason }) => {
         await callControl.hangup(reason);

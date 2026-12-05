@@ -9,7 +9,7 @@ import type { ConversationAgent } from "../agent";
 import { toolUse } from "../capabilities";
 import type { KeypadPasscodeCheck, KeypadPasscodeOutcome } from "../tools";
 import { callerLanguage } from "./callerLanguage";
-import { CALL_ENDING, directAnswerIsUnanswered, directToolAnswer, fitToAppend, type DirectAnswerStep } from "./directAnswer";
+import { CALL_ENDING, directToolAnswer, fitToAppend, type DirectAnswerStep } from "./directAnswer";
 import { greetingCommand } from "./greeting";
 import { LiveLatencyTracker, type LiveCallLatency } from "./latency";
 import { composeLiveAnswer, readLiveReply, withMessageOfferNote, type LiveReply } from "./messageOffer";
@@ -220,8 +220,12 @@ const TRANSCRIPT_WAIT_MS = 300;
 // GPT-Live ignored session.instructions.append for greetings: on calls from
 // October 3 to 8, 8 of 16 acknowledged commands went unspoken until the caller
 // spoke, or for good. It spoke session.commentary.append within 0.7 seconds on
-// 4 calls out of 4. After 4.5 seconds of silence the worker still sends the
-// command again, up to this many commands in all.
+// 4 calls out of 4. On gpt-live-1.1 (voice eval, 2026-12-05), commentary
+// greeted word for word on the first command in 44 runs of 44, median 0.7 s.
+// OpenAI's verbatim form, instructions.append with "<say>", greeted in 10 of
+// 10 but read the tags aloud in 2 and started at 1.3 s.
+// After 4.5 seconds of silence the worker still sends the command again, up
+// to this many commands in all.
 const GREETING_RETRY_MS = 4_500;
 const GREETING_COMMANDS = 3;
 // With no speech this long after a greeting command that won't be retried,
@@ -411,6 +415,19 @@ function structuredOutput(result: { output: unknown }): unknown {
 function unstructuredReply(error: unknown): LiveReply {
   if (!NoObjectGeneratedError.isInstance(error) || typeof error.text !== "string") return undefined;
   return readLiveReply(undefined, error.text);
+}
+
+/**
+ * The question a structured answer says the business's information doesn't
+ * answer, to save for the team. Not when the request's latest search found
+ * nothing, which saved its query already, or failed, which says nothing about
+ * what the business's information covers.
+ */
+function unansweredQuestion(reply: LiveReply, steps: StepLike[]): string | undefined {
+  if (typeof reply !== "object" || !reply.unansweredQuestion?.trim()) return undefined;
+  const search = steps.flatMap((step) => step.toolResults).filter((result) => result.toolName === "searchKnowledge").at(-1);
+  const outcome = (search?.output as { outcome?: unknown } | null | undefined)?.outcome;
+  return outcome === "empty" || outcome === "unavailable" ? undefined : reply.unansweredQuestion.trim();
 }
 
 function endsCall(steps: StepLike[]): boolean {
@@ -1548,9 +1565,10 @@ export class LiveCallController {
         directAnswer = direct !== undefined;
         if (tookMessage(result.steps as unknown as StepLike[])) savedMessage = messageOffered = true;
         let text: string;
-        ({ text, messageOffered } = this.replyText(direct ?? readLiveReply(structuredOutput(result), result.text), ended, messageOffered));
-        // GPT-Live offers a message after an answer that says the business doesn't know.
-        if (direct !== undefined && directAnswerIsUnanswered(lastStep)) messageOffered = true;
+        const reply = direct ?? readLiveReply(structuredOutput(result), result.text);
+        const question = unansweredQuestion(reply, result.steps as unknown as StepLike[]);
+        if (question) agent.saveUnansweredQuestion?.(question);
+        ({ text, messageOffered } = this.replyText(reply, ended, messageOffered));
         if (text) answer = fitToAppend(text);
         else failed = true;
       } catch (error) {
@@ -1562,7 +1580,10 @@ export class LiveCallController {
         if (tookMessage(steps)) savedMessage = messageOffered = true;
         // A model that wrote plain sentences, or JSON the SDK couldn't read,
         // instead of the structured answer still answered.
-        const unread = ended ? { text: "", messageOffered } : this.replyText(unstructuredReply(error), false, messageOffered);
+        const unreadReply = ended ? undefined : unstructuredReply(error);
+        const question = unansweredQuestion(unreadReply, steps);
+        if (question) (await this.ready).agent.saveUnansweredQuestion?.(question);
+        const unread = ended ? { text: "", messageOffered } : this.replyText(unreadReply, false, messageOffered);
         if (unread.text) {
           failed = false;
           answer = fitToAppend(unread.text);

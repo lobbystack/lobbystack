@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne, notInArray, or, sql } from "drizzle-orm";
 
-import { knowledgeChunks, listReembedBusinesses, withBusinessTransaction, type Database } from "@lobbystack/db";
-import { hashContent, recordAiGenerationEvent, type DomainContext, type DurableAiUsage } from "@lobbystack/domain";
+import { knowledgeChunks, knowledgeSnippets, listReembedBusinesses, withBusinessTransaction, type Database } from "@lobbystack/db";
+import { hashContent, knowledgeEntryEmbeddingText, recordAiGenerationEvent, type DomainContext, type DurableAiUsage } from "@lobbystack/domain";
 import { enqueueJob } from "@lobbystack/jobs";
 import { EMBEDDING_DIMENSIONS, type OpenAiCompatibleEmbeddingProvider } from "@lobbystack/providers/ai/embeddingProvider";
 import { getMeter } from "@lobbystack/telemetry/node";
@@ -94,4 +94,38 @@ export async function embedKnowledgeChunks(
   }
 
   return chunks.map((text) => vectorsByText.get(text)!);
+}
+
+const ENTRY_BATCH_SIZE = 64;
+
+/**
+ * Embeds the business's text entries and FAQs that have no embedding in the
+ * provider's space, for search by meaning. An entry edited meanwhile keeps
+ * its cleared embedding for the next run. Returns how many it wrote.
+ */
+export async function embedKnowledgeEntries(domain: DomainContext, provider: KnowledgeEmbeddingProvider, businessId: string): Promise<number> {
+  const fingerprint = provider.embeddingFingerprint;
+  if (!fingerprint) return 0;
+  const tried: string[] = [];
+  let written = 0;
+  for (;;) {
+    const rows = await withBusinessTransaction(domain.db, { businessId, actorType: "worker" }, async (tx) =>
+      await tx.select({ id: knowledgeSnippets.id, title: knowledgeSnippets.title, content: knowledgeSnippets.content }).from(knowledgeSnippets)
+        .where(and(eq(knowledgeSnippets.businessId, businessId), or(isNull(knowledgeSnippets.embedding), isNull(knowledgeSnippets.embeddingFingerprint), ne(knowledgeSnippets.embeddingFingerprint, fingerprint)), ...(tried.length ? [notInArray(knowledgeSnippets.id, tried)] : [])))
+        .orderBy(knowledgeSnippets.id).limit(ENTRY_BATCH_SIZE));
+    if (!rows.length) return written;
+    tried.push(...rows.map((row) => row.id));
+    const vectors = await embedKnowledgeChunks(domain, provider, businessId, rows.map(knowledgeEntryEmbeddingText));
+    written += await withBusinessTransaction(domain.db, { businessId, actorType: "worker" }, async (tx) => {
+      let updated = 0;
+      for (const [index, row] of rows.entries()) {
+        // Only the words that were embedded; updated_at stays, since the snapshot orders entries by it.
+        const result = await tx.update(knowledgeSnippets).set({ embedding: vectors[index]!, embeddingFingerprint: fingerprint })
+          .where(and(eq(knowledgeSnippets.id, row.id), eq(knowledgeSnippets.businessId, businessId), eq(knowledgeSnippets.title, row.title), eq(knowledgeSnippets.content, row.content)))
+          .returning({ id: knowledgeSnippets.id });
+        updated += result.length;
+      }
+      return updated;
+    });
+  }
 }

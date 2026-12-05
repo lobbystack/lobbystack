@@ -649,7 +649,8 @@ describe.skipIf(!testUrl)("reliability against dedicated PostgreSQL roles", () =
       await tx.execute(sql`set local session authorization lobbystack_dispatcher`);
       const db = tx as unknown as Database;
       expect((await listSummaryBackfillBusinesses(db)).filter((id) => all.has(id)).sort()).toEqual([withSnippet, withDocument, written, summaryOnly, previousFormat].sort());
-      expect((await listReembedBusinesses(db, "current")).filter((id) => all.has(id)).sort()).toEqual([otherModel, neverEmbedded, failed].sort());
+      // An entry not embedded yet needs the job too (migration 0244).
+      expect((await listReembedBusinesses(db, "current")).filter((id) => all.has(id)).sort()).toEqual([withSnippet, generated, summaryOnly, previousFormat, otherModel, neverEmbedded, failed].sort());
       await tx.execute(sql`reset session authorization`);
     });
   });

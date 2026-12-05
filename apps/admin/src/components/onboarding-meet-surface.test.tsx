@@ -44,6 +44,8 @@ describe("Meet your agent", () => {
     expect(screen.getByText("test panel for business")).toBeTruthy();
     expect(((await screen.findByLabelText("meet.name")) as HTMLInputElement).value).toBe("Agent par défaut");
     expect((screen.getByLabelText("meet.greeting") as HTMLTextAreaElement).value).toBe("Bonjour");
+    expect(screen.getByLabelText("meet.greeting").getAttribute("aria-describedby")).toBe("meet-greeting-notice");
+    expect(screen.getByText("meet.greetingNotice").id).toBe("meet-greeting-notice");
   });
 
   it("saves a name as soon as the operator leaves the field", async () => {

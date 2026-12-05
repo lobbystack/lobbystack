@@ -158,10 +158,11 @@ describe("knowledge search on a site with a pricing page", () => {
   });
 
   it.each([
-    ["do you support Spanish", ["self-hosted-premium", "self-hosted-table", "hvac-on-call", "voices-first-line", "voices-switch", "quebec-english"]],
-    ["hours", ["docs-hours", "self-hosted-enterprise", "docs-skill-hours", "docs-requests", "analytics-booked", "scheduler-length"]],
+    // A pricing page weighs as any other page here, so the support plans' price cards no longer come first.
+    ["do you support Spanish", ["hvac-on-call", "voices-first-line", "voices-switch", "quebec-english", "dental-what", "self-hosted-premium"]],
+    ["hours", ["docs-hours", "docs-skill-hours", "docs-requests", "analytics-booked", "scheduler-length", "self-hosted-enterprise"]],
     ["what integrations", ["integrations-intro", "docs-providers-integrations", "docs-integrations-overview", "integrations-data", "docs-providers-live"]],
-  ])("ranks %s as before, without reading the pricing pages", async (query, expected) => {
+  ])("ranks %s without lifting or reading the pricing pages", async (query, expected) => {
     expect(await search(query)).toEqual(expected);
     expect(pricingPageReads).toBe(0);
   });
