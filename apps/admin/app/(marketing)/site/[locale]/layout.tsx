@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { ChatWidget } from "@/marketing/components/ChatWidget";
 import { CookieConsentBanner } from "@/marketing/components/CookieConsentBanner";
 import { SiteBehaviors } from "@/marketing/components/SiteBehaviors";
 import { SUPPORTED_LOCALES, isLocale, localeMeta, type Locale } from "@/marketing/i18n";
 import "@/marketing/styles/site.css";
 import { marketingStaticParams } from "@/marketing/build";
+import { isIndexableMarketingSite } from "@/marketing/site-url";
 
 // Every marketing page is built ahead of time; scripts/verify-admin-prerender.ts
 // fails the build if one isn't. The 404 catch-all renders unknown paths per
@@ -58,6 +60,8 @@ export default async function MarketingLayout({
         {children}
         <CookieConsentBanner locale={locale} />
         <SiteBehaviors />
+        {/* LobbyStack's own chat, on the production site only. */}
+        {isIndexableMarketingSite() ? <ChatWidget /> : null}
         <script src="/webmcp.js" defer />
       </body>
     </html>

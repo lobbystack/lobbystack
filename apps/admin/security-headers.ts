@@ -1,4 +1,5 @@
 import { posthogSources, recordingStorageSource } from "./csp";
+import { MARKETING_CHAT_WIDGET_ORIGIN } from "./src/marketing/lib/chat-widget";
 
 /**
  * Single source of truth for the security headers the admin app sends.
@@ -46,13 +47,14 @@ function originOf(value: string | undefined): string | undefined {
 /**
  * The marketing site's policy. Its hero voice demo calls the dashboard host's
  * live-call API, its navbar asks the dashboard whether the visitor is signed
- * in, Cloudflare Web Analytics loads its beacon from its own origin, and its
- * search page runs Pagefind's WebAssembly.
+ * in, Cloudflare Web Analytics loads its beacon from its own origin, its
+ * search page runs Pagefind's WebAssembly, and the dashboard host serves the
+ * chat widget's loader and the chat it frames, which may use the microphone.
  */
 export function marketingSecurityHeaders(env: Record<string, string | undefined> = process.env): Record<string, string> {
   const posthogOrigin = posthogSources(env).join(" ");
   const callOrigins = Array.from(new Set(
-    [originOf(env.APP_BASE_URL) ?? "https://app.lobbystack.com", originOf(env.NEXT_PUBLIC_APP_URL), originOf(env.NEXT_PUBLIC_LIVE_CALL_ENDPOINT)].filter(Boolean),
+    [originOf(env.APP_BASE_URL) ?? "https://app.lobbystack.com", originOf(env.NEXT_PUBLIC_APP_URL), originOf(env.NEXT_PUBLIC_LIVE_CALL_ENDPOINT), MARKETING_CHAT_WIDGET_ORIGIN].filter(Boolean),
   )).join(" ");
   return {
     "Content-Security-Policy": [
@@ -61,11 +63,12 @@ export function marketingSecurityHeaders(env: Record<string, string | undefined>
       "frame-ancestors 'none'",
       "object-src 'none'",
       // Pagefind compiles its search engine from WebAssembly on /search/.
-      `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""} https://static.cloudflareinsights.com ${posthogOrigin}`,
+      `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""} https://static.cloudflareinsights.com ${MARKETING_CHAT_WIDGET_ORIGIN} ${posthogOrigin}`,
       "style-src 'self' 'unsafe-inline'",
       `img-src 'self' data: ${posthogOrigin}`,
       `connect-src 'self' ${callOrigins} https://cloudflareinsights.com ${posthogOrigin}`,
       "font-src 'self' data:",
+      `frame-src 'self' ${MARKETING_CHAT_WIDGET_ORIGIN}`,
       "form-action 'self'",
       "media-src 'self' blob:",
       "worker-src 'self' blob:",
@@ -73,7 +76,7 @@ export function marketingSecurityHeaders(env: Record<string, string | undefined>
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
-    "Permissions-Policy": "camera=(), microphone=(self), geolocation=()",
+    "Permissions-Policy": `camera=(), microphone=(self "${MARKETING_CHAT_WIDGET_ORIGIN}"), geolocation=()`,
   };
 }
 
