@@ -164,5 +164,32 @@ export const PRODUCT_UPDATE_ENTRIES: readonly ProductUpdateEntry[] = [
         "href": "https://lobbystack.com/sr/changelog/#agent-activity-notifications"
       }
     }
+  },
+  {
+    "slug": "website-chat",
+    "pubDate": "2026-12-04T00:00:00.000Z",
+    "dashboardHref": "/agents/primary/channels/widget",
+    "copy": {
+      "en": {
+        "title": "Website chat on every plan",
+        "description": "Your receptionist now answers visitors on your website: 50 chats a month on Free, 500 on Starter and 2,000 on Pro.",
+        "href": "https://lobbystack.com/changelog/#website-chat"
+      },
+      "fr": {
+        "title": "Le clavardage sur votre site, dans tous les forfaits",
+        "description": "Votre réceptionniste répond maintenant aux visiteurs de votre site Web : 50 clavardages par mois avec le forfait gratuit, 500 avec Starter et 2 000 avec Pro.",
+        "href": "https://lobbystack.com/fr/changelog/#website-chat"
+      },
+      "es": {
+        "title": "Chat web en todos los planes",
+        "description": "Su recepcionista ahora atiende a quienes visitan su sitio web: 50 chats al mes en el plan gratuito, 500 en Starter y 2000 en Pro.",
+        "href": "https://lobbystack.com/es/changelog/#website-chat"
+      },
+      "sr": {
+        "title": "Čet na sajtu u svim paketima",
+        "description": "Vaš recepcioner sada odgovara posetiocima vašeg sajta: 50 četova mesečno u besplatnom paketu, 500 u paketu Starter i 2.000 u paketu Pro.",
+        "href": "https://lobbystack.com/sr/changelog/#website-chat"
+      }
+    }
   }
 ];

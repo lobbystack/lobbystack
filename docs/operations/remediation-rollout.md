@@ -41,7 +41,6 @@ Configure the following settings before replacing the runtimes:
 | `NODE_ENV` | Use `production` for deployed runtimes |
 | Role database URLs | Connect each runtime client with its named SQL role; do not fall back to a superuser |
 | `NEXT_PUBLIC_*` | Supply browser-facing values during the admin image build; runtime changes need a rebuild |
-| `WIDGET_KEY_ISSUANCE_ENABLED` | Leave unset or `false`; existing keys continue working |
 | `TRUSTED_CLIENT_IP_HEADER` | Set to `x-real-ip` or `cf-connecting-ip`, and only after verifying that ingress overwrites that header |
 | `CONTENT_RETENTION_ENABLED` | On by default. Free keeps 30 days, paid keeps the longer periods in the retention section |
 | `CONTENT_RETENTION_POLICY_JSON` | Optional. Overrides the paid periods only; leave empty for the defaults |

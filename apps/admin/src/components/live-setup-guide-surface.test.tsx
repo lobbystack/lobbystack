@@ -55,7 +55,7 @@ async function setup({ activation = {}, capabilities, complete = [], firstRealCo
     if (url.startsWith("/api/setup") && init?.method === "PATCH") { skips.add(JSON.parse(String(init.body)).stepId); return Response.json({ skippedSteps: [...skips] }); }
     if (url.startsWith("/api/setup") && setupDown) return Response.json({ error: "Down." }, { status: 500 });
     if (url.startsWith("/api/setup")) return Response.json({ steps: steps(), skippedSteps: [...skips], ...(numberList ? { variant: "number", forwarding: { forwardedFrom: numberList.forwardedFrom ?? null, confirmed }, numberLost: numberList.numberLost ?? false } : { variant: "classic" }) });
-    if (url.startsWith("/api/activation")) return Response.json({ deploymentMode: "cloud", plan: "free_cloud", paidPlanLive: false, hasDedicatedNumber: numbers.length > 0, completedWebCalls: 0, lastTestCall: null, country: "CA", widgetsEnabled: true, websiteImport: null, ...activation });
+    if (url.startsWith("/api/activation")) return Response.json({ deploymentMode: "cloud", plan: "free_cloud", paidPlanLive: false, hasDedicatedNumber: numbers.length > 0, completedWebCalls: 0, lastTestCall: null, country: "CA", websiteImport: null, ...activation });
     if (url.startsWith("/api/phone-numbers")) return Response.json({ phoneNumbers: numbers, activeClaim: null, replacement: { usedAt: null, activeClaim: null }, partnerNumbers });
     if (url.startsWith("/api/billing")) return Response.json({ entitlement: { includedNumbers } });
     if (url.startsWith("/api/number-trial")) { await trialGate; return Response.json({ trial: verified && trialAfterVerifying ? trialAfterVerifying : trial }); }

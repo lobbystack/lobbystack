@@ -30,12 +30,7 @@
     },
     "create": {
       "title": "Dodaj vidžet",
-      "description": "Svaki vidžet ima svoj izgled i svoju listu sajtova.",
       "action": "Napravi vidžet"
-    },
-    "restricted": {
-      "title": "Još ne možete da dodate nove vidžete",
-      "description": "Čet na sajtu je u ograničenoj dostupnosti. Vaši postojeći vidžeti i dalje rade, a možete ih menjati ili pauzirati."
     },
     "fields": {
       "label": "Naziv",

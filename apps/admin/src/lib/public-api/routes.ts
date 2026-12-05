@@ -155,7 +155,6 @@ import {
   apiWebhookEndpointUpdateSchema,
   apiWidgetKeyCreateSchema,
   apiWidgetKeyUpdateSchema,
-  isWidgetKeyIssuanceEnabled,
   webhookEventScope,
   type ApiWebhookEndpoint,
   PLATFORM_USER_INVITATIONS_PER_DAY,
@@ -538,7 +537,6 @@ export const v1Operations = {
   }),
   listWidgetKeys: operation("listWidgetKeys", async ({ context, caller }) => ({ body: { data: await listWidgetKeysForApi(context, caller), next_cursor: null, has_more: false } })),
   createWidgetKey: operation("createWidgetKey", async ({ request, context, caller }) => {
-    if (!isWidgetKeyIssuanceEnabled(process.env)) throw new PublicApiError(403, "forbidden", "Website chat widgets aren't available on this deployment yet.");
     const input = await readApiBody(request, apiWidgetKeyCreateSchema);
     return { body: data(await createWidgetKeyForApi(context, caller, input, { appOrigin: await businessOrigin(context, caller.businessId) })) };
   }),
