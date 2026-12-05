@@ -87,6 +87,7 @@ export function OnboardingNumberSurface() {
   const afterNumber = returnTo ?? "/onboarding/attribution";
   const withoutNumber = afterNumber;
   // Only a self-hosted install, which has no trial to guard, can go on without a number from anywhere.
+  // Someone past the step, as from Home, can always leave the picker, on every screen that offers the skip.
   const skipAllowed = outlook.data?.numberRequired === false;
   const countryLocked = outlook.data?.countryLocked === true;
   const refusalCode = refusal ?? outlook.data?.trialRefusal ?? null;
@@ -178,7 +179,7 @@ export function OnboardingNumberSurface() {
         <OnboardingPlanSurface variant="paid" />
         {business ? <div className="flex flex-col items-center gap-3">
           {countryLocked ? null : <RefusedCountryPicker countries={countries} initial={suggested} onOther={() => setCountryFallback({ country: null })} />}
-          {skipAllowed ? <button className="type-title text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50" disabled={skip.isPending || claiming} onClick={() => skip.mutate()} type="button">{skip.isPending ? t("number.skipping") : t("number.skipLater")}</button> : null}
+          {skipAllowed || returnTo ? <button className="type-title text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50" disabled={skip.isPending || claiming} onClick={() => skip.mutate()} type="button">{skip.isPending ? t("number.skipping") : t("number.skipLater")}</button> : null}
           {skip.isError ? <FieldError>{t("number.skipFailed")}</FieldError> : null}
         </div> : null}
       </div>

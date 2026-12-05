@@ -84,6 +84,14 @@ describe("a number step locked to the browser's country", () => {
     expect(screen.queryByRole("combobox")).toBeNull();
   });
 
+  it("keeps the way back to the dashboard after a refused search, and leaves on the first click", async () => {
+    const fetchMock = setup("complete", false, false, () => Response.json({ error: "To get a number, choose a plan.", code: "number_trial_unavailable" }, { status: 409 }), null, "CA", true, true);
+    expect(await screen.findByText("plans")).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "number.skipLater" }));
+    await waitFor(() => expect(navigation.push).toHaveBeenCalledWith("/"));
+    expect(fetchMock.mock.calls.filter(([url]) => url.includes("/skip?"))).toHaveLength(1);
+  });
+
   it("offers the plans with no country picker beside them", async () => {
     setup("phone_number", false, false, undefined, "number_trial_unavailable", "CA", true, true);
     expect(await screen.findByText("number.planRequired")).toBeTruthy();
