@@ -6,11 +6,10 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { resolveOnboardingRoute } from "@lobbystack/shared";
 import { useTranslation } from "react-i18next";
 import { useActiveBusiness } from "@/hooks/use-active-business";
-import { PhoneNumberChooser, phoneNumberChooserApi } from "./phone-number-chooser";
+import { NumberCountrySelect, PhoneNumberChooser, phoneNumberChooserApi } from "./phone-number-chooser";
 import { OnboardingPlanSurface } from "./onboarding-plan-surface";
 import { OnboardingNumberCountryFallback } from "./onboarding-number-country-fallback";
-import { CountryCombobox } from "./country-combobox";
-import { getPhoneCountryOptions } from "@/lib/phone";
+import { normalizeOnboardingPhoneCountry, type SupportedOnboardingPhoneCountry } from "@/lib/phone";
 import { getSafeOnboardingErrorMessage } from "@/lib/onboarding-errors";
 import { requestJson } from "@/lib/request-json";
 import { useTelemetry } from "@/components/product-analytics";
@@ -49,19 +48,17 @@ function errorCode(error: unknown): string | undefined {
 
 /**
  * The country the owner is in, beside the paid plans a refused trial shows.
- * It starts on the country the business's time zone points to, or on none.
- * Picking one where we sell no numbers opens the way on without one.
+ * It lists the countries we sell numbers in, starting on the one the
+ * business's time zone points to, or on none. Other country opens the way on
+ * without a number.
  */
-function RefusedCountryPicker({ countries, initial, onUnsold }: { countries: readonly string[]; initial: string | null; onUnsold: (country: string) => void }) {
-  const { i18n, t } = useTranslation("onboarding");
-  const options = useMemo(() => getPhoneCountryOptions(i18n.resolvedLanguage ?? i18n.language), [i18n.language, i18n.resolvedLanguage]);
-  const value = options.find((option) => option.code === initial)?.code ?? null;
+function RefusedCountryPicker({ countries, initial, onOther }: { countries: readonly string[]; initial: string | null; onOther: () => void }) {
+  const { t } = useTranslation("onboarding");
+  const [value, setValue] = useState<SupportedOnboardingPhoneCountry | null>(initial && countries.includes(initial) ? normalizeOnboardingPhoneCountry(initial) : null);
   return (
     <div className="flex items-center gap-3">
       <label className="type-body-muted" htmlFor="number-refused-country">{t("number.country.label")}</label>
-      <div className="w-64">
-        <CountryCombobox countries={options} id="number-refused-country" onChange={(next) => { if (!countries.includes(next)) onUnsold(next); }} placeholder={t("number.country.placeholder")} value={value} />
-      </div>
+      <NumberCountrySelect countries={countries} id="number-refused-country" onChange={setValue} otherCountry={{ label: t("number.country.other"), onSelect: onOther }} placeholder={t("number.country.placeholder")} value={value} />
     </div>
   );
 }
@@ -142,6 +139,8 @@ export function OnboardingNumberSurface() {
   const countries = outlook.data?.countries ?? [];
   const suggested = outlook.data?.suggestedCountry ?? null;
   const suggestedWithoutNumbers = suggested && !countries.includes(suggested) ? suggested : null;
+  // The chooser lists the countries we sell numbers in, or only the account's own when its numbers are locked to it.
+  const chooserCountries = countryLocked ? countries.filter((country) => country === suggested) : countries;
   const openFallback = countryFallback === undefined ? (suggestedWithoutNumbers ? { country: suggestedWithoutNumbers } : null) : countryFallback;
   // Where the regulator wants the business on the paperwork, it sends its documents instead of picking a number.
   const registrationCountry = business && countryLocked && suggested && outlook.data?.registrationCountries?.includes(suggested) ? suggested : null;
@@ -178,7 +177,7 @@ export function OnboardingNumberSurface() {
         <p className="text-center type-body-muted">{t(REFUSAL_KEYS[refusalCode] ?? "number.planRequired")}</p>
         <OnboardingPlanSurface variant="paid" />
         {business ? <div className="flex flex-col items-center gap-3">
-          {countryLocked ? null : <RefusedCountryPicker countries={countries} initial={suggested} onUnsold={(country) => setCountryFallback({ country })} />}
+          {countryLocked ? null : <RefusedCountryPicker countries={countries} initial={suggested} onOther={() => setCountryFallback({ country: null })} />}
           {skipAllowed ? <button className="type-title text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50" disabled={skip.isPending || claiming} onClick={() => skip.mutate()} type="button">{skip.isPending ? t("number.skipping") : t("number.skipLater")}</button> : null}
           {skip.isError ? <FieldError>{t("number.skipFailed")}</FieldError> : null}
         </div> : null}
@@ -194,7 +193,7 @@ export function OnboardingNumberSurface() {
     );
   }
   return <div className="mx-auto flex w-full max-w-lg flex-col gap-6">
-    {business ? <PhoneNumberChooser businessId={business.businessId} getInitialNumberSuggestion={chooser.getInitialNumberSuggestion} searchAvailableNumbers={chooser.searchAvailableNumbers} claimNumber={claimNumber} getErrorMessage={getErrorMessage} onClaimStarted={(number) => { telemetry.track("web.onboarding.number_claim_started", { businessId: business.businessId, countryCode: number.selectionContext.countryCode, selectionMode: number.selectionContext.mode, numberKind: number.kind }); }} onClaimCompleted={(number) => { telemetry.track("web.onboarding.number_claim_completed", { businessId: business.businessId, countryCode: number.selectionContext.countryCode, selectionMode: number.selectionContext.mode, numberKind: number.kind }); }} onClaimed={() => { setClaiming(false); void phones.refetch(); }} otherCountry={countryLocked ? undefined : { label: t("number.country.other"), onSelect: () => setCountryFallback({ country: null }) }} labels={{ countryLabel: t("number.countryLabel"), areaCodeLabel: t("number.areaCodeLabel"), areaCodePlaceholder: t("number.areaCodePlaceholder"), search: t("number.search"), searching: t("number.searching"), phoneNumberHeader: t("number.tableHeaders.phoneNumber"), select: t("number.select"), loadMore: t("number.loadMore"), empty: t("number.empty"), loadFailed: "number.loadFailed", searchFailed: "number.searchFailed", claimFailed: "number.claimFailed", unavailable: t("number.unavailable") }} /> : null}
+    {business ? <PhoneNumberChooser businessId={business.businessId} getInitialNumberSuggestion={chooser.getInitialNumberSuggestion} searchAvailableNumbers={chooser.searchAvailableNumbers} claimNumber={claimNumber} getErrorMessage={getErrorMessage} onClaimStarted={(number) => { telemetry.track("web.onboarding.number_claim_started", { businessId: business.businessId, countryCode: number.selectionContext.countryCode, selectionMode: number.selectionContext.mode, numberKind: number.kind }); }} onClaimCompleted={(number) => { telemetry.track("web.onboarding.number_claim_completed", { businessId: business.businessId, countryCode: number.selectionContext.countryCode, selectionMode: number.selectionContext.mode, numberKind: number.kind }); }} onClaimed={() => { setClaiming(false); void phones.refetch(); }} countries={chooserCountries} otherCountry={countryLocked ? undefined : { label: t("number.country.other"), onSelect: () => setCountryFallback({ country: null }) }} labels={{ countryLabel: t("number.countryLabel"), areaCodeLabel: t("number.areaCodeLabel"), areaCodePlaceholder: t("number.areaCodePlaceholder"), search: t("number.search"), searching: t("number.searching"), phoneNumberHeader: t("number.tableHeaders.phoneNumber"), select: t("number.select"), loadMore: t("number.loadMore"), empty: t("number.empty"), loadFailed: "number.loadFailed", searchFailed: "number.searchFailed", claimFailed: "number.claimFailed", unavailable: t("number.unavailable") }} /> : null}
     {business && (skipAllowed || returnTo) ? <button className="mx-auto type-title text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50" disabled={skip.isPending || claiming} onClick={() => skip.mutate()} type="button">{skip.isPending ? t("number.skipping") : t("number.skipLater")}</button> : null}
     {skip.isError ? <FieldError>{t("number.skipFailed")}</FieldError> : null}
   </div>;

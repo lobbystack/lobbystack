@@ -44,6 +44,8 @@ type NumbersResponse = {
   activeClaim?: { id: string; status: string } | null;
   replacement: { activeClaim?: { id: string; status: string } | null };
   partnerNumbers?: { available: boolean; trial?: boolean; refusal?: string | null; phoneVerified?: boolean } | null;
+  /** The countries the number picker lists for this person. */
+  numberCountries?: string[];
 };
 
 /** Omit the business until the person may read setup. A call or an import changes steps while the page sits still, so both poll. */
@@ -301,7 +303,7 @@ function NumberStep({ activation, businessId, needsNumberClaim, numberRestricted
   if (trialPending && !numbers.data.partnerNumbers) return loading;
   if (can("billing") && billing.isPending && !numbers.data.partnerNumbers && !trialAvailable && !numberRestricted) return loading;
   const path = numberPath({ includedNumbers: billing.data?.entitlement.includedNumbers, numberRestricted, partnerNumbers: numbers.data.partnerNumbers, trialAvailable, trialPhoneVerified });
-  return <NumberPathOffer businessId={businessId} needsNumberClaim={needsNumberClaim} path={path} skip={skip} upgrade={upgrade} />;
+  return <NumberPathOffer businessId={businessId} countries={numbers.data.numberCountries ?? []} needsNumberClaim={needsNumberClaim} path={path} skip={skip} upgrade={upgrade} />;
 }
 
 const PLAN_REQUIRED = new Set(["dedicated_number_requires_paid_plan", "number_trial_unavailable"]);
@@ -311,7 +313,7 @@ function errorCode(error: unknown): string | undefined {
   return typeof code === "string" ? code : undefined;
 }
 
-function NumberPathOffer({ businessId, needsNumberClaim, path, skip, upgrade }: { businessId: string; needsNumberClaim: boolean; path: NumberPath; skip: ReactNode; upgrade: () => void }) {
+function NumberPathOffer({ businessId, countries, needsNumberClaim, path, skip, upgrade }: { businessId: string; countries: readonly string[]; needsNumberClaim: boolean; path: NumberPath; skip: ReactNode; upgrade: () => void }) {
   const { t } = useTranslation("dashboard");
   const { t: tSettings } = useTranslation("settings");
   const queryClient = useQueryClient();
@@ -361,7 +363,7 @@ function NumberPathOffer({ businessId, needsNumberClaim, path, skip, upgrade }: 
   }
   if (choosing) {
     const text = phoneNumberChooserText(tSettings);
-    return <><PhoneNumberChooser businessId={businessId} claimNumber={chooser.claimNumber} getErrorMessage={text.getErrorMessage} getInitialNumberSuggestion={chooser.getInitialNumberSuggestion} labels={text.labels} onClaimCompleted={(number) => telemetry.track("web.onboarding.number_claim_completed", { businessId, countryCode: number.selectionContext.countryCode, selectionMode: number.selectionContext.mode, numberKind: number.kind })} onClaimStarted={(number) => telemetry.track("web.onboarding.number_claim_started", { businessId, countryCode: number.selectionContext.countryCode, selectionMode: number.selectionContext.mode, numberKind: number.kind })} onClaimed={claimed} searchAvailableNumbers={chooser.searchAvailableNumbers} /><StepActions skip={skip} /></>;
+    return <><PhoneNumberChooser businessId={businessId} claimNumber={chooser.claimNumber} countries={countries} getErrorMessage={text.getErrorMessage} getInitialNumberSuggestion={chooser.getInitialNumberSuggestion} labels={text.labels} onClaimCompleted={(number) => telemetry.track("web.onboarding.number_claim_completed", { businessId, countryCode: number.selectionContext.countryCode, selectionMode: number.selectionContext.mode, numberKind: number.kind })} onClaimStarted={(number) => telemetry.track("web.onboarding.number_claim_started", { businessId, countryCode: number.selectionContext.countryCode, selectionMode: number.selectionContext.mode, numberKind: number.kind })} onClaimed={claimed} searchAvailableNumbers={chooser.searchAvailableNumbers} /><StepActions skip={skip} /></>;
   }
   if (active === "trial") return offer(t("setupGuide.stepDescriptions.phoneNumberTrial"), t("activation.freeTrial.cta"), () => setChoosing(true));
   if (active === "claim") return offer(t("setupGuide.stepDescriptions.phoneNumber"), t("setupGuide.stepActions.phoneNumber"), () => setChoosing(true));

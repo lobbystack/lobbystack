@@ -10,7 +10,7 @@ vi.mock("@/hooks/use-active-business", () => ({ useActiveBusiness: () => ({ busi
 vi.mock("./business-capabilities-provider", () => ({ useBusinessCan: () => (capability: string) => fixture.capabilities.includes(capability) }));
 vi.mock("./upgrade-plan-dialog-context", () => ({ useOpenUpgradePlanDialog: () => vi.fn() }));
 vi.mock("@/lib/number-step", () => ({ useOpenNumberStep: () => vi.fn() }));
-vi.mock("./phone-number-chooser", () => ({ PhoneNumberChooser: () => <p>number chooser</p>, phoneNumberChooserApi: () => ({}) }));
+vi.mock("./phone-number-chooser", () => ({ PhoneNumberChooser: ({ countries }: { countries: readonly string[] }) => <p data-countries={countries.join(",")}>number chooser</p>, phoneNumberChooserApi: () => ({}) }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 import { LivePhoneNumberSettingsSurface, phoneNumberChooserText } from "./live-phone-number-settings-surface";
@@ -76,6 +76,13 @@ describe("a partner's business on the phone number settings", () => {
     await userEvent.type(await screen.findByRole("textbox"), "123456");
     expect(await screen.findByText("number chooser")).toBeTruthy();
     expect(paths).toEqual(expect.arrayContaining(["POST /api/onboarding/phone-verification", "POST /api/onboarding/phone-verification/check"]));
+  });
+
+  it("hands the chooser only the countries the server offers this person", async () => {
+    renderWith({ partnerNumbers: { available: true }, numberCountries: ["US", "CA", "PR"] });
+    await waitFor(() => expect(screen.getByRole("button", { name: "phoneNumber.actions.getNumber" }).hasAttribute("disabled")).toBe(false));
+    await userEvent.click(screen.getByRole("button", { name: "phoneNumber.actions.getNumber" }));
+    expect((await screen.findByText("number chooser")).getAttribute("data-countries")).toBe("US,CA,PR");
   });
 
   it("goes straight to the chooser for someone whose mobile is verified in the business", async () => {

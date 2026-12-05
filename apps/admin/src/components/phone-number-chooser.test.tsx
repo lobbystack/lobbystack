@@ -7,7 +7,7 @@ afterEach(cleanup);
 const labels = { countryLabel: "Country", areaCodeLabel: "Area code", areaCodePlaceholder: "Area", search: "Search", searching: "Searching...", phoneNumberHeader: "Phone number", select: "Select", loadMore: "Load more", empty: "Empty", loadFailed: "Load failed", searchFailed: "Search failed", claimFailed: "Claim failed", unavailable: "Unavailable" };
 function offer(index: number): AvailableNumberSummary { return { e164: `+14165550${String(index).padStart(3, "0")}`, display: `(416) 555-0${String(index).padStart(3, "0")}`, countryCode: "CA", kind: "local", capabilities: { sms: true, voice: true }, selectionContext: { mode: "suggested", countryCode: "CA" }, claimToken: `token-${index}` }; }
 function setup(overrides: Partial<React.ComponentProps<typeof PhoneNumberChooser>> = {}) {
-  const props = { businessId: "business-1", labels, getErrorMessage: (_error: unknown, fallback: string) => fallback, getInitialNumberSuggestion: vi.fn().mockResolvedValue({ market: { countryCode: "CA", areaCode: "416" }, suggestion: offer(0), alternatives: Array.from({ length: 9 }, (_, i) => offer(i + 1)) }), searchAvailableNumbers: vi.fn().mockResolvedValue({ market: { countryCode: "CA" }, selectionContext: { mode: "suggested", countryCode: "CA" }, numbers: Array.from({ length: 20 }, (_, i) => offer(i)) }), claimNumber: vi.fn().mockResolvedValue({ status: "failed" }), onClaimed: vi.fn(), ...overrides };
+  const props = { businessId: "business-1", labels, countries: ["US", "CA", "PR", "GB", "AU", "NZ"] as readonly string[], getErrorMessage: (_error: unknown, fallback: string) => fallback, getInitialNumberSuggestion: vi.fn().mockResolvedValue({ market: { countryCode: "CA", areaCode: "416" }, suggestion: offer(0), alternatives: Array.from({ length: 9 }, (_, i) => offer(i + 1)) }), searchAvailableNumbers: vi.fn().mockResolvedValue({ market: { countryCode: "CA" }, selectionContext: { mode: "suggested", countryCode: "CA" }, numbers: Array.from({ length: 20 }, (_, i) => offer(i)) }), claimNumber: vi.fn().mockResolvedValue({ status: "failed" }), onClaimed: vi.fn(), ...overrides };
   render(<PhoneNumberChooser {...props} />);
   return props;
 }
@@ -58,5 +58,21 @@ describe("original phone inventory chooser", () => {
     expect(busy.querySelector(".animate-spin")).toBeTruthy();
     await act(async () => resolveSearch({ market: { countryCode: "CA" }, selectionContext: { mode: "suggested", countryCode: "CA" }, numbers: [offer(0)] }));
     expect(screen.getByRole("button", { name: "Search" })).toBeTruthy();
+  });
+  it("lists only the countries it's given, with Other country last", async () => {
+    const other = vi.fn();
+    setup({ countries: ["US", "CA", "PR"], otherCountry: { label: "Other country", onSelect: other } });
+    await screen.findByText(offer(0).display);
+    await userEvent.click(screen.getByRole("combobox", { name: "Country" }));
+    const options = await screen.findAllByRole("option");
+    expect(options.map((option) => option.textContent)).toEqual(["US", "CA", "PR", "Other country"]);
+    await userEvent.click(screen.getByRole("option", { name: "Other country" }));
+    expect(other).toHaveBeenCalledTimes(1);
+  });
+  it("shows a single country as text, even when the first search fails", async () => {
+    setup({ countries: ["CA"], getInitialNumberSuggestion: vi.fn().mockRejectedValue(new Error("offline")) });
+    expect(await screen.findByText("Load failed")).toBeTruthy();
+    expect(screen.getByText("CA")).toBeTruthy();
+    expect(screen.queryByRole("combobox")).toBeNull();
   });
 });
