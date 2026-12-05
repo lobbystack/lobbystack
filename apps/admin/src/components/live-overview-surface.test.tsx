@@ -182,6 +182,8 @@ describe("dashboard contact and channel labels", () => {
     ] });
     expect(screen.getByText("(415) 555-0123").closest("a")?.getAttribute("href")).toBe("/inbox?call=phone");
     expect(screen.getByText("Web caller").closest("a")?.getAttribute("href")).toBe("/inbox?call=web%20call");
+    // The avatar's initials stay out of the link's name, which starts with the caller.
+    expect(screen.getByRole("link", { name: /^\(415\) 555-0123/ }).getAttribute("href")).toBe("/inbox?call=phone");
   });
 });
 describe("session replay masking on Home", () => {
