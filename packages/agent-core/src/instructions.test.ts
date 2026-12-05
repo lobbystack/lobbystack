@@ -297,6 +297,9 @@ describe("what the receptionist answers", () => {
       const prompt = buildAgentInstructions(demoSnapshot, { channel });
       expect(prompt).toContain("- Give the part of an answer you have. When you have to say the business's information doesn't answer a question about the business, or part of one, save that part with saveUnansweredQuestion, say so, and offer to take a message so the team can follow up. Save nothing you answered, and no general question or request for advice.");
     }
+    // On a call with structured answers, the question goes in the answer instead.
+    expect(buildAgentInstructions(demoSnapshot, { channel: "voice" }, { savesInAnswer: true })).toContain("or part of one, put that part in unansweredQuestion, say so, and offer to take a message");
+    expect(buildAgentInstructions(demoSnapshot, { channel: "voice" }, { savesInAnswer: true })).not.toContain("saveUnansweredQuestion");
     for (const prompt of [buildAgentInstructions(demoSnapshot, { channel: "web_voice", intakeOnly: true }), buildAgentInstructions(demoSnapshot, { channel: "web_chat", testChat: true })]) {
       expect(prompt).toContain("- Give the part of an answer you have. When you have to say the business's information doesn't answer a question about the business, or part of one, say so, and offer to take a message so the team can follow up.");
       expect(prompt).not.toContain("saveUnansweredQuestion");

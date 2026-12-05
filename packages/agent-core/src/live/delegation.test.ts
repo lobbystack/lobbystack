@@ -203,36 +203,50 @@ describe("live delegation", () => {
     });
   });
 
-  // The loop stops when the model saves the question and writes its reply in
-  // the same step. The SDK then has no structured output, and the step's text
-  // is the answer as JSON.
-  describe("a reply written in the step that saves an unanswered question", () => {
-    const fields = { answer: "The clinic doesn't list allergy testing.", nextStep: "Would you like me to take a message for the team?", nextStepOffersMessage: true, callerDeclinedMessage: false, callerAskedForTeam: false, callerLeavingMessage: false };
+  // On a call with structured answers, the question the answer says the
+  // business's information doesn't answer comes in the answer, decided with
+  // the answer in view, and the call saves it.
+  describe("an unanswered question in a structured answer", () => {
+    const fields = { answer: "The clinic doesn't list allergy testing.", nextStep: "Would you like me to take a message for the team?", nextStepOffersMessage: true, callerDeclinedMessage: false, callerAskedForTeam: false, callerLeavingMessage: false, unansweredQuestion: "Do you do allergy testing?" };
+
+    it("saves it and speaks the answer, with no tool call", async () => {
+      const { timing, commentary, calls } = await delegate([reply(JSON.stringify(fields))], "Do you do allergy testing?", { structuredLiveAnswers: true });
+
+      expect(calls).toHaveLength(1);
+      expect(calls[0]!.tools?.map((tool) => tool.name)).not.toContain("saveUnansweredQuestion");
+      await vi.waitFor(() => expect(domain.recordUnansweredQuestion).toHaveBeenCalledTimes(1));
+      expect(domain.recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), { businessId: snapshot.businessId, question: "Do you do allergy testing?", channel: "voice", callId: "call_1" });
+      expect(commentary.content).toBe("The clinic doesn't list allergy testing. Would you like me to take a message for the team?");
+      expect(timing).toMatchObject({ tools: [], modelSteps: 1, directAnswer: false, failed: false });
+    });
+
+    it("saves nothing for an answer that has it, or after a search that found nothing or failed", async () => {
+      await delegate([reply(JSON.stringify({ ...fields, answer: "No, the clinic uses GPT-Live.", unansweredQuestion: "" }))], "Do you use VoxForge?", { structuredLiveAnswers: true });
+      for (const outcome of ["empty", "unavailable"]) {
+        domain.searchKnowledgeEvidence.mockResolvedValueOnce({ outcome, matches: [] });
+        await delegate([toolCall("searchKnowledge", { query: "allergy testing" }), reply(JSON.stringify(fields))], "Do you do allergy testing?", { structuredLiveAnswers: true });
+      }
+      // The empty search saved its own query, as it does on every channel.
+      await vi.waitFor(() => expect(domain.recordUnansweredQuestion).toHaveBeenCalledTimes(1));
+      expect(domain.recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ question: "allergy testing" }));
+    });
+  });
+
+  // An endpoint without structured answers keeps the tool. The loop stops
+  // when the model saves the question and writes its reply in the same step.
+  it("saves with the tool and speaks the reply written in the same step, without structured answers", async () => {
     const saveAndReply: LanguageModelV4GenerateResult = {
-      content: [{ type: "tool-call", toolCallId: "call_save", toolName: "saveUnansweredQuestion", input: JSON.stringify({ question: "Do you do allergy testing?" }) }, { type: "text", text: JSON.stringify(fields) }],
+      content: [{ type: "tool-call", toolCallId: "call_save", toolName: "saveUnansweredQuestion", input: JSON.stringify({ question: "Do you do allergy testing?" }) }, { type: "text", text: "The clinic doesn't list allergy testing." }],
       finishReason: { unified: "tool-calls", raw: undefined },
       usage,
       warnings: [],
     };
+    const { timing, commentary, calls } = await delegate([saveAndReply, reply("unused")], "Do you do allergy testing?");
 
-    it("saves the question and speaks the answer from the JSON, with one model call", async () => {
-      const { timing, commentary, calls } = await delegate([saveAndReply, reply("unused")], "Do you do allergy testing?", { structuredLiveAnswers: true });
-
-      expect(calls).toHaveLength(1);
-      await vi.waitFor(() => expect(domain.recordUnansweredQuestion).toHaveBeenCalledTimes(1));
-      expect(commentary.content).toBe("The clinic doesn't list allergy testing. Would you like me to take a message for the team?");
-      expect(timing).toMatchObject({ tools: ["saveUnansweredQuestion"], modelSteps: 1, directAnswer: false, failed: false });
-    });
-
-    it("reads the answer from the JSON when the save was refused", async () => {
-      domain.searchKnowledgeEvidence.mockResolvedValueOnce({ outcome: "unavailable", matches: [] });
-      const { timing, commentary, calls } = await delegate([toolCall("searchKnowledge", { query: "allergy testing" }), saveAndReply, reply("unused")], "Do you do allergy testing?", { structuredLiveAnswers: true });
-
-      expect(calls).toHaveLength(2);
-      expect(domain.recordUnansweredQuestion).not.toHaveBeenCalled();
-      expect(commentary.content).toBe("The clinic doesn't list allergy testing. Would you like me to take a message for the team?");
-      expect(timing).toMatchObject({ tools: ["searchKnowledge", "saveUnansweredQuestion"], modelSteps: 2, directAnswer: false, failed: false });
-    });
+    expect(calls).toHaveLength(1);
+    await vi.waitFor(() => expect(domain.recordUnansweredQuestion).toHaveBeenCalledTimes(1));
+    expect(commentary.content).toBe("The clinic doesn't list allergy testing.");
+    expect(timing).toMatchObject({ tools: ["saveUnansweredQuestion"], modelSteps: 1, directAnswer: false, failed: false });
   });
 
   it("still speaks a reply the model wrote as plain sentences", async () => {

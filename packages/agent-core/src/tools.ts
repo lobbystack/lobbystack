@@ -170,6 +170,33 @@ function latestSearch(messages: readonly ModelMessage[]): "empty" | "failed" | "
   return undefined;
 }
 
+/** The language the team reads what the agent writes for it, whatever language the caller spoke. */
+export function teamLanguage(snapshot: BusinessContextSnapshot): string {
+  return runtimeLocaleName(normalizeRuntimeLocale(snapshot.teamLocale ?? snapshot.defaultLocale));
+}
+
+/**
+ * Puts a question the agent couldn't answer on the business's list of
+ * questions to answer. In the background: the reply never waits for it, and a
+ * failed save only logs. Prospect demos and test chats aren't the business's
+ * callers, so they're skipped.
+ */
+export function unansweredQuestionRecorder(context: AgentToolContext): (question: string) => void {
+  const { domain, snapshot, channel } = context;
+  return (question) => {
+    if (context.intakeOnly || context.testChat || !question.trim()) return;
+    void Promise.resolve()
+      .then(() => recordUnansweredQuestion(domain, {
+        businessId: snapshot.businessId,
+        question: question.trim(),
+        channel,
+        ...(context.callId ? { callId: context.callId } : {}),
+        ...(context.conversationId ? { conversationId: context.conversationId } : {}),
+      }))
+      .catch((error: unknown) => console.warn("[knowledge] couldn't save an unanswered question", error instanceof Error ? error.message : error));
+  };
+}
+
 export function createAgentTools(context: AgentToolContext): ToolSet {
   const { domain, snapshot } = context;
   const businessId = snapshot.businessId;
@@ -177,9 +204,7 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
   const agent = snapshot.agentId ? { agentId: snapshot.agentId } : {};
   const timezone = snapshot.timezone;
   const channel = context.channel;
-  // The team reads what the agent writes for them in its own language, whatever language the caller spoke.
-  const teamLanguage = runtimeLocaleName(normalizeRuntimeLocale(snapshot.teamLocale ?? snapshot.defaultLocale));
-  const forTeam = `Write it in ${teamLanguage}, even when the caller spoke another language.`;
+  const forTeam = `Write it in ${teamLanguage(snapshot)}, even when the caller spoke another language.`;
   const standIns = context.standIns ?? {};
   // capabilities.ts decides which tools this conversation gets.
   const { tools: offeredTools, callerTextable } = agentCapabilities(snapshot, context);
@@ -211,22 +236,7 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
     return { outcome: result.outcome, matches: result.matches.map(({ title, text }) => ({ title, text })) };
   }
 
-  // A question the agent couldn't answer goes on the business's list of
-  // questions to answer. In the background: the reply never waits for it, and
-  // a failed save only logs. Prospect demos and test chats aren't the
-  // business's callers, so they're skipped.
-  function recordKnowledgeMiss(query: string): void {
-    if (context.intakeOnly || context.testChat) return;
-    void Promise.resolve()
-      .then(() => recordUnansweredQuestion(domain, {
-        businessId,
-        question: query,
-        channel,
-        ...(context.callId ? { callId: context.callId } : {}),
-        ...(context.conversationId ? { conversationId: context.conversationId } : {}),
-      }))
-      .catch((error: unknown) => console.warn("[knowledge] couldn't save an unanswered question", error instanceof Error ? error.message : error));
-  }
+  const recordKnowledgeMiss = unansweredQuestionRecorder(context);
 
   const tools: ToolSet = {
     getBusinessHours: tool({

@@ -406,6 +406,19 @@ function unstructuredReply(error: unknown): LiveReply {
   return readLiveReply(undefined, error.text);
 }
 
+/**
+ * The question a structured answer says the business's information doesn't
+ * answer, to save for the team. Not when the request's latest search found
+ * nothing, which saved its query already, or failed, which says nothing about
+ * what the business's information covers.
+ */
+function unansweredQuestion(reply: LiveReply, steps: StepLike[]): string | undefined {
+  if (typeof reply !== "object" || !reply.unansweredQuestion?.trim()) return undefined;
+  const search = steps.flatMap((step) => step.toolResults).filter((result) => result.toolName === "searchKnowledge").at(-1);
+  const outcome = (search?.output as { outcome?: unknown } | null | undefined)?.outcome;
+  return outcome === "empty" || outcome === "unavailable" ? undefined : reply.unansweredQuestion.trim();
+}
+
 function endsCall(steps: StepLike[]): boolean {
   return steps.some((step) => step.toolResults.some((result) => result.toolName === "endCall" && succeeded(result.output)));
 }
@@ -1510,7 +1523,10 @@ export class LiveCallController {
         directAnswer = direct !== undefined;
         if (tookMessage(result.steps as unknown as StepLike[])) savedMessage = messageOffered = true;
         let text: string;
-        ({ text, messageOffered } = this.replyText(direct ?? readLiveReply(structuredOutput(result), result.text), ended, messageOffered));
+        const reply = direct ?? readLiveReply(structuredOutput(result), result.text);
+        const question = unansweredQuestion(reply, result.steps as unknown as StepLike[]);
+        if (question) agent.saveUnansweredQuestion?.(question);
+        ({ text, messageOffered } = this.replyText(reply, ended, messageOffered));
         if (text) answer = fitToAppend(text);
         else failed = true;
       } catch (error) {
@@ -1522,7 +1538,10 @@ export class LiveCallController {
         if (tookMessage(steps)) savedMessage = messageOffered = true;
         // A model that wrote plain sentences, or JSON the SDK couldn't read,
         // instead of the structured answer still answered.
-        const unread = ended ? { text: "", messageOffered } : this.replyText(unstructuredReply(error), false, messageOffered);
+        const unreadReply = ended ? undefined : unstructuredReply(error);
+        const question = unansweredQuestion(unreadReply, steps);
+        if (question) (await this.ready).agent.saveUnansweredQuestion?.(question);
+        const unread = ended ? { text: "", messageOffered } : this.replyText(unreadReply, false, messageOffered);
         if (unread.text) {
           failed = false;
           answer = fitToAppend(unread.text);

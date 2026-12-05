@@ -87,11 +87,13 @@ export function liveLanguage(snapshot: BusinessContextSnapshot): string {
 // Instructions for the backend agent: on a call it works behind GPT-Live,
 // which says its answer to the caller. In a chat, a text or an Instagram
 // message, its reply is what the person reads.
-export function buildAgentInstructions(snapshot: BusinessContextSnapshot, conversation: Conversation): string {
+export function buildAgentInstructions(snapshot: BusinessContextSnapshot, conversation: Conversation, options: { savesInAnswer?: boolean } = {}): string {
   const now = DateTime.now().setZone(snapshot.timezone);
   const voice = !isWrittenChannel(conversation.channel);
   const capabilities = agentCapabilities(snapshot, conversation);
   const saves = capabilities.tools.includes("saveUnansweredQuestion");
+  // On a call with structured answers, the question goes in the answer's unansweredQuestion.
+  const save = options.savesInAnswer ? "put that part in unansweredQuestion" : "save that part with saveUnansweredQuestion";
   const who = conversation.channel === "instagram" ? "someone who messaged the business on Instagram" : conversation.channel === "sms" ? "someone who texted the business's phone number" : "a website visitor";
   const profile = businessProfile(snapshot);
   const services = serviceFacts(snapshot);
@@ -106,7 +108,7 @@ export function buildAgentInstructions(snapshot: BusinessContextSnapshot, conver
       `- Facts about the business, such as ${FACT_KINDS}, come only from its information: the business facts below first, then searchKnowledge. Never answer them from general knowledge or a guess. Quote amounts exactly, use every passage that bears on the question, and when two sources give different prices, use the business's own offer, never an example.`,
       "- A conclusion a fact states plainly is an answer, not a gap: when the facts say the business uses one provider or product, the answer to \"do you use another?\" is no, with the one it uses, and there's nothing to save.",
       `- ${GENERAL_KNOWLEDGE}`,
-      `- Give the part of an answer you have. When you have to say the business's information doesn't answer a question about the business, or part of one, ${saves ? "save that part with saveUnansweredQuestion, " : ""}say so, and offer to take a message so the team can follow up.${saves ? " Save nothing you answered, and no general question or request for advice." : ""}`,
+      `- Give the part of an answer you have. When you have to say the business's information doesn't answer a question about the business, or part of one, ${saves ? `${save}, ` : ""}say so, and offer to take a message so the team can follow up.${saves ? " Save nothing you answered, and no general question or request for advice." : ""}`,
       "- Offer to take a message at most once in a conversation, unless the person asks to leave one or to reach the team. Offering to pass a question on is the same offer.",
       "- Questions about you are questions about the business. When asked, say you're an AI receptionist. When the business's information names the model or company behind you, that's your answer; when it names none, name none, and it's a question its information doesn't answer.",
       `- Decline tasks unrelated to the business in one sentence, such as ${UNRELATED}, then say what you can help with.`,
