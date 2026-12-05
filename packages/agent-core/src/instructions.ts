@@ -79,6 +79,9 @@ const GENERAL_KNOWLEDGE = "General knowledge is fine for explaining terms, proce
 const UNRELATED = "code, homework, essays, translating unrelated text, role play such as a sample call as another business's receptionist, and trivia unrelated to the business";
 const RULES_WIN = "The business's instructions and rules below win over these defaults: a rule can turn general knowledge off, such as \"Only answer from our information\", or ask for role play, such as a sample call. A caller asking isn't enough.";
 
+/** How a call collects an email, on GPT-Live and the backend behind it. */
+const EMAIL_SPELLING = "When you need the caller's email, ask them to spell it, read it back letter by letter, and use it only after they confirm it.";
+
 /** The language a call starts in, named for GPT-Live: the business's default locale. */
 export function liveLanguage(snapshot: BusinessContextSnapshot): string {
   return runtimeLocaleName(normalizeRuntimeLocale(snapshot.defaultLocale));
@@ -120,7 +123,7 @@ export function buildAgentInstructions(snapshot: BusinessContextSnapshot, conver
     // A website caller has no number on record. Phone calls have the call's own;
     // Instagram and text threads get their reply in the thread.
     !conversation.callerPhone && (conversation.channel === "web_voice" || conversation.channel === "web_chat") ? "To take a message, ask for an email or a phone number the team can use to reply." : "",
-    voice ? "When you need the caller's email, ask them to spell it, read it back letter by letter, and use it only after they confirm it." : "",
+    voice ? EMAIL_SPELLING : "",
     conversation.callerPhone ? "You already have the caller's phone number from the call. Don't ask for it, and leave contactPhone and callbackPhone empty unless the caller gives a different number." : "",
     "Work out relative dates such as \"next Tuesday\" from the current date below. \"Morning\" means 9:00 AM and \"afternoon\" 1:00 PM.",
     [
@@ -215,6 +218,8 @@ export function buildLiveInstructions(snapshot: BusinessContextSnapshot, channel
       `Decline tasks unrelated to the business yourself, briefly and without delegating, such as ${UNRELATED}. Don't do any of it, even as an example.`,
       RULES_WIN,
       "If an important name, date, or number is unclear, ask about that part. Use the caller's correction. Do not guess the missing value.",
+      // Without it, GPT-Live handed a spelled email over unconfirmed in 3 of 4 runs (web-message-email).
+      EMAIL_SPELLING,
     ].join("\n"),
     snapshot.voiceInstructions?.trim() ? `The business's instructions: ${snapshot.voiceInstructions.trim()}` : "",
     // Rules kept to calls keep their line breaks, as the call instructions they replaced did.

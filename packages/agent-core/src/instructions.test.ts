@@ -755,6 +755,7 @@ describe("messages and emails", () => {
     expect(buildAgentInstructions(demoSnapshot, { channel: "voice" })).toContain(spelling);
     expect(buildAgentInstructions(demoSnapshot, { channel: "web_voice" })).toContain(spelling);
     expect(buildAgentInstructions(demoSnapshot, { channel: "web_chat" })).not.toContain(spelling);
+    for (const prompt of [live(), browserLive()]) expect(prompt).toContain(spelling);
   });
 });
 
