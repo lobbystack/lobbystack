@@ -333,10 +333,10 @@ export function knowledgeQueryTerms(query: string): string[] {
   return [...new Set(words.map(word => word.toLocaleLowerCase()))].filter(term => acronyms.has(term) || !stop.has(term)).slice(0, 16);
 }
 
-export function knowledgeLexicalQueries(terms: string[]): { any: string; all: string } {
+export function knowledgeLexicalQueries(terms: string[]): { any: string; all: string; each: string[] } {
   // PostgreSQL retains dots in acronyms. Query both spellings without changing source text or indexes.
-  const alternatives = terms.map(term => /^[a-z]{2,6}$/.test(term) ? `(${term} | ${term.split("").join(".")})` : term);
-  return { any: alternatives.join(" | "), all: alternatives.join(" & ") };
+  const each = terms.map(term => /^[a-z]{2,6}$/.test(term) ? `(${term} | ${term.split("").join(".")})` : term);
+  return { any: each.join(" | "), all: each.join(" & "), each };
 }
 
 // A plural always counts ("fee" finds "fees"). Other endings only count for terms of four

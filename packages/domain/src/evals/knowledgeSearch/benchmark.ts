@@ -140,6 +140,8 @@ const placeholderVector = Array.from({ length: 1536 }, (_, index) => (index === 
 /** Asks every case the way the agent's searchKnowledge tool does and scores the results. */
 export async function runKnowledgeSearchCases(context: DomainContext, input: { businessId: string; entries: BenchmarkEntry[]; cases: KnowledgeSearchCase[] }): Promise<BenchmarkReport> {
   const results: BenchmarkCaseResult[] = [];
+  // A process's first search opens connections and compiles code; a running agent has done both.
+  await searchAgentKnowledge(context, { businessId: input.businessId, query: "warm up", entries: input.entries });
   for (const testCase of input.cases) {
     const startedAt = performance.now();
     const lookup = await searchAgentKnowledge(context, { businessId: input.businessId, query: testCase.question, entries: input.entries });

@@ -674,29 +674,50 @@ function passageFilters(scope: SearchScope) {
 }
 
 /**
- * The keyword side of a search, or null for a query without terms. Chunks
- * matching any term rank first by all terms, then by any. A chunk's words come
- * from search_vector (migration 0227), parsed once when the chunk was written;
- * parsing every chunk's text on each query ran past the statement timeout at a
- * few thousand chunks. A chunk written before 0227 and not yet filled parses its
- * text here. Prefixing the title's words matches ranking the title and content
- * as one text. A section many pages repeat ranks its further chunks last.
+ * The keyword side of a search, or null for a query without terms. A chunk
+ * scores the weight of each query term it holds, its words and its page's
+ * title together, and ts_rank_cd breaks ties. A term weighs by how few of the
+ * scope's chunks hold it (BM25's inverse document frequency), counted in the
+ * same pass: the business's own name, or "receptionist" on a receptionist
+ * company's site, sits in nearly every chunk and weighs almost nothing, while
+ * "SIP" or a product code decides. A chunk's words come from search_vector
+ * (migration 0227), parsed once when the chunk was written; parsing every
+ * chunk's text on each query ran past the statement timeout at a few thousand
+ * chunks. A chunk written before 0227 and not yet filled parses its text here.
+ * A section many pages repeat ranks its further chunks last.
  */
 export function keywordSearchStatement(scope: SearchScope, terms: string[]) {
   if (!terms.length) return null;
-  const { any, all } = knowledgeLexicalQueries(terms);
+  const { any, each } = knowledgeLexicalQueries(terms);
   const chunkWords = sql`coalesce(c.search_vector, to_tsvector('simple', c.content))`;
-  const words = sql`(to_tsvector('simple', d.title) || ${chunkWords})`;
-  return sql`SELECT ${candidateColumns} FROM (
-      SELECT *, row_number() OVER (PARTITION BY ${sectionKey} ORDER BY rank_all DESC, rank_any DESC, "chunkId") AS repeat FROM (
-        SELECT ${passageFields},
-          ts_rank_cd(${words}, to_tsquery('simple', ${all})) AS rank_all, ts_rank_cd(${words}, to_tsquery('simple', ${any})) AS rank_any
-        ${passageFrom} WHERE ${passageFilters(scope)}
-        AND (${chunkWords} @@ to_tsquery('simple', ${any}) OR to_tsvector('simple', d.title) @@ to_tsquery('simple', ${any}))
-        ORDER BY rank_all DESC, rank_any DESC, "chunkId" LIMIT ${SECTION_SCAN}
-      ) best
+  const columns = each.map((query, index) => ({ query, column: sql.raw(`t${index}`) }));
+  // Each page's title is parsed once, and only ids and numbers stay in the scan's rows; the best SECTION_SCAN read their text after.
+  const matches = (query: string) => sql`(c.words @@ to_tsquery('simple', ${query}) OR t.words @@ to_tsquery('simple', ${query}))`;
+  return sql`WITH titles AS MATERIALIZED (
+      SELECT d.id, to_tsvector('simple', d.title) AS words FROM knowledge_documents d WHERE d.business_id = ${scope.businessId}
+    ),
+    hits AS MATERIALIZED (
+      SELECT c.id, ts_rank_cd(c.words, to_tsquery('simple', ${any}), 32) AS rank_any,
+        ${sql.join(columns.map(({ query, column }) => sql`${matches(query)}::int AS ${column}`), sql`, `)}
+      FROM (SELECT c.id, c.document_id, ${chunkWords} AS words ${passageFrom} WHERE ${passageFilters(scope)}) c JOIN titles t ON t.id = c.document_id
+      WHERE ${matches(any)}
+    ),
+    total AS MATERIALIZED (SELECT count(*)::float8 AS chunks ${passageFrom} WHERE ${passageFilters(scope)}),
+    weights AS MATERIALIZED (
+      SELECT ${sql.join(columns.map(({ column }) => sql`ln(1 + (total.chunks - frequency.${column} + 0.5) / (frequency.${column} + 0.5)) AS ${column}`), sql`, `)}
+      FROM total, (SELECT ${sql.join(columns.map(({ column }) => sql`sum(${column})::float8 AS ${column}`), sql`, `)} FROM hits) frequency
+    ),
+    best AS MATERIALIZED (
+      SELECT hits.id, hits.rank_any, ${sql.join(columns.map(({ column }) => sql`hits.${column} * weights.${column}`), sql` + `)} AS score
+      FROM hits, weights ORDER BY score DESC, rank_any DESC, hits.id LIMIT ${SECTION_SCAN}
+    )
+    SELECT ${candidateColumns} FROM (
+      SELECT *, row_number() OVER (PARTITION BY ${sectionKey} ORDER BY score DESC, rank_any DESC, "chunkId") AS repeat FROM (
+        SELECT ${passageFields}, best.score, best.rank_any FROM best JOIN knowledge_chunks c ON c.id = best.id JOIN knowledge_documents d ON d.id = c.document_id
+        WHERE c.business_id = ${scope.businessId} AND d.business_id = ${scope.businessId}
+      ) scored
     ) ranked
-    ORDER BY ${sectionRepeatLast}, rank_all DESC, rank_any DESC, "chunkId"
+    ORDER BY ${sectionRepeatLast}, score DESC, rank_any DESC, "chunkId"
     LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`;
 }
 

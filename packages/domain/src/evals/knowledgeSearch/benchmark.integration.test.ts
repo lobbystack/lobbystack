@@ -45,8 +45,8 @@ describe.skipIf(!owner)("knowledge search benchmark, keywords only", () => {
   });
 
   it("finds the answers it found before", () => {
-    expect(report.recallAt6).toBeGreaterThanOrEqual(0.41);
-    expect(report.mrr).toBeGreaterThanOrEqual(0.27);
+    expect(report.recallAt6).toBeGreaterThanOrEqual(0.5);
+    expect(report.mrr).toBeGreaterThanOrEqual(0.33);
   });
 
   it("returns no page code, illustration text or illustration prices", () => {

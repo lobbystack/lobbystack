@@ -336,3 +336,20 @@ describe.skipIf(!migrator)("knowledge search on a site that repeats a price FAQ"
     expect(result.matches[0]!.content).toContain("# Pricing");
   });
 });
+
+describe.skipIf(!migrator)("keyword search weighs rare terms", () => {
+  it("ranks the one passage with a rare term above pages that repeat the business's name", async () => {
+    const businessId = await createBusiness();
+    const pages = [
+      ...Array.from({ length: 12 }, (_, index) => [`Acme feature ${index}`, `Acme receptionist voice. Acme answers every call with a natural voice. Acme receptionist voice ${index}.`] as const),
+      ["Phone setup", "Phone calls reach the model through an Elastic SIP trunk on your carrier."] as const,
+    ];
+    for (const [index, [title, text]] of pages.entries()) {
+      const [document] = await migrator!.db.insert(knowledgeDocuments).values({ businessId, sourceType: "website", title, sourceUrl: `https://acme.example/${index}`, status: "processing" }).returning({ id: knowledgeDocuments.id });
+      await indexDocumentText({ db: worker!.db }, { businessId, documentId: document!.id, text, embeddings: [axis(index)] });
+    }
+    const rows = await withBusinessTransaction(worker!.db, { businessId, actorType: "worker" }, async (tx) => (await tx.execute<{ title: string }>(keywordSearchStatement({ businessId, agentId: null }, knowledgeQueryTerms("Does the Acme receptionist voice go through a SIP trunk?"))!)).rows);
+    expect(rows[0]!.title).toBe("Phone setup");
+    expect(rows).toHaveLength(13);
+  });
+});

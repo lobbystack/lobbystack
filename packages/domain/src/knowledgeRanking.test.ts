@@ -8,7 +8,7 @@ const pagePassage = (id: string, url: string | null, content = `## Section ${id}
 describe("knowledge ranking", () => {
   it("matches dotted and plain acronyms without splitting course identifiers", () => {
     expect(knowledgeQueryTerms("B.A.A. Management MNGT 10407")).toEqual(["baa", "management", "mngt", "10407"]);
-    expect(knowledgeLexicalQueries(["baa", "management", "10407"])).toEqual({ any: "(baa | b.a.a) | management | 10407", all: "(baa | b.a.a) & management & 10407" });
+    expect(knowledgeLexicalQueries(["baa", "management", "10407"])).toEqual({ any: "(baa | b.a.a) | management | 10407", all: "(baa | b.a.a) & management & 10407", each: ["(baa | b.a.a)", "management", "10407"] });
   });
   it("promotes evidence found by both searches without duplicating it", () => {
     expect(fuseKnowledgeRanks([[passage("a"), passage("b")], [passage("b"), passage("c")]]).map(p => p.chunkId)).toEqual(["b", "a", "c"]);
