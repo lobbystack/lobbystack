@@ -43,6 +43,7 @@ vi.mock("@lobbystack/agent-core", async () => ({
   describeAgentUsage: (usage: { inputTokens: number; outputTokens: number }, latencyMs: number) => ({ provider: "openai", model: "gpt-6-luna", latencyMs, inputTokens: usage.inputTokens, outputTokens: usage.outputTokens, totalCostUsd: 0.00021 }),
   WRAP_UP_MAX_MS: 30_000,
   LIVE_MODEL_ATTEMPT_TIMEOUT_MS: 12_000,
+  SessionEventIds: (await import("../../../packages/agent-core/src/live/sidebandEvents")).SessionEventIds,
   SILENCE_CHECK_IN_MS: 8_000,
   SILENCE_TIMEOUT_MS: 8_000,
   LiveCallController: class {
@@ -438,6 +439,28 @@ describe("createLiveCallHandler", () => {
     expect(mocks.saveLiveCallTurn).toHaveBeenCalledTimes(2);
     expect(mocks.finishLiveCall).toHaveBeenCalledTimes(2);
     expect(mocks.finishLiveCall).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ callId: "call_retry", seconds: 20, end: "caller_hung_up" }));
+  });
+
+  it("gives a session's later controller the event IDs its earlier one handled, so a replay isn't handled twice", async () => {
+    vi.stubEnv("LIVE_PROTOTYPE_ENABLED", "true");
+    vi.stubEnv("INTERNAL_SERVICE_TOKEN", "token");
+    vi.stubEnv("OPENAI_API_KEY", "sk-test");
+    const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    mocks.snapshot.mockResolvedValue({ businessId: "biz_1", greeting: "Hi" });
+    const handler = createLiveCallHandler({ domain: { db: {} as never } });
+    await handler.handle(attachRequest({ sessionId: "live_replay", businessId: "biz_1", callId: "call_replay", channel: "voice" }), response());
+    const first = mocks.controllers_.at(-1)!;
+    (first.options.onClose as (summary: unknown) => void)({ sessionId: "live_replay", durationMs: 20_000, delegations: [], usageConfirmed: false, closeReason: "sideband_closed" });
+    await vi.waitFor(() => expect(mocks.finishLiveCall).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ callId: "call_replay" })));
+    // A retried delivery attaches to the same session again.
+    await handler.handle(attachRequest({ sessionId: "live_replay", businessId: "biz_1", callId: "call_replay", channel: "voice", resume: true }), response());
+    await handler.handle(attachRequest({ sessionId: "live_other", businessId: "biz_1", callId: "call_other", channel: "voice" }), response());
+    const [again, other] = mocks.controllers_.slice(-2);
+    expect(again).not.toBe(first);
+    expect(first.options.handledEventIds).toBeDefined();
+    expect(again!.options.handledEventIds).toBe(first.options.handledEventIds);
+    expect(other!.options.handledEventIds).not.toBe(first.options.handledEventIds);
+    info.mockRestore();
   });
 });
 

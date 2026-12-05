@@ -27,12 +27,13 @@ vi.mock("openai/resources/live/sideband/ws", () => ({
 
 import { isVoice, LiveCallController, type DelegationTiming, type GreetingEvent, type LiveCallSetup, type LiveCallSummary, type LiveCallTransferState, type LiveCallTurn } from "./callController";
 import { MESSAGE_ALREADY_OFFERED, type LiveAnswer } from "./messageOffer";
+import { RecentEventIds, SessionEventIds } from "./sidebandEvents";
 
 type Generate = (options: { prompt: string; onStepEnd?: (step: unknown) => void }) => Promise<unknown>;
 
 const reply = (text: string) => ({ text, steps: [{ toolCalls: [], toolResults: [] }] });
 
-function setup(options: { phone?: boolean; silenceTimeoutMs?: number; silenceCheckInMs?: number;maxDurationMs?: number; topUp?: () => Promise<number>; firstEventTimeoutMs?: number; generate?: Generate; callerDone?: LiveCallSetup["callerDone"]; callerLeaving?: LiveCallSetup["callerLeaving"]; setup?: Promise<LiveCallSetup>; onGreeting?: (event: GreetingEvent) => void; refer?: ReturnType<typeof vi.fn> } = {}) {
+function setup(options: { phone?: boolean; silenceTimeoutMs?: number; silenceCheckInMs?: number;maxDurationMs?: number; topUp?: () => Promise<number>; firstEventTimeoutMs?: number; generate?: Generate; callerDone?: LiveCallSetup["callerDone"]; callerLeaving?: LiveCallSetup["callerLeaving"]; setup?: Promise<LiveCallSetup>; onGreeting?: (event: GreetingEvent) => void; refer?: ReturnType<typeof vi.fn>; handledEventIds?: RecentEventIds } = {}) {
   const generate = vi.fn(options.generate ?? (async () => ({ text: "We're open until 5.", steps: [{ toolCalls: [{ toolCallId: "call_1", toolName: "getBusinessHours" }], toolResults: [] }, { toolCalls: [], toolResults: [] }] })));
   const turns: LiveCallTurn[] = [];
   const closed: LiveCallSummary[] = [];
@@ -52,6 +53,7 @@ function setup(options: { phone?: boolean; silenceTimeoutMs?: number; silenceChe
     ...(options.topUp ? { topUp: options.topUp } : {}),
     ...(options.firstEventTimeoutMs ? { firstEventTimeoutMs: options.firstEventTimeoutMs } : {}),
     ...(options.onGreeting ? { onGreeting: options.onGreeting } : {}),
+    ...(options.handledEventIds ? { handledEventIds: options.handledEventIds } : {}),
     onTurn: (turn) => turns.push(turn),
     onTimeout,
     onTransfer: (state) => transfers.push(state),
@@ -2128,8 +2130,10 @@ describe("LiveCallController keypad input", () => {
 });
 
 describe("LiveCallController keypad PIN", () => {
+  // Every sideband event has its own event_id, even for the same key pressed again.
+  let pressed = 0;
   const press = (socket: FakeSocket, keys: string) => {
-    for (const key of keys) socket.emit("transport.dtmf.received", { type: "transport.dtmf.received", event: key, event_id: `evt_${key}` });
+    for (const key of keys) socket.emit("transport.dtmf.received", { type: "transport.dtmf.received", event: key, event_id: `evt_key_${++pressed}` });
   };
   const accepted = { status: "accepted" as const, result: { ok: true, status: "passcode_verified", verificationId: "verification_1", appointmentId: "appointment_1", action: "cancel" } };
   const passcodeAppends = (socket: FakeSocket) => sentOfType(socket, "session.instructions.append").filter((event) => event.event_id.startsWith("passcode_"));
@@ -2298,5 +2302,102 @@ describe("isVoice", () => {
     expect(isVoice(pcm(150))).toBe(false);
     expect(isVoice(pcm(2_000))).toBe(true);
     expect(isVoice("")).toBe(false);
+  });
+});
+
+describe("LiveCallController replayed sideband events", () => {
+  // The SDK hands each parsed event to its "event" listener, then to its type's.
+  const deliver = (socket: FakeSocket, event: { type: string } & Record<string, unknown>) => {
+    socket.emit("event", event);
+    socket.emit(event.type, event);
+  };
+  const caller = (eventId: string | undefined, text: string, endMs: number) => ({ type: "session.input_transcript.delta", ...(eventId ? { event_id: eventId } : {}), delta: text, start_ms: endMs - 500, end_ms: endMs });
+  const delegation = (eventId: string | undefined, id: string, offsetMs: number) => ({ type: "session.delegation.created", ...(eventId ? { event_id: eventId } : {}), delegation: { id }, offset_ms: offsetMs });
+
+  it("handles a request once when a re-attach for the session replays it", async () => {
+    const sessions = new SessionEventIds();
+    const first = setup({ handledEventIds: sessions.for("live_1") });
+    deliver(first.socket, caller("evt_1", "Are you open today?", 900));
+    deliver(first.socket, delegation("evt_2", "item_1", 1_000));
+    await vi.waitFor(() => expect(sentOfType(first.socket, "session.commentary.append")).toHaveLength(1));
+    first.socket.emit("close");
+
+    // The worker starts a new controller for the same session, and the new
+    // sideband replays the last 3 seconds as new objects with the same IDs.
+    const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    const second = setup({ handledEventIds: sessions.for("live_1") });
+    deliver(second.socket, caller("evt_1", "Are you open today?", 900));
+    deliver(second.socket, delegation("evt_2", "item_1", 1_000));
+    // A request made after the attach still gets its answer.
+    deliver(second.socket, caller("evt_3", "Do you take walk-ins?", 4_900));
+    deliver(second.socket, delegation("evt_4", "item_2", 5_000));
+    await vi.waitFor(() => expect(second.generate).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(sentOfType(second.socket, "session.commentary.append")).toHaveLength(1));
+    expect(sentOfType(second.socket, "session.commentary.append")[0]).toMatchObject({ delegation_id: "item_2" });
+    expect(second.generate.mock.calls[0]![0].prompt).not.toContain("Are you open today?");
+    second.socket.emit("close");
+    // The replayed words aren't saved again.
+    expect(second.turns.map((turn) => turn.text)).toEqual(["Do you take walk-ins?"]);
+    expect(info).toHaveBeenCalledWith("[live] live_1 skipped sideband events already handled");
+    info.mockRestore();
+  });
+
+  it("handles every event with its own ID, and an event its type's listener gets after the \"event\" listener", async () => {
+    const { socket, generate } = setup();
+    deliver(socket, caller("evt_1", "Are you open today?", 900));
+    deliver(socket, delegation("evt_2", "item_1", 1_000));
+    await vi.waitFor(() => expect(sentOfType(socket, "session.commentary.append")).toHaveLength(1));
+    deliver(socket, caller("evt_3", "Do you take walk-ins?", 4_900));
+    deliver(socket, delegation("evt_4", "item_2", 5_000));
+    await vi.waitFor(() => expect(generate).toHaveBeenCalledTimes(2));
+    await vi.waitFor(() => expect(sentOfType(socket, "session.commentary.append").map((event) => event.delegation_id)).toEqual(["item_1", "item_2"]));
+  });
+
+  it("never drops an event without an event_id", async () => {
+    const { socket, generate, turns } = setup();
+    deliver(socket, caller(undefined, "Are you open today?", 900));
+    deliver(socket, caller(undefined, " Are you open today?", 900));
+    deliver(socket, delegation(undefined, "item_1", 1_000));
+    await vi.waitFor(() => expect(sentOfType(socket, "session.commentary.append")).toHaveLength(1));
+    deliver(socket, delegation(undefined, "item_2", 5_000));
+    await vi.waitFor(() => expect(generate).toHaveBeenCalledTimes(2));
+    socket.emit("close");
+    expect(turns[0]?.text).toBe("Are you open today? Are you open today?");
+  });
+
+  it("skips a replayed error event, so a failed answer's fallback goes out once", async () => {
+    const sessions = new SessionEventIds();
+    const error = (socket: FakeSocket) => {
+      const event = { type: "error", event_id: "evt_9", error: { type: "invalid_request_error", client_event_id: "answer_item_1" } };
+      socket.emit("event", event);
+      socket.emit("error", Object.assign(new Error("Live API error"), { error: event }));
+    };
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const first = setup({ handledEventIds: sessions.for("live_1") });
+    deliver(first.socket, delegation("evt_2", "item_1", 1_000));
+    await vi.waitFor(() => expect(sentOfType(first.socket, "session.commentary.append")).toHaveLength(1));
+    error(first.socket);
+    const fallbacks = (socket: FakeSocket) => socket.sent.filter((event) => event.event_id === "answer_item_1_fallback");
+    expect(fallbacks(first.socket)).toHaveLength(1);
+    error(first.socket);
+    expect(fallbacks(first.socket)).toHaveLength(1);
+    vi.restoreAllMocks();
+  });
+});
+
+describe("SessionEventIds", () => {
+  it("keeps the newest IDs of the most recent sessions, within its caps", () => {
+    const sessions = new SessionEventIds(2, 3);
+    const ids = sessions.for("live_1");
+    for (const id of ["a", "b", "c", "d"]) ids.add(id);
+    expect(["a", "b", "c", "d"].map((id) => ids.has(id))).toEqual([false, true, true, true]);
+    expect(sessions.for("live_1")).toBe(ids);
+    sessions.for("live_2");
+    sessions.for("live_1");
+    // live_2 was attached to longest ago, so it goes first.
+    sessions.for("live_3");
+    expect(sessions.for("live_1")).toBe(ids);
+    expect(sessions.for("live_2").has("a")).toBe(false);
+    expect(new RecentEventIds(1).has("a")).toBe(false);
   });
 });

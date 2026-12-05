@@ -1,7 +1,7 @@
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
-import { callerIsDone, callerIsLeaving, closeLiveSession, createAgentModel, createConversationAgent, LIVE_MODEL_ATTEMPT_TIMEOUT_MS, LiveCallController, liveDelegationEnvironment, liveLanguage, SILENCE_CHECK_IN_MS, SILENCE_TIMEOUT_MS, supportsStructuredLiveAnswers, WRAP_UP_MAX_MS, type AgentChannel, type CallControl, type KeypadPasscodeCheck, type LiveCallSetup, type LiveCallSummary, withCallLanguage, withSafetyIdentifier } from "@lobbystack/agent-core";
+import { callerIsDone, callerIsLeaving, closeLiveSession, createAgentModel, createConversationAgent, LIVE_MODEL_ATTEMPT_TIMEOUT_MS, LiveCallController, liveDelegationEnvironment, liveLanguage, SessionEventIds, SILENCE_CHECK_IN_MS, SILENCE_TIMEOUT_MS, supportsStructuredLiveAnswers, WRAP_UP_MAX_MS, type AgentChannel, type CallControl, type KeypadPasscodeCheck, type LiveCallSetup, type LiveCallSummary, withCallLanguage, withSafetyIdentifier } from "@lobbystack/agent-core";
 import {
   blockLiveCaller,
   checkNumberTrialMinutes,
@@ -233,6 +233,10 @@ export function createLiveCallHandler(input: { domain: DomainContext; attachLock
   const structuredLiveAnswers = supportsStructuredLiveAnswers();
   // The dashboard's live-call count trusts a call only while its owner renews
   // this id, so a crashed worker's calls stop counting.
+  // Each attach replays the session's last 3 seconds of sideband events, so
+  // a controller started for a session again, such as a retried delivery's
+  // re-attach after the first controller closed, skips the ones handled.
+  const sessionEventIds = new SessionEventIds();
   const presenceOwner = `worker:${randomUUID()}`;
   let presenceTimer: ReturnType<typeof setInterval> | undefined;
 
@@ -517,6 +521,7 @@ export function createLiveCallHandler(input: { domain: DomainContext; attachLock
       sessionId: request.sessionId,
       phone,
       setup,
+      handledEventIds: sessionEventIds.for(request.sessionId),
       silenceCheckInMs: SILENCE_CHECK_IN_MS,
       silenceTimeoutMs: SILENCE_TIMEOUT_MS,
       maxDurationMs: Math.min(request.maxDurationMs ?? MAX_PHONE_CALL_MS, MAX_PHONE_CALL_MS),
