@@ -15,7 +15,7 @@ import { VerifyPhoneFormSkeleton } from "@/components/loading-skeletons";
 import { formatPhoneNumberDisplay, getPhoneCountryOptions } from "@/lib/phone";
 import { requestJson } from "@/lib/request-json";
 
-type NumberCountries = { trialCountries: string[]; suggestedCountry: string | null; countryLocked?: boolean };
+type NumberCountries = { trialCountries: string[]; trialPhoneCountries?: string[]; suggestedCountry: string | null; countryLocked?: boolean };
 type CheckResult = { approved: boolean; status: string; remainingAttempts?: number };
 
 // A refused phone gets one line, whatever the reason.
@@ -36,7 +36,8 @@ function errorCode(error: unknown): string | undefined {
  * whose calls transfer only to the mobile of whoever claims it. It runs the
  * onboarding phone step's checks, from a trial country, without moving the
  * owner's onboarding. When the workspace's numbers are locked to one country,
- * the mobile has to be from it, so that's the only country offered.
+ * the mobile has to be from it, so that's the only country offered: a trial
+ * country, or one where the business registers with the carrier for its number.
  */
 export function TrialPhoneVerification({ businessId, onVerified }: { businessId: string; onVerified: (verified: { countryCode: string }) => Promise<unknown> }) {
   const { i18n, t } = useTranslation("settings");
@@ -45,7 +46,8 @@ export function TrialPhoneVerification({ businessId, onVerified }: { businessId:
   const numbers = useQuery({ queryKey: ["onboarding-number-countries", businessId], queryFn: () => requestJson<NumberCountries>(`/api/onboarding/numbers?${query}`) });
   const locked = numbers.data?.countryLocked === true ? numbers.data.suggestedCountry : null;
   const allTrialCountries = numbers.data?.trialCountries;
-  const trialCountries = useMemo(() => locked ? allTrialCountries?.filter((code) => code === locked) : allTrialCountries, [allTrialCountries, locked]);
+  const phoneCountries = numbers.data?.trialPhoneCountries ?? allTrialCountries;
+  const trialCountries = useMemo(() => locked ? phoneCountries?.filter((code) => code === locked) : allTrialCountries, [allTrialCountries, locked, phoneCountries]);
   const options = useMemo(() => getPhoneCountryOptions(locale).filter((option) => trialCountries?.includes(option.code)), [locale, trialCountries]);
   const [country, setCountry] = useState<Country | null>(null);
   const [phone, setPhone] = useState("");

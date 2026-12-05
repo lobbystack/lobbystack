@@ -340,4 +340,22 @@ describe("a free trial's mobile", () => {
     expect(await screen.findByLabelText("phoneNumber.trialPhone.fields.mobileNumber")).toBeTruthy();
     await waitFor(() => expect(state.title).toBe("verifyPhone.title"));
   });
+
+  it("starts the mobile on the account's own country where the business registers with the carrier for its number", async () => {
+    Object.defineProperty(document, "elementFromPoint", { configurable: true, value: () => null });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } }); clients.push(client);
+    client.setQueryData(["businesses"], { businesses: [{ businessId: "business-1", active: true, onboardingStage: "phone_number" }] });
+    client.setQueryData(["onboarding-primary-number", "business-1"], { activeClaim: null, phoneNumbers: [] });
+    client.setQueryData(["onboarding-number-countries", "business-1"], { countries: ["US", "CA"], trialCountries: ["US", "CA"], trialPhoneCountries: ["US", "CA", "FR"], suggestedCountry: "FR", verifyPhone: true, trialPhoneRequired: true, trialRefusal: null, verifiedPhone: null, numberRequired: true, countryLocked: true, registrationCountries: ["FR"] });
+    vi.stubGlobal("fetch", vi.fn(async (input: string) => {
+      if (input.includes("/api/phone-numbers/registrations?")) return Response.json({ registrations: [] });
+      throw new Error(`Unexpected request: ${input}`);
+    }));
+    render(<QueryClientProvider client={client}><OnboardingNumberSurface /></QueryClientProvider>);
+    expect(await screen.findByLabelText("phoneNumber.trialPhone.fields.mobileNumber")).toBeTruthy();
+    const country = screen.getByRole("combobox", { name: "phoneNumber.trialPhone.fields.country" });
+    expect(country.textContent).toContain("+33");
+    await userEvent.click(country);
+    expect((await screen.findAllByRole("option")).map((option) => option.textContent)).toEqual([expect.stringContaining("+33")]);
+  });
 });
