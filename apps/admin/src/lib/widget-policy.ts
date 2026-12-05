@@ -1,3 +1,5 @@
+import type { WidgetChatRateTier } from "@lobbystack/shared";
+
 import { enforceFixedWindow, fixedWindowLimit, type FixedWindowLimit } from "./fixed-window-limit";
 
 const minute = 60;
@@ -13,6 +15,18 @@ export type WidgetRateLimitResult =
 // leave room for about 500 chats open at once on one key.
 const STREAM_KEY_LIMITS = { minute: 600, hour: 12_000 };
 
+/**
+ * Chat messages and new sessions by plan. Free gets the least room: a person
+ * types a few messages a minute, and one conversation takes 20 at most. Paid
+ * plans keep the limits every plan had before. Unlimited plans get more on
+ * the key, for a busy site, and the same per person.
+ */
+export const WIDGET_CHAT_RATE_LIMITS: Record<WidgetChatRateTier, { personHour: number; personDay: number; keyMinute: number; keyHour: number; sessionBusinessMinute: number }> = {
+  free: { personHour: 30, personDay: 100, keyMinute: 20, keyHour: 200, sessionBusinessMinute: 20 },
+  paid: { personHour: 60, personDay: 300, keyMinute: 60, keyHour: 600, sessionBusinessMinute: 60 },
+  unlimited: { personHour: 60, personDay: 300, keyMinute: 120, keyHour: 2_400, sessionBusinessMinute: 120 },
+};
+
 function limit(name: string, key: string, maximum: number, windowSeconds: number, reason: string): FixedWindowLimit {
   return fixedWindowLimit("widget", name, key, maximum, windowSeconds, reason);
 }
@@ -23,19 +37,22 @@ export function buildWidgetRateLimits(input: {
   ipHash?: string | undefined;
   visitorId?: string | undefined;
   operation: "config" | "chat" | "lead" | "history" | "session" | "stream";
+  /** The business's plan tier; chat and session limits follow it. Paid when unknown. */
+  tier?: WidgetChatRateTier | undefined;
 }): FixedWindowLimit[] {
   const limits: FixedWindowLimit[] = [];
+  const chat = WIDGET_CHAT_RATE_LIMITS[input.tier ?? "paid"];
   if (input.ipHash) {
-    limits.push(limit(`${input.operation}-ip-hour`, `${input.businessId}:${input.ipHash}`, input.operation === "chat" ? 60 : 120, hour, "rate_limit_ip_hour"));
-    limits.push(limit(`${input.operation}-ip-day`, `${input.businessId}:${input.ipHash}`, input.operation === "chat" ? 300 : 600, day, "rate_limit_ip_day"));
+    limits.push(limit(`${input.operation}-ip-hour`, `${input.businessId}:${input.ipHash}`, input.operation === "chat" ? chat.personHour : 120, hour, "rate_limit_ip_hour"));
+    limits.push(limit(`${input.operation}-ip-day`, `${input.businessId}:${input.ipHash}`, input.operation === "chat" ? chat.personDay : 600, day, "rate_limit_ip_day"));
   }
   if (input.visitorId) {
-    limits.push(limit(`${input.operation}-visitor-hour`, `${input.businessId}:${input.visitorId}`, input.operation === "chat" ? 60 : 120, hour, "rate_limit_visitor_hour"));
-    limits.push(limit(`${input.operation}-visitor-day`, `${input.businessId}:${input.visitorId}`, input.operation === "chat" ? 300 : 600, day, "rate_limit_visitor_day"));
+    limits.push(limit(`${input.operation}-visitor-hour`, `${input.businessId}:${input.visitorId}`, input.operation === "chat" ? chat.personHour : 120, hour, "rate_limit_visitor_hour"));
+    limits.push(limit(`${input.operation}-visitor-day`, `${input.businessId}:${input.visitorId}`, input.operation === "chat" ? chat.personDay : 600, day, "rate_limit_visitor_day"));
   }
-  limits.push(limit(`${input.operation}-key-minute`, `${input.businessId}:${input.widgetKeyId}`, input.operation === "chat" ? 60 : input.operation === "stream" ? STREAM_KEY_LIMITS.minute : 180, minute, "rate_limit_key_minute"));
-  limits.push(limit(`${input.operation}-key-hour`, `${input.businessId}:${input.widgetKeyId}`, input.operation === "chat" ? 600 : input.operation === "stream" ? STREAM_KEY_LIMITS.hour : 1_000, hour, "rate_limit_key_hour"));
-  if (input.operation === "session") limits.push(limit("session-business-minute", input.businessId, 60, minute, "rate_limit_business"));
+  limits.push(limit(`${input.operation}-key-minute`, `${input.businessId}:${input.widgetKeyId}`, input.operation === "chat" ? chat.keyMinute : input.operation === "stream" ? STREAM_KEY_LIMITS.minute : 180, minute, "rate_limit_key_minute"));
+  limits.push(limit(`${input.operation}-key-hour`, `${input.businessId}:${input.widgetKeyId}`, input.operation === "chat" ? chat.keyHour : input.operation === "stream" ? STREAM_KEY_LIMITS.hour : 1_000, hour, "rate_limit_key_hour"));
+  if (input.operation === "session") limits.push(limit("session-business-minute", input.businessId, chat.sessionBusinessMinute, minute, "rate_limit_business"));
   return limits;
 }
 

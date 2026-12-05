@@ -13,7 +13,7 @@ export type SmtpConfig = {
   from: string;
 };
 
-export type TemplateName = "existing_account" | "account_setup" | "verify_email" | "password_reset" | "passkey_added" | "invitation" | "operator_alert" | "feedback_submission" | "welcome" | "plan_reminder" | "number_trial" | "number_release" | "partner_pool_alert" | "business_allowance_alert" | "partner_business_allowance_alert" | "business_released" | "business_deleted" | "call_summary";
+export type TemplateName = "existing_account" | "account_setup" | "verify_email" | "password_reset" | "passkey_added" | "invitation" | "operator_alert" | "feedback_submission" | "welcome" | "plan_reminder" | "number_trial" | "number_release" | "partner_pool_alert" | "business_allowance_alert" | "partner_business_allowance_alert" | "conversations_alert" | "business_released" | "business_deleted" | "call_summary";
 
 /**
  * The marketing emails: the host's lifecycle emails that sell or nudge, which
@@ -247,6 +247,8 @@ function templateSubject(template: TemplateName, variables: Record<string, strin
       return businessAllowanceAlertCopy(variables, name).subject;
     case "partner_business_allowance_alert":
       return partnerBusinessAllowanceAlertCopy(variables).subject;
+    case "conversations_alert":
+      return conversationsAlertCopy(variables).subject;
     case "invitation":
       return variables.businessName ? `Join ${variables.businessName} on ${name}` : `Join the ${name} team`;
     case "business_released":
@@ -344,6 +346,10 @@ function templateHtml(template: TemplateName, subject: string, variables: Record
     }
     case "partner_business_allowance_alert": {
       const copy = partnerBusinessAllowanceAlertCopy(variables);
+      return renderLetterHtml(brand, subject, variables, copy.lines, copy.action, variables.url, brand.name);
+    }
+    case "conversations_alert": {
+      const copy = conversationsAlertCopy(variables);
       return renderLetterHtml(brand, subject, variables, copy.lines, copy.action, variables.url, brand.name);
     }
     case "welcome":
@@ -665,6 +671,8 @@ function templateBody(template: TemplateName, variables: Record<string, string>,
       return businessAllowanceAlertBody(variables, brand);
     case "partner_business_allowance_alert":
       return partnerBusinessAllowanceAlertBody(variables, brand);
+    case "conversations_alert":
+      return conversationsAlertBody(variables, brand);
   }
 }
 
@@ -820,6 +828,30 @@ function businessAllowanceAlertCopy(v: Record<string, string>, partner: string):
     lines: [full ? `${business} used all ${included} of its ${noun} for ${month}.` : `${business} used ${used} of its ${included} ${noun} for ${month}.`, past],
     action: "See your usage",
   };
+}
+
+/**
+ * The host's notice to a direct business's owners and admins once its month's
+ * conversations reach the plan's allowance: one line and a link to the plans.
+ * The domain formats `included` in the reader's language.
+ */
+const CONVERSATIONS_ALERT_COPY: Record<string, { line: (included: string) => string; action: string }> = {
+  en: { line: (included) => `You've used this month's ${included} conversations.`, action: "See plans" },
+  fr: { line: (included) => `Vous avez utilisé les ${included} conversations de ce mois-ci.`, action: "Voir les forfaits" },
+  es: { line: (included) => `Usó las ${included} conversaciones de este mes.`, action: "Ver los planes" },
+  sr: { line: (included) => `Iskoristili ste ${included} razgovora za ovaj mesec.`, action: "Pogledajte pakete" },
+};
+
+export function conversationsAlertCopy(v: Record<string, string>): PoolAlertCopy {
+  const copy = CONVERSATIONS_ALERT_COPY[v.locale ?? "en"] ?? CONVERSATIONS_ALERT_COPY.en!;
+  const line = copy.line(v.included ?? "");
+  return { subject: line.replace(/\.$/, ""), lines: [line], action: copy.action };
+}
+
+function conversationsAlertBody(variables: Record<string, string>, brand: EmailBrand): string {
+  const copy = conversationsAlertCopy(variables);
+  const greet = TRIAL_GREETINGS[variables.locale ?? "en"] ?? TRIAL_GREETINGS.en!;
+  return [greet(variables.firstName ?? ""), "", ...copy.lines.flatMap((line) => [line, ""]), `${copy.action}: ${variables.url ?? ""}`, "", brand.name].join("\n");
 }
 
 function businessAllowanceAlertBody(variables: Record<string, string>, brand: EmailBrand): string {

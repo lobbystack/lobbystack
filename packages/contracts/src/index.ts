@@ -293,6 +293,10 @@ export const queueForJobType = {
   // Moves a number between the agent and the forward-or-reject fallback; callers notice a delay.
   "phoneNumber.route": "critical",
   "numberTrial.sweep": "maintenance",
+  // A business's own registration with a carrier: read its review, and buy its number once approved.
+  "numberRegistration.sync": "default",
+  "numberRegistration.sweep": "maintenance",
+  "numberRegistration.purchase": "critical",
   "numberTrial.sendEmail": "default",
   "phoneNumber.releaseEmail": "default",
   "prospectDemo.expire": "maintenance",

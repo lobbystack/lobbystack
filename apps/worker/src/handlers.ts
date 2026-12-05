@@ -11,7 +11,7 @@ import { enqueueKnowledgeDerivedRefresh, finishBusinessProfileRegenerate, forget
 import { billingCheckoutLeaseEndsAt, checkKnowledgeStorageLimit, claimBillingCheckoutRequest, countPublishableOutboxMessages, deferBillingCheckoutRequest, deleteCallRecordingForRetention, deleteExpiredObjectsForBusiness, deleteStoredObjects, deleteSentProductEventsBefore, expireProspectDemos, finalizeConversationSession, loadCallSummaryInput, generateAffiliatePayoutRun, indexCrawledWebsitePage, indexDocumentText, loadBillingCheckoutRequest, loadBillingUsageEvent, loadPendingProductEvents, markBillingCheckoutCreated, markBillingCheckoutFailed, markBillingUsageSynced, markKnowledgeDocumentFailed, markProductEventsSent, reconcileBillingProviderEvent, recordAiGenerationEvent, recordCallProviderPricing, loadLiveCallForPricing, recordProductEvent, recordSmsProviderPricing, refreshBusinessSnapshot, runPrivacyRetentionSweep, updateNotificationDeliveryStatus, updateOperatorNotificationDeliveryStatus, chunkText, embeddingInputsForChunk, hashContent, upsertWebsiteDocument, planReminderOf, queuePlanReminderEmail, queueWelcomeEmail, type GeneratedCallSummary } from "@lobbystack/domain";
 import { PRODUCT_UPDATE_ENTRIES, markNumberMissingAtCarrier, postNumberReleasedInTransaction, postProductUpdates, pruneNumberTrialMarks } from "@lobbystack/domain";
 import { deliverOutbound, markFeedbackEmailFailed, markFeedbackEmailSent, queueDailyOperatorSummaries, refreshUnitEconomicsMonth } from "@lobbystack/domain";
-import { NUMBER_ORDER_MAX_WAIT_MS, claimNumberProvisioning, completeNumberProvisioning, deferNumberProvisioning, desiredNumberRouting, refreshStaleRefusedCallForwards, enqueueNumberRouting, resolveRefusedCallForward, failNumberProvisioning, isSharedSmsSender, loadNumberReleaseEmail, loadNumberTrialEmail, numberProvisioningLeaseEndsAt, sharedSmsSender, sweepNumberReleases, sweepNumberTrial } from "@lobbystack/domain";
+import { NUMBER_ORDER_MAX_WAIT_MS, purchaseRegistrationFor, claimNumberProvisioning, completeNumberProvisioning, deferNumberProvisioning, desiredNumberRouting, refreshStaleRefusedCallForwards, enqueueNumberRouting, resolveRefusedCallForward, failNumberProvisioning, isSharedSmsSender, loadNumberReleaseEmail, loadNumberTrialEmail, numberProvisioningLeaseEndsAt, sharedSmsSender, sweepNumberReleases, sweepNumberTrial } from "@lobbystack/domain";
 import { createWebhookSender, processWebhookDelivery, pruneApiHistory, prunePartnerApiIdempotencyKeys, type WebhookSender } from "@lobbystack/domain";
 import { LIVE_RECORDING_ATTEMPTS, listBusinessesWithOpenLiveCalls, listOpenLiveCalls, liveCallHasRecording, persistCallRecording, retryLiveCallRecording, type OpenLiveCall } from "@lobbystack/domain";
 import { applySiteLanguageInTransaction, closePassedAppointmentRequests, expireTeamRequest, postWebsiteImportFinishedInTransaction, postWebsiteRefreshedInTransaction, websitePageUrl, websitePageUrls } from "@lobbystack/domain";
@@ -40,6 +40,7 @@ import { isLivePrototypeEnabled, type LiveRecoveryOutcome } from "./liveCalls";
 import { deleteReleasedCalendarEvent, reconcileBusinessCalendar, retireCalendarWebhook, syncAppointmentCalendar, type CalendarProviders } from "./calendarJobs";
 import { refreshInstagramToken, replyToInstagramMessage, sendInstagramMessage, type InstagramOperations } from "./instagramJobs";
 import { replyToTextMessage } from "./textReplyJobs";
+import { purchaseRegisteredNumber, sweepNumberRegistrations, syncNumberRegistration } from "./numberRegistrationJobs";
 import { embedKnowledgeChunks, type KnowledgeEmbeddingProvider } from "./knowledgeEmbeddings";
 import { emitInfoLog, emitWarnLog, getMeter } from "@lobbystack/telemetry/node";
 import { bucketOutboxBacklog, getPostHogDistinctIdForBusinessSystem, redactTelemetryProperties, type TelemetryProperties } from "@lobbystack/telemetry";
@@ -438,7 +439,7 @@ async function recordOutboxBacklogSample(
 // The templates an email job may name. A worker before the notices doesn't
 // route email.sendNotice, so only that job sends them. Anything else goes out
 // as a plain alert.
-const EMAIL_SEND_TEMPLATES = ["existing_account", "account_setup", "verify_email", "password_reset", "passkey_added", "invitation", "operator_alert", "feedback_submission", "welcome", "plan_reminder", "partner_pool_alert", "business_allowance_alert", "partner_business_allowance_alert"] as const;
+const EMAIL_SEND_TEMPLATES = ["existing_account", "account_setup", "verify_email", "password_reset", "passkey_added", "invitation", "operator_alert", "feedback_submission", "welcome", "plan_reminder", "partner_pool_alert", "business_allowance_alert", "partner_business_allowance_alert", "conversations_alert"] as const;
 const EMAIL_NOTICE_TEMPLATES = ["business_released", "business_deleted"] as const;
 type QueuedEmailTemplate = (typeof EMAIL_SEND_TEMPLATES)[number] | (typeof EMAIL_NOTICE_TEMPLATES)[number];
 
@@ -1394,7 +1395,9 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
         let smsUrl: string | undefined; let boughtConnectionId: string | undefined;
         if (owned) providerPhoneId = owned.providerPhoneId;
         else {
-          const result = await inventory.purchasePhoneNumber({ e164: claim.e164, countryCode, kind, label: `LobbyStack ${businessId}`, ...(claim.providerOrderId ? { pendingOrderId: claim.providerOrderId } : {}) });
+          // A number from a business's own registration goes under it, not the deployment's.
+          const registration = await purchaseRegistrationFor(dependencies.domain, { businessId, selection: claim.selection });
+          const result = await inventory.purchasePhoneNumber({ e164: claim.e164, countryCode, kind, label: `LobbyStack ${businessId}`, ...(claim.providerOrderId ? { pendingOrderId: claim.providerOrderId } : {}), ...(registration ? { registration } : {}) });
           providerPhoneId = result.providerPhoneId; smsUrl = result.smsUrl; boughtConnectionId = result.carrierConnectionId; purchased = true;
         }
         // Calls reach GPT-Live only through the carrier's SIP path, so a number that can't join it is released.
@@ -1510,6 +1513,16 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
         await tx.update(phoneNumbers).set({ voiceWebhookTargetUrl: target, voiceWebhookStatus: "synced", voiceWebhookLastSyncedAt: new Date(), ...(refusedCallsForwardTo !== undefined ? { refusedCallsForwardTo: desired.mode === "receptionist" ? refusedCallsForwardTo : null } : {}), ...(carrierConnectionId ? { carrierConnectionId } : {}), updatedAt: new Date() }).where(and(eq(phoneNumbers.id, phoneNumberId), eq(phoneNumbers.businessId, businessId)));
       });
       return { status: "completed", entityId: `${phoneNumberId}:${desired.mode}` };
+    }
+    case "numberRegistration.sync": {
+      const businessId = businessIdOrThrow(job);
+      return await syncNumberRegistration(dependencies.domain, dependencies.telephony, { businessId, registrationId: String(job.payload.registrationId ?? "") });
+    }
+    case "numberRegistration.sweep":
+      return await sweepNumberRegistrations(dependencies.domain, { businessId: businessIdOrThrow(job) });
+    case "numberRegistration.purchase": {
+      const businessId = businessIdOrThrow(job);
+      return await purchaseRegisteredNumber(dependencies.domain, dependencies.telephony, { businessId, registrationId: String(job.payload.registrationId ?? "") });
     }
     case "numberTrial.sweep": {
       const businessId = businessIdOrThrow(job);

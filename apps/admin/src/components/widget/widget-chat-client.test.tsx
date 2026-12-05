@@ -6,13 +6,22 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ i18n: { language: "en", changeLanguage: vi.fn() }, t: (key: string, options?: { id?: string; name?: string }) => [key, options?.id, options?.name].filter(Boolean).join(" ") }) }));
 vi.mock("@lobbystack/web-voice", () => ({ useWebVoiceCall: vi.fn() }));
+// Cloudflare's challenge, solved or failed by a click.
+vi.mock("@/components/turnstile", () => ({
+  Turnstile: ({ siteKey, appearance, onTokenChange, onError }: { siteKey: string; appearance?: string; onTokenChange: (token: string | null) => void; onError?: () => void }) => (
+    <div data-site-key={siteKey} data-appearance={appearance}>
+      <button type="button" onClick={() => onTokenChange("solved-token")}>solve</button>
+      <button type="button" onClick={() => onError?.()}>fail</button>
+    </div>
+  ),
+}));
 
 import { useWebVoiceCall } from "@lobbystack/web-voice";
 import { threadEntries, WidgetChatClient } from "./widget-chat-client";
 import { readableOn } from "./widget-parts";
 
 const visitorId = "5ef3b4ef-720d-47a7-8320-e6f4707a64e2";
-const config = { key: "widget-key", business: { id: "business", name: "Acme", defaultLocale: "en" }, config: {}, billing: { chatAllowed: true, plan: "starter" }, snapshotPresent: true };
+const config = { key: "widget-key", business: { id: "business", name: "Acme", defaultLocale: "en" }, config: {}, snapshotPresent: true };
 const visitorMessage = { id: "m1", role: "user", content: "Can someone call me?" };
 const teamReply = { id: "m2", role: "assistant", content: "Sure, I will call you in five minutes." };
 
@@ -423,6 +432,73 @@ describe("widget composer", () => {
     expect(composer.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // Nobody on the team can look a chat up by this id, so the visitor doesn't see it.
     expect(screen.queryByText(/5ef3b4ef/)).toBeNull();
+    client.clear();
+  });
+});
+
+describe("widget bot check", () => {
+  function askForCheck() {
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    Element.prototype.scrollTo = () => {};
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json(config)));
+    const parent = vi.spyOn(window, "postMessage");
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={client}><WidgetChatClient widgetKey="widget-key" /></QueryClientProvider>);
+    act(() => {
+      window.dispatchEvent(new MessageEvent("message", { source: window, origin: "https://business.test", data: { type: "challenge" } }));
+    });
+    return { client, parent };
+  }
+
+  it("solves the check the loader asks for and hands it the token", async () => {
+    vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "site-key");
+    const { client, parent } = askForCheck();
+    const challenge = await screen.findByTestId("widget-challenge");
+    // Cloudflare shows a box only when it wants the visitor to act.
+    expect(challenge.querySelector("[data-appearance]")?.getAttribute("data-appearance")).toBe("interaction-only");
+    fireEvent.click(screen.getByRole("button", { name: "solve" }));
+    expect(parent).toHaveBeenCalledWith({ type: "challenge-solved", token: "solved-token" }, "*");
+    expect(screen.queryByTestId("widget-challenge")).toBeNull();
+    vi.unstubAllEnvs();
+    client.clear();
+  });
+
+  it("tells the loader when the check fails, or can't run without a site key", async () => {
+    vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "site-key");
+    const failed = askForCheck();
+    fireEvent.click(await screen.findByRole("button", { name: "fail" }));
+    expect(failed.parent).toHaveBeenCalledWith({ type: "challenge-failed" }, "*");
+    failed.client.clear();
+    cleanup();
+    vi.restoreAllMocks();
+    vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "");
+    const unconfigured = askForCheck();
+    await vi.waitFor(() => expect(unconfigured.parent).toHaveBeenCalledWith({ type: "challenge-failed" }, "*"));
+    vi.unstubAllEnvs();
+    unconfigured.client.clear();
+  });
+});
+
+describe("widget refused message", () => {
+  it("shows the same neutral line whatever refused the message, and caps the message at 1,000 characters", async () => {
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    Element.prototype.scrollTo = () => {};
+    vi.stubGlobal("fetch", vi.fn(async (url: URL | string) => {
+      if (String(url).includes("/api/widget/history")) return Response.json({ messages: [] });
+      if (String(url).includes("/api/widget/chat")) return Response.json({ error: "The chat isn't available right now.", code: "chat_unavailable" }, { status: 403 });
+      return Response.json(config);
+    }));
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={client}><WidgetChatClient widgetKey="widget-key" /></QueryClientProvider>);
+    act(() => {
+      window.dispatchEvent(new MessageEvent("message", { source: window, origin: "https://business.test", data: { type: "session", token: "token", parentOrigin: "https://business.test", visitorId } }));
+    });
+    const composer = await screen.findByRole("textbox", { name: "chat.composerPlaceholder" });
+    expect(composer.getAttribute("maxlength")).toBe("1000");
+    await vi.waitFor(() => expect((composer as HTMLInputElement).disabled).toBe(false));
+    fireEvent.change(composer, { target: { value: "Hello?" } });
+    fireEvent.submit(composer.closest("form")!);
+    expect(await screen.findByText("chat.unavailable")).toBeTruthy();
     client.clear();
   });
 });

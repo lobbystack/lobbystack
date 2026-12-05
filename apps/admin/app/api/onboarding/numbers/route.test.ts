@@ -5,7 +5,7 @@ const fixture = vi.hoisted(() => ({ outlook: vi.fn() }));
 vi.mock("@/lib/operator-request", () => import("@/lib/operator-request.fake"));
 vi.mock("@lobbystack/domain", async (original) => {
   const domain = await original<typeof import("@lobbystack/domain")>();
-  return { neutralRefusal: domain.neutralRefusal, publicRefusalCode: domain.publicRefusalCode, countryCodeForTimezone: () => "CA", numberCountries: () => ["US", "CA"], trialCountries: () => ["US", "CA"], verifiedPhone: async () => null, joinNumberWaitlist: vi.fn(), onboardingNumberTrialOutlook: fixture.outlook };
+  return { neutralRefusal: domain.neutralRefusal, publicRefusalCode: domain.publicRefusalCode, countryCodeForTimezone: () => "CA", numberCountries: () => ["US", "CA"], trialCountries: () => ["US", "CA"], numberRegistrationCountries: () => [], verifiedPhone: async () => null, joinNumberWaitlist: vi.fn(), onboardingNumberTrialOutlook: fixture.outlook };
 });
 
 import { fakeOperator, reportedRefusals, resetFakeOperator } from "@/lib/operator-request.fake";

@@ -1,12 +1,14 @@
 import { DateTime } from "luxon";
 import { and, eq, sql } from "drizzle-orm";
 
-import { billingUsageEvents, billingUsageMonths, businesses, enqueueOutbox, type DatabaseTransaction } from "@lobbystack/db";
-import { HOST_EMAIL_BRAND, intlLocale, normalizeInterfaceLocale, type EmailBrandReference, type Entitlement } from "@lobbystack/shared";
+import { billingUsageEvents, billingUsageMonths, businesses, enqueueOutbox, operatorNotificationPreferences, type DatabaseTransaction } from "@lobbystack/db";
+import { conversationCeilingFor, HOST_EMAIL_BRAND, intlLocale, normalizeInterfaceLocale, type BillingPlanSlug, type EmailBrandReference, type Entitlement } from "@lobbystack/shared";
+import { getPostHogDistinctIdForBusinessSystem } from "@lobbystack/telemetry";
 
 import { appBaseUrl } from "./appBaseUrl";
 import { postBusinessNotificationInTransaction, resolveBusinessNotificationsInTransaction } from "./businessNotifications";
 import { greetingName } from "./emailGreeting";
+import { recordProductEventInTransaction } from "./productEvents";
 
 // Alerts at 80% and 100% of a partner's business's allowance, its minutes and
 // its chats each. They go by email to the owners and admins of the business's
@@ -180,4 +182,47 @@ export async function queueBusinessAllowanceAlertsInTransaction(tx: DatabaseTran
     }
   }
   return due;
+}
+
+/**
+ * Tells a direct business's owners and admins once a month that its
+ * conversations reached the plan's allowance: a bell item, and an email to
+ * each who hasn't turned alert emails off. Free stops at its allowance and
+ * gets none. The caller holds the usage lock and saved the month's row.
+ * Returns whether it sent one.
+ */
+export async function queuePlanConversationAlertInTransaction(tx: DatabaseTransaction, input: { businessId: string; periodKey: string; plan: BillingPlanSlug; entitlement: Entitlement; used: number }): Promise<boolean> {
+  const included = input.entitlement.allowance.chats;
+  const ceiling = conversationCeilingFor(input.plan, input.entitlement);
+  if (included === null || ceiling === null || ceiling <= included || input.used < included) return false;
+  const [month] = await tx.select({ alertsSent: billingUsageMonths.alertsSent }).from(billingUsageMonths).where(and(eq(billingUsageMonths.businessId, input.businessId), eq(billingUsageMonths.periodKey, input.periodKey))).limit(1);
+  if (!month) return false;
+  // The key names the allowance, so a plan change mid-month warns again at the new one.
+  const key = `conversations:100:${included}`;
+  if (month.alertsSent[key]) return false;
+  await tx.update(billingUsageMonths).set({ alertsSent: { ...month.alertsSent, [key]: new Date().toISOString() }, updatedAt: new Date() }).where(and(eq(billingUsageMonths.businessId, input.businessId), eq(billingUsageMonths.periodKey, input.periodKey)));
+  const monthEnd = DateTime.fromISO(`${input.periodKey}-01`, { zone: "utc" }).plus({ months: 1 }).toJSDate();
+  await postBusinessNotificationInTransaction(tx, { businessId: input.businessId, kind: "conversations_used", key: `conversations_used:${input.periodKey}:${included}`, params: { included }, expiresAt: monthEnd });
+  const team = (await tx.execute<Recipient>(sql`select user_id, email, name, preferred_locale from app.business_allowance_alert_recipients(${input.businessId}::uuid)`)).rows;
+  // Someone who turned their alert emails off still sees the bell.
+  const emailsOff = new Set((await tx.select({ userId: operatorNotificationPreferences.userId }).from(operatorNotificationPreferences).where(and(eq(operatorNotificationPreferences.businessId, input.businessId), eq(operatorNotificationPreferences.emailEnabled, false)))).map((row) => row.userId));
+  for (const recipient of team.filter((person) => !emailsOff.has(person.user_id))) {
+    const locale = normalizeInterfaceLocale(recipient.preferred_locale) ?? "en";
+    await enqueueOutbox(tx, {
+      topic: "email.send",
+      businessId: input.businessId,
+      aggregateType: "business",
+      aggregateId: input.businessId,
+      dedupeKey: `conversations-alert:${input.businessId}:${input.periodKey}:${key}:${recipient.user_id}`,
+      payload: {
+        template: "conversations_alert",
+        to: recipient.email,
+        variables: { locale, firstName: greetingName(recipient.name, recipient.email), included: new Intl.NumberFormat(intlLocale(locale)).format(included), url: `${appBaseUrl()}/workspace/billing` },
+        brand: HOST_EMAIL_BRAND,
+        replyTo: null,
+      },
+    });
+  }
+  await recordProductEventInTransaction(tx, { name: "billing.conversations_allowance_reached", distinctId: getPostHogDistinctIdForBusinessSystem(input.businessId), businessId: input.businessId, actorType: "worker", properties: { plan: input.plan, included } });
+  return true;
 }

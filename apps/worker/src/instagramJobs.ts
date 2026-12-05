@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { createAgentModel, createConversationAgent, describeAgentUsage } from "@lobbystack/agent-core";
 import type { JobEnvelope } from "@lobbystack/contracts";
 import { withBusinessTransaction } from "@lobbystack/db";
-import { alertUnansweredInstagram, claimInstagramDelivery, finishInstagramDelivery, getBusinessSnapshotForAgent, instagramDeliveryLeaseEndsAt, loadInstagramReplyContext, recordAiGenerationEvent, recordInstagramPartSent, refreshInstagramTokenIfDue, releaseInstagramDelivery, reserveWidgetChatUsageInTransaction, saveInstagramReply, type DomainContext } from "@lobbystack/domain";
+import { alertUnansweredInstagram, claimInstagramDelivery, finishInstagramDelivery, getBusinessSnapshotForAgent, instagramDeliveryLeaseEndsAt, loadInstagramReplyContext, recordAgentReplyFinished, recordAiGenerationEvent, recordInstagramPartSent, refreshInstagramTokenIfDue, releaseInstagramDelivery, reserveWidgetChatUsageInTransaction, saveInstagramReply, type DomainContext } from "@lobbystack/domain";
 import { InstagramApiError, splitInstagramText, type InstagramProvider } from "@lobbystack/providers/instagram/instagram";
 import { normalizeRuntimeLocale, runtimeLocaleName } from "@lobbystack/shared";
 
@@ -61,19 +61,25 @@ export async function replyToInstagramMessage(domain: DomainContext, job: JobEnv
   });
   const traceId = randomUUID();
   const startedAt = performance.now();
+  // Set once the model returned: a failure before that is recorded as an error reply.
+  let returned = false;
   try {
     const result = await agent.generate({ messages: reply.history.slice(-20).map((row) => ({ role: row.direction === "inbound" ? "user" as const : "assistant" as const, content: row.body })) });
+    const usage = describeAgentUsage(result.usage, performance.now() - startedAt);
+    returned = true;
+    void recordAgentReplyFinished(domain, { businessId, conversationId, channel: "instagram", finishReason: result.finishReason, visitorLeft: false, steps: result.steps.length, outputTokens: usage.outputTokens, reasoningTokens: usage.reasoningTokens, durationMs: usage.latencyMs });
     if (!result.text.trim()) throw new Error("The AI assistant returned an empty reply.");
     const text = instagramReplyText(result.text);
     if (!text) {
-      void recordAiGenerationEvent(domain, { businessId, operation: "instagram.reply", conversationId, traceId, isStreaming: false, ...describeAgentUsage(result.usage, performance.now() - startedAt) }).catch(() => undefined);
+      void recordAiGenerationEvent(domain, { businessId, operation: "instagram.reply", conversationId, traceId, isStreaming: false, ...usage }).catch(() => undefined);
       return { status: "skipped", entityId: messageId };
     }
     const savedId = await saveInstagramReply(domain, { businessId, conversationId, answeringMessageId: messageId, body: text });
-    void recordAiGenerationEvent(domain, { businessId, operation: "instagram.reply", conversationId, ...(savedId ? { messageId: savedId } : {}), traceId, isStreaming: false, ...describeAgentUsage(result.usage, performance.now() - startedAt) }).catch(() => undefined);
+    void recordAiGenerationEvent(domain, { businessId, operation: "instagram.reply", conversationId, ...(savedId ? { messageId: savedId } : {}), traceId, isStreaming: false, ...usage }).catch(() => undefined);
     // Null when the team took over or a newer message arrived while the reply was written.
     return savedId ? { status: "completed", entityId: savedId } : { status: "skipped", entityId: messageId };
   } catch (error) {
+    if (!returned) void recordAgentReplyFinished(domain, { businessId, conversationId, channel: "instagram", finishReason: "error", visitorLeft: false, durationMs: performance.now() - startedAt });
     // Only a stable category: provider errors can quote the conversation.
     void recordAiGenerationEvent(domain, { businessId, operation: "instagram.reply", conversationId, traceId, provider: "unknown", model: "unknown", latencyMs: performance.now() - startedAt, isStreaming: false, isError: true, error: "generation_failed" }).catch(() => undefined);
     if (!acted) throw error;

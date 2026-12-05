@@ -8,7 +8,8 @@ import { enqueueOutbox, onboardingPhoneVerifications, withBusinessTransaction, t
 import { AuthorizationError, requireBusinessMembership, requireTeamMembership } from "../authz";
 import type { DomainContext } from "./context";
 import { enableOperatorSmsAlertsWithConsent } from "./notifications";
-import { enqueueRefusedCallForwardRefresh, isNumberCountry, numberTrialPhoneUsedInTransaction, offersHostTrialInTransaction, TRIAL_PHONE_LINE_TYPE, trialCountries } from "./numberTrials";
+import { enqueueRefusedCallForwardRefresh, isNumberCountry, numberTrialPhoneUsedInTransaction, offersHostTrialInTransaction, TRIAL_PHONE_LINE_TYPE, trialCountries, trialPhoneCountries } from "./numberTrials";
+import { isNumberRegistrationCountry } from "./numberRegistrationCountries";
 import { recordBusinessNumberCountryInTransaction } from "./numberCountrySighting";
 import { partnerNumberAvailabilityInTransaction } from "./partnerNumbers";
 import { neutralRefusal, type NeutralRefusal } from "./publicRefusals";
@@ -252,7 +253,7 @@ async function requirePhoneStepAccess(tx: DatabaseTransaction, input: { userId: 
  * workspace's first-sighted country, and a phone backs one trial, ever.
  */
 async function assertHostTrialPhone(tx: DatabaseTransaction, input: { userId: string; businessId: string; phoneE164: string; countryCode: string }): Promise<void> {
-  if (!(trialCountries() as string[]).includes(input.countryCode)) throw neutralRefusal("phone_country_unsupported");
+  if (!trialPhoneCountries().includes(input.countryCode)) throw neutralRefusal("phone_country_unsupported");
   // The workspace's first-sighted country, which its trial number comes from. A null country only reads it.
   const sighted = await recordBusinessNumberCountryInTransaction(tx, { userId: input.userId, businessId: input.businessId, country: null });
   if (sighted && sighted.toUpperCase() !== input.countryCode) throw neutralRefusal("phone_country_mismatch");
@@ -296,7 +297,7 @@ export async function startOnboardingPhoneVerification(
   const countryCode = input.countryCode.trim().toUpperCase();
   if (!E164_PATTERN.test(input.phoneE164) || !/^[A-Z]{2}$/.test(countryCode)) throw phoneVerificationError(422, "phone_number_invalid", "Enter a valid mobile number.");
   // The step guards a number from the phone's country, so a country without numbers gets no text.
-  if (!isNumberCountry(countryCode)) throw neutralRefusal("phone_country_unsupported");
+  if (!isNumberCountry(countryCode) && !isNumberRegistrationCountry(countryCode)) throw neutralRefusal("phone_country_unsupported");
   const fingerprint = createHash("sha256").update(`${input.userId}:${input.phoneE164}`).digest("hex");
   let attemptId: string;
   let hostTrial = false;

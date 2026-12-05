@@ -13,6 +13,8 @@ const tenantSchedules: Array<{ queue: JobQueue; name: string; type: JobType; eve
   { queue: "maintenance", name: "phone-number-reclaim", type: "phoneNumber.reclaim", every: 60 * 60_000 },
   // A trial ends and sends its emails on time even when nobody uses the workspace.
   { queue: "maintenance", name: "number-trial-sweep", type: "numberTrial.sweep", every: 60 * 60_000 },
+  // A carrier that sends no status webhook, or a webhook that never came, still gets its registration read every half hour.
+  { queue: "maintenance", name: "number-registration-sweep", type: "numberRegistration.sweep", every: 30 * 60_000 },
   // Once an hour: the handler skips until the business's summary hour.
   { queue: "maintenance", name: "operator-daily-summary", type: "notification.dailySummary", every: 60 * 60_000, idleEvery: 0 },
   // A closed demo still records events (a failed claim, a call that ends late), and only this job sends them.

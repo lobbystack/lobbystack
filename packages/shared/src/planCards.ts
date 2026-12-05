@@ -1,4 +1,5 @@
 import { billingPlanCatalog } from "./billing";
+import { intlLocale } from "./locales";
 
 /**
  * The plan cards shown on the pricing page, in the upgrade dialog and in onboarding.
@@ -29,6 +30,8 @@ type Copy = {
   /** The plan's limit on calls at once, or none. */
   calls: (limit: number | null) => string;
   integrations: string;
+  /** Website chat conversations a month, or none when the plan has no limit. */
+  chats: (count: string | null) => string;
   /** The agent limit on a card: a number of agents, or none. */
   agents: (limit: number | null) => string;
   /** Free's minutes reset each month; only its number is a 14-day trial. */
@@ -50,6 +53,7 @@ const copy: Record<PlanCardLocale, Copy> = {
     rate: (cents) => `$${dollars(cents)}`,
     calls: (limit) => limit === null ? "Unlimited calls at once" : limit === 1 ? "1 call at once" : `${limit} calls at once`,
     integrations: "Zapier, webhook and MCP integrations",
+    chats: (count) => count === null ? "Unlimited website chats" : `${count} website chats a month`,
     agents: (limit) => limit === null ? "Unlimited agents" : limit === 1 ? "1 agent" : `${limit} agents`,
     free: { description: "No card needed", minutes: (count) => `${count} voice minutes a month`, cta: "Start free", number: "1 phone number", numberTrial: "14-day trial", support: "Community support" },
     starter: { cta: "Get Starter", number: "1 dedicated business number", support: "Email support" },
@@ -65,6 +69,7 @@ const copy: Record<PlanCardLocale, Copy> = {
     rate: (cents) => `${dollars(cents).replace(".", ",")} $`,
     calls: (limit) => limit === null ? "Appels simultanés illimités" : limit === 1 ? "1 appel à la fois" : `${limit} appels simultanés`,
     integrations: "Intégrations Zapier, webhooks et MCP",
+    chats: (count) => count === null ? "Clavardages Web illimités" : `${count} clavardages Web par mois`,
     agents: (limit) => limit === null ? "Agents illimités" : limit === 1 ? "1 agent" : `${limit} agents`,
     free: { description: "Sans carte bancaire", minutes: (count) => `${count} minutes vocales par mois`, cta: "Commencer gratuitement", number: "1 numéro de téléphone", numberTrial: "Essai de 14 jours", support: "Support communautaire" },
     starter: { cta: "Choisir Starter", number: "1 numéro d'entreprise dédié", support: "Support par courriel" },
@@ -80,6 +85,7 @@ const copy: Record<PlanCardLocale, Copy> = {
     rate: (cents) => `$${dollars(cents)}`,
     calls: (limit) => limit === null ? "Llamadas simultáneas ilimitadas" : limit === 1 ? "1 llamada a la vez" : `${limit} llamadas simultáneas`,
     integrations: "Integraciones con Zapier, webhooks y MCP",
+    chats: (count) => count === null ? "Chats web ilimitados" : `${count} chats web al mes`,
     agents: (limit) => limit === null ? "Agentes ilimitados" : limit === 1 ? "1 agente" : `${limit} agentes`,
     free: { description: "Sin tarjeta", minutes: (count) => `${count} minutos de voz al mes`, cta: "Empezar gratis", number: "1 número de teléfono", numberTrial: "Prueba de 14 días", support: "Soporte de la comunidad" },
     starter: { cta: "Elegir Starter", number: "1 número dedicado para su negocio", support: "Soporte por correo" },
@@ -102,6 +108,8 @@ const copy: Record<PlanCardLocale, Copy> = {
       return `${limit} istovremenih poziva`;
     },
     integrations: "Zapier, webhook i MCP integracije",
+    // Every plan's count ends in 0, which takes the genitive plural.
+    chats: (count) => count === null ? "Neograničen broj četova na sajtu" : `${count} četova na sajtu mesečno`,
     agents: (limit) => limit === null ? "Neograničen broj agenata" : limit === 1 ? "1 agent" : `${limit} agenta`,
     free: { description: "Bez kartice", minutes: (count) => `${count} minuta razgovora mesečno`, cta: "Počnite besplatno", number: "1 broj telefona", numberTrial: "Proba od 14 dana", support: "Podrška zajednice" },
     starter: { cta: "Izaberite Starter", number: "1 namenski poslovni broj", support: "Podrška putem e-pošte" },
@@ -111,8 +119,9 @@ const copy: Record<PlanCardLocale, Copy> = {
 };
 
 const price = (cents: number) => `$${cents / 100}`;
+const count = (locale: string, value: number | null) => value === null ? null : new Intl.NumberFormat(intlLocale(locale)).format(value);
 
-function paidCard(slug: "starter" | "pro", c: Copy, name: string): PlanCard {
+function paidCard(slug: "starter" | "pro", c: Copy, name: string, locale: string): PlanCard {
   const plan = billingPlanCatalog[slug];
   const text = c[slug];
   return {
@@ -125,6 +134,7 @@ function paidCard(slug: "starter" | "pro", c: Copy, name: string): PlanCard {
     lines: [
       { label: c.minutes(plan.voiceSecondsIncluded / 60), sublabel: c.then(c.rate(plan.voiceOverageRatePerMinuteCents)) },
       { label: text.number },
+      { label: c.chats(count(locale, plan.chatAiTokensIncluded)) },
       { label: c.agents(plan.includedAgents) },
       { label: c.calls(plan.concurrentCalls) },
       { label: c.integrations },
@@ -134,8 +144,10 @@ function paidCard(slug: "starter" | "pro", c: Copy, name: string): PlanCard {
   };
 }
 
-export function planCards(locale: string): PlanCard[] {
-  const c = copy[(locale.slice(0, 2) as PlanCardLocale)] ?? copy.en;
+export function planCards(requested: string): PlanCard[] {
+  // Numbers follow the cards' language, English for one they don't have.
+  const locale = requested.slice(0, 2) in copy ? requested.slice(0, 2) : "en";
+  const c = copy[locale as PlanCardLocale];
   const free = billingPlanCatalog.free_cloud;
   return [
     {
@@ -145,11 +157,11 @@ export function planCards(locale: string): PlanCard[] {
       period: "",
       description: { monthly: c.free.description, annual: c.free.description },
       cta: c.free.cta,
-      lines: [{ label: c.free.minutes(free.voiceSecondsIncluded / 60) }, { label: c.free.number, sublabel: c.free.numberTrial }, { label: c.agents(free.includedAgents) }, { label: c.calls(free.concurrentCalls) }, { label: c.integrations }, { label: c.free.support }],
+      lines: [{ label: c.free.minutes(free.voiceSecondsIncluded / 60) }, { label: c.free.number, sublabel: c.free.numberTrial }, { label: c.chats(count(locale, free.chatAiTokensIncluded)) }, { label: c.agents(free.includedAgents) }, { label: c.calls(free.concurrentCalls) }, { label: c.integrations }, { label: c.free.support }],
       featured: false,
     },
-    paidCard("starter", c, "Starter"),
-    paidCard("pro", c, "Pro"),
+    paidCard("starter", c, "Starter", locale),
+    paidCard("pro", c, "Pro", locale),
     {
       slug: "enterprise",
       name: "Enterprise",
@@ -157,7 +169,7 @@ export function planCards(locale: string): PlanCard[] {
       period: "",
       description: { monthly: c.enterprise.description, annual: c.enterprise.description },
       cta: c.enterprise.cta,
-      lines: [{ label: c.enterprise.numbers }, { label: c.agents(billingPlanCatalog.enterprise.includedAgents) }, { label: c.calls(billingPlanCatalog.enterprise.concurrentCalls) }, { label: c.integrations }, { label: c.enterprise.limits }, { label: c.enterprise.support }],
+      lines: [{ label: c.enterprise.numbers }, { label: c.chats(null) }, { label: c.agents(billingPlanCatalog.enterprise.includedAgents) }, { label: c.calls(billingPlanCatalog.enterprise.concurrentCalls) }, { label: c.integrations }, { label: c.enterprise.limits }, { label: c.enterprise.support }],
       featured: false,
     },
   ];

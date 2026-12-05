@@ -14,7 +14,9 @@ export const BUSINESS_NOTIFICATION_KINDS = [
   "plan_canceled",
   "minutes_80",
   "minutes_100",
+  "conversations_used",
   "number_purchase_failed",
+  "number_registration_rejected",
   "number_release_soon",
   "calendar_sync_failing",
   "instagram_reconnect",
@@ -28,6 +30,7 @@ export const BUSINESS_NOTIFICATION_KINDS = [
   "appointment_booked",
   "appointment_changed",
   "forwarding_detected",
+  "number_registration_approved",
   "calls_at_limit",
   "invite_accepted",
   "product_update",
@@ -66,7 +69,11 @@ export const BUSINESS_NOTIFICATION_RULES: Record<BusinessNotificationKind, Busin
   // A partner's business sees its usage, without prices, on the Usage page.
   minutes_80: action("activity", "/workspace/usage"),
   minutes_100: action("activity", "/workspace/usage"),
+  // A direct plan's conversations reached its allowance. It opens the plans.
+  conversations_used: { category: "update", capability: "billing", minimumRole: "business_admin", href: "/workspace/billing" },
   number_purchase_failed: action("setup", "/agents/primary/channels/phone"),
+  // The carrier turned down the documents a business sent for a number; resolved when it sends them again.
+  number_registration_rejected: action("setup", "/agents/primary/channels/phone"),
   number_release_soon: action("billing", "/workspace/billing"),
   calendar_sync_failing: action("setup", "/business/integrations"),
   instagram_reconnect: action("setup", "/business/integrations"),
@@ -80,6 +87,7 @@ export const BUSINESS_NOTIFICATION_RULES: Record<BusinessNotificationKind, Busin
   appointment_booked: activity("/appointments"),
   appointment_changed: activity("/appointments"),
   forwarding_detected: { category: "update", capability: "setup", minimumRole: "business_admin", href: "/agents/primary/channels/phone" },
+  number_registration_approved: { category: "update", capability: "setup", minimumRole: "business_admin", href: "/agents/primary/channels/phone" },
   // A call came in while the plan's calls at once were all in use. Only a direct business's plan has a limit, so it opens the plans.
   calls_at_limit: { category: "update", capability: "billing", minimumRole: "business_admin", href: "/workspace/billing" },
   invite_accepted: { category: "update", capability: "team", minimumRole: "viewer", href: "/workspace/team" },

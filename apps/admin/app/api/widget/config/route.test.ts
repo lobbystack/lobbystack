@@ -28,8 +28,6 @@ vi.mock("@lobbystack/domain", () => ({
     return agent ? { ...snapshot, greeting: agent.greeting } : null;
   },
   getCachedBusinessSnapshot: async () => mocks.snapshot,
-  getWidgetChatAllowance: async () => ({ allowed: true, plan: "scale" }),
-  getWebVoiceBillingAllowance: async () => ({ allowed: true }),
   registerWidgetVisitor: mocks.registerWidgetVisitor,
 }));
 
@@ -50,7 +48,6 @@ describe("GET /api/widget/config", () => {
       key: "key-1",
       business: { id: businessId, name: "Acme Dental", defaultLocale: "en" },
       config: { title: "Acme Dental" },
-      billing: { chatAllowed: true, plan: "scale", voiceAllowed: true },
       greeting: "Hi! How can we help?",
       snapshotPresent: true,
       businessSlug: "acme-dental",

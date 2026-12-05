@@ -41,7 +41,6 @@ Configure the following settings before replacing the runtimes:
 | `NODE_ENV` | Use `production` for deployed runtimes |
 | Role database URLs | Connect each runtime client with its named SQL role; do not fall back to a superuser |
 | `NEXT_PUBLIC_*` | Supply browser-facing values during the admin image build; runtime changes need a rebuild |
-| `WIDGET_KEY_ISSUANCE_ENABLED` | Leave unset or `false`; existing keys continue working |
 | `TRUSTED_CLIENT_IP_HEADER` | Set to `x-real-ip` or `cf-connecting-ip`, and only after verifying that ingress overwrites that header |
 | `CONTENT_RETENTION_ENABLED` | On by default. Free keeps 30 days, paid keeps the longer periods in the retention section |
 | `CONTENT_RETENTION_POLICY_JSON` | Optional. Overrides the paid periods only; leave empty for the defaults |
@@ -52,7 +51,7 @@ Migration `0056` marks phone-verified accounts as email-verified so they keep ac
 
 Admin startup checks the application, authentication, worker, and dispatcher roles. Worker startup checks its worker and dispatcher roles. Startup retries a transient role-check failure on the next request instead of caching it. Maintenance mode skips those checks to preserve maintenance health endpoints; restart outside maintenance mode before accepting traffic.
 
-When `TRUSTED_CLIENT_IP_HEADER` is unset in production, the admin logs one warning and falls back to shared per-path limits instead of trusting a client-supplied header. Set the variable so IP limits stay per-client.
+When `TRUSTED_CLIENT_IP_HEADER` is unset in production, the admin logs one warning and falls back to shared per-path limits instead of trusting a client-supplied header. Set the variable so IP limits stay per-client. [Website chat limits](website-chat-limits.md#client-ip-setting) covers what the website chat's limits read from it.
 
 ## Replace the runtimes together
 

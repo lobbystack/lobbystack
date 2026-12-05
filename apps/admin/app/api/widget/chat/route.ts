@@ -5,11 +5,10 @@ import { NextResponse } from "next/server";
 
 import { createConversationAgent } from "@lobbystack/agent-core/agent";
 import { createAgentModel, describeAgentUsage } from "@lobbystack/agent-core/model";
-import { announceLateWidgetReply, appendMessage, getBusinessSnapshotForAgent, getCachedBusinessSnapshot, getOrCreateWidgetConversation, loadWidgetChatHistory, recordAiGenerationEvent, reserveWidgetChatUsageInTransaction, returnQuietTeamChat } from "@lobbystack/domain";
-import { withBusinessTransaction } from "@lobbystack/db";
-import { normalizeRuntimeLocale, runtimeLocaleName, widgetChatRequestSchema, type BusinessContextSnapshot, type RuntimeLocale } from "@lobbystack/shared";
+import { admitWidgetChatMessage, announceLateWidgetReply, appendMessage, canStartWidgetChat, findCurrentWidgetConversationId, getBusinessSnapshotForAgent, getCachedBusinessSnapshot, getOrCreateWidgetConversation, loadWidgetChatHistory, loadWidgetChatLimits, queueOperatorAlert, recordAgentReplyFinished, recordAiGenerationEvent, recordWidgetChatRefusal, returnQuietTeamChat, WIDGET_CHAT_AI_OPERATION } from "@lobbystack/domain";
+import { normalizeRuntimeLocale, runtimeLocaleName, widgetChatRequestSchema, type AiUsage, type BusinessContextSnapshot, type RuntimeLocale } from "@lobbystack/shared";
 
-import { getWorkerDatabase, readJson } from "@/lib/api-helpers";
+import { readJson } from "@/lib/api-helpers";
 import { createWorkerDomainContext } from "@/lib/domain-context";
 import { resolveWidgetSessionAccess, type WidgetSession } from "@/lib/widget-access";
 import { requestIpHash } from "@/lib/widget-keys";
@@ -21,8 +20,18 @@ export const maxDuration = 30;
 
 const SAFE_CHAT_ERROR = "The chat could not be processed.";
 
-// The reply when a model step hits the agent's output cap before writing any
-// text: OpenAI counts reasoning toward the cap, so high reasoning can use it up.
+/**
+ * Every refused message gets this one answer, whatever refused it: a rate
+ * limit, the conversation's message cap, the month's chats or AI spend. A
+ * visitor, or a script, learns nothing about the limits from it.
+ */
+function chatUnavailable(): NextResponse {
+  return NextResponse.json({ error: "The chat isn't available right now.", code: "chat_unavailable" }, { status: 403, headers: { "cache-control": "no-store" } });
+}
+
+// The reply when a model step hits the agent's output cap before writing a
+// complete sentence: OpenAI counts reasoning toward the cap, so high reasoning
+// can use it up. The agent drops the unfinished sentence of a cut reply.
 const CUT_OFF_REPLY: Record<RuntimeLocale, string> = {
   en: "Sorry, my answer got cut off. Please ask again, or leave your name and number and someone from the team will get back to you.",
   fr: "Désolé, ma réponse a été coupée. Posez votre question à nouveau, ou laissez votre nom et votre numéro, et quelqu'un de l'équipe vous recontactera.",
@@ -73,17 +82,28 @@ function fallbackSnapshot(session: WidgetSession): BusinessContextSnapshot {
 
 export async function POST(request: Request) {
   try {
-    const body = widgetChatRequestSchema.parse(await readJson(request));
+    const parsed = widgetChatRequestSchema.safeParse(await readJson(request));
+    if (!parsed.success) return NextResponse.json({ error: "The message is invalid.", code: "widget_chat_input_invalid" }, { status: 400 });
+    const body = parsed.data;
     const access = await resolveWidgetSessionAccess(request);
     if (!access.ok) return access.response;
     const { session } = access;
     if (session.visitorId !== body.visitorId) return NextResponse.json({ error: "The visitor does not match the widget session.", code: "widget_visitor_mismatch" }, { status: 403 });
-    const rate = await enforceWidgetRateLimits({ businessId: session.businessId, widgetKeyId: session.widgetKeyId, visitorId: body.visitorId, ...(requestIpHash(request) ? { ipHash: requestIpHash(request) } : {}), operation: "chat" });
-    if (!rate.allowed) {
-      return NextResponse.json({ error: "Chat rate limit reached.", code: rate.code }, { status: rate.status });
-    }
-
     const context = createWorkerDomainContext();
+    const limits = await loadWidgetChatLimits(context, { businessId: session.businessId });
+    const ipHash = requestIpHash(request);
+    const rate = await enforceWidgetRateLimits({ businessId: session.businessId, widgetKeyId: session.widgetKeyId, visitorId: body.visitorId, ...(ipHash ? { ipHash } : {}), operation: "chat", tier: limits.rateTier });
+    if (!rate.allowed) return chatUnavailable();
+
+    // A visitor with no open chat starts one only when it could be answered,
+    // so a refused first message leaves no empty chat behind.
+    if (!(await findCurrentWidgetConversationId(context, { businessId: session.businessId, widgetVisitorId: body.visitorId }))) {
+      const start = await canStartWidgetChat(context, { businessId: session.businessId });
+      if (!start.allowed) {
+        await recordWidgetChatRefusal(context, { businessId: session.businessId, plan: start.plan, reason: start.reason });
+        return chatUnavailable();
+      }
+    }
     const conversation = await getOrCreateWidgetConversation(context, { businessId: session.businessId, widgetVisitorId: body.visitorId, ...(session.agentId ? { agentId: session.agentId } : {}) });
     const { conversationId } = conversation;
     // With live chat on, a chat the team joined after the visitor asked for a
@@ -92,8 +112,17 @@ export async function POST(request: Request) {
     // Resume AI.
     const liveChatOn = session.config.liveChat?.enabled === true;
     const automationState = conversation.automationState === "human_handoff" && liveChatOn ? await returnQuietTeamChat(context, { businessId: session.businessId, conversationId }) : conversation.automationState;
+    const model = automationState === "ai_active" ? createAgentModel() : undefined;
+    if (automationState === "ai_active" && !model) {
+      return NextResponse.json({ error: "The AI chat provider is not configured.", code: "ai_provider_unavailable" }, { status: 503 });
+    }
+    // Checked before anything is saved: a refused message is never stored and never alerts the team.
+    const admission = await admitWidgetChatMessage(context, { businessId: session.businessId, conversationId, answeredByAgent: automationState === "ai_active" });
+    if (!admission.allowed) {
+      await recordWidgetChatRefusal(context, { businessId: session.businessId, plan: admission.plan, reason: admission.reason });
+      return chatUnavailable();
+    }
     await appendMessage(context, { businessId: session.businessId, conversationId, body: body.content, direction: "inbound", channel: "web_chat" });
-    const { queueOperatorAlert } = await import("@lobbystack/domain");
     await queueOperatorAlert(context, {
       businessId: session.businessId,
       eventKind: "widgetChat",
@@ -102,20 +131,26 @@ export async function POST(request: Request) {
       subject: "New website chat message",
       body: body.content.slice(0, 240) || "A website visitor sent a chat message.",
     });
-    const model = automationState === "ai_active" ? createAgentModel() : undefined;
-    if (automationState === "ai_active" && !model) {
-      return NextResponse.json({ error: "The AI chat provider is not configured.", code: "ai_provider_unavailable" }, { status: 503 });
-    }
-    if (automationState === "ai_active") {
-      const reservation = await withBusinessTransaction(getWorkerDatabase().db, { businessId: session.businessId, actorType: "worker" }, async (tx) => await reserveWidgetChatUsageInTransaction(tx, { businessId: session.businessId, conversationId }));
-      if (!reservation.allowed) return NextResponse.json({ error: "This month's chat session limit has been reached.", code: "chat_ai_limit_reached" }, { status: 402 });
-    }
     const assistantMessageId = randomUUID();
     const traceId = randomUUID();
     const generationStartedAt = performance.now();
     // Set when the agent asks the team to join: the chat then waits for them.
     let teamRequested = false;
     const replyMetadata = () => teamRequested ? { automationState: "human_handoff", waitingForTeam: true } : { automationState: "ai_active" };
+    // How the reply ended, with counts only, so cut and abandoned replies show up.
+    const recordReplyFinished = (ending: { finishReason: string; visitorLeft: boolean; steps?: number; usage?: AiUsage }) => {
+      void recordAgentReplyFinished(context, {
+        businessId: session.businessId,
+        conversationId,
+        channel: "web_chat",
+        finishReason: ending.finishReason,
+        visitorLeft: ending.visitorLeft,
+        steps: ending.steps,
+        outputTokens: ending.usage?.outputTokens,
+        reasoningTokens: ending.usage?.reasoningTokens,
+        durationMs: performance.now() - generationStartedAt,
+      });
+    };
     const stream = createUIMessageStream({
       onError: () => SAFE_CHAT_ERROR,
       execute: async ({ writer }) => {
@@ -124,6 +159,7 @@ export async function POST(request: Request) {
         const text: string[] = [];
         let replySaved = false;
         let generationUsage: (() => PromiseLike<LanguageModelUsage>) | undefined;
+        let generationSteps: (() => PromiseLike<ReadonlyArray<unknown>>) | undefined;
         // A visitor who leaves mid-reply, for another page or by reloading,
         // stops the model and its tool calls. The words they saw are the reply,
         // and the widget on their next page hears about it in case it loaded
@@ -133,14 +169,18 @@ export async function POST(request: Request) {
           const messageId = reply.trim() ? await appendMessage(context, { businessId: session.businessId, conversationId, body: reply, direction: "outbound", channel: "web_chat", aiGenerated: true }) : undefined;
           if (messageId) await announceLateWidgetReply(context, { businessId: session.businessId, conversationId, messageId });
           const rawUsage = await generationUsage?.().then((usage) => usage, () => undefined);
+          const steps = await generationSteps?.().then((all) => all.length, () => undefined);
+          const usage = describeAgentUsage(rawUsage, performance.now() - generationStartedAt);
+          // The model was stopped, so it never said how the reply would have finished.
+          recordReplyFinished({ finishReason: "aborted", visitorLeft: true, ...(steps !== undefined ? { steps } : {}), usage });
           void recordAiGenerationEvent(context, {
             businessId: session.businessId,
-            operation: "widget.chat",
+            operation: WIDGET_CHAT_AI_OPERATION,
             conversationId,
             ...(messageId ? { messageId } : {}),
             traceId,
             isStreaming: true,
-            ...describeAgentUsage(rawUsage, performance.now() - generationStartedAt),
+            ...usage,
             isError: true,
             error: "request_aborted",
           }).catch((cause: unknown) => logGenerationFailure(cause));
@@ -177,6 +217,7 @@ export async function POST(request: Request) {
             abortSignal: request.signal,
           });
           generationUsage = () => generation.totalUsage;
+          generationSteps = () => generation.steps;
           for await (const part of generation.textStream) {
             text.push(part);
             writer.write({ type: "text-delta", id: assistantMessageId, delta: part });
@@ -186,7 +227,7 @@ export async function POST(request: Request) {
             return;
           }
           let reply = text.join("");
-          const [rawUsage, finishReason] = await Promise.all([generation.totalUsage, generation.finishReason]);
+          const [rawUsage, finishReason, steps] = await Promise.all([generation.totalUsage, generation.finishReason, generation.steps]);
           if (!reply.trim() && finishReason === "length") {
             reply = CUT_OFF_REPLY[locale];
             writer.write({ type: "text-delta", id: assistantMessageId, delta: reply });
@@ -199,13 +240,14 @@ export async function POST(request: Request) {
           if (request.signal.aborted) await announceLateWidgetReply(context, { businessId: session.businessId, conversationId, messageId: persistedAssistantMessageId });
           void recordAiGenerationEvent(context, {
             businessId: session.businessId,
-            operation: "widget.chat",
+            operation: WIDGET_CHAT_AI_OPERATION,
             conversationId,
             messageId: persistedAssistantMessageId,
             traceId,
             isStreaming: true,
             ...usage,
           }).catch((cause: unknown) => logGenerationFailure(cause));
+          recordReplyFinished({ finishReason, visitorLeft: false, steps: steps.length, usage });
           writer.write({ type: "text-end", id: assistantMessageId });
           writer.write({ type: "message-metadata", messageMetadata: replyMetadata() });
           writer.write({ type: "finish", finishReason });
@@ -220,7 +262,7 @@ export async function POST(request: Request) {
           // errors can include request or customer content in their messages.
           void recordAiGenerationEvent(context, {
             businessId: session.businessId,
-            operation: "widget.chat",
+            operation: WIDGET_CHAT_AI_OPERATION,
             conversationId,
             traceId,
             provider: "unknown",
@@ -230,6 +272,7 @@ export async function POST(request: Request) {
             isError: true,
             error: "generation_failed",
           }).catch((recordingError: unknown) => logGenerationFailure(recordingError));
+          recordReplyFinished({ finishReason: "error", visitorLeft: false });
           writer.write({ type: "error", errorText: SAFE_CHAT_ERROR });
           writer.write({ type: "message-metadata", messageMetadata: replyMetadata() });
           writer.write({ type: "finish", finishReason: "error" });

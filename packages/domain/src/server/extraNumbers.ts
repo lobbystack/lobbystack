@@ -10,6 +10,7 @@ import type { DomainContext } from "./context";
 import { loadBusinessBilling } from "./entitlement";
 import { extraNumbersSubscriptionLiveInTransaction } from "./extraNumbersSubscription";
 import { sightDashboardNumberCountry } from "./numberCountrySighting";
+import { numberRegistrationCountries } from "./numberRegistrations";
 import { resolveBusinessNumberMarket } from "./phoneNumberMarket";
 import { assertClaimInSightedCountry, assertNumberCountryAllowed, claimRefusal, offerBusinessNumbers, reportingCountryMismatch, sightedNumberCountry, readNumberOffer, refused, type NumberInventoryProvider, type NumberOffer, type NumberSelection } from "./phoneNumbers";
 
@@ -201,9 +202,11 @@ function conflictError(message: string, code: string): Error {
  * `agentId` names the agent whose phone page Polar sends the payer back to.
  * Callers authorize first.
  */
-export async function createExtraNumbersCheckoutRequestInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string; agentId?: string | null | undefined }): Promise<string> {
+export async function createExtraNumbersCheckoutRequestInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string; agentId?: string | null | undefined; forRegistration?: boolean | undefined }): Promise<string> {
   await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`billing-checkout:${input.businessId}`}, 0))`);
-  const availability = await extraNumberAvailabilityInTransaction(tx, input.businessId);
+  const found = await extraNumberAvailabilityInTransaction(tx, input.businessId);
+  // A number bought under the business's own carrier registration bills through the add-on even as its first number.
+  const availability = !found.available && found.refusal === "business_number_required" && input.forRegistration && numberRegistrationCountries().length ? { ...found, available: true as const, priced: true, refusal: null } : found;
   if (!availability.available) throw refused(availability.refusal);
   if (!availability.priced) throw conflictError("Extra numbers are free on this server, so there's nothing to subscribe to.", "extra_numbers_free");
   if (availability.subscribed) throw conflictError("The extra phone numbers add-on is already active.", "extra_numbers_subscribed");
@@ -228,7 +231,7 @@ export async function createExtraNumbersCheckoutRequestInTransaction(tx: Databas
   return request.id;
 }
 
-export async function createExtraNumbersCheckoutRequest(context: DomainContext, input: { userId: string; businessId: string; agentId?: string | null | undefined }): Promise<string> {
+export async function createExtraNumbersCheckoutRequest(context: DomainContext, input: { userId: string; businessId: string; agentId?: string | null | undefined; forRegistration?: boolean | undefined }): Promise<string> {
   return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
     return await createExtraNumbersCheckoutRequestInTransaction(tx, input);

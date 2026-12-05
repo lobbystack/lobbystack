@@ -114,6 +114,7 @@ The answer gap skips caller speech that ended while the agent was still talking,
 - `conversation.team_requested`: a website visitor asked for a person and the team was alerted.
 - `conversation.team_joined`: a team member replied or pressed Join while the visitor waited. `waitSeconds` is how long the visitor waited.
 - `conversation.team_request_expired`: nobody joined in time, so the agent took the chat back.
+- `conversation.agent_reply_finished`: the agent finished one written reply on the website chat, Instagram or a text message. `channel` is `web_chat`, `instagram` or `sms`. `finishReason` comes from the model's last step: `stop` for a full reply, `length` when the output cap cut it, `tool-calls` or `content-filter`. It reads `error` when the generation failed and `aborted` when the visitor left before the model finished. `visitorLeft` is true when the website visitor left mid-reply, so the reply saved is the part they saw. It carries `steps` (model calls), `outputTokens` and `reasoningTokens` when the provider reports them (both summed over the steps, reasoning included in output), and `durationMs`. It never carries the reply, the visitor's message or who they are. The dashboard's test chat doesn't send it.
 
 ### Appointment events
 
@@ -162,11 +163,19 @@ The answer gap skips caller speech that ended while the agent was still talking,
 
 `billing.number_country_mismatch` fires when the dashboard refuses a number search or claim because the browser's time zone is in another country than the account's first-sighted one, which numbers come from. It carries `operation` (`search` or `claim`), `firstCountry` and `requestCountry`, two-letter country codes, and is recorded after the refusal, so a reporting failure never changes it.
 
+`billing.number_registration_submitted` fires when a business's registration with a carrier, for a country whose regulator wants the business on the paperwork, reaches review. `billing.number_registration_decided` fires once when the worker reads the carrier's decision, with `outcome` (`approved`, `rejected`, or `failed` for a review past 60 days) and `hoursInReview`. `billing.number_registration_number_bought` fires when the worker finishes buying the number under the registration, with the carrier's `monthlyPriceCents`. All three carry `countryCode`, `kind` and `carrier`, and never a submitted value, file name or carrier ID.
+
+`billing.website_chat_refused` fires when the chat route turns a visitor's website chat message away on the business's limits, before anything saves the message. `reason` is `message_cap` when the conversation already has its plan's visitor messages, `ai_spend_cap` when the month's chat replies cost the plan's AI cap, or `chat_allowance` when the month's conversations are used up. It also carries `plan`, and never the message or the visitor. Rate limit refusals don't record it.
+
 - `billing.subscription_started`
 - `billing.subscription_canceled`
 - `billing.package_subscription_started`
 - `billing.extra_number_bought`
 - `billing.number_country_mismatch`
+- `billing.number_registration_submitted`
+- `billing.number_registration_decided`
+- `billing.number_registration_number_bought`
+- `billing.website_chat_refused`
 
 ### Operations events
 

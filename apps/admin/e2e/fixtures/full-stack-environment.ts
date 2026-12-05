@@ -2,7 +2,8 @@
 // its specs need to match. Every value is a throwaway: the carriers, Calendly,
 // Firecrawl and the embedding provider are fakes, and scripts/e2e-local.sh runs these specs after the others.
 
-export const THIRD_PARTY_PORT = 18092;
+// E2E_THIRD_PARTY_PORT moves the fakes off 18092 when another full-stack run holds it.
+export const THIRD_PARTY_PORT = Number(process.env.E2E_THIRD_PARTY_PORT ?? 18092);
 export const THIRD_PARTY_ORIGIN = `http://127.0.0.1:${THIRD_PARTY_PORT}`;
 export const TWILIO_AUTH_TOKEN = "full-stack-e2e-twilio-auth-token";
 export const TWILIO_TRUNK_SID = `TK${"e2e0".repeat(8)}`;
@@ -42,6 +43,9 @@ export function fullStackEnvironment(baseURL: string, carrierRedirect: string): 
     TWILIO_VERIFY_SERVICE_SID: `VA${"e2e0".repeat(8)}`,
     TWILIO_SMS_WEBHOOK_URL: `${baseURL}/api/webhooks/twilio/sms`,
     TWILIO_STATUS_CALLBACK_URL: `${baseURL}/api/webhooks/twilio/status`,
+    // A French business registers with the Twilio fake for its number (number-registration.e2e.ts).
+    NUMBER_REGISTRATION_COUNTRIES: "FR",
+    TWILIO_REGULATORY_EMAIL: "numbers@example.invalid",
     CALENDLY_CLIENT_ID: "full-stack-e2e-calendly-client",
     CALENDLY_CLIENT_SECRET: "full-stack-e2e-calendly-secret",
     CALENDLY_REDIRECT_URI: `${baseURL}/api/calendar/calendly/callback`,
