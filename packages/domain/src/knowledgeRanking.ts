@@ -333,9 +333,27 @@ export function knowledgeQueryTerms(query: string): string[] {
   return [...new Set(words.map(word => word.toLocaleLowerCase()))].filter(term => acronyms.has(term) || !stop.has(term)).slice(0, 16);
 }
 
+/**
+ * A term's stem for prefix matching: an English plural or "-ing" / "-ed" off a
+ * term of five or more letters, keeping four, so "trunking" finds "trunk" and
+ * "minutes" finds "minute". The simple text search configuration doesn't stem.
+ */
+function termStem(term: string): string {
+  if (term.length < 5 || !/^[a-z]+$/.test(term)) return term;
+  for (const suffix of ["ing", "ed", "es", "s"]) {
+    if (term.endsWith(suffix) && term.length - suffix.length >= 4) return term.slice(0, -suffix.length);
+  }
+  return term;
+}
+
 export function knowledgeLexicalQueries(terms: string[]): { any: string; all: string; each: string[] } {
-  // PostgreSQL retains dots in acronyms. Query both spellings without changing source text or indexes.
-  const each = terms.map(term => /^[a-z]{2,6}$/.test(term) ? `(${term} | ${term.split("").join(".")})` : term);
+  const each = terms.map(term => {
+    // A term that lost an ending matches every word its stem starts.
+    const stem = termStem(term);
+    const word = stem !== term ? `${stem}:*` : term;
+    // PostgreSQL retains dots in acronyms. Query both spellings without changing source text or indexes.
+    return /^[a-z]{2,6}$/.test(term) ? `(${word} | ${term.split("").join(".")})` : word;
+  });
   return { any: each.join(" | "), all: each.join(" & "), each };
 }
 
