@@ -32,6 +32,33 @@ function GoogleLogo() {
 /** White Label's own sign-in and sign-up: they link to each other and land back in the partner console. */
 export type PartnerAuth = { returnTo: string };
 
+// Better Auth's codes for a Google sign-in whose saved state is gone or doesn't match. Each start
+// replaces the one state cookie, so a second tab breaks the first; a reload, Back or ten minutes on
+// Google's screens find the state used or expired. Starting again fixes all of them.
+const expiredGoogleSignIn = new Set(["state_mismatch", "state_not_found", "state_invalid", "state_security_mismatch"]);
+
+// Codes Better Auth's Google callback sends without AuthCard's `google=error` mark: from its error URL
+// when a sign-in has no page to return to, and from sign-ins started before the mark existed. MCP
+// authorization errors (invalid_client, invalid_redirect) reach /login too, and aren't Google's.
+// MCP sends access_denied there only when a client's redirect URI it already accepted stops resolving.
+const googleCallbackCodes = new Set([
+  "access_denied", "invalid_callback_request", "no_code", "oauth_provider_not_found", "issuer_missing", "issuer_mismatch", "invalid_code",
+  "nonce_binding_missing", "unable_to_get_user_info", "no_callback_url", "email_not_found", "email_not_verified",
+]);
+
+/**
+ * The message for an `?error=` that reached the sign-in page, and whether it belongs to Google,
+ * shown by the Google button, or to the page, shown with the form.
+ */
+export function authPageError(params: URLSearchParams): { google: boolean; key: string } | null {
+  const code = params.get("error");
+  if (!code) return null;
+  if (code === "account_not_linked") return { google: true, key: "errors.googleAccountNotLinked" };
+  if (expiredGoogleSignIn.has(code)) return { google: true, key: "errors.googleExpired" };
+  if (params.get("google") === "error" || googleCallbackCodes.has(code)) return { google: true, key: "errors.googleFailed" };
+  return { google: false, key: "errors.signInFailed" };
+}
+
 /** JSON headers, with the browser's time zone, which the server reads to refuse a signup from a blocked country. */
 function authHeaders(): Record<string, string> {
   const zone = currentBrowserTimezone();
@@ -46,6 +73,7 @@ export function AuthCard({ mode, google = false, passkey = false, partner }: { m
   const [returnTo, setReturnTo] = useState<string | null>(null);
   const [signupSource, setSignupSource] = useState<"calculator" | null>(null);
   const [googleError, setGoogleError] = useState<string | null>(null);
+  const [pageError, setPageError] = useState<string | null>(null);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [passkeyLoading, setPasskeyLoading] = useState(false);
   const [passkeyError, setPasskeyError] = useState<string | null>(null);
@@ -53,9 +81,9 @@ export function AuthCard({ mode, google = false, passkey = false, partner }: { m
     const params = new URLSearchParams(window.location.search);
     setReturnTo(getSafeReturnTo(params.get("returnTo")) ?? partner?.returnTo ?? null);
     setSignupSource(params.get("source") === "calculator" ? "calculator" : null);
-    // Better Auth sends a failed Google sign-in back here with ?error=.
-    const googleFailure = params.get("error");
-    if (googleFailure) setGoogleError(googleFailure === "account_not_linked" ? "errors.googleAccountNotLinked" : "errors.googleFailed");
+    // Better Auth sends a failed Google sign-in, and an MCP authorization it refused, back here with ?error=.
+    const arrivedWith = authPageError(params);
+    if (arrivedWith) (arrivedWith.google ? setGoogleError : setPageError)(arrivedWith.key);
   }, [partner?.returnTo]);
   // A White Label visitor who resets their password comes back to the partner console, not the dashboard.
   const forgotPasswordPath = partner ? `${localizePublicPath("/forgot-password", authLocale)}?returnTo=${encodeURIComponent(getSafeReturnTo(returnTo) ?? partner.returnTo)}` : localizePublicPath("/forgot-password", authLocale);
@@ -139,6 +167,7 @@ export function AuthCard({ mode, google = false, passkey = false, partner }: { m
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    setPageError(null);
     setSubmitted(true);
     if (!isEmailValid || !password || isPasswordWeak) {
       (isEmailValid ? passwordInputRef : emailInputRef).current?.focus();
@@ -185,21 +214,23 @@ export function AuthCard({ mode, google = false, passkey = false, partner }: { m
 
   async function continueWithGoogle() {
     setGoogleError(null);
+    setPageError(null);
     setGoogleLoading(true);
     try {
       const params = new URLSearchParams(window.location.search);
       for (const stale of ["google", "provider", "error", "error_description"]) params.delete(stale);
       // Google returns to this page with every query param (returnTo, source, plan). The marker
-      // tells GuestAuthCard which event to record; Better Auth picks the signup one for new users.
-      const back = (marker?: "login" | "signup") => {
+      // tells GuestAuthCard which event to record, and Better Auth picks the signup one for new
+      // users. On an error it tells this page the error came from Google.
+      const back = (marker: "login" | "signup" | "error") => {
         const query = new URLSearchParams(params);
-        if (marker) query.set("google", marker);
+        query.set("google", marker);
         return `${window.location.pathname}?${query}`;
       };
       const response = await fetch("/api/auth/sign-in/social", {
         method: "POST",
         headers: authHeaders(),
-        body: JSON.stringify({ provider: "google", callbackURL: back("login"), newUserCallbackURL: back("signup"), errorCallbackURL: back(), additionalData: { preferredLocale: authLocale } }),
+        body: JSON.stringify({ provider: "google", callbackURL: back("login"), newUserCallbackURL: back("signup"), errorCallbackURL: back("error"), additionalData: { preferredLocale: authLocale } }),
       });
       const result = response.ok ? await response.json() as { url?: unknown } : null;
       if (!response.ok && (await response.json().catch(() => null) as { code?: string } | null)?.code === "SIGNUP_UNAVAILABLE") {
@@ -398,6 +429,7 @@ export function AuthCard({ mode, google = false, passkey = false, partner }: { m
   const emailError = !email.trim() ? (submitted ? "emailRequired" : null) : (submitted || hasBlurredEmail) && !isEmailValid ? "emailInvalid" : null;
   const passwordError = submitted && !password ? "passwordRequired" : null;
   const passwordInvalid = Boolean(passwordError) || (submitted && Boolean(password) && isPasswordWeak);
+  const formError = error ?? (pageError ? t(pageError) : null);
   const invalidInputClassName = "border-destructive text-destructive focus-visible:border-destructive focus-visible:ring-destructive/20";
   return (
     <ReplacementOnboardingShell {...(partner ? { eyebrow: t("partner.eyebrow") } : {})} legalAgreement={login ? "login" : "signup"} progress={login || partner ? null : { current: 1, total: ONBOARDING_DOT_COUNT }} title={login ? t("login.title") : t("signup.title")} width="sm">
@@ -420,7 +452,7 @@ export function AuthCard({ mode, google = false, passkey = false, partner }: { m
               {passwordError ? <FieldError className="flex items-center gap-2 font-medium" id="auth-password-error"><TriangleAlert className="size-4 shrink-0" aria-hidden="true" /><span>{t(`${login ? "login" : "signup"}.${passwordError}`)}</span></FieldError> : null}
               {!login && hasFocusedPassword ? <ul aria-live="polite" className="flex flex-col gap-1 pt-0.5 type-title" id="auth-password-criteria">{passwordCriteria.map((criterion) => <li className={cn("flex items-center gap-2", criterion.isMet ? "text-emerald-700 dark:text-emerald-400" : passwordInvalid ? "text-destructive" : "text-muted-foreground")} key={criterion.label}>{criterion.isMet ? <Check className="size-4 shrink-0" aria-hidden="true" /> : <X className="size-4 shrink-0" aria-hidden="true" />}<span>{criterion.label}</span></li>)}</ul> : null}
             </Field>
-            {error ? <div className="flex flex-col gap-2 -mt-1"><FieldError>{error}</FieldError></div> : null}
+            {formError ? <div className="flex flex-col gap-2 -mt-1"><FieldError>{formError}</FieldError></div> : null}
             <Button className="mt-2 w-full" loading={loading} loadingLabel={login ? t("login.submitting") : t("signup.submitting")} type="submit">{login ? t("login.submit") : t("signup.submit")}</Button>
           </FieldGroup>
         </form>

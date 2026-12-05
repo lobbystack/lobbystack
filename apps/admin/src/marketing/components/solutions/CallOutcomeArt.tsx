@@ -1,6 +1,6 @@
 import { Ban, CalendarCheck, MessageSquareText, PhoneForwarded, Repeat } from "lucide-react"
 
-import { Badge, Chip, Footprint, Initials, planes, Tile, type Tilt } from "@/marketing/components/system/art"
+import { Badge, Chip, Footprint, Illustration, Initials, planes, Tile, type Tilt } from "@/marketing/components/system/art"
 import type { CallOutcome } from "@/marketing/lib/solution-details"
 import { cn } from "@/marketing/lib/utils"
 
@@ -20,7 +20,7 @@ const icons = {
 export function CallOutcomeArt({ outcome, tilt = "right", className }: { outcome: CallOutcome; tilt?: Tilt; className?: string }) {
   const Icon = icons[outcome.kind]
   return (
-    <div aria-hidden="true" className={cn("absolute inset-0 overflow-hidden [perspective:1200px]", className)}>
+    <Illustration className={cn("absolute inset-0 overflow-hidden [perspective:1200px]", className)}>
       <div className="absolute top-1/2 left-1/2 w-[15rem] -translate-x-1/2 -translate-y-1/2" style={planes[tilt]}>
         <Footprint className="-inset-5" />
         <Tile className="relative" innerClassName="space-y-3 p-4">
@@ -64,6 +64,6 @@ export function CallOutcomeArt({ outcome, tilt = "right", className }: { outcome
           <Icon className="size-4" strokeWidth={1.75} />
         </Badge>
       </div>
-    </div>
+    </Illustration>
   )
 }

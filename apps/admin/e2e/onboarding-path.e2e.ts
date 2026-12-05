@@ -211,6 +211,9 @@ test.describe("an owner in Canada", () => {
       // No phone step: the number comes right after the language.
       await expect(page).toHaveURL("/onboarding/number");
       await expect(page.getByText(onboarding.number.planRequired)).toBeVisible();
+      // The page's title is about the plans it shows.
+      await expect(page.getByRole("heading", { name: onboarding.plan.title })).toBeVisible();
+      await expect(page.getByRole("heading", { name: onboarding.number.title })).toHaveCount(0);
       // Only the paid plans show. Numbers come from Canada, the browser's country, so there's no other country to pick and no way on without one.
       await expect(page.getByRole("button", { name: onboarding.plan.trial.start })).toHaveCount(0);
       await expect(page.getByRole("button", { name: onboarding.plan.subscribe })).toHaveCount(2);

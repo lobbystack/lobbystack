@@ -5,8 +5,8 @@ import { NextResponse } from "next/server";
 
 import { createConversationAgent } from "@lobbystack/agent-core/agent";
 import { createAgentModel, describeAgentUsage } from "@lobbystack/agent-core/model";
-import { admitWidgetChatMessage, announceLateWidgetReply, appendMessage, canStartWidgetChat, findCurrentWidgetConversationId, getBusinessSnapshotForAgent, getCachedBusinessSnapshot, getOrCreateWidgetConversation, loadWidgetChatHistory, loadWidgetChatLimits, queueOperatorAlert, recordAiGenerationEvent, recordWidgetChatRefusal, returnQuietTeamChat, WIDGET_CHAT_AI_OPERATION } from "@lobbystack/domain";
-import { normalizeRuntimeLocale, runtimeLocaleName, widgetChatRequestSchema, type BusinessContextSnapshot, type RuntimeLocale } from "@lobbystack/shared";
+import { admitWidgetChatMessage, announceLateWidgetReply, appendMessage, canStartWidgetChat, findCurrentWidgetConversationId, getBusinessSnapshotForAgent, getCachedBusinessSnapshot, getOrCreateWidgetConversation, loadWidgetChatHistory, loadWidgetChatLimits, queueOperatorAlert, recordAgentReplyFinished, recordAiGenerationEvent, recordWidgetChatRefusal, returnQuietTeamChat, WIDGET_CHAT_AI_OPERATION } from "@lobbystack/domain";
+import { normalizeRuntimeLocale, runtimeLocaleName, widgetChatRequestSchema, type AiUsage, type BusinessContextSnapshot, type RuntimeLocale } from "@lobbystack/shared";
 
 import { readJson } from "@/lib/api-helpers";
 import { createWorkerDomainContext } from "@/lib/domain-context";
@@ -29,8 +29,9 @@ function chatUnavailable(): NextResponse {
   return NextResponse.json({ error: "The chat isn't available right now.", code: "chat_unavailable" }, { status: 403, headers: { "cache-control": "no-store" } });
 }
 
-// The reply when a model step hits the agent's output cap before writing any
-// text: OpenAI counts reasoning toward the cap, so high reasoning can use it up.
+// The reply when a model step hits the agent's output cap before writing a
+// complete sentence: OpenAI counts reasoning toward the cap, so high reasoning
+// can use it up. The agent drops the unfinished sentence of a cut reply.
 const CUT_OFF_REPLY: Record<RuntimeLocale, string> = {
   en: "Sorry, my answer got cut off. Please ask again, or leave your name and number and someone from the team will get back to you.",
   fr: "Désolé, ma réponse a été coupée. Posez votre question à nouveau, ou laissez votre nom et votre numéro, et quelqu'un de l'équipe vous recontactera.",
@@ -136,6 +137,20 @@ export async function POST(request: Request) {
     // Set when the agent asks the team to join: the chat then waits for them.
     let teamRequested = false;
     const replyMetadata = () => teamRequested ? { automationState: "human_handoff", waitingForTeam: true } : { automationState: "ai_active" };
+    // How the reply ended, with counts only, so cut and abandoned replies show up.
+    const recordReplyFinished = (ending: { finishReason: string; visitorLeft: boolean; steps?: number; usage?: AiUsage }) => {
+      void recordAgentReplyFinished(context, {
+        businessId: session.businessId,
+        conversationId,
+        channel: "web_chat",
+        finishReason: ending.finishReason,
+        visitorLeft: ending.visitorLeft,
+        steps: ending.steps,
+        outputTokens: ending.usage?.outputTokens,
+        reasoningTokens: ending.usage?.reasoningTokens,
+        durationMs: performance.now() - generationStartedAt,
+      });
+    };
     const stream = createUIMessageStream({
       onError: () => SAFE_CHAT_ERROR,
       execute: async ({ writer }) => {
@@ -144,6 +159,7 @@ export async function POST(request: Request) {
         const text: string[] = [];
         let replySaved = false;
         let generationUsage: (() => PromiseLike<LanguageModelUsage>) | undefined;
+        let generationSteps: (() => PromiseLike<ReadonlyArray<unknown>>) | undefined;
         // A visitor who leaves mid-reply, for another page or by reloading,
         // stops the model and its tool calls. The words they saw are the reply,
         // and the widget on their next page hears about it in case it loaded
@@ -153,6 +169,10 @@ export async function POST(request: Request) {
           const messageId = reply.trim() ? await appendMessage(context, { businessId: session.businessId, conversationId, body: reply, direction: "outbound", channel: "web_chat", aiGenerated: true }) : undefined;
           if (messageId) await announceLateWidgetReply(context, { businessId: session.businessId, conversationId, messageId });
           const rawUsage = await generationUsage?.().then((usage) => usage, () => undefined);
+          const steps = await generationSteps?.().then((all) => all.length, () => undefined);
+          const usage = describeAgentUsage(rawUsage, performance.now() - generationStartedAt);
+          // The model was stopped, so it never said how the reply would have finished.
+          recordReplyFinished({ finishReason: "aborted", visitorLeft: true, ...(steps !== undefined ? { steps } : {}), usage });
           void recordAiGenerationEvent(context, {
             businessId: session.businessId,
             operation: WIDGET_CHAT_AI_OPERATION,
@@ -160,7 +180,7 @@ export async function POST(request: Request) {
             ...(messageId ? { messageId } : {}),
             traceId,
             isStreaming: true,
-            ...describeAgentUsage(rawUsage, performance.now() - generationStartedAt),
+            ...usage,
             isError: true,
             error: "request_aborted",
           }).catch((cause: unknown) => logGenerationFailure(cause));
@@ -197,6 +217,7 @@ export async function POST(request: Request) {
             abortSignal: request.signal,
           });
           generationUsage = () => generation.totalUsage;
+          generationSteps = () => generation.steps;
           for await (const part of generation.textStream) {
             text.push(part);
             writer.write({ type: "text-delta", id: assistantMessageId, delta: part });
@@ -206,7 +227,7 @@ export async function POST(request: Request) {
             return;
           }
           let reply = text.join("");
-          const [rawUsage, finishReason] = await Promise.all([generation.totalUsage, generation.finishReason]);
+          const [rawUsage, finishReason, steps] = await Promise.all([generation.totalUsage, generation.finishReason, generation.steps]);
           if (!reply.trim() && finishReason === "length") {
             reply = CUT_OFF_REPLY[locale];
             writer.write({ type: "text-delta", id: assistantMessageId, delta: reply });
@@ -226,6 +247,7 @@ export async function POST(request: Request) {
             isStreaming: true,
             ...usage,
           }).catch((cause: unknown) => logGenerationFailure(cause));
+          recordReplyFinished({ finishReason, visitorLeft: false, steps: steps.length, usage });
           writer.write({ type: "text-end", id: assistantMessageId });
           writer.write({ type: "message-metadata", messageMetadata: replyMetadata() });
           writer.write({ type: "finish", finishReason });
@@ -250,6 +272,7 @@ export async function POST(request: Request) {
             isError: true,
             error: "generation_failed",
           }).catch((recordingError: unknown) => logGenerationFailure(recordingError));
+          recordReplyFinished({ finishReason: "error", visitorLeft: false });
           writer.write({ type: "error", errorText: SAFE_CHAT_ERROR });
           writer.write({ type: "message-metadata", messageMetadata: replyMetadata() });
           writer.write({ type: "finish", finishReason: "error" });
