@@ -101,6 +101,18 @@ OpenAI delivers the webhook again when the admin doesn't answer it, for example 
 
 The caller hears ringing until step 4. The admin logs `live.incoming` with the milliseconds from the webhook's arrival to each step (`lookupMs`, `recordMs`, `acceptMs`, `attachMs`) and `eventAgeMs`, a rough delivery delay with one-second precision. `routedBy` names the header whose number picked the business.
 
+OpenAI's [SIP guide](https://developers.openai.com/api/docs/guides/voice-sip) treats `sip_headers` as untrusted caller metadata, not authorization, and anyone who reaches the project's SIP address can set them. To learn what Twilio and Telnyx really send before routing trusts one header over another, the admin records `voice.sip_routing_resolved` for each call it routes to a business. The event holds no header value, number or ID. It records:
+
+- `carrier`: `twilio` or `telnyx` from their `X-Twilio-` or `X-Telnyx-` header names, otherwise `unknown`
+- `routedBy`: the header that picked the business, in lowercase
+- `headers`: which names from a fixed list the call carried, and `otherHeaderCount` for the rest
+- `diversionNumbers`, `toNumbers`, `pCalledPartyIdNumbers`, `historyInfoNumbers` and `lobbystackCalledNumbers`: how many numbers each routing header held
+- `twilioCallSid` and `telnyxConnection`: whether `X-Twilio-CallSid` and `X-Telnyx-Connection-id` were present
+- `telnyxConnectionMatches`: whether that connection is the routed number's own, or null without the header
+- `routedOutsideTo`: whether a header other than `To` picked the number
+
+`product_events` rows need a business, so a call that reaches none logs the same fields as `live.sip_routing`, with `noNumber` true when no header held a number. When the Telnyx connection names another number than the one routed, the admin also logs a warning without values.
+
 A caller who withholds their number gets a new contact with no number, the same as a browser caller. The agent can't block that contact. The worker also skips the call's Twilio price lookup. The trunk carries every business's calls, so a match on start time alone could pick another business's call.
 
 ### Calls the agent can't take

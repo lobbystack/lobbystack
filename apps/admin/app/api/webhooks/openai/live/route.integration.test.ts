@@ -131,6 +131,17 @@ describe.skipIf(!admin)("a call to a paused partner's business", () => {
     // A call nobody forwarded names only our number, so nothing is learned.
     expect(await forwarding()).toEqual({ from: null, detected: false });
   });
+
+  it("records which SIP header routed each call, without the numbers", async () => {
+    const events = await admin!.db.select({ properties: productEvents.properties }).from(productEvents).where(and(eq(productEvents.businessId, businessId), eq(productEvents.name, "voice.sip_routing_resolved")));
+    // The refused call and the answered one.
+    expect(events).toHaveLength(2);
+    for (const { properties } of events) {
+      expect(properties).toMatchObject({ businessId, routedBy: "diversion", carrier: "unknown", headers: ["diversion", "from"], diversionNumbers: 1, routedOutsideTo: true, noNumber: false });
+      expect(JSON.stringify(properties)).not.toContain(line.slice(2));
+      expect(JSON.stringify(properties)).not.toContain("4165550134");
+    }
+  });
 });
 
 /** What the business's number learned about forwarding, and the events that reported it. */
