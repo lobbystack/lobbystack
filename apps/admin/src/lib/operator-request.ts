@@ -153,7 +153,9 @@ async function forBusiness(user: SignedInRequest): Promise<OperatorRequest> {
 export async function reportRefusal(request: Request, user: { userId: string; businessId?: string | undefined; domain: DomainContext } | undefined, error: unknown): Promise<void> {
   const reason = refusalReason(error);
   if (!reason) return;
-  const code = publicRefusalCode(reason)!;
+  // The code the response showed: a neutral refusal's, or a route's own, such as number_registration_unavailable.
+  const shown = (error as { code?: unknown }).code;
+  const code = typeof shown === "string" ? shown : publicRefusalCode(reason)!;
   const path = new URL(request.url).pathname;
   console.info(JSON.stringify({ event: "onboarding.request_refused", path, code, reason, ...(user?.businessId ? { businessId: user.businessId } : {}) }));
   if (!user?.businessId) return;

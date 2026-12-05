@@ -44,6 +44,7 @@ vi.mock("@/lib/telephony", () => ({
   }),
 }));
 
+import { neutralRefusal } from "@lobbystack/domain";
 import { maxSubmissionBytes } from "@/lib/number-registrations";
 import { POST } from "./route";
 
@@ -114,5 +115,30 @@ describe("submitting a registration", () => {
     const response = await POST(new Request(url, { method: "POST", body: "not a form", headers: { "content-type": "multipart/form-data; boundary=x" } }));
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: "Invalid registration.", code: "invalid_request" });
+  });
+});
+
+describe("a refused registration", () => {
+  it("reports a refused trial's reason to onboarding.request_refused and answers without it", async () => {
+    fixture.begin.mockRejectedValue(neutralRefusal("trial_device_limited"));
+    const response = await POST(new Request(url, { method: "POST", body: form() }));
+    expect(await response.json()).toEqual({ error: "To get a number, choose a plan.", code: "number_trial_unavailable" });
+    expect(fixture.record).toHaveBeenCalledWith({ db: "app" }, expect.objectContaining({ name: "onboarding.request_refused", businessId: "business", properties: { path: "/api/phone-numbers/registrations", code: "number_trial_unavailable", reason: "trial_device_limited" } }));
+  });
+
+  it("reports the country refusal's reason with the code the response showed", async () => {
+    fixture.assertCountry.mockRejectedValue(Object.assign(new Error("Phone numbers aren't available for this workspace in this country."), { status: 409, code: "number_registration_unavailable", reason: "number_country_mismatch" }));
+    const response = await POST(new Request(url, { method: "POST", body: form() }));
+    expect(response.status).toBe(409);
+    const body = await response.json();
+    expect(body).toEqual({ error: "Phone numbers aren't available for this workspace in this country.", code: "number_registration_unavailable" });
+    expect(JSON.stringify(body)).not.toContain("mismatch");
+    expect(fixture.record).toHaveBeenCalledWith({ db: "app" }, expect.objectContaining({ name: "onboarding.request_refused", properties: { path: "/api/phone-numbers/registrations", code: "number_registration_unavailable", reason: "number_country_mismatch" } }));
+  });
+
+  it("records nothing for an error that isn't a refusal", async () => {
+    fixture.begin.mockRejectedValue(Object.assign(new Error("Exists."), { status: 409, code: "number_registration_exists" }));
+    expect((await POST(new Request(url, { method: "POST", body: form() }))).status).toBe(409);
+    expect(fixture.record).not.toHaveBeenCalled();
   });
 });
