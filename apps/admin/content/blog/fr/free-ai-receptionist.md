@@ -116,7 +116,7 @@ Une fois les 30 minutes utilisées, les appels de test s'arrêtent jusqu'au mois
 
 | Forfait LobbyStack | Prix par mois | Inclus | Ensuite |
 | --- | --- | --- | --- |
-| Gratuit | 0 $ | 30 minutes vocales, numéro américain ou canadien gratuit pendant 14 jours | Les appels s'arrêtent jusqu'au mois suivant |
+| Gratuit | 0 $ | 30 minutes vocales par mois, numéro américain ou canadien gratuit pendant 14 jours | Les appels sont renvoyés vers votre numéro de transfert jusqu'au mois suivant |
 | Starter | 30 $, ou 24 $ en facturation annuelle | 150 minutes, un numéro professionnel | 0,20 $ la minute |
 | Pro | 100 $, ou 80 $ en facturation annuelle | 500 minutes, un numéro professionnel | 0,18 $ la minute |
 

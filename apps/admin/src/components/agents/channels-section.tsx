@@ -25,7 +25,7 @@ import { requestJson } from "@/lib/request-json";
 
 type NumbersResponse = { phoneNumbers: PhoneNumberViewModel[]; extraNumbers?: { available: boolean } };
 type WidgetKey = { id: string; agentId: string | null; label: string | null; status: "active" | "disabled" | "revoked" };
-type KeysResponse = { keys: WidgetKey[]; issuanceEnabled?: boolean };
+type KeysResponse = { keys: WidgetKey[] };
 
 /** Numbers past these states no longer answer. */
 const GONE_NUMBERS = new Set(["released", "reclaimed"]);
@@ -92,7 +92,7 @@ export function ChannelsSkeleton({ titles }: { titles: string[] }) {
  * move, so releasing one stays on its own page. Widgets and Instagram can
  * also be disconnected here.
  */
-export function ChannelsSection({ agentId, widgetsEnabled }: { agentId: string; widgetsEnabled: boolean }) {
+export function ChannelsSection({ agentId }: { agentId: string }) {
   const { i18n, t } = useTranslation(["nav", "settings", "widget", "common"]);
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
@@ -143,7 +143,7 @@ export function ChannelsSection({ agentId, widgetsEnabled }: { agentId: string; 
 
   const loading = !agent || numbers.isPending || widgets.isPending || instagram.isPending;
   const titles = [t("nav:agentPages.phone"), t("nav:agentPages.widget"), t("common:channels.instagram")];
-  if (loading) return <ChannelsSkeleton titles={widgetsEnabled ? titles : [titles[0]!, titles[2]!]} />;
+  if (loading) return <ChannelsSkeleton titles={titles} />;
 
   const ownerOf = (channelAgentId: string | null | undefined) => answersAs(channelAgentId, primary?.id);
   const pick = (channel: Channel, to: AgentListItem) => setMoving({ channel, to });
@@ -156,7 +156,6 @@ export function ChannelsSection({ agentId, widgetsEnabled }: { agentId: string; 
   const numberName = (number: PhoneNumberViewModel) => formatPhoneNumberDisplay(number.e164, i18n.language);
 
   const keys = (widgets.data?.keys ?? []).filter((key) => key.status !== "revoked" && ownerOf(key.agentId) === agentId);
-  const canAddWidget = widgetsEnabled && widgets.data?.issuanceEnabled !== false;
   const keyName = (key: WidgetKey) => key.label || t("settings:widget.keys.untitled");
 
   const account = instagram.data?.configured ? instagram.data.account : null;
@@ -202,31 +201,29 @@ export function ChannelsSection({ agentId, widgetsEnabled }: { agentId: string; 
         </ItemGroup>
       </SectionBlock>
 
-      {widgetsEnabled ? (
-        <SectionBlock title={t("nav:agentPages.widget")}>
-          <ItemGroup className="gap-2">
-            {keys.map((key) => {
-              const channel: Channel = { kind: "widget_key", id: key.id, name: keyName(key) };
-              return (
-                <ChannelRow
-                  actions={<>{moveMenu(channel)}{canManage ? <Button onClick={() => setDisconnecting(channel)} size="sm" type="button" variant="ghost">{t("nav:channels.disconnect")}</Button> : null}{manage(agentHref(agentId, "channels/widget"))}</>}
-                  description={key.status === "disabled" ? t("nav:channels.paused") : undefined}
-                  icon={Globe}
-                  key={key.id}
-                  title={channel.name}
-                />
-              );
-            })}
-            {!keys.length ? (
+      <SectionBlock title={t("nav:agentPages.widget")}>
+        <ItemGroup className="gap-2">
+          {keys.map((key) => {
+            const channel: Channel = { kind: "widget_key", id: key.id, name: keyName(key) };
+            return (
               <ChannelRow
-                actions={canManage && canAddWidget ? <Button nativeButton={false} render={<Link href={`${agentHref(agentId, "channels/widget")}?add=1`} />} size="sm" variant="outline">{t("nav:channels.addToWebsite")}</Button> : null}
+                actions={<>{moveMenu(channel)}{canManage ? <Button onClick={() => setDisconnecting(channel)} size="sm" type="button" variant="ghost">{t("nav:channels.disconnect")}</Button> : null}{manage(agentHref(agentId, "channels/widget"))}</>}
+                description={key.status === "disabled" ? t("nav:channels.paused") : undefined}
                 icon={Globe}
-                title={<span className="text-muted-foreground">{t("nav:channels.noWidget")}</span>}
+                key={key.id}
+                title={channel.name}
               />
-            ) : null}
-          </ItemGroup>
-        </SectionBlock>
-      ) : null}
+            );
+          })}
+          {!keys.length ? (
+            <ChannelRow
+              actions={canManage ? <Button nativeButton={false} render={<Link href={`${agentHref(agentId, "channels/widget")}?add=1`} />} size="sm" variant="outline">{t("nav:channels.addToWebsite")}</Button> : null}
+              icon={Globe}
+              title={<span className="text-muted-foreground">{t("nav:channels.noWidget")}</span>}
+            />
+          ) : null}
+        </ItemGroup>
+      </SectionBlock>
 
       {instagram.data?.configured ? (
         <SectionBlock title={t("common:channels.instagram")}>

@@ -13,13 +13,14 @@ function query(): unknown {
   const chain: unknown = new Proxy(function () {}, {
     get(_target, property) {
       if (property === "then") return (resolve: (rows: unknown[]) => unknown) => resolve([{ id: "row", revision: 0, status: "processing" }]);
+      if (property === "set") return (set: Record<string, unknown>) => { stored.updates.push(set); return chain; };
       return () => chain;
     },
   });
   return chain;
 }
 
-const stored = vi.hoisted(() => ({ pages: new Map<string, unknown>() }));
+const stored = vi.hoisted(() => ({ pages: new Map<string, unknown>(), updates: [] as Array<Record<string, unknown>> }));
 
 vi.mock("@lobbystack/db", async (importOriginal) => ({
   ...await importOriginal<typeof import("@lobbystack/db")>(),
@@ -47,7 +48,7 @@ vi.mock("@lobbystack/domain", async (importOriginal) => ({
 
 import { handleJob } from "./handlers";
 
-afterEach(() => { vi.clearAllMocks(); stored.pages.clear(); });
+afterEach(() => { vi.clearAllMocks(); stored.pages.clear(); stored.updates.length = 0; });
 
 const html = (text: string) => `<html><body><main><p>${text}</p></main></body></html>`;
 const fingerprint = (text: string) => pageTextFingerprint(html(text)).fingerprint;
@@ -80,6 +81,16 @@ const team = "https://example.com/team";
 const blog = "https://example.com/blog";
 
 describe("weekly website refresh", () => {
+  it("writes the scrape's progress while the provider reads the changed pages", async () => {
+    const { job, crawler, dependencies } = refresh([{ url: home }, { url: blog }], { [home]: { text: "Home" }, [blog]: { text: "A new post." } });
+    crawler.scrapePages.mockImplementationOnce((async ({ urls, onProgress }: { urls: string[]; onProgress: (progress: { fetched: number; total: number }) => void }) => {
+      onProgress({ fetched: 1, total: urls.length });
+      await vi.waitFor(() => expect(stored.updates).toContainEqual(expect.objectContaining({ status: "crawling", importedCount: 1, expectedCount: 2 })));
+      return urls.map((url) => ({ url, title: url, markdown: `New text of ${url}` }));
+    }) as never);
+    await expect(handleJob(job, dependencies)).resolves.toMatchObject({ status: "completed" });
+  });
+
   it("sends only new and changed pages to the crawling provider, and tells the bell what changed", async () => {
     for (const url of [home, pricing, hours, team]) stored.pages.set(url, row(url, url === hours ? { etag: "\"h1\"" } : {}));
     const { job, crawler, dependencies } = refresh(
@@ -88,7 +99,7 @@ describe("weekly website refresh", () => {
     );
     await expect(handleJob(job, dependencies)).resolves.toMatchObject({ status: "completed" });
     // The pricing page's lastmod is older than its last read, hours answered 304, home's text is the same.
-    expect(crawler.scrapePages).toHaveBeenCalledWith({ site: home, urls: [team, blog] });
+    expect(crawler.scrapePages).toHaveBeenCalledWith({ site: home, urls: [team, blog], onProgress: expect.any(Function) });
     expect(crawler.crawl).not.toHaveBeenCalled();
     expect(counts()).toMatchObject({ checked: 5, scraped: 2, deferred: 0, skipped: { lastmod: 1, not_modified: 1, fingerprint: 1 } });
     expect(postWebsiteRefreshedInTransaction).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ updated: 1, added: 1, removed: 0 }));
@@ -104,7 +115,7 @@ describe("weekly website refresh", () => {
     const { job, crawler, pageFetcher, dependencies } = refresh([{ url: home }, { url: "https://www.example.com/team/" }, { url: blog }], { [home]: { text: `text of ${home}` }, [blog]: { text: "A new post." } });
     await expect(handleJob(job, dependencies)).resolves.toMatchObject({ status: "completed" });
     expect(crawler.listPages).toHaveBeenCalledWith(expect.objectContaining({ exclude: ["https://example.com/team"] }));
-    expect(crawler.scrapePages).toHaveBeenCalledWith({ site: home, urls: [blog] });
+    expect(crawler.scrapePages).toHaveBeenCalledWith({ site: home, urls: [blog], onProgress: expect.any(Function) });
     expect(pageFetcher.mock.calls.map(([url]) => url)).not.toContain("https://www.example.com/team/");
   });
 
@@ -130,7 +141,7 @@ describe("weekly website refresh", () => {
     vi.mocked(reserveWebsiteRefreshPages).mockResolvedValueOnce(1);
     const { job, crawler, dependencies } = refresh([{ url: home }, { url: pricing }], { [home]: { text: "Home changed." }, [pricing]: { text: "Prices changed." } });
     await handleJob(job, dependencies);
-    expect(crawler.scrapePages).toHaveBeenCalledWith({ site: home, urls: [home] });
+    expect(crawler.scrapePages).toHaveBeenCalledWith({ site: home, urls: [home], onProgress: expect.any(Function) });
     expect(counts()).toMatchObject({ scraped: 1, deferred: 1 });
     // The page left for later keeps its old fingerprint, so the next refresh sees the change again.
     expect(vi.mocked(saveWebsitePageSignals).mock.calls[0]![1].pages.map((page) => page.url)).toEqual([home]);

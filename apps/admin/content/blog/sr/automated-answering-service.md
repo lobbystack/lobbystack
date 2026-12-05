@@ -76,7 +76,7 @@ Na primeru LobbyStack-a:
 - Odgovara na osnovu baze znanja: stranica sajta, PDF, Word (.docx), tekstualnih i Markdown fajlova i čestih pitanja koja sami napišete.
 - Zavisno od režima zakazivanja koji izaberete, upisuje termin u Google Calendar, Cal.com ili Calendly, prima zahtev koji Vaš tim potvrđuje ili uzima poruku. Za zakazivanje mu treba Vaše radno vreme.
 - Šalje SMS potvrdu termina i podsetnik 24 sata pre termina na američke i kanadske brojeve, ako pozivalac pristane.
-- Vi određujete kada preusmerava poziv (nikad, uvek, na zahtev, kod hitnih poziva ili samo tokom radnog vremena), a preusmerenja idu na jedan broj. Ako preusmeravanje ne uspe, recepcioner nudi da primi poruku, a Vaš tim može da dobije obaveštenje.
+- Vi određujete kada preusmerava poziv (nikad, uvek, na zahtev, kod hitnih poziva ili samo tokom radnog vremena), a preusmerenja idu na Vaš broj za preusmeravanje ili na zaposlenog koga pozivalac traži po imenu. Ako preusmeravanje ne uspe, recepcioner nudi da primi poruku, a Vaš tim može da dobije obaveštenje.
 - Vaš tim dobija imejl obaveštenje za svaku poruku i može da uključi SMS obaveštenja na američki ili kanadski mobilni broj.
 - Uz svaki poziv dobijate snimak, transkript i rezime od jednog reda.
 
@@ -86,7 +86,7 @@ Upoznajte ograničenja proizvoda pre nego što prosledite liniju. Kod LobbyStack
 
 - Od kalendara podržava samo Google Calendar, Cal.com i Calendly.
 - AI ne odgovara na SMS poruke. Vaš tim odgovara ručno iz kontrolne table.
-- Preusmerenja idu na jedan broj po firmi. To su slepa preusmerenja, pa recepcioner ne najavljuje pozivaoca Vašem osoblju pre nego što ga prebaci.
+- Preusmerenja idu na Vaš broj za preusmeravanje, ili na telefon zaposlenog kada ga pozivalac traži po imenu. To su slepa preusmerenja, pa recepcioner ne najavljuje pozivaoca Vašem osoblju pre nego što ga prebaci.
 - Ne upućuje odlazne pozive, kao što su povratni pozivi ili pozivi sa podsetnikom.
 - Poziv traje najviše 30 minuta, a posle 75 sekundi tišine recepcioner se pozdravlja i prekida vezu.
 - Nema sinhronizaciju sa softverom za ordinacije, terenski servis ili CRM. Druge alate možete da povežete preko webhookova i REST API-ja.

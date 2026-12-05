@@ -52,6 +52,8 @@ export function notificationCopy(item: Pick<BusinessNotificationItem, "kind" | "
     case "minutes_80":
     case "minutes_100":
       return { title: k("title"), line: k("line", { used: number(p.used), included: number(p.included) }) };
+    case "conversations_used":
+      return { title: k("title"), line: k("line", { included: number(p.included) }) };
     case "number_purchase_failed":
       return { title: text(p.number) ? k("title", { number: p.number }) : k("titleNoNumber"), line: k(p.unavailable ? "lineUnavailable" : "line") };
     case "number_release_soon":
@@ -84,6 +86,9 @@ export function notificationCopy(item: Pick<BusinessNotificationItem, "kind" | "
       return { title: k("title"), line: appointmentLine() };
     case "appointment_changed":
       return { title: k(p.change === "cancelled" ? "titleCancelled" : "titleMoved"), line: appointmentLine() };
+    case "number_registration_approved":
+    case "number_registration_rejected":
+      return { title: k("title"), line: k("line") };
     case "forwarding_detected":
       return { title: k("title"), line: k("line", { from: text(p.from) ?? "" }) };
     case "calls_at_limit":

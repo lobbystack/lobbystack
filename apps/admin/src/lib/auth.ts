@@ -584,9 +584,11 @@ function createAuth(adapterDatabase?: Parameters<typeof drizzleAdapter>[0]) {
         }
         // A new password ends every other session, whatever the client asked for.
         if (ctx.path === "/change-password") return { context: { body: { ...ctx.body, revokeOtherSessions: true } } };
-        // No new account on the cloud from a browser whose time zone is in a blocked country.
+        // No new account on the cloud from a browser whose time zone is in a
+        // blocked country. The refusal never says why; only the log does.
         if (refusesSignupCountry(ctx.path, ctx.headers)) {
-          throw new APIError("FORBIDDEN", { code: "COUNTRY_UNAVAILABLE", message: "LobbyStack isn't available in your country yet." });
+          console.info(JSON.stringify({ event: "auth.signup_refused", path: ctx.path, reason: "signup_country_blocked" }));
+          throw new APIError("FORBIDDEN", { code: "SIGNUP_UNAVAILABLE", message: "We couldn't create your account." });
         }
         if (ctx.path !== "/sign-up/email") {
           return;

@@ -30,12 +30,7 @@
     },
     "create": {
       "title": "Agregar un widget",
-      "description": "Cada widget tiene su propio aspecto y su propia lista de sitios web.",
       "action": "Crear widget"
-    },
-    "restricted": {
-      "title": "Todavía no puede agregar widgets",
-      "description": "El chat del sitio web está en acceso limitado. Sus widgets actuales siguen funcionando y puede editarlos o pausarlos."
     },
     "fields": {
       "label": "Nombre",
@@ -419,23 +414,18 @@
       "description": "Los números de teléfono todavía no están disponibles para este espacio de trabajo."
     },
     "trialPhone": {
-      "title": "Verifique su número de móvil",
-      "description": "Durante la prueba de 14 días, el agente solo transfiere llamadas a este móvil.",
+      "title": "Comprobemos que es usted",
       "fields": {
         "mobileNumber": "Número de móvil",
         "country": "País"
       },
-      "hint": "Use un móvil que reciba SMS. Los números de internet no funcionan.",
       "sendCode": "Enviarme un código",
       "sending": "Enviando…",
       "errors": {
-        "voip": "Use su número de móvil. Los números de internet no se pueden verificar.",
-        "notMobile": "Use un número de móvil que reciba SMS.",
-        "countryMismatch": "Este número no es del país que eligió.",
         "invalidNumber": "Escriba un número de móvil válido.",
+        "notAccepted": "No podemos verificar este número. Pruebe con otro.",
         "rateLimited": "Demasiados códigos. Espere un momento y vuelva a intentarlo.",
-        "sendFailed": "No pudimos enviar el código. Inténtelo de nuevo.",
-        "trialUsed": "Este número de móvil ya tuvo una prueba gratuita."
+        "sendFailed": "No pudimos enviar el código. Inténtelo de nuevo."
       },
       "code": {
         "sentTo": "Escriba el código de 6 dígitos que enviamos al {{phone}}.",
@@ -492,10 +482,75 @@
       "priceChanged": "El precio cambió. Busque de nuevo para verlo.",
       "unavailable": "Este espacio de trabajo no puede comprar más números."
     },
-    "countryRestricted": "Los números de teléfono no están disponibles en su país.",
-    "countryUnknown": "Configure su dispositivo con su zona horaria local para obtener un número de teléfono.",
-    "countryChanged": "Configure su dispositivo con la zona horaria en la que empezó a usar {{appName}} para obtener un número de teléfono.",
-    "countryMismatch": "Un número de prueba gratuito tiene que ser del país donde se encuentra. Para obtener un número, elija un plan."
+    "countryUnavailable": "Los números de teléfono no están disponibles.",
+    "planRequired": "Para obtener un número, elija un plan.",
+    "registration": {
+      "businessName": "Razón social",
+      "address": {
+        "title": "Dirección de la empresa",
+        "street": "Dirección",
+        "postalCode": "Código postal",
+        "city": "Ciudad"
+      },
+      "documentType": "Tipo de documento",
+      "file": "Archivo",
+      "price": "{{price}} al mes",
+      "submit": "Enviar documentos",
+      "submitting": "Enviando…",
+      "check": "Revise este campo",
+      "submitFailed": "No se pudieron enviar sus documentos. Inténtelo de nuevo.",
+      "loadFailed": "No se pudo cargar el formulario. Recargue la página.",
+      "unavailable": "Los números de teléfono no están disponibles para este espacio en este país.",
+      "statusTitle": "Número en {{country}}",
+      "status": {
+        "in_review": "En revisión",
+        "approved": "Aprobado",
+        "rejected": "No aprobado",
+        "failed": "No aprobado"
+      },
+      "resubmit": "Enviar de nuevo",
+      "continue": "Continuar",
+      "fields": {
+        "business_registration_number": "Número de registro",
+        "business_website": "Sitio web",
+        "first_name": "Nombre del representante",
+        "last_name": "Apellidos del representante",
+        "email": "Correo del representante",
+        "comments": "Comentarios",
+        "birth_date": "Fecha de nacimiento del representante",
+        "birth_place": "Lugar de nacimiento del representante",
+        "nationality": "Nacionalidad del representante",
+        "vat": "Número de IVA",
+        "tax_id_number": "Número de identificación fiscal",
+        "document_number": "Número del documento de identidad",
+        "issuing_authority": "Expedido por",
+        "issue_date": "Fecha de expedición"
+      },
+      "documents": {
+        "business_name_info": "Comprobante de la razón social",
+        "business_registration_number_info": "Comprobante de registro",
+        "business_address_proof_info": "Comprobante de domicilio",
+        "business_address_info": "Comprobante de domicilio",
+        "spanish_fiscal_identification_number_info": "Comprobante del NIF",
+        "name_of_auth_rep_info": "Documento de identidad del representante",
+        "auth_of_auth_rep_info": "Comprobante de representación"
+      },
+      "types": {
+        "commercial_registrar_excerpt": "Nota simple del registro mercantil",
+        "utility_bill": "Factura de luz, agua o internet",
+        "tax_document": "Documento fiscal",
+        "rental_receipt": "Recibo de alquiler",
+        "title_deed": "Escritura de propiedad",
+        "trade_license": "Licencia de actividad",
+        "business_registration": "Certificado de registro de la empresa",
+        "government_correspondence": "Carta de una entidad pública",
+        "government_issued_document": "Documento de identidad",
+        "passport": "Pasaporte",
+        "power_of_attorney": "Poder notarial",
+        "articles_of_incorporation": "Escritura de constitución"
+      },
+      "addOnRequired": "Los números de este país se facturan con el complemento Números adicionales."
+    }
   },
   "appearance": {
     "title": "Preferencias",

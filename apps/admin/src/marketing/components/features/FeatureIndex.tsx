@@ -51,7 +51,7 @@ export function FeatureIndex({ locale = "en" }: { locale?: Locale }) {
           {featureGroups.map((group) => (
             <div key={group.id}>
               <p className="eyebrow">{copy.groups[group.id]}</p>
-              <div className="mt-4 grid gap-px overflow-hidden rounded-2xl border border-border/70 bg-border/70 md:grid-cols-3">
+              <div className={`mt-4 grid gap-px overflow-hidden rounded-2xl border border-border/70 bg-border/70 ${group.features.length === 4 ? "md:grid-cols-2 lg:grid-cols-4" : "md:grid-cols-3"}`}>
                 {group.features.map((id) => (
                   <FeatureCard key={id} locale={locale} id={id} />
                 ))}

@@ -19,6 +19,6 @@ export function AgentSettingsPage({ agentId }: { agentId: string }) {
 }
 
 /** Where customers reach the agent: its numbers, widgets and Instagram account. */
-export function AgentChannelsPage({ agentId, widgetsEnabled }: { agentId: string; widgetsEnabled: boolean }) {
-  return <ChannelsSection agentId={agentId} widgetsEnabled={widgetsEnabled} />;
+export function AgentChannelsPage({ agentId }: { agentId: string }) {
+  return <ChannelsSection agentId={agentId} />;
 }

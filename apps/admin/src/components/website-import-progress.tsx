@@ -10,6 +10,8 @@ export type WebsiteImportSummary = {
   websiteUrl: string;
   importedCount: number;
   indexedCount: number;
+  /** The pages the read expects to fetch: the crawling provider's count, else the read's page limit. */
+  expectedCount?: number | null | undefined;
   /** The server's read: the crawl should be running but stopped moving. */
   stalled?: boolean;
 };
@@ -58,11 +60,21 @@ export function currentWebsiteImport<T extends { createdAt?: string; websiteImpo
   return newest.websiteImport ?? null;
 }
 
-/** How far the bar fills: a step per stage, and through indexing by the share of pages indexed. */
+/** No page in yet: the line names the site without a count. */
+export function isWebsiteImportStarting(job: WebsiteImportSummary): boolean {
+  return (job.status === "queued" || job.status === "crawling") && job.importedCount === 0;
+}
+
+/**
+ * How far the bar fills: through reading by the share of the expected pages
+ * fetched, then through indexing by the share of those pages indexed.
+ */
 export function websiteImportPercent(job: WebsiteImportSummary): number {
   if (!isWebsiteImportRunning(job)) return 100;
   if (job.status === "indexing") return Math.min(95, 60 + Math.round((job.indexedCount / Math.max(job.importedCount, 1)) * 35));
-  return job.status === "crawling" ? 35 : 10;
+  if (job.status !== "crawling") return 10;
+  if (!job.expectedCount) return job.importedCount > 0 ? 35 : 10;
+  return 10 + Math.round(Math.min(1, job.importedCount / job.expectedCount) * 50);
 }
 
 /**
@@ -84,7 +96,7 @@ export function WebsiteImportProgress({ job, inline = false }: { job: WebsiteImp
     return (
       <div className="flex max-w-lg flex-col gap-3">
         <p aria-live="polite" className="type-body-lg text-muted-foreground">
-          {stalled ? t("websiteImport.stalledTitle", { host }) : failed ? t("websiteImport.failedTitle", { host }) : done ? t("websiteImport.doneTitle", { host }) : t("websiteImport.inlineRunning", { host, count: job.importedCount })}
+          {stalled ? t("websiteImport.stalledTitle", { host }) : failed ? t("websiteImport.failedTitle", { host }) : done ? t("websiteImport.doneTitle", { host }) : isWebsiteImportStarting(job) ? t("websiteImport.inlineStarting", { host }) : t("websiteImport.inlineRunning", { host, count: job.importedCount })}
         </p>
         {failed || done || stalled ? null : (
           <div aria-hidden="true" className="h-1 w-full overflow-hidden rounded-full bg-muted">
@@ -111,13 +123,15 @@ export function WebsiteImportProgress({ job, inline = false }: { job: WebsiteImp
                 ? t("websiteImport.doneTitle", { host })
                 : t("websiteImport.runningTitle", { host })}
           </p>
-          <p className="type-caption text-muted-foreground">
-            {failed || stalled
-              ? t("websiteImport.failedHint")
-              : done
-                ? t("websiteImport.doneHint", { count: job.indexedCount || job.importedCount })
-                : t("websiteImport.runningHint", { imported: job.importedCount, indexed: job.indexedCount })}
-          </p>
+          {!failed && !stalled && !done && isWebsiteImportStarting(job) ? null : (
+            <p className="type-caption text-muted-foreground">
+              {failed || stalled
+                ? t("websiteImport.failedHint")
+                : done
+                  ? t("websiteImport.doneHint", { count: job.indexedCount || job.importedCount })
+                  : t("websiteImport.runningHint", { imported: job.importedCount, indexed: job.indexedCount })}
+            </p>
+          )}
         </div>
         {isWebsiteImportRunning(job) ? <LoaderCircle aria-hidden="true" className="mt-1 size-4 shrink-0 animate-spin text-muted-foreground" /> : null}
       </div>

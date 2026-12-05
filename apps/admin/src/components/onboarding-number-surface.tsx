@@ -17,33 +17,30 @@ import { useTelemetry } from "@/components/product-analytics";
 import { PhoneNumberChooserSkeleton } from "./loading-skeletons";
 import { TrialPhoneVerification } from "./trial-phone-verification";
 import { FieldError } from "./ui/field";
+import { Button } from "./ui/button";
+import { currentRegistration, NumberRegistrationPanel, useNumberRegistrations } from "./number-registration";
+import { useOnboardingTitle } from "./onboarding-title";
 
 const onboardingNumbers = phoneNumberChooserApi(false);
 
-// One line per refusal, from the number step's pre-check or the search itself.
+// One line per refusal, from the number step's pre-check or the search
+// itself. A refusal never says why: the plans, or no number here at all.
 const REFUSAL_KEYS: Record<string, string> = {
-  dedicated_number_requires_paid_plan: "number.refusals.paidPlan",
-  trial_already_used: "number.refusals.trialUsed",
-  trial_ip_limited: "number.refusals.network",
-  trial_device_limited: "number.refusals.device",
-  trial_not_available: "number.refusals.unavailable",
-  phone_verification_required: "number.refusals.verification",
+  number_trial_unavailable: "number.planRequired",
+  dedicated_number_requires_paid_plan: "number.planRequired",
   email_verification_required: "number.refusals.emailVerification",
-  trial_country_mismatch: "number.refusals.countryMismatch",
-  number_country_restricted: "number.refusals.countryRestricted",
-  number_country_unknown: "number.refusals.countryUnknown",
-  number_country_mismatch: "number.refusals.countryChanged",
+  number_country_unavailable: "number.countryUnavailable",
 };
 
 // No plan gets a number here, so the step shows the line alone.
-const NO_PLAN_REFUSALS = new Set(["number_country_restricted", "number_country_unknown", "number_country_mismatch"]);
+const NO_PLAN_REFUSALS = new Set(["number_country_unavailable"]);
 
 /**
  * countryLocked: numbers come only from suggestedCountry, the country of the
  * browser's time zone, so the step shows it and offers no other. A partner
  * member setting up one of the partner's businesses still picks one.
  */
-type NumberOutlook = { trialRefusal: string | null; countries: string[]; suggestedCountry: string | null; numberRequired?: boolean; countryLocked?: boolean; trialPhoneRequired?: boolean };
+type NumberOutlook = { trialRefusal: string | null; countries: string[]; suggestedCountry: string | null; numberRequired?: boolean; countryLocked?: boolean; trialPhoneRequired?: boolean; registrationCountries?: string[] };
 
 function errorCode(error: unknown): string | undefined {
   const code = error && typeof error === "object" ? (error as { code?: unknown }).code : undefined;
@@ -132,6 +129,7 @@ export function OnboardingNumberSurface() {
     } finally { setClaiming(false); }
   }, [refuse]);
   const getErrorMessage = useCallback((error: unknown, fallback: string) => getSafeOnboardingErrorMessage(error, t, fallback), [t]);
+  const registrations = useNumberRegistrations(outlook.data?.registrationCountries?.length ? business?.businessId : undefined);
   const skip = useMutation({ mutationFn: () => requestJson(`/api/onboarding/phone-numbers/skip?businessId=${encodeURIComponent(business!.businessId)}`, { method: "POST" }), onSuccess: () => router.push(withoutNumber), meta: { inlineError: true } });
 
   // Meet your agent shows the number to call, so a number moves straight on.
@@ -145,15 +143,29 @@ export function OnboardingNumberSurface() {
   const suggested = outlook.data?.suggestedCountry ?? null;
   const suggestedWithoutNumbers = suggested && !countries.includes(suggested) ? suggested : null;
   const openFallback = countryFallback === undefined ? (suggestedWithoutNumbers ? { country: suggestedWithoutNumbers } : null) : countryFallback;
-  const showsCountryFallback = Boolean(outlook.data) && (countries.length === 0 || openFallback !== null);
+  // Where the regulator wants the business on the paperwork, it sends its documents instead of picking a number.
+  const registrationCountry = business && countryLocked && suggested && outlook.data?.registrationCountries?.includes(suggested) ? suggested : null;
+  const registration = currentRegistration(registrations.data?.registrations, registrationCountry);
+  const showsCountryFallback = Boolean(outlook.data) && !registrationCountry && (countries.length === 0 || openFallback !== null);
+  // While the step asks for the mobile, the page's title says so.
+  useOnboardingTitle(business && outlook.data?.trialPhoneRequired && !refusalCode && !showsCountryFallback ? "verifyPhone.title" : null);
   if (!phones.data || (!claiming && phones.data.activeClaim) || outlook.isLoading || primary) return <div className="mx-auto w-full max-w-lg"><PhoneNumberChooserSkeleton labels={{ country: t("number.countryLabel"), areaCode: t("number.areaCodeLabel"), search: t("number.search"), phoneNumber: t("number.tableHeaders.phoneNumber") }} /></div>;
   // Ahead of the way on without a number, which a time zone there would open.
   if (refusalCode && NO_PLAN_REFUSALS.has(refusalCode)) {
     return (
       <div className="flex flex-col items-center gap-3">
         <p className="text-center type-body-muted">{t(REFUSAL_KEYS[refusalCode]!)}</p>
-        {business && (skipAllowed || returnTo || refusalCode === "number_country_unknown") ? <button className="type-title text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50" disabled={skip.isPending} onClick={() => skip.mutate()} type="button">{skip.isPending ? t("number.skipping") : t("number.skipLater")}</button> : null}
+        {business && (skipAllowed || returnTo) ? <button className="type-title text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50" disabled={skip.isPending} onClick={() => skip.mutate()} type="button">{skip.isPending ? t("number.skipping") : t("number.skipLater")}</button> : null}
         {skip.isError ? <FieldError>{t("number.skipFailed")}</FieldError> : null}
+      </div>
+    );
+  }
+  // The documents come after every free trial's checks: a trial that needs the mobile verifies it first, and a refused one gets the plans below.
+  if (business && registrationCountry && (registration || (!refusalCode && !outlook.data?.trialPhoneRequired))) {
+    return (
+      <div className="mx-auto flex w-full max-w-lg flex-col gap-6">
+        <NumberRegistrationPanel businessId={business.businessId} countryCode={registrationCountry} onRefused={() => void outlook.refetch()} />
+        {registration?.status === "in_review" ? <Button className="w-full" onClick={() => router.push(withoutNumber)}>{tSettings("phoneNumber.registration.continue")}</Button> : null}
       </div>
     );
   }
@@ -175,7 +187,6 @@ export function OnboardingNumberSurface() {
   if (business && outlook.data?.trialPhoneRequired) {
     return (
       <div className="mx-auto flex w-full max-w-sm flex-col gap-6">
-        <h2 className="text-center type-title">{tSettings("phoneNumber.trialPhone.title")}</h2>
         <TrialPhoneVerification businessId={business.businessId} onVerified={async ({ countryCode }) => { telemetry.track("web.onboarding.phone_verified", { businessId: business.businessId, countryCode }); await outlook.refetch(); }} />
       </div>
     );

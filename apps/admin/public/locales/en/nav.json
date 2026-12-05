@@ -239,11 +239,19 @@
         "title": "You've used all your minutes",
         "line": "{{used}} of {{included}} minutes this month."
       },
+      "conversations_used": {
+        "title": "Conversations this month",
+        "line": "You've used this month's {{included}} conversations."
+      },
       "number_purchase_failed": {
         "title": "We couldn't buy {{number}}",
         "titleNoNumber": "We couldn't buy your number",
         "line": "Pick a number to try again.",
         "lineUnavailable": "Someone else took it. Pick another number."
+      },
+      "number_registration_rejected": {
+        "title": "Your documents weren't approved",
+        "line": "Check them and send them again."
       },
       "number_release_soon": {
         "title": "We release {{number}} on {{date}}",
@@ -303,6 +311,10 @@
       "forwarding_detected": {
         "title": "Call forwarding works",
         "line": "Calls to {{from}} now reach your agent."
+      },
+      "number_registration_approved": {
+        "title": "Your documents were approved",
+        "line": "We're setting up your number."
       },
       "calls_at_limit": {
         "title": "A caller couldn't reach your agent",

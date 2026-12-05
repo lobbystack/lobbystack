@@ -52,19 +52,21 @@ test("an owner picks the required number, goes on with the trial, and finds the 
 
     // The number comes right after the language, and it can't be skipped. A free trial asks for the mobile first.
     await expect(page).toHaveURL("/onboarding/number");
-    await expect(page.getByRole("heading", { name: onboarding.number.title })).toBeVisible();
+    // While it asks for the mobile, the page's title is the verification's, with only the field and the button below it.
+    await expect(page.getByRole("heading", { name: onboarding.verifyPhone.title })).toBeVisible();
+    await expect(page.getByRole("heading", { name: onboarding.number.title })).toHaveCount(0);
     await expect(page.getByRole("button", { name: onboarding.number.skipLater })).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: settings.phoneNumber.trialPhone.title })).toBeVisible();
     await expect(page.getByRole("button", { name: onboarding.number.select })).toHaveCount(0);
     const mobileField = page.getByLabel(settings.phoneNumber.trialPhone.fields.mobileNumber);
-    // An internet phone gets no code.
+    // An internet phone gets no code, and the refusal doesn't say why.
     await mobileField.fill(TWILIO_LOOKUP_VOIP_NUMBER.slice(2));
     await page.getByRole("button", { name: settings.phoneNumber.trialPhone.sendCode }).click();
-    await expect(page.getByText(settings.phoneNumber.trialPhone.errors.voip)).toBeVisible();
+    await expect(page.getByText(settings.phoneNumber.trialPhone.errors.notAccepted)).toBeVisible();
     const mobile = `+1416555${String(1000 + Math.floor(Math.random() * 9000))}`;
     await mobileField.fill(mobile.slice(2));
     await page.getByRole("button", { name: settings.phoneNumber.trialPhone.sendCode }).click();
     await page.getByRole("textbox", { name: settings.phoneNumber.trialPhone.code.label }).fill(TWILIO_VERIFY_CODE);
+    await expect(page.getByRole("heading", { name: onboarding.number.title })).toBeVisible();
     const firstNumber = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: onboarding.number.select }) }).first();
     await expect(firstNumber).toBeVisible();
     await firstNumber.getByRole("button", { name: onboarding.number.select }).click();

@@ -207,17 +207,32 @@ export function initWidget(): boolean {
   let sessionMessage: WidgetMessage | null = null;
   let sessionRefreshTimer: number | undefined;
   let sessionState: "idle" | "pending" | "ready" | "error" = "idle";
+  // The live session, sent back on renewal so it needs no new bot check.
+  let sessionToken: string | undefined;
+  // The server asked for a bot check, which the chat page solves once it has loaded.
+  let challengePending = false;
 
-  async function refreshSession(nextVisitorId: string): Promise<void> {
+  function requestChallenge(): void {
+    challengePending = true;
+    if (frameLoaded) postToFrame({ type: "challenge" });
+  }
+
+  async function refreshSession(nextVisitorId: string, challengeToken?: string): Promise<void> {
+    if (nextVisitorId !== visitorId) sessionToken = undefined;
     visitorId = nextVisitorId;
     sessionState = "pending";
     try {
       const response = await fetch(`${adminOrigin}/api/widget/session`, {
         method: "POST",
         headers: { "content-type": "text/plain" },
-        body: JSON.stringify({ widgetKey, visitorId }),
+        body: JSON.stringify({ widgetKey, visitorId, ...(sessionToken ? { sessionToken } : {}), ...(challengeToken ? { challengeToken } : {}) }),
       });
       const payload = await response.json() as { token?: string; expiresAt?: string; code?: string };
+      if (!response.ok && payload.code === "widget_challenge_required" && !challengeToken) {
+        sessionToken = undefined;
+        requestChallenge();
+        return;
+      }
       if (!response.ok || !payload.token) {
         sessionState = "error";
         sessionMessage = { type: "session-error", code: payload.code ?? "widget_session_failed" };
@@ -225,6 +240,7 @@ export function initWidget(): boolean {
         return;
       }
       sessionState = "ready";
+      sessionToken = payload.token;
       sessionMessage = { type: "session", token: payload.token, expiresAt: payload.expiresAt, visitorId, parentOrigin: window.location.origin };
       if (frameLoaded) postToFrame(sessionMessage);
       if (sessionRefreshTimer !== undefined) window.clearTimeout(sessionRefreshTimer);
@@ -271,6 +287,7 @@ export function initWidget(): boolean {
   function onFrameReady(): void {
     frameLoaded = true;
     if (sessionMessage) postToFrame(sessionMessage);
+    if (challengePending) postToFrame({ type: "challenge" });
     postToFrame({ type: "visitor", visitorId });
     postLayout();
   }
@@ -306,6 +323,16 @@ export function initWidget(): boolean {
     if (data.type === "ready") onFrameReady();
     if (data.type === "close") setOpen(false);
     if (data.type === "leave-warning") setWarnOnLeave(data.enabled === true);
+    if (data.type === "challenge-solved" && challengePending && typeof data.token === "string") {
+      challengePending = false;
+      void refreshSession(visitorId, data.token);
+    }
+    if (data.type === "challenge-failed" && challengePending) {
+      challengePending = false;
+      sessionState = "error";
+      sessionMessage = { type: "session-error", code: "widget_session_failed" };
+      postToFrame(sessionMessage);
+    }
   });
 
   window.LobbyStack = {

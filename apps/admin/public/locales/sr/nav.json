@@ -244,11 +244,19 @@
         "title": "Potrošili ste sve minute",
         "line": "{{used}} od {{included}} minuta ovog meseca."
       },
+      "conversations_used": {
+        "title": "Razgovori ovog meseca",
+        "line": "Iskoristili ste {{included}} razgovora za ovaj mesec."
+      },
       "number_purchase_failed": {
         "title": "Nismo uspeli da kupimo broj {{number}}",
         "titleNoNumber": "Nismo uspeli da kupimo broj",
         "line": "Izaberite broj i pokušajte ponovo.",
         "lineUnavailable": "Neko drugi ga je uzeo. Izaberite drugi broj."
+      },
+      "number_registration_rejected": {
+        "title": "Dokumenti nisu odobreni",
+        "line": "Proverite ih i pošaljite ponovo."
       },
       "number_release_soon": {
         "title": "Broj {{number}} oslobađamo {{date}}",
@@ -309,6 +317,10 @@
       "forwarding_detected": {
         "title": "Preusmeravanje poziva radi",
         "line": "Pozivi na {{from}} sada stižu do agenta."
+      },
+      "number_registration_approved": {
+        "title": "Dokumenti su odobreni",
+        "line": "Pripremamo vaš broj."
       },
       "calls_at_limit": {
         "title": "Pozivalac nije mogao da dobije agenta",

@@ -8,6 +8,7 @@ import { DefaultChatTransport, type UIMessage } from "ai";
 import { useTranslation } from "react-i18next";
 import { normalizeInterfaceLocale, type InterfaceLocale, type RuntimeLocale } from "@lobbystack/shared";
 
+import { Turnstile } from "@/components/turnstile";
 import { cn } from "@/lib/utils";
 import { renderSafeMarkdown } from "@/lib/widget-markdown";
 import { useWebVoiceCall, type WebVoiceTranscriptTurn, type WebVoiceWidgetStatus } from "@lobbystack/web-voice";
@@ -25,7 +26,6 @@ type WidgetConfigPayload = {
     localeOverride?: InterfaceLocale;
     leadForm?: { enabled: boolean; requirePhone?: boolean; requireEmail?: boolean; showBeforeChat?: boolean };
   };
-  billing: { chatAllowed: boolean; plan: string };
   greeting?: string;
   snapshotPresent: boolean;
   businessSlug?: string;
@@ -65,7 +65,8 @@ function chatErrorKey(error: unknown): string {
   if (!(error instanceof Error)) return "chat.sendingFailed";
   try {
     const parsed = JSON.parse(error.message) as { code?: unknown };
-    return parsed.code === "chat_ai_limit_reached" ? "chat.limitReached" : "chat.sendingFailed";
+    // Whatever refused the message, the visitor sees the same line.
+    return parsed.code === "chat_unavailable" ? "chat.unavailable" : "chat.sendingFailed";
   } catch {
     return "chat.sendingFailed";
   }
@@ -139,6 +140,8 @@ export function WidgetChatClient({ widgetKey, initialColor }: { widgetKey: strin
   const visitorIdRef = useRef<string>("");
   const [parentVisitorId, setParentVisitorId] = useState<string | null>(null);
   const [sessionToken, setSessionToken] = useState<string | null>(null);
+  // The loader asked for a bot check before it can get a session.
+  const [challengeRequested, setChallengeRequested] = useState(false);
   const [parentOrigin, setParentOrigin] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [leadOpen, setLeadOpen] = useState(false);
@@ -213,6 +216,7 @@ export function WidgetChatClient({ widgetKey, initialColor }: { widgetKey: strin
       if (event.source !== window.parent) return;
       const data = event.data as { type?: string; visitorId?: string; token?: string; parentOrigin?: string; code?: string; sheet?: unknown };
       if (data && data.type === "layout") setSheet(data.sheet === true);
+      if (data && data.type === "challenge") setChallengeRequested(true);
       if (data && data.type === "session-error") {
         setSubmitError(data.code === "widget_origin_denied" ? "errors.originDenied" : data.code === "widget_key_invalid" ? "errors.invalidKey" : "errors.configLoad");
       }
@@ -222,6 +226,7 @@ export function WidgetChatClient({ widgetKey, initialColor }: { widgetKey: strin
       if (data && data.type === "session" && typeof data.token === "string" && typeof data.parentOrigin === "string" && event.origin === data.parentOrigin) {
         setSessionToken(data.token);
         setParentOrigin(data.parentOrigin);
+        setChallengeRequested(false);
         if (typeof data.visitorId === "string") setParentVisitorId(data.visitorId);
       }
     };
@@ -545,6 +550,7 @@ export function WidgetChatClient({ widgetKey, initialColor }: { widgetKey: strin
           followThreadRef.current = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 64;
         }}
       >
+        {challengeRequested ? <WidgetChallenge onDone={() => setChallengeRequested(false)} /> : null}
         {configErrorCode ? <p className="m-auto max-w-64 text-center text-sm text-zinc-500">{t(`errors.${configErrorCode}` as never)}</p> : null}
         {chatPending ? (
           <div className="flex flex-col gap-2" role="status">
@@ -608,6 +614,39 @@ export function WidgetChatClient({ widgetKey, initialColor }: { widgetKey: strin
 
       {leadOpen && !showLeadBeforeChat ? <LeadOverlay lead={lead} setLead={setLead} onSubmit={submitLead} submitting={leadSubmitting} onClose={() => setLeadOpen(false)} color={color} onColor={onColor} t={t} /> : null}
     </main>
+  );
+}
+
+/**
+ * The bot check a new session needs on a free plan. Cloudflare shows a box
+ * only when it wants the visitor to act; the token goes to the loader, which
+ * asks for the session again with it.
+ */
+function WidgetChallenge({ onDone }: { onDone: () => void }) {
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+  useEffect(() => {
+    if (siteKey) return;
+    window.parent?.postMessage({ type: "challenge-failed" }, "*");
+    onDone();
+  }, [onDone, siteKey]);
+  if (!siteKey) return null;
+  return (
+    <div className="flex justify-center" data-testid="widget-challenge">
+      <Turnstile
+        siteKey={siteKey}
+        appearance="interaction-only"
+        theme="light"
+        onTokenChange={(token) => {
+          if (!token) return;
+          window.parent?.postMessage({ type: "challenge-solved", token }, "*");
+          onDone();
+        }}
+        onError={() => {
+          window.parent?.postMessage({ type: "challenge-failed" }, "*");
+          onDone();
+        }}
+      />
+    </div>
   );
 }
 

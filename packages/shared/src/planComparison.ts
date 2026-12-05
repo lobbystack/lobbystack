@@ -1,4 +1,5 @@
 import { billingPlanCatalog, contentRetentionDaysByPlan } from "./billing";
+import { intlLocale } from "./locales";
 import type { PlanCardLocale } from "./planCards";
 
 /**
@@ -10,7 +11,7 @@ export type ComparisonRow = { feature: string; free: ComparisonValue; starter: C
 export type ComparisonGroup = { category: string; rows: ComparisonRow[] };
 
 type Feature =
-  | "voiceMinutes" | "outboundCalls" | "alertSms" | "knowledgeStorage" | "phoneNumbers" | "agents" | "concurrentCalls"
+  | "voiceMinutes" | "websiteChats" | "outboundCalls" | "alertSms" | "knowledgeStorage" | "phoneNumbers" | "agents" | "concurrentCalls"
   | "callAnswering" | "callerDetails" | "knowledgeAnswers" | "workflows" | "spamFiltering" | "shortCalls" | "multilingual"
   | "appointmentBooking" | "confirmationTexts" | "googleCalendar"
   | "urgentHandoff" | "callTransfers" | "afterHours"
@@ -21,8 +22,8 @@ type Feature =
 type Copy = {
   groups: [string, string, string, string, string, string, string];
   features: Record<Feature, string>;
-  /** "Included" agrees with the row's noun: minutes, attempts or SMS notifications. All three are feminine in French; only notifications are in Spanish. */
-  included: (count: number, noun: "minutes" | "attempts" | "notifications") => string;
+  /** "Included" agrees with the row's noun: minutes, chats, attempts or SMS notifications. Chats are masculine in French and Spanish, the others feminine in French; only notifications are feminine in Spanish. */
+  included: (count: number | string, noun: "minutes" | "chats" | "attempts" | "notifications") => string;
   then: (rate: string, unit: "min" | "attempt" | "segment") => string;
   rate: (cents: number) => string;
   megabytes: (count: number) => string;
@@ -46,7 +47,7 @@ const copy: Record<PlanCardLocale, Copy> = {
   en: {
     groups: ["Usage & limits", "Core receptionist", "Booking", "Routing & transfers", "Notifications & messaging", "Data & dashboard", "Deployment & support"],
     features: {
-      voiceMinutes: "Voice minutes", outboundCalls: "Transfer attempts", alertSms: "SMS notifications", knowledgeStorage: "Knowledge base", phoneNumbers: "Phone numbers", agents: "Agents",
+      voiceMinutes: "Voice minutes", websiteChats: "Website chats", outboundCalls: "Transfer attempts", alertSms: "SMS notifications", knowledgeStorage: "Knowledge base", phoneNumbers: "Phone numbers", agents: "Agents",
       callAnswering: "24/7 call answering", callerDetails: "Caller details and message capture", knowledgeAnswers: "Knowledge base answers", workflows: "Plain-language workflows", spamFiltering: "Spam filtering", shortCalls: "Calls under 10s not billed", concurrentCalls: "Calls at once", multilingual: "Speaks 70+ languages",
       appointmentBooking: "Appointment booking", confirmationTexts: "Appointment confirmation texts", googleCalendar: "Google Calendar integration",
       urgentHandoff: "Urgent call handoff", callTransfers: "Call transfers", afterHours: "After-hours answering",
@@ -68,7 +69,7 @@ const copy: Record<PlanCardLocale, Copy> = {
   fr: {
     groups: ["Usage et limites", "Réceptionniste IA", "Rendez-vous", "Routage et transferts", "Notifications et messagerie", "Données et tableau de bord", "Hébergement et support"],
     features: {
-      voiceMinutes: "Minutes vocales", outboundCalls: "Tentatives de transfert", alertSms: "Notifications SMS", knowledgeStorage: "Base de connaissances", phoneNumbers: "Numéros de téléphone", agents: "Agents",
+      voiceMinutes: "Minutes vocales", websiteChats: "Clavardages Web", outboundCalls: "Tentatives de transfert", alertSms: "Notifications SMS", knowledgeStorage: "Base de connaissances", phoneNumbers: "Numéros de téléphone", agents: "Agents",
       callAnswering: "Réponse aux appels 24/7", callerDetails: "Collecte des détails et messages", knowledgeAnswers: "Réponses depuis la base de connaissances", workflows: "Consignes en langage naturel", spamFiltering: "Filtrage du spam", shortCalls: "Appels de moins de 10 s non facturés", concurrentCalls: "Appels simultanés", multilingual: "Parle plus de 70 langues",
       appointmentBooking: "Prise de rendez‑vous", confirmationTexts: "SMS de confirmation de rendez‑vous", googleCalendar: "Intégration Google Calendar",
       urgentHandoff: "Transfert des appels urgents", callTransfers: "Transferts d'appel", afterHours: "Réponse hors horaires",
@@ -76,7 +77,7 @@ const copy: Record<PlanCardLocale, Copy> = {
       summaries: "Résumés et transcriptions d’appels", history: "Historique et enregistrements d'appels", callerProfiles: "Profils et notes d'appelants", contacts: "Contacts", websiteImport: "Import depuis votre site web",
       hosting: "Hébergement", usageBilling: "Dépassements à l’usage", support: "Support",
     },
-    included: (count) => `${count} incluses`,
+    included: (count, noun) => `${count} ${noun === "chats" ? "inclus" : "incluses"}`,
     then: (rate, unit) => `puis ${rate}/${unit === "attempt" ? "tentative" : unit}`,
     rate: (cents) => `${dollars(cents).replace(".", ",")} $`,
     megabytes: (count) => `${count} Mo`,
@@ -90,7 +91,7 @@ const copy: Record<PlanCardLocale, Copy> = {
   es: {
     groups: ["Uso y límites", "Funciones de recepción", "Reservas", "Enrutamiento y transferencias", "Notificaciones y mensajes", "Datos y panel", "Implementación y soporte"],
     features: {
-      voiceMinutes: "Minutos de voz", outboundCalls: "Intentos de transferencia", alertSms: "Notificaciones por SMS", knowledgeStorage: "Base de conocimiento", phoneNumbers: "Números de teléfono", agents: "Agentes",
+      voiceMinutes: "Minutos de voz", websiteChats: "Chats web", outboundCalls: "Intentos de transferencia", alertSms: "Notificaciones por SMS", knowledgeStorage: "Base de conocimiento", phoneNumbers: "Números de teléfono", agents: "Agentes",
       callAnswering: "Atención de llamadas 24/7", callerDetails: "Datos y mensajes de quien llama", knowledgeAnswers: "Respuestas desde la base de conocimiento", workflows: "Flujos de trabajo en lenguaje sencillo", spamFiltering: "Filtro de spam", shortCalls: "Llamadas de menos de 10 s sin cargo", concurrentCalls: "Llamadas simultáneas", multilingual: "Habla más de 70 idiomas",
       appointmentBooking: "Reserva de citas", confirmationTexts: "SMS de confirmación de citas", googleCalendar: "Integración con Google Calendar",
       urgentHandoff: "Derivación de llamadas urgentes", callTransfers: "Transferencias de llamadas", afterHours: "Atención fuera de horario",
@@ -112,7 +113,7 @@ const copy: Record<PlanCardLocale, Copy> = {
   sr: {
     groups: ["Potrošnja i limiti", "Osnovne funkcije recepcionera", "Zakazivanje", "Rutiranje i preusmeravanje", "Obaveštenja i poruke", "Podaci i kontrolna tabla", "Hosting i podrška"],
     features: {
-      voiceMinutes: "Minuti razgovora", outboundCalls: "Pokušaji preusmeravanja", alertSms: "SMS obaveštenja", knowledgeStorage: "Baza znanja", phoneNumbers: "Brojevi telefona", agents: "Agenti",
+      voiceMinutes: "Minuti razgovora", websiteChats: "Četovi na sajtu", outboundCalls: "Pokušaji preusmeravanja", alertSms: "SMS obaveštenja", knowledgeStorage: "Baza znanja", phoneNumbers: "Brojevi telefona", agents: "Agenti",
       callAnswering: "Odgovaranje na pozive 24/7", callerDetails: "Beleženje podataka i poruka pozivalaca", knowledgeAnswers: "Odgovori iz baze znanja", workflows: "Tokovi rada na običnom jeziku", spamFiltering: "Filtriranje spama", shortCalls: "Pozivi kraći od 10 s se ne naplaćuju", concurrentCalls: "Istovremeni pozivi", multilingual: "Govori više od 70 jezika",
       appointmentBooking: "Zakazivanje termina", confirmationTexts: "SMS potvrde termina", googleCalendar: "Google Calendar integracija",
       urgentHandoff: "Prosleđivanje hitnih poziva", callTransfers: "Preusmeravanje poziva", afterHours: "Odgovaranje van radnog vremena",
@@ -136,19 +137,25 @@ const copy: Record<PlanCardLocale, Copy> = {
 const { free_cloud: free, starter, pro } = billingPlanCatalog;
 const enterprise = billingPlanCatalog.enterprise;
 
-export function planComparison(locale: string): ComparisonGroup[] {
-  const c = copy[(locale.slice(0, 2) as PlanCardLocale)] ?? copy.en;
+export function planComparison(requested: string): ComparisonGroup[] {
+  // Numbers follow the table's language, English for one it doesn't have.
+  const locale = requested.slice(0, 2) in copy ? requested.slice(0, 2) : "en";
+  const c = copy[locale as PlanCardLocale];
   const row = (feature: Feature, free: ComparisonValue, paid: ComparisonValue | { starter: ComparisonValue; pro: ComparisonValue }, enterprise: ComparisonValue = true): ComparisonRow => {
     const split = typeof paid === "object" && "starter" in paid ? paid : { starter: paid, pro: paid };
     return { feature: c.features[feature], free, starter: split.starter, pro: split.pro, enterprise };
   };
   const allowance = (count: number, rateCents: number, unit: "min" | "attempt" | "segment", noun: "minutes" | "attempts" | "notifications") => ({ included: c.included(count, noun), then: c.then(c.rate(rateCents), unit) });
   const mb = (bytes: number) => c.megabytes(bytes / (1024 * 1024));
+  const number = (value: number) => new Intl.NumberFormat(intlLocale(locale)).format(value);
+  // Enterprise shows no limit.
+  const chats = (included: number | null) => included === null ? c.unlimited.m : { included: c.included(number(included), "chats") };
   const agentLimit = (limit: number | null) => limit === null ? c.unlimited.m : String(limit);
   const callLimit = (limit: number | null) => limit === null ? c.unlimitedCalls : String(limit);
   return [
     { category: c.groups[0], rows: [
       row("voiceMinutes", { included: c.included(free.voiceSecondsIncluded / 60, "minutes") }, { starter: allowance(starter.voiceSecondsIncluded / 60, starter.voiceOverageRatePerMinuteCents, "min", "minutes"), pro: allowance(pro.voiceSecondsIncluded / 60, pro.voiceOverageRatePerMinuteCents, "min", "minutes") }, c.custom),
+      row("websiteChats", chats(free.chatAiTokensIncluded), { starter: chats(starter.chatAiTokensIncluded), pro: chats(pro.chatAiTokensIncluded) }, chats(null)),
       row("outboundCalls", { included: c.included(free.outboundCallAttemptsIncluded, "attempts") }, { starter: allowance(starter.outboundCallAttemptsIncluded, starter.outboundCallAttemptOverageRateCents, "attempt", "attempts"), pro: allowance(pro.outboundCallAttemptsIncluded, pro.outboundCallAttemptOverageRateCents, "attempt", "attempts") }, c.custom),
       row("alertSms", { included: c.included(free.alertSmsSegmentsIncluded, "notifications") }, { starter: allowance(starter.alertSmsSegmentsIncluded, starter.alertSmsOverageRatePerSegmentCents, "segment", "notifications"), pro: allowance(pro.alertSmsSegmentsIncluded, pro.alertSmsOverageRatePerSegmentCents, "segment", "notifications") }, c.custom),
       row("knowledgeStorage", mb(free.knowledgeStorageBytes), { starter: mb(starter.knowledgeStorageBytes), pro: mb(pro.knowledgeStorageBytes) }, c.custom),

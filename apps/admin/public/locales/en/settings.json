@@ -30,12 +30,7 @@
     },
     "create": {
       "title": "Add a widget",
-      "description": "Each widget has its own look and its own list of websites.",
       "action": "Create widget"
-    },
-    "restricted": {
-      "title": "You can't add new widgets yet",
-      "description": "Website chat is in limited release. Your existing widgets keep working, and you can still edit or pause them."
     },
     "fields": {
       "label": "Name",
@@ -412,23 +407,18 @@
       "description": "Phone numbers aren't available for this workspace yet."
     },
     "trialPhone": {
-      "title": "Verify your mobile number",
-      "description": "During the 14-day trial, the agent transfers calls only to this mobile.",
+      "title": "Verify you're real",
       "fields": {
         "mobileNumber": "Mobile number",
         "country": "Country"
       },
-      "hint": "Use a mobile that gets texts. Internet phone numbers won't work.",
       "sendCode": "Text me a code",
       "sending": "Sending…",
       "errors": {
-        "voip": "Use your mobile number. Internet phone numbers can't be verified.",
-        "notMobile": "Use a mobile number that gets texts.",
-        "countryMismatch": "This number isn't from the country you picked.",
         "invalidNumber": "Enter a valid mobile number.",
+        "notAccepted": "This number can't be verified. Try another one.",
         "rateLimited": "Too many codes. Wait a moment and try again.",
-        "sendFailed": "We couldn't send the code. Try again.",
-        "trialUsed": "This mobile number already had a free trial."
+        "sendFailed": "We couldn't send the code. Try again."
       },
       "code": {
         "sentTo": "Enter the 6-digit code we sent to {{phone}}.",
@@ -484,10 +474,75 @@
       "priceChanged": "The price changed. Search again to see it.",
       "unavailable": "This workspace can't buy more numbers."
     },
-    "countryRestricted": "Phone numbers aren't available in your country.",
-    "countryUnknown": "Set your device to your local time zone to get a phone number.",
-    "countryChanged": "Set your device to the time zone you first used {{appName}} in to get a phone number.",
-    "countryMismatch": "A free trial number has to be in the country you're in. To get a number, choose a plan."
+    "countryUnavailable": "Phone numbers aren't available.",
+    "planRequired": "To get a number, choose a plan.",
+    "registration": {
+      "businessName": "Legal business name",
+      "address": {
+        "title": "Business address",
+        "street": "Street address",
+        "postalCode": "Postal code",
+        "city": "City"
+      },
+      "documentType": "Document type",
+      "file": "File",
+      "price": "{{price}} a month",
+      "submit": "Send documents",
+      "submitting": "Sending…",
+      "check": "Check this field",
+      "submitFailed": "Couldn't send your documents. Try again.",
+      "loadFailed": "Couldn't load the form. Reload the page.",
+      "unavailable": "Phone numbers aren't available for this workspace in this country.",
+      "statusTitle": "Number in {{country}}",
+      "status": {
+        "in_review": "In review",
+        "approved": "Approved",
+        "rejected": "Not approved",
+        "failed": "Not approved"
+      },
+      "resubmit": "Send again",
+      "continue": "Continue",
+      "fields": {
+        "business_registration_number": "Registration number",
+        "business_website": "Website",
+        "first_name": "Representative's first name",
+        "last_name": "Representative's last name",
+        "email": "Representative's email",
+        "comments": "Comments",
+        "birth_date": "Representative's date of birth",
+        "birth_place": "Representative's place of birth",
+        "nationality": "Representative's nationality",
+        "vat": "VAT number",
+        "tax_id_number": "Tax ID",
+        "document_number": "ID document number",
+        "issuing_authority": "Issued by",
+        "issue_date": "Issue date"
+      },
+      "documents": {
+        "business_name_info": "Proof of business name",
+        "business_registration_number_info": "Proof of registration",
+        "business_address_proof_info": "Proof of address",
+        "business_address_info": "Proof of address",
+        "spanish_fiscal_identification_number_info": "Proof of tax number",
+        "name_of_auth_rep_info": "Representative's ID",
+        "auth_of_auth_rep_info": "Proof of authority"
+      },
+      "types": {
+        "commercial_registrar_excerpt": "Commercial register extract",
+        "utility_bill": "Utility bill",
+        "tax_document": "Tax document",
+        "rental_receipt": "Rent receipt",
+        "title_deed": "Title deed",
+        "trade_license": "Trade license",
+        "business_registration": "Business registration certificate",
+        "government_correspondence": "Letter from a government office",
+        "government_issued_document": "ID card",
+        "passport": "Passport",
+        "power_of_attorney": "Power of attorney",
+        "articles_of_incorporation": "Articles of incorporation"
+      },
+      "addOnRequired": "Numbers in this country bill through the Extra phone numbers add-on."
+    }
   },
   "appearance": {
     "title": "Preferences",

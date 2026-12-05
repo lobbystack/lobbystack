@@ -89,7 +89,7 @@ Both products as of October 9, 2026:
 | Calendars | Google and Outlook | Google Calendar, Cal.com and Calendly |
 | CRM | Salesforce, HubSpot and Zoho built in | Webhooks and a REST API; Zapier connects through them |
 | AI replies to texts | Yes, through its AI SMS agent (RingCentral notes extra charges may apply) | No; your team replies by hand |
-| Transfers and routing | By name, location and keyword, with live handoff | One transfer number, and a message if the transfer fails |
+| Transfers and routing | By name, location and keyword, with live handoff | Your transfer number, or an employee by name, and a message if the transfer fails |
 | Voices | 8 | One built-in phone voice |
 | Setup fee | None stated | None on any plan |
 | Source code and self-hosting | Not advertised | MIT-licensed; self-host with Docker Compose or Railway |

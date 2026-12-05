@@ -103,4 +103,4 @@ For routine calls, yes. For email, invoices and files, no. Many businesses keep 
 
 ## Try an AI receptionist before you hire someone
 
-LobbyStack's free plan includes 30 voice minutes and a US or Canadian number free for 14 days, with no card. Add your services in French, call it with your real questions, and see what share of your calls it handles on its own. [Create a free account](https://app.lobbystack.com/en/signup) or read our page on the [AI receptionist for Quebec businesses](/solutions/ai-receptionist-quebec/).
+LobbyStack's free plan includes 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. Add your services in French, call it with your real questions, and see what share of your calls it handles on its own. [Create a free account](https://app.lobbystack.com/en/signup) or read our page on the [AI receptionist for Quebec businesses](/solutions/ai-receptionist-quebec/).

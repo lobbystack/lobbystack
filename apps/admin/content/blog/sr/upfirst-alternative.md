@@ -13,7 +13,7 @@ locale: "sr"
 canonicalSlug: "upfirst-alternative"
 ---
 
-**Alternativu za Upfirst** možete da testirate bez kupovine paketa. Uz LobbyStack na paketu Free dobijate 30 minuta razgovora i broj iz SAD ili Kanade besplatno 14 dana. Prvi objavljeni Upfirst nivo košta $24.95 za 30 poziva.
+**Alternativu za Upfirst** možete da testirate bez kupovine paketa. Uz LobbyStack na paketu Free dobijate 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana. Prvi objavljeni Upfirst nivo košta $24.95 za 30 poziva.
 
 Upfirst naplaćuje po obrađenom pozivu, a LobbyStack po minutu razgovora. LobbyStack dodaje javni izvorni kod, kontrolu nad provajderima i samostalno hostovanje, što pregledane Upfirst stranice ne navode.
 
@@ -21,11 +21,11 @@ Upfirst naplaćuje po obrađenom pozivu, a LobbyStack po minutu razgovora. Lobby
 
 | Oblast | Upfirst | LobbyStack |
 | --- | --- | --- |
-| Trajni besplatni paket | Ne; naveden probni period od 14 dana | 30 minuta razgovora, bez kartice, broj iz SAD ili Kanade besplatno 14 dana |
-| Ulazni paket | $24.95 za 30 poziva | Besplatno za 30 minuta razgovora |
+| Trajni besplatni paket | Ne; naveden probni period od 14 dana | 30 minuta razgovora mesečno, bez kartice, broj iz SAD ili Kanade besplatno 14 dana |
+| Ulazni paket | $24.95 za 30 poziva | Besplatno za 30 minuta razgovora mesečno |
 | Plaćeno korišćenje | Paketi poziva i prekoračenja po pozivu | Paketi minuta i prekoračenja po minutu |
 | Zakazivanje | Direktno zakazivanje u kalendaru | Zakazivanje, izmene i pravila firme |
-| Preusmeravanje | Najavljeno i kaskadno preusmeravanje | Slepo preusmeravanje na jedan broj |
+| Preusmeravanje | Najavljeno i kaskadno preusmeravanje | Slepo preusmeravanje na Vaš broj ili na zaposlenog po imenu |
 | Jezici | Navedeno više od 35 | Govori više od 70 jezika |
 | Primena | Hostovana usluga | Upravljani cloud ili samostalno hostovanje |
 | Izvorni kod | Javne stranice ne navode pristup izvornom kodu | Javni repozitorijum pod MIT licencom |

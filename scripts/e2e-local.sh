@@ -18,7 +18,7 @@
 #
 # Environment overrides: E2E_PROJECT (container names), E2E_POSTGRES_PORT,
 # E2E_REDIS_PORT, E2E_ADMIN_PORT, E2E_WORKER_PORT, E2E_MAILPIT_SMTP_PORT,
-# E2E_MAILPIT_UI_PORT.
+# E2E_MAILPIT_UI_PORT, E2E_THIRD_PARTY_PORT (the full-stack fakes).
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

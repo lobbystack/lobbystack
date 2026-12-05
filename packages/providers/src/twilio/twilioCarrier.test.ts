@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { CarrierNumberMissingError } from "../telephony/types";
 import { createTwilioAlertSms, createTwilioCarrier, twilioStatusCallbackUrl } from "./twilioCarrier";
 import type { TwilioProvider } from "./twilioProvider";
 
@@ -14,6 +15,8 @@ function fakeTwilio() {
     getCallTreePricing: vi.fn().mockResolvedValue({ providerCostUsd: 0.05, providerPriceUnit: "usd" }),
     verifyPhone: vi.fn().mockResolvedValue({ verificationSid: "VE1", status: "pending" }),
     checkPhoneVerification: vi.fn().mockResolvedValue("approved"),
+    releasePhoneNumber: vi.fn().mockResolvedValue(undefined),
+    fetchSipTrunk: vi.fn().mockResolvedValue(undefined),
   };
 }
 
@@ -84,6 +87,46 @@ describe("createTwilioCarrier", () => {
     twilio.findTrunkCall.mockResolvedValue(undefined);
     expect(await createTwilioCarrier(env, twilio as unknown as TwilioProvider)!.callCost!.findLiveCallCost!({ from: "+14165550134", near: new Date() })).toBeUndefined();
     expect(twilio.findInboundCall).not.toHaveBeenCalled();
+  });
+
+  it("calls a number missing only once the account answers for the SIP trunk", async () => {
+    const twilio = fakeTwilio();
+    const missing = (id: string) => new CarrierNumberMissingError("twilio", id);
+    twilio.releasePhoneNumber.mockImplementation(async ({ providerPhoneId }: { providerPhoneId: string }) => { throw missing(providerPhoneId); });
+    twilio.addNumberToSipTrunk.mockImplementation(async ({ providerPhoneId }: { providerPhoneId: string }) => { throw missing(providerPhoneId); });
+    const carrier = createTwilioCarrier(env, twilio as unknown as TwilioProvider)!;
+    await expect(carrier.inventory!.releasePhoneNumber({ providerPhoneId: "PN404" })).rejects.toMatchObject({ name: "CarrierNumberMissingError", providerPhoneId: "PN404" });
+    await expect(carrier.routing!.routeNumber({ providerPhoneId: "PN405", mode: "receptionist" })).rejects.toMatchObject({ name: "CarrierNumberMissingError", providerPhoneId: "PN405" });
+    expect(twilio.fetchSipTrunk).toHaveBeenCalledWith({ trunkSid: "TK1" });
+    // The confirmation holds for a while, so the second number doesn't check again.
+    expect(twilio.fetchSipTrunk).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["answers 404, as for another account's credentials", () => Object.assign(new Error("The requested resource /Trunks/TK1 was not found"), { status: 404, code: 20404 })],
+    ["answers 401", () => Object.assign(new Error("Authenticate"), { status: 401, code: 20003 })],
+    ["can't be reached", () => Object.assign(new Error("getaddrinfo ENOTFOUND trunking.twilio.com"), { code: "ENOTFOUND" })],
+  ])("doesn't call a number missing when the SIP trunk %s", async (_label, error) => {
+    const twilio = fakeTwilio();
+    twilio.releasePhoneNumber.mockRejectedValue(new CarrierNumberMissingError("twilio", "PN404"));
+    twilio.routeNumber.mockRejectedValue(new CarrierNumberMissingError("twilio", "PN404"));
+    twilio.fetchSipTrunk.mockRejectedValue(error());
+    const carrier = createTwilioCarrier(env, twilio as unknown as TwilioProvider)!;
+    const unconfirmed = { name: "CarrierAccountUnconfirmedError", carrier: "twilio", providerPhoneId: "PN404", message: expect.stringContaining("TWILIO_SIP_TRUNK_SID") };
+    await expect(carrier.inventory!.releasePhoneNumber({ providerPhoneId: "PN404" })).rejects.toMatchObject(unconfirmed);
+    await expect(carrier.routing!.routeNumber({ providerPhoneId: "PN404", mode: "fallback" })).rejects.toMatchObject(unconfirmed);
+    // A failed confirmation is never kept, so each call checks again.
+    expect(twilio.fetchSipTrunk).toHaveBeenCalledTimes(2);
+  });
+
+  it("doesn't call a number missing without a SIP trunk to confirm the account", async () => {
+    const twilio = fakeTwilio();
+    twilio.releasePhoneNumber.mockRejectedValue(new CarrierNumberMissingError("twilio", "PN404"));
+    await expect(createTwilioCarrier({ ...env, TWILIO_SIP_TRUNK_SID: "" }, twilio as unknown as TwilioProvider)!.inventory!.releasePhoneNumber({ providerPhoneId: "PN404" })).rejects.toMatchObject({
+      name: "CarrierAccountUnconfirmedError",
+      message: "twilio has no number PN404, but TWILIO_SIP_TRUNK_SID isn't set, so this deployment can't confirm the twilio account. The number is left as it is. Set TWILIO_SIP_TRUNK_SID to mark missing numbers released.",
+    });
+    expect(twilio.fetchSipTrunk).not.toHaveBeenCalled();
   });
 
   it("verifies through the Verify service only when one is set", async () => {
