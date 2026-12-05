@@ -45,7 +45,12 @@ const MAX_PAGES = 1000;
  * site navigation. A docs site's inline scripts otherwise end up in its
  * pages' text and fill the business's knowledge storage.
  */
-const SCRAPE_OPTIONS = { formats: ["markdown"], onlyMainContent: true, excludeTags: ["script", "style", "noscript", "template", "nav", "footer"] };
+export const SCRAPE_OPTIONS = { formats: ["markdown"], onlyMainContent: true, excludeTags: ["script", "style", "noscript", "template", "nav", "footer"] };
+
+/** Whether a read leaves out what a page hides from screen readers. The knowledge search benchmark builds its pages to match. */
+export function firecrawlDropsHiddenContent(): boolean {
+  return SCRAPE_OPTIONS.excludeTags.some((selector) => selector.includes("aria-hidden"));
+}
 
 function retryAfterMs(response: Response): number | undefined {
   const header = response.headers.get("retry-after");
