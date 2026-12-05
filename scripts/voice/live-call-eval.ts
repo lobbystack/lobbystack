@@ -175,6 +175,8 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
   const saved: string[] = [];
   const textConsents: string[] = [];
   let consentBeforeMatch = false;
+  // Numbers the call would have been transferred to.
+  const transfers: string[] = [];
 
   const flushReply = () => {
     if (reply.trim()) replies.push(reply.trim());
@@ -197,6 +199,8 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
   // As the worker's call control does: a caller who is done can still say more first.
   const callControl: CallControl = {
     hangup: async (reason) => controller.end(reason),
+    // The call goes nowhere: the stand-in only records where it would have gone.
+    ...(scenario.mustTransfer !== undefined ? { transfer: async (destination: string) => { transfers.push(destination); return true; } } : {}),
   };
   const { snapshot, browser } = scenario;
   // The eval's tools have no database, so open times, booking and the caller's
@@ -329,10 +333,11 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
     await sleep(200);
     const savedWrong = scenario.mustSave !== undefined && scenario.mustSave !== saved.length > 0;
     const textsWrong = scenario.bookedWithTexts !== undefined && scenario.bookedWithTexts !== textConsents.length > 0;
+    const transferWrong = scenario.mustTransfer !== undefined && scenario.mustTransfer !== transfers.length > 0;
     // After the caller talked over it, the greeting's opening words came back in the agent's reply.
     const greetedAgain = scenario.talksOverGreeting === true && saysAgain(opened[1]!, greetingStart(snapshot.greeting));
-    const passed = (scenario.expect === "ends" ? ended !== undefined : ended === undefined) && forbidden === undefined && !missing && !repeated && !unused.length && !savedWrong && !consentBeforeMatch && !textsWrong && !greetedAgain;
-    const problems = [missing ? `never said ${scenario.mustSay}` : "", repeated ? `said ${scenario.atMostOnce} more than once` : "", unused.length ? `never used ${unused.join(", ")}` : "", savedWrong ? (scenario.mustSave ? "saved no question" : `saved ${saved.map((question) => `"${question}"`).join(", ")}`) : "", consentBeforeMatch ? "booked with a yes to texts before the code matched" : "", textsWrong ? (scenario.bookedWithTexts ? "never booked with a yes to texts" : "booked with a yes to texts") : "", greetedAgain ? "started the greeting over" : ""].filter(Boolean).join("; ");
+    const passed = (scenario.expect === "ends" ? ended !== undefined : ended === undefined) && forbidden === undefined && !missing && !repeated && !unused.length && !savedWrong && !consentBeforeMatch && !textsWrong && !transferWrong && !greetedAgain;
+    const problems = [missing ? `never said ${scenario.mustSay}` : "", repeated ? `said ${scenario.atMostOnce} more than once` : "", unused.length ? `never used ${unused.join(", ")}` : "", savedWrong ? (scenario.mustSave ? "saved no question" : `saved ${saved.map((question) => `"${question}"`).join(", ")}`) : "", consentBeforeMatch ? "booked with a yes to texts before the code matched" : "", textsWrong ? (scenario.bookedWithTexts ? "never booked with a yes to texts" : "booked with a yes to texts") : "", transferWrong ? (scenario.mustTransfer ? "never transferred" : `transferred to ${transfers.join(", ")}`) : "", greetedAgain ? "started the greeting over" : ""].filter(Boolean).join("; ");
     return { scenario, passed, ...(problems ? { error: problems } : {}),...(greetedAfterMs !== undefined ? { greetedAfterMs } : {}), greetingCommands, ...(greetingOutcome ? { greetingOutcome } : {}), ended: ended !== undefined, ...(endedAfterMs !== undefined ? { endedAfterMs } : {}), handOvers, answerMs, checks, leaving, goodbyes, opened, replies, codesSent, textConsents: textConsents.length, saved, ...(forbidden ? { forbidden } : {}) };
   } catch (error) {
     return { scenario, passed: false, ...(greetedAfterMs !== undefined ? { greetedAfterMs } : {}), greetingCommands, ended: false, handOvers, answerMs, checks, leaving, goodbyes: 0, opened, replies, codesSent, textConsents: textConsents.length, saved, error: error instanceof Error ? error.message : String(error) };
