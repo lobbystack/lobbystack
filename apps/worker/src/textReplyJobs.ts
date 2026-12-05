@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { createAgentModel, createConversationAgent, describeAgentUsage } from "@lobbystack/agent-core";
 import type { JobEnvelope } from "@lobbystack/contracts";
 import { withBusinessTransaction } from "@lobbystack/db";
-import { alertUnansweredText, getBusinessSnapshotForAgent, loadTextReplyContext, recordAiGenerationEvent, reserveTextReplyUsageInTransaction, saveTextReply, type DomainContext } from "@lobbystack/domain";
+import { alertUnansweredText, getBusinessSnapshotForAgent, loadTextReplyContext, recordAgentReplyFinished, recordAiGenerationEvent, reserveTextReplyUsageInTransaction, saveTextReply, type DomainContext } from "@lobbystack/domain";
 import { normalizeRuntimeLocale, runtimeLocaleName, type RuntimeLocale } from "@lobbystack/shared";
 
 import { instagramReplyText, NO_REPLY_INSTRUCTIONS } from "./instagramJobs";
@@ -57,6 +57,8 @@ export async function replyToTextMessage(domain: DomainContext, job: JobEnvelope
   const startedAt = performance.now();
   // Set once a tool saves a message or books: another attempt would do it twice.
   let acted = false;
+  // Whether the model was asked to write, and whether it returned: a reply that failed in between is recorded as an error.
+  let generation: "not_started" | "running" | "returned" = "not_started";
   try {
     const model = options.model ?? createAgentModel();
     if (!model) throw new Error("The AI chat provider is not configured.");
@@ -76,14 +78,19 @@ export async function replyToTextMessage(domain: DomainContext, job: JobEnvelope
       extraInstructions: `${TEXT_INSTRUCTIONS} They're texting from ${reply.phone}: use it as their contact and callback number unless they give another. Reply in the language of the person's latest message; if it's unclear, use ${runtimeLocaleName(locale)}.`,
       onAction: () => { acted = true; },
     });
+    generation = "running";
     const result = await agent.generate({ messages: reply.history.map((row) => ({ role: row.direction === "inbound" ? "user" as const : "assistant" as const, content: row.body })) });
+    const usage = describeAgentUsage(result.usage, performance.now() - startedAt);
+    generation = "returned";
+    void recordAgentReplyFinished(domain, { businessId, conversationId, channel: "sms", finishReason: result.finishReason, visitorLeft: false, steps: result.steps.length, outputTokens: usage.outputTokens, reasoningTokens: usage.reasoningTokens, durationMs: usage.latencyMs });
     if (!result.text.trim()) throw new Error("The AI assistant returned an empty reply.");
     const text = instagramReplyText(result.text);
     const savedId = text ? await saveTextReply(domain, { businessId, conversationId, answeringMessageId: messageId, body: textReplyBody(text, reply.firstReply ? TEXT_REPLY_DISCLOSURE[locale](snapshot.displayName.slice(0, 60)) : undefined) }) : null;
-    void recordAiGenerationEvent(domain, { businessId, operation: OPERATION, conversationId, ...(savedId ? { messageId: savedId } : {}), traceId, isStreaming: false, ...describeAgentUsage(result.usage, performance.now() - startedAt) }).catch(() => undefined);
+    void recordAiGenerationEvent(domain, { businessId, operation: OPERATION, conversationId, ...(savedId ? { messageId: savedId } : {}), traceId, isStreaming: false, ...usage }).catch(() => undefined);
     // Null when the model chose not to answer, the team took over, or a newer text arrived while the reply was written.
     return savedId ? { status: "completed", entityId: savedId } : { status: "skipped", entityId: messageId };
   } catch (error) {
+    if (generation === "running") void recordAgentReplyFinished(domain, { businessId, conversationId, channel: "sms", finishReason: "error", visitorLeft: false, durationMs: performance.now() - startedAt });
     // Only a stable category: provider errors can quote the conversation.
     void recordAiGenerationEvent(domain, { businessId, operation: OPERATION, conversationId, traceId, provider: "unknown", model: "unknown", latencyMs: performance.now() - startedAt, isStreaming: false, isError: true, error: "generation_failed" }).catch(() => undefined);
     // The team got no alert when the text came in, because this job was going to answer it.

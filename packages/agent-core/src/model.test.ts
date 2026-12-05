@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { agentModelId, createAgentModel, describeAgentUsage, liveDelegationEnvironment, supportsStructuredLiveAnswers } from "./model";
+import { agentModelId, createAgentModel, describeAgentUsage, liveDelegationEnvironment, REASONING_WEB_CHAT_MAX_OUTPUT_TOKENS, supportsStructuredLiveAnswers, WEB_CHAT_MAX_OUTPUT_TOKENS, writtenReplyMaxOutputTokens } from "./model";
 
 describe("createAgentModel", () => {
   it("defaults to gpt-6-luna on OpenAI's Responses API", () => {
@@ -25,6 +25,18 @@ describe("createAgentModel", () => {
 
 // An OpenAI-compatible endpoint gets response_format json_object without the
 // schema, so a structured answer would fail on every call.
+describe("writtenReplyMaxOutputTokens", () => {
+  it("leaves room for reasoning on OpenAI, where reasoning counts toward the cap", () => {
+    expect(writtenReplyMaxOutputTokens({})).toBe(REASONING_WEB_CHAT_MAX_OUTPUT_TOKENS);
+    expect(writtenReplyMaxOutputTokens({ AI_CHAT_REASONING_EFFORT: "low" })).toBe(REASONING_WEB_CHAT_MAX_OUTPUT_TOKENS);
+  });
+
+  it("keeps the visible reply's cap when the model doesn't reason", () => {
+    expect(writtenReplyMaxOutputTokens({ AI_CHAT_REASONING_EFFORT: "none" })).toBe(WEB_CHAT_MAX_OUTPUT_TOKENS);
+    expect(writtenReplyMaxOutputTokens({ AI_CHAT_BASE_URL: "http://127.0.0.1:18090/v1" })).toBe(WEB_CHAT_MAX_OUTPUT_TOKENS);
+  });
+});
+
 describe("supportsStructuredLiveAnswers", () => {
   it("is on for OpenAI's Responses API", () => {
     expect(supportsStructuredLiveAnswers({ OPENAI_API_KEY: "sk-test" })).toBe(true);

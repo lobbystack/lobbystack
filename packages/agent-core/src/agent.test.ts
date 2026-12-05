@@ -1,11 +1,12 @@
 import { demoSnapshot } from "@lobbystack/shared";
 import { MockLanguageModelV4 } from "ai/test";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 const { takeMessageForStaff, searchAgentKnowledge, recordUnansweredQuestion } = vi.hoisted(() => ({ takeMessageForStaff: vi.fn(), searchAgentKnowledge: vi.fn(), recordUnansweredQuestion: vi.fn(async () => null) }));
 vi.mock("@lobbystack/domain", async (importOriginal) => ({ ...await importOriginal<typeof import("@lobbystack/domain")>(), takeMessageForStaff, searchAgentKnowledge, recordUnansweredQuestion }));
 
-import { createConversationAgent, WEB_CHAT_MAX_OUTPUT_TOKENS } from "./agent";
+import { createConversationAgent } from "./agent";
+import { REASONING_WEB_CHAT_MAX_OUTPUT_TOKENS, WEB_CHAT_MAX_OUTPUT_TOKENS } from "./model";
 import type { AgentChannel } from "./tools";
 
 type LanguageModelV4CallOptions = Parameters<MockLanguageModelV4["doGenerate"]>[0];
@@ -72,7 +73,21 @@ describe("onAction", () => {
 });
 
 describe("createConversationAgent", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it("caps each website chat step's output so a reply can't run long", async () => {
+    vi.stubEnv("AI_CHAT_BASE_URL", "https://llm.example.test/v1");
+    expect((await firstCall("web_chat")).maxOutputTokens).toBe(WEB_CHAT_MAX_OUTPUT_TOKENS);
+  });
+
+  // OpenAI counts reasoning toward the cap, so a high-reasoning step needs room to write after it thinks.
+  it("gives a written reply room to reason when the chat model reasons, and still caps it", async () => {
+    vi.stubEnv("AI_CHAT_BASE_URL", "");
+    vi.stubEnv("AI_CHAT_REASONING_EFFORT", "high");
+    for (const channel of ["web_chat", "instagram", "sms"] as const) expect((await firstCall(channel)).maxOutputTokens).toBe(REASONING_WEB_CHAT_MAX_OUTPUT_TOKENS);
+    vi.stubEnv("AI_CHAT_REASONING_EFFORT", "none");
     expect((await firstCall("web_chat")).maxOutputTokens).toBe(WEB_CHAT_MAX_OUTPUT_TOKENS);
   });
 
