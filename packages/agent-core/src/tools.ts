@@ -281,7 +281,13 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
     // didn't have the detail, and nothing reached the list.
     saveUnansweredQuestion: tool({
       description: `Put the caller's question on the business's list of unanswered questions, so the team can add the answer. Use it whenever you'd have to say you don't have the information: your tools and the business facts don't answer a question about the business. Not for requests outside the business, and not when a tool failed. ${voice ? "Its result is passed on for you, so don't write a reply." : "Then tell the person you don't have that information."}`,
-      inputSchema: z.object({ question: z.string().describe(`The question, self-contained and short, as the caller would ask it. ${forTeam}`) }),
+      inputSchema: z.object({
+        question: z.string().describe(`The question, self-contained and short, as the caller would ask it. ${forTeam}`),
+        // On a call, a step that only saves ends the request with a fixed
+        // answer, so the part the agent could answer has to travel with it.
+        // Required, so the model decides each time: left optional, it was left out.
+        ...(voice ? { answeredPart: z.string().describe("The part of what the caller asked that your tools or the business facts do answer, as you'd say it to the caller, in their language, with only the rest saved as the question. An empty string when nothing answers any of it.") } : {}),
+      }),
       execute: async ({ question }, { messages }) => {
         const search = latestSearch(messages);
         if (search === "failed") return { ok: false as const, reason: "Not saved: the search failed, so it isn't known whether the business's information answers this. Say you can't check that right now." };

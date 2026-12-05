@@ -99,7 +99,15 @@ const FORMATTERS: Partial<Record<ToolName, Formatter>> = {
     return employee ? `The call is being transferred to ${employee} now.` : "The call is being transferred to a person at the business now.";
   },
   searchKnowledge: (_input, output) => (output.outcome === "unavailable" || foundPassages(output) ? undefined : NO_KNOWLEDGE),
-  saveUnansweredQuestion: (_input, output) => (output.ok === true ? NOT_ANSWERED : undefined),
+  // On a LobbyStack browser call on 2026-12-01, the agent knew who a
+  // self-hoster pays but not one detail, and the caller heard only that the
+  // business had nothing. The part it knew now comes first.
+  saveUnansweredQuestion: (input, output) => {
+    if (output.ok !== true) return undefined;
+    const answered = text(input.answeredPart);
+    const question = text(input.question)?.replace(/[.!?]+$/, "");
+    return answered ? `${answered}\n\nThe business's information doesn't answer the rest${question ? `: "${question}"` : ""}.` : NOT_ANSWERED;
+  },
 };
 
 // Direct answers that say the business doesn't have the information. GPT-Live

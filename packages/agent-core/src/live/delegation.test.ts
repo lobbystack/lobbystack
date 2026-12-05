@@ -209,7 +209,7 @@ describe("live delegation", () => {
   describe("a reply written in the step that saves an unanswered question", () => {
     const fields = { answer: "The clinic doesn't list allergy testing.", nextStep: "Would you like me to take a message for the team?", nextStepOffersMessage: true, callerDeclinedMessage: false, callerAskedForTeam: false, callerLeavingMessage: false };
     const saveAndReply: LanguageModelV4GenerateResult = {
-      content: [{ type: "tool-call", toolCallId: "call_save", toolName: "saveUnansweredQuestion", input: JSON.stringify({ question: "Do you do allergy testing?" }) }, { type: "text", text: JSON.stringify(fields) }],
+      content: [{ type: "tool-call", toolCallId: "call_save", toolName: "saveUnansweredQuestion", input: JSON.stringify({ question: "Do you do allergy testing?", answeredPart: "" }) }, { type: "text", text: JSON.stringify(fields) }],
       finishReason: { unified: "tool-calls", raw: undefined },
       usage,
       warnings: [],
@@ -310,7 +310,7 @@ describe("live delegation", () => {
     domain.searchKnowledgeEvidence.mockResolvedValueOnce({ outcome: "found", matches: [{ title: "Open source", content: "The source code is public and can be self-hosted." }] });
     const { timing, commentary, calls } = await delegate([
       toolCall("searchKnowledge", { query: "license terms for reselling" }),
-      toolCall("saveUnansweredQuestion", { question: "Which license is it under, and can I resell it?" }),
+      toolCall("saveUnansweredQuestion", { question: "Which license is it under, and can I resell it?", answeredPart: "" }),
       reply("unused"),
     ], "Is there any rule that stops me from reselling it?", { browser: true });
 

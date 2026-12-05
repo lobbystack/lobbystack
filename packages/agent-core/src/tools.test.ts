@@ -618,6 +618,14 @@ describe("unanswered questions", () => {
       }
     });
 
+    // On a call the save's result is the whole answer, so the part the agent could answer goes in it.
+    it("takes the part already answered on calls only", () => {
+      const shape = (channel: "voice" | "web_voice" | "web_chat") => Object.keys((createAgentTools({ domain: { db: {} as never }, snapshot: demoSnapshot, channel, callControl }).saveUnansweredQuestion!.inputSchema as unknown as { shape: object }).shape);
+      expect(shape("voice")).toEqual(["question", "answeredPart"]);
+      expect(shape("web_voice")).toEqual(["question", "answeredPart"]);
+      expect(shape("web_chat")).toEqual(["question"]);
+    });
+
     // On a call its result is spoken without another model step; in a chat the agent still writes the reply.
     it("tells the agent whether to write a reply", () => {
       expect(createAgentTools({ domain: { db: {} as never }, snapshot: demoSnapshot, channel: "voice", callControl }).saveUnansweredQuestion!.description).toContain("don't write a reply");

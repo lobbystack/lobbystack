@@ -95,6 +95,14 @@ describe("directToolAnswer", () => {
     expect(directToolAnswer(step({ toolName: "saveUnansweredQuestion", input: { question: "Which license is it under?" }, output: { ok: true } }))).toBe("The business's information doesn't answer this question.");
   });
 
+  // On a LobbyStack browser call on 2026-12-01, the caller heard only that the business had nothing, though it knew part of the answer.
+  it("gives the part of the answer the agent had before the part it saved", () => {
+    const saved = step({ toolName: "saveUnansweredQuestion", input: { question: "Does self-hosting go through SIP trunking?", answeredPart: "Self-hosting has no license fee. You pay Twilio for numbers and minutes, and OpenAI for the calls." }, output: { ok: true } });
+    expect(directToolAnswer(saved)).toBe("Self-hosting has no license fee. You pay Twilio for numbers and minutes, and OpenAI for the calls.\n\nThe business's information doesn't answer the rest: \"Does self-hosting go through SIP trunking\".");
+    expect(directAnswerIsUnanswered(saved)).toBe(true);
+    expect(directToolAnswer(step({ toolName: "saveUnansweredQuestion", input: { question: "Which license is it under?", answeredPart: "  " }, output: { ok: true } }))).toBe("The business's information doesn't answer this question.");
+  });
+
   // OpenAI's GPT-Live guide: commentary is spoken in GPT-Live's own words, so
   // it carries facts; what to do with them lives in the live instructions.
   it("hands GPT-Live facts, never instructions about what to say", () => {

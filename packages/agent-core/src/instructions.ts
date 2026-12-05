@@ -112,7 +112,7 @@ const LIVE_CLAIMED_ACTIONS_RULE = "Never say you did, set up, created, checked o
 /** The backend agent and website chat answer from the profile when it has the answer, and search when it doesn't. */
 export const FACTS_FIRST_RULE = "The business profile and the other business facts below count as looked up. When they answer a question, answer from them without searching, and search when they don't. Use your tools for opening hours, open times, appointments and messages.";
 /** Shared by GPT-Live and the backend agent: no guesses, but a conclusion a fact states plainly is an answer. */
-export const PLAIN_CONCLUSION_RULE = "You may state a conclusion that follows directly from a fact you have: when the facts name the provider or product the business uses, that answers whether it uses a different one. Never fill a gap with general knowledge about the world.";
+export const PLAIN_CONCLUSION_RULE = "You may state a conclusion that follows directly from a fact you have: when the facts name the provider or product the business uses, that answers whether it uses a different one, so say no and name the one it uses. Such a conclusion is an answer, not a gap: give it without looking anything up, and don't save it as a question. Never fill a gap with general knowledge about the world.";
 // The profile and a searched page can both quote prices, and a page can show
 // an example. One short line, so it doesn't crowd the rest.
 const CONFLICTING_PRICES_RULE = "When the business facts and a search result give different prices, use the one that is specific and clearly the business's own offer, never an example or illustration. If you can't tell, say only what you're sure of and offer to take a message.";
@@ -122,8 +122,9 @@ const CONFLICTING_PRICES_RULE = "When the business facts and a search result giv
 // said who the self-hoster pays, but the agent said it had nothing that
 // answered, because neither covered one part of the question.
 /** The backend agent and website chat give the part of an answer they have. */
-export function partialAnswerRule(saves: boolean): string {
-  return `When what you have answers part of a question, give that part, then say which part you don't have${saves ? ", save that part with saveUnansweredQuestion," : ""} and offer a message for that part only. Never say you have nothing on a question you can partly answer.`;
+export function partialAnswerRule(saves: boolean, voice: boolean): string {
+  const save = !saves ? "" : voice ? ", save that part with saveUnansweredQuestion, with the part you can answer as answeredPart," : ", save that part with saveUnansweredQuestion,";
+  return `When what you have answers part of a question, give that part, then say which part you don't have${save} and offer a message for that part only. Never say you have nothing on a question you can partly answer.`;
 }
 
 /** Questions the agent can't answer reach the business's list of unanswered questions through this. */
@@ -181,7 +182,7 @@ export function buildAgentInstructions(snapshot: BusinessContextSnapshot, conver
     "Never state availability, prices or policies that neither the business facts below nor a tool result gives.",
     PLAIN_CONCLUSION_RULE,
     CONFLICTING_PRICES_RULE,
-    partialAnswerRule(capabilities.tools.includes("saveUnansweredQuestion")),
+    partialAnswerRule(capabilities.tools.includes("saveUnansweredQuestion"), voice),
     // Told only to say so and offer a message, the agent offered one and skipped the save.
     capabilities.tools.includes("saveUnansweredQuestion")
       ? "Answer questions about the business only from your tools and the business facts below, never from general knowledge or a guess. When they don't have the answer, first save the question with saveUnansweredQuestion, then say you don't have that information and offer to take a message so the team can follow up, unless one was already offered."

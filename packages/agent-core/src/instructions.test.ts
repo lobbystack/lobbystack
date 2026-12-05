@@ -686,6 +686,7 @@ describe("staying on topic", () => {
       expect(instructions).toContain(PLAIN_CONCLUSION_RULE);
     }
     expect(PLAIN_CONCLUSION_RULE).toContain("Never fill a gap with general knowledge about the world.");
+    expect(PLAIN_CONCLUSION_RULE).toContain("so say no and name the one it uses. Such a conclusion is an answer, not a gap");
   });
 
   it("has GPT-Live answer from the profile itself, and still delegate open times and bookings", () => {
@@ -703,15 +704,15 @@ describe("staying on topic", () => {
 
   // On a LobbyStack browser call on 2026-12-01, the agent said it had nothing on a question it could half answer.
   it("has the backend and website chat give the part of an answer they have, and save the rest", () => {
-    for (const channel of ["web_chat", "voice", "web_voice"] as const) {
-      const instructions = buildAgentInstructions(demoSnapshot, { channel });
-      expect(instructions).toContain(partialAnswerRule(true));
-      expect(partialAnswerRule(true)).toContain("give that part, then say which part you don't have, save that part with saveUnansweredQuestion, and offer a message for that part only.");
-    }
+    expect(buildAgentInstructions(demoSnapshot, { channel: "web_chat" })).toContain(partialAnswerRule(true, false));
+    expect(partialAnswerRule(true, false)).toContain("give that part, then say which part you don't have, save that part with saveUnansweredQuestion, and offer a message for that part only.");
+    // On a call, a save ends the request with a fixed answer, so the answered part goes with it.
+    for (const channel of ["voice", "web_voice"] as const) expect(buildAgentInstructions(demoSnapshot, { channel })).toContain(partialAnswerRule(true, true));
+    expect(partialAnswerRule(true, true)).toContain("save that part with saveUnansweredQuestion, with the part you can answer as answeredPart,");
     // A prospect demo saves nothing, so its rule doesn't name the tool.
     const demo = buildAgentInstructions(demoSnapshot, { channel: "web_voice", intakeOnly: true });
-    expect(demo).toContain(partialAnswerRule(false));
-    expect(partialAnswerRule(false)).not.toContain("saveUnansweredQuestion");
+    expect(demo).toContain(partialAnswerRule(false, true));
+    expect(partialAnswerRule(false, true)).not.toContain("saveUnansweredQuestion");
   });
 
   it("keeps website chat replies short", () => {
