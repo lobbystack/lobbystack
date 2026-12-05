@@ -8,6 +8,13 @@ import { buildAgentInstructions } from "./instructions";
 import { directToolAnswer } from "./live/directAnswer";
 import { LIVE_ANSWER_SCHEMA } from "./live/messageOffer";
 import { withSafetyIdentifier, writtenReplyMaxOutputTokens } from "./model";
+
+/**
+ * A live call's caller waits in silence for the answer, so a failed model
+ * request gets one retry instead of the SDK's two. Written replies keep the
+ * SDK's default.
+ */
+export const LIVE_AGENT_MAX_RETRIES = 1;
 import { createAgentTools, type AgentToolContext } from "./tools";
 
 /** Its result's output is a LIVE_ANSWER_SCHEMA object when built with structuredLiveAnswers, and plain text otherwise. */
@@ -56,6 +63,7 @@ export function createConversationAgent(input: {
     // A chat, a text or an Instagram message needs text to send, and a step
     // that ends on a tool call has none. So the last step can only save the
     // question or write, and the step after a save can only write.
+    ...(written ? {} : { maxRetries: LIVE_AGENT_MAX_RETRIES }),
     ...(written ? { maxOutputTokens: writtenReplyMaxOutputTokens(), prepareStep: ({ steps, stepNumber }: { steps: ReadonlyArray<AgentStep>; stepNumber: number }) => lastStepTools(steps, stepNumber, SAVE_TOOL in tools) } : {}),
     ...(input.onAction ? { onStepEnd: ({ toolResults }: { toolResults: ReadonlyArray<{ toolName: string; output: unknown }> }) => { if (toolResults.some(changedSomething)) input.onAction?.(); } } : {}),
   });

@@ -42,6 +42,7 @@ vi.mock("@lobbystack/agent-core", async () => ({
   agentModelId: () => ({ provider: "openai", model: "gpt-6-luna" }),
   describeAgentUsage: (usage: { inputTokens: number; outputTokens: number }, latencyMs: number) => ({ provider: "openai", model: "gpt-6-luna", latencyMs, inputTokens: usage.inputTokens, outputTokens: usage.outputTokens, totalCostUsd: 0.00021 }),
   WRAP_UP_MAX_MS: 30_000,
+  LIVE_MODEL_ATTEMPT_TIMEOUT_MS: 12_000,
   SILENCE_CHECK_IN_MS: 8_000,
   SILENCE_TIMEOUT_MS: 8_000,
   LiveCallController: class {
@@ -908,9 +909,9 @@ describe("live call latency telemetry", () => {
 
   const delegation = { delegationId: "del_1", offsetMs: 4_000, transcriptWaitMs: 12, queueMs: 0, superseded: false, agentMs: 1_800, totalMs: 1_812, tools: ["getBusinessHours", "getBusinessHours"], modelSteps: 1, directAnswer: true, stepMs: [1_800], toolMs: 40, answer: "We're open until 5.", failed: false };
 
-  it("answers delegations on the delegation model and speaks direct tool answers", async () => {
+  it("answers delegations on the delegation model, which cuts a request with no response in time, and speaks direct tool answers", async () => {
     await startCall();
-    expect(mocks.createAgentModel).toHaveBeenLastCalledWith({ AI_CHAT_REASONING_EFFORT: "low" });
+    expect(mocks.createAgentModel).toHaveBeenLastCalledWith({ AI_CHAT_REASONING_EFFORT: "low" }, { attemptTimeoutMs: 12_000 });
     expect(mocks.createConversationAgent).toHaveBeenLastCalledWith(expect.objectContaining({ directToolAnswers: true }));
   });
 

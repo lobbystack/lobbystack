@@ -1,7 +1,7 @@
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
-import { callerIsDone, callerIsLeaving, closeLiveSession, createAgentModel, createConversationAgent, LiveCallController, liveDelegationEnvironment, liveLanguage, SILENCE_CHECK_IN_MS, SILENCE_TIMEOUT_MS, supportsStructuredLiveAnswers, WRAP_UP_MAX_MS, type AgentChannel, type CallControl, type KeypadPasscodeCheck, type LiveCallSetup, type LiveCallSummary, withCallLanguage, withSafetyIdentifier } from "@lobbystack/agent-core";
+import { callerIsDone, callerIsLeaving, closeLiveSession, createAgentModel, createConversationAgent, LIVE_MODEL_ATTEMPT_TIMEOUT_MS, LiveCallController, liveDelegationEnvironment, liveLanguage, SILENCE_CHECK_IN_MS, SILENCE_TIMEOUT_MS, supportsStructuredLiveAnswers, WRAP_UP_MAX_MS, type AgentChannel, type CallControl, type KeypadPasscodeCheck, type LiveCallSetup, type LiveCallSummary, withCallLanguage, withSafetyIdentifier } from "@lobbystack/agent-core";
 import {
   blockLiveCaller,
   checkNumberTrialMinutes,
@@ -225,8 +225,9 @@ export function createLiveCallHandler(input: { domain: DomainContext; attachLock
   };
   const client = process.env.OPENAI_API_KEY ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY, maxRetries: 0 }) : undefined;
   // The caller waits in silence while the agent works, so delegation runs on
-  // its own reasoning effort (low unless AI_DELEGATION_* says otherwise).
-  const model = createAgentModel(liveDelegationEnvironment());
+  // its own reasoning effort (low unless AI_DELEGATION_* says otherwise), and
+  // a request with no response in time is cut and retried.
+  const model = createAgentModel(liveDelegationEnvironment(), { attemptTimeoutMs: LIVE_MODEL_ATTEMPT_TIMEOUT_MS });
   // Answers come back with the next step in its own field where the endpoint
   // enforces the schema, so a repeated message offer can be dropped.
   const structuredLiveAnswers = supportsStructuredLiveAnswers();

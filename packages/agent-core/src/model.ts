@@ -226,23 +226,51 @@ export function createSummaryModel(environment: AgentModelEnvironment = process.
   return model ? { model, modelId: agentModelId(summary) } : undefined;
 }
 
+/**
+ * How long one request from a live call's model may wait for OpenAI's
+ * response before it counts as a failed attempt the SDK retries. With one
+ * retry and the SDK's 2-second backoff, a step that hangs twice gives up
+ * after 26 seconds, inside the 30 seconds a delegation may take.
+ */
+export const LIVE_MODEL_ATTEMPT_TIMEOUT_MS = 12_000;
+
+/**
+ * fetch with a limit on each request. The SDK's own timeouts cover a step's
+ * attempts together, so a hung first attempt would leave no time to retry.
+ * A request past the limit fails as a network error, which the SDK retries;
+ * an abort from the caller stays an abort.
+ */
+export function fetchWithAttemptTimeout(timeoutMs: number): typeof globalThis.fetch {
+  return async (input, init) => {
+    const attempt = AbortSignal.timeout(timeoutMs);
+    try {
+      return await globalThis.fetch(input, { ...init, signal: init?.signal ? AbortSignal.any([init.signal, attempt]) : attempt });
+    } catch (error) {
+      if (attempt.aborted && !init?.signal?.aborted) throw new TypeError("fetch failed", { cause: new Error(`No response within ${timeoutMs} ms.`) });
+      throw error;
+    }
+  };
+}
+
 // OpenAI itself gets the Responses API: its reasoning models only accept
 // tools with reasoning turned on there. Any other OpenAI-compatible endpoint
-// gets chat completions, which is all most of them speak.
-export function createAgentModel(environment: AgentModelEnvironment = process.env): LanguageModel | undefined {
+// gets chat completions, which is all most of them speak. A live call's model
+// passes attemptTimeoutMs; written replies keep the provider's own fetch.
+export function createAgentModel(environment: AgentModelEnvironment = process.env, options: { attemptTimeoutMs?: number } = {}): LanguageModel | undefined {
   const baseURL = environment.AI_CHAT_BASE_URL?.trim() || DEFAULT_BASE_URL;
   const apiKey = environment.AI_CHAT_API_KEY?.trim() || environment.OPENAI_API_KEY?.trim();
   if (!apiKey && baseURL === DEFAULT_BASE_URL) return undefined;
   const { provider: name, model } = agentModelId(environment);
+  const transport = { ...(apiKey ? { apiKey } : {}), ...(options.attemptTimeoutMs ? { fetch: fetchWithAttemptTimeout(options.attemptTimeoutMs) } : {}) };
   if (usesOpenAI(environment)) {
     const tier = serviceTier(environment);
     const openai: OpenAILanguageModelResponsesOptions = { reasoningEffort: reasoningEffort(environment), store: false, ...(tier ? { serviceTier: tier } : {}) };
     return wrapLanguageModel({
-      model: createOpenAI({ ...(apiKey ? { apiKey } : {}) }).responses(model),
+      model: createOpenAI(transport).responses(model),
       middleware: defaultSettingsMiddleware({ settings: { providerOptions: { openai } } }),
     });
   }
-  const provider = createOpenAICompatible({ name, baseURL, ...(apiKey ? { apiKey } : {}) });
+  const provider = createOpenAICompatible({ name, baseURL, ...transport });
   return wrapLanguageModel({
     model: provider.chatModel(model),
     middleware: defaultSettingsMiddleware({ settings: { temperature: 0.2 } }),

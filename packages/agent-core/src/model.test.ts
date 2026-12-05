@@ -148,3 +148,43 @@ describe("withSafetyIdentifier", () => {
     expect(JSON.stringify(requests[0]!.body)).not.toContain(businessSafetyIdentifier(businessId));
   });
 });
+
+describe("attempt timeout", () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  /** fetch that answers only when its request is aborted. */
+  function hangingFetch() {
+    const fetch = vi.fn((_url: string | URL | Request, init?: RequestInit) => new Promise<Response>((_resolve, reject) => {
+      init?.signal?.addEventListener("abort", () => reject(init.signal!.reason));
+    }));
+    vi.stubGlobal("fetch", fetch);
+    return fetch;
+  }
+
+  it("cuts a request with no response and lets the SDK retry it", async () => {
+    const fetch = hangingFetch();
+    const model = createAgentModel({ OPENAI_API_KEY: "sk-test" }, { attemptTimeoutMs: 50 })!;
+    await expect(generateText({ model, prompt: "Hi", maxRetries: 1 })).rejects.toThrow(/No response within 50 ms/);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("leaves the caller's own abort an abort, without a retry", async () => {
+    const fetch = hangingFetch();
+    const model = createAgentModel({ AI_CHAT_BASE_URL: "http://127.0.0.1:18090/v1", AI_CHAT_MODEL: "local-model" }, { attemptTimeoutMs: 60_000 })!;
+    const abort = new AbortController();
+    const result = generateText({ model, prompt: "Hi", maxRetries: 1, abortSignal: abort.signal });
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+    abort.abort();
+    await expect(result).rejects.toMatchObject({ name: "AbortError" });
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it("isn't added to a model created without it, as written replies are", async () => {
+    const requests = captureProviderRequests();
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    await generateText({ model: createAgentModel({ OPENAI_API_KEY: "sk-test" })!, prompt: "Hi" });
+    expect(requests).toHaveLength(1);
+    expect(timeout).not.toHaveBeenCalled();
+    timeout.mockRestore();
+  });
+});
