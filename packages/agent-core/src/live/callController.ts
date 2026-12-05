@@ -213,8 +213,12 @@ const TRANSCRIPT_WAIT_MS = 300;
 // GPT-Live ignored session.instructions.append for greetings: on calls from
 // October 3 to 8, 8 of 16 acknowledged commands went unspoken until the caller
 // spoke, or for good. It spoke session.commentary.append within 0.7 seconds on
-// 4 calls out of 4. After 4.5 seconds of silence the worker still sends the
-// command again, up to this many commands in all.
+// 4 calls out of 4. On gpt-live-1.1 (voice eval, 2026-12-05), commentary
+// greeted word for word on the first command in 44 runs of 44, median 0.7 s.
+// OpenAI's verbatim form, instructions.append with "<say>", greeted in 10 of
+// 10 but read the tags aloud in 2 and started at 1.3 s.
+// After 4.5 seconds of silence the worker still sends the command again, up
+// to this many commands in all.
 const GREETING_RETRY_MS = 4_500;
 const GREETING_COMMANDS = 3;
 // With no speech this long after a greeting command that won't be retried,
