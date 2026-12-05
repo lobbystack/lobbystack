@@ -191,5 +191,32 @@ export const PRODUCT_UPDATE_ENTRIES: readonly ProductUpdateEntry[] = [
         "href": "https://lobbystack.com/sr/changelog/#website-chat"
       }
     }
+  },
+  {
+    "slug": "general-knowledge",
+    "pubDate": "2026-12-05T00:00:00.000Z",
+    "dashboardHref": "/agents/primary/rules",
+    "copy": {
+      "en": {
+        "title": "Your agent explains terms from your field",
+        "description": "Callers can ask what a term or a procedure means. Your agent explains it as general information, and a rule turns this off.",
+        "href": "https://lobbystack.com/changelog/#general-knowledge"
+      },
+      "fr": {
+        "title": "Votre agent explique les termes de votre domaine",
+        "description": "Les appelants peuvent demander ce que veut dire un terme ou une intervention. Votre agent l'explique comme une information générale, et une règle désactive ce comportement.",
+        "href": "https://lobbystack.com/fr/changelog/#general-knowledge"
+      },
+      "es": {
+        "title": "Su agente explica los términos de su sector",
+        "description": "Quien llama puede preguntar qué significa un término o un procedimiento. Su agente lo explica como información general, y una regla lo desactiva.",
+        "href": "https://lobbystack.com/es/changelog/#general-knowledge"
+      },
+      "sr": {
+        "title": "Agent objašnjava pojmove iz vaše oblasti",
+        "description": "Pozivaoci mogu da pitaju šta znači neki pojam ili postupak. Agent to objasni kao opštu informaciju, a pravilo to isključuje.",
+        "href": "https://lobbystack.com/sr/changelog/#general-knowledge"
+      }
+    }
   }
 ];
