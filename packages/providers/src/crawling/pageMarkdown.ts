@@ -1,8 +1,9 @@
 /**
  * Drops script text a scraped page's markdown can still hold, such as a docs
- * site's inline theme script, its framework's page data, or a JSON blob, so
- * it isn't chunked and stored as knowledge. Code inside fenced blocks stays:
- * a docs page's examples are content.
+ * site's inline theme script, its framework's page data, its head tags, or a
+ * JSON blob, so it isn't chunked and stored as knowledge, and the link to
+ * skip to the page's content. A heading that links to itself keeps its text.
+ * Code inside fenced blocks stays: a docs page's examples are content.
  */
 export function cleanPageMarkdown(markdown: string): string {
   const kept: string[] = [];
@@ -14,9 +15,46 @@ export function cleanPageMarkdown(markdown: string): string {
       kept.push(line);
       continue;
     }
-    if (fence !== null || !isScriptText(line)) kept.push(line);
+    if (fence !== null) kept.push(line);
+    else if (!isScriptText(line) && !isTagText(line) && !SKIP_LINK.test(line.trim())) kept.push(line.replace(LINKED_HEADING, "$1 $2"));
   }
   return kept.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+// A heading that links to itself, as docs sites write their anchors: "## [Navigate to header: Billing](…#billing) Billing" reads "## Billing".
+const LINKED_HEADING = /^(#{1,6}) \[(?:Navigate to header: )?([^\]\n]{1,200})\]\([^)\s]*\) \2\s*$/;
+// The link a page puts first for keyboard users.
+const SKIP_LINK = /^\[Skip to (?:main )?content\]\([^)\s]*\)$/i;
+// Where an HTML tag opens and closes, written plainly or escaped inside a script's string.
+const TAG_OPEN = /<|\\*u003c|&lt;/gi;
+const TAG_CLOSE = />|\\*u003e|&gt;/i;
+const TAG_NAME = /^\/?[a-z]/i;
+// The most characters one tag takes, its attributes included.
+const TAG_LENGTH = 500;
+
+/**
+ * A run of HTML tags left as text, such as a docs site's head tags escaped
+ * in its page data: three or more tags that take up most of the line. Each
+ * tag's end is looked for within TAG_LENGTH characters of its start, so the
+ * line is read once.
+ */
+function isTagText(line: string): boolean {
+  const text = line.trim();
+  if (text.length < 80) return false;
+  let tags = 0;
+  let tagCharacters = 0;
+  TAG_OPEN.lastIndex = 0;
+  for (let open = TAG_OPEN.exec(text); open; open = TAG_OPEN.exec(text)) {
+    const nameAt = open.index + open[0].length;
+    if (!TAG_NAME.test(text.slice(nameAt, nameAt + 2))) continue;
+    const close = TAG_CLOSE.exec(text.slice(nameAt, nameAt + TAG_LENGTH));
+    if (!close) continue;
+    const end = nameAt + close.index + close[0].length;
+    tags += 1;
+    tagCharacters += end - open.index;
+    TAG_OPEN.lastIndex = end;
+  }
+  return tags >= 3 && tagCharacters > text.length * 0.7;
 }
 
 // Framework page data and the inline scripts sites run before their page draws.

@@ -435,6 +435,14 @@ describe("searchKnowledge", () => {
     return { outcome: result.outcome, titles: result.matches.map((match) => match.title) };
   }
 
+  it("searches a caller's question and its translation in one call", async () => {
+    vi.mocked(searchKnowledgeEvidence).mockResolvedValueOnce(evidence(["Pricing"]));
+    const tools = createAgentTools({ domain: { db: {} as never }, channel: "web_chat", snapshot: demoSnapshot });
+    const execute = tools.searchKnowledge!.execute! as (input: object, options: object) => Promise<{ outcome: string }>;
+    await execute({ query: "Combien coûte un appel ?", restatements: ["How much does a call cost?"] }, { toolCallId: "1", messages: [] });
+    expect(searchKnowledgeEvidence).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ query: "Combien coûte un appel ?", restatements: ["How much does a call cost?"] }));
+  });
+
   it("keeps every evidence match ahead of snippets that only share common words", async () => {
     const snippets = ["Welcome", "Team", "History", "Insurance", "Hours", "Directions", "Pets"].map(chatter);
     await expect(search("What are the parking rates?", snippets, evidence(["Parking", "Rates", "Garage"]))).resolves.toEqual({ outcome: "found", titles: ["Parking", "Rates", "Garage"] });
@@ -451,7 +459,7 @@ describe("searchKnowledge", () => {
     await expect(search("what are the", snippets, new Error("search down"))).resolves.toEqual({ outcome: "unavailable", titles: [] });
   });
 
-  it("adds relevant snippets after the evidence, strongest first, within six matches", async () => {
+  it("ranks relevant snippets with the evidence, a snippet first at each rank, within six matches", async () => {
     const snippets = [
       snippet("Clinic history", "The clinic opened in 1990.", 9),
       snippet("Parking fees", "Parking costs $5 a day. Fees are waived for seniors.", 1),
@@ -459,8 +467,8 @@ describe("searchKnowledge", () => {
       snippet("Seniors", "Parking fees are waived for seniors.", 5),
       ...["Welcome", "Team"].map(chatter),
     ];
-    await expect(search("Parking fees at the downtown clinic", snippets, evidence(["Garage", "Rates", "Map"]))).resolves.toEqual({ outcome: "found", titles: ["Garage", "Rates", "Map", "Getting here", "Seniors", "Parking fees"] });
-    await expect(search("Parking fees at the downtown clinic", snippets, evidence(["Garage", "Rates", "Map", "Lot", "Street"]))).resolves.toEqual({ outcome: "found", titles: ["Garage", "Rates", "Map", "Lot", "Street", "Getting here"] });
+    await expect(search("Parking fees at the downtown clinic", snippets, evidence(["Garage", "Rates", "Map"]))).resolves.toEqual({ outcome: "found", titles: ["Getting here", "Garage", "Seniors", "Rates", "Parking fees", "Map"] });
+    await expect(search("Parking fees at the downtown clinic", snippets, evidence(["Garage", "Rates", "Map", "Lot", "Street"]))).resolves.toEqual({ outcome: "found", titles: ["Getting here", "Garage", "Seniors", "Rates", "Parking fees", "Map"] });
   });
 
   it("falls back to relevant snippets when knowledge search fails", async () => {
@@ -477,15 +485,15 @@ describe("searchKnowledge", () => {
     await expect(search("park", snippets, evidence([]))).resolves.toEqual({ outcome: "found", titles: ["Lot"] });
   });
 
-  it("gives snippets only the token budget the evidence leaves", async () => {
+  it("keeps snippets and evidence within the token budget", async () => {
     // About 1,000 tokens each, like the longest pasted snippets in production.
     const long = (title: string) => snippet(title, `Parking rules for ${title}. ${"Visitors park in marked bays only. ".repeat(110)}`);
     const snippets = ["North lot", "South lot", "East lot", "West lot"].map(long);
     // Small evidence leaves room for two long snippets, not four.
-    await expect(search("parking rules", snippets, evidence(["Garage"]))).resolves.toEqual({ outcome: "found", titles: ["Garage", "North lot", "South lot"] });
-    // Evidence that fills most of the budget stays whole, and no long snippet fits after it.
+    await expect(search("parking rules", snippets, evidence(["Garage"]))).resolves.toEqual({ outcome: "found", titles: ["North lot", "Garage", "South lot"] });
+    // Long evidence and long snippets take turns until the budget is spent.
     const fullEvidence = evidence(["Garage", "Rates"], "Garage parking rates and hours. ".repeat(140));
-    await expect(search("parking rules", snippets, fullEvidence)).resolves.toEqual({ outcome: "found", titles: ["Garage", "Rates"] });
+    await expect(search("parking rules", snippets, fullEvidence)).resolves.toEqual({ outcome: "found", titles: ["North lot", "Garage"] });
     // The fallback path keeps the same budget.
     await expect(search("parking rules", snippets, new Error("search down"))).resolves.toEqual({ outcome: "found", titles: ["North lot", "South lot"] });
   });

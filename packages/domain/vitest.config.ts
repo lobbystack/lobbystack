@@ -13,6 +13,8 @@ export default defineConfig({
       "@lobbystack/providers/telnyx": `${root}/packages/providers/src/telnyx`,
       "@lobbystack/providers/twilio": `${root}/packages/providers/src/twilio`,
       "@lobbystack/providers/calendar": `${root}/packages/providers/src/calendar.ts`,
+      "@lobbystack/providers/crawling/firecrawl": `${root}/packages/providers/src/crawling/firecrawl.ts`,
+      "@lobbystack/providers/crawling/pageMarkdown": `${root}/packages/providers/src/crawling/pageMarkdown.ts`,
       "@lobbystack/providers/crawling/urlSafety": `${root}/packages/providers/src/crawling/urlSafety.ts`,
       "@lobbystack/providers/crypto/secretBox": `${root}/packages/providers/src/crypto/secretBox.ts`,
       "@lobbystack/providers/crypto/signedPayload": `${root}/packages/providers/src/crypto/signedPayload.ts`,

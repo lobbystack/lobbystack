@@ -244,6 +244,7 @@ export const SCHEMA_MIGRATIONS = [
   "0240_website_ingestion_expected_count.sql",
   "0242_number_registrations.sql",
   "0243_number_registration_billing.sql",
+  "0244_knowledge_snippet_embeddings.sql",
 ] as const;
 
 const CONCURRENT_INDEX_DIRECTIVE = /^-- lobbystack:concurrent-index ([a-z][a-z0-9_]*)$/m;
