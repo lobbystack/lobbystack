@@ -32,6 +32,8 @@ vi.mock("@lobbystack/agent-core", async () => ({
   callerIsLeaving: mocks.callerIsLeaving,
   createAgentModel: mocks.createAgentModel,
   createConversationAgent: mocks.createConversationAgent,
+  // Tags the model with the business it was given for, so a test can see which model a check ran on.
+  withSafetyIdentifier: (model: object, businessId: string) => ({ ...model, safetyIdentifierFor: businessId }),
   liveDelegationEnvironment: () => ({ AI_CHAT_REASONING_EFFORT: "low" }),
   liveLanguage: () => "English",
   // Tags the greeting so a test can see the picked language reached the setup.
@@ -1021,24 +1023,24 @@ describe("live call latency telemetry", () => {
     expect(mocks.recordAiGenerationEvent.mock.calls[0]![1]).not.toHaveProperty("totalCostUsd");
   });
 
-  it("checks a caller who spoke after the call was ended on the delegation model, and logs live.caller_done_check", async () => {
+  it("checks a caller who spoke after the call was ended on the delegation model with the business's safety identifier, and logs live.caller_done_check", async () => {
     const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
     const options = await startCall();
     const setup = await (options.setup as unknown as Promise<{ callerDone: (conversation: string, abortSignal: AbortSignal) => Promise<boolean> }>);
     const signal = new AbortController().signal;
     await expect(setup.callerDone("Caller: Bye!", signal)).resolves.toBe(true);
-    expect(mocks.callerIsDone).toHaveBeenCalledWith(mocks.createAgentModel.mock.results.at(-1)!.value, "Caller: Bye!", signal);
+    expect(mocks.callerIsDone).toHaveBeenCalledWith({ ...mocks.createAgentModel.mock.results.at(-1)!.value, safetyIdentifierFor: "biz_1" }, "Caller: Bye!", signal);
     expect(info).toHaveBeenCalledWith(expect.stringMatching(/^\{"event":"live\.caller_done_check","sessionId":"live_2","done":true,"ms":\d+\}$/));
     info.mockRestore();
   });
 
-  it("checks a goodbye GPT-Live didn't hand over on the delegation model, and logs live.missed_goodbye_check", async () => {
+  it("checks a goodbye GPT-Live didn't hand over on the delegation model with the business's safety identifier, and logs live.missed_goodbye_check", async () => {
     const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
     const options = await startCall();
     const setup = await (options.setup as unknown as Promise<{ callerLeaving: (conversation: string, abortSignal: AbortSignal) => Promise<boolean> }>);
     const signal = new AbortController().signal;
     await expect(setup.callerLeaving("Caller: Bye bye.", signal)).resolves.toBe(true);
-    expect(mocks.callerIsLeaving).toHaveBeenCalledWith(mocks.createAgentModel.mock.results.at(-1)!.value, "Caller: Bye bye.", signal);
+    expect(mocks.callerIsLeaving).toHaveBeenCalledWith({ ...mocks.createAgentModel.mock.results.at(-1)!.value, safetyIdentifierFor: "biz_1" }, "Caller: Bye bye.", signal);
     expect(info).toHaveBeenCalledWith(expect.stringMatching(/^\{"event":"live\.missed_goodbye_check","sessionId":"live_2","leaving":true,"ms":\d+\}$/));
     info.mockRestore();
   });

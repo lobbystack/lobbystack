@@ -6,7 +6,8 @@ const { takeMessageForStaff, searchAgentKnowledge, recordUnansweredQuestion } = 
 vi.mock("@lobbystack/domain", async (importOriginal) => ({ ...await importOriginal<typeof import("@lobbystack/domain")>(), takeMessageForStaff, searchAgentKnowledge, recordUnansweredQuestion }));
 
 import { createConversationAgent } from "./agent";
-import { REASONING_WEB_CHAT_MAX_OUTPUT_TOKENS, WEB_CHAT_MAX_OUTPUT_TOKENS } from "./model";
+import { businessSafetyIdentifier, createAgentModel, REASONING_WEB_CHAT_MAX_OUTPUT_TOKENS, WEB_CHAT_MAX_OUTPUT_TOKENS } from "./model";
+import { captureProviderRequests } from "./providerRequests.testing";
 import type { AgentChannel } from "./tools";
 
 type LanguageModelV4CallOptions = Parameters<MockLanguageModelV4["doGenerate"]>[0];
@@ -173,5 +174,26 @@ describe("unanswered questions in a website chat", () => {
     await chat("empty");
     expect(recordUnansweredQuestion).toHaveBeenCalledOnce();
     expect(recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), { businessId: demoSnapshot.businessId, question: "license terms", channel: "web_chat", conversationId: "chat_1" });
+  });
+});
+
+describe("safety identifier", () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it.each(["web_chat", "sms", "voice"] as const)("goes to OpenAI with every %s request, hashed from the business", async (channel) => {
+    const requests = captureProviderRequests();
+    const agent = createConversationAgent({ model: createAgentModel({ OPENAI_API_KEY: "sk-test" })!, context: { domain: { db: {} as never }, snapshot: demoSnapshot, channel } });
+    await agent.generate({ prompt: "When do you close?" });
+    expect(requests.length).toBeGreaterThan(0);
+    for (const { body } of requests) expect(body.safety_identifier).toBe(businessSafetyIdentifier(demoSnapshot.businessId));
+    expect(JSON.stringify(requests)).not.toContain(demoSnapshot.businessId);
+  });
+
+  it("stays off another OpenAI-compatible endpoint", async () => {
+    const requests = captureProviderRequests();
+    const agent = createConversationAgent({ model: createAgentModel({ AI_CHAT_BASE_URL: "http://127.0.0.1:18090/v1", AI_CHAT_MODEL: "local-model" })!, context: { domain: { db: {} as never }, snapshot: demoSnapshot, channel: "voice" } });
+    await agent.generate({ prompt: "When do you close?" });
+    expect(requests.length).toBeGreaterThan(0);
+    for (const { body } of requests) expect(body).not.toHaveProperty("safety_identifier");
   });
 });

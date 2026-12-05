@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 import { createOpenAI, type OpenAILanguageModelResponsesOptions } from "@ai-sdk/openai";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { trimTrailingSlashes, type AiUsage } from "@lobbystack/shared";
@@ -191,6 +193,30 @@ export async function generateSummaryObject<SCHEMA extends z.ZodType>(input: {
   });
   const usage = describeAgentUsage(result.totalUsage, performance.now() - startedAt, callSummaryEnvironment(input.environment ?? process.env));
   return { output: result.output as z.infer<SCHEMA>, usage };
+}
+
+// The provider name createAgentModel's OpenAI model reports. Other
+// OpenAI-compatible endpoints report "<name>.chat".
+const OPENAI_RESPONSES_PROVIDER = "openai.responses";
+
+/**
+ * OpenAI's safety identifier for a business: a SHA-256 of its id, so OpenAI
+ * can tell businesses apart without learning which one. 64 hex characters,
+ * OpenAI's limit. Never derived from the caller or visitor.
+ */
+export function businessSafetyIdentifier(businessId: string): string {
+  return createHash("sha256").update(`lobbystack-business:${businessId}`).digest("hex");
+}
+
+/**
+ * The model, sending the business's safety identifier with every request
+ * when it runs on OpenAI's Responses API. Any other model comes back as it is,
+ * since other endpoints don't take the option.
+ */
+export function withSafetyIdentifier(model: LanguageModel, businessId: string): LanguageModel {
+  if (typeof model === "string" || model.provider !== OPENAI_RESPONSES_PROVIDER) return model;
+  const openai: OpenAILanguageModelResponsesOptions = { safetyIdentifier: businessSafetyIdentifier(businessId) };
+  return wrapLanguageModel({ model, middleware: defaultSettingsMiddleware({ settings: { providerOptions: { openai } } }) });
 }
 
 /** The call-summary model and its id, or undefined when no text model is configured. */

@@ -7,7 +7,7 @@ import { completeSentencesMiddleware } from "./completeSentences";
 import { buildAgentInstructions } from "./instructions";
 import { directToolAnswer } from "./live/directAnswer";
 import { LIVE_ANSWER_SCHEMA } from "./live/messageOffer";
-import { writtenReplyMaxOutputTokens } from "./model";
+import { withSafetyIdentifier, writtenReplyMaxOutputTokens } from "./model";
 import { createAgentTools, type AgentToolContext } from "./tools";
 
 /** Its result's output is a LIVE_ANSWER_SCHEMA object when built with structuredLiveAnswers, and plain text otherwise. */
@@ -43,10 +43,12 @@ export function createConversationAgent(input: {
   if (input.directToolAnswers) stopWhen.push(({ steps }) => directToolAnswer(steps.at(-1)) !== undefined);
   const tools = createAgentTools(input.context);
   const written = isWrittenChannel(input.context.channel);
+  // OpenAI can tell one business's requests from another's without learning which business sent them.
+  const model = withSafetyIdentifier(input.model, input.context.snapshot.businessId);
   return new ToolLoopAgent({
     // A written reply cut by the output cap keeps only its complete sentences.
     // A model given by name can't be wrapped; every caller passes a model object.
-    model: written && typeof input.model !== "string" ? wrapLanguageModel({ model: input.model, middleware: completeSentencesMiddleware }) : input.model,
+    model: written && typeof model !== "string" ? wrapLanguageModel({ model, middleware: completeSentencesMiddleware }) : model,
     instructions: [buildAgentInstructions(input.context.snapshot, input.context), input.extraInstructions].filter(Boolean).join("\n\n"),
     tools,
     stopWhen,

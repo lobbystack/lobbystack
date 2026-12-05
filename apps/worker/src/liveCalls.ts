@@ -1,7 +1,7 @@
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
-import { callerIsDone, callerIsLeaving, closeLiveSession, createAgentModel, createConversationAgent, LiveCallController, liveDelegationEnvironment, liveLanguage, SILENCE_CHECK_IN_MS, SILENCE_TIMEOUT_MS, supportsStructuredLiveAnswers, WRAP_UP_MAX_MS, type AgentChannel, type CallControl, type KeypadPasscodeCheck, type LiveCallSetup, type LiveCallSummary, withCallLanguage } from "@lobbystack/agent-core";
+import { callerIsDone, callerIsLeaving, closeLiveSession, createAgentModel, createConversationAgent, LiveCallController, liveDelegationEnvironment, liveLanguage, SILENCE_CHECK_IN_MS, SILENCE_TIMEOUT_MS, supportsStructuredLiveAnswers, WRAP_UP_MAX_MS, type AgentChannel, type CallControl, type KeypadPasscodeCheck, type LiveCallSetup, type LiveCallSummary, withCallLanguage, withSafetyIdentifier } from "@lobbystack/agent-core";
 import {
   blockLiveCaller,
   checkNumberTrialMinutes,
@@ -461,15 +461,17 @@ export function createLiveCallHandler(input: { domain: DomainContext; attachLock
         directToolAnswers: true,
         structuredLiveAnswers,
       });
+      // The agent adds the business's safety identifier itself; the end-of-call checks need it too.
+      const checkModel = withSafetyIdentifier(model, request.businessId);
       const callerDone = async (conversation: string, abortSignal: AbortSignal) => {
         const startedAt = performance.now();
-        const done = await callerIsDone(model, conversation, abortSignal);
+        const done = await callerIsDone(checkModel, conversation, abortSignal);
         console.info(JSON.stringify({ event: "live.caller_done_check", sessionId: request.sessionId, done, ms: Math.round(performance.now() - startedAt) }));
         return done;
       };
       const callerLeaving = async (conversation: string, abortSignal: AbortSignal) => {
         const startedAt = performance.now();
-        const leaving = await callerIsLeaving(model, conversation, abortSignal);
+        const leaving = await callerIsLeaving(checkModel, conversation, abortSignal);
         console.info(JSON.stringify({ event: "live.missed_goodbye_check", sessionId: request.sessionId, leaving, ms: Math.round(performance.now() - startedAt) }));
         return leaving;
       };

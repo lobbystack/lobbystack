@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { generateText } from "ai";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { agentModelId, createAgentModel, describeAgentUsage, liveDelegationEnvironment, REASONING_WEB_CHAT_MAX_OUTPUT_TOKENS, supportsStructuredLiveAnswers, WEB_CHAT_MAX_OUTPUT_TOKENS, writtenReplyMaxOutputTokens } from "./model";
+import { agentModelId, businessSafetyIdentifier, createAgentModel, describeAgentUsage, liveDelegationEnvironment, REASONING_WEB_CHAT_MAX_OUTPUT_TOKENS, supportsStructuredLiveAnswers, WEB_CHAT_MAX_OUTPUT_TOKENS, withSafetyIdentifier, writtenReplyMaxOutputTokens } from "./model";
+import { captureProviderRequests } from "./providerRequests.testing";
 
 describe("createAgentModel", () => {
   it("defaults to gpt-6-luna on OpenAI's Responses API", () => {
@@ -110,5 +112,39 @@ describe("delegation service tier", () => {
     const usage = { inputTokens: 1_000, outputTokens: 100, totalTokens: 1_100, inputTokenDetails: { cacheReadTokens: 0, noCacheTokens: 1_000, cacheWriteTokens: undefined }, outputTokenDetails: { reasoningTokens: 0, textTokens: 100 } };
     const standard = describeAgentUsage(usage, 500, priced).totalCostUsd!;
     expect(describeAgentUsage(usage, 500, { ...priced, AI_CHAT_SERVICE_TIER: "priority" }).totalCostUsd).toBeCloseTo(standard * 2, 12);
+  });
+});
+
+describe("withSafetyIdentifier", () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+  const businessId = "6f1c2d3e-4a5b-4c6d-8e7f-901234567890";
+
+  it("hashes the business ID into a stable value OpenAI accepts, without the ID itself", () => {
+    const identifier = businessSafetyIdentifier(businessId);
+    expect(identifier).toMatch(/^[0-9a-f]{64}$/);
+    expect(identifier).toBe(businessSafetyIdentifier(businessId));
+    expect(identifier).not.toBe(businessSafetyIdentifier("0a1b2c3d-4e5f-4a6b-8c7d-901234567890"));
+    expect(identifier).not.toContain(businessId.replaceAll("-", "").slice(0, 8));
+  });
+
+  it("sends safety_identifier on OpenAI's Responses API", async () => {
+    const requests = captureProviderRequests();
+    await generateText({ model: withSafetyIdentifier(createAgentModel({ OPENAI_API_KEY: "sk-test" })!, businessId), prompt: "Hi" });
+    expect(requests).toHaveLength(1);
+    expect(requests[0]!.url).toMatch(/\/responses$/);
+    // The defaults createAgentModel sets still go out beside it.
+    expect(requests[0]!.body).toMatchObject({ safety_identifier: businessSafetyIdentifier(businessId), store: false });
+    expect(JSON.stringify(requests[0]!.body)).not.toContain(businessId);
+  });
+
+  it("sends nothing new to another OpenAI-compatible endpoint", async () => {
+    const requests = captureProviderRequests();
+    const model = createAgentModel({ AI_CHAT_BASE_URL: "http://127.0.0.1:18090/v1", AI_CHAT_MODEL: "local-model" })!;
+    expect(withSafetyIdentifier(model, businessId)).toBe(model);
+    await generateText({ model: withSafetyIdentifier(model, businessId), prompt: "Hi" });
+    expect(requests).toHaveLength(1);
+    expect(requests[0]!.url).toMatch(/\/chat\/completions$/);
+    expect(requests[0]!.body).not.toHaveProperty("safety_identifier");
+    expect(JSON.stringify(requests[0]!.body)).not.toContain(businessSafetyIdentifier(businessId));
   });
 });
