@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { withPostHogConfig } from "@posthog/nextjs-config";
+import { MAX_REGISTRATION_BODY_BYTES } from "@lobbystack/providers/telephony/numberRegistration";
 import { partnerFeatures } from "@lobbystack/shared";
 
 import { resolve } from "node:path";
@@ -36,6 +37,10 @@ const nextConfig: NextConfig = {
     .map((host) => host.trim())
     .filter(Boolean),
   experimental: {
+    // proxy.ts runs on /api/*, and Next buffers a request body for it only up
+    // to this size, cutting the rest without an error. A number registration
+    // carries the largest body the dashboard accepts.
+    proxyClientMaxBodySize: MAX_REGISTRATION_BODY_BYTES,
     preloadEntriesOnStart: false,
     requestInsights: process.env.NODE_ENV === "development",
   },
