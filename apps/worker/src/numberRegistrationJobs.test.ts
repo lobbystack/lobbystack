@@ -5,6 +5,7 @@ const domain = vi.hoisted(() => ({
   approvedNumberRegistration: vi.fn(),
   dueNumberRegistrations: vi.fn(),
   enqueueNumberRegistrationSync: vi.fn(),
+  numberRegistrationCountries: vi.fn(),
   numberRegistrationToSync: vi.fn(),
   reserveRegisteredNumberClaim: vi.fn(),
 }));
@@ -41,9 +42,20 @@ describe("syncNumberRegistration", () => {
 
 describe("sweepNumberRegistrations", () => {
   it("queues a read of each registration due", async () => {
+    domain.numberRegistrationCountries.mockReturnValue(["FR"]);
     domain.dueNumberRegistrations.mockResolvedValue(["r1", "r2"]);
     expect((await sweepNumberRegistrations(context, { businessId: input.businessId })).status).toBe("completed");
     expect(domain.enqueueNumberRegistrationSync).toHaveBeenCalledTimes(2);
+  });
+
+  it("does nothing on a deployment with no registration country open", async () => {
+    domain.numberRegistrationCountries.mockReturnValue([]);
+    domain.dueNumberRegistrations.mockResolvedValue(["r1"]);
+    const env = { NUMBER_REGISTRATION_COUNTRIES: "" };
+    expect(await sweepNumberRegistrations(context, { businessId: input.businessId, env })).toEqual({ status: "skipped", entityId: input.businessId });
+    expect(domain.numberRegistrationCountries).toHaveBeenCalledWith(env);
+    expect(domain.dueNumberRegistrations).not.toHaveBeenCalled();
+    expect(domain.enqueueNumberRegistrationSync).not.toHaveBeenCalled();
   });
 });
 

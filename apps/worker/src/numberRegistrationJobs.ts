@@ -1,4 +1,4 @@
-import { applyNumberRegistrationState, approvedNumberRegistration, dueNumberRegistrations, enqueueNumberRegistrationSync, numberRegistrationToSync, reserveRegisteredNumberClaim, type DomainContext } from "@lobbystack/domain";
+import { applyNumberRegistrationState, approvedNumberRegistration, dueNumberRegistrations, enqueueNumberRegistrationSync, numberRegistrationCountries, numberRegistrationToSync, reserveRegisteredNumberClaim, type DomainContext } from "@lobbystack/domain";
 import type { Telephony } from "@lobbystack/providers/telephony/registry";
 
 // A business's own registration with a carrier (docs/specs/international-numbers.md):
@@ -23,8 +23,15 @@ export async function syncNumberRegistration(domain: DomainContext, telephony: C
   return { status: status && status !== "in_review" ? "completed" : "skipped", entityId: input.registrationId };
 }
 
-/** Queues a read of each of the business's registrations still in review, for a carrier that sends no webhook or a webhook that never came. */
-export async function sweepNumberRegistrations(domain: DomainContext, input: { businessId: string }): Promise<JobResult> {
+/**
+ * Queues a read of each of the business's registrations still in review, for
+ * a carrier that sends no webhook or a webhook that never came. A deployment
+ * with no registration country open skips it, since the job runs for every
+ * business; the check sits here rather than in the scheduler so a job an
+ * older worker scheduled skips too.
+ */
+export async function sweepNumberRegistrations(domain: DomainContext, input: { businessId: string; env?: NodeJS.ProcessEnv }): Promise<JobResult> {
+  if (!numberRegistrationCountries(input.env).length) return { status: "skipped", entityId: input.businessId };
   const due = await dueNumberRegistrations(domain, input);
   for (const registrationId of due) await enqueueNumberRegistrationSync(domain, { businessId: input.businessId, registrationId });
   return { status: due.length ? "completed" : "skipped", entityId: input.businessId };
