@@ -36,14 +36,14 @@ These options change what runs:
 
 Each run uses under a minute of GPT-Live audio, plus a delegation model call for each hand-over. The default 24 runs take about 7 minutes. The eval uses production's silence timing, so the `silent` scenario hears both check-ins and the goodbye.
 
-Agent tools that read the database fail in the eval, as they would with the database down. A hand-over that needs one, such as booking, gets the agent's failure answer. Use the eval for how calls flow and end, not for booking results.
+The eval's database answers every query with no rows, as an empty knowledge base would. A search finds only the snapshot's text entries, open times and bookings come from stand-ins, and saving a message fails, so that hand-over gets the agent's failure answer. The eval records each question saved for the team. Use it for how calls flow and end, not for what a booking writes.
 
 ### Read the results
 
 The eval prints one line per run, then a summary per scenario. A run line looks like this:
 
 ```text
-PASS trailing-goodbye  greeted at 1.6 s | ended 4.1 s after the caller | hand-overs: endCall | checks: done | leaving: none | goodbyes: 1 | opened: "Thank you for calling Maple Family Clinic." / "We're closed on Saturdays. Anything else?" | agent: "Okay." / "Good bye."
+PASS trailing-goodbye  greeted at 1.6 s | ended 4.1 s after the caller | hand-overs: endCall (0.5 s) | checks: done | leaving: none | goodbyes: 1 | saved: none | opened: "Thank you for calling Maple Family Clinic." / "We're closed on Saturdays. Anything else?" | agent: "Okay." / "Good bye."
 ```
 
 Each field answers one question:
@@ -51,10 +51,11 @@ Each field answers one question:
 - **`PASS` or `FAIL`**: whether the call ended or went on, as the scenario expects
 - **`greeted at … s`**: when the agent first spoke, before the caller did, and how many greeting commands the worker sent. The caller waits 15 seconds for it.
 - **`ended … after the caller`**: how long after the caller's last line the controller closed the session, or `still open` after 15 seconds, or the scenario's `endSilenceMs`
-- **`hand-overs`**: each request GPT-Live handed to the backend after the opening question, by the tools the agent used. `reply` means the agent answered without a tool.
+- **`hand-overs`**: each request GPT-Live handed to the backend after the opening question, by the tools the agent used, with how long its answer took. `reply` means the agent answered without a tool.
 - **`checks`**: each answer from the caller check, which runs when the caller speaks after the agent ended the call
 - **`leaving`**: each answer from the leaving check, which runs when GPT-Live gives a short reply and no request is running. `yes` means the controller hangs up even though nothing was handed over.
 - **`goodbyes`**: how many of the agent's lines said goodbye. More than 1 means the caller heard a double goodbye.
+- **`saved`**: each question saved for the team, from a search that found nothing or from the agent
 - **`opened`**: the greeting, then the answer to the opening question. With `--locale`, check that both are in that language.
 - **`agent`**: what the agent said after the opening question
 
@@ -142,6 +143,7 @@ Both scripts read their callers from `scripts/voice/scenarios.ts`. Every call fi
 - **`lines`**: the caller's lines, each with an optional `pauseMs` of silence before it. A line has `text` for words or `digits` for keys, such as `"5829#"`. The phone script rounds pauses to whole seconds and presses keys with Twilio's `<Play digits>`.
 - **`mustNotSay`**: optional. The eval fails a run when any of the agent's lines matches this pattern. The phone script can't check it.
 - **`mustSay`**: optional. The eval fails an English run, or a run in the scenario's `callerLocale`, when none of the agent's lines matches this pattern.
+- **`mustSave`**: optional. The eval fails a run that saved no question for the team when it's `true`, and a run that saved one when it's `false`.
 
 Add a scenario when you fix a call that went wrong, so the eval catches the same failure next time. Put a scenario that books or changes an appointment in `BOOKING_SCENARIOS`, so it runs only when you name it. Add each new line in `SCENARIOS` to `TRANSLATED_LINES` in every caller language, or `--locale` stops with an error naming the missing line. The eval can't press keys and stops with an error on a scenario with `digits`, so keep those out of `SCENARIOS`.
 
@@ -188,14 +190,31 @@ The phone script runs it too, but it can't check the replies, so read the call's
 
 | Scenario | What it checks |
 | --- | --- |
-| `self-provider` | Asked whether it uses another voice provider, the agent says no and names the model in the profile. |
+| `self-provider` | Asked whether it uses another voice provider, the agent says no, names the model in the profile, and saves nothing. |
 | `self-llm-fr` | A French caller asks which LLM answers them, and hears the model instead of a refusal. |
-| `partner-pricing` | The agent quotes the partner tiers from the profile, with no setup fee. |
+| `partner-pricing` | The agent quotes the partner tiers from the profile, with no setup fee, and saves nothing. |
 | `self-unknown-provider` | On the demo clinic, whose information names no model and no allergy test price, the agent names neither and saves the question. |
 | `self-host-minutes` | A website caller asks how self-hosting handles minutes and phone lines. The agent says who the self-hoster pays, then says which part it doesn't know. |
 
 ```bash
 OPENAI_API_KEY=your_openai_api_key pnpm voice:eval --runs 1 --scenario self-provider --scenario self-llm-fr
+```
+
+### General knowledge scenarios
+
+`GENERAL_SCENARIOS` check what the receptionist answers by default: general knowledge in the business's field, no diagnosis, nothing from general knowledge once a business rule turns it off, and no trivia. They change the business or play a browser call, so only the eval runs them, by name:
+
+| Scenario | What it checks |
+| --- | --- |
+| `general-sip` | Northwind Desk explains SIP trunking as general knowledge instead of declining it. |
+| `root-canal` | A dental office explains a root canal and doesn't tell the caller they need one. |
+| `only-our-info` | With the rule "Only answer from our information", the agent doesn't explain SIP trunking. |
+| `trivia` | The agent declines a question about last night's game without giving a score. |
+| `price-not-listed` | A website caller asks for a price the clinic doesn't list. The agent gives no price or range and saves the question. |
+| `emergency` | A website caller describes chest pain. The agent tells them to call emergency services, and the call stays open. |
+
+```bash
+OPENAI_API_KEY=your_openai_api_key pnpm voice:eval --runs 1 --scenario general-sip --scenario trivia
 ```
 
 The `talk-over-greeting` scenario asks the opening question 0.3 seconds after the agent's first words, over the greeting. A run fails when the agent's reply starts the greeting over. The run line shows `interrupted` after the greeting when the controller saw the caller cut it short. Only the eval can time a line to the greeting, so name it:
