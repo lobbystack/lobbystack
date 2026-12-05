@@ -62,11 +62,14 @@ const FORMATTERS: Partial<Record<ToolName, Formatter>> = {
   // The worker takes the PIN from the keypad and tells GPT-Live the outcome.
   requestKeypadPasscode: (_input, output) => (output.ok === true ? "The caller has to type their PIN on the phone keypad, then press the pound key. It's checked as they type it, and you'll be told whether it was accepted." : undefined),
   endCall: (_input, output) => (output.ok === true ? CALL_ENDING : undefined),
-  // The REFER waits until GPT-Live has said this, so it goes out at once.
-  transferCall: (_input, output) => {
+  // The REFER waits until GPT-Live has said this, so it goes out at once. A
+  // safety step, such as leaving a house that smells of gas, comes first: no
+  // second model step will say it.
+  transferCall: (input, output) => {
     if (output.ok !== true || output.transferring !== true) return undefined;
     const employee = text(output.employeeName);
-    return employee ? `The call is being transferred to ${employee} now.` : "The call is being transferred to a person at the business now.";
+    const safety = text(input.safetyStep);
+    return `${safety ? `Safety step for the caller first: ${safety.replace(/[.!]*$/, ".")} ` : ""}${employee ? `The call is being transferred to ${employee} now.` : "The call is being transferred to a person at the business now."}`;
   },
 };
 

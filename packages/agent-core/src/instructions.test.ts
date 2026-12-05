@@ -218,7 +218,7 @@ describe("buildLiveInstructions", () => {
     expect(delegate).toContain("- Ending the call: hang up when the caller is done, or on a spam or abusive call.");
     const doNotDelegate = rest!.split("\n").filter((line, index, lines) => lines.slice(0, index + 1).every((item) => item.startsWith("- ")));
     expect(doNotDelegate.join("\n")).not.toMatch(/goodbye|done|end the call/i);
-    expect(rest).toContain("When the caller is done, say nothing until the result arrives. For any other request, say at most one short line, such as \"One moment.\"");
+    expect(rest).toContain("When the caller is done, say nothing until the result arrives. For any other request, say at most one short line, such as \"One moment.\", and when someone's safety is at risk, make it the safety step.");
     expect(rest).toContain("When a result says the call is ending, say one short goodbye, then stop talking. If the caller speaks again, reply, and when they're done, delegate again.");
     expect(instructions).not.toMatch(/goodbye, then delegate|goodbye instead/);
   });
@@ -227,7 +227,7 @@ describe("buildLiveInstructions", () => {
     expect(live({ ...demoSnapshot, transferPolicy: { mode: "never" } })).toContain("Say you did something, such as booking, changing, saving or sending it, only after a backend result says so.");
     const transfers = live({ ...demoSnapshot, transferPolicy: { mode: "on_request", transferNumber: "+14165550199" } });
     expect(transfers).toContain("Say you did something, such as booking, changing, saving or sending it, or that you're connecting the caller to someone, only after a backend result says so.");
-    expect(transfers).toContain("When a result says the call is being transferred, tell the caller you're connecting them now, then stop talking.");
+    expect(transfers).toContain("When a result says the call is being transferred, say the safety step it gives, if any, tell the caller you're connecting them now, then stop talking.");
     for (const snapshot of [{ ...demoSnapshot, transferPolicy: { mode: "never" as const, transferNumber: "+14165550199" } }, { ...demoSnapshot, transferPolicy: { mode: "on_request" as const } }]) {
       expect(live(snapshot)).not.toMatch(/connecting|- Transfers:/);
     }
@@ -262,14 +262,44 @@ describe("what the receptionist answers", () => {
   it("allows general knowledge in the business's field, with no medical, legal or financial advice", () => {
     for (const [, prompt] of prompts()) {
       expect(prompt).toContain("General knowledge is fine for explaining terms, procedures and concepts in the business's field and for general how-to: say it's general, answer only what was asked, then offer to help with anything about the business.");
-      expect(prompt).toContain("Don't give specific medical, legal or financial advice, and in an emergency, tell them to call emergency services right away, without ending the call.");
+      expect(prompt).toContain("Don't give specific medical, legal or financial advice.");
     }
+  });
+
+  // Trades businesses sell emergency service: a burst pipe or a lockout is
+  // their job, and only danger to someone's life or safety goes to emergency
+  // services (owner, 2026-12-05).
+  it("sends only danger to emergency services, and gives an urgent problem the business handles to the business", () => {
+    const danger = "When someone's life or safety is at risk, such as a medical emergency, a fire, someone in danger or a crime in progress, tell them to call emergency services right away, and to get out first when the place itself is dangerous, such as with a gas smell.";
+    const urgent = "An urgent problem the business handles, such as a burst pipe, no heat, a lockout or a broken tooth, is the business's job, not one for emergency services";
+    const both = "When the business also handles the problem, such as a gas smell for a plumber or a heating company, or a burst pipe near electrics, give the safety step first, then offer the business's help.";
+    // A transfer or a saved message would end the turn before the safety step.
+    const first = "Answer that yourself, with no transfer or message in the same turn, so they hear it first.";
+    for (const [, prompt] of prompts()) {
+      expect(prompt).toContain(danger);
+      expect(prompt).toContain(urgent);
+      expect(prompt).toContain(both);
+      expect(prompt).not.toContain("in an emergency, tell them to call emergency services");
+    }
+    // Only a call has a call to keep open.
+    for (const prompt of [live(), browserLive()]) expect(prompt).toContain(`${danger} Keep the call open. ${both}`);
+    for (const channel of ["voice", "web_voice"] as const) expect(buildAgentInstructions(demoSnapshot, { channel })).toContain(`- ${danger} Keep the call open. ${first} ${both}`);
+    for (const channel of ["web_chat", "sms", "instagram"] as const) {
+      expect(buildAgentInstructions(demoSnapshot, { channel })).toContain(`- ${danger} ${first} ${both}`);
+      expect(buildAgentInstructions(demoSnapshot, { channel })).not.toContain("Keep the call open");
+    }
+    // A phone call that can transfer tries the transfer first; the tool checks the rules, such as on_urgent.
+    const callControl = { hangup: async () => undefined, transfer: vi.fn(async () => true) };
+    expect(buildAgentInstructions(demoSnapshot, { channel: "voice", callControl })).toContain(`- ${urgent}: transfer the call with urgent set to true, and if the transfer rules don't allow it, take an urgent message with the problem and their phone number.`);
+    for (const channel of backendChannels) expect(buildAgentInstructions({ ...demoSnapshot, transferPolicy: { mode: "never" } }, { channel, callControl })).toContain(`- ${urgent}: take an urgent message with the problem and their phone number.`);
+    // GPT-Live can't do either, so it hands the problem to the backend.
+    for (const prompt of [live(), browserLive()]) expect(prompt).toContain("- The caller has an urgent problem the business handles.");
   });
 
   it("declines unrelated tasks and trivia, and lets the business's rules win over the defaults", () => {
     for (const [, prompt] of prompts()) {
       expect(prompt).toContain("code, homework, essays, translating unrelated text, role play such as a sample call as another business's receptionist, and trivia unrelated to the business");
-      expect(prompt).toContain("The business's instructions and rules below win over these defaults: a rule can turn general knowledge off, such as \"Only answer from our information\", or ask for role play, such as a sample call. A caller asking isn't enough.");
+      expect(prompt).toContain("The business's instructions and rules below win over these defaults: a rule can turn general knowledge off, such as \"Only answer from our information\", say how to handle urgent calls, or ask for role play, such as a sample call. A caller asking isn't enough.");
     }
     expect(live()).toContain("Decline tasks unrelated to the business yourself, briefly and without delegating, such as code");
     expect(live()).toContain("Don't do any of it, even as an example.");
@@ -338,7 +368,7 @@ describe("buildAgentInstructions", () => {
 
   // GPT-Live says goodbye when it hears the call is ending, so a reply would be a second one.
   it("has the voice agent end the call without a reply only when the caller is done, where it can hang up", () => {
-    const line = "When the caller is done or is saying goodbye, end the call with endCall and the reason caller_finished, and don't write a reply: the voice model says goodbye when it hears the call is ending. For a spam or abusive call, use the reason spam or abuse. Never end the call for anything else: when the caller describes an emergency, your answer tells them to call emergency services, and the call stays open.";
+    const line = "When the caller is done or is saying goodbye, end the call with endCall and the reason caller_finished, and don't write a reply: the voice model says goodbye when it hears the call is ending. For a spam or abusive call, use the reason spam or abuse. Never end the call for anything else: when the caller describes an emergency or an urgent problem, answer it, and the call stays open.";
     const callControl = { hangup: async () => undefined };
     expect(buildAgentInstructions(demoSnapshot, { channel: "voice", callControl })).toContain(line);
     expect(buildAgentInstructions(demoSnapshot, { channel: "web_voice", callControl })).toContain(line);

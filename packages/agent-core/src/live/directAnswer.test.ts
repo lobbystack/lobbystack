@@ -38,6 +38,8 @@ describe("directToolAnswer", () => {
     expect(directToolAnswer(step({ toolName: "transferCall", input: { callerRequested: true, urgent: false }, output: { ok: true, transferring: true } }))).toBe("The call is being transferred to a person at the business now.");
     expect(directToolAnswer(step({ toolName: "transferCall", input: { callerRequested: true, urgent: false, employeeName: "ana" }, output: { ok: true, transferring: true, employeeName: "Ana Petrović" } }))).toBe("The call is being transferred to Ana Petrović now.");
     expect(directToolAnswer(step({ toolName: "transferCall", output: { ok: false, reason: "Transfers aren't allowed right now. Offer to take a message." } }))).toBeUndefined();
+    // A gas smell at a plumber: the caller hears to get out before the transfer.
+    expect(directToolAnswer(step({ toolName: "transferCall", input: { callerRequested: false, urgent: true, safetyStep: "Leave the house now and call 911 from outside" }, output: { ok: true, transferring: true } }))).toBe("Safety step for the caller first: Leave the house now and call 911 from outside. The call is being transferred to a person at the business now.");
   });
 
   // GPT-Live asks for the PIN at once, so the caller isn't kept waiting for a model step.

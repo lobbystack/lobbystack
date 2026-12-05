@@ -735,12 +735,13 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
   const transfer = callControl?.transfer?.bind(callControl);
   if (offered("transferCall") && transfer) {
     tools.transferCall = tool({
-      description: "Transfer the call to a person at the business when the transfer rules allow it and the caller asks for a person or has an urgent problem.",
+      description: "Transfer the call to a person at the business when the caller asks for one or has an urgent problem the business handles, such as a burst pipe or a lockout. Never transfer for a danger the business doesn't handle, such as a medical emergency: that's for emergency services. The business's transfer rules decide whether it goes through.",
       inputSchema: z.object({
         callerRequested: z.boolean().describe("True only if the caller explicitly asked for a person."),
-        urgent: z.boolean().describe("True only if the caller described an urgent situation."),
+        urgent: z.boolean().describe("True when the caller has an urgent problem the business handles."),
         reason: z.string().optional(),
         employeeName: z.string().optional().describe("Only when the caller asked for a specific employee: that employee's name."),
+        safetyStep: z.string().optional().describe("Only when someone's safety is at risk: what the caller must do first, in a sentence. The caller hears it before the transfer."),
       }),
       execute: async (input) => {
         const businessNumber = snapshot.transferPolicy.transferNumber;
@@ -774,7 +775,7 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
   }
   if (offered("endCall") && callControl) {
     tools.endCall = tool({
-      description: "End the call, only when the caller is done or is saying goodbye, with the reason caller_finished, or on a spam or abusive call, with spam or abuse. The voice model says goodbye when it hears the call is ending, so don't write a reply. Never end a call for anything else: in an emergency, the caller needs to hear to call emergency services.",
+      description: "End the call, only when the caller is done or is saying goodbye, with the reason caller_finished, or on a spam or abusive call, with spam or abuse. The voice model says goodbye when it hears the call is ending, so don't write a reply. Never end a call for anything else: a caller with an emergency or an urgent problem needs an answer.",
       inputSchema: z.object({ reason: z.enum(["caller_finished", "spam", "abuse"]) }),
       execute: async ({ reason }) => {
         await callControl.hangup(reason);
