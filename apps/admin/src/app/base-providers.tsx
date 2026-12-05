@@ -1,10 +1,9 @@
 "use client";
 
-import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { I18nextProvider } from "react-i18next";
-import { toast } from "sonner";
 
 import { AppearanceProvider } from "@/components/appearance-provider";
 import { BrandingProvider } from "@/components/branding-provider";
@@ -15,6 +14,7 @@ import { createI18nInstance, loadRouteNamespaces, missingNamespaces, type I18nNa
 import { DEFAULT_BRANDING_SNAPSHOT, type BrandingSnapshot } from "@/lib/branding-snapshot";
 import { captureBrowserError } from "@/lib/browser-error-reporting";
 import { localeTag, resolveLocale, type SupportedLocale } from "@/lib/locale";
+import { createQueryClient } from "@/lib/query-client";
 import { isTranslationNetworkError } from "@/lib/translation-network-error";
 import { routeNamespaces } from "@/lib/route-namespaces";
 
@@ -34,12 +34,7 @@ export type BaseProvidersProps = {
  */
 export function BaseProviders({ branding = DEFAULT_BRANDING_SNAPSHOT, children, forcedTheme, initialLocale, initialResources }: BaseProvidersProps) {
   const [i18n] = useState(() => createI18nInstance({ locale: initialLocale, resources: initialResources, appName: branding.appName }));
-  const [queryClient] = useState(() => new QueryClient({
-    // A failed action must never end silently. Mutations that report their own
-    // failure set onError or meta.inlineError and skip this generic toast.
-    mutationCache: new MutationCache({ onError: (_error, _variables, _context, mutation) => { if (!mutation.options.onError && !mutation.meta?.inlineError) toast.error(i18n.t("common:errors.unexpected")); } }),
-    defaultOptions: { queries: { staleTime: 10_000, refetchOnWindowFocus: false } },
-  }));
+  const [queryClient] = useState(() => createQueryClient(() => i18n.t("common:errors.unexpected")));
   const pathname = usePathname() ?? "/";
   const namespaceKey = routeNamespaces(pathname).join(",");
   const [language, setLanguage] = useState(() => i18n.resolvedLanguage ?? initialLocale);
