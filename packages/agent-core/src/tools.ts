@@ -278,16 +278,11 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
 
     // Search nearly always finds passages, so it can't tell when none of them
     // answers. The agent can: on LobbyStack's own calls it told callers it
-    // didn't have the detail, and nothing reached the list.
+    // didn't have the detail, and nothing reached the list. Once it has saved,
+    // the agent writes its reply, with the part of the answer it has.
     saveUnansweredQuestion: tool({
-      description: `Put the caller's question on the business's list of unanswered questions, so the team can add the answer. Use it whenever you'd have to say you don't have the information: your tools and the business facts don't answer a question about the business. Not for requests outside the business, and not when a tool failed. ${voice ? "Its result is passed on for you, so don't write a reply." : "Then tell the person you don't have that information."}`,
-      inputSchema: z.object({
-        question: z.string().describe(`The question, self-contained and short, as the caller would ask it. ${forTeam}`),
-        // On a call, a step that only saves ends the request with a fixed
-        // answer, so the part the agent could answer has to travel with it.
-        // Required, so the model decides each time: left optional, it was left out.
-        ...(voice ? { answeredPart: z.string().describe("The part of what the caller asked that your tools or the business facts do answer, as you'd say it to the caller, in their language, with only the rest saved as the question. An empty string when nothing answers any of it.") } : {}),
-      }),
+      description: "Put a question about the business on the business's list of unanswered questions, so the team can add the answer. Use it when you tell the person the business's information doesn't answer what they asked, for that part only. Not for anything you answered, fully or by a plain conclusion from a fact, not for a general question or a request outside the business, and not when a tool failed.",
+      inputSchema: z.object({ question: z.string().describe(`The unanswered question, self-contained and short, as the caller would ask it. ${forTeam}`) }),
       execute: async ({ question }, { messages }) => {
         const search = latestSearch(messages);
         if (search === "failed") return { ok: false as const, reason: "Not saved: the search failed, so it isn't known whether the business's information answers this. Say you can't check that right now." };
@@ -769,7 +764,7 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
   }
   if (offered("endCall") && callControl) {
     tools.endCall = tool({
-      description: "End the call. Use the reason caller_finished when the caller is done or is saying goodbye: the voice model says goodbye when it hears the call is ending, so don't write a reply. Use spam or abuse for a spam or abusive call.",
+      description: "End the call, only when the caller is done or is saying goodbye, with the reason caller_finished, or on a spam or abusive call, with spam or abuse. The voice model says goodbye when it hears the call is ending, so don't write a reply. Never end a call for anything else: in an emergency, the caller needs to hear to call emergency services.",
       inputSchema: z.object({ reason: z.enum(["caller_finished", "spam", "abuse"]) }),
       execute: async ({ reason }) => {
         await callControl.hangup(reason);

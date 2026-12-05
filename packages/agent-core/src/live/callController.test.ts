@@ -484,20 +484,6 @@ describe("LiveCallController delegation", () => {
       expect(spoken[1]).toBe("Sure. What should the team know?");
     });
 
-    // GPT-Live offers a message itself after an answer that says the business doesn't know.
-    it("counts the offer GPT-Live makes after a knowledge search that found nothing", async () => {
-      const knowledge = { text: "", steps: [{ toolCalls: [{ toolCallId: "call_1", toolName: "searchKnowledge" }], toolResults: [{ toolCallId: "call_1", toolName: "searchKnowledge", input: {}, output: { outcome: "none", matches: [] } }] }] };
-      let index = 0;
-      const replies = [knowledge, structured({ answer: "The clinic doesn't list insurers." })];
-      const { socket } = setup({ generate: async () => replies[index++]! });
-      delegate(socket, "item_1", "Do you do allergy testing?", 1_000);
-      await vi.waitFor(() => expect(answers(socket)).toHaveLength(1));
-      expect(answers(socket)[0]).toBe("The business's knowledge base has nothing on this question.");
-      delegate(socket, "item_2", "Do you take Blue Cross?", 5_000);
-      await vi.waitFor(() => expect(answers(socket)).toHaveLength(2));
-      expect(answers(socket)[1]).toBe(`The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`);
-    });
-
     // Every answer after an offer is checked for a repeat, so a question that
     // collects the message the caller accepted could have been dropped.
     it("asks for every detail of a message the caller accepted, then counts it once saved", async () => {
@@ -533,27 +519,6 @@ describe("LiveCallController delegation", () => {
 
       it("not a message takeMessage failed to save", async () => {
         const spoken = await run([{ text: "I couldn't save that just now.", output: "I couldn't save that just now.", steps: [{ toolCalls: [{ toolCallId: "c1", toolName: "takeMessage" }], toolResults: [{ toolCallId: "c1", toolName: "takeMessage", input: {}, output: { ok: false } }] }, { toolCalls: [], toolResults: [] }] }, offerAgain]);
-        expect(spoken[1]).toBe("The clinic doesn't list insurers. Would you like me to take a message for the team?");
-      });
-
-      // GPT-Live offers a message itself after each of these.
-      it("the offer GPT-Live makes when the opening hours aren't set", async () => {
-        const spoken = await run([toolAnswer("getBusinessHours", { configured: false }), offerAgain]);
-        expect(spoken).toEqual(["The business hasn't set its opening hours.", dropped]);
-      });
-
-      it("the offer GPT-Live makes after the question was saved as unanswered", async () => {
-        const spoken = await run([toolAnswer("saveUnansweredQuestion", { ok: true }, { question: "Do you do allergy testing?" }), offerAgain]);
-        expect(spoken).toEqual(["The business's information doesn't answer this question.", dropped]);
-      });
-
-      it("the offer GPT-Live makes when no services are listed", async () => {
-        const spoken = await run([toolAnswer("getBusinessServices", { services: [] }), offerAgain]);
-        expect(spoken).toEqual(["The business hasn't listed its services.", dropped]);
-      });
-
-      it("not an answer GPT-Live can give as it is", async () => {
-        const spoken = await run([toolAnswer("getBusinessHours", { configured: true, timezone: "America/Toronto", now: "Friday 10:00", openNow: true, weekly: ["Friday: 9:00 to 17:00"] }), offerAgain]);
         expect(spoken[1]).toBe("The clinic doesn't list insurers. Would you like me to take a message for the team?");
       });
 

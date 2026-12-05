@@ -9,7 +9,7 @@ import type { ConversationAgent } from "../agent";
 import { toolUse } from "../capabilities";
 import type { KeypadPasscodeCheck, KeypadPasscodeOutcome } from "../tools";
 import { callerLanguage } from "./callerLanguage";
-import { CALL_ENDING, directAnswerIsUnanswered, directToolAnswer, fitToAppend, type DirectAnswerStep } from "./directAnswer";
+import { CALL_ENDING, directToolAnswer, fitToAppend, type DirectAnswerStep } from "./directAnswer";
 import { greetingCommand } from "./greeting";
 import { LiveLatencyTracker, type LiveCallLatency } from "./latency";
 import { composeLiveAnswer, readLiveReply, withMessageOfferNote, type LiveReply } from "./messageOffer";
@@ -1511,8 +1511,6 @@ export class LiveCallController {
         if (tookMessage(result.steps as unknown as StepLike[])) savedMessage = messageOffered = true;
         let text: string;
         ({ text, messageOffered } = this.replyText(direct ?? readLiveReply(structuredOutput(result), result.text), ended, messageOffered));
-        // GPT-Live offers a message after an answer that says the business doesn't know.
-        if (direct !== undefined && directAnswerIsUnanswered(lastStep)) messageOffered = true;
         if (text) answer = fitToAppend(text);
         else failed = true;
       } catch (error) {

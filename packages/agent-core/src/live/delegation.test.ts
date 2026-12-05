@@ -209,18 +209,19 @@ describe("live delegation", () => {
   describe("a reply written in the step that saves an unanswered question", () => {
     const fields = { answer: "The clinic doesn't list allergy testing.", nextStep: "Would you like me to take a message for the team?", nextStepOffersMessage: true, callerDeclinedMessage: false, callerAskedForTeam: false, callerLeavingMessage: false };
     const saveAndReply: LanguageModelV4GenerateResult = {
-      content: [{ type: "tool-call", toolCallId: "call_save", toolName: "saveUnansweredQuestion", input: JSON.stringify({ question: "Do you do allergy testing?", answeredPart: "" }) }, { type: "text", text: JSON.stringify(fields) }],
+      content: [{ type: "tool-call", toolCallId: "call_save", toolName: "saveUnansweredQuestion", input: JSON.stringify({ question: "Do you do allergy testing?" }) }, { type: "text", text: JSON.stringify(fields) }],
       finishReason: { unified: "tool-calls", raw: undefined },
       usage,
       warnings: [],
     };
 
-    it("answers from the saved question, not the JSON", async () => {
+    it("saves the question and speaks the answer from the JSON, with one model call", async () => {
       const { timing, commentary, calls } = await delegate([saveAndReply, reply("unused")], "Do you do allergy testing?", { structuredLiveAnswers: true });
 
       expect(calls).toHaveLength(1);
-      expect(commentary.content).toBe("The business's information doesn't answer this question.");
-      expect(timing).toMatchObject({ tools: ["saveUnansweredQuestion"], modelSteps: 1, directAnswer: true, failed: false });
+      await vi.waitFor(() => expect(domain.recordUnansweredQuestion).toHaveBeenCalledTimes(1));
+      expect(commentary.content).toBe("The clinic doesn't list allergy testing. Would you like me to take a message for the team?");
+      expect(timing).toMatchObject({ tools: ["saveUnansweredQuestion"], modelSteps: 1, directAnswer: false, failed: false });
     });
 
     it("reads the answer from the JSON when the save was refused", async () => {
@@ -228,6 +229,7 @@ describe("live delegation", () => {
       const { timing, commentary, calls } = await delegate([toolCall("searchKnowledge", { query: "allergy testing" }), saveAndReply, reply("unused")], "Do you do allergy testing?", { structuredLiveAnswers: true });
 
       expect(calls).toHaveLength(2);
+      expect(domain.recordUnansweredQuestion).not.toHaveBeenCalled();
       expect(commentary.content).toBe("The clinic doesn't list allergy testing. Would you like me to take a message for the team?");
       expect(timing).toMatchObject({ tools: ["searchKnowledge", "saveUnansweredQuestion"], modelSteps: 2, directAnswer: false, failed: false });
     });
@@ -240,14 +242,15 @@ describe("live delegation", () => {
     expect(timing).toMatchObject({ failed: false });
   });
 
-  it("speaks the services list straight from the tool, with one model call", async () => {
-    const { timing, commentary, calls } = await delegate([toolCall("getBusinessServices"), reply("unused")], "What services do you offer?");
+  // A lookup goes back to the model, which answers what the caller asked.
+  // Spoken as it was, the services list came back instead of a booking.
+  it("writes the answer from a lookup with the model", async () => {
+    const { timing, commentary, calls } = await delegate([toolCall("getBusinessServices"), reply("We offer checkups and vaccinations.")], "What services do you offer?");
 
-    expect(calls).toHaveLength(1);
-    expect(commentary.delegation_id).toBe("item_1");
-    expect(commentary.content).toContain("- General Checkup (30 min): A routine visit with a family doctor.");
-    expect(commentary.content).toContain("- Vaccination Visit (15 min)");
-    expect(timing).toMatchObject({ tools: ["getBusinessServices"], modelSteps: 1, directAnswer: true, failed: false });
+    expect(calls).toHaveLength(2);
+    expect(JSON.stringify(calls[1]!.prompt)).toContain("A routine visit with a family doctor.");
+    expect(commentary).toMatchObject({ delegation_id: "item_1", content: "We offer checkups and vaccinations." });
+    expect(timing).toMatchObject({ tools: ["getBusinessServices"], modelSteps: 2, directAnswer: false, failed: false });
   });
 
   it("confirms a saved message without a second model call", async () => {
@@ -286,7 +289,7 @@ describe("live delegation", () => {
     const answerPrompt = JSON.stringify(calls[1]!.prompt);
     for (const passage of passages) expect(answerPrompt).toContain(passage.content);
     expect(JSON.stringify(calls[0]!.prompt)).toContain("The caller is speaking Spanish. Write your answer in Spanish, whatever language the knowledge passages and business facts are in.");
-    expect(JSON.stringify(calls[0]!.prompt)).toContain("When searchKnowledge finds passages, write the answer from all of them that bear on the request");
+    expect(JSON.stringify(calls[0]!.prompt)).toContain("use every passage that bears on the question");
     expect(commentary.content).toBe(answer);
     expect(timing).toMatchObject({ tools: ["searchKnowledge"], modelSteps: 2, directAnswer: false });
   });
@@ -296,30 +299,34 @@ describe("live delegation", () => {
     expect(JSON.stringify(calls[0]!.prompt)).toContain("The caller is speaking French.");
   });
 
-  it("tells GPT-Live the knowledge base has nothing when the search finds nothing", async () => {
-    domain.searchKnowledgeEvidence.mockResolvedValueOnce({ outcome: "not_found", matches: [] });
-    const { commentary, calls } = await delegate([toolCall("searchKnowledge", { query: "swimming pool" }), reply("unused")], "Do you have a swimming pool?");
+  // Answered with a fixed line, an empty search said "nothing" to a question
+  // the profile or general knowledge could answer.
+  it("lets the model answer after a search that finds nothing", async () => {
+    domain.searchKnowledgeEvidence.mockResolvedValueOnce({ outcome: "empty", matches: [] });
+    const answer = "A root canal removes infected tissue from inside a tooth. That's general information; the dentist decides what you need at an exam.";
+    const { timing, commentary, calls } = await delegate([toolCall("searchKnowledge", { query: "root canal" }), reply(answer)], "What's a root canal?");
 
-    expect(calls).toHaveLength(1);
-    expect(commentary.content).toMatch(/knowledge base has nothing on this/);
+    expect(calls).toHaveLength(2);
+    expect(commentary.content).toBe(answer);
+    expect(timing).toMatchObject({ tools: ["searchKnowledge"], modelSteps: 2, directAnswer: false });
   });
 
   // Search found pages near the topic, none with the answer. Before, the agent
   // said it didn't have the detail and the question never reached the list.
-  it("saves a question the passages found don't answer, and tells GPT-Live without another model call", async () => {
+  it("saves a question the passages found don't answer, then writes the reply", async () => {
     domain.searchKnowledgeEvidence.mockResolvedValueOnce({ outcome: "found", matches: [{ title: "Open source", content: "The source code is public and can be self-hosted." }] });
     const { timing, commentary, calls } = await delegate([
       toolCall("searchKnowledge", { query: "license terms for reselling" }),
-      toolCall("saveUnansweredQuestion", { question: "Which license is it under, and can I resell it?", answeredPart: "" }),
-      reply("unused"),
+      toolCall("saveUnansweredQuestion", { question: "Which license is it under, and can I resell it?" }),
+      reply("The code is public and can be self-hosted, but I don't have the license terms for reselling. Would you like me to take a message?"),
     ], "Is there any rule that stops me from reselling it?", { browser: true });
 
-    expect(calls).toHaveLength(2);
-    expect(JSON.stringify(calls[0]!.prompt)).toContain("save the question with saveUnansweredQuestion before you say so");
+    expect(calls).toHaveLength(3);
+    expect(JSON.stringify(calls[0]!.prompt)).toContain("save that part with saveUnansweredQuestion");
     await vi.waitFor(() => expect(domain.recordUnansweredQuestion).toHaveBeenCalledTimes(1));
     expect(domain.recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), { businessId: snapshot.businessId, question: "Which license is it under, and can I resell it?", channel: "web_voice", callId: "call_web", conversationId: "conversation_web" });
-    expect(commentary.content).toBe("The business's information doesn't answer this question.");
-    expect(timing).toMatchObject({ tools: ["searchKnowledge", "saveUnansweredQuestion"], modelSteps: 2, directAnswer: true });
+    expect(commentary.content).toBe("The code is public and can be self-hosted, but I don't have the license terms for reselling. Would you like me to take a message?");
+    expect(timing).toMatchObject({ tools: ["searchKnowledge", "saveUnansweredQuestion"], modelSteps: 3, directAnswer: false });
   });
 
   it("phrases tool results with the model when direct answers are off", async () => {
