@@ -67,9 +67,9 @@ const stored = flag("--stored");
 // The pages as a website read returns them today, or as the business's index stored them before reads were cleaned.
 const corpus = knowledgeSearchCorpus({ crawled: true, dropsHiddenContent: stored ? false : firecrawlDropsHiddenContent() });
 const embedder = cachedEmbedder();
-const businessId = await indexBenchmarkCorpus(context, { owner: owner.db, pages: corpus.pages, entries: corpus.entries, ...(embedder ? { embedder } : {}), cleanPages: !stored });
+const { businessId, entries } = await indexBenchmarkCorpus(context, { owner: owner.db, pages: corpus.pages, entries: corpus.entries, ...(embedder ? { embedder } : {}), cleanPages: !stored });
 try {
-  const report = await runKnowledgeSearchCases(context, { businessId, entries: corpus.entries, cases: knowledgeSearchCases });
+  const report = await runKnowledgeSearchCases(context, { businessId, entries, cases: knowledgeSearchCases });
   const label = option("--label") ?? `${provider ? "hybrid" : "keyword"}${stored ? ", stored pages" : ""}`;
   console.log(REPORT_HEADER);
   console.log(reportRow(label, report));

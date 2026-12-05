@@ -34,8 +34,9 @@ describe.skipIf(!owner)("knowledge search benchmark, keywords only", () => {
     // The Help Center as a website read returns it, illustrations included unless reads leave them out.
     const corpus = knowledgeSearchCorpus({ crawled: true, dropsHiddenContent: firecrawlDropsHiddenContent() });
     const context = { db: worker!.db };
-    businessId = await indexBenchmarkCorpus(context, { owner: owner!.db, pages: corpus.pages, entries: corpus.entries });
-    report = await runKnowledgeSearchCases(context, { businessId, entries: corpus.entries, cases: knowledgeSearchCases });
+    const indexed = await indexBenchmarkCorpus(context, { owner: owner!.db, pages: corpus.pages, entries: corpus.entries });
+    businessId = indexed.businessId;
+    report = await runKnowledgeSearchCases(context, { businessId, entries: indexed.entries, cases: knowledgeSearchCases });
     console.info(`${REPORT_HEADER}\n${reportRow("keyword", report)}`);
   }, 120_000);
 
@@ -46,7 +47,7 @@ describe.skipIf(!owner)("knowledge search benchmark, keywords only", () => {
 
   it("finds the answers it found before", () => {
     expect(report.recallAt6).toBeGreaterThanOrEqual(0.55);
-    expect(report.mrr).toBeGreaterThanOrEqual(0.37);
+    expect(report.mrr).toBeGreaterThanOrEqual(0.4);
   });
 
   it("returns no page code, illustration text or illustration prices", () => {

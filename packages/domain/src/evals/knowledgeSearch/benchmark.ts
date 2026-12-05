@@ -7,7 +7,7 @@ import { cleanPageMarkdown } from "@lobbystack/providers/crawling/pageMarkdown";
 
 import type { DomainContext } from "../../server/context";
 import { chunkText, indexDocumentText, searchAgentKnowledge } from "../../server/knowledge";
-import type { KnowledgeLookupMatch } from "../../knowledgeRanking";
+import { knowledgeEntryEmbeddingText, type KnowledgeLookupMatch } from "../../knowledgeRanking";
 import type { KnowledgeSearchCase } from "./cases.v1";
 import { isDecorativeText, PAGE_CODE_MARKERS, type BenchmarkEntry, type BenchmarkPage } from "./corpus";
 
@@ -112,7 +112,7 @@ export function summarize(cases: BenchmarkCaseResult[], knowledgeCases: Knowledg
  * keywords alone, as when the query's embedding fails. `owner` writes the
  * business and its rows; indexing runs as `context`.
  */
-export async function indexBenchmarkCorpus(context: DomainContext, input: { owner: Database; pages: BenchmarkPage[]; entries: BenchmarkEntry[]; embedder?: CorpusEmbedder; cleanPages?: boolean }): Promise<string> {
+export async function indexBenchmarkCorpus(context: DomainContext, input: { owner: Database; pages: BenchmarkPage[]; entries: BenchmarkEntry[]; embedder?: CorpusEmbedder; cleanPages?: boolean }): Promise<{ businessId: string; entries: BenchmarkEntry[] }> {
   const businessId = randomUUID();
   // A self-hosted business has no knowledge storage limit, so the whole corpus fits.
   await input.owner.insert(businesses).values({ id: businessId, slug: `knowledge-benchmark-${businessId}`, name: "LobbyStack", timezone: "America/Toronto", businessType: "other", telemetryEnabled: false, deploymentMode: "self_host" });
@@ -131,8 +131,10 @@ export async function indexBenchmarkCorpus(context: DomainContext, input: { owne
   // Searches break ties by chunk id. Ids drawn from each chunk's page and place make two runs rank alike.
   await input.owner.execute(sql`UPDATE knowledge_chunks c SET id = md5(d.source_url || '#' || c.sequence)::uuid FROM knowledge_documents d WHERE d.id = c.document_id AND c.business_id = ${businessId}`);
   await input.owner.execute(sql`ANALYZE knowledge_chunks`);
-  if (input.entries.length) await input.owner.insert(knowledgeSnippets).values(input.entries.map((entry) => ({ businessId, title: entry.title, content: entry.content, priority: entry.priority })));
-  return businessId;
+  // Entries keep their database ids, which the agent's snapshot holds, and an embedding as the worker writes it.
+  const entryVectors = input.embedder && input.entries.length ? await input.embedder.embed(input.entries.map(knowledgeEntryEmbeddingText)) : null;
+  const entries = input.entries.length ? await input.owner.insert(knowledgeSnippets).values(input.entries.map((entry, index) => ({ businessId, title: entry.title, content: entry.content, priority: entry.priority, ...(entryVectors ? { embedding: entryVectors[index]!, embeddingFingerprint: input.embedder!.fingerprint } : {}) }))).returning({ id: knowledgeSnippets.id, title: knowledgeSnippets.title, content: knowledgeSnippets.content, priority: knowledgeSnippets.priority }) : [];
+  return { businessId, entries };
 }
 
 const placeholderVector = Array.from({ length: 1536 }, (_, index) => (index === 0 ? 1 : 0));

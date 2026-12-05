@@ -5,7 +5,7 @@ import { and, asc, desc, eq, ilike, inArray, isNull, lt, ne, notInArray, sql } f
 import { agentRules, agents, businessContextSnapshots, businesses, businessHours, closures, defaultAgentOf, enqueueOutbox, inOrder, knowledgeChunks, knowledgeDocuments, knowledgeSnippets, phoneNumbers, services, staffServiceAssignments, storageObjects, websiteIngestionJobs, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 import { defaultGreeting, fullCrawlPageLimit, getKnowledgeStorageLimitBytes, normalizeAppointmentChangePolicy, normalizeBookingMode, normalizeAgentVoice, normalizeRuntimeLocale, normalizeStaffFirstMode, normalizeTransferMode, ONBOARDING_CRAWL_PAGE_LIMIT, runtimeLocales, servicePriceFromColumns, stageAfterWebsite, websitePricingSegments, type AgentRuleSummary, type BusinessContextSnapshot, type KnowledgeSnippet, type SnapshotAgent } from "@lobbystack/shared";
 import { agentInstructions, buildBusinessContextSnapshot, MAX_KNOWLEDGE_SNIPPETS_PER_SNAPSHOT, snapshotRules } from "../snapshot";
-import { countKnowledgeTokens, fuseKnowledgeRanks, isPriceQuestion, isPricingPassage, KNOWLEDGE_PASSAGES_PER_SECTION, KNOWLEDGE_SEARCH_TOKEN_BUDGET, knowledgeLexicalQueries, knowledgeQueryTerms, splitToByteBudget, splitToTokenBudget, withinKnowledgeBudget, knowledgeLookupResult, matchKnowledgeEntries, type KnowledgeEntry, type KnowledgeLookupMatch, type KnowledgePassage } from "../knowledgeRanking";
+import { countKnowledgeTokens, fuseKnowledgeRanks, isPriceQuestion, isPricingPassage, KNOWLEDGE_PASSAGES_PER_SECTION, KNOWLEDGE_SEARCH_TOKEN_BUDGET, knowledgeLexicalQueries, knowledgeQueryTerms, splitToByteBudget, splitToTokenBudget, withinKnowledgeBudget, knowledgeLookupResult, rankKnowledgeEntries, type KnowledgeEntry, type KnowledgeLookupMatch, type KnowledgePassage } from "../knowledgeRanking";
 
 import { requireBusinessAdmin, requireBusinessMembership } from "../authz";
 import { postBusinessNotificationInTransaction, resolveBusinessNotificationsInTransaction } from "./businessNotifications";
@@ -417,9 +417,19 @@ export async function createKnowledgeSnippetInTransaction(
 ): Promise<typeof knowledgeSnippets.$inferSelect> {
   const [snippet] = await tx.insert(knowledgeSnippets).values({ businessId: input.businessId, title: input.title.trim(), content: input.content.trim(), tags: input.tags ?? [], priority: input.priority ?? 0, active: input.active ?? true, agentId: input.agentId ?? null }).returning();
   if (!snippet) throw new Error("Knowledge snippet could not be created.");
+  await enqueueKnowledgeEntryEmbedding(tx, input.businessId, snippet.id);
   await enqueueOutbox(tx, { topic: "snapshot.refresh", businessId: input.businessId, aggregateType: "knowledge_snippet", aggregateId: snippet.id, dedupeKey: `knowledge-snippet:${snippet.id}:snapshot:${Date.now()}`, payload: { businessId: input.businessId, reason: "snippet_created" } });
   await enqueueKnowledgeDerivedRefresh(tx, { businessId: input.businessId, reason: "snippet_created" });
   return snippet;
+}
+
+/**
+ * Asks the worker to embed the business's entries that need it, so search
+ * finds a new or edited entry by its meaning within a minute. The worker's
+ * periodic check catches any it misses.
+ */
+async function enqueueKnowledgeEntryEmbedding(tx: DatabaseTransaction, businessId: string, snippetId: string): Promise<void> {
+  await enqueueOutbox(tx, { topic: "knowledge.reembedBusiness", businessId, aggregateType: "knowledge_snippet", aggregateId: snippetId, dedupeKey: `knowledge-snippet:${snippetId}:embed:${Date.now()}`, payload: {} });
 }
 
 export async function updateKnowledgeSnippet(
@@ -439,6 +449,7 @@ export async function updateKnowledgeSnippetInTransaction(
 ): Promise<typeof knowledgeSnippets.$inferSelect | null> {
   const [snippet] = await tx.update(knowledgeSnippets).set({ ...(input.title !== undefined ? { title: input.title.trim() } : {}), ...(input.content !== undefined ? { content: input.content.trim() } : {}), tags: input.tags, priority: input.priority, active: input.active, updatedAt: new Date() }).where(and(eq(knowledgeSnippets.id, input.snippetId), eq(knowledgeSnippets.businessId, input.businessId))).returning();
   if (!snippet) return null;
+  if (input.title !== undefined || input.content !== undefined) await enqueueKnowledgeEntryEmbedding(tx, input.businessId, snippet.id);
   await enqueueOutbox(tx, { topic: "snapshot.refresh", businessId: input.businessId, aggregateType: "knowledge_snippet", aggregateId: snippet.id, dedupeKey: `knowledge-snippet:${snippet.id}:snapshot:${Date.now()}`, payload: { businessId: input.businessId, reason: "snippet_updated" } });
   await enqueueKnowledgeDerivedRefresh(tx, { businessId: input.businessId, reason: "snippet_updated" });
   return snippet;
@@ -768,6 +779,24 @@ export function pricingPageSearchStatement(scope: SearchScope, embedding: number
     ORDER BY place, position, length("sourceUrl"), "chunkId" LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`;
 }
 
+// Entries a search compares by meaning, and the most it returns.
+const ENTRY_CANDIDATES = 6;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * The entries nearest the query's embedding, among the ones given: those the
+ * answering agent's snapshot holds, so search reads no entry the agent
+ * doesn't know. Null without an id to compare.
+ */
+export function entrySemanticSearchStatement(businessId: string, entryIds: readonly string[], embedding: number[], fingerprint?: string) {
+  const ids = entryIds.filter((id) => UUID.test(id));
+  if (!ids.length) return null;
+  return sql`SELECT s.id, s.embedding <=> ${JSON.stringify(embedding)}::vector AS distance FROM knowledge_snippets s
+    WHERE s.business_id = ${businessId} AND s.id = ANY(${sql.param(ids)}::uuid[]) AND s.embedding IS NOT NULL
+    ${fingerprint ? sql`AND s.embedding_fingerprint = ${fingerprint}` : sql``}
+    ORDER BY distance, s.id LIMIT ${sql.raw(String(ENTRY_CANDIDATES))}`;
+}
+
 const SEARCH_FAILURE_REASONS = ["embedding_unavailable", "embedding_timeout", "invalid_embedding"] as const;
 type SearchFailureReason = typeof SEARCH_FAILURE_REASONS[number] | "statement_timeout" | "query_failed";
 
@@ -788,8 +817,8 @@ function searchFailureReason(error: unknown): SearchFailureReason {
 
 export async function searchKnowledgeEvidence(
   context: DomainContext,
-  input: { userId?: string; businessId: string; query: string; limit?: number; callId?: string; turnId?: string; agentId?: string | null },
-): Promise<{ matches: KnowledgePassage[]; mode: "hybrid" | "keyword"; outcome: "found" | "empty" | "unavailable"; failure?: "embedding_unavailable" | "search_unavailable"; durationMs: number }> {
+  input: { userId?: string; businessId: string; query: string; limit?: number; callId?: string; turnId?: string; agentId?: string | null; entryIds?: readonly string[] },
+): Promise<{ matches: KnowledgePassage[]; entries?: Array<{ id: string; distance: number }>; mode: "hybrid" | "keyword"; outcome: "found" | "empty" | "unavailable"; failure?: "embedding_unavailable" | "search_unavailable"; durationMs: number }> {
   const startedAt = performance.now();
   const actor = { userId: input.userId, businessId: input.businessId, actorType: input.userId ? "operator" as const : "worker" as const };
   if (input.userId) await withBusinessTransaction(context.db, actor, tx => requireBusinessMembership(tx, { userId: input.userId!, businessId: input.businessId }));
@@ -823,7 +852,10 @@ export async function searchKnowledgeEvidence(
   const pricing = priceQuestion
     ? queryEmbedding.catch(() => null).then(async embedding => (await execute(pricingPageSearchStatement(scope, embedding, fingerprint))).filter(isPricingPassage))
     : Promise.resolve([]);
-  const [lexicalResult, semanticResult, pricingResult] = await Promise.allSettled([lexical, semantic, pricing]);
+  // The entries given, by meaning, with the same embedding.
+  const entryStatement = (embedding: number[]) => input.entryIds ? entrySemanticSearchStatement(input.businessId, input.entryIds, embedding, fingerprint) : null;
+  const entries = queryEmbedding.then(async embedding => { const statement = entryStatement(embedding); return statement ? (await execute(statement)) as unknown as Array<{ id: string; distance: number }> : []; });
+  const [lexicalResult, semanticResult, pricingResult, entryResult] = await Promise.allSettled([lexical, semantic, pricing, entries]);
   const mode = semanticResult.status === "fulfilled" ? "hybrid" as const : "keyword" as const;
   const candidates = fuseKnowledgeRanks([
     lexicalResult.status === "fulfilled" ? lexicalResult.value : [],
@@ -868,7 +900,7 @@ export async function searchKnowledgeEvidence(
       ...(input.turnId ? { turnId: input.turnId } : {}),
     },
   });
-  return { matches, mode, outcome, durationMs, ...(failed ? { failure: "search_unavailable" as const } : semanticResult.status === "rejected" ? { failure: "embedding_unavailable" as const } : {}) };
+  return { matches, entries: entryResult.status === "fulfilled" ? entryResult.value.map(row => ({ id: row.id, distance: Number(row.distance) })) : [], mode, outcome, durationMs, ...(failed ? { failure: "search_unavailable" as const } : semanticResult.status === "rejected" ? { failure: "embedding_unavailable" as const } : {}) };
 }
 
 export async function loadLatestBusinessSnapshot(
@@ -947,8 +979,8 @@ export async function loadSnapshotAgent(
 
 /**
  * Looks a question up the way the agent does: the passages search finds in
- * the scope's websites and files, then the text entries and FAQs that match,
- * in what the token budget leaves. The agent passes the entries its snapshot
+ * the scope's websites and files, and the text entries and FAQs that match
+ * the question's words or meaning, ranked together within the token budget. The agent passes the entries its snapshot
  * holds; without them, the scope's entries are read as the snapshot reads
  * them. When search fails, matching entries still answer, and the outcome is
  * unavailable only with nothing to return.
@@ -958,8 +990,8 @@ export async function searchAgentKnowledge(
   input: { businessId: string; query: string; agentId?: string | null; callId?: string; entries?: readonly KnowledgeEntry[] },
 ): Promise<{ outcome: "found" | "empty" | "unavailable"; matches: KnowledgeLookupMatch[] }> {
   const entries = input.entries ?? await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => (await snapshotKnowledge(tx, input.businessId, knowledgeScopeFor(input.agentId))).knowledgeSnippets);
-  const evidence = await searchKnowledgeEvidence(context, { businessId: input.businessId, query: input.query, limit: 6, agentId: input.agentId ?? null, ...(input.callId ? { callId: input.callId } : {}) }).catch(() => null);
-  return knowledgeLookupResult(evidence, matchKnowledgeEntries(entries, input.query));
+  const evidence = await searchKnowledgeEvidence(context, { businessId: input.businessId, query: input.query, limit: 6, agentId: input.agentId ?? null, entryIds: entries.map((entry) => entry.id), ...(input.callId ? { callId: input.callId } : {}) }).catch(() => null);
+  return knowledgeLookupResult(evidence, rankKnowledgeEntries(entries, input.query, evidence?.entries ?? []));
 }
 
 type SnapshotKnowledge = { knowledgeSnippets: KnowledgeSnippet[]; knowledgeDigest: string };

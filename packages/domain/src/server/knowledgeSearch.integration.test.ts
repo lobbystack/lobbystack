@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { businesses, createDatabaseClient, knowledgeChunks, knowledgeDocuments, productEvents, withBusinessTransaction } from "@lobbystack/db";
+import { businesses, createDatabaseClient, knowledgeChunks, knowledgeDocuments, knowledgeSnippets, outboxMessages, productEvents, withBusinessTransaction } from "@lobbystack/db";
 
 import { knowledgeQueryTerms } from "../knowledgeRanking";
-import { chunkText, indexDocumentText, keywordSearchStatement, searchKnowledgeEvidence, semanticSearchStatement } from "./knowledge";
+import { chunkText, createKnowledgeSnippetInTransaction, indexDocumentText, keywordSearchStatement, searchAgentKnowledge, searchKnowledgeEvidence, semanticSearchStatement, updateKnowledgeSnippetInTransaction } from "./knowledge";
 
 // Explicit opt-in only; never fall back to DATABASE_URL or load an env file.
 const testUrl = process.env.LOBBYSTACK_RELIABILITY_TEST_DATABASE_URL;
@@ -353,3 +353,35 @@ describe.skipIf(!migrator)("keyword search weighs rare terms", () => {
     expect(rows).toHaveLength(13);
   });
 });
+
+describe.skipIf(!migrator)("entries by meaning", () => {
+  it("finds an English FAQ for a French question, and never another business's entry", async () => {
+    const businessId = await createBusiness();
+    const otherBusinessId = await createBusiness();
+    const [document] = await migrator!.db.insert(knowledgeDocuments).values({ businessId, sourceType: "website", title: "Pricing", sourceUrl: "https://example.com/pricing", status: "processing" }).returning({ id: knowledgeDocuments.id });
+    await indexDocumentText({ db: worker!.db }, { businessId, documentId: document!.id, text: "Plans start at 30 dollars a month.", embeddings: [axis(0)], embeddingFingerprint: "entry-test" });
+    const [roles] = await migrator!.db.insert(knowledgeSnippets).values({ businessId, title: "Partner team roles", content: "A partner console has three roles: owner, admin and member.", embedding: axis(7), embeddingFingerprint: "entry-test" }).returning();
+    const [trial] = await migrator!.db.insert(knowledgeSnippets).values({ businessId, title: "Is there a free trial?", content: "Yes, 14 days.", embedding: axis(8), embeddingFingerprint: "entry-test" }).returning();
+    const [foreign] = await migrator!.db.insert(knowledgeSnippets).values({ businessId: otherBusinessId, title: "Partner team roles", content: "Another business's roles.", embedding: axis(7), embeddingFingerprint: "entry-test" }).returning();
+    const entries = [roles!, trial!, foreign!].map((row) => ({ id: row.id, title: row.title, content: row.content, priority: row.priority }));
+
+    // The provider places the question on the roles entry's axis, as a multilingual model places a translation beside its source.
+    const embeddings = { fingerprint: "entry-test", embed: async (values: string[]) => values.map(() => axis(7)) };
+    const result = await searchAgentKnowledge({ db: worker!.db, embeddings }, { businessId, query: "Quels rôles peut avoir l'équipe d'un partenaire ?", entries });
+    expect(result.matches[0]).toMatchObject({ kind: "entry", sourceId: roles!.id });
+    expect(result.matches.map((match) => match.sourceId)).not.toContain(trial!.id);
+    expect(result.matches.map((match) => match.sourceId)).not.toContain(foreign!.id);
+  });
+
+  it("asks the worker to embed an entry when it's written or its words change", async () => {
+    const businessId = await createBusiness();
+    const embedJobs = async () => (await migrator!.db.select({ id: outboxMessages.id }).from(outboxMessages).where(and(eq(outboxMessages.businessId, businessId), eq(outboxMessages.topic, "knowledge.reembedBusiness")))).length;
+    const snippet = await withBusinessTransaction(worker!.db, { businessId, actorType: "worker" }, (tx) => createKnowledgeSnippetInTransaction(tx, { businessId, title: "Parking", content: "Behind the building." }));
+    expect(await embedJobs()).toBe(1);
+    await withBusinessTransaction(worker!.db, { businessId, actorType: "worker" }, (tx) => updateKnowledgeSnippetInTransaction(tx, { businessId, snippetId: snippet.id, priority: 3 }));
+    expect(await embedJobs()).toBe(1);
+    await withBusinessTransaction(worker!.db, { businessId, actorType: "worker" }, (tx) => updateKnowledgeSnippetInTransaction(tx, { businessId, snippetId: snippet.id, content: "Across the street." }));
+    expect(await embedJobs()).toBe(2);
+  });
+});
+

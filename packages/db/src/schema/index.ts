@@ -1361,6 +1361,9 @@ export const knowledgeSnippets = pgTable(
     active: boolean("active").default(true).notNull(),
     // The one agent that uses this entry, or null when every agent does (migration 0208).
     agentId: uuid("agent_id"),
+    // The title and content's embedding, for search by meaning (migration 0244). A trigger clears both when either changes.
+    embedding: vector("embedding"),
+    embeddingFingerprint: varchar("embedding_fingerprint", { length: 64 }),
     ...legacyId,
     ...timestamps,
   },

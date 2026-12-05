@@ -377,6 +377,15 @@ function wordMatchesTerm(word: string, term: string): boolean {
 /** A text entry or FAQ, as the snapshot and the database hold it. */
 export type KnowledgeEntry = { id: string; title: string; content: string; priority: number };
 
+/**
+ * The text an entry's embedding is made from: its title, which is an FAQ's
+ * question, then its content, cut to what one embedding input holds.
+ */
+export function knowledgeEntryEmbeddingText(entry: Pick<KnowledgeEntry, "title" | "content">): string {
+  const text = `${entry.title.trim()}\n${entry.content.trim()}`;
+  return splitToByteBudget(splitToTokenBudget(text)[0] ?? text)[0] ?? text;
+}
+
 /** A passage or entry one knowledge lookup returns. Entries have no address. */
 export type KnowledgeLookupMatch = { kind: "document" | "entry"; sourceId: string; title: string; text: string; url: string | null };
 
@@ -397,11 +406,33 @@ export function matchKnowledgeEntries(entries: readonly KnowledgeEntry[], query:
   }).sort((a, b) => b.matched - a.matched || b.priority - a.priority).map(({ match }) => match);
 }
 
+// How near, in cosine distance, an entry's embedding must lie to the question's for search to offer it on meaning alone.
+// On LobbyStack's benchmark, entries that answered lay within 0.29 to 0.47 and the nearest entry for other questions from 0.48 up, mostly past 0.55.
+const ENTRY_DISTANCE_MAX = 0.5;
+
 /**
- * One knowledge lookup's answer: the search's passages, then the matching
- * entries in what the token budget leaves. Pass null for a search that
- * failed; matching entries still answer, and the outcome is unavailable only
- * with nothing to return.
+ * The entries a question matches: by its words (matchKnowledgeEntries) and
+ * by meaning, the entries whose embeddings lie nearest the question's, fused
+ * by reciprocal rank. An entry found only by meaning must lie within
+ * ENTRY_DISTANCE_MAX: the nearest entry of a business is near nothing at all
+ * when no entry answers.
+ */
+export function rankKnowledgeEntries(entries: readonly KnowledgeEntry[], query: string, nearest: ReadonlyArray<{ id: string; distance: number }>): KnowledgeLookupMatch[] {
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  const scores = new Map<string, number>();
+  matchKnowledgeEntries(entries, query).forEach((match, index) => scores.set(match.sourceId, 1 / (60 + index + 1)));
+  nearest.filter((row) => row.distance <= ENTRY_DISTANCE_MAX && byId.has(row.id)).forEach((row, index) => scores.set(row.id, (scores.get(row.id) ?? 0) + 1 / (60 + index + 1)));
+  return [...scores.entries()].sort((a, b) => b[1] - a[1] || (byId.get(b[0])!.priority - byId.get(a[0])!.priority)).map(([id]) => {
+    const entry = byId.get(id)!;
+    return { kind: "entry" as const, sourceId: entry.id, title: entry.title, text: entry.content.trim(), url: null };
+  });
+}
+
+/**
+ * One knowledge lookup's answer: the search's passages and the matching
+ * entries, ranked together and kept within the token budget. Pass null for a
+ * search that failed; matching entries still answer, and the outcome is
+ * unavailable only with nothing to return.
  */
 export function knowledgeLookupResult(evidence: { outcome: "found" | "empty" | "unavailable"; matches: KnowledgePassage[] } | null, entryMatches: KnowledgeLookupMatch[]): { outcome: "found" | "empty" | "unavailable"; matches: KnowledgeLookupMatch[] } {
   const passages = (evidence?.matches ?? []).map((match): KnowledgeLookupMatch => ({ kind: "document", sourceId: match.documentId, title: match.title, text: match.content, url: match.sourceUrl }));
@@ -409,19 +440,30 @@ export function knowledgeLookupResult(evidence: { outcome: "found" | "empty" | "
   return { outcome: matches.length ? "found" : evidence?.outcome ?? "unavailable", matches };
 }
 
+/** The most passages and entries one lookup returns. */
+const LOOKUP_MATCHES = 6;
+
 /**
- * Passages stay whole, since they already fit the token budget. Entries get
- * what they leave, in rank order, so a long pasted entry can't push a reply
- * past the budget. At most 6 in all.
+ * Passages and entries take turns by rank, the entry first at each rank: the
+ * business wrote it to answer callers. Each joins while the token budget
+ * holds it, so a long pasted entry can't push a reply past the budget. At
+ * most LOOKUP_MATCHES in all. An entry used to come only after six passages,
+ * which left it out of nearly every search.
  */
 export function withEntriesInBudget(passages: KnowledgeLookupMatch[], entries: KnowledgeLookupMatch[]): KnowledgeLookupMatch[] {
-  let used = passages.reduce((sum, match) => sum + countKnowledgeTokens(`${match.title}\n${match.text}\n`), 0);
-  const fitting = entries.filter((entry) => {
-    const size = countKnowledgeTokens(`${entry.title}\n${entry.text}\n`);
-    if (used + size > KNOWLEDGE_SEARCH_TOKEN_BUDGET) return false;
+  const ranked: KnowledgeLookupMatch[] = [];
+  for (let rank = 0; rank < Math.max(passages.length, entries.length); rank += 1) {
+    if (entries[rank]) ranked.push(entries[rank]!);
+    if (passages[rank]) ranked.push(passages[rank]!);
+  }
+  let used = 0;
+  const kept: KnowledgeLookupMatch[] = [];
+  for (const match of ranked) {
+    if (kept.length === LOOKUP_MATCHES) break;
+    const size = countKnowledgeTokens(`${match.title}\n${match.text}\n`);
+    if (used + size > KNOWLEDGE_SEARCH_TOKEN_BUDGET) continue;
+    kept.push(match);
     used += size;
-    return true;
-  });
-  return [...passages, ...fitting].slice(0, 6);
+  }
+  return kept;
 }
-

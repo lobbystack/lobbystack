@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countKnowledgeTokens, EMBEDDING_INPUT_MAX_BYTES, isPriceQuestion, knowledgeLookupResult, matchKnowledgeEntries, EMBEDDING_INPUT_TOKEN_BUDGET, fuseKnowledgeRanks, knowledgeLexicalQueries, knowledgePassageWeight, knowledgeQueryTerms, splitToByteBudget, splitToTokenBudget, withinKnowledgeBudget, type KnowledgePassage } from "./knowledgeRanking";
+import { countKnowledgeTokens, EMBEDDING_INPUT_MAX_BYTES, isPriceQuestion, knowledgeLookupResult, matchKnowledgeEntries, rankKnowledgeEntries, EMBEDDING_INPUT_TOKEN_BUDGET, fuseKnowledgeRanks, knowledgeLexicalQueries, knowledgePassageWeight, knowledgeQueryTerms, splitToByteBudget, splitToTokenBudget, withinKnowledgeBudget, type KnowledgePassage } from "./knowledgeRanking";
 
 const passage = (id: string): KnowledgePassage => ({ chunkId: id, documentId: "document", title: "Management", content: "MNGT 10407", sourceUrl: "https://example.com/courses", sourceRevision: 2, sequence: 0 });
 /** A passage of its own page, opening with its own section heading unless content says otherwise. */
@@ -271,15 +271,18 @@ describe("knowledgeLookupResult", () => {
     { id: "entry-2", title: "Payment", content: "We take cards and cash.", priority: 9 },
   ];
 
-  it("puts the search's passages first, then the entries that match", () => {
+  it("ranks the matching entries with the search's passages, an entry first at each rank", () => {
+    const passage = (id: string) => ({ chunkId: id, documentId: `doc-${id}`, title: "/visit", content: `Visitor parking ${id}.`, sourceUrl: "https://example.com/visit", sourceRevision: 1, sequence: 0 });
+    const result = knowledgeLookupResult({ outcome: "found", matches: ["a", "b", "c", "d", "e", "f"].map(passage) }, matchKnowledgeEntries(entries, "Where is parking?"));
+    expect(result.outcome).toBe("found");
+    expect(result.matches.map((match) => match.sourceId)).toEqual(["entry-1", "doc-a", "doc-b", "doc-c", "doc-d", "doc-e"]);
+    expect(result.matches[0]).toEqual({ kind: "entry", sourceId: "entry-1", title: "Parking", text: "Parking is behind the building.", url: null });
+  });
+
+  it("leaves out an entry the token budget can't hold", () => {
+    const long = { kind: "entry" as const, sourceId: "long", title: "Long", text: "word ".repeat(4000), url: null };
     const passage = { chunkId: "c1", documentId: "doc-1", title: "/visit", content: "Visitor parking is free.", sourceUrl: "https://example.com/visit", sourceRevision: 1, sequence: 0 };
-    expect(knowledgeLookupResult({ outcome: "found", matches: [passage] }, matchKnowledgeEntries(entries, "Where is parking?"))).toEqual({
-      outcome: "found",
-      matches: [
-        { kind: "document", sourceId: "doc-1", title: "/visit", text: "Visitor parking is free.", url: "https://example.com/visit" },
-        { kind: "entry", sourceId: "entry-1", title: "Parking", text: "Parking is behind the building.", url: null },
-      ],
-    });
+    expect(knowledgeLookupResult({ outcome: "found", matches: [passage] }, [long]).matches.map((match) => match.sourceId)).toEqual(["doc-1"]);
   });
 
   it("still answers from entries when the search failed, and is unavailable only with nothing to return", () => {
@@ -288,3 +291,24 @@ describe("knowledgeLookupResult", () => {
     expect(knowledgeLookupResult({ outcome: "empty", matches: [] }, [])).toEqual({ outcome: "empty", matches: [] });
   });
 });
+
+describe("rankKnowledgeEntries", () => {
+  const entries = [
+    { id: "roles", title: "Partner team roles", content: "A partner console has three roles: owner, admin and member.", priority: 0 },
+    { id: "trial", title: "Is there a free trial?", content: "Yes. Free includes 30 voice minutes.", priority: 0 },
+    { id: "number", title: "Can I keep my business number?", content: "Yes. Forward your existing line.", priority: 5 },
+  ];
+
+  it("offers an entry near the question's meaning though no word matches, as for a question in another language", () => {
+    expect(rankKnowledgeEntries(entries, "Quels rôles peut avoir l'équipe ?", [{ id: "roles", distance: 0.41 }, { id: "trial", distance: 0.78 }]).map((entry) => entry.sourceId)).toEqual(["roles"]);
+  });
+
+  it("puts an entry both its words and its meaning find first", () => {
+    expect(rankKnowledgeEntries(entries, "Is there a free trial to keep my business line?", [{ id: "trial", distance: 0.3 }]).map((entry) => entry.sourceId)).toEqual(["trial", "number"]);
+  });
+
+  it("keeps word matches and skips entries only near by nothing", () => {
+    expect(rankKnowledgeEntries(entries, "Can I keep my number?", [{ id: "trial", distance: 0.55 }, { id: "unknown", distance: 0.1 }]).map((entry) => entry.sourceId)).toEqual(["number"]);
+  });
+});
+

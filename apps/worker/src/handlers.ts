@@ -41,7 +41,7 @@ import { deleteReleasedCalendarEvent, reconcileBusinessCalendar, retireCalendarW
 import { refreshInstagramToken, replyToInstagramMessage, sendInstagramMessage, type InstagramOperations } from "./instagramJobs";
 import { replyToTextMessage } from "./textReplyJobs";
 import { purchaseRegisteredNumber, sweepNumberRegistrations, syncNumberRegistration } from "./numberRegistrationJobs";
-import { embedKnowledgeChunks, type KnowledgeEmbeddingProvider } from "./knowledgeEmbeddings";
+import { embedKnowledgeChunks, embedKnowledgeEntries, type KnowledgeEmbeddingProvider } from "./knowledgeEmbeddings";
 import { emitInfoLog, emitWarnLog, getMeter } from "@lobbystack/telemetry/node";
 import { bucketOutboxBacklog, getPostHogDistinctIdForBusinessSystem, redactTelemetryProperties, type TelemetryProperties } from "@lobbystack/telemetry";
 
@@ -727,6 +727,7 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
           return written;
         });
       }
+      reembedded += await embedKnowledgeEntries(dependencies.domain, embeddingProvider, businessId);
       return { status: reembedded > 0 ? "completed" : "skipped", entityId: `${businessId}:${reembedded}` };
     }
     case "calendar.syncAppointment":
