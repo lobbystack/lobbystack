@@ -5,7 +5,7 @@ import type { KnowledgePassage } from "../knowledgeRanking";
 
 const mocks = vi.hoisted(() => ({ transaction: vi.fn() }));
 vi.mock("@lobbystack/db", async original => ({ ...(await original<typeof import("@lobbystack/db")>()), withBusinessTransaction: mocks.transaction }));
-import { chunkText, embeddingInputsForChunk, searchKnowledgeEvidence, searchPhrasings } from "./knowledge";
+import { chunkText, connectionLimiter, embeddingInputsForChunk, searchKnowledgeEvidence, searchPhrasings } from "./knowledge";
 import { countKnowledgeTokens, EMBEDDING_INPUT_MAX_BYTES, EMBEDDING_INPUT_TOKEN_BUDGET } from "../knowledgeRanking";
 
 const primary: KnowledgePassage = { chunkId: "chunk", documentId: "document", title: "BAA", content: "Management", sourceUrl: "https://example.com/baa", sourceRevision: 3, sequence: 1 };
@@ -132,5 +132,31 @@ describe("searchPhrasings", () => {
   it("keeps the caller's words first, drops blank and repeated phrasings, and reads three at most", () => {
     expect(searchPhrasings(" Combien coûte un appel ? ", ["How much does a call cost?", "", "combien coûte un appel ?", "Call price", "Fourth"])).toEqual(["Combien coûte un appel ?", "How much does a call cost?", "Call price"]);
     expect(searchPhrasings("Hours?")).toEqual(["Hours?"]);
+  });
+});
+
+describe("connectionLimiter", () => {
+  it("runs at most the limit at once and starts the rest in order", async () => {
+    const limit = connectionLimiter(2);
+    let running = 0;
+    let most = 0;
+    const started: number[] = [];
+    const task = (id: number) => limit(async () => {
+      started.push(id);
+      running += 1;
+      most = Math.max(most, running);
+      await new Promise(resolve => setTimeout(resolve, 5));
+      running -= 1;
+      return id;
+    });
+    await expect(Promise.all([1, 2, 3, 4, 5].map(task))).resolves.toEqual([1, 2, 3, 4, 5]);
+    expect(most).toBe(2);
+    expect(started).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it("frees a place when a task fails", async () => {
+    const limit = connectionLimiter(1);
+    await expect(limit(async () => { throw new Error("query failed"); })).rejects.toThrow("query failed");
+    await expect(limit(async () => "next")).resolves.toBe("next");
   });
 });

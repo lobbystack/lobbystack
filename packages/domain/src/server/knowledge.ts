@@ -815,6 +815,25 @@ function searchFailureReason(error: unknown): SearchFailureReason {
   return "query_failed";
 }
 
+/** The most statements one search runs at once, each on its own pooled connection. */
+const SEARCH_CONNECTIONS = 3;
+
+/** Runs at most `limit` of the tasks it's given at once, the rest in the order they came. */
+export function connectionLimiter(limit: number): <T>(task: () => Promise<T>) => Promise<T> {
+  let running = 0;
+  const waiting: Array<() => void> = [];
+  return async (task) => {
+    if (running >= limit) await new Promise<void>(resolve => waiting.push(resolve));
+    running += 1;
+    try {
+      return await task();
+    } finally {
+      running -= 1;
+      waiting.shift()?.();
+    }
+  };
+}
+
 /** The most phrasings one search reads: the caller's words and two restatements. */
 export const KNOWLEDGE_SEARCH_PHRASINGS = 3;
 
@@ -847,10 +866,12 @@ export async function searchKnowledgeEvidence(
   const scope = { businessId: input.businessId, agentId: input.agentId ?? null };
   const select = sql`SELECT ${passageFields} ${passageFrom}`;
   const filters = passageFilters(scope);
-  const execute = (statement: ReturnType<typeof sql>) => withBusinessTransaction(context.db, actor, async tx => {
+  // Each statement holds a pooled connection, so one search runs SEARCH_CONNECTIONS at a time and many calls at once can't drain the pool.
+  const connection = connectionLimiter(SEARCH_CONNECTIONS);
+  const execute = (statement: ReturnType<typeof sql>) => connection(() => withBusinessTransaction(context.db, actor, async tx => {
     await tx.execute(sql`SET LOCAL statement_timeout = '2000ms'`);
     return (await tx.execute<KnowledgePassage>(statement)).rows;
-  });
+  }));
   // Each phrasing's keyword side. The side fails only when every phrasing's does.
   const lexical = eachSettled(queries.map(phrasing => { const statement = keywordSearchStatement(scope, knowledgeQueryTerms(phrasing)); return statement ? execute(statement) : Promise.resolve([]); }));
   const fingerprint = context.embeddings?.fingerprint;
