@@ -5,7 +5,7 @@ import { UnrecoverableError } from "bullmq";
 
 import { hasSummarizableTranscript, type BusinessHoursExtractor, type BusinessProfileWriter, type CallSummarizer } from "@lobbystack/agent-core";
 import { realtimeEventSchema, type JobEnvelope } from "@lobbystack/contracts";
-import { HOST_EMAIL_BRAND, billingMeterEventNames, detectSiteLanguage, emailSender, getPolarMeteredUsagePayload, intlLocale, isUuid, normalizeRuntimeLocale, parseEmailBrandReference, extraNumbersProductId, partnerFeatures, partnerTierProductId, WEBSITE_NOT_FOUND_ERROR, type BillingUsageKind, type EmailBrandReference, type ProductUpdateEntry } from "@lobbystack/shared";
+import { HOST_EMAIL_BRAND, billingMeterEventNames, detectSiteLanguage, emailSender, getPolarMeteredUsagePayload, intlLocale, isUuid, normalizeRuntimeLocale, parseDeploymentMode, parseEmailBrandReference, extraNumbersProductId, partnerFeatures, partnerTierProductId, WEBSITE_NOT_FOUND_ERROR, type BillingUsageKind, type EmailBrandReference, type ProductUpdateEntry } from "@lobbystack/shared";
 import { appointments, calls, contacts, enqueueOutbox, knowledgeChunks, knowledgeDocuments, messages, notifications, phoneNumbers, storageObjects, websiteIngestionJobs, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
 import { enqueueKnowledgeDerivedRefresh, finishBusinessProfileRegenerate, forgetStaleRetiredCalendarTokens, loadBusinessHoursInput, loadBusinessProfileInput, markBusinessHoursChecked, websiteExcludedPageUrls, recordBusinessProfileGenerated, resetGeneratedBusinessProfile, saveGeneratedBusinessHours, saveGeneratedBusinessProfile, type ProfileRegenerateOutcome } from "@lobbystack/domain";
 import { billingCheckoutLeaseEndsAt, checkKnowledgeStorageLimit, claimBillingCheckoutRequest, countPublishableOutboxMessages, deferBillingCheckoutRequest, deleteCallRecordingForRetention, deleteExpiredObjectsForBusiness, deleteStoredObjects, deleteSentProductEventsBefore, expireProspectDemos, finalizeConversationSession, loadCallSummaryInput, generateAffiliatePayoutRun, indexCrawledWebsitePage, indexDocumentText, loadBillingCheckoutRequest, loadBillingUsageEvent, loadPendingProductEvents, markBillingCheckoutCreated, markBillingCheckoutFailed, markBillingUsageSynced, markKnowledgeDocumentFailed, markProductEventsSent, reconcileBillingProviderEvent, recordAiGenerationEvent, recordCallProviderPricing, loadLiveCallForPricing, recordProductEvent, recordSmsProviderPricing, refreshBusinessSnapshot, runPrivacyRetentionSweep, updateNotificationDeliveryStatus, updateOperatorNotificationDeliveryStatus, chunkText, embeddingInputsForChunk, hashContent, upsertWebsiteDocument, planReminderOf, queuePlanReminderEmail, queueWelcomeEmail, type GeneratedCallSummary } from "@lobbystack/domain";
@@ -43,7 +43,7 @@ import { replyToTextMessage } from "./textReplyJobs";
 import { purchaseRegisteredNumber, sweepNumberRegistrations, syncNumberRegistration } from "./numberRegistrationJobs";
 import { embedKnowledgeChunks, type KnowledgeEmbeddingProvider } from "./knowledgeEmbeddings";
 import { emitInfoLog, emitWarnLog, getMeter } from "@lobbystack/telemetry/node";
-import { bucketOutboxBacklog, getPostHogDistinctIdForBusinessSystem, redactTelemetryProperties, type TelemetryProperties } from "@lobbystack/telemetry";
+import { bucketOutboxBacklog, getPostHogDistinctIdForBusinessSystem, getPostHogDistinctIdForDeploymentSystem, redactTelemetryProperties, validateTelemetryEvent, type TelemetryProperties } from "@lobbystack/telemetry";
 
 const ragMeter = getMeter("lobbystack-rag");
 const extractionDuration = ragMeter.createHistogram("rag.extraction.duration_ms", { unit: "ms" });
@@ -428,6 +428,26 @@ function logCarrierReconciliation(run: CarrierReconciliation): void {
   const line = JSON.stringify({ event: "ops.carrier_reconciliation", ...counts, ...(unchanged.length ? { unchanged } : {}), ...(error ? { error } : {}) });
   if (run.skipped === "account_unconfirmed" || run.skipped === "list_failed" || run.skipped === "count_mismatch" || run.skipped === "no_overlap" || unchanged.length) console.warn(line);
   else console.info(line);
+}
+
+/**
+ * Logs one carrier's reconciliation and sends ops.carrier_numbers_reconciled
+ * with its counts. The run belongs to no business, so the event goes straight
+ * to product analytics instead of a business's product_events; a failed send
+ * is logged and leaves the job as it was.
+ */
+async function reportCarrierReconciliation(dependencies: WorkerDependencies, run: CarrierReconciliation): Promise<void> {
+  logCarrierReconciliation(run);
+  if (!dependencies.productAnalytics) return;
+  const deploymentMode = parseDeploymentMode(process.env.DEPLOYMENT_MODE) ?? "development";
+  const properties = redactTelemetryProperties({ deploymentMode, carrier: run.carrier, skippedReason: run.skipped ?? "none", listed: run.listed, held: run.held, markedMissing: run.markedMissing, reportedNotChanged: run.reportedNotChanged });
+  const validation = validateTelemetryEvent({ name: "ops.carrier_numbers_reconciled", deploymentMode, properties });
+  if (!validation.ok) console.error("telemetry.validation_failed", { event: "ops.carrier_numbers_reconciled", missing: validation.missing });
+  try {
+    await dependencies.productAnalytics.capture([{ event: "ops.carrier_numbers_reconciled", distinctId: getPostHogDistinctIdForDeploymentSystem(), properties, timestamp: new Date().toISOString() }]);
+  } catch (error) {
+    console.warn(JSON.stringify({ event: "ops.carrier_reconciliation.telemetry_failed", carrier: run.carrier, error: error instanceof Error ? error.message : String(error) }));
+  }
 }
 
 /**
@@ -1517,7 +1537,7 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
         const inventory = carriers[carrier]?.inventory;
         if (!inventory) continue;
         const run = await reconcileCarrierNumbers(dependencies.domain, { carrier, inventory, listBusinesses: () => listAllBusinessIds(dispatcher), sharedSender: sharedSmsSender() });
-        logCarrierReconciliation(run);
+        await reportCarrierReconciliation(dependencies, run);
         runs.push(run);
       }
       return { status: runs.some((run) => run.markedMissing > 0) ? "completed" : "skipped", entityId: runs.map((run) => `${run.carrier}:${run.skipped ?? run.markedMissing}`).join(",") };

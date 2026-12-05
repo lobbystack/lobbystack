@@ -51,6 +51,36 @@ describe("phoneNumber.reconcileCarrier", () => {
     expect(listAllBusinessIds).toHaveBeenCalledWith(dispatcher);
   });
 
+  it("sends ops.carrier_numbers_reconciled for each carrier's run, with counts only", async () => {
+    vi.stubEnv("DEPLOYMENT_MODE", "cloud");
+    vi.spyOn(console, "info").mockImplementation(() => undefined);
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const capture = vi.fn(async () => undefined);
+    vi.mocked(reconcileCarrierNumbers).mockImplementation(async (_context, input) => (input.carrier === "twilio"
+      ? run("twilio", { listed: 40, held: 30, markedMissing: 13, reportedNotChanged: 1, unchanged: [{ businessId: "biz-a", phoneNumberId: "pn-row" }] })
+      : run("telnyx", { skipped: "account_unconfirmed", listed: 0, held: 0, error: "Telnyx /texml_applications/texml_1 answered 401." })));
+
+    await handleJob(job, { domain, dispatcher, telephony: telephony({ twilio: adapters("twilio"), telnyx: adapters("telnyx") }), productAnalytics: { capture } });
+
+    const sent = (capture.mock.calls as unknown as Array<[Array<{ event: string; distinctId: string; properties: Record<string, unknown> }>]>).flatMap(([events]) => events);
+    expect(sent.map(({ event, distinctId, properties }) => ({ event, distinctId, properties }))).toEqual([
+      { event: "ops.carrier_numbers_reconciled", distinctId: "system:deployment", properties: { deploymentMode: "cloud", carrier: "twilio", skippedReason: "none", listed: 40, held: 30, markedMissing: 13, reportedNotChanged: 1 } },
+      { event: "ops.carrier_numbers_reconciled", distinctId: "system:deployment", properties: { deploymentMode: "cloud", carrier: "telnyx", skippedReason: "account_unconfirmed", listed: 0, held: 0, markedMissing: 0, reportedNotChanged: 0 } },
+    ]);
+    // No row id or carrier error reaches analytics.
+    expect(JSON.stringify(sent)).not.toMatch(/biz-a|pn-row|answered 401/);
+  });
+
+  it("finishes the run when analytics refuses the event", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    vi.spyOn(console, "info").mockImplementation(() => undefined);
+    vi.mocked(reconcileCarrierNumbers).mockResolvedValue(run("twilio", { markedMissing: 1 }));
+    const capture = vi.fn(async () => { throw new Error("PostHog product event delivery failed with status 503."); });
+
+    await expect(handleJob(job, { domain, dispatcher, telephony: telephony({ twilio: adapters("twilio") }), productAnalytics: { capture } })).resolves.toEqual({ status: "completed", entityId: "twilio:1" });
+    expect(warn.mock.calls.map((call) => JSON.parse(String(call[0])).event)).toContain("ops.carrier_reconciliation.telemetry_failed");
+  });
+
   it("logs the rows it left alone by id only, and skips a carrier without number credentials", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     vi.mocked(reconcileCarrierNumbers).mockResolvedValue(run("twilio", { reportedNotChanged: 1, unchanged: [{ businessId: "biz-a", phoneNumberId: "pn-row" }] }));

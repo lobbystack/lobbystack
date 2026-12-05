@@ -163,6 +163,7 @@ export const OPERATIONS_EVENT_NAMES = [
   "ops.outbox.flush_failed",
   "ops.trial_number_early_text",
   "ops.carrier_number_missing",
+  "ops.carrier_numbers_reconciled",
 ] as const;
 
 export const TELEMETRY_EVENT_NAMES = [
@@ -645,6 +646,9 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   "ops.trial_number_early_text": ["businessId", "deploymentMode", "minutesSinceClaim", "senderKind"],
   // The carrier no longer had a number we held, so the worker marked it released. carrier: twilio or telnyx. job: route, release or reconcile, the job that found it. Never the number.
   "ops.carrier_number_missing": ["businessId", "deploymentMode", "carrier", "job"],
+  // One daily reconciliation run on one carrier, with counts only: numbers the carrier listed, ours it holds, ours marked released,
+  // ours it didn't list that a plan pays for and stayed. skippedReason: none, account_unconfirmed, list_failed, count_mismatch, nothing_held or no_overlap.
+  "ops.carrier_numbers_reconciled": ["deploymentMode", "carrier", "skippedReason", "listed", "held", "markedMissing", "reportedNotChanged"],
 } satisfies Record<TelemetryEventName, ReadonlyArray<string>>;
 
 export type TelemetryValidationInput = Partial<TelemetryContext> & {
@@ -962,6 +966,11 @@ export function bucketOutboxBacklog(backlog: number): string {
 
 export function getPostHogDistinctIdForBusinessSystem(businessId: string): string {
   return `system:business:${businessId}`;
+}
+
+/** The id the worker sends an event about the whole deployment with, such as a job that reads every business. */
+export function getPostHogDistinctIdForDeploymentSystem(): string {
+  return "system:deployment";
 }
 
 /** The id `ProductAnalytics` identifies an operator with, so server events can join their person. */

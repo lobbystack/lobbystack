@@ -185,12 +185,15 @@ Outbox health is reported durably from the worker. A tenant-scoped `outbox.backl
 
 `ops.trial_number_early_text` fires when a free trial number gets a text within 30 minutes of its claim. A text that early points to a number claimed to receive another service's verification code. It carries `minutesSinceClaim`, to one decimal, and `senderKind`: `short_code`, `alphanumeric` or `phone_number`. It never carries the text or a phone number, and recording it leaves the trial and the number as they were. See [Respond to critical alerts](../operations/alerts.md#trialnumberearlytext).
 
-`ops.carrier_number_missing` fires when Twilio or Telnyx answers that it no longer has a number a business holds, such as one released at the carrier by hand. The routing or release job that hit it marks the number released, ends a trial that held it, and finishes without an error. It carries `carrier` and `job` (`route` or `release`), never the number. Before the job counts a number as missing, the adapter fetches a resource the deployment set up with the same credentials: the SIP trunk in `TWILIO_SIP_TRUNK_SID` on Twilio, and the TeXML application, outbound voice profile or messaging profile on Telnyx. Credentials from another account answer 404 for every number, so when that fetch fails, the job fails with `CarrierAccountUnconfirmedError`, leaves the number as it was, and the event doesn't fire.
+`ops.carrier_number_missing` fires when Twilio or Telnyx answers that it no longer has a number a business holds, such as one released at the carrier by hand. The routing or release job that got the 404, or the daily reconciliation that didn't find the number in the carrier's list, marks the number released, ends a trial that held it, and finishes without an error. It carries `carrier` and `job` (`route`, `release` or `reconcile`), never the number. Before the job counts a number as missing, the adapter fetches a resource the deployment set up with the same credentials: the SIP trunk in `TWILIO_SIP_TRUNK_SID` on Twilio, and the TeXML application, outbound voice profile or messaging profile on Telnyx. Credentials from another account answer 404 for every number, so when that fetch fails, the job fails with `CarrierAccountUnconfirmedError`, leaves the number as it was, and the event doesn't fire.
+
+`ops.carrier_numbers_reconciled` fires once per carrier each time the daily `phoneNumber.reconcileCarrier` job runs. It carries counts only: `listed` (numbers on the carrier account), `held` (the deployment's active numbers on that carrier, without the shared sender), `markedMissing`, and `reportedNotChanged` (numbers the carrier didn't list that stayed active because a plan pays for them). `skippedReason` is `none`, or why the run changed nothing: `account_unconfirmed`, `list_failed`, `count_mismatch`, `nothing_held` or `no_overlap`. The run belongs to no business, so the worker sends the event to PostHog with the distinct ID `system:deployment` instead of writing it to `product_events`, and a failed send doesn't fail the job. See [Numbers released at the carrier](../voice/runtime.md#numbers-released-at-the-carrier).
 
 - `ops.outbox.backlog_sample`
 - `ops.outbox.flush_failed`
 - `ops.trial_number_early_text`
 - `ops.carrier_number_missing`
+- `ops.carrier_numbers_reconciled`
 
 ## Shared defaults
 
