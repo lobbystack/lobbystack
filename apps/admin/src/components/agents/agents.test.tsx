@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const fixture = vi.hoisted(() => ({ push: vi.fn(), openUpgrade: vi.fn(), role: "business_owner" }));
@@ -11,6 +12,7 @@ vi.mock("@/components/business-capabilities-provider", () => ({ useBusinessCan: 
 vi.mock("@/components/upgrade-plan-dialog-context", () => ({ useUpgradePlanDialogOpener: () => fixture.openUpgrade }));
 
 import type { AgentListItem } from "@/hooks/use-agents";
+import { createQueryClient } from "@/lib/query-client";
 import { AgentActionsMenu } from "./agent-actions";
 import { AgentsPage } from "./agents-page";
 
@@ -21,17 +23,21 @@ const night = agent("a3", "Night");
 
 let fetchMock: ReturnType<typeof vi.fn>;
 
+async function answer(url: string, init?: RequestInit) {
+  if (!init?.method) return Response.json(url.startsWith("/api/agents") ? [front, weekend, night] : { businesses: [{ businessId: "business", active: true, role: fixture.role }] });
+  return Response.json({ id: "a9", name: "New" }, { status: 201 });
+}
+
 beforeEach(() => {
-  fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    if (!init?.method) return Response.json(url.startsWith("/api/agents") ? [front, weekend, night] : { businesses: [{ businessId: "business", active: true, role: fixture.role }] });
-    return Response.json({ id: "a9", name: "New" }, { status: 201 });
-  });
+  fetchMock = vi.fn(answer);
   vi.stubGlobal("fetch", fetchMock);
 });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); fixture.push.mockReset(); fixture.openUpgrade.mockReset(); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.mocked(toast.error).mockReset(); fixture.push.mockReset(); fixture.openUpgrade.mockReset(); });
 
 function renderWith(node: React.ReactNode, agents: AgentListItem[] | null = [front, weekend, night]) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  // The app's client, so a failed action toasts as it does in the dashboard.
+  const client = createQueryClient(() => "common:errors.unexpected");
+  client.setDefaultOptions({ queries: { retry: false } });
   client.setQueryData(["businesses"], { businesses: [{ businessId: "business", active: true, role: fixture.role }] });
   if (agents) client.setQueryData(["agents", "business"], agents);
   render(<QueryClientProvider client={client}>{node}</QueryClientProvider>);
@@ -77,6 +83,20 @@ it("opens the plan picker when the plan has no room for another agent", async ()
   await waitFor(() => expect(fixture.openUpgrade).toHaveBeenCalled());
   expect(fixture.push).not.toHaveBeenCalled();
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(toast.error).not.toHaveBeenCalled();
+});
+
+it("shows one error when adding an agent fails for another reason", async () => {
+  fetchMock.mockImplementation(async (url: string, init?: RequestInit) => init?.method === "POST" ? Response.json({ error: "Down." }, { status: 500 }) : await answer(url, init));
+  renderWith(<AgentsPage />);
+  fireEvent.click(screen.getByRole("button", { name: "agents.add" }));
+  fireEvent.change(screen.getByLabelText("agents.nameLabel"), { target: { value: "Spa" } });
+  fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "agents.add" }));
+  await waitFor(() => expect(toast.error).toHaveBeenCalled());
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  expect(toast.error).toHaveBeenCalledTimes(1);
+  expect(fixture.openUpgrade).not.toHaveBeenCalled();
+  expect(screen.getByRole("dialog")).toBeTruthy();
 });
 
 it("hides adding agents from people who can't manage the business", () => {
