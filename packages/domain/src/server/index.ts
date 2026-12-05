@@ -50,6 +50,7 @@ export * from "./unansweredQuestions";
 export * from "./liveCalls";
 export * from "./notifications";
 export * from "./numberTrialMarks";
+export * from "./startupConfig";
 export * from "./numberTrials";
 export * from "./carrierMissingNumber";
 export { countryCodeForBusinessTimezone, countryCodeForTimezone } from "./phoneNumberMarket";

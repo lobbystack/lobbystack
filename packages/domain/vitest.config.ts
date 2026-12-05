@@ -8,6 +8,8 @@ export default defineConfig({
     alias: {
       "@lobbystack/contracts": `${root}/packages/contracts/src/index.ts`,
       "@lobbystack/db": `${root}/packages/db/src/index.ts`,
+      "@lobbystack/providers/ai": `${root}/packages/providers/src/ai`,
+      "@lobbystack/providers/storage": `${root}/packages/providers/src/storage`,
       "@lobbystack/providers/email": `${root}/packages/providers/src/email`,
       "@lobbystack/providers/telephony": `${root}/packages/providers/src/telephony`,
       "@lobbystack/providers/telnyx": `${root}/packages/providers/src/telnyx`,
