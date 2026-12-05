@@ -456,6 +456,32 @@ export function knowledgeLookupResult(evidence: { outcome: "found" | "empty" | "
   return { outcome: matches.length ? "found" : evidence?.outcome ?? "unavailable", matches };
 }
 
+/**
+ * A reranked lookup's answer: the passages and entries the reranker picked,
+ * in its order, within the token budget and at most LOOKUP_MATCHES. Passages
+ * the search dropped on revalidation stay out. Empty when it picked none.
+ */
+export function rerankedLookupResult(evidence: { outcome: "found" | "empty" | "unavailable"; matches: KnowledgePassage[] }, picked: ReadonlyArray<{ kind: "document" | "entry"; id: string }>, entries: readonly KnowledgeEntry[]): { outcome: "found" | "empty" | "unavailable"; matches: KnowledgeLookupMatch[] } {
+  const passages = new Map(evidence.matches.map((passage) => [passage.chunkId, passage]));
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  const ordered = picked.flatMap((item): KnowledgeLookupMatch[] => {
+    if (item.kind === "entry") {
+      const entry = byId.get(item.id);
+      return entry ? [{ kind: "entry", sourceId: entry.id, title: entry.title, text: entry.content.trim(), url: null }] : [];
+    }
+    const passage = passages.get(item.id);
+    return passage ? [{ kind: "document", sourceId: passage.documentId, title: passage.title, text: passage.content, url: passage.sourceUrl }] : [];
+  });
+  let used = 0;
+  const matches = ordered.filter((match) => {
+    const size = countKnowledgeTokens(`${match.title}\n${match.text}\n`);
+    if (used + size > KNOWLEDGE_SEARCH_TOKEN_BUDGET) return false;
+    used += size;
+    return true;
+  }).slice(0, LOOKUP_MATCHES);
+  return { outcome: matches.length ? "found" : evidence.outcome === "unavailable" ? "unavailable" : "empty", matches };
+}
+
 /** The most passages and entries one lookup returns. */
 const LOOKUP_MATCHES = 6;
 

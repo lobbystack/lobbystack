@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countKnowledgeTokens, EMBEDDING_INPUT_MAX_BYTES, isPriceQuestion, knowledgeLookupResult, matchKnowledgeEntries, rankKnowledgeEntries, EMBEDDING_INPUT_TOKEN_BUDGET, fuseKnowledgeRanks, knowledgeLexicalQueries, knowledgePassageWeight, knowledgeQueryTerms, splitToByteBudget, splitToTokenBudget, withinKnowledgeBudget, type KnowledgePassage } from "./knowledgeRanking";
+import { countKnowledgeTokens, EMBEDDING_INPUT_MAX_BYTES, isPriceQuestion, knowledgeLookupResult, matchKnowledgeEntries, rankKnowledgeEntries, rerankedLookupResult, EMBEDDING_INPUT_TOKEN_BUDGET, fuseKnowledgeRanks, knowledgeLexicalQueries, knowledgePassageWeight, knowledgeQueryTerms, splitToByteBudget, splitToTokenBudget, withinKnowledgeBudget, type KnowledgePassage } from "./knowledgeRanking";
 
 const passage = (id: string): KnowledgePassage => ({ chunkId: id, documentId: "document", title: "Management", content: "MNGT 10407", sourceUrl: "https://example.com/courses", sourceRevision: 2, sequence: 0 });
 /** A passage of its own page, opening with its own section heading unless content says otherwise. */
@@ -325,3 +325,19 @@ describe("pricing pages on a price question", () => {
     expect(fused).toHaveLength(5);
   });
 });
+
+describe("rerankedLookupResult", () => {
+  const passage = (id: string, content: string): KnowledgePassage => ({ chunkId: id, documentId: `doc-${id}`, title: `/${id}`, content, sourceUrl: `https://example.com/${id}`, sourceRevision: 1, sequence: 0 });
+  const entries = [{ id: "roles", title: "Partner team roles", content: "Owners, admins and members.", priority: 0 }];
+
+  it("keeps the reranker's order across passages and entries, and skips a passage the search dropped", () => {
+    const result = rerankedLookupResult({ outcome: "found", matches: [passage("billing", "Open Settings > Plan and billing."), passage("plans", "Starter is $30.")] }, [{ kind: "document", id: "billing" }, { kind: "entry", id: "roles" }, { kind: "document", id: "gone" }, { kind: "document", id: "plans" }], entries);
+    expect(result.outcome).toBe("found");
+    expect(result.matches.map((match) => match.sourceId)).toEqual(["doc-billing", "roles", "doc-plans"]);
+  });
+
+  it("comes back empty when the reranker picked nothing", () => {
+    expect(rerankedLookupResult({ outcome: "empty", matches: [] }, [], entries)).toEqual({ outcome: "empty", matches: [] });
+  });
+});
+

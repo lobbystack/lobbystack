@@ -8,6 +8,8 @@ import type { SnapshotCacheClient } from "./snapshotCache";
 export type DomainContext = {
   db: Database;
   embeddings?: { fingerprint?: string; embed(values: string[], onUsage?: (usage: unknown) => Promise<void> | void): Promise<number[][]> };
+  /** Orders a written conversation's search candidates by how well each answers the question; see searchAgentKnowledge. */
+  reranker?: { readonly name: string; rerank(input: { question: string; candidates: ReadonlyArray<{ title: string; text: string }>; limit: number; signal?: AbortSignal }): Promise<number[]> };
   snapshotCache?: SnapshotCacheClient;
   /** Tells every other process that a brand changed, so they drop their cached copy at once. */
   brandChanges?: BrandChangePublisher;
