@@ -114,6 +114,7 @@ The answer gap skips caller speech that ended while the agent was still talking,
 - `conversation.team_requested`: a website visitor asked for a person and the team was alerted.
 - `conversation.team_joined`: a team member replied or pressed Join while the visitor waited. `waitSeconds` is how long the visitor waited.
 - `conversation.team_request_expired`: nobody joined in time, so the agent took the chat back.
+- `conversation.agent_reply_finished`: the agent finished one written reply on the website chat, Instagram or a text message. `channel` is `web_chat`, `instagram` or `sms`. `finishReason` comes from the model's last step: `stop` for a full reply, `length` when the output cap cut it, `tool-calls` or `content-filter`. It reads `error` when the generation failed and `aborted` when the visitor left before the model finished. `visitorLeft` is true when the website visitor left mid-reply, so the reply saved is the part they saw. It carries `steps` (model calls), `outputTokens` and `reasoningTokens` when the provider reports them (both summed over the steps, reasoning included in output), and `durationMs`. It never carries the reply, the visitor's message or who they are. The dashboard's test chat doesn't send it.
 
 ### Appointment events
 

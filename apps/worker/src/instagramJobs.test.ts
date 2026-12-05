@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ claim: vi.fn(), finish: vi.fn(), partSent: vi.fn(), release: vi.fn(), leaseEndsAt: vi.fn(), alert: vi.fn(), load: vi.fn(), reserve: vi.fn(), save: vi.fn(), snapshot: vi.fn(), usage: vi.fn(), createAgent: vi.fn() }));
-vi.mock("@lobbystack/domain", () => ({ alertUnansweredInstagram: mocks.alert, claimInstagramDelivery: mocks.claim, finishInstagramDelivery: mocks.finish, getBusinessSnapshotForAgent: mocks.snapshot, instagramDeliveryLeaseEndsAt: mocks.leaseEndsAt, loadInstagramReplyContext: mocks.load, recordAiGenerationEvent: mocks.usage, recordInstagramPartSent: mocks.partSent, releaseInstagramDelivery: mocks.release, reserveWidgetChatUsageInTransaction: mocks.reserve, saveInstagramReply: mocks.save }));
-vi.mock("@lobbystack/agent-core", () => ({ createAgentModel: () => ({}), createConversationAgent: mocks.createAgent, describeAgentUsage: () => ({ provider: "openai", model: "test" }) }));
+const mocks = vi.hoisted(() => ({ claim: vi.fn(), finish: vi.fn(), partSent: vi.fn(), release: vi.fn(), leaseEndsAt: vi.fn(), alert: vi.fn(), load: vi.fn(), reserve: vi.fn(), save: vi.fn(), snapshot: vi.fn(), usage: vi.fn(), createAgent: vi.fn(), finished: vi.fn() }));
+vi.mock("@lobbystack/domain", () => ({ alertUnansweredInstagram: mocks.alert, claimInstagramDelivery: mocks.claim, finishInstagramDelivery: mocks.finish, getBusinessSnapshotForAgent: mocks.snapshot, instagramDeliveryLeaseEndsAt: mocks.leaseEndsAt, loadInstagramReplyContext: mocks.load, recordAgentReplyFinished: mocks.finished, recordAiGenerationEvent: mocks.usage, recordInstagramPartSent: mocks.partSent, releaseInstagramDelivery: mocks.release, reserveWidgetChatUsageInTransaction: mocks.reserve, saveInstagramReply: mocks.save }));
+vi.mock("@lobbystack/agent-core", () => ({ createAgentModel: () => ({}), createConversationAgent: mocks.createAgent, describeAgentUsage: (_usage: unknown, latencyMs: number) => ({ provider: "openai", model: "test", latencyMs, outputTokens: 120, reasoningTokens: 96 }) }));
 vi.mock("@lobbystack/db", () => ({ withBusinessTransaction: async (_db: unknown, _scope: unknown, run: (tx: unknown) => Promise<unknown>) => await run({}) }));
 import { InstagramApiError } from "@lobbystack/providers/instagram/instagram";
 import { instagramReplyText, replyToInstagramMessage, sendInstagramMessage } from "./instagramJobs";
@@ -32,7 +32,7 @@ describe("replyToInstagramMessage", () => {
   });
 
   it("doesn't retry once a tool acted and the text came back empty, and tells the team", async () => {
-    generating(async () => ({ text: "", usage: {} }));
+    generating(async () => ({ text: "", usage: {}, finishReason: "stop", steps: [{}] }));
     await expect(replyToInstagramMessage(domain, replyJob, { model: {} as never })).resolves.toEqual({ status: "skipped", entityId: "message" });
     expect(mocks.alert).toHaveBeenCalledWith(domain, { businessId: "business", conversationId: "conversation" });
   });
@@ -41,6 +41,20 @@ describe("replyToInstagramMessage", () => {
     mocks.createAgent.mockReturnValue({ generate: async () => { throw new Error("provider down"); } });
     await expect(replyToInstagramMessage(domain, replyJob, { model: {} as never })).rejects.toThrow("provider down");
     expect(mocks.alert).not.toHaveBeenCalled();
+  });
+
+  it("records how the reply finished, with counts and no text", async () => {
+    mocks.save.mockResolvedValue("reply");
+    mocks.createAgent.mockReturnValue({ generate: async () => ({ text: "We open at 9.", usage: {}, finishReason: "stop", steps: [{}] }) });
+    await replyToInstagramMessage(domain, replyJob, { model: {} as never });
+    expect(mocks.finished).toHaveBeenCalledOnce();
+    expect(mocks.finished).toHaveBeenCalledWith(domain, { businessId: "business", conversationId: "conversation", channel: "instagram", finishReason: "stop", visitorLeft: false, steps: 1, outputTokens: 120, reasoningTokens: 96, durationMs: expect.any(Number) });
+  });
+
+  it("records a reply the model failed to write as an error", async () => {
+    mocks.createAgent.mockReturnValue({ generate: async () => { throw new Error("provider down"); } });
+    await expect(replyToInstagramMessage(domain, replyJob, { model: {} as never })).rejects.toThrow("provider down");
+    expect(mocks.finished).toHaveBeenCalledWith(domain, { businessId: "business", conversationId: "conversation", channel: "instagram", finishReason: "error", visitorLeft: false, durationMs: expect.any(Number) });
   });
 });
 
@@ -117,7 +131,7 @@ describe("which agent answers an Instagram message", () => {
     mocks.snapshot.mockResolvedValue({ defaultLocale: "en", displayName: "Javor" });
     mocks.save.mockResolvedValue("reply");
     mocks.usage.mockResolvedValue(null);
-    mocks.createAgent.mockReturnValue({ generate: vi.fn(async () => ({ text: "Hello", usage: {} })) });
+    mocks.createAgent.mockReturnValue({ generate: vi.fn(async () => ({ text: "Hello", usage: {}, finishReason: "stop", steps: [{}] })) });
   };
 
   it("answers as the agent stored on the conversation", async () => {

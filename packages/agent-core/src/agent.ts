@@ -1,23 +1,17 @@
-import { Output, ToolLoopAgent, type LanguageModel, type OutputInterface, type StopCondition, type ToolSet } from "ai";
+import { Output, ToolLoopAgent, wrapLanguageModel, type LanguageModel, type OutputInterface, type StopCondition, type ToolSet } from "ai";
 
 import { isWrittenChannel } from "@lobbystack/shared";
 
 import { toolUse } from "./capabilities";
+import { completeSentencesMiddleware } from "./completeSentences";
 import { buildAgentInstructions } from "./instructions";
 import { directToolAnswer } from "./live/directAnswer";
 import { LIVE_ANSWER_SCHEMA } from "./live/messageOffer";
+import { writtenReplyMaxOutputTokens } from "./model";
 import { createAgentTools, type AgentToolContext } from "./tools";
 
 /** Its result's output is a LIVE_ANSWER_SCHEMA object when built with structuredLiveAnswers, and plain text otherwise. */
 export type ConversationAgent = ToolLoopAgent<never, ToolSet, Record<string, unknown>, OutputInterface>;
-
-/**
- * A text chat's cap on each model step's output, so no reply runs long even
- * when a visitor talks the model past its instructions. OpenAI counts
- * reasoning tokens toward it, so it leaves room for high reasoning; the
- * instructions keep the visible reply to about 100 words.
- */
-export const WEB_CHAT_MAX_OUTPUT_TOKENS = 4_000;
 
 export function createConversationAgent(input: {
   model: LanguageModel;
@@ -50,7 +44,9 @@ export function createConversationAgent(input: {
   const tools = createAgentTools(input.context);
   const written = isWrittenChannel(input.context.channel);
   return new ToolLoopAgent({
-    model: input.model,
+    // A written reply cut by the output cap keeps only its complete sentences.
+    // A model given by name can't be wrapped; every caller passes a model object.
+    model: written && typeof input.model !== "string" ? wrapLanguageModel({ model: input.model, middleware: completeSentencesMiddleware }) : input.model,
     instructions: [buildAgentInstructions(input.context.snapshot, input.context), input.extraInstructions].filter(Boolean).join("\n\n"),
     tools,
     stopWhen,
@@ -58,7 +54,7 @@ export function createConversationAgent(input: {
     // A chat, a text or an Instagram message needs text to send, and a step
     // that ends on a tool call has none. So the last step can only save the
     // question or write, and the step after a save can only write.
-    ...(written ? { maxOutputTokens: WEB_CHAT_MAX_OUTPUT_TOKENS, prepareStep: ({ steps, stepNumber }: { steps: ReadonlyArray<AgentStep>; stepNumber: number }) => lastStepTools(steps, stepNumber, SAVE_TOOL in tools) } : {}),
+    ...(written ? { maxOutputTokens: writtenReplyMaxOutputTokens(), prepareStep: ({ steps, stepNumber }: { steps: ReadonlyArray<AgentStep>; stepNumber: number }) => lastStepTools(steps, stepNumber, SAVE_TOOL in tools) } : {}),
     ...(input.onAction ? { onStepEnd: ({ toolResults }: { toolResults: ReadonlyArray<{ toolName: string; output: unknown }> }) => { if (toolResults.some(changedSomething)) input.onAction?.(); } } : {}),
   });
 }
