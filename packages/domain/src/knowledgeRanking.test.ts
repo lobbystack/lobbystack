@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countKnowledgeTokens, EMBEDDING_INPUT_MAX_BYTES, knowledgeLookupResult, matchKnowledgeEntries, EMBEDDING_INPUT_TOKEN_BUDGET, fuseKnowledgeRanks, knowledgeLexicalQueries, knowledgePassageWeight, knowledgeQueryTerms, splitToByteBudget, splitToTokenBudget, withinKnowledgeBudget, type KnowledgePassage } from "./knowledgeRanking";
+import { countKnowledgeTokens, EMBEDDING_INPUT_MAX_BYTES, isPriceQuestion, knowledgeLookupResult, matchKnowledgeEntries, EMBEDDING_INPUT_TOKEN_BUDGET, fuseKnowledgeRanks, knowledgeLexicalQueries, knowledgePassageWeight, knowledgeQueryTerms, splitToByteBudget, splitToTokenBudget, withinKnowledgeBudget, type KnowledgePassage } from "./knowledgeRanking";
 
 const passage = (id: string): KnowledgePassage => ({ chunkId: id, documentId: "document", title: "Management", content: "MNGT 10407", sourceUrl: "https://example.com/courses", sourceRevision: 2, sequence: 0 });
 /** A passage of its own page, opening with its own section heading unless content says otherwise. */
@@ -100,6 +100,58 @@ describe("knowledge ranking", () => {
     expect(knowledgeQueryTerms("Do you deliver to LA?")).toEqual(["deliver", "la"]);
     expect(knowledgeQueryTerms("where is la clinique")).toEqual(["clinique"]);
     expect(knowledgeQueryTerms("WHAT IS YOUR PO NUMBER")).toEqual([]);
+  });
+});
+
+describe("price questions", () => {
+  it.each([
+    "how much does a call cost", "How much does LobbyStack cost per month?", "What are your prices?", "Is there a setup fee?", "Do you charge for extra minutes?",
+    "combien coûte un appel", "Quels sont vos TARIFS ?", "C'est combien par mois ?", "Y a-t-il des frais d'installation ?",
+    "¿cuánto cuesta una llamada?", "¿Cuál es el precio del plan Pro?",
+    "koliko košta poziv", "Koja je cena?", "Kolika je cijena?",
+    "Was kostet ein Anruf?", "Quanto custa?", "Wat kost het?", "Ile kosztuje połączenie?", "Fiyatı ne kadar?", "Magkano po?", "Сколько стоит звонок?", "Скільки коштує дзвінок?",
+    "Is it 30 $ a month?", "Est-ce 30 € ?",
+  ])("reads a price question in %s", (query) => {
+    expect(isPriceQuestion(query)).toBe(true);
+  });
+
+  it.each([
+    "do you support Spanish", "hours", "what integrations", "Can I keep my business number?", "Where do I park?", "J'ai pris rendez-vous hier",
+    "How much time does a cleaning take?", "Combien de temps dure un rendez-vous ?", "¿Cuánto tiempo tarda?", "Koliko dugo traje pregled?", "",
+  ])("reads no price question in %s", (query) => {
+    expect(isPriceQuestion(query)).toBe(false);
+  });
+
+  it("reads a long adversarial question in linear time", () => {
+    const inputs = [
+      "how much ".repeat(200_000) + "time",
+      "combien de ".repeat(200_000),
+      "é".repeat(1_000_000),
+      "a-".repeat(1_000_000),
+      "x".repeat(2_000_000),
+    ];
+    const startedAt = performance.now();
+    for (const input of inputs) isPriceQuestion(input);
+    expect(performance.now() - startedAt).toBeLessThan(100);
+  });
+
+  it("puts the best pricing passage first for a price question and leaves other questions alone", () => {
+    const solutions = ["dentists", "law-firms", "plumbers", "salons"].map(slug => pagePassage(slug, `https://example.com/solutions/${slug}`));
+    const lists = [[...solutions, pagePassage("blog", "https://example.com/blog/pricing"), pagePassage("plans", "https://example.com/solutions/dentists/pricing")], solutions];
+    expect(fuseKnowledgeRanks(lists).map(p => p.chunkId)).toEqual(["dentists", "law-firms", "plumbers", "salons", "plans", "blog"]);
+    expect(fuseKnowledgeRanks(lists, 6, { pricingPages: [] }).map(p => p.chunkId)).toEqual(["plans", "dentists", "law-firms", "plumbers", "salons", "blog"]);
+    expect(fuseKnowledgeRanks([solutions], 6, { pricingPages: [] }).map(p => p.chunkId)).toEqual(["dentists", "law-firms", "plumbers", "salons"]);
+  });
+
+  it("adds the pricing pages' passages a price question's lists missed, in their order, without changing which language copy stays", () => {
+    const solutions = ["dentists", "law-firms", "plumbers", "salons"].map(slug => pagePassage(slug, `https://example.com/solutions/${slug}`));
+    const support = pagePassage("support", "https://example.com/pricing/self-hosted");
+    const plans = pagePassage("plans", "https://example.com/pricing");
+    expect(fuseKnowledgeRanks([solutions, solutions], 6, { pricingPages: [support, plans] }).map(p => p.chunkId)).toEqual(["support", "dentists", "law-firms", "plumbers", "salons", "plans"]);
+
+    const english = pagePassage("english", "https://example.com/pricing");
+    const french = pagePassage("french", "https://example.com/fr/pricing");
+    expect(fuseKnowledgeRanks([[english, french, ...solutions]], 6, { pricingPages: [french, english] }).map(p => p.chunkId)).toEqual(["english", "dentists", "law-firms", "plumbers", "salons"]);
   });
 });
 
