@@ -311,7 +311,8 @@
     "greeting": {
       "label": "Greeting",
       "placeholder": "Hello, thank you for calling…",
-      "hint": "The first thing your agent says."
+      "hint": "The first thing your agent says.",
+      "notice": "Calls are recorded and answered by AI. Under applicable law, telling callers is your responsibility."
     },
     "defaultLocale": {
       "label": "Caller language",

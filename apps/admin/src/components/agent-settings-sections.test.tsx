@@ -144,7 +144,9 @@ describe("AgentSettingsSections saves", () => {
     const user = userEvent.setup();
     await waitFor(() => expect(screen.getAllByRole("button", { name: "agent:actions.editField:agent:fields.greeting.label" })[0]?.hasAttribute("disabled")).toBe(false));
     await user.click(screen.getAllByRole("button", { name: "agent:actions.editField:agent:fields.greeting.label" })[0]!);
-    await user.type(await screen.findByPlaceholderText("agent:fields.greeting.placeholder"), " Discarded.");
+    const greetingField = await screen.findByPlaceholderText("agent:fields.greeting.placeholder");
+    expect(document.getElementById(greetingField.getAttribute("aria-describedby") ?? "")?.textContent).toBe("agent:fields.greeting.notice");
+    await user.type(greetingField, " Discarded.");
     await user.click(screen.getByRole("button", { name: "agent:actions.cancel" }));
 
     await user.click(screen.getByRole("switch", { name: "agent:appointmentChanges.allowCancel.label" }));
