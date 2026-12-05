@@ -821,6 +821,8 @@ export const numberWaitlist = pgTable("number_waitlist", {
   businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   countryCode: varchar("country_code", { length: 2 }).notNull(),
+  // When the worker queued the email that numbers opened in the country (migration 0245); null until then.
+  notifiedAt: timestamp("notified_at", { withTimezone: true }),
   ...timestamps,
 }, (table) => [uniqueIndex("number_waitlist_business_country_unique").on(table.businessId, table.countryCode)]);
 
