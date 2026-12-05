@@ -51,20 +51,22 @@ export function createTwilioCarrier(env: Env = process.env, provider?: TwilioPro
   const twilio = provider ?? new TwilioProvider({ accountSid: env.TWILIO_ACCOUNT_SID!.trim(), authToken: env.TWILIO_AUTH_TOKEN!.trim() });
   const webhook = (path: string) => `${appBaseUrl(env)}/api/webhooks/twilio/${path}`;
   // Twilio answers 404 for every number on another account's credentials, so a missing number counts only once the trunk answers.
-  const confirmedNumberMissing = guardNumberMissing("twilio", {
+  const account = {
     resource: "the SIP trunk in TWILIO_SIP_TRUNK_SID",
     confirm: async () => {
       const trunkSid = env.TWILIO_SIP_TRUNK_SID?.trim();
       if (!trunkSid) throw new CarrierSettingMissingError("TWILIO_SIP_TRUNK_SID");
       await twilio.fetchSipTrunk({ trunkSid });
     },
-  });
+  };
+  const confirmedNumberMissing = guardNumberMissing("twilio", account);
   const inventory: NumberInventory = {
     carrier: "twilio",
     listAvailablePhoneNumbers: (input) => twilio.listAvailablePhoneNumbers(input),
     getPhoneNumberMonthlyPrice: (input) => twilio.getPhoneNumberMonthlyPrice(input),
     findOwnedPhoneNumber: (input) => twilio.findOwnedPhoneNumber(input),
     listOwnedPhoneNumbers: () => twilio.listOwnedPhoneNumbers(),
+    confirmAccount: account.confirm,
     purchasePhoneNumber: async (input) => {
       // A business's own bundle stands in for the deployment's.
       const documents = input.registration

@@ -10,6 +10,7 @@ function inventory(carrier: CarrierId): NumberInventory {
     getPhoneNumberMonthlyPrice: vi.fn(),
     findOwnedPhoneNumber: vi.fn(),
     listOwnedPhoneNumbers: vi.fn(),
+    confirmAccount: vi.fn(),
     purchasePhoneNumber: vi.fn(),
     releasePhoneNumber: vi.fn(),
     isNumberUnavailableError: () => false,

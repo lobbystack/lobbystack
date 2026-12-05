@@ -69,6 +69,12 @@ export interface NumberInventory {
    * page fails or the pages don't add up, and never returns part of the list.
    */
   listOwnedPhoneNumbers(): Promise<OwnedNumberList>;
+  /**
+   * Fetches the resource that confirms the credentials belong to this
+   * deployment's account, the one guardNumberMissing checks before a 404
+   * counts. Throws when it doesn't answer.
+   */
+  confirmAccount(): Promise<void>;
   /** Buys the number with the carrier's messaging webhooks and, where the country needs them, its regulatory documents. */
   /**
    * Throws NumberOrderPendingError when the carrier is still working on the

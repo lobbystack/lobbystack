@@ -9,7 +9,7 @@ import { HOST_EMAIL_BRAND, billingMeterEventNames, detectSiteLanguage, emailSend
 import { appointments, calls, contacts, enqueueOutbox, knowledgeChunks, knowledgeDocuments, messages, notifications, phoneNumbers, storageObjects, websiteIngestionJobs, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
 import { enqueueKnowledgeDerivedRefresh, finishBusinessProfileRegenerate, forgetStaleRetiredCalendarTokens, loadBusinessHoursInput, loadBusinessProfileInput, markBusinessHoursChecked, websiteExcludedPageUrls, recordBusinessProfileGenerated, resetGeneratedBusinessProfile, saveGeneratedBusinessHours, saveGeneratedBusinessProfile, type ProfileRegenerateOutcome } from "@lobbystack/domain";
 import { billingCheckoutLeaseEndsAt, checkKnowledgeStorageLimit, claimBillingCheckoutRequest, countPublishableOutboxMessages, deferBillingCheckoutRequest, deleteCallRecordingForRetention, deleteExpiredObjectsForBusiness, deleteStoredObjects, deleteSentProductEventsBefore, expireProspectDemos, finalizeConversationSession, loadCallSummaryInput, generateAffiliatePayoutRun, indexCrawledWebsitePage, indexDocumentText, loadBillingCheckoutRequest, loadBillingUsageEvent, loadPendingProductEvents, markBillingCheckoutCreated, markBillingCheckoutFailed, markBillingUsageSynced, markKnowledgeDocumentFailed, markProductEventsSent, reconcileBillingProviderEvent, recordAiGenerationEvent, recordCallProviderPricing, loadLiveCallForPricing, recordProductEvent, recordSmsProviderPricing, refreshBusinessSnapshot, runPrivacyRetentionSweep, updateNotificationDeliveryStatus, updateOperatorNotificationDeliveryStatus, chunkText, embeddingInputsForChunk, hashContent, upsertWebsiteDocument, planReminderOf, queuePlanReminderEmail, queueWelcomeEmail, type GeneratedCallSummary } from "@lobbystack/domain";
-import { PRODUCT_UPDATE_ENTRIES, markNumberMissingAtCarrier, postNumberReleasedInTransaction, postProductUpdates, pruneNumberTrialMarks } from "@lobbystack/domain";
+import { PRODUCT_UPDATE_ENTRIES, markNumberMissingAtCarrier, postNumberReleasedInTransaction, postProductUpdates, pruneNumberTrialMarks, listAllBusinessIds, reconcileCarrierNumbers, type CarrierReconciliation } from "@lobbystack/domain";
 import { deliverOutbound, markFeedbackEmailFailed, markFeedbackEmailSent, queueDailyOperatorSummaries, refreshUnitEconomicsMonth } from "@lobbystack/domain";
 import { NUMBER_ORDER_MAX_WAIT_MS, purchaseRegistrationFor, claimNumberProvisioning, completeNumberProvisioning, deferNumberProvisioning, desiredNumberRouting, refreshStaleRefusedCallForwards, enqueueNumberRouting, resolveRefusedCallForward, failNumberProvisioning, isSharedSmsSender, loadNumberReleaseEmail, loadNumberTrialEmail, numberProvisioningLeaseEndsAt, sharedSmsSender, sweepNumberReleases, sweepNumberTrial } from "@lobbystack/domain";
 import { createWebhookSender, processWebhookDelivery, pruneApiHistory, prunePartnerApiIdempotencyKeys, type WebhookSender } from "@lobbystack/domain";
@@ -31,7 +31,7 @@ import type { DomainContext } from "@lobbystack/domain";
 import { numberReleaseEmailSubject, numberTrialEmailSubject, isMarketingEmailTemplate, isPermanentSmtpRejection, isSmtpRecipientRejection, type EmailUnsubscribeLinks, type SmtpEmailProvider } from "@lobbystack/providers/email/smtp";
 import { PolarRequestError } from "@lobbystack/providers/polar/polarBilling";
 import type { RuntimeStorageProvider } from "@lobbystack/providers/storage/provider";
-import { NumberOrderPendingError, isCarrierId, isCarrierNumberMissingError } from "@lobbystack/providers/telephony/types";
+import { CARRIER_IDS, NumberOrderPendingError, isCarrierId, isCarrierNumberMissingError } from "@lobbystack/providers/telephony/types";
 import type { Telephony } from "@lobbystack/providers/telephony/registry";
 import type OpenAI from "openai";
 import { throttledCrawlProgress, type CrawlProgressListener } from "./crawlProgress";
@@ -76,8 +76,10 @@ export type WorkerDependencies = {
   domain: DomainContext;
   storage?: RuntimeStorageProvider;
   email?: Pick<SmtpEmailProvider, "sendTemplate">;
-  /** The carriers: each number's own for operations on it, and the shared sender's for alert texts. */
-  telephony?: Pick<Telephony, "forNumber" | "alertSms">;
+  /** The carriers: each number's own for operations on it, and the shared sender's for alert texts. `carriers` lists the ones with credentials. */
+  telephony?: Pick<Telephony, "forNumber" | "alertSms"> & Partial<Pick<Telephony, "carriers">>;
+  /** The dispatcher's connection, which lists every business for a job that reads them all. Without it, those jobs are skipped. */
+  dispatcher?: Database;
   polar?: { recordUsage(input: { eventName: string; externalCustomerId: string; quantity: number; timestamp: string; idempotencyKey: string; businessId: string; usageKind: string }): Promise<void>; createCheckout?(input: { productId: string; customerEmail: string; externalCustomerId: string; successUrl: string; returnUrl: string; idempotencyKey?: string }): Promise<{ checkoutUrl: string; checkoutId: string }>; setCancelAtPeriodEnd?(input: { subscriptionId: string; cancelAtPeriodEnd: boolean }): Promise<void> };
   /** The daily billing sync's reads: Polar's subscriptions, and the dispatcher's list of businesses. Without both, it's skipped. */
   billingSync?: { polar: SubscriptionPages; dispatcher: Database };
@@ -412,6 +414,18 @@ async function syncStripeOverage(dependencies: WorkerDependencies, input: { busi
   }
   if (outcome === "none") return null;
   return { status: outcome === "synced" ? "completed" : "skipped", entityId: input.usageEventId };
+}
+
+/**
+ * One carrier's reconciliation in the server log: its counts, the rows it
+ * left as they were though the carrier didn't list them, and the carrier's
+ * error when it skipped. Row ids only, never a number.
+ */
+function logCarrierReconciliation(run: CarrierReconciliation): void {
+  const { unchanged, error, ...counts } = run;
+  const line = JSON.stringify({ event: "ops.carrier_reconciliation", ...counts, ...(unchanged.length ? { unchanged } : {}), ...(error ? { error } : {}) });
+  if (run.skipped === "account_unconfirmed" || run.skipped === "list_failed" || run.skipped === "count_mismatch" || run.skipped === "no_overlap" || unchanged.length) console.warn(line);
+  else console.info(line);
 }
 
 /**
@@ -1488,6 +1502,21 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
         return { status: "skipped", entityId: providerPhoneId };
       }
       return { status: "completed", entityId: providerPhoneId };
+    }
+    case "phoneNumber.reconcileCarrier": {
+      // Reads every business's numbers, so it needs the dispatcher to list them.
+      const carriers = dependencies.telephony?.carriers;
+      const dispatcher = dependencies.dispatcher;
+      if (!dispatcher || !carriers) return { status: "skipped" };
+      const runs: CarrierReconciliation[] = [];
+      for (const carrier of CARRIER_IDS) {
+        const inventory = carriers[carrier]?.inventory;
+        if (!inventory) continue;
+        const run = await reconcileCarrierNumbers(dependencies.domain, { carrier, inventory, listBusinesses: () => listAllBusinessIds(dispatcher), sharedSender: sharedSmsSender() });
+        logCarrierReconciliation(run);
+        runs.push(run);
+      }
+      return { status: runs.some((run) => run.markedMissing > 0) ? "completed" : "skipped", entityId: runs.map((run) => `${run.carrier}:${run.skipped ?? run.markedMissing}`).join(",") };
     }
     case "phoneNumber.route": {
       const businessId = businessIdOrThrow(job);

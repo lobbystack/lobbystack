@@ -144,13 +144,14 @@ export function createTelnyxCarrier(env: Env = process.env, options: TelnyxCarri
     { variable: "TELNYX_OUTBOUND_VOICE_PROFILE_ID", id: outboundVoiceProfileId, path: "/outbound_voice_profiles" },
     { variable: "TELNYX_MESSAGING_PROFILE_ID", id: messagingProfileId, path: "/messaging_profiles" },
   ].find((resource) => resource.id);
-  const confirmedNumberMissing = guardNumberMissing("telnyx", {
+  const account = {
     resource: accountResource ? `the resource in ${accountResource.variable}` : "the TeXML application, outbound voice profile or messaging profile",
     confirm: async () => {
       if (!accountResource) throw new Error("none of them is set");
       await client.get(`${accountResource.path}/${encodeURIComponent(accountResource.id!)}`);
     },
-  });
+  };
+  const confirmedNumberMissing = guardNumberMissing("telnyx", account);
 
   /**
    * A SIP connection to OpenAI for one number. The GPT-Live webhook finds a
@@ -235,6 +236,7 @@ export function createTelnyxCarrier(env: Env = process.env, options: TelnyxCarri
   const inventory: NumberInventory = {
     carrier: "telnyx",
     listOwnedPhoneNumbers: listOwned,
+    confirmAccount: account.confirm,
     // Telnyx has no postal code filter, so a postal code search searches the whole country.
     // An account Telnyx hasn't verified sees numbers with masked digits, such as +14353------, which can't be ordered.
     listAvailablePhoneNumbers: async (input) => (await search(input)).filter((number) => E164.test(number.phone_number)).map((number) => availableNumber(number, input.countryCode)).filter((number) => number.capabilities.voice && (!input.sms || number.capabilities.sms)),

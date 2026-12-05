@@ -3,8 +3,8 @@ import { and, eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it, vi } from "vitest";
 
 import type { JobEnvelope } from "@lobbystack/contracts";
-import { businesses, businessNotifications, createDatabaseClient, defaultAgentIdOf, numberTrials, outboxMessages, phoneNumbers, productEvents, users, type Database, type DatabaseTransaction } from "@lobbystack/db";
-import { createBusiness } from "@lobbystack/domain";
+import { businesses, businessNotifications, createDatabaseClient, defaultAgentIdOf, numberTrials, outboxMessages, phoneNumbers, productEvents, users, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
+import { convertNumberTrialInTransaction, createBusiness, markNumberMissingAtCarrier, reconcileCarrierNumbers } from "@lobbystack/domain";
 import { CarrierNumberMissingError, type CarrierAdapters } from "@lobbystack/providers/telephony/types";
 import { createTwilioCarrier } from "@lobbystack/providers/twilio/twilioCarrier";
 import type { TwilioProvider } from "@lobbystack/providers/twilio/twilioProvider";
@@ -92,6 +92,89 @@ async function state(tx: DatabaseTransaction, businessId: string, phoneNumberId:
   const bell = await tx.select({ kind: businessNotifications.kind }).from(businessNotifications).where(and(eq(businessNotifications.businessId, businessId), eq(businessNotifications.kind, "number_released")));
   return { number, trial: trial?.status, events: events.map((row) => row.properties as Record<string, unknown>), bell: bell.map((row) => row.kind) };
 }
+
+/** A carrier account that answers its account check and lists these ids. */
+function listingTwilio(ids: string[]) {
+  return {
+    confirmAccount: vi.fn(async () => undefined),
+    listOwnedPhoneNumbers: vi.fn(async () => ({ numbers: ids.map((providerPhoneId, index) => ({ providerPhoneId, e164: `+1212555${String(index).padStart(4, "0")}` })), reportedTotal: ids.length })),
+  };
+}
+
+/** Another number in the business, with `reason` as its reclaim reason. */
+async function extraNumber(tx: DatabaseTransaction, businessId: string, reason: string | null) {
+  const e164 = `+1438555${String(Math.floor(Math.random() * 10_000)).padStart(4, "0")}`;
+  const providerPhoneId = `PN${randomUUID().replaceAll("-", "")}`;
+  const [number] = await tx.insert(phoneNumbers).values({ businessId, agentId: defaultAgentIdOf(businessId), e164, providerPhoneId, status: "active", reclaimScheduledAt: reason ? new Date(Date.now() + 86_400_000) : null, reclaimReason: reason }).returning({ id: phoneNumbers.id });
+  return { phoneNumberId: number!.id, providerPhoneId, e164 };
+}
+
+// Rows written by the test count as older than the run's ten-minute margin.
+const later = () => new Date(Date.now() + 60 * 60_000);
+
+describe.skipIf(!client)("the daily carrier reconciliation, against PostgreSQL", () => {
+  it("marks released the trial and ended-plan numbers the carrier no longer has, and leaves paying ones", async () => {
+    await rollbackTest(async (tx) => {
+      const trial = await trialBusiness(tx, { releaseAt: new Date(Date.now() + 20 * 86_400_000) });
+      const kept = await extraNumber(tx, trial.businessId, null);
+      const ended = await extraNumber(tx, trial.businessId, "subscription_ended");
+      const paying = await extraNumber(tx, trial.businessId, null);
+      const sender = await extraNumber(tx, trial.businessId, "subscription_ended");
+      const carrier = listingTwilio([kept.providerPhoneId]);
+
+      const result = await asWorker(tx, (db) => reconcileCarrierNumbers({ db }, { carrier: "twilio", inventory: carrier, listBusinesses: async () => [trial.businessId], sharedSender: sender.e164, now: later }));
+      expect(result).toMatchObject({ skipped: null, listed: 1, held: 4, markedMissing: 2, reportedNotChanged: 1, unchanged: [{ businessId: trial.businessId, phoneNumberId: paying.phoneNumberId }] });
+
+      const after = await state(tx, trial.businessId, trial.phoneNumberId);
+      expect(after.number).toMatchObject({ status: "reclaimed", reason: "carrier_missing", releaseAt: null, voice: false });
+      expect(after.trial).toBe("released");
+      expect(after.events).toEqual([expect.objectContaining({ carrier: "twilio", job: "reconcile" }), expect.objectContaining({ carrier: "twilio", job: "reconcile" })]);
+      const status = async (id: string) => (await tx.select({ status: phoneNumbers.status, reason: phoneNumbers.reclaimReason }).from(phoneNumbers).where(eq(phoneNumbers.id, id)))[0];
+      expect(await status(ended.phoneNumberId)).toEqual({ status: "reclaimed", reason: "carrier_missing" });
+      expect(await status(kept.phoneNumberId)).toEqual({ status: "active", reason: null });
+      expect(await status(paying.phoneNumberId)).toEqual({ status: "active", reason: null });
+      // The shared sender isn't listed on this account, and stays.
+      expect(await status(sender.phoneNumberId)).toEqual({ status: "active", reason: "subscription_ended" });
+    });
+  });
+
+  it("changes nothing when none of our numbers is in the carrier's list", async () => {
+    await rollbackTest(async (tx) => {
+      const trial = await trialBusiness(tx, { releaseAt: new Date(Date.now() + 20 * 86_400_000) });
+      const result = await asWorker(tx, (db) => reconcileCarrierNumbers({ db }, { carrier: "twilio", inventory: listingTwilio(["PNelsewhere"]), listBusinesses: async () => [trial.businessId], now: later }));
+      expect(result).toMatchObject({ skipped: "no_overlap", markedMissing: 0 });
+      expect((await state(tx, trial.businessId, trial.phoneNumberId)).number).toMatchObject({ status: "active", reason: "trial" });
+    });
+  });
+
+  it("leaves a trial that converted after the run read it", async () => {
+    await rollbackTest(async (tx) => {
+      const trial = await trialBusiness(tx, { releaseAt: new Date(Date.now() + 20 * 86_400_000) });
+      const [row] = await tx.select({ providerPhoneId: phoneNumbers.providerPhoneId }).from(phoneNumbers).where(eq(phoneNumbers.id, trial.phoneNumberId));
+      const unchangedSince = later();
+      // The business paid: the trial converts and its number is kept.
+      await asWorker(tx, (db) => withBusinessTransaction(db, { businessId: trial.businessId, actorType: "worker" }, (inner) => convertNumberTrialInTransaction(inner, { businessId: trial.businessId })));
+
+      const marked = await asWorker(tx, (db) => markNumberMissingAtCarrier({ db }, { businessId: trial.businessId, phoneNumberId: trial.phoneNumberId, carrier: "twilio", job: "reconcile", expect: { providerPhoneId: row!.providerPhoneId!, unchangedSince } }));
+      expect(marked).toBe(false);
+      const after = await state(tx, trial.businessId, trial.phoneNumberId);
+      expect(after.number).toMatchObject({ status: "active", reason: null });
+      expect(after.trial).toBe("converted");
+      expect(after.events).toEqual([]);
+    });
+  });
+
+  it("leaves a number changed after the run started, or held under another carrier id", async () => {
+    await rollbackTest(async (tx) => {
+      const trial = await trialBusiness(tx, { releaseAt: new Date(Date.now() + 20 * 86_400_000) });
+      const mark = (expect: { providerPhoneId: string; unchangedSince: Date }) => asWorker(tx, (db) => markNumberMissingAtCarrier({ db }, { businessId: trial.businessId, phoneNumberId: trial.phoneNumberId, carrier: "twilio", job: "reconcile", expect }));
+      const [row] = await tx.select({ providerPhoneId: phoneNumbers.providerPhoneId }).from(phoneNumbers).where(eq(phoneNumbers.id, trial.phoneNumberId));
+      await expect(mark({ providerPhoneId: row!.providerPhoneId!, unchangedSince: new Date(Date.now() - 60 * 60_000) })).resolves.toBe(false);
+      await expect(mark({ providerPhoneId: "PNsomeoneelse", unchangedSince: later() })).resolves.toBe(false);
+      expect((await state(tx, trial.businessId, trial.phoneNumberId)).number).toMatchObject({ status: "active", reason: "trial" });
+    });
+  });
+});
 
 describe.skipIf(!client)("a number the carrier no longer has, against PostgreSQL", () => {
   it("is marked released by the hourly sweep's release, which never tries it again", async () => {

@@ -59,6 +59,15 @@ describe("Telnyx numbers", () => {
     expect((await createTelnyxCarrier(env, { client })!.inventory!.listAvailablePhoneNumbers({ countryCode: "US", kind: "local", limit: 5 })).map((number) => number.phoneE164)).toEqual(["+12125550100"]);
   });
 
+  it("confirms the account by the TeXML application, and refuses when it doesn't answer", async () => {
+    const answering = fakeTelnyx({ "GET /texml_applications/texml_1": () => ({ data: { id: "texml_1" } }) });
+    await createTelnyxCarrier(env, { client: answering.client })!.inventory!.confirmAccount();
+    expect(answering.calls.map((call) => call.url.pathname)).toEqual(["/v2/texml_applications/texml_1"]);
+    const silent = fakeTelnyx({});
+    await expect(createTelnyxCarrier(env, { client: silent.client })!.inventory!.confirmAccount()).rejects.toMatchObject({ name: "TelnyxApiError", status: 404 });
+    await expect(createTelnyxCarrier({ TELNYX_API_KEY: "KEY" }, { client: silent.client })!.inventory!.confirmAccount()).rejects.toThrow("none of them is set");
+  });
+
   describe("the account's own numbers", () => {
     /** Telnyx's /phone_numbers pages: `total` numbers, 250 a page, with `override` changing what one page says. */
     const ownedPages = (total: number, override: (page: number, answer: { data: unknown[]; meta: Record<string, number> }) => unknown = (_page, answer) => answer) => (call: Call) => {
