@@ -59,4 +59,29 @@ describe("cleanPageMarkdown", () => {
     ].join("\n");
     expect(cleanPageMarkdown(page)).toBe(page.trim());
   });
+
+  it("drops a docs site's escaped head tags and skip link, and keeps a linked heading's text", () => {
+    const page = [
+      "[Skip to main content](https://docs.example.com/billing#content-area)",
+      "## [Navigate to header: Manage billing](https://docs.example.com/billing#manage-billing) Manage billing",
+      "",
+      "Open **Settings** > **Plan and billing** to see the current plan.",
+      "",
+      '\\\\u003cmeta data-mint-head property=\\\\"og:title\\\\" content=\\\\"Manage billing\\\\">\\\\u003cmeta data-mint-head name=\\\\"twitter:image:width\\\\" content=\\\\"1200\\\\">\\\\u003clink data-mint-head rel=\\\\"canonical\\\\" href=\\\\"https://docs.example.com/billing\\\\">',
+      '<meta name="description" content="Billing"><link rel="icon" href="/favicon.ico"><meta property="og:image" content="/og.png">',
+    ].join("\n");
+    expect(cleanPageMarkdown(page)).toBe("## Manage billing\n\nOpen **Settings** > **Plan and billing** to see the current plan.");
+  });
+
+  it("keeps prose that names a few tags", () => {
+    const line = "Paste the snippet before the closing </body> tag, or inside a <div> on the page where you want the chat button to show for visitors.";
+    expect(cleanPageMarkdown(line)).toBe(line);
+  });
+
+  it("reads a long line of unclosed tags quickly", () => {
+    const line = "<a href ".repeat(200_000);
+    const startedAt = performance.now();
+    cleanPageMarkdown(line);
+    expect(performance.now() - startedAt).toBeLessThan(2000);
+  });
 });
