@@ -21,6 +21,8 @@ export async function register(): Promise<void> {
   if (trialMarkWarning) console.warn(`[number-trials] ${trialMarkWarning}`);
   const { initializeTelemetry } = await import("@lobbystack/telemetry/node");
   await initializeTelemetry({ serviceName: "lobbystack-admin" });
+  const { logStartupConfig } = await import("@lobbystack/domain");
+  logStartupConfig("admin");
   const { assertAdminDatabaseRoles } = await import("./src/lib/startup-role-assertion");
   await assertAdminDatabaseRoles();
   const { disableRemovedPlatformKeyWebhooksAtStartup } = await import("./src/lib/platform-key-webhooks");

@@ -45,7 +45,13 @@ describe("createAgentTools", () => {
   // GPT-Live said goodbye before it handed the call over, so a reply would be a second one.
   it("tells the agent a caller who is done gets no reply", () => {
     const endCall = createAgentTools({ domain: { db: {} as never }, channel: "voice", snapshot: demoSnapshot, callControl: { hangup: vi.fn() } }).endCall!;
-    expect(endCall.description).toBe("End the call, only when the caller is done or is saying goodbye, with the reason caller_finished, or on a spam or abusive call, with spam or abuse. The voice model says goodbye when it hears the call is ending, so don't write a reply. Never end a call for anything else: in an emergency, the caller needs to hear to call emergency services.");
+    expect(endCall.description).toBe("End the call, only when the caller is done or is saying goodbye, with the reason caller_finished, or on a spam or abusive call, with spam or abuse. The voice model says goodbye when it hears the call is ending, so don't write a reply. Never end a call for anything else: a caller with an emergency or an urgent problem needs an answer.");
+  });
+
+  // An urgent problem the business handles is its job, such as a burst pipe for a plumber.
+  it("transfers an urgent problem the business handles, under its transfer rules", () => {
+    const transferCall = createAgentTools({ domain: { db: {} as never }, channel: "voice", snapshot: demoSnapshot, callControl }).transferCall!;
+    expect(transferCall.description).toBe("Transfer the call to a person at the business when the caller asks for one or has an urgent problem the business handles, such as a burst pipe or a lockout. Never transfer for a danger the business doesn't handle, such as a medical emergency: that's for emergency services. The business's transfer rules decide whether it goes through.");
   });
 
   it("refuses a transfer the rules don't allow", async () => {

@@ -313,7 +313,7 @@ export function agentCapabilities(snapshot: BusinessContextSnapshot, conversatio
       // The voice model says goodbye once it hears the call is ending, and a
       // reply here would be a second one.
       offered.endCall
-        ? "When the caller is done or is saying goodbye, end the call with endCall and the reason caller_finished, and don't write a reply: the voice model says goodbye when it hears the call is ending. For a spam or abusive call, use the reason spam or abuse. Never end the call for anything else: when the caller describes an emergency, your answer tells them to call emergency services, and the call stays open."
+        ? "When the caller is done or is saying goodbye, end the call with endCall and the reason caller_finished, and don't write a reply: the voice model says goodbye when it hears the call is ending. For a spam or abusive call, use the reason spam or abuse. Never end the call for anything else: when the caller describes an emergency or an urgent problem, answer it, and the call stays open."
         : "",
     ].filter(Boolean),
     live: [

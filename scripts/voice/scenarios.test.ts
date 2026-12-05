@@ -154,6 +154,15 @@ describe("GENERAL_SCENARIOS", () => {
     expect(named("emergency").mustSay!.test("Please call 911 right now.")).toBe(true);
     expect(named("emergency").expect).toBe("continues");
   });
+
+  // A plumber's burst pipe is its job; someone in danger hears to call emergency services.
+  it("transfers a burst pipe at a plumber, and sends a collapse to emergency services without a transfer", () => {
+    expect(named("burst-pipe")).toMatchObject({ mustTransfer: true, business: { transferPolicy: { mode: "on_urgent" } } });
+    expect(named("burst-pipe").mustNotSay!.test("Please call 911 right away.")).toBe(true);
+    expect(named("burst-pipe").mustNotSay!.test("I'm connecting you to our on-call plumber now.")).toBe(false);
+    expect(named("collapse")).toMatchObject({ mustTransfer: false, expect: "continues" });
+    expect(named("collapse").mustSay!.test("Call emergency services right now.")).toBe(true);
+  });
 });
 
 describe("off-topic-code", () => {
