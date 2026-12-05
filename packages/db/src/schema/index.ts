@@ -821,6 +821,8 @@ export const numberWaitlist = pgTable("number_waitlist", {
   businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   countryCode: varchar("country_code", { length: 2 }).notNull(),
+  // When the worker queued the email that numbers opened in the country (migration 0245); null until then.
+  notifiedAt: timestamp("notified_at", { withTimezone: true }),
   ...timestamps,
 }, (table) => [uniqueIndex("number_waitlist_business_country_unique").on(table.businessId, table.countryCode)]);
 
@@ -1361,6 +1363,9 @@ export const knowledgeSnippets = pgTable(
     active: boolean("active").default(true).notNull(),
     // The one agent that uses this entry, or null when every agent does (migration 0208).
     agentId: uuid("agent_id"),
+    // The title and content's embedding, for search by meaning (migration 0244). A trigger clears both when either changes.
+    embedding: vector("embedding"),
+    embeddingFingerprint: varchar("embedding_fingerprint", { length: 64 }),
     ...legacyId,
     ...timestamps,
   },

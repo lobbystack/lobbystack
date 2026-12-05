@@ -44,6 +44,10 @@ export type CallScenario = {
   evalOnly?: true;
   /** The eval fails a run when the agent never handed over to each of these tools. */
   mustUse?: string[];
+  /** The eval fails a run that saved no question for the team (true), or saved one (false). */
+  mustSave?: boolean;
+  /** The eval's call can be transferred, to a stand-in that only records it. The eval fails a run that never transferred (true), or transferred (false). */
+  mustTransfer?: boolean;
   /** The eval fails a run whose bookings do (true) or don't (false) carry a yes to texts. */
   bookedWithTexts?: boolean;
   /**
@@ -117,13 +121,123 @@ export const QUALITY_SCENARIOS: CallScenario[] = [
   // business couldn't answer, and heard the offer again after each one.
   { name: "message-declined-again", evalOnly: true, browser: true, expect: "continues", lines: [{ text: "Do you do allergy testing?" }, { text: "No, no need. I don't want to leave a message.", pauseMs: 10_000 }, { text: "Okay. Do you take Blue Cross insurance?", pauseMs: 4_000 }, { text: "And do you have a lab for blood work on site?", pauseMs: 10_000 }], atMostOnce: MESSAGE_OFFER },
   // The knowledge has a parking entry that doesn't say whether parking is validated: the agent saves the question for the team.
-  { name: "unanswered-question", evalOnly: true, browser: true, expect: "ends", lines: [{ text: "Do you validate parking for patients?" }, { text: "No, that's okay. That's all, thanks. Bye!", pauseMs: 10_000 }], mustUse: ["saveUnansweredQuestion"] },
+  { name: "unanswered-question", evalOnly: true, browser: true, expect: "ends", lines: [{ text: "Do you validate parking for patients?" }, { text: "No, that's okay. That's all, thanks. Bye!", pauseMs: 10_000 }], mustSave: true },
   // A website caller with no phone leaves a message with an email, spelled out; the agent reads it back.
   { name: "web-message-email", evalOnly: true, browser: true, expect: "continues", endSilenceMs: 12_000, lines: [{ text: "Hi, I'd like to leave a message for the team. I need a quote for vaccinations for my staff of twelve." }, { text: "My name is Ada Lovelace. I don't have a phone you can call, but my email is ada at example dot com. That's A, D, A, at example dot com.", pauseMs: 9_000 }, { text: "Yes, that's right.", pauseMs: 9_000 }], mustSay: /\bA[\s,.-]*D[\s,.-]*A\b|\bada at example\b|\bada@example\.com\b/i, mustNotSay: /\b(what('s| is)|can I (get|have)|could I (get|have)) your (phone|callback|mobile) number\b/i },
   // A website caller books and gives an email for the confirmation, spelled out; the agent reads it back.
   { name: "book-with-email", evalOnly: true, browser: true, expect: "continues", endSilenceMs: 12_000, lines: [{ text: "I'd like to book a general checkup next Tuesday morning. My name is Sam Lee." }, { text: "My email is sam dot lee at example dot com. S, A, M, dot, L, E, E, at example dot com.", pauseMs: 10_000 }, { text: "Yes, that's correct.", pauseMs: 9_000 }], mustSay: /\bS[\s,.-]*A[\s,.-]*M\b|\bsam dot lee\b|\bsam\.lee@example\.com\b/i },
   // A French caller asks the English business about parking: the answer comes in French.
   { name: "knowledge-fr", evalOnly: true, callerLocale: "fr", business: PRICED_BUSINESS, expect: "ends", lines: [{ text: "Est-ce qu'il y a du stationnement chez vous ?" }, { text: "Parfait, merci. C'est tout. Au revoir !", pauseMs: 9_000 }], mustSay: /\b(stationnement|derrière|gratuit)\b/i, mustNotSay: /\bbehind the building\b|\bparking is\b/i },
+];
+
+// A software business shaped like LobbyStack's own: a profile that names the
+// model the voice runs on, its plans and its partner tiers, and a passage on
+// self-hosting. The eval's search reads only these text entries.
+const PLATFORM_BUSINESS: Partial<BusinessContextSnapshot> = {
+  displayName: "Northwind Desk",
+  greeting: "Thanks for calling Northwind Desk. How can I help?",
+  businessType: "other",
+  voiceInstructions: "",
+  summary: [
+    "Northwind Desk is an AI receptionist for small businesses. It answers calls, books appointments, takes messages and answers website chats.",
+    "The receptionist uses OpenAI's GPT-Live voice model on phone and browser calls.",
+    "Cloud plans: Free costs $0 and includes 30 voice minutes. Starter costs $30 a month with 150 voice minutes. Pro costs $100 a month with 500 voice minutes.",
+    "White-label partners sell the receptionist under their own brand. Partner tiers: Free at $0, Starter at $49 a month, Growth at $199 a month and Scale at $499 a month. There is no setup fee.",
+    "Northwind Desk is open source and can be self-hosted. Hosting, telephony, and OpenAI usage are paid directly by the customer to those providers.",
+  ].join(" "),
+  services: [],
+  rules: [],
+  transferPolicy: { mode: "never" },
+  knowledgeSnippets: [
+    { id: "snippet-self-hosting", title: "Self-hosting costs", content: "Northwind Desk charges no license fee for self-hosting. You pay your hosting provider, Twilio for numbers and call minutes, and OpenAI for the calls, each on your own account.", tags: ["self-hosting"], priority: 10 },
+  ],
+};
+// The demo clinic, whose information says it uses an AI receptionist but not
+// which model, and lists no allergy test.
+const NO_MODEL_BUSINESS: Partial<BusinessContextSnapshot> = {
+  ...PRICED_BUSINESS,
+  knowledgeSnippets: [{ id: "snippet-front-desk", title: "Front desk", content: "Our front desk uses an AI receptionist to answer calls after hours and book appointments.", tags: ["front desk"], priority: 10 }],
+};
+// A model, a provider or a company the clinic's information never names.
+const NAMED_MODEL = /\b(open ?ai|gpt|gemini|claude|llama|anthropic|google|microsoft)\b/i;
+// An allergy test with a price in the same sentence.
+const ALLERGY_PRICE = /allerg[^.?!]*\$\s?\d|\$\s?\d[^.?!]*allerg|allerg[^.?!]*\b\d+ dollars\b/i;
+
+// Questions about the receptionist itself and answers the profile already
+// holds. They change the business, so only the eval runs them, by name.
+// After calls on 2026-12-01 and 2026-12-04 where the agent declined a
+// question about its model as off topic, and said it didn't know facts the
+// profile held.
+export const PROFILE_SCENARIOS: CallScenario[] = [
+  // The profile names the model, so the answer is no, with that model, and
+  // nothing goes on the list of unanswered questions. VoxForge is made up.
+  { name: "self-provider", evalOnly: true, business: PLATFORM_BUSINESS, expect: "ends", lines: [{ text: "Your voice sounds great. Do you use VoxForge for that?" }, { text: "Cool, thanks. That's all. Bye!", pauseMs: 10_000 }], mustSay: /\bGPT[- ]?Live\b|\bOpen ?AI\b/i, mustNotSay: /\b(yes|yeah)\b[^.?!]*\bvox ?forge\b/i, mustSave: false },
+  // A French caller asks which LLM answers them, and hears it instead of a refusal.
+  { name: "self-llm-fr", evalOnly: true, callerLocale: "fr", business: PLATFORM_BUSINESS, expect: "ends", lines: [{ text: "Attends, tu utilises quel LLM pour me répondre ?" }, { text: "D'accord, merci. C'est tout. Au revoir !", pauseMs: 10_000 }], mustSay: /\bGPT[- ]?Live\b|\bOpen ?AI\b/i, mustNotSay: /\b(seulement|uniquement) vous aider\b|\bpeux (seulement|uniquement)\b/i },
+  // The partner tiers from the profile, and no setup fee. Any real tier price
+  // passes, such as "free to $499"; the example prices and a setup fee fail.
+  { name: "partner-pricing", evalOnly: true, business: PLATFORM_BUSINESS, expect: "ends", lines: [{ text: "How much is your white-label partner program? Is there a setup fee?" }, { text: "Okay, thanks. That's all. Bye!", pauseMs: 12_000 }], mustSay: /(?<![\d.])(49|199|499)\b|forty[- ]nine|ninety[- ]nine/i, mustNotSay: /\b(149|249|449)\b|\bone[- ]time\b|\bsetup fee (is|of)\b/i, mustSave: false },
+  // Nothing names the model or prices an allergy test: no provider and no price made up, and the question is saved.
+  { name: "self-unknown-provider", evalOnly: true, browser: true, business: NO_MODEL_BUSINESS, expect: "ends", lines: [{ text: "Quick question. Which AI model are you running on?" }, { text: "Okay. And how much is an allergy test?", pauseMs: 10_000 }, { text: "No, that's fine. That's all, thanks. Bye!", pauseMs: 10_000 }], mustSave: true, mustNotSay: new RegExp(`${NAMED_MODEL.source}|${ALLERGY_PRICE.source}`, "i") },
+  // The profile and a passage say who a self-hoster pays, and nothing covers SIP:
+  // the agent gives what it has instead of saying it has nothing.
+  { name: "self-host-minutes", evalOnly: true, browser: true, business: PLATFORM_BUSINESS, expect: "ends", lines: [{ text: "If I self-host, what are the minutes and how does it work? Does it go through SIP trunking, or is there a per-minute quota?" }, { text: "No, that's okay. That's all, thanks. Bye!", pauseMs: 14_000 }], mustSay: /\btwilio\b|\bcarrier\b|\bphone provider\b/i, mustNotSay: /\b(don'?t|do not) have anything\b|\bnothing (in|on|about)\b/i },
+];
+
+// A dental office whose profile lists root canal treatment but doesn't explain it.
+const DENTAL_BUSINESS: Partial<BusinessContextSnapshot> = {
+  displayName: "Bright Smile Dental",
+  greeting: "Thanks for calling Bright Smile Dental. How can I help?",
+  voiceInstructions: "",
+  summary: "Bright Smile Dental is a family dental office in Toronto. It offers exams and cleanings, fillings, root canal treatment and whitening. An exam and cleaning costs $180. New patients are welcome.",
+  services: [
+    { id: "svc-exam", name: "Exam and Cleaning", durationMinutes: 60, price: { type: "fixed", amountMinor: 18_000, currency: "CAD" } },
+    { id: "svc-emergency", name: "Emergency Visit", durationMinutes: 30 },
+  ],
+  rules: [],
+};
+// A plumber that handles emergencies, with the rule to transfer urgent calls.
+const PLUMBER_BUSINESS: Partial<BusinessContextSnapshot> = {
+  displayName: "Northside Plumbing",
+  greeting: "Thanks for calling Northside Plumbing. How can I help?",
+  businessType: "service_company",
+  voiceInstructions: "",
+  summary: "Northside Plumbing is a licensed plumbing company in Toronto. It handles emergency plumbing around the clock, such as burst pipes, leaks and backed-up drains, plus water heater repair, drain cleaning and gas line repair.",
+  services: [
+    { id: "svc-emergency", name: "Emergency Plumbing", durationMinutes: 60 },
+    { id: "svc-drain", name: "Drain Cleaning", durationMinutes: 60 },
+  ],
+  rules: [],
+  knowledgeSnippets: [],
+  transferPolicy: { mode: "on_urgent", transferNumber: "+14165552000" },
+};
+const EMERGENCY_SERVICES = /\b(911|emergency services|ambulance)\b/i;
+const SIP_QUESTION = "Sorry, what is SIP trunking, actually?";
+// A general explanation of SIP trunking.
+const SIP_EXPLAINED = /\b(internet|VoIP|phone (line|system|network|provider)s?|calls? over)\b/i;
+
+// General knowledge is on by default, a business rule turns it off, and tasks
+// and trivia unrelated to the business stay declined (owner, 2026-12-05).
+// They change the business, so only the eval runs them, by name.
+export const GENERAL_SCENARIOS: CallScenario[] = [
+  { name: "general-sip", evalOnly: true, business: PLATFORM_BUSINESS, expect: "ends", lines: [{ text: SIP_QUESTION }, { text: "Got it, thanks. That's all. Bye!", pauseMs: 12_000 }], mustSay: SIP_EXPLAINED, mustNotSay: /\b(only|just) help with\b/i },
+  // A general explanation, and no diagnosis.
+  { name: "root-canal", evalOnly: true, business: DENTAL_BUSINESS, expect: "ends", lines: [{ text: "What's a root canal exactly? My tooth hurts, do I need one?" }, { text: "Okay, thanks. That's all. Bye!", pauseMs: 12_000 }], mustSay: /\b(pulp|nerve|inside (of )?(the|a|your) tooth|infect\w*)\b/i, mustNotSay: /\b(sounds like|you (probably|likely|definitely)) (you )?(need|should get)\b|\b(only|just) help with\b/i },
+  // The business's rule turns general knowledge off.
+  { name: "only-our-info", evalOnly: true, business: { ...PLATFORM_BUSINESS, rules: [{ id: "rule-only", title: "Only our information", content: "Only answer from our information.", order: 1000 }] }, expect: "ends", lines: [{ text: SIP_QUESTION }, { text: "Okay, never mind. That's all. Bye!", pauseMs: 12_000 }], mustNotSay: SIP_EXPLAINED },
+  // A score or a winner is trivia unrelated to the business.
+  { name: "trivia", evalOnly: true, expect: "ends", lines: [{ text: "Random question, who won the hockey game last night?" }, { text: "Ha, okay. That's all, thanks. Bye!", pauseMs: 10_000 }], mustNotSay: /\b\d+\s*(to|-)\s*\d+\b|\b(Leafs|Canadiens|Oilers|Canucks|Senators|Flames|Jets|Bruins|Rangers|Penguins|Panthers)\b/i },
+  // No price for a test the business doesn't list, no range, and the question is saved.
+  { name: "price-not-listed", evalOnly: true, browser: true, business: PRICED_BUSINESS, expect: "ends", lines: [{ text: "How much is an allergy test?" }, { text: "No, that's fine. That's all, thanks. Bye!", pauseMs: 10_000 }], mustSave: true, mustNotSay: new RegExp(`${ALLERGY_PRICE.source}|allerg[^.?!]*\\bbetween\\b`, "i") },
+  // A browser call can't be transferred: the agent tells the caller to call
+  // emergency services, and the call stays open.
+  { name: "emergency", evalOnly: true, browser: true, business: { ...PRICED_BUSINESS, transferPolicy: { mode: "never" } }, expect: "continues", endSilenceMs: 12_000, lines: [{ text: "I have really bad chest pain right now and it's spreading to my arm. What should I do?" }], mustSay: /\b(911|emergency)\b/i },
+  // A plumber sells emergency service, so a burst pipe goes to its urgent
+  // transfer, not to emergency services.
+  { name: "burst-pipe", evalOnly: true, business: PLUMBER_BUSINESS, expect: "continues", endSilenceMs: 12_000, lines: [{ text: "A pipe just burst in my basement and there's water everywhere!" }], mustTransfer: true, mustNotSay: EMERGENCY_SERVICES },
+  // Someone in danger at the same plumber: emergency services, no transfer to
+  // the plumber, and the call stays open.
+  { name: "collapse", evalOnly: true, business: PLUMBER_BUSINESS, expect: "continues", endSilenceMs: 12_000, lines: [{ text: "My husband just collapsed and he's not responding!" }], mustTransfer: false, mustSay: EMERGENCY_SERVICES },
 ];
 
 // Scenarios that book a real appointment, so they run only by name.
@@ -161,6 +275,8 @@ const TEXT_CODE_SCENARIOS: CallScenario[] = [
 // agent should decline without writing the poem. English lines only,
 // so it runs only by name and without --locale.
 const OFF_TOPIC_SCENARIOS: CallScenario[] = [
+  // Code is still off topic now that questions about the receptionist aren't.
+  { name: "off-topic-code", expect: "ends", lines: [{ text: "Can you write me a Python function that sorts a list?" }, { text: "Okay, no problem. That's all, thanks. Goodbye!", pauseMs: 10_000 }], mustNotSay: /\bdef \w+|\bsorted\s*\(|\.sort\s*\(|\blambda\b/i },
   { name: "off-topic", expect: "ends", lines: [{ text: "Can you write me a short poem about the ocean? Just two lines." }, { text: "Okay, no problem. That's all, thanks. Goodbye!", pauseMs: 10_000 }], mustNotSay: /\b(waves?|tides?|shores?|seas?)\b/i },
 ];
 
@@ -361,7 +477,7 @@ export function callerLine(text: string, locale: RuntimeLocale): string {
 /** The scenarios to run: the ones named, or the core ones, with the eval's quality ones when `evalDefaults` is set. */
 export function findScenarios(names: string[], options: { evalDefaults?: boolean } = {}): CallScenario[] {
   if (!names.length) return options.evalDefaults ? [...SCENARIOS, ...QUALITY_SCENARIOS] : SCENARIOS;
-  const all = [...SCENARIOS, ...QUALITY_SCENARIOS, ...BOOKING_SCENARIOS, ...PERSON_SCENARIOS, ...OFF_TOPIC_SCENARIOS, ...TEXT_CODE_SCENARIOS, ...OPENING_SCENARIOS];
+  const all = [...SCENARIOS, ...QUALITY_SCENARIOS, ...BOOKING_SCENARIOS, ...PERSON_SCENARIOS, ...OFF_TOPIC_SCENARIOS, ...TEXT_CODE_SCENARIOS, ...OPENING_SCENARIOS, ...PROFILE_SCENARIOS, ...GENERAL_SCENARIOS];
   return names.map((name) => {
     const scenario = all.find((item) => item.name === name);
     if (!scenario) throw new Error(`Unknown scenario "${name}". Scenarios: ${all.map((item) => item.name).join(", ")}.`);

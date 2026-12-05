@@ -117,8 +117,8 @@ describe("call summary model settings", () => {
   });
 
   it("uses AI_SUMMARY_MODEL and AI_SUMMARY_REASONING_EFFORT when set", () => {
-    const environment = callSummaryEnvironment({ AI_CHAT_MODEL: "chat", AI_SUMMARY_MODEL: "small", AI_SUMMARY_REASONING_EFFORT: "minimal" });
-    expect(environment).toMatchObject({ AI_CHAT_MODEL: "small", AI_CHAT_REASONING_EFFORT: "minimal" });
+    const environment = callSummaryEnvironment({ AI_CHAT_MODEL: "chat", AI_SUMMARY_MODEL: "small", AI_SUMMARY_REASONING_EFFORT: "medium" });
+    expect(environment).toMatchObject({ AI_CHAT_MODEL: "small", AI_CHAT_REASONING_EFFORT: "medium" });
   });
 
   it("keeps chat prices only when summaries run on the chat model", () => {

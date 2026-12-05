@@ -955,13 +955,14 @@ export function ReadingStatusSkeleton({ label }: { label: string }) {
 }
 
 /** Stands in for the agent's name, voice, greeting and language on Meet your agent. */
-export function MeetFormSkeleton({ labels }: { labels: { name: string; voice: string; greeting: string; language: string } }) {
+export function MeetFormSkeleton({ labels }: { labels: { name: string; voice: string; greeting: string; greetingNotice: string; language: string } }) {
   return (
     <div aria-busy="true" className="flex flex-col gap-4">
       {([["name", "h-10 rounded-xl"], ["voice", "h-10 rounded-xl"], ["greeting", "h-28 rounded-xl"], ["language", "h-10 rounded-xl"]] as const).map(([key, size]) => (
         <div className="flex flex-col gap-2" key={key}>
           <span className="type-title">{labels[key]}</span>
           <Skeleton aria-hidden="true" className={`w-full ${size}`} />
+          {key === "greeting" ? <HiddenTextSkeleton className="type-body-muted">{labels.greetingNotice}</HiddenTextSkeleton> : null}
         </div>
       ))}
     </div>

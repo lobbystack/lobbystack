@@ -6,12 +6,17 @@ import { toolUse } from "./capabilities";
 import { completeSentencesMiddleware } from "./completeSentences";
 import { buildAgentInstructions } from "./instructions";
 import { directToolAnswer } from "./live/directAnswer";
-import { LIVE_ANSWER_SCHEMA } from "./live/messageOffer";
+import { liveAnswerSchema } from "./live/messageOffer";
 import { writtenReplyMaxOutputTokens } from "./model";
-import { createAgentTools, type AgentToolContext } from "./tools";
+import { createAgentTools, teamLanguage, unansweredQuestionRecorder, type AgentToolContext } from "./tools";
 
-/** Its result's output is a LIVE_ANSWER_SCHEMA object when built with structuredLiveAnswers, and plain text otherwise. */
-export type ConversationAgent = ToolLoopAgent<never, ToolSet, Record<string, unknown>, OutputInterface>;
+/**
+ * Its result's output is a LIVE_ANSWER_SCHEMA object when built with
+ * structuredLiveAnswers, and plain text otherwise. With structured answers,
+ * the answer carries the question the business's information didn't answer,
+ * and the call saves it with saveUnansweredQuestion.
+ */
+export type ConversationAgent = ToolLoopAgent<never, ToolSet, Record<string, unknown>, OutputInterface> & { saveUnansweredQuestion?: (question: string) => void };
 
 export function createConversationAgent(input: {
   model: LanguageModel;
@@ -42,21 +47,26 @@ export function createConversationAgent(input: {
   const stopWhen: Array<StopCondition<ToolSet>> = [({ steps }) => steps.length >= stepBudget(steps), ({ steps }) => repliedWhileSaving(steps.at(-1))];
   if (input.directToolAnswers) stopWhen.push(({ steps }) => directToolAnswer(steps.at(-1)) !== undefined);
   const tools = createAgentTools(input.context);
+  // With structured answers, the question goes in the answer instead of a tool call.
+  const savesInAnswer = Boolean(input.structuredLiveAnswers && tools[SAVE_TOOL]);
+  if (savesInAnswer) delete tools[SAVE_TOOL];
   const written = isWrittenChannel(input.context.channel);
-  return new ToolLoopAgent({
+  const agent: ConversationAgent = new ToolLoopAgent({
     // A written reply cut by the output cap keeps only its complete sentences.
     // A model given by name can't be wrapped; every caller passes a model object.
     model: written && typeof input.model !== "string" ? wrapLanguageModel({ model: input.model, middleware: completeSentencesMiddleware }) : input.model,
-    instructions: [buildAgentInstructions(input.context.snapshot, input.context), input.extraInstructions].filter(Boolean).join("\n\n"),
+    instructions: [buildAgentInstructions(input.context.snapshot, input.context, { savesInAnswer }), input.extraInstructions].filter(Boolean).join("\n\n"),
     tools,
     stopWhen,
-    ...(input.structuredLiveAnswers ? { output: Output.object({ name: "live_answer", schema: LIVE_ANSWER_SCHEMA }) } : {}),
+    ...(input.structuredLiveAnswers ? { output: Output.object({ name: "live_answer", schema: liveAnswerSchema(teamLanguage(input.context.snapshot)) }) } : {}),
     // A chat, a text or an Instagram message needs text to send, and a step
     // that ends on a tool call has none. So the last step can only save the
     // question or write, and the step after a save can only write.
     ...(written ? { maxOutputTokens: writtenReplyMaxOutputTokens(), prepareStep: ({ steps, stepNumber }: { steps: ReadonlyArray<AgentStep>; stepNumber: number }) => lastStepTools(steps, stepNumber, SAVE_TOOL in tools) } : {}),
     ...(input.onAction ? { onStepEnd: ({ toolResults }: { toolResults: ReadonlyArray<{ toolName: string; output: unknown }> }) => { if (toolResults.some(changedSomething)) input.onAction?.(); } } : {}),
   });
+  if (savesInAnswer) agent.saveUnansweredQuestion = unansweredQuestionRecorder(input.context);
+  return agent;
 }
 
 const LOOKUP_STEPS = 4;

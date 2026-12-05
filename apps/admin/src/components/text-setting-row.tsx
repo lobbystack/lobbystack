@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FieldDescription } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 import { Textarea } from "@/components/ui/textarea";
@@ -29,10 +30,12 @@ type TextSettingRowProps = {
   allowEmpty?: boolean;
   /** For someone who can't change it: View opens the saved value without a field. */
   readOnly?: boolean;
+  /** A note under the field in the dialog, for someone editing the value. */
+  note?: string;
 };
 
 /** A setting row whose Edit button opens a dialog with one text field. */
-export function TextSettingRow({ allowEmpty = false, description, disabled, id, label, maxLength, onSave, placeholder, readOnly = false, rows = 3, singleLine = false, value }: TextSettingRowProps) {
+export function TextSettingRow({ allowEmpty = false, description, disabled, id, label, maxLength, note, onSave, placeholder, readOnly = false, rows = 3, singleLine = false, value }: TextSettingRowProps) {
   const { t } = useTranslation("agent");
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
@@ -45,7 +48,7 @@ export function TextSettingRow({ allowEmpty = false, description, disabled, id, 
       setSaving(false);
     }
   }
-  const field = { autoFocus: true, disabled: saving, id, maxLength, onChange: (event: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement>) => setDraft(event.target.value), placeholder, value: draft };
+  const field = { "aria-describedby": note ? `${id}-note` : undefined, autoFocus: true, disabled: saving, id, maxLength, onChange: (event: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement>) => setDraft(event.target.value), placeholder, value: draft };
   return (
     <Item className={settingRowClassName} variant="default">
       <ItemContent>
@@ -61,7 +64,12 @@ export function TextSettingRow({ allowEmpty = false, description, disabled, id, 
       <Dialog onOpenChange={(next) => { if (!next && !saving) setOpen(false); }} open={open}>
         <DialogContent size="sm" className="flex flex-col gap-4">
           <DialogHeader><DialogTitle>{label}</DialogTitle>{description ? <DialogDescription>{description}</DialogDescription> : null}</DialogHeader>
-          {readOnly ? <p className="whitespace-pre-line break-words type-body">{value}</p> : singleLine ? <Input aria-label={label} {...field} /> : <Textarea aria-label={label} rows={rows} {...field} />}
+          {readOnly ? <p className="whitespace-pre-line break-words type-body">{value}</p> : (
+            <div className="flex flex-col gap-2">
+              {singleLine ? <Input aria-label={label} {...field} /> : <Textarea aria-label={label} rows={rows} {...field} />}
+              {note ? <FieldDescription id={`${id}-note`}>{note}</FieldDescription> : null}
+            </div>
+          )}
           <DialogFooter>
             {readOnly ? <Button onClick={() => setOpen(false)} type="button" variant="outline">{t("agent:actions.close")}</Button> : (
               <>

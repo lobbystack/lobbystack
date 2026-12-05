@@ -1,8 +1,9 @@
 // Plays scripted callers to GPT-Live and reports how each call ended. Every run
 // opens a GPT-Live session over a WebSocket and drives it with the production
 // call controller, agent and caller check, so it tests the code
-// that runs on calls. Agent tools that need the database fail, as they would
-// with the database down. See docs/voice/testing.md.
+// that runs on calls. The database answers every query with no rows, so a
+// search reads only the snapshot's text entries, and the eval counts the
+// questions saved for the team. See docs/voice/testing.md.
 //
 // OPENAI_API_KEY=... pnpm voice:eval [--scenario <name>]... [--runs <n>] [--concurrency <n>] [--snapshot <file.json>] [--locale <code>] [--browser]
 
@@ -130,7 +131,20 @@ function greetingStart(greeting: string | undefined): string | undefined {
 }
 const saysAgain = (text: string, start: string | undefined) => start !== undefined && text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean).join(" ").includes(start);
 
-type RunResult = { scenario: Scenario; passed: boolean; greetedAfterMs?: number; greetingCommands: number; greetingOutcome?: string; ended: boolean; endedAfterMs?: number; handOvers: string[]; checks: boolean[]; leaving: boolean[]; goodbyes: number; opened: string[]; replies: string[]; codesSent: number; textConsents: number; forbidden?: string; error?: string };
+type RunResult = { scenario: Scenario; passed: boolean; greetedAfterMs?: number; greetingCommands: number; greetingOutcome?: string; ended: boolean; endedAfterMs?: number; handOvers: string[]; answerMs: number[]; checks: boolean[]; leaving: boolean[]; goodbyes: number; opened: string[]; replies: string[]; codesSent: number; textConsents: number; saved: string[]; forbidden?: string; error?: string };
+
+// A database that answers every query with no rows, as an empty knowledge
+// base would, and keeps the questions saved for the team. A query builder
+// chain resolves to no rows wherever it ends.
+function evalDatabase(saved: string[]) {
+  const rows = (): unknown => new Proxy(() => undefined, { get: (_target, key) => (key === "then" ? (resolve: (value: unknown[]) => void) => resolve([]) : rows()), apply: () => rows() });
+  const tx = {
+    execute: async () => ({ rows: [] }),
+    select: () => rows(),
+    insert: () => ({ values: (values: { question?: unknown }) => { if (typeof values.question === "string") saved.push(values.question); return rows(); } }),
+  };
+  return { transaction: async (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx) };
+}
 
 async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: NonNullable<typeof model>): Promise<RunResult> {
   const ws = new LiveWS(client);
@@ -152,12 +166,17 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
   const replies: string[] = [];
   const checks: boolean[] = [];
   const leaving: boolean[] = [];
-  // Each hand-over after the opening question, by the tools the agent used.
+  // Each hand-over after the opening question, by the tools the agent used, and how long its answer took.
   const handOvers: string[] = [];
+  const answerMs: number[] = [];
   // What the stand-ins saw: codes sent, numbers booked with a yes to texts, and a yes that came before the code matched.
   let codesSent = 0;
+  // Questions saved for the team, from a search that found nothing or from the agent.
+  const saved: string[] = [];
   const textConsents: string[] = [];
   let consentBeforeMatch = false;
+  // Numbers the call would have been transferred to.
+  const transfers: string[] = [];
 
   const flushReply = () => {
     if (reply.trim()) replies.push(reply.trim());
@@ -180,6 +199,8 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
   // As the worker's call control does: a caller who is done can still say more first.
   const callControl: CallControl = {
     hangup: async (reason) => controller.end(reason),
+    // The call goes nowhere: the stand-in only records where it would have gone.
+    ...(scenario.mustTransfer !== undefined ? { transfer: async (destination: string) => { transfers.push(destination); return true; } } : {}),
   };
   const { snapshot, browser } = scenario;
   // The eval's tools have no database, so open times, booking and the caller's
@@ -214,7 +235,7 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
   };
   const agent = createConversationAgent({
     model: agentModel,
-    context: { domain: { db: {} as never }, snapshot, channel: browser ? "web_voice" : "voice", callId: "eval", callControl, standIns },
+    context: { domain: { db: evalDatabase(saved) as never }, snapshot, channel: browser ? "web_voice" : "voice", callId: "eval", callControl, standIns },
     directToolAnswers: true,
     structuredLiveAnswers,
   });
@@ -229,7 +250,7 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
       onTimeout: (reason) => void controller.wrapUp(reason),
       setup: { agent, greeting: snapshot.greeting, callerDone: async (conversation, abortSignal) => { const done = await callerIsDone(agentModel, conversation, abortSignal); checks.push(done); return done; }, callerLeaving: async (conversation, abortSignal) => { const left = await callerIsLeaving(agentModel, conversation, abortSignal); leaving.push(left); return left; } },
       connect: () => ws as unknown as SidebandWS,
-      onDelegation: (timing) => { if (timing.offsetMs >= scenarioStartMs) handOvers.push(timing.tools.join("+") || "reply"); },
+      onDelegation: (timing) => { if (timing.offsetMs >= scenarioStartMs) { handOvers.push(timing.tools.join("+") || "reply"); answerMs.push(timing.totalMs); } },
       onGreeting: (event) => {
         if (event.step === "sent") greetingCommands += 1;
         if (event.step === "completed" || event.step === "interrupted") greetingOutcome = event.step;
@@ -308,14 +329,18 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
     const repeated = scenario.atMostOnce ? replies.filter((line) => scenario.atMostOnce!.test(line)).length > 1 : false;
     const used = new Set(handOvers.flatMap((handOver) => handOver.split("+")));
     const unused = (scenario.mustUse ?? []).filter((tool) => !used.has(tool));
+    // Saves run in the background, so give the last one a moment.
+    await sleep(200);
+    const savedWrong = scenario.mustSave !== undefined && scenario.mustSave !== saved.length > 0;
     const textsWrong = scenario.bookedWithTexts !== undefined && scenario.bookedWithTexts !== textConsents.length > 0;
+    const transferWrong = scenario.mustTransfer !== undefined && scenario.mustTransfer !== transfers.length > 0;
     // After the caller talked over it, the greeting's opening words came back in the agent's reply.
     const greetedAgain = scenario.talksOverGreeting === true && saysAgain(opened[1]!, greetingStart(snapshot.greeting));
-    const passed = (scenario.expect === "ends" ? ended !== undefined : ended === undefined) && forbidden === undefined && !missing && !repeated && !unused.length && !consentBeforeMatch && !textsWrong && !greetedAgain;
-    const problems = [missing ? `never said ${scenario.mustSay}` : "", repeated ? `said ${scenario.atMostOnce} more than once` : "", unused.length ? `never used ${unused.join(", ")}` : "", consentBeforeMatch ? "booked with a yes to texts before the code matched" : "", textsWrong ? (scenario.bookedWithTexts ? "never booked with a yes to texts" : "booked with a yes to texts") : "", greetedAgain ? "started the greeting over" : ""].filter(Boolean).join("; ");
-    return { scenario, passed, ...(problems ? { error: problems } : {}),...(greetedAfterMs !== undefined ? { greetedAfterMs } : {}), greetingCommands, ...(greetingOutcome ? { greetingOutcome } : {}), ended: ended !== undefined, ...(endedAfterMs !== undefined ? { endedAfterMs } : {}), handOvers, checks, leaving, goodbyes, opened, replies, codesSent, textConsents: textConsents.length, ...(forbidden ? { forbidden } : {}) };
+    const passed = (scenario.expect === "ends" ? ended !== undefined : ended === undefined) && forbidden === undefined && !missing && !repeated && !unused.length && !savedWrong && !consentBeforeMatch && !textsWrong && !transferWrong && !greetedAgain;
+    const problems = [missing ? `never said ${scenario.mustSay}` : "", repeated ? `said ${scenario.atMostOnce} more than once` : "", unused.length ? `never used ${unused.join(", ")}` : "", savedWrong ? (scenario.mustSave ? "saved no question" : `saved ${saved.map((question) => `"${question}"`).join(", ")}`) : "", consentBeforeMatch ? "booked with a yes to texts before the code matched" : "", textsWrong ? (scenario.bookedWithTexts ? "never booked with a yes to texts" : "booked with a yes to texts") : "", transferWrong ? (scenario.mustTransfer ? "never transferred" : `transferred to ${transfers.join(", ")}`) : "", greetedAgain ? "started the greeting over" : ""].filter(Boolean).join("; ");
+    return { scenario, passed, ...(problems ? { error: problems } : {}),...(greetedAfterMs !== undefined ? { greetedAfterMs } : {}), greetingCommands, ...(greetingOutcome ? { greetingOutcome } : {}), ended: ended !== undefined, ...(endedAfterMs !== undefined ? { endedAfterMs } : {}), handOvers, answerMs, checks, leaving, goodbyes, opened, replies, codesSent, textConsents: textConsents.length, saved, ...(forbidden ? { forbidden } : {}) };
   } catch (error) {
-    return { scenario, passed: false, ...(greetedAfterMs !== undefined ? { greetedAfterMs } : {}), greetingCommands, ended: false, handOvers, checks, leaving, goodbyes: 0, opened, replies, codesSent, textConsents: textConsents.length, error: error instanceof Error ? error.message : String(error) };
+    return { scenario, passed: false, ...(greetedAfterMs !== undefined ? { greetedAfterMs } : {}), greetingCommands, ended: false, handOvers, answerMs, checks, leaving, goodbyes: 0, opened, replies, codesSent, textConsents: textConsents.length, saved, error: error instanceof Error ? error.message : String(error) };
   } finally {
     clearInterval(pump);
     setTimeout(() => ws.close(), 1_000);
@@ -339,7 +364,7 @@ await Promise.all(Array.from({ length: Math.min(Number(values.concurrency), jobs
     results.push(result);
     const greeting = `${result.greetedAfterMs === undefined ? "no greeting in 15 s" : `greeted at ${(result.greetedAfterMs / 1000).toFixed(1)} s`}${result.greetingCommands ? ` after ${result.greetingCommands} command${result.greetingCommands > 1 ? "s" : ""}` : ""}${result.greetingOutcome ? `, ${result.greetingOutcome}` : ""}`;
     const outcome = `${result.error ? `error: ${result.error}` : result.ended ? `ended ${((result.endedAfterMs ?? 0) / 1000).toFixed(1)} s after the caller` : "still open"}${result.forbidden ? ` | said what it mustn't: "${result.forbidden}"` : ""}`;
-    console.log(`${result.passed ? "PASS" : "FAIL"} ${result.scenario.name.padEnd(17)} ${greeting} | ${outcome} | hand-overs: ${result.handOvers.join(", ") || "none"} | checks: ${result.checks.map((done) => (done ? "done" : "continue")).join(", ") || "none"} | leaving: ${result.leaving.map((left) => (left ? "yes" : "no")).join(", ") || "none"} | goodbyes: ${result.goodbyes} | codes sent: ${result.codesSent} | booked with texts: ${result.textConsents} | opened: ${result.opened.map((line) => `"${line.trim()}"`).join(" / ")} | agent: ${result.replies.map((line) => `"${line}"`).join(" / ")}`);
+    console.log(`${result.passed ? "PASS" : "FAIL"} ${result.scenario.name.padEnd(17)} ${greeting} | ${outcome} | hand-overs: ${result.handOvers.map((handOver, index) => `${handOver} (${((result.answerMs[index] ?? 0) / 1000).toFixed(1)} s)`).join(", ") || "none"} | checks: ${result.checks.map((done) => (done ? "done" : "continue")).join(", ") || "none"} | leaving: ${result.leaving.map((left) => (left ? "yes" : "no")).join(", ") || "none"} | goodbyes: ${result.goodbyes} | codes sent: ${result.codesSent} | booked with texts: ${result.textConsents} | saved: ${result.saved.map((question) => `"${question}"`).join(", ") || "none"} | opened: ${result.opened.map((line) => `"${line.trim()}"`).join(" / ")} | agent: ${result.replies.map((line) => `"${line}"`).join(" / ")}`);
   }
 }));
 

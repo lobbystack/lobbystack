@@ -220,6 +220,7 @@
     "title": "Rencontrez votre agent",
     "name": "Nom de l'agent",
     "greeting": "Message d'accueil",
+    "greetingNotice": "Les appels sont enregistrés et pris par une IA. Selon la loi applicable, il vous revient d'en informer les appelants.",
     "language": "Langue des appelants",
     "finish": "Aller au tableau de bord",
     "finishing": "Ouverture...",
