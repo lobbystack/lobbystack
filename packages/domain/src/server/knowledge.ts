@@ -3,9 +3,9 @@ import { createHash } from "node:crypto";
 import { and, asc, desc, eq, ilike, inArray, isNull, lt, ne, notInArray, sql } from "drizzle-orm";
 
 import { agentRules, agents, businessContextSnapshots, businesses, businessHours, closures, defaultAgentOf, enqueueOutbox, inOrder, knowledgeChunks, knowledgeDocuments, knowledgeSnippets, phoneNumbers, services, staffServiceAssignments, storageObjects, websiteIngestionJobs, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
-import { defaultGreeting, fullCrawlPageLimit, getKnowledgeStorageLimitBytes, normalizeAppointmentChangePolicy, normalizeBookingMode, normalizeAgentVoice, normalizeRuntimeLocale, normalizeStaffFirstMode, normalizeTransferMode, ONBOARDING_CRAWL_PAGE_LIMIT, runtimeLocales, servicePriceFromColumns, stageAfterWebsite, type AgentRuleSummary, type BusinessContextSnapshot, type KnowledgeSnippet, type SnapshotAgent } from "@lobbystack/shared";
+import { defaultGreeting, fullCrawlPageLimit, getKnowledgeStorageLimitBytes, normalizeAppointmentChangePolicy, normalizeBookingMode, normalizeAgentVoice, normalizeRuntimeLocale, normalizeStaffFirstMode, normalizeTransferMode, ONBOARDING_CRAWL_PAGE_LIMIT, runtimeLocales, servicePriceFromColumns, stageAfterWebsite, websitePricingSegments, type AgentRuleSummary, type BusinessContextSnapshot, type KnowledgeSnippet, type SnapshotAgent } from "@lobbystack/shared";
 import { agentInstructions, buildBusinessContextSnapshot, MAX_KNOWLEDGE_SNIPPETS_PER_SNAPSHOT, snapshotRules } from "../snapshot";
-import { countKnowledgeTokens, fuseKnowledgeRanks, KNOWLEDGE_PASSAGES_PER_SECTION, KNOWLEDGE_SEARCH_TOKEN_BUDGET, knowledgeLexicalQueries, knowledgeQueryTerms, splitToByteBudget, splitToTokenBudget, withinKnowledgeBudget, knowledgeLookupResult, matchKnowledgeEntries, type KnowledgeEntry, type KnowledgeLookupMatch, type KnowledgePassage } from "../knowledgeRanking";
+import { countKnowledgeTokens, fuseKnowledgeRanks, isPriceQuestion, isPricingPassage, KNOWLEDGE_PASSAGES_PER_SECTION, KNOWLEDGE_SEARCH_TOKEN_BUDGET, knowledgeLexicalQueries, knowledgeQueryTerms, splitToByteBudget, splitToTokenBudget, withinKnowledgeBudget, knowledgeLookupResult, matchKnowledgeEntries, type KnowledgeEntry, type KnowledgeLookupMatch, type KnowledgePassage } from "../knowledgeRanking";
 
 import { requireBusinessAdmin, requireBusinessMembership } from "../authz";
 import { postBusinessNotificationInTransaction, resolveBusinessNotificationsInTransaction } from "./businessNotifications";
@@ -647,14 +647,17 @@ export async function searchKnowledge(
 const SEARCH_CANDIDATES = 24;
 
 // A chunk's first line: the heading of the section it opens, since chunkText
-// starts a chunk at each Markdown heading. Each retrieval list keeps
-// KNOWLEDGE_PASSAGES_PER_SECTION chunks that open with the same line, so a
-// section that many pages repeat, such as a price FAQ on every industry page,
-// can't fill the list and keep other pages out of the candidates. The first
-// 200 characters, compared bytewise, keep the key cheap for a chunk without a
-// line break, and only each side's best SECTION_SCAN chunks are grouped.
+// starts a chunk at each Markdown heading. Each retrieval list ranks
+// KNOWLEDGE_PASSAGES_PER_SECTION chunks that open with the same line in their
+// place and moves the rest after every other chunk, so a section that many
+// pages repeat, such as a price FAQ on every industry page, can't fill the
+// list and keep other pages out of the candidates. The moved chunks stay in
+// the list, so they still fill the results when little else matched, as when
+// several uploaded files open with the same heading. The first 200
+// characters, compared bytewise, keep the key cheap for a chunk without a line
+// break, and only each side's best SECTION_SCAN chunks are grouped.
 const sectionKey = sql`lower(left(split_part(content, chr(10), 1), 200)) COLLATE "C"`;
-const sectionRepeatsKept = sql.raw(String(KNOWLEDGE_PASSAGES_PER_SECTION));
+const sectionRepeatLast = sql`repeat > ${sql.raw(String(KNOWLEDGE_PASSAGES_PER_SECTION))}`;
 const SECTION_SCAN = sql.raw("400");
 const candidateColumns = sql`"chunkId", "documentId", title, content, "sourceUrl", "sourceRevision", sequence`;
 
@@ -677,7 +680,7 @@ function passageFilters(scope: SearchScope) {
  * parsing every chunk's text on each query ran past the statement timeout at a
  * few thousand chunks. A chunk written before 0227 and not yet filled parses its
  * text here. Prefixing the title's words matches ranking the title and content
- * as one text. A section many pages repeat keeps its best-ranked chunks only.
+ * as one text. A section many pages repeat ranks its further chunks last.
  */
 export function keywordSearchStatement(scope: SearchScope, terms: string[]) {
   if (!terms.length) return null;
@@ -692,8 +695,8 @@ export function keywordSearchStatement(scope: SearchScope, terms: string[]) {
         AND (${chunkWords} @@ to_tsquery('simple', ${any}) OR to_tsvector('simple', d.title) @@ to_tsquery('simple', ${any}))
         ORDER BY rank_all DESC, rank_any DESC, "chunkId" LIMIT ${SECTION_SCAN}
       ) best
-    ) ranked WHERE repeat <= ${sectionRepeatsKept}
-    ORDER BY rank_all DESC, rank_any DESC, "chunkId"
+    ) ranked
+    ORDER BY ${sectionRepeatLast}, rank_all DESC, rank_any DESC, "chunkId"
     LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`;
 }
 
@@ -704,7 +707,7 @@ export function keywordSearchStatement(scope: SearchScope, terms: string[]) {
  * business's chunks once filters apply, and a business's chunks are few enough
  * to compare in tens of milliseconds. The distance is taken inside the CTE so
  * it holds a number per chunk rather than the vector. A section many pages
- * repeat keeps its nearest chunks only.
+ * repeat ranks its further chunks last.
  */
 export function semanticSearchStatement(scope: SearchScope, embedding: number[], fingerprint?: string) {
   return sql`WITH eligible AS MATERIALIZED (SELECT ${passageFields}, c.embedding <=> ${JSON.stringify(embedding)}::vector AS distance ${passageFrom}
@@ -714,8 +717,34 @@ export function semanticSearchStatement(scope: SearchScope, embedding: number[],
       SELECT *, row_number() OVER (PARTITION BY ${sectionKey} ORDER BY distance, "chunkId") AS repeat FROM (
         SELECT * FROM eligible ORDER BY distance, "chunkId" LIMIT ${SECTION_SCAN}
       ) nearest
-    ) ranked WHERE repeat <= ${sectionRepeatsKept}
-    ORDER BY distance, "chunkId" LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`;
+    ) ranked
+    ORDER BY ${sectionRepeatLast}, distance, "chunkId" LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`;
+}
+
+// A page whose path has a segment that can name a pricing page. It reads
+// more pages than websitePageKind classes as pricing, such as /blog/pricing,
+// so search rechecks each passage it returns.
+const pricingPathPattern = `/(${websitePricingSegments.join("|")})(\\.(html?|php|aspx?))?([/?#]|$)`;
+const PRICING_PASSAGES_PER_PAGE = 2;
+
+/**
+ * The pricing pages' side of a price question's search: each pricing page's
+ * passages nearest the query's embedding, or its first passages without one,
+ * at most PRICING_PASSAGES_PER_PAGE a page. Between passages as near, the
+ * shortest address comes first, usually the site's default language. A
+ * question in another language than the site, such as "combien coûte un
+ * appel" on an English site, can leave the pricing page out of both other
+ * sides.
+ */
+export function pricingPageSearchStatement(scope: SearchScope, embedding: number[] | null, fingerprint?: string) {
+  const position = embedding ? sql`c.embedding <=> ${JSON.stringify(embedding)}::vector` : sql`c.sequence`;
+  const embedded = embedding ? sql`AND c.embedding IS NOT NULL AND c.embedding_status = 'completed' ${fingerprint ? sql`AND c.embedding_fingerprint = ${fingerprint}` : sql``}` : sql``;
+  return sql`WITH eligible AS MATERIALIZED (SELECT ${passageFields}, ${position} AS position ${passageFrom}
+    WHERE ${passageFilters(scope)} AND d.source_url ~* ${pricingPathPattern} ${embedded})
+    SELECT ${candidateColumns} FROM (
+      SELECT *, row_number() OVER (PARTITION BY "documentId" ORDER BY position, "chunkId") AS place FROM eligible
+    ) ranked WHERE place <= ${sql.raw(String(PRICING_PASSAGES_PER_PAGE))}
+    ORDER BY place, position, length("sourceUrl"), "chunkId" LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`;
 }
 
 const SEARCH_FAILURE_REASONS = ["embedding_unavailable", "embedding_timeout", "invalid_embedding"] as const;
@@ -754,7 +783,8 @@ export async function searchKnowledgeEvidence(
   });
   const keywordStatement = keywordSearchStatement(scope, terms);
   const lexical = keywordStatement ? execute(keywordStatement) : Promise.resolve([]);
-  const semantic = (async () => {
+  const fingerprint = context.embeddings?.fingerprint;
+  const queryEmbedding = (async () => {
     if (!query || !context.embeddings) throw new Error("embedding_unavailable");
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
@@ -763,15 +793,21 @@ export async function searchKnowledgeEvidence(
         new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("embedding_timeout")), 1800); }),
       ]);
       if (!embedding?.length || embedding.some(value => !Number.isFinite(value))) throw new Error("invalid_embedding");
-      return await execute(semanticSearchStatement(scope, embedding, context.embeddings.fingerprint));
+      return embedding;
     } finally { if (timer) clearTimeout(timer); }
   })();
-  const [lexicalResult, semanticResult] = await Promise.allSettled([lexical, semantic]);
+  const semantic = queryEmbedding.then(embedding => execute(semanticSearchStatement(scope, embedding, fingerprint)));
+  // A price question also reads the pricing pages, ranked by the embedding when there is one.
+  const priceQuestion = isPriceQuestion(query);
+  const pricing = priceQuestion
+    ? queryEmbedding.catch(() => null).then(async embedding => (await execute(pricingPageSearchStatement(scope, embedding, fingerprint))).filter(isPricingPassage))
+    : Promise.resolve([]);
+  const [lexicalResult, semanticResult, pricingResult] = await Promise.allSettled([lexical, semantic, pricing]);
   const mode = semanticResult.status === "fulfilled" ? "hybrid" as const : "keyword" as const;
   const candidates = fuseKnowledgeRanks([
     lexicalResult.status === "fulfilled" ? lexicalResult.value : [],
     semanticResult.status === "fulfilled" ? semanticResult.value : [],
-  ], Math.min(6, Math.max(1, input.limit ?? 6)));
+  ], Math.min(6, Math.max(1, input.limit ?? 6)), priceQuestion ? { pricingPages: pricingResult.status === "fulfilled" ? pricingResult.value : [] } : {});
   // Recheck revisions after parallel retrieval so an in-flight edit cannot label old chunks as current.
   let validationFailed = false;
   const current = candidates.length ? await execute(sql`${select} WHERE ${filters} AND (${sql.join(candidates.map(p => sql`(c.document_id = ${p.documentId} AND d.revision = ${p.sourceRevision} AND c.sequence BETWEEN ${p.sequence - 1} AND ${p.sequence + 1})`), sql` OR `)})`).catch(() => { validationFailed = true; return []; }) : [];
@@ -792,8 +828,9 @@ export async function searchKnowledgeEvidence(
   searchResultCount.record(matches.length, { operation: "knowledge.search", mode, outcome });
   const keywordFailure = lexicalResult.status === "rejected" ? searchFailureReason(lexicalResult.reason) : undefined;
   const semanticFailure = semanticResult.status === "rejected" ? searchFailureReason(semanticResult.reason) : undefined;
+  const pricingFailure = pricingResult.status === "rejected" ? searchFailureReason(pricingResult.reason) : undefined;
   // A deployment without an embedding provider searches by keyword alone, so that isn't worth a warning on every search.
-  for (const [side, reason] of [["keyword", keywordFailure], ["semantic", semanticFailure]] as const) {
+  for (const [side, reason] of [["keyword", keywordFailure], ["semantic", semanticFailure], ["pricing", pricingFailure]] as const) {
     if (reason && reason !== "embedding_unavailable") console.warn("knowledge.search_side_failed", { businessId: input.businessId, side, reason, mode, outcome });
   }
   await recordProductEventBestEffort(context, {

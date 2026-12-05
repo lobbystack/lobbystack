@@ -196,6 +196,63 @@ function sectionOf(content: string): string {
   return (end === -1 ? content : content.slice(0, end)).slice(0, 200).toLowerCase();
 }
 
+// Words that ask what something costs, lowercased and without accents, in the
+// interface languages and the callers' languages (see RuntimeLocale). Words
+// that more often mean something else are left out, such as French "pris"
+// (taken), Italian "costa" (coast) and "plan".
+const PRICE_WORDS: ReadonlySet<string> = new Set([
+  // English
+  "cost", "costs", "costing", "price", "prices", "pricing", "priced", "pricey", "fee", "fees", "rate", "rates", "charge", "charges",
+  "expensive", "cheap", "cheaper", "cheapest", "afford", "affordable", "quote", "quotes",
+  // French
+  "cout", "couts", "coute", "coutent", "couter", "prix", "tarif", "tarifs", "tarification", "frais", "cher", "chere", "abonnement", "forfait", "forfaits",
+  // Spanish
+  "precio", "precios", "cuesta", "cuestan", "costo", "costos", "coste", "costar", "tarifa", "tarifas", "cobran", "cobra", "cuota", "cuotas", "mensualidad", "caro", "barato",
+  // Serbian, Latin script, and Polish
+  "cena", "cene", "cenu", "cenom", "cenovnik", "cijena", "cijene", "kosta", "kostaju", "kostati", "tarife", "naknada", "naknade", "pretplata", "skupo", "jeftino", "mesecno",
+  "ceny", "cennik", "koszt", "koszty", "kosztuje", "kosztuja", "opłata", "opłaty",
+  // German, Dutch and Swedish
+  "preis", "preise", "kosten", "kostet", "gebuhr", "gebuhren", "teuer", "prijs", "prijzen", "kost", "tarief", "tarieven", "priser", "priset", "kostar", "kostnad", "avgift", "avgifter",
+  // Portuguese and Italian
+  "preco", "precos", "custa", "custam", "custo", "custos", "taxa", "taxas", "mensalidade", "prezzo", "prezzi", "costano", "tariffa", "tariffe",
+  // Turkish, Tagalog
+  "fiyat", "fiyati", "fiyatlar", "fiyatlari", "ucret", "ucreti", "ucretler", "presyo", "magkano", "bayad", "halaga",
+  // Russian and Ukrainian
+  "цена", "цены", "цену", "стоимость", "стоит", "стоят", "тариф", "тарифы", "тарифи", "дорого", "ціна", "ціни", "ціну", "вартість", "коштує", "коштують",
+]);
+const PRICE_PHRASES: ReadonlySet<string> = new Set(["per month", "a month", "per year", "per minute", "per call", "par mois", "al mes", "por mes", "kac para", "chi phi"]);
+// "How much" words, which ask a price unless a word for time follows: "combien de temps" asks how long.
+const AMOUNT_WORDS: ReadonlySet<string> = new Set(["combien", "cuanto", "cuanta", "koliko", "quanto", "quanta", "wieviel", "hoeveel", "ile", "сколько", "скільки"]);
+const AMOUNT_PHRASES: ReadonlySet<string> = new Set(["how much", "wie viel", "hur mycket", "ne kadar", "bao nhieu"]);
+const TIME_WORDS: ReadonlySet<string> = new Set(["time", "long", "temps", "tiempo", "tempo", "vremena", "dugo", "zeit", "tijd", "tid", "czasu", "zaman", "surer", "времени", "часу"]);
+const CURRENCY_SIGNS: ReadonlySet<string> = new Set(["$", "€", "£", "¥", "₺", "₽", "₴", "₫", "₱", "zł"]);
+const PRICE_QUESTION_MAX_LENGTH = 2000;
+
+/**
+ * Whether a caller's question asks what something costs, read from its words
+ * in one pass: a price word, a "how much" word not about time, or a currency
+ * sign. Accents and case don't count, so "coûte" and "COUTE" both ask a price.
+ */
+export function isPriceQuestion(query: string): boolean {
+  const text = query.slice(0, PRICE_QUESTION_MAX_LENGTH);
+  for (const sign of CURRENCY_SIGNS) if (text.includes(sign)) return true;
+  const words = text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  for (let index = 0; index < words.length; index += 1) {
+    const word = words[index]!;
+    const pair = `${word} ${words[index + 1] ?? ""}`;
+    if (PRICE_WORDS.has(word) || PRICE_PHRASES.has(pair)) return true;
+    const amountLength = AMOUNT_WORDS.has(word) ? 1 : AMOUNT_PHRASES.has(pair) ? 2 : 0;
+    // One word may sit between them, as in "combien de temps".
+    if (amountLength && !TIME_WORDS.has(words[index + amountLength] ?? "") && !TIME_WORDS.has(words[index + amountLength + 1] ?? "")) return true;
+  }
+  return false;
+}
+
+/** Whether a passage comes from a pricing page. */
+export function isPricingPassage(passage: Pick<KnowledgePassage, "sourceUrl">): boolean {
+  return passage.sourceUrl !== null && websitePageKind(passage.sourceUrl) === "pricing";
+}
+
 /**
  * Fuses ranked lists by reciprocal rank, weighs each passage by its page's
  * kind, and keeps one language copy of each page: passages from `/fr/pricing`
@@ -203,21 +260,37 @@ function sectionOf(content: string): string {
  * PASSAGES_PER_PAGE places, and each repeated section
  * KNOWLEDGE_PASSAGES_PER_SECTION; their further passages fill the places
  * other passages leave. Returns the top `limit`.
+ *
+ * For a price question, pass the pricing pages' passages as `pricingPages`.
+ * Each scores one more first place, so they rise above other pages while the
+ * lists still decide their order and which language copy stays; their order
+ * in `pricingPages` breaks ties. The best pricing passage then takes first
+ * place, even when it ranked below a page that both lists placed first.
  */
-export function fuseKnowledgeRanks(lists: KnowledgePassage[][], limit = 6): KnowledgePassage[] {
+export function fuseKnowledgeRanks(lists: KnowledgePassage[][], limit = 6, options: { pricingPages?: KnowledgePassage[] } = {}): KnowledgePassage[] {
   const ranked = new Map<string, { passage: KnowledgePassage; score: number }>();
+  const add = (passage: KnowledgePassage, score: number) => {
+    const existing = ranked.get(passage.chunkId);
+    ranked.set(passage.chunkId, { passage: existing?.passage ?? passage, score: (existing?.score ?? 0) + score });
+  };
   for (const list of lists) {
     const seen = new Set<string>();
     list.forEach((passage, index) => {
       if (seen.has(passage.chunkId)) return;
       seen.add(passage.chunkId);
-      const existing = ranked.get(passage.chunkId);
-      ranked.set(passage.chunkId, { passage, score: (existing?.score ?? 0) + 1 / (60 + index + 1) });
+      add(passage, 1 / (60 + index + 1));
     });
   }
+  const pricingOrder = new Map<string, number>();
+  for (const passage of options.pricingPages ?? []) {
+    if (pricingOrder.has(passage.chunkId)) continue;
+    pricingOrder.set(passage.chunkId, pricingOrder.size);
+    add(passage, 1 / 61);
+  }
+  const tieOrder = (passage: KnowledgePassage) => pricingOrder.get(passage.chunkId) ?? Infinity;
   const ordered = [...ranked.values()]
     .map(row => ({ ...row, score: row.score * knowledgePassageWeight(row.passage) }))
-    .sort((a, b) => b.score - a.score || a.passage.chunkId.localeCompare(b.passage.chunkId))
+    .sort((a, b) => b.score - a.score || tieOrder(a.passage) - tieOrder(b.passage) || a.passage.chunkId.localeCompare(b.passage.chunkId))
     .map(row => row.passage);
   const copyOf = new Map<string, string>();
   const oneCopy = ordered.filter(passage => {
@@ -240,7 +313,12 @@ export function fuseKnowledgeRanks(lists: KnowledgePassage[][], limit = 6): Know
     perSection.set(section, sectionCount + 1);
     (pageCount < PASSAGES_PER_PAGE && sectionCount < KNOWLEDGE_PASSAGES_PER_SECTION ? first : further).push(passage);
   }
-  return [...first, ...further].slice(0, limit);
+  const results = [...first, ...further];
+  if (options.pricingPages) {
+    const pricing = results.findIndex(isPricingPassage);
+    if (pricing > 0) results.unshift(...results.splice(pricing, 1));
+  }
+  return results.slice(0, limit);
 }
 
 // Stop words cover English, French, Spanish and Serbian (Latin script) function words, plus elided French articles like the "l" in "l'heure".
