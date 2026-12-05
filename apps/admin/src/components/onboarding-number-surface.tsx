@@ -147,8 +147,10 @@ export function OnboardingNumberSurface() {
   const registrationCountry = business && countryLocked && suggested && outlook.data?.registrationCountries?.includes(suggested) ? suggested : null;
   const registration = currentRegistration(registrations.data?.registrations, registrationCountry);
   const showsCountryFallback = Boolean(outlook.data) && !registrationCountry && (countries.length === 0 || openFallback !== null);
-  // While the step asks for the mobile, the page's title says so.
-  useOnboardingTitle(business && outlook.data?.trialPhoneRequired && !refusalCode && !showsCountryFallback ? "verifyPhone.title" : null);
+  // The plans a refusal shows below, unless the documents or the way on without a number come first.
+  const showsPlans = Boolean(refusalCode && !NO_PLAN_REFUSALS.has(refusalCode) && !(business && registrationCountry && registration) && !(business && showsCountryFallback));
+  // While the step asks for the mobile, or offers the plans, the page's title says so.
+  useOnboardingTitle(business && outlook.data?.trialPhoneRequired && !refusalCode && !showsCountryFallback ? "verifyPhone.title" : showsPlans ? "plan.title" : null);
   if (!phones.data || (!claiming && phones.data.activeClaim) || outlook.isLoading || primary) return <div className="mx-auto w-full max-w-lg"><PhoneNumberChooserSkeleton labels={{ country: t("number.countryLabel"), areaCode: t("number.areaCodeLabel"), search: t("number.search"), phoneNumber: t("number.tableHeaders.phoneNumber") }} /></div>;
   // Ahead of the way on without a number, which a time zone there would open.
   if (refusalCode && NO_PLAN_REFUSALS.has(refusalCode)) {
