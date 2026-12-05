@@ -7,6 +7,9 @@ SET LOCAL lock_timeout = '5s';
 
 ALTER TABLE public.number_waitlist ADD COLUMN IF NOT EXISTS notified_at timestamptz;
 
+-- The owners already waiting on Australia and New Zealand were notified by hand before this job existed.
+UPDATE public.number_waitlist SET notified_at = now() WHERE notified_at IS NULL AND country_code IN ('AU', 'NZ');
+
 -- The waitlist entries of the business bound to the calling worker
 -- transaction that still wait for their email, with the person who joined.
 -- Row-level security hides users from the worker, so this reads them for it,

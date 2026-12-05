@@ -43,6 +43,12 @@ describe("raw migration manifest", () => {
     expect(backfill).toContain("AND conv.summary = e.summary_text");
   });
 
+  it("marks only the Australian and New Zealand waitlist entries as emailed, since those owners heard by hand", () => {
+    const backfill = readFileSync(`${migrationsDirectory}/0245_number_waitlist_notified.sql`, "utf8");
+    expect(backfill).toContain("UPDATE public.number_waitlist SET notified_at = now() WHERE notified_at IS NULL AND country_code IN ('AU', 'NZ');");
+    expect(backfill.match(/UPDATE public\.number_waitlist/g)).toHaveLength(1);
+  });
+
   it("adds the message sender's foreign key without reading every message under a lock, then indexes and validates it", () => {
     const column = readFileSync(`${migrationsDirectory}/0110_widget_live_chat.sql`, "utf8");
     expect(column).toContain("ADD COLUMN IF NOT EXISTS sent_by_user_id uuid;");
