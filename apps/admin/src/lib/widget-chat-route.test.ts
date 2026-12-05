@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { BusinessContextSnapshot } from "@lobbystack/shared";
+import { demoSnapshot, type BusinessContextSnapshot } from "@lobbystack/shared";
 
 const mocks = vi.hoisted(() => ({
   readJson: vi.fn(),
@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   getBusinessSnapshotForAgent: vi.fn(),
   loadWidgetChatHistory: vi.fn(),
   recordAiGenerationEvent: vi.fn(),
+  recordAgentReplyFinished: vi.fn(),
   loadWidgetChatLimits: vi.fn(),
   findCurrentWidgetConversationId: vi.fn(),
   canStartWidgetChat: vi.fn(),
@@ -33,6 +34,7 @@ vi.mock("@lobbystack/domain", () => ({
   getCachedBusinessSnapshot: mocks.getCachedBusinessSnapshot,
   getBusinessSnapshotForAgent: mocks.getBusinessSnapshotForAgent,
   loadWidgetChatHistory: mocks.loadWidgetChatHistory,
+  recordAgentReplyFinished: mocks.recordAgentReplyFinished,
   recordAiGenerationEvent: mocks.recordAiGenerationEvent,
   registerWidgetVisitor: mocks.registerWidgetVisitor,
   loadWidgetChatLimits: mocks.loadWidgetChatLimits,
@@ -45,7 +47,8 @@ vi.mock("@lobbystack/domain", () => ({
   queueOperatorAlert: mocks.queueOperatorAlert,
 }));
 
-vi.mock("@lobbystack/agent-core/model", () => ({
+vi.mock("@lobbystack/agent-core/model", async (original) => ({
+  ...await original<typeof import("@lobbystack/agent-core/model")>(),
   createAgentModel: mocks.createAgentModel,
   describeAgentUsage: (raw: { inputTokens?: number; outputTokens?: number } | undefined, latencyMs: number) => ({ provider: "test", model: "test", latencyMs, ...raw }),
 }));
@@ -55,7 +58,7 @@ vi.mock("@lobbystack/agent-core/agent", () => ({
 }));
 
 function agentStreaming(textStream: AsyncIterable<string>, finishReason = "stop") {
-  return { stream: vi.fn().mockResolvedValue({ textStream, totalUsage: Promise.resolve({ inputTokens: 1, outputTokens: 1, totalTokens: 2 }), finishReason: Promise.resolve(finishReason) }) };
+  return { stream: vi.fn().mockResolvedValue({ textStream, totalUsage: Promise.resolve({ inputTokens: 1, outputTokens: 1, totalTokens: 2 }), finishReason: Promise.resolve(finishReason), steps: Promise.resolve([{}]) }) };
 }
 
 /** An agent whose reply streams word by word, each once its gate opens. */
@@ -73,6 +76,7 @@ function agentReplyingIn(words: string[], gates: Array<Promise<void>> = []) {
       })(),
       totalUsage: Promise.resolve({ inputTokens: 1, outputTokens: 1, totalTokens: 2 }),
       finishReason: Promise.resolve("stop"),
+      steps: Promise.resolve([{}]),
     })),
   };
 }
@@ -316,6 +320,9 @@ describe("POST /api/widget/chat", () => {
     // The widget on the next page hears about the reply, in case it loaded the chat first.
     await vi.waitFor(() => expect(mocks.announceLateWidgetReply).toHaveBeenCalledWith(expect.anything(), { businessId, conversationId, messageId: "reply-1" }));
     await vi.waitFor(() => expect(mocks.recordAiGenerationEvent).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ conversationId, messageId: "reply-1", inputTokens: 1, outputTokens: 1, isError: true, error: "request_aborted" })));
+    // Told apart from a reply the output cap cut: the visitor left, and saw what was saved.
+    expect(mocks.recordAgentReplyFinished).toHaveBeenCalledOnce();
+    expect(mocks.recordAgentReplyFinished).toHaveBeenCalledWith(expect.anything(), { businessId, conversationId, channel: "web_chat", finishReason: "aborted", visitorLeft: true, steps: 1, outputTokens: 1, reasoningTokens: undefined, durationMs: expect.any(Number) });
   });
 
   it("saves nothing when the visitor leaves before the reply's first words", async () => {
@@ -334,6 +341,7 @@ describe("POST /api/widget/chat", () => {
     expect(agent.stream.mock.calls[0]![0].abortSignal?.aborted).toBe(true);
     expect(savedReplies()).toEqual([]);
     expect(mocks.announceLateWidgetReply).not.toHaveBeenCalled();
+    expect(mocks.recordAgentReplyFinished).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ conversationId, finishReason: "aborted", visitorLeft: true }));
   });
 
   it("doesn't announce a reply the visitor stayed for", async () => {
@@ -405,6 +413,17 @@ describe("POST /api/widget/chat", () => {
     })));
   });
 
+  it("records how the reply finished, with counts and no text", async () => {
+    mocks.getCachedBusinessSnapshot.mockResolvedValue({ businessId } as BusinessContextSnapshot);
+    mocks.loadWidgetChatHistory.mockResolvedValue([]);
+    mocks.createConversationAgent.mockReturnValue(agentStreaming((async function* () { yield "We're open Sunday."; })(), "stop"));
+
+    await readSse(await POST(widgetRequest()));
+
+    expect(mocks.recordAgentReplyFinished).toHaveBeenCalledOnce();
+    expect(mocks.recordAgentReplyFinished).toHaveBeenCalledWith(expect.anything(), { businessId, conversationId, channel: "web_chat", finishReason: "stop", visitorLeft: false, steps: 1, outputTokens: 1, reasoningTokens: undefined, durationMs: expect.any(Number) });
+  });
+
   // Reasoning counts toward the output cap, so a step can use it up before writing any text.
   it("answers in the chat's language when the reply hits the output cap before any text", async () => {
     mocks.getCachedBusinessSnapshot.mockResolvedValue({ businessId } as BusinessContextSnapshot);
@@ -418,6 +437,33 @@ describe("POST /api/widget/chat", () => {
     expect(body).toContain(JSON.stringify(fallback).slice(1, -1));
     expect(body).not.toContain("The chat could not be processed.");
     expect(savedReplies()).toEqual([expect.objectContaining({ body: fallback, channel: "web_chat" })]);
+  });
+
+  // The real agent and the model output it hides: only the model is a fake.
+  it("shows and saves a reply the output cap cut only up to its last complete sentence", async () => {
+    const { createConversationAgent } = await vi.importActual<typeof import("@lobbystack/agent-core/agent")>("@lobbystack/agent-core/agent");
+    const { convertArrayToReadableStream, MockLanguageModelV4 } = await import("ai/test");
+    mocks.createConversationAgent.mockImplementation(createConversationAgent);
+    mocks.createAgentModel.mockReturnValue(new MockLanguageModelV4({
+      doStream: async () => ({
+        stream: convertArrayToReadableStream([
+          { type: "stream-start", warnings: [] },
+          { type: "text-start", id: "text_1" },
+          ...["Siamo aperti ", "fino alle 18. Il taglio ", "costa $25", ".25. Se ", "vuole,"].map((delta) => ({ type: "text-delta" as const, id: "text_1", delta })),
+          { type: "finish", finishReason: { unified: "length", raw: "max_output_tokens" }, usage: { inputTokens: { total: 10, noCache: 10, cacheRead: undefined, cacheWrite: undefined }, outputTokens: { total: 4_000, text: 40, reasoning: 3_960 } } },
+        ]),
+      }),
+    }));
+    mocks.getCachedBusinessSnapshot.mockResolvedValue({ ...demoSnapshot, businessId });
+    mocks.loadWidgetChatHistory.mockResolvedValue([{ id: "m1", direction: "inbound", body: "Quali sono gli orari?", createdAt: new Date() }]);
+
+    const body = await readSse(await POST(widgetRequest({ locale: "it" })));
+
+    expect(body).toContain("Siamo aperti ");
+    expect(body).toContain("costa $25.25.");
+    expect(body).not.toContain("Se vuole");
+    expect(body).not.toContain("The chat could not be processed.");
+    expect(savedReplies()).toEqual([expect.objectContaining({ body: "Siamo aperti fino alle 18. Il taglio costa $25.25.", aiGenerated: true })]);
   });
 
   it("keeps the error for an empty reply that didn't hit the cap", async () => {
@@ -450,7 +496,7 @@ describe("POST /api/widget/chat", () => {
     mocks.createConversationAgent.mockImplementation((input: { context: { liveChat?: { onTeamRequested?: () => void } } }) => ({
       stream: vi.fn(async () => {
         input.context.liveChat?.onTeamRequested?.();
-        return { textStream: (async function* () { yield "I've let the team know."; })(), totalUsage: Promise.resolve({ inputTokens: 1, outputTokens: 1, totalTokens: 2 }), finishReason: Promise.resolve("stop") };
+        return { textStream: (async function* () { yield "I've let the team know."; })(), totalUsage: Promise.resolve({ inputTokens: 1, outputTokens: 1, totalTokens: 2 }), finishReason: Promise.resolve("stop"), steps: Promise.resolve([{}]) };
       }),
     }));
 
@@ -485,5 +531,6 @@ describe("POST /api/widget/chat", () => {
       provider: "unknown",
       model: "unknown",
     })));
+    expect(mocks.recordAgentReplyFinished).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ conversationId, channel: "web_chat", finishReason: "error", visitorLeft: false }));
   });
 });

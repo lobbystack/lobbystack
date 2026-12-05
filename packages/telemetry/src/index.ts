@@ -100,6 +100,7 @@ export const SMS_EVENT_NAMES = [
   "conversation.team_requested",
   "conversation.team_joined",
   "conversation.team_request_expired",
+  "conversation.agent_reply_finished",
 ] as const;
 
 export const APPOINTMENT_EVENT_NAMES = [
@@ -561,6 +562,15 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
     "deploymentMode",
     "conversationId",
     "channel",
+  ],
+  // One written reply from the agent. finishReason: the model's last step's (length: the output cap cut it), error, or aborted. visitorLeft: the visitor left before it finished. Never the text.
+  "conversation.agent_reply_finished": [
+    "businessId",
+    "deploymentMode",
+    "conversationId",
+    "channel",
+    "finishReason",
+    "visitorLeft",
   ],
   "appointment.booked": [
     "businessId",
