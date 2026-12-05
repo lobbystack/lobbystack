@@ -77,7 +77,7 @@ describe("a business with a woman's voice and a man's voice", () => {
 
   it.each([["000000000003", "woman"], ["000000000004", "man"]])("gives agent %s the grammar of a %s on calls and in chats", (suffix, gender) => {
     const agent = snapshotForAgent(twoAgents, `00000000-0000-4000-8000-${suffix}`)!;
-    const rule = `Speak of yourself as a ${gender}, to match your voice on calls.`;
+    const rule = `Speak of yourself as a ${gender}, to match your voice on calls:`;
     expect(buildLiveInstructions(agent, "voice")).toContain(rule);
     expect(buildAgentInstructions(agent, { channel: "web_chat" })).toContain(rule);
   });
