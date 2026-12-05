@@ -218,6 +218,7 @@
     "title": "Meet your agent",
     "name": "Agent name",
     "greeting": "Greeting",
+    "greetingNotice": "Calls are recorded and answered by AI. Under applicable law, telling callers is your responsibility.",
     "language": "Caller language",
     "finish": "Go to dashboard",
     "finishing": "Opening...",
