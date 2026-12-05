@@ -21,12 +21,12 @@ function checkoutUrl(businessId: string, requestId: string): string {
  * agent's phone page when `agentId` names one, and to the billing page
  * otherwise.
  */
-export function useStartExtraNumbersCheckout(businessId: string, agentId?: string | undefined): { start(): void; pending: boolean } {
+export function useStartExtraNumbersCheckout(businessId: string, agentId?: string | undefined, options: { forRegistration?: boolean } = {}): { start(): void; pending: boolean } {
   const { t } = useTranslation("settings");
   const [requestId, setRequestId] = useState<string | null>(null);
   const redirected = useRef<string | null>(null);
   const start = useMutation({
-    mutationFn: () => requestJson<{ requestId: string }>("/api/billing/extra-numbers/checkout", { method: "POST", body: JSON.stringify({ businessId, ...(agentId ? { agentId } : {}) }) }),
+    mutationFn: () => requestJson<{ requestId: string }>("/api/billing/extra-numbers/checkout", { method: "POST", body: JSON.stringify({ businessId, ...(agentId ? { agentId } : {}), ...(options.forRegistration ? { forRegistration: true } : {}) }) }),
     onSuccess: (result) => setRequestId(result.requestId),
     onError: () => toast.error(t("billing.addOns.checkoutFailed")),
   });

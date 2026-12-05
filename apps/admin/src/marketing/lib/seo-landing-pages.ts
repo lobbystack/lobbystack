@@ -664,9 +664,9 @@ export const solutionPages: SeoLandingPage[] = [
     group: "solution",
     slug: "ai-receptionist-for-appliance-repair",
     path: "/solutions/ai-receptionist-for-appliance-repair/",
-    title: "AI Receptionist for Appliance Repair Companies | LobbyStack",
+    title: "AI Receptionist for Appliance Repair, 24/7 | LobbyStack",
     description:
-      "An AI receptionist for appliance repair. LobbyStack takes the brand, model, and symptoms, quotes your diagnostic fee, and books the visit during the call.",
+      "An AI front desk for appliance repair: answers 24/7, takes the brand, model and symptoms, quotes your diagnostic fee and books the visit. From $30/month.",
     eyebrow: "Appliance repair",
     h1: "AI receptionist for appliance repair that books the visit with the model number",
     intro:

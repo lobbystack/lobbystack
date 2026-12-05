@@ -88,7 +88,7 @@ Da. Kod svog telefonskog operatera uključite preusmeravanje na broj asistenta. 
 
 ### Mogu li da ga isprobam besplatno?
 
-Da. Besplatni paket LobbyStacka uključuje 30 minuta razgovora i besplatan američki ili kanadski broj na 14 dana, bez kartice. Tokom probe pozivi se prebacuju samo na mobilni broj koji ste potvrdili.
+Da. Besplatni paket LobbyStacka uključuje 30 minuta razgovora mesečno i besplatan američki ili kanadski broj na 14 dana, bez kartice. Tokom probe pozivi se prebacuju samo na mobilni broj koji ste potvrdili.
 
 ## Podesite svoj još večeras
 

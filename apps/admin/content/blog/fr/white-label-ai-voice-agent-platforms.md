@@ -36,7 +36,7 @@ Nous avons aussi voulu inclure CallFluent. Son site ne s'est pas chargé chez no
 
 [LobbyStack White Label](/fr/white-label/) vend un seul produit : une réceptionniste IA qui répond aux appels et aux clavardages du site, prend les rendez-vous dans Google Agenda, Cal.com ou Calendly, envoie des confirmations par texto et transfère les appels urgents. Vous ne construisez pas d'agents de zéro. Vous configurez la réceptionniste de chaque client, ou vous partez d'un modèle.
 
-**Prix partenaire.** Le palier Gratuit coûte 0 $ et comprend 30 minutes vocales, 50 clavardages et un numéro d'essai de 14 jours. Starter coûte 49 $ par mois pour 250 minutes et 1 000 clavardages, Growth 199 $ pour 1 300 minutes et 5 000 clavardages, et Scale 499 $ pour 4 000 minutes et 10 000 clavardages. Chaque client puise dans cette réserve unique, sans frais par entreprise. Au-delà, la minute coûte 0,20 $, 0,15 $ ou 0,12 $ selon le palier.
+**Prix partenaire.** Le palier Gratuit coûte 0 $ et comprend 30 minutes vocales et 50 clavardages par mois, plus un numéro d'essai de 14 jours. Starter coûte 49 $ par mois pour 250 minutes et 1 000 clavardages, Growth 199 $ pour 1 300 minutes et 5 000 clavardages, et Scale 499 $ pour 4 000 minutes et 10 000 clavardages. Chaque client puise dans cette réserve unique, sans frais par entreprise. Au-delà, la minute coûte 0,20 $, 0,15 $ ou 0,12 $ selon le palier.
 
 **Marque et domaine.** Vos clients se connectent sur un sous-domaine de `receptionistportal.com` sur tous les paliers, ou sur un sous-domaine de votre propre site sur les paliers payants. Ils voient votre nom, votre logo, votre favicon et votre couleur, et les courriels partent à votre nom. Le premier texto envoyé à chaque client et les réponses HELP nomment encore LobbyStack, comme l'exigent les opérateurs.
 
@@ -118,7 +118,7 @@ C'est un agent IA, pour les appels ou le clavardage, qu'un revendeur vend sous s
 
 ### Quelle est la plateforme d'agent vocal IA en marque blanche la moins chère ?
 
-LobbyStack et VoiceAIWrapper commencent tous les deux à 0 $, en octobre 2026. Le palier Gratuit de LobbyStack inclut 30 minutes et un numéro d'essai de 14 jours. L'offre Pay as You Go de VoiceAIWrapper couvre un client avec des crédits de test uniques.
+LobbyStack et VoiceAIWrapper commencent tous les deux à 0 $, en octobre 2026. Le palier Gratuit de LobbyStack inclut 30 minutes par mois et un numéro d'essai de 14 jours. L'offre Pay as You Go de VoiceAIWrapper couvre un client avec des crédits de test uniques.
 
 ### Peut-on auto-héberger une réceptionniste IA en marque blanche ?
 

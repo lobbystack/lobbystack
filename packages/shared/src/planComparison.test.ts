@@ -29,6 +29,14 @@ describe("plan comparison", () => {
     expect(callsAtOnce("sr")).toEqual({ feature: "Istovremeni pozivi", free: "5", starter: "10", pro: "Neograničeno", enterprise: "Neograničeno" });
   });
 
+  it("gives each plan's website chats, which stop at the allowance", () => {
+    const chats = (locale: string) => planComparison(locale)[0]!.rows[1]!;
+    expect(chats("en")).toEqual({ feature: "Website chats", free: { included: "50 included" }, starter: { included: "500 included" }, pro: { included: "2,000 included" }, enterprise: "Unlimited" });
+    expect(chats("fr")).toEqual({ feature: "Clavardages Web", free: { included: "50 inclus" }, starter: { included: "500 inclus" }, pro: { included: "2 000 inclus" }, enterprise: "Illimités" });
+    expect(chats("es")).toEqual({ feature: "Chats web", free: { included: "50 incluidos" }, starter: { included: "500 incluidos" }, pro: { included: "2000 incluidos" }, enterprise: "Ilimitados" });
+    expect(chats("sr")).toEqual({ feature: "Četovi na sajtu", free: { included: "50 uključeno" }, starter: { included: "500 uključeno" }, pro: { included: "2.000 uključeno" }, enterprise: "Neograničeno" });
+  });
+
   it("agrees French counts with their nouns", () => {
     const rows = rowsOf("fr");
     expect(rows.find((row) => row.feature === "Notifications SMS")!.pro).toEqual({ included: "200 incluses", then: "puis 0,02 $/segment" });

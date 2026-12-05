@@ -244,11 +244,19 @@
         "title": "Vous avez utilisé toutes vos minutes",
         "line": "{{used}} minutes sur {{included}} ce mois-ci."
       },
+      "conversations_used": {
+        "title": "Conversations du mois",
+        "line": "Vous avez utilisé les {{included}} conversations de ce mois-ci."
+      },
       "number_purchase_failed": {
         "title": "Nous n'avons pas pu acheter le {{number}}",
         "titleNoNumber": "Nous n'avons pas pu acheter votre numéro",
         "line": "Choisissez un numéro pour réessayer.",
         "lineUnavailable": "Quelqu'un d'autre l'a pris. Choisissez un autre numéro."
+      },
+      "number_registration_rejected": {
+        "title": "Vos documents n'ont pas été acceptés",
+        "line": "Vérifiez-les et envoyez-les de nouveau."
       },
       "number_release_soon": {
         "title": "Nous libérons le {{number}} le {{date}}",
@@ -309,6 +317,10 @@
       "forwarding_detected": {
         "title": "Le renvoi d'appels fonctionne",
         "line": "Les appels au {{from}} arrivent maintenant à votre agent."
+      },
+      "number_registration_approved": {
+        "title": "Vos documents ont été acceptés",
+        "line": "Nous préparons votre numéro."
       },
       "calls_at_limit": {
         "title": "Un appelant n'a pas pu joindre votre agent",

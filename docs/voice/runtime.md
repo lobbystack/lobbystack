@@ -390,6 +390,18 @@ To set up a country:
 
 Until you set a country's bundle, number claims there fail with an error that includes the missing variable's name.
 
+### Let businesses register for their own numbers
+
+In France, Germany, Mexico, Spain and Italy, the regulator wants the business that answers the number on the paperwork, so LobbyStack can't buy those numbers under a bundle of its own. The business sends what the carrier asks for from the dashboard instead, and the worker buys its number once the carrier approves. [International numbers](../specs/international-numbers.md) has the research and the flow.
+
+1. Set `NUMBER_REGISTRATION_COUNTRIES` on the admin and the worker, such as `FR,DE,MX`. Open one country at a time.
+2. Route Spain and Italy to Telnyx with `TELEPHONY_NUMBERS`, such as `ES:telnyx,IT:telnyx,*:twilio`, because Twilio sells no numbers there that take calls.
+3. For Twilio, set `TWILIO_REGULATORY_EMAIL` on the admin to a mailbox someone reads. Twilio requires an email on every bundle and writes to it about the review.
+
+The admin reads the carrier's requirements, cached for a day, and builds the form from them. On submission it creates the carrier's address, end user, documents and bundle, or Telnyx's address, documents and requirement group, and submits it in the same request. Files pass through memory to the carrier, and `number_registrations` keeps only the carrier's IDs and the outcome. Twilio reports status changes to `/api/webhooks/twilio/regulatory`, and the worker's `numberRegistration.sweep` reads every registration in review each half hour, because Telnyx sends no webhook for requirement groups. Once the carrier approves, `numberRegistration.purchase` picks a number in the area the business chose and buys it under the business's bundle and address, or its requirement group.
+
+A paying business needs the extra numbers add-on before it sends its documents, and its number bills at the carrier's price through it, even as its first number. A business that doesn't pay can send its documents for the free trial when the number costs $7 a month or less, once it passes every free trial's checks: the phone step accepts a mobile from these countries, and the submission needs one verified in the number's country. `app.reserve_registered_number_claim` checks again when it reserves the number as the trial, which transfers calls only to that mobile, as every trial does. If the business used its trial before the carrier approves, the registration stays approved and buys the number once the business pays.
+
 ## Choose carriers
 
 One deployment can buy numbers from Twilio and Telnyx at once and send each capability to either. Every setting defaults to Twilio, so a deployment that sets none works as it did before carriers were configurable.

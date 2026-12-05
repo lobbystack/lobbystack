@@ -18,16 +18,16 @@ const WEEKEND = agent("a2", "Weekend");
 const NUMBER = { id: "n1", e164: "+15145550100", agentId: null, voiceEnabled: true, smsEnabled: true, status: "active", reclaimScheduledAt: null, reclaimReason: null };
 const RELEASED = { ...NUMBER, id: "n2", e164: "+15145550199", status: "released" };
 
-type Data = { numbers?: unknown[]; keys?: unknown[]; issuanceEnabled?: boolean; instagram?: unknown; extraNumbers?: unknown };
+type Data = { numbers?: unknown[]; keys?: unknown[]; instagram?: unknown; extraNumbers?: unknown };
 let fetchMock: ReturnType<typeof vi.fn>;
 let assign: ReturnType<typeof vi.fn>;
 
-function setup(agentId: string, data: Data = {}, { widgetsEnabled = true, pending = false } = {}) {
+function setup(agentId: string, data: Data = {}, { pending = false } = {}) {
   fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
     if (pending) return await new Promise<Response>(() => undefined);
     if (url.startsWith("/api/businesses")) return Response.json({ businesses: [{ businessId: "business", active: true, role: fixture.role }] });
     if (url.startsWith("/api/phone-numbers")) return Response.json({ phoneNumbers: data.numbers ?? [], extraNumbers: data.extraNumbers });
-    if (url.startsWith("/api/widget-keys") && !init?.method) return Response.json({ keys: data.keys ?? [], issuanceEnabled: data.issuanceEnabled ?? true });
+    if (url.startsWith("/api/widget-keys") && !init?.method) return Response.json({ keys: data.keys ?? [] });
     if (url.startsWith("/api/widget-keys")) return Response.json({ ok: true, key: { id: "k9", key: "pk" } });
     if (url.startsWith("/api/integrations/instagram/start")) return Response.json({ url: "https://instagram.example/oauth" });
     if (url.startsWith("/api/integrations/instagram")) return Response.json(init?.method === "DELETE" ? { disconnected: true } : data.instagram ?? { configured: true, account: null });
@@ -38,7 +38,7 @@ function setup(agentId: string, data: Data = {}, { widgetsEnabled = true, pendin
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   client.setQueryData(["businesses"], { businesses: [{ businessId: "business", active: true, role: fixture.role }] });
   client.setQueryData(["agents", "business"], [FRONT, WEEKEND]);
-  render(<QueryClientProvider client={client}><ChannelsSection agentId={agentId} widgetsEnabled={widgetsEnabled} /></QueryClientProvider>);
+  render(<QueryClientProvider client={client}><ChannelsSection agentId={agentId} /></QueryClientProvider>);
 }
 
 beforeEach(() => {
@@ -101,16 +101,6 @@ it("sends the default agent with no number to get one", async () => {
 it("opens the new widget form for the agent", async () => {
   setup("a2");
   expect((await screen.findByText("nav:channels.addToWebsite")).closest("a")?.getAttribute("href")).toBe("/agents/a2/channels/widget?add=1");
-});
-
-it("offers no widget when the server makes none", async () => {
-  setup("a2", { issuanceEnabled: false });
-  expect(await screen.findByText("nav:channels.noWidget")).toBeTruthy();
-  expect(screen.queryByText("nav:channels.addToWebsite")).toBeNull();
-  cleanup();
-  setup("a2", {}, { widgetsEnabled: false });
-  await screen.findByText("nav:channels.noNumber");
-  expect(screen.queryByText("nav:channels.noWidget")).toBeNull();
 });
 
 it("disconnects a widget only after the person confirms", async () => {

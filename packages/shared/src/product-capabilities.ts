@@ -29,16 +29,15 @@ export type ProductCapability = {
 };
 
 /**
- * Website chat stays restricted: it is not a public offer and the product does
- * not issue new widget keys by default. Existing keys and their configuration
- * are untouched. AI SMS is restricted too: the product does not reply to
- * inbound texts with AI and does not sell an AI SMS add-on. Telephone voice,
- * browser voice testing, and alert SMS are supported today.
+ * AI SMS is restricted: the product does not reply to inbound texts with AI
+ * and does not sell an AI SMS add-on. Telephone voice, browser voice testing,
+ * website chat and alert SMS are supported today, website chat on every plan
+ * up to its limits.
  */
 export const productCapabilities = {
   browser_voice_testing: { id: "browser_voice_testing", status: "available" },
   telephone_voice: { id: "telephone_voice", status: "available" },
-  website_chat: { id: "website_chat", status: "restricted" },
+  website_chat: { id: "website_chat", status: "available" },
   alert_sms: { id: "alert_sms", status: "available" },
   ai_sms: { id: "ai_sms", status: "restricted" },
 } as const satisfies Record<ProductCapabilityId, ProductCapability>;
@@ -62,6 +61,10 @@ export type CloudPlanFactSheet = {
   outboundCallAttemptsIncluded: number | null;
   knowledgeStorageBytes: number | null;
   dedicatedBusinessNumbers: number | null;
+  /** Website chat conversations a month. Null means no limit. */
+  websiteChatsIncluded: number | null;
+  /** Messages a visitor may send in one website chat conversation. Null means no limit. */
+  websiteChatMessagesPerConversation: number | null;
   /** True when the plan includes voice testing without a telephone number. */
   browserVoiceOnly: boolean;
 };
@@ -82,6 +85,9 @@ export function getCloudPlanFactSheet(
     outboundCallAttemptsIncluded: plan.outboundCallAttemptsIncluded,
     knowledgeStorageBytes: plan.knowledgeStorageBytes,
     dedicatedBusinessNumbers: plan.includedBusinessNumbers,
+    // Enterprise shows no limit.
+    websiteChatsIncluded: slug === "enterprise" ? null : plan.chatAiTokensIncluded,
+    websiteChatMessagesPerConversation: plan.chatVisitorMessagesPerConversation,
     browserVoiceOnly:
       plan.voiceSecondsIncluded !== null &&
       (plan.includedBusinessNumbers ?? 0) === 0,
@@ -91,16 +97,3 @@ export function getCloudPlanFactSheet(
 export const cloudPlanFactSheets = Object.fromEntries(
   cloudBillingPlanSlugs.map((slug) => [slug, getCloudPlanFactSheet(slug)]),
 ) as Record<CloudBillingPlanSlug, CloudPlanFactSheet>;
-
-/**
- * Whether the operator may create new widget keys. Website chat is restricted,
- * so issuance is off by default. An operator opts in deliberately with
- * `WIDGET_KEY_ISSUANCE_ENABLED=true`. The gate only runs on creation: existing
- * keys, their configuration, and the runtime widget paths are unaffected.
- */
-export function isWidgetKeyIssuanceEnabled(
-  source: Record<string, string | undefined> = {},
-): boolean {
-  if (!isProductCapabilityRestricted("website_chat")) return true;
-  return source.WIDGET_KEY_ISSUANCE_ENABLED === "true";
-}

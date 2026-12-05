@@ -384,6 +384,7 @@
   },
   "websiteImport": {
     "runningTitle": "Leyendo {{host}}",
+    "inlineStarting": "Leyendo {{host}}…",
     "runningHint": "{{imported}} páginas leídas hasta ahora, {{indexed}} listas para responder preguntas.",
     "doneTitle": "Su agente ha leído {{host}}",
     "doneHint_one": "{{count}} página está lista para responder preguntas.",

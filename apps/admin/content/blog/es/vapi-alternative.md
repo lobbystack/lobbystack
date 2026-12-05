@@ -24,7 +24,7 @@ Leímos la [página de precios](https://vapi.ai/pricing) y la [documentación](h
 | Qué es | Una recepcionista con IA con API | "The developer platform for building voice AI agents" |
 | Qué configura | Conocimiento, saludo, reglas, servicios, transferencias | Asistentes, squads, herramientas y prompts |
 | Modelo | GPT-Live | Usted elige transcriptor, modelo y voz |
-| Empezar gratis | 30 minutos de voz y un número de EE. UU. o Canadá gratis durante 14 días | $0 para empezar, luego por uso |
+| Empezar gratis | 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días | $0 para empezar, luego por uso |
 | Precio de pago | Starter $30, Pro $100 al mes; niveles de socio desde $49 | $0.05 por minuto de alojamiento, más proveedores; Core $29 al mes |
 | Reservas | Servicios y disponibilidad, con Google Calendar, Cal.com o Calendly | Herramientas de Google Calendar que usted añade a un asistente |
 | Muchos clientes | Un negocio por cliente bajo una clave de plataforma | Usted lo diseña, con organizaciones limitadas según el plan |
@@ -98,7 +98,7 @@ Elija Vapi si necesita llamadas salientes, sus propios proveedores de modelo y v
 
 Elija LobbyStack si sus clientes necesitan que las llamadas se atiendan, se reserven y se resuman, y prefiere construir su producto antes que una recepcionista. También encaja si quiere código que pueda leer y ejecutar usted mismo: el [repositorio](https://github.com/lobbystack/lobbystack) tiene licencia MIT, y una [plantilla de Railway](https://docs.lobbystack.com/es/self-hosting/overview) lo despliega con sus propias credenciales de OpenAI y Twilio.
 
-El plan gratuito incluye 30 minutos de voz y un número de EE. UU. o Canadá gratis durante 14 días, así que puede escucharla con el contenido de su propio sitio web antes de escribir código. Las voces vienen de GPT-Live, y LobbyStack no clona voces. No responde con IA a los SMS entrantes, y el chat del sitio web no forma parte de los planes alojados.
+El plan gratuito incluye 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, así que puede escucharla con el contenido de su propio sitio web antes de escribir código. Las voces vienen de GPT-Live, y LobbyStack no clona voces. No responde con IA a los SMS entrantes, y el chat del sitio web no forma parte de los planes alojados.
 
 ## Fuentes
 

@@ -13,7 +13,7 @@ export type SmtpConfig = {
   from: string;
 };
 
-export type TemplateName = "existing_account" | "account_setup" | "verify_email" | "password_reset" | "passkey_added" | "invitation" | "operator_alert" | "feedback_submission" | "welcome" | "plan_reminder" | "number_trial" | "number_release" | "partner_pool_alert" | "business_allowance_alert" | "partner_business_allowance_alert" | "business_released" | "business_deleted" | "call_summary";
+export type TemplateName = "existing_account" | "account_setup" | "verify_email" | "password_reset" | "passkey_added" | "invitation" | "operator_alert" | "feedback_submission" | "welcome" | "plan_reminder" | "number_trial" | "number_release" | "partner_pool_alert" | "business_allowance_alert" | "partner_business_allowance_alert" | "conversations_alert" | "business_released" | "business_deleted" | "call_summary";
 
 /**
  * The marketing emails: the host's lifecycle emails that sell or nudge, which
@@ -56,6 +56,67 @@ export function isPermanentSmtpRejection(error: unknown): boolean {
   return false;
 }
 
+/**
+ * RFC 3463 address statuses about the recipient: bad destination mailbox
+ * (5.1.1), system (5.1.2) or syntax (5.1.3), an ambiguous mailbox (5.1.4), a
+ * mailbox that moved (5.1.6), and RFC 7505's null MX domain (5.1.10), which a
+ * reserved domain such as example.com publishes, plus a disabled mailbox
+ * (5.2.1). 5.1.7 and 5.1.8 are about the sender and stay out, as do the 5.7.x
+ * policy statuses, such as a relay that refuses this sender or its
+ * credentials (5.7.1, 5.7.54).
+ */
+const RECIPIENT_STATUS_CODES = new Set(["5.1.1", "5.1.2", "5.1.3", "5.1.4", "5.1.6", "5.1.10", "5.2.1"]);
+
+/**
+ * The basic reply codes that refuse a recipient when the reply carries no
+ * enhanced status (RFC 5321): no such mailbox (550), not local (551) and a
+ * bad mailbox name (553).
+ */
+const RECIPIENT_REPLY_CODES = new Set([550, 551, 553]);
+
+/** The enhanced status code after a reply's 3-digit code, such as 5.1.1 in "550 5.1.1 No such user", read without a regex. */
+function enhancedStatusCode(response: string): string | undefined {
+  let index = 0;
+  while (index < response.length && response[index] === " ") index += 1;
+  index += 3;
+  if (response[index] !== " " && response[index] !== "-") return undefined;
+  index += 1;
+  let end = index;
+  // A status code is at most 9 characters, so a longer token isn't one.
+  while (end < response.length && end - index <= 9 && response[end] !== " ") end += 1;
+  const token = response.slice(index, end);
+  if (token.length > 9) return undefined;
+  const parts = token.split(".");
+  return parts.length === 3 && parts.every((part) => part.length > 0 && part.length <= 3 && [...part].every((char) => char >= "0" && char <= "9")) ? token : undefined;
+}
+
+/** A reply's 3-digit code: nodemailer's responseCode, or the reply's first three characters. */
+function replyCode(responseCode: unknown, response: unknown): number | undefined {
+  if (typeof responseCode === "number") return responseCode;
+  if (typeof response !== "string") return undefined;
+  const code = Number(response.trimStart().slice(0, 3));
+  return Number.isInteger(code) ? code : undefined;
+}
+
+/**
+ * Whether the mail provider refused the recipient for good, such as an
+ * address on a reserved test domain or one with no mailbox. A reply with an
+ * RFC 3463 enhanced status counts only with a recipient status, whatever the
+ * command, so a relay that refuses the sender at RCPT TO ("554 5.7.1 Relay
+ * access denied") still reports. A reply without one counts only at RCPT TO,
+ * with a recipient reply code. A rejection of the sender, the credentials or
+ * the message doesn't count.
+ */
+export function isSmtpRecipientRejection(error: unknown): boolean {
+  if (!isPermanentSmtpRejection(error)) return false;
+  const { command, response, responseCode } = error as { command?: unknown; response?: unknown; responseCode?: unknown };
+  const status = typeof response === "string" ? enhancedStatusCode(response) : undefined;
+  if (status !== undefined) return RECIPIENT_STATUS_CODES.has(status);
+  if (command !== "RCPT TO") return false;
+  const code = replyCode(responseCode, response);
+  return code !== undefined && RECIPIENT_REPLY_CODES.has(code);
+}
+
 export class SmtpEmailProvider {
   private readonly transporter: Transporter;
   private readonly config: SmtpConfig;
@@ -96,6 +157,11 @@ export class SmtpEmailProvider {
       ...(input.idempotencyKey ? { messageId: `<${createHash("sha256").update(input.idempotencyKey).digest("hex")}@mail.lobbystack.internal>` } : {}),
     });
     return { messageId: result.messageId };
+  }
+
+  /** Whether a send failed because the mail provider refused the recipient for good. See isSmtpRecipientRejection. */
+  isRecipientRejection(error: unknown): boolean {
+    return isSmtpRecipientRejection(error);
   }
 }
 
@@ -181,6 +247,8 @@ function templateSubject(template: TemplateName, variables: Record<string, strin
       return businessAllowanceAlertCopy(variables, name).subject;
     case "partner_business_allowance_alert":
       return partnerBusinessAllowanceAlertCopy(variables).subject;
+    case "conversations_alert":
+      return conversationsAlertCopy(variables).subject;
     case "invitation":
       return variables.businessName ? `Join ${variables.businessName} on ${name}` : `Join the ${name} team`;
     case "business_released":
@@ -278,6 +346,10 @@ function templateHtml(template: TemplateName, subject: string, variables: Record
     }
     case "partner_business_allowance_alert": {
       const copy = partnerBusinessAllowanceAlertCopy(variables);
+      return renderLetterHtml(brand, subject, variables, copy.lines, copy.action, variables.url, brand.name);
+    }
+    case "conversations_alert": {
+      const copy = conversationsAlertCopy(variables);
       return renderLetterHtml(brand, subject, variables, copy.lines, copy.action, variables.url, brand.name);
     }
     case "welcome":
@@ -599,6 +671,8 @@ function templateBody(template: TemplateName, variables: Record<string, string>,
       return businessAllowanceAlertBody(variables, brand);
     case "partner_business_allowance_alert":
       return partnerBusinessAllowanceAlertBody(variables, brand);
+    case "conversations_alert":
+      return conversationsAlertBody(variables, brand);
   }
 }
 
@@ -754,6 +828,30 @@ function businessAllowanceAlertCopy(v: Record<string, string>, partner: string):
     lines: [full ? `${business} used all ${included} of its ${noun} for ${month}.` : `${business} used ${used} of its ${included} ${noun} for ${month}.`, past],
     action: "See your usage",
   };
+}
+
+/**
+ * The host's notice to a direct business's owners and admins once its month's
+ * conversations reach the plan's allowance: one line and a link to the plans.
+ * The domain formats `included` in the reader's language.
+ */
+const CONVERSATIONS_ALERT_COPY: Record<string, { line: (included: string) => string; action: string }> = {
+  en: { line: (included) => `You've used this month's ${included} conversations.`, action: "See plans" },
+  fr: { line: (included) => `Vous avez utilisé les ${included} conversations de ce mois-ci.`, action: "Voir les forfaits" },
+  es: { line: (included) => `Usó las ${included} conversaciones de este mes.`, action: "Ver los planes" },
+  sr: { line: (included) => `Iskoristili ste ${included} razgovora za ovaj mesec.`, action: "Pogledajte pakete" },
+};
+
+export function conversationsAlertCopy(v: Record<string, string>): PoolAlertCopy {
+  const copy = CONVERSATIONS_ALERT_COPY[v.locale ?? "en"] ?? CONVERSATIONS_ALERT_COPY.en!;
+  const line = copy.line(v.included ?? "");
+  return { subject: line.replace(/\.$/, ""), lines: [line], action: copy.action };
+}
+
+function conversationsAlertBody(variables: Record<string, string>, brand: EmailBrand): string {
+  const copy = conversationsAlertCopy(variables);
+  const greet = TRIAL_GREETINGS[variables.locale ?? "en"] ?? TRIAL_GREETINGS.en!;
+  return [greet(variables.firstName ?? ""), "", ...copy.lines.flatMap((line) => [line, ""]), `${copy.action}: ${variables.url ?? ""}`, "", brand.name].join("\n");
 }
 
 function businessAllowanceAlertBody(variables: Record<string, string>, brand: EmailBrand): string {

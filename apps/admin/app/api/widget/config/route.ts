@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { businessHasPhoneNumber, getCachedBusinessSnapshot, getWebVoiceBillingAllowance, getWidgetChatAllowance, snapshotForAgent } from "@lobbystack/domain";
+import { businessHasPhoneNumber, getCachedBusinessSnapshot, snapshotForAgent } from "@lobbystack/domain";
 
 import { asApiResponse } from "@/lib/api-helpers";
 import { createWorkerDomainContext } from "@/lib/domain-context";
@@ -21,12 +21,9 @@ export async function GET(request: Request) {
     if (!rate.allowed) return NextResponse.json({ error: "Rate limit reached.", code: rate.code }, { status: rate.status });
 
     // The session request already saved the visitor and the key's last use.
+    // The response says nothing about the plan or what's left of it: anyone can read it.
     const context = createWorkerDomainContext();
-    const [snapshot, chatBilling, voiceBilling] = await Promise.all([
-      getCachedBusinessSnapshot(context, { businessId: session.businessId }),
-      getWidgetChatAllowance(context, { businessId: session.businessId }),
-      getWebVoiceBillingAllowance(context, { businessId: session.businessId }),
-    ]);
+    const snapshot = await getCachedBusinessSnapshot(context, { businessId: session.businessId });
 
     // Only for what the widget shows, so this public route never refreshes a snapshot.
     const agentSnapshot = snapshot && (snapshotForAgent(snapshot, session.agentId) ?? snapshot);
@@ -35,7 +32,6 @@ export async function GET(request: Request) {
       key: session.widgetKeyId,
       business: { id: session.businessId, name: session.businessName, defaultLocale: session.defaultLocale },
       config: session.config,
-      billing: { chatAllowed: chatBilling.allowed, plan: chatBilling.plan, voiceAllowed: voiceBilling.allowed },
       greeting: session.config.greeting ?? agentSnapshot?.greeting ?? undefined,
       snapshotPresent: snapshot !== null,
       businessSlug: session.businessSlug,

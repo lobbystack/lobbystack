@@ -13,7 +13,7 @@ locale: "en"
 canonicalSlug: "smith-ai-alternative"
 ---
 
-A **Smith.ai alternative** can reduce the paid entry from $150 to $30 when your own team handles escalations. LobbyStack includes 150 voice minutes on Starter and 30 minutes free. Smith.ai Pro starts at $150 for 75 calls.
+A **Smith.ai alternative** can reduce the paid entry from $150 to $30 when your own team handles escalations. LobbyStack includes 150 voice minutes on Starter and 30 free minutes a month. Smith.ai Pro starts at $150 for 75 calls.
 
 Smith.ai combines AI with access to a North American receptionist network. LobbyStack gives businesses booking, human handoff, SMS alerts, transcripts, summaries, public code, and self-hosting without charging for an external staff layer.
 
@@ -21,7 +21,7 @@ Smith.ai combines AI with access to a North American receptionist network. Lobby
 
 | Area | Smith.ai AI Receptionist | LobbyStack |
 | --- | --- | --- |
-| Free allowance | 25 calls; card required | 30 voice minutes, no card, US or Canadian number free for 14 days |
+| Free allowance | 25 calls; card required | 30 voice minutes a month, no card, US or Canadian number free for 14 days |
 | Paid entry | Pro from $150 for 75 calls | Starter at $30 for 150 minutes |
 | Human backup | Agent network; some live tasks cost per call | Transfer to your configured team |
 | Booking and intake | Advertised | Included with configurable rules |
@@ -35,7 +35,7 @@ Pricing and features were checked on July 30, 2026.
 
 Smith.ai's live-agent network creates real value for a company with nobody available to take a difficult call. Buyers should confirm which escalations the plan includes and which live-agent verification or scheduling tasks add a per-call charge.
 
-Many small businesses already have an owner, dispatcher, or on-call employee for urgent work. LobbyStack handles routine questions and bookings, then transfers the calls that need judgment to that person's number. The Free plan lets the team test 30 minutes of those conversations in the browser before paying.
+Many small businesses already have an owner, dispatcher, or on-call employee for urgent work. LobbyStack handles routine questions and bookings, then transfers the calls that need judgment to that person's number. The Free plan lets the team test 30 minutes a month of those conversations before paying.
 
 LobbyStack also keeps the workflow inspectable. Teams can control providers, retention, prompts, and infrastructure instead of waiting for an enterprise tier to unlock deeper customization.
 
@@ -45,13 +45,13 @@ Smith.ai has spent years building receptionist operations. Its AI product advert
 
 That service model fits law firms, consultancies, and other businesses where a difficult call may need a trained person outside the customer's own staff. It can also reduce the work of building an escalation roster.
 
-LobbyStack transfers a call to the one number you set, and the person who answers gets no briefing first. Your team can read the transcript and summary in the dashboard. LobbyStack does not include a third-party receptionist workforce. Your staff or chosen answering partner owns the human conversation.
+LobbyStack transfers a call to the number you set, or to an employee the caller asks for by name, and the person who answers gets no briefing first. Your team can read the transcript and summary in the dashboard. LobbyStack does not include a third-party receptionist workforce. Your staff or chosen answering partner owns the human conversation.
 
 ## The price includes different labor models
 
 Smith.ai lists 25 calls on its free tier. Pro starts at $150 for 75 calls, with a published $2 base rate per call. Enterprise starts at $500 for 300 calls, with a published $1.67 base rate per call.
 
-LobbyStack lists 30 free voice minutes, 150 minutes for $30, and 500 minutes for $100. Usage beyond the allowance follows the plan's minute pricing.
+LobbyStack lists 30 free voice minutes a month, 150 minutes for $30, and 500 minutes for $100. Usage beyond the allowance follows the plan's minute pricing.
 
 Smith.ai costs more at the published entry points, but a pure price comparison misses its service layer. Live-agent capacity, managed onboarding, and a mature receptionist operation carry cost. LobbyStack lowers the software and voice entry price while asking your team to own escalation.
 
@@ -87,7 +87,7 @@ Choose Smith.ai when managed live-agent backup is central to the purchase. It al
 
 ## Choose LobbyStack when
 
-Choose LobbyStack when your staff can take escalations and you want 30 free minutes, a $30 paid entry, booking and handoff, public code, provider control, or self-hosting.
+Choose LobbyStack when your staff can take escalations and you want 30 free minutes a month, a $30 paid entry, booking and handoff, public code, provider control, or self-hosting.
 
 ## Sources
 

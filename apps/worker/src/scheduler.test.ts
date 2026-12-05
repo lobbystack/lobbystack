@@ -18,9 +18,9 @@ describe("worker schedulers", () => {
 
     await configureSchedulers(queues, [{ id: "business-a", active: true }, { id: "business-b", active: true }]);
 
-    expect(upsertJobScheduler).toHaveBeenCalledTimes(37);
+    expect(upsertJobScheduler).toHaveBeenCalledTimes(39);
     const tenantCalls = upsertJobScheduler.mock.calls.filter((call) => call[2].data.businessId !== null);
-    expect(tenantCalls).toHaveLength(26);
+    expect(tenantCalls).toHaveLength(28);
     expect(tenantCalls.filter((call) => call[2].data.type === "api.retention")).toHaveLength(2);
     for (const call of tenantCalls) {
       expect(call[2].data.businessId).toMatch(/^business-[ab]$/);
@@ -88,12 +88,14 @@ describe("worker schedulers", () => {
       "outbox-backlog-sample:dormant",
     ]);
     const tenantTypes = upsertJobScheduler.mock.calls.filter((call) => call[2].data.businessId === "dormant").map((call) => call[2].data.type);
-    expect(tenantTypes).toHaveLength(11);
+    expect(tenantTypes).toHaveLength(12);
     // Product updates reach a dormant business once a day, so they wait when the owner comes back.
     expect(upsertJobScheduler).toHaveBeenCalledWith("product-updates:dormant", { every: 24 * 60 * 60_000 }, expect.anything());
     expect(tenantTypes).toContain("privacy.scrubMessage");
     // A trial must still end, and its emails go out, when the owner stops calling.
     expect(tenantTypes).toContain("numberTrial.sweep");
+    // A carrier's review of the business's documents is read every half hour, used or not.
+    expect(upsertJobScheduler).toHaveBeenCalledWith("number-registration-sweep:dormant", { every: 30 * 60_000 }, expect.anything());
     expect(upsertJobScheduler).toHaveBeenCalledWith("telemetry-flush:dormant", { every: 60 * 60_000 }, expect.anything());
   });
 
@@ -122,6 +124,7 @@ describe("worker schedulers", () => {
       "api-retention:b",
       "calendar-reconcile:b",
       "instagram-token-refresh:b",
+      "number-registration-sweep:b",
       "number-trial-sweep:b",
       "pending-upload-cleanup:b",
       "phone-number-reclaim:b",

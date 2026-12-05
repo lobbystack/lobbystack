@@ -755,6 +755,10 @@ export const numberTrials = pgTable("number_trials", {
   // The keyed hash of the dashboard's device cookie and the browser's time zone at the claim (migration 0229).
   deviceHash: text("device_hash"),
   browserTimezone: text("browser_timezone"),
+  // HMAC-SHA-256 keys of the claimer's email and verified phone under NUMBER_TRIAL_MARK_SECRET, which the trigger copies to the trial's mark, and the secret's version (migration 0239). Null without the secret.
+  userKey: text("user_key"),
+  phoneKey: text("phone_key"),
+  keyVersion: smallint("key_version"),
   status: varchar("status", { length: 16 }).default("reserved").notNull(),
   startedAt: timestamp("started_at", { withTimezone: true }),
   endsAt: timestamp("ends_at", { withTimezone: true }),
@@ -796,11 +800,17 @@ export const numberTrialMarks = pgTable("number_trial_marks", {
   phoneHash: text("phone_hash"),
   ipHash: text("ip_hash"),
   deviceHash: text("device_hash"),
+  // The keyed marks of the email and phone, and the secret's version (migration 0239).
+  userKey: text("user_key"),
+  phoneKey: text("phone_key"),
+  keyVersion: smallint("key_version"),
   failed: boolean("failed").default(false).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 }, (table) => [
   index("number_trial_marks_user_idx").on(table.userHash),
   index("number_trial_marks_phone_idx").on(table.phoneHash),
+  index("number_trial_marks_user_key_idx").on(table.userKey),
+  index("number_trial_marks_phone_key_idx").on(table.phoneKey),
   index("number_trial_marks_ip_created_idx").on(table.ipHash, table.createdAt),
   index("number_trial_marks_device_created_idx").on(table.deviceHash, table.createdAt),
   index("number_trial_marks_created_idx").on(table.createdAt),
@@ -1496,6 +1506,8 @@ export const websiteIngestionJobs = pgTable(
     errorCount: integer("error_count").default(0).notNull(),
     /** The cap the crawl ran with, so a sample stays distinguishable from a full read. */
     pageLimit: integer("page_limit"),
+    /** The pages a running read expects to fetch, as the crawling provider counts them (migration 0240). */
+    expectedCount: integer("expected_count"),
     // Pages someone deleted from the website: its reads skip them (migration 0226).
     excludedPageUrls: text("excluded_page_urls").array().default(sql`'{}'::text[]`).notNull(),
     lastError: text("last_error"),
@@ -1942,6 +1954,8 @@ export const businessNumberCharges = pgTable(
     startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
     monthsSettled: integer("months_settled").default(0).notNull(),
     monthsCharged: integer("months_charged").default(0).notNull(),
+    // A number bought under the business's own carrier registration (migration 0243): billed at the carrier's price even as the business's first number.
+    billedAtCost: boolean("billed_at_cost").default(false).notNull(),
     ...timestamps,
   },
   (table) => [
@@ -2828,3 +2842,43 @@ export const schema = {
 };
 
 export type Schema = typeof schema;
+
+// A business's own registration with a carrier for a country that needs one (migration 0242): a Twilio bundle or a Telnyx requirement group. Carrier IDs and the review's outcome only; the submitted names, numbers and documents stay with the carrier.
+export const numberRegistrations = pgTable(
+  "number_registrations",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    carrier: varchar("carrier", { length: 32 }).notNull(),
+    countryCode: varchar("country_code", { length: 2 }).notNull(),
+    numberKind: varchar("number_kind", { length: 16 }).$type<"local" | "mobile" | "toll_free">().notNull(),
+    status: varchar("status", { length: 24 }).$type<"submitting" | "in_review" | "approved" | "rejected" | "failed" | "canceled">().default("submitting").notNull(),
+    carrierRegistrationId: varchar("carrier_registration_id", { length: 128 }),
+    carrierEndUserId: varchar("carrier_end_user_id", { length: 128 }),
+    carrierAddressId: varchar("carrier_address_id", { length: 128 }),
+    carrierDocumentIds: jsonb("carrier_document_ids").$type<string[]>().default([]).notNull(),
+    selection: jsonb("selection").$type<{ areaCode?: string; city?: string; regionCode?: string; preferredE164?: string }>().default({}).notNull(),
+    monthlyPriceCents: integer("monthly_price_cents"),
+    // Submitted for the free trial (migration 0243): its number starts the trial unless the business pays by the time it's bought.
+    trial: boolean("trial").default(false).notNull(),
+    // The device, browser time zone and keyed trial marks a trial registration came with, which its trial's claim checks and records.
+    trialDeviceHash: text("trial_device_hash"),
+    trialBrowserTimezone: text("trial_browser_timezone"),
+    trialUserKey: text("trial_user_key"),
+    trialPhoneKey: text("trial_phone_key"),
+    trialKeyVersion: smallint("trial_key_version"),
+    rejectionReason: text("rejection_reason"),
+    rejectedFields: jsonb("rejected_fields").$type<string[]>().default([]).notNull(),
+    claimId: uuid("claim_id").references(() => onboardingNumberClaimEvents.id, { onDelete: "set null" }),
+    submittedAt: timestamp("submitted_at", { withTimezone: true }),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (table) => [
+    uniqueIndex("number_registrations_open_unique").on(table.businessId, table.countryCode, table.numberKind).where(sql`status IN ('submitting', 'in_review', 'approved')`),
+    index("number_registrations_business_idx").on(table.businessId, table.createdAt.desc()),
+    index("number_registrations_in_review_idx").on(table.businessId, table.lastSyncedAt).where(sql`status = 'in_review'`),
+  ],
+);

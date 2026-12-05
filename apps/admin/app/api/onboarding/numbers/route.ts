@@ -2,9 +2,9 @@ import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 import { businesses } from "@lobbystack/db";
-import { countryCodeForTimezone, joinNumberWaitlist, numberCountries, onboardingNumberTrialOutlook, trialCountries, verifiedPhone } from "@lobbystack/domain";
+import { countryCodeForTimezone, joinNumberWaitlist, neutralRefusal, numberCountries, numberRegistrationCountries, onboardingNumberTrialOutlook, publicRefusalCode, trialCountries, verifiedPhone } from "@lobbystack/domain";
 import { jsonError } from "@/lib/api-helpers";
-import { operatorRoute } from "@/lib/operator-request";
+import { operatorRoute, reportRefusal } from "@/lib/operator-request";
 import { requestBrowserTimezone } from "@/lib/browser-timezone";
 import { attachTrialDevice, requestTrialDeviceHash } from "@/lib/trial-device";
 import { trustedClientCountry } from "@/lib/trusted-client-ip";
@@ -27,14 +27,18 @@ export const GET = operatorRoute(async ({ request, userId, businessId, transacti
   }));
   const browserTimezone = requestBrowserTimezone(request);
   const trial = await onboardingNumberTrialOutlook(domain, { userId, businessId, ipCountry: trustedClientCountry(request), browserTimezone, deviceHash: requestTrialDeviceHash(request) });
+  // The step shows a refusal without its reason, which only the log and telemetry keep.
+  if (publicRefusalCode(trial.refusal)) await reportRefusal(request, { userId, businessId, domain }, neutralRefusal(trial.refusal!));
+  const trialRefusal = publicRefusalCode(trial.refusal) ?? (trial.refusal === "dedicated_number_requires_paid_plan" ? "number_trial_unavailable" : trial.refusal);
   // Numbers for a cloud business's own team come only from the workspace's first-sighted country.
   const countryLocked = !trial.partnerMember && business?.deploymentMode === "cloud";
   const suggestedCountry = countryLocked ? trial.numberCountry : countryCodeForTimezone(business?.timezone) ?? null;
   // verifiedPhone lets an owner who comes back see the phone they already verified.
   // trialPhoneRequired: the host's free trial needs this owner's mobile first, so the number step asks for it before the search. A partner's business verifies on its own phone step.
-  // numberRequired: a direct cloud owner goes on without a number only where we sell none. Self-hosted keeps its skip.
+  // numberRequired: a direct cloud owner goes on without a number only where we sell none, or where the browser's time zone names no country. Self-hosted keeps its skip.
+  // registrationCountries: where the business sends the carrier its documents instead of picking a number.
   // The number step's first read gives the browser its device cookie, which the search and the claim read.
-  return attachTrialDevice(request, NextResponse.json({ countries: numberCountries(), trialCountries: trialCountries(), suggestedCountry, verifyPhone: trial.verificationNeeded, trialPhoneRequired: trial.verificationNeeded && !business?.partnerId && !trial.partnerMember, trialRefusal: trial.refusal, verifiedPhone: verified?.phone ?? null, numberRequired: business?.deploymentMode === "cloud", countryLocked }));
+  return attachTrialDevice(request, NextResponse.json({ countries: numberCountries(), trialCountries: trialCountries(), suggestedCountry, verifyPhone: trial.verificationNeeded, trialPhoneRequired: trial.verificationNeeded && !business?.partnerId && !trial.partnerMember, trialRefusal, verifiedPhone: verified?.phone ?? null, numberRequired: business?.deploymentMode === "cloud" && trial.refusal !== "number_country_unknown", countryLocked, registrationCountries: numberRegistrationCountries() }));
 });
 
 // An owner in a country without numbers asks to hear when numbers arrive there.

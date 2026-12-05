@@ -55,7 +55,7 @@ async function setup({ activation = {}, capabilities, complete = [], firstRealCo
     if (url.startsWith("/api/setup") && init?.method === "PATCH") { skips.add(JSON.parse(String(init.body)).stepId); return Response.json({ skippedSteps: [...skips] }); }
     if (url.startsWith("/api/setup") && setupDown) return Response.json({ error: "Down." }, { status: 500 });
     if (url.startsWith("/api/setup")) return Response.json({ steps: steps(), skippedSteps: [...skips], ...(numberList ? { variant: "number", forwarding: { forwardedFrom: numberList.forwardedFrom ?? null, confirmed }, numberLost: numberList.numberLost ?? false } : { variant: "classic" }) });
-    if (url.startsWith("/api/activation")) return Response.json({ deploymentMode: "cloud", plan: "free_cloud", paidPlanLive: false, hasDedicatedNumber: numbers.length > 0, completedWebCalls: 0, lastTestCall: null, country: "CA", widgetsEnabled: true, websiteImport: null, ...activation });
+    if (url.startsWith("/api/activation")) return Response.json({ deploymentMode: "cloud", plan: "free_cloud", paidPlanLive: false, hasDedicatedNumber: numbers.length > 0, completedWebCalls: 0, lastTestCall: null, country: "CA", websiteImport: null, ...activation });
     if (url.startsWith("/api/phone-numbers")) return Response.json({ phoneNumbers: numbers, activeClaim: null, replacement: { usedAt: null, activeClaim: null }, partnerNumbers });
     if (url.startsWith("/api/billing")) return Response.json({ entitlement: { includedNumbers } });
     if (url.startsWith("/api/number-trial")) { await trialGate; return Response.json({ trial: verified && trialAfterVerifying ? trialAfterVerifying : trial }); }
@@ -392,11 +392,11 @@ describe("the number step", () => {
     expect(screen.getByText(copy.stepDescriptions.phoneNumberTrial)).toBeTruthy();
   });
 
-  it("asks a free business for its mobile first, with no explanation, then searches for the number", async () => {
+  it("asks a free business for its mobile first, with only the field and the button, then searches for the number", async () => {
     const { fetchMock } = await setup({ ...before, trial: { status: "available", phoneVerified: false }, trialAfterVerifying: { status: "available", phoneVerified: true } });
     const field = await screen.findByLabelText(settingsEn.phoneNumber.trialPhone.fields.mobileNumber);
     expect(screen.queryByRole("button", { name: en.activation.freeTrial.cta })).toBeNull();
-    expect(screen.queryByText(settingsEn.phoneNumber.trialPhone.description)).toBeNull();
+    expect(document.querySelector("[data-slot='field-description']")).toBeNull();
     // The workspace's numbers are Canadian, so the form offers no other country.
     expect(screen.getByRole("combobox", { name: settingsEn.phoneNumber.trialPhone.fields.country }).textContent).toContain("+1");
     await userEvent.type(field, "4165550123");
@@ -433,37 +433,26 @@ describe("the number step", () => {
     expect(events).toContain("web.activation.upgrade_prompt_clicked");
   });
 
-  it("offers the plans when the search refuses a trial in another country", async () => {
-    await setup({ ...before, trial: { status: "available", phoneVerified: true }, includedNumbers: 0, suggestion: { status: 409, code: "trial_country_mismatch" } });
+  it("offers the plans when the search refuses a trial", async () => {
+    await setup({ ...before, trial: { status: "available", phoneVerified: true }, includedNumbers: 0, suggestion: { status: 409, code: "number_trial_unavailable" } });
     await userEvent.click(await screen.findByRole("button", { name: en.activation.freeTrial.cta }));
     expect(await screen.findByRole("button", { name: en.activation.upgrade.cta })).toBeTruthy();
     expect(screen.queryByRole("button", { name: en.activation.freeTrial.cta })).toBeNull();
   });
 
   it("says no number is available, with no plans, where the trial state rules out any number", async () => {
-    const { fetchMock } = await setup({ ...before, trial: { status: "none", refusal: "number_country_restricted" }, includedNumbers: 0 });
-    expect(await screen.findByText(settingsEn.phoneNumber.countryRestricted)).toBeTruthy();
+    const { fetchMock } = await setup({ ...before, trial: { status: "none", refusal: "number_country_unavailable" }, includedNumbers: 0 });
+    expect(await screen.findByText(settingsEn.phoneNumber.countryUnavailable)).toBeTruthy();
     expect(screen.queryByRole("button", { name: en.activation.upgrade.cta })).toBeNull();
     expect(screen.queryByRole("button", { name: en.activation.freeTrial.cta })).toBeNull();
     expect(apiCalls(fetchMock).some((url) => url.startsWith("/api/onboarding/phone-numbers"))).toBe(false);
   });
 
-  it("says no number is available, with no plans, where the browser's country has none", async () => {
-    await setup({ ...before, trial: { status: "none", refusal: "number_country_unavailable" }, includedNumbers: 0 });
-    expect(await screen.findByText(settingsEn.phoneNumber.countryRestricted)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: en.activation.upgrade.cta })).toBeNull();
-  });
-
-  it("asks for a local time zone, with no plans, when the browser's names no country", async () => {
-    await setup({ ...before, trial: { status: "none", refusal: "number_country_unknown" }, includedNumbers: 0 });
-    expect(await screen.findByText(settingsEn.phoneNumber.countryUnknown)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: en.activation.upgrade.cta })).toBeNull();
-  });
 
   it("says no number is available, with no plans, when the search refuses the country", async () => {
-    await setup({ ...before, trial: { status: "available", phoneVerified: true }, includedNumbers: 0, suggestion: { status: 403, code: "number_country_restricted" } });
+    await setup({ ...before, trial: { status: "available", phoneVerified: true }, includedNumbers: 0, suggestion: { status: 403, code: "number_country_unavailable" } });
     await userEvent.click(await screen.findByRole("button", { name: en.activation.freeTrial.cta }));
-    expect(await screen.findByText(settingsEn.phoneNumber.countryRestricted)).toBeTruthy();
+    expect(await screen.findByText(settingsEn.phoneNumber.countryUnavailable)).toBeTruthy();
     expect(screen.queryByRole("button", { name: en.activation.upgrade.cta })).toBeNull();
   });
 

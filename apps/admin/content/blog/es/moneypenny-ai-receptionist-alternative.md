@@ -21,12 +21,12 @@ Moneypenny añade una configuración inicial gestionada y puede pasar la llamada
 
 | Aspecto | Moneypenny AI Receptionist | LobbyStack |
 | --- | --- | --- |
-| Plan gratuito permanente | No se anuncia | 30 minutos de voz, sin tarjeta, número de EE. UU. o Canadá gratis durante 14 días |
+| Plan gratuito permanente | No se anuncia | 30 minutos de voz al mes, sin tarjeta, número de EE. UU. o Canadá gratis durante 14 días |
 | Plan de pago de entrada | $69 por 25 llamadas de IA | $30 por 150 minutos |
 | Nivel de 100 unidades | $199 por 100 llamadas de IA | $100 por 500 minutos |
 | Uso adicional | De $2.49 a $1.89 por llamada adicional | $0.20 o $0.18 por minuto adicional |
 | Recepcionistas en vivo | Planes aparte desde $165 por 50 minutos | No se ofrecen; las transferencias van a su equipo |
-| Escalado a personas | Una recepcionista de Moneypenny o su propio equipo; el cobro no se indica en los planes de IA | Transferencia ciega a un solo número que fija su equipo |
+| Escalado a personas | Una recepcionista de Moneypenny o su propio equipo; el cobro no se indica en los planes de IA | Transferencia ciega al número que fija su equipo, o a un empleado por su nombre |
 | Configuración inicial | Configuración gestionada con un Solutions Architect | Nube de autoservicio o apoyo Enterprise en la implementación |
 | Reservas y calificación | Anunciadas | Reservas y captación de clientes potenciales incluidas |
 | Idiomas | Voces en inglés con acento estadounidense o británico | Habla más de 70 idiomas |
@@ -49,7 +49,7 @@ Moneypenny se hizo un nombre con la atención telefónica humana. Su recepcionis
 
 Ese modelo puede ayudar a un negocio sin empleados disponibles para recibir transferencias. Moneypenny vende la atención con IA y las recepcionistas en vivo bajo una misma marca, con listas de precios separadas.
 
-LobbyStack transfiere las llamadas a un solo número que fija el negocio, y no incluye un equipo externo de recepcionistas. Una empresa puede poner como número de transferencia el de otro servicio de atención telefónica, aunque esa relación la gestiona ella. Si la transferencia no se completa, la recepcionista ofrece tomar un mensaje, y el equipo puede recibir la alerta "Falló la transferencia de una llamada en vivo".
+LobbyStack transfiere las llamadas al número que fija el negocio, o a un empleado que quien llama pide por su nombre, y no incluye un equipo externo de recepcionistas. Una empresa puede poner como número de transferencia el de otro servicio de atención telefónica, aunque esa relación la gestiona ella. Si la transferencia no se completa, la recepcionista ofrece tomar un mensaje, y el equipo puede recibir la alerta "Falló la transferencia de una llamada en vivo".
 
 ## Los precios por llamada reflejan el modelo de servicio
 

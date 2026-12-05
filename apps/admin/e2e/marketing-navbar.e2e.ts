@@ -38,7 +38,7 @@ test("the Product menu opens the features index, and a feature card opens its pa
   await expect(page).toHaveURL(`${site}/features/`);
 
   const index = page.locator("#feature-index");
-  await expect(index.getByRole("link")).toHaveCount(15);
+  await expect(index.getByRole("link")).toHaveCount(16);
   await index.getByRole("link", { name: /Notifications/ }).click();
   await expect(page).toHaveURL(`${site}/features/notifications/`);
   await expect(page.getByRole("heading", { level: 1, name: "Every call, summarized in your inbox" })).toBeVisible();

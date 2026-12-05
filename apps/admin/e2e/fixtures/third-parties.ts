@@ -44,7 +44,7 @@ function randomTorontoNumber(): string {
 }
 
 export type ThirdParties = {
-  carrier: { calls: CarrierCall[]; offered: string[]; messagesTo(to: string): CarrierCall[]; addNumber(input: { sid: string; e164: string; trunkSid?: string }): void };
+  carrier: { calls: CarrierCall[]; offered: string[]; messagesTo(to: string): CarrierCall[]; addNumber(input: { sid: string; e164: string; trunkSid?: string }): void; bundles: Map<string, { status: string; country: string }> };
   calendly: {
     /** What the next account to connect pays for. Calendly's Free plan is `basic` at the `free` stage. */
     plan: "paid" | "free";
@@ -66,6 +66,8 @@ export type ThirdParties = {
     starts: Array<{ url: string; status: number }>;
     /** The pages the next crawls return. Unset, a crawl returns one page at the site's address. */
     pages?: Array<{ url: string; title: string; markdown: string }>;
+    /** While set, crawls report these page counts and keep running. Unset, they finish. */
+    running?: { completed: number; total: number } | undefined;
   };
   close(): Promise<void>;
 };
@@ -80,6 +82,7 @@ export async function startThirdParties(): Promise<ThirdParties> {
   const firecrawl: ThirdParties["firecrawl"] = { rateLimitedStarts: 0, starts: [] };
   const crawls = new Map<string, string>();
   const polar: ThirdParties["polar"] = { checkouts: [], events: [], subscriptionChanges: [] };
+  const bundles = new Map<string, { status: string; country: string }>();
 
   const numberResource = (sid: string, e164 = randomTorontoNumber()): Number => {
     const existing = numbers.get(sid);
@@ -92,6 +95,13 @@ export async function startThirdParties(): Promise<ThirdParties> {
   function twilioApi(request: IncomingMessage, response: ServerResponse, path: string, form: Record<string, string>): void {
     const url = new URL(path, "http://twilio.invalid");
     const route = url.pathname.replace(/^\/2010-04-01\/Accounts\/[^/]+/, "");
+    if (route === "/AvailablePhoneNumbers/FR/Local.json") {
+      const available = Array.from({ length: 3 }, () => `+3319${String(randomInt(10_000_000)).padStart(7, "0")}`);
+      offered.push(...available);
+      return send(response, 200, { available_phone_numbers: available.map((phone_number) => ({ phone_number, friendly_name: phone_number, locality: "Paris", region: "IDF", iso_country: "FR", address_requirements: "local", capabilities: { voice: true, SMS: false, MMS: false } })), uri: route });
+    }
+    if (route === "/Addresses.json" && request.method === "POST") return send(response, 201, { sid: `AD${randomBytes(16).toString("hex")}`, iso_country: form.IsoCountry });
+    if (/^\/Addresses\/AD\w+\.json$/.test(route) && request.method === "DELETE") return send(response, 204);
     if (/^\/AvailablePhoneNumbers\/[A-Z]{2}\/Local\.json$/.test(route)) {
       const available = Array.from({ length: 3 }, randomTorontoNumber);
       offered.push(...available);
@@ -142,6 +152,38 @@ export async function startThirdParties(): Promise<ThirdParties> {
     send(response, 200, { phone_number: phone, valid: true, line_type_intelligence: { type: phone === TWILIO_LOOKUP_VOIP_NUMBER ? "nonFixedVoip" : "mobile", error_code: null } });
   }
 
+  // Twilio's Regulatory Compliance API: France's local regulation, and bundles a spec approves by hand through `bundles`.
+  function twilioNumbers(request: IncomingMessage, response: ServerResponse, path: string, form: Record<string, string>): void {
+    const url = new URL(path, "http://twilio.invalid");
+    const route = url.pathname.replace(/^\/v2\/RegulatoryCompliance/, "");
+    if (route === "/Regulations") {
+      return send(response, 200, { results: [{ sid: "RN8167296a197662fee28116709abd15e3", iso_country: url.searchParams.get("IsoCountry"), requirements: {
+        end_user: [{ fields: ["business_name", "business_registration_number", "first_name", "last_name"], detailed_fields: [{ machine_name: "business_registration_number", friendly_name: "Business Registration Number" }, { machine_name: "first_name", friendly_name: "First Name" }, { machine_name: "last_name", friendly_name: "Last Name" }] }],
+        supporting_document: [[{ name: "Proof of Business Address", requirement_name: "business_address_proof_info", accepted_documents: [{ type: "utility_bill", name: "Utility bill", fields: ["address_sids"] }] }]],
+      } }] });
+    }
+    if (route === "/EndUsers" && request.method === "POST") return send(response, 201, { sid: `IT${randomBytes(16).toString("hex")}` });
+    if (route === "/SupportingDocuments" && request.method === "POST") return send(response, 201, { sid: `RD${randomBytes(16).toString("hex")}` });
+    if (route === "/Bundles" && request.method === "POST") {
+      const sid = `BU${randomBytes(16).toString("hex")}`;
+      bundles.set(sid, { status: "draft", country: form.IsoCountry ?? "" });
+      return send(response, 201, { sid });
+    }
+    const bundle = /^\/Bundles\/(BU\w+)(\/\w+)?$/.exec(route);
+    if (bundle) {
+      const [, sid, child] = bundle;
+      if (child === "/ItemAssignments") return send(response, 201, { sid: `BV${randomBytes(16).toString("hex")}` });
+      if (child === "/Evaluations") return send(response, request.method === "POST" ? 201 : 200, request.method === "POST" ? { status: "compliant", results: [] } : { results: [] });
+      const known = bundles.get(sid!);
+      if (!known) return send(response, 404, { code: 20404, message: "No such bundle.", status: 404 });
+      if (request.method === "DELETE") { bundles.delete(sid!); return send(response, 204); }
+      if (request.method === "POST" && form.Status) known.status = form.Status;
+      return send(response, 200, { sid, status: known.status });
+    }
+    if (request.method === "DELETE") return send(response, 204);
+    send(response, 404, { code: 20404, message: `The fake has no ${request.method} ${route}.`, status: 404 });
+  }
+
   function carrier(request: IncomingMessage, response: ServerResponse, host: string, path: string, raw: string): void {
     const form = Object.fromEntries(new URLSearchParams(raw));
     calls.push({ method: request.method ?? "GET", host, path, form });
@@ -149,6 +191,10 @@ export async function startThirdParties(): Promise<ThirdParties> {
     if (host === "trunking.twilio.com") return twilioTrunking(request, response, path, form);
     if (host === "verify.twilio.com") return twilioVerify(request, response, path, form);
     if (host === "lookups.twilio.com") return twilioLookup(request, response, path);
+    if (host === "numbers.twilio.com") return twilioNumbers(request, response, path, form);
+    // The upload's multipart body isn't a form; the fake keeps nothing of it.
+    if (host === "numbers-upload.twilio.com") return send(response, 201, { sid: `RD${randomBytes(16).toString("hex")}` });
+    if (host === "pricing.twilio.com" && path.includes("/Countries/FR")) return send(response, 200, { country: "France", iso_country: "FR", price_unit: "USD", phone_number_prices: [{ number_type: "local", base_price: "1.35", current_price: "1.35" }] });
     if (host === "pricing.twilio.com") return send(response, 200, { country: "Canada", iso_country: "CA", price_unit: "USD", phone_number_prices: [{ number_type: "local", base_price: "1.15", current_price: "1.15" }] });
     send(response, 404, { code: 20404, message: `The fake has no carrier ${host}.`, status: 404 });
   }
@@ -229,7 +275,8 @@ export async function startThirdParties(): Promise<ThirdParties> {
     }
     const site = crawls.get(/^\/firecrawl\/v1\/crawl\/([^/]+)$/.exec(url.pathname)?.[1] ?? "");
     const pages = firecrawl.pages ?? [{ url: site ?? "", title: "Harbour Plumbing", markdown: "Harbour Plumbing fixes leaks and installs water heaters. We are open Monday to Friday, 8 to 6." }];
-    if (site && request.method === "GET") return send(response, 200, { status: "completed", data: pages.map((page) => ({ metadata: { sourceURL: page.url, title: page.title, language: "en" }, markdown: page.markdown })) });
+    if (site && request.method === "GET" && firecrawl.running) return send(response, 200, { status: "scraping", ...firecrawl.running, data: [] });
+    if (site && request.method === "GET") return send(response, 200, { status: "completed", completed: pages.length, total: pages.length, data: pages.map((page) => ({ metadata: { sourceURL: page.url, title: page.title, language: "en" }, markdown: page.markdown })) });
     send(response, 404, { success: false, error: `The fake has no ${request.method} ${url.pathname}.` });
   }
 
@@ -279,6 +326,7 @@ export async function startThirdParties(): Promise<ThirdParties> {
       offered,
       messagesTo: (to) => calls.filter((call) => call.path.endsWith("/Messages.json") && call.method === "POST" && call.form.To === to),
       addNumber: ({ sid, e164, trunkSid }) => { numberResource(sid, e164).trunk_sid = trunkSid ?? null; },
+      bundles,
     },
     calendly,
     firecrawl,

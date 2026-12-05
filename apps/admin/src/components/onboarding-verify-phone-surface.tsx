@@ -7,7 +7,7 @@ import type { Country } from "react-phone-number-input/input";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { useTelemetry } from "@/components/product-analytics";
@@ -52,9 +52,7 @@ export function OnboardingVerifyPhoneSurface() {
     const browser = typeof navigator === "undefined" ? undefined : getLocalePhoneCountry(navigator.language);
     setCountry((numbers.data.suggestedCountry ?? browser ?? getDefaultPhoneCountry(locale)) as Country);
   }, [country, numbers.data, locale]);
-  const selected = options.find((option) => option.code === country);
   const sellsNumbers = Boolean(country && numbers.data?.countries.includes(country));
-  const countryName = selected?.label ?? country ?? "";
 
   const send = useMutation({
     mutationFn: () => requestJson<{ attemptId: string; phoneE164: string }>(`/api/onboarding/phone-verification?businessId=${encodeURIComponent(business!.businessId)}`, { method: "POST", body: JSON.stringify({ phoneNumber: phone, countryCode: country, locale }) }),
@@ -104,7 +102,7 @@ export function OnboardingVerifyPhoneSurface() {
   }
 
   if (passOn.isError) return <FieldError>{getSafeOnboardingErrorMessage(passOn.error, t, "verifyPhone.unavailable.failed")}</FieldError>;
-  if (!country || numbers.isLoading || passOnNeeded) return <VerifyPhoneFormSkeleton labels={{ mobileNumber: t("verifyPhone.fields.mobileNumber"), hint: t("verifyPhone.hint"), submit: t("verifyPhone.sendCode") }} />;
+  if (!country || numbers.isLoading || passOnNeeded) return <VerifyPhoneFormSkeleton labels={{ mobileNumber: t("verifyPhone.fields.mobileNumber"), submit: t("verifyPhone.sendCode") }} />;
 
   const verified = numbers.data?.verifiedPhone;
   if (verified && !changing && !attempt) {
@@ -143,12 +141,10 @@ export function OnboardingVerifyPhoneSurface() {
             <PhoneCountrySelect ariaLabel={t("verifyPhone.fields.country")} className="rounded-l-xl rounded-r-none font-medium" countries={options} onChange={(next) => { setCountry(next as Country); setPhone(""); setError(null); }} value={country} />
             <PhoneInput autoFocus className="rounded-l-none border-l-0" containerClassName="min-w-0 flex-1" country={country} disabled={!sellsNumbers} id="onboarding-phone" limitNationalDigits onChange={(value) => setPhone(value ?? "")} value={phone} />
           </div>
-          {sellsNumbers ? <FieldDescription>{t("verifyPhone.hint")}</FieldDescription> : null}
         </Field>
         {sellsNumbers ? null : (
-          <div className="flex flex-col gap-3 rounded-xl border border-border p-4 text-left">
-            <p className="type-title text-foreground">{t("verifyPhone.unavailable.partnerTitle", { country: countryName })}</p>
-            <p className="type-body-muted">{t("verifyPhone.unavailable.partnerBody")}</p>
+          <div className="rounded-xl border border-border p-4 text-left">
+            <p className="type-title text-foreground">{t("verifyPhone.unavailable.partnerTitle")}</p>
           </div>
         )}
         {error ? <FieldError>{error}</FieldError> : null}

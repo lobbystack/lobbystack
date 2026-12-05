@@ -112,7 +112,7 @@ LobbyStack naplaćuje $0.20 po dodatnom minutu, u donjem delu raspona francuskih
 - Naplata u američkim dolarima: iznos u evrima zavisi od kursa i Vaše banke.
 - Potvrde i podsetnici za termine stižu SMS-om samo na brojeve iz SAD i Kanade. Obaveštenja timu imejlom rade u svakoj zemlji.
 - Samo Google kalendar, Cal.com i Calendly, bez direktne integracije sa CRM-om ili poslovnim softverom: druge alate povezujete preko potpisanih webhookova ili REST API-ja.
-- Prebacivanje ide na jedan broj, bez predstavljanja pozivaoca osobi koja se javi.
+- Prebacivanje ide na Vaš broj za preusmeravanje, ili na telefon zaposlenog kada ga pozivalac traži po imenu, bez predstavljanja pozivaoca osobi koja se javi.
 
 Izaberite francuskog dobavljača ako želite francuski broj, SMS poruke na mobilne telefone klijenata ili račun u evrima. Konten ima najjeftiniji minut među početnim paketima, ali ne zakazuje termine, Callsens prima pet poziva odjednom već na početnom paketu, a Elio poklanja podešavanje. LobbyStack više odgovara ako Vaši pozivaoci govore mnogo jezika, ako Vaš tim želi sam da hostuje kod ili ako poslujete i u SAD, Kanadi, Velikoj Britaniji, Australiji ili na Novom Zelandu.
 
@@ -133,7 +133,7 @@ Da. Svih pet francuskih ponuda iz ovog vodiča odgovara na francuskom. LobbyStac
 
 ### Može li AI telefonska centrala da se isproba besplatno?
 
-Da, kod više dobavljača. Konten daje 100 minuta bez kartice, Callsens 7 dana bez naplate, a Tala 7 dana za €1 bez PDV-a. Elio nema besplatnu probu. Besplatni LobbyStack paket daje 30 minuta razgovora u pregledaču, bez kartice i broja telefona, pa se ne javlja na liniju Vaše firme.
+Da, kod više dobavljača. Konten daje 100 minuta bez kartice, Callsens 7 dana bez naplate, a Tala 7 dana za €1 bez PDV-a. Elio nema besplatnu probu. Besplatni LobbyStack paket daje 30 minuta razgovora mesečno, bez kartice. Probni broj na 14 dana postoji samo za SAD, Kanadu i Portoriko, pa ga iz Francuske testirate u pregledaču i ne javlja se na liniju Vaše firme.
 
 ### Po čemu se razlikuje od eksternog call centra?
 
@@ -141,7 +141,7 @@ Eksterni call centar stavlja čoveka na vezu i naplaćuje po pozivu; AI telefons
 
 ### Može li da prebaci poziv čoveku?
 
-Da, svih pet dobavljača iz ovog vodiča opisuje prebacivanje na Vaš tim. Vi odlučujete kada: hitni pozivi, zahtev pozivaoca ili određeni sati. Kod LobbyStacka prebacivanje ide na jedan broj. Ako ne uspe, recepcioner to kaže pozivaocu, nudi da primi poruku, a Vaš tim može da dobije obaveštenje.
+Da, svih pet dobavljača iz ovog vodiča opisuje prebacivanje na Vaš tim. Vi odlučujete kada: hitni pozivi, zahtev pozivaoca ili određeni sati. Kod LobbyStacka prebacivanje ide na Vaš broj za preusmeravanje, ili na telefon zaposlenog kada ga pozivalac traži po imenu. Ako ne uspe, recepcioner to kaže pozivaocu, nudi da primi poruku, a Vaš tim može da dobije obaveštenje.
 
 ### Da li moram da promenim operatera?
 
@@ -149,4 +149,4 @@ Ne. Zadržavate liniju i preusmeravate je na broj AI centrale: sve pozive, ili s
 
 ## Testirajte AI centralu na svojim pravim pozivima
 
-Zapišite broj poziva iz prošlog meseca i njihovo prosečno trajanje, pa uporedite dve ili tri ponude u tabeli za 40 i 100 poziva. Za probu LobbyStacka, besplatni paket daje 30 minuta razgovora u pregledaču, bez kartice i broja telefona. Pozovite ga na francuskom sa najtežim pitanjima pre nego što platite paket i uključite preusmeravanje. [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) ili [pogledajte cene](/sr/pricing/).
+Zapišite broj poziva iz prošlog meseca i njihovo prosečno trajanje, pa uporedite dve ili tri ponude u tabeli za 40 i 100 poziva. Za probu LobbyStacka, besplatni paket daje 30 minuta razgovora mesečno, bez kartice. Iz Francuske ih koristite u pregledaču, jer je probni broj na 14 dana samo za SAD, Kanadu i Portoriko. Pozovite ga na francuskom sa najtežim pitanjima pre nego što platite paket i uključite preusmeravanje. [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) ili [pogledajte cene](/sr/pricing/).

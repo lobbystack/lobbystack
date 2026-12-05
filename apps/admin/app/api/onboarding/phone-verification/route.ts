@@ -1,7 +1,7 @@
 import type { CountryCode } from "libphonenumber-js";
 import { NextResponse } from "next/server";
 
-import { startOnboardingPhoneVerification } from "@lobbystack/domain";
+import { neutralRefusal, startOnboardingPhoneVerification } from "@lobbystack/domain";
 import { normalizeInterfaceLocale } from "@lobbystack/shared";
 import { jsonError } from "@/lib/api-helpers";
 import { operatorRoute } from "@/lib/operator-request";
@@ -17,7 +17,7 @@ export const POST = operatorRoute(async ({ userId, businessId, body, domain }) =
   const phoneE164 = typeof body.phoneNumber === "string" && /^[A-Z]{2}$/.test(countryCode) ? normalizePhoneNumber(body.phoneNumber, { defaultCountry: countryCode as CountryCode }) : undefined;
   if (!phoneE164) return jsonError("Enter a valid mobile number.", 422, "phone_number_invalid");
   // The trial number comes from the phone's country, so the phone has to be from the country picked.
-  if (inferPhoneCountry(phoneE164) !== countryCode) return jsonError("This number isn't from the country you picked.", 422, "phone_country_mismatch");
+  if (inferPhoneCountry(phoneE164) !== countryCode) throw neutralRefusal("phone_country_mismatch");
   const locale = normalizeInterfaceLocale(typeof body.locale === "string" ? body.locale : null) ?? "en";
   const { attemptId } = await startOnboardingPhoneVerification(domain, { userId, businessId, phoneE164, countryCode, locale }, getOnboardingPhoneVerifyProvider());
   return NextResponse.json({ attemptId, phoneE164 }, { status: 202 });

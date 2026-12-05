@@ -20,6 +20,6 @@ export const GET = operatorRoute(async ({ request, businessId, transaction }) =>
 export const POST = operatorRoute(async ({ userId, businessId, body, domain }) => {
   if (!extraNumbersProductId(process.env) || !process.env.POLAR_ACCESS_TOKEN) return jsonError("This deployment doesn't sell extra numbers.", 409);
   if (body.agentId !== undefined && !isUuid(body.agentId)) return jsonError("agentId must be a UUID.");
-  const requestId = await createExtraNumbersCheckoutRequest(domain, { userId, businessId, agentId: typeof body.agentId === "string" ? body.agentId : null });
+  const requestId = await createExtraNumbersCheckoutRequest(domain, { userId, businessId, agentId: typeof body.agentId === "string" ? body.agentId : null, forRegistration: body.forRegistration === true });
   return NextResponse.json({ requestId }, { status: 202 });
 });
