@@ -47,8 +47,12 @@ export type RouteOptions = {
   maxBodyBytes?: number;
 };
 
-/** The body's text, read no further than the limit. A larger body throws a 413 response. */
-export async function readTextWithin(request: Request, maxBytes: number): Promise<string> {
+/**
+ * The body's bytes, read no further than the limit. A larger body throws a
+ * 413 response. The stream is counted as it arrives, so neither a missing
+ * content-length nor a false one lets a body past the limit.
+ */
+async function readBytesWithin(request: Request, maxBytes: number): Promise<Uint8Array<ArrayBuffer>> {
   const tooLarge = () => jsonError("The request body is too large.", 413, "body_too_large");
   if (Number(request.headers.get("content-length") ?? 0) > maxBytes) throw tooLarge();
   const chunks: Uint8Array[] = [];
@@ -64,7 +68,33 @@ export async function readTextWithin(request: Request, maxBytes: number): Promis
     }
     chunks.push(value);
   }
-  return Buffer.concat(chunks).toString("utf8");
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return bytes;
+}
+
+/** The body's text, read no further than the limit. A larger body throws a 413 response. */
+export async function readTextWithin(request: Request, maxBytes: number): Promise<string> {
+  const bytes = await readBytesWithin(request, maxBytes);
+  return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString("utf8");
+}
+
+/**
+ * The body as form data, read no further than the limit, or null when it
+ * isn't a form. A larger body throws a 413 response.
+ */
+export async function readFormDataWithin(request: Request, maxBytes: number): Promise<FormData | null> {
+  const bytes = await readBytesWithin(request, maxBytes);
+  const contentType = request.headers.get("content-type");
+  try {
+    return await new Response(bytes, contentType ? { headers: { "content-type": contentType } } : {}).formData();
+  } catch {
+    return null;
+  }
 }
 
 async function readBody(request: Request, maxBytes?: number): Promise<Record<string, unknown>> {
