@@ -21,6 +21,24 @@ test("login and signup pages expose accessible auth forms", async ({ page }) => 
   await expect(page.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/en/login");
 });
 
+test("sign-in errors say whether Google's sign-in expired or something else failed", async ({ page }) => {
+  // The e2e server has no Google OAuth client, so the browser is told Google is offered.
+  await page.route("**/api/auth/providers", route => route.fulfill({ json: { google: true, passkey: false } }));
+  await page.goto("/login?error=state_mismatch");
+  await expect(page).toHaveURL(/\/[a-z]{2}\/login\?error=state_mismatch$/);
+  await page.goto("/en/login?error=state_mismatch");
+  await expect(page.getByText("Your Google sign-in expired. Try again.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeEnabled();
+
+  await page.goto("/fr/signup?google=error&error=state_mismatch");
+  await expect(page.getByText("Votre connexion Google a expiré. Réessayez.")).toBeVisible();
+
+  // An MCP client the server doesn't know lands on the sign-in page too.
+  await page.goto("/en/login?error=invalid_client&error_description=client+not+found");
+  await expect(page.getByText("We couldn't sign you in. Try again.")).toBeVisible();
+  await expect(page.getByText("We couldn't sign you in with Google. Try again.")).toHaveCount(0);
+});
+
 test("legacy auth URLs redirect permanently to the canonical locale", async ({ page }) => {
   const response = await page.request.get("/login?lng=fr&campaign=fall", { maxRedirects: 0 });
   expect(response.status()).toBe(308);

@@ -32,7 +32,7 @@ async function startGoogle() {
   const start = await auth.handler(new Request(`${base}/api/auth/sign-in/social`, {
     method: "POST",
     headers: clientHeaders(),
-    body: JSON.stringify({ provider: "google", callbackURL: `${page}&google=login`, newUserCallbackURL: `${page}&google=signup`, errorCallbackURL: page, additionalData: { preferredLocale: "fr" } }),
+    body: JSON.stringify({ provider: "google", callbackURL: `${page}&google=login`, newUserCallbackURL: `${page}&google=signup`, errorCallbackURL: `${page}&google=error`, additionalData: { preferredLocale: "fr" } }),
   }));
   const authorize = new URL((await start.json() as { url: string }).url);
   return { auth, start, authorize };
@@ -105,6 +105,14 @@ it("sends a Google answer it can't match to a sign-in back to the sign-in page w
   expect(isLegacyPublicRoutePath("/login")).toBe(true);
 });
 
+it("sends a sign-in whose state cookie another start replaced back to its own page, marked as Google's", async () => {
+  const { auth, authorize } = await startGoogle();
+  // A second tab's start replaced the cookie, so this one arrives without its own.
+  const callback = await auth.handler(new Request(`${base}/api/auth/callback/google?code=fixture&state=${authorize.searchParams.get("state")}`, { headers: hostBrand }));
+  expect(callback.headers.get("location")).toBe(`${page}&google=error&error=state_mismatch`);
+  expect(store.tables.session).toEqual([]);
+});
+
 it("links Google to an existing verified account with the same email", async () => {
   seedUser(true);
   const { callback } = await signInWithGoogle({ sub: "google-owner", email: "owner@example.invalid", email_verified: true });
@@ -116,7 +124,7 @@ it("links Google to an existing verified account with the same email", async () 
 it("refuses to link a Google identity whose email Google hasn't verified", async () => {
   seedUser(true);
   const { callback } = await signInWithGoogle({ sub: "google-owner", email: "owner@example.invalid", email_verified: false });
-  expect(callback.headers.get("location")).toBe(`${page}&error=account_not_linked`);
+  expect(callback.headers.get("location")).toBe(`${page}&google=error&error=account_not_linked`);
   expect(store.tables.account?.map(account => account.providerId)).toEqual(["credential"]);
   expect(store.tables.session).toEqual([]);
 });
@@ -124,7 +132,7 @@ it("refuses to link a Google identity whose email Google hasn't verified", async
 it("refuses to link an existing account that never verified its email", async () => {
   seedUser(false);
   const { callback } = await signInWithGoogle({ sub: "google-owner", email: "owner@example.invalid", email_verified: true });
-  expect(callback.headers.get("location")).toBe(`${page}&error=account_not_linked`);
+  expect(callback.headers.get("location")).toBe(`${page}&google=error&error=account_not_linked`);
   expect(store.tables.account?.map(account => account.providerId)).toEqual(["credential"]);
   expect(store.tables.session).toEqual([]);
 });
