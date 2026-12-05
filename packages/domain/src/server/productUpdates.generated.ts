@@ -204,17 +204,17 @@ export const PRODUCT_UPDATE_ENTRIES: readonly ProductUpdateEntry[] = [
       },
       "fr": {
         "title": "Votre agent explique les termes de votre domaine",
-        "description": "Les appelants peuvent demander ce que veut dire un terme ou une intervention. Votre agent l'explique comme une information générale, et une règle désactive ce comportement.",
+        "description": "Un appelant peut demander ce que veut dire un terme ou un soin. Votre agent l'explique à titre d'information générale, et une règle suffit pour l'en empêcher.",
         "href": "https://lobbystack.com/fr/changelog/#general-knowledge"
       },
       "es": {
         "title": "Su agente explica los términos de su sector",
-        "description": "Quien llama puede preguntar qué significa un término o un procedimiento. Su agente lo explica como información general, y una regla lo desactiva.",
+        "description": "Quien llama puede preguntar qué significa un término o un tratamiento. Su agente lo explica como información general, y una regla basta para desactivarlo.",
         "href": "https://lobbystack.com/es/changelog/#general-knowledge"
       },
       "sr": {
         "title": "Agent objašnjava pojmove iz vaše oblasti",
-        "description": "Pozivaoci mogu da pitaju šta znači neki pojam ili postupak. Agent to objasni kao opštu informaciju, a pravilo to isključuje.",
+        "description": "Pozivalac može da pita šta znači neki pojam ili tretman. Agent to objasni kao opštu informaciju, a jedno pravilo je dovoljno da to isključite.",
         "href": "https://lobbystack.com/sr/changelog/#general-knowledge"
       }
     }

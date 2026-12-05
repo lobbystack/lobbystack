@@ -1,6 +1,6 @@
 ---
 title: "Agent objašnjava pojmove iz vaše oblasti"
-description: "Pozivaoci mogu da pitaju šta znači neki pojam ili postupak. Agent to objasni kao opštu informaciju, a pravilo to isključuje."
+description: "Pozivalac može da pita šta znači neki pojam ili tretman. Agent to objasni kao opštu informaciju, a jedno pravilo je dovoljno da to isključite."
 pubDate: 2026-12-05
 locale: "sr"
 canonicalSlug: "general-knowledge"
@@ -9,8 +9,8 @@ notify: true
 dashboardHref: "/agents/primary/rules"
 ---
 
-Agent sada odgovara na opšta pitanja o vašoj oblasti, na primer šta je lečenje kanala korena zuba ili šta je SIP trank. Kaže da je odgovor opšti, pa ponudi pomoć oko vašeg posla. Cene, radno vreme i pravila poslovanja i dalje uzima samo iz vaših informacija. Agent ne daje medicinske, pravne ni finansijske savete i odbija zahteve koji nemaju veze s vašim poslom, kao što su domaći zadaci ili sinoćnji rezultat utakmice.
+Agent sada odgovara na opšta pitanja iz vaše oblasti, na primer šta je lečenje kanala korena zuba ili šta je balajaž. Kaže da je odgovor opšti, pa ponudi pomoć oko svega što se tiče vašeg posla. Cene, radno vreme i pravila poslovanja i dalje uzima samo iz vaših informacija. Agent ne daje medicinske, pravne ni finansijske savete i odbija sve što nema veze s vašim poslom, recimo domaći zadatak ili sinoćni rezultat utakmice.
 
-Ako želite da se agent drži samo vaših informacija, dodajte pravilo kao što je „Odgovaraj samo iz naših informacija“ na stranici **Pravila**.
+Ako želite da se agent drži samo vaših informacija, na stranici **Pravila** dodajte pravilo kao što je „Odgovaraj samo na osnovu naših informacija“.
 
-Pozivaoci mogu da pitaju i o samom agentu. Kaže da je AI recepcioner i navodi model koji ga pokreće samo ako ga vaše informacije navode.
+Pozivaoci mogu da pitaju i o samom agentu. Agent kaže da je u pitanju veštačka inteligencija, a model koji ga pokreće navodi samo ako ga navode vaše informacije.
