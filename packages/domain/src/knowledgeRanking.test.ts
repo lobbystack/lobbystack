@@ -324,6 +324,14 @@ describe("pricing pages on a price question", () => {
     expect(fused.slice(0, 3).filter((passage) => passage.sourceUrl?.includes("/pricing")).length).toBe(2);
     expect(fused).toHaveLength(5);
   });
+
+  it("still return their further passages ahead of passages only the embedding side found", () => {
+    const pricing = ["plans", "faq", "support", "editions"].map((id, index) => ({ ...page(id, index < 2 ? "https://example.com/pricing" : "https://example.com/pricing/self-hosted"), documentId: index < 2 ? "pricing" : "self-hosted" }));
+    const nearest = ["parking", "hours", "team", "careers"].map((id) => page(id, `https://example.com/${id}`));
+    const fused = fuseKnowledgeRanks([pricing, [...pricing, ...nearest]], 6, { priceQuestion: true, pricingPages: pricing, keywordMatches: new Set(pricing.map((passage) => passage.chunkId)) });
+    expect(fused.slice(0, 4).map((passage) => passage.chunkId)).toEqual(["plans", "faq", "support", "editions"]);
+    expect(fused).toHaveLength(6);
+  });
 });
 
 describe("rerankedLookupResult", () => {

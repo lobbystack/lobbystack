@@ -21,6 +21,13 @@ describe("parseRerankReply", () => {
     expect(parseRerankReply("None", 3, 6)).toEqual([]);
     expect(() => parseRerankReply("I can't tell.", 3, 6)).toThrow("rerank_unreadable");
   });
+
+  it("refuses a sentence around numbers, and a reply whose numbers name no candidate", () => {
+    expect(() => parseRerankReply("Passage 2 helps most, then 0.", 3, 6)).toThrow("rerank_unreadable");
+    expect(() => parseRerankReply("None of these, but 1 is close", 3, 6)).toThrow("rerank_unreadable");
+    expect(() => parseRerankReply("7, 9", 3, 6)).toThrow("rerank_unreadable");
+    expect(parseRerankReply("[2], [0].", 3, 6)).toEqual([2, 0]);
+  });
 });
 
 describe("responsesReranker", () => {
@@ -30,8 +37,10 @@ describe("responsesReranker", () => {
     await expect(responsesReranker({ apiKey: "key" }).rerank({ question: "Where do I park?", candidates, limit: 6, onUsage })).resolves.toEqual([1, 0]);
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://api.openai.com/v1/responses");
-    expect(JSON.parse(String(init.body))).toMatchObject({ model: "gpt-5.4-nano", input: expect.stringContaining("[1] Parking\nPark behind the building.") });
+    expect(JSON.parse(String(init.body))).toMatchObject({ model: "gpt-5.4-nano", store: false, input: expect.stringContaining("[1] Parking\nPark behind the building.") });
     expect(onUsage).toHaveBeenCalledWith({ inputTokens: 120, outputTokens: 3 });
+    // Only the question and the candidates go out.
+    expect(Object.keys(JSON.parse(String(init.body))).sort()).toEqual(["input", "instructions", "model", "reasoning", "store"]);
   });
 
   it("throws on an error status, so search keeps its own order", async () => {

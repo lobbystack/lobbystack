@@ -39,9 +39,14 @@ function numbered(candidates: readonly RerankCandidate[]): string {
   return candidates.map((candidate, index) => `[${index}] ${candidate.title}\n${candidate.text.slice(0, CANDIDATE_CHARACTERS)}`).join("\n\n");
 }
 
-/** The indexes a reply lists, in its order, once each and in range. "none" lists none. */
+/**
+ * The indexes a reply lists, in its order, once each and in range; a number
+ * that names no candidate is skipped. "none" lists none. Any other reply,
+ * such as a sentence, throws.
+ */
 export function parseRerankReply(reply: string, count: number, limit: number): number[] {
-  if (/^\s*none\b/i.test(reply)) return [];
+  if (/^\s*none\.?\s*$/i.test(reply)) return [];
+  if (!/^[\s\d,[\]]*\.?\s*$/.test(reply)) throw new Error("rerank_unreadable");
   const order: number[] = [];
   for (const match of reply.matchAll(/\d+/g)) {
     const index = Number(match[0]);
@@ -70,7 +75,7 @@ export function responsesReranker(config: { apiKey?: string; baseURL?: string; m
   return {
     name: `responses:${model}`,
     async rerank({ question, candidates, limit, signal, onUsage }) {
-      const payload = await postJson(url, config.apiKey, { model, reasoning: { effort: "low" }, instructions: INSTRUCTIONS.replace("LIMIT", String(limit)), input: `Question: ${question}\n\n${numbered(candidates)}` }, signal);
+      const payload = await postJson(url, config.apiKey, { model, store: false, reasoning: { effort: "low" }, instructions: INSTRUCTIONS.replace("LIMIT", String(limit)), input: `Question: ${question}\n\n${numbered(candidates)}` }, signal);
       onUsage?.(usageOf(payload));
       const text = typeof payload.output_text === "string" ? payload.output_text
         : ((payload.output as Array<{ content?: Array<{ type?: string; text?: string }> }> | undefined) ?? []).flatMap((item) => item.content ?? []).filter((part) => part.type === "output_text").map((part) => part.text ?? "").join("");

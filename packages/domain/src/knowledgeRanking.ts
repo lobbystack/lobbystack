@@ -279,9 +279,11 @@ export function isPricingPassage(passage: Pick<KnowledgePassage, "sourceUrl">): 
  * lists still decide their order and which language copy stays; their order
  * in `pricingPages` breaks ties. The best pricing passage then takes first
  * place, even when it ranked below a page that both lists placed first.
- * Pricing pages take PRICING_PLACES places at most.
+ * Pricing pages take PRICING_PLACES places at most ahead of other passages
+ * the keyword side matched; pass those passages' chunk ids as
+ * `keywordMatches`. Without it, every other passage counts as matched.
  */
-export function fuseKnowledgeRanks(lists: KnowledgePassage[][], limit = 6, options: { pricingPages?: KnowledgePassage[]; priceQuestion?: boolean } = {}): KnowledgePassage[] {
+export function fuseKnowledgeRanks(lists: KnowledgePassage[][], limit = 6, options: { pricingPages?: KnowledgePassage[]; priceQuestion?: boolean; keywordMatches?: ReadonlySet<string> } = {}): KnowledgePassage[] {
   const ranked = new Map<string, { passage: KnowledgePassage; score: number }>();
   const add = (passage: KnowledgePassage, score: number) => {
     const existing = ranked.get(passage.chunkId);
@@ -331,14 +333,21 @@ export function fuseKnowledgeRanks(lists: KnowledgePassage[][], limit = 6, optio
   if (options.pricingPages) {
     const pricing = results.findIndex(isPricingPassage);
     if (pricing > 0) results.unshift(...results.splice(pricing, 1));
-    // Pricing pages take PRICING_PLACES places at most; their further passages follow every other passage.
+    // Pricing pages take PRICING_PLACES places at most. Their further passages wait behind the passages the
+    // keyword side matched too, but not behind ones only the embedding side found: that side always returns its
+    // nearest passages, related or not, and they mustn't push out the pricing pages' answer.
     let kept = 0;
     const extra: KnowledgePassage[] = [];
-    results = results.filter(passage => {
-      if (!isPricingPassage(passage) || kept++ < PRICING_PLACES) return true;
-      extra.push(passage);
-      return false;
-    }).concat(extra);
+    const capped: KnowledgePassage[] = [];
+    for (const passage of results) {
+      if (isPricingPassage(passage)) {
+        (kept++ < PRICING_PLACES ? capped : extra).push(passage);
+        continue;
+      }
+      if (extra.length && options.keywordMatches && !options.keywordMatches.has(passage.chunkId)) capped.push(...extra.splice(0));
+      capped.push(passage);
+    }
+    results = [...capped, ...extra];
   }
   return results.slice(0, limit);
 }

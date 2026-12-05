@@ -821,8 +821,11 @@ const RERANK_CANDIDATES = 18;
 const RERANK_TIMEOUT_MS = 2500;
 const rerankDuration = ragMeter.createHistogram("rag.rerank.duration_ms", { unit: "ms" });
 
+/** How a search's rerank went: what it picked, or why it kept the search's own order. */
+type RerankReport = { reranker: string; outcome: "picked" | "none" | "failed"; durationMs: number };
+
 /** Picks a search's passages from its fused candidates, given the entries' distances to the question. */
-type KnowledgePick = (candidates: KnowledgePassage[], nearestEntries: Array<{ id: string; distance: number }>) => Promise<KnowledgePassage[]>;
+type KnowledgePick = (candidates: KnowledgePassage[], nearestEntries: Array<{ id: string; distance: number }>) => Promise<{ passages: KnowledgePassage[]; rerank?: RerankReport }>;
 
 /** The most statements one search runs at once, each on its own pooled connection. */
 const SEARCH_CONNECTIONS = 3;
@@ -915,11 +918,13 @@ export async function searchKnowledgeEvidence(
   const [lexicalResult, semanticResult, pricingResult, entryResult] = await Promise.allSettled([lexical, semantic, pricing, entries]);
   const mode = semanticResult.status === "fulfilled" ? "hybrid" as const : "keyword" as const;
   // Every phrasing's lists count alike.
+  const lexicalLists = lexicalResult.status === "fulfilled" ? lexicalResult.value : [];
   let candidates = fuseKnowledgeRanks([
-    ...(lexicalResult.status === "fulfilled" ? lexicalResult.value : []),
+    ...lexicalLists,
     ...(semanticResult.status === "fulfilled" ? semanticResult.value : []),
-  ], input.pick ? RERANK_CANDIDATES : Math.min(6, Math.max(1, input.limit ?? 6)), priceQuestion ? { priceQuestion, pricingPages: pricingResult.status === "fulfilled" ? pricingResult.value : [] } : { priceQuestion });
-  if (input.pick) candidates = await input.pick(candidates, entryResult.status === "fulfilled" ? entryResult.value : []);
+  ], input.pick ? RERANK_CANDIDATES : Math.min(6, Math.max(1, input.limit ?? 6)), priceQuestion ? { priceQuestion, pricingPages: pricingResult.status === "fulfilled" ? pricingResult.value : [], keywordMatches: new Set(lexicalLists.flat().map(p => p.chunkId)) } : { priceQuestion });
+  let rerank: RerankReport | undefined;
+  if (input.pick) ({ passages: candidates, rerank } = await input.pick(candidates, entryResult.status === "fulfilled" ? entryResult.value : []));
   // Recheck revisions after parallel retrieval so an in-flight edit cannot label old chunks as current.
   let validationFailed = false;
   const current = candidates.length ? await execute(sql`${select} WHERE ${filters} AND (${sql.join(candidates.map(p => sql`(c.document_id = ${p.documentId} AND d.revision = ${p.sourceRevision} AND c.sequence BETWEEN ${p.sequence - 1} AND ${p.sequence + 1})`), sql` OR `)})`).catch(() => { validationFailed = true; return []; }) : [];
@@ -955,6 +960,7 @@ export async function searchKnowledgeEvidence(
       mode, outcome, resultCount: matches.length, durationMs: Math.round(durationMs), fallbackUsed: mode === "keyword",
       ...(keywordFailure ? { keywordFailure } : {}),
       ...(semanticFailure ? { semanticFailure } : {}),
+      ...(rerank ? { reranker: rerank.reranker, rerankOutcome: rerank.outcome, rerankDurationMs: Math.round(rerank.durationMs) } : {}),
       ...(input.callId ? { callId: input.callId } : {}),
       ...(input.turnId ? { turnId: input.turnId } : {}),
     },
@@ -1046,7 +1052,7 @@ export async function loadSnapshotAgent(
  * holds; without them, the scope's entries are read as the snapshot reads
  * them. When search fails, matching entries still answer, and the outcome is
  * unavailable only with nothing to return.
-  *
+ *
  * With `rerank`, as in written conversations, the context's reranker reads
  * the search's best 18 passages and the matching entries and picks up to 6,
  * best first. A reranker that picks none, fails, or takes longer than
@@ -1065,19 +1071,26 @@ export async function searchAgentKnowledge(
   const pick: KnowledgePick | undefined = reranker ? async (candidates, nearestEntries) => {
     const entryMatches = rankKnowledgeEntries(entries, phrasings, nearestEntries).slice(0, 6);
     const pool = [...entryMatches.map((entry) => ({ kind: "entry" as const, id: entry.sourceId, title: entry.title, text: entry.text })), ...candidates.map((passage) => ({ kind: "document" as const, id: passage.chunkId, title: passage.title, text: passage.content }))];
+    // Nothing found, nothing to order.
+    if (!pool.length) return { passages: [] };
     const startedAt = performance.now();
+    const report = (outcome: RerankReport["outcome"]): RerankReport => {
+      const durationMs = performance.now() - startedAt;
+      rerankDuration.record(durationMs, { operation: "knowledge.rerank", reranker: reranker.name, outcome });
+      return { reranker: reranker.name, outcome, durationMs };
+    };
     try {
-      const order = await reranker.rerank({ question: phrasings.join(" / "), candidates: pool, limit: 6, signal: AbortSignal.timeout(RERANK_TIMEOUT_MS) });
-      rerankDuration.record(performance.now() - startedAt, { operation: "knowledge.rerank", reranker: reranker.name, outcome: order.length ? "picked" : "none" });
-      picked = order.map((index) => ({ kind: pool[index]!.kind, id: pool[index]!.id }));
+      const order = await reranker.rerank({ question: phrasings.join(" / "), candidates: pool.map(({ title, text }) => ({ title, text })), limit: 6, signal: AbortSignal.timeout(RERANK_TIMEOUT_MS) });
+      // Only an index into the pool names a candidate, so a reranker can reorder what the search found but never add to it.
+      const chosen = [...new Set(order)].flatMap((index) => Number.isInteger(index) && pool[index] ? [{ kind: pool[index].kind, id: pool[index].id }] : []);
       // A reranker that finds nothing helping keeps the search's order: trusting it emptied an answerable question in one benchmark run of three.
-      if (!picked.length) { picked = null; return candidates.slice(0, 6); }
-      const chosen = new Set(picked.filter((item) => item.kind === "document").map((item) => item.id));
-      return candidates.filter((passage) => chosen.has(passage.chunkId));
+      if (!chosen.length) return { passages: candidates.slice(0, 6), rerank: report("none") };
+      picked = chosen;
+      const documents = new Set(chosen.filter((item) => item.kind === "document").map((item) => item.id));
+      return { passages: candidates.filter((passage) => documents.has(passage.chunkId)), rerank: report("picked") };
     } catch {
       // A slow or failed reranker leaves the search's own order.
-      rerankDuration.record(performance.now() - startedAt, { operation: "knowledge.rerank", reranker: reranker.name, outcome: "failed" });
-      return candidates.slice(0, 6);
+      return { passages: candidates.slice(0, 6), rerank: report("failed") };
     }
   } : undefined;
   const evidence = await searchKnowledgeEvidence(context, { businessId: input.businessId, query: input.query, restatements: input.restatements ?? [], limit: 6, agentId: input.agentId ?? null, entryIds: entries.map((entry) => entry.id), ...(input.callId ? { callId: input.callId } : {}), ...(pick ? { pick } : {}) }).catch(() => null);
@@ -1085,7 +1098,6 @@ export async function searchAgentKnowledge(
   if (!picked || !evidence) return knowledgeLookupResult(evidence, ranked);
   return rerankedLookupResult(evidence, picked, entries);
 }
-
 
 type SnapshotKnowledge = { knowledgeSnippets: KnowledgeSnippet[]; knowledgeDigest: string };
 
