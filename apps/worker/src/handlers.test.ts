@@ -9,7 +9,7 @@ import { queueDailyOperatorSummaries, queuePlanReminderEmail, queueWelcomeEmail 
 import { NUMBER_ORDER_MAX_WAIT_MS, claimNumberProvisioning, completeNumberProvisioning, deferNumberProvisioning, failNumberProvisioning, numberProvisioningLeaseEndsAt } from "@lobbystack/domain";
 import { PolarRequestError } from "@lobbystack/providers/polar/polarBilling";
 import { CarrierNumberMissingError, NumberOrderPendingError } from "@lobbystack/providers/telephony/types";
-import { brandForEmail, businessExists, businessGetsHostEmails, forgetCachedBrands, marketingEmailRecipient, readMarketingUnsubscribeToken, loadNumberReleaseEmail, loadNumberTrialEmail, type Brand } from "@lobbystack/domain";
+import { brandForEmail, businessExists, businessGetsHostEmails, forgetCachedBrands, marketingEmailRecipient, readMarketingUnsubscribeToken, loadNumberReleaseEmail, loadNumberTrialEmail, queueNumberWaitlistEmails, type Brand } from "@lobbystack/domain";
 import { advancePartnerLifecycles, claimPartnerCheckoutRequest, deferPartnerCheckoutRequest, keepPartnerTrialNumber, loadPartnerCheckoutRequest, loadPoolUsageEvent, markPartnerCheckoutCreated, markPartnerCheckoutFailed, partnerCheckoutLeaseEndsAt, PartnerLifecycleError, reconcilePartnerTier, settleExtraNumberCharges, settlePartnerNumberCharges, extraNumbersSubscriptionChange, loadExtraNumbersCheckoutRequest, syncPolarBilling } from "@lobbystack/domain";
 import { checkPartnerCustomDomains, provisionPartnerCustomDomain, removePartnerCustomHostname, syncBusinessOverage } from "@lobbystack/domain";
 import { FakeCustomHostnames, FakeTxtRecords } from "@lobbystack/providers/customHostnames/fakeCustomHostnames";
@@ -75,6 +75,10 @@ vi.mock("@lobbystack/domain", async (importOriginal) => {
     brandForEmail: vi.fn(actual.brandForEmail),
     loadNumberReleaseEmail: vi.fn(),
     loadNumberTrialEmail: vi.fn(),
+    sweepNumberTrial: vi.fn(async () => ({ ended: false, emails: [] })),
+    sweepNumberReleases: vi.fn(async () => 0),
+    refreshStaleRefusedCallForwards: vi.fn(async () => 0),
+    queueNumberWaitlistEmails: vi.fn(async () => 0),
     // Every business here is direct unless a test says otherwise.
     businessGetsHostEmails: vi.fn(async () => true),
     // And still exists.
@@ -357,6 +361,16 @@ describe("worker handlers", () => {
     expect(sent.html).not.toContain("Raphael");
   });
 
+  it("queues the number waitlist emails on the hourly number trial sweep", async () => {
+    const businessId = randomUUID();
+    const domain = { db: savedBranding(null) };
+    vi.mocked(queueNumberWaitlistEmails).mockResolvedValueOnce(0);
+    await expect(handleJob({ jobId: randomUUID(), businessId, type: "numberTrial.sweep", queue: "maintenance", payload: {}, trace: {}, idempotencyKey: randomUUID(), scheduled: true, recurring: true }, { domain })).resolves.toEqual({ status: "skipped", entityId: businessId });
+    vi.mocked(queueNumberWaitlistEmails).mockResolvedValueOnce(1);
+    await expect(handleJob({ jobId: randomUUID(), businessId, type: "numberTrial.sweep", queue: "maintenance", payload: {}, trace: {}, idempotencyKey: randomUUID(), scheduled: true, recurring: true }, { domain })).resolves.toEqual({ status: "completed", entityId: businessId });
+    expect(queueNumberWaitlistEmails).toHaveBeenCalledWith(domain, { businessId });
+  });
+
   it("sends a trial email from LobbyStack", async () => {
     const businessId = randomUUID(); const trialId = randomUUID();
     vi.mocked(loadNumberTrialEmail).mockResolvedValue({ to: "owner@example.test", locale: "en", firstName: "Sam", businessName: "Acme", trialNumber: "+14165550123", forwardTo: null, endsAt: new Date("2026-11-10T05:00:00Z"), callsAnswered: 3, timezone: "UTC" } as never);
@@ -415,6 +429,21 @@ describe("worker handlers", () => {
       vi.mocked(marketingEmailRecipient).mockResolvedValueOnce(null);
       await expect(send(reminder, email, businessId)).resolves.toEqual({ status: "skipped", entityId: businessId });
       expect(sendMail).not.toHaveBeenCalled();
+    });
+
+    it("record the number waitlist email once it goes out, with its country and no address", async () => {
+      const { sendMail, email } = provider();
+      const businessId = randomUUID();
+      const waitlist = { template: "number_waitlist", to: "owner@example.test", variables: { locale: "es", firstName: "Lucía", countryCode: "MX", url: "https://app.example.test/agents/primary/channels/phone" }, brand: { kind: "host" }, replyTo: null };
+      await expect(send(waitlist, email, businessId)).resolves.toEqual({ status: "completed" });
+      expect(sendMail.mock.lastCall?.[0]).toMatchObject({ to: "owner@example.test", subject: "Los números de teléfono ya están disponibles en México", headers: { "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } });
+      expect(recordProductEvent).toHaveBeenCalledWith(expect.objectContaining({ db: workerDb }), expect.objectContaining({ name: "onboarding.number_waitlist_emailed", businessId, actorType: "worker", properties: { countryCode: "MX" } }));
+      expect(JSON.stringify(vi.mocked(recordProductEvent).mock.lastCall)).not.toContain("owner@example.test");
+      // Skipped for someone who unsubscribed, so nothing is recorded.
+      vi.mocked(recordProductEvent).mockClear();
+      vi.mocked(marketingEmailRecipient).mockResolvedValueOnce({ userId, unsubscribed: true });
+      await expect(send(waitlist, email, businessId)).resolves.toEqual({ status: "skipped", entityId: businessId });
+      expect(recordProductEvent).not.toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ name: "onboarding.number_waitlist_emailed" }));
     });
 
     it("leave every other email as it was: no unsubscribe, and no opt-out check", async () => {

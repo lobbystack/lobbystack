@@ -52,6 +52,7 @@ export * from "./notifications";
 export * from "./numberTrialMarks";
 export * from "./startupConfig";
 export * from "./numberTrials";
+export * from "./numberWaitlist";
 export * from "./carrierMissingNumber";
 export { countryCodeForBusinessTimezone, countryCodeForTimezone } from "./phoneNumberMarket";
 export { browserNumberCountry, isBlockedBrowserTimezone } from "./trialEligibility";
