@@ -170,6 +170,14 @@ function latestSearch(messages: readonly ModelMessage[]): "empty" | "failed" | "
   return undefined;
 }
 
+export const SEARCH_KNOWLEDGE_DESCRIPTION = "Look up any business-specific fact not in your instructions: prices, policies, parking, payment methods, what to bring, and so on. Never guess. Make the query self-contained. Put a translation in restatements in the same call rather than searching again.";
+
+/** The searchKnowledge tool's input. Every phrasing is searched at once, so restatements add no step to a call. */
+export const searchKnowledgeInput = z.object({
+  query: z.string().describe("The question, self-contained, in the caller's words and language."),
+  restatements: z.array(z.string()).max(2).optional().describe("When the caller spoke a language other than the business's, the question translated into the business's language, searched with it. Leave it out when the caller spoke the business's language."),
+});
+
 export function createAgentTools(context: AgentToolContext): ToolSet {
   const { domain, snapshot } = context;
   const businessId = snapshot.businessId;
@@ -206,8 +214,8 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
   };
   // The agent answering searches its own sources and the shared ones still on
   // for it, then the entries its snapshot holds, as v1's knowledge search does.
-  async function searchKnowledge(query: string): Promise<{ outcome: string; matches: KnowledgeMatch[] }> {
-    const result = await searchAgentKnowledge(domain, { businessId, query, agentId: snapshot.agentId ?? null, entries: snapshot.knowledgeSnippets ?? [], ...(context.callId ? { callId: context.callId } : {}) });
+  async function searchKnowledge(query: string, restatements: readonly string[] = []): Promise<{ outcome: string; matches: KnowledgeMatch[] }> {
+    const result = await searchAgentKnowledge(domain, { businessId, query, restatements, agentId: snapshot.agentId ?? null, entries: snapshot.knowledgeSnippets ?? [], ...(context.callId ? { callId: context.callId } : {}) });
     return { outcome: result.outcome, matches: result.matches.map(({ title, text }) => ({ title, text })) };
   }
 
@@ -266,10 +274,10 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
     }),
 
     searchKnowledge: tool({
-      description: "Look up any business-specific fact not in your instructions: prices, policies, parking, payment methods, what to bring, and so on. Never guess. Make the query self-contained.",
-      inputSchema: z.object({ query: z.string() }),
-      execute: async ({ query }) => {
-        const result = await searchKnowledge(query);
+      description: SEARCH_KNOWLEDGE_DESCRIPTION,
+      inputSchema: searchKnowledgeInput,
+      execute: async ({ query, restatements }) => {
+        const result = await searchKnowledge(query, restatements);
         // "empty" means the search ran and found nothing; "unavailable" is our failure, not a gap in the knowledge.
         if (result.outcome === "empty") recordKnowledgeMiss(query);
         return result;

@@ -54,7 +54,7 @@ export const knowledgeSearchCases: KnowledgeSearchCase[] = [
   // Questions in French, Spanish and Serbian about English pages.
   { id: "fr-keep-number", category: "translated", language: "fr", question: "Est-ce que je peux garder mon numéro de téléphone actuel ?", answers: [FORWARDING] },
   { id: "fr-languages", category: "translated", language: "fr", question: "Quelles langues parle la réceptionniste ?", answers: [["70+ languages"]] },
-  { id: "fr-voices", category: "translated", language: "fr", question: "Combien de voix différentes puis-je choisir ?", answers: [["22 voices"]] },
+  { id: "fr-voices", category: "translated", language: "fr", question: "Combien de voix différentes puis-je choisir ?", answers: [["22 voices", "How many voices are there? 22"]] },
   { id: "fr-free-trial", category: "translated", language: "fr", question: "Est-ce qu'il y a un essai gratuit ?", answers: [["free for 14 days"]] },
   { id: "fr-partner-roles", category: "translated", language: "fr", question: "Quels rôles peut avoir l'équipe d'un partenaire en marque blanche ?", answers: [PARTNER_ROLES] },
   { id: "es-white-label-price", category: "translated", language: "es", question: "¿Cuánto cuesta el plan de marca blanca para agencias?", answers: [PARTNER_TIER_PRICE], forbidden: ILLUSTRATION_PRICES },

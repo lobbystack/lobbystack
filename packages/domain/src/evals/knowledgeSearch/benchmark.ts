@@ -139,14 +139,14 @@ export async function indexBenchmarkCorpus(context: DomainContext, input: { owne
 
 const placeholderVector = Array.from({ length: 1536 }, (_, index) => (index === 0 ? 1 : 0));
 
-/** Asks every case the way the agent's searchKnowledge tool does and scores the results. */
-export async function runKnowledgeSearchCases(context: DomainContext, input: { businessId: string; entries: BenchmarkEntry[]; cases: KnowledgeSearchCase[] }): Promise<BenchmarkReport> {
+/** Asks every case the way the agent's searchKnowledge tool does, with the restatements given for it, and scores the results. */
+export async function runKnowledgeSearchCases(context: DomainContext, input: { businessId: string; entries: BenchmarkEntry[]; cases: KnowledgeSearchCase[]; restatements?: ReadonlyMap<string, readonly string[]> }): Promise<BenchmarkReport> {
   const results: BenchmarkCaseResult[] = [];
   // A process's first search opens connections and compiles code; a running agent has done both.
   await searchAgentKnowledge(context, { businessId: input.businessId, query: "warm up", entries: input.entries });
   for (const testCase of input.cases) {
     const startedAt = performance.now();
-    const lookup = await searchAgentKnowledge(context, { businessId: input.businessId, query: testCase.question, entries: input.entries });
+    const lookup = await searchAgentKnowledge(context, { businessId: input.businessId, query: testCase.question, restatements: input.restatements?.get(testCase.id) ?? [], entries: input.entries });
     results.push(scoreCase(testCase, lookup.matches, performance.now() - startedAt));
   }
   return summarize(results, input.cases);

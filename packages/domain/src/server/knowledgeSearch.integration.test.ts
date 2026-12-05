@@ -124,6 +124,13 @@ describe.skipIf(!migrator)("knowledge search across languages", () => {
     expect(result.matches[0]!.content).toContain("50 cents");
   });
 
+  it("answers a French question on keywords alone through its English restatement", async () => {
+    // As when the query's embedding times out: the French words match nothing in English content.
+    const result = await searchKnowledgeEvidence({ db: worker!.db }, { businessId, query: "Combien coûte un appel ?", restatements: ["How much does a call cost?"], agentId: null });
+    expect(result).toMatchObject({ mode: "keyword", outcome: "found" });
+    expect(titles.get(result.matches[0]!.documentId)).toBe("Pricing");
+  });
+
   it("records knowledge.search_executed from a call's search, as the worker under RLS", async () => {
     await migrator!.db.update(businesses).set({ telemetryEnabled: true }).where(eq(businesses.id, businessId));
     const callId = randomUUID();

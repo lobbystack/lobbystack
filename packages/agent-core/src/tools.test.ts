@@ -435,6 +435,14 @@ describe("searchKnowledge", () => {
     return { outcome: result.outcome, titles: result.matches.map((match) => match.title) };
   }
 
+  it("searches a caller's question and its translation in one call", async () => {
+    vi.mocked(searchKnowledgeEvidence).mockResolvedValueOnce(evidence(["Pricing"]));
+    const tools = createAgentTools({ domain: { db: {} as never }, channel: "web_chat", snapshot: demoSnapshot });
+    const execute = tools.searchKnowledge!.execute! as (input: object, options: object) => Promise<{ outcome: string }>;
+    await execute({ query: "Combien coûte un appel ?", restatements: ["How much does a call cost?"] }, { toolCallId: "1", messages: [] });
+    expect(searchKnowledgeEvidence).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ query: "Combien coûte un appel ?", restatements: ["How much does a call cost?"] }));
+  });
+
   it("keeps every evidence match ahead of snippets that only share common words", async () => {
     const snippets = ["Welcome", "Team", "History", "Insurance", "Hours", "Directions", "Pets"].map(chatter);
     await expect(search("What are the parking rates?", snippets, evidence(["Parking", "Rates", "Garage"]))).resolves.toEqual({ outcome: "found", titles: ["Parking", "Rates", "Garage"] });

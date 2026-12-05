@@ -411,16 +411,19 @@ export function matchKnowledgeEntries(entries: readonly KnowledgeEntry[], query:
 const ENTRY_DISTANCE_MAX = 0.5;
 
 /**
- * The entries a question matches: by its words (matchKnowledgeEntries) and
- * by meaning, the entries whose embeddings lie nearest the question's, fused
+ * The entries a question matches: by the words of each of its phrasings
+ * (matchKnowledgeEntries) and by meaning, the entries whose embeddings lie nearest the question's, fused
  * by reciprocal rank. An entry found only by meaning must lie within
  * ENTRY_DISTANCE_MAX: the nearest entry of a business is near nothing at all
  * when no entry answers.
  */
-export function rankKnowledgeEntries(entries: readonly KnowledgeEntry[], query: string, nearest: ReadonlyArray<{ id: string; distance: number }>): KnowledgeLookupMatch[] {
+export function rankKnowledgeEntries(entries: readonly KnowledgeEntry[], query: string | readonly string[], nearest: ReadonlyArray<{ id: string; distance: number }>): KnowledgeLookupMatch[] {
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
   const scores = new Map<string, number>();
-  matchKnowledgeEntries(entries, query).forEach((match, index) => scores.set(match.sourceId, 1 / (60 + index + 1)));
+  // Each phrasing's word matches count as a list of their own.
+  for (const phrasing of typeof query === "string" ? [query] : query) {
+    matchKnowledgeEntries(entries, phrasing).forEach((match, index) => scores.set(match.sourceId, (scores.get(match.sourceId) ?? 0) + 1 / (60 + index + 1)));
+  }
   nearest.filter((row) => row.distance <= ENTRY_DISTANCE_MAX && byId.has(row.id)).forEach((row, index) => scores.set(row.id, (scores.get(row.id) ?? 0) + 1 / (60 + index + 1)));
   return [...scores.entries()].sort((a, b) => b[1] - a[1] || (byId.get(b[0])!.priority - byId.get(a[0])!.priority)).map(([id]) => {
     const entry = byId.get(id)!;

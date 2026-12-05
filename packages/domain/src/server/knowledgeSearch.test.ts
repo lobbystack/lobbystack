@@ -5,7 +5,7 @@ import type { KnowledgePassage } from "../knowledgeRanking";
 
 const mocks = vi.hoisted(() => ({ transaction: vi.fn() }));
 vi.mock("@lobbystack/db", async original => ({ ...(await original<typeof import("@lobbystack/db")>()), withBusinessTransaction: mocks.transaction }));
-import { chunkText, embeddingInputsForChunk, searchKnowledgeEvidence } from "./knowledge";
+import { chunkText, embeddingInputsForChunk, searchKnowledgeEvidence, searchPhrasings } from "./knowledge";
 import { countKnowledgeTokens, EMBEDDING_INPUT_MAX_BYTES, EMBEDDING_INPUT_TOKEN_BUDGET } from "../knowledgeRanking";
 
 const primary: KnowledgePassage = { chunkId: "chunk", documentId: "document", title: "BAA", content: "Management", sourceUrl: "https://example.com/baa", sourceRevision: 3, sequence: 1 };
@@ -125,5 +125,12 @@ describe("knowledge chunk boundaries", () => {
     expect(inputs.every(input => Buffer.byteLength(input, "utf8") <= EMBEDDING_INPUT_MAX_BYTES)).toBe(true);
     // Only whitespace at a cut is dropped.
     expect(inputs.join("").replace(/\s/g, "")).toBe(content.replace(/\s/g, ""));
+  });
+});
+
+describe("searchPhrasings", () => {
+  it("keeps the caller's words first, drops blank and repeated phrasings, and reads three at most", () => {
+    expect(searchPhrasings(" Combien coûte un appel ? ", ["How much does a call cost?", "", "combien coûte un appel ?", "Call price", "Fourth"])).toEqual(["Combien coûte un appel ?", "How much does a call cost?", "Call price"]);
+    expect(searchPhrasings("Hours?")).toEqual(["Hours?"]);
   });
 });

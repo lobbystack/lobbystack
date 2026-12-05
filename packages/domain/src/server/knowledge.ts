@@ -815,15 +815,35 @@ function searchFailureReason(error: unknown): SearchFailureReason {
   return "query_failed";
 }
 
+/** The most phrasings one search reads: the caller's words and two restatements. */
+export const KNOWLEDGE_SEARCH_PHRASINGS = 3;
+
+/** The caller's words, then up to two different restatements, each trimmed. */
+export function searchPhrasings(query: string, restatements: readonly string[] = []): string[] {
+  const phrasings: string[] = [];
+  for (const phrasing of [query, ...restatements].map(text => text.trim().slice(0, 2000))) {
+    if (phrasing && !phrasings.some(kept => kept.toLowerCase() === phrasing.toLowerCase())) phrasings.push(phrasing);
+  }
+  return phrasings.slice(0, KNOWLEDGE_SEARCH_PHRASINGS);
+}
+
+/** The lists that came back, or the first failure when none did. */
+async function eachSettled<T>(lists: Array<Promise<T[]>>): Promise<T[][]> {
+  const settled = await Promise.allSettled(lists);
+  const kept = settled.flatMap(result => result.status === "fulfilled" ? [result.value] : []);
+  if (!kept.length && settled.length) throw (settled[0] as PromiseRejectedResult).reason;
+  return kept;
+}
+
 export async function searchKnowledgeEvidence(
   context: DomainContext,
-  input: { userId?: string; businessId: string; query: string; limit?: number; callId?: string; turnId?: string; agentId?: string | null; entryIds?: readonly string[] },
+  input: { userId?: string; businessId: string; query: string; restatements?: readonly string[]; limit?: number; callId?: string; turnId?: string; agentId?: string | null; entryIds?: readonly string[] },
 ): Promise<{ matches: KnowledgePassage[]; entries?: Array<{ id: string; distance: number }>; mode: "hybrid" | "keyword"; outcome: "found" | "empty" | "unavailable"; failure?: "embedding_unavailable" | "search_unavailable"; durationMs: number }> {
   const startedAt = performance.now();
   const actor = { userId: input.userId, businessId: input.businessId, actorType: input.userId ? "operator" as const : "worker" as const };
   if (input.userId) await withBusinessTransaction(context.db, actor, tx => requireBusinessMembership(tx, { userId: input.userId!, businessId: input.businessId }));
   const query = input.query.trim().slice(0, 2000);
-  const terms = knowledgeQueryTerms(query);
+  const queries = searchPhrasings(query, input.restatements);
   const scope = { businessId: input.businessId, agentId: input.agentId ?? null };
   const select = sql`SELECT ${passageFields} ${passageFrom}`;
   const filters = passageFilters(scope);
@@ -831,35 +851,43 @@ export async function searchKnowledgeEvidence(
     await tx.execute(sql`SET LOCAL statement_timeout = '2000ms'`);
     return (await tx.execute<KnowledgePassage>(statement)).rows;
   });
-  const keywordStatement = keywordSearchStatement(scope, terms);
-  const lexical = keywordStatement ? execute(keywordStatement) : Promise.resolve([]);
+  // Each phrasing's keyword side. The side fails only when every phrasing's does.
+  const lexical = eachSettled(queries.map(phrasing => { const statement = keywordSearchStatement(scope, knowledgeQueryTerms(phrasing)); return statement ? execute(statement) : Promise.resolve([]); }));
   const fingerprint = context.embeddings?.fingerprint;
-  const queryEmbedding = (async () => {
+  // One request embeds every phrasing.
+  const queryEmbeddings = (async () => {
     if (!query || !context.embeddings) throw new Error("embedding_unavailable");
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      const [embedding] = await Promise.race([
-        context.embeddings.embed([query]),
+      const embeddings = await Promise.race([
+        context.embeddings.embed(queries),
         new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("embedding_timeout")), 1800); }),
       ]);
-      if (!embedding?.length || embedding.some(value => !Number.isFinite(value))) throw new Error("invalid_embedding");
-      return embedding;
+      if (embeddings.length !== queries.length || embeddings.some(embedding => !embedding?.length || embedding.some(value => !Number.isFinite(value)))) throw new Error("invalid_embedding");
+      return embeddings;
     } finally { if (timer) clearTimeout(timer); }
   })();
-  const semantic = queryEmbedding.then(embedding => execute(semanticSearchStatement(scope, embedding, fingerprint)));
-  // A price question also reads the pricing pages, ranked by the embedding when there is one.
-  const priceQuestion = isPriceQuestion(query);
+  const semantic = queryEmbeddings.then(embeddings => eachSettled(embeddings.map(embedding => execute(semanticSearchStatement(scope, embedding, fingerprint)))));
+  // A price question also reads the pricing pages, ranked by the caller's own words' embedding when there is one.
+  const priceQuestion = queries.some(isPriceQuestion);
   const pricing = priceQuestion
-    ? queryEmbedding.catch(() => null).then(async embedding => (await execute(pricingPageSearchStatement(scope, embedding, fingerprint))).filter(isPricingPassage))
+    ? queryEmbeddings.catch(() => null).then(async embeddings => (await execute(pricingPageSearchStatement(scope, embeddings?.[0] ?? null, fingerprint))).filter(isPricingPassage))
     : Promise.resolve([]);
-  // The entries given, by meaning, with the same embedding.
-  const entryStatement = (embedding: number[]) => input.entryIds ? entrySemanticSearchStatement(input.businessId, input.entryIds, embedding, fingerprint) : null;
-  const entries = queryEmbedding.then(async embedding => { const statement = entryStatement(embedding); return statement ? (await execute(statement)) as unknown as Array<{ id: string; distance: number }> : []; });
+  // The entries given, by meaning: each entry at its distance from the nearest phrasing.
+  const entries = queryEmbeddings.then(async embeddings => {
+    const statements = input.entryIds ? embeddings.map(embedding => entrySemanticSearchStatement(input.businessId, input.entryIds!, embedding, fingerprint)) : [];
+    const nearest = new Map<string, number>();
+    for (const rows of await Promise.all(statements.map(statement => statement ? execute(statement) as unknown as Promise<Array<{ id: string; distance: number }>> : Promise.resolve([])))) {
+      for (const row of rows) nearest.set(row.id, Math.min(nearest.get(row.id) ?? Infinity, Number(row.distance)));
+    }
+    return [...nearest].map(([id, distance]) => ({ id, distance })).sort((a, b) => a.distance - b.distance);
+  });
   const [lexicalResult, semanticResult, pricingResult, entryResult] = await Promise.allSettled([lexical, semantic, pricing, entries]);
   const mode = semanticResult.status === "fulfilled" ? "hybrid" as const : "keyword" as const;
+  // Every phrasing's lists count alike.
   const candidates = fuseKnowledgeRanks([
-    lexicalResult.status === "fulfilled" ? lexicalResult.value : [],
-    semanticResult.status === "fulfilled" ? semanticResult.value : [],
+    ...(lexicalResult.status === "fulfilled" ? lexicalResult.value : []),
+    ...(semanticResult.status === "fulfilled" ? semanticResult.value : []),
   ], Math.min(6, Math.max(1, input.limit ?? 6)), priceQuestion ? { priceQuestion, pricingPages: pricingResult.status === "fulfilled" ? pricingResult.value : [] } : { priceQuestion });
   // Recheck revisions after parallel retrieval so an in-flight edit cannot label old chunks as current.
   let validationFailed = false;
@@ -900,7 +928,7 @@ export async function searchKnowledgeEvidence(
       ...(input.turnId ? { turnId: input.turnId } : {}),
     },
   });
-  return { matches, entries: entryResult.status === "fulfilled" ? entryResult.value.map(row => ({ id: row.id, distance: Number(row.distance) })) : [], mode, outcome, durationMs, ...(failed ? { failure: "search_unavailable" as const } : semanticResult.status === "rejected" ? { failure: "embedding_unavailable" as const } : {}) };
+  return { matches, entries: entryResult.status === "fulfilled" ? entryResult.value : [], mode, outcome, durationMs, ...(failed ? { failure: "search_unavailable" as const } : semanticResult.status === "rejected" ? { failure: "embedding_unavailable" as const } : {}) };
 }
 
 export async function loadLatestBusinessSnapshot(
@@ -980,18 +1008,21 @@ export async function loadSnapshotAgent(
 /**
  * Looks a question up the way the agent does: the passages search finds in
  * the scope's websites and files, and the text entries and FAQs that match
- * the question's words or meaning, ranked together within the token budget. The agent passes the entries its snapshot
+ * the question's words or meaning, ranked together within the token budget.
+ * `restatements` are up to two more phrasings of the question, such as the
+ * business's own terms for what the caller asked; every phrasing is searched
+ * at once and their results fused. The agent passes the entries its snapshot
  * holds; without them, the scope's entries are read as the snapshot reads
  * them. When search fails, matching entries still answer, and the outcome is
  * unavailable only with nothing to return.
  */
 export async function searchAgentKnowledge(
   context: DomainContext,
-  input: { businessId: string; query: string; agentId?: string | null; callId?: string; entries?: readonly KnowledgeEntry[] },
+  input: { businessId: string; query: string; restatements?: readonly string[]; agentId?: string | null; callId?: string; entries?: readonly KnowledgeEntry[] },
 ): Promise<{ outcome: "found" | "empty" | "unavailable"; matches: KnowledgeLookupMatch[] }> {
   const entries = input.entries ?? await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => (await snapshotKnowledge(tx, input.businessId, knowledgeScopeFor(input.agentId))).knowledgeSnippets);
-  const evidence = await searchKnowledgeEvidence(context, { businessId: input.businessId, query: input.query, limit: 6, agentId: input.agentId ?? null, entryIds: entries.map((entry) => entry.id), ...(input.callId ? { callId: input.callId } : {}) }).catch(() => null);
-  return knowledgeLookupResult(evidence, rankKnowledgeEntries(entries, input.query, evidence?.entries ?? []));
+  const evidence = await searchKnowledgeEvidence(context, { businessId: input.businessId, query: input.query, restatements: input.restatements ?? [], limit: 6, agentId: input.agentId ?? null, entryIds: entries.map((entry) => entry.id), ...(input.callId ? { callId: input.callId } : {}) }).catch(() => null);
+  return knowledgeLookupResult(evidence, rankKnowledgeEntries(entries, searchPhrasings(input.query, input.restatements), evidence?.entries ?? []));
 }
 
 type SnapshotKnowledge = { knowledgeSnippets: KnowledgeSnippet[]; knowledgeDigest: string };
