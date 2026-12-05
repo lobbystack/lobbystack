@@ -210,7 +210,8 @@ export function NumberCountrySelect({ countries, id, onChange, otherCountry, pla
       <SelectTrigger className="*:data-[slot=select-value]:gap-2" id={id}>
         <SelectValue placeholder={placeholder}>{(selected: SupportedOnboardingPhoneCountry | null) => selected ? <><Flag region={selected} /><span className="truncate">{countryLabel(selected)}</span></> : placeholder}</SelectValue>
       </SelectTrigger>
-      <SelectContent>
+      {/* As wide as its longest item, so Other country stays on one line beside the short trigger. */}
+      <SelectContent className="w-auto">
         {options.map((option) => (
           <SelectItem key={option.code} value={option.code}>
             <Flag region={option.code} />
