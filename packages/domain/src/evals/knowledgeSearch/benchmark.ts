@@ -38,6 +38,8 @@ export type BenchmarkReport = {
   decorativeResults: number;
   forbiddenResults: number;
   results: number;
+  /** The share of questions with no answer in the corpus that got no result at all. */
+  noAnswerEmpty: number;
   latencyP50Ms: number;
   latencyP95Ms: number;
   byCategory: Record<string, { cases: number; recall: number }>;
@@ -98,6 +100,7 @@ export function summarize(cases: BenchmarkCaseResult[], knowledgeCases: Knowledg
     decorativeResults,
     forbiddenResults: cases.reduce((sum, result) => sum + result.forbidden, 0),
     results,
+    noAnswerEmpty: cases.filter((result) => !answerableIds.has(result.id) && result.results === 0).length / Math.max(1, cases.length - answerable.length),
     latencyP50Ms: percentile(cases.map((result) => result.durationMs), 0.5),
     latencyP95Ms: percentile(cases.map((result) => result.durationMs), 0.95),
     byCategory,
@@ -159,7 +162,7 @@ export async function deleteBenchmarkBusinesses(db: Database, ids: string[]): Pr
 /** The report's headline numbers as one Markdown table row. */
 export function reportRow(label: string, report: BenchmarkReport): string {
   const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
-  return `| ${label} | ${percent(report.recallAt6)} | ${report.mrr.toFixed(3)} | ${percent(report.junkRate)} (${report.pageCodeResults} code, ${report.decorativeResults} art) | ${report.forbiddenResults} | ${Math.round(report.latencyP50Ms)} / ${Math.round(report.latencyP95Ms)} ms |`;
+  return `| ${label} | ${percent(report.recallAt6)} | ${report.mrr.toFixed(3)} | ${percent(report.noAnswerEmpty)} | ${percent(report.junkRate)} (${report.pageCodeResults} code, ${report.decorativeResults} art) | ${report.forbiddenResults} | ${Math.round(report.latencyP50Ms)} / ${Math.round(report.latencyP95Ms)} ms |`;
 }
 
-export const REPORT_HEADER = "| Run | recall@6 | MRR | Junk results | Art prices quoted | Latency p50 / p95 |\n| --- | --- | --- | --- | --- | --- |";
+export const REPORT_HEADER = "| Run | recall@6 | MRR | No answer, empty | Junk results | Art prices quoted | Latency p50 / p95 |\n| --- | --- | --- | --- | --- | --- | --- |";

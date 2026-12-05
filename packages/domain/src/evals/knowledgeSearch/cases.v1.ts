@@ -50,6 +50,16 @@ export const knowledgeSearchCases: KnowledgeSearchCase[] = [
   { id: "no-answer-ceo-pay", category: "no_answer", language: "fr", question: "Le CEO de LobbyStack gagne combien d'argent ?", answers: [] },
   { id: "no-answer-office", category: "no_answer", language: "en", question: "Do you have an office I can visit?", answers: [] },
   { id: "no-answer-lifetime", category: "no_answer", language: "en", question: "Do you sell a lifetime deal?", answers: [] },
+  { id: "no-answer-fax", category: "no_answer", language: "en", question: "Do you have a fax number?", answers: [] },
+  { id: "no-answer-whatsapp", category: "no_answer", language: "en", question: "Can the receptionist answer customers on WhatsApp?", answers: [] },
+  { id: "no-answer-founder", category: "no_answer", language: "en", question: "Who founded LobbyStack?", answers: [] },
+  { id: "no-answer-funding", category: "no_answer", language: "en", question: "Is LobbyStack backed by venture capital?", answers: [] },
+  { id: "no-answer-customer-count", category: "no_answer", language: "en", question: "How many businesses use LobbyStack today?", answers: [] },
+  { id: "no-answer-android-app", category: "no_answer", language: "en", question: "Is there an Android app for LobbyStack?", answers: [] },
+  { id: "no-answer-soc2", category: "no_answer", language: "en", question: "Is LobbyStack SOC 2 certified?", answers: [] },
+  { id: "no-answer-mexico-office", category: "no_answer", language: "es", question: "¿Tienen oficinas en México?", answers: [] },
+  { id: "no-answer-weather", category: "no_answer", language: "fr", question: "Quel temps fera-t-il demain à Montréal ?", answers: [] },
+  { id: "no-answer-capital", category: "no_answer", language: "en", question: "What's the capital of Australia?", answers: [] },
 
   // Questions in French, Spanish and Serbian about English pages.
   { id: "fr-keep-number", category: "translated", language: "fr", question: "Est-ce que je peux garder mon numéro de téléphone actuel ?", answers: [FORWARDING] },
