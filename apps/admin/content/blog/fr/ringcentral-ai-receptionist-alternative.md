@@ -89,7 +89,7 @@ Les deux produits au 9 octobre 2026 :
 | Calendriers | Google et Outlook | Google Calendar, Cal.com et Calendly |
 | CRM | Salesforce, HubSpot et Zoho intégrés | Webhooks et API REST ; Zapier s'y connecte |
 | Réponses IA aux SMS | Oui, avec son agent SMS IA (RingCentral précise que des frais supplémentaires peuvent s'appliquer) | Non ; votre équipe répond elle-même |
-| Transferts et routage | Par nom, lieu et mot-clé, avec relais en direct | Un numéro de transfert, et un message si le transfert échoue |
+| Transferts et routage | Par nom, lieu et mot-clé, avec relais en direct | Votre numéro de transfert, ou un employé demandé par son nom, et un message si le transfert échoue |
 | Voix | 8 | Une voix téléphonique intégrée |
 | Frais de mise en service | Aucun indiqué | Aucun, sur tous les forfaits |
 | Code source et auto-hébergement | Non annoncé | Licence MIT ; auto-hébergement avec Docker Compose ou Railway |

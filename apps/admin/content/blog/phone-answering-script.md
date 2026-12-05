@@ -303,7 +303,7 @@ With LobbyStack as the example (more on the [AI phone answering](/solutions/ai-p
 
 - **Greeting and language.** Every call opens with your greeting. The receptionist speaks 70+ languages on OpenAI GPT-Live, including Spanish and Serbian.
 - **Booking.** It books into Google Calendar, Cal.com or Calendly, the only calendars it connects to. With the caller's consent, it texts a confirmation and a reminder 24 hours before the appointment to US and Canadian numbers.
-- **Transfers.** Transfers are blind and go to one number per business, so the receptionist doesn't brief whoever picks up. Answer transferred calls with your business name and ask what the call is about. If a transfer can't go through, the receptionist tells the caller and offers to take a message, and your team can get a "Live call transfer failed" alert.
+- **Transfers.** Transfers are blind and go to your transfer number, or to an employee the caller asks for by name, so the receptionist doesn't brief whoever picks up. Answer transferred calls with your business name and ask what the call is about. If a transfer can't go through, the receptionist tells the caller and offers to take a message, and your team can get a "Live call transfer failed" alert.
 - **Messages.** You get an email alert when it takes a message, with text alerts as an option. LobbyStack saves a summary, a transcript and a recording of every call in the dashboard.
 - **Spam.** LobbyStack doesn't bill spam calls or calls under 10 seconds.
 - **Texts.** The AI doesn't reply to text messages, so keep a person on any text line you advertise.
@@ -311,7 +311,7 @@ With LobbyStack as the example (more on the [AI phone answering](/solutions/ai-p
 
 ### Test the rules before callers hear them
 
-Call your receptionist and play each caller: an urgent call, a booking, a price question, an upset customer and a wrong number. LobbyStack's Free plan gives you 30 voice minutes and a US or Canadian number free for 14 days, with no card, enough to run each scenario more than once. During the trial, transfers go only to the mobile number you verified, so check transfers to your team on a paid plan before you rely on them.
+Call your receptionist and play each caller: an urgent call, a booking, a price question, an upset customer and a wrong number. LobbyStack's Free plan gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card, enough to run each scenario more than once. During the trial, transfers go only to the mobile number you verified, so check transfers to your team on a paid plan before you rely on them.
 
 Fix the rule behind any answer you don't like. Then [forward your business number](/blog/how-to-forward-business-calls/) for every call, for overflow only or for after-hours calls. For more rule examples, see [AI receptionist workflows in plain language](/blog/ai-receptionist-workflows/).
 
@@ -339,4 +339,4 @@ Forward your business number to an answering service or AI receptionist with you
 
 ## Try your scripts on an AI receptionist
 
-Write your rules in an evening and test them the same night. LobbyStack's Free plan gives you 30 voice minutes and a US or Canadian number free for 14 days, with no card. When the calls sound right, Starter is $30 a month for 150 minutes and a business number, then $0.20 a minute, with no setup fee. [Start free](https://app.lobbystack.com/en/signup) and run your first script in the browser.
+Write your rules in an evening and test them the same night. LobbyStack's Free plan gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. When the calls sound right, Starter is $30 a month for 150 minutes and a business number, then $0.20 a minute, with no setup fee. [Start free](https://app.lobbystack.com/en/signup) and run your first script in the browser.

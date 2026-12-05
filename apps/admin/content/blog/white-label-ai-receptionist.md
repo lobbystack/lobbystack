@@ -97,7 +97,7 @@ Agencies sell the same setup many times, so we built three tools for repeat work
 
 **Templates** copy a business's receptionist settings, hours, services, rules, FAQs, texts and documents. They leave out what belongs to one business: its name, website, phone numbers, owner and the greeting that names it. Templates use the same file format as `lobbystack onboard`, our command line tool, so we only had to maintain one format.
 
-**Demos** build a receptionist from a prospect's website. The agency publishes it, sends a secure link on its own domain, and the prospect talks to a receptionist that already knows their business. When the prospect claims it, the demo becomes one of the partner's businesses with the prospect as owner. Demo calls draw on the partner's pool like any client's calls, so a Free partner can run a few demos on its 30 minutes.
+**Demos** build a receptionist from a prospect's website. The agency publishes it, sends a secure link on its own domain, and the prospect talks to a receptionist that already knows their business. When the prospect claims it, the demo becomes one of the partner's businesses with the prospect as owner. Demo calls draw on the partner's pool like any client's calls, so a Free partner can run a few demos on its 30 minutes a month.
 
 **Platform keys** let an agency's own code create businesses through the [v1 API](/docs/api/). A partner makes keys in its console, and a key reaches only that partner's businesses. The same key works with `lobbystack onboard`, which builds a business from one YAML file and changes only what differs when you run it again.
 
@@ -145,7 +145,7 @@ It's an AI receptionist that an agency or reseller sells to clients under its ow
 
 ### How much does LobbyStack White Label cost?
 
-The Free tier costs $0 and includes 30 voice minutes, 50 chats and one 14-day trial number. Paid tiers cost $49, $199 and $499 a month, as of October 2026, each with a larger shared pool and included phone numbers.
+The Free tier costs $0 and includes 30 voice minutes and 50 chats a month, plus one 14-day trial number. Paid tiers cost $49, $199 and $499 a month, as of October 2026, each with a larger shared pool and included phone numbers.
 
 ### Can I self-host LobbyStack White Label?
 

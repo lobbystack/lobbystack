@@ -124,7 +124,7 @@ test("Getting started says a website read stalled, and Try again starts it again
     await expect(page.getByRole("button", { name: dashboard.setupGuide.skipStep, exact: true }).first()).toBeVisible();
     await page.getByRole("button", { name: dashboard.setupGuide.stepActions.tryAgain, exact: true }).click();
     // The read starts over, and the step shows it running again.
-    await expect(page.getByText(common.websiteImport.inlineRunning.replace("{{host}}", "stalled.example.invalid").replace("{{count}}", "0"), { exact: true })).toBeVisible();
+    await expect(page.getByText(common.websiteImport.inlineStarting.replace("{{host}}", "stalled.example.invalid"), { exact: true })).toBeVisible();
     const [job] = await database.db.select({ status: websiteIngestionJobs.status }).from(websiteIngestionJobs).where(eq(websiteIngestionJobs.rootDocumentId, documentId));
     expect(job?.status).toBe("queued");
   } finally {

@@ -7,6 +7,7 @@ type FeatureTarget = { page: string } | { url: string }
 
 export type FeatureId =
   | "calls"
+  | "chat"
   | "booking"
   | "transfers"
   | "knowledge"
@@ -26,6 +27,7 @@ export type FeatureGroupId = "receptionist" | "training" | "afterCall" | "platfo
 
 const targets: Record<FeatureId, FeatureTarget> = {
   calls: { page: "/solutions/ai-phone-answering/" },
+  chat: { url: "https://docs.lobbystack.com/agent/widget" },
   booking: { page: "/solutions/ai-appointment-scheduler/" },
   rules: { page: "/features/rules/" },
   transfers: { page: "/features/call-transfers/" },
@@ -43,7 +45,7 @@ const targets: Record<FeatureId, FeatureTarget> = {
 }
 
 export const featureGroups: { id: FeatureGroupId; features: FeatureId[] }[] = [
-  { id: "receptionist", features: ["calls", "booking", "transfers"] },
+  { id: "receptionist", features: ["calls", "chat", "booking", "transfers"] },
   { id: "training", features: ["knowledge", "rules", "voices"] },
   { id: "afterCall", features: ["inbox", "notifications", "analytics"] },
   { id: "platform", features: ["integrations", "mcp", "api"] },
@@ -81,6 +83,11 @@ export const featureIndexCopy = {
         title: "Call answering",
         tagline: "Every call answered, day or night",
         body: "LobbyStack picks up every call, day or night, speaks 70+ languages and takes several calls at once.",
+      },
+      chat: {
+        title: "Website chat",
+        tagline: "Answers visitors on your site",
+        body: "Add a short snippet to your site and your receptionist answers visitors' questions, takes messages and books appointments. Free includes 50 chats a month.",
       },
       booking: {
         title: "Appointment booking",
@@ -169,6 +176,11 @@ export const featureIndexCopy = {
         tagline: "Chaque appel décroché, jour et nuit",
         body: "LobbyStack décroche chaque appel, jour et nuit, parle plus de 70 langues et prend plusieurs appels à la fois.",
       },
+      chat: {
+        title: "Clavardage sur votre site",
+        tagline: "Répond aux visiteurs de votre site",
+        body: "Ajoutez un court extrait de code à votre site, et votre réceptionniste répond aux questions des visiteurs, prend leurs messages et réserve leurs rendez-vous. Le forfait gratuit inclut 50 clavardages par mois.",
+      },
       booking: {
         title: "Prise de rendez‑vous",
         tagline: "Réserve dans votre agenda",
@@ -256,6 +268,11 @@ export const featureIndexCopy = {
         tagline: "Cada llamada atendida, día y noche",
         body: "LobbyStack contesta cada llamada, de día o de noche, habla más de 70 idiomas y atiende varias llamadas a la vez.",
       },
+      chat: {
+        title: "Chat web",
+        tagline: "Atiende a quien visita su sitio",
+        body: "Agregue un fragmento de código a su sitio y su recepcionista responde preguntas, toma mensajes y agenda citas. El plan gratuito incluye 50 chats al mes.",
+      },
       booking: {
         title: "Reserva de citas",
         tagline: "Reserva en su calendario",
@@ -342,6 +359,11 @@ export const featureIndexCopy = {
         title: "Javljanje na pozive",
         tagline: "Svaki poziv primljen, danju i noću",
         body: "LobbyStack se javlja na svaki poziv, danju i noću, govori više od 70 jezika i vodi više poziva istovremeno.",
+      },
+      chat: {
+        title: "Čet na sajtu",
+        tagline: "Odgovara posetiocima vašeg sajta",
+        body: "Dodajte kratak isečak koda na svoj sajt i vaš recepcioner odgovara na pitanja posetilaca, prima poruke i zakazuje termine. Besplatan paket uključuje 50 četova mesečno.",
       },
       booking: {
         title: "Zakazivanje termina",

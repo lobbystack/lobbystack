@@ -11,7 +11,7 @@ import { enqueueKnowledgeDerivedRefresh, finishBusinessProfileRegenerate, forget
 import { billingCheckoutLeaseEndsAt, checkKnowledgeStorageLimit, claimBillingCheckoutRequest, countPublishableOutboxMessages, deferBillingCheckoutRequest, deleteCallRecordingForRetention, deleteExpiredObjectsForBusiness, deleteStoredObjects, deleteSentProductEventsBefore, expireProspectDemos, finalizeConversationSession, loadCallSummaryInput, generateAffiliatePayoutRun, indexCrawledWebsitePage, indexDocumentText, loadBillingCheckoutRequest, loadBillingUsageEvent, loadPendingProductEvents, markBillingCheckoutCreated, markBillingCheckoutFailed, markBillingUsageSynced, markKnowledgeDocumentFailed, markProductEventsSent, reconcileBillingProviderEvent, recordAiGenerationEvent, recordCallProviderPricing, loadLiveCallForPricing, recordProductEvent, recordSmsProviderPricing, refreshBusinessSnapshot, runPrivacyRetentionSweep, updateNotificationDeliveryStatus, updateOperatorNotificationDeliveryStatus, chunkText, embeddingInputsForChunk, hashContent, upsertWebsiteDocument, planReminderOf, queuePlanReminderEmail, queueWelcomeEmail, type GeneratedCallSummary } from "@lobbystack/domain";
 import { PRODUCT_UPDATE_ENTRIES, markNumberMissingAtCarrier, postNumberReleasedInTransaction, postProductUpdates, pruneNumberTrialMarks } from "@lobbystack/domain";
 import { deliverOutbound, markFeedbackEmailFailed, markFeedbackEmailSent, queueDailyOperatorSummaries, refreshUnitEconomicsMonth } from "@lobbystack/domain";
-import { NUMBER_ORDER_MAX_WAIT_MS, claimNumberProvisioning, completeNumberProvisioning, deferNumberProvisioning, desiredNumberRouting, refreshStaleRefusedCallForwards, enqueueNumberRouting, resolveRefusedCallForward, failNumberProvisioning, isSharedSmsSender, loadNumberReleaseEmail, loadNumberTrialEmail, numberProvisioningLeaseEndsAt, sharedSmsSender, sweepNumberReleases, sweepNumberTrial } from "@lobbystack/domain";
+import { NUMBER_ORDER_MAX_WAIT_MS, purchaseRegistrationFor, claimNumberProvisioning, completeNumberProvisioning, deferNumberProvisioning, desiredNumberRouting, refreshStaleRefusedCallForwards, enqueueNumberRouting, resolveRefusedCallForward, failNumberProvisioning, isSharedSmsSender, loadNumberReleaseEmail, loadNumberTrialEmail, numberProvisioningLeaseEndsAt, sharedSmsSender, sweepNumberReleases, sweepNumberTrial } from "@lobbystack/domain";
 import { createWebhookSender, processWebhookDelivery, pruneApiHistory, prunePartnerApiIdempotencyKeys, type WebhookSender } from "@lobbystack/domain";
 import { LIVE_RECORDING_ATTEMPTS, listBusinessesWithOpenLiveCalls, listOpenLiveCalls, liveCallHasRecording, persistCallRecording, retryLiveCallRecording, type OpenLiveCall } from "@lobbystack/domain";
 import { applySiteLanguageInTransaction, closePassedAppointmentRequests, expireTeamRequest, postWebsiteImportFinishedInTransaction, postWebsiteRefreshedInTransaction, websitePageUrl, websitePageUrls } from "@lobbystack/domain";
@@ -28,17 +28,19 @@ import type { SubscriptionPages } from "@lobbystack/shared";
 import { checkPartnerCustomDomains, provisionPartnerCustomDomain, removePartnerCustomHostname, type CustomDomainProviders } from "@lobbystack/domain";
 import { brandForEmail, businessExists, businessGetsHostEmails, hostBrandFromEnvironment, isHostOnlyEmailTemplate, marketingEmailRecipient, marketingUnsubscribeLinks } from "@lobbystack/domain";
 import type { DomainContext } from "@lobbystack/domain";
-import { numberReleaseEmailSubject, numberTrialEmailSubject, isMarketingEmailTemplate, isPermanentSmtpRejection, type EmailUnsubscribeLinks, type SmtpEmailProvider } from "@lobbystack/providers/email/smtp";
+import { numberReleaseEmailSubject, numberTrialEmailSubject, isMarketingEmailTemplate, isPermanentSmtpRejection, isSmtpRecipientRejection, type EmailUnsubscribeLinks, type SmtpEmailProvider } from "@lobbystack/providers/email/smtp";
 import { PolarRequestError } from "@lobbystack/providers/polar/polarBilling";
 import type { RuntimeStorageProvider } from "@lobbystack/providers/storage/provider";
 import { NumberOrderPendingError, isCarrierId, isCarrierNumberMissingError } from "@lobbystack/providers/telephony/types";
 import type { Telephony } from "@lobbystack/providers/telephony/registry";
 import type OpenAI from "openai";
+import { throttledCrawlProgress, type CrawlProgressListener } from "./crawlProgress";
 import { extractDocumentTextInThread, type OcrRecorder } from "./documentExtraction";
 import { isLivePrototypeEnabled, type LiveRecoveryOutcome } from "./liveCalls";
 import { deleteReleasedCalendarEvent, reconcileBusinessCalendar, retireCalendarWebhook, syncAppointmentCalendar, type CalendarProviders } from "./calendarJobs";
 import { refreshInstagramToken, replyToInstagramMessage, sendInstagramMessage, type InstagramOperations } from "./instagramJobs";
 import { replyToTextMessage } from "./textReplyJobs";
+import { purchaseRegisteredNumber, sweepNumberRegistrations, syncNumberRegistration } from "./numberRegistrationJobs";
 import { embedKnowledgeChunks, type KnowledgeEmbeddingProvider } from "./knowledgeEmbeddings";
 import { emitInfoLog, emitWarnLog, getMeter } from "@lobbystack/telemetry/node";
 import { bucketOutboxBacklog, getPostHogDistinctIdForBusinessSystem, redactTelemetryProperties, type TelemetryProperties } from "@lobbystack/telemetry";
@@ -87,9 +89,9 @@ export type WorkerDependencies = {
    * lists the pages and scrapes only the ones that changed, when the crawler can. Neither reads a page in exclude.
    */
   crawler?: {
-    crawl(input: { url: string; limit?: number; locale?: string | null; exclude?: readonly string[] }): Promise<Array<{ url: string; title?: string; markdown?: string; language?: string }>>;
+    crawl(input: { url: string; limit?: number; locale?: string | null; exclude?: readonly string[]; onProgress?: CrawlProgressListener }): Promise<Array<{ url: string; title?: string; markdown?: string; language?: string }>>;
     listPages?(input: { url: string; limit?: number; locale?: string | null; exclude?: readonly string[] }): Promise<{ pages: Array<{ url: string; lastModified?: string | null | undefined }>; fromSitemap: boolean }>;
-    scrapePages?(input: { site: string; urls: string[] }): Promise<Array<{ url: string; title?: string; markdown?: string; language?: string }>>;
+    scrapePages?(input: { site: string; urls: string[]; onProgress?: CrawlProgressListener }): Promise<Array<{ url: string; title?: string; markdown?: string; language?: string }>>;
   };
   /** Reads a customer's page with a plain request, as the refresh checks it for changes. Without it, every refresh scrapes. */
   pageFetcher?: PublicTextFetcher;
@@ -437,7 +439,7 @@ async function recordOutboxBacklogSample(
 // The templates an email job may name. A worker before the notices doesn't
 // route email.sendNotice, so only that job sends them. Anything else goes out
 // as a plain alert.
-const EMAIL_SEND_TEMPLATES = ["existing_account", "account_setup", "verify_email", "password_reset", "passkey_added", "invitation", "operator_alert", "feedback_submission", "welcome", "plan_reminder", "partner_pool_alert", "business_allowance_alert", "partner_business_allowance_alert"] as const;
+const EMAIL_SEND_TEMPLATES = ["existing_account", "account_setup", "verify_email", "password_reset", "passkey_added", "invitation", "operator_alert", "feedback_submission", "welcome", "plan_reminder", "partner_pool_alert", "business_allowance_alert", "partner_business_allowance_alert", "conversations_alert"] as const;
 const EMAIL_NOTICE_TEMPLATES = ["business_released", "business_deleted"] as const;
 type QueuedEmailTemplate = (typeof EMAIL_SEND_TEMPLATES)[number] | (typeof EMAIL_NOTICE_TEMPLATES)[number];
 
@@ -524,29 +526,33 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
         if (websiteIngestionJobId && !documentId) await updateWebsiteIngestion(dependencies.domain.db, { businessId: businessIdOrThrow(job), websiteIngestionJobId, status: url ? "unavailable" : "failed", error: url ? "Website crawling is not configured." : "The website address is missing." });
         return { status: "skipped", entityId: String(job.payload.jobId ?? "") };
       }
-      const progress = async (status: string, importedCount = 0, indexedCount = 0) => {
+      // expectedCount is left as it is when it's undefined.
+      const progress = async (status: string, importedCount = 0, indexedCount = 0, expectedCount?: number | null) => {
         if (!websiteIngestionJobId) return true;
         return await withBusinessTransaction(dependencies.domain.db, { businessId: businessIdOrThrow(job), actorType: "worker" }, async tx => {
           if (importGuard) {
             const current = (await tx.select({ revision: knowledgeDocuments.revision, status: knowledgeDocuments.status }).from(knowledgeDocuments).where(and(eq(knowledgeDocuments.id, importGuard.documentId), eq(knowledgeDocuments.businessId, businessIdOrThrow(job)))).limit(1).for("update"))[0];
             if (!current || current.revision !== importGuard.revision || current.status !== "processing") return false;
           }
-          const changed = await tx.update(websiteIngestionJobs).set({ status, importedCount, indexedCount, updatedAt: new Date() }).where(and(eq(websiteIngestionJobs.id, websiteIngestionJobId), eq(websiteIngestionJobs.businessId, businessIdOrThrow(job)), ne(websiteIngestionJobs.status, "cancelled"), ne(websiteIngestionJobs.status, "completed"))).returning({ id: websiteIngestionJobs.id });
+          const changed = await tx.update(websiteIngestionJobs).set({ status, importedCount, indexedCount, ...(expectedCount !== undefined ? { expectedCount } : {}), updatedAt: new Date() }).where(and(eq(websiteIngestionJobs.id, websiteIngestionJobId), eq(websiteIngestionJobs.businessId, businessIdOrThrow(job)), ne(websiteIngestionJobs.status, "cancelled"), ne(websiteIngestionJobs.status, "completed"))).returning({ id: websiteIngestionJobs.id });
           return changed.length > 0;
         });
       };
-      if (!await progress("crawling")) return { status: "skipped", entityId: documentId ?? websiteIngestionJobId ?? "" };
+      if (!await progress("crawling", 0, 0, null)) return { status: "skipped", entityId: documentId ?? websiteIngestionJobId ?? "" };
+      // The dashboard watches the pages come in while the provider reads the site.
+      const crawlProgress = throttledCrawlProgress(({ fetched, total }) => progress("crawling", fetched, 0, total));
       // The weekly read sends only new and changed pages to the crawling provider.
       if (refresh && importGuard && websiteIngestionJobId && dependencies.crawler.listPages && dependencies.crawler.scrapePages && dependencies.pageFetcher) {
-        return await refreshWebsite(dependencies, { businessId: businessIdOrThrow(job), documentId: importGuard.documentId, revision: importGuard.revision, websiteIngestionJobId, url, ...(typeof job.payload.limit === "number" ? { limit: job.payload.limit } : {}) });
+        return await refreshWebsite(dependencies, { businessId: businessIdOrThrow(job), documentId: importGuard.documentId, revision: importGuard.revision, websiteIngestionJobId, url, ...(typeof job.payload.limit === "number" ? { limit: job.payload.limit } : {}), progress: crawlProgress });
       }
       let pages: Array<{ url: string; title?: string; markdown?: string; language?: string }>;
       try {
         const locale = await websiteCrawlLocale(dependencies.domain, { businessId: businessIdOrThrow(job) });
         // Pages someone deleted from the website stay out of it.
         const exclude = importGuard ? await websiteExcludedPageUrls(dependencies.domain, { businessId: businessIdOrThrow(job), documentId: importGuard.documentId }) : [];
-        pages = withoutPages(await dependencies.crawler.crawl({ url, locale, ...(typeof job.payload.limit === "number" ? { limit: job.payload.limit } : {}), ...(exclude.length ? { exclude } : {}) }), exclude);
+        pages = withoutPages(await dependencies.crawler.crawl({ url, locale, ...(typeof job.payload.limit === "number" ? { limit: job.payload.limit } : {}), ...(exclude.length ? { exclude } : {}), onProgress: crawlProgress.report }), exclude);
       } catch (error) {
+        await crawlProgress.settle();
         // An account out of credits stays out for a while: retrying would only fail again.
         if ((error as { outOfCredits?: unknown }).outOfCredits === true) {
           await failImport("Website crawling is out of credits.");
@@ -574,6 +580,8 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
         }
         throw error;
       }
+      // A cancelled or replaced read stops here, before any page is indexed.
+      if (!await crawlProgress.settle()) return { status: "skipped", entityId: documentId ?? websiteIngestionJobId ?? "" };
       let indexedChunks = 0;
       let indexedPages = 0;
       let failedPages = 0;
@@ -798,6 +806,14 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
           if (feedbackSubmissionId) await markFeedbackEmailSent(dependencies.domain, { feedbackSubmissionId, ...(businessId ? { businessId } : {}), providerMessageId: sent.messageId });
         } catch (error) {
           if (feedbackSubmissionId) await markFeedbackEmailFailed(dependencies.domain, { feedbackSubmissionId, ...(businessId ? { businessId } : {}), error: error instanceof Error ? error.message : String(error) }).catch(() => undefined);
+          // An address the provider refuses for good, such as one on a reserved
+          // test domain, fails on every attempt. Log it without the address and
+          // finish, so it neither retries nor alerts.
+          if (isSmtpRecipientRejection(error)) {
+            const code = typeof (error as { responseCode?: unknown }).responseCode === "number" ? (error as { responseCode: number }).responseCode : null;
+            console.warn(JSON.stringify({ event: "email.recipient_rejected", template, code }));
+            return { status: "skipped", ...(businessId ? { entityId: businessId } : {}) };
+          }
           // A 5xx SMTP response refuses this sender or message for good;
           // retrying it only fills the failed set. Report it and give up.
           if (isPermanentSmtpRejection(error)) {
@@ -1379,7 +1395,9 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
         let smsUrl: string | undefined; let boughtConnectionId: string | undefined;
         if (owned) providerPhoneId = owned.providerPhoneId;
         else {
-          const result = await inventory.purchasePhoneNumber({ e164: claim.e164, countryCode, kind, label: `LobbyStack ${businessId}`, ...(claim.providerOrderId ? { pendingOrderId: claim.providerOrderId } : {}) });
+          // A number from a business's own registration goes under it, not the deployment's.
+          const registration = await purchaseRegistrationFor(dependencies.domain, { businessId, selection: claim.selection });
+          const result = await inventory.purchasePhoneNumber({ e164: claim.e164, countryCode, kind, label: `LobbyStack ${businessId}`, ...(claim.providerOrderId ? { pendingOrderId: claim.providerOrderId } : {}), ...(registration ? { registration } : {}) });
           providerPhoneId = result.providerPhoneId; smsUrl = result.smsUrl; boughtConnectionId = result.carrierConnectionId; purchased = true;
         }
         // Calls reach GPT-Live only through the carrier's SIP path, so a number that can't join it is released.
@@ -1495,6 +1513,16 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
         await tx.update(phoneNumbers).set({ voiceWebhookTargetUrl: target, voiceWebhookStatus: "synced", voiceWebhookLastSyncedAt: new Date(), ...(refusedCallsForwardTo !== undefined ? { refusedCallsForwardTo: desired.mode === "receptionist" ? refusedCallsForwardTo : null } : {}), ...(carrierConnectionId ? { carrierConnectionId } : {}), updatedAt: new Date() }).where(and(eq(phoneNumbers.id, phoneNumberId), eq(phoneNumbers.businessId, businessId)));
       });
       return { status: "completed", entityId: `${phoneNumberId}:${desired.mode}` };
+    }
+    case "numberRegistration.sync": {
+      const businessId = businessIdOrThrow(job);
+      return await syncNumberRegistration(dependencies.domain, dependencies.telephony, { businessId, registrationId: String(job.payload.registrationId ?? "") });
+    }
+    case "numberRegistration.sweep":
+      return await sweepNumberRegistrations(dependencies.domain, { businessId: businessIdOrThrow(job) });
+    case "numberRegistration.purchase": {
+      const businessId = businessIdOrThrow(job);
+      return await purchaseRegisteredNumber(dependencies.domain, dependencies.telephony, { businessId, registrationId: String(job.payload.registrationId ?? "") });
     }
     case "numberTrial.sweep": {
       const businessId = businessIdOrThrow(job);
@@ -1840,7 +1868,7 @@ async function recordReadPageSignals(dependencies: WorkerDependencies, businessI
  */
 async function refreshWebsite(
   dependencies: WorkerDependencies,
-  input: { businessId: string; documentId: string; revision: number; websiteIngestionJobId: string; url: string; limit?: number },
+  input: { businessId: string; documentId: string; revision: number; websiteIngestionJobId: string; url: string; limit?: number; progress?: ReturnType<typeof throttledCrawlProgress> },
 ): Promise<JobResult> {
   const { businessId, documentId } = input;
   const crawler = dependencies.crawler!;
@@ -1890,8 +1918,9 @@ async function refreshWebsite(
   let scraped: Array<{ url: string; title?: string; markdown?: string; language?: string }> = [];
   if (sending.length) {
     try {
-      scraped = await crawler.scrapePages!({ site: input.url, urls: sending.map((entry) => entry.page.url) });
+      scraped = await crawler.scrapePages!({ site: input.url, urls: sending.map((entry) => entry.page.url), ...(input.progress ? { onProgress: input.progress.report } : {}) });
     } catch (error) {
+      await input.progress?.settle();
       if ((error as { outOfCredits?: unknown }).outOfCredits === true) {
         counts.outOfCredits = true;
         await stopWebsiteRefreshesToday(dependencies.domain);
@@ -1900,6 +1929,7 @@ async function refreshWebsite(
       return await leaveAsItWas((error as { outOfCredits?: unknown }).outOfCredits === true ? "Website crawling is out of credits." : websiteNotFound(error) ? WEBSITE_NOT_FOUND_ERROR : "Website crawling failed.");
     }
   }
+  await input.progress?.settle();
 
   const changes = { updated: 0, added: 0, removed: 0 };
   const read = new Set<string>();

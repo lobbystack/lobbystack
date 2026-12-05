@@ -112,6 +112,17 @@ describe("TwilioProvider phone provisioning", () => {
     await expect(provider().releasePhoneNumber({ providerPhoneId: "PN1" })).rejects.toThrow("Server error");
   });
 
+  it("fetches the SIP trunk that confirms the account", async () => {
+    const trunkFetch = vi.fn().mockResolvedValue({ sid: "TK1" });
+    const trunks = vi.fn(() => ({ fetch: trunkFetch }));
+    Object.assign(mocks.client, { trunking: { v1: { trunks } } });
+    await provider().fetchSipTrunk({ trunkSid: "TK1" });
+    expect(trunks).toHaveBeenCalledWith("TK1");
+    trunkFetch.mockRejectedValueOnce(Object.assign(new Error("The requested resource was not found"), { status: 404, code: 20404 }));
+    // A missing trunk is a plain error, never a missing number.
+    await expect(provider().fetchSipTrunk({ trunkSid: "TK404" })).rejects.not.toBeInstanceOf(CarrierNumberMissingError);
+  });
+
   it("preserves actionable purchase error codes", () => {
     expect(getTwilioProviderErrorCode({ code: 21422 })).toBe(21422);
     expect(getTwilioProviderErrorCode({ code: 21404 })).toBe(21404);

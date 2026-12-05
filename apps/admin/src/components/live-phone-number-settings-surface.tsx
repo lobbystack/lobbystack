@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ConfirmActionDialog } from "./confirm-action-dialog";
 import { useBusinessCan } from "./business-capabilities-provider";
 import { SmallButtonSkeleton } from "./loading-skeletons";
+import { currentRegistration, NumberRegistrationPanel, useNumberRegistrations } from "./number-registration";
 import { PhoneNumberChooser, phoneNumberChooserApi, type AvailableNumberSummary, type ClaimResult } from "./phone-number-chooser";
 import { TrialPhoneVerification } from "./trial-phone-verification";
 import { useOpenUpgradePlanDialog } from "./upgrade-plan-dialog-context";
@@ -26,6 +27,7 @@ import { useExtraNumbersCheckoutReturn, useStartExtraNumbersCheckout } from "./e
 
 type NumbersResponse = {
   phoneNumbers: PhoneNumberViewModel[];
+  registrationCountries?: string[];
   activeClaim?: { id: string; status: string } | null;
   replacement: { usedAt: string | null; activeClaim?: { id: string; status: string } | null };
   /**
@@ -79,12 +81,11 @@ export function phoneNumberChooserText(t: TFunction<"settings">) {
       if (code === "partner_numbers_unavailable") return t("phoneNumber.partnerNumbersUnavailable.description");
       if (code === "phone_numbers_unavailable") return t("phoneNumber.numbersUnavailable");
       if (code === "extra_number_price_changed") return t("phoneNumber.extra.priceChanged");
-      if (code === "number_country_restricted") return t("phoneNumber.countryRestricted");
-      if (code === "trial_country_mismatch") return t("phoneNumber.countryMismatch");
-      if (code === "number_country_unknown") return t("phoneNumber.countryUnknown");
-      if (code === "number_country_mismatch") return t("phoneNumber.countryChanged");
-      // Numbers come only from the country of the browser's time zone, so a country without them is the person's.
-      if (code === "unsupported_country") return t("phoneNumber.countryRestricted");
+      // A refusal never says why.
+      if (code === "number_country_unavailable") return t("phoneNumber.countryUnavailable");
+      if (code === "number_trial_unavailable") return t("phoneNumber.planRequired");
+      // Numbers come only from the person's own country, so a country without them is theirs.
+      if (code === "unsupported_country") return t("phoneNumber.countryUnavailable");
       return getSettingsPhoneNumberErrorMessage(error, fallback);
     },
   };
@@ -176,6 +177,12 @@ export function LivePhoneNumberSettingsSurface({ agentId }: { agentId?: string }
   // Only a free workspace without a number can start a trial. The number step runs the claim, and offers the plans if the claim refuses.
   const trial = useQuery({ queryKey: ["number-trial", businessId], enabled: Boolean(businessId) && showPaidPlanRequired && !hasPhoneNumber, queryFn: () => requestJson<{ trial: { status: string } }>(`/api/number-trial?businessId=${encodeURIComponent(businessId)}`) });
   const offersFreeTrial = showPaidPlanRequired && !hasPhoneNumber && !buysExtra && trial.data?.trial?.status === "available";
+  // In a country whose regulator wants the business on the paperwork, the business sends its documents instead of picking a number.
+  const outlook = useQuery({ queryKey: ["onboarding-number-countries", businessId], enabled: Boolean(businessId) && canManageTenant && !businessHasNumber && !numbers.data?.partnerNumbers && Boolean(numbers.data?.registrationCountries?.length), queryFn: () => requestJson<{ suggestedCountry: string | null; countryLocked?: boolean; registrationCountries?: string[] }>(`/api/onboarding/numbers?businessId=${encodeURIComponent(businessId)}`) });
+  const registrationCountry = !businessHasNumber && outlook.data?.countryLocked && outlook.data.suggestedCountry && outlook.data.registrationCountries?.includes(outlook.data.suggestedCountry) ? outlook.data.suggestedCountry : null;
+  // On Free, the documents come after every free trial's checks, which start with the mobile on the number step.
+  const registrations = useNumberRegistrations(registrationCountry ? businessId : undefined);
+  const registrationOnNumberStep = Boolean(registrationCountry && !billing.data?.entitlement.live && registrations.isSuccess && !currentRegistration(registrations.data?.registrations, registrationCountry));
 
   // The button's label and state come from the number, the plan and the trial, which load one after another, so everything waits for all of them.
   if (businesses.isLoading || numbers.isLoading || billing.isLoading || trial.isLoading) return (
@@ -261,7 +268,11 @@ export function LivePhoneNumberSettingsSurface({ agentId }: { agentId?: string }
                 </p>
               )}
             </ItemContent>
-            {canManageTenant ? (
+            {canManageTenant && registrationOnNumberStep ? (
+              <ItemActions>
+                <Button onClick={() => void openNumberStep(businessId)} size="sm" type="button">{t("phoneNumber.freeTrial.cta")}</Button>
+              </ItemActions>
+            ) : canManageTenant && !registrationCountry ? (
               <ItemActions>
                 {needsExtraNumbersBilling ? (
                   extraNumbers?.checkoutAvailable ? <Button disabled={addOnCheckout.pending || confirmingExtraNumbersBilling} onClick={addOnCheckout.start} size="sm" type="button" variant="outline">{t("phoneNumber.extra.buy")}</Button> : null
@@ -310,9 +321,9 @@ export function LivePhoneNumberSettingsSurface({ agentId }: { agentId?: string }
                               : "phoneNumber.dialog.getNumberTitle",
                           )}
                         </DialogTitle>
-                        {needsTrialPhone || hasPhoneNumber ? (
+                        {!needsTrialPhone && hasPhoneNumber ? (
                           <DialogDescription className={buysExtra ? "sr-only" : undefined}>
-                            {t(needsTrialPhone ? "phoneNumber.trialPhone.description" : "phoneNumber.dialog.description")}
+                            {t("phoneNumber.dialog.description")}
                           </DialogDescription>
                         ) : null}
                       </DialogHeader>
@@ -337,6 +348,7 @@ export function LivePhoneNumberSettingsSurface({ agentId }: { agentId?: string }
             ) : null}
           </Item>
         </ItemGroup>
+        {registrationCountry && !registrationOnNumberStep && registrations.isSuccess ? <NumberRegistrationPanel businessId={businessId} countryCode={registrationCountry} /> : null}
       </div>
       <ConfirmActionDialog
         cancelLabel={t("phoneNumber.extra.cancel")}

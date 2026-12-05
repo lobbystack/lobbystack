@@ -9,7 +9,7 @@ import { operatorRoute } from "@/lib/operator-request";
 
 export const dynamic = "force-dynamic";
 
-type WebsiteImportRow = { id: string; status: string; websiteUrl: string; importedCount: number; indexedCount: number; documentCount: number; crawlFinishedCount: number | null; crawlTotalCount: number | null } & WebsiteImportClock;
+type WebsiteImportRow = { id: string; status: string; websiteUrl: string; importedCount: number; indexedCount: number; expectedCount: number | null; documentCount: number; crawlFinishedCount: number | null; crawlTotalCount: number | null } & WebsiteImportClock;
 
 // A document's websiteImport.stalled says its crawl should be running but stopped moving.
 export const GET = operatorRoute(async ({ businessId, transaction }) => {

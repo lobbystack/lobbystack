@@ -1,9 +1,11 @@
 import { permanentSmsErrorCode } from "@lobbystack/shared";
 
 import { alertSmsFrom, appBaseUrl, sipAddress } from "../telephony/config";
+import { CarrierSettingMissingError, guardNumberMissing } from "../telephony/numberMissing";
 import type { AlertSmsSender, CallCostLookup, CarrierAdapters, NumberInventory, NumberRouting, PhoneVerifier, LineTypeLookup, SmsSender, SmsStatusCallbackIds } from "../telephony/types";
 import { twilioConfigured, twilioRegistration, twilioRegulatoryDocuments } from "./registration";
 import { getTwilioProviderErrorCode, TwilioProvider } from "./twilioProvider";
+import { createTwilioRegistrar } from "./twilioRegistrar";
 
 type Env = Record<string, string | undefined>;
 
@@ -48,17 +50,30 @@ export function createTwilioCarrier(env: Env = process.env, provider?: TwilioPro
   if (!provider && !twilioConfigured(env)) return undefined;
   const twilio = provider ?? new TwilioProvider({ accountSid: env.TWILIO_ACCOUNT_SID!.trim(), authToken: env.TWILIO_AUTH_TOKEN!.trim() });
   const webhook = (path: string) => `${appBaseUrl(env)}/api/webhooks/twilio/${path}`;
+  // Twilio answers 404 for every number on another account's credentials, so a missing number counts only once the trunk answers.
+  const confirmedNumberMissing = guardNumberMissing("twilio", {
+    resource: "the SIP trunk in TWILIO_SIP_TRUNK_SID",
+    confirm: async () => {
+      const trunkSid = env.TWILIO_SIP_TRUNK_SID?.trim();
+      if (!trunkSid) throw new CarrierSettingMissingError("TWILIO_SIP_TRUNK_SID");
+      await twilio.fetchSipTrunk({ trunkSid });
+    },
+  });
   const inventory: NumberInventory = {
     carrier: "twilio",
     listAvailablePhoneNumbers: (input) => twilio.listAvailablePhoneNumbers(input),
     getPhoneNumberMonthlyPrice: (input) => twilio.getPhoneNumberMonthlyPrice(input),
     findOwnedPhoneNumber: (input) => twilio.findOwnedPhoneNumber(input),
     purchasePhoneNumber: async (input) => {
-      const missing = twilioRegistration(input.countryCode, env)?.missing[0];
+      // A business's own bundle stands in for the deployment's.
+      const documents = input.registration
+        ? { bundleSid: input.registration.registrationId, ...(input.registration.addressId ? { addressSid: input.registration.addressId } : {}) }
+        : twilioRegulatoryDocuments(input.countryCode, env);
+      const missing = input.registration ? undefined : twilioRegistration(input.countryCode, env)?.missing[0];
       if (missing) throw new Error(`${missing} is required to buy a number in ${input.countryCode.toUpperCase()}. See docs/voice/runtime.md.`);
-      return await twilio.purchasePhoneNumber({ e164: input.e164, friendlyName: input.label, smsUrl: webhook("sms"), statusCallbackUrl: webhook("status"), ...twilioRegulatoryDocuments(input.countryCode, env) });
+      return await twilio.purchasePhoneNumber({ e164: input.e164, friendlyName: input.label, smsUrl: webhook("sms"), statusCallbackUrl: webhook("status"), ...documents });
     },
-    releasePhoneNumber: (input) => twilio.releasePhoneNumber(input),
+    releasePhoneNumber: (input) => confirmedNumberMissing(() => twilio.releasePhoneNumber(input)),
     isNumberUnavailableError: (error) => getTwilioProviderErrorCode(error) === 21422,
   };
   const routing: NumberRouting = {
@@ -66,7 +81,7 @@ export function createTwilioCarrier(env: Env = process.env, provider?: TwilioPro
     // A refused call fails over to the trunk's disaster recovery URL, /api/webhooks/twilio/voice.
     forwardsRefusedCalls: false,
     missingSetup: () => env.TWILIO_SIP_TRUNK_SID?.trim() ? undefined : "TWILIO_SIP_TRUNK_SID is required to provision a phone number. See docs/voice/runtime.md.",
-    routeNumber: async (input) => {
+    routeNumber: (input) => confirmedNumberMissing(async () => {
       const trunkSid = sipTrunkSid(env, input.mode === "receptionist" ? "route calls to the receptionist" : "route a phone number");
       if (input.mode === "receptionist") {
         await twilio.addNumberToSipTrunk({ trunkSid, providerPhoneId: input.providerPhoneId });
@@ -83,7 +98,7 @@ export function createTwilioCarrier(env: Env = process.env, provider?: TwilioPro
       const fallbackUrl = webhook("voice");
       await twilio.routeNumber({ providerPhoneId: input.providerPhoneId, trunkSid, mode: "fallback", fallbackUrl });
       return { target: fallbackUrl };
-    },
+    }),
   };
   const verifyServiceSid = env.TWILIO_VERIFY_SERVICE_SID?.trim();
   const verifier: PhoneVerifier | undefined = verifyServiceSid ? {
@@ -107,7 +122,11 @@ export function createTwilioCarrier(env: Env = process.env, provider?: TwilioPro
     } : {}),
     getCallPricing: (input) => twilio.getCallTreePricing(input),
   };
-  return { carrier: "twilio", inventory, routing, sms: smsSender(twilio, env), ...(verifier ? { verifier } : {}), lineTypes, callCost };
+  // Bundles in a business's own name upload documents with the account's auth token.
+  const accountSid = env.TWILIO_ACCOUNT_SID?.trim();
+  const authToken = env.TWILIO_AUTH_TOKEN?.trim();
+  const registrar = accountSid && authToken ? createTwilioRegistrar({ accountSid, authToken, email: env.TWILIO_REGULATORY_EMAIL?.trim() || undefined }) : undefined;
+  return { carrier: "twilio", inventory, routing, sms: smsSender(twilio, env), ...(verifier ? { verifier } : {}), lineTypes, callCost, ...(registrar ? { registrar } : {}) };
 }
 
 /**

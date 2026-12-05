@@ -1,4 +1,3 @@
-import { isWidgetKeyIssuanceEnabled } from "@lobbystack/shared";
 import { NextResponse } from "next/server";
 import { and, desc, eq, sql } from "drizzle-orm";
 
@@ -26,7 +25,7 @@ export const GET = operatorRoute(async ({ businessId, transaction }) => NextResp
   const permissions = billingAccess(role, account[0] ?? null, Boolean(process.env.POLAR_ACCESS_TOKEN && process.env.POLAR_ORGANIZATION_ID));
   const { availableCheckoutPlans, availableCheckoutIntervals } = hostedCheckoutOptions(permissions.hasCheckoutAccess);
   const planEndsAt = effectivePlan === "starter" || effectivePlan === "pro" ? await scheduledSubscriptionEndInTransaction(tx, businessId) : null;
-  const response = { availableCheckoutPlans, availableCheckoutIntervals, account: account[0] ?? null, effectivePlan, entitlement, planEndsAt, knowledgeStorageBytesUsed, permissions, checkoutAvailable: permissions.hasCheckoutAccess, widgetIssuanceEnabled: isWidgetKeyIssuanceEnabled(process.env), usage, usageStatus: month ? { ...month, usageComplete: Number(incompleteUsage[0]?.count ?? 0) === 0, overageSpendingCapCents: cap, overageSpendingCapReached: cap !== null && month.overageSpendCents > 0 && month.overageSpendCents >= cap } : null, transactions: permissions.hasBillingManagementAccess ? transactions : [] };
+  const response = { availableCheckoutPlans, availableCheckoutIntervals, account: account[0] ?? null, effectivePlan, entitlement, planEndsAt, knowledgeStorageBytesUsed, permissions, checkoutAvailable: permissions.hasCheckoutAccess, usage, usageStatus: month ? { ...month, usageComplete: Number(incompleteUsage[0]?.count ?? 0) === 0, overageSpendingCapCents: cap, overageSpendingCapReached: cap !== null && month.overageSpendCents > 0 && month.overageSpendCents >= cap } : null, transactions: permissions.hasBillingManagementAccess ? transactions : [] };
   // The browser reads this as a BillingUsageViewModel; the number pages need the entitlement.
   return response satisfies Pick<BillingUsageViewModel, "effectivePlan" | "entitlement">;
 })));

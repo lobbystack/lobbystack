@@ -85,7 +85,7 @@ Notre [article sur la licence MIT](/fr/blog/lobbystack-mit-license-ai-receptioni
 
 Sur le cloud de LobbyStack, vous payez un palier, et chaque client puise dans sa réserve de minutes partagée. Vous pouvez avoir autant d'entreprises que vous voulez sur tous les paliers.
 
-| Palier | Prix mensuel | Réserve | Numéros de téléphone | Minute supplémentaire |
+| Palier | Prix mensuel | Réserve par mois | Numéros de téléphone | Minute supplémentaire |
 | --- | --- | --- | --- | --- |
 | Gratuit | 0 $ | 30 minutes | 1 numéro d'essai de 14 jours | Aucune |
 | Starter | 49 $ | 250 minutes | 2 | 0,20 $ |

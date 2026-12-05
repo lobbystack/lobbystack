@@ -1,7 +1,7 @@
 import { DateTime } from "luxon";
 import { and, desc, eq, gt, gte, inArray, isNull, lte, ne, notInArray, sql } from "drizzle-orm";
 
-import { agentOfRow, agents, businesses, calls, defaultAgentOf, enqueueOutbox, numberTrials, numberWaitlist, onboardingPhoneVerifications, phoneNumbers, users, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
+import { agentOfRow, agents, businesses, calls, onboardingNumberClaimEvents, defaultAgentOf, enqueueOutbox, numberTrials, numberWaitlist, onboardingPhoneVerifications, phoneNumbers, users, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 import { numberCountryReady } from "@lobbystack/providers/telephony/config";
 import { CARRIERS_FORWARDING_REFUSED_CALLS, CARRIERS_WITH_STAFF_FIRST, isCarrierId, type CarrierId, type NumberRoutingMode } from "@lobbystack/providers/telephony/types";
 import { isTrialTransferPhone, transferPhoneRefusal } from "@lobbystack/providers/telephony/transferPhone";
@@ -23,6 +23,9 @@ import { browserNumberCountry, hostTrialCountryRefusal, isDisposableTrialIdentit
 import { getVoiceSecondsLeftInTransaction, readEndedVoiceSecondsLeftInTransaction } from "./usage";
 import { greetingName } from "./emailGreeting";
 import { recordProductEventInTransaction } from "./productEvents";
+import { numberRegistrationCountries } from "./numberRegistrationCountries";
+import { startRegisteredNumberChargeInTransaction } from "./registeredNumberCharges";
+import { NO_NUMBER_TRIAL_MARK_KEYS, numberTrialMarkKeys, numberTrialMarkSecret, type NumberTrialMarkKeys } from "./numberTrialMarks";
 
 export { numberCountryLocked } from "./numberCountryLock";
 
@@ -45,6 +48,15 @@ export function numberCountries(env: NodeJS.ProcessEnv = process.env): NumberCou
 /** Countries with a free trial number. An Australian number costs $8.25 a month, so Australia is paid only. */
 export function trialCountries(env: NodeJS.ProcessEnv = process.env): NumberCountry[] {
   return numberCountries(env).filter((country) => country !== "AU");
+}
+
+/**
+ * The countries a free trial's mobile can come from: the trial countries, and
+ * the countries where a business registers with the carrier for its own
+ * number, whose trial needs the same verified mobile.
+ */
+export function trialPhoneCountries(env: NodeJS.ProcessEnv = process.env): string[] {
+  return [...trialCountries(env), ...numberRegistrationCountries(env)];
 }
 
 export function isNumberCountry(value: string | null | undefined, env: NodeJS.ProcessEnv = process.env): value is NumberCountry {
@@ -171,6 +183,8 @@ export async function convertNumberTrialInTransaction(tx: DatabaseTransaction, i
     .returning({ phoneNumberId: numberTrials.phoneNumberId });
   if (trial) await resolveBusinessNotificationsInTransaction(tx, { businessId: input.businessId, kinds: TRIAL_NOTIFICATION_KINDS, now });
   if (!trial?.phoneNumberId) return false;
+  // A trial number bought under the business's own registration costs what the carrier charges from now on.
+  await startRegisteredNumberChargeInTransaction(tx, { businessId: input.businessId, phoneNumberId: trial.phoneNumberId });
   const restored = await tx.update(phoneNumbers)
     .set({ reclaimScheduledAt: null, reclaimReason: null, updatedAt: now })
     .where(and(eq(phoneNumbers.id, trial.phoneNumberId), eq(phoneNumbers.businessId, input.businessId), eq(phoneNumbers.status, "active"), eq(phoneNumbers.reclaimReason, "trial")))
@@ -531,6 +545,20 @@ export async function trialVerifiedPhone(tx: DatabaseTransaction, input: { userI
 }
 
 /**
+ * The keyed trial marks of the person's email and phone, read from their
+ * users row in this transaction, or null keys when the deployment has no
+ * NUMBER_TRIAL_MARK_SECRET. The app role can't read normalized_email or
+ * phone_verified_at: the key trims and lowercases the email as the column
+ * does, and the database functions use the phone's key only while the phone
+ * is verified.
+ */
+export async function numberTrialMarkKeysInTransaction(tx: DatabaseTransaction, userId: string): Promise<NumberTrialMarkKeys> {
+  if (!numberTrialMarkSecret()) return NO_NUMBER_TRIAL_MARK_KEYS;
+  const [user] = await tx.select({ email: users.email, phone: users.phone }).from(users).where(eq(users.id, userId)).limit(1);
+  return numberTrialMarkKeys({ email: user?.email, phone: user?.phone });
+}
+
+/**
  * Whether the business, the person or their verified phone already had a
  * trial. The database function checks the person's membership again, in a
  * snapshot of its own, so someone removed from the team, or a business
@@ -539,7 +567,8 @@ export async function trialVerifiedPhone(tx: DatabaseTransaction, input: { userI
  */
 export async function numberTrialUsedInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string }): Promise<boolean> {
   try {
-    const used = await tx.execute(sql`SELECT app.number_trial_used(${input.businessId}::uuid, ${input.userId}::uuid) AS used`);
+    const keys = await numberTrialMarkKeysInTransaction(tx, input.userId);
+    const used = await tx.execute(sql`SELECT app.number_trial_used(${input.businessId}::uuid, ${input.userId}::uuid, ${keys.userKey}::text, ${keys.phoneKey}::text) AS used`);
     return Boolean((used.rows[0] as { used?: boolean } | undefined)?.used);
   } catch (error) {
     if (errorCode(error) === "42501") throw new AuthorizationError();
@@ -598,7 +627,8 @@ export async function trialEmailInTransaction(tx: DatabaseTransaction, userId: s
  * deleted since, as the claim's per-phone rule reads the trial marks.
  */
 export async function numberTrialPhoneUsedInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string; phone: string }): Promise<boolean> {
-  const used = await tx.execute(sql`SELECT app.number_trial_phone_used(${input.businessId}::uuid, ${input.userId}::uuid, ${input.phone}) AS used`);
+  const { phoneKey } = numberTrialMarkKeys({ phone: input.phone });
+  const used = await tx.execute(sql`SELECT app.number_trial_phone_used(${input.businessId}::uuid, ${input.userId}::uuid, ${input.phone}, ${phoneKey}::text) AS used`);
   return Boolean((used.rows[0] as { used?: boolean } | undefined)?.used);
 }
 
@@ -644,7 +674,7 @@ export async function onboardingNumberTrialOutlookInTransaction(tx: DatabaseTran
   // time zone has to be in the account's. The sighting is recorded before any
   // refusal, so a request from a blocked country still counts.
   const locked = numberCountryLocked({ deploymentMode: business.deploymentMode, partnerMember: input.partnerMember === true });
-  const sighting = locked ? await sightNumberCountryInTransaction(tx, { userId: input.userId, businessId: input.businessId, browserTimezone: input.browserTimezone, deviceHash: input.deviceHash, trialCountries: trialCountries() }) : null;
+  const sighting = locked ? await sightNumberCountryInTransaction(tx, { userId: input.userId, businessId: input.businessId, browserTimezone: input.browserTimezone, deviceHash: input.deviceHash, trialCountries: trialPhoneCountries() }) : null;
   // The number search refuses the same, on every plan: a sanctioned network
   // anywhere, and a blocked time zone on the cloud. A partner's business still
   // verifies the mobile its calls forward to.
@@ -664,11 +694,12 @@ export async function onboardingNumberTrialOutlookInTransaction(tx: DatabaseTran
   if (sighting?.refusal) return { verificationNeeded: false, refusal: sighting.refusal };
   const numberCountry = sighting?.country ?? null;
   const sightingsRefuseTrial = sighting?.trialRefused ?? false;
-  if (numberCountry !== null && !(numberCountries() as string[]).includes(numberCountry)) return { verificationNeeded: false, refusal: null };
+  // A registration country's trial goes through the same checks, with the carrier's review on top.
+  if (numberCountry !== null && !(numberCountries() as string[]).includes(numberCountry) && !numberRegistrationCountries().includes(numberCountry)) return { verificationNeeded: false, refusal: null };
   const email = await trialEmailInTransaction(tx, input.userId);
   if (!email?.emailVerified) return { verificationNeeded: false, refusal: "email_verification_required" };
   if (isDisposableTrialIdentity({ email: email.email, websiteUrl: business.websiteUrl })) return { verificationNeeded: false, refusal: "trial_not_available" };
-  const countries = trialCountries() as string[];
+  const countries = trialPhoneCountries();
   // An owner who already verified continues to the number itself, whose
   // country follows the mobile and has to be the one they're in.
   const verified = await trialVerifiedPhone(tx, input);
@@ -695,6 +726,30 @@ export async function onboardingNumberTrialOutlookInTransaction(tx: DatabaseTran
   if (await trialDeviceUsedInTransaction(tx, input)) return { verificationNeeded: false, refusal: "trial_device_limited" };
   // Every trial needs a mobile verified by text, which the number step asks for before the search.
   return { verificationNeeded: trialNeedsPhoneVerification(), refusal: null };
+}
+
+/**
+ * Why a free trial number from the business's own carrier registration can't
+ * start, or null when it can. It runs the checks every free trial number
+ * goes through, before anything reaches the carrier: a verified email, a
+ * mobile verified by text in the number's country, the request's and the
+ * sightings' country, and once per workspace, person, phone and device. The
+ * documents and the carrier's review come on top. Returns a neutral refusal's
+ * reason.
+ */
+export async function registrationTrialRefusalInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string; countryCode: string; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }): Promise<string | null> {
+  const business = (await tx.select({ websiteUrl: businesses.websiteUrl }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1))[0];
+  const email = await trialEmailInTransaction(tx, input.userId);
+  if (!email?.emailVerified || isDisposableTrialIdentity({ email: email.email, websiteUrl: business?.websiteUrl })) return "trial_not_available";
+  const sighting = await sightNumberCountryInTransaction(tx, { userId: input.userId, businessId: input.businessId, browserTimezone: input.browserTimezone, deviceHash: input.deviceHash, trialCountries: trialPhoneCountries() });
+  if (sighting.refusal || sighting.trialRefused || sighting.country !== input.countryCode) return "trial_not_available";
+  const verified = await trialVerifiedPhone(tx, input);
+  if (!verified) return "trial_phone_missing";
+  if (verified.countryCode !== input.countryCode) return "phone_country_mismatch";
+  if (hostTrialCountryRefusal({ ipCountry: input.ipCountry, verifiedCountry: verified.countryCode, trialCountries: trialPhoneCountries() })) return "trial_country_mismatch";
+  if (await numberTrialUsedInTransaction(tx, input)) return "trial_already_used";
+  if (await trialDeviceUsedInTransaction(tx, input)) return "trial_device_limited";
+  return null;
 }
 
 /**

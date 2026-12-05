@@ -91,7 +91,7 @@ Paket Starter kod LobbyStacka košta $30 mesečno za 150 minuta, zatim $0.20 po 
 - **Preusmeravanje ide u inostranstvo.** Vaš operater naplaćuje preusmereni deo svakog poziva kao poziv ka zemlji Vašeg LobbyStack broja, osim ako Vaša tarifa uključuje tu destinaciju. Tarifa Forfait Free 5G+, na primer, uključuje pozive ka mobilnim brojevima u SAD i Kanadi, ali njena stranica ne kaže ništa o preusmerenim pozivima. Pitajte operatera za tačnu cenu pre nego što uključite preusmeravanje. Vaš klijent i dalje plaća poziv ka Vašem francuskom broju, kao i ranije.
 - **Naplata u dolarima.** LobbyStack naplaćuje u američkim dolarima. Iznos u evrima zavisi od kursa i provizija Vaše banke.
 - **Nema SMS poruka ka francuskim mobilnim brojevima.** Potvrde termina i podsetnik 24 sata pre termina stižu samo na brojeve iz SAD i Kanade, pa ih Vaši francuski klijenti ne dobijaju. Obaveštenja timu imejlom rade u svakoj zemlji; SMS obaveštenja idu na američki ili kanadski mobilni broj.
-- **Nema živog operatera.** Prebacivanje ide na jedan broj, broj Vašeg tima, bez predstavljanja pozivaoca. Ako prebacivanje ne uspe, recepcioner to kaže pozivaocu i nudi da primi poruku.
+- **Nema živog operatera.** Prebacivanje ide na broj Vašeg tima, ili na zaposlenog koga pozivalac traži po imenu, bez predstavljanja pozivaoca. Ako prebacivanje ne uspe, recepcioner to kaže pozivaocu i nudi da primi poruku.
 - **Samostalni hosting ne rešava pitanje broja.** Kod je otvoren (MIT licenca) i radi sa Vašim OpenAI i Twilio nalozima, ali i objavljeni kod nudi brojeve samo u tih pet zemalja.
 
 Za poređenje AI sistema koji se prodaju u Francuskoj, sa francuskim brojem i cenama u evrima, pročitajte naš vodič o [AI telefonskoj centrali za male firme u Francuskoj](/sr/blog/ai-phone-system-small-business/).
@@ -129,4 +129,4 @@ Po minutu, jeste. Za 40 poziva od po 3 minuta, LobbyStack košta $30, naspram �
 
 ## Testirajte svoje pozive pre izbora
 
-Uzmite broj poziva iz prošlog meseca i nađite svoj red u tabeli za 40 i 100 poziva. Ako Vas zanima AI recepcioner, besplatni LobbyStack paket daje 30 minuta razgovora u pregledaču, bez kartice i broja telefona: pozovite ga sa računara, na francuskom, sa svojim najtežim pitanjima. Ne javlja se na Vašu liniju; za to su potrebni plaćeni paket i preusmeravanje poziva. [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) ili [pogledajte cene](/sr/pricing/).
+Uzmite broj poziva iz prošlog meseca i nađite svoj red u tabeli za 40 i 100 poziva. Ako Vas zanima AI recepcioner, besplatni LobbyStack paket daje 30 minuta razgovora mesečno, bez kartice. Besplatni broj na 14 dana postoji samo za SAD, Kanadu i Portoriko, pa ga iz Francuske pozovite sa računara, na francuskom, sa svojim najtežim pitanjima. Ne javlja se na Vašu liniju; za to su potrebni plaćeni paket i preusmeravanje poziva. [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) ili [pogledajte cene](/sr/pricing/).

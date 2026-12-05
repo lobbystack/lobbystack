@@ -48,7 +48,7 @@ Do not duplicate ownership between runtimes unless there is a specific analytics
 - `web.onboarding.phone_verified`: an owner verified a mobile by text, with `countryCode`, on a partner's phone step or on the number step, where every free trial asks for one before the search
 - `web.onboarding.number_claim_started`
 - `web.onboarding.number_claim_completed`
-- `web.onboarding.number_unavailable`: the number step showed a refusal instead of the picker, with `code` set to the refusal, such as `trial_already_used`, `trial_device_limited` or `trial_country_mismatch`; every code shows the plans except `number_country_restricted`, which offers no number at all
+- `web.onboarding.number_unavailable`: the number step showed a refusal instead of the picker, with `code` set to the code the dashboard received: `number_trial_unavailable` and `dedicated_number_requires_paid_plan` show the plans, `number_country_unavailable` offers no number, and `email_verification_required` asks for the email first. The browser never learns why a trial or number was refused; `onboarding.request_refused` records that on the server
 - `web.onboarding.plan_checkout_completed`
 - `web.onboarding.language_submitted`: an owner with no website picked the language, with `locale`
 - `web.onboarding.meet_completed`: an owner left Meet your agent for the dashboard
@@ -109,6 +109,7 @@ The answer gap skips caller speech that ended while the agent was still talking,
 - `sms.provider_cost_recorded`: the carrier's price for a conversation text, with `costUsd` and `segments`.
 - `conversation.first_real_recorded`: a business's first real conversation, once per business, with `channel`. `kpi-spec.md` says what counts.
 - `onboarding.check_in_answered`: an owner confirmed an answer from the founder's check-in email, which LobbyStack no longer sends; links in emails already sent work for 30 days, with `answer` set to `still_testing`, `connect_number`, `test_call_mistakes`, or `not_a_fit`. The server records it once per business and answer.
+- `onboarding.request_refused`: the dashboard refused a number or phone request without saying why, with `code` set to the neutral code the response showed (`number_trial_unavailable`, `number_country_unavailable` or `phone_not_accepted`), `reason` set to the check that refused it, such as `trial_device_limited`, `number_country_mismatch` or `phone_voip_refused`, and `path` set to the route. The server records it after the refusal, from the operator route and the number step's outlook, so a reporting failure never changes the response, and writes the same line to the server log
 - `conversation.automation_paused`
 - `conversation.team_requested`: a website visitor asked for a person and the team was alerted.
 - `conversation.team_joined`: a team member replied or pressed Join while the visitor waited. `waitSeconds` is how long the visitor waited.
@@ -162,11 +163,19 @@ The answer gap skips caller speech that ended while the agent was still talking,
 
 `billing.number_country_mismatch` fires when the dashboard refuses a number search or claim because the browser's time zone is in another country than the account's first-sighted one, which numbers come from. It carries `operation` (`search` or `claim`), `firstCountry` and `requestCountry`, two-letter country codes, and is recorded after the refusal, so a reporting failure never changes it.
 
+`billing.number_registration_submitted` fires when a business's registration with a carrier, for a country whose regulator wants the business on the paperwork, reaches review. `billing.number_registration_decided` fires once when the worker reads the carrier's decision, with `outcome` (`approved`, `rejected`, or `failed` for a review past 60 days) and `hoursInReview`. `billing.number_registration_number_bought` fires when the worker finishes buying the number under the registration, with the carrier's `monthlyPriceCents`. All three carry `countryCode`, `kind` and `carrier`, and never a submitted value, file name or carrier ID.
+
+`billing.website_chat_refused` fires when the chat route turns a visitor's website chat message away on the business's limits, before anything saves the message. `reason` is `message_cap` when the conversation already has its plan's visitor messages, `ai_spend_cap` when the month's chat replies cost the plan's AI cap, or `chat_allowance` when the month's conversations are used up. It also carries `plan`, and never the message or the visitor. Rate limit refusals don't record it.
+
 - `billing.subscription_started`
 - `billing.subscription_canceled`
 - `billing.package_subscription_started`
 - `billing.extra_number_bought`
 - `billing.number_country_mismatch`
+- `billing.number_registration_submitted`
+- `billing.number_registration_decided`
+- `billing.number_registration_number_bought`
+- `billing.website_chat_refused`
 
 ### Operations events
 
@@ -176,7 +185,7 @@ Outbox health is reported durably from the worker. A tenant-scoped `outbox.backl
 
 `ops.trial_number_early_text` fires when a free trial number gets a text within 30 minutes of its claim. A text that early points to a number claimed to receive another service's verification code. It carries `minutesSinceClaim`, to one decimal, and `senderKind`: `short_code`, `alphanumeric` or `phone_number`. It never carries the text or a phone number, and recording it leaves the trial and the number as they were. See [Respond to critical alerts](../operations/alerts.md#trialnumberearlytext).
 
-`ops.carrier_number_missing` fires when Twilio or Telnyx answers that it no longer has a number a business holds, such as one released at the carrier by hand. The routing or release job that hit it marks the number released, ends a trial that held it, and finishes without an error. It carries `carrier` and `job` (`route` or `release`), never the number.
+`ops.carrier_number_missing` fires when Twilio or Telnyx answers that it no longer has a number a business holds, such as one released at the carrier by hand. The routing or release job that hit it marks the number released, ends a trial that held it, and finishes without an error. It carries `carrier` and `job` (`route` or `release`), never the number. Before the job counts a number as missing, the adapter fetches a resource the deployment set up with the same credentials: the SIP trunk in `TWILIO_SIP_TRUNK_SID` on Twilio, and the TeXML application, outbound voice profile or messaging profile on Telnyx. Credentials from another account answer 404 for every number, so when that fetch fails, the job fails with `CarrierAccountUnconfirmedError`, leaves the number as it was, and the event doesn't fire.
 
 - `ops.outbox.backlog_sample`
 - `ops.outbox.flush_failed`

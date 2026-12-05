@@ -18,9 +18,11 @@ const mocks = vi.hoisted(() => ({
   loadWidgetChatHistory: vi.fn(),
   recordAiGenerationEvent: vi.fn(),
   recordAgentReplyFinished: vi.fn(),
-  withBusinessTransaction: vi.fn(),
-  reserveWidgetChatUsageInTransaction: vi.fn(),
-  getWorkerDatabase: vi.fn(),
+  loadWidgetChatLimits: vi.fn(),
+  findCurrentWidgetConversationId: vi.fn(),
+  canStartWidgetChat: vi.fn(),
+  admitWidgetChatMessage: vi.fn(),
+  recordWidgetChatRefusal: vi.fn(),
   createAgentModel: vi.fn(),
   createConversationAgent: vi.fn(),
 }));
@@ -35,13 +37,14 @@ vi.mock("@lobbystack/domain", () => ({
   recordAgentReplyFinished: mocks.recordAgentReplyFinished,
   recordAiGenerationEvent: mocks.recordAiGenerationEvent,
   registerWidgetVisitor: mocks.registerWidgetVisitor,
-  reserveWidgetChatUsageInTransaction: mocks.reserveWidgetChatUsageInTransaction,
+  loadWidgetChatLimits: mocks.loadWidgetChatLimits,
+  findCurrentWidgetConversationId: mocks.findCurrentWidgetConversationId,
+  canStartWidgetChat: mocks.canStartWidgetChat,
+  admitWidgetChatMessage: mocks.admitWidgetChatMessage,
+  recordWidgetChatRefusal: mocks.recordWidgetChatRefusal,
+  WIDGET_CHAT_AI_OPERATION: "widget.chat",
   returnQuietTeamChat: mocks.returnQuietTeamChat,
   queueOperatorAlert: mocks.queueOperatorAlert,
-}));
-
-vi.mock("@lobbystack/db", () => ({
-  withBusinessTransaction: mocks.withBusinessTransaction,
 }));
 
 vi.mock("@lobbystack/agent-core/model", async (original) => ({
@@ -79,7 +82,6 @@ function agentReplyingIn(words: string[], gates: Array<Promise<void>> = []) {
 }
 
 vi.mock("@/lib/api-helpers", () => ({
-  getWorkerDatabase: mocks.getWorkerDatabase,
   readJson: mocks.readJson,
 }));
 
@@ -155,9 +157,11 @@ beforeEach(() => {
   mocks.appendMessage.mockResolvedValue(inboundMessageId);
   mocks.queueOperatorAlert.mockResolvedValue(undefined);
   mocks.recordAiGenerationEvent.mockResolvedValue("event-id");
-  mocks.getWorkerDatabase.mockReturnValue({ db: {} });
-  mocks.withBusinessTransaction.mockImplementation(async (_db, _ctx, callback) => await callback({}));
-  mocks.reserveWidgetChatUsageInTransaction.mockResolvedValue({ allowed: true, plan: "scale" });
+  mocks.loadWidgetChatLimits.mockResolvedValue({ visitorMessagesPerConversation: 50, monthlyAiSpendCapCents: null, challengeRequired: false, rateTier: "paid" });
+  mocks.findCurrentWidgetConversationId.mockResolvedValue(conversationId);
+  mocks.canStartWidgetChat.mockResolvedValue({ allowed: true, plan: "starter" });
+  mocks.admitWidgetChatMessage.mockResolvedValue({ allowed: true, plan: "starter" });
+  mocks.recordWidgetChatRefusal.mockResolvedValue(undefined);
   mocks.createAgentModel.mockReturnValue({ modelId: "test" });
   mocks.createConversationAgent.mockReturnValue(agentStreaming((async function* () { yield "Thanks"; })()));
 });
@@ -177,10 +181,54 @@ describe("POST /api/widget/chat", () => {
     expect(mocks.appendMessage).not.toHaveBeenCalled();
   });
 
-  it("rejects when the widget rate limit is exceeded", async () => {
-    mocks.enforceWidgetRateLimits.mockResolvedValue({ allowed: false, status: 429, code: "widget_rate_limited", reason: "rate_limit" });
-    const response = await POST(widgetRequest());
-    expect(response.status).toBe(429);
+  /** The one answer every refusal gets, which says nothing about why. */
+  async function expectNeutralRefusal(response: Response) {
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: "The chat isn't available right now.", code: "chat_unavailable" });
+    expect(mocks.appendMessage).not.toHaveBeenCalled();
+    expect(mocks.queueOperatorAlert).not.toHaveBeenCalled();
+    expect(mocks.createConversationAgent).not.toHaveBeenCalled();
+  }
+
+  it.each([[429, "widget_rate_limited"], [503, "widget_rate_limit_unavailable"]])("refuses past the rate limits (%s) with the neutral answer", async (status, code) => {
+    mocks.enforceWidgetRateLimits.mockResolvedValue({ allowed: false, status, code, reason: "rate_limit_visitor_hour" });
+    await expectNeutralRefusal(await POST(widgetRequest()));
+    expect(mocks.getOrCreateWidgetConversation).not.toHaveBeenCalled();
+  });
+
+  it("holds chat to the rate limits of the business's plan", async () => {
+    mocks.loadWidgetChatLimits.mockResolvedValue({ visitorMessagesPerConversation: 20, monthlyAiSpendCapCents: 100, challengeRequired: true, rateTier: "free" });
+    await readSse(await POST(widgetRequest()));
+    expect(mocks.enforceWidgetRateLimits).toHaveBeenCalledWith({ businessId, widgetKeyId, visitorId, ipHash: "ip-hash", operation: "chat", tier: "free" });
+  });
+
+  it("refuses a message longer than 1,000 characters before anything else", async () => {
+    const response = await POST(widgetRequest({ content: "a".repeat(1_001) }));
+    expect(response.status).toBe(400);
+    expect(mocks.resolveWidgetSessionAccess).not.toHaveBeenCalled();
+    expect(mocks.appendMessage).not.toHaveBeenCalled();
+    expect((await POST(widgetRequest({ content: "a".repeat(1_000) }))).status).toBe(200);
+  });
+
+  it.each(["message_cap", "ai_spend_cap", "chat_allowance"] as const)("doesn't save, alert or answer a message refused on %s, and records why", async (reason) => {
+    mocks.admitWidgetChatMessage.mockResolvedValue({ allowed: false, reason, plan: "free_cloud" });
+    await expectNeutralRefusal(await POST(widgetRequest()));
+    expect(mocks.recordWidgetChatRefusal).toHaveBeenCalledWith(expect.anything(), { businessId, plan: "free_cloud", reason });
+  });
+
+  it("starts no chat for a first message it would refuse", async () => {
+    mocks.findCurrentWidgetConversationId.mockResolvedValue(null);
+    mocks.canStartWidgetChat.mockResolvedValue({ allowed: false, reason: "chat_allowance", plan: "free_cloud" });
+    await expectNeutralRefusal(await POST(widgetRequest()));
+    expect(mocks.getOrCreateWidgetConversation).not.toHaveBeenCalled();
+    expect(mocks.recordWidgetChatRefusal).toHaveBeenCalledWith(expect.anything(), { businessId, plan: "free_cloud", reason: "chat_allowance" });
+  });
+
+  it("checks a message against the limits before saving it", async () => {
+    await readSse(await POST(widgetRequest()));
+    expect(mocks.admitWidgetChatMessage).toHaveBeenCalledWith(expect.anything(), { businessId, conversationId, answeredByAgent: true });
+    expect(mocks.admitWidgetChatMessage.mock.invocationCallOrder[0]).toBeLessThan(mocks.appendMessage.mock.invocationCallOrder[0]!);
+    expect(mocks.admitWidgetChatMessage.mock.invocationCallOrder[0]).toBeLessThan(mocks.queueOperatorAlert.mock.invocationCallOrder[0]!);
   });
 
   it("suppresses the AI reply and alerts when the conversation is on human handoff", async () => {
@@ -196,6 +244,8 @@ describe("POST /api/widget/chat", () => {
     expect(body).toContain("human_handoff");
     // The team is still in the chat.
     expect(mocks.returnQuietTeamChat).toHaveBeenCalledWith(expect.anything(), { businessId, conversationId });
+    // The team answers, so the message spends no AI and reserves no chat, but still counts toward the cap.
+    expect(mocks.admitWidgetChatMessage).toHaveBeenCalledWith(expect.anything(), { businessId, conversationId, answeredByAgent: false });
   });
 
   it("answers in a chat the team took over and then went quiet in, when the widget has live chat on", async () => {
@@ -313,20 +363,12 @@ describe("POST /api/widget/chat", () => {
     expect(keys).toEqual([`widget-chat:${conversationId}:2026-10-09`, `widget-chat:${conversationId}:2026-10-09`]);
   });
 
-  it("returns HTTP 402 without calling the model when chat allowance is spent", async () => {
-    mocks.reserveWidgetChatUsageInTransaction.mockResolvedValue({ allowed: false, plan: "starter" });
-    const response = await POST(widgetRequest());
-    expect(response.status).toBe(402);
-    expect(await response.json()).toMatchObject({ code: "chat_ai_limit_reached" });
-    expect(mocks.createAgentModel).toHaveBeenCalled();
-  });
-
   it("returns a configuration error before reserving chat allowance", async () => {
     mocks.createAgentModel.mockReturnValue(undefined);
     const response = await POST(widgetRequest());
     expect(response.status).toBe(503);
     expect(await response.json()).toMatchObject({ code: "ai_provider_unavailable" });
-    expect(mocks.reserveWidgetChatUsageInTransaction).not.toHaveBeenCalled();
+    expect(mocks.admitWidgetChatMessage).not.toHaveBeenCalled();
   });
 
   it("stores the key's agent on the chat and answers as the agent the chat names", async () => {

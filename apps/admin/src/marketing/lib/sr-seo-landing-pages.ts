@@ -1570,9 +1570,9 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
 
   "/solutions/ai-receptionist-for-appliance-repair/": tradePage({
     path: "/solutions/ai-receptionist-for-appliance-repair/",
-    title: "AI recepcioner za popravku kućnih aparata | LobbyStack",
+    title: "AI recepcioner za popravku kućnih aparata, 24/7 | LobbyStack",
     description:
-      "AI recepcioner za popravku kućnih aparata. LobbyStack pita za marku, model i kvar, navodi cenu dijagnostike i zakazuje izlazak tokom poziva.",
+      "AI recepcioner za popravku kućnih aparata: javlja se 24/7, pita za marku, model i kvar, navodi cenu dijagnostike i zakazuje izlazak. Od $30 mesečno.",
     eyebrow: "Popravka kućnih aparata",
     h1: "AI recepcioner za popravku kućnih aparata koji zakazuje izlazak sa brojem modela",
     intro:

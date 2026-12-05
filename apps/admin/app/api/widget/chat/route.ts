@@ -5,11 +5,10 @@ import { NextResponse } from "next/server";
 
 import { createConversationAgent } from "@lobbystack/agent-core/agent";
 import { createAgentModel, describeAgentUsage } from "@lobbystack/agent-core/model";
-import { announceLateWidgetReply, appendMessage, getBusinessSnapshotForAgent, getCachedBusinessSnapshot, getOrCreateWidgetConversation, loadWidgetChatHistory, recordAgentReplyFinished, recordAiGenerationEvent, reserveWidgetChatUsageInTransaction, returnQuietTeamChat } from "@lobbystack/domain";
-import { withBusinessTransaction } from "@lobbystack/db";
+import { admitWidgetChatMessage, announceLateWidgetReply, appendMessage, canStartWidgetChat, findCurrentWidgetConversationId, getBusinessSnapshotForAgent, getCachedBusinessSnapshot, getOrCreateWidgetConversation, loadWidgetChatHistory, loadWidgetChatLimits, queueOperatorAlert, recordAgentReplyFinished, recordAiGenerationEvent, recordWidgetChatRefusal, returnQuietTeamChat, WIDGET_CHAT_AI_OPERATION } from "@lobbystack/domain";
 import { normalizeRuntimeLocale, runtimeLocaleName, widgetChatRequestSchema, type AiUsage, type BusinessContextSnapshot, type RuntimeLocale } from "@lobbystack/shared";
 
-import { getWorkerDatabase, readJson } from "@/lib/api-helpers";
+import { readJson } from "@/lib/api-helpers";
 import { createWorkerDomainContext } from "@/lib/domain-context";
 import { resolveWidgetSessionAccess, type WidgetSession } from "@/lib/widget-access";
 import { requestIpHash } from "@/lib/widget-keys";
@@ -20,6 +19,15 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
 const SAFE_CHAT_ERROR = "The chat could not be processed.";
+
+/**
+ * Every refused message gets this one answer, whatever refused it: a rate
+ * limit, the conversation's message cap, the month's chats or AI spend. A
+ * visitor, or a script, learns nothing about the limits from it.
+ */
+function chatUnavailable(): NextResponse {
+  return NextResponse.json({ error: "The chat isn't available right now.", code: "chat_unavailable" }, { status: 403, headers: { "cache-control": "no-store" } });
+}
 
 // The reply when a model step hits the agent's output cap before writing a
 // complete sentence: OpenAI counts reasoning toward the cap, so high reasoning
@@ -74,17 +82,28 @@ function fallbackSnapshot(session: WidgetSession): BusinessContextSnapshot {
 
 export async function POST(request: Request) {
   try {
-    const body = widgetChatRequestSchema.parse(await readJson(request));
+    const parsed = widgetChatRequestSchema.safeParse(await readJson(request));
+    if (!parsed.success) return NextResponse.json({ error: "The message is invalid.", code: "widget_chat_input_invalid" }, { status: 400 });
+    const body = parsed.data;
     const access = await resolveWidgetSessionAccess(request);
     if (!access.ok) return access.response;
     const { session } = access;
     if (session.visitorId !== body.visitorId) return NextResponse.json({ error: "The visitor does not match the widget session.", code: "widget_visitor_mismatch" }, { status: 403 });
-    const rate = await enforceWidgetRateLimits({ businessId: session.businessId, widgetKeyId: session.widgetKeyId, visitorId: body.visitorId, ...(requestIpHash(request) ? { ipHash: requestIpHash(request) } : {}), operation: "chat" });
-    if (!rate.allowed) {
-      return NextResponse.json({ error: "Chat rate limit reached.", code: rate.code }, { status: rate.status });
-    }
-
     const context = createWorkerDomainContext();
+    const limits = await loadWidgetChatLimits(context, { businessId: session.businessId });
+    const ipHash = requestIpHash(request);
+    const rate = await enforceWidgetRateLimits({ businessId: session.businessId, widgetKeyId: session.widgetKeyId, visitorId: body.visitorId, ...(ipHash ? { ipHash } : {}), operation: "chat", tier: limits.rateTier });
+    if (!rate.allowed) return chatUnavailable();
+
+    // A visitor with no open chat starts one only when it could be answered,
+    // so a refused first message leaves no empty chat behind.
+    if (!(await findCurrentWidgetConversationId(context, { businessId: session.businessId, widgetVisitorId: body.visitorId }))) {
+      const start = await canStartWidgetChat(context, { businessId: session.businessId });
+      if (!start.allowed) {
+        await recordWidgetChatRefusal(context, { businessId: session.businessId, plan: start.plan, reason: start.reason });
+        return chatUnavailable();
+      }
+    }
     const conversation = await getOrCreateWidgetConversation(context, { businessId: session.businessId, widgetVisitorId: body.visitorId, ...(session.agentId ? { agentId: session.agentId } : {}) });
     const { conversationId } = conversation;
     // With live chat on, a chat the team joined after the visitor asked for a
@@ -93,8 +112,17 @@ export async function POST(request: Request) {
     // Resume AI.
     const liveChatOn = session.config.liveChat?.enabled === true;
     const automationState = conversation.automationState === "human_handoff" && liveChatOn ? await returnQuietTeamChat(context, { businessId: session.businessId, conversationId }) : conversation.automationState;
+    const model = automationState === "ai_active" ? createAgentModel() : undefined;
+    if (automationState === "ai_active" && !model) {
+      return NextResponse.json({ error: "The AI chat provider is not configured.", code: "ai_provider_unavailable" }, { status: 503 });
+    }
+    // Checked before anything is saved: a refused message is never stored and never alerts the team.
+    const admission = await admitWidgetChatMessage(context, { businessId: session.businessId, conversationId, answeredByAgent: automationState === "ai_active" });
+    if (!admission.allowed) {
+      await recordWidgetChatRefusal(context, { businessId: session.businessId, plan: admission.plan, reason: admission.reason });
+      return chatUnavailable();
+    }
     await appendMessage(context, { businessId: session.businessId, conversationId, body: body.content, direction: "inbound", channel: "web_chat" });
-    const { queueOperatorAlert } = await import("@lobbystack/domain");
     await queueOperatorAlert(context, {
       businessId: session.businessId,
       eventKind: "widgetChat",
@@ -103,14 +131,6 @@ export async function POST(request: Request) {
       subject: "New website chat message",
       body: body.content.slice(0, 240) || "A website visitor sent a chat message.",
     });
-    const model = automationState === "ai_active" ? createAgentModel() : undefined;
-    if (automationState === "ai_active" && !model) {
-      return NextResponse.json({ error: "The AI chat provider is not configured.", code: "ai_provider_unavailable" }, { status: 503 });
-    }
-    if (automationState === "ai_active") {
-      const reservation = await withBusinessTransaction(getWorkerDatabase().db, { businessId: session.businessId, actorType: "worker" }, async (tx) => await reserveWidgetChatUsageInTransaction(tx, { businessId: session.businessId, conversationId }));
-      if (!reservation.allowed) return NextResponse.json({ error: "This month's chat session limit has been reached.", code: "chat_ai_limit_reached" }, { status: 402 });
-    }
     const assistantMessageId = randomUUID();
     const traceId = randomUUID();
     const generationStartedAt = performance.now();
@@ -155,7 +175,7 @@ export async function POST(request: Request) {
           recordReplyFinished({ finishReason: "aborted", visitorLeft: true, ...(steps !== undefined ? { steps } : {}), usage });
           void recordAiGenerationEvent(context, {
             businessId: session.businessId,
-            operation: "widget.chat",
+            operation: WIDGET_CHAT_AI_OPERATION,
             conversationId,
             ...(messageId ? { messageId } : {}),
             traceId,
@@ -220,7 +240,7 @@ export async function POST(request: Request) {
           if (request.signal.aborted) await announceLateWidgetReply(context, { businessId: session.businessId, conversationId, messageId: persistedAssistantMessageId });
           void recordAiGenerationEvent(context, {
             businessId: session.businessId,
-            operation: "widget.chat",
+            operation: WIDGET_CHAT_AI_OPERATION,
             conversationId,
             messageId: persistedAssistantMessageId,
             traceId,
@@ -242,7 +262,7 @@ export async function POST(request: Request) {
           // errors can include request or customer content in their messages.
           void recordAiGenerationEvent(context, {
             businessId: session.businessId,
-            operation: "widget.chat",
+            operation: WIDGET_CHAT_AI_OPERATION,
             conversationId,
             traceId,
             provider: "unknown",
