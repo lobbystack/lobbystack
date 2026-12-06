@@ -16,18 +16,23 @@ afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks(
 describe("attachWorkerToLiveSession", () => {
   const draining = () => new Response(JSON.stringify({ error: "This worker is shutting down." }), { status: 503 });
 
+  // fakeNodeBuiltins also fakes the node:timers/promises sleep between retries.
+  beforeEach(() => { vi.useFakeTimers({ fakeNodeBuiltins: true }); });
+  afterEach(() => { vi.useRealTimers(); });
+
   it("waits 250 ms, then 750 ms, before retrying a draining worker's 503, within one timeout", async () => {
     const refusals = [draining(), draining()];
-    const sentAt: number[] = [];
-    fetchMock.mockImplementation(async () => {
-      sentAt.push(performance.now());
-      return refusals[sentAt.length - 1] ?? new Response(null, { status: 200 });
-    });
-    await attachWorkerToLiveSession(attachInput);
+    fetchMock.mockImplementation(async () => refusals[fetchMock.mock.calls.length - 1] ?? new Response(null, { status: 200 }));
+    const attached = attachWorkerToLiveSession(attachInput);
+    await vi.advanceTimersByTimeAsync(249);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(749);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(1);
     expect(fetchMock).toHaveBeenCalledTimes(3);
-    expect(sentAt[1]! - sentAt[0]!).toBeGreaterThanOrEqual(245);
-    expect(sentAt[1]! - sentAt[0]!).toBeLessThan(700);
-    expect(sentAt[2]! - sentAt[1]!).toBeGreaterThanOrEqual(745);
+    await attached;
     expect(fetchMock.mock.calls.every(([url]) => url === "http://worker.test/internal/live/attach")).toBe(true);
     // Every attempt shares the first attempt's abort signal.
     expect(new Set(fetchMock.mock.calls.map(([, init]) => (init as RequestInit).signal)).size).toBe(1);
@@ -37,7 +42,9 @@ describe("attachWorkerToLiveSession", () => {
 
   it("gives up after two retries", async () => {
     fetchMock.mockImplementation(async () => draining());
-    await expect(attachWorkerToLiveSession(attachInput)).rejects.toThrow("Worker attach failed with status 503.");
+    const attached = expect(attachWorkerToLiveSession(attachInput)).rejects.toThrow("Worker attach failed with status 503.");
+    await vi.runAllTimersAsync();
+    await attached;
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
@@ -49,9 +56,14 @@ describe("attachWorkerToLiveSession", () => {
       setTimeout(() => budget.abort(new DOMException("The operation timed out.", "TimeoutError")), 50);
       return draining();
     });
-    const startedAt = performance.now();
-    await expect(attachWorkerToLiveSession(attachInput)).rejects.toThrow();
-    expect(performance.now() - startedAt).toBeLessThan(240);
+    let failure: unknown;
+    const attached = attachWorkerToLiveSession(attachInput).catch((error: unknown) => { failure = error; });
+    await vi.advanceTimersByTimeAsync(49);
+    expect(failure).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(1);
+    // It fails when the budget runs out, 200 ms before the first retry was due.
+    expect(failure).toMatchObject({ name: "TimeoutError" });
+    await attached;
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 

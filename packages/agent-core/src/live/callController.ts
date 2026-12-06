@@ -434,6 +434,11 @@ function endsCall(steps: StepLike[]): boolean {
   return steps.some((step) => step.toolResults.some((result) => result.toolName === "endCall" && succeeded(result.output)));
 }
 
+// A transfer that started goes ahead whatever the caller said since.
+function startedTransfer(steps: StepLike[]): boolean {
+  return steps.some((step) => step.toolResults.some((result) => result.toolName === "transferCall" && (result.output as { transferring?: unknown } | null)?.transferring === true));
+}
+
 // Why a call nobody ended on purpose ended, from the session's close reason.
 function endFromCloseReason(reason: string | undefined): LiveCallEnd {
   switch (reason) {
@@ -1605,8 +1610,9 @@ export class LiveCallController {
 
       // OpenAI's guide: when the caller changes a request, ignore results from
       // the outdated one. GPT-Live keeps it as background facts, and the newer
-      // request's backend sees it.
-      const superseded = revision < this.latestRevision;
+      // request's backend sees it. A transfer under way is the exception: the
+      // caller is about to be connected, so GPT-Live says so, safety step first.
+      const superseded = revision < this.latestRevision && !startedTransfer(steps);
       if (savedMessage) this.messageOffered = true;
       if (superseded) {
         if (!failed && !ended) this.unheardResults.push(answer);

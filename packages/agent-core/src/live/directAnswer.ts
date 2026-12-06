@@ -69,7 +69,7 @@ const FORMATTERS: Partial<Record<ToolName, Formatter>> = {
     if (output.ok !== true || output.transferring !== true) return undefined;
     const employee = text(output.employeeName);
     const safety = text(input.safetyStep);
-    return `${safety ? `Safety step for the caller first: ${safety.replace(/[.!]*$/, ".")} ` : ""}${employee ? `The call is being transferred to ${employee} now.` : "The call is being transferred to a person at the business now."}`;
+    return `${safety ? `Safety step for the caller first: ${/[.!?。！？]$/u.test(safety) ? safety : `${safety}.`} ` : ""}${employee ? `The call is being transferred to ${employee} now.` : "The call is being transferred to a person at the business now."}`;
   },
 };
 

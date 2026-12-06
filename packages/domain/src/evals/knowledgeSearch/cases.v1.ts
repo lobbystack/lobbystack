@@ -43,6 +43,8 @@ export const knowledgeSearchCases: KnowledgeSearchCase[] = [
   { id: "call-white-label-price", category: "call", language: "en", question: "How much does the white label cost?", answers: [PARTNER_TIER_PRICE], forbidden: ILLUSTRATION_PRICES },
   { id: "call-self-hosted-minutes", category: "call", language: "en", question: "If I self-hosted, what are the minutes and how does it work? Does it go through SIP trunking or is there per minutes quota", answers: [SIP_TRUNK, SELF_HOSTING_COST] },
   { id: "call-which-llm", category: "call", language: "fr", question: "Quel LLM tu utilises pour me répondre ?", answers: [VOICE_IS_GPT_LIVE] },
+  // In production the partner roles entry, which mentions billing, came first.
+  { id: "call-manage-billing", category: "call", language: "en", question: "How do I manage billing?", answers: [["**Plan and billing**"]] },
   { id: "call-price-per-month-fr", category: "call", language: "fr", question: "Je dois payer combien pour faire mon agent qui répond à mes clients ?", answers: [["$30/month", "$24/mo", "$30 a month", "Free includes 30 voice minutes"]] },
 
   // The business's unanswered questions, and others it has no answer to.

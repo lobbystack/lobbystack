@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { LINEAR_TIME_TEST_TIMEOUT_MS, expectLinearTime } from "../../shared/src/linearTime.testing";
 import { withoutProfileHedges } from "./profileHedges";
 
 describe("withoutProfileHedges", () => {
@@ -30,15 +31,12 @@ describe("withoutProfileHedges", () => {
   });
 
   it("reads a long adversarial profile in linear time", () => {
-    const inputs = [
-      "according to the sources, ".repeat(8_000),
-      "the sources describe support for ".repeat(6_000),
-      `${"a".repeat(200_000)}.`,
-      ". ".repeat(100_000),
-      "not specified her".repeat(12_000),
-    ];
-    const started = performance.now();
-    for (const input of inputs) withoutProfileHedges(input);
-    expect(performance.now() - started).toBeLessThan(1_000);
-  });
+    for (const profile of [
+      (size: number) => "according to the sources, ".repeat(size),
+      (size: number) => "the sources describe support for ".repeat(size),
+      (size: number) => `${"a".repeat(size)}.`,
+      (size: number) => ". ".repeat(size),
+      (size: number) => "not specified her".repeat(size),
+    ]) expectLinearTime({ input: profile, run: withoutProfileHedges });
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 });

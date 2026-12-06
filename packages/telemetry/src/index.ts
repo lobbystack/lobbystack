@@ -540,7 +540,7 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   // channel: voice, web_voice, web_chat, instagram or sms. Once per business.
   "conversation.first_real_recorded": ["businessId", "deploymentMode", "channel", "conversationId"],
   "onboarding.check_in_answered": ["businessId", "deploymentMode", "answer"],
-  // The dashboard refused a number or phone request with a neutral code: number_trial_unavailable, number_country_unavailable or phone_not_accepted.
+  // The dashboard refused a number or phone request with a neutral code: number_trial_unavailable, number_country_unavailable, phone_not_accepted, or number_registration_unavailable for a carrier registration.
   // reason: the check that refused it, such as trial_device_limited or phone_voip_refused, which the response never shows. path: the route.
   "onboarding.request_refused": ["businessId", "path", "code", "reason"],
   // The worker emailed an owner on the number waitlist that numbers opened in their country. Never the address.
