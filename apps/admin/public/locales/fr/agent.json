@@ -531,6 +531,8 @@
     "addWindow": "Ajouter des heures",
     "dayOptions": "Options du {{day}}",
     "copyToAll": "Copier sur tous les jours",
+    "open24": "Ouvert 24 h/24",
+    "setHours": "Choisir les heures",
     "removeWindow": "Retirer ces heures",
     "picker": { "hours": "Heures", "minutes": "Minutes", "period": "AM ou PM", "hoursTitle": "HH", "minutesTitle": "MM" },
     "save": "Enregistrer les heures",

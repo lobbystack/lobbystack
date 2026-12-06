@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useState } from "react";
-import { Copy, MoreHorizontal, Plus, X } from "lucide-react";
+import { Clock, Copy, MoreHorizontal, Plus, X } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -274,8 +274,18 @@ function ClosureMoment({ value, onChange, dateLabel, timeLabel, describedBy, dis
   );
 }
 
+/** A day's hours when it opens: 9 to 5. */
+const DEFAULT_DAY: HoursWindowInput[] = [{ open: "09:00", close: "17:00" }];
+/** Midnight to midnight, which saves as 0 to 1440. */
+const ALL_DAY: HoursWindowInput[] = [{ open: "00:00", close: "00:00" }];
+
+/** True when a day's only window runs from midnight to midnight. */
+export function isOpenAllDay(windows: HoursWindowInput[]): boolean {
+  return windows.length === 1 && windows[0]!.open === "00:00" && windows[0]!.close === "00:00";
+}
+
 /**
- * The week's windows, Monday first: a switch opens or closes each day, and a day can have up to four windows.
+ * The week's windows, Monday first: a switch opens or closes each day, and a day can have up to four windows or be open 24 hours.
  * Each day's menu copies its hours, or its closed state, to the other six. Employees' hours use it too.
  */
 export function WeeklyHoursEditor({ days, disabled, onChange: update }: { days: HoursWindowInput[][]; disabled: boolean; onChange: (dayOfWeek: number, windows: HoursWindowInput[]) => void }) {
@@ -292,6 +302,7 @@ export function WeeklyHoursEditor({ days, disabled, onChange: update }: { days: 
       {DAY_ORDER.map((dayOfWeek) => {
         const windows = days[dayOfWeek] ?? [];
         const day = dayNames[dayOfWeek] ?? "";
+        const allDay = isOpenAllDay(windows);
         return (
           <div className="flex flex-col gap-2 border-b border-border py-3 last:border-b-0" key={dayOfWeek}>
             <div className="flex items-center justify-between gap-2">
@@ -301,28 +312,27 @@ export function WeeklyHoursEditor({ days, disabled, onChange: update }: { days: 
                   <DropdownMenuTrigger render={<Button aria-label={t("hours.dayOptions", { day })} disabled={disabled} size="icon-sm" type="button" variant="ghost"><MoreHorizontal /></Button>} />
                   <DropdownMenuContent align="end" className="w-fit min-w-0">
                     <DropdownMenuItem onClick={() => copyToAllDays(dayOfWeek, windows)}><Copy />{t("hours.copyToAll")}</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => update(dayOfWeek, allDay ? DEFAULT_DAY : ALL_DAY)}><Clock />{t(allDay ? "hours.setHours" : "hours.open24")}</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
-                <Switch aria-label={t("hours.openOn", { day })} checked={windows.length > 0} disabled={disabled} onCheckedChange={(checked) => update(dayOfWeek, checked ? [{ open: "09:00", close: "17:00" }] : [])} />
+                <Switch aria-label={t("hours.openOn", { day })} checked={windows.length > 0} disabled={disabled} onCheckedChange={(checked) => update(dayOfWeek, checked ? DEFAULT_DAY : [])} />
               </div>
             </div>
-            <div className="flex min-w-0 flex-col gap-2">
-              {windows.length ? (
-                <div className="flex flex-col gap-2">
-                  {windows.map((window, index) => (
-                    <div className="flex items-center gap-2" key={index}>
-                      <TimePicker aria-label={t("hours.opensAt", { day })} className="w-32 min-w-0 shrink" columnLabels={pickerLabels} columnTitles={pickerTitles} disabled={disabled} hourCycle={hourCycle} locale={intlLocale(i18n.language)} onChange={(open) => update(dayOfWeek, windows.map((item, position) => (position === index ? { ...item, open } : item)))} value={window.open} />
-                      <span aria-hidden="true" className="text-muted-foreground">–</span>
-                      <TimePicker aria-label={t("hours.closesAt", { day })} className="w-32 min-w-0 shrink" columnLabels={pickerLabels} columnTitles={pickerTitles} disabled={disabled} hourCycle={hourCycle} locale={intlLocale(i18n.language)} onChange={(close) => update(dayOfWeek, windows.map((item, position) => (position === index ? { ...item, close } : item)))} value={window.close} />
-                      {windows.length > 1 ? <Button aria-label={t("hours.removeWindow")} disabled={disabled} onClick={() => update(dayOfWeek, windows.filter((_, position) => position !== index))} size="icon-sm" type="button" variant="ghost"><X /></Button> : null}
-                    </div>
-                  ))}
-                  {windows.length < MAX_WINDOWS_PER_DAY ? (
-                    <Button className="w-fit" disabled={disabled} onClick={() => update(dayOfWeek, [...windows, { open: windows.at(-1)?.close ?? "13:00", close: "17:00" }])} size="sm" type="button" variant="ghost"><Plus />{t("hours.addWindow")}</Button>
-                  ) : null}
-                </div>
-              ) : <span className="type-body-muted">{t("hours.closed")}</span>}
-            </div>
+            {allDay ? <span className="type-body">{t("hours.open24")}</span> : windows.length ? (
+              <div className="flex min-w-0 flex-col gap-2">
+                {windows.map((window, index) => (
+                  <div className="flex items-center gap-2" key={index}>
+                    <TimePicker aria-label={t("hours.opensAt", { day })} className="w-32 min-w-0 shrink" columnLabels={pickerLabels} columnTitles={pickerTitles} disabled={disabled} hourCycle={hourCycle} locale={intlLocale(i18n.language)} onChange={(open) => update(dayOfWeek, windows.map((item, position) => (position === index ? { ...item, open } : item)))} value={window.open} />
+                    <span aria-hidden="true" className="text-muted-foreground">–</span>
+                    <TimePicker aria-label={t("hours.closesAt", { day })} className="w-32 min-w-0 shrink" columnLabels={pickerLabels} columnTitles={pickerTitles} disabled={disabled} hourCycle={hourCycle} locale={intlLocale(i18n.language)} onChange={(close) => update(dayOfWeek, windows.map((item, position) => (position === index ? { ...item, close } : item)))} value={window.close} />
+                    {windows.length > 1 ? <Button aria-label={t("hours.removeWindow")} disabled={disabled} onClick={() => update(dayOfWeek, windows.filter((_, position) => position !== index))} size="icon-sm" type="button" variant="ghost"><X /></Button> : null}
+                  </div>
+                ))}
+                {windows.length < MAX_WINDOWS_PER_DAY ? (
+                  <Button className="w-fit" disabled={disabled} onClick={() => update(dayOfWeek, [...windows, { open: windows.at(-1)?.close ?? "13:00", close: "17:00" }])} size="sm" type="button" variant="ghost"><Plus />{t("hours.addWindow")}</Button>
+                ) : null}
+              </div>
+            ) : <span className="type-body-muted">{t("hours.closed")}</span>}
           </div>
         );
       })}
