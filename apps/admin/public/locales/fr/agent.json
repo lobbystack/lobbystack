@@ -529,6 +529,8 @@
     "opensAt": "Heure d'ouverture du {{day}}",
     "closesAt": "Heure de fermeture du {{day}}",
     "addWindow": "Ajouter des heures",
+    "dayOptions": "Options du {{day}}",
+    "copyToAll": "Copier sur tous les jours",
     "removeWindow": "Retirer ces heures",
     "picker": { "hours": "Heures", "minutes": "Minutes", "period": "AM ou PM", "hoursTitle": "HH", "minutesTitle": "MM" },
     "save": "Enregistrer les heures",

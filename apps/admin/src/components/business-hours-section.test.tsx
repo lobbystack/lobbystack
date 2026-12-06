@@ -97,6 +97,34 @@ describe("opening hours editor", () => {
     expect(body.hours).toEqual([{ dayOfWeek: 1, openMinutes: 540, closeMinutes: 720 }, { dayOfWeek: 1, openMinutes: 720, closeMinutes: 1020 }]);
   });
 
+  it("copies one day's hours to every other day", async () => {
+    const fetchMock = stubFetch({ hoursSource: "operator", hours: [{ dayOfWeek: 1, openMinutes: 540, closeMinutes: 720 }, { dayOfWeek: 1, openMinutes: 780, closeMinutes: 1080 }, { dayOfWeek: 3, openMinutes: 600, closeMinutes: 900 }] });
+    render(<QueryClientProvider client={client()}><BusinessHoursSection businessId="business" canManage /></QueryClientProvider>);
+    await userEvent.click(await screen.findByRole("button", { name: "hours.edit" }));
+    await userEvent.click(await screen.findByRole("button", { name: "hours.dayOptions:Monday" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "hours.copyToAll" }));
+    expect(screen.getAllByLabelText(/^hours.opensAt:/)).toHaveLength(14);
+    await userEvent.click(screen.getByRole("button", { name: "hours.save" }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/hours?businessId=business", expect.objectContaining({ method: "PUT" })));
+    const body = JSON.parse(String(fetchMock.mock.calls.find(([, init]) => init?.method === "PUT")?.[1]?.body)) as Hours;
+    // Monday first, as the editor lists the days, and Monday keeps its own hours.
+    expect(body.hours).toEqual([1, 2, 3, 4, 5, 6, 0].flatMap((dayOfWeek) => [{ dayOfWeek, openMinutes: 540, closeMinutes: 720 }, { dayOfWeek, openMinutes: 780, closeMinutes: 1080 }]));
+  });
+
+  it("copies a closed day to every other day", async () => {
+    const fetchMock = stubFetch({ hoursSource: "operator", hours: weekdays });
+    render(<QueryClientProvider client={client()}><BusinessHoursSection businessId="business" canManage /></QueryClientProvider>);
+    await userEvent.click(await screen.findByRole("button", { name: "hours.edit" }));
+    await userEvent.click(await screen.findByRole("button", { name: "hours.dayOptions:Sunday" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "hours.copyToAll" }));
+    expect(screen.getAllByText("hours.closed")).toHaveLength(7);
+    expect(screen.getByRole("switch", { name: "hours.openOn:Sunday" }).getAttribute("aria-checked")).toBe("false");
+    await userEvent.click(screen.getByRole("button", { name: "hours.save" }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/hours?businessId=business", expect.objectContaining({ method: "PUT" })));
+    const body = JSON.parse(String(fetchMock.mock.calls.find(([, init]) => init?.method === "PUT")?.[1]?.body)) as Hours;
+    expect(body.hours).toEqual([]);
+  });
+
   it("picks a closing time from the time picker", async () => {
     const fetchMock = stubFetch({ hoursSource: "operator", hours: [{ dayOfWeek: 1, openMinutes: 540, closeMinutes: 1020 }] });
     render(<QueryClientProvider client={client()}><BusinessHoursSection businessId="business" canManage /></QueryClientProvider>);

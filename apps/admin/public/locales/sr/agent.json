@@ -529,6 +529,8 @@
     "opensAt": "Vreme otvaranja: {{day}}",
     "closesAt": "Vreme zatvaranja: {{day}}",
     "addWindow": "Dodaj vreme",
+    "dayOptions": "Opcije: {{day}}",
+    "copyToAll": "Kopiraj na sve dane",
     "removeWindow": "Ukloni ovo vreme",
     "picker": { "hours": "Sati", "minutes": "Minuti", "period": "Pre ili posle podne", "hoursTitle": "HH", "minutesTitle": "MM" },
     "save": "Sačuvaj radno vreme",

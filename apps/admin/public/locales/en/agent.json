@@ -528,6 +528,8 @@
     "opensAt": "{{day}} opening time",
     "closesAt": "{{day}} closing time",
     "addWindow": "Add hours",
+    "dayOptions": "Options for {{day}}",
+    "copyToAll": "Copy to all days",
     "removeWindow": "Remove these hours",
     "picker": { "hours": "Hours", "minutes": "Minutes", "period": "AM or PM", "hoursTitle": "HH", "minutesTitle": "MM" },
     "save": "Save hours",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useState } from "react";
-import { Plus, X } from "lucide-react";
+import { Copy, MoreHorizontal, Plus, X } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -10,6 +10,7 @@ import type { BookingMode, HoursWindow } from "@lobbystack/shared";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DatePicker } from "@/components/ui/date-picker";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 import { Switch } from "@/components/ui/switch";
@@ -273,22 +274,39 @@ function ClosureMoment({ value, onChange, dateLabel, timeLabel, describedBy, dis
   );
 }
 
-/** The week's windows, Monday first: a switch opens or closes each day, and a day can have up to four windows. Employees' hours use it too. */
+/**
+ * The week's windows, Monday first: a switch opens or closes each day, and a day can have up to four windows.
+ * Each day's menu copies its hours, or its closed state, to the other six. Employees' hours use it too.
+ */
 export function WeeklyHoursEditor({ days, disabled, onChange: update }: { days: HoursWindowInput[][]; disabled: boolean; onChange: (dayOfWeek: number, windows: HoursWindowInput[]) => void }) {
   const { i18n, t } = useTranslation("agent");
   const hourCycle = useTimeFormatPreference() ?? "24h";
   const pickerLabels = { hours: t("hours.picker.hours"), minutes: t("hours.picker.minutes"), period: t("hours.picker.period") };
   const pickerTitles = { hours: t("hours.picker.hoursTitle"), minutes: t("hours.picker.minutesTitle") };
   const [dayNames] = useDayNames();
+  function copyToAllDays(from: number, windows: HoursWindowInput[]) {
+    for (const dayOfWeek of DAY_ORDER) if (dayOfWeek !== from) update(dayOfWeek, windows.map((window) => ({ ...window })));
+  }
   return (
     <div className="flex flex-col">
       {DAY_ORDER.map((dayOfWeek) => {
         const windows = days[dayOfWeek] ?? [];
         const day = dayNames[dayOfWeek] ?? "";
         return (
-          <div className="flex items-start justify-between gap-4 border-b border-border py-3 last:border-b-0" key={dayOfWeek}>
-            <div className="flex min-w-0 flex-col gap-2">
+          <div className="flex flex-col gap-2 border-b border-border py-3 last:border-b-0" key={dayOfWeek}>
+            <div className="flex items-center justify-between gap-2">
               <span className="type-title">{day}</span>
+              <div className="flex items-center gap-2">
+                <DropdownMenu>
+                  <DropdownMenuTrigger render={<Button aria-label={t("hours.dayOptions", { day })} disabled={disabled} size="icon-sm" type="button" variant="ghost"><MoreHorizontal /></Button>} />
+                  <DropdownMenuContent align="end" className="w-fit min-w-0">
+                    <DropdownMenuItem onClick={() => copyToAllDays(dayOfWeek, windows)}><Copy />{t("hours.copyToAll")}</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                <Switch aria-label={t("hours.openOn", { day })} checked={windows.length > 0} disabled={disabled} onCheckedChange={(checked) => update(dayOfWeek, checked ? [{ open: "09:00", close: "17:00" }] : [])} />
+              </div>
+            </div>
+            <div className="flex min-w-0 flex-col gap-2">
               {windows.length ? (
                 <div className="flex flex-col gap-2">
                   {windows.map((window, index) => (
@@ -305,7 +323,6 @@ export function WeeklyHoursEditor({ days, disabled, onChange: update }: { days: 
                 </div>
               ) : <span className="type-body-muted">{t("hours.closed")}</span>}
             </div>
-            <Switch aria-label={t("hours.openOn", { day })} checked={windows.length > 0} disabled={disabled} onCheckedChange={(checked) => update(dayOfWeek, checked ? [{ open: "09:00", close: "17:00" }] : [])} />
           </div>
         );
       })}
