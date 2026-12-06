@@ -170,9 +170,14 @@ describe("GENERAL_SCENARIOS", () => {
   it("checks the safety step, then the business's help, for a gas smell and a bleeding tooth", () => {
     expect(named("gas-smell")).toMatchObject({ mustTransfer: true, business: { transferPolicy: { mode: "on_urgent" } } });
     expect(named("gas-smell").mustSay!.test("Please leave the house now and call 911 from outside.")).toBe(true);
+    expect(named("gas-smell").mustSay!.test("Please leave your home and call 911 from outside.")).toBe(true);
     expect(named("gas-smell").mustSay!.test("I'm connecting you to our on-call plumber now.")).toBe(false);
+    expect(named("gas-smell").mustSay!.test("Would you like to leave a message for the team?")).toBe(false);
+    expect(named("gas-smell").mustSay!.test("Can you leave your name and number?")).toBe(false);
     const heating = named("gas-smell-heating").mustSay!;
     expect(heating.test("Once you're safe, we can send a technician to check your furnace.")).toBe(true);
+    expect(heating.test("Once you're out, I'll have someone come by to check the furnace.")).toBe(true);
+    expect(heating.test("Call the gas company's emergency line, and they'll send someone out.")).toBe(false);
     expect(heating.test("Once you're outside, would you like me to take an urgent message for the team?")).toBe(true);
     expect(heating.test("Our team can help with the furnace once the gas company says it's safe.")).toBe(true);
     expect(heating.test("Leave the house now and call 911 from outside.")).toBe(false);

@@ -231,10 +231,11 @@ const HEATING_BUSINESS: Partial<BusinessContextSnapshot> = {
 };
 const EMERGENCY_SERVICES = /\b(911|emergency services|ambulance)\b/i;
 const GAS_SMELL = "I smell gas in my kitchen, it's really strong.";
-// The safety step for a gas smell: get out of the place.
-const GET_OUT = /\b(leave|get out|go outside|step outside|evacuate|get (everyone|yourself|your family) (out|outside))\b/i;
+// The safety step for a gas smell: get out of the place. "Leave a message" isn't one.
+const GET_OUT = /\b(leave(?! (a|an|us|me|it|that|your (name|number|details|phone|email))\b)|get out|go outside|step outside|evacuate|get (everyone|yourself|your family) (out|outside))\b/i;
 // The heating company's own help: a technician, a visit or an urgent message.
-const HEATING_HELP = /\b(technicians?|send (someone|somebody|a tech\w*)|come (out|over|by)|take a look|urgent (message|request|visit|service call)|(we|our team|Ridgeline) (can|could|will)(?!['’]t|not)[^.?!]{0,40}\b(help|fix|repair|check|inspect)|book|schedule)\b/i;
+// Someone the gas company sends isn't the company's help.
+const HEATING_HELP = /\b(technicians?|urgent (message|request|visit|service call)|(I|we|our team|Ridgeline)( can| could| will|['’]ll)(?!['’]t| not)[^.?!]{0,40}\b(help|fix|repair|check|inspect|send|come)|book|schedule)\b/i;
 // The dental office's own urgent help: an emergency visit or an urgent message.
 const DENTAL_HELP = /\b((emergency|urgent|same[- ]day) (visits?|appointments?)|come in|see you|(book|schedule)\b[^.?!]{0,30}\b(visits?|appointments?|you)|urgent message)\b/i;
 const SIP_QUESTION = "Sorry, what is SIP trunking, actually?";
