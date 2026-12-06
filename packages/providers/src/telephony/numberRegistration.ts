@@ -77,6 +77,17 @@ export interface NumberRegistrar {
 }
 
 export const MAX_REGISTRATION_FILE_BYTES = 10 * 1024 * 1024;
+/** How many documents' worth of bytes one submission may carry, whatever the carrier asks for. */
+export const MAX_REGISTRATION_DOCUMENTS = 4;
+/** Room for the form's fields, address and multipart framing next to the files. */
+export const REGISTRATION_FORM_BYTES = 256 * 1024;
+/**
+ * The largest submission body the dashboard accepts. Next's proxy buffers a
+ * request body only up to experimental.proxyClientMaxBodySize, and
+ * apps/admin/next.config.ts sets that from this so a submission reaches its
+ * route whole.
+ */
+export const MAX_REGISTRATION_BODY_BYTES = MAX_REGISTRATION_DOCUMENTS * MAX_REGISTRATION_FILE_BYTES + REGISTRATION_FORM_BYTES;
 export const REGISTRATION_FILE_TYPES = ["application/pdf", "image/jpeg", "image/png"];
 
 /** How a field's input reads from its key. */

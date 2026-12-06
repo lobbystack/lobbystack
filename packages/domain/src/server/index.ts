@@ -52,6 +52,7 @@ export * from "./notifications";
 export * from "./numberTrialMarks";
 export * from "./startupConfig";
 export * from "./numberTrials";
+export { dashboardNumberCountries, dashboardNumberCountriesInTransaction } from "./dashboardNumberCountries";
 export * from "./numberWaitlist";
 export * from "./carrierMissingNumber";
 export * from "./carrierNumberReconciliation";

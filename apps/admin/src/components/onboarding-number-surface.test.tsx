@@ -77,6 +77,21 @@ describe("a number step locked to the browser's country", () => {
     await waitFor(() => expect(page.title).toBe("plan.title"));
   });
 
+  it("lists only the account's own country, as text, even when the first search fails", async () => {
+    setup("phone_number", false, false, () => Response.json({ error: "Try again." }, { status: 500 }), null, "CA", true, true);
+    expect(await screen.findByText("number.loadFailed")).toBeTruthy();
+    expect(screen.getByText("CA")).toBeTruthy();
+    expect(screen.queryByRole("combobox")).toBeNull();
+  });
+
+  it("keeps the way back to the dashboard after a refused search, and leaves on the first click", async () => {
+    const fetchMock = setup("complete", false, false, () => Response.json({ error: "To get a number, choose a plan.", code: "number_trial_unavailable" }, { status: 409 }), null, "CA", true, true);
+    expect(await screen.findByText("plans")).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "number.skipLater" }));
+    await waitFor(() => expect(navigation.push).toHaveBeenCalledWith("/"));
+    expect(fetchMock.mock.calls.filter(([url]) => url.includes("/skip?"))).toHaveLength(1);
+  });
+
   it("offers the plans with no country picker beside them", async () => {
     setup("phone_number", false, false, undefined, "number_trial_unavailable", "CA", true, true);
     expect(await screen.findByText("number.planRequired")).toBeTruthy();
@@ -167,33 +182,35 @@ describe("onboarding number API adapter", () => {
 
   it("starts the plans' country on the time zone's country, or on none", async () => {
     setup("phone_number", false, false, undefined, "number_trial_unavailable", "US");
-    const field = await screen.findByRole("combobox", { name: "number.country.label" }) as HTMLInputElement;
-    expect(field.value).toBe("United States");
+    const field = await screen.findByRole("combobox", { name: "number.country.label" });
+    expect(field.textContent).toContain("US");
     cleanup();
     setup("phone_number", false, false, undefined, "number_trial_unavailable", null);
-    const empty = await screen.findByRole("combobox", { name: "number.country.label" }) as HTMLInputElement;
+    const empty = await screen.findByRole("combobox", { name: "number.country.label" });
     // No country rather than the first one we sell numbers in.
-    expect(empty.value).toBe("");
-    expect(empty.placeholder).toBe("number.country.placeholder");
+    expect(empty.textContent).toContain("number.country.placeholder");
+    expect(empty.textContent).not.toMatch(/US|CA/);
   });
 
-  it("filters the countries as the owner types in the field itself", async () => {
+  it("lists only the countries we sell numbers in beside the plans, then Other country", async () => {
     setup("phone_number", false, false, undefined, "number_trial_unavailable", null);
-    const field = await screen.findByRole("combobox", { name: "number.country.label" });
-    await userEvent.type(field, "381");
-    expect(await screen.findByRole("option", { name: /Serbia/ })).toBeTruthy();
-    expect(screen.queryByRole("option", { name: /Canada/ })).toBeNull();
-    await userEvent.click(screen.getByRole("option", { name: /Serbia/ }));
-    expect(await screen.findByRole("button", { name: "number.country.continue" })).toBeTruthy();
+    await userEvent.click(await screen.findByRole("combobox", { name: "number.country.label" }));
+    const options = await screen.findAllByRole("option");
+    expect(options.map((option) => option.textContent)).toEqual(["US", "CA", "number.country.other"]);
   });
-  it("opens the way on without a number once the owner picks a country we sell none in, beside the paid plans", async () => {
+  it("opens the way on without a number once the owner picks Other country, beside the paid plans", async () => {
     const fetchMock = setup("phone_number", false, false, undefined, "number_trial_unavailable");
-    const country = await screen.findByRole("combobox", { name: "number.country.label" });
     // A country we sell numbers in keeps the owner on the plans.
-    await userEvent.click(country);
-    await userEvent.click(await screen.findByRole("option", { name: /Canada/ }));
+    await userEvent.click(await screen.findByRole("combobox", { name: "number.country.label" }));
+    await userEvent.click(await screen.findByRole("option", { name: "US" }));
+    expect(screen.getByText("plans")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "number.country.continue" })).toBeNull();
+    await userEvent.click(screen.getByRole("combobox", { name: "number.country.label" }));
+    await userEvent.click(await screen.findByRole("option", { name: "number.country.other" }));
+    // The way on lists only countries we sell no numbers in.
+    const country = await screen.findByRole("combobox", { name: "number.country.label" });
     await userEvent.click(country);
+    expect(screen.queryByRole("option", { name: /Canada/ })).toBeNull();
     await userEvent.click(await screen.findByRole("option", { name: /France/ }));
     await userEvent.click(await screen.findByRole("button", { name: "number.country.notify" }));
     await screen.findByText("number.country.joined");
@@ -205,6 +222,12 @@ describe("onboarding number API adapter", () => {
     const skipped = fetchMock.mock.calls.find(([url]) => url.includes("/skip?"));
     expect(JSON.parse(String((skipped as unknown as [string, RequestInit])[1].body))).toEqual({ countryCode: "FR" });
     telemetryRef.current!.expectEvent("web.onboarding.number_skipped", { businessId: "business-1", countryCode: "FR" });
+  });
+  it("lists only the countries we sell numbers in, then Other country", async () => {
+    setup("phone_number");
+    await userEvent.click(await screen.findByRole("combobox", { name: "number.countryLabel" }));
+    const options = await screen.findAllByRole("option");
+    expect(options.map((option) => option.textContent)).toEqual(["US", "CA", "number.country.other"]);
   });
   it("lists only countries we sell no numbers in once the owner picks Other country, and goes back to the picker", async () => {
     setup("phone_number");
@@ -324,5 +347,23 @@ describe("a free trial's mobile", () => {
     await waitFor(() => expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).includes("/suggestion?"))).toBe(true));
     expect(await screen.findByLabelText("phoneNumber.trialPhone.fields.mobileNumber")).toBeTruthy();
     await waitFor(() => expect(state.title).toBe("verifyPhone.title"));
+  });
+
+  it("starts the mobile on the account's own country where the business registers with the carrier for its number", async () => {
+    Object.defineProperty(document, "elementFromPoint", { configurable: true, value: () => null });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } }); clients.push(client);
+    client.setQueryData(["businesses"], { businesses: [{ businessId: "business-1", active: true, onboardingStage: "phone_number" }] });
+    client.setQueryData(["onboarding-primary-number", "business-1"], { activeClaim: null, phoneNumbers: [] });
+    client.setQueryData(["onboarding-number-countries", "business-1"], { countries: ["US", "CA"], trialCountries: ["US", "CA"], trialPhoneCountries: ["US", "CA", "FR"], suggestedCountry: "FR", verifyPhone: true, trialPhoneRequired: true, trialRefusal: null, verifiedPhone: null, numberRequired: true, countryLocked: true, registrationCountries: ["FR"] });
+    vi.stubGlobal("fetch", vi.fn(async (input: string) => {
+      if (input.includes("/api/phone-numbers/registrations?")) return Response.json({ registrations: [] });
+      throw new Error(`Unexpected request: ${input}`);
+    }));
+    render(<QueryClientProvider client={client}><OnboardingNumberSurface /></QueryClientProvider>);
+    expect(await screen.findByLabelText("phoneNumber.trialPhone.fields.mobileNumber")).toBeTruthy();
+    const country = screen.getByRole("combobox", { name: "phoneNumber.trialPhone.fields.country" });
+    expect(country.textContent).toContain("+33");
+    await userEvent.click(country);
+    expect((await screen.findAllByRole("option")).map((option) => option.textContent)).toEqual([expect.stringContaining("+33")]);
   });
 });
