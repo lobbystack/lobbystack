@@ -70,6 +70,11 @@ async function frenchBusiness(tx: DatabaseTransaction, plan: { plan: string; sub
   return { userId, businessId };
 }
 
+/** A refusal's public code and its reason. */
+async function refusal(run: Promise<unknown>): Promise<{ code: unknown; reason: unknown } | "ok"> {
+  return await run.then(() => "ok" as const, (error: { code?: unknown; reason?: unknown }) => ({ code: error.code, reason: error.reason }));
+}
+
 async function outcome(run: Promise<unknown>): Promise<string> {
   try {
     await run;
@@ -141,9 +146,11 @@ describe.skipIf(!testUrl)("number registrations against dedicated PostgreSQL rol
       const unsubscribed = await frenchBusiness(tx, { plan: "pro", subscriptionState: "active" }, false);
       expect(await as(tx, "lobbystack_app", async (db) => await outcome(beginNumberRegistration({ db }, { ...unsubscribed, countryCode: "FR", carrier: "twilio", selection: {}, monthlyPriceCents: 135 })))).toBe("extra_numbers_subscription_required");
       const paying = await frenchBusiness(tx);
-      expect(await as(tx, "lobbystack_app", async (db) => await outcome(beginNumberRegistration({ db }, { ...paying, countryCode: "IT", carrier: "telnyx", selection: {} })))).toBe("number_registration_unavailable");
-      expect(await as(tx, "lobbystack_app", async (db) => await outcome(assertNumberRegistrationCountry({ db }, { ...paying, countryCode: "DE", browserTimezone: PARIS })))).toBe("number_registration_unavailable");
-      expect(await as(tx, "lobbystack_app", async (db) => await outcome(assertNumberRegistrationCountry({ db }, { ...paying, countryCode: "FR", browserTimezone: PARIS, ipCountry: "IR" })))).toBe("number_registration_unavailable");
+      // The response's code is the same for each; the reason, for logs and telemetry only, says which check refused.
+      expect(await as(tx, "lobbystack_app", async (db) => await refusal(beginNumberRegistration({ db }, { ...paying, countryCode: "IT", carrier: "telnyx", selection: {} })))).toEqual({ code: "number_registration_unavailable", reason: "number_country_unavailable" });
+      expect(await as(tx, "lobbystack_app", async (db) => await refusal(assertNumberRegistrationCountry({ db }, { ...paying, countryCode: "IT", browserTimezone: PARIS })))).toEqual({ code: "number_registration_unavailable", reason: "number_country_unavailable" });
+      expect(await as(tx, "lobbystack_app", async (db) => await refusal(assertNumberRegistrationCountry({ db }, { ...paying, countryCode: "DE", browserTimezone: PARIS })))).toEqual({ code: "number_registration_unavailable", reason: "number_country_mismatch" });
+      expect(await as(tx, "lobbystack_app", async (db) => await refusal(assertNumberRegistrationCountry({ db }, { ...paying, countryCode: "FR", browserTimezone: PARIS, ipCountry: "IR" })))).toEqual({ code: "number_registration_unavailable", reason: "number_country_restricted" });
       expect(await as(tx, "lobbystack_app", async (db) => await outcome(assertNumberRegistrationCountry({ db }, { ...paying, countryCode: "FR", browserTimezone: PARIS })))).toBe("ok");
       expect(await tx.select({ id: numberRegistrations.id }).from(numberRegistrations).where(eq(numberRegistrations.businessId, free.businessId))).toEqual([]);
     });

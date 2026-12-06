@@ -290,6 +290,8 @@ export const queueForJobType = {
   "phoneNumber.reclaim": "maintenance",
   // The numbers a deleted business held, released with the provider.
   "phoneNumber.releaseDeleted": "maintenance",
+  // Compares every business's numbers with each carrier account's list, once a day.
+  "phoneNumber.reconcileCarrier": "maintenance",
   // Moves a number between the agent and the forward-or-reject fallback; callers notice a delay.
   "phoneNumber.route": "critical",
   "numberTrial.sweep": "maintenance",

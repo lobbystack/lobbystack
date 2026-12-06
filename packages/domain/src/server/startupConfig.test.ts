@@ -83,10 +83,15 @@ describe("startupConfig", () => {
       carriers: { twilio: true, telnyx: true },
       routing: { numbers: { ES: "telnyx", IT: "telnyx", "*": "twilio" }, verify: "twilio", lookup: "twilio", alertSms: "twilio" },
       registrationCountries: ["FR", "ES"],
-      features: { email: true, embeddings: true, firecrawl: true, polar: true, stripeConnect: true, turnstile: true, objectStorage: true },
+      features: { email: true, embeddings: true, rerank: "responses:gpt-5.4-nano", firecrawl: true, polar: true, stripeConnect: true, turnstile: true, objectStorage: true },
     });
     expect(summary.missing).toEqual({});
     expect(warning).toBeNull();
+  });
+
+  it("names the reranker, or says reranking is off", () => {
+    expect(startupConfig("admin", { version: "v", env: { ...ROUTING, ...SECRETS, AI_RERANK_PROVIDER: "off" } }).summary.features.rerank).toBe(false);
+    expect(startupConfig("admin", { version: "v", env: { ...ROUTING, ...SECRETS, AI_RERANK_MODEL: "gpt-5.4-mini" } }).summary.features.rerank).toBe("responses:gpt-5.4-mini");
   });
 
   it("names each missing setting with the app it belongs on, and only the ones this app reads", () => {

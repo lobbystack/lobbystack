@@ -32,6 +32,8 @@ vi.mock("@lobbystack/agent-core", async () => ({
   callerIsLeaving: mocks.callerIsLeaving,
   createAgentModel: mocks.createAgentModel,
   createConversationAgent: mocks.createConversationAgent,
+  // Tags the model with the business it was given for, so a test can see which model a check ran on.
+  withSafetyIdentifier: (model: object, businessId: string) => ({ ...model, safetyIdentifierFor: businessId }),
   liveDelegationEnvironment: () => ({ AI_CHAT_REASONING_EFFORT: "low" }),
   liveLanguage: () => "English",
   // Tags the greeting so a test can see the picked language reached the setup.
@@ -40,6 +42,8 @@ vi.mock("@lobbystack/agent-core", async () => ({
   agentModelId: () => ({ provider: "openai", model: "gpt-6-luna" }),
   describeAgentUsage: (usage: { inputTokens: number; outputTokens: number }, latencyMs: number) => ({ provider: "openai", model: "gpt-6-luna", latencyMs, inputTokens: usage.inputTokens, outputTokens: usage.outputTokens, totalCostUsd: 0.00021 }),
   WRAP_UP_MAX_MS: 30_000,
+  LIVE_MODEL_ATTEMPT_TIMEOUT_MS: 12_000,
+  SessionEventIds: (await import("../../../packages/agent-core/src/live/sidebandEvents")).SessionEventIds,
   SILENCE_CHECK_IN_MS: 8_000,
   SILENCE_TIMEOUT_MS: 8_000,
   LiveCallController: class {
@@ -435,6 +439,28 @@ describe("createLiveCallHandler", () => {
     expect(mocks.saveLiveCallTurn).toHaveBeenCalledTimes(2);
     expect(mocks.finishLiveCall).toHaveBeenCalledTimes(2);
     expect(mocks.finishLiveCall).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ callId: "call_retry", seconds: 20, end: "caller_hung_up" }));
+  });
+
+  it("gives a session's later controller the event IDs its earlier one handled, so a replay isn't handled twice", async () => {
+    vi.stubEnv("LIVE_PROTOTYPE_ENABLED", "true");
+    vi.stubEnv("INTERNAL_SERVICE_TOKEN", "token");
+    vi.stubEnv("OPENAI_API_KEY", "sk-test");
+    const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    mocks.snapshot.mockResolvedValue({ businessId: "biz_1", greeting: "Hi" });
+    const handler = createLiveCallHandler({ domain: { db: {} as never } });
+    await handler.handle(attachRequest({ sessionId: "live_replay", businessId: "biz_1", callId: "call_replay", channel: "voice" }), response());
+    const first = mocks.controllers_.at(-1)!;
+    (first.options.onClose as (summary: unknown) => void)({ sessionId: "live_replay", durationMs: 20_000, delegations: [], usageConfirmed: false, closeReason: "sideband_closed" });
+    await vi.waitFor(() => expect(mocks.finishLiveCall).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ callId: "call_replay" })));
+    // A retried delivery attaches to the same session again.
+    await handler.handle(attachRequest({ sessionId: "live_replay", businessId: "biz_1", callId: "call_replay", channel: "voice", resume: true }), response());
+    await handler.handle(attachRequest({ sessionId: "live_other", businessId: "biz_1", callId: "call_other", channel: "voice" }), response());
+    const [again, other] = mocks.controllers_.slice(-2);
+    expect(again).not.toBe(first);
+    expect(first.options.handledEventIds).toBeDefined();
+    expect(again!.options.handledEventIds).toBe(first.options.handledEventIds);
+    expect(other!.options.handledEventIds).not.toBe(first.options.handledEventIds);
+    info.mockRestore();
   });
 });
 
@@ -906,9 +932,9 @@ describe("live call latency telemetry", () => {
 
   const delegation = { delegationId: "del_1", offsetMs: 4_000, transcriptWaitMs: 12, queueMs: 0, superseded: false, agentMs: 1_800, totalMs: 1_812, tools: ["getBusinessHours", "getBusinessHours"], modelSteps: 1, directAnswer: true, stepMs: [1_800], toolMs: 40, answer: "We're open until 5.", failed: false };
 
-  it("answers delegations on the delegation model and speaks direct tool answers", async () => {
+  it("answers delegations on the delegation model, which cuts a request with no response in time, and speaks direct tool answers", async () => {
     await startCall();
-    expect(mocks.createAgentModel).toHaveBeenLastCalledWith({ AI_CHAT_REASONING_EFFORT: "low" });
+    expect(mocks.createAgentModel).toHaveBeenLastCalledWith({ AI_CHAT_REASONING_EFFORT: "low" }, { attemptTimeoutMs: 12_000 });
     expect(mocks.createConversationAgent).toHaveBeenLastCalledWith(expect.objectContaining({ directToolAnswers: true }));
   });
 
@@ -1021,24 +1047,24 @@ describe("live call latency telemetry", () => {
     expect(mocks.recordAiGenerationEvent.mock.calls[0]![1]).not.toHaveProperty("totalCostUsd");
   });
 
-  it("checks a caller who spoke after the call was ended on the delegation model, and logs live.caller_done_check", async () => {
+  it("checks a caller who spoke after the call was ended on the delegation model with the business's safety identifier, and logs live.caller_done_check", async () => {
     const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
     const options = await startCall();
     const setup = await (options.setup as unknown as Promise<{ callerDone: (conversation: string, abortSignal: AbortSignal) => Promise<boolean> }>);
     const signal = new AbortController().signal;
     await expect(setup.callerDone("Caller: Bye!", signal)).resolves.toBe(true);
-    expect(mocks.callerIsDone).toHaveBeenCalledWith(mocks.createAgentModel.mock.results.at(-1)!.value, "Caller: Bye!", signal);
+    expect(mocks.callerIsDone).toHaveBeenCalledWith({ ...mocks.createAgentModel.mock.results.at(-1)!.value, safetyIdentifierFor: "biz_1" }, "Caller: Bye!", signal);
     expect(info).toHaveBeenCalledWith(expect.stringMatching(/^\{"event":"live\.caller_done_check","sessionId":"live_2","done":true,"ms":\d+\}$/));
     info.mockRestore();
   });
 
-  it("checks a goodbye GPT-Live didn't hand over on the delegation model, and logs live.missed_goodbye_check", async () => {
+  it("checks a goodbye GPT-Live didn't hand over on the delegation model with the business's safety identifier, and logs live.missed_goodbye_check", async () => {
     const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
     const options = await startCall();
     const setup = await (options.setup as unknown as Promise<{ callerLeaving: (conversation: string, abortSignal: AbortSignal) => Promise<boolean> }>);
     const signal = new AbortController().signal;
     await expect(setup.callerLeaving("Caller: Bye bye.", signal)).resolves.toBe(true);
-    expect(mocks.callerIsLeaving).toHaveBeenCalledWith(mocks.createAgentModel.mock.results.at(-1)!.value, "Caller: Bye bye.", signal);
+    expect(mocks.callerIsLeaving).toHaveBeenCalledWith({ ...mocks.createAgentModel.mock.results.at(-1)!.value, safetyIdentifierFor: "biz_1" }, "Caller: Bye bye.", signal);
     expect(info).toHaveBeenCalledWith(expect.stringMatching(/^\{"event":"live\.missed_goodbye_check","sessionId":"live_2","leaving":true,"ms":\d+\}$/));
     info.mockRestore();
   });

@@ -6,6 +6,7 @@ import { DEFAULT_EMAIL_FROM, assertProductionSecrets, isMaintenanceMode, partner
 import { brandChangesChannel, encodeBrandChange, listenForBrandChanges, logStartupConfig, recordPartnerTierBilling, type BrandChangePublisher } from "@lobbystack/domain";
 import { createQueue, createRedisConnection, createWorkerOptions, enqueueJob, isKnownJobType, jobQueues, type JobEnvelope, type JobQueue } from "@lobbystack/jobs";
 import { createEmbeddingProvider } from "@lobbystack/providers/ai/embeddingProvider";
+import { createKnowledgeReranker } from "@lobbystack/providers/ai/knowledgeReranker";
 import { FirecrawlProvider } from "@lobbystack/providers/crawling/firecrawl";
 import { createPublicTextFetcher } from "@lobbystack/providers/crawling/publicFetch";
 import { createCustomHostnameProvider, systemTxtLookup } from "@lobbystack/providers/customHostnames/customHostnames";
@@ -169,7 +170,8 @@ async function main(): Promise<void> {
     await configureSchedulers(queues, businessRows, appliedSchedulers);
   };
   const embeddings = createEmbeddingProvider();
-  const domain = createWorkerDomainContext({ db: database.db, snapshotCache: getWorkerSnapshotCache(), brandChanges: brandChangePublisher, smsCodeCounter: workerSmsCodeCounter, ...(embeddings ? { embeddings } : {}) });
+  const reranker = createKnowledgeReranker();
+  const domain = createWorkerDomainContext({ db: database.db, snapshotCache: getWorkerSnapshotCache(), brandChanges: brandChangePublisher, smsCodeCounter: workerSmsCodeCounter, ...(embeddings ? { embeddings } : {}), ...(reranker ? { reranker } : {}) });
   const liveCalls = createLiveCallHandler({ domain, attachLock: realtime });
   routes = liveCalls.handle;
   const email = createEmailProvider();
@@ -203,6 +205,7 @@ async function main(): Promise<void> {
     ...(email ? { email } : {}),
     ...(embeddings ? { embeddings } : {}),
     telephony,
+    dispatcher: dispatcherDatabase.db,
     storage,
     ...(openai ? { liveSessions: openai.live.sessions } : {}),
     recoverLiveCall: liveCalls.recover,

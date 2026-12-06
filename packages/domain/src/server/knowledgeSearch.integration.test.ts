@@ -392,3 +392,43 @@ describe.skipIf(!migrator)("entries by meaning", () => {
   });
 });
 
+
+describe.skipIf(!migrator)("a reranked lookup, as in written conversations", () => {
+  const rerankFixture = async () => {
+    const businessId = await createBusiness();
+    const pages = [["Plans", "Starter costs 30 dollars a month."], ["Billing", "Open Settings, then Plan and billing, to manage billing."]] as const;
+    for (const [index, [title, text]] of pages.entries()) {
+      const [document] = await migrator!.db.insert(knowledgeDocuments).values({ businessId, sourceType: "website", title, sourceUrl: `https://rerank.example/${index}`, status: "processing" }).returning({ id: knowledgeDocuments.id });
+      await indexDocumentText({ db: worker!.db }, { businessId, documentId: document!.id, text, embeddings: [axis(index)] });
+    }
+    const [roles] = await migrator!.db.insert(knowledgeSnippets).values({ businessId, title: "Partner team roles", content: "Owners manage billing, admins manage businesses." }).returning();
+    return { businessId, entries: [{ id: roles!.id, title: roles!.title, content: roles!.content, priority: 0 }] };
+  };
+  const query = "How do I manage billing?";
+
+  it("returns what the reranker picked, in its order, passages and entries together", async () => {
+    const { businessId, entries } = await rerankFixture();
+    const reranker = { name: "fake", rerank: async ({ candidates }: { candidates: ReadonlyArray<{ title: string }> }) => [candidates.findIndex((candidate) => candidate.title === "Billing"), candidates.findIndex((candidate) => candidate.title === "Partner team roles")] };
+    const result = await searchAgentKnowledge({ db: worker!.db, reranker }, { businessId, query, entries, rerank: true });
+    expect(result.outcome).toBe("found");
+    expect(result.matches.map((match) => match.title)).toEqual(["Billing", "Partner team roles"]);
+  });
+
+  it("keeps the search's own order when the reranker fails or is too slow, and doesn't rerank without being asked", async () => {
+    const { businessId, entries } = await rerankFixture();
+    const unranked = await searchAgentKnowledge({ db: worker!.db }, { businessId, query, entries });
+    const failing = { name: "failing", rerank: async () => { throw new Error("rerank_http_500"); } };
+    const slow = { name: "slow", rerank: ({ signal }: { signal?: AbortSignal }) => new Promise<number[]>((_, reject) => signal?.addEventListener("abort", () => reject(new Error("aborted")))) };
+    const picky = { name: "picky", rerank: async () => [] };
+    expect(await searchAgentKnowledge({ db: worker!.db, reranker: failing }, { businessId, query, entries, rerank: true })).toEqual(unranked);
+    expect(await searchAgentKnowledge({ db: worker!.db, reranker: slow }, { businessId, query, entries, rerank: true })).toEqual(unranked);
+    expect(await searchAgentKnowledge({ db: worker!.db, reranker: picky }, { businessId, query, entries })).toEqual(unranked);
+  }, 15_000);
+
+  it("keeps the search's own order when the reranker finds nothing that helps", async () => {
+    const { businessId, entries } = await rerankFixture();
+    const unranked = await searchAgentKnowledge({ db: worker!.db }, { businessId, query, entries });
+    const picky = { name: "picky", rerank: async () => [] };
+    expect(await searchAgentKnowledge({ db: worker!.db, reranker: picky }, { businessId, query, entries, rerank: true })).toEqual(unranked);
+  });
+});

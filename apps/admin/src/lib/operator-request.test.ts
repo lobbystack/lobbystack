@@ -31,7 +31,7 @@ vi.mock("@lobbystack/db", async (original) => {
 });
 
 import { neutralRefusal, neutralRefusalReasons, publicRefusals } from "@lobbystack/domain";
-import { operatorRoute, signedInRoute, type OperatorRequest, type SignedInRequest } from "./operator-request";
+import { operatorRoute, readFormDataWithin, signedInRoute, type OperatorRequest, type SignedInRequest } from "./operator-request";
 import { setBrandHeaders } from "./request-brand";
 
 const businessId = "7d1f5a52-2f0e-4a4c-9a55-0c8a4c1b2f10";
@@ -294,6 +294,41 @@ describe("signedInRoute", () => {
     expect(streamed.status).toBe(413);
     expect(await streamed.json()).toMatchObject({ code: "body_too_large" });
     expect(seen).toHaveBeenCalledOnce();
+  });
+});
+
+describe("readFormDataWithin", () => {
+  const post = (body: BodyInit, headers: Record<string, string> = {}) => new Request("http://localhost/api/thing", { method: "POST", body, headers, ...(body instanceof ReadableStream ? { duplex: "half" } : {}) } as RequestInit);
+  const tooLarge = async (read: Promise<unknown>) => { const refusal = await read.then(() => null, (error: unknown) => error); expect(refusal).toBeInstanceOf(Response); expect((refusal as Response).status).toBe(413); };
+
+  it("reads a form within the limit, files included", async () => {
+    const form = new FormData();
+    form.set("name", "Acme");
+    form.set("document", new File([new Uint8Array([1, 2, 3])], "id.pdf", { type: "application/pdf" }));
+    const read = await readFormDataWithin(post(form), 4096);
+    expect(read?.get("name")).toBe("Acme");
+    const file = read?.get("document") as File;
+    expect([file.name, file.type, [...new Uint8Array(await file.arrayBuffer())]]).toEqual(["id.pdf", "application/pdf", [1, 2, 3]]);
+  });
+
+  it("refuses a declared length past the limit before reading", async () => {
+    await tooLarge(readFormDataWithin(post("name=Acme", { "content-type": "application/x-www-form-urlencoded", "content-length": "4097" }), 4096));
+  });
+
+  it("stops a streamed body at the limit, whatever its content-length says", async () => {
+    for (const headers of [{}, { "content-length": "1" }]) {
+      const cancel = vi.fn();
+      let sent = 0;
+      const body = new ReadableStream<Uint8Array>({ pull(controller) { sent += 1024; controller.enqueue(new Uint8Array(1024)); }, cancel });
+      await tooLarge(readFormDataWithin(post(body, { "content-type": "application/x-www-form-urlencoded", ...headers }), 4096));
+      expect(cancel).toHaveBeenCalled();
+      expect(sent).toBeLessThanOrEqual(5 * 1024);
+    }
+  });
+
+  it("answers null for a body that isn't a form", async () => {
+    expect(await readFormDataWithin(post("not a form", { "content-type": "multipart/form-data; boundary=x" }), 4096)).toBeNull();
+    expect(await readFormDataWithin(post("name=Acme"), 4096)).toBeNull();
   });
 });
 

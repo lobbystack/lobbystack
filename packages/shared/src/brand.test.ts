@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { HOST_EMAIL_BRAND, customDomainOrigin, emailBrandReferenceFor, emailSender, hostBrand, parseEmailBrandReference, parseEmailSender, partnerBrand, partnerBrandOrigin, partnerOrigin, type Brand, type PartnerBrandRecord } from "./brand";
 import { resolveBrandLinks } from "./brandLinks";
+import { LINEAR_TIME_TEST_TIMEOUT_MS, expectLinearTime } from "./linearTime.testing";
 
 describe("the host brand", () => {
   it("is LobbyStack's on a deployment that sets nothing", () => {
@@ -41,11 +42,10 @@ describe("the host brand", () => {
     expect(parseEmailSender("<a@example.test>")).toEqual({ name: "", address: "a@example.test" });
     expect(parseEmailSender("Acme <a b@example.test>")).toEqual({ name: "", address: "Acme <a b@example.test>" });
     // Long runs of spaces parse at once, with no regex backtracking.
-    const started = performance.now();
+    expectLinearTime({ input: (size) => `Acme${" ".repeat(size)}x`, run: parseEmailSender });
     expect(parseEmailSender(`Acme${" ".repeat(50_000)}x`).name).toBe("");
-    expect(performance.now() - started).toBeLessThan(100);
     expect(hostBrand({ environment: { EMAIL_FROM: "a@example.test", BRAND_APP_NAME: "Acme" }, saved: null, links: resolveBrandLinks({}) }).email.fromName).toBe("Acme");
-  });
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 });
 
 const partner: Brand = {

@@ -441,6 +441,14 @@ describe("searchKnowledge", () => {
     return { outcome: result.outcome, titles: result.matches.map((match) => match.title) };
   }
 
+  it.each([["web_chat", true], ["sms", true], ["instagram", true], ["voice", false], ["web_voice", false]] as const)("asks for a reranked search on %s: %s", async (channel, rerank) => {
+    vi.mocked(searchKnowledgeEvidence).mockResolvedValueOnce(evidence(["Billing"]));
+    const tools = createAgentTools({ domain: { db: {} as never }, channel, snapshot: demoSnapshot });
+    const execute = tools.searchKnowledge!.execute! as (input: object, options: object) => Promise<{ outcome: string }>;
+    await execute({ query: "How do I manage billing?" }, { toolCallId: "1", messages: [] });
+    expect(searchKnowledgeEvidence).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ rerank }));
+  });
+
   it("searches a caller's question and its translation in one call", async () => {
     vi.mocked(searchKnowledgeEvidence).mockResolvedValueOnce(evidence(["Pricing"]));
     const tools = createAgentTools({ domain: { db: {} as never }, channel: "web_chat", snapshot: demoSnapshot });

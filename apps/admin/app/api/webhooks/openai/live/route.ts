@@ -2,20 +2,19 @@ import { sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 import { buildPhoneSessionConfig } from "@lobbystack/agent-core/live/session";
-import { finishLiveCall, getBusinessSnapshotForAgent, getCachedBusinessSnapshot, isConcurrentCallLimitError, isNumberTrialEnded, markNumberTrialMinutesExhausted, recordAcceptedLivePhoneModel, startLivePhoneCall } from "@lobbystack/domain";
+import { finishLiveCall, getBusinessSnapshotForAgent, getCachedBusinessSnapshot, isConcurrentCallLimitError, isNumberTrialEnded, markNumberTrialMinutesExhausted, recordAcceptedLivePhoneModel, recordProductEventBestEffort, startLivePhoneCall } from "@lobbystack/domain";
+import { getPostHogDistinctIdForBusinessSystem } from "@lobbystack/telemetry";
 import { getAppDatabase } from "@/lib/api-helpers";
 import { createWorkerDomainContext } from "@/lib/domain-context";
 import { noteForwardedCall } from "@/lib/forwarded-calls";
 import { attachWorkerToLiveSession, getLiveClient } from "@/lib/live-prototype";
+import { DIALLED_HEADERS, phonesFromSipHeader, sipRoutingEvidence, type RoutedBy } from "@/lib/sip-routing-evidence";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// SIP "To"/"From" headers look like `<sip:+15551234567@host>`, `"Name" <sip:...>`
-// or `tel:+1555...`, and one header can list several, comma-separated. Carriers
-// sometimes drop the "+", so restore it.
-function phonesFromSipHeader(value: string | undefined): string[] {
-  return [...(value ?? "").matchAll(/(?:sip|tel):(\+?\d{6,15})\b/g)].map(([, digits = ""]) => digits.startsWith("+") ? digits : `+${digits.length === 10 ? `1${digits}` : digits}`);
+async function phoneByTelnyxConnection(connection: string): Promise<string | null> {
+  return (await getAppDatabase().db.execute<{ phone: string | null }>(sql`select app.resolve_phone_by_carrier_connection('telnyx', ${connection}) as phone`)).rows[0]?.phone ?? null;
 }
 
 // OpenAI calls this when Twilio routes a call to our project's SIP endpoint.
@@ -44,14 +43,17 @@ export async function POST(request: Request) {
   // number in To. History-Info (RFC 7044) records the original Request-URI.
   // A voice webhook's <Dial><Sip> sends X-LobbyStack-Called, the only way it
   // can name the dialled number. See docs/voice/runtime.md.
-  const dialledHeaders = ["diversion", "to", "p-called-party-id", "history-info", "x-lobbystack-called"];
+  const dialledHeaders: readonly string[] = DIALLED_HEADERS;
   const candidates = dialledHeaders.flatMap((name) => event.data.sip_headers.filter((item) => item.name.toLowerCase() === name).flatMap((item) => phonesFromSipHeader(item.value).map((phone) => ({ header: item.name, phone }))));
   // The fallback when none of them has it: each Telnyx number has its own SIP
   // connection, which X-Telnyx-Connection-id names.
   const telnyxConnection = event.data.sip_headers.find((item) => item.name.toLowerCase() === "x-telnyx-connection-id")?.value.trim();
+  // The number that connection names: undefined until it's looked up, or when the lookup failed.
+  let connectionPhone: string | null | undefined;
   if (!candidates.length && telnyxConnection) {
     try {
-      const phone = (await getAppDatabase().db.execute<{ phone: string | null }>(sql`select app.resolve_phone_by_carrier_connection('telnyx', ${telnyxConnection}) as phone`)).rows[0]?.phone;
+      const phone = await phoneByTelnyxConnection(telnyxConnection);
+      connectionPhone = phone;
       if (phone) candidates.push({ header: "X-Telnyx-Connection-id", phone });
     } catch (error) {
       // As below: ownership is unknown, so a 503 makes OpenAI deliver the event again.
@@ -63,7 +65,11 @@ export async function POST(request: Request) {
   const from = phonesFromSipHeader(event.data.sip_headers.find((item) => item.name.toLowerCase() === "from")?.value)[0];
   // Only the dialled-number headers: "From" is the caller's own number.
   const routing = event.data.sip_headers.filter((item) => dialledHeaders.includes(item.name.toLowerCase()));
+  // A call no business takes has no tenant to record an event against, so its
+  // routing evidence goes to the log instead.
+  const logEvidence = () => console.info(JSON.stringify({ event: "live.sip_routing", ...sipRoutingEvidence(event.data.sip_headers, { routedBy: "none", noNumber: !candidates.length, telnyxConnectionMatches: null }) }));
   if (!candidates.length) {
+    logEvidence();
     // No deployment can route a call without a dialled number.
     // The header names show which header a new carrier uses, without logging the caller's number.
     console.warn("[live] incoming call without a dialled number", JSON.stringify({ sessionId, routing, headerNames: event.data.sip_headers.map((item) => item.name), ...(telnyxConnection ? { telnyxConnection } : {}) }));
@@ -78,7 +84,12 @@ export async function POST(request: Request) {
   let routed: (typeof candidates)[number] | undefined;
   try {
     const phones = sql.join(candidates.map(({ phone }) => sql`${phone}`), sql`, `);
-    const resolved = await getAppDatabase().db.execute<{ business_id: string | null; position: number }>(sql`select app.resolve_business_by_phone(phone) as business_id, position::int from unnest(array[${phones}]::text[]) with ordinality as candidate(phone, position) order by position`);
+    const [resolved, connection] = await Promise.all([
+      getAppDatabase().db.execute<{ business_id: string | null; position: number }>(sql`select app.resolve_business_by_phone(phone) as business_id, position::int from unnest(array[${phones}]::text[]) with ordinality as candidate(phone, position) order by position`),
+      // Only for the routing evidence, so its failure never stops the call.
+      telnyxConnection && connectionPhone === undefined ? phoneByTelnyxConnection(telnyxConnection).catch(() => undefined) : connectionPhone,
+    ]);
+    connectionPhone = connection;
     const match = resolved.rows.find((row) => row.business_id);
     businessId = match?.business_id;
     routed = match && candidates[match.position - 1];
@@ -90,10 +101,15 @@ export async function POST(request: Request) {
     return new NextResponse(null, { status: 503 });
   }
   if (!businessId || !routed) {
+    logEvidence();
     console.info("[live] incoming call for a number this deployment doesn't serve", JSON.stringify({ sessionId, routing }));
     return new NextResponse(null, { status: 200 });
   }
   timing.routedBy = routed.header;
+  const telnyxConnectionMatches = telnyxConnection && connectionPhone !== undefined ? connectionPhone === routed.phone : null;
+  // The connection names another number or none, so one of the two headers is wrong.
+  if (telnyxConnectionMatches === false) console.warn("[live] X-Telnyx-Connection-id doesn't name the routed number's connection");
+  const evidence = sipRoutingEvidence(event.data.sip_headers, { routedBy: routed.header.toLowerCase() as RoutedBy, noNumber: false, telnyxConnectionMatches });
 
   // A call forwarded from the owner's line names that line in Diversion or
   // History-Info, beside our own number. Noted once the call is answered.
@@ -108,6 +124,8 @@ export async function POST(request: Request) {
     return new NextResponse(null, { status: 200 });
   } finally {
     timing.log(sessionId);
+    // After the call is answered or refused, so the caller doesn't wait on it.
+    await recordProductEventBestEffort(createWorkerDomainContext(), { name: "voice.sip_routing_resolved", distinctId: getPostHogDistinctIdForBusinessSystem(businessId), businessId, actorType: "worker", properties: evidence });
   }
 }
 

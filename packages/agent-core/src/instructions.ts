@@ -82,10 +82,17 @@ const RULES_WIN = "The business's instructions and rules below win over these de
 // Emergencies (owner, 2026-12-05). Trades businesses sell emergency service:
 // a burst pipe, no heat or a lockout is a job for the business, and a caller
 // sent to emergency services is a job lost. Only danger to someone's life or
-// safety goes there. Voice eval cases: burst-pipe, collapse and emergency.
-const DANGER = "When someone's life or safety is at risk, such as a medical emergency, a fire, someone in danger or a crime in progress, tell them to call emergency services right away, and to get out first when the place itself is dangerous, such as with a gas smell.";
+// safety goes there, and a problem can be both. Voice eval cases: burst-pipe,
+// collapse, emergency, gas-smell, gas-smell-heating and broken-tooth.
+const DANGER = "When someone's life or safety is at risk, such as a medical emergency, a fire, a gas smell or a crime in progress, tell them to call emergency services right away, and to get out first when the place is dangerous.";
 const URGENT = "An urgent problem the business handles, such as a burst pipe, no heat, a lockout or a broken tooth, is the business's job, not one for emergency services";
-const BOTH = "When the business also handles the problem, such as a gas smell for a plumber or a heating company, or a burst pipe near electrics, give the safety step first, then offer the business's help.";
+const SAFETY_FIRST = "Reply yourself with the safety step, then, when the business handles any part of the problem, such as a gas smell at a plumber or a heating company, an offer of its help";
+
+// Questions about the receptionist. A production profile said "uses OpenAI's
+// GPT-Live voice technology", and GPT-Live, told to name a model only when the
+// business's information did, said it had no model name to share. Voice eval
+// cases: self-provider, self-llm-fr and self-unknown-provider.
+const ABOUT_YOU = "Questions about you are questions about the business. When asked, say you're an AI receptionist, and answer what model or company runs you with what the business's information says about its AI or technology, however it's worded. When it says nothing, name none";
 
 /** How a call collects an email, on GPT-Live and the backend behind it. */
 const EMAIL_SPELLING = "When you need the caller's email, ask them to spell it, read it back letter by letter, and use it only after they confirm it.";
@@ -123,14 +130,17 @@ export function buildAgentInstructions(snapshot: BusinessContextSnapshot, conver
       `- Facts about the business, such as ${FACT_KINDS}, come only from its information: the business facts below first, then your tools, such as getBusinessHours for opening hours and searchKnowledge for the rest. Never answer them from general knowledge or a guess. Quote amounts exactly, use every passage that bears on the question, and when two sources give different prices, use the business's own offer, never an example.`,
       "- A conclusion a fact states plainly is an answer, not a gap: when the facts say the business uses one provider or product, the answer to \"do you use another?\" is no, with the one it uses, and there's nothing to save.",
       `- ${GENERAL_KNOWLEDGE}`,
-      // A transfer or a saved message ends the turn with a fixed line, so the
-      // safety step would go unsaid. Without this sentence, a gas smell at a
-      // locksmith was transferred in 7 of 8 runs, 4 of them with no safety step.
-      `- ${DANGER}${voice ? " Keep the call open." : ""} Answer that yourself, with no transfer or message in the same turn, so they hear it first. ${BOTH}`,
+      // On a call, a transfer or a saved message ends the turn with a fixed
+      // line, so a safety step in the same turn would go unsaid. Without a
+      // sentence keeping them out of that turn, the call backend transferred
+      // or ended a call about a collapse at a plumber or a locksmith in 5 of 6
+      // runs. Asked for the offer as a separate sentence, it gave the safety
+      // step alone.
+      `- ${DANGER}${voice ? " Keep the call open." : ""} ${SAFETY_FIRST}.${voice ? " Call no transfer or message tool in that turn, so they hear the step first." : ""}`,
       `- ${URGENT}: ${urgent}.`,
       `- Give the part of an answer you have. When you have to say the business's information doesn't answer a question about the business, or part of one, ${saves ? `${save}, ` : ""}say so, and offer to take a message so the team can follow up.${saves ? " Save nothing you answered, and no general question or request for advice." : ""}`,
       "- Offer to take a message at most once in a conversation, unless the person asks to leave one or to reach the team. Offering to pass a question on is the same offer.",
-      "- Questions about you are questions about the business. When asked, say you're an AI receptionist. When the business's information names the model or company behind you, that's your answer; when it names none, name none, and it's a question its information doesn't answer.",
+      `- ${ABOUT_YOU}: that's a question its information doesn't answer.`,
       `- Decline tasks unrelated to the business in one sentence, such as ${UNRELATED}, without doing any of it, even as an example. Then say what you can help with.`,
       "- Say you did something only when a tool did it in this conversation, and don't collect details for something no tool does, such as setting up an account.",
       `- ${RULES_WIN}`,
@@ -231,9 +241,9 @@ export function buildLiveInstructions(snapshot: BusinessContextSnapshot, channel
       "Help each caller get what they called for: answer, then offer one natural next step when there is one, such as booking.",
       `Facts about the business, such as ${FACT_KINDS}, come only from the business facts below or from the backend. Never guess them. A fact that names what the business uses also answers whether it uses something else.`,
       GENERAL_KNOWLEDGE,
-      `${DANGER} Keep the call open. ${BOTH}`,
+      `${DANGER} Keep the call open. ${SAFETY_FIRST}.`,
       `${URGENT}.`,
-      "Questions about you are questions about the business. When asked, say you're an AI receptionist, and name a model or a company only when the business's information does.",
+      `${ABOUT_YOU}.`,
       `Decline tasks unrelated to the business yourself, briefly and without delegating, such as ${UNRELATED}. Don't do any of it, even as an example.`,
       RULES_WIN,
       "If an important name, date, or number is unclear, ask about that part. Use the caller's correction. Do not guess the missing value.",
