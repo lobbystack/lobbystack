@@ -136,6 +136,7 @@ export const INTEGRATION_EVENT_NAMES = [
   "integration.calendar_connected",
   "integration.calendar_sync_failed",
   "integration.instagram_connected",
+  "integration.widget_created",
 ] as const;
 
 export const WORKFLOW_EVENT_NAMES = [
@@ -622,6 +623,8 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
     "scope",
   ],
   "integration.instagram_connected": ["businessId", "deploymentMode"],
+  // A website widget key made from the dashboard or the API. It never carries the key, its label or its origins.
+  "integration.widget_created": ["businessId", "deploymentMode", "source", "primaryAgent", "allowedOriginCount"],
   "integration.calendar_sync_failed": [
     "businessId",
     "deploymentMode",
