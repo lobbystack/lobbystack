@@ -1,12 +1,14 @@
 import { demoSnapshot } from "@lobbystack/shared";
+import { APICallError } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const { takeMessageForStaff, searchAgentKnowledge, recordUnansweredQuestion } = vi.hoisted(() => ({ takeMessageForStaff: vi.fn(), searchAgentKnowledge: vi.fn(), recordUnansweredQuestion: vi.fn(async () => null) }));
 vi.mock("@lobbystack/domain", async (importOriginal) => ({ ...await importOriginal<typeof import("@lobbystack/domain")>(), takeMessageForStaff, searchAgentKnowledge, recordUnansweredQuestion }));
 
-import { createConversationAgent } from "./agent";
-import { REASONING_WEB_CHAT_MAX_OUTPUT_TOKENS, WEB_CHAT_MAX_OUTPUT_TOKENS } from "./model";
+import { createConversationAgent, LIVE_AGENT_MAX_RETRIES } from "./agent";
+import { businessSafetyIdentifier, createAgentModel, REASONING_WEB_CHAT_MAX_OUTPUT_TOKENS, WEB_CHAT_MAX_OUTPUT_TOKENS } from "./model";
+import { captureProviderRequests } from "./providerRequests.testing";
 import type { AgentChannel } from "./tools";
 
 type LanguageModelV4CallOptions = Parameters<MockLanguageModelV4["doGenerate"]>[0];
@@ -195,5 +197,51 @@ describe("unanswered questions on a call with structured answers", () => {
     expect(Object.keys(createConversationAgent({ model, context: call }).tools)).toContain("saveUnansweredQuestion");
     expect(createConversationAgent({ model, context: call }).saveUnansweredQuestion).toBeUndefined();
     expect(createConversationAgent({ model, context: { ...call, intakeOnly: true }, structuredLiveAnswers: true }).saveUnansweredQuestion).toBeUndefined();
+  });
+});
+
+describe("safety identifier", () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it.each(["web_chat", "sms", "voice"] as const)("goes to OpenAI with every %s request, hashed from the business", async (channel) => {
+    const requests = captureProviderRequests();
+    const agent = createConversationAgent({ model: createAgentModel({ OPENAI_API_KEY: "sk-test" })!, context: { domain: { db: {} as never }, snapshot: demoSnapshot, channel } });
+    await agent.generate({ prompt: "When do you close?" });
+    expect(requests.length).toBeGreaterThan(0);
+    for (const { body } of requests) expect(body.safety_identifier).toBe(businessSafetyIdentifier(demoSnapshot.businessId));
+    expect(JSON.stringify(requests)).not.toContain(demoSnapshot.businessId);
+  });
+
+  it("stays off another OpenAI-compatible endpoint", async () => {
+    const requests = captureProviderRequests();
+    const agent = createConversationAgent({ model: createAgentModel({ AI_CHAT_BASE_URL: "http://127.0.0.1:18090/v1", AI_CHAT_MODEL: "local-model" })!, context: { domain: { db: {} as never }, snapshot: demoSnapshot, channel: "voice" } });
+    await agent.generate({ prompt: "When do you close?" });
+    expect(requests.length).toBeGreaterThan(0);
+    for (const { body } of requests) expect(body).not.toHaveProperty("safety_identifier");
+  });
+});
+
+describe("retries", () => {
+  afterEach(() => { vi.useRealTimers(); });
+
+  /** How many requests a model that's always overloaded gets before the agent gives up. */
+  async function attempts(channel: AgentChannel): Promise<number> {
+    vi.useFakeTimers();
+    const model = new MockLanguageModelV4({ doGenerate: async () => { throw new APICallError({ message: "Overloaded", url: "https://api.openai.com/v1/responses", requestBodyValues: {}, statusCode: 503, isRetryable: true }); } });
+    const agent = createConversationAgent({ model, context: { domain: { db: {} as never }, snapshot: demoSnapshot, channel } });
+    const result = agent.generate({ prompt: "When do you close?" }).then(() => undefined, (error: unknown) => error);
+    // Past every backoff the SDK could wait.
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(await result).toBeInstanceOf(Error);
+    return model.doGenerateCalls.length;
+  }
+
+  it.each(["voice", "web_voice"] as const)("retries a failed request once on a %s call, where the caller waits in silence", async (channel) => {
+    expect(LIVE_AGENT_MAX_RETRIES).toBe(1);
+    expect(await attempts(channel)).toBe(2);
+  });
+
+  it("keeps the SDK's two retries for a written reply", async () => {
+    expect(await attempts("sms")).toBe(3);
   });
 });
