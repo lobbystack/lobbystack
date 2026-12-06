@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { LINEAR_TIME_TEST_TIMEOUT_MS, expectLinearTime } from "../../../shared/src/linearTime.testing";
 import { discoverSitemapPages, onSite, parseSitemap, sitemapsFromRobots, trustedLastModified } from "./sitemap";
 
 describe("sitemapsFromRobots", () => {
@@ -26,7 +27,15 @@ describe("parseSitemap", () => {
   });
 
   it("stays fast on bodies with many tags that never close", () => {
-    const started = performance.now();
+    for (const body of [
+      (size: number) => "<url>".repeat(size),
+      (size: number) => "<sitemap>".repeat(size),
+      (size: number) => `<url>${"<loc>".repeat(size)}</url>`,
+      (size: number) => `<url><loc>https://example.com/</loc>${"<xhtml:link rel=\"alternate\"/>".repeat(size)}</url>`,
+      (size: number) => `<url><loc>https://example.com/</loc>${"<xhtml:link ".repeat(size)}`,
+      (size: number) => "<url ".repeat(size),
+      (size: number) => "<![CDATA[".repeat(size),
+    ]) expectLinearTime({ input: body, run: parseSitemap });
     expect(parseSitemap("<url>".repeat(200_000))).toEqual({ sitemaps: [], pages: [] });
     expect(parseSitemap("<sitemap>".repeat(200_000))).toEqual({ sitemaps: [], pages: [] });
     expect(parseSitemap(`<url>${"<loc>".repeat(200_000)}</url>`)).toEqual({ sitemaps: [], pages: [] });
@@ -34,8 +43,7 @@ describe("parseSitemap", () => {
     expect(parseSitemap(`<url><loc>https://example.com/</loc>${"<xhtml:link ".repeat(200_000)}`).pages).toEqual([]);
     expect(parseSitemap("<url ".repeat(200_000)).pages).toEqual([]);
     expect(parseSitemap("<![CDATA[".repeat(200_000)).pages).toEqual([]);
-    expect(performance.now() - started).toBeLessThan(2_000);
-  });
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 
   it("reads at most 50,000 entries from one file", () => {
     const parsed = parseSitemap(`<urlset>${"<url><loc>https://example.com/p</loc></url>".repeat(50_010)}</urlset>`);

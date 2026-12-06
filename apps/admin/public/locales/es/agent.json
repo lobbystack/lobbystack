@@ -312,7 +312,8 @@
     "greeting": {
       "label": "Saludo",
       "placeholder": "Hola, gracias por llamar…",
-      "hint": "Lo primero que dice su agente."
+      "hint": "Lo primero que dice su agente.",
+      "notice": "Las llamadas se graban y las atiende una IA. Según la ley aplicable, informar a quienes llaman es su responsabilidad."
     },
     "defaultLocale": {
       "label": "Idioma de las llamadas",

@@ -91,6 +91,8 @@ export function useAgentActions() {
   const create = useMutation({
     mutationFn: (input: { name: string; copyFromAgentId?: string | undefined }) => requestJson<CreatedAgent>(url("/api/agents"), { method: "POST", body: JSON.stringify({ name: input.name, ...(input.copyFromAgentId ? { copyFromAgentId: input.copyFromAgentId } : {}) }) }),
     onSuccess: refresh,
+    // The add dialog reports a failure, or opens the plans when the plan has no room for another agent.
+    meta: { inlineError: true },
   });
   const archive = useMutation({
     mutationFn: (input: { agentId: string; reassignToAgentId?: string | undefined }) => requestJson<{ moved: number }>(url(`/api/agents/${encodeURIComponent(input.agentId)}`), { method: "DELETE", body: JSON.stringify(input.reassignToAgentId ? { reassignToAgentId: input.reassignToAgentId } : {}) }),

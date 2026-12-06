@@ -1,4 +1,5 @@
 export * from "./ai/embeddingProvider";
+export * from "./ai/knowledgeReranker";
 export * from "./calendar";
 export * from "./calcom/calendar";
 export * from "./calendly/calendar";

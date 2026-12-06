@@ -169,15 +169,26 @@ export type KnowledgePassage = {
 };
 
 // How much a website page's kind weighs in search. A business's pricing page
-// comes first, then its product, service and solution pages, which often
+// comes first on price questions, then its product, service and solution pages, which often
 // repeat a short price FAQ, then its home, about and contact pages, its blog
 // posts, and API reference and changelog pages last.
 const PAGE_KIND_WEIGHTS: Record<WebsitePageKind, number> = { pricing: 2, product: 1.5, general: 1.3, docs: 1.1, other: 1, blog: 0.8, reference: 0.6 };
 
-/** A passage's search weight: its website page's kind, or 1 for a file. */
-export function knowledgePassageWeight(passage: Pick<KnowledgePassage, "sourceUrl">): number {
-  return passage.sourceUrl ? PAGE_KIND_WEIGHTS[websitePageKind(passage.sourceUrl)] : 1;
+/**
+ * A passage's search weight: its website page's kind, or 1 for a file. A
+ * pricing page weighs as a pricing page only on a price question, and as any
+ * other page on the rest, so its plan tables don't answer "does it go through
+ * a SIP trunk".
+ */
+export function knowledgePassageWeight(passage: Pick<KnowledgePassage, "sourceUrl">, options: { priceQuestion?: boolean } = {}): number {
+  if (!passage.sourceUrl) return 1;
+  const kind = websitePageKind(passage.sourceUrl);
+  return kind === "pricing" && options.priceQuestion === false ? PAGE_KIND_WEIGHTS.other : PAGE_KIND_WEIGHTS[kind];
 }
+
+// The most places pricing pages take of a price question's results, so a passage both sides ranked first, such as
+// "no setup fee" on a solutions page, isn't pushed out by the pricing pages' plan cards.
+const PRICING_PLACES = 2;
 
 // The most passages one page or file takes of a search's results while other
 // pages matched too, so one long page can't fill every place.
@@ -261,13 +272,18 @@ export function isPricingPassage(passage: Pick<KnowledgePassage, "sourceUrl">): 
  * KNOWLEDGE_PASSAGES_PER_SECTION; their further passages fill the places
  * other passages leave. Returns the top `limit`.
  *
- * For a price question, pass the pricing pages' passages as `pricingPages`.
+ * Pass `priceQuestion` false for a question that isn't about price, so
+ * pricing pages weigh as other pages. For a price question, pass the pricing
+ * pages' passages as `pricingPages`.
  * Each scores one more first place, so they rise above other pages while the
  * lists still decide their order and which language copy stays; their order
  * in `pricingPages` breaks ties. The best pricing passage then takes first
  * place, even when it ranked below a page that both lists placed first.
+ * Pricing pages take PRICING_PLACES places at most ahead of other passages
+ * the keyword side matched; pass those passages' chunk ids as
+ * `keywordMatches`. Without it, every other passage counts as matched.
  */
-export function fuseKnowledgeRanks(lists: KnowledgePassage[][], limit = 6, options: { pricingPages?: KnowledgePassage[] } = {}): KnowledgePassage[] {
+export function fuseKnowledgeRanks(lists: KnowledgePassage[][], limit = 6, options: { pricingPages?: KnowledgePassage[]; priceQuestion?: boolean; keywordMatches?: ReadonlySet<string> } = {}): KnowledgePassage[] {
   const ranked = new Map<string, { passage: KnowledgePassage; score: number }>();
   const add = (passage: KnowledgePassage, score: number) => {
     const existing = ranked.get(passage.chunkId);
@@ -289,7 +305,7 @@ export function fuseKnowledgeRanks(lists: KnowledgePassage[][], limit = 6, optio
   }
   const tieOrder = (passage: KnowledgePassage) => pricingOrder.get(passage.chunkId) ?? Infinity;
   const ordered = [...ranked.values()]
-    .map(row => ({ ...row, score: row.score * knowledgePassageWeight(row.passage) }))
+    .map(row => ({ ...row, score: row.score * knowledgePassageWeight(row.passage, options.priceQuestion === undefined ? {} : { priceQuestion: options.priceQuestion }) }))
     .sort((a, b) => b.score - a.score || tieOrder(a.passage) - tieOrder(b.passage) || a.passage.chunkId.localeCompare(b.passage.chunkId))
     .map(row => row.passage);
   const copyOf = new Map<string, string>();
@@ -313,10 +329,25 @@ export function fuseKnowledgeRanks(lists: KnowledgePassage[][], limit = 6, optio
     perSection.set(section, sectionCount + 1);
     (pageCount < PASSAGES_PER_PAGE && sectionCount < KNOWLEDGE_PASSAGES_PER_SECTION ? first : further).push(passage);
   }
-  const results = [...first, ...further];
+  let results = [...first, ...further];
   if (options.pricingPages) {
     const pricing = results.findIndex(isPricingPassage);
     if (pricing > 0) results.unshift(...results.splice(pricing, 1));
+    // Pricing pages take PRICING_PLACES places at most. Their further passages wait behind the passages the
+    // keyword side matched too, but not behind ones only the embedding side found: that side always returns its
+    // nearest passages, related or not, and they mustn't push out the pricing pages' answer.
+    let kept = 0;
+    const extra: KnowledgePassage[] = [];
+    const capped: KnowledgePassage[] = [];
+    for (const passage of results) {
+      if (isPricingPassage(passage)) {
+        (kept++ < PRICING_PLACES ? capped : extra).push(passage);
+        continue;
+      }
+      if (extra.length && options.keywordMatches && !options.keywordMatches.has(passage.chunkId)) capped.push(...extra.splice(0));
+      capped.push(passage);
+    }
+    results = [...capped, ...extra];
   }
   return results.slice(0, limit);
 }
@@ -333,10 +364,28 @@ export function knowledgeQueryTerms(query: string): string[] {
   return [...new Set(words.map(word => word.toLocaleLowerCase()))].filter(term => acronyms.has(term) || !stop.has(term)).slice(0, 16);
 }
 
-export function knowledgeLexicalQueries(terms: string[]): { any: string; all: string } {
-  // PostgreSQL retains dots in acronyms. Query both spellings without changing source text or indexes.
-  const alternatives = terms.map(term => /^[a-z]{2,6}$/.test(term) ? `(${term} | ${term.split("").join(".")})` : term);
-  return { any: alternatives.join(" | "), all: alternatives.join(" & ") };
+/**
+ * A term's stem for prefix matching: an English plural or "-ing" / "-ed" off a
+ * term of five or more letters, keeping four, so "trunking" finds "trunk" and
+ * "minutes" finds "minute". The simple text search configuration doesn't stem.
+ */
+function termStem(term: string): string {
+  if (term.length < 5 || !/^[a-z]+$/.test(term)) return term;
+  for (const suffix of ["ing", "ed", "es", "s"]) {
+    if (term.endsWith(suffix) && term.length - suffix.length >= 4) return term.slice(0, -suffix.length);
+  }
+  return term;
+}
+
+export function knowledgeLexicalQueries(terms: string[]): { any: string; all: string; each: string[] } {
+  const each = terms.map(term => {
+    // A term that lost an ending matches every word its stem starts.
+    const stem = termStem(term);
+    const word = stem !== term ? `${stem}:*` : term;
+    // PostgreSQL retains dots in acronyms. Query both spellings without changing source text or indexes.
+    return /^[a-z]{2,6}$/.test(term) ? `(${word} | ${term.split("").join(".")})` : word;
+  });
+  return { any: each.join(" | "), all: each.join(" & "), each };
 }
 
 // A plural always counts ("fee" finds "fees"). Other endings only count for terms of four
@@ -349,6 +398,15 @@ function wordMatchesTerm(word: string, term: string): boolean {
 
 /** A text entry or FAQ, as the snapshot and the database hold it. */
 export type KnowledgeEntry = { id: string; title: string; content: string; priority: number };
+
+/**
+ * The text an entry's embedding is made from: its title, which is an FAQ's
+ * question, then its content, cut to what one embedding input holds.
+ */
+export function knowledgeEntryEmbeddingText(entry: Pick<KnowledgeEntry, "title" | "content">): string {
+  const text = `${entry.title.trim()}\n${entry.content.trim()}`;
+  return splitToByteBudget(splitToTokenBudget(text)[0] ?? text)[0] ?? text;
+}
 
 /** A passage or entry one knowledge lookup returns. Entries have no address. */
 export type KnowledgeLookupMatch = { kind: "document" | "entry"; sourceId: string; title: string; text: string; url: string | null };
@@ -370,11 +428,36 @@ export function matchKnowledgeEntries(entries: readonly KnowledgeEntry[], query:
   }).sort((a, b) => b.matched - a.matched || b.priority - a.priority).map(({ match }) => match);
 }
 
+// How near, in cosine distance, an entry's embedding must lie to the question's for search to offer it on meaning alone.
+// On LobbyStack's benchmark, entries that answered lay within 0.29 to 0.47 and the nearest entry for other questions from 0.48 up, mostly past 0.55.
+const ENTRY_DISTANCE_MAX = 0.5;
+
 /**
- * One knowledge lookup's answer: the search's passages, then the matching
- * entries in what the token budget leaves. Pass null for a search that
- * failed; matching entries still answer, and the outcome is unavailable only
- * with nothing to return.
+ * The entries a question matches: by the words of each of its phrasings
+ * (matchKnowledgeEntries) and by meaning, the entries whose embeddings lie nearest the question's, fused
+ * by reciprocal rank. An entry found only by meaning must lie within
+ * ENTRY_DISTANCE_MAX: the nearest entry of a business is near nothing at all
+ * when no entry answers.
+ */
+export function rankKnowledgeEntries(entries: readonly KnowledgeEntry[], query: string | readonly string[], nearest: ReadonlyArray<{ id: string; distance: number }>): KnowledgeLookupMatch[] {
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  const scores = new Map<string, number>();
+  // Each phrasing's word matches count as a list of their own.
+  for (const phrasing of typeof query === "string" ? [query] : query) {
+    matchKnowledgeEntries(entries, phrasing).forEach((match, index) => scores.set(match.sourceId, (scores.get(match.sourceId) ?? 0) + 1 / (60 + index + 1)));
+  }
+  nearest.filter((row) => row.distance <= ENTRY_DISTANCE_MAX && byId.has(row.id)).forEach((row, index) => scores.set(row.id, (scores.get(row.id) ?? 0) + 1 / (60 + index + 1)));
+  return [...scores.entries()].sort((a, b) => b[1] - a[1] || (byId.get(b[0])!.priority - byId.get(a[0])!.priority)).map(([id]) => {
+    const entry = byId.get(id)!;
+    return { kind: "entry" as const, sourceId: entry.id, title: entry.title, text: entry.content.trim(), url: null };
+  });
+}
+
+/**
+ * One knowledge lookup's answer: the search's passages and the matching
+ * entries, ranked together and kept within the token budget. Pass null for a
+ * search that failed; matching entries still answer, and the outcome is
+ * unavailable only with nothing to return.
  */
 export function knowledgeLookupResult(evidence: { outcome: "found" | "empty" | "unavailable"; matches: KnowledgePassage[] } | null, entryMatches: KnowledgeLookupMatch[]): { outcome: "found" | "empty" | "unavailable"; matches: KnowledgeLookupMatch[] } {
   const passages = (evidence?.matches ?? []).map((match): KnowledgeLookupMatch => ({ kind: "document", sourceId: match.documentId, title: match.title, text: match.content, url: match.sourceUrl }));
@@ -383,18 +466,55 @@ export function knowledgeLookupResult(evidence: { outcome: "found" | "empty" | "
 }
 
 /**
- * Passages stay whole, since they already fit the token budget. Entries get
- * what they leave, in rank order, so a long pasted entry can't push a reply
- * past the budget. At most 6 in all.
+ * A reranked lookup's answer: the passages and entries the reranker picked,
+ * in its order, within the token budget and at most LOOKUP_MATCHES. Passages
+ * the search dropped on revalidation stay out. Empty when it picked none.
  */
-export function withEntriesInBudget(passages: KnowledgeLookupMatch[], entries: KnowledgeLookupMatch[]): KnowledgeLookupMatch[] {
-  let used = passages.reduce((sum, match) => sum + countKnowledgeTokens(`${match.title}\n${match.text}\n`), 0);
-  const fitting = entries.filter((entry) => {
-    const size = countKnowledgeTokens(`${entry.title}\n${entry.text}\n`);
+export function rerankedLookupResult(evidence: { outcome: "found" | "empty" | "unavailable"; matches: KnowledgePassage[] }, picked: ReadonlyArray<{ kind: "document" | "entry"; id: string }>, entries: readonly KnowledgeEntry[]): { outcome: "found" | "empty" | "unavailable"; matches: KnowledgeLookupMatch[] } {
+  const passages = new Map(evidence.matches.map((passage) => [passage.chunkId, passage]));
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  const ordered = picked.flatMap((item): KnowledgeLookupMatch[] => {
+    if (item.kind === "entry") {
+      const entry = byId.get(item.id);
+      return entry ? [{ kind: "entry", sourceId: entry.id, title: entry.title, text: entry.content.trim(), url: null }] : [];
+    }
+    const passage = passages.get(item.id);
+    return passage ? [{ kind: "document", sourceId: passage.documentId, title: passage.title, text: passage.content, url: passage.sourceUrl }] : [];
+  });
+  let used = 0;
+  const matches = ordered.filter((match) => {
+    const size = countKnowledgeTokens(`${match.title}\n${match.text}\n`);
     if (used + size > KNOWLEDGE_SEARCH_TOKEN_BUDGET) return false;
     used += size;
     return true;
-  });
-  return [...passages, ...fitting].slice(0, 6);
+  }).slice(0, LOOKUP_MATCHES);
+  return { outcome: matches.length ? "found" : evidence.outcome === "unavailable" ? "unavailable" : "empty", matches };
 }
 
+/** The most passages and entries one lookup returns. */
+const LOOKUP_MATCHES = 6;
+
+/**
+ * Passages and entries take turns by rank, the entry first at each rank: the
+ * business wrote it to answer callers. Each joins while the token budget
+ * holds it, so a long pasted entry can't push a reply past the budget. At
+ * most LOOKUP_MATCHES in all. An entry used to come only after six passages,
+ * which left it out of nearly every search.
+ */
+export function withEntriesInBudget(passages: KnowledgeLookupMatch[], entries: KnowledgeLookupMatch[]): KnowledgeLookupMatch[] {
+  const ranked: KnowledgeLookupMatch[] = [];
+  for (let rank = 0; rank < Math.max(passages.length, entries.length); rank += 1) {
+    if (entries[rank]) ranked.push(entries[rank]!);
+    if (passages[rank]) ranked.push(passages[rank]!);
+  }
+  let used = 0;
+  const kept: KnowledgeLookupMatch[] = [];
+  for (const match of ranked) {
+    if (kept.length === LOOKUP_MATCHES) break;
+    const size = countKnowledgeTokens(`${match.title}\n${match.text}\n`);
+    if (used + size > KNOWLEDGE_SEARCH_TOKEN_BUDGET) continue;
+    kept.push(match);
+    used += size;
+  }
+  return kept;
+}

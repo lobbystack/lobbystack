@@ -156,7 +156,7 @@ const pinCancellationTextGuidance = (businessName: string) => `Once the keypad P
 // sees the digits; the agent learns the outcome in a later request.
 const KEYPAD_PIN_GUIDANCE = "This business also requires the caller's PIN before any change. When verifyAppointmentForChange says a PIN is required, start the check with requestKeypadPasscode. The caller types the PIN on their phone keypad and the call checks it, so you never see it: never ask for the PIN aloud, and never accept one the caller says. The outcome appears under \"Keypad PIN check in this call\" in a later request. Once it's accepted, make the change when the caller confirms, with the verificationId and appointmentId it gives, and don't ask for the PIN again. When the check fails, or the caller has no PIN or it's locked, don't make the change: for a cancellation, save the request with requestAppointmentCancellation as above, and for anything else, offer to take a message.";
 // GPT-Live never hears keypad presses: the worker checks the PIN and tells it the outcome.
-const LIVE_KEYPAD_PIN_RULE = "When a backend result says the caller has to type their PIN on the keypad, ask them to type it on their phone keypad and press the pound key, then wait quietly while they do. Never ask them to say their PIN. If they say digits aloud, don't repeat them: ask them to use the keypad instead. You'll be told whether the PIN was accepted; until then, don't say it was.";
+const LIVE_KEYPAD_PIN_RULE = "When a backend result says the caller has to type their PIN, ask them to type it on the phone keypad and press the pound key, then wait quietly. Never ask them to say it, and don't repeat digits they say aloud: ask them to use the keypad. You'll be told whether it was accepted.";
 
 /** How the agent makes sure of an email: spelled and read back on a call, as typed in a chat or text. */
 export function emailCheck(voice: boolean): string {
@@ -313,24 +313,22 @@ export function agentCapabilities(snapshot: BusinessContextSnapshot, conversatio
       // The voice model says goodbye once it hears the call is ending, and a
       // reply here would be a second one.
       offered.endCall
-        ? "When the request is that the caller is done or is saying goodbye, end the call with endCall and the reason caller_finished, and don't write a reply: the voice model says goodbye when it hears the call is ending. For a spam or abusive call, use the reason spam or abuse."
+        ? "When the caller is done or is saying goodbye, end the call with endCall and the reason caller_finished, and don't write a reply: the voice model says goodbye when it hears the call is ending. For a spam or abusive call, use the reason spam or abuse. Never end the call for anything else: when the caller describes an emergency or an urgent problem, answer it, and the call stays open."
         : "",
     ].filter(Boolean),
     live: [
-      "- Knowledge: business facts not listed below, such as prices, policies, parking and what to bring.",
+      "- Knowledge: business facts not listed below.",
       booking === "instant" && snapshot.hours.length ? "- Appointments: check open times and book appointments." : "",
       // Without opening hours nothing is bookable, so the backend takes the request as a message.
-      booking === "instant" && !snapshot.hours.length ? "- Appointment requests: the business hasn't set opening hours, so the backend can't book. It takes the caller's preferred time as a message for the team." : "",
+      booking === "instant" && !snapshot.hours.length ? "- Appointment requests: the business hasn't set opening hours, so the backend takes the caller's preferred time as a message for the team." : "",
       booking === "request" ? "- Appointment requests: pass a requested day and time to the team, who confirm it." : "",
       booking === "off"
         ? ""
         : changeVerbs
-          ? `- Appointment changes: ${changeVerbs} an appointment when the call comes from the phone number it was booked with${keypadPin ? " and the caller types their PIN on the phone keypad" : ""}. ${cancels ? `When it can't find or verify the appointment, as on a call from another number${keypadPin ? " or without the PIN" : ""}, the backend passes a cancellation request to the team, and the appointment stays booked until the team cancels it.` : "The backend passes a cancellation request to the team, and the appointment stays booked until the team cancels it."}`
-          : phone
-            ? "- Appointment cancellations: the backend passes a cancellation request to the team. The appointment stays booked until the team cancels it."
-            : "- Appointment cancellations: a browser call has no phone number to identify the caller, so the backend passes a cancellation request to the team. The appointment stays booked until the team cancels it.",
-      // Without this line GPT-Live told website callers texts weren't available, without delegating (voice eval, 6 of 6 runs).
-      offersWebsiteTexts(snapshot, conversation) ? "- Text confirmations: when a booking caller wants a text confirmation, the backend texts a 4-digit code to the number they give and checks the code they read back. Delegate the number, then the code. Don't promise a text until a backend result says it's set." : "",
+          ? `- Appointment changes: ${changeVerbs} an appointment when the call comes from the number it was booked with${keypadPin ? " and the caller types their PIN on the keypad" : ""}. Otherwise the backend passes the request to the team, and the appointment stays as it is until the team acts.`
+          : `- Appointment changes: ${phone ? "the backend" : "a browser call can't identify the caller, so the backend"} passes a cancellation or a new time to the team, and the appointment stays as it is until the team acts.`,
+      // Without this line GPT-Live told website callers texts weren't available (web-text-code).
+      offersWebsiteTexts(snapshot, conversation) ? "- Text confirmations: text a 4-digit code to the number a booking caller gives, and check the code they read back." : "",
       phone ? "- Messages: take a message for the team." : "- Messages: take a message for the team, such as a request to be called back.",
       phone && transfers
         ? snapshot.employees?.length

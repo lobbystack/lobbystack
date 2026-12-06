@@ -8,6 +8,35 @@ import { cn } from "@/marketing/lib/utils"
 // zoom and carry translated text.
 
 /**
+ * The outermost element of every illustration. Its text is made-up example
+ * data (a client's packages, a caller, a booking), so it stays out of what
+ * people and programs read as the page:
+ * - `aria-hidden`: screen readers skip it; the card's own heading and text
+ *   say what the picture shows.
+ * - `fc-decoration`: Firecrawl drops elements with this class when it reads
+ *   a page with `onlyMainContent`, as LobbyStack's website import does
+ *   (`EXCLUDE_NON_MAIN_TAGS` in Firecrawl's html transformer). Without it, a
+ *   receptionist reading lobbystack.com would quote the drawn prices.
+ * - `data-nosnippet`: Google leaves the text out of search snippets and
+ *   AI Overviews.
+ */
+export function Illustration({
+  className,
+  style,
+  children,
+}: {
+  className?: string
+  style?: CSSProperties
+  children: ReactNode
+}) {
+  return (
+    <div aria-hidden="true" data-nosnippet="" className={cn("fc-decoration", className)} style={style}>
+      {children}
+    </div>
+  )
+}
+
+/**
  * The plane a scene lies on. Tilted scenes share one angle, leaning right or
  * mirrored to the left, so the set reads as one; flat scenes face the reader.
  * Neighbouring scenes should use different tilts.
@@ -134,13 +163,13 @@ export function Chip({ children, strong, className }: { children: ReactNode; str
 /** The dashed plane on its own, faint behind a closing call to action. */
 export function PlaneGrid({ className }: { className?: string }) {
   return (
-    <div aria-hidden="true" className={cn("pointer-events-none absolute inset-0 [perspective:1800px]", className)}>
+    <Illustration className={cn("pointer-events-none absolute inset-0 [perspective:1800px]", className)}>
       <div className="absolute inset-0 [mask-image:radial-gradient(50%_60%_at_50%_50%,black,transparent)]">
         <div className="absolute top-[-30%] left-[10%] h-[160%] w-[80%]" style={plane}>
           <GuideLines count={16} gap={56} />
         </div>
       </div>
-    </div>
+    </Illustration>
   )
 }
 
@@ -153,7 +182,7 @@ export function TileFieldArt({ icon: Icon = Server, className }: { icon?: Lucide
   const size = 5
   const middle = Math.floor((size * size) / 2)
   return (
-    <div aria-hidden="true" className={cn("pointer-events-none absolute inset-0 overflow-hidden [perspective:1800px]", className)}>
+    <Illustration className={cn("pointer-events-none absolute inset-0 overflow-hidden [perspective:1800px]", className)}>
       <div className="absolute inset-0 flex items-center justify-center scale-[0.72] md:scale-100">
         <div className="grid w-[82rem] shrink-0 grid-cols-5 gap-7" style={plane}>
           {Array.from({ length: size * size }, (_, index) =>
@@ -172,7 +201,7 @@ export function TileFieldArt({ icon: Icon = Server, className }: { icon?: Lucide
           )}
         </div>
       </div>
-    </div>
+    </Illustration>
   )
 }
 
@@ -197,7 +226,7 @@ export function Scene({
   children: ReactNode
 }) {
   return (
-    <div aria-hidden="true" className={cn("relative h-full w-full overflow-hidden [perspective:1600px]", className)}>
+    <Illustration className={cn("relative h-full w-full overflow-hidden [perspective:1600px]", className)}>
       <div className="absolute inset-0 [mask-image:radial-gradient(75%_75%_at_50%_50%,black,transparent)]">
         <div className="absolute top-[-15%] left-[-5%] h-[130%] w-[110%]" style={planes[tilt]}>
           <GuideLines count={14} gap={56} />
@@ -211,7 +240,7 @@ export function Scene({
           {children}
         </div>
       </div>
-    </div>
+    </Illustration>
   )
 }
 

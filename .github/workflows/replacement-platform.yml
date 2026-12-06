@@ -1,9 +1,16 @@
 name: Replacement Platform
 
 on:
-  # PRs use CI's required gate. On pushes to main, CI calls this workflow and
-  # releases only after it passes.
+  # On pushes to main, CI calls this workflow and releases only after it passes.
+  # On a pull request that changes a file it depends on, CI's replacement-pr job
+  # calls it with target replacement-validate. That run uses no secrets, pushes
+  # no image and logs in to no registry, so pull requests from forks work.
   workflow_call:
+    inputs:
+      target:
+        description: Jobs to run when a pull request calls this workflow
+        required: false
+        type: string
   workflow_dispatch:
     inputs:
       target:
@@ -19,9 +26,10 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request replaces its run; a run on main always finishes.
 concurrency:
   group: replacement-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   runtime-images:
@@ -100,9 +108,9 @@ jobs:
       - run: pnpm replacement:notifications
       - run: pnpm replacement:billing
       # Requires a live admin; run it only when a target environment is set
-      # (e.g. the replacement-staging environment), not on plain PR validation.
+      # (e.g. the replacement-staging environment), never on a pull request.
       - name: Verify legacy password rehash against a live admin
-        if: ${{ vars.REPLACEMENT_ADMIN_BASE_URL != '' }}
+        if: ${{ github.event_name != 'pull_request' && vars.REPLACEMENT_ADMIN_BASE_URL != '' }}
         env:
           ADMIN_BASE_URL: ${{ vars.REPLACEMENT_ADMIN_BASE_URL }}
         run: pnpm replacement:auth

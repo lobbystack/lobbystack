@@ -5,7 +5,7 @@ import { and, asc, desc, eq, ilike, inArray, isNull, lt, ne, notInArray, sql } f
 import { agentRules, agents, businessContextSnapshots, businesses, businessHours, closures, defaultAgentOf, enqueueOutbox, inOrder, knowledgeChunks, knowledgeDocuments, knowledgeSnippets, phoneNumbers, services, staffServiceAssignments, storageObjects, websiteIngestionJobs, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 import { defaultGreeting, fullCrawlPageLimit, getKnowledgeStorageLimitBytes, normalizeAppointmentChangePolicy, normalizeBookingMode, normalizeAgentVoice, normalizeRuntimeLocale, normalizeStaffFirstMode, normalizeTransferMode, ONBOARDING_CRAWL_PAGE_LIMIT, runtimeLocales, servicePriceFromColumns, stageAfterWebsite, websitePricingSegments, type AgentRuleSummary, type BusinessContextSnapshot, type KnowledgeSnippet, type SnapshotAgent } from "@lobbystack/shared";
 import { agentInstructions, buildBusinessContextSnapshot, MAX_KNOWLEDGE_SNIPPETS_PER_SNAPSHOT, snapshotRules } from "../snapshot";
-import { countKnowledgeTokens, fuseKnowledgeRanks, isPriceQuestion, isPricingPassage, KNOWLEDGE_PASSAGES_PER_SECTION, KNOWLEDGE_SEARCH_TOKEN_BUDGET, knowledgeLexicalQueries, knowledgeQueryTerms, splitToByteBudget, splitToTokenBudget, withinKnowledgeBudget, knowledgeLookupResult, matchKnowledgeEntries, type KnowledgeEntry, type KnowledgeLookupMatch, type KnowledgePassage } from "../knowledgeRanking";
+import { countKnowledgeTokens, fuseKnowledgeRanks, isPriceQuestion, isPricingPassage, KNOWLEDGE_PASSAGES_PER_SECTION, KNOWLEDGE_SEARCH_TOKEN_BUDGET, knowledgeLexicalQueries, knowledgeQueryTerms, splitToByteBudget, splitToTokenBudget, withinKnowledgeBudget, knowledgeLookupResult, rankKnowledgeEntries, rerankedLookupResult, type KnowledgeEntry, type KnowledgeLookupMatch, type KnowledgePassage } from "../knowledgeRanking";
 
 import { requireBusinessAdmin, requireBusinessMembership } from "../authz";
 import { postBusinessNotificationInTransaction, resolveBusinessNotificationsInTransaction } from "./businessNotifications";
@@ -417,9 +417,19 @@ export async function createKnowledgeSnippetInTransaction(
 ): Promise<typeof knowledgeSnippets.$inferSelect> {
   const [snippet] = await tx.insert(knowledgeSnippets).values({ businessId: input.businessId, title: input.title.trim(), content: input.content.trim(), tags: input.tags ?? [], priority: input.priority ?? 0, active: input.active ?? true, agentId: input.agentId ?? null }).returning();
   if (!snippet) throw new Error("Knowledge snippet could not be created.");
+  await enqueueKnowledgeEntryEmbedding(tx, input.businessId, snippet.id);
   await enqueueOutbox(tx, { topic: "snapshot.refresh", businessId: input.businessId, aggregateType: "knowledge_snippet", aggregateId: snippet.id, dedupeKey: `knowledge-snippet:${snippet.id}:snapshot:${Date.now()}`, payload: { businessId: input.businessId, reason: "snippet_created" } });
   await enqueueKnowledgeDerivedRefresh(tx, { businessId: input.businessId, reason: "snippet_created" });
   return snippet;
+}
+
+/**
+ * Asks the worker to embed the business's entries that need it, so search
+ * finds a new or edited entry by its meaning within a minute. The worker's
+ * periodic check catches any it misses.
+ */
+async function enqueueKnowledgeEntryEmbedding(tx: DatabaseTransaction, businessId: string, snippetId: string): Promise<void> {
+  await enqueueOutbox(tx, { topic: "knowledge.reembedBusiness", businessId, aggregateType: "knowledge_snippet", aggregateId: snippetId, dedupeKey: `knowledge-snippet:${snippetId}:embed:${Date.now()}`, payload: {} });
 }
 
 export async function updateKnowledgeSnippet(
@@ -439,6 +449,7 @@ export async function updateKnowledgeSnippetInTransaction(
 ): Promise<typeof knowledgeSnippets.$inferSelect | null> {
   const [snippet] = await tx.update(knowledgeSnippets).set({ ...(input.title !== undefined ? { title: input.title.trim() } : {}), ...(input.content !== undefined ? { content: input.content.trim() } : {}), tags: input.tags, priority: input.priority, active: input.active, updatedAt: new Date() }).where(and(eq(knowledgeSnippets.id, input.snippetId), eq(knowledgeSnippets.businessId, input.businessId))).returning();
   if (!snippet) return null;
+  if (input.title !== undefined || input.content !== undefined) await enqueueKnowledgeEntryEmbedding(tx, input.businessId, snippet.id);
   await enqueueOutbox(tx, { topic: "snapshot.refresh", businessId: input.businessId, aggregateType: "knowledge_snippet", aggregateId: snippet.id, dedupeKey: `knowledge-snippet:${snippet.id}:snapshot:${Date.now()}`, payload: { businessId: input.businessId, reason: "snippet_updated" } });
   await enqueueKnowledgeDerivedRefresh(tx, { businessId: input.businessId, reason: "snippet_updated" });
   return snippet;
@@ -674,29 +685,50 @@ function passageFilters(scope: SearchScope) {
 }
 
 /**
- * The keyword side of a search, or null for a query without terms. Chunks
- * matching any term rank first by all terms, then by any. A chunk's words come
- * from search_vector (migration 0227), parsed once when the chunk was written;
- * parsing every chunk's text on each query ran past the statement timeout at a
- * few thousand chunks. A chunk written before 0227 and not yet filled parses its
- * text here. Prefixing the title's words matches ranking the title and content
- * as one text. A section many pages repeat ranks its further chunks last.
+ * The keyword side of a search, or null for a query without terms. A chunk
+ * scores the weight of each query term it holds, its words and its page's
+ * title together, and ts_rank_cd breaks ties. A term weighs by how few of the
+ * scope's chunks hold it (BM25's inverse document frequency), counted in the
+ * same pass: the business's own name, or "receptionist" on a receptionist
+ * company's site, sits in nearly every chunk and weighs almost nothing, while
+ * "SIP" or a product code decides. A chunk's words come from search_vector
+ * (migration 0227), parsed once when the chunk was written; parsing every
+ * chunk's text on each query ran past the statement timeout at a few thousand
+ * chunks. A chunk written before 0227 and not yet filled parses its text here.
+ * A section many pages repeat ranks its further chunks last.
  */
 export function keywordSearchStatement(scope: SearchScope, terms: string[]) {
   if (!terms.length) return null;
-  const { any, all } = knowledgeLexicalQueries(terms);
+  const { any, each } = knowledgeLexicalQueries(terms);
   const chunkWords = sql`coalesce(c.search_vector, to_tsvector('simple', c.content))`;
-  const words = sql`(to_tsvector('simple', d.title) || ${chunkWords})`;
-  return sql`SELECT ${candidateColumns} FROM (
-      SELECT *, row_number() OVER (PARTITION BY ${sectionKey} ORDER BY rank_all DESC, rank_any DESC, "chunkId") AS repeat FROM (
-        SELECT ${passageFields},
-          ts_rank_cd(${words}, to_tsquery('simple', ${all})) AS rank_all, ts_rank_cd(${words}, to_tsquery('simple', ${any})) AS rank_any
-        ${passageFrom} WHERE ${passageFilters(scope)}
-        AND (${chunkWords} @@ to_tsquery('simple', ${any}) OR to_tsvector('simple', d.title) @@ to_tsquery('simple', ${any}))
-        ORDER BY rank_all DESC, rank_any DESC, "chunkId" LIMIT ${SECTION_SCAN}
-      ) best
+  const columns = each.map((query, index) => ({ query, column: sql.raw(`t${index}`) }));
+  // Each page's title is parsed once, and only ids and numbers stay in the scan's rows; the best SECTION_SCAN read their text after.
+  const matches = (query: string) => sql`(c.words @@ to_tsquery('simple', ${query}) OR t.words @@ to_tsquery('simple', ${query}))`;
+  return sql`WITH titles AS MATERIALIZED (
+      SELECT d.id, to_tsvector('simple', d.title) AS words FROM knowledge_documents d WHERE d.business_id = ${scope.businessId}
+    ),
+    hits AS MATERIALIZED (
+      SELECT c.id, ts_rank_cd(c.words, to_tsquery('simple', ${any}), 32) AS rank_any,
+        ${sql.join(columns.map(({ query, column }) => sql`${matches(query)}::int AS ${column}`), sql`, `)}
+      FROM (SELECT c.id, c.document_id, ${chunkWords} AS words ${passageFrom} WHERE ${passageFilters(scope)}) c JOIN titles t ON t.id = c.document_id
+      WHERE ${matches(any)}
+    ),
+    total AS MATERIALIZED (SELECT count(*)::float8 AS chunks ${passageFrom} WHERE ${passageFilters(scope)}),
+    weights AS MATERIALIZED (
+      SELECT ${sql.join(columns.map(({ column }) => sql`ln(1 + (total.chunks - frequency.${column} + 0.5) / (frequency.${column} + 0.5)) AS ${column}`), sql`, `)}
+      FROM total, (SELECT ${sql.join(columns.map(({ column }) => sql`sum(${column})::float8 AS ${column}`), sql`, `)} FROM hits) frequency
+    ),
+    best AS MATERIALIZED (
+      SELECT hits.id, hits.rank_any, ${sql.join(columns.map(({ column }) => sql`hits.${column} * weights.${column}`), sql` + `)} AS score
+      FROM hits, weights ORDER BY score DESC, rank_any DESC, hits.id LIMIT ${SECTION_SCAN}
+    )
+    SELECT ${candidateColumns} FROM (
+      SELECT *, row_number() OVER (PARTITION BY ${sectionKey} ORDER BY score DESC, rank_any DESC, "chunkId") AS repeat FROM (
+        SELECT ${passageFields}, best.score, best.rank_any FROM best JOIN knowledge_chunks c ON c.id = best.id JOIN knowledge_documents d ON d.id = c.document_id
+        WHERE c.business_id = ${scope.businessId} AND d.business_id = ${scope.businessId}
+      ) scored
     ) ranked
-    ORDER BY ${sectionRepeatLast}, rank_all DESC, rank_any DESC, "chunkId"
+    ORDER BY ${sectionRepeatLast}, score DESC, rank_any DESC, "chunkId"
     LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`;
 }
 
@@ -747,6 +779,24 @@ export function pricingPageSearchStatement(scope: SearchScope, embedding: number
     ORDER BY place, position, length("sourceUrl"), "chunkId" LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`;
 }
 
+// Entries a search compares by meaning, and the most it returns.
+const ENTRY_CANDIDATES = 6;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * The entries nearest the query's embedding, among the ones given: those the
+ * answering agent's snapshot holds, so search reads no entry the agent
+ * doesn't know. Null without an id to compare.
+ */
+export function entrySemanticSearchStatement(businessId: string, entryIds: readonly string[], embedding: number[], fingerprint?: string) {
+  const ids = entryIds.filter((id) => UUID.test(id));
+  if (!ids.length) return null;
+  return sql`SELECT s.id, s.embedding <=> ${JSON.stringify(embedding)}::vector AS distance FROM knowledge_snippets s
+    WHERE s.business_id = ${businessId} AND s.id = ANY(${sql.param(ids)}::uuid[]) AND s.embedding IS NOT NULL
+    ${fingerprint ? sql`AND s.embedding_fingerprint = ${fingerprint}` : sql``}
+    ORDER BY distance, s.id LIMIT ${sql.raw(String(ENTRY_CANDIDATES))}`;
+}
+
 const SEARCH_FAILURE_REASONS = ["embedding_unavailable", "embedding_timeout", "invalid_embedding"] as const;
 type SearchFailureReason = typeof SEARCH_FAILURE_REASONS[number] | "statement_timeout" | "query_failed";
 
@@ -765,49 +815,116 @@ function searchFailureReason(error: unknown): SearchFailureReason {
   return "query_failed";
 }
 
+/** How many fused candidates a reranked search reads. */
+const RERANK_CANDIDATES = 18;
+/** How long a search waits for the reranker before it keeps its own order. */
+const RERANK_TIMEOUT_MS = 2500;
+const rerankDuration = ragMeter.createHistogram("rag.rerank.duration_ms", { unit: "ms" });
+
+/** How a search's rerank went: what it picked, or why it kept the search's own order. */
+type RerankReport = { reranker: string; outcome: "picked" | "none" | "failed"; durationMs: number };
+
+/** Picks a search's passages from its fused candidates, given the entries' distances to the question. */
+type KnowledgePick = (candidates: KnowledgePassage[], nearestEntries: Array<{ id: string; distance: number }>) => Promise<{ passages: KnowledgePassage[]; rerank?: RerankReport }>;
+
+/** The most statements one search runs at once, each on its own pooled connection. */
+const SEARCH_CONNECTIONS = 3;
+
+/** Runs at most `limit` of the tasks it's given at once, the rest in the order they came. */
+export function connectionLimiter(limit: number): <T>(task: () => Promise<T>) => Promise<T> {
+  let running = 0;
+  const waiting: Array<() => void> = [];
+  return async (task) => {
+    if (running >= limit) await new Promise<void>(resolve => waiting.push(resolve));
+    running += 1;
+    try {
+      return await task();
+    } finally {
+      running -= 1;
+      waiting.shift()?.();
+    }
+  };
+}
+
+/** The most phrasings one search reads: the caller's words and two restatements. */
+export const KNOWLEDGE_SEARCH_PHRASINGS = 3;
+
+/** The caller's words, then up to two different restatements, each trimmed. */
+export function searchPhrasings(query: string, restatements: readonly string[] = []): string[] {
+  const phrasings: string[] = [];
+  for (const phrasing of [query, ...restatements].map(text => text.trim().slice(0, 2000))) {
+    if (phrasing && !phrasings.some(kept => kept.toLowerCase() === phrasing.toLowerCase())) phrasings.push(phrasing);
+  }
+  return phrasings.slice(0, KNOWLEDGE_SEARCH_PHRASINGS);
+}
+
+/** The lists that came back, or the first failure when none did. */
+async function eachSettled<T>(lists: Array<Promise<T[]>>): Promise<T[][]> {
+  const settled = await Promise.allSettled(lists);
+  const kept = settled.flatMap(result => result.status === "fulfilled" ? [result.value] : []);
+  if (!kept.length && settled.length) throw (settled[0] as PromiseRejectedResult).reason;
+  return kept;
+}
+
 export async function searchKnowledgeEvidence(
   context: DomainContext,
-  input: { userId?: string; businessId: string; query: string; limit?: number; callId?: string; turnId?: string; agentId?: string | null },
-): Promise<{ matches: KnowledgePassage[]; mode: "hybrid" | "keyword"; outcome: "found" | "empty" | "unavailable"; failure?: "embedding_unavailable" | "search_unavailable"; durationMs: number }> {
+  input: { userId?: string; businessId: string; query: string; restatements?: readonly string[]; limit?: number; callId?: string; turnId?: string; agentId?: string | null; entryIds?: readonly string[]; pick?: KnowledgePick },
+): Promise<{ matches: KnowledgePassage[]; entries?: Array<{ id: string; distance: number }>; mode: "hybrid" | "keyword"; outcome: "found" | "empty" | "unavailable"; failure?: "embedding_unavailable" | "search_unavailable"; durationMs: number }> {
   const startedAt = performance.now();
   const actor = { userId: input.userId, businessId: input.businessId, actorType: input.userId ? "operator" as const : "worker" as const };
   if (input.userId) await withBusinessTransaction(context.db, actor, tx => requireBusinessMembership(tx, { userId: input.userId!, businessId: input.businessId }));
   const query = input.query.trim().slice(0, 2000);
-  const terms = knowledgeQueryTerms(query);
+  const queries = searchPhrasings(query, input.restatements);
   const scope = { businessId: input.businessId, agentId: input.agentId ?? null };
   const select = sql`SELECT ${passageFields} ${passageFrom}`;
   const filters = passageFilters(scope);
-  const execute = (statement: ReturnType<typeof sql>) => withBusinessTransaction(context.db, actor, async tx => {
+  // Each statement holds a pooled connection, so one search runs SEARCH_CONNECTIONS at a time and many calls at once can't drain the pool.
+  const connection = connectionLimiter(SEARCH_CONNECTIONS);
+  const execute = (statement: ReturnType<typeof sql>) => connection(() => withBusinessTransaction(context.db, actor, async tx => {
     await tx.execute(sql`SET LOCAL statement_timeout = '2000ms'`);
     return (await tx.execute<KnowledgePassage>(statement)).rows;
-  });
-  const keywordStatement = keywordSearchStatement(scope, terms);
-  const lexical = keywordStatement ? execute(keywordStatement) : Promise.resolve([]);
+  }));
+  // Each phrasing's keyword side. The side fails only when every phrasing's does.
+  const lexical = eachSettled(queries.map(phrasing => { const statement = keywordSearchStatement(scope, knowledgeQueryTerms(phrasing)); return statement ? execute(statement) : Promise.resolve([]); }));
   const fingerprint = context.embeddings?.fingerprint;
-  const queryEmbedding = (async () => {
+  // One request embeds every phrasing.
+  const queryEmbeddings = (async () => {
     if (!query || !context.embeddings) throw new Error("embedding_unavailable");
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      const [embedding] = await Promise.race([
-        context.embeddings.embed([query]),
+      const embeddings = await Promise.race([
+        context.embeddings.embed(queries),
         new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("embedding_timeout")), 1800); }),
       ]);
-      if (!embedding?.length || embedding.some(value => !Number.isFinite(value))) throw new Error("invalid_embedding");
-      return embedding;
+      if (embeddings.length !== queries.length || embeddings.some(embedding => !embedding?.length || embedding.some(value => !Number.isFinite(value)))) throw new Error("invalid_embedding");
+      return embeddings;
     } finally { if (timer) clearTimeout(timer); }
   })();
-  const semantic = queryEmbedding.then(embedding => execute(semanticSearchStatement(scope, embedding, fingerprint)));
-  // A price question also reads the pricing pages, ranked by the embedding when there is one.
-  const priceQuestion = isPriceQuestion(query);
+  const semantic = queryEmbeddings.then(embeddings => eachSettled(embeddings.map(embedding => execute(semanticSearchStatement(scope, embedding, fingerprint)))));
+  // A price question also reads the pricing pages, ranked by the caller's own words' embedding when there is one.
+  const priceQuestion = queries.some(isPriceQuestion);
   const pricing = priceQuestion
-    ? queryEmbedding.catch(() => null).then(async embedding => (await execute(pricingPageSearchStatement(scope, embedding, fingerprint))).filter(isPricingPassage))
+    ? queryEmbeddings.catch(() => null).then(async embeddings => (await execute(pricingPageSearchStatement(scope, embeddings?.[0] ?? null, fingerprint))).filter(isPricingPassage))
     : Promise.resolve([]);
-  const [lexicalResult, semanticResult, pricingResult] = await Promise.allSettled([lexical, semantic, pricing]);
+  // The entries given, by meaning: each entry at its distance from the nearest phrasing.
+  const entries = queryEmbeddings.then(async embeddings => {
+    const statements = input.entryIds ? embeddings.map(embedding => entrySemanticSearchStatement(input.businessId, input.entryIds!, embedding, fingerprint)) : [];
+    const nearest = new Map<string, number>();
+    for (const rows of await Promise.all(statements.map(statement => statement ? execute(statement) as unknown as Promise<Array<{ id: string; distance: number }>> : Promise.resolve([])))) {
+      for (const row of rows) nearest.set(row.id, Math.min(nearest.get(row.id) ?? Infinity, Number(row.distance)));
+    }
+    return [...nearest].map(([id, distance]) => ({ id, distance })).sort((a, b) => a.distance - b.distance);
+  });
+  const [lexicalResult, semanticResult, pricingResult, entryResult] = await Promise.allSettled([lexical, semantic, pricing, entries]);
   const mode = semanticResult.status === "fulfilled" ? "hybrid" as const : "keyword" as const;
-  const candidates = fuseKnowledgeRanks([
-    lexicalResult.status === "fulfilled" ? lexicalResult.value : [],
-    semanticResult.status === "fulfilled" ? semanticResult.value : [],
-  ], Math.min(6, Math.max(1, input.limit ?? 6)), priceQuestion ? { pricingPages: pricingResult.status === "fulfilled" ? pricingResult.value : [] } : {});
+  // Every phrasing's lists count alike.
+  const lexicalLists = lexicalResult.status === "fulfilled" ? lexicalResult.value : [];
+  let candidates = fuseKnowledgeRanks([
+    ...lexicalLists,
+    ...(semanticResult.status === "fulfilled" ? semanticResult.value : []),
+  ], input.pick ? RERANK_CANDIDATES : Math.min(6, Math.max(1, input.limit ?? 6)), priceQuestion ? { priceQuestion, pricingPages: pricingResult.status === "fulfilled" ? pricingResult.value : [], keywordMatches: new Set(lexicalLists.flat().map(p => p.chunkId)) } : { priceQuestion });
+  let rerank: RerankReport | undefined;
+  if (input.pick) ({ passages: candidates, rerank } = await input.pick(candidates, entryResult.status === "fulfilled" ? entryResult.value : []));
   // Recheck revisions after parallel retrieval so an in-flight edit cannot label old chunks as current.
   let validationFailed = false;
   const current = candidates.length ? await execute(sql`${select} WHERE ${filters} AND (${sql.join(candidates.map(p => sql`(c.document_id = ${p.documentId} AND d.revision = ${p.sourceRevision} AND c.sequence BETWEEN ${p.sequence - 1} AND ${p.sequence + 1})`), sql` OR `)})`).catch(() => { validationFailed = true; return []; }) : [];
@@ -843,11 +960,12 @@ export async function searchKnowledgeEvidence(
       mode, outcome, resultCount: matches.length, durationMs: Math.round(durationMs), fallbackUsed: mode === "keyword",
       ...(keywordFailure ? { keywordFailure } : {}),
       ...(semanticFailure ? { semanticFailure } : {}),
+      ...(rerank ? { reranker: rerank.reranker, rerankOutcome: rerank.outcome, rerankDurationMs: Math.round(rerank.durationMs) } : {}),
       ...(input.callId ? { callId: input.callId } : {}),
       ...(input.turnId ? { turnId: input.turnId } : {}),
     },
   });
-  return { matches, mode, outcome, durationMs, ...(failed ? { failure: "search_unavailable" as const } : semanticResult.status === "rejected" ? { failure: "embedding_unavailable" as const } : {}) };
+  return { matches, entries: entryResult.status === "fulfilled" ? entryResult.value : [], mode, outcome, durationMs, ...(failed ? { failure: "search_unavailable" as const } : semanticResult.status === "rejected" ? { failure: "embedding_unavailable" as const } : {}) };
 }
 
 export async function loadLatestBusinessSnapshot(
@@ -926,19 +1044,59 @@ export async function loadSnapshotAgent(
 
 /**
  * Looks a question up the way the agent does: the passages search finds in
- * the scope's websites and files, then the text entries and FAQs that match,
- * in what the token budget leaves. The agent passes the entries its snapshot
+ * the scope's websites and files, and the text entries and FAQs that match
+ * the question's words or meaning, ranked together within the token budget.
+ * `restatements` are up to two more phrasings of the question, such as the
+ * business's own terms for what the caller asked; every phrasing is searched
+ * at once and their results fused. The agent passes the entries its snapshot
  * holds; without them, the scope's entries are read as the snapshot reads
  * them. When search fails, matching entries still answer, and the outcome is
  * unavailable only with nothing to return.
+ *
+ * With `rerank`, as in written conversations, the context's reranker reads
+ * the search's best 18 passages and the matching entries and picks up to 6,
+ * best first. A reranker that picks none, fails, or takes longer than
+ * RERANK_TIMEOUT_MS leaves the search's own order. Calls don't rerank: the
+ * caller is waiting.
  */
 export async function searchAgentKnowledge(
   context: DomainContext,
-  input: { businessId: string; query: string; agentId?: string | null; callId?: string; entries?: readonly KnowledgeEntry[] },
+  input: { businessId: string; query: string; restatements?: readonly string[]; agentId?: string | null; callId?: string; entries?: readonly KnowledgeEntry[]; rerank?: boolean },
 ): Promise<{ outcome: "found" | "empty" | "unavailable"; matches: KnowledgeLookupMatch[] }> {
   const entries = input.entries ?? await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => (await snapshotKnowledge(tx, input.businessId, knowledgeScopeFor(input.agentId))).knowledgeSnippets);
-  const evidence = await searchKnowledgeEvidence(context, { businessId: input.businessId, query: input.query, limit: 6, agentId: input.agentId ?? null, ...(input.callId ? { callId: input.callId } : {}) }).catch(() => null);
-  return knowledgeLookupResult(evidence, matchKnowledgeEntries(entries, input.query));
+  const phrasings = searchPhrasings(input.query, input.restatements);
+  const reranker = input.rerank ? context.reranker : undefined;
+  // The reranker's picks, passages by chunk id and entries by id, best first; null when it didn't answer.
+  let picked: Array<{ kind: "document" | "entry"; id: string }> | null = null;
+  const pick: KnowledgePick | undefined = reranker ? async (candidates, nearestEntries) => {
+    const entryMatches = rankKnowledgeEntries(entries, phrasings, nearestEntries).slice(0, 6);
+    const pool = [...entryMatches.map((entry) => ({ kind: "entry" as const, id: entry.sourceId, title: entry.title, text: entry.text })), ...candidates.map((passage) => ({ kind: "document" as const, id: passage.chunkId, title: passage.title, text: passage.content }))];
+    // Nothing found, nothing to order.
+    if (!pool.length) return { passages: [] };
+    const startedAt = performance.now();
+    const report = (outcome: RerankReport["outcome"]): RerankReport => {
+      const durationMs = performance.now() - startedAt;
+      rerankDuration.record(durationMs, { operation: "knowledge.rerank", reranker: reranker.name, outcome });
+      return { reranker: reranker.name, outcome, durationMs };
+    };
+    try {
+      const order = await reranker.rerank({ question: phrasings.join(" / "), candidates: pool.map(({ title, text }) => ({ title, text })), limit: 6, signal: AbortSignal.timeout(RERANK_TIMEOUT_MS) });
+      // Only an index into the pool names a candidate, so a reranker can reorder what the search found but never add to it.
+      const chosen = [...new Set(order)].flatMap((index) => Number.isInteger(index) && pool[index] ? [{ kind: pool[index].kind, id: pool[index].id }] : []);
+      // A reranker that finds nothing helping keeps the search's order: trusting it emptied an answerable question in one benchmark run of three.
+      if (!chosen.length) return { passages: candidates.slice(0, 6), rerank: report("none") };
+      picked = chosen;
+      const documents = new Set(chosen.filter((item) => item.kind === "document").map((item) => item.id));
+      return { passages: candidates.filter((passage) => documents.has(passage.chunkId)), rerank: report("picked") };
+    } catch {
+      // A slow or failed reranker leaves the search's own order.
+      return { passages: candidates.slice(0, 6), rerank: report("failed") };
+    }
+  } : undefined;
+  const evidence = await searchKnowledgeEvidence(context, { businessId: input.businessId, query: input.query, restatements: input.restatements ?? [], limit: 6, agentId: input.agentId ?? null, entryIds: entries.map((entry) => entry.id), ...(input.callId ? { callId: input.callId } : {}), ...(pick ? { pick } : {}) }).catch(() => null);
+  const ranked = rankKnowledgeEntries(entries, phrasings, evidence?.entries ?? []);
+  if (!picked || !evidence) return knowledgeLookupResult(evidence, ranked);
+  return rerankedLookupResult(evidence, picked, entries);
 }
 
 type SnapshotKnowledge = { knowledgeSnippets: KnowledgeSnippet[]; knowledgeDigest: string };
