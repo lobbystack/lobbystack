@@ -21,7 +21,7 @@ import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { validateTelemetryEvent } from "@lobbystack/telemetry";
 
-import { indexDocumentText, refreshBusinessSnapshot, searchKnowledgeEvidence } from "./knowledge";
+import { indexDocumentText, refreshBusinessSnapshot, searchAgentKnowledge, searchKnowledgeEvidence } from "./knowledge";
 
 const context = { db: {} as never };
 
@@ -130,6 +130,34 @@ describe("knowledge search telemetry", () => {
     await searchKnowledgeEvidence(context, { userId: "user_1", businessId: "biz_1", query: "parking" });
 
     expect(mocks.recordProductEvent).toHaveBeenCalledWith(context, expect.objectContaining({ name: "knowledge.search_executed", actorType: "system" }));
+  });
+
+  it.each([
+    ["picked", async () => [0]],
+    ["none", async () => []],
+    ["failed", async () => { throw new Error("rerank_http_500"); }],
+  ] as const)("records a written conversation's rerank as %s, with the reranker and its duration", async (outcome, rerank) => {
+    searchTransactions(async () => ({ rows: [] }));
+    const entries = [{ id: "entry_parking", title: "Parking", content: "Park behind the building, on Rue Sainte-Catherine.", priority: 0 }];
+
+    await searchAgentKnowledge({ ...context, reranker: { name: "responses:test", rerank } }, { businessId: "biz_1", query: "Où est le parking ?", entries, rerank: true });
+
+    const { properties } = mocks.recordProductEvent.mock.calls[0]![1];
+    expect(properties).toMatchObject({ reranker: "responses:test", rerankOutcome: outcome, rerankDurationMs: expect.any(Number) });
+    expect(Number.isInteger(properties.rerankDurationMs)).toBe(true);
+    expect(JSON.stringify(properties)).not.toContain("parking");
+    expect(validateTelemetryEvent({ name: "knowledge.search_executed", businessId: "biz_1", deploymentMode: "cloud", properties })).toEqual({ ok: true, missing: [] });
+  });
+
+  it("records no rerank on a call's search", async () => {
+    searchTransactions(async () => ({ rows: [] }));
+    const rerank = vi.fn(async () => [0]);
+    const entries = [{ id: "entry_parking", title: "Parking", content: "Park behind the building.", priority: 0 }];
+
+    await searchAgentKnowledge({ ...context, reranker: { name: "responses:test", rerank } }, { businessId: "biz_1", query: "Where is the parking?", entries, callId: "call_1" });
+
+    expect(rerank).not.toHaveBeenCalled();
+    expect(mocks.recordProductEvent.mock.calls[0]![1].properties).not.toHaveProperty("rerankOutcome");
   });
 });
 

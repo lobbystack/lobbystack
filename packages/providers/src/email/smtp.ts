@@ -13,7 +13,7 @@ export type SmtpConfig = {
   from: string;
 };
 
-export type TemplateName = "existing_account" | "account_setup" | "verify_email" | "password_reset" | "passkey_added" | "invitation" | "operator_alert" | "feedback_submission" | "welcome" | "plan_reminder" | "number_trial" | "number_release" | "partner_pool_alert" | "business_allowance_alert" | "partner_business_allowance_alert" | "conversations_alert" | "business_released" | "business_deleted" | "call_summary";
+export type TemplateName = "existing_account" | "account_setup" | "verify_email" | "password_reset" | "passkey_added" | "invitation" | "operator_alert" | "feedback_submission" | "welcome" | "plan_reminder" | "number_trial" | "number_release" | "number_waitlist" | "partner_pool_alert" | "business_allowance_alert" | "partner_business_allowance_alert" | "conversations_alert" | "business_released" | "business_deleted" | "call_summary";
 
 /**
  * The marketing emails: the host's lifecycle emails that sell or nudge, which
@@ -22,7 +22,9 @@ export type TemplateName = "existing_account" | "account_setup" | "verify_email"
  * an Unsubscribe link in its footer, and the worker skips one to a person who
  * unsubscribed. A new lifecycle email joins this list to get all three.
  *
- * - Marketing: `welcome` (after onboarding) and `plan_reminder` (both reminders to choose a plan).
+ * - Marketing: `welcome` (after onboarding), `plan_reminder` (both reminders
+ *   to choose a plan), and `number_waitlist` (numbers opened in the country
+ *   an owner waited on).
  * - Transactional, always sent: the number trial emails (day10, day13, ended,
  *   minutes_out) and `number_release`, which tell an owner what happens to a
  *   number they hold; sign-in and account emails (`verify_email`,
@@ -31,7 +33,7 @@ export type TemplateName = "existing_account" | "account_setup" | "verify_email"
  *   notification settings control; `feedback_submission`; the pool and
  *   allowance alerts; and the notices that a business was released or deleted.
  */
-export const MARKETING_EMAIL_TEMPLATES = ["welcome", "plan_reminder"] as const satisfies readonly TemplateName[];
+export const MARKETING_EMAIL_TEMPLATES = ["welcome", "plan_reminder", "number_waitlist"] as const satisfies readonly TemplateName[];
 
 export function isMarketingEmailTemplate(template: unknown): template is (typeof MARKETING_EMAIL_TEMPLATES)[number] {
   return typeof template === "string" && (MARKETING_EMAIL_TEMPLATES as readonly string[]).includes(template);
@@ -241,6 +243,8 @@ function templateSubject(template: TemplateName, variables: Record<string, strin
       return numberTrialEmailSubject(variables);
     case "number_release":
       return numberReleaseEmailSubject(variables);
+    case "number_waitlist":
+      return numberWaitlistCopy(variables).subject;
     case "partner_pool_alert":
       return partnerPoolAlertCopy(variables).subject;
     case "business_allowance_alert":
@@ -335,6 +339,10 @@ function templateHtml(template: TemplateName, subject: string, variables: Record
     case "number_release": {
       const copy = numberReleaseCopy(variables);
       return renderLetterHtml(brand, subject, variables, copy.lines, copy.button, variables.url, brand.name);
+    }
+    case "number_waitlist": {
+      const copy = numberWaitlistCopy(variables);
+      return renderLetterHtml(brand, subject, variables, copy.lines, copy.button, variables.url, null);
     }
     case "partner_pool_alert": {
       const copy = partnerPoolAlertCopy(variables);
@@ -665,6 +673,8 @@ function templateBody(template: TemplateName, variables: Record<string, string>,
       return numberTrialBody(variables, brand);
     case "number_release":
       return numberReleaseBody(variables, brand);
+    case "number_waitlist":
+      return numberWaitlistBody(variables);
     case "partner_pool_alert":
       return partnerPoolAlertBody(variables, brand);
     case "business_allowance_alert":
@@ -967,6 +977,67 @@ function numberReleaseBody(variables: Record<string, string>, brand: EmailBrand)
   const copy = numberReleaseCopy(variables);
   const greet = TRIAL_GREETINGS[variables.locale ?? "en"] ?? TRIAL_GREETINGS.en!;
   return [greet(variables.firstName ?? ""), "", ...copy.lines.flatMap((line) => [line, ""]), `${copy.button}: ${variables.url ?? ""}`, "", brand.name].join("\n");
+}
+
+/**
+ * Where an owner who waited on numbers can now get one, as each language puts
+ * "in" before the country. The list holds the countries that can open
+ * (NUMBER_COUNTRIES and NUMBER_REGISTRATION_KINDS); any other takes its name
+ * from Intl after a plain preposition.
+ */
+const NUMBER_WAITLIST_PLACES: Record<"en" | "fr" | "es" | "sr", Record<string, string>> = {
+  en: { US: "in the United States", CA: "in Canada", PR: "in Puerto Rico", GB: "in the United Kingdom", AU: "in Australia", NZ: "in New Zealand", FR: "in France", DE: "in Germany", MX: "in Mexico", ES: "in Spain", IT: "in Italy", RS: "in Serbia" },
+  fr: { US: "aux États-Unis", CA: "au Canada", PR: "à Porto Rico", GB: "au Royaume-Uni", AU: "en Australie", NZ: "en Nouvelle-Zélande", FR: "en France", DE: "en Allemagne", MX: "au Mexique", ES: "en Espagne", IT: "en Italie", RS: "en Serbie" },
+  es: { US: "en Estados Unidos", CA: "en Canadá", PR: "en Puerto Rico", GB: "en el Reino Unido", AU: "en Australia", NZ: "en Nueva Zelanda", FR: "en Francia", DE: "en Alemania", MX: "en México", ES: "en España", IT: "en Italia", RS: "en Serbia" },
+  sr: { US: "u Sjedinjenim Američkim Državama", CA: "u Kanadi", PR: "u Portoriku", GB: "u Ujedinjenom Kraljevstvu", AU: "u Australiji", NZ: "na Novom Zelandu", FR: "u Francuskoj", DE: "u Nemačkoj", MX: "u Meksiku", ES: "u Španiji", IT: "u Italiji", RS: "u Srbiji" },
+};
+
+const NUMBER_WAITLIST_PREPOSITIONS: Record<"en" | "fr" | "es" | "sr", string> = { en: "in", fr: "en", es: "en", sr: "u državi" };
+
+function numberWaitlistPlace(locale: "en" | "fr" | "es" | "sr", countryCode: string): string {
+  const code = countryCode.trim().toUpperCase();
+  const listed = NUMBER_WAITLIST_PLACES[locale][code];
+  if (listed) return listed;
+  let name = code;
+  try {
+    name = new Intl.DisplayNames([intlLocale(locale)], { type: "region" }).of(code) ?? code;
+  } catch {
+    // A code Intl can't read keeps its letters.
+  }
+  return `${NUMBER_WAITLIST_PREPOSITIONS[locale]} ${name}`;
+}
+
+/**
+ * The email to an owner who asked, on the number step, to hear when numbers
+ * arrive in their country. It names the country and links to the agent's
+ * phone page, whose number step handles plans, trials and documents.
+ */
+function numberWaitlistCopy(variables: Record<string, string>): TrialCopy {
+  const locale = emailCopyLocale(variables.locale);
+  const place = numberWaitlistPlace(locale, variables.countryCode ?? "");
+  switch (locale) {
+    case "fr":
+      return { subject: `Les numéros de téléphone sont maintenant disponibles ${place}`, lines: ["Vous nous aviez demandé de vous prévenir. Vous pouvez maintenant choisir un numéro pour votre agent."], button: "Choisir un numéro" };
+    case "es":
+      return { subject: `Los números de teléfono ya están disponibles ${place}`, lines: ["Nos pidió que le avisáramos. Ya puede elegir un número para su agente."], button: "Elegir un número" };
+    case "sr":
+      return { subject: `Brojevi telefona su sada dostupni ${place}`, lines: ["Tražili ste da Vam javimo. Sada možete da izaberete broj za svog agenta."], button: "Izaberi broj" };
+    default:
+      return { subject: `Phone numbers are now available ${place}`, lines: ["You asked us to let you know. You can now choose a number for your agent."], button: "Choose a number" };
+  }
+}
+
+/** The subject of a number waitlist email, in the owner's language. */
+export function numberWaitlistEmailSubject(variables: Record<string, string>): string {
+  return numberWaitlistCopy(variables).subject;
+}
+
+function numberWaitlistBody(variables: Record<string, string>): string {
+  const copy = numberWaitlistCopy(variables);
+  const greet = TRIAL_GREETINGS[emailCopyLocale(variables.locale)] ?? TRIAL_GREETINGS.en!;
+  // French puts a space before the colon that follows the button's words.
+  const colon = variables.locale === "fr" ? " : " : ": ";
+  return [greet(variables.firstName ?? ""), "", ...copy.lines.flatMap((line) => [line, ""]), `${copy.button}${colon}${variables.url ?? ""}`].join("\n");
 }
 
 /**

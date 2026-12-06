@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 
-import { assertNumberRegistrationCountry, isNumberRegistrationCountry } from "@lobbystack/domain";
+import { assertNumberRegistrationCountry } from "@lobbystack/domain";
 import { asApiResponse, jsonError } from "@/lib/api-helpers";
 import { requestBrowserTimezone } from "@/lib/browser-timezone";
 import { registrarFor, registrationRequirements } from "@/lib/number-registrations";
-import { requireOperator } from "@/lib/operator-request";
+import { reportRefusal, requireOperator, type OperatorRequest } from "@/lib/operator-request";
 import { getTelephony } from "@/lib/telephony";
 import { requestTrialDeviceHash } from "@/lib/trial-device";
 import { trustedClientCountry } from "@/lib/trusted-client-ip";
@@ -14,11 +14,12 @@ export const dynamic = "force-dynamic";
 
 /** What the carrier asks a business for before it sells a number in the country, with the number's monthly price. */
 export async function GET(request: Request) {
+  let operator: OperatorRequest | undefined;
   try {
-    const { userId, businessId, domain } = await requireOperator(request);
+    operator = await requireOperator(request);
+    const { userId, businessId, domain } = operator;
     const countryCode = (new URL(request.url).searchParams.get("countryCode") ?? "").trim().toUpperCase();
     if (!/^[A-Z]{2}$/.test(countryCode)) throw jsonError("Pick a country.", 400, "country_invalid");
-    if (!isNumberRegistrationCountry(countryCode)) throw jsonError("Phone numbers aren't available for this workspace in this country.", 409, "number_registration_unavailable");
     await assertNumberRegistrationCountry(domain, { userId, businessId, countryCode, ipCountry: trustedClientCountry(request), browserTimezone: requestBrowserTimezone(request), deviceHash: requestTrialDeviceHash(request) });
     const { carrier, kind } = registrarFor(countryCode);
     const [requirements, price] = await Promise.all([
@@ -27,6 +28,7 @@ export async function GET(request: Request) {
     ]);
     return NextResponse.json({ requirements, monthlyPriceCents: price?.monthlyCents ?? null });
   } catch (error) {
+    await reportRefusal(request, operator, error).catch(() => undefined);
     return asApiResponse(error);
   }
 }

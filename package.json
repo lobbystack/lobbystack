@@ -108,7 +108,8 @@
     "replacement:contacts": "tsx --tsconfig scripts/tsconfig.json scripts/replacement-contact-pagination-check.ts",
     "voice:eval": "tsx --tsconfig scripts/tsconfig.json scripts/voice/live-call-eval.ts",
     "voice:previews": "tsx --tsconfig scripts/tsconfig.json scripts/voice/record-voice-previews.ts",
-    "voice:call": "tsx --tsconfig scripts/tsconfig.json scripts/voice/test-call.ts"
+    "voice:call": "tsx --tsconfig scripts/tsconfig.json scripts/voice/test-call.ts",
+    "knowledge:benchmark": "tsx --tsconfig scripts/tsconfig.json scripts/knowledge-search-benchmark.ts"
   },
   "devDependencies": {
     "@types/luxon": "^3.7.6",

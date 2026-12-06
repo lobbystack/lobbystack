@@ -86,6 +86,7 @@ export const VOICE_EVENT_NAMES = [
   "voice.forwarding_detected",
   "voice.call_forwarded",
   "voice.concurrent_limit_reached",
+  "voice.sip_routing_resolved",
 ] as const;
 
 export const SMS_EVENT_NAMES = [
@@ -96,6 +97,7 @@ export const SMS_EVENT_NAMES = [
   "conversation.first_real_recorded",
   "onboarding.check_in_answered",
   "onboarding.request_refused",
+  "onboarding.number_waitlist_emailed",
   "conversation.automation_paused",
   "conversation.team_requested",
   "conversation.team_joined",
@@ -481,6 +483,8 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   "voice.call_forwarded": ["businessId", "deploymentMode", "provider", "destination", "trial"],
   // The plan's limit on calls at once turned a call away. limit: the plan's number of calls at once. Never the caller.
   "voice.concurrent_limit_reached": ["businessId", "deploymentMode", "channel", "provider", "plan", "limit"],
+  // Which SIP header picked a GPT-Live call's business, with the header names and number counts it saw. Never a header value, number or connection ID.
+  "voice.sip_routing_resolved": ["businessId", "deploymentMode", "carrier", "routedBy"],
   "voice.delegation_completed": [
     "businessId",
     "deploymentMode",
@@ -537,9 +541,11 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   // channel: voice, web_voice, web_chat, instagram or sms. Once per business.
   "conversation.first_real_recorded": ["businessId", "deploymentMode", "channel", "conversationId"],
   "onboarding.check_in_answered": ["businessId", "deploymentMode", "answer"],
-  // The dashboard refused a number or phone request with a neutral code: number_trial_unavailable, number_country_unavailable or phone_not_accepted.
+  // The dashboard refused a number or phone request with a neutral code: number_trial_unavailable, number_country_unavailable, phone_not_accepted, or number_registration_unavailable for a carrier registration.
   // reason: the check that refused it, such as trial_device_limited or phone_voip_refused, which the response never shows. path: the route.
   "onboarding.request_refused": ["businessId", "path", "code", "reason"],
+  // The worker emailed an owner on the number waitlist that numbers opened in their country. Never the address.
+  "onboarding.number_waitlist_emailed": ["businessId", "deploymentMode", "countryCode"],
   "conversation.automation_paused": [
     "businessId",
     "deploymentMode",

@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { businesses, createDatabaseClient, knowledgeChunks, knowledgeDocuments, productEvents, withBusinessTransaction } from "@lobbystack/db";
+import { businesses, createDatabaseClient, knowledgeChunks, knowledgeDocuments, knowledgeSnippets, outboxMessages, productEvents, withBusinessTransaction } from "@lobbystack/db";
 
 import { knowledgeQueryTerms } from "../knowledgeRanking";
-import { chunkText, indexDocumentText, keywordSearchStatement, searchKnowledgeEvidence, semanticSearchStatement } from "./knowledge";
+import { chunkText, createKnowledgeSnippetInTransaction, indexDocumentText, keywordSearchStatement, searchAgentKnowledge, searchKnowledgeEvidence, semanticSearchStatement, updateKnowledgeSnippetInTransaction } from "./knowledge";
 
 // Explicit opt-in only; never fall back to DATABASE_URL or load an env file.
 const testUrl = process.env.LOBBYSTACK_RELIABILITY_TEST_DATABASE_URL;
@@ -122,6 +122,13 @@ describe.skipIf(!migrator)("knowledge search across languages", () => {
     expect(result).toMatchObject({ mode: "hybrid", outcome: "found" });
     expect(result.matches.map((match) => titles.get(match.documentId))).toEqual(["Pricing", "Hours", "Parking"]);
     expect(result.matches[0]!.content).toContain("50 cents");
+  });
+
+  it("answers a French question on keywords alone through its English restatement", async () => {
+    // As when the query's embedding times out: the French words match nothing in English content.
+    const result = await searchKnowledgeEvidence({ db: worker!.db }, { businessId, query: "Combien coûte un appel ?", restatements: ["How much does a call cost?"], agentId: null });
+    expect(result).toMatchObject({ mode: "keyword", outcome: "found" });
+    expect(titles.get(result.matches[0]!.documentId)).toBe("Pricing");
   });
 
   it("records knowledge.search_executed from a call's search, as the worker under RLS", async () => {
@@ -334,5 +341,94 @@ describe.skipIf(!migrator)("knowledge search on a site that repeats a price FAQ"
     expect(result).toMatchObject({ mode: "keyword", outcome: "found" });
     expect(result.matches.map((match) => urls.get(match.documentId))).toEqual(["https://example.com/pricing", "https://example.com/pricing"]);
     expect(result.matches[0]!.content).toContain("# Pricing");
+  });
+});
+
+describe.skipIf(!migrator)("keyword search weighs rare terms", () => {
+  it("ranks the one passage with a rare term above pages that repeat the business's name", async () => {
+    const businessId = await createBusiness();
+    const pages = [
+      ...Array.from({ length: 12 }, (_, index) => [`Acme feature ${index}`, `Acme receptionist voice. Acme answers every call with a natural voice. Acme receptionist voice ${index}.`] as const),
+      ["Phone setup", "Phone calls reach the model through an Elastic SIP trunk on your carrier."] as const,
+    ];
+    for (const [index, [title, text]] of pages.entries()) {
+      const [document] = await migrator!.db.insert(knowledgeDocuments).values({ businessId, sourceType: "website", title, sourceUrl: `https://acme.example/${index}`, status: "processing" }).returning({ id: knowledgeDocuments.id });
+      await indexDocumentText({ db: worker!.db }, { businessId, documentId: document!.id, text, embeddings: [axis(index)] });
+    }
+    const rows = await withBusinessTransaction(worker!.db, { businessId, actorType: "worker" }, async (tx) => (await tx.execute<{ title: string }>(keywordSearchStatement({ businessId, agentId: null }, knowledgeQueryTerms("Does the Acme receptionist voice go through a SIP trunk?"))!)).rows);
+    expect(rows[0]!.title).toBe("Phone setup");
+    expect(rows).toHaveLength(13);
+  });
+});
+
+describe.skipIf(!migrator)("entries by meaning", () => {
+  it("finds an English FAQ for a French question, and never another business's entry", async () => {
+    const businessId = await createBusiness();
+    const otherBusinessId = await createBusiness();
+    const [document] = await migrator!.db.insert(knowledgeDocuments).values({ businessId, sourceType: "website", title: "Pricing", sourceUrl: "https://example.com/pricing", status: "processing" }).returning({ id: knowledgeDocuments.id });
+    await indexDocumentText({ db: worker!.db }, { businessId, documentId: document!.id, text: "Plans start at 30 dollars a month.", embeddings: [axis(0)], embeddingFingerprint: "entry-test" });
+    const [roles] = await migrator!.db.insert(knowledgeSnippets).values({ businessId, title: "Partner team roles", content: "A partner console has three roles: owner, admin and member.", embedding: axis(7), embeddingFingerprint: "entry-test" }).returning();
+    const [trial] = await migrator!.db.insert(knowledgeSnippets).values({ businessId, title: "Is there a free trial?", content: "Yes, 14 days.", embedding: axis(8), embeddingFingerprint: "entry-test" }).returning();
+    const [foreign] = await migrator!.db.insert(knowledgeSnippets).values({ businessId: otherBusinessId, title: "Partner team roles", content: "Another business's roles.", embedding: axis(7), embeddingFingerprint: "entry-test" }).returning();
+    const entries = [roles!, trial!, foreign!].map((row) => ({ id: row.id, title: row.title, content: row.content, priority: row.priority }));
+
+    // The provider places the question on the roles entry's axis, as a multilingual model places a translation beside its source.
+    const embeddings = { fingerprint: "entry-test", embed: async (values: string[]) => values.map(() => axis(7)) };
+    const result = await searchAgentKnowledge({ db: worker!.db, embeddings }, { businessId, query: "Quels rôles peut avoir l'équipe d'un partenaire ?", entries });
+    expect(result.matches[0]).toMatchObject({ kind: "entry", sourceId: roles!.id });
+    expect(result.matches.map((match) => match.sourceId)).not.toContain(trial!.id);
+    expect(result.matches.map((match) => match.sourceId)).not.toContain(foreign!.id);
+  });
+
+  it("asks the worker to embed an entry when it's written or its words change", async () => {
+    const businessId = await createBusiness();
+    const embedJobs = async () => (await migrator!.db.select({ id: outboxMessages.id }).from(outboxMessages).where(and(eq(outboxMessages.businessId, businessId), eq(outboxMessages.topic, "knowledge.reembedBusiness")))).length;
+    const snippet = await withBusinessTransaction(worker!.db, { businessId, actorType: "worker" }, (tx) => createKnowledgeSnippetInTransaction(tx, { businessId, title: "Parking", content: "Behind the building." }));
+    expect(await embedJobs()).toBe(1);
+    await withBusinessTransaction(worker!.db, { businessId, actorType: "worker" }, (tx) => updateKnowledgeSnippetInTransaction(tx, { businessId, snippetId: snippet.id, priority: 3 }));
+    expect(await embedJobs()).toBe(1);
+    await withBusinessTransaction(worker!.db, { businessId, actorType: "worker" }, (tx) => updateKnowledgeSnippetInTransaction(tx, { businessId, snippetId: snippet.id, content: "Across the street." }));
+    expect(await embedJobs()).toBe(2);
+  });
+});
+
+
+describe.skipIf(!migrator)("a reranked lookup, as in written conversations", () => {
+  const rerankFixture = async () => {
+    const businessId = await createBusiness();
+    const pages = [["Plans", "Starter costs 30 dollars a month."], ["Billing", "Open Settings, then Plan and billing, to manage billing."]] as const;
+    for (const [index, [title, text]] of pages.entries()) {
+      const [document] = await migrator!.db.insert(knowledgeDocuments).values({ businessId, sourceType: "website", title, sourceUrl: `https://rerank.example/${index}`, status: "processing" }).returning({ id: knowledgeDocuments.id });
+      await indexDocumentText({ db: worker!.db }, { businessId, documentId: document!.id, text, embeddings: [axis(index)] });
+    }
+    const [roles] = await migrator!.db.insert(knowledgeSnippets).values({ businessId, title: "Partner team roles", content: "Owners manage billing, admins manage businesses." }).returning();
+    return { businessId, entries: [{ id: roles!.id, title: roles!.title, content: roles!.content, priority: 0 }] };
+  };
+  const query = "How do I manage billing?";
+
+  it("returns what the reranker picked, in its order, passages and entries together", async () => {
+    const { businessId, entries } = await rerankFixture();
+    const reranker = { name: "fake", rerank: async ({ candidates }: { candidates: ReadonlyArray<{ title: string }> }) => [candidates.findIndex((candidate) => candidate.title === "Billing"), candidates.findIndex((candidate) => candidate.title === "Partner team roles")] };
+    const result = await searchAgentKnowledge({ db: worker!.db, reranker }, { businessId, query, entries, rerank: true });
+    expect(result.outcome).toBe("found");
+    expect(result.matches.map((match) => match.title)).toEqual(["Billing", "Partner team roles"]);
+  });
+
+  it("keeps the search's own order when the reranker fails or is too slow, and doesn't rerank without being asked", async () => {
+    const { businessId, entries } = await rerankFixture();
+    const unranked = await searchAgentKnowledge({ db: worker!.db }, { businessId, query, entries });
+    const failing = { name: "failing", rerank: async () => { throw new Error("rerank_http_500"); } };
+    const slow = { name: "slow", rerank: ({ signal }: { signal?: AbortSignal }) => new Promise<number[]>((_, reject) => signal?.addEventListener("abort", () => reject(new Error("aborted")))) };
+    const picky = { name: "picky", rerank: async () => [] };
+    expect(await searchAgentKnowledge({ db: worker!.db, reranker: failing }, { businessId, query, entries, rerank: true })).toEqual(unranked);
+    expect(await searchAgentKnowledge({ db: worker!.db, reranker: slow }, { businessId, query, entries, rerank: true })).toEqual(unranked);
+    expect(await searchAgentKnowledge({ db: worker!.db, reranker: picky }, { businessId, query, entries })).toEqual(unranked);
+  }, 15_000);
+
+  it("keeps the search's own order when the reranker finds nothing that helps", async () => {
+    const { businessId, entries } = await rerankFixture();
+    const unranked = await searchAgentKnowledge({ db: worker!.db }, { businessId, query, entries });
+    const picky = { name: "picky", rerank: async () => [] };
+    expect(await searchAgentKnowledge({ db: worker!.db, reranker: picky }, { businessId, query, entries, rerank: true })).toEqual(unranked);
   });
 });

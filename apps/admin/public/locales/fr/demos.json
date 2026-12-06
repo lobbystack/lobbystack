@@ -65,6 +65,7 @@
     "websiteUrl": "URL du site Web",
     "greeting": "Message d’accueil",
     "greetingPlaceholder": "ex. Bonjour, merci de votre appel. Comment puis-je vous aider ?",
+    "greetingNotice": "Les appels sont enregistrés et pris par une IA. Selon la loi applicable, il vous revient d'en informer les appelants.",
     "suggestedPrompts": "Questions suggérées",
     "create": "Créer la démo",
     "ingestion": "Site web :",

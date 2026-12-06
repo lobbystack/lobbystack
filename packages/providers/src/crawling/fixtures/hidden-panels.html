@@ -1,0 +1,34 @@
+<!doctype html>
+<!-- Markup as jQuery UI tabs, Slick and MUI render it, with the second tab, the
+     inactive slides and the page behind an open modal marked aria-hidden. -->
+<html lang="en">
+<body>
+<div id="root" aria-hidden="true">
+  <main>
+    <h1>Riverside Dental</h1>
+    <div id="tabs" class="ui-tabs ui-widget">
+      <ul role="tablist" class="ui-tabs-nav">
+        <li role="tab" aria-controls="tabs-1" aria-selected="true"><a href="#tabs-1">Hours</a></li>
+        <li role="tab" aria-controls="tabs-2" aria-selected="false"><a href="#tabs-2">Insurance</a></li>
+      </ul>
+      <div id="tabs-1" role="tabpanel" class="ui-tabs-panel" aria-hidden="false">
+        <p>We are open Monday to Friday, 8 a.m. to 6 p.m.</p>
+      </div>
+      <div id="tabs-2" role="tabpanel" class="ui-tabs-panel" aria-hidden="true" style="display: none;">
+        <p>We bill Sun Life, Manulife and Canada Life directly.</p>
+      </div>
+    </div>
+    <div class="testimonials slick-initialized slick-slider">
+      <div class="slick-list"><div class="slick-track">
+        <div class="slick-slide slick-current slick-active" data-slick-index="0" aria-hidden="false"><p>Emergency visits are seen the same day.</p></div>
+        <div class="slick-slide" data-slick-index="1" aria-hidden="true" tabindex="-1"><p>Free parking is behind the clinic on Elm Street.</p></div>
+        <div class="slick-slide" data-slick-index="2" aria-hidden="true" tabindex="-1"><p>Children's checkups cost 85 dollars.</p></div>
+      </div></div>
+    </div>
+  </main>
+</div>
+<div role="presentation" class="MuiModal-root MuiDialog-root">
+  <div class="MuiDialog-container"><div role="dialog" class="MuiDialog-paper"><p>Join our newsletter</p></div></div>
+</div>
+</body>
+</html>

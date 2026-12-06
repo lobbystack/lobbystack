@@ -10,7 +10,7 @@ import { LiveUpgradePlanProvider } from "@/components/live-upgrade-plan-provider
 import { useTelemetry } from "@/components/product-analytics";
 import { TestPanel } from "@/components/test-window";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { MeetFormSkeleton, TestPanelSkeleton } from "@/components/loading-skeletons";
@@ -129,7 +129,8 @@ function MeetAgent() {
             </Field>
             <Field>
               <FieldLabel htmlFor="meet-greeting">{t("meet.greeting")}</FieldLabel>
-              <Textarea className="min-h-28" id="meet-greeting" onBlur={saveTyped} onChange={(event) => setGreetingDraft(event.target.value)} placeholder={tAgent("fields.greeting.placeholder")} value={greeting} />
+              <Textarea aria-describedby="meet-greeting-notice" className="min-h-28" id="meet-greeting" onBlur={saveTyped} onChange={(event) => setGreetingDraft(event.target.value)} placeholder={tAgent("fields.greeting.placeholder")} value={greeting} />
+              <FieldDescription id="meet-greeting-notice">{t("meet.greetingNotice")}</FieldDescription>
             </Field>
             <Field>
               <FieldLabel htmlFor="meet-language">{t("meet.language")}</FieldLabel>
@@ -139,7 +140,7 @@ function MeetAgent() {
               </Select>
             </Field>
           </FieldGroup>
-        ) : <MeetFormSkeleton labels={{ name: t("meet.name"), voice: tAgent("fields.voice.label"), greeting: t("meet.greeting"), language: t("meet.language") }} />}
+        ) : <MeetFormSkeleton labels={{ name: t("meet.name"), voice: tAgent("fields.voice.label"), greeting: t("meet.greeting"), greetingNotice: t("meet.greetingNotice"), language: t("meet.language") }} />}
         {error ? <FieldError>{error}</FieldError> : null}
         <Button className="mt-2 w-full" disabled={!business || !profile || !greeting.trim() || !name.trim()} loading={finish.isPending} loadingLabel={t("meet.finishing")} onClick={() => { setError(null); finish.mutate(); }} type="button">
           {t("meet.finish")}

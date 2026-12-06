@@ -9,10 +9,11 @@ import type { ConversationAgent } from "../agent";
 import { toolUse } from "../capabilities";
 import type { KeypadPasscodeCheck, KeypadPasscodeOutcome } from "../tools";
 import { callerLanguage } from "./callerLanguage";
-import { CALL_ENDING, directAnswerIsUnanswered, directToolAnswer, fitToAppend, type DirectAnswerStep } from "./directAnswer";
+import { CALL_ENDING, directToolAnswer, fitToAppend, type DirectAnswerStep } from "./directAnswer";
 import { greetingCommand } from "./greeting";
 import { LiveLatencyTracker, type LiveCallLatency } from "./latency";
 import { composeLiveAnswer, readLiveReply, withMessageOfferNote, type LiveReply } from "./messageOffer";
+import { RecentEventIds } from "./sidebandEvents";
 
 type Turn = { role: "caller" | "agent"; text: string; endMs: number };
 
@@ -201,6 +202,12 @@ export type LiveCallControllerOptions = {
    */
   firstEventTimeoutMs?: number;
   /**
+   * The event IDs this session's controllers have handled. The worker passes
+   * the session's own, so a controller it starts for a session again skips
+   * the events the sideband replays. Defaults to this controller's alone.
+   */
+  handledEventIds?: RecentEventIds;
+  /**
    * Opens the socket the controller listens and answers on, a sideband
    * attached to the session by default. scripts/voice/live-call-eval.ts passes
    * the WebSocket session it opened, since a sideband can't attach to one.
@@ -213,8 +220,12 @@ const TRANSCRIPT_WAIT_MS = 300;
 // GPT-Live ignored session.instructions.append for greetings: on calls from
 // October 3 to 8, 8 of 16 acknowledged commands went unspoken until the caller
 // spoke, or for good. It spoke session.commentary.append within 0.7 seconds on
-// 4 calls out of 4. After 4.5 seconds of silence the worker still sends the
-// command again, up to this many commands in all.
+// 4 calls out of 4. On gpt-live-1.1 (voice eval, 2026-12-05), commentary
+// greeted word for word on the first command in 44 runs of 44, median 0.7 s.
+// OpenAI's verbatim form, instructions.append with "<say>", greeted in 10 of
+// 10 but read the tags aloud in 2 and started at 1.3 s.
+// After 4.5 seconds of silence the worker still sends the command again, up
+// to this many commands in all.
 const GREETING_RETRY_MS = 4_500;
 const GREETING_COMMANDS = 3;
 // With no speech this long after a greeting command that won't be retried,
@@ -406,8 +417,26 @@ function unstructuredReply(error: unknown): LiveReply {
   return readLiveReply(undefined, error.text);
 }
 
+/**
+ * The question a structured answer says the business's information doesn't
+ * answer, to save for the team. Not when the request's latest search found
+ * nothing, which saved its query already, or failed, which says nothing about
+ * what the business's information covers.
+ */
+function unansweredQuestion(reply: LiveReply, steps: StepLike[]): string | undefined {
+  if (typeof reply !== "object" || !reply.unansweredQuestion?.trim()) return undefined;
+  const search = steps.flatMap((step) => step.toolResults).filter((result) => result.toolName === "searchKnowledge").at(-1);
+  const outcome = (search?.output as { outcome?: unknown } | null | undefined)?.outcome;
+  return outcome === "empty" || outcome === "unavailable" ? undefined : reply.unansweredQuestion.trim();
+}
+
 function endsCall(steps: StepLike[]): boolean {
   return steps.some((step) => step.toolResults.some((result) => result.toolName === "endCall" && succeeded(result.output)));
+}
+
+// A transfer that started goes ahead whatever the caller said since.
+function startedTransfer(steps: StepLike[]): boolean {
+  return steps.some((step) => step.toolResults.some((result) => result.toolName === "transferCall" && (result.output as { transferring?: unknown } | null)?.transferring === true));
 }
 
 // Why a call nobody ended on purpose ended, from the session's close reason.
@@ -461,6 +490,11 @@ export class LiveCallController {
   // longer retried.
   private sessionEventSeen = false;
   private sessionAlive = false;
+  private readonly handledEventIds: RecentEventIds;
+  // Events whose event_id this controller took as new. The SDK hands one
+  // event object to its "event" listener and then to its type's listener.
+  private readonly freshEvents = new WeakSet<object>();
+  private replayedEvents = 0;
   private greetingAttempts = 0;
   private greetingStarted = false;
   // A browser call's greeting waits for the caller's audio. See BROWSER_AUDIO_WAIT_MS.
@@ -536,6 +570,7 @@ export class LiveCallController {
   private readonly whenFinished = new Promise<void>((resolve) => { this.resolveFinished = resolve; });
 
   constructor(private readonly options: LiveCallControllerOptions) {
+    this.handledEventIds = options.handledEventIds ?? new RecentEventIds();
     this.ready = Promise.resolve(options.setup);
     // A failed setup ends the call; the worker reports it.
     this.ready.then((setup) => {
@@ -550,7 +585,12 @@ export class LiveCallController {
     this.socket = socket;
     // Events OpenAI sends to sidebands that the SDK's sideband types leave out.
     const untyped = socket as unknown as { on<T>(type: string, listener: (event: T) => void): void };
+    // Every listener that acts on an event skips one replayed after an attach.
+    const onFresh = <T>(type: string, listener: (event: T) => void) => untyped.on<T>(type, (event) => { if (this.fresh(event)) listener(event); });
+    const on = onFresh as unknown as SidebandWS["on"];
     socket.on("event", (event) => {
+      // Sorted here first; a replayed event still shows the session is alive.
+      this.fresh(event);
       this.sessionEventSeen = true;
       // An ended session can still answer with an error, so only other events show it's alive.
       if (event.type !== "error" && !this.sessionAlive) {
@@ -560,7 +600,7 @@ export class LiveCallController {
       }
       this.observeAttach(event as { start_ms?: unknown; offset_ms?: unknown });
     });
-    socket.on("session.input_transcript.delta", (event) => {
+    on("session.input_transcript.delta", (event) => {
       this.observeTimeline(event.end_ms);
       this.measure(() => this.latency.callerTranscript(event.start_ms, event.end_ms));
       this.appendTranscript("caller", event.delta, event.end_ms, event.start_ms);
@@ -569,7 +609,7 @@ export class LiveCallController {
     // OpenAI's guide: transcript events arrive for intervals that contain
     // text, so words in session.output_transcript.delta are the evidence that
     // the agent is speaking.
-    socket.on("session.output_transcript.delta", (event) => {
+    on("session.output_transcript.delta", (event) => {
       if (event.delta.trim()) this.heardSpeech(event.end_ms);
       this.measure(() => this.latency.agentTranscript(event.start_ms, event.end_ms));
       this.appendTranscript("agent", event.delta, event.end_ms);
@@ -578,7 +618,7 @@ export class LiveCallController {
     // OpenAI reflects output audio to the sideband with timeline offsets, but
     // the SDK's sideband event types leave it out. GPT-Live is full duplex, so
     // the events run through silence too: only a loud chunk counts as speech.
-    untyped.on<{ delta?: unknown; start_ms?: number; end_ms?: number }>("session.output_audio.delta", (event) => {
+    onFresh<{ delta?: unknown; start_ms?: number; end_ms?: number }>("session.output_audio.delta", (event) => {
       this.outputAudio.deltas += 1;
       if (typeof event.start_ms === "number") {
         this.outputAudio.firstStartMs ??= event.start_ms;
@@ -593,7 +633,7 @@ export class LiveCallController {
     // measures it, to show whether audio reaches GPT-Live while the caller is
     // silent, and a hangup waits for loud audio, since it precedes the
     // caller's transcript.
-    untyped.on<{ audio?: unknown }>("session.input_audio.append", (event) => {
+    onFresh<{ audio?: unknown }>("session.input_audio.append", (event) => {
       if (typeof event.audio !== "string") return;
       const chunk = measurePcm(event.audio);
       this.inputAudio.chunks += 1;
@@ -607,7 +647,7 @@ export class LiveCallController {
     // A keypad press reaches only the sideband, with no timeline position. It
     // counts as caller input, so the next request's agent sees it, unless it's
     // part of a PIN: then only its check sees it.
-    untyped.on<{ event?: unknown }>("transport.dtmf.received", (event) => {
+    onFresh<{ event?: unknown }>("transport.dtmf.received", (event) => {
       if (typeof event.event !== "string" || !event.event) return;
       this.silenceArmed = true;
       if (this.passcode) {
@@ -619,18 +659,19 @@ export class LiveCallController {
     });
     // OpenAI documents these for outbound SIP legs. A REFER makes the carrier
     // dial one, so after a REFER they report whether the destination answered.
-    untyped.on("transport.answered", () => this.transferAnswered());
-    untyped.on<{ error?: { code?: string; message?: string } }>("transport.failed", (event) => this.transferFailed(event.error?.message || event.error?.code || "transport.failed"));
-    socket.on("session.delegation.created", (event) => void this.handleDelegation(event));
-    socket.on("session.usage.updated", (event) => { this.latestUsageSeconds = event.usage.seconds; });
-    socket.on("session.closed", (event) => {
+    onFresh("transport.answered", () => this.transferAnswered());
+    onFresh<{ error?: { code?: string; message?: string } }>("transport.failed", (event) => this.transferFailed(event.error?.message || event.error?.code || "transport.failed"));
+    on("session.delegation.created", (event) => void this.handleDelegation(event));
+    on("session.usage.updated", (event) => { this.latestUsageSeconds = event.usage.seconds; });
+    on("session.closed", (event) => {
       this.sessionModel = event.session?.model ?? this.sessionModel;
       this.finish(event.reason ?? undefined, event.usage?.seconds, true);
     });
-    socket.on("session.instructions.appended", (event) => this.acknowledge(event.client_event_id));
-    socket.on("session.commentary.appended", (event) => this.acknowledge(event.client_event_id));
-    socket.on("session.thinking.appended", (event) => this.acknowledge(event.client_event_id));
-    socket.on("error", (error) => this.handleError(error));
+    on("session.instructions.appended", (event) => this.acknowledge(event.client_event_id));
+    on("session.commentary.appended", (event) => this.acknowledge(event.client_event_id));
+    on("session.thinking.appended", (event) => this.acknowledge(event.client_event_id));
+    // The SDK raises an error event as an Error that carries the event.
+    socket.on("error", (error) => { if (this.fresh((error as { error?: unknown }).error)) this.handleError(error); });
     // The connection ended before session.closed: final usage is unconfirmed.
     socket.on("close", () => this.finish("sideband_closed"));
     // The worker sends the greeting command as soon as the session starts,
@@ -639,7 +680,7 @@ export class LiveCallController {
     // 8, and left the first seconds silent. The sideband replays the last 3
     // seconds of events, so an attach within 3 seconds still sees
     // session.started; a later phone attach greets on its own timer.
-    socket.on("session.started", (event) => {
+    on("session.started", (event) => {
       this.sessionModel = event.session?.model ?? this.sessionModel;
       if (this.started) return;
       this.started = true;
@@ -706,6 +747,25 @@ export class LiveCallController {
     if (!(grantedMs > 0) || this.ending || this.finished) return;
     this.grantedMs += grantedMs;
     this.scheduleDurationLimit();
+  }
+
+  /**
+   * Whether to act on a sideband event: false for one whose event_id a
+   * controller for this session already handled, which an attach replays
+   * from the last 3 seconds. An event without an event_id, such as
+   * reflected audio, is always new.
+   */
+  private fresh(event: unknown): boolean {
+    if (event === null || typeof event !== "object") return true;
+    const id = (event as { event_id?: unknown }).event_id;
+    if (typeof id !== "string" || !id || this.freshEvents.has(event)) return true;
+    if (this.handledEventIds.has(id)) {
+      if (this.replayedEvents++ === 0) console.info(`[live] ${this.options.sessionId} skipped sideband events already handled`);
+      return false;
+    }
+    this.handledEventIds.add(id);
+    this.freshEvents.add(event);
+    return true;
   }
 
   // The sideband replays only the last 3 seconds. Without session.started, a
@@ -1510,9 +1570,10 @@ export class LiveCallController {
         directAnswer = direct !== undefined;
         if (tookMessage(result.steps as unknown as StepLike[])) savedMessage = messageOffered = true;
         let text: string;
-        ({ text, messageOffered } = this.replyText(direct ?? readLiveReply(structuredOutput(result), result.text), ended, messageOffered));
-        // GPT-Live offers a message after an answer that says the business doesn't know.
-        if (direct !== undefined && directAnswerIsUnanswered(lastStep)) messageOffered = true;
+        const reply = direct ?? readLiveReply(structuredOutput(result), result.text);
+        const question = unansweredQuestion(reply, result.steps as unknown as StepLike[]);
+        if (question) agent.saveUnansweredQuestion?.(question);
+        ({ text, messageOffered } = this.replyText(reply, ended, messageOffered));
         if (text) answer = fitToAppend(text);
         else failed = true;
       } catch (error) {
@@ -1524,7 +1585,10 @@ export class LiveCallController {
         if (tookMessage(steps)) savedMessage = messageOffered = true;
         // A model that wrote plain sentences, or JSON the SDK couldn't read,
         // instead of the structured answer still answered.
-        const unread = ended ? { text: "", messageOffered } : this.replyText(unstructuredReply(error), false, messageOffered);
+        const unreadReply = ended ? undefined : unstructuredReply(error);
+        const question = unansweredQuestion(unreadReply, steps);
+        if (question) (await this.ready).agent.saveUnansweredQuestion?.(question);
+        const unread = ended ? { text: "", messageOffered } : this.replyText(unreadReply, false, messageOffered);
         if (unread.text) {
           failed = false;
           answer = fitToAppend(unread.text);
@@ -1546,8 +1610,9 @@ export class LiveCallController {
 
       // OpenAI's guide: when the caller changes a request, ignore results from
       // the outdated one. GPT-Live keeps it as background facts, and the newer
-      // request's backend sees it.
-      const superseded = revision < this.latestRevision;
+      // request's backend sees it. A transfer under way is the exception: the
+      // caller is about to be connected, so GPT-Live says so, safety step first.
+      const superseded = revision < this.latestRevision && !startedTransfer(steps);
       if (savedMessage) this.messageOffered = true;
       if (superseded) {
         if (!failed && !ended) this.unheardResults.push(answer);

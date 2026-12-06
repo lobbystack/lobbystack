@@ -12,6 +12,7 @@ export default defineConfig({
       "@lobbystack/domain": `${root}/packages/domain/src/index.ts`,
       "@lobbystack/jobs": `${root}/packages/jobs/src/index.ts`,
       "@lobbystack/providers/ai/embeddingProvider": `${root}/packages/providers/src/ai/embeddingProvider.ts`,
+      "@lobbystack/providers/ai/knowledgeReranker": `${root}/packages/providers/src/ai/knowledgeReranker.ts`,
       "@lobbystack/providers/crawling/firecrawl": `${root}/packages/providers/src/crawling/firecrawl.ts`,
       "@lobbystack/providers/crawling/pageChanges": `${root}/packages/providers/src/crawling/pageChanges.ts`,
       "@lobbystack/providers/crawling/pageMarkdown": `${root}/packages/providers/src/crawling/pageMarkdown.ts`,

@@ -11369,7 +11369,7 @@
       "post": {
         "operationId": "searchKnowledge",
         "summary": "Search the knowledge",
-        "description": "Looks a question up the way the agent does on a call, and returns what it would read: passages of websites and files, best match first, then the text entries and FAQs that match, with each source's title and address. At most 6 results, all in one page.",
+        "description": "Looks a question up the way the agent does on a call, and returns what it would read: passages of websites and files and the text entries and FAQs that match, best match first, with each source's title and address. At most 6 results, all in one page.",
         "tags": [
           "Knowledge"
         ],

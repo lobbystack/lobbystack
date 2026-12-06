@@ -23,6 +23,7 @@ describe("prospect demo operator mutations", () => {
     vi.stubGlobal("fetch", fetchMock);
     render(<LiveDemosSurface />);
     await screen.findByText("operator.empty");
+    expect(document.getElementById(screen.getByLabelText("operator.greeting").getAttribute("aria-describedby") ?? "")?.textContent).toBe("operator.greetingNotice");
     await fillForm();
     await userEvent.click(screen.getByRole("button", { name: "operator.create" }));
     await screen.findByRole("button", { name: "operator.openLink" });

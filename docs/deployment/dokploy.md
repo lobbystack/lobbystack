@@ -43,6 +43,18 @@ Keep these settings when you change a service:
 - **Durations:** Dokploy passes the stop grace period and health check timings to Docker unchanged, so enter them in nanoseconds. 31 minutes is `1860000000000`.
 - **Admin variables:** set `HOSTNAME=0.0.0.0`, because Docker sets `HOSTNAME` to the container ID and the Next.js server binds to whatever it holds. Set `TRUSTED_CLIENT_IP_HEADER=cf-connecting-ip`, which is safe only while the firewall admits Cloudflare alone; the free trial then reads the country Cloudflare puts in `cf-ipcountry`, with no other setting. Set `WORKER_INTERNAL_URL` to `http://<worker app name>:3002`.
 
+## Check a service's settings
+
+Dokploy's API hides environment variables, so check a service's settings in its logs. At start, the admin and the worker each print a `startup.config` JSON line and send it to PostHog Logs. The line holds setting names, carriers and country codes, never a setting's value:
+
+- `carriers`: the carriers with credentials
+- `routing` and `registrationCountries`: the parsed `TELEPHONY_*` settings and `NUMBER_REGISTRATION_COUNTRIES`
+- `unsetRouting`: `TELEPHONY_NUMBERS` or `NUMBER_REGISTRATION_COUNTRIES` when the service lacks it. Both services need the same values, so compare the two lines.
+- `missing`: each setting a routed country, staff answers first or another capability needs that the service lacks, with the services it belongs on, such as `TELNYX_TEXML_APPLICATION_ID (worker)`
+- `features`: the optional features that are on
+
+A `startup.config_warning` line follows when a setting is missing, a country goes to a carrier without credentials, or a routing setting doesn't parse.
+
 ## Images and releases
 
 GitHub Actions builds the images on GitHub's runners and pushes them to public packages on ghcr.io, tagged with the commit's first 8 characters:
