@@ -122,7 +122,7 @@ describe("dokploy release", () => {
       } as ServerImage;
     };
     const refs = (images: ServerImage[]) => images.map((entry) => `${entry.Repository.split("/").pop()}:${entry.Tag}`).sort();
-    const select = (images: ServerImage[], current: string[] = []) => selectImagesToPrune(images, { registry, current, now });
+    const select = (images: readonly unknown[], current: string[] = []) => selectImagesToPrune(images, { registry, current, now });
 
     it("reads Docker's dates and sizes", () => {
       expect(parseDockerDate("2026-12-06 10:35:43 +0000 UTC")).toBe(Date.parse("2026-12-06T10:35:43Z"));
@@ -182,6 +182,27 @@ describe("dokploy release", () => {
       expect(refs(remove)).toEqual(["worker:old"]);
       // Only our tagged release images count as kept.
       expect(refs(keep)).toEqual(["worker:nodate", "worker:w1", "worker:w2", "worker:w3"]);
+    });
+
+    // Items as an unexpected Dokploy answer could list them: old and ours, but not readable as an image.
+    const malformed = (): unknown[] => [
+      null,
+      "ghcr.io/lobbystack/lobbystack/admin:bad",
+      42,
+      { ...image("admin", "numeric-containers", 30), Containers: 0 },
+      { ...image("admin", "null-containers", 30), Containers: null },
+      { ...image("admin", "numeric-size", 30), Size: 1.5e9 },
+      { ...image("admin", "no-tag", 30), Tag: undefined },
+      { ...image("admin", "numeric-tag", 30), Tag: 12345678 },
+      { ...image("worker", "no-date", 30), CreatedAt: undefined },
+      { ...image("worker", "no-id", 30), ID: undefined },
+    ];
+
+    it("skips listed items it can't read and never removes them", () => {
+      const images = [...malformed(), ...[0, 1, 2].map((days) => image("admin", `a${days}`, days)), image("admin", "old", 30)];
+      const { remove, keep } = select(images);
+      expect(refs(remove)).toEqual(["admin:old"]);
+      expect(refs(keep)).toEqual(["admin:a0", "admin:a1", "admin:a2"]);
     });
 
     describe("against Dokploy", () => {
@@ -262,6 +283,25 @@ describe("dokploy release", () => {
         expect(summary).toEqual({ removed: 1, freedBytes: 1.5e9, kept: 5, failed: 1 });
         expect(console.warn).toHaveBeenCalledWith(expect.stringMatching(/^ {4}Couldn't remove 1 image: .*admin:old1 \(Dokploy dockerImage\.removeImage answered 500: .*being used/));
         expect(console.log).toHaveBeenCalledWith("    Removed 1 image, freed about 1.5 GB, kept 5.");
+      });
+
+      it("resolves and warns when Dokploy lists items it can't read, removing only readable images", async () => {
+        fakeDokploy((call) => (call.path.endsWith("getImages") ? json({ success: true, message: "", data: [...malformed(), ...listed] }) : json(null)));
+        // The release's exit path awaits this promise, so resolving is what keeps a shipped release at exit 0.
+        const summary = await pruneOldImages(config, { current: [], now });
+
+        expect(summary).toEqual({ removed: 2, freedBytes: 3e9, kept: 4, failed: 0 });
+        expect(calls.slice(1).map((call) => (call.body as { tag: string }).tag)).toEqual(["old1", "old2"]);
+        expect(console.warn).toHaveBeenCalledWith("    Left 10 listed images alone: Dokploy described them in an unexpected shape.");
+      });
+
+      it("resolves and warns when anything after the list call fails", async () => {
+        fakeDokploy((call) => (call.path.endsWith("getImages") ? json(listed) : json(null)));
+        vi.mocked(console.log).mockImplementation(() => {
+          throw new Error("stdout closed");
+        });
+        await expect(pruneOldImages(config, { current: [], now })).resolves.toBeUndefined();
+        expect(console.warn).toHaveBeenCalledWith("    The prune stopped early: stdout closed");
       });
     });
   });

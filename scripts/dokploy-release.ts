@@ -252,23 +252,36 @@ function imageEnvironment(tag: string): string {
   return Object.keys(ENVIRONMENTS).find((name) => name !== "production" && tag.endsWith(`-${name}`)) ?? "production";
 }
 
+const isOptionalString = (value: unknown) => value === undefined || typeof value === "string";
+
+/** Whether a listed item has the shape of a ServerImage. The prune leaves anything else alone. */
+export function isReadableImage(item: unknown): item is ServerImage {
+  if (typeof item !== "object" || item === null) return false;
+  const image = item as Record<string, unknown>;
+  return (
+    ["Repository", "Tag", "ID", "CreatedAt"].every((field) => typeof image[field] === "string") &&
+    isOptionalString(image.Containers) &&
+    isOptionalString(image.Size)
+  );
+}
+
 /**
  * Picks the release images a server no longer needs: images of the migrator,
  * worker and admin repositories that no container uses, that aren't the
  * release's own, that were built at least a week ago, and that aren't among the
  * newest three of their repository and environment. Images of other
- * repositories, untagged ones and ones with an unreadable date or container
- * count always stay.
+ * repositories, untagged ones, items that aren't readable images, and ones with
+ * an unreadable date or container count always stay.
  */
 export function selectImagesToPrune(
-  images: ServerImage[],
+  images: readonly unknown[],
   options: { registry: string; current: string[]; now: number; minAgeMs?: number; keepNewest?: number },
 ): { remove: ServerImage[]; keep: ServerImage[] } {
   const minAgeMs = options.minAgeMs ?? PRUNE_RULES.minAgeMs;
   const keepNewest = options.keepNewest ?? PRUNE_RULES.keepNewest;
   const repositories = new Set(SERVICES.map((service) => `${options.registry}/${service}`));
   const current = new Set(options.current);
-  const ours = images.filter((image) => repositories.has(image.Repository) && isImageTag(image.Tag));
+  const ours = images.filter(isReadableImage).filter((image) => repositories.has(image.Repository) && isImageTag(image.Tag));
 
   const newest = new Set<ServerImage>();
   const groups = new Map<string, { image: ServerImage; created: number }[]>();
@@ -587,33 +600,41 @@ export async function pruneOldImages(
   options: { serverId?: string | undefined; current: string[]; now: number },
 ): Promise<PruneSummary | undefined> {
   const server = options.serverId ? { serverId: options.serverId } : {};
-  let images: ServerImage[];
+  let images: unknown[];
   try {
     const answer = await dokploy<unknown>(config, "GET", "dockerImage.getImages", server);
     // Some Dokploy versions wrap the list in { success, message, data }.
     const list = Array.isArray(answer) ? answer : (answer as { data?: unknown } | null | undefined)?.data;
     if (!Array.isArray(list)) throw new Error("Dokploy didn't answer with a list of images");
-    images = list as ServerImage[];
+    images = list;
   } catch (error) {
     console.warn(`    Couldn't list the server's images, so none were removed: ${describeError(error)}`);
     return undefined;
   }
 
-  const { remove, keep } = selectImagesToPrune(images, { registry: config.registry, current: options.current, now: options.now });
-  const failures: string[] = [];
-  let freedBytes = 0;
-  for (const image of remove) {
-    try {
-      await dokploy(config, "POST", "dockerImage.removeImage", { repository: image.Repository, tag: image.Tag, id: image.ID, ...server });
-      freedBytes += parseImageSize(image.Size);
-    } catch (error) {
-      failures.push(`${image.Repository}:${image.Tag} (${describeError(error)})`);
+  // Nothing past this point may fail a release that has already shipped.
+  try {
+    const unreadable = images.filter((item) => !isReadableImage(item)).length;
+    if (unreadable > 0) console.warn(`    Left ${plural(unreadable, "listed image")} alone: Dokploy described ${unreadable === 1 ? "it" : "them"} in an unexpected shape.`);
+    const { remove, keep } = selectImagesToPrune(images, { registry: config.registry, current: options.current, now: options.now });
+    const failures: string[] = [];
+    let freedBytes = 0;
+    for (const image of remove) {
+      try {
+        await dokploy(config, "POST", "dockerImage.removeImage", { repository: image.Repository, tag: image.Tag, id: image.ID, ...server });
+        freedBytes += parseImageSize(image.Size);
+      } catch (error) {
+        failures.push(`${image.Repository}:${image.Tag} (${describeError(error)})`);
+      }
     }
+    const summary = { removed: remove.length - failures.length, freedBytes, kept: keep.length + failures.length, failed: failures.length };
+    if (failures.length > 0) console.warn(`    Couldn't remove ${plural(failures.length, "image")}: ${failures.join("; ")}`);
+    console.log(`    Removed ${plural(summary.removed, "image")}, freed about ${(freedBytes / 1e9).toFixed(1)} GB, kept ${summary.kept}.`);
+    return summary;
+  } catch (error) {
+    console.warn(`    The prune stopped early: ${describeError(error)}`);
+    return undefined;
   }
-  const summary = { removed: remove.length - failures.length, freedBytes, kept: keep.length + failures.length, failed: failures.length };
-  if (failures.length > 0) console.warn(`    Couldn't remove ${plural(failures.length, "image")}: ${failures.join("; ")}`);
-  console.log(`    Removed ${plural(summary.removed, "image")}, freed about ${(freedBytes / 1e9).toFixed(1)} GB, kept ${summary.kept}.`);
-  return summary;
 }
 
 async function main() {
