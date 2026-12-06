@@ -74,6 +74,8 @@ overrides:
   socket.io-parser: ^4.2.7
   smol-toml: ^1.9.0
   source-map-js: ^1.2.2
+  # GHSA-c6wh-w8c3-cv3g in glob 7, through Mintlify's sucrase 3.34; 3.35.1 uses tinyglobby instead.
+  sucrase: ^3.35.1
   svgo: ^4.1.0
   systeminformation: ^5.33.16
   # Most node-tar advisories are fixed only in 8.x. Its one user, Mintlify's preview client, is patched for the 8.x API.
