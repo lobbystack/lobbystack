@@ -14,6 +14,9 @@ beforeEach(() => {
   fakeOperator.tx = { insert: mocks.insert, select: mocks.select, update: mocks.update };
 });
 
+/** The row each lookup reads: the agent's for one named, then the business's telemetry setting. */
+const business = (row: Record<string, unknown>) => mocks.select.mockReturnValue({ from: () => ({ where: () => ({ limit: async () => [row] }) }) });
+
 const request = (body: Record<string, unknown> = {}) => new Request("https://admin.test/api/widget-keys", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
 describe("widget key issuance gate", () => {
@@ -31,6 +34,8 @@ describe("widget key issuance gate", () => {
         }],
     });
     mocks.insert.mockReturnValue({ values: mocks.values });
+    // The business has telemetry off unless a test turns it on, so the key is the only insert.
+    business({ telemetryEnabled: false });
   });
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -65,6 +70,20 @@ describe("widget key issuance gate", () => {
     expect(domain.requireActiveAgentInTransaction).not.toHaveBeenCalled();
     expect((await POST(request({ allowedOrigins: [], agentId: "evening" }))).status).toBe(400);
     expect(mocks.insert).toHaveBeenCalledTimes(1);
+  });
+
+  it("records integration.widget_created with the key, without the key, its label or its origins", async () => {
+    business({ telemetryEnabled: true, deploymentMode: "development" });
+    const response = await POST(request({ label: "Main website", allowedOrigins: ["https://business.test"] }));
+    expect(response.status).toBe(200);
+    expect(mocks.insert).toHaveBeenCalledTimes(2);
+    expect(mocks.values).toHaveBeenLastCalledWith(expect.objectContaining({
+      name: "integration.widget_created",
+      businessId: "business",
+      properties: expect.objectContaining({ source: "dashboard", primaryAgent: true, allowedOriginCount: 1 }),
+    }));
+    const event = JSON.stringify(mocks.values.mock.lastCall);
+    for (const secret of [(await response.json() as { key: { key: string } }).key.key, "Main website", "business.test"]) expect(event).not.toContain(secret);
   });
 
   it("refuses an origin without https:// instead of saving one no browser sends", async () => {

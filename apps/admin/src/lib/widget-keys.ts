@@ -27,10 +27,10 @@ export async function resolveWidgetKeyByHash(keyHash: string): Promise<ResolvedW
 
 /**
  * The bubble color and position an active key's config sets, for the loader to
- * use over its script tag's attributes, and the language its chat opens in: the
- * key's own, or else the business's. Fields the config leaves out stay out, so
- * the tag's own attributes still apply to them. Null for an unknown or inactive
- * key.
+ * use over its script tag's attributes, the language the key sets, and the
+ * business's language. The loader puts the host page's language between the
+ * two. Fields the config leaves out stay out, so the tag's own attributes still
+ * apply to them. Null for an unknown or inactive key.
  */
 export async function loadWidgetAppearance(key: string): Promise<WidgetAppearance | null> {
   const resolved = await resolveWidgetKeyByHash(hashWidgetKey(key));
@@ -41,8 +41,8 @@ export async function loadWidgetAppearance(key: string): Promise<WidgetAppearanc
   const parsed = widgetConfigSchema.safeParse(row?.config ?? {});
   if (!row || !parsed.success) return null;
   // The same choice the chat makes once its settings load.
-  const locale = parsed.data.localeOverride ?? normalizeInterfaceLocale(row.defaultLocale) ?? "en";
-  return { ...(parsed.data.color ? { color: parsed.data.color } : {}), ...(parsed.data.position ? { position: parsed.data.position } : {}), locale };
+  const defaultLocale = normalizeInterfaceLocale(row.defaultLocale) ?? "en";
+  return { ...(parsed.data.color ? { color: parsed.data.color } : {}), ...(parsed.data.position ? { position: parsed.data.position } : {}), ...(parsed.data.localeOverride ? { locale: parsed.data.localeOverride } : {}), defaultLocale };
 }
 
 export function normalizeOrigin(value: string): string {

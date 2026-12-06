@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, expect, it, vi } from "vitest";
-import { initWidget, loaderLabels, readableOn } from "./index";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { chatLocale, initWidget, loaderLabels, readableOn } from "./index";
 
 afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); document.body.innerHTML = ""; delete (window as unknown as Record<string, unknown>).__lobbyStackWidgetAppearance; });
 
@@ -247,6 +247,55 @@ it("leaves out a saved language the chat doesn't offer", () => {
   mountTag({ "data-widget-key": "fixture-key" });
   window.LobbyStack!.open();
   expect(document.querySelector("iframe")!.getAttribute("src")).toBe("https://admin.example.test/embed/fixture-key?color=%2318181b");
+});
+
+describe("the chat's language on a host page", () => {
+  afterEach(() => { document.documentElement.lang = ""; });
+
+  function chatLocaleOn(pageLang: string, appearance: Record<string, string>): string | null {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ token: "fixture-session" })));
+    document.documentElement.lang = pageLang;
+    (window as unknown as Record<string, unknown>).__lobbyStackWidgetAppearance = { "fixture-key": appearance };
+    mountTag({ "data-widget-key": "fixture-key" });
+    window.LobbyStack!.open();
+    return new URL(document.querySelector("iframe")!.getAttribute("src")!).searchParams.get("locale");
+  }
+
+  it("opens in the host page's language when the dashboard saved none", () => {
+    expect(chatLocaleOn("fr", { defaultLocale: "en" })).toBe("fr");
+  });
+
+  it("opens in the language saved in the dashboard over the host page's", () => {
+    expect(chatLocaleOn("fr", { locale: "es", defaultLocale: "en" })).toBe("es");
+  });
+
+  it("opens in the business's language when the host page's isn't one the chat offers", () => {
+    expect(chatLocaleOn("de-AT", { defaultLocale: "sr" })).toBe("sr");
+    document.body.innerHTML = "";
+    expect(chatLocaleOn("xx", { defaultLocale: "en" })).toBe("en");
+    document.body.innerHTML = "";
+    expect(chatLocaleOn("", { defaultLocale: "es" })).toBe("es");
+  });
+
+  it("reads a regional tag as its language", () => {
+    expect(chatLocaleOn("fr-CA", { defaultLocale: "en" })).toBe("fr");
+  });
+
+  it("follows the host page with the plain loader, which carries no saved language", () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ token: "fixture-session" })));
+    document.documentElement.lang = "fr";
+    mountTag({ "data-widget-key": "fixture-key" }, "https://admin.example.test/embed.js");
+    window.LobbyStack!.open();
+    expect(document.querySelector("iframe")!.getAttribute("src")).toBe("https://admin.example.test/embed/fixture-key?color=%2318181b&locale=fr");
+  });
+
+  it("reduces a language tag to a chat language", () => {
+    expect(chatLocale("sr_Latn_RS")).toBe("sr");
+    expect(chatLocale(" ES-mx ")).toBe("es");
+    expect(chatLocale("de")).toBeNull();
+    expect(chatLocale(null)).toBeNull();
+    expect(chatLocale(`${"-".repeat(100_000)}fr`)).toBeNull();
+  });
 });
 
 it("stacks the panel above the site's own fixed elements, with the bubble above the panel", () => {
