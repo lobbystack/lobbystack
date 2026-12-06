@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 
 import { NUMBER_REGISTRATION_KINDS, type NumberRegistrationSelection } from "@lobbystack/domain";
 import { appBaseUrl } from "@lobbystack/providers/telephony/config";
-import { MAX_REGISTRATION_FILE_BYTES, type NumberRegistrar, type RegistrationAddress, type RegistrationRequirements, type RegistrationSubmission } from "@lobbystack/providers/telephony/numberRegistration";
+import { MAX_REGISTRATION_DOCUMENTS, MAX_REGISTRATION_FILE_BYTES, REGISTRATION_FORM_BYTES, type NumberRegistrar, type RegistrationAddress, type RegistrationRequirements, type RegistrationSubmission } from "@lobbystack/providers/telephony/numberRegistration";
 import type { CarrierId, NumberKind } from "@lobbystack/providers/telephony/types";
 
 import { jsonError } from "./api-helpers";
@@ -123,7 +123,10 @@ export async function readSubmission(form: FormData, requirements: RegistrationR
   return { countryCode: requirements.countryCode, kind: requirements.kind, label: input.label, businessName, fields, ...(address ? { address } : {}), documents, ...(input.statusCallbackUrl ? { statusCallbackUrl: input.statusCallbackUrl } : {}) };
 }
 
-/** The largest submission the route reads: every document at its limit, plus the form. */
+/**
+ * The largest submission the route reads: every document at its limit, plus
+ * the form, up to MAX_REGISTRATION_BODY_BYTES, which the proxy buffers whole.
+ */
 export function maxSubmissionBytes(requirements: RegistrationRequirements): number {
-  return requirements.documents.length * MAX_REGISTRATION_FILE_BYTES + 256 * 1024;
+  return Math.min(requirements.documents.length, MAX_REGISTRATION_DOCUMENTS) * MAX_REGISTRATION_FILE_BYTES + REGISTRATION_FORM_BYTES;
 }

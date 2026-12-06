@@ -21,9 +21,16 @@ if (testUrl) {
 const client = testUrl ? createDatabaseClient("lobbystack_migrator", { DATABASE_URL: testUrl }) : undefined;
 afterAll(async () => { await client?.pool.end(); });
 
-const previousCountries = process.env.NUMBER_REGISTRATION_COUNTRIES;
-beforeEach(() => { process.env.NUMBER_REGISTRATION_COUNTRIES = "FR,DE,ES"; });
-afterEach(() => { if (previousCountries === undefined) delete process.env.NUMBER_REGISTRATION_COUNTRIES; else process.env.NUMBER_REGISTRATION_COUNTRIES = previousCountries; });
+// A listed country opens only when its carrier has credentials, so the test env gives Twilio some.
+const registrationEnv = { NUMBER_REGISTRATION_COUNTRIES: "FR,DE,ES", TWILIO_ACCOUNT_SID: "AC00000000000000000000000000000000", TWILIO_AUTH_TOKEN: "test-token" };
+const previousEnv = Object.fromEntries(Object.keys(registrationEnv).map((name) => [name, process.env[name]]));
+beforeEach(() => { Object.assign(process.env, registrationEnv); });
+afterEach(() => {
+  for (const [name, value] of Object.entries(previousEnv)) {
+    if (value === undefined) delete process.env[name];
+    else process.env[name] = value;
+  }
+});
 
 async function rollbackTest(run: (tx: DatabaseTransaction) => Promise<void>) {
   const rollback = new Error("rollback test fixture");
