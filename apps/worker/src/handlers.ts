@@ -5,11 +5,11 @@ import { UnrecoverableError } from "bullmq";
 
 import { hasSummarizableTranscript, type BusinessHoursExtractor, type BusinessProfileWriter, type CallSummarizer } from "@lobbystack/agent-core";
 import { realtimeEventSchema, type JobEnvelope } from "@lobbystack/contracts";
-import { HOST_EMAIL_BRAND, billingMeterEventNames, detectSiteLanguage, emailSender, getPolarMeteredUsagePayload, intlLocale, isUuid, normalizeRuntimeLocale, parseEmailBrandReference, extraNumbersProductId, partnerFeatures, partnerTierProductId, WEBSITE_NOT_FOUND_ERROR, type BillingUsageKind, type EmailBrandReference, type ProductUpdateEntry } from "@lobbystack/shared";
+import { HOST_EMAIL_BRAND, billingMeterEventNames, detectSiteLanguage, emailSender, getPolarMeteredUsagePayload, intlLocale, isUuid, normalizeRuntimeLocale, parseDeploymentMode, parseEmailBrandReference, extraNumbersProductId, partnerFeatures, partnerTierProductId, WEBSITE_NOT_FOUND_ERROR, type BillingUsageKind, type EmailBrandReference, type ProductUpdateEntry } from "@lobbystack/shared";
 import { appointments, calls, contacts, enqueueOutbox, knowledgeChunks, knowledgeDocuments, messages, notifications, phoneNumbers, storageObjects, websiteIngestionJobs, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
 import { enqueueKnowledgeDerivedRefresh, finishBusinessProfileRegenerate, forgetStaleRetiredCalendarTokens, loadBusinessHoursInput, loadBusinessProfileInput, markBusinessHoursChecked, websiteExcludedPageUrls, recordBusinessProfileGenerated, resetGeneratedBusinessProfile, saveGeneratedBusinessHours, saveGeneratedBusinessProfile, type ProfileRegenerateOutcome } from "@lobbystack/domain";
 import { billingCheckoutLeaseEndsAt, checkKnowledgeStorageLimit, claimBillingCheckoutRequest, countPublishableOutboxMessages, deferBillingCheckoutRequest, deleteCallRecordingForRetention, deleteExpiredObjectsForBusiness, deleteStoredObjects, deleteSentProductEventsBefore, expireProspectDemos, finalizeConversationSession, loadCallSummaryInput, generateAffiliatePayoutRun, indexCrawledWebsitePage, indexDocumentText, loadBillingCheckoutRequest, loadBillingUsageEvent, loadPendingProductEvents, markBillingCheckoutCreated, markBillingCheckoutFailed, markBillingUsageSynced, markKnowledgeDocumentFailed, markProductEventsSent, reconcileBillingProviderEvent, recordAiGenerationEvent, recordCallProviderPricing, loadLiveCallForPricing, recordProductEvent, recordSmsProviderPricing, refreshBusinessSnapshot, runPrivacyRetentionSweep, updateNotificationDeliveryStatus, updateOperatorNotificationDeliveryStatus, chunkText, embeddingInputsForChunk, hashContent, upsertWebsiteDocument, planReminderOf, queuePlanReminderEmail, queueWelcomeEmail, type GeneratedCallSummary } from "@lobbystack/domain";
-import { PRODUCT_UPDATE_ENTRIES, markNumberMissingAtCarrier, postNumberReleasedInTransaction, postProductUpdates, pruneNumberTrialMarks } from "@lobbystack/domain";
+import { PRODUCT_UPDATE_ENTRIES, markNumberMissingAtCarrier, postNumberReleasedInTransaction, postProductUpdates, pruneNumberTrialMarks, listAllBusinessIds, reconcileCarrierNumbers, type CarrierReconciliation } from "@lobbystack/domain";
 import { deliverOutbound, markFeedbackEmailFailed, markFeedbackEmailSent, queueDailyOperatorSummaries, refreshUnitEconomicsMonth } from "@lobbystack/domain";
 import { NUMBER_ORDER_MAX_WAIT_MS, purchaseRegistrationFor, claimNumberProvisioning, completeNumberProvisioning, deferNumberProvisioning, desiredNumberRouting, refreshStaleRefusedCallForwards, enqueueNumberRouting, resolveRefusedCallForward, failNumberProvisioning, isSharedSmsSender, loadNumberReleaseEmail, loadNumberTrialEmail, numberProvisioningLeaseEndsAt, queueNumberWaitlistEmails, sharedSmsSender, sweepNumberReleases, sweepNumberTrial } from "@lobbystack/domain";
 import { createWebhookSender, processWebhookDelivery, pruneApiHistory, prunePartnerApiIdempotencyKeys, type WebhookSender } from "@lobbystack/domain";
@@ -31,7 +31,7 @@ import type { DomainContext } from "@lobbystack/domain";
 import { numberReleaseEmailSubject, numberTrialEmailSubject, isMarketingEmailTemplate, isPermanentSmtpRejection, isSmtpRecipientRejection, type EmailUnsubscribeLinks, type SmtpEmailProvider } from "@lobbystack/providers/email/smtp";
 import { PolarRequestError } from "@lobbystack/providers/polar/polarBilling";
 import type { RuntimeStorageProvider } from "@lobbystack/providers/storage/provider";
-import { NumberOrderPendingError, isCarrierId, isCarrierNumberMissingError } from "@lobbystack/providers/telephony/types";
+import { CARRIER_IDS, NumberOrderPendingError, isCarrierId, isCarrierNumberMissingError } from "@lobbystack/providers/telephony/types";
 import type { Telephony } from "@lobbystack/providers/telephony/registry";
 import type OpenAI from "openai";
 import { throttledCrawlProgress, type CrawlProgressListener } from "./crawlProgress";
@@ -43,7 +43,7 @@ import { replyToTextMessage } from "./textReplyJobs";
 import { purchaseRegisteredNumber, sweepNumberRegistrations, syncNumberRegistration } from "./numberRegistrationJobs";
 import { embedKnowledgeChunks, embedKnowledgeEntries, type KnowledgeEmbeddingProvider } from "./knowledgeEmbeddings";
 import { emitInfoLog, emitWarnLog, getMeter } from "@lobbystack/telemetry/node";
-import { bucketOutboxBacklog, getPostHogDistinctIdForBusinessSystem, redactTelemetryProperties, type TelemetryProperties } from "@lobbystack/telemetry";
+import { bucketOutboxBacklog, getPostHogDistinctIdForBusinessSystem, getPostHogDistinctIdForDeploymentSystem, redactTelemetryProperties, validateTelemetryEvent, type TelemetryProperties } from "@lobbystack/telemetry";
 
 const ragMeter = getMeter("lobbystack-rag");
 const extractionDuration = ragMeter.createHistogram("rag.extraction.duration_ms", { unit: "ms" });
@@ -59,6 +59,8 @@ const sentProductEventRetentionContinuationDelayMs = 10_000;
 // The admin attaches a worker within seconds of a call's start, so a call this
 // old with no attach lock has lost its worker.
 const ORPHANED_LIVE_CALL_MIN_AGE_MS = 60_000;
+// A release takes a minute at most, so a number still reclaiming after an hour lost its worker.
+const STUCK_RECLAIM_MS = 60 * 60_000;
 
 type JobExecution = {
   isFinalAttempt?: boolean;
@@ -76,8 +78,10 @@ export type WorkerDependencies = {
   domain: DomainContext;
   storage?: RuntimeStorageProvider;
   email?: Pick<SmtpEmailProvider, "sendTemplate">;
-  /** The carriers: each number's own for operations on it, and the shared sender's for alert texts. */
-  telephony?: Pick<Telephony, "forNumber" | "alertSms">;
+  /** The carriers: each number's own for operations on it, and the shared sender's for alert texts. `carriers` lists the ones with credentials. */
+  telephony?: Pick<Telephony, "forNumber" | "alertSms"> & Partial<Pick<Telephony, "carriers">>;
+  /** The dispatcher's connection, which lists every business for a job that reads them all. Without it, those jobs are skipped. */
+  dispatcher?: Database;
   polar?: { recordUsage(input: { eventName: string; externalCustomerId: string; quantity: number; timestamp: string; idempotencyKey: string; businessId: string; usageKind: string }): Promise<void>; createCheckout?(input: { productId: string; customerEmail: string; externalCustomerId: string; successUrl: string; returnUrl: string; idempotencyKey?: string }): Promise<{ checkoutUrl: string; checkoutId: string }>; setCancelAtPeriodEnd?(input: { subscriptionId: string; cancelAtPeriodEnd: boolean }): Promise<void> };
   /** The daily billing sync's reads: Polar's subscriptions, and the dispatcher's list of businesses. Without both, it's skipped. */
   billingSync?: { polar: SubscriptionPages; dispatcher: Database };
@@ -431,6 +435,38 @@ async function syncStripeOverage(dependencies: WorkerDependencies, input: { busi
   }
   if (outcome === "none") return null;
   return { status: outcome === "synced" ? "completed" : "skipped", entityId: input.usageEventId };
+}
+
+/**
+ * One carrier's reconciliation in the server log: its counts, the rows it
+ * left as they were though the carrier didn't list them, and the carrier's
+ * error when it skipped. Row ids only, never a number.
+ */
+function logCarrierReconciliation(run: CarrierReconciliation): void {
+  const { unchanged, error, ...counts } = run;
+  const line = JSON.stringify({ event: "ops.carrier_reconciliation", ...counts, ...(unchanged.length ? { unchanged } : {}), ...(error ? { error } : {}) });
+  if (run.skipped === "account_unconfirmed" || run.skipped === "list_failed" || run.skipped === "count_mismatch" || run.skipped === "no_overlap" || unchanged.length) console.warn(line);
+  else console.info(line);
+}
+
+/**
+ * Logs one carrier's reconciliation and sends ops.carrier_numbers_reconciled
+ * with its counts. The run belongs to no business, so the event goes straight
+ * to product analytics instead of a business's product_events; a failed send
+ * is logged and leaves the job as it was.
+ */
+async function reportCarrierReconciliation(dependencies: WorkerDependencies, run: CarrierReconciliation): Promise<void> {
+  logCarrierReconciliation(run);
+  if (!dependencies.productAnalytics) return;
+  const deploymentMode = parseDeploymentMode(process.env.DEPLOYMENT_MODE) ?? "development";
+  const properties = redactTelemetryProperties({ deploymentMode, carrier: run.carrier, skippedReason: run.skipped ?? "none", listed: run.listed, held: run.held, markedMissing: run.markedMissing, reportedNotChanged: run.reportedNotChanged });
+  const validation = validateTelemetryEvent({ name: "ops.carrier_numbers_reconciled", deploymentMode, properties });
+  if (!validation.ok) console.error("telemetry.validation_failed", { event: "ops.carrier_numbers_reconciled", missing: validation.missing });
+  try {
+    await dependencies.productAnalytics.capture([{ event: "ops.carrier_numbers_reconciled", distinctId: getPostHogDistinctIdForDeploymentSystem(), properties, timestamp: new Date().toISOString() }]);
+  } catch (error) {
+    console.warn(JSON.stringify({ event: "ops.carrier_reconciliation.telemetry_failed", carrier: run.carrier, error: error instanceof Error ? error.message : String(error) }));
+  }
 }
 
 /**
@@ -1446,9 +1482,11 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
     case "phoneNumber.reclaim": {
       const businessId = businessIdOrThrow(job);
       const phoneNumberId = String(job.payload.phoneNumberId ?? "");
+      // A due number, or one a release left reclaiming for over an hour, such as when its worker stopped. Releasing it again is safe.
+      const releasable = () => and(lte(phoneNumbers.reclaimScheduledAt, new Date()), or(eq(phoneNumbers.status, "active"), and(eq(phoneNumbers.status, "reclaiming"), lte(phoneNumbers.updatedAt, new Date(Date.now() - STUCK_RECLAIM_MS)))));
       if (!phoneNumberId) {
         const queued = await withBusinessTransaction(dependencies.domain.db, { businessId, actorType: "worker" }, async (tx) => {
-          const due = await tx.select({ id: phoneNumbers.id }).from(phoneNumbers).where(and(eq(phoneNumbers.businessId, businessId), eq(phoneNumbers.status, "active"), lte(phoneNumbers.reclaimScheduledAt, new Date())));
+          const due = await tx.select({ id: phoneNumbers.id }).from(phoneNumbers).where(and(eq(phoneNumbers.businessId, businessId), releasable()));
           for (const number of due) {
             // One key per hour, so a release that failed is tried again by the next sweep.
             await enqueueOutbox(tx, { topic: "phoneNumber.reclaim", businessId, aggregateType: "phone_number", aggregateId: number.id, dedupeKey: `phone-number:${number.id}:reclaim:${new Date().toISOString().slice(0, 13)}`, payload: { phoneNumberId: number.id } });
@@ -1462,7 +1500,7 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
       const claimed = await withBusinessTransaction(dependencies.domain.db, { businessId, actorType: "worker" }, async (tx) => {
         const rows = await tx.update(phoneNumbers)
           .set({ status: "reclaiming", updatedAt: new Date() })
-          .where(and(eq(phoneNumbers.id, phoneNumberId), eq(phoneNumbers.businessId, businessId), eq(phoneNumbers.status, "active"), lte(phoneNumbers.reclaimScheduledAt, new Date()), ...(sharedSender ? [ne(phoneNumbers.e164, sharedSender)] : [])))
+          .where(and(eq(phoneNumbers.id, phoneNumberId), eq(phoneNumbers.businessId, businessId), releasable(), ...(sharedSender ? [ne(phoneNumbers.e164, sharedSender)] : [])))
           .returning({ id: phoneNumbers.id, providerPhoneId: phoneNumbers.providerPhoneId, carrier: phoneNumbers.carrier, e164: phoneNumbers.e164, reclaimReason: phoneNumbers.reclaimReason });
         return rows[0] ?? null;
       });
@@ -1509,6 +1547,21 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
         return { status: "skipped", entityId: providerPhoneId };
       }
       return { status: "completed", entityId: providerPhoneId };
+    }
+    case "phoneNumber.reconcileCarrier": {
+      // Reads every business's numbers, so it needs the dispatcher to list them.
+      const carriers = dependencies.telephony?.carriers;
+      const dispatcher = dependencies.dispatcher;
+      if (!dispatcher || !carriers) return { status: "skipped" };
+      const runs: CarrierReconciliation[] = [];
+      for (const carrier of CARRIER_IDS) {
+        const inventory = carriers[carrier]?.inventory;
+        if (!inventory) continue;
+        const run = await reconcileCarrierNumbers(dependencies.domain, { carrier, inventory, listBusinesses: () => listAllBusinessIds(dispatcher), sharedSender: sharedSmsSender() });
+        await reportCarrierReconciliation(dependencies, run);
+        runs.push(run);
+      }
+      return { status: runs.some((run) => run.markedMissing > 0) ? "completed" : "skipped", entityId: runs.map((run) => `${run.carrier}:${run.skipped ?? run.markedMissing}`).join(",") };
     }
     case "phoneNumber.route": {
       const businessId = businessIdOrThrow(job);

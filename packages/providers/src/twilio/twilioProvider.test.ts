@@ -152,6 +152,62 @@ function provider(): TwilioProvider {
   return new TwilioProvider({ accountSid: "AC_test", authToken: "secret" });
 }
 
+describe("TwilioProvider owned numbers", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  /** One page of Twilio's IncomingPhoneNumbers list, `count` numbers long from `first`. */
+  const twilioPage = (index: number, first: number, count: number, next: boolean) => ({
+    _payload: { page: index, page_size: 1000 },
+    instances: Array.from({ length: count }, (_, offset) => ({ sid: `PN${first + offset}`, phoneNumber: `+1416555${String(first + offset).padStart(4, "0")}` })),
+    nextPageUrl: next ? `https://api.twilio.com/next/${index + 1}` : undefined,
+  });
+  const withPages = (...pages: Array<ReturnType<typeof twilioPage> | Error>) => {
+    const [first, ...rest] = pages;
+    const getPage = vi.fn();
+    for (const page of rest) {
+      if (page instanceof Error) getPage.mockRejectedValueOnce(page);
+      else getPage.mockResolvedValueOnce(page);
+    }
+    Object.assign(mocks.incomingPhoneNumbers, { page: vi.fn().mockResolvedValue(first), getPage });
+    return getPage;
+  };
+
+  it("reads every page of the account's numbers", async () => {
+    const getPage = withPages(twilioPage(0, 0, 1000, true), twilioPage(1, 1000, 1000, true), twilioPage(2, 2000, 3, false));
+    const owned = await provider().listOwnedPhoneNumbers();
+    expect(owned.reportedTotal).toBeNull();
+    expect(owned.numbers).toHaveLength(2003);
+    expect(owned.numbers[2002]).toEqual({ providerPhoneId: "PN2002", e164: "+14165552002" });
+    expect((mocks.incomingPhoneNumbers as unknown as { page: ReturnType<typeof vi.fn> }).page).toHaveBeenCalledWith({ pageSize: 1000 });
+    expect(getPage.mock.calls.map((call) => call[0])).toEqual(["https://api.twilio.com/next/1", "https://api.twilio.com/next/2"]);
+  });
+
+  it("reads an account with no numbers as an empty list", async () => {
+    withPages(twilioPage(0, 0, 0, false));
+    await expect(provider().listOwnedPhoneNumbers()).resolves.toEqual({ numbers: [], reportedTotal: null });
+  });
+
+  it("throws rather than return part of the list", async () => {
+    // A later page fails.
+    withPages(twilioPage(0, 0, 1000, true), new Error("Twilio is unavailable."));
+    await expect(provider().listOwnedPhoneNumbers()).rejects.toThrow("Twilio is unavailable.");
+    // A page before the last comes back short.
+    withPages(twilioPage(0, 0, 999, true), twilioPage(1, 999, 1, false));
+    await expect(provider().listOwnedPhoneNumbers()).rejects.toThrow("with more pages after it");
+    // A page comes back out of order.
+    withPages(twilioPage(0, 0, 1000, true), twilioPage(2, 1000, 1, false));
+    await expect(provider().listOwnedPhoneNumbers()).rejects.toThrow("where page 1 was due");
+    // A number shows up on two pages.
+    withPages(twilioPage(0, 0, 1000, true), twilioPage(1, 999, 1, false));
+    await expect(provider().listOwnedPhoneNumbers()).rejects.toThrow("twice");
+    // A number comes back without its SID.
+    const blank = twilioPage(0, 0, 1, false);
+    blank.instances[0]!.sid = "";
+    withPages(blank);
+    await expect(provider().listOwnedPhoneNumbers()).rejects.toThrow("without its SID");
+  });
+});
+
 describe("TwilioProvider call pricing", () => {
   beforeEach(() => vi.clearAllMocks());
 

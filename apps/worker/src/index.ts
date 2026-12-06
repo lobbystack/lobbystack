@@ -205,6 +205,7 @@ async function main(): Promise<void> {
     ...(email ? { email } : {}),
     ...(embeddings ? { embeddings } : {}),
     telephony,
+    dispatcher: dispatcherDatabase.db,
     storage,
     ...(openai ? { liveSessions: openai.live.sessions } : {}),
     recoverLiveCall: liveCalls.recover,

@@ -436,6 +436,23 @@ A malformed setting, such as an unknown carrier or a country listed twice, stops
 
 Countries outside the US, Canada and Puerto Rico appear in the number picker only when the carrier `TELEPHONY_NUMBERS` sends them to has their registration: a Twilio bundle, or a Telnyx requirement group.
 
+### Numbers released at the carrier
+
+When someone releases a number in the Twilio Console or the Telnyx portal, its `phone_numbers` row stays `active` until the worker notices. The worker notices in two ways:
+
+- **A job calls the carrier for the number**: a release or routing job that gets a 404 marks the number released with the reason `carrier_missing` (`markNumberMissingAtCarrier`).
+- **The daily check**: `phoneNumber.reconcileCarrier` lists every number on each carrier account and compares the list with the active numbers in every business, by the carrier's ID only. It marks released the missing numbers that a free trial or an ended plan was giving up. A missing number that a plan pays for stays active, and the worker logs its row ID in `ops.carrier_reconciliation`.
+
+The daily check buys, releases and changes nothing at the carrier, and it skips the shared sender. It marks a number for a carrier only after three checks pass:
+
+- The same credentials reach a resource this deployment set up: the SIP trunk in `TWILIO_SIP_TRUNK_SID`, or the Telnyx TeXML application, outbound voice profile or messaging profile
+- The list matches the total the carrier reports
+- At least one of the deployment's numbers appears in the list
+
+When a check fails, the daily check changes nothing for that carrier and records the reason in `ops.carrier_numbers_reconciled`.
+
+The hourly `phoneNumber.reclaim` sweep also picks up a number a release left `reclaiming` for over an hour, such as when its worker stopped, and releases it again.
+
 ## Use Telnyx
 
 A Telnyx number reaches GPT-Live through an FQDN connection of its own, texts through a messaging profile, and falls back to a TeXML application. Telnyx's [GPT-Live configuration guide](https://developers.telnyx.com/docs/voice/sip-trunking/gpt-live-configuration-guide) covers the connection. To set it up:
