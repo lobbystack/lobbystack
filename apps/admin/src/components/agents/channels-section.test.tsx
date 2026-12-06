@@ -18,7 +18,7 @@ const WEEKEND = agent("a2", "Weekend");
 const NUMBER = { id: "n1", e164: "+15145550100", agentId: null, voiceEnabled: true, smsEnabled: true, status: "active", reclaimScheduledAt: null, reclaimReason: null };
 const RELEASED = { ...NUMBER, id: "n2", e164: "+15145550199", status: "released" };
 
-type Data = { numbers?: unknown[]; keys?: unknown[]; instagram?: unknown; extraNumbers?: unknown };
+type Data = { numbers?: unknown[]; keys?: unknown[]; instagram?: unknown; extraNumbers?: unknown; activeClaim?: unknown };
 let fetchMock: ReturnType<typeof vi.fn>;
 let assign: ReturnType<typeof vi.fn>;
 
@@ -26,7 +26,7 @@ function setup(agentId: string, data: Data = {}, { pending = false } = {}) {
   fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
     if (pending) return await new Promise<Response>(() => undefined);
     if (url.startsWith("/api/businesses")) return Response.json({ businesses: [{ businessId: "business", active: true, role: fixture.role }] });
-    if (url.startsWith("/api/phone-numbers")) return Response.json({ phoneNumbers: data.numbers ?? [], extraNumbers: data.extraNumbers });
+    if (url.startsWith("/api/phone-numbers")) return Response.json({ phoneNumbers: data.numbers ?? [], extraNumbers: data.extraNumbers, activeClaim: data.activeClaim ?? null, replacement: { usedAt: null, activeClaim: null } });
     if (url.startsWith("/api/widget-keys") && !init?.method) return Response.json({ keys: data.keys ?? [] });
     if (url.startsWith("/api/widget-keys")) return Response.json({ ok: true, key: { id: "k9", key: "pk" } });
     if (url.startsWith("/api/integrations/instagram/start")) return Response.json({ url: "https://instagram.example/oauth" });
@@ -63,6 +63,31 @@ it("lists the default agent's number, including one with no agent, and leaves ou
   expect(screen.getByText("nav:channels.manage").closest("a")?.getAttribute("href")).toBe("/agents/a1/channels/phone");
   // A number only moves; releasing it stays on its own page.
   expect(screen.queryAllByRole("button", { name: "nav:channels.disconnect" })).toHaveLength(0);
+});
+
+it("lists a free trial number as the default agent's number", async () => {
+  setup("a1", { numbers: [{ ...NUMBER, agentId: "a1", reclaimScheduledAt: "2027-01-05T00:00:00.000Z", reclaimReason: "trial" }] });
+  expect(await screen.findByText("(514) 555-0100")).toBeTruthy();
+  expect(screen.queryByText("nav:channels.noNumber")).toBeNull();
+  expect(screen.queryByText("nav:channels.getNumber")).toBeNull();
+});
+
+it("says the first number is on its way while a claim buys it, then lists it without a reload", async () => {
+  const data: Data = { activeClaim: { id: "claim", status: "provisioning" } };
+  setup("a1", data);
+  expect(await screen.findByText("settings:phoneNumber.picker.claiming")).toBeTruthy();
+  expect(screen.queryByText("nav:channels.noNumber")).toBeNull();
+  expect(screen.queryByText("nav:channels.getNumber")).toBeNull();
+  data.activeClaim = null;
+  data.numbers = [{ ...NUMBER, agentId: "a1", reclaimScheduledAt: "2027-01-05T00:00:00.000Z", reclaimReason: "trial" }];
+  expect(await screen.findByText("(514) 555-0100", undefined, { timeout: 2500 })).toBeTruthy();
+  expect(screen.queryByText("settings:phoneNumber.picker.claiming")).toBeNull();
+});
+
+it("offers a number to the default agent when the workspace has none", async () => {
+  setup("a1", {});
+  expect(await screen.findByText("nav:channels.noNumber")).toBeTruthy();
+  expect(screen.getByText("nav:channels.getNumber").closest("a")?.getAttribute("href")).toBe("/agents/a1/channels/phone");
 });
 
 it("moves a number to another agent once the person confirms", async () => {

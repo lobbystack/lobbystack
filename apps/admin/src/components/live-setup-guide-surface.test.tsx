@@ -33,14 +33,14 @@ beforeEach(() => { telemetryRef.current = createRecordedBrowserTelemetry(); Obje
 afterEach(() => { cleanup(); clients.forEach((client) => client.clear()); clients.length = 0; vi.unstubAllGlobals(); vi.clearAllMocks(); search.value = ""; });
 
 const summary = (firstRealConversationAt: string | null) => ({ businessId: "business", kpis: { calls: { total: 0, deltaPercent: 0 }, appointments: { total: 0, deltaPercent: 0 }, averageDuration: { totalSeconds: 0, deltaSeconds: 0 } }, monthlyCalls: [], recentCalls: [], actionRequired: [], upcoming: [], firstRealConversationAt });
-type Setup = { firstRealConversationAt?: string | null; role?: string; capabilities?: Capability[]; activation?: Record<string, unknown>; numbers?: unknown[]; trial?: Record<string, unknown>; includedNumbers?: number | null; partnerNumbers?: Record<string, unknown> | null; complete?: string[]; skipped?: string[]; setupDown?: boolean; numberList?: { forwardedFrom?: string | null; numberLost?: boolean }; noWebsite?: boolean; suggestion?: { status: number; code: string }; trialGate?: Promise<unknown>; trialAfterVerifying?: Record<string, unknown>; afterRefusal?: { trial: Record<string, unknown>; includedNumbers: number | null }; numberCountries?: string[] };
+type Setup = { firstRealConversationAt?: string | null; role?: string; capabilities?: Capability[]; activation?: Record<string, unknown>; numbers?: unknown[]; trial?: Record<string, unknown>; includedNumbers?: number | null; partnerNumbers?: Record<string, unknown> | null; complete?: string[]; skipped?: string[]; setupDown?: boolean; numberList?: { forwardedFrom?: string | null; numberLost?: boolean }; noWebsite?: boolean; suggestion?: { status: number; code: string }; trialGate?: Promise<unknown>; trialAfterVerifying?: Record<string, unknown>; afterRefusal?: { trial: Record<string, unknown>; includedNumbers: number | null }; claiming?: Record<string, unknown>; numberCountries?: string[] };
 
 const numberOrder = ["fullScan", "callNumber", "forwardCalls", "sources"] as const;
 // Without a website read in onboarding, adding one takes the place of reading the rest.
 const noWebsiteOrder = ["website", "sources", "testCall", "phoneNumber"] as const;
 const noWebsiteNumberOrder = ["callNumber", "forwardCalls", "website", "sources"] as const;
 
-async function setup({ activation = {}, capabilities, complete = [], firstRealConversationAt = null, includedNumbers = 0, noWebsite = false, numberList, numbers = [], partnerNumbers = null, role = "business_owner", setupDown = false, skipped = [], suggestion, trial = { status: "none" }, trialGate, trialAfterVerifying, afterRefusal, numberCountries }: Setup = {}) {
+async function setup({ activation = {}, capabilities, complete = [], firstRealConversationAt = null, includedNumbers = 0, noWebsite = false, numberList, numbers = [], partnerNumbers = null, role = "business_owner", setupDown = false, skipped = [], suggestion, trial = { status: "none" }, trialGate, trialAfterVerifying, afterRefusal, claiming, numberCountries }: Setup = {}) {
   vi.stubGlobal("localStorage", { getItem: () => null, setItem: vi.fn(), removeItem: vi.fn() });
   vi.stubGlobal("EventSource", class { addEventListener() {} removeEventListener() {} close() {} });
   // Home's appointment details sheet picks its side from the screen width.
@@ -50,14 +50,19 @@ async function setup({ activation = {}, capabilities, complete = [], firstRealCo
   let confirmed = false;
   let verified = false;
   let refused = false;
-  const steps = () => (noWebsite ? (numberList ? noWebsiteNumberOrder : noWebsiteOrder) : numberList ? numberOrder : order).map((id) => ({ id, documentId: id === "fullScan" ? "doc_1" : null, status: done.has(id) ? "complete" : skips.has(id) ? "skipped" : "needs setup" }));
+  // With `claiming`, the first read of the numbers finds a claim still buying that number, and the next finds it bought, with the number list.
+  let claimReads = 0;
+  const bought = () => Boolean(claiming) && claimReads > 1;
+  const steps = () => (noWebsite ? (numberList ? noWebsiteNumberOrder : noWebsiteOrder) : numberList || bought() ? numberOrder : order).map((id) => ({ id, documentId: id === "fullScan" ? "doc_1" : null, status: done.has(id) ? "complete" : skips.has(id) ? "skipped" : "needs setup" }));
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
     if (url.startsWith("/api/setup/forwarding") && init?.method === "POST") { confirmed = true; done.add("forwardCalls"); return Response.json({ confirmed: true }); }
     if (url.startsWith("/api/setup") && init?.method === "PATCH") { skips.add(JSON.parse(String(init.body)).stepId); return Response.json({ skippedSteps: [...skips] }); }
     if (url.startsWith("/api/setup") && setupDown) return Response.json({ error: "Down." }, { status: 500 });
-    if (url.startsWith("/api/setup")) return Response.json({ steps: steps(), skippedSteps: [...skips], ...(numberList ? { variant: "number", forwarding: { forwardedFrom: numberList.forwardedFrom ?? null, confirmed }, numberLost: numberList.numberLost ?? false } : { variant: "classic" }) });
+    if (url.startsWith("/api/setup")) return Response.json({ steps: steps(), skippedSteps: [...skips], ...(numberList || bought() ? { variant: "number", forwarding: { forwardedFrom: numberList?.forwardedFrom ?? null, confirmed }, numberLost: numberList?.numberLost ?? false } : { variant: "classic" }) });
     if (url.startsWith("/api/activation")) return Response.json({ deploymentMode: "cloud", plan: "free_cloud", paidPlanLive: false, hasDedicatedNumber: numbers.length > 0, completedWebCalls: 0, lastTestCall: null, country: "CA", websiteImport: null, ...activation });
-    if (url.startsWith("/api/phone-numbers")) return Response.json({ phoneNumbers: numbers, activeClaim: null, replacement: { usedAt: null, activeClaim: null }, partnerNumbers, ...(numberCountries ? { numberCountries } : {}) });
+    const countryList = numberCountries ? { numberCountries } : {};
+    if (url.startsWith("/api/phone-numbers") && claiming) { claimReads += 1; return Response.json({ phoneNumbers: bought() ? [claiming] : [], activeClaim: bought() ? null : { id: "claim", status: "provisioning" }, replacement: { usedAt: null, activeClaim: null }, partnerNumbers, ...countryList }); }
+    if (url.startsWith("/api/phone-numbers")) return Response.json({ phoneNumbers: numbers, activeClaim: null, replacement: { usedAt: null, activeClaim: null }, partnerNumbers, ...countryList });
     if (url.startsWith("/api/billing")) return Response.json({ entitlement: { includedNumbers: refused && afterRefusal ? afterRefusal.includedNumbers : includedNumbers } });
     if (url.startsWith("/api/number-trial")) { await trialGate; return Response.json({ trial: refused && afterRefusal ? afterRefusal.trial : verified && trialAfterVerifying ? trialAfterVerifying : trial }); }
     if (url.startsWith("/api/onboarding/numbers")) return Response.json({ countries: ["US", "CA"], trialCountries: ["US", "CA"], suggestedCountry: "CA", countryLocked: true, verifyPhone: true, trialPhoneRequired: !verified });
@@ -419,6 +424,16 @@ describe("the number step", () => {
     release();
     expect(await screen.findByRole("button", { name: en.activation.freeTrial.cta })).toBeTruthy();
     expect(screen.queryByRole("button", { name: en.activation.upgrade.cta })).toBeNull();
+  });
+
+  it("waits on a trial number the claim is still buying, then turns into the list for a business with a number, without a reload", async () => {
+    await setup({ ...before, trial: { status: "none" }, includedNumbers: 0, claiming: { id: "trial-line", e164: "+15145550100", status: "active", reclaimScheduledAt: "2027-01-05T00:00:00.000Z", reclaimReason: "trial" } });
+    expect(await screen.findByRole("button", { name: new RegExp(copy.steps.phoneNumber) })).toBeTruthy();
+    // The number is on its way, so the step offers neither the trial nor the plans.
+    expect(screen.queryByRole("button", { name: en.activation.upgrade.cta })).toBeNull();
+    expect(screen.queryByRole("button", { name: en.activation.freeTrial.cta })).toBeNull();
+    expect(await screen.findByRole("button", { name: new RegExp(copy.steps.callNumber) }, { timeout: 2500 })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: new RegExp(copy.steps.phoneNumber) })).toBeNull();
   });
 
   it("lets a plan with a number claim it here", async () => {
