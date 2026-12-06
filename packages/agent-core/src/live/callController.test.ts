@@ -612,7 +612,10 @@ describe("LiveCallController delegation", () => {
       finishFirst();
       await vi.waitFor(() => expect(delegations).toHaveLength(2));
       expect(delegations.map((timing) => timing.superseded)).toEqual([false, false]);
+      // GPT-Live hears the transfer once, then the newer request's answer.
+      expect(answers(socket)).toHaveLength(2);
       expect(answers(socket)[0]).toBe("Safety step for the caller first: Leave the house now. The call is being transferred to a person at the business now.");
+      expect(answers(socket)[1]).toMatch(/^Someone will be with you shortly\./);
       expect(sentOfType(socket, "session.thinking.append").filter((event) => event.delegation_id === "item_1")).toEqual([]);
     });
 

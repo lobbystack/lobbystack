@@ -277,7 +277,7 @@ describe("what the receptionist answers", () => {
     // On a call, a transfer or a saved message would end the turn before the safety step.
     const noTool = "Call no transfer or message tool in that turn, so they hear the step first.";
     for (const [, prompt] of prompts()) {
-      expect(prompt).toContain(`${danger}`);
+      expect(prompt).toContain(danger);
       expect(prompt).toContain(urgent);
       expect(prompt).toContain(safetyFirst);
       expect(prompt).not.toContain("in an emergency, tell them to call emergency services");
