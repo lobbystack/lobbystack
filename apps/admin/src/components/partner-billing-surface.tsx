@@ -11,6 +11,7 @@ import { paidPartnerTierSlugs, partnerTierCatalog, type BillingInterval, type Pa
 import { formatMoney } from "@/components/billing-spending-cap";
 import { PageHeader } from "@/components/page-header";
 import { PoolOverageSection, PoolUsageSection, type PoolOverage, type PoolUsage } from "@/components/partner-pool-surface";
+import { refreshPartnerSetup } from "@/components/partner-setup-guide";
 import { useConsolePartner } from "@/components/partner-shell";
 import { useTelemetry } from "@/components/product-analytics";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -211,6 +212,7 @@ export function PartnerBillingSurface() {
       }
       toast.success(t("billing.checkout.done", { tier: t(`billing.tiers.${returned.data.tier}`) }));
       void queryClient.invalidateQueries({ queryKey: ["partner-billing", partner.partnerId] });
+      refreshPartnerSetup(queryClient, partner.partnerId);
       router.replace(pathname);
     } else if (returned.isError) {
       router.replace(pathname);
