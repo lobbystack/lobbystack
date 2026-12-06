@@ -82,7 +82,8 @@ export function PartnerShell({ billingPage = false, businessDashboard = false, c
 
   return (
     <PartnerConsoleContext.Provider value={partner}>
-      <PageIntrosProvider partnerId={partner.partnerId} seen={guidance?.seenPageIntros ?? null}>
+      {/* The setup guide sends a new partner from page to page, so each page's card opens on its first visit. */}
+      <PageIntrosProvider onePerVisit={false} partnerId={partner.partnerId} seen={guidance?.seenPageIntros ?? null}>
         <div className="flex h-svh w-full flex-col overflow-hidden bg-background">
           <a href="#partner-main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:rounded-xl focus:bg-background focus:p-4">{t("common:accessibility.skipToContent")}</a>
           <SidebarProvider

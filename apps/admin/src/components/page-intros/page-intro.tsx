@@ -29,18 +29,19 @@ export function PageIntro({ page }: { page: PageIntroId }) {
   const seen = intros?.seen ?? null;
   const firstPageView = intros?.firstPageView ?? false;
   const shownThisVisit = intros?.shownThisVisit ?? null;
+  const onePerVisit = intros?.onePerVisit ?? true;
   const claim = intros?.claim;
   const businessId = intros?.businessId ?? null;
   const partnerId = intros?.partnerId ?? null;
 
   useEffect(() => {
     if (open || !claim) return;
-    const show = shouldShowPageIntro(page, { seen, shownThisVisit, firstPageView, onboarding: pathname.startsWith("/onboarding"), testCallActive: isTestCallActive() });
+    const show = shouldShowPageIntro(page, { seen, shownThisVisit, onePerVisit, firstPageView, onboarding: pathname.startsWith("/onboarding"), testCallActive: isTestCallActive() });
     // A second effect run for the same card, as React's strict mode makes, finds it claimed and open already.
     if (!show || shownThisVisit === page || !claim(page)) return;
     setOpen(true);
     telemetry.track("web.page.intro_shown", { ...(partnerId ? { partnerId } : { businessId }), pageId: page });
-  }, [businessId, claim, firstPageView, open, page, partnerId, pathname, seen, shownThisVisit, telemetry]);
+  }, [businessId, claim, firstPageView, onePerVisit, open, page, partnerId, pathname, seen, shownThisVisit, telemetry]);
 
   if (!intros) return null;
 
