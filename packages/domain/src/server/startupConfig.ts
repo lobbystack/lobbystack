@@ -68,6 +68,38 @@ const SHARED_ROUTING_SETTINGS = ["TELEPHONY_NUMBERS", "NUMBER_REGISTRATION_COUNT
 /** A Twilio number rings a staff phone first through the admin's webhooks, which dial GPT-Live at the project's SIP address. */
 const STAFF_FIRST_SETTINGS: Setting[] = [{ name: "OPENAI_PROJECT_ID", apps: BOTH }];
 
+export type StartupFeatures = { email: boolean; embeddings: boolean; rerank: string | false; firecrawl: boolean; polar: boolean; stripeConnect: boolean; turnstile: boolean; objectStorage: boolean };
+
+/** The apps that read each optional feature's settings. An app reports only its own, so a feature it never uses doesn't show as off. */
+const FEATURE_APPS: Record<keyof StartupFeatures, readonly StartupService[]> = {
+  email: WORKER,
+  embeddings: BOTH,
+  rerank: BOTH,
+  firecrawl: WORKER,
+  polar: BOTH,
+  stripeConnect: BOTH,
+  turnstile: ADMIN,
+  objectStorage: BOTH,
+};
+
+function startupFeatures(service: StartupService, env: Env): Partial<StartupFeatures> {
+  const read: { [K in keyof StartupFeatures]: () => StartupFeatures[K] } = {
+    email: () => isSet(env, "SMTP_HOST"),
+    embeddings: () => createEmbeddingProvider(env) !== undefined,
+    rerank: () => createKnowledgeReranker(env)?.name ?? false,
+    firecrawl: () => isSet(env, "FIRECRAWL_API_KEY"),
+    polar: () => isSet(env, "POLAR_ACCESS_TOKEN") && isSet(env, "POLAR_ORGANIZATION_ID"),
+    stripeConnect: () => partnerFeatures(env).stripeConnect,
+    turnstile: () => isSet(env, "TURNSTILE_SECRET_KEY"),
+    objectStorage: () => configuredStorageProvider(env) === "s3",
+  };
+  const features: Partial<Record<keyof StartupFeatures, StartupFeatures[keyof StartupFeatures]>> = {};
+  for (const name of Object.keys(FEATURE_APPS) as (keyof StartupFeatures)[]) {
+    if (FEATURE_APPS[name].includes(service)) features[name] = read[name]();
+  }
+  return features as Partial<StartupFeatures>;
+}
+
 export type StartupConfigSummary = {
   event: "startup.config";
   service: StartupService;
@@ -82,15 +114,20 @@ export type StartupConfigSummary = {
   unsetRouting: string[];
   /** For each capability this app serves, such as `numbers:ES`, the settings it needs that aren't set, as `NAME (apps)`. */
   missing: Record<string, string[]>;
-  /** `rerank` names the reranker written conversations use, such as `responses:gpt-5.4-nano`, or is false. */
-  features: { email: boolean; embeddings: boolean; rerank: string | false; firecrawl: boolean; polar: boolean; stripeConnect: boolean; turnstile: boolean; objectStorage: boolean };
+  /** The optional features this app reads. `rerank` names the reranker written conversations use, such as `responses:gpt-5.4-nano`, or is false. */
+  features: Partial<StartupFeatures>;
 };
 
 export type StartupConfigWarning = {
   event: "startup.config_warning";
   service: StartupService;
-  /** Capabilities routed to a carrier that has no credentials, such as `{ "numbers:ES": "telnyx" }`. */
-  noCredentials: Record<string, CarrierId>;
+  /**
+   * Capabilities routed to a carrier that has no credentials, such as
+   * `{ "numbers:ES": "telnyx" }`. PostHog Logs replaces the value of any
+   * attribute whose name contains a sensitive word, such as "credential", so
+   * no attribute here may use one: https://posthog.com/docs/logs/pii-scrubbing
+   */
+  carriersUnconfigured: Record<string, CarrierId>;
   missing: Record<string, string[]>;
   /** Routing settings that don't parse. */
   invalid: string[];
@@ -131,14 +168,14 @@ export function startupConfig(service: StartupService, input: { version: string;
   const { routes, invalid } = parsedRouting(env);
   const registrationCountries = listedNumberRegistrationCountries(env);
   const missing: Record<string, string[]> = {};
-  const noCredentials: Record<string, CarrierId> = {};
+  const carriersUnconfigured: Record<string, CarrierId> = {};
 
   // A capability counts when its setting names the carrier, or when it falls
   // back to a carrier that has credentials. A deployment that sells no
   // numbers doesn't warn about Twilio.
   const check = (key: string, carrier: CarrierId, explicit: boolean, apps: readonly StartupService[], settings: Setting[]) => {
     if (!apps.includes(service) || (!explicit && !carriers[carrier])) return;
-    if (!carriers[carrier]) noCredentials[key] = carrier;
+    if (!carriers[carrier]) carriersUnconfigured[key] = carrier;
     const names = [...CREDENTIALS[carrier], ...settings].filter((setting) => setting.apps.includes(service) && !isSet(env, setting.name)).map(label);
     if (names.length) missing[key] = [...new Set(names)];
   };
@@ -188,19 +225,10 @@ export function startupConfig(service: StartupService, input: { version: string;
     registrationCountries,
     unsetRouting: SHARED_ROUTING_SETTINGS.filter((name) => !isSet(env, name)),
     missing,
-    features: {
-      email: isSet(env, "SMTP_HOST"),
-      embeddings: createEmbeddingProvider(env) !== undefined,
-      rerank: createKnowledgeReranker(env)?.name ?? false,
-      firecrawl: isSet(env, "FIRECRAWL_API_KEY"),
-      polar: isSet(env, "POLAR_ACCESS_TOKEN") && isSet(env, "POLAR_ORGANIZATION_ID"),
-      stripeConnect: partnerFeatures(env).stripeConnect,
-      turnstile: isSet(env, "TURNSTILE_SECRET_KEY"),
-      objectStorage: configuredStorageProvider(env) === "s3",
-    },
+    features: startupFeatures(service, env),
   };
-  const warn = Object.keys(missing).length > 0 || Object.keys(noCredentials).length > 0 || ownInvalid.length > 0;
-  return { summary, warning: warn ? { event: "startup.config_warning", service, noCredentials, missing, invalid: ownInvalid } : null };
+  const warn = Object.keys(missing).length > 0 || Object.keys(carriersUnconfigured).length > 0 || ownInvalid.length > 0;
+  return { summary, warning: warn ? { event: "startup.config_warning", service, carriersUnconfigured, missing, invalid: ownInvalid } : null };
 }
 
 /** The same record as flat OTel log attributes, with nested parts as JSON. */

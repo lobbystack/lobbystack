@@ -1,7 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
-import { businessInvitations } from "@lobbystack/db";
+import { businessInvitations, inOrder } from "@lobbystack/db";
 import { inviteMember, removeMember, revokeInvitation } from "@lobbystack/domain";
 import { isUuid } from "@lobbystack/shared";
 import { jsonError } from "@/lib/api-helpers";
@@ -14,10 +14,10 @@ const roles = ["business_admin", "scheduler", "viewer"] as const;
 type InviteRole = (typeof roles)[number];
 
 export const GET = operatorRoute(async ({ businessId, transaction }) => NextResponse.json(await transaction(async (tx) => {
-  const [members, invitations] = await Promise.all([
+  const [members, invitations] = await inOrder([
     // RLS hides other users' rows from the app role, so read members through this function.
-    tx.execute<{ joinedAt: string }>(sql`select membership_id as "membershipId", user_id as "userId", name, email, role, status, joined_at as "joinedAt" from app.list_business_members(${businessId}::uuid)`),
-    tx.select({ invitationId: businessInvitations.id, email: businessInvitations.email, role: businessInvitations.role, status: businessInvitations.status, transfersOwnership: businessInvitations.transfersOwnership, expiresAt: businessInvitations.expiresAt, invitedAt: businessInvitations.createdAt }).from(businessInvitations).where(eq(businessInvitations.businessId, businessId)),
+    () => tx.execute<{ joinedAt: string }>(sql`select membership_id as "membershipId", user_id as "userId", name, email, role, status, joined_at as "joinedAt" from app.list_business_members(${businessId}::uuid)`),
+    () => tx.select({ invitationId: businessInvitations.id, email: businessInvitations.email, role: businessInvitations.role, status: businessInvitations.status, transfersOwnership: businessInvitations.transfersOwnership, expiresAt: businessInvitations.expiresAt, invitedAt: businessInvitations.createdAt }).from(businessInvitations).where(eq(businessInvitations.businessId, businessId)),
   ]);
   // Raw queries return Postgres timestamp text, which Safari's Date can't parse; send ISO like invitedAt.
   return { members: members.rows.map((member) => ({ ...member, joinedAt: new Date(member.joinedAt).toISOString() })), invitations };
