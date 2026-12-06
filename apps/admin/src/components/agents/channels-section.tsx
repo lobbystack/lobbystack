@@ -24,7 +24,7 @@ import type { PhoneNumberViewModel } from "@/lib/page-view-models";
 import { formatPhoneNumberDisplay } from "@/lib/phone";
 import { requestJson } from "@/lib/request-json";
 
-type NumbersResponse = { phoneNumbers: PhoneNumberViewModel[]; extraNumbers?: { available: boolean } };
+type NumbersResponse = { phoneNumbers: PhoneNumberViewModel[]; activeClaim?: { id: string; status: string } | null; extraNumbers?: { available: boolean } };
 type WidgetKey = { id: string; agentId: string | null; label: string | null; status: "active" | "disabled" | "revoked" };
 type KeysResponse = { keys: WidgetKey[] };
 
@@ -155,6 +155,8 @@ export function ChannelsSection({ agentId }: { agentId: string }) {
   const mine = liveNumbers.filter((number) => ownerOf(number.agentId) === agentId);
   const elsewhere = liveNumbers.filter((number) => ownerOf(number.agentId) !== agentId);
   const numberName = (number: PhoneNumberViewModel) => formatPhoneNumberDisplay(number.e164, i18n.language);
+  // A claim still buying the workspace's first number, which goes to the default agent.
+  const settingUp = !liveNumbers.length && isDefault && Boolean(numbers.data?.activeClaim);
 
   const keys = (widgets.data?.keys ?? []).filter((key) => key.status !== "revoked" && ownerOf(key.agentId) === agentId);
   const keyName = (key: WidgetKey) => key.label || t("settings:widget.keys.untitled");
@@ -173,7 +175,7 @@ export function ChannelsSection({ agentId }: { agentId: string }) {
           })}
           {!mine.length ? (
             <ChannelRow
-              actions={canManage ? <>
+              actions={canManage && !settingUp ? <>
                 {/* An agent can take a number over from another agent, or get its own: the first from the plan, then extra ones. */}
                 {elsewhere.length ? (
                   <DropdownMenu>
@@ -196,7 +198,7 @@ export function ChannelsSection({ agentId }: { agentId: string }) {
                 {liveNumbers.length && numbers.data?.extraNumbers?.available ? <Button nativeButton={false} render={<Link href={agentHref(agentId, "channels/phone")} />} size="sm">{t("nav:channels.buyNumber")}</Button> : null}
               </> : null}
               icon={Phone}
-              title={<span className="text-muted-foreground">{t("nav:channels.noNumber")}</span>}
+              title={<span className="text-muted-foreground">{t(settingUp ? "settings:phoneNumber.picker.claiming" : "nav:channels.noNumber")}</span>}
             />
           ) : null}
         </ItemGroup>
