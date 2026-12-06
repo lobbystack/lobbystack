@@ -1,4 +1,5 @@
 import { localizedRouteMeta } from "@/marketing/lib/localized-markdown"
+import { featureIndexMarkdown } from "@/marketing/lib/feature-index"
 import { markdownResponse } from "@/marketing/lib/markdown-response"
 import { absoluteUrl } from "@/marketing/lib/seo"
 
@@ -25,13 +26,14 @@ LobbyStack je AI recepcioner otvorenog koda za male firme koje primaju mnogo poz
 - Predaja čoveku kroz preusmeravanje, poruke i obaveštenja timu.
 - Obaveštenja vlasniku e-poštom, uz opciona SMS obaveštenja na plaćenim paketima.
 - Kontrolna tabla, istorija poziva, snimci, transkripti, rezimei, profili kontakata, analitika i pregled stavki koje traže akciju.
-- Odgovori na jeziku pozivaoca.
+- Govori više od 70 jezika i prelazi na jezik pozivaoca.
 
+${featureIndexMarkdown("sr")}
 ## Svaki paket uključuje
 
-Svaki paket uključuje glasovne pozive u pregledaču, tokove rada opisane običnim jezikom, zakazivanje termina, rezimee poziva, obaveštenja e-poštom, bazu znanja, kontrolnu tablu, istoriju poziva i neograničen broj istovremenih poziva.
+Svaki paket uključuje glasovne pozive u pregledaču, tokove rada opisane običnim jezikom, zakazivanje termina, rezimee poziva, obaveštenja e-poštom, bazu znanja, kontrolnu tablu i istoriju poziva. Free prima 5 poziva istovremeno, Starter 10, a Pro nema ograničenje.
 
-Free uključuje 30 minuta razgovora i broj iz SAD ili Kanade besplatno 14 dana. Starter i Pro uključuju namenski broj telefona za dolazne pozive i preusmeravanje. Ograničenja paketa za pokušaje preusmeravanja i SMS segmente za obaveštenja navedena su u poređenju cena.
+Free uključuje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana. Starter i Pro uključuju namenski broj telefona za dolazne pozive i preusmeravanje. Ograničenja paketa za pokušaje preusmeravanja i SMS segmente za obaveštenja navedena su u poređenju cena.
 `
 
 export const GET = () =>

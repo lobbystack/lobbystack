@@ -7,7 +7,7 @@ author: "Equipo de LobbyStack"
 category: "Novedades del producto"
 featured: false
 coverImage: "/illustrations/white-label-ai-receptionist-hero.webp"
-coverImageAlt: "Tarjeta beige de LobbyStack con el título en inglés How we built an open source white label AI receptionist"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «How we built an open source white label AI receptionist»"
 locale: "es"
 canonicalSlug: "white-label-ai-receptionist"
 ---
@@ -57,7 +57,7 @@ En algunos sitios aún aparece LobbyStack, y preferimos decirlo en la [página d
 
 - **SMS.** Todos los negocios envían SMS desde nuestro número gratuito verificado. Los operadores esperan la marca verificada de ese número en el primer SMS y en las respuestas a HELP, así que esos mensajes nombran a LobbyStack junto al negocio. Los demás SMS solo nombran al negocio.
 - **Inicio de sesión con Google.** Mostraría el nombre de nuestra aplicación de Google, así que los dominios de socios solo ofrecen correo y contraseña.
-- **Google Calendar e Instagram.** Sus pantallas de consentimiento muestran el nombre de nuestra aplicación. La respuesta vuelve al dominio del socio.
+- **Google Calendar.** Su pantalla de consentimiento muestra el nombre de nuestra aplicación. La respuesta vuelve al dominio del socio.
 
 ## Una sola bolsa de minutos para todos los clientes
 
@@ -97,7 +97,7 @@ Las agencias venden la misma configuración muchas veces, así que creamos tres 
 
 Las **plantillas** copian los ajustes de la recepcionista de un negocio, sus horarios, servicios, reglas, preguntas frecuentes, SMS y documentos. Dejan fuera lo que pertenece a un solo negocio: su nombre, su sitio web, sus números, su propietario y el saludo que lo nombra. Las plantillas usan el mismo formato de archivo que `lobbystack onboard`, nuestra herramienta de línea de comandos, así que solo mantenemos un formato.
 
-Las **demos** crean una recepcionista a partir del sitio web de un cliente potencial. La agencia la publica, envía un enlace seguro en su propio dominio, y el cliente potencial habla con una recepcionista que ya conoce su negocio. Cuando la reclama, la demo pasa a ser uno de los negocios del socio, con el cliente potencial como propietario. Las llamadas de demo usan la bolsa del socio como las de cualquier cliente, así que un socio en Free puede hacer algunas demos con sus 30 minutos.
+Las **demos** crean una recepcionista a partir del sitio web de un cliente potencial. La agencia la publica, envía un enlace seguro en su propio dominio, y el cliente potencial habla con una recepcionista que ya conoce su negocio. Cuando la reclama, la demo pasa a ser uno de los negocios del socio, con el cliente potencial como propietario. Las llamadas de demo usan la bolsa del socio como las de cualquier cliente, así que un socio en Free puede hacer algunas demos con sus 30 minutos al mes.
 
 Las **claves de plataforma** permiten que el código de la agencia cree negocios a través de la [API v1](/es/docs/api/). El socio crea las claves en su consola, y cada clave solo llega a los negocios de ese socio. La misma clave funciona con `lobbystack onboard`, que crea un negocio a partir de un archivo YAML y, si lo vuelve a ejecutar, solo cambia lo que difiere.
 
@@ -145,7 +145,7 @@ Es una recepcionista con IA que una agencia o un revendedor vende a sus clientes
 
 ### ¿Cuánto cuesta LobbyStack White Label?
 
-El nivel Free cuesta $0 e incluye 30 minutos de voz, 50 chats y un número de prueba de 14 días. Los niveles de pago cuestan $49, $199 y $499 al mes, en octubre de 2026, cada uno con una bolsa compartida más grande y números de teléfono incluidos.
+El nivel Free cuesta $0 e incluye 30 minutos de voz y 50 chats al mes, además de un número de prueba de 14 días. Los niveles de pago cuestan $49, $199 y $499 al mes, en octubre de 2026, cada uno con una bolsa compartida más grande y números de teléfono incluidos.
 
 ### ¿Puedo autoalojar LobbyStack White Label?
 
@@ -153,7 +153,7 @@ Sí. El código tiene licencia MIT, y cada función de socio funciona en sus pro
 
 ### ¿Ven mis clientes el nombre de LobbyStack en algún momento?
 
-En el inicio de sesión, el panel, los correos y el widget ven su marca. El primer SMS a cada cliente y las respuestas a HELP nombran a LobbyStack, como exigen los operadores, y las pantallas de consentimiento de Google Calendar e Instagram muestran el nombre de nuestra aplicación.
+En el inicio de sesión, el panel, los correos y el widget ven su marca. El primer SMS a cada cliente y las respuestas a HELP nombran a LobbyStack, como exigen los operadores, y la pantalla de consentimiento de Google Calendar muestra el nombre de nuestra aplicación.
 
 ## Pruébelo
 

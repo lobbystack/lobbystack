@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { ConfirmActionDialog } from "./confirm-action-dialog";
 import { PasskeyRowsSkeleton, PasskeysCardSkeleton } from "./loading-skeletons";
 import { Button } from "./ui/button";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "./ui/dialog";
+import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "./ui/dialog";
 import { EmptyState } from "./ui/empty-state";
 import { Field, FieldError, FieldLabel } from "./ui/field";
 import { Input } from "./ui/input";
@@ -127,7 +127,7 @@ export function AccountPasskeys() {
       </div>
       <Dialog onOpenChange={closeRename} open={renaming !== null}>
         <DialogContent size="sm">
-          <DialogHeader><DialogTitle>{t("account.passkeys.rename.title")}</DialogTitle><DialogDescription>{t("account.passkeys.rename.description")}</DialogDescription></DialogHeader>
+          <DialogHeader><DialogTitle>{t("account.passkeys.rename.title")}</DialogTitle></DialogHeader>
           <form className="flex flex-col gap-6" noValidate onSubmit={submitRename}>
             <Field data-invalid={renameError ? true : undefined}>
               <FieldLabel htmlFor={nameId}>{t("account.passkeys.rename.label")}</FieldLabel>

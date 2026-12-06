@@ -1,8 +1,14 @@
 import {
   brandForBusiness,
   brandForHostReference,
+  answerKnowledgeQuestionForApi,
   cancelAppointmentForApi,
   cancelKnowledgeSourceForApi,
+  completeMessageForApi,
+  dismissKnowledgeQuestionForApi,
+  getCallRecordingForApi,
+  listKnowledgeQuestionsForApi,
+  searchKnowledgeForApi,
   claimPhoneNumberForApi,
   claimExtraPhoneNumberForApi,
   createExtraNumbersCheckoutForApi,
@@ -98,6 +104,7 @@ import {
   updateTeamMemberForApi,
   updateWidgetKeyForApi,
   updateWebhookEndpoint,
+  type ApiCaller,
   type CalendarAccess,
   type DomainContext,
   type WebhookEndpointDetail,
@@ -130,6 +137,8 @@ import {
   apiContactUpdateSchema,
   apiKnowledgeEntryCreateSchema,
   apiKnowledgeEntryUpdateSchema,
+  apiKnowledgeQuestionAnswerSchema,
+  apiKnowledgeSearchSchema,
   apiKnowledgeSourceCreateSchema,
   apiKnowledgeSourceUpdateSchema,
   apiKnowledgeUploadCompleteSchema,
@@ -146,10 +155,11 @@ import {
   apiWebhookEndpointUpdateSchema,
   apiWidgetKeyCreateSchema,
   apiWidgetKeyUpdateSchema,
-  isWidgetKeyIssuanceEnabled,
   webhookEventScope,
   type ApiWebhookEndpoint,
   PLATFORM_USER_INVITATIONS_PER_DAY,
+  type ApiKeyScope,
+  type ApiOperationId,
   type WebhookEventType,
 } from "@lobbystack/shared";
 
@@ -167,25 +177,45 @@ import { withStripeConnect } from "../stripe-connect";
 import { guardedNumberSearch } from "@lobbystack/providers/telephony/registry";
 import { getNumberClaimTokenSecret, getTelephony, numbersConfigured } from "../telephony";
 import { hasVerifiedPhone } from "../verified-phone";
-import { data, handleApiRequest, pageQuery, queryParam, readApiBody, uuidParam, type ApiCredential, type RestApiCaller } from "./http";
+import { data, handleApiRequest, pageQuery, queryParam, readApiBody, uuidParam, type ApiCredential, type ApiResult, type HandlerInputFor, type McpCredential } from "./http";
 import { partnerV1 } from "./partner-routes";
 
 // One function per v1 operation. The route files under app/api/v1 only bind
-// these to HTTP methods, so tests can call the same functions.
+// these to HTTP methods, so tests can call the same functions, and the MCP
+// server's generated tools call them too.
 
-type Params<T extends string> = { params: Promise<Record<T, string>> };
+/** What one v1 operation gets: the request and its caller, and the path's values. */
+export type V1OperationInput<Id extends ApiOperationId> = HandlerInputFor<Id> & { params: Record<string, string> };
+export type V1Operation<Id extends ApiOperationId> = (input: V1OperationInput<Id>) => Promise<ApiResult>;
+
+/** A v1 REST handler, as a route file exports it. */
+export type V1RouteHandler = (request: Request, route?: { params: Promise<Record<string, string>> }) => Promise<Response>;
+
+function operation<Id extends ApiOperationId>(_id: Id, run: V1Operation<Id>): V1Operation<Id> {
+  return run;
+}
+
+/** Puts each operation behind the REST pipeline: key, scope, business, rate limit and idempotency. */
+function bindOperations<Operations extends { [Id in ApiOperationId]?: V1Operation<Id> }>(operations: Operations): Record<keyof Operations, V1RouteHandler> {
+  return Object.fromEntries(Object.entries(operations).map(([id, run]) => [id, async (request: Request, route?: { params: Promise<Record<string, string>> }) => {
+    const params = route ? await route.params : {};
+    return await handleApiRequest(request, id as ApiOperationId, async (input) => await (run as V1Operation<ApiOperationId>)({ ...input, params } as V1OperationInput<ApiOperationId>));
+  }])) as unknown as Record<keyof Operations, V1RouteHandler>;
+}
 
 function toApiEndpoint(endpoint: WebhookEndpointDetail): ApiWebhookEndpoint {
   return { id: endpoint.id, url: endpoint.url, description: endpoint.description, events: endpoint.events, status: endpoint.status, disabled_reason: endpoint.disabled_reason, created_at: endpoint.created_at, updated_at: endpoint.updated_at };
 }
 
 // An event carries the same data as the matching read endpoint, so subscribing to it needs that read scope.
-function requireEventScopes(credential: ApiCredential, events: readonly WebhookEventType[]): void {
+function requireEventScopes(credential: { scopes: readonly ApiKeyScope[] }, events: readonly WebhookEventType[]): void {
   const missing = [...new Set(events.map((event) => webhookEventScope[event]))].filter((scope) => !credential.scopes.includes(scope));
   if (missing.length) throw new PublicApiError(403, "insufficient_scope", `This API key needs ${missing.join(", ")} to subscribe to these events.`);
 }
 
-function webhookManager(caller: RestApiCaller): WebhookManager {
+function webhookManager(caller: ApiCaller): WebhookManager {
+  // MCP offers no webhook tools: an endpoint belongs to the key that made it.
+  if (caller.grantId !== undefined || caller.actor === "partner_member") throw new PublicApiError(403, "forbidden", "Webhooks are managed with an API key.");
   if (caller.platformKeyId !== undefined && caller.partnerId !== undefined) return { kind: "platform_key", platformKeyId: caller.platformKeyId, groupId: caller.groupId, partnerId: caller.partnerId };
   if (caller.platformKeyId !== undefined) return { kind: "platform_key", platformKeyId: caller.platformKeyId, groupId: caller.groupId, actingUserId: caller.actingUserId };
   return { kind: "api_key", apiKeyId: caller.apiKeyId };
@@ -197,7 +227,7 @@ function checkoutAvailable(plan: "starter" | "pro", interval: "monthly" | "annua
 }
 
 /** A managed plan bypasses Polar, so only the host's own platform keys, with access to every business, may set one. A partner's key never has that access. */
-function requireOperatorKey(credential: ApiCredential): void {
+function requireOperatorKey(credential: ApiCredential | McpCredential): void {
   if (credential.kind === "platform_key") refusePartnerPlatformKey(credential, "managed_plan");
   if (credential.kind !== "platform_key" || credential.access !== "all") throw new PublicApiError(403, "forbidden", "Only an operator's platform key, one with access to every business, can manage a plan outside Polar.");
 }
@@ -224,7 +254,7 @@ function requireActingUser(actingUserId: string | null): string {
 }
 
 /** Who claims a number: the account the caller acts as, or a partner's platform key itself, since the partner has no account. */
-async function numberClaimant(context: DomainContext, caller: RestApiCaller, credential: ApiCredential): Promise<{ userId: string } | { platformKeyId: string; scopes: readonly string[] }> {
+async function numberClaimant(context: DomainContext, caller: ApiCaller, credential: { scopes: readonly ApiKeyScope[] }): Promise<{ userId: string } | { platformKeyId: string; scopes: readonly string[] }> {
   if (caller.platformKeyId !== undefined && caller.partnerId !== undefined) return { platformKeyId: caller.platformKeyId, scopes: credential.scopes };
   return { userId: await resolveActingUserId(context, caller) };
 }
@@ -358,15 +388,20 @@ function enumParam<T extends string>(request: Request, name: string, values: rea
   return value as T;
 }
 
-export const v1 = {
-  getMe: (request: Request) => handleApiRequest(request, "getMe", async ({ context, caller, credential }) => {
+/**
+ * The v1 operations, one function each, behind the REST pipeline: the route
+ * files bind them to HTTP through v1, and the MCP server calls them through
+ * its generated tools, so both run the same code.
+ */
+export const v1Operations = {
+  getMe: operation("getMe", async ({ context, caller, credential }) => {
     if (credential.kind === "platform_key") return { body: data(await getPlatformMeForApi(context, credential, caller?.platformKeyId !== undefined ? caller : null)) };
     if (caller?.apiKeyId === undefined) throw new Error("A per-business key always has its business.");
     return { body: data(await getMeForApi(context, caller)) };
   }),
-  getBusiness: (request: Request) => handleApiRequest(request, "getBusiness", async ({ context, caller }) => ({ body: data(await getBusinessForApi(context, caller)) })),
-  updateBusiness: (request: Request) => handleApiRequest(request, "updateBusiness", async ({ context, caller }) => ({ body: data(await updateBusinessForApi(context, caller, await readApiBody(request, apiBusinessUpdateSchema))) })),
-  createBusiness: (request: Request) => handleApiRequest(request, "createBusiness", async ({ context, credential, actingUserId, idempotencyKey }) => {
+  getBusiness: operation("getBusiness", async ({ context, caller }) => ({ body: data(await getBusinessForApi(context, caller)) })),
+  updateBusiness: operation("updateBusiness", async ({ request, context, caller }) => ({ body: data(await updateBusinessForApi(context, caller, await readApiBody(request, apiBusinessUpdateSchema))) })),
+  createBusiness: operation("createBusiness", async ({ request, context, credential, actingUserId, idempotencyKey }) => {
     if (!idempotencyKey) throw new Error("POST /businesses requires an Idempotency-Key.");
     const body = await readApiBody(request, apiBusinessCreateSchema);
     const requestHash = idempotencyRequestHash(body);
@@ -380,7 +415,7 @@ export const v1 = {
       : await createBusinessForApi(context, { key: credential, actingUserId: requireActingUser(actingUserId), idempotencyKey, requestHash, body });
     return { body: data(result.business), ...(result.replayed ? { headers: { "Idempotent-Replayed": "true" } } : {}) };
   }),
-  createUser: (request: Request) => handleApiRequest(request, "createUser", async ({ context, credential, idempotencyKey }) => {
+  createUser: operation("createUser", async ({ request, context, credential, idempotencyKey }) => {
     if (!idempotencyKey) throw new Error("POST /users requires an Idempotency-Key.");
     // A partner's key invites people to the partner's dashboard, under its brand.
     const appBaseUrl = credential.partnerId === undefined ? appOrigin() : await partnerOrigin(context, credential.partnerId);
@@ -401,26 +436,26 @@ export const v1 = {
     return { body: data(await inviteUserForApi({ auth: getAuthDatabase().db, app: getDatabase("lobbystack_app").db }, { key: credential, idempotencyKey, body, appBaseUrl })) };
   }),
   // A partner's group holds every business of the partner, so its keys list them all.
-  listBusinesses: (request: Request) => handleApiRequest(request, "listBusinesses", async ({ context, credential }) => ({ body: await listBusinessesForApi(context, { groupId: credential.group, ...pageQuery(request) }) })),
-  getBilling: (request: Request) => handleApiRequest(request, "getBilling", async ({ context, caller }) => ({ body: data(await getBillingForApi(context, caller)) })),
-  updateBilling: (request: Request) => handleApiRequest(request, "updateBilling", async ({ context, caller }) => ({ body: data(await updateBillingForApi(context, caller, await readApiBody(request, apiBillingUpdateSchema))) })),
-  createCheckout: (request: Request) => handleApiRequest(request, "createCheckout", async ({ context, caller }) => {
+  listBusinesses: operation("listBusinesses", async ({ request, context, credential }) => ({ body: await listBusinessesForApi(context, { groupId: credential.group, ...pageQuery(request) }) })),
+  getBilling: operation("getBilling", async ({ context, caller }) => ({ body: data(await getBillingForApi(context, caller)) })),
+  updateBilling: operation("updateBilling", async ({ request, context, caller }) => ({ body: data(await updateBillingForApi(context, caller, await readApiBody(request, apiBillingUpdateSchema))) })),
+  createCheckout: operation("createCheckout", async ({ request, context, caller }) => {
     refusePartnerPlatformKey(caller, "checkout");
     const body = await readApiBody(request, apiCheckoutCreateSchema);
     return { body: data(await createCheckoutForApi(context, caller, body, { available: checkoutAvailable(body.plan, body.interval) })) };
   }),
-  getCheckout: (request: Request, { params }: Params<"checkout_id">) => handleApiRequest(request, "getCheckout", async ({ context, caller }) => ({ body: data(await getCheckoutForApi(context, caller, uuidParam((await params).checkout_id, "checkout_id"))) })),
-  setManagedPlan: (request: Request) => handleApiRequest(request, "setManagedPlan", async ({ context, caller, credential }) => {
+  getCheckout: operation("getCheckout", async ({ params, context, caller }) => ({ body: data(await getCheckoutForApi(context, caller, uuidParam(params.checkout_id, "checkout_id"))) })),
+  setManagedPlan: operation("setManagedPlan", async ({ request, context, caller, credential }) => {
     requireOperatorKey(credential);
     await readApiBody(request, apiManagedPlanCreateSchema);
     return { body: data(await setManagedPlanForApi(context, caller)) };
   }),
-  endManagedPlan: (request: Request) => handleApiRequest(request, "endManagedPlan", async ({ context, caller, credential }) => {
+  endManagedPlan: operation("endManagedPlan", async ({ context, caller, credential }) => {
     requireOperatorKey(credential);
     return { body: data(await endManagedPlanForApi(context, caller)) };
   }),
-  listPhoneNumbers: (request: Request) => handleApiRequest(request, "listPhoneNumbers", async ({ context, caller }) => ({ body: { data: await listPhoneNumbersForApi(context, caller), next_cursor: null, has_more: false } })),
-  searchPhoneNumbers: (request: Request) => handleApiRequest(request, "searchPhoneNumbers", async ({ context, caller, credential }) => {
+  listPhoneNumbers: operation("listPhoneNumbers", async ({ context, caller }) => ({ body: { data: await listPhoneNumbersForApi(context, caller), next_cursor: null, has_more: false } })),
+  searchPhoneNumbers: operation("searchPhoneNumbers", async ({ request, context, caller, credential }) => {
     // A deployment with no carrier for numbers answers 503 phone_numbers_unavailable, before the search counts against the limit.
     if (!numbersConfigured()) throw new PublicApiError(503, "phone_numbers_unavailable", "Phone numbers aren't set up on this deployment.");
     const body = await readApiBody(request, apiPhoneNumberSearchSchema);
@@ -431,37 +466,37 @@ export const v1 = {
     const userId = await resolveActingUserId(context, caller);
     return { body: { data: await searchPhoneNumbersForApi(context, caller, body, { userId, provider: guardedNumberSearch(getTelephony().numbers, () => requireNumberSearchAllowed(userId)), claimTokenSecret: getNumberClaimTokenSecret() }), next_cursor: null, has_more: false } };
   }),
-  searchExtraPhoneNumbers: (request: Request) => handleApiRequest(request, "searchExtraPhoneNumbers", async ({ context, caller }) => {
+  searchExtraPhoneNumbers: operation("searchExtraPhoneNumbers", async ({ request, context, caller }) => {
     refusePartnerPlatformKey(caller, "extra_numbers");
     if (!numbersConfigured()) throw new PublicApiError(503, "phone_numbers_unavailable", "Phone numbers aren't set up on this deployment.");
     const body = await readApiBody(request, apiExtraPhoneNumberSearchSchema);
     const userId = await resolveActingUserId(context, caller);
     return { body: { data: await searchExtraPhoneNumbersForApi(context, caller, body, { provider: guardedNumberSearch(getTelephony().numbers, () => requireNumberSearchAllowed(userId)), claimTokenSecret: getNumberClaimTokenSecret() }), next_cursor: null, has_more: false } };
   }),
-  createExtraPhoneNumberClaim: (request: Request) => handleApiRequest(request, "createExtraPhoneNumberClaim", async ({ context, caller }) => {
+  createExtraPhoneNumberClaim: operation("createExtraPhoneNumberClaim", async ({ request, context, caller }) => {
     const body = await readApiBody(request, apiExtraPhoneNumberClaimCreateSchema);
     return { body: data(await claimExtraPhoneNumberForApi(context, caller, body, { claimTokenSecret: getNumberClaimTokenSecret() })) };
   }),
-  createExtraNumbersCheckout: (request: Request) => handleApiRequest(request, "createExtraNumbersCheckout", async ({ context, caller }) => {
+  createExtraNumbersCheckout: operation("createExtraNumbersCheckout", async ({ request, context, caller }) => {
     const body = await readApiBody(request, apiExtraNumbersCheckoutCreateSchema);
     return { body: data(await createExtraNumbersCheckoutForApi(context, caller, body, { available: Boolean(process.env.POLAR_ACCESS_TOKEN && process.env.POLAR_ORGANIZATION_ID && extraNumbersProductId(process.env)) })) };
   }),
-  getExtraNumbersCheckout: (request: Request, { params }: Params<"checkout_id">) => handleApiRequest(request, "getExtraNumbersCheckout", async ({ context, caller }) => ({ body: data(await getExtraNumbersCheckoutForApi(context, caller, uuidParam((await params).checkout_id, "checkout_id"))) })),
-  createPhoneNumberClaim: (request: Request) => handleApiRequest(request, "createPhoneNumberClaim", async ({ context, caller, credential }) => {
+  getExtraNumbersCheckout: operation("getExtraNumbersCheckout", async ({ params, context, caller }) => ({ body: data(await getExtraNumbersCheckoutForApi(context, caller, uuidParam(params.checkout_id, "checkout_id"))) })),
+  createPhoneNumberClaim: operation("createPhoneNumberClaim", async ({ request, context, caller, credential }) => {
     const body = await readApiBody(request, apiPhoneNumberClaimCreateSchema);
     // No network hash: customers of one integration platform claim from its addresses, so a per-network limit would let only one of them have a trial.
     return { body: data(await claimPhoneNumberForApi(context, caller, { offerToken: body.offer_token }, { ...await numberClaimant(context, caller, credential), claimTokenSecret: getNumberClaimTokenSecret() })) };
   }),
-  getPhoneNumberClaim: (request: Request, { params }: Params<"claim_id">) => handleApiRequest(request, "getPhoneNumberClaim", async ({ context, caller }) => ({ body: data(await getPhoneNumberClaimForApi(context, caller, uuidParam((await params).claim_id, "claim_id"))) })),
-  releasePhoneNumber: (request: Request, { params }: Params<"phone_number_id">) => handleApiRequest(request, "releasePhoneNumber", async ({ context, caller }) => ({ body: data(await releasePhoneNumberForApi(context, caller, uuidParam((await params).phone_number_id, "phone_number_id"))) })),
-  replacePhoneNumber: (request: Request, { params }: Params<"phone_number_id">) => handleApiRequest(request, "replacePhoneNumber", async ({ context, caller, credential }) => {
-    const phoneNumberId = uuidParam((await params).phone_number_id, "phone_number_id");
+  getPhoneNumberClaim: operation("getPhoneNumberClaim", async ({ params, context, caller }) => ({ body: data(await getPhoneNumberClaimForApi(context, caller, uuidParam(params.claim_id, "claim_id"))) })),
+  releasePhoneNumber: operation("releasePhoneNumber", async ({ params, context, caller }) => ({ body: data(await releasePhoneNumberForApi(context, caller, uuidParam(params.phone_number_id, "phone_number_id"))) })),
+  replacePhoneNumber: operation("replacePhoneNumber", async ({ request, params, context, caller, credential }) => {
+    const phoneNumberId = uuidParam(params.phone_number_id, "phone_number_id");
     const body = await readApiBody(request, apiPhoneNumberClaimCreateSchema);
     return { body: data(await claimPhoneNumberForApi(context, caller, { offerToken: body.offer_token, replaces: phoneNumberId }, { ...await numberClaimant(context, caller, credential), claimTokenSecret: getNumberClaimTokenSecret() })) };
   }),
-  getOnboarding: (request: Request) => handleApiRequest(request, "getOnboarding", async ({ context, caller }) => ({ body: data(await getOnboardingForApi(context, caller)) })),
-  updateOnboarding: (request: Request) => handleApiRequest(request, "updateOnboarding", async ({ context, caller }) => ({ body: data(await updateOnboardingForApi(context, caller, await readApiBody(request, apiOnboardingUpdateSchema))) })),
-  completeOnboarding: (request: Request) => handleApiRequest(request, "completeOnboarding", async ({ context, caller }) => {
+  getOnboarding: operation("getOnboarding", async ({ context, caller }) => ({ body: data(await getOnboardingForApi(context, caller)) })),
+  updateOnboarding: operation("updateOnboarding", async ({ request, context, caller }) => ({ body: data(await updateOnboardingForApi(context, caller, await readApiBody(request, apiOnboardingUpdateSchema))) })),
+  completeOnboarding: operation("completeOnboarding", async ({ request, context, caller }) => {
     const body = await readApiBody(request, apiOnboardingCompleteSchema);
     // A platform key onboarding businesses must not credit them to an affiliate code.
     if (body.referral_code !== undefined && caller.platformKeyId !== undefined) throw new PublicApiError(400, "invalid_request", "A platform key can't credit a referral. The business's owner can, with an API key they created.", [{ path: "referral_code", message: "Not accepted with a platform key." }]);
@@ -469,8 +504,8 @@ export const v1 = {
     const attribution = body.referral_code !== undefined ? { context: createDomainContext(), referredUserId: await resolveActingUserId(context, caller) } : undefined;
     return { body: data(await completeOnboardingForApi(context, caller, body, { attribution })) };
   }),
-  getTeam: (request: Request) => handleApiRequest(request, "getTeam", async ({ context, caller }) => ({ body: data(await getTeamForApi(context, caller)) })),
-  createTeamInvitation: (request: Request) => handleApiRequest(request, "createTeamInvitation", async ({ context, caller }) => {
+  getTeam: operation("getTeam", async ({ context, caller }) => ({ body: data(await getTeamForApi(context, caller)) })),
+  createTeamInvitation: operation("createTeamInvitation", async ({ request, context, caller }) => {
     const body = await readApiBody(request, apiTeamInvitationCreateSchema);
     // A partner's key invites as the partner, so its invitations count against the partner.
     if (caller.platformKeyId !== undefined && caller.partnerId !== undefined) {
@@ -480,191 +515,208 @@ export const v1 = {
     const userId = await resolveActingUserId(context, caller);
     return { body: data(await createTeamInvitationForApi(context, caller, body, { userId, beforeSend: () => requireInvitationAllowed(userId) })) };
   }),
-  revokeTeamInvitation: (request: Request, { params }: Params<"invitation_id">) => handleApiRequest(request, "revokeTeamInvitation", async ({ context, caller }) => {
-    const invitationId = uuidParam((await params).invitation_id, "invitation_id");
+  revokeTeamInvitation: operation("revokeTeamInvitation", async ({ params, context, caller }) => {
+    const invitationId = uuidParam(params.invitation_id, "invitation_id");
     await revokeTeamInvitationForApi(context, caller, invitationId);
     return { body: data({ id: invitationId, deleted: true }) };
   }),
-  updateTeamMember: (request: Request, { params }: Params<"membership_id">) => handleApiRequest(request, "updateTeamMember", async ({ context, caller }) => {
-    const membershipId = uuidParam((await params).membership_id, "membership_id");
+  updateTeamMember: operation("updateTeamMember", async ({ request, params, context, caller }) => {
+    const membershipId = uuidParam(params.membership_id, "membership_id");
     return { body: data(await updateTeamMemberForApi(context, caller, membershipId, await readApiBody(request, apiTeamMemberUpdateSchema))) };
   }),
-  removeTeamMember: (request: Request, { params }: Params<"membership_id">) => handleApiRequest(request, "removeTeamMember", async ({ context, caller }) => {
-    const membershipId = uuidParam((await params).membership_id, "membership_id");
+  removeTeamMember: operation("removeTeamMember", async ({ params, context, caller }) => {
+    const membershipId = uuidParam(params.membership_id, "membership_id");
     await removeTeamMemberForApi(context, caller, membershipId);
     return { body: data({ id: membershipId, deleted: true }) };
   }),
-  createClaimLink: (request: Request) => handleApiRequest(request, "createClaimLink", async ({ context, caller }) => {
+  createClaimLink: operation("createClaimLink", async ({ request, context, caller }) => {
     refusePartnerPlatformKey(caller, "claim_link");
     const body = await readApiBody(request, apiClaimLinkCreateSchema);
     const userId = await resolveActingUserId(context, caller);
     return { body: data(await createClaimLinkForApi(context, caller, body, { userId, beforeSend: () => requireInvitationAllowed(userId) })) };
   }),
-  listWidgetKeys: (request: Request) => handleApiRequest(request, "listWidgetKeys", async ({ context, caller }) => ({ body: { data: await listWidgetKeysForApi(context, caller), next_cursor: null, has_more: false } })),
-  createWidgetKey: (request: Request) => handleApiRequest(request, "createWidgetKey", async ({ context, caller }) => {
-    if (!isWidgetKeyIssuanceEnabled(process.env)) throw new PublicApiError(403, "forbidden", "Website chat widgets aren't available on this deployment yet.");
+  listWidgetKeys: operation("listWidgetKeys", async ({ context, caller }) => ({ body: { data: await listWidgetKeysForApi(context, caller), next_cursor: null, has_more: false } })),
+  createWidgetKey: operation("createWidgetKey", async ({ request, context, caller }) => {
     const input = await readApiBody(request, apiWidgetKeyCreateSchema);
     return { body: data(await createWidgetKeyForApi(context, caller, input, { appOrigin: await businessOrigin(context, caller.businessId) })) };
   }),
-  updateWidgetKey: (request: Request, { params }: Params<"widget_key_id">) => handleApiRequest(request, "updateWidgetKey", async ({ context, caller }) => {
-    const widgetKeyId = uuidParam((await params).widget_key_id, "widget_key_id");
+  updateWidgetKey: operation("updateWidgetKey", async ({ request, params, context, caller }) => {
+    const widgetKeyId = uuidParam(params.widget_key_id, "widget_key_id");
     return { body: data(await updateWidgetKeyForApi(context, caller, widgetKeyId, await readApiBody(request, apiWidgetKeyUpdateSchema))) };
   }),
-  listRules: (request: Request) => handleApiRequest(request, "listRules", async ({ context, caller }) => ({ body: { data: await listRulesForApi(context, caller), next_cursor: null, has_more: false } })),
-  createRule: (request: Request) => handleApiRequest(request, "createRule", async ({ context, caller }) => ({ body: data(await createRuleForApi(context, caller, await readApiBody(request, apiRuleCreateSchema))) })),
-  updateRule: (request: Request, { params }: Params<"rule_id">) => handleApiRequest(request, "updateRule", async ({ context, caller }) => {
-    const ruleId = uuidParam((await params).rule_id, "rule_id");
+  listRules: operation("listRules", async ({ context, caller }) => ({ body: { data: await listRulesForApi(context, caller), next_cursor: null, has_more: false } })),
+  createRule: operation("createRule", async ({ request, context, caller }) => ({ body: data(await createRuleForApi(context, caller, await readApiBody(request, apiRuleCreateSchema))) })),
+  updateRule: operation("updateRule", async ({ request, params, context, caller }) => {
+    const ruleId = uuidParam(params.rule_id, "rule_id");
     return { body: data(await updateRuleForApi(context, caller, ruleId, await readApiBody(request, apiRuleUpdateSchema))) };
   }),
-  deleteRule: (request: Request, { params }: Params<"rule_id">) => handleApiRequest(request, "deleteRule", async ({ context, caller }) => {
-    const ruleId = uuidParam((await params).rule_id, "rule_id");
+  deleteRule: operation("deleteRule", async ({ params, context, caller }) => {
+    const ruleId = uuidParam(params.rule_id, "rule_id");
     await deleteRuleForApi(context, caller, ruleId);
     return { body: data({ id: ruleId, deleted: true }) };
   }),
-  reorderRules: (request: Request) => handleApiRequest(request, "reorderRules", async ({ context, caller }) => ({ body: { data: await reorderRulesForApi(context, caller, await readApiBody(request, apiRuleReorderSchema)), next_cursor: null, has_more: false } })),
-  getReceptionist: (request: Request) => handleApiRequest(request, "getReceptionist", async ({ context, caller }) => ({ body: data(await getReceptionistForApi(context, caller)) })),
-  listAgents: (request: Request) => handleApiRequest(request, "listAgents", async ({ context, caller }) => ({ body: { data: await listAgentsForApi(context, caller), next_cursor: null, has_more: false } })),
-  getAgent: (request: Request, { params }: Params<"agent_id">) => handleApiRequest(request, "getAgent", async ({ context, caller }) => ({ body: data(await getAgentForApi(context, caller, uuidParam((await params).agent_id, "agent_id"))) })),
-  updateReceptionist: (request: Request) => handleApiRequest(request, "updateReceptionist", async ({ context, caller }) => ({ body: data(await updateReceptionistForApi(context, caller, await readApiBody(request, apiReceptionistUpdateSchema))) })),
-  createCalendarConnectLink: (request: Request) => handleApiRequest(request, "createCalendarConnectLink", async ({ context, caller }) => {
+  reorderRules: operation("reorderRules", async ({ request, context, caller }) => ({ body: { data: await reorderRulesForApi(context, caller, await readApiBody(request, apiRuleReorderSchema)), next_cursor: null, has_more: false } })),
+  getReceptionist: operation("getReceptionist", async ({ context, caller }) => ({ body: data(await getReceptionistForApi(context, caller)) })),
+  listAgents: operation("listAgents", async ({ context, caller }) => ({ body: { data: await listAgentsForApi(context, caller), next_cursor: null, has_more: false } })),
+  getAgent: operation("getAgent", async ({ params, context, caller }) => ({ body: data(await getAgentForApi(context, caller, uuidParam(params.agent_id, "agent_id"))) })),
+  updateReceptionist: operation("updateReceptionist", async ({ request, context, caller }) => ({ body: data(await updateReceptionistForApi(context, caller, await readApiBody(request, apiReceptionistUpdateSchema))) })),
+  createCalendarConnectLink: operation("createCalendarConnectLink", async ({ context, caller }) => {
     requireCalendarProvider("google");
     if (!calendarSigningConfigured()) throw calendarUnavailable("google");
     const origin = await businessOrigin(context, caller.businessId);
     return { body: data(await createCalendarConnectLinkForApi(context, caller, { link: ({ businessId }) => createCalendarConnectLink({ origin, businessId }) })) };
   }),
-  createCalcomConnectLink: (request: Request) => handleApiRequest(request, "createCalcomConnectLink", async ({ context, caller }) => {
+  createCalcomConnectLink: operation("createCalcomConnectLink", async ({ context, caller }) => {
     requireCalendarProvider("calcom");
     if (!calendarSigningConfigured()) throw calendarUnavailable("calcom");
     const origin = await businessOrigin(context, caller.businessId);
     return { body: data(await createCalendarConnectLinkForApi(context, caller, { provider: "calcom", link: ({ businessId }) => createCalendarConnectLink({ origin, businessId, provider: "calcom" }) })) };
   }),
-  createCalendlyConnectLink: (request: Request) => handleApiRequest(request, "createCalendlyConnectLink", async ({ context, caller }) => {
+  createCalendlyConnectLink: operation("createCalendlyConnectLink", async ({ context, caller }) => {
     requireCalendarProvider("calendly");
     if (!calendarSigningConfigured()) throw calendarUnavailable("calendly");
     const origin = await businessOrigin(context, caller.businessId);
     return { body: data(await createCalendarConnectLinkForApi(context, caller, { provider: "calendly", requireAdmin: true, link: ({ businessId }) => createCalendarConnectLink({ origin, businessId, provider: "calendly" }) })) };
   }),
-  listCalendarConnections: (request: Request) => handleApiRequest(request, "listCalendarConnections", async ({ context, caller }) => ({ body: { data: await listCalendarConnectionsForApi(context, caller), next_cursor: null, has_more: false } })),
-  listAccountCalendars: (request: Request, { params }: Params<"connection_id">) => handleApiRequest(request, "listAccountCalendars", async ({ context, caller }) => {
-    const connectionId = uuidParam((await params).connection_id, "connection_id");
+  listCalendarConnections: operation("listCalendarConnections", async ({ context, caller }) => ({ body: { data: await listCalendarConnectionsForApi(context, caller), next_cursor: null, has_more: false } })),
+  listAccountCalendars: operation("listAccountCalendars", async ({ params, context, caller }) => {
+    const connectionId = uuidParam(params.connection_id, "connection_id");
     return { body: { data: await listAccountCalendarsForApi(context, caller, connectionId, calendarAccess), next_cursor: null, has_more: false } };
   }),
-  updateCalendarConnection: (request: Request, { params }: Params<"connection_id">) => handleApiRequest(request, "updateCalendarConnection", async ({ context, caller }) => {
-    const connectionId = uuidParam((await params).connection_id, "connection_id");
+  updateCalendarConnection: operation("updateCalendarConnection", async ({ request, params, context, caller }) => {
+    const connectionId = uuidParam(params.connection_id, "connection_id");
     return { body: data(await updateCalendarConnectionForApi(context, caller, connectionId, await readApiBody(request, apiCalendarConnectionUpdateSchema), calendarAccess)) };
   }),
-  deleteCalendarConnection: (request: Request, { params }: Params<"connection_id">) => handleApiRequest(request, "deleteCalendarConnection", async ({ context, caller }) => {
-    const connectionId = uuidParam((await params).connection_id, "connection_id");
+  deleteCalendarConnection: operation("deleteCalendarConnection", async ({ params, context, caller }) => {
+    const connectionId = uuidParam(params.connection_id, "connection_id");
     await deleteCalendarConnectionForApi(context, caller, connectionId);
     return { body: data({ id: connectionId, deleted: true }) };
   }),
   // Alerts belong to the account the key acts as, which RLS lets change only its own: they run with the dashboard's database role.
-  getNotificationPreferences: (request: Request) => handleApiRequest(request, "getNotificationPreferences", async ({ context, caller }) => {
+  getNotificationPreferences: operation("getNotificationPreferences", async ({ context, caller }) => {
     const userId = await resolveActingUserId(context, caller);
     return { body: data(await getNotificationPreferencesForApi(createDomainContext(), caller, { userId, phoneVerified: await hasVerifiedPhone(userId) })) };
   }),
-  updateNotificationPreferences: (request: Request) => handleApiRequest(request, "updateNotificationPreferences", async ({ context, caller }) => {
+  updateNotificationPreferences: operation("updateNotificationPreferences", async ({ request, context, caller }) => {
     const body = await readApiBody(request, apiNotificationPreferencesUpdateSchema);
     const userId = await resolveActingUserId(context, caller);
     return { body: data(await updateNotificationPreferencesForApi(createDomainContext(), caller, body, { userId, phoneVerified: await hasVerifiedPhone(userId) })) };
   }),
-  listServices: (request: Request) => handleApiRequest(request, "listServices", async ({ context, caller }) => ({ body: { data: await listServicesForApi(context, caller, { includeInactive: booleanParam(request, "include_inactive") }), next_cursor: null, has_more: false } })),
-  createService: (request: Request) => handleApiRequest(request, "createService", async ({ context, caller }) => ({ body: data(await createServiceForApi(context, caller, await readApiBody(request, apiServiceCreateSchema))) })),
-  updateService: (request: Request, { params }: Params<"service_id">) => handleApiRequest(request, "updateService", async ({ context, caller }) => {
-    const serviceId = uuidParam((await params).service_id, "service_id");
+  listServices: operation("listServices", async ({ request, context, caller }) => ({ body: { data: await listServicesForApi(context, caller, { includeInactive: booleanParam(request, "include_inactive") }), next_cursor: null, has_more: false } })),
+  createService: operation("createService", async ({ request, context, caller }) => ({ body: data(await createServiceForApi(context, caller, await readApiBody(request, apiServiceCreateSchema))) })),
+  updateService: operation("updateService", async ({ request, params, context, caller }) => {
+    const serviceId = uuidParam(params.service_id, "service_id");
     return { body: data(await updateServiceForApi(context, caller, serviceId, await readApiBody(request, apiServiceUpdateSchema))) };
   }),
-  deleteService: (request: Request, { params }: Params<"service_id">) => handleApiRequest(request, "deleteService", async ({ context, caller }) => {
-    const serviceId = uuidParam((await params).service_id, "service_id");
+  deleteService: operation("deleteService", async ({ params, context, caller }) => {
+    const serviceId = uuidParam(params.service_id, "service_id");
     await deleteServiceForApi(context, caller, serviceId);
     return { body: data({ id: serviceId, deleted: true }) };
   }),
-  listStaff: (request: Request) => handleApiRequest(request, "listStaff", async ({ context, caller }) => ({ body: { data: await listStaffForApi(context, caller), next_cursor: null, has_more: false } })),
+  listStaff: operation("listStaff", async ({ context, caller }) => ({ body: { data: await listStaffForApi(context, caller), next_cursor: null, has_more: false } })),
 
-  listCalls: (request: Request) => handleApiRequest(request, "listCalls", async ({ context, caller }) => ({ body: await listCallsForApi(context, caller, { ...pageQuery(request), startedAfter: dateParam(request, "started_after"), startedBefore: dateParam(request, "started_before") }) })),
-  getCall: (request: Request, { params }: Params<"call_id">) => handleApiRequest(request, "getCall", async ({ context, caller }) => ({ body: data(await getCallForApi(context, caller, uuidParam((await params).call_id, "call_id"))) })),
+  listCalls: operation("listCalls", async ({ request, context, caller }) => ({ body: await listCallsForApi(context, caller, { ...pageQuery(request), startedAfter: dateParam(request, "started_after"), startedBefore: dateParam(request, "started_before") }) })),
+  getCall: operation("getCall", async ({ params, context, caller }) => ({ body: data(await getCallForApi(context, caller, uuidParam(params.call_id, "call_id"))) })),
+  getCallRecording: operation("getCallRecording", async ({ params, context, caller }) => ({ body: data(await getCallRecordingForApi(context, caller, uuidParam(params.call_id, "call_id"), getStorageProvider())) })),
 
-  listContacts: (request: Request) => handleApiRequest(request, "listContacts", async ({ context, caller }) => ({ body: await listContactsForApi(context, caller, { ...pageQuery(request), phone: queryParam(request, "phone"), email: queryParam(request, "email"), name: textParam(request, "name", 200) }) })),
-  createContact: (request: Request) => handleApiRequest(request, "createContact", async ({ context, caller }) => ({ body: data(await createContactForApi(context, caller, await readApiBody(request, apiContactCreateSchema))) })),
-  getContact: (request: Request, { params }: Params<"contact_id">) => handleApiRequest(request, "getContact", async ({ context, caller }) => ({ body: data(await getContactForApi(context, caller, uuidParam((await params).contact_id, "contact_id"))) })),
-  updateContact: (request: Request, { params }: Params<"contact_id">) => handleApiRequest(request, "updateContact", async ({ context, caller }) => {
-    const contactId = uuidParam((await params).contact_id, "contact_id");
+  listContacts: operation("listContacts", async ({ request, context, caller }) => ({ body: await listContactsForApi(context, caller, { ...pageQuery(request), phone: queryParam(request, "phone"), email: queryParam(request, "email"), name: textParam(request, "name", 200) }) })),
+  createContact: operation("createContact", async ({ request, context, caller }) => ({ body: data(await createContactForApi(context, caller, await readApiBody(request, apiContactCreateSchema))) })),
+  getContact: operation("getContact", async ({ params, context, caller }) => ({ body: data(await getContactForApi(context, caller, uuidParam(params.contact_id, "contact_id"))) })),
+  updateContact: operation("updateContact", async ({ request, params, context, caller }) => {
+    const contactId = uuidParam(params.contact_id, "contact_id");
     return { body: data(await updateContactForApi(context, caller, contactId, await readApiBody(request, apiContactUpdateSchema))) };
   }),
-  setContactPasscodes: (request: Request) => handleApiRequest(request, "setContactPasscodes", async ({ context, caller }) => ({ body: { data: await setContactPasscodesForApi(context, caller, await readApiBody(request, apiContactPasscodesUpdateSchema)), next_cursor: null, has_more: false } })),
+  setContactPasscodes: operation("setContactPasscodes", async ({ request, context, caller }) => ({ body: { data: await setContactPasscodesForApi(context, caller, await readApiBody(request, apiContactPasscodesUpdateSchema)), next_cursor: null, has_more: false } })),
   // The answer is the only copy of each new PIN, so nothing on the way may keep it.
-  generateContactPasscodes: (request: Request) => handleApiRequest(request, "generateContactPasscodes", async ({ context, caller }) => ({ body: data(await generateContactPasscodesForApi(context, caller, await readApiBody(request, apiContactPasscodesGenerateSchema))), headers: { "Cache-Control": "no-store" } })),
+  generateContactPasscodes: operation("generateContactPasscodes", async ({ request, context, caller }) => ({ body: data(await generateContactPasscodesForApi(context, caller, await readApiBody(request, apiContactPasscodesGenerateSchema))), headers: { "Cache-Control": "no-store" } })),
 
-  listAppointments: (request: Request) => handleApiRequest(request, "listAppointments", async ({ context, caller }) => ({ body: await listAppointmentsForApi(context, caller, { ...pageQuery(request), status: enumParam(request, "status", ["confirmed", "cancelled"] as const), startsAfter: dateParam(request, "starts_after"), startsBefore: dateParam(request, "starts_before"), contactId: queryParam(request, "contact_id") === undefined ? undefined : uuidParam(queryParam(request, "contact_id"), "contact_id") }) })),
-  getAvailability: (request: Request) => handleApiRequest(request, "getAvailability", async ({ context, caller }) => {
+  listAppointments: operation("listAppointments", async ({ request, context, caller }) => ({ body: await listAppointmentsForApi(context, caller, { ...pageQuery(request), status: enumParam(request, "status", ["confirmed", "cancelled"] as const), startsAfter: dateParam(request, "starts_after"), startsBefore: dateParam(request, "starts_before"), contactId: queryParam(request, "contact_id") === undefined ? undefined : uuidParam(queryParam(request, "contact_id"), "contact_id") }) })),
+  getAvailability: operation("getAvailability", async ({ request, context, caller }) => {
     const serviceId = uuidParam(queryParam(request, "service_id"), "service_id");
     const startDate = queryParam(request, "start_date");
     if (!startDate) throw new PublicApiError(400, "invalid_request", "start_date is required.", [{ path: "start_date", message: "Required." }]);
     const staffId = queryParam(request, "staff_id") === undefined ? undefined : uuidParam(queryParam(request, "staff_id"), "staff_id");
     return { body: { data: await getAvailabilityForApi(context, caller, { serviceId, startDate, endDate: queryParam(request, "end_date"), staffId }), next_cursor: null, has_more: false } };
   }),
-  createAppointment: (request: Request) => handleApiRequest(request, "createAppointment", async ({ context, caller }) => ({ body: data(await createAppointmentForApi(context, caller, await readApiBody(request, apiAppointmentCreateSchema))) })),
-  getAppointment: (request: Request, { params }: Params<"appointment_id">) => handleApiRequest(request, "getAppointment", async ({ context, caller }) => ({ body: data(await getAppointmentForApi(context, caller, uuidParam((await params).appointment_id, "appointment_id"))) })),
-  cancelAppointment: (request: Request, { params }: Params<"appointment_id">) => handleApiRequest(request, "cancelAppointment", async ({ context, caller }) => ({ body: data(await cancelAppointmentForApi(context, caller, uuidParam((await params).appointment_id, "appointment_id"))) })),
-  rescheduleAppointment: (request: Request, { params }: Params<"appointment_id">) => handleApiRequest(request, "rescheduleAppointment", async ({ context, caller }) => {
-    const appointmentId = uuidParam((await params).appointment_id, "appointment_id");
+  createAppointment: operation("createAppointment", async ({ request, context, caller }) => ({ body: data(await createAppointmentForApi(context, caller, await readApiBody(request, apiAppointmentCreateSchema))) })),
+  getAppointment: operation("getAppointment", async ({ params, context, caller }) => ({ body: data(await getAppointmentForApi(context, caller, uuidParam(params.appointment_id, "appointment_id"))) })),
+  cancelAppointment: operation("cancelAppointment", async ({ params, context, caller }) => ({ body: data(await cancelAppointmentForApi(context, caller, uuidParam(params.appointment_id, "appointment_id"))) })),
+  rescheduleAppointment: operation("rescheduleAppointment", async ({ request, params, context, caller }) => {
+    const appointmentId = uuidParam(params.appointment_id, "appointment_id");
     return { body: data(await rescheduleAppointmentForApi(context, caller, appointmentId, await readApiBody(request, apiAppointmentRescheduleSchema))) };
   }),
 
-  listMessages: (request: Request) => handleApiRequest(request, "listMessages", async ({ context, caller }) => ({ body: await listMessagesForApi(context, caller, { ...pageQuery(request), status: enumParam(request, "status", ["open", "done"] as const) }) })),
-  listKnowledgeEntries: (request: Request) => handleApiRequest(request, "listKnowledgeEntries", async ({ context, caller }) => ({ body: await listKnowledgeEntriesForApi(context, caller, { ...pageQuery(request), type: enumParam(request, "type", ["text", "faq"] as const) }) })),
-  createKnowledgeEntry: (request: Request) => handleApiRequest(request, "createKnowledgeEntry", async ({ context, caller }) => ({ body: data(await createKnowledgeEntryForApi(context, caller, await readApiBody(request, apiKnowledgeEntryCreateSchema))) })),
-  getKnowledgeEntry: (request: Request, { params }: Params<"entry_id">) => handleApiRequest(request, "getKnowledgeEntry", async ({ context, caller }) => ({ body: data(await getKnowledgeEntryForApi(context, caller, uuidParam((await params).entry_id, "entry_id"))) })),
-  updateKnowledgeEntry: (request: Request, { params }: Params<"entry_id">) => handleApiRequest(request, "updateKnowledgeEntry", async ({ context, caller }) => {
-    const entryId = uuidParam((await params).entry_id, "entry_id");
+  listMessages: operation("listMessages", async ({ request, context, caller }) => ({ body: await listMessagesForApi(context, caller, { ...pageQuery(request), status: enumParam(request, "status", ["open", "done"] as const) }) })),
+  completeMessage: operation("completeMessage", async ({ params, context, caller }) => ({ body: data(await completeMessageForApi(context, caller, uuidParam(params.message_id, "message_id"))) })),
+  listKnowledgeEntries: operation("listKnowledgeEntries", async ({ request, context, caller }) => ({ body: await listKnowledgeEntriesForApi(context, caller, { ...pageQuery(request), type: enumParam(request, "type", ["text", "faq"] as const) }) })),
+  createKnowledgeEntry: operation("createKnowledgeEntry", async ({ request, context, caller }) => ({ body: data(await createKnowledgeEntryForApi(context, caller, await readApiBody(request, apiKnowledgeEntryCreateSchema))) })),
+  getKnowledgeEntry: operation("getKnowledgeEntry", async ({ params, context, caller }) => ({ body: data(await getKnowledgeEntryForApi(context, caller, uuidParam(params.entry_id, "entry_id"))) })),
+  updateKnowledgeEntry: operation("updateKnowledgeEntry", async ({ request, params, context, caller }) => {
+    const entryId = uuidParam(params.entry_id, "entry_id");
     return { body: data(await updateKnowledgeEntryForApi(context, caller, entryId, await readApiBody(request, apiKnowledgeEntryUpdateSchema))) };
   }),
-  deleteKnowledgeEntry: (request: Request, { params }: Params<"entry_id">) => handleApiRequest(request, "deleteKnowledgeEntry", async ({ context, caller }) => {
-    const entryId = uuidParam((await params).entry_id, "entry_id");
+  deleteKnowledgeEntry: operation("deleteKnowledgeEntry", async ({ params, context, caller }) => {
+    const entryId = uuidParam(params.entry_id, "entry_id");
     await deleteKnowledgeEntryForApi(context, caller, entryId);
     return { body: data({ id: entryId, deleted: true }) };
   }),
-  listKnowledgeSources: (request: Request) => handleApiRequest(request, "listKnowledgeSources", async ({ context, caller }) => ({ body: await listKnowledgeSourcesForApi(context, caller, { ...pageQuery(request), type: enumParam(request, "type", ["website", "page", "file"] as const), status: enumParam(request, "status", ["pending", "processing", "indexed", "error", "cancelled"] as const) }) })),
-  createKnowledgeSource: (request: Request) => handleApiRequest(request, "createKnowledgeSource", async ({ context, caller }) => ({ body: data(await createKnowledgeSourceForApi(context, caller, await readApiBody(request, apiKnowledgeSourceCreateSchema))) })),
-  getKnowledgeSource: (request: Request, { params }: Params<"source_id">) => handleApiRequest(request, "getKnowledgeSource", async ({ context, caller }) => ({ body: data(await getKnowledgeSourceForApi(context, caller, uuidParam((await params).source_id, "source_id"))) })),
-  updateKnowledgeSource: (request: Request, { params }: Params<"source_id">) => handleApiRequest(request, "updateKnowledgeSource", async ({ context, caller }) => {
-    const sourceId = uuidParam((await params).source_id, "source_id");
+  listKnowledgeSources: operation("listKnowledgeSources", async ({ request, context, caller }) => ({ body: await listKnowledgeSourcesForApi(context, caller, { ...pageQuery(request), type: enumParam(request, "type", ["website", "page", "file"] as const), status: enumParam(request, "status", ["pending", "processing", "indexed", "error", "cancelled"] as const), parentId: queryParam(request, "parent_id") === undefined ? undefined : uuidParam(queryParam(request, "parent_id"), "parent_id") }) })),
+  createKnowledgeSource: operation("createKnowledgeSource", async ({ request, context, caller }) => ({ body: data(await createKnowledgeSourceForApi(context, caller, await readApiBody(request, apiKnowledgeSourceCreateSchema))) })),
+  getKnowledgeSource: operation("getKnowledgeSource", async ({ params, context, caller }) => ({ body: data(await getKnowledgeSourceForApi(context, caller, uuidParam(params.source_id, "source_id"))) })),
+  updateKnowledgeSource: operation("updateKnowledgeSource", async ({ request, params, context, caller }) => {
+    const sourceId = uuidParam(params.source_id, "source_id");
     return { body: data(await updateKnowledgeSourceForApi(context, caller, sourceId, await readApiBody(request, apiKnowledgeSourceUpdateSchema))) };
   }),
-  deleteKnowledgeSource: (request: Request, { params }: Params<"source_id">) => handleApiRequest(request, "deleteKnowledgeSource", async ({ context, caller }) => {
-    const sourceId = uuidParam((await params).source_id, "source_id");
+  deleteKnowledgeSource: operation("deleteKnowledgeSource", async ({ params, context, caller }) => {
+    const sourceId = uuidParam(params.source_id, "source_id");
     await deleteKnowledgeSourceForApi(context, caller, sourceId);
     return { body: data({ id: sourceId, deleted: true }) };
   }),
-  expandKnowledgeSource: (request: Request, { params }: Params<"source_id">) => handleApiRequest(request, "expandKnowledgeSource", async ({ context, caller }) => ({ body: data(await expandKnowledgeSourceForApi(context, caller, uuidParam((await params).source_id, "source_id"))) })),
-  retryKnowledgeSource: (request: Request, { params }: Params<"source_id">) => handleApiRequest(request, "retryKnowledgeSource", async ({ context, caller }) => ({ body: data(await retryKnowledgeSourceForApi(context, caller, uuidParam((await params).source_id, "source_id"))) })),
-  createKnowledgeUpload: (request: Request) => handleApiRequest(request, "createKnowledgeUpload", async ({ context, caller }) => ({ body: data(await createKnowledgeUploadForApi(context, caller, await readApiBody(request, apiKnowledgeUploadCreateSchema), getStorageProvider())) })),
-  completeKnowledgeUpload: (request: Request, { params }: Params<"upload_id">) => handleApiRequest(request, "completeKnowledgeUpload", async ({ context, caller }) => {
-    const uploadId = uuidParam((await params).upload_id, "upload_id");
+  expandKnowledgeSource: operation("expandKnowledgeSource", async ({ params, context, caller }) => ({ body: data(await expandKnowledgeSourceForApi(context, caller, uuidParam(params.source_id, "source_id"))) })),
+  retryKnowledgeSource: operation("retryKnowledgeSource", async ({ params, context, caller }) => ({ body: data(await retryKnowledgeSourceForApi(context, caller, uuidParam(params.source_id, "source_id"))) })),
+  createKnowledgeUpload: operation("createKnowledgeUpload", async ({ request, context, caller }) => ({ body: data(await createKnowledgeUploadForApi(context, caller, await readApiBody(request, apiKnowledgeUploadCreateSchema), getStorageProvider())) })),
+  completeKnowledgeUpload: operation("completeKnowledgeUpload", async ({ request, params, context, caller }) => {
+    const uploadId = uuidParam(params.upload_id, "upload_id");
     return { body: data(await completeKnowledgeUploadForApi(context, caller, uploadId, await readApiBody(request, apiKnowledgeUploadCompleteSchema), getStorageProvider())) };
   }),
-  cancelKnowledgeSource: (request: Request, { params }: Params<"source_id">) => handleApiRequest(request, "cancelKnowledgeSource", async ({ context, caller }) => ({ body: data(await cancelKnowledgeSourceForApi(context, caller, uuidParam((await params).source_id, "source_id"))) })),
+  searchKnowledge: operation("searchKnowledge", async ({ request, context, caller }) => ({ body: { data: await searchKnowledgeForApi(context, caller, await readApiBody(request, apiKnowledgeSearchSchema)), next_cursor: null, has_more: false } })),
+  listKnowledgeQuestions: operation("listKnowledgeQuestions", async ({ context, caller }) => ({ body: await listKnowledgeQuestionsForApi(context, caller) })),
+  answerKnowledgeQuestion: operation("answerKnowledgeQuestion", async ({ request, params, context, caller }) => {
+    const questionId = uuidParam(params.question_id, "question_id");
+    return { body: data(await answerKnowledgeQuestionForApi(context, caller, questionId, await readApiBody(request, apiKnowledgeQuestionAnswerSchema))) };
+  }),
+  dismissKnowledgeQuestion: operation("dismissKnowledgeQuestion", async ({ params, context, caller }) => {
+    const questionId = uuidParam(params.question_id, "question_id");
+    await dismissKnowledgeQuestionForApi(context, caller, questionId);
+    return { body: data({ id: questionId, deleted: true }) };
+  }),
+  cancelKnowledgeSource: operation("cancelKnowledgeSource", async ({ params, context, caller }) => ({ body: data(await cancelKnowledgeSourceForApi(context, caller, uuidParam(params.source_id, "source_id"))) })),
 
-  listWebhooks: (request: Request) => handleApiRequest(request, "listWebhooks", async ({ context, caller }) => ({ body: { data: (await listWebhookEndpoints(context, { businessId: caller.businessId, manager: webhookManager(caller) })).map(toApiEndpoint), next_cursor: null, has_more: false } })),
-  createWebhook: (request: Request) => handleApiRequest(request, "createWebhook", async ({ context, caller, credential }) => {
+  listWebhooks: operation("listWebhooks", async ({ context, caller }) => ({ body: { data: (await listWebhookEndpoints(context, { businessId: caller.businessId, manager: webhookManager(caller) })).map(toApiEndpoint), next_cursor: null, has_more: false } })),
+  createWebhook: operation("createWebhook", async ({ request, context, caller, credential }) => {
     const body = await readApiBody(request, apiWebhookEndpointCreateSchema);
     requireEventScopes(credential, body.events);
     const created = await createWebhookEndpoint(context, { businessId: caller.businessId, manager: webhookManager(caller), url: body.url, events: body.events, description: body.description });
     return { body: data({ ...toApiEndpoint(created.endpoint), secret: created.secret }) };
   }),
-  getWebhook: (request: Request, { params }: Params<"webhook_id">) => handleApiRequest(request, "getWebhook", async ({ context, caller }) => ({ body: data(toApiEndpoint(await getWebhookEndpoint(context, { businessId: caller.businessId, manager: webhookManager(caller), endpointId: uuidParam((await params).webhook_id, "webhook_id") }))) })),
-  updateWebhook: (request: Request, { params }: Params<"webhook_id">) => handleApiRequest(request, "updateWebhook", async ({ context, caller, credential }) => {
-    const endpointId = uuidParam((await params).webhook_id, "webhook_id");
+  getWebhook: operation("getWebhook", async ({ params, context, caller }) => ({ body: data(toApiEndpoint(await getWebhookEndpoint(context, { businessId: caller.businessId, manager: webhookManager(caller), endpointId: uuidParam(params.webhook_id, "webhook_id") }))) })),
+  updateWebhook: operation("updateWebhook", async ({ request, params, context, caller, credential }) => {
+    const endpointId = uuidParam(params.webhook_id, "webhook_id");
     const body = await readApiBody(request, apiWebhookEndpointUpdateSchema);
     // A new url redirects the endpoint's existing events, so check those too.
     if (body.events !== undefined || body.url !== undefined) requireEventScopes(credential, body.events ?? (await getWebhookEndpoint(context, { businessId: caller.businessId, manager: webhookManager(caller), endpointId })).events);
     return { body: data(toApiEndpoint(await updateWebhookEndpoint(context, { businessId: caller.businessId, manager: webhookManager(caller), endpointId, url: body.url, events: body.events, description: body.description, status: body.status }))) };
   }),
-  deleteWebhook: (request: Request, { params }: Params<"webhook_id">) => handleApiRequest(request, "deleteWebhook", async ({ context, caller }) => {
-    const endpointId = uuidParam((await params).webhook_id, "webhook_id");
+  deleteWebhook: operation("deleteWebhook", async ({ params, context, caller }) => {
+    const endpointId = uuidParam(params.webhook_id, "webhook_id");
     await deleteWebhookEndpoint(context, { businessId: caller.businessId, manager: webhookManager(caller), endpointId });
     return { body: data({ id: endpointId, deleted: true }) };
   }),
-  testWebhook: (request: Request, { params }: Params<"webhook_id">) => handleApiRequest(request, "testWebhook", async ({ context, caller }) => ({ body: data(await sendWebhookTestEvent(context, { businessId: caller.businessId, manager: webhookManager(caller), endpointId: uuidParam((await params).webhook_id, "webhook_id") })) })),
+  testWebhook: operation("testWebhook", async ({ params, context, caller }) => ({ body: data(await sendWebhookTestEvent(context, { businessId: caller.businessId, manager: webhookManager(caller), endpointId: uuidParam(params.webhook_id, "webhook_id") })) })),
+};
+
+/** The v1 REST handlers the route files under app/api/v1 export. */
+export const v1 = {
+  ...bindOperations(v1Operations),
   ...partnerV1,
 };

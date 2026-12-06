@@ -7,7 +7,7 @@ author: "Equipo de LobbyStack"
 category: "Guías"
 featured: false
 coverImage: "/illustrations/start-ai-receptionist-business-hero.webp"
-coverImageAlt: "Tarjeta beige de LobbyStack con el título en inglés How to start an AI receptionist business"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «How to start an AI receptionist business»"
 locale: "es"
 canonicalSlug: "start-ai-receptionist-business"
 ---
@@ -37,7 +37,7 @@ En la consola de socio de LobbyStack, abra **Demos** y haga clic en **Crear demo
 
 Conviene saber que:
 
-- Las llamadas de demo usan los minutos de la bolsa de su cuenta de socio. El nivel Free incluye 30 minutos, suficientes para algunas demos.
+- Las llamadas de demo usan los minutos de la bolsa de su cuenta de socio. El nivel Free incluye 30 minutos al mes, suficientes para algunas demos.
 - Una demo vence 30 días después de crearla, y puede renovar el enlace o desactivarla.
 - Cuando el cliente potencial hace clic en **Quedarme con esta recepcionista**, la demo pasa a ser uno de sus negocios, con él como propietario, y conserva los ajustes que usted cambió.
 
@@ -49,7 +49,7 @@ Usted fija sus propios precios. En la página **Paquetes**, cada paquete tiene u
 
 Calcule el precio a partir de sus costes. En LobbyStack, usted paga un nivel de socio, y todos sus clientes comparten su bolsa:
 
-| Nivel | Precio mensual | Bolsa compartida | Números de teléfono incluidos |
+| Nivel | Precio mensual | Bolsa compartida al mes | Números de teléfono incluidos |
 | --- | --- | --- | --- |
 | Free | $0 | 30 minutos, 50 chats | Un número de prueba de 14 días |
 | Starter | $49 | 250 minutos, 1,000 chats | 2 |
@@ -109,7 +109,7 @@ Sí. El código de LobbyStack tiene licencia MIT, y cada función de socio funci
 
 ### ¿Cuánto cuesta crear una agencia de recepcionistas IA?
 
-Con LobbyStack, puede empezar por $0. El nivel Free no pide tarjeta e incluye 30 minutos, 50 chats y un número de prueba de 14 días. Cuando firme su primer cliente, Starter cuesta $49 al mes, en octubre de 2026.
+Con LobbyStack, puede empezar por $0. El nivel Free no pide tarjeta e incluye 30 minutos y 50 chats al mes, además de un número de prueba de 14 días. Cuando firme su primer cliente, Starter cuesta $49 al mes, en octubre de 2026.
 
 ### ¿Cómo se venden agentes de voz IA a negocios locales?
 

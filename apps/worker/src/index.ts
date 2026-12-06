@@ -1,10 +1,14 @@
-import { assertDatabaseRole, businesses, createDatabaseClient, databaseHealthCheck, enqueueOutbox, listSchedulerBusinesses, listSummaryBackfillBusinesses, withBusinessTransaction, withDispatcherTransaction } from "@lobbystack/db";
-import { createBusinessHoursExtractor, createBusinessSummarizer, createCallSummarizer } from "@lobbystack/agent-core";
+import type { Server } from "node:http";
+
+import { assertDatabaseRole, businesses, createDatabaseClient, createSchemaReadiness, databaseHealthCheck, enqueueOutbox, listSchedulerBusinesses, listSummaryBackfillBusinesses, withBusinessTransaction, withDispatcherTransaction } from "@lobbystack/db";
+import { createBusinessHoursExtractor, createBusinessProfileWriter, createCallSummarizer } from "@lobbystack/agent-core";
 import { DEFAULT_EMAIL_FROM, assertProductionSecrets, isMaintenanceMode, partnerFeatureWarnings, partnerFeatures } from "@lobbystack/shared";
-import { brandChangesChannel, encodeBrandChange, listenForBrandChanges, recordPartnerTierBilling, type BrandChangePublisher } from "@lobbystack/domain";
+import { brandChangesChannel, encodeBrandChange, listenForBrandChanges, logStartupConfig, recordPartnerTierBilling, type BrandChangePublisher } from "@lobbystack/domain";
 import { createQueue, createRedisConnection, createWorkerOptions, enqueueJob, isKnownJobType, jobQueues, type JobEnvelope, type JobQueue } from "@lobbystack/jobs";
 import { createEmbeddingProvider } from "@lobbystack/providers/ai/embeddingProvider";
+import { createKnowledgeReranker } from "@lobbystack/providers/ai/knowledgeReranker";
 import { FirecrawlProvider } from "@lobbystack/providers/crawling/firecrawl";
+import { createPublicTextFetcher } from "@lobbystack/providers/crawling/publicFetch";
 import { createCustomHostnameProvider, systemTxtLookup } from "@lobbystack/providers/customHostnames/customHostnames";
 import { SmtpEmailProvider } from "@lobbystack/providers/email/smtp";
 import { CalcomCalendarProvider, calcomCalendarConfigFromEnv, calcomCalendarConfigProblem } from "@lobbystack/providers/calcom/calendar";
@@ -12,7 +16,7 @@ import { CalendlyCalendarProvider, calendlyCalendarConfigFromEnv, calendlyCalend
 import { GoogleCalendarProvider } from "@lobbystack/providers/google/calendar";
 import { InstagramProvider } from "@lobbystack/providers/instagram/instagram";
 import { SecretBox } from "@lobbystack/providers/crypto/secretBox";
-import { PolarBillingProvider } from "@lobbystack/providers/polar/polarBilling";
+import { PolarBillingProvider, PolarSubscriptionReader } from "@lobbystack/providers/polar/polarBilling";
 import { createStorageProvider } from "@lobbystack/providers/storage/provider";
 import { createTelephony } from "@lobbystack/providers/telephony/registry";
 import { getMeter, initializeTelemetry, redactOtelExceptionText, shutdownTelemetry, withExtractedTraceContext, withSpan } from "@lobbystack/telemetry/node";
@@ -24,9 +28,11 @@ import { and, eq, isNull } from "drizzle-orm";
 import OpenAI from "openai";
 
 import { createWorkerDomainContext } from "./domainContext";
+import { workerSmsCodeCounter } from "./smsCodeCounter";
 import { createFailureReporter } from "./failureReporting";
 import { handleJob, type WorkerDependencies } from "./handlers";
-import { startHealthServer } from "./health";
+import { applySchemaStatus, startHealthServer, type ExtraRouteHandler, type WorkerHealthState } from "./health";
+import { startingRoutes, waitForSchema } from "./schemaWait";
 import { createLiveCallHandler, liveDrainTimeoutMs } from "./liveCalls";
 import { OutboxDispatcher } from "./outboxDispatcher";
 import { configureSchedulers, type Schedule } from "./scheduler";
@@ -59,7 +65,8 @@ function createPolarProvider(): PolarBillingProvider | undefined {
 
 function createCrawlerProvider(): FirecrawlProvider | undefined {
   const apiKey = process.env.FIRECRAWL_API_KEY;
-  return apiKey ? new FirecrawlProvider({ apiKey, ...(process.env.FIRECRAWL_BASE_URL ? { baseUrl: process.env.FIRECRAWL_BASE_URL } : {}) }) : undefined;
+  // WEBSITE_SITEMAPS=off skips sitemaps, as the full-stack e2e does for its fake sites, so every read uses Firecrawl's crawl.
+  return apiKey ? new FirecrawlProvider({ apiKey, ...(process.env.FIRECRAWL_BASE_URL ? { baseUrl: process.env.FIRECRAWL_BASE_URL } : {}), ...(process.env.WEBSITE_SITEMAPS === "off" ? { fetchText: async () => null } : {}) }) : undefined;
 }
 
 function createCalendarProviders(): CalendarProviders | undefined {
@@ -107,13 +114,15 @@ function createProductAnalytics(): WorkerDependencies["productAnalytics"] {
 
 // Containers set PORT; local `pnpm dev` only has WORKER_PORT, which the admin's WORKER_INTERNAL_URL targets.
 const workerPort = Number(process.env.PORT || process.env.WORKER_PORT || 3002);
+// Closed when startup fails, so a worker that couldn't start exits instead of passing its liveness check.
+let startingHealth: Server | undefined;
 
 async function main(): Promise<void> {
   logUnhandledRejections();
   // Sampled once at boot; it does not pause work already claimed by another process.
   if (isMaintenanceMode(process.env)) {
     // Keep liveness available, but report unready and avoid all queue, scheduler, and provider startup.
-    startHealthServer(workerPort, { ready: false, redis: false, database: false, storage: false, activeJobs: 0, draining: false });
+    startHealthServer(workerPort, { ready: false, schema: "unknown", redis: false, database: false, storage: false, activeJobs: 0, draining: false });
     console.warn("Worker consumer startup is isolated by maintenance mode.");
     return;
   }
@@ -128,9 +137,19 @@ async function main(): Promise<void> {
   const calendlyProblem = calendlyCalendarConfigProblem(process.env);
   if (calendlyProblem) console.warn(`[calendar] ${calendlyProblem}`);
   await initializeTelemetry({ serviceName: "lobbystack-worker" });
+  logStartupConfig("worker");
   const database = createDatabaseClient("lobbystack_worker");
   const dispatcherDatabase = createDatabaseClient("lobbystack_dispatcher");
   await Promise.all([assertDatabaseRole(database), assertDatabaseRole(dispatcherDatabase)]);
+  const state: WorkerHealthState = { ready: false, schema: "unknown", redis: false, database: false, storage: false, activeJobs: 0, draining: false };
+  // Until the worker has started, call routes answer 503 so the admin retries elsewhere.
+  let routes: ExtraRouteHandler = startingRoutes;
+  const health = startHealthServer(workerPort, state, (request, response) => routes(request, response));
+  startingHealth = health;
+  // Railway can update this service before the migrate service. Take no jobs
+  // and no calls until the database has this image's migrations.
+  const schemaReadiness = createSchemaReadiness(database);
+  await waitForSchema(schemaReadiness, state);
   // The number claims read whether this deployment bills tiers from the database, which only the environment knows.
   await recordPartnerTierBilling({ db: database.db }, { enabled: partnerFeatures(process.env).tierBilling });
   const realtime = createRedisConnection({ prefix: process.env.REDIS_PREFIX ?? "lobbystack" });
@@ -150,11 +169,11 @@ async function main(): Promise<void> {
     const businessRows = await listSchedulerBusinesses(dispatcherDatabase.db);
     await configureSchedulers(queues, businessRows, appliedSchedulers);
   };
-  const state = { ready: false, redis: false, database: false, storage: false, activeJobs: 0, draining: false };
   const embeddings = createEmbeddingProvider();
-  const domain = createWorkerDomainContext({ db: database.db, snapshotCache: getWorkerSnapshotCache(), brandChanges: brandChangePublisher, ...(embeddings ? { embeddings } : {}) });
+  const reranker = createKnowledgeReranker();
+  const domain = createWorkerDomainContext({ db: database.db, snapshotCache: getWorkerSnapshotCache(), brandChanges: brandChangePublisher, smsCodeCounter: workerSmsCodeCounter, ...(embeddings ? { embeddings } : {}), ...(reranker ? { reranker } : {}) });
   const liveCalls = createLiveCallHandler({ domain, attachLock: realtime });
-  const health = startHealthServer(workerPort, state, liveCalls.handle);
+  routes = liveCalls.handle;
   const email = createEmailProvider();
   // Every carrier with credentials, routed by TELEPHONY_* (docs/voice/runtime.md). Malformed routing fails the boot.
   const telephony = createTelephony(process.env);
@@ -166,7 +185,7 @@ async function main(): Promise<void> {
   const instagram = createInstagramOperations();
   const productAnalytics = createProductAnalytics();
   const callSummarizer = createCallSummarizer();
-  const businessSummarizer = createBusinessSummarizer();
+  const businessProfileWriter = createBusinessProfileWriter();
   const businessHoursExtractor = createBusinessHoursExtractor();
   await storage.ensureReady();
   // The recording copy schedules its own retries, so the client doesn't retry a 409.
@@ -177,17 +196,22 @@ async function main(): Promise<void> {
     ...(calendars ? { calendars } : {}),
     ...(instagram ? { instagram } : {}),
     ...(crawler ? { crawler } : {}),
+    // Plain reads of customers' pages, so a weekly refresh scrapes only what changed. Off with the sitemaps, as for the e2e's fake sites.
+    ...(crawler && process.env.WEBSITE_SITEMAPS !== "off" ? { pageFetcher: createPublicTextFetcher({ maxBytes: 2 * 1024 * 1024 }) } : {}),
     ...(productAnalytics ? { productAnalytics } : {}),
     ...(callSummarizer ? { callSummarizer } : {}),
-    ...(businessSummarizer ? { businessSummarizer } : {}),
+    ...(businessProfileWriter ? { businessProfileWriter } : {}),
     ...(businessHoursExtractor ? { businessHoursExtractor } : {}),
     ...(email ? { email } : {}),
     ...(embeddings ? { embeddings } : {}),
     telephony,
+    dispatcher: dispatcherDatabase.db,
     storage,
     ...(openai ? { liveSessions: openai.live.sessions } : {}),
     recoverLiveCall: liveCalls.recover,
     ...(polar ? { polar } : {}),
+    // Polar's subscriptions, read with the same credentials, for the daily billing sync.
+    ...(process.env.POLAR_ACCESS_TOKEN && process.env.POLAR_ORGANIZATION_ID ? { billingSync: { polar: new PolarSubscriptionReader({ accessToken: process.env.POLAR_ACCESS_TOKEN, organizationId: process.env.POLAR_ORGANIZATION_ID, ...(process.env.POLAR_API_BASE_URL ? { baseUrl: process.env.POLAR_API_BASE_URL } : {}) }), dispatcher: dispatcherDatabase.db } } : {}),
     ...(customHostnames ? { customDomains: { hostnames: customHostnames, lookupTxt: systemTxtLookup } } : {}),
     enqueueProductEventRetentionContinuation: async (input) => {
       await withBusinessTransaction(database.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
@@ -262,17 +286,19 @@ async function main(): Promise<void> {
   // holds up neither jobs nor the health check.
   void (async () => {
     await refreshSchedulers();
-    // Existing businesses got summaries before AI wrote them, so write one for
-    // each business that still has the sign-up placeholder and has knowledge.
-    // Knowledge changes queue their own refresh, so other businesses need none.
+    // Write the profile of each business with knowledge whose profile isn't
+    // written from it yet: one with the sign-up placeholder, or one from
+    // before the profile replaced the summary (migration 0220). Queued here,
+    // after the previous worker stopped, so it can't write an old summary
+    // instead. Knowledge changes queue their own refresh.
     const summaryQueue = queues.get("bulk");
-    if (businessSummarizer && summaryQueue) {
+    if (businessProfileWriter && summaryQueue) {
       for (const businessId of await listSummaryBackfillBusinesses(dispatcherDatabase.db)) {
         await enqueueJob(summaryQueue, {
           type: "business.generateSummary",
           businessId,
           payload: { businessId, reason: "backfill" },
-          idempotencyKey: `business-summary-backfill:${businessId}:v1`,
+          idempotencyKey: `business-profile-backfill:${businessId}:v1`,
         });
       }
     }
@@ -306,16 +332,19 @@ async function main(): Promise<void> {
   const schedulerRefresh = setInterval(() => void refreshSchedulers().catch((error) => console.error("scheduler refresh failed", redactOtelExceptionText(error instanceof Error ? error.message : String(error)))), 5 * 60_000);
   schedulerRefresh.unref();
   const checkHealth = async () => {
-    const [databaseStatus, storageStatus, ...redisStatuses] = await Promise.all([
+    const [databaseStatus, schemaStatus, storageStatus, ...redisStatuses] = await Promise.all([
       databaseHealthCheck(database).then((result) => result.ok).catch(() => false),
+      // No query once the schema has been current.
+      schemaReadiness.check(),
       storage.ensureReady().then(() => true).catch(() => false),
       ...[...queues.values()].map(async (queue) => { try { await queue.getJobCounts(); return true; } catch { return false; } }),
       realtime.ping().then((result) => result === "PONG").catch(() => false),
     ]);
     state.database = databaseStatus;
+    applySchemaStatus(state, schemaStatus);
     state.storage = storageStatus;
     state.redis = redisStatuses.every(Boolean);
-    state.ready = state.database && state.redis && state.storage;
+    state.ready = state.database && state.schema === "current" && state.redis && state.storage;
   };
   await checkHealth();
   const healthRefresh = setInterval(() => void checkHealth(), 10_000);
@@ -340,6 +369,7 @@ async function main(): Promise<void> {
 
 void main().catch(async (error) => {
   console.error(redactOtelExceptionText(error instanceof Error ? error.message : String(error)));
+  startingHealth?.close();
   await shutdownTelemetry();
   process.exitCode = 1;
 });

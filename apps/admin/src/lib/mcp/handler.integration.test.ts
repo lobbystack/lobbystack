@@ -112,7 +112,7 @@ describe.skipIf(!testUrl)("MCP server against PostgreSQL with RLS", () => {
 
   it("authenticates with a real key and lists only the key's tools", async () => {
     const client = await connect(readOnlyKey);
-    expect((await client.listTools()).tools.map((tool) => tool.name).sort()).toEqual(["get_call", "list_calls"]);
+    expect((await client.listTools()).tools.map((tool) => tool.name).sort()).toEqual(["get_call", "get_call_recording", "list_calls"]);
     const revoked = await createKey(a.businessId, ["calls:read"]);
     await admin!.db.update(apiKeys).set({ revokedAt: new Date() }).where(eq(apiKeys.id, revoked.id));
     await expect(connect(revoked.key)).rejects.toThrow();

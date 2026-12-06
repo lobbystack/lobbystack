@@ -103,7 +103,7 @@ test("a paid owner is given a number the account already holds in their city, wi
   const businessIds: string[] = [];
   try {
     // A number an earlier business let go: live on the account, its renewal off, and no business holds it.
-    const idle = "381213860081";
+    const idle = "381210000001";
     thirdParties.zadarma.hold(idle, "off");
     const businessId = await toNumberStep(page, testInfo, "starter", emails, businessIds);
     await page.getByRole("listitem").filter({ hasText: "Novi Sad" }).getByRole("button", { name: onboarding.number.select }).click();
@@ -150,8 +150,8 @@ test("an owner on Free gets the plans for a Serbian number and orders nothing", 
   const businessIds: string[] = [];
   try {
     await toNumberStep(page, testInfo, "free_cloud", emails, businessIds);
-    // Serbia has no free trial, so the step says a paid plan is needed instead of listing cities.
-    await expect(page.getByText(onboarding.number.refusals.paidPlan)).toBeVisible();
+    // Serbia has no free trial, so the step asks for a plan instead of listing cities.
+    await expect(page.getByText(onboarding.number.planRequired)).toBeVisible();
     expect(orders()).toEqual([]);
     expect(thirdParties.zadarma.calls.filter((call) => call.method === "POST")).toEqual([]);
   } finally {
@@ -181,7 +181,7 @@ test("an owner changing their number to a Serbian one is given an idle number th
   const emails: string[] = [];
   const businessIds: string[] = [];
   try {
-    const idle = "381213860081";
+    const idle = "381210000001";
     thirdParties.zadarma.hold(idle, "off");
     const { owner, current, dialog } = await toReplacementDialog(page, testInfo, emails, businessIds);
     await dialog.getByRole("listitem").filter({ hasText: "Novi Sad" }).getByRole("button").click();

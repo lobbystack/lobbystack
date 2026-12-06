@@ -7,7 +7,7 @@ author: "Équipe LobbyStack"
 category: "Mises à jour produit"
 featured: false
 coverImage: "/illustrations/white-label-ai-receptionist-hero.webp"
-coverImageAlt: "Carte de couverture beige de LobbyStack avec le titre anglais How we built an open source white label AI receptionist"
+coverImageAlt: "Couverture crème avec une ombre douce et le titre anglais « How we built an open source white label AI receptionist »"
 locale: "fr"
 canonicalSlug: "white-label-ai-receptionist"
 ---
@@ -57,7 +57,7 @@ Le nom LobbyStack reste visible à quelques endroits, et nous avons choisi de le
 
 - **Textos.** Chaque entreprise envoie ses textos depuis notre numéro sans frais vérifié. Les opérateurs attendent la marque vérifiée de ce numéro dans le premier texto et dans les réponses HELP, qui nomment donc LobbyStack à côté de l'entreprise. Les autres textos ne nomment que l'entreprise.
 - **Connexion Google.** Elle afficherait le nom de notre application Google, donc les domaines des partenaires n'offrent que la connexion par courriel et mot de passe.
-- **Google Agenda et Instagram.** Leurs écrans de consentement affichent le nom de notre application. Le retour se fait sur le domaine du partenaire.
+- **Google Agenda.** Son écran de consentement affiche le nom de notre application. Le retour se fait sur le domaine du partenaire.
 
 ## Une seule réserve de minutes pour tous les clients
 
@@ -97,7 +97,7 @@ Une agence vend la même configuration plusieurs fois, donc nous avons construit
 
 Les **modèles** copient les réglages de la réceptionniste d'une entreprise, ses heures, services, règles, FAQ, textos et documents. Ils laissent de côté ce qui appartient à une seule entreprise : son nom, son site, ses numéros, son propriétaire et l'accueil qui la nomme. Les modèles utilisent le même format de fichier que `lobbystack onboard`, notre outil en ligne de commande : nous n'avons qu'un format à maintenir.
 
-Les **démos** construisent une réceptionniste à partir du site d'un prospect. L'agence la publie, envoie un lien sécurisé sur son propre domaine, et le prospect parle à une réceptionniste qui connaît déjà son entreprise. Quand le prospect la réclame, la démo devient l'une des entreprises du partenaire, avec le prospect comme propriétaire. Les appels de démo puisent dans la réserve du partenaire comme ceux de n'importe quel client, donc un partenaire Gratuit peut faire quelques démos avec ses 30 minutes.
+Les **démos** construisent une réceptionniste à partir du site d'un prospect. L'agence la publie, envoie un lien sécurisé sur son propre domaine, et le prospect parle à une réceptionniste qui connaît déjà son entreprise. Quand le prospect la réclame, la démo devient l'une des entreprises du partenaire, avec le prospect comme propriétaire. Les appels de démo puisent dans la réserve du partenaire comme ceux de n'importe quel client, donc un partenaire Gratuit peut faire quelques démos avec ses 30 minutes par mois.
 
 Les **clés de plateforme** permettent au code de l'agence de créer des entreprises par l'[API v1](/fr/docs/api/). Un partenaire crée ses clés dans sa console, et une clé n'atteint que les entreprises de ce partenaire. La même clé fonctionne avec `lobbystack onboard`, qui construit une entreprise à partir d'un fichier YAML et ne change que ce qui diffère quand vous le relancez.
 
@@ -145,7 +145,7 @@ C'est une réceptionniste IA qu'une agence ou un revendeur vend à ses clients s
 
 ### Combien coûte LobbyStack White Label ?
 
-Le palier Gratuit coûte 0 $ et comprend 30 minutes vocales, 50 clavardages et un numéro d'essai de 14 jours. Les paliers payants coûtent 49 $, 199 $ et 499 $ par mois, en octobre 2026, chacun avec une réserve partagée plus grande et des numéros inclus.
+Le palier Gratuit coûte 0 $ et comprend 30 minutes vocales et 50 clavardages par mois, plus un numéro d'essai de 14 jours. Les paliers payants coûtent 49 $, 199 $ et 499 $ par mois, en octobre 2026, chacun avec une réserve partagée plus grande et des numéros inclus.
 
 ### Puis-je auto-héberger LobbyStack White Label ?
 
@@ -153,7 +153,7 @@ Oui. Le code est sous licence MIT, et chaque fonction partenaire marche sur vos 
 
 ### Mes clients voient-ils parfois le nom LobbyStack ?
 
-À la connexion, dans le tableau de bord, les courriels et le widget, ils voient votre marque. Le premier texto envoyé à chaque client et les réponses HELP nomment LobbyStack, comme l'exigent les opérateurs, et les écrans de consentement de Google Agenda et d'Instagram affichent le nom de notre application.
+À la connexion, dans le tableau de bord, les courriels et le widget, ils voient votre marque. Le premier texto envoyé à chaque client et les réponses HELP nomment LobbyStack, comme l'exigent les opérateurs, et l'écran de consentement de Google Agenda affiche le nom de notre application.
 
 ## Essayez-le
 

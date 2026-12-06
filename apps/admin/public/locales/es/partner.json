@@ -107,8 +107,8 @@
       },
       "accessLabel": "Lo que puede usar el equipo del negocio",
       "access": {
-        "full": "El equipo configura la recepcionista. Usted conserva la facturación y las claves de API.",
-        "activity": "El equipo ve las llamadas, los chats y las citas. Usted configura la recepcionista."
+        "full": "Su equipo configura el agente. Usted conserva la facturación y las claves de API.",
+        "activity": "Su equipo ve las llamadas, los chats y las citas. Usted configura el agente."
       },
       "billingLabel": "Facturación",
       "billing": {
@@ -126,7 +126,7 @@
         "invalidTimezone": "Elija una zona horaria.",
         "domainRequired": "Sus negocios necesitan una dirección de panel. Conecte un dominio en Marca y dominio.",
         "rateLimited": "Demasiados negocios nuevos en la última hora. Inténtelo de nuevo más tarde.",
-        "ownerOnTeam": "Una persona de su equipo no puede ser propietaria de un negocio. Escriba el correo de su cliente.",
+        "ownerOnTeam": "Una persona de su equipo no puede ser propietaria de un negocio. Escriba el correo del propietario.",
         "failed": "No pudimos crear el negocio. Inténtelo de nuevo.",
         "templateFailed": "No pudimos crear el negocio con esa plantilla. Inténtelo de nuevo o elija otra.",
         "templateNotFound": "Alguien eliminó esa plantilla. Elija otra."
@@ -279,7 +279,7 @@
       "actions": "Acciones"
     },
     "contents": {
-      "receptionist": "Ajustes de la recepcionista",
+      "receptionist": "Ajustes del agente",
       "hours": "Horarios",
       "services_one": "{{count}} servicio",
       "services_many": "{{count}} servicios",
@@ -450,7 +450,7 @@
           "failed": "No pudimos guardar su dominio. Inténtelo de nuevo.",
           "loadFailed": "No pudimos cargar sus direcciones. Actualice la página para intentarlo de nuevo."
         },
-        "unavailable": "Este panel todavía no tiene activados los dominios propios. Sus clientes inician sesión en su subdominio.",
+        "unavailable": "Este panel todavía no tiene activados los dominios propios. Sus negocios inician sesión en su subdominio.",
         "unavailableNoSubdomain": "Este panel todavía no tiene activados los dominios propios."
       }
     },
@@ -529,7 +529,7 @@
     },
     "active": {
       "title": "Su cuenta de pagos está conectada",
-      "description": "Sus clientes le pagan en {{currency}}. Gestione los reembolsos y las disputas en su panel de Stripe.",
+      "description": "Sus negocios le pagan en {{currency}}. Gestione los reembolsos y las disputas en su panel de Stripe.",
       "dashboard": "Abrir el panel de Stripe"
     },
     "disconnected": {
@@ -569,7 +569,7 @@
       "title": "Crear una clave de API",
       "nameLabel": "Nombre",
       "namePlaceholder": "Alta de clientes",
-      "scopesLabel": "Acceso",
+      "scopesLabel": "Permisos",
       "nameRequired": "Introduzca un nombre.",
       "scopesRequired": "Elija al menos un permiso.",
       "cancel": "Cancelar",
@@ -578,8 +578,7 @@
     },
     "created": {
       "title": "{{name}} está lista",
-      "description": "Cópiela en un lugar seguro, como un gestor de contraseñas.",
-      "warning": "No volverá a ver esta clave. Si la pierde, cree una nueva.",
+      "warning": "No volverá a ver esta clave. Si la pierde, revóquela y cree una nueva.",
       "done": "Listo"
     },
     "revoke": {
@@ -600,33 +599,108 @@
       "done": "Clave de API actualizada",
       "ownerOnly": "Solo un propietario puede actualizar una clave con acceso a la facturación."
     },
-    "scopes": {
-      "business_read": "Leer el negocio, su horario, sus servicios y su recepcionista",
-      "business_write": "Actualizar el negocio, su horario, sus servicios y su recepcionista, incluidas las transferencias de llamadas",
-      "calls_read": "Leer llamadas, resúmenes y transcripciones",
-      "contacts_read": "Leer contactos",
-      "contacts_write": "Crear y actualizar contactos",
-      "appointments_read": "Leer citas y horarios disponibles",
-      "appointments_write": "Reservar, cancelar y reprogramar citas",
-      "messages_read": "Leer los mensajes que tomó la recepcionista",
-      "knowledge_read": "Leer entradas de conocimiento, preguntas frecuentes, sitios web y archivos",
-      "knowledge_write": "Agregar, editar y eliminar entradas de conocimiento, preguntas frecuentes, sitios web y archivos",
-      "billing_manage": "Ver el plan",
-      "phone_numbers_manage": "Ver y liberar números de teléfono",
-      "phone_numbers_purchase": "Buscar, comprar y reemplazar números de teléfono. Los números que superan los incluidos en su nivel se le cobran a usted",
-      "team_manage": "Invitar y quitar miembros del equipo y cambiar roles",
-      "webhooks_manage": "Crear y eliminar endpoints de webhook",
-      "businesses_create": "Crear negocios e invitar a sus propietarios",
-      "users_create": "Invitar a propietarios a crear una cuenta",
-      "partner_read": "Leer tu cuenta de partner: demos, paquetes, marca, dominios, plantillas y equipo",
-      "partner_businesses_write": "Ceder y eliminar negocios, y elegir su paquete y su excedente",
-      "partner_demos_write": "Crear, publicar, desactivar y eliminar demos para prospectos",
-      "partner_packages_write": "Crear, renombrar y archivar paquetes",
-      "partner_branding_write": "Cambiar tu marca y conectar tu propio dominio",
-      "partner_templates_write": "Guardar y eliminar plantillas",
-      "partner_team_write": "Invitar y quitar administradores y miembros, y cambiar sus roles",
-      "partner_billing_read": "Ver la conexión con Stripe, tu nivel y el uso del bolsón compartido. Solo los propietarios pueden concederlo",
-      "partner_billing_write": "Iniciar el registro en Stripe y los pagos de nivel, y ajustar el excedente del bolsón compartido. Solo los propietarios pueden concederlo"
+    "permissions": {
+      "about": "Acerca de {{name}}",
+      "modes": {
+        "all": "Todos",
+        "restricted": "Restringidos"
+      },
+      "levels": {
+        "none": "Ninguno",
+        "read": "Lectura",
+        "write": "Escritura",
+        "manage": "Gestión"
+      },
+      "groups": {
+        "business": "Negocios",
+        "partner": "Socio"
+      },
+      "resources": {
+        "business": {
+          "name": "Negocio",
+          "description": "Datos del negocio, horario, servicios y ajustes del agente."
+        },
+        "calls": {
+          "name": "Llamadas",
+          "description": "Llamadas, con sus resúmenes y transcripciones."
+        },
+        "contacts": {
+          "name": "Contactos",
+          "description": "Contactos. Escritura permite crearlos y editarlos."
+        },
+        "appointments": {
+          "name": "Citas",
+          "description": "Citas y horas libres. Escritura reserva, cambia y cancela."
+        },
+        "messages": {
+          "name": "Mensajes",
+          "description": "Mensajes que tomó su agente. Escritura los marca hechos."
+        },
+        "knowledge": {
+          "name": "Conocimiento",
+          "description": "Sitios, archivos y preguntas. Escritura añade, edita y borra."
+        },
+        "phoneNumbers": {
+          "name": "Números de teléfono",
+          "description": "Ver y liberar números."
+        },
+        "webhooks": {
+          "name": "Webhooks",
+          "description": "Crear y eliminar endpoints de webhook."
+        },
+        "billing": {
+          "name": "Facturación",
+          "description": "Ver el plan."
+        },
+        "team": {
+          "name": "Equipo",
+          "description": "Invitar y quitar miembros, y cambiar sus roles."
+        },
+        "newBusinesses": {
+          "name": "Negocios nuevos",
+          "description": "Crear negocios e invitar a sus propietarios."
+        },
+        "ownerAccounts": {
+          "name": "Cuentas de propietarios",
+          "description": "Invitar a propietarios a crear una cuenta."
+        },
+        "numberPurchases": {
+          "name": "Compra de números",
+          "description": "Buscar, comprar y cambiar números. Los extra se le cobran."
+        },
+        "partnerAccount": {
+          "name": "Cuenta de socio",
+          "description": "Leer demos, paquetes, marca, dominios, plantillas y equipo."
+        },
+        "partnerBusinesses": {
+          "name": "Sus negocios",
+          "description": "Ceder y borrar negocios, elegir paquete y excedente."
+        },
+        "demos": {
+          "name": "Demos",
+          "description": "Crear, publicar, desactivar y borrar demos."
+        },
+        "packages": {
+          "name": "Paquetes",
+          "description": "Crear, renombrar y archivar paquetes."
+        },
+        "branding": {
+          "name": "Marca y dominio",
+          "description": "Cambiar su marca y conectar su dominio."
+        },
+        "templates": {
+          "name": "Plantillas",
+          "description": "Guardar y eliminar plantillas."
+        },
+        "partnerTeam": {
+          "name": "Equipo del socio",
+          "description": "Invitar y quitar admins y miembros, cambiar roles."
+        },
+        "partnerBilling": {
+          "name": "Facturación del socio",
+          "description": "Stripe, nivel y bolsa. Escritura inicia pagos."
+        }
+      }
     }
   },
   "secretReveal": {
@@ -835,10 +909,10 @@
     "revoke": {
       "action": "Desconectar",
       "title": "¿Desconectar {{name}}?",
-      "description": "{{name}} pierde al instante el acceso a la agencia y a sus negocios. Vuelve a conectarla para usarla.",
+      "description": "{{name}} pierde al instante el acceso a su cuenta de socio y a sus negocios. Vuelva a conectarla para usarla.",
       "confirm": "Desconectar",
       "cancel": "Cancelar",
-      "done": "Conexión eliminada",
+      "done": "Aplicación desconectada",
       "failed": "No pudimos desconectar la aplicación. Inténtalo de nuevo."
     }
   }

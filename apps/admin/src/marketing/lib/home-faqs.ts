@@ -20,12 +20,12 @@ export const homeFaqs: FaqItem[] = [
   {
     question: "Which languages can callers speak?",
     answer:
-      "Callers can talk to LobbyStack in 70+ languages. Each call opens in your default language: English, French, Spanish, Serbian, German, Brazilian Portuguese, Italian, or Dutch. If the caller asks to switch or speaks another language, the receptionist answers in that language.",
+      "LobbyStack speaks 70+ languages. If the caller asks to switch or speaks another language, the receptionist answers in that language. You pick the language the greeting uses.",
   },
   {
     question: "Can the AI receptionist send a call summary to my phone?",
     answer:
-      "Not after every call. LobbyStack saves a summary of each call in your dashboard. When it takes a message, it sends your team an email alert, and on paid plans you can also turn on SMS alerts.",
+      "Not after every call. LobbyStack saves a summary of each call in your dashboard. When it takes a message, it sends your team an email alert, and on paid plans you can also turn on SMS notifications.",
   },
   {
     question: "What types of calls should still go to a human?",
@@ -40,7 +40,7 @@ export const homeFaqs: FaqItem[] = [
   {
     question: "How much does an AI receptionist cost?",
     answer:
-      "LobbyStack's free plan includes 30 voice minutes and a US or Canadian number for 14 days. Paid plans start at $30 per month for Starter and $100 per month for Pro, with usage-based overages. Enterprise pricing covers higher volume and self-hosted support.",
+      "LobbyStack's free plan includes 30 voice minutes a month and a US or Canadian number for 14 days. Paid plans start at $30 per month for Starter and $100 per month for Pro, with usage-based overages. Enterprise pricing covers higher volume and self-hosted support.",
   },
   {
     question: "How is LobbyStack different from a call tree or voicemail?",
@@ -70,12 +70,12 @@ export const homeFaqsFr: FaqItem[] = [
   {
     question: "Dans quelles langues les appelants peuvent-ils parler ?",
     answer:
-      "Les appelants peuvent parler à LobbyStack dans plus de 70 langues. Chaque appel commence dans votre langue par défaut : anglais, français, espagnol, serbe, allemand, portugais du Brésil, italien ou néerlandais. Si l'appelant demande à changer de langue ou en parle une autre, le réceptionniste lui répond dans cette langue.",
+      "LobbyStack parle plus de 70 langues. Si l'appelant demande à changer de langue ou en parle une autre, le réceptionniste lui répond dans cette langue. Vous choisissez la langue de l'accueil.",
   },
   {
     question: "Le réceptionniste IA peut-il m'envoyer un résumé d'appel ?",
     answer:
-      "Pas après chaque appel. LobbyStack enregistre un résumé de chaque appel dans le tableau de bord. Quand il prend un message, il envoie une alerte par courriel à votre équipe, et sur les forfaits payants, vous pouvez aussi activer les alertes SMS.",
+      "Pas après chaque appel. LobbyStack enregistre un résumé de chaque appel dans le tableau de bord. Quand il prend un message, il envoie une alerte par courriel à votre équipe, et sur les forfaits payants, vous pouvez aussi activer les notifications SMS.",
   },
   {
     question: "Quels appels doivent encore revenir à une personne ?",
@@ -90,7 +90,7 @@ export const homeFaqsFr: FaqItem[] = [
   {
     question: "Combien coûte un réceptionniste IA ?",
     answer:
-      "Le forfait gratuit de LobbyStack comprend 30 minutes vocales et un numéro américain ou canadien pendant 14 jours. Les forfaits payants démarrent à 30 $/mois pour Starter et 100 $/mois pour Pro, avec des dépassements à l'usage. Enterprise couvre les volumes plus élevés et l'accompagnement à l'auto-hébergement.",
+      "Le forfait gratuit de LobbyStack comprend 30 minutes vocales par mois et un numéro américain ou canadien pendant 14 jours. Les forfaits payants démarrent à 30 $/mois pour Starter et 100 $/mois pour Pro, avec des dépassements à l'usage. Enterprise couvre les volumes plus élevés et l'accompagnement à l'auto-hébergement.",
   },
   {
     question:
@@ -120,13 +120,13 @@ export const homeFaqsEs: FaqItem[] = [
   {
     question: "¿En qué idiomas pueden hablar quienes llaman?",
     answer:
-      "Quienes llaman pueden hablar con LobbyStack en más de 70 idiomas. Cada llamada empieza en su idioma predeterminado: inglés, francés, español, serbio, alemán, portugués de Brasil, italiano o neerlandés. Si la persona pide cambiar de idioma o habla otro, la recepcionista le responde en ese idioma.",
+      "LobbyStack habla más de 70 idiomas. Si la persona pide cambiar de idioma o habla otro, la recepcionista le responde en ese idioma. Usted elige el idioma del saludo.",
   },
   {
     question:
       "¿Puede la recepcionista con IA enviar un resumen de la llamada a mi teléfono?",
     answer:
-      "No después de cada llamada. LobbyStack guarda un resumen de cada llamada en el panel. Cuando toma un mensaje, le envía a su equipo una alerta por correo electrónico, y en los planes de pago también puede activar alertas por SMS.",
+      "No después de cada llamada. LobbyStack guarda un resumen de cada llamada en el panel. Cuando toma un mensaje, le envía a su equipo una alerta por correo electrónico, y en los planes de pago también puede activar las notificaciones por SMS.",
   },
   {
     question: "¿Qué llamadas debería seguir atendiendo una persona?",
@@ -141,7 +141,7 @@ export const homeFaqsEs: FaqItem[] = [
   {
     question: "¿Cuánto cuesta una recepcionista con IA?",
     answer:
-      "El plan gratuito de LobbyStack incluye 30 minutos de voz y un número de EE. UU. o Canadá durante 14 días. Los planes de pago empiezan en $30 al mes para Starter y $100 al mes para Pro, con cargos adicionales según el uso. Enterprise ofrece precios para mayor volumen y soporte de autoalojamiento.",
+      "El plan gratuito de LobbyStack incluye 30 minutos de voz al mes y un número de EE. UU. o Canadá durante 14 días. Los planes de pago empiezan en $30 al mes para Starter y $100 al mes para Pro, con cargos adicionales según el uso. Enterprise ofrece precios para mayor volumen y soporte de autoalojamiento.",
   },
   {
     question:
@@ -170,7 +170,7 @@ export const homeFaqsSr: FaqItem[] = [
   {
     question: "Na kojim jezicima pozivaoci mogu da govore?",
     answer:
-      "Pozivaoci mogu da razgovaraju sa LobbyStack recepcionerom na više od 70 jezika. Svaki poziv počinje na Vašem podrazumevanom jeziku: engleskom, francuskom, španskom, srpskom, nemačkom, brazilskom portugalskom, italijanskom ili holandskom. Ako pozivalac zatraži drugi jezik ili govori nekim drugim jezikom, recepcioner mu odgovara na tom jeziku.",
+      "LobbyStack govori više od 70 jezika. Ako pozivalac zatraži drugi jezik ili govori nekim drugim jezikom, recepcioner mu odgovara na tom jeziku. Vi birate jezik pozdrava.",
   },
   {
     question: "Može li AI recepcioner da mi pošalje rezime poziva na telefon?",
@@ -190,7 +190,7 @@ export const homeFaqsSr: FaqItem[] = [
   {
     question: "Koliko košta AI recepcioner?",
     answer:
-      "Besplatan LobbyStack paket uključuje 30 minuta razgovora i broj iz SAD ili Kanade tokom 14 dana. Plaćeni paketi počinju od $30 mesečno za Starter i $100 mesečno za Pro, uz dodatnu naplatu prema potrošnji. Enterprise cene su dostupne za veći obim poziva i podršku za samostalno hostovanje.",
+      "Besplatan LobbyStack paket uključuje 30 minuta razgovora mesečno i broj iz SAD ili Kanade tokom 14 dana. Plaćeni paketi počinju od $30 mesečno za Starter i $100 mesečno za Pro, uz dodatnu naplatu prema potrošnji. Enterprise cene su dostupne za veći obim poziva i podršku za samostalno hostovanje.",
   },
   {
     question:

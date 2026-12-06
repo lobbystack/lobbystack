@@ -10,6 +10,8 @@ from .config import (
     TERRAFORM_DIR,
     read_tfvar,
     resource_group_name,
+    subscription_for,
+    var_args,
     var_file,
     workspace_for,
 )
@@ -24,7 +26,7 @@ def _print_summary(environment: str, action: str):
         ("Action", action),
         ("Environment", environment),
         ("Workspace", workspace_for(environment)),
-        ("Subscription id", read_tfvar(environment, "subscription_id")),
+        ("Subscription id", subscription_for(environment)),
         ("Variables", var_file(environment)),
         ("Resource group", resource_group_name(environment)),
         ("Region", read_tfvar(environment, "location")),
@@ -54,7 +56,7 @@ def _select_workspace(environment: str) -> int:
 
 def _prepare(environment: str) -> bool:
     """Sign in, initialise and select the environment's workspace. Returns False when any step fails."""
-    if not ensure_azure_login(read_tfvar(environment, "subscription_id")):
+    if not ensure_azure_login(environment):
         return False
     if _terraform_init() != 0:
         status(1)
@@ -108,7 +110,7 @@ def action_plan():
     if not _prepare(environment):
         return
 
-    status(_timed(["terraform", "plan", "-input=false", f"-var-file={var_file(environment)}"]))
+    status(_timed(["terraform", "plan", "-input=false", *var_args(environment)]))
 
 
 def action_apply():
@@ -125,7 +127,7 @@ def action_apply():
         return
 
     # The plan is saved and applied as it is, so what you read is what runs.
-    code = _timed(["terraform", "plan", "-input=false", f"-var-file={var_file(environment)}", f"-out={PLAN_FILE}"])
+    code = _timed(["terraform", "plan", "-input=false", *var_args(environment), f"-out={PLAN_FILE}"])
     if code != 0:
         _remove(PLAN_FILE)
         return status(code)
@@ -158,7 +160,7 @@ def action_destroy():
     if not _prepare(environment):
         return
 
-    status(_timed(["terraform", "destroy", "-input=false", "-auto-approve", f"-var-file={var_file(environment)}"]))
+    status(_timed(["terraform", "destroy", "-input=false", "-auto-approve", *var_args(environment)]))
 
 
 def action_import():
@@ -192,7 +194,7 @@ def action_import():
     print(f"\n  {BOLD}Importing {len(entries)} resource(s)...{RESET}")
     for i, (address, resource_id) in enumerate(entries, 1):
         print(f"\n  {CYAN}[{i}/{len(entries)}]{RESET} {address}")
-        code = run(["terraform", "import", "-input=false", f"-var-file={var_file(environment)}", address, resource_id], cwd=TERRAFORM_DIR)
+        code = run(["terraform", "import", "-input=false", *var_args(environment), address, resource_id], cwd=TERRAFORM_DIR)
         if code != 0:
             print(f"  {RED}Failed to import: {address}{RESET}")
             return status(code)
@@ -206,7 +208,7 @@ def action_init():
     if not environment:
         return
 
-    if not ensure_azure_login(read_tfvar(environment, "subscription_id")):
+    if not ensure_azure_login(environment):
         return
     code = _terraform_init()
     if code == 0:
@@ -250,7 +252,7 @@ def action_drift():
 
     code = _timed([
         "terraform", "plan", "-input=false", "-refresh-only", "-detailed-exitcode",
-        f"-out={DRIFT_PLAN_FILE}", f"-var-file={var_file(environment)}",
+        f"-out={DRIFT_PLAN_FILE}", *var_args(environment),
     ])
 
     try:

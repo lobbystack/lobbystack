@@ -1,9 +1,11 @@
 import { assertCertificationOperationAllowed, assertCertificationRecipient } from "@lobbystack/shared";
 
 import { alertSmsFrom, appBaseUrl } from "../telephony/config";
-import { CARRIERS_FORWARDING_REFUSED_CALLS, NumberOrderPendingError, type AlertSmsSender, type AvailablePhoneNumber, type CallCostLookup, type CarrierAdapters, type LineType, type LineTypeLookup, type NumberInventory, type NumberRouting, type PhoneVerifier, type SmsSender, type SmsStatusCallbackIds } from "../telephony/types";
+import { guardNumberMissing } from "../telephony/numberMissing";
+import { CARRIERS_FORWARDING_REFUSED_CALLS, CarrierNumberMissingError, NumberOrderPendingError, type AlertSmsSender, type AvailablePhoneNumber, type CallCostLookup, type CarrierAdapters, type LineType, type LineTypeLookup, type NumberInventory, type NumberRouting, type OwnedNumberList, type PhoneVerifier, type SmsSender, type SmsStatusCallbackIds } from "../telephony/types";
 import { telnyxConfigured, telnyxRegistration, telnyxRequirementGroupId } from "./registration";
 import { TelnyxApiError, TelnyxClient, telnyxPathNumber } from "./telnyxClient";
+import { createTelnyxRegistrar } from "./telnyxRegistrar";
 import { permanentTelnyxSmsErrorCode, telnyxMessagePricing, type TelnyxMessage } from "./webhooks";
 
 type Env = Record<string, string | undefined>;
@@ -35,6 +37,20 @@ export type TelnyxCarrierOptions = {
   sleep?: (ms: number) => Promise<void>;
 };
 
+/**
+ * Runs a call on one /phone_numbers resource. Telnyx answers 404 when the
+ * account no longer has the number, which becomes CarrierNumberMissingError.
+ * Wrap only calls on the number itself: a missing connection answers 404 too.
+ */
+async function onNumber<T>(providerPhoneId: string, call: () => Promise<T>): Promise<T> {
+  try {
+    return await call();
+  } catch (error) {
+    if (error instanceof TelnyxApiError && error.status === 404) throw new CarrierNumberMissingError("telnyx", providerPhoneId, error);
+    throw error;
+  }
+}
+
 const digits = (phone: string) => phone.replace(/\D/g, "");
 const E164 = /^\+[1-9]\d{7,14}$/;
 /** Tags the SIP connections this adapter makes for one number each, so a release deletes only those. */
@@ -42,6 +58,10 @@ export const TELNYX_NUMBER_CONNECTION_TAG = "lobbystack-number";
 const detailRecordPageSize = 50;
 // 20 pages of 50 cover 1,000 calls on the account since the one being priced.
 const maxDetailRecordPages = 20;
+// Telnyx's largest page of numbers.
+const ownedNumbersPageSize = 250;
+const maxOwnedNumberPages = 400;
+type TelnyxPageMeta = { total_pages?: number; total_results?: number; page_number?: number; page_size?: number };
 
 /** Telnyx's Number Lookup carrier types, in the line types the onboarding phone step checks. */
 export function telnyxLineType(type: string | null | undefined): LineType | null {
@@ -118,6 +138,21 @@ export function createTelnyxCarrier(env: Env = process.env, options: TelnyxCarri
   const messagingProfileId = env.TELNYX_MESSAGING_PROFILE_ID?.trim();
   const fallbackUrl = `${appBaseUrl(env)}/api/webhooks/telnyx/voice`;
 
+  // Telnyx answers 404 for every number on another account's key, so a missing number counts only once a resource this deployment set up answers.
+  const accountResource = [
+    { variable: "TELNYX_TEXML_APPLICATION_ID", id: texmlApplicationId, path: "/texml_applications" },
+    { variable: "TELNYX_OUTBOUND_VOICE_PROFILE_ID", id: outboundVoiceProfileId, path: "/outbound_voice_profiles" },
+    { variable: "TELNYX_MESSAGING_PROFILE_ID", id: messagingProfileId, path: "/messaging_profiles" },
+  ].find((resource) => resource.id);
+  const account = {
+    resource: accountResource ? `the resource in ${accountResource.variable}` : "the TeXML application, outbound voice profile or messaging profile",
+    confirm: async () => {
+      if (!accountResource) throw new Error("none of them is set");
+      await client.get(`${accountResource.path}/${encodeURIComponent(accountResource.id!)}`);
+    },
+  };
+  const confirmedNumberMissing = guardNumberMissing("telnyx", account);
+
   /**
    * A SIP connection to OpenAI for one number. The GPT-Live webhook finds a
    * number by To, and by this connection in X-Telnyx-Connection-id if To
@@ -170,8 +205,38 @@ export function createTelnyxCarrier(env: Env = process.env, options: TelnyxCarri
     // The filter matches digits anywhere in the number, so compare the whole number here.
     ((await client.get<Data<TelnyxPhoneNumber[]>>("/phone_numbers", { "filter[phone_number]": digits(e164), "page[size]": 20 })).data ?? []).find((number) => number.phone_number === e164) ?? null;
 
+  /**
+   * Every number on the account. Each page must carry its own number and the
+   * same totals as the first, every page before the last must be full, and
+   * the numbers must add up to the reported total. Anything else throws.
+   */
+  const listOwned = async (): Promise<OwnedNumberList> => {
+    const numbers = new Map<string, string>();
+    let totals: { results: number; pages: number } | undefined;
+    for (let page = 1; ; page += 1) {
+      const answer = await client.get<{ data?: unknown; meta?: TelnyxPageMeta }>("/phone_numbers", { "page[number]": page, "page[size]": ownedNumbersPageSize });
+      const meta = answer.meta;
+      if (!Array.isArray(answer.data) || !meta || !Number.isInteger(meta.total_results) || !Number.isInteger(meta.total_pages) || meta.page_number !== page) throw new Error(`Telnyx answered page ${page} of the account's numbers without its data or paging.`);
+      totals ??= { results: meta.total_results!, pages: meta.total_pages! };
+      if (meta.total_results !== totals.results || meta.total_pages !== totals.pages) throw new Error(`The account's numbers changed while Telnyx listed them (page ${page}).`);
+      const data = answer.data as Array<Partial<TelnyxPhoneNumber>>;
+      if (page < totals.pages && data.length !== ownedNumbersPageSize) throw new Error(`Telnyx answered ${data.length} numbers on page ${page} of ${totals.pages}, short of ${ownedNumbersPageSize}.`);
+      for (const number of data) {
+        if (typeof number.id !== "string" || !number.id || typeof number.phone_number !== "string" || !number.phone_number) throw new Error(`Telnyx listed a number without its id or phone number on page ${page}.`);
+        if (numbers.has(number.id)) throw new Error(`Telnyx listed number ${number.id} twice.`);
+        numbers.set(number.id, number.phone_number);
+      }
+      if (page >= totals.pages) break;
+      if (page >= maxOwnedNumberPages) throw new Error(`The account has more than ${maxOwnedNumberPages} pages of numbers.`);
+    }
+    if (numbers.size !== totals.results) throw new Error(`Telnyx listed ${numbers.size} numbers but reported ${totals.results}.`);
+    return { numbers: [...numbers].map(([providerPhoneId, e164]) => ({ providerPhoneId, e164 })), reportedTotal: totals.results };
+  };
+
   const inventory: NumberInventory = {
     carrier: "telnyx",
+    listOwnedPhoneNumbers: listOwned,
+    confirmAccount: account.confirm,
     // Telnyx has no postal code filter, so a postal code search searches the whole country.
     // An account Telnyx hasn't verified sees numbers with masked digits, such as +14353------, which can't be ordered.
     listAvailablePhoneNumbers: async (input) => (await search(input)).filter((number) => E164.test(number.phone_number)).map((number) => availableNumber(number, input.countryCode)).filter((number) => number.capabilities.voice && (!input.sms || number.capabilities.sms)),
@@ -194,17 +259,18 @@ export function createTelnyxCarrier(env: Env = process.env, options: TelnyxCarri
      * can take days, so a pending order throws NumberOrderPendingError and
      * the next attempt passes its id back to check it again.
      */
-    purchasePhoneNumber: async ({ e164, countryCode, label, pendingOrderId }) => {
+    purchasePhoneNumber: async ({ e164, countryCode, label, pendingOrderId, registration }) => {
       assertCertificationOperationAllowed();
       const fetchOrder = async (id: string) => (await client.get<Data<TelnyxNumberOrder>>(`/number_orders/${encodeURIComponent(id)}`)).data;
       let order: TelnyxNumberOrder;
       if (pendingOrderId) order = await fetchOrder(pendingOrderId);
       else {
-        const missing = telnyxRegistration(countryCode, env)?.missing[0];
+        // A business's own requirement group stands in for the deployment's.
+        const missing = registration ? undefined : telnyxRegistration(countryCode, env)?.missing[0];
         if (missing) throw new Error(`${missing} is required to buy a number in ${countryCode.toUpperCase()}. See docs/voice/runtime.md.`);
         const setup = routing.missingSetup();
         if (setup) throw new Error(setup);
-        const requirementGroupId = telnyxRequirementGroupId(countryCode, env);
+        const requirementGroupId = registration?.registrationId ?? telnyxRequirementGroupId(countryCode, env);
         const connectionId = await createNumberConnection(e164);
         try {
           order = (await client.post<Data<TelnyxNumberOrder>>("/number_orders", {
@@ -234,13 +300,13 @@ export function createTelnyxCarrier(env: Env = process.env, options: TelnyxCarri
       return { providerPhoneId: owned.id, e164: owned.phone_number, ...(owned.connection_id ? { carrierConnectionId: String(owned.connection_id) } : {}) };
     },
     /** Releases the number, then the SIP connection it had to itself. */
-    releasePhoneNumber: async ({ providerPhoneId }) => {
+    releasePhoneNumber: ({ providerPhoneId }) => confirmedNumberMissing(async () => {
       assertCertificationOperationAllowed();
       const path = `/phone_numbers/${encodeURIComponent(providerPhoneId)}`;
-      const connectionId = (await client.get<Data<TelnyxPhoneNumber>>(path)).data.connection_id;
-      await client.delete(path);
+      const connectionId = (await onNumber(providerPhoneId, () => client.get<Data<TelnyxPhoneNumber>>(path))).data.connection_id;
+      await onNumber(providerPhoneId, () => client.delete(path));
       if (connectionId) await deleteNumberConnection(String(connectionId));
-    },
+    }),
     isNumberUnavailableError: (error) => error instanceof TelnyxNumberOrderError && error.unavailable,
   };
 
@@ -249,7 +315,7 @@ export function createTelnyxCarrier(env: Env = process.env, options: TelnyxCarri
     // A refused call is retried, then forwarded to the number stored on the Telnyx number.
     forwardsRefusedCalls: CARRIERS_FORWARDING_REFUSED_CALLS.includes("telnyx"),
     missingSetup: () => !openAiProjectId ? "OPENAI_PROJECT_ID is required to route Telnyx numbers to GPT-Live. See docs/voice/runtime.md." : undefined,
-    routeNumber: async ({ providerPhoneId, mode, refusedCallsForwardTo, carrierConnectionId }) => {
+    routeNumber: ({ providerPhoneId, mode, refusedCallsForwardTo, carrierConnectionId }) => confirmedNumberMissing(async () => {
       assertCertificationOperationAllowed();
       if (mode === "staff_first") throw new Error("Telnyx numbers don't support staff answers first yet.");
       const path = `/phone_numbers/${encodeURIComponent(providerPhoneId)}`;
@@ -257,24 +323,24 @@ export function createTelnyxCarrier(env: Env = process.env, options: TelnyxCarri
         const missing = routing.missingSetup();
         if (missing) throw new Error(missing);
         // A number without a connection of its own, such as one on the shared TELNYX_SIP_CONNECTION_ID, gets one.
-        const number = (await client.get<Data<TelnyxPhoneNumber>>(path)).data;
+        const number = (await onNumber(providerPhoneId, () => client.get<Data<TelnyxPhoneNumber>>(path))).data;
         const connectionId = carrierConnectionId ?? await createNumberConnection(number.phone_number);
-        await client.patch(path, { connection_id: connectionId });
+        await onNumber(providerPhoneId, () => client.patch(path, { connection_id: connectionId }));
         // The translated number puts the OpenAI project in the Request-URI, which is how OpenAI finds the project. ignore_for_to_header keeps the dialled number in To.
-        await client.patch(`${path}/voice`, {
+        await onNumber(providerPhoneId, () => client.patch(`${path}/voice`, {
           translated_number: openAiProjectId,
           translated_number_config: "ignore_for_to_header",
           call_forwarding: refusedCallsForwardTo ? { call_forwarding_enabled: true, forwards_to: refusedCallsForwardTo, forwarding_type: "on-failure" } : { call_forwarding_enabled: false },
-        });
+        }));
         return { target: `sip-connection:${connectionId}`, carrierConnectionId: connectionId };
       }
       if (!texmlApplicationId) throw new Error("TELNYX_TEXML_APPLICATION_ID is required to route a Telnyx number to the fallback. See docs/voice/runtime.md.");
       // Telnyx won't keep forwarding on a number assigned to an application, and TeXML must see the dialled number, not the project.
-      await client.patch(`${path}/voice`, { translated_number: "", call_forwarding: { call_forwarding_enabled: false } });
-      await client.patch(path, { connection_id: texmlApplicationId });
+      await onNumber(providerPhoneId, () => client.patch(`${path}/voice`, { translated_number: "", call_forwarding: { call_forwarding_enabled: false } }));
+      await onNumber(providerPhoneId, () => client.patch(path, { connection_id: texmlApplicationId }));
       // The number's own connection stays, for when it comes back to the agent.
       return { target: fallbackUrl, ...(carrierConnectionId ? { carrierConnectionId } : {}) };
-    },
+    }),
   };
 
   const verifyProfileId = env.TELNYX_VERIFY_PROFILE_ID?.trim();
@@ -326,7 +392,7 @@ export function createTelnyxCarrier(env: Env = process.env, options: TelnyxCarri
     }),
   };
 
-  return { carrier: "telnyx", inventory, routing, sms: smsSender(client, env), ...(verifier ? { verifier } : {}), lineTypes, callCost };
+  return { carrier: "telnyx", inventory, routing, sms: smsSender(client, env), ...(verifier ? { verifier } : {}), lineTypes, callCost, registrar: createTelnyxRegistrar(client) };
 }
 
 /** The shared sender on Telnyx, through the account's API key. It sends only from the shared sender. */

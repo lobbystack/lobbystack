@@ -94,7 +94,7 @@ owner:
 | --- | --- |
 | `business` | `name` et `timezone` sont obligatoires. `locale` (`en` ou `fr`), `website_url`, `business_type` et `slug` sont facultatifs. `hours` liste les plages d'ouverture de la semaine par `day`, `open` et `close`, et remplace les heures que l'entreprise avait. `id` configure une entreprise qui existe déjà au lieu d'en créer une. Avec la clé de plateforme d'un partenaire, `access_level` définit ce que l'équipe de l'entreprise peut utiliser quand la clé la crée : `full`, la valeur par défaut, ou `activity`. |
 | `receptionist` | Les champs de `PATCH /receptionist`, comme `greeting`, `tone`, `transfer_mode`, `transfer_number` et `booking_mode`. `voice_instructions`, `sms_instructions` et `chat_instructions` fonctionnent encore et écrivent les règles de ces canaux, mais ils sont dépréciés : utilisez `rules` avec `channel`. Envoyer `null` pour l'un d'eux supprime la règle de ce canal. |
-| `services` | Les champs de `POST /services`. Un service du même nom est mis à jour au lieu d'être ajouté de nouveau. |
+| `services` | Les champs de `POST /services`. Un service du même nom est mis à jour au lieu d'être ajouté de nouveau. Sur un service lié à un type d'événement Cal.com ou Calendly, le type d'événement garde son nom, sa durée et sa description. |
 | `rules` | Les champs de `POST /rules`. `channel` limite une règle à `voice` (appels téléphoniques et depuis le navigateur), `sms`, `web_chat` ou `instagram` ; sans lui, elle vaut pour tous les canaux. Une règle du même titre est mise à jour. |
 | `knowledge.websites` | Les sites que l'agent lit. La première lecture prend un échantillon de chaque site. |
 | `knowledge.read_full_site` | `true` attend cet échantillon, puis lit le reste de chaque site. |
@@ -195,7 +195,27 @@ Sans fichier d'état, une clé de plateforme ne crée pas d'entreprise si vous e
 
 `lobbystack` a une commande pour chaque point de terminaison de l'API, regroupées comme l'API : `lobbystack services list`, `lobbystack knowledge upload`, `lobbystack numbers search`, etc. `lobbystack --help` liste les groupes, et `--help` après n'importe quelle commande liste ses options. Avec la clé d'un partenaire, huit autres groupes appellent les [points de terminaison partenaire](/fr/api/authentication#points-de-terminaison-partenaire) : `partner`, `demos`, `packages`, `brand`, `domain`, `templates`, `partner-team` et `payments`. Par exemple, `lobbystack demos list` liste vos démos pour prospects.
 
+Une option qui active ou désactive quelque chose accepte `true`, `false` ou aucune valeur. Pour un service, `--active`, `--active true` et `--active=true` l'activent ; `--no-active`, `--active false` et `--active=false` le désactivent :
+
+```bash
+lobbystack services update <service_id> --active false
+```
+
+Quand la commande attend encore un argument, le `true` ou le `false` placé après l'option devient cet argument : `lobbystack services add --active false` crée un service nommé `false`. Écrivez l'argument en premier, comme dans `lobbystack services add Coupe --active false`.
+
 `lobbystack agents list` liste les agents de l'entreprise. `lobbystack receptionist` et `lobbystack rules` modifient l'agent par défaut. `lobbystack rules add --channel sms` ajoute une règle pour les textos seulement, et `lobbystack rules list` montre le canal de chaque règle.
+
+### Vérifier ce que sait l'agent
+
+`lobbystack knowledge search` cherche une question comme l'agent le fait pendant un appel et affiche ce qu'il lirait : les passages de votre site et de vos fichiers, avec l'adresse de chaque page, et les textes et les FAQ qui correspondent, du plus pertinent au moins pertinent. `lobbystack knowledge questions` liste les questions des appelants auxquelles l'agent n'a pas su répondre. Répondez à une question avec `lobbystack knowledge answer`, qui enregistre votre réponse comme FAQ partagée, ou retirez-la de la liste avec `lobbystack knowledge dismiss` :
+
+```bash
+lobbystack knowledge search "Combien coûte l'installation d'un chauffe-eau?"
+lobbystack knowledge questions
+lobbystack knowledge answer <question_id> "Oui, le samedi de 9 h à 15 h."
+```
+
+`lobbystack messages done <message_id>` marque un message comme fait. `lobbystack calls recording <call_id>` affiche un lien qui télécharge l'enregistrement de l'appel pendant 5 minutes. `lobbystack knowledge source <source_id>` montre le texte que LobbyStack a lu dans une page ou un fichier, et `lobbystack knowledge sources --parent-id <source_id>` liste les pages enregistrées par la lecture d'un site web.
 
 ### Acheter un numéro pour un autre agent
 

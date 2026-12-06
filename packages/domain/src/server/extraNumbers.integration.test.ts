@@ -60,11 +60,11 @@ const inventory: NumberInventoryProvider = {
 };
 
 /** An owner's business that finished onboarding with its included number, on the plan given, and a second agent. */
-async function businessWithNumber(tx: DatabaseTransaction, account: { plan: string; subscriptionState: string } | null) {
+async function businessWithNumber(tx: DatabaseTransaction, account: { plan: string; subscriptionState: string } | null, browserTimezone = "America/Toronto") {
   const userId = randomUUID();
   await tx.insert(users).values({ id: userId, email: `${userId}@example.invalid`, normalizedEmail: `${userId}@example.invalid`, name: "Sam Owner", emailVerified: true });
   await tx.execute(sql`set local role lobbystack_app`);
-  const { businessId } = await createBusiness({ db: tx as unknown as Database }, { userId, name: `Extra ${randomUUID()}`, timezone: "America/Toronto", businessType: "test" });
+  const { businessId } = await createBusiness({ db: tx as unknown as Database }, { userId, name: `Extra ${randomUUID()}`, timezone: browserTimezone, businessType: "test", browserTimezone });
   await tx.execute(sql`reset role`);
   await tx.update(businesses).set({ onboardingStage: "complete", deploymentMode: "cloud" }).where(eq(businesses.id, businessId));
   const [included] = await tx.insert(phoneNumbers).values({ businessId, agentId: defaultAgentIdOf(businessId), e164: testNumber(), status: "active", createdAt: new Date(Date.now() - 86_400_000) }).returning({ id: phoneNumbers.id });
@@ -73,7 +73,8 @@ async function businessWithNumber(tx: DatabaseTransaction, account: { plan: stri
   await tx.insert(billingAccounts).values({ businessId, billingKey: `business:${businessId}`, plan: "pro", subscriptionState: "active" });
   const agent = await as(tx, "lobbystack_app", async (db) => await createAgent({ db }, { userId, businessId, name: "After hours" }));
   await tx.update(billingAccounts).set(account ?? { plan: "free_cloud", subscriptionState: "active" }).where(eq(billingAccounts.businessId, businessId));
-  return { userId, businessId, agentId: agent.id, includedNumberId: included!.id };
+  // The dashboard sends the browser's time zone, the one the business was created in.
+  return { userId, businessId, agentId: agent.id, includedNumberId: included!.id, browserTimezone };
 }
 
 async function worker<T>(tx: DatabaseTransaction, run: (db: Database) => Promise<T>): Promise<T> {
@@ -113,11 +114,26 @@ async function outcome(run: Promise<unknown>): Promise<string> {
     await run;
     return "ok";
   } catch (error) {
-    return (error as { code?: string }).code ?? String(error);
+    // A neutral refusal keeps its reason beside the public code.
+    return (error as { reason?: string; code?: string }).reason ?? (error as { code?: string }).code ?? String(error);
   }
 }
 
 describe.skipIf(!testUrl)("extra numbers against dedicated PostgreSQL roles", () => {
+  it("sells no extra number to a request from a sanctioned country, and reserves nothing", async () => {
+    await rollbackTest(async (tx) => {
+      const owner = await businessWithNumber(tx, { plan: "starter", subscriptionState: "active" });
+      await subscribe(tx, owner.businessId);
+      expect(await as(tx, "lobbystack_app", async (db) => await outcome(searchExtraNumbers({ db }, { ...owner, claimTokenSecret, ipCountry: "IR" }, inventory)))).toBe("number_country_restricted");
+      // An offer searched from elsewhere doesn't claim from there either.
+      const search = await as(tx, "lobbystack_app", async (db) => await searchExtraNumbers({ db }, { ...owner, claimTokenSecret, ipCountry: "CA" }, inventory));
+      expect(await as(tx, "lobbystack_app", async (db) => await outcome(reserveExtraNumberClaim({ db }, { ...owner, claimToken: search.numbers[0]!.claimToken, claimTokenSecret, idempotencyKey: randomUUID(), ipCountry: "KP" })))).toBe("number_country_restricted");
+      expect(await tx.select({ id: onboardingNumberClaimEvents.id }).from(onboardingNumberClaimEvents).where(and(eq(onboardingNumberClaimEvents.businessId, owner.businessId), eq(onboardingNumberClaimEvents.purpose, "extra")))).toEqual([]);
+      // The same offer claims from a country we sell to.
+      expect(await as(tx, "lobbystack_app", async (db) => await outcome(reserveExtraNumberClaim({ db }, { ...owner, claimToken: search.numbers[0]!.claimToken, claimTokenSecret, idempotencyKey: randomUUID(), ipCountry: "CA" })))).toBe("ok");
+    });
+  });
+
   it("sells a Starter business a number for its second agent at the country's price once its add-on bills, and charges each month past the included one", async () => {
     await rollbackTest(async (tx) => {
       const owner = await businessWithNumber(tx, { plan: "starter", subscriptionState: "active" });
@@ -193,10 +209,12 @@ describe.skipIf(!testUrl)("extra numbers against dedicated PostgreSQL roles", ()
       const phoneNumberId = await buy(tx, enterprise.businessId, claimId);
       expect(await tx.select({ price: businessNumberCharges.monthlyPriceCents }).from(businessNumberCharges).where(eq(businessNumberCharges.phoneNumberId, phoneNumberId))).toEqual([{ price: 115 }]);
 
-      // Toll-free numbers cost their own price, and a kind a country doesn't sell is refused.
-      const tollFree = await as(tx, "lobbystack_app", async (db) => await searchExtraNumbers({ db }, { ...enterprise, selection: { countryCode: "US", kind: "toll_free" }, claimTokenSecret }, inventory));
+      // Toll-free numbers cost their own price, and a kind a country doesn't sell is refused. The account's first country is the numbers'.
+      const inUs = await businessWithNumber(tx, { plan: "enterprise", subscriptionState: "active" }, "America/New_York");
+      const inPuertoRico = await businessWithNumber(tx, { plan: "enterprise", subscriptionState: "active" }, "America/Puerto_Rico");
+      const tollFree = await as(tx, "lobbystack_app", async (db) => await searchExtraNumbers({ db }, { ...inUs, selection: { countryCode: "US", kind: "toll_free" }, claimTokenSecret }, inventory));
       expect(tollFree.price).toEqual({ countryCode: "US", kind: "toll_free", monthlyCents: 215, currency: "USD" });
-      expect(await as(tx, "lobbystack_app", async (db) => await outcome(searchExtraNumbers({ db }, { ...enterprise, selection: { countryCode: "PR", kind: "toll_free" }, claimTokenSecret }, inventory)))).toBe("unsupported_number_kind");
+      expect(await as(tx, "lobbystack_app", async (db) => await outcome(searchExtraNumbers({ db }, { ...inPuertoRico, selection: { countryCode: "PR", kind: "toll_free" }, claimTokenSecret }, inventory)))).toBe("unsupported_number_kind");
 
       const selfHosted = await businessWithNumber(tx, null);
       await tx.update(businesses).set({ deploymentMode: "self_hosted_standard" }).where(eq(businesses.id, selfHosted.businessId));
@@ -219,6 +237,24 @@ describe.skipIf(!testUrl)("extra numbers against dedicated PostgreSQL roles", ()
       const withoutNumber = await businessWithNumber(tx, { plan: "starter", subscriptionState: "active" });
       await tx.update(phoneNumbers).set({ status: "released" }).where(eq(phoneNumbers.id, withoutNumber.includedNumberId));
       expect(await as(tx, "lobbystack_app", async (db) => await outcome(searchExtraNumbers({ db }, { ...withoutNumber, claimTokenSecret }, inventory)))).toBe("business_number_required");
+    });
+  });
+
+  it("sells extra numbers only in the browser's country, and claims an offer only from there", async () => {
+    await rollbackTest(async (tx) => {
+      const owner = await businessWithNumber(tx, { plan: "starter", subscriptionState: "active" });
+      await subscribe(tx, owner.businessId);
+      // The search asks for US numbers from a browser in Canada, and gets Canadian ones the chooser can't change.
+      const search = await as(tx, "lobbystack_app", async (db) => await searchExtraNumbers({ db }, { ...owner, selection: { countryCode: "US", kind: "local" }, claimTokenSecret }, inventory));
+      expect(search).toMatchObject({ market: { countryCode: "CA" }, countryFixed: true });
+      // A browser that later reports another country gets no number, and an account first seen where we sell none gets none either.
+      expect(await as(tx, "lobbystack_app", async (db) => await outcome(searchExtraNumbers({ db }, { ...owner, browserTimezone: "Europe/Belgrade", claimTokenSecret }, inventory)))).toBe("number_country_mismatch");
+      const abroad = await businessWithNumber(tx, { plan: "starter", subscriptionState: "active" }, "Europe/Belgrade");
+      await subscribe(tx, abroad.businessId);
+      expect(await as(tx, "lobbystack_app", async (db) => await outcome(searchExtraNumbers({ db }, { ...abroad, claimTokenSecret }, inventory)))).toBe("unsupported_country");
+      expect(await as(tx, "lobbystack_app", async (db) => await outcome(searchExtraNumbers({ db }, { ...owner, browserTimezone: undefined, claimTokenSecret }, inventory)))).toBe("number_country_unknown");
+      expect(await as(tx, "lobbystack_app", async (db) => await outcome(reserveExtraNumberClaim({ db }, { ...owner, browserTimezone: "America/New_York", agentId: owner.agentId, claimToken: search.numbers[0]!.claimToken, claimTokenSecret, idempotencyKey: randomUUID() })))).toBe("number_country_mismatch");
+      expect(await tx.select({ id: onboardingNumberClaimEvents.id }).from(onboardingNumberClaimEvents).where(and(eq(onboardingNumberClaimEvents.businessId, owner.businessId), eq(onboardingNumberClaimEvents.purpose, "extra")))).toEqual([]);
     });
   });
 

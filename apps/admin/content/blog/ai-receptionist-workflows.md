@@ -149,7 +149,7 @@ If your AI receptionist depends on a chain of branches to decide what to say, wh
 
 LobbyStack replaces that layer. It owns the live call behavior, call state, tool results, transcript context, handoff reason, and final outcome.
 
-You may still use n8n, Zapier, or Make for automations outside the call. LobbyStack's signed webhooks can start them after the call, so they stay off the live call. The AI receptionist should be able to decide the next responsible action during the call, then record a clean outcome staff can trust.
+You may still use n8n, Zapier, or Make for automations outside the call. LobbyStack's signed webhooks can start them after the call, so they stay off the live call. Our [n8n AI receptionist comparison](/blog/n8n-ai-receptionist/) shows how to connect the two. The AI receptionist should be able to decide the next responsible action during the call, then record a clean outcome staff can trust.
 
 ## Where LobbyStack fits
 

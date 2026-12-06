@@ -65,8 +65,9 @@ describe("opening hours editor", () => {
     const fetchMock = stubFetch({ hoursSource: "generated", hours: weekdays });
     render(<QueryClientProvider client={client()}><BusinessHoursSection businessId="business" canManage /></QueryClientProvider>);
     expect(await screen.findByText("hours.generated")).toBeTruthy();
-    // Collapsed to a summary until the operator opens the editor.
-    await waitFor(() => expect(screen.getByTestId("hours-summary").textContent).toBe("Mon–Fri 09:00–20:00"));
+    // The row says what the setting is; the hours themselves open with Edit.
+    expect(screen.getByText("hours.hint")).toBeTruthy();
+    expect(screen.queryByText(/09:00/)).toBeNull();
     expect(screen.queryAllByLabelText(/^hours.opensAt:/)).toHaveLength(0);
     await userEvent.click(screen.getByRole("button", { name: "hours.edit" }));
     expect(screen.getAllByLabelText(/^hours.opensAt:/)).toHaveLength(5);
@@ -78,7 +79,8 @@ describe("opening hours editor", () => {
     const body = JSON.parse(String(fetchMock.mock.calls.find(([, init]) => init?.method === "PUT")?.[1]?.body)) as Hours;
     expect(body.hours).toEqual([...weekdays, { dayOfWeek: 6, openMinutes: 540, closeMinutes: 1020 }]);
     await waitFor(() => expect(screen.queryByText("hours.generated")).toBeNull());
-    expect(screen.getByTestId("hours-summary").textContent).toBe("Mon–Fri 09:00–20:00, Sat 09:00–17:00");
+    await userEvent.click(screen.getByRole("button", { name: "hours.edit" }));
+    expect(screen.getByRole("switch", { name: "hours.openOn:Saturday" }).getAttribute("aria-checked")).toBe("true");
     expect(toast.success).toHaveBeenCalledWith("actions.saved");
     telemetryRef.current!.expectEvent("web.agent.settings_saved", { businessId: "business", setting: "hours" });
   });
@@ -112,6 +114,16 @@ describe("opening hours editor", () => {
     expect(body.hours).toEqual([{ dayOfWeek: 1, openMinutes: 540, closeMinutes: 1110 }]);
   });
 
+  it("lets someone who can't change the hours view them", async () => {
+    const fetchMock = stubFetch({ hoursSource: "operator", hours: weekdays });
+    render(<QueryClientProvider client={client()}><BusinessHoursSection businessId="business" canManage={false} /></QueryClientProvider>);
+    await userEvent.click(await screen.findByRole("button", { name: "hours.view" }));
+    expect(screen.getAllByLabelText(/^hours.opensAt:/)).toHaveLength(5);
+    expect(screen.getByRole("switch", { name: "hours.openOn:Monday" }).hasAttribute("disabled") || screen.getByRole("switch", { name: "hours.openOn:Monday" }).getAttribute("aria-disabled") === "true").toBe(true);
+    expect((screen.getByRole("button", { name: "hours.save" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === "PUT")).toBe(false);
+  });
+
   it("asks for the hours when there are none", async () => {
     stubFetch({ hoursSource: "none", hours: [] });
     render(<QueryClientProvider client={client()}><BusinessHoursSection businessId="business" canManage /></QueryClientProvider>);
@@ -120,7 +132,7 @@ describe("opening hours editor", () => {
     expect(screen.getAllByText("hours.closed")).toHaveLength(7);
   });
 
-  it("saves a closure with the hours and lists it in the summary", async () => {
+  it("saves a closure with the hours and shows it when the editor opens again", async () => {
     const fetchMock = stubFetch({ hoursSource: "operator", hours: weekdays });
     // The 15th and 16th of next month, picked from the date fields' calendars.
     const next = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 15);
@@ -142,7 +154,10 @@ describe("opening hours editor", () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/hours?businessId=business", expect.objectContaining({ method: "PUT" })));
     const body = JSON.parse(String(fetchMock.mock.calls.find(([, init]) => init?.method === "PUT")?.[1]?.body)) as Hours;
     expect(body).toEqual({ hours: weekdays, closures: [{ startsAt: `${key(15)}T00:00`, endsAt: `${key(16)}T23:59`, reason: "Christmas Day" }] });
-    await waitFor(() => expect(screen.getByTestId("closures-summary").textContent).toContain("(Christmas Day)"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.queryByText(/Christmas Day/)).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "hours.edit" }));
+    expect((screen.getByLabelText("hours.closures.reason:1") as HTMLInputElement).value).toBe("Christmas Day");
   });
 
   it("closes a single day when the same date is picked twice", async () => {

@@ -20,7 +20,7 @@ function reader(routes: Record<string, Answer>) {
 }
 
 const account = {
-  "/v1/direct_numbers/": { info: [{ number: "381213860081", status: "on", sip: "536212" }] },
+  "/v1/direct_numbers/": { info: [{ number: "381210000001", status: "on", sip: "100001" }] },
   "/v1/documents/groups/list/": { groups: [{ id: 7, organization: "MILAN OBRENOVIĆ PR", country: "RS", city: "Novi Sad", email: "private@example.com" }] },
   "/v1/direct_numbers/country/": { info: [{ id: 100, areaCode: "11", name: "Belgrade", monthly_fee: 12, currency: "USD", is_toll: "true", receive_sms: "false" }, { id: 102, areaCode: "800", name: "Toll-free", monthly_fee: 26, currency: "USD", is_toll: "true", receive_sms: "true" }] },
   "/v1/direct_numbers/available/100/": { numbers: [{ id: "a" }, { id: "b" }] },
@@ -32,7 +32,7 @@ describe("checkZadarma", () => {
     const { client, calls } = reader(account);
     const report = await checkZadarma(client, { country: "rs" });
     expect(report.country).toBe("RS");
-    expect(report.numbers).toEqual([{ number: "381213860081", status: "on", sip: "536212" }]);
+    expect(report.numbers).toEqual([{ number: "381210000001", status: "on", sip: "100001" }]);
     // Only what the check needs from a group, never its email or other details.
     expect(report.groups).toEqual([{ id: "7", organization: "MILAN OBRENOVIĆ PR", country: "RS", city: "Novi Sad" }]);
     expect(report.directions).toEqual([{ id: "100", areaCode: "11", name: "Belgrade", monthly: "12 USD", toll: false, texts: false }, { id: "102", areaCode: "800", name: "Toll-free", monthly: "26 USD", toll: true, texts: true }]);

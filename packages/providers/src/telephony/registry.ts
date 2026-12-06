@@ -1,37 +1,34 @@
 import { createTelnyxCarrier, createTelnyxAlertSms } from "../telnyx/telnyxCarrier";
 import { createTwilioAlertSms, createTwilioCarrier } from "../twilio/twilioCarrier";
 import { createZadarmaCarrier } from "../zadarma/zadarmaCarrier";
-import { carrierSellsIn, countryRegistration, numbersCarriersFor, telephonyRoutes, type TelephonyRoutes } from "./config";
+import { carrierSellsIn, countryRegistration, numbersCarrierFor, telephonyRoutes, type TelephonyRoutes } from "./config";
 import { CARRIER_IDS, isCarrierId, type AlertSmsSender, type AvailablePhoneNumber, type CarrierAdapters, type CarrierId, type LineTypeLookup, type NumberKind, type NumberSearch, type PhoneVerifier } from "./types";
 
 type Env = Record<string, string | undefined>;
 
-/**
- * Number search across carriers. Each country tries the carriers TELEPHONY_NUMBERS lists for it, in order, and
- * answers with the first one's numbers. A carrier that can't serve the country is skipped: it has no credentials,
- * the country's registration isn't set up for it, the search failed, or it had no numbers.
- */
+/** Number search across carriers: each country goes to the carrier TELEPHONY_NUMBERS names for it. */
 export type NumberSearchRouter = {
   listAvailablePhoneNumbers(input: NumberSearch): Promise<AvailablePhoneNumber[]>;
-  /** Whether a carrier that may sell numbers in this country has credentials. */
+  /** Whether the carrier that sells numbers in this country has credentials. */
   canSearch(countryCode: string): boolean;
 };
 
 /**
- * Numbers for a country where the carrier names the number when it takes the order, so the buyer picks a city, not a
- * number. Zadarma sells Serbian landlines this way.
+ * Numbers for a country where the carrier names the number when it takes the
+ * order, so the buyer picks a city, not a number. Zadarma sells Serbian
+ * landlines this way.
  */
 export type NumberOrderRouter = {
-  /** Whether the carrier that sells in this country assigns the number at order, and has the papers to. */
+  /** Whether the country's carrier assigns the number at order, sells there, and has the country's papers. */
   assignsOnOrder(countryCode: string): boolean;
   /** The cities that take an order in this country and kind. Empty when the country has none. */
   listCities(input: { countryCode: string; kind: NumberKind }): Promise<string[]>;
   /** Live numbers the account holds in the city, from the carrier that assigns numbers at order. */
-  listReusable(input: { countryCode: string; kind: NumberKind; city?: string | undefined }): Promise<Array<{ carrier: CarrierId; providerPhoneId: string; e164: string }>>;
+  listReusable(input: { countryCode: string; kind: NumberKind; city: string }): Promise<Array<{ carrier: CarrierId; providerPhoneId: string; e164: string }>>;
   /** Readies a number from listReusable to give to a business. */
   takeReusable(input: { carrier: CarrierId; providerPhoneId: string }): Promise<void>;
   /** Places and pays for the order, and returns the number the carrier assigned. */
-  order(input: { countryCode: string; kind: NumberKind; city?: string | undefined; label: string }): Promise<{ carrier: CarrierId; providerPhoneId: string; e164: string }>;
+  order(input: { countryCode: string; kind: NumberKind; city: string; label: string }): Promise<{ carrier: CarrierId; providerPhoneId: string; e164: string }>;
 };
 
 /**
@@ -63,8 +60,8 @@ export type Telephony = {
    * one a newer build wrote, has no adapters rather than Twilio's.
    */
   forNumber(carrier: string | null | undefined): CarrierAdapters | undefined;
-  /** The carriers that may sell numbers in this country, in the order a search tries them. */
-  numbersCarriers(countryCode: string): CarrierId[];
+  /** The carrier that sells numbers in this country. */
+  numbersCarrier(countryCode: string): CarrierId;
   numbers: NumberSearchRouter;
   /** Ordering by city, for the countries whose carrier assigns the number. */
   assignedNumbers: NumberOrderRouter;
@@ -82,52 +79,29 @@ const defaultFactories: TelephonyFactories = { twilio: (env) => createTwilioCarr
 // Zadarma sells numbers that take calls only, so it has no shared sender.
 const alertFactories: { [K in CarrierId]: (env: Env) => AlertSmsSender | undefined } = { twilio: createTwilioAlertSms, telnyx: createTelnyxAlertSms, zadarma: () => undefined };
 
-/**
- * Asks each carrier for numbers in turn and returns the first answer that has any, tagged with the carrier that
- * sells them. Throws phone_numbers_unavailable when no carrier could be asked. When every carrier that was asked
- * failed, the first failure is thrown, so a dead country doesn't read as "no numbers". When one answered with
- * none and the rest failed or answered with none, the answer is empty.
- */
-async function searchInOrder(
-  order: readonly CarrierId[],
-  carriers: Partial<Record<CarrierId, CarrierAdapters>>,
-  input: NumberSearch,
-  env: Env,
-): Promise<AvailablePhoneNumber[]> {
-  let asked = 0;
-  let answeredEmpty = false;
-  let firstFailure: unknown;
-  for (const [position, carrier] of order.entries()) {
-    const inventory = carriers[carrier]?.inventory;
-    if (!inventory) continue;
-    // A carrier with no numbers in the country isn't asked, and isn't a fallback worth logging.
-    if (!carrierSellsIn(carrier, input.countryCode)) continue;
-    // A carrier whose papers for this country aren't in place can't sell there yet, whatever it would answer.
-    if ((countryRegistration(carrier, input.countryCode, env)?.missing.length ?? 0) > 0) continue;
-    asked += 1;
-    try {
-      const numbers = await inventory.listAvailablePhoneNumbers(input);
-      if (numbers.length) return numbers.map((number) => ({ ...number, carrier }));
-      answeredEmpty = true;
-      noteFallback(input.countryCode, carrier, order[position + 1], "no numbers");
-    } catch (error) {
-      firstFailure ??= error;
-      noteFallback(input.countryCode, carrier, order[position + 1], "search failed");
-    }
-  }
-  if (!asked) throw phoneNumbersUnavailable();
-  if (answeredEmpty || firstFailure === undefined) return [];
-  throw firstFailure;
-}
-
-/** One line per carrier a search gave up on, with no number or user in it, so a country that always falls through shows up in the logs. */
-function noteFallback(countryCode: string, carrier: CarrierId, next: CarrierId | undefined, reason: string): void {
-  console.warn(JSON.stringify({ event: "telephony.number_search_fallback", country: countryCode.toUpperCase(), carrier, reason, ...(next ? { next } : {}) }));
-}
-
 /** An error the dashboard and the API answer as 503 phone_numbers_unavailable. */
 export function phoneNumbersUnavailable(message = "Phone numbers aren't set up on this deployment."): Error & { status: number; code: string } {
   return Object.assign(new Error(message), { status: 503, code: "phone_numbers_unavailable" });
+}
+
+/**
+ * The lookup TELEPHONY_LOOKUP names, asking `fallback` too when it can't place
+ * a line. Telnyx answers "fixed line or mobile" for many US and Canadian
+ * mobiles, which reads as unknown, and the free trial takes only a line a
+ * carrier calls a mobile. Twilio Lookup's line type intelligence tells them
+ * apart, so a deployment with Twilio configured asks it. Without a fallback,
+ * or when it fails, the first answer stands.
+ */
+export function withLineTypeFallback(primary: LineTypeLookup | undefined, fallback: LineTypeLookup | undefined): LineTypeLookup | undefined {
+  if (!primary || !fallback) return primary;
+  return {
+    carrier: primary.carrier,
+    lookupLineType: async (phoneE164) => {
+      const first = await primary.lookupLineType(phoneE164);
+      if (first !== null && first !== "unknown") return first;
+      return await fallback.lookupLineType(phoneE164).then((second) => second ?? first, () => first);
+    },
+  };
 }
 
 /**
@@ -147,23 +121,31 @@ export function createTelephony(env: Env = process.env, factories: Partial<Telep
     const id = carrier ?? "twilio";
     return isCarrierId(id) ? carriers[id] : undefined;
   };
-  const numbersCarriers = (countryCode: string) => numbersCarriersFor(routes, countryCode);
-  /** The first carrier in the country's order that sells there, has its papers, and assigns numbers on order. */
-  const assigningCarrier = (countryCode: string): CarrierId | undefined => numbersCarriers(countryCode).find((carrier) =>
-    carrierSellsIn(carrier, countryCode)
-    && (countryRegistration(carrier, countryCode, env)?.missing.length ?? 0) === 0
-    && Boolean(carriers[carrier]?.inventory?.orderAssignedPhoneNumber));
+  const numbersCarrier = (countryCode: string) => numbersCarrierFor(routes, countryCode);
+  /** Whether the country's carrier sells there and has the country's papers. */
+  const sellsWithPapers = (carrier: CarrierId, countryCode: string) =>
+    carrierSellsIn(carrier, countryCode) && (countryRegistration(carrier, countryCode, env)?.missing.length ?? 0) === 0;
+  /** The country's carrier, when it sells there, has the country's papers, and assigns numbers on order. */
+  const assigningCarrier = (countryCode: string): CarrierId | undefined => {
+    const carrier = numbersCarrier(countryCode);
+    return sellsWithPapers(carrier, countryCode) && carriers[carrier]?.inventory?.orderAssignedPhoneNumber ? carrier : undefined;
+  };
   const alertSms = alertFactories[routes.alertSms](env);
   const verifier = carriers[routes.verify]?.verifier;
-  const lineTypes = carriers[routes.lookup]?.lineTypes;
+  const lineTypes = withLineTypeFallback(carriers[routes.lookup]?.lineTypes, routes.lookup === "twilio" ? undefined : carriers.twilio?.lineTypes);
   return {
     routes,
     carriers,
     forNumber,
-    numbersCarriers,
+    numbersCarrier,
     numbers: {
-      canSearch: (countryCode) => numbersCarriers(countryCode).some((carrier) => carrierSellsIn(carrier, countryCode) && Boolean(carriers[carrier]?.inventory)),
-      listAvailablePhoneNumbers: async (input) => await searchInOrder(numbersCarriers(input.countryCode), carriers, input, env),
+      canSearch: (countryCode) => carrierSellsIn(numbersCarrier(countryCode), countryCode) && Boolean(carriers[numbersCarrier(countryCode)]?.inventory),
+      listAvailablePhoneNumbers: async (input) => {
+        const carrier = numbersCarrier(input.countryCode);
+        const inventory = carriers[carrier]?.inventory;
+        if (!inventory || !carrierSellsIn(carrier, input.countryCode)) throw phoneNumbersUnavailable();
+        return (await inventory.listAvailablePhoneNumbers(input)).map((number) => ({ ...number, carrier }));
+      },
     },
     assignedNumbers: {
       assignsOnOrder: (countryCode) => assigningCarrier(countryCode) !== undefined,

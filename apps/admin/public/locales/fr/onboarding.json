@@ -10,17 +10,12 @@
     "tooManyBusinesses": "Vous possédez déjà 10 espaces de travail, la limite pour un compte."
   },
   "adminRequired": {
-    "eyebrow": "Configuration de l'espace de travail",
     "title": "La configuration attend un administrateur",
-    "description": "Cet espace de travail est encore en configuration. Demandez à un propriétaire ou à un administrateur de terminer la configuration avant de l'utiliser.",
-    "descriptionWithBusiness": "{{businessName}} est encore en configuration. Demandez à un propriétaire ou à un administrateur de terminer la configuration avant de l'utiliser.",
-    "statusTitle": "Votre accès est actif",
-    "statusDescription": "Vous pourrez utiliser l'espace de travail dès qu'un administrateur aura terminé l'accueil. Les changements de configuration sont réservés aux propriétaires et aux administrateurs.",
-    "goToWorkspace": "Aller à l'espace de travail"
+    "description": "Cet espace de travail est encore en configuration. Demandez à un propriétaire ou à un administrateur de terminer la configuration avant de l'utiliser."
   },
   "brand": {
     "title": "Personnalisez cette application",
-    "description": "Vous êtes la première personne à configurer ce déploiement : vous choisissez le nom et le logo que tout le monde voit en se connectant et dans le tableau de bord.",
+    "description": "Vous êtes la première personne ici : vous choisissez le nom et le logo que tout le monde voit.",
     "nameLabel": "Nom de l'application",
     "nameHint": "40 caractères au maximum. Il remplace {{appName}} sur chaque page et dans l'onglet du navigateur.",
     "logoLabel": "Logo",
@@ -36,41 +31,21 @@
       "appName": "Choisissez un nom de 40 caractères au maximum.",
       "logoType": "Choisissez une image PNG, JPEG, WebP ou SVG. Un SVG ne peut pas contenir de script.",
       "logoSize": "Choisissez un logo de 256 Ko au maximum.",
-      "closed": "Le nom et le logo de ce déploiement ne peuvent plus être choisis ici.",
+      "closed": "Vous ne pouvez plus choisir le nom et le logo ici.",
       "failed": "Impossible d'enregistrer le nom et le logo. Veuillez réessayer."
     }
   },
   "businessName": {
-    "title": "D'abord, quel est le nom de votre entreprise ?",
-    "createTitle": "Créer un espace de travail",
-    "createDescription": "Ces informations constituent la base du contexte de votre agent.",
-    "existingTitle": "L'espace de travail existe déjà",
-    "existingDescription": "Continuez la configuration avec l'espace de travail actif.",
-    "configured": "Les détails de l'entreprise sont déjà configurés.",
-    "continueSetup": "Continuer la configuration",
-    "loading": "Chargement des espaces de travail...",
+    "title": "Comment s'appelle votre entreprise ?",
     "unavailable": "La configuration de l'espace de travail est indisponible.",
     "label": "Nom de l'entreprise",
     "placeholder": "Bar George",
-    "slugLabel": "Slug",
-    "slugPlaceholder": "clinique-familiale-maple",
-    "timezoneLabel": "Fuseau horaire",
-    "timezonePlaceholder": "America/Toronto",
-    "typeLabel": "Type d'entreprise",
-    "types": {
-      "serviceCompany": "Entreprise de services",
-      "clinic": "Clinique",
-      "salon": "Salon ou spa",
-      "professionalServices": "Services professionnels",
-      "other": "Autre"
-    },
-    "create": "Créer et continuer",
     "continue": "Continuer",
     "submitting": "Enregistrement...",
-    "submitFailed": "Impossible d'enregistrer cette entreprise pour le moment. Réessayez."
+    "submitFailed": "Impossible d'enregistrer le nom de votre entreprise. Réessayez."
   },
   "website": {
-    "title": "Entraînons {{appName}} avec votre site web",
+    "title": "Quel est votre site web ?",
     "label": "Site web",
     "placeholder": "votreentreprise.com",
     "sourceName": "Nom de la source",
@@ -94,6 +69,7 @@
   },
   "reading": {
     "title": "Lecture de votre site web",
+    "starting": "Lecture de {{host}}…",
     "status_one": "Lecture de {{host}} : {{count}} page jusqu'ici",
     "status_many": "Lecture de {{host}} : {{count}} pages jusqu'ici",
     "status_other": "Lecture de {{host}} : {{count}} pages jusqu'ici",
@@ -131,20 +107,17 @@
     "tryAgain": "Réessayer"
   },
   "verifyPhone": {
-    "title": "Vérifiez votre numéro de mobile",
+    "title": "Vérifions que c'est bien vous",
     "fields": {
       "mobileNumber": "Numéro de mobile",
       "country": "Pays"
     },
-    "hint": "Utilisez un mobile qui reçoit les SMS. Les numéros Internet ne fonctionnent pas.",
     "sendCode": "M'envoyer un code",
     "sending": "Envoi…",
     "sendFailed": "Impossible d'envoyer le code. Réessayez.",
     "errors": {
-      "voip": "Utilisez votre numéro de mobile. Les numéros Internet ne peuvent pas être vérifiés.",
-      "notMobile": "Utilisez un numéro de mobile qui reçoit les SMS.",
-      "countryMismatch": "Ce numéro ne vient pas du pays choisi.",
       "invalidNumber": "Entrez un numéro de mobile valide.",
+      "notAccepted": "Impossible de vérifier ce numéro. Essayez-en un autre.",
       "rateLimited": "Trop de codes demandés. Patientez un moment, puis réessayez."
     },
     "code": {
@@ -161,33 +134,22 @@
     },
     "unavailable": {
       "failed": "Une erreur est survenue. Réessayez.",
-      "partnerTitle": "Nous ne pouvons pas encore vérifier les téléphones dans ce pays ({{country}}).",
-      "partnerBody": "Vous pouvez terminer la configuration sans téléphone vérifié.",
+      "partnerTitle": "Les numéros de téléphone ne sont pas disponibles.",
       "partnerContinue": "Continuer"
     },
     "continue": "Continuer"
   },
   "number": {
     "planRequired": "Pour obtenir un numéro, choisissez un forfait.",
+    "countryUnavailable": "Les numéros de téléphone ne sont pas disponibles.",
     "refusals": {
-      "paidPlan": "Obtenir un numéro ici exige un forfait payant.",
-      "trialUsed": "Cet espace de travail ou votre téléphone a déjà utilisé son essai gratuit.",
-      "network": "Un essai gratuit a déjà démarré depuis ce réseau au cours des 30 derniers jours.",
-      "unavailable": "Aucun numéro d'essai gratuit n'est disponible pour cet espace de travail.",
-      "verification": "Un numéro gratuit exige un téléphone vérifié.",
       "emailVerification": "Vérifiez votre adresse courriel avant de choisir un numéro d'essai."
     },
     "title": "Choisissez le numéro de votre agent",
     "countryLabel": "Pays",
-    "kindLocal": "Local",
-    "kindTollFree": "Sans frais",
     "areaCodeLabel": "Indicatif",
     "areaCodePlaceholder": "Indicatif",
-    "cityLabel": "Ville",
-    "cityPlaceholder": "Ville",
-    "location": "Emplacement",
     "capabilities": "Fonctions",
-    "voiceSms": "Voix · SMS",
     "search": "Rechercher",
     "searching": "Recherche...",
     "tableHeaders": {
@@ -200,21 +162,19 @@
     "skipping": "Ignorer...",
     "loadFailed": "Impossible de charger les numéros maintenant.",
     "searchFailed": "Impossible de rechercher maintenant.",
-    "claimFailed": "Impossible de provisionner ce numéro. Réessayez.",
+    "claimFailed": "Impossible d'obtenir ce numéro. Réessayez.",
     "claimRateLimited": "Vous avez essayé plusieurs numéros. Attendez un peu avant de réessayer.",
     "partnerTierRequired": "Le partenaire de cet espace de travail doit payer un palier pour ajouter des numéros de téléphone.",
     "partnerNumbersUnavailable": "Les numéros de téléphone ne sont pas encore disponibles pour cet espace de travail.",
     "offerExpired": "Cette offre a expiré. Relancez la recherche et choisissez un numéro.",
-    "trialAccountPurchaseLimit": "Ce compte Twilio ne peut pas encore acheter ce numéro. Les comptes d'essai ne peuvent acheter que des numéros admissibles; libérez un numéro existant ou mettez le compte à niveau, puis réessayez.",
+    "trialAccountPurchaseLimit": "Votre compte d'essai Twilio ne peut pas acheter ce numéro. Libérez un numéro ou mettez à niveau le compte Twilio, puis réessayez.",
     "skipFailed": "Impossible d'ignorer cette étape maintenant. Réessayez.",
     "tooManySearches": "Trop de recherches. Attendez un peu, puis réessayez.",
     "unavailable": "Ce numéro vient d'être pris. Choisissez-en un autre.",
     "selectedTitle": "Le numéro de votre agent",
-    "selectedNumberLabel": "Numéro sélectionné",
     "numbersUnavailable": "Les numéros de téléphone ne sont pas encore configurés sur ce tableau de bord. Demandez à la personne qui le gère de connecter un fournisseur de téléphonie.",
     "country": {
-      "title": "Nous n'offrons pas encore de numéros dans ce pays ({{country}}).",
-      "body": "Vous pouvez quand même utiliser votre agent dans le navigateur, et nous pouvons vous écrire quand les numéros y arriveront.",
+      "title": "Les numéros de téléphone ne sont pas disponibles.",
       "notify": "M'écrire quand ils seront disponibles",
       "joined": "C'est noté. Nous vous écrirons.",
       "continue": "Continuer sans numéro",
@@ -230,7 +190,7 @@
       "failed": "Nous n'avons pas pu commander ce numéro. Réessayez."
     },
     "carrierUnavailable": "Nous ne pouvons pas préparer de numéro pour le moment. Réessayez plus tard.",
-    "onOrder": "Nous avons commandé votre numéro. Cela peut prendre quelques jours ouvrés, et nous vous écrirons quand il sera prêt."
+    "onOrder": "Votre numéro sera prêt d'ici 20 jours ouvrables, et nous vous écrirons à ce moment-là."
   },
   "attribution": {
     "title": "Comment avez-vous connu {{appName}} ?",
@@ -258,7 +218,7 @@
     "social": "Réseaux sociaux",
     "event": "Événement ou communauté",
     "other": "Autre",
-    "failed": "Impossible de terminer la configuration.",
+    "failed": "Impossible de terminer la configuration. Réessayez.",
     "submitFailed": "Impossible d'enregistrer maintenant. Réessayez.",
     "continue": "Continuer",
     "saving": "Enregistrement..."
@@ -267,6 +227,7 @@
     "title": "Rencontrez votre agent",
     "name": "Nom de l'agent",
     "greeting": "Message d'accueil",
+    "greetingNotice": "Les appels sont enregistrés et pris par une IA. Selon la loi applicable, il vous revient d'en informer les appelants.",
     "language": "Langue des appelants",
     "finish": "Aller au tableau de bord",
     "finishing": "Ouverture...",
@@ -275,11 +236,11 @@
   },
   "plan": {
     "title": "Choisissez votre forfait",
-    "checkoutSuccess": "Paiement effectué avec succès.",
+    "checkoutSuccess": "Paiement reçu.",
     "popular": "Populaire",
     "enterpriseSubject": "Forfait Entreprise",
     "compareTitle": "Comparer les forfaits en détail",
-    "compareDescription": "Free vous donne 30 minutes vocales et un numéro américain ou canadien pendant 14 jours. Starter et Pro comprennent un numéro dédié et des volumes mensuels.",
+    "compareDescription": "Free vous donne 30 minutes vocales par mois et un numéro américain ou canadien pendant 14 jours. Starter et Pro comprennent un numéro dédié et des volumes mensuels.",
     "featureHeader": "Fonctionnalité",
     "billingInterval": {
       "label": "Intervalle de facturation",
@@ -297,15 +258,15 @@
     "backToPlans": "Retour aux forfaits",
     "subscribe": "S'abonner",
     "trial": {
-      "description": "14 jours, sans carte",
-      "start": "Commencer l'essai gratuit de 14 jours"
+      "description": "Sans carte bancaire",
+      "start": "Commencer gratuitement"
     }
   },
   "noBusinesses": {
     "title": "Aucun espace de travail ici pour l'instant",
-    "description": "{{appName}} n'a pas encore ajouté {{email}} à un espace de travail. Demandez-lui de vous inviter, puis ouvrez le lien de son courriel.",
+    "description": "{{email}} n'est encore dans aucun espace de travail. Demandez à un propriétaire d'espace de vous inviter, puis ouvrez le lien dans le courriel.",
     "switchAccount": "Se connecter avec un autre compte",
-    "released": "{{email}} n'a plus d'espace de travail sur ce tableau de bord. Un espace de travail qui vous appartient est passé à votre propre compte : ouvrez votre tableau de bord pour le gérer.",
+    "released": "Un espace de travail qui vous appartient est passé à votre propre compte. Ouvrez votre tableau de bord pour le gérer.",
     "openDashboard": "Ouvrir votre tableau de bord"
   }
 }

@@ -1,11 +1,10 @@
 variable "subscription_id" {
-  description = "The Azure subscription to create everything in. Each environment sets its own in environments/<environment>.tfvars: dev uses the NPD subscription and prod uses the PRD one. Null uses ARM_SUBSCRIPTION_ID, or the one `az login` selected, which is why the environment files always set it."
+  description = "The Azure subscription to create everything in: NPD for dev, PRD for prod. It stays out of git. The scripts pass it from AZURE_SUBSCRIPTION_ID_DEV or AZURE_SUBSCRIPTION_ID_PROD; by hand, set TF_VAR_subscription_id."
   type        = string
-  default     = null
 
   validation {
-    condition     = var.subscription_id == null || can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", var.subscription_id))
-    error_message = "subscription_id is a subscription's id, such as 00000000-0000-0000-0000-000000000000. For prod, put the PRD subscription's id in environments/prod.tfvars."
+    condition     = can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", var.subscription_id))
+    error_message = "subscription_id is a subscription's id, such as 00000000-0000-0000-0000-000000000000. Set AZURE_SUBSCRIPTION_ID_DEV or AZURE_SUBSCRIPTION_ID_PROD for the scripts, or TF_VAR_subscription_id by hand."
   }
 }
 
@@ -132,56 +131,3 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
-
-variable "deploy_app" {
-  description = "Whether to create the web app's VM beside the SIP server: the dashboard, the worker, Postgres and Redis, run by Docker Compose and served over HTTPS on app_domain. It adds a VM, a disk and a static address, so an environment turns it on in environments/<environment>.tfvars."
-  type        = bool
-  default     = false
-}
-
-variable "app_domain" {
-  description = "The domain the dashboard answers on, such as dev.app.lobbystack.com or app.lobbystack.com. The output app_dns_records lists the records to create at the registrar. Caddy gets the certificate by itself once they resolve."
-  type        = string
-  default     = ""
-
-  validation {
-    condition     = var.app_domain == "" || can(regex("^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,}$", var.app_domain))
-    error_message = "app_domain is a lowercase host name such as app.lobbystack.com or dev.app.lobbystack.com, with no https:// and no path."
-  }
-}
-
-variable "app_vm_size" {
-  description = "The web app's VM size. Postgres, Redis, the admin, the worker and the image build share it, so it needs 8 GB. Standard_D2as_v6 is 2 vCPUs and 8 GB, and a subscription has quota for its family without a request. The B-series family the SIP server uses is full at two vCPUs."
-  type        = string
-  default     = "Standard_D2as_v6"
-}
-
-variable "app_os_disk_size_gb" {
-  description = "The web app's OS disk in GB. It holds the images, Postgres's data and the uploaded files."
-  type        = number
-  default     = 64
-}
-
-variable "app_repository_url" {
-  description = "The git repository the web app VM clones on its first boot. It has to be readable without a password."
-  type        = string
-  default     = "https://github.com/MilanObrenovic/lobbystack.git"
-}
-
-variable "app_repository_ref" {
-  description = "The branch or tag the web app VM clones, and that lobbystack-update checks out again."
-  type        = string
-  default     = "main"
-}
-
-variable "marketing_domain" {
-  description = "The domain the marketing site answers on, such as dev.lobbystack.com or lobbystack.com. The same app serves it, and www redirects to a registered domain like lobbystack.com. Empty serves no marketing site. It has to share its registered domain with app_domain, so the navbar can tell a signed-in visitor from a new one."
-  type        = string
-  default     = ""
-
-  validation {
-    condition     = var.marketing_domain == "" || can(regex("^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,}$", var.marketing_domain))
-    error_message = "marketing_domain is a lowercase host name such as lobbystack.com, with no https:// and no path."
-  }
-}
-

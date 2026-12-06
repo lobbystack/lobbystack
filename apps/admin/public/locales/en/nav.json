@@ -6,7 +6,7 @@
     "newCount_other": "{{count}} new bookings",
     "contacts": "Contacts",
     "analytics": "Analytics",
-    "affiliate": "Affiliate Program",
+    "affiliate": "Affiliate program",
     "settings": "Settings",
     "inbox": "Inbox",
     "agents": "Agents",
@@ -16,7 +16,6 @@
     "placeholder": "Search pages, settings, agents and contacts",
     "button": "Search",
     "title": "Search",
-    "description": "Find pages, settings, agents, contacts and conversations.",
     "empty": "No results for “{{query}}”",
     "loading": "Searching",
     "instagram": "Instagram",
@@ -69,7 +68,7 @@
     }
   },
   "sidebar": {
-    "businessSlugFallback": "Workspace console",
+    "businessSlugFallback": "Workspace",
     "workspace": "Workspace",
     "openSettings": "Open settings",
     "signedIn": "Signed in",
@@ -122,7 +121,6 @@
     "title": "Agents",
     "add": "Add agent",
     "addTitle": "Add an agent",
-    "addDescription": "It starts with {{name}}'s settings and rules, without its channels.",
     "nameLabel": "Name",
     "namePlaceholder": "Weekend line",
     "cancel": "Cancel",
@@ -149,7 +147,7 @@
     "removeTitle": "Remove {{name}}?",
     "removeDescription": "Its channels and open conversations move to {{name}}.",
     "removeDescriptionPick": "Its channels and open conversations move to the agent you pick.",
-    "removeKnowledge": "Its own knowledge will be deleted.",
+    "removeKnowledge": "Its own knowledge is deleted.",
     "moveTo": "Move to",
     "removed": "{{name}} removed",
     "removeFailed": "We couldn't remove the agent."
@@ -187,7 +185,7 @@
     "tabs": {
       "home": "Home",
       "inbox": "Inbox",
-      "appointments": "Bookings",
+      "appointments": "Appointments",
       "contacts": "Contacts"
     }
   },
@@ -241,11 +239,19 @@
         "title": "You've used all your minutes",
         "line": "{{used}} of {{included}} minutes this month."
       },
+      "conversations_used": {
+        "title": "Conversations this month",
+        "line": "You've used this month's {{included}} conversations."
+      },
       "number_purchase_failed": {
         "title": "We couldn't buy {{number}}",
         "titleNoNumber": "We couldn't buy your number",
         "line": "Pick a number to try again.",
         "lineUnavailable": "Someone else took it. Pick another number."
+      },
+      "number_registration_rejected": {
+        "title": "Your documents weren't approved",
+        "line": "Check them and send them again."
       },
       "number_release_soon": {
         "title": "We release {{number}} on {{date}}",
@@ -277,9 +283,46 @@
         "line_one": "Read {{count}} page of {{site}}.",
         "line_other": "Read {{count}} pages of {{site}}."
       },
+      "website_refreshed": {
+        "title": "Website updated",
+        "line": "{{site}}: {{updated}} changed, {{added}} new, {{removed}} removed.",
+        "lineNoChanges": "{{site}} hasn't changed."
+      },
+      "call_handled": {
+        "title": "Call from {{caller}}",
+        "titleNoCaller": "New call",
+        "line_booked": "Booked an appointment.",
+        "line_transferred": "Transferred to your team.",
+        "line_message": "Left a message.",
+        "line_answered": "Answered by your agent."
+      },
+      "message_taken": {
+        "title": "New message",
+        "line": "From {{caller}}.",
+        "lineNoCaller": "From a caller."
+      },
+      "appointment_booked": {
+        "title": "Appointment booked",
+        "line": "{{caller}}: {{service}}, {{when}}.",
+        "lineNoCaller": "{{service}}, {{when}}."
+      },
+      "appointment_changed": {
+        "titleCancelled": "Appointment cancelled",
+        "titleMoved": "Appointment moved",
+        "line": "{{caller}}: {{service}}, {{when}}.",
+        "lineNoCaller": "{{service}}, {{when}}."
+      },
       "forwarding_detected": {
         "title": "Call forwarding works",
         "line": "Calls to {{from}} now reach your agent."
+      },
+      "number_registration_approved": {
+        "title": "Your documents were approved",
+        "line": "We're setting up your number."
+      },
+      "calls_at_limit": {
+        "title": "A caller couldn't reach your agent",
+        "line": "Your plan takes {{limit}} calls at once. Upgrade to take more."
       },
       "invite_accepted": {
         "title": "{{email}} joined your team",

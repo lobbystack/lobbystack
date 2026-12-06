@@ -1,9 +1,9 @@
 import { and, asc, eq, isNotNull, sql } from "drizzle-orm";
 
 import { billingUsageEvents, billingUsageMonths, calls, enqueueOutbox, type DatabaseTransaction } from "@lobbystack/db";
-import { billingErrorCodes, billingPlanSlugs, isBillingPlanSlug, MAX_PHONE_CALL_MS, PHONE_RESERVATION_SLICE_SECONDS, planEntitlement, type BillingPlanSlug, type Entitlement } from "@lobbystack/shared";
+import { billingErrorCodes, billingPlanSlugs, conversationCeilingFor, isBillingPlanSlug, MAX_PHONE_CALL_MS, PHONE_RESERVATION_SLICE_SECONDS, planEntitlement, type BillingPlanSlug, type Entitlement } from "@lobbystack/shared";
 
-import { queueBusinessAllowanceAlertsInTransaction } from "./businessAllowanceAlerts";
+import { queueBusinessAllowanceAlertsInTransaction, queuePlanConversationAlertInTransaction } from "./businessAllowanceAlerts";
 import { loadBusinessBilling, type BusinessBilling } from "./entitlement";
 import { isPoolUsageKind, lockPartnerPoolInTransaction, partnerCallsFullInTransaction, poolChangeFor, poolLeft, readPartnerPoolInTransaction, recordPartnerPoolUsageInTransaction, type PooledEvent, type PoolState, type PoolTerms } from "./partnerPool";
 import { queuePartnerPoolAlertsInTransaction } from "./partnerPoolAlerts";
@@ -315,6 +315,9 @@ function usageStatusFrom(input: { periodKey: string; billing: BillingContext; ev
   // would take the spend past the cap. A plan's chats cost nothing, so its
   // cap never stops them.
   const chatPastCap = overage.enabled && capCents !== null && overage.rates.chat > 0 && replay.rawSpendCents + overage.rates.chat > capCents;
+  // A plan bills no conversations; they stop at the plan's ceiling.
+  const ceiling = conversationCeilingFor(input.billing.plan, input.billing.entitlement);
+  const chatsBlocked = ceiling !== null ? replay.usage.chat_ai_tokens >= ceiling : (!overage.enabled || chatPastCap) && allowance.chats !== null && replay.usage.chat_ai_tokens >= allowance.chats;
   return {
     periodKey: input.periodKey,
     plan,
@@ -329,7 +332,7 @@ function usageStatusFrom(input: { periodKey: string; billing: BillingContext; ev
     voiceBlocked: (!overage.enabled && allowance.voiceSeconds !== null && replay.usage.voice_seconds >= allowance.voiceSeconds) || capReached,
     alertSmsBlocked: (!overage.enabled && allowance.alertSms !== null && replay.usage.alert_sms_segments >= allowance.alertSms) || (capReached && allowance.alertSms !== null),
     outboundCallAttemptsBlocked: (!overage.enabled && allowance.outboundAttempts !== null && replay.usage.outbound_call_attempts >= allowance.outboundAttempts) || (capReached && allowance.outboundAttempts !== null),
-    chatAiBlocked: (!overage.enabled || chatPastCap) && allowance.chats !== null && replay.usage.chat_ai_tokens >= allowance.chats,
+    chatAiBlocked: chatsBlocked,
     overageSpendCents,
     overageSpendingCapCents: capCents,
     overageSpendingCapReached: capReached,
@@ -528,7 +531,10 @@ export async function reserveUsageInTransaction(tx: DatabaseTransaction, input: 
   quantity = Math.max(0, quantity ?? 0);
   if (quantity <= 0) return refused;
   const included = includedQuantity(billing.entitlement, input.usageKind);
-  if (!billing.entitlement.overage.enabled && included !== null && current.usage[input.usageKind] + quantity > included) return refused;
+  // A plan bills no conversations; they stop at the plan's ceiling whatever its overage covers.
+  const ceiling = input.usageKind === "chat_ai_tokens" ? conversationCeilingFor(billing.plan, billing.entitlement) : null;
+  if (ceiling !== null && current.usage[input.usageKind] + quantity > ceiling) return refused;
+  if (ceiling === null && !billing.entitlement.overage.enabled && included !== null && current.usage[input.usageKind] + quantity > included) return refused;
   if (quantity > poolHas) return refused;
   const eventPayload = { sourceKey: input.sourceKey, quantity, usageKind: input.usageKind, planAtRecordTime: billing.plan, billingIntervalAtRecordTime: billing.billingInterval, createdAt: recordedAt, isFinal: input.usageKind === "outbound_call_attempts" || input.usageKind === "chat_ai_tokens" };
   const simulated = replayEvents([...events, eventPayload], billing);
@@ -567,6 +573,7 @@ export async function reserveUsageInTransaction(tx: DatabaseTransaction, input: 
   }
   await refreshUsageMonth(tx, { businessId: input.businessId, periodKey, billing, events: [...others, eventPayload] });
   if (eventPayload.isFinal) await queueBusinessAllowanceAlertsInTransaction(tx, { businessId: input.businessId, periodKey, entitlement: billing.entitlement });
+  if (input.usageKind === "chat_ai_tokens") await queuePlanConversationAlertInTransaction(tx, { businessId: input.businessId, periodKey, plan: billing.plan, entitlement: billing.entitlement, used: current.usage.chat_ai_tokens + quantity });
   return { allowed: true, errorCode: null, usageEventId: event.id, syncNeeded: syncNeeded || stripeSyncStatus === "pending", periodKey, plan: billing.plan, quantity };
 }
 

@@ -6,6 +6,7 @@ export { CANCELLATION_REQUEST, RESCHEDULE_REQUEST };
 
 export function parseFollowUpTaskBody(body: string): {
   callbackPhone?: string;
+  callbackEmail?: string;
   urgency?: string;
   callbackWindow?: string;
   message: string;
@@ -16,6 +17,7 @@ export function parseFollowUpTaskBody(body: string): {
     .filter(Boolean);
 
   let callbackPhone: string | undefined;
+  let callbackEmail: string | undefined;
   let urgency: string | undefined;
   let callbackWindow: string | undefined;
   const messageLines: string[] = [];
@@ -23,6 +25,11 @@ export function parseFollowUpTaskBody(body: string): {
   for (const line of lines) {
     if (line.startsWith("Callback:")) {
       callbackPhone = line.replace("Callback:", "").trim();
+      continue;
+    }
+
+    if (line.startsWith("Callback email:")) {
+      callbackEmail = line.replace("Callback email:", "").trim();
       continue;
     }
 
@@ -41,6 +48,7 @@ export function parseFollowUpTaskBody(body: string): {
 
   return {
     ...(callbackPhone ? { callbackPhone } : {}),
+    ...(callbackEmail ? { callbackEmail } : {}),
     ...(urgency ? { urgency } : {}),
     ...(callbackWindow ? { callbackWindow } : {}),
     message: messageLines.join(" "),

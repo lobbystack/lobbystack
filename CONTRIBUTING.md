@@ -30,6 +30,8 @@ pnpm dev
 
 Mock providers support routine development without live Twilio, AI, calendar, or email credentials.
 
+Local development keeps recordings and uploads under `.lobbystack/storage`. Set `STORAGE_PROVIDER=s3` to test an S3-compatible service.
+
 ## Verify your change
 
 Run these checks before opening a pull request:
@@ -42,6 +44,8 @@ pnpm build
 ```
 
 Run `pnpm db:check` and `pnpm db:verify-rls` after changing migrations, roles, or row-level security.
+
+CI runs the replacement validation (`replacement-pr / replacement-validate`, about 30 minutes) on a pull request that changes the shared packages, scripts, worker source, `apps/admin/src/lib`, database init scripts, dependencies, or the CI workflows. The `replacement-changes` job in `.github/workflows/ci.yml` lists the paths. Every push to `main` runs it too, before a release. After editing either CI workflow, run `node scripts/ci-push-path-check.mjs` to confirm that pushes to `main` still release.
 
 ## Follow the code style
 

@@ -46,7 +46,7 @@ async function businessBuyingNumber(tx: DatabaseTransaction, providerOrderId: st
   const email = `${userId}@example.invalid`;
   await tx.insert(users).values({ id: userId, email, normalizedEmail: email, name: "Milica Owner", emailVerified: true, preferredLocale: "sr" });
   await tx.execute(sql`set local role lobbystack_app`);
-  const { businessId } = await createBusiness({ db: tx as unknown as Database }, { userId, name: "Delux", timezone: "Europe/Belgrade", businessType: "barbershop" });
+  const { businessId } = await createBusiness({ db: tx as unknown as Database }, { userId, name: "Example Barbers", timezone: "Europe/Belgrade", businessType: "barbershop" });
   await tx.execute(sql`reset role`);
   await tx.update(businesses).set({ onboardingStage: "attribution", deploymentMode: "cloud" }).where(eq(businesses.id, businessId));
   const e164 = `+38121${String(Math.floor(Math.random() * 10_000_000)).padStart(7, "0")}`;
@@ -67,7 +67,7 @@ describe.skipIf(!client)("a number the carrier took days to activate", () => {
       await asWorker(tx, async (db) => await completeNumberProvisioning({ db }, { businessId, claimId, carrier: "zadarma", e164, providerPhoneId: digits, voiceUrl: `sip:${digits}@sip.example.test` }));
 
       const emails = await readyEmails(tx, businessId);
-      expect(emails).toEqual([{ template: "number_ready", to: email, variables: expect.objectContaining({ locale: "sr", firstName: "Milica", businessName: "Delux", number: e164, url: expect.stringMatching(/\/agents\/primary\/channels\/phone$/) }), brand: { kind: "business", businessId }, replyTo: null }]);
+      expect(emails).toEqual([{ template: "number_ready", to: email, variables: expect.objectContaining({ locale: "sr", firstName: "Milica", businessName: "Example Barbers", number: e164, url: expect.stringMatching(/\/agents\/primary\/channels\/phone$/) }), brand: { kind: "business", businessId }, replyTo: null }]);
       const bell = await tx.select({ kind: businessNotifications.kind, params: businessNotifications.params }).from(businessNotifications).where(and(eq(businessNotifications.businessId, businessId), eq(businessNotifications.kind, "number_ready")));
       expect(bell).toEqual([{ kind: "number_ready", params: { number: e164 } }]);
     });

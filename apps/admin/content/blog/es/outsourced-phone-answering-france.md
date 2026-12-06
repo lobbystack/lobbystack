@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Comparativas"
 featured: false
 coverImage: "/illustrations/outsourced-phone-answering-france-hero.webp"
-coverImageAlt: "Tarjeta beige claro con un pequeño patrón de puntos y el título «Outsourced phone answering in France: 2026 euro prices» en letras negras"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «Outsourced phone answering in France: 2026 euro prices»"
 locale: "es"
 canonicalSlug: "outsourced-phone-answering-france"
 ---
@@ -83,7 +83,7 @@ Las noches, los domingos y los festivos quedan fuera de ese horario. Si sus clie
 
 Para las llamadas de rutina, sí: una IA contesta a cualquier hora, da su horario, toma un mensaje o agenda una cita, y cuesta menos por minuto. No reemplaza a un operador frente a un cliente molesto o una petición delicada. Para una empresa en Francia, LobbyStack también trae límites de número y de facturación, que detallamos abajo.
 
-El plan Starter de LobbyStack cuesta $30 al mes por 150 minutos, luego $0.20 por minuto. Pro cuesta $100 por 500 minutos, luego $0.18 por minuto. Ningún plan tiene costo de alta. La recepcionista abre cada llamada en francés si elige el francés como idioma predeterminado, y luego responde en el idioma de quien llama: más de 70 idiomas con GPT-Live de OpenAI. Agenda citas en Google Calendar, Cal.com o Calendly, transfiere las llamadas urgentes a su número y guarda un resumen, la transcripción y la grabación de cada llamada.
+El plan Starter de LobbyStack cuesta $30 al mes por 150 minutos, luego $0.20 por minuto. Pro cuesta $100 por 500 minutos, luego $0.18 por minuto. Ningún plan tiene costo de alta. La recepcionista habla más de 70 idiomas con GPT-Live de OpenAI, incluido el francés. Agenda citas en Google Calendar, Cal.com o Calendly, transfiere las llamadas urgentes a su número y guarda un resumen, la transcripción y la grabación de cada llamada.
 
 ### Lo que debe saber antes de usarla desde Francia
 
@@ -91,7 +91,7 @@ El plan Starter de LobbyStack cuesta $30 al mes por 150 minutos, luego $0.20 por
 - **El desvío sale al extranjero.** Su operador cobra el tramo desviado de cada llamada como una llamada al país de su número de LobbyStack, salvo que su plan incluya ese destino. El Forfait Free 5G+, por ejemplo, incluye llamadas a móviles de Estados Unidos y Canadá, pero su página no dice nada de los desvíos. Pida el precio exacto a su operador antes de activar el desvío. Su cliente sigue pagando una llamada a su número francés, como antes.
 - **Facturación en dólares.** LobbyStack factura en dólares estadounidenses. El monto en euros depende del tipo de cambio y de las comisiones de su banco.
 - **Sin SMS a móviles franceses.** Las confirmaciones de cita y el recordatorio 24 horas antes solo llegan a números de Estados Unidos y Canadá, así que sus clientes franceses no los reciben. Los avisos por correo a su equipo funcionan en cualquier país; los avisos por SMS van a un móvil estadounidense o canadiense.
-- **Sin operador humano.** Las transferencias van a un solo número, el de su equipo, sin presentar a quien llama. Si una transferencia falla, la recepcionista se lo dice a quien llama y ofrece tomar un mensaje.
+- **Sin operador humano.** Las transferencias van al número de su equipo, o a un empleado que quien llama pide por su nombre, sin presentar a quien llama. Si una transferencia falla, la recepcionista se lo dice a quien llama y ofrece tomar un mensaje.
 - **El autoalojamiento no resuelve el número.** El código es de código abierto (licencia MIT) y funciona con sus propias cuentas de OpenAI y Twilio, pero el código publicado también ofrece números solo en esos cinco países.
 
 Para comparar sistemas con IA que se venden en Francia, con número francés y precios en euros, lea nuestra guía del [conmutador virtual con IA para pymes en Francia](/es/blog/ai-phone-system-small-business/).
@@ -129,4 +129,4 @@ Por minuto, sí. Por 40 llamadas de 3 minutos, LobbyStack cuesta $30, frente a �
 
 ## Pruebe sus llamadas antes de elegir
 
-Tome el número de llamadas de su último mes y busque su fila en la tabla de 40 y 100 llamadas. Si le interesa una recepcionista con IA, el plan gratuito de LobbyStack le da 30 minutos de voz en el navegador, sin tarjeta ni número de teléfono: llámela desde su computadora, en francés, con sus preguntas más difíciles. No contesta su línea; para eso necesita un plan de pago y un desvío de llamadas. [Cree una cuenta gratis](https://app.lobbystack.com/es/signup) o [vea los precios](/es/pricing/).
+Tome el número de llamadas de su último mes y busque su fila en la tabla de 40 y 100 llamadas. Si le interesa una recepcionista con IA, el plan gratuito de LobbyStack le da 30 minutos de voz al mes, sin tarjeta. Su número gratis de 14 días es solo para Estados Unidos, Canadá y Puerto Rico, así que desde Francia llámela desde su computadora, en francés, con sus preguntas más difíciles. No contesta su línea; para eso necesita un plan de pago y un desvío de llamadas. [Cree una cuenta gratis](https://app.lobbystack.com/es/signup) o [vea los precios](/es/pricing/).

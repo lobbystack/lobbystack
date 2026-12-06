@@ -10,10 +10,14 @@ import SelfHostPrompt from "/snippets/es/setup-prompts/self-host.mdx";
 LobbyStack puede ejecutarse en un solo host de Docker o como servicios gestionados independientes. El autoalojamiento le da control sobre los datos de la aplicación, las credenciales, el uso de los proveedores, las copias de seguridad y las actualizaciones.
 
 <Note>
-  Las llamadas en vivo siguen necesitando Twilio, OpenAI y un endpoint HTTPS público para el panel. Las llamadas telefónicas también necesitan un trunk Elastic SIP de Twilio que envíe las llamadas a su proyecto de OpenAI.
+  Las llamadas de prueba en el navegador solo necesitan una clave de API de OpenAI. Las llamadas telefónicas también necesitan Twilio o Telnyx y una dirección HTTPS pública para el panel. Con Twilio, necesitan un trunk Elastic SIP que envíe las llamadas a su proyecto de OpenAI.
 </Note>
 
 <SelfHostPrompt />
+
+## Pruébelo en su computadora
+
+El [inicio rápido](/es/self-hosting/quickstart) ejecuta LobbyStack a partir de imágenes ya compiladas, con un solo comando. Necesita Docker y una clave de API de OpenAI. Una vez en marcha, crea una cuenta en `http://localhost:3000` y habla con su agente en una llamada de prueba desde el navegador, sin número de teléfono, operador ni dominio. Empiece por ahí y luego elija una de las implementaciones siguientes para atender llamadas reales.
 
 ## Implemente en Railway
 
@@ -49,6 +53,8 @@ La [guía del runtime de voz](https://github.com/lobbystack/lobbystack/blob/main
 
 Configure `FIRECRAWL_API_KEY` en el servicio `worker`. Sin ella, la importación de sitios web falla.
 
+El worker vuelve a leer cada sitio importado una vez por semana y solo envía a Firecrawl las páginas nuevas o modificadas. `WEBSITE_REFRESH_DAILY_PAGE_CAP` limita cuántas páginas envían esas lecturas por día, entre todos los espacios de trabajo. El valor predeterminado es 500, y `0` desactiva las lecturas semanales. Las importaciones no cuentan.
+
 #### Conecte Google Calendar (opcional)
 
 En Google Cloud, active la API de Google Calendar y cree un cliente OAuth para una aplicación web. Agregue `https://su_dominio_de_administracion/api/calendar/google/callback` como URI de redireccionamiento autorizado. Configure `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` en el servicio `admin`. La plantilla completa `GOOGLE_REDIRECT_URI`, y el worker lee los tres valores del servicio de administración.
@@ -79,6 +85,20 @@ Agregue el dominio al servicio `admin` y luego configure `APP_BASE_URL` en el se
 Una implementación creada con una versión anterior de la plantilla tiene el dominio de Railway escrito en cada una de estas variables, así que modifíquelas todas. Después, apunte el webhook de OpenAI y los dos URI de redireccionamiento de Google al nuevo dominio. Los números de teléfono que aprovisionó antes del cambio conservan en Twilio sus URL anteriores de SMS y de devolución de llamada de estado hasta que las actualice allí.
 
 El panel solo responde en el nombre de host de `APP_BASE_URL`, los orígenes exactos de `AUTH_TRUSTED_ORIGINS` y los dominios de sus socios. Después del cambio, el dominio de Railway recibe un error 404. Para conservarlo, agregue su origen a `AUTH_TRUSTED_ORIGINS`. Un patrón como `https://*.example.com` no hace accesible ningún nombre de host, así que agregue cada nombre de host como un origen propio. Las comprobaciones de estado y los webhooks de los proveedores responden en cualquier nombre de host.
+
+### Mantenga su implementación al día
+
+La plantilla ejecuta las imágenes `latest` de `admin`, `worker` y `migrate`, que LobbyStack publica en GitHub Container Registry después de cada cambio en su rama `main`. Railway vuelve a implementar cada servicio con la nueva imagen entre las 02:00 y las 06:00 UTC, cuando la detecta. Sus comprobaciones pueden tardar unas horas, así que una actualización puede esperar hasta la noche siguiente. Para cambiar el horario o desactivar las actualizaciones, abra la sección **Settings** del servicio y seleccione **Configure Auto Updates** en **Source**. Para actualizar de inmediato, vuelva a implementar los tres servicios.
+
+Railway actualiza cada servicio por separado, así que `admin` o `worker` pueden arrancar con una imagen nueva antes de que `migrate` actualice la base de datos. La nueva implementación espera a `migrate`, y Railway mantiene la anterior en servicio. Si `migrate` no termina en 5 minutos, Railway marca la nueva implementación como fallida y conserva la anterior. Vuelva a implementar `admin` y `worker` cuando `migrate` termine, o espere a la siguiente imagen.
+
+Una implementación creada antes de diciembre de 2026 ejecuta imágenes de Docker Hub que ya no reciben actualizaciones. Para cambiarla, abra la sección **Settings** de cada servicio de la lista y cambie su imagen de origen:
+
+- `migrate`: `ghcr.io/lobbystack/lobbystack-migrator:latest`
+- `admin`: `ghcr.io/lobbystack/lobbystack-admin:latest`
+- `worker`: `ghcr.io/lobbystack/lobbystack-worker:latest`
+
+Active las actualizaciones automáticas de cada uno en la misma sección y luego implemente los cambios pendientes.
 
 ## Base oficial
 

@@ -1,5 +1,12 @@
 import { generateText, type LanguageModel } from "ai";
 
+/**
+ * Both checks run beside the call, which goes on when one fails, so neither
+ * retries, and a check with no answer within this long counts as failed.
+ */
+export const CALLER_CHECK_TIMEOUT_MS = 8_000;
+const CHECK_SETTINGS = { maxRetries: 0, timeout: CALLER_CHECK_TIMEOUT_MS };
+
 // GPT-Live answers a caller's "bye" after its own goodbye, but rarely hands
 // the call over again, so the worker asks this instead. It runs when the
 // caller speaks after the agent ended the call.
@@ -12,7 +19,7 @@ const INSTRUCTIONS = [
 
 /** Whether a caller who spoke after the agent ended the call is only saying goodbye. */
 export async function callerIsDone(model: LanguageModel, conversation: string, abortSignal?: AbortSignal): Promise<boolean> {
-  const { text } = await generateText({ model, system: INSTRUCTIONS, prompt: conversation, ...(abortSignal ? { abortSignal } : {}) });
+  const { text } = await generateText({ model, system: INSTRUCTIONS, prompt: conversation, ...CHECK_SETTINGS, ...(abortSignal ? { abortSignal } : {}) });
   return text.trim().toLowerCase().startsWith("done");
 }
 
@@ -32,6 +39,6 @@ const LEAVING_INSTRUCTIONS = [
 
 /** Whether a caller GPT-Live answered without handing the call over is leaving. */
 export async function callerIsLeaving(model: LanguageModel, conversation: string, abortSignal?: AbortSignal): Promise<boolean> {
-  const { text } = await generateText({ model, system: LEAVING_INSTRUCTIONS, prompt: conversation, ...(abortSignal ? { abortSignal } : {}) });
+  const { text } = await generateText({ model, system: LEAVING_INSTRUCTIONS, prompt: conversation, ...CHECK_SETTINGS, ...(abortSignal ? { abortSignal } : {}) });
   return text.trim().toLowerCase().startsWith("done");
 }

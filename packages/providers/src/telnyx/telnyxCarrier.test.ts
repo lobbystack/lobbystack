@@ -59,6 +59,58 @@ describe("Telnyx numbers", () => {
     expect((await createTelnyxCarrier(env, { client })!.inventory!.listAvailablePhoneNumbers({ countryCode: "US", kind: "local", limit: 5 })).map((number) => number.phoneE164)).toEqual(["+12125550100"]);
   });
 
+  it("confirms the account by the TeXML application, and refuses when it doesn't answer", async () => {
+    const answering = fakeTelnyx({ "GET /texml_applications/texml_1": () => ({ data: { id: "texml_1" } }) });
+    await createTelnyxCarrier(env, { client: answering.client })!.inventory!.confirmAccount();
+    expect(answering.calls.map((call) => call.url.pathname)).toEqual(["/v2/texml_applications/texml_1"]);
+    const silent = fakeTelnyx({});
+    await expect(createTelnyxCarrier(env, { client: silent.client })!.inventory!.confirmAccount()).rejects.toMatchObject({ name: "TelnyxApiError", status: 404 });
+    await expect(createTelnyxCarrier({ TELNYX_API_KEY: "KEY" }, { client: silent.client })!.inventory!.confirmAccount()).rejects.toThrow("none of them is set");
+  });
+
+  describe("the account's own numbers", () => {
+    /** Telnyx's /phone_numbers pages: `total` numbers, 250 a page, with `override` changing what one page says. */
+    const ownedPages = (total: number, override: (page: number, answer: { data: unknown[]; meta: Record<string, number> }) => unknown = (_page, answer) => answer) => (call: Call) => {
+      const page = Number(call.url.searchParams.get("page[number]"));
+      const size = Number(call.url.searchParams.get("page[size]"));
+      const start = (page - 1) * size;
+      const data = Array.from({ length: Math.max(0, Math.min(size, total - start)) }, (_, offset) => ({ id: `pn_${start + offset}`, phone_number: `+1212555${String(start + offset).padStart(4, "0")}`, status: "active" }));
+      return override(page, { data, meta: { total_results: total, total_pages: Math.ceil(total / size), page_number: page, page_size: size } });
+    };
+    const listOwned = (route: (call: Call) => unknown) => {
+      const telnyx = fakeTelnyx({ "GET /phone_numbers": route });
+      return { calls: telnyx.calls, result: createTelnyxCarrier(env, { client: telnyx.client })!.inventory!.listOwnedPhoneNumbers() };
+    };
+
+    it("reads every page, 250 numbers at a time", async () => {
+      const { calls, result } = listOwned(ownedPages(503));
+      const owned = await result;
+      expect(owned.reportedTotal).toBe(503);
+      expect(owned.numbers).toHaveLength(503);
+      expect(owned.numbers[502]).toEqual({ providerPhoneId: "pn_502", e164: "+12125550502" });
+      expect(calls.map((call) => [call.url.searchParams.get("page[number]"), call.url.searchParams.get("page[size]")])).toEqual([["1", "250"], ["2", "250"], ["3", "250"]]);
+    });
+
+    it("reads an account with no numbers as an empty list", async () => {
+      await expect(listOwned(ownedPages(0)).result).resolves.toEqual({ numbers: [], reportedTotal: 0 });
+    });
+
+    it("throws when a page fails", async () => {
+      await expect(listOwned(ownedPages(503, (page, answer) => (page === 2 ? new Response(JSON.stringify({ errors: [{ code: "10007" }] }), { status: 500 }) : answer))).result).rejects.toMatchObject({ name: "TelnyxApiError", status: 500 });
+    });
+
+    it.each([
+      ["a short page before the last", (page: number, answer: { data: unknown[]; meta: Record<string, number> }) => (page === 1 ? { ...answer, data: answer.data.slice(1) } : answer), "short of 250"],
+      ["a total that changes between pages", (page: number, answer: { data: unknown[]; meta: Record<string, number> }) => (page === 2 ? { ...answer, meta: { ...answer.meta, total_results: 504 } } : answer), "changed while Telnyx listed them"],
+      ["fewer numbers than the reported total", (page: number, answer: { data: unknown[]; meta: Record<string, number> }) => (page === 3 ? { ...answer, data: answer.data.slice(1) } : answer), "reported 503"],
+      ["a page without its paging", (page: number, answer: { data: unknown[]; meta: Record<string, number> }) => (page === 2 ? { data: answer.data } : answer), "without its data or paging"],
+      ["the wrong page", (page: number, answer: { data: unknown[]; meta: Record<string, number> }) => (page === 2 ? { ...answer, meta: { ...answer.meta, page_number: 1 } } : answer), "without its data or paging"],
+      ["a number listed twice", (page: number, answer: { data: unknown[]; meta: Record<string, number> }) => (page === 2 ? { ...answer, data: [{ id: "pn_0", phone_number: "+12125550000" }, ...answer.data.slice(1)] } : answer), "twice"],
+    ])("throws on %s, rather than return part of the list", async (_name, override, message) => {
+      await expect(listOwned(ownedPages(503, override)).result).rejects.toThrow(message);
+    });
+  });
+
   it("prices a kind of number from what Telnyx offers, in US cents", async () => {
     const { client } = fakeTelnyx({ "GET /available_phone_numbers": () => ({ data: [{ phone_number: "+12125550100", cost_information: { monthly_cost: "1.00", currency: "USD" } }] }) });
     expect(await createTelnyxCarrier(env, { client })!.inventory!.getPhoneNumberMonthlyPrice({ countryCode: "US", kind: "local" })).toEqual({ monthlyCents: 100 });
@@ -115,8 +167,9 @@ describe("Telnyx numbers", () => {
     const fetch = vi.fn(async () => new Response("<html>Bad Gateway</html>", { status: 502 }));
     const html = new TelnyxClient({ apiKey: "KEY", fetch: fetch as typeof globalThis.fetch });
     await expect(createTelnyxCarrier(env, { client: html })!.inventory!.releasePhoneNumber({ providerPhoneId: "pn_1" })).rejects.toMatchObject({ name: "TelnyxApiError", status: 502 });
-    const notFound = new TelnyxClient({ apiKey: "KEY", fetch: (async () => new Response("Not Found", { status: 404 })) as typeof globalThis.fetch });
-    await expect(createTelnyxCarrier(env, { client: notFound })!.inventory!.releasePhoneNumber({ providerPhoneId: "pn_gone" })).rejects.toMatchObject({ status: 404 });
+    // Only the TeXML application answers, which confirms the account.
+    const notFound = new TelnyxClient({ apiKey: "KEY", fetch: (async (input: URL | RequestInfo) => String(input).includes("/texml_applications/texml_1") ? new Response(JSON.stringify({ data: { id: "texml_1" } })) : new Response("Not Found", { status: 404 })) as typeof globalThis.fetch });
+    await expect(createTelnyxCarrier(env, { client: notFound })!.inventory!.releasePhoneNumber({ providerPhoneId: "pn_gone" })).rejects.toMatchObject({ name: "CarrierNumberMissingError", cause: expect.objectContaining({ status: 404 }) });
   });
 
   it("releases a number and the SIP connection it had to itself, but never a shared one", async () => {
@@ -145,9 +198,51 @@ describe("Telnyx numbers", () => {
     expect(calls.find((call) => call.method === "PATCH")?.body).toEqual({ outbound: { fqdn_authentication_method: "ip-authentication", outbound_voice_profile_id: "ovp_1" } });
   });
 
-  it("answers a release of a number Telnyx no longer has with a 404", async () => {
-    const { client } = fakeTelnyx({});
-    await expect(createTelnyxCarrier(env, { client })!.inventory!.releasePhoneNumber({ providerPhoneId: "pn_gone" })).rejects.toMatchObject({ status: 404 });
+  it("reports a number Telnyx no longer has as missing, whether released or routed", async () => {
+    const { client } = fakeTelnyx({ "GET /texml_applications/texml_1": () => ({ data: { id: "texml_1" } }) });
+    const carrier = createTelnyxCarrier(env, { client })!;
+    const missing = { name: "CarrierNumberMissingError", carrier: "telnyx", providerPhoneId: "pn_gone" };
+    await expect(carrier.inventory!.releasePhoneNumber({ providerPhoneId: "pn_gone" })).rejects.toMatchObject(missing);
+    await expect(carrier.routing!.routeNumber({ providerPhoneId: "pn_gone", mode: "receptionist", carrierConnectionId: "nc_1" })).rejects.toMatchObject(missing);
+    await expect(carrier.routing!.routeNumber({ providerPhoneId: "pn_gone", mode: "fallback" })).rejects.toMatchObject(missing);
+  });
+
+  it("calls a number missing only once the account answers for the TeXML application", async () => {
+    const { client, calls } = fakeTelnyx({ "GET /texml_applications/texml_1": () => ({ data: { id: "texml_1" } }) });
+    const carrier = createTelnyxCarrier(env, { client })!;
+    await expect(carrier.inventory!.releasePhoneNumber({ providerPhoneId: "pn_gone" })).rejects.toMatchObject({ name: "CarrierNumberMissingError" });
+    await expect(carrier.routing!.routeNumber({ providerPhoneId: "pn_other", mode: "fallback" })).rejects.toMatchObject({ name: "CarrierNumberMissingError", providerPhoneId: "pn_other" });
+    // The confirmation holds for a while, so the second number doesn't check again.
+    expect(calls.filter((call) => call.url.pathname === "/v2/texml_applications/texml_1")).toHaveLength(1);
+  });
+
+  it.each([
+    ["answers 404, as for another account's key", () => new Response(JSON.stringify({ errors: [{ code: "10005", title: "Resource not found" }] }), { status: 404 })],
+    ["answers 401", () => new Response(JSON.stringify({ errors: [{ code: "10009", title: "Authentication failed" }] }), { status: 401 })],
+    ["can't be reached", () => { throw new TypeError("fetch failed"); }],
+  ])("doesn't call a number missing when the TeXML application %s", async (_label, answer) => {
+    const { client } = fakeTelnyx({ "GET /texml_applications/texml_1": answer });
+    const carrier = createTelnyxCarrier(env, { client })!;
+    const unconfirmed = { name: "CarrierAccountUnconfirmedError", carrier: "telnyx", providerPhoneId: "pn_gone", message: expect.stringContaining("TELNYX_TEXML_APPLICATION_ID") };
+    await expect(carrier.inventory!.releasePhoneNumber({ providerPhoneId: "pn_gone" })).rejects.toMatchObject(unconfirmed);
+    await expect(carrier.routing!.routeNumber({ providerPhoneId: "pn_gone", mode: "fallback" })).rejects.toMatchObject(unconfirmed);
+  });
+
+  it("confirms the account through the outbound voice or messaging profile without a TeXML application", async () => {
+    const { client, calls } = fakeTelnyx({ "GET /outbound_voice_profiles/ovp_1": () => ({ data: { id: "ovp_1" } }) });
+    const withProfile = createTelnyxCarrier({ ...env, TELNYX_TEXML_APPLICATION_ID: "", TELNYX_OUTBOUND_VOICE_PROFILE_ID: "ovp_1" }, { client })!;
+    await expect(withProfile.inventory!.releasePhoneNumber({ providerPhoneId: "pn_gone" })).rejects.toMatchObject({ name: "CarrierNumberMissingError" });
+    expect(calls.at(-1)!.url.pathname).toBe("/v2/outbound_voice_profiles/ovp_1");
+    // The messaging profile in env isn't on this fake account.
+    const withMessaging = createTelnyxCarrier({ ...env, TELNYX_TEXML_APPLICATION_ID: "" }, { client })!;
+    await expect(withMessaging.inventory!.releasePhoneNumber({ providerPhoneId: "pn_gone" })).rejects.toMatchObject({ name: "CarrierAccountUnconfirmedError", message: expect.stringContaining("TELNYX_MESSAGING_PROFILE_ID") });
+    const withNothing = createTelnyxCarrier({ ...env, TELNYX_TEXML_APPLICATION_ID: "", TELNYX_MESSAGING_PROFILE_ID: "" }, { client })!;
+    await expect(withNothing.inventory!.releasePhoneNumber({ providerPhoneId: "pn_gone" })).rejects.toMatchObject({ name: "CarrierAccountUnconfirmedError" });
+  });
+
+  it("doesn't call a number missing when only its connection is", async () => {
+    const { client } = fakeTelnyx({ "GET /phone_numbers/pn_1": () => ({ data: { id: "pn_1", phone_number: "+12125550100", connection_id: null } }) });
+    await expect(createTelnyxCarrier(env, { client })!.routing!.routeNumber({ providerPhoneId: "pn_1", mode: "receptionist" })).rejects.toMatchObject({ name: "TelnyxApiError", status: 404 });
   });
 });
 
@@ -250,8 +345,8 @@ describe("Telnyx texts, Verify, Lookup and call cost", () => {
 
   it("routes a mixed deployment: Telnyx for US numbers and Verify, Twilio for the rest", () => {
     const telephony = createTelephony({ ...env, TWILIO_ACCOUNT_SID: "AC1", TWILIO_AUTH_TOKEN: "t", TELNYX_VERIFY_PROFILE_ID: "vp_1", TELEPHONY_NUMBERS: "US:telnyx,*:twilio", TELEPHONY_VERIFY: "telnyx" });
-    expect(telephony.numbersCarriers("US")).toEqual(["telnyx"]);
-    expect(telephony.numbersCarriers("CA")).toEqual(["twilio"]);
+    expect(telephony.numbersCarrier("US")).toBe("telnyx");
+    expect(telephony.numbersCarrier("CA")).toBe("twilio");
     expect(telephony.verifier?.carrier).toBe("telnyx");
     expect(telephony.lineTypes?.carrier).toBe("twilio");
     expect(telephony.forNumber("telnyx")?.sms?.carrier).toBe("telnyx");

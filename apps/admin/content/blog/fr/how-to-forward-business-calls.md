@@ -8,7 +8,7 @@ author: "Équipe LobbyStack"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/how-to-forward-business-calls-hero.webp"
-coverImageAlt: "Carte beige clair avec un petit motif de points et le titre How to forward business calls, carrier by carrier en lettres noires"
+coverImageAlt: "Couverture crème avec une ombre douce et le titre anglais « How to forward business calls, carrier by carrier »"
 locale: "fr"
 canonicalSlug: "how-to-forward-business-calls"
 ---
@@ -137,7 +137,7 @@ Pour couvrir les heures de fermeture, activez le renvoi de tous les appels en fe
 
 ### La place de LobbyStack
 
-LobbyStack répond aux appels que votre opérateur renvoie vers son numéro. Il n'a pas d'horaire de débordement intégré : votre règle de renvoi décide des appels qu'il reçoit. Un appelant que vous manquez peut quand même obtenir des réponses tirées des informations de votre entreprise et prendre rendez-vous dans votre agenda Google Agenda, Cal.com ou Calendly. Le réceptionniste prend aussi des messages, prévient votre équipe par e-mail et transfère les appels urgents vers un numéro. Chaque appel laisse un résumé, une transcription et un enregistrement dans le tableau de bord. Les appels commencent dans l'une des huit langues au choix, puis le réceptionniste passe à la langue de l'appelant, parmi plus de 70 langues avec OpenAI GPT-Live.
+LobbyStack répond aux appels que votre opérateur renvoie vers son numéro. Il n'a pas d'horaire de débordement intégré : votre règle de renvoi décide des appels qu'il reçoit. Un appelant que vous manquez peut quand même obtenir des réponses tirées des informations de votre entreprise et prendre rendez-vous dans votre agenda Google Agenda, Cal.com ou Calendly. Le réceptionniste prend aussi des messages, prévient votre équipe par e-mail et transfère les appels urgents vers un numéro. Chaque appel laisse un résumé, une transcription et un enregistrement dans le tableau de bord. LobbyStack parle plus de 70 langues avec OpenAI GPT-Live.
 
 Choisissez comme numéro de transfert un téléphone qui ne renvoie pas ses appels manqués vers LobbyStack. Sinon, un transfert sans réponse peut retomber sur le réceptionniste. Pour décider de ce qu'il doit dire à chaque appel, partez de ces [scripts d'accueil téléphonique](/fr/blog/phone-answering-script/). Si vous hésitez encore entre une personne et un logiciel, lisez [ce qu'est une permanence téléphonique](/fr/blog/what-is-a-phone-answering-service/) et [les cas où la messagerie vocale suffit](/fr/blog/ai-receptionist-vs-voicemail/).
 
@@ -179,4 +179,4 @@ Oui. Vous renvoyez vers le numéro du réceptionniste IA comme vers n'importe qu
 
 ## Écoutez le réceptionniste avant de renvoyer une ligne
 
-Le forfait Gratuit de LobbyStack vous donne 30 minutes vocales et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Composez votre code de renvoi sur non-réponse pour ne lui envoyer que les appels manqués, et voyez comment il les traite. Pour garder le numéro, Starter coûte 30 $ par mois (24 $ par mois en facturation annuelle) pour 150 minutes, sans frais de mise en service, et vous pouvez résilier sans frais. [Commencez gratuitement](https://app.lobbystack.com/fr/signup) ou [comparez les forfaits](/fr/pricing/).
+Le forfait Gratuit de LobbyStack vous donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Composez votre code de renvoi sur non-réponse pour ne lui envoyer que les appels manqués, et voyez comment il les traite. Pour garder le numéro, Starter coûte 30 $ par mois (24 $ par mois en facturation annuelle) pour 150 minutes, sans frais de mise en service, et vous pouvez résilier sans frais. [Commencez gratuitement](https://app.lobbystack.com/fr/signup) ou [comparez les forfaits](/fr/pricing/).

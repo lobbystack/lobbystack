@@ -56,9 +56,25 @@ Los documentos subidos pasan por un proceso de preparación antes de estar listo
 
 ## Importación del sitio web
 
-La importación del sitio web recorre una URL pública y añade las páginas útiles a la base de conocimiento. Está pensada para páginas públicas como servicios, quiénes somos, preguntas frecuentes, horarios, ubicaciones, menús, precios y contacto.
+La importación del sitio web lee un sitio público y añade sus páginas a su conocimiento. LobbyStack parte del mapa del sitio (sitemap) que su sitio indica en su archivo `robots.txt`, o de `/sitemap.xml`. Si su sitio no tiene mapa, LobbyStack sigue los enlaces desde la dirección que introduce.
 
-La importación del sitio web se centra en las páginas públicas útiles para quienes llaman y omite:
+LobbyStack lee las páginas en este orden, hasta el límite de páginas de su plan:
+
+1. Precios, planes, productos, funciones, servicios y soluciones
+2. La página de inicio, y las páginas de quiénes somos, contacto y preguntas frecuentes
+3. La documentación y las páginas de ayuda
+4. Las demás páginas
+5. Las entradas del blog, las noticias y los artículos
+
+| Plan | Páginas por sitio web |
+| --- | --- |
+| Free | 64 |
+| Starter | 320 |
+| Pro, Enterprise y autoalojado | 500 |
+
+LobbyStack conserva solo las páginas en el idioma predeterminado de su negocio. En un sitio traducido, con páginas `/fr/` o `/es/` por ejemplo, elige las páginas de su idioma según las etiquetas de idioma del mapa del sitio, el idioma de cada página y su dirección. Si ninguna página está en su idioma, las lee todas.
+
+La importación del sitio web omite:
 
 - URL de localhost, de redes locales o de direcciones IP directas.
 - Páginas que requieren inicio de sesión.
@@ -77,11 +93,24 @@ La importación del sitio web se centra en las páginas públicas útiles para q
   </Step>
 </Steps>
 
+Cuando la pregunta de quien llama coincide con varias páginas, su agente prefiere sus páginas de precios y productos a las entradas del blog, y usa una sola versión de idioma de cada página.
+
+### Actualización semanal de su sitio web
+
+LobbyStack vuelve a leer cada sitio web una vez por semana, para que su agente dé los precios y horarios que su sitio muestra hoy. No tiene que configurar nada. Cada lectura reemplaza las páginas del sitio:
+
+- Las páginas que cambiaron reciben su nuevo texto.
+- Las páginas que salieron de su sitio, o que ya no caben en el límite de páginas, salen de su conocimiento.
+- Las páginas que desactivó siguen desactivadas.
+- Sus archivos y entradas de texto no cambian.
+
+Para leer un sitio de inmediato, haga clic en **Reimportar** en su fila.
+
 ## Responder preguntas sin respuesta
 
-Cuando su agente busca una pregunta en su conocimiento y no encuentra nada, LobbyStack guarda la pregunta en **Preguntas sin respuesta** en la página Conocimiento. Esto incluye las llamadas telefónicas, las llamadas desde el navegador, los chats del sitio web y los mensajes de Instagram. Sus propias llamadas de prueba también cuentan.
+Cuando su conocimiento no responde una pregunta, su agente la guarda en **Preguntas sin respuesta** en la página Conocimiento. Esto incluye las llamadas telefónicas, las llamadas desde el navegador, los chats del sitio web, los SMS y los mensajes de Instagram. Sus propias llamadas de prueba también cuentan. Una pregunta hecha de nuevo en la misma llamada o el mismo chat cuenta una sola vez.
 
-La lista muestra hasta 50 preguntas, de la más preguntada a la menos, con cuántas veces la hicieron y cuándo fue la última vez. Cada pregunta aparece tal como su agente la buscó, hasta 300 caracteres, así que la redacción puede diferir de lo que dijo quien llamó.
+La lista muestra hasta 50 preguntas, de la más preguntada a la menos, con cuántas veces la hicieron y cuándo fue la última vez. Cada pregunta aparece tal como su agente la escribió, hasta 300 caracteres, así que la redacción puede diferir de lo que dijo quien llamó.
 
 Una pregunta hecha de nuevo con otras mayúsculas u otra puntuación cuenta en la misma fila. Una pregunta redactada de otra forma tiene su propia fila.
 
@@ -125,7 +154,7 @@ La tabla de Conocimiento muestra una fila por fuente. Un sitio web ocupa una fil
 
 ### Gestionar las páginas de un sitio web
 
-Haga clic en la fila de un sitio web para abrir sus páginas. Cada página tiene su propio interruptor, así que puede desactivar una página que el agente no debe usar y conservar las demás. También puede quitar páginas, salvo la dirección que importó, y hacer clic en **Reimportar** para volver a leer el sitio. Si desactiva todo el sitio y lo vuelve a activar, las páginas que desactivó siguen desactivadas.
+Haga clic en la fila de un sitio web para abrir sus páginas. Cada página tiene su propio interruptor, así que puede desactivar una página que el agente no debe usar y conservar las demás. También puede quitar páginas, salvo la dirección que importó, y hacer clic en **Reimportar** para volver a leer el sitio. La siguiente lectura trae de vuelta una página quitada si sigue en su sitio, así que desactive la página para dejarla fuera. Si desactiva todo el sitio y lo vuelve a activar, las páginas que desactivó siguen desactivadas.
 
 ### Actuar sobre varias fuentes a la vez
 
@@ -154,7 +183,7 @@ Las fuentes compartidas nuevas empiezan activadas para todos los agentes. Desact
 
 Un sitio web puede estar en el conocimiento compartido o en el de un agente, no en ambos. Para que un agente no use un sitio web compartido, desactívelo en la página de ese agente.
 
-Las respuestas a las [preguntas sin respuesta](#responder-preguntas-sin-respuesta) siempre van al conocimiento compartido. El resumen de su negocio y el horario de atención salen solo del conocimiento compartido. Cuando elimina un agente, LobbyStack borra el conocimiento que solo usaba ese agente.
+Las respuestas a las [preguntas sin respuesta](#responder-preguntas-sin-respuesta) siempre van al conocimiento compartido. El perfil de su negocio y el horario de atención salen solo del conocimiento compartido. Cuando elimina un agente, LobbyStack borra el conocimiento que solo usaba ese agente.
 
 <Tip>
   Es mejor tener pocas entradas precisas que una gran biblioteca de contenido desactualizado. Para quienes llaman, la precisión importa más que el volumen.

@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Vodiči"
 featured: false
 coverImage: "/illustrations/what-is-a-phone-answering-service-hero.webp"
-coverImageAlt: "Svetlobež kartica sa sitnim uzorkom tačaka i crnim naslovom na engleskom: What is a phone answering service and how does it work?"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „What is a phone answering service and how does it work?“"
 locale: "sr"
 canonicalSlug: "what-is-a-phone-answering-service"
 ---
@@ -81,7 +81,7 @@ Obučeni recepcioneri u spoljnoj firmi javljaju se po scenariju koji odobrite. P
 
 Glasovni AI softver se javlja na poziv, razgovara sa pozivaocem prirodnim jezikom i može da zakaže termin u povezanom kalendaru. Primenjuje Vaša pravila isto na svakom pozivu i košta mali deo cene po minutu usluge uživo (pogledajte tabelu cena niže). Ne čita emocije kao obučena osoba. Dobavljači naplaćuju po minutu, po pozivu ili po jedinstvenom pozivaocu.
 
-[AI odgovaranje na pozive](/sr/solutions/ai-phone-answering/) u LobbyStack-u je naše. Zakazuje termine u Google Calendar, Cal.com ili Calendly, šalje SMS potvrdu i podsetnik 24 sata pre termina pozivaocima sa američkim i kanadskim brojevima koji pristanu, i čuva snimak, transkript i rezime svakog poziva. Pozivi počinju na podrazumevanom jeziku Vaše firme (engleskom, francuskom, španskom, srpskom, nemačkom, brazilskom portugalskom, italijanskom ili holandskom), a zatim recepcioner odgovara na jeziku pozivaoca: više od 70 jezika uz OpenAI GPT-Live, uključujući srpski. Ograničenja: Google Calendar, Cal.com i Calendly su jedini kalendari, preusmeravanja idu na jedan broj bez predstavljanja pozivaoca, a AI ne odgovara na SMS poruke.
+[AI odgovaranje na pozive](/sr/solutions/ai-phone-answering/) u LobbyStack-u je naše. Zakazuje termine u Google Calendar, Cal.com ili Calendly, šalje SMS potvrdu i podsetnik 24 sata pre termina pozivaocima sa američkim i kanadskim brojevima koji pristanu, i čuva snimak, transkript i rezime svakog poziva. LobbyStack govori više od 70 jezika uz OpenAI GPT-Live, uključujući srpski. Ograničenja: Google Calendar, Cal.com i Calendly su jedini kalendari, preusmeravanja idu na Vaš broj za preusmeravanje ili na imenovanog zaposlenog, bez predstavljanja pozivaoca, a AI ne odgovara na SMS poruke.
 
 ### Hibridna usluga
 

@@ -1,7 +1,7 @@
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
-import { callerIsDone, callerIsLeaving, closeLiveSession, createAgentModel, createConversationAgent, LiveCallController, liveDelegationEnvironment, SILENCE_CHECK_IN_MS, SILENCE_TIMEOUT_MS, WRAP_UP_MAX_MS, type AgentChannel, type CallControl, type KeypadPasscodeCheck, type LiveCallSetup, type LiveCallSummary, withCallLanguage } from "@lobbystack/agent-core";
+import { callerIsDone, callerIsLeaving, closeLiveSession, createAgentModel, createConversationAgent, LIVE_MODEL_ATTEMPT_TIMEOUT_MS, LiveCallController, liveDelegationEnvironment, liveLanguage, SessionEventIds, SILENCE_CHECK_IN_MS, SILENCE_TIMEOUT_MS, supportsStructuredLiveAnswers, WRAP_UP_MAX_MS, type AgentChannel, type CallControl, type KeypadPasscodeCheck, type LiveCallSetup, type LiveCallSummary, withCallLanguage, withSafetyIdentifier } from "@lobbystack/agent-core";
 import {
   blockLiveCaller,
   checkNumberTrialMinutes,
@@ -225,10 +225,18 @@ export function createLiveCallHandler(input: { domain: DomainContext; attachLock
   };
   const client = process.env.OPENAI_API_KEY ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY, maxRetries: 0 }) : undefined;
   // The caller waits in silence while the agent works, so delegation runs on
-  // its own reasoning effort (low unless AI_DELEGATION_* says otherwise).
-  const model = createAgentModel(liveDelegationEnvironment());
+  // its own reasoning effort (low unless AI_DELEGATION_* says otherwise), and
+  // a request with no response in time is cut and retried.
+  const model = createAgentModel(liveDelegationEnvironment(), { attemptTimeoutMs: LIVE_MODEL_ATTEMPT_TIMEOUT_MS });
+  // Answers come back with the next step in its own field where the endpoint
+  // enforces the schema, so a repeated message offer can be dropped.
+  const structuredLiveAnswers = supportsStructuredLiveAnswers();
   // The dashboard's live-call count trusts a call only while its owner renews
   // this id, so a crashed worker's calls stop counting.
+  // Each attach replays the session's last 3 seconds of sideband events, so
+  // a controller started for a session again, such as a retried delivery's
+  // re-attach after the first controller closed, skips the ones handled.
+  const sessionEventIds = new SessionEventIds();
   const presenceOwner = `worker:${randomUUID()}`;
   let presenceTimer: ReturnType<typeof setInterval> | undefined;
 
@@ -456,22 +464,25 @@ export function createLiveCallHandler(input: { domain: DomainContext; attachLock
           ...(request.intakeOnly ? { intakeOnly: true } : {}),
         },
         directToolAnswers: true,
+        structuredLiveAnswers,
       });
+      // The agent adds the business's safety identifier itself; the end-of-call checks need it too.
+      const checkModel = withSafetyIdentifier(model, request.businessId);
       const callerDone = async (conversation: string, abortSignal: AbortSignal) => {
         const startedAt = performance.now();
-        const done = await callerIsDone(model, conversation, abortSignal);
+        const done = await callerIsDone(checkModel, conversation, abortSignal);
         console.info(JSON.stringify({ event: "live.caller_done_check", sessionId: request.sessionId, done, ms: Math.round(performance.now() - startedAt) }));
         return done;
       };
       const callerLeaving = async (conversation: string, abortSignal: AbortSignal) => {
         const startedAt = performance.now();
-        const leaving = await callerIsLeaving(model, conversation, abortSignal);
+        const leaving = await callerIsLeaving(checkModel, conversation, abortSignal);
         console.info(JSON.stringify({ event: "live.missed_goodbye_check", sessionId: request.sessionId, leaving, ms: Math.round(performance.now() - startedAt) }));
         return leaving;
       };
       // A recovered call, or one with a saved transcript, is already under
       // way, so the greeting fallback must not fire.
-      return { agent, callerDone, callerLeaving, ...(phone && normalizeAppointmentChangePolicy(snapshot.appointmentChangePolicy).verificationMode === "passcode_required" ? { maskKeypad: true } : {}), ...(recovery || saved > 0 ? {} : { greeting: snapshot.greeting }) };
+      return { agent, callerDone, callerLeaving, language: liveLanguage(snapshot), ...(phone && normalizeAppointmentChangePolicy(snapshot.appointmentChangePolicy).verificationMode === "passcode_required" ? { maskKeypad: true } : {}), ...(recovery || saved > 0 ? {} : { greeting: snapshot.greeting }) };
     });
 
     const finish = async (summary: LiveCallSummary) => {
@@ -510,6 +521,7 @@ export function createLiveCallHandler(input: { domain: DomainContext; attachLock
       sessionId: request.sessionId,
       phone,
       setup,
+      handledEventIds: sessionEventIds.for(request.sessionId),
       silenceCheckInMs: SILENCE_CHECK_IN_MS,
       silenceTimeoutMs: SILENCE_TIMEOUT_MS,
       maxDurationMs: Math.min(request.maxDurationMs ?? MAX_PHONE_CALL_MS, MAX_PHONE_CALL_MS),

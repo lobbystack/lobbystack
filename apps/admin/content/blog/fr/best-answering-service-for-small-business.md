@@ -8,7 +8,7 @@ author: "Équipe LobbyStack"
 category: "Comparaisons"
 featured: false
 coverImage: "/illustrations/best-answering-service-for-small-business-hero.webp"
-coverImageAlt: "Carte beige clair avec un petit motif de points et le titre Best answering services for small business in 2026 en lettres noires"
+coverImageAlt: "Couverture crème avec une ombre douce et le titre anglais « Best answering services for small business in 2026 »"
 locale: "fr"
 canonicalSlug: "best-answering-service-for-small-business"
 ---
@@ -46,7 +46,7 @@ Un service humain met une personne au bout du fil et facture à la minute ou à 
 
 **Les permanences humaines** conviennent aux appels qui demandent du jugement : un client mécontent, une longue prise d'informations, un appelant qui veut parler à quelqu'un. Vous payez ce temps, et les forfaits humains de ce comparatif coûtent de 127 $ à 485 $ pour 40 appels.
 
-**Les services IA** coûtent moins cher au même volume : de 25,25 $ à 99 $ pour 40 appels avec les forfaits IA et hybrides présentés ici. LobbyStack Starter coûte 30 $ pour 150 minutes, et ses forfaits ne limitent pas le nombre d'appels simultanés. L'IA suit les règles que vous rédigez, alors décidez quand elle doit transférer un appel ou prendre un message.
+**Les services IA** coûtent moins cher au même volume : de 25,25 $ à 99 $ pour 40 appels avec les forfaits IA et hybrides présentés ici. LobbyStack Starter coûte 30 $ pour 150 minutes et prend 10 appels simultanés. L'IA suit les règles que vous rédigez, alors décidez quand elle doit transférer un appel ou prendre un message.
 
 **Les services hybrides** viennent d'entreprises qui emploient des réceptionnistes humains et exploitent aussi une IA. Un appelant contrarié, ou qui pose une question inhabituelle, peut donc toujours joindre une personne. Smith.ai et Moneypenny vendent des forfaits IA à l'appel qui passent les appels à leurs équipes, et Abby Connect puise les minutes humaines et IA dans un même forfait.
 
@@ -162,7 +162,7 @@ Un réceptionniste IA répond avec un logiciel, puis réserve, transfère ou pre
 - **Facturation :** à la seconde, sans arrondi, donc un appel de 90 secondes consomme 1,5 minute. Les appels de moins de 10 secondes et ceux que le réceptionniste termine comme indésirables ne comptent pas.
 - **Inclus :** réservation dans Google Calendar, Cal.com ou Calendly selon vos horaires, vos services et vos employés, SMS de confirmation et de rappel 24 heures avant vers les numéros américains et canadiens quand l'appelant accepte, et 20 tentatives de transfert par mois.
 - **Langues :** chaque appel commence dans la langue par défaut de l'entreprise, et le réceptionniste change de langue quand l'appelant en parle une autre, parmi plus de 70 langues avec OpenAI GPT-Live.
-- **Numéros et mise en service :** numéros aux États-Unis, au Canada, au Royaume-Uni, en Australie et en Nouvelle-Zélande, ou renvoi de votre numéro actuel. Les forfaits ne limitent pas le nombre d'appels simultanés. Aucun forfait ne comporte de frais de mise en service, et vous pouvez résilier à tout moment, sans frais de résiliation. Le forfait Gratuit vous donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte.
+- **Numéros et mise en service :** numéros aux États-Unis, au Canada, au Royaume-Uni, en Australie et en Nouvelle-Zélande, ou renvoi de votre numéro actuel. Le forfait Gratuit prend 5 appels à la fois, Starter 10, et Pro n'a pas de limite. Aucun forfait ne comporte de frais de mise en service, et vous pouvez résilier à tout moment, sans frais de résiliation. Le forfait Gratuit vous donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte.
 - **Limites :** aucune personne au bout du fil, aucun agenda en dehors de Google Calendar, Cal.com et Calendly, et aucune synchronisation avec un logiciel de gestion de cabinet ou d'interventions terrain. LobbyStack transfère sans annoncer l'appel. L'IA ne répond pas aux SMS, et LobbyStack ne revendique aucune conformité HIPAA.
 - **Choisissez-le si** vous voulez une réponse et une réservation à chaque appel pour 30 $ par mois, si votre équipe prend les transferts urgents et si vos appelants parlent de nombreuses langues.
 
@@ -240,7 +240,7 @@ Davinci Virtual facture 95 $ pour mettre en service la permanence humaine, Ambs 
 
 ### Quelles permanences répondent en espagnol ?
 
-Ruby, PATLive et Abby Connect incluent des réceptionnistes hispanophones sans supplément, et Moneypenny, MAP Communications, The Perfect Answer et Ambs Call Center mentionnent l'espagnol ou une réponse bilingue sur chaque forfait. Smith.ai facture 1 $ par appel pour une ligne en espagnol, Answering Service Care 1 $ la minute pour la traduction en direct, et la grille 2025 d'AnswerConnect présente l'espagnol en option. LobbyStack ouvre chaque appel dans la langue par défaut de l'entreprise, puis passe à la langue de l'appelant, parmi plus de 70 langues dont l'espagnol.
+Ruby, PATLive et Abby Connect incluent des réceptionnistes hispanophones sans supplément, et Moneypenny, MAP Communications, The Perfect Answer et Ambs Call Center mentionnent l'espagnol ou une réponse bilingue sur chaque forfait. Smith.ai facture 1 $ par appel pour une ligne en espagnol, Answering Service Care 1 $ la minute pour la traduction en direct, et la grille 2025 d'AnswerConnect présente l'espagnol en option. LobbyStack ouvre chaque appel dans la langue par défaut de l'entreprise, puis passe à la langue de l'appelant, parmi plus de 70 langues dont l'espagnol. Notre comparatif des [services de réponse téléphonique bilingues](/fr/blog/bilingual-answering-service/) détaille les heures en espagnol et les prix.
 
 ### Puis-je garder mon numéro professionnel ?
 

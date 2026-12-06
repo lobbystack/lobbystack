@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 import { createRequire } from "node:module";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { MAX_REGISTRATION_DOCUMENTS, MAX_REGISTRATION_FILE_BYTES, type RegistrationRequirements } from "@lobbystack/providers/telephony/numberRegistration";
+
+import { maxSubmissionBytes } from "./src/lib/number-registrations";
+
 // The matcher Next itself uses for redirects, which ships without types.
 const { compile, match } = createRequire(import.meta.url)("next/dist/compiled/path-to-regexp") as {
   match: (pattern: string) => (path: string) => false | { params: Record<string, string> };
@@ -11,6 +15,7 @@ const { compile, match } = createRequire(import.meta.url)("next/dist/compiled/pa
 
 const withPostHogConfig = vi.hoisted(() => vi.fn((config: NextConfig, options: unknown) => ({ config, options })));
 vi.mock("@posthog/nextjs-config", () => ({ withPostHogConfig }));
+vi.mock("server-only", () => ({}));
 
 // What Railway hands a GitHub deploy's Docker build: the commit SHA as a build
 // arg, next to a SERVICE_VERSION variable that stayed pinned to an old commit.
@@ -170,5 +175,39 @@ describe("moved routes", () => {
 
   it("sends the partner console's old Stripe page to Payments", async () => {
     expect(await landing("/partner/partner-1/stripe")).toEqual({ destination: "/partner/partner-1/payments", permanent: true });
+  });
+});
+
+describe("request bodies through the proxy", () => {
+  function registrationRequirements(documents: number): RegistrationRequirements {
+    return {
+      carrier: "twilio",
+      countryCode: "FR",
+      kind: "local",
+      fields: [{ key: "business_registration_number", label: "Registration number", input: "text" }],
+      documents: Array.from({ length: documents }, (_, index) => ({ key: `document_${index}`, label: `Document ${index}`, types: [{ type: "commercial_registrar_excerpt", label: "Excerpt" }] })),
+      address: true,
+      fileTypes: ["application/pdf"],
+    };
+  }
+
+  it("buffers the largest number registration the route accepts, so it reaches the route whole", async () => {
+    const limit = (await loadConfig({}) as NextConfig).experimental?.proxyClientMaxBodySize;
+    expect(typeof limit).toBe("number");
+    for (let documents = 0; documents <= 12; documents += 1) {
+      expect(limit as number, `${documents} documents`).toBeGreaterThanOrEqual(maxSubmissionBytes(registrationRequirements(documents)));
+    }
+    // A real multipart body with every document at its limit fits too.
+    const form = new FormData();
+    form.set("businessName", "x".repeat(200));
+    form.set("fields", JSON.stringify({ business_registration_number: "x".repeat(200) }));
+    form.set("address", JSON.stringify({ street: "x".repeat(200), city: "x".repeat(200), postalCode: "75001" }));
+    for (let index = 0; index < MAX_REGISTRATION_DOCUMENTS; index += 1) {
+      form.set(`document:document_${index}`, new File([new Uint8Array(MAX_REGISTRATION_FILE_BYTES)], `document-${index}.pdf`, { type: "application/pdf" }));
+      form.set(`documentType:document_${index}`, "commercial_registrar_excerpt");
+    }
+    const body = await new Response(form).arrayBuffer();
+    expect(body.byteLength).toBeLessThanOrEqual(maxSubmissionBytes(registrationRequirements(MAX_REGISTRATION_DOCUMENTS)));
+    expect(body.byteLength).toBeLessThanOrEqual(limit as number);
   });
 });

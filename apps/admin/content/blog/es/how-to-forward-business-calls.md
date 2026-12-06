@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Guías"
 featured: false
 coverImage: "/illustrations/how-to-forward-business-calls-hero.webp"
-coverImageAlt: "Portada beige claro con un pequeño patrón de puntos y el título How to forward business calls, carrier by carrier en letras negras"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «How to forward business calls, carrier by carrier»"
 locale: "es"
 canonicalSlug: "how-to-forward-business-calls"
 ---
@@ -137,7 +137,7 @@ Para cubrir el horario en que cierra, active el desvío de todas las llamadas al
 
 ### Dónde entra LobbyStack
 
-LobbyStack contesta las llamadas que su operador desvía a su número. No tiene un horario de exceso de llamadas integrado, así que su regla de desvío decide qué llamadas recibe. Un cliente al que usted no pudo contestar igual puede obtener respuestas con la información de su negocio y reservar una cita en su Google Calendar, Cal.com o Calendly. La recepcionista también toma recados, avisa a su equipo por correo y transfiere las llamadas urgentes a un número. Cada llamada deja un resumen, una transcripción y una grabación en el panel. Las llamadas empiezan en uno de ocho idiomas a elegir, y la recepcionista cambia al idioma de quien llama: más de 70 idiomas con OpenAI GPT-Live, incluido el español.
+LobbyStack contesta las llamadas que su operador desvía a su número. No tiene un horario de exceso de llamadas integrado, así que su regla de desvío decide qué llamadas recibe. Un cliente al que usted no pudo contestar igual puede obtener respuestas con la información de su negocio y reservar una cita en su Google Calendar, Cal.com o Calendly. La recepcionista también toma recados, avisa a su equipo por correo y transfiere las llamadas urgentes a un número. Cada llamada deja un resumen, una transcripción y una grabación en el panel. La recepcionista habla más de 70 idiomas con OpenAI GPT-Live, incluido el español.
 
 Use como número de transferencia un teléfono que no desvíe sus llamadas perdidas de vuelta a LobbyStack. Si no, una transferencia que nadie conteste puede regresar a la recepcionista. Para decidir qué debe decir en cada llamada, parta de estos [guiones telefónicos](/es/blog/phone-answering-script/). Si todavía compara una persona con un software, lea [qué es un servicio de atención telefónica](/es/blog/what-is-a-phone-answering-service/) y [cuándo basta el buzón de voz](/es/blog/ai-receptionist-vs-voicemail/).
 
@@ -179,4 +179,4 @@ Sí. Desvíe al número de la recepcionista con IA como a cualquier otro. Ooma O
 
 ## Escuche a la recepcionista antes de desviar una línea
 
-El plan Free de LobbyStack le da 30 minutos de voz y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. Marque su código de desvío sin respuesta para mandarle solo las llamadas que pierde, y vea cómo las atiende. Para conservar el número, Starter cuesta $30 al mes ($24 al mes con facturación anual) por 150 minutos, sin tarifa de configuración, y puede cancelar sin cargo. [Empiece gratis](https://app.lobbystack.com/es/signup) o [compare los planes](/es/pricing/).
+El plan Free de LobbyStack le da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. Marque su código de desvío sin respuesta para mandarle solo las llamadas que pierde, y vea cómo las atiende. Para conservar el número, Starter cuesta $30 al mes ($24 al mes con facturación anual) por 150 minutos, sin tarifa de configuración, y puede cancelar sin cargo. [Empiece gratis](https://app.lobbystack.com/es/signup) o [compare los planes](/es/pricing/).

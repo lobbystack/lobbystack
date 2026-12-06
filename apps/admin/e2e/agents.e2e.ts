@@ -38,6 +38,8 @@ test("on Free, adding a second agent opens the plans instead", async ({ page }, 
     await dialog.getByRole("button", { name: navCopy.agents.add, exact: true }).click();
     expect((await refused).status()).toBe(402);
     await expect(page.getByRole("dialog").getByText(settingsCopy.billing.upgradeDialog.title, { exact: true })).toBeVisible();
+    // The plans answer the refusal on their own, with no error toast.
+    await expect(page.locator("[data-sonner-toast]")).toHaveCount(0);
     await expect(page).toHaveURL(/\/agents$/);
     expect(await database.db.select({ id: agents.id }).from(agents).where(eq(agents.businessId, owner.businessId))).toHaveLength(1);
   } finally {
@@ -69,7 +71,7 @@ test("a paid workspace adds an agent, changes its greeting, moves the widget to 
     await page.goto("/agents");
     await main.getByRole("button", { name: navCopy.agents.add, exact: true }).click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog.getByText(fill(navCopy.agents.addDescription, { name: primary!.name }), { exact: true })).toBeVisible();
+    await expect(dialog.getByRole("heading", { name: navCopy.agents.addTitle, exact: true })).toBeVisible();
     await dialog.getByLabel(navCopy.agents.nameLabel, { exact: true }).fill("Weekend line");
     await dialog.getByRole("button", { name: navCopy.agents.add, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/agents/${UUID}$`));
@@ -85,7 +87,11 @@ test("a paid workspace adds an agent, changes its greeting, moves the widget to 
     const saved = page.waitForResponse((response) => response.url().includes(`/api/agents/${weekendId}`) && response.request().method() === "PATCH");
     await greeting.getByRole("button", { name: agentCopy.actions.save, exact: true }).click();
     expect((await saved).ok()).toBe(true);
-    await expect(main.getByText("Thanks for calling on the weekend. How can I help?", { exact: true })).toBeVisible();
+    // The row describes the greeting; Edit opens the saved text.
+    await expect(greeting).toBeHidden();
+    await main.getByRole("button", { name: fill(agentCopy.actions.editField, { field: agentCopy.fields.greeting.label }), exact: true }).click();
+    await expect(page.getByRole("dialog").getByLabel(agentCopy.fields.greeting.label, { exact: true })).toHaveValue("Thanks for calling on the weekend. How can I help?");
+    await page.getByRole("dialog").getByRole("button", { name: agentCopy.actions.cancel, exact: true }).click();
     const greetings = async () => Object.fromEntries((await database.db.select({ id: agents.id, greeting: agents.greeting }).from(agents).where(eq(agents.businessId, owner.businessId))).map((row) => [row.id, row.greeting]));
     expect(await greetings()).toEqual({ [primary!.id]: primary!.greeting, [weekendId]: "Thanks for calling on the weekend. How can I help?" });
 

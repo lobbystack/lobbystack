@@ -1,4 +1,5 @@
 import { localizedRouteMeta } from "@/marketing/lib/localized-markdown"
+import { featureIndexMarkdown } from "@/marketing/lib/feature-index"
 import { markdownResponse } from "@/marketing/lib/markdown-response"
 import { absoluteUrl } from "@/marketing/lib/seo"
 
@@ -23,15 +24,16 @@ LobbyStack es una recepcionista con IA de código abierto para pequeñas empresa
 - Gestión de presupuestos con precios exactos, precios desde, rangos de precios o un mensaje para que el equipo cotice después.
 - Calificación de clientes potenciales y registro estructurado de los datos de quien llama.
 - Traspaso a una persona mediante transferencias, mensajes y notificaciones al equipo.
-- Alertas al dueño por correo electrónico, con alertas por SMS opcionales en los planes de pago.
+- Alertas al dueño por correo electrónico, con notificaciones por SMS opcionales en los planes de pago.
 - Panel, historial de llamadas, grabaciones, transcripciones, resúmenes, perfiles de contacto, analíticas y vistas de acciones pendientes.
-- Respuestas en el idioma de quien llama.
+- Habla más de 70 idiomas y cambia al de quien llama.
 
+${featureIndexMarkdown("es")}
 ## Incluido en todos los planes
 
-Todos los planes incluyen voz en el navegador, flujos de trabajo en lenguaje natural, reserva de citas, resúmenes de llamadas, notificaciones por correo electrónico, base de conocimiento, panel, historial de llamadas y llamadas simultáneas ilimitadas.
+Todos los planes incluyen voz en el navegador, flujos de trabajo en lenguaje natural, reserva de citas, resúmenes de llamadas, notificaciones por correo electrónico, base de conocimiento, panel e historial de llamadas. Free atiende 5 llamadas a la vez, Starter 10 y Pro no tiene límite.
 
-Free incluye 30 minutos de voz y un número de EE. UU. o Canadá gratis durante 14 días. Starter y Pro incluyen un número de teléfono dedicado para llamadas entrantes y transferencias. Los límites de cada plan para intentos de transferencia y segmentos de SMS de alerta aparecen en la comparativa de precios.
+Free incluye 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días. Starter y Pro incluyen un número de teléfono dedicado para llamadas entrantes y transferencias. Los límites de cada plan para intentos de transferencia y segmentos de notificaciones por SMS aparecen en la comparativa de precios.
 `
 
 export const GET = () =>

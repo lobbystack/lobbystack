@@ -13,6 +13,8 @@ const tenantSchedules: Array<{ queue: JobQueue; name: string; type: JobType; eve
   { queue: "maintenance", name: "phone-number-reclaim", type: "phoneNumber.reclaim", every: 60 * 60_000 },
   // A trial ends and sends its emails on time even when nobody uses the workspace.
   { queue: "maintenance", name: "number-trial-sweep", type: "numberTrial.sweep", every: 60 * 60_000 },
+  // A carrier that sends no status webhook, or a webhook that never came, still gets its registration read every half hour.
+  { queue: "maintenance", name: "number-registration-sweep", type: "numberRegistration.sweep", every: 30 * 60_000 },
   // Once an hour: the handler skips until the business's summary hour.
   { queue: "maintenance", name: "operator-daily-summary", type: "notification.dailySummary", every: 60 * 60_000, idleEvery: 0 },
   // A closed demo still records events (a failed claim, a call that ends late), and only this job sends them.
@@ -23,6 +25,8 @@ const tenantSchedules: Array<{ queue: JobQueue; name: string; type: JobType; eve
   { queue: "maintenance", name: "api-retention", type: "api.retention", every: 60 * 60_000 },
   // Posts each released changelog entry marked notify: true to the business's bell, within the hour of its release.
   { queue: "maintenance", name: "product-updates", type: "notification.productUpdates", every: 60 * 60_000, idleEvery: 24 * 60 * 60_000 },
+  // Each website source is read again once a week, at a time its id picks; this hourly check queues the ones whose time came.
+  { queue: "maintenance", name: "website-refresh", type: "knowledge.refreshWebsites", every: 60 * 60_000, idleEvery: 24 * 60 * 60_000 },
   // Instagram tokens lapse after 60 days unless refreshed, even for a workspace nobody opens.
   { queue: "maintenance", name: "instagram-token-refresh", type: "instagram.refreshToken", every: 24 * 60 * 60_000 },
 ];
@@ -48,12 +52,18 @@ export async function configureSchedulers(
     { queue: "maintenance", name: "partner-number-charges", type: "billing.chargePartnerNumbers", every: 60 * 60_000, businessId: null },
     // An extra number a business buys is charged within the hour, and again each month it's held.
     { queue: "maintenance", name: "extra-number-charges", type: "billing.chargeExtraNumbers", every: 60 * 60_000, businessId: null },
+    // A Polar webhook that never arrived still reaches the plan within a day. See BILLING_SYNC_MODE.
+    { queue: "maintenance", name: "polar-billing-sync", type: "billing.syncPolar", every: 24 * 60 * 60_000, businessId: null },
+    // A number released at the carrier by hand leaves our books within a day, whether or not a job calls the carrier for it.
+    { queue: "maintenance", name: "carrier-number-reconcile", type: "phoneNumber.reconcileCarrier", every: 24 * 60 * 60_000, businessId: null },
     // A partner's businesses pause within the hour once their 30 days after its tier ended are up, and the host deletes them within the hour at 90.
     { queue: "maintenance", name: "partner-lifecycle", type: "partnerLifecycle.advance", every: 60 * 60_000, businessId: null },
     // A partner's new domain goes live within a minute of the provider activating it; older ones are checked less often.
     { queue: "maintenance", name: "partner-domain-check", type: "partnerDomain.check", every: 60_000, businessId: null },
     // The Partner endpoints' Idempotency-Key records belong to no business, so one hourly job prunes them for every partner.
     { queue: "maintenance", name: "partner-api-retention", type: "api.partnerRetention", every: 60 * 60_000, businessId: null },
+    // The free trial marks belong to no business once theirs is deleted, so one hourly job prunes them all.
+    { queue: "maintenance", name: "number-trial-marks-retention", type: "numberTrial.pruneMarks", every: 60 * 60_000, businessId: null },
     // A call whose worker died keeps talking with nobody answering, so look every minute.
     { queue: "critical", name: "live-orphan-recovery", type: "live.recoverOrphans", every: 60_000, businessId: null },
   ];

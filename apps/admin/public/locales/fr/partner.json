@@ -107,8 +107,8 @@
       },
       "accessLabel": "Ce que son équipe peut utiliser",
       "access": {
-        "full": "Son équipe configure la réceptionniste. Vous gardez la facturation et les clés API.",
-        "activity": "Son équipe voit les appels, les clavardages et les rendez-vous. Vous configurez la réceptionniste."
+        "full": "Son équipe configure l'agent. Vous gardez la facturation et les clés API.",
+        "activity": "Son équipe voit les appels, les clavardages et les rendez-vous. Vous configurez l'agent."
       },
       "billingLabel": "Facturation",
       "billing": {
@@ -126,7 +126,7 @@
         "invalidTimezone": "Choisissez un fuseau horaire.",
         "domainRequired": "Vos entreprises ont besoin d'une adresse de tableau de bord. Connectez un domaine dans Image de marque et domaine.",
         "rateLimited": "Trop de nouvelles entreprises en une heure. Réessayez plus tard.",
-        "ownerOnTeam": "Une personne de votre équipe ne peut pas être propriétaire d'une entreprise. Entrez le courriel de votre client.",
+        "ownerOnTeam": "Une personne de votre équipe ne peut pas être propriétaire d'une entreprise. Saisissez le courriel du propriétaire.",
         "failed": "Impossible de créer l'entreprise. Réessayez.",
         "templateFailed": "Impossible de créer l'entreprise à partir de ce modèle. Réessayez ou choisissez-en un autre.",
         "templateNotFound": "Quelqu'un a supprimé ce modèle. Choisissez-en un autre."
@@ -279,7 +279,7 @@
       "actions": "Actions"
     },
     "contents": {
-      "receptionist": "Réglages de la réceptionniste",
+      "receptionist": "Réglages de l'agent",
       "hours": "Heures",
       "services_one": "{{count}} service",
       "services_many": "{{count}} services",
@@ -450,7 +450,7 @@
           "failed": "Nous n'avons pas pu enregistrer votre domaine. Réessayez.",
           "loadFailed": "Nous n'avons pas pu charger vos adresses. Actualisez la page pour réessayer."
         },
-        "unavailable": "Les domaines personnalisés ne sont pas encore activés sur ce tableau de bord. Vos clients se connectent à votre sous-domaine.",
+        "unavailable": "Les domaines personnalisés ne sont pas encore activés sur ce tableau de bord. Vos entreprises se connectent à votre sous-domaine.",
         "unavailableNoSubdomain": "Les domaines personnalisés ne sont pas encore activés sur ce tableau de bord."
       }
     },
@@ -529,7 +529,7 @@
     },
     "active": {
       "title": "Votre compte de paiement est connecté",
-      "description": "Vos clients vous paient en {{currency}}. Gérez les remboursements et les litiges dans votre tableau de bord Stripe.",
+      "description": "Vos entreprises vous paient en {{currency}}. Gérez les remboursements et les litiges dans votre tableau de bord Stripe.",
       "dashboard": "Ouvrir le tableau de bord Stripe"
     },
     "disconnected": {
@@ -569,7 +569,7 @@
       "title": "Créer une clé API",
       "nameLabel": "Nom",
       "namePlaceholder": "Intégration des clients",
-      "scopesLabel": "Accès",
+      "scopesLabel": "Autorisations",
       "nameRequired": "Entrez un nom.",
       "scopesRequired": "Choisissez au moins une autorisation.",
       "cancel": "Annuler",
@@ -578,8 +578,7 @@
     },
     "created": {
       "title": "{{name}} est prête",
-      "description": "Copiez-la en lieu sûr, comme un gestionnaire de mots de passe.",
-      "warning": "Vous ne reverrez plus cette clé. Si vous la perdez, créez-en une autre.",
+      "warning": "Vous ne reverrez plus cette clé. Si vous la perdez, révoquez-la et créez-en une autre.",
       "done": "Terminé"
     },
     "revoke": {
@@ -600,33 +599,108 @@
       "done": "Clé API modifiée",
       "ownerOnly": "Seul un propriétaire peut modifier une clé qui a accès à la facturation."
     },
-    "scopes": {
-      "business_read": "Lire les informations de l'entreprise, ses heures, ses services et sa réceptionniste",
-      "business_write": "Modifier les informations de l'entreprise, ses heures, ses services et sa réceptionniste, y compris les transferts d'appels",
-      "calls_read": "Lire les appels, les résumés et les transcriptions",
-      "contacts_read": "Lire les contacts",
-      "contacts_write": "Créer et modifier des contacts",
-      "appointments_read": "Lire les rendez-vous et les plages libres",
-      "appointments_write": "Réserver, annuler et déplacer des rendez-vous",
-      "messages_read": "Lire les messages pris par la réceptionniste",
-      "knowledge_read": "Lire les entrées de connaissances, les FAQ, les sites web et les fichiers",
-      "knowledge_write": "Ajouter, modifier et supprimer des entrées de connaissances, des FAQ, des sites web et des fichiers",
-      "billing_manage": "Voir le forfait",
-      "phone_numbers_manage": "Voir et libérer des numéros de téléphone",
-      "phone_numbers_purchase": "Rechercher, acheter et remplacer des numéros de téléphone. Les numéros au-delà de ceux inclus dans votre palier vous sont facturés",
-      "team_manage": "Inviter et retirer des membres de l'équipe et changer les rôles",
-      "webhooks_manage": "Créer et supprimer des points de terminaison webhook",
-      "businesses_create": "Créer des entreprises et inviter leurs propriétaires",
-      "users_create": "Inviter des propriétaires à créer un compte",
-      "partner_read": "Lire votre compte partenaire : démos, forfaits, image de marque, domaines, modèles et équipe",
-      "partner_businesses_write": "Céder et supprimer des entreprises, et choisir leur forfait et leur dépassement",
-      "partner_demos_write": "Créer, publier, désactiver et supprimer des démos pour prospects",
-      "partner_packages_write": "Créer, renommer et archiver des forfaits",
-      "partner_branding_write": "Modifier votre image de marque et connecter votre propre domaine",
-      "partner_templates_write": "Enregistrer et supprimer des modèles",
-      "partner_team_write": "Inviter et retirer des administrateurs et des membres, et changer leur rôle",
-      "partner_billing_read": "Voir la connexion Stripe, votre palier et l'utilisation du forfait partagé. Seuls les propriétaires peuvent l'accorder",
-      "partner_billing_write": "Lancer l'inscription Stripe et les paiements de palier, et régler le dépassement du forfait partagé. Seuls les propriétaires peuvent l'accorder"
+    "permissions": {
+      "about": "À propos de {{name}}",
+      "modes": {
+        "all": "Toutes",
+        "restricted": "Restreintes"
+      },
+      "levels": {
+        "none": "Aucun",
+        "read": "Lecture",
+        "write": "Écriture",
+        "manage": "Gestion"
+      },
+      "groups": {
+        "business": "Entreprises",
+        "partner": "Partenaire"
+      },
+      "resources": {
+        "business": {
+          "name": "Entreprise",
+          "description": "Infos de l'entreprise, heures, services et réglages de l'agent."
+        },
+        "calls": {
+          "name": "Appels",
+          "description": "Appels, avec leurs résumés et transcriptions."
+        },
+        "contacts": {
+          "name": "Contacts",
+          "description": "Contacts. L'écriture permet d'en créer et d'en modifier."
+        },
+        "appointments": {
+          "name": "Rendez-vous",
+          "description": "Rendez-vous et disponibilités. L'écriture réserve, déplace et annule."
+        },
+        "messages": {
+          "name": "Messages",
+          "description": "Messages pris par votre agent. L'écriture les marque traités."
+        },
+        "knowledge": {
+          "name": "Connaissances",
+          "description": "Sites, fichiers et FAQ. L'écriture ajoute, modifie et supprime."
+        },
+        "phoneNumbers": {
+          "name": "Numéros de téléphone",
+          "description": "Voir et libérer des numéros."
+        },
+        "webhooks": {
+          "name": "Webhooks",
+          "description": "Créer et supprimer des points de terminaison webhook."
+        },
+        "billing": {
+          "name": "Facturation",
+          "description": "Voir le forfait."
+        },
+        "team": {
+          "name": "Équipe",
+          "description": "Inviter et retirer des membres, et changer leurs rôles."
+        },
+        "newBusinesses": {
+          "name": "Nouvelles entreprises",
+          "description": "Créer des entreprises et inviter leurs propriétaires."
+        },
+        "ownerAccounts": {
+          "name": "Comptes propriétaires",
+          "description": "Inviter des propriétaires à créer un compte."
+        },
+        "numberPurchases": {
+          "name": "Achat de numéros",
+          "description": "Trouver, acheter et remplacer des numéros. Les extras vous sont facturés."
+        },
+        "partnerAccount": {
+          "name": "Compte partenaire",
+          "description": "Lire démos, formules, marque, domaines, modèles et équipe."
+        },
+        "partnerBusinesses": {
+          "name": "Vos entreprises",
+          "description": "Céder et supprimer des entreprises, choisir formule et dépassement."
+        },
+        "demos": {
+          "name": "Démos",
+          "description": "Créer, publier, désactiver et supprimer des démos."
+        },
+        "packages": {
+          "name": "Formules",
+          "description": "Créer, renommer et archiver des formules."
+        },
+        "branding": {
+          "name": "Marque et domaine",
+          "description": "Modifier votre marque et connecter votre domaine."
+        },
+        "templates": {
+          "name": "Modèles",
+          "description": "Enregistrer et supprimer des modèles."
+        },
+        "partnerTeam": {
+          "name": "Équipe partenaire",
+          "description": "Inviter et retirer admins et membres, changer les rôles."
+        },
+        "partnerBilling": {
+          "name": "Facturation partenaire",
+          "description": "Stripe, palier et réserve. L'écriture lance un paiement."
+        }
+      }
     }
   },
   "secretReveal": {
@@ -835,10 +909,10 @@
     "revoke": {
       "action": "Déconnecter",
       "title": "Déconnecter {{name}} ?",
-      "description": "{{name}} perd aussitôt l'accès à l'agence et à ses entreprises. Connectez-la de nouveau pour l'utiliser.",
+      "description": "{{name}} perd aussitôt l'accès à votre compte partenaire et à ses entreprises. Connectez-la de nouveau pour l'utiliser.",
       "confirm": "Déconnecter",
       "cancel": "Annuler",
-      "done": "Connexion retirée",
+      "done": "Application déconnectée",
       "failed": "Nous n'avons pas pu déconnecter l'application. Réessayez."
     }
   }

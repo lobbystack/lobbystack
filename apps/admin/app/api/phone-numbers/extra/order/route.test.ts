@@ -4,7 +4,7 @@ vi.mock("server-only", () => ({}));
 const fixture = vi.hoisted(() => ({ limit: vi.fn(), order: vi.fn(), secret: vi.fn(() => "x".repeat(32)) }));
 vi.mock("@/lib/operator-request", () => import("@/lib/operator-request.fake"));
 vi.mock("@/lib/phone-number-search-limit", () => ({ assertPhoneNumberSearchAllowed: fixture.limit }));
-vi.mock("@lobbystack/domain", () => ({ orderExtraNumberClaim: fixture.order }));
+vi.mock("@lobbystack/domain", () => ({ orderExtraNumberClaim: fixture.order, isNumberCountry: (value: string) => ["US", "RS"].includes(value) }));
 vi.mock("@/lib/assigned-number-provider", () => ({ assignedNumberProvider: () => ({ marker: "provider" }) }));
 vi.mock("@/lib/telephony", async (importOriginal) => ({ ...await importOriginal<typeof import("@/lib/telephony")>(), getNumberClaimTokenSecret: fixture.secret, requireNumberSearch: () => undefined }));
 
@@ -31,5 +31,13 @@ it("needs an agent, and orders nothing when the search limit refuses", async () 
   expect((await POST(request({ selection: { countryCode: "RS", city: "Nis" } }))).status).toBe(400);
   fixture.limit.mockRejectedValue(Object.assign(new Error("Too many number searches."), { status: 429 }));
   expect((await POST(request({ selection: { countryCode: "RS", city: "Nis" }, agentId: "agent-1" }))).status).toBe(429);
+  expect(fixture.order).not.toHaveBeenCalled();
+});
+
+it("refuses a selection without a country with numbers, a city, or a known kind, before counting it", async () => {
+  for (const selection of [undefined, { city: "Nis" }, { countryCode: "XX", city: "Nis" }, { countryCode: "RS" }, { countryCode: "RS", city: "  " }, { countryCode: "RS", city: "x".repeat(81) }, { countryCode: "RS", city: "Nis", kind: "satellite" }]) {
+    expect((await POST(request({ selection, agentId: "agent-1" }))).status).toBe(400);
+  }
+  expect(fixture.limit).not.toHaveBeenCalled();
   expect(fixture.order).not.toHaveBeenCalled();
 });

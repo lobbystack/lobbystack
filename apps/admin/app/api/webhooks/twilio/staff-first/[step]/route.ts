@@ -1,14 +1,16 @@
 import { sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
-import { decideStaffFirstCall, loadStaffFirstHandover, loadStaffPrompt, recordStaffAnsweredCall, resolveRefusedCallForward } from "@lobbystack/domain";
+import { decideStaffFirstCall, loadStaffFirstHandover, loadStaffPrompt, recordStaffAnsweredCall } from "@lobbystack/domain";
 import { appBaseUrl, sipAddress } from "@lobbystack/providers/telephony/config";
-import { dialAgentTwiml, emptyTwiml, forwardTwiml, hangupTwiml, agentDialOutcome, referTargetPhone, referTwiml, rejectTwiml, ringStaffTwiml, staffDialOutcome, staffPressTwiml, staffPromptTwiml } from "@lobbystack/providers/twilio/staffFirstTwiml";
+import { isAllowedTransferPhone } from "@lobbystack/providers/telephony/transferPhone";
+import { dialAgentTwiml, emptyTwiml, hangupTwiml, agentDialOutcome, referTargetPhone, referTwiml, rejectTwiml, ringStaffTwiml, staffDialOutcome, staffPressTwiml, staffPromptTwiml } from "@lobbystack/providers/twilio/staffFirstTwiml";
 import { resolveTwilioWebhookUrl, validateTwilioSignature } from "@lobbystack/providers/twilio/webhookSecurity";
-import { isTransferPhone, type RuntimeLocale } from "@lobbystack/shared";
+import type { RuntimeLocale } from "@lobbystack/shared";
 import { getAppDatabase } from "@/lib/api-helpers";
 import { createWorkerDomainContext } from "@/lib/domain-context";
 import { noteForwardedCall } from "@/lib/forwarded-calls";
+import { refusedCallTwiml } from "@/lib/refused-call-forward";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -40,14 +42,13 @@ function dialAgent(input: { businessId: string; called: string; locale: RuntimeL
   return dialAgentTwiml({ sipAddress: sip, called: input.called, locale: input.locale, message: input.message, actionUrl: stepUrl("receptionist-result", { business: input.businessId, called: input.called }), referUrl: stepUrl("refer") });
 }
 
-/** A call the agent can't take, handled as on the trunk's disaster recovery URL: forwarded when the business has somewhere to send it, otherwise busy. */
-async function refusedCall(input: { businessId: string; called: string; forwardedFrom?: string | undefined }): Promise<string> {
-  const to = await resolveRefusedCallForward(createWorkerDomainContext(), { businessId: input.businessId, e164: input.called, forwardedFrom: input.forwardedFrom });
-  return to ? forwardTwiml(to) : rejectTwiml();
+/** A call the agent can't take, handled as on the trunk's disaster recovery URL: forwarded when the business has somewhere to send it and room for one more forward, otherwise busy. */
+async function refusedCall(input: { businessId: string; called: string; forwardedFrom?: string | undefined; callSid?: string | undefined }): Promise<string> {
+  return await refusedCallTwiml(createWorkerDomainContext(), input);
 }
 
 /** refusedCall on a step with no voice fallback, so a database error still answers Twilio. */
-async function refusedCallOrBusy(input: { businessId: string; called: string; forwardedFrom?: string | undefined }): Promise<string> {
+async function refusedCallOrBusy(input: { businessId: string; called: string; forwardedFrom?: string | undefined; callSid?: string | undefined }): Promise<string> {
   try {
     return await refusedCall(input);
   } catch (error) {
@@ -104,7 +105,7 @@ export async function POST(request: Request, { params: route }: { params: Promis
             promptUrl: stepUrl("staff-prompt", { business: routed.businessId }),
           }));
         }
-        return twiml(dialAgent({ ...routed, locale: decision.locale }) ?? await refusedCall({ ...routed, forwardedFrom: params.ForwardedFrom }));
+        return twiml(dialAgent({ ...routed, locale: decision.locale }) ?? await refusedCall({ ...routed, forwardedFrom: params.ForwardedFrom, callSid: params.CallSid }));
       } catch (error) {
         // The number's voice fallback URL takes it from here.
         console.error("[staff-first] incoming call failed", error instanceof Error ? error.message : error);
@@ -142,7 +143,7 @@ export async function POST(request: Request, { params: route }: { params: Promis
         console.error("[staff-first] couldn't read the handover", error instanceof Error ? error.message : error);
         return { locale: "en" as const };
       });
-      return twiml(dialAgent({ businessId, called, ...handover }) ?? await refusedCallOrBusy({ businessId, called, forwardedFrom: params.ForwardedFrom }));
+      return twiml(dialAgent({ businessId, called, ...handover }) ?? await refusedCallOrBusy({ businessId, called, forwardedFrom: params.ForwardedFrom, callSid: params.CallSid }));
     }
     case "receptionist-result": {
       const outcome = agentDialOutcome(params);
@@ -151,7 +152,7 @@ export async function POST(request: Request, { params: route }: { params: Promis
       try {
         // The fallback step dials without reading the database, so it can't name the business.
         const routed = businessId ? { businessId, called } : await businessForNumber([called]);
-        return twiml(routed ? await refusedCall({ ...routed, forwardedFrom: params.ForwardedFrom }) : rejectTwiml());
+        return twiml(routed ? await refusedCall({ ...routed, forwardedFrom: params.ForwardedFrom, callSid: params.CallSid }) : rejectTwiml());
       } catch (error) {
         console.error("[staff-first] couldn't forward a refused call", error instanceof Error ? error.message : error);
         return twiml(rejectTwiml());
@@ -159,7 +160,7 @@ export async function POST(request: Request, { params: route }: { params: Promis
     }
     case "refer": {
       const target = referTargetPhone(params.ReferTransferTarget);
-      if (!target || !isTransferPhone(target)) {
+      if (!target || !isAllowedTransferPhone(target)) {
         console.warn("[staff-first] refused a transfer target");
         return twiml(hangupTwiml());
       }

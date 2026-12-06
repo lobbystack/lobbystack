@@ -12,7 +12,7 @@ import type { CalcomEventTypeWarningViewModel, IntegrationsViewModel } from "@/l
 import { requestJson } from "@/lib/request-json";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { surfaceClassName } from "@/components/ui/surface";
@@ -98,7 +98,7 @@ export function CalcomIntegrationCard({ businessId, canManage, data }: { busines
       <div className="flex flex-col gap-1"><h2 className="type-section-title">{t("integrations.cards.calcom.title")}</h2><p className="type-body-muted line-clamp-2">{t("integrations.cards.calcom.description")}</p></div>
     </li>
     <Dialog onOpenChange={setDialogOpen} open={dialogOpen}><DialogContent size="sm" className="gap-0 p-0">
-      <DialogHeader className="flex-row items-center gap-3 p-6 pb-4"><CalcomLogo /><div className="flex flex-col gap-1"><DialogTitle>{t("integrations.calcom.sheetTitle")}</DialogTitle><DialogDescription>{t("integrations.calcom.sheetDescription")}</DialogDescription></div></DialogHeader>
+      <DialogHeader className="flex-row items-center gap-3 p-6 pb-4"><CalcomLogo /><DialogTitle>{t("integrations.calcom.sheetTitle")}</DialogTitle></DialogHeader>
       <div className="flex flex-col gap-4 px-6 pb-6">
         {connection && needsAttention ? <Alert variant="destructive"><AlertTitle>{connected || syncing || syncFailed ? t("integrations.calcom.syncNeedsAttention") : t("integrations.status.reconnectRequired")}</AlertTitle><AlertDescription className="flex flex-col gap-3"><span>{syncFailed && !discoveryFailed ? t("integrations.calcom.syncFailed") : t("integrations.calcom.discoveryFailed")}</span>{canRefresh ? <Button className="w-fit" disabled={!canManage || syncing} loading={update.isPending && update.variables?.method === "POST"} loadingLabel={t("common:pending.updating")} onClick={() => update.mutate({ method: "POST" })} size="sm" variant="outline"><RefreshCcw data-icon="inline-start" />{t("integrations.calcom.refresh")}</Button> : null}</AlertDescription></Alert> : null}
         {connection ? <Field><FieldLabel htmlFor="calcom-event-type">{t("integrations.calcom.eventTypeLabel")}</FieldLabel>

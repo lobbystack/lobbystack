@@ -7,7 +7,7 @@ author: "LobbyStack tim"
 category: "Novosti o proizvodu"
 featured: false
 coverImage: "/illustrations/white-label-ai-receptionist-hero.webp"
-coverImageAlt: "Bež LobbyStack naslovna kartica sa naslovom How we built an open source white label AI receptionist"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „How we built an open source white label AI receptionist“"
 locale: "sr"
 canonicalSlug: "white-label-ai-receptionist"
 ---
@@ -57,7 +57,7 @@ Na nekoliko mesta i dalje piše LobbyStack, i odlučili smo da to kažemo na [Wh
 
 - **SMS poruke.** Svaka firma šalje poruke sa našeg verifikovanog besplatnog broja. Operateri očekuju verifikovani brend tog broja u prvoj poruci i u odgovorima na HELP, pa te poruke navode LobbyStack pored firme. Sve ostale poruke navode samo firmu.
 - **Prijava preko Google naloga.** Prikazala bi ime naše Google aplikacije, pa domeni partnera nude samo prijavu imejlom i lozinkom.
-- **Google Calendar i Instagram.** Njihovi ekrani za odobrenje prikazuju ime naše aplikacije. Povratni poziv se vraća na domen partnera.
+- **Google Calendar.** Njegov ekran za odobrenje prikazuje ime naše aplikacije. Povratni poziv se vraća na domen partnera.
 
 ## Jedan fond minuta za sve klijente
 
@@ -97,7 +97,7 @@ Agencije isto podešavanje prodaju mnogo puta, pa smo napravili tri alata za pos
 
 **Šabloni** kopiraju podešavanja recepcionera, radno vreme, usluge, pravila, česta pitanja, SMS poruke i dokumente jedne firme. Izostavljaju ono što pripada samo toj firmi: ime, sajt, brojeve telefona, vlasnika i pozdrav koji pominje ime. Šabloni koriste isti format fajla kao `lobbystack onboard`, naš alat za komandnu liniju, pa održavamo samo jedan format.
 
-**Demo verzije** prave recepcionera od sajta potencijalnog klijenta. Agencija ga objavljuje, šalje bezbedan link na svom domenu, a potencijalni klijent razgovara sa recepcionerom koji već zna njegov posao. Kada potencijalni klijent preuzme demo, on postaje jedna od firmi partnera, a potencijalni klijent njen vlasnik. Pozivi u demo verziji troše fond partnera kao i pozivi bilo kog klijenta, pa partner na nivou Free može da pokrene nekoliko demo verzija sa svojih 30 minuta.
+**Demo verzije** prave recepcionera od sajta potencijalnog klijenta. Agencija ga objavljuje, šalje bezbedan link na svom domenu, a potencijalni klijent razgovara sa recepcionerom koji već zna njegov posao. Kada potencijalni klijent preuzme demo, on postaje jedna od firmi partnera, a potencijalni klijent njen vlasnik. Pozivi u demo verziji troše fond partnera kao i pozivi bilo kog klijenta, pa partner na nivou Free može da pokrene nekoliko demo verzija sa svojih 30 minuta mesečno.
 
 **Platformski ključevi** omogućavaju kodu agencije da pravi firme preko [v1 API-ja](/sr/docs/api/). Partner pravi ključeve u svojoj konzoli, a ključ dopire samo do firmi tog partnera. Isti ključ radi sa `lobbystack onboard`, koji pravi firmu iz jednog YAML fajla i pri ponovnom pokretanju menja samo ono što se razlikuje.
 
@@ -145,7 +145,7 @@ To je AI recepcioner koji agencija ili preprodavac prodaje klijentima pod svojim
 
 ### Koliko košta LobbyStack White Label?
 
-Nivo Free košta $0 i uključuje 30 minuta razgovora, 50 četova i jedan probni broj na 14 dana. Plaćeni nivoi koštaju $49, $199 i $499 mesečno, prema cenama iz oktobra 2026, i svaki ima veći zajednički fond i uključene brojeve telefona.
+Nivo Free košta $0 i uključuje 30 minuta razgovora i 50 četova mesečno, uz jedan probni broj na 14 dana. Plaćeni nivoi koštaju $49, $199 i $499 mesečno, prema cenama iz oktobra 2026, i svaki ima veći zajednički fond i uključene brojeve telefona.
 
 ### Mogu li sam da hostujem LobbyStack White Label?
 
@@ -153,7 +153,7 @@ Možete. Kod je pod MIT licencom, a svaka partnerska funkcija radi na vašim ser
 
 ### Da li moji klijenti ikada vide ime LobbyStack?
 
-Na prijavi, kontrolnoj tabli, u imejlovima i u vidžetu vide vaš brend. Prva SMS poruka svakom kupcu i odgovori na HELP navode LobbyStack, kako operateri zahtevaju, a ekrani za odobrenje Google Calendar-a i Instagrama prikazuju ime naše aplikacije.
+Na prijavi, kontrolnoj tabli, u imejlovima i u vidžetu vide vaš brend. Prva SMS poruka svakom kupcu i odgovori na HELP navode LobbyStack, kako operateri zahtevaju, a ekran za odobrenje Google Calendar-a prikazuje ime naše aplikacije.
 
 ## Isprobajte
 

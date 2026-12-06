@@ -8,7 +8,7 @@ author: "Équipe LobbyStack"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/free-ai-receptionist-hero.webp"
-coverImageAlt: "Carte beige clair avec un petit motif de points et le titre « Free AI receptionist: plans, trials and limits in 2026 » en lettres noires"
+coverImageAlt: "Couverture crème avec une ombre douce et le titre anglais « Free AI receptionist: plans, trials and limits in 2026 »"
 locale: "fr"
 canonicalSlug: "free-ai-receptionist"
 ---
@@ -110,13 +110,13 @@ Servez-vous des 30 minutes pour :
 
 - rédiger votre accueil, vos règles et votre politique de transfert en langage courant, puis écouter le réceptionniste les appliquer
 - charger votre site et votre FAQ (jusqu'à 1 Mo de texte sur Gratuit) et lui poser les questions de vos clients
-- tester un appelant qui parle une autre langue : les appels commencent dans votre langue par défaut, puis le réceptionniste passe à la langue de l'appelant, parmi plus de 70 langues grâce à OpenAI GPT-Live
+- tester un appelant qui parle une autre langue : LobbyStack parle plus de 70 langues avec OpenAI GPT-Live et répond dans celle de l'appelant
 
 Une fois les 30 minutes utilisées, les appels de test s'arrêtent jusqu'au mois suivant ou jusqu'à ce que vous changiez de forfait. Gratuit conserve l'historique des appels 30 jours.
 
 | Forfait LobbyStack | Prix par mois | Inclus | Ensuite |
 | --- | --- | --- | --- |
-| Gratuit | 0 $ | 30 minutes vocales, numéro américain ou canadien gratuit pendant 14 jours | Les appels s'arrêtent jusqu'au mois suivant |
+| Gratuit | 0 $ | 30 minutes vocales par mois, numéro américain ou canadien gratuit pendant 14 jours | Les appels sont renvoyés vers votre numéro de transfert jusqu'au mois suivant |
 | Starter | 30 $, ou 24 $ en facturation annuelle | 150 minutes, un numéro professionnel | 0,20 $ la minute |
 | Pro | 100 $, ou 80 $ en facturation annuelle | 500 minutes, un numéro professionnel | 0,18 $ la minute |
 

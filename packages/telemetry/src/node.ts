@@ -160,8 +160,7 @@ export async function initializeTelemetry(
   const resource = resourceFromAttributes({
     "service.namespace": "lobbystack",
     "service.name": options.serviceName ?? process.env.OTEL_SERVICE_NAME ?? "lobbystack-service",
-    // Match the admin's releaseVersion(): SERVICE_VERSION can go stale on Railway.
-    "service.version": process.env.RAILWAY_GIT_COMMIT_SHA || process.env.RAILWAY_DEPLOYMENT_ID || process.env.SERVICE_VERSION || "development",
+    "service.version": telemetryRelease(),
     "deployment.environment": process.env.NODE_ENV ?? "development",
   });
   // The OTLP exporters read OTEL_EXPORTER_OTLP_HEADERS from the environment.
@@ -298,6 +297,21 @@ export function emitInfoLog(
   });
 }
 
+// Something an operator may want to look at that isn't a failure. Pair it with
+// console.warn in the caller, as with emitInfoLog.
+export function emitWarnLog(
+  loggerName: string,
+  body: string,
+  attributes: Record<string, string | number | boolean> = {},
+): void {
+  logs.getLogger(loggerName).emit({
+    severityNumber: SeverityNumber.WARN,
+    severityText: "WARN",
+    body,
+    attributes,
+  });
+}
+
 export function injectTraceContext(carrier: TraceContextCarrier): TraceContextCarrier {
   propagation.inject(context.active(), carrier, {
     set(target, key, value) {
@@ -351,17 +365,43 @@ export function postHogProjectKey(): string | undefined {
   return process.env.POSTHOG_KEY ?? process.env.POSTHOG_API_KEY ?? process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
 }
 
+/**
+ * The running build, as the admin's releaseVersion() reads it: Railway's
+ * commit SHA, which SERVICE_VERSION can lag behind there, then
+ * SERVICE_VERSION, which release images set to the commit SHA. "development"
+ * when nothing names one, as on a developer's machine.
+ */
+export function telemetryRelease(env: Record<string, string | undefined> = process.env): string {
+  return env.RAILWAY_GIT_COMMIT_SHA || env.RAILWAY_DEPLOYMENT_ID || env.SERVICE_VERSION || "development";
+}
+
+/**
+ * Whether this process sends exceptions to PostHog error tracking. A
+ * production runtime always does: the release images and Docker Compose set
+ * NODE_ENV to production, and a self-hosted image may still carry the release
+ * "development". `pnpm dev` doesn't: `next dev` sets NODE_ENV to development
+ * and the worker's `tsx watch` leaves it unset. Since that runtime often holds
+ * the production project key, its exceptions stay out of production error
+ * tracking unless POSTHOG_CAPTURE_DEV_EXCEPTIONS is "true". Product analytics
+ * events don't read this.
+ */
+export function exceptionCaptureEnabled(env: Record<string, string | undefined> = process.env): boolean {
+  if (env.POSTHOG_CAPTURE_DEV_EXCEPTIONS?.trim() === "true") return true;
+  return env.NODE_ENV === "production";
+}
+
 export type ExceptionProperties = Record<string, string | number | boolean | null | undefined | Record<string, string>>;
 
 // Sends one exception to PostHog error tracking. Server runtimes use a shared
-// system identity, so issues group by fingerprint instead of by person.
+// system identity, so issues group by fingerprint instead of by person. A local
+// development runtime sends nothing; see exceptionCaptureEnabled.
 export async function captureExceptionToPostHog(
   error: Error,
   distinctId: string,
   properties: ExceptionProperties = {},
 ): Promise<void> {
   const key = postHogProjectKey();
-  if (!key) return;
+  if (!key || !exceptionCaptureEnabled()) return;
   try {
     exceptionClient ??= new PostHog(key, {
       host: process.env.POSTHOG_HOST ?? process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://us.i.posthog.com",

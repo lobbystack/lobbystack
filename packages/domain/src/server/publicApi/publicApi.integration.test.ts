@@ -8,7 +8,7 @@ import { agentRules, agents, apiKeys, appointments, auditLogs, billingAccounts, 
 import { apiAppointmentSchema, apiBillingSchema, apiBusinessSchema, apiCalendarConnectionSchema, apiCallSchema, apiCheckoutSchema, apiKnowledgeEntrySchema, apiKnowledgeSourceSchema, apiNotificationPreferencesSchema, apiOnboardingSchema, apiPhoneNumberClaimSchema, apiPhoneNumberOfferSchema, apiPhoneNumberSchema, apiReceptionistSchema, apiRuleSchema, apiServiceSchema, apiStaffSchema, apiTeamSchema, apiWidgetKeyCreatedSchema, defaultGreeting, OPERATOR_SMS_DISCLOSURE_VERSION, WEBHOOK_MAX_ATTEMPTS } from "@lobbystack/shared";
 
 import { finalizeConversationSession } from "../conversations";
-import { FULL_CRAWL_PAGE_LIMIT, ONBOARDING_CRAWL_PAGE_LIMIT } from "../knowledge";
+import { ONBOARDING_CRAWL_PAGE_LIMIT } from "../knowledge";
 import { defaultOperatorNotificationEventPreferences, getNotificationPreferences, setNotificationPreferences } from "../notifications";
 import { claimNumberProvisioning, completeNumberProvisioning, failNumberProvisioning } from "../phoneNumbers";
 import { acceptInvitation } from "../tenancy";
@@ -205,7 +205,7 @@ describe.skipIf(!testUrl)("public API against PostgreSQL with RLS", () => {
     const bookOther = (transactional: typeof context) => createAppointmentForApi(transactional, a.caller, concurrentInput).then((appointment) => ({ status: 201, body: JSON.stringify({ data: appointment }) }));
     const results = await Promise.all([runIdempotent(context, concurrentScope, "hash", bookOther), runIdempotent(context, concurrentScope, "hash", bookOther)]);
     expect(results.filter((result) => result.replayed)).toHaveLength(1);
-    expect(await admin!.db.select({ id: appointments.id }).from(appointments).innerJoin(contacts, eq(contacts.id, appointments.contactId)).where(eq(contacts.phone, "+14165551313"))).toHaveLength(1);
+    expect(await admin!.db.select({ id: appointments.id }).from(appointments).innerJoin(contacts, eq(contacts.id, appointments.contactId)).where(and(eq(appointments.businessId, a.businessId), eq(contacts.phone, "+14165551313")))).toHaveLength(1);
   });
 
   it("books only in instant booking mode", async () => {
@@ -422,8 +422,8 @@ describe.skipIf(!testUrl)("public API against PostgreSQL with RLS", () => {
     expect(business?.websiteUrl).not.toBe("https://maple-api.example/");
   });
 
-  it("refuses a website address the crawler can't read", async () => {
-    const error = await createKnowledgeSourceForApi({ db: worker!.db }, a.caller, { type: "website", url: "localhost" }).then(() => null, (value: unknown) => value);
+  it.each(["localhost", "nosuchhost", "https://10.0.0.1"])("refuses %s, a website address the crawler can't read", async (url) => {
+    const error = await createKnowledgeSourceForApi({ db: worker!.db }, a.caller, { type: "website", url }).then(() => null, (value: unknown) => value);
     expect(error).toMatchObject({ status: 400, code: "invalid_request", details: [{ path: "url", message: expect.any(String) }] });
   });
 
@@ -435,11 +435,14 @@ describe.skipIf(!testUrl)("public API against PostgreSQL with RLS", () => {
     await cancelKnowledgeSourceForApi(context, a.caller, source.id);
     // A retry keeps the sample's page limit instead of quietly reading the whole site.
     expect(await retryKnowledgeSourceForApi(context, a.caller, source.id)).toMatchObject({ status: "processing", page_limit: ONBOARDING_CRAWL_PAGE_LIMIT });
-    expect(await expandKnowledgeSourceForApi(context, a.caller, source.id)).toMatchObject({ status: "processing", page_limit: FULL_CRAWL_PAGE_LIMIT });
+    // The full read takes as many pages as the plan's knowledge storage holds.
+    const expanded = await expandKnowledgeSourceForApi(context, a.caller, source.id);
+    expect(expanded).toMatchObject({ status: "processing" });
+    expect(expanded.page_limit).toBeGreaterThan(ONBOARDING_CRAWL_PAGE_LIMIT);
     expect(await cancelKnowledgeSourceForApi(context, a.caller, source.id)).toMatchObject({ status: "cancelled" });
     await expectApiError(cancelKnowledgeSourceForApi(context, a.caller, source.id), 409, "conflict");
     // Sending the cancelled site again reads it at its full limit, not back at a sample.
-    expect(await createKnowledgeSourceForApi(context, a.caller, { type: "website", url: "https://oak-api.example" })).toMatchObject({ id: source.id, status: "processing", page_limit: FULL_CRAWL_PAGE_LIMIT });
+    expect(await createKnowledgeSourceForApi(context, a.caller, { type: "website", url: "https://oak-api.example" })).toMatchObject({ id: source.id, status: "processing", page_limit: expanded.page_limit });
     await expectApiError(expandKnowledgeSourceForApi(context, b.caller, source.id), 404, "not_found");
     await expectApiError(retryKnowledgeSourceForApi(context, b.caller, source.id), 404, "not_found");
     await expectApiError(cancelKnowledgeSourceForApi(context, a.caller, randomUUID()), 404, "not_found");
@@ -683,10 +686,14 @@ describe.skipIf(!testUrl)("public API against PostgreSQL with RLS", () => {
     expect(await savedAt()).toBe(written);
     expect(await updateReceptionistForApi(context, a.caller, { voice_instructions: null, transfer_number: null })).toMatchObject({ voice_instructions: null, transfer_number: null });
 
-    // Sending the summary it already has still makes it the business's own, so AI won't replace it.
-    await admin!.db.update(businesses).set({ summary: "Maple cuts hair.", summarySource: "generated" }).where(eq(businesses.id, a.businessId));
-    expect(await updateReceptionistForApi(context, a.caller, { summary: "Maple cuts hair." })).toMatchObject({ summary: "Maple cuts hair.", summary_source: "operator" });
-    // Asking for a new summary hands it back to AI and queues the rewrite.
+    // The summary is the business profile AI writes from the knowledge: GET returns it, and PATCH refuses it.
+    await admin!.db.update(businesses).set({ summary: "Maple cuts hair.\nA cut costs $40.", summarySource: "generated" }).where(eq(businesses.id, a.businessId));
+    expect(await getReceptionistForApi(context, a.caller)).toMatchObject({ summary: "Maple cuts hair.\nA cut costs $40.", summary_source: "generated" });
+    const refused = updateReceptionistForApi(context, a.caller, { summary: "Maple cuts hair." });
+    await expectApiError(refused, 422, "invalid_request");
+    await expect(refused).rejects.toThrow(/Add a knowledge entry/);
+    expect((await getReceptionistForApi(context, a.caller)).summary).toBe("Maple cuts hair.\nA cut costs $40.");
+    // Asking for a new profile queues one, even with unchanged knowledge.
     expect(await updateReceptionistForApi(context, a.caller, { regenerate_summary: true })).toMatchObject({ summary_source: "generated" });
     expect(await audits()).toContainEqual({ payload: expect.objectContaining({ fields: ["regenerate_summary"] }) });
     const rewrites = await admin!.db.select({ payload: outboxMessages.payload }).from(outboxMessages).where(and(eq(outboxMessages.topic, "business.generateSummary"), eq(outboxMessages.businessId, a.businessId)));
@@ -920,7 +927,7 @@ describe.skipIf(!testUrl)("public API against PostgreSQL with RLS", () => {
     }
   });
 
-  it("claims a free trial number as the dashboard does: once per business, person and phone", async () => {
+  it("offers a free business no number through the API, even with a verified mobile, until it pays", async () => {
     const context = { db: worker!.db };
     const personId = randomUUID();
     const phone = `+1416${String(Date.now()).slice(-7)}`;
@@ -939,83 +946,24 @@ describe.skipIf(!testUrl)("public API against PostgreSQL with RLS", () => {
     const search = async (caller: ApiCaller) => await searchPhoneNumbersForApi(context, caller, {}, { userId: personId, provider: inventory, claimTokenSecret: numberClaimSecret });
     const claim = async (caller: ApiCaller, offerToken: string) => await claimPhoneNumberForApi(context, caller, { offerToken }, { userId: personId, claimTokenSecret: numberClaimSecret });
     try {
-      // Without a verified mobile, a free business gets no number, as in the dashboard.
-      const unverified = await cloudBusiness("unverified", false);
-      await expectApiError(search(unverified), 409, "conflict");
+      // Free trial numbers start only in the dashboard, which checks the person's network, browser and device.
+      for (const verified of [false, true]) {
+        const free = await cloudBusiness(verified ? "verified" : "unverified", verified);
+        await expectApiError(search(free), 409, "conflict");
+        expect(await admin!.db.select({ id: numberTrials.id }).from(numberTrials).where(eq(numberTrials.businessId, free.businessId))).toEqual([]);
+      }
 
-      const first = await cloudBusiness("first");
-      const [offer] = await search(first);
-      expect(offer).toMatchObject({ country: "CA", trial: true });
-      const claimed = await claim(first, offer!.offer_token);
-      expect(claimed).toMatchObject({ status: "pending" });
-      expect(await admin!.db.select({ status: numberTrials.status, verifiedPhone: numberTrials.verifiedPhone, claimId: numberTrials.claimId, ipHash: numberTrials.ipHash }).from(numberTrials).where(eq(numberTrials.businessId, first.businessId))).toEqual([{ status: "reserved", verifiedPhone: phone, claimId: claimed.id, ipHash: null }]);
-      // The trial is used: the business is offered nothing more without a paid plan.
-      await expectApiError(search(first), 409, "conflict");
-
-      // Another business of the same person and phone gets no second trial, even through the API.
-      const second = await cloudBusiness("second");
-      const [again] = await search(second);
-      expect(again).toMatchObject({ trial: true });
-      await expectApiError(claim(second, again!.offer_token), 409, "conflict");
-      expect(await admin!.db.select({ id: numberTrials.id }).from(numberTrials).where(eq(numberTrials.businessId, second.businessId))).toEqual([]);
-
-      // Once the business pays, a trial offer is refused and the paid-plan rules apply.
-      await admin!.db.insert(billingAccounts).values({ businessId: second.businessId, billingKey: `business:${second.businessId}`, plan: "starter", subscriptionState: "active", billingInterval: "monthly" });
-      await expectApiError(claim(second, again!.offer_token), 409, "conflict");
-      const [paid] = await search(second);
-      expect(paid).toMatchObject({ trial: false });
-      expect(await claim(second, paid!.offer_token)).toMatchObject({ status: "pending" });
+      // Once the business pays, the paid-plan rules apply.
+      const paying = await cloudBusiness("paying");
+      await admin!.db.insert(billingAccounts).values({ businessId: paying.businessId, billingKey: `business:${paying.businessId}`, plan: "starter", subscriptionState: "active", billingInterval: "monthly" });
+      const [paid] = await search(paying);
+      expect(paid).toMatchObject({ country: "CA", trial: false });
+      expect(await claim(paying, paid!.offer_token)).toMatchObject({ status: "pending" });
+      expect(await admin!.db.select({ id: numberTrials.id }).from(numberTrials).where(eq(numberTrials.businessId, paying.businessId))).toEqual([]);
     } finally {
       await admin!.db.delete(outboxMessages).where(inArray(outboxMessages.businessId, businessIds));
       await admin!.db.delete(businesses).where(inArray(businesses.id, businessIds));
       await admin!.db.delete(users).where(eq(users.id, personId));
-    }
-  });
-
-  it("gives each customer of one integration a free trial number, and each key's account one at most", async () => {
-    const context = { db: worker!.db };
-    const people: string[] = [];
-    const businessIds: string[] = [];
-    const inventory = { listAvailablePhoneNumbers: async () => [{ phoneE164: testNumber(), countryCode: "CA", capabilities: { sms: false, voice: true } }] };
-    const person = async () => {
-      const personId = randomUUID();
-      const phone = `+1647${String(Date.now() + people.length).slice(-7)}`;
-      people.push(personId);
-      await admin!.db.insert(users).values({ id: personId, email: `${personId}@example.invalid`, normalizedEmail: `${personId}@example.invalid`, phone, phoneVerifiedAt: new Date(), emailVerified: true });
-      return { personId, phone };
-    };
-    const trialBusiness = async (owner: { personId: string; phone: string }) => {
-      const businessId = randomUUID();
-      businessIds.push(businessId);
-      await admin!.db.insert(businesses).values({ id: businessId, slug: `api-trial-integration-${businessId}`, name: "Trial integration", timezone: "America/Toronto", businessType: "test", deploymentMode: "cloud" });
-      await admin!.db.insert(onboardingPhoneVerifications).values({ businessId, userId: owner.personId, phoneE164: owner.phone, countryCode: "CA", status: "approved", approvedAt: new Date(), expiresAt: new Date(Date.now() + 600_000), requestFingerprint: "test" });
-      return businessId;
-    };
-    const claimTrial = async (caller: ApiCaller, userId: string) => {
-      const [offer] = await searchPhoneNumbersForApi(context, caller, {}, { userId, provider: inventory, claimTokenSecret: numberClaimSecret });
-      expect(offer).toMatchObject({ trial: true });
-      return await claimPhoneNumberForApi(context, caller, { offerToken: offer!.offer_token }, { userId, claimTokenSecret: numberClaimSecret });
-    };
-    try {
-      // Customers of one platform claim from the same addresses, so the API doesn't count trials per network.
-      for (let customer = 0; customer < 3; customer += 1) {
-        const owner = await person();
-        const businessId = await trialBusiness(owner);
-        expect(await claimTrial({ businessId, apiKeyId: randomUUID() }, owner.personId)).toMatchObject({ status: "pending" });
-        expect(await admin!.db.select({ ipHash: numberTrials.ipHash }).from(numberTrials).where(eq(numberTrials.businessId, businessId))).toEqual([{ ipHash: null }]);
-      }
-      // A key acts as one person, who gets one trial: a platform key's second business pays for its number.
-      const keyOwner = await person();
-      const platform = (businessId: string): PlatformKeyCaller => ({ businessId, platformKeyId: randomUUID(), groupId: "acme", actingUserId: keyOwner.personId, actor: "platform_key" });
-      const firstBusiness = await trialBusiness(keyOwner);
-      expect(await claimTrial(platform(firstBusiness), keyOwner.personId)).toMatchObject({ status: "pending" });
-      const secondBusiness = await trialBusiness(keyOwner);
-      await expectApiError(claimTrial(platform(secondBusiness), keyOwner.personId), 409, "conflict");
-      expect(await admin!.db.select({ id: numberTrials.id }).from(numberTrials).where(eq(numberTrials.businessId, secondBusiness))).toEqual([]);
-    } finally {
-      await admin!.db.delete(outboxMessages).where(inArray(outboxMessages.businessId, businessIds));
-      await admin!.db.delete(businesses).where(inArray(businesses.id, businessIds));
-      await admin!.db.delete(users).where(inArray(users.id, people));
     }
   });
 

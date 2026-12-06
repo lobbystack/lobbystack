@@ -169,6 +169,11 @@ describe("the notification bell", () => {
 describe("notification copy", () => {
   const params: Record<string, Record<string, unknown>> = {
     trial_ending: { days: 4 },
+    website_refreshed: { site: "example.com", updated: 3, added: 1, removed: 0 },
+    call_handled: { caller: "Ada Lovelace", outcome: "booked" },
+    message_taken: { caller: "Ada Lovelace" },
+    appointment_booked: { service: "Cleaning", startsAt: "2026-12-01T15:00:00.000Z", timezone: "America/Toronto", caller: "Ada Lovelace" },
+    appointment_changed: { change: "cancelled", service: "Cleaning", startsAt: "2026-12-01T15:00:00.000Z", timezone: "America/Toronto", caller: "Ada Lovelace" },
     number_released: { number: "+15145550100", trial: true },
     plan_canceled: { endsAt: "2026-12-01T00:00:00.000Z" },
     minutes_80: { used: 480, included: 600 },
@@ -182,6 +187,7 @@ describe("notification copy", () => {
     website_import_finished: { site: "example.com", pages: 48 },
     invite_accepted: { email: "sam@example.com" },
     forwarding_detected: { from: "+15145550199", number: "+15145550100" },
+    calls_at_limit: { limit: 5 },
     product_update: { copy: { en: { title: "T", description: "D", href: "https://lobbystack.com/changelog/" } } },
   };
 
@@ -203,5 +209,18 @@ describe("notification copy", () => {
     expect(notificationCopy({ kind: "trial_ending", params: { days: 1 } }, i18n.t, "en").title).toBe("Your free trial ends tomorrow");
     expect(notificationCopy({ kind: "trial_ending", params: { days: 4 } }, i18n.t, "en").title).toBe("Your free trial ends in 4 days");
     expect(notificationCopy({ kind: "website_import_finished", params: { site: "example.com", pages: 48 } }, i18n.t, "en").line).toBe("Read 48 pages of example.com.");
+  });
+
+  it("writes the agent's activity from its params, in the business's time zone", async () => {
+    const i18n = createInstance();
+    await i18n.init({ lng: "en", resources: { en: { nav: en } }, defaultNS: "nav", interpolation: { escapeValue: false } });
+    const copy = (kind: BusinessNotificationItem["kind"], p: Record<string, unknown>) => notificationCopy({ kind, params: p }, i18n.t, "en");
+    expect(copy("website_refreshed", { site: "example.com", updated: 3, added: 1, removed: 0 })).toEqual({ title: "Website updated", line: "example.com: 3 changed, 1 new, 0 removed." });
+    expect(copy("website_refreshed", { site: "example.com", updated: 0, added: 0, removed: 0 }).line).toBe("example.com hasn't changed.");
+    expect(copy("call_handled", { caller: "Ada", outcome: "message" })).toEqual({ title: "Call from Ada", line: "Left a message." });
+    expect(copy("call_handled", { caller: "", outcome: "something else" })).toEqual({ title: "New call", line: "Answered by your agent." });
+    expect(copy("message_taken", { caller: "" }).line).toBe("From a caller.");
+    expect(copy("appointment_booked", { service: "Cleaning", startsAt: "2026-12-01T15:00:00.000Z", timezone: "America/Toronto", caller: "Ada" })).toEqual({ title: "Appointment booked", line: "Ada: Cleaning, Dec 1, 2026, 10:00 AM." });
+    expect(copy("appointment_changed", { change: "moved", service: "Cleaning", startsAt: "2026-12-01T15:00:00.000Z", timezone: "America/Toronto", caller: "" })).toEqual({ title: "Appointment moved", line: "Cleaning, Dec 1, 2026, 10:00 AM." });
   });
 });

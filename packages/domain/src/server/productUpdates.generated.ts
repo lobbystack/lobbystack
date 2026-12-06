@@ -137,5 +137,86 @@ export const PRODUCT_UPDATE_ENTRIES: readonly ProductUpdateEntry[] = [
         "href": "https://lobbystack.com/sr/changelog/#extra-numbers"
       }
     }
+  },
+  {
+    "slug": "agent-activity-notifications",
+    "pubDate": "2026-11-28T00:00:00.000Z",
+    "dashboardHref": null,
+    "copy": {
+      "en": {
+        "title": "Follow your agent's calls, messages and bookings from the bell",
+        "description": "The notification bell lists each call your agent answers, each message it takes and each appointment it books, and you can get an email or text for bookings.",
+        "href": "https://lobbystack.com/changelog/#agent-activity-notifications"
+      },
+      "fr": {
+        "title": "Suivez les appels, messages et rendez-vous de votre agent depuis la cloche",
+        "description": "La cloche de notifications liste chaque appel auquel votre agent répond, chaque message qu'il prend et chaque rendez-vous qu'il réserve, et vous pouvez recevoir un courriel ou un texto pour les rendez-vous.",
+        "href": "https://lobbystack.com/fr/changelog/#agent-activity-notifications"
+      },
+      "es": {
+        "title": "Siga las llamadas, los mensajes y las citas de su agente desde la campana",
+        "description": "La campana de notificaciones muestra cada llamada que contesta su agente, cada mensaje que toma y cada cita que reserva, y puede recibir un correo o un mensaje de texto por las citas.",
+        "href": "https://lobbystack.com/es/changelog/#agent-activity-notifications"
+      },
+      "sr": {
+        "title": "Pratite pozive, poruke i termine svog agenta preko zvonca",
+        "description": "Zvonce sa obaveštenjima prikazuje svaki poziv na koji vaš agent odgovori, svaku poruku koju primi i svaki termin koji zakaže, a za termine možete da dobijete imejl ili SMS.",
+        "href": "https://lobbystack.com/sr/changelog/#agent-activity-notifications"
+      }
+    }
+  },
+  {
+    "slug": "website-chat",
+    "pubDate": "2026-12-04T00:00:00.000Z",
+    "dashboardHref": "/agents/primary/channels/widget",
+    "copy": {
+      "en": {
+        "title": "Website chat on every plan",
+        "description": "Your receptionist now answers visitors on your website: 50 chats a month on Free, 500 on Starter and 2,000 on Pro.",
+        "href": "https://lobbystack.com/changelog/#website-chat"
+      },
+      "fr": {
+        "title": "Le clavardage sur votre site, dans tous les forfaits",
+        "description": "Votre réceptionniste répond maintenant aux visiteurs de votre site Web : 50 clavardages par mois avec le forfait gratuit, 500 avec Starter et 2 000 avec Pro.",
+        "href": "https://lobbystack.com/fr/changelog/#website-chat"
+      },
+      "es": {
+        "title": "Chat web en todos los planes",
+        "description": "Su recepcionista ahora atiende a quienes visitan su sitio web: 50 chats al mes en el plan gratuito, 500 en Starter y 2000 en Pro.",
+        "href": "https://lobbystack.com/es/changelog/#website-chat"
+      },
+      "sr": {
+        "title": "Čet na sajtu u svim paketima",
+        "description": "Vaš recepcioner sada odgovara posetiocima vašeg sajta: 50 četova mesečno u besplatnom paketu, 500 u paketu Starter i 2.000 u paketu Pro.",
+        "href": "https://lobbystack.com/sr/changelog/#website-chat"
+      }
+    }
+  },
+  {
+    "slug": "general-knowledge",
+    "pubDate": "2026-12-05T00:00:00.000Z",
+    "dashboardHref": "/agents/primary/rules",
+    "copy": {
+      "en": {
+        "title": "Your agent explains terms from your field",
+        "description": "Callers can ask what a term or a procedure means. Your agent explains it as general information, and a rule turns this off.",
+        "href": "https://lobbystack.com/changelog/#general-knowledge"
+      },
+      "fr": {
+        "title": "Votre agent explique les termes de votre domaine",
+        "description": "Un appelant peut demander ce que veut dire un terme ou un soin. Votre agent l'explique à titre d'information générale, et une règle suffit pour l'en empêcher.",
+        "href": "https://lobbystack.com/fr/changelog/#general-knowledge"
+      },
+      "es": {
+        "title": "Su agente explica los términos de su sector",
+        "description": "Quien llama puede preguntar qué significa un término o un tratamiento. Su agente lo explica como información general, y una regla basta para desactivarlo.",
+        "href": "https://lobbystack.com/es/changelog/#general-knowledge"
+      },
+      "sr": {
+        "title": "Agent objašnjava pojmove iz vaše oblasti",
+        "description": "Pozivalac može da pita šta znači neki pojam ili tretman. Agent to objasni kao opštu informaciju, a jedno pravilo je dovoljno da to isključite.",
+        "href": "https://lobbystack.com/sr/changelog/#general-knowledge"
+      }
+    }
   }
 ];

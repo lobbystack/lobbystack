@@ -56,9 +56,25 @@ Uploaded documents enter a processing flow before they are ready. The table show
 
 ## Website imports
 
-Website import crawls a public URL and adds useful pages to the knowledge base. It is intended for public pages such as services, about, FAQ, hours, locations, menus, pricing, and contact pages.
+Website import reads a public website and adds its pages to your knowledge. LobbyStack starts from the sitemap your site names in its `robots.txt`, or from `/sitemap.xml`. On a site without a sitemap, LobbyStack follows the links from the address you enter.
 
-Website import focuses on public, caller-facing pages and skips:
+LobbyStack reads pages in this order until it reaches your plan's page limit:
+
+1. Pricing, plans, products, features, services, and solutions
+2. The home page, and about, contact, and FAQ pages
+3. Docs and help pages
+4. Other pages
+5. Blog posts, news, and articles
+
+| Plan | Pages per website |
+| --- | --- |
+| Free | 64 |
+| Starter | 320 |
+| Pro, Enterprise, and self-hosted | 500 |
+
+LobbyStack keeps only the pages in your business's default language. On a site with translated copies, such as `/fr/` or `/es/` pages, it picks your language's pages from the sitemap's language tags, each page's language, and the page address. If no page is in your language, it reads them all.
+
+Website import skips:
 
 - Localhost, local network, or direct IP URLs.
 - Pages behind a login.
@@ -77,11 +93,24 @@ Website import focuses on public, caller-facing pages and skips:
   </Step>
 </Steps>
 
+When a caller's question matches several pages, your agent prefers your pricing and product pages over blog posts, and it uses one language copy of each page.
+
+### Weekly refresh of your website
+
+LobbyStack reads each website again once a week, so your agent quotes the prices and hours your site shows today. You don't set anything up. Each read replaces the website's pages:
+
+- Pages that changed get their new text.
+- Pages that left your site, or no longer fit in the page limit, leave your knowledge.
+- Pages you turned off stay off.
+- Your files and text entries stay as they are.
+
+To read a site right away, click **Re-import** on its row.
+
 ## Answer unanswered questions
 
-When your agent looks up a question in your knowledge and finds nothing, LobbyStack saves the question under **Unanswered Questions** on the Knowledge page. This covers phone calls, browser calls, website chats, and Instagram messages. Your own test calls count too.
+When your knowledge doesn't answer a question, your agent saves it under **Unanswered Questions** on the Knowledge page. This covers phone calls, browser calls, website chats, texts, and Instagram messages. Your own test calls count too. A question asked again in the same call or chat counts once.
 
-The list shows up to 50 questions, most asked first, with how many times people asked and when they last asked. Each question appears as your agent searched for it, up to 300 characters, so the wording can differ from what the caller said.
+The list shows up to 50 questions, most asked first, with how many times people asked and when they last asked. Each question appears as your agent wrote it, up to 300 characters, so the wording can differ from what the caller said.
 
 A question asked again with different capitalization or punctuation counts on the same row. A reworded question gets its own row.
 
@@ -125,7 +154,7 @@ The Knowledge table shows one row per source. A website is one row with its page
 
 ### Manage a website's pages
 
-Click a website's row to open its pages. Each page has its own switch, so you can turn off one page the agent shouldn't answer from and keep the rest. You can also remove pages, except the address you imported, and click **Re-import** to read the site again. Turning the whole website off and on again keeps the pages you turned off.
+Click a website's row to open its pages. Each page has its own switch, so you can turn off one page the agent shouldn't answer from and keep the rest. You can also remove pages, except the address you imported, and click **Re-import** to read the site again. The next read brings back a removed page that's still on your site, so turn a page off to keep it out. Turning the whole website off and on again keeps the pages you turned off.
 
 ### Act on several sources at once
 
@@ -154,7 +183,7 @@ New shared sources start on for every agent. Turning a source off for one agent 
 
 A website can be in the shared knowledge or in one agent's, not both. To keep one agent from using a shared website, turn it off on that agent's page.
 
-Answers to [unanswered questions](#answer-unanswered-questions) always go to the shared knowledge. Your business summary and opening hours come from shared knowledge only. When you remove an agent, LobbyStack deletes the knowledge only that agent used.
+Answers to [unanswered questions](#answer-unanswered-questions) always go to the shared knowledge. Your business profile and opening hours come from shared knowledge only. When you remove an agent, LobbyStack deletes the knowledge only that agent used.
 
 <Tip>
   Prefer a smaller set of accurate entries over a large library of stale content. Caller-facing accuracy matters more than volume.

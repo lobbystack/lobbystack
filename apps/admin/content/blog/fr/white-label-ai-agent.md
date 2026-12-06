@@ -8,7 +8,7 @@ author: "Équipe LobbyStack"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/white-label-ai-agent-hero.webp"
-coverImageAlt: "Carte de couverture beige de LobbyStack avec le titre anglais White label AI agent: sell one under your own brand"
+coverImageAlt: "Couverture crème avec une ombre douce et le titre anglais « White label AI agent: sell one under your own brand »"
 locale: "fr"
 canonicalSlug: "white-label-ai-agent"
 ---
@@ -85,7 +85,7 @@ Notre [article sur la licence MIT](/fr/blog/lobbystack-mit-license-ai-receptioni
 
 Sur le cloud de LobbyStack, vous payez un palier, et chaque client puise dans sa réserve de minutes partagée. Vous pouvez avoir autant d'entreprises que vous voulez sur tous les paliers.
 
-| Palier | Prix mensuel | Réserve | Numéros de téléphone | Minute supplémentaire |
+| Palier | Prix mensuel | Réserve par mois | Numéros de téléphone | Minute supplémentaire |
 | --- | --- | --- | --- | --- |
 | Gratuit | 0 $ | 30 minutes | 1 numéro d'essai de 14 jours | Aucune |
 | Starter | 49 $ | 250 minutes | 2 | 0,20 $ |
@@ -103,7 +103,7 @@ Un client consomme aussi sa propre formule : il s'arrête donc à la première l
 Quelques endroits nomment LobbyStack, car ils passent par ses comptes :
 
 - Vos pages de connexion proposent le courriel et le mot de passe, sans **Continuer avec Google**.
-- Les écrans de consentement de Google Agenda et d'Instagram nomment LobbyStack quand une entreprise les connecte.
+- L'écran de consentement de Google Agenda nomme LobbyStack quand une entreprise le connecte.
 - Les textos partent du numéro vérifié de LobbyStack. Le premier texto de rendez-vous d'un client et la réponse à HELP nomment LobbyStack et l'entreprise.
 
 Pendant un appel, la réceptionniste répond au nom de l'entreprise.

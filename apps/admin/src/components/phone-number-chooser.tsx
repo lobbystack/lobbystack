@@ -7,6 +7,7 @@ import { LoaderCircle } from "lucide-react";
 import { Flag } from "@/components/flag";
 import { CityListSkeleton, PhoneNumberChooserSkeleton } from "@/components/loading-skeletons";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
@@ -121,6 +122,11 @@ type PhoneNumberChooserProps = {
   onClaimed: (result: Extract<ClaimResult, { status: "claimed" }>, number: AvailableNumberSummary) => void;
   onClaimStarted?: (number: AvailableNumberSummary) => void;
   onClaimCompleted?: (number: AvailableNumberSummary) => void;
+  /**
+   * The countries the picker lists, from the server: the ones this deployment sells numbers in, or only the
+   * workspace's own when the person's numbers are locked to it. With one and no otherCountry, it shows as text.
+   */
+  countries: readonly string[];
   /** Offers cities instead of numbers in the countries it lists. */
   cityOrder?: CityOrder | undefined;
   /** Called when a city's order was accepted but isn't active yet, so the owner can move on. */
@@ -231,6 +237,43 @@ const COUNTRY_OPTIONS: Array<{
   { code: "RS", label: "RS" },
 ];
 
+function countryLabel(code: string): string {
+  return COUNTRY_OPTIONS.find((option) => option.code === code)?.label ?? code;
+}
+
+/**
+ * A country select that lists only `countries`, in the chooser's order, and
+ * `otherCountry` last. Picking Other country calls its onSelect and keeps the
+ * value.
+ */
+export function NumberCountrySelect({ countries, id, onChange, otherCountry, placeholder, value }: {
+  countries: readonly string[];
+  id: string;
+  onChange: (country: SupportedOnboardingPhoneCountry) => void;
+  otherCountry?: { label: string; onSelect: () => void } | undefined;
+  placeholder?: string | undefined;
+  value: SupportedOnboardingPhoneCountry | null;
+}) {
+  const options = COUNTRY_OPTIONS.filter((option) => countries.includes(option.code));
+  return (
+    <Select onValueChange={(next: string | null) => { if (next === OTHER_COUNTRY) otherCountry?.onSelect(); else if (next) onChange(normalizeOnboardingPhoneCountry(next)); }} value={value}>
+      <SelectTrigger className="*:data-[slot=select-value]:gap-2" id={id}>
+        <SelectValue placeholder={placeholder}>{(selected: SupportedOnboardingPhoneCountry | null) => selected ? <><Flag region={selected} /><span className="truncate">{countryLabel(selected)}</span></> : placeholder}</SelectValue>
+      </SelectTrigger>
+      {/* As wide as its longest item, so Other country stays on one line beside the short trigger. */}
+      <SelectContent className="w-auto">
+        {options.map((option) => (
+          <SelectItem key={option.code} value={option.code}>
+            <Flag region={option.code} />
+            {option.label}
+          </SelectItem>
+        ))}
+        {otherCountry ? <SelectItem value={OTHER_COUNTRY}>{otherCountry.label}</SelectItem> : null}
+      </SelectContent>
+    </Select>
+  );
+}
+
 function getNumberLocationLabel(number: AvailableNumberSummary): string | null {
   const parts = [number.locality, number.region].filter(
     (part): part is string => Boolean(part && part.trim().length > 0),
@@ -264,14 +307,17 @@ export function PhoneNumberChooser({
   onClaimed,
   onClaimStarted,
   onClaimCompleted,
+  countries,
   otherCountry,
   countryNote,
   confirmClaim,
   cityOrder,
   onOrderPending,
 }: PhoneNumberChooserProps) {
-  const [country, setCountry] = useState<SupportedOnboardingPhoneCountry>("US");
-  const [countryFixed, setCountryFixed] = useState(false);
+  const [country, setCountry] = useState<SupportedOnboardingPhoneCountry>(() => normalizeOnboardingPhoneCountry(countries[0]));
+  const [searchFixedCountry, setCountryFixed] = useState(false);
+  // One country to offer, or none, shows as text, even when the first search fails.
+  const countryFixed = searchFixedCountry || (!otherCountry && COUNTRY_OPTIONS.filter((option) => countries.includes(option.code)).length <= 1);
   const [areaCode, setAreaCode] = useState<string>("");
   const [numbers, setNumbers] = useState<Array<AvailableNumberSummary>>([]);
   const [selectedE164, setSelectedE164] = useState<string | null>(null);
@@ -325,12 +371,7 @@ export function PhoneNumberChooser({
     }
   }
 
-  function handleCountryChange(value: string | null): void {
-    if (value === OTHER_COUNTRY) {
-      otherCountry?.onSelect();
-      return;
-    }
-    const nextCountry = normalizeOnboardingPhoneCountry(value);
+  function handleCountryChange(nextCountry: SupportedOnboardingPhoneCountry): void {
     setCountry(nextCountry);
     if (!supportsOnboardingAreaCodeSearch(nextCountry)) {
       setAreaCode("");
@@ -471,22 +512,9 @@ export function PhoneNumberChooser({
           {countryFixed ? (
             <p className="flex h-9 items-center gap-2 type-body" id="number-country">
               <Flag region={country} />
-              {COUNTRY_OPTIONS.find((option) => option.code === country)?.label ?? country}
+              {countryLabel(country)}
             </p>
-          ) : <Select onValueChange={handleCountryChange} value={country}>
-            <SelectTrigger className="*:data-[slot=select-value]:gap-2" id="number-country">
-              <SelectValue>{(value: SupportedOnboardingPhoneCountry | null) => value ? <><Flag region={value} /><span className="truncate">{COUNTRY_OPTIONS.find((option) => option.code === value)?.label ?? value}</span></> : null}</SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {COUNTRY_OPTIONS.map((option) => (
-                <SelectItem key={option.code} value={option.code}>
-                  <Flag region={option.code} />
-                  {option.label}
-                </SelectItem>
-              ))}
-              {otherCountry ? <SelectItem value={OTHER_COUNTRY}>{otherCountry.label}</SelectItem> : null}
-            </SelectContent>
-          </Select>}
+          ) : <NumberCountrySelect countries={countries} id="number-country" onChange={handleCountryChange} otherCountry={otherCountry} value={country} />}
         </div>
         {supportsAreaCodeSearch ? (
           <>
@@ -529,7 +557,7 @@ export function PhoneNumberChooser({
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto">
                 {cities.length === 0 ? (
-                  <div className="px-4 py-8 text-center type-body-muted">{cityOrder.labels.empty}</div>
+                  <EmptyState className="m-4" title={cityOrder.labels.empty} />
                 ) : (
                   <ul className="flex flex-col">
                     {cities.map((city) => (

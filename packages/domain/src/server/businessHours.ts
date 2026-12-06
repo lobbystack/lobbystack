@@ -8,7 +8,7 @@ import { BUSINESS_KNOWLEDGE_SCOPE, documentInScope, snippetInScope } from "./kno
 import type { HoursWindow } from "@lobbystack/shared";
 
 import { normalizeHoursWindows, sameHoursWindows } from "../hours";
-import { enqueueBusinessSummaryRefresh } from "./businessSummary";
+import { enqueueBusinessProfileRefresh } from "./businessProfile";
 import type { DomainContext } from "./context";
 
 // Instant booking needs opening hours, and most businesses state them on their
@@ -43,9 +43,9 @@ export async function enqueueBusinessHoursRefresh(tx: DatabaseTransaction, input
   });
 }
 
-/** Schedules everything AI derives from the knowledge sources: the business summary and the opening hours. */
+/** Schedules everything AI derives from the knowledge sources: the business profile and the opening hours. */
 export async function enqueueKnowledgeDerivedRefresh(tx: DatabaseTransaction, input: { businessId: string; reason: string; now?: number }): Promise<void> {
-  await enqueueBusinessSummaryRefresh(tx, input);
+  await enqueueBusinessProfileRefresh(tx, input);
   await enqueueBusinessHoursRefresh(tx, input);
 }
 

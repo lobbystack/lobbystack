@@ -352,6 +352,18 @@ describe("the manifest", () => {
     expect(error).toMatch(/\(the file\): .*extra/);
   });
 
+  it("refuses a website address without a domain before sending anything", async () => {
+    await writeFile(manifest, manifestYaml.replace("websites: [https://acmeplumbing.ca]", "websites: [https://acmeplumbing.ca, nosuchhost]"));
+    const { world, fetch } = fakeWorld();
+    let requests = 0;
+    const counted = (async (...args: Parameters<typeof fetch>) => { requests += 1; return await fetch(...args); }) as typeof fetch;
+    const refused = await onboard(["--yes"], counted);
+    expect(refused.code).toBe(exitCodes.invalid);
+    expect(refused.err).toContain("knowledge.websites[1]: Use a public website address, such as example.com.");
+    expect(requests).toBe(0);
+    expect(world.writes).toEqual([]);
+  });
+
   it("refuses two entries a rerun couldn't tell apart", async () => {
     await writeFile(manifest, `${manifestYaml}rules:\n  - { title: Gas leaks, content: Leave the building. }\n  - { title: gas leaks , content: Call the gas company. }\n`.replace("websites: [https://acmeplumbing.ca]", "websites: [https://acmeplumbing.ca, acmeplumbing.ca/]"));
     const error = await readManifest(manifest).then(() => null, (value: Error) => value.message);

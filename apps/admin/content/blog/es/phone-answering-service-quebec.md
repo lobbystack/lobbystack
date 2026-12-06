@@ -78,7 +78,7 @@ Elija operadores si sus llamadas exigen criterio: un cliente enojado, una lista 
 
 Elija una recepcionista con IA si la mayoría de sus llamadas se parecen: preguntas sobre su horario y sus precios, citas por reservar, urgencias por transferir. Contesta de noche y el fin de semana al mismo precio, toma varias llamadas a la vez y reserva durante la llamada.
 
-LobbyStack, por ejemplo, empieza la llamada en francés cuando el francés es el idioma predeterminado de su empresa, y pasa al inglés o a otro idioma cuando quien llama lo habla. Reserva en Google Calendar, Cal.com o Calendly, envía la confirmación por SMS a los clientes que la aceptan y transfiere a su celular las llamadas que sus reglas marcan como urgentes. Sus límites: cobra en dólares estadounidenses, solo se conecta a Google Calendar, Cal.com y Calendly, y no reemplaza a una persona en una llamada delicada. Nuestra página de [recepcionista con IA en Quebec](/es/solutions/ai-receptionist-quebec/) detalla esta configuración.
+LobbyStack, por ejemplo, habla más de 70 idiomas, incluidos el francés y el inglés. Reserva en Google Calendar, Cal.com o Calendly, envía la confirmación por SMS a los clientes que la aceptan y transfiere a su celular las llamadas que sus reglas marcan como urgentes. Sus límites: cobra en dólares estadounidenses, solo se conecta a Google Calendar, Cal.com y Calendly, y no reemplaza a una persona en una llamada delicada. Nuestra página de [recepcionista con IA en Quebec](/es/solutions/ai-receptionist-quebec/) detalla esta configuración.
 
 ## ¿Cómo elegir un servicio de atención telefónica en Quebec?
 
@@ -112,4 +112,4 @@ Los centros de llamadas de la tabla ofrecen servicio las 24 horas, a menudo en u
 
 ## Pruebe antes de elegir
 
-Tome el número de llamadas de su último mes y busque su fila en la tabla de las 40 llamadas. Si le interesa una recepcionista con IA, el plan gratuito de LobbyStack incluye 30 minutos de voz y un número gratuito de Estados Unidos o de Canadá durante 14 días, sin tarjeta. Llámela en francés con sus preguntas reales. [Cree una cuenta gratuita](https://app.lobbystack.com/es/signup) o [consulte los precios](/es/pricing/).
+Tome el número de llamadas de su último mes y busque su fila en la tabla de las 40 llamadas. Si le interesa una recepcionista con IA, el plan gratuito de LobbyStack incluye 30 minutos de voz al mes y un número gratuito de Estados Unidos o de Canadá durante 14 días, sin tarjeta. Llámela en francés con sus preguntas reales. [Cree una cuenta gratuita](https://app.lobbystack.com/es/signup) o [consulte los precios](/es/pricing/).

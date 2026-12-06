@@ -3,7 +3,10 @@ import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { businesses, calls, createDatabaseClient, knowledgeDocuments, partners, phoneNumbers, users, websiteIngestionJobs, type Database, type DatabaseTransaction, defaultAgentIdOf } from "@lobbystack/db";
 import { loadSetupGuideInTransaction } from "./activation";
-import { FULL_CRAWL_PAGE_LIMIT, ONBOARDING_CRAWL_PAGE_LIMIT } from "./knowledge";
+import { ONBOARDING_CRAWL_PAGE_LIMIT } from "./knowledge";
+
+// A full read of a site, whatever the plan sets it to.
+const FULL_CRAWL_PAGE_LIMIT = 320;
 import { createBusiness } from "./tenancy";
 
 // Explicit opt-in only; never fall back to DATABASE_URL or load an env file.

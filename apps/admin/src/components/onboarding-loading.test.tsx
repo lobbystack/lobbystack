@@ -90,7 +90,7 @@ describe("onboarding steps while they load", () => {
     expect(document.querySelector(".animate-spin")).toBeNull();
     const busy = document.querySelector("[aria-busy='true']")!;
     expect(busy.textContent).toContain("verifyPhone.fields.mobileNumber");
-    for (const text of ["verifyPhone.hint", "verifyPhone.sendCode"]) expect(screen.getByText(text).closest("[data-slot='skeleton']")).toBeTruthy();
+    expect(screen.getByText("verifyPhone.sendCode").closest("[data-slot='skeleton']")).toBeTruthy();
     expect(busy.querySelectorAll("[data-slot='skeleton']").length).toBeGreaterThanOrEqual(3);
   });
 
@@ -106,7 +106,7 @@ describe("onboarding steps while they load", () => {
   it("holds the reading line and bar under the slide while the knowledge list answers", () => {
     renderLoading(<OnboardingReadingSurface documentId="document" />, true);
     const busy = document.querySelector("[aria-busy='true']")!;
-    expect(busy.textContent).toContain("reading.status");
+    expect(busy.textContent).toContain("reading.starting");
     expect(busy.querySelectorAll("[data-slot='skeleton']")).toHaveLength(2);
     expect(busy.closest("[data-slot='surface']")).toBeNull();
   });
@@ -116,8 +116,8 @@ describe("onboarding steps while they load", () => {
     const busy = Array.from(document.querySelectorAll("[aria-busy='true']"));
     expect(busy).toHaveLength(2);
     const form = busy.find((element) => element.textContent?.includes("meet.name"))!;
-    for (const label of ["meet.name", "fields.voice.label", "meet.greeting", "meet.language"]) expect(form.textContent).toContain(label);
-    expect(form.querySelectorAll("[data-slot='skeleton']")).toHaveLength(4);
+    for (const label of ["meet.name", "fields.voice.label", "meet.greeting", "meet.greetingNotice", "meet.language"]) expect(form.textContent).toContain(label);
+    expect(form.querySelectorAll("[data-slot='skeleton']")).toHaveLength(5);
     expect(screen.queryByText("test panel")).toBeNull();
   });
 });

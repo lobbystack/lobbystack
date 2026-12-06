@@ -1,8 +1,4 @@
-import { billingErrorCodes } from "@lobbystack/shared";
-
-export function errorCode(error: unknown): string | undefined {
-  return typeof error === "object" && error !== null && typeof (error as { code?: unknown }).code === "string" ? (error as { code: string }).code : undefined;
-}
+import { billingErrorCodes, errorCode } from "@lobbystack/shared";
 
 /** The settings-namespace message for a checkout the server refused, or null for any other failure. */
 export function checkoutRefusalKey(error: unknown): string | null {

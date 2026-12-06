@@ -37,9 +37,15 @@
     },
     "knowledge": {
       "title": "Lo que tu agente sabe de tu negocio",
-      "what": "Tus agentes responden con lo que hay en tus sitios web, tus archivos y tus preguntas frecuentes, y cada agente puede añadir lo suyo.",
+      "what": "Tu agente responde con tu sitio web, tus archivos y tus preguntas frecuentes.",
       "does": "Revisa las preguntas sin respuesta para ver qué añadir.",
       "how": "Añade una página web, un archivo o una pregunta frecuente para cubrir lo que falte."
+    },
+    "agent_knowledge": {
+      "title": "Dale a un agente su propio conocimiento",
+      "what": "Añade páginas, archivos o preguntas frecuentes a un agente. Los demás agentes no los usarán.",
+      "does": "Desactiva el conocimiento compartido que un agente no debe usar.",
+      "how": "Los agentes siguen respondiendo con tu Conocimiento compartido."
     },
     "services": {
       "title": "Los servicios que reserva tu agente",

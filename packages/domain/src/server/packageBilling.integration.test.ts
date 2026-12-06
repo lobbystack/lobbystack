@@ -232,7 +232,9 @@ describe.skipIf(!client)("choosing how a partner's business is billed", () => {
       expect(await setPartnerBusinessBilling(seller.context, seller.admin, { businessId: sold.businessId, packageId: null })).toEqual({ kind: "outside" });
       expect(seller.stripe.checkouts.get(url.split("/").at(-1)!)?.status).toBe("expired");
       const changes = await asMigrator(tx, async () => await tx.select({ payload: auditLogs.payload }).from(auditLogs).where(and(eq(auditLogs.businessId, sold.businessId), eq(auditLogs.eventType, "partner.business_billing_changed"))));
-      expect(changes.map((row) => row.payload?.packageId)).toEqual([seller.frontDesk.packageId, null]);
+      // Both rows share the transaction's timestamp, so they come back in no set order.
+      expect(changes.map((row) => row.payload?.packageId ?? null)).toHaveLength(2);
+      expect(changes.map((row) => row.payload?.packageId ?? null)).toEqual(expect.arrayContaining([seller.frontDesk.packageId, null]));
 
       await setPartnerBusinessBilling(seller.context, seller.admin, { businessId: sold.businessId, packageId: seller.frontDesk.packageId });
       await payInvitation(tx, seller, sold);
@@ -395,7 +397,7 @@ describe.skipIf(!client)("the package's subscription", () => {
       await acceptInvitation(seller.context, { userId: sold.owner.userId, tokenHash: sold.tokenHash, email: sold.owner.email, emailVerified: true });
       const owner = { userId: sold.owner.userId, businessId: sold.businessId };
       expect((await entitlementOf(tx, seller, sold.businessId)).entitlement.live).toBe(false);
-      expect(await getNumberTrialState(seller.context, owner)).toEqual({ status: "none" });
+      expect(await getNumberTrialState(seller.context, { ...owner, browserTimezone: "America/Toronto" })).toEqual({ status: "none" });
       expect(await numberStepRedirect(seller.context, { ...owner, finished: false })).toBeNull();
     });
   });
@@ -418,12 +420,12 @@ describe.skipIf(!client)("the package's subscription", () => {
 
       // The search refuses before it asks the carrier, instead of offering the host's trial.
       const inventory = { listAvailablePhoneNumbers: vi.fn(async () => [{ phoneE164: phone, countryCode: "CA", capabilities: { sms: true, voice: true } }]) };
-      expect(await refusal(searchBusinessNumberInventory(seller.context, { userId: sold.owner.userId, businessId: sold.businessId, claimTokenSecret: "test-secret" }, inventory))).toMatchObject({ status: 409, code: "partner_numbers_unavailable" });
+      expect(await refusal(searchBusinessNumberInventory(seller.context, { userId: sold.owner.userId, businessId: sold.businessId, browserTimezone: "America/Toronto", claimTokenSecret: "test-secret" }, inventory))).toMatchObject({ status: 409, code: "partner_numbers_unavailable" });
       expect(inventory.listAvailablePhoneNumbers).not.toHaveBeenCalled();
 
       // The trial claim refuses it too.
       await tx.execute(sql`set local session authorization lobbystack_app`);
-      const trialClaim = withBusinessTransaction(seller.context.db, { userId: sold.owner.userId, businessId: sold.businessId, actorType: "operator" }, async (inner) => await inner.execute(sql`select app.reserve_trial_number_claim(${sold.businessId}::uuid, ${sold.owner.userId}::uuid, ${phone}, ${JSON.stringify({ trial: true, verifiedPhone: phone })}::jsonb, ${randomUUID()}, ${randomUUID()}, null)`));
+      const trialClaim = withBusinessTransaction(seller.context.db, { userId: sold.owner.userId, businessId: sold.businessId, actorType: "operator" }, async (inner) => await inner.execute(sql`select app.reserve_trial_number_claim(${sold.businessId}::uuid, ${sold.owner.userId}::uuid, ${phone}, ${JSON.stringify({ trial: true, verifiedPhone: phone })}::jsonb, ${randomUUID()}, ${randomUUID()}, null, null, null)`));
       expect(await refusal(trialClaim)).toMatchObject({ code: "P0001", message: "partner_numbers_unavailable" });
       await tx.execute(sql`reset session authorization`);
       await tx.execute(sql`set local role lobbystack_app`);
@@ -450,6 +452,7 @@ describe.skipIf(!client)("the package's subscription", () => {
           poolPartnerId: seller.partnerId,
           includedNumbers: null,
           includedAgents: null,
+          concurrentCalls: null,
         },
         sqlLive: true,
       });

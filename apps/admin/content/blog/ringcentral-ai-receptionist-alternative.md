@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Comparisons"
 featured: false
 coverImage: "/illustrations/ringcentral-ai-receptionist-alternative-hero.webp"
-coverImageAlt: "Beige card on a small dot pattern with a Pricing label and the black title RingCentral AI Receptionist pricing and an alternative"
+coverImageAlt: "Cream cover with a soft shadow and the title “RingCentral AI Receptionist pricing and an alternative”"
 locale: "en"
 canonicalSlug: "ringcentral-ai-receptionist-alternative"
 ---
@@ -85,11 +85,11 @@ Both products as of October 9, 2026:
 | Free option | 14-day trial | Free plan with 30 voice minutes a month, no card, US or Canadian number free for 14 days |
 | Phone number | New number included, or port yours | One number on Starter and Pro, in the US, Canada, the UK, Australia or New Zealand |
 | Works with your existing number | Yes, through forwarding or SIP | Yes, through carrier forwarding |
-| Caller languages | English, Spanish, French, Italian, German and Portuguese, per its FAQ, with more "coming soon"; switches language mid-call | Opens in your choice of 8 languages, then answers in the caller's language: 70+ languages on OpenAI GPT-Live |
+| Caller languages | English, Spanish, French, Italian, German and Portuguese, per its FAQ, with more "coming soon"; switches language mid-call | Speaks 70+ languages on OpenAI GPT-Live |
 | Calendars | Google and Outlook | Google Calendar, Cal.com and Calendly |
 | CRM | Salesforce, HubSpot and Zoho built in | Webhooks and a REST API; Zapier connects through them |
 | AI replies to texts | Yes, through its AI SMS agent (RingCentral notes extra charges may apply) | No; your team replies by hand |
-| Transfers and routing | By name, location and keyword, with live handoff | One transfer number, and a message if the transfer fails |
+| Transfers and routing | By name, location and keyword, with live handoff | Your transfer number, or an employee by name, and a message if the transfer fails |
 | Voices | 8 | One built-in phone voice |
 | Setup fee | None stated | None on any plan |
 | Source code and self-hosting | Not advertised | MIT-licensed; self-host with Docker Compose or Railway |
@@ -115,7 +115,7 @@ Yes, for a business that already runs RingEX or needs CRM sync and routing acros
 ### Where AIR costs more or does less
 
 - Overage costs $0.50 a minute with 30-second rounding, and RingCentral doesn't publish minute-bundle prices.
-- Its FAQ lists six languages: English, Spanish, French, Italian, German and Portuguese, with more "coming soon".
+- Its product page says it supports 10+ languages and names six: English, Spanish, French, Italian, German and Portuguese, with more "coming soon".
 - RingCentral marks its Calendly, Shopify and WhatsApp integrations "coming soon".
 - There's no free plan after the 14-day trial.
 - The $39 add-on requires a paid RingEX seat.
@@ -178,7 +178,7 @@ LobbyStack fits if you want a lower cost per minute and a free way to test first
 
 - Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card.
 - Starter costs $30 for 150 minutes, then $0.20 a minute, counted by the second. Calls under 10 seconds and calls the receptionist ends as spam don't count.
-- Each call opens in the business's default language: English, French, Spanish, Serbian, German, Brazilian Portuguese, Italian or Dutch. The receptionist then answers in the caller's language: 70+ languages on OpenAI GPT-Live, including Spanish and Serbian.
+- The receptionist speaks 70+ languages on OpenAI GPT-Live, including Spanish and Serbian.
 - It books into Google Calendar, Cal.com or Calendly and, when the caller agrees, texts a confirmation and a reminder 24 hours before the appointment to US and Canadian numbers.
 - Starter includes 20 transfer attempts a month to your transfer number, and the receptionist offers to take a message if a transfer doesn't go through.
 - There's no setup fee on any plan, and you can cancel from billing settings with no cancellation fees.
@@ -194,7 +194,7 @@ All checked October 9, 2026:
 - [RingCentral AI Receptionist pricing (Canada)](https://www.ringcentral.com/ca/en/pricing/ai-receptionist.html)
 - [RingCentral AI Receptionist pricing (UK)](https://www.ringcentral.com/gb/en/pricing/ai-receptionist.html)
 - [RingCentral AI Receptionist pricing (Australia)](https://www.ringcentral.com/au/en/pricing/ai-receptionist.html)
-- [RingCentral AI Receptionist product page and FAQ](https://www.ringcentral.com/ai-receptionist.html)
+- [RingCentral AI Receptionist product page and FAQ](https://www.ringcentral.com/products/ai-receptionist)
 - [RingCentral add-on service terms](https://www.ringcentral.com/legal/add-on-services.html)
 - [RingCentral plans and pricing](https://www.ringcentral.com/office/plansandpricing.html)
 - [RingCentral blog: AI Receptionist texts, call queues and integrations](https://www.ringcentral.com/us/en/blog/ai-receptionist-texts-call-queues-integrations/)

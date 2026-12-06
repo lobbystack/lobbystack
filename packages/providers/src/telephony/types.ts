@@ -1,3 +1,5 @@
+import type { NumberRegistrar } from "./numberRegistration";
+
 /**
  * The carriers LobbyStack can buy numbers from, text through and take calls
  * on. Adding one means a new adapter that implements the capabilities below,
@@ -50,6 +52,12 @@ export type AvailablePhoneNumber = {
 
 export type OwnedPhoneNumber = { providerPhoneId: string; e164: string; friendlyName?: string };
 
+/**
+ * Every number on the carrier account. `reportedTotal` is the count the
+ * carrier reported alongside the pages, or null when it reports none.
+ */
+export type OwnedNumberList = { numbers: Array<{ providerPhoneId: string; e164: string }>; reportedTotal: number | null };
+
 /** Searching, buying and releasing numbers. Each adapter applies its own regulatory documents and webhooks. */
 export interface NumberInventory {
   readonly carrier: CarrierId;
@@ -63,13 +71,25 @@ export interface NumberInventory {
    * waiting to be paid for counts too, which is how a number nobody can use but the account is billed for is found.
    */
   findOwnedPhoneNumber(input: { e164: string; includePending?: boolean }): Promise<OwnedPhoneNumber | null>;
+  /**
+   * Every number on the account, read through all its pages. Throws when a
+   * page fails or the pages don't add up, and never returns part of the list.
+   */
+  listOwnedPhoneNumbers(): Promise<OwnedNumberList>;
+  /**
+   * Fetches the resource that confirms the credentials belong to this
+   * deployment's account, the one guardNumberMissing checks before a 404
+   * counts. Throws when it doesn't answer.
+   */
+  confirmAccount(): Promise<void>;
   /** Buys the number with the carrier's messaging webhooks and, where the country needs them, its regulatory documents. */
   /**
    * Throws NumberOrderPendingError when the carrier is still working on the
    * order; passing its `orderId` back as `pendingOrderId` checks that order
    * instead of placing another.
    */
-  purchasePhoneNumber(input: { e164: string; countryCode: string; kind: NumberKind; label: string; pendingOrderId?: string }): Promise<{ providerPhoneId: string; e164: string; smsUrl?: string; carrierConnectionId?: string }>;
+  purchasePhoneNumber(input: { e164: string; countryCode: string; kind: NumberKind; label: string; pendingOrderId?: string; registration?: PurchaseRegistration }): Promise<{ providerPhoneId: string; e164: string; smsUrl?: string; carrierConnectionId?: string }>;
+  /** Throws CarrierNumberMissingError when the carrier no longer has the number. */
   releasePhoneNumber(input: { providerPhoneId: string }): Promise<void>;
   /**
    * For a carrier that names the number when it takes the order, so the buyer can't pick one from a list. Orders a
@@ -104,6 +124,13 @@ export class NumberCarrierUnavailableError extends Error {
   }
 }
 
+/**
+ * The business's own approved registration, which a purchase in a country
+ * that needs one goes under instead of the deployment's: a Twilio bundle and
+ * its address, or a Telnyx requirement group.
+ */
+export type PurchaseRegistration = { registrationId: string; addressId?: string | undefined };
+
 /** A number order the carrier accepted but hadn't finished when the purchase stopped waiting. */
 export class NumberOrderPendingError extends Error {
   readonly orderId: string;
@@ -112,6 +139,29 @@ export class NumberOrderPendingError extends Error {
     this.name = "NumberOrderPendingError";
     this.orderId = orderId;
   }
+}
+
+/**
+ * The carrier has no number with this id, such as one released at the
+ * carrier by hand. Thrown only by calls on the number itself, never by a
+ * missing trunk, connection or other resource. The adapters throw it only
+ * after the account answered for a resource the deployment depends on (see
+ * guardNumberMissing), so a 404 from another account's credentials never
+ * reaches callers as this error.
+ */
+export class CarrierNumberMissingError extends Error {
+  readonly carrier: CarrierId;
+  readonly providerPhoneId: string;
+  constructor(carrier: CarrierId, providerPhoneId: string, cause?: unknown) {
+    super(`${carrier} has no number ${providerPhoneId}.`, cause === undefined ? undefined : { cause });
+    this.name = "CarrierNumberMissingError";
+    this.carrier = carrier;
+    this.providerPhoneId = providerPhoneId;
+  }
+}
+
+export function isCarrierNumberMissingError(error: unknown): error is CarrierNumberMissingError {
+  return error instanceof CarrierNumberMissingError || (error instanceof Error && error.name === "CarrierNumberMissingError");
 }
 
 /**
@@ -138,7 +188,8 @@ export interface NumberRouting {
    * carrier's SIP path isn't configured. `refusedCallsForwardTo` is where a
    * call the agent refuses goes, or null to let it fail.
    * `carrierConnectionId` is the connection only this number uses, for a
-   * carrier whose calls name it instead of the dialled number.
+   * carrier whose calls name it instead of the dialled number. Throws
+   * CarrierNumberMissingError when the carrier no longer has the number.
    */
   routeNumber(input: { providerPhoneId: string; mode: NumberRoutingMode; refusedCallsForwardTo?: string | null; carrierConnectionId?: string | null | undefined }): Promise<{ target: string; carrierConnectionId?: string }>;
 }
@@ -215,4 +266,5 @@ export type CarrierAdapters = {
   verifier?: PhoneVerifier;
   lineTypes?: LineTypeLookup;
   callCost?: CallCostLookup;
+  registrar?: NumberRegistrar;
 };

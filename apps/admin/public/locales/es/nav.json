@@ -17,7 +17,6 @@
     "placeholder": "Buscar páginas, ajustes, agentes y contactos",
     "button": "Buscar",
     "title": "Búsqueda",
-    "description": "Encuentre páginas, ajustes, agentes, contactos y conversaciones.",
     "empty": "No hay resultados para “{{query}}”",
     "loading": "Buscando",
     "instagram": "Instagram",
@@ -70,7 +69,7 @@
     }
   },
   "sidebar": {
-    "businessSlugFallback": "Consola del espacio de trabajo",
+    "businessSlugFallback": "Espacio de trabajo",
     "workspace": "Espacio de trabajo",
     "openSettings": "Abrir configuración",
     "signedIn": "Sesión iniciada",
@@ -123,7 +122,6 @@
     "title": "Agentes",
     "add": "Agregar agente",
     "addTitle": "Agregar un agente",
-    "addDescription": "Empieza con los ajustes y las reglas de {{name}}, sin sus canales.",
     "nameLabel": "Nombre",
     "namePlaceholder": "Línea de fin de semana",
     "cancel": "Cancelar",
@@ -152,7 +150,7 @@
     "removeTitle": "¿Eliminar a {{name}}?",
     "removeDescription": "Sus canales y conversaciones abiertas pasan a {{name}}.",
     "removeDescriptionPick": "Sus canales y conversaciones abiertas pasan al agente que elija.",
-    "removeKnowledge": "Su propio conocimiento se eliminará.",
+    "removeKnowledge": "Su propio conocimiento se elimina.",
     "moveTo": "Pasar a",
     "removed": "{{name}} eliminado",
     "removeFailed": "No pudimos eliminar el agente."
@@ -246,11 +244,19 @@
         "title": "Usó todos sus minutos",
         "line": "{{used}} de {{included}} minutos este mes."
       },
+      "conversations_used": {
+        "title": "Conversaciones del mes",
+        "line": "Usó las {{included}} conversaciones de este mes."
+      },
       "number_purchase_failed": {
         "title": "No pudimos comprar el {{number}}",
         "titleNoNumber": "No pudimos comprar su número",
         "line": "Elija un número para intentarlo de nuevo.",
         "lineUnavailable": "Otra persona lo tomó. Elija otro número."
+      },
+      "number_registration_rejected": {
+        "title": "Sus documentos no fueron aprobados",
+        "line": "Revíselos y envíelos de nuevo."
       },
       "number_release_soon": {
         "title": "Liberamos el {{number}} el {{date}}",
@@ -283,9 +289,46 @@
         "line_other": "Leímos {{count}} páginas de {{site}}.",
         "line_many": "Leímos {{count}} páginas de {{site}}."
       },
+      "website_refreshed": {
+        "title": "Sitio actualizado",
+        "line": "{{site}}: cambiadas {{updated}}, nuevas {{added}}, quitadas {{removed}}.",
+        "lineNoChanges": "{{site}} no cambió."
+      },
+      "call_handled": {
+        "title": "Llamada de {{caller}}",
+        "titleNoCaller": "Nueva llamada",
+        "line_booked": "Reservó una cita.",
+        "line_transferred": "Transferida a su equipo.",
+        "line_message": "Dejó un mensaje.",
+        "line_answered": "Atendida por su agente."
+      },
+      "message_taken": {
+        "title": "Mensaje nuevo",
+        "line": "De {{caller}}.",
+        "lineNoCaller": "De una persona que llamó."
+      },
+      "appointment_booked": {
+        "title": "Cita reservada",
+        "line": "{{caller}}: {{service}}, {{when}}.",
+        "lineNoCaller": "{{service}}, {{when}}."
+      },
+      "appointment_changed": {
+        "titleCancelled": "Cita cancelada",
+        "titleMoved": "Cita cambiada de hora",
+        "line": "{{caller}}: {{service}}, {{when}}.",
+        "lineNoCaller": "{{service}}, {{when}}."
+      },
       "forwarding_detected": {
         "title": "El desvío de llamadas funciona",
         "line": "Las llamadas al {{from}} ahora llegan a su agente."
+      },
+      "number_registration_approved": {
+        "title": "Sus documentos fueron aprobados",
+        "line": "Estamos preparando su número."
+      },
+      "calls_at_limit": {
+        "title": "Alguien no pudo comunicarse con su agente",
+        "line": "Su plan permite {{limit}} llamadas simultáneas. Cambie de plan para recibir más."
       },
       "invite_accepted": {
         "title": "{{email}} se unió a su equipo",

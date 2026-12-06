@@ -86,7 +86,7 @@ describe("Zadarma numbers", () => {
     const { client, calls } = fakeZadarma(catalog);
     const inventory = createZadarmaCarrier(env, { client })!.inventory!;
     expect((await inventory.listAvailablePhoneNumbers({ countryCode: "RS", kind: "toll_free", limit: 5 })).map((number) => number.phoneE164)).toEqual(["+381800123456"]);
-    expect((await inventory.listAvailablePhoneNumbers({ countryCode: "RS", kind: "local", city: "novi", limit: 5 })).map((number) => number.locality)).toEqual(["Novi Sad"]);
+    expect((await inventory.listAvailablePhoneNumbers({ countryCode: "RS", kind: "local", city: "Novi Sad", limit: 5 })).map((number) => number.locality)).toEqual(["Novi Sad"]);
     expect((await inventory.listAvailablePhoneNumbers({ countryCode: "RS", kind: "local", areaCode: "021", limit: 5 })).map((number) => number.locality)).toEqual(["Novi Sad"]);
     // Only the toll-free destination takes texts here.
     expect(await inventory.listAvailablePhoneNumbers({ countryCode: "RS", kind: "local", sms: true, limit: 5 })).toEqual([]);
@@ -208,20 +208,20 @@ describe("ordering a Zadarma number by city", () => {
 
   it("lists live numbers the account holds in the city's area code, apart from ones in review or in other cities", async () => {
     const held = { "GET /v1/direct_numbers/": () => ({ status: "success", info: [
-      { number: "381213860081", status: "on" },
-      { number: "381213860082", status: "checking" },
+      { number: "381210000001", status: "on" },
+      { number: "381210000002", status: "checking" },
       { number: "381111234567", status: "on" },
     ] }) };
     const inventory = createZadarmaCarrier(env, { client: fakeZadarma({ ...catalog, ...held }).client })!.inventory!;
-    expect(await inventory.listReusablePhoneNumbers!({ countryCode: "RS", kind: "local", city: "Novi Sad" })).toEqual([{ providerPhoneId: "381213860081", e164: "+381213860081" }]);
+    expect(await inventory.listReusablePhoneNumbers!({ countryCode: "RS", kind: "local", city: "Novi Sad" })).toEqual([{ providerPhoneId: "381210000001", e164: "+381210000001" }]);
     expect(await inventory.listReusablePhoneNumbers!({ countryCode: "RS", kind: "local", city: "Belgrade" })).toEqual([{ providerPhoneId: "381111234567", e164: "+381111234567" }]);
     expect(await inventory.listReusablePhoneNumbers!({ countryCode: "RS", kind: "local", city: "Subotica" })).toEqual([]);
   });
 
   it("turns a reused number's renewal back on, since a release turned it off", async () => {
     const { client, calls } = fakeZadarma({ "PUT /v1/direct_numbers/autoprolongation/": () => ({ status: "success" }) });
-    await createZadarmaCarrier(env, { client })!.inventory!.takeReusablePhoneNumber!({ providerPhoneId: "381213860081" });
-    expect(Object.fromEntries(calls[0]!.params)).toMatchObject({ number: "381213860081", value: "on" });
+    await createZadarmaCarrier(env, { client })!.inventory!.takeReusablePhoneNumber!({ providerPhoneId: "381210000001" });
+    expect(Object.fromEntries(calls[0]!.params)).toMatchObject({ number: "381210000001", value: "on" });
   });
 
   it("reads a number Zadarma writes in national form", async () => {
@@ -286,7 +286,7 @@ describe("what a failed request shows an owner", () => {
     for (const call of [
       () => inventory.listOrderCities!({ countryCode: "RS", kind: "local" }),
       () => inventory.listReusablePhoneNumbers!({ countryCode: "RS", kind: "local", city: "Novi Sad" }),
-      () => inventory.takeReusablePhoneNumber!({ providerPhoneId: "381213860081" }),
+      () => inventory.takeReusablePhoneNumber!({ providerPhoneId: "381210000001" }),
       () => inventory.listAvailablePhoneNumbers({ countryCode: "RS", kind: "local", limit: 3 }),
     ]) expect(await rejectedWith(call())).toBeInstanceOf(NumberCarrierUnavailableError);
     logged.mockRestore();
@@ -295,7 +295,7 @@ describe("what a failed request shows an owner", () => {
   it("keeps the real error for the worker's own calls, which no owner sees", async () => {
     const failing = new ZadarmaClient({ key: "KEY", secret: "SECRET", fetch: (async () => new Response(JSON.stringify({ status: "error", message: "boom" }), { status: 400 })) as typeof globalThis.fetch });
     const inventory = createZadarmaCarrier(env, { client: failing })!.inventory!;
-    expect(await rejectedWith(inventory.releasePhoneNumber({ providerPhoneId: "381213860081" }))).toBeInstanceOf(ZadarmaApiError);
+    expect(await rejectedWith(inventory.releasePhoneNumber({ providerPhoneId: "381210000001" }))).toBeInstanceOf(ZadarmaApiError);
   });
 });
 
@@ -332,10 +332,12 @@ describe("releasing and routing a Zadarma number", () => {
 });
 
 describe("Zadarma in the telephony registry", () => {
-  it("builds with credentials, is last in the default order, and sells where the others don't", async () => {
+  it("builds with credentials and sells Serbia once TELEPHONY_NUMBERS routes it there", async () => {
     const { client } = fakeZadarma(catalog);
-    const telephony = createTelephony(env, { zadarma: () => createZadarmaCarrier(env, { client }) });
-    expect(telephony.numbersCarriers("RS")).toEqual(["twilio", "telnyx", "zadarma"]);
+    const routed = { ...env, TELEPHONY_NUMBERS: "RS:zadarma" };
+    expect(createTelephony(env, { zadarma: () => createZadarmaCarrier(env, { client }) }).numbersCarrier("RS")).toBe("twilio");
+    const telephony = createTelephony(routed, { zadarma: () => createZadarmaCarrier(routed, { client }) });
+    expect(telephony.numbersCarrier("RS")).toBe("zadarma");
     expect(telephony.forNumber("zadarma")?.carrier).toBe("zadarma");
     expect(await telephony.numbers.listAvailablePhoneNumbers({ countryCode: "RS", kind: "local", limit: 1 })).toEqual([expect.objectContaining({ phoneE164: "+381111234567", carrier: "zadarma" })]);
     // No shared sender through Zadarma.
@@ -344,9 +346,10 @@ describe("Zadarma in the telephony registry", () => {
 
   it("isn't searched without its documents group", async () => {
     const { client, calls } = fakeZadarma(catalog);
-    const without = { ...env, ZADARMA_DOCUMENTS_GROUP_ID: "" };
+    const without = { ...env, TELEPHONY_NUMBERS: "RS:zadarma", ZADARMA_DOCUMENTS_GROUP_ID: "" };
     const telephony = createTelephony(without, { zadarma: () => createZadarmaCarrier(without, { client }) });
-    await expect(telephony.numbers.listAvailablePhoneNumbers({ countryCode: "RS", kind: "local", limit: 1 })).rejects.toMatchObject({ code: "phone_numbers_unavailable" });
+    expect(await telephony.numbers.listAvailablePhoneNumbers({ countryCode: "RS", kind: "local", limit: 1 })).toEqual([]);
+    expect(telephony.assignedNumbers.assignsOnOrder("RS")).toBe(false);
     expect(calls).toHaveLength(0);
   });
 });

@@ -21,15 +21,15 @@ Moneypenny adds managed onboarding and can pass calls to one of its own receptio
 
 | Area | Moneypenny AI Receptionist | LobbyStack |
 | --- | --- | --- |
-| Ongoing free plan | Not advertised | 30 voice minutes, no card, US or Canadian number free for 14 days |
+| Ongoing free plan | Not advertised | 30 voice minutes a month, no card, US or Canadian number free for 14 days |
 | Entry paid plan | $69 for 25 AI calls | $30 for 150 minutes |
 | 100-unit tier | $199 for 100 AI calls | $100 for 500 minutes |
 | Extra usage | $2.49 to $1.89 per extra call | $0.20 or $0.18 per extra minute |
 | Live receptionists | Separate plans from $165 for 50 minutes | Not offered; transfers go to your team |
-| Human escalation | A Moneypenny receptionist or your own team; billing not stated on the AI plans | Blind transfer to one number your team sets |
+| Human escalation | A Moneypenny receptionist or your own team; billing not stated on the AI plans | Blind transfer to the number your team sets, or to an employee by name |
 | Onboarding | Managed setup with a Solutions Architect | Self-serve cloud or Enterprise implementation support |
 | Booking and qualification | Advertised | Booking and lead capture included |
-| Languages | English voices with US or British accents listed | Opens in your choice of 8 languages, then answers in the caller's language (70+) |
+| Languages | English voices with US or British accents listed | Speaks 70+ languages |
 | Source code | Not advertised | Public MIT-licensed repository |
 | Deployment | Moneypenny-managed | Managed cloud or self-hosted |
 
@@ -49,7 +49,7 @@ Moneypenny built its name around human answering. Its AI receptionist adds lead 
 
 That model can help a business without employees available for transfers. Moneypenny sells AI answering and live receptionists under one brand, on separate price lists.
 
-LobbyStack transfers calls to one number the business sets, and it does not include an external receptionist workforce. A company can make another answering service's number its transfer number, though it owns that relationship. If a transfer can't go through, the receptionist offers to take a message, and the team can get a "Live call transfer failed" alert.
+LobbyStack transfers calls to the number the business sets, or to an employee the caller asks for by name, and it does not include an external receptionist workforce. A company can make another answering service's number its transfer number, though it owns that relationship. If a transfer can't go through, the receptionist offers to take a message, and the team can get a "Live call transfer failed" alert.
 
 ## Per-call prices reflect the service model
 

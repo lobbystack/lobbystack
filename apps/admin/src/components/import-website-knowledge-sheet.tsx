@@ -19,7 +19,6 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -86,9 +85,6 @@ export function ImportWebsiteKnowledgeSheet({
       <DialogContent size="sm" >
         <DialogHeader>
           <DialogTitle>{t("sections.knowledge.websiteImport.title")}</DialogTitle>
-          <DialogDescription>
-            {t("sections.knowledge.websiteImport.description")}
-          </DialogDescription>
         </DialogHeader>
         <form className="flex flex-col gap-6" onSubmit={(event) => void handleSubmit(event)}>
           <FieldGroup>

@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Comparativas"
 featured: false
 coverImage: "/illustrations/gohighlevel-ai-receptionist-alternative-hero.webp"
-coverImageAlt: "Tarjeta beige de LobbyStack con el título en inglés GoHighLevel AI receptionist alternative: LobbyStack"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «GoHighLevel AI receptionist alternative: LobbyStack»"
 locale: "es"
 canonicalSlug: "gohighlevel-ai-receptionist-alternative"
 ---
@@ -62,7 +62,7 @@ Si su agencia ya paga $297 por HighLevel, su opción por minuto cuesta menos sob
 
 **Usted vende un solo producto.** Su cliente obtiene una recepcionista que atiende llamadas, reserva citas, toma mensajes y transfiere las llamadas urgentes. Inicia sesión en un panel pequeño con su marca, y usted se ahorra la formación en CRM.
 
-**Puede empezar en $0.** El nivel Free no pide tarjeta e incluye 30 minutos de voz, suficientes para enviar a sus clientes potenciales una [demo creada con su propio sitio web](https://docs.lobbystack.com/es/white-label/demos). Los clientes directos también tienen un plan gratuito con 30 minutos de voz y un número de EE. UU. o Canadá gratis durante 14 días.
+**Puede empezar en $0.** El nivel Free no pide tarjeta e incluye 30 minutos de voz al mes, suficientes para enviar a sus clientes potenciales una [demo creada con su propio sitio web](https://docs.lobbystack.com/es/white-label/demos). Los clientes directos también tienen un plan gratuito con 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días.
 
 **Usted se queda con los pagos.** Los clientes pagan en un checkout a nombre de su empresa, a su cuenta de Stripe, y LobbyStack no se queda con ninguna parte. Nuestra guía para [crear una agencia de recepcionistas IA](/es/blog/start-ai-receptionist-business/) explica paquetes y precios.
 

@@ -1,18 +1,13 @@
 {
   "chat": {
     "titlePlaceholder": "Chat with us",
-    "subtitlePlaceholder": "Ask about hours, prices or booking",
     "welcome": "Hi, what can we help you with today?",
     "composerPlaceholder": "Write a message…",
     "send": "Send",
     "close": "Close chat",
     "sendingFailed": "We couldn't send that. Please try again.",
     "loadingTranscript": "Loading your conversation…",
-    "chatUnavailable": "Chat is unavailable right now.",
-    "emptyBody": "Please enter a message.",
-    "limitReached": "We can't reply here right now. Please call us or try again later.",
-    "aiAgentLabel": "Assistant",
-    "youLabel": "You",
+    "unavailable": "The chat isn't available right now.",
     "pendingLabel": "Typing…",
     "handoffBanner": "Someone from our team will reply here soon.",
     "waitingForTeam": "We've asked someone from our team to join. You can keep writing in the meantime.",
@@ -20,7 +15,6 @@
     "teamJoined": "{{name}} joined the chat",
     "teamJoinedNoName": "Someone from our team joined the chat",
     "teamLabel": "Team",
-    "handoffActive": "Chat paused",
     "voiceButton": "Talk to us live",
     "voiceStart": "Call us",
     "voiceConnected": "You're on a call with our receptionist.",
@@ -31,8 +25,7 @@
     "voiceEnd": "End call",
     "voiceTranscript": "Voice call",
     "voiceLive": "Live",
-    "leaveDetails": "Leave your contact details",
-    "leadFormSubmitted": "Thanks. We'll be in touch soon."
+    "leaveDetails": "Leave your contact details"
   },
   "lead": {
     "heading": "How can we reach you?",
@@ -43,7 +36,6 @@
     "submit": "Continue",
     "invalidEmail": "Check the email address.",
     "invalidPhone": "Check the phone number.",
-    "required": "Fill in this field.",
     "beforeChatHeading": "Before we start",
     "skip": "Skip"
   },
@@ -59,11 +51,10 @@
     "cancel": "Cancel",
     "moreActions": "More actions for {{name}}",
     "neverUsed": "Not on a website yet",
-    "emptyDescription": "Add a widget to get a short piece of code. Paste it into your website, and visitors can chat with your agent.",
     "originsHint": "List every address where the chat should appear, starting with https://. Separate them with commas.",
     "pickColor": "Pick a color",
     "copySnippet": "Copy code",
-    "createdDescription": "Paste this code before the closing </body> tag on your website. You can copy it again from the widget's card.",
+    "createdDescription": "Paste this code before your site's </body> tag.",
     "revokeTitle": "Remove {{name}}?",
     "revokeDescription": "The chat disappears from every website that uses this widget. You can't undo this.",
     "sections": {

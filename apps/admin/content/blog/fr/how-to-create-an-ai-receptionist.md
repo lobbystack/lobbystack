@@ -8,7 +8,7 @@ author: "Équipe LobbyStack"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/how-to-create-an-ai-receptionist-hero.webp"
-coverImageAlt: "Carte de couverture beige de LobbyStack avec le titre anglais How to create an AI receptionist with Claude or ChatGPT"
+coverImageAlt: "Couverture crème avec une ombre douce et le titre anglais « How to create an AI receptionist with Claude or ChatGPT »"
 locale: "fr"
 canonicalSlug: "how-to-create-an-ai-receptionist"
 ---
@@ -31,7 +31,7 @@ Pas de site ? Choisissez **Je n'ai pas de site web**, puis téléversez des docu
 
 ## Étape 2 : définir votre message d'accueil et votre langue
 
-Écrivez la première phrase que les appelants entendront, comme « Merci d'avoir appelé Northside Dental, comment puis-je vous aider ? ». Choisissez la langue dans laquelle les appels commencent : anglais, français, espagnol, serbe, allemand, portugais, italien ou néerlandais. La réceptionniste change de langue quand un appelant le demande ou parle une autre langue.
+Écrivez la première phrase que les appelants entendront, comme « Merci d'avoir appelé Northside Dental, comment puis-je vous aider ? ». Choisissez la langue de votre message d'accueil. LobbyStack parle plus de 70 langues, et la réceptionniste change de langue quand un appelant le demande ou parle une autre langue.
 
 Les nouvelles entreprises commencent avec la voix Marin, et vous pourrez choisir plus tard une autre des [voix de GPT-Live](/fr/blog/openai-voices/). LobbyStack ne clone pas de voix.
 
@@ -39,7 +39,7 @@ Les nouvelles entreprises commencent avec la voix Marin, et vous pourrez choisir
 
 Lancez un appel de test et parlez comme le ferait un appelant. Posez des questions sur vos prix, vos horaires et le point que vos clients comprennent toujours de travers. Chaque mauvaise réponse vous indique quoi ajouter à l'étape 6.
 
-Les appels de test comptent dans les 30 minutes vocales du forfait Gratuit : gardez-les courts.
+Les appels de test comptent dans les 30 minutes vocales mensuelles du forfait Gratuit : gardez-les courts.
 
 ## Étape 4 : obtenir un numéro de téléphone
 

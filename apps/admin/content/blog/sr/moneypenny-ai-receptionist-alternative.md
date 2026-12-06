@@ -21,15 +21,15 @@ Moneypenny dodaje upravljano uvođenje i može da prebaci poziv nekom od svojih 
 
 | Oblast | Moneypenny AI Receptionist | LobbyStack |
 | --- | --- | --- |
-| Trajni besplatni paket | Nije naveden | 30 minuta razgovora, bez kartice, broj iz SAD ili Kanade besplatno 14 dana |
+| Trajni besplatni paket | Nije naveden | 30 minuta razgovora mesečno, bez kartice, broj iz SAD ili Kanade besplatno 14 dana |
 | Ulazni plaćeni paket | $69 za 25 AI poziva | $30 za 150 minuta |
 | Nivo od 100 jedinica | $199 za 100 AI poziva | $100 za 500 minuta |
 | Dodatna potrošnja | Od $2.49 do $1.89 po dodatnom pozivu | $0.20 ili $0.18 po dodatnom minutu |
 | Živi recepcioneri | Zasebni paketi od $165 za 50 minuta | Ne nudi; pozivi se preusmeravaju Vašem timu |
-| Prebacivanje na čoveka | Moneypenny recepcioner ili Vaš tim; naplata nije navedena u AI paketima | Direktno preusmeravanje na jedan broj koji odredi Vaš tim, bez najave |
+| Prebacivanje na čoveka | Moneypenny recepcioner ili Vaš tim; naplata nije navedena u AI paketima | Direktno preusmeravanje na broj koji odredi Vaš tim ili na zaposlenog po imenu, bez najave |
 | Uvođenje | Upravljano podešavanje uz Solutions Architect stručnjaka | Cloud uz samostalno podešavanje ili Enterprise podrška pri uvođenju |
 | Zakazivanje i kvalifikacija | Navedeni | Zakazivanje i prikupljanje potencijalnih klijenata uključeni |
-| Jezici | Navedeni engleski glasovi sa američkim ili britanskim akcentom | Počinje na jednom od 8 jezika po izboru, zatim odgovara na jeziku pozivaoca (više od 70) |
+| Jezici | Navedeni engleski glasovi sa američkim ili britanskim akcentom | Govori više od 70 jezika |
 | Izvorni kod | Nije naveden | Javni repozitorijum pod MIT licencom |
 | Primena | Upravlja Moneypenny | Upravljani cloud ili samostalno hostovanje |
 
@@ -49,7 +49,7 @@ Moneypenny je stekao ime na javljanju koje obavljaju ljudi. Njegov AI recepcione
 
 Taj model može da pomogne firmi koja nema zaposlene dostupne za preusmeravanja. Moneypenny prodaje AI javljanje i žive recepcionere pod istim brendom, sa odvojenim cenovnicima.
 
-LobbyStack preusmerava pozive na jedan broj koji firma odredi i ne uključuje spoljnu radnu snagu recepcionera. Firma može za broj za preusmeravanje da postavi broj drugog partnera za javljanje, ali taj odnos vodi sama. Ako preusmeravanje ne uspe, recepcioner nudi da primi poruku, a tim može da dobije obaveštenje „Preusmeravanje poziva nije uspelo“.
+LobbyStack preusmerava pozive na broj koji firma odredi, ili na zaposlenog koga pozivalac traži po imenu, i ne uključuje spoljnu radnu snagu recepcionera. Firma može za broj za preusmeravanje da postavi broj drugog partnera za javljanje, ali taj odnos vodi sama. Ako preusmeravanje ne uspe, recepcioner nudi da primi poruku, a tim može da dobije obaveštenje „Preusmeravanje poziva nije uspelo“.
 
 ## Cene po pozivu odražavaju model usluge
 

@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Comparisons"
 featured: false
 coverImage: "/illustrations/outsourced-phone-answering-france-hero.webp"
-coverImageAlt: "Light beige card with a small dot pattern and the title 'Outsourced phone answering in France: 2026 euro prices' in black text"
+coverImageAlt: "Cream cover with a soft shadow and the title “Outsourced phone answering in France: 2026 euro prices”"
 locale: "en"
 canonicalSlug: "outsourced-phone-answering-france"
 ---
@@ -83,7 +83,7 @@ Evenings, Sundays and public holidays fall outside those hours. If your customer
 
 For routine calls, yes: an AI answers at any hour, gives your hours, takes a message or books an appointment, and costs less per minute. It doesn't replace an operator for an angry caller or a sensitive request. For a business in France, LobbyStack also comes with number and billing constraints, listed below.
 
-LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute. Pro costs $100 for 500 minutes, then $0.18 a minute. No plan has a setup fee. The receptionist opens each call in French if you set French as the default language, then answers in the caller's language: 70+ languages on OpenAI's GPT-Live. It books into Google Calendar, Cal.com or Calendly, transfers urgent calls to your number, and saves a summary, transcript and recording of every call.
+LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute. Pro costs $100 for 500 minutes, then $0.18 a minute. No plan has a setup fee. The receptionist speaks 70+ languages on OpenAI's GPT-Live, French included. It books into Google Calendar, Cal.com or Calendly, transfers urgent calls to your number, and saves a summary, transcript and recording of every call.
 
 ### What to know before you use it from France
 
@@ -91,7 +91,7 @@ LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute
 - **Forwarding goes abroad.** Your carrier bills the forwarded leg of each call as a call to the country of your LobbyStack number, unless your plan includes that destination. Free's Forfait Free 5G+, for example, includes calls to US and Canadian mobiles, but its page says nothing about forwarded calls. Ask your carrier for the exact price before you turn forwarding on. Your caller still pays for a call to your French number, as before.
 - **Billing in dollars.** LobbyStack bills in US dollars. The euro amount depends on the exchange rate and your bank's fees.
 - **No texts to French mobiles.** Booking confirmations and the reminder 24 hours before the appointment only go to US and Canadian numbers, so your French customers won't get them. Email alerts to your team work anywhere; text alerts go to a US or Canadian mobile.
-- **No human operator.** Transfers go to one number, your team's, with no introduction of the caller. If a transfer fails, the receptionist tells the caller and offers to take a message.
+- **No human operator.** Transfers go to your team's number, or to an employee the caller asks for by name, with no introduction of the caller. If a transfer fails, the receptionist tells the caller and offers to take a message.
 - **Self-hosting doesn't solve the number.** The code is MIT open source and runs on your own OpenAI and Twilio accounts, but the published code also offers numbers in those five countries only.
 
 To compare AI phone systems sold in France, with French numbers and euro prices, read our guide to an [AI phone system for small businesses in France](/blog/ai-phone-system-small-business/).
@@ -129,4 +129,4 @@ Per minute, yes. For 40 three-minute calls, LobbyStack costs $30, compared with 
 
 ## Test your calls before you choose
 
-Take last month's call count and find your row in the 40 and 100 call table. If an AI receptionist appeals to you, LobbyStack's free plan gives you 30 browser voice minutes with no card and no telephone number: call it from your computer, in French, with your hardest questions. It can't answer your business line; that takes a paid plan and call forwarding. [Create a free account](https://app.lobbystack.com/en/signup) or [see pricing](/pricing/).
+Take last month's call count and find your row in the 40 and 100 call table. If an AI receptionist appeals to you, LobbyStack's free plan gives you 30 voice minutes a month with no card. Its free 14-day number is only for the US, Canada and Puerto Rico, so from France you call it from your computer, in French, with your hardest questions. It can't answer your business line; that takes a paid plan and call forwarding. [Create a free account](https://app.lobbystack.com/en/signup) or [see pricing](/pricing/).

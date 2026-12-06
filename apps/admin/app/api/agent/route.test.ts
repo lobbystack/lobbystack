@@ -85,20 +85,22 @@ describe("agent settings validation", () => {
     expect((await patch({ appointmentChangePolicy: policy })).status).toBe(200);
     expect(fixture.insert).toHaveBeenCalledWith(expect.objectContaining({ appointmentChangePolicy: policy }));
   });
-  it("saves a summary a person writes on the business, so AI never replaces it", async () => {
+  // AI writes the business profile from the knowledge, so nobody saves one.
+  it.each([{ summary: "Maple Family Clinic offers checkups in Toronto." }, { regenerateSummary: true, summary: "Written by hand." }])("refuses a summary %j with a 422", async (body) => {
     fixture.profile = { greeting: "Hi" };
-    expect((await patch({ summary: "Maple Family Clinic offers checkups in Toronto." })).status).toBe(200);
-    expect(fixture.businessUpdate).toHaveBeenCalledWith(expect.objectContaining({ summary: "Maple Family Clinic offers checkups in Toronto.", summarySource: "operator" }));
-    expect(fixture.conflict).not.toHaveBeenCalledWith(expect.objectContaining({ summary: expect.anything() }));
+    expect((await patch(body)).status).toBe(422);
+    expect(fixture.businessUpdate).not.toHaveBeenCalled();
+    expect(fixture.enqueue).not.toHaveBeenCalled();
   });
-  it("hands the summary back to AI and queues a regeneration", async () => {
+  it("queues a new business profile when asked", async () => {
     fixture.profile = { greeting: "Hi" };
     expect((await patch({ regenerateSummary: true })).status).toBe(200);
-    expect(fixture.businessUpdate).toHaveBeenCalledWith(expect.objectContaining({ summarySource: "generated" }));
+    expect(fixture.businessUpdate).toHaveBeenCalledWith(expect.objectContaining({ summaryRegenerateStatus: "pending" }));
+    expect(fixture.businessUpdate).not.toHaveBeenCalledWith(expect.objectContaining({ summarySource: expect.anything() }));
     expect(fixture.enqueue).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ topic: "business.generateSummary", businessId: "business", payload: expect.objectContaining({ force: true }) }));
   });
-  it.each([{ regenerateSummary: false }, { regenerateSummary: true, summary: "Written by hand." }])("rejects an unclear summary request %j", async (body) => {
-    expect((await patch(body)).status).toBe(400);
+  it("rejects an unclear regeneration request", async () => {
+    expect((await patch({ regenerateSummary: false })).status).toBe(400);
     expect(fixture.enqueue).not.toHaveBeenCalled();
   });
   it("requires administrator access before any mutation", async () => {

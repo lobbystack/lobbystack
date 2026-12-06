@@ -15,7 +15,7 @@ type Params = { agentId: string };
 const agentId = z.uuid();
 const archiveSchema = z.object({ reassignToAgentId: z.uuid().optional() });
 
-// Language, timezone, currency and the summary belong to the workspace, which /api/agent still saves.
+// Language, timezone, currency and the business profile belong to the workspace, which /api/agent still handles.
 const workspaceFields = ["locale", "teamLocale", "timezone", "currency", "summary", "regenerateSummary"];
 
 export const GET = operatorRoute<Params>(async ({ userId, businessId, domain }, params) => NextResponse.json(await getAgent(domain, { userId, businessId, agentId: agentId.parse(params.agentId) })));

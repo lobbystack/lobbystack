@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/ai-receptionist-vs-virtual-receptionist-hero.webp"
-coverImageAlt: "Beige card with a small dot pattern, a Guide label and the black title What is a virtual receptionist? Live vs AI explained"
+coverImageAlt: "Cream cover with a soft shadow and the title “AI vs human receptionist: virtual, in-house and AI compared”"
 locale: "en"
 canonicalSlug: "ai-receptionist-vs-virtual-receptionist"
 ---
@@ -172,7 +172,7 @@ There are four types of virtual receptionist: a live person at an answering serv
 
 Yes, many can. [Ruby](https://www.ruby.com/plans-and-pricing/) answers 24/7, including nights, weekends and holidays, with no extra fee for those hours. [Abby Connect](https://www.abby.com/pricing/) offers a 24/7 option with no weekend upcharge. An AI receptionist answers at any hour while the service runs. Coverage varies from one service to the next, so get the hours in writing before you sign. Some services add holiday fees, such as AnswerNet's [$10 per holiday](https://answeringservicesus.com/pricing/) on most of its plans.
 
-With LobbyStack, you choose which calls reach the receptionist through your carrier's forwarding rule: overflow when your team is busy, after-hours when you close, or every call. LobbyStack plans don't limit how many calls the receptionist answers at once. See how [after-hours answering](/solutions/after-hours-answering-service/) works with LobbyStack.
+With LobbyStack, you choose which calls reach the receptionist through your carrier's forwarding rule: overflow when your team is busy, after-hours when you close, or every call. The receptionist answers 10 calls at once on Starter, with no limit on Pro. See how [after-hours answering](/solutions/after-hours-answering-service/) works with LobbyStack.
 
 ## Is a virtual receptionist worth it?
 
@@ -239,7 +239,7 @@ On paid plans, **Staff answers first** rings one staff phone before the receptio
 
 Each call opens in your business's default language, and the receptionist switches when a caller speaks another one, across 70+ languages on OpenAI GPT-Live.
 
-[Starter](/pricing/) costs $30 a month for 150 minutes, then $0.20 a minute, with no setup fee. The Free plan gives you 30 voice minutes and a US or Canadian number free for 14 days, with no card. The code is [MIT-licensed on GitHub](https://github.com/lobbystack/lobbystack), and you can [self-host it](https://docs.lobbystack.com/self-hosting/overview) with your own OpenAI and Twilio accounts.
+[Starter](/pricing/) costs $30 a month for 150 minutes, then $0.20 a minute, with no setup fee. The Free plan gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. The code is [MIT-licensed on GitHub](https://github.com/lobbystack/lobbystack), and you can [self-host it](https://docs.lobbystack.com/self-hosting/overview) with your own OpenAI and Twilio accounts.
 
 Know the limits before you sign up:
 
@@ -276,4 +276,4 @@ Yes. Virtual receptionists are an established service category, so judge the spe
 
 Choose a human receptionist when your calls depend on empathy, improvisation or a person on every line. A live virtual receptionist covers the phone alone, and an in-house hire also covers the front desk. Choose an AI receptionist when call volume is predictable, speed matters and the work follows clear rules.
 
-If you're unsure, test a hybrid first. Put AI on overflow or after-hours calls, read the transcripts for a few weeks, then widen what it handles. [Try LobbyStack free](https://app.lobbystack.com/en/signup) with 30 voice minutes and a US or Canadian number for 14 days, with no card.
+If you're unsure, test a hybrid first. Put AI on overflow or after-hours calls, read the transcripts for a few weeks, then widen what it handles. [Try LobbyStack free](https://app.lobbystack.com/en/signup) with 30 voice minutes a month and a US or Canadian number for 14 days, with no card.

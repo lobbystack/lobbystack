@@ -2,7 +2,7 @@ import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 import { businesses, onboardingNumberClaimEvents, phoneNumbers } from "@lobbystack/db";
-import { numberCountries, extraNumberAvailabilityInTransaction, extraNumberPricesInTransaction, partnerNumberAvailabilityInTransaction, schedulePhoneNumberRelease, verifiedPhone } from "@lobbystack/domain";
+import { dashboardNumberCountriesInTransaction, numberCountries, extraNumberAvailabilityInTransaction, extraNumberPricesInTransaction, numberRegistrationCountries, partnerNumberAvailabilityInTransaction, schedulePhoneNumberRelease, verifiedPhone } from "@lobbystack/domain";
 import { extraNumbersProductId } from "@lobbystack/shared";
 import { jsonError } from "@/lib/api-helpers";
 import { operatorRoute } from "@/lib/operator-request";
@@ -30,6 +30,10 @@ export const GET = operatorRoute(async ({ userId, businessId, transaction }) => 
     // bills yet, whether this deployment sells that add-on, and why not.
     extraNumbers: { ...await extraNumberAvailabilityInTransaction(tx, businessId), checkoutAvailable: Boolean(extraNumbersProductId(process.env) && process.env.POLAR_ACCESS_TOKEN) },
     extraClaim: activeClaims.find(claim => claim.purpose === "extra") ?? null,
+    // Where a business sends the carrier its documents instead of picking a number, so the page knows to ask which country it's in.
+    registrationCountries: numberRegistrationCountries(),
+    // The countries the number picker lists for this person: the workspace's own when their numbers are locked to it, else every one this deployment sells numbers in.
+    numberCountries: await dashboardNumberCountriesInTransaction(tx, { userId, businessId }),
   };
 })));
 

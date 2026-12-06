@@ -16,10 +16,22 @@ Connect Cal.com when your team already takes bookings there. Your AI agent books
 For each appointment, Cal.com receives:
 
 - **Attendee name and phone number**: the caller's, so you see who booked
-- **Attendee email**: a stand-in address unique to the appointment, so Cal.com doesn't email the caller
-- **Booking notes and metadata**: the caller's name, phone number and real email, so you can reach them
+- **Attendee email**: the caller's email when they gave one, so Cal.com emails them its confirmation, the invite and the meeting link. Your AI agent asks for it, has the caller spell it and reads it back. Without one, LobbyStack sends a stand-in address unique to the appointment, so Cal.com doesn't email the caller
+- **Booking notes and metadata**: the caller's name and phone number, so you can reach them
 
-The AI agent sends the caller's confirmation and reminders itself. Cal.com still sends your team its host notifications.
+Callers who agree to texts also get LobbyStack's confirmation and reminders. Cal.com still sends your team its host notifications.
+
+## Your event types become services
+
+Once you connect Cal.com, each of its event types becomes a service in **Business** > **Services**, marked **Cal.com**. A service you already have with the same name links to its event type instead of a copy.
+
+Cal.com decides everything about these services:
+
+- **Name, length and description**: they follow the event type, and LobbyStack updates them within 15 minutes of a change. You can still set the price and turn the service on or off.
+- **Times**: your AI agent offers only the slots the event type offers, so its schedule, buffers, minimum notice and booking limits apply. Your opening hours don't.
+- **Who takes the meeting**: the event type's hosts. Your AI agent doesn't ask callers which employee they want.
+
+When you delete an event type, LobbyStack turns its service off. When you disconnect Cal.com, its services stay on and go back to your opening hours and employees.
 
 ## Connect Cal.com
 

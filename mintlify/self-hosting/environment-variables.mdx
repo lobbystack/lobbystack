@@ -20,6 +20,7 @@ Use `.env.example` as the source of truth. Store production values in your deplo
 | `PASSKEY_RP_ID` | Optional. The domain passkeys are tied to. It defaults to the hostname of `APP_BASE_URL`. Set it to a parent domain such as `example.com` so every host under it shares passkeys, or to your tunnel host when you test. Changing it stops existing passkeys from working. |
 | `ENCRYPTION_KEY` | Encrypts stored application credentials. |
 | `OTP_HASH_SECRET` | Hashes one-time verification codes and callers' keypad PINs. Set the same value on the admin and the worker. Changing it makes every saved PIN stop working. |
+| `NUMBER_TRIAL_MARK_SECRET` | Optional. With `DEPLOYMENT_MODE` set to `cloud`, the admin uses it to key what it keeps of each free trial's email and mobile, so a copy of the database doesn't reveal them. Use at least 32 random characters and keep the same value once set. A self-hosted install offers no free trial and can leave it empty. |
 
 ## Branding
 
@@ -59,13 +60,13 @@ OpenAI's GPT-Live model answers browser calls and phone calls. Phone calls reach
 | `LIVE_PROTOTYPE_ENABLED` | Set to `true` on admin and worker. Compose sets it by default. Browser calls fail without it. |
 | `OPENAI_WEBHOOK_SECRET` | Verifies OpenAI's incoming-call webhook at `/api/webhooks/openai/live`. Phone calls only. |
 | `TWILIO_SIP_TRUNK_SID` | The Twilio Elastic SIP trunk that sends calls to your OpenAI project. New numbers join it, and the worker won't provision a number without it. |
-| `TELEPHONY_NUMBERS` | The carriers that sell numbers in each country, in the order to try them, such as `US:telnyx,*:twilio>telnyx`. Leave it empty to try Twilio, then Telnyx, then Zadarma, skipping any whose credentials you haven't set. A malformed value stops the worker at startup. |
+| `TELEPHONY_NUMBERS` | The carrier that sells numbers in each country, such as `US:telnyx,*:twilio`. Leave it empty to buy every number from Twilio. Serbian numbers come from Zadarma with `RS:zadarma`. A malformed value stops the worker at startup. |
 | `TELEPHONY_VERIFY`, `TELEPHONY_LOOKUP`, `TELEPHONY_ALERT_SMS` | The carrier for the onboarding phone code, the line type check, and the shared sender's texts. Each defaults to `twilio`. |
 | `TELEPHONY_ALERT_SMS_FROM` | The shared sender's number. Falls back to `TWILIO_ALERT_SMS_FROM`. |
 | `OPENAI_PROJECT_ID` | Your OpenAI project ID (`proj_…`). The worker gives each Telnyx number its own SIP connection to that project, and won't buy a Telnyx number without it. The admin app and the worker both need it for Staff answers first on Twilio numbers. Without it on the admin app, the setting can't be turned on. |
 | `TELNYX_OUTBOUND_VOICE_PROFILE_ID` | The outbound voice profile each number's connection gets, which call transfers dial through. |
 | `TELNYX_TEXML_APPLICATION_ID`, `TELNYX_TEXML_WEBHOOK_SECRET` | The TeXML application a Telnyx number moves to when the agent stops answering it, such as a trial out of minutes, and the secret its voice URL carries as `?key=`. |
-| `WEB_CALL_MAX_DURATION_MS` | Optional cap on browser call length. |
+| `WEB_CALL_MAX_DURATION_MS` | Optional browser call length, in milliseconds. Defaults to 10 minutes, up to 30. |
 | `WEB_CALL_PUBLIC_BUSINESS_SLUG` | Business that answers the public demo call on your marketing site. |
 | `WEB_CALL_ALLOWED_ORIGINS` | Comma-separated sites allowed to start that public demo call. Website widget calls use each widget key's allowed origins instead. |
 
@@ -145,7 +146,7 @@ An empty OTLP endpoint does not disable container stdout logs, application healt
 | `ZADARMA_*` | Landline numbers in countries Twilio and Telnyx don't cover: `ZADARMA_API_KEY`, `ZADARMA_API_SECRET`, `ZADARMA_DOCUMENTS_GROUP_ID`, and `ZADARMA_SIP_HOST` for the SIP server that passes the calls to OpenAI. |
 | `OPENAI_API_KEY` | GPT-Live calls and the fallback key for `AI_CHAT_*` and `AI_EMBEDDING_*`. |
 | `AI_CHAT_API_KEY`, `AI_CHAT_BASE_URL`, `AI_CHAT_MODEL`, `AI_CHAT_PROVIDER_NAME` | The agent for website chat and calls. Leave `AI_CHAT_MODEL` blank on OpenAI to use `gpt-6-luna`. Set it for any other OpenAI-compatible endpoint. |
-| `AI_CHAT_REASONING_EFFORT` | OpenAI only: `none`, `minimal`, `low`, `medium`, `high`, or `xhigh`. Defaults to `high`. |
+| `AI_CHAT_REASONING_EFFORT` | OpenAI only: `none`, `low`, `medium`, `high`, `xhigh`, or `max`. Defaults to `high`. |
 | `AI_SUMMARY_MODEL` | The model the worker uses on the `AI_CHAT_*` endpoint to write the one-line summary of each finished call and pick up the caller's name. Leave it blank to use `AI_CHAT_MODEL`. With a different model, the call summary's AI cost stays unknown, because the `AI_CHAT_*` prices describe the chat model. Without any text model, calls fall back to a summary taken from the transcript. |
 | `AI_SUMMARY_REASONING_EFFORT` | OpenAI only: reasoning effort for call summaries. Defaults to `low`. |
 | `AI_DELEGATION_MODEL` | The model the worker uses on the `AI_CHAT_*` endpoint to answer what GPT-Live hands off during a call, such as a booking or a message. The caller hears silence until it answers. Leave it blank to use `AI_CHAT_MODEL`. With a different model, the `AI_CHAT_*` prices don't apply. |
@@ -154,6 +155,7 @@ An empty OTLP endpoint does not disable container stdout logs, application healt
 | `AI_CHAT_INPUT_COST_PER_MILLION_TOKENS`, `AI_CHAT_CACHED_INPUT_COST_PER_MILLION_TOKENS`, `AI_CHAT_OUTPUT_COST_PER_MILLION_TOKENS` | The `AI_CHAT_*` model's prices in USD per million tokens, so chat, call summaries and answers during calls record what they cost. Cached input uses the input price when you leave it blank. |
 | `AI_CHAT_PRICING_VERSION`, `AI_CHAT_PRICING_SOURCE`, `AI_CHAT_PRICING_EFFECTIVE_DATE` | A label, a source URL and the date for those prices. LobbyStack records a cost only when all three are set. |
 | `AI_EMBEDDING_API_KEY`, `AI_EMBEDDING_BASE_URL`, `AI_EMBEDDING_MODEL`, `AI_EMBEDDING_PROVIDER_NAME`, `AI_EMBEDDING_REVISION` | OpenAI-compatible 1536-dimensional embeddings. |
+| `AI_RERANK_PROVIDER`, `AI_RERANK_MODEL`, `AI_RERANK_API_KEY`, `AI_RERANK_BASE_URL` | How website chat, texts and Instagram messages rerank knowledge search results. On OpenAI, the Responses API picks the best passages with `gpt-5.4-nano` unless `AI_RERANK_MODEL` names another model. Set `AI_RERANK_PROVIDER` to `decisions` for the Decisions API, which needs a key with the `api.decisions.write` permission, or to `off`. Another OpenAI-compatible endpoint reranks only when `AI_RERANK_MODEL` is set. The key and base URL fall back to `AI_CHAT_*`. Calls don't rerank. |
 | `WIDGET_SESSION_SECRET` | Signs cross-origin website-widget sessions. |
 | `FIRECRAWL_*` | Website knowledge ingestion. |
 | `GOOGLE_*` | Google Calendar OAuth and **Continue with Google** sign-in. |

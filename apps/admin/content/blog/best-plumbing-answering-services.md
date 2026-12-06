@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Comparisons"
 featured: false
 coverImage: "/illustrations/best-plumbing-answering-services-hero.webp"
-coverImageAlt: "Light beige card with a small dot pattern and the title Best answering services for plumbers in 2026 in black text"
+coverImageAlt: "Cream cover with a soft shadow and the title “Best answering services for plumbers in 2026”"
 locale: "en"
 canonicalSlug: "best-plumbing-answering-services"
 ---
@@ -135,11 +135,11 @@ Rosie's $49 plan books only by texted link and has no transfers. The $149 plan a
 
 ### LobbyStack (ours): best for shops on Google Calendar, Cal.com or Calendly with callers in many languages
 
-LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute. Pro costs $100 for 500 minutes, then $0.18. Billed annually, they cost $24 and $80 a month, and no plan has a setup fee. LobbyStack counts usage in seconds and doesn't bill spam or calls under 10 seconds. Plans don't limit how many calls it answers at once, and simultaneous calls share the same minutes.
+LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute. Pro costs $100 for 500 minutes, then $0.18. Billed annually, they cost $24 and $80 a month, and no plan has a setup fee. LobbyStack counts usage in seconds and doesn't bill spam or calls under 10 seconds. Starter answers up to 10 calls at once, Pro has no limit, and simultaneous calls share the same minutes.
 
-Each call opens in the business's default language: English, French, Spanish, Serbian, German, Brazilian Portuguese, Italian or Dutch. The receptionist then answers in the caller's language: 70+ languages on OpenAI GPT-Live, including Spanish and Serbian. You tell it which calls count as urgent, such as water that won't stop or sewage coming up a drain, and it transfers them to one number. If the transfer doesn't go through, it tells the caller, offers to take a message, and your team can get a "Live call transfer failed" alert. It books into Google Calendar, Cal.com or Calendly and, when the caller agrees, texts a confirmation and a 24-hour reminder to US and Canadian numbers. Every call leaves a summary, transcript and recording in the dashboard, and you get an email when it takes a message.
+The receptionist speaks 70+ languages on OpenAI GPT-Live, including Spanish and Serbian. You tell it which calls count as urgent, such as water that won't stop or sewage coming up a drain, and it transfers them to your transfer number. If the transfer doesn't go through, it tells the caller, offers to take a message, and your team can get a "Live call transfer failed" alert. It books into Google Calendar, Cal.com or Calendly and, when the caller agrees, texts a confirmation and a 24-hour reminder to US and Canadian numbers. Every call leaves a summary, transcript and recording in the dashboard, and you get an email when it takes a message.
 
-It doesn't sync with ServiceTitan, Housecall Pro or Jobber, and it books only into Google Calendar, Cal.com or Calendly. Transfers go to one number with no briefing, and you get no on-call rotation. No human agents back it up, and the AI doesn't reply to texts. Free gives you 30 voice minutes and a US or Canadian number free for 14 days, with no card. See how it handles urgent calls on the [AI receptionist for plumbers](/solutions/ai-receptionist-for-plumbers/) page.
+It doesn't sync with ServiceTitan, Housecall Pro or Jobber, and it books only into Google Calendar, Cal.com or Calendly. Urgent calls go to your transfer number with no briefing, and you get no on-call rotation. No human agents back it up, and the AI doesn't reply to texts. Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. See how it handles urgent calls on the [AI receptionist for plumbers](/solutions/ai-receptionist-for-plumbers/) page.
 
 ## How much does an answering service for plumbers cost?
 
@@ -173,7 +173,7 @@ LobbyStack has no setup fee on any plan. On Starter and Pro, owners can set a mo
 
 ## Who handles a burst pipe or sewer backup at 2 a.m.?
 
-A service that follows your on-call schedule can reach whoever is on duty that night. A Message Center, MAP and SAS describe doing that. Most AI services send urgent calls to one escalation number, try a short list of contacts in turn, or ring a team queue. LobbyStack uses one number.
+A service that follows your on-call schedule can reach whoever is on duty that night. A Message Center, MAP and SAS describe doing that. Most AI services send urgent calls to one escalation number, try a short list of contacts in turn, or ring a team queue. LobbyStack sends them to your transfer number.
 
 | Service | What its pages say about emergencies | On-call schedule | Languages |
 |---|---|---|---|
@@ -190,7 +190,7 @@ A service that follows your on-call schedule can reach whoever is on duty that n
 | Avoca | Sample log shows burst pipe and sewer backup calls "Routed to Tech" | Not described | Not stated |
 | Goodcall | Routes on "burst pipe, flooding, and sewer backup"; tries up to three contacts | Not described | Not published |
 | Rosie | Can't dispatch plumbers; gives after-hours instructions and notifies you | Waterfall transfers on $299 | English, Spanish |
-| LobbyStack (ours) | You set which calls are urgent; transfer to one number; message and alert if the transfer fails | One transfer number | Opens in your choice of 8 languages, answers in 70+ languages |
+| LobbyStack (ours) | You set which calls are urgent; transfer to your transfer number; message and alert if the transfer fails | No schedule; you change the transfer number in settings | Speaks 70+ languages |
 
 ### Services that follow an on-call schedule
 
@@ -230,7 +230,7 @@ Pull call counts and average call length for your busiest and quietest months fr
 
 ### 2. Place three test calls before you sign
 
-Call each finalist three times: a 2 a.m. burst pipe with water still running, a sewer backup in a basement, and a water heater quote. Make one of them in Spanish if your customers speak it. Check who answered, what the summary said, and whether the on-call plumber got the call. Trials: PATLive 14 days, SAS 14 days or 200 minutes, Rosie 7 days, free trials at MAP and Housecall Pro, Smith.ai's AI Free plan, and LobbyStack Free, with 30 minutes and a US or Canadian number free for 14 days.
+Call each finalist three times: a 2 a.m. burst pipe with water still running, a sewer backup in a basement, and a water heater quote. Make one of them in Spanish if your customers speak it. Check who answered, what the summary said, and whether the on-call plumber got the call. Trials: PATLive 14 days, SAS 14 days or 200 minutes, Rosie 7 days, free trials at MAP and Housecall Pro, Smith.ai's AI Free plan, and LobbyStack Free, with 30 minutes a month and a US or Canadian number free for 14 days.
 
 ### 3. Read the terms for billing and fees
 
@@ -244,7 +244,7 @@ Forward your existing number from your carrier for overflow, after-hours or ever
 
 ### Is there a free answering service for plumbers?
 
-No live service in this list is free; trials come closest. Smith.ai's AI Free plan covers 25 real calls a month, then $3.00 a call. LobbyStack Free gives you 30 voice minutes and a US or Canadian number free for 14 days, so it can answer your business line for two weeks if you forward it.
+No live service in this list is free; trials come closest. Smith.ai's AI Free plan covers 25 real calls a month, then $3.00 a call. LobbyStack Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, so it can answer your business line for two weeks if you forward it.
 
 ### Can I use an answering service only after hours?
 
@@ -260,7 +260,7 @@ Goodcall tries up to three contacts, Rosie's $299 plan tries several numbers, an
 
 ### Can a plumbing answering service answer in Spanish?
 
-Yes. AnswerForce, PATLive, MAP, SAS, Ruby, Rosie, A Message Center and Smith.ai's AI plans list English and Spanish, and Smith.ai's live plans charge $1.00 a call for a dedicated Spanish line. LobbyStack opens each call in your choice of eight languages, then answers in the caller's language across 70+ languages, Spanish included.
+Yes. AnswerForce, PATLive, MAP, SAS, Ruby, Rosie, A Message Center and Smith.ai's AI plans list English and Spanish, and Smith.ai's live plans charge $1.00 a call for a dedicated Spanish line. LobbyStack speaks 70+ languages, Spanish included.
 
 ## How we checked these services
 
@@ -289,4 +289,4 @@ Sources:
 - **Jobber or Housecall Pro:** try the built-in receptionist first.
 - **Booking into Google Calendar, Cal.com or Calendly, overflow and after-hours calls for $30 to $100 a month, and callers in other languages:** LobbyStack.
 
-Want to hear LobbyStack take a burst-pipe call before you pay? [Create a free account](https://app.lobbystack.com/en/signup) and test it with 30 voice minutes and a free number for 14 days, no card needed. Paid plans have no setup fee. Then see how urgent calls, bookings and transfers work on the [AI receptionist for plumbers](/solutions/ai-receptionist-for-plumbers/) page.
+Want to hear LobbyStack take a burst-pipe call before you pay? [Create a free account](https://app.lobbystack.com/en/signup) and test it with 30 voice minutes a month and a free number for 14 days, no card needed. Paid plans have no setup fee. Then see how urgent calls, bookings and transfers work on the [AI receptionist for plumbers](/solutions/ai-receptionist-for-plumbers/) page.

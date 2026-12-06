@@ -3,9 +3,9 @@ import { createHash } from "node:crypto";
 import { and, asc, desc, eq, ilike, inArray, isNull, lt, ne, notInArray, sql } from "drizzle-orm";
 
 import { agentRules, agents, businessContextSnapshots, businesses, businessHours, closures, defaultAgentOf, enqueueOutbox, inOrder, knowledgeChunks, knowledgeDocuments, knowledgeSnippets, phoneNumbers, services, staffServiceAssignments, storageObjects, websiteIngestionJobs, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
-import { defaultGreeting, FULL_CRAWL_PAGE_LIMIT, getKnowledgeStorageLimitBytes, normalizeAppointmentChangePolicy, normalizeBookingMode, normalizeAgentVoice, normalizeRuntimeLocale, normalizeStaffFirstMode, normalizeTransferMode, ONBOARDING_CRAWL_PAGE_LIMIT, runtimeLocales, servicePriceFromColumns, stageAfterWebsite, type AgentRuleSummary, type BusinessContextSnapshot, type KnowledgeSnippet, type SnapshotAgent } from "@lobbystack/shared";
+import { defaultGreeting, fullCrawlPageLimit, getKnowledgeStorageLimitBytes, normalizeAppointmentChangePolicy, normalizeBookingMode, normalizeAgentVoice, normalizeRuntimeLocale, normalizeStaffFirstMode, normalizeTransferMode, ONBOARDING_CRAWL_PAGE_LIMIT, runtimeLocales, servicePriceFromColumns, stageAfterWebsite, websitePricingSegments, type AgentRuleSummary, type BusinessContextSnapshot, type KnowledgeSnippet, type SnapshotAgent } from "@lobbystack/shared";
 import { agentInstructions, buildBusinessContextSnapshot, MAX_KNOWLEDGE_SNIPPETS_PER_SNAPSHOT, snapshotRules } from "../snapshot";
-import { countKnowledgeTokens, fuseKnowledgeRanks, KNOWLEDGE_SEARCH_TOKEN_BUDGET, knowledgeLexicalQueries, knowledgeQueryTerms, splitToTokenBudget, withinKnowledgeBudget, type KnowledgePassage } from "../knowledgeRanking";
+import { countKnowledgeTokens, fuseKnowledgeRanks, isPriceQuestion, isPricingPassage, KNOWLEDGE_PASSAGES_PER_SECTION, KNOWLEDGE_SEARCH_TOKEN_BUDGET, knowledgeLexicalQueries, knowledgeQueryTerms, splitToByteBudget, splitToTokenBudget, withinKnowledgeBudget, knowledgeLookupResult, rankKnowledgeEntries, rerankedLookupResult, type KnowledgeEntry, type KnowledgeLookupMatch, type KnowledgePassage } from "../knowledgeRanking";
 
 import { requireBusinessAdmin, requireBusinessMembership } from "../authz";
 import { postBusinessNotificationInTransaction, resolveBusinessNotificationsInTransaction } from "./businessNotifications";
@@ -58,7 +58,7 @@ export function chunkText(text: string, options: { maxCharacters?: number; overl
         // A section can still carry more tokens than the embedding provider
         // accepts when a caller raises maxCharacters; split it instead of
         // sending one oversized input.
-        chunks.push(...splitToTokenBudget(chunk));
+        chunks.push(...embeddingInputsForChunk(chunk));
       }
       if (end >= sectionText.length) {
         break;
@@ -79,11 +79,21 @@ export function hashContent(value: string): string {
  * truncated or sent as one rejected input.
  */
 export function embeddingInputsForChunk(content: string): string[] {
-  return splitToTokenBudget(content);
+  return splitToTokenBudget(content).flatMap((piece) => splitToByteBudget(piece));
 }
 
 // The API reports a website's page limit, so its clients tell a sample from a full read by these.
-export { FULL_CRAWL_PAGE_LIMIT, ONBOARDING_CRAWL_PAGE_LIMIT };
+export { ONBOARDING_CRAWL_PAGE_LIMIT };
+
+/** The pages a full read of the business's website takes: what its plan's knowledge storage holds, up to the cap. */
+export async function fullCrawlPageLimitFor(tx: DatabaseTransaction, businessId: string): Promise<number> {
+  return fullCrawlPageLimit(getKnowledgeStorageLimitBytes(await resolveBusinessBillingPlan(tx, businessId)));
+}
+
+/** The limit a website's next read takes: a sample stays a sample, and any other read takes the plan's full limit. */
+async function nextCrawlLimit(tx: DatabaseTransaction, businessId: string, sample: boolean): Promise<number> {
+  return sample ? ONBOARDING_CRAWL_PAGE_LIMIT : await fullCrawlPageLimitFor(tx, businessId);
+}
 
 export async function createKnowledgeDocument(
   context: DomainContext,
@@ -100,9 +110,11 @@ export async function createKnowledgeDocument(
 
 /**
  * Adds a website as a knowledge source and queues its crawl. The caller checks
- * who may do that. onboarding (or a business still on its website step) also
- * saves the URL as the business's website; onboarding or sample limit the
- * crawl to a sample of the site. Submitting a website that is already a
+ * who may do that. On the business's website step, onboarding's website page
+ * (onboarding) saves the URL as the business's website, and an API sample
+ * read (sample) does when the business has none yet; any other source leaves
+ * the business's website alone. onboarding or sample limit the crawl to a
+ * sample of the site. Submitting a website that is already a
  * source returns that source. agentId makes the website that agent's alone;
  * a host that's already a source for another scope is refused with 409.
  */
@@ -112,12 +124,16 @@ export async function createKnowledgeDocumentInTransaction(
 ): Promise<string> {
   if (!input.sourceUrl) throw Object.assign(new Error("A website source URL is required."), { status: 400 });
   const sourceUrl = normalizeWebsiteSourceUrl(input.sourceUrl);
-  const crawlLimit = input.onboarding || input.sample ? ONBOARDING_CRAWL_PAGE_LIMIT : FULL_CRAWL_PAGE_LIMIT;
+  const crawlLimit = await nextCrawlLimit(tx, input.businessId, Boolean(input.onboarding || input.sample));
   // Serialize website submissions so retries/revisited forms reuse the same import.
-  const business = (await tx.select({ onboardingStage: businesses.onboardingStage, partnerId: businesses.partnerId, accessLevel: businesses.partnerAccessLevel }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1).for("update"))[0];
+  const business = (await tx.select({ onboardingStage: businesses.onboardingStage, partnerId: businesses.partnerId, accessLevel: businesses.partnerAccessLevel, websiteUrl: businesses.websiteUrl }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1).for("update"))[0];
   const agentId = input.agentId ?? null;
-  // An agent's own website isn't the business's website.
-  if (!agentId && (input.onboarding || business?.onboardingStage === "website")) {
+  // Only onboarding sets the business's website, and only on its website
+  // step: a request that says it's onboarding for a business past it, or a
+  // second site added later, such as the business's docs, must not replace
+  // it. An agent's own website isn't the business's website either.
+  const onWebsiteStep = business?.onboardingStage === "website" || (Boolean(input.onboarding) && business?.onboardingStage === "language");
+  if (!agentId && onWebsiteStep && (input.onboarding || (input.sample && !business?.websiteUrl))) {
     await tx.update(businesses).set({ websiteUrl: sourceUrl, updatedAt: new Date() }).where(eq(businesses.id, input.businessId));
     // Submitting a website answers the language question too: the import reads
     // it. The wait then opens on the step after the website.
@@ -186,11 +202,15 @@ export async function listKnowledgeSnippets(context: DomainContext, input: { use
   });
 }
 
-async function queueKnowledgeDocumentRetry(tx: DatabaseTransaction, input: { businessId: string; documentId: string; crawlLimit?: number | undefined }, document: Pick<typeof knowledgeDocuments.$inferSelect, "id" | "sourceType" | "sourceUrl" | "revision">): Promise<void> {
+async function queueKnowledgeDocumentRetry(tx: DatabaseTransaction, input: { businessId: string; documentId: string; crawlLimit?: number | undefined; refresh?: boolean | undefined }, document: Pick<typeof knowledgeDocuments.$inferSelect, "id" | "sourceType" | "sourceUrl" | "revision">): Promise<void> {
     await tx.update(knowledgeDocuments).set({ status: document.sourceType === "website" ? "processing" : "pending", processingProgress: 0, error: null, revision: sql`${knowledgeDocuments.revision} + 1`, updatedAt: new Date() }).where(and(eq(knowledgeDocuments.id, input.documentId), eq(knowledgeDocuments.businessId, input.businessId)));
-    const retryLimit = input.crawlLimit ?? FULL_CRAWL_PAGE_LIMIT;
-    const ingestion = document.sourceType === "website" && document.sourceUrl ? (await tx.insert(websiteIngestionJobs).values({ businessId: input.businessId, rootDocumentId: input.documentId, websiteUrl: document.sourceUrl, provider: "firecrawl", status: "queued", pageLimit: retryLimit }).onConflictDoUpdate({ target: websiteIngestionJobs.rootDocumentId, set: { status: "queued", importedCount: 0, indexedCount: 0, errorCount: 0, lastError: null, pageLimit: retryLimit, updatedAt: new Date() } }).returning({ id: websiteIngestionJobs.id }))[0] : undefined;
-    await enqueueOutbox(tx, { topic: document.sourceType === "website" ? "knowledge.crawlWebsite" : "knowledge.extractDocument", businessId: input.businessId, aggregateType: "knowledge_document", aggregateId: input.documentId, dedupeKey: `knowledge:${input.documentId}:retry:${document.revision + 1}`, payload: document.sourceType === "website" && document.sourceUrl ? { documentId: input.documentId, url: document.sourceUrl, revision: document.revision + 1, websiteIngestionJobId: ingestion!.id, limit: retryLimit } : { documentId: input.documentId, revision: document.revision + 1 } });
+    // A sample stays a sample. Any other limit, such as one an older plan or release set, becomes the plan's full read.
+    // A weekly refresh reads at the source's own limit, cut to the plan's when the plan shrank: only an expand raises it.
+    const retryLimit = document.sourceType !== "website" ? 0
+      : input.refresh && input.crawlLimit !== undefined ? Math.min(input.crawlLimit, await fullCrawlPageLimitFor(tx, input.businessId))
+        : await nextCrawlLimit(tx, input.businessId, input.crawlLimit !== undefined && input.crawlLimit <= ONBOARDING_CRAWL_PAGE_LIMIT);
+    const ingestion = document.sourceType === "website" && document.sourceUrl ? (await tx.insert(websiteIngestionJobs).values({ businessId: input.businessId, rootDocumentId: input.documentId, websiteUrl: document.sourceUrl, provider: "firecrawl", status: "queued", pageLimit: retryLimit }).onConflictDoUpdate({ target: websiteIngestionJobs.rootDocumentId, set: { status: "queued", importedCount: 0, indexedCount: 0, expectedCount: null, errorCount: 0, lastError: null, pageLimit: retryLimit, updatedAt: new Date() } }).returning({ id: websiteIngestionJobs.id }))[0] : undefined;
+    await enqueueOutbox(tx, { topic: document.sourceType === "website" ? "knowledge.crawlWebsite" : "knowledge.extractDocument", businessId: input.businessId, aggregateType: "knowledge_document", aggregateId: input.documentId, dedupeKey: `knowledge:${input.documentId}:retry:${document.revision + 1}`, payload: document.sourceType === "website" && document.sourceUrl ? { documentId: input.documentId, url: document.sourceUrl, revision: document.revision + 1, websiteIngestionJobId: ingestion!.id, limit: retryLimit, ...(input.refresh ? { refresh: true } : {}) } : { documentId: input.documentId, revision: document.revision + 1 } });
 }
 
 /** Reads a source again. A website keeps the page limit its last crawl ran with, so retrying onboarding's sample reads a sample again. */
@@ -198,7 +218,7 @@ export async function retryKnowledgeDocument(context: DomainContext, input: { us
   await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
     const [crawl] = await tx.select({ pageLimit: websiteIngestionJobs.pageLimit }).from(websiteIngestionJobs).where(and(eq(websiteIngestionJobs.businessId, input.businessId), eq(websiteIngestionJobs.rootDocumentId, input.documentId))).limit(1);
-    if (!(await retryKnowledgeDocumentInTransaction(tx, { ...input, crawlLimit: crawl?.pageLimit ?? undefined }))) throw new Error("Knowledge document not found.");
+    if (!(await retryKnowledgeDocumentInTransaction(tx, { ...input, crawlLimit: crawl?.pageLimit ?? undefined }))) throw Object.assign(new Error("Knowledge document not found."), { status: 404 });
   });
 }
 
@@ -209,10 +229,11 @@ async function websiteCrawlStalled(tx: DatabaseTransaction, businessId: string, 
 }
 
 /**
- * Queues a source's crawl or extraction again, crawling up to crawlLimit pages
- * (the full limit by default). False when the business has no such document.
+ * Queues a source's crawl or extraction again: a sample when crawlLimit is a
+ * sample's, the plan's full read otherwise. refresh marks the weekly read,
+ * which leaves the bell alone. False when the business has no such document.
  */
-export async function retryKnowledgeDocumentInTransaction(tx: DatabaseTransaction, input: { businessId: string; documentId: string; crawlLimit?: number | undefined }): Promise<boolean> {
+export async function retryKnowledgeDocumentInTransaction(tx: DatabaseTransaction, input: { businessId: string; documentId: string; crawlLimit?: number | undefined; refresh?: boolean | undefined }): Promise<boolean> {
   const document = (await tx.select({ id: knowledgeDocuments.id, sourceType: knowledgeDocuments.sourceType, sourceUrl: knowledgeDocuments.sourceUrl, revision: knowledgeDocuments.revision }).from(knowledgeDocuments).where(and(eq(knowledgeDocuments.id, input.documentId), eq(knowledgeDocuments.businessId, input.businessId))).limit(1).for("update"))[0];
   if (!document) return false;
   await queueKnowledgeDocumentRetry(tx, input, document);
@@ -234,7 +255,7 @@ export async function expandWebsiteCrawlInTransaction(tx: DatabaseTransaction, i
   const document = (await tx.select({ id: knowledgeDocuments.id, sourceType: knowledgeDocuments.sourceType, sourceUrl: knowledgeDocuments.sourceUrl, revision: knowledgeDocuments.revision }).from(knowledgeDocuments).where(and(eq(knowledgeDocuments.id, input.documentId), eq(knowledgeDocuments.businessId, input.businessId))).limit(1).for("update"))[0];
   if (!document) throw Object.assign(new Error("Knowledge document not found."), { status: 404 });
   if (document.sourceType !== "website" || !document.sourceUrl) throw Object.assign(new Error("Only a website import can be read further."), { status: 400 });
-  await queueKnowledgeDocumentRetry(tx, { ...input, crawlLimit: FULL_CRAWL_PAGE_LIMIT }, document);
+  await queueKnowledgeDocumentRetry(tx, input, document);
 }
 
 export async function setKnowledgeDocumentActive(context: DomainContext, input: { userId: string; businessId: string; documentId: string; active: boolean }): Promise<void> {
@@ -279,21 +300,57 @@ export async function getKnowledgeDocumentContent(context: DomainContext, input:
 export async function deleteKnowledgeDocument(context: DomainContext, input: { userId: string; businessId: string; documentId: string }): Promise<void> {
   await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
-    if (!await deleteKnowledgeDocumentInTransaction(tx, input)) throw new Error("Knowledge document not found.");
+    if (!await deleteKnowledgeDocumentInTransaction(tx, input)) throw Object.assign(new Error("Knowledge document not found."), { status: 404 });
   });
 }
 
 /** Deletes a document and its indexed text. False when the business has no such document. Callers authorize first. */
 export async function deleteKnowledgeDocumentInTransaction(tx: DatabaseTransaction, input: { businessId: string; documentId: string }): Promise<boolean> {
   await tx.delete(knowledgeChunks).where(and(eq(knowledgeChunks.documentId, input.documentId), eq(knowledgeChunks.businessId, input.businessId)));
-  const [document] = await tx.delete(knowledgeDocuments).where(and(eq(knowledgeDocuments.id, input.documentId), eq(knowledgeDocuments.businessId, input.businessId))).returning({ id: knowledgeDocuments.id, storageObjectId: knowledgeDocuments.storageObjectId });
+  const [document] = await tx.delete(knowledgeDocuments).where(and(eq(knowledgeDocuments.id, input.documentId), eq(knowledgeDocuments.businessId, input.businessId))).returning({ id: knowledgeDocuments.id, storageObjectId: knowledgeDocuments.storageObjectId, sourceType: knowledgeDocuments.sourceType, sourceUrl: knowledgeDocuments.sourceUrl, websiteDocumentId: knowledgeDocuments.websiteDocumentId, agentId: knowledgeDocuments.agentId });
   if (document) await resolveBusinessNotificationsInTransaction(tx, { businessId: input.businessId, keys: [websiteImportFailedKey(document.id)] });
   if (!document) return false;
+  if (document.sourceType === "website") await excludeDeletedWebsitePageInTransaction(tx, { businessId: input.businessId, page: document });
   // Downloads stop now; the retained-object sweep deletes the file within 15 minutes.
   if (document.storageObjectId) await tx.update(storageObjects).set({ retentionUntil: new Date(), updatedAt: new Date() }).where(and(eq(storageObjects.id, document.storageObjectId), eq(storageObjects.businessId, input.businessId)));
   await enqueueOutbox(tx, { topic: "snapshot.refresh", businessId: input.businessId, aggregateType: "knowledge_document", aggregateId: document.id, dedupeKey: `knowledge:${document.id}:deleted:${Date.now()}`, payload: { businessId: input.businessId, reason: "document_deleted" } });
   await enqueueKnowledgeDerivedRefresh(tx, { businessId: input.businessId, reason: "document_deleted" });
   return true;
+}
+
+/**
+ * Keeps a page someone deleted out of its website's later reads, so a re-read
+ * or the weekly refresh doesn't bring it back. Its website is the import it
+ * came from, or for an older page saved before pages were linked, the
+ * imports of its host in its scope. Deleting a website's own address deletes
+ * the website, which takes its list with it.
+ */
+async function excludeDeletedWebsitePageInTransaction(tx: DatabaseTransaction, input: { businessId: string; page: { id: string; sourceUrl: string | null; websiteDocumentId: string | null; agentId: string | null } }): Promise<void> {
+  const { page } = input;
+  if (!page.sourceUrl) return;
+  let url: string;
+  try {
+    url = normalizeWebsiteSourceUrl(page.sourceUrl, { keepQuery: true });
+  } catch {
+    return;
+  }
+  const host = websiteHost(url);
+  const roots = page.websiteDocumentId && page.websiteDocumentId !== page.id
+    ? [page.websiteDocumentId]
+    : (await tx.select({ id: knowledgeDocuments.id, sourceUrl: knowledgeDocuments.sourceUrl }).from(websiteIngestionJobs).innerJoin(knowledgeDocuments, eq(knowledgeDocuments.id, websiteIngestionJobs.rootDocumentId))
+      .where(and(eq(websiteIngestionJobs.businessId, input.businessId), page.agentId ? eq(knowledgeDocuments.agentId, page.agentId) : isNull(knowledgeDocuments.agentId))))
+      .filter((root) => root.id !== page.id && host !== null && websiteHost(root.sourceUrl) === host).map((root) => root.id);
+  if (!roots.length) return;
+  await tx.update(websiteIngestionJobs).set({ excludedPageUrls: sql`array_append(${websiteIngestionJobs.excludedPageUrls}, ${url}::text)`, updatedAt: new Date() })
+    .where(and(eq(websiteIngestionJobs.businessId, input.businessId), inArray(websiteIngestionJobs.rootDocumentId, roots), sql`not (${url}::text = any(${websiteIngestionJobs.excludedPageUrls}))`));
+}
+
+/** The pages someone deleted from a website, which its reads skip. */
+export async function websiteExcludedPageUrls(context: DomainContext, input: { businessId: string; documentId: string }): Promise<string[]> {
+  return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
+    const [job] = await tx.select({ excluded: websiteIngestionJobs.excludedPageUrls }).from(websiteIngestionJobs).where(and(eq(websiteIngestionJobs.businessId, input.businessId), eq(websiteIngestionJobs.rootDocumentId, input.documentId))).limit(1);
+    return job?.excluded ?? [];
+  });
 }
 
 /** A website URL's host, lowercased and without www, which groups its pages. */
@@ -360,9 +417,19 @@ export async function createKnowledgeSnippetInTransaction(
 ): Promise<typeof knowledgeSnippets.$inferSelect> {
   const [snippet] = await tx.insert(knowledgeSnippets).values({ businessId: input.businessId, title: input.title.trim(), content: input.content.trim(), tags: input.tags ?? [], priority: input.priority ?? 0, active: input.active ?? true, agentId: input.agentId ?? null }).returning();
   if (!snippet) throw new Error("Knowledge snippet could not be created.");
+  await enqueueKnowledgeEntryEmbedding(tx, input.businessId, snippet.id);
   await enqueueOutbox(tx, { topic: "snapshot.refresh", businessId: input.businessId, aggregateType: "knowledge_snippet", aggregateId: snippet.id, dedupeKey: `knowledge-snippet:${snippet.id}:snapshot:${Date.now()}`, payload: { businessId: input.businessId, reason: "snippet_created" } });
   await enqueueKnowledgeDerivedRefresh(tx, { businessId: input.businessId, reason: "snippet_created" });
   return snippet;
+}
+
+/**
+ * Asks the worker to embed the business's entries that need it, so search
+ * finds a new or edited entry by its meaning within a minute. The worker's
+ * periodic check catches any it misses.
+ */
+async function enqueueKnowledgeEntryEmbedding(tx: DatabaseTransaction, businessId: string, snippetId: string): Promise<void> {
+  await enqueueOutbox(tx, { topic: "knowledge.reembedBusiness", businessId, aggregateType: "knowledge_snippet", aggregateId: snippetId, dedupeKey: `knowledge-snippet:${snippetId}:embed:${Date.now()}`, payload: {} });
 }
 
 export async function updateKnowledgeSnippet(
@@ -371,7 +438,7 @@ export async function updateKnowledgeSnippet(
 ): Promise<void> {
   await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
-    if (!await updateKnowledgeSnippetInTransaction(tx, input)) throw new Error("Knowledge snippet not found.");
+    if (!await updateKnowledgeSnippetInTransaction(tx, input)) throw Object.assign(new Error("Knowledge snippet not found."), { status: 404 });
   });
 }
 
@@ -382,6 +449,7 @@ export async function updateKnowledgeSnippetInTransaction(
 ): Promise<typeof knowledgeSnippets.$inferSelect | null> {
   const [snippet] = await tx.update(knowledgeSnippets).set({ ...(input.title !== undefined ? { title: input.title.trim() } : {}), ...(input.content !== undefined ? { content: input.content.trim() } : {}), tags: input.tags, priority: input.priority, active: input.active, updatedAt: new Date() }).where(and(eq(knowledgeSnippets.id, input.snippetId), eq(knowledgeSnippets.businessId, input.businessId))).returning();
   if (!snippet) return null;
+  if (input.title !== undefined || input.content !== undefined) await enqueueKnowledgeEntryEmbedding(tx, input.businessId, snippet.id);
   await enqueueOutbox(tx, { topic: "snapshot.refresh", businessId: input.businessId, aggregateType: "knowledge_snippet", aggregateId: snippet.id, dedupeKey: `knowledge-snippet:${snippet.id}:snapshot:${Date.now()}`, payload: { businessId: input.businessId, reason: "snippet_updated" } });
   await enqueueKnowledgeDerivedRefresh(tx, { businessId: input.businessId, reason: "snippet_updated" });
   return snippet;
@@ -390,7 +458,7 @@ export async function updateKnowledgeSnippetInTransaction(
 export async function deleteKnowledgeSnippet(context: DomainContext, input: { userId: string; businessId: string; snippetId: string }): Promise<void> {
   await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
-    if (!await deleteKnowledgeSnippetInTransaction(tx, input)) throw new Error("Knowledge snippet not found.");
+    if (!await deleteKnowledgeSnippetInTransaction(tx, input)) throw Object.assign(new Error("Knowledge snippet not found."), { status: 404 });
   });
 }
 
@@ -586,54 +654,277 @@ export async function searchKnowledge(
   return (await searchKnowledgeEvidence(context, input)).matches;
 }
 
+// Each retrieval list's length. Weighing page kinds and dropping language copies needs more candidates than the 6 kept.
+const SEARCH_CANDIDATES = 24;
+
+// A chunk's first line: the heading of the section it opens, since chunkText
+// starts a chunk at each Markdown heading. Each retrieval list ranks
+// KNOWLEDGE_PASSAGES_PER_SECTION chunks that open with the same line in their
+// place and moves the rest after every other chunk, so a section that many
+// pages repeat, such as a price FAQ on every industry page, can't fill the
+// list and keep other pages out of the candidates. The moved chunks stay in
+// the list, so they still fill the results when little else matched, as when
+// several uploaded files open with the same heading. The first 200
+// characters, compared bytewise, keep the key cheap for a chunk without a line
+// break, and only each side's best SECTION_SCAN chunks are grouped.
+const sectionKey = sql`lower(left(split_part(content, chr(10), 1), 200)) COLLATE "C"`;
+const sectionRepeatLast = sql`repeat > ${sql.raw(String(KNOWLEDGE_PASSAGES_PER_SECTION))}`;
+const SECTION_SCAN = sql.raw("400");
+const candidateColumns = sql`"chunkId", "documentId", title, content, "sourceUrl", "sourceRevision", sequence`;
+
+type SearchScope = { businessId: string; agentId?: string | null };
+
+const passageFields = sql`c.id AS "chunkId", c.document_id AS "documentId", d.title, c.content,
+    d.source_url AS "sourceUrl", d.revision AS "sourceRevision", c.sequence`;
+const passageFrom = sql`FROM knowledge_chunks c JOIN knowledge_documents d ON d.id = c.document_id`;
+
+/** The indexed chunks a search reads: the agent's own sources and the shared ones still on for it. Without an agent, the default agent's. */
+function passageFilters(scope: SearchScope) {
+  return sql`c.business_id = ${scope.businessId} AND d.business_id = ${scope.businessId}
+    AND d.status = 'indexed' AND ${documentInScope("d", scope.businessId, knowledgeScopeFor(scope.agentId))}`;
+}
+
+/**
+ * The keyword side of a search, or null for a query without terms. A chunk
+ * scores the weight of each query term it holds, its words and its page's
+ * title together, and ts_rank_cd breaks ties. A term weighs by how few of the
+ * scope's chunks hold it (BM25's inverse document frequency), counted in the
+ * same pass: the business's own name, or "receptionist" on a receptionist
+ * company's site, sits in nearly every chunk and weighs almost nothing, while
+ * "SIP" or a product code decides. A chunk's words come from search_vector
+ * (migration 0227), parsed once when the chunk was written; parsing every
+ * chunk's text on each query ran past the statement timeout at a few thousand
+ * chunks. A chunk written before 0227 and not yet filled parses its text here.
+ * A section many pages repeat ranks its further chunks last.
+ */
+export function keywordSearchStatement(scope: SearchScope, terms: string[]) {
+  if (!terms.length) return null;
+  const { any, each } = knowledgeLexicalQueries(terms);
+  const chunkWords = sql`coalesce(c.search_vector, to_tsvector('simple', c.content))`;
+  const columns = each.map((query, index) => ({ query, column: sql.raw(`t${index}`) }));
+  // Each page's title is parsed once, and only ids and numbers stay in the scan's rows; the best SECTION_SCAN read their text after.
+  const matches = (query: string) => sql`(c.words @@ to_tsquery('simple', ${query}) OR t.words @@ to_tsquery('simple', ${query}))`;
+  return sql`WITH titles AS MATERIALIZED (
+      SELECT d.id, to_tsvector('simple', d.title) AS words FROM knowledge_documents d WHERE d.business_id = ${scope.businessId}
+    ),
+    hits AS MATERIALIZED (
+      SELECT c.id, ts_rank_cd(c.words, to_tsquery('simple', ${any}), 32) AS rank_any,
+        ${sql.join(columns.map(({ query, column }) => sql`${matches(query)}::int AS ${column}`), sql`, `)}
+      FROM (SELECT c.id, c.document_id, ${chunkWords} AS words ${passageFrom} WHERE ${passageFilters(scope)}) c JOIN titles t ON t.id = c.document_id
+      WHERE ${matches(any)}
+    ),
+    total AS MATERIALIZED (SELECT count(*)::float8 AS chunks ${passageFrom} WHERE ${passageFilters(scope)}),
+    weights AS MATERIALIZED (
+      SELECT ${sql.join(columns.map(({ column }) => sql`ln(1 + (total.chunks - frequency.${column} + 0.5) / (frequency.${column} + 0.5)) AS ${column}`), sql`, `)}
+      FROM total, (SELECT ${sql.join(columns.map(({ column }) => sql`sum(${column})::float8 AS ${column}`), sql`, `)} FROM hits) frequency
+    ),
+    best AS MATERIALIZED (
+      SELECT hits.id, hits.rank_any, ${sql.join(columns.map(({ column }) => sql`hits.${column} * weights.${column}`), sql` + `)} AS score
+      FROM hits, weights ORDER BY score DESC, rank_any DESC, hits.id LIMIT ${SECTION_SCAN}
+    )
+    SELECT ${candidateColumns} FROM (
+      SELECT *, row_number() OVER (PARTITION BY ${sectionKey} ORDER BY score DESC, rank_any DESC, "chunkId") AS repeat FROM (
+        SELECT ${passageFields}, best.score, best.rank_any FROM best JOIN knowledge_chunks c ON c.id = best.id JOIN knowledge_documents d ON d.id = c.document_id
+        WHERE c.business_id = ${scope.businessId} AND d.business_id = ${scope.businessId}
+      ) scored
+    ) ranked
+    ORDER BY ${sectionRepeatLast}, score DESC, rank_any DESC, "chunkId"
+    LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`;
+}
+
+/**
+ * The embedding side of a search: the chunks nearest the query's embedding,
+ * among those embedded in the same space. It compares every such chunk of the
+ * scope exactly. An approximate index across all businesses can drop a small
+ * business's chunks once filters apply, and a business's chunks are few enough
+ * to compare in tens of milliseconds. The distance is taken inside the CTE so
+ * it holds a number per chunk rather than the vector. A section many pages
+ * repeat ranks its further chunks last.
+ */
+export function semanticSearchStatement(scope: SearchScope, embedding: number[], fingerprint?: string) {
+  return sql`WITH eligible AS MATERIALIZED (SELECT ${passageFields}, c.embedding <=> ${JSON.stringify(embedding)}::vector AS distance ${passageFrom}
+    WHERE ${passageFilters(scope)} AND c.embedding IS NOT NULL AND c.embedding_status = 'completed'
+    ${fingerprint ? sql`AND c.embedding_fingerprint = ${fingerprint}` : sql``})
+    SELECT ${candidateColumns} FROM (
+      SELECT *, row_number() OVER (PARTITION BY ${sectionKey} ORDER BY distance, "chunkId") AS repeat FROM (
+        SELECT * FROM eligible ORDER BY distance, "chunkId" LIMIT ${SECTION_SCAN}
+      ) nearest
+    ) ranked
+    ORDER BY ${sectionRepeatLast}, distance, "chunkId" LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`;
+}
+
+// A page whose path has a segment that can name a pricing page. It reads
+// more pages than websitePageKind classes as pricing, such as /blog/pricing,
+// so search rechecks each passage it returns.
+const pricingPathPattern = `/(${websitePricingSegments.join("|")})(\\.(html?|php|aspx?))?([/?#]|$)`;
+const PRICING_PASSAGES_PER_PAGE = 2;
+
+/**
+ * The pricing pages' side of a price question's search: each pricing page's
+ * passages nearest the query's embedding, or its first passages without one,
+ * at most PRICING_PASSAGES_PER_PAGE a page. Between passages as near, the
+ * shortest address comes first, usually the site's default language. A
+ * question in another language than the site, such as "combien coûte un
+ * appel" on an English site, can leave the pricing page out of both other
+ * sides.
+ */
+export function pricingPageSearchStatement(scope: SearchScope, embedding: number[] | null, fingerprint?: string) {
+  const position = embedding ? sql`c.embedding <=> ${JSON.stringify(embedding)}::vector` : sql`c.sequence`;
+  const embedded = embedding ? sql`AND c.embedding IS NOT NULL AND c.embedding_status = 'completed' ${fingerprint ? sql`AND c.embedding_fingerprint = ${fingerprint}` : sql``}` : sql``;
+  return sql`WITH eligible AS MATERIALIZED (SELECT ${passageFields}, ${position} AS position ${passageFrom}
+    WHERE ${passageFilters(scope)} AND d.source_url ~* ${pricingPathPattern} ${embedded})
+    SELECT ${candidateColumns} FROM (
+      SELECT *, row_number() OVER (PARTITION BY "documentId" ORDER BY position, "chunkId") AS place FROM eligible
+    ) ranked WHERE place <= ${sql.raw(String(PRICING_PASSAGES_PER_PAGE))}
+    ORDER BY place, position, length("sourceUrl"), "chunkId" LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`;
+}
+
+// Entries a search compares by meaning, and the most it returns.
+const ENTRY_CANDIDATES = 6;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * The entries nearest the query's embedding, among the ones given: those the
+ * answering agent's snapshot holds, so search reads no entry the agent
+ * doesn't know. Null without an id to compare.
+ */
+export function entrySemanticSearchStatement(businessId: string, entryIds: readonly string[], embedding: number[], fingerprint?: string) {
+  const ids = entryIds.filter((id) => UUID.test(id));
+  if (!ids.length) return null;
+  return sql`SELECT s.id, s.embedding <=> ${JSON.stringify(embedding)}::vector AS distance FROM knowledge_snippets s
+    WHERE s.business_id = ${businessId} AND s.id = ANY(${sql.param(ids)}::uuid[]) AND s.embedding IS NOT NULL
+    ${fingerprint ? sql`AND s.embedding_fingerprint = ${fingerprint}` : sql``}
+    ORDER BY distance, s.id LIMIT ${sql.raw(String(ENTRY_CANDIDATES))}`;
+}
+
+const SEARCH_FAILURE_REASONS = ["embedding_unavailable", "embedding_timeout", "invalid_embedding"] as const;
+type SearchFailureReason = typeof SEARCH_FAILURE_REASONS[number] | "statement_timeout" | "query_failed";
+
+/**
+ * Why one side of a search failed, for telemetry and logs. It never returns
+ * the error's text: a failed query's message lists its parameters, the
+ * caller's words among them.
+ */
+function searchFailureReason(error: unknown): SearchFailureReason {
+  const known = SEARCH_FAILURE_REASONS.find(reason => error instanceof Error && error.message === reason);
+  if (known) return known;
+  // PostgreSQL's query_canceled, which a statement timeout raises. The driver's error can sit under the ORM's.
+  for (let cause = error, depth = 0; cause instanceof Object && depth < 4; cause = (cause as { cause?: unknown }).cause, depth += 1) {
+    if ((cause as { code?: unknown }).code === "57014") return "statement_timeout";
+  }
+  return "query_failed";
+}
+
+/** How many fused candidates a reranked search reads. */
+const RERANK_CANDIDATES = 18;
+/** How long a search waits for the reranker before it keeps its own order. */
+const RERANK_TIMEOUT_MS = 2500;
+const rerankDuration = ragMeter.createHistogram("rag.rerank.duration_ms", { unit: "ms" });
+
+/** How a search's rerank went: what it picked, or why it kept the search's own order. */
+type RerankReport = { reranker: string; outcome: "picked" | "none" | "failed"; durationMs: number };
+
+/** Picks a search's passages from its fused candidates, given the entries' distances to the question. */
+type KnowledgePick = (candidates: KnowledgePassage[], nearestEntries: Array<{ id: string; distance: number }>) => Promise<{ passages: KnowledgePassage[]; rerank?: RerankReport }>;
+
+/** The most statements one search runs at once, each on its own pooled connection. */
+const SEARCH_CONNECTIONS = 3;
+
+/** Runs at most `limit` of the tasks it's given at once, the rest in the order they came. */
+export function connectionLimiter(limit: number): <T>(task: () => Promise<T>) => Promise<T> {
+  let running = 0;
+  const waiting: Array<() => void> = [];
+  return async (task) => {
+    if (running >= limit) await new Promise<void>(resolve => waiting.push(resolve));
+    running += 1;
+    try {
+      return await task();
+    } finally {
+      running -= 1;
+      waiting.shift()?.();
+    }
+  };
+}
+
+/** The most phrasings one search reads: the caller's words and two restatements. */
+export const KNOWLEDGE_SEARCH_PHRASINGS = 3;
+
+/** The caller's words, then up to two different restatements, each trimmed. */
+export function searchPhrasings(query: string, restatements: readonly string[] = []): string[] {
+  const phrasings: string[] = [];
+  for (const phrasing of [query, ...restatements].map(text => text.trim().slice(0, 2000))) {
+    if (phrasing && !phrasings.some(kept => kept.toLowerCase() === phrasing.toLowerCase())) phrasings.push(phrasing);
+  }
+  return phrasings.slice(0, KNOWLEDGE_SEARCH_PHRASINGS);
+}
+
+/** The lists that came back, or the first failure when none did. */
+async function eachSettled<T>(lists: Array<Promise<T[]>>): Promise<T[][]> {
+  const settled = await Promise.allSettled(lists);
+  const kept = settled.flatMap(result => result.status === "fulfilled" ? [result.value] : []);
+  if (!kept.length && settled.length) throw (settled[0] as PromiseRejectedResult).reason;
+  return kept;
+}
+
 export async function searchKnowledgeEvidence(
   context: DomainContext,
-  input: { userId?: string; businessId: string; query: string; limit?: number; callId?: string; turnId?: string; agentId?: string | null },
-): Promise<{ matches: KnowledgePassage[]; mode: "hybrid" | "keyword"; outcome: "found" | "empty" | "unavailable"; failure?: "embedding_unavailable" | "search_unavailable"; durationMs: number }> {
+  input: { userId?: string; businessId: string; query: string; restatements?: readonly string[]; limit?: number; callId?: string; turnId?: string; agentId?: string | null; entryIds?: readonly string[]; pick?: KnowledgePick },
+): Promise<{ matches: KnowledgePassage[]; entries?: Array<{ id: string; distance: number }>; mode: "hybrid" | "keyword"; outcome: "found" | "empty" | "unavailable"; failure?: "embedding_unavailable" | "search_unavailable"; durationMs: number }> {
   const startedAt = performance.now();
   const actor = { userId: input.userId, businessId: input.businessId, actorType: input.userId ? "operator" as const : "worker" as const };
   if (input.userId) await withBusinessTransaction(context.db, actor, tx => requireBusinessMembership(tx, { userId: input.userId!, businessId: input.businessId }));
   const query = input.query.trim().slice(0, 2000);
-  const terms = knowledgeQueryTerms(query);
-  const fields = sql`c.id AS "chunkId", c.document_id AS "documentId", d.title, c.content,
-    d.source_url AS "sourceUrl", d.revision AS "sourceRevision", c.sequence`;
-  const from = sql`FROM knowledge_chunks c JOIN knowledge_documents d ON d.id = c.document_id`;
-  const select = sql`SELECT ${fields} ${from}`;
-  // The agent's own sources and the shared ones still on for it. Without an agent, the default agent's.
-  const filters = sql`c.business_id = ${input.businessId} AND d.business_id = ${input.businessId}
-    AND d.status = 'indexed' AND ${documentInScope("d", input.businessId, knowledgeScopeFor(input.agentId))}`;
-  const execute = (statement: ReturnType<typeof sql>) => withBusinessTransaction(context.db, actor, async tx => {
+  const queries = searchPhrasings(query, input.restatements);
+  const scope = { businessId: input.businessId, agentId: input.agentId ?? null };
+  const select = sql`SELECT ${passageFields} ${passageFrom}`;
+  const filters = passageFilters(scope);
+  // Each statement holds a pooled connection, so one search runs SEARCH_CONNECTIONS at a time and many calls at once can't drain the pool.
+  const connection = connectionLimiter(SEARCH_CONNECTIONS);
+  const execute = (statement: ReturnType<typeof sql>) => connection(() => withBusinessTransaction(context.db, actor, async tx => {
     await tx.execute(sql`SET LOCAL statement_timeout = '2000ms'`);
     return (await tx.execute<KnowledgePassage>(statement)).rows;
-  });
-  const { any: lexicalQuery, all: allTermsQuery } = knowledgeLexicalQueries(terms);
-  const lexical = terms.length ? execute(sql`${select} WHERE ${filters}
-    AND (to_tsvector('simple', c.content) @@ to_tsquery('simple', ${lexicalQuery})
-      OR to_tsvector('simple', d.title) @@ to_tsquery('simple', ${lexicalQuery}))
-    ORDER BY ts_rank_cd(to_tsvector('simple', d.title || ' ' || c.content), to_tsquery('simple', ${allTermsQuery})) DESC,
-      ts_rank_cd(to_tsvector('simple', d.title || ' ' || c.content), to_tsquery('simple', ${lexicalQuery})) DESC, c.id LIMIT 12`) : Promise.resolve([]);
-  const semantic = (async () => {
+  }));
+  // Each phrasing's keyword side. The side fails only when every phrasing's does.
+  const lexical = eachSettled(queries.map(phrasing => { const statement = keywordSearchStatement(scope, knowledgeQueryTerms(phrasing)); return statement ? execute(statement) : Promise.resolve([]); }));
+  const fingerprint = context.embeddings?.fingerprint;
+  // One request embeds every phrasing.
+  const queryEmbeddings = (async () => {
     if (!query || !context.embeddings) throw new Error("embedding_unavailable");
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      const [embedding] = await Promise.race([
-        context.embeddings.embed([query]),
+      const embeddings = await Promise.race([
+        context.embeddings.embed(queries),
         new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("embedding_timeout")), 1800); }),
       ]);
-      if (!embedding?.length || embedding.some(value => !Number.isFinite(value))) throw new Error("invalid_embedding");
-      return await execute(sql`WITH eligible AS MATERIALIZED (SELECT ${fields}, c.embedding ${from} WHERE ${filters} AND c.embedding IS NOT NULL
-        AND c.embedding_status = 'completed'
-        ${context.embeddings.fingerprint ? sql`AND c.embedding_fingerprint = ${context.embeddings.fingerprint}` : sql``})
-        SELECT "chunkId", "documentId", title, content, "sourceUrl", "sourceRevision", sequence FROM eligible
-        ORDER BY embedding <=> ${JSON.stringify(embedding)}::vector, "chunkId" LIMIT 12`);
+      if (embeddings.length !== queries.length || embeddings.some(embedding => !embedding?.length || embedding.some(value => !Number.isFinite(value)))) throw new Error("invalid_embedding");
+      return embeddings;
     } finally { if (timer) clearTimeout(timer); }
   })();
-  const [lexicalResult, semanticResult] = await Promise.allSettled([lexical, semantic]);
+  const semantic = queryEmbeddings.then(embeddings => eachSettled(embeddings.map(embedding => execute(semanticSearchStatement(scope, embedding, fingerprint)))));
+  // A price question also reads the pricing pages, ranked by the caller's own words' embedding when there is one.
+  const priceQuestion = queries.some(isPriceQuestion);
+  const pricing = priceQuestion
+    ? queryEmbeddings.catch(() => null).then(async embeddings => (await execute(pricingPageSearchStatement(scope, embeddings?.[0] ?? null, fingerprint))).filter(isPricingPassage))
+    : Promise.resolve([]);
+  // The entries given, by meaning: each entry at its distance from the nearest phrasing.
+  const entries = queryEmbeddings.then(async embeddings => {
+    const statements = input.entryIds ? embeddings.map(embedding => entrySemanticSearchStatement(input.businessId, input.entryIds!, embedding, fingerprint)) : [];
+    const nearest = new Map<string, number>();
+    for (const rows of await Promise.all(statements.map(statement => statement ? execute(statement) as unknown as Promise<Array<{ id: string; distance: number }>> : Promise.resolve([])))) {
+      for (const row of rows) nearest.set(row.id, Math.min(nearest.get(row.id) ?? Infinity, Number(row.distance)));
+    }
+    return [...nearest].map(([id, distance]) => ({ id, distance })).sort((a, b) => a.distance - b.distance);
+  });
+  const [lexicalResult, semanticResult, pricingResult, entryResult] = await Promise.allSettled([lexical, semantic, pricing, entries]);
   const mode = semanticResult.status === "fulfilled" ? "hybrid" as const : "keyword" as const;
-  const candidates = fuseKnowledgeRanks([
-    lexicalResult.status === "fulfilled" ? lexicalResult.value : [],
-    semanticResult.status === "fulfilled" ? semanticResult.value : [],
-  ], Math.min(6, Math.max(1, input.limit ?? 6)));
+  // Every phrasing's lists count alike.
+  const lexicalLists = lexicalResult.status === "fulfilled" ? lexicalResult.value : [];
+  let candidates = fuseKnowledgeRanks([
+    ...lexicalLists,
+    ...(semanticResult.status === "fulfilled" ? semanticResult.value : []),
+  ], input.pick ? RERANK_CANDIDATES : Math.min(6, Math.max(1, input.limit ?? 6)), priceQuestion ? { priceQuestion, pricingPages: pricingResult.status === "fulfilled" ? pricingResult.value : [], keywordMatches: new Set(lexicalLists.flat().map(p => p.chunkId)) } : { priceQuestion });
+  let rerank: RerankReport | undefined;
+  if (input.pick) ({ passages: candidates, rerank } = await input.pick(candidates, entryResult.status === "fulfilled" ? entryResult.value : []));
   // Recheck revisions after parallel retrieval so an in-flight edit cannot label old chunks as current.
   let validationFailed = false;
   const current = candidates.length ? await execute(sql`${select} WHERE ${filters} AND (${sql.join(candidates.map(p => sql`(c.document_id = ${p.documentId} AND d.revision = ${p.sourceRevision} AND c.sequence BETWEEN ${p.sequence - 1} AND ${p.sequence + 1})`), sql` OR `)})`).catch(() => { validationFailed = true; return []; }) : [];
@@ -652,13 +943,29 @@ export async function searchKnowledgeEvidence(
   const durationMs = performance.now() - startedAt;
   searchDuration.record(durationMs, { operation: "knowledge.search", mode, outcome });
   searchResultCount.record(matches.length, { operation: "knowledge.search", mode, outcome });
+  const keywordFailure = lexicalResult.status === "rejected" ? searchFailureReason(lexicalResult.reason) : undefined;
+  const semanticFailure = semanticResult.status === "rejected" ? searchFailureReason(semanticResult.reason) : undefined;
+  const pricingFailure = pricingResult.status === "rejected" ? searchFailureReason(pricingResult.reason) : undefined;
+  // A deployment without an embedding provider searches by keyword alone, so that isn't worth a warning on every search.
+  for (const [side, reason] of [["keyword", keywordFailure], ["semantic", semanticFailure], ["pricing", pricingFailure]] as const) {
+    if (reason && reason !== "embedding_unavailable") console.warn("knowledge.search_side_failed", { businessId: input.businessId, side, reason, mode, outcome });
+  }
   await recordProductEventBestEffort(context, {
     name: "knowledge.search_executed",
     businessId: input.businessId,
     distinctId: getPostHogDistinctIdForBusinessSystem(input.businessId),
-    properties: { mode, outcome, resultCount: matches.length, durationMs, fallbackUsed: mode === "keyword", ...(input.callId ? { callId: input.callId } : {}), ...(input.turnId ? { turnId: input.turnId } : {}) },
+    // The same actor the search ran as. As system, the worker role can't read the business, and the event is skipped.
+    actorType: input.userId ? "system" : "worker",
+    properties: {
+      mode, outcome, resultCount: matches.length, durationMs: Math.round(durationMs), fallbackUsed: mode === "keyword",
+      ...(keywordFailure ? { keywordFailure } : {}),
+      ...(semanticFailure ? { semanticFailure } : {}),
+      ...(rerank ? { reranker: rerank.reranker, rerankOutcome: rerank.outcome, rerankDurationMs: Math.round(rerank.durationMs) } : {}),
+      ...(input.callId ? { callId: input.callId } : {}),
+      ...(input.turnId ? { turnId: input.turnId } : {}),
+    },
   });
-  return { matches, mode, outcome, durationMs, ...(failed ? { failure: "search_unavailable" as const } : semanticResult.status === "rejected" ? { failure: "embedding_unavailable" as const } : {}) };
+  return { matches, entries: entryResult.status === "fulfilled" ? entryResult.value : [], mode, outcome, durationMs, ...(failed ? { failure: "search_unavailable" as const } : semanticResult.status === "rejected" ? { failure: "embedding_unavailable" as const } : {}) };
 }
 
 export async function loadLatestBusinessSnapshot(
@@ -733,6 +1040,63 @@ export async function loadSnapshotAgent(
     const knowledge = await snapshotKnowledge(tx, input.businessId, { agentId: row.id });
     return { id: row.id, name: row.name, isDefault: row.isDefault, greeting: row.greeting, ...fields, ...instructions, rules: snapshotRules(rules.map(ruleSummary)), phoneNumber: null, ...knowledge };
   });
+}
+
+/**
+ * Looks a question up the way the agent does: the passages search finds in
+ * the scope's websites and files, and the text entries and FAQs that match
+ * the question's words or meaning, ranked together within the token budget.
+ * `restatements` are up to two more phrasings of the question, such as the
+ * business's own terms for what the caller asked; every phrasing is searched
+ * at once and their results fused. The agent passes the entries its snapshot
+ * holds; without them, the scope's entries are read as the snapshot reads
+ * them. When search fails, matching entries still answer, and the outcome is
+ * unavailable only with nothing to return.
+ *
+ * With `rerank`, as in written conversations, the context's reranker reads
+ * the search's best 18 passages and the matching entries and picks up to 6,
+ * best first. A reranker that picks none, fails, or takes longer than
+ * RERANK_TIMEOUT_MS leaves the search's own order. Calls don't rerank: the
+ * caller is waiting.
+ */
+export async function searchAgentKnowledge(
+  context: DomainContext,
+  input: { businessId: string; query: string; restatements?: readonly string[]; agentId?: string | null; callId?: string; entries?: readonly KnowledgeEntry[]; rerank?: boolean },
+): Promise<{ outcome: "found" | "empty" | "unavailable"; matches: KnowledgeLookupMatch[] }> {
+  const entries = input.entries ?? await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => (await snapshotKnowledge(tx, input.businessId, knowledgeScopeFor(input.agentId))).knowledgeSnippets);
+  const phrasings = searchPhrasings(input.query, input.restatements);
+  const reranker = input.rerank ? context.reranker : undefined;
+  // The reranker's picks, passages by chunk id and entries by id, best first; null when it didn't answer.
+  let picked: Array<{ kind: "document" | "entry"; id: string }> | null = null;
+  const pick: KnowledgePick | undefined = reranker ? async (candidates, nearestEntries) => {
+    const entryMatches = rankKnowledgeEntries(entries, phrasings, nearestEntries).slice(0, 6);
+    const pool = [...entryMatches.map((entry) => ({ kind: "entry" as const, id: entry.sourceId, title: entry.title, text: entry.text })), ...candidates.map((passage) => ({ kind: "document" as const, id: passage.chunkId, title: passage.title, text: passage.content }))];
+    // Nothing found, nothing to order.
+    if (!pool.length) return { passages: [] };
+    const startedAt = performance.now();
+    const report = (outcome: RerankReport["outcome"]): RerankReport => {
+      const durationMs = performance.now() - startedAt;
+      rerankDuration.record(durationMs, { operation: "knowledge.rerank", reranker: reranker.name, outcome });
+      return { reranker: reranker.name, outcome, durationMs };
+    };
+    try {
+      const order = await reranker.rerank({ question: phrasings.join(" / "), candidates: pool.map(({ title, text }) => ({ title, text })), limit: 6, signal: AbortSignal.timeout(RERANK_TIMEOUT_MS) });
+      // Only an index into the pool names a candidate, so a reranker can reorder what the search found but never add to it.
+      const chosen = [...new Set(order)].flatMap((index) => Number.isInteger(index) && pool[index] ? [{ kind: pool[index].kind, id: pool[index].id }] : []);
+      // A reranker that finds nothing helping keeps the search's order: trusting it emptied an answerable question in one benchmark run of three.
+      if (!chosen.length) return { passages: candidates.slice(0, 6), rerank: report("none") };
+      picked = chosen;
+      const documents = new Set(chosen.filter((item) => item.kind === "document").map((item) => item.id));
+      return { passages: candidates.filter((passage) => documents.has(passage.chunkId)), rerank: report("picked") };
+    } catch {
+      // A slow or failed reranker leaves the search's own order.
+      return { passages: candidates.slice(0, 6), rerank: report("failed") };
+    }
+  } : undefined;
+  const evidence = await searchKnowledgeEvidence(context, { businessId: input.businessId, query: input.query, restatements: input.restatements ?? [], limit: 6, agentId: input.agentId ?? null, entryIds: entries.map((entry) => entry.id), ...(input.callId ? { callId: input.callId } : {}), ...(pick ? { pick } : {}) }).catch(() => null);
+  const ranked = rankKnowledgeEntries(entries, phrasings, evidence?.entries ?? []);
+  if (!picked || !evidence) return knowledgeLookupResult(evidence, ranked);
+  return rerankedLookupResult(evidence, picked, entries);
 }
 
 type SnapshotKnowledge = { knowledgeSnippets: KnowledgeSnippet[]; knowledgeDigest: string };
@@ -830,6 +1194,8 @@ export async function refreshBusinessSnapshot(
       services: serviceRows.map((row) => ({
         id: row.id, name: row.name, durationMinutes: row.durationMinutes,
         ...(row.description ? { description: row.description } : {}),
+        ...(row.syncSource === "calendar" ? { calendarLinked: true as const } : {}),
+        ...(row.syncSource === "calendar" && row.meetingLink ? { meetingLink: true as const } : {}),
         ...(servicePriceFromColumns(row, business[0]!.currency) ? { price: servicePriceFromColumns(row, business[0]!.currency)! } : {}),
         ...(row.localizedNames ? { localizedNames: Object.fromEntries(runtimeLocales.flatMap((locale) => typeof row.localizedNames?.[locale] === "string" ? [[locale, row.localizedNames[locale]]] : [])) } : {}),
       })),
@@ -921,4 +1287,14 @@ export async function postWebsiteImportFinishedInTransaction(tx: DatabaseTransac
   await resolveBusinessNotificationsInTransaction(tx, { businessId: input.businessId, keys: [websiteImportFailedKey(input.documentId)] });
   const [document] = await tx.select({ agentId: knowledgeDocuments.agentId }).from(knowledgeDocuments).where(and(eq(knowledgeDocuments.id, input.documentId), eq(knowledgeDocuments.businessId, input.businessId))).limit(1);
   await postBusinessNotificationInTransaction(tx, { businessId: input.businessId, kind: "website_import_finished", key: `website_import_finished:${input.websiteIngestionJobId}:${input.revision}`, params: { site: websiteImportSite(input.url), pages: input.pages }, href: websiteImportHref(document?.agentId ?? null) });
+}
+
+/**
+ * A weekly refresh of a website finished: the bell names the site and how
+ * many of its pages changed, came in or went. One item per website and run,
+ * in the transaction that marks the refresh completed.
+ */
+export async function postWebsiteRefreshedInTransaction(tx: DatabaseTransaction, input: { businessId: string; documentId: string; revision: number; url: string; updated: number; added: number; removed: number }): Promise<void> {
+  const [document] = await tx.select({ agentId: knowledgeDocuments.agentId }).from(knowledgeDocuments).where(and(eq(knowledgeDocuments.id, input.documentId), eq(knowledgeDocuments.businessId, input.businessId))).limit(1);
+  await postBusinessNotificationInTransaction(tx, { businessId: input.businessId, kind: "website_refreshed", key: `website_refreshed:${input.documentId}:${input.revision}`, params: { site: websiteImportSite(input.url), updated: input.updated, added: input.added, removed: input.removed }, href: websiteImportHref(document?.agentId ?? null) });
 }

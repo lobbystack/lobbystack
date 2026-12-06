@@ -10,10 +10,14 @@ import SelfHostPrompt from "/snippets/setup-prompts/self-host.mdx";
 LobbyStack can run on one Docker host or as separate managed services. Self-hosting gives you control over application data, credentials, provider usage, backups, and upgrades.
 
 <Note>
-  Live calls still require Twilio, OpenAI, and a public HTTPS endpoint for the dashboard. Phone calls also need a Twilio Elastic SIP trunk that sends calls to your OpenAI project.
+  Browser test calls need only an OpenAI API key. Phone calls also need Twilio or Telnyx and a public HTTPS address for the dashboard. On Twilio, they need an Elastic SIP trunk that sends calls to your OpenAI project.
 </Note>
 
 <SelfHostPrompt />
+
+## Try it on your computer
+
+The [quickstart](/self-hosting/quickstart) runs LobbyStack from prebuilt images with one command. You need Docker and an OpenAI API key. Once it's running, you create an account at `http://localhost:3000` and talk to your agent in a browser test call, with no phone number, carrier or domain. Start there, then pick one of the deployments below for real callers.
 
 ## Deploy on Railway
 
@@ -49,6 +53,8 @@ The [voice runtime guide](https://github.com/lobbystack/lobbystack/blob/main/doc
 
 Set `FIRECRAWL_API_KEY` on the `worker` service. Without it, website import fails.
 
+The worker reads each imported website again once a week and sends only new and changed pages to Firecrawl. `WEBSITE_REFRESH_DAILY_PAGE_CAP` limits how many pages those weekly reads send per day, across all workspaces. It defaults to 500, and `0` turns weekly reads off. Imports don't count toward it.
+
 #### Connect Google Calendar (optional)
 
 In Google Cloud, enable the Google Calendar API and create an OAuth client for a web application. Add `https://your_admin_domain/api/calendar/google/callback` as an authorized redirect URI. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on the `admin` service. The template fills in `GOOGLE_REDIRECT_URI`, and the worker reads all three from the admin.
@@ -79,6 +85,20 @@ Add the domain to the `admin` service, then set `APP_BASE_URL` on the `admin` se
 A deployment from an older version of the template has the Railway domain written into each of these variables, so edit them all. Then point the OpenAI webhook and both Google redirect URIs at the new domain. Phone numbers you provisioned before the change keep their old SMS and status callback URLs in Twilio until you update them there.
 
 The dashboard answers only on the hostname in `APP_BASE_URL`, the exact origins in `AUTH_TRUSTED_ORIGINS`, and your partners' domains. After the change, the Railway domain gets a 404. To keep it, add its origin to `AUTH_TRUSTED_ORIGINS`. A pattern such as `https://*.example.com` makes no hostname reachable, so list each hostname as its own origin. Health checks and provider webhooks answer on any hostname.
+
+### Keep your deployment up to date
+
+The template runs the `latest` images of `admin`, `worker` and `migrate`, which LobbyStack publishes to GitHub Container Registry after each change to its `main` branch. Railway redeploys each service with the new image between 02:00 and 06:00 UTC, once it sees the new image. Its checks can lag a few hours, so an update can wait until the next night. To change the window or turn updates off, open the service's **Settings**, then select **Configure Auto Updates** under **Source**. To update right away, redeploy the three services.
+
+Railway updates each service on its own, so `admin` or `worker` can start on a new image before `migrate` has updated the database. The new deployment waits for `migrate`, and Railway keeps the previous one running. If `migrate` hasn't finished within 5 minutes, Railway marks the new deployment failed and keeps the previous one. Redeploy `admin` and `worker` once `migrate` finishes, or wait for the next image.
+
+A deployment made before December 2026 runs images from Docker Hub that no longer get updates. To switch it, open the **Settings** of each service below and change its source image:
+
+- `migrate`: `ghcr.io/lobbystack/lobbystack-migrator:latest`
+- `admin`: `ghcr.io/lobbystack/lobbystack-admin:latest`
+- `worker`: `ghcr.io/lobbystack/lobbystack-worker:latest`
+
+Turn on auto updates for each one in the same section, then deploy the staged changes.
 
 ## Official baseline
 

@@ -14,7 +14,9 @@ const fixture = vi.hoisted(() => ({
   opened: [] as Array<{ partnerId: string | null; accessLevel: "full" | "activity"; partnerRole: string | null }>,
   transactions: [] as unknown[],
   report: vi.fn(),
+  record: vi.fn(async () => undefined),
 }));
+vi.mock("@lobbystack/domain", async (original) => ({ ...await original<typeof import("@lobbystack/domain")>(), recordProductEventBestEffort: fixture.record }));
 vi.mock("./auth", () => ({ getSession: async () => fixture.session }));
 vi.mock("./error-reporting", () => ({ reportServerError: fixture.report }));
 vi.mock("./domain-context", () => ({ createDomainContext: () => ({ db: "app" }) }));
@@ -28,7 +30,8 @@ vi.mock("@lobbystack/db", async (original) => {
   return { ...db, withBusinessTransaction: async (_db: unknown, context: unknown, callback: (tx: unknown) => unknown) => { fixture.transactions.push(context); return await callback(tx); } };
 });
 
-import { operatorRoute, signedInRoute, type OperatorRequest, type SignedInRequest } from "./operator-request";
+import { neutralRefusal, neutralRefusalReasons, publicRefusals } from "@lobbystack/domain";
+import { operatorRoute, readFormDataWithin, signedInRoute, type OperatorRequest, type SignedInRequest } from "./operator-request";
 import { setBrandHeaders } from "./request-brand";
 
 const businessId = "7d1f5a52-2f0e-4a4c-9a55-0c8a4c1b2f10";
@@ -291,5 +294,77 @@ describe("signedInRoute", () => {
     expect(streamed.status).toBe(413);
     expect(await streamed.json()).toMatchObject({ code: "body_too_large" });
     expect(seen).toHaveBeenCalledOnce();
+  });
+});
+
+describe("readFormDataWithin", () => {
+  const post = (body: BodyInit, headers: Record<string, string> = {}) => new Request("http://localhost/api/thing", { method: "POST", body, headers, ...(body instanceof ReadableStream ? { duplex: "half" } : {}) } as RequestInit);
+  const tooLarge = async (read: Promise<unknown>) => { const refusal = await read.then(() => null, (error: unknown) => error); expect(refusal).toBeInstanceOf(Response); expect((refusal as Response).status).toBe(413); };
+
+  it("reads a form within the limit, files included", async () => {
+    const form = new FormData();
+    form.set("name", "Acme");
+    form.set("document", new File([new Uint8Array([1, 2, 3])], "id.pdf", { type: "application/pdf" }));
+    const read = await readFormDataWithin(post(form), 4096);
+    expect(read?.get("name")).toBe("Acme");
+    const file = read?.get("document") as File;
+    expect([file.name, file.type, [...new Uint8Array(await file.arrayBuffer())]]).toEqual(["id.pdf", "application/pdf", [1, 2, 3]]);
+  });
+
+  it("refuses a declared length past the limit before reading", async () => {
+    await tooLarge(readFormDataWithin(post("name=Acme", { "content-type": "application/x-www-form-urlencoded", "content-length": "4097" }), 4096));
+  });
+
+  it("stops a streamed body at the limit, whatever its content-length says", async () => {
+    for (const headers of [{}, { "content-length": "1" }]) {
+      const cancel = vi.fn();
+      let sent = 0;
+      const body = new ReadableStream<Uint8Array>({ pull(controller) { sent += 1024; controller.enqueue(new Uint8Array(1024)); }, cancel });
+      await tooLarge(readFormDataWithin(post(body, { "content-type": "application/x-www-form-urlencoded", ...headers }), 4096));
+      expect(cancel).toHaveBeenCalled();
+      expect(sent).toBeLessThanOrEqual(5 * 1024);
+    }
+  });
+
+  it("answers null for a body that isn't a form", async () => {
+    expect(await readFormDataWithin(post("not a form", { "content-type": "multipart/form-data; boundary=x" }), 4096)).toBeNull();
+    expect(await readFormDataWithin(post("name=Acme"), 4096)).toBeNull();
+  });
+});
+
+describe("a refused request", () => {
+  const refusing = (reason: string) => operatorRoute(async () => { throw neutralRefusal(reason); });
+
+  it.each(neutralRefusalReasons)("answers %s with its neutral code and message, never the reason", async (reason) => {
+    const response = await call(refusing(reason), `?businessId=${businessId}`);
+    const body = await response.json() as { error: string; code: keyof typeof publicRefusals };
+    expect(Object.keys(body).sort()).toEqual(["code", "error"]);
+    expect(["number_trial_unavailable", "number_country_unavailable", "phone_not_accepted"]).toContain(body.code);
+    expect(body.error).toBe(publicRefusals[body.code].message);
+    expect(response.status).toBe(publicRefusals[body.code].status);
+    if (reason !== body.code) expect(JSON.stringify(body)).not.toContain(reason);
+  });
+
+  it("keeps the reason for the server log and onboarding.request_refused", async () => {
+    const log = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    try {
+      const response = await call(refusing("trial_device_limited"), `?businessId=${businessId}`);
+      expect(await response.json()).toEqual({ error: "To get a number, choose a plan.", code: "number_trial_unavailable" });
+      expect(fixture.record).toHaveBeenCalledWith({ db: "app" }, expect.objectContaining({ name: "onboarding.request_refused", businessId, properties: { path: "/api/thing", code: "number_trial_unavailable", reason: "trial_device_limited" } }));
+      expect(log.mock.calls.map(([line]) => JSON.parse(String(line)))).toContainEqual({ event: "onboarding.request_refused", path: "/api/thing", code: "number_trial_unavailable", reason: "trial_device_limited", businessId });
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it("answers the same when telemetry fails", async () => {
+    fixture.record.mockRejectedValueOnce(new Error("telemetry down"));
+    const response = await call(refusing("phone_voip_refused"), `?businessId=${businessId}`);
+    expect(await response.json()).toEqual({ error: "This number can't be verified. Try another one.", code: "phone_not_accepted" });
+  });
+
+  it("records nothing for other errors", async () => {
+    await call(operatorRoute(async () => { throw Object.assign(new Error("Too many."), { status: 429, code: "number_claim_rate_limited" }); }), `?businessId=${businessId}`);
+    expect(fixture.record).not.toHaveBeenCalled();
   });
 });

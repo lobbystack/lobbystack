@@ -18,14 +18,19 @@ The agent core (`packages/agent-core`) is an AI SDK `ToolLoopAgent`. Its tools c
 
 The caller hears silence while the agent works, so calls keep it short:
 
-- GPT-Live's instructions follow the structure in OpenAI's GPT-Live prompting guide: personality, backchannel and interruption policies, then a delegation policy that lists what the backend can do for this business on a phone or browser call.
-- GPT-Live gets the business summary, opening hours, upcoming closures, services, the answers the business wrote for common questions, its rules, and the titles of its knowledge sources when the call starts. It answers from those facts and doesn't delegate them. The worker writes the business summary with AI from the knowledge sources (`business.generateSummary`) a few minutes after they change, unless an operator wrote it. A sibling job (`business.extractHours`) fills the opening hours from the passages that state them, unless an operator set the hours. `businesses.hours_source` records who set them: `none`, `generated` or `operator`.
+- GPT-Live's instructions follow the structure in OpenAI's GPT-Live prompting guide: its role and speaking style, the backchannel and interruption policies, then a delegation policy that lists what the backend can do for this business on a phone or browser call.
+- GPT-Live gets the business profile, opening hours, upcoming closures, services, staff and its rules when the call starts. It answers from those facts and doesn't delegate them. In the voice eval, it answered partner prices from the profile without a hand-over; without the profile, it delegated them and the answer took 1.3 seconds more. The business profile says what the business does, sells and charges, in about 1,500 tokens. The worker writes it with AI (`business.generateSummary`, `businessProfile.ts`) a few minutes after the knowledge changes, from the text entries and FAQs first, then the website's main pages, then uploads, and nobody edits it. Website chat, texts and Instagram get the same profile. The text entries aren't listed in the prompts on their own: the profile covers them, and `searchKnowledge` finds them. A sibling job (`business.extractHours`) fills the opening hours from the passages that state them, unless an operator set the hours. `businesses.hours_source` records who set them: `none`, `generated` or `operator`.
+- Both models take business facts only from the business's information, explain general terms in the business's field from general knowledge, and decline unrelated tasks and trivia. A business rule such as "Only answer from our information" turns general knowledge off.
 - Booking tools say why a time isn't bookable: no opening hours, closed that day, outside opening hours, a planned closure, no staff for the service, a calendar that hasn't synced, or taken. Only a taken time is reported as booked. With instant booking and no opening hours, the agent and GPT-Live take the caller's request as a message instead of offering times.
 - The agent runs on the `AI_CHAT_*` endpoint and model, with `low` reasoning and OpenAI's `priority` processing tier. Set `AI_DELEGATION_MODEL`, `AI_DELEGATION_REASONING_EFFORT` and `AI_DELEGATION_SERVICE_TIER` to change that.
-- When a step only calls tools whose result GPT-Live can say as is, the agent returns that result without a second model call. Those tools are hours, services, knowledge search, taking a message, an appointment request, and ending the call. A knowledge search sends GPT-Live the strongest passages as reference facts, and GPT-Live answers from them. Openings and bookings still go through the model.
+- When a step only calls tools that save something or end the call, the agent returns their result without a second model call: taking a message, an appointment or cancellation request, starting a keypad PIN check, a transfer, and ending the call. Lookups go through the model, which answers from them, from the business facts or from general knowledge, in the caller's language. Answered without the model, an empty search told a caller asking a general question that the business had nothing, and a services list came back instead of a booking.
+- On a call, the agent's answer names the question the business's information doesn't answer, if any, and the worker saves it to the business's list of unanswered questions. The agent decides with its answer in view, so a question it answered, such as "do you use another provider?", stays off the list. Website chat, texts and Instagram save it with the `saveUnansweredQuestion` tool. A search that finds nothing saves its own query on every channel.
+- Each request tells the agent which language the caller speaks. `live/callerLanguage.ts` reads it from the caller's latest turns and falls back to the language the call started in.
 - Every answer holds facts and the request's status, never instructions. GPT-Live's own instructions say what to do with each kind of result. The worker trims each answer to OpenAI's 500-token limit for an append.
+- A request gets 30 seconds, then the caller hears that it couldn't be completed. The agent's model retries a failed OpenAI request once, and cuts a request with no response after 12 seconds so the retry still fits. The end-of-call checks in [What the worker does during a call](#what-the-worker-does-during-a-call) don't retry, and give up after 8 seconds. Website chat, texts and Instagram keep the AI SDK's two retries.
 - An answer that takes over 4 seconds gets a spoken "still checking" update. A step that needs another one sends quiet progress with `session.thinking.append`, such as "looked up open times. Nothing has been booked yet."
-- The worker answers requests one at a time, in order. When the caller makes a new request before an older one finishes, the older result goes to GPT-Live as background facts instead of being spoken, and the newer request's agent sees it. Each request's agent also sees the actions earlier requests took and the latest lookup, so a changed request reschedules instead of booking twice.
+- The session leaves `delegation.acknowledgement_delay_ms` unset, so GPT-Live acknowledges a hand-over at once. In the voice eval, answers that end the call took 0.4 to 1.1 seconds and lookups 1.3 to 3.2 seconds. With an 800 ms delay, the agent's first progress update cancelled the pending acknowledgment, and a caller waited 1.9 seconds in silence.
+- The worker answers requests one at a time, in order. When the caller makes a new request before an older one finishes, the older result goes to GPT-Live as background facts instead of being spoken, and the newer request's agent sees it. A transfer that started is the exception: nothing cancels it, so GPT-Live says it, with its safety step first. Each request's agent also sees the actions earlier requests took and the latest lookup, so a changed request reschedules instead of booking twice.
 - If OpenAI rejects an answer, the worker sends a short failure in its place, so the caller doesn't wait in silence.
 - A booking repeated for the same caller, service and time returns the existing appointment instead of reporting the slot as taken.
 
@@ -52,17 +57,23 @@ GPT-Live never hears key presses, so the worker takes the PIN:
 
 GPT-Live waits for the caller by default. To make it greet first, the worker sends the greeting command with `session.commentary.append` and `delegation_id: null` as soon as it sees `session.started`. A phone call's session starts before the worker attaches, and the sideband replays the last 3 seconds of events, so an attach within 3 seconds still sees it. A later phone attach sends the command 3.5 seconds after the connection opens.
 
+A browser call's session starts during the request that creates it, before the browser has OpenAI's answer to connect its audio. A command sent on `session.started` could start the greeting before the caller can hear it. So on browser calls the worker sends the command once the caller's audio reaches the session, which OpenAI reflects to the sideband as `session.input_audio.append`, or 2.5 seconds after `session.started` when none arrives.
+
 On November 2, GPT-Live spoke the greeting word for word on 5 browser calls out of 5, 0.9 to 1.6 seconds after the worker attached. The browser showed the call as live 1.3 to 2.4 seconds after the caller clicked. Phone calls haven't been tested this way.
+
+On `gpt-live-1.1`, in the voice eval on December 5, the commentary command greeted word for word on its first send in 44 runs out of 44, with a median of 0.7 seconds. OpenAI's form for exact wording, `session.instructions.append` with the text inside `<say>` tags, greeted in 10 runs out of 10, but read the tags aloud in 2 and started at 1.3 seconds, so the worker keeps commentary.
 
 The session config used to carry the command in its starting history (`input`), with a fallback after 4 seconds of silence. From October 3 to 8, GPT-Live greeted from the starting history on 24 of 40 calls that connected audio, 1.9 to 4.2 seconds after the worker attached, so callers often waited 5 seconds for the fallback. The fallback went out with `session.instructions.append`, and GPT-Live ignored those commands: 8 of 16 acknowledged ones from October 3 to 8 went unspoken until the caller spoke or for the rest of the call, and 9 of 9 on three browser calls on November 2. The starting history now leaves the greeting out, so GPT-Live can't say it twice.
 
 After 4.5 seconds without voice from either side, the worker sends the command again, up to 3 commands in all.
 
-The worker stops sending the command once the agent or the caller speaks, or the call starts ending. It doesn't resend a command that OpenAI rejected or never acknowledged. OpenAI's guide says an acknowledgment waits until the session timeline reaches the end of the command, so it stays pending on a call whose audio never connected.
+The worker stops sending the command once the agent or the caller speaks, or the call starts ending. While the caller's audio is loud, it holds a command for up to 3 seconds, because their transcript arrives after their voice and stops the command. It doesn't resend a command that OpenAI rejected or never acknowledged. OpenAI's guide says an acknowledgment waits until the session timeline reaches the end of the command, so it stays pending on a call whose audio never connected.
+
+The caller cut the greeting short when their first words start before its audio ends, or when the agent has said fewer words than the greeting has. GPT-Live stops as soon as it hears the caller, so its last word can end before their transcript starts. The worker counts only words with a letter or a digit, so punctuation set apart, such as French's " ?", doesn't count. GPT-Live stops to listen, and the worker sends `session.thinking.append` telling it to reply to the caller and not start the greeting over.
 
 The worker logs each step as `live.greeting` with these fields:
 
-- `step`: `sent`, `acknowledged`, `spoken` or `failed`
+- `step`: `sent`, `acknowledged`, `spoken` or `failed`. Once the caller speaks after the greeting started, `completed` or `interrupted` says whether it played out first.
 - `attempt`: the number of commands sent so far. A `spoken` step with `attempt` 2 means the second command worked.
 - `trigger`: `start` for the first command and `retry` for the others
 - `sinceAttachMs`: milliseconds since the worker attached
@@ -88,7 +99,7 @@ The number's carrier sends its calls to your OpenAI project's SIP address: a Twi
 
 1. OpenAI sends a `live.transport.incoming` webhook to `/api/webhooks/openai/live` on the admin app.
 2. The admin finds the business from the dialled number. It tries each number in the SIP `Diversion` headers in order, then `To`, `P-Called-Party-ID`, `History-Info` and `X-LobbyStack-Called`, and uses the first one that belongs to a business. A voice webhook that hands a call to OpenAI with `<Dial><Sip>` has to set `X-LobbyStack-Called` to `tel:<dialled number>`, because `To` holds the project there and Twilio refused `P-Called-Party-ID` on that leg in testing. On a forwarded call, the first `Diversion` can hold the business's old line.
-3. The admin records the call and reserves minutes for it while it loads the business snapshot. The write that records the call also reads the dialled number's agent, so a moved number answers as its new agent on the next call, and the agent's id goes on the call and its conversation. A call reserves 5 minutes, or what the plan has left when that's less, and the worker adds more as the call runs. Calls share what's left, so the free plan's 30 minutes let six calls start at once. An unlimited plan reserves nothing. The admin rejects the call with SIP 503 when the plan is out of minutes or at its overage cap, so the trunk forwards it (see [Calls the agent can't take](#calls-the-agent-cant-take)). It rejects with 603 when the caller is blocked, and 486 (busy) when the number's trial ended.
+3. The admin records the call and reserves minutes for it while it loads the business snapshot. The write that records the call also reads the dialled number's agent, so a moved number answers as its new agent on the next call, and the agent's id goes on the call and its conversation. A call reserves 5 minutes, or what the plan has left when that's less, and the worker adds more as the call runs. Calls share what's left, so the free plan's 30 minutes let six calls start at once. An unlimited plan reserves nothing. The admin rejects the call with SIP 503 when the plan is out of minutes, at its overage cap, or already on as many calls as it takes at once, so the trunk forwards it (see [Calls the agent can't take](#calls-the-agent-cant-take)). It rejects with 603 when the caller is blocked, and 486 (busy) when the number's trial ended.
 4. The admin projects the snapshot for that agent and accepts the call with the agent's voice and instructions, then asks the worker to attach. It passes the agent and the reserved length as the call's limit, or no limit on an unlimited plan.
 5. The worker opens the sideband, then loads the business, speaks the greeting, and handles the call until it ends.
 
@@ -96,23 +107,48 @@ OpenAI delivers the webhook again when the admin doesn't answer it, for example 
 
 The caller hears ringing until step 4. The admin logs `live.incoming` with the milliseconds from the webhook's arrival to each step (`lookupMs`, `recordMs`, `acceptMs`, `attachMs`) and `eventAgeMs`, a rough delivery delay with one-second precision. `routedBy` names the header whose number picked the business.
 
+OpenAI's [SIP guide](https://developers.openai.com/api/docs/guides/voice-sip) treats `sip_headers` as untrusted caller metadata, not authorization, and anyone who reaches the project's SIP address can set them. To learn what Twilio and Telnyx really send before routing trusts one header over another, the admin records `voice.sip_routing_resolved` for each call it routes to a business. The event holds no header value, number or ID. It records:
+
+- `carrier`: `twilio` or `telnyx` from their `X-Twilio-` or `X-Telnyx-` header names, otherwise `unknown`
+- `routedBy`: the header that picked the business, in lowercase
+- `headers`: which names from a fixed list the call carried, and `otherHeaderCount` for the rest
+- `diversionNumbers`, `toNumbers`, `pCalledPartyIdNumbers`, `historyInfoNumbers` and `lobbystackCalledNumbers`: how many numbers each routing header held
+- `twilioCallSid` and `telnyxConnection`: whether `X-Twilio-CallSid` and `X-Telnyx-Connection-id` were present
+- `telnyxConnectionMatches`: whether that connection is the routed number's own, or null without the header
+- `routedOutsideTo`: whether a header other than `To` picked the number
+
+`product_events` rows need a business, so a call that reaches none logs the same fields as `live.sip_routing`, with `noNumber` true when no header held a number. When the Telnyx connection names another number than the one routed, the admin also logs a warning without values.
+
 A caller who withholds their number gets a new contact with no number, the same as a browser caller. The agent can't block that contact. The worker also skips the call's Twilio price lookup. The trunk carries every business's calls, so a match on start time alone could pick another business's call.
 
 ### Calls the agent can't take
 
-A business out of minutes, on Free or at a Starter or Pro overage cap, still gets its calls. The admin rejects the GPT-Live session with SIP 503 before accepting it, and the trunk fails the call over to its disaster recovery URL, `/api/webhooks/twilio/voice`. That route asks `resolveNumberFallback` in `packages/domain` where the call goes, and answers with `<Dial>`:
+A business out of minutes, on Free or at a Starter or Pro overage cap, still gets its calls. The admin rejects the GPT-Live session with SIP 503 before accepting it, and the trunk fails the call over to its disaster recovery URL, `/api/webhooks/twilio/voice`. That route asks `resolveRefusedCallForward` in `packages/domain` where the call goes, and answers with a `<Dial>` whose `timeLimit` ends the call after 30 minutes (`FORWARDED_CALL_LIMIT_SECONDS`), instead of Twilio's default of four hours:
 
 1. The transfer number of the dialled number's agent.
 2. Otherwise, the owner's verified mobile. During a number trial, that's the trial's verified phone.
 3. With neither, `<Reject reason="busy"/>`, and the caller hears a busy signal.
 
-The route skips a forward to the dialled number itself, and to the line in Twilio's `ForwardedFrom`, because a line that forwards its missed calls to LobbyStack would send the call straight back. A trial number that runs out also moves off the trunk, so later calls reach the same route as its voice URL.
+The route skips a forward to the dialled number itself, and to the line in Twilio's `ForwardedFrom`, because a line that forwards its missed calls to LobbyStack would send the call straight back. Each candidate also has to pass `transferNumberRefusal`, the rule every number calls leave for follows: transfer numbers, staff phones and live transfers too. It refuses a country Twilio can't call, including one that shares an allowed calling code such as Jersey on +44, and a premium-rate, shared-cost or personal number, which libphonenumber reads from the number. During a trial without a verified mobile, it allows only US, Canadian and Puerto Rican numbers and mobiles verified in the business. Each forward the route makes records `voice.call_forwarded`, and a forward turned down at the forward limit records nothing. A trial number that runs out also moves off the trunk, so later calls reach the same route as its voice URL.
+
+Free takes 5 calls at once and Starter 10, phone and browser calls together, and Pro, Enterprise, self-hosted servers and partners' businesses have no limit (`concurrentCalls` in `billingPlanCatalog`). The admin checks the limit in the transaction that records the call. That transaction first takes a per-business advisory lock, so two calls racing for the last slot queue on it, and the second counts the first once the first commits.
+
+A call counts while it has no `ended_at`, except a blocked caller's. A call still open 35 minutes after it started counts no more: the worker ends every call by 30 minutes, so its end was lost to a crash or a webhook that never arrived. A refused call leaves no record. It fires `voice.concurrent_limit_reached` and posts a bell notification for the business's admins, at most one a day. An operator's own dashboard test call shows its error on screen and posts no notification. The landing site's demo business takes no part in the limit.
+
+Forwards on Twilio have a limit of their own with the same numbers: 5 in progress on Free and 10 on Starter, however many calls are open, and none on a plan without a limit. The next caller past it hears a busy signal. A business on all its calls at once still forwards the next call, and can't take any number of calls through its own phone. Before the voice webhook answers with the forward's `<Dial>`, `resolveRefusedCallForward` gets Twilio's `CallSid`, takes the same lock and counts the business's open forwards, and records `voice.call_forwarded` only for a forward it admits. An admitted forward gets a row in `refused_call_forwards`, keyed on Twilio's `CallSid`, with no caller details. The row stays out of the call log and billing. The `<Dial>`'s `action` is `/api/webhooks/twilio/voice?forwardEnded=<business ID>`, which Twilio requests when the forward ends, whoever hangs up. The route checks its signature like any Twilio request, ends the row, and hangs up. A retried webhook for the same `CallSid` gets the forward again without counting it twice. A forward still open 35 minutes after it started no longer counts, and the business's next forward deletes it. The staff-first webhook forwards a refused call the same way.
 
 Twilio fails over to the next origination URI, and then to the disaster recovery URL, on any final error except 2xx, 400, 404, 405, 410, 416, 482, 484, 486, and 6xx ([Twilio](https://www.twilio.com/docs/sip-trunking)). That's why the limit uses 503 and not 486. The other 503 rejections, a missing snapshot or a failed setup, reach the same forward. The function takes only a business and a number, so a white-label partner's businesses can reuse it.
 
-A Telnyx number has no disaster recovery URL. Telnyx retries a 503 from its second signaling address, so OpenAI sends a second `live.transport.incoming` for the same call and the admin refuses it again. Telnyx then forwards the call to the number stored as the Telnyx number's forward on failure. Each time the worker routes the number, it sets that forward to what `resolveRefusedCallForward` in `packages/domain` answers, and saves it in `phone_numbers.refused_calls_forward_to`. The Telnyx voice webhook uses the same function. A new transfer number or a newly verified owner phone queues a routing job for the business's Telnyx numbers, and so does moving a number to another agent. The hourly number sweep reroutes any number whose saved forward no longer matches, such as after a change of owner. With nowhere to forward, the worker turns forwarding off and the call fails.
+A Telnyx number has no disaster recovery URL, and a forward Telnyx stores has no time limit. Telnyx retries a 503 from its second signaling address, so OpenAI sends a second `live.transport.incoming` for the same call and the admin refuses it again. Telnyx then forwards the call to the number stored as the Telnyx number's forward on failure. Each time the worker routes the number, it sets that forward to what `resolveRefusedCallForward` in `packages/domain` answers, and saves it in `phone_numbers.refused_calls_forward_to`. The Telnyx voice webhook uses the same function. A new transfer number or a newly verified owner phone queues a routing job for the business's Telnyx numbers, and so does moving a number to another agent. The hourly number sweep reroutes any number whose saved forward no longer matches, such as after a change of owner. With nowhere to forward, the worker turns forwarding off and the call fails.
 
 Forwarding never accepts the GPT-Live session, so it uses no OpenAI audio and no plan minutes or transfer attempts, and the call gets no call record. Twilio bills the call at Programmable Voice rates instead of trunking rates: the inbound minutes on the number plus the outbound `<Dial>` leg, for as long as the forwarded call lasts. On 2026-10-24, US rates were $0.0085 a minute to receive on a local number ($0.0220 toll-free) and $0.0140 a minute to call out ([Twilio US voice pricing](https://www.twilio.com/en-us/voice/pricing/us)), about $0.023 a minute in all. Twilio may still bill a few seconds of the refused trunk leg.
+
+### Time limits and counts the carrier sets
+
+Two kinds of call leave their limits to the carrier:
+
+- **Live transfers on the trunk**: once OpenAI's leg ends after a REFER, Twilio connects the caller to the transfer number without a `<Dial>` from LobbyStack, so only the carrier's maximum call duration ends the call: four hours on Twilio, or 24 with the account's **24-Hour Maximum Call Duration** setting on ([Twilio](https://www.twilio.com/docs/sip-trunking/extended-call-duration)). The call stops counting toward calls at once when GPT-Live's session closes. A transfer from a staff-first number goes through the `refer` step, whose `<Dial>` stops at 30 minutes.
+- **Refused calls on Telnyx**: Telnyx forwards a call the agent refused to the number stored on the Telnyx number, with no time limit and no callback when it ends. LobbyStack can't tell when such a forward is over, so it limits forwards on Twilio only.
 
 ### Ring a staff phone first
 
@@ -124,7 +160,7 @@ One route, `/api/webhooks/twilio/staff-first/[step]`, checks Twilio's signature 
 2. `staff-prompt` tells the staff leg who's calling and waits for a key. `staff-press` bridges the call on a 1 and hangs up on anything else, so a voicemail never keeps the call.
 3. `staff-result` reads `DialBridged`, because Twilio reports `DialCallStatus=completed` when a voicemail answers and nobody presses 1. An accepted call gets a record, fires `call.completed`, and ends. `<Dial timeLimit>` stops it at 30 minutes. Anything else plays the handover message and dials GPT-Live.
 4. `receptionist-result` ends a call that ran its course. A refusal goes through `resolveRefusedCallForward`, as on the disaster recovery URL. A `DialSipResponseCode` of 603 gets `<Reject>`. A 503, a 486, or a refusal with no code gets the forward, or a busy signal when `resolveNumberFallback` finds nowhere to send it. The spike looked for `SipResponseCode`, which isn't Twilio's name for this field, so check `DialSipResponseCode` on a real refusal.
-5. `refer` dials the target in `ReferTransferTarget`, after checking `isTransferPhone`. `<Dial>` needs `referUrl`, or Twilio refuses the REFER with error 13802.
+5. `refer` dials the target in `ReferTransferTarget` for at most 30 minutes, after checking `isAllowedTransferPhone`. `<Dial>` needs `referUrl`, or Twilio refuses the REFER with error 13802.
 6. `fallback` is the number's voice fallback URL. It dials GPT-Live without reading the database, so a failed `incoming` still reaches the agent.
 
 The `<Sip>` address is `sip:<project>@sip.api.openai.com;transport=tls;secure=true?X-LobbyStack-Called=tel:<dialled number>`. Keep SRTP in the URI: the `secure="true"` attribute gets the call refused with `Live SIP calls require SRTP`. Staging and production share an OpenAI project, so a new header has to reach production before staging can use it.
@@ -138,7 +174,7 @@ Twilio's `<Say>` uses Amazon Polly voices, and Polly has no Serbian, Vietnamese,
 Dashboard test calls, the website widget, prospect demos, and the landing site demo all start at `/api/voice/live/session`. The browser sends its WebRTC offer, and the admin:
 
 1. checks who is calling: an operator from the dashboard, a widget session token from its allowed site, a prospect demo token, or the landing site's public demo business
-2. applies rate limits, checks the plan's minutes, and loads the business snapshot, projected for the call's agent
+2. applies rate limits, checks the plan's minutes and its calls at once, and loads the business snapshot, projected for the call's agent. A business at its limit gets 429 `concurrent_call_limit_reached` before the admin opens a GPT-Live session, since OpenAI bills a session that never starts
 3. creates the GPT-Live session, records the call, and asks the worker to attach
 4. returns OpenAI's answer so the browser connects its audio
 
@@ -150,7 +186,9 @@ The browser shows the call as connecting until the agent starts speaking, so the
 
 - The remote audio gets loud, by the worker's voice threshold.
 - A transcript delta with words arrives from either side. A delta covers audio that already started, so it trails the audio. A caller who speaks first also ends the wait, because the worker then stops sending the greeting.
-- 9 seconds pass after the peer connects, which covers a greeting from the worker's first command.
+- 9 seconds pass after the peer connects, which covers a greeting from the worker's first command or its first retry.
+
+If the browser refuses to play the agent's audio, for example under an autoplay rule, the hook reports it once through the call's `error` event with the reason `audio_blocked`, and tries again on the caller's next tap or key press. The call goes on.
 
 For an agent with no greeting, the session response has `agentGreets: false`, and the call goes live when the peer connects. The `connected` call event and its telemetry always fire when the peer connects. The caller can hang up from the orb during the wait.
 
@@ -160,11 +198,11 @@ The browser can only close the session. It can't change instructions or answer d
 
 Once attached, the worker owns the call until OpenAI closes the session. It:
 
-- speaks the business greeting as soon as the session starts
+- speaks the business greeting as soon as the session starts, or on a browser call once the caller's audio connects
 - saves each caller and agent turn to the transcript
 - transfers phone calls with a SIP REFER to the destination number, once GPT-Live has told the caller
 - hangs up after the agent's goodbye has played, when the agent ends the call
-- asks whether the caller is still there after 8 seconds without speech or keypad presses from either side, asks once more 8 seconds later, and ends the call with a goodbye after another 8 seconds. Its own questions don't start the count over; the caller speaking or pressing a key does. It doesn't ask while the caller waits on a transfer, types a PIN or is about to be hung up on. On November 2, a silent browser call with 10-second gaps heard both questions and the goodbye, and ended 46 seconds in.
+- asks whether the caller is still there after 8 seconds without speech or keypad presses from either side, asks once more 8 seconds later, and ends the call with a goodbye after another 8 seconds. Its own questions don't start the count over; the caller speaking or pressing a key does. The count starts once the caller has heard the agent's first words, and runs from when the agent's audio finishes playing. If the caller speaks first, or the greeting commands go unspoken, it starts then. It doesn't ask while the caller waits on a transfer, types a PIN or is about to be hung up on, or once the call starts ending. On November 2, a silent browser call with 10-second gaps heard both questions and the goodbye, and ended 46 seconds in.
 - ends the call at the duration limit. The limit is the minutes the call has reserved, and at most 30 minutes. When the admin sends no limit, as on an unlimited plan, the call stops at 30 minutes. A request still being answered pauses the silence timer.
 - records the final call state, billed seconds, and estimated cost
 - queues a copy of OpenAI's stored recording into LobbyStack storage, where the copy follows the plan's retention (see [Recordings](#recordings))
@@ -205,6 +243,8 @@ OpenAI documents `transport.answered` and `transport.failed` for outbound SIP le
 The worker ends phone calls with OpenAI's SIP hangup and browser calls with `session.close`. Either way it keeps the sideband open until `session.closed` brings the final usage, for up to 15 seconds. If the connection drops first, it records the latest `session.usage.updated` seconds, or its own measurement when that's larger, and logs `usageConfirmed: false` on `live.closed`.
 
 If the sideband connection fails before the session has sent anything, for example when OpenAI answers it with a 504, the worker reconnects up to 3 times, after about 250 ms, 500 ms and 1 second. Once the session has sent an event, a dropped sideband ends the call, because a new connection replays the last 3 seconds of events and could answer a request twice.
+
+Replayed events keep their original `event_id`, as OpenAI's [server-side controls guide](https://developers.openai.com/api/docs/guides/voice-server-controls?api=live) describes. The worker keeps the IDs of the events it handled for each of the last 128 sessions it attached to, up to 1,024 per session. When it attaches to a session again, for example for a retried webhook delivery after its first sideband closed, it skips a replayed event with a known ID, so a request, a keypad press or transcript words aren't handled twice. Reflected audio has no `event_id` and always goes through. A recovery after a crash attaches only once the dead worker's lock has expired, at least 20 seconds after the crash, so its 3-second replay holds only events the dead worker never received.
 
 The replay window also limits how late the worker can attach. The admin gives a cold worker 10 seconds, but an attach more than 3 seconds after a phone call's session started misses `session.started` and the caller's first words. The delegation event carries no request text, so the worker can't recover them. It flags the attach as late when `session.started` never arrives, or when its first event sits more than 3.5 seconds into the session. Each delegated request then tells the agent that the conversation is missing its start, so the agent asks the caller for missing details instead of guessing. `live.closed` logs `lateAttach` and `firstEventMs`, the session time of the first event the worker received.
 
@@ -289,8 +329,8 @@ The admin and worker read these variables:
 | `OPENAI_WEBHOOK_SECRET` | admin | Verifies OpenAI's incoming-call webhook. Phone path only. |
 | `INTERNAL_SERVICE_TOKEN` | admin, worker | Authenticates the admin's attach request to the worker. |
 | `WORKER_INTERNAL_URL` | admin | Private URL of the worker's HTTP port, for example `http://worker:3002`. |
-| `TELEPHONY_NUMBERS` | admin, worker | The carriers that may sell numbers in each country, in the order to try them, such as `US:telnyx,*:twilio>telnyx`. Defaults to Twilio, then Telnyx, then Zadarma, skipping any without credentials. See [Choose carriers](#choose-carriers). |
-| `TELEPHONY_VERIFY`, `TELEPHONY_LOOKUP` | admin | The carrier for the onboarding phone code and the line type check. Each defaults to `twilio`. |
+| `TELEPHONY_NUMBERS` | admin, worker | The carrier that sells numbers in each country, such as `US:telnyx,*:twilio`. Defaults to `*:twilio`. Zadarma sells only in Serbia, and only with `RS:zadarma`. See [Choose carriers](#choose-carriers). |
+| `TELEPHONY_VERIFY`, `TELEPHONY_LOOKUP` | admin | The carrier for the onboarding phone code and the line type check. Each defaults to `twilio`. With `TELEPHONY_LOOKUP=telnyx`, a line Telnyx can't place, such as "fixed line or mobile", is looked up at Twilio too when Twilio is configured, since a free trial takes only a line a carrier calls a mobile. |
 | `TELEPHONY_ALERT_SMS`, `TELEPHONY_ALERT_SMS_FROM` | admin, worker | The carrier and number of the shared sender. The number falls back to `TWILIO_ALERT_SMS_FROM`, and the carrier defaults to `twilio`. |
 | `TWILIO_SIP_TRUNK_SID` | worker | Adds new phone numbers to the SIP trunk. The worker refuses to provision a number without it. |
 | `TWILIO_GB_BUNDLE_SID` | worker | The approved Twilio regulatory bundle for UK mobile numbers. The worker won't buy a UK number without it. |
@@ -309,12 +349,13 @@ The admin and worker read these variables:
 | `TELNYX_VERIFY_PROFILE_ID` | admin | The Telnyx Verify profile for the onboarding phone code, when `TELEPHONY_VERIFY` is `telnyx`. |
 | `ZADARMA_API_KEY`, `ZADARMA_API_SECRET` | admin, worker | The Zadarma API keys, from **my.zadarma.com/api**. Without them, the deployment has no Zadarma carrier. See [Use Zadarma](#use-zadarma). |
 | `ZADARMA_DOCUMENTS_GROUP_ID` | admin, worker | The id of the documents group in the Zadarma account that a number order goes under. Without it, a search skips Zadarma. |
-| `ZADARMA_SIP_HOST` | worker | The host, and port when it isn't 5060, of the SIP server in `docker/asterisk` that Zadarma sends each number's calls to. |
+| `ZADARMA_SIP_HOST` | admin, worker | The host, and port when it isn't 5060, of the SIP server in `docker/asterisk` that Zadarma sends each number's calls to. |
+| `NUMBER_ORDERS_PER_DAY` | admin | How many numbers customers can order by city in a day, across every business. Defaults to 10. An order past it is refused. |
 | `ZADARMA_NUMBER_PURPOSE` | worker | Optional. The purpose each Zadarma order states. Defaults to answering business calls with an AI voice receptionist. |
 | `TELNYX_GB_REQUIREMENT_GROUP_ID`, `TELNYX_AU_REQUIREMENT_GROUP_ID`, `TELNYX_NZ_REQUIREMENT_GROUP_ID`, `TELNYX_RS_REQUIREMENT_GROUP_ID` | admin, worker | The approved Telnyx requirement group a number order in that country goes under, when `TELEPHONY_NUMBERS` sends the country to Telnyx. |
 
 The admin also reads the bundle variables: it offers numbers only in the countries whose bundle is set. Set `TWILIO_GB_BUNDLE_SID`, `TWILIO_AU_BUNDLE_SID` and `TWILIO_AU_ADDRESS_SID` on the admin too.
-| `WEB_CALL_MAX_DURATION_MS` | admin | Optional cap on browser call length. |
+| `WEB_CALL_MAX_DURATION_MS` | admin | Optional browser call length, in milliseconds. Defaults to 10 minutes, up to 30. |
 | `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | worker | Railway's time between SIGTERM and SIGKILL. Set it to `1860` so calls can finish during a deploy. See [Deploy the worker during calls](#deploy-the-worker-during-calls). |
 | `LIVE_DRAIN_TIMEOUT_MS` | worker | How long a shutdown lets calls finish on their own before it ends them with a goodbye. Set it on Dokploy and any platform other than Railway. Overrides the timeout derived from `RAILWAY_DEPLOYMENT_DRAINING_SECONDS`. |
 | `WEB_CALL_PUBLIC_BUSINESS_SLUG`, `WEB_CALL_ALLOWED_ORIGINS` | admin | The business the landing demo calls, and the sites allowed to start it. |
@@ -374,21 +415,50 @@ To set up a country:
 
 Until you set a country's bundle, number claims there fail with an error that includes the missing variable's name.
 
+### Let businesses register for their own numbers
+
+In France, Germany, Mexico, Spain and Italy, the regulator wants the business that answers the number on the paperwork, so LobbyStack can't buy those numbers under a bundle of its own. The business sends what the carrier asks for from the dashboard instead, and the worker buys its number once the carrier approves. [International numbers](../specs/international-numbers.md) has the research and the flow.
+
+1. Set `NUMBER_REGISTRATION_COUNTRIES` on the admin and the worker, such as `FR,DE,MX`. Open one country at a time.
+2. Route Spain and Italy to Telnyx with `TELEPHONY_NUMBERS`, such as `ES:telnyx,IT:telnyx,*:twilio`, because Twilio sells no numbers there that take calls.
+3. For Twilio, set `TWILIO_REGULATORY_EMAIL` on the admin to a mailbox someone reads. Twilio requires an email on every bundle and writes to it about the review.
+
+The admin reads the carrier's requirements, cached for a day, and builds the form from them. On submission it creates the carrier's address, end user, documents and bundle, or Telnyx's address, documents and requirement group, and submits it in the same request. Files pass through memory to the carrier, and `number_registrations` keeps only the carrier's IDs and the outcome. Twilio reports status changes to `/api/webhooks/twilio/regulatory`, and the worker's `numberRegistration.sweep` reads every registration in review each half hour, because Telnyx sends no webhook for requirement groups. Once the carrier approves, `numberRegistration.purchase` picks a number in the area the business chose and buys it under the business's bundle and address, or its requirement group.
+
+A paying business needs the extra numbers add-on before it sends its documents, and its number bills at the carrier's price through it, even as its first number. A business that doesn't pay can send its documents for the free trial when the number costs $7 a month or less, once it passes every free trial's checks: the phone step accepts a mobile from these countries, and the submission needs one verified in the number's country. `app.reserve_registered_number_claim` checks again when it reserves the number as the trial, which transfers calls only to that mobile, as every trial does. If the business used its trial before the carrier approves, the registration stays approved and buys the number once the business pays.
+
 ## Choose carriers
 
-One deployment can buy numbers from Twilio, Telnyx and Zadarma at once and send each capability to a carrier. Every setting defaults to Twilio. A deployment with credentials for only Twilio works as it did before carriers were configurable, and one with both falls back to Telnyx when a number search finds nothing at Twilio.
+One deployment can buy numbers from Twilio, Telnyx and Zadarma at once and send each capability to one of them. Every setting defaults to Twilio, so a deployment that sets none works as it did before carriers were configurable.
 
 Requests go to a carrier by these rules:
 
 - **Operations on a number**: texts from it, its webhooks, routing it, releasing it, pricing its calls and its fallback all go to the carrier that owns it. `phone_numbers.carrier` records the owner, and `messages.carrier` and `calls.carrier` record the carrier each text and phone call used.
-- **Number search and purchase**: `TELEPHONY_NUMBERS` lists the carriers to try for each country, joined with `>`, with `*` for the countries it doesn't list. A country with one carrier uses only that one. A search asks the first carrier and moves to the next when the first has no credentials, has no registration for the country, fails, or has no numbers. A country the setting doesn't list tries Twilio, then Telnyx, then Zadarma. Each number comes from the carrier that showed it. The signed number offer names the carrier, so the worker buys from it, and a purchase that fails doesn't move to another carrier. The search logs `telephony.number_search_fallback` each time it gives up on a carrier.
+- **Number search and purchase**: `TELEPHONY_NUMBERS` picks the carrier by country, with `*` for the countries it doesn't list. The signed number offer names the carrier, so the worker buys from the carrier that showed the number. A carrier left blank stays Twilio, and Twilio sells no numbers in Serbia, so Serbia needs `RS:zadarma`.
 - **Verify, Lookup and the shared sender**: `TELEPHONY_VERIFY`, `TELEPHONY_LOOKUP` and `TELEPHONY_ALERT_SMS` each name one carrier.
 
 A malformed setting, such as an unknown carrier or a country listed twice, stops the worker at boot and fails the admin's first telephony request. Each carrier lives in `packages/providers/src/<carrier>/` behind the interfaces in `packages/providers/src/telephony/types.ts`, and `createTelephony` builds every carrier that has credentials. Adding a carrier means an adapter, its id in `CARRIER_IDS`, and its webhook routes under `/api/webhooks/<carrier>/`.
 
-Countries outside the US, Canada and Puerto Rico appear in the number picker only when a carrier `TELEPHONY_NUMBERS` tries for them has their registration: a Twilio bundle, or a Telnyx requirement group.
+Countries outside the US, Canada and Puerto Rico appear in the number picker only when the carrier `TELEPHONY_NUMBERS` sends them to has their registration: a Twilio bundle, a Telnyx requirement group, or Zadarma's documents group.
 
 A country neither carrier sells numbers in can use a number the business already has, from a local carrier or a reseller. The carrier sends its calls to a SIP server you run, and an operator attaches the number to the business by hand. [Answer calls on a number from another carrier](./external-numbers.md) explains it.
+
+### Numbers released at the carrier
+
+When someone releases a number in the Twilio Console or the Telnyx portal, its `phone_numbers` row stays `active` until the worker notices. The worker notices in two ways:
+
+- **A job calls the carrier for the number**: a release or routing job that gets a 404 marks the number released with the reason `carrier_missing` (`markNumberMissingAtCarrier`).
+- **The daily check**: `phoneNumber.reconcileCarrier` lists every number on each carrier account and compares the list with the active numbers in every business, by the carrier's ID only. It marks released the missing numbers that a free trial or an ended plan was giving up. A missing number that a plan pays for stays active, and the worker logs its row ID in `ops.carrier_reconciliation`.
+
+The daily check buys, releases and changes nothing at the carrier, and it skips the shared sender. It marks a number for a carrier only after three checks pass:
+
+- The same credentials reach a resource this deployment set up: the SIP trunk in `TWILIO_SIP_TRUNK_SID`, or the Telnyx TeXML application, outbound voice profile or messaging profile
+- The list matches the total the carrier reports
+- At least one of the deployment's numbers appears in the list
+
+When a check fails, the daily check changes nothing for that carrier and records the reason in `ops.carrier_numbers_reconciled`.
+
+The hourly `phoneNumber.reclaim` sweep also picks up a number a release left `reclaiming` for over an hour, such as when its worker stopped, and releases it again.
 
 ## Use Telnyx
 
@@ -423,13 +493,14 @@ Run `pnpm voice:call` against a staging Telnyx number before you send production
 
 ## Use Zadarma
 
-LobbyStack buys numbers from Zadarma in Serbia only. Twilio has none there, so a search for Serbia skips Twilio, and it asks Telnyx before Zadarma when `TELNYX_RS_REQUIREMENT_GROUP_ID` is set. Serbia is in the number picker once Telnyx or Zadarma can sell there, and it is paid only, with no free trial. Zadarma can't send a call to OpenAI, so each Zadarma number points at the SIP server in `docker/asterisk`, which passes the call on. [Answer calls on a number from another carrier](./external-numbers.md) explains that server. To set it up:
+LobbyStack buys numbers from Zadarma in Serbia only. Twilio has none there, so a deployment opts in with `TELEPHONY_NUMBERS=RS:zadarma`. Serbia is in the number picker once Zadarma can sell there, and it is paid only, with no free trial. Zadarma can't send a call to OpenAI, so each Zadarma number points at the SIP server in `docker/asterisk`, which passes the call on. [Answer calls on a number from another carrier](./external-numbers.md) explains that server. To set it up:
 
 1. Create API keys at **my.zadarma.com/api**. Set them as `ZADARMA_API_KEY` and `ZADARMA_API_SECRET` on the admin and the worker.
 2. In the Zadarma account, create a documents group with the company's registration papers and address, which the country's regulator asks for.
 3. Run `scripts/operations/zadarma-check.ts` (`pnpm exec tsx --tsconfig scripts/tsconfig.json scripts/operations/zadarma-check.ts`). It orders and changes nothing. It signs real requests, lists your documents groups with their ids, says whether each group is verified for the country's landline destinations, and prints what's left to set. Set the id of the group to use as `ZADARMA_DOCUMENTS_GROUP_ID` on the admin and the worker.
-4. Run the SIP server. Set its address as `ZADARMA_SIP_HOST` on the worker, and put Zadarma's addresses in the server's `CARRIER_IPS`.
-5. Keep the account's balance above what a number costs, because an order charges it, and turn on automatic top-up in the account so a customer's order doesn't fail for an empty balance.
+4. Run the SIP server. Set its address as `ZADARMA_SIP_HOST` on the admin and the worker, and put Zadarma's addresses in the server's `CARRIER_IPS`.
+5. Set `TELEPHONY_NUMBERS=RS:zadarma` on the admin and the worker, keeping any other entries you have, such as `RS:zadarma,US:telnyx`.
+6. Keep the account's balance above what a number costs, because an order charges it, and turn on automatic top-up in the account so a customer's order doesn't fail for an empty balance.
 
 From then on nothing is set by hand for a number. A customer in Serbia picks one in the number step, the worker orders it under the documents group, and when Zadarma activates it the worker routes it to the SIP server and gives it to the business. A number the account already holds in that city, with no business on it, goes out first and nothing is ordered. The SIP server needs nothing per number, since it answers any number Zadarma sends it.
 

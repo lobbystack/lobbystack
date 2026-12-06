@@ -8,7 +8,7 @@ author: "Équipe LobbyStack"
 category: "Comparaisons"
 featured: false
 coverImage: "/illustrations/best-hvac-answering-services-hero.webp"
-coverImageAlt: "Carte beige clair avec un petit motif de points et le titre « Best HVAC answering services in 2026: live and AI » en lettres noires"
+coverImageAlt: "Couverture crème avec une ombre douce et le titre anglais « Best HVAC answering services in 2026: live and AI »"
 locale: "fr"
 canonicalSlug: "best-hvac-answering-services"
 ---
@@ -122,11 +122,11 @@ Le forfait à 49 $ de Rosie ne réserve que par un lien envoyé par SMS et n'off
 
 ### LobbyStack (le nôtre) : le meilleur pour les entreprises sur Google Calendar, Cal.com ou Calendly dont les clients parlent plusieurs langues
 
-Le forfait Starter de LobbyStack coûte 30 $ par mois pour 150 minutes, puis 0,20 $ la minute. Pro coûte 100 $ pour 500 minutes, puis 0,18 $. En facturation annuelle, ils reviennent à 24 $ et 80 $ par mois, et aucun forfait n'a de frais de mise en service. LobbyStack compte l'utilisation à la seconde, et les appels de moins de 10 secondes ou ceux qu'il termine comme spam ne comptent pas. Les forfaits ne limitent pas le nombre d'appels auxquels il répond en même temps, et les appels simultanés puisent dans les mêmes minutes.
+Le forfait Starter de LobbyStack coûte 30 $ par mois pour 150 minutes, puis 0,20 $ la minute. Pro coûte 100 $ pour 500 minutes, puis 0,18 $. En facturation annuelle, ils reviennent à 24 $ et 80 $ par mois, et aucun forfait n'a de frais de mise en service. LobbyStack compte l'utilisation à la seconde, et les appels de moins de 10 secondes ou ceux qu'il termine comme spam ne comptent pas. Starter répond à 10 appels en même temps et Pro n'a pas de limite ; les appels simultanés puisent dans les mêmes minutes.
 
-Chaque appel commence dans la langue par défaut de l'entreprise : anglais, français, espagnol, serbe, allemand, portugais du Brésil, italien ou néerlandais. Le réceptionniste répond ensuite dans la langue de l'appelant : plus de 70 langues avec GPT-Live d'OpenAI, dont l'espagnol et le serbe. Vous décidez en langage courant quels appels sont urgents, et il peut les transférer vers un numéro. Si le transfert échoue, il propose de prendre un message, et votre équipe peut recevoir une alerte « Transfert d'appel échoué ». Il réserve dans Google Calendar, Cal.com ou Calendly et, si l'appelant accepte, envoie par SMS une confirmation et un rappel 24 heures avant aux numéros américains et canadiens.
+LobbyStack parle plus de 70 langues avec GPT-Live d'OpenAI, dont l'espagnol et le serbe. Le réceptionniste répond dans la langue de l'appelant. Vous décidez en langage courant quels appels sont urgents, et il peut les transférer vers votre numéro de transfert. Si le transfert échoue, il propose de prendre un message, et votre équipe peut recevoir une alerte « Transfert d'appel échoué ». Il réserve dans Google Calendar, Cal.com ou Calendly et, si l'appelant accepte, envoie par SMS une confirmation et un rappel 24 heures avant aux numéros américains et canadiens.
 
-LobbyStack ne se synchronise ni avec ServiceTitan, ni avec Housecall Pro, ni avec Jobber, et il ne réserve que dans Google Calendar, Cal.com ou Calendly. Les transferts vont vers un seul numéro, sans présenter l'appelant au technicien, et vous n'avez pas de rotation de garde. Aucun agent humain ne prend le relais, et l'IA ne répond pas aux SMS. Le forfait Gratuit vous donne 30 minutes vocales et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Voyez comment il traite les appels urgents sur la page [réceptionniste IA en chauffage et climatisation](/fr/solutions/ai-receptionist-for-hvac/).
+LobbyStack ne se synchronise ni avec ServiceTitan, ni avec Housecall Pro, ni avec Jobber, et il ne réserve que dans Google Calendar, Cal.com ou Calendly. Les appels urgents vont vers votre numéro de transfert, sans présenter l'appelant au technicien, et vous n'avez pas de rotation de garde. Aucun agent humain ne prend le relais, et l'IA ne répond pas aux SMS. Le forfait Gratuit vous donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Voyez comment il traite les appels urgents sur la page [réceptionniste IA en chauffage et climatisation](/fr/solutions/ai-receptionist-for-hvac/).
 
 ## Combien coûte une permanence téléphonique en chauffage et climatisation ?
 
@@ -160,7 +160,7 @@ LobbyStack ne facture de frais de mise en service sur aucun forfait. Sur Starter
 
 ## Un service de réponse téléphonique peut-il joindre votre technicien de garde ?
 
-Oui, s'il travaille à partir de votre calendrier de garde. A Message Center, MAP et SAS disent en suivre un, et peuvent donc joindre la personne de garde cette nuit-là. La plupart des services IA envoient les appels urgents vers un numéro d'escalade, essaient tour à tour une courte liste de contacts ou font sonner une file d'équipe. LobbyStack utilise un seul numéro. Pour couvrir les nuits et les week-ends sans plus, voyez notre page [réponse hors horaires pour entrepreneurs](/fr/solutions/after-hours-answering-service-for-contractors/).
+Oui, s'il travaille à partir de votre calendrier de garde. A Message Center, MAP et SAS disent en suivre un, et peuvent donc joindre la personne de garde cette nuit-là. La plupart des services IA envoient les appels urgents vers un numéro d'escalade, essaient tour à tour une courte liste de contacts ou font sonner une file d'équipe. LobbyStack les envoie vers votre numéro de transfert. Pour couvrir les nuits et les week-ends sans plus, voyez notre page [réponse hors horaires pour entrepreneurs](/fr/solutions/after-hours-answering-service-for-contractors/).
 
 | Service | Appels urgents | Calendrier de garde | Langues |
 |---|---|---|---|
@@ -177,7 +177,7 @@ Oui, s'il travaille à partir de votre calendrier de garde. A Message Center, MA
 | Sameday AI | L'Emergency line fait sonner tous les membres les nuits et les week-ends | Files à tour de rôle | Multilingue sur Enterprise |
 | Goodcall | Flux d'orientation et de répartition ; transfert vers un contact d'escalade, jusqu'à trois essais | Non décrit | Non publiées |
 | Rosie | Transferts dès 149 $ ; en cascade sur 299 $ | La cascade essaie plusieurs numéros | Anglais, espagnol |
-| LobbyStack (le nôtre) | Vos règles décident de l'urgence ; transfert vers un numéro ; message et alerte si le transfert échoue | Un numéro de transfert que vous changez dans les réglages | Commence dans l'une des 8 langues au choix, répond dans plus de 70 langues |
+| LobbyStack (le nôtre) | Vos règles décident de l'urgence ; transfert vers votre numéro de transfert ; message et alerte si le transfert échoue | Pas de planning ; vous changez le numéro de transfert dans les réglages | Parle plus de 70 langues |
 
 ### Les services qui suivent un calendrier de garde
 
@@ -226,7 +226,7 @@ Relevez sur votre facture de téléphone le nombre d'appels et leur durée moyen
 
 ### 2. Passez trois appels tests avant de signer
 
-Appelez chaque finaliste trois fois : une panne de chauffage à 2 h du matin avec un bébé à la maison, une demande d'entretien saisonnier et un appelant hispanophone. Vérifiez qui a répondu, ce que disait le résumé et si le technicien de garde a reçu l'appel. Essais : PATLive 14 jours, SAS 14 jours ou 200 minutes, essais gratuits chez MAP et Housecall Pro, Rosie 7 jours, forfait IA Free de Smith.ai, et LobbyStack Gratuit, avec 30 minutes et un numéro américain ou canadien gratuit pendant 14 jours.
+Appelez chaque finaliste trois fois : une panne de chauffage à 2 h du matin avec un bébé à la maison, une demande d'entretien saisonnier et un appelant hispanophone. Vérifiez qui a répondu, ce que disait le résumé et si le technicien de garde a reçu l'appel. Essais : PATLive 14 jours, SAS 14 jours ou 200 minutes, essais gratuits chez MAP et Housecall Pro, Rosie 7 jours, forfait IA Free de Smith.ai, et LobbyStack Gratuit, avec 30 minutes par mois et un numéro américain ou canadien gratuit pendant 14 jours.
 
 ### 3. Lisez les conditions de facturation et les frais
 
@@ -248,7 +248,7 @@ Oui. Demandez à votre opérateur de renvoyer les appels à la fermeture. PATLiv
 
 ### Un service de réponse téléphonique peut-il répondre en espagnol ?
 
-Oui. AnswerForce, PATLive, MAP, Ruby, Nexa, Rosie et les forfaits IA de Smith.ai annoncent l'anglais et l'espagnol, et les forfaits humains de Smith.ai facturent 1,00 $ par appel pour une ligne espagnole dédiée. SAS propose l'espagnol, mais cite deux prix. LobbyStack ouvre chaque appel dans l'une des huit langues au choix, puis répond dans la langue de l'appelant, parmi plus de 70 langues, dont l'espagnol.
+Oui. AnswerForce, PATLive, MAP, Ruby, Nexa, Rosie et les forfaits IA de Smith.ai annoncent l'anglais et l'espagnol, et les forfaits humains de Smith.ai facturent 1,00 $ par appel pour une ligne espagnole dédiée. SAS propose l'espagnol, mais cite deux prix. LobbyStack parle plus de 70 langues, dont l'espagnol.
 
 ### Que se passe-t-il si le technicien de garde ne répond pas ?
 
@@ -282,4 +282,4 @@ Sources, toutes consultées le 9 octobre 2026 :
 - **Jobber ou Housecall Pro :** essayez d'abord le réceptionniste intégré.
 - **La réservation dans Google Calendar, Cal.com ou Calendly, le débordement et les appels hors horaires pour 30 $ à 100 $ par mois, avec des appelants qui parlent d'autres langues :** LobbyStack.
 
-Vous voulez entendre LobbyStack prendre un appel pour une panne de chauffage avant de payer ? [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) et testez-le avec 30 minutes vocales et un numéro gratuit pendant 14 jours, sans carte. Les forfaits payants n'ont aucuns frais de mise en service, et vous pouvez résilier depuis les réglages de facturation, sans frais de résiliation. Voyez ensuite comment fonctionnent les appels urgents, les réservations et les transferts sur la page [réceptionniste IA en chauffage et climatisation](/fr/solutions/ai-receptionist-for-hvac/).
+Vous voulez entendre LobbyStack prendre un appel pour une panne de chauffage avant de payer ? [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) et testez-le avec 30 minutes vocales par mois et un numéro gratuit pendant 14 jours, sans carte. Les forfaits payants n'ont aucuns frais de mise en service, et vous pouvez résilier depuis les réglages de facturation, sans frais de résiliation. Voyez ensuite comment fonctionnent les appels urgents, les réservations et les transferts sur la page [réceptionniste IA en chauffage et climatisation](/fr/solutions/ai-receptionist-for-hvac/).

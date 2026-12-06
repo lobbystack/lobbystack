@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Vodiči"
 featured: false
 coverImage: "/illustrations/how-to-create-an-ai-receptionist-hero.webp"
-coverImageAlt: "Bež LobbyStack naslovna kartica sa naslovom How to create an AI receptionist with Claude or ChatGPT"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „How to create an AI receptionist with Claude or ChatGPT“"
 locale: "sr"
 canonicalSlug: "how-to-create-an-ai-receptionist"
 ---
@@ -31,7 +31,7 @@ Nemate sajt? Izaberite **Nemam sajt**, pa otpremite dokumente ili nalepite tekst
 
 ## Korak 2: Podesite pozdrav i jezik
 
-Napišite prvu rečenicu koju pozivaoci čuju, na primer „Hvala što ste pozvali Northside Dental, kako mogu da pomognem?“ Izaberite jezik na kom pozivi počinju: engleski, francuski, španski, srpski, nemački, portugalski, italijanski ili holandski. Recepcioner menja jezik kada pozivalac to zatraži ili govori drugi jezik.
+Napišite prvu rečenicu koju pozivaoci čuju, na primer „Hvala što ste pozvali Northside Dental, kako mogu da pomognem?“ Izaberite jezik pozdrava. LobbyStack govori više od 70 jezika, a recepcioner menja jezik kada pozivalac to zatraži ili govori drugi jezik.
 
 Nove firme počinju sa glasom Marin, a kasnije možete da izaberete neki drugi od [GPT-Live glasova](/sr/blog/openai-voices/). LobbyStack ne klonira glasove.
 
@@ -39,7 +39,7 @@ Nove firme počinju sa glasom Marin, a kasnije možete da izaberete neki drugi o
 
 Započnite probni poziv i govorite kao što bi pozivalac govorio. Pitajte za cene, radno vreme i ono što kupci uvek pogrešno razumeju. Svaki pogrešan odgovor vam govori šta treba da dodate u koraku 6.
 
-Probni pozivi se računaju u 30 minuta razgovora iz paketa Free, pa neka budu kratki.
+Probni pozivi se računaju u 30 minuta razgovora mesečno iz paketa Free, pa neka budu kratki.
 
 ## Korak 4: Nabavite broj telefona
 

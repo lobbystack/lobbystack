@@ -68,7 +68,7 @@ Un réceptionniste IA suffit si la plupart de vos appels suivent le même chemin
 
 Avec LobbyStack, par exemple :
 
-- l'appel commence en français quand le français est votre langue par défaut, et passe à l'anglais si l'appelant le parle ;
+- il parle plus de 70 langues, répond en français et passe à l'anglais si l'appelant le parle ;
 - il répond à partir de votre site web, de vos documents et des prix que vous lui donnez ;
 - il réserve dans Google Calendar, Cal.com ou Calendly et texte la confirmation aux clients qui acceptent ;
 - il transfère les appels urgents à votre cellulaire et prend un message pour le reste, avec une alerte par courriel ou par texto.
@@ -103,4 +103,4 @@ Pour les appels courants, oui. Pour les courriels, les factures et les dossiers,
 
 ## Essayez un réceptionniste IA avant d'engager quelqu'un
 
-Le forfait gratuit de LobbyStack inclut 30 minutes vocales et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Ajoutez vos services en français, appelez-le avec vos vraies questions, et voyez quelle part de vos appels il prend seul. [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) ou lisez notre page [réceptionniste IA au Québec](/fr/solutions/ai-receptionist-quebec/).
+Le forfait gratuit de LobbyStack inclut 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Ajoutez vos services en français, appelez-le avec vos vraies questions, et voyez quelle part de vos appels il prend seul. [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) ou lisez notre page [réceptionniste IA au Québec](/fr/solutions/ai-receptionist-quebec/).

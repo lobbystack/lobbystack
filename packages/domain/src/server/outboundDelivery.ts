@@ -16,8 +16,13 @@ import { claimSmsOptInConfirmation, releaseSmsOptInConfirmation } from "./smsOpt
 import { businessNumberCarrier } from "./smsSender";
 import { estimateSmsSegments } from "./usage";
 import { verificationCodeSmsBody } from "./verificationCode";
+import { issueWebCallPhoneCode, markWebCallPhoneCodeSent, releaseWebCallPhoneCode } from "./webCallPhoneChecks";
 
-type EmailProvider = { sendTemplate(input: { template: "operator_alert" | "call_summary"; to: string; subject?: string; variables: Record<string, string>; brand: EmailBrand; idempotencyKey: string; from?: string; replyTo?: string }): Promise<{ messageId: string }> };
+type EmailProvider = {
+  sendTemplate(input: { template: "operator_alert" | "call_summary"; to: string; subject?: string; variables: Record<string, string>; brand: EmailBrand; idempotencyKey: string; from?: string; replyTo?: string }): Promise<{ messageId: string }>;
+  /** Whether a send failed because the mail provider refused the recipient for good, such as an address on a reserved test domain. */
+  isRecipientRejection?(error: unknown): boolean;
+};
 
 /** The adapters a delivery goes out through: the telephony carriers and SMTP in production, fakes in tests. */
 export type OutboundProviders = {
@@ -30,6 +35,7 @@ export type OutboundProviders = {
 export type OutboundDelivery =
   | { kind: "message"; businessId: string; messageId: string }
   | { kind: "changeCode"; businessId: string; verificationId: string; code: string; to: string; from: string }
+  | { kind: "webCallCode"; businessId: string; checkId: string }
   | { kind: "verificationCode"; businessId: string; attemptId: string; locale?: string }
   | { kind: "notification"; businessId: string; notificationId: string }
   | { kind: "operatorNotification"; businessId: string; deliveryId: string };
@@ -128,12 +134,22 @@ export async function deliverOutbound(context: DomainContext, providers: Outboun
     if (permanentCode) {
       // The carrier rejects this destination on every attempt, so don't retry.
       await lease.close("failed", `${carrierName(sms?.carrier)} error ${permanentCode}.`);
+      if (outgoing.channel === "sms") await recordSmsDelivery(context, { delivery, entityId: lease.id, carrier: sms?.carrier, providerStatus: "rejected" });
+      return skipped;
+    }
+    if (outgoing.channel === "email" && providers.email?.isRecipientRejection?.(error)) {
+      // The mail provider refuses this address on every attempt, so don't retry or report it.
+      await lease.close("failed", "The mail provider rejected the recipient.");
       return skipped;
     }
     if (execution.isFinalAttempt === false) await lease.release();
-    else await lease.close("failed", "Provider delivery failed.");
+    else {
+      await lease.close("failed", "Provider delivery failed.");
+      if (outgoing.channel === "sms") await recordSmsDelivery(context, { delivery, entityId: lease.id, carrier: sms?.carrier, providerStatus: "rejected" });
+    }
     throw error;
   }
+  if (outgoing.channel === "sms") await recordSmsDelivery(context, { delivery, entityId: lease.id, carrier: sms?.carrier, providerStatus: "accepted" });
   for (let attempt = 1; ; attempt += 1) {
     try {
       await lease.markSent(providerMessageId, sms?.carrier ?? "twilio");
@@ -151,6 +167,23 @@ export async function deliverOutbound(context: DomainContext, providers: Outboun
   }
   await optIn?.bill();
   return { status: "completed", entityId: lease.id };
+}
+
+/**
+ * Records a text the carrier took, as sms.delivery_accepted, or one it
+ * refused, as sms.delivery_failed. Every text goes out here, codes included,
+ * so these count SMS volume by kind. A carrier's later report that a text
+ * failed records sms.delivery_failed too. Never fails the delivery.
+ */
+async function recordSmsDelivery(context: DomainContext, input: { delivery: OutboundDelivery; entityId: string; carrier: CarrierId | undefined; providerStatus: "accepted" | "rejected" }): Promise<void> {
+  const { businessId } = input.delivery;
+  await recordProductEventBestEffort(context, {
+    name: input.providerStatus === "accepted" ? "sms.delivery_accepted" : "sms.delivery_failed",
+    businessId,
+    distinctId: getPostHogDistinctIdForBusinessSystem(businessId),
+    actorType: "worker",
+    properties: { messageId: input.entityId, channel: "sms", provider: input.carrier ?? "twilio", providerStatus: input.providerStatus, deliveryContext: input.delivery.kind },
+  });
 }
 
 type SendText = (body: string, statusCallback?: string) => Promise<string>;
@@ -248,6 +281,7 @@ function leaseFor(context: DomainContext, delivery: OutboundDelivery): Lease {
   switch (delivery.kind) {
     case "message": return messageLease(context, delivery);
     case "changeCode": return changeCodeLease(context, delivery);
+    case "webCallCode": return webCallCodeLease(context, delivery);
     case "verificationCode": return verificationCodeLease(context, delivery);
     case "notification": return notificationLease(context, delivery);
     case "operatorNotification": return operatorNotificationLease(context, delivery);
@@ -290,6 +324,22 @@ function changeCodeLease(context: DomainContext, input: { businessId: string; ve
     markSent: () => markAppointmentChangeOtpSent(context, ids),
     release: () => releaseAppointmentChangeOtp(context, ids),
     close: () => releaseAppointmentChangeOtp(context, ids),
+  };
+}
+
+function webCallCodeLease(context: DomainContext, input: { businessId: string; checkId: string }): Lease {
+  const ids = { businessId: input.businessId, checkId: input.checkId };
+  let issued: Awaited<ReturnType<typeof issueWebCallPhoneCode>> = null;
+  return {
+    id: input.checkId,
+    // Claiming makes the code. Only its hash is stored.
+    claim: async () => Boolean(issued = await issueWebCallPhoneCode(context, ids)),
+    // Another run holds it and may have sent it; the caller can ask for a new code.
+    heldUntil: async () => null,
+    load: async () => issued && { channel: "sms", to: issued.to, from: issued.from, body: verificationCodeSmsBody({ code: issued.code, sender: issued.businessName, locale: issued.locale }) },
+    markSent: () => markWebCallPhoneCodeSent(context, ids),
+    release: () => releaseWebCallPhoneCode(context, { ...ids, retry: true, error: "Code delivery failed." }),
+    close: (_outcome, reason) => releaseWebCallPhoneCode(context, { ...ids, retry: false, error: reason }),
   };
 }
 

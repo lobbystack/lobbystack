@@ -21,14 +21,14 @@ Reception offre d'excellentes voix et parle plus de 70 langues. LobbyStack vous 
 
 | Critère | ElevenLabs Reception | LobbyStack |
 | --- | --- | --- |
-| Option gratuite | Essai de 14 jours avec 30 crédits, sans carte | 30 minutes vocales, sans carte, numéro américain ou canadien gratuit pendant 14 jours |
+| Option gratuite | Essai de 14 jours avec 30 crédits, sans carte | 30 minutes vocales par mois, sans carte, numéro américain ou canadien gratuit pendant 14 jours |
 | Entrée payante | 29 $ pour 75 crédits (24 $ par mois à l'année) | 30 $ pour 150 minutes (24 $ par mois à l'année) |
 | Dépassement d'entrée | 0,45 $ par crédit | 0,20 $ par minute |
 | Faux numéros et spams | Comptés comme crédits utilisés | Appels de moins de 10 secondes et spams non facturés |
 | Niveau intermédiaire | 79 $ pour 275 crédits (66 $ par mois à l'année) | 100 $ pour 500 minutes (80 $ par mois à l'année) |
 | Dépassement intermédiaire | 0,38 $ par crédit | 0,18 $ par minute |
-| Appels simultanés au premier niveau | 1 | Aucune limite sur Starter et Pro sans plafond de dépenses |
-| Langues | Plus de 70, détection automatique | Répond dans la langue de l'appelant |
+| Appels simultanés au premier niveau | 1 | 10 sur Starter, sans limite sur Pro |
+| Langues | Plus de 70, détection automatique | Parle plus de 70 langues |
 | Personnel en premier | Mode intégré | Par le renvoi d'appel de votre opérateur |
 | Intégrations | Google Calendar, Zapier, webhooks, MCP | Google Calendar, Cal.com, Calendly |
 | HIPAA | Non pris en charge | Auto-hébergement pour contrôler les données d'appel |
@@ -58,7 +58,7 @@ Reception décompte les appels et le chat web dans une seule réserve de crédit
 
 Basic ne permet aussi qu'un appel à la fois. Si deux clients appellent en même temps, un seul joint la réceptionniste. Plus monte la limite à 3 et Premium à 10.
 
-LobbyStack compte les minutes d'appel à part. Aucun forfait ne limite le nombre d'appels simultanés, donc deux appelants sur Starter joignent tous deux la réceptionniste. Une exception : si vous fixez un plafond de dépenses mensuel, l'appel en cours réserve le solde restant et un deuxième appelant tombe sur une tonalité occupée jusqu'à la fin du premier appel.
+LobbyStack compte les minutes d'appel à part. Starter prend 10 appels simultanés et Pro n'a pas de limite, donc deux appelants sur Starter joignent tous deux la réceptionniste. Une exception : si vous fixez un plafond de dépenses mensuel, l'appel en cours réserve le solde restant et un deuxième appelant tombe sur une tonalité occupée jusqu'à la fin du premier appel.
 
 ## ElevenLabs Reception est-il conforme HIPAA?
 
@@ -86,7 +86,7 @@ Choisissez ElevenLabs Reception si la qualité de la voix et le nombre de langue
 
 ## Choisissez LobbyStack si
 
-Choisissez LobbyStack pour 150 minutes à 30 $ et un dépassement à 0,20 $. Vous pouvez tester 30 minutes vocales sur Gratuit, avec un numéro américain ou canadien gratuit pendant 14 jours. Avec le code MIT, vous pouvez auto-héberger, modifier le produit ou le revendre à vos clients.
+Choisissez LobbyStack pour 150 minutes à 30 $ et un dépassement à 0,20 $. Vous pouvez tester 30 minutes vocales par mois sur Gratuit, avec un numéro américain ou canadien gratuit pendant 14 jours. Avec le code MIT, vous pouvez auto-héberger, modifier le produit ou le revendre à vos clients.
 
 ## Sources
 
@@ -103,4 +103,4 @@ Pour d'autres comparaisons, lisez nos guides [Alternative à Rosie](/fr/blog/ros
 
 LobbyStack vous en donne plus pour votre argent. Au même prix annuel de 24 $, vous obtenez deux fois plus de minutes, un dépassement deux fois moins cher, et le premier niveau répond à deux appels à la fois. Reception l'emporte sur les voix, les langues et son mode personnel en premier, et reste un bon choix pour une entreprise qui préfère ces atouts aux minutes et à la propriété du logiciel.
 
-[Essayez LobbyStack avec 30 minutes gratuites](/fr/pricing/), puis comparez le forfait Reception complet avec votre vrai volume d'appels et de chat.
+[Essayez LobbyStack avec 30 minutes gratuites par mois](/fr/pricing/), puis comparez le forfait Reception complet avec votre vrai volume d'appels et de chat.

@@ -119,7 +119,7 @@ export const companyPages: SeoLandingPage[] = [
       { label: "GitHub", href: "https://github.com/lobbystack/lobbystack" },
     ],
     ctaHeading: "Try LobbyStack on your own calls",
-    ctaBody: "Start on the free plan with 30 voice minutes and no card, or read the code on GitHub first.",
+    ctaBody: "Start on the free plan with 30 voice minutes a month and no card, or read the code on GitHub first.",
     ctaSecondaryLabel: "Read the code on GitHub",
     ctaSecondaryHref: "https://github.com/lobbystack/lobbystack",
   },
@@ -143,7 +143,7 @@ export const solutionPages: SeoLandingPage[] = [
     proofPoints: [
       "Answers on your current number after you close",
       "Transfers emergencies to your on-call phone",
-      "Free plan with 30 minutes, then $30 a month for 150",
+      "Free plan with 30 minutes a month, then $30 a month for 150",
     ],
     sections: [
       {
@@ -174,7 +174,7 @@ export const solutionPages: SeoLandingPage[] = [
         title: "What an after-hours answering service costs",
         body: "Live answering services usually bill by the minute or by the call, and some add holiday fees. LobbyStack charges a monthly plan with minutes included, and a minute at 3 a.m. on a holiday costs the same as any other. Say you get 40 after-hours calls a month at about 3 minutes each. That's 120 minutes, which fits in Starter for $30.",
         points: [
-          "Free: 30 voice minutes and a US or Canadian number for 14 days, without a card",
+          "Free: 30 voice minutes a month and a US or Canadian number for 14 days, without a card",
           "Starter: $30 a month for 150 minutes, then $0.20 a minute",
           "Pro: $100 a month for 500 minutes, then $0.18 a minute",
         ],
@@ -200,7 +200,7 @@ export const solutionPages: SeoLandingPage[] = [
     ],
     ctaHeading: "Let LobbyStack take tonight's calls",
     ctaBody:
-      "Write your emergency rules, forward your number when you close and call it yourself. The free plan includes 30 minutes.",
+      "Write your emergency rules, forward your number when you close and call it yourself. The free plan includes 30 minutes a month.",
     ctaPrimaryLabel: "Try for free",
     ctaSecondaryLabel: "View pricing",
   },
@@ -250,17 +250,17 @@ export const solutionPages: SeoLandingPage[] = [
       },
       {
         title: "Patients talk in their own language",
-        body: "Each call opens in your practice's default language: English, French, Spanish, Serbian, German, Brazilian Portuguese, Italian or Dutch. When a patient speaks another language or asks for one, the receptionist switches. It runs on OpenAI GPT-Live, which handles 70+ languages.",
+        body: "LobbyStack speaks 70+ languages. When a patient speaks another language or asks for one, the receptionist switches, and you pick the language the greeting uses. It runs on OpenAI GPT-Live.",
         points: [
           "Your dashboard and emails come in English, French, Spanish or Serbian",
-          "Confirmation and reminder texts go out in your default language",
+          "Confirmation and reminder texts go out in your practice's language",
         ],
       },
       {
         title: "What a dental AI receptionist costs",
         body: "No plan has a setup fee, and prices are in US dollars. LobbyStack counts usage by the second, and calls under 10 seconds or ended as spam don't count. Annual billing costs 20% less, which brings Starter to $24 a month and Pro to $80. Dental-specific receptionists that publish prices ran from $299 to $1,199 a month when we checked their websites on October 27, 2026.",
         points: [
-          "Free: 30 voice minutes and a US or Canadian number for 14 days, without a card",
+          "Free: 30 voice minutes a month and a US or Canadian number for 14 days, without a card",
           "Starter: $30 a month for 150 minutes and one number, then $0.20 a minute",
           "Pro: $100 a month for 500 minutes, then $0.18 a minute",
         ],
@@ -302,7 +302,7 @@ export const solutionPages: SeoLandingPage[] = [
     ],
     ctaHeading: "Book the patients who call during lunch",
     ctaBody:
-      "Add your accepted plans, hours and emergency rules, then call your number to test it. The free plan includes 30 minutes.",
+      "Add your accepted plans, hours and emergency rules, then call your number to test it. The free plan includes 30 minutes a month.",
     ctaPrimaryLabel: "Try for free",
     ctaSecondaryLabel: "View pricing",
   },
@@ -316,11 +316,11 @@ export const solutionPages: SeoLandingPage[] = [
     eyebrow: "Salons and spas",
     h1: "An AI receptionist for salons that books while your hands are busy",
     intro:
-      "The phone rings while you're mid-color or mid-massage, and LobbyStack picks up. It books the stylist the client asks for into Google Calendar and answers from your service menu, so the call ends with an appointment on your books.",
+      "The phone rings while you're mid-color or mid-massage, and LobbyStack picks up. It books the stylist the client asks for into Google Calendar, Cal.com or Calendly and answers from your service menu, so the call ends with an appointment on your books.",
     image: "/illustrations/booking-flow.webp",
     imageAlt: "A stylist's day in LobbyStack, with a balayage booked by phone into an open slot",
     proofPoints: [
-      "Books into Google Calendar by service length and stylist hours",
+      "Books into Google Calendar, Cal.com or Calendly by service length and stylist hours",
       "Texts a confirmation and a 24-hour reminder to clients who agree",
       "Moves and cancels appointments after it finds the client's booking",
     ],
@@ -347,7 +347,7 @@ export const solutionPages: SeoLandingPage[] = [
         title: "A salon answering service that knows your menu",
         body: "Give each service a length and a price: fixed, a starting price, a range or priced in person. LobbyStack quotes what you entered and won't guess a price you left blank. Add your website and policy PDFs too, and it answers questions about patch tests, parking or gift cards.",
         points: [
-          "Gives the same answers on calls, in your website chat and in Instagram messages",
+          "Quotes every caller the price on your service menu",
           "Takes a message for your team when your notes don't cover a question",
         ],
       },
@@ -356,7 +356,7 @@ export const solutionPages: SeoLandingPage[] = [
         body: "A client remembers at 9 p.m. that her roots need doing. LobbyStack answers then the way it answers at noon and books into the times you've opened. You'll find each call in your dashboard the next morning, with a summary, a transcript and what happened.",
         points: [
           "Sends you an email or text alert for the calls your team should return",
-          "Switches to the caller's language, from more than 70",
+          "Speaks 70+ languages and switches to the caller's",
         ],
       },
     ],
@@ -372,7 +372,7 @@ export const solutionPages: SeoLandingPage[] = [
     ],
     ctaHeading: "Keep booking while you're with a client",
     ctaBody:
-      "Start free with 30 voice minutes. Add your services, stylists and hours, then book yourself a test appointment from your browser.",
+      "Start free with 30 voice minutes a month. Add your services, stylists and hours, then book yourself a test appointment from your browser.",
     ctaPrimaryLabel: "Try for free",
     ctaSecondaryLabel: "View pricing",
   },
@@ -516,7 +516,7 @@ export const solutionPages: SeoLandingPage[] = [
     proofPoints: [
       "Transfers no-heat, no-AC, and gas-smell calls to your on-call tech",
       "Books tune-ups and replacement estimates into Google Calendar, Cal.com or Calendly",
-      "Switches to the caller's language, including Spanish",
+      "Speaks 70+ languages, including Spanish",
     ],
     sections: [
       {
@@ -525,8 +525,8 @@ export const solutionPages: SeoLandingPage[] = [
         points: [],
       },
       {
-        title: "Answers in the caller's language",
-        body: "Each call opens in your default language. When a caller speaks Spanish or another language, LobbyStack switches to it and keeps your urgency rules and booking settings.",
+        title: "Speaks 70+ languages",
+        body: "LobbyStack speaks 70+ languages. When a caller speaks Spanish or another language, it switches and keeps your urgency rules and booking settings.",
         points: [],
       },
     ],
@@ -664,9 +664,9 @@ export const solutionPages: SeoLandingPage[] = [
     group: "solution",
     slug: "ai-receptionist-for-appliance-repair",
     path: "/solutions/ai-receptionist-for-appliance-repair/",
-    title: "AI Receptionist for Appliance Repair Companies | LobbyStack",
+    title: "AI Receptionist for Appliance Repair, 24/7 | LobbyStack",
     description:
-      "An AI receptionist for appliance repair. LobbyStack takes the brand, model, and symptoms, quotes your diagnostic fee, and books the visit during the call.",
+      "An AI front desk for appliance repair: answers 24/7, takes the brand, model and symptoms, quotes your diagnostic fee and books the visit. From $30/month.",
     eyebrow: "Appliance repair",
     h1: "AI receptionist for appliance repair that books the visit with the model number",
     intro:
@@ -900,7 +900,7 @@ export const solutionPages: SeoLandingPage[] = [
     sections: [
       {
         title: "Books showings for your leasing agent",
-        body: "When a prospect wants to see a unit, LobbyStack books the showing into your leasing agent's Google Calendar and texts a confirmation if they agree.",
+        body: "When a prospect wants to see a unit, LobbyStack books the showing into your leasing agent's calendar and texts a confirmation if they agree.",
         points: [],
       },
       {
@@ -1034,7 +1034,7 @@ export const solutionPages: SeoLandingPage[] = [
         title: "Or let LobbyStack host it",
         body: "LobbyStack Cloud runs the same open-source code for you, with voice minutes in each plan. Start on the free plan and test the receptionist in your browser before you forward a number.",
         points: [
-          "Free plan with 30 voice minutes and a 14-day trial number",
+          "Free plan with 30 voice minutes a month and a 14-day trial number",
           "Hosting, updates and backups handled for you",
           "Starter at $30 a month with 150 minutes",
         ],
@@ -1077,7 +1077,7 @@ export const solutionPages: SeoLandingPage[] = [
     image: "/illustrations/call-capture.webp",
     imageAlt: "LobbyStack answering a Quebec business's call in French and booking the appointment",
     proofPoints: [
-      "Calls open in French when you make it your default language",
+      "Greets callers in French and speaks 70+ languages",
       "Canadian numbers, with a search by area code",
       "Books into Google Calendar, Cal.com or Calendly and texts a confirmation",
       "Free plan, then US$30 a month for 150 minutes",
@@ -1085,10 +1085,9 @@ export const solutionPages: SeoLandingPage[] = [
     sections: [
       {
         title: "Your calls open in French",
-        body: "Set French as your business's default language and every call starts in French, from the greeting to the booking. When a caller asks for English or clearly speaks another language, LobbyStack switches for the rest of the call and keeps your rules.",
+        body: "Pick French for your greeting and every call starts in French, from the first word to the booking. When a caller asks for English or clearly speaks another language, LobbyStack switches for the rest of the call and keeps your rules.",
         points: [
-          "Pick from eight default languages, French and English among them",
-          "Answers callers in more than 70 languages with OpenAI's GPT-Live",
+          "Speaks 70+ languages with OpenAI's GPT-Live",
           "Uses the same booking and transfer rules in every language",
         ],
       },
@@ -1131,7 +1130,7 @@ export const solutionPages: SeoLandingPage[] = [
       {
         question: "Can it answer in English too?",
         answer:
-          "Yes. Calls open in your default language, and LobbyStack switches to English, or to another language, when the caller asks or clearly speaks it. Your rules for booking, transfers and messages stay the same.",
+          "Yes. LobbyStack speaks 70+ languages. It switches to English, or to another language, when the caller asks or clearly speaks it. Your rules for booking, transfers and messages stay the same.",
       },
       {
         question: "Does LobbyStack make my business compliant with Bill 96?",
@@ -1151,7 +1150,7 @@ export const solutionPages: SeoLandingPage[] = [
       {
         question: "How much does it cost?",
         answer:
-          "LobbyStack bills in US dollars. The free plan includes 30 voice minutes. Starter costs US$30 a month for 150 minutes and Pro US$100 a month for 500, then US$0.20 and US$0.18 per extra minute. No plan has a setup fee, and calls under 10 seconds or ended as spam don't count.",
+          "LobbyStack bills in US dollars. The free plan includes 30 voice minutes a month. Starter costs US$30 a month for 150 minutes and Pro US$100 a month for 500, then US$0.20 and US$0.18 per extra minute. No plan has a setup fee, and calls under 10 seconds or ended as spam don't count.",
       },
     ],
     faqHeading: "Questions about AI receptionists in Quebec",
@@ -1164,7 +1163,7 @@ export const solutionPages: SeoLandingPage[] = [
     ],
     ctaHeading: "Hear it answer in French before your customers do",
     ctaBody:
-      "Start free with 30 voice minutes. Add your services and hours in French, call it from your browser, then forward your line.",
+      "Start free with 30 voice minutes a month. Add your services and hours in French, call it from your browser, then forward your line.",
     ctaPrimaryLabel: "Try for free",
     ctaSecondaryLabel: "View pricing",
   },
@@ -1249,7 +1248,7 @@ export const solutionPages: SeoLandingPage[] = [
       {
         question: "How much does it cost?",
         answer:
-          "The free plan includes 30 voice minutes and a US or Canadian number for 14 days. Starter costs US$30 a month for 150 minutes and Pro US$100 a month for 500, then US$0.20 and US$0.18 per extra minute. Calls under 10 seconds or ended as spam don't count.",
+          "The free plan includes 30 voice minutes a month and a US or Canadian number for 14 days. Starter costs US$30 a month for 150 minutes and Pro US$100 a month for 500, then US$0.20 and US$0.18 per extra minute. Calls under 10 seconds or ended as spam don't count.",
       },
     ],
     faqHeading: "Questions about AI receptionists for renovation contractors",
@@ -1265,7 +1264,7 @@ export const solutionPages: SeoLandingPage[] = [
     ],
     ctaHeading: "Book your next estimate without leaving this job",
     ctaBody:
-      "Add your services, service area and emergency rule, then call your number to test it. The free plan includes 30 voice minutes.",
+      "Add your services, service area and emergency rule, then call your number to test it. The free plan includes 30 voice minutes a month.",
     ctaPrimaryLabel: "Try for free",
     ctaSecondaryLabel: "View pricing",
   },

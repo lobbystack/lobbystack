@@ -1,6 +1,8 @@
 import { EventEmitter } from "node:events";
 
 import { countKnowledgeTokens } from "@lobbystack/domain";
+import { defaultGreeting } from "@lobbystack/shared";
+import { NoObjectGeneratedError } from "ai";
 import type { SidebandWSClientOptions } from "openai/resources/live/sideband/ws";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -24,12 +26,14 @@ vi.mock("openai/resources/live/sideband/ws", () => ({
 }));
 
 import { isVoice, LiveCallController, type DelegationTiming, type GreetingEvent, type LiveCallSetup, type LiveCallSummary, type LiveCallTransferState, type LiveCallTurn } from "./callController";
+import { MESSAGE_ALREADY_OFFERED, type LiveAnswer } from "./messageOffer";
+import { RecentEventIds, SessionEventIds } from "./sidebandEvents";
 
 type Generate = (options: { prompt: string; onStepEnd?: (step: unknown) => void }) => Promise<unknown>;
 
 const reply = (text: string) => ({ text, steps: [{ toolCalls: [], toolResults: [] }] });
 
-function setup(options: { phone?: boolean; silenceTimeoutMs?: number; silenceCheckInMs?: number;maxDurationMs?: number; topUp?: () => Promise<number>; firstEventTimeoutMs?: number; generate?: Generate; callerDone?: LiveCallSetup["callerDone"]; callerLeaving?: LiveCallSetup["callerLeaving"]; setup?: Promise<LiveCallSetup>; onGreeting?: (event: GreetingEvent) => void; refer?: ReturnType<typeof vi.fn> } = {}) {
+function setup(options: { phone?: boolean; silenceTimeoutMs?: number; silenceCheckInMs?: number;maxDurationMs?: number; topUp?: () => Promise<number>; firstEventTimeoutMs?: number; generate?: Generate; callerDone?: LiveCallSetup["callerDone"]; callerLeaving?: LiveCallSetup["callerLeaving"]; setup?: Promise<LiveCallSetup>; onGreeting?: (event: GreetingEvent) => void; refer?: ReturnType<typeof vi.fn>; handledEventIds?: RecentEventIds } = {}) {
   const generate = vi.fn(options.generate ?? (async () => ({ text: "We're open until 5.", steps: [{ toolCalls: [{ toolCallId: "call_1", toolName: "getBusinessHours" }], toolResults: [] }, { toolCalls: [], toolResults: [] }] })));
   const turns: LiveCallTurn[] = [];
   const closed: LiveCallSummary[] = [];
@@ -49,6 +53,7 @@ function setup(options: { phone?: boolean; silenceTimeoutMs?: number; silenceChe
     ...(options.topUp ? { topUp: options.topUp } : {}),
     ...(options.firstEventTimeoutMs ? { firstEventTimeoutMs: options.firstEventTimeoutMs } : {}),
     ...(options.onGreeting ? { onGreeting: options.onGreeting } : {}),
+    ...(options.handledEventIds ? { handledEventIds: options.handledEventIds } : {}),
     onTurn: (turn) => turns.push(turn),
     onTimeout,
     onTransfer: (state) => transfers.push(state),
@@ -213,8 +218,168 @@ describe("LiveCallController greeting", () => {
     await vi.advanceTimersByTimeAsync(10_000);
     expect(greetings(socket)).toHaveLength(0);
     startSession(socket);
+    socket.emit("session.input_audio.append", { audio: pcm(20) });
     await vi.advanceTimersByTimeAsync(0);
     expect(greetings(socket)).toHaveLength(1);
+  });
+
+  // The request that creates a browser session starts it, before the
+  // browser has OpenAI's answer to connect its audio.
+  it("greets a browser caller once their audio reaches the session, so they hear the first words", async () => {
+    fakeTimers();
+    const greetingEvents: GreetingEvent[] = [];
+    const { socket } = setup({ phone: false, onGreeting: (event) => greetingEvents.push(event) });
+    socket.socket.emit("open");
+    startSession(socket);
+    await vi.advanceTimersByTimeAsync(1_200);
+    expect(greetings(socket)).toHaveLength(0);
+    socket.emit("session.input_audio.append", { audio: pcm(20) });
+    socket.emit("session.input_audio.append", { audio: pcm(20) });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(greetings(socket)).toHaveLength(1);
+    expect(greetingEvents).toEqual([expect.objectContaining({ step: "sent", trigger: "start", inputAudioMs: 200 })]);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(greetings(socket)).toHaveLength(1);
+  });
+
+  it("greets a browser caller 2.5 seconds after the session starts when none of their audio comes back", async () => {
+    fakeTimers();
+    const { socket } = setup({ phone: false });
+    socket.socket.emit("open");
+    startSession(socket);
+    await vi.advanceTimersByTimeAsync(2_499);
+    expect(greetings(socket)).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(greetings(socket)).toHaveLength(1);
+  });
+
+  it("doesn't greet again when the browser caller's audio arrives after the 2.5-second fallback", async () => {
+    fakeTimers();
+    const greetingEvents: GreetingEvent[] = [];
+    const { socket } = setup({ phone: false, onGreeting: (event) => greetingEvents.push(event) });
+    socket.socket.emit("open");
+    startSession(socket);
+    await vi.advanceTimersByTimeAsync(2_500);
+    expect(greetings(socket)).toHaveLength(1);
+    for (let tick = 0; tick < 10; tick += 1) {
+      socket.emit("session.input_audio.append", { audio: pcm(20) });
+      await vi.advanceTimersByTimeAsync(100);
+    }
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(greetings(socket)).toHaveLength(1);
+    expect(greetingEvents.filter((event) => event.step === "sent")).toEqual([expect.objectContaining({ trigger: "start", attempt: 1 })]);
+  });
+
+  const greetingNotes = (socket: FakeSocket) => sentOfType(socket, "session.thinking.append").filter((event) => event.event_id === "caller_over_greeting");
+
+  async function greetingHeard(greetingEvents: GreetingEvent[], said = "Thanks for") {
+    const call = setup({ onGreeting: (event) => greetingEvents.push(event) });
+    call.socket.socket.emit("open");
+    startSession(call.socket);
+    await vi.advanceTimersByTimeAsync(500);
+    call.socket.emit("session.commentary.appended", { client_event_id: "greeting_1" });
+    await vi.advanceTimersByTimeAsync(500);
+    call.socket.emit("session.output_transcript.delta", { delta: said, start_ms: 300, end_ms: 900 });
+    return call;
+  }
+
+  it("lets GPT-Live answer a caller who talks over the greeting, without starting it over", async () => {
+    fakeTimers();
+    const greetingEvents: GreetingEvent[] = [];
+    const { socket } = await greetingHeard(greetingEvents);
+    // The caller starts at 700 ms, before the greeting's words so far end.
+    socket.emit("session.input_transcript.delta", { delta: "Hi, I need a plumber", start_ms: 700, end_ms: 1_400 });
+    expect(greetingNotes(socket)).toEqual([expect.objectContaining({ delegation_id: null, content: expect.stringContaining("don't start the greeting over") })]);
+    expect(greetingEvents.map((event) => event.step)).toEqual(["sent", "acknowledged", "spoken", "interrupted"]);
+    socket.emit("session.input_transcript.delta", { delta: " for tomorrow.", start_ms: 1_400, end_ms: 2_000 });
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(greetingNotes(socket)).toHaveLength(1);
+    expect(greetings(socket)).toHaveLength(1);
+  });
+
+  it("reports a greeting that played out before the caller spoke, and leaves GPT-Live alone", async () => {
+    fakeTimers();
+    const greetingEvents: GreetingEvent[] = [];
+    const { socket } = await greetingHeard(greetingEvents, "Thanks for calling Northside Plumbing.");
+    socket.emit("session.input_transcript.delta", { delta: "Hi, I need a plumber", start_ms: 1_200, end_ms: 1_900 });
+    expect(greetingNotes(socket)).toHaveLength(0);
+    expect(greetingEvents.at(-1)).toMatchObject({ step: "completed", attempt: 1 });
+  });
+
+  // French sets a "?" apart from its word, and the transcript may not.
+  it("takes a French greeting heard in full as completed, though its transcript joins the question mark", async () => {
+    fakeTimers();
+    const greetingEvents: GreetingEvent[] = [];
+    const greeting = defaultGreeting("Plomberie Nord", "fr");
+    expect(greeting).toContain("aujourd'hui ?");
+    const { socket } = setup({ setup: Promise.resolve({ agent: { generate: vi.fn() } as never, greeting }), onGreeting: (event) => greetingEvents.push(event) });
+    socket.socket.emit("open");
+    startSession(socket);
+    await vi.advanceTimersByTimeAsync(500);
+    socket.emit("session.commentary.appended", { client_event_id: "greeting_1" });
+    socket.emit("session.output_transcript.delta", { delta: greeting.replace(" ?", "?"), start_ms: 300, end_ms: 3_500 });
+    socket.emit("session.input_transcript.delta", { delta: "Bonjour, j'ai une fuite.", start_ms: 3_800, end_ms: 4_600 });
+    expect(greetingEvents.at(-1)).toMatchObject({ step: "completed", attempt: 1 });
+    expect(greetingNotes(socket)).toHaveLength(0);
+  });
+
+  // In the eval, GPT-Live stopped at "Thank you for calling" when the caller
+  // spoke, and their transcript started after its last word.
+  it("takes a greeting the agent stopped partway through as cut short, though the caller's words start after it", async () => {
+    fakeTimers();
+    const greetingEvents: GreetingEvent[] = [];
+    const { socket } = await greetingHeard(greetingEvents);
+    socket.emit("session.input_transcript.delta", { delta: "Hi, are you open on Saturday?", start_ms: 1_000, end_ms: 2_200 });
+    expect(greetingNotes(socket)).toHaveLength(1);
+    expect(greetingEvents.at(-1)).toMatchObject({ step: "interrupted" });
+  });
+
+  it("sends no note when the caller spoke before the greeting started", async () => {
+    fakeTimers();
+    const greetingEvents: GreetingEvent[] = [];
+    const { socket } = setup({ onGreeting: (event) => greetingEvents.push(event) });
+    socket.socket.emit("open");
+    startSession(socket);
+    await vi.advanceTimersByTimeAsync(500);
+    socket.emit("session.input_transcript.delta", { delta: "Hello?", start_ms: 200, end_ms: 600 });
+    socket.emit("session.output_transcript.delta", { delta: "Hi, thanks for calling.", start_ms: 900, end_ms: 1_800 });
+    socket.emit("session.input_transcript.delta", { delta: "Yes, hi.", start_ms: 1_500, end_ms: 2_000 });
+    expect(greetingNotes(socket)).toHaveLength(0);
+    expect(greetingEvents.map((event) => event.step)).toEqual(["sent", "spoken"]);
+  });
+
+  // The caller's voice reaches the sideband before their transcript does.
+  it("holds a greeting retry while the caller is audibly speaking, and drops it once their words arrive", async () => {
+    fakeTimers();
+    const { socket } = setup();
+    socket.socket.emit("open");
+    startSession(socket);
+    await vi.advanceTimersByTimeAsync(500);
+    socket.emit("session.commentary.appended", { client_event_id: "greeting_1" });
+    // The retry is due at 5,000 ms; the caller starts talking at 4,800 ms.
+    await vi.advanceTimersByTimeAsync(4_300);
+    socket.emit("session.input_audio.append", { audio: pcm(3_000) });
+    await vi.advanceTimersByTimeAsync(500);
+    expect(greetings(socket)).toHaveLength(1);
+    socket.emit("session.input_transcript.delta", { delta: "Hello, is anyone there?", start_ms: 4_800, end_ms: 5_300 });
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(greetings(socket)).toHaveLength(1);
+  });
+
+  it("sends a held greeting retry once loud audio without words has passed", async () => {
+    fakeTimers();
+    const { socket } = setup();
+    socket.socket.emit("open");
+    startSession(socket);
+    await vi.advanceTimersByTimeAsync(500);
+    socket.emit("session.commentary.appended", { client_event_id: "greeting_1" });
+    await vi.advanceTimersByTimeAsync(4_300);
+    socket.emit("session.input_audio.append", { audio: pcm(3_000) });
+    // 800 ms after the loud chunk, with no transcript, the retry goes out.
+    await vi.advanceTimersByTimeAsync(799);
+    expect(greetings(socket)).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(greetings(socket)).toHaveLength(2);
   });
 
   it("doesn't send the greeting once the caller has spoken", async () => {
@@ -271,6 +436,221 @@ describe("LiveCallController delegation", () => {
     await vi.waitFor(() => expect(sentOfType(socket, "session.commentary.append")).toContainEqual(expect.objectContaining({ delegation_id: "item_1", content: "We're open until 5.", event_id: "answer_item_1" })));
     expect(generate).toHaveBeenCalledWith(expect.objectContaining({ prompt: expect.stringContaining("Caller: Are you open today?") }));
     expect(generate.mock.calls[0]![0].prompt).toContain("Return the relevant facts, the request's current status, and the next step.");
+  });
+
+  // Each request runs on its own, so each unanswered one ended with a new message offer.
+  it("tells the agent on every request not to offer a message the conversation already has", async () => {
+    const { socket, generate } = setup();
+    delegate(socket, "item_1", "Do you do allergy testing?", 1_000);
+    await vi.waitFor(() => expect(sentOfType(socket, "session.commentary.append")).toHaveLength(1));
+    delegate(socket, "item_2", "Do you take my insurance?", 5_000);
+    await vi.waitFor(() => expect(generate).toHaveBeenCalledTimes(2));
+    for (const [call] of generate.mock.calls) expect(call.prompt).toContain("When the conversation above already has an offer to take a message, the next step isn't another one, unless the caller asks to leave a message or to reach the team.");
+  });
+
+  // A caller who declined a message heard the offer again after each question
+  // the agent couldn't answer. The agent's fields, not its words, decide.
+  describe("message offers", () => {
+    const fields = (overrides: Partial<LiveAnswer>): LiveAnswer => ({ answer: "The clinic doesn't have that information.", nextStep: "Would you like me to take a message for the team?", nextStepOffersMessage: true, callerDeclinedMessage: false, callerAskedForTeam: false, callerLeavingMessage: false, ...overrides });
+    const structured = (overrides: Partial<LiveAnswer>) => ({ text: JSON.stringify(fields(overrides)), output: fields(overrides) as unknown, steps: [{ toolCalls: [], toolResults: [] }] as unknown[] });
+    // The SDK has no output when the loop stopped on a step that called a tool; reading it throws.
+    const withoutOutput = (reply: { text: string; steps: unknown[] }) => ({ ...reply, get output(): unknown { throw new Error("No output generated."); } });
+    const answers = (socket: FakeSocket) => sentOfType(socket, "session.commentary.append").map((event) => event.content);
+
+    async function run(replies: Array<{ text: string; output: unknown; steps: unknown[] } | Error>) {
+      let index = 0;
+      const { socket } = setup({ generate: async () => { const next = replies[index++]!; if (next instanceof Error) throw next; return next; } });
+      for (const [position] of replies.entries()) {
+        delegate(socket, `item_${position + 1}`, `Question ${position + 1}?`, 1_000 + position * 4_000);
+        await vi.waitFor(() => expect(answers(socket)).toHaveLength(position + 1));
+      }
+      return answers(socket);
+    }
+
+    it("passes on the first offer", async () => {
+      expect(await run([structured({})])).toEqual(["The clinic doesn't have that information. Would you like me to take a message for the team?"]);
+    });
+
+    it("leaves out a second offer after the caller declined the first", async () => {
+      const spoken = await run([structured({}), structured({ answer: "The clinic doesn't list insurers.", callerDeclinedMessage: true })]);
+      expect(spoken[1]).toBe(`The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`);
+    });
+
+    it("leaves out an offer once the caller declined one GPT-Live made itself", async () => {
+      const spoken = await run([structured({ answer: "We're open until 5.", nextStep: "", nextStepOffersMessage: false, callerDeclinedMessage: true }), structured({ answer: "The clinic doesn't list insurers.", callerDeclinedMessage: true })]);
+      expect(spoken[1]).toBe(`The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`);
+    });
+
+    it("passes on an offer when the caller asks to leave a message after declining one", async () => {
+      const spoken = await run([structured({}), structured({ answer: "Sure.", nextStep: "What should the team know?", callerDeclinedMessage: true, callerAskedForTeam: true })]);
+      expect(spoken[1]).toBe("Sure. What should the team know?");
+    });
+
+    // Every answer after an offer is checked for a repeat, so a question that
+    // collects the message the caller accepted could have been dropped.
+    it("asks for every detail of a message the caller accepted, then counts it once saved", async () => {
+      const saved = { text: "", output: undefined, steps: [{ toolCalls: [{ toolCallId: "c1", toolName: "takeMessage" }], toolResults: [{ toolCallId: "c1", toolName: "takeMessage", input: { message: "Asks whether the clinic does allergy testing" }, output: { ok: true } }] }] };
+      const spoken = await run([
+        structured({ answer: "The clinic doesn't list allergy testing." }),
+        structured({ answer: "", nextStep: "What name and email should the team use to reply?", callerAskedForTeam: true, callerLeavingMessage: true }),
+        structured({ answer: "Thanks.", nextStep: "Could you spell the email for me?", callerLeavingMessage: true }),
+        structured({ answer: "", nextStep: "What would you like the message to say?", nextStepOffersMessage: false, callerLeavingMessage: true }),
+        saved,
+        structured({ answer: "The clinic doesn't list insurers." }),
+      ]);
+      expect(spoken).toEqual([
+        "The clinic doesn't list allergy testing. Would you like me to take a message for the team?",
+        "What name and email should the team use to reply?",
+        "Thanks. Could you spell the email for me?",
+        "What would you like the message to say?",
+        `The message is saved for the team: "Asks whether the clinic does allergy testing". The team will follow up. ${MESSAGE_ALREADY_OFFERED}`,
+        `The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`,
+      ]);
+    });
+
+    describe("counts as the one offer", () => {
+      // A direct tool answer, as the agent returns it when the loop stops on that tool.
+      const toolAnswer = (toolName: string, output: Record<string, unknown>, input: Record<string, unknown> = {}) => ({ text: "", output: undefined, steps: [{ toolCalls: [{ toolCallId: "c1", toolName }], toolResults: [{ toolCallId: "c1", toolName, input, output }] }] });
+      const offerAgain = structured({ answer: "The clinic doesn't list insurers." });
+      const dropped = `The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`;
+
+      it("a message takeMessage saved", async () => {
+        const spoken = await run([toolAnswer("takeMessage", { ok: true }, { message: "Call back about billing" }), offerAgain]);
+        expect(spoken).toEqual([`The message is saved for the team: "Call back about billing". The team will follow up. ${MESSAGE_ALREADY_OFFERED}`, dropped]);
+      });
+
+      it("not a message takeMessage failed to save", async () => {
+        const spoken = await run([{ text: "I couldn't save that just now.", output: "I couldn't save that just now.", steps: [{ toolCalls: [{ toolCallId: "c1", toolName: "takeMessage" }], toolResults: [{ toolCallId: "c1", toolName: "takeMessage", input: {}, output: { ok: false } }] }, { toolCalls: [], toolResults: [] }] }, offerAgain]);
+        expect(spoken[1]).toBe("The clinic doesn't list insurers. Would you like me to take a message for the team?");
+      });
+
+      it("the offer GPT-Live makes after a failed request", async () => {
+        vi.spyOn(console, "error").mockImplementation(() => undefined);
+        const spoken = await run([new Error("The model call failed."), offerAgain]);
+        expect(spoken).toEqual(["The backend couldn't complete this request.", dropped]);
+      });
+
+      it("the offer GPT-Live makes after a failed transfer", async () => {
+        fakeTimers();
+        vi.spyOn(console, "error").mockImplementation(() => undefined);
+        const { socket, controller, transfers } = setup({ refer: vi.fn().mockRejectedValue(new Error("Transfer not allowed")), generate: async () => offerAgain });
+        controller.transferAfterAnnouncement("tel:+14165550199");
+        await vi.advanceTimersByTimeAsync(4_400);
+        expect(transfers).toEqual(["referring", "failed"]);
+        delegate(socket, "item_1", "Do you take Blue Cross?", 6_000);
+        await vi.advanceTimersByTimeAsync(1_000);
+        expect(answers(socket)).toEqual([dropped]);
+      });
+    });
+
+    // The model wrote something the SDK couldn't read as the structured answer.
+    describe("a reply that isn't the structured answer", () => {
+      const unreadable = (text: string) => new NoObjectGeneratedError({ message: "No object generated: could not parse the response.", text, response: { id: "r1", timestamp: new Date(0), modelId: "test" }, usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 } as never, finishReason: "stop" });
+
+      it("is spoken when it's plain sentences, with the note once a message was offered", async () => {
+        vi.spyOn(console, "warn").mockImplementation(() => undefined);
+        const spoken = await run([structured({}), unreadable("We're open until 5 on Friday.")]);
+        expect(spoken[1]).toBe(`We're open until 5 on Friday. ${MESSAGE_ALREADY_OFFERED}`);
+      });
+
+      it("is read as the answer when it's the answer's JSON in a code fence, and keeps the guard", async () => {
+        vi.spyOn(console, "warn").mockImplementation(() => undefined);
+        const spoken = await run([structured({}), unreadable(`\`\`\`json\n${JSON.stringify(fields({ answer: "The clinic doesn't list insurers." }))}\n\`\`\``)]);
+        expect(spoken[1]).toBe(`The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`);
+      });
+
+      it("answers with the failure when it's broken JSON", async () => {
+        vi.spyOn(console, "error").mockImplementation(() => undefined);
+        const spoken = await run([unreadable('{"answer": "The clinic')]);
+        expect(spoken).toEqual(["The backend couldn't complete this request."]);
+      });
+    });
+
+    // GPT-Live keeps a superseded result as background and doesn't say it.
+    describe("a superseded request", () => {
+      async function supersede(first: { text: string; output: unknown; steps: unknown[] }) {
+        let finishFirst!: () => void;
+        const firstDone = new Promise<void>((resolve) => { finishFirst = resolve; });
+        let calls = 0;
+        const { socket, delegations } = setup({ generate: async () => { calls += 1; if (calls === 1) { await firstDone; return first; } return structured({ answer: "The clinic doesn't list insurers." }); } });
+        delegate(socket, "item_1", "Do you do allergy testing?", 1_000);
+        await vi.waitFor(() => expect(calls).toBe(1));
+        delegate(socket, "item_2", "Actually, do you take Blue Cross?", 3_000);
+        finishFirst();
+        await vi.waitFor(() => expect(delegations).toHaveLength(2));
+        expect(delegations.map((timing) => timing.superseded)).toEqual([true, false]);
+        return answers(socket);
+      }
+
+      it("makes no offer the caller heard, so the next answer can make one", async () => {
+        expect(await supersede(structured({}))).toEqual(["The clinic doesn't list insurers. Would you like me to take a message for the team?"]);
+      });
+
+      it("still counts a message it saved", async () => {
+        const saved = { text: "", output: undefined, steps: [{ toolCalls: [{ toolCallId: "c1", toolName: "takeMessage" }], toolResults: [{ toolCallId: "c1", toolName: "takeMessage", input: {}, output: { ok: true } }] }] };
+        expect(await supersede(saved)).toEqual([`The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`]);
+      });
+    });
+
+    // The transfer goes ahead anyway, so a caller who spoke again still hears
+    // it, and the safety step before it.
+    it("says a transfer that started, safety step first, even when the caller spoke again", async () => {
+      const transfer = { toolCalls: [{ toolCallId: "t1", toolName: "transferCall" }], toolResults: [{ toolCallId: "t1", toolName: "transferCall", input: { callerRequested: false, urgent: true, safetyStep: "Leave the house now" }, output: { ok: true, transferring: true } }] };
+      let finishFirst!: () => void;
+      const firstDone = new Promise<void>((resolve) => { finishFirst = resolve; });
+      let calls = 0;
+      const { socket, delegations } = setup({
+        generate: async ({ onStepEnd }) => {
+          calls += 1;
+          if (calls > 1) return structured({ answer: "Someone will be with you shortly." });
+          await firstDone;
+          onStepEnd?.(transfer);
+          return { text: "", output: undefined, steps: [transfer] };
+        },
+      });
+      delegate(socket, "item_1", "I smell gas in the kitchen.", 1_000);
+      await vi.waitFor(() => expect(calls).toBe(1));
+      delegate(socket, "item_2", "Hello? Are you there?", 3_000);
+      finishFirst();
+      await vi.waitFor(() => expect(delegations).toHaveLength(2));
+      expect(delegations.map((timing) => timing.superseded)).toEqual([false, false]);
+      // GPT-Live hears the transfer once, then the newer request's answer.
+      expect(answers(socket)).toHaveLength(2);
+      expect(answers(socket)[0]).toBe("Safety step for the caller first: Leave the house now. The call is being transferred to a person at the business now.");
+      expect(answers(socket)[1]).toMatch(/^Someone will be with you shortly\./);
+      expect(sentOfType(socket, "session.thinking.append").filter((event) => event.delegation_id === "item_1")).toEqual([]);
+    });
+
+    // A blank answer fell back to the reply's raw text, the JSON, and GPT-Live read it out unguarded.
+    it("speaks the next step of a blank answer, and still drops a repeated offer", async () => {
+      const spoken = await run([structured({ answer: "" }), structured({ answer: " ", nextStep: "Can I pass this on to the team?" })]);
+      expect(spoken[0]).toBe("Would you like me to take a message for the team?");
+      expect(spoken[1]).toBe(`The backend couldn't complete this request. ${MESSAGE_ALREADY_OFFERED}`);
+    });
+
+    it("speaks the next step of a blank answer when the caller asks to leave a message", async () => {
+      const spoken = await run([structured({}), structured({ answer: "", nextStep: "What would you like the team to know?", callerDeclinedMessage: true, callerAskedForTeam: true })]);
+      expect(spoken[1]).toBe("What would you like the team to know?");
+    });
+
+    it("never hands GPT-Live the JSON of an answer with nothing to say", async () => {
+      const { socket, delegations } = setup({ generate: async () => structured({ answer: "", nextStep: "" }) });
+      delegate(socket, "item_1", "Hello?", 1_000);
+      await vi.waitFor(() => expect(delegations).toHaveLength(1));
+      expect(delegations[0]).toMatchObject({ failed: true, answer: "The backend couldn't complete this request." });
+    });
+
+    it("reads the answer from the JSON text when the SDK has no output, and keeps the guard", async () => {
+      const spoken = await run([structured({}), withoutOutput(structured({ answer: "The clinic doesn't list insurers.", callerDeclinedMessage: true }))]);
+      expect(spoken[1]).toBe(`The clinic doesn't list insurers. ${MESSAGE_ALREADY_OFFERED}`);
+    });
+
+    it("answers with the failure, not the text, when the SDK has no output and the text is JSON of something else", async () => {
+      const { socket, delegations } = setup({ generate: async () => withoutOutput({ text: '{"answer": "We\'re open until 5."}', steps: [{ toolCalls: [], toolResults: [] }] }) });
+      delegate(socket, "item_1", "Are you open today?", 1_000);
+      await vi.waitFor(() => expect(delegations).toHaveLength(1));
+      expect(delegations[0]).toMatchObject({ failed: true, answer: "The backend couldn't complete this request." });
+    });
   });
 
   it("keeps an answer inside the 500-token append limit in any script", async () => {
@@ -1220,15 +1600,28 @@ describe("LiveCallController transcript and silence", () => {
 
   const checkIns = (socket: FakeSocket) => sentOfType(socket, "session.commentary.append").filter((event) => event.event_id.startsWith("check_in_"));
 
+  // The call opens as production's do: the session starts, the worker sends
+  // the greeting, and GPT-Live says it at `greetedAt` milliseconds.
+  async function greetedCall(options: Parameters<typeof setup>[0] = {}, greetedAt = 1_000) {
+    const call = setup({ silenceCheckInMs: 10_000, silenceTimeoutMs: 10_000, ...options });
+    call.socket.socket.emit("open");
+    startSession(call.socket);
+    await vi.advanceTimersByTimeAsync(500);
+    call.socket.emit("session.commentary.appended", { client_event_id: "greeting_1" });
+    await vi.advanceTimersByTimeAsync(greetedAt - 500);
+    call.socket.emit("session.output_transcript.delta", { delta: "Thanks for calling Northside Plumbing.", start_ms: greetedAt, end_ms: greetedAt + 1_500 });
+    return call;
+  }
+
   it("asks twice whether the caller is still there, then times out", async () => {
     fakeTimers();
-    const { socket, onTimeout } = setup({ silenceCheckInMs: 10_000, silenceTimeoutMs: 10_000 });
+    const { socket, onTimeout } = await greetedCall();
     await vi.advanceTimersByTimeAsync(9_999);
     expect(checkIns(socket)).toHaveLength(0);
     await vi.advanceTimersByTimeAsync(1);
     expect(checkIns(socket)).toEqual([expect.objectContaining({ delegation_id: null, event_id: "check_in_1", content: expect.stringContaining("still there") })]);
     // The agent asking doesn't count as the caller answering.
-    socket.emit("session.output_transcript.delta", { delta: "Are you still there?", start_ms: 10_500, end_ms: 11_500 });
+    socket.emit("session.output_transcript.delta", { delta: "Are you still there?", start_ms: 11_500, end_ms: 12_500 });
     await vi.advanceTimersByTimeAsync(10_000);
     expect(checkIns(socket)).toHaveLength(2);
     expect(onTimeout).not.toHaveBeenCalled();
@@ -1239,14 +1632,168 @@ describe("LiveCallController transcript and silence", () => {
 
   it("starts the check-ins over once the caller answers", async () => {
     fakeTimers();
-    const { socket, onTimeout } = setup({ silenceCheckInMs: 10_000, silenceTimeoutMs: 10_000 });
+    const { socket, onTimeout } = await greetedCall();
     await vi.advanceTimersByTimeAsync(20_000);
     expect(checkIns(socket)).toHaveLength(2);
-    socket.emit("session.input_transcript.delta", { delta: "Sorry, I'm here.", start_ms: 20_500, end_ms: 21_500 });
+    socket.emit("session.input_transcript.delta", { delta: "Sorry, I'm here.", start_ms: 21_500, end_ms: 22_500 });
     await vi.advanceTimersByTimeAsync(10_000);
     expect(onTimeout).not.toHaveBeenCalled();
     expect(checkIns(socket).map((event) => event.event_id)).toEqual(["check_in_1", "check_in_2", "check_in_3"]);
     expect(checkIns(socket)[2]?.content).toBe(checkIns(socket)[0]?.content);
+  });
+
+  // On calls from November 26 to 30, a check-in or a second greeting came
+  // before the caller had heard the first one.
+  it("doesn't count silence until the greeting has been heard", async () => {
+    fakeTimers();
+    const { socket } = await greetedCall({}, 11_000);
+    // The first command went unspoken, so the worker sent another at 5 seconds.
+    expect(greetings(socket)).toHaveLength(2);
+    expect(checkIns(socket)).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(9_999);
+    expect(checkIns(socket)).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(checkIns(socket)).toHaveLength(1);
+  });
+
+  it("counts silence from when the agent's audio finishes playing, which can trail its transcript", async () => {
+    fakeTimers();
+    const { socket } = await greetedCall();
+    // The caller's words place the session timeline: 2,000 ms in, now.
+    await vi.advanceTimersByTimeAsync(1_000);
+    socket.emit("session.input_transcript.delta", { delta: "Are you open today?", start_ms: 1_200, end_ms: 2_000 });
+    // The whole answer's transcript arrives at once, though it plays until 9,000 ms.
+    socket.emit("session.output_transcript.delta", { delta: "Yes, we're open until five today, and on Saturday from nine to noon.", start_ms: 2_500, end_ms: 9_000 });
+    await vi.advanceTimersByTimeAsync(16_999);
+    expect(checkIns(socket)).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(checkIns(socket)).toHaveLength(1);
+  });
+
+  // On a call on December 2, GPT-Live started speaking an answer 25 to 38
+  // seconds after the worker sent it, and a check-in came on top of it.
+  async function answerSent() {
+    const call = await greetedCall();
+    // The caller's words place the session timeline: 3,000 ms in, now.
+    await vi.advanceTimersByTimeAsync(2_000);
+    delegate(call.socket, "item_1", "Which voices do you have?", 3_000);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(sentOfType(call.socket, "session.commentary.append").map((event) => event.event_id)).toContain("answer_item_1");
+    return call;
+  }
+
+  it("doesn't check in on an answer that hasn't been spoken yet, and counts silence once it plays", async () => {
+    fakeTimers();
+    const { socket } = await answerSent();
+    await vi.advanceTimersByTimeAsync(25_000);
+    expect(checkIns(socket)).toHaveLength(0);
+    // GPT-Live speaks the answer 29,000 ms in, and it plays until 33,000 ms.
+    socket.emit("session.output_transcript.delta", { delta: "We have six voices, three female and three male.", start_ms: 29_000, end_ms: 33_000 });
+    await vi.advanceTimersByTimeAsync(13_999);
+    expect(checkIns(socket)).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(checkIns(socket)).toHaveLength(1);
+  });
+
+  it("still checks in when an answer goes unspoken for 40 seconds", async () => {
+    fakeTimers();
+    const { socket, onTimeout } = await answerSent();
+    // The answer went out between 3 and 4 seconds in.
+    await vi.advanceTimersByTimeAsync(38_900);
+    expect(checkIns(socket)).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(1_200);
+    expect(checkIns(socket)).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(checkIns(socket)).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(onTimeout).toHaveBeenCalledWith("silence_timeout");
+  });
+
+  it("counts silence once the greeting commands have gone unspoken", async () => {
+    fakeTimers();
+    const { socket } = setup({ silenceCheckInMs: 10_000, silenceTimeoutMs: 10_000 });
+    socket.socket.emit("open");
+    startSession(socket);
+    await vi.advanceTimersByTimeAsync(0);
+    // OpenAI never acknowledges the command, so it isn't sent again, and silence counts 6.5 seconds after it.
+    await vi.advanceTimersByTimeAsync(16_499);
+    expect(checkIns(socket)).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(checkIns(socket)).toHaveLength(1);
+  });
+
+  it("counts silence from the start of a browser call whose agent doesn't greet", async () => {
+    fakeTimers();
+    const { socket } = setup({ phone: false, silenceCheckInMs: 10_000, silenceTimeoutMs: 10_000, setup: Promise.resolve({ agent: { generate: vi.fn() } as never }) });
+    socket.socket.emit("open");
+    // The browser takes 3 seconds to connect its audio.
+    await vi.advanceTimersByTimeAsync(3_000);
+    startSession(socket);
+    socket.emit("session.input_audio.append", { audio: pcm(20) });
+    await vi.advanceTimersByTimeAsync(9_999);
+    expect(checkIns(socket)).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(checkIns(socket)).toHaveLength(1);
+  });
+
+  // A browser call's session starts after the worker attaches, so the worker
+  // sees session.started. A session that never starts has no greeting and no
+  // check-ins, and ends at the caller's hangup or the duration limit.
+  it("leaves a browser call whose session never starts to the duration limit", async () => {
+    fakeTimers();
+    const { socket, onTimeout } = setup({ phone: false, silenceCheckInMs: 10_000, silenceTimeoutMs: 10_000, maxDurationMs: 120_000 });
+    socket.socket.emit("open");
+    await vi.advanceTimersByTimeAsync(89_999);
+    expect(greetings(socket)).toHaveLength(0);
+    expect(checkIns(socket)).toHaveLength(0);
+    expect(onTimeout).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(onTimeout).toHaveBeenCalledWith("duration_limit");
+  });
+
+  it("counts silence from the attach when re-attaching to a call under way", async () => {
+    fakeTimers();
+    const { socket } = setup({ silenceCheckInMs: 10_000, silenceTimeoutMs: 10_000, firstEventTimeoutMs: 5_000 });
+    socket.socket.emit("open");
+    // The session answers, 60 seconds into the call.
+    socket.emit("event", { type: "session.output_audio.delta", start_ms: 60_000, end_ms: 60_100 });
+    await vi.advanceTimersByTimeAsync(9_999);
+    expect(checkIns(socket)).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(checkIns(socket)).toHaveLength(1);
+  });
+
+  // The admin asks the worker to close a browser session the caller left,
+  // and OpenAI takes up to 15 seconds to confirm it.
+  it("never asks a closing session whether the caller is still there", async () => {
+    fakeTimers();
+    const { socket, controller, onTimeout } = setup({ phone: false, silenceCheckInMs: 10_000, silenceTimeoutMs: 10_000 });
+    socket.socket.emit("open");
+    startSession(socket);
+    socket.emit("session.input_audio.append", { audio: pcm(20) });
+    await vi.advanceTimersByTimeAsync(500);
+    socket.emit("session.commentary.appended", { client_event_id: "greeting_1" });
+    socket.emit("session.output_transcript.delta", { delta: "Thanks for calling Northside Plumbing.", start_ms: 600, end_ms: 2_000 });
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(greetings(socket)).toHaveLength(1);
+    controller.endSession();
+    expect(sentOfType(socket, "session.close")).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(14_000);
+    expect(checkIns(socket)).toHaveLength(0);
+    expect(onTimeout).not.toHaveBeenCalled();
+  });
+
+  it("stops the silence timer once the call starts ending, whatever the agent says next", async () => {
+    fakeTimers();
+    const { socket, controller, onTimeout } = await greetedCall();
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(checkIns(socket)).toHaveLength(2);
+    controller.end("spam");
+    // The goodbye is the agent's speech, which used to start the silence timer again.
+    socket.emit("session.output_transcript.delta", { delta: "Goodbye.", start_ms: 21_500, end_ms: 22_000 });
+    await vi.advanceTimersByTimeAsync(12_000);
+    expect(onTimeout).not.toHaveBeenCalled();
+    expect(checkIns(socket)).toHaveLength(2);
   });
 });
 
@@ -1577,8 +2124,10 @@ describe("LiveCallController keypad input", () => {
 });
 
 describe("LiveCallController keypad PIN", () => {
+  // Every sideband event has its own event_id, even for the same key pressed again.
+  let pressed = 0;
   const press = (socket: FakeSocket, keys: string) => {
-    for (const key of keys) socket.emit("transport.dtmf.received", { type: "transport.dtmf.received", event: key, event_id: `evt_${key}` });
+    for (const key of keys) socket.emit("transport.dtmf.received", { type: "transport.dtmf.received", event: key, event_id: `evt_key_${++pressed}` });
   };
   const accepted = { status: "accepted" as const, result: { ok: true, status: "passcode_verified", verificationId: "verification_1", appointmentId: "appointment_1", action: "cancel" } };
   const passcodeAppends = (socket: FakeSocket) => sentOfType(socket, "session.instructions.append").filter((event) => event.event_id.startsWith("passcode_"));
@@ -1747,5 +2296,102 @@ describe("isVoice", () => {
     expect(isVoice(pcm(150))).toBe(false);
     expect(isVoice(pcm(2_000))).toBe(true);
     expect(isVoice("")).toBe(false);
+  });
+});
+
+describe("LiveCallController replayed sideband events", () => {
+  // The SDK hands each parsed event to its "event" listener, then to its type's.
+  const deliver = (socket: FakeSocket, event: { type: string } & Record<string, unknown>) => {
+    socket.emit("event", event);
+    socket.emit(event.type, event);
+  };
+  const caller = (eventId: string | undefined, text: string, endMs: number) => ({ type: "session.input_transcript.delta", ...(eventId ? { event_id: eventId } : {}), delta: text, start_ms: endMs - 500, end_ms: endMs });
+  const delegation = (eventId: string | undefined, id: string, offsetMs: number) => ({ type: "session.delegation.created", ...(eventId ? { event_id: eventId } : {}), delegation: { id }, offset_ms: offsetMs });
+
+  it("handles a request once when a re-attach for the session replays it", async () => {
+    const sessions = new SessionEventIds();
+    const first = setup({ handledEventIds: sessions.for("live_1") });
+    deliver(first.socket, caller("evt_1", "Are you open today?", 900));
+    deliver(first.socket, delegation("evt_2", "item_1", 1_000));
+    await vi.waitFor(() => expect(sentOfType(first.socket, "session.commentary.append")).toHaveLength(1));
+    first.socket.emit("close");
+
+    // The worker starts a new controller for the same session, and the new
+    // sideband replays the last 3 seconds as new objects with the same IDs.
+    const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    const second = setup({ handledEventIds: sessions.for("live_1") });
+    deliver(second.socket, caller("evt_1", "Are you open today?", 900));
+    deliver(second.socket, delegation("evt_2", "item_1", 1_000));
+    // A request made after the attach still gets its answer.
+    deliver(second.socket, caller("evt_3", "Do you take walk-ins?", 4_900));
+    deliver(second.socket, delegation("evt_4", "item_2", 5_000));
+    await vi.waitFor(() => expect(second.generate).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(sentOfType(second.socket, "session.commentary.append")).toHaveLength(1));
+    expect(sentOfType(second.socket, "session.commentary.append")[0]).toMatchObject({ delegation_id: "item_2" });
+    expect(second.generate.mock.calls[0]![0].prompt).not.toContain("Are you open today?");
+    second.socket.emit("close");
+    // The replayed words aren't saved again.
+    expect(second.turns.map((turn) => turn.text)).toEqual(["Do you take walk-ins?"]);
+    expect(info).toHaveBeenCalledWith("[live] live_1 skipped sideband events already handled");
+    info.mockRestore();
+  });
+
+  it("handles every event with its own ID, and an event its type's listener gets after the \"event\" listener", async () => {
+    const { socket, generate } = setup();
+    deliver(socket, caller("evt_1", "Are you open today?", 900));
+    deliver(socket, delegation("evt_2", "item_1", 1_000));
+    await vi.waitFor(() => expect(sentOfType(socket, "session.commentary.append")).toHaveLength(1));
+    deliver(socket, caller("evt_3", "Do you take walk-ins?", 4_900));
+    deliver(socket, delegation("evt_4", "item_2", 5_000));
+    await vi.waitFor(() => expect(generate).toHaveBeenCalledTimes(2));
+    await vi.waitFor(() => expect(sentOfType(socket, "session.commentary.append").map((event) => event.delegation_id)).toEqual(["item_1", "item_2"]));
+  });
+
+  it("never drops an event without an event_id", async () => {
+    const { socket, generate, turns } = setup();
+    deliver(socket, caller(undefined, "Are you open today?", 900));
+    deliver(socket, caller(undefined, " Are you open today?", 900));
+    deliver(socket, delegation(undefined, "item_1", 1_000));
+    await vi.waitFor(() => expect(sentOfType(socket, "session.commentary.append")).toHaveLength(1));
+    deliver(socket, delegation(undefined, "item_2", 5_000));
+    await vi.waitFor(() => expect(generate).toHaveBeenCalledTimes(2));
+    socket.emit("close");
+    expect(turns[0]?.text).toBe("Are you open today? Are you open today?");
+  });
+
+  it("skips a replayed error event, so a failed answer's fallback goes out once", async () => {
+    const sessions = new SessionEventIds();
+    const error = (socket: FakeSocket) => {
+      const event = { type: "error", event_id: "evt_9", error: { type: "invalid_request_error", client_event_id: "answer_item_1" } };
+      socket.emit("event", event);
+      socket.emit("error", Object.assign(new Error("Live API error"), { error: event }));
+    };
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const first = setup({ handledEventIds: sessions.for("live_1") });
+    deliver(first.socket, delegation("evt_2", "item_1", 1_000));
+    await vi.waitFor(() => expect(sentOfType(first.socket, "session.commentary.append")).toHaveLength(1));
+    error(first.socket);
+    const fallbacks = (socket: FakeSocket) => socket.sent.filter((event) => event.event_id === "answer_item_1_fallback");
+    expect(fallbacks(first.socket)).toHaveLength(1);
+    error(first.socket);
+    expect(fallbacks(first.socket)).toHaveLength(1);
+    vi.restoreAllMocks();
+  });
+});
+
+describe("SessionEventIds", () => {
+  it("keeps the newest IDs of the most recent sessions, within its caps", () => {
+    const sessions = new SessionEventIds(2, 3);
+    const ids = sessions.for("live_1");
+    for (const id of ["a", "b", "c", "d"]) ids.add(id);
+    expect(["a", "b", "c", "d"].map((id) => ids.has(id))).toEqual([false, true, true, true]);
+    expect(sessions.for("live_1")).toBe(ids);
+    sessions.for("live_2");
+    sessions.for("live_1");
+    // live_2 was attached to longest ago, so it goes first.
+    sessions.for("live_3");
+    expect(sessions.for("live_1")).toBe(ids);
+    expect(sessions.for("live_2").has("a")).toBe(false);
+    expect(new RecentEventIds(1).has("a")).toBe(false);
   });
 });

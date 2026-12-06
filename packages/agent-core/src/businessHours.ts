@@ -3,7 +3,7 @@ import type { AiUsage, HoursWindow } from "@lobbystack/shared";
 import type { LanguageModel } from "ai";
 import { z } from "zod";
 
-import { buildBusinessSummaryPrompt } from "./businessSummary";
+import { buildBusinessProfilePrompt } from "./businessProfile";
 import { createSummaryModel, generateSummaryObject } from "./model";
 
 type Environment = Record<string, string | undefined>;
@@ -113,7 +113,7 @@ export async function extractBusinessHours(input: {
     name: "business_hours",
     schema: businessHoursSchema,
     instructions,
-    prompt: buildBusinessSummaryPrompt(input),
+    prompt: buildBusinessProfilePrompt(input),
     timeoutMs: input.timeoutMs ?? DEFAULT_TIMEOUT_MS,
     abortSignal: input.abortSignal,
     environment: input.environment,
@@ -121,7 +121,7 @@ export async function extractBusinessHours(input: {
   return { result: parseExtractedHours(output, input.sources), usage };
 }
 
-/** Uses the call-summary model (AI_SUMMARY_*), like the business summary. Returns undefined when no text model is configured. */
+/** Uses the call-summary model (AI_SUMMARY_*), like the business profile. Returns undefined when no text model is configured. */
 export function createBusinessHoursExtractor(environment: Environment = process.env): BusinessHoursExtractor | undefined {
   const summary = createSummaryModel(environment);
   return summary && {

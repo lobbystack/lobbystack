@@ -2,10 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sql, type SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 
-const mocks = vi.hoisted(() => ({ transaction: vi.fn(), enqueue: vi.fn(), alert: vi.fn() }));
+const mocks = vi.hoisted(() => ({ transaction: vi.fn(), enqueue: vi.fn(), alert: vi.fn(), earlyText: vi.fn() }));
 vi.mock("@lobbystack/db", async (original) => ({ ...(await original<typeof import("@lobbystack/db")>()), withBusinessTransaction: mocks.transaction, enqueueOutbox: mocks.enqueue }));
 vi.mock("./notifications", () => ({ queueOperatorAlertInTransaction: mocks.alert }));
 vi.mock("./publicApi/webhooks", () => ({ emitWebhookEventInTransaction: vi.fn() }));
+vi.mock("./productEvents", () => ({ recordProductEventInTransaction: vi.fn() }));
+vi.mock("./trialEarlyText", () => ({ recordTrialEarlyTextInTransaction: mocks.earlyText }));
 vi.mock("../authz", () => ({ requireBusinessMembership: vi.fn(), requireBusinessAdmin: vi.fn() }));
 
 import { appendMessage } from "./conversations";
@@ -55,6 +57,11 @@ describe("new text alerts", () => {
   it.each(["STOP", "START", "HELP"])("doesn't alert on %s", async (body) => {
     await receive(body, { smsConsentStatus: "subscribed" });
     expect(mocks.alert).not.toHaveBeenCalled();
+  });
+
+  it("checks each new text for a trial number texted right after its claim", async () => {
+    await receive("Your code is 123456");
+    expect(mocks.earlyText).toHaveBeenCalledWith(expect.anything(), { businessId, to: "+14165550100", from: "+14165550123" });
   });
 
   it("doesn't alert on a contact the operator blocked", async () => {

@@ -38,7 +38,6 @@
 `apps/admin` is the only Next.js app, marketing site included. It runs Next.js 16.4 on Turbopack.
 
 - Read the guide for what you're changing in `apps/admin/node_modules/next/dist/docs/` before you write Next.js code or answer a Next.js question. Those docs match the installed version, so use them over memory or web results.
-- Never edit or commit `apps/admin/next-env.d.ts`. `next build` and `next dev` rewrite it, which shows up as a diff in `git status`. After any command that builds, starts the dev server, or runs the e2e script, restore it with `git checkout apps/admin/next-env.d.ts` once the command ends. It is never part of a change.
 - Start the dev server with `pnpm dev:admin` or `pnpm dev`. It listens on `ADMIN_PORT`, which defaults to 3000.
 - The running dev server answers MCP requests at `/_next/mcp`, so you can query it with `curl` and no MCP client. Call `tools/list` for the current tools. Keep both `Accept` types; without them the server answers 406.
 
@@ -95,7 +94,15 @@ Load the matching skill from `.agents/skills/` before you write text people read
 
 When a PR lets customers do something new that's worth announcing, add a changelog entry in all four languages. Most PRs don't need one.
 
-Keep interface copy minimal. Screens should work from titles, labels and buttons. Add a description only when the user can't act without it, keep it to one short sentence, and never explain how the page works or what will happen to it. If a line restates its title, cut it.
+Keep interface copy minimal. A screen works from its title, field labels and buttons. Leave out helper or hint text under fields and any subtitle that restates the title. Add a description only when the user can't act without it, keep it to one short sentence, and never explain how the page works or what will happen to it.
+
+A refusal says the action isn't possible, never why. Keep security, verification and anti-abuse rules out of the UI, errors, API responses and docs: a refused request gets a neutral code and message, such as `number_trial_unavailable`, `number_country_unavailable` or `phone_not_accepted` from `packages/domain/src/server/publicRefusals.ts`, and the reason goes only to server logs and telemetry. The owner rejected these:
+
+- "Use a mobile that gets texts. Internet phone numbers won't work." under a phone field
+- "Verify your mobile number" as a subtitle under a title
+- "Set your device to your local time zone to get a phone number."
+
+Internal limits, ceilings and safety rules never appear in customer-facing copy, docs, the changelog or PR text.
 
 ## Testing
 

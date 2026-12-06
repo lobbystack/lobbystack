@@ -5,8 +5,18 @@ import { isAllowedUploadContentType } from "@lobbystack/contracts";
 import { apiKeyScopes, apiOperations, apiScopesInUse, buildOpenApiDocument, businessApiKeyScopes, knowledgeUploadContentTypes, oauthGrantableScopes, offeredApiKeyScopes, offeredPartnerPlatformKeyScopes, partnerOwnerScopes, partnerScopes, platformOnlyScopes, webhookEventTypes, type ApiOperation } from "@lobbystack/shared";
 import { describe, expect, it } from "vitest";
 
+import { offeredResources, permissionResources } from "../api-key-permissions";
+
 const adminRoot = fileURLToPath(new URL("../../../", import.meta.url));
 const repositoryRoot = fileURLToPath(new URL("../../../../../", import.meta.url));
+
+
+/** Each offered scope sits in a permission row of the API keys dialog, and each row the page shows has a name and a description. */
+function expectPermissionRows(namespace: "settings" | "partner", offered: readonly string[]) {
+  const copy = JSON.parse(readFileSync(`${adminRoot}public/locales/en/${namespace}.json`, "utf8")) as { apiKeys: { permissions: { resources: Record<string, { name: string; description: string }> } } };
+  for (const scope of offered) expect(permissionResources.some((row) => [row.read, row.write, row.manage].includes(scope as never)), scope).toBe(true);
+  for (const row of offeredResources(offered as never)) expect(copy.apiKeys.permissions.resources[row.id], row.id).toEqual({ name: expect.any(String), description: expect.any(String) });
+}
 
 describe("v1 contract", () => {
   it("binds every documented operation to its route file and method", () => {
@@ -68,8 +78,7 @@ describe("v1 contract", () => {
     // The partner console offers them all, and only owners grant the billing ones.
     for (const scope of partnerScopes) expect(offeredPartnerPlatformKeyScopes).toContain(scope);
     expect([...partnerOwnerScopes]).toEqual(["partner.billing:read", "partner.billing:write"]);
-    const partner = JSON.parse(readFileSync(`${adminRoot}public/locales/en/partner.json`, "utf8")) as { apiKeys: { scopes: Record<string, string> } };
-    for (const scope of offeredPartnerPlatformKeyScopes) expect(partner.apiKeys.scopes[scope.replace(/[.:]/g, "_")], scope).toEqual(expect.any(String));
+    expectPermissionRows("partner", offeredPartnerPlatformKeyScopes);
   });
 
   it("accepts for API uploads only file types the storage layer accepts for knowledge", () => {
@@ -110,14 +119,13 @@ describe("v1 contract", () => {
       expect(oauthGrantableScopes).not.toContain(scope);
     }
     // MCP has no tools for the onboarding scopes, so OAuth clients are offered the same scopes as before.
-    expect([...oauthGrantableScopes]).toEqual(["business:read", "business:write", "calls:read", "contacts:read", "contacts:write", "appointments:read", "appointments:write", "messages:read", "knowledge:write"]);
+    expect([...oauthGrantableScopes]).toEqual(["business:read", "business:write", "calls:read", "contacts:read", "contacts:write", "appointments:read", "appointments:write", "messages:read", "messages:write", "knowledge:read", "knowledge:write"]);
   });
 
-  it("offers in Settings only per-business scopes an endpoint uses, each with a label", () => {
+  it("offers in Settings only per-business scopes an endpoint uses, each in a labelled permission row", () => {
     expect(offeredApiKeyScopes.every((scope) => apiScopesInUse.includes(scope) && businessApiKeyScopes.includes(scope))).toBe(true);
     for (const scope of apiScopesInUse) if (!platformOnlyScopes.includes(scope as never)) expect(offeredApiKeyScopes).toContain(scope);
-    const settings = JSON.parse(readFileSync(`${adminRoot}public/locales/en/settings.json`, "utf8")) as { apiKeys: { scopes: Record<string, string> } };
-    for (const scope of offeredApiKeyScopes) expect(settings.apiKeys.scopes[scope.replace(":", "_")], scope).toEqual(expect.any(String));
+    expectPermissionRows("settings", offeredApiKeyScopes);
   });
 
   it("keeps the committed Mintlify OpenAPI file in sync with the schemas", () => {

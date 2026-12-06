@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Poređenja"
 featured: false
 coverImage: "/illustrations/ringcentral-ai-receptionist-alternative-hero.webp"
-coverImageAlt: "Bež kartica na sitnom uzorku tačaka sa oznakom Pricing i crnim naslovom na engleskom: RingCentral AI Receptionist pricing and an alternative"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „RingCentral AI Receptionist pricing and an alternative“"
 locale: "sr"
 canonicalSlug: "ringcentral-ai-receptionist-alternative"
 ---
@@ -85,11 +85,11 @@ Oba proizvoda, stanje od 9. oktobra 2026. godine:
 | Besplatna opcija | Probni period od 14 dana | Besplatan paket sa 30 minuta razgovora mesečno, bez kartice, broj iz SAD ili Kanade besplatno 14 dana |
 | Broj telefona | Nov broj uključen, ili prenosite svoj | Jedan broj na paketima Starter i Pro, u SAD, Kanadi, Velikoj Britaniji, Australiji ili na Novom Zelandu |
 | Radi sa postojećim brojem | Da, preko prosleđivanja ili SIP-a | Da, preko prosleđivanja kod operatera |
-| Jezici pozivalaca | Engleski, španski, francuski, italijanski, nemački i portugalski, prema njegovim čestim pitanjima, a još jezika stiže "uskoro"; menja jezik tokom poziva | Počinje na jednom od 8 jezika po izboru, zatim odgovara na jeziku pozivaoca: 70+ jezika na OpenAI GPT-Live |
+| Jezici pozivalaca | Engleski, španski, francuski, italijanski, nemački i portugalski, prema njegovim čestim pitanjima, a još jezika stiže "uskoro"; menja jezik tokom poziva | Govori više od 70 jezika na OpenAI GPT-Live |
 | Kalendari | Google i Outlook | Google Calendar, Cal.com i Calendly |
 | CRM | Ugrađeni Salesforce, HubSpot i Zoho | Webhookovi i REST API; Zapier se povezuje preko njih |
 | AI odgovori na SMS poruke | Da, preko AI SMS agenta (RingCentral napominje da mogu nastati dodatni troškovi) | Ne; Vaš tim odgovara ručno |
-| Preusmeravanje i usmeravanje | Po imenu, lokaciji i ključnoj reči, uz predaju poziva zaposlenom uživo | Jedan broj za preusmeravanje i poruka ako preusmeravanje ne uspe |
+| Preusmeravanje i usmeravanje | Po imenu, lokaciji i ključnoj reči, uz predaju poziva zaposlenom uživo | Vaš broj za preusmeravanje ili zaposleni po imenu, i poruka ako preusmeravanje ne uspe |
 | Glasovi | 8 | Jedan ugrađeni telefonski glas |
 | Naknada za podešavanje | Nije navedena | Nema je ni na jednom paketu |
 | Izvorni kod i samostalno hostovanje | Nije reklamirano | MIT licenca; samostalno hostovanje uz Docker Compose ili Railway |
@@ -115,7 +115,7 @@ Jeste, za firmu koja već koristi RingEX ili kojoj trebaju CRM sinhronizacija i 
 ### Gde AIR košta više ili nudi manje
 
 - Prekoračenje košta $0.50 po minutu uz zaokruživanje na 30 sekundi, a RingCentral ne objavljuje cene paketa minuta.
-- Česta pitanja navode šest jezika: engleski, španski, francuski, italijanski, nemački i portugalski, a još jezika stiže "uskoro".
+- Stranica proizvoda navodi da podržava više od 10 jezika i imenuje šest: engleski, španski, francuski, italijanski, nemački i portugalski, a još jezika stiže "uskoro".
 - Integracije sa Calendly, Shopify i WhatsApp RingCentral označava kao "uskoro".
 - Posle probnog perioda od 14 dana nema besplatnog paketa.
 - Dodatak od $39 traži plaćenu RingEX licencu.
@@ -178,7 +178,7 @@ LobbyStack Vam odgovara ako želite nižu cenu po minutu i besplatan test pre ku
 
 - Besplatni paket daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice.
 - Starter košta $30 za 150 minuta, zatim $0.20 po minutu, obračunato po sekundi. Pozivi kraći od 10 sekundi i pozivi koje recepcioner prekine kao spam ne ulaze u potrošnju.
-- Svaki poziv počinje na podrazumevanom jeziku firme: engleskom, francuskom, španskom, srpskom, nemačkom, brazilskom portugalskom, italijanskom ili holandskom. Recepcioner zatim odgovara na jeziku pozivaoca: 70+ jezika na OpenAI GPT-Live, uključujući španski i srpski.
+- LobbyStack govori više od 70 jezika na OpenAI GPT-Live modelu, uključujući španski i srpski. Recepcioner odgovara na jeziku pozivaoca.
 - Zakazuje u Google Calendar, Cal.com ili Calendly i, kada se pozivalac složi, šalje SMS potvrdu i podsetnik 24 sata pre termina na američke i kanadske brojeve.
 - Starter uključuje 20 pokušaja preusmeravanja mesečno na Vaš broj za preusmeravanje, a recepcioner nudi da primi poruku ako preusmeravanje ne uspe.
 - Nijedan paket nema naknadu za podešavanje, a pretplatu otkazujete u podešavanjima naplate, bez naknade za otkazivanje.
@@ -194,7 +194,7 @@ Sve smo proverili 9. oktobra 2026. godine:
 - [RingCentral AI Receptionist cene (Kanada)](https://www.ringcentral.com/ca/en/pricing/ai-receptionist.html)
 - [RingCentral AI Receptionist cene (Velika Britanija)](https://www.ringcentral.com/gb/en/pricing/ai-receptionist.html)
 - [RingCentral AI Receptionist cene (Australija)](https://www.ringcentral.com/au/en/pricing/ai-receptionist.html)
-- [RingCentral AI Receptionist: stranica proizvoda i česta pitanja](https://www.ringcentral.com/ai-receptionist.html)
+- [RingCentral AI Receptionist: stranica proizvoda i česta pitanja](https://www.ringcentral.com/products/ai-receptionist)
 - [RingCentral uslovi za dodatne usluge](https://www.ringcentral.com/legal/add-on-services.html)
 - [RingCentral paketi i cene](https://www.ringcentral.com/office/plansandpricing.html)
 - [RingCentral blog: AI Receptionist, SMS poruke, redovi čekanja i integracije](https://www.ringcentral.com/us/en/blog/ai-receptionist-texts-call-queues-integrations/)

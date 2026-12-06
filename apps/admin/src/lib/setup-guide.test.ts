@@ -52,7 +52,10 @@ describe("numberPath", () => {
   const direct = { partnerNumbers: null, trialAvailable: false, includedNumbers: 0 };
 
   it("offers a free business its trial, and a plan once it can't have one", () => {
-    expect(numberPath({ ...direct, trialAvailable: true })).toBe("trial");
+    expect(numberPath({ ...direct, trialAvailable: true, trialPhoneVerified: true })).toBe("trial");
+    // The trial asks for the owner's mobile before the search.
+    expect(numberPath({ ...direct, trialAvailable: true, trialPhoneVerified: false })).toBe("trialVerify");
+    expect(numberPath({ ...direct, trialAvailable: true })).toBe("trialVerify");
     expect(numberPath(direct)).toBe("plan");
   });
 
@@ -70,5 +73,11 @@ describe("numberPath", () => {
     expect(numberPath({ ...direct, partnerNumbers: { available: true, trial: true, phoneVerified: false } })).toBe("verify");
     expect(numberPath({ ...direct, partnerNumbers: { available: false, refusal: "partner_number_limit_reached" } })).toBe("partnerLimit");
     expect(numberPath({ ...direct, partnerNumbers: { available: false } })).toBe("partnerUnavailable");
+  });
+
+  it("offers no number at all where the country rules one out, whatever the plan or partner", () => {
+    expect(numberPath({ ...direct, numberRestricted: true, trialAvailable: true })).toBe("restricted");
+    expect(numberPath({ ...direct, numberRestricted: true, includedNumbers: 1 })).toBe("restricted");
+    expect(numberPath({ ...direct, numberRestricted: true, partnerNumbers: { available: true } })).toBe("restricted");
   });
 });

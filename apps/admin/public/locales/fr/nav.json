@@ -17,7 +17,6 @@
     "placeholder": "Rechercher pages, réglages, agents et contacts",
     "button": "Rechercher",
     "title": "Recherche",
-    "description": "Trouvez des pages, des réglages, des agents, des contacts et des conversations.",
     "empty": "Aucun résultat pour « {{query}} »",
     "loading": "Recherche en cours",
     "instagram": "Instagram",
@@ -70,7 +69,7 @@
     }
   },
   "sidebar": {
-    "businessSlugFallback": "Tableau de bord",
+    "businessSlugFallback": "Espace de travail",
     "workspace": "Espace",
     "openSettings": "Ouvrir les réglages",
     "signedIn": "Connecté",
@@ -123,7 +122,6 @@
     "title": "Agents",
     "add": "Ajouter un agent",
     "addTitle": "Ajouter un agent",
-    "addDescription": "Il reprend les réglages et les règles de {{name}}, sans ses canaux.",
     "nameLabel": "Nom",
     "namePlaceholder": "Ligne de fin de semaine",
     "cancel": "Annuler",
@@ -152,7 +150,7 @@
     "removeTitle": "Retirer {{name}}?",
     "removeDescription": "Ses canaux et ses conversations ouvertes passent à {{name}}.",
     "removeDescriptionPick": "Ses canaux et ses conversations ouvertes passent à l'agent choisi.",
-    "removeKnowledge": "Ses propres connaissances seront supprimées.",
+    "removeKnowledge": "Ses propres connaissances sont supprimées.",
     "moveTo": "Transférer à",
     "removed": "{{name}} retiré",
     "removeFailed": "Impossible de retirer l'agent."
@@ -190,7 +188,7 @@
     "tabs": {
       "home": "Accueil",
       "inbox": "Messages",
-      "appointments": "Agenda",
+      "appointments": "Rendez-vous",
       "contacts": "Contacts"
     }
   },
@@ -246,11 +244,19 @@
         "title": "Vous avez utilisé toutes vos minutes",
         "line": "{{used}} minutes sur {{included}} ce mois-ci."
       },
+      "conversations_used": {
+        "title": "Conversations du mois",
+        "line": "Vous avez utilisé les {{included}} conversations de ce mois-ci."
+      },
       "number_purchase_failed": {
         "title": "Nous n'avons pas pu acheter le {{number}}",
         "titleNoNumber": "Nous n'avons pas pu acheter votre numéro",
         "line": "Choisissez un numéro pour réessayer.",
         "lineUnavailable": "Quelqu'un d'autre l'a pris. Choisissez un autre numéro."
+      },
+      "number_registration_rejected": {
+        "title": "Vos documents n'ont pas été acceptés",
+        "line": "Vérifiez-les et envoyez-les de nouveau."
       },
       "number_release_soon": {
         "title": "Nous libérons le {{number}} le {{date}}",
@@ -283,9 +289,46 @@
         "line_other": "{{count}} pages de {{site}} lues.",
         "line_many": "{{count}} pages de {{site}} lues."
       },
+      "website_refreshed": {
+        "title": "Site mis à jour",
+        "line": "{{site}} : modifiées {{updated}}, nouvelles {{added}}, retirées {{removed}}.",
+        "lineNoChanges": "{{site}} n'a pas changé."
+      },
+      "call_handled": {
+        "title": "Appel de {{caller}}",
+        "titleNoCaller": "Nouvel appel",
+        "line_booked": "A pris un rendez-vous.",
+        "line_transferred": "Transféré à votre équipe.",
+        "line_message": "A laissé un message.",
+        "line_answered": "Répondu par votre agent."
+      },
+      "message_taken": {
+        "title": "Nouveau message",
+        "line": "De {{caller}}.",
+        "lineNoCaller": "D'un appelant."
+      },
+      "appointment_booked": {
+        "title": "Rendez-vous pris",
+        "line": "{{caller}}: {{service}}, {{when}}.",
+        "lineNoCaller": "{{service}}, {{when}}."
+      },
+      "appointment_changed": {
+        "titleCancelled": "Rendez-vous annulé",
+        "titleMoved": "Rendez-vous déplacé",
+        "line": "{{caller}}: {{service}}, {{when}}.",
+        "lineNoCaller": "{{service}}, {{when}}."
+      },
       "forwarding_detected": {
         "title": "Le renvoi d'appels fonctionne",
         "line": "Les appels au {{from}} arrivent maintenant à votre agent."
+      },
+      "number_registration_approved": {
+        "title": "Vos documents ont été acceptés",
+        "line": "Nous préparons votre numéro."
+      },
+      "calls_at_limit": {
+        "title": "Un appelant n'a pas pu joindre votre agent",
+        "line": "Votre forfait permet {{limit}} appels simultanés. Changez de forfait pour en recevoir plus."
       },
       "invite_accepted": {
         "title": "{{email}} a rejoint votre équipe",

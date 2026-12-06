@@ -20,6 +20,7 @@ Use `.env.example` como fuente de referencia. Guarde los valores de producción 
 | `PASSKEY_RP_ID` | Opcional. El dominio al que están vinculadas las llaves de acceso. Por defecto es el nombre de host de `APP_BASE_URL`. Indique un dominio superior como `example.com` para que todos los hosts por debajo compartan las llaves de acceso, o su host de túnel para las pruebas. Cambiarlo deja sin efecto las llaves de acceso existentes. |
 | `ENCRYPTION_KEY` | Cifra las credenciales de la aplicación almacenadas. |
 | `OTP_HASH_SECRET` | Genera el hash de los códigos de verificación de un solo uso y de los PIN de quienes llaman. Configure el mismo valor en el servicio de administración y en el worker. Si lo cambia, todos los PIN guardados dejan de funcionar. |
+| `NUMBER_TRIAL_MARK_SECRET` | Opcional. Cuando `DEPLOYMENT_MODE` es `cloud`, el servicio de administración la usa como clave de lo que guarda del correo y del móvil de cada prueba gratuita, para que una copia de la base de datos no los revele. Use al menos 32 caracteres aleatorios y mantenga el mismo valor una vez definido. Una instalación autoalojada no ofrece prueba gratuita y puede dejarla vacía. |
 
 ## Imagen de marca
 
@@ -59,13 +60,13 @@ El modelo GPT-Live de OpenAI contesta las llamadas desde el navegador y las llam
 | `LIVE_PROTOTYPE_ENABLED` | Configúrela como `true` en el servicio de administración y en el worker. Compose la configura por defecto. Sin ella, las llamadas desde el navegador fallan. |
 | `OPENAI_WEBHOOK_SECRET` | Verifica el webhook de llamadas entrantes de OpenAI en `/api/webhooks/openai/live`. Solo para llamadas telefónicas. |
 | `TWILIO_SIP_TRUNK_SID` | El trunk Elastic SIP de Twilio que envía las llamadas a su proyecto de OpenAI. Los números nuevos se agregan a él, y el worker no aprovisiona un número sin esta variable. |
-| `TELEPHONY_NUMBERS` | Los operadores que venden los números de cada país, en el orden en que se prueban, por ejemplo `US:telnyx,*:twilio>telnyx`. Déjela vacía para probar Twilio, luego Telnyx y luego Zadarma, omitiendo los que no tengan credenciales. Un valor mal formado impide que el worker arranque. |
+| `TELEPHONY_NUMBERS` | El operador que vende los números de cada país, por ejemplo `US:telnyx,*:twilio`. Déjela vacía para comprar todos los números a Twilio. Los números de Serbia vienen de Zadarma con `RS:zadarma`. Un valor mal formado impide que el worker arranque. |
 | `TELEPHONY_VERIFY`, `TELEPHONY_LOOKUP`, `TELEPHONY_ALERT_SMS` | El operador del código de verificación al registrarse, de la comprobación del tipo de línea y de los mensajes del remitente compartido. Cada una vale `twilio` por defecto. |
 | `TELEPHONY_ALERT_SMS_FROM` | El número del remitente compartido. Si falta, se usa `TWILIO_ALERT_SMS_FROM`. |
 | `OPENAI_PROJECT_ID` | El ID de su proyecto de OpenAI (`proj_…`). El worker le da a cada número de Telnyx su propia conexión SIP a ese proyecto, y no compra ningún número de Telnyx sin él. La aplicación de administración y el worker lo necesitan para El personal responde primero en números de Twilio. Sin él en la aplicación de administración, el ajuste no se puede activar. |
 | `TELNYX_OUTBOUND_VOICE_PROFILE_ID` | El perfil de voz saliente de la conexión de cada número, que usan las transferencias de llamadas. |
 | `TELNYX_TEXML_APPLICATION_ID`, `TELNYX_TEXML_WEBHOOK_SECRET` | La aplicación TeXML a la que pasa un número de Telnyx cuando el agente deja de contestarlo, por ejemplo una prueba sin minutos, y el secreto que su URL de voz lleva como `?key=`. |
-| `WEB_CALL_MAX_DURATION_MS` | Límite opcional de la duración de las llamadas desde el navegador. |
+| `WEB_CALL_MAX_DURATION_MS` | Duración opcional de las llamadas desde el navegador, en milisegundos. 10 minutos por defecto, 30 como máximo. |
 | `WEB_CALL_PUBLIC_BUSINESS_SLUG` | Negocio que contesta la llamada de demostración pública en su sitio de marketing. |
 | `WEB_CALL_ALLOWED_ORIGINS` | Sitios, separados por comas, autorizados a iniciar esa llamada de demostración pública. Las llamadas del widget del sitio web usan en su lugar los orígenes permitidos de cada clave de widget. |
 
@@ -145,7 +146,7 @@ Un endpoint OTLP vacío no desactiva los registros stdout de los contenedores, l
 | `ZADARMA_*` | Números fijos en los países que Twilio y Telnyx no cubren: `ZADARMA_API_KEY`, `ZADARMA_API_SECRET`, `ZADARMA_DOCUMENTS_GROUP_ID` y `ZADARMA_SIP_HOST` para el servidor SIP que pasa las llamadas a OpenAI. |
 | `OPENAI_API_KEY` | Llamadas de GPT-Live y clave de respaldo para `AI_CHAT_*` y `AI_EMBEDDING_*`. |
 | `AI_CHAT_API_KEY`, `AI_CHAT_BASE_URL`, `AI_CHAT_MODEL`, `AI_CHAT_PROVIDER_NAME` | El agente para el chat del sitio web y las llamadas. Deje `AI_CHAT_MODEL` en blanco con OpenAI para usar `gpt-6-luna`. Configúrela para cualquier otro endpoint compatible con OpenAI. |
-| `AI_CHAT_REASONING_EFFORT` | Solo OpenAI: `none`, `minimal`, `low`, `medium`, `high` o `xhigh`. El valor predeterminado es `high`. |
+| `AI_CHAT_REASONING_EFFORT` | Solo OpenAI: `none`, `low`, `medium`, `high`, `xhigh` o `max`. El valor predeterminado es `high`. |
 | `AI_SUMMARY_MODEL` | El modelo que el worker usa en el endpoint `AI_CHAT_*` para escribir el resumen de una línea de cada llamada terminada y obtener el nombre de la persona que llama. Déjela en blanco para usar `AI_CHAT_MODEL`. Con un modelo distinto, el costo de IA del resumen de la llamada queda desconocido, porque los precios de `AI_CHAT_*` corresponden al modelo de chat. Sin ningún modelo de texto, las llamadas recurren a un resumen tomado de la transcripción. |
 | `AI_SUMMARY_REASONING_EFFORT` | Solo OpenAI: esfuerzo de razonamiento para los resúmenes de llamadas. El valor predeterminado es `low`. |
 | `AI_DELEGATION_MODEL` | El modelo que el worker usa en el endpoint `AI_CHAT_*` para responder lo que GPT-Live le delega durante una llamada, como una reserva o un mensaje. La persona que llama no oye nada hasta que responde. Déjela en blanco para usar `AI_CHAT_MODEL`. Con un modelo distinto, los precios de `AI_CHAT_*` no se aplican. |
@@ -154,6 +155,7 @@ Un endpoint OTLP vacío no desactiva los registros stdout de los contenedores, l
 | `AI_CHAT_INPUT_COST_PER_MILLION_TOKENS`, `AI_CHAT_CACHED_INPUT_COST_PER_MILLION_TOKENS`, `AI_CHAT_OUTPUT_COST_PER_MILLION_TOKENS` | Los precios del modelo `AI_CHAT_*` en dólares estadounidenses por millón de tokens, para que el chat, los resúmenes de llamadas y las respuestas durante las llamadas registren su costo. La entrada en caché usa el precio de entrada si la dejas vacía. |
 | `AI_CHAT_PRICING_VERSION`, `AI_CHAT_PRICING_SOURCE`, `AI_CHAT_PRICING_EFFECTIVE_DATE` | Una etiqueta, una URL de origen y la fecha de esos precios. LobbyStack registra un costo solo si las tres están definidas. |
 | `AI_EMBEDDING_API_KEY`, `AI_EMBEDDING_BASE_URL`, `AI_EMBEDDING_MODEL`, `AI_EMBEDDING_PROVIDER_NAME`, `AI_EMBEDDING_REVISION` | Embeddings de 1536 dimensiones compatibles con OpenAI. |
+| `AI_RERANK_PROVIDER`, `AI_RERANK_MODEL`, `AI_RERANK_API_KEY`, `AI_RERANK_BASE_URL` | Cómo el chat del sitio web, los mensajes de texto y los mensajes de Instagram reordenan los resultados de búsqueda en el conocimiento. En OpenAI, la API Responses elige los mejores pasajes con `gpt-5.4-nano`, salvo que `AI_RERANK_MODEL` indique otro modelo. Ponga `AI_RERANK_PROVIDER` en `decisions` para la API Decisions, que requiere una clave con el permiso `api.decisions.write`, o en `off`. Otro punto de acceso compatible con OpenAI solo reordena si `AI_RERANK_MODEL` está definido. La clave y la URL base toman las de `AI_CHAT_*` por defecto. Las llamadas no reordenan. |
 | `WIDGET_SESSION_SECRET` | Firma las sesiones de origen cruzado del widget del sitio web. |
 | `FIRECRAWL_*` | Importación de conocimiento desde el sitio web. |
 | `GOOGLE_*` | OAuth de Google Calendar e inicio de sesión con **Continuar con Google**. |

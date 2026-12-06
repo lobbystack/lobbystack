@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Guías"
 featured: false
 coverImage: "/illustrations/phone-answering-script-hero.webp"
-coverImageAlt: "Portada beige claro con un pequeño patrón de puntos y el título Phone answering scripts for small businesses en letras negras"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «Phone answering scripts for small businesses»"
 locale: "es"
 canonicalSlug: "phone-answering-script"
 ---
@@ -302,9 +302,9 @@ Números equivocados: Si buscaban otro negocio, di que se comunicaron a
 
 Con LobbyStack como ejemplo (más detalles en la página de [atención telefónica con IA](/es/solutions/ai-phone-answering/)):
 
-- **Saludo e idioma.** Cada llamada empieza con su saludo en el idioma predeterminado del negocio: inglés, francés, español, serbio, alemán, portugués de Brasil, italiano o neerlandés. Después, la recepcionista responde en el idioma de quien llama: más de 70 idiomas con OpenAI GPT-Live, entre ellos el español y el serbio.
+- **Saludo e idioma.** Cada llamada empieza con su saludo. La recepcionista habla más de 70 idiomas con OpenAI GPT-Live, entre ellos el español y el serbio.
 - **Citas.** Agenda en Google Calendar, Cal.com o Calendly, los únicos calendarios que conecta. Con el consentimiento de la persona, envía por mensaje de texto una confirmación y un recordatorio 24 horas antes de la cita a números de Estados Unidos y Canadá.
-- **Transferencias.** Las transferencias son directas y van a un solo número por negocio, así que la recepcionista no le presenta la llamada a quien contesta. Conteste las llamadas transferidas con el nombre del negocio y pregunte el motivo. Si una transferencia no entra, la recepcionista se lo dice a la persona y ofrece tomar un recado, y su equipo puede recibir la alerta "Live call transfer failed".
+- **Transferencias.** Las transferencias son directas y van a su número de transferencia, o a un empleado que quien llama pide por su nombre, así que la recepcionista no le presenta la llamada a quien contesta. Conteste las llamadas transferidas con el nombre del negocio y pregunte el motivo. Si una transferencia no entra, la recepcionista se lo dice a la persona y ofrece tomar un recado, y su equipo puede recibir la alerta "Live call transfer failed".
 - **Recados.** Usted recibe una alerta por correo cuando toma un recado, con alertas por mensaje de texto como opción. LobbyStack guarda en el panel un resumen, una transcripción y la grabación de cada llamada.
 - **Llamadas basura.** LobbyStack no cobra las llamadas de spam ni las de menos de 10 segundos.
 - **Mensajes de texto.** La IA no responde mensajes de texto, así que deje a una persona a cargo de cualquier línea de mensajes que anuncie.
@@ -312,7 +312,7 @@ Con LobbyStack como ejemplo (más detalles en la página de [atención telefóni
 
 ### Pruebe las reglas antes de que las escuchen sus clientes
 
-Llame a su recepcionista y haga de cada cliente: una urgencia, una cita, una pregunta de precio, un cliente molesto y un número equivocado. El plan Free de LobbyStack le da 30 minutos de voz y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta, suficiente para probar cada escenario más de una vez. Durante la prueba, las transferencias solo van al celular que usted verificó, así que revise las transferencias a su equipo en un plan de pago antes de depender de ellas.
+Llame a su recepcionista y haga de cada cliente: una urgencia, una cita, una pregunta de precio, un cliente molesto y un número equivocado. El plan Free de LobbyStack le da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta, suficiente para probar cada escenario más de una vez. Durante la prueba, las transferencias solo van al celular que usted verificó, así que revise las transferencias a su equipo en un plan de pago antes de depender de ellas.
 
 Corrija la regla detrás de cualquier respuesta que no le guste. Luego [desvíe el número de su negocio](/es/blog/how-to-forward-business-calls/) para todas las llamadas, solo para las que no alcanza a contestar o para las de fuera de horario. Para más ejemplos de reglas, vea [flujos de una recepcionista con IA en lenguaje sencillo](/es/blog/ai-receptionist-workflows/).
 
@@ -340,4 +340,4 @@ Desvíe el número de su negocio a un servicio de atención telefónica o a una 
 
 ## Pruebe sus guiones con una recepcionista con IA
 
-Escriba sus reglas en una tarde y pruébelas esa misma noche. El plan Free de LobbyStack le da 30 minutos de voz y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. Cuando las llamadas le convenzan, Starter cuesta $30 dólares estadounidenses al mes por 150 minutos y un número para su negocio (Estados Unidos, Canadá, Reino Unido, Australia o Nueva Zelanda), y después $0.20 por minuto, sin tarifa de configuración. [Empiece gratis](https://app.lobbystack.com/es/signup) y pruebe su primer guion en el navegador.
+Escriba sus reglas en una tarde y pruébelas esa misma noche. El plan Free de LobbyStack le da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. Cuando las llamadas le convenzan, Starter cuesta $30 dólares estadounidenses al mes por 150 minutos y un número para su negocio (Estados Unidos, Canadá, Reino Unido, Australia o Nueva Zelanda), y después $0.20 por minuto, sin tarifa de configuración. [Empiece gratis](https://app.lobbystack.com/es/signup) y pruebe su primer guion en el navegador.

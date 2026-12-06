@@ -12,6 +12,7 @@ import {
   normalizeRuntimeLocale,
   PUBLIC_API_MAX_PAGE_SIZE,
   setupFiles,
+  storedBusinessTemplateSchema,
   type ApplyResult,
   type BusinessSetupPort,
   type BusinessTemplate,
@@ -48,7 +49,7 @@ import {
 import { listKnowledgeEntryResources, listKnowledgeSourceResources, listServiceResources, loadBusinessResource, serializeReceptionist, serializeRule, type Page } from "./publicApi/resources";
 import { listAgentRulesInTransaction } from "./rules";
 import { withLegacyInstructions } from "./channelRules";
-import { withBusinessSummary } from "./businessSummary";
+import { withBusinessProfile } from "./businessProfile";
 import { storageFileName, uploadObjectKey, type BinaryStorageProvider } from "./storage";
 
 // Business templates: a partner saves one of its businesses' setup in the
@@ -147,15 +148,16 @@ function siteHost(url: string): string | null {
  * so do the entries and sources it turned off. Its own website stays out too,
  * with the sources read from that site, since they describe this business
  * and no other. The greeting stays out while it's the one written for the
- * business's name, the summary unless a person wrote it, and the settings a
- * prospect demo writes for itself while they're still in place.
+ * business's name, and so do the profile, which a new business writes from
+ * its own knowledge, and the settings a prospect demo writes for itself
+ * while they're still in place.
  */
 async function readBusinessSetup(tx: DatabaseTransaction, businessId: string): Promise<{ template: BusinessTemplate; files: SourceDocument[] }> {
   const business = await loadBusinessResource(tx, businessId);
   if (!business) throw businessNotFound();
   const locale = normalizeRuntimeLocale(business.locale);
   const [agentRow] = await tx.select().from(agents).where(defaultAgentOf(businessId)).limit(1);
-  const profile = agentRow ? await withBusinessSummary(tx, await withLegacyInstructions(tx, agentRow)) : undefined;
+  const profile = agentRow ? await withBusinessProfile(tx, await withLegacyInstructions(tx, agentRow)) : undefined;
   const receptionist = profile ? serializeReceptionist(profile) : null;
   const demoOnly = profile ? prospectDemoSettingsIn(profile) : new Set();
   const services = await listServiceResources(tx, businessId, { includeInactive: true });
@@ -205,7 +207,6 @@ async function readBusinessSetup(tx: DatabaseTransaction, businessId: string): P
       receptionist: {
         ...(isDefaultGreeting(receptionist.greeting, business.name, locale) ? {} : { greeting: receptionist.greeting }),
         tone: receptionist.tone,
-        ...(receptionist.summary_source === "operator" ? { summary: receptionist.summary } : {}),
         ...(demoOnly.has("bookingPolicy") ? {} : { booking_policy: receptionist.booking_policy }),
 
         transfer_mode: receptionist.transfer_mode,
@@ -313,7 +314,7 @@ export async function listBusinessTemplates(context: DomainContext, actor: Partn
   return await withBusinessTransaction(context.db, { ...partnerRls(member), actorType: "operator" }, async (tx) => {
     await currentRole(tx, member);
     const rows = await tx.select({ templateId: businessTemplates.id, name: businessTemplates.name, manifest: businessTemplates.manifest, createdAt: businessTemplates.createdAt }).from(businessTemplates).where(eq(businessTemplates.partnerId, member.partnerId)).orderBy(desc(businessTemplates.createdAt), desc(businessTemplates.id));
-    return rows.map((row) => ({ templateId: row.templateId, name: row.name, createdAt: row.createdAt.toISOString(), template: businessTemplateSchema.parse(row.manifest) }));
+    return rows.map((row) => ({ templateId: row.templateId, name: row.name, createdAt: row.createdAt.toISOString(), template: storedBusinessTemplateSchema.parse(row.manifest) }));
   });
 }
 
@@ -351,7 +352,7 @@ export async function loadBusinessTemplateInTransaction(tx: DatabaseTransaction,
   const [row] = await tx.select({ templateId: businessTemplates.id, name: businessTemplates.name, manifest: businessTemplates.manifest }).from(businessTemplates).where(and(eq(businessTemplates.id, input.templateId), eq(businessTemplates.partnerId, input.partnerId))).limit(1);
   if (!row) throw templateNotFound();
   const files = await tx.select({ path: businessTemplateFiles.path, objectKey: businessTemplateFiles.objectKey, contentType: businessTemplateFiles.contentType, length: businessTemplateFiles.contentLength, checksum: businessTemplateFiles.checksum }).from(businessTemplateFiles).where(eq(businessTemplateFiles.templateId, row.templateId));
-  return { templateId: row.templateId, name: row.name, template: businessTemplateSchema.parse(row.manifest), files };
+  return { templateId: row.templateId, name: row.name, template: storedBusinessTemplateSchema.parse(row.manifest), files };
 }
 
 /**

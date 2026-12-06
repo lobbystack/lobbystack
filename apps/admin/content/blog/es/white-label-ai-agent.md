@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Guías"
 featured: false
 coverImage: "/illustrations/white-label-ai-agent-hero.webp"
-coverImageAlt: "Tarjeta beige de LobbyStack con el título en inglés White label AI agent: sell one under your own brand"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «White label AI agent: sell one under your own brand»"
 locale: "es"
 canonicalSlug: "white-label-ai-agent"
 ---
@@ -83,7 +83,7 @@ Nuestro [artículo sobre la licencia MIT](/es/blog/lobbystack-mit-license-ai-rec
 
 En la nube de LobbyStack, usted paga un nivel, y cada cliente consume de su bolsa compartida de minutos. Puede tener tantos negocios como quiera en cualquier nivel.
 
-| Nivel | Precio mensual | Bolsa | Números de teléfono | Minuto adicional |
+| Nivel | Precio mensual | Bolsa al mes | Números de teléfono | Minuto adicional |
 | --- | --- | --- | --- | --- |
 | Free | $0 | 30 minutos | 1 número de prueba durante 14 días | Ninguno |
 | Starter | $49 | 250 minutos | 2 | $0.20 |
@@ -101,7 +101,7 @@ Un cliente también consume su propio paquete, así que se detiene en el límite
 Algunos lugares nombran a LobbyStack porque funcionan con sus cuentas:
 
 - Sus páginas de inicio de sesión ofrecen correo y contraseña, sin **Continuar con Google**.
-- Las pantallas de consentimiento de Google Calendar e Instagram nombran a LobbyStack cuando un negocio las conecta.
+- La pantalla de consentimiento de Google Calendar nombra a LobbyStack cuando un negocio lo conecta.
 - Los SMS salen del número verificado de LobbyStack. El primer SMS de cita de un cliente y la respuesta a HELP nombran a LobbyStack y al negocio.
 
 En una llamada, la recepcionista responde con el nombre del negocio.

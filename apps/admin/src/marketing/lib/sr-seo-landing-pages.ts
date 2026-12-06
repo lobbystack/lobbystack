@@ -52,7 +52,7 @@ const tradeRelatedLinks = [
 
 // The plans answer the trade pages share: prices, no setup fee, and what doesn't count.
 const tradePlansAnswer =
-  "Paket Free uključuje 30 minuta razgovora. Starter košta $30 mesečno za 150 minuta, a Pro $100 mesečno za 500 minuta, uz dodatne minute po $0.20 i $0.18. Nijedan paket nema naknadu za aktivaciju. Pozivi kraći od 10 sekundi i pozivi koje recepcioner prekine kao neželjene ne računaju se u Vaše minute."
+  "Paket Free uključuje 30 minuta razgovora mesečno. Starter košta $30 mesečno za 150 minuta, a Pro $100 mesečno za 500 minuta, uz dodatne minute po $0.20 i $0.18. Nijedan paket nema naknadu za aktivaciju. Pozivi kraći od 10 sekundi i pozivi koje recepcioner prekine kao neželjene ne računaju se u Vaše minute."
 
 const tradePage = ({
   path,
@@ -153,7 +153,7 @@ const bespokeSolutionPagesSr: Record<string, SeoLandingPage> = {
           "Prosledite liniju kada je zauzeta, kada se niko ne javi, posle zatvaranja ili stalno",
           "Dodajte radno vreme, cene i pravila kao tekst, dokumente ili stranice sa svog sajta",
           "Pravila pišite običnim rečenicama, na primer „Svakoga ko nema grejanje prebaci na dežurni telefon“",
-          "Testirajte ga u pregledaču. Besplatan paket uključuje 30 minuta razgovora i broj iz SAD ili Kanade na 14 dana",
+          "Testirajte ga u pregledaču. Besplatan paket uključuje 30 minuta razgovora mesečno i broj iz SAD ili Kanade na 14 dana",
         ],
       },
       {
@@ -174,7 +174,7 @@ const bespokeSolutionPagesSr: Record<string, SeoLandingPage> = {
       {
         question: "Da li je to dobra AI služba za odgovaranje na pozive za malu firmu?",
         answer:
-          "Da. LobbyStack je napravljen za radnje koje vode vlasnici, majstore, klinike i salone kojima telefon zvoni dok su svi zauzeti. Besplatan paket uključuje 30 minuta razgovora. Starter košta $30 mesečno za 150 minuta, a Pro $100 mesečno za 500, i nijedan paket nema naknadu za aktivaciju.",
+          "Da. LobbyStack je napravljen za radnje koje vode vlasnici, majstore, klinike i salone kojima telefon zvoni dok su svi zauzeti. Besplatan paket uključuje 30 minuta razgovora mesečno. Starter košta $30 mesečno za 150 minuta, a Pro $100 mesečno za 500, i nijedan paket nema naknadu za aktivaciju.",
       },
       {
         question: "Koliko traje podešavanje?",
@@ -244,7 +244,7 @@ const bespokeSolutionPagesSr: Record<string, SeoLandingPage> = {
     ],
     ctaHeading: "Neka LobbyStack preuzme sledeći poziv na koji ne stižete da se javite",
     ctaBody:
-      "Unesite svoje podatke, prosledite broj i sami ga pozovite. Besplatan paket uključuje 30 minuta razgovora.",
+      "Unesite svoje podatke, prosledite broj i sami ga pozovite. Besplatan paket uključuje 30 minuta razgovora mesečno.",
     ctaPrimaryLabel: "Isprobajte besplatno",
     ctaSecondaryLabel: "Pogledajte cene",
   },
@@ -309,7 +309,7 @@ const bespokeSolutionPagesSr: Record<string, SeoLandingPage> = {
         points: [
           "Novi klijenti, stalni klijenti i oni koji zovu van radnog vremena mogu da zakažu već u prvom pozivu",
           "Želite sami da odobrite svaku posetu? Podesite ga da željeno vreme pozivaoca sačuva kao zahtev za Vaš tim",
-          "Svaki poziv počinje na Vašem podrazumevanom jeziku i prelazi na drugi kada pozivalac počne njime da govori",
+          "Govori više od 70 jezika i prelazi na jezik pozivaoca",
         ],
       },
     ],
@@ -388,7 +388,7 @@ const bespokeSolutionPagesSr: Record<string, SeoLandingPage> = {
     ],
     ctaHeading: "Zakažite sledećeg pozivaoca dok je još na vezi",
     ctaBody:
-      "Dodajte svoje usluge, povežite Google Calendar, Cal.com ili Calendly i pozovite svoj broj da zakažete probni termin. Besplatan paket uključuje 30 minuta razgovora.",
+      "Dodajte svoje usluge, povežite Google Calendar, Cal.com ili Calendly i pozovite svoj broj da zakažete probni termin. Besplatan paket uključuje 30 minuta razgovora mesečno.",
     ctaPrimaryLabel: "Isprobajte besplatno",
     ctaSecondaryLabel: "Pogledajte cene",
   },
@@ -494,7 +494,7 @@ const bespokeSolutionPagesSr: Record<string, SeoLandingPage> = {
       {
         question: "Koliko košta za firmu za kućne usluge?",
         answer:
-          "Free uključuje 30 minuta razgovora za testiranje. Starter košta $30 mesečno za 150 minuta, zatim $0.20 po minutu. Pro košta $100 mesečno za 500 minuta, zatim $0.18 po minutu. Neželjeni pozivi i pozivi kraći od 10 sekundi se ne računaju.",
+          "Free uključuje 30 minuta razgovora mesečno za testiranje. Starter košta $30 mesečno za 150 minuta, zatim $0.20 po minutu. Pro košta $100 mesečno za 500 minuta, zatim $0.18 po minutu. Neželjeni pozivi i pozivi kraći od 10 sekundi se ne računaju.",
       },
     ],
     faqHeading: "Pitanja o AI recepcionerima za kućne usluge",
@@ -519,7 +519,7 @@ const bespokeSolutionPagesSr: Record<string, SeoLandingPage> = {
     ],
     ctaHeading: "Zakažite sledeći posao bez napuštanja ovog",
     ctaBody:
-      "Dodajte usluge, pravila za hitne slučajeve i područje rada, prosledite broj i pozovite ga da testirate. Besplatan paket uključuje 30 minuta razgovora.",
+      "Dodajte usluge, pravila za hitne slučajeve i područje rada, prosledite broj i pozovite ga da testirate. Besplatan paket uključuje 30 minuta razgovora mesečno.",
     ctaPrimaryLabel: "Isprobajte besplatno",
     ctaSecondaryLabel: "Pogledajte cene",
   },
@@ -587,7 +587,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
     ],
     ctaHeading: "Isprobajte LobbyStack na svojim pozivima",
     ctaBody:
-      "Počnite sa besplatnim paketom i 30 minuta razgovora, bez kartice, ili prvo pročitajte kod na GitHub-u.",
+      "Počnite sa besplatnim paketom i 30 minuta razgovora mesečno, bez kartice, ili prvo pročitajte kod na GitHub-u.",
     ctaSecondaryLabel: "Pročitajte kod na GitHub-u",
     ctaSecondaryHref: "https://github.com/lobbystack/lobbystack",
   }),
@@ -607,7 +607,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
       proofPoints: [
         "Javlja se na Vaš postojeći broj kada zatvorite",
         "Hitne slučajeve preusmerava na Vaš dežurni telefon",
-        "Besplatan paket sa 30 minuta, zatim $30 mesečno za 150",
+        "Besplatan paket sa 30 minuta mesečno, zatim $30 mesečno za 150",
       ],
       sections: [
         {
@@ -638,7 +638,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
           title: "Koliko košta služba za odgovaranje na pozive van radnog vremena",
           body: "Službe sa živim operaterima obično naplaćuju po minutu ili po pozivu, a neke dodaju naknadu za praznike. LobbyStack naplaćuje mesečni paket sa uključenim minutima, a minut u 3 ujutru na praznik košta isto kao bilo koji drugi. Recimo da mesečno dobijete 40 poziva van radnog vremena od po oko 3 minuta. To je 120 minuta, što staje u Starter za $30.",
           points: [
-            "Free: 30 minuta razgovora i broj iz SAD ili Kanade besplatno 14 dana, bez kartice",
+            "Free: 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice",
             "Starter: $30 mesečno za 150 minuta, zatim $0.20 po minutu",
             "Pro: $100 mesečno za 500 minuta, zatim $0.18 po minutu",
           ],
@@ -685,7 +685,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
           question:
             "Koliko košta služba za odgovaranje na pozive van radnog vremena?",
           answer:
-            "Paket Free u LobbyStack-u uključuje 30 minuta razgovora. Starter košta $30 mesečno za 150 minuta, zatim $0.20 po minutu, a Pro $100 mesečno za 500 minuta, zatim $0.18 po minutu. Minut noću ili za praznik košta isto kao svaki drugi, a neželjeni pozivi i pozivi kraći od 10 sekundi se ne računaju.",
+            "Paket Free u LobbyStack-u uključuje 30 minuta razgovora mesečno. Starter košta $30 mesečno za 150 minuta, zatim $0.20 po minutu, a Pro $100 mesečno za 500 minuta, zatim $0.18 po minutu. Minut noću ili za praznik košta isto kao svaki drugi, a neželjeni pozivi i pozivi kraći od 10 sekundi se ne računaju.",
         },
         {
           question: "Po čemu se razlikuje od govorne pošte?",
@@ -715,7 +715,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
       ],
       ctaHeading: "Neka LobbyStack preuzme večerašnje pozive",
       ctaBody:
-        "Napišite pravila za hitne slučajeve, preusmerite broj kada zatvorite i sami ga pozovite. Besplatan paket uključuje 30 minuta.",
+        "Napišite pravila za hitne slučajeve, preusmerite broj kada zatvorite i sami ga pozovite. Besplatan paket uključuje 30 minuta mesečno.",
       ...ctaLabels,
     }
   ),
@@ -765,17 +765,17 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
         },
         {
           title: "Pacijenti govore na svom jeziku",
-          body: "Svaki poziv počinje na podrazumevanom jeziku Vaše ordinacije: engleskom, francuskom, španskom, srpskom, nemačkom, brazilskom portugalskom, italijanskom ili holandskom. Kada pacijent počne da govori drugim jezikom ili ga zatraži, recepcioner prelazi na taj jezik. Radi na OpenAI GPT-Live modelu, koji podržava više od 70 jezika.",
+          body: "LobbyStack govori više od 70 jezika. Kada pacijent počne da govori drugim jezikom ili ga zatraži, recepcioner prelazi na taj jezik, a Vi birate jezik pozdrava. Radi na OpenAI GPT-Live modelu.",
           points: [
             "Kontrolna tabla i imejlovi stižu Vam na engleskom, francuskom, španskom ili srpskom",
-            "SMS potvrde i podsetnici stižu na Vašem podrazumevanom jeziku",
+            "SMS potvrde i podsetnici stižu na jeziku Vaše ordinacije",
           ],
         },
         {
           title: "Koliko košta AI recepcioner za stomatološke ordinacije",
           body: "Nijedan paket nema naknadu za aktivaciju, a cene su u američkim dolarima. LobbyStack meri potrošnju u sekundama, a pozivi kraći od 10 sekundi ili prekinuti kao neželjeni se ne računaju. Godišnja naplata je 20% jeftinija, pa Starter izlazi $24 mesečno, a Pro $80. AI recepcioneri specijalizovani za stomatologiju koji objavljuju cene koštali su od $299 do $1,199 mesečno kada smo 27. oktobra 2026. proverili njihove sajtove.",
           points: [
-            "Free: 30 minuta razgovora i broj iz SAD ili Kanade besplatno 14 dana, bez kartice",
+            "Free: 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice",
             "Starter: $30 mesečno za 150 minuta i jedan broj, zatim $0.20 po minutu",
             "Pro: $100 mesečno za 500 minuta, zatim $0.18 po minutu",
           ],
@@ -829,7 +829,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "Na kojim jezicima pacijenti mogu da govore?",
           answer:
-            "Svaki poziv počinje na podrazumevanom jeziku Vaše ordinacije: engleskom, francuskom, španskom, srpskom, nemačkom, brazilskom portugalskom, italijanskom ili holandskom. Recepcioner prelazi na drugi jezik kada pacijent počne njime da govori ili ga zatraži. Radi na OpenAI GPT-Live modelu, koji podržava više od 70 jezika, a cenovnik LobbyStack-a ne navodi doplatu za jezike.",
+            "Pacijenti mogu da govore na više od 70 jezika. Recepcioner prelazi na drugi jezik kada pacijent počne njime da govori ili ga zatraži, a Vi birate jezik pozdrava. Radi na OpenAI GPT-Live modelu, a cenovnik LobbyStack-a ne navodi doplatu za jezike.",
         },
         {
           question:
@@ -874,7 +874,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
       ],
       ctaHeading: "Zakažite pacijente koji zovu za vreme pauze",
       ctaBody:
-        "Unesite prihvaćena osiguranja, radno vreme i pravila za hitne slučajeve, pa pozovite svoj broj da ga testirate. Besplatan paket uključuje 30 minuta.",
+        "Unesite prihvaćena osiguranja, radno vreme i pravila za hitne slučajeve, pa pozovite svoj broj da ga testirate. Besplatan paket uključuje 30 minuta mesečno.",
       ...ctaLabels,
     }
   ),
@@ -888,11 +888,11 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
       eyebrow: "Saloni i spa centri",
       h1: "AI recepcioner za salone koji zakazuje dok su Vam ruke zauzete",
       intro:
-        "Telefon zazvoni usred farbanja ili masaže, a LobbyStack se javi. Zakazuje u Google Calendar kod osobe koju klijent traži i odgovara iz Vašeg cenovnika usluga, pa se poziv završava terminom u kalendaru.",
+        "Telefon zazvoni usred farbanja ili masaže, a LobbyStack se javi. Zakazuje u Google Calendar, Cal.com ili Calendly kod osobe koju klijent traži i odgovara iz Vašeg cenovnika usluga, pa se poziv završava terminom u kalendaru.",
       imageAlt:
         "Dan jedne frizerke u LobbyStack-u, sa balayage tretmanom zakazanim telefonom u slobodnom terminu",
       proofPoints: [
-        "Zakazuje u Google Calendar prema trajanju usluge i radnom vremenu svakog frizera",
+        "Zakazuje u Google Calendar, Cal.com ili Calendly prema trajanju usluge i radnom vremenu svakog frizera",
         "Šalje SMS potvrdu i podsetnik 24 sata ranije klijentima koji pristanu",
         "Pomera i otkazuje termine kada pronađe klijentovu rezervaciju",
       ],
@@ -919,7 +919,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
           title: "Telefonska služba za salone koja zna Vaš cenovnik",
           body: "Svakoj usluzi dodelite trajanje i cenu: fiksnu, početnu, raspon ili cenu koja se određuje na licu mesta. LobbyStack navodi cenu koju ste uneli i ne izmišlja cenu koju ste ostavili praznu. Dodajte i svoj sajt i pravila u PDF-u, pa odgovara na pitanja o testu na alergiju, parkingu ili poklon-karticama.",
           points: [
-            "Daje iste odgovore telefonom, u četu na Vašem sajtu i u Instagram porukama",
+            "Svakom klijentu navodi cenu iz Vašeg cenovnika usluga",
             "Prima poruku za Vaš tim kada Vaše beleške ne pokrivaju pitanje",
           ],
         },
@@ -928,7 +928,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
           body: "U 21 čas klijentkinja primeti da joj je potreban izrastak. LobbyStack se tada javlja isto kao u podne i zakazuje u terminima koje ste otvorili. Sledećeg jutra na kontrolnoj tabli nalazite svaki poziv sa rezimeom, transkriptom i ishodom.",
           points: [
             "Šalje Vam obaveštenje imejlom ili SMS-om za pozive na koje Vaš tim treba da odgovori",
-            "Prelazi na jezik pozivaoca, od više od 70 jezika",
+            "Govori više od 70 jezika i prelazi na jezik pozivaoca",
           ],
         },
       ],
@@ -981,7 +981,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "Koliko košta AI recepcioner za salon?",
           answer:
-            "Možete da počnete besplatno. Paket Free uključuje 30 minuta razgovora i broj iz SAD ili Kanade na 14 dana, bez kartice. Starter košta $30 mesečno za 150 minuta, zatim $0.20 po minutu, a Pro $100 mesečno za 500 minuta, zatim $0.18 po minutu. Uz godišnje plaćanje cena je 20% niža. Pozivi kraći od 10 sekundi i pozivi završeni kao neželjeni se ne računaju.",
+            "Možete da počnete besplatno. Paket Free uključuje 30 minuta razgovora mesečno i broj iz SAD ili Kanade na 14 dana, bez kartice. Starter košta $30 mesečno za 150 minuta, zatim $0.20 po minutu, a Pro $100 mesečno za 500 minuta, zatim $0.18 po minutu. Uz godišnje plaćanje cena je 20% niža. Pozivi kraći od 10 sekundi i pozivi završeni kao neželjeni se ne računaju.",
         },
       ],
       faqHeading: "Pitanja o AI recepcionerima za salone i spa centre",
@@ -998,7 +998,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
       ],
       ctaHeading: "Zakazujte i dok radite sa klijentom",
       ctaBody:
-        "Počnite besplatno sa 30 minuta razgovora. Dodajte usluge, frizere i radno vreme, pa zakažite probni termin iz pregledača.",
+        "Počnite besplatno sa 30 minuta razgovora mesečno. Dodajte usluge, frizere i radno vreme, pa zakažite probni termin iz pregledača.",
       ...ctaLabels,
     }
   ),
@@ -1172,7 +1172,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
           body: "Upišite početnu cenu odgušenja, cenu izlaska i doplatu za intervenciju van radnog vremena. LobbyStack navodi samo cene koje ste uneli, kao tačan iznos, početnu cenu ili raspon.",
           points: [
             "Za uslugu bez upisane cene zakazuje izlazak na procenu",
-            "Iste cene navodi i u četu na Vašem sajtu",
+            "Pozivaocima navodi Vaše područje rada i radno vreme",
           ],
         },
       ],
@@ -1256,7 +1256,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
       proofPoints: [
         "Kvarove grejanja i klime i miris gasa preusmerava dežurnom tehničaru",
         "Zakazuje servise i procene za zamenu sistema u Google Calendar, Cal.com ili Calendly",
-        "Prelazi na jezik pozivaoca, a GPT-Live podržava više od 70 jezika",
+        "Govori više od 70 jezika uz GPT-Live",
       ],
       sections: [
         {
@@ -1285,10 +1285,10 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
           ],
         },
         {
-          title: "Razgovara sa pozivaocem na njegovom jeziku",
-          body: "Svaki poziv počinje na Vašem podrazumevanom jeziku. Kada pozivalac zatraži drugi jezik ili progovori na njemu, LobbyStack prelazi na taj jezik i zadržava Vaša pravila hitnosti i zakazivanja. Radi na OpenAI GPT-Live modelu, koji podržava više od 70 jezika.",
+          title: "Govori više od 70 jezika",
+          body: "LobbyStack govori više od 70 jezika uz OpenAI GPT-Live. Kada pozivalac zatraži drugi jezik ili progovori na njemu, prelazi na taj jezik i zadržava Vaša pravila hitnosti i zakazivanja.",
           points: [
-            "Podrazumevani jezik birate između 8, među kojima su srpski, engleski i španski",
+            "Vi birate jezik pozdrava",
             "Cene paketa iste su na svakom jeziku",
           ],
         },
@@ -1351,7 +1351,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "Koliko košta AI recepcioner za grejanje i klimatizaciju?",
           answer:
-            "Cene iz oktobra 2026: paket Free uključuje 30 minuta razgovora. Starter košta $30 mesečno za 150 minuta, a Pro $100 mesečno za 500 minuta, uz dodatne minute po $0.20 i $0.18. Uz godišnju naplatu Starter košta $288 godišnje, a Pro $960. Nijedan paket nema naknadu za aktivaciju, a pozivi kraći od 10 sekundi i pozivi koje recepcioner prekine kao neželjene ne računaju se u Vaše minute.",
+            "Cene iz oktobra 2026: paket Free uključuje 30 minuta razgovora mesečno. Starter košta $30 mesečno za 150 minuta, a Pro $100 mesečno za 500 minuta, uz dodatne minute po $0.20 i $0.18. Uz godišnju naplatu Starter košta $288 godišnje, a Pro $960. Nijedan paket nema naknadu za aktivaciju, a pozivi kraći od 10 sekundi i pozivi koje recepcioner prekine kao neželjene ne računaju se u Vaše minute.",
         },
       ],
       faqHeading: "Pitanja o AI recepcionerima za grejanje i klimatizaciju",
@@ -1570,9 +1570,9 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
 
   "/solutions/ai-receptionist-for-appliance-repair/": tradePage({
     path: "/solutions/ai-receptionist-for-appliance-repair/",
-    title: "AI recepcioner za popravku kućnih aparata | LobbyStack",
+    title: "AI recepcioner za popravku kućnih aparata, 24/7 | LobbyStack",
     description:
-      "AI recepcioner za popravku kućnih aparata. LobbyStack pita za marku, model i kvar, navodi cenu dijagnostike i zakazuje izlazak tokom poziva.",
+      "AI recepcioner za popravku kućnih aparata: javlja se 24/7, pita za marku, model i kvar, navodi cenu dijagnostike i zakazuje izlazak. Od $30 mesečno.",
     eyebrow: "Popravka kućnih aparata",
     h1: "AI recepcioner za popravku kućnih aparata koji zakazuje izlazak sa brojem modela",
     intro:
@@ -1948,9 +1948,9 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
         },
         {
           title: "Zakazuje razgledanja za Vašeg agenta za izdavanje",
-          body: "Kada neko želi da vidi stan, LobbyStack proverava Google Calendar Vašeg agenta, nudi slobodne termine i zakazuje razgledanje. Pozivaocu koji pristane šalje SMS potvrdu.",
+          body: "Kada neko želi da vidi stan, LobbyStack proverava kalendar Vašeg agenta, nudi slobodne termine i zakazuje razgledanje. Pozivaocu koji pristane šalje SMS potvrdu.",
           points: [
-            "Agent vidi razgledanje u svom Google Calendar-u",
+            "Agent vidi razgledanje u svom kalendaru",
             "Na pitanja o stanu pre razgledanja odgovara iz Vaših podataka",
           ],
         },
@@ -1982,7 +1982,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "Može li da zakazuje razgledanja?",
           answer:
-            "Da. LobbyStack proverava Google Calendar Vašeg agenta za izdavanje, nudi slobodne termine, zakazuje razgledanje i šalje SMS potvrdu ako zainteresovani pristane.",
+            "Da. LobbyStack proverava kalendar Vašeg agenta za izdavanje, nudi slobodne termine, zakazuje razgledanje i šalje SMS potvrdu ako zainteresovani pristane.",
         },
         {
           question: "Da li odgovara stanodavcima sa nekoliko stanova?",
@@ -2056,7 +2056,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
           body: "Vlasnici pitaju da li radite sa njihovim osiguranjem, da li ćete se sastati sa proceniteljem i koliko košta pregled. Odgovore napišete jednom, a LobbyStack ih daje u svakom pozivu.",
           points: [
             "Za pitanje van scenarija prima poruku za povratni poziv",
-            "Iste odgovore daje i u četu na Vašem sajtu",
+            "Javlja se i kada posle oluje stigne više poziva istovremeno",
           ],
         },
         {
@@ -2172,7 +2172,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
           title: "Ili neka ga LobbyStack hostuje",
           body: "LobbyStack Cloud pokreće isti otvoreni kod umesto Vas, sa minutima razgovora u svakom paketu. Počnite sa besplatnim paketom i isprobajte recepcionera u pregledaču pre nego što preusmerite broj.",
           points: [
-            "Besplatan paket sa 30 minuta razgovora i probnim brojem na 14 dana",
+            "Besplatan paket sa 30 minuta razgovora mesečno i probnim brojem na 14 dana",
             "Hosting, ažuriranja i rezervne kopije preuzima LobbyStack",
             "Starter za 30 USD mesečno sa 150 minuta",
           ],
@@ -2258,7 +2258,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
       imageAlt:
         "LobbyStack se na francuskom javlja na poziv firme iz Kvebeka i zakazuje termin",
       proofPoints: [
-        "Pozivi počinju na francuskom kada je to Vaš podrazumevani jezik",
+        "Pozdravlja pozivaoce na francuskom i govori više od 70 jezika",
         "Kanadski brojevi, sa pretragom po pozivnom broju",
         "Zakazuje u Google Calendar, Cal.com ili Calendly i šalje SMS potvrdu",
         "Besplatan paket, zatim US$30 mesečno za 150 minuta",
@@ -2266,10 +2266,9 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
       sections: [
         {
           title: "Vaši pozivi počinju na francuskom",
-          body: "Postavite francuski kao podrazumevani jezik firme i svaki poziv počinje na francuskom, od pozdrava do zakazivanja. Kada pozivalac zatraži engleski ili jasno govori neki drugi jezik, LobbyStack prelazi na taj jezik do kraja poziva i zadržava Vaša pravila.",
+          body: "Izaberite francuski za pozdrav i svaki poziv počinje na francuskom, od prve reči do zakazivanja. Kada pozivalac zatraži engleski ili jasno govori neki drugi jezik, LobbyStack prelazi na taj jezik do kraja poziva i zadržava Vaša pravila.",
           points: [
-            "Birate između osam podrazumevanih jezika, među njima francuskog i engleskog",
-            "Odgovara pozivaocima na više od 70 jezika uz OpenAI GPT-Live",
+            "Govori više od 70 jezika uz OpenAI GPT-Live",
             "Ista pravila za zakazivanje i prebacivanje važe na svakom jeziku",
           ],
         },
@@ -2312,7 +2311,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "Može li da odgovara i na engleskom?",
           answer:
-            "Da. Pozivi počinju na Vašem podrazumevanom jeziku, a LobbyStack prelazi na engleski ili neki drugi jezik kada pozivalac to zatraži ili ga jasno govori. Vaša pravila za zakazivanje, prebacivanje i poruke ostaju ista.",
+            "Da. LobbyStack govori više od 70 jezika. Prelazi na engleski ili neki drugi jezik kada pozivalac to zatraži ili ga jasno govori. Vaša pravila za zakazivanje, prebacivanje i poruke ostaju ista.",
         },
         {
           question: "Da li LobbyStack usklađuje moju firmu sa zakonom 96?",
@@ -2332,7 +2331,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "Koliko košta?",
           answer:
-            "LobbyStack naplaćuje u američkim dolarima. Besplatan paket uključuje 30 minuta razgovora. Starter košta US$30 mesečno za 150 minuta, a Pro US$100 mesečno za 500, zatim US$0.20 i US$0.18 po dodatnom minutu. Nijedan paket nema naknadu za aktivaciju, a pozivi kraći od 10 sekundi ili završeni kao neželjeni ne računaju se.",
+            "LobbyStack naplaćuje u američkim dolarima. Besplatan paket uključuje 30 minuta razgovora mesečno. Starter košta US$30 mesečno za 150 minuta, a Pro US$100 mesečno za 500, zatim US$0.20 i US$0.18 po dodatnom minutu. Nijedan paket nema naknadu za aktivaciju, a pozivi kraći od 10 sekundi ili završeni kao neželjeni ne računaju se.",
         },
       ],
       faqHeading: "Pitanja o AI recepcionerima u Kvebeku",
@@ -2354,7 +2353,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
       ],
       ctaHeading: "Čujte ga kako odgovara na francuskom pre Vaših klijenata",
       ctaBody:
-        "Počnite besplatno sa 30 minuta razgovora. Dodajte usluge i radno vreme na francuskom, pozovite ga iz pregledača, pa preusmerite liniju.",
+        "Počnite besplatno sa 30 minuta razgovora mesečno. Dodajte usluge i radno vreme na francuskom, pozovite ga iz pregledača, pa preusmerite liniju.",
       ...ctaLabels,
     }
   ),
@@ -2439,7 +2438,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "Koliko košta?",
           answer:
-            "Besplatan paket uključuje 30 minuta razgovora i američki ili kanadski broj na 14 dana. Starter košta US$30 mesečno za 150 minuta, a Pro US$100 mesečno za 500, zatim US$0.20 i US$0.18 po dodatnom minutu. Pozivi kraći od 10 sekundi ili završeni kao neželjeni ne računaju se.",
+            "Besplatan paket uključuje 30 minuta razgovora mesečno i američki ili kanadski broj na 14 dana. Starter košta US$30 mesečno za 150 minuta, a Pro US$100 mesečno za 500, zatim US$0.20 i US$0.18 po dodatnom minutu. Pozivi kraći od 10 sekundi ili završeni kao neželjeni ne računaju se.",
         },
       ],
       faqHeading: "Pitanja o AI recepcionerima za izvođače renoviranja",
@@ -2464,7 +2463,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
       ],
       ctaHeading: "Zakažite sledeću procenu bez odlaska sa ovog gradilišta",
       ctaBody:
-        "Dodajte usluge, područje rada i pravilo hitnosti, pa pozovite svoj broj da ga testirate. Besplatan paket uključuje 30 minuta razgovora.",
+        "Dodajte usluge, područje rada i pravilo hitnosti, pa pozovite svoj broj da ga testirate. Besplatan paket uključuje 30 minuta razgovora mesečno.",
       ...ctaLabels,
     }
   ),

@@ -227,6 +227,7 @@ export const queueForJobType = {
   "email.sendNotice": "default",
   "sms.send": "critical",
   "appointment.sendChangeOtp": "critical",
+  "webCall.sendPhoneCode": "critical",
   "sms.syncPrice": "critical",
   // The agent's answer to an Instagram direct message, then its delivery.
   "sms.aiReply": "critical",
@@ -247,6 +248,8 @@ export const queueForJobType = {
   "billing.chargePartnerNumbers": "maintenance",
   // Each month of a number a business on Starter or Pro holds past its plan's included one, charged to the business in Polar.
   "billing.chargeExtraNumbers": "maintenance",
+  // Once a day: every business's plan compared with its Polar subscription, and in apply mode brought in line.
+  "billing.syncPolar": "maintenance",
   // The monthly extra numbers add-on: its Polar checkout, and keeping it canceled or renewing as the plan is.
   "billing.createExtraNumbersCheckout": "critical",
   "billing.syncExtraNumbersSubscription": "default",
@@ -266,6 +269,8 @@ export const queueForJobType = {
   "knowledge.extractDocument": "bulk",
   "knowledge.crawlWebsite": "bulk",
   "knowledge.reembedBusiness": "bulk",
+  // Queues each website source's weekly read when its slot in the week comes.
+  "knowledge.refreshWebsites": "maintenance",
   "business.generateSummary": "bulk",
   "business.extractHours": "bulk",
   "snapshot.refresh": "default",
@@ -285,9 +290,15 @@ export const queueForJobType = {
   "phoneNumber.reclaim": "maintenance",
   // The numbers a deleted business held, released with the provider.
   "phoneNumber.releaseDeleted": "maintenance",
+  // Compares every business's numbers with each carrier account's list, once a day.
+  "phoneNumber.reconcileCarrier": "maintenance",
   // Moves a number between the agent and the forward-or-reject fallback; callers notice a delay.
   "phoneNumber.route": "critical",
   "numberTrial.sweep": "maintenance",
+  // A business's own registration with a carrier: read its review, and buy its number once approved.
+  "numberRegistration.sync": "default",
+  "numberRegistration.sweep": "maintenance",
+  "numberRegistration.purchase": "critical",
   "numberTrial.sendEmail": "default",
   "phoneNumber.releaseEmail": "default",
   "prospectDemo.expire": "maintenance",
@@ -305,6 +316,8 @@ export const queueForJobType = {
   "api.retention": "maintenance",
   // The v1 Partner endpoints' Idempotency-Key records, which belong to no business, pruned for every partner at once.
   "api.partnerRetention": "maintenance",
+  // The free trial marks that outlive deleted workspaces and accounts, pruned for every business at once.
+  "numberTrial.pruneMarks": "maintenance",
 } as const satisfies Record<string, JobQueue>;
 export type JobType = keyof typeof queueForJobType;
 export const jobTypes = Object.keys(queueForJobType) as [JobType, ...JobType[]];

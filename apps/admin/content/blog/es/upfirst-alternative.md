@@ -13,7 +13,7 @@ locale: "es"
 canonicalSlug: "upfirst-alternative"
 ---
 
-Puede probar una **alternativa a Upfirst** sin comprar un plan. Con LobbyStack, obtiene 30 minutos de voz en el plan Free y un número de EE. UU. o Canadá gratis durante 14 días. El primer nivel publicado de Upfirst cuesta $24.95 por 30 llamadas.
+Puede probar una **alternativa a Upfirst** sin comprar un plan. Con LobbyStack, obtiene 30 minutos de voz al mes en el plan Free y un número de EE. UU. o Canadá gratis durante 14 días. El primer nivel publicado de Upfirst cuesta $24.95 por 30 llamadas.
 
 Upfirst cobra por llamada atendida, mientras que LobbyStack cobra por minuto de voz. LobbyStack añade código fuente público, control de proveedores y autoalojamiento, algo que las páginas de Upfirst revisadas no anuncian.
 
@@ -21,12 +21,12 @@ Upfirst cobra por llamada atendida, mientras que LobbyStack cobra por minuto de 
 
 | Aspecto | Upfirst | LobbyStack |
 | --- | --- | --- |
-| Plan gratuito permanente | No; se anuncia una prueba de 14 días | 30 minutos de voz, sin tarjeta, número de EE. UU. o Canadá gratis durante 14 días |
-| Plan de entrada | $24.95 por 30 llamadas | Gratis para 30 minutos de voz |
+| Plan gratuito permanente | No; se anuncia una prueba de 14 días | 30 minutos de voz al mes, sin tarjeta, número de EE. UU. o Canadá gratis durante 14 días |
+| Plan de entrada | $24.95 por 30 llamadas | Gratis para 30 minutos de voz al mes |
 | Uso de pago | Asignaciones de llamadas y excedentes por llamada | Asignaciones de minutos y excedentes por minuto |
 | Reservas | Agenda directa en el calendario | Reservas, cambios y reglas del negocio |
-| Transferencias | Transferencias asistidas y en cascada | Transferencia ciega a un solo número |
-| Idiomas | Más de 35 anunciados | Responde en el idioma de quien llama |
+| Transferencias | Transferencias asistidas y en cascada | Transferencia ciega a su número, o a un empleado por su nombre |
+| Idiomas | Más de 35 anunciados | Habla más de 70 idiomas |
 | Despliegue | Servicio alojado | Nube gestionada o autoalojado |
 | Código fuente | Las páginas públicas no anuncian acceso al código | Repositorio público con licencia MIT |
 

@@ -45,9 +45,10 @@ Do not duplicate ownership between runtimes unless there is a specific analytics
 - `web.messages.thread_opened`
 - `web.messages.reply_sent`
 - `web.agent.settings_saved`
+- `web.onboarding.phone_verified`: an owner verified a mobile by text, with `countryCode`, on a partner's phone step or on the number step, where every free trial asks for one before the search
 - `web.onboarding.number_claim_started`
 - `web.onboarding.number_claim_completed`
-- `web.onboarding.number_unavailable`: the number step showed the plans instead of the picker, with `code` set to the refusal, such as `trial_already_used` or `trial_ip_limited`
+- `web.onboarding.number_unavailable`: the number step showed a refusal instead of the picker, with `code` set to the code the dashboard received: `number_trial_unavailable` and `dedicated_number_requires_paid_plan` show the plans, `number_country_unavailable` offers no number, and `email_verification_required` asks for the email first. The browser never learns why a trial or number was refused; `onboarding.request_refused` records that on the server
 - `web.onboarding.plan_checkout_completed`
 - `web.onboarding.language_submitted`: an owner with no website picked the language, with `locale`
 - `web.onboarding.meet_completed`: an owner left Meet your agent for the dashboard
@@ -76,8 +77,10 @@ Do not duplicate ownership between runtimes unless there is a specific analytics
 - `voice.transfer_completed`
 - `voice.snapshot_loaded`
 - `voice.provider_cost_recorded`
-- `voice.delegation_completed`: the worker answered one GPT-Live delegation with the agent. Carries `agentMs` (agent run time), `totalMs` (from the delegation event to the answer, including the wait for the caller's last words), `tools` (distinct tool names), `toolCount`, `modelSteps` (model calls the agent made), `directAnswer` (true when a tool result went to GPT-Live without a model call to phrase it), `toolMs` (time spent in tools), `modelMs` (`agentMs` minus `toolMs`) and `failed`. The worker also records each delegation's tokens and cost as a `$ai_generation` with the operation `voice.delegation`, and each business summary it writes from the knowledge sources as one with the operation `business.summary`. It never carries the request, the answer or the caller's number.
+- `voice.delegation_completed`: the worker answered one GPT-Live delegation with the agent. Carries `agentMs` (agent run time), `totalMs` (from the delegation event to the answer, including the wait for the caller's last words), `tools` (distinct tool names), `toolCount`, `modelSteps` (model calls the agent made), `directAnswer` (true when a tool result went to GPT-Live without a model call to phrase it), `toolMs` (time spent in tools), `modelMs` (`agentMs` minus `toolMs`) and `failed`. The worker also records each delegation's tokens and cost as a `$ai_generation` with the operation `voice.delegation`, and each business profile it writes from the knowledge sources as one with the operation `business.profile`. It never carries the request, the answer or the caller's number.
+- `voice.sip_routing_resolved`: the admin routed a GPT-Live SIP call to a business. Carries `carrier` (`twilio`, `telnyx` or `unknown`, from header names), `routedBy` (the header whose number picked the business), `headers` (header names from a fixed list), `otherHeaderCount`, a count of numbers for each routing header, whether `X-Twilio-CallSid` and `X-Telnyx-Connection-id` were present, `telnyxConnectionMatches`, `routedOutsideTo` and `noNumber`. It never carries a header value, a phone number or a connection ID. See [Follow a phone call](../voice/runtime.md#follow-a-phone-call).
 - `voice.call_latency_recorded`: one summary per GPT-Live call, sent when the worker stops handling the call. See [GPT-Live call latency](#gpt-live-call-latency).
+- `voice.call_forwarded`: a carrier's voice webhook forwarded a call the agent didn't take, such as a call past the plan's minutes. `provider` is the carrier, `destination` is `transfer_number` or `owner_phone`, and `trial` is true during a free number trial. It never carries a phone number. A Telnyx number forwards on failure by itself, so only the calls Telnyx sends to the TeXML webhook record it.
 
 #### GPT-Live call latency
 
@@ -101,15 +104,19 @@ The answer gap skips caller speech that ended while the agent was still talking,
 
 ### SMS events
 
-- `sms.inbound_received`
-- `sms.delivery_accepted`
-- `sms.delivery_failed`
+- `sms.inbound_received`: a customer's text reached a business's number.
+- `sms.delivery_accepted`: the carrier took a text we sent. Every text goes out through `deliverOutbound`, so this counts them all. `deliveryContext` names the kind: `message` (a conversation reply), `changeCode`, `webCallCode`, `verificationCode`, `notification` or `operatorNotification`.
+- `sms.delivery_failed`: the carrier refused a text for good (`providerStatus` is `rejected`), or reported later that one failed or wasn't delivered. `deliveryContext` is as above.
+- `sms.provider_cost_recorded`: the carrier's price for a conversation text, with `costUsd` and `segments`.
 - `conversation.first_real_recorded`: a business's first real conversation, once per business, with `channel`. `kpi-spec.md` says what counts.
 - `onboarding.check_in_answered`: an owner confirmed an answer from the founder's check-in email, which LobbyStack no longer sends; links in emails already sent work for 30 days, with `answer` set to `still_testing`, `connect_number`, `test_call_mistakes`, or `not_a_fit`. The server records it once per business and answer.
+- `onboarding.request_refused`: the dashboard refused a number or phone request without saying why, with `code` set to the neutral code the response showed (`number_trial_unavailable`, `number_country_unavailable` or `phone_not_accepted`), `reason` set to the check that refused it, such as `trial_device_limited`, `number_country_mismatch` or `phone_voip_refused`, and `path` set to the route. The server records it after the refusal, from the operator route and the number step's outlook, so a reporting failure never changes the response, and writes the same line to the server log
+- `onboarding.number_waitlist_emailed`: the worker sent an owner on the number waitlist the email that numbers opened in their country, with `countryCode`. It fires once the email goes out, never for one skipped, and carries no address.
 - `conversation.automation_paused`
 - `conversation.team_requested`: a website visitor asked for a person and the team was alerted.
 - `conversation.team_joined`: a team member replied or pressed Join while the visitor waited. `waitSeconds` is how long the visitor waited.
 - `conversation.team_request_expired`: nobody joined in time, so the agent took the chat back.
+- `conversation.agent_reply_finished`: the agent finished one written reply on the website chat, Instagram or a text message. `channel` is `web_chat`, `instagram` or `sms`. `finishReason` comes from the model's last step: `stop` for a full reply, `length` when the output cap cut it, `tool-calls` or `content-filter`. It reads `error` when the generation failed and `aborted` when the visitor left before the model finished. `visitorLeft` is true when the website visitor left mid-reply, so the reply saved is the part they saw. It carries `steps` (model calls), `outputTokens` and `reasoningTokens` when the provider reports them (both summed over the steps, reasoning included in output), and `durationMs`. It never carries the reply, the visitor's message or who they are. The dashboard's test chat doesn't send it.
 
 ### Appointment events
 
@@ -132,7 +139,8 @@ The answer gap skips caller speech that ended while the agent was still talking,
 ### Knowledge events
 
 - `knowledge.document_indexed`
-- `knowledge.search_executed`
+- `knowledge.search_executed`: one knowledge search, from a call, a chat or the API. Carries `mode` (`hybrid`, or `keyword` when the embedding side failed, which also sets `fallbackUsed`), `outcome` (`found`, `empty` or `unavailable`), `resultCount` and `durationMs`. When a side fails, `keywordFailure` or `semanticFailure` gives the reason, such as `statement_timeout` or `embedding_timeout`. It carries `callId` for a search during a call, and never the question's text.
+- `knowledge.profile_generated`: the worker saved a business profile. Carries `characters`, `tokens` and `sourceCount` (the knowledge sources it read), never the profile's text.
 
 ### Integration events
 
@@ -155,10 +163,21 @@ The answer gap skips caller speech that ended while the agent was still talking,
 
 `billing.extra_number_bought` fires once, when the worker finishes buying an extra number for one of a business's agents. It carries `countryCode` and `charged`, which is false on a plan with no number limit, and never the price.
 
+`billing.number_country_mismatch` fires when the dashboard refuses a number search or claim because the browser's time zone is in another country than the account's first-sighted one, which numbers come from. It carries `operation` (`search` or `claim`), `firstCountry` and `requestCountry`, two-letter country codes, and is recorded after the refusal, so a reporting failure never changes it.
+
+`billing.number_registration_submitted` fires when a business's registration with a carrier, for a country whose regulator wants the business on the paperwork, reaches review. `billing.number_registration_decided` fires once when the worker reads the carrier's decision, with `outcome` (`approved`, `rejected`, or `failed` for a review past 60 days) and `hoursInReview`. `billing.number_registration_number_bought` fires when the worker finishes buying the number under the registration, with the carrier's `monthlyPriceCents`. All three carry `countryCode`, `kind` and `carrier`, and never a submitted value, file name or carrier ID.
+
+`billing.website_chat_refused` fires when the chat route turns a visitor's website chat message away on the business's limits, before anything saves the message. `reason` is `message_cap` when the conversation already has its plan's visitor messages, `ai_spend_cap` when the month's chat replies cost the plan's AI cap, or `chat_allowance` when the month's conversations are used up. It also carries `plan`, and never the message or the visitor. Rate limit refusals don't record it.
+
 - `billing.subscription_started`
 - `billing.subscription_canceled`
 - `billing.package_subscription_started`
 - `billing.extra_number_bought`
+- `billing.number_country_mismatch`
+- `billing.number_registration_submitted`
+- `billing.number_registration_decided`
+- `billing.number_registration_number_bought`
+- `billing.website_chat_refused`
 
 ### Operations events
 
@@ -166,8 +185,17 @@ Outbox health is reported durably from the worker. A tenant-scoped `outbox.backl
 
 `ops.outbox.flush_failed` remains a registered but undelivered contract. The dispatcher runs as `lobbystack_dispatcher`, which has no write grant on `product_events`, and a global poll failure has no tenant to scope an RLS-safe row to. Until a worker-role consumer exists, dispatcher failures are tracked by OpenTelemetry counters (`lobbystack.outbox.dispatch_failures`, `lobbystack.outbox.dead_lettered`, `lobbystack.outbox.poll_failures`).
 
+`ops.trial_number_early_text` fires when a free trial number gets a text within 30 minutes of its claim. A text that early points to a number claimed to receive another service's verification code. It carries `minutesSinceClaim`, to one decimal, and `senderKind`: `short_code`, `alphanumeric` or `phone_number`. It never carries the text or a phone number, and recording it leaves the trial and the number as they were. See [Respond to critical alerts](../operations/alerts.md#trialnumberearlytext).
+
+`ops.carrier_number_missing` fires when Twilio or Telnyx answers that it no longer has a number a business holds, such as one released at the carrier by hand. The routing or release job that got the 404, or the daily reconciliation that didn't find the number in the carrier's list, marks the number released, ends a trial that held it, and finishes without an error. It carries `carrier` and `job` (`route`, `release` or `reconcile`), never the number. Before the job counts a number as missing, the adapter fetches a resource the deployment set up with the same credentials: the SIP trunk in `TWILIO_SIP_TRUNK_SID` on Twilio, and the TeXML application, outbound voice profile or messaging profile on Telnyx. Credentials from another account answer 404 for every number, so when that fetch fails, the job fails with `CarrierAccountUnconfirmedError`, leaves the number as it was, and the event doesn't fire.
+
+`ops.carrier_numbers_reconciled` fires once per carrier each time the daily `phoneNumber.reconcileCarrier` job runs. It carries counts only: `listed` (numbers on the carrier account), `held` (the deployment's active numbers on that carrier, without the shared sender), `markedMissing`, and `reportedNotChanged` (numbers the carrier didn't list that stayed active because a plan pays for them). `skippedReason` is `none`, or why the run changed nothing: `account_unconfirmed`, `list_failed`, `count_mismatch`, `nothing_held` or `no_overlap`. The run belongs to no business, so the worker sends the event to PostHog with the distinct ID `system:deployment` instead of writing it to `product_events`, and a failed send doesn't fail the job. See [Numbers released at the carrier](../voice/runtime.md#numbers-released-at-the-carrier).
+
 - `ops.outbox.backlog_sample`
 - `ops.outbox.flush_failed`
+- `ops.trial_number_early_text`
+- `ops.carrier_number_missing`
+- `ops.carrier_numbers_reconciled`
 
 ## Shared defaults
 
@@ -304,6 +332,13 @@ The admin app sends unexpected server errors to PostHog Error Tracking as `$exce
 - `environment`
 - `release`
 - `route` and `method`, when a request failed
+
+The Polar webhook route (`/api/webhooks/polar`) reports two operations. Both carry `provider = polar`, `eventType`, and `providerEventId`, the delivery's `webhook-id`, which you can redeliver from Polar:
+
+- `polar_webhook.unresolved`: the route answered 200 without applying the event, so Polar won't retry it. The exception is `PolarWebhookUnresolvedError`, with `reason` set to `legacy_reference` (none of the customer's references is a UUID, which usually means a legacy id, and the deployment doesn't resolve legacy ids), `no_reference`, `unknown_business`, or `unknown_partner`. It adds `subscriptionId` when the event names one. Staging doesn't send it, since it gets production's events too. Support plans sold to no account don't report
+- `polar_webhook.failed`: the route answered 500 and Polar will retry. The exception is the error that failed the delivery
+
+Neither one sends the customer's reference, name, or email. The `ops.billing.webhook_unresolved` log line still prints the reference for whoever reads the logs.
 
 See [Configure error tracking alerts](./provider-failure-error-tracking.md) for the matching notification.
 

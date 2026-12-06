@@ -78,7 +78,7 @@ Choose live agents when your calls need judgment: an angry customer, an on-call 
 
 Choose an AI receptionist when most of your calls look alike: questions about hours and prices, appointments to book, emergencies to pass on. It answers nights and weekends at the same price, takes several calls at once and books during the call.
 
-LobbyStack, for example, opens the call in French when French is your business's default language, and switches to English or another language when the caller speaks it. It books into Google Calendar, Cal.com or Calendly, texts a confirmation to customers who agree, and transfers the calls your rules mark as urgent to your cell. Its limits: it bills in US dollars, it connects only to Google Calendar, Cal.com and Calendly, and it doesn't replace a person on a sensitive call. Our page on the [AI receptionist for Quebec businesses](/solutions/ai-receptionist-quebec/) covers these settings.
+LobbyStack, for example, speaks 70+ languages, French and English included. It books into Google Calendar, Cal.com or Calendly, texts a confirmation to customers who agree, and transfers the calls your rules mark as urgent to your cell. Its limits: it bills in US dollars, it connects only to Google Calendar, Cal.com and Calendly, and it doesn't replace a person on a sensitive call. Our page on the [AI receptionist for Quebec businesses](/solutions/ai-receptionist-quebec/) covers these settings.
 
 ## How do you choose a phone answering service in Quebec?
 
@@ -112,4 +112,4 @@ The call centres in the table offer 24/7 service, often on a pricier plan than b
 
 ## Test before you choose
 
-Take your call count from last month and find your line in the 40-call table. If an AI receptionist appeals to you, LobbyStack's free plan gives you 30 voice minutes and a US or Canadian number free for 14 days, with no card. Call it in French with your real questions. [Create a free account](https://app.lobbystack.com/en/signup) or [see pricing](/pricing/).
+Take your call count from last month and find your line in the 40-call table. If an AI receptionist appeals to you, LobbyStack's free plan gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. Call it in French with your real questions. [Create a free account](https://app.lobbystack.com/en/signup) or [see pricing](/pricing/).

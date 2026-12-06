@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { WEBSITE_NOT_FOUND_ERROR } from "@lobbystack/shared";
 import type { KnowledgeSource } from "@/hooks/use-knowledge-sources";
 import { LiveKnowledgeSurface, websiteImportProgress, type WebsiteImport } from "./live-knowledge-surface";
 import { createRecordedBrowserTelemetry } from "@/lib/telemetry-testing";
@@ -17,7 +18,7 @@ beforeEach(() => { telemetryRef.current = createRecordedBrowserTelemetry(); });
 afterEach(() => { cleanup(); clients.forEach(client => client.clear()); clients.length = 0; vi.unstubAllGlobals(); vi.clearAllMocks(); });
 
 const at = "2026-09-01T12:00:00Z";
-const job = (status: string, extra: Partial<WebsiteImport> = {}): WebsiteImport => ({ id: "job", status, websiteUrl: "https://example.invalid", importedCount: 10, indexedCount: 0, documentCount: 0, crawlFinishedCount: null, crawlTotalCount: null, stalled: false, ...extra });
+const job = (status: string, extra: Partial<WebsiteImport> = {}): WebsiteImport => ({ id: "job", status, websiteUrl: "https://example.invalid", importedCount: 10, indexedCount: 0, expectedCount: null, documentCount: 0, crawlFinishedCount: null, crawlTotalCount: null, stalled: false, ...extra });
 function source(input: Partial<KnowledgeSource> & Pick<KnowledgeSource, "kind" | "id">): KnowledgeSource {
   return { title: "Clinic hours", sourceUrl: null, agentId: null, active: true, status: "indexed", error: null, preview: "**Clinic** [hours](https://example.invalid)", createdAt: at, updatedAt: at, processingProgress: 100, revision: 1, ...input };
 }
@@ -73,7 +74,7 @@ describe("the business's knowledge, one row per source", () => {
 
   it("shows import progress, and lets an import be cancelled after confirming", async () => {
     const fetchMock = setup({ rows: [website({ status: "processing", pageCount: 0, pagesOff: 0, websiteImport: job("crawling", { crawlFinishedCount: 8, crawlTotalCount: 10 }) })] });
-    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("80");
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("58");
     expect(screen.getByText("sections.knowledge.websiteImport.status.inProgress")).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: "actions.moreOptions" }));
     await userEvent.click(await screen.findByRole("menuitem", { name: "actions.cancelImport" }));
@@ -81,11 +82,14 @@ describe("the business's knowledge, one row per source", () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/knowledge/site?businessId=business", expect.objectContaining({ method: "PATCH", body: JSON.stringify({ action: "cancel" }) })));
   });
 
-  it("uses the original crawl and indexing progress bounds", () => {
+  it("fills the bar by pages fetched while the site is read, then by pages indexed", () => {
     const base = { id: "job", websiteUrl: "https://example.invalid", importedCount: 0, indexedCount: 0 };
     expect(websiteImportProgress({ ...base, status: "crawling" })).toBe(12);
+    expect(websiteImportProgress({ ...base, status: "crawling", crawlFinishedCount: null, crawlTotalCount: 50 })).toBe(12);
+    expect(websiteImportProgress({ ...base, status: "crawling", crawlFinishedCount: 5, crawlTotalCount: 10 })).toBe(39);
+    expect(websiteImportProgress({ ...base, status: "crawling", crawlFinishedCount: 20, crawlTotalCount: 10 })).toBe(70);
     expect(websiteImportProgress({ ...base, status: "indexing" })).toBe(72);
-    expect(websiteImportProgress({ ...base, status: "crawling", importedCount: 10, crawlFinishedCount: 20, crawlTotalCount: 10 })).toBe(99);
+    expect(websiteImportProgress({ ...base, status: "indexing", crawlFinishedCount: 10, crawlTotalCount: 10 })).toBe(99);
   });
 
   it("says a stalled website import stopped, and Try again reads the site again", async () => {
@@ -103,6 +107,13 @@ describe("the business's knowledge, one row per source", () => {
     setup({ rows: [website({ status: "error", pageCount: 0, pagesOff: 0, websiteImport: job("failed") })] });
     expect(screen.getByText("sections.knowledge.websiteImport.status.failed")).toBeTruthy();
     expect(screen.getByText("sections.knowledge.websiteImport.previewFailed")).toBeTruthy();
+  });
+
+  it("says a failed website import's address has no website", () => {
+    setup({ rows: [website({ status: "error", error: WEBSITE_NOT_FOUND_ERROR, pageCount: 0, pagesOff: 0, websiteImport: job("failed") })] });
+    expect(screen.getByText("sections.knowledge.websiteImport.status.failed")).toBeTruthy();
+    expect(screen.getByText("sections.knowledge.websiteImport.previewNotFound")).toBeTruthy();
+    expect(screen.queryByText("sections.knowledge.websiteImport.previewFailed")).toBeNull();
   });
 
   it("turns a file off from its menu, without opening its text", async () => {

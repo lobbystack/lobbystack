@@ -158,7 +158,7 @@ describe("billing loading state", () => {
     expect(document.querySelectorAll("section").length).toBe(4);
     expect(screen.queryAllByRole("heading", { level: 2 })).toEqual([]);
     // Each placeholder holds its real text, hidden, so it is as wide as the text.
-    for (const text of ["billing.currentPlan.title", "billing.addOns.title", "billing.addOns.extraNumbers.title", "billing.spendingCap.title", "billing.transactions.title", "billing.transactions.description", "billing.currentPlan.includedTitle", "billing.spendingCap.amountLabel"]) {
+    for (const text of ["billing.currentPlan.title", "billing.addOns.title", "billing.addOns.extraNumbers.title", "billing.spendingCap.title", "billing.transactions.title", "billing.currentPlan.includedTitle", "billing.spendingCap.amountLabel"]) {
       expect(screen.getByText(text).className).toContain("invisible");
     }
     // The four included items, as a two-column grid.

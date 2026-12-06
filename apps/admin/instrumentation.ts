@@ -15,8 +15,14 @@ export async function register(): Promise<void> {
     console.warn(`[branding] Ignoring ${invalidLinks.join(", ")}: a site or page must be an http or https URL and the contact address a plain email address, so the app links to LobbyStack's instead.`);
   }
   for (const warning of partnerFeatureWarnings(process.env)) console.warn(`[partners] ${warning}`);
+  const { numberCarriersConfigured } = await import("@lobbystack/providers/telephony/config");
+  const { numberTrialMarkSecretWarning } = await import("@lobbystack/domain");
+  const trialMarkWarning = numberTrialMarkSecretWarning(process.env, numberCarriersConfigured(process.env));
+  if (trialMarkWarning) console.warn(`[number-trials] ${trialMarkWarning}`);
   const { initializeTelemetry } = await import("@lobbystack/telemetry/node");
   await initializeTelemetry({ serviceName: "lobbystack-admin" });
+  const { logStartupConfig } = await import("@lobbystack/domain");
+  logStartupConfig("admin");
   const { assertAdminDatabaseRoles } = await import("./src/lib/startup-role-assertion");
   await assertAdminDatabaseRoles();
   const { disableRemovedPlatformKeyWebhooksAtStartup } = await import("./src/lib/platform-key-webhooks");

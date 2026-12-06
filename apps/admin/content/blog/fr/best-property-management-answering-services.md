@@ -8,7 +8,7 @@ author: "Équipe LobbyStack"
 category: "Comparaisons"
 featured: false
 coverImage: "/illustrations/best-property-management-answering-services-hero.webp"
-coverImageAlt: "Carte beige clair avec un petit motif de points et le titre « Best property management answering services in 2026 » en lettres noires"
+coverImageAlt: "Couverture crème avec une ombre douce et le titre anglais « Best property management answering services in 2026 »"
 locale: "fr"
 canonicalSlug: "best-property-management-answering-services"
 ---
@@ -132,11 +132,11 @@ Le forfait Rosie à 49 $ couvre 250 minutes, sans transfert, et ne réserve que
 
 ### LobbyStack (le nôtre) : la meilleure IA à petit prix pour les visites dans Google Calendar, Cal.com ou Calendly et les appelants de toutes langues
 
-Le forfait Starter de LobbyStack coûte 30 $ par mois pour 150 minutes, puis 0,20 $ la minute. Pro coûte 100 $ pour 500 minutes, puis 0,18 $. En facturation annuelle, ils reviennent à 24 $ et 80 $ par mois, et aucun forfait n'a de frais de mise en service. LobbyStack compte l'usage à la seconde, et les appels indésirables et les appels de moins de 10 secondes ne sont pas facturés. Les forfaits ne limitent pas le nombre d'appels simultanés, ce qui compte quand une panne dans tout un immeuble pousse de nombreux locataires à appeler en même temps.
+Le forfait Starter de LobbyStack coûte 30 $ par mois pour 150 minutes, puis 0,20 $ la minute. Pro coûte 100 $ pour 500 minutes, puis 0,18 $. En facturation annuelle, ils reviennent à 24 $ et 80 $ par mois, et aucun forfait n'a de frais de mise en service. LobbyStack compte l'usage à la seconde, et les appels indésirables et les appels de moins de 10 secondes ne sont pas facturés. Starter prend 10 appels simultanés et Pro n'a pas de limite, ce qui compte quand une panne dans tout un immeuble pousse de nombreux locataires à appeler en même temps.
 
-Chaque appel s'ouvre dans la langue par défaut de l'entreprise : anglais, français, espagnol, serbe, allemand, portugais du Brésil, italien ou néerlandais. Le réceptionniste répond ensuite dans la langue de l'appelant : plus de 70 langues avec OpenAI GPT-Live, dont l'espagnol et le serbe. Vous rédigez votre liste d'urgences en langage courant, et il transfère les appels concernés vers un numéro. Si le transfert échoue, il prévient l'appelant, propose de prendre un message, et votre équipe peut recevoir une alerte « Live call transfer failed ». Il réserve les visites dans Google Calendar, Cal.com ou Calendly et, avec l'accord de l'appelant, envoie par SMS une confirmation et un rappel 24 heures avant aux numéros américains et canadiens. Chaque appel laisse un résumé, une transcription et un enregistrement dans le tableau de bord, et chaque message déclenche une alerte par e-mail.
+LobbyStack parle plus de 70 langues avec OpenAI GPT-Live, dont l'espagnol et le serbe. Le réceptionniste répond dans la langue de l'appelant. Vous rédigez votre liste d'urgences en langage courant, et il transfère les appels concernés vers votre numéro de transfert. Si le transfert échoue, il prévient l'appelant, propose de prendre un message, et votre équipe peut recevoir une alerte « Live call transfer failed ». Il réserve les visites dans Google Calendar, Cal.com ou Calendly et, avec l'accord de l'appelant, envoie par SMS une confirmation et un rappel 24 heures avant aux numéros américains et canadiens. Chaque appel laisse un résumé, une transcription et un enregistrement dans le tableau de bord, et chaque message déclenche une alerte par e-mail.
 
-LobbyStack ne se synchronise ni avec AppFolio, ni avec Buildium, ni avec Yardi, ni avec Rent Manager : il n'y crée donc aucun bon d'intervention. Des webhooks signés pour 6 événements et une API REST peuvent envoyer les détails des appels vers d'autres outils, si quelqu'un de votre équipe s'en charge. Les transferts vont vers un seul numéro, sans briefing : pas de rotation d'astreinte, et un propriétaire ne peut pas joindre en direct une autre personne que celle qui reçoit les urgences. Aucun agent humain ne prend le relais, et l'IA ne répond pas aux SMS. Le forfait gratuit offre 30 minutes vocales et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Découvrez comment il trie les appels des locataires sur la [page consacrée à la gestion locative](/fr/solutions/property-management-answering-service/).
+LobbyStack ne se synchronise ni avec AppFolio, ni avec Buildium, ni avec Yardi, ni avec Rent Manager : il n'y crée donc aucun bon d'intervention. Des webhooks signés pour 6 événements et une API REST peuvent envoyer les détails des appels vers d'autres outils, si quelqu'un de votre équipe s'en charge. Les appels urgents vont vers votre numéro de transfert, sans briefing : pas de rotation d'astreinte. Un propriétaire ne joint une autre personne en direct que s'il demande cet employé par son nom. Aucun agent humain ne prend le relais, et l'IA ne répond pas aux SMS. Le forfait gratuit offre 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Découvrez comment il trie les appels des locataires sur la [page consacrée à la gestion locative](/fr/solutions/property-management-answering-service/).
 
 ## Combien coûte une permanence téléphonique pour la gestion locative ?
 
@@ -194,13 +194,13 @@ Les odeurs de gaz, les incendies et les alarmes de monoxyde de carbone relèvent
 | Rent Manager Call Center | Les agents traitent urgences et répartition | Non décrit | Non précisées |
 | Goodcall | Transfert à un contact d'escalade, avec un contact de secours | Non décrit | Non publiées |
 | Rosie | Notifications ; transferts dès 149 $, en cascade à 299 $ | La cascade essaie plusieurs numéros | Anglais, espagnol |
-| LobbyStack (le nôtre) | Votre liste en langage courant ; transfert vers un numéro ; message et alerte en cas d'échec | Un numéro de transfert, modifiable dans les paramètres | S'ouvre dans l'une des 8 langues au choix, répond dans plus de 70 langues |
+| LobbyStack (le nôtre) | Votre liste en langage courant ; transfert vers votre numéro de transfert ; message et alerte en cas d'échec | Pas de planning ; vous changez le numéro de transfert dans les paramètres | Parle plus de 70 langues |
 
 ## Faut-il orienter locataires, propriétaires et candidats vers des interlocuteurs différents ?
 
 Oui, car ils n'attendent ni la même personne ni le même délai. Un locataire qui voit l'eau couler du plafond a besoin du technicien d'astreinte tout de suite. Un propriétaire qui pose une question sur son relevé de gérance peut attendre le gestionnaire le lendemain matin. Un candidat qui demande si les animaux sont acceptés veut un créneau de visite avant d'appeler l'annonce suivante.
 
-PATLive dit orienter les appels selon le type d'appelant : les propriétaires vous joignent, les locataires tombent sur la ligne de maintenance. Smith.ai rattache les locataires actuels à leur fiche et crée une fiche prospect pour les candidats. MAP, Ambs et SAS décrivent les appels des locataires et des candidats, mais pas ceux des propriétaires : posez la question. Avec LobbyStack, vous écrivez une règle par type d'appelant, par exemple prendre un message pour les propriétaires et réserver une visite pour les candidats. Tous les transferts en direct vont vers le même numéro.
+PATLive dit orienter les appels selon le type d'appelant : les propriétaires vous joignent, les locataires tombent sur la ligne de maintenance. Smith.ai rattache les locataires actuels à leur fiche et crée une fiche prospect pour les candidats. MAP, Ambs et SAS décrivent les appels des locataires et des candidats, mais pas ceux des propriétaires : posez la question. Avec LobbyStack, vous écrivez une règle par type d'appelant, par exemple prendre un message pour les propriétaires et réserver une visite pour les candidats. Les transferts en direct vont vers votre numéro de transfert, sauf si l'appelant demande un employé par son nom.
 
 ## Quelles permanences se synchronisent avec AppFolio, Buildium, Yardi et Rent Manager ?
 
@@ -234,7 +234,7 @@ Partez du tableau ci-dessus. Ajoutez votre règle pour les portes claquées, la 
 
 ### 3. Passez trois appels tests avant de signer
 
-Appelez chaque finaliste trois fois : une fuite à 2 h du matin qui gagne le logement du dessous, un propriétaire qui pose une question sur son relevé du mois dernier, et un candidat qui demande en espagnol si les animaux sont acceptés. Vérifiez qui a répondu, ce que dit le résumé, et si le technicien d'astreinte a bien reçu la fuite. Essais : PATLive 14 jours, SAS 14 jours ou 200 minutes, essai gratuit chez MAP, Rosie 7 jours, forfait Free de l'IA de Smith.ai, et LobbyStack Free, avec 30 minutes et un numéro américain ou canadien gratuit pendant 14 jours.
+Appelez chaque finaliste trois fois : une fuite à 2 h du matin qui gagne le logement du dessous, un propriétaire qui pose une question sur son relevé du mois dernier, et un candidat qui demande en espagnol si les animaux sont acceptés. Vérifiez qui a répondu, ce que dit le résumé, et si le technicien d'astreinte a bien reçu la fuite. Essais : PATLive 14 jours, SAS 14 jours ou 200 minutes, essai gratuit chez MAP, Rosie 7 jours, forfait Free de l'IA de Smith.ai, et LobbyStack Free, avec 30 minutes par mois et un numéro américain ou canadien gratuit pendant 14 jours.
 
 ### 4. Lisez les conditions de facturation
 
@@ -248,7 +248,7 @@ Renvoyez votre numéro d'agence depuis votre opérateur hors horaires, en cas de
 
 ### Existe-t-il une permanence téléphonique gratuite pour la gestion locative ?
 
-Aucun service humain de ce comparatif n'est gratuit, mais PATLive, SAS et MAP proposent un essai. Le forfait Free de l'IA de Smith.ai couvre 25 appels réels par mois. LobbyStack Free offre 30 minutes vocales et un numéro américain ou canadien gratuit pendant 14 jours : si vous y renvoyez votre ligne, il répond aux locataires pendant deux semaines.
+Aucun service humain de ce comparatif n'est gratuit, mais PATLive, SAS et MAP proposent un essai. Le forfait Free de l'IA de Smith.ai couvre 25 appels réels par mois. LobbyStack Free offre 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours : si vous y renvoyez votre ligne, il répond aux locataires pendant deux semaines.
 
 ### Peut-on utiliser une permanence uniquement hors horaires ?
 
@@ -260,11 +260,11 @@ Certaines, oui. La ligne de Buildium est reliée à votre compte, et le Call Cen
 
 ### Une permanence peut-elle répondre aux locataires dans une autre langue ?
 
-Oui. MAP, Ambs, Smith.ai et Rosie proposent l'anglais et l'espagnol, et PATLive l'espagnol de 8 h à 22 h (heure de l'Est), sans supplément. Les forfaits humains de Smith.ai facturent 1,00 $ l'appel pour une ligne dédiée en espagnol. LobbyStack ouvre chaque appel dans l'une des huit langues au choix, puis répond dans la langue de l'appelant parmi plus de 70 langues.
+Oui. MAP, Ambs, Smith.ai et Rosie proposent l'anglais et l'espagnol, et PATLive l'espagnol de 8 h à 22 h (heure de l'Est), sans supplément. Les forfaits humains de Smith.ai facturent 1,00 $ l'appel pour une ligne dédiée en espagnol. LobbyStack parle plus de 70 langues.
 
 ### Que se passe-t-il si le technicien d'astreinte ne répond pas ?
 
-MAP relance jusqu'à l'accusé de réception. Goodcall peut essayer un contact de secours, et le forfait Rosie à 299 $ essaie plusieurs numéros. LobbyStack transfère vers un seul numéro ; en cas d'échec, il prévient l'appelant, propose de prendre un message et peut envoyer une alerte « Live call transfer failed ». Pour les autres, posez la question pendant l'essai.
+MAP relance jusqu'à l'accusé de réception. Goodcall peut essayer un contact de secours, et le forfait Rosie à 299 $ essaie plusieurs numéros. LobbyStack transfère les urgences vers votre numéro de transfert ; en cas d'échec, il prévient l'appelant, propose de prendre un message et peut envoyer une alerte « Live call transfer failed ». Pour les autres, posez la question pendant l'essai.
 
 ## Notre méthode de vérification
 
@@ -292,4 +292,6 @@ Sources :
 - **Une IA avec des réceptionnistes humains en renfort :** Smith.ai.
 - **Des visites dans Google Calendar, Cal.com ou Calendly, un tri des urgences hors horaires vers un numéro d'astreinte pour 30 $ à 100 $ par mois, et des locataires qui parlent toutes sortes de langues :** LobbyStack.
 
-Vous voulez entendre LobbyStack distinguer une fuite à 2 h du matin d'un robinet qui goutte avant de payer ? [Créez un compte gratuit](https://app.lobbystack.com/fr/signup), rédigez votre liste d'urgences et testez-le avec 30 minutes vocales et un numéro gratuit pendant 14 jours, sans carte. Pour garder le numéro, les forfaits payants commencent à 30 $ par mois, sans frais de mise en service. Voyez comment fonctionnent le tri et les visites sur la [page consacrée à la gestion locative](/fr/solutions/property-management-answering-service/).
+Vous voulez entendre LobbyStack distinguer une fuite à 2 h du matin d'un robinet qui goutte avant de payer ? [Créez un compte gratuit](https://app.lobbystack.com/fr/signup), rédigez votre liste d'urgences et testez-le avec 30 minutes vocales par mois et un numéro gratuit pendant 14 jours, sans carte. Pour garder le numéro, les forfaits payants commencent à 30 $ par mois, sans frais de mise en service. Voyez comment fonctionnent le tri et les visites sur la [page consacrée à la gestion locative](/fr/solutions/property-management-answering-service/).
+
+Si votre équipe vend aussi des biens, notre comparatif de [permanence téléphonique immobilier](/fr/blog/real-estate-answering-service/) passe en revue les options pour les appels d'acheteurs et de vendeurs.

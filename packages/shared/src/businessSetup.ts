@@ -1,5 +1,7 @@
 import { z } from "zod";
+import { businessSummaryEntryTitle } from "./businessProfile";
 import { channelRuleTitles, type RuleChannel } from "./ruleChannels";
+import { isPublicWebsiteAddress, parseWebsiteAddress } from "./websitePages";
 
 import { ONBOARDING_CRAWL_PAGE_LIMIT, weekdays } from "./publicApi/constants";
 import {
@@ -47,14 +49,8 @@ const fileEntry = z.union([z.string().trim().min(1), z.strictObject({ path: z.st
 
 /** The address the API keeps for a website: https unless it says otherwise, without a trailing slash, query or fragment. */
 export function websiteKey(value: string): string {
-  const trimmed = value.trim();
-  try {
-    // As the API reads it, a colon before a digit starts a port, as in example.com:8080, not a scheme.
-    const url = new URL(/^[a-z][a-z0-9+.-]*:(?!\d)/i.test(trimmed) ? trimmed : `https://${trimmed}`);
-    return `${url.origin}${url.pathname.replace(/\/+$/, "")}`;
-  } catch {
-    return trimmed;
-  }
+  const url = parseWebsiteAddress(value);
+  return url ? `${url.origin}${url.pathname.replace(/\/+$/, "")}` : value.trim();
 }
 
 /** The text a name is found by on a rerun. */
@@ -62,15 +58,30 @@ export const nameKey = (value: string) => value.trim().toLowerCase();
 
 const receptionistSchema = apiReceptionistUpdateSchema.refine((receptionist) => receptionist.regenerate_summary === undefined, {
   path: ["regenerate_summary"],
-  message: "It isn't a setting, so every run would write a new summary. Run lobbystack receptionist set --regenerate-summary once instead.",
+  message: "It isn't a setting, so every run would write a new profile. Run lobbystack receptionist set --regenerate-summary once instead.",
+}).refine((receptionist) => receptionist.summary === undefined, {
+  path: ["summary"],
+  message: "AI writes the business profile from the knowledge, so it can't be set. Put this text in knowledge.texts instead.",
 });
 
-const knowledgeSchema = z.strictObject({
-  websites: z.array(z.string().trim().min(1)).optional(),
+const knowledgeFields = {
   read_full_site: z.boolean().optional(),
   files: z.array(fileEntry).optional(),
   faqs: z.array(z.strictObject({ question: z.string().trim().min(1).max(300), answer: z.string().trim().min(1).max(20_000) })).optional(),
   texts: z.array(z.strictObject({ title: z.string().trim().min(1).max(300), content: z.string().trim().min(1).max(20_000) })).optional(),
+};
+
+const knowledgeSchema = z.strictObject({
+  websites: z.array(z.string().trim().min(1).refine(isPublicWebsiteAddress, "Use a public website address, such as example.com.")).optional(),
+  ...knowledgeFields,
+});
+
+// A template saved before the manifest checked website addresses can hold one
+// the API refuses. Reading it takes any address, so applying it fails at the
+// API with the reason instead of failing to read.
+const storedKnowledgeSchema = z.strictObject({
+  websites: z.array(z.string().trim().min(1)).optional(),
+  ...knowledgeFields,
 });
 
 type UniqueSections = {
@@ -135,15 +146,24 @@ const { transfer_number: _transferNumber, regenerate_summary: _regenerateSummary
  * which staff take each service. So it's a manifest lobbystack onboard reads
  * as it is.
  */
-export const businessTemplateSchema = z.strictObject({
+const templateFields = {
   business: apiBusinessCreateSchema.omit({ slug: true, owner_email: true, access_level: true }).extend({ hours: z.array(hoursWindow).max(28).optional() }),
   receptionist: z.strictObject(templateReceptionistShape).optional(),
   services: z.array(apiServiceCreateSchema.omit({ staff_ids: true })).optional(),
   rules: z.array(apiRuleCreateSchema).optional(),
-  knowledge: knowledgeSchema.optional(),
-}).superRefine(uniqueEntries);
+};
+
+export const businessTemplateSchema = z.strictObject({ ...templateFields, knowledge: knowledgeSchema.optional() }).superRefine(uniqueEntries);
 
 export type BusinessTemplate = z.infer<typeof businessTemplateSchema>;
+
+/**
+ * A template as it was saved. It takes any website address, since one saved
+ * before the format checked them can hold an address the API now refuses;
+ * applying the template then fails with the API's reason. Save with
+ * businessTemplateSchema.
+ */
+export const storedBusinessTemplateSchema: z.ZodType<BusinessTemplate> = z.strictObject({ ...templateFields, knowledge: storedKnowledgeSchema.optional() }).superRefine(uniqueEntries);
 
 /** A document a setup lists, as the manifest names it: its path from the manifest's folder, and what it's called and tagged. */
 export type SetupFile = { path: string; title?: string | undefined; tags?: string[] | undefined };
@@ -260,10 +280,16 @@ export async function applyBusinessDetails(run: SetupRun, wanted: SetupBusinessD
 
 export async function applyReceptionist(run: SetupRun, wanted: ApiReceptionistUpdate | undefined): Promise<void> {
   if (!wanted) return;
+  // The summary is the business profile, which the API refuses; a template's goes in as a text entry.
+  const { summary: _summary, ...settings } = wanted;
+  wanted = settings;
   const current = await run.port.getReceptionist() as Row;
   const changes = Object.fromEntries(Object.entries(wanted).filter(([field, value]) => value !== undefined && !sameValue(value, current[field])));
   await applyFields(run, "receptionist", Object.keys(changes), async () => { await run.port.updateReceptionist(changes as ApiReceptionistUpdate); });
 }
+
+// What a linked service's calendar event type sets. Name differences are only in case, since services match by name.
+const CALENDAR_SERVICE_FIELDS = new Set(["name", "description", "duration_minutes"]);
 
 export async function applyServices(run: SetupRun, wanted: readonly ApiServiceCreate[] | undefined): Promise<void> {
   if (!wanted?.length) return;
@@ -278,10 +304,14 @@ export async function applyServices(run: SetupRun, wanted: readonly ApiServiceCr
       continue;
     }
     run.found?.(step);
-    const changes = Object.fromEntries(Object.entries(service).filter(([field, value]) => {
+    const differs = Object.entries(service).filter(([field, value]) => {
       if (field === "staff_ids") return !sameValue([...(value as string[])].sort(), [...((existing.staff_ids as string[] | undefined) ?? [])].sort());
       return !sameValue(value, existing[field]);
-    }));
+    });
+    // A Cal.com or Calendly event type sets these on its linked service, and the API refuses them.
+    const fromCalendar = existing.sync_source === "calendar" ? differs.filter(([field]) => CALENDAR_SERVICE_FIELDS.has(field)).map(([field]) => field) : [];
+    if (fromCalendar.length) run.log({ step: "services", action: "left to the calendar", detail: `${String(existing.name)}: ${fromCalendar.join(", ")}` });
+    const changes = Object.fromEntries(differs.filter(([field]) => !fromCalendar.includes(field)));
     await applyFields(run, `service ${service.name}`, Object.keys(changes), async () => { await run.port.updateService(String(existing.id), changes as ApiServiceUpdate); });
   }
 }
@@ -382,6 +412,17 @@ export async function applyTemplateFiles(run: SetupRun, files: readonly SetupFil
   }
 }
 
+/**
+ * A template's texts, with the summary a template saved before the business
+ * profile replaced it as one more, titled as migration 0220 titled the ones it kept.
+ */
+function templateTexts(template: BusinessTemplate): Array<{ title: string; content: string }> {
+  const texts = template.knowledge?.texts ?? [];
+  const summary = template.receptionist?.summary?.trim();
+  const title = businessSummaryEntryTitle(template.business.locale);
+  return summary && !texts.some((text) => nameKey(text.title) === nameKey(title)) ? [...texts, { title, content: summary }] : texts;
+}
+
 /** What applying a template did, or would do with a plan. */
 export type ApplyResult = { changes: SetupChange[] };
 
@@ -402,7 +443,7 @@ export async function applyBusinessTemplate(port: BusinessSetupPort, template: B
   const websites = await applyWebsites(run, template.knowledge?.websites);
   await applyTemplateFiles(run, setupFiles(template.knowledge));
   await applyKnowledgeEntries(run, "faq", (template.knowledge?.faqs ?? []).map((faq) => ({ title: faq.question, content: faq.answer })));
-  await applyKnowledgeEntries(run, "text", template.knowledge?.texts ?? []);
+  await applyKnowledgeEntries(run, "text", templateTexts(template));
   if (template.knowledge?.read_full_site) {
     for (const website of websites) run.log({ step: "full site", action: isFullSiteRead(website) ? "unchanged" : "left", detail: isFullSiteRead(website) ? String(website.url) : `${String(website.url)}: read the whole site from the dashboard once the sample is read` });
   }

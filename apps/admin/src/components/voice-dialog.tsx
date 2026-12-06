@@ -7,7 +7,7 @@ import { agentVoices, agentVoiceTraits, type AgentVoice, type RuntimeLocale } fr
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
 // Voice names are proper nouns, shown the same in every language.
@@ -149,7 +149,6 @@ export function VoiceDialog({ open, onOpenChange, current, preview, saving, onSa
       <DialogContent size="sm" className="max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto]">
         <DialogHeader>
           <DialogTitle>{t("fields.voice.dialog.title")}</DialogTitle>
-          <DialogDescription>{t("fields.voice.dialog.description")}</DialogDescription>
         </DialogHeader>
         <div className="-mx-2 flex min-h-0 flex-col gap-4 overflow-x-hidden overflow-y-auto px-2">
           <section aria-labelledby="voice-current" className="flex flex-col gap-1">

@@ -4,6 +4,7 @@ import {
   type AnyPgColumn,
   bigint,
   boolean,
+  date,
   doublePrecision,
   foreignKey,
   index,
@@ -48,6 +49,13 @@ const bytea = customType<{ data: Buffer; driverData: Buffer }>({
   },
 });
 
+// PostgreSQL's text form of a tsvector. Only the database writes one (migration 0227's trigger).
+const tsvector = customType<{ data: string; driverData: string }>({
+  dataType() {
+    return "tsvector";
+  },
+});
+
 export const users = pgTable(
   "users",
   {
@@ -59,6 +67,9 @@ export const users = pgTable(
     image: text("image"),
     phone: text("phone"),
     phoneVerifiedAt: timestamp("phone_verified_at", { withTimezone: true }),
+    // The first country seen in the dashboard's browser time zone, which numbers come from (migration 0236).
+    numberCountry: varchar("number_country", { length: 2 }),
+    numberCountrySightedAt: timestamp("number_country_sighted_at", { withTimezone: true }),
     passwordHash: text("password_hash"),
     passwordAlgorithm: varchar("password_algorithm", { length: 32 }),
     platformRole: varchar("platform_role", { length: 32 }).default("operator").notNull(),
@@ -198,6 +209,9 @@ export const businesses = pgTable(
     summaryRegenerateStatus: varchar("summary_regenerate_status", { length: 16 }).$type<"pending" | "completed" | "empty" | "failed">(),
     businessType: varchar("business_type", { length: 64 }).notNull(),
     deploymentMode: varchar("deployment_mode", { length: 32 }).default("cloud").notNull(),
+    // The workspace's first-sighted country, which its team's numbers come from (migration 0236).
+    numberCountry: varchar("number_country", { length: 2 }),
+    numberCountrySightedAt: timestamp("number_country_sighted_at", { withTimezone: true }),
     status: varchar("status", { length: 32 }).default("active").notNull(),
     websiteUrl: text("website_url"),
     onboardingStage: varchar("onboarding_stage", { length: 64 }).default("create_business").notNull(),
@@ -600,10 +614,24 @@ export const services = pgTable(
     discountPercent: numeric("discount_percent", { precision: 5, scale: 2, mode: "number" }).default(0).notNull(),
     active: boolean("active").default(true).notNull(),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    // A Cal.com or Calendly event type the service follows (migration 0221): its
+    // name, length, description and price, and its open times, which the
+    // reconcile job copies into calendarSlots. "manual" services keep LobbyStack's availability.
+    // No action on delete: a disconnect unlinks its services first (migration 0221).
+    calendarConnectionId: uuid("calendar_connection_id").references((): AnyPgColumn => calendarConnections.id),
+    calendarEventTypeId: text("calendar_event_type_id"),
+    syncSource: varchar("sync_source", { length: 16 }).$type<"manual" | "calendar">().default("manual").notNull(),
+    /** The event type meets by video or a link, so the caller needs the link the provider emails. */
+    meetingLink: boolean("meeting_link").default(false).notNull(),
+    /** The event type's open start times, as ISO instants, from the last reconcile. */
+    calendarSlots: jsonb("calendar_slots").$type<string[]>(),
+    calendarSlotsSyncedAt: timestamp("calendar_slots_synced_at", { withTimezone: true }),
+    // The calendar's reconcile turned it off, for an event type removed or hidden; it may turn it back on. The owner's change to active clears it.
+    calendarTurnedOff: boolean("calendar_turned_off").default(false).notNull(),
     ...legacyId,
     ...timestamps,
   },
-  (table) => [uniqueIndex("services_business_slug_live_unique").on(table.businessId, table.slug).where(sql`${table.deletedAt} is null`), index("services_business_idx").on(table.businessId)],
+  (table) => [uniqueIndex("services_business_slug_live_unique").on(table.businessId, table.slug).where(sql`${table.deletedAt} is null`), index("services_business_idx").on(table.businessId), uniqueIndex("services_calendar_event_type_unique").on(table.businessId, table.calendarConnectionId, table.calendarEventTypeId).where(sql`${table.calendarEventTypeId} is not null and ${table.deletedAt} is null`)],
 );
 
 export const staffServiceAssignments = pgTable(
@@ -692,7 +720,7 @@ export const phoneNumbers = pgTable(
   (table) => [
     foreignKey({ name: "phone_numbers_agent_fk", columns: [table.businessId, table.agentId], foreignColumns: [agents.businessId, agents.id] }),
     uniqueIndex("phone_numbers_e164_unreclaimed_unique").on(table.e164).where(sql`${table.status} <> 'reclaimed'`),
-    uniqueIndex("phone_numbers_provider_id_unique").on(table.providerPhoneId),
+    uniqueIndex("phone_numbers_provider_id_unreclaimed_unique").on(table.providerPhoneId).where(sql`${table.status} <> 'reclaimed'`),
     uniqueIndex("phone_numbers_carrier_connection_unique").on(table.carrier, table.carrierConnectionId).where(sql`${table.carrierConnectionId} is not null and ${table.status} <> 'reclaimed'`),
     index("phone_numbers_business_idx").on(table.businessId),
   ],
@@ -713,7 +741,7 @@ export const onboardingNumberClaimEvents = pgTable("onboarding_number_claim_even
   // An extra number's agent, and the monthly price in US cents the operator saw, or null on a plan with no number limit (migration 0216).
   agentId: uuid("agent_id"),
   monthlyPriceCents: integer("monthly_price_cents"), ...timestamps,
-}, (table) => [foreignKey({ name: "onboarding_number_claim_events_agent_fk", columns: [table.businessId, table.agentId], foreignColumns: [agents.businessId, agents.id] }), uniqueIndex("onboarding_number_claim_events_business_key_unique").on(table.businessId, table.idempotencyKey), uniqueIndex("onboarding_number_claim_events_provider_unique").on(table.providerPhoneId), index("onboarding_number_claim_events_user_purchased_idx").on(table.userId, table.purchasedAt), index("onboarding_number_claim_events_business_status_idx").on(table.businessId, table.status, table.reservedAt)]);
+}, (table) => [foreignKey({ name: "onboarding_number_claim_events_agent_fk", columns: [table.businessId, table.agentId], foreignColumns: [agents.businessId, agents.id] }), uniqueIndex("onboarding_number_claim_events_business_key_unique").on(table.businessId, table.idempotencyKey), index("onboarding_number_claim_events_provider_idx").on(table.providerPhoneId).where(sql`${table.providerPhoneId} is not null`), index("onboarding_number_claim_events_user_purchased_idx").on(table.userId, table.purchasedAt), index("onboarding_number_claim_events_business_status_idx").on(table.businessId, table.status, table.reservedAt)]);
 
 export const numberTrials = pgTable("number_trials", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -724,6 +752,13 @@ export const numberTrials = pgTable("number_trials", {
   // Null for a trial the owner started without a mobile (migration 0196).
   verifiedPhone: varchar("verified_phone", { length: 32 }),
   ipHash: text("ip_hash"),
+  // The keyed hash of the dashboard's device cookie and the browser's time zone at the claim (migration 0229).
+  deviceHash: text("device_hash"),
+  browserTimezone: text("browser_timezone"),
+  // HMAC-SHA-256 keys of the claimer's email and verified phone under NUMBER_TRIAL_MARK_SECRET, which the trigger copies to the trial's mark, and the secret's version (migration 0239). Null without the secret.
+  userKey: text("user_key"),
+  phoneKey: text("phone_key"),
+  keyVersion: smallint("key_version"),
   status: varchar("status", { length: 16 }).default("reserved").notNull(),
   startedAt: timestamp("started_at", { withTimezone: true }),
   endsAt: timestamp("ends_at", { withTimezone: true }),
@@ -738,7 +773,47 @@ export const numberTrials = pgTable("number_trials", {
   index("number_trials_phone_idx").on(table.verifiedPhone),
   index("number_trials_user_idx").on(table.userId),
   index("number_trials_ip_created_idx").on(table.ipHash, table.createdAt),
+  index("number_trials_device_created_idx").on(table.deviceHash, table.createdAt),
   index("number_trials_claim_idx").on(table.claimId),
+]);
+
+// Every country an account, a workspace or a device (its cookie's keyed hash) reported in the dashboard's browser time zone (migration 0236). Only definer functions read it.
+export const numberCountrySightings = pgTable("number_country_sightings", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+  businessId: uuid("business_id").references(() => businesses.id, { onDelete: "cascade" }),
+  deviceHash: text("device_hash"),
+  country: varchar("country", { length: 2 }).notNull(),
+  firstSeenAt: timestamp("first_seen_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  uniqueIndex("number_country_sightings_user_unique").on(table.userId, table.country).where(sql`${table.userId} is not null`),
+  uniqueIndex("number_country_sightings_business_unique").on(table.businessId, table.country).where(sql`${table.businessId} is not null`),
+  uniqueIndex("number_country_sightings_device_unique").on(table.deviceHash, table.country).where(sql`${table.deviceHash} is not null`),
+  index("number_country_sightings_first_seen_idx").on(table.firstSeenAt),
+]);
+
+// What each trial leaves after its workspace or account is deleted, so the once-per rules keep holding (migration 0230). Only definer functions read it.
+export const numberTrialMarks = pgTable("number_trial_marks", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  trialId: uuid("trial_id").unique().references(() => numberTrials.id, { onDelete: "set null" }),
+  userHash: text("user_hash"),
+  phoneHash: text("phone_hash"),
+  ipHash: text("ip_hash"),
+  deviceHash: text("device_hash"),
+  // The keyed marks of the email and phone, and the secret's version (migration 0239).
+  userKey: text("user_key"),
+  phoneKey: text("phone_key"),
+  keyVersion: smallint("key_version"),
+  failed: boolean("failed").default(false).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  index("number_trial_marks_user_idx").on(table.userHash),
+  index("number_trial_marks_phone_idx").on(table.phoneHash),
+  index("number_trial_marks_user_key_idx").on(table.userKey),
+  index("number_trial_marks_phone_key_idx").on(table.phoneKey),
+  index("number_trial_marks_ip_created_idx").on(table.ipHash, table.createdAt),
+  index("number_trial_marks_device_created_idx").on(table.deviceHash, table.createdAt),
+  index("number_trial_marks_created_idx").on(table.createdAt),
 ]);
 
 export const numberWaitlist = pgTable("number_waitlist", {
@@ -746,6 +821,8 @@ export const numberWaitlist = pgTable("number_waitlist", {
   businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   countryCode: varchar("country_code", { length: 2 }).notNull(),
+  // When the worker queued the email that numbers opened in the country (migration 0245); null until then.
+  notifiedAt: timestamp("notified_at", { withTimezone: true }),
   ...timestamps,
 }, (table) => [uniqueIndex("number_waitlist_business_country_unique").on(table.businessId, table.countryCode)]);
 
@@ -1067,6 +1144,24 @@ export const calls = pgTable(
   ],
 );
 
+/** A call Twilio forwarded to the business's own phone, counted toward its calls at once until the <Dial> ends (migration 0237). Not in the call log. */
+export const refusedCallForwards = pgTable(
+  "refused_call_forwards",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    providerCallId: varchar("provider_call_id", { length: 64 }).notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }).defaultNow().notNull(),
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("refused_call_forwards_provider_call_unique").on(table.providerCallId),
+    index("refused_call_forwards_business_started_idx").on(table.businessId, table.startedAt),
+  ],
+);
+
 export const inboxItems = pgTable(
   "inbox_items",
   {
@@ -1158,6 +1253,8 @@ export const appointmentChangeVerifications = pgTable(
     codeHash: text("code_hash"),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     attemptCount: integer("attempt_count").default(0).notNull(),
+    // Codes this change has queued to the caller.
+    otpSendCount: integer("otp_send_count").default(0).notNull(),
     ...timestamps,
   },
   (table) => [index("appointment_verifications_appointment_idx").on(table.appointmentId), index("appointment_verifications_business_idx").on(table.businessId)],
@@ -1186,11 +1283,52 @@ export const knowledgeDocuments = pgTable(
     websiteDocumentId: uuid("website_document_id").references((): AnyPgColumn => knowledgeDocuments.id, { onDelete: "set null" }),
     // The whole source's switch. A website keeps it on its import document; active stays each page's own.
     sourceActive: boolean("source_active").default(true).notNull(),
+    // What a crawled page's last read and check saw, so the weekly refresh scrapes only pages that changed (migration 0222).
+    pageEtag: text("page_etag"),
+    pageLastModified: text("page_last_modified"),
+    pageSitemapLastmod: timestamp("page_sitemap_lastmod", { withTimezone: true }),
+    pageTextFingerprint: varchar("page_text_fingerprint", { length: 64 }),
+    pageTextLength: integer("page_text_length"),
+    pageScrapedAt: timestamp("page_scraped_at", { withTimezone: true }),
+    pageCheckedAt: timestamp("page_checked_at", { withTimezone: true }),
     ...legacyId,
     ...timestamps,
   },
   (table) => [foreignKey({ name: "knowledge_documents_agent_fk", columns: [table.businessId, table.agentId], foreignColumns: [agents.businessId, agents.id] }), index("knowledge_documents_business_agent_idx").on(table.businessId, table.agentId), index("knowledge_documents_business_status_idx").on(table.businessId, table.status), index("knowledge_documents_hash_idx").on(table.businessId, table.contentHash), uniqueIndex("knowledge_documents_business_url_unique").on(table.businessId, table.sourceUrl), index("knowledge_documents_title_keyword_idx").using("gin", sql`to_tsvector('simple', ${table.title})`)],
 );
+
+/**
+ * A 4-digit code texted to the number a website caller gave, which they read
+ * back before LobbyStack records their yes to texts (migration 0224). Only the
+ * code's hash is kept.
+ */
+export const webCallPhoneChecks = pgTable(
+  "web_call_phone_checks",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    callId: uuid("call_id").notNull().references(() => calls.id, { onDelete: "cascade" }),
+    visitorId: text("visitor_id"),
+    phoneE164: text("phone_e164").notNull(),
+    status: varchar("status", { length: 16 }).$type<"queued" | "sending" | "sent" | "verified" | "failed" | "expired" | "superseded">().default("queued").notNull(),
+    codeHash: text("code_hash"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    attemptCount: integer("attempt_count").default(0).notNull(),
+    verifiedAt: timestamp("verified_at", { withTimezone: true }),
+    lastError: text("last_error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("web_call_phone_checks_call_idx").on(table.businessId, table.callId, table.phoneE164), index("web_call_phone_checks_phone_idx").on(table.businessId, table.phoneE164, table.createdAt), index("web_call_phone_checks_visitor_idx").on(table.businessId, table.visitorId, table.createdAt)],
+);
+
+/** Pages website refreshes sent to the crawling provider each UTC day, across businesses (migration 0222). */
+export const websiteRefreshBudgets = pgTable("website_refresh_budgets", {
+  day: date("day", { mode: "string" }).primaryKey(),
+  pagesSent: integer("pages_sent").default(0).notNull(),
+  stoppedAt: timestamp("stopped_at", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
 
 export const knowledgeChunks = pgTable(
   "knowledge_chunks",
@@ -1206,6 +1344,8 @@ export const knowledgeChunks = pgTable(
     embeddingStatus: varchar("embedding_status", { length: 16 }).default("pending").notNull(),
     embeddingError: text("embedding_error"),
     tokenCount: integer("token_count"),
+    // The content's words for keyword search, kept by a trigger (migration 0227). Null only on a row written before it and not yet filled.
+    searchVector: tsvector("search_vector"),
     ...timestamps,
   },
   (table) => [uniqueIndex("knowledge_chunks_document_sequence_unique").on(table.documentId, table.sequence), index("knowledge_chunks_business_embedding_fingerprint_idx").on(table.businessId, table.embeddingFingerprint), index("knowledge_chunks_reembed_pending_idx").on(table.businessId).where(sql`${table.embedding} is null or ${table.embeddingStatus} in ('pending', 'failed')`), index("knowledge_chunks_keyword_idx").using("gin", sql`to_tsvector('simple', ${table.content})`)],
@@ -1223,6 +1363,9 @@ export const knowledgeSnippets = pgTable(
     active: boolean("active").default(true).notNull(),
     // The one agent that uses this entry, or null when every agent does (migration 0208).
     agentId: uuid("agent_id"),
+    // The title and content's embedding, for search by meaning (migration 0244). A trigger clears both when either changes.
+    embedding: vector("embedding"),
+    embeddingFingerprint: varchar("embedding_fingerprint", { length: 64 }),
     ...legacyId,
     ...timestamps,
   },
@@ -1368,6 +1511,10 @@ export const websiteIngestionJobs = pgTable(
     errorCount: integer("error_count").default(0).notNull(),
     /** The cap the crawl ran with, so a sample stays distinguishable from a full read. */
     pageLimit: integer("page_limit"),
+    /** The pages a running read expects to fetch, as the crawling provider counts them (migration 0240). */
+    expectedCount: integer("expected_count"),
+    // Pages someone deleted from the website: its reads skip them (migration 0226).
+    excludedPageUrls: text("excluded_page_urls").array().default(sql`'{}'::text[]`).notNull(),
     lastError: text("last_error"),
     ...timestamps,
   },
@@ -1582,6 +1729,9 @@ export const billingAccounts = pgTable(
     overageVoiceMinuteRateMinor: integer("overage_voice_minute_rate_minor").default(0).notNull(),
     overageChatRateMinor: integer("overage_chat_rate_minor").default(0).notNull(),
     overageCapMinor: integer("overage_cap_minor"),
+    // A plan the host keeps by hand (migration 0234): Polar's webhooks and the
+    // billing sync leave the account alone. Only the system actor sets it.
+    planKeptByHand: boolean("plan_kept_by_hand").default(false).notNull(),
     // The subscription items that bill the business's overage on its
     // partner's Stripe, one per meter, for the subscription they name
     // (migration 0156). Only the worker and the system actor write them.
@@ -1809,6 +1959,8 @@ export const businessNumberCharges = pgTable(
     startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
     monthsSettled: integer("months_settled").default(0).notNull(),
     monthsCharged: integer("months_charged").default(0).notNull(),
+    // A number bought under the business's own carrier registration (migration 0243): billed at the carrier's price even as the business's first number.
+    billedAtCost: boolean("billed_at_cost").default(false).notNull(),
     ...timestamps,
   },
   (table) => [
@@ -2516,6 +2668,8 @@ export const oauthConsents = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }),
     // LobbyStack's own column: when the grant last made an MCP request.
     lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+    // LobbyStack's own column: which MCP tools the grant reaches, 1 for the hand-written ones (migration 0223).
+    mcpToolsVersion: smallint("mcp_tools_version").default(2).notNull(),
   },
   (table) => [index("oauth_consents_grant_idx").on(table.clientId, table.userId, table.referenceId), index("oauth_consents_reference_idx").on(table.referenceId)],
 );
@@ -2693,3 +2847,43 @@ export const schema = {
 };
 
 export type Schema = typeof schema;
+
+// A business's own registration with a carrier for a country that needs one (migration 0242): a Twilio bundle or a Telnyx requirement group. Carrier IDs and the review's outcome only; the submitted names, numbers and documents stay with the carrier.
+export const numberRegistrations = pgTable(
+  "number_registrations",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    carrier: varchar("carrier", { length: 32 }).notNull(),
+    countryCode: varchar("country_code", { length: 2 }).notNull(),
+    numberKind: varchar("number_kind", { length: 16 }).$type<"local" | "mobile" | "toll_free">().notNull(),
+    status: varchar("status", { length: 24 }).$type<"submitting" | "in_review" | "approved" | "rejected" | "failed" | "canceled">().default("submitting").notNull(),
+    carrierRegistrationId: varchar("carrier_registration_id", { length: 128 }),
+    carrierEndUserId: varchar("carrier_end_user_id", { length: 128 }),
+    carrierAddressId: varchar("carrier_address_id", { length: 128 }),
+    carrierDocumentIds: jsonb("carrier_document_ids").$type<string[]>().default([]).notNull(),
+    selection: jsonb("selection").$type<{ areaCode?: string; city?: string; regionCode?: string; preferredE164?: string }>().default({}).notNull(),
+    monthlyPriceCents: integer("monthly_price_cents"),
+    // Submitted for the free trial (migration 0243): its number starts the trial unless the business pays by the time it's bought.
+    trial: boolean("trial").default(false).notNull(),
+    // The device, browser time zone and keyed trial marks a trial registration came with, which its trial's claim checks and records.
+    trialDeviceHash: text("trial_device_hash"),
+    trialBrowserTimezone: text("trial_browser_timezone"),
+    trialUserKey: text("trial_user_key"),
+    trialPhoneKey: text("trial_phone_key"),
+    trialKeyVersion: smallint("trial_key_version"),
+    rejectionReason: text("rejection_reason"),
+    rejectedFields: jsonb("rejected_fields").$type<string[]>().default([]).notNull(),
+    claimId: uuid("claim_id").references(() => onboardingNumberClaimEvents.id, { onDelete: "set null" }),
+    submittedAt: timestamp("submitted_at", { withTimezone: true }),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (table) => [
+    uniqueIndex("number_registrations_open_unique").on(table.businessId, table.countryCode, table.numberKind).where(sql`status IN ('submitting', 'in_review', 'approved')`),
+    index("number_registrations_business_idx").on(table.businessId, table.createdAt.desc()),
+    index("number_registrations_in_review_idx").on(table.businessId, table.lastSyncedAt).where(sql`status = 'in_review'`),
+  ],
+);

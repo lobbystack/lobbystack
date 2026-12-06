@@ -7,20 +7,20 @@ import type { Country } from "react-phone-number-input/input";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { PhoneCountrySelect } from "@/components/phone-country-select";
+import { VerifyPhoneFormSkeleton } from "@/components/loading-skeletons";
 import { formatPhoneNumberDisplay, getPhoneCountryOptions } from "@/lib/phone";
 import { requestJson } from "@/lib/request-json";
 
-type NumberCountries = { trialCountries: string[]; suggestedCountry: string | null };
+type NumberCountries = { trialCountries: string[]; trialPhoneCountries?: string[]; suggestedCountry: string | null; countryLocked?: boolean };
 type CheckResult = { approved: boolean; status: string; remainingAttempts?: number };
 
+// A refused phone gets one line, whatever the reason.
 const startErrorKeys: Record<string, string> = {
-  phone_voip_refused: "voip",
-  phone_not_mobile: "notMobile",
-  phone_country_mismatch: "countryMismatch",
+  phone_not_accepted: "notAccepted",
   phone_number_invalid: "invalidNumber",
   verification_rate_limited: "rateLimited",
   verification_cooldown: "rateLimited",
@@ -31,18 +31,23 @@ function errorCode(error: unknown): string | undefined {
 }
 
 /**
- * Verifies the signed-in person's mobile before they pick a partner's trial
- * number, whose calls transfer only to the mobile of whoever claims it. It
- * runs the onboarding phone step's checks, from a trial country, without
- * moving the owner's onboarding. A partner member who opened the business
- * verifies here, and so does an owner who has no verified mobile in it yet.
+ * Verifies the signed-in person's mobile before they pick a free trial
+ * number: the host's, which every trial needs a mobile for, or a partner's,
+ * whose calls transfer only to the mobile of whoever claims it. It runs the
+ * onboarding phone step's checks, from a trial country, without moving the
+ * owner's onboarding. When the workspace's numbers are locked to one country,
+ * the mobile has to be from it, so that's the only country offered: a trial
+ * country, or one where the business registers with the carrier for its number.
  */
-export function TrialPhoneVerification({ businessId, onVerified }: { businessId: string; onVerified: () => Promise<unknown> }) {
+export function TrialPhoneVerification({ businessId, onVerified }: { businessId: string; onVerified: (verified: { countryCode: string }) => Promise<unknown> }) {
   const { i18n, t } = useTranslation("settings");
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const query = `businessId=${encodeURIComponent(businessId)}`;
   const numbers = useQuery({ queryKey: ["onboarding-number-countries", businessId], queryFn: () => requestJson<NumberCountries>(`/api/onboarding/numbers?${query}`) });
-  const trialCountries = numbers.data?.trialCountries;
+  const locked = numbers.data?.countryLocked === true ? numbers.data.suggestedCountry : null;
+  const allTrialCountries = numbers.data?.trialCountries;
+  const phoneCountries = numbers.data?.trialPhoneCountries ?? allTrialCountries;
+  const trialCountries = useMemo(() => locked ? phoneCountries?.filter((code) => code === locked) : allTrialCountries, [allTrialCountries, locked, phoneCountries]);
   const options = useMemo(() => getPhoneCountryOptions(locale).filter((option) => trialCountries?.includes(option.code)), [locale, trialCountries]);
   const [country, setCountry] = useState<Country | null>(null);
   const [phone, setPhone] = useState("");
@@ -66,7 +71,7 @@ export function TrialPhoneVerification({ businessId, onVerified }: { businessId:
   const check = useMutation({
     mutationFn: (value: string) => requestJson<CheckResult>(`/api/onboarding/phone-verification/check?${query}`, { method: "POST", body: JSON.stringify({ attemptId: attempt!.id, code: value }) }),
     onSuccess: async (result) => {
-      if (result.approved) { await onVerified(); return; }
+      if (result.approved) { await onVerified({ countryCode: country ?? "" }); return; }
       setError(result.status === "invalid" && result.remainingAttempts !== undefined ? t("phoneNumber.trialPhone.code.invalid", { count: result.remainingAttempts }) : result.status === "expired" ? t("phoneNumber.trialPhone.code.expired") : t("phoneNumber.trialPhone.code.locked"));
     },
     onError: () => setError(t("phoneNumber.trialPhone.code.failed")),
@@ -87,7 +92,7 @@ export function TrialPhoneVerification({ businessId, onVerified }: { businessId:
     send.mutate();
   }
 
-  if (!country) return <div className="flex justify-center p-6"><LoaderCircle className="size-5 animate-spin text-muted-foreground" /></div>;
+  if (!country) return <VerifyPhoneFormSkeleton labels={{ mobileNumber: t("phoneNumber.trialPhone.fields.mobileNumber"), submit: t("phoneNumber.trialPhone.sendCode") }} />;
 
   if (attempt) {
     return (
@@ -115,7 +120,6 @@ export function TrialPhoneVerification({ businessId, onVerified }: { businessId:
             <PhoneCountrySelect ariaLabel={t("phoneNumber.trialPhone.fields.country")} className="rounded-l-xl rounded-r-none font-medium" countries={options} onChange={(next) => { setCountry(next as Country); setPhone(""); setError(null); }} value={country} />
             <PhoneInput autoFocus className="rounded-l-none border-l-0" containerClassName="min-w-0 flex-1" country={country} id="trial-phone" limitNationalDigits onChange={(value) => { setPhone(value ?? ""); setError(null); }} value={phone} />
           </div>
-          <FieldDescription>{t("phoneNumber.trialPhone.hint")}</FieldDescription>
         </Field>
         {error ? <FieldError>{error}</FieldError> : null}
         <Button className="mt-2 w-full" disabled={phone.trim().length === 0} loading={send.isPending} loadingLabel={t("phoneNumber.trialPhone.sending")} type="submit">{t("phoneNumber.trialPhone.sendCode")}</Button>

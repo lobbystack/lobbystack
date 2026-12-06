@@ -44,6 +44,8 @@ type NumbersResponse = {
   activeClaim?: { id: string; status: string } | null;
   replacement: { activeClaim?: { id: string; status: string } | null };
   partnerNumbers?: { available: boolean; trial?: boolean; refusal?: string | null; phoneVerified?: boolean } | null;
+  /** The countries the number picker lists for this person. */
+  numberCountries?: string[];
 };
 
 /** Omit the business until the person may read setup. A call or an import changes steps while the page sits still, so both poll. */
@@ -62,7 +64,7 @@ export function LiveSetupGuideSurface({ businessId }: { businessId: string }) {
   const { t } = useTranslation("dashboard");
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { data: activation, needsNumberClaim, trialAvailable, upgrade } = useActivation(businessId);
+  const { data: activation, needsNumberClaim, numberRestricted, trialAvailable, trialPending, trialPhoneVerified, upgrade } = useActivation(businessId);
   const job = activation?.websiteImport;
   const importing = isWebsiteImportRunning(job);
   const stalled = isWebsiteImportStalled(job);
@@ -162,7 +164,7 @@ export function LiveSetupGuideSurface({ businessId }: { businessId: string }) {
                 ) : step.id === "testCall" ? (
                   <TestCallStep call={activation?.lastTestCall ?? null} skip={skipLink} />
                 ) : step.id === "phoneNumber" ? (
-                  <NumberStep activation={activation} businessId={businessId} needsNumberClaim={needsNumberClaim} skip={skipLink} trialAvailable={trialAvailable} upgrade={upgrade} />
+                  <NumberStep activation={activation} businessId={businessId} needsNumberClaim={needsNumberClaim} numberRestricted={numberRestricted} skip={skipLink} trialAvailable={trialAvailable} trialPending={trialPending} trialPhoneVerified={trialPhoneVerified} upgrade={upgrade} />
                 ) : step.id === "callNumber" || step.id === "forwardCalls" ? (
                   <NumberListStep businessId={businessId} guide={setup.data!} skip={skipLink} step={step} upgrade={upgrade} />
                 ) : null}
@@ -279,12 +281,15 @@ type NumberStepProps = {
   activation: Activation | undefined;
   businessId: string;
   needsNumberClaim: boolean;
+  numberRestricted: boolean;
   skip: ReactNode;
   trialAvailable: boolean;
+  trialPending: boolean;
+  trialPhoneVerified: boolean;
   upgrade: () => void;
 };
 
-function NumberStep({ activation, businessId, needsNumberClaim, skip, trialAvailable, upgrade }: NumberStepProps) {
+function NumberStep({ activation, businessId, needsNumberClaim, numberRestricted, skip, trialAvailable, trialPending, trialPhoneVerified, upgrade }: NumberStepProps) {
   const can = useBusinessCan();
   const numbers = useQuery({ queryKey: ["phone-numbers", businessId], refetchInterval: (query) => query.state.data?.activeClaim || query.state.data?.replacement.activeClaim ? 1000 : false, queryFn: () => requestJson<NumbersResponse>(`/api/phone-numbers?businessId=${encodeURIComponent(businessId)}`) });
   const billing = useQuery({ queryKey: ["billing", businessId], enabled: can("billing"), queryFn: () => requestJson<Pick<BillingUsageViewModel, "entitlement">>(`/api/billing?businessId=${encodeURIComponent(businessId)}`) });
@@ -294,40 +299,52 @@ function NumberStep({ activation, businessId, needsNumberClaim, skip, trialAvail
   const number = numbers.data.phoneNumbers[0];
   if (number) return <><ForwardingGuide country={forwardingCountry(number.e164, activation.country ?? null, inferPhoneCountry)} e164={number.e164} /><StepActions skip={skip} /></>;
   if (numbers.data.activeClaim) return loading;
-  if (can("billing") && billing.isPending && !numbers.data.partnerNumbers && !trialAvailable) return loading;
-  const path = numberPath({ includedNumbers: billing.data?.entitlement.includedNumbers, partnerNumbers: numbers.data.partnerNumbers, trialAvailable });
-  return <NumberPathOffer businessId={businessId} needsNumberClaim={needsNumberClaim} path={path} skip={skip} upgrade={upgrade} />;
+  // Both decide the path: without the trial state, a free business would see the plans before its trial offer.
+  if (trialPending && !numbers.data.partnerNumbers) return loading;
+  if (can("billing") && billing.isPending && !numbers.data.partnerNumbers && !trialAvailable && !numberRestricted) return loading;
+  const path = numberPath({ includedNumbers: billing.data?.entitlement.includedNumbers, numberRestricted, partnerNumbers: numbers.data.partnerNumbers, trialAvailable, trialPhoneVerified });
+  return <NumberPathOffer businessId={businessId} countries={numbers.data.numberCountries ?? []} needsNumberClaim={needsNumberClaim} path={path} skip={skip} upgrade={upgrade} />;
 }
 
-const PLAN_REQUIRED = new Set(["dedicated_number_requires_paid_plan", "trial_already_used", "trial_ip_limited", "trial_not_available"]);
+const PLAN_REQUIRED = new Set(["dedicated_number_requires_paid_plan", "number_trial_unavailable"]);
 
 function errorCode(error: unknown): string | undefined {
   const code = error && typeof error === "object" ? (error as { code?: unknown }).code : undefined;
   return typeof code === "string" ? code : undefined;
 }
 
-function NumberPathOffer({ businessId, needsNumberClaim, path, skip, upgrade }: { businessId: string; needsNumberClaim: boolean; path: NumberPath; skip: ReactNode; upgrade: () => void }) {
+function NumberPathOffer({ businessId, countries, needsNumberClaim, path, skip, upgrade }: { businessId: string; countries: readonly string[]; needsNumberClaim: boolean; path: NumberPath; skip: ReactNode; upgrade: () => void }) {
   const { t } = useTranslation("dashboard");
   const { t: tSettings } = useTranslation("settings");
   const queryClient = useQueryClient();
   const telemetry = useTelemetry();
   const [choosing, setChoosing] = useState(false);
-  // The search can say what the status couldn't: the owner needs a verified mobile, or a plan.
-  const [override, setOverride] = useState<"verify" | "plan" | null>(null);
+  // The search can say what the status couldn't: the owner needs a verified mobile, a plan, or can't get a number here.
+  // That answer holds only while the status still points to the path it refused; a new trial state or plan decides again.
+  const [refusal, setRefusal] = useState<{ to: "verify" | "trialVerify" | "plan" | "restricted"; from: NumberPath } | null>(null);
+  const override = refusal?.from === path ? refusal.to : null;
+  // A free trial's search that wants a mobile goes back to the trial's own phone form.
+  const hostTrial = path === "trial" || path === "trialVerify";
   const active = override ?? path;
-  useEffect(() => { if (active === "verify") setChoosing(false); }, [active]);
+  // Each of these replaces the chooser: the phone step, the plans, or the note.
+  useEffect(() => { if (override) setChoosing(false); }, [override]);
   const api = useMemo(() => phoneNumberChooserApi(false), []);
   const chooser = useMemo(() => {
     const noticed = (error: unknown) => {
-      if (PLAN_REQUIRED.has(errorCode(error) ?? "")) setOverride("plan");
-      if (errorCode(error) === "phone_verification_required") setOverride("verify");
+      const code = errorCode(error) ?? "";
+      const restricted = code === "number_country_unavailable" || code === "unsupported_country";
+      if (PLAN_REQUIRED.has(code)) setRefusal({ to: "plan", from: path });
+      if (code === "phone_verification_required") setRefusal({ to: hostTrial ? "trialVerify" : "verify", from: path });
+      if (restricted) setRefusal({ to: "restricted", from: path });
+      // The status offered what the search refused, so fetch the trial state and the plan again.
+      if (restricted || PLAN_REQUIRED.has(code)) for (const key of ["number-trial", "billing"]) void queryClient.invalidateQueries({ queryKey: [key, businessId] });
     };
     return {
       ...api,
       getInitialNumberSuggestion: async (args: Parameters<typeof api.getInitialNumberSuggestion>[0]) => { try { return await api.getInitialNumberSuggestion(args); } catch (error) { noticed(error); throw error; } },
       claimNumber: async (args: Parameters<typeof api.claimNumber>[0]) => { try { return await api.claimNumber(args); } catch (error) { noticed(error); throw error; } },
     };
-  }, [api]);
+  }, [api, businessId, hostTrial, path, queryClient]);
   const claimed = useCallback(() => {
     toast.success(tSettings("phoneNumber.toast.added"));
     for (const key of ["phone-numbers", "activation", "number-trial", "setup"]) void queryClient.invalidateQueries({ queryKey: [key, businessId] });
@@ -335,16 +352,25 @@ function NumberPathOffer({ businessId, needsNumberClaim, path, skip, upgrade }: 
   const offer = (description: string, cta: string, onClick: () => void) => <><StepDescription>{description}</StepDescription><StepActions primary={<Button onClick={onClick} type="button">{cta}</Button>} skip={skip} /></>;
   const note = (text: string) => <><StepDescription>{text}</StepDescription><StepActions skip={skip} /></>;
 
-  if (active === "verify") return <><div className="max-w-sm"><p className="type-body-muted mb-4">{tSettings("phoneNumber.trialPhone.description")}</p><TrialPhoneVerification businessId={businessId} onVerified={async () => { setOverride(null); await queryClient.invalidateQueries({ queryKey: ["phone-numbers", businessId] }); setChoosing(true); }} /></div><StepActions skip={skip} /></>;
+  if (active === "verify" || active === "trialVerify") {
+    const verified = async () => {
+      // The trial state says whether the mobile is verified, so the search waits for it.
+      await Promise.all(["phone-numbers", "number-trial"].map((key) => queryClient.invalidateQueries({ queryKey: [key, businessId] })));
+      setRefusal(null);
+      setChoosing(true);
+    };
+    return <><div className="max-w-sm"><TrialPhoneVerification businessId={businessId} onVerified={verified} /></div><StepActions skip={skip} /></>;
+  }
   if (choosing) {
     const text = phoneNumberChooserText(tSettings);
-    return <><PhoneNumberChooser businessId={businessId} claimNumber={chooser.claimNumber} getErrorMessage={text.getErrorMessage} getInitialNumberSuggestion={chooser.getInitialNumberSuggestion} labels={text.labels} onClaimCompleted={(number) => telemetry.track("web.onboarding.number_claim_completed", { businessId, countryCode: number.selectionContext.countryCode, selectionMode: number.selectionContext.mode, numberKind: number.kind })} onClaimStarted={(number) => telemetry.track("web.onboarding.number_claim_started", { businessId, countryCode: number.selectionContext.countryCode, selectionMode: number.selectionContext.mode, numberKind: number.kind })} onClaimed={claimed} searchAvailableNumbers={chooser.searchAvailableNumbers} /><StepActions skip={skip} /></>;
+    return <><PhoneNumberChooser businessId={businessId} claimNumber={chooser.claimNumber} countries={countries} getErrorMessage={text.getErrorMessage} getInitialNumberSuggestion={chooser.getInitialNumberSuggestion} labels={text.labels} onClaimCompleted={(number) => telemetry.track("web.onboarding.number_claim_completed", { businessId, countryCode: number.selectionContext.countryCode, selectionMode: number.selectionContext.mode, numberKind: number.kind })} onClaimStarted={(number) => telemetry.track("web.onboarding.number_claim_started", { businessId, countryCode: number.selectionContext.countryCode, selectionMode: number.selectionContext.mode, numberKind: number.kind })} onClaimed={claimed} searchAvailableNumbers={chooser.searchAvailableNumbers} /><StepActions skip={skip} /></>;
   }
   if (active === "trial") return offer(t("setupGuide.stepDescriptions.phoneNumberTrial"), t("activation.freeTrial.cta"), () => setChoosing(true));
   if (active === "claim") return offer(t("setupGuide.stepDescriptions.phoneNumber"), t("setupGuide.stepActions.phoneNumber"), () => setChoosing(true));
   if (active === "plan") return needsNumberClaim ? note(tSettings("phoneNumber.current.empty")) : offer(t("setupGuide.stepDescriptions.phoneNumber"), t("activation.upgrade.cta"), upgrade);
   if (active === "partnerLimit") return note(tSettings("phoneNumber.partnerTierRequired.description"));
   if (active === "partnerUnavailable") return note(tSettings("phoneNumber.partnerNumbersUnavailable.description"));
+  if (active === "restricted") return note(tSettings("phoneNumber.countryUnavailable"));
   return note(tSettings("phoneNumber.current.empty"));
 }
 

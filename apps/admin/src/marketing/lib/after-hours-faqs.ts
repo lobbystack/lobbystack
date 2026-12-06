@@ -39,7 +39,7 @@ export const afterHoursFaqs: FaqItem[] = [
   {
     question: "How much does an after-hours answering service cost?",
     answer:
-      "LobbyStack's Free plan includes 30 voice minutes. Starter costs $30 a month for 150 minutes, then $0.20 a minute, and Pro costs $100 a month for 500 minutes, then $0.18 a minute. Nights and holidays cost the same as any other minute, and spam calls and calls under 10 seconds don't count.",
+      "LobbyStack's Free plan includes 30 voice minutes a month. Starter costs $30 a month for 150 minutes, then $0.20 a minute, and Pro costs $100 a month for 500 minutes, then $0.18 a minute. Nights and holidays cost the same as any other minute, and spam calls and calls under 10 seconds don't count.",
   },
   {
     question: "How is it different from voicemail?",

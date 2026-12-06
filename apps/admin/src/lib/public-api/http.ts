@@ -14,6 +14,7 @@ import {
   touchApiKeyLastUsed,
   touchPlatformKeyLastUsed,
   validateIdempotencyKey,
+  type ApiCaller,
   type ApiKeyCaller,
   type DomainContext,
   type PlatformKeyCaller,
@@ -21,7 +22,7 @@ import {
   type ResolvedApiKey,
   type ResolvedPlatformKey,
 } from "@lobbystack/domain";
-import { BUSINESS_HEADER, apiOperations, isUuid, keyHasScope, parseApiInput, type ApiErrorCode, type ApiOperation, type ApiOperationId } from "@lobbystack/shared";
+import { BUSINESS_HEADER, apiOperations, isUuid, keyHasScope, parseApiInput, type ApiErrorCode, type ApiKeyScope, type ApiOperation, type ApiOperationId } from "@lobbystack/shared";
 
 import { runAfterResponse } from "../after-response";
 import { createWorkerDomainContext } from "../domain-context";
@@ -44,15 +45,22 @@ export type ApiCredential = ({ kind: "api_key" } & ResolvedApiKey) | ({ kind: "p
 /** Who a REST request acts as. OAuth grant callers come only from the MCP server. */
 export type RestApiCaller = ApiKeyCaller | PlatformKeyCaller;
 
+/** An MCP tool call's credential: an API key or an OAuth grant, already checked, and the scopes it holds. */
+export type McpCredential = { kind: "mcp"; scopes: readonly ApiKeyScope[] };
+
+/**
+ * What a v1 operation runs with. REST requests come with their key; MCP tool
+ * calls run the same operation with their connection's caller and scopes.
+ */
 export type ApiHandlerInput = {
   request: Request;
-  caller: RestApiCaller;
+  caller: ApiCaller;
   context: DomainContext;
-  credential: ApiCredential;
+  credential: ApiCredential | McpCredential;
 };
 
 /** For operations whose business is optional (GET /me): a platform key sent without the header has no caller. */
-export type OptionalBusinessHandlerInput = Omit<ApiHandlerInput, "caller"> & { caller: RestApiCaller | null };
+export type OptionalBusinessHandlerInput = Omit<ApiHandlerInput, "caller" | "credential"> & { caller: RestApiCaller | null; credential: ApiCredential };
 
 /**
  * For operations that act on no one business, which only platform keys may
@@ -68,7 +76,7 @@ export type PlatformHandlerInput = {
   idempotencyKey: string | null;
 };
 
-type HandlerInputFor<Id extends ApiOperationId> = (typeof apiOperations)[Id] extends { business: "none" }
+export type HandlerInputFor<Id extends ApiOperationId> = (typeof apiOperations)[Id] extends { business: "none" }
   ? PlatformHandlerInput
   : (typeof apiOperations)[Id] extends { business: "optional" } ? OptionalBusinessHandlerInput : ApiHandlerInput;
 
@@ -235,7 +243,7 @@ export async function handleApiRequest<Id extends ApiOperationId>(request: Reque
       runAfterResponse(async () => { await touchApiKeyLastUsed(context, keyCaller).catch(() => undefined); });
     }
     // Every operation but GET /me needs a business, and the checks above refuse a request without one.
-    const run = (input: Omit<ApiHandlerInput, "caller"> & { caller: RestApiCaller | null }) => handler(input as HandlerInputFor<Id>);
+    const run = (input: Omit<ApiHandlerInput, "caller" | "credential"> & { caller: RestApiCaller | null; credential: ApiCredential }) => handler(input as HandlerInputFor<Id>);
 
     const idempotencyKey = operation.idempotent ? validateIdempotencyKey(request.headers.get("idempotency-key")) : null;
     if (operation.idempotent === "required" && !idempotencyKey) return (status = 400, missingIdempotencyKey());

@@ -84,6 +84,9 @@ export const VOICE_EVENT_NAMES = [
   "voice.delegation_completed",
   "voice.call_latency_recorded",
   "voice.forwarding_detected",
+  "voice.call_forwarded",
+  "voice.concurrent_limit_reached",
+  "voice.sip_routing_resolved",
 ] as const;
 
 export const SMS_EVENT_NAMES = [
@@ -93,10 +96,13 @@ export const SMS_EVENT_NAMES = [
   "sms.provider_cost_recorded",
   "conversation.first_real_recorded",
   "onboarding.check_in_answered",
+  "onboarding.request_refused",
+  "onboarding.number_waitlist_emailed",
   "conversation.automation_paused",
   "conversation.team_requested",
   "conversation.team_joined",
   "conversation.team_request_expired",
+  "conversation.agent_reply_finished",
 ] as const;
 
 export const APPOINTMENT_EVENT_NAMES = [
@@ -120,6 +126,8 @@ export const PROSPECT_DEMO_EVENT_NAMES = [
 export const KNOWLEDGE_EVENT_NAMES = [
   "knowledge.document_indexed",
   "knowledge.search_executed",
+  "knowledge.profile_generated",
+  "knowledge.website_refreshed",
 ] as const;
 
 export const AI_EVENT_NAMES = ["$ai_generation"] as const;
@@ -141,6 +149,12 @@ export const BILLING_EVENT_NAMES = [
   "billing.subscription_canceled",
   "billing.package_subscription_started",
   "billing.extra_number_bought",
+  "billing.number_country_mismatch",
+  "billing.number_registration_submitted",
+  "billing.number_registration_decided",
+  "billing.number_registration_number_bought",
+  "billing.website_chat_refused",
+  "billing.conversations_allowance_reached",
 ] as const;
 
 export const OPERATIONS_EVENT_NAMES = [
@@ -149,6 +163,9 @@ export const OPERATIONS_EVENT_NAMES = [
   "ops.billing.unit_economics_rollup_recorded",
   "ops.outbox.backlog_sample",
   "ops.outbox.flush_failed",
+  "ops.trial_number_early_text",
+  "ops.carrier_number_missing",
+  "ops.carrier_numbers_reconciled",
 ] as const;
 
 export const TELEMETRY_EVENT_NAMES = [
@@ -398,6 +415,18 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   "billing.package_subscription_started": ["businessId", "partnerId", "packageId", "currency"],
   // The worker bought an extra number. charged: whether it costs the business each month, false on a plan with no number limit.
   "billing.extra_number_bought": ["businessId", "countryCode", "charged"],
+  // The dashboard refused a number search or claim whose browser time zone is in another country than the account's first sighting.
+  "billing.number_country_mismatch": ["businessId", "operation", "firstCountry", "requestCountry"],
+  // A business submitted its own registration with a carrier for a country that needs one. Never a submitted value, file name or carrier ID.
+  "billing.number_registration_submitted": ["businessId", "countryCode", "kind", "carrier"],
+  // The carrier approved or rejected it, or the review ran past 60 days (outcome "failed").
+  "billing.number_registration_decided": ["businessId", "countryCode", "kind", "carrier", "outcome", "hoursInReview"],
+  // The worker bought the number an approved registration was for. monthlyPriceCents: what the carrier charges each month.
+  "billing.number_registration_number_bought": ["businessId", "countryCode", "kind", "carrier", "monthlyPriceCents"],
+  // A website chat message the plan's limits refused. reason: message_cap, ai_spend_cap or chat_allowance. Never the message or the visitor.
+  "billing.website_chat_refused": ["businessId", "plan", "reason"],
+  // A direct business's month reached its plan's included conversations. Once a month.
+  "billing.conversations_allowance_reached": ["businessId", "plan", "included"],
   "voice.call_started": [
     "businessId",
     "deploymentMode",
@@ -450,6 +479,12 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   "voice.snapshot_loaded": ["businessId", "deploymentMode", "provider"],
   // The first call forwarded to a number. source: sip (Diversion or History-Info) or twilio (ForwardedFrom).
   "voice.forwarding_detected": ["businessId", "deploymentMode", "phoneNumberId", "source"],
+  // A carrier forwarded a call the agent didn't take, such as one past the plan's minutes. destination: transfer_number or owner_phone. trial: during a free number trial. Never the number.
+  "voice.call_forwarded": ["businessId", "deploymentMode", "provider", "destination", "trial"],
+  // The plan's limit on calls at once turned a call away. limit: the plan's number of calls at once. Never the caller.
+  "voice.concurrent_limit_reached": ["businessId", "deploymentMode", "channel", "provider", "plan", "limit"],
+  // Which SIP header picked a GPT-Live call's business, with the header names and number counts it saw. Never a header value, number or connection ID.
+  "voice.sip_routing_resolved": ["businessId", "deploymentMode", "carrier", "routedBy"],
   "voice.delegation_completed": [
     "businessId",
     "deploymentMode",
@@ -506,6 +541,11 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   // channel: voice, web_voice, web_chat, instagram or sms. Once per business.
   "conversation.first_real_recorded": ["businessId", "deploymentMode", "channel", "conversationId"],
   "onboarding.check_in_answered": ["businessId", "deploymentMode", "answer"],
+  // The dashboard refused a number or phone request with a neutral code: number_trial_unavailable, number_country_unavailable, phone_not_accepted, or number_registration_unavailable for a carrier registration.
+  // reason: the check that refused it, such as trial_device_limited or phone_voip_refused, which the response never shows. path: the route.
+  "onboarding.request_refused": ["businessId", "path", "code", "reason"],
+  // The worker emailed an owner on the number waitlist that numbers opened in their country. Never the address.
+  "onboarding.number_waitlist_emailed": ["businessId", "deploymentMode", "countryCode"],
   "conversation.automation_paused": [
     "businessId",
     "deploymentMode",
@@ -529,6 +569,15 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
     "deploymentMode",
     "conversationId",
     "channel",
+  ],
+  // One written reply from the agent. finishReason: the model's last step's (length: the output cap cut it), error, or aborted. visitorLeft: the visitor left before it finished. Never the text.
+  "conversation.agent_reply_finished": [
+    "businessId",
+    "deploymentMode",
+    "conversationId",
+    "channel",
+    "finishReason",
+    "visitorLeft",
   ],
   "appointment.booked": [
     "businessId",
@@ -558,7 +607,13 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   "prospect_demo.claim_succeeded": ["deploymentMode", "prospectDemoId"],
   "prospect_demo.claim_failed": ["deploymentMode", "prospectDemoId"],
   "knowledge.document_indexed": ["businessId", "deploymentMode"],
-  "knowledge.search_executed": ["businessId", "deploymentMode"],
+  // mode: hybrid, or keyword when the embedding side failed (fallbackUsed). outcome: found, empty or unavailable. keywordFailure and
+  // semanticFailure, when a side failed, name the reason, such as statement_timeout or embedding_timeout. Never the question's text.
+  "knowledge.search_executed": ["businessId", "deploymentMode", "mode", "outcome", "resultCount", "durationMs", "fallbackUsed"],
+  // The business profile AI wrote: its length in characters and tokens, and how many sources it read.
+  "knowledge.profile_generated": ["businessId", "deploymentMode", "characters", "tokens", "sourceCount"],
+  // A weekly read of a website: pages it checked, left as they were by which signal, sent to the crawling provider, removed, and left for another day.
+  "knowledge.website_refreshed": ["businessId", "deploymentMode", "pagesChecked", "skippedLastmod", "skippedNotModified", "skippedFingerprint", "skippedScriptRendered", "skippedBaseline", "skippedUnreadable", "pagesScraped", "pagesRemoved", "pagesDeferred", "outOfCredits"],
   "$ai_generation": [],
   "integration.calendar_connected": [
     "businessId",
@@ -593,6 +648,13 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   ],
   "ops.outbox.backlog_sample": ["deploymentMode", "backlogBucket"],
   "ops.outbox.flush_failed": ["deploymentMode"],
+  // A free trial number got a text within 30 minutes of its claim. minutesSinceClaim: to one decimal. senderKind: short_code, alphanumeric or phone_number. Never the text or a phone number.
+  "ops.trial_number_early_text": ["businessId", "deploymentMode", "minutesSinceClaim", "senderKind"],
+  // The carrier no longer had a number we held, so the worker marked it released. carrier: twilio or telnyx. job: route, release or reconcile, the job that found it. Never the number.
+  "ops.carrier_number_missing": ["businessId", "deploymentMode", "carrier", "job"],
+  // One daily reconciliation run on one carrier, with counts only: numbers the carrier listed, ours it holds, ours marked released,
+  // ours it didn't list that a plan pays for and stayed. skippedReason: none, account_unconfirmed, list_failed, count_mismatch, nothing_held or no_overlap.
+  "ops.carrier_numbers_reconciled": ["deploymentMode", "carrier", "skippedReason", "listed", "held", "markedMissing", "reportedNotChanged"],
 } satisfies Record<TelemetryEventName, ReadonlyArray<string>>;
 
 export type TelemetryValidationInput = Partial<TelemetryContext> & {
@@ -910,6 +972,11 @@ export function bucketOutboxBacklog(backlog: number): string {
 
 export function getPostHogDistinctIdForBusinessSystem(businessId: string): string {
   return `system:business:${businessId}`;
+}
+
+/** The id the worker sends an event about the whole deployment with, such as a job that reads every business. */
+export function getPostHogDistinctIdForDeploymentSystem(): string {
+  return "system:deployment";
 }
 
 /** The id `ProductAnalytics` identifies an operator with, so server events can join their person. */

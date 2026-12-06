@@ -18,6 +18,7 @@ White label partners can connect an assistant to their partner instead of one bu
 | Server URL | `https://app.lobbystack.com/api/mcp` |
 | Transport | Streamable HTTP |
 | Authentication | Sign in with LobbyStack (OAuth), or `Authorization: Bearer <API key>` |
+| Registry name | `io.github.lobbystack/lobbystack` in the [official MCP Registry](https://registry.modelcontextprotocol.io) |
 
 Self-hosted deployments serve the same path on their own domain, for example `https://lobbystack.example.com/api/mcp`.
 
@@ -80,9 +81,59 @@ Owners and admins see every connected assistant for the business under **MCP con
 | `list_messages` | `messages:read` | Messages the agent took for your team |
 | `add_knowledge` | `knowledge:write` | Adds an FAQ or a text entry the agent can use |
 
+The server also has a tool for each other API endpoint that fits a conversation with an assistant. Each one takes the endpoint's path values, query parameters and body fields as its arguments, runs the same code as the REST request, and returns the same object. Its description in the tool list is the endpoint's own, from the [REST API](/api/overview).
+
+| Tool | Scope | REST endpoint |
+| --- | --- | --- |
+| `get_receptionist` | `business:read` | `GET /receptionist` |
+| `list_agents` | `business:read` | `GET /agents` |
+| `get_agent` | `business:read` | `GET /agents/{agent_id}` |
+| `update_receptionist` | `business:write` | `PATCH /receptionist` |
+| `list_rules` | `business:read` | `GET /rules` |
+| `create_rule` | `business:write` | `POST /rules` |
+| `update_rule` | `business:write` | `PATCH /rules/{rule_id}` |
+| `delete_rule` | `business:write` | `DELETE /rules/{rule_id}` |
+| `reorder_rules` | `business:write` | `POST /rules/reorder` |
+| `get_onboarding` | `business:read` | `GET /onboarding` |
+| `update_onboarding` | `business:write` | `PATCH /onboarding` |
+| `complete_onboarding` | `business:write` | `POST /onboarding/complete` |
+| `list_widget_keys` | `business:read` | `GET /widget-keys` |
+| `create_widget_key` | `business:write` | `POST /widget-keys` |
+| `update_widget_key` | `business:write` | `PATCH /widget-keys/{widget_key_id}` |
+| `create_calendar_connect_link` | `business:write` | `POST /calendars/google/connect` |
+| `create_calcom_connect_link` | `business:write` | `POST /calendars/calcom/connect` |
+| `create_calendly_connect_link` | `business:write` | `POST /calendars/calendly/connect` |
+| `list_calendar_connections` | `business:read` | `GET /calendars` |
+| `list_account_calendars` | `business:read` | `GET /calendars/{connection_id}/calendars` |
+| `update_calendar_connection` | `business:write` | `PATCH /calendars/{connection_id}` |
+| `delete_calendar_connection` | `business:write` | `DELETE /calendars/{connection_id}` |
+| `get_notification_preferences` | `business:read` | `GET /notification-preferences` |
+| `update_notification_preferences` | `business:write` | `PATCH /notification-preferences` |
+| `create_service` | `business:write` | `POST /services` |
+| `update_service` | `business:write` | `PATCH /services/{service_id}` |
+| `delete_service` | `business:write` | `DELETE /services/{service_id}` |
+| `get_call_recording` | `calls:read` | `GET /calls/{call_id}/recording` |
+| `mark_message_done` | `messages:write` | `POST /messages/{message_id}/done` |
+| `list_knowledge_entries` | `knowledge:read` | `GET /knowledge` |
+| `get_knowledge_entry` | `knowledge:read` | `GET /knowledge/{entry_id}` |
+| `update_knowledge_entry` | `knowledge:write` | `PATCH /knowledge/{entry_id}` |
+| `delete_knowledge_entry` | `knowledge:write` | `DELETE /knowledge/{entry_id}` |
+| `list_knowledge_sources` | `knowledge:read` | `GET /knowledge/sources` |
+| `add_website` | `knowledge:write` | `POST /knowledge/sources` |
+| `get_knowledge_source` | `knowledge:read` | `GET /knowledge/sources/{source_id}` |
+| `update_knowledge_source` | `knowledge:write` | `PATCH /knowledge/sources/{source_id}` |
+| `delete_knowledge_source` | `knowledge:write` | `DELETE /knowledge/sources/{source_id}` |
+| `expand_knowledge_source` | `knowledge:write` | `POST /knowledge/sources/{source_id}/expand` |
+| `retry_knowledge_source` | `knowledge:write` | `POST /knowledge/sources/{source_id}/retry` |
+| `search_knowledge` | `knowledge:read` | `POST /knowledge/search` |
+| `list_unanswered_questions` | `knowledge:read` | `GET /knowledge/questions` |
+| `answer_unanswered_question` | `knowledge:write` | `POST /knowledge/questions/{question_id}/answer` |
+| `dismiss_unanswered_question` | `knowledge:write` | `POST /knowledge/questions/{question_id}/dismiss` |
+| `cancel_knowledge_source` | `knowledge:write` | `POST /knowledge/sources/{source_id}/cancel` |
+
 On a partner connection each of these tools also takes `business_id`, and the partner tools listed in [Run the partner console from an AI assistant](/white-label/mcp-for-agencies#tools) come on top. Scopes are the same for OAuth and API keys. Tools return the same objects as the REST API, with times in UTC. Read-only tools carry the `readOnlyHint` annotation, and tools that cancel, move or replace data carry `destructiveHint`, so your assistant can ask you before it runs them.
 
-The `webhooks:manage` scope has no MCP tools. A key with only that scope can't connect.
+The `webhooks:manage`, `billing:manage`, `phone_numbers:manage` and `team:manage` scopes have no MCP tools: payments, phone numbers, webhooks and who can sign in stay in the dashboard and the REST API. A key with only those scopes can't connect.
 
 ## Booking mode
 
@@ -109,7 +160,7 @@ The server itself answers `401` when the key or access token is missing, unknown
 
 Each tool call counts against a limit of 120 requests per minute. An API key shares its limit with REST requests made with the same key; each OAuth connection has its own. Listing tools doesn't count. Past the limit, the tool returns `rate_limited` with the seconds to wait.
 
-`book_appointment`, `create_contact` and `add_knowledge` accept an optional `idempotency_key`. Retry with the same value within 24 hours and you get the first result back instead of a duplicate. These keys are the same as the REST `Idempotency-Key` for `POST /appointments`, `POST /contacts` and `POST /knowledge`: a retry through MCP of a REST request, or the reverse, returns the first result. The same key with different details returns `idempotency_key_reused`.
+`book_appointment`, `create_contact`, `add_knowledge`, `create_rule`, `create_service` and `create_widget_key` accept an optional `idempotency_key`. Retry with the same value within 24 hours and you get the first result back instead of a duplicate. These keys are the same as the REST `Idempotency-Key` for `POST /appointments`, `POST /contacts` and `POST /knowledge`: a retry through MCP of a REST request, or the reverse, returns the first result. The same key with different details returns `idempotency_key_reused`.
 
 ## Audit log
 

@@ -1,4 +1,3 @@
-import { lookup as dnsLookup, type LookupAddress } from "node:dns";
 import { isIP } from "node:net";
 
 import { isBlockedAddress } from "@lobbystack/providers/crawling/urlSafety";
@@ -35,29 +34,5 @@ export function assertWebhookUrlAllowed(value: string, policy: WebhookUrlPolicy 
   return url;
 }
 
-export class BlockedAddressError extends Error {
-  constructor(hostname: string) {
-    super(`${hostname} resolves to a private or reserved address.`);
-    this.name = "BlockedAddressError";
-  }
-}
-
-type LookupCallback = (error: NodeJS.ErrnoException | null, address: string | LookupAddress[], family?: number) => void;
-
-/**
- * A drop-in `lookup` for http.request that resolves every address for the
- * host and refuses the connection when any of them is blocked.
- */
-export function createGuardedLookup(resolve: typeof dnsLookup = dnsLookup) {
-  return (hostname: string, options: { all?: boolean; family?: number | string } | number, callback: LookupCallback): void => {
-    resolve(hostname, { all: true, verbatim: true }, (error, addresses) => {
-      if (error) return callback(error, []);
-      const list = (addresses as unknown as LookupAddress[]) ?? [];
-      if (list.length === 0 || list.some((entry) => isBlockedAddress(entry.address))) return callback(new BlockedAddressError(hostname), []);
-      const wantsAll = typeof options === "object" && options.all === true;
-      if (wantsAll) return callback(null, list);
-      const first = list[0]!;
-      callback(null, first.address, first.family);
-    });
-  };
-}
+// The guarded lookup lives with the crawler, which fetches sitemaps from customer sites the same way.
+export { BlockedAddressError, createGuardedLookup } from "@lobbystack/providers/crawling/urlSafety";

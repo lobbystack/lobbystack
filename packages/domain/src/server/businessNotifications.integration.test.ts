@@ -104,8 +104,8 @@ describe.skipIf(!testUrl)("bell notifications against PostgreSQL roles", () => {
       const update = await post(tx, { businessId, kind: "website_import_finished", key: "website_import_finished:job", params: { site: "example.com", pages: 48 }, now: at("2026-11-10T12:00:00Z") });
       const failed = await post(tx, { businessId, kind: "payment_failed", key: "payment_failed", now: at("2026-11-01T12:00:00Z") });
       const minutes = await post(tx, { businessId, kind: "minutes_80", key: "minutes_80:2026-11", expiresAt: at("2026-12-01T00:00:00Z"), now: at("2026-11-05T12:00:00Z") });
-      await markRead(tx, sam, businessId, { all: true });
       const now = at("2026-11-20T00:00:00Z");
+      await markRead(tx, sam, businessId, { all: true }, now);
       expect((await list(tx, sam, businessId, owner, now)).map((item) => [item.id, item.category, item.read])).toEqual([[minutes, "action", true], [failed, "action", true], [update, "update", true]]);
       // A month later the minutes alert has expired.
       expect((await list(tx, sam, businessId, owner, at("2026-12-02T00:00:00Z"))).map((item) => item.id)).toEqual([failed, update]);

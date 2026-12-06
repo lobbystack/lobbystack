@@ -16,6 +16,12 @@ const OPEN_QUESTIONS_LIMIT = 50;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
+// On a repeat, whether it comes from the call the row was last asked on, or
+// without a call, from the same conversation. A phone contact's conversation
+// can span calls, so a call of its own decides.
+const sameConversation = sql`case when excluded.last_call_id is not null then excluded.last_call_id = ${unansweredQuestions.lastCallId}
+  else excluded.last_conversation_id is not null and ${unansweredQuestions.lastCallId} is null and excluded.last_conversation_id = ${unansweredQuestions.lastConversationId} end`;
+
 export type UnansweredQuestionChannel = "voice" | "web_voice" | "web_chat" | "instagram" | "sms";
 
 export type OpenUnansweredQuestion = {
@@ -47,10 +53,12 @@ export function normalizeUnansweredQuestion(question: string): string {
 }
 
 /**
- * Saves a question the agent found no knowledge for. Asked again while
+ * Saves a question the agent couldn't answer. Asked again while
  * its row is open or dismissed, it counts there instead of adding a row, so a
  * dismissed question stays dismissed until it expires with other caller
- * content; asked after that, it opens a new row. The call and conversation it came from
+ * content; asked after that, it opens a new row. A repeat from the call or
+ * chat it was last asked in counts once: the call decides, or the
+ * conversation when there's no call. The call and conversation it came from
  * are kept only while they belong to the business. Null when the question has
  * no words to save. Calls and chats record these as the worker.
  */
@@ -85,7 +93,7 @@ export async function recordUnansweredQuestion(
       target: [unansweredQuestions.businessId, unansweredQuestions.normalizedQuestion],
       targetWhere: sql`${unansweredQuestions.status} in ('open', 'dismissed')`,
       set: {
-        timesAsked: sql`${unansweredQuestions.timesAsked} + 1`,
+        timesAsked: sql`case when ${sameConversation} then ${unansweredQuestions.timesAsked} else ${unansweredQuestions.timesAsked} + 1 end`,
         lastAskedAt: now,
         lastChannel: sql`excluded.last_channel`,
         lastCallId: sql`excluded.last_call_id`,
@@ -105,22 +113,27 @@ export async function listOpenUnansweredQuestions(
 ): Promise<{ questions: OpenUnansweredQuestion[]; openCount: number }> {
   return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessMembership(tx, input);
-    const open = and(eq(unansweredQuestions.businessId, input.businessId), eq(unansweredQuestions.status, "open"));
-    const questions = await tx.select({
-      id: unansweredQuestions.id,
-      question: unansweredQuestions.question,
-      timesAsked: unansweredQuestions.timesAsked,
-      firstAskedAt: unansweredQuestions.firstAskedAt,
-      lastAskedAt: unansweredQuestions.lastAskedAt,
-      lastChannel: unansweredQuestions.lastChannel,
-      lastCallId: unansweredQuestions.lastCallId,
-      lastConversationId: unansweredQuestions.lastConversationId,
-    }).from(unansweredQuestions).where(open)
-      .orderBy(desc(unansweredQuestions.timesAsked), desc(unansweredQuestions.lastAskedAt), desc(unansweredQuestions.id))
-      .limit(OPEN_QUESTIONS_LIMIT);
-    const [count] = await tx.select({ value: sql<number>`count(*)::int` }).from(unansweredQuestions).where(open);
-    return { questions, openCount: count?.value ?? 0 };
+    return await listOpenUnansweredQuestionsInTransaction(tx, input);
   });
+}
+
+/** The business's open questions, most asked first, up to 50, and how many are open. Callers authorize first. */
+export async function listOpenUnansweredQuestionsInTransaction(tx: DatabaseTransaction, input: { businessId: string }): Promise<{ questions: OpenUnansweredQuestion[]; openCount: number }> {
+  const open = and(eq(unansweredQuestions.businessId, input.businessId), eq(unansweredQuestions.status, "open"));
+  const questions = await tx.select({
+    id: unansweredQuestions.id,
+    question: unansweredQuestions.question,
+    timesAsked: unansweredQuestions.timesAsked,
+    firstAskedAt: unansweredQuestions.firstAskedAt,
+    lastAskedAt: unansweredQuestions.lastAskedAt,
+    lastChannel: unansweredQuestions.lastChannel,
+    lastCallId: unansweredQuestions.lastCallId,
+    lastConversationId: unansweredQuestions.lastConversationId,
+  }).from(unansweredQuestions).where(open)
+    .orderBy(desc(unansweredQuestions.timesAsked), desc(unansweredQuestions.lastAskedAt), desc(unansweredQuestions.id))
+    .limit(OPEN_QUESTIONS_LIMIT);
+  const [count] = await tx.select({ value: sql<number>`count(*)::int` }).from(unansweredQuestions).where(open);
+  return { questions, openCount: count?.value ?? 0 };
 }
 
 async function lockOpenQuestion(tx: DatabaseTransaction, input: { businessId: string; questionId: string }) {
@@ -144,19 +157,32 @@ export async function answerUnansweredQuestion(
   context: DomainContext,
   input: { userId: string; businessId: string; questionId: string; answer: string },
 ): Promise<{ snippetId: string }> {
+  return await withBusinessTransaction(context.db, { userId: input.userId, businessId: input.businessId, actorType: "operator" }, async (tx) => {
+    await requireBusinessAdmin(tx, input);
+    const snippet = await answerUnansweredQuestionInTransaction(tx, { ...input, resolvedByUserId: input.userId });
+    return { snippetId: snippet.id };
+  });
+}
+
+/**
+ * Saves the answer as a shared entry titled with the question and marks the
+ * question answered. tags makes it an FAQ, as the API does. resolvedByUserId
+ * is who answered, when a person did. Callers authorize first.
+ */
+export async function answerUnansweredQuestionInTransaction(
+  tx: DatabaseTransaction,
+  input: { businessId: string; questionId: string; answer: string; resolvedByUserId: string | null; tags?: string[] },
+): Promise<Awaited<ReturnType<typeof createKnowledgeSnippetInTransaction>>> {
   const answer = input.answer.trim();
   if (!answer) throw failure("Write an answer first.", 400, "answer_required");
   if (answer.length > MAX_UNANSWERED_ANSWER_LENGTH) throw failure(`Answers can be up to ${MAX_UNANSWERED_ANSWER_LENGTH} characters.`, 400, "answer_too_long");
-  return await withBusinessTransaction(context.db, { userId: input.userId, businessId: input.businessId, actorType: "operator" }, async (tx) => {
-    await requireBusinessAdmin(tx, input);
-    const question = await lockOpenQuestion(tx, input);
-    const snippet = await createKnowledgeSnippetInTransaction(tx, { businessId: input.businessId, title: question.question, content: answer });
-    const now = new Date();
-    await tx.update(unansweredQuestions)
-      .set({ status: "answered", answeredAt: now, knowledgeSnippetId: snippet.id, resolvedByUserId: input.userId, updatedAt: now })
-      .where(and(eq(unansweredQuestions.id, question.id), eq(unansweredQuestions.businessId, input.businessId)));
-    return { snippetId: snippet.id };
-  });
+  const question = await lockOpenQuestion(tx, input);
+  const snippet = await createKnowledgeSnippetInTransaction(tx, { businessId: input.businessId, title: question.question, content: answer, ...(input.tags ? { tags: input.tags } : {}) });
+  const now = new Date();
+  await tx.update(unansweredQuestions)
+    .set({ status: "answered", answeredAt: now, knowledgeSnippetId: snippet.id, resolvedByUserId: input.resolvedByUserId, updatedAt: now })
+    .where(and(eq(unansweredQuestions.id, question.id), eq(unansweredQuestions.businessId, input.businessId)));
+  return snippet;
 }
 
 /** Takes an open question off the list. Asked again, it counts on its dismissed row and stays off until it expires with other caller content. Owners and admins dismiss. */
@@ -166,10 +192,15 @@ export async function dismissUnansweredQuestion(
 ): Promise<void> {
   await withBusinessTransaction(context.db, { userId: input.userId, businessId: input.businessId, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
-    const question = await lockOpenQuestion(tx, input);
-    const now = new Date();
-    await tx.update(unansweredQuestions)
-      .set({ status: "dismissed", dismissedAt: now, resolvedByUserId: input.userId, updatedAt: now })
-      .where(and(eq(unansweredQuestions.id, question.id), eq(unansweredQuestions.businessId, input.businessId)));
+    await dismissUnansweredQuestionInTransaction(tx, { ...input, resolvedByUserId: input.userId });
   });
+}
+
+/** Marks an open question dismissed. Callers authorize first. */
+export async function dismissUnansweredQuestionInTransaction(tx: DatabaseTransaction, input: { businessId: string; questionId: string; resolvedByUserId: string | null }): Promise<void> {
+  const question = await lockOpenQuestion(tx, input);
+  const now = new Date();
+  await tx.update(unansweredQuestions)
+    .set({ status: "dismissed", dismissedAt: now, resolvedByUserId: input.resolvedByUserId, updatedAt: now })
+    .where(and(eq(unansweredQuestions.id, question.id), eq(unansweredQuestions.businessId, input.businessId)));
 }

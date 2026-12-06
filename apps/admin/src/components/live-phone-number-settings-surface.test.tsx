@@ -12,13 +12,13 @@ vi.mock("./upgrade-plan-dialog-context", () => ({ useOpenUpgradePlanDialog: () =
 vi.mock("@/lib/number-step", () => ({ useOpenNumberStep: () => vi.fn() }));
 const chooserProps = vi.hoisted(() => ({ latest: undefined as Record<string, unknown> | undefined }));
 vi.mock("./phone-number-chooser", () => ({
-  PhoneNumberChooser: (props: Record<string, unknown>) => { chooserProps.latest = props; return <p>number chooser</p>; },
+  PhoneNumberChooser: (props: Record<string, unknown> & { countries: readonly string[] }) => { chooserProps.latest = props; return <p data-countries={props.countries.join(",")}>number chooser</p>; },
   phoneNumberChooserApi: () => ({}),
   cityOrderApi: () => ({ loadCities: async () => [], orderCity: async () => ({ status: "failed" }) }),
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
-import { LivePhoneNumberSettingsSurface } from "./live-phone-number-settings-surface";
+import { LivePhoneNumberSettingsSurface, phoneNumberChooserText } from "./live-phone-number-settings-surface";
 
 beforeEach(() => { Object.defineProperty(document, "elementFromPoint", { configurable: true, value: () => null }); vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} unobserve() {} }); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -56,7 +56,7 @@ describe("one agent's number", () => {
 
 describe("a number the carrier is still activating", () => {
   it("says it's on order and that we'll email, until it arrives, and keeps the chooser closed", async () => {
-    renderWith({ partnerNumbers: { available: true }, activeClaim: { id: "claim-1", status: "provisioning", awaitingCarrier: true, e164: "+381213860081" } });
+    renderWith({ partnerNumbers: { available: true }, activeClaim: { id: "claim-1", status: "provisioning", awaitingCarrier: true, e164: "+381210000001" } });
     expect(await screen.findByText("phoneNumber.onOrder")).toBeTruthy();
     expect(screen.queryByText("phoneNumber.current.empty")).toBeNull();
     expect(screen.getByRole("button", { name: "phoneNumber.actions.getNumber" }).hasAttribute("disabled")).toBe(true);
@@ -118,6 +118,13 @@ describe("a partner's business on the phone number settings", () => {
     expect((chooserProps.latest as { cityOrder?: unknown }).cityOrder).toBeUndefined();
   });
 
+  it("hands the chooser only the countries the server offers this person", async () => {
+    renderWith({ partnerNumbers: { available: true }, numberCountries: ["US", "CA", "PR"] });
+    await waitFor(() => expect(screen.getByRole("button", { name: "phoneNumber.actions.getNumber" }).hasAttribute("disabled")).toBe(false));
+    await userEvent.click(screen.getByRole("button", { name: "phoneNumber.actions.getNumber" }));
+    expect((await screen.findByText("number chooser")).getAttribute("data-countries")).toBe("US,CA,PR");
+  });
+
   it("goes straight to the chooser for someone whose mobile is verified in the business", async () => {
     const paths = renderWith({ partnerNumbers: { available: true, trial: true, refusal: null, phoneVerified: true } });
     await waitFor(() => expect(screen.getByRole("button", { name: "phoneNumber.actions.getNumber" }).hasAttribute("disabled")).toBe(false));
@@ -139,5 +146,15 @@ describe("a partner's business on the phone number settings", () => {
     expect(await screen.findByText("phoneNumber.partnerNumbersUnavailable.description")).toBeTruthy();
     expect(screen.queryByText("phoneNumber.partnerTierRequired.description")).toBeNull();
     expect(screen.getByRole("button", { name: "phoneNumber.actions.getNumber" }).hasAttribute("disabled")).toBe(true);
+  });
+});
+
+describe("the settings number chooser's errors", () => {
+  const text = phoneNumberChooserText(((key: string) => key) as never);
+  const refused = (code: string) => text.getErrorMessage(Object.assign(new Error("Server text in English."), { code }), "phoneNumber.picker.searchFailed");
+
+  it("shows the translated neutral refusals instead of the server's English", () => {
+    expect(refused("number_country_unavailable")).toBe("phoneNumber.countryUnavailable");
+    expect(refused("number_trial_unavailable")).toBe("phoneNumber.planRequired");
   });
 });

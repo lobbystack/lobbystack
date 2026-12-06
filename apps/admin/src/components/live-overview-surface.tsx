@@ -43,6 +43,7 @@ import { isSetupGuideFinished, SETUP_SKELETON_STEPS, showsSetupGuide } from "@/l
 import { Status } from "@/components/ui/status";
 import { appointmentStatusVariant, REQUEST_STATUS_VARIANTS } from "@/lib/status-variants";
 import { EmptyState } from "@/components/ui/empty-state";
+import { mailtoHref } from "@/lib/mailto";
 
 const OverviewCallChart = dynamic(() => import("./overview-call-chart").then((module) => module.OverviewCallChart), {
   loading: () => <Skeleton className="h-[350px] w-full" />,
@@ -136,7 +137,7 @@ export function LiveOverviewSurface() {
         {showGuide || guidePending || !businessId ? null : <CallForwardingFromLink businessId={businessId} />}
         {/* The phone line over the last 30 days' results, in one card. It holds Home's Test call, one per number. */}
         {summary.isLoading ? (
-          <PhoneResultsSkeleton labels={{ status: t("home.phone.status.ready"), answersFirst: t(ANSWERS_FIRST_KEYS.never), results: RESULT_KEYS.map((key) => t(`home.results.${key}`)), ...(canSetUp ? { testCall: t("common:testCall.trigger") } : {}) }} />
+          <PhoneResultsSkeleton labels={{ status: t("home.phone.status.waiting"), answersFirst: t(ANSWERS_FIRST_KEYS.never), results: RESULT_KEYS.map((key) => t(`home.results.${key}`)), ...(canSetUp ? { testCall: t("common:testCall.trigger") } : {}) }} />
         ) : (
           <HomePhoneCard businessId={businessId ?? ""} called={summary.data?.phoneCalled ?? false} canSetUp={canSetUp} lines={summary.data?.phoneLines ?? []} results={results.length ? (
             <div className="grid sm:grid-cols-3">
@@ -212,8 +213,12 @@ export function LiveOverviewSurface() {
                                       ) : null}
                                     </ItemActions>
                                   </ItemHeader>
-                                  {details.callbackPhone ? (
-                                    <ItemDescription>{details.callbackPhone}</ItemDescription>
+                                  {details.callbackPhone || details.callbackEmail ? (
+                                    <ItemDescription>
+                                      {details.callbackPhone}
+                                      {details.callbackPhone && details.callbackEmail ? " · " : null}
+                                      {details.callbackEmail ? (mailtoHref(details.callbackEmail) ? <a className="relative" href={mailtoHref(details.callbackEmail)!}>{details.callbackEmail}</a> : details.callbackEmail) : null}
+                                    </ItemDescription>
                                   ) : null}
                                   {appointmentRequest ? (
                                     <ItemDescription>{appointment ? t("home.actionRequired.appointment", { appointment: appointmentSummary(appointment, i18n.language, t) }) : t(cancelled ? "home.actionRequired.alreadyCancelled" : "home.actionRequired.noAppointment")}</ItemDescription>
@@ -285,7 +290,7 @@ export function LiveOverviewSurface() {
         </div>
         {summary.isLoading ? <OverviewChartSkeleton chartTitle={t("home.chart.title")} recentCallsTitle={t("home.recentCalls.title")} /> : <div className="grid grid-cols-1 gap-4 lg:grid-cols-7">
           <Card className="col-span-1 lg:col-span-4"><CardHeader><CardTitle>{t("home.chart.title")}</CardTitle></CardHeader><CardContent className="ps-2"><OverviewCallChart data={(summary.data?.monthlyCalls ?? []).map((item) => ({ name: formatDateTime(item.monthStart, i18n.language, { month: "short", timeZone: "UTC" }), total: item.total }))} /></CardContent></Card>
-          <Card className="ph-mask col-span-1 lg:col-span-3"><CardHeader><CardTitle>{t("home.recentCalls.title")}</CardTitle></CardHeader><CardContent><div className="flex flex-col gap-6">{(summary.data?.recentCalls ?? []).map((call) => <div className="flex items-center gap-4" key={call.id}><Avatar className="h-9 w-9"><AvatarFallback>{initials(call.contactName)}</AvatarFallback></Avatar><div className="flex flex-1 flex-wrap items-center justify-between"><div className="flex flex-col gap-1"><p className="type-item-title">{getContactDisplayName({ name: call.contactName, phone: call.contactPhone, email: call.contactEmail, channels: [call.transport] }, i18n.language, t)}</p><p className="type-body-muted">{call.contactName && hasDisplayablePhone(call.contactPhone) ? formatPhoneNumberDisplay(call.contactPhone, i18n.language) : formatDateTime(call.startedAt, i18n.language, { dateStyle: "medium", timeStyle: "short" })}</p></div><div className="type-item-title">{call.durationSeconds ? t("home.recentCalls.durationValue", { value: call.durationSeconds }) : call.status}</div></div></div>)}</div></CardContent></Card>
+          <Card className="ph-mask col-span-1 lg:col-span-3"><CardHeader><CardTitle>{t("home.recentCalls.title")}</CardTitle></CardHeader><CardContent><div className="-my-2 flex flex-col gap-2">{(summary.data?.recentCalls ?? []).map((call) => <Link className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-4 rounded-md px-2 py-2 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background" href={`/inbox?call=${encodeURIComponent(call.id)}`} key={call.id}><Avatar aria-hidden="true" className="h-9 w-9"><AvatarFallback>{initials(call.contactName)}</AvatarFallback></Avatar><div className="flex flex-1 flex-wrap items-center justify-between"><div className="flex flex-col gap-1"><p className="type-item-title">{getContactDisplayName({ name: call.contactName, phone: call.contactPhone, email: call.contactEmail, channels: [call.transport] }, i18n.language, t)}</p><p className="type-body-muted">{call.contactName && hasDisplayablePhone(call.contactPhone) ? formatPhoneNumberDisplay(call.contactPhone, i18n.language) : formatDateTime(call.startedAt, i18n.language, { dateStyle: "medium", timeStyle: "short" })}</p></div><div className="type-item-title">{call.durationSeconds ? t("home.recentCalls.durationValue", { value: call.durationSeconds }) : call.status}</div></div></Link>)}</div></CardContent></Card>
         </div>}
       </div>
     </div>

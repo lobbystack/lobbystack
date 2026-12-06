@@ -8,7 +8,7 @@ author: "Équipe LobbyStack"
 category: "Comparaisons"
 featured: false
 coverImage: "/illustrations/outsourced-phone-answering-france-hero.webp"
-coverImageAlt: "Carte beige clair avec un petit motif de points et le titre « Outsourced phone answering in France: 2026 euro prices » en lettres noires"
+coverImageAlt: "Couverture crème avec une ombre douce et le titre anglais « Outsourced phone answering in France: 2026 euro prices »"
 locale: "fr"
 canonicalSlug: "outsourced-phone-answering-france"
 ---
@@ -83,7 +83,7 @@ Le soir, le dimanche et les jours fériés sortent de ces plages horaires. Si vo
 
 Pour les appels courants, oui : une IA décroche à toute heure, donne vos horaires, prend un message ou un rendez-vous, et coûte moins cher à la minute. Elle ne remplace pas un opérateur face à un appelant en colère ou à une demande délicate. Pour une entreprise en France, LobbyStack ajoute aussi des contraintes de numéro et de facturation, détaillées ci-dessous.
 
-Le forfait Starter de LobbyStack coûte 30 $ par mois pour 150 minutes, puis 0,20 $ la minute. Le forfait Pro coûte 100 $ pour 500 minutes, puis 0,18 $ la minute. Aucun forfait n'a de frais de mise en service. Le réceptionniste ouvre l'appel en français si vous choisissez le français comme langue par défaut, puis répond dans la langue de l'appelant : plus de 70 langues, avec GPT-Live d'OpenAI. Il prend rendez-vous dans Google Agenda, Cal.com ou Calendly, transfère les appels urgents vers votre numéro et enregistre un résumé, la transcription et l'enregistrement de chaque appel.
+Le forfait Starter de LobbyStack coûte 30 $ par mois pour 150 minutes, puis 0,20 $ la minute. Le forfait Pro coûte 100 $ pour 500 minutes, puis 0,18 $ la minute. Aucun forfait n'a de frais de mise en service. LobbyStack parle plus de 70 langues avec GPT-Live d'OpenAI, dont le français. Il prend rendez-vous dans Google Agenda, Cal.com ou Calendly, transfère les appels urgents vers votre numéro et enregistre un résumé, la transcription et l'enregistrement de chaque appel.
 
 ### Ce qu'il faut savoir avant de l'utiliser depuis la France
 
@@ -91,7 +91,7 @@ Le forfait Starter de LobbyStack coûte 30 $ par mois pour 150 minutes, puis 0,
 - **Un renvoi d'appel vers l'étranger.** Votre opérateur facture la partie renvoyée de chaque appel au prix d'un appel vers le pays du numéro LobbyStack, sauf si votre forfait inclut cette destination. Le Forfait Free 5G+, par exemple, inclut les appels vers les mobiles des États-Unis et du Canada, mais sa page ne dit rien des renvois. Demandez le prix exact à votre opérateur avant d'activer le renvoi. Votre client, lui, paie un appel vers votre numéro français, comme avant.
 - **Une facture en dollars.** LobbyStack facture en dollars américains. Le montant en euros dépend du taux de change et des frais de votre banque.
 - **Pas de SMS vers les portables français.** Les SMS de confirmation et de rappel, 24 heures avant le rendez-vous, partent vers les seuls numéros des États-Unis et du Canada. Vos clients français ne les reçoivent pas. Les alertes par e-mail à votre équipe fonctionnent partout ; les alertes par SMS vont vers un portable américain ou canadien.
-- **Pas d'opérateur humain.** Le transfert va vers un seul numéro, celui de votre équipe, sans présenter l'appelant. Si le transfert échoue, le réceptionniste le dit à l'appelant et propose de prendre un message.
+- **Pas d'opérateur humain.** Le transfert va vers le numéro de votre équipe, ou vers un employé que l'appelant demande par son nom, sans présenter l'appelant. Si le transfert échoue, le réceptionniste le dit à l'appelant et propose de prendre un message.
 - **L'auto-hébergement ne règle pas la question du numéro.** Le code est open source (licence MIT) et tourne avec vos propres comptes OpenAI et Twilio, mais le code publié ne propose lui aussi des numéros que dans ces cinq pays.
 
 Pour comparer des standards IA vendus en France, avec un numéro français et des prix en euros, lisez notre guide du [standard téléphonique IA pour TPE et PME](/fr/blog/ai-phone-system-small-business/).
@@ -129,4 +129,4 @@ Oui, à la minute. Pour 40 appels de 3 minutes, LobbyStack coûte 30 $, contre 
 
 ## Testez vos appels avant de choisir
 
-Reprenez le nombre d'appels de votre dernier mois et trouvez votre ligne dans le tableau des 40 et 100 appels. Si un réceptionniste IA vous tente, le forfait gratuit de LobbyStack donne 30 minutes vocales dans le navigateur, sans carte ni numéro de téléphone : appelez-le depuis votre ordinateur, en français, avec vos questions les plus difficiles. Il ne répond pas à votre ligne ; il faut pour cela un forfait payant et un renvoi d'appel. [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) ou [consultez les tarifs](/fr/pricing/).
+Reprenez le nombre d'appels de votre dernier mois et trouvez votre ligne dans le tableau des 40 et 100 appels. Si un réceptionniste IA vous tente, le forfait gratuit de LobbyStack donne 30 minutes vocales par mois, sans carte. Son numéro gratuit de 14 jours est réservé aux États-Unis, au Canada et à Porto Rico : depuis la France, appelez-le depuis votre ordinateur, en français, avec vos questions les plus difficiles. Il ne répond pas à votre ligne ; il faut pour cela un forfait payant et un renvoi d'appel. [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) ou [consultez les tarifs](/fr/pricing/).

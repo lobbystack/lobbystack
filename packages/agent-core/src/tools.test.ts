@@ -2,19 +2,23 @@ import { asSchema } from "ai";
 import { demoSnapshot, type BusinessContextSnapshot, type KnowledgeSnippet } from "@lobbystack/shared";
 import { describe, expect, it, vi } from "vitest";
 
+const mocks = vi.hoisted(() => ({ searchKnowledgeEvidence: vi.fn() }));
+
 vi.mock("@lobbystack/domain", async () => ({
-  countKnowledgeTokens: (await import("../../domain/src/knowledgeRanking")).countKnowledgeTokens,
-  KNOWLEDGE_SEARCH_TOKEN_BUDGET: 3000,
-  knowledgeQueryTerms: (await import("../../domain/src/knowledgeRanking")).knowledgeQueryTerms,
-  searchKnowledgeEvidence: vi.fn(),
+  searchKnowledgeEvidence: mocks.searchKnowledgeEvidence,
+  searchAgentKnowledge: (await import("./knowledgeLookup.testing")).knowledgeLookupWith(mocks.searchKnowledgeEvidence),
   recordUnansweredQuestion: vi.fn(async () => null),
   bookForCaller: vi.fn(async () => ({ ok: true })),
   requestCancellationForCaller: vi.fn(async () => ({ ok: true, inboxItemId: "inbox_1" })),
   requestRescheduleForCaller: vi.fn(async () => ({ ok: true, inboxItemId: "inbox_2" })),
   resolveEmployee: vi.fn(),
+  takeMessageForStaff: vi.fn(async () => ({ ok: true, inboxItemId: "inbox_3" })),
+  webCallPhoneConfirmed: vi.fn(async () => false),
+  requestWebCallPhoneCode: vi.fn(async () => ({ ok: true, checkId: "check_1" })),
+  verifyWebCallPhoneCode: vi.fn(async () => ({ ok: true })),
 }));
 
-import { bookForCaller, recordUnansweredQuestion, requestCancellationForCaller, requestRescheduleForCaller, resolveEmployee, searchKnowledgeEvidence } from "@lobbystack/domain";
+import { bookForCaller, recordUnansweredQuestion, requestCancellationForCaller, requestRescheduleForCaller, requestWebCallPhoneCode, resolveEmployee, searchKnowledgeEvidence, takeMessageForStaff, verifyWebCallPhoneCode, webCallPhoneConfirmed } from "@lobbystack/domain";
 import { agentCapabilities, type Conversation } from "./capabilities";
 import { createAgentTools, type AgentChannel } from "./tools";
 
@@ -31,6 +35,7 @@ describe("createAgentTools", () => {
       [demoSnapshot, phoneCall],
       [{ ...demoSnapshot, bookingMode: "request" }, phoneCall],
       [demoSnapshot, { channel: "web_voice", intakeOnly: true, callControl }],
+      [demoSnapshot, { channel: "web_voice", callId: "call_web", callControl }],
       [demoSnapshot, { channel: "web_chat", testChat: true }],
     ] as Array<[BusinessContextSnapshot, Conversation]>) {
       expect(Object.keys(createAgentTools({ domain: { db: {} as never }, snapshot, ...conversation }))).toEqual(agentCapabilities(snapshot, conversation).tools);
@@ -40,7 +45,13 @@ describe("createAgentTools", () => {
   // GPT-Live said goodbye before it handed the call over, so a reply would be a second one.
   it("tells the agent a caller who is done gets no reply", () => {
     const endCall = createAgentTools({ domain: { db: {} as never }, channel: "voice", snapshot: demoSnapshot, callControl: { hangup: vi.fn() } }).endCall!;
-    expect(endCall.description).toBe("End the call. Use the reason caller_finished when the caller is done or is saying goodbye: the voice model says goodbye when it hears the call is ending, so don't write a reply. Use spam or abuse for a spam or abusive call.");
+    expect(endCall.description).toBe("End the call, only when the caller is done or is saying goodbye, with the reason caller_finished, or on a spam or abusive call, with spam or abuse. The voice model says goodbye when it hears the call is ending, so don't write a reply. Never end a call for anything else: a caller with an emergency or an urgent problem needs an answer.");
+  });
+
+  // An urgent problem the business handles is its job, such as a burst pipe for a plumber.
+  it("transfers an urgent problem the business handles, under its transfer rules", () => {
+    const transferCall = createAgentTools({ domain: { db: {} as never }, channel: "voice", snapshot: demoSnapshot, callControl }).transferCall!;
+    expect(transferCall.description).toBe("Transfer the call to a person at the business when the caller asks for one or has an urgent problem the business handles, such as a burst pipe or a lockout. Never transfer for a danger the business doesn't handle, such as a medical emergency: that's for emergency services. The business's transfer rules decide whether it goes through.");
   });
 
   it("refuses a transfer the rules don't allow", async () => {
@@ -104,6 +115,54 @@ describe("transferCall to an employee", () => {
     const result = await transferTo()(ask("Ana"), { toolCallId: "1", messages: [] });
     expect(result).toEqual({ ok: false, reason: expect.stringContaining("The employees are: Ana Petrović, Ana Ilić") });
     expect(callControl.transfer).not.toHaveBeenCalled();
+  });
+});
+
+// A website caller has no phone on record, so a message that needed one never saved.
+describe("takeMessage", () => {
+  const take = (input: object, conversation: { [key in keyof Conversation]?: Conversation[key] | undefined } = {}) => {
+    vi.mocked(takeMessageForStaff).mockClear();
+    const tools = createAgentTools({ domain: { db: {} as never }, snapshot: demoSnapshot, channel: "web_voice", callId: "call_1", ...conversation } as never);
+    return (tools.takeMessage!.execute! as (input: object, options: object) => Promise<Record<string, unknown>>)({ message: "Wants a quote.", callerName: "Ada", ...input }, { toolCallId: "1", messages: [] });
+  };
+
+  it("saves a message with only an email", async () => {
+    await expect(take({ callbackEmail: "ada@example.com" })).resolves.toEqual({ ok: true, inboxItemId: "inbox_3" });
+    expect(takeMessageForStaff).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ channel: "web_voice", callbackEmail: "ada@example.com", callId: "call_1" }));
+    expect(vi.mocked(takeMessageForStaff).mock.calls[0]![1]).not.toHaveProperty("callbackPhone");
+  });
+
+  it("saves a message with only a phone number, or the call's own", async () => {
+    await expect(take({ callbackPhone: "+14165550134" })).resolves.toMatchObject({ ok: true });
+    expect(vi.mocked(takeMessageForStaff).mock.calls[0]![1]).toMatchObject({ callbackPhone: "+14165550134" });
+    expect(vi.mocked(takeMessageForStaff).mock.calls[0]![1]).not.toHaveProperty("callbackEmail");
+    await expect(take({}, { channel: "voice", callerPhone: "+14165550100" })).resolves.toMatchObject({ ok: true });
+    expect(vi.mocked(takeMessageForStaff).mock.calls[0]![1]).toMatchObject({ callbackPhone: "+14165550100" });
+  });
+
+  it("saves a message with both", async () => {
+    await expect(take({ callbackPhone: "+14165550134", callbackEmail: "ada@example.com" })).resolves.toMatchObject({ ok: true });
+    expect(vi.mocked(takeMessageForStaff).mock.calls[0]![1]).toMatchObject({ callbackPhone: "+14165550134", callbackEmail: "ada@example.com" });
+  });
+
+  it("refuses a message with neither, and says what to ask for", async () => {
+    await expect(take({})).resolves.toEqual({ ok: false, reason: "Not saved: a message needs an email or a phone number. Ask the caller for one." });
+    await expect(take({ callbackPhone: " ", callbackEmail: " " })).resolves.toMatchObject({ ok: false });
+    await expect(take({}, { channel: "web_chat", callId: undefined, conversationId: "conv_1" })).resolves.toMatchObject({ ok: false });
+    expect(takeMessageForStaff).not.toHaveBeenCalled();
+  });
+
+  it("needs no contact in an Instagram or text thread, where the team replies", async () => {
+    await expect(take({}, { channel: "instagram", callId: undefined, conversationId: "conv_1" })).resolves.toMatchObject({ ok: true });
+    await expect(take({}, { channel: "sms", callId: undefined, conversationId: "conv_1" })).resolves.toMatchObject({ ok: true });
+  });
+
+  it("rejects an email that isn't one, and tells the agent to save once the caller gives a contact", () => {
+    const tool = createAgentTools({ domain: { db: {} as never }, snapshot: demoSnapshot, channel: "web_voice" }).takeMessage!;
+    expect(tool.description).toContain("Save it as soon as the caller agrees and gives one, not at the end of the conversation.");
+    const schema = tool.inputSchema as unknown as { safeParse(value: unknown): { success: boolean } };
+    expect(schema.safeParse({ message: "Hi", callbackEmail: "ada@example.com" }).success).toBe(true);
+    expect(schema.safeParse({ message: "Hi", callbackEmail: "ada at example" }).success).toBe(false);
   });
 });
 
@@ -192,7 +251,7 @@ describe("bookAppointment", () => {
   it("never treats a typed or spoken number as the call's own", async () => {
     const run = (channel: AgentChannel, callId?: string) => {
       const tools = createAgentTools({ domain: { db: {} as never }, channel, ...(callId ? { callId } : {}), snapshot: demoSnapshot });
-      return (tools.bookAppointment!.execute! as (input: object, options: object) => Promise<unknown>)({ serviceName: "General Checkup", startsAt: "2026-10-06T10:00", contactName: "Milan", contactPhone: "+14165550199", smsConsent: "not_asked" }, { toolCallId: "1", messages: [] });
+      return (tools.bookAppointment!.execute! as (input: object, options: object) => Promise<unknown>)({ serviceName: "General Checkup", startsAt: "2026-10-06T10:00", contactName: "Milan", contactPhone: "+14165550199", contactEmail: "milan@example.com", smsConsent: "not_asked" }, { toolCallId: "1", messages: [] });
     };
     await run("web_chat");
     expect(vi.mocked(bookForCaller).mock.lastCall?.[1]).not.toHaveProperty("callerPhone");
@@ -200,6 +259,97 @@ describe("bookAppointment", () => {
     await run("web_voice", "call_1");
     expect(vi.mocked(bookForCaller).mock.lastCall?.[1]).toMatchObject({ callId: "call_1", contactPhone: "+14165550199" });
     expect(vi.mocked(bookForCaller).mock.lastCall?.[1]).not.toHaveProperty("callerPhone");
+  });
+
+  // A website caller has no phone on record, and a meeting link comes by email.
+  // A website caller gets the confirmation by email, and by text only when they want one and agree to texts.
+  describe("a text confirmation on a website call", () => {
+    const textingSnapshot = { ...demoSnapshot, bookingMode: "instant" as const };
+    const bookOnWebsite = (channel: AgentChannel, input: Record<string, unknown>) => {
+      vi.mocked(bookForCaller).mockClear();
+      const tools = createAgentTools({ domain: { db: {} as never }, channel, callId: "call_web", snapshot: textingSnapshot });
+      return { tools, booked: (tools.bookAppointment!.execute! as (input: object, options: object) => Promise<Record<string, unknown>>)({ serviceName: "General Checkup", startsAt: "2026-10-06T10:00", contactName: "Ada", contactEmail: "ada@example.com", ...input }, { toolCallId: "1", messages: [] }) };
+    };
+
+    it("books with the number and the answer to the texting question, and says whether a text comes", async () => {
+      vi.mocked(webCallPhoneConfirmed).mockResolvedValueOnce(true);
+      await expect(bookOnWebsite("web_voice", { contactPhone: "+14165550123", textConsent: "agreed" }).booked).resolves.toMatchObject({ ok: true, textConfirmation: "The caller will get a text confirming the booking at +14165550123." });
+      expect(vi.mocked(bookForCaller).mock.lastCall?.[1]).toMatchObject({ contactEmail: "ada@example.com", contactPhone: "+14165550123", smsConsent: "agreed" });
+      expect(webCallPhoneConfirmed).toHaveBeenCalledWith(expect.anything(), { businessId: expect.any(String), callId: "call_web", phone: "+14165550123" });
+      await expect(bookOnWebsite("web_voice", { contactPhone: "+14165550123", textConsent: "declined" }).booked).resolves.toMatchObject({ ok: true, textConfirmation: expect.stringContaining("didn't agree") });
+      expect(vi.mocked(bookForCaller).mock.lastCall?.[1]).toMatchObject({ smsConsent: "declined" });
+      // Without a number, the email is the confirmation, and no answer is saved.
+      await bookOnWebsite("web_voice", {}).booked;
+      expect(vi.mocked(bookForCaller).mock.lastCall?.[1]).not.toHaveProperty("smsConsent");
+    });
+
+    // Anyone can say a number, so it gets texts only once the caller reads back the code sent to it.
+    it("won't book with a yes to texts for a number the caller hasn't confirmed", async () => {
+      await expect(bookOnWebsite("web_voice", { contactPhone: "+14165550123", textConsent: "agreed" }).booked).resolves.toMatchObject({ ok: false, reason: expect.stringContaining("sendTextCode") });
+      expect(bookForCaller).not.toHaveBeenCalled();
+    });
+
+    it("texts a code to the number and checks the one the caller reads back", async () => {
+      const { tools } = bookOnWebsite("web_voice", {});
+      const run = (name: "sendTextCode" | "checkTextCode", input: object) => (tools[name]!.execute! as (input: object, options: object) => Promise<Record<string, unknown>>)(input, { toolCallId: "1", messages: [] });
+      await expect(run("sendTextCode", { phone: "+14165550123" })).resolves.toMatchObject({ ok: true, result: expect.stringContaining("checkTextCode") });
+      expect(requestWebCallPhoneCode).toHaveBeenCalledWith(expect.anything(), { businessId: expect.any(String), callId: "call_web", phone: "+14165550123" });
+      await expect(run("checkTextCode", { phone: "+14165550123", code: "4 8 2 1" })).resolves.toMatchObject({ ok: true });
+      expect(verifyWebCallPhoneCode).toHaveBeenCalledWith(expect.anything(), { businessId: expect.any(String), callId: "call_web", phone: "+14165550123", code: "4 8 2 1" });
+      vi.mocked(verifyWebCallPhoneCode).mockResolvedValueOnce({ ok: false, reason: "mismatch", attemptsLeft: 1 });
+      await expect(run("checkTextCode", { phone: "+14165550123", code: "1111" })).resolves.toMatchObject({ ok: false, reason: "That code doesn't match. Tell the caller, and ask them to read it again: 1 try left." });
+      vi.mocked(requestWebCallPhoneCode).mockResolvedValueOnce({ ok: false, reason: "too_many_for_number" });
+      await expect(run("sendTextCode", { phone: "+14165550123" })).resolves.toMatchObject({ ok: false, reason: expect.stringContaining("Book without contactPhone") });
+    });
+
+    it("offers the code tools only on a website call with texts", () => {
+      expect(Object.keys(bookOnWebsite("web_voice", {}).tools)).toEqual(expect.arrayContaining(["sendTextCode", "checkTextCode"]));
+      expect(Object.keys(bookOnWebsite("web_chat", {}).tools)).not.toContain("sendTextCode");
+      const phoneCall = createAgentTools({ domain: { db: {} as never }, channel: "voice", callerPhone: "+14165550100", callId: "call_1", callControl, snapshot: textingSnapshot });
+      expect(Object.keys(phoneCall)).not.toContain("sendTextCode");
+    });
+
+    it("offers it only on a website call, for a business that sends texts", () => {
+      expect(asSchema(bookOnWebsite("web_voice", {}).tools.bookAppointment!.inputSchema).jsonSchema).toMatchObject({ properties: { textConsent: expect.anything() } });
+      expect(asSchema(bookOnWebsite("web_chat", {}).tools.bookAppointment!.inputSchema).jsonSchema).not.toMatchObject({ properties: { textConsent: expect.anything() } });
+      const noTexts = createAgentTools({ domain: { db: {} as never }, channel: "web_voice", snapshot: { ...textingSnapshot, contactChannels: { email: "frontdesk@mapleclinic.example" } } });
+      expect(asSchema(noTexts.bookAppointment!.inputSchema).jsonSchema).not.toMatchObject({ properties: { textConsent: expect.anything() } });
+    });
+  });
+
+  describe("with a calendar event type", () => {
+    const linkedSnapshot = { ...demoSnapshot, services: [...demoSnapshot.services, { id: "svc-demo", name: "Product demo", durationMinutes: 30, calendarLinked: true as const, meetingLink: true as const }] };
+    const bookWith = (channel: AgentChannel, input: Record<string, unknown>, callerPhone?: string) => {
+      vi.mocked(bookForCaller).mockClear();
+      const tools = createAgentTools({ domain: { db: {} as never }, channel, snapshot: linkedSnapshot, ...(callerPhone ? { callerPhone } : {}) });
+      return (tools.bookAppointment!.execute! as (input: object, options: object) => Promise<Record<string, unknown>>)({ startsAt: "2026-10-06T10:00", contactName: "Ada", ...input }, { toolCallId: "1", messages: [] });
+    };
+
+    it("needs an email on a website conversation, and books with only an email", async () => {
+      for (const channel of ["web_voice", "web_chat"] as const) {
+        // Only a caller who speaks spells it; in a chat the visitor typed it.
+        await expect(bookWith(channel, { serviceName: "General Checkup" })).resolves.toMatchObject({ ok: false, reason: expect.stringContaining(channel === "web_voice" ? "Ask for the caller's email, have them spell it and read it back" : "Ask for the caller's email, check you have it as they typed it") });
+        expect(bookForCaller).not.toHaveBeenCalled();
+        await expect(bookWith(channel, { serviceName: "General Checkup", contactEmail: "ada@example.com" })).resolves.toMatchObject({ ok: true });
+        expect(vi.mocked(bookForCaller).mock.lastCall?.[1]).toMatchObject({ contactEmail: "ada@example.com" });
+        expect(vi.mocked(bookForCaller).mock.lastCall?.[1]).not.toHaveProperty("contactPhone");
+      }
+    });
+
+    it("needs an email for a service with a meeting link, even on a phone call, and says the calendar sends it", async () => {
+      await expect(bookWith("voice", { serviceName: "product demo" }, "+14165550100")).resolves.toMatchObject({ ok: false, reason: expect.stringContaining("meeting link comes by email") });
+      await expect(bookWith("voice", { serviceName: "Product demo", contactEmail: "ada@example.com" }, "+14165550100")).resolves.toMatchObject({ ok: true, emailConfirmation: "The calendar emails the confirmation and the meeting link to ada@example.com." });
+      expect(vi.mocked(bookForCaller).mock.lastCall?.[1]).toMatchObject({ contactPhone: "+14165550100", contactEmail: "ada@example.com" });
+      // A phone call booking an ordinary service still needs no email.
+      await expect(bookWith("voice", { serviceName: "General Checkup" }, "+14165550100")).resolves.toMatchObject({ ok: true });
+    });
+
+    it("ignores an employee for a service the calendar staffs", async () => {
+      vi.mocked(resolveEmployee).mockClear();
+      await expect(bookWith("voice", { serviceName: "Product demo", contactEmail: "ada@example.com", employeeName: "Ana" }, "+14165550100")).resolves.toMatchObject({ ok: true });
+      expect(resolveEmployee).not.toHaveBeenCalled();
+      expect(vi.mocked(bookForCaller).mock.lastCall?.[1]).not.toHaveProperty("preferredStaffId");
+    });
   });
 
   it("says the booking couldn't be completed when it fails unexpectedly", async () => {
@@ -291,6 +441,22 @@ describe("searchKnowledge", () => {
     return { outcome: result.outcome, titles: result.matches.map((match) => match.title) };
   }
 
+  it.each([["web_chat", true], ["sms", true], ["instagram", true], ["voice", false], ["web_voice", false]] as const)("asks for a reranked search on %s: %s", async (channel, rerank) => {
+    vi.mocked(searchKnowledgeEvidence).mockResolvedValueOnce(evidence(["Billing"]));
+    const tools = createAgentTools({ domain: { db: {} as never }, channel, snapshot: demoSnapshot });
+    const execute = tools.searchKnowledge!.execute! as (input: object, options: object) => Promise<{ outcome: string }>;
+    await execute({ query: "How do I manage billing?" }, { toolCallId: "1", messages: [] });
+    expect(searchKnowledgeEvidence).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ rerank }));
+  });
+
+  it("searches a caller's question and its translation in one call", async () => {
+    vi.mocked(searchKnowledgeEvidence).mockResolvedValueOnce(evidence(["Pricing"]));
+    const tools = createAgentTools({ domain: { db: {} as never }, channel: "web_chat", snapshot: demoSnapshot });
+    const execute = tools.searchKnowledge!.execute! as (input: object, options: object) => Promise<{ outcome: string }>;
+    await execute({ query: "Combien coûte un appel ?", restatements: ["How much does a call cost?"] }, { toolCallId: "1", messages: [] });
+    expect(searchKnowledgeEvidence).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ query: "Combien coûte un appel ?", restatements: ["How much does a call cost?"] }));
+  });
+
   it("keeps every evidence match ahead of snippets that only share common words", async () => {
     const snippets = ["Welcome", "Team", "History", "Insurance", "Hours", "Directions", "Pets"].map(chatter);
     await expect(search("What are the parking rates?", snippets, evidence(["Parking", "Rates", "Garage"]))).resolves.toEqual({ outcome: "found", titles: ["Parking", "Rates", "Garage"] });
@@ -307,7 +473,7 @@ describe("searchKnowledge", () => {
     await expect(search("what are the", snippets, new Error("search down"))).resolves.toEqual({ outcome: "unavailable", titles: [] });
   });
 
-  it("adds relevant snippets after the evidence, strongest first, within six matches", async () => {
+  it("ranks relevant snippets with the evidence, a snippet first at each rank, within six matches", async () => {
     const snippets = [
       snippet("Clinic history", "The clinic opened in 1990.", 9),
       snippet("Parking fees", "Parking costs $5 a day. Fees are waived for seniors.", 1),
@@ -315,8 +481,8 @@ describe("searchKnowledge", () => {
       snippet("Seniors", "Parking fees are waived for seniors.", 5),
       ...["Welcome", "Team"].map(chatter),
     ];
-    await expect(search("Parking fees at the downtown clinic", snippets, evidence(["Garage", "Rates", "Map"]))).resolves.toEqual({ outcome: "found", titles: ["Garage", "Rates", "Map", "Getting here", "Seniors", "Parking fees"] });
-    await expect(search("Parking fees at the downtown clinic", snippets, evidence(["Garage", "Rates", "Map", "Lot", "Street"]))).resolves.toEqual({ outcome: "found", titles: ["Garage", "Rates", "Map", "Lot", "Street", "Getting here"] });
+    await expect(search("Parking fees at the downtown clinic", snippets, evidence(["Garage", "Rates", "Map"]))).resolves.toEqual({ outcome: "found", titles: ["Getting here", "Garage", "Seniors", "Rates", "Parking fees", "Map"] });
+    await expect(search("Parking fees at the downtown clinic", snippets, evidence(["Garage", "Rates", "Map", "Lot", "Street"]))).resolves.toEqual({ outcome: "found", titles: ["Getting here", "Garage", "Seniors", "Rates", "Parking fees", "Map"] });
   });
 
   it("falls back to relevant snippets when knowledge search fails", async () => {
@@ -333,15 +499,15 @@ describe("searchKnowledge", () => {
     await expect(search("park", snippets, evidence([]))).resolves.toEqual({ outcome: "found", titles: ["Lot"] });
   });
 
-  it("gives snippets only the token budget the evidence leaves", async () => {
+  it("keeps snippets and evidence within the token budget", async () => {
     // About 1,000 tokens each, like the longest pasted snippets in production.
     const long = (title: string) => snippet(title, `Parking rules for ${title}. ${"Visitors park in marked bays only. ".repeat(110)}`);
     const snippets = ["North lot", "South lot", "East lot", "West lot"].map(long);
     // Small evidence leaves room for two long snippets, not four.
-    await expect(search("parking rules", snippets, evidence(["Garage"]))).resolves.toEqual({ outcome: "found", titles: ["Garage", "North lot", "South lot"] });
-    // Evidence that fills most of the budget stays whole, and no long snippet fits after it.
+    await expect(search("parking rules", snippets, evidence(["Garage"]))).resolves.toEqual({ outcome: "found", titles: ["North lot", "Garage", "South lot"] });
+    // Long evidence and long snippets take turns until the budget is spent.
     const fullEvidence = evidence(["Garage", "Rates"], "Garage parking rates and hours. ".repeat(140));
-    await expect(search("parking rules", snippets, fullEvidence)).resolves.toEqual({ outcome: "found", titles: ["Garage", "Rates"] });
+    await expect(search("parking rules", snippets, fullEvidence)).resolves.toEqual({ outcome: "found", titles: ["North lot", "Garage"] });
     // The fallback path keeps the same budget.
     await expect(search("parking rules", snippets, new Error("search down"))).resolves.toEqual({ outcome: "found", titles: ["North lot", "South lot"] });
   });
@@ -411,6 +577,80 @@ describe("unanswered questions", () => {
     await execute({}, { toolCallId: "1", messages: [] });
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(recordUnansweredQuestion).not.toHaveBeenCalled();
+  });
+
+  describe("saveUnansweredQuestion", () => {
+    const save = async (conversation: Conversation, messages: unknown[] = []) => {
+      vi.mocked(recordUnansweredQuestion).mockClear();
+      const tools = createAgentTools({ domain: { db: {} as never }, snapshot: demoSnapshot, ...conversation });
+      const result = await (tools.saveUnansweredQuestion!.execute! as (input: object, options: object) => Promise<unknown>)({ question: "Which license is it under?" }, { toolCallId: "1", messages });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      return result;
+    };
+    const searchResult = (outcome: string) => ({ role: "tool", content: [{ type: "tool-result", toolCallId: "search", toolName: "searchKnowledge", output: { type: "json", value: { outcome, matches: [] } } }] });
+
+    it("saves a question the agent couldn't answer, from a call or a chat", async () => {
+      await expect(save({ channel: "web_voice", callId: "call_web", conversationId: "conversation_web", callControl })).resolves.toEqual({ ok: true });
+      expect(recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), { businessId: demoSnapshot.businessId, question: "Which license is it under?", channel: "web_voice", callId: "call_web", conversationId: "conversation_web" });
+      await save({ channel: "web_chat", conversationId: "chat_1" }, [{ role: "user", content: "Which license is it under?" }, searchResult("found")]);
+      expect(recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), { businessId: demoSnapshot.businessId, question: "Which license is it under?", channel: "web_chat", conversationId: "chat_1" });
+    });
+
+    it("doesn't save the question again right after a search that found nothing saved it", async () => {
+      await save({ channel: "web_chat", conversationId: "chat_1" }, [{ role: "user", content: "Which license is it under?" }, searchResult("empty")]);
+      expect(recordUnansweredQuestion).not.toHaveBeenCalled();
+    });
+
+    it("goes by the latest search, with other tools in between", async () => {
+      const hours = { role: "tool", content: [{ type: "tool-result", toolCallId: "hours", toolName: "getBusinessHours", output: { type: "json", value: { openNow: true } } }] };
+      const asked = { role: "user", content: "Which license is it under?" };
+      await save({ channel: "web_chat", conversationId: "chat_1" }, [asked, searchResult("empty"), hours]);
+      expect(recordUnansweredQuestion).not.toHaveBeenCalled();
+      await save({ channel: "web_chat", conversationId: "chat_1" }, [asked, searchResult("empty"), searchResult("found"), hours]);
+      expect(recordUnansweredQuestion).toHaveBeenCalledOnce();
+      // A search for an earlier message was about another question.
+      await save({ channel: "web_chat", conversationId: "chat_1" }, [{ role: "user", content: "Do you have parking?" }, searchResult("empty"), asked, hours]);
+      expect(recordUnansweredQuestion).toHaveBeenCalledOnce();
+    });
+
+    // A failed search says nothing about what the business's knowledge covers.
+    it("saves nothing right after a search that failed, and says why", async () => {
+      await expect(save({ channel: "web_voice", callId: "call_web", callControl }, [searchResult("unavailable")])).resolves.toMatchObject({ ok: false, reason: expect.stringContaining("the search failed") });
+      const thrown = { role: "tool", content: [{ type: "tool-result", toolCallId: "search", toolName: "searchKnowledge", output: { type: "error-text", value: "database down" } }] };
+      await expect(save({ channel: "web_chat" }, [thrown])).resolves.toMatchObject({ ok: false });
+      expect(recordUnansweredQuestion).not.toHaveBeenCalled();
+    });
+
+    // A message used to be the listed way to handle a question the agent
+    // couldn't answer, so the question never reached the list.
+    it("comes before a message for a question the agent couldn't answer", () => {
+      for (const conversation of [{ channel: "voice", callControl }, { channel: "web_chat" }] as Conversation[]) {
+        const description = createAgentTools({ domain: { db: {} as never }, snapshot: demoSnapshot, ...conversation }).takeMessage!.description;
+        expect(description).not.toContain("a question you couldn't answer, or");
+        expect(description).toContain("save that question with saveUnansweredQuestion before you offer a message");
+      }
+      // A prospect demo takes messages but saves no questions.
+      const demo = createAgentTools({ domain: { db: {} as never }, snapshot: demoSnapshot, channel: "web_voice", intakeOnly: true, callControl }).takeMessage!.description;
+      expect(demo).not.toContain("saveUnansweredQuestion");
+    });
+
+    it("isn't offered on a prospect demo or a test chat", () => {
+      for (const conversation of [{ channel: "web_voice", intakeOnly: true, callControl }, { channel: "web_chat", testChat: true }] as Conversation[]) {
+        expect(createAgentTools({ domain: { db: {} as never }, snapshot: demoSnapshot, ...conversation }).saveUnansweredQuestion).toBeUndefined();
+      }
+    });
+
+    // On a call the save's result is the whole answer, so the part the agent could answer goes in it.
+    // The agent writes its reply after saving, with the part of the answer it
+    // has, so the tool takes only the question on every channel.
+    it("takes only the question, and leaves the reply to the agent, on every channel", () => {
+      for (const channel of ["voice", "web_voice", "web_chat"] as const) {
+        const tool = createAgentTools({ domain: { db: {} as never }, snapshot: demoSnapshot, channel, callControl }).saveUnansweredQuestion!;
+        expect(Object.keys((tool.inputSchema as unknown as { shape: object }).shape)).toEqual(["question"]);
+        expect(tool.description).toContain("Use it when you tell the person the business's information doesn't answer what they asked, for that part only. Not for anything you answered, fully or by a plain conclusion from a fact");
+        expect(tool.description).not.toContain("don't write a reply");
+      }
+    });
   });
 
   it("answers without waiting for the save, and only logs when it fails", async () => {

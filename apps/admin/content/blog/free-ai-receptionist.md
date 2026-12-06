@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/free-ai-receptionist-hero.webp"
-coverImageAlt: "Light beige card with a small dot pattern and the title 'Free AI receptionist: plans, trials and limits in 2026' in black text"
+coverImageAlt: "Cream cover with a soft shadow and the title “Free AI receptionist: plans, trials and limits in 2026”"
 locale: "en"
 canonicalSlug: "free-ai-receptionist"
 ---
@@ -110,17 +110,17 @@ Use the 30 minutes to:
 
 - write your greeting, rules and transfer policy in plain language, then hear the receptionist follow them
 - load your website and FAQs (up to 1 MB of text on Free) and ask what your callers ask
-- test a caller who speaks another language: calls open in your default language, and the receptionist switches to the caller's language, with 70+ languages through OpenAI GPT-Live
+- test a caller who speaks another language: the receptionist speaks 70+ languages through OpenAI GPT-Live
 
 After you use the 30 minutes, test calls stop until the next month or until you upgrade. Free keeps call records for 30 days.
 
 | LobbyStack plan | Price per month | Included | After that |
 | --- | --- | --- | --- |
-| Free | $0 | 30 voice minutes, US or Canadian number free for 14 days | Calls stop until next month |
+| Free | $0 | 30 voice minutes a month, US or Canadian number free for 14 days | Calls forward to your transfer number until next month |
 | Starter | $30, or $24 billed annually | 150 minutes, one business number | $0.20 a minute |
 | Pro | $100, or $80 billed annually | 500 minutes, one business number | $0.18 a minute |
 
-No plan has a setup fee. Starter and Pro answer calls on a number in the US, Canada, the UK, Australia or New Zealand. You can forward your existing number for every call, or only for overflow or after-hours calls. The receptionist books appointments into Google Calendar, Cal.com or Calendly, transfers urgent calls to one number and saves a summary, transcript and recording of every call. Calls under 10 seconds and calls the receptionist ends as spam don't count toward your minutes.
+No plan has a setup fee. Starter and Pro answer calls on a number in the US, Canada, the UK, Australia or New Zealand. You can forward your existing number for every call, or only for overflow or after-hours calls. The receptionist books appointments into Google Calendar, Cal.com or Calendly, transfers urgent calls to your transfer number and saves a summary, transcript and recording of every call. Calls under 10 seconds and calls the receptionist ends as spam don't count toward your minutes.
 
 ## When does a free AI receptionist stop being enough?
 

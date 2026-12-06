@@ -5,7 +5,10 @@ import { appointments, businesses, businessHours, calendarConnections, closures,
 const mocks = vi.hoisted(() => ({
   withBusinessTransaction: vi.fn(),
   enqueueOutbox: vi.fn(),
+  notifyTeam: vi.fn(async () => []),
 }));
+
+vi.mock("./teamActivity", async (original) => ({ ...(await original<typeof import("./teamActivity")>()), notifyTeamInTransaction: mocks.notifyTeam }));
 
 vi.mock("@lobbystack/db", async (original) => ({
   ...(await original<typeof import("@lobbystack/db")>()),
@@ -135,6 +138,22 @@ describe("booking availability reference locking", () => {
     useTransaction({ staffRows: [{ id: "staff-1" }, { id: "staff-2", isEmployee: true }], assignments: [{ staffId: "staff-2" }] });
 
     await expect(bookAppointment(context, input)).resolves.toMatchObject({ staffId: "staff-2" });
+  });
+
+  it("tells the team about a booking the agent made, and not about one from the dashboard", async () => {
+    mocks.notifyTeam.mockClear();
+    useTransaction({});
+    const { appointmentId } = await bookAppointment(context, { ...input, contactName: "Ada" });
+    expect(mocks.notifyTeam).toHaveBeenCalledTimes(1);
+    expect(mocks.notifyTeam).toHaveBeenCalledWith(expect.anything(), {
+      businessId: input.businessId,
+      bell: { kind: "appointment_booked", key: `appointment_booked:${appointmentId}`, params: expect.objectContaining({ change: "booked", caller: "Ada", startsAt: input.startsAt }), href: null },
+      alert: expect.objectContaining({ eventKind: "appointmentBooked", eventKey: `appointmentBooked:booked:${appointmentId}`, body: expect.stringContaining("Ada booked") }),
+    });
+    mocks.notifyTeam.mockClear();
+    useTransaction({});
+    await bookAppointment(context, { ...input, sourceChannel: "dashboard" });
+    expect(mocks.notifyTeam).not.toHaveBeenCalled();
   });
 
   it("doesn't book an employee during their time off, or outside their own hours", async () => {

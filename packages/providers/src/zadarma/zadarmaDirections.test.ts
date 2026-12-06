@@ -17,7 +17,7 @@ describe("Zadarma destinations", () => {
 
   it("writes a listed number as E.164, whether Zadarma lists it nationally or with the country code", () => {
     expect(zadarmaE164("0800800862", { countryCode: "381" })).toBe("+381800800862");
-    expect(zadarmaE164("381213860081", { countryCode: "381" })).toBe("+381213860081");
-    expect(zadarmaE164("+381 21 386 0081", {})).toBe("+381213860081");
+    expect(zadarmaE164("381210000001", { countryCode: "381" })).toBe("+381210000001");
+    expect(zadarmaE164("+381 21 000 0001", {})).toBe("+381210000001");
   });
 });

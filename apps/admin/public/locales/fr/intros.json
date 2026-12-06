@@ -37,9 +37,15 @@
     },
     "knowledge": {
       "title": "Ce que votre agent sait de votre entreprise",
-      "what": "Vos agents répondent à partir de vos sites web, de vos fichiers et de vos FAQ, et chaque agent peut ajouter les siens.",
+      "what": "Votre agent répond à partir de votre site, de vos fichiers et de vos FAQ.",
       "does": "Consultez les questions sans réponse pour savoir quoi ajouter.",
       "how": "Ajoutez une page web, un fichier ou une FAQ pour combler un manque."
+    },
+    "agent_knowledge": {
+      "title": "Donnez à un agent ses propres connaissances",
+      "what": "Ajoutez des pages, des fichiers ou des FAQ à un agent. Les autres agents ne s'en servent pas.",
+      "does": "Désactivez les connaissances partagées qu'un agent ne doit pas utiliser.",
+      "how": "Les agents répondent toujours à partir de vos Connaissances partagées."
     },
     "services": {
       "title": "Les services que réserve votre agent",

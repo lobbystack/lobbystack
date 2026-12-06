@@ -16,7 +16,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -238,18 +238,18 @@ export function LiveWebhooksSurface() {
         <DialogContent size={dialog?.mode === "secret" ? "sm" : "default"} className={dialog?.mode === "secret" ? undefined : "max-h-[calc(100svh-2rem)] grid-rows-[auto_minmax(0,1fr)]"}>
           {dialog?.mode === "secret" ? (
             <>
-              <DialogHeader><DialogTitle>{dialog.title}</DialogTitle><DialogDescription>{t("webhooks.secret.description")}</DialogDescription></DialogHeader>
+              <DialogHeader><DialogTitle>{dialog.title}</DialogTitle></DialogHeader>
               <SecretReveal value={dialog.secret} warning={t("webhooks.secret.warning")} />
               <DialogFooter><Button onClick={() => setDialog(null)}>{t("webhooks.secret.done")}</Button></DialogFooter>
             </>
           ) : dialog?.mode === "edit" ? (
             <>
-              <DialogHeader><DialogTitle>{t("webhooks.edit.title")}</DialogTitle><DialogDescription>{t("webhooks.edit.description")}</DialogDescription></DialogHeader>
+              <DialogHeader><DialogTitle>{t("webhooks.edit.title")}</DialogTitle></DialogHeader>
               <EndpointForm initial={dialog.endpoint} onCancel={() => setDialog(null)} onSubmit={(value) => update.mutate({ id: dialog.endpoint.id, body: value })} pending={update.isPending} submitLabel={t("webhooks.edit.submit")} />
             </>
           ) : dialog?.mode === "create" ? (
             <>
-              <DialogHeader><DialogTitle>{t("webhooks.create.title")}</DialogTitle><DialogDescription>{t("webhooks.create.description")}</DialogDescription></DialogHeader>
+              <DialogHeader><DialogTitle>{t("webhooks.create.title")}</DialogTitle></DialogHeader>
               <EndpointForm onCancel={() => setDialog(null)} onSubmit={(value) => create.mutate(value)} pending={create.isPending} submitLabel={t("webhooks.create.submit")} />
             </>
           ) : null}

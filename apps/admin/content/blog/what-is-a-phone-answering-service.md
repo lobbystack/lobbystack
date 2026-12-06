@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/what-is-a-phone-answering-service-hero.webp"
-coverImageAlt: "Light beige card with a small dot pattern and the title What is a phone answering service and how does it work? in black text"
+coverImageAlt: "Cream cover with a soft shadow and the title “What is a phone answering service and how does it work?”"
 locale: "en"
 canonicalSlug: "what-is-a-phone-answering-service"
 ---
@@ -81,7 +81,7 @@ Trained people at an outside company answer from a script you approve. Examples 
 
 Voice AI software answers the call, talks with the caller in everyday speech and can book into a connected calendar. It applies your rules the same way on every call and costs a fraction of a live service's per-minute rate (see the cost table below). It doesn't read emotion the way a trained person does. Vendors bill per minute, per call or per unique caller.
 
-LobbyStack's [AI phone answering service](/solutions/ai-phone-answering/) is ours. It books into Google Calendar, Cal.com or Calendly, texts a confirmation and a 24-hour reminder to US and Canadian callers who agree, and saves a recording, a transcript and a summary of every call. Calls open in your default language (English, French, Spanish, Serbian, German, Brazilian Portuguese, Italian or Dutch), then the receptionist answers in the caller's language: 70+ languages on OpenAI GPT-Live. Its limits: Google Calendar, Cal.com and Calendly are the only calendars, transfers go to one number without a briefing, and the AI doesn't reply to texts.
+LobbyStack's [AI phone answering service](/solutions/ai-phone-answering/) is ours. It books into Google Calendar, Cal.com or Calendly, texts a confirmation and a 24-hour reminder to US and Canadian callers who agree, and saves a recording, a transcript and a summary of every call. The receptionist speaks 70+ languages on OpenAI GPT-Live. Its limits: Google Calendar, Cal.com and Calendly are the only calendars, transfers go to your transfer number or a named employee without a briefing, and the AI doesn't reply to texts.
 
 ### Hybrid answering
 

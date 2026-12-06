@@ -68,7 +68,7 @@ AI recepcioner je dovoljan kada većina Vaših poziva ide istim putem: pitanje o
 
 Sa LobbyStackom, na primer:
 
-- poziv počinje na francuskom kada je francuski Vaš podrazumevani jezik i prelazi na engleski ako ga pozivalac govori;
+- govori više od 70 jezika, odgovara na francuskom i prelazi na engleski ako ga pozivalac govori;
 - odgovara na osnovu Vašeg sajta, Vaših dokumenata i cena koje mu date;
 - zakazuje u Google Calendar, Cal.com ili Calendly i šalje SMS potvrdu klijentima koji pristanu;
 - prebacuje hitne pozive na Vaš mobilni, a za sve ostalo prima poruku i šalje Vam obaveštenje imejlom ili SMS-om.
@@ -103,4 +103,4 @@ Za uobičajene pozive, da. Za imejl, fakture i dosijee, ne. Mnoge firme zadrže 
 
 ## Isprobajte AI recepcionera pre nego što nekoga zaposlite
 
-Besplatni paket LobbyStacka uključuje 30 minuta razgovora i besplatan američki ili kanadski broj na 14 dana, bez kartice. Dodajte svoje usluge na francuskom, pozovite ga sa svojim pravim pitanjima i pogledajte koji deo poziva rešava sam. [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) ili pročitajte našu stranicu o [AI recepcioneru za firme u Kvebeku](/sr/solutions/ai-receptionist-quebec/).
+Besplatni paket LobbyStacka uključuje 30 minuta razgovora mesečno i besplatan američki ili kanadski broj na 14 dana, bez kartice. Dodajte svoje usluge na francuskom, pozovite ga sa svojim pravim pitanjima i pogledajte koji deo poziva rešava sam. [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) ili pročitajte našu stranicu o [AI recepcioneru za firme u Kvebeku](/sr/solutions/ai-receptionist-quebec/).

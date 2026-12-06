@@ -63,6 +63,11 @@ export type LiveWebCallAccess = {
    * its calls count like theirs.
    */
   billable: boolean;
+  /**
+   * The landing site's demo business. Its visitors try the product rather
+   * than call a customer, so the plan's limit on calls at once doesn't apply.
+   */
+  publicDemo?: boolean;
 };
 
 export type LiveWebCallDenied = { status: number; code: string };
@@ -138,7 +143,7 @@ export async function resolveLiveWebCallAccess(request: Request, body: LiveWebCa
   if (publicSlug && body.businessSlug === publicSlug && origin && allowedPublicOrigins().includes(normalizeOrigin(origin))) {
     const access = await resolveWebVoiceAccess({ businessSlug: publicSlug });
     if (!access.allowed) return { status: access.status, code: access.reason };
-    return { businessId: access.businessId, origin: normalizeOrigin(origin), widgetId: body.widgetId, dashboardTestCall: false, billable: true, ...(body.visitorId ? { visitorId: body.visitorId } : {}) };
+    return { businessId: access.businessId, origin: normalizeOrigin(origin), widgetId: body.widgetId, dashboardTestCall: false, billable: true, publicDemo: true, ...(body.visitorId ? { visitorId: body.visitorId } : {}) };
   }
 
   return { status: 403, code: "web_voice_authorization_required" };

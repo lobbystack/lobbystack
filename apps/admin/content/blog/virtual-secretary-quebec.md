@@ -68,7 +68,7 @@ An AI receptionist is enough when most of your calls follow the same path: a que
 
 With LobbyStack, for example:
 
-- the call opens in French when French is your default language, and switches to English if the caller speaks it;
+- it speaks 70+ languages, French and English included;
 - it answers from your website, your documents and the prices you give it;
 - it books into Google Calendar, Cal.com or Calendly and texts a confirmation to customers who agree;
 - it transfers urgent calls to your cell and takes a message for everything else, with an email or text alert.
@@ -103,4 +103,4 @@ For routine calls, yes. For email, invoices and files, no. Many businesses keep 
 
 ## Try an AI receptionist before you hire someone
 
-LobbyStack's free plan includes 30 voice minutes and a US or Canadian number free for 14 days, with no card. Add your services in French, call it with your real questions, and see what share of your calls it handles on its own. [Create a free account](https://app.lobbystack.com/en/signup) or read our page on the [AI receptionist for Quebec businesses](/solutions/ai-receptionist-quebec/).
+LobbyStack's free plan includes 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. Add your services in French, call it with your real questions, and see what share of your calls it handles on its own. [Create a free account](https://app.lobbystack.com/en/signup) or read our page on the [AI receptionist for Quebec businesses](/solutions/ai-receptionist-quebec/).

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { applyBusinessTemplate, applyWebsites, businessTemplateSchema, onboardManifestSchema, type BusinessSetupPort, type BusinessTemplate, type SetupChange, type SetupFile } from "./businessSetup";
+import { applyBusinessTemplate, applyWebsites, businessTemplateSchema, onboardManifestSchema, storedBusinessTemplateSchema, type BusinessSetupPort, type BusinessTemplate, type SetupChange, type SetupFile } from "./businessSetup";
 
 type Row = Record<string, unknown>;
 
@@ -67,6 +67,14 @@ const template: BusinessTemplate = businessTemplateSchema.parse({
 });
 
 describe("applyBusinessTemplate", () => {
+  it("leaves a linked service's name, length and description to its calendar event type", async () => {
+    const { state, port } = fakeBusiness();
+    state.services.push({ id: "linked", name: "cleaning", description: "From Cal.com", duration_minutes: 30, active: false, staff_ids: [], sync_source: "calendar" });
+    const { changes } = await applyBusinessTemplate(port, { ...template, services: [{ name: "Cleaning", duration_minutes: 45, active: true }] });
+    expect(state.services[0]).toMatchObject({ name: "cleaning", duration_minutes: 30, active: true });
+    expect(changes).toContainEqual({ step: "services", action: "left to the calendar", detail: "cleaning: name, duration_minutes" });
+  });
+
   it("sets the business up from the template in onboard's order, then changes nothing when applied again", async () => {
     const { state, port } = fakeBusiness();
     const first = await applyBusinessTemplate(port, template);
@@ -118,6 +126,36 @@ describe("applyBusinessTemplate", () => {
   });
 });
 
+// The business profile replaced the summary, so a template saved before then brings its summary in as a text entry.
+describe("a template with a summary", () => {
+  it("adds the summary as a text entry titled in the template's language, and never sends it to the receptionist", async () => {
+    const { state, port } = fakeBusiness();
+    const old = businessTemplateSchema.parse({ ...template, receptionist: { ...template.receptionist, summary: "Une clinique dentaire au port." } });
+    await applyBusinessTemplate(port, old);
+    expect(state.writes.filter((write) => write.startsWith("receptionist")).join()).not.toContain("summary");
+    expect(state.entries).toContainEqual(expect.objectContaining({ type: "text", title: "Résumé de l'entreprise", content: "Une clinique dentaire au port." }));
+    // A second run finds the entry by its title.
+    const writes = state.writes.length;
+    await applyBusinessTemplate(port, old);
+    expect(state.writes.slice(writes).filter((write) => write.startsWith("text"))).toEqual([]);
+  });
+});
+
+describe("onboardManifestSchema with a summary", () => {
+  it("refuses it and says where the text goes", () => {
+    const result = onboardManifestSchema.safeParse({ business: { name: "Acme", timezone: "UTC" }, receptionist: { summary: "We fix pipes." } });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues).toContainEqual(expect.objectContaining({ path: ["receptionist", "summary"], message: expect.stringContaining("knowledge.texts") }));
+  });
+});
+
+describe("onboardManifestSchema websites", () => {
+  it("refuses an address that can't be a public website before anything changes", () => {
+    const result = onboardManifestSchema.safeParse({ business: { name: "Acme", timezone: "UTC" }, knowledge: { websites: ["example.com", "nosuchhost", "http://localhost:3000"] } });
+    expect(result.error?.issues.map((issue) => issue.path.join("."))).toEqual(["knowledge.websites.1", "knowledge.websites.2"]);
+  });
+});
+
 describe("applyWebsites", () => {
   it("reports a site whose reading stopped, unless the caller reads it again", async () => {
     const { state, port } = fakeBusiness();
@@ -145,5 +183,14 @@ describe("businessTemplateSchema", () => {
     expect(refused({ receptionist: { transfer_number: "+14165550100" } })).toBeDefined();
     expect(refused({ services: [{ name: "Cleaning", duration_minutes: 45, staff_ids: ["5d0bd9a4-7e1c-4a51-9a50-8e1b2c3d4e5f"] }] })).toBeDefined();
     expect(refused({ rules: [{ title: "A", content: "One." }, { title: "a", content: "Two." }] })).toEqual(["rules.1.title"]);
+  });
+
+  it("saves only public website addresses, and reads a stored template with any, so applying it fails at the API", () => {
+    const withSites = { ...template, knowledge: { websites: ["example.com", "nosuchhost", "https://localhost"] } };
+    expect(businessTemplateSchema.safeParse(withSites).error?.issues.map((issue) => issue.path.join("."))).toEqual(["knowledge.websites.1", "knowledge.websites.2"]);
+    expect(storedBusinessTemplateSchema.parse(withSites).knowledge?.websites).toEqual(["example.com", "nosuchhost", "https://localhost"]);
+    // Everything else a stored template holds is checked as it was saved.
+    expect(storedBusinessTemplateSchema.safeParse({ ...withSites, plan: { managed: true } }).success).toBe(false);
+    expect(storedBusinessTemplateSchema.safeParse({ ...template, knowledge: { websites: ["example.com", "https://example.com/"] } }).error?.issues.map((issue) => issue.path.join("."))).toEqual(["knowledge.websites.1"]);
   });
 });

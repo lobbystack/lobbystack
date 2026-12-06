@@ -18,7 +18,7 @@
 #
 # Environment overrides: E2E_PROJECT (container names), E2E_POSTGRES_PORT,
 # E2E_REDIS_PORT, E2E_ADMIN_PORT, E2E_WORKER_PORT, E2E_MAILPIT_SMTP_PORT,
-# E2E_MAILPIT_UI_PORT.
+# E2E_MAILPIT_UI_PORT, E2E_THIRD_PARTY_PORT (the full-stack fakes).
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -45,12 +45,15 @@ TESTS=(
   e2e/auth-pages.e2e.ts
   e2e/auth-return-to.e2e.ts
   e2e/billing-return-cap.e2e.ts
+  e2e/business-profile.e2e.ts
   e2e/business-timezone.e2e.ts
   e2e/email-unsubscribe.e2e.ts
   e2e/getting-started.e2e.ts
   e2e/home-analytics-metrics.e2e.ts
   e2e/manual-create.e2e.ts
+  e2e/marketing-chat-widget.e2e.ts
   e2e/marketing-navbar.e2e.ts
+  e2e/marketing-search.e2e.ts
   e2e/mobile-navigation.e2e.ts
   e2e/navigation.e2e.ts
   e2e/notifications.e2e.ts

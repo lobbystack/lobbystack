@@ -25,6 +25,9 @@ const prefix = "extra-numbers";
 let thirdParties: ThirdParties;
 let database: Migrator;
 
+// The browser is in Canada: the dashboard offers numbers only from the country of its time zone.
+test.use({ timezoneId: "America/Toronto" });
+
 test.beforeAll(async () => { thirdParties = await startThirdParties(); database = migrator(); });
 test.afterAll(async () => { await thirdParties.close(); await database.pool.end(); });
 

@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { offeredApiKeyScopes, type ApiKeyScope } from "@lobbystack/shared";
 
 import { useActiveBusiness } from "@/hooks/use-active-business";
+import { ApiKeyPermissionPicker, type PermissionMode } from "@/components/api-key-permission-picker";
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { CredentialList, CredentialRow } from "@/components/credential-list";
 import { HeaderActions } from "@/components/header-actions";
@@ -16,14 +17,14 @@ import { SecretReveal } from "@/components/secret-reveal";
 import { CredentialRowsSkeleton, SmallButtonSkeleton } from "@/components/loading-skeletons";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Surface } from "@/components/ui/surface";
 import { requestJson } from "@/lib/request-json";
 import { intlLocale } from "@/lib/locale";
 import { EmptyState } from "@/components/ui/empty-state";
+import { holdsAll } from "@/lib/api-key-permissions";
 
 /** A key as an API keys page lists it: a business's own key, or a partner's platform key. */
 export type ApiKeyRecord = {
@@ -36,8 +37,6 @@ export type ApiKeyRecord = {
   lastUsedAt: string | null;
   revokedAt: string | null;
 };
-
-const scopeKey = (scope: ApiKeyScope) => scope.replace(/[.:]/g, "_");
 
 const DEFAULT_SCOPES: ApiKeyScope[] = ["calls:read", "contacts:read", "appointments:read", "messages:read", "business:read"];
 
@@ -95,6 +94,7 @@ export function ApiKeysSurface({ namespace, layout, loading, canManage, scopes: 
   const [dialog, setDialog] = useState<KeyDialog | null>(null);
   const [name, setName] = useState("");
   const [scopes, setScopes] = useState<ApiKeyScope[]>(DEFAULT_SCOPES);
+  const [mode, setMode] = useState<PermissionMode>("restricted");
   const [created, setCreated] = useState<{ key: string; name: string } | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [revoking, setRevoking] = useState<ApiKeyRecord | null>(null);
@@ -129,6 +129,7 @@ export function ApiKeysSurface({ namespace, layout, loading, canManage, scopes: 
     setSubmitted(false);
     setName("");
     setScopes(DEFAULT_SCOPES);
+    setMode("restricted");
     setDialog({ mode: "create" });
   }
 
@@ -136,6 +137,7 @@ export function ApiKeysSurface({ namespace, layout, loading, canManage, scopes: 
     setSubmitted(false);
     setName(record.name);
     setScopes(record.scopes);
+    setMode(holdsAll(record.scopes, offeredScopes) ? "all" : "restricted");
     setDialog({ mode: "update", record });
   }
 
@@ -209,13 +211,12 @@ export function ApiKeysSurface({ namespace, layout, loading, canManage, scopes: 
       </ApiKeysFrame>
 
       <Dialog onOpenChange={closeDialog} open={dialog !== null}>
-        {/* The scope list is taller than a laptop's screen, so the dialog scrolls. */}
-        <DialogContent size="sm" className="max-h-[calc(100svh-2rem)] overflow-x-hidden overflow-y-auto">
+        {/* The permission rows are taller than a laptop's screen, so the dialog scrolls. */}
+        <DialogContent className="max-h-[calc(100svh-2rem)] overflow-x-hidden overflow-y-auto">
           {created ? (
             <>
               <DialogHeader>
                 <DialogTitle>{t("apiKeys.created.title", { name: created.name })}</DialogTitle>
-                <DialogDescription>{t("apiKeys.created.description")}</DialogDescription>
               </DialogHeader>
               <SecretReveal namespace={namespace} value={created.key} warning={t("apiKeys.created.warning")} />
               <DialogFooter><Button onClick={() => closeDialog(false)}>{t("apiKeys.created.done")}</Button></DialogFooter>
@@ -225,7 +226,6 @@ export function ApiKeysSurface({ namespace, layout, loading, canManage, scopes: 
               <form className="flex flex-col gap-6" noValidate onSubmit={submit}>
               <DialogHeader>
                 <DialogTitle>{dialog?.mode === "update" ? t("apiKeys.update.title", { name: dialog.record.name }) : t("apiKeys.create.title")}</DialogTitle>
-                {layout === "section" ? <DialogDescription>{dialog?.mode === "update" ? t("apiKeys.update.description") : t("apiKeys.create.description")}</DialogDescription> : null}
               </DialogHeader>
               <FieldGroup>
                 <Field data-invalid={nameError ? true : undefined}>
@@ -233,24 +233,7 @@ export function ApiKeysSurface({ namespace, layout, loading, canManage, scopes: 
                   <Input aria-describedby={nameError ? "api-key-name-error" : undefined} aria-invalid={nameError ? true : undefined} id="api-key-name" maxLength={120} onChange={(event) => setName(event.target.value)} placeholder={t("apiKeys.create.namePlaceholder")} value={name} />
                   {nameError ? <FieldError id="api-key-name-error">{nameError}</FieldError> : null}
                 </Field>
-                <fieldset className="flex flex-col gap-3">
-                  <legend className="mb-2 type-title">{t("apiKeys.create.scopesLabel")}</legend>
-                  {offeredScopes.map((scope) => (
-                    <div className="flex items-start gap-3 type-body" key={scope}>
-                      <Checkbox
-                        aria-labelledby={`api-key-scope-${scopeKey(scope)}-label`}
-                        checked={scopes.includes(scope)}
-                        id={`api-key-scope-${scopeKey(scope)}`}
-                        onCheckedChange={(checked) => setScopes((current) => checked ? [...new Set([...current, scope])] : current.filter((value) => value !== scope))}
-                      />
-                      <label className="flex flex-col gap-0.5" htmlFor={`api-key-scope-${scopeKey(scope)}`} id={`api-key-scope-${scopeKey(scope)}-label`}>
-                        <code className="font-mono type-caption">{scope}</code>
-                        <span className="text-muted-foreground">{t(`apiKeys.scopes.${scopeKey(scope)}`)}</span>
-                      </label>
-                    </div>
-                  ))}
-                  {scopesError ? <FieldError>{scopesError}</FieldError> : null}
-                </fieldset>
+                <ApiKeyPermissionPicker error={scopesError} mode={mode} namespace={namespace} offered={offeredScopes} onChange={setScopes} onModeChange={setMode} scopes={scopes} />
               </FieldGroup>
               <DialogFooter>
                 <Button onClick={() => closeDialog(false)} type="button" variant="outline">{t("apiKeys.create.cancel")}</Button>

@@ -2,7 +2,11 @@ import twilio from "twilio";
 
 import { assertCertificationRecipient, assertCertificationOperationAllowed } from "@lobbystack/shared";
 
-import type { AvailablePhoneNumber, CallPricing, LineType, MessagePricing } from "../telephony/types";
+import { CarrierNumberMissingError, type AvailablePhoneNumber, type CallPricing, type LineType, type MessagePricing, type OwnedNumberList } from "../telephony/types";
+
+// Twilio's largest page.
+const OWNED_NUMBERS_PAGE_SIZE = 1000;
+const OWNED_NUMBERS_MAX_PAGES = 100;
 
 export type TwilioProviderConfig = {
   accountSid: string;
@@ -17,6 +21,21 @@ export function getTwilioProviderErrorCode(error: unknown): TwilioProviderErrorC
   if (!error || typeof error !== "object" || !("code" in error)) return undefined;
   const code = Number((error as { code?: unknown }).code);
   return code === 21404 || code === 21422 ? code : undefined;
+}
+
+/**
+ * Runs a call on one IncomingPhoneNumbers resource. Twilio answers 404 (error
+ * 20404) when the account no longer has the number, which becomes
+ * CarrierNumberMissingError. Wrap only calls on the number itself: a missing
+ * trunk answers 404 too.
+ */
+async function onNumber<T>(providerPhoneId: string, call: () => Promise<T>): Promise<T> {
+  try {
+    return await call();
+  } catch (error) {
+    if ((error as { status?: unknown } | null)?.status === 404) throw new CarrierNumberMissingError("twilio", providerPhoneId, error);
+    throw error;
+  }
 }
 
 function isEmergencyAddressReleaseError(error: unknown): boolean {
@@ -127,26 +146,29 @@ export class TwilioProvider {
 
   async releasePhoneNumber(input: { providerPhoneId: string }): Promise<void> {
     assertCertificationOperationAllowed();
-    const number = this.client.incomingPhoneNumbers(input.providerPhoneId);
-    try {
+    // Every call here is on the number itself.
+    await onNumber(input.providerPhoneId, async () => {
+      const number = this.client.incomingPhoneNumbers(input.providerPhoneId);
+      try {
+        await number.remove();
+        return;
+      } catch (error) {
+        if (!isEmergencyAddressReleaseError(error)) throw error;
+      }
+      await number.update({ emergencyStatus: "Inactive" });
+      for (let attempt = 0; attempt < 20; attempt += 1) {
+        const current = await number.fetch();
+        if (current.emergencyStatus !== "Active" && current.emergencyAddressStatus !== "pending-unregistration") break;
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+      }
+      await number.update({ emergencyAddressSid: "" });
+      for (let attempt = 0; attempt < 20; attempt += 1) {
+        const current = await number.fetch();
+        if (!current.emergencyAddressSid || current.emergencyAddressStatus === "unregistered") break;
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+      }
       await number.remove();
-      return;
-    } catch (error) {
-      if (!isEmergencyAddressReleaseError(error)) throw error;
-    }
-    await number.update({ emergencyStatus: "Inactive" });
-    for (let attempt = 0; attempt < 20; attempt += 1) {
-      const current = await number.fetch();
-      if (current.emergencyStatus !== "Active" && current.emergencyAddressStatus !== "pending-unregistration") break;
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-    }
-    await number.update({ emergencyAddressSid: "" });
-    for (let attempt = 0; attempt < 20; attempt += 1) {
-      const current = await number.fetch();
-      if (!current.emergencyAddressSid || current.emergencyAddressStatus === "unregistered") break;
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-    }
-    await number.remove();
+    });
   }
 
   async verifyPhone(input: { to: string; serviceSid: string; locale?: string }): Promise<{ verificationSid: string; status: string }> {
@@ -179,9 +201,9 @@ export class TwilioProvider {
       await this.addNumberToSipTrunk(input);
       return;
     }
-    const number = await this.client.incomingPhoneNumbers(input.providerPhoneId).fetch();
+    const number = await onNumber(input.providerPhoneId, () => this.client.incomingPhoneNumbers(input.providerPhoneId).fetch());
     if (number.trunkSid) await this.client.trunking.v1.trunks(number.trunkSid).phoneNumbers(input.providerPhoneId).remove();
-    await this.client.incomingPhoneNumbers(input.providerPhoneId).update({ voiceUrl: input.fallbackUrl, voiceMethod: "POST", voiceFallbackUrl: input.errorUrl ?? "", voiceFallbackMethod: "POST" });
+    await onNumber(input.providerPhoneId, () => this.client.incomingPhoneNumbers(input.providerPhoneId).update({ voiceUrl: input.fallbackUrl, voiceMethod: "POST", voiceFallbackUrl: input.errorUrl ?? "", voiceFallbackMethod: "POST" }));
   }
 
   async listAvailablePhoneNumbers(input: { countryCode: string; kind: "local" | "mobile" | "toll_free"; areaCode?: string; city?: string; regionCode?: string; postalCode?: string; sms?: boolean; limit: number }): Promise<AvailablePhoneNumber[]> {
@@ -231,10 +253,43 @@ export class TwilioProvider {
     return number ? { providerPhoneId: number.sid, e164: number.phoneNumber, ...(number.friendlyName ? { friendlyName: number.friendlyName } : {}) } : null;
   }
 
+  /**
+   * Every number on the account, page by page. Twilio reports no total, so
+   * each page must carry the page index after the last one, and every page
+   * before the last must be full. Throws on a failed, short or out-of-order
+   * page, or a number listed twice, rather than return part of the list.
+   */
+  async listOwnedPhoneNumbers(): Promise<OwnedNumberList> {
+    const numbers = new Map<string, string>();
+    let page = await this.client.incomingPhoneNumbers.page({ pageSize: OWNED_NUMBERS_PAGE_SIZE });
+    for (let index = 0; ; index += 1) {
+      if (page._payload.page !== index) throw new Error(`Twilio answered page ${String(page._payload.page)} of the account's numbers where page ${index} was due.`);
+      for (const number of page.instances) {
+        if (typeof number.sid !== "string" || !number.sid || typeof number.phoneNumber !== "string" || !number.phoneNumber) throw new Error(`Twilio listed a number without its SID or phone number on page ${index}.`);
+        if (numbers.has(number.sid)) throw new Error(`Twilio listed number ${number.sid} twice.`);
+        numbers.set(number.sid, number.phoneNumber);
+      }
+      if (!page.nextPageUrl) break;
+      if (page.instances.length !== OWNED_NUMBERS_PAGE_SIZE) throw new Error(`Twilio answered ${page.instances.length} numbers on page ${index} of ${OWNED_NUMBERS_PAGE_SIZE}, with more pages after it.`);
+      if (index + 1 >= OWNED_NUMBERS_MAX_PAGES) throw new Error(`The account has more than ${OWNED_NUMBERS_MAX_PAGES} pages of numbers.`);
+      page = await this.client.incomingPhoneNumbers.getPage(page.nextPageUrl);
+    }
+    return { numbers: [...numbers].map(([providerPhoneId, e164]) => ({ providerPhoneId, e164 })), reportedTotal: null };
+  }
+
+  /**
+   * Fetches an Elastic SIP trunk. Twilio answers 404 (error 20404) when the
+   * account has no such trunk, as for another account's credentials, and 401
+   * when the credentials are wrong.
+   */
+  async fetchSipTrunk(input: { trunkSid: string }): Promise<void> {
+    await this.client.trunking.v1.trunks(input.trunkSid).fetch();
+  }
+
   /** Routes the number's calls through an Elastic SIP trunk (to GPT-Live) instead of its voice URL. */
   async addNumberToSipTrunk(input: { trunkSid: string; providerPhoneId: string }): Promise<void> {
     assertCertificationOperationAllowed();
-    const number = await this.client.incomingPhoneNumbers(input.providerPhoneId).fetch();
+    const number = await onNumber(input.providerPhoneId, () => this.client.incomingPhoneNumbers(input.providerPhoneId).fetch());
     if (number.trunkSid === input.trunkSid) return;
     await this.client.trunking.v1.trunks(input.trunkSid).phoneNumbers.create({ phoneNumberSid: input.providerPhoneId });
   }

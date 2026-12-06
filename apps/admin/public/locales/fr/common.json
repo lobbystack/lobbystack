@@ -46,12 +46,7 @@
     "noResults": "Aucun pays trouvé."
   },
   "badges": {
-    "live": "Actif",
-    "configured": "Configuré",
-    "active": "Actif",
-    "inactive": "Inactif",
-    "voice": "Voix",
-    "sms": "SMS"
+    "active": "Actif"
   },
   "channels": {
     "phoneCall": "Téléphone",
@@ -74,19 +69,13 @@
     "receptionist": "Agent",
     "prompt": "Demande"
   },
-  "aiPhoneNumber": {
-    "copy": "Copier le numéro de téléphone IA",
-    "copied": "Numéro de téléphone IA copié"
-  },
   "errorBoundary": {
     "title": "Une erreur est survenue",
-    "description": "Rechargez le tableau de bord et réessayez. L’erreur a été signalée.",
-    "reload": "Recharger"
+    "description": "Rechargez le tableau de bord et réessayez. L’erreur a été signalée."
   },
   "feedback": {
     "trigger": "Feedback",
     "title": "Envoyer un commentaire",
-    "description": "Dites-nous ce qui améliorerait ce tableau de bord.",
     "label": "Message de feedback",
     "placeholder": "Une idée pour améliorer {{appName}} ? Dites-le à l’équipe.",
     "characterCount": "{{count}} / {{max}} caractères",
@@ -98,7 +87,7 @@
     "submit": "Envoyer",
     "toast": {
       "sent": "Feedback envoyé.",
-      "failed": "Nous n’avons pas pu enregistrer ce feedback."
+      "failed": "Impossible d'envoyer vos commentaires. Réessayez."
     }
   },
   "numberTrial": {
@@ -132,8 +121,8 @@
     "status": {
       "idle": "Prêt quand vous l’êtes",
       "requesting_microphone": "Demande d’accès au microphone",
-      "connecting": "Connexion à votre agent IA",
-      "connected": "En direct avec votre agent IA",
+      "connecting": "Connexion à votre agent",
+      "connected": "En appel avec votre agent",
       "ending": "Fin de l’appel",
       "ended": "Appel terminé",
       "error": "Impossible de démarrer l’appel"
@@ -150,17 +139,18 @@
     "errors": {
       "microphoneBlocked": "L’accès au microphone a été refusé.",
       "microphoneNotFound": "Aucun microphone n’a été trouvé sur cet appareil.",
-      "microphoneInUse": "Le microphone est déjà utilisé par une autre application.",
+      "microphoneInUse": "Une autre application utilise le microphone.",
       "gatewayTimeout": "L’appel a mis trop de temps à se connecter.",
       "gatewayUnreachable": "Cette page ne peut pas joindre {{appName}} pour lancer l’appel.",
       "connectionDropped": "La connexion vocale a été interrompue.",
       "browserNoMicrophone": "Ce navigateur ne prend pas en charge les appels avec microphone.",
       "browserNoWebRtc": "Ce navigateur ne prend pas en charge les appels vocaux en direct.",
       "businessNotFound": "Nous ne trouvons pas cet espace de travail. Passez à un espace actif et réessayez.",
-      "rateLimited": "Trop d’appels test ont été lancés. Veuillez réessayer bientôt.",
+      "rateLimited": "Trop d'appels test. Attendez un moment et réessayez.",
       "voiceLimitReached": "Cet espace de travail a utilisé ses minutes vocales de ce mois-ci.",
-      "unavailable": "Votre agent IA est indisponible pour le moment.",
-      "generic": "Une erreur est survenue au démarrage de l’appel."
+      "callsAtLimit": "Votre forfait a déjà tous ses appels simultanés en cours. Réessayez quand l'un d'eux se termine.",
+      "unavailable": "Votre agent ne peut pas prendre d'appels pour le moment.",
+      "generic": "Impossible de lancer l'appel. Réessayez."
     }
   },
   "appointments": {
@@ -246,7 +236,7 @@
       "deleted": "Congé supprimé.",
       "failed": "Impossible d’enregistrer le congé.",
       "overlap": "Ce congé chevauche un autre congé.",
-      "invalid": "Vérifiez les dates. Un congé ne peut pas être déjà passé ni finir dans plus de deux ans.",
+      "invalid": "Un congé doit se terminer dans le futur, d'ici deux ans.",
       "startsInPast": "Un congé ne peut pas commencer dans le passé.",
       "label": "Fermé : {{name}}, {{time}}",
       "employeeLabel": "{{employee}} en congé : {{name}}, {{time}}",
@@ -263,7 +253,7 @@
     "time": "Heure",
     "customer": "Client",
     "service": "Service",
-    "staff": "Personnel",
+    "staff": "Employé",
     "status": "Statut",
     "calendar": "Calendrier",
     "loading": "Chargement des rendez-vous…",
@@ -309,7 +299,7 @@
       "keep": "Garder l'horaire actuel",
       "done": "Rendez-vous déplacé.",
       "failed": "Impossible de déplacer le rendez-vous. Réessayez.",
-      "unavailable": "Cet horaire n'est plus disponible. Choisissez une autre heure.",
+      "unavailable": "Cet horaire n'est plus libre. Choisissez-en un autre.",
       "notReschedulable": "Ce rendez-vous ne peut pas être déplacé. Il a peut-être été annulé.",
       "passed": "L'heure demandée est passée."
     },
@@ -369,17 +359,16 @@
       "durationInvalid": "Entrez de {{min}} à {{max}} minutes.",
       "notes": "Notes",
       "notesPlaceholder": "ex. Première visite, préfère le matin",
-      "notesHint": "Visibles par votre agent",
+      "notesHint": "Votre agent peut les lire.",
       "internalNotes": "Notes internes",
       "internalNotesPlaceholder": "ex. Acompte réglé par téléphone",
-      "internalNotesHint": "Équipe seulement",
+      "internalNotesHint": "Seule votre équipe les voit.",
       "notOpen": "Ce créneau n’est pas ouvert. Choisissez-en un autre.",
       "timeOff": "Ce créneau n’est pas disponible : {{name}}."
     }
   },
   "abandonIntent": {
     "title": "Avant de partir",
-    "description": "Deux questions rapides. Une seule suffit.",
     "issue": {
       "label": "Un problème ?",
       "placeholder": "Décrivez ce qui s'est passé pour qu'on le corrige."
@@ -391,11 +380,11 @@
     "notNow": "Pas maintenant",
     "submit": "Envoyer",
     "sentTitle": "Merci",
-    "sentDescription": "Nous lisons chacun de ces messages.",
     "close": "Fermer"
   },
   "websiteImport": {
     "runningTitle": "Lecture de {{host}}",
+    "inlineStarting": "Lecture de {{host}}…",
     "runningHint": "{{imported}} pages lues jusqu'ici, {{indexed}} prêtes à répondre.",
     "doneTitle": "Votre agent a lu {{host}}",
     "doneHint_one": "{{count}} page est prête à répondre.",

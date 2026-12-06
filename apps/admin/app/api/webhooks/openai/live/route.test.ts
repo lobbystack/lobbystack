@@ -2,10 +2,11 @@ import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ unwrap: vi.fn(), reject: vi.fn(), accept: vi.fn(), execute: vi.fn(), snapshot: vi.fn(), forAgent: vi.fn(), buildSession: vi.fn(), startLivePhoneCall: vi.fn(), finishLiveCall: vi.fn(), attach: vi.fn(), isNumberTrialEnded: vi.fn(), markNumberTrialMinutesExhausted: vi.fn(), recordAcceptedLivePhoneModel: vi.fn() }));
+const mocks = vi.hoisted(() => ({ unwrap: vi.fn(), reject: vi.fn(), accept: vi.fn(), execute: vi.fn(), snapshot: vi.fn(), forAgent: vi.fn(), buildSession: vi.fn(), startLivePhoneCall: vi.fn(), finishLiveCall: vi.fn(), attach: vi.fn(), isNumberTrialEnded: vi.fn(), markNumberTrialMinutesExhausted: vi.fn(), recordAcceptedLivePhoneModel: vi.fn(), recordEvent: vi.fn() }));
 
 vi.mock("@lobbystack/agent-core/live/session", () => ({ buildPhoneSessionConfig: mocks.buildSession }));
-vi.mock("@lobbystack/domain", () => ({ finishLiveCall: mocks.finishLiveCall, getBusinessSnapshotForAgent: mocks.forAgent, getCachedBusinessSnapshot: mocks.snapshot, startLivePhoneCall: mocks.startLivePhoneCall, isNumberTrialEnded: mocks.isNumberTrialEnded, markNumberTrialMinutesExhausted: mocks.markNumberTrialMinutesExhausted, recordAcceptedLivePhoneModel: mocks.recordAcceptedLivePhoneModel }));
+// The real refusal error and its check, so the test meets the error startCall throws.
+vi.mock("@lobbystack/domain", async () => ({ isConcurrentCallLimitError: (await vi.importActual<typeof import("../../../../../../../packages/domain/src/server/concurrentCalls")>("../../../../../../../packages/domain/src/server/concurrentCalls")).isConcurrentCallLimitError, finishLiveCall: mocks.finishLiveCall, getBusinessSnapshotForAgent: mocks.forAgent, getCachedBusinessSnapshot: mocks.snapshot, startLivePhoneCall: mocks.startLivePhoneCall, isNumberTrialEnded: mocks.isNumberTrialEnded, markNumberTrialMinutesExhausted: mocks.markNumberTrialMinutesExhausted, recordAcceptedLivePhoneModel: mocks.recordAcceptedLivePhoneModel, recordProductEventBestEffort: mocks.recordEvent }));
 vi.mock("@/lib/api-helpers", () => ({ getAppDatabase: () => ({ db: { execute: mocks.execute } }) }));
 vi.mock("@/lib/domain-context", () => ({ createWorkerDomainContext: () => ({}) }));
 vi.mock("@/lib/live-prototype", () => ({
@@ -13,6 +14,7 @@ vi.mock("@/lib/live-prototype", () => ({
   getLiveClient: () => ({ webhooks: { unwrap: mocks.unwrap }, live: { sessions: { reject: mocks.reject, accept: mocks.accept } } }),
 }));
 
+import { concurrentCallLimitError } from "../../../../../../../packages/domain/src/server/concurrentCalls";
 import { POST } from "./route";
 
 beforeEach(() => {
@@ -24,6 +26,7 @@ beforeEach(() => {
   mocks.markNumberTrialMinutesExhausted.mockResolvedValue(true);
   mocks.buildSession.mockReturnValue({ model: "gpt-live-1.1", type: "live" });
   mocks.recordAcceptedLivePhoneModel.mockResolvedValue(undefined);
+  mocks.recordEvent.mockResolvedValue(undefined);
   mocks.forAgent.mockImplementation(async (_domain: unknown, input: { loaded: unknown }) => input.loaded);
 });
 afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
@@ -339,6 +342,29 @@ describe("POST /api/webhooks/openai/live", () => {
     expect(mocks.finishLiveCall).not.toHaveBeenCalled();
   });
 
+  it("hands a call over the plan's calls at once to the same forwarding fallback, and leaves a trial number on the agent", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => undefined);
+    mocks.execute.mockResolvedValue({ rows: [{ business_id: "biz_1", position: 1 }] });
+    mocks.snapshot.mockResolvedValue({ businessId: "biz_1" });
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    mocks.startLivePhoneCall.mockRejectedValue(concurrentCallLimitError({ limit: 5, plan: "free_cloud" }));
+    mocks.unwrap.mockResolvedValue({ type: "live.transport.incoming", created_at: Math.floor(Date.now() / 1000), data: { session_id: "live_1", sip_headers: [{ name: "Diversion", value: "<sip:+15815550100@example.com>" }] } });
+
+    const response = await POST(new Request("https://admin.lobbystack.test/api/webhooks/openai/live", { method: "POST", body: "{}" }));
+
+    expect(response.status).toBe(200);
+    // 503, as when minutes run out, so Twilio fails over and Telnyx forwards.
+    expect(mocks.reject).toHaveBeenCalledWith("live_1", { status_code: 503 });
+    expect(mocks.accept).not.toHaveBeenCalled();
+    expect(mocks.attach).not.toHaveBeenCalled();
+    expect(mocks.finishLiveCall).not.toHaveBeenCalled();
+    // The next call may fit, so the number keeps its agent.
+    expect(mocks.markNumberTrialMinutesExhausted).not.toHaveBeenCalled();
+    // An expected refusal, not a failed call: nothing logs it as an error.
+    expect(errors).not.toHaveBeenCalledWith("[live] incoming call failed", expect.anything());
+    expect(mocks.reject).toHaveBeenCalledTimes(1);
+  });
+
   it("turns a trial out of minutes over to forwarding when its limit stops a call", async () => {
     vi.spyOn(console, "info").mockImplementation(() => undefined);
     mocks.execute.mockResolvedValue({ rows: [{ business_id: "biz_1", position: 1 }] });
@@ -384,5 +410,144 @@ describe("POST /api/webhooks/openai/live", () => {
     expect(response.status).toBe(200);
     expect(mocks.reject).toHaveBeenCalledWith("live_1", { status_code: 404 });
     expect(mocks.execute).not.toHaveBeenCalled();
+  });
+});
+
+describe("SIP routing evidence", () => {
+  const post = (sipHeaders: Array<{ name: string; value: string }>) => {
+    mocks.unwrap.mockResolvedValue({ type: "live.transport.incoming", created_at: Math.floor(Date.now() / 1000), data: { session_id: "live_1", sip_headers: sipHeaders } });
+    return POST(new Request("https://admin.lobbystack.test/api/webhooks/openai/live", { method: "POST", body: "{}" }));
+  };
+  const params = (query: unknown) => new PgDialect().sqlToQuery(query as SQL).params;
+  /** Answers the connection lookup with `connection` and the business lookup with `businesses`, by position. */
+  const database = (businesses: Array<string | null>, connection?: string | null | Error) => {
+    mocks.execute.mockImplementation(async (query: unknown) => {
+      if (new PgDialect().sqlToQuery(query as SQL).sql.includes("resolve_phone_by_carrier_connection")) {
+        if (connection instanceof Error) throw connection;
+        return { rows: [{ phone: connection ?? null }] };
+      }
+      return { rows: businesses.map((business_id, index) => ({ business_id, position: index + 1 })) };
+    });
+  };
+  const evidence = () => {
+    expect(mocks.recordEvent).toHaveBeenCalledOnce();
+    const [, input] = mocks.recordEvent.mock.calls[0] as [unknown, { name: string; businessId: string; properties: Record<string, unknown> }];
+    expect(input).toMatchObject({ name: "voice.sip_routing_resolved", businessId: expect.any(String) });
+    return input.properties;
+  };
+  // No digit run that could be part of a number or an ID.
+  const expectNoValues = (logged: unknown) => expect(JSON.stringify(logged)).not.toMatch(/\d{4}/);
+
+  beforeEach(() => {
+    vi.spyOn(console, "info").mockImplementation(() => undefined);
+    mocks.snapshot.mockResolvedValue({ businessId: "biz_1", greeting: "Hi" });
+    mocks.startLivePhoneCall.mockResolvedValue({ callId: "call_1", conversationId: "conv_1", duplicate: false, blocked: false });
+    mocks.accept.mockResolvedValue(undefined);
+    mocks.attach.mockResolvedValue(undefined);
+  });
+
+  it("records voice.sip_routing_resolved with the routing header, header names and number counts, never a value", async () => {
+    database(["biz_1"]);
+    await post([
+      { name: "To", value: "<sip:proj_1@sip.api.openai.com>" },
+      { name: "Diversion", value: "<sip:+15815550100@twilio.example>;reason=unconditional" },
+      { name: "From", value: "<sip:+14165550134@example.com>" },
+      { name: "X-Twilio-CallSid", value: "CA0123456789abcdef0123456789abcdef" },
+      { name: "X-Carrier-Note", value: "+15815550100" },
+    ]);
+
+    const recorded = evidence();
+    expect(recorded).toEqual({
+      carrier: "twilio",
+      routedBy: "diversion",
+      headers: ["diversion", "from", "to", "x-twilio-callsid"],
+      otherHeaderCount: 1,
+      diversionNumbers: 1,
+      toNumbers: 0,
+      pCalledPartyIdNumbers: 0,
+      historyInfoNumbers: 0,
+      lobbystackCalledNumbers: 0,
+      twilioCallSid: true,
+      telnyxConnection: false,
+      telnyxConnectionMatches: null,
+      routedOutsideTo: true,
+      noNumber: false,
+    });
+    expectNoValues(recorded);
+  });
+
+  it("routes by a Diversion listed ahead of the To number, as before, and records that To didn't pick it", async () => {
+    database(["biz_2", "biz_1"]);
+    await post([
+      { name: "To", value: "<sip:+15815550100@sip.telnyx.com>" },
+      { name: "Diversion", value: "<sip:+14185550199@example.com>" },
+      { name: "From", value: "<sip:+14165550134@example.com>" },
+    ]);
+
+    expect(params(mocks.execute.mock.calls[0]![0])).toEqual(["+14185550199", "+15815550100"]);
+    expect(mocks.startLivePhoneCall).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ businessId: "biz_2", to: "+14185550199" }));
+    expect(evidence()).toMatchObject({ carrier: "unknown", routedBy: "diversion", diversionNumbers: 1, toNumbers: 1, routedOutsideTo: true, twilioCallSid: false });
+  });
+
+  it("routes by a forged X-LobbyStack-Called when no other header names a number, as before, and records it came without Twilio's headers", async () => {
+    database(["biz_1"]);
+    await post([
+      { name: "To", value: "<sip:proj_1@sip.api.openai.com>" },
+      { name: "X-LobbyStack-Called", value: "tel:+15815550100" },
+      { name: "From", value: "<sip:+14165550134@example.com>" },
+    ]);
+
+    expect(params(mocks.execute.mock.calls[0]![0])).toEqual(["+15815550100"]);
+    expect(mocks.startLivePhoneCall).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ businessId: "biz_1", to: "+15815550100" }));
+    const recorded = evidence();
+    expect(recorded).toMatchObject({ carrier: "unknown", routedBy: "x-lobbystack-called", lobbystackCalledNumbers: 1, toNumbers: 0, twilioCallSid: false, routedOutsideTo: true });
+    expectNoValues(recorded);
+  });
+
+  it("routes a Telnyx call by To when its connection names another number, as before, and warns without values", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    database(["biz_1"], "+19302131887");
+    await post([
+      { name: "To", value: "<sip:+15815550100@sip.telnyx.com>" },
+      { name: "From", value: "<sip:+14165550134@sip.telnyx.com>" },
+      { name: "X-Telnyx-Connection-id", value: "3081653174382102176" },
+    ]);
+
+    // The business lookup is the same one, by To's number alone.
+    expect(mocks.execute.mock.calls.map(([query]) => params(query))).toEqual([["+15815550100"], ["3081653174382102176"]]);
+    expect(mocks.startLivePhoneCall).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ businessId: "biz_1", to: "+15815550100" }));
+    expect(mocks.accept).toHaveBeenCalledOnce();
+    const recorded = evidence();
+    expect(recorded).toMatchObject({ carrier: "telnyx", routedBy: "to", telnyxConnection: true, telnyxConnectionMatches: false, routedOutsideTo: false });
+    expectNoValues(recorded);
+    expect(warn).toHaveBeenCalledWith("[live] X-Telnyx-Connection-id doesn't name the routed number's connection");
+    expectNoValues(warn.mock.calls);
+  });
+
+  it("records a Telnyx connection that names the routed number, and leaves the call alone when that check fails", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const headers = [{ name: "To", value: "<sip:+15815550100@sip.telnyx.com>" }, { name: "X-Telnyx-Connection-id", value: "3081653174382102176" }];
+    database(["biz_1"], "+15815550100");
+    await post(headers);
+    expect(evidence()).toMatchObject({ telnyxConnectionMatches: true });
+
+    mocks.recordEvent.mockClear();
+    database(["biz_1"], new Error("connection terminated"));
+    const response = await post(headers);
+    expect(response.status).toBe(200);
+    expect(mocks.accept).toHaveBeenCalledTimes(2);
+    expect(evidence()).toMatchObject({ telnyxConnectionMatches: null });
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("logs the evidence of a call nothing routes, since there is no business to record it against", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    await post([{ name: "To", value: "<sip:proj_1@sip.api.openai.com>" }, { name: "From", value: "<sip:+14165550134@example.com>" }]);
+
+    expect(mocks.recordEvent).not.toHaveBeenCalled();
+    const logged = info.mock.calls.map(([line]) => JSON.parse(String(line)) as Record<string, unknown>).find((line) => line.event === "live.sip_routing");
+    expect(logged).toMatchObject({ routedBy: "none", noNumber: true, routedOutsideTo: null, headers: ["from", "to"] });
+    expectNoValues(logged);
   });
 });

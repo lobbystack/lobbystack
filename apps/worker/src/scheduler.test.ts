@@ -18,9 +18,9 @@ describe("worker schedulers", () => {
 
     await configureSchedulers(queues, [{ id: "business-a", active: true }, { id: "business-b", active: true }]);
 
-    expect(upsertJobScheduler).toHaveBeenCalledTimes(33);
+    expect(upsertJobScheduler).toHaveBeenCalledTimes(40);
     const tenantCalls = upsertJobScheduler.mock.calls.filter((call) => call[2].data.businessId !== null);
-    expect(tenantCalls).toHaveLength(24);
+    expect(tenantCalls).toHaveLength(28);
     expect(tenantCalls.filter((call) => call[2].data.type === "api.retention")).toHaveLength(2);
     for (const call of tenantCalls) {
       expect(call[2].data.businessId).toMatch(/^business-[ab]$/);
@@ -42,6 +42,14 @@ describe("worker schedulers", () => {
     expect(upsertJobScheduler.mock.calls.filter((call) => call[2].data.type === "billing.chargeExtraNumbers").map((call) => [call[0], call[1], call[2].data.queue, call[2].data.businessId])).toEqual([
       ["extra-number-charges", { every: 60 * 60_000 }, "maintenance", null],
     ]);
+    // Plans are compared with Polar by one daily job across every business.
+    expect(upsertJobScheduler.mock.calls.filter((call) => call[2].data.type === "billing.syncPolar").map((call) => [call[0], call[1], call[2].data.queue, call[2].data.businessId])).toEqual([
+      ["polar-billing-sync", { every: 24 * 60 * 60_000 }, "maintenance", null],
+    ]);
+    // Numbers are compared with each carrier account's list by one daily job across every business.
+    expect(upsertJobScheduler.mock.calls.filter((call) => call[2].data.type === "phoneNumber.reconcileCarrier").map((call) => [call[0], call[1], call[2].data.queue, call[2].data.businessId])).toEqual([
+      ["carrier-number-reconcile", { every: 24 * 60 * 60_000 }, "maintenance", null],
+    ]);
     // So are their lifecycles: one hourly job sends every partner the clock.
     expect(upsertJobScheduler.mock.calls.filter((call) => call[2].data.type === "partnerLifecycle.advance").map((call) => [call[0], call[1], call[2].data.queue, call[2].data.businessId])).toEqual([
       ["partner-lifecycle", { every: 60 * 60_000 }, "maintenance", null],
@@ -49,6 +57,10 @@ describe("worker schedulers", () => {
     // The Partner endpoints' idempotency records go by one hourly job across every partner.
     expect(upsertJobScheduler.mock.calls.filter((call) => call[2].data.type === "api.partnerRetention").map((call) => [call[0], call[1], call[2].data.queue, call[2].data.businessId])).toEqual([
       ["partner-api-retention", { every: 60 * 60_000 }, "maintenance", null],
+    ]);
+    // The free trial marks outlive their businesses, so one hourly job prunes them all.
+    expect(upsertJobScheduler.mock.calls.filter((call) => call[2].data.type === "numberTrial.pruneMarks").map((call) => [call[0], call[1], call[2].data.queue, call[2].data.businessId])).toEqual([
+      ["number-trial-marks-retention", { every: 60 * 60_000 }, "maintenance", null],
     ]);
     // Partners' own domains are checked by one job a minute across every partner.
     expect(upsertJobScheduler.mock.calls.filter((call) => call[2].data.type === "partnerDomain.check").map((call) => [call[0], call[1], call[2].data.queue, call[2].data.businessId])).toEqual([
@@ -65,6 +77,8 @@ describe("worker schedulers", () => {
     expect(every("operator-daily-summary:a")).toBe(60 * 60_000);
     expect(every("outbox-backlog-sample:a")).toBe(5 * 60_000);
     expect(every("telemetry-flush:a")).toBe(5 * 60_000);
+    // The weekly website reads are queued by an hourly check; each source's own slot spreads them across the week.
+    expect(every("website-refresh:a")).toBe(60 * 60_000);
   });
 
   it("drops the per-minute jobs of a dormant business, keeps its cleanup jobs and flushes its telemetry hourly", async () => {
@@ -78,12 +92,14 @@ describe("worker schedulers", () => {
       "outbox-backlog-sample:dormant",
     ]);
     const tenantTypes = upsertJobScheduler.mock.calls.filter((call) => call[2].data.businessId === "dormant").map((call) => call[2].data.type);
-    expect(tenantTypes).toHaveLength(10);
+    expect(tenantTypes).toHaveLength(12);
     // Product updates reach a dormant business once a day, so they wait when the owner comes back.
     expect(upsertJobScheduler).toHaveBeenCalledWith("product-updates:dormant", { every: 24 * 60 * 60_000 }, expect.anything());
     expect(tenantTypes).toContain("privacy.scrubMessage");
     // A trial must still end, and its emails go out, when the owner stops calling.
     expect(tenantTypes).toContain("numberTrial.sweep");
+    // A carrier's review of the business's documents is read every half hour, used or not.
+    expect(upsertJobScheduler).toHaveBeenCalledWith("number-registration-sweep:dormant", { every: 30 * 60_000 }, expect.anything());
     expect(upsertJobScheduler).toHaveBeenCalledWith("telemetry-flush:dormant", { every: 60 * 60_000 }, expect.anything());
   });
 
@@ -98,10 +114,10 @@ describe("worker schedulers", () => {
     expect(upsertJobScheduler).not.toHaveBeenCalled();
     expect(removeJobScheduler).not.toHaveBeenCalled();
 
-    // b goes dormant: only its three per-minute schedulers change.
+    // b goes dormant: only its per-minute and hourly schedulers change.
     await configureSchedulers(queues, [{ id: "a", active: true }, { id: "b", active: false }], applied);
     expect(removeJobScheduler.mock.calls.map((call) => call[0]).sort()).toEqual(["operator-daily-summary:b", "outbox-backlog-sample:b"]);
-    expect(upsertJobScheduler.mock.calls.map((call) => [call[0], call[1]])).toEqual([["telemetry-flush:b", { every: 60 * 60_000 }], ["product-updates:b", { every: 24 * 60 * 60_000 }]]);
+    expect(upsertJobScheduler.mock.calls.map((call) => [call[0], call[1]])).toEqual([["telemetry-flush:b", { every: 60 * 60_000 }], ["product-updates:b", { every: 24 * 60 * 60_000 }], ["website-refresh:b", { every: 24 * 60 * 60_000 }]]);
     upsertJobScheduler.mockClear();
     removeJobScheduler.mockClear();
 
@@ -112,6 +128,7 @@ describe("worker schedulers", () => {
       "api-retention:b",
       "calendar-reconcile:b",
       "instagram-token-refresh:b",
+      "number-registration-sweep:b",
       "number-trial-sweep:b",
       "pending-upload-cleanup:b",
       "phone-number-reclaim:b",
@@ -119,6 +136,7 @@ describe("worker schedulers", () => {
       "product-updates:b",
       "telemetry-flush:b",
       "unit-economics-rollup:b",
+      "website-refresh:b",
     ]);
     expect([...applied.keys()].some((name) => name.endsWith(":b"))).toBe(false);
   });
@@ -131,7 +149,7 @@ describe("worker schedulers", () => {
     upsertJobScheduler.mockClear();
 
     await configureSchedulers(queues, [], applied);
-    expect(upsertJobScheduler.mock.calls.map((call) => call[0])).toEqual(["prospect-demo-expiry", "affiliate-payout", "calendar-retired-sweep", "partner-number-charges", "extra-number-charges", "partner-lifecycle", "partner-domain-check", "partner-api-retention", "live-orphan-recovery"]);
+    expect(upsertJobScheduler.mock.calls.map((call) => call[0])).toEqual(["prospect-demo-expiry", "affiliate-payout", "calendar-retired-sweep", "partner-number-charges", "extra-number-charges", "polar-billing-sync", "carrier-number-reconcile", "partner-lifecycle", "partner-domain-check", "partner-api-retention", "number-trial-marks-retention", "live-orphan-recovery"]);
   });
 
   it("does not register tenant jobs when no businesses are available", async () => {
@@ -140,7 +158,7 @@ describe("worker schedulers", () => {
 
     await configureSchedulers(queues as never);
 
-    expect(upsertJobScheduler).toHaveBeenCalledTimes(8);
+    expect(upsertJobScheduler).toHaveBeenCalledTimes(11);
     expect(upsertJobScheduler.mock.calls.map((call) => call[2].data)).toEqual(expect.arrayContaining([
       expect.objectContaining({ type: "affiliate.generatePayoutRun", businessId: null }),
       // Kept tokens go a week after a disconnect in any business, listed or not.
@@ -150,6 +168,8 @@ describe("worker schedulers", () => {
       expect.objectContaining({ type: "partnerLifecycle.advance", businessId: null }),
       expect.objectContaining({ type: "partnerDomain.check", businessId: null }),
       expect.objectContaining({ type: "api.partnerRetention", businessId: null }),
+      expect.objectContaining({ type: "numberTrial.pruneMarks", businessId: null }),
+      expect.objectContaining({ type: "phoneNumber.reconcileCarrier", businessId: null }),
     ]));
   });
 });

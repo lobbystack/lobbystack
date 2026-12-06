@@ -40,6 +40,23 @@ def var_file(environment: str) -> str:
     return f"./environments/{environment}.tfvars"
 
 
+def subscription_variable(environment: str) -> str:
+    """The environment variable that holds the environment's Azure subscription id, such as AZURE_SUBSCRIPTION_ID_DEV.
+
+    Each environment has its own, so a command for prod never takes dev's subscription. The ids stay out of git.
+    """
+    return f"AZURE_SUBSCRIPTION_ID_{environment.upper()}"
+
+
+def subscription_for(environment: str) -> str:
+    return os.environ.get(subscription_variable(environment), "").strip()
+
+
+def var_args(environment: str) -> list[str]:
+    """The variable arguments every terraform command for the environment takes: its tfvars file and its subscription."""
+    return [f"-var-file={var_file(environment)}", f"-var=subscription_id={subscription_for(environment)}"]
+
+
 def workspace_for(environment: str) -> str:
     return "default" if environment == DEFAULT_WORKSPACE_ENVIRONMENT else environment
 

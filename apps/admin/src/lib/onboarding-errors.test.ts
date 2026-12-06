@@ -47,11 +47,16 @@ describe("getSafeOnboardingErrorMessage", () => {
     ).toBe("number.trialAccountPurchaseLimit");
   });
 
-  it("explains the phone step's refusals in the owner's language", () => {
+  it("shows one line for every refused phone, whatever the reason", () => {
     const refusal = (code: string) => getSafeOnboardingErrorMessage(Object.assign(new Error("server text"), { code }), t, "verifyPhone.sendFailed");
     expect(refusal("phone_number_invalid")).toBe("verifyPhone.errors.invalidNumber");
-    expect(refusal("phone_voip_refused")).toBe("verifyPhone.errors.voip");
-    expect(refusal("phone_country_mismatch")).toBe("verifyPhone.errors.countryMismatch");
+    expect(refusal("phone_not_accepted")).toBe("verifyPhone.errors.notAccepted");
     expect(refusal("something_else")).toBe("verifyPhone.sendFailed");
+  });
+
+  it("shows the number step's neutral refusals in the owner's language", () => {
+    const refusal = (code: string) => getSafeOnboardingErrorMessage(Object.assign(new Error("server text"), { code }), t, "number.searchFailed");
+    expect(refusal("number_trial_unavailable")).toBe("number.planRequired");
+    expect(refusal("number_country_unavailable")).toBe("number.countryUnavailable");
   });
 });

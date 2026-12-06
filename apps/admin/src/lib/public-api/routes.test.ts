@@ -860,7 +860,7 @@ describe("notification preferences", () => {
     const change = { email_enabled: false, events: { voice_message: { email: false } }, daily_summary: { enabled: true, send_time: "08:30" } };
     expect((await update(change)).status).toBe(200);
     expect(domain.updateNotificationPreferencesForApi).toHaveBeenCalledWith(appContext, expect.anything(), change, { userId: actingUserId, phoneVerified: true });
-    for (const bad of [{ events: { ai_reply_failed: { email: false } } }, { events: { voice_message: { push: true } } }, { daily_summary: { send_time: "8:30" } }, { daily_summary: { send_time: "24:00" } }, { email_enabled: "no" }, { sms_consent: true }]) {
+    for (const bad of [{ events: { weekly_digest: { email: false } } }, { events: { voice_message: { push: true } } }, { daily_summary: { send_time: "8:30" } }, { daily_summary: { send_time: "24:00" } }, { email_enabled: "no" }, { sms_consent: true }]) {
       expect((await update(bad)).status, JSON.stringify(bad)).toBe(400);
     }
     expect(domain.updateNotificationPreferencesForApi).toHaveBeenCalledTimes(1);
@@ -1015,11 +1015,7 @@ describe("widget keys", () => {
   it("lists keys and creates one with the script tag served from the dashboard", async () => {
     domain.listWidgetKeysForApi.mockResolvedValue([widgetKey]);
     expect(await (await v1.listWidgetKeys(call("/widget-keys"))).json()).toEqual({ data: [widgetKey], next_cursor: null, has_more: false });
-    // Website chat is a restricted capability, so issuing keys needs the deployment to turn it on.
-    const response403 = await create({ allowed_origins: [] });
-    expect(response403.status).toBe(403);
     vi.stubEnv("APP_BASE_URL", "https://app.lobbystack.example/dashboard");
-    vi.stubEnv("WIDGET_KEY_ISSUANCE_ENABLED", "true");
     try {
       domain.createWidgetKeyForApi.mockResolvedValue({ ...widgetKey, key: "wk_live_x", embed_snippet: "<script></script>" });
       const response = await create({ label: "Site", allowed_origins: ["https://example.com/contact"], config: { color: "#0f766e", lead_form: { enabled: true, require_email: true } } });
@@ -1655,7 +1651,6 @@ describe("a partner's platform keys on v1 routes", () => {
 
   it("puts a partner business's widget script tag and calendar link on the partner's domain", async () => {
     vi.stubEnv("APP_BASE_URL", "https://app.lobbystack.example");
-    vi.stubEnv("WIDGET_KEY_ISSUANCE_ENABLED", "true");
     for (const [name, value] of Object.entries({ GOOGLE_CLIENT_ID: "client", GOOGLE_CLIENT_SECRET: "secret", GOOGLE_REDIRECT_URI: "https://app.lobbystack.example/api/calendar/google/callback", ENCRYPTION_KEY: "calendar-test-key", BETTER_AUTH_SECRET: "link-test-secret" })) vi.stubEnv(name, value);
     domain.brandForBusiness.mockResolvedValue({ kind: "partner", origin: "https://acme.portal.example" });
     domain.createWidgetKeyForApi.mockResolvedValue({ id: "7b8c9d0e-1f2a-4b3c-8d4e-5f6a7b8c9d0e", key: "wk_live_x", embed_snippet: "<script></script>" });

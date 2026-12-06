@@ -7,7 +7,7 @@ author: "LobbyStack Team"
 category: "Product updates"
 featured: false
 coverImage: "/illustrations/white-label-ai-receptionist-hero.webp"
-coverImageAlt: "Beige LobbyStack cover card with the title How we built an open source white label AI receptionist"
+coverImageAlt: "Cream cover with a soft shadow and the title “How we built an open source white label AI receptionist”"
 locale: "en"
 canonicalSlug: "white-label-ai-receptionist"
 ---
@@ -57,7 +57,7 @@ A few places still show LobbyStack, and we chose to say so on the [White Label p
 
 - **Texts.** Every business texts from our verified toll-free number. Carriers expect that number's verified brand in the first text and in HELP replies, so those name LobbyStack next to the business. Every other text names only the business.
 - **Google sign-in.** It would show our Google app's name, so partner domains offer email and password sign-in only.
-- **Google Calendar and Instagram.** Their consent screens show our app's name. The callback returns to the partner's domain.
+- **Google Calendar.** Its consent screen shows our app's name. The callback returns to the partner's domain.
 
 ## One pool of minutes for every client
 
@@ -97,7 +97,7 @@ Agencies sell the same setup many times, so we built three tools for repeat work
 
 **Templates** copy a business's receptionist settings, hours, services, rules, FAQs, texts and documents. They leave out what belongs to one business: its name, website, phone numbers, owner and the greeting that names it. Templates use the same file format as `lobbystack onboard`, our command line tool, so we only had to maintain one format.
 
-**Demos** build a receptionist from a prospect's website. The agency publishes it, sends a secure link on its own domain, and the prospect talks to a receptionist that already knows their business. When the prospect claims it, the demo becomes one of the partner's businesses with the prospect as owner. Demo calls draw on the partner's pool like any client's calls, so a Free partner can run a few demos on its 30 minutes.
+**Demos** build a receptionist from a prospect's website. The agency publishes it, sends a secure link on its own domain, and the prospect talks to a receptionist that already knows their business. When the prospect claims it, the demo becomes one of the partner's businesses with the prospect as owner. Demo calls draw on the partner's pool like any client's calls, so a Free partner can run a few demos on its 30 minutes a month.
 
 **Platform keys** let an agency's own code create businesses through the [v1 API](/docs/api/). A partner makes keys in its console, and a key reaches only that partner's businesses. The same key works with `lobbystack onboard`, which builds a business from one YAML file and changes only what differs when you run it again.
 
@@ -145,7 +145,7 @@ It's an AI receptionist that an agency or reseller sells to clients under its ow
 
 ### How much does LobbyStack White Label cost?
 
-The Free tier costs $0 and includes 30 voice minutes, 50 chats and one 14-day trial number. Paid tiers cost $49, $199 and $499 a month, as of October 2026, each with a larger shared pool and included phone numbers.
+The Free tier costs $0 and includes 30 voice minutes and 50 chats a month, plus one 14-day trial number. Paid tiers cost $49, $199 and $499 a month, as of October 2026, each with a larger shared pool and included phone numbers.
 
 ### Can I self-host LobbyStack White Label?
 
@@ -153,7 +153,7 @@ Yes. The code is MIT licensed, and every partner feature works on your own serve
 
 ### Do my clients ever see the LobbyStack name?
 
-On sign-in, the dashboard, emails and the widget, they see your brand. The first text to each customer and HELP replies name LobbyStack, as carriers require, and the Google Calendar and Instagram consent screens show our app's name.
+On sign-in, the dashboard, emails and the widget, they see your brand. The first text to each customer and HELP replies name LobbyStack, as carriers require, and the Google Calendar consent screen shows our app's name.
 
 ## Try it
 

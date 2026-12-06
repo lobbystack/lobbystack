@@ -76,7 +76,7 @@ Cene se računaju po minutu ili po pozivu. LobbyStack Starter je 3. novembra 202
 
 ### Da li AI telefonski asistent govori francuski?
 
-Da, ako proizvod to podržava. LobbyStack počinje poziv na francuskom kada je to Vaš podrazumevani jezik i odgovara na više od 70 jezika uz OpenAI GPT-Live. Ne obećavamo kvebečki akcenat, pa ga preslušajte sa svojim izrazima pre nego što preusmerite liniju.
+Da, ako proizvod to podržava. LobbyStack govori više od 70 jezika uz OpenAI GPT-Live, uključujući francuski. Ne obećavamo kvebečki akcenat, pa ga preslušajte sa svojim izrazima pre nego što preusmerite liniju.
 
 ### Koja je razlika između AI telefonskog asistenta i AI glasovnog agenta?
 
@@ -88,7 +88,7 @@ Da. Kod svog telefonskog operatera uključite preusmeravanje na broj asistenta. 
 
 ### Mogu li da ga isprobam besplatno?
 
-Da. Besplatni paket LobbyStacka uključuje 30 minuta razgovora i besplatan američki ili kanadski broj na 14 dana, bez kartice. Tokom probe pozivi se prebacuju samo na mobilni broj koji ste potvrdili.
+Da. Besplatni paket LobbyStacka uključuje 30 minuta razgovora mesečno i besplatan američki ili kanadski broj na 14 dana, bez kartice. Tokom probe pozivi se prebacuju samo na mobilni broj koji ste potvrdili.
 
 ## Podesite svoj još večeras
 

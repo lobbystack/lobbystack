@@ -11,13 +11,15 @@ import { isBookingCalendarProvider } from "../calendarWriter";
 import type { DomainContext } from "./context";
 import { recordCallOutcomeInTransaction } from "./callOutcome";
 import { consumeAppointmentChangeVerificationInTransaction } from "./appointmentChanges";
-import { findOrCreateContactByPhone } from "./contacts";
+import { LINKED_SLOTS_MAX_AGE_MS } from "./calendarEventTypes";
+import { findOrCreateContactByEmail, findOrCreateContactByPhone } from "./contacts";
 import { recordSmsConsentAnswerInTransaction, smsConsentOnFile, type SmsConsentAnswer, type SmsConsentOnFile } from "./contactSmsConsent";
 import { recordProductEventBestEffort } from "./productEvents";
 import { CANCELLATION_CONFIRMATION, heldForCall, queueOperatorAlertInTransaction, RESCHEDULE_CONFIRMATION, rescheduleAppointmentReminderInTransaction, saveAppointmentVideoUrlInTransaction } from "./notifications";
 import { emitWebhookEventInTransaction } from "./publicApi/webhooks";
 import { APPOINTMENT_REQUESTS } from "./voice";
 import { bookingActor } from "./bookingActor";
+import { alertTime, callerLabel, notifyTeamInTransaction } from "./teamActivity";
 
 type BookingInput = {
   callId?: string;
@@ -25,7 +27,9 @@ type BookingInput = {
   serviceId: string;
   startsAt: string;
   timezone: string;
-  contactPhone: string;
+  /** A phone, an email or both. A website caller can book with only an email. */
+  contactPhone?: string;
+  contactEmail?: string;
   contactName?: string;
   sourceChannel: string;
   preferredStaffId?: string;
@@ -79,6 +83,8 @@ type Schedule = {
   /** Staff members' own working hours, for those who have them, and their time off. */
   staffHours: Map<string, HoursWindow[]>;
   staffClosures: Map<string, ClosureWindow[]>;
+  /** For a service linked to a calendar event type: its open start times from the last reconcile. */
+  calendarSlots?: { slots: string[]; syncedAt: Date | null };
 };
 
 /**
@@ -88,7 +94,7 @@ type Schedule = {
  * it after each staff lock so it never validates against stale rules.
  */
 async function loadSchedule(tx: DatabaseTransaction, input: { businessId: string; serviceId: string; from: Date }): Promise<Schedule> {
-  const [service] = await tx.select({ id: services.id, name: services.name, durationMinutes: services.durationMinutes }).from(services).where(and(eq(services.id, input.serviceId), eq(services.businessId, input.businessId), eq(services.active, true))).limit(1);
+  const [service] = await tx.select({ id: services.id, name: services.name, durationMinutes: services.durationMinutes, syncSource: services.syncSource, calendarSlots: services.calendarSlots, calendarSlotsSyncedAt: services.calendarSlotsSyncedAt }).from(services).where(and(eq(services.id, input.serviceId), eq(services.businessId, input.businessId), eq(services.active, true))).limit(1);
   const [business] = await tx.select({ timezone: businesses.timezone }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1);
   // 409: the API and MCP answer a turned-off service as a client error, not a 500.
   if (!service || !business) throw Object.assign(new Error("Service is not available."), { status: 409 });
@@ -119,6 +125,7 @@ async function loadSchedule(tx: DatabaseTransaction, input: { businessId: string
     closures: closureRows.filter((row) => !row.staffId).map(closureWindow),
     staffHours,
     staffClosures,
+    ...(service.syncSource === "calendar" ? { calendarSlots: { slots: Array.isArray(service.calendarSlots) ? service.calendarSlots : [], syncedAt: service.calendarSlotsSyncedAt ?? null } } : {}),
   };
 }
 
@@ -261,8 +268,50 @@ function openSlots(schedule: Schedule, startsAt: Date, staffIds: string[], busy:
 
 type AvailabilityCheck = { slots: AvailabilitySlot[]; reason?: UnavailableReason };
 
+/**
+ * A service linked to a Cal.com or Calendly event type: its open start times
+ * from the last reconcile, and the staff an appointment of it goes under. The
+ * event type's hosts decide who takes it, so LobbyStack books it under the
+ * staff that stand for the business. Null for a service that isn't linked.
+ */
+type LinkedService = { serviceId: string; serviceName: string; durationMinutes: number; timezone: string; slots: string[]; fresh: boolean; staffId: string | null };
+
+function linkedFromSchedule(schedule: Schedule): LinkedService | null {
+  if (!schedule.calendarSlots) return null;
+  const standing = schedule.activeStaffIds.find((id) => !schedule.employees.has(id)) ?? schedule.activeStaffIds[0];
+  const { slots, syncedAt } = schedule.calendarSlots;
+  return {
+    serviceId: schedule.serviceId, serviceName: schedule.serviceName, durationMinutes: schedule.serviceDurationMinutes, timezone: schedule.timezone, slots,
+    fresh: Boolean(syncedAt && Date.now() - syncedAt.getTime() <= LINKED_SLOTS_MAX_AGE_MS),
+    staffId: standing ?? null,
+  };
+}
+
+/** The linked service's slots LobbyStack hasn't booked since the provider listed them, after now. */
+async function openLinkedSlots(tx: DatabaseTransaction, input: { businessId: string; linked: LinkedService; ignoreAppointmentId?: string | undefined }): Promise<string[]> {
+  const now = Date.now();
+  const future = input.linked.slots.filter((slot) => Date.parse(slot) > now);
+  if (!future.length) return [];
+  const booked = await tx.select({ startsAt: appointments.startsAt }).from(appointments).where(and(eq(appointments.businessId, input.businessId), eq(appointments.serviceId, input.linked.serviceId), ne(appointments.status, "canceled"), input.ignoreAppointmentId ? ne(appointments.id, input.ignoreAppointmentId) : undefined, inArray(appointments.startsAt, future.map((slot) => new Date(slot)))));
+  const taken = new Set(booked.map((row) => row.startsAt.toISOString()));
+  return future.filter((slot) => !taken.has(slot));
+}
+
+async function linkedAvailability(tx: DatabaseTransaction, input: { businessId: string; linked: LinkedService; startsAt: string; ignoreAppointmentId?: string | undefined }): Promise<AvailabilityCheck> {
+  const { linked } = input;
+  if (!linked.fresh) return { slots: [], reason: "calendar_not_synced" };
+  if (!linked.staffId) return { slots: [], reason: "no_staff" };
+  const startsAt = new Date(input.startsAt);
+  if (!Number.isFinite(startsAt.getTime())) return { slots: [], reason: "taken" };
+  const open = await openLinkedSlots(tx, input);
+  if (!open.includes(startsAt.toISOString())) return { slots: [], reason: "taken" };
+  return { slots: [{ staffId: linked.staffId, serviceId: linked.serviceId, startsAt: startsAt.toISOString(), endsAt: new Date(startsAt.getTime() + linked.durationMinutes * 60_000).toISOString() }] };
+}
+
 async function availabilityInTransaction(tx: DatabaseTransaction, input: { businessId: string; serviceId: string; startsAt: string; staffIds?: string[]; ignoreAppointmentId?: string }): Promise<AvailabilityCheck> {
   const reference = await loadAvailabilityReference(tx, input);
+  const linked = linkedFromSchedule(reference);
+  if (linked) return await linkedAvailability(tx, { businessId: input.businessId, linked, startsAt: input.startsAt, ignoreAppointmentId: input.ignoreAppointmentId });
   // The schedule alone can rule the time out; then no bookings are read.
   const staffIds = staffForTime(reference, reference.startsAt, input.staffIds, Date.now());
   if (typeof staffIds === "string") return { slots: [], reason: staffIds };
@@ -301,6 +350,8 @@ export async function findOpeningsInTransaction(
 ): Promise<{ timezone: string; durationMinutes: number; openings: string[]; moreOpenings: number; reason?: NoOpeningsReason }> {
   const now = new Date();
   const loaded = await loadSchedule(tx, { businessId: input.businessId, serviceId: input.serviceId, from: now });
+  const linked = linkedFromSchedule(loaded);
+  if (linked) return await linkedOpenings(tx, { ...input, linked });
   const durationMinutes = bookingDuration(input.durationMinutes);
   const schedule = durationMinutes ? { ...loaded, serviceDurationMinutes: durationMinutes } : loaded;
   const found = { timezone: schedule.timezone, durationMinutes: schedule.serviceDurationMinutes };
@@ -333,6 +384,25 @@ export async function findOpeningsInTransaction(
   return { ...found, openings: chosen.sort(), moreOpenings: openings.length - chosen.length };
 }
 
+/** A linked service's open times on the days asked, nearest the preferred time first, as findOpeningsInTransaction gives them. */
+async function linkedOpenings(
+  tx: DatabaseTransaction,
+  input: { businessId: string; linked: LinkedService; dates: string[]; preferredMinutes?: number; limit?: number; spread?: boolean; ignoreAppointmentId?: string },
+): Promise<{ timezone: string; durationMinutes: number; openings: string[]; moreOpenings: number; reason?: NoOpeningsReason }> {
+  const { linked } = input;
+  const found = { timezone: linked.timezone, durationMinutes: linked.durationMinutes };
+  if (!linked.fresh) return { ...found, openings: [], moreOpenings: 0, reason: "calendar_not_synced" };
+  if (!linked.staffId) return { ...found, openings: [], moreOpenings: 0, reason: "no_staff" };
+  const days = new Set(input.dates);
+  const open = (await openLinkedSlots(tx, input)).filter((slot) => days.has(DateTime.fromISO(slot, { zone: linked.timezone }).toISODate() ?? ""));
+  if (!open.length) return { ...found, openings: [], moreOpenings: 0, reason: "taken" };
+  const limit = input.limit ?? Infinity;
+  const minutes = (slot: string) => { const local = DateTime.fromISO(slot, { zone: linked.timezone }); return local.hour * 60 + local.minute; };
+  const nearest = input.preferredMinutes === undefined ? open : [...open].sort((left, right) => Math.abs(minutes(left) - input.preferredMinutes!) - Math.abs(minutes(right) - input.preferredMinutes!));
+  const chosen = input.spread ? spreadAcross([...open].sort(), limit) : nearest.slice(0, limit);
+  return { ...found, openings: [...chosen].sort(), moreOpenings: open.length - chosen.length };
+}
+
 /** Up to `limit` items, evenly spaced from the first to the last. */
 function spreadAcross(items: string[], limit: number): string[] {
   if (items.length <= limit) return items;
@@ -359,11 +429,25 @@ export async function bookAppointment(
     const durationMinutes = bookingDuration(input.durationMinutes);
     const notes = appointmentNotes(input.notes);
     const internalNotes = appointmentNotes(input.internalNotes);
-    const initialReference = await loadAvailabilityReference(tx, { businessId: input.businessId, serviceId: input.serviceId, startsAt: input.startsAt, durationMinutes });
-    const candidates = staffForTime(initialReference, initialReference.startsAt, input.preferredStaffId ? [input.preferredStaffId] : undefined, Date.now());
-    if (typeof candidates === "string") throw new BookingUnavailableError(candidates, "No staff member is available for this service.");
+    const contactPhone = input.contactPhone?.trim() || undefined;
+    const contactEmail = input.contactEmail?.trim() || undefined;
+    if (!contactPhone && !contactEmail) throw Object.assign(new Error("A booking needs a phone number or an email."), { status: 400, code: "invalid_request" });
     let selectedStaff: { id: string } | undefined;
     let selectedReference: AvailabilityReference | undefined;
+    const initialReference = await loadAvailabilityReference(tx, { businessId: input.businessId, serviceId: input.serviceId, startsAt: input.startsAt, durationMinutes });
+    // A linked service books one of the event type's slots at the event type's length, and its hosts take it.
+    if (linkedFromSchedule(initialReference)) {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`service:${input.serviceId}`}, 0))`);
+      const reference = await loadAvailabilityReference(tx, { businessId: input.businessId, serviceId: input.serviceId, startsAt: input.startsAt });
+      const linked = linkedFromSchedule(reference);
+      const check = linked ? await linkedAvailability(tx, { businessId: input.businessId, linked, startsAt: input.startsAt }) : { slots: [], reason: "taken" as const };
+      if (!check.slots.length) throw new BookingUnavailableError(check.reason ?? "taken", "The calendar doesn't offer this time.");
+      selectedStaff = { id: check.slots[0]!.staffId };
+      // No LobbyStack employee takes it, so none is named to the caller.
+      selectedReference = { ...reference, employees: new Map() };
+    }
+    const candidates = selectedStaff ? [] : staffForTime(initialReference, initialReference.startsAt, input.preferredStaffId ? [input.preferredStaffId] : undefined, Date.now());
+    if (typeof candidates === "string") throw new BookingUnavailableError(candidates, "No staff member is available for this service.");
     for (const candidateId of candidates) {
       await lockStaff(tx, candidateId);
       const reference = await loadAvailabilityReference(tx, { businessId: input.businessId, serviceId: input.serviceId, startsAt: input.startsAt, durationMinutes });
@@ -379,11 +463,15 @@ export async function bookAppointment(
     const reference = selectedReference;
     const startsAt = reference.startsAt;
     const endsAt = reference.endsAt;
-    const { contact, created: contactCreated } = await findOrCreateContactByPhone(tx, { businessId: input.businessId, phone: input.contactPhone, name: input.contactName });
+    const { contact, created: contactCreated } = contactPhone
+      ? await findOrCreateContactByPhone(tx, { businessId: input.businessId, phone: contactPhone, name: input.contactName })
+      : await findOrCreateContactByEmail(tx, { businessId: input.businessId, email: contactEmail!, name: input.contactName });
     const contactId = contact.id;
     // A caller's contact is made when the call starts, before anyone knows their name.
     if (input.contactName && !contactCreated) await tx.update(contacts).set({ name: input.contactName, updatedAt: new Date() }).where(and(eq(contacts.id, contactId), eq(contacts.businessId, input.businessId), isNull(contacts.name)));
-    await recordSmsConsentAnswerInTransaction(tx, { businessId: input.businessId, contactId, phone: input.contactPhone, contact, answer: input.smsConsent, source: "appointment_booking" });
+    // The email the caller confirmed fills a contact that has none, so the calendar books them as the attendee.
+    if (contactEmail && contactPhone) await tx.update(contacts).set({ email: contactEmail, updatedAt: new Date() }).where(and(eq(contacts.id, contactId), eq(contacts.businessId, input.businessId), isNull(contacts.email)));
+    if (contactPhone) await recordSmsConsentAnswerInTransaction(tx, { businessId: input.businessId, contactId, phone: contactPhone, contact, answer: input.smsConsent, source: "appointment_booking" });
     const [appointment] = await tx.insert(appointments).values({
       businessId: input.businessId,
       contactId,
@@ -401,15 +489,16 @@ export async function bookAppointment(
     if (!appointment) {
       throw new Error("Appointment could not be created.");
     }
-    const [confirmation] = await tx.insert(notifications).values({
+    // Texts need a phone. Someone who booked with only an email gets the calendar's own confirmation instead.
+    const [confirmation] = contactPhone ? await tx.insert(notifications).values({
       businessId: input.businessId,
       channel: "sms",
       kind: "booking_confirmation",
       relatedId: appointment.id,
       scheduledFor: new Date(),
       status: "pending",
-    }).onConflictDoNothing().returning({ id: notifications.id });
-    if (!confirmation) {
+    }).onConflictDoNothing().returning({ id: notifications.id }) : [];
+    if (contactPhone && !confirmation) {
       throw new Error("Booking confirmation notification could not be created.");
     }
     await enqueueOutbox(tx, {
@@ -428,7 +517,7 @@ export async function bookAppointment(
       dedupeKey: `appointment:${appointment.id}:updated:${appointment.revision}`,
       payload: { type: "appointment.updated", entityId: appointment.id, revision: appointment.revision },
     });
-    await enqueueOutbox(tx, {
+    if (confirmation) await enqueueOutbox(tx, {
       topic: "notification.dispatch",
       businessId: input.businessId,
       aggregateType: "appointment",
@@ -437,7 +526,7 @@ export async function bookAppointment(
       ...heldForCall(input.callId, { notificationId: confirmation.id }),
     });
     const reminderAt = new Date(startsAt.getTime() - 24 * 60 * 60 * 1000);
-    if (reminderAt > new Date()) {
+    if (contactPhone && reminderAt > new Date()) {
       const [reminder] = await tx.insert(notifications).values({
         businessId: input.businessId,
         channel: "sms",
@@ -463,9 +552,48 @@ export async function bookAppointment(
     if (input.operatorUserId) await tx.insert(auditLogs).values({ businessId: input.businessId, actorUserId: input.operatorUserId, eventType: "appointment_change.booked", entityType: "appointment", entityId: appointment.id, payload: changeAudit({ source: "operator", userId: input.operatorUserId }).payload });
     if (contactCreated) await emitWebhookEventInTransaction(tx, { businessId: input.businessId, type: "contact.created", resourceId: contactId });
     await emitWebhookEventInTransaction(tx, { businessId: input.businessId, type: "appointment.booked", resourceId: appointment.id });
+    if (AGENT_BOOKING_CHANNELS.has(input.sourceChannel)) await notifyAppointmentInTransaction(tx, { businessId: input.businessId, appointmentId: appointment.id, change: "booked", serviceName: reference.serviceName, startsAt, timezone: reference.timezone, caller: callerLabel(input.contactName, contactPhone, contactEmail), callId: input.callId });
     const employeeName = reference.employees.get(selectedStaff.id);
     return { appointmentId: appointment.id, contactId, staffId: selectedStaff.id, ...(employeeName ? { employeeName } : {}) };
   });
+}
+
+// The channels the agent answers. The dashboard and the API book too, but the team already knows about those.
+const AGENT_BOOKING_CHANNELS: ReadonlySet<string> = new Set(["voice", "web_voice", "web_chat", "instagram", "sms"]);
+
+/** The team's bell item and alert for an appointment the agent booked, or a caller cancelled or moved. */
+async function notifyAppointmentInTransaction(tx: DatabaseTransaction, input: { businessId: string; appointmentId: string; change: "booked" | "cancelled" | "moved"; serviceName: string; startsAt: Date; timezone: string; caller: string; callId?: string | undefined; revision?: number }): Promise<void> {
+  const when = alertTime(input.startsAt, input.timezone);
+  const who = input.caller || "A caller";
+  const alert = input.change === "booked"
+    ? { eventKind: "appointmentBooked" as const, subject: `New appointment: ${input.serviceName}`, body: `${who} booked ${input.serviceName} for ${when}.` }
+    : input.change === "cancelled"
+      ? { eventKind: "appointmentChanged" as const, subject: `Appointment cancelled: ${input.serviceName}`, body: `${who} cancelled ${input.serviceName} on ${when}.` }
+      : { eventKind: "appointmentChanged" as const, subject: `Appointment moved: ${input.serviceName}`, body: `${who} moved ${input.serviceName} to ${when}.` };
+  const key = `${input.change}:${input.appointmentId}${input.revision !== undefined ? `:${input.revision}` : ""}`;
+  await notifyTeamInTransaction(tx, {
+    businessId: input.businessId,
+    bell: {
+      kind: input.change === "booked" ? "appointment_booked" : "appointment_changed",
+      key: `appointment_${key}`,
+      params: { change: input.change, service: input.serviceName, startsAt: input.startsAt.toISOString(), timezone: input.timezone, caller: input.caller },
+      href: input.callId ? `/inbox?call=${input.callId}` : null,
+    },
+    alert: { ...alert, eventKey: `${alert.eventKind}:${key}` },
+  });
+}
+
+/** notifyAppointmentInTransaction for a caller's cancellation or move, reading what the team is told from the appointment. */
+async function notifyCallerChangeInTransaction(tx: DatabaseTransaction, input: { businessId: string; appointmentId: string; change: "cancelled" | "moved"; callId?: string | undefined }): Promise<void> {
+  const [row] = await tx.select({ startsAt: appointments.startsAt, revision: appointments.revision, serviceName: services.name, contactName: contacts.name, contactPhone: contacts.phone, contactEmail: contacts.email, timezone: businesses.timezone })
+    .from(appointments)
+    .innerJoin(services, eq(services.id, appointments.serviceId))
+    .innerJoin(contacts, eq(contacts.id, appointments.contactId))
+    .innerJoin(businesses, eq(businesses.id, appointments.businessId))
+    .where(and(eq(appointments.id, input.appointmentId), eq(appointments.businessId, input.businessId)))
+    .limit(1);
+  if (!row) return;
+  await notifyAppointmentInTransaction(tx, { businessId: input.businessId, appointmentId: input.appointmentId, change: input.change, serviceName: row.serviceName, startsAt: row.startsAt, timezone: row.timezone, caller: callerLabel(row.contactName, row.contactPhone, row.contactEmail), callId: input.callId, revision: row.revision });
 }
 
 async function recordAppointmentChange(
@@ -754,14 +882,18 @@ export async function rescheduleAppointmentForCaller(
   context: DomainContext,
   input: { businessId: string; agentId?: string; appointmentId: string; callerPhone: string; startsAt: string; verificationId: string; callId?: string },
 ): Promise<{ appointmentId: string; serviceId: string; startsAt: Date; endsAt: Date } | null> {
-  const result = await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => await rescheduleAppointmentInTransaction(tx, {
-    businessId: input.businessId,
-    appointmentId: input.appointmentId,
-    startsAt: input.startsAt,
-    callerPhone: input.callerPhone,
-    change: { source: "caller", ...(input.callId ? { callId: input.callId } : {}) },
-    beforeUpdate: async () => await consumeAppointmentChangeVerificationInTransaction(tx, { businessId: input.businessId, agentId: input.agentId, verificationId: input.verificationId, appointmentId: input.appointmentId, callerPhone: input.callerPhone, action: "reschedule" }),
-  }));
+  const result = await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
+    const moved = await rescheduleAppointmentInTransaction(tx, {
+      businessId: input.businessId,
+      appointmentId: input.appointmentId,
+      startsAt: input.startsAt,
+      callerPhone: input.callerPhone,
+      change: { source: "caller", ...(input.callId ? { callId: input.callId } : {}) },
+      beforeUpdate: async () => await consumeAppointmentChangeVerificationInTransaction(tx, { businessId: input.businessId, agentId: input.agentId, verificationId: input.verificationId, appointmentId: input.appointmentId, callerPhone: input.callerPhone, action: "reschedule" }),
+    });
+    if (moved) await notifyCallerChangeInTransaction(tx, { businessId: input.businessId, appointmentId: moved.appointmentId, change: "moved", callId: input.callId });
+    return moved;
+  });
   if (result) {
     await recordAppointmentChange(context, { name: "appointment.rescheduled", businessId: input.businessId, appointmentId: result.appointmentId, source: "caller" });
   }
@@ -782,6 +914,7 @@ export async function cancelAppointmentForCaller(
     const consumed = await consumeAppointmentChangeVerificationInTransaction(tx, { businessId: input.businessId, agentId: input.agentId, verificationId: input.verificationId, appointmentId: input.appointmentId, callerPhone: input.callerPhone, action: "cancel" });
     if (!consumed) return null;
     if (await cancelAppointmentInTransaction(tx, { businessId: input.businessId, appointmentId: row.id, change: { source: "caller", ...(input.callId ? { callId: input.callId } : {}) } }) !== "cancelled") return null;
+    await notifyCallerChangeInTransaction(tx, { businessId: input.businessId, appointmentId: row.id, change: "cancelled", callId: input.callId });
     return { appointmentId: row.id, serviceId: row.serviceId, startsAt: row.startsAt, endsAt: row.endsAt, smsConsentOnFile: smsConsentOnFile(row) };
   });
   if (result) {

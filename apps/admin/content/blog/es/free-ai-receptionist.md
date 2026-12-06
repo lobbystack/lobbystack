@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Guías"
 featured: false
 coverImage: "/illustrations/free-ai-receptionist-hero.webp"
-coverImageAlt: "Portada beige claro con un pequeño patrón de puntos y el título «Free AI receptionist: plans, trials and limits in 2026» en letras negras"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «Free AI receptionist: plans, trials and limits in 2026»"
 locale: "es"
 canonicalSlug: "free-ai-receptionist"
 ---
@@ -110,13 +110,13 @@ Use los 30 minutos para:
 
 - escribir su saludo, sus reglas y su política de transferencias en lenguaje sencillo, y escuchar cómo la recepcionista las sigue
 - cargar su sitio web y sus preguntas frecuentes (hasta 1 MB de texto en Free) y hacerle las preguntas de sus clientes
-- probar con alguien que hable otro idioma: las llamadas empiezan en su idioma predeterminado, y la recepcionista cambia al idioma de quien llama, entre más de 70 idiomas con OpenAI GPT-Live
+- probar con alguien que hable otro idioma: la recepcionista habla más de 70 idiomas con OpenAI GPT-Live
 
 Cuando usa los 30 minutos, las llamadas de prueba se detienen hasta el mes siguiente o hasta que cambie de plan. Free guarda el historial de llamadas 30 días.
 
 | Plan de LobbyStack | Precio al mes | Incluye | Después |
 | --- | --- | --- | --- |
-| Free | $0 | 30 minutos de voz, número de EE. UU. o Canadá gratis durante 14 días | Las llamadas se detienen hasta el mes siguiente |
+| Free | $0 | 30 minutos de voz al mes, número de EE. UU. o Canadá gratis durante 14 días | Las llamadas se desvían a su número de transferencia hasta el mes siguiente |
 | Starter | $30, o $24 con pago anual | 150 minutos, un número del negocio | $0.20 por minuto |
 | Pro | $100, o $80 con pago anual | 500 minutos, un número del negocio | $0.18 por minuto |
 

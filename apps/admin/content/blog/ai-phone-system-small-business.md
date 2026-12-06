@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/ai-phone-system-small-business-hero.webp"
-coverImageAlt: "Light beige card with a small dot pattern and the title 'AI phone system for small businesses in France' in black text"
+coverImageAlt: "Cream cover with a soft shadow and the title “AI phone system for small businesses in France”"
 locale: "en"
 canonicalSlug: "ai-phone-system-small-business"
 ---
@@ -49,7 +49,7 @@ Entry plans published in France run from €23.99 a month for 250 minutes at Kon
 | [Callsens](https://callsens.fr/tarifs) Starter | €79 a month before VAT | 200 minutes, 5 simultaneous calls | €0.29 | No fee | 1 number included, country not stated | Google Calendar, Calendly |
 | [Elio](https://eliocall.com/tarifs) | €79 a month before VAT | 150 minutes | €0.39 | €879 before VAT, waived | You keep your number through call forwarding | Not stated for the standard plan |
 | [AirAgent](https://airagent.fr/tarifs/) Starter | €89 a month before VAT | "Jusqu'à 250 appels" (up to 250 calls), 1 simultaneous call | “+ 0,30 € par min HT” (€0.30 a minute) | Setup by an engineer from €490 | 1 number included, country not stated | Google Calendar, Cal.com |
-| [LobbyStack](/pricing/) Starter (ours) | $30 a month | 150 minutes, no plan limit on simultaneous calls | $0.20 | No fee | Number in the US, Canada, the UK, Australia or New Zealand | Google Calendar, Cal.com, Calendly |
+| [LobbyStack](/pricing/) Starter (ours) | $30 a month | 150 minutes, 10 simultaneous calls | $0.20 | No fee | Number in the US, Canada, the UK, Australia or New Zealand | Google Calendar, Cal.com, Calendly |
 
 - AirAgent shows “+ 0,30 € par min HT” under each price without saying whether it applies from the first minute. Its FAQ charges €0.30 a minute once you reach the plan's limits. Get this in writing.
 - Elio states its prices are "en vigueur au 4 octobre 2026" (in effect October 4, 2026). The other pages don't date their prices.
@@ -77,7 +77,7 @@ The table assumes 3 minutes per call: 120 minutes for 40 calls and 300 minutes f
 ### What the entry price leaves out
 
 - **Setup fees.** AirAgent charges from €490 for setup by an engineer and Tala €300 before VAT. Elio waives its setup, listed at €879 before VAT. Callsens, Konten and LobbyStack list none.
-- **Simultaneous calls.** Tala's and AirAgent's entry plans take one call at a time. An extra line costs €8 a month before VAT at Tala and €10 a month at AirAgent. Callsens Starter takes five. LobbyStack plans don't limit simultaneous calls; if you set an overage spending cap and reach it, new calls get a busy signal.
+- **Simultaneous calls.** Tala's and AirAgent's entry plans take one call at a time. An extra line costs €8 a month before VAT at Tala and €10 a month at AirAgent. Callsens Starter takes five. LobbyStack Starter takes 10 and Pro has no limit. If you set an overage spending cap and reach it, new calls get a busy signal.
 - **Text messages.** AirAgent charges €0.10 per text before VAT. Konten doesn't send texts. LobbyStack sends confirmation texts to US and Canadian numbers only.
 - **VAT.** Add 20% if you can't recover it: Callsens' €79 before VAT becomes €94.80.
 - **Trials.** Konten gives 100 minutes with no card, Tala 7 days for €1 before VAT, and Callsens 7 days (card required, nothing charged during the trial). Elio has no free trial.
@@ -101,7 +101,7 @@ LobbyStack charges $0.20 per extra minute, at the low end of the French plans in
 What works:
 
 - Starter at $30 for 150 minutes, then $0.20 a minute; Pro at $100 for 500 minutes, then $0.18. No setup fee.
-- Calls open in French if you set French as the default, then the receptionist answers in the caller's language: 70+ languages on OpenAI's GPT-Live. That helps if you serve tourists or international customers.
+- The receptionist speaks 70+ languages on OpenAI's GPT-Live, French included. That helps if you serve tourists or international customers.
 - Booking into Google Calendar, Cal.com or Calendly, transfers of urgent calls to your number, and a summary, transcript and recording of every call.
 - Calls under 10 seconds and calls the receptionist ends as spam don't count toward usage.
 - The code is MIT open source: a technical team can audit it or self-host it with its own OpenAI and Twilio accounts.
@@ -112,7 +112,7 @@ What doesn't, from France:
 - Billing in US dollars: the euro amount depends on the exchange rate and your bank.
 - Booking confirmation and reminder texts only go to US and Canadian numbers. Email alerts to your team work anywhere.
 - Google Calendar, Cal.com and Calendly are the only calendars, and there's no direct CRM or business-software integration: you connect other tools through signed webhooks or the REST API.
-- Transfers go to one number, with no introduction of the caller to the person who answers.
+- Transfers go to your transfer number, or to an employee's phone when the caller asks for them by name. The person who answers gets no introduction of the caller.
 
 Pick a French provider if you want a French number, texts to your customers' mobiles or an invoice in euros. Konten has the cheapest minute among the entry plans but doesn't book appointments, Callsens takes five calls at once on its entry plan, and Elio waives its setup fee. LobbyStack fits better if your callers speak many languages, if your team wants to host the code itself, or if you also operate in the US, Canada, the UK, Australia or New Zealand.
 
@@ -129,11 +129,11 @@ Pick a French provider if you want a French number, texts to your customers' mob
 
 ### Does an AI phone system speak French?
 
-Yes. The five French plans in this guide answer in French. LobbyStack opens each call in French if you set French as the default language, then answers in the caller's language, among 70+ languages. During the trial, test the accent and how it pronounces your street names, product names and staff names.
+Yes. The five French plans in this guide answer in French. LobbyStack speaks 70+ languages, French included. During the trial, test the accent and how it pronounces your street names, product names and staff names.
 
 ### Can I try an AI phone system for free?
 
-Yes, at several providers. Konten gives 100 minutes with no card, Callsens 7 days with nothing charged, and Tala 7 days for €1 before VAT. Elio has no free trial. LobbyStack's free plan gives you 30 browser voice minutes with no card and no telephone number, so it can't answer your business line.
+Yes, at several providers. Konten gives 100 minutes with no card, Callsens 7 days with nothing charged, and Tala 7 days for €1 before VAT. Elio has no free trial. LobbyStack's free plan gives you 30 voice minutes a month with no card. Its 14-day trial number is only for the US, Canada and Puerto Rico, so from France you test it with browser calls and it can't answer your business line.
 
 ### How is an AI phone system different from a phone answering service?
 
@@ -141,7 +141,7 @@ A phone answering service puts a person on the line and charges per call; an AI 
 
 ### Can an AI phone system transfer calls to a person?
 
-Yes, all five providers in this guide describe transfers to your team. You decide when: urgent calls, caller requests or certain hours. At LobbyStack, transfers go to one number. If a transfer fails, the receptionist tells the caller and offers to take a message, and your team can get an alert.
+Yes, all five providers in this guide describe transfers to your team. You decide when: urgent calls, caller requests or certain hours. At LobbyStack, transfers go to your transfer number, or to an employee's phone when the caller asks for them by name. If a transfer fails, the receptionist tells the caller and offers to take a message, and your team can get an alert.
 
 ### Do I need to switch phone carriers?
 
@@ -149,4 +149,4 @@ No. You keep your line and forward it to the AI phone system's number: all calls
 
 ## Test an AI phone system on your real calls
 
-Note last month's call count and average length, then compare two or three plans in the 40 and 100 call table. To test LobbyStack, the free plan gives you 30 browser voice minutes with no card and no telephone number. Call it in French with your hardest questions before you pay for a plan and set up forwarding. [Create a free account](https://app.lobbystack.com/en/signup) or [see pricing](/pricing/).
+Note last month's call count and average length, then compare two or three plans in the 40 and 100 call table. To test LobbyStack, the free plan gives you 30 voice minutes a month with no card. From France, you use them on browser calls, since the 14-day trial number is only for the US, Canada and Puerto Rico. Call it in French with your hardest questions before you pay for a plan and set up forwarding. [Create a free account](https://app.lobbystack.com/en/signup) or [see pricing](/pricing/).

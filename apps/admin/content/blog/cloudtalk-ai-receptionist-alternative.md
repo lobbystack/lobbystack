@@ -15,13 +15,13 @@ canonicalSlug: "cloudtalk-ai-receptionist-alternative"
 
 A **CloudTalk AI Receptionist alternative** should not require a contact-center subscription to answer and book calls. CloudTalk lists 200 AI minutes for $99 and 500 for $199, on top of its business-phone platform. LobbyStack includes 150 minutes for $30 and 500 for $100, with no CloudTalk seat requirement.
 
-You can test LobbyStack on Free with 30 voice minutes and a US or Canadian number free for 14 days. Starter and Pro include a dedicated number for telephone calls.
+You can test LobbyStack on Free with 30 voice minutes a month and a US or Canadian number free for 14 days. Starter and Pro include a dedicated number for telephone calls.
 
 ## CloudTalk vs LobbyStack at a glance
 
 | Area | CloudTalk AI Receptionist | LobbyStack |
 | --- | --- | --- |
-| Ongoing free plan | No; 50-minute first-month trial | 30 voice minutes, no card, US or Canadian number free for 14 days |
+| Ongoing free plan | No; 50-minute first-month trial | 30 voice minutes a month, no card, US or Canadian number free for 14 days |
 | AI entry | $99 for 200 minutes | $30 for 150 minutes |
 | 500-minute tier | $199 | $100 |
 | Base platform | CloudTalk user subscription required | No contact-center subscription required |
@@ -93,7 +93,7 @@ Choose CloudTalk when you need a business-phone or contact-center platform with 
 
 ## Choose LobbyStack when
 
-Choose LobbyStack when the receptionist is the main purchase. You get 30 free test minutes, 150 minutes for $30, 500 for $100, booking, handoff, SMS alerts, public code, and self-hosting without a required phone-platform subscription.
+Choose LobbyStack when the receptionist is the main purchase. You get 30 free test minutes a month, 150 minutes for $30, 500 for $100, booking, handoff, SMS alerts, public code, and self-hosting without a required phone-platform subscription.
 
 ## Sources
 

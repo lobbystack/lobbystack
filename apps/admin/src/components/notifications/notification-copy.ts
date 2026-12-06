@@ -27,6 +27,21 @@ export function notificationCopy(item: Pick<BusinessNotificationItem, "kind" | "
     return parsed && !Number.isNaN(parsed.getTime()) ? new Intl.DateTimeFormat(intlLocale(language), { dateStyle: "medium" }).format(parsed) : "";
   };
   const number = (value: unknown) => new Intl.NumberFormat(intlLocale(language)).format(count(value));
+  // An appointment's time in the business's zone, which the row carries.
+  const when = (value: unknown, zone: unknown) => {
+    const parsed = typeof value === "string" ? new Date(value) : null;
+    if (!parsed || Number.isNaN(parsed.getTime())) return "";
+    const options: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "short" };
+    try {
+      return new Intl.DateTimeFormat(intlLocale(language), { ...options, ...(text(zone) ? { timeZone: text(zone)! } : {}) }).format(parsed);
+    } catch {
+      return new Intl.DateTimeFormat(intlLocale(language), options).format(parsed);
+    }
+  };
+  const appointmentLine = () => {
+    const values = { service: text(p.service) ?? "", when: when(p.startsAt, p.timezone) };
+    return text(p.caller) ? k("line", { ...values, caller: p.caller }) : k("lineNoCaller", values);
+  };
   switch (item.kind) {
     case "trial_ending":
       return { title: k("title", { count: count(p.days) || 1 }), line: k("line") };
@@ -37,6 +52,8 @@ export function notificationCopy(item: Pick<BusinessNotificationItem, "kind" | "
     case "minutes_80":
     case "minutes_100":
       return { title: k("title"), line: k("line", { used: number(p.used), included: number(p.included) }) };
+    case "conversations_used":
+      return { title: k("title"), line: k("line", { included: number(p.included) }) };
     case "number_purchase_failed":
       return { title: text(p.number) ? k("title", { number: p.number }) : k("titleNoNumber"), line: k(p.unavailable ? "lineUnavailable" : "line") };
     case "number_release_soon":
@@ -56,8 +73,28 @@ export function notificationCopy(item: Pick<BusinessNotificationItem, "kind" | "
       return { title: k("title"), line: k("line", { count: count(p.pages), site: text(p.site) ?? "" }) };
     case "number_ready":
       return { title: k("title", { number: text(p.number) ?? "" }), line: k("line") };
+    case "website_refreshed": {
+      const site = text(p.site) ?? "";
+      const changed = count(p.updated) + count(p.added) + count(p.removed) > 0;
+      return { title: k("title"), line: changed ? k("line", { site, updated: number(p.updated), added: number(p.added), removed: number(p.removed) }) : k("lineNoChanges", { site }) };
+    }
+    case "call_handled": {
+      const outcome = ["booked", "transferred", "message"].includes(String(p.outcome)) ? String(p.outcome) : "answered";
+      return { title: text(p.caller) ? k("title", { caller: p.caller }) : k("titleNoCaller"), line: k(`line_${outcome}`) };
+    }
+    case "message_taken":
+      return { title: k("title"), line: text(p.caller) ? k("line", { caller: p.caller }) : k("lineNoCaller") };
+    case "appointment_booked":
+      return { title: k("title"), line: appointmentLine() };
+    case "appointment_changed":
+      return { title: k(p.change === "cancelled" ? "titleCancelled" : "titleMoved"), line: appointmentLine() };
+    case "number_registration_approved":
+    case "number_registration_rejected":
+      return { title: k("title"), line: k("line") };
     case "forwarding_detected":
       return { title: k("title"), line: k("line", { from: text(p.from) ?? "" }) };
+    case "calls_at_limit":
+      return { title: k("title"), line: k("line", { limit: number(p.limit) }) };
     case "invite_accepted":
       return { title: k("title", { email: text(p.email) ?? "" }), line: k("line") };
     case "product_update": {

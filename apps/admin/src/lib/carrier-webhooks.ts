@@ -27,11 +27,11 @@ async function businessByPhone(phone: string): Promise<string | undefined> {
  * forward. A forward to the dialled number or the line that forwarded the
  * call here would loop, so those get a busy signal.
  */
-export async function fallbackForCall(event: FallbackCallEvent): Promise<{ action: "forward"; to: string } | { action: "reject" }> {
+export async function fallbackForCall(event: FallbackCallEvent, provider: CarrierId): Promise<{ action: "forward"; to: string } | { action: "reject" }> {
   for (const to of event.dialled) {
     const businessId = await businessByPhone(to);
     if (!businessId) continue;
-    const forward = await resolveRefusedCallForward(createWorkerDomainContext(), { businessId, e164: to, forwardedFrom: event.forwardedFrom });
+    const forward = await resolveRefusedCallForward(createWorkerDomainContext(), { businessId, e164: to, forwardedFrom: event.forwardedFrom, provider });
     return forward ? { action: "forward", to: forward } : { action: "reject" };
   }
   return { action: "reject" };

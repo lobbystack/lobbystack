@@ -8,7 +8,7 @@ author: "Équipe LobbyStack"
 category: "Comparaisons"
 featured: false
 coverImage: "/illustrations/dental-answering-service-hero.webp"
-coverImageAlt: "Carte beige clair avec un petit motif de points et le titre « Dental answering services in 2026 » en lettres noires"
+coverImageAlt: "Couverture crème avec une ombre douce et le titre anglais « Dental answering services in 2026: live and AI »"
 locale: "fr"
 canonicalSlug: "dental-answering-service"
 ---
@@ -100,9 +100,9 @@ Peerlogic vend un standard téléphonique dentaire avec de l'IA par-dessus ([pag
 
 Le forfait Starter de LobbyStack coûte 30 $ par mois pour 150 minutes, puis 0,20 $ la minute. Pro coûte 100 $ pour 500 minutes, puis 0,18 $. En facturation annuelle, ils coûtent 24 $ et 80 $ par mois, et aucun forfait n'a de frais de mise en service. LobbyStack compte l'usage à la seconde et ne facture ni les appels indésirables ni les appels de moins de 10 secondes.
 
-Il répond à la ligne de votre cabinet quand vous la renvoyez : en débordement, à midi, hors heures ou pour chaque appel. Il recueille le nom d'un nouveau patient, son assureur et le motif de la visite, puis réserve un créneau libre dans Google Calendar, Cal.com ou Calendly selon vos heures d'ouverture. Si le patient accepte, il envoie par texto une confirmation et un rappel 24 heures avant aux numéros américains et canadiens. Vous décidez quels symptômes sont urgents, comme une enflure, de la fièvre ou une dent expulsée, et il transfère ces appels vers un seul numéro de garde. Chaque appel commence dans la langue par défaut du cabinet, et le réceptionniste change de langue quand un patient en parle une autre, parmi plus de 70 langues avec OpenAI GPT-Live.
+Il répond à la ligne de votre cabinet quand vous la renvoyez : en débordement, à midi, hors heures ou pour chaque appel. Il recueille le nom d'un nouveau patient, son assureur et le motif de la visite, puis réserve un créneau libre dans Google Calendar, Cal.com ou Calendly selon vos heures d'ouverture. Si le patient accepte, il envoie par texto une confirmation et un rappel 24 heures avant aux numéros américains et canadiens. Vous décidez quels symptômes sont urgents, comme une enflure, de la fièvre ou une dent expulsée, et il transfère ces appels vers votre numéro de transfert, par exemple le mobile du dentiste de garde. Chaque appel commence dans la langue par défaut du cabinet, et le réceptionniste change de langue quand un patient en parle une autre, parmi plus de 70 langues avec OpenAI GPT-Live.
 
-Ses limites comptent davantage dans un cabinet dentaire que dans la plupart des entreprises. LobbyStack ne revendique aucune conformité HIPAA. Il ne se connecte ni à Dentrix, ni à Open Dental, ni à Eaglesoft, ni à aucun autre logiciel de cabinet, donc votre équipe recopie les rendez-vous. Il ne vérifie pas l'assurance, ne mène pas de campagnes de rappel et ne répond pas aux textos des patients. L'auto-hébergement garde la copie des appels de LobbyStack sur vos propres serveurs, mais Twilio et OpenAI traitent toujours l'audio. Le forfait Free vous donne 30 minutes vocales et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. La page [réceptionniste IA pour cabinets dentaires](/fr/solutions/ai-receptionist-for-dental-offices/) détaille la configuration.
+Ses limites comptent davantage dans un cabinet dentaire que dans la plupart des entreprises. LobbyStack ne revendique aucune conformité HIPAA. Il ne se connecte ni à Dentrix, ni à Open Dental, ni à Eaglesoft, ni à aucun autre logiciel de cabinet, donc votre équipe recopie les rendez-vous. Il ne vérifie pas l'assurance, ne mène pas de campagnes de rappel et ne répond pas aux textos des patients. L'auto-hébergement garde la copie des appels de LobbyStack sur vos propres serveurs, mais Twilio et OpenAI traitent toujours l'audio. Le forfait Free vous donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. La page [réceptionniste IA pour cabinets dentaires](/fr/solutions/ai-receptionist-for-dental-offices/) détaille la configuration.
 
 ## Combien coûte un secrétariat dentaire téléphonique ?
 
@@ -169,7 +169,7 @@ Les services diffèrent sur qui décide de ce qui est urgent, sur la façon dont
 - **PATLive :** les agents transmettent les détails urgents à votre équipe de garde.
 - **Dentina :** le renvoi des urgences et des appels hors heures et les transferts accompagnés viennent avec Premium.
 - **Viva AI :** les urgences déclenchent des alertes, et Platinum mentionne le transfert d'appel en direct.
-- **LobbyStack (le nôtre) :** vous fixez les questions de tri et les réponses jugées urgentes, et il transfère vers un seul numéro de garde. Si le transfert échoue, il propose de prendre un message et votre équipe peut recevoir une alerte « Live call transfer failed ».
+- **LobbyStack (le nôtre) :** vous fixez les questions de tri et les réponses jugées urgentes, et il transfère les urgences vers votre numéro de transfert. Si le transfert échoue, il propose de prendre un message et votre équipe peut recevoir une alerte « Live call transfer failed ».
 
 Mettez vos propres consignes hors heures dans le script, avec vos mots, et faites-les approuver par votre dentiste. Testez un appel d'urgence chez chaque finaliste avant de signer.
 
@@ -185,7 +185,7 @@ Si votre cabinet exige un BAA, écartez tous les fournisseurs qui refusent d'en 
 
 ### 3. Passez trois appels de test
 
-Appelez chaque finaliste trois fois : un nouveau patient qui demande si vous acceptez son assurance, un patient avec une enflure à 21 h, et un patient qui déplace un détartrage. Passez-en un en espagnol si vos patients le parlent. Vérifiez le résumé, l'endroit où le rendez-vous est arrivé et si le téléphone de garde a sonné. Essais : SAS 14 jours, Dentina et Viva 30 jours, un essai gratuit chez PATLive, et LobbyStack Free, avec 30 minutes et un numéro américain ou canadien gratuit pendant 14 jours.
+Appelez chaque finaliste trois fois : un nouveau patient qui demande si vous acceptez son assurance, un patient avec une enflure à 21 h, et un patient qui déplace un détartrage. Passez-en un en espagnol si vos patients le parlent. Vérifiez le résumé, l'endroit où le rendez-vous est arrivé et si le téléphone de garde a sonné. Essais : SAS 14 jours, Dentina et Viva 30 jours, un essai gratuit chez PATLive, et LobbyStack Free, avec 30 minutes par mois et un numéro américain ou canadien gratuit pendant 14 jours.
 
 ### 4. Gardez le numéro du cabinet
 
@@ -211,7 +211,7 @@ Oui. Réglez votre opérateur pour renvoyer les appels sans réponse à midi et 
 
 ### Un secrétariat dentaire peut-il répondre en espagnol ?
 
-Oui. Ruby offre l'espagnol 24 h sur 24, PATLive de 8 h à 22 h, heure de l'Est, et SAS emploie des agents anglophones et hispanophones. Dentina couvre l'anglais et l'espagnol en Standard et jusqu'à 57 langues en Premium, et Viva annonce plus de 100 langues. LobbyStack répond dans la langue du patient, parmi plus de 70 langues, français compris.
+Oui. Ruby offre l'espagnol 24 h sur 24, PATLive de 8 h à 22 h, heure de l'Est, et SAS emploie des agents anglophones et hispanophones. Dentina couvre l'anglais et l'espagnol en Standard et jusqu'à 57 langues en Premium, et Viva annonce plus de 100 langues. LobbyStack répond dans la langue du patient, parmi plus de 70 langues, français compris. Pour les heures en espagnol et les frais d'autres services, consultez notre comparatif des [services de réponse téléphonique bilingues](/fr/blog/bilingual-answering-service/).
 
 ## Notre méthode de vérification
 
@@ -234,4 +234,4 @@ Sources :
 - **Un nouveau standard téléphonique avec l'IA incluse :** Peerlogic.
 - **Les appels en débordement et hors heures réservés dans Google Calendar, Cal.com ou Calendly pour 30 $ à 100 $ par mois, sans exigence HIPAA de votre revue de conformité :** LobbyStack.
 
-Vous voulez entendre LobbyStack prendre l'appel d'un nouveau patient avant de payer ? [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) et testez-le avec 30 minutes vocales et un numéro gratuit pendant 14 jours, sans carte. Comparez ensuite les forfaits sur la [page tarifaire de LobbyStack](/fr/pricing/), ou lisez comment il gère les appels des patients sur la page [réceptionniste IA pour cabinets dentaires](/fr/solutions/ai-receptionist-for-dental-offices/).
+Vous voulez entendre LobbyStack prendre l'appel d'un nouveau patient avant de payer ? [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) et testez-le avec 30 minutes vocales par mois et un numéro gratuit pendant 14 jours, sans carte. Comparez ensuite les forfaits sur la [page tarifaire de LobbyStack](/fr/pricing/), ou lisez comment il gère les appels des patients sur la page [réceptionniste IA pour cabinets dentaires](/fr/solutions/ai-receptionist-for-dental-offices/).

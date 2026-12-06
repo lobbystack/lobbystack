@@ -1,12 +1,37 @@
+import { parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js/min";
+import metadata from "libphonenumber-js/min/metadata";
+
 import { isOtherNanpAreaCode, isUsCanadaOrPuertoRicoPhone } from "./transferCountries";
 
 // Twilio toll-free numbers can only text numbers in the US, Canada and Puerto Rico.
 const TOLL_FREE = /^\+18(?:00|33|44|55|66|77|88)\d{7}$/;
 
-/** Whether a sender can text this number. False without a sender. */
+/**
+ * Whether a sender can text this number. False without a sender. Any sender
+ * reaches the US, Canada and Puerto Rico, where a text costs about a cent. A
+ * sender outside them, such as a UK or New Zealand number, also reaches its
+ * own country. Every other destination is refused: callers ask for texts in
+ * the business's own market, and SMS pumping sends codes to costly
+ * destinations abroad, such as Caribbean numbers on +1 or Jersey mobiles on +44.
+ */
 export function canTextNumber(from: string | null | undefined, to: string | null | undefined): boolean {
   if (!from || !to) return false;
-  return !TOLL_FREE.test(from) || isUsCanadaOrPuertoRicoPhone(to);
+  if (isUsCanadaOrPuertoRicoPhone(to)) return true;
+  if (TOLL_FREE.test(from) || from.startsWith("+1")) return false;
+  const country = parsePhoneNumberFromString(to)?.country;
+  return Boolean(country) && country === senderCountry(from);
+}
+
+/**
+ * The sender's country. A number in a range newer than libphonenumber's
+ * metadata has none, so it takes the main country of its calling code, such
+ * as the UK for +44: a carrier sold it, so the range exists.
+ */
+function senderCountry(from: string): CountryCode | undefined {
+  const parsed = parsePhoneNumberFromString(from);
+  if (parsed?.country) return parsed.country;
+  const code = parsed?.countryCallingCode;
+  return code ? (metadata.country_calling_codes[code]?.[0] as CountryCode | undefined) : undefined;
 }
 
 // Geographic Canadian area codes. A new overlay missing here counts as US, the stricter side, until someone adds it.

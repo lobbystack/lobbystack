@@ -55,6 +55,17 @@ describe("dashboard voice follow-up parity", () => {
     expect(screen.getByText(i18n.t("common:channels.phoneCall"))).toBeTruthy();
     expect(screen.queryByText(/Urgency: high/)).toBeNull();
   });
+  // A website caller has no phone on record, so the email is how the team replies.
+  it("shows a callback email with a mail link, next to the phone", async () => {
+    await setup("en", "call-123", { actionRequired: [
+      { id: "email-only", kind: "voice_message", title: "Voice message from Ada", body: "Callback email: ada@example.com\n\nWants a quote.", callId: "call-123", createdAt: "2026-09-04T14:30:00Z" },
+      { id: "both", kind: "voice_message", title: "Voice message from Sam", body: "Callback: +14165550199\nCallback email: sam@example.com\n\nCall me.", callId: "call-456", createdAt: "2026-09-04T14:00:00Z" },
+    ] });
+    expect(screen.getByRole("link", { name: "ada@example.com" }).getAttribute("href")).toBe("mailto:ada@example.com");
+    expect(screen.getByRole("link", { name: "sam@example.com" }).getAttribute("href")).toBe("mailto:sam@example.com");
+    expect(screen.getByText(/\+14165550199/).textContent).toBe("+14165550199 · sam@example.com");
+    expect(screen.queryByText(/Callback email:/)).toBeNull();
+  });
   it("keeps a retained follow-up readable when its related call is absent", async () => {
     await setup("en", null);
     expect(screen.getAllByRole("link").map(link => link.getAttribute("href"))).toEqual(["/inbox", "/appointments?view=list"]);
@@ -164,6 +175,16 @@ describe("dashboard contact and channel labels", () => {
     expect(screen.getByText("Web caller")).toBeTruthy();
     expect(screen.queryByText(/Unknown/)).toBeNull();
   });
+  it("opens each recent call in the inbox", async () => {
+    await setup("en", null, { upcoming: [], recentCalls: [
+      { id: "phone", startedAt: "2026-09-04T14:30:00Z", status: "completed", transport: "voice", durationSeconds: 30, contactName: null, contactPhone: "+14155550123", contactEmail: null },
+      { id: "web call", startedAt: "2026-09-04T15:30:00Z", status: "completed", transport: "web_voice", durationSeconds: 40, contactName: null, contactPhone: null, contactEmail: null },
+    ] });
+    expect(screen.getByText("(415) 555-0123").closest("a")?.getAttribute("href")).toBe("/inbox?call=phone");
+    expect(screen.getByText("Web caller").closest("a")?.getAttribute("href")).toBe("/inbox?call=web%20call");
+    // The avatar's initials stay out of the link's name, which starts with the caller.
+    expect(screen.getByRole("link", { name: /^\(415\) 555-0123/ }).getAttribute("href")).toBe("/inbox?call=phone");
+  });
 });
 describe("session replay masking on Home", () => {
   it("masks caller names and numbers in every card that lists them", async () => {
@@ -235,10 +256,10 @@ describe("Upcoming rows on Home", () => {
 describe("phone card on Home", () => {
   it("heads the card with the status and keeps the number, Test call and the results in it, above Action required", async () => {
     const i18n = await setup("en", null, { role: "business_owner", phoneLines: [{ e164: "+14165550100", agentId: "agent-1", agentName: "Front desk", staffFirstMode: "never" }] });
-    const phone = screen.getByRole("region", { name: i18n.t("home.phone.status.ready") });
+    const phone = screen.getByRole("region", { name: i18n.t("home.phone.status.waiting") });
     const card = within(phone).getByText("(416) 555-0100").closest("[data-slot='surface']")!;
     // The status heading sits over the card, not in it.
-    expect(card.contains(screen.getByRole("heading", { name: i18n.t("home.phone.status.ready") }))).toBe(false);
+    expect(card.contains(screen.getByRole("heading", { name: i18n.t("home.phone.status.waiting") }))).toBe(false);
     // Test call (a placeholder here, with no test window mounted) sits in the card with the number.
     expect(within(card as HTMLElement).getByText(i18n.t("common:testCall.trigger"))).toBeTruthy();
     // The chip opens the setting in a dialog on Home rather than leaving for the agent's page.
@@ -253,7 +274,7 @@ describe("phone card on Home", () => {
 
   it("keeps the results card, without the phone part, while the business has no number", async () => {
     const i18n = await setup("en", null, { role: "business_owner", phoneLines: [] });
-    expect(screen.queryByRole("heading", { name: i18n.t("home.phone.status.ready") })).toBeNull();
+    expect(screen.queryByRole("heading", { name: i18n.t("home.phone.status.waiting") })).toBeNull();
     expect(screen.getByRole("heading", { name: i18n.t("home.results.bookedValue") }).closest("[data-slot='surface']")).toBeTruthy();
   });
 });
@@ -272,12 +293,17 @@ describe("Home while it loads", () => {
     expect(screen.getByText(i18n.t("home.chart.title"))).toBeTruthy();
     expect(screen.getByText(i18n.t("home.recentCalls.title"))).toBeTruthy();
     // The status heading and the phone part's place are held with the results, before Home knows whether the business has a number.
-    for (const label of [i18n.t("home.phone.status.ready"), i18n.t("home.phone.answersFirst.agent"), i18n.t("common:testCall.trigger")]) expect(screen.getByText(label).closest("[data-slot='skeleton']")).toBeTruthy();
-    expect(screen.getByText(i18n.t("home.phone.status.ready")).closest("[aria-busy='true']")).toBe(screen.getByText(i18n.t("home.results.bookedValue")).closest("[aria-busy='true']"));
+    for (const label of [i18n.t("home.phone.status.waiting"), i18n.t("home.phone.answersFirst.agent"), i18n.t("common:testCall.trigger")]) expect(screen.getByText(label).closest("[data-slot='skeleton']")).toBeTruthy();
+    expect(screen.getByText(i18n.t("home.phone.status.waiting")).closest("[aria-busy='true']")).toBe(screen.getByText(i18n.t("home.results.bookedValue")).closest("[aria-busy='true']"));
     // The heading's placeholder sits over the card's; Test call's sits in the card, with the number's.
     const card = screen.getByText(i18n.t("home.phone.answersFirst.agent")).closest("[data-slot='surface']")!;
-    expect(card.contains(screen.getByText(i18n.t("home.phone.status.ready")))).toBe(false);
+    expect(card.contains(screen.getByText(i18n.t("home.phone.status.waiting")))).toBe(false);
     expect(card.contains(screen.getByText(i18n.t("common:testCall.trigger")))).toBe(true);
+    // Who answers first holds its place beside the number, on the row Test call ends, as the card shows it.
+    const chip = screen.getByText(i18n.t("home.phone.answersFirst.agent")).closest("[data-slot='skeleton']")!;
+    const row = screen.getByText(i18n.t("common:testCall.trigger")).closest("[data-slot='skeleton']")!.parentElement!.parentElement!;
+    expect(row.contains(chip)).toBe(true);
+    expect(chip.parentElement!.className.split(" ")).toEqual(expect.arrayContaining(["flex-wrap", "items-center"]));
     expect(card.contains(screen.getByText(i18n.t("home.results.bookedValue")))).toBe(true);
     // Each result holds its title and value, with no comparison line.
     expect(screen.getByText(i18n.t("home.results.bookedValue")).closest("[data-slot='skeleton']")!.parentElement!.parentElement!.querySelectorAll("[data-slot='skeleton']")).toHaveLength(2);

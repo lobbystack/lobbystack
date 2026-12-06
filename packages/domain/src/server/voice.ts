@@ -17,6 +17,7 @@ import { recordCallOutcomeInTransaction, resolveCallOutcome } from "./callOutcom
 import { buildCallEvents } from "./callEvents";
 import { recordingListState, recordingState, type RecordingState } from "./recordingState";
 import { recordFirstRealCallInTransaction } from "./firstRealConversation";
+import { concurrentCallLimitError, concurrentCallRefusalInTransaction, isConcurrentCallLimitError, lockConcurrentCallsInTransaction, recordConcurrentCallRefusal } from "./concurrentCalls";
 import { recordProductEventBestEffort } from "./productEvents";
 import { emitWebhookEventInTransaction } from "./publicApi/webhooks";
 
@@ -107,11 +108,19 @@ export async function startCall(
     prospectDemoId?: string;
     maxDurationMs?: number;
     billable?: boolean;
+    /** Whether the plan's limit on calls at once applies. Calls that use no minutes are never limited. Defaults to true. */
+    limitCallsAtOnce?: boolean;
+    /** Whether a refusal posts the bell notification. The operator's own test call shows its error instead. Defaults to true. */
+    notifyCallsAtLimit?: boolean;
     /** The agent a browser call answers as. A phone call's comes from the dialled number, and with neither the default agent answers. */
     agentId?: string;
   },
 ): Promise<{ callId: string; conversationId: string; contactId: string; agentId?: string; duplicate: boolean; blocked: boolean; webCallMaxDurationMs?: number; reservedSeconds?: number }> {
-  const result = await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
+  const startCallInTransaction = async (tx: DatabaseTransaction) => {
+    // First, so calls arriving together for a business on a limited plan queue
+    // here, and a retried delivery waits for its first one before it looks.
+    // Calls that use no minutes, such as the host's prospect demos, aren't limited.
+    const callLimit = input.billable !== false && input.limitCallsAtOnce !== false ? await lockConcurrentCallsInTransaction(tx, { businessId: input.businessId }) : null;
     const existing = await tx.select({ id: calls.id, conversationId: calls.conversationId, contactId: calls.contactId, agentId: calls.agentId, webCallMaxDurationMs: calls.webCallMaxDurationMs }).from(calls).where(and(eq(calls.provider, input.provider), eq(calls.providerCallId, input.providerCallId))).limit(1);
     if (existing[0]?.conversationId && existing[0]?.contactId) {
       const contact = (await tx.select({ operatorBlockedAt: contacts.operatorBlockedAt }).from(contacts).where(and(eq(contacts.id, existing[0].contactId), eq(contacts.businessId, input.businessId))).limit(1))[0];
@@ -126,6 +135,11 @@ export async function startCall(
       throw new Error("Call contact could not be created.");
     }
     const blocked = Boolean(caller?.blocked);
+    // A blocked caller is hung up on, never forwarded, so the limit leaves it alone.
+    if (callLimit && !blocked && !existing[0]) {
+      const refusal = await concurrentCallRefusalInTransaction(tx, { businessId: input.businessId, limit: callLimit });
+      if (refusal) throw concurrentCallLimitError(refusal);
+    }
     // Read in this insert rather than beside it, so the caller's ringing gets no extra round trip, and a moved number answers as its new agent on the next call.
     const conversation = existing[0]?.conversationId
       ? { id: existing[0].conversationId, agentId: existing[0].agentId }
@@ -201,7 +215,15 @@ export async function startCall(
       payload: { type: "call.started", entityId: callId, revision: 0 },
     });
     return { callId, conversationId, contactId, ...(agentId ? { agentId } : {}), duplicate: false, blocked, ...(webCallMaxDurationMs !== undefined ? { webCallMaxDurationMs } : {}), ...(reservedSeconds !== undefined ? { reservedSeconds } : {}) };
-  });
+  };
+  let result: Awaited<ReturnType<typeof startCallInTransaction>>;
+  try {
+    result = await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, startCallInTransaction);
+  } catch (error) {
+    // The refused call left no record, so the refusal is recorded on its own.
+    if (isConcurrentCallLimitError(error)) await recordConcurrentCallRefusal(context, { businessId: input.businessId, channel: voiceChannelForTransport(input.transport), provider: input.provider, limit: error.limit, plan: error.plan, notify: input.notifyCallsAtLimit !== false });
+    throw error;
+  }
   if (!result.duplicate) {
     await recordVoiceLifecycleEvent(context, {
       name: "voice.call_started",
@@ -658,7 +680,7 @@ const followUpGroup = sql`case when ${followUpRequest} is null then coalesce(${i
 
 export async function createVoiceFollowUpTask(
   context: DomainContext,
-  input: { businessId: string; callId?: string; callerName?: string; callbackPhone?: string; urgency?: string; callbackWindow?: string; message: string; channel?: string; request?: FollowUpRequest; agentId?: string },
+  input: { businessId: string; callId?: string; callerName?: string; callbackPhone?: string; callbackEmail?: string; urgency?: string; callbackWindow?: string; message: string; channel?: string; request?: FollowUpRequest; agentId?: string },
 ): Promise<{ inboxItemId: string }> {
   return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
     if (input.callId) {
@@ -667,9 +689,10 @@ export async function createVoiceFollowUpTask(
       const [call] = await tx.select({ id: calls.id }).from(calls).where(and(eq(calls.id, input.callId), eq(calls.businessId, input.businessId))).limit(1).for("update");
       if (!call) throw new Error("Call not found in this business.");
     }
-    const title = `Voice message from ${input.callerName?.trim() || input.callbackPhone?.trim() || "unknown caller"}`;
+    const title = `Voice message from ${input.callerName?.trim() || input.callbackPhone?.trim() || input.callbackEmail?.trim() || "unknown caller"}`;
     const body = [
       input.callbackPhone?.trim() ? `Callback: ${input.callbackPhone.trim()}` : null,
+      input.callbackEmail?.trim() ? `Callback email: ${input.callbackEmail.trim()}` : null,
       input.urgency?.trim() ? `Urgency: ${input.urgency.trim()}` : null,
       input.callbackWindow?.trim() ? `Preferred callback: ${input.callbackWindow.trim()}` : null,
       "",
@@ -677,7 +700,7 @@ export async function createVoiceFollowUpTask(
     ].filter((line): line is string => line !== null).join("\n");
     const retentionPlan = isContentRetentionEnabled() ? await resolveBusinessBillingPlan(tx, input.businessId) : null;
     // agentId names the agent for a message with no call, such as one taken in a chat.
-    const metadata = Object.fromEntries(Object.entries({ callerName: input.callerName?.trim(), callbackPhone: input.callbackPhone?.trim(), urgency: input.urgency?.trim(), callbackWindow: input.callbackWindow?.trim(), channel: input.channel, agentId: input.agentId, ...input.request }).filter(([, value]) => value));
+    const metadata = Object.fromEntries(Object.entries({ callerName: input.callerName?.trim(), callbackPhone: input.callbackPhone?.trim(), callbackEmail: input.callbackEmail?.trim(), urgency: input.urgency?.trim(), callbackWindow: input.callbackWindow?.trim(), channel: input.channel, agentId: input.agentId, ...input.request }).filter(([, value]) => value));
     const values = { businessId: input.businessId, kind: "voice_message", title, body, metadata, contentExpiresAt: retentionPlan ? contentExpiryForPlan(retentionPlan, "follow_ups") : null, ...(input.callId ? { relatedCallId: input.callId } : {}) };
     // A retry replaces the open follow-up it repeats: the call's message, or
     // its request of the same kind for the same appointment. An unlinked

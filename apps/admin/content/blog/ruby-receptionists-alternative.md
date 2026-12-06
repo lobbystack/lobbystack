@@ -8,14 +8,14 @@ author: "LobbyStack Team"
 category: "Comparisons"
 featured: false
 coverImage: "/illustrations/ruby-receptionists-alternative-hero.webp"
-coverImageAlt: "Light beige card with a small dot pattern, the label Comparison and the title Ruby receptionist pricing and an AI alternative in black text"
+coverImageAlt: "Cream cover with a soft shadow and the title “Ruby receptionist pricing and an AI alternative”"
 locale: "en"
 canonicalSlug: "ruby-receptionists-alternative"
 ---
 
 **Ruby receptionist pricing** starts at $250 a month for 50 minutes, then $395 for 100, $720 for 200 and $1,725 for 500, as of October 10, 2026. Ruby's help center lists extra minutes at $5.40 to $4.00 on those plans. Ruby rounds each call up to the next minute and counts hold time.
 
-LobbyStack wrote this page, and we sell an AI receptionist that competes with Ruby Receptionists. The two answer your phone in different ways: Ruby puts a trained person on the line, and LobbyStack puts an AI on it. Our [Starter plan](/pricing/) costs $30 a month for 150 minutes, with booking and transfers. Free gives you 30 voice minutes and a US or Canadian number free for 14 days, with no card. No LobbyStack plan has a setup fee. We read Ruby's pricing page, FAQ, terms and help center on October 10, 2026, and link them under Sources.
+LobbyStack wrote this page, and we sell an AI receptionist that competes with Ruby Receptionists. The two answer your phone in different ways: Ruby puts a trained person on the line, and LobbyStack puts an AI on it. Our [Starter plan](/pricing/) costs $30 a month for 150 minutes, with booking and transfers. Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. No LobbyStack plan has a setup fee. We read Ruby's pricing page, FAQ, terms and help center on October 10, 2026, and link them under Sources.
 
 ## What is a Ruby receptionist?
 
@@ -92,11 +92,11 @@ For other live services' rates, see [what an answering service costs](/blog/how-
 | Larger plans | $720 for 200 minutes, $1,725 for 500 | $100 for 500 minutes (Pro) |
 | Extra minutes | $5.40 to $3.30 a minute, per Ruby's help center | $0.20 on Starter, $0.18 on Pro, with an optional spending cap |
 | Billing increment | Each call rounded up to the next 60 seconds; hold time and after-call work count | Counted in seconds; calls under 10 seconds and calls the receptionist ends as spam don't count |
-| Try it first | Money-back guarantee for first-time users: 21 days or 500 minutes | Free plan: 30 voice minutes, no card, US or Canadian number free for 14 days |
+| Try it first | Money-back guarantee for first-time users: 21 days or 500 minutes | Free plan: 30 voice minutes a month, no card, US or Canadian number free for 14 days |
 | Plan changes | Upgrades hold for at least three billing periods; downgrades after three | Upgrade, downgrade or cancel from billing settings, with no cancellation fee |
-| Caller languages | English and Spanish | Opens in your choice of 8 languages, then answers in the caller's language (70+, including Spanish) |
+| Caller languages | English and Spanish | Speaks 70+ languages, including Spanish |
 | Booking | Receptionists schedule appointments | Books into Google Calendar, Cal.com or Calendly only |
-| Transfers | To any number you choose; fees may apply outside North America | Blind transfer to one number per business |
+| Transfers | To any number you choose; fees may apply outside North America | Blind transfer to your number, or to an employee by name |
 | Messages | Email, text or app notification | Email alert when it takes a message; text alerts optional |
 | Call records | AI transcripts of calls and voicemails | Recording, transcript and summary of every call |
 | Other services | Payment collection, intake forms, outbound call assists, website chat | None of these; it answers phone calls |
@@ -142,13 +142,13 @@ Ruby puts a trained person on every call it answers, and LobbyStack can't match 
 
 - Spanish-speaking receptionists on every plan at no extra cost. One FAQ answer calls the service 24/7; another lists bilingual service Monday to Friday, 8am to 9pm Eastern, so ask which applies.
 - Payment collection, intake forms and outbound call assists.
-- Transfers to any number you choose. LobbyStack sends a blind transfer to one number.
+- Transfers to any number you choose. LobbyStack sends a blind transfer to your number, or to an employee the caller names.
 - Website chat in the same account, and calls and texts from your business number.
 - Number hosting that can replace your phone service.
 - HIPAA-compliant services, per its pricing page. LobbyStack makes no HIPAA claim.
 - More than 20 years of serving small businesses, per Ruby's homepage.
 
-LobbyStack has gaps that might rule it out. No person ever picks up. Its AI doesn't reply to texts, so your team answers them by hand from the dashboard. It books only into Google Calendar, Cal.com or Calendly, transfers to one number, offers no website chat, and reaches CRMs and practice software through webhooks and the API, with no native integration.
+LobbyStack has gaps that might rule it out. No person ever picks up. Its AI doesn't reply to texts, so your team answers them by hand from the dashboard. It books only into Google Calendar, Cal.com or Calendly, transfers only to your number or a named employee, offers no website chat, and reaches CRMs and practice software through webhooks and the API, with no native integration.
 
 ## Where LobbyStack is the better choice
 
@@ -156,9 +156,9 @@ LobbyStack costs less at every volume we priced, and its extra minutes cost $0.1
 
 - **Booking on the call.** With Google Calendar, Cal.com or Calendly connected and opening hours set, LobbyStack books into open slots. With the caller's consent, it texts a confirmation and a reminder 24 hours before the appointment.
 - **Billing by the second.** Calls under 10 seconds and calls the receptionist ends as spam don't count toward your minutes.
-- **No limit on simultaneous calls.** If you set an overage spending cap and reach it, new callers get a busy signal until the next month or until you raise the cap.
+- **10 calls at once on Starter, no limit on Pro.** If you set an overage spending cap and reach it, new callers get a busy signal until the next month or until you raise the cap.
 - **A record of every call.** The dashboard keeps a recording, transcript and summary, and your team gets an email alert when the receptionist takes a message.
-- **More caller languages.** Calls open in your choice of eight languages, and the receptionist switches to the caller's language, from 70+.
+- **More caller languages.** LobbyStack speaks 70+ languages.
 - **Coverage you choose.** It can answer every call, or only overflow or after-hours calls, depending on your carrier's forwarding rule. Our guide on [how to forward business calls](/blog/how-to-forward-business-calls/) covers the setup.
 - **Open code.** LobbyStack is MIT-licensed. You can self-host it, and you can connect other tools through the REST API and signed webhooks.
 

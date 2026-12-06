@@ -19,7 +19,6 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -175,9 +174,6 @@ export function UploadKnowledgeDocumentSheet({
       <DialogContent size="sm" >
         <DialogHeader>
           <DialogTitle>{t("sections.knowledge.uploadDocument")}</DialogTitle>
-          <DialogDescription>
-            {t("sections.knowledge.uploadDocumentDescription")}
-          </DialogDescription>
         </DialogHeader>
         <form className="flex flex-col gap-6" onSubmit={(event) => void handleSubmit(event)}>
           <FieldGroup>
@@ -249,9 +245,6 @@ export function UploadKnowledgeDocumentSheet({
                 <FieldLabel htmlFor="knowledge-document-title">
                   {t("sections.knowledge.fields.title.label")}
                 </FieldLabel>
-                <FieldDescription>
-                  {t("sections.knowledge.fields.title.hint")}
-                </FieldDescription>
               </FieldContent>
               <Input
                 id="knowledge-document-title"

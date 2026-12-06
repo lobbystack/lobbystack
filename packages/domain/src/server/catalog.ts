@@ -1,7 +1,8 @@
-import { and, asc, count, eq, ilike, inArray, isNull } from "drizzle-orm";
+import { and, asc, count, eq, ilike, inArray, isNull, sql } from "drizzle-orm";
 
 import { enqueueOutbox, inOrder, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
-import { agentRules, agents, businesses, businessHours, closures, defaultAgentIdOf, defaultAgentOf, phoneNumbers, services, staff, staffServiceAssignments } from "@lobbystack/db";
+import { agentRules, agents, businesses, businessHours, calendarConnections, closures, defaultAgentIdOf, defaultAgentOf, phoneNumbers, services, staff, staffServiceAssignments } from "@lobbystack/db";
+import { calendarProviderLabel } from "@lobbystack/providers/calendar";
 
 import { requireBusinessAdmin, requireBusinessMembership } from "../authz";
 import { isDiscountPercent, servicePriceTypes, type ServicePriceType } from "@lobbystack/shared";
@@ -32,7 +33,10 @@ export async function listCatalog(
     const page = serviceRows.slice(0, limit);
     const serviceIds = page.map((service) => service.id);
     const assignments = serviceIds.length ? await tx.select({ serviceId: staffServiceAssignments.serviceId, staffId: staffServiceAssignments.staffId }).from(staffServiceAssignments).where(and(eq(staffServiceAssignments.businessId, input.businessId), inArray(staffServiceAssignments.serviceId, serviceIds))) : [];
-    return { currency: business?.currency ?? "USD", staff: staffRows, services: page.map((service) => ({ ...service, assignedStaffIds: assignments.filter((assignment) => assignment.serviceId === service.id).map((assignment) => assignment.staffId) })), servicesPagination: { limit, offset, total: Number(total?.count ?? 0), hasNext: serviceRows.length > limit }, hours: hoursRows, closures: closureRows, phoneNumbers: numberRows, receptionistProfile: profileRows[0] ?? null, rules: ruleRows };
+    // A linked service shows its synced fields read-only, under the calendar's name.
+    const connectionIds = [...new Set(page.flatMap((service) => service.calendarConnectionId ? [service.calendarConnectionId] : []))];
+    const providers = new Map((connectionIds.length ? await tx.select({ id: calendarConnections.id, provider: calendarConnections.provider }).from(calendarConnections).where(and(eq(calendarConnections.businessId, input.businessId), inArray(calendarConnections.id, connectionIds))) : []).map((row) => [row.id, calendarProviderLabel(row.provider)]));
+    return { currency: business?.currency ?? "USD", staff: staffRows, services: page.map(({ calendarSlots: _slots, ...service }) => ({ ...service, calendarProvider: service.syncSource === "calendar" && service.calendarConnectionId ? providers.get(service.calendarConnectionId) ?? null : null, assignedStaffIds: assignments.filter((assignment) => assignment.serviceId === service.id).map((assignment) => assignment.staffId) })), servicesPagination: { limit, offset, total: Number(total?.count ?? 0), hasNext: serviceRows.length > limit }, hours: hoursRows, closures: closureRows, phoneNumbers: numberRows, receptionistProfile: profileRows[0] ?? null, rules: ruleRows };
   });
 }
 
@@ -116,6 +120,11 @@ export async function updateService(
   assertServiceFields(input);
   await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
+    // A linked service's event type sets these, and the next sync would undo a change.
+    const [current] = await tx.select({ syncSource: services.syncSource, name: services.name, description: services.description, durationMinutes: services.durationMinutes }).from(services).where(and(eq(services.id, input.serviceId), eq(services.businessId, input.businessId), isNull(services.deletedAt))).limit(1);
+    if (current?.syncSource === "calendar" && ((input.name !== undefined && input.name.trim() !== current.name) || (input.durationMinutes !== undefined && input.durationMinutes !== current.durationMinutes) || (input.description !== undefined && (input.description?.trim() || null) !== current.description))) {
+      throw Object.assign(new Error("The calendar event type sets this service's name, description and length. Change them in the calendar."), { status: 422, code: "service_synced" });
+    }
     if (!await updateServiceInTransaction(tx, input)) throw Object.assign(new Error("Service not found."), { status: 404 });
   });
 }
@@ -132,6 +141,8 @@ export async function updateServiceInTransaction(
     description: typeof input.description === "string" ? input.description.trim() : input.description,
     ...priceColumns(input),
     active: input.active,
+    // The owner's on or off wins over the calendar's: a change to active means the calendar may no longer turn it on.
+    ...(input.active !== undefined ? { calendarTurnedOff: sql`case when ${services.active} is distinct from ${input.active} then false else ${services.calendarTurnedOff} end` } : {}),
     updatedAt: new Date(),
   }).where(and(eq(services.id, input.serviceId), eq(services.businessId, input.businessId), isNull(services.deletedAt))).returning();
   if (!service) return null;

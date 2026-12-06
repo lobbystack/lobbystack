@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { emailSender, hostBrand, resolveBrandLinks, type Brand } from "@lobbystack/shared";
 
 import hostEmails from "./__fixtures__/host-emails.json";
-import { MARKETING_EMAIL_TEMPLATES, SmtpEmailProvider, isMarketingEmailTemplate, isPermanentSmtpRejection } from "./smtp";
+import { MARKETING_EMAIL_TEMPLATES, SmtpEmailProvider, isMarketingEmailTemplate, isPermanentSmtpRejection, isSmtpRecipientRejection } from "./smtp";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -175,6 +175,46 @@ describe("SMTP delivery", () => {
     expect(isPermanentSmtpRejection(new Error("connect ECONNREFUSED 127.0.0.1:587"))).toBe(false);
     expect(isPermanentSmtpRejection(undefined)).toBe(false);
   });
+
+  /** An error as nodemailer's SMTP connection builds it: the reply, its code and the command it answered. */
+  const smtpError = (message: string, response: string, command: string, extra: Record<string, unknown> = {}) =>
+    Object.assign(new Error(`${message}: ${response}`), { code: command === "AUTH PLAIN" ? "EAUTH" : "EENVELOPE", response, responseCode: Number(response.slice(0, 3)), command, ...extra });
+
+  it("tells a permanent rejection of the recipient from one of the sender, credentials or message", () => {
+    // Every recipient refused at RCPT TO, as nodemailer reports a message to a reserved test domain.
+    expect(isSmtpRecipientRejection(smtpError("Can't send mail - all recipients were rejected", "550 5.1.10 Recipient address rejected: Domain example.com does not accept mail", "RCPT TO", { rejected: ["owner@example.com"] }))).toBe(true);
+    expect(isSmtpRecipientRejection(smtpError("Recipient command failed", "550 Invalid recipient", "RCPT TO"))).toBe(true);
+    // A provider that refuses the recipient only after DATA names it with a recipient status.
+    expect(isSmtpRecipientRejection(smtpError("Message failed", "550 5.1.1 The email account that you tried to reach does not exist", "DATA"))).toBe(true);
+    expect(isSmtpRecipientRejection({ response: "  553-5.1.3 Bad destination mailbox address syntax" })).toBe(true);
+    expect(isSmtpRecipientRejection(smtpError("Can't send mail - all recipients were rejected", "550 5.1.1 <nobody@example.org>: Recipient address rejected: User unknown", "RCPT TO", { rejected: ["nobody@example.org"] }))).toBe(true);
+    expect(isSmtpRecipientRejection(smtpError("Recipient command failed", "550 5.2.1 Mailbox disabled", "RCPT TO"))).toBe(true);
+    expect(isSmtpRecipientRejection(smtpError("Recipient command failed", "553 Requested action not taken: mailbox name not allowed", "RCPT TO"))).toBe(true);
+
+    // The sender, the credentials or the message: still reported.
+    expect(isSmtpRecipientRejection(Object.assign(new Error("Message failed: 550 This API key is not authorized to send emails from receptionistportal.com"), { responseCode: 550, code: "EENVELOPE" }))).toBe(false);
+    expect(isSmtpRecipientRejection(smtpError("Mail command failed", "550 5.1.8 Bad sender's system address", "MAIL FROM"))).toBe(false);
+    expect(isSmtpRecipientRejection(smtpError("Invalid login", "535 5.7.8 Authentication credentials invalid", "AUTH PLAIN"))).toBe(false);
+    expect(isSmtpRecipientRejection(smtpError("Message failed", "554 5.7.1 Message rejected as spam", "DATA"))).toBe(false);
+    expect(isSmtpRecipientRejection(smtpError("Message failed", "550 5.1.1234567890 Not a status code", "DATA"))).toBe(false);
+    // A relay that refuses this sender or its credentials answers RCPT TO, and nodemailer lists the recipient as rejected.
+    expect(isSmtpRecipientRejection(smtpError("Can't send mail - all recipients were rejected", "554 5.7.1 <owner@example.org>: Relay access denied", "RCPT TO", { rejected: ["owner@example.org"] }))).toBe(false);
+    expect(isSmtpRecipientRejection(smtpError("Can't send mail - all recipients were rejected", "550 5.7.54 SMTP; Unable to relay recipient in non-accepted domain", "RCPT TO", { rejected: ["owner@example.org"] }))).toBe(false);
+    expect(isSmtpRecipientRejection(smtpError("Recipient command failed", "554 Relay access denied", "RCPT TO"))).toBe(false);
+    expect(isSmtpRecipientRejection(smtpError("Message failed", "550 Invalid recipient", "DATA"))).toBe(false);
+    // A temporary rejection of the recipient retries.
+    expect(isSmtpRecipientRejection(smtpError("Recipient command failed", "450 4.2.1 Mailbox busy", "RCPT TO"))).toBe(false);
+    expect(isSmtpRecipientRejection(new Error("connect ECONNREFUSED 127.0.0.1:587"))).toBe(false);
+    expect(isSmtpRecipientRejection(undefined)).toBe(false);
+  });
+
+  it("names a recipient rejection from its own send", async () => {
+    const rejection = smtpError("Can't send mail - all recipients were rejected", "550 5.1.10 Null MX", "RCPT TO", { rejected: ["owner@example.com"] });
+    const provider = new SmtpEmailProvider({ host: "localhost", port: 1025, secure: false, username: "", password: "", from: "LobbyStack <no-reply@example.test>" }, { sendMail: vi.fn().mockRejectedValue(rejection) } as never);
+    const error = await provider.sendTemplate({ template: "verify_email", to: "owner@example.com", variables: { code: "123456" }, brand }).catch((caught: unknown) => caught);
+    expect(provider.isRecipientRejection(error)).toBe(true);
+    expect(provider.isRecipientRejection(smtpError("Invalid login", "535 5.7.8 Authentication credentials invalid", "AUTH PLAIN"))).toBe(false);
+  });
   it("blocks unapproved certification recipients before SMTP delivery", async () => {
     vi.stubEnv("LOBBYSTACK_CERTIFICATION_MODE", "true");
     vi.stubEnv("LOBBYSTACK_CERTIFICATION_EMAILS", "approved@example.invalid");
@@ -245,6 +285,57 @@ describe("SMTP delivery", () => {
       expect(serbian).toMatch(/^Dobro došli u LobbyStack, Ryan\n/);
       expect(serbian).toContain("3. Preusmerite pozive na (438) 807-0285\n");
       expect(serbian).not.toMatch(/[Ѐ-ӿ]/);
+    });
+  });
+
+  describe("number waitlist", () => {
+    const waitlist = { template: "number_waitlist" as const, to: "owner@example.test", unsubscribe, variables: { locale: "en", firstName: "Aroha", countryCode: "NZ", url: "https://app.example.test/agents/primary/channels/phone" } };
+    const inLanguage = (locale: string, countryCode = "NZ") => ({ ...waitlist, variables: { ...waitlist.variables, locale, countryCode } });
+
+    it("names the country, and its button opens the agent's phone page", async () => {
+      const { provider, sent } = capture();
+      await send(provider, waitlist);
+      expect(sent().subject).toBe("Phone numbers are now available in New Zealand");
+      expect(sent().text).toBe([
+        "Hi Aroha,",
+        "",
+        "You asked us to let you know. You can now choose a number for your agent.",
+        "",
+        "Choose a number: https://app.example.test/agents/primary/channels/phone",
+        "",
+        `Unsubscribe: ${unsubscribe.pageUrl}`,
+      ].join("\n"));
+      const anchors = [...(sent().html as string).matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map(([, href, text]) => ({ href, text }));
+      expect(anchors).toEqual([{ href: waitlist.variables.url, text: "Choose a number" }, { href: unsubscribe.pageUrl, text: "Unsubscribe" }]);
+      // The number step handles plans, trials and documents.
+      expect(sent().text).not.toMatch(/plan|trial|Starter|\$|document/i);
+    });
+
+    it("writes in the owner's language, with the country as each language puts it", async () => {
+      const { provider, sent } = capture();
+      await send(provider, inLanguage("fr", "MX"));
+      await send(provider, inLanguage("es", "GB"));
+      await send(provider, inLanguage("sr", "FR"));
+      await send(provider, inLanguage("en", "US"));
+      expect([0, 1, 2, 3].map((index) => sent(index).subject)).toEqual([
+        "Les numéros de téléphone sont maintenant disponibles au Mexique",
+        "Los números de teléfono ya están disponibles en el Reino Unido",
+        "Brojevi telefona su sada dostupni u Francuskoj",
+        "Phone numbers are now available in the United States",
+      ]);
+      expect(sent(0).text).toContain("Bonjour Aroha,\n\nVous nous aviez demandé de vous prévenir.");
+      expect(sent(0).text).toContain("Choisir un numéro : https://app.example.test/agents/primary/channels/phone");
+      expect(sent(1).text).toContain("Elegir un número: https://");
+      expect(sent(2).text).toContain("Izaberi broj: https://");
+      expect(`${sent(2).subject}${sent(2).text}`).not.toMatch(/[Ѐ-ӿ]/);
+    });
+
+    it("names a country it has no phrase for from Intl", async () => {
+      const { provider, sent } = capture();
+      await send(provider, inLanguage("en", "PT"));
+      await send(provider, inLanguage("sr", "PT"));
+      expect(sent(0).subject).toBe("Phone numbers are now available in Portugal");
+      expect(sent(1).subject).toBe("Brojevi telefona su sada dostupni u državi Portugalija");
     });
   });
 
@@ -331,7 +422,7 @@ describe("SMTP delivery", () => {
     const welcome = { template: "welcome" as const, to: "owner@example.test", variables: { locale: "en", firstName: "Ryan", businessName: "Metroprint", url: "https://app.example.test/" } };
 
     it("lists the marketing emails, and only them", () => {
-      expect(MARKETING_EMAIL_TEMPLATES).toEqual(["welcome", "plan_reminder"]);
+      expect(MARKETING_EMAIL_TEMPLATES).toEqual(["welcome", "plan_reminder", "number_waitlist"]);
       for (const template of ["number_trial", "number_release", "verify_email", "password_reset", "invitation", "passkey_added", "operator_alert", "call_summary", "partner_pool_alert", "business_allowance_alert", "partner_business_allowance_alert"]) expect(isMarketingEmailTemplate(template)).toBe(false);
     });
 
@@ -433,11 +524,11 @@ describe("SMTP delivery", () => {
 
   it("tells the owner a number the carrier activated is ready, in their language, with a link to it", async () => {
     const { provider, sent } = capture();
-    const variables = { firstName: "Milica", businessName: "Delux", number: "+381213860081", url: "https://app.example.test/agents/primary/channels/phone" };
+    const variables = { firstName: "Milica", businessName: "Example Barbers", number: "+381210000001", url: "https://app.example.test/agents/primary/channels/phone" };
     for (const locale of ["en", "fr", "es", "sr"]) await send(provider, { template: "number_ready", to: "owner@example.test", variables: { ...variables, locale } });
-    expect([0, 1, 2, 3].map((index) => sent(index).subject)).toEqual(["+381 21 3860081 is ready", "Le +381 21 3860081 est prêt", "El +381 21 3860081 está listo", "Broj +381 21 3860081 je spreman"]);
+    expect([0, 1, 2, 3].map((index) => sent(index).subject)).toEqual(["+381 21 0000001 is ready", "Le +381 21 0000001 est prêt", "El +381 21 0000001 está listo", "Broj +381 21 0000001 je spreman"]);
     for (const index of [0, 1, 2, 3]) {
-      expect(sent(index).text).toContain("Delux");
+      expect(sent(index).text).toContain("Example Barbers");
       expect(sent(index).text).toContain("https://app.example.test/agents/primary/channels/phone");
       expect(sent(index).html).toContain('href="https://app.example.test/agents/primary/channels/phone"');
     }

@@ -39,7 +39,7 @@ export const plumberFaqs: FaqItem[] = [
   {
     question: "How much does a plumbing answering service cost?",
     answer:
-      "LobbyStack's Free plan includes 30 voice minutes. Starter costs $30 a month for 150 minutes, and Pro costs $100 a month for 500, with extra minutes at $0.20 and $0.18. No plan has a setup fee, and calls under 10 seconds or ended as spam don't count toward your minutes.",
+      "LobbyStack's Free plan includes 30 voice minutes a month. Starter costs $30 a month for 150 minutes, and Pro costs $100 a month for 500, with extra minutes at $0.20 and $0.18. No plan has a setup fee, and calls under 10 seconds or ended as spam don't count toward your minutes.",
   },
 ]
 
@@ -67,7 +67,7 @@ export const hvacFaqs: FaqItem[] = [
   {
     question: "Can an AI receptionist for HVAC answer callers who speak Spanish?",
     answer:
-      "Yes. Each call opens in your default language: English, French, Spanish, Serbian, German, Brazilian Portuguese, Italian, or Dutch. If the caller asks to switch or speaks another language, LobbyStack answers in that language. It runs on OpenAI GPT-Live, which handles more than 70 languages, and your urgency rules stay the same in each one.",
+      "Yes. LobbyStack speaks 70+ languages. If the caller asks to switch or speaks another language, it answers in that language, and your urgency rules stay the same in each one. You pick the language the greeting uses.",
   },
   {
     question: "What system details can it collect?",
@@ -97,7 +97,7 @@ export const hvacFaqs: FaqItem[] = [
   {
     question: "How much does an HVAC answering service cost?",
     answer:
-      "Prices as of October 2026: the Free plan includes 30 voice minutes. Starter costs $30 a month for 150 minutes, and Pro costs $100 a month for 500, with extra minutes at $0.20 and $0.18. Billed annually, Starter is $288 a year and Pro $960. No plan has a setup fee, and calls under 10 seconds or ended as spam don't count toward your minutes.",
+      "Prices as of October 2026: the Free plan includes 30 voice minutes a month. Starter costs $30 a month for 150 minutes, and Pro costs $100 a month for 500, with extra minutes at $0.20 and $0.18. Billed annually, Starter is $288 a year and Pro $960. No plan has a setup fee, and calls under 10 seconds or ended as spam don't count toward your minutes.",
   },
 ]
 
@@ -140,7 +140,7 @@ export const electricianFaqs: FaqItem[] = [
   {
     question: "How much does an electrician answering service cost?",
     answer:
-      "LobbyStack's Free plan includes 30 voice minutes. Starter costs $30 a month for 150 minutes, and Pro costs $100 a month for 500, with extra minutes at $0.20 and $0.18. Estimate calls run longer because of the extra questions, so check a month of usage before you pick a plan. Calls under 10 seconds or ended as spam don't count.",
+      "LobbyStack's Free plan includes 30 voice minutes a month. Starter costs $30 a month for 150 minutes, and Pro costs $100 a month for 500, with extra minutes at $0.20 and $0.18. Estimate calls run longer because of the extra questions, so check a month of usage before you pick a plan. Calls under 10 seconds or ended as spam don't count.",
   },
 ]
 
@@ -178,7 +178,7 @@ export const garageDoorFaqs: FaqItem[] = [
   {
     question: "How much does it cost for a garage door company?",
     answer:
-      "LobbyStack's Free plan includes 30 voice minutes. Starter costs $30 a month for 150 minutes, and Pro costs $100 a month for 500, with extra minutes at $0.20 and $0.18. No plan has a setup fee, and calls under 10 seconds or ended as spam don't count toward your minutes.",
+      "LobbyStack's Free plan includes 30 voice minutes a month. Starter costs $30 a month for 150 minutes, and Pro costs $100 a month for 500, with extra minutes at $0.20 and $0.18. No plan has a setup fee, and calls under 10 seconds or ended as spam don't count toward your minutes.",
   },
 ]
 
@@ -216,7 +216,7 @@ export const applianceRepairFaqs: FaqItem[] = [
   {
     question: "How much does it cost for an appliance repair shop?",
     answer:
-      "LobbyStack's Free plan includes 30 voice minutes. Starter costs $30 a month for 150 minutes, and Pro costs $100 a month for 500, with extra minutes at $0.20 and $0.18. No plan has a setup fee, and calls under 10 seconds or ended as spam don't count toward your minutes.",
+      "LobbyStack's Free plan includes 30 voice minutes a month. Starter costs $30 a month for 150 minutes, and Pro costs $100 a month for 500, with extra minutes at $0.20 and $0.18. No plan has a setup fee, and calls under 10 seconds or ended as spam don't count toward your minutes.",
   },
 ]
 
@@ -254,7 +254,7 @@ export const restorationFaqs: FaqItem[] = [
   {
     question: "How much does a restoration answering service cost?",
     answer:
-      "LobbyStack's Free plan includes 30 voice minutes. Starter costs $30 a month for 150 minutes, and Pro costs $100 a month for 500, with extra minutes at $0.20 and $0.18. No plan has a setup fee, and calls under 10 seconds or ended as spam don't count toward your minutes.",
+      "LobbyStack's Free plan includes 30 voice minutes a month. Starter costs $30 a month for 150 minutes, and Pro costs $100 a month for 500, with extra minutes at $0.20 and $0.18. No plan has a setup fee, and calls under 10 seconds or ended as spam don't count toward your minutes.",
   },
 ]
 
@@ -292,7 +292,7 @@ export const locksmithFaqs: FaqItem[] = [
   {
     question: "How much does a locksmith answering service cost?",
     answer:
-      "LobbyStack's Free plan includes 30 voice minutes. Starter costs $30 a month for 150 minutes, and Pro costs $100 a month for 500, with extra minutes at $0.20 and $0.18. No plan has a setup fee, and calls under 10 seconds or ended as spam don't count toward your minutes.",
+      "LobbyStack's Free plan includes 30 voice minutes a month. Starter costs $30 a month for 150 minutes, and Pro costs $100 a month for 500, with extra minutes at $0.20 and $0.18. No plan has a setup fee, and calls under 10 seconds or ended as spam don't count toward your minutes.",
   },
 ]
 
@@ -315,7 +315,7 @@ export const propertyManagementFaqs: FaqItem[] = [
   {
     question: "Can it book showings?",
     answer:
-      "Yes. LobbyStack checks your leasing agent's Google Calendar, offers open times, books the showing, and texts a confirmation if the prospect agrees.",
+      "Yes. LobbyStack checks your leasing agent's calendar, offers open times, books the showing, and texts a confirmation if the prospect agrees.",
   },
   {
     question: "Does it work as an answering service for landlords with a few units?",
@@ -330,7 +330,7 @@ export const propertyManagementFaqs: FaqItem[] = [
   {
     question: "How much does a property management answering service cost?",
     answer:
-      "LobbyStack's Free plan includes 30 voice minutes. Starter costs $30 a month for 150 minutes, and Pro costs $100 a month for 500, with extra minutes at $0.20 and $0.18. No plan has a setup fee, and calls under 10 seconds or ended as spam don't count toward your minutes.",
+      "LobbyStack's Free plan includes 30 voice minutes a month. Starter costs $30 a month for 150 minutes, and Pro costs $100 a month for 500, with extra minutes at $0.20 and $0.18. No plan has a setup fee, and calls under 10 seconds or ended as spam don't count toward your minutes.",
   },
 ]
 
@@ -368,7 +368,7 @@ export const roofingFaqs: FaqItem[] = [
   {
     question: "How much does a roofing answering service cost?",
     answer:
-      "LobbyStack's Free plan includes 30 voice minutes. Starter costs $30 a month for 150 minutes, and Pro costs $100 a month for 500, with extra minutes at $0.20 and $0.18. Take a storm month with 200 calls at 4 minutes each, which is an example and not a forecast. That's 800 minutes, so Pro comes to $100 plus 300 extra minutes at $0.18, or $154. Calls under 10 seconds or ended as spam don't count.",
+      "LobbyStack's Free plan includes 30 voice minutes a month. Starter costs $30 a month for 150 minutes, and Pro costs $100 a month for 500, with extra minutes at $0.20 and $0.18. Take a storm month with 200 calls at 4 minutes each, which is an example and not a forecast. That's 800 minutes, so Pro comes to $100 plus 300 extra minutes at $0.18, or $154. Calls under 10 seconds or ended as spam don't count.",
   },
 ]
 
@@ -406,6 +406,6 @@ export const contractorFaqs: FaqItem[] = [
   {
     question: "How much does it cost for a contractor?",
     answer:
-      "LobbyStack's Free plan includes 30 voice minutes. Starter costs $30 a month for 150 minutes, and Pro costs $100 a month for 500, with extra minutes at $0.20 and $0.18. No plan has a setup fee, and calls under 10 seconds don't count toward your minutes.",
+      "LobbyStack's Free plan includes 30 voice minutes a month. Starter costs $30 a month for 150 minutes, and Pro costs $100 a month for 500, with extra minutes at $0.20 and $0.18. No plan has a setup fee, and calls under 10 seconds don't count toward your minutes.",
   },
 ]

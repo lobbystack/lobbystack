@@ -61,7 +61,7 @@ describe("unanswered questions on the knowledge page", () => {
     const { fetchMock } = await setup();
     const user = userEvent.setup();
     await user.click(screen.getAllByRole("button", { name: "Answer" })[0]!);
-    const save = screen.getByRole("button", { name: "Save Answer" });
+    const save = screen.getByRole("button", { name: "Save answer" });
     expect((save as HTMLButtonElement).disabled).toBe(true);
     await user.type(screen.getByRole("textbox", { name: "Answer to: Do you validate parking?" }), "Two hours free at the front desk.");
     await user.click(save);
@@ -89,7 +89,7 @@ describe("unanswered questions on the knowledge page", () => {
     const user = userEvent.setup();
     await user.click(screen.getAllByRole("button", { name: "Answer" })[0]!);
     await user.type(screen.getByRole("textbox", { name: "Answer to: Do you validate parking?" }), "Two hours free.");
-    await user.click(screen.getByRole("button", { name: "Save Answer" }));
+    await user.click(screen.getByRole("button", { name: "Save answer" }));
     await waitFor(() => expect(toast.info).toHaveBeenCalledWith(en.unansweredQuestions.toast.alreadyHandled));
     await waitFor(() => expect(listRequests(fetchMock)).toHaveLength(1));
     expect(screen.queryByRole("textbox")).toBeNull();
@@ -110,7 +110,7 @@ describe("unanswered questions on the knowledge page", () => {
     await user.click(screen.getAllByRole("button", { name: "Answer" })[0]!);
     const box = screen.getByRole("textbox", { name: "Answer to: Do you validate parking?" });
     await user.type(box, "Two hours free.");
-    await user.click(screen.getByRole("button", { name: "Save Answer" }));
+    await user.click(screen.getByRole("button", { name: "Save answer" }));
     const message = await screen.findByRole("alert");
     expect(message.textContent).toBe("Shorten your answer to 5,000 characters or fewer.");
     expect(box.getAttribute("aria-invalid")).toBe("true");

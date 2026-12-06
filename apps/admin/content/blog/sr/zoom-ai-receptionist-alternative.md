@@ -21,14 +21,14 @@ LobbyStack uključuje zakazivanje, preusmeravanje poziva, SMS obaveštenja, tran
 
 | Oblast | Zoom Virtual Agent Receptionist | LobbyStack |
 | --- | --- | --- |
-| Besplatna opcija | Ponuđena besplatna proba, trajanje nije navedeno | 30 minuta razgovora, bez kartice, broj iz SAD ili Kanade besplatno 14 dana |
+| Besplatna opcija | Ponuđena besplatna proba, trajanje nije navedeno | 30 minuta razgovora mesečno, bez kartice, broj iz SAD ili Kanade besplatno 14 dana |
 | Mesečna cena | $29.99 za 100 minuta | $30 za 150 minuta |
 | Godišnja cena | $25.00 mesečno za 100 minuta | $24 mesečno za 150 minuta |
 | Dodatni minuti | Cena nije objavljena | $0.20 na Starter paketu, $0.18 na Pro paketu |
 | Postojeći telefonski sistem | Radi sa bilo kojim sistemom, bez Zoom Phone | Prosleđivanje poziva sa Vašeg postojećeg broja |
 | Zakazivanje | Zoom Scheduler, Google, Microsoft i Calendly | Zakazivanje u Google Calendar, Cal.com ili Calendly uz poslovna pravila |
-| Preusmeravanje | Asistirano preusmeravanje i preusmeravanje po imenu | Direktno preusmeravanje na jedan broj, bez najave |
-| Jezici | 23 u Zoom tabeli cena | Počinje na jednom od 8 jezika po izboru, zatim odgovara na jeziku pozivaoca (više od 70) |
+| Preusmeravanje | Asistirano preusmeravanje i preusmeravanje po imenu | Direktno preusmeravanje na Vaš broj ili na zaposlenog po imenu, bez najave |
+| Jezici | 23 u Zoom tabeli cena | Govori više od 70 jezika |
 | Izvorni kod | Nije naveden | Javni repozitorijum pod MIT licencom |
 | Primena | Usluga kojom upravlja Zoom | Upravljani cloud ili samostalno hostovanje |
 
@@ -36,7 +36,7 @@ Cene i funkcije su proverene 9. oktobra 2026.
 
 ## LobbyStack Vam daje više prostora da proverite tok rada
 
-Samostalni Zoom paket uključuje 100 minuta. LobbyStack Starter uključuje 150 za jedan cent više. Na paketu Free možete da testirate 30 minuta razgovora, uz broj iz SAD ili Kanade besplatno 14 dana. Uz godišnju naplatu, LobbyStack košta $1 manje mesečno i uključuje 50 minuta više.
+Samostalni Zoom paket uključuje 100 minuta. LobbyStack Starter uključuje 150 za jedan cent više. Na paketu Free možete da testirate 30 minuta razgovora mesečno, uz broj iz SAD ili Kanade besplatno 14 dana. Uz godišnju naplatu, LobbyStack košta $1 manje mesečno i uključuje 50 minuta više.
 
 Taj dodatni kapacitet maloj firmi daje više prostora da testira pravila zakazivanja, preusmeravanja van radnog vremena, pitanja pozivalaca i postupanje u slučaju greške. Tim može da pregleda transkripte i rezimee pre nego što prosledi sav saobraćaj.
 
@@ -74,7 +74,7 @@ Računovodstvena firma ima četiri kancelarije i postojećeg telefonskog provajd
 
 Zoom može da odgovara ako se poveže sa postojećim telefonskim sistemom bez promene lokala i ako se Microsoft ili Google kalendar firme uklapa u navedeni tok zakazivanja. IT tim treba da testira preusmeravanje po imenu, radno vreme, dozvole i izveštaje za sve lokacije.
 
-LobbyStack preusmerava pozive na jedan broj po firmi i ne usmerava pozivaoce između više kancelarija. Može da odgovara ako svaka kancelarija ima svog recepcionera ili ako firmi treba primena unutar infrastrukture koju kontroliše. Tim treba da testira pristup kalendaru, rezervni rad pri otkazu i posao potreban za održavanje steka.
+LobbyStack preusmerava pozive na broj za preusmeravanje firme, ili na zaposlenog koga pozivalac traži po imenu, i ne usmerava pozivaoce između više kancelarija. Može da odgovara ako svaka kancelarija ima svog recepcionera ili ako firmi treba primena unutar infrastrukture koju kontroliše. Tim treba da testira pristup kalendaru, rezervni rad pri otkazu i posao potreban za održavanje steka.
 
 Oba proizvoda treba da prođu kroz iste pozive pre nego što firma prosledi javni broj.
 
@@ -84,7 +84,7 @@ Proverite da li se cena samostalnog proizvoda odnosi na Vaš region, trajanje ug
 
 Zatim testirajte preusmeravanje između AI recepcionera i postojećeg Zoom reda čekanja. Neka jedan pozivalac traži određenog zaposlenog, a drugi pozove van radnog vremena zbog hitnog problema. Proverite prikaz broja pozivaoca, kontekst i rezervni put kada se niko ne javi.
 
-Pustite iste pozive kroz LobbyStack sa telefonskim provajderom koji ste izabrali. LobbyStack preusmerava poziv na jedan broj, bez najave osobi koja se javi. Ako preusmeravanje ne uspe, recepcioner nudi da primi poruku, a Vaš tim može da dobije obaveštenje „Preusmeravanje poziva nije uspelo“. Za firmu čiji telefoni već rade na Zoomu, besprekorna predaja poziva u Zoomu može biti važnija od pristupa izvornom kodu. Tim sa ugovorima sa provajderima ili pravilima za infrastrukturu treba da izračuna koliko posla traži uklapanje Zooma u ta ograničenja.
+Pustite iste pozive kroz LobbyStack sa telefonskim provajderom koji ste izabrali. LobbyStack preusmerava poziv na Vaš broj za preusmeravanje, ili na zaposlenog koga pozivalac traži po imenu, bez najave osobi koja se javi. Ako preusmeravanje ne uspe, recepcioner nudi da primi poruku, a Vaš tim može da dobije obaveštenje „Preusmeravanje poziva nije uspelo“. Za firmu čiji telefoni već rade na Zoomu, besprekorna predaja poziva u Zoomu može biti važnija od pristupa izvornom kodu. Tim sa ugovorima sa provajderima ili pravilima za infrastrukturu treba da izračuna koliko posla traži uklapanje Zooma u ta ograničenja.
 
 ## Izaberite Zoom ako
 
@@ -92,7 +92,7 @@ Izaberite Zoom ako želite upravljanog recepcionera od proverenog dobavljača ko
 
 ## Izaberite LobbyStack ako
 
-Izaberite LobbyStack ako želite 30 besplatnih minuta za test, 50% više uključene potrošnje za oko $30, kompletnu evidenciju poziva, javni kod, samostalno hostovanje ili izbor provajdera. Upravljana cloud verzija ostaje dostupna ako ne želite sami da ga održavate.
+Izaberite LobbyStack ako želite 30 besplatnih minuta mesečno za test, 50% više uključene potrošnje za oko $30, kompletnu evidenciju poziva, javni kod, samostalno hostovanje ili izbor provajdera. Upravljana cloud verzija ostaje dostupna ako ne želite sami da ga održavate.
 
 ## Izvori
 

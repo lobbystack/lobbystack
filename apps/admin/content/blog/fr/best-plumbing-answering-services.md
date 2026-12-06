@@ -8,7 +8,7 @@ author: "Équipe LobbyStack"
 category: "Comparaisons"
 featured: false
 coverImage: "/illustrations/best-plumbing-answering-services-hero.webp"
-coverImageAlt: "Carte beige clair avec un petit motif de points et le titre « Best answering services for plumbers in 2026 » en lettres noires"
+coverImageAlt: "Couverture crème avec une ombre douce et le titre anglais « Best answering services for plumbers in 2026 »"
 locale: "fr"
 canonicalSlug: "best-plumbing-answering-services"
 ---
@@ -135,11 +135,11 @@ Le forfait Rosie à 49 $ ne réserve que par lien envoyé par SMS et n'offre auc
 
 ### LobbyStack (le nôtre) : le meilleur pour les entreprises sur Google Calendar, Cal.com ou Calendly dont les clients parlent plusieurs langues
 
-Le forfait Starter de LobbyStack coûte 30 $ par mois pour 150 minutes, puis 0,20 $ la minute. Pro coûte 100 $ pour 500 minutes, puis 0,18 $. En facturation annuelle, ils reviennent à 24 $ et 80 $ par mois, et aucun forfait n'a de frais de mise en service. LobbyStack compte l'usage à la seconde et ne facture ni le spam ni les appels de moins de 10 secondes. Les forfaits ne limitent pas le nombre d'appels simultanés, et ces appels se partagent les mêmes minutes.
+Le forfait Starter de LobbyStack coûte 30 $ par mois pour 150 minutes, puis 0,20 $ la minute. Pro coûte 100 $ pour 500 minutes, puis 0,18 $. En facturation annuelle, ils reviennent à 24 $ et 80 $ par mois, et aucun forfait n'a de frais de mise en service. LobbyStack compte l'usage à la seconde et ne facture ni le spam ni les appels de moins de 10 secondes. Starter prend jusqu'à 10 appels simultanés et Pro n'a pas de limite ; ces appels se partagent les mêmes minutes.
 
-Chaque appel commence dans la langue par défaut de l'entreprise : anglais, français, espagnol, serbe, allemand, portugais du Brésil, italien ou néerlandais. Le réceptionniste répond ensuite dans la langue de l'appelant : plus de 70 langues avec OpenAI GPT-Live, dont l'espagnol et le serbe. Vous lui indiquez quels appels sont urgents, par exemple une fuite qu'on n'arrive pas à arrêter ou des eaux usées qui remontent par une évacuation, et il les transfère vers un seul numéro. Si le transfert n'aboutit pas, il le dit à l'appelant, propose de prendre un message, et votre équipe peut recevoir une alerte « Live call transfer failed ». Il réserve dans Google Calendar, Cal.com ou Calendly et, si l'appelant accepte, envoie par SMS une confirmation et un rappel 24 heures avant aux numéros américains et canadiens. Chaque appel laisse un résumé, une transcription et un enregistrement dans le tableau de bord, et vous recevez un e-mail quand il prend un message.
+LobbyStack parle plus de 70 langues avec OpenAI GPT-Live, dont l'espagnol et le serbe. Le réceptionniste répond dans la langue de l'appelant. Vous lui indiquez quels appels sont urgents, par exemple une fuite qu'on n'arrive pas à arrêter ou des eaux usées qui remontent par une évacuation, et il les transfère vers votre numéro de transfert. Si le transfert n'aboutit pas, il le dit à l'appelant, propose de prendre un message, et votre équipe peut recevoir une alerte « Live call transfer failed ». Il réserve dans Google Calendar, Cal.com ou Calendly et, si l'appelant accepte, envoie par SMS une confirmation et un rappel 24 heures avant aux numéros américains et canadiens. Chaque appel laisse un résumé, une transcription et un enregistrement dans le tableau de bord, et vous recevez un e-mail quand il prend un message.
 
-Il ne se synchronise ni avec ServiceTitan, ni avec Housecall Pro, ni avec Jobber, et il ne réserve que dans Google Calendar, Cal.com ou Calendly. Les transferts vont vers un seul numéro, sans briefing, et il n'y a pas de rotation de garde. Aucun agent humain ne prend le relais, et l'IA ne répond pas aux SMS. L'offre gratuite donne 30 minutes vocales et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Voyez comment il traite les appels urgents sur la page [réceptionniste IA pour plombiers](/fr/solutions/ai-receptionist-for-plumbers/).
+Il ne se synchronise ni avec ServiceTitan, ni avec Housecall Pro, ni avec Jobber, et il ne réserve que dans Google Calendar, Cal.com ou Calendly. Les appels urgents vont vers votre numéro de transfert, sans briefing, et il n'y a pas de rotation de garde. Aucun agent humain ne prend le relais, et l'IA ne répond pas aux SMS. L'offre gratuite donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Voyez comment il traite les appels urgents sur la page [réceptionniste IA pour plombiers](/fr/solutions/ai-receptionist-for-plumbers/).
 
 ## Combien coûte une permanence téléphonique pour plombier ?
 
@@ -173,7 +173,7 @@ LobbyStack n'a de frais de mise en service sur aucun forfait. Sur Starter et Pro
 
 ## Qui prend une canalisation éclatée ou un refoulement d'égout à 2 h du matin ?
 
-Un service qui suit votre calendrier de garde peut joindre la personne d'astreinte ce soir-là. A Message Center, MAP et SAS disent le faire. La plupart des services IA envoient les appels urgents vers un seul numéro d'escalade, essaient une courte liste de contacts à tour de rôle, ou font sonner une file d'équipe. LobbyStack utilise un seul numéro.
+Un service qui suit votre calendrier de garde peut joindre la personne d'astreinte ce soir-là. A Message Center, MAP et SAS disent le faire. La plupart des services IA envoient les appels urgents vers un seul numéro d'escalade, essaient une courte liste de contacts à tour de rôle, ou font sonner une file d'équipe. LobbyStack les envoie vers votre numéro de transfert.
 
 | Service | Ce que ses pages disent des urgences | Calendrier de garde | Langues |
 |---|---|---|---|
@@ -190,7 +190,7 @@ Un service qui suit votre calendrier de garde peut joindre la personne d'astrein
 | Avoca | Un exemple de journal montre une canalisation éclatée et un refoulement d'égout « Routed to Tech » | Non décrit | Non précisé |
 | Goodcall | Oriente sur « burst pipe, flooding, and sewer backup » ; essaie jusqu'à trois contacts | Non décrit | Non publié |
 | Rosie | Ne peut pas envoyer de plombier ; donne des consignes hors horaires et vous prévient | Transferts en cascade à 299 $ | Anglais, espagnol |
-| LobbyStack (le nôtre) | Vous fixez les appels urgents ; transfert vers un seul numéro ; message et alerte si le transfert échoue | Un seul numéro de transfert | Commence dans l'une des 8 langues au choix, répond dans plus de 70 langues |
+| LobbyStack (le nôtre) | Vous fixez les appels urgents ; transfert vers votre numéro de transfert ; message et alerte si le transfert échoue | Pas de planning ; vous changez le numéro de transfert dans les réglages | Parle plus de 70 langues |
 
 ### Les services qui suivent un calendrier de garde
 
@@ -230,7 +230,7 @@ Relevez sur votre facture téléphonique le nombre d'appels et la durée moyenne
 
 ### 2. Passez trois appels de test avant de signer
 
-Appelez chaque finaliste trois fois : une canalisation éclatée à 2 h du matin avec l'eau qui coule encore, un refoulement d'égout dans un sous-sol, et une demande de devis pour un chauffe-eau. Passez-en un en espagnol si vos clients le parlent. Vérifiez qui a répondu, ce que disait le résumé, et si le plombier de garde a reçu l'appel. Essais : PATLive 14 jours, SAS 14 jours ou 200 minutes, Rosie 7 jours, essais gratuits chez MAP et Housecall Pro, le forfait AI Free de Smith.ai, et l'offre gratuite de LobbyStack, avec 30 minutes et un numéro américain ou canadien gratuit pendant 14 jours.
+Appelez chaque finaliste trois fois : une canalisation éclatée à 2 h du matin avec l'eau qui coule encore, un refoulement d'égout dans un sous-sol, et une demande de devis pour un chauffe-eau. Passez-en un en espagnol si vos clients le parlent. Vérifiez qui a répondu, ce que disait le résumé, et si le plombier de garde a reçu l'appel. Essais : PATLive 14 jours, SAS 14 jours ou 200 minutes, Rosie 7 jours, essais gratuits chez MAP et Housecall Pro, le forfait AI Free de Smith.ai, et l'offre gratuite de LobbyStack, avec 30 minutes par mois et un numéro américain ou canadien gratuit pendant 14 jours.
 
 ### 3. Lisez les conditions de facturation et les frais
 
@@ -244,7 +244,7 @@ Renvoyez votre numéro actuel depuis votre opérateur pour le débordement, les 
 
 ### Existe-t-il une permanence téléphonique gratuite pour plombier ?
 
-Aucun service humain de ce comparatif n'est gratuit ; les essais s'en approchent le plus. Le forfait AI Free de Smith.ai couvre 25 vrais appels par mois, puis 3,00 $ l'appel. L'offre gratuite de LobbyStack donne 30 minutes vocales et un numéro américain ou canadien gratuit pendant 14 jours, sans carte : si vous y renvoyez votre ligne professionnelle, il y répond pendant deux semaines.
+Aucun service humain de ce comparatif n'est gratuit ; les essais s'en approchent le plus. Le forfait AI Free de Smith.ai couvre 25 vrais appels par mois, puis 3,00 $ l'appel. L'offre gratuite de LobbyStack donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte : si vous y renvoyez votre ligne professionnelle, il y répond pendant deux semaines.
 
 ### Peut-on utiliser une permanence téléphonique seulement hors horaires ?
 
@@ -260,7 +260,7 @@ Goodcall essaie jusqu'à trois contacts, le forfait à 299 $ de Rosie essaie plu
 
 ### Une permanence téléphonique pour plombier peut-elle répondre en espagnol ?
 
-Oui. AnswerForce, PATLive, MAP, SAS, Ruby, Rosie, A Message Center et les forfaits IA de Smith.ai indiquent l'anglais et l'espagnol, et les forfaits humains de Smith.ai facturent 1,00 $ par appel pour une ligne dédiée en espagnol. LobbyStack commence chaque appel dans l'une des huit langues au choix, puis répond dans la langue de l'appelant, parmi plus de 70 langues, espagnol compris.
+Oui. AnswerForce, PATLive, MAP, SAS, Ruby, Rosie, A Message Center et les forfaits IA de Smith.ai indiquent l'anglais et l'espagnol, et les forfaits humains de Smith.ai facturent 1,00 $ par appel pour une ligne dédiée en espagnol. LobbyStack parle plus de 70 langues, dont l'espagnol.
 
 ## Comment nous avons vérifié ces services
 
@@ -289,4 +289,4 @@ Sources :
 - **Jobber ou Housecall Pro :** essayez d'abord le réceptionniste intégré.
 - **Réservation dans Google Calendar, Cal.com ou Calendly, débordement et appels hors horaires pour 30 $ à 100 $ par mois, et des clients qui parlent d'autres langues :** LobbyStack.
 
-Vous voulez entendre LobbyStack prendre un appel pour une canalisation éclatée avant de payer ? [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) et testez-le avec 30 minutes vocales et un numéro gratuit pendant 14 jours, sans carte. Les forfaits payants n'ont pas de frais de mise en service. Voyez ensuite comment fonctionnent les appels urgents, les réservations et les transferts sur la page [réceptionniste IA pour plombiers](/fr/solutions/ai-receptionist-for-plumbers/).
+Vous voulez entendre LobbyStack prendre un appel pour une canalisation éclatée avant de payer ? [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) et testez-le avec 30 minutes vocales par mois et un numéro gratuit pendant 14 jours, sans carte. Les forfaits payants n'ont pas de frais de mise en service. Voyez ensuite comment fonctionnent les appels urgents, les réservations et les transferts sur la page [réceptionniste IA pour plombiers](/fr/solutions/ai-receptionist-for-plumbers/).

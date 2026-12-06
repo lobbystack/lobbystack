@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Poređenja"
 featured: false
 coverImage: "/illustrations/dental-answering-service-hero.webp"
-coverImageAlt: "Svetla bež kartica sa sitnim uzorkom tačaka i crnim naslovom na engleskom: Dental answering services in 2026"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „Dental answering services in 2026: live and AI“"
 locale: "sr"
 canonicalSlug: "dental-answering-service"
 ---
@@ -100,9 +100,9 @@ Peerlogic prodaje stomatološku telefonsku centralu sa AI-jem ([stranica sa cena
 
 LobbyStack paket Starter košta 30 dolara mesečno za 150 minuta, zatim 0,20 dolara po minutu. Pro košta 100 dolara za 500 minuta, zatim 0,18 dolara. Uz godišnju naplatu koštaju 24 i 80 dolara mesečno, a nijedan paket nema naknadu za podešavanje. LobbyStack meri potrošnju u sekundama i ne naplaćuje neželjene pozive ni pozive kraće od 10 sekundi.
 
-Javlja se na liniju Vaše ordinacije kada je preusmerite: kada je zauzeto, za vreme pauze, posle radnog vremena ili na svaki poziv. Beleži ime novog pacijenta, osiguravača i razlog posete, pa zakazuje slobodan termin u Google Calendar-u, Cal.com-u ili Calendly-ju u okviru Vašeg radnog vremena. Ako pacijent pristane, šalje SMS potvrdu i podsetnik 24 sata ranije na brojeve iz SAD i Kanade. Vi određujete koji su simptomi hitni, na primer otok, temperatura ili izbijen zub, a on te pozive prebacuje na jedan dežurni broj. Svaki poziv počinje na podrazumevanom jeziku ordinacije, a recepcioner menja jezik kada pacijent govori neki drugi, na više od 70 jezika preko OpenAI GPT-Live modela.
+Javlja se na liniju Vaše ordinacije kada je preusmerite: kada je zauzeto, za vreme pauze, posle radnog vremena ili na svaki poziv. Beleži ime novog pacijenta, osiguravača i razlog posete, pa zakazuje slobodan termin u Google Calendar-u, Cal.com-u ili Calendly-ju u okviru Vašeg radnog vremena. Ako pacijent pristane, šalje SMS potvrdu i podsetnik 24 sata ranije na brojeve iz SAD i Kanade. Vi određujete koji su simptomi hitni, na primer otok, temperatura ili izbijen zub, a on te pozive prebacuje na Vaš broj za preusmeravanje, na primer mobilni dežurnog stomatologa. Svaki poziv počinje na podrazumevanom jeziku ordinacije, a recepcioner menja jezik kada pacijent govori neki drugi, na više od 70 jezika preko OpenAI GPT-Live modela.
 
-Ograničenja su u stomatološkoj ordinaciji važnija nego u većini firmi. LobbyStack ne tvrdi da je usklađen sa HIPAA. Ne povezuje se sa Dentrix-om, Open Dental-om, Eaglesoft-om ni sa jednim drugim softverom za ordinacije, pa Vaš tim prepisuje termine. Ne proverava osiguranje, ne vodi kampanje za podsećanje i ne odgovara na SMS poruke pacijenata. Samostalni hosting čuva LobbyStack kopiju zapisa o pozivima na Vašim serverima, ali Twilio i OpenAI i dalje obrađuju zvuk. Paket Free Vam daje 30 minuta razgovora i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Stranica [AI recepcioner za stomatološke ordinacije](/sr/solutions/ai-receptionist-for-dental-offices/) opisuje podešavanje.
+Ograničenja su u stomatološkoj ordinaciji važnija nego u većini firmi. LobbyStack ne tvrdi da je usklađen sa HIPAA. Ne povezuje se sa Dentrix-om, Open Dental-om, Eaglesoft-om ni sa jednim drugim softverom za ordinacije, pa Vaš tim prepisuje termine. Ne proverava osiguranje, ne vodi kampanje za podsećanje i ne odgovara na SMS poruke pacijenata. Samostalni hosting čuva LobbyStack kopiju zapisa o pozivima na Vašim serverima, ali Twilio i OpenAI i dalje obrađuju zvuk. Paket Free Vam daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Stranica [AI recepcioner za stomatološke ordinacije](/sr/solutions/ai-receptionist-for-dental-offices/) opisuje podešavanje.
 
 ## Koliko košta usluga javljanja na pozive za stomatološku ordinaciju?
 
@@ -169,7 +169,7 @@ Usluge se razlikuju po tome ko odlučuje šta je hitno, kako dežurni stomatolog
 - **PATLive:** agenti prenose hitne detalje Vašem dežurnom timu.
 - **Dentina:** prosleđivanje hitnih poziva i poziva posle radnog vremena i prebacivanje uz sažetak dolaze sa paketom Premium.
 - **Viva AI:** hitni slučajevi pokreću upozorenja, a Platinum navodi prebacivanje poziva uživo.
-- **LobbyStack (naš):** Vi određujete pitanja za trijažu i koji odgovori znače hitno, a on prebacuje poziv na jedan dežurni broj. Ako prebacivanje ne uspe, nudi da zabeleži poruku, a Vaš tim može da dobije upozorenje „Live call transfer failed".
+- **LobbyStack (naš):** Vi određujete pitanja za trijažu i koji odgovori znače hitno, a on prebacuje hitne pozive na Vaš broj za preusmeravanje. Ako prebacivanje ne uspe, nudi da zabeleži poruku, a Vaš tim može da dobije upozorenje „Live call transfer failed".
 
 U skriptu unesite sopstvena uputstva za pozive posle radnog vremena, svojim rečima, i neka ih Vaš stomatolog odobri. Pre potpisivanja testirajte jedan hitan poziv kod svakog finaliste.
 
@@ -185,7 +185,7 @@ Ako Vaša ordinacija traži BAA, odbacite svakog dobavljača koji ga ne potpisuj
 
 ### 3. Obavite tri probna poziva
 
-Pozovite svakog finalistu tri puta: kao novi pacijent koji pita da li primate njegovo osiguranje, kao pacijent sa otokom u 21 čas i kao pacijent koji pomera čišćenje kamenca. Jedan poziv obavite na srpskom ili španskom ako Vaši pacijenti govore te jezike. Proverite šta piše u sažetku, gde je završio termin i da li je zazvonio dežurni telefon. Probe: SAS 14 dana, Dentina i Viva 30 dana, besplatna proba kod PATLive-a i LobbyStack Free, sa 30 minuta i brojem iz SAD ili Kanade besplatno 14 dana.
+Pozovite svakog finalistu tri puta: kao novi pacijent koji pita da li primate njegovo osiguranje, kao pacijent sa otokom u 21 čas i kao pacijent koji pomera čišćenje kamenca. Jedan poziv obavite na srpskom ili španskom ako Vaši pacijenti govore te jezike. Proverite šta piše u sažetku, gde je završio termin i da li je zazvonio dežurni telefon. Probe: SAS 14 dana, Dentina i Viva 30 dana, besplatna proba kod PATLive-a i LobbyStack Free, sa 30 minuta mesečno i brojem iz SAD ili Kanade besplatno 14 dana.
 
 ### 4. Zadržite broj ordinacije
 
@@ -211,7 +211,7 @@ Možete. Podesite operatera da prosleđuje neodgovorene pozive za vreme pauze i 
 
 ### Može li usluga za stomatologe da odgovara na drugim jezicima?
 
-Može. Ruby nudi španski 24/7, PATLive od 8 do 22 časa po istočnom vremenu, a SAS zapošljava agente koji govore engleski i španski. Dentina pokriva engleski i španski u paketu Standard i do 57 jezika u paketu Premium, a Viva navodi više od 100. LobbyStack odgovara na jeziku pacijenta, na više od 70 jezika, uključujući srpski.
+Može. Ruby nudi španski 24/7, PATLive od 8 do 22 časa po istočnom vremenu, a SAS zapošljava agente koji govore engleski i španski. Dentina pokriva engleski i španski u paketu Standard i do 57 jezika u paketu Premium, a Viva navodi više od 100. LobbyStack odgovara na jeziku pacijenta, na više od 70 jezika, uključujući srpski. Radno vreme na španskom i doplate drugih usluga poredimo u vodiču za [dvojezične usluge odgovaranja na pozive](/sr/blog/bilingual-answering-service/).
 
 ## Kako smo proverili ove usluge
 
@@ -234,4 +234,4 @@ Izvori:
 - **Nova telefonska centrala sa uključenim AI-jem:** Peerlogic.
 - **Pozivi kada je zauzeto i posle radnog vremena, zakazani u Google Calendar, Cal.com ili Calendly za 30 do 100 dolara mesečno, bez zahteva za HIPAA iz Vaše provere usklađenosti:** LobbyStack.
 
-Želite da čujete kako LobbyStack prima poziv novog pacijenta pre nego što platite? [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) i isprobajte ga sa 30 minuta razgovora i besplatnim brojem 14 dana, bez kartice. Zatim uporedite pakete na [LobbyStack stranici sa cenama](/sr/pricing/) ili pročitajte kako prima pozive pacijenata na stranici [AI recepcioner za stomatološke ordinacije](/sr/solutions/ai-receptionist-for-dental-offices/).
+Želite da čujete kako LobbyStack prima poziv novog pacijenta pre nego što platite? [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) i isprobajte ga sa 30 minuta razgovora mesečno i besplatnim brojem 14 dana, bez kartice. Zatim uporedite pakete na [LobbyStack stranici sa cenama](/sr/pricing/) ili pročitajte kako prima pozive pacijenata na stranici [AI recepcioner za stomatološke ordinacije](/sr/solutions/ai-receptionist-for-dental-offices/).

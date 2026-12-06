@@ -225,6 +225,26 @@ async function main(): Promise<void> {
             ,('lobbystack_worker', 'partner_number_charges', 'SELECT')
             ,('lobbystack_worker', 'partner_number_charges', 'INSERT')
             ,('lobbystack_readonly', 'partner_number_charges', 'SELECT')
+            ,('lobbystack_app', 'web_call_phone_checks', 'SELECT')
+            ,('lobbystack_app', 'web_call_phone_checks', 'INSERT')
+            ,('lobbystack_app', 'web_call_phone_checks', 'UPDATE')
+            ,('lobbystack_worker', 'web_call_phone_checks', 'SELECT')
+            ,('lobbystack_worker', 'web_call_phone_checks', 'INSERT')
+            ,('lobbystack_worker', 'web_call_phone_checks', 'UPDATE')
+            ,('lobbystack_readonly', 'web_call_phone_checks', 'SELECT')
+            ,('lobbystack_app', 'refused_call_forwards', 'SELECT')
+            ,('lobbystack_app', 'refused_call_forwards', 'INSERT')
+            ,('lobbystack_app', 'refused_call_forwards', 'UPDATE')
+            ,('lobbystack_app', 'refused_call_forwards', 'DELETE')
+            ,('lobbystack_worker', 'refused_call_forwards', 'SELECT')
+            ,('lobbystack_worker', 'refused_call_forwards', 'INSERT')
+            ,('lobbystack_worker', 'refused_call_forwards', 'UPDATE')
+            ,('lobbystack_worker', 'refused_call_forwards', 'DELETE')
+            ,('lobbystack_readonly', 'refused_call_forwards', 'SELECT')
+            ,('lobbystack_worker', 'website_refresh_budgets', 'SELECT')
+            ,('lobbystack_worker', 'website_refresh_budgets', 'INSERT')
+            ,('lobbystack_worker', 'website_refresh_budgets', 'UPDATE')
+            ,('lobbystack_readonly', 'website_refresh_budgets', 'SELECT')
             ,('lobbystack_app', 'business_number_charges', 'SELECT')
             ,('lobbystack_worker', 'business_number_charges', 'SELECT')
             ,('lobbystack_readonly', 'business_number_charges', 'SELECT')
@@ -724,7 +744,9 @@ async function main(): Promise<void> {
             ('lobbystack_worker', 'app.list_open_live_call_businesses(timestamptz, timestamptz)'),
             ('lobbystack_dispatcher', 'app.list_scheduler_businesses()'),
             ('lobbystack_dispatcher', 'app.list_summary_backfill_businesses()'),
-            ('lobbystack_dispatcher', 'app.list_reembed_businesses(text)')
+            ('lobbystack_dispatcher', 'app.list_reembed_businesses(text)'),
+            ('lobbystack_app', 'app.missing_schema_migrations(text[])'),
+            ('lobbystack_worker', 'app.missing_schema_migrations(text[])')
           ) as expected(role_name, function_name)
           where not has_function_privilege(expected.role_name, expected.function_name, 'EXECUTE')
         `);

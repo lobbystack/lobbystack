@@ -9,9 +9,9 @@ type FeaturesHeroProps = {
 
 const featuresHeroCopy = {
   en: {
-    h1Start: "AI receptionist features that actually",
-    h1Emphasis: "get work done",
-    body: "LobbyStack handles AI phone answering, appointment booking, team notifications, call routing, quotes, and lead qualification without phone trees or workflow-builder mess.",
+    h1Start: "The AI receptionist that answers,",
+    h1Emphasis: "books and follows up",
+    body: "LobbyStack picks up every call in 70+ languages, books the job, quotes your prices and transfers the urgent ones. You train it in plain English.",
     workflowLabel: "Write the workflow",
     workflowText:
       "When someone asks for a quote, ask what service they need, where they are located, their timeline, and their budget. Give our approved price range for standard jobs. If they need exact pricing, book an on-site estimate and attach the summary for the team.",
@@ -31,9 +31,9 @@ const featuresHeroCopy = {
     summary: "Summary attached",
   },
   fr: {
-    h1Start: "Tout ce qu’il faut pour",
-    h1Emphasis: "répondre, qualifier et réserver",
-    body: "LobbyStack prend les appels, qualifie les demandes, planifie les rendez‑vous et transmet les bonnes informations à votre équipe, sans menu téléphonique ni scénarios impossibles à maintenir.",
+    h1Start: "Le réceptionniste IA qui répond,",
+    h1Emphasis: "réserve et assure le suivi",
+    body: "LobbyStack décroche chaque appel dans plus de 70 langues, prend le rendez‑vous, donne vos prix et transfère les urgences. Vous le formez en langage courant.",
     workflowLabel: "Décrivez vos règles",
     workflowText:
       "Si quelqu’un demande un devis, demandez le service, l’adresse, le délai souhaité et le budget. Donnez la fourchette approuvée pour les demandes standards. Si le prix doit être confirmé, planifiez une visite d’estimation et joignez le résumé pour l’équipe.",
@@ -53,9 +53,9 @@ const featuresHeroCopy = {
     summary: "Résumé joint",
   },
   es: {
-    h1Start: "Funciones de recepcionista con IA que de verdad",
-    h1Emphasis: "hacen el trabajo",
-    body: "LobbyStack contesta el teléfono con IA, reserva citas, avisa a su equipo, dirige llamadas, da presupuestos y califica clientes potenciales, sin menús telefónicos ni editores de flujos enredados.",
+    h1Start: "La recepcionista con IA que contesta,",
+    h1Emphasis: "reserva y da seguimiento",
+    body: "LobbyStack contesta cada llamada en más de 70 idiomas, reserva la cita, da sus precios y transfiere las urgencias. Usted la instruye en lenguaje sencillo.",
     workflowLabel: "Escriba el flujo",
     workflowText:
       "Cuando alguien pida un presupuesto, pregunte qué servicio necesita, dónde se encuentra, su plazo y su presupuesto. Dé nuestro rango de precios aprobado para trabajos estándar. Si necesita un precio exacto, reserve una visita de estimación y adjunte el resumen para el equipo.",
@@ -75,9 +75,9 @@ const featuresHeroCopy = {
     summary: "Resumen adjunto",
   },
   sr: {
-    h1Start: "Funkcije AI recepcionera koje zaista",
-    h1Emphasis: "obavljaju posao",
-    body: "LobbyStack odgovara na pozive uz pomoć AI, zakazuje termine, obaveštava tim, usmerava pozive, daje cene i kvalifikuje potencijalne klijente, bez telefonskih menija i zamršenih alata za tokove rada.",
+    h1Start: "AI recepcioner koji se javlja,",
+    h1Emphasis: "zakazuje i prati svaki poziv",
+    body: "LobbyStack se javlja na svaki poziv na više od 70 jezika, zakazuje termin, navodi Vaše cene i preusmerava hitne pozive. Obučavate ga običnim jezikom.",
     workflowLabel: "Napišite tok rada",
     workflowText:
       "Kada neko traži ponudu, pitajte koja mu usluga treba, gde se nalazi, kakav mu je rok i budžet. Za standardne poslove navedite naš odobreni raspon cena. Ako mu treba tačna cena, zakažite procenu na licu mesta i priložite rezime za tim.",

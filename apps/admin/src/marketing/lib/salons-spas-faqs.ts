@@ -49,6 +49,6 @@ export const salonsSpasFaqs: FaqItem[] = [
   {
     question: "How much does an AI receptionist for a salon cost?",
     answer:
-      "You can start free. The Free plan includes 30 voice minutes and a US or Canadian number for 14 days, with no card. Starter is $30 a month for 150 minutes, then $0.20 a minute, and Pro is $100 a month for 500 minutes, then $0.18 a minute. Annual billing costs 20% less. Calls under 10 seconds and calls ended as spam don't count.",
+      "You can start free. The Free plan includes 30 voice minutes a month and a US or Canadian number for 14 days, with no card. Starter is $30 a month for 150 minutes, then $0.20 a minute, and Pro is $100 a month for 500 minutes, then $0.18 a minute. Annual billing costs 20% less. Calls under 10 seconds and calls ended as spam don't count.",
   },
 ]

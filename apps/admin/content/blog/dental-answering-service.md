@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Comparisons"
 featured: false
 coverImage: "/illustrations/dental-answering-service-hero.webp"
-coverImageAlt: "Light beige card with a small dot pattern and the title Dental answering services in 2026 in black text"
+coverImageAlt: "Cream cover with a soft shadow and the title “Dental answering services in 2026: live and AI”"
 locale: "en"
 canonicalSlug: "dental-answering-service"
 ---
@@ -100,9 +100,9 @@ Peerlogic sells a dental phone system with AI on top ([pricing page](https://www
 
 LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute. Pro costs $100 for 500 minutes, then $0.18. Billed annually, they cost $24 and $80 a month, and no plan has a setup fee. LobbyStack counts usage in seconds and doesn't bill spam or calls under 10 seconds.
 
-It answers your practice's line when you forward it: overflow, lunch, after hours or every call. It collects a new patient's name, insurance carrier and reason for the visit, then books an open slot in Google Calendar, Cal.com or Calendly within your opening hours. When the patient agrees, it texts a confirmation and a 24-hour reminder to US and Canadian numbers. You decide which symptoms count as urgent, such as swelling, fever or a knocked-out tooth, and it transfers those calls to one on-call number. Each call opens in your practice's default language, and the receptionist switches when a patient speaks another one, across 70+ languages on OpenAI GPT-Live.
+It answers your practice's line when you forward it: overflow, lunch, after hours or every call. It collects a new patient's name, insurance carrier and reason for the visit, then books an open slot in Google Calendar, Cal.com or Calendly within your opening hours. When the patient agrees, it texts a confirmation and a 24-hour reminder to US and Canadian numbers. You decide which symptoms count as urgent, such as swelling, fever or a knocked-out tooth, and it transfers those calls to your transfer number, such as the on-call dentist's mobile. Each call opens in your practice's default language, and the receptionist switches when a patient speaks another one, across 70+ languages on OpenAI GPT-Live.
 
-The limits matter more in a dental office than in most businesses. LobbyStack makes no HIPAA claim. It doesn't connect to Dentrix, Open Dental, Eaglesoft or any other practice software, so your team copies bookings over. It doesn't verify insurance, run recall campaigns or reply to patient texts. Self-hosting keeps LobbyStack's copy of call records on your own servers, but Twilio and OpenAI still process the audio. Free gives you 30 voice minutes and a US or Canadian number free for 14 days, with no card. The [AI receptionist for dental offices](/solutions/ai-receptionist-for-dental-offices/) page covers the setup.
+The limits matter more in a dental office than in most businesses. LobbyStack makes no HIPAA claim. It doesn't connect to Dentrix, Open Dental, Eaglesoft or any other practice software, so your team copies bookings over. It doesn't verify insurance, run recall campaigns or reply to patient texts. Self-hosting keeps LobbyStack's copy of call records on your own servers, but Twilio and OpenAI still process the audio. Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. The [AI receptionist for dental offices](/solutions/ai-receptionist-for-dental-offices/) page covers the setup.
 
 ## How much does a dental answering service cost?
 
@@ -169,7 +169,7 @@ The services differ in who decides what counts as urgent, how the on-call dentis
 - **PATLive:** agents relay urgent after-hours details to your on-call team.
 - **Dentina:** emergency and after-hours call forwarding and warm transfers come with Premium.
 - **Viva AI:** emergencies trigger alerts, and Platinum lists live call transfer.
-- **LobbyStack (ours):** you set the triage questions and which answers count as urgent, and it transfers to one on-call number. If the transfer doesn't connect, it offers to take a message and your team can get a "Live call transfer failed" alert.
+- **LobbyStack (ours):** you set the triage questions and which answers count as urgent, and it transfers urgent calls to your transfer number. If the transfer doesn't connect, it offers to take a message and your team can get a "Live call transfer failed" alert.
 
 Put your own after-hours instructions in the script, in your words, and have your dentist approve them. Test one emergency call on each finalist before you sign.
 
@@ -185,7 +185,7 @@ If your practice requires a BAA, drop every vendor that won't sign one before yo
 
 ### 3. Place three test calls
 
-Call each finalist three times: a new patient asking whether you take their insurance, a patient with swelling at 9 p.m., and an existing patient moving a cleaning. Make one in Spanish if your patients speak it. Check what the summary said, where the booking landed, and whether the on-call phone rang. Trials: SAS 14 days, Dentina and Viva 30 days, PATLive free trial, and LobbyStack Free, with 30 minutes and a US or Canadian number free for 14 days.
+Call each finalist three times: a new patient asking whether you take their insurance, a patient with swelling at 9 p.m., and an existing patient moving a cleaning. Make one in Spanish if your patients speak it. Check what the summary said, where the booking landed, and whether the on-call phone rang. Trials: SAS 14 days, Dentina and Viva 30 days, PATLive free trial, and LobbyStack Free, with 30 minutes a month and a US or Canadian number free for 14 days.
 
 ### 4. Keep your practice number
 
@@ -211,7 +211,7 @@ Yes. Set your carrier to forward unanswered calls during lunch and all calls aft
 
 ### Can a dental answering service answer in Spanish?
 
-Yes. Ruby offers Spanish 24/7, PATLive from 8 a.m. to 10 p.m. Eastern, and SAS employs English and Spanish speakers. Dentina covers English and Spanish on Standard and up to 57 languages on Premium, and Viva lists 100+. LobbyStack answers in the patient's language across 70+ languages.
+Yes. Ruby offers Spanish 24/7, PATLive from 8 a.m. to 10 p.m. Eastern, and SAS employs English and Spanish speakers. Dentina covers English and Spanish on Standard and up to 57 languages on Premium, and Viva lists 100+. LobbyStack answers in the patient's language across 70+ languages. For Spanish hours and fees across more services, see our guide to [bilingual answering services](/blog/bilingual-answering-service/).
 
 ## How we checked these services
 
@@ -234,4 +234,4 @@ Sources:
 - **A new phone system with AI included:** Peerlogic.
 - **Overflow and after-hours calls booked into Google Calendar, Cal.com or Calendly for $30 to $100 a month, with no HIPAA requirement from your compliance review:** LobbyStack.
 
-Want to hear LobbyStack take a new-patient call before you pay? [Create a free account](https://app.lobbystack.com/en/signup) and test it with 30 voice minutes and a free number for 14 days, no card needed. Then compare plans on [LobbyStack pricing](/pricing/), or read how it handles patients' calls on the [AI receptionist for dental offices](/solutions/ai-receptionist-for-dental-offices/) page.
+Want to hear LobbyStack take a new-patient call before you pay? [Create a free account](https://app.lobbystack.com/en/signup) and test it with 30 voice minutes a month and a free number for 14 days, no card needed. Then compare plans on [LobbyStack pricing](/pricing/), or read how it handles patients' calls on the [AI receptionist for dental offices](/solutions/ai-receptionist-for-dental-offices/) page.

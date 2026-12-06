@@ -8,7 +8,7 @@ author: "Équipe LobbyStack"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/automated-answering-service-hero.webp"
-coverImageAlt: "Carte beige clair avec un petit motif de points et le titre Automated answering service: types, costs and setup en lettres noires"
+coverImageAlt: "Couverture crème avec une ombre douce et le titre anglais « Automated answering service: types, costs and setup »"
 locale: "fr"
 canonicalSlug: "automated-answering-service"
 ---
@@ -78,7 +78,7 @@ Prenons LobbyStack comme exemple :
 - Il répond à partir de votre base de connaissances : pages de votre site, fichiers PDF, Word (.docx), texte et Markdown, et FAQ que vous rédigez.
 - Selon le mode de réservation que vous choisissez, il réserve dans Google Calendar, Cal.com ou Calendly, prend une demande que votre équipe confirme ou prend un message. La réservation exige vos heures d'ouverture.
 - Il envoie par SMS une confirmation de réservation et un rappel 24 heures avant le rendez-vous aux numéros américains et canadiens, si l'appelant accepte.
-- Vous décidez quand il transfère (jamais, toujours, sur demande, pour les appels urgents ou seulement pendant les heures d'ouverture), et les transferts vont vers un seul numéro. Si un transfert échoue, il propose de prendre un message, et votre équipe peut recevoir une alerte.
+- Vous décidez quand il transfère (jamais, toujours, sur demande, pour les appels urgents ou seulement pendant les heures d'ouverture), et les transferts vont vers votre numéro de transfert ou vers un employé que l'appelant demande par son nom. Si un transfert échoue, il propose de prendre un message, et votre équipe peut recevoir une alerte.
 - Votre équipe reçoit une alerte par e-mail pour chaque message et peut activer les alertes SMS vers un mobile américain ou canadien.
 - Chaque appel laisse un enregistrement, une transcription et un résumé d'une ligne.
 
@@ -88,7 +88,7 @@ Vérifiez les limites d'un produit avant d'y renvoyer votre ligne. Voici celles 
 
 - Il prend en charge Google Calendar, Cal.com et Calendly, et aucun autre agenda.
 - L'IA ne répond pas aux SMS. Votre équipe y répond à la main depuis le tableau de bord.
-- Les transferts vont vers un seul numéro par entreprise. Ce sont des transferts à l'aveugle : le réceptionniste ne présente pas l'appel à votre équipe avant de le passer.
+- Les transferts vont vers votre numéro de transfert, ou vers le téléphone d'un employé quand l'appelant le demande par son nom. Ce sont des transferts à l'aveugle : le réceptionniste ne présente pas l'appel à votre équipe avant de le passer.
 - Il ne passe pas d'appels sortants, par exemple pour rappeler un client ou lui rappeler un rendez-vous.
 - Les appels s'arrêtent à 30 minutes, et après 75 secondes de silence, le réceptionniste dit au revoir.
 - Il ne se synchronise avec aucun logiciel de gestion de cabinet ou d'interventions, ni avec un CRM. Vous pouvez relier d'autres outils avec les webhooks et l'API REST.
@@ -97,7 +97,7 @@ D'autres fournisseurs vont plus loin sur les intégrations. [Upfirst](https://up
 
 ### Les langues qu'il parle
 
-Avec LobbyStack, chaque appel commence dans la langue par défaut de l'entreprise : anglais, français, espagnol, serbe, allemand, portugais du Brésil, italien ou néerlandais. Le réceptionniste répond ensuite dans la langue de l'appelant : plus de 70 langues avec GPT-Live d'OpenAI, dont l'espagnol et le serbe. Si votre entreprise est en France, notre guide du [standard téléphonique IA pour TPE et PME](/fr/blog/ai-phone-system-small-business/) compare les offres françaises et leurs prix en euros.
+LobbyStack parle plus de 70 langues avec GPT-Live d'OpenAI, dont l'espagnol et le serbe. Le réceptionniste répond dans la langue de l'appelant. Si votre entreprise est en France, notre guide du [standard téléphonique IA pour TPE et PME](/fr/blog/ai-phone-system-small-business/) compare les offres françaises et leurs prix en euros.
 
 Les autres fournisseurs publient leurs propres chiffres : plus de 55 langues pour [AI-Receptionist.com](https://ai-receptionist.com/pricing), plus de 35 pour Upfirst et 23 pour [Zoom AI Receptionist](https://zoom.us/pricing/virtual-agent). [Dialzara](https://dialzara.com/pricing), [Rosie](https://heyrosie.com/pricing) et [Smith.ai AI Receptionist](https://smith.ai/pricing/ai-receptionist) indiquent l'anglais et l'espagnol. [CloudTalk](https://www.cloudtalk.io/ai-receptionist/) et [ElevenLabs Reception](https://elevenlabs.io/docs/reception-ai/billing/plans-and-pricing) annoncent aussi plus de 70 langues. Avant d'acheter, passez un appel test dans chaque langue que parlent vos clients.
 

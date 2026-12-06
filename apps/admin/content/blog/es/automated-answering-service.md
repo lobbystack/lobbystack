@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Guías"
 featured: false
 coverImage: "/illustrations/automated-answering-service-hero.webp"
-coverImageAlt: "Portada beige claro con un pequeño patrón de puntos y el título Automated answering service: types, costs and setup en letras negras"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «Automated answering service: types, costs and setup»"
 locale: "es"
 canonicalSlug: "automated-answering-service"
 ---
@@ -76,7 +76,7 @@ Con LobbyStack como ejemplo:
 - Responde con su base de conocimiento: páginas de su sitio web, archivos PDF, Word (.docx), de texto y Markdown, y las preguntas frecuentes que usted escriba.
 - Según el modo de reserva que elija, reserva en Google Calendar, Cal.com o Calendly, toma una solicitud para que su equipo la confirme o toma un mensaje. Para reservar necesita su horario de atención.
 - Envía por SMS una confirmación de la reserva y un recordatorio 24 horas antes de la cita a números de Estados Unidos y Canadá, si quien llama lo acepta.
-- Usted decide cuándo transfiere (nunca, siempre, a petición, en llamadas urgentes o solo en horario de atención), y las transferencias van a un solo número. Si una transferencia falla, ofrece tomar un mensaje y su equipo puede recibir un aviso.
+- Usted decide cuándo transfiere (nunca, siempre, a petición, en llamadas urgentes o solo en horario de atención), y las transferencias van a su número de transferencia o a un empleado que quien llama pide por su nombre. Si una transferencia falla, ofrece tomar un mensaje y su equipo puede recibir un aviso.
 - Su equipo recibe un aviso por correo electrónico por cada mensaje y puede activar avisos por SMS a un móvil de Estados Unidos o Canadá.
 - Cada llamada queda con una grabación, una transcripción y un resumen de una línea.
 
@@ -86,7 +86,7 @@ Conozca los límites de un producto antes de desviar una línea. Estos son los d
 
 - Se conecta con Google Calendar, Cal.com y Calendly, y con ningún otro calendario.
 - La IA no responde mensajes de texto. Su equipo los contesta a mano desde el panel.
-- Las transferencias van a un solo número por negocio. Son transferencias ciegas, así que la recepcionista no pone al tanto a su personal antes de pasarle la llamada.
+- Las transferencias van a su número de transferencia, o al teléfono de un empleado cuando quien llama lo pide por su nombre. Son transferencias ciegas, así que la recepcionista no pone al tanto a su personal antes de pasarle la llamada.
 - No hace llamadas salientes, como devoluciones de llamada o recordatorios por teléfono.
 - Las llamadas terminan a los 30 minutos, y tras 75 segundos de silencio la recepcionista se despide.
 - No se sincroniza con software de gestión de consultorios, de servicios de campo ni con un CRM. Puede conectar otras herramientas mediante webhooks y la API REST.
@@ -95,7 +95,7 @@ Otros proveedores van más lejos en integraciones. [Upfirst](https://upfirst.ai/
 
 ### Qué idiomas habla
 
-Con LobbyStack, cada llamada empieza en el idioma predeterminado del negocio: inglés, francés, español, serbio, alemán, portugués de Brasil, italiano o neerlandés. Después, la recepcionista responde en el idioma de quien llama: más de 70 idiomas con OpenAI GPT-Live, entre ellos el español y el serbio. Si su negocio está en Francia, nuestra guía de [conmutador virtual con IA para pymes en Francia](/es/blog/ai-phone-system-small-business/) compara proveedores franceses y sus precios en euros.
+LobbyStack habla más de 70 idiomas con OpenAI GPT-Live, entre ellos el español y el serbio. Si su negocio está en Francia, nuestra guía de [conmutador virtual con IA para pymes en Francia](/es/blog/ai-phone-system-small-business/) compara proveedores franceses y sus precios en euros.
 
 Otros proveedores publican sus propias cifras: [AI-Receptionist.com](https://ai-receptionist.com/pricing) más de 55, Upfirst más de 35 y [Zoom AI Receptionist](https://zoom.us/pricing/virtual-agent) 23. [Dialzara](https://dialzara.com/pricing), [Rosie](https://heyrosie.com/pricing) y [Smith.ai AI Receptionist](https://smith.ai/pricing/ai-receptionist) indican inglés y español. [CloudTalk](https://www.cloudtalk.io/ai-receptionist/) y [ElevenLabs Reception](https://elevenlabs.io/docs/reception-ai/billing/plans-and-pricing) también declaran más de 70. Antes de comprar, haga una llamada de prueba en cada idioma que hablen sus clientes.
 
@@ -183,7 +183,7 @@ LobbyStack contesta todas las llamadas que llegan a su número. Desvíe su núme
 
 ### 7. Pruébelo antes de desviar llamadas reales
 
-Llame usted antes que sus clientes. El plan Free de LobbyStack le da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. Prepare un guion con una emergencia, una reserva y una persona que habla español u otro idioma de sus clientes, ya que la llamada empieza en su idioma predeterminado. Cuando desvíe su línea, lea las grabaciones, las transcripciones y los resúmenes de la primera semana, y corrija cualquier regla que falle.
+Llame usted antes que sus clientes. El plan Free de LobbyStack le da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. Prepare un guion con una emergencia, una reserva y una persona que habla español u otro idioma de sus clientes. Cuando desvíe su línea, lea las grabaciones, las transcripciones y los resúmenes de la primera semana, y corrija cualquier regla que falle.
 
 ## ¿Qué atención telefónica automatizada le conviene?
 

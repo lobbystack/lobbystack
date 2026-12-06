@@ -23,6 +23,7 @@ vi.mock("twilio", () => ({ default: vi.fn(() => mocks.client) }));
 
 import { getTwilioProviderErrorCode, TwilioProvider } from "./twilioProvider";
 import twilio from "twilio";
+import { CarrierNumberMissingError } from "../telephony/types";
 
 describe("TwilioProvider phone provisioning", () => {
   beforeEach(() => vi.clearAllMocks());
@@ -90,6 +91,38 @@ describe("TwilioProvider phone provisioning", () => {
     expect(mocks.numberResource.remove).toHaveBeenCalledTimes(2);
   });
 
+  it("reports a number the account no longer has, and only that number, as missing", async () => {
+    const notFound = () => Object.assign(new Error("The requested resource was not found"), { status: 404, code: 20404 });
+    const trunkNumbers = { create: vi.fn(), remove: vi.fn() };
+    Object.assign(mocks.client, { trunking: { v1: { trunks: vi.fn(() => ({ phoneNumbers: Object.assign(vi.fn(() => trunkNumbers), trunkNumbers) })) } } });
+
+    mocks.numberResource.remove.mockRejectedValueOnce(notFound());
+    await expect(provider().releasePhoneNumber({ providerPhoneId: "PN404" })).rejects.toMatchObject({ name: "CarrierNumberMissingError", carrier: "twilio", providerPhoneId: "PN404" });
+    mocks.numberResource.fetch.mockRejectedValueOnce(notFound());
+    await expect(provider().routeNumber({ providerPhoneId: "PN404", trunkSid: "TK1", mode: "fallback", fallbackUrl: "https://example.test/voice" })).rejects.toBeInstanceOf(CarrierNumberMissingError);
+    mocks.numberResource.fetch.mockRejectedValueOnce(notFound());
+    await expect(provider().addNumberToSipTrunk({ trunkSid: "TK1", providerPhoneId: "PN404" })).rejects.toBeInstanceOf(CarrierNumberMissingError);
+
+    // A missing trunk answers 404 too, and isn't the number.
+    mocks.numberResource.fetch.mockResolvedValueOnce({ trunkSid: null });
+    trunkNumbers.create.mockRejectedValueOnce(notFound());
+    await expect(provider().addNumberToSipTrunk({ trunkSid: "TK404", providerPhoneId: "PN1" })).rejects.not.toBeInstanceOf(CarrierNumberMissingError);
+    // Nor is any other error on the number.
+    mocks.numberResource.remove.mockRejectedValueOnce(Object.assign(new Error("Server error"), { status: 500 }));
+    await expect(provider().releasePhoneNumber({ providerPhoneId: "PN1" })).rejects.toThrow("Server error");
+  });
+
+  it("fetches the SIP trunk that confirms the account", async () => {
+    const trunkFetch = vi.fn().mockResolvedValue({ sid: "TK1" });
+    const trunks = vi.fn(() => ({ fetch: trunkFetch }));
+    Object.assign(mocks.client, { trunking: { v1: { trunks } } });
+    await provider().fetchSipTrunk({ trunkSid: "TK1" });
+    expect(trunks).toHaveBeenCalledWith("TK1");
+    trunkFetch.mockRejectedValueOnce(Object.assign(new Error("The requested resource was not found"), { status: 404, code: 20404 }));
+    // A missing trunk is a plain error, never a missing number.
+    await expect(provider().fetchSipTrunk({ trunkSid: "TK404" })).rejects.not.toBeInstanceOf(CarrierNumberMissingError);
+  });
+
   it("preserves actionable purchase error codes", () => {
     expect(getTwilioProviderErrorCode({ code: 21422 })).toBe(21422);
     expect(getTwilioProviderErrorCode({ code: 21404 })).toBe(21404);
@@ -118,6 +151,62 @@ describe("TwilioProvider number pricing", () => {
 function provider(): TwilioProvider {
   return new TwilioProvider({ accountSid: "AC_test", authToken: "secret" });
 }
+
+describe("TwilioProvider owned numbers", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  /** One page of Twilio's IncomingPhoneNumbers list, `count` numbers long from `first`. */
+  const twilioPage = (index: number, first: number, count: number, next: boolean) => ({
+    _payload: { page: index, page_size: 1000 },
+    instances: Array.from({ length: count }, (_, offset) => ({ sid: `PN${first + offset}`, phoneNumber: `+1416555${String(first + offset).padStart(4, "0")}` })),
+    nextPageUrl: next ? `https://api.twilio.com/next/${index + 1}` : undefined,
+  });
+  const withPages = (...pages: Array<ReturnType<typeof twilioPage> | Error>) => {
+    const [first, ...rest] = pages;
+    const getPage = vi.fn();
+    for (const page of rest) {
+      if (page instanceof Error) getPage.mockRejectedValueOnce(page);
+      else getPage.mockResolvedValueOnce(page);
+    }
+    Object.assign(mocks.incomingPhoneNumbers, { page: vi.fn().mockResolvedValue(first), getPage });
+    return getPage;
+  };
+
+  it("reads every page of the account's numbers", async () => {
+    const getPage = withPages(twilioPage(0, 0, 1000, true), twilioPage(1, 1000, 1000, true), twilioPage(2, 2000, 3, false));
+    const owned = await provider().listOwnedPhoneNumbers();
+    expect(owned.reportedTotal).toBeNull();
+    expect(owned.numbers).toHaveLength(2003);
+    expect(owned.numbers[2002]).toEqual({ providerPhoneId: "PN2002", e164: "+14165552002" });
+    expect((mocks.incomingPhoneNumbers as unknown as { page: ReturnType<typeof vi.fn> }).page).toHaveBeenCalledWith({ pageSize: 1000 });
+    expect(getPage.mock.calls.map((call) => call[0])).toEqual(["https://api.twilio.com/next/1", "https://api.twilio.com/next/2"]);
+  });
+
+  it("reads an account with no numbers as an empty list", async () => {
+    withPages(twilioPage(0, 0, 0, false));
+    await expect(provider().listOwnedPhoneNumbers()).resolves.toEqual({ numbers: [], reportedTotal: null });
+  });
+
+  it("throws rather than return part of the list", async () => {
+    // A later page fails.
+    withPages(twilioPage(0, 0, 1000, true), new Error("Twilio is unavailable."));
+    await expect(provider().listOwnedPhoneNumbers()).rejects.toThrow("Twilio is unavailable.");
+    // A page before the last comes back short.
+    withPages(twilioPage(0, 0, 999, true), twilioPage(1, 999, 1, false));
+    await expect(provider().listOwnedPhoneNumbers()).rejects.toThrow("with more pages after it");
+    // A page comes back out of order.
+    withPages(twilioPage(0, 0, 1000, true), twilioPage(2, 1000, 1, false));
+    await expect(provider().listOwnedPhoneNumbers()).rejects.toThrow("where page 1 was due");
+    // A number shows up on two pages.
+    withPages(twilioPage(0, 0, 1000, true), twilioPage(1, 999, 1, false));
+    await expect(provider().listOwnedPhoneNumbers()).rejects.toThrow("twice");
+    // A number comes back without its SID.
+    const blank = twilioPage(0, 0, 1, false);
+    blank.instances[0]!.sid = "";
+    withPages(blank);
+    await expect(provider().listOwnedPhoneNumbers()).rejects.toThrow("without its SID");
+  });
+});
 
 describe("TwilioProvider call pricing", () => {
   beforeEach(() => vi.clearAllMocks());

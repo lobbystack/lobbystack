@@ -8,7 +8,7 @@ author: "Équipe LobbyStack"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/ai-phone-system-small-business-hero.webp"
-coverImageAlt: "Carte beige clair avec un petit motif de points et le titre « AI phone system for small businesses in France » en lettres noires"
+coverImageAlt: "Couverture crème avec une ombre douce et le titre anglais « AI phone system for small businesses in France »"
 locale: "fr"
 canonicalSlug: "ai-phone-system-small-business"
 ---
@@ -49,7 +49,7 @@ Les offres d'entrée publiées en France vont de 23,99 € par mois pour 250 mi
 | [Callsens](https://callsens.fr/tarifs) Starter | 79 € HT par mois | 200 minutes, 5 appels simultanés | 0,29 € HT | Aucuns frais | 1 numéro inclus, pays non précisé | Google Agenda, Calendly |
 | [Elio](https://eliocall.com/tarifs) | 79 € HT par mois | 150 minutes | 0,39 € HT | 879 € HT, offerts | Vous gardez votre numéro par renvoi d'appel | Non précisé pour l'offre standard |
 | [AirAgent](https://airagent.fr/tarifs/) Starter | 89 € HT par mois | « Jusqu'à 250 appels », 1 appel simultané | « + 0,30 € par min HT » | Configuration par un ingénieur dès 490 € | 1 numéro inclus, pays non précisé | Google Agenda, Cal.com |
-| [LobbyStack](/fr/pricing/) Starter (le nôtre) | 30 $ par mois | 150 minutes, appels simultanés non limités par le forfait | 0,20 $ | Aucuns frais | Numéro aux États-Unis, au Canada, au Royaume-Uni, en Australie ou en Nouvelle-Zélande | Google Agenda, Cal.com, Calendly |
+| [LobbyStack](/fr/pricing/) Starter (le nôtre) | 30 $ par mois | 150 minutes, 10 appels simultanés | 0,20 $ | Aucuns frais | Numéro aux États-Unis, au Canada, au Royaume-Uni, en Australie ou en Nouvelle-Zélande | Google Agenda, Cal.com, Calendly |
 
 - AirAgent affiche « + 0,30 € par min HT » sous chaque prix, sans dire si ce tarif s'applique dès la première minute. Sa FAQ facture 0,30 € la minute une fois les limites du forfait atteintes. Faites-le préciser par écrit.
 - Elio annonce des tarifs « en vigueur au 4 octobre 2026 ». Les autres pages ne datent pas leurs prix.
@@ -77,7 +77,7 @@ Le tableau suppose 3 minutes par appel, soit 120 minutes pour 40 appels et 300 m
 ### Ce que le prix d'entrée ne montre pas
 
 - **Les frais de mise en place.** AirAgent facture la configuration par un ingénieur à partir de 490 €, Tala 300 € HT. Elio offre sa mise en place, affichée à 879 € HT. Callsens, Konten et LobbyStack n'en affichent pas.
-- **Les appels simultanés.** Les offres d'entrée de Tala et d'AirAgent prennent un appel à la fois. Une ligne en plus coûte 8 € HT par mois chez Tala et 10 € par mois chez AirAgent. Callsens Starter en prend cinq. Les forfaits LobbyStack ne limitent pas les appels simultanés ; si vous fixez un plafond de dépenses et qu'il est atteint, les nouveaux appels reçoivent une tonalité occupée.
+- **Les appels simultanés.** Les offres d'entrée de Tala et d'AirAgent prennent un appel à la fois. Une ligne en plus coûte 8 € HT par mois chez Tala et 10 € par mois chez AirAgent. Callsens Starter en prend cinq. LobbyStack Starter en prend 10 et Pro n'a pas de limite. Si vous fixez un plafond de dépenses et qu'il est atteint, les nouveaux appels reçoivent une tonalité occupée.
 - **Les SMS.** AirAgent facture le SMS 0,10 € HT. Konten n'envoie pas de SMS. LobbyStack envoie ses SMS de confirmation vers les seuls numéros des États-Unis et du Canada.
 - **Le HT et le TTC.** Ajoutez 20 % de TVA si vous ne la récupérez pas : les 79 € HT de Callsens deviennent 94,80 € TTC.
 - **Les essais.** Konten offre 100 minutes sans carte, Tala 7 jours pour 1 € HT, Callsens 7 jours (carte demandée, rien n'est prélevé pendant l'essai). Elio ne propose pas d'essai gratuit.
@@ -101,7 +101,7 @@ LobbyStack facture la minute en plus 0,20 $, dans le bas de la fourchette des o
 Ce qui marche :
 
 - Le forfait Starter à 30 $ pour 150 minutes, puis 0,20 $ la minute ; Pro à 100 $ pour 500 minutes, puis 0,18 $. Aucun frais de mise en service.
-- L'appel s'ouvre en français si vous choisissez le français par défaut, puis le réceptionniste répond dans la langue de l'appelant : plus de 70 langues avec GPT-Live d'OpenAI. Utile si vous recevez une clientèle touristique ou étrangère.
+- LobbyStack parle plus de 70 langues avec GPT-Live d'OpenAI, dont le français. Utile si vous recevez une clientèle touristique ou étrangère.
 - La prise de rendez-vous dans Google Agenda, Cal.com ou Calendly, le transfert des urgences vers votre numéro, et un résumé, une transcription et un enregistrement de chaque appel.
 - Les appels de moins de 10 secondes et ceux que le réceptionniste raccroche comme spam ne sont pas décomptés.
 - Le code est open source (licence MIT) : une équipe technique peut l'auditer ou l'héberger elle-même, avec ses propres comptes OpenAI et Twilio.
@@ -112,7 +112,7 @@ Ce qui coince depuis la France :
 - Une facture en dollars américains : le montant en euros dépend du taux de change et de votre banque.
 - Les SMS de confirmation et de rappel partent vers les seuls numéros des États-Unis et du Canada. Les alertes de l'équipe par e-mail fonctionnent partout.
 - Aucun agenda en dehors de Google Agenda, Cal.com et Calendly, et aucune intégration directe avec un CRM ou un logiciel métier : il faut passer par les webhooks signés ou l'API REST.
-- Le transfert va vers un seul numéro, sans présenter l'appelant à la personne qui décroche.
+- Le transfert va vers votre numéro de transfert, ou vers le téléphone d'un employé quand l'appelant le demande par son nom, sans présenter l'appelant à la personne qui décroche.
 
 Choisissez une offre française si vous voulez un numéro français, des SMS vers les portables de vos clients ou une facture en euros. Konten affiche la minute la moins chère des offres d'entrée mais ne prend pas de rendez-vous, Callsens prend cinq appels à la fois dès son offre d'entrée, et Elio offre sa mise en place. LobbyStack convient mieux si vos appelants parlent beaucoup de langues, si votre équipe veut héberger le code elle-même, ou si vous avez aussi une activité aux États-Unis, au Canada, au Royaume-Uni, en Australie ou en Nouvelle-Zélande.
 
@@ -129,11 +129,11 @@ Choisissez une offre française si vous voulez un numéro français, des SMS ver
 
 ### Un standard téléphonique IA parle-t-il français ?
 
-Oui. Les cinq offres françaises de ce guide répondent en français. LobbyStack ouvre l'appel en français si vous choisissez cette langue par défaut, puis répond dans la langue de l'appelant, parmi plus de 70 langues. Pendant l'essai, testez l'accent et la prononciation de vos noms de rues, de produits et de collaborateurs.
+Oui. Les cinq offres françaises de ce guide répondent en français. LobbyStack parle plus de 70 langues, dont le français. Pendant l'essai, testez l'accent et la prononciation de vos noms de rues, de produits et de collaborateurs.
 
 ### Peut-on essayer un standard téléphonique IA gratuitement ?
 
-Oui, chez plusieurs éditeurs. Konten offre 100 minutes sans carte bancaire, Callsens 7 jours sans prélèvement et Tala 7 jours pour 1 € HT. Elio n'a pas d'essai gratuit. Le forfait gratuit de LobbyStack donne 30 minutes vocales dans le navigateur, sans carte ni numéro de téléphone : il ne répond pas à votre ligne.
+Oui, chez plusieurs éditeurs. Konten offre 100 minutes sans carte bancaire, Callsens 7 jours sans prélèvement et Tala 7 jours pour 1 € HT. Elio n'a pas d'essai gratuit. Le forfait gratuit de LobbyStack donne 30 minutes vocales par mois, sans carte. Son numéro d'essai de 14 jours est réservé aux États-Unis, au Canada et à Porto Rico : depuis la France, vous le testez dans le navigateur, et il ne répond pas à votre ligne.
 
 ### Quelle différence entre un standard IA et une permanence téléphonique ?
 
@@ -141,7 +141,7 @@ Une permanence met une personne au bout du fil et facture à l'appel ; un stand
 
 ### Un standard téléphonique IA peut-il transférer vers un humain ?
 
-Oui, les cinq éditeurs de ce guide décrivent un transfert vers votre équipe. Vous choisissez quand : urgence, demande de l'appelant ou horaires. Chez LobbyStack, le transfert va vers un seul numéro. S'il échoue, le réceptionniste le dit à l'appelant et propose de prendre un message, et votre équipe peut recevoir une alerte.
+Oui, les cinq éditeurs de ce guide décrivent un transfert vers votre équipe. Vous choisissez quand : urgence, demande de l'appelant ou horaires. Chez LobbyStack, le transfert va vers votre numéro de transfert, ou vers le téléphone d'un employé quand l'appelant le demande par son nom. S'il échoue, le réceptionniste le dit à l'appelant et propose de prendre un message, et votre équipe peut recevoir une alerte.
 
 ### Faut-il changer d'opérateur téléphonique ?
 
@@ -149,4 +149,4 @@ Non. Vous gardez votre ligne et activez un renvoi d'appel vers le numéro du sta
 
 ## Testez un standard IA sur vos vrais appels
 
-Notez le nombre d'appels de votre dernier mois et leur durée, puis comparez deux ou trois offres dans le tableau des 40 et 100 appels. Pour tester LobbyStack, le forfait gratuit donne 30 minutes vocales dans le navigateur, sans carte ni numéro de téléphone. Appelez-le en français avec vos questions les plus difficiles avant de payer un forfait et d'activer un renvoi. [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) ou [consultez les tarifs](/fr/pricing/).
+Notez le nombre d'appels de votre dernier mois et leur durée, puis comparez deux ou trois offres dans le tableau des 40 et 100 appels. Pour tester LobbyStack, le forfait gratuit donne 30 minutes vocales par mois, sans carte. Depuis la France, vous les utilisez dans le navigateur, car le numéro d'essai de 14 jours est réservé aux États-Unis, au Canada et à Porto Rico. Appelez-le en français avec vos questions les plus difficiles avant de payer un forfait et d'activer un renvoi. [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) ou [consultez les tarifs](/fr/pricing/).

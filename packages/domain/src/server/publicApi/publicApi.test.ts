@@ -4,6 +4,7 @@ import { apiAgentSchema, apiAppointmentSchema, apiCalendarConnectionSchema, apiC
 import { describe, expect, it } from "vitest";
 
 import { KnowledgeStorageLimitError } from "../knowledge";
+import { normalizeWebsiteSourceUrl } from "../knowledgeUrl";
 import { defaultOperatorNotificationEventPreferences, operatorNotificationEventKeys, type NotificationPreferences } from "../notifications";
 import { offerBusinessNumbers } from "../phoneNumbers";
 import { apiKeyPepper, bearerToken, generateApiKey, hashApiKey, isWellFormedApiKey, normalizeScopes } from "./apiKeys";
@@ -84,6 +85,16 @@ describe("knowledge sources", () => {
   it("shows an error only for a failed source, and an unknown status as still processing", () => {
     expect(serializeKnowledgeSource({ ...row, status: "cancelled", error: "Cancelled by operator." }).error).toBeNull();
     expect(serializeKnowledgeSource({ ...row, status: "queued" }).status).toBe("processing");
+  });
+
+  it.each(["nosuchhost", "http://nosuchhost", "localhost", "https://10.0.0.1"])("answers the website address %s with a validation error on url", (url) => {
+    let thrown: unknown;
+    try {
+      normalizeWebsiteSourceUrl(url);
+    } catch (error) {
+      thrown = error;
+    }
+    expect(apiErrorFromDomain(thrown, "Knowledge source")).toMatchObject({ status: 400, code: "invalid_request", details: [{ path: "url" }] });
   });
 
   it("gives the domain's status-carrying errors their v1 codes", () => {
@@ -196,6 +207,13 @@ describe("phone numbers", () => {
     expect(await refusal(await tokenFor(), "8c2b7f4e-1d3a-4e5b-9c6d-0e1f2a3b4c5d")).toMatchObject({ status: 400, message: expect.stringContaining("POST /phone-numbers/claims") });
   });
 
+  it("refuses every free trial offer, which only the dashboard claims", async () => {
+    const trialToken = async (trial: { verifiedPhone: string }, via?: "dashboard") => (await offerBusinessNumbers({ businessId, userId, purpose: "onboarding", eligibility: { market: { countryCode: "CA", source: "selection" }, trial, countryFixed: true, smsRequired: false }, claimTokenSecret: secret, ...(via ? { via } : {}) }, provider))[0]!.claimToken;
+    for (const token of [await trialToken({ verifiedPhone: "+14165550199" }, "dashboard"), await trialToken({ verifiedPhone: "+14165550199" })]) {
+      expect(await refusal(token)).toMatchObject({ status: 400, message: expect.stringContaining("claimed in the dashboard") });
+    }
+  });
+
   it("names the worker's reclaim steps for what they do", () => {
     const row = { id: businessId, e164: "+14165550123", reclaimScheduledAt: null, createdAt: now, updatedAt: now };
     const active = serializePhoneNumber({ ...row, status: "active" });
@@ -228,7 +246,7 @@ describe("notification preferences", () => {
     expect(serializeNotificationPreferences({ ...preferences, smsConsent: true, canUseSms: false, smsUnavailableReason: "sender_missing" }).sms).toEqual({ available: false, unavailable_reason: "sender_missing" });
     // Each API name is one of the dashboard's events, and every event it shows has one.
     expect(Object.values(notificationEventKeys).every((key) => (operatorNotificationEventKeys as readonly string[]).includes(key))).toBe(true);
-    expect(new Set(Object.values(notificationEventKeys))).toEqual(new Set(["callCompleted", "voiceMessage", "pausedSms", "smsFailed", "calendarSync", "transferFailed", "widgetChat", "webhookDisabled"]));
+    expect(new Set(Object.values(notificationEventKeys))).toEqual(new Set(operatorNotificationEventKeys));
   });
 });
 

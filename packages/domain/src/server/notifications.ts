@@ -13,6 +13,7 @@ import { pickCalendarWriter } from "../calendarWriter";
 import { deploymentAppName } from "./branding";
 import type { DomainContext } from "./context";
 import { resolveSmsSender } from "./smsSender";
+import { recordSmsDeliveryFailedInTransaction } from "./smsTelemetry";
 import { correctUsageInTransaction, enqueueUsageSyncInTransaction } from "./usage";
 import { recordUnitEconomicsEventInTransaction } from "./unitEconomics";
 
@@ -481,6 +482,7 @@ export async function updateNotificationDeliveryStatus(context: DomainContext, i
       await enqueueUsageSyncInTransaction(tx, { businessId: input.businessId, usageEventId });
     }
     if (current.channel === "sms" && isTerminalTwilioMessageStatus(input.providerStatus) && (input.providerCostUsd === undefined || input.providerNumSegments === undefined)) await enqueueOutbox(tx, { topic: "sms.syncPrice", businessId: input.businessId, aggregateType: "notification", aggregateId: input.notificationId, dedupeKey: `notification:${input.notificationId}:price:${input.providerStatus.trim().toLowerCase()}`, payload: { notificationId: input.notificationId, providerMessageId: input.providerMessageId, providerStatus: input.providerStatus, carrier: input.carrier ?? "twilio" } });
+    if (current.channel === "sms" && applyStatus && nextStatus === "failed") await recordSmsDeliveryFailedInTransaction(tx, { businessId: input.businessId, messageId: input.notificationId, provider: input.carrier ?? "twilio", providerStatus: input.providerStatus, deliveryContext: "notification" });
     if (input.providerCostUsd !== undefined) await recordUnitEconomicsEventInTransaction(tx, { businessId: input.businessId, eventKey: `notification_provider:${input.notificationId}`, eventKind: "notification_provider", channel: current.channel, costUsd: input.providerCostUsd, occurredAt: current.createdAt, ...(input.providerNumSegments !== undefined ? { quantity: input.providerNumSegments, quantityUnit: "segment" } : {}), provider: input.carrier ?? "twilio", notificationId: input.notificationId });
     return true;
   });
@@ -575,7 +577,7 @@ export async function saveNotificationPreferencesInTransaction(tx: DatabaseTrans
   if (consentChanged && consentNow && currentUser?.phone) await tx.insert(smsConsentEvents).values({ businessId: input.businessId, phone: currentUser.phone, recipientType: "operator", action: input.smsConsent ? "operator_alert_consent_granted" : "operator_alert_consent_revoked", source: "operator_settings" });
 }
 
-export const operatorNotificationEventKeys = ["callCompleted", "voiceMessage", "pausedSms", "smsFailed", "calendarSync", "transferFailed", "aiReplyFailed", "widgetChat", "liveChatRequest", "webhookDisabled"] as const;
+export const operatorNotificationEventKeys = ["callCompleted", "voiceMessage", "appointmentBooked", "appointmentChanged", "pausedSms", "smsFailed", "calendarSync", "transferFailed", "aiReplyFailed", "widgetChat", "liveChatRequest", "webhookDisabled"] as const;
 export type OperatorNotificationEventKey = (typeof operatorNotificationEventKeys)[number];
 export type OperatorNotificationEventPreferences = Record<OperatorNotificationEventKey, { email: boolean; sms: boolean }>;
 
@@ -597,6 +599,8 @@ const dailySummaryTimePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 const dailySummaryLabels: Record<OperatorNotificationEventKey, string> = {
   callCompleted: "Calls answered",
   voiceMessage: "Voice messages",
+  appointmentBooked: "Appointments booked",
+  appointmentChanged: "Appointments cancelled or moved",
   pausedSms: "Paused SMS",
   smsFailed: "Failed SMS",
   calendarSync: "Calendar sync issues",
@@ -845,6 +849,7 @@ export async function updateOperatorNotificationDeliveryStatus(context: DomainCo
       await enqueueUsageSyncInTransaction(tx, { businessId: input.businessId, usageEventId });
     }
     if (current.channel === "sms" && isTerminalTwilioMessageStatus(input.providerStatus) && (input.providerCostUsd === undefined || input.providerNumSegments === undefined)) await enqueueOutbox(tx, { topic: "sms.syncPrice", businessId: input.businessId, aggregateType: "operator_notification_delivery", aggregateId: input.deliveryId, dedupeKey: `operator-notification:${input.deliveryId}:price:${input.providerStatus.trim().toLowerCase()}`, payload: { operatorDeliveryId: input.deliveryId, providerMessageId: input.providerMessageId, providerStatus: input.providerStatus, carrier: input.carrier ?? "twilio" } });
+    if (current.channel === "sms" && applyStatus && nextStatus === "failed") await recordSmsDeliveryFailedInTransaction(tx, { businessId: input.businessId, messageId: input.deliveryId, provider: input.carrier ?? "twilio", providerStatus: input.providerStatus, deliveryContext: "operatorNotification" });
     if (input.providerCostUsd !== undefined) await recordUnitEconomicsEventInTransaction(tx, { businessId: input.businessId, eventKey: `operator_notification_provider:${input.deliveryId}`, eventKind: "operator_notification_provider", channel: current.channel, costUsd: input.providerCostUsd, occurredAt: current.createdAt, ...(input.providerNumSegments !== undefined ? { quantity: input.providerNumSegments, quantityUnit: "segment" } : {}), provider: input.carrier ?? "twilio", operatorNotificationDeliveryId: input.deliveryId });
     return true;
   });

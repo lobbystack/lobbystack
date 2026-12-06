@@ -21,14 +21,14 @@ Reception sounds excellent and speaks more than 70 languages. LobbyStack gives y
 
 | Area | ElevenLabs Reception | LobbyStack |
 | --- | --- | --- |
-| Free option | 14-day trial with 30 credits, no card | 30 voice minutes, no card, US or Canadian number free for 14 days |
+| Free option | 14-day trial with 30 credits, no card | 30 voice minutes a month, no card, US or Canadian number free for 14 days |
 | Entry plan | $29 for 75 credits ($24 billed annually) | $30 for 150 minutes ($24 billed annually) |
 | Entry overage | $0.45 per credit | $0.20 per minute |
 | Wrong numbers and spam | Counted as used credits | Calls under 10 seconds and spam hang-ups are not billed |
 | Mid-tier plan | $79 for 275 credits ($66 billed annually) | $100 for 500 minutes ($80 billed annually) |
 | Mid-tier overage | $0.38 per credit | $0.18 per minute |
-| Concurrent calls on entry plan | 1 | No plan limit on Starter and Pro without a spending cap |
-| Languages | 70+ with automatic detection | Answers in the caller's language |
+| Concurrent calls on entry plan | 1 | 10 on Starter, no limit on Pro |
+| Languages | 70+ with automatic detection | Speaks 70+ languages |
 | Staff answers first | Built-in staff-first mode | Through your carrier's call forwarding |
 | Integrations | Google Calendar, Zapier, webhooks, MCP | Google Calendar, Cal.com, Calendly |
 | HIPAA | Not supported | Self-host for full control of call data |
@@ -58,7 +58,7 @@ Reception counts phone calls and web chat from one credit pool. A phone minute u
 
 Basic also allows one call at a time. If two customers call at once, only one reaches the receptionist. Plus raises the limit to 3 and Premium to 10.
 
-LobbyStack counts voice minutes on their own. No plan caps how many calls run at once, so two callers on Starter both reach the receptionist. One exception: if you set a monthly spending cap, the active call reserves the remaining allowance, and a second caller gets a busy signal until the first call ends.
+LobbyStack counts voice minutes on their own. Starter takes 10 calls at once and Pro has no limit, so two callers on Starter both reach the receptionist. One exception: if you set a monthly spending cap, the active call reserves the remaining allowance, and a second caller gets a busy signal until the first call ends.
 
 ## Is ElevenLabs Reception HIPAA compliant?
 
@@ -86,7 +86,7 @@ Choose ElevenLabs Reception when voice quality and language coverage matter most
 
 ## Choose LobbyStack when
 
-Choose LobbyStack for 150 minutes at $30 and a $0.20 overage rate. You can test 30 voice minutes on Free, with a US or Canadian number free for 14 days. With the MIT code, you can self-host, change the product, or resell it to your own clients.
+Choose LobbyStack for 150 minutes at $30 and a $0.20 overage rate. You can test 30 voice minutes a month on Free, with a US or Canadian number free for 14 days. With the MIT code, you can self-host, change the product, or resell it to your own clients.
 
 ## Sources
 
@@ -103,4 +103,4 @@ For more comparisons, read the [Rosie alternative](/blog/rosie-ai-alternative/) 
 
 LobbyStack gives you more receptionist for the money. At the same $24 annual price, you get twice the minutes and pay less than half the overage rate, and the entry plan answers two callers at once. Reception wins on voices, languages, and its staff-first mode, and it's a strong choice for a business that values those over minutes and ownership.
 
-[Try LobbyStack with 30 free voice minutes](/pricing/), then compare the finished Reception plan with your real call volume and chat traffic included.
+[Try LobbyStack with 30 free voice minutes a month](/pricing/), then compare the finished Reception plan with your real call volume and chat traffic included.

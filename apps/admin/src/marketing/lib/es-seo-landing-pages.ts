@@ -41,7 +41,7 @@ const tradeCallReviewFaq: FaqItem = {
 }
 
 const tradePriceAnswer =
-  "El plan Free de LobbyStack incluye 30 minutos de voz. Starter cuesta $30 al mes por 150 minutos y Pro $100 al mes por 500, con minutos adicionales a $0.20 y $0.18. Ningún plan cobra configuración, y las llamadas de menos de 10 segundos o terminadas como spam no cuentan para sus minutos."
+  "El plan Free de LobbyStack incluye 30 minutos de voz al mes. Starter cuesta $30 al mes por 150 minutos y Pro $100 al mes por 500, con minutos adicionales a $0.20 y $0.18. Ningún plan cobra configuración, y las llamadas de menos de 10 segundos o terminadas como spam no cuentan para sus minutos."
 
 const tradePage = ({
   path,
@@ -161,7 +161,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
     ],
     ctaHeading: "Pruebe LobbyStack con sus propias llamadas",
     ctaBody:
-      "Empiece con el plan gratuito y sus 30 minutos de voz, sin tarjeta, o lea primero el código en GitHub.",
+      "Empiece con el plan gratuito y sus 30 minutos de voz al mes, sin tarjeta, o lea primero el código en GitHub.",
     ctaSecondaryLabel: "Leer el código en GitHub",
     ctaSecondaryHref: "https://github.com/lobbystack/lobbystack",
   }),
@@ -182,7 +182,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
       proofPoints: [
         "Contesta en su número actual cuando usted cierra",
         "Transfiere las urgencias a su teléfono de guardia",
-        "Plan Free con 30 minutos y luego $30 al mes por 150",
+        "Plan Free con 30 minutos al mes y luego $30 al mes por 150",
       ],
       sections: [
         {
@@ -213,7 +213,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
           title: "Cuánto cuesta un servicio de atención telefónica fuera de horario",
           body: "Los servicios de atención con personas suelen cobrar por minuto o por llamada, y algunos agregan recargos por días festivos. LobbyStack cobra un plan mensual con minutos incluidos, y un minuto a las 3 a. m. de un día festivo cuesta lo mismo que cualquier otro. Supongamos que recibe 40 llamadas fuera de horario al mes, de unos 3 minutos cada una. Son 120 minutos, que caben en Starter por $30.",
           points: [
-            "Free: 30 minutos de voz y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta",
+            "Free: 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta",
             "Starter: $30 al mes por 150 minutos, y después $0.20 por minuto",
             "Pro: $100 al mes por 500 minutos, y después $0.18 por minuto",
           ],
@@ -261,7 +261,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
           question:
             "¿Cuánto cuesta un servicio de atención telefónica fuera de horario?",
           answer:
-            "El plan Free de LobbyStack incluye 30 minutos de voz. Starter cuesta $30 al mes por 150 minutos, y después $0.20 por minuto. Pro cuesta $100 al mes por 500 minutos, y después $0.18 por minuto. Las noches y los días festivos cuestan lo mismo que cualquier otro minuto, y las llamadas de spam y las de menos de 10 segundos no cuentan.",
+            "El plan Free de LobbyStack incluye 30 minutos de voz al mes. Starter cuesta $30 al mes por 150 minutos, y después $0.20 por minuto. Pro cuesta $100 al mes por 500 minutos, y después $0.18 por minuto. Las noches y los días festivos cuestan lo mismo que cualquier otro minuto, y las llamadas de spam y las de menos de 10 segundos no cuentan.",
         },
         {
           question: "¿En qué se diferencia de un buzón de voz?",
@@ -291,7 +291,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
       ],
       ctaHeading: "Deje que LobbyStack atienda las llamadas de esta noche",
       ctaBody:
-        "Escriba sus reglas de urgencia, desvíe su número cuando cierre y llámelo usted mismo. El plan gratuito incluye 30 minutos.",
+        "Escriba sus reglas de urgencia, desvíe su número cuando cierre y llámelo usted mismo. El plan gratuito incluye 30 minutos al mes.",
       ...ctaLabels,
     }
   ),
@@ -341,17 +341,17 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
         },
         {
           title: "Los pacientes hablan en su propio idioma",
-          body: "Cada llamada empieza en el idioma predeterminado de su clínica: inglés, francés, español, serbio, alemán, portugués de Brasil, italiano o neerlandés. Cuando un paciente habla otro idioma o lo pide, la recepcionista cambia de idioma. Funciona con OpenAI GPT-Live, que maneja más de 70 idiomas.",
+          body: "LobbyStack habla más de 70 idiomas. Cuando un paciente habla otro idioma o lo pide, la recepcionista cambia de idioma, y usted elige el idioma del saludo. Funciona con OpenAI GPT-Live.",
           points: [
             "Su panel y sus correos están disponibles en inglés, francés, español o serbio",
-            "Los SMS de confirmación y recordatorio salen en su idioma predeterminado",
+            "Los SMS de confirmación y recordatorio salen en el idioma de su clínica",
           ],
         },
         {
           title: "Lo que cuesta una recepcionista dental con IA",
           body: "Ningún plan tiene tarifa de configuración, y los precios están en dólares estadounidenses. LobbyStack cuenta el uso por segundo, y las llamadas de menos de 10 segundos o terminadas como spam no cuentan. La facturación anual cuesta un 20% menos, así que Starter queda en $24 al mes y Pro en $80. Las recepcionistas especializadas en odontología que publican precios iban de $299 a $1,199 al mes cuando revisamos sus sitios web el 27 de octubre de 2026.",
           points: [
-            "Free: 30 minutos de voz y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta",
+            "Free: 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta",
             "Starter: $30 al mes por 150 minutos y un número, y después $0.20 por minuto",
             "Pro: $100 al mes por 500 minutos, y después $0.18 por minuto",
           ],
@@ -406,7 +406,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "¿En qué idiomas pueden hablar los pacientes?",
           answer:
-            "Cada llamada empieza en el idioma predeterminado de su clínica: inglés, francés, español, serbio, alemán, portugués de Brasil, italiano o neerlandés. La recepcionista cambia de idioma cuando un paciente habla otro o lo pide. Funciona con OpenAI GPT-Live, que maneja más de 70 idiomas, y la lista de precios de LobbyStack no incluye ningún cargo adicional por idioma.",
+            "Los pacientes pueden hablar más de 70 idiomas. La recepcionista cambia de idioma cuando un paciente habla otro o lo pide, y usted elige el idioma del saludo. Funciona con OpenAI GPT-Live, y la lista de precios de LobbyStack no incluye ningún cargo adicional por idioma.",
         },
         {
           question:
@@ -453,7 +453,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
       ],
       ctaHeading: "Reserve a los pacientes que llaman a la hora del almuerzo",
       ctaBody:
-        "Agregue los seguros que acepta, su horario y sus reglas de urgencia, y luego llame a su número para probarlo. El plan gratuito incluye 30 minutos.",
+        "Agregue los seguros que acepta, su horario y sus reglas de urgencia, y luego llame a su número para probarlo. El plan gratuito incluye 30 minutos al mes.",
       ...ctaLabels,
     }
   ),
@@ -498,7 +498,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
           title: "Atención telefónica para salones que conoce su menú",
           body: "Asigne a cada servicio una duración y un precio: fijo, desde, un rango o a definir en persona. LobbyStack da el precio que usted escribió y no inventa uno si lo dejó en blanco. Agregue también su sitio web y sus políticas en PDF, y responde preguntas sobre pruebas de alergia, estacionamiento o tarjetas de regalo.",
           points: [
-            "Da las mismas respuestas por teléfono, en el chat de su sitio web y en los mensajes de Instagram",
+            "Da a cada cliente el precio de su menú de servicios",
             "Toma un mensaje para su equipo cuando sus notas no cubren una pregunta",
           ],
         },
@@ -507,7 +507,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
           body: "A las 9 de la noche, una clienta se da cuenta de que necesita retocarse la raíz. LobbyStack contesta a esa hora igual que al mediodía y reserva en los horarios que usted abrió. A la mañana siguiente, usted encuentra cada llamada en el panel con un resumen, la transcripción y lo que pasó.",
           points: [
             "Le envía una alerta por correo o SMS de las llamadas que su equipo debe devolver",
-            "Cambia al idioma de quien llama, entre más de 70",
+            "Habla más de 70 idiomas y cambia al de quien llama",
           ],
         },
       ],
@@ -560,7 +560,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "¿Cuánto cuesta una recepcionista con IA para un salón?",
           answer:
-            "Puede empezar gratis. El plan Free incluye 30 minutos de voz y un número de Estados Unidos o Canadá durante 14 días, sin tarjeta. Starter cuesta $30 al mes por 150 minutos y luego $0.20 por minuto, y Pro cuesta $100 al mes por 500 minutos y luego $0.18 por minuto. Con facturación anual paga un 20 % menos. Las llamadas de menos de 10 segundos y las que terminan como spam no cuentan.",
+            "Puede empezar gratis. El plan Free incluye 30 minutos de voz al mes y un número de Estados Unidos o Canadá durante 14 días, sin tarjeta. Starter cuesta $30 al mes por 150 minutos y luego $0.20 por minuto, y Pro cuesta $100 al mes por 500 minutos y luego $0.18 por minuto. Con facturación anual paga un 20 % menos. Las llamadas de menos de 10 segundos y las que terminan como spam no cuentan.",
         },
       ],
       faqHeading: "Preguntas sobre la recepcionista con IA para salones y spas",
@@ -577,7 +577,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
       ],
       ctaHeading: "Siga reservando mientras atiende a un cliente",
       ctaBody:
-        "Empiece gratis con 30 minutos de voz. Agregue sus servicios, sus estilistas y su horario, y resérvese una cita de prueba desde el navegador.",
+        "Empiece gratis con 30 minutos de voz al mes. Agregue sus servicios, sus estilistas y su horario, y resérvese una cita de prueba desde el navegador.",
       ...ctaLabels,
     }
   ),
@@ -832,7 +832,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
       proofPoints: [
         "Transfiere a su técnico de guardia las llamadas sin calefacción, sin aire o con olor a gas",
         "Reserva mantenimientos y presupuestos de reemplazo en Google Calendar, Cal.com o Calendly",
-        "Cambia al idioma de quien llama, entre más de 70 con GPT-Live",
+        "Habla más de 70 idiomas con GPT-Live",
       ],
       sections: [
         {
@@ -863,7 +863,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
         },
         {
           title: "Conteste en español o en el idioma de quien llama",
-          body: "Cada llamada empieza en su idioma predeterminado: inglés, francés, español, serbio, alemán, portugués de Brasil, italiano o neerlandés. Si el cliente pide otro idioma o lo habla, LobbyStack cambia a ese idioma y mantiene sus reglas de urgencia y de reservas. Funciona con OpenAI GPT-Live, que maneja más de 70 idiomas.",
+          body: "LobbyStack habla más de 70 idiomas con OpenAI GPT-Live. Si el cliente pide otro idioma o lo habla, cambia a ese idioma y mantiene sus reglas de urgencia y de reservas. Usted elige el idioma del saludo.",
           points: [],
         },
       ],
@@ -925,7 +925,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
           question:
             "¿Cuánto cuesta una recepcionista virtual para aire acondicionado?",
           answer:
-            "Precios a octubre de 2026: el plan Free incluye 30 minutos de voz. Starter cuesta $30 al mes por 150 minutos y Pro $100 al mes por 500, con minutos adicionales a $0.20 y $0.18. Con facturación anual, Starter cuesta $288 al año y Pro $960. Ningún plan cobra configuración, y las llamadas de menos de 10 segundos o terminadas como spam no cuentan para sus minutos.",
+            "Precios a octubre de 2026: el plan Free incluye 30 minutos de voz al mes. Starter cuesta $30 al mes por 150 minutos y Pro $100 al mes por 500, con minutos adicionales a $0.20 y $0.18. Con facturación anual, Starter cuesta $288 al año y Pro $960. Ningún plan cobra configuración, y las llamadas de menos de 10 segundos o terminadas como spam no cuentan para sus minutos.",
         },
       ],
       faqHeading:
@@ -1036,7 +1036,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
           question:
             "¿Cuánto cuesta un servicio de atención telefónica para electricistas?",
           answer:
-            "El plan Free de LobbyStack incluye 30 minutos de voz. Starter cuesta $30 al mes por 150 minutos y Pro $100 al mes por 500, con minutos adicionales a $0.20 y $0.18. Las llamadas de presupuesto duran más por las preguntas, así que revise un mes de uso antes de elegir plan. Las llamadas de menos de 10 segundos o terminadas como spam no cuentan.",
+            "El plan Free de LobbyStack incluye 30 minutos de voz al mes. Starter cuesta $30 al mes por 150 minutos y Pro $100 al mes por 500, con minutos adicionales a $0.20 y $0.18. Las llamadas de presupuesto duran más por las preguntas, así que revise un mes de uso antes de elegir plan. Las llamadas de menos de 10 segundos o terminadas como spam no cuentan.",
         },
       ],
       faqHeading: "Preguntas sobre la atención telefónica para electricistas",
@@ -1142,9 +1142,9 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
 
   "/solutions/ai-receptionist-for-appliance-repair/": tradePage({
     path: "/solutions/ai-receptionist-for-appliance-repair/",
-    title: "Recepcionista con IA para reparación de electrodomésticos | LobbyStack",
+    title: "Recepcionista con IA para reparación de electrodomésticos 24/7 | LobbyStack",
     description:
-      "Recepcionista con IA para reparación de electrodomésticos. Pide marca, modelo y síntomas, cotiza el diagnóstico y reserva la visita en la llamada.",
+      "Recepcionista con IA para reparación de electrodomésticos: contesta 24/7, pide marca, modelo y síntomas, cotiza el diagnóstico y reserva la visita. Desde $30/mes.",
     eyebrow: "Reparación de electrodomésticos",
     h1: "Recepcionista con IA para reparación de electrodomésticos que reserva la visita con el número de modelo",
     intro:
@@ -1499,7 +1499,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
         },
         {
           title: "Agende visitas para su agente de alquiler",
-          body: "Cuando un interesado quiere ver una unidad, LobbyStack revisa el Google Calendar de su agente de alquiler, ofrece horarios libres y reserva la visita. Si el interesado acepta, recibe una confirmación por SMS.",
+          body: "Cuando un interesado quiere ver una unidad, LobbyStack revisa el calendario de su agente de alquiler, ofrece horarios libres y reserva la visita. Si el interesado acepta, recibe una confirmación por SMS.",
           points: [],
         },
         {
@@ -1532,7 +1532,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "¿Puede agendar visitas?",
           answer:
-            "Sí. LobbyStack revisa el Google Calendar de su agente de alquiler, ofrece horarios libres, reserva la visita y envía una confirmación por SMS si el interesado acepta.",
+            "Sí. LobbyStack revisa el calendario de su agente de alquiler, ofrece horarios libres, reserva la visita y envía una confirmación por SMS si el interesado acepta.",
         },
         {
           question:
@@ -1650,7 +1650,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
           question:
             "¿Cuánto cuesta un servicio de atención telefónica para empresas de techos?",
           answer:
-            "El plan Free de LobbyStack incluye 30 minutos de voz. Starter cuesta $30 al mes por 150 minutos y Pro $100 al mes por 500, con minutos adicionales a $0.20 y $0.18. Tome como ejemplo, no como pronóstico, un mes de tormentas con 200 llamadas de 4 minutos: son 800 minutos, así que Pro sale a $100 más 300 minutos adicionales a $0.18, o sea $154. Las llamadas de menos de 10 segundos o terminadas como spam no cuentan.",
+            "El plan Free de LobbyStack incluye 30 minutos de voz al mes. Starter cuesta $30 al mes por 150 minutos y Pro $100 al mes por 500, con minutos adicionales a $0.20 y $0.18. Tome como ejemplo, no como pronóstico, un mes de tormentas con 200 llamadas de 4 minutos: son 800 minutos, así que Pro sale a $100 más 300 minutos adicionales a $0.18, o sea $154. Las llamadas de menos de 10 segundos o terminadas como spam no cuentan.",
         },
       ],
       faqHeading:
@@ -1721,7 +1721,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
           title: "O deje que LobbyStack la aloje",
           body: "LobbyStack Cloud ejecuta el mismo código abierto por usted, con minutos de voz en cada plan. Empiece con el plan gratuito y pruebe la recepcionista en su navegador antes de desviar un número.",
           points: [
-            "Plan gratuito con 30 minutos de voz y un número de prueba por 14 días",
+            "Plan gratuito con 30 minutos de voz al mes y un número de prueba por 14 días",
             "Alojamiento, actualizaciones y copias de seguridad a cargo de LobbyStack",
             "Starter a USD 30 al mes con 150 minutos",
           ],
@@ -1806,7 +1806,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
       imageAlt:
         "LobbyStack contesta en francés la llamada a una empresa de Quebec y reserva la cita",
       proofPoints: [
-        "Las llamadas empiezan en francés cuando es su idioma predeterminado",
+        "Saluda en francés y habla más de 70 idiomas",
         "Números canadienses, con búsqueda por código de área",
         "Reserva en Google Calendar, Cal.com o Calendly y envía la confirmación por SMS",
         "Plan gratuito, luego USD 30 al mes por 150 minutos",
@@ -1814,10 +1814,9 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
       sections: [
         {
           title: "Sus llamadas empiezan en francés",
-          body: "Elija el francés como idioma predeterminado de su empresa: cada llamada empieza en francés, del saludo a la reserva. Cuando quien llama pide inglés o habla claramente otro idioma, LobbyStack cambia de idioma para el resto de la llamada y mantiene sus reglas.",
+          body: "Elija el francés para el saludo y cada llamada empieza en francés, de la primera palabra a la reserva. Cuando quien llama pide inglés o habla claramente otro idioma, LobbyStack cambia de idioma para el resto de la llamada y mantiene sus reglas.",
           points: [
-            "Ocho idiomas predeterminados para elegir, entre ellos el francés y el inglés",
-            "Más de 70 idiomas durante la llamada con GPT-Live de OpenAI",
+            "Habla más de 70 idiomas con GPT-Live de OpenAI",
             "Las mismas reglas de reserva y de transferencia en cada idioma",
           ],
         },
@@ -1860,7 +1859,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "¿También puede contestar en inglés?",
           answer:
-            "Sí. Las llamadas empiezan en su idioma predeterminado, y LobbyStack pasa al inglés, o a otro idioma, cuando quien llama lo pide o lo habla con claridad. Sus reglas de reserva, de transferencia y de mensajes no cambian.",
+            "Sí. LobbyStack habla más de 70 idiomas. Pasa al inglés, o a otro idioma, cuando quien llama lo pide o lo habla con claridad. Sus reglas de reserva, de transferencia y de mensajes no cambian.",
         },
         {
           question: "¿LobbyStack hace que mi empresa cumpla la Ley 96?",
@@ -1880,7 +1879,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "¿Cuánto cuesta?",
           answer:
-            "LobbyStack cobra en dólares estadounidenses. El plan Free incluye 30 minutos de voz. Starter cuesta USD 30 al mes por 150 minutos y Pro USD 100 al mes por 500, con minutos adicionales a USD 0.20 y USD 0.18. Ningún plan cobra configuración, y las llamadas de menos de 10 segundos o terminadas como spam no cuentan.",
+            "LobbyStack cobra en dólares estadounidenses. El plan Free incluye 30 minutos de voz al mes. Starter cuesta USD 30 al mes por 150 minutos y Pro USD 100 al mes por 500, con minutos adicionales a USD 0.20 y USD 0.18. Ningún plan cobra configuración, y las llamadas de menos de 10 segundos o terminadas como spam no cuentan.",
         },
       ],
       faqHeading: "Preguntas sobre las recepcionistas con IA en Quebec",
@@ -1899,7 +1898,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
       ],
       ctaHeading: "Escúchela contestar en francés antes que sus clientes",
       ctaBody:
-        "Empiece gratis con 30 minutos de voz. Agregue sus servicios y su horario en francés, llámela desde su navegador y luego desvíe su línea.",
+        "Empiece gratis con 30 minutos de voz al mes. Agregue sus servicios y su horario en francés, llámela desde su navegador y luego desvíe su línea.",
       ...ctaLabels,
     }
   ),
@@ -1980,7 +1979,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "¿Cuánto cuesta?",
           answer:
-            "El plan Free incluye 30 minutos de voz y un número de Estados Unidos o de Canadá durante 14 días. Starter cuesta USD 30 al mes por 150 minutos y Pro USD 100 al mes por 500, con minutos adicionales a USD 0.20 y USD 0.18. Las llamadas de menos de 10 segundos o terminadas como spam no cuentan.",
+            "El plan Free incluye 30 minutos de voz al mes y un número de Estados Unidos o de Canadá durante 14 días. Starter cuesta USD 30 al mes por 150 minutos y Pro USD 100 al mes por 500, con minutos adicionales a USD 0.20 y USD 0.18. Las llamadas de menos de 10 segundos o terminadas como spam no cuentan.",
         },
       ],
       faqHeading: "Preguntas sobre las recepcionistas con IA para contratistas de remodelación",
@@ -2002,7 +2001,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
       ],
       ctaHeading: "Reserve el próximo presupuesto sin salir de esta obra",
       ctaBody:
-        "Agregue sus servicios, su zona de servicio y su regla de urgencias, y luego llame a su número para probarlo. El plan Free incluye 30 minutos de voz.",
+        "Agregue sus servicios, su zona de servicio y su regla de urgencias, y luego llame a su número para probarlo. El plan Free incluye 30 minutos de voz al mes.",
       ...ctaLabels,
     }
   ),
@@ -2063,7 +2062,7 @@ const bespokeSolutionPagesEs: Record<string, SeoLandingPage> = {
           "Desvíe su línea cuando está ocupada, cuando nadie contesta, después del cierre o todo el tiempo",
           "Agregue sus horarios, precios y políticas como texto, documentos o páginas de su sitio web",
           "Escriba reglas en oraciones sencillas, como “Transfiera al teléfono de guardia a cualquiera que no tenga calefacción”",
-          "Pruébela en el navegador. El plan gratuito incluye 30 minutos de voz y un número de EE. UU. o Canadá durante 14 días",
+          "Pruébela en el navegador. El plan gratuito incluye 30 minutos de voz al mes y un número de EE. UU. o Canadá durante 14 días",
         ],
       },
       {
@@ -2085,7 +2084,7 @@ const bespokeSolutionPagesEs: Record<string, SeoLandingPage> = {
         question:
           "¿Es un buen servicio de atención con IA para un pequeño negocio?",
         answer:
-          "Sí. LobbyStack está hecho para negocios atendidos por sus dueños, oficios, clínicas y salones cuyo teléfono suena mientras todos están ocupados. El plan gratuito incluye 30 minutos de voz. Starter cuesta $30 al mes por 150 minutos y Pro, $100 al mes por 500, y ningún plan tiene tarifa de configuración.",
+          "Sí. LobbyStack está hecho para negocios atendidos por sus dueños, oficios, clínicas y salones cuyo teléfono suena mientras todos están ocupados. El plan gratuito incluye 30 minutos de voz al mes. Starter cuesta $30 al mes por 150 minutos y Pro, $100 al mes por 500, y ningún plan tiene tarifa de configuración.",
       },
       {
         question: "¿Cuánto tarda la configuración?",
@@ -2155,7 +2154,7 @@ const bespokeSolutionPagesEs: Record<string, SeoLandingPage> = {
     ],
     ctaHeading: "Deje que LobbyStack conteste la próxima llamada que usted no pueda tomar",
     ctaBody:
-      "Agregue sus datos, desvíe su número y llámelo usted mismo. El plan gratuito incluye 30 minutos de voz.",
+      "Agregue sus datos, desvíe su número y llámelo usted mismo. El plan gratuito incluye 30 minutos de voz al mes.",
     ctaPrimaryLabel: "Pruébelo gratis",
     ctaSecondaryLabel: "Ver precios",
   },
@@ -2220,7 +2219,7 @@ const bespokeSolutionPagesEs: Record<string, SeoLandingPage> = {
         points: [
           "Los clientes nuevos, los habituales y quienes llaman fuera de horario pueden reservar en la primera llamada",
           "¿Prefiere aprobar cada visita? Haga que guarde el horario preferido de quien llama como una solicitud para su equipo",
-          "Cada llamada empieza en su idioma predeterminado y cambia cuando quien llama habla otro",
+          "Habla más de 70 idiomas y cambia al de quien llama",
         ],
       },
     ],
@@ -2300,7 +2299,7 @@ const bespokeSolutionPagesEs: Record<string, SeoLandingPage> = {
     ],
     ctaHeading: "Reserve a quien llama mientras sigue en la línea",
     ctaBody:
-      "Agregue sus servicios, conecte Google Calendar o Cal.com y llame a su número para reservar una cita de prueba. El plan gratuito incluye 30 minutos de voz.",
+      "Agregue sus servicios, conecte Google Calendar, Cal.com o Calendly y llame a su número para reservar una cita de prueba. El plan gratuito incluye 30 minutos de voz al mes.",
     ctaPrimaryLabel: "Pruébelo gratis",
     ctaSecondaryLabel: "Ver precios",
   },
@@ -2407,7 +2406,7 @@ const bespokeSolutionPagesEs: Record<string, SeoLandingPage> = {
       {
         question: "¿Cuánto cuesta para un negocio de servicios del hogar?",
         answer:
-          "Free incluye 30 minutos de voz para probarlo. Starter cuesta $30 al mes por 150 minutos, y después $0.20 por minuto. Pro cuesta $100 al mes por 500 minutos, y después $0.18 por minuto. Las llamadas de spam y las de menos de 10 segundos no cuentan.",
+          "Free incluye 30 minutos de voz al mes para probarlo. Starter cuesta $30 al mes por 150 minutos, y después $0.20 por minuto. Pro cuesta $100 al mes por 500 minutos, y después $0.18 por minuto. Las llamadas de spam y las de menos de 10 segundos no cuentan.",
       },
     ],
     faqHeading:
@@ -2433,7 +2432,7 @@ const bespokeSolutionPagesEs: Record<string, SeoLandingPage> = {
     ],
     ctaHeading: "Reserve el próximo trabajo sin dejar el que está haciendo",
     ctaBody:
-      "Agregue sus servicios, sus reglas de urgencia y su zona de servicio, desvíe su número y llámelo para probarlo. El plan gratuito incluye 30 minutos de voz.",
+      "Agregue sus servicios, sus reglas de urgencia y su zona de servicio, desvíe su número y llámelo para probarlo. El plan gratuito incluye 30 minutos de voz al mes.",
     ctaPrimaryLabel: "Pruébelo gratis",
     ctaSecondaryLabel: "Ver precios",
   },

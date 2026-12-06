@@ -17,7 +17,6 @@
     "placeholder": "Pretražite stranice, podešavanja, agente i kontakte",
     "button": "Pretraga",
     "title": "Pretraga",
-    "description": "Pronađite stranice, podešavanja, agente, kontakte i razgovore.",
     "empty": "Nema rezultata za „{{query}}”",
     "loading": "Pretraga u toku",
     "instagram": "Instagram",
@@ -70,7 +69,7 @@
     }
   },
   "sidebar": {
-    "businessSlugFallback": "Konzola radnog prostora",
+    "businessSlugFallback": "Radni prostor",
     "workspace": "Radni prostor",
     "openSettings": "Otvori podešavanja",
     "signedIn": "Prijavljeni ste",
@@ -123,7 +122,6 @@
     "title": "Agenti",
     "add": "Dodaj agenta",
     "addTitle": "Dodajte agenta",
-    "addDescription": "Počinje sa podešavanjima i pravilima agenta {{name}}, bez njegovih kanala.",
     "nameLabel": "Ime",
     "namePlaceholder": "Vikend linija",
     "cancel": "Otkaži",
@@ -152,7 +150,7 @@
     "removeTitle": "Ukloniti agenta {{name}}?",
     "removeDescription": "Njegovi kanali i otvoreni razgovori prelaze na agenta {{name}}.",
     "removeDescriptionPick": "Njegovi kanali i otvoreni razgovori prelaze na agenta kog izaberete.",
-    "removeKnowledge": "Njegovo sopstveno znanje biće obrisano.",
+    "removeKnowledge": "Njegovo sopstveno znanje se briše.",
     "moveTo": "Premesti na",
     "removed": "Agent {{name}} je uklonjen",
     "removeFailed": "Nismo uspeli da uklonimo agenta."
@@ -246,11 +244,19 @@
         "title": "Potrošili ste sve minute",
         "line": "{{used}} od {{included}} minuta ovog meseca."
       },
+      "conversations_used": {
+        "title": "Razgovori ovog meseca",
+        "line": "Iskoristili ste {{included}} razgovora za ovaj mesec."
+      },
       "number_purchase_failed": {
         "title": "Nismo uspeli da kupimo broj {{number}}",
         "titleNoNumber": "Nismo uspeli da kupimo broj",
         "line": "Izaberite broj i pokušajte ponovo.",
         "lineUnavailable": "Neko drugi ga je uzeo. Izaberite drugi broj."
+      },
+      "number_registration_rejected": {
+        "title": "Dokumenti nisu odobreni",
+        "line": "Proverite ih i pošaljite ponovo."
       },
       "number_release_soon": {
         "title": "Broj {{number}} oslobađamo {{date}}",
@@ -283,9 +289,46 @@
         "line_few": "Pročitali smo {{count}} stranice sa {{site}}.",
         "line_other": "Pročitali smo {{count}} stranica sa {{site}}."
       },
+      "website_refreshed": {
+        "title": "Sajt je ažuriran",
+        "line": "{{site}}: izmenjeno {{updated}}, novo {{added}}, uklonjeno {{removed}}.",
+        "lineNoChanges": "{{site}} se nije promenio."
+      },
+      "call_handled": {
+        "title": "Poziv: {{caller}}",
+        "titleNoCaller": "Novi poziv",
+        "line_booked": "Zakazan je termin.",
+        "line_transferred": "Preusmeren je vašem timu.",
+        "line_message": "Ostavljena je poruka.",
+        "line_answered": "Odgovorio je vaš agent."
+      },
+      "message_taken": {
+        "title": "Nova poruka",
+        "line": "Od: {{caller}}.",
+        "lineNoCaller": "Od pozivaoca."
+      },
+      "appointment_booked": {
+        "title": "Termin je zakazan",
+        "line": "{{caller}}: {{service}}, {{when}}.",
+        "lineNoCaller": "{{service}}, {{when}}."
+      },
+      "appointment_changed": {
+        "titleCancelled": "Termin je otkazan",
+        "titleMoved": "Termin je pomeren",
+        "line": "{{caller}}: {{service}}, {{when}}.",
+        "lineNoCaller": "{{service}}, {{when}}."
+      },
       "forwarding_detected": {
         "title": "Preusmeravanje poziva radi",
         "line": "Pozivi na {{from}} sada stižu do agenta."
+      },
+      "number_registration_approved": {
+        "title": "Dokumenti su odobreni",
+        "line": "Pripremamo vaš broj."
+      },
+      "calls_at_limit": {
+        "title": "Pozivalac nije mogao da dobije agenta",
+        "line": "Vaš paket prima do {{limit}} poziva istovremeno. Nadogradite paket da biste primali više."
       },
       "invite_accepted": {
         "title": "{{email}} je sada u Vašem timu",

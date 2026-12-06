@@ -75,6 +75,8 @@ export type Entitlement = {
   includedNumbers: number | null;
   /** Agents the business may keep active. Null means no limit. */
   includedAgents: number | null;
+  /** Calls, phone and browser, the agents may take at once. Null means no limit. */
+  concurrentCalls: number | null;
 };
 
 /** The billing account fields that decide whether an entitlement is live. */
@@ -129,7 +131,46 @@ export function planEntitlement(plan: BillingPlanSlug, account: { live: boolean;
     poolPartnerId: null,
     includedNumbers: terms.includedBusinessNumbers,
     includedAgents: terms.includedAgents,
+    concurrentCalls: terms.concurrentCalls,
   };
+}
+
+/** How tightly the widget's request rate limits hold a business's website chat. */
+export type WidgetChatRateTier = "free" | "paid" | "unlimited";
+
+/**
+ * The abuse limits on a business's website chat, past its allowance of
+ * conversations. Null means no limit.
+ */
+export type WidgetChatLimits = {
+  /** Messages a visitor may send in one conversation. */
+  visitorMessagesPerConversation: number | null;
+  /** What the month's chat replies may cost in AI, in US cents. */
+  monthlyAiSpendCapCents: number | null;
+  /** Whether a new widget session needs a solved bot check. */
+  challengeRequired: boolean;
+  rateTier: WidgetChatRateTier;
+};
+
+/** A partner's business: its partner pays for its chats, so it gets a paid plan's limits. */
+const PARTNER_WIDGET_CHAT_LIMITS: WidgetChatLimits = { visitorMessagesPerConversation: 50, monthlyAiSpendCapCents: null, challengeRequired: false, rateTier: "paid" };
+
+/** A business's website chat limits, from its plan, or its partner's terms. */
+export function widgetChatLimitsFor(plan: BillingPlanSlug, entitlement: Pick<Entitlement, "source">): WidgetChatLimits {
+  if (entitlement.source === "unlimited") return { visitorMessagesPerConversation: null, monthlyAiSpendCapCents: null, challengeRequired: false, rateTier: "unlimited" };
+  if (entitlement.source !== "plan") return PARTNER_WIDGET_CHAT_LIMITS;
+  const terms = billingPlanCatalog[plan];
+  return {
+    visitorMessagesPerConversation: terms.chatVisitorMessagesPerConversation,
+    monthlyAiSpendCapCents: terms.chatAiMonthlySpendCapCents,
+    challengeRequired: !terms.paid,
+    rateTier: !terms.paid ? "free" : plan === "enterprise" ? "unlimited" : "paid",
+  };
+}
+
+/** Where a direct plan's conversations stop for the month. A partner's business follows its package or pool, and a self-hosted server has none. */
+export function conversationCeilingFor(plan: BillingPlanSlug, entitlement: Pick<Entitlement, "source">): number | null {
+  return entitlement.source === "plan" ? billingPlanCatalog[plan].chatAiTokensCeiling : null;
 }
 
 /** Whether a package's Stripe subscription is paying, past_due included, as a plan's is. */
@@ -192,6 +233,8 @@ export function packageEntitlement(partnerId: string, terms: PackageEntitlementT
     includedNumbers: null,
     // A partner's business keeps every agent, paid up or not.
     includedAgents: null,
+    // Partners don't sell a limit on calls at once.
+    concurrentCalls: null,
   };
 }
 
@@ -214,6 +257,7 @@ export function billedOutsideEntitlement(partnerId: string, account: { live: boo
     poolPartnerId: partnerId,
     includedNumbers: null,
     includedAgents: null,
+    concurrentCalls: null,
   };
 }
 
@@ -222,6 +266,8 @@ export type BillingTransactionKind = (typeof billingTransactionKinds)[number];
 
 export const billingErrorCodes = {
   voiceLimitReached: "voice_limit_reached",
+  /** The business's plan takes no more calls at once. */
+  concurrentCallLimitReached: "concurrent_call_limit_reached",
   alertSmsLimitReached: "alert_sms_limit_reached",
   outboundCallAttemptLimitReached: "outbound_call_attempt_limit_reached",
   aiSmsNotEnabled: "ai_sms_not_enabled",
@@ -336,8 +382,12 @@ export const billingPlanCatalog = {
     alertSmsSegmentsIncluded: null,
     outboundCallAttemptsIncluded: null,
     chatAiTokensIncluded: null,
+    chatAiTokensCeiling: null,
+    chatVisitorMessagesPerConversation: null,
+    chatAiMonthlySpendCapCents: null,
     includedBusinessNumbers: null,
     includedAgents: null,
+    concurrentCalls: null,
     overagesBillable: false,
     voiceOverageRatePerMinuteCents: null,
     alertSmsOverageRatePerSegmentCents: null,
@@ -353,9 +403,13 @@ export const billingPlanCatalog = {
     voiceSecondsIncluded: 1_800,
     alertSmsSegmentsIncluded: 10,
     outboundCallAttemptsIncluded: 2,
-    chatAiTokensIncluded: 5,
+    chatAiTokensIncluded: 50,
+    chatAiTokensCeiling: 50,
+    chatVisitorMessagesPerConversation: 20,
+    chatAiMonthlySpendCapCents: 100,
     includedBusinessNumbers: 0,
     includedAgents: 1,
+    concurrentCalls: 5,
     overagesBillable: false,
     voiceOverageRatePerMinuteCents: null,
     alertSmsOverageRatePerSegmentCents: null,
@@ -371,9 +425,13 @@ export const billingPlanCatalog = {
     voiceSecondsIncluded: 9_000,
     alertSmsSegmentsIncluded: 50,
     outboundCallAttemptsIncluded: 20,
-    chatAiTokensIncluded: 50,
+    chatAiTokensIncluded: 500,
+    chatAiTokensCeiling: 1_000,
+    chatVisitorMessagesPerConversation: 50,
+    chatAiMonthlySpendCapCents: null,
     includedBusinessNumbers: 1,
     includedAgents: null,
+    concurrentCalls: 10,
     overagesBillable: true,
     voiceOverageRatePerMinuteCents: 20,
     alertSmsOverageRatePerSegmentCents: 2,
@@ -389,9 +447,13 @@ export const billingPlanCatalog = {
     voiceSecondsIncluded: 30_000,
     alertSmsSegmentsIncluded: 200,
     outboundCallAttemptsIncluded: 100,
-    chatAiTokensIncluded: 200,
+    chatAiTokensIncluded: 2_000,
+    chatAiTokensCeiling: 4_000,
+    chatVisitorMessagesPerConversation: 50,
+    chatAiMonthlySpendCapCents: null,
     includedBusinessNumbers: 1,
     includedAgents: null,
+    concurrentCalls: null,
     overagesBillable: true,
     voiceOverageRatePerMinuteCents: 18,
     alertSmsOverageRatePerSegmentCents: 2,
@@ -407,10 +469,14 @@ export const billingPlanCatalog = {
     voiceSecondsIncluded: null,
     alertSmsSegmentsIncluded: null,
     outboundCallAttemptsIncluded: null,
-    chatAiTokensIncluded: null,
+    chatAiTokensIncluded: 10_000,
+    chatAiTokensCeiling: 20_000,
+    chatVisitorMessagesPerConversation: 50,
+    chatAiMonthlySpendCapCents: null,
     // One number is included; more cost what they do on Starter and Pro.
     includedBusinessNumbers: 1,
     includedAgents: null,
+    concurrentCalls: null,
     overagesBillable: true,
     voiceOverageRatePerMinuteCents: null,
     alertSmsOverageRatePerSegmentCents: null,
@@ -429,10 +495,19 @@ export const billingPlanCatalog = {
     voiceSecondsIncluded: number | null;
     alertSmsSegmentsIncluded: number | null;
     outboundCallAttemptsIncluded: number | null;
+    /** Conversations a month across website chat, AI text replies and Instagram; each counts once. Owners and admins hear when the month reaches it. Null means no limit. */
     chatAiTokensIncluded: number | null;
+    /** Internal: conversations a month past which chat stops until next month. Null means no limit. */
+    chatAiTokensCeiling: number | null;
+    /** Messages a visitor may send in one website chat conversation. Null means no limit. */
+    chatVisitorMessagesPerConversation: number | null;
+    /** What website chat replies may cost in AI each month, in US cents, before chat stops. Null means no cap. */
+    chatAiMonthlySpendCapCents: number | null;
     includedBusinessNumbers: number | null;
     /** Active agents a business on the plan may keep. Null means no limit. */
     includedAgents: number | null;
+    /** Calls, phone and browser, a business on the plan may take at once. Null means no limit. */
+    concurrentCalls: number | null;
     overagesBillable: boolean;
     voiceOverageRatePerMinuteCents: number | null;
     alertSmsOverageRatePerSegmentCents: number | null;

@@ -22,12 +22,12 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@ai-sdk/openai-compatible": "^3.0.94",
-    "@aws-sdk/client-s3": "^3.1146.0",
-    "@aws-sdk/s3-request-presigner": "^3.1146.0",
+    "@ai-sdk/openai-compatible": "^3.0.97",
+    "@aws-sdk/client-s3": "^3.1178.0",
+    "@aws-sdk/s3-request-presigner": "^3.1178.0",
     "@lobbystack/shared": "workspace:*",
     "@lobbystack/telemetry": "workspace:*",
-    "ai": "^7.0.179",
+    "ai": "^7.0.185",
     "libphonenumber-js": "^1.13.17",
     "luxon": "^3.7.2",
     "nodemailer": "^10.3.1",
@@ -36,7 +36,9 @@
     "twilio": "^6.1.2"
   },
   "devDependencies": {
+    "@types/jsdom": "^30.0.0",
     "@types/luxon": "^3.7.6",
-    "@types/nodemailer": "^8.0.2"
+    "@types/nodemailer": "^8.0.2",
+    "jsdom": "^30.1.3"
   }
 }

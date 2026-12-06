@@ -4,6 +4,7 @@ const rows = vi.hoisted(() => ({
   sms: { claimSmsDelivery: vi.fn(), smsDeliveryLeaseEndsAt: vi.fn(), loadSmsDeliveryTarget: vi.fn(), markSmsSent: vi.fn(), releaseSmsDelivery: vi.fn(), failSmsDelivery: vi.fn() },
   changeCode: { claimAppointmentChangeOtp: vi.fn(), appointmentChangeOtpLeaseEndsAt: vi.fn(), loadAppointmentChangeOtpTarget: vi.fn(), markAppointmentChangeOtpSent: vi.fn(), releaseAppointmentChangeOtp: vi.fn() },
   code: { issueOperatorPhoneVerificationCode: vi.fn(), markOperatorPhoneVerificationCodeSent: vi.fn(), releaseOperatorPhoneVerificationCodeSend: vi.fn() },
+  webCallCode: { issueWebCallPhoneCode: vi.fn(), markWebCallPhoneCodeSent: vi.fn(), releaseWebCallPhoneCode: vi.fn() },
   notifications: { alertVideoLinkNotSent: vi.fn(), confirmationRetryAt: vi.fn(async (): Promise<Date | null> => null), claimNotificationDelivery: vi.fn(), notificationLeaseEndsAt: vi.fn(), resolveNotificationDelivery: vi.fn(), markNotificationSent: vi.fn(), transitionProcessingNotification: vi.fn(), claimOperatorNotificationDelivery: vi.fn(), operatorNotificationLeaseEndsAt: vi.fn(), loadOperatorNotificationDelivery: vi.fn(), markOperatorNotificationSent: vi.fn(), markOperatorNotificationSkipped: vi.fn(), releaseOperatorNotificationDelivery: vi.fn() },
   usage: { reserveAlertSmsUsage: vi.fn(), correctAlertSmsUsage: vi.fn(), enqueueBillingUsageSync: vi.fn() },
   events: { recordProductEventBestEffort: vi.fn() },
@@ -15,6 +16,7 @@ const rows = vi.hoisted(() => ({
 vi.mock("./sms", () => rows.sms);
 vi.mock("./appointmentChanges", () => rows.changeCode);
 vi.mock("./phoneVerification", () => rows.code);
+vi.mock("./webCallPhoneChecks", () => rows.webCallCode);
 vi.mock("./notifications", () => rows.notifications);
 vi.mock("./billing", () => rows.usage);
 vi.mock("./productEvents", () => rows.events);
@@ -23,6 +25,7 @@ vi.mock("./branding", () => rows.branding);
 vi.mock("./smsSender", () => rows.sender);
 vi.mock("./brands", async (importOriginal) => ({ ...await importOriginal<typeof import("./brands")>(), ...rows.brands }));
 
+import { isSmtpRecipientRejection } from "@lobbystack/providers/email/smtp";
 import { twilioStatusCallbackUrl } from "@lobbystack/providers/twilio/twilioCarrier";
 import { permanentSmsErrorCode } from "@lobbystack/shared";
 
@@ -33,7 +36,7 @@ const businessId = "business-1";
 const leaseEnds = new Date("2030-01-01T00:10:00Z");
 const twilioError = (code: number) => Object.assign(new Error(`Twilio error ${code}`), { code, status: 400 });
 const smsTarget = { to: "+14165550123", from: "+14165550100" };
-const { sms, changeCode, code, notifications, usage, optIn } = rows;
+const { sms, changeCode, code, webCallCode, notifications, usage, optIn } = rows;
 
 /** Twilio texts every number; `alert` is the shared sender's account. */
 function providers(alert?: { from: string; sendSms: ReturnType<typeof vi.fn> }) {
@@ -75,6 +78,17 @@ const kinds = {
     released: () => code.releaseOperatorPhoneVerificationCodeSend.mock.calls.some(([, input]) => input.retry === true),
     closed: () => code.releaseOperatorPhoneVerificationCodeSend.mock.calls.some(([, input]) => input.retry === false),
     metered: true,
+  },
+  // The code a website caller reads back comes from the business's own number, as a change code does.
+  webCallCode: {
+    delivery: { kind: "webCallCode", businessId, checkId: "check-1" } satisfies OutboundDelivery,
+    ready: () => { webCallCode.issueWebCallPhoneCode.mockResolvedValue({ ...smsTarget, code: "4821", businessName: "Axum Barbershop", locale: "en" }); },
+    held: () => webCallCode.issueWebCallPhoneCode.mockResolvedValue(null),
+    leaseEnds: undefined,
+    mark: webCallCode.markWebCallPhoneCodeSent,
+    released: () => webCallCode.releaseWebCallPhoneCode.mock.calls.some(([, input]) => input.retry === true),
+    closed: () => webCallCode.releaseWebCallPhoneCode.mock.calls.some(([, input]) => input.retry === false),
+    metered: false,
   },
   notification: {
     delivery: { kind: "notification", businessId, notificationId: "notification-1" } satisfies OutboundDelivery,
@@ -146,6 +160,30 @@ describe("rules every delivery follows", () => {
     await expect(deliverWithRetries(context, sender, delivery, { isFinalAttempt: false })).resolves.toMatchObject({ status: "completed" });
     expect(mark).toHaveBeenCalledTimes(2);
     expect(sender.twilio.sendSms).toHaveBeenCalledOnce();
+  });
+
+  it.each(allKinds)("%s: records sms.delivery_accepted once the carrier takes the text", async (kind) => {
+    const { delivery, ready } = kinds[kind];
+    ready();
+    await expect(deliverOutbound(context, providers(), delivery)).resolves.toMatchObject({ status: "completed" });
+    const events = rows.events.recordProductEventBestEffort.mock.calls.map(([, event]) => event).filter((event) => event.name.startsWith("sms."));
+    expect(events).toEqual([expect.objectContaining({ name: "sms.delivery_accepted", businessId, properties: expect.objectContaining({ channel: "sms", provider: "twilio", providerStatus: "accepted", deliveryContext: kind }) })]);
+  });
+
+  it.each(allKinds)("%s: records sms.delivery_failed when the carrier refuses the text for good, and not on a retry", async (kind) => {
+    const { delivery, ready } = kinds[kind];
+    const smsEvents = () => rows.events.recordProductEventBestEffort.mock.calls.map(([, event]) => event).filter((event) => event.name.startsWith("sms."));
+    ready();
+    const sender = providers(); sender.twilio.sendSms.mockRejectedValue(twilioError(21610));
+    await deliverOutbound(context, sender, delivery, { isFinalAttempt: false });
+    expect(smsEvents()).toEqual([expect.objectContaining({ name: "sms.delivery_failed", properties: expect.objectContaining({ providerStatus: "rejected", deliveryContext: kind }) })]);
+    vi.clearAllMocks(); ready();
+    sender.twilio.sendSms.mockRejectedValue(new Error("socket hang up"));
+    await expect(deliverOutbound(context, sender, delivery, { isFinalAttempt: false })).rejects.toThrow("socket hang up");
+    expect(smsEvents()).toEqual([]);
+    vi.clearAllMocks(); ready();
+    await expect(deliverOutbound(context, sender, delivery, { isFinalAttempt: true })).rejects.toThrow("socket hang up");
+    expect(smsEvents()).toEqual([expect.objectContaining({ name: "sms.delivery_failed" })]);
   });
 
   it.each(allKinds)("%s: a permanent Twilio error closes the row without a retry", async (kind) => {
@@ -299,6 +337,32 @@ describe("notifications", () => {
     const sender = providers();
     await expect(deliverOutbound(context, sender, kinds.operatorNotification.delivery)).resolves.toEqual({ status: "completed", entityId: "delivery-1" });
     expect(sender.email.sendTemplate).toHaveBeenCalledWith({ template: "call_summary", to: "operator@example.test", variables: details, brand, replyTo: "help@desk.example.test", idempotencyKey: "operator-notification:delivery-1" });
+  });
+
+  describe("an email the mail provider refuses", () => {
+    /** An operator alert by email, through a mail provider that fails with `error` and reads it as the SMTP provider does. */
+    function failingEmail(error: Error) {
+      rows.brands.brandForBusiness.mockResolvedValue({ kind: "host", partnerId: null, name: "Acme Desk", logoUrl: null, faviconUrl: null, color: null, origin: "https://desk.example.test", links: { website: null, terms: null, privacy: null, support: null }, email: { fromName: "Acme Desk", fromAddress: "no-reply@desk.example.test", replyTo: null } });
+      notifications.claimOperatorNotificationDelivery.mockResolvedValue(true);
+      notifications.loadOperatorNotificationDelivery.mockResolvedValue({ id: "delivery-1", eventKind: "voiceMessage", channel: "email", destination: "operator@example.com", sender: null, subject: "New message", body: "A caller left a message." });
+      return { email: { sendTemplate: vi.fn().mockRejectedValue(error), isRecipientRejection: isSmtpRecipientRejection } };
+    }
+
+    it("closes the delivery without retrying when the provider refuses the recipient", async () => {
+      const rejected = Object.assign(new Error("Can't send mail - all recipients were rejected: 550 5.1.10 Null MX"), { code: "EENVELOPE", response: "550 5.1.10 Null MX", responseCode: 550, command: "RCPT TO", rejected: ["operator@example.com"] });
+      const sender = failingEmail(rejected);
+      await expect(deliverOutbound(context, sender, kinds.operatorNotification.delivery, { isFinalAttempt: false })).resolves.toEqual({ status: "skipped", entityId: "delivery-1" });
+      expect(sender.email.sendTemplate).toHaveBeenCalledTimes(1);
+      expect(notifications.markOperatorNotificationSkipped).toHaveBeenCalledWith(context, { businessId, deliveryId: "delivery-1", error: "The mail provider rejected the recipient." });
+      expect(notifications.releaseOperatorNotificationDelivery).not.toHaveBeenCalled();
+    });
+
+    it("hands the delivery back and fails when the provider refuses anything else", async () => {
+      const auth = Object.assign(new Error("Invalid login: 535 5.7.8 Authentication credentials invalid"), { code: "EAUTH", response: "535 5.7.8 Authentication credentials invalid", responseCode: 535, command: "AUTH PLAIN" });
+      await expect(deliverOutbound(context, failingEmail(auth), kinds.operatorNotification.delivery, { isFinalAttempt: false })).rejects.toBe(auth);
+      expect(notifications.releaseOperatorNotificationDelivery).toHaveBeenCalled();
+      expect(notifications.markOperatorNotificationSkipped).not.toHaveBeenCalled();
+    });
   });
 
   it.each([

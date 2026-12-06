@@ -30,7 +30,9 @@ function routes(...handlers: Route[]) {
 }
 const on = (method: string, path: string | RegExp, respond: (url: URL, init: RequestInit) => Response): Route => (url, init) => (init.method ?? "GET") === method && (typeof path === "string" ? url.pathname === path : path.test(url.pathname)) ? respond(url, init) : undefined;
 const body = (init: RequestInit) => JSON.parse(String(init.body)) as Record<string, unknown>;
-const write = { accessToken: "access", calendarId: "42", appointmentId: "6f1c3a52-9b3d-4f6e-8a51-2c0e7d9b1a44", title: "Haircut", startsAt: "2026-11-02T15:00:00.000Z", endsAt: "2026-11-02T15:45:00.000Z", timezone: "America/Toronto", attendee: { name: "Jo Tremblay", phone: "+14165550123", email: "jo@example.com" } };
+// A caller with no email on file, so the booking goes under the stand-in address.
+const write = { accessToken: "access", calendarId: "42", appointmentId: "6f1c3a52-9b3d-4f6e-8a51-2c0e7d9b1a44", title: "Haircut", startsAt: "2026-11-02T15:00:00.000Z", endsAt: "2026-11-02T15:45:00.000Z", timezone: "America/Toronto", attendee: { name: "Jo Tremblay", phone: "+14165550123" } };
+const withEmail = { ...write, attendee: { ...write.attendee, email: "jo@example.com" } };
 
 describe("CalcomCalendarProvider", () => {
   it("asks for every scope the integration uses, so adding one later never triggers a new review", () => {
@@ -53,13 +55,14 @@ describe("CalcomCalendarProvider", () => {
 
   it("lists event types as calendars, with the lengths a booking may pick and whether an SMS workflow is attached", async () => {
     const calls = routes(on("GET", "/v2/event-types", () => ok([
-      { id: 42, title: "Haircut", lengthInMinutes: 30, lengthInMinutesOptions: [30, 45, 60], scheduleId: 7, bookingFields: [{ slug: "email" }, { slug: "smsReminderNumber" }], locations: [{ type: "integration" }, { type: "attendeePhone" }] },
-      { id: 43, title: "Consultation", lengthInMinutes: 15, scheduleId: null, bookingFields: [], locations: [{ type: "integration" }] },
+      { id: 42, title: "Haircut", description: " A wash and a cut. ", price: 4500, currency: "cad", lengthInMinutes: 30, lengthInMinutesOptions: [30, 45, 60], scheduleId: 7, bookingFields: [{ slug: "email" }, { slug: "smsReminderNumber" }], locations: [{ type: "integration" }, { type: "attendeePhone" }] },
+      { id: 43, title: "Consultation", lengthInMinutes: 15, scheduleId: null, hidden: true, bookingFields: [], locations: [{ type: "integration" }] },
     ])));
     const provider = new CalcomCalendarProvider(config);
     await expect(provider.listEventTypes({ accessToken: "access" })).resolves.toEqual([
-      { id: "42", title: "Haircut", lengthInMinutes: 30, lengths: [30, 45, 60], scheduleId: 7, smsReminders: true, videoOnly: false },
-      { id: "43", title: "Consultation", lengthInMinutes: 15, lengths: [15], scheduleId: null, smsReminders: false, videoOnly: true },
+      { id: "42", title: "Haircut", description: "A wash and a cut.", price: { amountMinor: 4500, currency: "CAD" }, lengthInMinutes: 30, lengths: [30, 45, 60], scheduleId: 7, smsReminders: true, videoOnly: false, hidden: false },
+      // Hidden from the booking page, so the sync offers it to no caller.
+      { id: "43", title: "Consultation", description: null, price: null, lengthInMinutes: 15, lengths: [15], scheduleId: null, smsReminders: false, videoOnly: true, hidden: true },
     ]);
     await expect(provider.listCalendars({ accessToken: "access" })).resolves.toEqual([
       { id: "42", summary: "Haircut", primary: false, accessRole: "owner" },
@@ -134,13 +137,48 @@ describe("CalcomCalendarProvider", () => {
     expect(sent).toMatchObject({
       eventTypeId: 42, start: "2026-11-02T15:00:00Z", lengthInMinutes: 45,
       attendee: { name: "Jo Tremblay", email: "booking+6f1c3a52-9b3d-4f6e-8a51-2c0e7d9b1a44@noreply.app.example", timeZone: "America/Toronto", phoneNumber: "+14165550123" },
-      metadata: { lobbystackAppointmentId: write.appointmentId, callerName: "Jo Tremblay", callerPhone: "+14165550123", callerEmail: "jo@example.com" },
+      metadata: { lobbystackAppointmentId: write.appointmentId, callerName: "Jo Tremblay", callerPhone: "+14165550123" },
     });
-    expect(JSON.stringify(sent.attendee)).not.toContain("jo@example.com");
-    expect((sent.bookingFieldsResponses as { notes: string }).notes).toContain("jo@example.com");
+    expect((sent.bookingFieldsResponses as { notes: string }).notes).toContain("+14165550123");
     // A retry looks for the booking a failed attempt made before booking again.
     const lookup = calls.find((call) => call.init.method === undefined && call.url.pathname === "/v2/bookings")!;
     expect(lookup.url.searchParams.get("attendeeEmail")).toBe(calcomPlaceholderEmail(write.appointmentId, config.placeholderEmailDomain));
+  });
+
+  // Cal.com then emails the caller its own confirmation and the meeting link.
+  it("books the caller's confirmed email as the attendee", async () => {
+    const calls = routes(
+      on("GET", "/v2/bookings", () => ok([], { pagination: { hasMore: false, nextCursor: null } })),
+      on("POST", "/v2/bookings", () => ok({ uid: "booking-uid", status: "accepted", location: "https://cal.com/video/abc" }, {})),
+    );
+    await expect(new CalcomCalendarProvider(config).upsertEvent(withEmail)).resolves.toEqual({ externalEventId: "booking-uid", videoUrl: "https://cal.com/video/abc" });
+    const sent = body(calls.find((call) => call.init.method === "POST")!.init);
+    expect(sent).toMatchObject({ attendee: { name: "Jo Tremblay", email: "jo@example.com" }, metadata: { lobbystackAppointmentId: write.appointmentId, callerEmail: "jo@example.com" } });
+    expect(JSON.stringify(sent)).not.toContain("noreply.app.example");
+    const lookup = calls.find((call) => call.init.method === undefined && call.url.pathname === "/v2/bookings")!;
+    expect(lookup.url.searchParams.get("attendeeEmail")).toBe("jo@example.com");
+  });
+
+  it("with a real email, reuses only the booking that names this appointment, never the person's other bookings", async () => {
+    const other = { ...booking("other", write.startsAt, write.endsAt), eventTypeId: 42, metadata: { lobbystackAppointmentId: "another-appointment" } };
+    const mine = { ...booking("mine", write.startsAt, write.endsAt), eventTypeId: 42, metadata: { lobbystackAppointmentId: write.appointmentId } };
+    const reused = routes(on("GET", "/v2/bookings", (url) => ok(url.searchParams.get("status") === "upcoming" ? [other, mine] : [], { pagination: { hasMore: false, nextCursor: null } })));
+    await expect(new CalcomCalendarProvider(config).upsertEvent(withEmail)).resolves.toEqual({ externalEventId: "mine", videoUrl: null });
+    expect(reused.some((call) => call.init.method === "POST")).toBe(false);
+    const booked = routes(
+      on("GET", "/v2/bookings", (url) => ok(url.searchParams.get("status") === "upcoming" ? [other] : [], { pagination: { hasMore: false, nextCursor: null } })),
+      on("POST", "/v2/bookings", () => ok({ uid: "new", status: "accepted" }, {})),
+    );
+    await expect(new CalcomCalendarProvider(config).upsertEvent(withEmail)).resolves.toEqual({ externalEventId: "new", videoUrl: null });
+    expect(booked.filter((call) => call.init.method === "POST")).toHaveLength(1);
+  });
+
+  it("lists an event type's open start times across days, as UTC instants", async () => {
+    const calls = routes(on("GET", "/v2/slots", () => ok({ "2026-11-02": [{ start: "2026-11-02T10:00:00.000-05:00" }, { start: "2026-11-02T10:30:00.000-05:00" }], "2026-11-03": [{ start: "2026-11-03T15:00:00.000Z" }, { start: "not a time" }] })));
+    await expect(new CalcomCalendarProvider(config).listSlots({ accessToken: "access", eventTypeId: "42", startsAt: "2026-11-02T00:00:00.000Z", endsAt: "2026-11-04T00:00:00.000Z" })).resolves.toEqual(["2026-11-02T15:00:00.000Z", "2026-11-02T15:30:00.000Z", "2026-11-03T15:00:00.000Z"]);
+    const request = calls[0]!;
+    expect(new Headers(request.init.headers).get("cal-api-version")).toBe("2024-09-04");
+    expect(Object.fromEntries(request.url.searchParams)).toEqual({ eventTypeId: "42", start: "2026-11-02T00:00:00Z", end: "2026-11-04T00:00:00Z", timeZone: "UTC" });
   });
 
   it("reuses the booking a failed attempt already made instead of booking twice", async () => {

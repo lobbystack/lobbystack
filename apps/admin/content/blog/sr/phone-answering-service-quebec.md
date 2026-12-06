@@ -78,7 +78,7 @@ Izaberite operatere uživo kada Vaši pozivi traže procenu: ljut klijent, spisa
 
 Izaberite AI recepcionera kada je većina Vaših poziva slična: pitanja o radnom vremenu i cenama, termini za zakazivanje, hitni slučajevi koje treba proslediti. Javlja se noću i vikendom po istoj ceni, prima više poziva odjednom i zakazuje tokom poziva.
 
-LobbyStack, na primer, počinje poziv na francuskom kada je francuski podrazumevani jezik Vaše firme i prelazi na engleski ili drugi jezik kada ga pozivalac govori. Zakazuje u Google Calendar, Cal.com ili Calendly, šalje SMS potvrdu klijentima koji pristanu i prebacuje na Vaš mobilni pozive koje Vaša pravila označe kao hitne. Njegova ograničenja: naplaćuje u američkim dolarima, povezuje se samo sa Google Calendar-om, Cal.com-om i Calendly-jem i ne zamenjuje osobu u osetljivom razgovoru. Naša stranica o [AI recepcioneru za firme u Kvebeku](/sr/solutions/ai-receptionist-quebec/) opisuje ova podešavanja.
+LobbyStack, na primer, govori više od 70 jezika: odgovara na francuskom i prelazi na engleski ili drugi jezik kada ga pozivalac govori. Zakazuje u Google Calendar, Cal.com ili Calendly, šalje SMS potvrdu klijentima koji pristanu i prebacuje na Vaš mobilni pozive koje Vaša pravila označe kao hitne. Njegova ograničenja: naplaćuje u američkim dolarima, povezuje se samo sa Google Calendar-om, Cal.com-om i Calendly-jem i ne zamenjuje osobu u osetljivom razgovoru. Naša stranica o [AI recepcioneru za firme u Kvebeku](/sr/solutions/ai-receptionist-quebec/) opisuje ova podešavanja.
 
 ## Kako da izaberete uslugu odgovaranja na pozive u Kvebeku?
 
@@ -112,4 +112,4 @@ Call centri iz tabele nude uslugu 24/7, često u skupljem paketu od paketa za ra
 
 ## Isprobajte pre nego što izaberete
 
-Uzmite broj poziva iz prošlog meseca i nađite svoj red u tabeli za 40 poziva. Ako Vas zanima AI recepcioner, besplatni paket LobbyStacka daje 30 minuta razgovora i besplatan američki ili kanadski broj na 14 dana, bez kartice. Pozovite ga na francuskom sa svojim pravim pitanjima. [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) ili [pogledajte cene](/sr/pricing/).
+Uzmite broj poziva iz prošlog meseca i nađite svoj red u tabeli za 40 poziva. Ako Vas zanima AI recepcioner, besplatni paket LobbyStacka daje 30 minuta razgovora mesečno i besplatan američki ili kanadski broj na 14 dana, bez kartice. Pozovite ga na francuskom sa svojim pravim pitanjima. [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) ili [pogledajte cene](/sr/pricing/).

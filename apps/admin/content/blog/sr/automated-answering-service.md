@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Vodiči"
 featured: false
 coverImage: "/illustrations/automated-answering-service-hero.webp"
-coverImageAlt: "Svetla bež naslovna kartica sa sitnim uzorkom tačaka i crnim naslovom na engleskom: Automated answering service: types, costs and setup"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „Automated answering service: types, costs and setup“"
 locale: "sr"
 canonicalSlug: "automated-answering-service"
 ---
@@ -76,7 +76,7 @@ Na primeru LobbyStack-a:
 - Odgovara na osnovu baze znanja: stranica sajta, PDF, Word (.docx), tekstualnih i Markdown fajlova i čestih pitanja koja sami napišete.
 - Zavisno od režima zakazivanja koji izaberete, upisuje termin u Google Calendar, Cal.com ili Calendly, prima zahtev koji Vaš tim potvrđuje ili uzima poruku. Za zakazivanje mu treba Vaše radno vreme.
 - Šalje SMS potvrdu termina i podsetnik 24 sata pre termina na američke i kanadske brojeve, ako pozivalac pristane.
-- Vi određujete kada preusmerava poziv (nikad, uvek, na zahtev, kod hitnih poziva ili samo tokom radnog vremena), a preusmerenja idu na jedan broj. Ako preusmeravanje ne uspe, recepcioner nudi da primi poruku, a Vaš tim može da dobije obaveštenje.
+- Vi određujete kada preusmerava poziv (nikad, uvek, na zahtev, kod hitnih poziva ili samo tokom radnog vremena), a preusmerenja idu na Vaš broj za preusmeravanje ili na zaposlenog koga pozivalac traži po imenu. Ako preusmeravanje ne uspe, recepcioner nudi da primi poruku, a Vaš tim može da dobije obaveštenje.
 - Vaš tim dobija imejl obaveštenje za svaku poruku i može da uključi SMS obaveštenja na američki ili kanadski mobilni broj.
 - Uz svaki poziv dobijate snimak, transkript i rezime od jednog reda.
 
@@ -86,7 +86,7 @@ Upoznajte ograničenja proizvoda pre nego što prosledite liniju. Kod LobbyStack
 
 - Od kalendara podržava samo Google Calendar, Cal.com i Calendly.
 - AI ne odgovara na SMS poruke. Vaš tim odgovara ručno iz kontrolne table.
-- Preusmerenja idu na jedan broj po firmi. To su slepa preusmerenja, pa recepcioner ne najavljuje pozivaoca Vašem osoblju pre nego što ga prebaci.
+- Preusmerenja idu na Vaš broj za preusmeravanje, ili na telefon zaposlenog kada ga pozivalac traži po imenu. To su slepa preusmerenja, pa recepcioner ne najavljuje pozivaoca Vašem osoblju pre nego što ga prebaci.
 - Ne upućuje odlazne pozive, kao što su povratni pozivi ili pozivi sa podsetnikom.
 - Poziv traje najviše 30 minuta, a posle 75 sekundi tišine recepcioner se pozdravlja i prekida vezu.
 - Nema sinhronizaciju sa softverom za ordinacije, terenski servis ili CRM. Druge alate možete da povežete preko webhookova i REST API-ja.
@@ -95,7 +95,7 @@ Drugi dobavljači nude više integracija. [Upfirst](https://upfirst.ai/pricing) 
 
 ### Kojim jezicima govori
 
-Kod LobbyStack-a svaki poziv počinje na podrazumevanom jeziku firme: engleskom, francuskom, španskom, srpskom, nemačkom, brazilskom portugalskom, italijanskom ili holandskom. Recepcioner zatim odgovara na jeziku pozivaoca: na OpenAI GPT-Live modelu to je više od 70 jezika, uključujući španski i srpski. Ako je Vaša firma u Francuskoj, naš vodič o [AI telefonskoj centrali za male firme u Francuskoj](/sr/blog/ai-phone-system-small-business/) poredi francuske dobavljače i njihove cene u evrima.
+LobbyStack govori više od 70 jezika na OpenAI GPT-Live modelu, uključujući španski i srpski. Recepcioner odgovara na jeziku pozivaoca. Ako je Vaša firma u Francuskoj, naš vodič o [AI telefonskoj centrali za male firme u Francuskoj](/sr/blog/ai-phone-system-small-business/) poredi francuske dobavljače i njihove cene u evrima.
 
 Drugi dobavljači objavljuju svoje brojke: [AI-Receptionist.com](https://ai-receptionist.com/pricing) 55+, Upfirst 35+ i [Zoom AI Receptionist](https://zoom.us/pricing/virtual-agent) 23. [Dialzara](https://dialzara.com/pricing), [Rosie](https://heyrosie.com/pricing) i [Smith.ai AI Receptionist](https://smith.ai/pricing/ai-receptionist) navode engleski i španski. [CloudTalk](https://www.cloudtalk.io/ai-receptionist/) i [ElevenLabs Reception](https://elevenlabs.io/docs/reception-ai/billing/plans-and-pricing) takođe navode 70+. Pre kupovine obavite probni poziv na svakom jeziku kojim govore Vaši klijenti.
 
@@ -183,7 +183,7 @@ LobbyStack odgovara na sve pozive koji stignu na njegov broj. Prosledite svoj br
 
 ### 7. Testirajte uslugu pre nego što prosledite prave pozive
 
-Pozovite sami, pre klijenata. Paket Free u LobbyStack-u daje Vam 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Pripremite scenario za hitan slučaj, zakazivanje i pozivaoca koji govori srpski ili drugi jezik Vaših klijenata, jer poziv počinje na Vašem podrazumevanom jeziku. Kada prosledite liniju, pročitajte snimke, transkripte i rezimee iz prve nedelje i ispravite svako pravilo koje ne radi kako treba.
+Pozovite sami, pre klijenata. Paket Free u LobbyStack-u daje Vam 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Pripremite scenario za hitan slučaj, zakazivanje i pozivaoca koji govori srpski ili drugi jezik Vaših klijenata. Kada prosledite liniju, pročitajte snimke, transkripte i rezimee iz prve nedelje i ispravite svako pravilo koje ne radi kako treba.
 
 ## Kako da izaberete automatsko odgovaranje na pozive za svoju firmu?
 

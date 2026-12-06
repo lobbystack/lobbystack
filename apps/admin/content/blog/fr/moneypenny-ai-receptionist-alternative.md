@@ -21,14 +21,14 @@ Moneypenny ajoute un accompagnement et peut passer l'appel à l'un de ses récep
 
 | Critère | Moneypenny | LobbyStack |
 | --- | --- | --- |
-| Forfait gratuit durable | Non annoncé | 30 minutes vocales, sans carte, numéro américain ou canadien gratuit pendant 14 jours |
+| Forfait gratuit durable | Non annoncé | 30 minutes vocales par mois, sans carte, numéro américain ou canadien gratuit pendant 14 jours |
 | Entrée payante | 69 $ pour 25 appels IA | 30 $ pour 150 minutes |
 | Niveau 100 unités | 199 $ pour 100 appels IA | 100 $ pour 500 minutes |
 | Usage supplémentaire | De 2,49 $ à 1,89 $ par appel en plus | 0,20 $ ou 0,18 $ par minute en plus |
 | Réceptionnistes humains | Forfaits séparés à partir de 165 $ pour 50 minutes | Non proposés ; les transferts vont à votre équipe |
-| Relais humain | Un réceptionniste Moneypenny ou votre équipe ; facturation non précisée sur les forfaits IA | Transfert aveugle vers un seul numéro choisi par votre équipe |
+| Relais humain | Un réceptionniste Moneypenny ou votre équipe ; facturation non précisée sur les forfaits IA | Transfert aveugle vers le numéro choisi par votre équipe, ou vers un employé demandé par son nom |
 | Mise en place | Accompagnement par un Solutions Architect | Cloud libre-service ou aide Enterprise |
-| Langues | Voix anglaises à accent américain ou britannique | Commence dans l'une des 8 langues au choix, puis répond dans la langue de l'appelant (plus de 70) |
+| Langues | Voix anglaises à accent américain ou britannique | Parle plus de 70 langues |
 | Déploiement | Géré par Moneypenny | Cloud géré ou auto-hébergement |
 | Code source | Non annoncé | Dépôt public sous licence MIT |
 
@@ -48,7 +48,7 @@ Moneypenny a construit son activité autour de la réponse humaine. Son récepti
 
 Ce modèle aide une entreprise qui n'a personne pour les transferts. Moneypenny vend l'IA et l'accueil humain sous une même marque, avec des grilles séparées.
 
-LobbyStack transfère vers un seul numéro choisi par l'entreprise et n'inclut pas d'équipe externe. Si le transfert échoue, le réceptionniste propose de prendre un message, et l'équipe peut recevoir une alerte « Transfert d'appel échoué ».
+LobbyStack transfère vers le numéro choisi par l'entreprise, ou vers un employé que l'appelant demande par son nom, et n'inclut pas d'équipe externe. Si le transfert échoue, le réceptionniste propose de prendre un message, et l'équipe peut recevoir une alerte « Transfert d'appel échoué ».
 
 ## Les prix par appel reflètent le service
 

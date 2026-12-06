@@ -9,7 +9,7 @@ const includedCopy = {
     headingStart: "Answer telephone calls with",
     headingEmphasis: "Starter or Pro",
     intro:
-      "Free gives you 30 voice minutes and a US or Canadian number for 14 days. Choose Starter or Pro to keep a dedicated number and the telephone features below.",
+      "Free gives you 30 voice minutes a month and a US or Canadian number for 14 days. Choose Starter or Pro to keep a dedicated number and the telephone features below.",
     label: "Included on Starter and Pro",
     features: [
       "Call answering",
@@ -23,7 +23,7 @@ const includedCopy = {
       "SMS notifications",
       "Spam filtering",
       "Calls under 10 seconds excluded",
-      "Unlimited concurrent calls",
+      "Calls at once: 10 on Starter, no limit on Pro",
       "Knowledge base",
       "Dashboard and call history",
     ],
@@ -32,7 +32,7 @@ const includedCopy = {
     headingStart: "Recevez des appels téléphoniques avec",
     headingEmphasis: "Starter ou Pro",
     intro:
-      "Free vous donne 30 minutes vocales et un numéro américain ou canadien pendant 14 jours. Choisissez Starter ou Pro pour garder un numéro dédié et les fonctions téléphoniques ci-dessous.",
+      "Free vous donne 30 minutes vocales par mois et un numéro américain ou canadien pendant 14 jours. Choisissez Starter ou Pro pour garder un numéro dédié et les fonctions téléphoniques ci-dessous.",
     label: "Inclus dans Starter et Pro",
     features: [
       "Réponse aux appels",
@@ -46,7 +46,7 @@ const includedCopy = {
       "Notifications SMS",
       "Filtrage du spam",
       "Appels de moins de 10 secondes exclus",
-      "Appels simultanés illimités",
+      "Appels simultanés : 10 sur Starter, sans limite sur Pro",
       "Base de connaissances",
       "Tableau de bord et historique d’appels",
     ],
@@ -55,7 +55,7 @@ const includedCopy = {
     headingStart: "Conteste llamadas telefónicas con",
     headingEmphasis: "Starter o Pro",
     intro:
-      "Free le da 30 minutos de voz y un número de EE. UU. o Canadá durante 14 días. Elija Starter o Pro para conservar un número dedicado y las funciones telefónicas de abajo.",
+      "Free le da 30 minutos de voz al mes y un número de EE. UU. o Canadá durante 14 días. Elija Starter o Pro para conservar un número dedicado y las funciones telefónicas de abajo.",
     label: "Incluido en Starter y Pro",
     features: [
       "Atención de llamadas",
@@ -69,7 +69,7 @@ const includedCopy = {
       "Notificaciones por SMS",
       "Filtro de spam",
       "Llamadas de menos de 10 segundos excluidas",
-      "Llamadas simultáneas ilimitadas",
+      "Llamadas simultáneas: 10 en Starter, sin límite en Pro",
       "Base de conocimiento",
       "Panel e historial de llamadas",
     ],
@@ -78,7 +78,7 @@ const includedCopy = {
     headingStart: "Odgovarajte na telefonske pozive uz",
     headingEmphasis: "Starter ili Pro",
     intro:
-      "Paket Free Vam daje 30 minuta razgovora i broj iz SAD ili Kanade na 14 dana. Izaberite Starter ili Pro da biste zadržali namenski broj i telefonske funkcije ispod.",
+      "Paket Free Vam daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade na 14 dana. Izaberite Starter ili Pro da biste zadržali namenski broj i telefonske funkcije ispod.",
     label: "Uključeno u Starter i Pro",
     features: [
       "Odgovaranje na pozive",
@@ -92,7 +92,7 @@ const includedCopy = {
       "SMS obaveštenja",
       "Filtriranje spama",
       "Pozivi kraći od 10 sekundi se ne računaju",
-      "Neograničen broj istovremenih poziva",
+      "Istovremeni pozivi: 10 na Starter, bez ograničenja na Pro",
       "Baza znanja",
       "Kontrolna tabla i istorija poziva",
     ],

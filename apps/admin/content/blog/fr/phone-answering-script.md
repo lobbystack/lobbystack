@@ -8,7 +8,7 @@ author: "Équipe LobbyStack"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/phone-answering-script-hero.webp"
-coverImageAlt: "Carte beige clair avec un petit motif de points et le titre Phone answering scripts for small businesses en lettres noires"
+coverImageAlt: "Couverture crème avec une ombre douce et le titre anglais « Phone answering scripts for small businesses »"
 locale: "fr"
 canonicalSlug: "phone-answering-script"
 ---
@@ -304,9 +304,9 @@ qu'il a joint [nom de l'entreprise] et termine l'appel poliment.
 
 Avec LobbyStack comme exemple (plus de détails sur la page [réponse téléphonique IA](/fr/solutions/ai-phone-answering/)) :
 
-- **Message d'accueil et langue.** Chaque appel s'ouvre sur votre message d'accueil dans la langue par défaut de l'entreprise : anglais, français, espagnol, serbe, allemand, portugais du Brésil, italien ou néerlandais. Le réceptionniste répond ensuite dans la langue de l'appelant : plus de 70 langues avec OpenAI GPT-Live, dont l'espagnol et le serbe.
+- **Message d'accueil et langue.** Chaque appel s'ouvre sur votre message d'accueil. LobbyStack parle plus de 70 langues avec OpenAI GPT-Live, dont l'espagnol et le serbe, et le réceptionniste répond dans la langue de l'appelant.
 - **Rendez-vous.** Il réserve dans Google Agenda, Cal.com ou Calendly, les seuls agendas qu'il connecte. Avec l'accord de l'appelant, il envoie par SMS une confirmation et un rappel 24 heures avant le rendez-vous, vers les numéros américains et canadiens.
-- **Transferts.** Les transferts sont directs et vont vers un seul numéro par entreprise : le réceptionniste ne présente pas l'appel à la personne qui décroche. Répondez aux appels transférés avec le nom de l'entreprise et demandez l'objet de l'appel. Si un transfert ne passe pas, le réceptionniste le dit à l'appelant et propose de prendre un message, et votre équipe peut recevoir une alerte « Live call transfer failed ».
+- **Transferts.** Les transferts sont directs et vont vers votre numéro de transfert, ou vers un employé que l'appelant demande par son nom : le réceptionniste ne présente pas l'appel à la personne qui décroche. Répondez aux appels transférés avec le nom de l'entreprise et demandez l'objet de l'appel. Si un transfert ne passe pas, le réceptionniste le dit à l'appelant et propose de prendre un message, et votre équipe peut recevoir une alerte « Live call transfer failed ».
 - **Messages.** Vous recevez une alerte par e-mail quand il prend un message, avec des alertes par SMS en option. LobbyStack conserve un résumé, une transcription et l'enregistrement de chaque appel dans le tableau de bord.
 - **Indésirables.** LobbyStack ne facture ni les appels indésirables ni les appels de moins de 10 secondes.
 - **SMS.** L'IA ne répond pas aux SMS : gardez une personne sur toute ligne SMS que vous affichez.
@@ -314,7 +314,7 @@ Avec LobbyStack comme exemple (plus de détails sur la page [réponse téléphon
 
 ### Testez les règles avant que vos clients les entendent
 
-Appelez votre réceptionniste et jouez chaque appelant : une urgence, un rendez-vous, une question de prix, un client mécontent et une erreur de numéro. L'offre gratuite de LobbyStack donne 30 minutes vocales et un numéro américain ou canadien gratuit pendant 14 jours, sans carte, de quoi jouer chaque scénario plus d'une fois. Pendant l'essai, les transferts vont uniquement vers le numéro mobile que vous avez vérifié : vérifiez les transferts vers votre équipe sur une offre payante avant de compter dessus.
+Appelez votre réceptionniste et jouez chaque appelant : une urgence, un rendez-vous, une question de prix, un client mécontent et une erreur de numéro. L'offre gratuite de LobbyStack donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte, de quoi jouer chaque scénario plus d'une fois. Pendant l'essai, les transferts vont uniquement vers le numéro mobile que vous avez vérifié : vérifiez les transferts vers votre équipe sur une offre payante avant de compter dessus.
 
 Corrigez la règle derrière toute réponse qui ne vous plaît pas. Ensuite, [renvoyez votre numéro professionnel](/fr/blog/how-to-forward-business-calls/) pour tous les appels, pour le débordement seulement ou pour les appels hors horaires. Pour d'autres exemples de règles, voyez [des règles d'appel en langage clair](/fr/blog/ai-receptionist-workflows/).
 
@@ -342,4 +342,4 @@ Renvoyez votre numéro professionnel vers une permanence téléphonique ou un r�
 
 ## Essayez vos scripts sur un réceptionniste IA
 
-Écrivez vos règles en une soirée et testez-les le soir même. L'offre gratuite de LobbyStack donne 30 minutes vocales et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Quand les appels vous conviennent, l'offre Starter coûte 30 $ par mois pour 150 minutes et un numéro professionnel (États-Unis, Canada, Royaume-Uni, Australie ou Nouvelle-Zélande), puis 0,20 $ la minute, sans frais de mise en service. [Commencez gratuitement](https://app.lobbystack.com/fr/signup) et jouez votre premier script dans le navigateur.
+Écrivez vos règles en une soirée et testez-les le soir même. L'offre gratuite de LobbyStack donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Quand les appels vous conviennent, l'offre Starter coûte 30 $ par mois pour 150 minutes et un numéro professionnel (États-Unis, Canada, Royaume-Uni, Australie ou Nouvelle-Zélande), puis 0,20 $ la minute, sans frais de mise en service. [Commencez gratuitement](https://app.lobbystack.com/fr/signup) et jouez votre premier script dans le navigateur.

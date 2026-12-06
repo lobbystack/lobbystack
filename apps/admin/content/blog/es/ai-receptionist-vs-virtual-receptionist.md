@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Guías"
 featured: false
 coverImage: "/illustrations/ai-receptionist-vs-virtual-receptionist-hero.webp"
-coverImageAlt: "Tarjeta beige con un pequeño patrón de puntos, la etiqueta Guide y el título en negro What is a virtual receptionist? Live vs AI explained"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «AI vs human receptionist: virtual, in-house and AI compared»"
 locale: "es"
 canonicalSlug: "ai-receptionist-vs-virtual-receptionist"
 ---
@@ -172,7 +172,7 @@ Hay cuatro tipos de recepcionista virtual: una persona de un servicio de atenci�
 
 Sí, muchas pueden. [Ruby](https://www.ruby.com/plans-and-pricing/) contesta 24/7, incluidas las noches, los fines de semana y los festivos, sin cargos extra por esas horas. [Abby Connect](https://www.abby.com/pricing/) ofrece una opción 24/7 sin recargo de fin de semana. Una recepcionista con IA contesta a cualquier hora mientras el servicio funcione. El horario de cobertura cambia de un servicio a otro, así que pídalo por escrito antes de firmar. Algunos servicios cobran recargos en días festivos, como los [$10 por festivo](https://answeringservicesus.com/pricing/) de AnswerNet en la mayoría de sus planes.
 
-Con LobbyStack, usted elige qué llamadas llegan a la recepcionista con la regla de desvío de su operador: el exceso de llamadas cuando su equipo está ocupado, las de fuera de horario cuando cierra, o todas. Los planes de LobbyStack no limitan cuántas llamadas atiende la recepcionista a la vez. Vea cómo funciona la [atención de llamadas fuera de horario](/es/solutions/after-hours-answering-service/) con LobbyStack.
+Con LobbyStack, usted elige qué llamadas llegan a la recepcionista con la regla de desvío de su operador: el exceso de llamadas cuando su equipo está ocupado, las de fuera de horario cuando cierra, o todas. La recepcionista atiende 10 llamadas a la vez en Starter, sin límite en Pro. Vea cómo funciona la [atención de llamadas fuera de horario](/es/solutions/after-hours-answering-service/) con LobbyStack.
 
 ## ¿Vale la pena una recepcionista virtual?
 
@@ -239,7 +239,7 @@ En los planes de pago, **El personal responde primero** hace sonar un teléfono 
 
 Cada llamada empieza en el idioma predeterminado de su negocio, y la recepcionista cambia de idioma cuando quien llama habla otro, entre más de 70 idiomas con OpenAI GPT-Live.
 
-[Starter](/es/pricing/) cuesta $30 al mes por 150 minutos, y después $0.20 por minuto, sin tarifa de configuración. El plan Free le da 30 minutos de voz y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. El código tiene [licencia MIT en GitHub](https://github.com/lobbystack/lobbystack), y usted puede [autoalojarlo](https://docs.lobbystack.com/self-hosting/overview) con sus propias cuentas de OpenAI y Twilio.
+[Starter](/es/pricing/) cuesta $30 al mes por 150 minutos, y después $0.20 por minuto, sin tarifa de configuración. El plan Free le da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. El código tiene [licencia MIT en GitHub](https://github.com/lobbystack/lobbystack), y usted puede [autoalojarlo](https://docs.lobbystack.com/self-hosting/overview) con sus propias cuentas de OpenAI y Twilio.
 
 Conozca los límites antes de registrarse:
 
@@ -276,4 +276,4 @@ Sí. Las recepcionistas virtuales son una categoría de servicio consolidada, as
 
 Elija una recepcionista humana cuando sus llamadas dependan de la empatía, de la improvisación o de tener una persona en cada línea. Una recepcionista virtual cubre solo el teléfono, y una en nómina cubre también la recepción. Elija una recepcionista con IA cuando el volumen de llamadas sea previsible, la rapidez importe y el trabajo siga reglas claras.
 
-Si tiene dudas, pruebe primero un modelo híbrido. Ponga la IA en el exceso de llamadas o en las de fuera de horario, lea las transcripciones durante unas semanas y después amplíe lo que atiende. [Pruebe LobbyStack gratis](https://app.lobbystack.com/es/signup) con 30 minutos de voz y un número de EE. UU. o Canadá durante 14 días, sin tarjeta.
+Si tiene dudas, pruebe primero un modelo híbrido. Ponga la IA en el exceso de llamadas o en las de fuera de horario, lea las transcripciones durante unas semanas y después amplíe lo que atiende. [Pruebe LobbyStack gratis](https://app.lobbystack.com/es/signup) con 30 minutos de voz al mes y un número de EE. UU. o Canadá durante 14 días, sin tarjeta.

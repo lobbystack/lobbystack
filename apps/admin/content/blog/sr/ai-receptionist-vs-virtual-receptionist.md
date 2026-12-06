@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Vodiči"
 featured: false
 coverImage: "/illustrations/ai-receptionist-vs-virtual-receptionist-hero.webp"
-coverImageAlt: "Bež kartica sa sitnim uzorkom tačaka, oznakom Guide i crnim naslovom na engleskom: What is a virtual receptionist? Live vs AI explained"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „AI vs human receptionist: virtual, in-house and AI compared“"
 locale: "sr"
 canonicalSlug: "ai-receptionist-vs-virtual-receptionist"
 ---
@@ -174,7 +174,7 @@ Postoje četiri vrste virtuelnog recepcionera: osoba u službi za odgovaranje na
 
 Da, mnogi mogu. [Ruby](https://www.ruby.com/plans-and-pricing/) se javlja 24/7, uključujući noći, vikende i praznike, bez doplate za te sate. [Abby Connect](https://www.abby.com/pricing/) nudi opciju 24/7 bez doplate za vikend. AI recepcioner se javlja u bilo koje doba dok usluga radi. Usluge pokrivaju različite sate, pa pre potpisivanja tražite radno vreme u pisanom obliku. Neke usluge naplaćuju i praznike, kao AnswerNet koji na većini paketa naplaćuje [$10 po prazniku](https://answeringservicesus.com/pricing/).
 
-Uz LobbyStack Vi birate koji pozivi stižu do recepcionera, preko pravila prosleđivanja kod svog operatera: pozivi koje Vaš tim ne stigne da primi, pozivi posle radnog vremena ili svi pozivi. LobbyStack paketi ne ograničavaju koliko poziva recepcioner prima istovremeno. Pogledajte kako [javljanje na pozive van radnog vremena](/sr/solutions/after-hours-answering-service/) radi uz LobbyStack.
+Uz LobbyStack Vi birate koji pozivi stižu do recepcionera, preko pravila prosleđivanja kod svog operatera: pozivi koje Vaš tim ne stigne da primi, pozivi posle radnog vremena ili svi pozivi. Recepcioner prima 10 poziva istovremeno na Starter paketu, bez ograničenja na Pro. Pogledajte kako [javljanje na pozive van radnog vremena](/sr/solutions/after-hours-answering-service/) radi uz LobbyStack.
 
 ## Da li se virtuelni recepcioner isplati?
 
@@ -241,7 +241,7 @@ Na plaćenim paketima opcija **Osoblje se javlja prvo** zvoni na jedan telefon V
 
 Svaki poziv počinje na podrazumevanom jeziku Vaše firme, a recepcioner prelazi na drugi jezik kada pozivalac govori njime, među 70+ jezika na OpenAI GPT-Live modelu.
 
-Paket [Starter](/sr/pricing/) košta $30 mesečno za 150 minuta, zatim $0.20 po minutu, bez naknade za aktivaciju. Paket Free Vam daje 30 minuta razgovora i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Kod je [pod MIT licencom na GitHubu](https://github.com/lobbystack/lobbystack), a možete i da ga [sami hostujete](https://docs.lobbystack.com/self-hosting/overview) uz sopstvene OpenAI i Twilio naloge.
+Paket [Starter](/sr/pricing/) košta $30 mesečno za 150 minuta, zatim $0.20 po minutu, bez naknade za aktivaciju. Paket Free Vam daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Kod je [pod MIT licencom na GitHubu](https://github.com/lobbystack/lobbystack), a možete i da ga [sami hostujete](https://docs.lobbystack.com/self-hosting/overview) uz sopstvene OpenAI i Twilio naloge.
 
 Upoznajte ograničenja pre nego što se prijavite:
 
@@ -278,4 +278,4 @@ Da. Virtuelni recepcioneri su ustaljena vrsta usluge, pa konkretnu firmu proceni
 
 Izaberite recepcionera uživo kada Vaši pozivi zavise od empatije, improvizacije ili osobe na svakoj liniji. Virtuelni recepcioner pokriva samo telefon, a zaposleni pokriva i recepciju. Izaberite AI recepcionera kada je broj poziva predvidljiv, brzina je važna i posao prati jasna pravila.
 
-Ako niste sigurni, prvo testirajte hibrid. Prepustite AI pozive koje Vaš tim ne stigne da primi ili pozive posle radnog vremena, čitajte transkripte nekoliko nedelja, a zatim mu dajte više poziva. [Isprobajte LobbyStack besplatno](https://app.lobbystack.com/sr/signup) uz 30 minuta razgovora i broj iz SAD ili Kanade na 14 dana, bez kartice.
+Ako niste sigurni, prvo testirajte hibrid. Prepustite AI pozive koje Vaš tim ne stigne da primi ili pozive posle radnog vremena, čitajte transkripte nekoliko nedelja, a zatim mu dajte više poziva. [Isprobajte LobbyStack besplatno](https://app.lobbystack.com/sr/signup) uz 30 minuta razgovora mesečno i broj iz SAD ili Kanade na 14 dana, bez kartice.

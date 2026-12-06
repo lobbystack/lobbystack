@@ -4,6 +4,8 @@ import {
   billedOutsideEntitlement,
   billableVoiceSeconds,
   billingPlanCatalog,
+  widgetChatLimitsFor,
+  conversationCeilingFor,
   billingMeterEventNames,
   billingUsageKinds,
   contentRetentionCategories,
@@ -57,10 +59,10 @@ describe("direct plan entitlements", () => {
   });
 
   it("takes each plan's allowance, overage rates and numbers from the catalog", () => {
-    expect(planEntitlement("free_cloud")).toMatchObject({ source: "plan", allowance: { voiceSeconds: 1_800, chats: 5, alertSms: 10, outboundAttempts: 2 }, overage: { enabled: false }, includedNumbers: 0 });
+    expect(planEntitlement("free_cloud")).toMatchObject({ source: "plan", allowance: { voiceSeconds: 1_800, chats: 50, alertSms: 10, outboundAttempts: 2 }, overage: { enabled: false }, includedNumbers: 0 });
     expect(planEntitlement("starter", { live: true, capMinor: 1_000 })).toMatchObject({ live: true, overage: { enabled: true, currency: "USD", rates: { voiceMinute: 20, chat: 0, alertSms: 2, outboundAttempt: 2 }, capMinor: 1_000 }, includedNumbers: 1 });
     expect(planEntitlement("pro").overage.rates).toEqual({ voiceMinute: 18, chat: 0, alertSms: 2, outboundAttempt: 2 });
-    expect(planEntitlement("enterprise")).toMatchObject({ source: "plan", allowance: { voiceSeconds: null, chats: null, alertSms: null, outboundAttempts: null }, overage: { enabled: true }, includedNumbers: 1 });
+    expect(planEntitlement("enterprise")).toMatchObject({ source: "plan", allowance: { voiceSeconds: null, chats: 10_000, alertSms: null, outboundAttempts: null }, overage: { enabled: true }, includedNumbers: 1 });
     expect(planEntitlement("self_host")).toMatchObject({ source: "unlimited", overage: { enabled: false }, includedNumbers: null, poolPartnerId: null });
   });
 
@@ -68,6 +70,14 @@ describe("direct plan entitlements", () => {
     expect((["free_cloud", "starter", "pro", "enterprise", "self_host"] as const).map((plan) => planEntitlement(plan).includedAgents)).toEqual([1, null, null, null, null]);
     expect(packageEntitlement("partner", { currency: "USD", voiceMinutes: 100, chats: 10 }, { live: false }).includedAgents).toBeNull();
     expect(billedOutsideEntitlement("partner").includedAgents).toBeNull();
+  });
+
+  it("lets Free take 5 calls at once and Starter 10, with no limit on Pro, Enterprise, self-hosting or partners' businesses", () => {
+    expect((["free_cloud", "starter", "pro", "enterprise", "self_host"] as const).map((plan) => planEntitlement(plan).concurrentCalls)).toEqual([5, 10, null, null, null]);
+    expect(planEntitlement("starter", { live: true, capMinor: 1_000 }).concurrentCalls).toBe(10);
+    expect(packageEntitlement("partner", { currency: "USD", voiceMinutes: 100, chats: 10 }, { live: true }).concurrentCalls).toBeNull();
+    expect(packageEntitlement("partner", { currency: "USD", voiceMinutes: 100, chats: 10 }, { live: false }).concurrentCalls).toBeNull();
+    expect(billedOutsideEntitlement("partner").concurrentCalls).toBeNull();
   });
 });
 
@@ -154,11 +164,27 @@ describe("website chat AI sessions", () => {
   });
 
   it("configures chat session allowances per plan", () => {
-    expect(billingPlanCatalog.free_cloud.chatAiTokensIncluded).toBe(5);
-    expect(billingPlanCatalog.starter.chatAiTokensIncluded).toBe(50);
-    expect(billingPlanCatalog.pro.chatAiTokensIncluded).toBe(200);
+    expect(billingPlanCatalog.free_cloud.chatAiTokensIncluded).toBe(50);
+    expect(billingPlanCatalog.starter.chatAiTokensIncluded).toBe(500);
+    expect(billingPlanCatalog.pro.chatAiTokensIncluded).toBe(2_000);
     expect(billingPlanCatalog.self_host.chatAiTokensIncluded).toBeNull();
-    expect(billingPlanCatalog.enterprise.chatAiTokensIncluded).toBeNull();
+    expect(billingPlanCatalog.enterprise.chatAiTokensIncluded).toBe(10_000);
+  });
+
+  it("stops Free's conversations at its allowance and every other plan's at its ceiling, and a partner's or self-hosted business at none", () => {
+    expect((["free_cloud", "starter", "pro", "enterprise"] as const).map((plan) => conversationCeilingFor(plan, { source: "plan" }))).toEqual([50, 1_000, 4_000, 20_000]);
+    for (const source of ["package", "billed_outside", "unlimited"] as const) expect(conversationCeilingFor("starter", { source })).toBeNull();
+  });
+
+  it("caps each conversation, and Free's AI spend, by plan", () => {
+    expect(widgetChatLimitsFor("free_cloud", { source: "plan" })).toEqual({ visitorMessagesPerConversation: 20, monthlyAiSpendCapCents: 100, challengeRequired: true, rateTier: "free" });
+    expect(widgetChatLimitsFor("starter", { source: "plan" })).toEqual({ visitorMessagesPerConversation: 50, monthlyAiSpendCapCents: null, challengeRequired: false, rateTier: "paid" });
+    expect(widgetChatLimitsFor("pro", { source: "plan" })).toEqual({ visitorMessagesPerConversation: 50, monthlyAiSpendCapCents: null, challengeRequired: false, rateTier: "paid" });
+    expect(widgetChatLimitsFor("enterprise", { source: "plan" })).toEqual({ visitorMessagesPerConversation: 50, monthlyAiSpendCapCents: null, challengeRequired: false, rateTier: "unlimited" });
+    // A self-hosted server sets no limits of its own.
+    expect(widgetChatLimitsFor("self_host", { source: "unlimited" })).toEqual({ visitorMessagesPerConversation: null, monthlyAiSpendCapCents: null, challengeRequired: false, rateTier: "unlimited" });
+    // A partner's business gets a paid plan's limits whatever plan its account names: its partner pays for its chats.
+    for (const source of ["package", "billed_outside"] as const) expect(widgetChatLimitsFor("free_cloud", { source })).toEqual({ visitorMessagesPerConversation: 50, monthlyAiSpendCapCents: null, challengeRequired: false, rateTier: "paid" });
   });
 });
 
@@ -244,6 +270,7 @@ describe("a partner business billed outside LobbyStack", () => {
       poolPartnerId: "partner-1",
       includedNumbers: null,
       includedAgents: null,
+      concurrentCalls: null,
     });
   });
 
@@ -264,6 +291,7 @@ describe("a partner business on a package", () => {
       poolPartnerId: "partner-1",
       includedNumbers: null,
       includedAgents: null,
+      concurrentCalls: null,
     });
   });
 

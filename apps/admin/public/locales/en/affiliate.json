@@ -1,7 +1,7 @@
 {
   "eyebrow": "Affiliate program",
   "title": "Affiliate program",
-  "description": "Share {{appName}} with operators and agencies. We track referrals, commissions, and monthly PayPal payouts from here.",
+  "description": "Earn a commission when businesses you refer pay for {{appName}}.",
   "referral": {
     "title": "Referral link",
     "description": "Share this link anywhere you recommend {{appName}}.",
@@ -54,7 +54,7 @@
     },
     "receive": {
       "title": "Receive earnings",
-      "description": "Eligible balances of $100 or more are reviewed monthly and paid through PayPal."
+      "description": "We pay balances of $100 or more through PayPal each month."
     }
   },
   "earnings": {
@@ -98,7 +98,7 @@
   "faq": {
     "when": {
       "question": "When do commissions become payable?",
-      "answer": "Commissions become eligible 30 days after the referred customer's payment."
+      "answer": "Commissions become payable 30 days after the referred business pays."
     },
     "minimum": {
       "question": "What is the minimum payout?",
@@ -110,11 +110,11 @@
     },
     "refunds": {
       "question": "What happens after a refund?",
-      "answer": "Unpaid commissions can be voided or reversed if the underlying payment is refunded or disputed."
+      "answer": "If a referred payment is refunded or disputed, we void its unpaid commission."
     }
   },
   "toast": {
-    "profileFailed": "Could not prepare your affiliate dashboard.",
+    "profileFailed": "We couldn't load your affiliate page. Refresh to try again.",
     "copied": "Referral link copied.",
     "paypalSaved": "PayPal email saved.",
     "paypalFailed": "Could not save PayPal email."

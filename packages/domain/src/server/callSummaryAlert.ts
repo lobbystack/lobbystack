@@ -6,20 +6,20 @@ import type { CallSummaryEmailDetails, CallSummaryOutcome } from "@lobbystack/sh
 import { appBaseUrl } from "./appBaseUrl";
 import type { CallOutcome } from "./callOutcome";
 import { isRealCallCandidate } from "./firstRealConversation";
-import { queueOperatorAlertInTransaction } from "./notifications";
+import { callerLabel, notifyTeamInTransaction } from "./teamActivity";
 
 /** The longest summary a text alert carries; the email shows it whole. */
 const TEXT_SUMMARY_LENGTH = 240;
 
 /**
- * Queues the team's alert for a call the agent just answered, once its
- * summary is saved: who called, when, for how long, and what happened. It
- * skips the calls that aren't a customer's (test calls, demos, calls where
- * the caller never spoke) and calls where the caller left a message, which
- * the voice message alert already covers.
+ * Tells the team about a call the agent just answered, once its summary is
+ * saved: a bell item for every call, and an alert with who called, when, for
+ * how long, and what happened. It skips the calls that aren't a customer's
+ * (test calls, demos, calls where the caller never spoke). A call where the
+ * caller left a message gets the bell item but not this alert, which the
+ * voice message alert already covers.
  */
 export async function queueCallSummaryAlertInTransaction(tx: DatabaseTransaction, input: { businessId: string; callId: string; outcome: CallOutcome; callerName?: string | undefined }): Promise<string[]> {
-  if (input.outcome.kind === "message_taking") return [];
   const [call] = await tx.select({ contactId: calls.contactId, transport: calls.transport, widgetId: calls.widgetId, prospectDemoId: calls.prospectDemoId, mediaStartedAt: calls.mediaStartedAt, disposition: calls.disposition, status: calls.status, transferState: calls.transferState, startedAt: calls.startedAt, endedAt: calls.endedAt, providerDurationSeconds: calls.providerDurationSeconds })
     .from(calls).where(and(eq(calls.id, input.callId), eq(calls.businessId, input.businessId))).limit(1);
   if (!call || !isRealCallCandidate(call)) return [];
@@ -31,6 +31,9 @@ export async function queueCallSummaryAlertInTransaction(tx: DatabaseTransaction
   const callerName = contact?.name?.trim() || input.callerName?.trim() || "";
   const callerPhone = contact?.phone?.trim() || "";
   const caller = callerName || callerPhone || "an unknown caller";
+  const handled = input.outcome.kind === "message_taking" ? "message" : input.outcome.kind === "booked" ? "booked" : call.status === "transferred" || call.transferState === "completed" ? "transferred" : "answered";
+  const bell = { kind: "call_handled" as const, key: `call_handled:${input.callId}`, params: { caller: callerLabel(callerName, callerPhone), outcome: handled }, href: `/inbox?call=${input.callId}` };
+  if (input.outcome.kind === "message_taking") return await notifyTeamInTransaction(tx, { businessId: input.businessId, bell });
   const answeredAt = call.mediaStartedAt ?? call.startedAt;
   const durationSeconds = call.providerDurationSeconds ?? (call.endedAt ? Math.max(0, Math.round((call.endedAt.getTime() - answeredAt.getTime()) / 1_000)) : null);
   const booked = input.outcome.kind === "booked" ? input.outcome : undefined;
@@ -51,12 +54,15 @@ export async function queueCallSummaryAlertInTransaction(tx: DatabaseTransaction
     summary,
     url: `${appBaseUrl()}/inbox?call=${input.callId}`,
   };
-  return await queueOperatorAlertInTransaction(tx, {
+  return await notifyTeamInTransaction(tx, {
     businessId: input.businessId,
-    eventKind: "callCompleted",
-    eventKey: `callCompleted:${input.callId}`,
-    subject: `New call from ${caller}`,
-    body: [`${business.name}: new call from ${caller}.`, booked ? "They booked an appointment." : outcome === "transferred" ? "It was transferred to your team." : textSummary].filter(Boolean).join(" "),
-    details,
+    bell,
+    alert: {
+      eventKind: "callCompleted",
+      eventKey: `callCompleted:${input.callId}`,
+      subject: `New call from ${caller}`,
+      body: [`${business.name}: new call from ${caller}.`, booked ? "They booked an appointment." : outcome === "transferred" ? "It was transferred to your team." : textSummary].filter(Boolean).join(" "),
+      details,
+    },
   });
 }

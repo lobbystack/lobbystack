@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Comparisons"
 featured: false
 coverImage: "/illustrations/white-label-ai-voice-agent-platforms-hero.webp"
-coverImageAlt: "Beige LobbyStack cover card with the title White label AI voice agent platforms compared"
+coverImageAlt: "Cream cover with a soft shadow and the title “White label AI voice agent platforms compared”"
 locale: "en"
 canonicalSlug: "white-label-ai-voice-agent-platforms"
 ---
@@ -36,7 +36,7 @@ We also tried to include CallFluent. Its site didn't load for us on October 27, 
 
 [LobbyStack White Label](/white-label/) sells one product: an AI receptionist that answers calls and website chats, books into Google Calendar, Cal.com or Calendly, texts confirmations and transfers urgent calls. You don't build agents from scratch. You set up each client's receptionist, or start it from a template.
 
-**Partner price.** The Free tier costs $0 and includes 30 voice minutes, 50 chats and one 14-day trial number. Starter costs $49 a month for 250 minutes and 1,000 chats, Growth $199 for 1,300 minutes and 5,000 chats, and Scale $499 for 4,000 minutes and 10,000 chats. Every client draws on that one pool, with no fee per business. Past the pool, minutes cost $0.20, $0.15 or $0.12 depending on the tier.
+**Partner price.** The Free tier costs $0 and includes 30 voice minutes and 50 chats a month, plus one 14-day trial number. Starter costs $49 a month for 250 minutes and 1,000 chats, Growth $199 for 1,300 minutes and 5,000 chats, and Scale $499 for 4,000 minutes and 10,000 chats. Every client draws on that one pool, with no fee per business. Past the pool, minutes cost $0.20, $0.15 or $0.12 depending on the tier.
 
 **Branding and domain.** Clients sign in on a `receptionistportal.com` subdomain on every tier, or a subdomain of your own website on paid tiers. They see your name, logo, favicon and color, and emails go out under your name. The first text to each customer and HELP replies still name LobbyStack, which carriers require.
 
@@ -118,7 +118,7 @@ It's an AI agent, for voice calls or chat, that a reseller sells under its own b
 
 ### What is the cheapest white label AI voice agent platform?
 
-LobbyStack and VoiceAIWrapper both start at $0, as of October 2026. LobbyStack's Free tier includes 30 minutes and a 14-day trial number. VoiceAIWrapper's Pay as You Go covers one client with one-time testing credits.
+LobbyStack and VoiceAIWrapper both start at $0, as of October 2026. LobbyStack's Free tier includes 30 minutes a month and a 14-day trial number. VoiceAIWrapper's Pay as You Go covers one client with one-time testing credits.
 
 ### Can I self-host a white label AI receptionist?
 

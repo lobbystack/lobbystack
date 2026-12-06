@@ -37,7 +37,7 @@ export function MetricCardGridSkeleton({ count = 4, titles }: { count?: number; 
 
 /**
  * Stands in for Home's phone line and last 30 days: the status heading and its dot over the card, then in the card
- * one number with its Test call level with it and who answers it first, a divider, and the three results, each
+ * one number with who answers it first beside it and its Test call at the row's end, a divider, and the three results, each
  * title with its value. The text pieces hold their real labels, hidden. Pass `status` and `answersFirst` for the
  * phone part, which Home keeps while it doesn't know whether the business has a number; without them the card is
  * the results alone, with no heading, as for a business with no number. Without `testCall` the row leaves the
@@ -47,12 +47,15 @@ export function PhoneResultsSkeleton({ labels }: { labels: { results: ReadonlyAr
   const card = (
     <Surface>
       {labels.status ? (
-        <div className="flex flex-col gap-2 border-b px-6 py-4">
-          <div className="flex items-center justify-between gap-4">
-            <div aria-hidden="true" className="type-metric-sm min-w-0 flex-1"><Skeleton className="h-[1lh] w-44 max-w-full" /></div>
+        <div className="@container/phone-line border-b px-6 py-4">
+          {/* As the card's row: the Test call goes under the number in a narrow card. */}
+          <div className="flex flex-col items-start gap-3 @md/phone-line:flex-row @md/phone-line:items-center @md/phone-line:justify-between @md/phone-line:gap-4">
+            <div aria-hidden="true" className="flex max-w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+              <div className="type-metric-sm"><Skeleton className="h-[1lh] w-44 max-w-full" /></div>
+              {labels.answersFirst ? <Skeleton className="inline-flex h-5 w-fit max-w-full items-center gap-1 rounded-full px-1.5 type-label whitespace-nowrap"><span className="invisible truncate">{labels.answersFirst}</span><span className="invisible size-3 shrink-0" /></Skeleton> : null}
+            </div>
             {labels.testCall ? <div className="flex shrink-0"><HeaderButtonSkeleton label={labels.testCall} /></div> : null}
           </div>
-          {labels.answersFirst ? <Skeleton aria-hidden="true" className="inline-flex h-5 w-fit items-center gap-1 rounded-full px-1.5 type-label whitespace-nowrap"><span className="invisible">{labels.answersFirst}</span><span className="invisible size-3 shrink-0" /></Skeleton> : null}
         </div>
       ) : null}
       <div className="grid sm:grid-cols-3">
@@ -685,6 +688,37 @@ export function SectionSkeleton({ title, description, action, children }: { titl
   );
 }
 
+/**
+ * The website widgets list while it loads: each card's color dot, name and status, websites and last
+ * activity, with its copy, edit and menu buttons. Buttons hold their real labels, hidden.
+ */
+export function WidgetKeyCardsSkeleton({ labels, rows = 2 }: { labels: { status: string; copy: string; edit: string; neverUsed: string }; rows?: number }) {
+  return (
+    <div aria-busy="true" className="flex flex-col gap-3">
+      {Array.from({ length: rows }).map((_, index) => (
+        <div aria-hidden="true" className={`${surfaceClassName} flex flex-col gap-4 p-4 sm:flex-row sm:items-center`} key={index}>
+          <div className="flex min-w-0 flex-1 items-start gap-3">
+            <Skeleton className="mt-1.5 size-3 shrink-0 rounded-full" />
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <div className="flex min-w-0 items-center gap-2">
+                <div className="flex h-6 items-center"><Skeleton className="h-4 w-36" /></div>
+                <StatusSkeleton>{labels.status}</StatusSkeleton>
+              </div>
+              <div className="flex h-5 items-center"><Skeleton className="h-3.5 w-56 max-w-full" /></div>
+              <HiddenTextSkeleton className="type-caption">{labels.neverUsed}</HiddenTextSkeleton>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-2 sm:justify-end">
+            <SmallButtonSkeleton label={labels.copy} />
+            <SmallButtonSkeleton label={labels.edit} />
+            <Skeleton className="size-8 rounded-full" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** Placeholder rows for a list of credentials, such as API keys or MCP connections, with the real rows' padding and two text lines. */
 export function CredentialRowsSkeleton({ actions, rows = 2 }: { actions: number; rows?: number }) {
   return (
@@ -855,8 +889,40 @@ export function OnboardingBrandSkeleton({ labels }: { labels: { name: string; na
   );
 }
 
+/** Stands in for the documents form a number in a registration country needs: the business name, the address and a file, holding each label. */
+export function NumberRegistrationFormSkeleton({ labels }: { labels: { businessName: string; address: string; submit: string } }) {
+  return (
+    <div aria-busy="true" className="flex flex-col gap-6">
+      <Skeleton aria-hidden="true" className="h-5 w-32" />
+      <div className="flex flex-col gap-2">
+        <span className="type-title">{labels.businessName}</span>
+        <Skeleton aria-hidden="true" className="h-10 w-full rounded-xl" />
+      </div>
+      {[0, 1].map((field) => (
+        <div className="flex flex-col gap-2" key={field}>
+          <Skeleton aria-hidden="true" className="h-5 w-40" />
+          <Skeleton aria-hidden="true" className="h-10 w-full rounded-xl" />
+        </div>
+      ))}
+      <div className="flex flex-col gap-2">
+        <span className="type-title">{labels.address}</span>
+        <Skeleton aria-hidden="true" className="h-10 w-full rounded-xl" />
+        <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">
+          <Skeleton aria-hidden="true" className="h-10 w-full rounded-xl" />
+          <Skeleton aria-hidden="true" className="h-10 w-full rounded-xl" />
+        </div>
+      </div>
+      <div className="flex flex-col gap-2">
+        <Skeleton aria-hidden="true" className="h-5 w-48" />
+        <Skeleton aria-hidden="true" className="h-10 w-full rounded-xl" />
+      </div>
+      <HiddenTextSkeleton skeletonClassName="flex h-10 w-full items-center justify-center rounded-full px-5 type-button sm:w-fit">{labels.submit}</HiddenTextSkeleton>
+    </div>
+  );
+}
+
 /** Stands in for the mobile number form on the Verify phone step. */
-export function VerifyPhoneFormSkeleton({ labels }: { labels: { mobileNumber: string; hint: string; submit: string } }) {
+export function VerifyPhoneFormSkeleton({ labels }: { labels: { mobileNumber: string; submit: string } }) {
   return (
     <div aria-busy="true" className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
@@ -865,7 +931,6 @@ export function VerifyPhoneFormSkeleton({ labels }: { labels: { mobileNumber: st
           <Skeleton aria-hidden="true" className="h-10 w-24 rounded-l-xl rounded-r-none" />
           <Skeleton aria-hidden="true" className="h-10 min-w-0 flex-1 rounded-l-none rounded-r-xl" />
         </div>
-        <HiddenTextSkeleton className="type-body">{labels.hint}</HiddenTextSkeleton>
       </div>
       <HiddenTextSkeleton className="mt-2" skeletonClassName="flex h-10 w-full items-center justify-center rounded-full type-button">{labels.submit}</HiddenTextSkeleton>
     </div>
@@ -909,13 +974,14 @@ export function ReadingStatusSkeleton({ label }: { label: string }) {
 }
 
 /** Stands in for the agent's name, voice, greeting and language on Meet your agent. */
-export function MeetFormSkeleton({ labels }: { labels: { name: string; voice: string; greeting: string; language: string } }) {
+export function MeetFormSkeleton({ labels }: { labels: { name: string; voice: string; greeting: string; greetingNotice: string; language: string } }) {
   return (
     <div aria-busy="true" className="flex flex-col gap-4">
       {([["name", "h-10 rounded-xl"], ["voice", "h-10 rounded-xl"], ["greeting", "h-28 rounded-xl"], ["language", "h-10 rounded-xl"]] as const).map(([key, size]) => (
         <div className="flex flex-col gap-2" key={key}>
           <span className="type-title">{labels[key]}</span>
           <Skeleton aria-hidden="true" className={`w-full ${size}`} />
+          {key === "greeting" ? <HiddenTextSkeleton className="type-body-muted">{labels.greetingNotice}</HiddenTextSkeleton> : null}
         </div>
       ))}
     </div>

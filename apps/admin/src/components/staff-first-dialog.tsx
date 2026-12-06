@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { DEFAULT_STAFF_FIRST_RING_SECONDS, isTransferCountry, normalizeStaffFirstMode, STAFF_FIRST_MESSAGE_MAX_LENGTH, staffFirstModes, staffFirstRingSeconds, type RuntimeLocale, type StaffFirstMode } from "@lobbystack/shared";
+import { DEFAULT_STAFF_FIRST_RING_SECONDS, errorCode, isTransferCountry, normalizeStaffFirstMode, STAFF_FIRST_MESSAGE_MAX_LENGTH, staffFirstModes, staffFirstRingSeconds, type RuntimeLocale, type StaffFirstMode } from "@lobbystack/shared";
 import type { Country } from "react-phone-number-input/input";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
@@ -17,7 +17,6 @@ import { SegmentedControl, SegmentedControlItem } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useTelemetry } from "@/components/product-analytics";
 import { PhoneCountrySelect } from "@/components/phone-country-select";
-import { errorCode } from "@/lib/checkout-errors";
 import { getDefaultTransferCountry, getPhoneCountryOptions, inferPhoneCountry } from "@/lib/phone";
 
 export type StaffFirstProfile = {
@@ -38,6 +37,8 @@ const saveErrors: Record<string, string> = {
   staff_first_carrier_unsupported: "agent:staffFirst.unavailable.carrier",
   staff_first_not_configured: "agent:staffFirst.unavailable.setup",
   transfer_country_unsupported: "agent:fields.transferNumber.errors.countryUnsupported",
+  transfer_number_type_unsupported: "agent:fields.transferNumber.errors.numberTypeUnsupported",
+  trial_transfer_us_canada_only: "agent:fields.transferNumber.errors.trialUsCanadaOnly",
   transfer_number_invalid: "agent:fields.transferNumber.errors.invalid",
   trial_transfer_locked: "agent:staffFirst.errors.trialLocked",
 };

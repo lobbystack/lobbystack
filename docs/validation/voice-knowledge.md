@@ -18,7 +18,7 @@ You can inspect the cases in `packages/domain/src/evals/voiceKnowledge.v1.ts`. T
 
 The voice prompt includes structured business facts outside a 2,000-token knowledge budget. Curated snippets and a source inventory use that budget. The tokenizer uses `o200k_base`; audio and protocol overhead do not count toward this text allowance.
 
-Search runs semantic and keyword queries in parallel, with 12 candidates per query. Reciprocal-rank fusion merges their ordered results. Search returns at most six source-linked passages within 3,000 text tokens, including adjacent evidence when it fits.
+Search runs semantic and keyword queries in parallel, with 24 candidates per query. Each query keeps two chunks that open with the same heading, so a FAQ section that many pages repeat can't fill its candidates. Reciprocal-rank fusion merges their ordered results and weighs each passage by its page's kind, pricing pages most. Search returns at most six source-linked passages within 3,000 text tokens, including adjacent evidence when it fits. One page takes at most two of the six while other pages matched.
 
 Keyword search matches dotted and plain acronyms, such as `B.A.A.` and `BAA`. It ranks full-query matches before partial matches. Indexing starts a new chunk at each Markdown heading so adjacent course descriptions do not share a primary passage.
 

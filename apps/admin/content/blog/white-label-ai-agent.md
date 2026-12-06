@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/white-label-ai-agent-hero.webp"
-coverImageAlt: "Beige LobbyStack cover card with the title White label AI agent: sell one under your own brand"
+coverImageAlt: "Cream cover with a soft shadow and the title “White label AI agent: sell one under your own brand”"
 locale: "en"
 canonicalSlug: "white-label-ai-agent"
 ---
@@ -83,7 +83,7 @@ Our [MIT license post](/blog/lobbystack-mit-license-ai-receptionist-resellers/) 
 
 On LobbyStack's cloud, you pay one tier, and every client draws on its shared pool of minutes. You can have as many businesses as you like on any tier.
 
-| Tier | Monthly price | Pool | Phone numbers | Extra minute |
+| Tier | Monthly price | Pool each month | Phone numbers | Extra minute |
 | --- | --- | --- | --- | --- |
 | Free | $0 | 30 minutes | 1 trial number for 14 days | None |
 | Starter | $49 | 250 minutes | 2 | $0.20 |
@@ -101,7 +101,7 @@ A client also counts against its own package, so it stops at whichever limit it 
 A few places name LobbyStack because they run on its accounts:
 
 - Your sign-in pages offer email and password without **Continue with Google**.
-- Consent screens for Google Calendar and Instagram name LobbyStack when a business connects them.
+- The Google Calendar consent screen names LobbyStack when a business connects it.
 - Texts come from LobbyStack's verified number. A customer's first appointment text and the reply to HELP name LobbyStack and the business.
 
 On a call, the receptionist answers in the business's name.

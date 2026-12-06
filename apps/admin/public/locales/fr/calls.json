@@ -1,17 +1,12 @@
 {
   "page": {
     "title": "Appels",
-    "liveUnavailable": "État des appels indisponible",
     "description": "Consultez les appels récents et écoutez l'audio enregistré.",
-    "emptyPreview": "Pas encore de transcription.",
-    "selectCall": "Sélectionnez un appel pour afficher la transcription.",
     "yesterday": "Hier",
     "unknownShort": "IN"
   },
   "filters": {
-    "searchPlaceholder": "Rechercher des appels...",
-    "status": "Statut",
-    "allStatuses": "Tous"
+    "status": "Statut"
   },
   "table": {
     "caller": "Appelant",
@@ -29,15 +24,10 @@
     "empty": "Aucun appel ne correspond aux filtres."
   },
   "actions": {
-    "viewTranscript": "Voir la transcription",
-    "pendingTranscript": "Ouvrir la transcription",
-    "listen": "Écouter",
     "download": "Télécharger l'audio",
     "copy": "Copier",
     "play": "Lecture",
-    "pause": "Pause",
-    "audioPending": "Enregistrement en attente",
-    "audioUnavailable": "Aucun enregistrement"
+    "pause": "Pause"
   },
   "followUp": {
     "title": "Tâche de suivi",
@@ -53,12 +43,14 @@
     },
     "fields": {
       "callback": "Rappel",
+      "callbackEmail": "Courriel",
       "callbackWindow": "Rappel préféré",
       "urgency": "Urgence"
     },
     "fromCaller": "Message vocal de {{name}}",
     "unknownCaller": "appelant inconnu",
     "field": "{{label}} : {{value}}",
+    "emailField": "{{label}} : <email>{{value}}</email>",
     "notSpecified": "Non précisé",
     "urgency": {
       "low": "Faible",
@@ -86,25 +78,11 @@
   },
   "panel": {
     "title": "Appels récents",
-    "description": "Consultez les appels capturés, ouvrez les transcriptions et téléchargez l'audio enregistré.",
-    "captured": "{{count}} capturés",
-    "transcriptReady": "Transcription prête",
-    "transcriptPending": "Transcription en attente",
-    "audioReady": "Audio prêt",
-    "recordingPending": "Enregistrement en attente",
-    "viewTranscript": "Voir la transcription",
-    "downloadAudio": "Télécharger l'audio",
-    "noCalls": "Aucun appel n'a encore été capturé.",
-    "noBusinessTitle": "Appels récents",
-    "noBusinessDescription": "Créez un espace de travail pour consulter les enregistrements et les transcriptions."
+    "description": "Consultez les appels capturés, ouvrez les transcriptions et téléchargez l'audio enregistré."
   },
   "transcript": {
     "title": "Transcription de l'appel",
-    "description": "Consultez les tours enregistrés de l'appel du {{date}}.",
-    "emptyDescription": "Sélectionnez un appel pour voir la conversation enregistrée.",
-    "descriptionWithDate": "Consultez les tours enregistrés du client et de l'assistant du {{date}}.",
-    "descriptionEmpty": "Sélectionnez un appel pour consulter la conversation enregistrée.",
-    "noSegments": "Aucun segment de transcription n'est encore disponible pour cet appel."
+    "description": "Consultez les tours enregistrés de l'appel du {{date}}."
   },
   "outcome": {
     "answeredByTeam": "Répondu par votre équipe",
@@ -114,19 +92,19 @@
     "schedulingWithService": "L'appelant a discuté de la planification de {{serviceName}}, mais aucun rendez-vous n'a été confirmé.",
     "schedulingWithServiceAndTime": "L'appelant a discuté de la planification de {{serviceName}} pour le {{startsAt}}, mais aucun rendez-vous n'a été confirmé.",
     "messageTaken": "L'appelant a laissé un message pour suivi.",
-    "contactBlocked": "L'appel a été bloqué avant que l'assistant réponde.",
-    "abuse": "L'IA a mis fin à cet appel pour comportement abusif.",
-    "spam": "L'IA a mis fin à cet appel comme appel indésirable.",
-    "voicemail": "L'appel s'est terminé par une boîte vocale ou une prise de message.",
+    "contactBlocked": "Appelant bloqué. Votre agent n'a pas répondu.",
+    "abuse": "Votre agent a mis fin à cet appel abusif.",
+    "spam": "Votre agent a mis fin à cet appel indésirable.",
+    "voicemail": "L'appelant est tombé sur la boîte vocale ou a laissé un message.",
     "busy": "L'appel s'est terminé parce que la ligne était occupée.",
     "noAnswer": "L'appel s'est terminé sans réponse.",
-    "canceled": "L'appel a été annulé avant qu'un résultat final ne soit capturé.",
-    "completed": "L'appel s'est terminé, mais aucun résultat de réservation n'a été capturé.",
-    "technicalIssue": "L'appel s'est terminé à cause d'un problème technique avant qu'un résultat final ne soit capturé.",
-    "transferCompleted": "L'appel a été transféré avec succès.",
-    "transferBusy": "Un transfert a été tenté, mais la ligne de destination était occupée.",
-    "transferFailed": "Un transfert a été tenté, mais il n'a pas abouti.",
-    "none": "L'appelant a posé des questions, mais aucun résultat final n'a encore été capturé.",
+    "canceled": "L'appel a été annulé avant la fin.",
+    "completed": "L'appel s'est terminé sans réservation.",
+    "technicalIssue": "L'appel s'est terminé plus tôt à cause d'un problème technique.",
+    "transferCompleted": "Appel transféré.",
+    "transferBusy": "Le transfert a échoué. La ligne était occupée.",
+    "transferFailed": "Le transfert n'a pas abouti.",
+    "none": "L'appelant a posé des questions.",
     "genericService": "un rendez-vous",
     "unspecifiedTime": "une heure non précisée"
   },
@@ -162,12 +140,12 @@
     },
     "transcript": {
       "caller": "Appelant",
-      "assistant": "Assistant",
+      "assistant": "Agent",
       "empty": "Aucun segment de transcription n'est encore disponible pour cet appel."
     },
     "recording": {
       "unavailable": "Aucun enregistrement n'est disponible pour cet appel.",
-      "pending": "L'enregistrement est encore en cours de traitement.",
+      "pending": "L'enregistrement n'est pas encore prêt.",
       "seek": "Se déplacer dans l'enregistrement"
     },
     "blocking": {
@@ -180,8 +158,8 @@
       "followUpTitle_other": "Tâches de suivi",
       "followUpTitle_many": "Tâches de suivi",
       "callInfoTitle": "Informations sur l'appel",
-      "twilioCallSid": "SID de l'appel Twilio",
-      "gatewaySession": "Session passerelle",
+      "twilioCallSid": "ID de l'appel chez l'opérateur",
+      "gatewaySession": "ID de session",
       "disposition": "Disposition",
       "providerStatus": "Statut du fournisseur",
       "noDisposition": "Aucune",

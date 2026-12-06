@@ -13,7 +13,7 @@
       "selection": {"select": "Sélectionner", "count_one": "{{count}} sélectionnée", "count_other": "{{count}} sélectionnées", "selectAll": "Tout sélectionner", "selectRow": "Sélectionner {{title}}", "cancel": "Annuler", "count_many": "{{count}} sélectionnées"},
       "batch": {"delete": "Supprimer", "disable": "Désactiver", "enable": "Activer", "reimport": "Réimporter", "agentDisable": "Désactiver pour cet agent", "agentEnable": "Activer", "deleteTitle_one": "Supprimer cette source ?", "deleteTitle_other": "Supprimer {{count}} sources ?", "deleteDescription": "Vous ne pourrez pas annuler.", "done": {"delete_one": "Source supprimée.", "delete_other": "{{count}} sources supprimées.", "disable_one": "Source désactivée.", "disable_other": "{{count}} sources désactivées.", "enable_one": "Source activée.", "enable_other": "{{count}} sources activées.", "reimport_one": "Réimportation lancée.", "reimport_other": "Réimportation lancée pour {{count}} sites.", "delete_many": "{{count}} sources supprimées.", "disable_many": "{{count}} sources désactivées.", "enable_many": "{{count}} sources activées.", "reimport_many": "Réimportation lancée pour {{count}} sites."}, "deleteTitle_many": "Supprimer {{count}} sources ?"},
       "website": {"pages_one": "{{count}} page", "pages_other": "{{count}} pages", "pagesOff_one": "{{count}} désactivée", "pagesOff_other": "{{count}} désactivées", "pages_many": "{{count}} pages", "pagesOff_many": "{{count}} désactivées"},
-      "pagesDialog": {"title": "Site web", "listLabel": "Pages", "usePage": "Utiliser {{title}}", "remove": "Retirer {{title}}", "removeAddress": "Supprimez le site pour retirer sa page d'adresse.", "removeConfirm": "Retirer", "removeTitle": "Retirer {{title}} ?", "removeDescription": "Une réimportation peut la ramener.", "offForBusiness": "Désactivée pour tous les agents"},
+      "pagesDialog": {"title": "Site web", "listLabel": "Pages", "usePage": "Utiliser {{title}}", "remove": "Retirer {{title}}", "removeAddress": "Pour retirer cette page, supprimez tout le site web.", "removeConfirm": "Retirer", "removeTitle": "Retirer {{title}} ?", "removeDescription": "Une réimportation peut la ramener.", "offForBusiness": "Désactivée pour tous les agents"},
       "agent": {"ownTitle": "Cet agent seulement", "sharedTitle": "Partagées avec tous les agents", "ownEmpty": "Rien d'ajouté pour cet agent.", "sharedEmpty": "Aucune connaissance partagée.", "manageShared": "Gérer les connaissances partagées", "toggleHeading": "Cet agent", "useSource": "Utiliser {{title}} pour cet agent"},
       "title": "Connaissances",
       "description": "Informations et directives que votre agent utilise pour répondre aux questions.",
@@ -25,19 +25,19 @@
         "text": "Texte"
       },
       "editKnowledge": "Modifier les connaissances",
-      "deleteWebsite": { "action": "Tout supprimer", "title": "Supprimer toutes les pages de ce site ?", "description": "Toutes les pages importées depuis {{host}} seront définitivement supprimées.", "deleted": "Toutes les pages de {{host}} ont été supprimées." },
-      "toast": { "added": "Connaissance ajoutée.", "updated": "Connaissance mise à jour.", "uploaded": "Document importé. Il sera bientôt prêt.", "deleted": "Connaissance supprimée.", "enabled": "Connaissance activée.", "disabled": "Connaissance désactivée." },
+      "deleteWebsite": { "action": "Tout supprimer", "title": "Supprimer toutes les pages de ce site ?", "description": "Votre agent perd toutes les pages de {{host}}. Cette action est définitive.", "deleted": "Toutes les pages de {{host}} ont été supprimées." },
+      "toast": { "added": "Connaissance ajoutée.", "updated": "Connaissance mise à jour.", "uploaded": "Document importé. Il sera bientôt prêt.", "deleted": "Connaissance supprimée.", "enabled": "Page activée.", "disabled": "Page désactivée." },
       "uploadDocument": "Téléverser un document",
       "websiteImport": { "inShared": "Ce site web est déjà dans vos connaissances partagées. Désactivez-le pour les agents qui ne doivent pas s'en servir.", "inAgent": "Ce site web est déjà dans les connaissances de {{name}}.",
         "badge": "Site web",
         "title": "Importer un site web",
-        "description": "Explorez les pages publiques de votre site web pour que votre agent puisse les utiliser comme connaissances.",
         "submit": "Importer",
         "submitting": "Importation…",
-        "success": "L'import du site web a démarré. Les pages apparaîtront ici au fur et à mesure du traitement.",
+        "success": "Import lancé. Les pages s'affichent ici à mesure que votre agent les lit.",
         "submitFailed": "Nous n'avons pas pu démarrer l'import du site web. Réessayez.",
-        "previewPending": "Nous explorons ce site web. Les pages importées apparaîtront ici automatiquement.",
+        "previewPending": "Lecture du site web en cours. Les pages s'affichent ici à mesure qu'elles sont lues.",
         "previewFailed": "L'importation a echoue. Veuillez reessayer.",
+        "previewNotFound": "Nous n'avons pas trouvé ce site web. Vérifiez l'adresse.",
         "previewStalled": "Nous n'avons pas pu finir de lire ce site.",
         "tryAgain": "Réessayer",
         "status": {
@@ -46,12 +46,10 @@
           "stalled": "Interrompu"
         },
         "validation": {
-          "urlRequired": "Entrez l'URL du site web à importer."
+          "urlRequired": "Entrez l'URL du site web à importer.",
+          "urlInvalid": "Entrez l'URL du site web, par exemple example.com."
         }
       },
-      "addKnowledgeDescription": "Ajoutez des heures d'ouverture, des tarifs, des politiques ou toute autre information que votre agent devrait connaître.",
-      "editKnowledgeDescription": "Mettez à jour les informations que votre agent doit utiliser pour répondre aux questions des clients.",
-      "uploadDocumentDescription": "Téléversez un fichier que votre agent pourra utiliser.",
       "documentBadge": "Document",
       "textBadge": "Texte",
       "emptyState": "Aucune connaissance ajoutée pour le moment.",
@@ -87,19 +85,17 @@
         "title": {
           "label": "Titre",
           "placeholder": "Heures d'ouverture",
-          "hint": "Un titre court et descriptif pour cette information.",
           "required": "Saisissez un titre pour cette information."
         },
         "content": {
           "label": "Contenu",
           "placeholder": "Nous sommes ouverts du lundi au vendredi de 9h à 17h.",
-          "hint": "L'information réelle que l'agent doit utiliser.",
           "required": "Saisissez l'information que l'agent doit utiliser."
         },
         "tags": {
           "label": "Mots-clés",
           "placeholder": "Horaires, adresse",
-          "hint": "Facultatif. Mots-clés séparés par des virgules pour catégoriser cette information."
+          "hint": "Facultatif. Séparez-les par des virgules."
         }
       }
     },
@@ -124,13 +120,11 @@
       "copyName": "{{name}} (copie)",
       "copyNameNumbered": "{{name}} (copie {{number}})",
       "uploadDocument": "Téléverser un document",
-      "addKnowledgeDescription": "Ajoutez vos services, ce qu'ils incluent, à qui ils s'adressent et tout ce que votre agent devrait mentionner.",
-      "editKnowledgeDescription": "Mettez à jour les détails du service que votre agent doit expliquer et utiliser pendant la réservation.",
       "uploadDocumentDescription": "Téléversez un fichier que votre agent pourra utiliser.",
       "documentBadge": "Document",
       "textBadge": "Texte",
       "emptyState": "Aucun service ajouté pour le moment.",
-      "unavailable": "Le catalogue de services est indisponible.",
+      "unavailable": "Impossible de charger vos services. Actualisez pour réessayer.",
       "durationValue": "Rendez-vous de {{duration}}",
       "previewPending": "Ce document est en cours de traitement.",
       "previewError": "Ce document n'a pas pu être traité.",
@@ -156,20 +150,18 @@
           "chooseFile": "Choisir un fichier"
         },
         "title": {
-          "label": "Titre",
+          "label": "Nom",
           "placeholder": "Consultation initiale",
-          "hint": "Un titre court et descriptif pour ce service.",
           "required": "Saisissez un nom pour ce service."
         },
         "content": {
-          "label": "Contenu",
-          "placeholder": "Une consultation de 30 minutes pour comprendre les besoins de l'appelant et recommander la bonne suite.",
-          "hint": "Décrivez le service pour que l'agent puisse l'expliquer clairement."
+          "label": "Description",
+          "placeholder": "Une consultation de 30 minutes pour comprendre les besoins de l'appelant et recommander la bonne suite."
         },
         "duration": {
           "label": "Durée",
           "placeholder": "30",
-          "hint": "Durée du rendez-vous, pour vérifier les disponibilités.",
+          "hint": "La durée que votre agent réserve.",
           "required": "Choisissez une durée d'au moins 1 minute.",
           "hours": "Heures",
           "minutes": "Minutes",
@@ -178,12 +170,12 @@
         },
         "price": {
           "label": "Prix",
-          "hint": "Facultatif. L'agent annonce ce prix tel quel ; laissez le montant vide et il n'en inventera pas.",
+          "hint": "Facultatif. Votre agent l'annonce tel quel.",
           "placeholder": "0",
           "amount": "Prix",
           "lowest": "Prix minimum",
           "highest": "Prix maximum",
-          "inPersonHint": "L'agent indique aux appelants que le prix est fixé une fois que l'entreprise connaît leurs besoins.",
+          "inPersonHint": "Votre agent indique aux appelants que vous fixerez le prix une fois leurs besoins connus.",
           "types": {
             "fixed": "Fixe",
             "from": "À partir de",
@@ -202,12 +194,12 @@
         },
         "active": {
           "label": "Réservable",
-          "hint": "Seuls les services réservables sont proposés pendant les appels."
+          "hint": "Désactivez-le et votre agent cesse de le proposer."
         },
         "tags": {
           "label": "Mots-clés",
           "placeholder": "Consultation, nouveaux clients",
-          "hint": "Facultatif. Mots-clés séparés par des virgules pour catégoriser ces services."
+          "hint": "Facultatif. Séparez-les par des virgules."
         }
       },
       "deleteTitle": "Supprimer le service ?",
@@ -222,10 +214,8 @@
       "description": "Instructions qui guident la manière dont votre agent doit gérer les appels et les messages.",
       "listTitle": "Règles",
       "addKnowledge": "Ajouter une règle",
-      "editKnowledge": "Modifier la regle",
+      "editKnowledge": "Modifier la règle",
       "uploadDocument": "Téléverser un document",
-      "addKnowledgeDescription": "Ce que votre agent doit faire, comme transférer des appels, poser des questions et envoyer des textos.",
-      "editKnowledgeDescription": "Ce que votre agent doit faire, sur tous les canaux ou sur un seul.",
       "uploadDocumentDescription": "Téléversez un fichier que votre agent pourra utiliser.",
       "documentBadge": "Document",
       "textBadge": "Texte",
@@ -255,20 +245,18 @@
         },
         "title": {
           "label": "Titre",
-          "placeholder": "Transfert des appels",
-          "hint": "Un titre court et descriptif pour cette règle.",
+          "placeholder": "Un appelant demande à parler à une personne",
           "required": "Saisissez un titre pour cette règle."
         },
         "content": {
-          "label": "Contenu",
+          "label": "Quoi faire",
           "placeholder": "Transférez les appels urgents de facturation à l'accueil et envoyez un texto au gestionnaire après les heures d'ouverture.",
-          "hint": "Décrivez ce que l'agent doit faire.",
           "required": "Décrivez ce que l'agent doit faire."
         },
         "tags": {
           "label": "Mots-clés",
           "placeholder": "Transferts, escalade",
-          "hint": "Facultatif. Mots-clés séparés par des virgules pour catégoriser ces règles."
+          "hint": "Facultatif. Séparez-les par des virgules."
         },
         "channel": {
           "label": "Canal",
@@ -306,17 +294,6 @@
     "defaults": {
       "title": "Valeurs par défaut"
     },
-    "summary": {
-      "label": "Résumé de l'entreprise",
-      "hint": "Ce que votre agent dit aux appelants au sujet de l'entreprise.",
-      "placeholder": "Par exemple : La Clinique familiale Maple est une clinique de Toronto qui offre des examens, des vaccins et de la physiothérapie.",
-      "regenerate": "Réécrire avec l'IA",
-      "regenerating": "L'IA le réécrit à partir de vos connaissances. Cela prend un instant.",
-      "rewriteCompleted": "Résumé de l'entreprise réécrit.",
-      "rewriteEmpty": "Vos connaissances ne disent pas encore ce que fait l'entreprise, le résumé n'a donc pas changé.",
-      "rewriteFailed": "Nous n'avons pas pu réécrire le résumé. Veuillez réessayer.",
-      "rewriteNeedsKnowledge": "Ajoutez d'abord des connaissances, pour que l'IA ait de quoi écrire."
-    },
     "bookingPolicy": {
       "label": "Politique de réservation",
       "hint": "Instructions pour proposer et confirmer les rendez-vous."
@@ -335,17 +312,18 @@
     "greeting": {
       "label": "Message d'accueil",
       "placeholder": "Bonjour, merci d'avoir appelé…",
-      "hint": "La phrase d'ouverture utilisée par votre agent lorsqu'il répond à un appel ou démarre une conversation."
+      "hint": "La première chose que dit votre agent.",
+      "notice": "Les appels sont enregistrés et pris par une IA. Selon la loi applicable, il vous revient d'en informer les appelants."
     },
     "defaultLocale": {
-      "label": "Langue client par défaut",
+      "label": "Langue des appelants",
       "placeholder": "Choisir une langue par défaut",
-      "hint": "Choisissez la langue de repli que votre agent doit utiliser quand la préférence du client est inconnue."
+      "hint": "La langue dans laquelle les appels commencent."
     },
     "teamLocale": {
       "label": "Langue de l'équipe",
-      "hint": "La langue dans laquelle votre agent rédige les messages, notes et demandes pour votre équipe. Les appelants reçoivent toujours une réponse dans leur langue.",
-      "sameAsCaller": "Identique à la langue des clients"
+      "hint": "La langue des notes et des messages à votre équipe.",
+      "sameAsCaller": "Identique à la langue des appelants"
     },
     "voice": {
       "label": "Voix",
@@ -367,7 +345,6 @@
       },
       "dialog": {
         "title": "Voix",
-        "description": "Écoutez une voix, puis choisissez-la.",
         "current": "Actuelle",
         "all": "Toutes les voix",
         "cancel": "Annuler",
@@ -376,7 +353,7 @@
     },
     "timezone": {
       "label": "Fuseau horaire de l’entreprise",
-      "hint": "Votre agent utilise ce fuseau horaire pour vos heures d’ouverture et les créneaux qu’il propose aux clients.",
+      "hint": "Sert à vos horaires et à l'heure des rendez-vous.",
       "search": "Rechercher un fuseau horaire...",
       "noResults": "Aucun fuseau horaire trouvé.",
       "regions": {
@@ -394,18 +371,20 @@
     },
     "currency": {
       "label": "Devise",
-      "hint": "La devise des prix de vos services.",
+      "hint": "La devise dans laquelle vos prix s'affichent.",
       "search": "Rechercher une devise",
       "noResults": "Aucune devise trouvée."
     },
     "transferNumber": {
       "label": "Numéro de transfert par défaut",
       "placeholder": "+1 555-123-4567",
-      "hint": "Le numéro que votre agent doit utiliser lorsqu'il transfère un appel à une personne.",
+      "hint": "Où votre agent transfère les appelants qui demandent une personne.",
       "country": "Pays",
       "errors": {
-        "invalid": "Entrez un numéro de transfert complet et valide avant d'enregistrer.",
-        "countryUnsupported": "Votre agent ne peut pas encore transférer d'appels vers ce pays."
+        "invalid": "Saisissez un numéro de téléphone.",
+        "countryUnsupported": "Votre agent ne peut pas encore transférer d'appels vers ce pays.",
+        "numberTypeUnsupported": "Utilisez un fixe ou un mobile. Les appels ne peuvent pas être transférés vers des numéros surtaxés ou personnels.",
+        "trialUsCanadaOnly": "Pendant l'essai gratuit, utilisez un numéro américain ou canadien, ou un mobile que vous avez vérifié."
       }
     }
   },
@@ -413,17 +392,17 @@
   "transfers": { "title": "Transferts" },
   "businessDetails": { "title": "Détails de l'entreprise" },
   "staffFirst": {
-    "title": "Le personnel répond d'abord",
-    "save": "Enregistrer le personnel répond d'abord",
+    "title": "Votre équipe répond d'abord",
+    "save": "Enregistrer",
     "setUp": "Configurer",
     "state": "{{mode}} · {{number}}",
     "mode": {
       "label": "Faire sonner votre équipe d'abord",
-      "hint": "Votre téléphone sonne d'abord. Appuyez sur 1 pour prendre l'appel. Sinon, l'agent répond.",
+      "hint": "Votre téléphone sonne d'abord. Sinon, l'agent répond.",
       "when": "Quand",
       "effect": {
         "never": "Votre agent répond à tous les appels.",
-        "business_hours": "Pendant les heures d'ouverture, votre téléphone sonne d'abord. Si vous ne prenez pas l'appel, ou en dehors de ces heures, votre agent répond."
+        "business_hours": "Pendant les heures d'ouverture, votre téléphone sonne d'abord. Votre agent répond après les heures ou si vous manquez l'appel."
       },
       "options": {
         "never": "Désactivé",
@@ -434,15 +413,15 @@
     "unavailable": {
       "plan": "Offert avec les forfaits payants.",
       "carrier": "Pas encore offert sur ce numéro.",
-      "setup": "Pas encore configuré sur ce déploiement."
+      "setup": "Pas encore offert sur ce tableau de bord."
     },
     "number": {
-      "label": "Téléphone du personnel",
+      "label": "Téléphone de l'équipe",
       "hint": "N'utilisez pas un téléphone renvoyé vers le numéro de votre agent."
     },
     "ring": {
       "label": "Durée de la sonnerie",
-      "hint": "Chaque sonnerie utilise un transfert.",
+      "hint": "Chaque appel qui vous fait sonner compte pour un transfert.",
       "seconds": "{{count}} secondes"
     },
     "message": {
@@ -457,7 +436,7 @@
       "hint": "Facultatif. Les appelants l'entendent si personne ne répond."
     },
     "errors": {
-      "numberRequired": "Ajoutez un téléphone du personnel.",
+      "numberRequired": "Ajoutez un téléphone de l'équipe.",
       "ownLine": "Utilisez un autre téléphone que le numéro de votre agent.",
       "trialLocked": "Pendant l'essai gratuit, utilisez le mobile que vous avez vérifié."
     }
@@ -485,7 +464,7 @@
     },
     "allowReschedule": {
       "label": "Déplacements",
-      "hint": "Permettre à l'agent de déplacer un rendez-vous vérifié après vérification des disponibilités."
+      "hint": "Les appelants vérifiés peuvent déplacer leur rendez-vous."
     },
     "verification": {
       "label": "Vérification de l'appelant",
@@ -497,13 +476,16 @@
       },
       "descriptions": {
         "phone_match_and_facts": "L'appelant doit appeler du numéro utilisé pour réserver et indiquer l'heure ou le service du rendez-vous.",
-        "otp_required": "L'appelant doit aussi lire un code unique envoyé par SMS à ce numéro avant toute annulation ou modification.",
-        "passcode_required": "L'appelant doit aussi saisir sur le clavier de son téléphone le code PIN enregistré sur sa fiche contact. Sans code PIN, sa demande est transmise à votre équipe. Définissez les codes PIN dans l'onglet Détails de chaque contact.",
+        "otp_required": "L'appelant lit aussi un code envoyé par SMS à ce numéro.",
+        "passcode_required": "L'appelant saisit aussi son code PIN, défini sur chaque contact. Sans code PIN, l'appel passe à votre équipe.",
         "operator_only": "L'agent ne modifie pas les rendez-vous. Il transmet les demandes à votre équipe."
       }
     }
   },
   "actions": {
+    "close": "Fermer",
+    "viewField": "Voir : {{field}}",
+    "view": "Voir",
     "add": "Ajouter",
     "save": "Enregistrer",
     "saveChanges": "Enregistrer les modifications",
@@ -514,20 +496,18 @@
     "moreOptions": "Plus d'options",
     "delete": "Supprimer",
     "confirmDelete": "Confirmer ?",
-    "deleteTitle": "Supprimer l'entrée ?",
-    "deleteDescription": "Cela supprimera définitivement cette entrée de l'espace agent.",
+    "deleteTitle": "Supprimer cette règle ?",
+    "deleteDescription": "Cette action est définitive.",
     "deleteCancel": "Annuler",
     "cancelImport": "Annuler l'import",
     "cancelImportTitle": "Annuler l'import du site web ?",
-    "cancelImportDescription": "Cela arrêtera l'import du site web et retirera l'entrée en cours du tableau.",
+    "cancelImportDescription": "L'import s'arrête et le site web disparaît de la liste.",
     "enable": "Activer",
     "disable": "Désactiver",
     "retry": "Réessayer",
     "moveUp": "Monter",
     "moveDown": "Descendre",
     "dragToReorder": "Faites glisser pour réorganiser",
-    "activateEntry": "Activer l'entrée",
-    "deactivateEntry": "Désactiver l'entrée",
     "upload": "Téléverser",
     "uploading": "Téléversement…",
     "saveFailed": "Nous n’avons pas pu enregistrer vos paramètres. Veuillez réessayer.",
@@ -535,16 +515,13 @@
     "cancel": "Annuler",
     "editField": "Modifier : {{field}}"
   },
-  "loading": {
-    "workspace": "Chargement de l’espace de travail…",
-    "rules": "Chargement des règles…",
-    "knowledge": "Chargement des connaissances…"
-  },
-  "readOnly": "L’accès lecteur est en lecture seule.",
+  "readOnly": "Les lecteurs ne peuvent rien modifier.",
   "empty": {
-    "description": "Créez d'abord un espace de travail, puis revenez ici pour configurer votre agent IA."
+    "description": "Créez un espace de travail pour configurer votre agent."
   },
   "hours": {
+    "view": "Voir",
+    "hint": "Vos horaires de la semaine et vos jours de fermeture.",
     "title": "Heures d'ouverture",
     "generated": "Nous avons rempli ces heures à partir de votre site web et de vos documents. Vérifiez-les.",
     "closed": "Fermé",
@@ -555,7 +532,7 @@
     "removeWindow": "Retirer ces heures",
     "picker": { "hours": "Heures", "minutes": "Minutes", "period": "AM ou PM", "hoursTitle": "HH", "minutesTitle": "MM" },
     "save": "Enregistrer les heures",
-    "invalid": "Vérifiez le {{day}} : chaque fermeture doit suivre son ouverture, sans chevauchement.",
+    "invalid": "Vérifiez le {{day}}. Chaque fermeture doit suivre son ouverture, sans chevauchement.",
     "edit": "Modifier",
     "cancel": "Annuler",
     "notSet": "Non définies",
@@ -563,7 +540,7 @@
     "add": "Ajouter",
     "closures": {
       "title": "Fermetures",
-      "description": "Ajoutez les jours fériés et les autres périodes où vous êtes fermé. L'agent ne réserve pas de rendez-vous pendant ces périodes. Les heures suivent le fuseau {{timezone}}.",
+      "description": "Jours fériés et autres fermetures, selon le fuseau {{timezone}}.",
       "startsAt": "Fermeture {{number}} : fermé à partir du",
       "endsAt": "Fermeture {{number}} : fermé jusqu'au",
       "startTime": "Fermeture {{number}} : heure de début",
@@ -572,7 +549,6 @@
       "reasonPlaceholder": "Motif (facultatif)",
       "add": "Ajouter une fermeture",
       "remove": "Retirer la fermeture {{number}}",
-      "summary": "Fermetures : {{list}}",
       "order": "Indiquez un début et une fin plus tardive pour la fermeture en surbrillance.",
       "ended": "La fermeture en surbrillance se termine dans le passé. Modifiez ses dates ou retirez-la.",
       "far": "La fermeture en surbrillance se termine dans plus de deux ans. Modifiez ses dates.",

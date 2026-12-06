@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
 import { appointments, calls, contacts, conversations, services, staff } from "@lobbystack/db";
@@ -33,7 +33,7 @@ test("Home shows booked value and an Upcoming row with a chevron, and Analytics 
     const [conversation] = await database.db.insert(conversations).values({ businessId, contactId: contact!.id, channel: "voice" }).returning();
     // An hour ago falls inside the business's last 30 days at any hour, even when it is already tomorrow in UTC.
     const startedAt = new Date(Date.now() - 60 * 60_000);
-    await database.db.insert(calls).values({ businessId, contactId: contact!.id, conversationId: conversation!.id, providerCallId: randomUUID(), transport: "voice", status: "completed", startedAt, endedAt: new Date(startedAt.getTime() + 120_000), providerDurationSeconds: 120 });
+    const [call] = await database.db.insert(calls).values({ businessId, contactId: contact!.id, conversationId: conversation!.id, providerCallId: randomUUID(), transport: "voice", status: "completed", startedAt, endedAt: new Date(startedAt.getTime() + 120_000), providerDurationSeconds: 120 }).returning({ id: calls.id });
 
     await page.goto("/");
     const bookedValue = page.getByRole("heading", { name: dashboardCopy.home.results.bookedValue, exact: true }).locator("..");
@@ -47,9 +47,16 @@ test("Home shows booked value and an Upcoming row with a chevron, and Analytics 
     await row.click();
     await expect(page.getByRole("dialog")).toContainText("Cut");
     await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    // A recent call opens in the inbox.
+    const recentCall = page.getByRole("link", { name: /^Ana Silva/ });
+    await expect(recentCall).toHaveAttribute("href", `/inbox?call=${call!.id}`);
+    await recentCall.click();
+    await expect(page).toHaveURL(new RegExp(`/inbox\\?call=${call!.id}$`));
 
     await page.goto("/analytics");
-    const callsCard = page.getByRole("heading", { name: dashboardCopy.home.analytics.overview.calls.title, exact: true }).locator("../..");
+    // The overview's Calls card comes first; the chart card below it has the same title.
+    const callsCard = page.getByRole("heading", { name: dashboardCopy.home.analytics.overview.calls.title, exact: true }).first().locator("../..");
     await expect(callsCard).toContainText("1");
     await expect(page.getByRole("heading", { name: dashboardCopy.home.analytics.overview.today.title, exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: dashboardCopy.home.analytics.overview.averageDuration.title, exact: true }).locator("../..")).toContainText("2m");
@@ -74,12 +81,12 @@ test("Home's phone card shows the number, waits for the first call, says who ans
     await page.goto("/");
     await expect(page.getByRole("heading", { name: dashboardCopy.home.title, exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: dashboardCopy.home.results.bookedValue, exact: true })).toBeVisible();
-    await expect(page.getByRole("heading", { name: dashboardCopy.home.phone.status.ready, exact: true })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: dashboardCopy.home.phone.status.waiting, exact: true })).toHaveCount(0);
 
     // A 555 exchange, so the number always formats; a random exchange can start with 0 and stay unformatted.
     const { e164 } = await holdNumber(database, businessId, { carrier: "twilio", e164: `+1416555${String(Math.floor(Math.random() * 10_000)).padStart(4, "0")}` });
     await page.goto("/");
-    const phone = page.getByRole("region", { name: dashboardCopy.home.phone.status.ready, exact: true });
+    const phone = page.getByRole("region", { name: dashboardCopy.home.phone.status.waiting, exact: true });
     await expect(phone).toContainText(`(${e164.slice(2, 5)}) ${e164.slice(5, 8)}-${e164.slice(8)}`);
     // The status heads the card from outside it; the number and the results share the card, above Action required.
     const section = page.locator("section", { has: page.locator("#home-phone-title") });
@@ -95,6 +102,30 @@ test("Home's phone card shows the number, waits for the first call, says who ans
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
+
+    // On a phone the Test call goes under the number and who answers first, and nothing runs past the card; on a wide screen they share one row.
+    const row = card.locator("[data-slot='phone-number-row']");
+    type Box = { x: number; y: number; width: number; height: number };
+    const boxOf = async (locator: Locator): Promise<Box> => (await locator.boundingBox())!;
+    const boxes = async () => ({
+      cardBox: await boxOf(card),
+      number: await boxOf(row.locator("[data-slot='phone-number'] p").first()),
+      chip: await boxOf(row.getByRole("button", { name: dashboardCopy.home.phone.answersFirst.agent, exact: true })),
+      call: await boxOf(row.getByRole("button", { name: commonCopy.testCall.trigger, exact: true })),
+    });
+    const apart = (a: Box, b: Box) => a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      const { cardBox, number, chip, call } = await boxes();
+      expect([apart(number, call), apart(chip, call), apart(number, chip)]).toEqual([true, true, true]);
+      for (const box of [number, chip, call]) expect(box.x + box.width).toBeLessThanOrEqual(cardBox.x + cardBox.width);
+      expect(call.y).toBeGreaterThanOrEqual(chip.y + chip.height);
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const { number, chip, call } = await boxes();
+    expect(Math.abs(number.y + number.height / 2 - (call.y + call.height / 2))).toBeLessThan(8);
+    expect(chip.x).toBeGreaterThan(number.x + number.width);
+    expect(call.x).toBeGreaterThan(chip.x + chip.width);
 
     // A first call to the number turns the status live.
     await database.db.insert(calls).values({ businessId, providerCallId: randomUUID(), transport: "voice", status: "completed", startedAt: new Date(Date.now() - 60_000), endedAt: new Date() });

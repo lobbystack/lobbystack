@@ -2,7 +2,7 @@ import json
 import os
 import subprocess
 
-from .config import GUID
+from .config import GUID, subscription_for, subscription_variable
 from .ui import BOLD, DIM, GREEN, RED, RESET, banner, confirm, pause
 
 
@@ -28,19 +28,20 @@ def _account(subscription_id: str = "") -> dict | None:
         return None
 
 
-def ensure_azure_login(subscription_id: str = "") -> bool:
+def ensure_azure_login(environment: str) -> bool:
     """Check that the Azure CLI can reach the environment's subscription, and show which one it is.
 
-    Terraform builds everything in the subscription environments/<environment>.tfvars names: dev in NPD,
-    prod in PRD. That choice is made in the file, so nothing asks about it here. A subscription the CLI can't reach, or
-    a placeholder id, stops the run.
+    Terraform builds everything in the subscription AZURE_SUBSCRIPTION_ID_<ENVIRONMENT> names: dev in NPD, prod in
+    PRD. Nothing asks about it here. A missing id, one that isn't a subscription id, or a subscription the CLI can't
+    reach stops the run.
     """
     banner()
     print(f"  {BOLD}[ Login ]{RESET} Checking the Azure CLI session...")
 
-    if subscription_id and not GUID.match(subscription_id):
-        print(f"  {RED}subscription_id isn't a subscription id yet: {subscription_id}{RESET}")
-        print(f"  {DIM}Set it in the environment's tfvars file. `az account list --query \"[].[name,id]\" -o tsv` lists them.{RESET}")
+    subscription_id = subscription_for(environment)
+    if not GUID.match(subscription_id):
+        print(f"  {RED}Set {subscription_variable(environment)} to the {environment} subscription's id first.{RESET}")
+        print(f"  {DIM}`az account list --query \"[].[name,id]\" -o tsv` lists them.{RESET}")
         pause()
         return False
 
@@ -63,9 +64,5 @@ def ensure_azure_login(subscription_id: str = "") -> bool:
     print(f"  {DIM}Subscription : {account.get('name', '')}{RESET}")
     print(f"  {DIM}Id           : {account.get('id', '')}{RESET}")
     print(f"  {DIM}Signed in as : {account.get('user', {}).get('name', '')}{RESET}")
-    if not subscription_id:
-        print(f"  {DIM}The environment sets no subscription_id, so Terraform uses this one.{RESET}")
-    if os.environ.get("ARM_SUBSCRIPTION_ID") or os.environ.get("TF_VAR_subscription_id"):
-        print(f"  {DIM}Note: ARM_SUBSCRIPTION_ID or TF_VAR_subscription_id is set, and may override the file.{RESET}")
     print(f"  {GREEN}Authenticated.{RESET}")
     return True

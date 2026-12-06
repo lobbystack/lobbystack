@@ -27,10 +27,10 @@ export function PhoneAnsweringSections() {
       <SolutionHero
         eyebrow="AI phone answering"
         title="An AI phone answering service for the calls you can't take"
-        intro="When you're on a job or with a customer, the caller you can't answer dials the next business on their list. LobbyStack picks up on your number, books the visit into Google Calendar, Cal.com or Calendly and rings your phone when a call is urgent."
+        intro="When you're on a job or with a customer, the caller you can't answer dials the next business on their list. LobbyStack picks up on your number, and rings your phone when a call is urgent."
         primary={signupLink("Try for free", signup, "phone_answering_hero")}
         secondary={{ label: "View pricing", href: "/pricing/" }}
-        footnote="Free plan with 30 voice minutes. No credit card required."
+        footnote="Free plan with 30 voice minutes a month. No credit card required."
         art={<SceneArt scene={{ product: "callCapture" }} locale={locale} fit="hero" />}
       />
 
@@ -111,7 +111,7 @@ export function PhoneAnsweringSections() {
           {
             icon: PhoneCall,
             title: "Place a test call",
-            body: "Call it from the browser or from the trial number. The free plan includes 30 voice minutes and a US or Canadian number for 14 days.",
+            body: "Call it from the browser or from the trial number. The free plan includes 30 voice minutes a month and a US or Canadian number for 14 days.",
           },
         ]}
       />
@@ -176,7 +176,7 @@ export function PhoneAnsweringSections() {
 
       <SolutionClosing
         title="Let LobbyStack answer the next call you can't take"
-        body="Add your details, forward your number and call it yourself. The free plan includes 30 voice minutes."
+        body="Add your details, forward your number and call it yourself. The free plan includes 30 voice minutes a month."
         primary={signupLink("Try for free", signup, "phone_answering_closing")}
         secondary={{ label: "View pricing", href: "/pricing/" }}
         footnote="No credit card required. Cancel anytime."

@@ -8,12 +8,12 @@ author: "LobbyStack Team"
 category: "Guides"
 featured: true
 coverImage: "/illustrations/ai-receptionist-savings-hero.webp"
-coverImageAlt: "Beige card with a small dot pattern and the black title How much does an AI receptionist cost in 2026? under a Pricing label"
+coverImageAlt: "Cream cover with a soft shadow and the title “How much does an AI receptionist cost in 2026?”"
 locale: "en"
 canonicalSlug: "ai-receptionist-savings"
 ---
 
-An AI receptionist costs $14 to $150 a month on most entry plans, going by 17 vendors' pricing pages, ours included, on October 9, 2026. Those plans include 25 to 250 calls, minutes or callers, and most charge for each extra one. Smith.ai's free plan answers 25 real calls a month, and LobbyStack's Free plan gives you 30 voice minutes and a US or Canadian number free for 14 days.
+An AI receptionist costs $14 to $150 a month on most entry plans, going by 17 vendors' pricing pages, ours included, on October 9, 2026. Those plans include 25 to 250 calls, minutes or callers, and most charge for each extra one. Smith.ai's free plan answers 25 real calls a month, and LobbyStack's Free plan gives you 30 voice minutes a month and a US or Canadian number free for 14 days.
 
 **Prices checked October 9, 2026**, in US dollars before tax, on each vendor's own pricing page. We wrote this guide and sell an AI receptionist, so our row carries the label "(ours)".
 
@@ -33,7 +33,7 @@ Most entry plans cost $14 to $150 a month, from AI-Receptionist.com's $14 for 75
 | [Dialzara](https://dialzara.com/pricing) | Business Lite $29 | 60 min | $0.48/min | Minute | Says none | 7 days |
 | [ElevenLabs Reception](https://elevenlabs.io/docs/reception-ai/billing/plans-and-pricing) | Basic $29 ($24 annual) | 75 credits | $0.45 a credit | Credit (1 phone min) | Not mentioned | 14 days, 30 credits, no card |
 | [Zoom AI Receptionist](https://zoom.us/pricing/virtual-agent) | $29.99 | 100 min | Not published | Minute | Not mentioned | "Try for free", length not stated |
-| [LobbyStack](/pricing/) (ours) | Starter $30 ($24 annual) | 150 min | $0.20/min | Second, priced per minute | None | Free plan: 30 voice minutes, US or Canadian number free for 14 days |
+| [LobbyStack](/pricing/) (ours) | Starter $30 ($24 annual) | 150 min | $0.20/min | Second, priced per minute | None | Free plan: 30 voice minutes a month, US or Canadian number free for 14 days |
 | [RingCentral AIR](https://www.ringcentral.com/pricing/ai-receptionist.html) | $49 standalone | 100 min | $0.50/min | Minute, 30-second increments | Not mentioned | 14 days |
 | [Rosie](https://heyrosie.com/pricing) | Professional $49 ($41 annual) | 250 min | Moves you to Scale ($149) | Minute | Not mentioned | 7 days |
 | [Allo](https://www.withallo.com/pricing) | $32 receptionist + $32 seat, billed yearly | Not stated | Not stated | Flat per agent | Says none | None mentioned |
@@ -124,7 +124,7 @@ Goodcall bills a repeat caller once a month, so a shop with regulars pays less t
 - **AI-Receptionist.com** Essential answers 2 calls at once and texting starts on its $39 plan. Its FAQ says the receptionist stops taking new calls when minutes run out unless you hold Booster minutes.
 - **ElevenLabs Reception** Basic answers 1 call at once.
 - **Zoom** and **CloudTalk** publish no price for extra minutes, so you can't price a busy month in advance.
-- **LobbyStack** plans don't limit how many calls the receptionist answers at once. Overlapping calls draw from the same pool of minutes.
+- **LobbyStack** Starter answers 10 calls at once, and Pro has no limit. Overlapping calls draw from the same pool of minutes.
 
 ## Can you get an AI receptionist for free?
 
@@ -269,21 +269,21 @@ We wrote this guide, so our own plans get the same treatment as the other 16.
 
 | Plan | Price | Included each month | After that |
 | --- | --- | --- | --- |
-| Free | $0 | 30 voice minutes, no card, US or Canadian number free for 14 days | Calls stop until next month |
+| Free | $0 | 30 voice minutes, no card, US or Canadian number free for 14 days | Calls forward to your transfer number until next month |
 | Starter | $30/mo, or $288/yr ($24/mo) | 150 voice minutes, 50 alert SMS, 20 transfer attempts, one business number, email support | $0.20/min; $0.02 per extra text or transfer attempt |
 | Pro | $100/mo, or $960/yr ($80/mo) | 500 voice minutes, 200 alert SMS, 100 transfer attempts, one business number, priority email support | $0.18/min; $0.02 per extra text or transfer attempt |
 | Enterprise | Custom | Multiple numbers, dedicated implementation support | Custom |
 
-LobbyStack counts minutes by the second, unused minutes don't roll over, and plans don't limit how many calls the receptionist answers at once. No plan has a setup fee, and you can cancel from billing settings with no cancellation fee.
+LobbyStack counts minutes by the second, unused minutes don't roll over, and the receptionist answers 10 calls at once on Starter, with no limit on Pro. No plan has a setup fee, and you can cancel from billing settings with no cancellation fee.
 
-Each call opens in the business's default language: English, French, Spanish, Serbian, German, Brazilian Portuguese, Italian or Dutch. The receptionist then answers in the caller's language: 70+ languages on OpenAI GPT-Live, including Spanish and Serbian. LobbyStack's pricing lists no language add-on.
+The receptionist speaks 70+ languages on OpenAI GPT-Live, including Spanish and Serbian. LobbyStack's pricing lists no language add-on.
 
 LobbyStack's limits:
 
 - Free answers real calls on a US or Canadian number for 14 days. To keep the number, choose Starter or Pro.
 - It books only into Google Calendar, Cal.com or Calendly. CRMs, field-service and dental software connect only through webhooks and the REST API.
 - The AI doesn't reply to texts. Your team replies from the dashboard.
-- Transfers go to one number per business, and a phone call ends at 30 minutes.
+- Transfers go to your transfer number, or to an employee the caller asks for by name, and a phone call ends at 30 minutes.
 - Booking confirmation and reminder texts reach US and Canadian numbers only.
 
 Pick another vendor in these cases:
@@ -315,7 +315,7 @@ Not on LobbyStack. Included minutes reset each month, on monthly and annual bill
 
 ### Can an AI receptionist answer calls in Spanish?
 
-Many can. Smith.ai, Rosie and Dialzara list English and Spanish. Upfirst lists 35+ languages, My AI Front Desk 20+, Zoom 23, and CloudTalk and ElevenLabs Reception 70+. LobbyStack opens each call in your choice of eight languages, then answers in the caller's language: 70+ languages on OpenAI GPT-Live, including Spanish and Serbian.
+Many can. Smith.ai, Rosie and Dialzara list English and Spanish. Upfirst lists 35+ languages, My AI Front Desk 20+, Zoom 23, and CloudTalk and ElevenLabs Reception 70+. LobbyStack speaks 70+ languages on OpenAI GPT-Live, including Spanish and Serbian.
 
 ### How many missed calls before it pays for itself?
 

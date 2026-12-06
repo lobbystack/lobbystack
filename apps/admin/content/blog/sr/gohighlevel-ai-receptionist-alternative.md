@@ -8,7 +8,7 @@ author: "LobbyStack tim"
 category: "Poređenja"
 featured: false
 coverImage: "/illustrations/gohighlevel-ai-receptionist-alternative-hero.webp"
-coverImageAlt: "Bež LobbyStack naslovna kartica sa naslovom GoHighLevel AI receptionist alternative: LobbyStack"
+coverImageAlt: "Krem naslovna slika sa blagom senkom i naslovom na engleskom „GoHighLevel AI receptionist alternative: LobbyStack“"
 locale: "sr"
 canonicalSlug: "gohighlevel-ai-receptionist-alternative"
 ---
@@ -62,7 +62,7 @@ Ako vaša agencija već plaća $297 za HighLevel, njegov put po minutu na papiru
 
 **Prodajete jedan proizvod.** Vaš klijent dobija recepcionera koji odgovara na pozive, zakazuje termine, prima poruke i prebacuje hitne pozive. Prijavljuje se na malu kontrolnu tablu pod vašim brendom, a vi preskačete obuku za CRM.
 
-**Možete da počnete za $0.** Nivo Free ne traži karticu i uključuje 30 minuta razgovora, dovoljno da potencijalnim klijentima pošaljete [demo napravljen od njihovog sajta](https://docs.lobbystack.com/white-label/demos). Direktni kupci takođe dobijaju besplatan paket sa kojim stižu 30 minuta razgovora i broj iz SAD ili Kanade besplatno 14 dana.
+**Možete da počnete za $0.** Nivo Free ne traži karticu i uključuje 30 minuta razgovora mesečno, dovoljno da potencijalnim klijentima pošaljete [demo napravljen od njihovog sajta](https://docs.lobbystack.com/white-label/demos). Direktni kupci takođe dobijaju besplatan paket sa kojim stižu 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana.
 
 **Uplate ostaju vama.** Klijenti plaćaju na stranici za plaćanje pod imenom vaše kompanije, na vaš Stripe nalog, a LobbyStack ne uzima deo. Naš vodič za [pokretanje AI agencije za recepcionere](/sr/blog/start-ai-receptionist-business/) prolazi kroz ponude i cene.
 

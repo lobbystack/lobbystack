@@ -10,9 +10,11 @@ import type { RuntimeLocale } from "@lobbystack/shared";
 
 import { requireBusinessAdmin } from "../authz";
 import { accessCapabilities, brandPartnerId, businessShowsOnBrand, capabilityNames, readBusinessAccess, requireBusinessAccess, type BrandScope, type BusinessAccessVia, type Capability } from "./businessAccess";
-import { enqueueBusinessSummaryRefresh } from "./businessSummary";
+import { enqueueBusinessProfileRefresh } from "./businessProfile";
 import { postBusinessNotificationInTransaction } from "./businessNotifications";
 import type { DomainContext } from "./context";
+import { recordBusinessNumberCountryInTransaction, recordNumberCountrySightingInTransaction, recordUserNumberCountryInTransaction } from "./numberCountrySighting";
+import { browserNumberCountry } from "./trialEligibility";
 import { normalizeOnboardingStage } from "@lobbystack/shared";
 import type { OnboardingStage } from "./onboarding";
 import { invitationOfferInTransaction, type InvitationPayment } from "./packageBilling";
@@ -30,6 +32,10 @@ export type CreateBusinessInput = {
   defaultLocale?: string | undefined;
   /** defaultLocale came from the browser, not from a person, so the website's language can replace it. */
   defaultLocaleGuessed?: boolean | undefined;
+  /** The dashboard's browser time zone, whose country is the workspace's and, if it has none yet, the account's first-sighted one. */
+  browserTimezone?: string | null | undefined;
+  /** The keyed hash of the dashboard's device cookie, which records the country too. */
+  deviceHash?: string | null | undefined;
 };
 
 function cleanSlug(slug: string): string {
@@ -89,6 +95,15 @@ export async function createBusiness(
     }
     const created = await insertBusinessInTransaction(tx, { businessId, userId: input.userId, name: input.name, slug: input.slug, timezone, businessType: input.businessType, deploymentMode: input.deploymentMode, defaultLocale: input.defaultLocale, defaultLocaleGuessed: input.defaultLocaleGuessed });
     await tx.update(users).set({ activeBusinessId: businessId, updatedAt: new Date() }).where(eq(users.id, input.userId));
+    // The country numbers come from is decided once, the first time it's seen:
+    // the workspace's now, for its whole team, and the account's unless it has
+    // one already.
+    const sighted = browserNumberCountry(input.browserTimezone) ?? browserNumberCountry(timezone);
+    if (sighted) {
+      await recordNumberCountrySightingInTransaction(tx, { userId: input.userId, businessId, deviceHash: input.deviceHash, country: sighted });
+      await recordUserNumberCountryInTransaction(tx, { userId: input.userId, requestCountry: sighted });
+      await recordBusinessNumberCountryInTransaction(tx, { userId: input.userId, businessId, country: sighted });
+    }
     return created;
   });
 }
@@ -160,30 +175,24 @@ export function slugFromBusinessName(name: string): string {
 }
 
 /**
- * The slug a renamed business should take: the new name's, or null when the
- * slug stays, which is whenever someone chose it. Only a slug this function's
- * own rule made from the old name follows a rename, so a slug the public API
- * or CLI set, or one the business's address points at, outlives the name it
- * was made from. It can't tell whether another business holds that slug: row
- * security hides every other business from the transaction, so a lookup here
- * would always find it free. The update finds out, and takes a suffix.
+ * The slug a renamed business takes: the new name's, or that with a random
+ * suffix when another business has it. Null when the slug stays, which is
+ * whenever someone chose it. Only a slug this function's own rule made from
+ * the old name follows a rename, so a slug the public API or CLI set, or one
+ * the business's address points at, outlives the name it was made from.
  */
-export function slugAfterRename(currentSlug: string, previousName: string, newName: string): string | null {
+export async function slugAfterRename(currentSlug: string, previousName: string, newName: string, taken: (slug: string) => Promise<boolean>): Promise<string | null> {
   const previousBase = slugFromBusinessName(previousName);
   if (currentSlug !== previousBase && !new RegExp(`^${previousBase}-[0-9a-f]{12}$`).test(currentSlug)) return null;
   const base = slugFromBusinessName(newName);
   // A suffix this rule made from the new name already follows it.
   if (currentSlug === base || new RegExp(`^${base}-[0-9a-f]{12}$`).test(currentSlug)) return null;
-  return base;
-}
-
-/** Whether a failed statement broke the unique slug index, which another business holding the slug does. */
-function isSlugConflict(error: unknown): boolean {
-  for (let cause: unknown = error, depth = 0; cause && typeof cause === "object" && depth < 3; cause = (cause as { cause?: unknown }).cause, depth++) {
-    const { code, constraint } = cause as { code?: unknown; constraint?: unknown };
-    if (code === "23505" && constraint === "businesses_slug_unique") return true;
+  if (!(await taken(base))) return base;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const candidate = `${base}-${randomBytes(6).toString("hex")}`;
+    if (!(await taken(candidate))) return candidate;
   }
-  return false;
+  throw Object.assign(new Error("Business slug could not be updated."), { status: 409 });
 }
 
 async function insertBusinessRowsInTransaction(tx: DatabaseTransaction, input: NewBusiness, ownerUserId: string): Promise<{ membershipId: string }>;
@@ -382,31 +391,15 @@ export async function updateBusinessInTransaction(
   // Locks the row, so a concurrent change can't alter the zone the closures were entered in, or the language the greeting is in.
   const [before] = timezone === undefined && input.defaultLocale === undefined && input.currency === undefined ? [] : await tx.select({ timezone: businesses.timezone, defaultLocale: businesses.defaultLocale, name: businesses.name, currency: businesses.currency }).from(businesses).where(eq(businesses.id, input.businessId)).for("update");
   // Only a slug made from the old name follows the name. One the business chose stays, since it's the address people and integrations know.
-  let slugs: Array<string | null> = [null];
+  let slug: string | null = null;
   if (input.name !== undefined) {
     const [current] = await tx.select({ name: businesses.name, slug: businesses.slug }).from(businesses).where(eq(businesses.id, input.businessId)).for("update");
     if (current && current.name !== values.name) {
       await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`business-slug:${slugFromBusinessName(values.name!)}`}, 0))`);
-      const base = slugAfterRename(current.slug, current.name, values.name!);
-      // Names repeat across businesses and slugs don't. Another business may hold the slug, and this transaction can't see
-      // it, so the update tries the name's slug and then suffixed ones, each in its own savepoint.
-      if (base) slugs = [base, ...Array.from({ length: 4 }, () => `${base}-${randomBytes(6).toString("hex")}`)];
+      slug = await slugAfterRename(current.slug, current.name, values.name!, async (candidate) => (await tx.select({ id: businesses.id }).from(businesses).where(and(eq(businesses.slug, candidate), ne(businesses.id, input.businessId))).limit(1)).length > 0);
     }
   }
-  let business: { id: string } | undefined;
-  if (slugs.length === 1) {
-    [business] = await tx.update(businesses).set(values).where(eq(businesses.id, input.businessId)).returning({ id: businesses.id });
-  } else {
-    for (const [attempt, slug] of slugs.entries()) {
-      try {
-        [business] = await tx.transaction(async (savepoint) => await savepoint.update(businesses).set({ ...values, slug: slug! }).where(eq(businesses.id, input.businessId)).returning({ id: businesses.id }));
-        break;
-      } catch (error) {
-        if (!isSlugConflict(error)) throw error;
-        if (attempt === slugs.length - 1) throw Object.assign(new Error("Business slug could not be updated."), { status: 409 });
-      }
-    }
-  }
+  const [business] = await tx.update(businesses).set(slug ? { ...values, slug } : values).where(eq(businesses.id, input.businessId)).returning({ id: businesses.id });
   if (!business) throw Object.assign(new Error("Business not found."), { status: 404 });
   // Prices are stored in the currency's smallest unit. Keep the numbers people read: USD 40.00 (4000) becomes JPY 40 (40).
   const shift = input.currency !== undefined && before ? currencyFractionDigits(input.currency) - currencyFractionDigits(before.currency) : 0;
@@ -437,8 +430,8 @@ export async function updateBusinessInTransaction(
     }
   }
   await enqueueOutbox(tx, { topic: "snapshot.refresh", businessId: input.businessId, aggregateType: "business", aggregateId: input.businessId, dedupeKey: `business:${input.businessId}:snapshot:${Date.now()}`, payload: { businessId: input.businessId, reason: "business_updated" } });
-  // The generated summary names the business and is written in its default locale.
-  if (input.name !== undefined || input.defaultLocale !== undefined) await enqueueBusinessSummaryRefresh(tx, { businessId: input.businessId, reason: "business_updated" });
+  // The generated profile names the business and is written in its default locale.
+  if (input.name !== undefined || input.defaultLocale !== undefined) await enqueueBusinessProfileRefresh(tx, { businessId: input.businessId, reason: "business_updated" });
 }
 
 /**

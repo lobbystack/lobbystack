@@ -1,10 +1,21 @@
 import { NavbarAuthLinks } from "@/marketing/components/NavbarAuthLinks"
 import { GithubIcon } from "@/marketing/components/GithubIcon"
 import { localizeHref, localizePath, type Locale } from "@/marketing/i18n"
+import { featureIcons } from "@/marketing/lib/feature-icons"
+import { featureGroups, featureIndexCopy, featureLink } from "@/marketing/lib/feature-index"
 import { cn } from "@/marketing/lib/utils"
 import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+  navigationMenuTriggerStyle,
+} from "@/marketing/components/ui/navigation-menu"
+import { Separator } from "@/marketing/components/ui/separator"
+import {
   BookOpen,
-  CalendarCheck,
   Building2,
   Calculator,
   ChevronDown,
@@ -16,11 +27,10 @@ import {
   History,
   Home,
   KeyRound,
+  ArrowRight,
   Menu,
   Moon,
   Newspaper,
-  PhoneCall,
-  Plug,
   Scissors,
   Server,
   Stethoscope,
@@ -35,6 +45,8 @@ import {
 
 type NavChildLink = {
   label: string
+  /** One line under the label. */
+  description?: string
   href: string
   external?: boolean
   icon?: LucideIcon
@@ -52,12 +64,15 @@ type NavLink =
       type: "group"
       label: string
       columns: NavColumn[]
+      /** A link under the columns, such as the whole list. */
+      footer?: NavChildLink
     }
 
 const labels = {
   en: {
+    product: "Product",
+    allFeatures: "All features",
     solutions: "Solutions",
-    features: "Features",
     resources: "Resources",
     pricing: "Pricing",
     login: "Log in",
@@ -74,8 +89,9 @@ const labels = {
     mobileNavigation: "Mobile navigation",
   },
   fr: {
+    product: "Produit",
+    allFeatures: "Toutes les fonctionnalités",
     solutions: "Solutions",
-    features: "Fonctionnalités",
     resources: "Ressources",
     pricing: "Tarifs",
     login: "Connexion",
@@ -92,8 +108,9 @@ const labels = {
     mobileNavigation: "Navigation mobile",
   },
   es: {
+    product: "Producto",
+    allFeatures: "Todas las funciones",
     solutions: "Soluciones",
-    features: "Funciones",
     resources: "Recursos",
     pricing: "Precios",
     login: "Iniciar sesión",
@@ -110,8 +127,9 @@ const labels = {
     mobileNavigation: "Navegación móvil",
   },
   sr: {
+    product: "Proizvod",
+    allFeatures: "Sve funkcije",
     solutions: "Rešenja",
-    features: "Funkcije",
     resources: "Resursi",
     pricing: "Cene",
     login: "Prijava",
@@ -242,18 +260,22 @@ const resourceLinks = (locale: Locale) =>
     },
   ] satisfies NavChildLink[]
 
+/** The first four groups of the features index, each feature with its one-line description. */
+const productColumns = (locale: Locale): NavColumn[] => {
+  const copy = featureIndexCopy[locale]
+  return featureGroups.slice(0, 4).map((group) => ({
+    title: copy.groups[group.id],
+    links: group.features.map((id) => ({
+      label: copy.features[id].title,
+      description: copy.features[id].tagline,
+      href: featureLink(locale, id).href,
+      icon: featureIcons[id],
+    })),
+  }))
+}
+
 const solutionLinks = (locale: Locale) =>
   [
-    {
-      label: solutionLabelMap[locale].aiPhoneAnswering,
-      href: "/solutions/ai-phone-answering/",
-      icon: PhoneCall,
-    },
-    {
-      label: solutionLabelMap[locale].aiAppointmentScheduler,
-      href: "/solutions/ai-appointment-scheduler/",
-      icon: CalendarCheck,
-    },
     {
       label: solutionLabelMap[locale].afterHours,
       href: "/solutions/after-hours-answering-service/",
@@ -268,11 +290,6 @@ const solutionLinks = (locale: Locale) =>
       label: solutionLabelMap[locale].whiteLabel,
       href: "/white-label/",
       icon: Tag,
-    },
-    {
-      label: labels[locale].mcpServer,
-      href: "/features/mcp/",
-      icon: Plug,
     },
   ] satisfies NavChildLink[]
 
@@ -376,10 +393,15 @@ const solutionColumns = (locale: Locale) =>
 const navLinks = (locale: Locale): NavLink[] => [
   {
     type: "group",
+    label: labels[locale].product,
+    columns: productColumns(locale),
+    footer: { label: labels[locale].allFeatures, href: "/features/" },
+  },
+  {
+    type: "group",
     label: labels[locale].solutions,
     columns: solutionColumns(locale),
   },
-  { type: "link", label: labels[locale].features, href: "/features/" },
   {
     type: "group",
     label: labels[locale].resources,
@@ -402,7 +424,8 @@ export function Navbar({ locale = "en" }: NavbarProps) {
   const copy = labels[locale]
 
   return (
-    <header className="site-header sticky top-0 z-50 w-full border-b border-border/60">
+    // Pagefind skips <nav> on its own; data-pagefind-ignore keeps the header's other links out of search excerpts.
+    <header className="site-header sticky top-0 z-50 w-full border-b border-border/60" data-pagefind-ignore="">
       {/* On desktop the nav takes the middle column of three, so it stays centered whatever the side columns hold. */}
       <div className="mx-auto flex h-16 max-w-site items-center justify-between px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-6">
         {/* Logo */}
@@ -421,115 +444,135 @@ export function Navbar({ locale = "en" }: NavbarProps) {
         </a>
 
         {/* Desktop Nav. French, Spanish and Serbian labels need about 850px beside the logo and buttons, so tablets get the menu. */}
-        <nav className="hidden items-center gap-1 lg:flex">
-          {navLinks(locale).map((link) => (
-            <div key={link.label} className="group relative">
-              {link.type === "group" ? (
-                <details name="site-nav" className="group/dropdown">
-                  <summary
-                    className="flex cursor-pointer list-none items-center gap-1 rounded-full px-3 py-2 text-sm font-medium text-foreground transition-colors duration-150 group-open/dropdown:bg-muted hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&::-webkit-details-marker]:hidden"
-                  >
-                    {link.label}
-                    <ChevronDown
-                      className="size-3.5 transition-transform duration-200 ease-(--ease-out) group-open/dropdown:rotate-180"
-                      aria-hidden="true"
-                    />
-                  </summary>
-                  <div
-                    className={cn(
-                      "nav-popover absolute top-full left-0 z-50 grid min-w-56 origin-top-left translate-y-1 gap-3 rounded-lg border border-border/70 bg-popover p-1.5 text-popover-foreground shadow-lg",
-                      link.columns.length === 2 && "w-[31rem] grid-cols-2",
-                      // Wide menus start left of their trigger so they
-                      // stay inside a 1024px window.
-                      link.columns.length === 3 &&
-                        "w-max origin-[25%_0] -translate-x-1/4 grid-cols-[minmax(13rem,max-content)_minmax(13rem,max-content)_minmax(13rem,max-content)] gap-x-8 p-4",
-                      link.columns.length === 4 &&
-                        "w-max origin-[25%_0] -translate-x-1/4 grid-cols-[minmax(13rem,max-content)_minmax(13rem,max-content)_minmax(13rem,max-content)_minmax(13rem,max-content)] gap-x-8 p-4"
-                    )}
-                  >
-                    {link.columns.map((column, columnIndex) => (
-                      <div
-                        key={`${column.title || "column"}-${columnIndex}`}
-                        className={cn(
-                          "min-w-0",
-                          column.highlighted && "rounded-lg bg-muted/45 p-2"
-                        )}
-                      >
-                        <p
+        {/* Each panel centers under its trigger. Aligned to the trigger's start, the
+            Solutions panel ran from the middle of the bar past the page's margin. */}
+        <NavigationMenu align="center" className="hidden lg:flex">
+          <NavigationMenuList>
+            {navLinks(locale).map((link) => (
+              <NavigationMenuItem key={link.label}>
+                {link.type === "group" ? (
+                  <>
+                    <NavigationMenuTrigger>{link.label}</NavigationMenuTrigger>
+                    {/* Kept in the page while closed, so the links are in the built HTML. */}
+                    <NavigationMenuContent
+                      keepMounted
+                      className={cn(
+                        "grid min-w-56 gap-3 p-1.5",
+                        link.columns.length === 2 && "w-[31rem] grid-cols-2",
+                        link.columns.length === 3 &&
+                          "grid-cols-[minmax(13rem,max-content)_minmax(13rem,max-content)_minmax(13rem,max-content)] gap-x-8 p-4",
+                        link.columns.length === 4 &&
+                          // Two by two: in one row of four the menu is wider than the space beside its trigger.
+                          "grid-cols-[repeat(2,minmax(13rem,max-content))] gap-x-8 p-4"
+                      )}
+                    >
+                      {link.columns.map((column, columnIndex) => (
+                        <div
+                          key={`${column.title || "column"}-${columnIndex}`}
                           className={cn(
-                            "px-3 pt-2 pb-1 text-sm text-muted-foreground",
-                            !column.title && "invisible"
+                            "min-w-0",
+                            column.highlighted && "rounded-lg bg-muted/45 p-2"
                           )}
                         >
-                          {column.title || solutionLabelMap[locale].trades}
-                        </p>
-                        {column.links.map((resourceLink) => {
-                          const LinkIcon = resourceLink.icon
+                          <p
+                            className={cn(
+                              "px-3 pt-2 pb-1 text-sm text-muted-foreground",
+                              !column.title && "invisible"
+                            )}
+                          >
+                            {column.title || solutionLabelMap[locale].trades}
+                          </p>
+                          {column.links.map((resourceLink) => {
+                            const LinkIcon = resourceLink.icon
 
-                          return (
-                            <a
-                              key={resourceLink.label}
-                              href={localizeHref(locale, resourceLink.href)}
-                              target={
-                                resourceLink.external ? "_blank" : undefined
-                              }
-                              rel={
-                                resourceLink.external
-                                  ? "noopener noreferrer"
-                                  : undefined
-                              }
-                              data-ph-capture-attribute-section="navbar"
-                              data-ph-capture-attribute-action="navigate"
-                              data-ph-capture-attribute-destination={
-                                resourceLink.href
-                              }
-                              data-ph-capture-attribute-label={
-                                resourceLink.label
-                              }
-                              className="group/link flex min-w-0 items-center justify-between gap-4 rounded-md px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground focus-visible:outline-none"
-                            >
-                              <span className="flex min-w-0 items-center gap-2.5">
-                                {LinkIcon && (
-                                  <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground transition-colors group-hover/link:text-foreground">
-                                    <LinkIcon
-                                      className="size-3.5"
-                                      aria-hidden="true"
-                                      strokeWidth={2}
-                                    />
+                            return (
+                              <NavigationMenuLink
+                                key={resourceLink.label}
+                                href={localizeHref(locale, resourceLink.href)}
+                                target={
+                                  resourceLink.external ? "_blank" : undefined
+                                }
+                                rel={
+                                  resourceLink.external
+                                    ? "noopener noreferrer"
+                                    : undefined
+                                }
+                                closeOnClick
+                                data-ph-capture-attribute-section="navbar"
+                                data-ph-capture-attribute-action="navigate"
+                                data-ph-capture-attribute-destination={
+                                  resourceLink.href
+                                }
+                                data-ph-capture-attribute-label={
+                                  resourceLink.label
+                                }
+                                className="group/link min-w-0 justify-between gap-4"
+                              >
+                                <span className="flex min-w-0 items-start gap-2.5">
+                                  {LinkIcon && (
+                                    <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground transition-colors group-hover/link:text-foreground">
+                                      <LinkIcon
+                                        className="size-3.5"
+                                        aria-hidden="true"
+                                        strokeWidth={2}
+                                      />
+                                    </span>
+                                  )}
+                                  <span className="min-w-0">
+                                    {resourceLink.label}
+                                    {resourceLink.description && (
+                                      <span className="mt-0.5 block text-[0.8125rem] leading-snug font-normal text-muted-foreground">
+                                        {resourceLink.description}
+                                      </span>
+                                    )}
                                   </span>
-                                )}
-                                <span className="min-w-0">
-                                  {resourceLink.label}
                                 </span>
-                              </span>
-                              {resourceLink.external && (
-                                <ExternalLink
-                                  className="size-3.5 shrink-0"
-                                  aria-hidden="true"
-                                />
-                              )}
-                            </a>
-                          )
-                        })}
-                      </div>
-                    ))}
-                  </div>
-                </details>
-              ) : (
-                <a
-                  href={localizeHref(locale, link.href)}
-                  data-ph-capture-attribute-section="navbar"
-                  data-ph-capture-attribute-action="navigate"
-                  data-ph-capture-attribute-destination={link.href}
-                  data-ph-capture-attribute-label={link.label}
-                  className="block rounded-full px-3 py-2 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                >
-                  {link.label}
-                </a>
-              )}
-            </div>
-          ))}
-        </nav>
+                                {resourceLink.external && (
+                                  <ExternalLink
+                                    className="size-3.5 shrink-0"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                              </NavigationMenuLink>
+                            )
+                          })}
+                        </div>
+                      ))}
+                      {link.footer && (
+                        <>
+                          <Separator className="col-span-full" />
+                          <NavigationMenuLink
+                            href={localizeHref(locale, link.footer.href)}
+                            closeOnClick
+                            data-ph-capture-attribute-section="navbar"
+                            data-ph-capture-attribute-action="navigate"
+                            data-ph-capture-attribute-destination={link.footer.href}
+                            data-ph-capture-attribute-label={link.footer.label}
+                            className="col-span-full gap-1.5 font-medium"
+                          >
+                            {link.footer.label}
+                            <ArrowRight className="size-3.5" aria-hidden="true" />
+                          </NavigationMenuLink>
+                        </>
+                      )}
+                    </NavigationMenuContent>
+                  </>
+                ) : (
+                  <NavigationMenuLink
+                    href={localizeHref(locale, link.href)}
+                    data-ph-capture-attribute-section="navbar"
+                    data-ph-capture-attribute-action="navigate"
+                    data-ph-capture-attribute-destination={link.href}
+                    data-ph-capture-attribute-label={link.label}
+                    className={navigationMenuTriggerStyle()}
+                  >
+                    {link.label}
+                  </NavigationMenuLink>
+                )}
+              </NavigationMenuItem>
+            ))}
+          </NavigationMenuList>
+        </NavigationMenu>
 
         {/* Desktop CTAs */}
         <div className="hidden justify-self-end lg:block">
@@ -634,7 +677,7 @@ export function Navbar({ locale = "en" }: NavbarProps) {
                                 }
                                 className="group/link flex min-w-0 items-center justify-between gap-4 rounded-md px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground focus-visible:outline-none"
                               >
-                                <span className="flex min-w-0 items-center gap-2.5">
+                                <span className="flex min-w-0 items-start gap-2.5">
                                   {LinkIcon && (
                                     <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground transition-colors group-hover/link:text-foreground">
                                       <LinkIcon
@@ -659,6 +702,19 @@ export function Navbar({ locale = "en" }: NavbarProps) {
                           })}
                         </div>
                       ))}
+                      {link.footer && (
+                        <a
+                          href={localizeHref(locale, link.footer.href)}
+                          data-ph-capture-attribute-section="mobile_navbar"
+                          data-ph-capture-attribute-action="navigate"
+                          data-ph-capture-attribute-destination={link.footer.href}
+                          data-ph-capture-attribute-label={link.footer.label}
+                          className="flex items-center gap-1.5 rounded-md px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
+                        >
+                          {link.footer.label}
+                          <ArrowRight className="size-3.5" aria-hidden="true" />
+                        </a>
+                      )}
                     </div>
                   </details>
                 ) : (

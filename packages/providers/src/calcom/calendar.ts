@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { assertCertificationCalendar } from "@lobbystack/shared";
 
-import type { CalendarBookingChanges, CalendarBusyBlock, CalendarEventWrite, CalendarListEntry, CalendarProvider } from "../calendar";
+import type { CalendarBookingChanges, CalendarBusyBlock, CalendarEventType, CalendarEventWrite, CalendarListEntry, CalendarProvider } from "../calendar";
 
 /**
  * Every scope the integration uses. Cal.com reviews an OAuth client again when
@@ -14,7 +14,7 @@ export const CALCOM_SCOPES = ["PROFILE_READ", "EVENT_TYPE_READ", "SCHEDULE_READ"
 export const CALCOM_WEBHOOK_TRIGGERS = ["BOOKING_CREATED", "BOOKING_REQUESTED", "BOOKING_RESCHEDULED", "BOOKING_CANCELLED", "BOOKING_REJECTED"] as const;
 
 // Each endpoint pins its own version; an endpoint called without one answers in an older format.
-const API_VERSIONS = { bookings: "2026-02-25", bookingList: "2026-05-01", eventTypes: "2026-06-12", schedules: "2024-06-11" } as const;
+const API_VERSIONS = { bookings: "2026-02-25", bookingList: "2026-05-01", eventTypes: "2026-06-12", schedules: "2024-06-11", slots: "2024-09-04" } as const;
 
 const PAGE_LIMIT = 100;
 const MAX_VIDEO_URL_LENGTH = 2048;
@@ -47,22 +47,17 @@ export type CalcomCalendarConfig = {
   appUrl?: string;
 };
 
-export type CalcomEventType = {
-  id: string;
-  title: string;
-  lengthInMinutes: number;
+export type CalcomEventType = CalendarEventType & {
   /** Every length a booking may pick, the default included. */
   lengths: number[];
   scheduleId: number | null;
   /** An SMS workflow is attached, so Cal.com texts the attendee. */
   smsReminders: boolean;
-  /** Every location is a video call or a link, so a caller books a meeting they won't join. */
-  videoOnly: boolean;
 };
 
 export type CalcomSchedule = { timeZone: string; availability: Array<{ days: string[]; startTime: string; endTime: string }> };
 
-type Booking = { uid: string; start: string; end: string; status: string; eventTypeId?: number; rescheduledToUid?: string; videoUrl?: string };
+type Booking = { uid: string; start: string; end: string; status: string; eventTypeId?: number; rescheduledToUid?: string; videoUrl?: string; appointmentId?: string };
 type BookingLocation = { location?: unknown; meetingUrl?: unknown; metadata?: { videoCallUrl?: unknown } | null };
 
 /**
@@ -143,16 +138,20 @@ export class CalcomCalendarProvider implements CalendarProvider {
   }
 
   async listEventTypes(input: { accessToken: string }): Promise<CalcomEventType[]> {
-    const data = await this.request<Array<{ id?: number; title?: string; lengthInMinutes?: number; lengthInMinutesOptions?: number[]; scheduleId?: number | null; bookingFields?: Array<{ slug?: string }>; locations?: Array<{ type?: string }> }>>(input.accessToken, "/v2/event-types", { version: API_VERSIONS.eventTypes, what: "event type discovery" });
+    const data = await this.request<Array<{ id?: number; title?: string; description?: string | null; lengthInMinutes?: number; lengthInMinutesOptions?: number[]; scheduleId?: number | null; price?: number | null; currency?: string | null; hidden?: boolean; bookingFields?: Array<{ slug?: string }>; locations?: Array<{ type?: string }> }>>(input.accessToken, "/v2/event-types", { version: API_VERSIONS.eventTypes, what: "event type discovery" });
     if (!Array.isArray(data)) throw new Error("Cal.com event type discovery returned an invalid response.");
     return data.flatMap((eventType) => typeof eventType.id === "number" && eventType.title && typeof eventType.lengthInMinutes === "number" ? [{
       id: String(eventType.id),
       title: eventType.title,
+      description: eventType.description?.trim() || null,
+      // Cal.com states a price in the currency's smallest unit.
+      price: typeof eventType.price === "number" && eventType.price > 0 && eventType.currency ? { amountMinor: Math.round(eventType.price), currency: eventType.currency.toUpperCase() } : null,
       lengthInMinutes: eventType.lengthInMinutes,
       lengths: [...new Set([eventType.lengthInMinutes, ...(eventType.lengthInMinutesOptions ?? [])])].sort((a, b) => a - b),
       scheduleId: typeof eventType.scheduleId === "number" ? eventType.scheduleId : null,
       smsReminders: (eventType.bookingFields ?? []).some((field) => field.slug === "smsReminderNumber"),
       videoOnly: (eventType.locations ?? []).every((location) => location.type === "integration" || location.type === "link"),
+      hidden: eventType.hidden === true,
     }] : []);
   }
 
@@ -166,6 +165,17 @@ export class CalcomCalendarProvider implements CalendarProvider {
   /** Event types stand in for calendars: appointments become bookings of the one a connection picks. */
   async listCalendars(input: { accessToken: string }): Promise<CalendarListEntry[]> {
     return (await this.listEventTypes(input)).map((eventType) => ({ id: eventType.id, summary: eventType.title, primary: false, accessRole: "owner" }));
+  }
+
+  /**
+   * The start times Cal.com offers for an event type, as ISO instants. They apply its schedule, buffers,
+   * minimum notice and booking limits, and the hosts' other bookings.
+   */
+  async listSlots(input: { accessToken: string; eventTypeId: string; startsAt: string; endsAt: string }): Promise<string[]> {
+    const data = await this.request<Record<string, Array<{ start?: unknown }>>>(input.accessToken, "/v2/slots", { version: API_VERSIONS.slots, what: "slot lookup", query: { eventTypeId: input.eventTypeId, start: toUtc(input.startsAt), end: toUtc(input.endsAt), timeZone: "UTC" } });
+    if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Cal.com slot lookup returned an invalid response.");
+    const starts = Object.values(data).flatMap((day) => Array.isArray(day) ? day : []).flatMap((slot) => typeof slot.start === "string" && Number.isFinite(Date.parse(slot.start)) ? [new Date(slot.start).toISOString()] : []);
+    return [...new Set(starts)].sort();
   }
 
   /** The schedule an event type follows, or the account's default when `scheduleId` is null. */
@@ -227,7 +237,10 @@ export class CalcomCalendarProvider implements CalendarProvider {
     if (!Number.isInteger(eventTypeId) || eventTypeId <= 0) throw new Error("Cal.com event type is invalid.");
     const key = input.appointmentId ?? input.clientEventId;
     if (!key) throw new Error("Cal.com bookings need an appointment id.");
-    const email = calcomPlaceholderEmail(key, this.config.placeholderEmailDomain);
+    // The caller's own address makes Cal.com send them its confirmation and the meeting link. Without
+    // one, a stand-in address unique to the appointment books it, and LobbyStack confirms by text.
+    const realEmail = input.attendee?.email?.trim() || null;
+    const email = realEmail ?? calcomPlaceholderEmail(key, this.config.placeholderEmailDomain);
     const lengthInMinutes = Math.round((Date.parse(input.endsAt) - Date.parse(input.startsAt)) / 60_000);
     // Cal.com takes a length only from an event type that offers several, and only one of those. Otherwise the
     // booking gets the event type's own length, which then never matches the appointment's end.
@@ -238,8 +251,9 @@ export class CalcomCalendarProvider implements CalendarProvider {
     // new uid LobbyStack never saved. A booking of another event type belongs to a calendar the connection left.
     const stored = input.eventId ? await this.getBooking(input.accessToken, input.eventId) : null;
     const usable = (item: Booking | null): item is Booking => Boolean(item && BUSY_STATUSES.has(item.status) && (item.eventTypeId === undefined || item.eventTypeId === eventTypeId));
-    // Cal.com has no idempotency key. The stand-in address is unique to the appointment, so a booking a failed attempt made is found again.
-    const existing = usable(stored) ? stored : await this.findBookingByAttendee(input.accessToken, email, eventTypeId);
+    // Cal.com has no idempotency key. The stand-in address is unique to the appointment, so a booking a failed attempt
+    // made is found again. A real address can have other bookings, so only one that names this appointment counts.
+    const existing = usable(stored) ? stored : await this.findBookingByAttendee(input.accessToken, email, eventTypeId, realEmail ? key : undefined);
     if (existing) {
       // Without a length to send, a reschedule keeps the booking's length, so only the start can be brought in line.
       if (sameInstant(existing.start, input.startsAt) && (!pickable || sameInstant(existing.end, input.endsAt))) return { externalEventId: existing.uid, videoUrl: existing.videoUrl ?? null };
@@ -251,7 +265,6 @@ export class CalcomCalendarProvider implements CalendarProvider {
     const attendee = input.attendee ?? {};
     const name = attendee.name?.trim() || "LobbyStack caller";
     const contact = [name, attendee.phone, attendee.email].filter((value): value is string => Boolean(value?.trim()));
-    // The caller's own address never reaches Cal.com, so Cal.com never emails them: LobbyStack confirms the booking.
     const created = await this.request<{ uid?: string } & BookingLocation>(input.accessToken, "/v2/bookings", {
       method: "POST", version: API_VERSIONS.bookings, what: "booking write",
       body: {
@@ -345,10 +358,10 @@ export class CalcomCalendarProvider implements CalendarProvider {
     }
   }
 
-  /** The appointment's live booking of `eventTypeId`, found by its stand-in address. */
-  private async findBookingByAttendee(accessToken: string, email: string, eventTypeId: number): Promise<Booking | null> {
+  /** The appointment's live booking of `eventTypeId`, found by its attendee address, and by the appointment it names when `appointmentId` is given. */
+  private async findBookingByAttendee(accessToken: string, email: string, eventTypeId: number, appointmentId?: string): Promise<Booking | null> {
     for (const status of ["upcoming", "unconfirmed"]) {
-      const found = (await this.listBookings(accessToken, { status, attendeeEmail: email, eventTypeId: String(eventTypeId) })).find((item) => BUSY_STATUSES.has(item.status) && (item.eventTypeId === undefined || item.eventTypeId === eventTypeId));
+      const found = (await this.listBookings(accessToken, { status, attendeeEmail: email, eventTypeId: String(eventTypeId) })).find((item) => BUSY_STATUSES.has(item.status) && (item.eventTypeId === undefined || item.eventTypeId === eventTypeId) && (!appointmentId || item.appointmentId === appointmentId));
       if (found) return found;
     }
     return null;
@@ -395,12 +408,13 @@ export class CalcomCalendarProvider implements CalendarProvider {
   }
 }
 
-type BookingPayload = Partial<Omit<Booking, "videoUrl">> & BookingLocation;
+type BookingPayload = Partial<Omit<Booking, "videoUrl" | "appointmentId">> & BookingLocation & { metadata?: ({ lobbystackAppointmentId?: unknown; videoCallUrl?: unknown }) | null };
 
 function booking(value: BookingPayload | null | undefined): Booking | null {
   if (!value || typeof value.uid !== "string" || typeof value.start !== "string" || typeof value.end !== "string" || typeof value.status !== "string") return null;
   const videoUrl = bookingVideoUrl(value);
-  return { uid: value.uid, start: value.start, end: value.end, status: value.status, ...(typeof value.eventTypeId === "number" ? { eventTypeId: value.eventTypeId } : {}), ...(typeof value.rescheduledToUid === "string" ? { rescheduledToUid: value.rescheduledToUid } : {}), ...(videoUrl ? { videoUrl } : {}) };
+  const appointmentId = value.metadata?.lobbystackAppointmentId;
+  return { uid: value.uid, start: value.start, end: value.end, status: value.status, ...(typeof value.eventTypeId === "number" ? { eventTypeId: value.eventTypeId } : {}), ...(typeof value.rescheduledToUid === "string" ? { rescheduledToUid: value.rescheduledToUid } : {}), ...(videoUrl ? { videoUrl } : {}), ...(typeof appointmentId === "string" ? { appointmentId } : {}) };
 }
 
 /**

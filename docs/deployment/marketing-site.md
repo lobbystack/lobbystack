@@ -61,6 +61,14 @@ The endpoint answers `{ "signedIn": true }` or `{ "signedIn": false }`, and noth
 
 Locally, `lobbystack.localhost` and `localhost` are two sites, so the browser leaves the cookie out and the navbar shows the signed-out links. `e2e/marketing-navbar.e2e.ts` lets the cookie cross to check the signed-in links.
 
+## Run LobbyStack's chat widget on the site
+
+Every page loads the LobbyStack business's website chat from `https://app.lobbystack.com/embed.js`. `src/marketing/lib/chat-widget.ts` holds its widget key, which works only on `https://lobbystack.com`. The layout renders the widget only when `NEXT_PUBLIC_LANDING_SITE_URL` is the production site, so staging and self-hosted builds leave it out.
+
+The page adds the loader once it has loaded and the browser is idle, so the widget doesn't delay the page's own content. The bubble's labels follow the page's language. The site's policy in `security-headers.ts` lets the page load the loader, frame the chat and pass it the microphone.
+
+To replace the key, create one in the LobbyStack business's **Website chat** settings with `https://lobbystack.com` as its website, and change the constant.
+
 ## Set the build arguments and variables
 
 The marketing pages are built ahead of time, so the admin image needs their settings at build time. Only `MARKETING_HOSTS` and the runtime half of `INDEXNOW_KEY` are read while the server runs. Set them all in the admin's environment in Dokploy: [Release a commit to Dokploy](dokploy-release.md) builds the admin image with build arguments taken from there, and its list of build arguments must name the ones below.
@@ -78,10 +86,6 @@ The marketing pages are built ahead of time, so the admin image needs their sett
 | `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` | Build | The dashboard's values | Analytics after cookie consent, in the same project as the dashboard. |
 
 The demo call leaves the marketing host for `app.lobbystack.com`, so the admin's `WEB_CALL_ALLOWED_ORIGINS` must keep listing `https://lobbystack.com` and `https://www.lobbystack.com`.
-
-## Serve it with Docker Compose
-
-`docker-compose.yml` passes `MARKETING_SITE`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_LIVE_CALL_ENDPOINT` and `NEXT_PUBLIC_WEB_CALL_BUSINESS_SLUG` to the admin's build, and `MARKETING_HOSTS` to the running server. Unset, they leave the marketing site out, as before. Set `MARKETING_SITE=true` and `MARKETING_HOSTS` in `.env` and rebuild with `docker compose up -d --build`. Caddy gets a certificate for each marketing host, because the admin approves them at `/api/tls/ask`. [Run the SIP server and the app on Azure](../../terraform/README.md#serve-the-marketing-site) automates this.
 
 ## Check a build
 

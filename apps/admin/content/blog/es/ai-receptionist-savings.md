@@ -8,12 +8,12 @@ author: "Equipo de LobbyStack"
 category: "Guías"
 featured: true
 coverImage: "/illustrations/ai-receptionist-savings-hero.webp"
-coverImageAlt: "Tarjeta beige con un pequeño patrón de puntos y el título en negro How much does an AI receptionist cost in 2026? bajo la etiqueta Pricing"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «How much does an AI receptionist cost in 2026?»"
 locale: "es"
 canonicalSlug: "ai-receptionist-savings"
 ---
 
-Una recepcionista con IA cuesta de $14 a $150 al mes en la mayoría de los planes de entrada, según las páginas de precios de 17 proveedores, el nuestro incluido, que revisamos el 9 de octubre de 2026. Esos planes incluyen de 25 a 250 llamadas, minutos o personas que llaman, y la mayoría cobra cada unidad extra. El plan gratuito de Smith.ai contesta 25 llamadas reales al mes, y el plan Free de LobbyStack le da 30 minutos de voz y un número de EE. UU. o Canadá gratis durante 14 días.
+Una recepcionista con IA cuesta de $14 a $150 al mes en la mayoría de los planes de entrada, según las páginas de precios de 17 proveedores, el nuestro incluido, que revisamos el 9 de octubre de 2026. Esos planes incluyen de 25 a 250 llamadas, minutos o personas que llaman, y la mayoría cobra cada unidad extra. El plan gratuito de Smith.ai contesta 25 llamadas reales al mes, y el plan Free de LobbyStack le da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días.
 
 **Precios revisados el 9 de octubre de 2026**, en dólares estadounidenses y sin impuestos, en la página de precios de cada proveedor. Escribimos esta guía y vendemos una recepcionista con IA, así que nuestra fila lleva la etiqueta "(nuestro)".
 
@@ -33,7 +33,7 @@ La mayoría de los planes de entrada cuestan de $14 a $150 al mes, desde los $14
 | [Dialzara](https://dialzara.com/pricing) | Business Lite $29 | 60 min | $0.48/min | Minuto | Dice que ninguna | 7 días |
 | [ElevenLabs Reception](https://elevenlabs.io/docs/reception-ai/billing/plans-and-pricing) | Basic $29 ($24 anual) | 75 créditos | $0.45 por crédito | Crédito (1 min telefónico) | No se menciona | 14 días, 30 créditos, sin tarjeta |
 | [Zoom AI Receptionist](https://zoom.us/pricing/virtual-agent) | $29.99 | 100 min | No publicado | Minuto | No se menciona | "Try for free" (pruébelo gratis), sin duración indicada |
-| [LobbyStack](/es/pricing/) (nuestro) | Starter $30 ($24 anual) | 150 min | $0.20/min | Segundo, con precio por minuto | Ninguna | Plan Free: 30 minutos de voz, número de EE. UU. o Canadá gratis durante 14 días |
+| [LobbyStack](/es/pricing/) (nuestro) | Starter $30 ($24 anual) | 150 min | $0.20/min | Segundo, con precio por minuto | Ninguna | Plan Free: 30 minutos de voz al mes, número de EE. UU. o Canadá gratis durante 14 días |
 | [RingCentral AIR](https://www.ringcentral.com/pricing/ai-receptionist.html) | $49 independiente | 100 min | $0.50/min | Minuto, en tramos de 30 segundos | No se menciona | 14 días |
 | [Rosie](https://heyrosie.com/pricing) | Professional $49 ($41 anual) | 250 min | Lo pasa a Scale ($149) | Minuto | No se menciona | 7 días |
 | [Allo](https://www.withallo.com/pricing) | $32 por la recepcionista + $32 por licencia, facturación anual | No indicado | No indicado | Precio fijo por agente | Dice que ninguna | No menciona ninguno |
@@ -124,7 +124,7 @@ Goodcall factura una sola vez al mes a quien vuelve a llamar, así que un negoci
 - **AI-Receptionist.com** Essential contesta 2 llamadas a la vez, y los mensajes de texto empiezan en su plan de $39. Sus preguntas frecuentes dicen que la recepcionista deja de aceptar llamadas nuevas cuando se acaban los minutos, salvo que usted tenga minutos Booster.
 - **ElevenLabs Reception** Basic contesta 1 llamada a la vez.
 - **Zoom** y **CloudTalk** no publican precio para los minutos extra, así que usted no puede calcular por adelantado lo que costará un mes con muchas llamadas.
-- Los planes de **LobbyStack** no limitan cuántas llamadas contesta la recepcionista a la vez. Las llamadas simultáneas consumen la misma bolsa de minutos.
+- **LobbyStack** Starter contesta 10 llamadas a la vez, y Pro no tiene límite. Las llamadas simultáneas consumen la misma bolsa de minutos.
 
 ## ¿Se puede tener una recepcionista con IA gratis?
 
@@ -269,21 +269,21 @@ Escribimos esta guía, así que nuestros planes reciben el mismo trato que los o
 
 | Plan | Precio | Incluye cada mes | Después |
 | --- | --- | --- | --- |
-| Free | $0 | 30 minutos de voz, sin tarjeta, número de EE. UU. o Canadá gratis durante 14 días | Las llamadas se detienen hasta el mes siguiente |
+| Free | $0 | 30 minutos de voz, sin tarjeta, número de EE. UU. o Canadá gratis durante 14 días | Las llamadas se desvían a su número de transferencia hasta el mes siguiente |
 | Starter | $30/mes, o $288/año ($24/mes) | 150 minutos de voz, 50 SMS de aviso, 20 intentos de transferencia, un número de empresa, soporte por correo electrónico | $0.20/min; $0.02 por SMS o intento de transferencia extra |
 | Pro | $100/mes, o $960/año ($80/mes) | 500 minutos de voz, 200 SMS de aviso, 100 intentos de transferencia, un número de empresa, soporte prioritario por correo electrónico | $0.18/min; $0.02 por SMS o intento de transferencia extra |
 | Enterprise | A medida | Varios números, soporte de implementación dedicado | A medida |
 
-LobbyStack cuenta los minutos por segundo, los minutos que usted no usa no pasan al mes siguiente, y los planes no limitan cuántas llamadas contesta la recepcionista a la vez. Ningún plan tiene tarifa de configuración, y usted puede cancelar desde la configuración de facturación sin cargo por cancelación.
+LobbyStack cuenta los minutos por segundo, los minutos que usted no usa no pasan al mes siguiente, y la recepcionista contesta 10 llamadas a la vez en Starter, sin límite en Pro. Ningún plan tiene tarifa de configuración, y usted puede cancelar desde la configuración de facturación sin cargo por cancelación.
 
-Cada llamada empieza en el idioma predeterminado del negocio: inglés, francés, español, serbio, alemán, portugués de Brasil, italiano o neerlandés. Después, la recepcionista responde en el idioma de quien llama: más de 70 idiomas con OpenAI GPT-Live, entre ellos el español y el serbio. La página de precios de LobbyStack no incluye ningún cargo extra por idioma.
+La recepcionista habla más de 70 idiomas con OpenAI GPT-Live, entre ellos el español y el serbio. La página de precios de LobbyStack no incluye ningún cargo extra por idioma.
 
 Los límites de LobbyStack:
 
 - En Free, el número de EE. UU. o Canadá contesta llamadas reales durante 14 días, y las transferencias solo van al celular que usted verificó. Después, el número deja de contestar si no elige Starter o Pro.
 - Solo reserva en Google Calendar, Cal.com o Calendly. Los CRM y el software para servicios de campo o clínicas dentales necesitan webhooks o la API REST para conectarse.
 - La IA no responde mensajes de texto. Su equipo los responde desde el panel.
-- Las transferencias van a un solo número por negocio, y una llamada telefónica termina a los 30 minutos.
+- Las transferencias van a su número de transferencia, o a un empleado que quien llama pide por su nombre, y una llamada telefónica termina a los 30 minutos.
 - Los SMS de confirmación y recordatorio de reservas solo llegan a números de Estados Unidos y Canadá.
 
 Elija otro proveedor en estos casos:
@@ -315,7 +315,7 @@ En LobbyStack, no. Los minutos incluidos se reinician cada mes, tanto con factur
 
 ### ¿Una recepcionista con IA puede contestar llamadas en español?
 
-Muchas pueden. Smith.ai, Rosie y Dialzara indican inglés y español. Upfirst indica más de 35 idiomas, My AI Front Desk más de 20, Zoom 23, y CloudTalk y ElevenLabs Reception más de 70. LobbyStack empieza cada llamada en uno de ocho idiomas a elegir y después responde en el idioma de quien llama: más de 70 idiomas con OpenAI GPT-Live, entre ellos el español y el serbio.
+Muchas pueden. Smith.ai, Rosie y Dialzara indican inglés y español. Upfirst indica más de 35 idiomas, My AI Front Desk más de 20, Zoom 23, y CloudTalk y ElevenLabs Reception más de 70. LobbyStack habla más de 70 idiomas con OpenAI GPT-Live, entre ellos el español y el serbio.
 
 ### ¿Cuántas llamadas perdidas hacen falta para que se pague sola?
 

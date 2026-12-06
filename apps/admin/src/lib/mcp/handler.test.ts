@@ -11,7 +11,7 @@ vi.mock("../phone-number-search-limit", () => ({ checkPhoneNumberSearchLimit: vi
 
 const idempotency = vi.hoisted(() => ({ store: new Map<string, { hash: string; response: { status: number; body: unknown } }>() }));
 // REST routes call these directly; the MCP tools get fakes through dependencies.
-const rest = vi.hoisted(() => ({ resolveApiKey: vi.fn(), createAppointmentForApi: vi.fn(), createContactForApi: vi.fn() }));
+const rest = vi.hoisted(() => ({ resolveApiKey: vi.fn(), createAppointmentForApi: vi.fn(), createContactForApi: vi.fn(), searchKnowledgeForApi: vi.fn(), completeMessageForApi: vi.fn(), answerKnowledgeQuestionForApi: vi.fn() }));
 vi.mock("@lobbystack/domain", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@lobbystack/domain")>();
   return {
@@ -37,14 +37,14 @@ vi.mock("@lobbystack/domain", async (importOriginal) => {
 import { randomUUID } from "node:crypto";
 
 import { PublicApiError, type ApiCaller, type PartnerPlatformKey, type ResolvedApiKey, type ResolvedOAuthGrant, type ResolvedPartnerOAuthGrant } from "@lobbystack/domain";
-import { apiKeyScopes, apiOperations, type ApiKeyScope } from "@lobbystack/shared";
+import { apiKeyScopes, apiOperations, CURRENT_MCP_TOOLS_VERSION, MCP_TOOLS_VERSIONS, type ApiKeyScope, type McpToolsVersion } from "@lobbystack/shared";
 
 import type { RateLimitDecision } from "../public-api/rate-limit";
 import { v1 } from "../public-api/routes";
 import { createLobbyStackMcpHttpHandler } from "./handler";
 import { partnerMcpOperations, partnerMcpTools, type PartnerMcpOperations } from "./partner-tools";
 import type { McpPartnerPrincipal } from "./server";
-import { mcpTools, type McpOperations } from "./tools";
+import { handWrittenMcpTools, mcpTools, type McpOperations } from "./tools";
 
 const businessA = "5d0bd9a4-7e1c-4a51-9a50-8e1b2c3d4e5f";
 const businessB = "6e1ce0b5-8f2d-4b62-8b61-9f2c3d4e5f60";
@@ -65,9 +65,9 @@ const grantUser = "9d0e1f2a-3b4c-4d5e-9f6a-8b9c0d1e2f3a";
 const grants: Record<string, ResolvedOAuthGrant> = {};
 let touchedGrants: string[] = [];
 
-function grantToken(scopes: ApiKeyScope[], options: { businessId?: string; resources?: string[]; grantId?: string } = {}): string {
+function grantToken(scopes: ApiKeyScope[], options: { businessId?: string; resources?: string[]; grantId?: string; mcpToolsVersion?: McpToolsVersion } = {}): string {
   const token = `lsa_${randomUUID().replace(/-/g, "")}`;
-  grants[token] = { businessId: options.businessId ?? businessA, grantId: options.grantId ?? grantIdA, userId: grantUser, clientId: "https://claude.ai/oauth/mcp-oauth-client-metadata", clientName: "Claude", scopes, resources: options.resources ?? ["http://localhost:3000/api/mcp"], expiresAt: new Date(Date.now() + 3_600_000) };
+  grants[token] = { businessId: options.businessId ?? businessA, grantId: options.grantId ?? grantIdA, userId: grantUser, clientId: "https://claude.ai/oauth/mcp-oauth-client-metadata", clientName: "Claude", scopes, resources: options.resources ?? ["http://localhost:3000/api/mcp"], expiresAt: new Date(Date.now() + 3_600_000), mcpToolsVersion: options.mcpToolsVersion ?? CURRENT_MCP_TOOLS_VERSION };
   return token;
 }
 
@@ -78,12 +78,12 @@ function keyWith(scopes: ApiKeyScope[]): string {
 }
 
 const business = { id: businessA, name: "Maple Dental", timezone: "America/Toronto", locale: "en", website_url: null, business_type: "service_company", onboarding_stage: "complete", booking_mode: "instant", hours: [{ day: "monday", open: "09:00", close: "17:00" }], created_at: at, updated_at: at };
-const service = { id, name: "Cleaning", slug: "cleaning", description: null, duration_minutes: 30, active: true, staff_ids: [], created_at: at, updated_at: at };
+const service = { id, name: "Cleaning", slug: "cleaning", description: null, duration_minutes: 30, active: true, staff_ids: [], calendar_event_type_id: null, sync_source: "manual", created_at: at, updated_at: at };
 const staffMember = { id, name: "Sam", active: true, timezone: "America/Toronto", service_ids: [id], created_at: at, updated_at: at };
 const call = { id, channel: "phone", status: "completed", outcome: "message_taken", summary: "Wants a callback.", end_reason: "completed", agent_id: id, contact_id: id, caller_name: "Ana", caller_phone: "+14165550134", duration_seconds: 42, recording_available: false, started_at: at, ended_at: later, created_at: at };
 const contact = { id, name: "Ana", phone: "+14165550134", email: null, locale: "en", timezone: null, passcode: null, created_at: at, updated_at: at };
 const appointment = { id, status: "confirmed", starts_at: at, ends_at: later, timezone: "America/Toronto", service_id: id, service_name: "Cleaning", staff_id: id, staff_name: "Sam", contact_id: id, contact_name: "Ana", contact_phone: "+14165550134", source: "api", calendar_sync_status: "pending", notes: null, created_at: at, updated_at: at };
-const message = { id, status: "open", title: "Callback", body: "Please call back.", caller_name: "Ana", callback_phone: "+14165550134", urgency: "normal", callback_window: null, channel: "voice", call_id: id, agent_id: id, created_at: at, updated_at: at };
+const message = { id, status: "open", title: "Callback", body: "Please call back.", caller_name: "Ana", callback_phone: "+14165550134", callback_email: null, urgency: "normal", callback_window: null, channel: "voice", call_id: id, agent_id: id, created_at: at, updated_at: at };
 const knowledge = { id, type: "faq", title: "Do you park?", content: "Yes, behind the building.", tags: [], priority: 0, active: true, agent_id: null, created_at: at, updated_at: at };
 const page = <T>(data: T[]) => ({ data, next_cursor: null, has_more: false });
 
@@ -124,9 +124,9 @@ function partnerKeyWith(scopes: ApiKeyScope[]): string {
   return secret;
 }
 
-function agencyToken(scopes: ApiKeyScope[], role: "owner" | "admin" | "member" = "admin"): string {
+function agencyToken(scopes: ApiKeyScope[], role: "owner" | "admin" | "member" = "admin", mcpToolsVersion: McpToolsVersion = CURRENT_MCP_TOOLS_VERSION): string {
   const token = `lsa_${randomUUID().replace(/-/g, "")}`;
-  partnerGrants[token] = { partnerId, grantId: agencyGrantId, userId: agencyUser, role, clientId: "https://claude.ai/oauth/mcp-oauth-client-metadata", clientName: "Claude", scopes, resources: ["http://localhost:3000/api/mcp"], expiresAt: new Date(Date.now() + 3_600_000) };
+  partnerGrants[token] = { partnerId, grantId: agencyGrantId, userId: agencyUser, role, clientId: "https://claude.ai/oauth/mcp-oauth-client-metadata", clientName: "Claude", scopes, resources: ["http://localhost:3000/api/mcp"], expiresAt: new Date(Date.now() + 3_600_000), mcpToolsVersion };
   return token;
 }
 
@@ -299,6 +299,35 @@ describe("MCP authentication", () => {
   });
 });
 
+// A grant approved before the generated tools keeps the hand-written ones until its person connects the app again.
+describe("MCP tools per grant", () => {
+  const handWritten = handWrittenMcpTools.map((tool) => tool.name).sort();
+  const scopes: ApiKeyScope[] = ["business:read", "business:write", "calls:read", "contacts:read", "contacts:write", "appointments:read", "appointments:write", "messages:read", "messages:write", "knowledge:read", "knowledge:write"];
+
+  it("lists only the hand-written tools to a grant approved before the generated ones", async () => {
+    const client = await connect(grantToken(scopes, { mcpToolsVersion: MCP_TOOLS_VERSIONS.handWritten }));
+    expect((await client.listTools()).tools.map((tool) => tool.name).sort()).toEqual(handWritten);
+    await expect(client.callTool({ name: "search_knowledge", arguments: { query: "hours" } })).rejects.toThrow(/search_knowledge not found/);
+  });
+
+  it("lists the generated tools to a grant approved since, and to an API key", async () => {
+    const granted = (await (await connect(grantToken(scopes))).listTools()).tools.map((tool) => tool.name);
+    expect(granted).toEqual(expect.arrayContaining(["search_knowledge", "add_website", ...handWritten]));
+    expect(granted.length).toBeGreaterThan(handWritten.length);
+    const keyed = (await (await connect("lsk_aaaaaaaa_full")).listTools()).tools.map((tool) => tool.name);
+    expect(keyed).toEqual(expect.arrayContaining(["search_knowledge", "add_website"]));
+  });
+
+  it("gives an older agency grant only the hand-written per-business tools, beside the partner tools", async () => {
+    const older = (await (await connect(agencyToken(["business:read", "knowledge:read", "partner:read"], "admin", MCP_TOOLS_VERSIONS.handWritten))).listTools()).tools.map((tool) => tool.name);
+    const current = (await (await connect(agencyToken(["business:read", "knowledge:read", "partner:read"]))).listTools()).tools.map((tool) => tool.name);
+    expect(older).toContain("get_business");
+    expect(older).not.toContain("search_knowledge");
+    expect(current).toContain("search_knowledge");
+    expect(older.filter((name) => !current.includes(name))).toEqual([]);
+  });
+});
+
 describe("MCP tool listing", () => {
   it("lists every tool for a key with every scope, with annotations and output schemas", async () => {
     const client = await connect("lsk_aaaaaaaa_full");
@@ -319,7 +348,7 @@ describe("MCP tool listing", () => {
   it("lists only the tools a key's scopes allow", async () => {
     const client = await connect(keyWith(["calls:read", "messages:read"]));
     const { tools } = await client.listTools();
-    expect(tools.map((entry) => entry.name).sort()).toEqual(["get_call", "list_calls", "list_messages"]);
+    expect(tools.map((entry) => entry.name).sort()).toEqual(["get_call", "get_call_recording", "list_calls", "list_messages"]);
   });
 
   it("does not let a key call a tool outside its scopes", async () => {
@@ -332,7 +361,7 @@ describe("MCP tool listing", () => {
   it("serves the 2026-07-28 protocol as well as 2025-era clients", async () => {
     const client = await connect(keyWith(["business:read"]), "auto");
     const { tools } = await client.listTools();
-    expect(tools.map((entry) => entry.name).sort()).toEqual(["get_business", "list_services", "list_staff"]);
+    expect(tools.map((entry) => entry.name).sort()).toEqual(mcpTools.filter((entry) => entry.scope === "business:read").map((entry) => entry.name).sort());
     const result = await client.callTool({ name: "get_business", arguments: {} });
     expect(result.structuredContent).toMatchObject({ id: businessA, booking_mode: "instant" });
   });
@@ -377,8 +406,8 @@ describe("MCP tools call the v1 domain operations", () => {
     expect(rest).toEqual(expected);
   });
 
-  it("covers every tool", () => {
-    expect(mappings.map((entry) => entry.tool).sort()).toEqual(mcpTools.map((entry) => entry.name).sort());
+  it("covers every hand-written tool", () => {
+    expect(mappings.map((entry) => entry.tool).sort()).toEqual(handWrittenMcpTools.map((entry) => entry.name).sort());
   });
 
   it.each(mappings)("$tool calls $operation as the key's business with actor mcp", async ({ tool, args, operation, expected }) => {
@@ -453,6 +482,37 @@ describe("MCP tool errors", () => {
     expect(operations.getCallForApi).not.toHaveBeenCalled();
   });
 
+  // The same error REST gives, as text and as structured content, never the SDK's own message.
+  it.each([
+    ["a bad UUID", "get_call", { call_id: "not-a-uuid" }, ["call_id"]],
+    ["a missing field", "get_call", {}, ["call_id"]],
+    ["a wrong type", "list_calls", { limit: "ten" }, ["limit"]],
+    ["a bad enum value", "list_knowledge_sources", { type: "podcast" }, ["type"]],
+  ] as const)("answers %s with invalid_request and details per path", async (_, name, args, paths) => {
+    const client = await connect("lsk_aaaaaaaa_full");
+    const result = await client.callTool({ name, arguments: args as Record<string, unknown> });
+    expect(result.isError).toBe(true);
+    const text = (result.content as Array<{ type: string; text: string }>)[0]!.text;
+    expect(text).not.toMatch(/Input validation error/);
+    const body = JSON.parse(text) as { error: { code: string; message: string; details: Array<{ path: string; message: string }> } };
+    expect(body.error).toMatchObject({ code: "invalid_request", message: "The tool's arguments are invalid." });
+    expect(body.error.details.map((detail) => detail.path)).toEqual(paths);
+    expect(body.error.details.every((detail) => detail.message.length > 0)).toBe(true);
+    expect(result.structuredContent).toEqual(body);
+  });
+
+  it("lists each tool's input schema as before", async () => {
+    const client = await connect("lsk_aaaaaaaa_full");
+    const tool = (await client.listTools()).tools.find((candidate) => candidate.name === "get_call");
+    expect(tool?.inputSchema).toMatchObject({ type: "object", properties: { call_id: { type: "string", format: "uuid" } }, required: ["call_id"] });
+  });
+
+  it("gives a domain error structured content too", async () => {
+    const client = await connect("lsk_aaaaaaaa_full");
+    const result = await client.callTool({ name: "create_contact", arguments: { name: "No way to reach" } });
+    expect(result.structuredContent).toEqual(JSON.parse((result.content as Array<{ type: string; text: string }>)[0]!.text));
+  });
+
   it("counts tool calls against the key's rate limit and stops at the limit", async () => {
     rateLimit.mockResolvedValueOnce({ allowed: false, reason: "limited", limit: 120, remaining: 0, resetAt: 1_800_000_060, retryAfterSeconds: 17 });
     const client = await connect("lsk_aaaaaaaa_full");
@@ -490,7 +550,7 @@ describe("MCP idempotency", () => {
 
   it("maps every creating tool to the idempotent v1 operation it stands for", () => {
     const idempotent = Object.fromEntries(mcpTools.filter((entry) => entry.idempotent).map((entry) => [entry.name, entry.operation]));
-    expect(idempotent).toEqual({ create_contact: "createContact", book_appointment: "createAppointment", add_knowledge: "createKnowledgeEntry" });
+    expect(idempotent).toEqual({ create_contact: "createContact", book_appointment: "createAppointment", add_knowledge: "createKnowledgeEntry", create_rule: "createRule", create_widget_key: "createWidgetKey", create_service: "createService" });
     for (const entry of mcpTools) expect(entry.scope).toBe(apiOperations[entry.operation].scope);
   });
 });
@@ -586,7 +646,7 @@ describe("MCP with OAuth access tokens", () => {
 
   it("lists only the tools the grant allows and runs them as the grant's business, audited as the grant", async () => {
     const client = await connect(grantToken(["calls:read", "appointments:write"]));
-    expect((await client.listTools()).tools.map((tool) => tool.name).sort()).toEqual(["book_appointment", "cancel_appointment", "get_call", "list_calls", "reschedule_appointment"]);
+    expect((await client.listTools()).tools.map((tool) => tool.name).sort()).toEqual(["book_appointment", "cancel_appointment", "get_call", "get_call_recording", "list_calls", "reschedule_appointment"]);
     await client.callTool({ name: "list_calls", arguments: {} });
     const [, caller] = (operations.listCallsForApi as unknown as ReturnType<typeof vi.fn>).mock.calls[0]!;
     expect(caller).toEqual({ businessId: businessA, grantId: grantIdA, userId: grantUser, actor: "mcp" });
@@ -797,3 +857,56 @@ describe("MCP for partner connections", () => {
     expect(client.getInstructions()).not.toContain("agency");
   });
 });
+
+// Tools generated from the operation registry run the REST route's own function, with the connection's caller.
+describe("generated MCP tools", () => {
+  const passage = { kind: "document", source_id: id, title: "Pricing", url: "https://example.com/pricing", content: "Starter is $49 a month." };
+
+  it("searches knowledge with knowledge:read, as the key's business, and answers with the page", async () => {
+    rest.searchKnowledgeForApi.mockResolvedValueOnce([passage]);
+    const client = await connect(keyWith(["knowledge:read"]));
+    const result = await client.callTool({ name: "search_knowledge", arguments: { query: "How much is Starter?" } });
+    expect(result.isError ?? false).toBe(false);
+    expect(result.structuredContent).toEqual({ data: [passage], next_cursor: null, has_more: false });
+    const [, caller, input] = rest.searchKnowledgeForApi.mock.calls.at(-1)!;
+    expect(caller).toMatchObject({ businessId: businessA, actor: "mcp" });
+    expect(input).toEqual({ query: "How much is Starter?" });
+  });
+
+  it("isn't offered without its scope, and checks its input against the v1 schema", async () => {
+    const reader = await connect(keyWith(["knowledge:write"]));
+    expect((await reader.listTools()).tools.map((tool) => tool.name)).not.toContain("search_knowledge");
+    await expect(reader.callTool({ name: "search_knowledge", arguments: { query: "parking" } })).rejects.toThrow(/search_knowledge not found/);
+
+    const client = await connect(keyWith(["knowledge:read"]));
+    const listed = (await client.listTools()).tools.find((tool) => tool.name === "search_knowledge")!;
+    expect(listed.inputSchema).toMatchObject({ type: "object", required: ["query"] });
+    expect(listed.annotations).toMatchObject({ readOnlyHint: true });
+    const invalid = await client.callTool({ name: "search_knowledge", arguments: { query: "" } });
+    expect(invalid.isError).toBe(true);
+    expect(rest.searchKnowledgeForApi).not.toHaveBeenCalled();
+  });
+
+  it("passes a path value and the body to the operation, and answers with the resource", async () => {
+    const done = { ...message, status: "done" };
+    const faq = { ...knowledge, type: "faq" };
+    rest.completeMessageForApi.mockResolvedValueOnce(done);
+    rest.answerKnowledgeQuestionForApi.mockResolvedValueOnce(faq);
+    const client = await connect(keyWith(["messages:write", "knowledge:write"]));
+    expect((await client.callTool({ name: "mark_message_done", arguments: { message_id: id } })).structuredContent).toEqual(done);
+    expect(rest.completeMessageForApi.mock.calls.at(-1)!.slice(2)).toEqual([id]);
+    const answered = await client.callTool({ name: "answer_unanswered_question", arguments: { question_id: id, answer: "  Yes, behind the building. " } });
+    expect(answered.structuredContent).toEqual(faq);
+    expect(rest.answerKnowledgeQuestionForApi.mock.calls.at(-1)!.slice(2)).toEqual([id, { answer: "Yes, behind the building." }]);
+  });
+
+  it("takes the business to act on through a partner connection", async () => {
+    rest.searchKnowledgeForApi.mockResolvedValueOnce([]);
+    const client = await connect(partnerKeyWith(["knowledge:read"]));
+    const listed = (await client.listTools()).tools.find((tool) => tool.name === "search_knowledge")!;
+    expect(listed.inputSchema.required).toEqual(expect.arrayContaining(["query", "business_id"]));
+    await client.callTool({ name: "search_knowledge", arguments: { business_id: businessA, query: "parking" } });
+    expect(rest.searchKnowledgeForApi.mock.calls.at(-1)![1]).toMatchObject({ businessId: businessA, platformKeyId, actor: "platform_key" });
+  });
+});
+

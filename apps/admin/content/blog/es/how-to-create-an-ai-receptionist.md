@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Guías"
 featured: false
 coverImage: "/illustrations/how-to-create-an-ai-receptionist-hero.webp"
-coverImageAlt: "Tarjeta beige de LobbyStack con el título en inglés How to create an AI receptionist with Claude or ChatGPT"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «How to create an AI receptionist with Claude or ChatGPT»"
 locale: "es"
 canonicalSlug: "how-to-create-an-ai-receptionist"
 ---
@@ -31,7 +31,7 @@ Su asistente no puede contestar el teléfono por sí solo. LobbyStack pone el ag
 
 ## Paso 2: defina su saludo y su idioma
 
-Escriba la primera frase que oirán quienes llamen, como "Gracias por llamar a Clínica Dental Northside, ¿en qué puedo ayudarle?". Elija el idioma en que empiezan las llamadas: inglés, francés, español, serbio, alemán, portugués, italiano o neerlandés. La recepcionista cambia de idioma cuando quien llama lo pide o habla otro.
+Escriba la primera frase que oirán quienes llamen, como "Gracias por llamar a Clínica Dental Northside, ¿en qué puedo ayudarle?". Elija el idioma principal de quienes le llaman. La recepcionista habla más de 70 idiomas y cambia cuando quien llama lo pide o habla otro.
 
 Los negocios nuevos empiezan con la voz Marin, y más adelante puede elegir otra de las [voces de GPT-Live](/es/blog/openai-voices/). LobbyStack no clona voces.
 
@@ -39,7 +39,7 @@ Los negocios nuevos empiezan con la voz Marin, y más adelante puede elegir otra
 
 Inicie una llamada de prueba y hable como lo haría quien llama. Pregunte por sus precios, sus horarios y eso que los clientes siempre entienden mal. Cada respuesta incorrecta le indica qué añadir en el paso 6.
 
-Las llamadas de prueba cuentan para los 30 minutos de voz del plan Free, así que hágalas cortas.
+Las llamadas de prueba cuentan para los 30 minutos de voz mensuales del plan Free, así que hágalas cortas.
 
 ## Paso 4: consiga un número de teléfono
 

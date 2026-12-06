@@ -43,6 +43,7 @@ import { listOAuthGrants, revokeOAuthGrant } from "@lobbystack/domain";
 import { getAuth } from "./auth";
 import { getDatabase } from "./databases";
 import { createLobbyStackMcpHttpHandler } from "./mcp/handler";
+import { handWrittenMcpTools, mcpTools } from "./mcp/tools";
 import { authorizationServerMetadataResponse } from "./mcp/oauth-metadata";
 import { decideConsent } from "./oauth-consent";
 import { hashReplacementPassword } from "./password";
@@ -224,7 +225,7 @@ describe.skipIf(!setup.testUrl)("OAuth for MCP against PostgreSQL with RLS", () 
     expect(stored!.resources).toEqual([resource]);
 
     const client = await mcp(access);
-    expect((await client.listTools()).tools.map((tool) => tool.name).sort()).toEqual(["add_knowledge", "get_business", "list_services", "list_staff"]);
+    expect((await client.listTools()).tools.map((tool) => tool.name).sort()).toEqual(mcpTools.filter((tool) => tool.scope === "business:read" || tool.scope === "knowledge:write").map((tool) => tool.name).sort());
     expect((await client.callTool({ name: "get_business", arguments: {} })).structuredContent).toMatchObject({ id: businessA });
     const added = await client.callTool({ name: "add_knowledge", arguments: { type: "faq", question: "Parking?", answer: "Behind the building." } });
     expect(added.isError ?? false).toBe(false);
@@ -234,6 +235,26 @@ describe.skipIf(!setup.testUrl)("OAuth for MCP against PostgreSQL with RLS", () 
     const [audit] = await admin!.db.select({ actorUserId: auditLogs.actorUserId, payload: auditLogs.payload }).from(auditLogs).where(and(eq(auditLogs.businessId, businessA), eq(auditLogs.eventType, "api.knowledge.created")));
     expect(audit).toEqual({ actorUserId: owner.userId, payload: expect.objectContaining({ actor: "mcp", grantId: grantRow!.id }) });
     expect(JSON.stringify(audit!.payload)).not.toContain("lsa_");
+  });
+
+  // Migration 0223: grants approved before the generated tools keep the hand-written ones until the app connects again.
+  it("gives a grant from before the generated tools only the hand-written ones, until the person connects again", async () => {
+    const scopes = ["business:read", "knowledge:read", "knowledge:write"];
+    const { access } = await grant(businessA, scopes);
+    const row = and(eq(oauthConsents.referenceId, businessA), eq(oauthConsents.clientId, clientId));
+    expect((await admin!.db.select({ version: oauthConsents.mcpToolsVersion }).from(oauthConsents).where(row))[0]?.version).toBe(2);
+    await admin!.db.update(oauthConsents).set({ mcpToolsVersion: 1 }).where(row);
+
+    const older = await mcp(access);
+    const handWritten = handWrittenMcpTools.filter((tool) => scopes.includes(tool.scope)).map((tool) => tool.name).sort();
+    expect((await older.listTools()).tools.map((tool) => tool.name).sort()).toEqual(handWritten);
+    await older.close();
+
+    const reconnected = await grant(businessA, scopes);
+    expect((await admin!.db.select({ version: oauthConsents.mcpToolsVersion }).from(oauthConsents).where(row))[0]?.version).toBe(2);
+    const current = await mcp(reconnected.access);
+    expect((await current.listTools()).tools.map((tool) => tool.name)).toContain("search_knowledge");
+    await current.close();
   });
 
   it("keeps a business A token out of business B", async () => {

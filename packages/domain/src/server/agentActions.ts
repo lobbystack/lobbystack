@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, gte, lt, ne } from "drizzle-orm";
+import { and, asc, eq, gt, gte, isNull, lt, ne } from "drizzle-orm";
 import { DateTime } from "luxon";
 
 import { agentOrDefaultOf, agents, appointments, calls, contacts, conversationSessions, services, staffServiceAssignments, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
@@ -14,8 +14,9 @@ import { recordCallOutcomeInTransaction } from "./callOutcome";
 import { recordSmsConsentAnswerInTransaction, type SmsConsentAnswer, type SmsConsentOnFile } from "./contactSmsConsent";
 import type { DomainContext } from "./context";
 import { appendMessage, getOrCreateConversation } from "./conversations";
-import { queueOperatorAlert } from "./notifications";
+import { callerLabel, notifyTeamInTransaction } from "./teamActivity";
 import { recordProductEventBestEffort } from "./productEvents";
+import { webCallPhoneConfirmed } from "./webCallPhoneChecks";
 import { CANCELLATION_REQUEST, createVoiceFollowUpTask, RESCHEDULE_REQUEST, type FollowUpRequest } from "./voice";
 
 // Actions the agent takes on a business's behalf, whatever the
@@ -82,10 +83,10 @@ export async function findOpenings(
  * caller's booking: a typed or spoken one would let anyone learn whose
  * appointment a time holds. Without it, only this call's own booking counts.
  */
-async function earlierBooking(tx: DatabaseTransaction, input: { businessId: string; startsAt: string; contactPhone: string; callerPhone?: string; callId?: string }, service: { id: string; name: string }): Promise<{ appointmentId?: string } | undefined> {
+async function earlierBooking(tx: DatabaseTransaction, input: { businessId: string; startsAt: string; contactPhone?: string; callerPhone?: string; callId?: string }, service: { id: string; name: string }): Promise<{ appointmentId?: string } | undefined> {
   const startsAt = new Date(input.startsAt);
   if (Number.isNaN(startsAt.getTime())) return undefined;
-  if (input.callerPhone && input.contactPhone === input.callerPhone) {
+  if (input.callerPhone && input.contactPhone && input.contactPhone === input.callerPhone) {
     const [row] = await tx.select({ id: appointments.id }).from(appointments).innerJoin(contacts, eq(appointments.contactId, contacts.id))
       .where(and(eq(appointments.businessId, input.businessId), eq(appointments.serviceId, service.id), eq(appointments.startsAt, startsAt), eq(appointments.status, "confirmed"), eq(contacts.phone, input.contactPhone))).limit(1);
     return row ? { appointmentId: row.id } : undefined;
@@ -105,7 +106,7 @@ async function earlierBooking(tx: DatabaseTransaction, input: { businessId: stri
  */
 export async function bookForCaller(
   context: DomainContext,
-  input: { businessId: string; service: { id: string } | { name: string }; startsAt: string; timezone: string; contactPhone: string; contactName?: string; channel: AgentActionChannel | "api" | "dashboard"; callerPhone?: string; callId?: string; preferredStaffId?: string; smsConsent?: SmsConsentAnswer; apiAudit?: ApiAudit; operatorUserId?: string; durationMinutes?: number; notes?: string; internalNotes?: string },
+  input: { businessId: string; service: { id: string } | { name: string }; startsAt: string; timezone: string; contactPhone?: string; contactEmail?: string; contactName?: string; channel: AgentActionChannel | "api" | "dashboard"; callerPhone?: string; callId?: string; preferredStaffId?: string; smsConsent?: SmsConsentAnswer; apiAudit?: ApiAudit; operatorUserId?: string; durationMinutes?: number; notes?: string; internalNotes?: string },
 ): Promise<{ ok: true; appointmentId?: string; serviceName: string; startsAt: string; alreadyBooked?: true; employeeName?: string } | { ok: false; reason: BookingRefusal }> {
   const distinctId = getPostHogDistinctIdForBusinessSystem(input.businessId);
   const failed = async (reason: BookingRefusal | "unknown", serviceId?: string) => {
@@ -127,18 +128,23 @@ export async function bookForCaller(
   }
   const { service, existing } = found;
   if (existing) return { ok: true, ...existing, serviceName: service.name, startsAt: input.startsAt, alreadyBooked: true };
+  // A website caller's answer about texts counts only for a number they proved is theirs by reading back its code.
+  const smsConsent = input.smsConsent && input.channel === "web_voice"
+    ? (input.callId && input.contactPhone && await webCallPhoneConfirmed(context, { businessId: input.businessId, callId: input.callId, phone: input.contactPhone }) ? input.smsConsent : undefined)
+    : input.smsConsent;
   try {
     const { appointmentId, employeeName } = await bookAppointment(context, {
       businessId: input.businessId,
       serviceId: service.id,
       startsAt: input.startsAt,
       timezone: input.timezone,
-      contactPhone: input.contactPhone,
+      ...(input.contactPhone ? { contactPhone: input.contactPhone } : {}),
+      ...(input.contactEmail ? { contactEmail: input.contactEmail } : {}),
       sourceChannel: input.channel,
       ...(input.callId ? { callId: input.callId } : {}),
       ...(input.contactName ? { contactName: input.contactName } : {}),
       ...(input.preferredStaffId ? { preferredStaffId: input.preferredStaffId } : {}),
-      ...(input.smsConsent ? { smsConsent: input.smsConsent } : {}),
+      ...(smsConsent ? { smsConsent } : {}),
       ...(input.apiAudit ? { apiAudit: input.apiAudit } : {}),
       ...(input.operatorUserId ? { operatorUserId: input.operatorUserId } : {}),
       ...(input.durationMinutes ? { durationMinutes: input.durationMinutes } : {}),
@@ -253,21 +259,20 @@ export async function rescheduleForCaller(
 
 export async function takeMessageForStaff(
   context: DomainContext,
-  input: { businessId: string; message: string; channel: AgentActionChannel; callerName?: string; callbackPhone?: string; urgency?: string; callbackWindow?: string; callId?: string; conversationId?: string; request?: FollowUpRequest; agentId?: string },
+  input: { businessId: string; message: string; channel: AgentActionChannel; callerName?: string; callbackPhone?: string; callbackEmail?: string; urgency?: string; callbackWindow?: string; callId?: string; conversationId?: string; request?: FollowUpRequest; agentId?: string },
 ) {
   const alert = { eventKind: "voiceMessage" as const, subject: "New voice message", body: "A caller left a voice message. Open the inbox to review it." };
   // A website, Instagram or text conversation is the person's own thread: a staff
   // note there would show up to them, and to the agent, as if they had written it.
   const inVisitorThread = (input.channel === "web_chat" || input.channel === "instagram" || input.channel === "sms") && input.conversationId !== undefined;
-  if (!inVisitorThread) {
-    const conversationId = input.conversationId ?? (await getOrCreateConversation(context, { businessId: input.businessId, contactPhone: input.callbackPhone ?? "unknown", channel: input.channel === "web_chat" ? "web_chat" : "voice", ...(input.agentId ? { agentId: input.agentId } : {}) })).conversationId;
+  const conversationId = inVisitorThread ? undefined : await messageConversation(context, input);
+  if (conversationId) {
     await appendMessage(context, {
       businessId: input.businessId,
       conversationId,
       body: input.message,
       direction: "inbound",
       channel: "dashboard",
-      operatorAlert: alert,
     });
   }
   const task = await createVoiceFollowUpTask(context, {
@@ -277,13 +282,46 @@ export async function takeMessageForStaff(
     ...(input.callId ? { callId: input.callId } : {}),
     ...(input.callerName ? { callerName: input.callerName } : {}),
     ...(input.callbackPhone ? { callbackPhone: input.callbackPhone } : {}),
+    ...(input.callbackEmail ? { callbackEmail: input.callbackEmail } : {}),
     ...(input.urgency ? { urgency: input.urgency } : {}),
     ...(input.callbackWindow ? { callbackWindow: input.callbackWindow } : {}),
     ...(input.request ? { request: input.request } : {}),
     ...(input.agentId ? { agentId: input.agentId } : {}),
   });
-  if (inVisitorThread) await queueOperatorAlert(context, { businessId: input.businessId, eventKey: `${alert.eventKind}:${task.inboxItemId}`, ...alert });
+  // The bell opens the call or conversation the message came from, or Home, which lists messages.
+  const href = input.callId ? `/inbox?call=${input.callId}` : (input.conversationId ?? conversationId) ? `/inbox?conversation=${input.conversationId ?? conversationId}` : null;
+  await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => await notifyTeamInTransaction(tx, {
+    businessId: input.businessId,
+    bell: { kind: "message_taken", key: `message_taken:${task.inboxItemId}`, params: { caller: callerLabel(input.callerName, input.callbackPhone, input.callbackEmail) }, href },
+    alert: { eventKey: `${alert.eventKind}:${task.inboxItemId}`, ...alert },
+  }));
   return { ok: true as const, inboxItemId: task.inboxItemId };
+}
+
+/**
+ * The conversation a message's staff note goes in: the one given, the call's,
+ * or, with only a callback number, that number's. A message with neither, such
+ * as one with only an email, gets no note. A callback email fills in the call's
+ * contact when it has none.
+ */
+async function messageConversation(
+  context: DomainContext,
+  input: { businessId: string; channel: AgentActionChannel; callbackPhone?: string; callbackEmail?: string; callId?: string; conversationId?: string; agentId?: string },
+): Promise<string | undefined> {
+  if (input.callId) {
+    const call = await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
+      const [row] = await tx.select({ conversationId: calls.conversationId, contactId: calls.contactId }).from(calls).where(and(eq(calls.id, input.callId!), eq(calls.businessId, input.businessId))).limit(1);
+      if (row?.contactId && input.callbackEmail) {
+        await tx.update(contacts).set({ email: input.callbackEmail, updatedAt: new Date() }).where(and(eq(contacts.id, row.contactId), eq(contacts.businessId, input.businessId), isNull(contacts.email)));
+      }
+      return row;
+    });
+    const conversationId = input.conversationId ?? call?.conversationId;
+    if (conversationId) return conversationId;
+  }
+  if (input.conversationId) return input.conversationId;
+  if (!input.callbackPhone) return undefined;
+  return (await getOrCreateConversation(context, { businessId: input.businessId, contactPhone: input.callbackPhone, channel: input.channel === "web_chat" ? "web_chat" : "voice", ...(input.agentId ? { agentId: input.agentId } : {}) })).conversationId;
 }
 
 

@@ -8,14 +8,14 @@ author: "LobbyStack Team"
 category: "Comparisons"
 featured: false
 coverImage: "/illustrations/rosie-ai-alternative-hero.webp"
-coverImageAlt: "Beige cover with a dot pattern and the title Rosie AI answering service: pricing, plans and limits"
+coverImageAlt: "Cream cover with a soft shadow and the title “Rosie AI answering service: pricing, plans and limits”"
 locale: "en"
 canonicalSlug: "rosie-ai-alternative"
 ---
 
 **Rosie AI answering service** costs $49 a month for 250 minutes, $149 for 1,000 and $299 for 2,000, as of October 9, 2026. The $49 Professional plan takes messages and texts booking links. Calendar booking, transfers and texts during the call start on Scale. Go over 250 minutes and Rosie moves you to Scale until you downgrade.
 
-LobbyStack wrote this page, and we sell a competing AI receptionist. Our [Starter plan](/pricing/) costs $30 a month for 150 minutes and includes booking and transfers. Free gives you 30 voice minutes and a US or Canadian number free for 14 days, with no card. No LobbyStack plan has a setup fee. Prices checked October 9, 2026, on Rosie's pricing page, FAQ and terms, linked under Sources.
+LobbyStack wrote this page, and we sell a competing AI receptionist. Our [Starter plan](/pricing/) costs $30 a month for 150 minutes and includes booking and transfers. Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. No LobbyStack plan has a setup fee. Prices checked October 9, 2026, on Rosie's pricing page, FAQ and terms, linked under Sources.
 
 ## What is Rosie AI answering service?
 
@@ -64,11 +64,11 @@ LobbyStack is one Rosie AI alternative. The table lines up the limits that chang
 | Top self-serve plan | $299 for 2,000 minutes (Growth) | $100 for 500 minutes (Pro) |
 | Going over your minutes | Moves you to the next plan at its standard price until you downgrade (see the terms note above) | $0.20 a minute on Starter, $0.18 on Pro, with an optional spending cap |
 | Billing increment | Each call rounded up to the next 60 seconds | Counted in seconds, with no rounding up |
-| Free option | 7-day free trial; the terms require a payment method on file | Free plan: 30 voice minutes, no card, US or Canadian number free for 14 days |
+| Free option | 7-day free trial; the terms require a payment method on file | Free plan: 30 voice minutes a month, no card, US or Canadian number free for 14 days |
 | Calendars | Google Calendar, Calendly, Acuity, Appointlet (Scale and up) | Google Calendar, Cal.com, Calendly (Calendly needs a paid Calendly plan) |
-| Transfers | Live and warm (Scale), waterfall (Growth) | Blind transfer to one number (Starter and Pro) |
+| Transfers | Live and warm (Scale), waterfall (Growth) | Blind transfer to your number, or to an employee by name (Starter and Pro) |
 | Texts to callers | Booking links on every plan; texts during the call on Scale and up | Booking confirmation and 24-hour reminder when the caller agrees, to US and Canadian numbers; the AI doesn't reply to texts |
-| Caller languages | English and Spanish on every call | Opens in your choice of 8 languages, then answers in the caller's language (70+, including Spanish) |
+| Caller languages | English and Spanish on every call | Speaks 70+ languages, including Spanish |
 | Website chat | Free on every plan | Not offered; phone calls only |
 | Apps and voices | Native iOS and Android apps, 10+ voices | Web dashboard, one built-in phone voice |
 | Spam and short calls | Spam detection; the page doesn't say whether spam minutes count | Calls under 10 seconds and calls the receptionist ends as spam don't count |
@@ -125,18 +125,18 @@ Before you pick, test how each product handles service length, stylist schedules
 
 Rosie gives you more minutes per dollar at high volume. Scale's 1,000 minutes for $149 cost less than LobbyStack Pro from about 773 to 1,000 minutes, and Growth's 2,000 minutes for $299 cost less from about 1,606 to 2,000 minutes. Rosie also offers:
 
-- Warm transfers that brief your team first, and waterfall transfers that try several numbers. LobbyStack sends a blind transfer to one number.
+- Warm transfers that brief your team first, and waterfall transfers that try several numbers. LobbyStack sends a blind transfer to your number, or to an employee the caller names.
 - Four calendars on Scale: Google Calendar, Calendly, Acuity and Appointlet. LobbyStack connects to Google Calendar, Cal.com and Calendly, but not Acuity or Appointlet.
 - Free website chat on every plan.
 - Native iOS and Android apps and a choice of 10+ voices.
 - Automatic training from your Google Business Profile and website.
 - Warning emails before you reach your minute limit.
 
-LobbyStack has four gaps that might rule it out. It offers no website chat. Its AI doesn't reply to texts, so your team answers them by hand from the dashboard. It transfers to one number, and it connects to no calendar except Google Calendar, Cal.com and Calendly. Rosie includes website chat on every plan, and more transfer types and calendars on Scale and Growth.
+LobbyStack has four gaps that might rule it out. It offers no website chat. Its AI doesn't reply to texts, so your team answers them by hand from the dashboard. Its transfers go only to your number or to an employee the caller names, and it connects to no calendar except Google Calendar, Cal.com and Calendly. Rosie includes website chat on every plan, and more transfer types and calendars on Scale and Growth.
 
 ## Which languages do Rosie and LobbyStack answer in?
 
-Rosie answers in English and Spanish on every call. LobbyStack opens each call in the business's default language: English, French, Spanish, Serbian, German, Brazilian Portuguese, Italian or Dutch. If the caller asks to switch or speaks another language, the receptionist answers in that language. LobbyStack [runs on OpenAI GPT-Live](/blog/ai-voice-agent-gpt-live/) and handles 70+ languages, including Spanish and Serbian.
+Rosie answers in English and Spanish on every call. LobbyStack [runs on OpenAI GPT-Live](/blog/ai-voice-agent-gpt-live/) and speaks 70+ languages, including Spanish and Serbian.
 
 CloudTalk and ElevenLabs Reception also state 70+ languages, so the count alone doesn't set LobbyStack apart. Rosie covers fewer languages, but Spanish is ready on every call. If most of your callers speak Spanish, set LobbyStack's default language to Spanish so calls open in it. For your staff, LobbyStack's dashboard comes in English, French, Spanish and Serbian.
 

@@ -36,7 +36,7 @@ type Activation = {
   paidPlanLive: boolean;
   hasDedicatedNumber: boolean;
   completedWebCalls: number;
-  websiteImport: { status: string; websiteUrl: string; importedCount: number; indexedCount: number } | null;
+  websiteImport: { status: string; websiteUrl: string; importedCount: number; indexedCount: number; expectedCount?: number | null } | null;
 };
 
 function activationBody(activation: Partial<Activation>): Activation {
@@ -103,6 +103,16 @@ describe("dashboard activation card", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
+  it("moves the crawl's bar by pages fetched, and names the site alone until the first page is in", async () => {
+    setup({ websiteImport: { status: "crawling", websiteUrl: "https://example.com", importedCount: 0, indexedCount: 0, expectedCount: 20 } });
+    expect(await screen.findByText("websiteImport.runningTitle")).toBeTruthy();
+    expect(screen.queryByText("websiteImport.runningHint")).toBeNull();
+    cleanup();
+    setup({ websiteImport: { status: "crawling", websiteUrl: "https://example.com", importedCount: 10, indexedCount: 0, expectedCount: 20 } });
+    expect(await screen.findByText("websiteImport.runningHint")).toBeTruthy();
+    expect((document.querySelector("[aria-hidden='true'].bg-muted > div") as HTMLElement).style.width).toBe("35%");
+  });
+
   it("invites the operator to hear the agent once the import finishes", async () => {
     const stop = registerTestWindow(vi.fn());
     setup({ websiteImport: { status: "completed", websiteUrl: "https://example.com", importedCount: 12, indexedCount: 11 } });
@@ -138,6 +148,21 @@ describe("dashboard activation card", () => {
     setup({ completedWebCalls: 3 });
     await screen.findByText("activation.upgrade.title");
     expect(telemetryRef.current!.events.filter(event => event.name === "web.activation.first_call_completed")).toHaveLength(1);
+  });
+
+  it("offers no free trial and no plan for a number where the trial state rules out any number", async () => {
+    setup({ completedWebCalls: 1 }, { status: "none", refusal: "number_country_unavailable" });
+    await activationLoaded();
+    await waitFor(() => expect(clients.at(-1)!.getQueryState(["number-trial", "business"])?.status).toBe("success"));
+    await act(async () => {});
+    expect(screen.queryByText("activation.freeTrial.title")).toBeNull();
+    expect(screen.queryByText("activation.upgrade.title")).toBeNull();
+    expect(telemetryRef.current!.events.filter(event => event.name === "web.activation.upgrade_prompt_shown")).toHaveLength(0);
+  });
+
+  it("still asks an owner there to hear the agent first", async () => {
+    setup({ completedWebCalls: 0 }, { status: "none", refusal: "number_country_unavailable" });
+    expect(await screen.findByText("activation.hearIt.title")).toBeTruthy();
   });
 
   it("stays hidden once the business has its own phone number", async () => {

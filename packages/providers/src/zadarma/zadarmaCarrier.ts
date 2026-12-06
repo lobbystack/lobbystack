@@ -62,11 +62,12 @@ export function createZadarmaCarrier(env: Env = process.env, options: ZadarmaCar
     // Zadarma sells landline and toll-free numbers, not mobile ones.
     if (input.kind === "mobile") return [];
     const listed = (await client.get<{ info?: ZadarmaDirection[] }>("/v1/direct_numbers/country/", { country: input.countryCode.toUpperCase() })).info ?? [];
-    const city = input.city?.trim().toLowerCase();
+    // A city is one of the names listOrderCities gives, matched exactly, so an order never lands in a city nobody picked.
+    const city = input.city?.trim();
     return listed.filter((direction) =>
       isTollFreeDirection(direction) === (input.kind === "toll_free")
       && (!input.sms || flag(direction.receive_sms))
-      && (!city || direction.name?.toLowerCase().includes(city))
+      && (!city || direction.name?.trim() === city)
       && matchesAreaCode(direction, input.areaCode));
   };
 
@@ -96,6 +97,8 @@ export function createZadarmaCarrier(env: Env = process.env, options: ZadarmaCar
     orderMaxWaitMs: ZADARMA_ORDER_MAX_WAIT_MS,
     /** Looks through the country's destinations in the order Zadarma lists them, until the limit is reached. */
     listAvailablePhoneNumbers: async (input) => {
+      // Every order goes under the documents group, so without one there is nothing to offer.
+      if (!zadarmaDocumentsGroupId(env)) return [];
       const found: AvailablePhoneNumber[] = [];
       for (const direction of (await directions(input)).slice(0, maxDirectionsPerSearch)) {
         for (const number of await availableIn(direction)) {
@@ -120,6 +123,22 @@ export function createZadarmaCarrier(env: Env = process.env, options: ZadarmaCar
       // A number still in Zadarma's review can't take calls yet, so it isn't one the account has for use.
       if (number && !includePending && number.status !== "on") return null;
       return number ? { providerPhoneId: digits(e164), e164: `+${digits(number.number)}` } : null;
+    },
+    /**
+     * Every number on the account, whatever its status. Zadarma answers with the whole list in one reply and no
+     * total, so there is nothing to add up.
+     */
+    listOwnedPhoneNumbers: async () => {
+      const info = (await client.get<{ info?: unknown }>("/v1/direct_numbers/")).info;
+      if (!Array.isArray(info)) throw new Error("Zadarma answered the account's numbers without a list.");
+      return { numbers: (info as ZadarmaOwnedNumber[]).map((number) => ({ providerPhoneId: digits(number.number), e164: `+${digits(number.number)}` })), reportedTotal: null };
+    },
+    /** The account is this deployment's when it has the documents group in ZADARMA_DOCUMENTS_GROUP_ID. */
+    confirmAccount: async () => {
+      const groupId = zadarmaDocumentsGroupId(env);
+      if (!groupId) throw new Error("ZADARMA_DOCUMENTS_GROUP_ID is not set");
+      const groups = (await client.get<{ groups?: Array<{ id: string | number }> }>("/v1/documents/groups/list/")).groups ?? [];
+      if (!groups.some((group) => String(group.id) === groupId)) throw new Error(`The Zadarma account has no documents group ${groupId}.`);
     },
     /**
      * Orders the number under the account's documents group. Zadarma activates a number only after it checks the

@@ -27,7 +27,7 @@ The **Settings** > **Usage** page shows hosted usage for the current billing per
 
 ## How limits work
 
-On Free, browser test calls and calls to a 14-day trial number both count toward the 30 voice minutes. Free hosted workspaces include a set usage pool for each billing period. When an included pool is used up, that usage type pauses until the next period or until the workspace upgrades.
+On Free, browser test calls and calls to a 14-day trial number both count toward the 30 voice minutes a month. Free hosted workspaces include a set usage pool for each calendar month. When an included pool is used up, that usage type pauses until the next period or until the workspace upgrades.
 
 Starter and Pro support billable overages for voice, alert SMS, and transfer attempts. Knowledge base has a fixed plan allowance; remove old content or upgrade before adding more after the allowance is full.
 
@@ -35,7 +35,13 @@ Starter and Pro support billable overages for voice, alert SMS, and transfer att
 
 Your agent stops answering calls when Free's 30 minutes are used up, or when Starter or Pro overages reach your spending cap. LobbyStack then forwards each call to your [default transfer number](/agent/calls-and-booking#default-transfer-number), so callers still reach your team. If you haven't set one, calls go to the mobile number you verified, if you have one. During a free trial that started with a verified mobile, calls forward only to it. Callers hear a busy signal only when you have neither number.
 
-Forwarded calls use no voice minutes or transfer attempts. The agent doesn't answer them, so they don't appear in the **Inbox**. Upgrade, raise your spending cap, or wait for the next period to have your agent answer again.
+Forwarded calls use no voice minutes or transfer attempts, and each one ends after 30 minutes. The agent doesn't answer them, so they don't appear in the **Inbox**. Upgrade, raise your spending cap, or wait for the next period to have your agent answer again.
+
+### When all your calls at once are in use
+
+Free takes 5 calls at once and Starter 10, counting phone calls and browser calls together. Pro and Enterprise have no limit. When your agents are already on that many calls, LobbyStack forwards the next phone call the same way as when minutes run out, and a browser call shows an error. The forwarded call uses no voice minutes. Forwarded calls in progress have the same limit, and a caller past it hears a busy signal.
+
+The notification bell tells your workspace's admins when a call couldn't reach your agent, at most once a day. Upgrade to take more calls at once.
 
 ### When your team answers
 

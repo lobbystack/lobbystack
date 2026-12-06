@@ -68,7 +68,7 @@ Una recepcionista con IA basta si la mayoría de sus llamadas siguen el mismo ca
 
 Con LobbyStack, por ejemplo:
 
-- la llamada empieza en francés cuando el francés es su idioma predeterminado, y pasa al inglés si quien llama lo habla;
+- habla más de 70 idiomas, incluidos el francés y el inglés;
 - contesta a partir de su sitio web, sus documentos y los precios que usted le da;
 - reserva en Google Calendar, Cal.com o Calendly y envía la confirmación por SMS a los clientes que la aceptan;
 - transfiere las llamadas urgentes a su celular y toma un mensaje para el resto, con un aviso por correo o por SMS.
@@ -103,4 +103,4 @@ Para las llamadas habituales, sí. Para el correo, las facturas y los expediente
 
 ## Pruebe una recepcionista con IA antes de contratar a alguien
 
-El plan gratuito de LobbyStack incluye 30 minutos de voz y un número gratuito de Estados Unidos o de Canadá durante 14 días, sin tarjeta. Agregue sus servicios en francés, llámela con sus preguntas reales y vea qué parte de sus llamadas resuelve sola. [Cree una cuenta gratuita](https://app.lobbystack.com/es/signup) o lea nuestra página de [recepcionista con IA en Quebec](/es/solutions/ai-receptionist-quebec/).
+El plan gratuito de LobbyStack incluye 30 minutos de voz al mes y un número gratuito de Estados Unidos o de Canadá durante 14 días, sin tarjeta. Agregue sus servicios en francés, llámela con sus preguntas reales y vea qué parte de sus llamadas resuelve sola. [Cree una cuenta gratuita](https://app.lobbystack.com/es/signup) o lea nuestra página de [recepcionista con IA en Quebec](/es/solutions/ai-receptionist-quebec/).

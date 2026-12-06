@@ -8,7 +8,7 @@ author: "Equipo de LobbyStack"
 category: "Comparativas"
 featured: false
 coverImage: "/illustrations/best-plumbing-answering-services-hero.webp"
-coverImageAlt: "Portada beige claro con un pequeño patrón de puntos y el título Best answering services for plumbers in 2026 en letras negras"
+coverImageAlt: "Portada crema con una sombra suave y el título en inglés «Best answering services for plumbers in 2026»"
 locale: "es"
 canonicalSlug: "best-plumbing-answering-services"
 ---
@@ -135,11 +135,11 @@ El plan de $49 de Rosie solo agenda con un enlace por mensaje de texto y no tien
 
 ### LobbyStack (nuestro): el mejor para empresas que reservan en Google Calendar, Cal.com o Calendly y reciben llamadas en muchos idiomas
 
-El plan Starter de LobbyStack cuesta $30 al mes por 150 minutos, y luego $0.20 por minuto. Pro cuesta $100 por 500 minutos, y luego $0.18. Con pago anual cuestan $24 y $80 al mes, y ningún plan tiene tarifa de configuración. LobbyStack mide el uso por segundos y no cobra el spam ni las llamadas de menos de 10 segundos. Los planes no limitan cuántas llamadas contesta a la vez, y las llamadas simultáneas comparten los mismos minutos.
+El plan Starter de LobbyStack cuesta $30 al mes por 150 minutos, y luego $0.20 por minuto. Pro cuesta $100 por 500 minutos, y luego $0.18. Con pago anual cuestan $24 y $80 al mes, y ningún plan tiene tarifa de configuración. LobbyStack mide el uso por segundos y no cobra el spam ni las llamadas de menos de 10 segundos. Starter contesta hasta 10 llamadas a la vez y Pro no tiene límite; las llamadas simultáneas comparten los mismos minutos.
 
-Cada llamada empieza en el idioma predeterminado del negocio: inglés, francés, español, serbio, alemán, portugués de Brasil, italiano o neerlandés. Después, la recepcionista contesta en el idioma de quien llama: más de 70 idiomas con OpenAI GPT-Live, entre ellos español y serbio. Usted le indica qué llamadas son urgentes, como agua que no se puede detener o aguas negras que salen por una coladera, y ella las transfiere a un solo número. Si la transferencia no se completa, se lo dice a quien llama, ofrece tomar un mensaje y su equipo puede recibir una alerta "Live call transfer failed". Reserva en Google Calendar, Cal.com o Calendly y, si quien llama acepta, envía por mensaje de texto una confirmación y un recordatorio 24 horas antes a números de Estados Unidos y Canadá. Cada llamada deja un resumen, una transcripción y una grabación en el panel, y usted recibe un correo electrónico cuando la recepcionista toma un mensaje.
+La recepcionista habla más de 70 idiomas con OpenAI GPT-Live, entre ellos español y serbio. Usted le indica qué llamadas son urgentes, como agua que no se puede detener o aguas negras que salen por una coladera, y ella las transfiere a su número de transferencia. Si la transferencia no se completa, se lo dice a quien llama, ofrece tomar un mensaje y su equipo puede recibir una alerta "Live call transfer failed". Reserva en Google Calendar, Cal.com o Calendly y, si quien llama acepta, envía por mensaje de texto una confirmación y un recordatorio 24 horas antes a números de Estados Unidos y Canadá. Cada llamada deja un resumen, una transcripción y una grabación en el panel, y usted recibe un correo electrónico cuando la recepcionista toma un mensaje.
 
-No se sincroniza con ServiceTitan, Housecall Pro ni Jobber, y solo reserva en Google Calendar, Cal.com o Calendly. Las transferencias van a un solo número sin resumen previo, y no hay rotación de guardias. No hay agentes humanos de respaldo, y la IA no contesta mensajes de texto. El plan gratis da 30 minutos de voz y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. Vea cómo maneja las llamadas urgentes en la página de [recepcionista con IA para plomeros](/es/solutions/ai-receptionist-for-plumbers/).
+No se sincroniza con ServiceTitan, Housecall Pro ni Jobber, y solo reserva en Google Calendar, Cal.com o Calendly. Las llamadas urgentes van a su número de transferencia sin resumen previo, y no hay rotación de guardias. No hay agentes humanos de respaldo, y la IA no contesta mensajes de texto. El plan gratis da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. Vea cómo maneja las llamadas urgentes en la página de [recepcionista con IA para plomeros](/es/solutions/ai-receptionist-for-plumbers/).
 
 ## ¿Cuánto cuesta la atención telefónica para plomeros?
 
@@ -173,7 +173,7 @@ LobbyStack no tiene tarifa de configuración en ningún plan. En Starter y Pro, 
 
 ## ¿Quién atiende una tubería reventada o un regreso de aguas negras a las 2 a. m.?
 
-Un servicio que sigue su calendario de guardias puede localizar a quien esté de guardia esa noche. A Message Center, MAP y SAS dicen hacerlo. La mayoría de los servicios de IA envían las llamadas urgentes a un solo número de escalamiento, prueban una lista corta de contactos por turno o hacen sonar una cola del equipo. LobbyStack usa un solo número.
+Un servicio que sigue su calendario de guardias puede localizar a quien esté de guardia esa noche. A Message Center, MAP y SAS dicen hacerlo. La mayoría de los servicios de IA envían las llamadas urgentes a un solo número de escalamiento, prueban una lista corta de contactos por turno o hacen sonar una cola del equipo. LobbyStack las envía a su número de transferencia.
 
 | Servicio | Qué dicen sus páginas sobre urgencias | Calendario de guardias | Idiomas |
 |---|---|---|---|
@@ -190,7 +190,7 @@ Un servicio que sigue su calendario de guardias puede localizar a quien esté de
 | Avoca | Un registro de ejemplo muestra una tubería reventada y un regreso de aguas negras "Routed to Tech" | No descrito | No indicado |
 | Goodcall | Dirige con "burst pipe, flooding, and sewer backup"; prueba hasta tres contactos | No descrito | No publicado |
 | Rosie | No puede enviar plomeros; da instrucciones fuera de horario y le avisa | Transferencias en cascada en $299 | Inglés, español |
-| LobbyStack (nuestro) | Usted fija qué llamadas son urgentes; transferencia a un solo número; mensaje y alerta si la transferencia falla | Un solo número de transferencia | Empieza en uno de 8 idiomas a elegir, contesta en más de 70 idiomas |
+| LobbyStack (nuestro) | Usted fija qué llamadas son urgentes; transferencia a su número de transferencia; mensaje y alerta si la transferencia falla | Sin calendario; usted cambia el número de transferencia en la configuración | Habla más de 70 idiomas |
 
 ### Servicios que siguen un calendario de guardias
 
@@ -230,7 +230,7 @@ Saque de su factura telefónica cuántas llamadas recibe y cuánto duran en su m
 
 ### 2. Haga tres llamadas de prueba antes de firmar
 
-Llame tres veces a cada finalista: una tubería reventada a las 2 a. m. con el agua todavía corriendo, un regreso de aguas negras en un sótano y una cotización de calentador de agua. Haga una de ellas en español si sus clientes lo hablan. Revise quién contestó, qué decía el resumen y si el plomero de guardia recibió la llamada. Pruebas: PATLive 14 días, SAS 14 días o 200 minutos, Rosie 7 días, pruebas gratis en MAP y Housecall Pro, el plan AI Free de Smith.ai, y el plan gratis de LobbyStack, con 30 minutos y un número de EE. UU. o Canadá gratis durante 14 días.
+Llame tres veces a cada finalista: una tubería reventada a las 2 a. m. con el agua todavía corriendo, un regreso de aguas negras en un sótano y una cotización de calentador de agua. Haga una de ellas en español si sus clientes lo hablan. Revise quién contestó, qué decía el resumen y si el plomero de guardia recibió la llamada. Pruebas: PATLive 14 días, SAS 14 días o 200 minutos, Rosie 7 días, pruebas gratis en MAP y Housecall Pro, el plan AI Free de Smith.ai, y el plan gratis de LobbyStack, con 30 minutos al mes y un número de EE. UU. o Canadá gratis durante 14 días.
 
 ### 3. Lea los términos de cobro y los cargos
 
@@ -244,7 +244,7 @@ Desvíe su número actual desde su operador para el exceso de llamadas, fuera de
 
 ### ¿Existe un servicio de atención telefónica gratis para plomeros?
 
-Ningún servicio con personas de esta lista es gratis; las pruebas son lo más cercano. El plan AI Free de Smith.ai cubre 25 llamadas reales al mes y luego cobra $3.00 por llamada. El plan gratis de LobbyStack da 30 minutos de voz y un número de EE. UU. o Canadá gratis durante 14 días, así que puede contestar su línea de negocio durante dos semanas si la desvía.
+Ningún servicio con personas de esta lista es gratis; las pruebas son lo más cercano. El plan AI Free de Smith.ai cubre 25 llamadas reales al mes y luego cobra $3.00 por llamada. El plan gratis de LobbyStack da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, así que puede contestar su línea de negocio durante dos semanas si la desvía.
 
 ### ¿Puedo usar un servicio de atención telefónica solo fuera de horario?
 
@@ -260,7 +260,7 @@ Goodcall prueba hasta tres contactos, el plan de $299 de Rosie prueba varios nú
 
 ### ¿Un servicio de atención telefónica para plomeros puede contestar en español?
 
-Sí. AnswerForce, PATLive, MAP, SAS, Ruby, Rosie, A Message Center y los planes de IA de Smith.ai incluyen inglés y español, y los planes con personas de Smith.ai cobran $1.00 por llamada por una línea dedicada en español. LobbyStack empieza cada llamada en uno de ocho idiomas a elegir y luego contesta en el idioma de quien llama, en más de 70 idiomas, español incluido.
+Sí. AnswerForce, PATLive, MAP, SAS, Ruby, Rosie, A Message Center y los planes de IA de Smith.ai incluyen inglés y español, y los planes con personas de Smith.ai cobran $1.00 por llamada por una línea dedicada en español. LobbyStack habla más de 70 idiomas, español incluido.
 
 ## Cómo revisamos estos servicios
 
@@ -289,4 +289,4 @@ Fuentes:
 - **Jobber o Housecall Pro:** pruebe primero la recepcionista incluida.
 - **Reservas en Google Calendar, Cal.com o Calendly, exceso de llamadas y llamadas fuera de horario por $30 a $100 al mes, y clientes que hablan otros idiomas:** LobbyStack.
 
-¿Quiere oír a LobbyStack contestar una llamada por una tubería reventada antes de pagar? [Cree una cuenta gratis](https://app.lobbystack.com/es/signup) y pruébela con 30 minutos de voz y un número gratis durante 14 días, sin tarjeta. Los planes de pago no tienen tarifa de configuración. Después vea cómo funcionan las llamadas urgentes, las reservas y las transferencias en la página de [recepcionista con IA para plomeros](/es/solutions/ai-receptionist-for-plumbers/).
+¿Quiere oír a LobbyStack contestar una llamada por una tubería reventada antes de pagar? [Cree una cuenta gratis](https://app.lobbystack.com/es/signup) y pruébela con 30 minutos de voz al mes y un número gratis durante 14 días, sin tarjeta. Los planes de pago no tienen tarifa de configuración. Después vea cómo funcionan las llamadas urgentes, las reservas y las transferencias en la página de [recepcionista con IA para plomeros](/es/solutions/ai-receptionist-for-plumbers/).

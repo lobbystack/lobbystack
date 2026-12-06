@@ -46,7 +46,7 @@
   },
   "operator": {
     "title": "Demos para clientes potenciales",
-    "description": "Prepare espacios de trabajo de recepcionista aislados y temporales antes de compartirlos con un cliente potencial.",
+    "description": "Cree un agente de demostración a partir del sitio de un cliente potencial y comparta el enlace.",
     "count_one": "{{count}} demo",
     "count_many": "{{count}} demos",
     "count_other": "{{count}} demos",
@@ -59,16 +59,17 @@
     "openLink": "Abrir enlace seguro",
     "tokenHint": "Renueve el enlace para verlo y luego compártalo. No guardamos los enlaces.",
     "prepare": "Preparar una demo",
-    "prepareDescription": "El espacio de trabajo es privado mientras se indexa su sitio web público.",
+    "prepareDescription": "Primero leemos el sitio web. La demostración es privada hasta que la publique.",
     "businessName": "Nombre del negocio",
     "businessNamePlaceholder": "p. ej. Clínica Dental Ribera",
     "websiteUrl": "URL del sitio web",
     "greeting": "Saludo",
     "greetingPlaceholder": "p. ej. Hola, gracias por llamar. ¿En qué puedo ayudarle?",
+    "greetingNotice": "Las llamadas se graban y las atiende una IA. Según la ley aplicable, informar a quienes llaman es su responsabilidad.",
     "suggestedPrompts": "Preguntas sugeridas",
     "create": "Crear demo",
-    "ingestion": "Importación:",
-    "snapshot": "Instantánea:",
+    "ingestion": "Sitio web:",
+    "snapshot": "Agente:",
     "prompts": "Preguntas:",
     "promptsPlaceholder": "¿Qué servicios ofrecen?\n¿Puedo pedir un presupuesto?",
     "statuses": {
@@ -95,10 +96,10 @@
       "publish": "No pudimos publicar la demo. Inténtelo de nuevo.",
       "revoke": "No pudimos revocar la demo. Inténtelo de nuevo.",
       "promptsRequired": "Añada al menos dos preguntas, una por línea.",
-      "notReady": "La demo aún no está lista. Espere a que leamos el sitio web y vuelva a intentarlo."
+      "notReady": "La demo aún no está lista. Espere a que leamos el sitio web y vuelva a intentarlo.",
+      "websiteInvalid": "Introduzca una dirección web, como example.com."
     },
     "partner": {
-      "prepareDescription": "Leemos el sitio web del prospecto para crear la demo. Publíquela cuando esté lista.",
       "empty": "Introduzca el sitio web de un prospecto para crear una.",
       "accessLabel": "Acceso cuando el cliente potencial la reclame",
       "usage": "Minutos este mes: {{minutes}} · Chats este mes: {{chats}}",

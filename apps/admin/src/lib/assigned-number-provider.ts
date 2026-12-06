@@ -9,6 +9,7 @@ export function assignedNumberProvider(): AssignedNumberProvider {
   const telephony = getTelephony();
   return {
     assignsOnOrder: (countryCode) => telephony.assignedNumbers.assignsOnOrder(countryCode),
+    listCities: (search) => telephony.assignedNumbers.listCities(search),
     listReusable: (search) => telephony.assignedNumbers.listReusable(search),
     take: (number) => telephony.assignedNumbers.takeReusable(number),
     order: (order) => telephony.assignedNumbers.order(order),

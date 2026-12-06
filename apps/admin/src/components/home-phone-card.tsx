@@ -22,17 +22,18 @@ export const ANSWERS_FIRST_KEYS = {
   business_hours: "home.phone.answersFirst.teamDuringHours",
 } as const satisfies Record<StaffFirstMode, string>;
 
-/** The heading over the numbers: ready before the first call, then the agent, or the agents, taking calls. */
+/** The heading over the numbers: waiting until someone first calls a number, then the agent, or the agents, taking calls. */
 export function phoneStatusKey(called: boolean, lines: ReadonlyArray<Pick<HomePhoneLine, "agentId">>) {
-  if (!called) return "home.phone.status.ready" as const;
+  if (!called) return "home.phone.status.waiting" as const;
   return new Set(lines.map((line) => line.agentId)).size > 1 ? "home.phone.status.liveMany" as const : "home.phone.status.live" as const;
 }
 
 /**
  * Home's phone line and last 30 days. Over the card, a section heading says
- * whether the line is ready or taking calls. The card starts with each number,
- * its Test call level with it, and who answers it first; with several numbers
- * each row names its agent. Under a divider it holds `results`. A business
+ * whether the line is still waiting for its first call or taking calls. The
+ * card starts with each number, who answers it first beside it, and its Test
+ * call at the row's end, or under them when the card is narrow, as on a
+ * phone; with several numbers each row names its agent. Under a divider it holds `results`. A business
  * with no number gets the card with the results alone, and no heading.
  */
 export function HomePhoneCard({ businessId, called, canSetUp, lines, results }: { businessId: string; called: boolean; canSetUp: boolean; lines: HomePhoneLine[]; results: ReactNode }) {
@@ -46,16 +47,16 @@ export function HomePhoneCard({ businessId, called, canSetUp, lines, results }: 
           {lines.map((line) => {
             const answersFirst = t(ANSWERS_FIRST_KEYS[line.staffFirstMode]);
             return (
-              <li className="flex flex-col gap-2 px-6 py-4" key={line.e164}>
-                {/* The Test call sits level with the number, right-aligned. */}
-                <div className="flex items-center justify-between gap-4" data-slot="phone-number-row">
-                  <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+              <li className="@container/phone-line px-6 py-4" key={line.e164}>
+                {/* Who answers first follows the number, and wraps under it when the row runs out of room. The Test call ends the row, or goes under both in a narrow card, so a long label never runs under it. */}
+                <div className="flex flex-col items-start gap-3 @md/phone-line:flex-row @md/phone-line:items-center @md/phone-line:justify-between @md/phone-line:gap-4" data-slot="phone-number-row">
+                  <div className="flex max-w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1" data-slot="phone-number">
                     <p className="type-metric-sm whitespace-nowrap">{formatPhoneNumberDisplay(line.e164, i18n.language)}</p>
                     {several ? <p className="type-body-muted min-w-0 truncate">{line.agentName}</p> : null}
+                    {canSetUp ? <AnswersFirstChip agentId={line.agentId} businessId={businessId} label={answersFirst} /> : <Badge className="max-w-full" variant="secondary"><span className="truncate">{answersFirst}</span></Badge>}
                   </div>
                   <div className="flex shrink-0"><TestCallButton agentId={line.agentId} /></div>
                 </div>
-                {canSetUp ? <AnswersFirstChip agentId={line.agentId} businessId={businessId} label={answersFirst} /> : <Badge variant="secondary">{answersFirst}</Badge>}
               </li>
             );
           })}
@@ -86,7 +87,7 @@ function AnswersFirstChip({ agentId, businessId, label }: { agentId: string; bus
   const [opened, setOpened] = useState(false);
   return (
     <>
-      <Badge className="cursor-pointer hover:bg-pill/80" onClick={() => { setOpened(true); setOpen(true); }} render={<button aria-haspopup="dialog" type="button" />} variant="secondary">{label}<ChevronRight data-icon="inline-end" /></Badge>
+      <Badge className="max-w-full cursor-pointer hover:bg-pill/80" onClick={() => { setOpened(true); setOpen(true); }} render={<button aria-haspopup="dialog" type="button" />} variant="secondary"><span className="truncate">{label}</span><ChevronRight data-icon="inline-end" /></Badge>
       {opened ? <AgentStaffFirstDialog agentId={agentId} businessId={businessId} onOpenChange={setOpen} open={open} /> : null}
     </>
   );

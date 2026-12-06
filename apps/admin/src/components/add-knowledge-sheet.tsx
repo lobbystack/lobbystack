@@ -19,7 +19,6 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -64,10 +63,6 @@ export function AddKnowledgeSheet({
     mode === "edit"
       ? t("agent:sections.knowledge.editKnowledge")
       : t("agent:sections.knowledge.addKnowledge");
-  const dialogDescription =
-    mode === "edit"
-      ? t("agent:sections.knowledge.editKnowledgeDescription")
-      : t("agent:sections.knowledge.addKnowledgeDescription");
   const submitLabel = mode === "edit" ? t("agent:actions.saveChanges") : t("agent:actions.add");
   useEffect(() => {
     setSubmitted(false);
@@ -112,7 +107,6 @@ export function AddKnowledgeSheet({
       <DialogContent className="max-h-[calc(100svh-2rem)] grid-rows-[auto_minmax(0,1fr)]">
         <DialogHeader>
           <DialogTitle>{dialogTitle}</DialogTitle>
-          <DialogDescription>{dialogDescription}</DialogDescription>
         </DialogHeader>
         <form className="flex min-h-0 flex-col gap-6" noValidate onSubmit={(event) => void handleSubmit(event)}>
           {/* The fields scroll and the footer stays put, so a long paste never
@@ -125,9 +119,6 @@ export function AddKnowledgeSheet({
                   <FieldLabel htmlFor={titleId}>
                     {t("agent:sections.knowledge.fields.title.label")}
                   </FieldLabel>
-                  <FieldDescription>
-                    {t("agent:sections.knowledge.fields.title.hint")}
-                  </FieldDescription>
                 </FieldContent>
                 <Input
                   aria-describedby={titleMissing ? `${titleId}-error` : undefined}
@@ -145,9 +136,6 @@ export function AddKnowledgeSheet({
                   <FieldLabel htmlFor={contentId}>
                     {t("agent:sections.knowledge.fields.content.label")}
                   </FieldLabel>
-                  <FieldDescription>
-                    {t("agent:sections.knowledge.fields.content.hint")}
-                  </FieldDescription>
                 </FieldContent>
                 <Textarea
                   aria-describedby={contentMissing ? `${contentId}-error` : undefined}

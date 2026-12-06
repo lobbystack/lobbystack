@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/automated-answering-service-hero.webp"
-coverImageAlt: "Light beige cover card with a small dot pattern and the title Automated answering service: types, costs and setup in black text"
+coverImageAlt: "Cream cover with a soft shadow and the title “Automated answering service: types, costs and setup”"
 locale: "en"
 canonicalSlug: "automated-answering-service"
 ---
@@ -76,7 +76,7 @@ With LobbyStack as the example:
 - It answers from your knowledge base: website pages, PDF, Word (.docx), text and Markdown files, and FAQs you write.
 - Depending on the booking mode you pick, it books into Google Calendar, Cal.com or Calendly, takes a request for your team to confirm, or takes a message. Booking needs your opening hours.
 - It texts a booking confirmation and a reminder 24 hours before the appointment to US and Canadian numbers, if the caller agrees.
-- You set when it transfers (never, always, on request, for urgent calls or only during business hours), and transfers go to one number. If a transfer fails, it offers to take a message and your team can get an alert.
+- You set when it transfers (never, always, on request, for urgent calls or only during business hours), and transfers go to your transfer number or to an employee the caller asks for by name. If a transfer fails, it offers to take a message and your team can get an alert.
 - Your team gets an email alert for each message, and can turn on SMS alerts to a US or Canadian mobile.
 - Each call gets a recording, a transcript and a one-line summary.
 
@@ -86,7 +86,7 @@ Learn a product's limits before you forward a line. LobbyStack's are:
 
 - It connects to Google Calendar, Cal.com and Calendly, and no other calendar.
 - The AI doesn't reply to texts. Your team replies by hand from the dashboard.
-- Transfers go to one number per business. They're blind transfers, so the receptionist doesn't brief your staff before it puts the caller through.
+- Transfers go to your transfer number, or to an employee's phone when the caller asks for them by name. They're blind transfers, so the receptionist doesn't brief your staff before it puts the caller through.
 - It doesn't place outbound calls, such as callbacks or reminder calls.
 - Calls end at 30 minutes, and after 75 seconds of silence the receptionist says goodbye.
 - It has no practice-management, field-service or CRM sync. You can connect other tools through webhooks and the REST API.
@@ -95,7 +95,7 @@ Other vendors go further on integrations. [Upfirst](https://upfirst.ai/pricing) 
 
 ### Which languages it speaks
 
-With LobbyStack, each call opens in the business's default language: English, French, Spanish, Serbian, German, Brazilian Portuguese, Italian or Dutch. The receptionist then answers in the caller's language: 70+ languages on OpenAI GPT-Live, including Spanish and Serbian. If your business is in France, our guide to an [AI phone system for small businesses in France](/blog/ai-phone-system-small-business/) compares French providers and their euro prices.
+LobbyStack speaks 70+ languages on OpenAI GPT-Live, including Spanish and Serbian. If your business is in France, our guide to an [AI phone system for small businesses in France](/blog/ai-phone-system-small-business/) compares French providers and their euro prices.
 
 Other vendors publish their own counts: [AI-Receptionist.com](https://ai-receptionist.com/pricing) 55+, Upfirst 35+ and [Zoom AI Receptionist](https://zoom.us/pricing/virtual-agent) 23. [Dialzara](https://dialzara.com/pricing), [Rosie](https://heyrosie.com/pricing) and [Smith.ai AI Receptionist](https://smith.ai/pricing/ai-receptionist) list English and Spanish. [CloudTalk](https://www.cloudtalk.io/ai-receptionist/) and [ElevenLabs Reception](https://elevenlabs.io/docs/reception-ai/billing/plans-and-pricing) also state 70+. Before you buy, place a test call in each language your customers speak.
 

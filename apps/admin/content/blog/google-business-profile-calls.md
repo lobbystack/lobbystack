@@ -8,7 +8,7 @@ author: "LobbyStack Team"
 category: "Guides"
 featured: false
 coverImage: "/illustrations/google-business-profile-calls-hero.webp"
-coverImageAlt: "Light beige cover card with a small dot pattern and the title Google Business Profile calls: set up, track, answer in black text"
+coverImageAlt: "Cream cover with a soft shadow and the title “Google Business Profile calls: set up, track, answer”"
 locale: "en"
 canonicalSlug: "google-business-profile-calls"
 ---
@@ -129,16 +129,16 @@ With LobbyStack as the example:
 
 - You get a LobbyStack number (available in the US, Canada, the UK, Australia and New Zealand) and forward your business number to it. It can answer every call or only overflow or after-hours calls.
 - It books into Google Calendar, Cal.com or Calendly. With the caller's consent, it texts a confirmation and a reminder 24 hours before the appointment to US and Canadian numbers.
-- It transfers urgent calls to one number per business. Transfers are blind, so it doesn't brief the person who picks up. If a transfer can't go through, it tells the caller, offers to take a message, and your team can get a "Live call transfer failed" alert.
+- It transfers urgent calls to your transfer number, and callers who ask for an employee by name to that employee's phone. Transfers are blind, so it doesn't brief the person who picks up. If a transfer can't go through, it tells the caller, offers to take a message, and your team can get a "Live call transfer failed" alert.
 - Each call gets a summary, transcript and recording. You get an email alert when it takes a message, and text alerts are optional.
-- Calls open in your default language (English, French, Spanish, Serbian, German, Brazilian Portuguese, Italian or Dutch), and the receptionist then answers in the caller's language: 70+ languages, including Spanish.
+- The receptionist speaks 70+ languages, including Spanish.
 - LobbyStack doesn't bill spam calls or calls under 10 seconds.
 
 Know the limits before you forward a line: it books only into Google Calendar, Cal.com or Calendly, the AI doesn't reply to texts, and there's no CRM or field-service software sync. For a full after-hours setup, see [after-hours answering](/solutions/after-hours-answering-service/).
 
 ### 4. Test it from your own profile
 
-After your closing time, find your business on Google from a phone, tap **Call** and check that the call reaches your backup. Book a test appointment and ask for something urgent. Then read the call record. LobbyStack's Free plan gives you 30 voice minutes and a US or Canadian number free for 14 days, with no card, so you can forward your line and run this test before you pay.
+After your closing time, find your business on Google from a phone, tap **Call** and check that the call reaches your backup. Book a test appointment and ask for something urgent. Then read the call record. LobbyStack's Free plan gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card, so you can forward your line and run this test before you pay.
 
 ## Are calls from Google about my Business Profile real?
 
@@ -170,8 +170,8 @@ Yes. Google shows Performance data only for verified Business Profiles, and you 
 
 ### Can an AI receptionist answer calls from my Google Business Profile?
 
-Yes. Keep your number on the profile and forward it to the AI receptionist for missed calls, after-hours calls or every call. LobbyStack answers forwarded calls, books into Google Calendar, Cal.com or Calendly, transfers urgent calls to one number, and saves a summary, transcript and recording of each call. Paid plans start at $30 a month, or $24 billed annually.
+Yes. Keep your number on the profile and forward it to the AI receptionist for missed calls, after-hours calls or every call. LobbyStack answers forwarded calls, books into Google Calendar, Cal.com or Calendly, transfers urgent calls to your transfer number, and saves a summary, transcript and recording of each call. Paid plans start at $30 a month, or $24 billed annually.
 
 ## Answer the calls your profile already sends you
 
-Your profile puts your number one tap away from people searching for you. The person who picks up decides whether they book. Start with LobbyStack Free: 30 voice minutes and a US or Canadian number free for 14 days, no card needed, enough to hear how the receptionist handles a caller who found you on Google. To keep the number, Starter costs $30 a month for 150 minutes, then $0.20 a minute. There's no setup fee. [Start free](https://app.lobbystack.com/en/signup) or compare plans on the [pricing page](/pricing/).
+Your profile puts your number one tap away from people searching for you. The person who picks up decides whether they book. Start with LobbyStack Free: 30 voice minutes a month and a US or Canadian number free for 14 days, no card needed, enough to hear how the receptionist handles a caller who found you on Google. To keep the number, Starter costs $30 a month for 150 minutes, then $0.20 a minute. There's no setup fee. [Start free](https://app.lobbystack.com/en/signup) or compare plans on the [pricing page](/pricing/).

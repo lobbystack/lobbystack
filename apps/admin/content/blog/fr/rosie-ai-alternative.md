@@ -8,14 +8,14 @@ author: "Équipe LobbyStack"
 category: "Comparaisons"
 featured: false
 coverImage: "/illustrations/rosie-ai-alternative-hero.webp"
-coverImageAlt: "Carte beige sur un motif de petits points, avec l'étiquette Comparison et le titre noir Rosie AI answering service: pricing, plans and limits"
+coverImageAlt: "Couverture crème avec une ombre douce et le titre anglais « Rosie AI answering service: pricing, plans and limits »"
 locale: "fr"
 canonicalSlug: "rosie-ai-alternative"
 ---
 
 Le réceptionniste IA **Rosie AI** coûte 49 $ par mois pour 250 minutes, 149 $ pour 1 000 et 299 $ pour 2 000, au 9 octobre 2026. Le forfait Professional à 49 $ prend des messages et envoie un lien de réservation par SMS. La réservation dans le calendrier, les transferts et les SMS pendant l'appel commencent avec Scale. Si vous dépassez 250 minutes, Rosie vous fait passer à Scale jusqu'à ce que vous repassiez au forfait inférieur.
 
-LobbyStack a écrit cette page, et nous vendons un réceptionniste IA concurrent. Notre [forfait Starter](/fr/pricing/) coûte 30 $ par mois pour 150 minutes et inclut la réservation et les transferts. Le forfait gratuit vous donne 30 minutes vocales et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Aucun forfait LobbyStack n'a de frais de mise en service. Nous avons vérifié les prix de Rosie le 9 octobre 2026 sur sa page de prix, sa FAQ et ses conditions de service, dont les liens figurent dans la section Sources.
+LobbyStack a écrit cette page, et nous vendons un réceptionniste IA concurrent. Notre [forfait Starter](/fr/pricing/) coûte 30 $ par mois pour 150 minutes et inclut la réservation et les transferts. Le forfait gratuit vous donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Aucun forfait LobbyStack n'a de frais de mise en service. Nous avons vérifié les prix de Rosie le 9 octobre 2026 sur sa page de prix, sa FAQ et ses conditions de service, dont les liens figurent dans la section Sources.
 
 ## Qu'est-ce que Rosie AI ?
 
@@ -64,11 +64,11 @@ LobbyStack est une des alternatives à Rosie AI. Le tableau aligne les limites q
 | Forfait libre-service le plus élevé | 299 $ pour 2 000 minutes (Growth) | 100 $ pour 500 minutes (Pro) |
 | Dépassement de vos minutes | Vous fait passer au forfait suivant, à son prix standard, jusqu'à ce que vous repassiez au forfait inférieur (voir la note sur les conditions plus haut) | 0,20 $ la minute sur Starter, 0,18 $ sur Pro, avec un plafond de dépenses facultatif |
 | Unité de facturation | Chaque appel arrondi aux 60 secondes supérieures | À la seconde, sans arrondi |
-| Option gratuite | Essai gratuit de 7 jours ; les conditions exigent un moyen de paiement enregistré | Forfait gratuit : 30 minutes vocales, sans carte, numéro américain ou canadien gratuit pendant 14 jours |
+| Option gratuite | Essai gratuit de 7 jours ; les conditions exigent un moyen de paiement enregistré | Forfait gratuit : 30 minutes vocales par mois, sans carte, numéro américain ou canadien gratuit pendant 14 jours |
 | Calendriers | Google Calendar, Calendly, Acuity, Appointlet (Scale et plus) | Google Calendar, Cal.com, Calendly (Calendly exige un forfait Calendly payant) |
-| Transferts | En direct et assistés (Scale), en cascade (Growth) | Transfert à l'aveugle vers un numéro (Starter et Pro) |
+| Transferts | En direct et assistés (Scale), en cascade (Growth) | Transfert à l'aveugle vers votre numéro, ou vers un employé demandé par son nom (Starter et Pro) |
 | SMS aux appelants | Liens de réservation sur chaque forfait ; SMS pendant l'appel à partir de Scale | Confirmation de rendez-vous et rappel 24 heures avant, si l'appelant accepte, vers les numéros américains et canadiens ; l'IA ne répond pas aux SMS |
-| Langues des appelants | Anglais et espagnol à chaque appel | Commence dans l'une des 8 langues au choix, puis répond dans la langue de l'appelant (plus de 70, dont l'espagnol) |
+| Langues des appelants | Anglais et espagnol à chaque appel | Parle plus de 70 langues, dont l'espagnol |
 | Chat sur votre site | Gratuit sur chaque forfait | Non proposé ; appels téléphoniques seulement |
 | Applis et voix | Applis natives iOS et Android, plus de 10 voix | Tableau de bord web, une voix téléphonique intégrée |
 | Spam et appels courts | Détection du spam ; la page ne dit pas si les minutes de spam comptent | Les appels de moins de 10 secondes et ceux que le réceptionniste termine comme spam ne comptent pas |
@@ -125,18 +125,18 @@ Avant de choisir, testez comment chaque produit gère la durée des prestations,
 
 Rosie vous donne plus de minutes par dollar à gros volume. Les 1 000 minutes de Scale à 149 $ coûtent moins cher que LobbyStack Pro d'environ 773 à 1 000 minutes, et les 2 000 minutes de Growth à 299 $ coûtent moins cher d'environ 1 606 à 2 000 minutes. Rosie propose aussi :
 
-- Des transferts assistés qui préviennent d'abord votre équipe, et des transferts en cascade qui essaient plusieurs numéros. LobbyStack fait un transfert à l'aveugle vers un seul numéro.
+- Des transferts assistés qui préviennent d'abord votre équipe, et des transferts en cascade qui essaient plusieurs numéros. LobbyStack fait un transfert à l'aveugle vers votre numéro, ou vers un employé que l'appelant nomme.
 - Quatre calendriers sur Scale : Google Calendar, Calendly, Acuity et Appointlet. LobbyStack se connecte à Google Calendar, Cal.com et Calendly, mais pas à Acuity ni à Appointlet.
 - Le chat gratuit sur votre site, sur chaque forfait.
 - Des applis natives iOS et Android et le choix entre plus de 10 voix.
 - Une formation automatique à partir de votre fiche Google Business Profile et de votre site.
 - Des e-mails d'avertissement avant que vous atteigniez votre limite de minutes.
 
-Quatre lacunes pourraient vous faire écarter LobbyStack. Il ne propose pas de chat sur votre site. Son IA ne répond pas aux SMS, donc votre équipe y répond à la main depuis le tableau de bord. Il transfère vers un seul numéro et ne se connecte ni à Acuity ni à Appointlet. Rosie inclut le chat sur votre site dans chaque forfait, et ajoute d'autres types de transfert et de calendriers sur Scale et Growth.
+Quatre lacunes pourraient vous faire écarter LobbyStack. Il ne propose pas de chat sur votre site. Son IA ne répond pas aux SMS, donc votre équipe y répond à la main depuis le tableau de bord. Il ne transfère que vers votre numéro ou vers un employé que l'appelant nomme, et ne se connecte ni à Acuity ni à Appointlet. Rosie inclut le chat sur votre site dans chaque forfait, et ajoute d'autres types de transfert et de calendriers sur Scale et Growth.
 
 ## Dans quelles langues Rosie et LobbyStack répondent-ils ?
 
-Rosie répond en anglais et en espagnol à chaque appel. LobbyStack commence chaque appel dans la langue par défaut de l'entreprise : anglais, français, espagnol, serbe, allemand, portugais du Brésil, italien ou néerlandais. Si l'appelant demande à changer de langue ou en parle une autre, le réceptionniste lui répond dans cette langue. LobbyStack [fonctionne avec OpenAI GPT-Live](/fr/blog/ai-voice-agent-gpt-live/) et gère plus de 70 langues, dont l'espagnol et le serbe.
+Rosie répond en anglais et en espagnol à chaque appel. LobbyStack [fonctionne avec OpenAI GPT-Live](/fr/blog/ai-voice-agent-gpt-live/) et parle plus de 70 langues, dont l'espagnol et le serbe. Si l'appelant demande à changer de langue ou en parle une autre, le réceptionniste lui répond dans cette langue.
 
 CloudTalk et ElevenLabs Reception annoncent aussi plus de 70 langues : ce nombre seul ne distingue pas LobbyStack. Rosie couvre moins de langues, mais son espagnol est prêt dès le début de chaque appel. Si la plupart de vos appelants parlent espagnol, choisissez l'espagnol comme langue par défaut de LobbyStack pour que les appels commencent en espagnol. Pour votre équipe, le tableau de bord LobbyStack existe en anglais, en français, en espagnol et en serbe.
 

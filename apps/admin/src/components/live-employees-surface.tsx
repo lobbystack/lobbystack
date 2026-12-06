@@ -33,7 +33,7 @@ import { DataTablePaginationSkeleton, EmployeeRowsSkeleton, HeaderButtonSkeleton
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -306,7 +306,7 @@ function EmployeeDialog({ businessId, employee, open, onOpenChange, services, to
   // What was typed, so a blank phone (allowed) can be told apart from an incomplete one.
   const [phoneDraft, setPhoneDraft] = useState("");
   const [submitted, setSubmitted] = useState(false);
-  const [phoneProblem, setPhoneProblem] = useState<"exists" | "invalid" | "trialLocked" | "countryUnsupported" | null>(null);
+  const [phoneProblem, setPhoneProblem] = useState<"exists" | "invalid" | "trialLocked" | "countryUnsupported" | "numberTypeUnsupported" | "trialUsCanadaOnly" | null>(null);
   const [serviceIds, setServiceIds] = useState<string[]>([]);
   const [serviceInvalid, setServiceInvalid] = useState(false);
   // On: the business's hours. Off: the employee's own days and times.
@@ -350,6 +350,8 @@ function EmployeeDialog({ businessId, employee, open, onOpenChange, services, to
       else if (code === "trial_transfer_locked") setPhoneProblem("trialLocked");
       else if (code === "transfer_number_invalid") setPhoneProblem("invalid");
       else if (code === "transfer_country_unsupported") setPhoneProblem("countryUnsupported");
+      else if (code === "transfer_number_type_unsupported") setPhoneProblem("numberTypeUnsupported");
+      else if (code === "trial_transfer_us_canada_only") setPhoneProblem("trialUsCanadaOnly");
       else if (code === "employee_time_off_invalid") setTimeOffInvalid(true);
       else if (code === "employee_service_invalid") { setServiceInvalid(true); void queryClient.invalidateQueries({ queryKey: ["employees", businessId] }); }
       else toast.error(t(employee ? "edit.failed" : "add.failed"));
@@ -370,7 +372,7 @@ function EmployeeDialog({ businessId, employee, open, onOpenChange, services, to
 
   return <Dialog onOpenChange={onOpenChange} open={open}>
     <DialogContent className="max-h-[calc(100svh-2rem)] grid-rows-[auto_minmax(0,1fr)]">
-      <DialogHeader><DialogTitle>{t(employee ? "edit.title" : "add.title")}</DialogTitle><DialogDescription>{t(employee ? "edit.description" : "add.description")}</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>{t(employee ? "edit.title" : "add.title")}</DialogTitle></DialogHeader>
       <form className="flex min-h-0 flex-col gap-6" noValidate onSubmit={(event) => { event.preventDefault(); setSubmitted(true); if (!save.isPending && name.trim() && !phoneIncomplete && knownServiceIds.length && !hoursProblem && !timeOffMissing) save.mutate(); }}>
         <div className="-m-1 min-h-0 overflow-x-hidden overflow-y-auto p-1">
           <FieldGroup>

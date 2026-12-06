@@ -8,7 +8,7 @@ author: "Équipe LobbyStack"
 category: "Comparaisons"
 featured: false
 coverImage: "/illustrations/ringcentral-ai-receptionist-alternative-hero.webp"
-coverImageAlt: "Carte beige sur un motif de petits points, avec l'étiquette Pricing et le titre noir RingCentral AI Receptionist pricing and an alternative"
+coverImageAlt: "Couverture crème avec une ombre douce et le titre anglais « RingCentral AI Receptionist pricing and an alternative »"
 locale: "fr"
 canonicalSlug: "ringcentral-ai-receptionist-alternative"
 ---
@@ -85,11 +85,11 @@ Les deux produits au 9 octobre 2026 :
 | Option gratuite | Essai de 14 jours | Forfait gratuit avec 30 minutes vocales par mois, sans carte, numéro américain ou canadien gratuit pendant 14 jours |
 | Numéro de téléphone | Nouveau numéro inclus, ou portez le vôtre | Un numéro sur Starter et Pro, aux États-Unis, au Canada, au Royaume-Uni, en Australie ou en Nouvelle-Zélande |
 | Fonctionne avec votre numéro actuel | Oui, par renvoi d'appel ou SIP | Oui, par le renvoi d'appel de votre opérateur |
-| Langues des appelants | Anglais, espagnol, français, italien, allemand et portugais selon sa FAQ, d'autres annoncées comme à venir ; change de langue pendant l'appel | Commence dans l'une des 8 langues au choix, puis répond dans la langue de l'appelant : plus de 70 langues avec OpenAI GPT-Live |
+| Langues des appelants | Anglais, espagnol, français, italien, allemand et portugais selon sa FAQ, d'autres annoncées comme à venir ; change de langue pendant l'appel | Parle plus de 70 langues avec OpenAI GPT-Live |
 | Calendriers | Google et Outlook | Google Calendar, Cal.com et Calendly |
 | CRM | Salesforce, HubSpot et Zoho intégrés | Webhooks et API REST ; Zapier s'y connecte |
 | Réponses IA aux SMS | Oui, avec son agent SMS IA (RingCentral précise que des frais supplémentaires peuvent s'appliquer) | Non ; votre équipe répond elle-même |
-| Transferts et routage | Par nom, lieu et mot-clé, avec relais en direct | Un numéro de transfert, et un message si le transfert échoue |
+| Transferts et routage | Par nom, lieu et mot-clé, avec relais en direct | Votre numéro de transfert, ou un employé demandé par son nom, et un message si le transfert échoue |
 | Voix | 8 | Une voix téléphonique intégrée |
 | Frais de mise en service | Aucun indiqué | Aucun, sur tous les forfaits |
 | Code source et auto-hébergement | Non annoncé | Licence MIT ; auto-hébergement avec Docker Compose ou Railway |
@@ -115,7 +115,7 @@ Oui, pour une entreprise qui utilise déjà RingEX ou qui a besoin de synchronis
 ### Où AIR coûte plus ou fait moins
 
 - Le dépassement coûte 0,50 $ la minute avec arrondi à 30 secondes, et RingCentral ne publie pas le prix des blocs de minutes.
-- Sa FAQ liste six langues : anglais, espagnol, français, italien, allemand et portugais. RingCentral en annonce d'autres à venir.
+- Sa page produit annonce plus de 10 langues et en nomme six : anglais, espagnol, français, italien, allemand et portugais. RingCentral en annonce d'autres à venir.
 - RingCentral annonce ses intégrations Calendly, Shopify et WhatsApp comme à venir (« coming soon »).
 - Aucun forfait gratuit ne prend le relais après l'essai de 14 jours.
 - L'option à 39 $ exige un poste RingEX payant.
@@ -178,7 +178,7 @@ LobbyStack vous convient si vous voulez un coût à la minute plus bas et un moy
 
 - Le forfait gratuit vous donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte.
 - Starter coûte 30 $ pour 150 minutes, puis 0,20 $ la minute, comptée à la seconde. Les appels de moins de 10 secondes et ceux que le réceptionniste termine comme spam ne comptent pas.
-- Chaque appel commence dans la langue par défaut de l'entreprise : anglais, français, espagnol, serbe, allemand, portugais du Brésil, italien ou néerlandais. Le réceptionniste répond ensuite dans la langue de l'appelant : plus de 70 langues avec OpenAI GPT-Live, dont l'espagnol et le serbe.
+- LobbyStack parle plus de 70 langues avec OpenAI GPT-Live, dont l'espagnol et le serbe. Le réceptionniste répond dans la langue de l'appelant.
 - Il réserve dans Google Calendar, Cal.com ou Calendly et, si l'appelant accepte, envoie par SMS une confirmation et un rappel 24 heures avant le rendez-vous aux numéros américains et canadiens.
 - Starter inclut 20 tentatives de transfert par mois vers votre numéro de transfert, et le réceptionniste propose de prendre un message si un transfert échoue.
 - Aucun forfait n'a de frais de mise en service, et vous pouvez annuler depuis les paramètres de facturation, sans frais d'annulation.
@@ -194,7 +194,7 @@ Toutes consultées le 9 octobre 2026 :
 - [Prix de RingCentral AI Receptionist (Canada)](https://www.ringcentral.com/ca/en/pricing/ai-receptionist.html)
 - [Prix de RingCentral AI Receptionist (Royaume-Uni)](https://www.ringcentral.com/gb/en/pricing/ai-receptionist.html)
 - [Prix de RingCentral AI Receptionist (Australie)](https://www.ringcentral.com/au/en/pricing/ai-receptionist.html)
-- [Page produit et FAQ de RingCentral AI Receptionist](https://www.ringcentral.com/ai-receptionist.html)
+- [Page produit et FAQ de RingCentral AI Receptionist](https://www.ringcentral.com/products/ai-receptionist)
 - [Conditions de service des options RingCentral](https://www.ringcentral.com/legal/add-on-services.html)
 - [Forfaits et prix RingCentral](https://www.ringcentral.com/office/plansandpricing.html)
 - [Blog RingCentral : SMS, files d'attente et intégrations d'AI Receptionist](https://www.ringcentral.com/us/en/blog/ai-receptionist-texts-call-queues-integrations/)

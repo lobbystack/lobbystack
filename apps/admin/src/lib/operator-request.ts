@@ -1,6 +1,7 @@
 import type { AuthzRole } from "@lobbystack/contracts";
 import { withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
-import { readActiveBusinessId, requireBusinessAccess, type BusinessAccess, type DomainContext } from "@lobbystack/domain";
+import { publicRefusalCode, readActiveBusinessId, recordProductEventBestEffort, refusalReason, requireBusinessAccess, type BusinessAccess, type DomainContext } from "@lobbystack/domain";
+import { getPostHogDistinctIdForUser } from "@lobbystack/telemetry";
 import { isUuid } from "@lobbystack/shared";
 
 import { asApiResponse, jsonError, requireApiSession } from "./api-helpers";
@@ -46,8 +47,12 @@ export type RouteOptions = {
   maxBodyBytes?: number;
 };
 
-/** The body's text, read no further than the limit. A larger body throws a 413 response. */
-export async function readTextWithin(request: Request, maxBytes: number): Promise<string> {
+/**
+ * The body's bytes, read no further than the limit. A larger body throws a
+ * 413 response. The stream is counted as it arrives, so neither a missing
+ * content-length nor a false one lets a body past the limit.
+ */
+async function readBytesWithin(request: Request, maxBytes: number): Promise<Uint8Array<ArrayBuffer>> {
   const tooLarge = () => jsonError("The request body is too large.", 413, "body_too_large");
   if (Number(request.headers.get("content-length") ?? 0) > maxBytes) throw tooLarge();
   const chunks: Uint8Array[] = [];
@@ -63,7 +68,33 @@ export async function readTextWithin(request: Request, maxBytes: number): Promis
     }
     chunks.push(value);
   }
-  return Buffer.concat(chunks).toString("utf8");
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return bytes;
+}
+
+/** The body's text, read no further than the limit. A larger body throws a 413 response. */
+export async function readTextWithin(request: Request, maxBytes: number): Promise<string> {
+  const bytes = await readBytesWithin(request, maxBytes);
+  return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString("utf8");
+}
+
+/**
+ * The body as form data, read no further than the limit, or null when it
+ * isn't a form. A larger body throws a 413 response.
+ */
+export async function readFormDataWithin(request: Request, maxBytes: number): Promise<FormData | null> {
+  const bytes = await readBytesWithin(request, maxBytes);
+  const contentType = request.headers.get("content-type");
+  try {
+    return await new Response(bytes, contentType ? { headers: { "content-type": contentType } } : {}).formData();
+  } catch {
+    return null;
+  }
 }
 
 async function readBody(request: Request, maxBytes?: number): Promise<Record<string, unknown>> {
@@ -114,11 +145,31 @@ async function forBusiness(user: SignedInRequest): Promise<OperatorRequest> {
   };
 }
 
-function route<Input, Params>(resolve: (request: Request) => Promise<Input>, handler: (input: Input, params: Params) => Promise<Response>): Route<Params> {
+/**
+ * Records why the dashboard refused a request, which the response leaves out
+ * (publicRefusals.ts): in the server log and as onboarding.request_refused.
+ * Telemetry never changes the response.
+ */
+export async function reportRefusal(request: Request, user: { userId: string; businessId?: string | undefined; domain: DomainContext } | undefined, error: unknown): Promise<void> {
+  const reason = refusalReason(error);
+  if (!reason) return;
+  // The code the response showed: a neutral refusal's, or a route's own, such as number_registration_unavailable.
+  const shown = (error as { code?: unknown }).code;
+  const code = typeof shown === "string" ? shown : publicRefusalCode(reason)!;
+  const path = new URL(request.url).pathname;
+  console.info(JSON.stringify({ event: "onboarding.request_refused", path, code, reason, ...(user?.businessId ? { businessId: user.businessId } : {}) }));
+  if (!user?.businessId) return;
+  await recordProductEventBestEffort(user.domain, { name: "onboarding.request_refused", businessId: user.businessId, distinctId: getPostHogDistinctIdForUser(user.userId), properties: { path, code, reason } });
+}
+
+function route<Input extends SignedInRequest, Params>(resolve: (request: Request) => Promise<Input>, handler: (input: Input, params: Params) => Promise<Response>): Route<Params> {
   return async (request, context) => {
+    let input: Input | undefined;
     try {
-      return await handler(await resolve(request), (await context?.params) as Params);
+      input = await resolve(request);
+      return await handler(input, (await context?.params) as Params);
     } catch (error) {
+      await reportRefusal(request, input, error).catch(() => undefined);
       return asApiResponse(error);
     }
   };

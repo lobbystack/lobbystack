@@ -5,8 +5,8 @@ import type { KnowledgePassage } from "../knowledgeRanking";
 
 const mocks = vi.hoisted(() => ({ transaction: vi.fn() }));
 vi.mock("@lobbystack/db", async original => ({ ...(await original<typeof import("@lobbystack/db")>()), withBusinessTransaction: mocks.transaction }));
-import { chunkText, embeddingInputsForChunk, searchKnowledgeEvidence } from "./knowledge";
-import { countKnowledgeTokens, EMBEDDING_INPUT_TOKEN_BUDGET } from "../knowledgeRanking";
+import { chunkText, connectionLimiter, embeddingInputsForChunk, searchKnowledgeEvidence, searchPhrasings } from "./knowledge";
+import { countKnowledgeTokens, EMBEDDING_INPUT_MAX_BYTES, EMBEDDING_INPUT_TOKEN_BUDGET } from "../knowledgeRanking";
 
 const primary: KnowledgePassage = { chunkId: "chunk", documentId: "document", title: "BAA", content: "Management", sourceUrl: "https://example.com/baa", sourceRevision: 3, sequence: 1 };
 const adjacent: KnowledgePassage = { ...primary, chunkId: "adjacent", sequence: 2, content: "MNGT 10407 — Approches du management." };
@@ -45,7 +45,7 @@ afterEach(() => vi.useRealTimers());
 describe("knowledge evidence", () => {
   it("reserves primary evidence before expanding neighboring chunks", async () => {
     const content = Array.from({ length: 90 }, (_, index) => `detail${index}`).join(" ");
-    lexical = semantic = Array.from({ length: 6 }, (_, index) => ({ ...primary, chunkId: `primary-${index}`, documentId: `document-${index}`, sequence: 1, content: `${content} ${index === 5 ? "MNGT 10407" : ""}` }));
+    lexical = semantic = Array.from({ length: 6 }, (_, index) => ({ ...primary, chunkId: `primary-${index}`, documentId: `document-${index}`, sourceUrl: `https://example.com/baa-${index}`, sequence: 1, content: `${content} ${index === 5 ? "MNGT 10407" : ""}` }));
     current = lexical.flatMap(row => [row, { ...row, chunkId: `${row.chunkId}-before`, sequence: 0, content }, { ...row, chunkId: `${row.chunkId}-after`, sequence: 2, content }]);
     const result = await searchKnowledgeEvidence(context(), { businessId: "tenant-a", query: "management" });
     expect(result.matches).toHaveLength(6);
@@ -63,7 +63,7 @@ describe("knowledge evidence", () => {
     expect(result.mode).toBe("hybrid");
     expect(result.matches[0]).toMatchObject({ sourceRevision: 3, supportingChunkIds: ["chunk", "adjacent"] });
     expect(result.matches[0]?.content).toContain("MNGT 10407");
-    expect(statements.filter(value => value.includes("LIMIT 12"))).toHaveLength(2);
+    expect(statements.filter(value => value.includes("LIMIT 24"))).toHaveLength(2);
   });
   it("keeps keyword search when embeddings fail", async () => {
     const result = await searchKnowledgeEvidence(context(vi.fn().mockRejectedValue(new Error("private provider error"))), { businessId: "tenant-a", query: "MNGT 10407" });
@@ -116,5 +116,47 @@ describe("knowledge chunk boundaries", () => {
     expect(inputs.length).toBeGreaterThan(1);
     expect(inputs.every(input => countKnowledgeTokens(input) <= EMBEDDING_INPUT_TOKEN_BUDGET)).toBe(true);
     expect(inputs.join("")).toBe(content);
+  });
+  it("keeps every input of a stored page with an inline image within the byte limit", () => {
+    const image = "iVBORw0KGgoAAAANSUhEUgAA+/".repeat(2_000);
+    const content = `# Contact\nCall us any weekday.\n![map](data:image/png;base64,${image})\nWe reply within a day.`;
+    const inputs = embeddingInputsForChunk(content);
+    expect(inputs.length).toBeGreaterThan(1);
+    expect(inputs.every(input => Buffer.byteLength(input, "utf8") <= EMBEDDING_INPUT_MAX_BYTES)).toBe(true);
+    // Only whitespace at a cut is dropped.
+    expect(inputs.join("").replace(/\s/g, "")).toBe(content.replace(/\s/g, ""));
+  });
+});
+
+describe("searchPhrasings", () => {
+  it("keeps the caller's words first, drops blank and repeated phrasings, and reads three at most", () => {
+    expect(searchPhrasings(" Combien coûte un appel ? ", ["How much does a call cost?", "", "combien coûte un appel ?", "Call price", "Fourth"])).toEqual(["Combien coûte un appel ?", "How much does a call cost?", "Call price"]);
+    expect(searchPhrasings("Hours?")).toEqual(["Hours?"]);
+  });
+});
+
+describe("connectionLimiter", () => {
+  it("runs at most the limit at once and starts the rest in order", async () => {
+    const limit = connectionLimiter(2);
+    let running = 0;
+    let most = 0;
+    const started: number[] = [];
+    const task = (id: number) => limit(async () => {
+      started.push(id);
+      running += 1;
+      most = Math.max(most, running);
+      await new Promise(resolve => setTimeout(resolve, 5));
+      running -= 1;
+      return id;
+    });
+    await expect(Promise.all([1, 2, 3, 4, 5].map(task))).resolves.toEqual([1, 2, 3, 4, 5]);
+    expect(most).toBe(2);
+    expect(started).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it("frees a place when a task fails", async () => {
+    const limit = connectionLimiter(1);
+    await expect(limit(async () => { throw new Error("query failed"); })).rejects.toThrow("query failed");
+    await expect(limit(async () => "next")).resolves.toBe("next");
   });
 });
