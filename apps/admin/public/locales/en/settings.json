@@ -460,7 +460,8 @@
     },
     "toast": {
       "changed": "Phone number changed. Your previous number will stay active for 30 days.",
-      "added": "Phone number added."
+      "added": "Phone number added.",
+      "pending": "Your number will be ready within 20 business days, and we'll email you then."
     },
     "numbersUnavailable": "Phone numbers aren't set up on this dashboard yet. Ask whoever runs it to connect a phone provider.",
     "extra": {
@@ -474,6 +475,13 @@
       "priceChanged": "The price changed. Search again to see it.",
       "unavailable": "This workspace can't buy more numbers."
     },
+    "city": {
+      "header": "City",
+      "empty": "No cities are available right now.",
+      "failed": "We couldn't order that number. Try again."
+    },
+    "carrierUnavailable": "We can't set up a number right now. Please try again later.",
+    "onOrder": "{{number}} will be ready within 20 business days, and we'll email you then.",
     "countryUnavailable": "Phone numbers aren't available.",
     "planRequired": "To get a number, choose a plan.",
     "registration": {

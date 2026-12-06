@@ -468,7 +468,8 @@
     },
     "toast": {
       "changed": "Número de teléfono cambiado. Su número anterior seguirá activo durante 30 días.",
-      "added": "Número de teléfono agregado."
+      "added": "Número de teléfono agregado.",
+      "pending": "Su número estará listo en un máximo de 20 días hábiles, y le escribiremos entonces."
     },
     "numbersUnavailable": "Los números de teléfono aún no están configurados en este panel. Pida a quien lo administra que conecte un proveedor de telefonía.",
     "extra": {
@@ -482,6 +483,13 @@
       "priceChanged": "El precio cambió. Busque de nuevo para verlo.",
       "unavailable": "Este espacio de trabajo no puede comprar más números."
     },
+    "city": {
+      "header": "Ciudad",
+      "empty": "No hay ciudades disponibles ahora.",
+      "failed": "No pudimos pedir ese número. Inténtalo de nuevo."
+    },
+    "carrierUnavailable": "No podemos preparar un número ahora. Inténtelo de nuevo más tarde.",
+    "onOrder": "El {{number}} estará listo en un máximo de 20 días hábiles, y le escribiremos entonces.",
     "countryUnavailable": "Los números de teléfono no están disponibles.",
     "planRequired": "Para obtener un número, elija un plan.",
     "registration": {
