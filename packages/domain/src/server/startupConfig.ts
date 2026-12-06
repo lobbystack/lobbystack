@@ -6,7 +6,7 @@ import { CARRIER_IDS, type CarrierId } from "@lobbystack/providers/telephony/typ
 import { parseDeploymentMode, partnerFeatures } from "@lobbystack/shared";
 import { emitInfoLog, emitWarnLog, telemetryRelease } from "@lobbystack/telemetry/node";
 
-import { numberRegistrationCountries } from "./numberRegistrationCountries";
+import { listedNumberRegistrationCountries } from "./numberRegistrationCountries";
 import { numberTrialMarkSecretWarning } from "./numberTrialMarks";
 
 // The line the admin and the worker each log when they start, so anyone with
@@ -129,7 +129,7 @@ export function startupConfig(service: StartupService, input: { version: string;
   const env = input.env ?? process.env;
   const carriers = Object.fromEntries(CARRIER_IDS.map((carrier) => [carrier, carrierConfigured(carrier, env)])) as Record<CarrierId, boolean>;
   const { routes, invalid } = parsedRouting(env);
-  const registrationCountries = numberRegistrationCountries(env);
+  const registrationCountries = listedNumberRegistrationCountries(env);
   const missing: Record<string, string[]> = {};
   const noCredentials: Record<string, CarrierId> = {};
 
