@@ -169,7 +169,7 @@ export function PartnerSetupGuide({ initial }: { initial: PartnerSetupGuideData 
               <AccordionItem key={step.id} value={step.id}>
                 <AccordionTrigger aria-disabled={finishedStep || undefined} className={finishedStep ? "cursor-default px-5 py-3 [&_[data-icon=inline-end]]:opacity-0" : "px-5 py-3"} tabIndex={finishedStep ? -1 : undefined}>
                   <span className="flex min-w-0 items-start gap-3">
-                    <StepMarker completed={finishedStep} />
+                    <StepMarker className="bg-popover" completed={finishedStep} />
                     <span className="flex min-w-0 flex-col gap-0.5 pt-0.5">
                       <span className={finishedStep ? "type-body text-muted-foreground line-through decoration-muted-foreground/70" : "type-body"}>{t(`setupGuide.steps.${step.id}.title`)}</span>
                       {waiting ? <span className="type-body-muted">{t("setupGuide.ownerWaiting")}</span> : null}
