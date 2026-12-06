@@ -590,6 +590,35 @@ describe("LiveCallController delegation", () => {
       });
     });
 
+    // The transfer goes ahead anyway, so a caller who spoke again still hears
+    // it, and the safety step before it.
+    it("says a transfer that started, safety step first, even when the caller spoke again", async () => {
+      const transfer = { toolCalls: [{ toolCallId: "t1", toolName: "transferCall" }], toolResults: [{ toolCallId: "t1", toolName: "transferCall", input: { callerRequested: false, urgent: true, safetyStep: "Leave the house now" }, output: { ok: true, transferring: true } }] };
+      let finishFirst!: () => void;
+      const firstDone = new Promise<void>((resolve) => { finishFirst = resolve; });
+      let calls = 0;
+      const { socket, delegations } = setup({
+        generate: async ({ onStepEnd }) => {
+          calls += 1;
+          if (calls > 1) return structured({ answer: "Someone will be with you shortly." });
+          await firstDone;
+          onStepEnd?.(transfer);
+          return { text: "", output: undefined, steps: [transfer] };
+        },
+      });
+      delegate(socket, "item_1", "I smell gas in the kitchen.", 1_000);
+      await vi.waitFor(() => expect(calls).toBe(1));
+      delegate(socket, "item_2", "Hello? Are you there?", 3_000);
+      finishFirst();
+      await vi.waitFor(() => expect(delegations).toHaveLength(2));
+      expect(delegations.map((timing) => timing.superseded)).toEqual([false, false]);
+      // GPT-Live hears the transfer once, then the newer request's answer.
+      expect(answers(socket)).toHaveLength(2);
+      expect(answers(socket)[0]).toBe("Safety step for the caller first: Leave the house now. The call is being transferred to a person at the business now.");
+      expect(answers(socket)[1]).toMatch(/^Someone will be with you shortly\./);
+      expect(sentOfType(socket, "session.thinking.append").filter((event) => event.delegation_id === "item_1")).toEqual([]);
+    });
+
     // A blank answer fell back to the reply's raw text, the JSON, and GPT-Live read it out unguarded.
     it("speaks the next step of a blank answer, and still drops a repeated offer", async () => {
       const spoken = await run([structured({ answer: "" }), structured({ answer: " ", nextStep: "Can I pass this on to the team?" })]);
