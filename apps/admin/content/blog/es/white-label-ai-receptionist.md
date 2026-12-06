@@ -97,7 +97,7 @@ Las agencias venden la misma configuración muchas veces, así que creamos tres 
 
 Las **plantillas** copian los ajustes de la recepcionista de un negocio, sus horarios, servicios, reglas, preguntas frecuentes, SMS y documentos. Dejan fuera lo que pertenece a un solo negocio: su nombre, su sitio web, sus números, su propietario y el saludo que lo nombra. Las plantillas usan el mismo formato de archivo que `lobbystack onboard`, nuestra herramienta de línea de comandos, así que solo mantenemos un formato.
 
-Las **demos** crean una recepcionista a partir del sitio web de un cliente potencial. La agencia la publica, envía un enlace seguro en su propio dominio, y el cliente potencial habla con una recepcionista que ya conoce su negocio. Cuando la reclama, la demo pasa a ser uno de los negocios del socio, con el cliente potencial como propietario. Las llamadas de demo usan la bolsa del socio como las de cualquier cliente, así que un socio en Free puede hacer algunas demos con sus 30 minutos.
+Las **demos** crean una recepcionista a partir del sitio web de un cliente potencial. La agencia la publica, envía un enlace seguro en su propio dominio, y el cliente potencial habla con una recepcionista que ya conoce su negocio. Cuando la reclama, la demo pasa a ser uno de los negocios del socio, con el cliente potencial como propietario. Las llamadas de demo usan la bolsa del socio como las de cualquier cliente, así que un socio en Free puede hacer algunas demos con sus 30 minutos al mes.
 
 Las **claves de plataforma** permiten que el código de la agencia cree negocios a través de la [API v1](/es/docs/api/). El socio crea las claves en su consola, y cada clave solo llega a los negocios de ese socio. La misma clave funciona con `lobbystack onboard`, que crea un negocio a partir de un archivo YAML y, si lo vuelve a ejecutar, solo cambia lo que difiere.
 
@@ -145,7 +145,7 @@ Es una recepcionista con IA que una agencia o un revendedor vende a sus clientes
 
 ### ¿Cuánto cuesta LobbyStack White Label?
 
-El nivel Free cuesta $0 e incluye 30 minutos de voz, 50 chats y un número de prueba de 14 días. Los niveles de pago cuestan $49, $199 y $499 al mes, en octubre de 2026, cada uno con una bolsa compartida más grande y números de teléfono incluidos.
+El nivel Free cuesta $0 e incluye 30 minutos de voz y 50 chats al mes, además de un número de prueba de 14 días. Los niveles de pago cuestan $49, $199 y $499 al mes, en octubre de 2026, cada uno con una bolsa compartida más grande y números de teléfono incluidos.
 
 ### ¿Puedo autoalojar LobbyStack White Label?
 

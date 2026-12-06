@@ -62,6 +62,14 @@ it.each(["login", "signup"] as const)("records a finished Google %s with its sou
   expect(analytics.record).toHaveBeenCalledExactlyOnceWith(`web.auth.${event}_succeeded`, { method: "google", source: "calculator" });
 });
 
+it("records no Google sign-in for a Google error return, even when another tab already signed in", async () => {
+  stubFetch({ user: { id: "user" }, session: { id: "session" } });
+  window.history.replaceState(null, "", "/en/signup?returnTo=%2Fagent&google=error&error=state_mismatch");
+  render(<GuestAuthCard mode="signup" />);
+  await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/agent"));
+  expect(analytics.record).not.toHaveBeenCalled();
+});
+
 describe("the plan picked on the pricing page", () => {
   afterEach(() => { localStorage.clear(); vi.restoreAllMocks(); });
 

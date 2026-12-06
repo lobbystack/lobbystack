@@ -15,7 +15,8 @@
     "test": "vitest run --passWithNoTests",
     "e2e": "playwright test",
     "e2e:parity": "playwright test --config playwright.parity.config.ts",
-    "e2e:parity:certify": "node ../../scripts/admin-ui-visual-certify.mjs"
+    "e2e:parity:certify": "node ../../scripts/admin-ui-visual-certify.mjs",
+    "knowledge:benchmark:pages": "tsx --tsconfig tsconfig.json scripts/knowledge/search-benchmark-pages.ts"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.190",

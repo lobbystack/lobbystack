@@ -15,7 +15,7 @@ canonicalSlug: "ruby-receptionists-alternative"
 
 **Cene Ruby Receptionists** počinju od $250 mesečno za 50 minuta, zatim $395 za 100, $720 za 200 i $1,725 za 500, prema stanju od 10. oktobra 2026. Ruby centar za pomoć naplaćuje dodatne minute od $5.40 do $4.00 na tim paketima. Ruby zaokružuje svaki poziv naviše na sledeći minut i računa vreme čekanja.
 
-LobbyStack je napisao ovu stranicu i prodaje AI recepcionera koji je konkurent servisu Ruby. Ova dva servisa se javljaju na Vaš telefon na različite načine: kod servisa Ruby poziv prima obučena osoba, a kod LobbyStack-a AI. Naš [paket Starter](/sr/pricing/) košta $30 mesečno za 150 minuta, sa zakazivanjem i preusmeravanjem. Besplatni paket daje 30 minuta razgovora i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Nijedan LobbyStack paket nema naknadu za podešavanje. Ruby stranicu sa cenama, česta pitanja, uslove i centar za pomoć pročitali smo 10. oktobra 2026, a linkove smo stavili u odeljak Izvori.
+LobbyStack je napisao ovu stranicu i prodaje AI recepcionera koji je konkurent servisu Ruby. Ova dva servisa se javljaju na Vaš telefon na različite načine: kod servisa Ruby poziv prima obučena osoba, a kod LobbyStack-a AI. Naš [paket Starter](/sr/pricing/) košta $30 mesečno za 150 minuta, sa zakazivanjem i preusmeravanjem. Besplatni paket daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Nijedan LobbyStack paket nema naknadu za podešavanje. Ruby stranicu sa cenama, česta pitanja, uslove i centar za pomoć pročitali smo 10. oktobra 2026, a linkove smo stavili u odeljak Izvori.
 
 ## Šta je Ruby virtuelna recepcija?
 
@@ -92,11 +92,11 @@ Za cene drugih usluga sa živim recepcionerima, pogledajte [koliko košta usluga
 | Veći paketi | $720 za 200 minuta, $1,725 za 500 | $100 za 500 minuta (Pro) |
 | Dodatni minuti | $5.40 do $3.30 po minutu, prema Ruby centru za pomoć | $0.20 na paketu Starter, $0.18 na paketu Pro, uz opcionu gornju granicu potrošnje |
 | Jedinica naplate | Svaki poziv se zaokružuje naviše na sledećih 60 sekundi; računaju se čekanje i rad posle poziva | Po sekundi; pozivi kraći od 10 sekundi i pozivi koje recepcioner prekine kao spam se ne računaju |
-| Isprobavanje | Garancija povraćaja novca za nove korisnike: 21 dan ili 500 minuta | Besplatan paket: 30 minuta razgovora, bez kartice, broj iz SAD ili Kanade besplatno 14 dana |
+| Isprobavanje | Garancija povraćaja novca za nove korisnike: 21 dan ili 500 minuta | Besplatan paket: 30 minuta razgovora mesečno, bez kartice, broj iz SAD ili Kanade besplatno 14 dana |
 | Promena paketa | Viši paket važi najmanje tri perioda; niži posle tri | Prelazak na viši ili niži paket ili otkaz u podešavanjima naplate, bez naknade za otkazivanje |
 | Jezici pozivalaca | Engleski i španski | Govori više od 70 jezika, uključujući španski |
 | Zakazivanje | Recepcioneri zakazuju termine | Samo u Google Calendar, Cal.com ili Calendly |
-| Preusmeravanje | Na broj koji izaberete; van Severne Amerike moguće su dodatne naknade | Preusmeravanje bez najave na jedan broj po firmi |
+| Preusmeravanje | Na broj koji izaberete; van Severne Amerike moguće su dodatne naknade | Preusmeravanje bez najave na Vaš broj ili na zaposlenog po imenu |
 | Poruke | E-pošta, SMS ili obaveštenje u aplikaciji | Obaveštenje e-poštom kada primi poruku; SMS obaveštenja opciono |
 | Evidencija poziva | AI transkripti poziva i govorne pošte | Snimak, transkript i rezime svakog poziva |
 | Druge usluge | Naplata, formulari za prijem klijenata, odlazni pozivi, chat na sajtu | Nijedna; odgovara na telefonske pozive |
@@ -142,13 +142,13 @@ Ruby stavlja obučenu osobu na svaki poziv koji primi, a to LobbyStack ne može 
 
 - Recepcionere koji govore španski na svakom paketu, bez doplate. Jedan odgovor u čestim pitanjima kaže da je usluga dostupna 0-24, a drugi ograničava dvojezičnu uslugu na radne dane od 8 do 21 čas po istočnom američkom vremenu, pa pitajte šta važi.
 - Naplatu, formulare za prijem klijenata i odlazne pozive.
-- Preusmeravanje na broj koji izaberete. LobbyStack preusmerava bez najave na jedan broj.
+- Preusmeravanje na broj koji izaberete. LobbyStack preusmerava bez najave na Vaš broj ili na zaposlenog koga pozivalac imenuje.
 - Chat na sajtu u istom nalogu, kao i pozive i SMS sa broja Vaše firme.
 - Hostovanje Vašeg broja, koje može da zameni Vašu telefonsku uslugu.
 - Usluge u skladu sa HIPAA, prema stranici sa cenama. LobbyStack ne tvrdi da je u skladu sa HIPAA.
 - Više od 20 godina rada sa malim firmama, prema Ruby početnoj stranici.
 
-LobbyStack ima nedostatke koji mogu da ga isključe. Nijedna osoba se ne javlja. Njegov AI ne odgovara na SMS poruke, pa Vaš tim na njih odgovara ručno sa kontrolne table. Zakazuje samo u Google Calendar, Cal.com ili Calendly, preusmerava na jedan broj, ne nudi chat na sajtu i sa CRM sistemima i poslovnim softverom se povezuje preko webhookova i API-ja, bez nativne integracije.
+LobbyStack ima nedostatke koji mogu da ga isključe. Nijedna osoba se ne javlja. Njegov AI ne odgovara na SMS poruke, pa Vaš tim na njih odgovara ručno sa kontrolne table. Zakazuje samo u Google Calendar, Cal.com ili Calendly, preusmerava samo na Vaš broj ili na imenovanog zaposlenog, ne nudi chat na sajtu i sa CRM sistemima i poslovnim softverom se povezuje preko webhookova i API-ja, bez nativne integracije.
 
 ## Kada je LobbyStack bolji izbor
 

@@ -137,9 +137,9 @@ Rosie paket od $49 zakazuje samo preko linka u SMS poruci i nema preusmeravanje.
 
 LobbyStack paket Starter košta $30 mesečno za 150 minuta, a zatim $0.20 po minutu. Pro košta $100 za 500 minuta, a zatim $0.18. Uz godišnje plaćanje koštaju $24 i $80 mesečno, a nijedan paket nema naknadu za aktivaciju. LobbyStack meri potrošnju u sekundama i ne naplaćuje spam ni pozive kraće od 10 sekundi. Starter prima do 10 poziva istovremeno, Pro nema ograničenje, a istovremeni pozivi troše iste minute.
 
-LobbyStack govori više od 70 jezika na OpenAI GPT-Live modelu, uključujući španski i srpski. Recepcioner odgovara na jeziku pozivaoca. Vi mu kažete koji su pozivi hitni, na primer voda koja ne prestaje da teče ili kanalizacija koja se vraća kroz odvod, a on ih prebacuje na jedan broj. Ako prebacivanje ne uspe, kaže to pozivaocu, ponudi da primi poruku, a Vaš tim može da dobije upozorenje "Live call transfer failed". Zakazuje u Google Calendar, Cal.com ili Calendly i, kada pozivalac pristane, šalje SMS potvrdu i podsetnik 24 sata ranije na brojeve iz SAD i Kanade. Svaki poziv ostavlja rezime, transkript i snimak na kontrolnoj tabli, a Vi dobijate imejl kada recepcioner primi poruku.
+LobbyStack govori više od 70 jezika na OpenAI GPT-Live modelu, uključujući španski i srpski. Recepcioner odgovara na jeziku pozivaoca. Vi mu kažete koji su pozivi hitni, na primer voda koja ne prestaje da teče ili kanalizacija koja se vraća kroz odvod, a on ih prebacuje na Vaš broj za preusmeravanje. Ako prebacivanje ne uspe, kaže to pozivaocu, ponudi da primi poruku, a Vaš tim može da dobije upozorenje "Live call transfer failed". Zakazuje u Google Calendar, Cal.com ili Calendly i, kada pozivalac pristane, šalje SMS potvrdu i podsetnik 24 sata ranije na brojeve iz SAD i Kanade. Svaki poziv ostavlja rezime, transkript i snimak na kontrolnoj tabli, a Vi dobijate imejl kada recepcioner primi poruku.
 
-Ne sinhronizuje se sa ServiceTitan-om, Housecall Pro-om ni Jobber-om, a od kalendara radi samo sa Google Calendar-om, Cal.com-om i Calendly-jem. Prebacivanje ide na jedan broj, bez kratkog izveštaja, i nema rotacije dežurstava. Iza njega ne stoje ljudski agenti, a AI ne odgovara na SMS poruke. Besplatni paket daje 30 minuta razgovora i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Pogledajte kako radi sa hitnim pozivima na stranici [AI recepcioner za vodoinstalatere](/sr/solutions/ai-receptionist-for-plumbers/).
+Ne sinhronizuje se sa ServiceTitan-om, Housecall Pro-om ni Jobber-om, a od kalendara radi samo sa Google Calendar-om, Cal.com-om i Calendly-jem. Hitni pozivi idu na Vaš broj za preusmeravanje, bez kratkog izveštaja, i nema rotacije dežurstava. Iza njega ne stoje ljudski agenti, a AI ne odgovara na SMS poruke. Besplatni paket daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Pogledajte kako radi sa hitnim pozivima na stranici [AI recepcioner za vodoinstalatere](/sr/solutions/ai-receptionist-for-plumbers/).
 
 ## Koliko košta usluga odgovaranja na pozive za vodoinstalatere?
 
@@ -173,7 +173,7 @@ LobbyStack nema naknadu za aktivaciju ni na jednom paketu. Na paketima Starter i
 
 ## Ko se javlja kada u 2 ujutru pukne cev ili se izlije kanalizacija?
 
-Usluga koja prati Vaš raspored dežurstava može da dođe do onoga ko te noći dežura. A Message Center, MAP i SAS kažu da to rade. Većina AI usluga šalje hitne pozive na jedan broj za eskalaciju, redom pokušava kratak spisak kontakata ili zvoni celom timu. LobbyStack koristi jedan broj.
+Usluga koja prati Vaš raspored dežurstava može da dođe do onoga ko te noći dežura. A Message Center, MAP i SAS kažu da to rade. Većina AI usluga šalje hitne pozive na jedan broj za eskalaciju, redom pokušava kratak spisak kontakata ili zvoni celom timu. LobbyStack ih šalje na Vaš broj za preusmeravanje.
 
 | Usluga | Šta njene stranice kažu o hitnim slučajevima | Raspored dežurstava | Jezici |
 |---|---|---|---|
@@ -190,7 +190,7 @@ Usluga koja prati Vaš raspored dežurstava može da dođe do onoga ko te noći 
 | Avoca | Primer dnevnika prikazuje puklu cev i izlivanje kanalizacije sa oznakom "Routed to Tech" | Nije opisano | Nije navedeno |
 | Goodcall | Usmerava po "burst pipe, flooding, and sewer backup"; pokušava do tri kontakta | Nije opisano | Nije objavljeno |
 | Rosie | Ne može da pošalje vodoinstalatera; daje uputstva van radnog vremena i obaveštava Vas | Kaskadno preusmeravanje na paketu od $299 | Engleski, španski |
-| LobbyStack (naš) | Vi određujete koji su pozivi hitni; prebacivanje na jedan broj; poruka i upozorenje ako prebacivanje ne uspe | Jedan broj za prebacivanje | Govori više od 70 jezika |
+| LobbyStack (naš) | Vi određujete koji su pozivi hitni; prebacivanje na Vaš broj za preusmeravanje; poruka i upozorenje ako prebacivanje ne uspe | Bez rasporeda; broj za preusmeravanje menjate u podešavanjima | Govori više od 70 jezika |
 
 ### Usluge koje prate raspored dežurstava
 
@@ -230,7 +230,7 @@ Sa telefonskog računa uzmite broj poziva i prosečno trajanje za najprometniji 
 
 ### 2. Obavite tri probna poziva pre potpisivanja
 
-Pozovite svakog finalistu tri puta: pukla cev u 2 ujutru dok voda još teče, izlivanje kanalizacije u podrumu i zahtev za ponudu za bojler. Jedan poziv obavite na španskom ako ga Vaše mušterije govore. Proverite ko se javio, šta piše u rezimeu i da li je dežurni vodoinstalater dobio poziv. Probe: PATLive 14 dana, SAS 14 dana ili 200 minuta, Rosie 7 dana, besplatne probe kod MAP-a i Housecall Pro-a, Smith.ai paket AI Free, i besplatni LobbyStack paket sa 30 minuta i brojem iz SAD ili Kanade besplatno 14 dana.
+Pozovite svakog finalistu tri puta: pukla cev u 2 ujutru dok voda još teče, izlivanje kanalizacije u podrumu i zahtev za ponudu za bojler. Jedan poziv obavite na španskom ako ga Vaše mušterije govore. Proverite ko se javio, šta piše u rezimeu i da li je dežurni vodoinstalater dobio poziv. Probe: PATLive 14 dana, SAS 14 dana ili 200 minuta, Rosie 7 dana, besplatne probe kod MAP-a i Housecall Pro-a, Smith.ai paket AI Free, i besplatni LobbyStack paket sa 30 minuta mesečno i brojem iz SAD ili Kanade besplatno 14 dana.
 
 ### 3. Pročitajte uslove naplate i naknade
 
@@ -244,7 +244,7 @@ Preusmerite postojeći broj kod svog operatera za višak poziva, pozive van radn
 
 ### Postoji li besplatna usluga odgovaranja na pozive za vodoinstalatere?
 
-Nijedna usluga uživo sa ovog spiska nije besplatna; najbliže su probe. Smith.ai paket AI Free pokriva 25 stvarnih poziva mesečno, a zatim naplaćuje $3.00 po pozivu. Besplatni LobbyStack paket daje 30 minuta razgovora i broj iz SAD ili Kanade besplatno 14 dana, bez kartice, pa dve nedelje može da odgovara na Vašu poslovnu liniju ako je prosledite.
+Nijedna usluga uživo sa ovog spiska nije besplatna; najbliže su probe. Smith.ai paket AI Free pokriva 25 stvarnih poziva mesečno, a zatim naplaćuje $3.00 po pozivu. Besplatni LobbyStack paket daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice, pa dve nedelje može da odgovara na Vašu poslovnu liniju ako je prosledite.
 
 ### Mogu li da koristim uslugu samo van radnog vremena?
 
@@ -289,4 +289,4 @@ Izvori:
 - **Jobber ili Housecall Pro:** prvo probajte ugrađenog recepcionera.
 - **Zakazivanje u Google Calendar, Cal.com ili Calendly, višak poziva i pozivi van radnog vremena za $30 do $100 mesečno, uz pozivaoce na drugim jezicima:** LobbyStack.
 
-Želite da čujete kako LobbyStack prima poziv zbog pukle cevi pre nego što platite? [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) i testirajte ga sa 30 minuta razgovora i besplatnim brojem na 14 dana, bez kartice. Plaćeni paketi nemaju naknadu za aktivaciju. Zatim pogledajte kako rade hitni pozivi, zakazivanje i prebacivanje na stranici [AI recepcioner za vodoinstalatere](/sr/solutions/ai-receptionist-for-plumbers/).
+Želite da čujete kako LobbyStack prima poziv zbog pukle cevi pre nego što platite? [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) i testirajte ga sa 30 minuta razgovora mesečno i besplatnim brojem na 14 dana, bez kartice. Plaćeni paketi nemaju naknadu za aktivaciju. Zatim pogledajte kako rade hitni pozivi, zakazivanje i prebacivanje na stranici [AI recepcioner za vodoinstalatere](/sr/solutions/ai-receptionist-for-plumbers/).

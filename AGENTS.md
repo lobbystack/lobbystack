@@ -102,6 +102,8 @@ A refusal says the action isn't possible, never why. Keep security, verification
 - "Verify your mobile number" as a subtitle under a title
 - "Set your device to your local time zone to get a phone number."
 
+Internal limits, ceilings and safety rules never appear in customer-facing copy, docs, the changelog or PR text.
+
 ## Testing
 
 - Vitest is the default test runner; keep `*.test.ts` and `*.test.tsx` near their source.

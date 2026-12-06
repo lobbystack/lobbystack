@@ -649,7 +649,8 @@ describe.skipIf(!testUrl)("reliability against dedicated PostgreSQL roles", () =
       await tx.execute(sql`set local session authorization lobbystack_dispatcher`);
       const db = tx as unknown as Database;
       expect((await listSummaryBackfillBusinesses(db)).filter((id) => all.has(id)).sort()).toEqual([withSnippet, withDocument, written, summaryOnly, previousFormat].sort());
-      expect((await listReembedBusinesses(db, "current")).filter((id) => all.has(id)).sort()).toEqual([otherModel, neverEmbedded, failed].sort());
+      // An entry not embedded yet needs the job too (migration 0244).
+      expect((await listReembedBusinesses(db, "current")).filter((id) => all.has(id)).sort()).toEqual([withSnippet, generated, summaryOnly, previousFormat, otherModel, neverEmbedded, failed].sort());
       await tx.execute(sql`reset session authorization`);
     });
   });
@@ -816,10 +817,10 @@ describe.skipIf(!testUrl)("reliability against dedicated PostgreSQL roles", () =
       const businessId = randomUUID();
       const periodKey = periodKeyFor();
       await tx.insert(businesses).values({ id: businessId, slug: businessId, name: "Allowance read test", timezone: "UTC", businessType: "test" });
-      // The free plan's 30 minutes and 5 website chats are used up.
+      // The free plan's 30 minutes and 50 website chats are used up.
       await tx.insert(billingUsageEvents).values([
         { businessId, periodKey, sourceKey: `voice:${randomUUID()}`, usageKind: "voice_seconds", quantity: 1_800, planAtRecordTime: "free_cloud", syncStatus: "skipped" },
-        ...Array.from({ length: 5 }, () => ({ businessId, periodKey, sourceKey: `chat:${randomUUID()}`, usageKind: "chat_ai_tokens", quantity: 1, planAtRecordTime: "free_cloud", syncStatus: "skipped" })),
+        ...Array.from({ length: 50 }, () => ({ businessId, periodKey, sourceKey: `chat:${randomUUID()}`, usageKind: "chat_ai_tokens", quantity: 1, planAtRecordTime: "free_cloud", syncStatus: "skipped" })),
       ]);
       await tx.execute(sql`set local role lobbystack_worker`);
       const db = tx as unknown as Database;

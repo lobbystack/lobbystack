@@ -7,7 +7,8 @@ import type { z } from "zod";
 const DEFAULT_BASE_URL = "https://api.openai.com/v1";
 const DEFAULT_MODEL = "gpt-6-luna";
 const DEFAULT_REASONING_EFFORT = "high";
-const REASONING_EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh"] as const;
+// The efforts gpt-6-luna accepts.
+const REASONING_EFFORTS = ["none", "low", "medium", "high", "xhigh", "max"] as const;
 type ReasoningEffort = (typeof REASONING_EFFORTS)[number];
 const SERVICE_TIERS = ["auto", "default", "flex", "priority"] as const;
 type ServiceTier = (typeof SERVICE_TIERS)[number];
@@ -82,6 +83,33 @@ export function describeAgentUsage(raw: LanguageModelUsage | undefined, latencyM
 function reasoningEffort(environment: AgentModelEnvironment): ReasoningEffort {
   const value = environment.AI_CHAT_REASONING_EFFORT?.trim();
   return (REASONING_EFFORTS as readonly string[]).includes(value ?? "") ? value as ReasoningEffort : DEFAULT_REASONING_EFFORT;
+}
+
+/**
+ * A written reply's cap on each model step's output, so no reply runs long
+ * even when a visitor talks the model past its instructions, which keep the
+ * visible reply to about 100 words.
+ */
+export const WEB_CHAT_MAX_OUTPUT_TOKENS = 4_000;
+
+/**
+ * The same cap when the model reasons. OpenAI counts reasoning tokens toward
+ * max_output_tokens, and at high effort a step can reason for thousands of
+ * tokens before it writes, so 4,000 left some replies cut mid-sentence.
+ * OpenAI's reasoning guide suggests reserving at least 25,000 tokens for
+ * reasoning and output. A step that would have fit 4,000 costs the same;
+ * only a long one now gets to finish.
+ */
+export const REASONING_WEB_CHAT_MAX_OUTPUT_TOKENS = 25_000;
+
+/** Whether the chat model reasons: OpenAI's Responses API with any effort above none. */
+function chatModelReasons(environment: AgentModelEnvironment): boolean {
+  return usesOpenAI(environment) && reasoningEffort(environment) !== "none";
+}
+
+/** The cap on each model step's output in a written reply, for the chat model AI_CHAT_* sets. */
+export function writtenReplyMaxOutputTokens(environment: AgentModelEnvironment = process.env): number {
+  return chatModelReasons(environment) ? REASONING_WEB_CHAT_MAX_OUTPUT_TOKENS : WEB_CHAT_MAX_OUTPUT_TOKENS;
 }
 
 const DEFAULT_TASK_REASONING_EFFORT: ReasoningEffort = "low";

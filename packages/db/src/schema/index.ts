@@ -821,6 +821,8 @@ export const numberWaitlist = pgTable("number_waitlist", {
   businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   countryCode: varchar("country_code", { length: 2 }).notNull(),
+  // When the worker queued the email that numbers opened in the country (migration 0245); null until then.
+  notifiedAt: timestamp("notified_at", { withTimezone: true }),
   ...timestamps,
 }, (table) => [uniqueIndex("number_waitlist_business_country_unique").on(table.businessId, table.countryCode)]);
 
@@ -1361,6 +1363,9 @@ export const knowledgeSnippets = pgTable(
     active: boolean("active").default(true).notNull(),
     // The one agent that uses this entry, or null when every agent does (migration 0208).
     agentId: uuid("agent_id"),
+    // The title and content's embedding, for search by meaning (migration 0244). A trigger clears both when either changes.
+    embedding: vector("embedding"),
+    embeddingFingerprint: varchar("embedding_fingerprint", { length: 64 }),
     ...legacyId,
     ...timestamps,
   },
@@ -1954,6 +1959,8 @@ export const businessNumberCharges = pgTable(
     startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
     monthsSettled: integer("months_settled").default(0).notNull(),
     monthsCharged: integer("months_charged").default(0).notNull(),
+    // A number bought under the business's own carrier registration (migration 0243): billed at the carrier's price even as the business's first number.
+    billedAtCost: boolean("billed_at_cost").default(false).notNull(),
     ...timestamps,
   },
   (table) => [
@@ -2840,3 +2847,43 @@ export const schema = {
 };
 
 export type Schema = typeof schema;
+
+// A business's own registration with a carrier for a country that needs one (migration 0242): a Twilio bundle or a Telnyx requirement group. Carrier IDs and the review's outcome only; the submitted names, numbers and documents stay with the carrier.
+export const numberRegistrations = pgTable(
+  "number_registrations",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    carrier: varchar("carrier", { length: 32 }).notNull(),
+    countryCode: varchar("country_code", { length: 2 }).notNull(),
+    numberKind: varchar("number_kind", { length: 16 }).$type<"local" | "mobile" | "toll_free">().notNull(),
+    status: varchar("status", { length: 24 }).$type<"submitting" | "in_review" | "approved" | "rejected" | "failed" | "canceled">().default("submitting").notNull(),
+    carrierRegistrationId: varchar("carrier_registration_id", { length: 128 }),
+    carrierEndUserId: varchar("carrier_end_user_id", { length: 128 }),
+    carrierAddressId: varchar("carrier_address_id", { length: 128 }),
+    carrierDocumentIds: jsonb("carrier_document_ids").$type<string[]>().default([]).notNull(),
+    selection: jsonb("selection").$type<{ areaCode?: string; city?: string; regionCode?: string; preferredE164?: string }>().default({}).notNull(),
+    monthlyPriceCents: integer("monthly_price_cents"),
+    // Submitted for the free trial (migration 0243): its number starts the trial unless the business pays by the time it's bought.
+    trial: boolean("trial").default(false).notNull(),
+    // The device, browser time zone and keyed trial marks a trial registration came with, which its trial's claim checks and records.
+    trialDeviceHash: text("trial_device_hash"),
+    trialBrowserTimezone: text("trial_browser_timezone"),
+    trialUserKey: text("trial_user_key"),
+    trialPhoneKey: text("trial_phone_key"),
+    trialKeyVersion: smallint("trial_key_version"),
+    rejectionReason: text("rejection_reason"),
+    rejectedFields: jsonb("rejected_fields").$type<string[]>().default([]).notNull(),
+    claimId: uuid("claim_id").references(() => onboardingNumberClaimEvents.id, { onDelete: "set null" }),
+    submittedAt: timestamp("submitted_at", { withTimezone: true }),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (table) => [
+    uniqueIndex("number_registrations_open_unique").on(table.businessId, table.countryCode, table.numberKind).where(sql`status IN ('submitting', 'in_review', 'approved')`),
+    index("number_registrations_business_idx").on(table.businessId, table.createdAt.desc()),
+    index("number_registrations_in_review_idx").on(table.businessId, table.lastSyncedAt).where(sql`status = 'in_review'`),
+  ],
+);

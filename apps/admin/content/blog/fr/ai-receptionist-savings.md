@@ -13,7 +13,7 @@ locale: "fr"
 canonicalSlug: "ai-receptionist-savings"
 ---
 
-Le coût d'un réceptionniste IA va de 14 $ à 150 $ par mois sur la plupart des forfaits d'entrée, d'après les pages de prix de 17 fournisseurs, le nôtre compris, consultées le 9 octobre 2026. Ces forfaits incluent de 25 à 250 appels, minutes ou appelants, et la plupart facturent chaque unité supplémentaire. Le forfait gratuit de Smith.ai répond à 25 vrais appels par mois, et le forfait Gratuit de LobbyStack vous donne 30 minutes vocales et un numéro américain ou canadien gratuit pendant 14 jours.
+Le coût d'un réceptionniste IA va de 14 $ à 150 $ par mois sur la plupart des forfaits d'entrée, d'après les pages de prix de 17 fournisseurs, le nôtre compris, consultées le 9 octobre 2026. Ces forfaits incluent de 25 à 250 appels, minutes ou appelants, et la plupart facturent chaque unité supplémentaire. Le forfait gratuit de Smith.ai répond à 25 vrais appels par mois, et le forfait Gratuit de LobbyStack vous donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours.
 
 **Prix relevés le 9 octobre 2026**, en dollars américains hors taxes, sur la page de prix de chaque fournisseur. Nous avons écrit ce guide et nous vendons un réceptionniste IA : notre ligne porte donc la mention « (le nôtre) ».
 
@@ -33,7 +33,7 @@ La plupart des forfaits d'entrée coûtent de 14 $ à 150 $ par mois, des 14 $ d
 | [Dialzara](https://dialzara.com/pricing) | Business Lite 29 $ | 60 min | 0,48 $/min | Minute | Aucuns selon son site | 7 jours |
 | [ElevenLabs Reception](https://elevenlabs.io/docs/reception-ai/billing/plans-and-pricing) | Basic 29 $ (24 $ en annuel) | 75 crédits | 0,45 $ le crédit | Crédit (1 min de téléphone) | Non mentionnés | 14 jours, 30 crédits, sans carte |
 | [Zoom AI Receptionist](https://zoom.us/pricing/virtual-agent) | 29,99 $ | 100 min | Non publié | Minute | Non mentionnés | « Try for free », durée non précisée |
-| [LobbyStack](/fr/pricing/) (le nôtre) | Starter 30 $ (24 $ en annuel) | 150 min | 0,20 $/min | Seconde, prix à la minute | Aucuns | Forfait Gratuit : 30 minutes vocales, numéro américain ou canadien gratuit pendant 14 jours |
+| [LobbyStack](/fr/pricing/) (le nôtre) | Starter 30 $ (24 $ en annuel) | 150 min | 0,20 $/min | Seconde, prix à la minute | Aucuns | Forfait Gratuit : 30 minutes vocales par mois, numéro américain ou canadien gratuit pendant 14 jours |
 | [RingCentral AIR](https://www.ringcentral.com/pricing/ai-receptionist.html) | 49 $ en autonome | 100 min | 0,50 $/min | Minute, par tranches de 30 secondes | Non mentionnés | 14 jours |
 | [Rosie](https://heyrosie.com/pricing) | Professional 49 $ (41 $ en annuel) | 250 min | Passage à Scale (149 $) | Minute | Non mentionnés | 7 jours |
 | [Allo](https://www.withallo.com/pricing) | 32 $ le réceptionniste + 32 $ le poste, facturés à l'année | Non précisé | Non précisé | Prix fixe par agent | Aucuns selon son site | Aucun mentionné |
@@ -269,7 +269,7 @@ Nous avons écrit ce guide : nos propres forfaits reçoivent donc le même trait
 
 | Forfait | Prix | Inclus chaque mois | Ensuite |
 | --- | --- | --- | --- |
-| Gratuit | 0 $ | 30 minutes vocales, sans carte, numéro américain ou canadien gratuit pendant 14 jours | Les appels s'arrêtent jusqu'au mois suivant |
+| Gratuit | 0 $ | 30 minutes vocales, sans carte, numéro américain ou canadien gratuit pendant 14 jours | Les appels sont renvoyés vers votre numéro de transfert jusqu'au mois suivant |
 | Starter | 30 $/mois, ou 288 $/an (24 $/mois) | 150 minutes vocales, 50 SMS d'alerte, 20 tentatives de transfert, un numéro d'entreprise, assistance par e-mail | 0,20 $/min ; 0,02 $ par SMS ou tentative de transfert supplémentaire |
 | Pro | 100 $/mois, ou 960 $/an (80 $/mois) | 500 minutes vocales, 200 SMS d'alerte, 100 tentatives de transfert, un numéro d'entreprise, assistance prioritaire par e-mail | 0,18 $/min ; 0,02 $ par SMS ou tentative de transfert supplémentaire |
 | Enterprise | Sur mesure | Plusieurs numéros, accompagnement dédié à la mise en œuvre | Sur mesure |
@@ -283,7 +283,7 @@ Les limites de LobbyStack :
 - Le numéro du forfait Gratuit répond pendant 14 jours, et ses transferts vont uniquement vers le numéro mobile que vous avez vérifié. Pour garder un numéro, choisissez Starter ou Pro.
 - Il ne réserve que dans Google Calendar, Cal.com ou Calendly. Les CRM et les logiciels de gestion des interventions ou de cabinet dentaire ne s'y connectent que par les webhooks et l'API REST.
 - L'IA ne répond pas aux SMS. Votre équipe y répond depuis le tableau de bord.
-- Les transferts vont vers un seul numéro par entreprise, et un appel téléphonique se termine au bout de 30 minutes.
+- Les transferts vont vers votre numéro de transfert, ou vers un employé que l'appelant demande par son nom, et un appel téléphonique se termine au bout de 30 minutes.
 - Les SMS de confirmation et de rappel de rendez-vous n'atteignent que les numéros américains et canadiens.
 
 Choisissez un autre fournisseur dans ces cas :

@@ -83,7 +83,7 @@ Our [MIT license post](/blog/lobbystack-mit-license-ai-receptionist-resellers/) 
 
 On LobbyStack's cloud, you pay one tier, and every client draws on its shared pool of minutes. You can have as many businesses as you like on any tier.
 
-| Tier | Monthly price | Pool | Phone numbers | Extra minute |
+| Tier | Monthly price | Pool each month | Phone numbers | Extra minute |
 | --- | --- | --- | --- | --- |
 | Free | $0 | 30 minutes | 1 trial number for 14 days | None |
 | Starter | $49 | 250 minutes | 2 | $0.20 |

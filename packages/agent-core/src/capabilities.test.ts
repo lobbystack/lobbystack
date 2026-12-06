@@ -76,7 +76,7 @@ describe("agentCapabilities", () => {
     it("lets a phone call from a trusted number cancel and reschedule, next to a request to the team", () => {
       const { tools, live } = capabilities({}, phoneCall);
       expect(tools).toEqual(expect.arrayContaining(["lookupAppointmentForChange", "verifyAppointmentForChange", "sendAppointmentChangeOtp", "verifyAppointmentChangeOtp", "cancelAppointment", "rescheduleAppointment", "requestAppointmentCancellation"]));
-      expect(live).toContain("- Appointment changes: reschedule or cancel an appointment when the call comes from the phone number it was booked with. When it can't find or verify the appointment, as on a call from another number, the backend passes a cancellation request to the team, and the appointment stays booked until the team cancels it.");
+      expect(live).toContain("- Appointment changes: reschedule or cancel an appointment when the call comes from the number it was booked with. Otherwise the backend passes the request to the team, and the appointment stays as it is until the team acts.");
     });
 
     it("promises GPT-Live only the change the business allows", () => {
@@ -88,7 +88,7 @@ describe("agentCapabilities", () => {
       const rescheduleOnly = capabilities(changePolicy({ allowCancel: false }), phoneCall);
       expect(rescheduleOnly.tools).toContain("rescheduleAppointment");
       expect(rescheduleOnly.tools).not.toContain("cancelAppointment");
-      expect(rescheduleOnly.live).toContain("- Appointment changes: reschedule an appointment when the call comes from the phone number it was booked with. The backend passes a cancellation request to the team, and the appointment stays booked until the team cancels it.");
+      expect(rescheduleOnly.live).toContain("- Appointment changes: reschedule an appointment when the call comes from the number it was booked with. Otherwise the backend passes the request to the team, and the appointment stays as it is until the team acts.");
       expect(rescheduleOnly.guidance.join("\n")).toContain("You can't cancel appointments on this call.");
 
       // Rescheduling picks a new open time, which only instant booking finds.
@@ -115,8 +115,8 @@ describe("agentCapabilities", () => {
     });
 
     it("leaves every change to the team where the call has no trusted number or the business wants it", () => {
-      const teamOnly = "- Appointment cancellations: the backend passes a cancellation request to the team. The appointment stays booked until the team cancels it.";
-      const browserTeamOnly = "- Appointment cancellations: a browser call has no phone number to identify the caller, so the backend passes a cancellation request to the team. The appointment stays booked until the team cancels it.";
+      const teamOnly = "- Appointment changes: the backend passes a cancellation or a new time to the team, and the appointment stays as it is until the team acts.";
+      const browserTeamOnly = "- Appointment changes: a browser call can't identify the caller, so the backend passes a cancellation or a new time to the team, and the appointment stays as it is until the team acts.";
       for (const [{ tools, live }, line] of [
         [capabilities({}, { channel: "web_voice", callControl: { hangup: callControl.hangup } }), browserTeamOnly],
         [capabilities(changePolicy({ verificationMode: "operator_only" }), phoneCall), teamOnly],

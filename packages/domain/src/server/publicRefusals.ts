@@ -34,6 +34,8 @@ const reasons: Record<string, PublicRefusalCode> = {
   phone_country_mismatch: "phone_not_accepted",
   phone_country_unsupported: "phone_not_accepted",
   trial_phone_used: "phone_not_accepted",
+  // No mobile verified for the trial yet.
+  trial_phone_missing: "phone_not_accepted",
 };
 
 /** Every reason a neutral refusal stands for. */

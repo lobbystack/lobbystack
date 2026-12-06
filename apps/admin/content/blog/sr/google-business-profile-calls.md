@@ -129,7 +129,7 @@ Na primeru LobbyStack-a:
 
 - Dobijate LobbyStack broj (dostupan u SAD, Kanadi, Velikoj Britaniji, Australiji i na Novom Zelandu) i na njega prosleđujete poslovni broj. Može da se javlja na sve pozive ili samo na višak poziva i pozive posle radnog vremena.
 - Upisuje termine u Google Calendar, Cal.com ili Calendly. Uz pristanak pozivaoca šalje SMS potvrdu i podsetnik 24 sata pre termina na brojeve iz SAD i Kanade.
-- Hitne pozive preusmerava na jedan broj po preduzeću. Preusmeravanje je slepo, pa osobu koja se javi ne upoznaje sa pozivom. Ako preusmeravanje ne uspe, kaže to pozivaocu, ponudi da primi poruku, a Vaš tim može da dobije upozorenje o neuspelom preusmeravanju.
+- Hitne pozive preusmerava na Vaš broj za preusmeravanje, a pozivaoca koji traži zaposlenog po imenu na telefon tog zaposlenog. Preusmeravanje je slepo, pa osobu koja se javi ne upoznaje sa pozivom. Ako preusmeravanje ne uspe, kaže to pozivaocu, ponudi da primi poruku, a Vaš tim može da dobije upozorenje o neuspelom preusmeravanju.
 - Svaki poziv dobija rezime, transkript i snimak. Kada primi poruku, dobijate upozorenje e-poštom, a SMS upozorenja su opciona.
 - LobbyStack govori više od 70 jezika, uključujući srpski i španski.
 - LobbyStack ne naplaćuje spam pozive ni pozive kraće od 10 sekundi.
@@ -138,7 +138,7 @@ Upoznajte ograničenja pre nego što prosledite liniju: od kalendara podržava s
 
 ### 4. Testirajte sa svog profila
 
-Posle radnog vremena pronađite svoje preduzeće na Google-u sa telefona, dodirnite dugme za poziv i proverite da poziv stiže do rezerve. Zakažite probni termin i tražite nešto hitno. Zatim pročitajte zapis poziva. Paket Free u LobbyStack-u daje Vam 30 minuta razgovora i broj iz SAD ili Kanade besplatno 14 dana, bez kartice, pa možete da prosledite liniju i uradite ovaj test pre nego što platite.
+Posle radnog vremena pronađite svoje preduzeće na Google-u sa telefona, dodirnite dugme za poziv i proverite da poziv stiže do rezerve. Zakažite probni termin i tražite nešto hitno. Zatim pročitajte zapis poziva. Paket Free u LobbyStack-u daje Vam 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice, pa možete da prosledite liniju i uradite ovaj test pre nego što platite.
 
 ## Da li su pozivi od Google-a u vezi sa profilom pravi?
 
@@ -170,8 +170,8 @@ Da. Google prikazuje podatke o učinku samo za verifikovane profile preduzeća, 
 
 ### Može li AI recepcioner da se javlja na pozive sa mog Google Business Profile-a?
 
-Može. Zadržite broj u profilu i prosledite ga AI recepcioneru za propuštene pozive, pozive posle radnog vremena ili sve pozive. LobbyStack se javlja na prosleđene pozive, upisuje termine u Google Calendar, Cal.com ili Calendly, hitne pozive preusmerava na jedan broj i čuva rezime, transkript i snimak svakog poziva. Plaćeni paketi kreću od $30 mesečno, ili $24 uz godišnje plaćanje.
+Može. Zadržite broj u profilu i prosledite ga AI recepcioneru za propuštene pozive, pozive posle radnog vremena ili sve pozive. LobbyStack se javlja na prosleđene pozive, upisuje termine u Google Calendar, Cal.com ili Calendly, hitne pozive preusmerava na Vaš broj za preusmeravanje i čuva rezime, transkript i snimak svakog poziva. Plaćeni paketi kreću od $30 mesečno, ili $24 uz godišnje plaćanje.
 
 ## Javite se na pozive koje Vam profil već šalje
 
-Profil stavlja Vaš broj na jedan dodir od ljudi koji Vas traže. Osoba koja se javi odlučuje da li će ti pozivi postati termini. Počnite sa paketom Free u LobbyStack-u: 30 minuta razgovora i broj iz SAD ili Kanade besplatno 14 dana, bez kartice, dovoljno da čujete kako recepcioner razgovara sa nekim ko Vas je našao na Google-u. Ako želite da zadržite broj, Starter košta $30 mesečno za 150 minuta, zatim $0.20 po minutu. Nema naknade za aktivaciju. [Počnite besplatno](https://app.lobbystack.com/sr/signup) ili uporedite pakete na [stranici sa cenama](/sr/pricing/).
+Profil stavlja Vaš broj na jedan dodir od ljudi koji Vas traže. Osoba koja se javi odlučuje da li će ti pozivi postati termini. Počnite sa paketom Free u LobbyStack-u: 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice, dovoljno da čujete kako recepcioner razgovara sa nekim ko Vas je našao na Google-u. Ako želite da zadržite broj, Starter košta $30 mesečno za 150 minuta, zatim $0.20 po minutu. Nema naknade za aktivaciju. [Počnite besplatno](https://app.lobbystack.com/sr/signup) ili uporedite pakete na [stranici sa cenama](/sr/pricing/).

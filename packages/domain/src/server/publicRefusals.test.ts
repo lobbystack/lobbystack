@@ -17,7 +17,9 @@ describe("neutral refusals", () => {
   });
 
   it("lists every reason it maps", () => {
-    expect(neutralRefusalReasons).toHaveLength(14);
+    expect(neutralRefusalReasons).toHaveLength(15);
+    // A trial registration without a verified mobile reads as any phone the step won't take.
+    expect(publicRefusalCode("trial_phone_missing")).toBe("phone_not_accepted");
   });
 
   it("leaves the other refusals as they are", () => {

@@ -3,8 +3,8 @@ import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it, vi } from "vitest";
 
 import type { JobEnvelope } from "@lobbystack/contracts";
-import { businesses, createDatabaseClient, knowledgeChunks, knowledgeDocuments, type Database } from "@lobbystack/db";
-import { embeddingInputsForChunk, hashContent } from "@lobbystack/domain";
+import { businesses, createDatabaseClient, knowledgeChunks, knowledgeDocuments, knowledgeSnippets, type Database } from "@lobbystack/db";
+import { embeddingInputsForChunk, hashContent, knowledgeEntryEmbeddingText } from "@lobbystack/domain";
 import { createEmbeddingProvider, EMBEDDING_DIMENSIONS } from "@lobbystack/providers/ai/embeddingProvider";
 
 import { handleJob } from "./handlers";
@@ -167,3 +167,46 @@ describe.skipIf(!client)("knowledge embedding reuse against PostgreSQL", () => {
     }
   }, 15_000);
 });
+
+describe.skipIf(!client)("knowledge entry embeddings against PostgreSQL", () => {
+  it("embeds a business's entries, keeps their updated time, and embeds an edited entry again", async () => {
+    const businessId = randomUUID();
+    const worker = createDatabaseClient("lobbystack_worker", { DATABASE_URL: testUrl!, LOBBYSTACK_WORKER_PASSWORD: process.env.LOBBYSTACK_WORKER_PASSWORD ?? "worker" });
+    const embed = vi.fn<KnowledgeEmbeddingProvider["embed"]>(async (texts) => texts.map(() => vector(0.5)));
+    const reembed = () => {
+      const jobId = randomUUID();
+      return handleJob({ jobId, type: "knowledge.reembedBusiness", queue: "bulk", businessId, payload: {}, trace: {}, idempotencyKey: jobId, scheduled: false }, { domain: { db: worker.db }, embeddings: { embeddingFingerprint: "current", embed } });
+    };
+    const listed = async () => await client!.db.transaction(async (tx) => {
+      await tx.execute(sql`set local session authorization lobbystack_dispatcher`);
+      await tx.execute(sql`select set_config('app.actor_type', 'dispatcher', true)`);
+      return (await tx.execute<{ id: string }>(sql`select app.list_reembed_businesses('current') as id`)).rows.some((row) => row.id === businessId);
+    });
+    try {
+      await client!.db.insert(businesses).values({ id: businessId, slug: businessId, name: "Entry embeddings", timezone: "UTC", businessType: "test", telemetryEnabled: false });
+      const updatedAt = new Date("2026-01-01T00:00:00Z");
+      const [entry] = await client!.db.insert(knowledgeSnippets).values({ businessId, title: "Is there a free trial?", content: "Yes, 14 days.", updatedAt }).returning({ id: knowledgeSnippets.id });
+      expect(await listed()).toBe(true);
+
+      await reembed();
+      expect(embed.mock.calls[0]?.[0]).toEqual([knowledgeEntryEmbeddingText({ title: "Is there a free trial?", content: "Yes, 14 days." })]);
+      const [stored] = await client!.db.select({ fingerprint: knowledgeSnippets.embeddingFingerprint, embedding: knowledgeSnippets.embedding, updatedAt: knowledgeSnippets.updatedAt }).from(knowledgeSnippets).where(eq(knowledgeSnippets.id, entry!.id));
+      expect(stored).toMatchObject({ fingerprint: "current", updatedAt });
+      expect(stored!.embedding).toHaveLength(EMBEDDING_DIMENSIONS);
+      expect(await listed()).toBe(false);
+
+      // The trigger from migration 0244 clears an edited entry's embedding, and the next run embeds it again.
+      await client!.db.update(knowledgeSnippets).set({ content: "Yes, 30 days." }).where(eq(knowledgeSnippets.id, entry!.id));
+      const [edited] = await client!.db.select({ fingerprint: knowledgeSnippets.embeddingFingerprint, embedding: knowledgeSnippets.embedding }).from(knowledgeSnippets).where(eq(knowledgeSnippets.id, entry!.id));
+      expect(edited).toEqual({ fingerprint: null, embedding: null });
+      expect(await listed()).toBe(true);
+      await reembed();
+      expect(embed.mock.calls.at(-1)?.[0]).toEqual([knowledgeEntryEmbeddingText({ title: "Is there a free trial?", content: "Yes, 30 days." })]);
+      expect(await listed()).toBe(false);
+    } finally {
+      await client!.db.delete(businesses).where(eq(businesses.id, businessId));
+      await worker.pool.end();
+    }
+  });
+});
+

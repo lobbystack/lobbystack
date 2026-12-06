@@ -1,4 +1,4 @@
-# Spec: sell numbers in Spain, Italy, Mexico, France, Serbia and Germany
+# Spec: sell numbers in Spain, Italy, Mexico, France and Germany
 
 Status: approved by the owner on 2026-12-04
 
@@ -14,9 +14,9 @@ The business submits what its country's regulator asks for, from the dashboard. 
 
 The owner decided:
 
-- **Countries**: Spain, Italy, Mexico, France, Serbia and Germany
+- **Countries**: Spain, Italy, Mexico, France and Germany
 - **Price**: each number costs exactly what the carrier charges LobbyStack for it each month, with no margin, on paid plans
-- **Free trials**: allowed in these countries, because the documents and the carrier's review stand in for the mobile verification other countries use
+- **Free trials**: allowed in these countries, through the same checks as every other free trial number, the mobile verified by text among them, with the documents and the carrier's review on top
 - **No manual step**: from the form to a live number, everything runs through carrier APIs
 
 ## Research
@@ -31,6 +31,8 @@ Figures come from Twilio's Regulations, Pricing and AvailablePhoneNumbers APIs o
 | Spain | Telnyx | Local | No | In the number's area code, proof dated within 3 months | No | From $1 | Read from the account | About 72 hours |
 | Italy | Telnyx | Local | No | In Italy, proof dated within 3 months | No | From $2 | Read from the account | A few business days |
 | Serbia | Telnyx | Local | No | In Serbia, proof dated within 3 months | No | From $25 | Read from the account | Weeks |
+
+Serbia is left out for now: Telnyx charges $25 a month plus $25 upfront.
 
 Twilio prices a phone call to a number at $0.010 a minute; the SIP trunk price above replaces it for numbers on the trunk, which every LobbyStack number joins. Telnyx doesn't publish per-country number or minute prices without an account key, and none was available for this research. Its search returns each number's monthly price, so the product reads it at search time rather than from a catalog.
 
@@ -94,10 +96,11 @@ The trial number costs the business nothing, and LobbyStack pays the carrier's f
 
 ## Trial rules
 
-- The documents and the carrier's approval replace the verified mobile. A registration country doesn't ask for one.
-- One trial per business, user, device and network, as today. The checks run at submission and again at purchase.
+- A trial registration goes through the same checks as every other free trial number: a verified email, a mobile verified by text in the number's country, with internet numbers and landlines refused, and once per business, person, phone and device, by trial and by mark. The documents and the carrier's review come on top.
+- The checks run when the business sends its documents, before anything reaches the carrier, and again when the worker buys the number. A refusal is neutral: `number_trial_unavailable` with the plans, or `phone_not_accepted` for the mobile.
+- On Free, the number step asks for the mobile first, then shows the documents form.
 - The country lock and the blocked countries stay as they are.
-- During the trial, calls transfer to ordinary numbers in the number's country, as well as the numbers allowed today. Premium-rate, shared-cost and personal numbers stay refused.
+- During the trial, calls transfer only to the mobile that backs it, as on every trial.
 - A business that runs out of trial days before approval still gets its number if it subscribes. Without a plan, the registration stays approved and buys nothing.
 
 ## Surfaces
@@ -140,12 +143,12 @@ No event carries a field value, file name or carrier ID.
 ## Configuration
 
 - `NUMBER_REGISTRATION_COUNTRIES`: the countries open to this flow, such as `FR,DE,MX`, so each country turns on when its carrier is ready
-- `TELEPHONY_NUMBERS`: `ES:telnyx,IT:telnyx,RS:telnyx,*:twilio`
+- `TELEPHONY_NUMBERS`: `ES:telnyx,IT:telnyx,*:twilio`
 - `TWILIO_REGULATORY_EMAIL`: the address Twilio emails about each bundle, which its API requires
 
 ## Owner actions before launch
 
-- Confirm the Telnyx account sells Spanish, Italian and Serbian local numbers, and read their monthly and per-minute prices in the portal.
+- Confirm the Telnyx account sells Spanish and Italian local numbers, and read their monthly and per-minute prices in the portal.
 - Set `TELNYX_API_KEY` and the other Telnyx settings on production, then `TELEPHONY_NUMBERS` as above.
 - Set `TWILIO_REGULATORY_EMAIL` to a mailbox someone reads.
 - Set `NUMBER_REGISTRATION_COUNTRIES`, one country at a time.

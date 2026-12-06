@@ -288,6 +288,57 @@ describe("SMTP delivery", () => {
     });
   });
 
+  describe("number waitlist", () => {
+    const waitlist = { template: "number_waitlist" as const, to: "owner@example.test", unsubscribe, variables: { locale: "en", firstName: "Aroha", countryCode: "NZ", url: "https://app.example.test/agents/primary/channels/phone" } };
+    const inLanguage = (locale: string, countryCode = "NZ") => ({ ...waitlist, variables: { ...waitlist.variables, locale, countryCode } });
+
+    it("names the country, and its button opens the agent's phone page", async () => {
+      const { provider, sent } = capture();
+      await send(provider, waitlist);
+      expect(sent().subject).toBe("Phone numbers are now available in New Zealand");
+      expect(sent().text).toBe([
+        "Hi Aroha,",
+        "",
+        "You asked us to let you know. You can now choose a number for your agent.",
+        "",
+        "Choose a number: https://app.example.test/agents/primary/channels/phone",
+        "",
+        `Unsubscribe: ${unsubscribe.pageUrl}`,
+      ].join("\n"));
+      const anchors = [...(sent().html as string).matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map(([, href, text]) => ({ href, text }));
+      expect(anchors).toEqual([{ href: waitlist.variables.url, text: "Choose a number" }, { href: unsubscribe.pageUrl, text: "Unsubscribe" }]);
+      // The number step handles plans, trials and documents.
+      expect(sent().text).not.toMatch(/plan|trial|Starter|\$|document/i);
+    });
+
+    it("writes in the owner's language, with the country as each language puts it", async () => {
+      const { provider, sent } = capture();
+      await send(provider, inLanguage("fr", "MX"));
+      await send(provider, inLanguage("es", "GB"));
+      await send(provider, inLanguage("sr", "FR"));
+      await send(provider, inLanguage("en", "US"));
+      expect([0, 1, 2, 3].map((index) => sent(index).subject)).toEqual([
+        "Les numéros de téléphone sont maintenant disponibles au Mexique",
+        "Los números de teléfono ya están disponibles en el Reino Unido",
+        "Brojevi telefona su sada dostupni u Francuskoj",
+        "Phone numbers are now available in the United States",
+      ]);
+      expect(sent(0).text).toContain("Bonjour Aroha,\n\nVous nous aviez demandé de vous prévenir.");
+      expect(sent(0).text).toContain("Choisir un numéro : https://app.example.test/agents/primary/channels/phone");
+      expect(sent(1).text).toContain("Elegir un número: https://");
+      expect(sent(2).text).toContain("Izaberi broj: https://");
+      expect(`${sent(2).subject}${sent(2).text}`).not.toMatch(/[Ѐ-ӿ]/);
+    });
+
+    it("names a country it has no phrase for from Intl", async () => {
+      const { provider, sent } = capture();
+      await send(provider, inLanguage("en", "PT"));
+      await send(provider, inLanguage("sr", "PT"));
+      expect(sent(0).subject).toBe("Phone numbers are now available in Portugal");
+      expect(sent(1).subject).toBe("Brojevi telefona su sada dostupni u državi Portugalija");
+    });
+  });
+
   describe("plan reminder", () => {
     const reminder = { template: "plan_reminder" as const, to: "owner@example.test", unsubscribe, variables: { locale: "en", firstName: "Ryan", businessName: "Metroprint", number: "+15550100123", url: "https://app.example.test/onboarding/plan" } };
 
@@ -371,7 +422,7 @@ describe("SMTP delivery", () => {
     const welcome = { template: "welcome" as const, to: "owner@example.test", variables: { locale: "en", firstName: "Ryan", businessName: "Metroprint", url: "https://app.example.test/" } };
 
     it("lists the marketing emails, and only them", () => {
-      expect(MARKETING_EMAIL_TEMPLATES).toEqual(["welcome", "plan_reminder"]);
+      expect(MARKETING_EMAIL_TEMPLATES).toEqual(["welcome", "plan_reminder", "number_waitlist"]);
       for (const template of ["number_trial", "number_release", "verify_email", "password_reset", "invitation", "passkey_added", "operator_alert", "call_summary", "partner_pool_alert", "business_allowance_alert", "partner_business_allowance_alert"]) expect(isMarketingEmailTemplate(template)).toBe(false);
     });
 

@@ -239,7 +239,7 @@ Sur les forfaits payants, **Le personnel répond d'abord** fait sonner un télé
 
 Chaque appel commence dans la langue par défaut de votre entreprise, et le réceptionniste change de langue quand l'appelant en parle une autre, parmi plus de 70 langues avec GPT-Live d'OpenAI.
 
-[Starter](/fr/pricing/) coûte 30 $ par mois pour 150 minutes, puis 0,20 $ la minute, sans frais de mise en service. Le forfait Gratuit vous donne 30 minutes vocales et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Le code est [sous licence MIT sur GitHub](https://github.com/lobbystack/lobbystack), et vous pouvez [l'auto-héberger](https://docs.lobbystack.com/self-hosting/overview) avec vos propres comptes OpenAI et Twilio.
+[Starter](/fr/pricing/) coûte 30 $ par mois pour 150 minutes, puis 0,20 $ la minute, sans frais de mise en service. Le forfait Gratuit vous donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Le code est [sous licence MIT sur GitHub](https://github.com/lobbystack/lobbystack), et vous pouvez [l'auto-héberger](https://docs.lobbystack.com/self-hosting/overview) avec vos propres comptes OpenAI et Twilio.
 
 Connaissez les limites avant de vous inscrire :
 
@@ -276,4 +276,4 @@ Oui. La réceptionniste virtuelle est une catégorie de service établie : jugez
 
 Choisissez une réceptionniste humaine quand vos appels demandent de l'empathie, de l'improvisation ou une personne sur chaque ligne. Une réceptionniste virtuelle couvre le téléphone seul, et une employée couvre aussi l'accueil. Choisissez un réceptionniste IA quand le volume d'appels est prévisible, que la rapidité compte et que le travail suit des règles claires.
 
-Si vous hésitez, testez d'abord une formule hybride. Confiez à l'IA les appels de débordement ou hors horaires, lisez les transcriptions pendant quelques semaines, puis élargissez ce qu'elle traite. [Essayez LobbyStack gratuitement](https://app.lobbystack.com/fr/signup) avec 30 minutes vocales et un numéro américain ou canadien pendant 14 jours, sans carte.
+Si vous hésitez, testez d'abord une formule hybride. Confiez à l'IA les appels de débordement ou hors horaires, lisez les transcriptions pendant quelques semaines, puis élargissez ce qu'elle traite. [Essayez LobbyStack gratuitement](https://app.lobbystack.com/fr/signup) avec 30 minutes vocales par mois et un numéro américain ou canadien pendant 14 jours, sans carte.

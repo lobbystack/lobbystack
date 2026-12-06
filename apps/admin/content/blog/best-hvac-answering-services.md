@@ -124,9 +124,9 @@ Rosie's $49 plan books only by texted link and has no transfers. The $149 plan a
 
 LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute. Pro costs $100 for 500 minutes, then $0.18. Billed annually, they cost $24 and $80 a month, and no plan has a setup fee. LobbyStack counts usage in seconds, and calls under 10 seconds or calls it ends as spam don't count. Starter answers up to 10 calls at once, Pro has no limit, and simultaneous calls share the same minutes.
 
-The receptionist speaks 70+ languages on OpenAI GPT-Live, including Spanish and Serbian. Your plain-language rules decide which calls are urgent, and it can transfer them to one number. If the transfer doesn't go through, it offers to take a message, and your team can get a "Live call transfer failed" alert. It books into Google Calendar, Cal.com or Calendly and, when the caller agrees, texts a confirmation and a 24-hour reminder to US and Canadian numbers.
+The receptionist speaks 70+ languages on OpenAI GPT-Live, including Spanish and Serbian. Your plain-language rules decide which calls are urgent, and it can transfer them to your transfer number. If the transfer doesn't go through, it offers to take a message, and your team can get a "Live call transfer failed" alert. It books into Google Calendar, Cal.com or Calendly and, when the caller agrees, texts a confirmation and a 24-hour reminder to US and Canadian numbers.
 
-It doesn't sync with ServiceTitan, Housecall Pro or Jobber, and it books only into Google Calendar, Cal.com or Calendly. Transfers go to one number without a briefing, and you get no on-call rotation. No human agents back it up, and the AI doesn't reply to texts. Free gives you 30 voice minutes and a US or Canadian number free for 14 days, with no card. See how it handles urgent calls on the [AI receptionist for HVAC companies](/solutions/ai-receptionist-for-hvac/) page.
+It doesn't sync with ServiceTitan, Housecall Pro or Jobber, and it books only into Google Calendar, Cal.com or Calendly. Urgent calls go to your transfer number without a briefing, and you get no on-call rotation. No human agents back it up, and the AI doesn't reply to texts. Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. See how it handles urgent calls on the [AI receptionist for HVAC companies](/solutions/ai-receptionist-for-hvac/) page.
 
 ## How much does an HVAC answering service cost?
 
@@ -160,7 +160,7 @@ LobbyStack has no setup fee on any plan. On Starter and Pro, owners and admins c
 
 ## Can an answering service dispatch your on-call tech?
 
-Yes, if it works from your on-call schedule. A Message Center, MAP and SAS describe following one, so they can reach whoever is on call that night. Most AI services send urgent calls to one escalation number, try a short list of contacts in turn, or ring a team queue. LobbyStack uses one number. For nights and weekends only, see [after-hours answering for contractors](/solutions/after-hours-answering-service-for-contractors/).
+Yes, if it works from your on-call schedule. A Message Center, MAP and SAS describe following one, so they can reach whoever is on call that night. Most AI services send urgent calls to one escalation number, try a short list of contacts in turn, or ring a team queue. LobbyStack sends them to your transfer number. For nights and weekends only, see [after-hours answering for contractors](/solutions/after-hours-answering-service-for-contractors/).
 
 | Service | Urgent calls | On-call schedule | Languages |
 |---|---|---|---|
@@ -177,7 +177,7 @@ Yes, if it works from your on-call schedule. A Message Center, MAP and SAS descr
 | Sameday AI | Emergency line rings every member on nights and weekends | Round-robin queues | Multilingual on Enterprise |
 | Goodcall | Routing and dispatch flows; transfers to an escalation contact, trying up to three | Not described | Not published |
 | Rosie | Transfers from $149; waterfall on $299 | Waterfall tries several numbers | English, Spanish |
-| LobbyStack (ours) | Your rules decide what's urgent; transfer to one number; message and alert if the transfer fails | One transfer number you change in settings | Speaks 70+ languages |
+| LobbyStack (ours) | Your rules decide what's urgent; transfer to your transfer number; message and alert if the transfer fails | No schedule; you change the transfer number in settings | Speaks 70+ languages |
 
 ### Services that follow an on-call schedule
 
@@ -226,7 +226,7 @@ Pull last July's and last April's call counts and average call length from your 
 
 ### 2. Place three test calls before you sign
 
-Call each finalist three times: a 2 a.m. no-heat call with a baby in the house, a tune-up booking, and a Spanish-speaking caller. Check who answered, what the summary said, and whether the on-call tech got the call. Trials: PATLive 14 days, SAS 14 days or 200 minutes, MAP and Housecall Pro free trials, Rosie 7 days, Smith.ai's AI Free plan, and LobbyStack Free, with 30 minutes and a US or Canadian number free for 14 days.
+Call each finalist three times: a 2 a.m. no-heat call with a baby in the house, a tune-up booking, and a Spanish-speaking caller. Check who answered, what the summary said, and whether the on-call tech got the call. Trials: PATLive 14 days, SAS 14 days or 200 minutes, MAP and Housecall Pro free trials, Rosie 7 days, Smith.ai's AI Free plan, and LobbyStack Free, with 30 minutes a month and a US or Canadian number free for 14 days.
 
 ### 3. Read the terms for billing and fees
 
@@ -282,4 +282,4 @@ Sources, all read October 9, 2026:
 - **Jobber or Housecall Pro:** try the built-in receptionist first.
 - **Booking into Google Calendar, Cal.com or Calendly, overflow and after-hours calls for $30 to $100 a month, and callers in other languages:** LobbyStack.
 
-Want to hear LobbyStack take a no-heat call before you pay? [Create a free account](https://app.lobbystack.com/en/signup) and test it with 30 voice minutes and a free number for 14 days, no card needed. Paid plans have no setup fee, and you can cancel from billing settings with no cancellation fees. Then see how urgent calls, bookings and transfers work on the [AI receptionist for HVAC companies](/solutions/ai-receptionist-for-hvac/) page.
+Want to hear LobbyStack take a no-heat call before you pay? [Create a free account](https://app.lobbystack.com/en/signup) and test it with 30 voice minutes a month and a free number for 14 days, no card needed. Paid plans have no setup fee, and you can cancel from billing settings with no cancellation fees. Then see how urgent calls, bookings and transfers work on the [AI receptionist for HVAC companies](/solutions/ai-receptionist-for-hvac/) page.

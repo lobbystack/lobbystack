@@ -83,7 +83,7 @@ Naš [tekst o MIT licenci](/sr/blog/lobbystack-mit-license-ai-receptionist-resel
 
 Na LobbyStack cloud-u plaćate jedan nivo, a svaki klijent troši njegov zajednički fond minuta. Možete da imate koliko god želite firmi na svakom nivou.
 
-| Nivo | Mesečna cena | Fond | Brojevi telefona | Dodatni minut |
+| Nivo | Mesečna cena | Fond mesečno | Brojevi telefona | Dodatni minut |
 | --- | --- | --- | --- | --- |
 | Free | $0 | 30 minuta | 1 probni broj na 14 dana | Nema |
 | Starter | $49 | 250 minuta | 2 | $0.20 |

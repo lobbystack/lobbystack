@@ -207,7 +207,7 @@ If the command still needs an argument, a `true` or `false` after the option fil
 
 ### Check what the agent knows
 
-`lobbystack knowledge search` looks a question up the way the agent does on a call and prints what it would read: passages of your website and files, with each page's address, then the text entries and FAQs that match. `lobbystack knowledge questions` lists what callers asked that the agent couldn't answer. Answer one with `lobbystack knowledge answer`, which saves your answer as a shared FAQ, or take it off the list with `lobbystack knowledge dismiss`:
+`lobbystack knowledge search` looks a question up the way the agent does on a call and prints what it would read: passages of your website and files, with each page's address, and the text entries and FAQs that match, best match first. `lobbystack knowledge questions` lists what callers asked that the agent couldn't answer. Answer one with `lobbystack knowledge answer`, which saves your answer as a shared FAQ, or take it off the list with `lobbystack knowledge dismiss`:
 
 ```bash
 lobbystack knowledge search "How much is a water heater install?"

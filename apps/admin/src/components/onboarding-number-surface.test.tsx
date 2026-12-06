@@ -13,10 +13,12 @@ vi.mock("next/navigation", () => ({ useRouter: () => navigation }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ i18n: { language: "en" }, t: (key: string) => key }) }));
 vi.mock("./onboarding-plan-surface", () => ({ OnboardingPlanSurface: () => <div>plans</div> }));
 const clients: QueryClient[] = [];
+// The title the step asks the page for, when it asks for one.
+const page = { title: null as string | null };
 // What the chooser's own search, by area code or city, answers.
 let searchResponse: () => Response = () => Response.json({ numbers: [] });
 afterEach(() => { cleanup(); clients.forEach(client => client.clear()); clients.length = 0; vi.unstubAllGlobals(); });
-beforeEach(() => { telemetryRef.current = createRecordedBrowserTelemetry(); navigation.push.mockReset(); navigation.replace.mockReset(); searchResponse = () => Response.json({ numbers: [] }); });
+beforeEach(() => { page.title = null; telemetryRef.current = createRecordedBrowserTelemetry(); navigation.push.mockReset(); navigation.replace.mockReset(); searchResponse = () => Response.json({ numbers: [] }); });
 function setup(stage: string, primary = false, pending = false, suggestion?: () => Response, trialRefusal: string | null = null, suggestedCountry: string | null = "CA", numberRequired = true, countryLocked = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } }); clients.push(client);
   client.setQueryData(["businesses"], { businesses: [{ businessId: "business-1", active: true, onboardingStage: stage }] });
@@ -33,7 +35,7 @@ function setup(stage: string, primary = false, pending = false, suggestion?: () 
     throw new Error(`Unexpected request: ${input}`);
   });
   vi.stubGlobal("fetch", fetchMock);
-  render(<QueryClientProvider client={client}><OnboardingNumberSurface /></QueryClientProvider>);
+  render(<QueryClientProvider client={client}><OnboardingTitleProvider value={(key) => { page.title = key; }}><OnboardingNumberSurface /></OnboardingTitleProvider></QueryClientProvider>);
   return fetchMock;
 }
 describe("a number step locked to the browser's country", () => {
@@ -62,6 +64,17 @@ describe("a number step locked to the browser's country", () => {
     expect(await screen.findByText("number.planRequired")).toBeTruthy();
     expect(screen.getByText("plans")).toBeTruthy();
     await waitFor(() => telemetryRef.current!.expectEvent("web.onboarding.number_unavailable", { businessId: "business-1", code: "number_trial_unavailable" }));
+  });
+
+  it("titles the plans for choosing a plan, whether the outlook or the search refuses the trial", async () => {
+    setup("phone_number", false, false, undefined, "number_trial_unavailable", "CA", true, true);
+    expect(await screen.findByText("plans")).toBeTruthy();
+    await waitFor(() => expect(page.title).toBe("plan.title"));
+    cleanup();
+    page.title = null;
+    setup("phone_number", false, false, () => Response.json({ error: "To get a number, choose a plan.", code: "number_trial_unavailable" }, { status: 409 }), null, "CA", true, true);
+    expect(await screen.findByText("plans")).toBeTruthy();
+    await waitFor(() => expect(page.title).toBe("plan.title"));
   });
 
   it("offers the plans with no country picker beside them", async () => {
