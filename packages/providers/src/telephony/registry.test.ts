@@ -97,3 +97,59 @@ describe("createTelephony", () => {
     expect(() => createTelephony({ TELEPHONY_NUMBERS: "US=telnyx" })).toThrow("malformed entry");
   });
 });
+
+describe("ordering by city", () => {
+  const ROUTES = { TELEPHONY_NUMBERS: "RS:zadarma", ZADARMA_DOCUMENTS_GROUP_ID: "5" };
+  const assigning = () => {
+    const zadarma = carrier("zadarma");
+    zadarma.inventory!.listOrderCities = vi.fn(async () => ["Belgrade", "Novi Sad"]);
+    zadarma.inventory!.orderAssignedPhoneNumber = vi.fn(async () => ({ providerPhoneId: "381210000001", e164: "+381210000001" }));
+    return zadarma;
+  };
+
+  it("goes to the carrier the country's route names when it assigns the number at order, and tags the number with it", async () => {
+    const zadarma = assigning();
+    const { assignedNumbers } = createTelephony(ROUTES, { twilio: () => carrier("twilio"), zadarma: () => zadarma });
+    expect(assignedNumbers.assignsOnOrder("RS")).toBe(true);
+    expect(await assignedNumbers.listCities({ countryCode: "RS", kind: "local" })).toEqual(["Belgrade", "Novi Sad"]);
+    expect(await assignedNumbers.order({ countryCode: "RS", kind: "local", city: "Novi Sad", label: "x" })).toEqual({ carrier: "zadarma", providerPhoneId: "381210000001", e164: "+381210000001" });
+    expect(zadarma.inventory!.orderAssignedPhoneNumber).toHaveBeenCalledWith({ countryCode: "RS", kind: "local", city: "Novi Sad", label: "x" });
+  });
+
+  it("lists the numbers the carrier holds in a city, tagged with it, and readies one to give out", async () => {
+    const zadarma = assigning();
+    zadarma.inventory!.listReusablePhoneNumbers = vi.fn(async () => [{ providerPhoneId: "381210000002", e164: "+381210000002" }]);
+    zadarma.inventory!.takeReusablePhoneNumber = vi.fn(async () => undefined);
+    const { assignedNumbers } = createTelephony(ROUTES, { twilio: () => carrier("twilio"), zadarma: () => zadarma });
+    expect(await assignedNumbers.listReusable({ countryCode: "RS", kind: "local", city: "Novi Sad" })).toEqual([{ carrier: "zadarma", providerPhoneId: "381210000002", e164: "+381210000002" }]);
+    await assignedNumbers.takeReusable({ carrier: "zadarma", providerPhoneId: "381210000002" });
+    expect(zadarma.inventory!.takeReusablePhoneNumber).toHaveBeenCalledWith({ providerPhoneId: "381210000002" });
+  });
+
+  it("leaves Serbia to Twilio, which sells none there, until the operator routes it to Zadarma", async () => {
+    const zadarma = assigning();
+    const telephony = createTelephony({ ZADARMA_DOCUMENTS_GROUP_ID: "5" }, { twilio: () => carrier("twilio"), zadarma: () => zadarma });
+    expect(telephony.numbersCarrier("RS")).toBe("twilio");
+    expect(telephony.assignedNumbers.assignsOnOrder("RS")).toBe(false);
+    expect(telephony.numbers.canSearch("RS")).toBe(false);
+    expect(await telephony.assignedNumbers.listCities({ countryCode: "RS", kind: "local" })).toEqual([]);
+    await expect(telephony.assignedNumbers.order({ countryCode: "RS", kind: "local", city: "Novi Sad", label: "x" })).rejects.toMatchObject({ code: "phone_numbers_unavailable" });
+    expect(zadarma.inventory!.orderAssignedPhoneNumber).not.toHaveBeenCalled();
+  });
+
+  it("offers no cities where numbers are picked from a list, or where the carrier's papers aren't in place", async () => {
+    const withPapers = createTelephony({ ...ROUTES }, { twilio: () => carrier("twilio"), zadarma: () => assigning() }).assignedNumbers;
+    expect(withPapers.assignsOnOrder("US")).toBe(false);
+    expect(await withPapers.listCities({ countryCode: "US", kind: "local" })).toEqual([]);
+    const without = createTelephony({ TELEPHONY_NUMBERS: "RS:zadarma" }, { twilio: () => carrier("twilio"), zadarma: () => assigning() }).assignedNumbers;
+    expect(without.assignsOnOrder("RS")).toBe(false);
+    await expect(without.order({ countryCode: "RS", kind: "local", city: "Novi Sad", label: "x" })).rejects.toMatchObject({ code: "phone_numbers_unavailable" });
+  });
+
+  it("doesn't let *:zadarma move any country but Serbia to Zadarma", () => {
+    const telephony = createTelephony({ TELEPHONY_NUMBERS: "*:zadarma", ZADARMA_DOCUMENTS_GROUP_ID: "5" }, { zadarma: () => assigning() });
+    expect(telephony.numbers.canSearch("US")).toBe(false);
+    expect(telephony.assignedNumbers.assignsOnOrder("GB")).toBe(false);
+    expect(telephony.assignedNumbers.assignsOnOrder("RS")).toBe(true);
+  });
+});

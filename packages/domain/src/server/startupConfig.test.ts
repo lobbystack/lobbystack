@@ -116,7 +116,7 @@ describe("startupConfig", () => {
 
   it("stays quiet on a deployment that sells no numbers", () => {
     const { summary, warning } = startupConfig("admin", { version: "development", env: {} });
-    expect(summary.carriers).toEqual({ twilio: false, telnyx: false });
+    expect(summary.carriers).toEqual({ twilio: false, telnyx: false, zadarma: false });
     expect(summary.routing.numbers).toEqual({ "*": "twilio" });
     expect(summary.missing).toEqual({});
     expect(warning).toBeNull();
@@ -156,7 +156,7 @@ describe("logStartupConfig", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     logStartupConfig("worker", { TELEPHONY_NUMBERS: "ES:telnyx", SERVICE_VERSION: "deadbeef" });
     expect(JSON.parse(info.mock.calls[0]![0] as string)).toMatchObject({ event: "startup.config", service: "worker", version: "deadbeef" });
-    expect(telemetry.emitInfoLog).toHaveBeenCalledWith("lobbystack-worker", "startup.config", expect.objectContaining({ service: "worker", carriers: JSON.stringify({ twilio: false, telnyx: false }) }));
+    expect(telemetry.emitInfoLog).toHaveBeenCalledWith("lobbystack-worker", "startup.config", expect.objectContaining({ service: "worker", carriers: JSON.stringify({ twilio: false, telnyx: false, zadarma: false }) }));
     expect(JSON.parse(warn.mock.calls[0]![0] as string)).toMatchObject({ event: "startup.config_warning", noCredentials: { "numbers:ES": "telnyx" } });
     expect(telemetry.emitWarnLog).toHaveBeenCalledWith("lobbystack-worker", "startup.config_warning", expect.objectContaining({ noCredentials: JSON.stringify({ "numbers:ES": "telnyx" }) }));
     info.mockRestore();

@@ -1,5 +1,6 @@
 import { telnyxConfigured, telnyxRegistration } from "../telnyx/registration";
 import { twilioConfigured, twilioRegistration } from "../twilio/registration";
+import { zadarmaConfigured, zadarmaRegistration } from "../zadarma/registration";
 import { CARRIER_IDS, isCarrierId, type CarrierId } from "./types";
 
 type Env = Record<string, string | undefined>;
@@ -60,11 +61,30 @@ export function numbersCarrierFor(routes: TelephonyRoutes, countryCode: string):
   return routes.numbers.byCountry[countryCode.trim().toUpperCase()] ?? routes.numbers.fallback;
 }
 
+/**
+ * The only countries LobbyStack buys numbers in from a carrier, where it is
+ * narrower than the carrier's own list. Zadarma sells landlines in many
+ * countries, but only Serbia's are wanted, so `*:zadarma` doesn't move every
+ * other country to it.
+ */
+const ONLY_NUMBERS_IN: Partial<Record<CarrierId, readonly string[]>> = { zadarma: ["RS"] };
+
+/** Countries a carrier has no numbers in. Twilio sells none in Serbia. */
+const NO_NUMBERS_IN: Partial<Record<CarrierId, readonly string[]>> = { twilio: ["RS"] };
+
+/** Whether LobbyStack buys numbers in the country from the carrier at all, before its registration or credentials are looked at. */
+export function carrierSellsIn(carrier: CarrierId, countryCode: string): boolean {
+  const country = countryCode.trim().toUpperCase();
+  const only = ONLY_NUMBERS_IN[carrier];
+  return (!only || only.includes(country)) && !NO_NUMBERS_IN[carrier]?.includes(country);
+}
+
 /** Whether the deployment has credentials for the carrier's REST API. */
 export function carrierConfigured(carrier: CarrierId, env: Env = process.env): boolean {
   switch (carrier) {
     case "twilio": return twilioConfigured(env);
     case "telnyx": return telnyxConfigured(env);
+    case "zadarma": return zadarmaConfigured(env);
   }
 }
 
@@ -84,17 +104,18 @@ export function countryRegistration(carrier: CarrierId, countryCode: string, env
   switch (carrier) {
     case "twilio": return twilioRegistration(countryCode, env);
     case "telnyx": return telnyxRegistration(countryCode, env);
+    case "zadarma": return zadarmaRegistration(countryCode, env);
   }
 }
 
 /**
- * Whether the country's carrier has the country's registration. Credentials
- * aren't checked here: a search without them answers that phone numbers
- * aren't set up.
+ * Whether the country's carrier sells there and has the country's
+ * registration. Credentials aren't checked here: a search without them
+ * answers that phone numbers aren't set up.
  */
 export function numberCountryReady(countryCode: string, env: Env = process.env): boolean {
   const carrier = numbersCarrierFor(telephonyRoutes(env), countryCode);
-  return (countryRegistration(carrier, countryCode, env)?.missing.length ?? 0) === 0;
+  return carrierSellsIn(carrier, countryCode) && (countryRegistration(carrier, countryCode, env)?.missing.length ?? 0) === 0;
 }
 
 /** The shared sender's number: TELEPHONY_ALERT_SMS_FROM, or the older TWILIO_ALERT_SMS_FROM. */

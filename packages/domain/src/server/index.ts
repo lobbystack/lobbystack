@@ -23,6 +23,7 @@ export * from "./calendar";
 export * from "./calendarEventTypes";
 export * from "./catalog";
 export * from "./compliance";
+export * from "./externalNumbers";
 export * from "./contacts";
 export * from "./contactPasscodes";
 export * from "./contactSmsConsent";

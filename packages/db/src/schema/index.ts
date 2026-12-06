@@ -720,7 +720,7 @@ export const phoneNumbers = pgTable(
   (table) => [
     foreignKey({ name: "phone_numbers_agent_fk", columns: [table.businessId, table.agentId], foreignColumns: [agents.businessId, agents.id] }),
     uniqueIndex("phone_numbers_e164_unreclaimed_unique").on(table.e164).where(sql`${table.status} <> 'reclaimed'`),
-    uniqueIndex("phone_numbers_provider_id_unique").on(table.providerPhoneId),
+    uniqueIndex("phone_numbers_provider_id_unreclaimed_unique").on(table.providerPhoneId).where(sql`${table.status} <> 'reclaimed'`),
     uniqueIndex("phone_numbers_carrier_connection_unique").on(table.carrier, table.carrierConnectionId).where(sql`${table.carrierConnectionId} is not null and ${table.status} <> 'reclaimed'`),
     index("phone_numbers_business_idx").on(table.businessId),
   ],
@@ -741,7 +741,7 @@ export const onboardingNumberClaimEvents = pgTable("onboarding_number_claim_even
   // An extra number's agent, and the monthly price in US cents the operator saw, or null on a plan with no number limit (migration 0216).
   agentId: uuid("agent_id"),
   monthlyPriceCents: integer("monthly_price_cents"), ...timestamps,
-}, (table) => [foreignKey({ name: "onboarding_number_claim_events_agent_fk", columns: [table.businessId, table.agentId], foreignColumns: [agents.businessId, agents.id] }), uniqueIndex("onboarding_number_claim_events_business_key_unique").on(table.businessId, table.idempotencyKey), uniqueIndex("onboarding_number_claim_events_provider_unique").on(table.providerPhoneId), index("onboarding_number_claim_events_user_purchased_idx").on(table.userId, table.purchasedAt), index("onboarding_number_claim_events_business_status_idx").on(table.businessId, table.status, table.reservedAt)]);
+}, (table) => [foreignKey({ name: "onboarding_number_claim_events_agent_fk", columns: [table.businessId, table.agentId], foreignColumns: [agents.businessId, agents.id] }), uniqueIndex("onboarding_number_claim_events_business_key_unique").on(table.businessId, table.idempotencyKey), index("onboarding_number_claim_events_provider_idx").on(table.providerPhoneId).where(sql`${table.providerPhoneId} is not null`), index("onboarding_number_claim_events_user_purchased_idx").on(table.userId, table.purchasedAt), index("onboarding_number_claim_events_business_status_idx").on(table.businessId, table.status, table.reservedAt)]);
 
 export const numberTrials = pgTable("number_trials", {
   id: uuid("id").defaultRandom().primaryKey(),

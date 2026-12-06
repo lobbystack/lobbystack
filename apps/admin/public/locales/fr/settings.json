@@ -468,7 +468,8 @@
     },
     "toast": {
       "changed": "Numéro de téléphone modifié. Votre ancien numéro restera actif pendant 30 jours.",
-      "added": "Numéro de téléphone ajouté."
+      "added": "Numéro de téléphone ajouté.",
+      "pending": "Votre numéro sera prêt d'ici 20 jours ouvrables, et nous vous écrirons à ce moment-là."
     },
     "numbersUnavailable": "Les numéros de téléphone ne sont pas encore configurés sur ce tableau de bord. Demandez à la personne qui le gère de connecter un fournisseur de téléphonie.",
     "extra": {
@@ -482,6 +483,13 @@
       "priceChanged": "Le prix a changé. Relancez la recherche pour le voir.",
       "unavailable": "Cet espace de travail ne peut pas acheter d'autres numéros."
     },
+    "city": {
+      "header": "Ville",
+      "empty": "Aucune ville n'est disponible pour le moment.",
+      "failed": "Nous n'avons pas pu commander ce numéro. Réessayez."
+    },
+    "carrierUnavailable": "Nous ne pouvons pas préparer de numéro pour le moment. Réessayez plus tard.",
+    "onOrder": "Le {{number}} sera prêt d'ici 20 jours ouvrables, et nous vous écrirons à ce moment-là.",
     "countryUnavailable": "Les numéros de téléphone ne sont pas disponibles.",
     "planRequired": "Pour obtenir un numéro, choisissez un forfait.",
     "registration": {
