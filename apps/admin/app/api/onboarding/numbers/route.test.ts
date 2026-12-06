@@ -10,7 +10,7 @@ vi.mock("@/lib/operator-request", async () => {
 });
 vi.mock("@lobbystack/domain", async (original) => {
   const domain = await original<typeof import("@lobbystack/domain")>();
-  return { neutralRefusal: domain.neutralRefusal, publicRefusalCode: domain.publicRefusalCode, refusalReason: domain.refusalReason, recordProductEventBestEffort: fixture.record, countryCodeForTimezone: () => "CA", numberCountries: () => ["US", "CA"], trialCountries: () => ["US", "CA"], numberRegistrationCountries: () => [], verifiedPhone: async () => null, joinNumberWaitlist: vi.fn(), onboardingNumberTrialOutlook: fixture.outlook };
+  return { neutralRefusal: domain.neutralRefusal, publicRefusalCode: domain.publicRefusalCode, refusalReason: domain.refusalReason, recordProductEventBestEffort: fixture.record, countryCodeForTimezone: () => "CA", numberCountries: () => ["US", "CA"], trialCountries: () => ["US", "CA"], trialPhoneCountries: () => ["US", "CA", "FR"], numberRegistrationCountries: () => ["FR"], verifiedPhone: async () => null, joinNumberWaitlist: vi.fn(), onboardingNumberTrialOutlook: fixture.outlook };
 });
 
 import { fakeOperator, reportedRefusals, resetFakeOperator } from "@/lib/operator-request.fake";
@@ -63,4 +63,11 @@ it("lets the owner go on without a number only where the time zone names no coun
     outlook(refusal);
     expect((await read()).numberRequired).toBe(true);
   }
+});
+
+it("lists the countries a free trial's mobile can come from, registration countries included", async () => {
+  outlook(null);
+  const body = await read() as unknown as { trialCountries: string[]; trialPhoneCountries: string[] };
+  expect(body.trialCountries).toEqual(["US", "CA"]);
+  expect(body.trialPhoneCountries).toEqual(["US", "CA", "FR"]);
 });

@@ -28,6 +28,8 @@ import { useExtraNumbersCheckoutReturn, useStartExtraNumbersCheckout } from "./e
 type NumbersResponse = {
   phoneNumbers: PhoneNumberViewModel[];
   registrationCountries?: string[];
+  /** The countries the number picker lists for this person. */
+  numberCountries?: string[];
   activeClaim?: { id: string; status: string } | null;
   replacement: { usedAt: string | null; activeClaim?: { id: string; status: string } | null };
   /**
@@ -333,6 +335,7 @@ export function LivePhoneNumberSettingsSurface({ agentId }: { agentId?: string }
                         <PhoneNumberChooser
                           businessId={businessId}
                           claimNumber={numberApi.claimNumber}
+                          countries={numbers.data?.numberCountries ?? []}
                           getErrorMessage={chooserText.getErrorMessage}
                           getInitialNumberSuggestion={numberApi.getInitialNumberSuggestion}
                           labels={buysExtra ? { ...chooserText.labels, select: t("phoneNumber.extra.select") } : chooserText.labels}

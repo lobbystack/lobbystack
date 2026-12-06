@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const domain = vi.hoisted(() => ({ partnerNumberAvailabilityInTransaction: vi.fn(), verifiedPhone: vi.fn(), schedulePhoneNumberRelease: vi.fn(), extraNumberAvailabilityInTransaction: vi.fn(), extraNumberPricesInTransaction: vi.fn() }));
+const domain = vi.hoisted(() => ({ partnerNumberAvailabilityInTransaction: vi.fn(), verifiedPhone: vi.fn(), schedulePhoneNumberRelease: vi.fn(), extraNumberAvailabilityInTransaction: vi.fn(), extraNumberPricesInTransaction: vi.fn(), dashboardNumberCountriesInTransaction: vi.fn() }));
 vi.mock("@/lib/operator-request", () => import("@/lib/operator-request.fake"));
 vi.mock("@lobbystack/domain", async (original) => ({ ...await original<typeof import("@lobbystack/domain")>(), ...domain }));
 
@@ -31,6 +31,7 @@ beforeEach(() => {
   domain.partnerNumberAvailabilityInTransaction.mockResolvedValue(null);
   domain.extraNumberAvailabilityInTransaction.mockResolvedValue({ available: true, priced: true, refusal: null });
   domain.extraNumberPricesInTransaction.mockResolvedValue(new Map());
+  domain.dashboardNumberCountriesInTransaction.mockResolvedValue(["US", "CA", "PR"]);
   fakeOperator.tx = fakeTx(new Map<unknown, unknown[]>([[businesses, [{ replacementReservedAt: null, replacementUsedAt: null }]], [onboardingNumberClaimEvents, []], [phoneNumbers, [number]]]));
 });
 
@@ -48,5 +49,12 @@ describe("GET /api/phone-numbers", () => {
     expect(body.phoneNumbers.map((item) => [item.id, item.monthlyPriceCents])).toEqual([[number.id, null], [extra.id, 115]]);
     expect(body.extraNumbers).toEqual({ available: true, priced: true, refusal: null, checkoutAvailable: false });
     expect(body.extraClaim).toEqual({ id: "claim", status: "provisioning", purpose: "extra" });
+  });
+
+  it("lists the countries the number picker offers this person", async () => {
+    domain.dashboardNumberCountriesInTransaction.mockResolvedValue(["CA"]);
+    const body = await (await GET(new Request("http://localhost:3000/api/phone-numbers"))).json() as { numberCountries: string[] };
+    expect(body.numberCountries).toEqual(["CA"]);
+    expect(domain.dashboardNumberCountriesInTransaction).toHaveBeenCalledWith(fakeOperator.tx, { userId: fakeOperator.userId, businessId: fakeOperator.businessId });
   });
 });
