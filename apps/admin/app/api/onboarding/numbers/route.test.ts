@@ -1,11 +1,16 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
-const fixture = vi.hoisted(() => ({ outlook: vi.fn() }));
-vi.mock("@/lib/operator-request", () => import("@/lib/operator-request.fake"));
+const fixture = vi.hoisted(() => ({ outlook: vi.fn(), record: vi.fn() }));
+// The fake operator, with the real refusal report behind the fake's list, so the event is recorded as in production.
+vi.mock("@/lib/operator-request", async () => {
+  const fake = await import("@/lib/operator-request.fake");
+  const real = await vi.importActual<typeof import("@/lib/operator-request")>("@/lib/operator-request");
+  return { ...fake, reportRefusal: async (...args: Parameters<typeof real.reportRefusal>) => { await fake.reportRefusal(...args); await real.reportRefusal(...args); } };
+});
 vi.mock("@lobbystack/domain", async (original) => {
   const domain = await original<typeof import("@lobbystack/domain")>();
-  return { neutralRefusal: domain.neutralRefusal, publicRefusalCode: domain.publicRefusalCode, countryCodeForTimezone: () => "CA", numberCountries: () => ["US", "CA"], trialCountries: () => ["US", "CA"], trialPhoneCountries: () => ["US", "CA", "FR"], numberRegistrationCountries: () => ["FR"], verifiedPhone: async () => null, joinNumberWaitlist: vi.fn(), onboardingNumberTrialOutlook: fixture.outlook };
+  return { neutralRefusal: domain.neutralRefusal, publicRefusalCode: domain.publicRefusalCode, refusalReason: domain.refusalReason, recordProductEventBestEffort: fixture.record, countryCodeForTimezone: () => "CA", numberCountries: () => ["US", "CA"], trialCountries: () => ["US", "CA"], trialPhoneCountries: () => ["US", "CA", "FR"], numberRegistrationCountries: () => ["FR"], verifiedPhone: async () => null, joinNumberWaitlist: vi.fn(), onboardingNumberTrialOutlook: fixture.outlook };
 });
 
 import { fakeOperator, reportedRefusals, resetFakeOperator } from "@/lib/operator-request.fake";
@@ -37,10 +42,18 @@ it.each([
   expect(reportedRefusals).toEqual(reason === "dedicated_number_requires_paid_plan" ? [] : [{ path: "/api/onboarding/numbers", reason }]);
 });
 
+it("records a refused trial as onboarding.request_refused with its reason", async () => {
+  outlook("trial_device_limited");
+  await read();
+  expect(fixture.record).toHaveBeenCalledOnce();
+  expect(fixture.record).toHaveBeenCalledWith({ db: "app" }, expect.objectContaining({ name: "onboarding.request_refused", businessId: "business", distinctId: "user:user", properties: { path: "/api/onboarding/numbers", code: "number_trial_unavailable", reason: "trial_device_limited" } }));
+});
+
 it("keeps a refusal the owner can act on", async () => {
   outlook("email_verification_required");
   expect((await read()).trialRefusal).toBe("email_verification_required");
   expect(reportedRefusals).toEqual([]);
+  expect(fixture.record).not.toHaveBeenCalled();
 });
 
 it("lets the owner go on without a number only where the time zone names no country", async () => {

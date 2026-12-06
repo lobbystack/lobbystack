@@ -9,6 +9,8 @@ function inventory(carrier: CarrierId): NumberInventory {
     listAvailablePhoneNumbers: vi.fn(async (input) => [{ phoneE164: carrier === "twilio" ? "+14165550100" : "+12125550100", countryCode: input.countryCode, capabilities: { sms: true, voice: true } }]),
     getPhoneNumberMonthlyPrice: vi.fn(),
     findOwnedPhoneNumber: vi.fn(),
+    listOwnedPhoneNumbers: vi.fn(),
+    confirmAccount: vi.fn(),
     purchasePhoneNumber: vi.fn(),
     releasePhoneNumber: vi.fn(),
     isNumberUnavailableError: () => false,

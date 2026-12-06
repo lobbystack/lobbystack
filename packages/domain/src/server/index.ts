@@ -55,6 +55,7 @@ export * from "./numberTrials";
 export { dashboardNumberCountries, dashboardNumberCountriesInTransaction } from "./dashboardNumberCountries";
 export * from "./numberWaitlist";
 export * from "./carrierMissingNumber";
+export * from "./carrierNumberReconciliation";
 export { countryCodeForBusinessTimezone, countryCodeForTimezone } from "./phoneNumberMarket";
 export { browserNumberCountry, isBlockedBrowserTimezone } from "./trialEligibility";
 export * from "./providerRetry";

@@ -54,6 +54,8 @@ export async function configureSchedulers(
     { queue: "maintenance", name: "extra-number-charges", type: "billing.chargeExtraNumbers", every: 60 * 60_000, businessId: null },
     // A Polar webhook that never arrived still reaches the plan within a day. See BILLING_SYNC_MODE.
     { queue: "maintenance", name: "polar-billing-sync", type: "billing.syncPolar", every: 24 * 60 * 60_000, businessId: null },
+    // A number released at the carrier by hand leaves our books within a day, whether or not a job calls the carrier for it.
+    { queue: "maintenance", name: "carrier-number-reconcile", type: "phoneNumber.reconcileCarrier", every: 24 * 60 * 60_000, businessId: null },
     // A partner's businesses pause within the hour once their 30 days after its tier ended are up, and the host deletes them within the hour at 90.
     { queue: "maintenance", name: "partner-lifecycle", type: "partnerLifecycle.advance", every: 60 * 60_000, businessId: null },
     // A partner's new domain goes live within a minute of the provider activating it; older ones are checked less often.

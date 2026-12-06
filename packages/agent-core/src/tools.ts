@@ -240,7 +240,8 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
   // The agent answering searches its own sources and the shared ones still on
   // for it, then the entries its snapshot holds, as v1's knowledge search does.
   async function searchKnowledge(query: string, restatements: readonly string[] = []): Promise<{ outcome: string; matches: KnowledgeMatch[] }> {
-    const result = await searchAgentKnowledge(domain, { businessId, query, restatements, agentId: snapshot.agentId ?? null, entries: snapshot.knowledgeSnippets ?? [], ...(context.callId ? { callId: context.callId } : {}) });
+    // Written conversations rerank the results; a caller on a call can't wait for it.
+    const result = await searchAgentKnowledge(domain, { businessId, query, restatements, agentId: snapshot.agentId ?? null, entries: snapshot.knowledgeSnippets ?? [], rerank: !voice, ...(context.callId ? { callId: context.callId } : {}) });
     return { outcome: result.outcome, matches: result.matches.map(({ title, text }) => ({ title, text })) };
   }
 

@@ -86,6 +86,7 @@ export const VOICE_EVENT_NAMES = [
   "voice.forwarding_detected",
   "voice.call_forwarded",
   "voice.concurrent_limit_reached",
+  "voice.sip_routing_resolved",
 ] as const;
 
 export const SMS_EVENT_NAMES = [
@@ -164,6 +165,7 @@ export const OPERATIONS_EVENT_NAMES = [
   "ops.outbox.flush_failed",
   "ops.trial_number_early_text",
   "ops.carrier_number_missing",
+  "ops.carrier_numbers_reconciled",
 ] as const;
 
 export const TELEMETRY_EVENT_NAMES = [
@@ -481,6 +483,8 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   "voice.call_forwarded": ["businessId", "deploymentMode", "provider", "destination", "trial"],
   // The plan's limit on calls at once turned a call away. limit: the plan's number of calls at once. Never the caller.
   "voice.concurrent_limit_reached": ["businessId", "deploymentMode", "channel", "provider", "plan", "limit"],
+  // Which SIP header picked a GPT-Live call's business, with the header names and number counts it saw. Never a header value, number or connection ID.
+  "voice.sip_routing_resolved": ["businessId", "deploymentMode", "carrier", "routedBy"],
   "voice.delegation_completed": [
     "businessId",
     "deploymentMode",
@@ -537,7 +541,7 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   // channel: voice, web_voice, web_chat, instagram or sms. Once per business.
   "conversation.first_real_recorded": ["businessId", "deploymentMode", "channel", "conversationId"],
   "onboarding.check_in_answered": ["businessId", "deploymentMode", "answer"],
-  // The dashboard refused a number or phone request with a neutral code: number_trial_unavailable, number_country_unavailable or phone_not_accepted.
+  // The dashboard refused a number or phone request with a neutral code: number_trial_unavailable, number_country_unavailable, phone_not_accepted, or number_registration_unavailable for a carrier registration.
   // reason: the check that refused it, such as trial_device_limited or phone_voip_refused, which the response never shows. path: the route.
   "onboarding.request_refused": ["businessId", "path", "code", "reason"],
   // The worker emailed an owner on the number waitlist that numbers opened in their country. Never the address.
@@ -646,8 +650,11 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   "ops.outbox.flush_failed": ["deploymentMode"],
   // A free trial number got a text within 30 minutes of its claim. minutesSinceClaim: to one decimal. senderKind: short_code, alphanumeric or phone_number. Never the text or a phone number.
   "ops.trial_number_early_text": ["businessId", "deploymentMode", "minutesSinceClaim", "senderKind"],
-  // The carrier no longer had a number we held, so the worker marked it released. carrier: twilio or telnyx. job: route or release, the job that found it. Never the number.
+  // The carrier no longer had a number we held, so the worker marked it released. carrier: twilio or telnyx. job: route, release or reconcile, the job that found it. Never the number.
   "ops.carrier_number_missing": ["businessId", "deploymentMode", "carrier", "job"],
+  // One daily reconciliation run on one carrier, with counts only: numbers the carrier listed, ours it holds, ours marked released,
+  // ours it didn't list that a plan pays for and stayed. skippedReason: none, account_unconfirmed, list_failed, count_mismatch, nothing_held or no_overlap.
+  "ops.carrier_numbers_reconciled": ["deploymentMode", "carrier", "skippedReason", "listed", "held", "markedMissing", "reportedNotChanged"],
 } satisfies Record<TelemetryEventName, ReadonlyArray<string>>;
 
 export type TelemetryValidationInput = Partial<TelemetryContext> & {
@@ -965,6 +972,11 @@ export function bucketOutboxBacklog(backlog: number): string {
 
 export function getPostHogDistinctIdForBusinessSystem(businessId: string): string {
   return `system:business:${businessId}`;
+}
+
+/** The id the worker sends an event about the whole deployment with, such as a job that reads every business. */
+export function getPostHogDistinctIdForDeploymentSystem(): string {
+  return "system:deployment";
 }
 
 /** The id `ProductAnalytics` identifies an operator with, so server events can join their person. */

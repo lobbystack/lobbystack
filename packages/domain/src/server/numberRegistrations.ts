@@ -54,20 +54,25 @@ function registrationError(status: number, code: string, message: string): Error
   return Object.assign(new Error(message), { status, code });
 }
 
-/** Every refusal reads the same, whatever the reason. */
-function registrationUnavailable(): Error {
-  return registrationError(409, "number_registration_unavailable", "Phone numbers aren't available for this workspace in this country.");
+/**
+ * Every refusal reads the same, whatever the reason. A neutral refusal's
+ * reason (publicRefusals.ts) rides along for the log and telemetry only.
+ */
+function registrationUnavailable(reason?: string): Error {
+  return Object.assign(registrationError(409, "number_registration_unavailable", "Phone numbers aren't available for this workspace in this country."), reason ? { reason } : {});
 }
 
 /**
- * Refuses a registration outside the country the workspace's numbers are
- * locked to, or from a blocked network or time zone, with the same neutral
- * refusal as every other. Records the sighting as a number search does.
+ * Refuses a registration in a country without registrations, outside the
+ * country the workspace's numbers are locked to, or from a blocked network or
+ * time zone, with the same neutral refusal as every other. Records the sighting as a number search does.
  */
 export async function assertNumberRegistrationCountry(context: DomainContext, input: { userId: string; businessId: string; countryCode: string; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }): Promise<void> {
+  if (!isNumberRegistrationCountry(input.countryCode.toUpperCase())) throw registrationUnavailable("number_country_unavailable");
   const { cloud, sighting } = await sightDashboardNumberCountry(context, { ...input, trialCountries: [] });
-  if (isRestrictedNumberRequest({ ipCountry: input.ipCountry, browserTimezone: input.browserTimezone, cloud })) throw registrationUnavailable();
-  if (sighting && (sighting.refusal || sighting.country !== input.countryCode.toUpperCase())) throw registrationUnavailable();
+  if (isRestrictedNumberRequest({ ipCountry: input.ipCountry, browserTimezone: input.browserTimezone, cloud })) throw registrationUnavailable("number_country_restricted");
+  if (sighting?.refusal) throw registrationUnavailable(sighting.refusal);
+  if (sighting && sighting.country !== input.countryCode.toUpperCase()) throw registrationUnavailable("number_country_mismatch");
 }
 
 /** The business's registrations, newest first. */
@@ -99,7 +104,7 @@ export async function listNumberRegistrations(context: DomainContext, input: { u
 export async function beginNumberRegistration(context: DomainContext, input: { userId: string; businessId: string; countryCode: string; carrier: CarrierId; selection: NumberRegistrationSelection; monthlyPriceCents?: number | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }): Promise<{ id: string; kind: NumberKind }> {
   const countryCode = input.countryCode.toUpperCase();
   const kind = NUMBER_REGISTRATION_KINDS[countryCode];
-  if (!kind || !isNumberRegistrationCountry(countryCode)) throw registrationUnavailable();
+  if (!kind || !isNumberRegistrationCountry(countryCode)) throw registrationUnavailable("number_country_unavailable");
   return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
     const [business] = await tx.select({ partnerId: businesses.partnerId, deploymentMode: businesses.deploymentMode }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1);

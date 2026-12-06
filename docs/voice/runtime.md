@@ -27,9 +27,10 @@ The caller hears silence while the agent works, so calls keep it short:
 - On a call, the agent's answer names the question the business's information doesn't answer, if any, and the worker saves it to the business's list of unanswered questions. The agent decides with its answer in view, so a question it answered, such as "do you use another provider?", stays off the list. Website chat, texts and Instagram save it with the `saveUnansweredQuestion` tool. A search that finds nothing saves its own query on every channel.
 - Each request tells the agent which language the caller speaks. `live/callerLanguage.ts` reads it from the caller's latest turns and falls back to the language the call started in.
 - Every answer holds facts and the request's status, never instructions. GPT-Live's own instructions say what to do with each kind of result. The worker trims each answer to OpenAI's 500-token limit for an append.
+- A request gets 30 seconds, then the caller hears that it couldn't be completed. The agent's model retries a failed OpenAI request once, and cuts a request with no response after 12 seconds so the retry still fits. The end-of-call checks in [What the worker does during a call](#what-the-worker-does-during-a-call) don't retry, and give up after 8 seconds. Website chat, texts and Instagram keep the AI SDK's two retries.
 - An answer that takes over 4 seconds gets a spoken "still checking" update. A step that needs another one sends quiet progress with `session.thinking.append`, such as "looked up open times. Nothing has been booked yet."
 - The session leaves `delegation.acknowledgement_delay_ms` unset, so GPT-Live acknowledges a hand-over at once. In the voice eval, answers that end the call took 0.4 to 1.1 seconds and lookups 1.3 to 3.2 seconds. With an 800 ms delay, the agent's first progress update cancelled the pending acknowledgment, and a caller waited 1.9 seconds in silence.
-- The worker answers requests one at a time, in order. When the caller makes a new request before an older one finishes, the older result goes to GPT-Live as background facts instead of being spoken, and the newer request's agent sees it. Each request's agent also sees the actions earlier requests took and the latest lookup, so a changed request reschedules instead of booking twice.
+- The worker answers requests one at a time, in order. When the caller makes a new request before an older one finishes, the older result goes to GPT-Live as background facts instead of being spoken, and the newer request's agent sees it. A transfer that started is the exception: nothing cancels it, so GPT-Live says it, with its safety step first. Each request's agent also sees the actions earlier requests took and the latest lookup, so a changed request reschedules instead of booking twice.
 - If OpenAI rejects an answer, the worker sends a short failure in its place, so the caller doesn't wait in silence.
 - A booking repeated for the same caller, service and time returns the existing appointment instead of reporting the slot as taken.
 
@@ -105,6 +106,18 @@ The number's carrier sends its calls to your OpenAI project's SIP address: a Twi
 OpenAI delivers the webhook again when the admin doesn't answer it, for example after a crash. A repeated delivery keeps the first one's call record and agent, and its limit is what the call has reserved by then. It accepts the session again, which fails harmlessly if the first delivery did it, and asks the worker to attach as a resume. If no worker holds the session yet, the one that takes it reads the call's saved transcript before it saves a turn. New turns follow the saved ones, and a call that already has a transcript gets no greeting fallback. A first delivery's attach skips that read.
 
 The caller hears ringing until step 4. The admin logs `live.incoming` with the milliseconds from the webhook's arrival to each step (`lookupMs`, `recordMs`, `acceptMs`, `attachMs`) and `eventAgeMs`, a rough delivery delay with one-second precision. `routedBy` names the header whose number picked the business.
+
+OpenAI's [SIP guide](https://developers.openai.com/api/docs/guides/voice-sip) treats `sip_headers` as untrusted caller metadata, not authorization, and anyone who reaches the project's SIP address can set them. To learn what Twilio and Telnyx really send before routing trusts one header over another, the admin records `voice.sip_routing_resolved` for each call it routes to a business. The event holds no header value, number or ID. It records:
+
+- `carrier`: `twilio` or `telnyx` from their `X-Twilio-` or `X-Telnyx-` header names, otherwise `unknown`
+- `routedBy`: the header that picked the business, in lowercase
+- `headers`: which names from a fixed list the call carried, and `otherHeaderCount` for the rest
+- `diversionNumbers`, `toNumbers`, `pCalledPartyIdNumbers`, `historyInfoNumbers` and `lobbystackCalledNumbers`: how many numbers each routing header held
+- `twilioCallSid` and `telnyxConnection`: whether `X-Twilio-CallSid` and `X-Telnyx-Connection-id` were present
+- `telnyxConnectionMatches`: whether that connection is the routed number's own, or null without the header
+- `routedOutsideTo`: whether a header other than `To` picked the number
+
+`product_events` rows need a business, so a call that reaches none logs the same fields as `live.sip_routing`, with `noNumber` true when no header held a number. When the Telnyx connection names another number than the one routed, the admin also logs a warning without values.
 
 A caller who withholds their number gets a new contact with no number, the same as a browser caller. The agent can't block that contact. The worker also skips the call's Twilio price lookup. The trunk carries every business's calls, so a match on start time alone could pick another business's call.
 
@@ -230,6 +243,8 @@ OpenAI documents `transport.answered` and `transport.failed` for outbound SIP le
 The worker ends phone calls with OpenAI's SIP hangup and browser calls with `session.close`. Either way it keeps the sideband open until `session.closed` brings the final usage, for up to 15 seconds. If the connection drops first, it records the latest `session.usage.updated` seconds, or its own measurement when that's larger, and logs `usageConfirmed: false` on `live.closed`.
 
 If the sideband connection fails before the session has sent anything, for example when OpenAI answers it with a 504, the worker reconnects up to 3 times, after about 250 ms, 500 ms and 1 second. Once the session has sent an event, a dropped sideband ends the call, because a new connection replays the last 3 seconds of events and could answer a request twice.
+
+Replayed events keep their original `event_id`, as OpenAI's [server-side controls guide](https://developers.openai.com/api/docs/guides/voice-server-controls?api=live) describes. The worker keeps the IDs of the events it handled for each of the last 128 sessions it attached to, up to 1,024 per session. When it attaches to a session again, for example for a retried webhook delivery after its first sideband closed, it skips a replayed event with a known ID, so a request, a keypad press or transcript words aren't handled twice. Reflected audio has no `event_id` and always goes through. A recovery after a crash attaches only once the dead worker's lock has expired, at least 20 seconds after the crash, so its 3-second replay holds only events the dead worker never received.
 
 The replay window also limits how late the worker can attach. The admin gives a cold worker 10 seconds, but an attach more than 3 seconds after a phone call's session started misses `session.started` and the caller's first words. The delegation event carries no request text, so the worker can't recover them. It flags the attach as late when `session.started` never arrives, or when its first event sits more than 3.5 seconds into the session. Each delegated request then tells the agent that the conversation is missing its start, so the agent asks the caller for missing details instead of guessing. `live.closed` logs `lateAttach` and `firstEventMs`, the session time of the first event the worker received.
 
@@ -420,6 +435,23 @@ Requests go to a carrier by these rules:
 A malformed setting, such as an unknown carrier or a country listed twice, stops the worker at boot and fails the admin's first telephony request. Each carrier lives in `packages/providers/src/<carrier>/` behind the interfaces in `packages/providers/src/telephony/types.ts`, and `createTelephony` builds every carrier that has credentials. Adding a carrier means an adapter, its id in `CARRIER_IDS`, and its webhook routes under `/api/webhooks/<carrier>/`.
 
 Countries outside the US, Canada and Puerto Rico appear in the number picker only when the carrier `TELEPHONY_NUMBERS` sends them to has their registration: a Twilio bundle, or a Telnyx requirement group.
+
+### Numbers released at the carrier
+
+When someone releases a number in the Twilio Console or the Telnyx portal, its `phone_numbers` row stays `active` until the worker notices. The worker notices in two ways:
+
+- **A job calls the carrier for the number**: a release or routing job that gets a 404 marks the number released with the reason `carrier_missing` (`markNumberMissingAtCarrier`).
+- **The daily check**: `phoneNumber.reconcileCarrier` lists every number on each carrier account and compares the list with the active numbers in every business, by the carrier's ID only. It marks released the missing numbers that a free trial or an ended plan was giving up. A missing number that a plan pays for stays active, and the worker logs its row ID in `ops.carrier_reconciliation`.
+
+The daily check buys, releases and changes nothing at the carrier, and it skips the shared sender. It marks a number for a carrier only after three checks pass:
+
+- The same credentials reach a resource this deployment set up: the SIP trunk in `TWILIO_SIP_TRUNK_SID`, or the Telnyx TeXML application, outbound voice profile or messaging profile
+- The list matches the total the carrier reports
+- At least one of the deployment's numbers appears in the list
+
+When a check fails, the daily check changes nothing for that carrier and records the reason in `ops.carrier_numbers_reconciled`.
+
+The hourly `phoneNumber.reclaim` sweep also picks up a number a release left `reclaiming` for over an hour, such as when its worker stopped, and releases it again.
 
 ## Use Telnyx
 

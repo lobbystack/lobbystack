@@ -27,6 +27,15 @@ describe("createTwilioCarrier", () => {
     expect(createTwilioCarrier({})).toBeUndefined();
   });
 
+  it("confirms the account by its SIP trunk, and refuses without one", async () => {
+    const twilio = fakeTwilio();
+    await createTwilioCarrier(env, twilio as unknown as TwilioProvider)!.inventory!.confirmAccount();
+    expect(twilio.fetchSipTrunk).toHaveBeenCalledWith({ trunkSid: "TK1" });
+    twilio.fetchSipTrunk.mockRejectedValueOnce(Object.assign(new Error("The requested resource was not found"), { status: 404 }));
+    await expect(createTwilioCarrier(env, twilio as unknown as TwilioProvider)!.inventory!.confirmAccount()).rejects.toThrow("not found");
+    await expect(createTwilioCarrier({ ...env, TWILIO_SIP_TRUNK_SID: "" }, twilio as unknown as TwilioProvider)!.inventory!.confirmAccount()).rejects.toMatchObject({ name: "CarrierSettingMissingError" });
+  });
+
   it("buys a number with the Twilio SMS webhooks and the country's bundle", async () => {
     const twilio = fakeTwilio();
     const carrier = createTwilioCarrier({ ...env, TWILIO_AU_BUNDLE_SID: "BUAU", TWILIO_AU_ADDRESS_SID: "ADAU" }, twilio as unknown as TwilioProvider)!;

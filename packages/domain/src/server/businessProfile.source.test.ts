@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { LINEAR_TIME_TEST_TIMEOUT_MS, expectLinearTime } from "../../../shared/src/linearTime.testing";
 import { countKnowledgeTokens } from "../knowledgeRanking";
 import { PROFILE_PAGE_TOKENS, PROFILE_PRICING_PAGE_TOKENS, profilePageTier, profilePageTokens, profileLinkTargets, profileReadingOrder, profileSource, selectProfileSources } from "./businessProfile";
 
@@ -100,9 +101,7 @@ describe("profileLinkTargets", () => {
   });
 
   it("reads a long run of \"](!\" with no closing parenthesis quickly", () => {
-    const text = `](${"](!".repeat(200_000)}`;
-    const started = performance.now();
-    expect(profileLinkTargets(text)).toEqual([]);
-    expect(performance.now() - started).toBeLessThan(500);
-  });
+    expectLinearTime({ input: (size) => `](${"](!".repeat(size)}`, run: profileLinkTargets });
+    expect(profileLinkTargets(`](${"](!".repeat(200_000)}`)).toEqual([]);
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 });

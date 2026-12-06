@@ -2,7 +2,11 @@ import twilio from "twilio";
 
 import { assertCertificationRecipient, assertCertificationOperationAllowed } from "@lobbystack/shared";
 
-import { CarrierNumberMissingError, type AvailablePhoneNumber, type CallPricing, type LineType, type MessagePricing } from "../telephony/types";
+import { CarrierNumberMissingError, type AvailablePhoneNumber, type CallPricing, type LineType, type MessagePricing, type OwnedNumberList } from "../telephony/types";
+
+// Twilio's largest page.
+const OWNED_NUMBERS_PAGE_SIZE = 1000;
+const OWNED_NUMBERS_MAX_PAGES = 100;
 
 export type TwilioProviderConfig = {
   accountSid: string;
@@ -247,6 +251,30 @@ export class TwilioProvider {
   async findOwnedPhoneNumber(input: { e164: string }): Promise<{ providerPhoneId: string; e164: string; friendlyName?: string } | null> {
     const number = (await this.client.incomingPhoneNumbers.list({ phoneNumber: input.e164, limit: 1 }))[0];
     return number ? { providerPhoneId: number.sid, e164: number.phoneNumber, ...(number.friendlyName ? { friendlyName: number.friendlyName } : {}) } : null;
+  }
+
+  /**
+   * Every number on the account, page by page. Twilio reports no total, so
+   * each page must carry the page index after the last one, and every page
+   * before the last must be full. Throws on a failed, short or out-of-order
+   * page, or a number listed twice, rather than return part of the list.
+   */
+  async listOwnedPhoneNumbers(): Promise<OwnedNumberList> {
+    const numbers = new Map<string, string>();
+    let page = await this.client.incomingPhoneNumbers.page({ pageSize: OWNED_NUMBERS_PAGE_SIZE });
+    for (let index = 0; ; index += 1) {
+      if (page._payload.page !== index) throw new Error(`Twilio answered page ${String(page._payload.page)} of the account's numbers where page ${index} was due.`);
+      for (const number of page.instances) {
+        if (typeof number.sid !== "string" || !number.sid || typeof number.phoneNumber !== "string" || !number.phoneNumber) throw new Error(`Twilio listed a number without its SID or phone number on page ${index}.`);
+        if (numbers.has(number.sid)) throw new Error(`Twilio listed number ${number.sid} twice.`);
+        numbers.set(number.sid, number.phoneNumber);
+      }
+      if (!page.nextPageUrl) break;
+      if (page.instances.length !== OWNED_NUMBERS_PAGE_SIZE) throw new Error(`Twilio answered ${page.instances.length} numbers on page ${index} of ${OWNED_NUMBERS_PAGE_SIZE}, with more pages after it.`);
+      if (index + 1 >= OWNED_NUMBERS_MAX_PAGES) throw new Error(`The account has more than ${OWNED_NUMBERS_MAX_PAGES} pages of numbers.`);
+      page = await this.client.incomingPhoneNumbers.getPage(page.nextPageUrl);
+    }
+    return { numbers: [...numbers].map(([providerPhoneId, e164]) => ({ providerPhoneId, e164 })), reportedTotal: null };
   }
 
   /**

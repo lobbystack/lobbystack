@@ -23,6 +23,7 @@ import { z } from "zod";
 
 import { SEARCH_KNOWLEDGE_DESCRIPTION, searchKnowledgeInput } from "../packages/agent-core/src/tools";
 import { createEmbeddingProvider } from "@lobbystack/providers/ai/embeddingProvider";
+import { createKnowledgeReranker } from "@lobbystack/providers/ai/knowledgeReranker";
 import { firecrawlDropsHiddenContent } from "@lobbystack/providers/crawling/firecrawl";
 
 import { deleteBenchmarkBusinesses, indexBenchmarkCorpus, REPORT_HEADER, reportRow, runKnowledgeSearchCases, type CorpusEmbedder } from "../packages/domain/src/evals/knowledgeSearch/benchmark";
@@ -101,7 +102,12 @@ async function modelRestatements(file: string): Promise<Map<string, string[]>> {
   return new Map(knowledgeSearchCases.map((testCase) => [testCase.id, saved[testCase.question] ?? []]));
 }
 
-const context = { db: worker.db, ...(provider ? { embeddings: { fingerprint: provider.embeddingFingerprint, embed: (values: string[]) => provider.embed(values) } } : {}) };
+// --rerank reranks as written conversations do, with AI_RERANK_* (--rerank-model and --rerank-provider override them).
+const rerankUsage = { searches: 0, inputTokens: 0, outputTokens: 0 };
+const baseReranker = flag("--rerank") ? createKnowledgeReranker({ ...process.env, ...(option("--rerank-model") ? { AI_RERANK_MODEL: option("--rerank-model") } : {}), ...(option("--rerank-provider") ? { AI_RERANK_PROVIDER: option("--rerank-provider") } : {}) }) : undefined;
+const reranker = baseReranker && { name: baseReranker.name, rerank: (input: Parameters<typeof baseReranker.rerank>[0]) => baseReranker.rerank({ ...input, onUsage: (usage) => { rerankUsage.searches += 1; rerankUsage.inputTokens += usage.inputTokens; rerankUsage.outputTokens += usage.outputTokens; } }) };
+if (flag("--rerank") && !reranker) throw new Error("--rerank needs a reranker: set OPENAI_API_KEY or AI_RERANK_*.");
+const context = { db: worker.db, ...(provider ? { embeddings: { fingerprint: provider.embeddingFingerprint, embed: (values: string[]) => provider.embed(values) } } : {}), ...(reranker ? { reranker } : {}) };
 const stored = flag("--stored");
 // The pages as a website read returns them today, or as the business's index stored them before reads were cleaned.
 const corpus = knowledgeSearchCorpus({ crawled: true, dropsHiddenContent: stored ? false : firecrawlDropsHiddenContent() });
@@ -110,11 +116,12 @@ const { businessId, entries } = await indexBenchmarkCorpus(context, { owner: own
 try {
   const phrasingsFile = option("--phrasings");
   const restatements = phrasingsFile ? await modelRestatements(phrasingsFile) : undefined;
-  const report = await runKnowledgeSearchCases(context, { businessId, entries, cases: knowledgeSearchCases, ...(restatements ? { restatements } : {}) });
-  const label = option("--label") ?? `${provider ? "hybrid" : "keyword"}${stored ? ", stored pages" : ""}${restatements ? ", restatements" : ""}`;
+  const report = await runKnowledgeSearchCases(context, { businessId, entries, cases: knowledgeSearchCases, ...(restatements ? { restatements } : {}), rerank: Boolean(reranker) });
+  const label = option("--label") ?? `${provider ? "hybrid" : "keyword"}${stored ? ", stored pages" : ""}${restatements ? ", restatements" : ""}${reranker ? `, ${reranker.name}` : ""}`;
   console.log(REPORT_HEADER);
   console.log(reportRow(label, report));
   console.log(`\nBy category: ${Object.entries(report.byCategory).map(([category, entry]) => `${category} ${(entry.recall * 100).toFixed(0)}% of ${entry.cases}`).join(", ")}`);
+  if (rerankUsage.searches) console.log(`Rerank tokens per search: ${Math.round(rerankUsage.inputTokens / rerankUsage.searches)} in, ${Math.round(rerankUsage.outputTokens / rerankUsage.searches)} out, over ${rerankUsage.searches} searches`);
   if (flag("--cases")) {
     for (const result of report.cases) {
       console.log(`\n${result.rank ? `#${result.rank}` : "miss"} ${result.id} (${Math.round(result.durationMs)} ms${result.pageCode ? `, ${result.pageCode} code` : ""}${result.decorative ? `, ${result.decorative} art` : ""})`);
