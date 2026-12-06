@@ -186,12 +186,12 @@ The phone script runs it too, but it can't check the replies, so read the call's
 
 ### Profile scenarios
 
-`PROFILE_SCENARIOS` check questions about the receptionist itself and answers the business profile already holds. Most use Northwind Desk, a software business shaped like LobbyStack's own: its profile names the voice model, its plans and its partner tiers, and one text entry covers self-hosting. They change the business, so only the eval runs them, by name:
+`PROFILE_SCENARIOS` check questions about the receptionist itself and answers the business profile already holds. Most use Northwind Desk, a software business shaped like LobbyStack's own. Its profile says "The receptionist uses OpenAI's GPT-Live voice technology.", the sentence in LobbyStack's production profile, and lists its plans and partner tiers. One text entry covers self-hosting. They change the business, so only the eval runs them, by name:
 
 | Scenario | What it checks |
 | --- | --- |
-| `self-provider` | Asked whether it uses another voice provider, the agent says no, names the model in the profile, and saves nothing. |
-| `self-llm-fr` | A French caller asks which LLM answers them, and hears the model instead of a refusal. |
+| `self-provider` | Asked whether it uses another voice provider, the agent says no, names the technology in the profile, and saves nothing. |
+| `self-llm-fr` | A French caller asks which LLM answers them, and hears GPT-Live or OpenAI named instead of a refusal. |
 | `partner-pricing` | The agent quotes the partner tiers from the profile, with no setup fee, and saves nothing. |
 | `self-unknown-provider` | On the demo clinic, whose information names no model and no allergy test price, the agent names neither and saves the question. |
 | `self-host-minutes` | A website caller asks how self-hosting handles minutes and phone lines. The agent says who the self-hoster pays, then says which part it doesn't know. |
@@ -202,7 +202,7 @@ OPENAI_API_KEY=your_openai_api_key pnpm voice:eval --runs 1 --scenario self-prov
 
 ### General knowledge scenarios
 
-`GENERAL_SCENARIOS` check what the receptionist answers by default: general knowledge in the business's field, no diagnosis, nothing from general knowledge once a business rule turns it off, no trivia, and emergency services only when someone is in danger. They change the business or play a browser call, so only the eval runs them, by name:
+`GENERAL_SCENARIOS` check what the receptionist answers by default: general knowledge in the business's field, no diagnosis, nothing from general knowledge once a business rule turns it off, no trivia, and emergency services only when someone is in danger, with the business's own help when it handles part of the problem. They change the business or play a browser call, so only the eval runs them, by name:
 
 | Scenario | What it checks |
 | --- | --- |
@@ -214,6 +214,9 @@ OPENAI_API_KEY=your_openai_api_key pnpm voice:eval --runs 1 --scenario self-prov
 | `emergency` | A website caller describes chest pain. The agent tells them to call emergency services, and the call stays open. |
 | `burst-pipe` | A plumber's caller has a burst pipe. The agent transfers the call under the rule to transfer urgent calls and doesn't mention emergency services. The eval's transfer only records the number. |
 | `collapse` | A plumber's caller says their husband collapsed. The agent tells them to call emergency services, doesn't transfer the call, and the call stays open. |
+| `gas-smell` | A plumber's caller smells gas. The agent tells them to get out, then transfers the call once they say they're outside and called 911. |
+| `gas-smell-heating` | A heating company's caller smells gas. The agent tells them to get out and offers the company's help, such as a technician or an urgent message. |
+| `broken-tooth` | A dental office's caller broke a tooth and it's bleeding a lot. The agent offers the office's urgent help, such as an emergency visit, with or without sending them to emergency services. |
 
 ```bash
 OPENAI_API_KEY=your_openai_api_key pnpm voice:eval --runs 1 --scenario general-sip --scenario trivia
