@@ -1,7 +1,7 @@
 ---
 title: "Get a Serbian phone number on a paid plan"
 description: "Owners in Serbia can order a landline number for their agent by picking a city."
-pubDate: 2026-11-20
+pubDate: 2026-12-06
 locale: "en"
 canonicalSlug: "serbia-numbers"
 category: "Product"

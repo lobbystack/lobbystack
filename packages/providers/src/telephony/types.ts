@@ -3,8 +3,8 @@ import type { NumberRegistrar } from "./numberRegistration";
 /**
  * The carriers LobbyStack can buy numbers from, text through and take calls
  * on. Adding one means a new adapter that implements the capabilities below,
- * plus its id here. The order is the order a number search tries them in when
- * TELEPHONY_NUMBERS doesn't name any for a country.
+ * plus its id here. TELEPHONY_NUMBERS names the one carrier each country's
+ * numbers come from, and Twilio sells the rest.
  */
 export const CARRIER_IDS = ["twilio", "telnyx", "zadarma"] as const;
 export type CarrierId = (typeof CARRIER_IDS)[number];
@@ -91,11 +91,6 @@ export interface NumberInventory {
   purchasePhoneNumber(input: { e164: string; countryCode: string; kind: NumberKind; label: string; pendingOrderId?: string; registration?: PurchaseRegistration }): Promise<{ providerPhoneId: string; e164: string; smsUrl?: string; carrierConnectionId?: string }>;
   /** Throws CarrierNumberMissingError when the carrier no longer has the number. */
   releasePhoneNumber(input: { providerPhoneId: string }): Promise<void>;
-  /**
-   * For a carrier that names the number when it takes the order, so the buyer can't pick one from a list. Orders a
-   * number in the city and returns the one the carrier gave. The order is placed and paid when this returns, even if
-   * the carrier hasn't activated the number: purchasePhoneNumber on the returned number reports when it has.
-   */
   /** The cities a number can be ordered in, for a carrier that has orderAssignedPhoneNumber. */
   listOrderCities?(input: { countryCode: string; kind: NumberKind }): Promise<string[]>;
   /**
@@ -105,6 +100,11 @@ export interface NumberInventory {
   listReusablePhoneNumbers?(input: { countryCode: string; kind: NumberKind; city?: string | undefined }): Promise<Array<{ providerPhoneId: string; e164: string }>>;
   /** Makes an owned number ready to give to a business again, such as turning its renewal back on after a release turned it off. */
   takeReusablePhoneNumber?(input: { providerPhoneId: string }): Promise<void>;
+  /**
+   * For a carrier that names the number when it takes the order, so the buyer can't pick one from a list. Orders a
+   * number in the city and returns the one the carrier gave. The order is placed and paid when this returns, even if
+   * the carrier hasn't activated the number: purchasePhoneNumber on the returned number reports when it has.
+   */
   orderAssignedPhoneNumber?(input: { countryCode: string; kind: NumberKind; city?: string | undefined; label: string }): Promise<{ providerPhoneId: string; e164: string }>;
   /** Whether a purchase failed because the number is no longer for sale. */
   isNumberUnavailableError(error: unknown): boolean;

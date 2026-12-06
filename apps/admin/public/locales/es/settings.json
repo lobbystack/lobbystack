@@ -486,7 +486,7 @@
     "city": {
       "header": "Ciudad",
       "empty": "No hay ciudades disponibles ahora.",
-      "failed": "No pudimos pedir ese número. Inténtalo de nuevo."
+      "failed": "No pudimos pedir ese número. Inténtelo de nuevo."
     },
     "carrierUnavailable": "No podemos preparar un número ahora. Inténtelo de nuevo más tarde.",
     "onOrder": "El {{number}} estará listo en un máximo de 20 días hábiles, y le escribiremos entonces.",

@@ -201,6 +201,21 @@ describe.skipIf(!client)("ordering a number by city", { timeout: 30_000 }, () =>
     });
   });
 
+  it("skips a number another business has a claim in flight for, and orders a new one", async () => {
+    await rollbackTest(async (tx) => {
+      const first = await serbianBusiness(tx);
+      const firstClaim = await order(tx, first, carrier());
+      const [claimed] = await tx.select({ e164: onboardingNumberClaimEvents.requestedE164, status: onboardingNumberClaimEvents.status }).from(onboardingNumberClaimEvents).where(eq(onboardingNumberClaimEvents.id, firstClaim));
+      expect(claimed!.status).toBe("reserved");
+
+      const second = await serbianBusiness(tx);
+      const provider = carrier([{ carrier: "zadarma", providerPhoneId: claimed!.e164.slice(1), e164: claimed!.e164 }]);
+      await order(tx, second, provider);
+      expect(provider.take).not.toHaveBeenCalled();
+      expect(provider.order).toHaveBeenCalledOnce();
+    });
+  });
+
   it("replaces a business's number by city once, and orders nothing for a second replacement", async () => {
     await rollbackTest(async (tx) => {
       const owner = await serbianBusiness(tx);

@@ -40,17 +40,27 @@ export function zadarmaSignature(input: { method: string; params: Record<string,
  * slash. Every request carries `format=json`, which Zadarma's own clients sign too. GET sends the parameters in the
  * query, and POST and PUT send them as a form.
  */
+/** How long a request to Zadarma may take before it's abandoned. */
+export const ZADARMA_REQUEST_TIMEOUT_MS = 20_000;
+
 export class ZadarmaClient {
   private readonly key: string;
   private readonly secret: string;
   private readonly baseUrl: string;
   private readonly fetch: Fetch;
+  private readonly timeoutMs: number;
 
-  constructor(config: { key: string; secret: string; baseUrl?: string; fetch?: Fetch }) {
+  /**
+   * `timeoutMs` bounds each request. A city order holds the deployment's city-order lock while it lists, takes and
+   * orders numbers, so a request that hangs mustn't hold it with it. An order that times out after Zadarma took it
+   * leaves the number on the account with no claim, and the next order in that city gives it out as an idle number.
+   */
+  constructor(config: { key: string; secret: string; baseUrl?: string; fetch?: Fetch; timeoutMs?: number }) {
     this.key = config.key;
     this.secret = config.secret;
     this.baseUrl = (config.baseUrl ?? "https://api.zadarma.com").replace(/\/$/, "");
     this.fetch = config.fetch ?? fetch;
+    this.timeoutMs = config.timeoutMs ?? ZADARMA_REQUEST_TIMEOUT_MS;
   }
 
   get<T>(path: string, params?: ZadarmaParams): Promise<T> {
@@ -70,12 +80,21 @@ export class ZadarmaClient {
     for (const [name, value] of Object.entries(params)) if (value !== undefined) sent[name] = String(value);
     const authorization = `${this.key}:${zadarmaSignature({ method: path, params: sent, secret: this.secret })}`;
     const paramString = zadarmaParamString(sent);
-    const response = await this.fetch(method === "GET" ? `${this.baseUrl}${path}?${paramString}` : `${this.baseUrl}${path}`, {
-      method,
-      headers: { authorization, accept: "application/json", ...(method === "GET" ? {} : { "content-type": "application/x-www-form-urlencoded" }) },
-      ...(method === "GET" ? {} : { body: paramString }),
-    });
-    const text = await response.text();
+    const signal = AbortSignal.timeout(this.timeoutMs);
+    let response: Response;
+    let text: string;
+    try {
+      response = await this.fetch(method === "GET" ? `${this.baseUrl}${path}?${paramString}` : `${this.baseUrl}${path}`, {
+        method,
+        headers: { authorization, accept: "application/json", ...(method === "GET" ? {} : { "content-type": "application/x-www-form-urlencoded" }) },
+        ...(method === "GET" ? {} : { body: paramString }),
+        signal,
+      });
+      text = await response.text();
+    } catch (error) {
+      if (signal.aborted) throw new Error(`Zadarma ${path} didn't answer within ${this.timeoutMs} ms.`, { cause: error });
+      throw error;
+    }
     // An error from a proxy or an outage page may not be JSON, and it still has to keep its status.
     let json: unknown = {};
     if (text) {

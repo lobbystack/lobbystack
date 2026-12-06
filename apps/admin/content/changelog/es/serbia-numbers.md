@@ -1,7 +1,7 @@
 ---
 title: "Un número de teléfono serbio con un plan de pago"
 description: "Los propietarios en Serbia pueden pedir un número fijo para su agente eligiendo una ciudad."
-pubDate: 2026-11-20
+pubDate: 2026-12-06
 locale: "es"
 canonicalSlug: "serbia-numbers"
 category: "Producto"

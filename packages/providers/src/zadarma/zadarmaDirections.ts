@@ -25,7 +25,7 @@ export function isTollFreeDirection(direction: Pick<ZadarmaDirection, "name" | "
 }
 
 /**
- * A listed number as E.164. Zadarma lists some in national form, such as 0800800862 for a Serbian toll-free number,
+ * A listed number as E.164. Zadarma lists some in national form, such as 0800000000 for a Serbian toll-free number,
  * and others with the country code, such as 381210000001.
  */
 export function zadarmaE164(number: string, direction: Pick<ZadarmaDirection, "countryCode">): string {
