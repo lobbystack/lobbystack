@@ -72,7 +72,9 @@ RUN swc_helpers_path="$(find /app/node_modules/.pnpm -type d -path '*/node_modul
     standalone_path="/app/apps/admin/.next/standalone/${swc_helpers_path#/app/}" && \
     mkdir -p "$standalone_path" && \
     cp -R "$swc_helpers_path/." "$standalone_path/"
-RUN find /app/apps/admin/.next/standalone -type f -name '*.map' -delete
+# The build's file traces (*.nft.json, about 130 MB) only decide what goes into
+# the standalone output; the server never reads them.
+RUN find /app/apps/admin/.next/standalone -type f \( -name '*.map' -o -name '*.nft.json' \) -delete
 
 FROM node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9 AS runtime
 # The pinned base image can lag Debian security fixes, so install them at build time.
