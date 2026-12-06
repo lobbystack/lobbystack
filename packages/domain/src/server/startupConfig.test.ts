@@ -107,6 +107,8 @@ describe("startupConfig", () => {
   it("names each missing setting with the app it belongs on, and only the ones this app reads", () => {
     const env = { ...ROUTING, TWILIO_ACCOUNT_SID: SECRETS.TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN: SECRETS.TWILIO_AUTH_TOKEN };
     const admin = startupConfig("admin", { version: "v", env });
+    // A listed country whose carrier has no credentials stays in the line, so the warning can name it.
+    expect(admin.summary.registrationCountries).toEqual(["FR", "ES"]);
     expect(admin.warning?.carriersUnconfigured).toEqual({ "numbers:ES": "telnyx", "numbers:IT": "telnyx", "registration:ES": "telnyx" });
     expect(admin.summary.missing["numbers:ES"]).toEqual(["TELNYX_API_KEY (admin, worker)", "OPENAI_PROJECT_ID (admin, worker)", "TELNYX_PUBLIC_KEY (admin)", "TELNYX_TEXML_WEBHOOK_SECRET (admin)"]);
     expect(admin.summary.missing["numbers:FR"]).toBeUndefined();
