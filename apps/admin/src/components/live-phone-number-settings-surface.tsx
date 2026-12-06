@@ -6,6 +6,7 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { useActiveBusiness } from "@/hooks/use-active-business";
+import { invalidateBusinessNumbers, useBusinessNumbers } from "@/hooks/use-business-numbers";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Item, ItemActions, ItemContent, ItemGroup, ItemTitle } from "@/components/ui/item";
@@ -105,7 +106,7 @@ export function LivePhoneNumberSettingsSurface({ agentId }: { agentId?: string }
   const businessId = business?.businessId ?? "";
   const openNumberStep = useOpenNumberStep();
   const canManageTenant = Boolean(business && ["business_owner", "business_admin"].includes(business.role));
-  const numbers = useQuery({ queryKey: ["phone-numbers", businessId], refetchInterval: query => query.state.data?.activeClaim || query.state.data?.replacement.activeClaim || query.state.data?.extraClaim ? 1000 : false, enabled: Boolean(businessId), queryFn: () => requestJson<NumbersResponse>(`/api/phone-numbers?businessId=${encodeURIComponent(businessId)}`) });
+  const numbers = useBusinessNumbers<NumbersResponse>(businessId);
   const can = useBusinessCan();
   const billing = useQuery({ queryKey: ["billing", businessId], enabled: Boolean(businessId) && can("billing"), queryFn: () => requestJson<BillingUsageViewModel>(`/api/billing?businessId=${encodeURIComponent(businessId)}`) });
   const agentNumbers = numbers.data ? numbers.data.phoneNumbers.filter(number => !agentId || number.agentId === agentId) : undefined;
@@ -208,8 +209,7 @@ export function LivePhoneNumberSettingsSurface({ agentId }: { agentId?: string }
   function handleClaimed(result: Extract<ClaimResult, { status: "claimed" }>): void {
     toast.success(t(hasPhoneNumber ? "phoneNumber.toast.changed" : "phoneNumber.toast.added"));
     setIsDialogOpen(false);
-    void queryClient.invalidateQueries({ queryKey: ["phone-numbers", businessId] });
-    void queryClient.invalidateQueries({ queryKey: ["onboarding-primary-number", businessId] });
+    void invalidateBusinessNumbers(queryClient, businessId);
     void result;
   }
 

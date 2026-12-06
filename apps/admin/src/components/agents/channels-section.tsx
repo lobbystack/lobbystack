@@ -16,6 +16,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem,
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useManagedBusiness } from "@/hooks/use-agent-settings";
+import { useBusinessNumbers } from "@/hooks/use-business-numbers";
 import { useAgentActions, useAgents, type AgentChannelKind, type AgentListItem } from "@/hooks/use-agents";
 import { instagramStatusQueryKey, useInstagramStatus } from "@/hooks/use-instagram-status";
 import { agentHref } from "@/lib/agent-pages";
@@ -103,7 +104,7 @@ export function ChannelsSection({ agentId }: { agentId: string }) {
   const others = agents.filter((item) => item.id !== agentId);
   const isDefault = primary?.id === agentId;
   const query = `?businessId=${encodeURIComponent(businessId)}`;
-  const numbers = useQuery({ queryKey: ["phone-numbers", businessId], enabled: Boolean(businessId), queryFn: () => requestJson<NumbersResponse>(`/api/phone-numbers${query}`) });
+  const numbers = useBusinessNumbers<NumbersResponse>(businessId);
   const widgets = useQuery({ queryKey: ["widget-keys", businessId], enabled: Boolean(businessId), queryFn: () => requestJson<KeysResponse>(`/api/widget-keys${query}`) });
   const instagram = useInstagramStatus(businessId || undefined);
   const [moving, setMoving] = useState<{ channel: Channel; to: AgentListItem } | null>(null);

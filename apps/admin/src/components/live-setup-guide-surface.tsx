@@ -23,6 +23,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Surface } from "@/components/ui/surface";
 import { isWebsiteImportRunning, isWebsiteImportStalled, WebsiteImportProgress } from "@/components/website-import-progress";
 import { type Activation, useActivation } from "@/hooks/use-activation";
+import { invalidateBusinessNumbers, useBusinessNumbers } from "@/hooks/use-business-numbers";
 import { forwardingCountry } from "@/lib/call-forwarding";
 import { formatDuration } from "@/lib/duration";
 import { formatDateTime } from "@/lib/locale";
@@ -193,7 +194,7 @@ function NumberListStep({ businessId, guide, skip, step, upgrade }: { businessId
   const queryClient = useQueryClient();
   const telemetry = useTelemetry();
   const [forwardingOpen, setForwardingOpen] = useState(false);
-  const numbers = useQuery({ queryKey: ["phone-numbers", businessId], queryFn: () => requestJson<NumbersResponse>(`/api/phone-numbers?businessId=${encodeURIComponent(businessId)}`) });
+  const numbers = useBusinessNumbers<NumbersResponse>(businessId);
   const confirm = useMutation({
     mutationFn: () => requestJson(`/api/setup/forwarding?businessId=${encodeURIComponent(businessId)}`, { method: "POST" }),
     onSuccess: async () => {
@@ -289,7 +290,7 @@ type NumberStepProps = {
 
 function NumberStep({ activation, businessId, needsNumberClaim, numberRestricted, skip, trialAvailable, trialPending, trialPhoneVerified, upgrade }: NumberStepProps) {
   const can = useBusinessCan();
-  const numbers = useQuery({ queryKey: ["phone-numbers", businessId], refetchInterval: (query) => query.state.data?.activeClaim || query.state.data?.replacement.activeClaim ? 1000 : false, queryFn: () => requestJson<NumbersResponse>(`/api/phone-numbers?businessId=${encodeURIComponent(businessId)}`) });
+  const numbers = useBusinessNumbers<NumbersResponse>(businessId);
   const billing = useQuery({ queryKey: ["billing", businessId], enabled: can("billing"), queryFn: () => requestJson<Pick<BillingUsageViewModel, "entitlement">>(`/api/billing?businessId=${encodeURIComponent(businessId)}`) });
   const loading = <Skeleton className="h-24 rounded-xl" />;
   if (!activation || !numbers.data) return loading;
@@ -345,7 +346,7 @@ function NumberPathOffer({ businessId, needsNumberClaim, path, skip, upgrade }: 
   }, [api, businessId, hostTrial, path, queryClient]);
   const claimed = useCallback(() => {
     toast.success(tSettings("phoneNumber.toast.added"));
-    for (const key of ["phone-numbers", "activation", "number-trial", "setup"]) void queryClient.invalidateQueries({ queryKey: [key, businessId] });
+    void invalidateBusinessNumbers(queryClient, businessId);
   }, [businessId, queryClient, tSettings]);
   const offer = (description: string, cta: string, onClick: () => void) => <><StepDescription>{description}</StepDescription><StepActions primary={<Button onClick={onClick} type="button">{cta}</Button>} skip={skip} /></>;
   const note = (text: string) => <><StepDescription>{text}</StepDescription><StepActions skip={skip} /></>;
