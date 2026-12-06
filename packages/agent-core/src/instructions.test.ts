@@ -268,25 +268,27 @@ describe("what the receptionist answers", () => {
 
   // Trades businesses sell emergency service: a burst pipe or a lockout is
   // their job, and only danger to someone's life or safety goes to emergency
-  // services (owner, 2026-12-05).
+  // services. A problem can be both, such as a gas smell at a heating company
+  // (owner, 2026-12-05).
   it("sends only danger to emergency services, and gives an urgent problem the business handles to the business", () => {
-    const danger = "When someone's life or safety is at risk, such as a medical emergency, a fire, someone in danger or a crime in progress, tell them to call emergency services right away, and to get out first when the place itself is dangerous, such as with a gas smell.";
+    const danger = "When someone's life or safety is at risk, such as a medical emergency, a fire, a gas smell or a crime in progress, tell them to call emergency services right away, and to get out first when the place is dangerous.";
     const urgent = "An urgent problem the business handles, such as a burst pipe, no heat, a lockout or a broken tooth, is the business's job, not one for emergency services";
-    const both = "When the business also handles the problem, such as a gas smell for a plumber or a heating company, or a burst pipe near electrics, give the safety step first, then offer the business's help.";
-    // A transfer or a saved message would end the turn before the safety step.
-    const first = "Answer that yourself, with no transfer or message in the same turn, so they hear it first.";
+    const safetyFirst = "Reply yourself with the safety step, then, when the business handles any part of the problem, such as a gas smell at a plumber or a heating company, an offer of its help.";
+    // On a call, a transfer or a saved message would end the turn before the safety step.
+    const noTool = "Call no transfer or message tool in that turn, so they hear the step first.";
     for (const [, prompt] of prompts()) {
-      expect(prompt).toContain(danger);
+      expect(prompt).toContain(`${danger}`);
       expect(prompt).toContain(urgent);
-      expect(prompt).toContain(both);
+      expect(prompt).toContain(safetyFirst);
       expect(prompt).not.toContain("in an emergency, tell them to call emergency services");
     }
     // Only a call has a call to keep open.
-    for (const prompt of [live(), browserLive()]) expect(prompt).toContain(`${danger} Keep the call open. ${both}`);
-    for (const channel of ["voice", "web_voice"] as const) expect(buildAgentInstructions(demoSnapshot, { channel })).toContain(`- ${danger} Keep the call open. ${first} ${both}`);
+    for (const prompt of [live(), browserLive()]) expect(prompt).toContain(`${danger} Keep the call open. ${safetyFirst}`);
+    for (const channel of ["voice", "web_voice"] as const) expect(buildAgentInstructions(demoSnapshot, { channel })).toContain(`- ${danger} Keep the call open. ${safetyFirst} ${noTool}`);
     for (const channel of ["web_chat", "sms", "instagram"] as const) {
-      expect(buildAgentInstructions(demoSnapshot, { channel })).toContain(`- ${danger} ${first} ${both}`);
+      expect(buildAgentInstructions(demoSnapshot, { channel })).toContain(`- ${danger} ${safetyFirst}\n`);
       expect(buildAgentInstructions(demoSnapshot, { channel })).not.toContain("Keep the call open");
+      expect(buildAgentInstructions(demoSnapshot, { channel })).not.toContain(noTool);
     }
     // A phone call that can transfer tries the transfer first; the tool checks the rules, such as on_urgent.
     const callControl = { hangup: async () => undefined, transfer: vi.fn(async () => true) };
@@ -306,9 +308,14 @@ describe("what the receptionist answers", () => {
     expect(buildAgentInstructions(demoSnapshot, { channel: "web_chat" })).toContain("- Decline tasks unrelated to the business in one sentence, such as code");
   });
 
-  // On a LobbyStack call on 2026-12-01, GPT-Live declined "which LLM do you use?" three times as off topic.
-  it("treats questions about the receptionist as questions about the business, and names no platform itself", () => {
-    for (const [, prompt] of prompts()) expect(prompt).toContain("Questions about you are questions about the business. When asked, say you're an AI receptionist");
+  // On a LobbyStack call on 2026-12-01, GPT-Live declined "which LLM do you use?"
+  // three times as off topic. On 2026-12-05, with a profile saying "uses OpenAI's
+  // GPT-Live voice technology", it said it had no model name to share.
+  it("treats questions about the receptionist as questions about the business, answers them in any wording, and names no platform itself", () => {
+    const aboutYou = "Questions about you are questions about the business. When asked, say you're an AI receptionist, and answer what model or company runs you with what the business's information says about its AI or technology, however it's worded. When it says nothing, name none";
+    for (const prompt of [live(), browserLive()]) expect(prompt).toContain(`${aboutYou}.`);
+    for (const channel of backendChannels) expect(buildAgentInstructions(demoSnapshot, { channel })).toContain(`- ${aboutYou}: that's a question its information doesn't answer.`);
+    for (const [, prompt] of prompts()) expect(prompt).not.toContain("name a model or a company only when");
     const partner = { ...demoSnapshot, displayName: "Northwind Answering" };
     for (const prompt of [buildAgentInstructions(partner, { channel: "web_chat" }), live(partner)]) expect(prompt).not.toMatch(/LobbyStack|OpenAI|GPT/);
   });
