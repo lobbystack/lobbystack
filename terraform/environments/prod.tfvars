@@ -13,9 +13,9 @@ vm_size  = "Standard_B2ls_v2"
 carrier_ips = ["185.45.152.0/22"]
 
 # The web app on its own VM: the marketing site on the apex domain, with www redirecting to it, and the dashboard on app.
-# Create the records that the app_dns_records output lists at the registrar. The ref is the release the VM clones, so
-# point it at a tag or main once the feature branch is merged.
-deploy_app         = true
+# Off until production's host is decided, so a prod apply for a SIP change creates no web VM. Once it's on, create the
+# records that the app_dns_records output lists at the registrar.
+deploy_app         = false
 marketing_domain   = "lobbystack.com"
 app_domain         = "app.lobbystack.com"
 app_repository_ref = "main"

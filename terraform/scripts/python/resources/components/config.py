@@ -67,6 +67,26 @@ def resource_group_name(environment: str) -> str:
     return f"{app_name}-resource-group-{environment}" if app_name else ""
 
 
+def read_setting(environment: str, key: str) -> str:
+    """A simple string setting as Terraform resolves it: the environment's tfvars file, then terraform.tfvars, then the
+    variable's default in variables.tf. An empty string when none of them sets it."""
+    value = read_tfvar(environment, key)
+    if value:
+        return value
+    for path, pattern in (
+        (os.path.join(TERRAFORM_DIR, "terraform.tfvars"), rf'^\s*{re.escape(key)}\s*=\s*"([^"]*)"'),
+        (os.path.join(TERRAFORM_DIR, "variables.tf"), rf'variable\s+"{re.escape(key)}"\s*\{{[^}}]*?default\s*=\s*"([^"]*)"'),
+    ):
+        try:
+            with open(path, encoding="utf-8") as f:
+                match = re.search(pattern, f.read(), re.MULTILINE | re.DOTALL)
+        except OSError:
+            continue
+        if match:
+            return match.group(1)
+    return ""
+
+
 def read_tfvar(environment: str, key: str) -> str:
     """A simple `key = "value"` setting from the environment's tfvars file, or an empty string."""
     path = os.path.join(ENVIRONMENTS_DIR, f"{environment}.tfvars")

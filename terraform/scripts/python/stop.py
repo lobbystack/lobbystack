@@ -13,7 +13,7 @@ from resources.components.vm import az, confirm_production, fail, parse_environm
 
 
 def main():
-    args = parse_environment("Deallocate the SIP server's VM, which ends its compute bill.")
+    args = parse_environment("Deallocate a VM, which ends its compute bill: the SIP server's, or the web app's with --target.")
     group, sub_args = resolve(args.environment)
     ids = vm_ids(group, sub_args, args.target)
     if not ids:

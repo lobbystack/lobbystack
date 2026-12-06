@@ -9,22 +9,30 @@ Builds the web app VM's .env for an environment from your local .env, and can co
 
 It keeps your provider keys and settings, points the URLs at the environment's app_domain, turns on HTTPS in Compose, and
 makes fresh secrets for the database and the app. The secrets are made once: running it again keeps the ones already on
-the VM, or in the file it wrote, because Postgres keeps the passwords it was first started with.
+the VM, because Postgres keeps the passwords it was first started with and the app can't read what it encrypted with
+another key. It stops when it can't read the VM's .env, unless the VM says it has none, and --send keeps a dated copy
+of the VM's file before replacing it.
 """
 
 import argparse
 import os
+import shlex
 import secrets
 import subprocess
 import sys
 
-from resources.components.config import TERRAFORM_DIR, list_environments, read_tfvar
+from resources.components.config import TERRAFORM_DIR, list_environments, read_setting, read_tfvar
 from resources.components.vm import az, fail, resolve, say
 
 REPOSITORY_ENV = os.path.abspath(os.path.join(TERRAFORM_DIR, "..", ".env"))
 GENERATED_DIR = os.path.join(TERRAFORM_DIR, ".generated")
+REMOTE_ENV = "/opt/lobbystack-app/.env"
+# What the VM prints, and the code it exits with, when it has no .env yet. Anything else that isn't the file is a failure.
+NO_ENV = "LOBBYSTACK_NO_ENV"
+NO_ENV_CODE = 3
 
-# Values that belong to this server alone. Your laptop's must never reach it.
+# Values that belong to this server alone: every secret it signs, hashes or encrypts with. Your laptop's must never
+# reach it.
 SECRETS = [
     "POSTGRES_PASSWORD",
     "LOBBYSTACK_MIGRATOR_PASSWORD",
@@ -40,6 +48,8 @@ SECRETS = [
     "OTP_HASH_SECRET",
     "LOCAL_STORAGE_SIGNING_SECRET",
     "WIDGET_SESSION_SECRET",
+    "NUMBER_CLAIM_TOKEN_SECRET",
+    "NUMBER_TRIAL_MARK_SECRET",
 ]
 
 
@@ -63,16 +73,27 @@ def parse(path: str) -> dict[str, str]:
 
 
 def vm_secrets(login: str, ssh: list[str]) -> dict[str, str]:
-    """The secrets in the .env already on the VM, or nothing when it has none or can't be reached.
+    """The secrets in the .env already on the VM, or nothing when the VM says it has none.
 
-    Postgres keeps the passwords it was first started with, so new secrets for a VM that already has a database lock the
-    migrator out. Reading the VM's own file means a lost local file never makes that mistake.
+    Postgres keeps the passwords it was first started with, and the app can't read what it encrypted with another key,
+    so new secrets for a VM that has a database lock it out. Anything short of reading the file or the VM saying it has
+    none, such as a key that needs a passphrase, a timeout or a host key prompt, stops the run instead.
     """
+    remote = f"if [ -e {REMOTE_ENV} ]; then cat {REMOTE_ENV}; else echo {NO_ENV}; exit {NO_ENV_CODE}; fi"
     result = subprocess.run(
-        ["ssh", *ssh, "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", login, "cat /opt/lobbystack-app/.env 2>/dev/null"],
+        ["ssh", *ssh, "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", login, remote],
         capture_output=True, text=True, check=False,
     )
-    found = parse_text(result.stdout) if result.returncode == 0 else {}
+    if result.returncode == NO_ENV_CODE and result.stdout.strip() == NO_ENV:
+        return {}
+    if result.returncode != 0:
+        detail = result.stderr.strip() or f"ssh exited with {result.returncode}"
+        fail(
+            f"Couldn't read {REMOTE_ENV} on the VM, so its secrets are unknown and nothing was written.\n  {detail}\n"
+            "  Check that the key loads without a passphrase prompt (ssh-add it), that ssh_allowed_cidrs allows your "
+            "address, and that the VM is running."
+        )
+    found = parse_text(result.stdout)
     return {key: found[key] for key in SECRETS if found.get(key)}
 
 
@@ -87,6 +108,11 @@ def build(source_lines: list[str], overrides: dict[str, str]) -> str:
         kept.pop()
     block = ["", "# ---- Set by scripts/python/app_env.py for this server ----"] + [f"{key}={value}" for key, value in overrides.items()]
     return "\n".join(kept + block) + "\n"
+
+
+def backup_command() -> str:
+    """Copies the VM's .env, with its mode, to .env.<UTC time>.bak beside it, when it has one."""
+    return f'if [ -e {REMOTE_ENV} ]; then cp -p {REMOTE_ENV} "{REMOTE_ENV}.$(date -u +%Y%m%dT%H%M%SZ).bak"; fi'
 
 
 def marketing_settings(domain: str, app_url: str) -> dict[str, str]:
@@ -138,7 +164,7 @@ def main():
     target = args.out or os.path.join(GENERATED_DIR, f"{args.environment}.app.env")
     address = app_vm_address(args.environment)
     ssh = ["-i", args.key, "-o", "StrictHostKeyChecking=accept-new"]
-    login = f"azureuser@{address}"
+    login = f"{read_setting(args.environment, 'admin_username') or 'azureuser'}@{address}"
     # The VM's secrets win over a local file that differs: they're the ones its database was started with.
     earlier = {**parse(target), **vm_secrets(login, ssh)}
     url = f"https://{domain}"
@@ -156,13 +182,16 @@ def main():
         text = build(f.readlines(), overrides)
 
     os.makedirs(os.path.dirname(os.path.abspath(target)), exist_ok=True)
+    # The mode os.open sets applies only to a new file, so an existing one is narrowed too, before the secrets go in.
     with open(os.open(target, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as f:
+        os.chmod(target, 0o600)
         f.write(text)
     say(f"Wrote {os.path.relpath(target, TERRAFORM_DIR)} for {url}. It holds secrets, and git ignores it.", bold=True)
 
     if not args.send:
         say(f"\nNext, once cloud-init has finished on the VM:")
-        say(f"  scp -i {args.key} {target} {login}:/opt/lobbystack-app/.env")
+        say(f"  ssh -i {args.key} {login} {shlex.quote(backup_command())}")
+        say(f"  scp -i {args.key} {target} {login}:{REMOTE_ENV}")
         say(f"  ssh -i {args.key} {login} lobbystack-update")
         say("Or run this again with --send to do both.")
         return
@@ -170,7 +199,9 @@ def main():
     say(f"\nCopying it to {address} and waiting for the VM's first boot to finish:")
     if subprocess.run(["ssh", *ssh, login, "cloud-init status --wait"], check=False).returncode not in (0, 2):
         fail("Couldn't reach the VM. Check that ssh_allowed_cidrs allows your address and that --key is the right key.")
-    if subprocess.run(["scp", *ssh, target, f"{login}:/opt/lobbystack-app/.env"], check=False).returncode != 0:
+    if subprocess.run(["ssh", *ssh, login, backup_command()], check=False).returncode != 0:
+        fail(f"Couldn't keep a copy of the VM's {REMOTE_ENV}, so it wasn't replaced.")
+    if subprocess.run(["scp", *ssh, target, f"{login}:{REMOTE_ENV}"], check=False).returncode != 0:
         fail("Couldn't copy the file.")
     say("\nBuilding and starting the stack, which takes several minutes the first time:")
     if subprocess.run(["ssh", "-t", *ssh, login, "lobbystack-update"], check=False).returncode != 0:

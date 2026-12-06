@@ -13,7 +13,7 @@ from resources.components.vm import az, fail, parse_environment, resolve, say, s
 
 
 def main():
-    args = parse_environment("Start the SIP server's VM again.")
+    args = parse_environment("Start a VM again: the SIP server's, or the web app's with --target.")
     group, sub_args = resolve(args.environment)
     ids = vm_ids(group, sub_args, args.target)
     if not ids:

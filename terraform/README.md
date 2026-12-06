@@ -163,13 +163,13 @@ Replacing the VM gives it new host keys while the static address stays, so SSH t
    python3 scripts/python/app_env.py dev --send
    ```
 
-   It keeps your provider keys and settings, points `APP_HOSTNAME`, `APP_BASE_URL` and `NEXT_PUBLIC_APP_URL` at the environment's `app_domain`, the dashboard, turns on HTTPS (`COMPOSE_FILE`, `HTTP_BIND_ADDRESS`, `CADDY_ON_DEMAND_TLS`), and makes fresh secrets for Postgres and the app. It writes the file to `.generated/<environment>.app.env` (git ignores it) and keeps those secrets when you run it again, because Postgres keeps the passwords it started with. Without `--send` it only writes the file and prints the `scp` and `ssh` commands. `--key` or `$SSH_KEY` names the SSH key, `~/.ssh/terraform` by default, and `--source` reads another file than the repository's `.env`. Caddy asks the admin before it gets a certificate, and the admin approves only the hosts `APP_BASE_URL` and `MARKETING_HOSTS` name, so those lines must match the domains. `ZADARMA_SIP_HOST` stays the SIP server's address, not this VM's.
+   It keeps your provider keys and settings, points `APP_HOSTNAME`, `APP_BASE_URL` and `NEXT_PUBLIC_APP_URL` at the environment's `app_domain`, the dashboard, turns on HTTPS (`COMPOSE_FILE`, `HTTP_BIND_ADDRESS`, `CADDY_ON_DEMAND_TLS`), and makes fresh secrets for Postgres and the app, including every key the app signs or encrypts with. It writes the file to `.generated/<environment>.app.env` (git ignores it). Run again, it reads the secrets from the VM's own `.env` and keeps them, because Postgres keeps the passwords it started with and the app can't read what it encrypted with another key. When it can't read that file, such as when the key needs a passphrase or the VM doesn't answer, it stops and writes nothing; only a VM that says it has no `.env` gets new secrets. `--send` keeps the VM's file as `.env.<UTC time>.bak` beside it before it copies the new one. Without `--send` it only writes the file and prints the commands to back up, copy and start. The login is `admin_username`. `--key` or `$SSH_KEY` names the SSH key, `~/.ssh/terraform` by default, and `--source` reads another file than the repository's `.env`. Caddy asks the admin before it gets a certificate, and the admin approves only the hosts `APP_BASE_URL` and `MARKETING_HOSTS` name, so those lines must match the domains. `ZADARMA_SIP_HOST` stays the SIP server's address, not this VM's.
 4. **Check it.** `https://<app_domain>` and `https://<marketing_domain>` open once the DNS record resolves and Caddy has its certificate. On the VM, `docker compose logs -f caddy admin` in `/opt/lobbystack-app` shows both.
 5. **Webhooks.** Point OpenAI's `live.transport.incoming`, Polar and each carrier at `https://<app_domain>/api/webhooks/...` instead of a tunnel.
 
 ### Serve the marketing site
 
-The same app serves the marketing site, so it needs no extra VM. `marketing_domain` in the environment's tfvars file names the site and `app_domain` names the dashboard, so the two environments read:
+The same app serves the marketing site, so it needs no extra VM. `marketing_domain` in the environment's tfvars file names the site and `app_domain` names the dashboard, so the two environments read as below. Prod has `deploy_app = false` until production's host is decided, so a prod apply creates no web VM.
 
 | Environment | Marketing site | Dashboard |
 | --- | --- | --- |
@@ -185,7 +185,7 @@ The `app_dns_records` output lists every record. Then run `python3 scripts/pytho
 
 `lobbystack-update` fetches `app_repository_ref` again and rebuilds, so run it for each release. It needs the `.env` first and says so when it's missing. Watch the stack with `docker compose logs -f admin` in `/opt/lobbystack-app`.
 
-The VM's first-boot text is part of its definition, so changing `app_repository_url` or `app_repository_ref` replaces the VM, and its disk with it. Move the data first, or run `lobbystack-update` on the VM and leave the tfvars alone until you want a new VM. A fresh VM starts with an empty database.
+The VM's first-boot text is part of its definition, so changing `app_repository_url` or `app_repository_ref` replaces the VM, and its disk with it. Move the data first, or run `lobbystack-update` on the VM and leave the tfvars alone until you want a new VM. A fresh VM starts with an empty database. The database is on the OS disk, so back it up before any change that replaces the VM.
 
 ## Change settings
 
