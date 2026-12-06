@@ -12,6 +12,8 @@ type PageIntrosContextValue = {
   shownThisVisit: PageIntroId | null;
   /** The business the dashboard opened, for the events. */
   businessId: string | null;
+  /** The partner whose console is open, for the events, in place of a business. */
+  partnerId: string | null;
   /** Takes this visit's one card for the page. False when another page took it first. */
   claim(page: PageIntroId): boolean;
   /** Records the card as closed, here and on the server. */
@@ -32,11 +34,12 @@ function recordSeen(intro: PageIntroKey): void {
 
 /**
  * Holds which intro cards the person has closed, from the list the dashboard
- * layout loaded with the page, and which card this visit has shown. A visit
- * lasts until the dashboard reloads. The first page of a person's first visit
- * shows no card, and that visit is recorded as soon as it starts.
+ * or partner console layout loaded with the page, and which card this visit
+ * has shown. A visit lasts until the page reloads. The first page of a
+ * person's first visit shows no card, and that visit is recorded as soon as
+ * it starts.
  */
-export function PageIntrosProvider({ businessId = null, children, seen: initial }: { businessId?: string | null; children: React.ReactNode; seen: readonly PageIntroKey[] | null }) {
+export function PageIntrosProvider({ businessId = null, children, partnerId = null, seen: initial }: { businessId?: string | null; children: React.ReactNode; partnerId?: string | null; seen: readonly PageIntroKey[] | null }) {
   const pathname = usePathname();
   const [seen, setSeen] = useState<ReadonlySet<PageIntroKey> | null>(() => (initial ? new Set(initial) : null));
   const firstVisit = Boolean(initial) && !initial!.includes(FIRST_DASHBOARD_VISIT);
@@ -68,6 +71,6 @@ export function PageIntrosProvider({ businessId = null, children, seen: initial 
     recordSeen(page);
   }, []);
 
-  const value = useMemo<PageIntrosContextValue>(() => ({ seen, firstPageView: firstVisitPath !== null, shownThisVisit, businessId, claim, markSeen }), [businessId, claim, firstVisitPath, markSeen, seen, shownThisVisit]);
+  const value = useMemo<PageIntrosContextValue>(() => ({ seen, firstPageView: firstVisitPath !== null, shownThisVisit, businessId, partnerId, claim, markSeen }), [businessId, claim, firstVisitPath, markSeen, partnerId, seen, shownThisVisit]);
   return <PageIntrosContext.Provider value={value}>{children}</PageIntrosContext.Provider>;
 }
