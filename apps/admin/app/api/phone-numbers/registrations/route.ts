@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 
-import { abandonNumberRegistration, assertNumberRegistrationCountry, beginNumberRegistration, isNumberRegistrationCountry, listNumberRegistrations, recordNumberRegistrationSubmitted } from "@lobbystack/domain";
+import { abandonNumberRegistration, assertNumberRegistrationCountry, beginNumberRegistration, listNumberRegistrations, recordNumberRegistrationSubmitted } from "@lobbystack/domain";
 import { isRegistrationInvalidError } from "@lobbystack/providers/telephony/numberRegistration";
 import { asApiResponse, jsonError } from "@/lib/api-helpers";
 import { requestBrowserTimezone } from "@/lib/browser-timezone";
 import { maxSubmissionBytes, readSelection, readSubmission, registrarFor, registrationFieldsError, registrationRequirements, registrationStatusCallbackUrl } from "@/lib/number-registrations";
-import { operatorRoute, requireOperator } from "@/lib/operator-request";
+import { operatorRoute, readFormDataWithin, reportRefusal, requireOperator, type OperatorRequest } from "@/lib/operator-request";
 import { getTelephony } from "@/lib/telephony";
 import { requestTrialDeviceHash } from "@/lib/trial-device";
 import { trustedClientCountry } from "@/lib/trusted-client-ip";
@@ -25,16 +25,17 @@ export const GET = operatorRoute(async ({ userId, businessId, domain }) => {
  * locked to.
  */
 export async function POST(request: Request) {
+  let operator: OperatorRequest | undefined;
   try {
-    const { userId, businessId, domain } = await requireOperator(request);
+    operator = await requireOperator(request);
+    const { userId, businessId, domain } = operator;
     const countryCode = (new URL(request.url).searchParams.get("countryCode") ?? "").trim().toUpperCase();
     if (!/^[A-Z]{2}$/.test(countryCode)) throw jsonError("Pick a country.", 400, "country_invalid");
-    if (!isNumberRegistrationCountry(countryCode)) throw jsonError("Phone numbers aren't available for this workspace in this country.", 409, "number_registration_unavailable");
     await assertNumberRegistrationCountry(domain, { userId, businessId, countryCode, ipCountry: trustedClientCountry(request), browserTimezone: requestBrowserTimezone(request), deviceHash: requestTrialDeviceHash(request) });
     const { carrier, registrar, kind } = registrarFor(countryCode);
     const requirements = await registrationRequirements(countryCode);
-    if (Number(request.headers.get("content-length") ?? 0) > maxSubmissionBytes(requirements)) throw jsonError("The request body is too large.", 413, "body_too_large");
-    const form = await request.formData().catch(() => { throw jsonError("Invalid registration.", 400, "invalid_request"); });
+    const form = await readFormDataWithin(request, maxSubmissionBytes(requirements));
+    if (!form) throw jsonError("Invalid registration.", 400, "invalid_request");
     const price = await getTelephony().carriers[carrier]?.inventory?.getPhoneNumberMonthlyPrice({ countryCode, kind }).catch(() => null);
     const { id } = await beginNumberRegistration(domain, { userId, businessId, countryCode, carrier, selection: readSelection(form.get("selection")), ...(price ? { monthlyPriceCents: price.monthlyCents } : {}), ipCountry: trustedClientCountry(request), browserTimezone: requestBrowserTimezone(request), deviceHash: requestTrialDeviceHash(request) });
     try {
@@ -48,6 +49,7 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ id, status: "in_review" }, { status: 201 });
   } catch (error) {
+    await reportRefusal(request, operator, error).catch(() => undefined);
     return asApiResponse(error);
   }
 }
