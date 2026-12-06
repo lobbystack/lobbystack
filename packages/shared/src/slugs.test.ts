@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { slugFromName } from "./slugs";
+import { LINEAR_TIME_TEST_TIMEOUT_MS, expectLinearTime } from "./linearTime.testing";
 
 // The regex chain slugFromName replaced, kept here to check it gives the same slugs.
 function regexSlug(name: string, maxLength: number): string {
@@ -38,11 +39,12 @@ describe("slugFromName", () => {
   });
 
   it("stays fast on long runs of hyphens and other separators", () => {
+    for (const name of [(size: number) => "-".repeat(size), (size: number) => `${"-".repeat(size)}a${"-".repeat(size)}`, (size: number) => `a${"-".repeat(size)}b${" ".repeat(size)}c`]) {
+      expectLinearTime({ input: name, run: (value) => slugFromName(value, 100) });
+    }
     const hyphens = "-".repeat(200_000);
-    const started = performance.now();
     expect(slugFromName(hyphens, 100)).toBe("");
     expect(slugFromName(`${hyphens}a${hyphens}`, 100)).toBe("a");
     expect(slugFromName(`a${hyphens}b${" ".repeat(200_000)}c`, 100)).toBe("a-b-c");
-    expect(performance.now() - started).toBeLessThan(1_000);
-  });
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 });
