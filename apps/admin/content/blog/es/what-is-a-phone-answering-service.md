@@ -91,6 +91,8 @@ Primero contesta la IA, y unas personas toman las llamadas que ella no debe aten
 
 El servicio contesta solo cuando usted está cerrado: noches, fines de semana y días festivos. Sirve a negocios que reciben llamadas urgentes después del cierre, como una tubería rota o un calentador descompuesto en enero. Pida por escrito el horario cubierto y pregunte si los días festivos cuestan más. [PATLive](https://www.patlive.com/pricing/) y [Abby Connect](https://www.abby.com/pricing/) no cobran extra por noches, fines de semana ni días festivos, mientras que [AnswerNet](https://answeringservicesus.com/pricing/) suma $10 por día festivo en tres de sus cuatro planes.
 
+Las funerarias la necesitan más que la mayoría, porque las familias y los hospitales avisan de un fallecimiento a cualquier hora y cada llamada debe llegar al director de guardia. Nuestra comparativa de [atención telefónica para funerarias](/es/blog/funeral-home-answering-service/) compara las opciones con personas y con IA para esas llamadas.
+
 ### Desbordamiento
 
 El servicio toma las llamadas que su equipo no contesta, después de cierto número de timbres o cuando la línea está ocupada. Usted contesta las que puede, y quienes llaman dejan de caer en el buzón de voz en las horas pico o mientras usted está en un trabajo. Los minutos o las llamadas de su plan se gastan solo en las llamadas que toma el servicio.
