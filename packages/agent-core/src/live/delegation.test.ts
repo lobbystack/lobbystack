@@ -214,7 +214,7 @@ describe("live delegation", () => {
     const fields = { answer: "The clinic doesn't list allergy testing.", nextStep: "Would you like me to take a message for the team?", nextStepOffersMessage: true, callerDeclinedMessage: false, callerAskedForTeam: false, callerLeavingMessage: false, unansweredQuestion: "Do you do allergy testing?" };
 
     it("saves it after a search found passages, and speaks the answer, with no save tool call", async () => {
-        const { timing, commentary, calls } = await delegate([toolCall("searchKnowledge", { query: "allergy testing" }), reply(JSON.stringify(fields))], "Do you do allergy testing?", { structuredLiveAnswers: true });
+      const { timing, commentary, calls } = await delegate([toolCall("searchKnowledge", { query: "allergy testing" }), reply(JSON.stringify(fields))], "Do you do allergy testing?", { structuredLiveAnswers: true });
 
       expect(calls).toHaveLength(2);
       for (const call of calls) expect(call.tools?.map((tool) => tool.name)).not.toContain("saveUnansweredQuestion");
