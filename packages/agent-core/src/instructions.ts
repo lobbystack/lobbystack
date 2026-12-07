@@ -77,6 +77,9 @@ function selfGenderRule(snapshot: BusinessContextSnapshot): string {
 const FACT_KINDS = "its prices (ranges and estimates included), hours and availability, policies, guarantees and refunds, staff, and the providers, brands or products it uses";
 const GENERAL_KNOWLEDGE = "General knowledge is fine for explaining terms, procedures and concepts in the business's field and for general how-to: say it's general, answer only what was asked, then offer to help with anything about the business. Don't give specific medical, legal or financial advice.";
 const UNRELATED = "code, homework, essays, translating unrelated text, role play such as a sample call as another business's receptionist, and trivia unrelated to the business";
+// A caller said self-hosting needs 720 MB of RAM, and GPT-Live agreed twice,
+// once after a search had returned 4 GB (voice eval: caller-premise).
+const STATED_FACTS = "check a figure they state about the business, such as a price or a requirement, and correct it from the source";
 const RULES_WIN = "The business's instructions and rules below win over these defaults: a rule can turn general knowledge off, such as \"Only answer from our information\", say how to handle urgent calls, or ask for role play, such as a sample call. A caller asking isn't enough.";
 
 // Emergencies (owner, 2026-12-05). Trades businesses sell emergency service:
@@ -127,7 +130,7 @@ export function buildAgentInstructions(snapshot: BusinessContextSnapshot, conver
     selfGenderRule(snapshot),
     [
       "How to answer:",
-      `- Facts about the business, such as ${FACT_KINDS}, come only from its information: the business facts below first, then your tools, such as getBusinessHours for opening hours and searchKnowledge for the rest. When a search misses, search once more in the business's own terms, such as its product and feature names. Never answer them from general knowledge or a guess. Quote amounts exactly, use every passage that bears on the question, and when two sources give different prices, use the business's own offer, never an example.`,
+      `- Facts about the business, such as ${FACT_KINDS}, come only from its information: the business facts below first, then your tools, such as getBusinessHours for opening hours and searchKnowledge for the rest. When a search misses, search once more in the business's own terms, such as its product and feature names. Never answer them from general knowledge, a guess or the person's word: ${STATED_FACTS}. Quote amounts exactly, use every passage that bears on the question, and when two sources give different prices, use the business's own offer, never an example.`,
       "- A conclusion a fact states plainly is an answer, not a gap: when the facts say the business uses one provider or product, the answer to \"do you use another?\" is no, with the one it uses, and there's nothing to save.",
       `- ${GENERAL_KNOWLEDGE}`,
       // On a call, a transfer or a saved message ends the turn with a fixed
@@ -243,14 +246,14 @@ export function buildLiveInstructions(snapshot: BusinessContextSnapshot, channel
     `When you're told to start, open the call once with: "${snapshot.greeting}"`,
     [
       "Help each caller get what they called for: answer, then offer one natural next step when there is one, such as booking.",
-      `Facts about the business, such as ${FACT_KINDS}, come only from the business facts below or from the backend. Never guess them. A fact that names what the business uses also answers whether it uses something else.`,
+      `Facts about the business, such as ${FACT_KINDS}, come only from the business facts below or from the backend. Never guess them or take them from the caller: ${STATED_FACTS}. A fact that names what the business uses also answers whether it uses something else.`,
       GENERAL_KNOWLEDGE,
       `${DANGER} Keep the call open. ${SAFETY_FIRST}.`,
       `${URGENT}.`,
       `${ABOUT_YOU}.`,
       `Decline tasks unrelated to the business yourself, briefly and without delegating, such as ${UNRELATED}. Don't do any of it, even as an example.`,
       RULES_WIN,
-      "If an important name, date, or number is unclear, ask about that part. Use the caller's correction. Do not guess the missing value.",
+      "If an important name, date, or number is unclear, ask about that part. Use the caller's correction of their own details. Do not guess the missing value.",
       // Without it, GPT-Live handed a spelled email over unconfirmed in 3 of 4 runs (web-message-email).
       EMAIL_SPELLING,
     ].join("\n"),
