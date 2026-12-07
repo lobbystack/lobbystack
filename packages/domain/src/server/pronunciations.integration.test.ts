@@ -2,11 +2,13 @@ import { randomUUID } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import { agents, businesses, createDatabaseClient, outboxMessages, withBusinessTransaction } from "@lobbystack/db";
-import { SNAPSHOT_SCHEMA_VERSION } from "@lobbystack/shared";
+import { apiBusinessSchema, SNAPSHOT_SCHEMA_VERSION } from "@lobbystack/shared";
 
 import { snapshotForAgent } from "../snapshot";
 import { loadLatestBusinessSnapshot, refreshBusinessSnapshot } from "./knowledge";
 import { loadPronunciationsInTransaction, PronunciationsInvalidError, replacePronunciationsInTransaction } from "./pronunciations";
+import { PublicApiError } from "./publicApi/errors";
+import { getBusinessForApi, updateBusinessForApi } from "./publicApi/operations";
 
 // Explicit opt-in only; never fall back to DATABASE_URL or load an env file.
 const testUrl = process.env.LOBBYSTACK_RELIABILITY_TEST_DATABASE_URL;
@@ -84,6 +86,19 @@ describe.skipIf(!admin)("business pronunciations", () => {
     expect(snapshot.schemaVersion).toBe(SNAPSHOT_SCHEMA_VERSION);
     expect(snapshot.pronunciations).toEqual([{ word: "Nguyen", sayAs: "win" }]);
     expect(snapshotForAgent(snapshot, snapshot.agents?.[0]?.id)?.pronunciations).toEqual([{ word: "Nguyen", sayAs: "win" }]);
+  });
+
+  it("reads and replaces the list through /v1/business", async () => {
+    const caller = { businessId, apiKeyId: randomUUID() };
+    const context = { db: worker!.db };
+    expect((await getBusinessForApi(context, caller)).pronunciations).toEqual([]);
+    const updated = await updateBusinessForApi(context, caller, { pronunciations: [{ word: "Nguyen", say_as: "win" }] });
+    expect(apiBusinessSchema.parse(updated).pronunciations).toEqual([{ word: "Nguyen", say_as: "win" }]);
+    const refused = await updateBusinessForApi(context, caller, { pronunciations: [{ word: "Kyiv", say_as: "KEE-iv" }, { word: "kyiv", say_as: "x" }] }).catch((error: unknown) => error);
+    expect(refused).toBeInstanceOf(PublicApiError);
+    expect(refused).toMatchObject({ status: 400, details: [{ path: "pronunciations.1.word", message: "That word is already on the list." }] });
+    expect((await getBusinessForApi(context, caller)).pronunciations).toEqual([{ word: "Nguyen", say_as: "win" }]);
+    expect((await updateBusinessForApi(context, caller, { pronunciations: [] })).pronunciations).toEqual([]);
   });
 
   it("refuses a stored value that isn't a list", async () => {
