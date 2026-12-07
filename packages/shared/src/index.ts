@@ -11,6 +11,7 @@ export type { InterfaceLocale, RuntimeLocale } from "./locales";
 import { interfaceLocales, runtimeLocales, type InterfaceLocale, type RuntimeLocale } from "./locales";
 import { appointmentChangeVerificationModes, bookingModes, transferModes, type AgentVoice, type StaffFirstMode } from "./agentSettings";
 import type { RuleChannel } from "./ruleChannels";
+import type { Pronunciation } from "./pronunciations";
 import { WIDGET_COLOR_PATTERN, widgetPositionSchema, type WidgetPosition } from "./widget";
 export * from "./agentSettings";
 export * from "./blockedCountries";
@@ -36,6 +37,7 @@ export * from "./businessSetup";
 export * from "./businessProfile";
 export * from "./pageIntros";
 export * from "./businessNotifications";
+export * from "./pronunciations";
 export { isCertificationMode, assertCertificationRecipient, assertCertificationOperationAllowed, assertCertificationCalendar, assertCertificationBillingSandbox } from "./certification";
 
 export type DeploymentMode = "cloud" | "self_hosted_standard" | "development";
@@ -385,8 +387,9 @@ export type SnapshotAgent = {
  * (migration 0203) and agents their own knowledge (0208). 3: summary holds the
  * business profile, with prices, instead of a short summary (migration 0220).
  * 4: services say whether a calendar event type books them (migration 0221).
+ * 5: the business's pronunciations (migration 0250).
  */
-export const SNAPSHOT_SCHEMA_VERSION = 4;
+export const SNAPSHOT_SCHEMA_VERSION = 5;
 
 export type BusinessContextSnapshot = {
   businessId: string;
@@ -447,6 +450,8 @@ export type BusinessContextSnapshot = {
    */
   agents?: Array<SnapshotAgent>;
   knowledgeSnippets?: Array<KnowledgeSnippet>;
+  /** How every agent says the business's words on calls. Absent when it has none, and in snapshots built before 5. */
+  pronunciations?: Array<Pronunciation>;
   contactChannels: {
     phoneNumber?: string;
     /** The number customer texts come from: the shared sender on cloud, the business's own number when self-hosted. */
