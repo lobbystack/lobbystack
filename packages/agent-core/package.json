@@ -18,7 +18,7 @@
     "@lobbystack/shared": "workspace:*",
     "ai": "^7.0.185",
     "luxon": "^3.7.2",
-    "openai": "^7.28.0",
+    "openai": "^7.69.0",
     "ws": "^8.23.1",
     "zod": "^4.6.6"
   },
