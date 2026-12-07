@@ -111,7 +111,7 @@ Yes. Lexidesk builds AI intake only for law firms. Smith.ai, Abby Connect and Up
 
 ### Smith.ai AI Receptionist: best AI with live receptionists behind it
 
-Smith.ai's [AI Receptionist](https://smith.ai/pricing/ai-receptionist) Basic plan costs $50 a month for 25 real calls, then $3.00 a call, with a 30-day money-back guarantee. Pro costs $150 for 75 calls, then $2.50 a call. Every plan includes lead qualification and intake, appointment booking, call routing and human escalation, and the AI can hand calls to Smith.ai's North America-based live agents with no escalation fee listed. The pricing page names no practice software, so ask which legal tools the AI connects to. Plans run month to month with 30 days' notice to cancel.
+Smith.ai's [AI Receptionist](https://smith.ai/pricing/ai-receptionist) Basic plan costs $50 a month for 25 real calls, then $3.00 a call, with a 30-day money-back guarantee. Pro costs $150 for 75 calls, then $2.50 a call. Every plan includes lead qualification and intake, appointment booking, call routing and human escalation, and the AI can hand calls to Smith.ai's North America-based live agents with no escalation fee listed. Smith.ai's [Clio Grow page](https://smith.ai/integrates-with/clio-grow) says the AI Receptionist adds new leads and post-call notes to your Clio Grow inbox. Its [integrations page](https://smith.ai/integrations) tags MyCase for the AI, and its [Lawmatics page](https://smith.ai/integrates-with/lawmatics) says the AI updates Lawmatics contacts after each call. We checked all three on December 7, 2026. Plans run month to month with 30 days' notice to cancel.
 
 ### Lexidesk: best AI built only for law firms
 
@@ -142,7 +142,7 @@ Each line shows the cheapest option for 40 calls (200 minutes), then for 100 cal
 - **PATLive:** $349 for 200 minutes; $759 for 500 minutes
 - **Veza Reception:** $200 + 100 x $2.00 = $400; $789 for 500 minutes
 - **Smith.ai Virtual Front Desk:** $300 + 10 x $11.50 = $415; $810 + 10 x $10.50 = $915. A conflict check on every call adds $20, then $50, and booking on every call adds $60, then $150.
-- **Alert Communications:** $590 for 250 minutes on Advanced, with intake; at 500 minutes, Advanced plus 250 minutes at a rate Alert doesn't publish
+- **Alert Communications:** $590 for 250 minutes on Advanced, with intake; at 500 minutes, Advanced plus 250 minutes at a rate Alert doesn't publish. Premier covers the same 250 minutes with intake for $575 plus $75 per signed retainer: $15 less than Advanced in a month with no signed retainer, and $60 more with one.
 - **Abby Connect:** $599 for 200 minutes with people; $1,380 for 500. If the AI takes every call, 200 minutes use 100 Abby Minutes, which fits the $329 plan.
 - **Ruby:** $740 for 200 minutes; $1,770 for 500
 - **Upfirst:** $24.95 + 10 x $1.50 = $39.95; $59.95 + 10 x $1.00 = $69.95
@@ -157,7 +157,7 @@ LobbyStack has no setup fee on any plan. On Starter and Pro, you can set a month
 
 ## Which answering services sync with Clio, MyCase and Lawmatics?
 
-Most live services here name all three. LEX Reception, PATLive, Abby Connect, Ruby and Smith.ai's live service list Clio, MyCase and Lawmatics, and Answering Legal lists Clio Grow, MyCase and Lawmatics. Among AI options, Lexidesk links to Clio and Lawmatics, and Upfirst to Clio. LobbyStack connects to none of them.
+Most live services here name all three. LEX Reception, PATLive, Abby Connect, Ruby and Smith.ai's live service list Clio, MyCase and Lawmatics, and Answering Legal lists Clio Grow, MyCase and Lawmatics. Among AI options, Lexidesk links to Clio and Lawmatics, Smith.ai's AI to Clio, MyCase and Lawmatics, and Upfirst to Clio. LobbyStack connects to none of them.
 
 | Service | Clio | MyCase | Lawmatics | Notes |
 |---|---|---|---|---|
@@ -169,7 +169,7 @@ Most live services here name all three. LEX Reception, PATLive, Abby Connect, Ru
 | PATLive | Yes | Yes | Yes | Also PracticePanther, Smokeball, RocketMatter, CasePeer, Litify and ZolaSuite/CaretLegal |
 | Smith.ai Virtual Front Desk | Native | Native | Native | Zapier for 7,000+ more |
 | Abby Connect | Yes | Yes | Yes | Intake details sync to Clio Grow and Lawmatics |
-| Smith.ai AI Receptionist | Ask | Ask | Ask | Pricing page names no practice software |
+| Smith.ai AI Receptionist | Clio Grow and Clio Manage | Yes | Yes | Smith.ai's integration pages name the AI Receptionist, checked December 7, 2026 |
 | Lexidesk | Clio Grow and Clio Manage | Not named | Native | Also HubSpot and HighLevel |
 | Upfirst | Direct, for scheduling | Zapier or a custom action | Through Zapier | Custom actions for other tools; plan not stated |
 | LobbyStack (ours) | No | No | No | Signed webhooks for 6 events and a REST API |
@@ -241,9 +241,9 @@ Yes. Set your carrier to forward calls when the office closes or when nobody ans
 
 ## How we checked these services
 
-Updated December 7, 2026. We re-read every price and billing unit on the vendor's own pricing page or help center on December 7, 2026. Integration and legal-page details come from our check on October 9 and 10, 2026. We mark quote-only services as price on request, and we compare per-call and per-minute prices only at the call pattern above. LobbyStack's figures come from its [pricing page](/pricing/). Some lists that rank for this topic print older prices: MyCase's list, updated January 2026, shows $235 and $245 for Ruby's 50-minute plan, which costs $255 today. Our next price check is March 2027.
+Updated December 7, 2026. We re-read every price and billing unit on the vendor's own pricing page or help center on December 7, 2026. Integration and legal-page details come from our check on October 9 and 10, 2026, except Smith.ai's integration pages, which we re-read on December 7. We mark quote-only services as price on request, and we compare per-call and per-minute prices only at the call pattern above. LobbyStack's figures come from its [pricing page](/pricing/). Some lists that rank for this topic print older prices: MyCase's list, updated January 2026, shows $235 and $245 for Ruby's 50-minute plan, which costs $255 today. Our next price check is March 2027.
 
-Sources, with pricing pages read December 7, 2026, and other pages October 9 or 10, 2026:
+Sources, with pricing pages and Smith.ai's integration pages read December 7, 2026, and other pages October 9 or 10, 2026:
 
 - Answering Legal: [homepage](https://www.answeringlegal.com/), [pricing](https://www.answeringlegal.com/answering-service-pricing-plans), [integrations](https://www.answeringlegal.com/integrations)
 - LEX Reception: [homepage](https://www.lexreception.com/)
@@ -251,7 +251,7 @@ Sources, with pricing pages read December 7, 2026, and other pages October 9 or 
 - Veza Reception: [pricing](https://vezareception.com/pricing/), [homepage](https://vezareception.com/)
 - Ruby: [pricing](https://www.ruby.com/plans-and-pricing/), [overage rates](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan), [legal page](https://www.ruby.com/industries/legal/), [integrations](https://www.ruby.com/solutions/integrations/)
 - PATLive: [pricing](https://www.patlive.com/pricing/), [legal page](https://www.patlive.com/industries/legal/)
-- Smith.ai: [Virtual Front Desk pricing](https://smith.ai/pricing/receptionists), [AI Receptionist pricing](https://smith.ai/pricing/ai-receptionist), [legal page](https://smith.ai/industries/legal-law-firms-answering-service), [integrations](https://smith.ai/integrations)
+- Smith.ai: [Virtual Front Desk pricing](https://smith.ai/pricing/receptionists), [AI Receptionist pricing](https://smith.ai/pricing/ai-receptionist), [legal page](https://smith.ai/industries/legal-law-firms-answering-service), [integrations](https://smith.ai/integrations), [Clio Grow](https://smith.ai/integrates-with/clio-grow), [Clio Manage](https://smith.ai/integrates-with/clio), [Lawmatics](https://smith.ai/integrates-with/lawmatics)
 - Abby Connect: [pricing](https://www.abby.com/pricing/), [legal page](https://www.abby.com/industries/legal/), [human receptionist page](https://www.abby.com/products/human-receptionist/)
 - Lexidesk: [homepage](https://lexidesk.ai/), [pricing](https://lexidesk.ai/pricing)
 - Upfirst: [pricing](https://upfirst.ai/pricing), [law firm page](https://upfirst.ai/industries/law-firms)
@@ -260,7 +260,7 @@ Sources, with pricing pages read December 7, 2026, and other pages October 9 or 
 
 - **People on every call, trained only on legal calls:** Answering Legal, LEX Reception or Veza Reception.
 - **Conflict screening against your CRM:** Smith.ai's live receptionists.
-- **Intake written into Clio, MyCase or Lawmatics:** PATLive, Abby Connect, Smith.ai or Answering Legal, or Lexidesk for AI.
+- **Intake written into Clio, MyCase or Lawmatics:** PATLive, Abby Connect, Smith.ai or Answering Legal, or Lexidesk and Smith.ai's AI Receptionist for AI.
 - **Overflow and after-hours calls with consultations booked in Google Calendar, Cal.com or Calendly, for $30 to $100 a month:** LobbyStack.
 
 Want to hear LobbyStack take a new-client call before you pay? [Create a free account](https://app.lobbystack.com/en/signup) and test it with 30 voice minutes a month and a free number for 14 days, no card needed. To keep the number, Starter costs $30 a month with no setup fee.

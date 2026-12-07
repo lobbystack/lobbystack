@@ -111,7 +111,7 @@ Postoji. Lexidesk pravi AI prijem samo za advokatske kancelarije. Smith.ai, Abby
 
 ### Smith.ai AI Receptionist: najbolji AI sa ljudima u rezervi
 
-Basic paket za Smith.ai [AI Receptionist](https://smith.ai/pricing/ai-receptionist) košta $50 mesečno za 25 stvarnih poziva, a zatim $3.00 po pozivu, uz garanciju povraćaja novca od 30 dana. Pro košta $150 za 75 poziva, zatim $2.50 po pozivu. Svaki paket uključuje proveru i prijem potencijalnih klijenata, zakazivanje, usmeravanje poziva i prebacivanje na čoveka: AI može da prebaci poziv Smith.ai operaterima uživo iz Severne Amerike, bez navedene naknade za to. Stranica sa cenama ne navodi pravni softver, pa pitajte sa kojim alatima se AI povezuje. Paketi idu iz meseca u mesec, uz otkazni rok od 30 dana.
+Basic paket za Smith.ai [AI Receptionist](https://smith.ai/pricing/ai-receptionist) košta $50 mesečno za 25 stvarnih poziva, a zatim $3.00 po pozivu, uz garanciju povraćaja novca od 30 dana. Pro košta $150 za 75 poziva, zatim $2.50 po pozivu. Svaki paket uključuje proveru i prijem potencijalnih klijenata, zakazivanje, usmeravanje poziva i prebacivanje na čoveka: AI može da prebaci poziv Smith.ai operaterima uživo iz Severne Amerike, bez navedene naknade za to. Prema njihovoj [stranici za Clio Grow](https://smith.ai/integrates-with/clio-grow), AI Receptionist upisuje nove potencijalne klijente i beleške posle poziva u Vaše Clio Grow prijemno sanduče. [Stranica sa integracijama](https://smith.ai/integrations) označava MyCase za AI, a [stranica za Lawmatics](https://smith.ai/integrates-with/lawmatics) kaže da AI posle svakog poziva ažurira kontakte u programu Lawmatics. Sve tri stranice smo proverili 7. decembra 2026. Paketi idu iz meseca u mesec, uz otkazni rok od 30 dana.
 
 ### Lexidesk: najbolji AI napravljen samo za kancelarije
 
@@ -142,7 +142,7 @@ Svaki red prikazuje najjeftiniju opciju za 40 poziva (200 minuta), a zatim za 10
 - **PATLive:** $349 za 200 minuta; $759 za 500 minuta
 - **Veza Reception:** $200 + 100 x $2.00 = $400; $789 za 500 minuta
 - **Smith.ai Virtual Front Desk:** $300 + 10 x $11.50 = $415; $810 + 10 x $10.50 = $915. Provera sukoba interesa u svakom pozivu dodaje $20, zatim $50, a zakazivanje u svakom pozivu dodaje $60, zatim $150.
-- **Alert Communications:** $590 za 250 minuta na paketu Advanced, sa prijemom; za 500 minuta, Advanced plus 250 minuta po ceni koju Alert ne objavljuje
+- **Alert Communications:** $590 za 250 minuta na paketu Advanced, sa prijemom; za 500 minuta, Advanced plus 250 minuta po ceni koju Alert ne objavljuje. Premier pokriva istih 250 minuta sa prijemom za $575, plus $75 po potpisanom ugovoru o angažovanju: $15 manje od paketa Advanced u mesecu bez potpisanog ugovora, a $60 više sa jednim.
 - **Abby Connect:** $599 za 200 minuta sa ljudima; $1,380 za 500. Ako AI primi sve pozive, 200 minuta troši 100 Abby Minutes, što staje u paket od $329.
 - **Ruby:** $740 za 200 minuta; $1,770 za 500
 - **Upfirst:** $24.95 + 10 x $1.50 = $39.95; $59.95 + 10 x $1.00 = $69.95
@@ -157,7 +157,7 @@ LobbyStack nema naknadu za aktivaciju ni na jednom paketu. Na paketima Starter i
 
 ## Koje usluge se sinhronizuju sa Clio, MyCase i Lawmatics programima?
 
-Većina usluga uživo ovde navodi sva tri. LEX Reception, PATLive, Abby Connect, Ruby i Smith.ai usluga uživo navode Clio, MyCase i Lawmatics, a Answering Legal navodi Clio Grow, MyCase i Lawmatics. Od AI opcija, Lexidesk se povezuje sa Clio i Lawmatics programima, a Upfirst sa Clio programom. LobbyStack se ne povezuje ni sa jednim.
+Većina usluga uživo ovde navodi sva tri. LEX Reception, PATLive, Abby Connect, Ruby i Smith.ai usluga uživo navode Clio, MyCase i Lawmatics, a Answering Legal navodi Clio Grow, MyCase i Lawmatics. Od AI opcija, Lexidesk se povezuje sa Clio i Lawmatics programima, Smith.ai AI sa programima Clio, MyCase i Lawmatics, a Upfirst sa Clio programom. LobbyStack se ne povezuje ni sa jednim.
 
 | Usluga | Clio | MyCase | Lawmatics | Napomene |
 |---|---|---|---|---|
@@ -169,7 +169,7 @@ Većina usluga uživo ovde navodi sva tri. LEX Reception, PATLive, Abby Connect,
 | PATLive | Da | Da | Da | Takođe PracticePanther, Smokeball, RocketMatter, CasePeer, Litify i ZolaSuite/CaretLegal |
 | Smith.ai Virtual Front Desk | Izvorna | Izvorna | Izvorna | Zapier za više od 7,000 drugih alata |
 | Abby Connect | Da | Da | Da | Podaci sa prijema se sinhronizuju sa Clio Grow i Lawmatics |
-| Smith.ai AI Receptionist | Pitajte | Pitajte | Pitajte | Stranica sa cenama ne navodi pravni softver |
+| Smith.ai AI Receptionist | Clio Grow i Clio Manage | Da | Da | Smith.ai stranice za integracije navode AI Receptionist (provereno 7. decembra 2026) |
 | Lexidesk | Clio Grow i Clio Manage | Nije naveden | Izvorna | Takođe HubSpot i HighLevel |
 | Upfirst | Direktna, za zakazivanje | Zapier ili prilagođena akcija | Preko Zapiera | Prilagođene akcije za druge alate; paket nije naveden |
 | LobbyStack (naš) | Ne | Ne | Ne | Potpisani webhookovi za 6 događaja i REST API |
@@ -241,9 +241,9 @@ Možete. Kod operatera podesite preusmeravanje poziva kada se kancelarija zatvor
 
 ## Kako smo proverili ove usluge
 
-Ažurirano 7. decembra 2026. Tog dana smo ponovo pročitali svaku cenu i jedinicu naplate na stranici sa cenama ili u centru za pomoć samog dobavljača. Podaci o integracijama i pravnim stranicama potiču iz naše provere od 9. i 10. oktobra 2026. Usluge koje daju samo ponude označili smo kao „cena na upit“, a cene po pozivu i po minutu poredimo samo po gornjem obrascu poziva. LobbyStack podaci dolaze sa njegove [stranice sa cenama](/sr/pricing/). Neki dobro rangirani spiskovi navode stare cene: spisak firme MyCase, ažuriran u januaru 2026, navodi $235 i $245 za Ruby paket od 50 minuta, koji danas košta $255. Sledeću proveru cena radimo u martu 2027.
+Ažurirano 7. decembra 2026. Tog dana smo ponovo pročitali svaku cenu i jedinicu naplate na stranici sa cenama ili u centru za pomoć samog dobavljača. Podaci o integracijama i pravnim stranicama potiču iz naše provere od 9. i 10. oktobra 2026, osim Smith.ai stranica za integracije, koje smo ponovo pročitali 7. decembra. Usluge koje daju samo ponude označili smo kao „cena na upit“, a cene po pozivu i po minutu poredimo samo po gornjem obrascu poziva. LobbyStack podaci dolaze sa njegove [stranice sa cenama](/sr/pricing/). Neki dobro rangirani spiskovi navode stare cene: spisak firme MyCase, ažuriran u januaru 2026, navodi $235 i $245 za Ruby paket od 50 minuta, koji danas košta $255. Sledeću proveru cena radimo u martu 2027.
 
-Izvori, stranice sa cenama pročitane 7. decembra 2026, a ostale 9. ili 10. oktobra 2026:
+Izvori: stranice sa cenama i Smith.ai stranice za integracije pročitane su 7. decembra 2026, a ostale 9. ili 10. oktobra 2026:
 
 - Answering Legal: [početna stranica](https://www.answeringlegal.com/), [cene](https://www.answeringlegal.com/answering-service-pricing-plans), [integracije](https://www.answeringlegal.com/integrations)
 - LEX Reception: [početna stranica](https://www.lexreception.com/)
@@ -251,7 +251,7 @@ Izvori, stranice sa cenama pročitane 7. decembra 2026, a ostale 9. ili 10. okto
 - Veza Reception: [cene](https://vezareception.com/pricing/), [početna stranica](https://vezareception.com/)
 - Ruby: [cene](https://www.ruby.com/plans-and-pricing/), [cene prekoračenja](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan), [pravna stranica](https://www.ruby.com/industries/legal/), [integracije](https://www.ruby.com/solutions/integrations/)
 - PATLive: [cene](https://www.patlive.com/pricing/), [pravna stranica](https://www.patlive.com/industries/legal/)
-- Smith.ai: [cene za Virtual Front Desk](https://smith.ai/pricing/receptionists), [cene za AI Receptionist](https://smith.ai/pricing/ai-receptionist), [pravna stranica](https://smith.ai/industries/legal-law-firms-answering-service), [integracije](https://smith.ai/integrations)
+- Smith.ai: [cene za Virtual Front Desk](https://smith.ai/pricing/receptionists), [cene za AI Receptionist](https://smith.ai/pricing/ai-receptionist), [pravna stranica](https://smith.ai/industries/legal-law-firms-answering-service), [integracije](https://smith.ai/integrations), [Clio Grow](https://smith.ai/integrates-with/clio-grow), [Clio Manage](https://smith.ai/integrates-with/clio), [Lawmatics](https://smith.ai/integrates-with/lawmatics)
 - Abby Connect: [cene](https://www.abby.com/pricing/), [pravna stranica](https://www.abby.com/industries/legal/), [stranica o recepcionerima uživo](https://www.abby.com/products/human-receptionist/)
 - Lexidesk: [početna stranica](https://lexidesk.ai/), [cene](https://lexidesk.ai/pricing)
 - Upfirst: [cene](https://upfirst.ai/pricing), [stranica za advokatske kancelarije](https://upfirst.ai/industries/law-firms)
@@ -260,7 +260,7 @@ Izvori, stranice sa cenama pročitane 7. decembra 2026, a ostale 9. ili 10. okto
 
 - **Ljudi na svakom pozivu, obučeni samo za pravne pozive:** Answering Legal, LEX Reception ili Veza Reception.
 - **Provera sukoba interesa u Vašem CRM-u:** Smith.ai recepcioneri uživo.
-- **Prijem upisan u Clio, MyCase ili Lawmatics:** PATLive, Abby Connect, Smith.ai ili Answering Legal, ili Lexidesk za AI.
+- **Prijem upisan u Clio, MyCase ili Lawmatics:** PATLive, Abby Connect, Smith.ai ili Answering Legal, ili, za AI, Lexidesk i Smith.ai AI Receptionist.
 - **Preliv i pozivi van radnog vremena, sa konsultacijama zakazanim u Google Calendar, Cal.com ili Calendly, za $30 do $100 mesečno:** LobbyStack.
 
 Želite da čujete kako LobbyStack prima poziv novog klijenta pre nego što platite? [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) i isprobajte ga uz 30 minuta razgovora mesečno i besplatan broj na 14 dana, bez kartice. Ako želite da zadržite broj, Starter košta $30 mesečno, bez naknade za aktivaciju.
