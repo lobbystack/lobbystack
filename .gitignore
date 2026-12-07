@@ -62,3 +62,7 @@ apps/admin/public/marketing-sitemaps
 
 # Local agent tickets and scratch notes; never committed
 .scratch/
+
+# Python caches
+__pycache__/
+*.pyc

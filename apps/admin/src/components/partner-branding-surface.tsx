@@ -10,6 +10,7 @@ import { MAX_BRAND_LOGO_BYTES, PARTNER_NAME_MAX_LENGTH, brandLogoContentType, br
 import { BrandLockup } from "@/components/brand-mark";
 import { PageHeader } from "@/components/page-header";
 import { PartnerDomainSettings } from "@/components/partner-domain-settings";
+import { refreshPartnerSetup } from "@/components/partner-setup-guide";
 import { useConsolePartner } from "@/components/partner-shell";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
@@ -166,6 +167,7 @@ export function PartnerBrandingSurface() {
     }),
     onSuccess: (saved) => {
       queryClient.setQueryData(queryKey, saved);
+      refreshPartnerSetup(queryClient, partner.partnerId);
       setDraft(draftFrom(saved));
       setLogo(undefined);
       setFavicon(undefined);

@@ -10,6 +10,8 @@ import { isInterfaceLocale, widgetEmbedSnippet, type InterfaceLocale } from "@lo
 
 import { requestJson } from "@/lib/request-json";
 import { useActiveBusiness } from "@/hooks/use-active-business";
+import { useAgents } from "@/hooks/use-agents";
+import { answersAs } from "@/lib/channel-agent";
 import { cn } from "@/lib/utils";
 import { ConfirmActionDialog } from "./confirm-action-dialog";
 import { LiveNotificationSettingsSurface } from "./live-notification-settings-surface";
@@ -118,6 +120,8 @@ export function LiveWidgetSettingsSurface({ agentId, startAdding = false }: { ag
   const [createdKey, setCreatedKey] = useState<CreatedKey>(null);
   const [revoking, setRevoking] = useState<WidgetKeyRecord | null>(null);
   const { businesses, business } = useActiveBusiness();
+  // One agent's page needs to know the default agent before it can list the keys that name no agent.
+  const { primary, loading: agentsLoading } = useAgents();
   // The key list says whether new keys can be made, so the page works for a business without billing, such as a partner's.
   const keys = useQuery({ queryKey: ["widget-keys", business?.businessId], queryFn: () => requestJson<KeysResponse>(`/api/widget-keys?businessId=${encodeURIComponent(business!.businessId)}`), enabled: Boolean(business?.businessId) });
   const refreshKeys = () => queryClient.invalidateQueries({ queryKey: ["widget-keys", business?.businessId] });
@@ -149,8 +153,9 @@ export function LiveWidgetSettingsSurface({ agentId, startAdding = false }: { ag
     onSuccess: async () => await refreshKeys(),
   });
 
-  // Revoked keys go last: they only stay listed as a record.
-  const rows = (keys.data?.keys ?? []).filter((row) => !agentId || row.agentId === agentId).toSorted((a, b) => Number(a.status === "revoked") - Number(b.status === "revoked"));
+  // Revoked keys go last: they only stay listed as a record. A key without an
+  // agent answers as the default agent, so it lists there, as on Channels.
+  const rows = (keys.data?.keys ?? []).filter((row) => !agentId || answersAs(row.agentId, primary?.id) === agentId).toSorted((a, b) => Number(a.status === "revoked") - Number(b.status === "revoked"));
   const embedOrigin = typeof window !== "undefined" ? window.location.origin : "";
   const locale = i18n.resolvedLanguage ?? i18n.language;
   const keyName = (row: WidgetKeyRecord) => row.label || t("widget.keys.untitled");
@@ -174,7 +179,7 @@ export function LiveWidgetSettingsSurface({ agentId, startAdding = false }: { ag
   return (
     <PageSurface title={t("widget.title")}>
       <SectionBlock title={t("widget.keys.title")} action={rows.length ? newKeyButton : null}>
-        {businesses.isLoading || keys.isLoading ? (
+        {businesses.isLoading || keys.isLoading || (agentId && agentsLoading) ? (
           <div role="status" aria-label={t("widget.keys.loading")}>
             <WidgetKeyCardsSkeleton labels={{ status: t("widget.status.active"), copy: t("widget:manage.copySnippet"), edit: t("widget:manage.edit"), neverUsed: t("widget:manage.neverUsed") }} />
           </div>

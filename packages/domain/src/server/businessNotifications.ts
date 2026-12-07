@@ -1,6 +1,6 @@
 import { and, desc, eq, gt, inArray, isNull, like, lte, or, sql, type SQL } from "drizzle-orm";
 
-import { businesses, businessNotificationReads, businessNotifications, enqueueOutbox, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
+import { businesses, businessNotificationReads, businessNotifications, enqueueOutbox, inOrder, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 import {
   BUSINESS_NOTIFICATION_RULES,
   BUSINESS_NOTIFICATION_UPDATE_LIMIT,
@@ -153,9 +153,9 @@ async function visibleRows(tx: DatabaseTransaction, input: { userId: string; bus
   };
   const read = and(eq(businessNotificationReads.notificationId, businessNotifications.id), eq(businessNotificationReads.userId, input.userId));
   // Every open action item, however old, and the latest updates.
-  const [actions, updates] = await Promise.all([
-    tx.select(columns).from(businessNotifications).leftJoin(businessNotificationReads, read).where(and(showing, eq(businessNotifications.category, "action"))).orderBy(desc(businessNotifications.occurredAt)),
-    tx.select(columns).from(businessNotifications).leftJoin(businessNotificationReads, read).where(and(showing, eq(businessNotifications.category, "update"))).orderBy(desc(businessNotifications.occurredAt)).limit(BUSINESS_NOTIFICATION_UPDATE_LIMIT),
+  const [actions, updates] = await inOrder([
+    () => tx.select(columns).from(businessNotifications).leftJoin(businessNotificationReads, read).where(and(showing, eq(businessNotifications.category, "action"))).orderBy(desc(businessNotifications.occurredAt)),
+    () => tx.select(columns).from(businessNotifications).leftJoin(businessNotificationReads, read).where(and(showing, eq(businessNotifications.category, "update"))).orderBy(desc(businessNotifications.occurredAt)).limit(BUSINESS_NOTIFICATION_UPDATE_LIMIT),
   ]);
   return [...actions, ...updates];
 }

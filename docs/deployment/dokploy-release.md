@@ -18,6 +18,7 @@ GitHub Actions ships each merge to `main` to the `production` environment of the
 8. Deploys the admin and waits until the new admin runs and the old one has stopped.
 9. Requests the environment's `/api/health/ready` and expects a 200.
 10. Purges Cloudflare's cache for the hosts in the admin's `MARKETING_HOSTS`, so visitors get the new marketing pages. Without `CLOUDFLARE_CACHE_PURGE_TOKEN`, or when Cloudflare refuses, it warns and the release still succeeds. [Serve lobbystack.com from the admin app](marketing-site.md#cache-pages-at-cloudflares-edge) explains the cache.
+11. Removes old release images from the server, as [Old images](#old-images) describes. Pass `--no-prune` to skip this step.
 
 The script talks to Dokploy through its API alone, so it needs no SSH access to the host. Each Dokploy deployment gets the title `Release <tag>` and the commit subject, so the deployment list shows what shipped.
 
@@ -149,4 +150,15 @@ To retry after a failure, retry the CI job or run the same command again. The re
 
 ## Old images
 
-ghcr.io keeps every version until you delete it on the package's page. On the host, Dokploy's daily Docker cleanup removes the images no container uses.
+ghcr.io keeps every version until you delete it on the package's page.
+
+On the server, each release pulls three images of about 2.8 GB together, and Docker keeps them after later releases replace their containers. Once the health check passes, the release lists the server's images through Dokploy and removes a migrator, worker or admin image from `ghcr.io/lobbystack/lobbystack` when all of these hold:
+
+- No container uses it.
+- It isn't an image the release just deployed.
+- It was built more than 7 days ago.
+- It isn't one of the 3 newest images of its repository. Staging admins, tagged `<tag>-staging`, count separately from production admins.
+
+The release leaves images from other repositories alone, along with untagged images and any image whose date it can't read. It never forces a removal, so Docker refuses to remove an image a stopped container still holds. It ends with a line such as `Removed 6 images, freed about 7.9 GB, kept 9.` Images share layers, so the disk usually gains less than that figure.
+
+The release has shipped by the time it prunes. When Dokploy can't list or remove an image, the release prints a warning with the count and the reason, and still succeeds. Pass `--no-prune` to keep every image, for example while you plan a rollback to an older tag. A rollback to a removed tag works too: Dokploy pulls the image from ghcr.io again.

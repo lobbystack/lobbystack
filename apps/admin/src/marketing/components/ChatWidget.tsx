@@ -12,7 +12,7 @@ type IdleWindow = Window & {
 /**
  * Adds the chat widget once the page has loaded and the browser is idle, so
  * its loader never competes with the page's own content. The loader reads the
- * page's lang attribute for its labels. The widget joins the body and stays
+ * page's lang attribute for its labels and the chat's language. The widget joins the body and stays
  * there; the marketing pages are full page loads, so it never loads twice.
  */
 export function ChatWidget() {

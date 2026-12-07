@@ -8,25 +8,31 @@ import {
   CalendarOff,
   CalendarRange,
   ChartLine,
+  CreditCard,
   CircleHelp,
   Gauge,
   Clock,
   FilePlus,
   Filter,
   Inbox,
+  LayoutTemplate,
+  Link2,
   ListChecks,
   MessagesSquare,
   MousePointerClick,
+  Package,
   PhoneCall,
   PhoneForwarded,
   Plug,
   Plus,
+  Projector,
   Quote,
   Split,
   Star,
   Tag,
   ToggleLeft,
   UserRound,
+  UserRoundCheck,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -40,6 +46,9 @@ import {
   EmployeesIllustration,
   InboxIllustration,
   KnowledgeIllustration,
+  PartnerDemosIllustration,
+  PartnerPackagesIllustration,
+  PartnerTemplatesIllustration,
   RulesIllustration,
   ServicesIllustration,
 } from "./illustrations";
@@ -53,6 +62,12 @@ export type PageIntroContent = {
   /** What the page is, what it does and how to use it, in three or four lines. */
   lines: readonly PageIntroLine[];
   Illustration: ComponentType;
+  /**
+   * A partner console page. Its readers are on the partner's team, so the
+   * card links the Help Center even on the partner's own domain, where a
+   * business's dashboard never does.
+   */
+  partnerConsole?: true;
 };
 
 const lines = (what: LucideIcon, does: LucideIcon, how: LucideIcon): PageIntroLine[] => [{ key: "what", icon: what }, { key: "does", icon: does }, { key: "how", icon: how }];
@@ -72,4 +87,7 @@ export const PAGE_INTROS: Record<PageIntroId, PageIntroContent> = {
   services: { guide: "/settings/services", lines: lines(Tag, Clock, Plus), Illustration: ServicesIllustration },
   employees: { guide: "/settings/employees", lines: lines(Users, UserRound, PhoneForwarded), Illustration: EmployeesIllustration },
   analytics: { guide: "/dashboard/analytics", lines: lines(Gauge, ChartLine, CalendarRange), Illustration: AnalyticsIllustration },
+  partner_packages: { guide: "/white-label/packages", lines: lines(Package, CreditCard, Building2), Illustration: PartnerPackagesIllustration, partnerConsole: true },
+  partner_demos: { guide: "/white-label/demos", lines: lines(Projector, Link2, UserRoundCheck), Illustration: PartnerDemosIllustration, partnerConsole: true },
+  partner_templates: { guide: "/white-label/templates", lines: lines(LayoutTemplate, Building2, Plus), Illustration: PartnerTemplatesIllustration, partnerConsole: true },
 };
