@@ -29,24 +29,26 @@ export function PageIntro({ page }: { page: PageIntroId }) {
   const seen = intros?.seen ?? null;
   const firstPageView = intros?.firstPageView ?? false;
   const shownThisVisit = intros?.shownThisVisit ?? null;
+  const onePerVisit = intros?.onePerVisit ?? true;
   const claim = intros?.claim;
   const businessId = intros?.businessId ?? null;
+  const partnerId = intros?.partnerId ?? null;
 
   useEffect(() => {
     if (open || !claim) return;
-    const show = shouldShowPageIntro(page, { seen, shownThisVisit, firstPageView, onboarding: pathname.startsWith("/onboarding"), testCallActive: isTestCallActive() });
+    const show = shouldShowPageIntro(page, { seen, shownThisVisit, onePerVisit, firstPageView, onboarding: pathname.startsWith("/onboarding"), testCallActive: isTestCallActive() });
     // A second effect run for the same card, as React's strict mode makes, finds it claimed and open already.
     if (!show || shownThisVisit === page || !claim(page)) return;
     setOpen(true);
-    telemetry.track("web.page.intro_shown", { businessId, pageId: page });
-  }, [businessId, claim, firstPageView, open, page, pathname, seen, shownThisVisit, telemetry]);
+    telemetry.track("web.page.intro_shown", { ...(partnerId ? { partnerId } : { businessId }), pageId: page });
+  }, [businessId, claim, firstPageView, onePerVisit, open, page, partnerId, pathname, seen, shownThisVisit, telemetry]);
 
   if (!intros) return null;
 
   const dismiss = (method: PageIntroDismissal) => {
     setOpen(false);
     intros.markSeen(page);
-    telemetry.track("web.page.intro_dismissed", { businessId, pageId: page, method });
+    telemetry.track("web.page.intro_dismissed", { ...(partnerId ? { partnerId } : { businessId }), pageId: page, method });
   };
 
   return (
@@ -59,10 +61,10 @@ export function PageIntro({ page }: { page: PageIntroId }) {
 /** The card itself: the page's picture, its title, three or four lines and the two ways out. */
 export function PageIntroCard({ page, onDismiss }: { page: PageIntroId; onDismiss: (method: PageIntroDismissal) => void }) {
   const { t, i18n } = useTranslation("intros");
-  // A partner's businesses never get the host's Help Center.
+  // A partner's businesses never get the host's Help Center, but the partner's own team does in its console.
   const { partner } = useBranding();
-  const { guide, lines, Illustration } = PAGE_INTROS[page];
-  const guideHref = partner ? null : helpCenterUrl(guide, i18n.resolvedLanguage ?? i18n.language);
+  const { guide, lines, Illustration, partnerConsole } = PAGE_INTROS[page];
+  const guideHref = partner && !partnerConsole ? null : helpCenterUrl(guide, i18n.resolvedLanguage ?? i18n.language);
   return (
     <DialogContent
       size="sm"

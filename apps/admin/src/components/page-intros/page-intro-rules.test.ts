@@ -6,6 +6,7 @@ import { dismissalForReason, shouldShowPageIntro, type PageIntroState } from "./
 const state = (overrides: Partial<PageIntroState> = {}): PageIntroState => ({
   seen: new Set<PageIntroKey>(["dashboard"]),
   shownThisVisit: null,
+  onePerVisit: true,
   firstPageView: false,
   onboarding: false,
   testCallActive: false,
@@ -26,6 +27,11 @@ describe("when a page's intro card opens", () => {
     expect(shouldShowPageIntro("knowledge", state({ shownThisVisit: "inbox" }))).toBe(false);
     // The card already open stays open.
     expect(shouldShowPageIntro("inbox", state({ shownThisVisit: "inbox" }))).toBe(true);
+  });
+
+  it("opens each page's card on its first visit where the shell doesn't limit a visit to one, as the partner console does", () => {
+    expect(shouldShowPageIntro("partner_packages", state({ shownThisVisit: "partner_demos", onePerVisit: false }))).toBe(true);
+    expect(shouldShowPageIntro("partner_packages", state({ shownThisVisit: "partner_demos", onePerVisit: false, seen: new Set<PageIntroKey>(["dashboard", "partner_packages"]) }))).toBe(false);
   });
 
   it("never opens during onboarding", () => {

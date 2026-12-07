@@ -151,6 +151,19 @@ describe("the partner console's Businesses page", () => {
     expect(await screen.findByText("businesses.empty.memberDescription")).toBeTruthy();
   });
 
+  it("puts the Create business button in the empty list for owners and admins, and back in the header once there's a business", async () => {
+    renderAs("owner", () => Response.json({ businesses: [] }));
+    const empty = (await screen.findByText("businesses.empty.description")).closest("[data-slot='empty-state']") as HTMLElement;
+    expect(within(empty).getByRole("button", { name: "businesses.create.action" })).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "businesses.create.action" })).toHaveLength(1);
+    cleanup();
+
+    renderAs("owner", () => Response.json({ businesses: [harbor] }));
+    await screen.findByText("Harbor Dental");
+    expect(screen.getAllByRole("button", { name: "businesses.create.action" })).toHaveLength(1);
+    expect(screen.queryByText("businesses.empty.description")).toBeNull();
+  });
+
   it("tells owners and admins, above the businesses, that the partner's businesses are paused", async () => {
     const lifecycle = { state: "paused", tierEndedAt: "2026-09-01T12:00:00.000Z", pausesAt: "2026-10-01T12:00:00.000Z", deletesAt: "2026-11-30T12:00:00.000Z" };
     for (const role of ["owner", "admin"] as const) {

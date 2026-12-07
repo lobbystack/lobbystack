@@ -19,6 +19,21 @@ if (testUrl) {
 const client = testUrl ? createDatabaseClient("lobbystack_migrator", { DATABASE_URL: testUrl }) : undefined;
 afterAll(async () => { await client?.pool.end(); });
 
+/** The most queries one connection had sent and not yet finished at the same time. */
+const overlap = { peak: 0 };
+client?.pool.on("connect", (connection: { query: (...args: unknown[]) => unknown }) => {
+  const query = connection.query;
+  let inFlight = 0;
+  connection.query = function (this: unknown, ...args: unknown[]) {
+    inFlight += 1;
+    overlap.peak = Math.max(overlap.peak, inFlight);
+    const result = Reflect.apply(query, this, args) as unknown;
+    if (result && typeof (result as Promise<unknown>).finally === "function") return (result as Promise<unknown>).finally(() => { inFlight -= 1; });
+    inFlight -= 1;
+    return result;
+  };
+});
+
 async function rollbackTest(run: (tx: DatabaseTransaction) => Promise<void>) {
   const rollback = new Error("rollback test fixture");
   await expect(client!.db.transaction(async (tx) => {
@@ -111,6 +126,18 @@ describe.skipIf(!testUrl)("bell notifications against PostgreSQL roles", () => {
       expect((await list(tx, sam, businessId, owner, at("2026-12-02T00:00:00Z"))).map((item) => item.id)).toEqual([failed, update]);
       await resolve(tx, { businessId, kinds: ["payment_failed"] });
       expect((await list(tx, sam, businessId, owner, now)).map((item) => item.id)).toEqual([minutes, update]);
+    });
+  });
+
+  it("list action items and updates one query at a time on the request's connection", async () => {
+    await rollbackTest(async (tx) => {
+      const sam = await user(tx);
+      const businessId = await business(tx, [{ userId: sam, role: "business_owner" }]);
+      await post(tx, { businessId, kind: "website_import_finished", key: "website_import_finished:job", params: { site: "example.com", pages: 48 }, now: at("2026-11-10T12:00:00Z") });
+      await post(tx, { businessId, kind: "payment_failed", key: "payment_failed", now: at("2026-11-01T12:00:00Z") });
+      overlap.peak = 0;
+      expect((await list(tx, sam, businessId, owner, at("2026-11-20T00:00:00Z"))).map((item) => item.category)).toEqual(["action", "update"]);
+      expect(overlap.peak).toBe(1);
     });
   });
 

@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 
-import { apiAgentSchema, apiAppointmentSchema, apiCalendarConnectionSchema, apiCallSchema, apiNotificationEvents, apiNotificationPreferencesSchema, apiContactSchema, apiKnowledgeEntrySchema, apiKnowledgeSourceSchema, apiMessageSchema, apiPhoneNumberClaimSchema, apiPhoneNumberSchema, apiWidgetKeySchema, normalizeWidgetOrigin, WEBHOOK_MAX_ATTEMPTS, WEBHOOK_RETRY_DELAYS_SECONDS, widgetEmbedSnippet } from "@lobbystack/shared";
+import { apiAgentSchema, apiAppointmentSchema, apiCalendarConnectionSchema, apiCallSchema, apiHoursWindowSchema, apiNotificationEvents, apiNotificationPreferencesSchema, apiContactSchema, apiKnowledgeEntrySchema, apiKnowledgeSourceSchema, apiMessageSchema, apiPhoneNumberClaimSchema, apiPhoneNumberSchema, apiWidgetKeySchema, normalizeWidgetOrigin, WEBHOOK_MAX_ATTEMPTS, WEBHOOK_RETRY_DELAYS_SECONDS, widgetEmbedSnippet } from "@lobbystack/shared";
 import { describe, expect, it } from "vitest";
 
 import { KnowledgeStorageLimitError } from "../knowledge";
@@ -11,7 +11,7 @@ import { apiKeyPepper, bearerToken, generateApiKey, hashApiKey, isWellFormedApiK
 import { idempotencyRequestHash, validateIdempotencyKey } from "./idempotency";
 import { PublicApiError } from "./errors";
 import { apiErrorFromDomain, claimPhoneNumberForApi } from "./operations";
-import { decodeCursor, encodeCursor, notificationEventKeys, pageSize, serializeAgent, serializeAppointment,serializeCalendarConnection, serializeCall, serializeNotificationPreferences, serializeContact, serializeKnowledgeEntry, serializeKnowledgeSource, serializeMessage, serializePhoneNumber, serializePhoneNumberClaim, serializeWidgetKey, toPage } from "./resources";
+import { clockToMinutes, decodeCursor, encodeCursor, minutesToClock, notificationEventKeys, pageSize, serializeAgent, serializeAppointment,serializeCalendarConnection, serializeCall, serializeNotificationPreferences, serializeContact, serializeKnowledgeEntry, serializeKnowledgeSource, serializeMessage, serializePhoneNumber, serializePhoneNumberClaim, serializeWidgetKey, toPage } from "./resources";
 import { webhookRetryDelaySeconds } from "./webhooks";
 
 describe("API keys", () => {
@@ -136,6 +136,12 @@ describe("cursor pagination", () => {
 describe("v1 resource serializers match the published schemas", () => {
   const now = new Date("2026-09-27T15:00:00.000Z");
   const agentId = "7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f";
+  it("reads a day open 24 hours back as 00:00 to 24:00, and writes it back the same", () => {
+    const window = apiHoursWindowSchema.parse({ day: "monday", open: minutesToClock(0), close: minutesToClock(1440) });
+    expect(window).toEqual({ day: "monday", open: "00:00", close: "24:00" });
+    expect([clockToMinutes(window.open), clockToMinutes(window.close)]).toEqual([0, 1440]);
+  });
+
   it("serializes calls", () => {
     const row = { id: "5d0bd9a4-7e1c-4a51-9a50-8e1b2c3d4e5f", transport: "web_voice", disposition: "caller_hangup", startedAt: now, endedAt: new Date(now.getTime() + 95_000), createdAt: now, providerDurationSeconds: null, agentId: agentId, contactId: null, contactName: null, contactPhone: null, conversationSummary: null, currentIntent: null, persistedOutcome: { kind: "booked", serviceName: "Cut", startsAt: now.toISOString() }, recordingObjectId: null, recordingStatus: null, recordingRetentionUntil: null };
     const call = serializeCall(row);
