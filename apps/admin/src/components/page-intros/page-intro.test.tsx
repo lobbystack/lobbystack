@@ -156,6 +156,30 @@ describe("a page's intro card", () => {
     expect(screen.getByRole("button", { name: intros.actions.getStarted })).toBeTruthy();
   });
 
+  it("opens each partner console page's card on its first visit, with the partner in its events and the guide linked on the partner's domain", async () => {
+    branding.partner = { id: "partner" };
+    navigation.pathname = "/partner/partner/demos";
+    const instance = await i18n();
+    const tree = (page: PageIntroId) => (
+      <I18nextProvider i18n={instance}>
+        <PageIntrosProvider onePerVisit={false} partnerId="partner" seen={["dashboard"]}><PageIntro key={page} page={page} /></PageIntrosProvider>
+      </I18nextProvider>
+    );
+    const view = render(tree("partner_demos"));
+    const demos = await screen.findByRole("dialog", { name: intros.pages.partner_demos.title });
+    expect(within(demos).getByRole("link", { name: intros.actions.readGuide }).getAttribute("href")).toBe("https://docs.lobbystack.com/white-label/demos");
+    telemetryRef.current!.expectEvent("web.page.intro_shown", { partnerId: "partner", pageId: "partner_demos" });
+    await userEvent.click(within(demos).getByRole("button", { name: intros.actions.getStarted }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    telemetryRef.current!.expectEvent("web.page.intro_dismissed", { partnerId: "partner", pageId: "partner_demos", method: "get_started" });
+
+    // The next page opens its own card in the same visit.
+    navigation.pathname = "/partner/partner/packages";
+    view.rerender(tree("partner_packages"));
+    expect(await screen.findByRole("dialog", { name: intros.pages.partner_packages.title })).toBeTruthy();
+    expect(posted()).toEqual([{ intro: "partner_demos" }]);
+  });
+
   it("closes on the guide link too", async () => {
     await renderPages(["services"]);
     await userEvent.click(await screen.findByRole("link", { name: intros.actions.readGuide }));

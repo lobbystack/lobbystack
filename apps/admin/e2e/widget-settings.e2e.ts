@@ -10,6 +10,7 @@ import navCopy from "../public/locales/en/nav.json" with { type: "json" };
 import onboarding from "../public/locales/en/onboarding.json" with { type: "json" };
 import settings from "../public/locales/en/settings.json" with { type: "json" };
 import widgetCopy from "../public/locales/en/widget.json" with { type: "json" };
+import widgetCopyFr from "../public/locales/fr/widget.json" with { type: "json" };
 
 import { completeSignupEmailVerification, isolateAuthRateLimit } from "./fixtures/email-verification";
 import { startWidgetProvider } from "./fixtures/widget-provider";
@@ -19,11 +20,13 @@ const prefix = "widget-settings";
 const hostOrigin = "http://localhost:18090";
 // A plain website that carries exactly the snippet the dashboard shows. The bubble draws without a session, so it needs no AI endpoint.
 const snippetSitePort = 18091;
+const snippetSiteOrigin = `http://127.0.0.1:${snippetSitePort}`;
 
+// `/fr` serves the same page in French.
 async function serveSnippetSite(snippet: string): Promise<Server> {
-  const server = createServer((_request, response) => {
+  const server = createServer((request, response) => {
     response.setHeader("content-type", "text/html");
-    response.end(`<!doctype html><html lang="en"><body><h1>Snippet site</h1>${snippet}</body></html>`);
+    response.end(`<!doctype html><html lang="${request.url === "/fr" ? "fr" : "en"}"><body><h1>Snippet site</h1>${snippet}</body></html>`);
   });
   await new Promise<void>((resolve, reject) => { server.once("error", reject); server.listen(snippetSitePort, "127.0.0.1", resolve); });
   return server;
@@ -149,7 +152,7 @@ test("the agent's Channels open the website widget page, where an owner creates,
       const context = await page.context().browser()!.newContext();
       try {
         const site = await context.newPage();
-        await site.goto(`http://127.0.0.1:${snippetSitePort}/`);
+        await site.goto(`${snippetSiteOrigin}/`);
         const bubble = site.getByRole("button", { name: "Open chat", exact: true });
         await expect(bubble).toBeVisible();
         return { position: await bubble.getAttribute("data-position"), color: await bubble.evaluate((element) => getComputedStyle(element).backgroundColor) };
@@ -157,11 +160,11 @@ test("the agent's Channels open the website widget page, where an owner creates,
         await context.close();
       }
     };
-    // The keyed loader carries the saved look and the chat's language, here the business's, and is cached only
-    // briefly; the plain loader keeps its long cache.
+    // The keyed loader carries the saved look and the business's language, since the dashboard saved none for
+    // the key, and is cached only briefly; the plain loader keeps its long cache.
     const keyedLoader = await request.get(`/embed.js?key=${encodeURIComponent(widgetKey)}`);
     expect(keyedLoader.headers()["cache-control"]).toBe("public, max-age=60, s-maxage=60");
-    expect(await keyedLoader.text()).toContain(`[${JSON.stringify(widgetKey)}]={"color":"#18181b","position":"bottom-left","locale":"en"};`);
+    expect(await keyedLoader.text()).toContain(`[${JSON.stringify(widgetKey)}]={"color":"#18181b","position":"bottom-left","defaultLocale":"en"};`);
     expect((await request.get("/embed.js")).headers()["cache-control"]).toContain("max-age=600");
     expect(await bubbleOnSite()).toEqual({ position: "bottom-left", color: "rgb(24, 24, 27)" });
     await dialog.getByLabel(settings.widget.fields.color, { exact: true }).fill("#112233");
@@ -171,6 +174,25 @@ test("the agent's Channels open the website widget page, where an owner creates,
     expect((await restyled).ok()).toBe(true);
     await expect(dialog).toBeHidden();
     expect(await bubbleOnSite()).toEqual({ position: "bottom-right", color: "rgb(17, 34, 51)" });
+
+    // On a French page the chat opens in French and stays in it once its settings load, though the business's
+    // language is English. The page's origin is allowed here, so the chat gets a session and its settings.
+    await database.db.update(widgetKeys).set({ allowedOrigins: [hostOrigin, snippetSiteOrigin] }).where(eq(widgetKeys.businessId, businessId!));
+    const frenchContext = await page.context().browser()!.newContext();
+    try {
+      const site = await frenchContext.newPage();
+      await site.goto(`${snippetSiteOrigin}/fr`);
+      await site.getByRole("button", { name: "Ouvrir la discussion", exact: true }).click();
+      await expect(site.locator("iframe")).toHaveAttribute("src", /[?&]locale=fr(?:&|$)/);
+      const chat = site.frameLocator('iframe[title="Discutez avec nous"]');
+      await expect(chat.getByRole("textbox", { name: widgetCopyFr.chat.composerPlaceholder, exact: true })).toBeEnabled();
+      await expect(chat.getByText("Ask us anything", { exact: true })).toBeVisible();
+      await expect(chat.locator("html")).toHaveAttribute("lang", "fr");
+      await expect(chat.getByRole("button", { name: widgetCopyFr.chat.send, exact: true })).toBeVisible();
+      await site.screenshot({ path: testInfo.outputPath("widget-chat-french-page.png") });
+    } finally {
+      await frenchContext.close();
+    }
 
     // Pausing stops new sessions and resuming brings them back.
     const moreActions = card.getByRole("button", { name: named(widgetCopy.manage.moreActions, "Main website"), exact: true });

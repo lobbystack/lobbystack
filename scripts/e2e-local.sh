@@ -60,6 +60,7 @@ TESTS=(
   e2e/onboarding-flow.e2e.ts
   e2e/onboarding-path.e2e.ts
   e2e/onboarding-pending.e2e.ts
+  e2e/opening-hours.e2e.ts
   e2e/operator-actions.e2e.ts
   e2e/operator-auth.e2e.ts
   e2e/page-intros.e2e.ts

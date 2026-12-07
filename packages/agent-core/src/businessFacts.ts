@@ -11,10 +11,14 @@ function formatMinutes(minutes: number): string {
   return DateTime.fromObject({ hour: Math.floor(minutes / 60), minute: minutes % 60 }).toFormat("h:mm a");
 }
 
-/** One line per weekday, Sunday first: "Monday: 9:00 AM to 5:00 PM" or "Saturday: closed". */
-export function weeklyHours(snapshot: Pick<BusinessContextSnapshot, "hours">): string[] {
+/**
+ * One line per weekday, Sunday first: "Monday: 9:00 AM to 5:00 PM" or "Saturday: closed". A day that runs
+ * midnight to midnight reads as `allDay`, "open 24 hours" by default, instead of "12:00 AM to 12:00 AM".
+ */
+export function weeklyHours(snapshot: Pick<BusinessContextSnapshot, "hours">, { allDay = "open 24 hours" }: { allDay?: string } = {}): string[] {
   return DAY_NAMES.map((day, index) => {
     const windows = snapshot.hours.filter((window) => window.dayOfWeek === index);
+    if (windows.length === 1 && windows[0]!.openMinutes === 0 && windows[0]!.closeMinutes === 1440) return `${day}: ${allDay}`;
     return `${day}: ${windows.length ? windows.map((window) => `${formatMinutes(window.openMinutes)} to ${formatMinutes(window.closeMinutes)}`).join(", ") : "closed"}`;
   });
 }

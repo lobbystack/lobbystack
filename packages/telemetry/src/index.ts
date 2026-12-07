@@ -22,6 +22,9 @@ export const WEB_EVENT_NAMES = [
   "web.partner.demo_created",
   "web.partner.demo_published",
   "web.partner.demo_revoked",
+  "web.partner.setup_step_opened",
+  "web.partner.setup_step_skipped",
+  "web.partner.setup_guide_hidden",
   "web.page.home_viewed",
   "web.page.inbox_viewed",
   "web.page.contacts_viewed",
@@ -136,6 +139,7 @@ export const INTEGRATION_EVENT_NAMES = [
   "integration.calendar_connected",
   "integration.calendar_sync_failed",
   "integration.instagram_connected",
+  "integration.widget_created",
 ] as const;
 
 export const WORKFLOW_EVENT_NAMES = [
@@ -295,6 +299,12 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   "web.partner.demo_created": ["deploymentMode", "partnerId", "prospectDemoId", "businessId", "accessLevel", "pathname"],
   "web.partner.demo_published": ["deploymentMode", "partnerId", "prospectDemoId", "businessId", "pathname"],
   "web.partner.demo_revoked": ["deploymentMode", "partnerId", "prospectDemoId", "businessId", "pathname"],
+  // stepId: the setup guide step, such as brand, demo, payments, package, business or tier.
+  "web.partner.setup_step_opened": ["deploymentMode", "partnerId", "stepId", "pathname"],
+  // stepId: the step whose skip was clicked. Skipping payments skips the package step with it.
+  "web.partner.setup_step_skipped": ["deploymentMode", "partnerId", "stepId", "pathname"],
+  // remaining: how many steps were still open when the guide was hidden.
+  "web.partner.setup_guide_hidden": ["deploymentMode", "partnerId", "remaining", "pathname"],
   "web.page.home_viewed": ["businessId", "deploymentMode", "pathname"],
   "web.page.inbox_viewed": ["businessId", "deploymentMode", "pathname"],
   "web.page.contacts_viewed": ["businessId", "deploymentMode", "pathname"],
@@ -304,9 +314,10 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   "web.page.workspace_viewed": ["businessId", "deploymentMode", "pathname"],
   "web.page.account_viewed": ["businessId", "deploymentMode", "pathname"],
   // pageId: the page whose first-visit intro card opened, such as inbox or knowledge.
-  "web.page.intro_shown": ["businessId", "deploymentMode", "pageId"],
+  // The dashboard's cards carry businessId, and the partner console's carry partnerId.
+  "web.page.intro_shown": ["deploymentMode", "pageId"],
   // method: how the card closed: get_started, guide, close (the X), escape or outside.
-  "web.page.intro_dismissed": ["businessId", "deploymentMode", "pageId", "method"],
+  "web.page.intro_dismissed": ["deploymentMode", "pageId", "method"],
   // unreadCount: how many items were unread when the panel opened. actionCount: how many need action.
   "web.notifications.bell_opened": ["businessId", "deploymentMode", "unreadCount", "actionCount"],
   // kind: the notification kind, such as website_import_failed. category: action or update. unread: whether it was unread.
@@ -622,6 +633,8 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
     "scope",
   ],
   "integration.instagram_connected": ["businessId", "deploymentMode"],
+  // A website widget key made from the dashboard or the API. It never carries the key, its label or its origins.
+  "integration.widget_created": ["businessId", "deploymentMode", "source", "primaryAgent", "allowedOriginCount"],
   "integration.calendar_sync_failed": [
     "businessId",
     "deploymentMode",

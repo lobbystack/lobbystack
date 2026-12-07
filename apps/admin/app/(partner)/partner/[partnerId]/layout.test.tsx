@@ -7,15 +7,20 @@ const fixture = vi.hoisted(() => ({
   partners: [] as Array<{ partnerId: string; name: string; slug: string; role: "owner" | "admin" | "member"; subdomain: string | null }>,
   billingPage: vi.fn(async (_context: unknown, _input: { userId: string; partnerId: string }) => false),
   businesses: [] as Array<{ businessId: string; via: "membership" | "partner" }>,
+  cookies: {} as Record<string, string>,
+  seen: ["dashboard"] as string[],
+  guide: vi.fn(async (_context: unknown, _actor: unknown): Promise<unknown> => ({ steps: [{ id: "brand", status: "needs setup" }], skippedSteps: [], ownerJoined: false })),
 }));
-vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => fixture.headers }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: (name: string) => (name in fixture.cookies ? { value: fixture.cookies[name] } : undefined) }), headers: async () => fixture.headers }));
 // Next's redirect throws, so nothing after it runs.
 vi.mock("next/navigation", () => ({ redirect: vi.fn((to: string) => { throw Object.assign(new Error("NEXT_REDIRECT"), { to }); }) }));
-vi.mock("@lobbystack/domain", () => ({ listUserBusinesses: async () => fixture.businesses, listUserPartners: async () => fixture.partners, partnerHasBillingPage: fixture.billingPage }));
+vi.mock("@lobbystack/domain", () => ({ getPartnerSetupGuide: fixture.guide, listSeenPageIntros: async () => fixture.seen, listUserBusinesses: async () => fixture.businesses, listUserPartners: async () => fixture.partners, partnerHasBillingPage: fixture.billingPage }));
 vi.mock("@/lib/auth", () => ({ getSession: async () => fixture.session }));
 vi.mock("@/lib/api-helpers", () => ({ getAppDatabase: () => ({ db: {} }) }));
+vi.mock("@/lib/stripe-connect", () => ({ withStripeConnect: (context: object) => ({ ...context, stripeConnect: "stripe" }) }));
 vi.mock("@/components/partner-shell", () => ({ PartnerShell: () => null }));
 
+import { PAGE_INTROS_E2E_COOKIE } from "@lobbystack/shared";
 import { PATHNAME_HEADER } from "@/lib/locale-request";
 import PartnerConsoleLayout from "./layout";
 
@@ -25,6 +30,9 @@ const open = (partnerId: string) => PartnerConsoleLayout({ children: null, param
 
 beforeEach(() => {
   fixture.billingPage.mockClear();
+  fixture.guide.mockClear();
+  fixture.cookies = {};
+  fixture.seen = ["dashboard"];
   fixture.headers = new Headers({ "x-lobbystack-brand": "host", "x-lobbystack-pathname": `/partner/${PARTNER}/team` });
   fixture.session = { user: { id: "user", email: "owner@example.test" } };
   fixture.businesses = [];
@@ -86,6 +94,29 @@ it("opens only the host's partner on a partner's host, with no other partner in 
   expect(shell.props.partners).toEqual([{ partnerId: PARTNER, name: "Bright Desk", role: "admin" }]);
   // The person's other partner opens only on the host's domain or its own host.
   await expect(open(OTHER)).rejects.toMatchObject({ to: "/partner" });
+});
+
+it("hands an owner or admin the setup guide it read and the intro cards they closed, and a member only the cards", async () => {
+  const guidance = async () => ((await open(PARTNER)) as ReactElement<{ guidance: unknown }>).props.guidance;
+  expect(await guidance()).toEqual({ seenPageIntros: ["dashboard"], setupGuide: { initial: { steps: [{ id: "brand", status: "needs setup" }], skippedSteps: [], ownerJoined: false } } });
+  expect(fixture.guide).toHaveBeenCalledWith(expect.objectContaining({ stripeConnect: "stripe" }), { kind: "member", partnerId: PARTNER, userId: "user", role: "admin" });
+
+  // A failed read leaves the guide to read itself.
+  fixture.guide.mockRejectedValueOnce(new Error("database down"));
+  expect(await guidance()).toMatchObject({ setupGuide: { initial: null } });
+
+  fixture.guide.mockClear();
+  fixture.partners = fixture.partners.map((partner) => partner.partnerId === PARTNER ? { ...partner, role: "member" } : partner);
+  expect(await guidance()).toEqual({ seenPageIntros: ["dashboard"], setupGuide: null });
+  expect(fixture.guide).not.toHaveBeenCalled();
+});
+
+it("keeps the setup guide and the cards away on the end-to-end server unless the browser opts in", async () => {
+  vi.stubEnv("PAGE_INTROS_E2E_OPT_IN", "true");
+  const guidance = async () => ((await open(PARTNER)) as ReactElement<{ guidance: unknown }>).props.guidance;
+  expect(await guidance()).toEqual({ seenPageIntros: null, setupGuide: null });
+  fixture.cookies = { [PAGE_INTROS_E2E_COOKIE]: "on" };
+  expect(await guidance()).toMatchObject({ seenPageIntros: ["dashboard"], setupGuide: { initial: expect.anything() } });
 });
 
 it("links back to the business dashboard only for someone on a business's own team", async () => {

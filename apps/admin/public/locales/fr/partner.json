@@ -17,6 +17,50 @@
     "billing": "Facturation",
     "settings": "Réglages"
   },
+  "setupGuide": {
+    "title": "Premiers pas",
+    "progress": "Terminées : {{completed}} sur {{total}}",
+    "minimize": "Réduire",
+    "skip": "Ignorer",
+    "skipAll": "Ignorer la configuration",
+    "skipFailed": "Impossible d'ignorer cette étape. Réessayez.",
+    "finished": "Configuration terminée.",
+    "ownerWaiting": "En attente de l'acceptation du propriétaire",
+    "steps": {
+      "brand": {
+        "title": "Ajoutez votre image de marque",
+        "description": "Votre logo et votre couleur s'affichent sur la page de connexion et le tableau de bord de vos clients.",
+        "action": "Ajouter votre logo"
+      },
+      "demo": {
+        "title": "Créez une démo",
+        "description": "Créez un agent à partir du site web d'un prospect et envoyez-lui le lien pour l'essayer.",
+        "action": "Créer une démo"
+      },
+      "payments": {
+        "title": "Connectez Stripe",
+        "description": "Vos clients vous paient par votre propre compte Stripe.",
+        "action": "Connecter Stripe",
+        "skip": "Je facture mes clients moi-même"
+      },
+      "package": {
+        "title": "Créez une formule",
+        "description": "Fixez un prix mensuel et les minutes et discussions qu'elle comprend.",
+        "action": "Créer une formule"
+      },
+      "business": {
+        "title": "Créez votre première entreprise",
+        "description": "Ajoutez un client et invitez son propriétaire à se connecter à votre adresse.",
+        "action": "Créer une entreprise"
+      },
+      "tier": {
+        "title": "Choisissez un palier",
+        "description": "Les paliers payants ajoutent des minutes, des numéros de téléphone et votre propre domaine.",
+        "action": "Comparer les paliers",
+        "skip": "Rester sur Gratuit"
+      }
+    }
+  },
   "roles": {
     "owner": "Propriétaire",
     "admin": "Administrateur",
@@ -81,7 +125,8 @@
     },
     "empty": {
       "title": "Aucune entreprise pour l'instant",
-      "memberDescription": "Les propriétaires et administrateurs de votre équipe créent les entreprises ici."
+      "memberDescription": "Les propriétaires et administrateurs de votre équipe créent les entreprises ici.",
+      "description": "Créez-en une pour chaque client et invitez son propriétaire."
     },
     "create": {
       "action": "Créer une entreprise",
@@ -302,7 +347,8 @@
     },
     "empty": {
       "title": "Aucun modèle pour l'instant",
-      "memberDescription": "Les propriétaires et administrateurs de votre équipe enregistrent les modèles ici."
+      "memberDescription": "Les propriétaires et administrateurs de votre équipe enregistrent les modèles ici.",
+      "description": "Enregistrez ici la configuration d'une entreprise pour en démarrer de nouvelles."
     },
     "save": {
       "action": "Enregistrer un modèle",

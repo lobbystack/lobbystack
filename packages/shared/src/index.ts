@@ -553,9 +553,11 @@ export { normalizeWidgetOrigin, WIDGET_COLOR_PATTERN, widgetEmbedSnippet, widget
 
 /**
  * What the loader takes from the dashboard: the bubble look the key's config
- * sets, and the language the chat opens in.
+ * sets, the language the key sets (`locale`), and the business's language
+ * (`defaultLocale`). The chat opens in the key's language, else the host page's,
+ * else the business's.
  */
-export type WidgetAppearance = { color?: string; position?: WidgetPosition; locale?: InterfaceLocale };
+export type WidgetAppearance = { color?: string; position?: WidgetPosition; locale?: InterfaceLocale; defaultLocale?: InterfaceLocale };
 
 /** The global the keyed loader fills before its own code runs, one entry per widget key. */
 export const WIDGET_APPEARANCE_GLOBAL = "__lobbyStackWidgetAppearance";

@@ -135,7 +135,11 @@ async function readWidgetStream(input: { token: string; parentOrigin: string; si
   }
 }
 
-export function WidgetChatClient({ widgetKey, initialColor }: { widgetKey: string; initialColor?: string | undefined }) {
+/**
+ * `initialLocale` is the language the loader chose: the one saved for the key,
+ * else the host page's, else the business's.
+ */
+export function WidgetChatClient({ widgetKey, initialColor, initialLocale }: { widgetKey: string; initialColor?: string | undefined; initialLocale?: InterfaceLocale | undefined }) {
   const { t, i18n } = useTranslation("widget");
   const visitorIdRef = useRef<string>("");
   const [parentVisitorId, setParentVisitorId] = useState<string | null>(null);
@@ -256,10 +260,10 @@ export function WidgetChatClient({ widgetKey, initialColor }: { widgetKey: strin
 
   useEffect(() => {
     if (!configState) return;
-    const locale = configState.config?.localeOverride ?? configState.business?.defaultLocale ?? navigator.language.split("-")[0];
-    const supported = normalizeInterfaceLocale(locale);
+    // The language saved for the key wins, then the loader's choice, which already put the host page's before the business's.
+    const supported = normalizeInterfaceLocale(configState.config?.localeOverride) ?? initialLocale ?? normalizeInterfaceLocale(configState.business?.defaultLocale) ?? normalizeInterfaceLocale(navigator.language);
     if (supported) void i18n.changeLanguage(supported);
-  }, [configState]);
+  }, [configState, initialLocale]);
 
   useEffect(() => {
     if (parentVisitorId) {

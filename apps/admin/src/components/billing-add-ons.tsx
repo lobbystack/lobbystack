@@ -1,11 +1,10 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { extraNumberPrices, planSellsExtraNumbers, type BillingPlanSlug } from "@lobbystack/shared";
 
+import { useBusinessNumbers } from "@/hooks/use-business-numbers";
 import { intlLocale } from "@/lib/locale";
-import { requestJson } from "@/lib/request-json";
 import { useExtraNumbersCheckoutReturn, useStartExtraNumbersCheckout } from "./extra-numbers-checkout";
 import { HiddenTextSkeleton, SectionSkeleton, SmallButtonSkeleton } from "./loading-skeletons";
 import { SectionBlock } from "./section-block";
@@ -36,7 +35,7 @@ function addOnPrice(t: Translate, language: string): string {
 export function BillingAddOns({ businessId, plan, canManage }: { businessId: string; plan: BillingPlanSlug; canManage: boolean }) {
   const { i18n, t } = useTranslation("settings");
   const sells = planSellsExtraNumbers(plan);
-  const numbers = useQuery({ queryKey: ["phone-numbers", businessId], enabled: sells, queryFn: () => requestJson<NumbersResponse>(`/api/phone-numbers?businessId=${encodeURIComponent(businessId)}`) });
+  const numbers = useBusinessNumbers<NumbersResponse>(businessId, { enabled: sells });
   const checkout = useStartExtraNumbersCheckout(businessId);
   const confirming = useExtraNumbersCheckoutReturn(businessId);
   if (!sells) return null;

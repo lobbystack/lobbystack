@@ -246,7 +246,17 @@ export async function shutdownTelemetry(): Promise<void> {
   initialized = false;
 
   const shutdown = Promise.allSettled(activeSdk ? [activeSdk.shutdown()] : []);
-  await Promise.race([shutdown, new Promise<void>((resolve) => setTimeout(resolve, 5_000))]);
+  // The deadline only caps a stuck exporter. Clear it once the race settles,
+  // and unref it, so it never keeps the process alive after a fast shutdown.
+  let deadline: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([shutdown, new Promise<void>((resolve) => {
+      deadline = setTimeout(resolve, 5_000);
+      deadline.unref?.();
+    })]);
+  } finally {
+    clearTimeout(deadline);
+  }
   logs.disable();
 }
 

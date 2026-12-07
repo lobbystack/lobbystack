@@ -6,7 +6,7 @@
 // GitHub Actions runs it after every merge to main (.github/workflows/ci.yml
 // and dokploy-release.yml); you can run it from your machine too.
 //
-// Usage: pnpm release:dokploy [ref] [--env <name>] [--tag <tag>] [--allow-older] [--build-only] [--skip-superseded]
+// Usage: pnpm release:dokploy [ref] [--env <name>] [--tag <tag>] [--allow-older] [--build-only] [--skip-superseded] [--no-prune]
 //
 //   ref                Commit to release. Defaults to the tip of GitHub main.
 //   --env <name>       Dokploy environment: production (the default) or staging.
@@ -17,6 +17,8 @@
 //   --build-only       Build and push the images, then stop.
 //   --skip-superseded  Exit successfully, without releasing, when main has
 //                      moved past the commit. CI uses it.
+//   --no-prune         Keep the server's old release images. By default a
+//                      successful release removes the ones it no longer needs.
 //
 // Needs DOKPLOY_API_KEY, Docker, and `docker login ghcr.io` when
 // it has images to push. See docs/deployment/dokploy-release.md.
@@ -104,11 +106,12 @@ export type ReleaseOptions = {
   allowOlder: boolean;
   buildOnly: boolean;
   skipSuperseded: boolean;
+  prune: boolean;
   help: boolean;
 };
 
 export function parseArgs(argv: string[]): ReleaseOptions {
-  const options: ReleaseOptions = { environment: "production", allowOlder: false, buildOnly: false, skipSuperseded: false, help: false };
+  const options: ReleaseOptions = { environment: "production", allowOlder: false, buildOnly: false, skipSuperseded: false, prune: true, help: false };
   const value = (index: number, name: string) => {
     const next = argv[index];
     if (next === undefined) throw new Error(`${name} needs a value.`);
@@ -120,6 +123,7 @@ export function parseArgs(argv: string[]): ReleaseOptions {
     else if (arg === "--allow-older") options.allowOlder = true;
     else if (arg === "--build-only") options.buildOnly = true;
     else if (arg === "--skip-superseded") options.skipSuperseded = true;
+    else if (arg === "--no-prune") options.prune = false;
     else if (arg === "--tag") options.tag = value(++index, "--tag");
     else if (arg.startsWith("--tag=")) options.tag = arg.slice("--tag=".length);
     else if (arg === "--env") options.environment = value(++index, "--env");
@@ -209,6 +213,100 @@ export function rolloutProgress(tasks: Task[], previousIds: Set<string>, rule: P
   return { state: "done" };
 }
 
+/** One line of `docker images --format json` on the server, as Dokploy's dockerImage.getImages lists it. */
+export type ServerImage = {
+  Repository: string;
+  Tag: string;
+  ID: string;
+  CreatedAt: string;
+  Containers?: string;
+  Size?: string;
+};
+
+export const PRUNE_RULES = {
+  /** Images built more recently stay, whatever else holds. */
+  minAgeMs: 7 * 24 * 60 * 60_000,
+  /** The newest images of each repository and environment stay, so a rollback to a recent release needs no pull. */
+  keepNewest: 3,
+};
+
+/** Docker prints `2026-12-06 10:35:43 +0000 UTC`. Anything else counts as unknown. */
+export function parseDockerDate(value: string): number | undefined {
+  const match = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})(?:\.\d+)? ([+-]\d{2})(\d{2})\b/.exec(value);
+  if (!match) return undefined;
+  const time = Date.parse(`${match[1]}T${match[2]}${match[3]}:${match[4]}`);
+  return Number.isNaN(time) ? undefined : time;
+}
+
+/** Docker's human sizes are decimal: 1.53GB is 1.53e9 bytes. */
+export function parseImageSize(value: string | undefined): number {
+  const match = /^([\d.]+)\s*(B|kB|KB|MB|GB|TB)$/.exec(value?.trim() ?? "");
+  if (!match) return 0;
+  const power = { B: 0, kB: 1, KB: 1, MB: 2, GB: 3, TB: 4 }[match[2] as "B"];
+  const size = Number(match[1]) * 1000 ** power;
+  return Number.isFinite(size) ? size : 0;
+}
+
+/** Outside production the admin is tagged `<tag>-<environment>`, so each environment keeps its own newest admins. */
+function imageEnvironment(tag: string): string {
+  return Object.keys(ENVIRONMENTS).find((name) => name !== "production" && tag.endsWith(`-${name}`)) ?? "production";
+}
+
+const isOptionalString = (value: unknown) => value === undefined || typeof value === "string";
+
+/** Whether a listed item has the shape of a ServerImage. The prune leaves anything else alone. */
+export function isReadableImage(item: unknown): item is ServerImage {
+  if (typeof item !== "object" || item === null) return false;
+  const image = item as Record<string, unknown>;
+  return (
+    ["Repository", "Tag", "ID", "CreatedAt"].every((field) => typeof image[field] === "string") &&
+    isOptionalString(image.Containers) &&
+    isOptionalString(image.Size)
+  );
+}
+
+/**
+ * Picks the release images a server no longer needs: images of the migrator,
+ * worker and admin repositories that no container uses, that aren't the
+ * release's own, that were built at least a week ago, and that aren't among the
+ * newest three of their repository and environment. Images of other
+ * repositories, untagged ones, items that aren't readable images, and ones with
+ * an unreadable date or container count always stay.
+ */
+export function selectImagesToPrune(
+  images: readonly unknown[],
+  options: { registry: string; current: string[]; now: number; minAgeMs?: number; keepNewest?: number },
+): { remove: ServerImage[]; keep: ServerImage[] } {
+  const minAgeMs = options.minAgeMs ?? PRUNE_RULES.minAgeMs;
+  const keepNewest = options.keepNewest ?? PRUNE_RULES.keepNewest;
+  const repositories = new Set(SERVICES.map((service) => `${options.registry}/${service}`));
+  const current = new Set(options.current);
+  const ours = images.filter(isReadableImage).filter((image) => repositories.has(image.Repository) && isImageTag(image.Tag));
+
+  const newest = new Set<ServerImage>();
+  const groups = new Map<string, { image: ServerImage; created: number }[]>();
+  for (const image of ours) {
+    const created = parseDockerDate(image.CreatedAt);
+    if (created === undefined) continue;
+    const key = `${image.Repository} ${imageEnvironment(image.Tag)}`;
+    groups.set(key, [...(groups.get(key) ?? []), { image, created }]);
+  }
+  for (const group of groups.values()) {
+    for (const { image } of group.sort((left, right) => right.created - left.created).slice(0, keepNewest)) newest.add(image);
+  }
+
+  const remove: ServerImage[] = [];
+  const keep: ServerImage[] = [];
+  for (const image of ours) {
+    const created = parseDockerDate(image.CreatedAt);
+    const unused = image.Containers?.trim() === "0";
+    const old = created !== undefined && options.now - created >= minAgeMs;
+    const removable = unused && old && !newest.has(image) && !current.has(`${image.Repository}:${image.Tag}`);
+    (removable ? remove : keep).push(image);
+  }
+  return { remove, keep };
+}
+
 /** Whether a release has moved on from the commit: ship it, skip it, or refuse. */
 export function supersededAction(sha: string, tip: string, onMain: boolean, options: Pick<ReleaseOptions, "allowOlder" | "skipSuperseded">) {
   if (sha === tip) return "release" as const;
@@ -269,7 +367,9 @@ class DokployError extends Error {
   }
 }
 
-async function dokploy<T>(config: Config, method: "GET" | "POST", path: string, params: Record<string, unknown>, timeoutMs = 60_000): Promise<T> {
+type DokployAccess = Pick<Config, "dokployUrl" | "apiKey">;
+
+async function dokploy<T>(config: DokployAccess, method: "GET" | "POST", path: string, params: Record<string, unknown>, timeoutMs = 60_000): Promise<T> {
   const url = new URL(`/api/${path}`, config.dokployUrl);
   const headers: Record<string, string> = { accept: "application/json", "x-api-key": config.apiKey };
   const init: RequestInit = { method, headers, signal: AbortSignal.timeout(timeoutMs) };
@@ -293,6 +393,8 @@ type Application = {
   password: string | null;
   registryUrl: string | null;
   env: string | null;
+  /** The remote server the application runs on, or null when it runs on the Dokploy host. */
+  serverId?: string | null;
 };
 
 const getApplication = (config: Config, applicationId: string) => dokploy<Application>(config, "GET", "application.one", { applicationId });
@@ -482,10 +584,63 @@ async function purgeMarketingCache(hosts: string[]) {
   }
 }
 
+export type PruneSummary = { removed: number; freedBytes: number; kept: number; failed: number };
+
+const describeError = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
+
+/**
+ * Removes the old release images selectImagesToPrune picks from the server the
+ * applications run on. The release has already shipped by then, so a failure
+ * only warns. Docker also refuses to remove an image a container uses, and the
+ * prune never forces it.
+ */
+export async function pruneOldImages(
+  config: DokployAccess & { registry: string },
+  options: { serverId?: string | undefined; current: string[]; now: number },
+): Promise<PruneSummary | undefined> {
+  const server = options.serverId ? { serverId: options.serverId } : {};
+  let images: unknown[];
+  try {
+    const answer = await dokploy<unknown>(config, "GET", "dockerImage.getImages", server);
+    // Some Dokploy versions wrap the list in { success, message, data }.
+    const list = Array.isArray(answer) ? answer : (answer as { data?: unknown } | null | undefined)?.data;
+    if (!Array.isArray(list)) throw new Error("Dokploy didn't answer with a list of images");
+    images = list;
+  } catch (error) {
+    console.warn(`    Couldn't list the server's images, so none were removed: ${describeError(error)}`);
+    return undefined;
+  }
+
+  // Nothing past this point may fail a release that has already shipped.
+  try {
+    const unreadable = images.filter((item) => !isReadableImage(item)).length;
+    if (unreadable > 0) console.warn(`    Left ${plural(unreadable, "listed image")} alone: Dokploy described ${unreadable === 1 ? "it" : "them"} in an unexpected shape.`);
+    const { remove, keep } = selectImagesToPrune(images, { registry: config.registry, current: options.current, now: options.now });
+    const failures: string[] = [];
+    let freedBytes = 0;
+    for (const image of remove) {
+      try {
+        await dokploy(config, "POST", "dockerImage.removeImage", { repository: image.Repository, tag: image.Tag, id: image.ID, ...server });
+        freedBytes += parseImageSize(image.Size);
+      } catch (error) {
+        failures.push(`${image.Repository}:${image.Tag} (${describeError(error)})`);
+      }
+    }
+    const summary = { removed: remove.length - failures.length, freedBytes, kept: keep.length + failures.length, failed: failures.length };
+    if (failures.length > 0) console.warn(`    Couldn't remove ${plural(failures.length, "image")}: ${failures.join("; ")}`);
+    console.log(`    Removed ${plural(summary.removed, "image")}, freed about ${(freedBytes / 1e9).toFixed(1)} GB, kept ${summary.kept}.`);
+    return summary;
+  } catch (error) {
+    console.warn(`    The prune stopped early: ${describeError(error)}`);
+    return undefined;
+  }
+}
+
 async function main() {
   const options = parseArgs(process.argv.slice(2));
   if (options.help) {
-    console.log("Usage: pnpm release:dokploy [ref] [--env <name>] [--tag <tag>] [--allow-older] [--build-only] [--skip-superseded]\nSee docs/deployment/dokploy-release.md.");
+    console.log("Usage: pnpm release:dokploy [ref] [--env <name>] [--tag <tag>] [--allow-older] [--build-only] [--skip-superseded] [--no-prune]\nSee docs/deployment/dokploy-release.md.");
     return;
   }
   const apiKey = process.env.DOKPLOY_API_KEY;
@@ -564,6 +719,11 @@ async function main() {
       console.error(`    ${service}: ${app?.dockerImage ?? "unknown"}`);
     }
     throw error;
+  }
+  if (options.prune) {
+    // Not step(): the release has shipped, so an interrupt here mustn't report a failure.
+    console.log("\n==> Removing old release images from the server");
+    await pruneOldImages(config, { serverId: apps.admin.serverId ?? undefined, current: Object.values(images), now: Date.now() });
   }
   console.log(`\nReleased ${sha.slice(0, 12)} to ${config.environment} as ${tag}. The old worker exits once its last call ends.`);
 }

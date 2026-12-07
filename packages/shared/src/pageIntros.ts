@@ -1,7 +1,8 @@
-// The dashboard pages that open with an intro card the first time a person
-// visits them. Migration 0206 keeps the cards each person has closed.
+// The dashboard and partner console pages that open with an intro card the
+// first time a person visits them. Migration 0206 keeps the cards each person
+// has closed. The partner console's start with partner_.
 
-export const PAGE_INTRO_IDS = ["inbox", "appointments", "agents", "rules", "channels", "knowledge", "agent_knowledge", "services", "employees", "analytics"] as const;
+export const PAGE_INTRO_IDS = ["inbox", "appointments", "agents", "rules", "channels", "knowledge", "agent_knowledge", "services", "employees", "analytics", "partner_packages", "partner_demos", "partner_templates"] as const;
 
 export type PageIntroId = (typeof PAGE_INTRO_IDS)[number];
 
@@ -15,8 +16,9 @@ export type PageIntroKey = (typeof PAGE_INTRO_KEYS)[number];
 
 /**
  * The browser end-to-end server sets PAGE_INTROS_E2E_OPT_IN, so the specs
- * that don't test the cards never wait behind one. A spec that does sets this
- * cookie. Deployments leave the variable unset and show the cards to everyone.
+ * that don't test the cards, or the partner console's setup guide, never wait
+ * behind one. A spec that does sets this cookie. Deployments leave the
+ * variable unset and show both to everyone.
  */
 export const PAGE_INTROS_E2E_COOKIE = "lobbystack_e2e_page_intros";
 

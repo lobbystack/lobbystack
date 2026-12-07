@@ -42,6 +42,13 @@ const storageMarker = `private-file-${randomUUID()}.pdf`;
 const storageCredential = `credential-${randomUUID()}`;
 const storageSignature = `signature-${randomUUID()}`;
 const autoHttpMarker = `auto-http-${randomUUID()}`;
+const OUTAGE_SHUTDOWN_MARKER = "telemetry-outage-probe: shutting down";
+const OUTAGE_STARTUP_LIMIT_MS = 60_000;
+// During an outage each OTLP exporter retries one export until its 10 second
+// timeout (OTEL_EXPORTER_OTLP_TIMEOUT's default) runs out, so a healthy probe
+// can live close to 10 seconds after shutdown starts. The margin covers a busy
+// runner; a process that never exits still fails.
+const OUTAGE_SHUTDOWN_LIMIT_MS = 15_000;
 
 async function readRequestBody(request: IncomingMessage): Promise<Buffer> {
   const chunks: Buffer[] = [];
@@ -83,6 +90,9 @@ async function emitOutage(): Promise<void> {
   process.env.OTEL_EXPORTER_OTLP_HEADERS = `Authorization=${authorization}`;
   await initializeTelemetry({ serviceName: "lobbystack-telemetry-outage", endpoint: configuredEndpoint });
   await withSpan("telemetry.certification.exporter-outage", {}, async () => undefined);
+  // The parent times the shutdown from this line, not from spawn, so a slow
+  // tsx start on a busy runner doesn't count against it.
+  console.log(OUTAGE_SHUTDOWN_MARKER);
   const outageStartedAt = Date.now();
   await shutdownTelemetry();
   if (Date.now() - outageStartedAt > 6_000) throw new Error("Telemetry exporter outage blocked shutdown.");
@@ -131,19 +141,34 @@ async function runOutageChild(root: string, endpoint: string): Promise<void> {
       },
     );
     let output = "";
-    child.stdout.on("data", (chunk) => { output += chunk.toString(); });
-    child.stderr.on("data", (chunk) => { output += chunk.toString(); });
-    const timeout = setTimeout(() => {
+    let stdout = "";
+    const fail = (message: string) => {
       child.kill("SIGTERM");
-      reject(new Error("Telemetry exporter outage kept the certification process alive for more than 10 seconds."));
-    }, 10_000);
+      reject(new Error(message));
+    };
+    // Starting the child is not part of the outage. It gets its own, looser
+    // limit so a probe that never reaches shutdown still fails.
+    let timeout = setTimeout(() => fail(`Telemetry outage probe did not reach shutdown within ${OUTAGE_STARTUP_LIMIT_MS / 1_000} seconds.`), OUTAGE_STARTUP_LIMIT_MS);
+    let shuttingDown = false;
+    child.stdout.on("data", (chunk) => {
+      const text = chunk.toString();
+      output += text;
+      if (shuttingDown) return;
+      stdout += text;
+      if (!stdout.includes(OUTAGE_SHUTDOWN_MARKER)) return;
+      shuttingDown = true;
+      clearTimeout(timeout);
+      timeout = setTimeout(() => fail(`Telemetry exporter outage kept the certification process alive for more than ${OUTAGE_SHUTDOWN_LIMIT_MS / 1_000} seconds.`), OUTAGE_SHUTDOWN_LIMIT_MS);
+    });
+    child.stderr.on("data", (chunk) => { output += chunk.toString(); });
     child.once("error", (error) => {
       clearTimeout(timeout);
       reject(error);
     });
     child.once("exit", (code) => {
       clearTimeout(timeout);
-      if (code === 0) resolve();
+      if (code === 0 && !shuttingDown) reject(new Error(output || "Telemetry outage probe exited before shutdown."));
+      else if (code === 0) resolve();
       else reject(new Error(output || `Telemetry outage probe exited with ${code}.`));
     });
   });
