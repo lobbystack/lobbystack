@@ -12,8 +12,8 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@ai-sdk/openai": "4.0.126",
-    "@ai-sdk/openai-compatible": "^3.0.97",
+    "@ai-sdk/openai": "4.0.129",
+    "@ai-sdk/openai-compatible": "^3.0.99",
     "@lobbystack/domain": "workspace:*",
     "@lobbystack/shared": "workspace:*",
     "ai": "^7.0.185",
