@@ -148,14 +148,14 @@ describe("business slug", () => {
     expect(slugAfterRename("lobbystack-3fa9c21b04de", "LobbyStack", "LobbyStack!")).toBeNull();
   });
 
-  /** takenSlugs are slugs another business holds: the update that sets one fails on the unique index, as Postgres does. */
-  function useRename(current: { name: string; slug: string }, takenSlugs: string[] = []) {
+  /** isTaken says whether another business holds a slug: the update that sets one fails on the unique index, as Postgres does. */
+  function useRename(current: { name: string; slug: string }, isTaken: (slug: string) => boolean = () => false) {
     const updates: Array<{ table: unknown; values: Record<string, unknown> }> = [];
     const tx: Record<string, unknown> = {
       execute: async () => ({ rows: [] }),
       select: () => ({ from: () => ({ where: () => Object.assign(Promise.resolve([]), { for: async () => [current] }) }) }),
       update: (table: unknown) => ({ set: (values: Record<string, unknown>) => ({ where: () => ({ returning: async () => {
-        if (typeof values.slug === "string" && takenSlugs.includes(values.slug)) throw Object.assign(new Error("Failed query"), { cause: Object.assign(new Error("duplicate key value violates unique constraint"), { code: "23505", constraint: "businesses_slug_unique" }) });
+        if (typeof values.slug === "string" && isTaken(values.slug)) throw Object.assign(new Error("Failed query"), { cause: Object.assign(new Error("duplicate key value violates unique constraint"), { code: "23505", constraint: "businesses_slug_unique" }) });
         updates.push({ table, values });
         return [{ id: "biz-1" }];
       } }) }) }),
@@ -184,15 +184,14 @@ describe("business slug", () => {
   });
 
   it("takes a suffixed slug when another business already has the name's", async () => {
-    const { tx, updates } = useRename({ name: "GoodFellas Barbershop", slug: "goodfellas-barbershop" }, ["delux"]);
+    const { tx, updates } = useRename({ name: "GoodFellas Barbershop", slug: "goodfellas-barbershop" }, (slug) => slug === "delux");
     await updateBusinessInTransaction(tx, { businessId: "biz-1", name: "Delux" });
     expect(updates).toHaveLength(1);
     expect(updates[0]!.values).toEqual(expect.objectContaining({ name: "Delux", slug: expect.stringMatching(/^delux-[0-9a-f]{12}$/) }));
   });
 
   it("refuses a rename with a 409 when every slug it tries is taken", async () => {
-    const taken = { has: () => true, includes: () => true } as unknown as string[];
-    const { tx } = useRename({ name: "Old Name", slug: "old-name" }, taken);
+    const { tx } = useRename({ name: "Old Name", slug: "old-name" }, () => true);
     await expect(updateBusinessInTransaction(tx, { businessId: "biz-1", name: "Delux" })).rejects.toMatchObject({ status: 409 });
   });
 
