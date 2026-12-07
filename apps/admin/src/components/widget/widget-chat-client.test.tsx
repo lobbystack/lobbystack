@@ -4,7 +4,8 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { createUIMessageStream, createUIMessageStreamResponse } from "ai";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ i18n: { language: "en", changeLanguage: vi.fn() }, t: (key: string, options?: { id?: string; name?: string }) => [key, options?.id, options?.name].filter(Boolean).join(" ") }) }));
+const changeLanguage = vi.hoisted(() => vi.fn());
+vi.mock("react-i18next", () => ({ useTranslation: () => ({ i18n: { language: "en", changeLanguage }, t: (key: string, options?: { id?: string; name?: string }) => [key, options?.id, options?.name].filter(Boolean).join(" ") }) }));
 vi.mock("@lobbystack/web-voice", () => ({ useWebVoiceCall: vi.fn() }));
 // Cloudflare's challenge, solved or failed by a click.
 vi.mock("@/components/turnstile", () => ({
@@ -827,5 +828,36 @@ describe("links in chat replies", () => {
     expect(content.className).toContain("[&_a]:underline");
     expect(content.closest("div")?.className).toContain("wrap-anywhere");
     client.clear();
+  });
+});
+
+describe("the chat's language", () => {
+  async function languageAfterSettings(settings: { localeOverride?: string; defaultLocale: string }, initialLocale?: "en" | "fr" | "es" | "sr") {
+    changeLanguage.mockClear();
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    Element.prototype.scrollTo = () => {};
+    vi.mocked(useWebVoiceCall).mockReturnValue({ status: "idle", errorKey: null, remoteAudioRef: { current: null }, transcript: [], startCall: vi.fn(), endCall: vi.fn() } as unknown as ReturnType<typeof useWebVoiceCall>);
+    const payload = { ...config, business: { ...config.business, defaultLocale: settings.defaultLocale }, config: settings.localeOverride ? { localeOverride: settings.localeOverride } : {} };
+    vi.stubGlobal("fetch", vi.fn(async (url: URL | string) => String(url).includes("/api/widget/config") ? Response.json(payload) : String(url).includes("/api/widget/history") ? Response.json({ automationState: "ai_active", messages: [] }) : new Response(null, { status: 401 })));
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={client}><WidgetChatClient widgetKey="widget-key" initialLocale={initialLocale} /></QueryClientProvider>);
+    act(() => {
+      window.dispatchEvent(new MessageEvent("message", { source: window, origin: "https://business.test", data: { type: "session", token: "token", parentOrigin: "https://business.test", visitorId } }));
+    });
+    await vi.waitFor(() => expect(changeLanguage).toHaveBeenCalled());
+    client.clear();
+    return changeLanguage.mock.calls.at(-1)?.[0];
+  }
+
+  it("stays in the host page's language the loader passed when the dashboard saved none", async () => {
+    expect(await languageAfterSettings({ defaultLocale: "en" }, "fr")).toBe("fr");
+  });
+
+  it("switches to the language saved in the dashboard over the host page's", async () => {
+    expect(await languageAfterSettings({ localeOverride: "es", defaultLocale: "en" }, "fr")).toBe("es");
+  });
+
+  it("uses the business's language when the loader passed none", async () => {
+    expect(await languageAfterSettings({ defaultLocale: "sr" })).toBe("sr");
   });
 });

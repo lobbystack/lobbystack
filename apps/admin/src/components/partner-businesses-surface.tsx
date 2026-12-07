@@ -12,6 +12,7 @@ import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { AccessLevelOptions } from "@/components/partner-access-level-options";
 import { PageHeader } from "@/components/page-header";
 import { PartnerLifecycleNotice } from "@/components/partner-lifecycle-notice";
+import { refreshPartnerSetup } from "@/components/partner-setup-guide";
 import { useConsolePartner } from "@/components/partner-shell";
 import { fetchPartnerTemplates, partnerTemplatesQueryKey, SaveTemplateDialog } from "@/components/partner-templates-surface";
 import { useTelemetry } from "@/components/product-analytics";
@@ -298,6 +299,7 @@ export function PartnerBusinessesSurface() {
     mutationFn: () => requestJson<{ businessId: string }>("/api/partner/businesses", { method: "POST", body: JSON.stringify({ partnerId: partner.partnerId, name: name.trim(), timezone, accessLevel, ownerEmail: ownerEmail.trim(), packageId: billing === BILLED_OUTSIDE ? null : billing, ...(templateId === NO_TEMPLATE ? {} : { templateId }) }) }),
     onSuccess: async (created) => {
       telemetry.track("web.partner.business_created", { partnerId: partner.partnerId, businessId: created.businessId, accessLevel, pathname: pathname ?? "/partner" });
+      refreshPartnerSetup(queryClient, partner.partnerId);
       await queryClient.invalidateQueries({ queryKey });
       toast.success(t("businesses.create.created", { name: name.trim(), email: ownerEmail.trim() }));
       reset();
@@ -332,7 +334,7 @@ export function PartnerBusinessesSurface() {
 
   const createDialog = canCreate ? (
     <Dialog onOpenChange={(next) => { setOpen(next); if (!next) reset(); }} open={open}>
-      <DialogTrigger render={<Button disabled={businesses.isLoading} size="sm" />}>{t("businesses.create.action")}</DialogTrigger>
+      <DialogTrigger render={<Button size="sm" />}>{t("businesses.create.action")}</DialogTrigger>
       {/* With templates and packages the form runs taller than a laptop screen, so it scrolls inside the window. */}
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-x-hidden overflow-y-auto">
         <form className="flex flex-col gap-6" noValidate onSubmit={(event) => { event.preventDefault(); setSubmitted(true); if (!create.isPending && name.trim() && ownerEmail.trim()) { setError(null); create.mutate(); } }}>
@@ -408,16 +410,22 @@ export function PartnerBusinessesSurface() {
   ) : undefined;
 
   const rows = businesses.data?.businesses ?? [];
+  // The button sits in the header above the businesses, and in the empty list when there's none yet.
+  const headerAction = businesses.isError || rows.length > 0 ? createDialog : undefined;
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader actions={createDialog} title={t("businesses.title")} />
+      <PageHeader actions={headerAction} title={t("businesses.title")} />
       <PartnerLifecycleNotice />
       {businesses.isLoading ? (
         <Surface className="flex flex-col gap-4 p-6"><Skeleton className="h-5 w-40" /><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /></Surface>
       ) : businesses.isError ? (
         <Surface className="px-6 py-8"><p className="type-body-muted" role="alert">{t("businesses.loadFailed")}</p></Surface>
       ) : rows.length === 0 ? (
-        <EmptyState description={canCreate ? undefined : t("businesses.empty.memberDescription")} title={t("businesses.empty.title")} />
+        <EmptyState
+          action={createDialog}
+          description={t(canCreate ? "businesses.empty.description" : "businesses.empty.memberDescription")}
+          title={t("businesses.empty.title")}
+        />
       ) : (
         <Surface className="overflow-hidden p-0">
           <Table>

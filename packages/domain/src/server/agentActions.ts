@@ -1,7 +1,7 @@
 import { and, asc, eq, gt, gte, isNull, lt, ne } from "drizzle-orm";
 import { DateTime } from "luxon";
 
-import { agentOrDefaultOf, agents, appointments, calls, contacts, conversationSessions, services, staffServiceAssignments, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
+import { agentOrDefaultOf, agents, appointments, calls, contacts, conversationSessions, inOrder, services, staffServiceAssignments, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 import { normalizeAppointmentChangePolicy } from "@lobbystack/shared";
 import { getPostHogDistinctIdForBusinessSystem } from "@lobbystack/telemetry";
 
@@ -163,10 +163,10 @@ export async function bookForCaller(
 
 export async function lookupCallerAppointments(context: DomainContext, input: { businessId: string; agentId?: string; callerPhone: string }) {
   return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
-    const [rows, profile] = await Promise.all([
+    const [rows, profile] = await inOrder([
       // A past appointment can't be cancelled or moved, so it doesn't count.
-      tx.select({ id: appointments.id }).from(appointments).innerJoin(contacts, eq(appointments.contactId, contacts.id)).where(and(eq(appointments.businessId, input.businessId), eq(contacts.phone, input.callerPhone), eq(appointments.status, "confirmed"), gt(appointments.startsAt, new Date()))).orderBy(asc(appointments.startsAt)),
-      tx.select({ appointmentChangePolicy: agents.appointmentChangePolicy }).from(agents).where(agentOrDefaultOf(input.businessId, input.agentId)).orderBy(asc(agents.isDefault)).limit(1),
+      () => tx.select({ id: appointments.id }).from(appointments).innerJoin(contacts, eq(appointments.contactId, contacts.id)).where(and(eq(appointments.businessId, input.businessId), eq(contacts.phone, input.callerPhone), eq(appointments.status, "confirmed"), gt(appointments.startsAt, new Date()))).orderBy(asc(appointments.startsAt)),
+      () => tx.select({ appointmentChangePolicy: agents.appointmentChangePolicy }).from(agents).where(agentOrDefaultOf(input.businessId, input.agentId)).orderBy(asc(agents.isDefault)).limit(1),
     ]);
     const policy = normalizeAppointmentChangePolicy(profile[0]?.appointmentChangePolicy);
     // Only say whether the phone matched; never read appointment details out

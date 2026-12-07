@@ -66,10 +66,19 @@ const LOADER_LABELS: Record<"en" | "fr" | "es" | "sr", LoaderLabels> = {
   sr: { title: "Pišite nam", open: "Otvori čet", close: "Zatvori čet" },
 };
 
+/**
+ * The chat language a tag such as `fr-CA` or `sr_Latn` names, or null when the
+ * chat isn't in that language. Matches normalizeInterfaceLocale in
+ * @lobbystack/shared, which this bundle doesn't import.
+ */
+export function chatLocale(language: string | null | undefined): WidgetLocale | null {
+  const primary = (language ?? "").trim().toLowerCase().split(/[-_]/)[0] as WidgetLocale;
+  return LOCALES.includes(primary) ? primary : null;
+}
+
 /** Labels for the bubble and frame in the host page's language, English otherwise. */
 export function loaderLabels(language: string): LoaderLabels {
-  const primary = language.trim().toLowerCase().split(/[-_]/)[0];
-  return primary === "fr" || primary === "es" || primary === "sr" ? LOADER_LABELS[primary] : LOADER_LABELS.en;
+  return LOADER_LABELS[chatLocale(language) ?? "en"];
 }
 
 /** The key in the loader's own URL (`/embed.js?key=…`), for a tag without data-widget-key. */
@@ -90,7 +99,8 @@ function currentScriptAttribute(name: string): string | null {
 
 type WidgetPosition = "bottom-left" | "bottom-right";
 type WidgetLocale = "en" | "fr" | "es" | "sr";
-type WidgetAppearance = { color?: string; position?: WidgetPosition; locale?: WidgetLocale };
+// `locale` is the language saved for the key, `defaultLocale` the business's.
+type WidgetAppearance = { color?: string; position?: WidgetPosition; locale?: WidgetLocale; defaultLocale?: WidgetLocale };
 
 // Filled by the dashboard's keyed loader (`/embed.js?key=…`) before this code
 // runs; the name matches WIDGET_APPEARANCE_GLOBAL in @lobbystack/shared.
@@ -112,13 +122,14 @@ export function readableOn(hex: string): string {
   return (luminance + 0.05) / 0.0597 > 1.05 / (luminance + 0.05) ? "#18181b" : "#ffffff";
 }
 
-/** The bubble look and chat language the dashboard saved for this key, when the loader carried them. */
+/** The bubble look and chat languages the dashboard saved for this key, when the loader carried them. */
 function savedAppearance(widgetKey: string): WidgetAppearance {
   const saved = (window as unknown as Record<string, Record<string, WidgetAppearance> | undefined>)[APPEARANCE_GLOBAL]?.[widgetKey];
   return {
     ...(typeof saved?.color === "string" && COLOR_PATTERN.test(saved.color) ? { color: saved.color } : {}),
     ...(saved?.position && POSITIONS.includes(saved.position) ? { position: saved.position } : {}),
     ...(saved?.locale && LOCALES.includes(saved.locale) ? { locale: saved.locale } : {}),
+    ...(saved?.defaultLocale && LOCALES.includes(saved.defaultLocale) ? { defaultLocale: saved.defaultLocale } : {}),
   };
 }
 
@@ -160,12 +171,15 @@ export function initWidget(): boolean {
   const tagPosition = currentScriptAttribute("data-position") as WidgetPosition | null;
   const position = saved.position ?? (tagPosition && POSITIONS.includes(tagPosition) ? tagPosition : "bottom-right");
   const color = saved.color ?? currentScriptAttribute("data-color") ?? "#18181b";
-  const labels = loaderLabels(currentScriptAttribute("data-locale") ?? document.documentElement.lang ?? "en");
+  const pageLanguage = currentScriptAttribute("data-locale") || document.documentElement.lang || "";
+  const labels = loaderLabels(pageLanguage);
   const adminOrigin = resolveOrigin();
   let visitorId = makeVisitorId(widgetKey);
-  // The chat page draws itself in the bubble's color and the business's language from its first
-  // paint, instead of defaults that its settings then replace.
-  const frameSrc = `${adminOrigin}/embed/${encodeURIComponent(widgetKey)}?${new URLSearchParams({ color, ...(saved.locale ? { locale: saved.locale } : {}) })}`;
+  // The chat opens in the language saved for the key, else the host page's,
+  // else the business's. The chat page draws itself in that language and the
+  // bubble's color from its first paint, instead of defaults its settings then replace.
+  const locale = saved.locale ?? chatLocale(pageLanguage) ?? saved.defaultLocale;
+  const frameSrc = `${adminOrigin}/embed/${encodeURIComponent(widgetKey)}?${new URLSearchParams({ color, ...(locale ? { locale } : {}) })}`;
 
   injectStyles();
 

@@ -2,14 +2,17 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useContext, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, ChevronsUpDown, Contrast, LayoutDashboard, LogOut, Plus } from "lucide-react";
 
-import type { PartnerRole } from "@lobbystack/shared";
+import type { PageIntroKey, PartnerRole } from "@lobbystack/shared";
 import { AnimatedNavigationIcon } from "@/components/animated-navigation-icon";
 import { useBranding } from "@/components/branding-provider";
 import { Main } from "@/components/layout/main";
+import { PageIntrosProvider } from "@/components/page-intros/page-intros-provider";
+import { PartnerConsoleContext, type ConsolePartner } from "@/components/partner-shell-context";
+import { PartnerSetupGuide, type PartnerSetupGuideData } from "@/components/partner-setup-guide";
 import { SiteHeader } from "@/components/site-header";
 import { useTheme } from "@/components/theme-provider";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -42,17 +45,7 @@ import {
 import { useSignOut } from "@/hooks/use-sign-out";
 import { buildPartnerLoginPath } from "@/lib/auth-return-to";
 
-/** A partner as the console shows it. */
-export type ConsolePartner = { partnerId: string; name: string; role: PartnerRole };
-
-const PartnerConsoleContext = createContext<ConsolePartner | null>(null);
-
-/** The partner the console is open on. */
-export function useConsolePartner(): ConsolePartner {
-  const partner = useContext(PartnerConsoleContext);
-  if (!partner) throw new Error("useConsolePartner must be used inside PartnerShell.");
-  return partner;
-}
+export { useConsolePartner, type ConsolePartner } from "@/components/partner-shell-context";
 
 type PartnerShellProps = {
   children: React.ReactNode;
@@ -66,11 +59,18 @@ type PartnerShellProps = {
   payments?: boolean;
   /** Whether the account menu links to the business dashboard: the person is on a business's team on this domain. */
   businessDashboard?: boolean;
+  /**
+   * The help a new partner gets: the intro cards the person closed, or null
+   * when no card may show, and whether the setup guide shows, with the guide
+   * the layout read. The browser end-to-end server turns both off unless a
+   * spec asks for them.
+   */
+  guidance?: { seenPageIntros: readonly PageIntroKey[] | null; setupGuide: { initial: PartnerSetupGuideData | null } | null };
   user: { email: string };
 };
 
-/** The partner console's frame: the partner switcher, its pages for the person's role, and the account menu. */
-export function PartnerShell({ billingPage = false, businessDashboard = false, children, partner, partners, payments = false, sidebarOpen, user }: PartnerShellProps) {
+/** The partner console's frame: the partner switcher, its pages for the person's role, the account menu and the setup guide. */
+export function PartnerShell({ billingPage = false, businessDashboard = false, children, guidance, partner, partners, payments = false, sidebarOpen, user }: PartnerShellProps) {
   const { t } = useTranslation(["partner", "common"]);
   const pathname = usePathname();
   const contentScrollRef = useRef<HTMLElement>(null);
@@ -82,37 +82,41 @@ export function PartnerShell({ billingPage = false, businessDashboard = false, c
 
   return (
     <PartnerConsoleContext.Provider value={partner}>
-      <div className="flex h-svh w-full flex-col overflow-hidden bg-background">
-        <a href="#partner-main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:rounded-xl focus:bg-background focus:p-4">{t("common:accessibility.skipToContent")}</a>
-        <SidebarProvider
-          className="relative min-h-0 flex-1 overflow-hidden"
-          // The server reads the same cookie, so both renders agree on the sidebar state.
-          defaultOpen={sidebarOpen}
-          style={{ "--sidebar-width": "16rem" } as React.CSSProperties}
-        >
-          <Sidebar className="absolute inset-y-0 h-full" collapsible="icon" variant="sidebar">
-            <SidebarHeader>
-              <PartnerSwitcher partner={partner} partners={partners} />
-            </SidebarHeader>
-            <SidebarContent>
-              <PartnerNavigation billingPage={billingPage} partnerId={partner.partnerId} payments={payments} role={partner.role} />
-            </SidebarContent>
-            <SidebarFooter>
-              <PartnerUserMenu businessDashboard={businessDashboard} email={user.email} />
-            </SidebarFooter>
-            <SidebarRail />
-          </Sidebar>
-          <SidebarInset
-            ref={contentScrollRef}
-            className="@container/content min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain"
+      {/* The setup guide sends a new partner from page to page, so each page's card opens on its first visit. */}
+      <PageIntrosProvider onePerVisit={false} partnerId={partner.partnerId} seen={guidance?.seenPageIntros ?? null}>
+        <div className="flex h-svh w-full flex-col overflow-hidden bg-background">
+          <a href="#partner-main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:rounded-xl focus:bg-background focus:p-4">{t("common:accessibility.skipToContent")}</a>
+          <SidebarProvider
+            className="relative min-h-0 flex-1 overflow-hidden"
+            // The server reads the same cookie, so both renders agree on the sidebar state.
+            defaultOpen={sidebarOpen}
+            style={{ "--sidebar-width": "16rem" } as React.CSSProperties}
           >
-            <SiteHeader fixed />
-            <Main id="partner-main-content" tabIndex={-1} className="flex flex-1 flex-col">
-              {children}
-            </Main>
-          </SidebarInset>
-        </SidebarProvider>
-      </div>
+            <Sidebar className="absolute inset-y-0 h-full" collapsible="icon" variant="sidebar">
+              <SidebarHeader>
+                <PartnerSwitcher partner={partner} partners={partners} />
+              </SidebarHeader>
+              <SidebarContent>
+                <PartnerNavigation billingPage={billingPage} partnerId={partner.partnerId} payments={payments} role={partner.role} />
+              </SidebarContent>
+              <SidebarFooter>
+                <PartnerUserMenu businessDashboard={businessDashboard} email={user.email} />
+              </SidebarFooter>
+              <SidebarRail />
+            </Sidebar>
+            <SidebarInset
+              ref={contentScrollRef}
+              className="@container/content min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain"
+            >
+              <SiteHeader fixed />
+              <Main id="partner-main-content" tabIndex={-1} className="flex flex-1 flex-col">
+                {children}
+              </Main>
+            </SidebarInset>
+          </SidebarProvider>
+          {guidance?.setupGuide ? <PartnerSetupGuide initial={guidance.setupGuide.initial} /> : null}
+        </div>
+      </PageIntrosProvider>
     </PartnerConsoleContext.Provider>
   );
 }
