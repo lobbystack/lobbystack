@@ -1,9 +1,9 @@
 ---
 title: "Combien coûte un service de réponse téléphonique en 2026 ?"
-seoTitle: "Tarif permanence téléphonique 2026 : 16 services comparés"
-description: "Combien coûte un service de réponse téléphonique ? Tarif de permanence téléphonique de 16 services au 24 novembre 2026 : de 105 $ à 485 $ par mois pour 40 appels."
+seoTitle: "Tarif permanence téléphonique 2026 : prix de 16 services"
+description: "Prix d'un service de réponse téléphonique : 1 $ à 5 $ la minute, 2 $ à 10 $ l'appel ou 105 $ à 405 $ par mois pour 100 minutes. IA dès 25 $. Relevé du 7 décembre."
 pubDate: 2026-10-09T09:00:00-04:00
-updatedDate: 2026-11-24T09:00:00-05:00
+updatedDate: 2026-12-07T09:00:00-05:00
 author: "Équipe LobbyStack"
 category: "Guides"
 featured: false
@@ -13,13 +13,13 @@ locale: "fr"
 canonicalSlug: "how-much-does-an-answering-service-cost"
 ---
 
-Un **service de réponse téléphonique** avec des réceptionnistes humains (une permanence téléphonique, en France) coûte environ 105 $ à 485 $ par mois pour 40 appels de trois minutes, avec une facture médiane de 213 $, chez les 15 services qui publient une grille complète (relevé du 24 novembre 2026). Les forfaits à la minute reviennent à environ 1 $ à 5 $ la minute, et les forfaits à l'appel à 2 $ à 10 $ l'appel. Le réceptionniste IA de LobbyStack prend les mêmes appels pour 30 $, sans personne au bout du fil.
+Un **service de réponse téléphonique** (une permanence téléphonique, en France) coûte de 1 $ à 5 $ la minute sur un forfait à la minute, de 2 $ à 10 $ l'appel sur un forfait à l'appel, ou de 105 $ à 405 $ par mois pour un forfait fixe de 100 minutes, d'après les pages tarifaires de 16 services humains relevées le 7 décembre 2026. Un réceptionniste IA coûte de 25 $ à 99 $ par mois pour 40 appels de trois minutes, contre 105 $ à 497 $ chez les services humains (médiane : 213 $), et celui de LobbyStack prend ces appels pour 30 $.
 
-**Prix relevés le 24 novembre 2026** sur la page tarifaire, les conditions et la FAQ de chaque fournisseur, hors taxes. Depuis notre relevé d'octobre, Ambs Call Center a augmenté ses tarifs, Moneypenny a relevé ses dépassements, et nous avons trouvé les tarifs de dépassement d'Abby Connect dans ses conditions. Ce sont les prix que ces fournisseurs affichent pour l'Amérique du Nord, en dollars américains. LobbyStack propose des numéros aux États-Unis, au Canada, au Royaume-Uni, en Australie et en Nouvelle-Zélande, et nulle part ailleurs. Si votre entreprise est en France, demandez des prix en euros à des permanences locales et servez-vous de ce guide pour comparer les modes de facturation. Notre guide du [standard téléphonique externalisé](/fr/blog/outsourced-phone-answering-france/) relève déjà les prix en euros de plusieurs prestataires français. LobbyStack a rédigé ce guide et vend un réceptionniste IA : il apparaît dans une seule ligne IA, en dernier.
+**Prix relevés le 7 décembre 2026** sur la page tarifaire, les conditions et la FAQ de chaque fournisseur, hors taxes. Depuis notre relevé de novembre, Ruby et Posh ont augmenté leurs tarifs, Moneypenny a remplacé son forfait de 200 minutes par un forfait de 250 minutes, et les conditions actuelles de Moneypenny facturent par paliers de 30 secondes. Ce sont les prix que ces fournisseurs affichent pour l'Amérique du Nord, en dollars américains. LobbyStack propose des numéros aux États-Unis, au Canada, au Royaume-Uni, en Australie et en Nouvelle-Zélande, et nulle part ailleurs. Si votre entreprise est en France, demandez des prix en euros à des permanences locales et servez-vous de ce guide pour comparer les modes de facturation. Notre guide du [standard téléphonique externalisé](/fr/blog/outsourced-phone-answering-france/) relève déjà les prix en euros de plusieurs prestataires français. LobbyStack a rédigé ce guide et vend un réceptionniste IA : il apparaît dans une seule ligne IA, en dernier.
 
 ## Combien coûte un service de réponse téléphonique par mois ?
 
-Pour 40 appels de trois minutes par mois, les forfaits humains coûtent de 104,60 $ à 485 $, et la facture médiane s'élève à 213 $. Le forfait de prise de messages de ReceptionHQ fixe le bas de la fourchette. Les factures suivantes coûtent 127 $, chez AnswerNet et A Message Center. Ruby fixe le haut à 485 $ : son forfait de 100 minutes plus 20 minutes supplémentaires à 4,50 $. À 100 appels, les factures vont de 224 $ à 1 160 $, et à 200 appels, de 407,50 $ à 2 125 $.
+Pour 40 appels de trois minutes par mois, les forfaits humains coûtent de 104,60 $ à 497 $, et la facture médiane s'élève à 213 $. Le forfait de prise de messages de ReceptionHQ fixe le bas de la fourchette. Les factures suivantes coûtent 127 $, chez AnswerNet et A Message Center. Ruby fixe le haut à 497 $ : son forfait de 100 minutes plus 20 minutes supplémentaires à 4,60 $. À 100 appels, les factures vont de 224 $ à 1 190 $, et à 200 appels, de 407,50 $ à 2 180 $.
 
 Pour chaque facture de cette page, nous retenons le forfait le moins cher, ou le forfait plus les dépassements, qui couvre les minutes ou les appels.
 
@@ -29,15 +29,15 @@ Le tableau suppose 3 minutes par appel. Nous avons choisi cette durée nous-mêm
 
 | Appels par mois | Minutes | Humain, facturé à la minute | Humain, facturé à l'appel | Facture humaine médiane | LobbyStack (le nôtre, IA) |
 | --- | --- | --- | --- | --- | --- |
-| 40 | 120 | 127 $ à 485 $ | 104,60 $ à 415 $ | 213 $ | 30 $ (Starter) |
-| 100 | 300 | 325 $ à 1 160 $ | 224 $ à 915 $ | 416,50 $ | 60 $ (Starter) |
-| 200 | 600 | 599 $ à 2 125 $ | 407,50 $ à 1 965 $ | 783 $ | 118 $ (Pro) |
+| 40 | 120 | 127 $ à 497 $ | 104,60 $ à 415 $ | 213 $ | 30 $ (Starter) |
+| 100 | 300 | 325 $ à 1 190 $ | 224 $ à 915 $ | 416,50 $ | 60 $ (Starter) |
+| 200 | 600 | 599 $ à 2 180 $ | 407,50 $ à 1 965 $ | 783 $ | 118 $ (Pro) |
 
 - Les fourchettes à la minute couvrent les 12 services à la minute qui publient le prix des minutes supplémentaires. Les fourchettes à l'appel couvrent le forfait à l'usage de ReceptionHQ (messages seulement), A Message Center et Smith.ai Virtual Front Desk. La médiane couvre les 15.
 - Ruby fixe le plafond de chaque fourchette à la minute. Sans lui, les plafonds sont de 394,30 $, 898 $ et 1 656 $, tous chez Abby Connect. AnswerFirst est compté à 1,95 $, le haut de sa fourchette, parce qu'il ne dit pas à partir de quand son tarif baisse vers 1,60 $.
-- Continental Message Solution facture tous les 28 jours et ne publie aucun tarif de dépassement : 300 $ par cycle à 120 minutes (325 $ par mois en moyenne) et 575 $ à 300 minutes (622,92 $ en moyenne). Son plus gros forfait publié compte 500 minutes.
+- Continental Message Solution facture tous les 28 jours et ne publie aucun tarif de dépassement : 300 $ par cycle à 120 minutes (325 $ par mois en moyenne) et 575 $ à 300 minutes (622,92 $ en moyenne). Son plus gros forfait publié compte 500 minutes, et son forfait à l'usage de 50 $ n'affiche aucun tarif à la minute.
 - Davinci Virtual coûte 251,50 $ à 120 minutes (Business 50 plus dépassement) et facture 95 $ de mise en service, une seule fois. Sa page de forfaits annonce un service 24 h/24 et 7 j/7, mais sa FAQ indique que les réceptionnistes répondent de 8 h à 20 h, heure de l'Est, en semaine.
-- Posh affiche 65 $ par mois plus 2,30 $ la minute sans préciser la devise, et sa page canadienne facture les mêmes forfaits en dollars canadiens. Nous l'avons donc exclu des fourchettes en dollars américains.
+- Posh affiche 65 $ par mois plus 2,35 $ la minute sans préciser la devise. Nous l'avons donc exclu des fourchettes en dollars américains.
 
 ### Ce qui fait monter la facture
 
@@ -48,7 +48,7 @@ Le tableau suppose 3 minutes par appel. Nous avons choisi cette durée nous-mêm
 
 ## Comment se comparent les tarifs des services de réponse en 2026 ?
 
-Les services de réponse humains vendent un forfait mensuel de minutes avec un dépassement facturé à la minute, ou un forfait d'appels avec un dépassement facturé à l'appel. Chez les 13 services à la minute ci-dessous, un forfait utilisé en entier revient de 0,95 $ à 5,00 $ la minute. Les forfaits à l'appel reviennent à environ 2 $ à 10 $ l'appel. Le nom de chaque fournisseur renvoie à sa page tarifaire.
+Les services de réponse humains vendent un forfait mensuel fixe de minutes avec un dépassement facturé à la minute, ou un forfait d'appels avec un dépassement facturé à l'appel. Un forfait de 100 minutes coûte de 105 $ à 405 $ par mois. Chez les 13 services à la minute ci-dessous, un forfait utilisé en entier revient de 0,95 $ à 5,10 $ la minute. Les forfaits à l'appel reviennent à environ 2 $ à 10 $ l'appel. Le nom de chaque fournisseur renvoie à sa page tarifaire.
 
 | Fournisseur | Modèle | Forfaits (prix / inclus) | Dépassement | Tarif effectif, forfait utilisé en entier | Palier de facturation | Frais de mise en service |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -60,11 +60,11 @@ Les services de réponse humains vendent un forfait mensuel de minutes avec un d
 | [Answering Service Care](https://answeringservicecare.com/pricing/) | À la minute | 40 $ + 1,75 $/min ; 179 $/100 ; 329 $/250 ; 639 $/500 | 1,70 $, 1,60 $, 1,35 $ | 1,79 $ à 1,28 $ | Minute entière, travail après l'appel inclus | 50 $ |
 | [AnswerFirst](https://answerfirst.com/pricing/) | À la minute | 30 $ de base + 1,60 $ à 1,95 $/min ; pas de forfait de minutes | Chaque minute au tarif d'utilisation | 1,60 $ à 1,95 $, plus la base | À la seconde | Possibles pour les comptes complexes, sans montant |
 | [PATLive](https://www.patlive.com/pricing/) | À la minute | 49 $ + 2,99 $/min ; 99 $/50 ; 189 $/100 ; 349 $/200 ; 479 $/300 ; 759 $/500 ; jusqu'à 6 899 $/5 000 | De 2,29 $ à 1,49 $ | 1,98 $ (50 min) à 1,38 $ (5 000 min) | Tranches de 6 secondes, une minute minimum | Aucuns frais pour la réponse téléphonique, selon sa page |
-| [Moneypenny](https://www.moneypenny.com/us/pricing/) (People Answering) | À la minute | 165 $/50 ; 265 $/100 ; 422 $/200 ; 985 $/500 | 2,85 $, 2,65 $, 2,39 $, 2,09 $ | 3,30 $ à 1,97 $ | 15 secondes par appel, puis le total du mois à la minute | Dans ses conditions, sans montant |
+| [Moneypenny](https://www.moneypenny.com/us/pricing/) (réceptionnistes humains) | À la minute | 165 $/50 ; 265 $/100 ; 555 $/250 ; 985 $/500 | 2,85 $, 2,65 $, 2,39 $, 2,09 $ | 3,30 $ à 1,97 $ | 30 secondes par appel, puis le total du mois à la minute | Dans ses conditions, sans montant |
 | [Davinci Virtual](https://www.davincivirtual.com/live-receptionists) | À la minute | Business 129 $/50, 239 $/100 ; Premium 249 $/50, 319 $/100 | 1,75 $ Business, 2,50 $ Premium | 2,58 $ à 2,39 $ (Business), 4,98 $ à 3,19 $ (Premium) | À la seconde | 95 $ |
 | [Abby Connect](https://www.abby.com/pricing/) | À la minute | 164 $/50 ; 329 $/100 ; 599 $/200 ; 1 380 $/500 | 3,29 $, 3,29 $, 2,99 $, 2,76 $ (dans ses conditions) | 3,29 $ à 2,76 $ | 30 secondes, sonnerie et transfert inclus | Aucuns frais |
-| [Ruby](https://www.ruby.com/plans-and-pricing/) | À la minute | 250 $/50 ; 395 $/100 ; 720 $/200 ; 1 210 $/350 ; 1 725 $/500 ; forfaits plus gros jusqu'à 2 500 | De 5,40 $ à 3,30 $ ([centre d'aide](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan)) | 5,00 $ (50 min) à 3,15 $ (2 500 min) | 60 secondes, arrondi au supérieur, attente et notes après l'appel incluses | Aucuns frais |
-| [Continental Message Solution](https://www.continentalmessage.com/pricing/) | À la minute, facturé tous les 28 jours | 150 $/100 ; 300 $/250 ; 575 $/500 par 28 jours | Non publié | 1,50 $ à 1,15 $ par cycle de 28 jours | Non précisé | Variables, sans montant |
+| [Ruby](https://www.ruby.com/plans-and-pricing/) | À la minute | 255 $/50 ; 405 $/100 ; 740 $/200 ; 1 245 $/350 ; 1 770 $/500 ; forfaits plus gros jusqu'à 2 500 | De 5,55 $ à 3,40 $ ([centre d'aide](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan)) | 5,10 $ (50 min) à 3,23 $ (2 500 min) | 60 secondes, arrondi au supérieur, attente et notes après l'appel incluses | Aucuns frais |
+| [Continental Message Solution](https://www.continentalmessage.com/pricing/) | À la minute, facturé tous les 28 jours | 50 $ sans minutes ; 150 $/100 ; 300 $/250 ; 575 $/500 par 28 jours | Non publié | 1,50 $ à 1,15 $ par cycle de 28 jours | Non précisé | Variables, sans montant |
 | [Smith.ai Virtual Front Desk](https://smith.ai/pricing/receptionists) (humain) | À l'appel | 300 $/30 appels ; 810 $/90 ; 2 100 $/300 | 11,50 $, 10,50 $, 8,50 $ l'appel | 10 $ à 7 $ l'appel | À l'appel | Aucuns frais |
 | [A Message Center](https://amessagecenter.com/pricing) | À l'appel | 47 $ + 2,00 $/appel ; 145 $/50 appels ; 320 $/150 ; 490 $/250 | 1,85 $, 1,75 $, 1,65 $ l'appel | 2,90 $ à 1,96 $ l'appel | À l'appel | Non précisé |
 | [ReceptionHQ](https://www.receptionhq.com/pricing/) | À l'appel | MessageExpress 25 $ + 1,99 $/appel (messages seulement) ; ReceptionistPlus avec transferts dès 40 $ | Tarifs des forfaits non affichés | 1,99 $ l'appel plus la base | À l'appel | Aucuns frais |
@@ -81,10 +81,10 @@ Treize des 16 services vendent des minutes. Chacun a un atout :
 - **Answering Service Care :** jusqu'à 10 % de réduction si vous payez un an d'avance.
 - **AnswerFirst :** une facturation à la seconde, aucun minimum d'utilisation, et le même tarif la nuit, le week-end et les jours fériés.
 - **PATLive :** 11 paliers publiés, une facturation par tranches de 6 secondes après une minute minimum, et des notes après l'appel que PATLive ne facture pas.
-- **Moneypenny :** des transferts accompagnés, où l'agent présente l'appelant avant de vous le passer, des réceptionnistes hispanophones et des intégrations CRM sur tous les forfaits.
+- **Moneypenny :** des transferts accompagnés, où l'agent présente l'appelant avant de vous le passer, une réponse bilingue et des intégrations CRM sur tous les forfaits.
 - **Davinci Virtual :** une facturation à la seconde, des changements de forfait rétroactifs pour éviter les dépassements, et la possibilité de jumeler la réponse téléphonique avec une adresse de bureau virtuel Davinci.
-- **Abby Connect :** des minutes IA comptées pour moitié quand vous combinez réponse humaine et IA, et le même tarif la nuit et le week-end.
-- **Ruby :** un filtre optionnel contre les appels automatisés, dont les appels ne comptent pas dans vos minutes, et des alertes dans l'application à 85 % et à 100 % de votre forfait.
+- **Abby Connect :** des minutes IA comptées pour moitié quand vous combinez réponse humaine et IA, et le même tarif le week-end.
+- **Ruby :** un filtrage des appels automatisés, et les mêmes fonctions sur tous les forfaits.
 - **Continental Message Solution :** des agents basés aux États-Unis et des changements de forfait sans pénalité.
 
 ### Services humains facturés à l'appel
@@ -97,7 +97,7 @@ Treize des 16 services vendent des minutes. Chacun a un atout :
 
 - **[AnswerConnect](https://www.answerconnect.com/view-pricing) :** prix sur devis. Une grille de prix 2025 hébergée par AnswerConnect indique 350 $ pour 200 minutes, 2,50 $ la minute au-delà et 49,99 $ de frais de mise en service. Cette grille date de plus d'un an et ne précise aucune devise.
 - **[Nexa](https://www.nexa.com/plans/) :** prix sur demande pour ses forfaits de 100, 300 et 500 minutes. Nexa indique que des frais de mise en service s'appliquent, sans en donner le montant.
-- **[Posh](https://posh.com/pricing/) :** 65 $ par mois plus 2,30 $ la minute, jusqu'à 1 900 $ pour 1 000 minutes, sans devise précisée. Sa page canadienne facture les mêmes forfaits en dollars canadiens, et nous n'avons pas pu vérifier de prix en dollars américains.
+- **[Posh](https://posh.com/pricing/) :** 65 $ par mois plus 2,35 $ la minute, jusqu'à 1 955 $ pour 1 000 minutes, sans devise précisée. Nous n'avons donc pas pu vérifier de prix en dollars américains.
 
 ### La place d'un service de réponse IA
 
@@ -105,11 +105,11 @@ Treize des 16 services vendent des minutes. Chacun a un atout :
 | --- | --- | --- | --- | --- | --- |
 | [LobbyStack Starter](/fr/pricing/) (le nôtre) | 30 $ / 150 min | 0,20 $/min | 0,20 $ la minute | Compté à la seconde | Aucuns frais |
 
-Ce guide chiffre les services humains, et LobbyStack y figure comme seule ligne IA. Pour les autres réceptionnistes IA, voyez [le coût des réceptionnistes IA, fournisseur par fournisseur](/fr/blog/ai-receptionist-savings/).
+Ce guide chiffre les services humains, et LobbyStack y figure comme seule ligne IA. Les autres réceptionnistes IA relevés le 7 décembre coûtent de 25,25 $ (AI-Receptionist.com) à 99 $ (forfait IA de Moneypenny) pour 40 appels de trois minutes ; notre classement de la [meilleure permanence téléphonique pour PME](/fr/blog/best-answering-service-for-small-business/) renvoie à chacun. Pour comparer avec une embauche, voyez [le coût des réceptionnistes IA, fournisseur par fournisseur](/fr/blog/ai-receptionist-savings/).
 
 ### Notre méthode de relevé
 
-- Nous avons lu la page tarifaire de chaque fournisseur le 24 novembre 2026, ainsi que ses conditions ou sa FAQ pour les règles de facturation. Les prix sont en dollars américains, hors taxes.
+- Nous avons lu la page tarifaire de chaque fournisseur le 7 décembre 2026, ainsi que ses conditions ou sa FAQ pour les règles de facturation. Les prix sont en dollars américains, hors taxes.
 - Les factures calculées supposent 3 minutes par appel, une hypothèse de notre part. Le tarif effectif correspond au prix du forfait divisé par les minutes ou les appels inclus.
 - Les factures couvrent le forfait et les dépassements. Les frais de mise en service, de jours fériés et de télécommunication, les taxes et l'arrondi s'ajoutent, et le [tableau des frais](#quels-frais-sajoutent-au-forfait-dun-service-de-réponse-) les détaille.
 - Nous mettons les prix à jour chaque trimestre, avec la date en haut de page.
@@ -129,14 +129,14 @@ Un forfait à l'appel coûte moins cher quand votre appel moyen dure plus longte
 | Prix à l'appel | Prix à la minute | Durée d'appel au seuil |
 | --- | --- | --- |
 | Smith.ai Starter, 10 $ l'appel | PATLive, forfait de 100 minutes, 1,89 $ la minute | Environ 5,3 minutes |
-| Smith.ai Starter, 10 $ l'appel | Ruby, forfait de 100 minutes, 3,95 $ la minute | Environ 2,5 minutes |
+| Smith.ai Starter, 10 $ l'appel | Ruby, forfait de 100 minutes, 4,05 $ la minute | Environ 2,5 minutes |
 | A Message Center Standard, 2,90 $ l'appel | De 1,05 $ (AnswerNet Silver) à 1,59 $ (SAS, forfait de 100 minutes) la minute | Environ 1,8 à 2,8 minutes |
 
 La facturation à l'appel peut aussi sortir gagnante. À 50 appels de trois minutes, le forfait Standard d'A Message Center coûte 145 $ et le forfait de prise de messages de ReceptionHQ 124,50 $. La facture à la minute la moins chère pour les mêmes 150 minutes s'élève à 160 $, chez AnswerNet.
 
 ### Le plus petit forfait coûte le plus cher à la minute
 
-Chez la plupart des fournisseurs, le prix de la minute baisse à mesure que le forfait grossit. Ruby passe de 5,00 $ la minute sur 50 minutes à 3,45 $ sur 500, Moneypenny de 3,30 $ à 1,97 $, et PATLive de 1,98 $ à 1,52 $.
+Chez la plupart des fournisseurs, le prix de la minute baisse à mesure que le forfait grossit. Ruby passe de 5,10 $ la minute sur 50 minutes à 3,54 $ sur 500, Moneypenny de 3,30 $ à 1,97 $, et PATLive de 1,98 $ à 1,52 $.
 
 Les forfaits à l'usage facturent des frais de base plus chaque minute : AnswerNet 29 $ plus 1,15 $, AnswerFirst 30 $ plus 1,60 $ à 1,95 $, Answering Service Care 40 $ plus 1,75 $, SAS 44 $ plus 1,54 $, The Perfect Answer 47 $ plus 1,37 $ et PATLive 49 $ plus 2,99 $. À 30 minutes par mois, vous paieriez 63,50 $ chez AnswerNet avec les frais de base, soit 2,12 $ la minute.
 
@@ -147,8 +147,7 @@ Deux fournisseurs au même tarif peuvent envoyer des factures différentes, parc
 | Règle de facturation | Fournisseurs | Un appel de 2 min 10 s facturé comme | 40 appels de ce type facturés comme |
 | --- | --- | --- | --- |
 | Minute entière, arrondie au supérieur | Ruby, The Perfect Answer, MAP, Answering Service Care | 3 minutes | 120 minutes |
-| Paliers de 30 secondes | Abby Connect, Ambs | 2,5 minutes | 100 minutes |
-| Paliers de 15 secondes, puis le total du mois à la minute | Moneypenny | 2,25 minutes | 90 minutes |
+| Paliers de 30 secondes | Abby Connect, Ambs, Moneypenny | 2,5 minutes | 100 minutes |
 | Tranches de 6 secondes, une minute minimum | PATLive | 2,2 minutes | 88 minutes |
 | À la seconde | SAS, AnswerFirst, Davinci | Environ 2,17 minutes | Environ 87 minutes |
 | Secondes, sans arrondi | LobbyStack (le nôtre) | Environ 2,17 minutes | Environ 87 minutes |
@@ -157,9 +156,9 @@ Deux fournisseurs au même tarif peuvent envoyer des factures différentes, parc
 
 D'après nos calculs, 40 appels de 2 min 10 s représentent environ 87 minutes de conversation. Avec une facturation à la minute entière, vous en payez 120, soit 38 % de plus.
 
-Certains fournisseurs facturent plus que le temps de conversation. Ruby compte l'attente et les notes après l'appel. PATLive compte l'attente pendant que le réceptionniste cherche une information ou tente un transfert, mais pas l'attente en file ni les notes après l'appel. MAP, The Perfect Answer et Answering Service Care facturent le travail après l'appel, et Abby Connect compte la sonnerie et le transfert. Ambs ne facture ni l'attente ni la sonnerie.
+Certains fournisseurs facturent plus que le temps de conversation. Ruby compte l'attente et les notes après l'appel, et Moneypenny facture jusqu'à 180 secondes de finalisation par appel. MAP, The Perfect Answer et Answering Service Care facturent le travail après l'appel, et Abby Connect compte la sonnerie et le transfert. PATLive ne facture que le temps où un réceptionniste parle avec votre appelant, et Ambs ne facture ni l'attente ni la sonnerie.
 
-Les règles sur le spam varient aussi. Trois fournisseurs laissent une partie du spam hors de la facture : Smith.ai quand le numéro de l'appelant s'affiche, The Perfect Answer pour les appels indésirables, et Ruby pour les appels automatisés que son filtre optionnel envoie à la messagerie. Moneypenny exclut les appels de moins de 5 secondes. Ambs indique que les appels de démarchage et les appels raccrochés consomment des minutes du forfait. Les autres fournisseurs n'en disent rien.
+Les règles sur le spam varient aussi. Deux fournisseurs laissent le spam hors de la facture : Smith.ai quand le numéro de l'appelant s'affiche, et The Perfect Answer pour les appels indésirables. Ambs indique que les appels de démarchage et les appels raccrochés consomment des minutes du forfait. Les autres fournisseurs n'en disent rien.
 
 LobbyStack compte l'utilisation à la seconde et n'arrondit pas un appel à la minute : un appel de 90 secondes consomme 1,5 minute. Les appels de moins de 10 secondes et ceux que le réceptionniste termine comme spam ne comptent pas ; un appel de 10 secondes ou plus compte en entier.
 
@@ -179,7 +178,7 @@ Un plombier seul ne peut pas répondre la tête sous un évier, alors le service
 | Ambs Call Center | 100 minutes : 159 $ + 20 à 1,60 $ | 191 $, plus 85 $ de mise en service une fois |
 | PATLive | 100 minutes : 189 $ + 20 à 2,09 $ | 230,80 $ |
 | Smith.ai Virtual Front Desk | Starter : 300 $ + 10 appels à 11,50 $ | 415 $ |
-| Ruby | 100 minutes : 395 $ + 20 à 4,50 $ | 485 $ |
+| Ruby | 100 minutes : 405 $ + 20 à 4,60 $ | 497 $ |
 | LobbyStack Starter (le nôtre, IA) | 150 minutes incluses | 30 $ |
 
 ### Un salon de coiffure : 100 appels courts pour des rendez-vous
@@ -193,7 +192,7 @@ Une coiffeuse qui a une cliente dans le fauteuil laisse sonner le téléphone. H
 | Specialty Answering Service | 220 minutes | 269 $ |
 | The Perfect Answer | Business : 177 $ + 75 minutes à 1,30 $ | 274,50 $ |
 | PATLive | 200 minutes | 349 $ |
-| Ruby | 200 minutes | 720 $ |
+| Ruby | 200 minutes | 740 $ |
 | Smith.ai Virtual Front Desk | Basic : 810 $ + 10 appels à 10,50 $ | 915 $ |
 | LobbyStack Starter (le nôtre, IA) | 30 $ + 50 minutes à 0,20 $ | 40 $ |
 
@@ -223,8 +222,8 @@ Les frais de mise en service vont de 0 $ à 95 $ chez les fournisseurs qui donne
 
 | Frais | Montant relevé | Fournisseurs qui les affichent | Fournisseurs qui n'en indiquent aucun |
 | --- | --- | --- | --- |
-| Mise en service, une fois | 50 $ à 95 $ | Davinci 95 $, Ambs 85 $, Answering Service Care 50 $ (grille 2025 d'AnswerConnect : 49,99 $). AnswerFirst, Moneypenny, Continental et Nexa en mentionnent sans montant | SAS, Smith.ai, Abby Connect, Ruby, AnswerNet, The Perfect Answer, ReceptionHQ, PATLive (50 $ seulement pour activer les SMS) |
-| Préavis de résiliation | 28 jours à une période de facturation | Davinci 30 jours ; Moneypenny 30 jours, après une première période de 3 mois prévue par ses conditions ; The Perfect Answer un mois avant la facture suivante ; Answering Service Care une période de facturation ; Continental 28 jours | Les réceptionnistes de Smith.ai s'arrêtent à la fin du cycle de facturation en cours |
+| Mise en service, une fois | 50 $ à 95 $ | Davinci 95 $, Ambs 85 $, Answering Service Care 50 $ pour la réponse humaine (grille 2025 d'AnswerConnect : 49,99 $). AnswerFirst, Moneypenny, Continental et Nexa en mentionnent sans montant | SAS, Smith.ai, Abby Connect, Ruby, AnswerNet, The Perfect Answer, ReceptionHQ, PATLive (50 $ seulement pour activer les SMS) |
+| Préavis de résiliation | 28 jours à une période de facturation | Davinci 30 jours ; Moneypenny 30 jours ; The Perfect Answer un mois avant la facture suivante ; Answering Service Care une période de facturation ; Continental 28 jours | Les réceptionnistes de Smith.ai s'arrêtent à la fin du cycle de facturation en cours |
 | Jours fériés | 10 $ par jour férié | AnswerNet (pas sur Platinum). The Perfect Answer et MAP facturent des frais fixes sur 7 jours fériés, montant non précisé. A Message Center peut en facturer | PATLive, Ruby, AnswerFirst, Ambs ; chez Smith.ai, un appel coûte le même prix à 14 h et à 2 h |
 | Télécommunication et autres frais | 0,024 $ par appel | The Perfect Answer et MAP, plus des frais fixes de conformité et de technologie sans montant. Moneypenny répercute les frais du Universal Service Fund et les frais de recouvrement réglementaires | Non précisé ailleurs |
 | Supplément carte de crédit | 3 % | The Perfect Answer, sur les paiements par carte de crédit | Non précisé ailleurs |
@@ -236,7 +235,7 @@ Les frais de mise en service vont de 0 $ à 95 $ chez les fournisseurs qui donne
 
 ### Mise en service, contrats et préavis
 
-Avec 95 $, Davinci facture les frais de mise en service les plus élevés du tableau. La plupart des forfaits se renouvellent de mois en mois : comparez donc les préavis plutôt que la durée des contrats. Davinci demande 30 jours, et les conditions de Moneypenny prévoient une première période de 3 mois avant que le préavis s'applique.
+Avec 95 $, Davinci facture les frais de mise en service les plus élevés du tableau. La plupart des forfaits se renouvellent de mois en mois : comparez donc les préavis plutôt que la durée des contrats. Davinci et Moneypenny demandent 30 jours, et Continental 28.
 
 ### Jours fériés, télécommunication et mise en relation
 
@@ -304,7 +303,7 @@ Un service de réponse est rentable quand les contrats que vous gagnez grâce au
 
 **Appels manqués × part qui réserverait × bénéfice par contrat ≥ facture mensuelle**
 
-Dans cet exemple, chaque donnée est une hypothèse de notre part. Prendre les appels que vous manquez aujourd'hui vous rapporte 2 contrats de plus par mois, à 300 $ de bénéfice chacun, soit 600 $. Ce montant couvre toutes les factures humaines de la ligne à 40 appels, et les 485 $ de Ruby, la facture la plus élevée, laissent 115 $. LobbyStack Starter coûte 30 $ pour les mêmes appels. Essayez vos propres chiffres dans le [calculateur de revenus des appels manqués](/fr/missed-call-revenue-calculator/).
+Dans cet exemple, chaque donnée est une hypothèse de notre part. Prendre les appels que vous manquez aujourd'hui vous rapporte 2 contrats de plus par mois, à 300 $ de bénéfice chacun, soit 600 $. Ce montant couvre toutes les factures humaines de la ligne à 40 appels, et les 497 $ de Ruby, la facture la plus élevée, laissent 103 $. LobbyStack Starter coûte 30 $ pour les mêmes appels. Essayez vos propres chiffres dans le [calculateur de revenus des appels manqués](/fr/missed-call-revenue-calculator/).
 
 ### Les cas où un service humain vaut son prix
 
@@ -316,7 +315,7 @@ Vous perdez de l'argent avec un service de réponse quand chaque contrat rapport
 
 ## Les entreprises utilisent-elles encore des services de réponse ?
 
-Oui. Chaque fournisseur humain de notre tableau affichait des forfaits en vigueur sur son site lors de notre relevé de novembre 2026. Les [standards automatiques](/fr/blog/automated-answering-service/) et les réceptionnistes IA côtoient ces services et peuvent prendre le débordement ou les appels courants pendant que des personnes traitent le reste. Si vous découvrez ces services, commencez par [ce qu'est un secrétariat téléphonique et comment il fonctionne](/fr/blog/what-is-a-phone-answering-service/).
+Oui. Chaque fournisseur humain de notre tableau affichait des forfaits en vigueur sur son site lors de notre relevé de décembre 2026. Les [standards automatiques](/fr/blog/automated-answering-service/) et les réceptionnistes IA côtoient ces services et peuvent prendre le débordement ou les appels courants pendant que des personnes traitent le reste. Si vous découvrez ces services, commencez par [ce qu'est un secrétariat téléphonique et comment il fonctionne](/fr/blog/what-is-a-phone-answering-service/).
 
 ### Que fait un opérateur de service de réponse ?
 
@@ -328,7 +327,7 @@ Pour une entreprise du Québec, notre comparatif des [services de réponse tél�
 
 ### Quel est le coût moyen d'un service de réponse téléphonique ?
 
-Pour 40 appels de trois minutes par mois, la facture médiane des 15 services humains qui publient une grille complète s'élève à 213 $, au 24 novembre 2026. La médiane passe à 416,50 $ à 100 appels et à 783 $ à 200 appels. Utilisés en entier, les forfaits à la minute reviennent de 0,95 $ à 5,00 $ la minute.
+Pour 40 appels de trois minutes par mois, la facture médiane des 15 services humains qui publient une grille complète s'élève à 213 $, au 7 décembre 2026. La médiane passe à 416,50 $ à 100 appels et à 783 $ à 200 appels. Utilisés en entier, les forfaits à la minute reviennent de 0,95 $ à 5,10 $ la minute.
 
 ### Quel est le service de réponse le moins cher ?
 
@@ -346,11 +345,11 @@ La plupart des fournisseurs de notre tableau gardent le même tarif la nuit et l
 
 ### Les services de réponse facturent-ils les appels indésirables ?
 
-Cela dépend du fournisseur. Smith.ai laisse le spam hors de la facture quand le numéro de l'appelant s'affiche, The Perfect Answer ne facture pas les appels indésirables, et Ruby ne compte pas les appels automatisés que son filtre optionnel envoie à la messagerie. Ambs Call Center indique que les appels de démarchage et les appels raccrochés consomment des minutes du forfait. LobbyStack ne compte ni les appels de moins de 10 secondes ni ceux qu'il termine comme spam.
+Cela dépend du fournisseur. Smith.ai laisse le spam hors de la facture quand le numéro de l'appelant s'affiche, et The Perfect Answer ne facture pas les appels indésirables. Ambs Call Center indique que les appels de démarchage et les appels raccrochés consomment des minutes du forfait. LobbyStack ne compte ni les appels de moins de 10 secondes ni ceux qu'il termine comme spam.
 
 ### Les services de réponse exigent-ils un contrat ?
 
-La plupart des services humains de notre tableau facturent de mois en mois, avec un préavis au lieu d'un long contrat. Davinci demande 30 jours de préavis, The Perfect Answer un mois avant la facture suivante, Answering Service Care une période de facturation et Continental 28 jours. Moneypenny demande 30 jours, et ses conditions prévoient une première période de 3 mois. Les réceptionnistes de Smith.ai s'arrêtent à la fin du cycle de facturation en cours.
+La plupart des services humains de notre tableau facturent de mois en mois, avec un préavis au lieu d'un long contrat. Davinci et Moneypenny demandent 30 jours de préavis, The Perfect Answer un mois avant la facture suivante, Answering Service Care une période de facturation et Continental 28 jours. Les réceptionnistes de Smith.ai s'arrêtent à la fin du cycle de facturation en cours.
 
 ## Chiffrez vos appels avant de choisir un forfait
 

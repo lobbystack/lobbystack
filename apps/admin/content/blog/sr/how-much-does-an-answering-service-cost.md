@@ -1,9 +1,9 @@
 ---
 title: "Koliko košta usluga odgovaranja na pozive u 2026?"
-seoTitle: "Cena usluge odgovaranja na pozive i virtuelne sekretarice"
-description: "Koliko košta usluga odgovaranja na pozive ili virtuelna sekretarica? Proverili smo 16 usluga 24. novembra 2026: od $105 do $485 mesečno za 40 poziva."
+seoTitle: "Cena usluge odgovaranja na pozive u 2026: 16 usluga"
+description: "Cena usluge odgovaranja na pozive: $1 do $5 po minutu, $2 do $10 po pozivu ili $105 do $405 mesečno za 100 minuta. AI recepcioner od $25. Provereno 7. decembra 2026."
 pubDate: 2026-10-09T09:00:00-04:00
-updatedDate: 2026-11-24T09:00:00-05:00
+updatedDate: 2026-12-07T09:00:00-05:00
 author: "LobbyStack tim"
 category: "Guides"
 featured: false
@@ -13,13 +13,13 @@ locale: "sr"
 canonicalSlug: "how-much-does-an-answering-service-cost"
 ---
 
-Usluga odgovaranja na pozive uživo košta od oko $105 do $485 mesečno za 40 poziva od po tri minuta, sa medijanom od $213, kod 15 usluga koje objavljuju kompletne cenovnike (provereno 24. novembra 2026). Paketi sa naplatom po minutu izlaze oko $1 do $5 po minutu, a paketi sa naplatom po pozivu od $2 do $10 po pozivu. AI recepcioner LobbyStack odgovara na iste pozive za $30, bez osobe na liniji.
+Usluga odgovaranja na pozive košta od $1 do $5 po minutu na paketima sa naplatom po minutu, od $2 do $10 po pozivu na paketima sa naplatom po pozivu, ili od $105 do $405 mesečno za fiksni paket od 100 minuta, prema stranicama sa cenama 16 usluga uživo koje smo proverili 7. decembra 2026. AI recepcioner košta od $25 do $99 mesečno za 40 poziva od po tri minuta, naspram $105 do $497 kod usluga uživo (medijana $213), a LobbyStack AI recepcioner odgovara na te pozive za $30.
 
-**Cene smo proverili 24. novembra 2026.** na stranici sa cenama, u uslovima korišćenja i u čestim pitanjima svakog dobavljača, u američkim dolarima bez poreza. Od naše provere u oktobru, Ambs Call Center je podigao cene, Moneypenny je podigao cenu prekoračenja, a cene prekoračenja za Abby Connect pronašli smo u njegovim uslovima. LobbyStack je napisao ovaj vodič i prodaje AI recepcionera, pa se pojavljuje kao jedan AI red, na kraju.
+**Cene smo proverili 7. decembra 2026.** na stranici sa cenama, u uslovima korišćenja i u čestim pitanjima svakog dobavljača, u američkim dolarima bez poreza. Od naše provere u novembru, Ruby i Posh su podigli cene, Moneypenny je paket od 200 minuta zamenio paketom od 250 minuta, a Moneypenny po važećim uslovima naplaćuje u koracima od 30 sekundi. LobbyStack je napisao ovaj vodič i prodaje AI recepcionera, pa se pojavljuje kao jedan AI red, na kraju.
 
 ## Koliko košta usluga odgovaranja na pozive mesečno?
 
-Za 40 poziva od po tri minuta mesečno, paketi uživo koštaju od $104.60 do $485, a medijana računa je $213. Paket za primanje poruka kod ReceptionHQ određuje donju granicu. Sledeći najjeftiniji računi iznose $127, kod AnswerNet-a i A Message Center. Ruby određuje vrh sa $485: paket od 100 minuta plus 20 dodatnih minuta po $4.50. Za 100 poziva računi iznose od $224 do $1,160, a za 200 poziva od $407.50 do $2,125.
+Za 40 poziva od po tri minuta mesečno, paketi uživo koštaju od $104.60 do $497, a medijana računa je $213. Paket za primanje poruka kod ReceptionHQ određuje donju granicu. Sledeći najjeftiniji računi iznose $127, kod AnswerNet-a i A Message Center. Ruby određuje vrh sa $497: paket od 100 minuta plus 20 dodatnih minuta po $4.60. Za 100 poziva računi iznose od $224 do $1,190, a za 200 poziva od $407.50 do $2,180.
 
 Za svaki račun u ovom tekstu uzimamo najjeftiniji paket, ili paket sa prekoračenjem, koji pokriva minute ili pozive.
 
@@ -29,15 +29,15 @@ Tabela računa sa 3 minuta po pozivu. To trajanje smo sami izabrali, bez spoljno
 
 | Poziva mesečno | Minuta | Uživo, naplata po minutu | Uživo, naplata po pozivu | Medijana računa uživo | LobbyStack (naš, AI) |
 | --- | --- | --- | --- | --- | --- |
-| 40 | 120 | Od $127 do $485 | Od $104.60 do $415 | $213 | $30 (Starter) |
-| 100 | 300 | Od $325 do $1,160 | Od $224 do $915 | $416.50 | $60 (Starter) |
-| 200 | 600 | Od $599 do $2,125 | Od $407.50 do $1,965 | $783 | $118 (Pro) |
+| 40 | 120 | Od $127 do $497 | Od $104.60 do $415 | $213 | $30 (Starter) |
+| 100 | 300 | Od $325 do $1,190 | Od $224 do $915 | $416.50 | $60 (Starter) |
+| 200 | 600 | Od $599 do $2,180 | Od $407.50 do $1,965 | $783 | $118 (Pro) |
 
 - Rasponi za naplatu po minutu obuhvataju 12 usluga sa naplatom po minutu koje objavljuju cenu dodatnih minuta. Rasponi za naplatu po pozivu obuhvataju paket sa plaćanjem po korišćenju kod ReceptionHQ (samo poruke), A Message Center i Smith.ai Virtual Front Desk. Medijana obuhvata svih 15.
 - Ruby određuje vrh svakog raspona po minutu. Bez njega, vrhovi su $394.30, $898 i $1,656, svi kod Abby Connect. AnswerFirst je računat po $1.95, svojoj gornjoj ceni, jer ne objavljuje kada mu cena pada ka $1.60.
-- Continental Message Solution naplaćuje na svakih 28 dana i ne objavljuje cenu prekoračenja: $300 po ciklusu za 120 minuta (u proseku $325 mesečno) i $575 za 300 minuta (u proseku $622.92). Njegov najveći objavljeni paket ima 500 minuta.
+- Continental Message Solution naplaćuje na svakih 28 dana i ne objavljuje cenu prekoračenja: $300 po ciklusu za 120 minuta (u proseku $325 mesečno) i $575 za 300 minuta (u proseku $622.92). Njegov najveći objavljeni paket ima 500 minuta, a paket od $50 sa plaćanjem po potrošnji ne navodi cenu po minutu.
 - Davinci Virtual košta $251.50 za 120 minuta (Business 50 plus prekoračenje) i jednom naplaćuje aktivaciju od $95. Stranica sa paketima navodi 24/7, a česta pitanja kažu da se recepcioneri uživo javljaju radnim danima od 8 ujutru do 8 uveče po istočnom vremenu SAD.
-- Posh navodi $65 mesečno plus $2.30 po minutu bez oznake valute, a njegova kanadska stranica naplaćuje iste pakete u kanadskim dolarima, pa ga nismo uvrstili u raspone u američkim dolarima.
+- Posh navodi $65 mesečno plus $2.35 po minutu bez oznake valute, pa ga nismo uvrstili u raspone u američkim dolarima.
 
 ### Šta poskupljuje račun
 
@@ -48,7 +48,7 @@ Tabela računa sa 3 minuta po pozivu. To trajanje smo sami izabrali, bez spoljno
 
 ## Koliko naplaćuju virtuelne sekretarice i usluge odgovaranja u 2026?
 
-Usluge odgovaranja uživo prodaju mesečni paket minuta sa cenom prekoračenja po minutu, ili paket poziva sa cenom prekoračenja po pozivu. Kod 13 usluga sa naplatom po minutu iz tabele ispod, potpuno iskorišćen paket izlazi od $0.95 do $5.00 po minutu. Paketi sa naplatom po pozivu izlaze oko $2 do $10 po pozivu. Ime svakog dobavljača vodi na njegovu stranicu sa cenama.
+Usluge odgovaranja uživo prodaju fiksni mesečni paket minuta sa cenom prekoračenja po minutu, ili paket poziva sa cenom prekoračenja po pozivu. Paket od 100 minuta košta od $105 do $405 mesečno. Kod 13 usluga sa naplatom po minutu iz tabele ispod, potpuno iskorišćen paket izlazi od $0.95 do $5.10 po minutu. Paketi sa naplatom po pozivu izlaze oko $2 do $10 po pozivu. Ime svakog dobavljača vodi na njegovu stranicu sa cenama.
 
 | Dobavljač | Model | Paketi (cena / uključeno) | Prekoračenje | Efektivna cena, potpuno iskorišćen paket | Korak naplate | Naknada za aktivaciju |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -60,11 +60,11 @@ Usluge odgovaranja uživo prodaju mesečni paket minuta sa cenom prekoračenja p
 | [Answering Service Care](https://answeringservicecare.com/pricing/) | Po minutu | $40 + $1.75/min; $179/100; $329/250; $639/500 | $1.70, $1.60, $1.35 | $1.79 do $1.28 | Ceo minut, uključujući rad posle poziva | $50 |
 | [AnswerFirst](https://answerfirst.com/pricing/) | Po minutu | $30 osnovica + $1.60 do $1.95/min; bez paketa | Svaki minut po ceni korišćenja | $1.60 do $1.95, plus osnovica | Po sekundi | Moguća za složene naloge, bez iznosa |
 | [PATLive](https://www.patlive.com/pricing/) | Po minutu | $49 + $2.99/min; $99/50; $189/100; $349/200; $479/300; $759/500; do $6,899/5,000 | $2.29, opada do $1.49 | $1.98 (50 min) do $1.38 (5,000 min) | Koraci od 6 sekundi, najmanje jedan minut | Nema za odgovaranje („No PATLive fees“) |
-| [Moneypenny](https://www.moneypenny.com/us/pricing/) (People Answering) | Po minutu | $165/50; $265/100; $422/200; $985/500 | $2.85, $2.65, $2.39, $2.09 | $3.30 do $1.97 | Svaki poziv na 15 sekundi, zatim mesečni zbir na minut | U uslovima, bez iznosa |
+| [Moneypenny](https://www.moneypenny.com/us/pricing/) (recepcioneri uživo) | Po minutu | $165/50; $265/100; $555/250; $985/500 | $2.85, $2.65, $2.39, $2.09 | $3.30 do $1.97 | Svaki poziv na 30 sekundi, zatim mesečni zbir na minut | U uslovima, bez iznosa |
 | [Davinci Virtual](https://www.davincivirtual.com/live-receptionists) | Po minutu | Business $129/50, $239/100; Premium $249/50, $319/100 | $1.75 Business, $2.50 Premium | $2.58 do $2.39 (Business), $4.98 do $3.19 (Premium) | Po sekundi | $95 |
 | [Abby Connect](https://www.abby.com/pricing/) | Po minutu | $164/50; $329/100; $599/200; $1,380/500 | $3.29, $3.29, $2.99, $2.76 (u uslovima) | $3.29 do $2.76 | 30 sekundi, uključujući zvonjenje i preusmeravanje | Nema |
-| [Ruby](https://www.ruby.com/plans-and-pricing/) | Po minutu | $250/50; $395/100; $720/200; $1,210/350; $1,725/500; veći paketi do 2,500 | $5.40, opada do $3.30 ([centar za pomoć](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan)) | $5.00 (50 min) do $3.15 (2,500 min) | 60 sekundi, zaokruženo naviše, uključujući čekanje i beleške posle poziva | Nema |
-| [Continental Message Solution](https://www.continentalmessage.com/pricing/) | Po minutu, naplata na svakih 28 dana | $150/100; $300/250; $575/500 za 28 dana | Nije objavljeno | $1.50 do $1.15 po ciklusu od 28 dana | Nije navedeno | Varira, bez iznosa |
+| [Ruby](https://www.ruby.com/plans-and-pricing/) | Po minutu | $255/50; $405/100; $740/200; $1,245/350; $1,770/500; veći paketi do 2,500 | $5.55, opada do $3.40 ([centar za pomoć](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan)) | $5.10 (50 min) do $3.23 (2,500 min) | 60 sekundi, zaokruženo naviše, uključujući čekanje i beleške posle poziva | Nema |
+| [Continental Message Solution](https://www.continentalmessage.com/pricing/) | Po minutu, naplata na svakih 28 dana | $50 bez minuta; $150/100; $300/250; $575/500 za 28 dana | Nije objavljeno | $1.50 do $1.15 po ciklusu od 28 dana | Nije navedeno | Varira, bez iznosa |
 | [Smith.ai Virtual Front Desk](https://smith.ai/pricing/receptionists) (ljudi) | Po pozivu | $300/30 poziva; $810/90; $2,100/300 | $11.50, $10.50, $8.50 po pozivu | $10 do $7 po pozivu | Po pozivu | Nema |
 | [A Message Center](https://amessagecenter.com/pricing) | Po pozivu | $47 + $2.00/poziv; $145/50 poziva; $320/150; $490/250 | $1.85, $1.75, $1.65 po pozivu | $2.90 do $1.96 po pozivu | Po pozivu | Nije navedeno |
 | [ReceptionHQ](https://www.receptionhq.com/pricing/) | Po pozivu | MessageExpress $25 + $1.99/poziv (samo poruke); ReceptionistPlus sa preusmeravanjem od $40 | Cene paketa nisu objavljene | $1.99 po pozivu plus osnovica | Po pozivu | Nema |
@@ -81,10 +81,10 @@ Trinaest od 16 usluga prodaje minute. Prednost svake od njih:
 - **Answering Service Care:** do 10% popusta kada platite godinu unapred.
 - **AnswerFirst:** naplata po sekundi, bez minimalne potrošnje, i ista cena noću, vikendom i praznicima.
 - **PATLive:** 11 objavljenih nivoa, naplata u koracima od 6 sekundi posle prvog minuta i bez naplate beleški posle poziva.
-- **Moneypenny:** najavljena preusmerenja (warm transfer), recepcioneri koji govore španski i CRM integracije na svakom paketu.
+- **Moneypenny:** najavljena preusmerenja (warm transfer), dvojezično odgovaranje i CRM integracije na svakom paketu.
 - **Davinci Virtual:** naplata po sekundi, naknadni prelazak na veći paket da izbegnete prekoračenje i mogućnost da odgovaranje kombinujete sa Davinci adresom virtuelne kancelarije.
-- **Abby Connect:** kada kombinujete ljude i AI, AI minut troši pola minuta iz paketa, a noću i vikendom cena je ista.
-- **Ruby:** opcioni filter za robotske pozive, čiji se pozivi ne računaju u minute, i obaveštenja u aplikaciji kada potrošite 85% i 100% paketa.
+- **Abby Connect:** kada kombinujete ljude i AI, AI minut troši pola minuta iz paketa, a vikendom nema doplate.
+- **Ruby:** filtriranje robotskih poziva i iste funkcije na svakom paketu.
 - **Continental Message Solution:** agenti iz SAD i promena paketa bez penala.
 
 ### Usluge uživo sa naplatom po pozivu
@@ -97,7 +97,7 @@ Trinaest od 16 usluga prodaje minute. Prednost svake od njih:
 
 - **[AnswerConnect](https://www.answerconnect.com/view-pricing):** samo ponuda. Cenovnik iz 2025. objavljen na sajtu AnswerConnect-a navodi $350 za 200 minuta, $2.50 po minutu posle toga i naknadu za aktivaciju od $49.99. Cenovnik je stariji od godinu dana i ne navodi valutu.
 - **[Nexa](https://www.nexa.com/plans/):** cena na upit za pakete od 100, 300 i 500 minuta. Nexa kaže da naplaćuje naknadu za aktivaciju, ali ne navodi iznos.
-- **[Posh](https://posh.com/pricing/):** $65 mesečno plus $2.30 po minutu, do $1,900 za 1,000 minuta, bez oznake valute. Njegova kanadska stranica naplaćuje iste pakete u kanadskim dolarima, a cene u američkim dolarima nismo mogli da potvrdimo.
+- **[Posh](https://posh.com/pricing/):** $65 mesečno plus $2.35 po minutu, do $1,955 za 1,000 minuta, bez oznake valute, pa cene u američkim dolarima nismo mogli da potvrdimo.
 
 ### Gde se uklapa AI usluga odgovaranja na pozive
 
@@ -105,11 +105,11 @@ Trinaest od 16 usluga prodaje minute. Prednost svake od njih:
 | --- | --- | --- | --- | --- | --- |
 | [LobbyStack Starter](/sr/pricing/) (naš) | $30 / 150 min | $0.20/min | $0.20 po minutu | U sekundama | Nema |
 
-Ovaj vodič poredi cene usluga uživo, pa je LobbyStack jedini AI red. Za druge AI recepcionere pročitajte [koliko koštaju AI recepcioneri i koliko štede](/sr/blog/ai-receptionist-savings/).
+Ovaj vodič poredi cene usluga uživo, pa je LobbyStack jedini AI red. Drugi AI recepcioneri koje smo proverili 7. decembra koštaju od $25.25 (AI-Receptionist.com) do $99 (Moneypenny AI paket) za 40 poziva od po tri minuta, a naš spisak [najboljih usluga odgovaranja na pozive za mala preduzeća](/sr/blog/best-answering-service-for-small-business/) vodi do svakog od njih. Za poređenje sa zapošljavanjem pročitajte [koliko koštaju AI recepcioneri i koliko štede](/sr/blog/ai-receptionist-savings/).
 
 ### Kako smo proverili cene
 
-- Pročitali smo stranicu sa cenama svakog dobavljača 24. novembra 2026, plus njegove uslove ili česta pitanja zbog pravila naplate, i navodimo cene u američkim dolarima bez poreza. Za francuske dobavljače sa cenama u evrima pogledajte vodič o [eksternom call centru za firme u Francuskoj](/sr/blog/outsourced-phone-answering-france/).
+- Pročitali smo stranicu sa cenama svakog dobavljača 7. decembra 2026, plus njegove uslove ili česta pitanja zbog pravila naplate, i navodimo cene u američkim dolarima bez poreza. Za francuske dobavljače sa cenama u evrima pogledajte vodič o [eksternom call centru za firme u Francuskoj](/sr/blog/outsourced-phone-answering-france/).
 - Izračunati računi pretpostavljaju 3 minuta po pozivu, što je naša pretpostavka. Efektivna cena je cena paketa podeljena sa uključenim minutima ili pozivima.
 - Računi obuhvataju paket i prekoračenje. Naknade za aktivaciju, praznike i telekom, porezi i zaokruživanje dolaze povrh toga, a navodi ih [tabela naknada](#koje-naknade-usluge-odgovaranja-naplaćuju-povrh-paketa).
 - Cene osvežavamo svakog kvartala i ažuriramo datum na vrhu.
@@ -129,14 +129,14 @@ Paket po pozivu košta manje kada Vaš prosečan poziv traje duže od cene po po
 | Cena po pozivu | Cena po minutu | Prag isplativosti |
 | --- | --- | --- |
 | Smith.ai Starter, $10 po pozivu | PATLive paket od 100 minuta, $1.89 po minutu | Oko 5.3 minuta |
-| Smith.ai Starter, $10 po pozivu | Ruby paket od 100 minuta, $3.95 po minutu | Oko 2.5 minuta |
+| Smith.ai Starter, $10 po pozivu | Ruby paket od 100 minuta, $4.05 po minutu | Oko 2.5 minuta |
 | A Message Center Standard, $2.90 po pozivu | Od AnswerNet Silver $1.05 do SAS paketa od 100 minuta $1.59 po minutu | Oko 1.8 do 2.8 minuta |
 
 Naplata po pozivu može da bude jeftinija opcija. Za 50 poziva od po tri minuta, A Message Center paket Standard košta $145, a ReceptionHQ paket samo za poruke $124.50. Najjeftiniji račun po minutu za istih 150 minuta iznosi $160 kod AnswerNet-a.
 
 ### Zašto najmanji paket košta najviše po minutu
 
-Kod većine dobavljača, minut u većem paketu košta manje. Ruby pada sa $5.00 po minutu na paketu od 50 minuta na $3.45 na paketu od 500, Moneypenny sa $3.30 na $1.97, a PATLive sa $1.98 na $1.52.
+Kod većine dobavljača, minut u većem paketu košta manje. Ruby pada sa $5.10 po minutu na paketu od 50 minuta na $3.54 na paketu od 500, Moneypenny sa $3.30 na $1.97, a PATLive sa $1.98 na $1.52.
 
 Paketi sa plaćanjem po korišćenju naplaćuju osnovicu plus svaki minut: AnswerNet $29 plus $1.15, AnswerFirst $30 plus $1.60 do $1.95, Answering Service Care $40 plus $1.75, SAS $44 plus $1.54, The Perfect Answer $47 plus $1.37, a PATLive $49 plus $2.99. Za 30 minuta mesečno, AnswerNet-u biste platili $63.50 sa osnovicom, ili $2.12 po minutu.
 
@@ -147,8 +147,7 @@ Dva dobavljača sa istom cenom mogu da pošalju različite račune jer svaki zao
 | Pravilo naplate | Dobavljači | Naplata za jedan poziv od 2:10 | Naplata za 40 takvih poziva |
 | --- | --- | --- | --- |
 | Ceo minut, zaokruženo naviše | Ruby, The Perfect Answer, MAP, Answering Service Care | 3 minuta | 120 minuta |
-| Koraci od 30 sekundi | Abby Connect, Ambs | 2.5 minuta | 100 minuta |
-| Koraci od 15 sekundi, zatim mesečni zbir na minut | Moneypenny | 2.25 minuta | 90 minuta |
+| Koraci od 30 sekundi | Abby Connect, Ambs, Moneypenny | 2.5 minuta | 100 minuta |
 | Koraci od 6 sekundi, najmanje jedan minut | PATLive | 2.2 minuta | 88 minuta |
 | Po sekundi | SAS, AnswerFirst, Davinci | Oko 2.17 minuta | Oko 87 minuta |
 | Sekunde, bez zaokruživanja | LobbyStack (naš) | Oko 2.17 minuta | Oko 87 minuta |
@@ -157,9 +156,9 @@ Dva dobavljača sa istom cenom mogu da pošalju različite račune jer svaki zao
 
 Po našoj računici, 40 poziva od 2:10 daje oko 87 minuta razgovora. Dobavljač koji naplaćuje po celom minutu za to ispostavlja 120 minuta, 38% više.
 
-Neki dobavljači naplaćuju više od vremena razgovora. Ruby računa vreme čekanja na liniji i beleške posle poziva. PATLive računa čekanje dok recepcioner nešto proverava ili pokušava preusmeravanje, ali ne i čekanje u redu ni beleške posle poziva. MAP, The Perfect Answer i Answering Service Care naplaćuju rad posle poziva, a Abby Connect računa i zvonjenje i preusmeravanje. Ambs ne naplaćuje čekanje na liniji ni zvonjenje.
+Neki dobavljači naplaćuju više od vremena razgovora. Ruby računa vreme čekanja na liniji i beleške posle poziva, a Moneypenny naplaćuje do 180 sekundi završnog rada po pozivu. MAP, The Perfect Answer i Answering Service Care naplaćuju rad posle poziva, a Abby Connect računa i zvonjenje i preusmeravanje. PATLive naplaćuje samo vreme dok recepcioner razgovara sa Vašim pozivaocem, a Ambs ne naplaćuje čekanje na liniji ni zvonjenje.
 
-Dobavljači različito tretiraju i spam. Tri dobavljača deo spama ne naplaćuju: Smith.ai kada se prikazuje broj pozivaoca, The Perfect Answer za spam pozive, a Ruby za robotske pozive koje njegov opcioni filter pošalje na govornu poštu. Moneypenny ne računa pozive kraće od 5 sekundi. Ambs kaže da pozivi prodavaca i prekinuti pozivi troše minute iz paketa. Ostali dobavljači to ne navode.
+Dobavljači različito tretiraju i spam. Dva dobavljača ne naplaćuju spam: Smith.ai kada se prikazuje broj pozivaoca, i The Perfect Answer za spam pozive. Ambs kaže da pozivi prodavaca i prekinuti pozivi troše minute iz paketa. Ostali dobavljači to ne navode.
 
 LobbyStack računa potrošnju u sekundama i ne zaokružuje poziv na pun minut, pa poziv od 90 sekundi troši 1.5 minuta. LobbyStack ne računa pozive kraće od 10 sekundi ni pozive koje recepcioner završi kao spam, a poziv od 10 ili više sekundi računa u celosti.
 
@@ -179,7 +178,7 @@ Vodoinstalater koji leži ispod sudopere ne može da se javi, pa pozive preuzima
 | Ambs Call Center | 100 minuta: $159 + 20 po $1.60 | $191, plus jednokratna aktivacija od $85 |
 | PATLive | 100 minuta: $189 + 20 po $2.09 | $230.80 |
 | Smith.ai Virtual Front Desk | Starter: $300 + 10 poziva po $11.50 | $415 |
-| Ruby | 100 minuta: $395 + 20 po $4.50 | $485 |
+| Ruby | 100 minuta: $405 + 20 po $4.60 | $497 |
 | LobbyStack Starter (naš, AI) | 150 minuta uključeno | $30 |
 
 ### Frizerski salon: 100 kratkih poziva za zakazivanje
@@ -193,7 +192,7 @@ Frizer sa klijentom u stolici pušta telefon da zvoni. Pretpostavke: 100 poziva 
 | Specialty Answering Service | 220 minuta | $269 |
 | The Perfect Answer | Business: $177 + 75 minuta po $1.30 | $274.50 |
 | PATLive | 200 minuta | $349 |
-| Ruby | 200 minuta | $720 |
+| Ruby | 200 minuta | $740 |
 | Smith.ai Virtual Front Desk | Basic: $810 + 10 poziva po $10.50 | $915 |
 | LobbyStack Starter (naš, AI) | $30 + 50 minuta po $0.20 | $40 |
 
@@ -223,8 +222,8 @@ Naknade za aktivaciju iznose od $0 do $95 kod dobavljača koji navode iznos. Osi
 
 | Naknada | Pronađen iznos | Dobavljači koji je navode | Dobavljači koji navode da je nemaju |
 | --- | --- | --- | --- |
-| Aktivacija, jednokratno | Od $50 do $95 | Davinci $95, Ambs $85, Answering Service Care $50 (AnswerConnect cenovnik iz 2025: $49.99). AnswerFirst, Moneypenny, Continental i Nexa je pominju bez iznosa | SAS, Smith.ai, Abby Connect, Ruby, AnswerNet, The Perfect Answer, ReceptionHQ, PATLive ($50 samo za uključivanje SMS poruka) |
-| Otkazni rok | Od 28 dana do jednog obračunskog perioda | Davinci 30 dana; Moneypenny 30 dana, posle prvog perioda od 3 meseca iz njegovih uslova; The Perfect Answer mesec dana pre sledeće fakture; Answering Service Care jedan obračunski period; Continental 28 dana | Smith.ai recepcioneri prestaju sa radom na kraju tekućeg obračunskog ciklusa |
+| Aktivacija, jednokratno | Od $50 do $95 | Davinci $95, Ambs $85, Answering Service Care $50 za odgovaranje uživo (AnswerConnect cenovnik iz 2025: $49.99). AnswerFirst, Moneypenny, Continental i Nexa je pominju bez iznosa | SAS, Smith.ai, Abby Connect, Ruby, AnswerNet, The Perfect Answer, ReceptionHQ, PATLive ($50 samo za uključivanje SMS poruka) |
+| Otkazni rok | Od 28 dana do jednog obračunskog perioda | Davinci 30 dana; Moneypenny 30 dana; The Perfect Answer mesec dana pre sledeće fakture; Answering Service Care jedan obračunski period; Continental 28 dana | Smith.ai recepcioneri prestaju sa radom na kraju tekućeg obračunskog ciklusa |
 | Praznična naknada | $10 po prazniku | AnswerNet (ne na paketu Platinum). The Perfect Answer i MAP naplaćuju fiksnu naknadu za 7 praznika, iznos nije naveden. A Message Center je može naplatiti | PATLive, Ruby, AnswerFirst, Ambs; kod Smith.ai poziv u 14 h košta isto kao poziv u 2 h |
 | Telekom i druge naknade | $0.024 po pozivu | The Perfect Answer i MAP, plus fiksne naknade za usklađenost i tehnologiju bez iznosa. Moneypenny prenosi naknade za Universal Service Fund i regulatorne naknade na Vas | Drugi to ne navode |
 | Doplata za kreditnu karticu | 3% | The Perfect Answer, za plaćanje kreditnom karticom | Drugi to ne navode |
@@ -236,7 +235,7 @@ Naknade za aktivaciju iznose od $0 do $95 kod dobavljača koji navode iznos. Osi
 
 ### Naknade za aktivaciju, ugovori i otkazni rokovi
 
-Davinci sa $95 ima najveću naknadu za aktivaciju u tabeli. Većina paketa ide iz meseca u mesec, pa poredite otkazne rokove umesto trajanja ugovora: Davinci traži 30 dana, a uslovi kod Moneypenny-ja predviđaju prvi period od 3 meseca pre nego što otkazni rok počne da važi.
+Davinci sa $95 ima najveću naknadu za aktivaciju u tabeli. Većina paketa ide iz meseca u mesec, pa poredite otkazne rokove umesto trajanja ugovora: Davinci i Moneypenny traže 30 dana, a Continental 28.
 
 ### Praznične i telekom naknade i povezivanje poziva
 
@@ -304,7 +303,7 @@ Usluga odgovaranja se isplati kada poslovi koje dobijete od odgovorenih poziva d
 
 **Propušteni pozivi × udeo koji bi zakazao × profit po poslu ≥ mesečni račun**
 
-U ovom primeru, svaki ulazni podatak je naša pretpostavka. Kada odgovorite na pozive koje sada propuštate, dobijate 2 dodatna posla mesečno sa po $300 profita, ukupno $600. To pokriva svaki račun uživo u redu za 40 poziva, a posle najvišeg, Ruby računa od $485, ostaje $115. LobbyStack Starter košta $30 za iste pozive. Unesite svoje brojke u [kalkulator prihoda od propuštenih poziva](/sr/missed-call-revenue-calculator/).
+U ovom primeru, svaki ulazni podatak je naša pretpostavka. Kada odgovorite na pozive koje sada propuštate, dobijate 2 dodatna posla mesečno sa po $300 profita, ukupno $600. To pokriva svaki račun uživo u redu za 40 poziva, a posle najvišeg, Ruby računa od $497, ostaje $103. LobbyStack Starter košta $30 za iste pozive. Unesite svoje brojke u [kalkulator prihoda od propuštenih poziva](/sr/missed-call-revenue-calculator/).
 
 ### Kada je usluga uživo bolji izbor
 
@@ -316,7 +315,7 @@ Gubite novac kada posao vredi premalo da bi nekoliko dodatnih zakazivanja pokril
 
 ## Da li ljudi i dalje koriste usluge odgovaranja?
 
-Da. Svaki dobavljač uživo iz naše tabele imao je aktuelne pakete na sajtu kada smo proverili u novembru 2026. [Usluge automatskog odgovaranja na pozive](/sr/blog/automated-answering-service/) i AI recepcioneri sada rade uz njih i mogu da preuzmu višak ili rutinske pozive, dok ljudi rešavaju ostale. Ako se tek upoznajete sa ovim uslugama, počnite od teksta [šta je usluga odgovaranja na pozive i kako funkcioniše](/sr/blog/what-is-a-phone-answering-service/).
+Da. Svaki dobavljač uživo iz naše tabele imao je aktuelne pakete na sajtu kada smo proverili u decembru 2026. [Usluge automatskog odgovaranja na pozive](/sr/blog/automated-answering-service/) i AI recepcioneri sada rade uz njih i mogu da preuzmu višak ili rutinske pozive, dok ljudi rešavaju ostale. Ako se tek upoznajete sa ovim uslugama, počnite od teksta [šta je usluga odgovaranja na pozive i kako funkcioniše](/sr/blog/what-is-a-phone-answering-service/).
 
 ### Šta radi operater usluge odgovaranja?
 
@@ -328,7 +327,7 @@ Ako Vaša firma posluje u Kvebeku, naše poređenje [usluga odgovaranja na poziv
 
 ### Kolika je prosečna cena usluge odgovaranja na pozive?
 
-Za 40 poziva od po tri minuta mesečno, medijana računa kod 15 usluga uživo sa kompletnim cenovnicima iznosi $213, na dan 24. novembra 2026. Medijana raste na $416.50 za 100 poziva i na $783 za 200 poziva. Kada su potpuno iskorišćeni, paketi po minutu izlaze od $0.95 do $5.00 po minutu.
+Za 40 poziva od po tri minuta mesečno, medijana računa kod 15 usluga uživo sa kompletnim cenovnicima iznosi $213, na dan 7. decembra 2026. Medijana raste na $416.50 za 100 poziva i na $783 za 200 poziva. Kada su potpuno iskorišćeni, paketi po minutu izlaze od $0.95 do $5.10 po minutu.
 
 ### Koja je najjeftinija usluga odgovaranja na pozive?
 
@@ -346,11 +345,11 @@ Većina dobavljača iz naše tabele naplaćuje istu cenu noću i vikendom, pa po
 
 ### Da li usluge odgovaranja naplaćuju spam pozive?
 
-Zavisi od dobavljača. Smith.ai ne naplaćuje spam kada se prikazuje broj pozivaoca, The Perfect Answer ne naplaćuje spam pozive, a Ruby ne računa robotske pozive koje njegov opcioni filter pošalje na govornu poštu. Ambs Call Center kaže da pozivi prodavaca i prekinuti pozivi troše minute iz paketa. LobbyStack ne računa pozive kraće od 10 sekundi ni pozive koje završi kao spam.
+Zavisi od dobavljača. Smith.ai ne naplaćuje spam kada se prikazuje broj pozivaoca, a The Perfect Answer ne naplaćuje spam pozive. Ambs Call Center kaže da pozivi prodavaca i prekinuti pozivi troše minute iz paketa. LobbyStack ne računa pozive kraće od 10 sekundi ni pozive koje završi kao spam.
 
 ### Da li usluge odgovaranja traže ugovor?
 
-Većina usluga uživo iz naše tabele naplaćuje iz meseca u mesec, sa otkaznim rokom umesto dugog ugovora. Davinci traži otkazni rok od 30 dana, The Perfect Answer mesec dana pre sledeće fakture, Answering Service Care jedan obračunski period, a Continental 28 dana. Moneypenny traži 30 dana, a njegovi uslovi predviđaju prvi period od 3 meseca. Smith.ai recepcioneri prestaju sa radom na kraju tekućeg obračunskog ciklusa.
+Većina usluga uživo iz naše tabele naplaćuje iz meseca u mesec, sa otkaznim rokom umesto dugog ugovora. Davinci i Moneypenny traže otkazni rok od 30 dana, The Perfect Answer mesec dana pre sledeće fakture, Answering Service Care jedan obračunski period, a Continental 28 dana. Smith.ai recepcioneri prestaju sa radom na kraju tekućeg obračunskog ciklusa.
 
 ## Izračunajte cenu svojih poziva pre nego što izaberete paket
 
