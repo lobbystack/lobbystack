@@ -115,6 +115,17 @@ def backup_command() -> str:
     return f'if [ -e {REMOTE_ENV} ]; then cp -p {REMOTE_ENV} "{REMOTE_ENV}.$(date -u +%Y%m%dT%H%M%SZ).bak"; fi'
 
 
+def prepare_directory(target: str) -> None:
+    """Creates the folder the file goes in. .generated/ holds only secrets, so only you can open it; --out's folder keeps its mode."""
+    directory = os.path.dirname(os.path.abspath(target))
+    if directory == os.path.abspath(GENERATED_DIR):
+        os.makedirs(directory, mode=0o700, exist_ok=True)
+        # makedirs sets the mode only on a folder it creates, so an existing one is narrowed too.
+        os.chmod(directory, 0o700)
+    else:
+        os.makedirs(directory, exist_ok=True)
+
+
 def marketing_settings(domain: str, app_url: str) -> dict[str, str]:
     """What the admin needs to serve the marketing site on `domain`, or nothing when there is none.
 
@@ -181,7 +192,7 @@ def main():
     with open(args.source, encoding="utf-8") as f:
         text = build(f.readlines(), overrides)
 
-    os.makedirs(os.path.dirname(os.path.abspath(target)), exist_ok=True)
+    prepare_directory(target)
     # The mode os.open sets applies only to a new file, so an existing one is narrowed too, before the secrets go in.
     with open(os.open(target, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as f:
         os.chmod(target, 0o600)
