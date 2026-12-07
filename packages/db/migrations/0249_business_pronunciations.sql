@@ -12,9 +12,7 @@
 ALTER TABLE public.businesses
   ADD COLUMN IF NOT EXISTS pronunciations jsonb NOT NULL DEFAULT '[]'::jsonb;
 
--- Only a list. NOT VALID skips the scan under the table lock; every existing
--- row holds the default, so VALIDATE then passes without blocking writes.
+-- Only a list. Every existing row holds the default, so the check passes at once.
 ALTER TABLE public.businesses DROP CONSTRAINT IF EXISTS businesses_pronunciations_list;
 ALTER TABLE public.businesses
-  ADD CONSTRAINT businesses_pronunciations_list CHECK (jsonb_typeof(pronunciations) = 'array') NOT VALID;
-ALTER TABLE public.businesses VALIDATE CONSTRAINT businesses_pronunciations_list;
+  ADD CONSTRAINT businesses_pronunciations_list CHECK (jsonb_typeof(pronunciations) = 'array');

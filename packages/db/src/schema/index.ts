@@ -241,7 +241,7 @@ export const businesses = pgTable(
     partnerId: uuid("partner_id").references(() => partners.id),
     // What a partner's business lets its own operators do: full, or activity only. Direct businesses ignore it, and only the system actor changes it.
     partnerAccessLevel: varchar("partner_access_level", { length: 16 }).$type<"full" | "activity">().default("full").notNull(),
-    // How every agent says the business's words on calls (migration 0250). Read it through storedPronunciations.
+    // How every agent says the business's words on calls (migration 0249). Read it through storedPronunciations.
     pronunciations: jsonb("pronunciations").$type<Array<{ word: string; sayAs: string }>>().default([]).notNull(),
     ...legacyId,
     ...timestamps,

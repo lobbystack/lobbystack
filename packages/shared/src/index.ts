@@ -387,7 +387,7 @@ export type SnapshotAgent = {
  * (migration 0203) and agents their own knowledge (0208). 3: summary holds the
  * business profile, with prices, instead of a short summary (migration 0220).
  * 4: services say whether a calendar event type books them (migration 0221).
- * 5: the business's pronunciations (migration 0250).
+ * 5: the business's pronunciations (migration 0249).
  */
 export const SNAPSHOT_SCHEMA_VERSION = 5;
 
