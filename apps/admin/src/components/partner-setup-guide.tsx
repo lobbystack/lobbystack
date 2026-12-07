@@ -105,16 +105,17 @@ export function PartnerSetupGuide({ initial }: { initial: PartnerSetupGuideData 
   const [picked, setPicked] = useState<{ step: PartnerSetupStepId; during: PartnerSetupStepId | undefined } | null>(null);
   const openStep = picked && picked.during === active && steps.some((step) => step.id === picked.step && !done(step)) ? picked.step : active;
 
-  // Finishing the last step while the guide shows says so once, as Home's guide does.
-  const wasShown = useRef(false);
+  // Finishing the last step while the guide shows says so once, as Home's
+  // guide does. Only the same partner's guide counts, so moving to another
+  // partner whose guide is done says nothing.
+  const lastGuide = useRef<{ partnerId: string; finished: boolean } | null>(null);
+  const hasGuide = Boolean(guide.data) && steps.length > 0;
   useEffect(() => {
-    if (!guide.data) return;
-    if (steps.length > 0 && !finished) wasShown.current = true;
-    else if (wasShown.current && finished) {
-      wasShown.current = false;
-      toast.success(t("setupGuide.finished"));
-    }
-  }, [finished, guide.data, steps.length, t]);
+    if (!hasGuide) return;
+    const last = lastGuide.current;
+    lastGuide.current = { partnerId: partner.partnerId, finished };
+    if (last?.partnerId === partner.partnerId && !last.finished && finished) toast.success(t("setupGuide.finished"));
+  }, [finished, hasGuide, partner.partnerId, t]);
 
   // A step's skip, or every open step's for Skip setup, and the event it records once the server took it.
   const skip = useMutation({
