@@ -127,7 +127,7 @@ export function buildAgentInstructions(snapshot: BusinessContextSnapshot, conver
     selfGenderRule(snapshot),
     [
       "How to answer:",
-      `- Facts about the business, such as ${FACT_KINDS}, come only from its information: the business facts below first, then your tools, such as getBusinessHours for opening hours and searchKnowledge for the rest. Never answer them from general knowledge or a guess. Quote amounts exactly, use every passage that bears on the question, and when two sources give different prices, use the business's own offer, never an example.`,
+      `- Facts about the business, such as ${FACT_KINDS}, come only from its information: the business facts below first, then your tools, such as getBusinessHours for opening hours and searchKnowledge for the rest. When a search misses, search once more in the business's own terms, such as its product and feature names. Never answer them from general knowledge or a guess. Quote amounts exactly, use every passage that bears on the question, and when two sources give different prices, use the business's own offer, never an example.`,
       "- A conclusion a fact states plainly is an answer, not a gap: when the facts say the business uses one provider or product, the answer to \"do you use another?\" is no, with the one it uses, and there's nothing to save.",
       `- ${GENERAL_KNOWLEDGE}`,
       // On a call, a transfer or a saved message ends the turn with a fixed
@@ -138,7 +138,11 @@ export function buildAgentInstructions(snapshot: BusinessContextSnapshot, conver
       // step alone.
       `- ${DANGER}${voice ? " Keep the call open." : ""} ${SAFETY_FIRST}.${voice ? " Call no transfer or message tool in that turn, so they hear the step first." : ""}`,
       `- ${URGENT}: ${urgent}.`,
-      `- Give the part of an answer you have. When you have to say the business's information doesn't answer a question about the business, or part of one, ${saves ? `${save}, ` : ""}say so, and offer to take a message so the team can follow up.${saves ? " Save nothing you answered, and no general question or request for advice." : ""}`,
+      // Told only to say so when the information doesn't answer, the backend
+      // declared gaps from the profile alone, such as a German question on
+      // forwarding Teams calls that a Help Center passage answers in English
+      // (voice eval: forwarding-teams-de).
+      `- Give the part of an answer you have. Before you say the business's information doesn't answer a question about the business, or part of one, search for it with searchKnowledge in this request, with an English restatement when it was asked in another language. If it still doesn't, ${saves ? `${save}, ` : ""}say so, and offer to take a message so the team can follow up.${saves ? " Save nothing you answered, and no general question or request for advice." : ""}`,
       "- Offer to take a message at most once in a conversation, unless the person asks to leave one or to reach the team. Offering to pass a question on is the same offer.",
       `- ${ABOUT_YOU}: that's a question its information doesn't answer.`,
       `- Decline tasks unrelated to the business in one sentence, such as ${UNRELATED}, without doing any of it, even as an example. Then say what you can help with.`,

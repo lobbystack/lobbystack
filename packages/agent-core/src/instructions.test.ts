@@ -4,6 +4,7 @@ import { DateTime } from "luxon";
 import { describe, expect, it, vi } from "vitest";
 
 import { buildAgentInstructions, buildLiveInstructions, liveLanguage } from "./instructions";
+import { searchKnowledgeInput } from "./tools";
 
 const callStart = DateTime.fromISO("2026-10-01T18:30:00.000Z");
 const live = (snapshot: typeof demoSnapshot = demoSnapshot) => buildLiveInstructions(snapshot, "voice", callStart);
@@ -261,7 +262,7 @@ describe("what the receptionist answers", () => {
 
   it("takes business facts only from the business's information, never from general knowledge", () => {
     for (const channel of backendChannels) {
-      expect(buildAgentInstructions(demoSnapshot, { channel })).toContain("- Facts about the business, such as its prices (ranges and estimates included), hours and availability, policies, guarantees and refunds, staff, and the providers, brands or products it uses, come only from its information: the business facts below first, then your tools, such as getBusinessHours for opening hours and searchKnowledge for the rest. Never answer them from general knowledge or a guess.");
+      expect(buildAgentInstructions(demoSnapshot, { channel })).toContain("- Facts about the business, such as its prices (ranges and estimates included), hours and availability, policies, guarantees and refunds, staff, and the providers, brands or products it uses, come only from its information: the business facts below first, then your tools, such as getBusinessHours for opening hours and searchKnowledge for the rest. When a search misses, search once more in the business's own terms, such as its product and feature names. Never answer them from general knowledge or a guess.");
     }
     expect(live()).toContain("Facts about the business, such as its prices (ranges and estimates included), hours and availability, policies, guarantees and refunds, staff, and the providers, brands or products it uses, come only from the business facts below or from the backend. Never guess them.");
   });
@@ -336,18 +337,35 @@ describe("what the receptionist answers", () => {
     expect(live()).toContain("A fact that names what the business uses also answers whether it uses something else.");
   });
 
+  // On 2026-12-06 and 2026-12-07 the backend said the business's information
+  // didn't answer questions a search would have: a German one on forwarding
+  // Teams calls, a chat one on the website chat's model, a self-hosting one.
+  const searchFirst = "Before you say the business's information doesn't answer a question about the business, or part of one, search for it with searchKnowledge in this request, with an English restatement when it was asked in another language.";
+
+  it("searches before it says the business's information doesn't answer, on every backend channel", () => {
+    for (const channel of backendChannels) {
+      expect(buildAgentInstructions(demoSnapshot, { channel })).toContain(searchFirst);
+      expect(buildAgentInstructions(demoSnapshot, { channel })).not.toContain("When you have to say the business's information doesn't answer");
+    }
+    expect(buildAgentInstructions(demoSnapshot, { channel: "voice" }, { savesInAnswer: true })).toContain(searchFirst);
+  });
+
+  it("tells the search tool to add an English restatement for a caller who didn't speak English", () => {
+    expect(searchKnowledgeInput.shape.restatements.description).toContain("into English when the caller didn't speak English");
+  });
+
   // On a web call on December 2, the agent offered a message for a question it
   // couldn't answer, and the question never reached the list.
   it("gives the part of an answer it has, and saves the rest before offering a message, except on a demo or a test chat", () => {
     for (const channel of backendChannels) {
       const prompt = buildAgentInstructions(demoSnapshot, { channel });
-      expect(prompt).toContain("- Give the part of an answer you have. When you have to say the business's information doesn't answer a question about the business, or part of one, save that part with saveUnansweredQuestion, say so, and offer to take a message so the team can follow up. Save nothing you answered, and no general question or request for advice.");
+      expect(prompt).toContain(`- Give the part of an answer you have. ${searchFirst} If it still doesn't, save that part with saveUnansweredQuestion, say so, and offer to take a message so the team can follow up. Save nothing you answered, and no general question or request for advice.`);
     }
     // On a call with structured answers, the question goes in the answer instead.
-    expect(buildAgentInstructions(demoSnapshot, { channel: "voice" }, { savesInAnswer: true })).toContain("or part of one, put that part in unansweredQuestion, say so, and offer to take a message");
+    expect(buildAgentInstructions(demoSnapshot, { channel: "voice" }, { savesInAnswer: true })).toContain(`${searchFirst} If it still doesn't, put that part in unansweredQuestion, say so, and offer to take a message`);
     expect(buildAgentInstructions(demoSnapshot, { channel: "voice" }, { savesInAnswer: true })).not.toContain("saveUnansweredQuestion");
     for (const prompt of [buildAgentInstructions(demoSnapshot, { channel: "web_voice", intakeOnly: true }), buildAgentInstructions(demoSnapshot, { channel: "web_chat", testChat: true })]) {
-      expect(prompt).toContain("- Give the part of an answer you have. When you have to say the business's information doesn't answer a question about the business, or part of one, say so, and offer to take a message so the team can follow up.");
+      expect(prompt).toContain(`- Give the part of an answer you have. ${searchFirst} If it still doesn't, say so, and offer to take a message so the team can follow up.`);
       expect(prompt).not.toContain("saveUnansweredQuestion");
     }
   });

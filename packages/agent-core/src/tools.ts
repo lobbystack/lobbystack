@@ -175,7 +175,7 @@ export const SEARCH_KNOWLEDGE_DESCRIPTION = "Look up any business-specific fact 
 /** The searchKnowledge tool's input. Every phrasing is searched at once, so restatements add no step to a call. */
 export const searchKnowledgeInput = z.object({
   query: z.string().describe("The question, self-contained, in the caller's words and language."),
-  restatements: z.array(z.string()).max(2).optional().describe("When the caller spoke a language other than the business's, the question translated into the business's language, searched with it. Leave it out when the caller spoke the business's language."),
+  restatements: z.array(z.string()).max(2).optional().describe("The question translated, searched with it: into the business's language when the caller spoke another one, and into English when the caller didn't speak English. Leave it out when the caller spoke English and the business's language is English."),
 });
 
 /** The language the team reads what the agent writes for it, whatever language the caller spoke. */
