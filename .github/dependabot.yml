@@ -15,6 +15,20 @@ updates:
       production-patches:
         dependency-type: production
         update-types: [patch]
+      # Minor updates to UI and runtime libraries still open one pull request each.
+      production-minor:
+        dependency-type: production
+        update-types: [minor]
+        exclude-patterns:
+          - "react"
+          - "react-dom"
+          - "next"
+          - "@base-ui/react"
+          - "*i18n*"
+          - "ai"
+          - "@ai-sdk/*"
+          - "drizzle-orm"
+          - "drizzle-kit"
   - package-ecosystem: github-actions
     directory: /
     schedule:

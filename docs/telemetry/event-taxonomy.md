@@ -29,6 +29,9 @@ Do not duplicate ownership between runtimes unless there is a specific analytics
 - `web.partner.demo_created`: someone on a partner's team made a prospect demo from the console's Demos page, once the server accepted it. It carries `partnerId`, `prospectDemoId` (the new demo, as the `prospect_demo.*` events name it), `businessId` (the demo's business, one of the partner's) and `accessLevel` (what the business gives its operators once someone claims it, always `full` for a demo a member made). The same rule applies.
 - `web.partner.demo_published`: someone on a partner's team published one of its demos from the Demos page, once the server accepted it. It carries `partnerId`, `prospectDemoId` and `businessId`. The same rule applies.
 - `web.partner.demo_revoked`: someone on a partner's team turned off one of its demos from the Demos page, once the server accepted it. It carries `partnerId`, `prospectDemoId` and `businessId`. The same rule applies.
+- `web.partner.setup_step_opened`: an owner or admin clicked a step's button in the console's setup guide, which opens the page that does it. It carries `partnerId` and `stepId` (`brand`, `demo`, `payments`, `package`, `business` or `tier`). The same rule applies.
+- `web.partner.setup_step_skipped`: an owner or admin skipped a step of the setup guide, once the server accepted it. It carries `partnerId` and `stepId`. Skipping `payments` skips the `package` step too, and sends one event. The same rule applies.
+- `web.partner.setup_guide_hidden`: an owner or admin hid the setup guide, which skips every step still open, once the server accepted it. It carries `partnerId` and `remaining` (how many steps were still open). The same rule applies.
 - `web.page.home_viewed`
 - `web.page.inbox_viewed`: the Inbox at `/inbox`, which replaced `web.page.calls_viewed`, `web.page.call_detail_viewed` and `web.page.messages_viewed`.
 - `web.page.contacts_viewed`
@@ -37,8 +40,8 @@ Do not duplicate ownership between runtimes unless there is a specific analytics
 - `web.page.agent_viewed`: any of one agent's pages, under `/agents/[agentId]`.
 - `web.page.workspace_viewed`: a workspace settings page, under `/workspace`. With `web.page.account_viewed`, it replaced `web.page.settings_viewed`.
 - `web.page.account_viewed`: the person's own settings, under `/account`.
-- `web.page.intro_shown`: a page's first-visit intro card opened, with `pageId`
-- `web.page.intro_dismissed`: the operator closed that card, with `pageId` and `method` set to `get_started`, `guide`, `close`, `escape` or `outside`
+- `web.page.intro_shown`: a page's first-visit intro card opened, with `pageId`. A dashboard card carries `businessId`, and a partner console card, such as `partner_packages`, carries `partnerId` instead.
+- `web.page.intro_dismissed`: the person closed that card, with `pageId` and `method` set to `get_started`, `guide`, `close`, `escape` or `outside`, and the same `businessId` or `partnerId`
 - `web.notifications.bell_opened`: the operator opened the notification bell, with `unreadCount` and `actionCount`
 - `web.notifications.item_clicked`: the operator clicked a notification in it, with its `kind`, its `category` (`action` or `update`) and whether it was `unread`
 - `web.contacts.contact_opened`
@@ -146,6 +149,7 @@ The answer gap skips caller speech that ended while the agent was still talking,
 
 - `integration.calendar_connected`
 - `integration.calendar_sync_failed`
+- `integration.widget_created`: a business made a website widget key. `source` is `dashboard` or `api`, `primaryAgent` is true when the key answers as the default agent, and `allowedOriginCount` counts the websites the key accepts. The event commits with the key, and never carries the key, its label or its websites.
 
 ### Workflow and snapshot events
 

@@ -409,7 +409,7 @@ type CityOrderRequest = { userId: string; businessId: string; selection: Partial
 /** The number a claim's checks run with before the real one is known. Country code 999 is unassigned, so no carrier sells it, and no claim keeps it. */
 export const STAND_IN_E164 = "+99900000000";
 
-/** The most numbers the deployment gives out by city in a day, from NUMBER_ORDERS_PER_DAY. */
+/** The most numbers the deployment orders from the carrier by city in a day, from NUMBER_ORDERS_PER_DAY. Held numbers given out again don't count. */
 export function numberOrdersPerDay(env: Record<string, string | undefined> = process.env): number {
   const value = Number(env.NUMBER_ORDERS_PER_DAY?.trim() || 10);
   return Number.isSafeInteger(value) && value >= 0 ? value : 10;
@@ -446,7 +446,7 @@ export async function checkCityOrder(tx: DatabaseTransaction, input: { businessI
  * 4. The deployment's city-order lock is taken, so city orders run one at a time from here until they commit, and
  *    two businesses can't pick the same held number. A live number the account already holds in the city, which no
  *    business has as a number or as a claim in flight, is given out first, since buying another would cost money for
- *    nothing. Otherwise the deployment's daily cap on numbers given out by city is checked, and the number is ordered.
+ *    nothing. Otherwise the deployment's daily cap on numbers ordered by city is checked, and the number is ordered.
  * 5. `claim` reserves the real number and queues its purchase, and the transaction commits.
  *
  * A second request for the business waits on the business's lock, then finds the first one's claim in flight. A

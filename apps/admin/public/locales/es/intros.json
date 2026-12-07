@@ -64,6 +64,24 @@
       "what": "La fila superior muestra las llamadas, las citas de hoy y la duración media de las llamadas.",
       "does": "El gráfico sigue las llamadas y los mensajes en el tiempo, por agente si tienes varios.",
       "how": "Elige un rango de fechas y un intervalo para comparar dos periodos."
+    },
+    "partner_packages": {
+      "title": "Lo que le pagan sus clientes",
+      "what": "Un paquete fija un precio mensual y los minutos y chats que incluye.",
+      "does": "Los negocios pagan en su propia cuenta de Stripe, a nombre de su empresa.",
+      "how": "Elija el paquete de cada negocio en Negocios, o facture a un negocio por su cuenta."
+    },
+    "partner_demos": {
+      "title": "Muestre un agente a sus prospectos antes de que compren",
+      "what": "Una demo es un agente creado a partir del sitio web de un prospecto.",
+      "does": "Publíquela y envíe el enlace. El prospecto la llama desde el navegador, en su dirección.",
+      "how": "Cuando el prospecto la reclama, la demo pasa a ser uno de sus negocios."
+    },
+    "partner_templates": {
+      "title": "Empiece nuevos clientes con una configuración que ya creó",
+      "what": "Una plantilla copia los ajustes del agente, los horarios, los servicios, las reglas y el conocimiento de un negocio.",
+      "does": "Elija una plantilla al crear un negocio, y este empieza con esa configuración.",
+      "how": "Guarde una aquí, o desde el menú de un negocio en Negocios."
     }
   },
   "sample": {
@@ -164,6 +182,46 @@
       "chart": "Llamadas y mensajes",
       "messages": "Mensajes",
       "range": "Últimos 30 días"
+    },
+    "partnerPackages": {
+      "title": "Paquetes",
+      "add": "Crear paquete",
+      "package": "Paquete",
+      "price": "Precio",
+      "allowance": "Cada mes",
+      "starter": "Básico",
+      "frontDesk": "Recepción",
+      "busyOffice": "Consulta con mucho movimiento",
+      "perMonth": "{{price}}/mes",
+      "included": "{{minutes}} min · {{chats}} chats"
+    },
+    "partnerDemos": {
+      "title": "Demos",
+      "add": "Crear demo",
+      "published": "Publicada",
+      "ready": "Lista para publicar",
+      "claimed": "Reclamada",
+      "open": "Abrir"
+    },
+    "partnerTemplates": {
+      "title": "Plantillas",
+      "add": "Guardar una plantilla",
+      "template": "Plantilla",
+      "contents": "Lo que configura",
+      "dental": "Clínica dental",
+      "plumbing": "Fontanero",
+      "law": "Despacho de abogados",
+      "agentSettings": "Ajustes del agente",
+      "hours": "Horarios",
+      "services_one": "{{count}} servicio",
+      "services_many": "{{count}} servicios",
+      "services_other": "{{count}} servicios",
+      "rules_one": "{{count}} regla",
+      "rules_many": "{{count}} reglas",
+      "rules_other": "{{count}} reglas",
+      "faqs_one": "{{count}} pregunta frecuente",
+      "faqs_many": "{{count}} preguntas frecuentes",
+      "faqs_other": "{{count}} preguntas frecuentes"
     }
   }
 }

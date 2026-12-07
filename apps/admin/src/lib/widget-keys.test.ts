@@ -114,24 +114,24 @@ describe("what the loader takes from the dashboard", () => {
 
   it("sends the business's language along with the bubble look", async () => {
     lookups.rows = [{ config: { color: "#112233" }, defaultLocale: "fr" }];
-    await expect(loadWidgetAppearance("wk_live_abc")).resolves.toEqual({ color: "#112233", locale: "fr" });
+    await expect(loadWidgetAppearance("wk_live_abc")).resolves.toEqual({ color: "#112233", defaultLocale: "fr" });
   });
 
-  it("sends the language the key sets over the business's", async () => {
+  it("sends the language the key sets apart from the business's, so the host page's language can come between them", async () => {
     lookups.rows = [{ config: { localeOverride: "es", position: "bottom-left" }, defaultLocale: "fr" }];
-    await expect(loadWidgetAppearance("wk_live_abc")).resolves.toEqual({ position: "bottom-left", locale: "es" });
+    await expect(loadWidgetAppearance("wk_live_abc")).resolves.toEqual({ position: "bottom-left", locale: "es", defaultLocale: "fr" });
   });
 
   it("sends English for an English-speaking business", async () => {
     lookups.rows = [{ config: {}, defaultLocale: "en" }];
-    await expect(loadWidgetAppearance("wk_live_abc")).resolves.toEqual({ locale: "en" });
+    await expect(loadWidgetAppearance("wk_live_abc")).resolves.toEqual({ defaultLocale: "en" });
   });
 
   it("sends Serbian for a Serbian business, and English for a caller language the widget doesn't show", async () => {
     lookups.rows = [{ config: {}, defaultLocale: "sr" }];
-    await expect(loadWidgetAppearance("wk_live_abc")).resolves.toEqual({ locale: "sr" });
+    await expect(loadWidgetAppearance("wk_live_abc")).resolves.toEqual({ defaultLocale: "sr" });
     lookups.rows = [{ config: {}, defaultLocale: "de" }];
-    await expect(loadWidgetAppearance("wk_live_abc")).resolves.toEqual({ locale: "en" });
+    await expect(loadWidgetAppearance("wk_live_abc")).resolves.toEqual({ defaultLocale: "en" });
   });
 
   it("sends nothing for an unknown key", async () => {

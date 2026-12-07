@@ -64,6 +64,24 @@
       "what": "La première rangée montre les appels, les rendez-vous du jour et la durée moyenne des appels.",
       "does": "Le graphique suit les appels et les messages dans le temps, par agent si vous en avez plusieurs.",
       "how": "Choisissez des dates et un intervalle pour comparer deux périodes."
+    },
+    "partner_packages": {
+      "title": "Ce que vos clients vous paient",
+      "what": "Une formule fixe un prix mensuel et les minutes et discussions qu'elle comprend.",
+      "does": "Les entreprises paient sur votre propre compte Stripe, au nom de votre entreprise.",
+      "how": "Choisissez la formule de chaque entreprise dans Entreprises, ou facturez une entreprise vous-même."
+    },
+    "partner_demos": {
+      "title": "Montrez un agent à vos prospects avant qu'ils achètent",
+      "what": "Une démo est un agent créé à partir du site web d'un prospect.",
+      "does": "Publiez-la et envoyez le lien. Le prospect l'appelle dans son navigateur, à votre adresse.",
+      "how": "Quand le prospect la réclame, la démo devient l'une de vos entreprises."
+    },
+    "partner_templates": {
+      "title": "Démarrez vos nouveaux clients avec une configuration éprouvée",
+      "what": "Un modèle copie les réglages de l'agent, les heures, les services, les règles et les connaissances d'une entreprise.",
+      "does": "Choisissez un modèle en créant une entreprise, et elle démarre avec cette configuration.",
+      "how": "Enregistrez-en un ici, ou depuis le menu d'une entreprise dans Entreprises."
     }
   },
   "sample": {
@@ -164,6 +182,46 @@
       "chart": "Appels et messages",
       "messages": "Messages",
       "range": "30 derniers jours"
+    },
+    "partnerPackages": {
+      "title": "Formules",
+      "add": "Créer une formule",
+      "package": "Formule",
+      "price": "Prix",
+      "allowance": "Chaque mois",
+      "starter": "Essentiel",
+      "frontDesk": "Accueil",
+      "busyOffice": "Cabinet chargé",
+      "perMonth": "{{price}}/mois",
+      "included": "{{minutes}} min · {{chats}} discussions"
+    },
+    "partnerDemos": {
+      "title": "Démos",
+      "add": "Créer une démo",
+      "published": "Publiée",
+      "ready": "Prête à publier",
+      "claimed": "Réclamée",
+      "open": "Ouvrir"
+    },
+    "partnerTemplates": {
+      "title": "Modèles",
+      "add": "Enregistrer un modèle",
+      "template": "Modèle",
+      "contents": "Ce qu'il configure",
+      "dental": "Clinique dentaire",
+      "plumbing": "Plombier",
+      "law": "Cabinet d'avocats",
+      "agentSettings": "Réglages de l'agent",
+      "hours": "Heures",
+      "services_one": "{{count}} service",
+      "services_many": "{{count}} services",
+      "services_other": "{{count}} services",
+      "rules_one": "{{count}} règle",
+      "rules_many": "{{count}} règles",
+      "rules_other": "{{count}} règles",
+      "faqs_one": "{{count}} FAQ",
+      "faqs_many": "{{count}} FAQ",
+      "faqs_other": "{{count}} FAQ"
     }
   }
 }
