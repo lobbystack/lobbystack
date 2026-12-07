@@ -1,9 +1,9 @@
 ---
-title: "Recepcionista para despacho de abogados: opciones 2026"
-seoTitle: "Atención telefónica para abogados: precios 2026"
-description: "¿Qué recepcionista para despacho de abogados elegir? Compare servicios con personas y con IA: precios de octubre de 2026, primeras llamadas, conflictos y Clio."
+title: "Atención telefónica para abogados y despachos en 2026"
+seoTitle: "Recepcionista para abogados: precios de 2026"
+description: "Compare cada servicio de atención telefónica para abogados en 2026, con personas o con IA: precios revisados en diciembre, admisión de clientes, conflictos y Clio."
 pubDate: 2026-10-10T09:00:00-04:00
-updatedDate: 2026-10-10T09:00:00-04:00
+updatedDate: 2026-12-07T09:00:00-05:00
 author: "Equipo de LobbyStack"
 category: "Comparativas"
 featured: false
@@ -13,11 +13,11 @@ locale: "es"
 canonicalSlug: "law-firm-answering-service"
 ---
 
-Una **recepcionista para despacho de abogados** contesta las llamadas del despacho, toma los datos de los clientes nuevos y hace llegar los asuntos urgentes a un abogado. En octubre de 2026, especialistas legales como Answering Legal y LEX Reception cotizan a pedido, Veza Reception empieza en $200 al mes por 100 minutos, y las recepcionistas con IA con precios publicados empiezan entre $0 y $30 al mes.
+Un **servicio de atención telefónica para abogados** contesta las llamadas del despacho, toma los datos de los clientes nuevos y hace llegar los asuntos urgentes a un abogado. Para 40 llamadas de cinco minutos al mes, un servicio con recepcionistas humanas y precios publicados cuesta de $349 a $740, y una recepcionista con IA de $39.95 a $95, según los precios del 7 de diciembre de 2026. Answering Legal, LEX Reception y Lexidesk cotizan a pedido, y Veza Reception empieza en $200 al mes por 100 minutos.
 
 LobbyStack publica esta guía y vende una recepcionista con IA. Aparece en la sección de IA, que también explica lo que no hace por un despacho, como sincronizarse con Clio o revisar conflictos de interés.
 
-**Precios revisados el 9 y el 10 de octubre de 2026.** Tomamos cada precio del sitio del propio proveedor, en dólares estadounidenses antes de impuestos. Estos servicios apuntan sobre todo a despachos de Estados Unidos, y LobbyStack ofrece números en Estados Unidos, Canadá, el Reino Unido, Australia y Nueva Zelanda. Esta guía compara servicios y no es asesoría legal, así que revise las normas de ética profesional de su colegio o barra de abogados.
+**Precios revisados el 7 de diciembre de 2026.** Tomamos cada precio del sitio del propio proveedor, en dólares estadounidenses antes de impuestos. Estos servicios apuntan sobre todo a despachos de Estados Unidos, y LobbyStack ofrece números en Estados Unidos, Canadá, el Reino Unido, Australia y Nueva Zelanda. Esta guía compara servicios y no es asesoría legal, así que revise las normas de ética profesional de su colegio o barra de abogados.
 
 ## ¿Qué debe resolver un servicio de atención telefónica para abogados?
 
@@ -38,11 +38,11 @@ Depende de quién debe tomar la primera llamada de un cliente nuevo y de dónde 
 - **Veza Reception, el mejor precio legal publicado:** $200 al mes por 100 minutos, tarifas de excedente publicadas y una prueba de 14 días.
 - **Smith.ai Virtual Front Desk, el mejor para revisar conflictos:** $0.50 por llamada para revisar conflictos de interés de los prospectos nuevos en su CRM, en planes desde $300 al mes por 30 llamadas.
 - **PATLive, la mejor tabla de tarifas con integraciones legales:** 11 niveles desde $49 al mes más $2.99 por minuto, y nueve programas legales nombrados, entre ellos Clio, MyCase y Lawmatics.
-- **Ruby, el mejor para español a cualquier hora:** español incluido las 24 horas en todos los planes, desde $250 al mes por 50 minutos.
+- **Ruby, el mejor para español a cualquier hora:** español incluido las 24 horas en todos los planes, desde $255 al mes por 50 minutos.
 - **Abby Connect, la mejor mezcla de personas e IA:** recepcionistas humanas y con IA en un mismo plan, con admisión en inglés y español incluida.
 - **Alert Communications, el mejor para contratos de honorarios:** un plan Premier que gestiona la firma de contratos de honorarios (retainers) a $75 cada uno.
 - **Lexidesk, la mejor IA hecha solo para despachos:** admisión por IA por teléfono y chat del sitio, con enlaces nativos a Clio y Lawmatics. Precio a pedido.
-- **Smith.ai AI Receptionist, el mejor inicio gratis con IA:** 25 llamadas reales al mes sin costo, con integración con Clio.
+- **Smith.ai AI Receptionist, la mejor IA con recepcionistas humanas detrás:** $50 al mes por 25 llamadas, garantía de devolución de 30 días y paso a agentes humanos.
 - **Upfirst, el precio por llamada más bajo con IA:** $24.95 al mes por 30 llamadas, con agenda en Clio.
 - **LobbyStack (nuestro), la mejor IA económica para desborde y llamadas fuera de horario:** $30 al mes por 150 minutos, consultas reservadas en Google Calendar, Cal.com o Calendly y respuestas en más de 70 idiomas, sin sincronización con software de gestión del despacho.
 
@@ -50,7 +50,7 @@ Depende de quién debe tomar la primera llamada de un cliente nuevo y de dónde 
 
 La tabla cubre ocho servicios con personas y cuatro con IA. Cobran por minuto, por llamada o por cotización, así que las dos últimas columnas calculan cada uno con el mismo patrón de llamadas.
 
-**Supuestos:** 5 minutos por llamada (supuesto nuestro, no dato del proveedor), todas las llamadas atendidas, el plan más barato o el plan más excedente que cubre el volumen, sin complementos salvo que se indiquen, dólares estadounidenses antes de impuestos, precios de octubre de 2026.
+**Supuestos:** 5 minutos por llamada (supuesto nuestro, no dato del proveedor), todas las llamadas atendidas, el plan más barato o el plan más excedente que cubre el volumen, sin complementos salvo que se indiquen, dólares estadounidenses antes de impuestos, precios del 7 de diciembre de 2026.
 
 | Servicio | Quién contesta | Precio de entrada | Unidad de cobro | 40 llamadas (200 min) | 100 llamadas (500 min) |
 |---|---|---|---|---|---|
@@ -58,11 +58,11 @@ La tabla cubre ocho servicios con personas y cuatro con IA. Cobran por minuto, p
 | [LEX Reception](https://www.lexreception.com/) | Personas, legal | Precio a pedido | No publicada | A pedido | A pedido |
 | [Alert Communications](https://www.alertcommunications.com/plans/) | Personas, legal | $240/mes por 100 min | No indicada | $590 (con admisión) | Excedente no publicado |
 | [Veza Reception](https://vezareception.com/pricing/) | Personas, legal | $200/mes por 100 min | Por minuto | $400 | $789 |
-| [Ruby](https://www.ruby.com/plans-and-pricing/) | Personas | $250/mes por 50 min | 60 segundos, redondeado hacia arriba | $720 | $1,725 |
+| [Ruby](https://www.ruby.com/plans-and-pricing/) | Personas | $255/mes por 50 min | 60 segundos, redondeado hacia arriba | $740 | $1,770 |
 | [PATLive](https://www.patlive.com/pricing/) | Personas | $49/mes + $2.99/min | Primer minuto, luego tramos de 6 segundos | $349 | $759 |
 | [Smith.ai Virtual Front Desk](https://smith.ai/pricing/receptionists) | Personas | $300/mes por 30 llamadas | Por llamada | $415 | $915 |
-| [Abby Connect](https://www.abby.com/pricing/) | Personas e IA | $165/mes por 50 Abby Minutes | 30 segundos | $599 (solo personas) | $1,380 (solo personas) |
-| [Smith.ai AI Receptionist](https://smith.ai/pricing/ai-receptionist) | IA, con paso a personas | $0 por 25 llamadas | Por llamada | $45 | $212.50 |
+| [Abby Connect](https://www.abby.com/pricing/) | Personas e IA | $164/mes por 50 Abby Minutes | 30 segundos | $599 (solo personas) | $1,380 (solo personas) |
+| [Smith.ai AI Receptionist](https://smith.ai/pricing/ai-receptionist) | IA, con paso a personas | $50/mes por 25 llamadas | Por llamada | $95 | $212.50 |
 | [Lexidesk](https://lexidesk.ai/pricing) | IA, legal | Precio a pedido | Cuota mensual según volumen | A pedido | A pedido |
 | [Upfirst](https://upfirst.ai/pricing) | IA | $24.95/mes por 30 llamadas | Por llamada | $39.95 | $69.95 |
 | [LobbyStack](/es/pricing/) (nuestro) | IA | $30/mes por 150 min | Por segundo | $40 | $100 |
@@ -83,7 +83,7 @@ La página principal de Answering Legal dice que sus recepcionistas atienden exc
 
 ### Alert Communications: el mejor para contratos de honorarios
 
-Alert Communications muestra cuatro planes en su [página de planes](https://www.alertcommunications.com/plans/). Basic cuesta $240 al mes por 100 minutos de toma de mensajes, y Advanced cuesta $590 por 250 minutos con admisión. Premier agrega la gestión de contratos de honorarios a $75 por contrato, y la página muestra su cuota mensual como $550 y como $575, así que confirme cuál aplica. Alert Go cobra $2.50 por minuto más $100 por contrato, sin mínimo mensual. La página no publica tarifa de excedente y advierte que pueden aplicar cargos por uso adicional, excedentes, configuración y complementos. No nombra software de gestión ni idiomas.
+Alert Communications muestra cuatro planes en su [página de planes](https://www.alertcommunications.com/plans/). Basic cuesta $240 al mes por 100 minutos de toma de mensajes, y Advanced cuesta $590 por 250 minutos con admisión. Premier cuesta $575 al mes por 250 minutos y agrega la gestión de contratos de honorarios a $75 por contrato. Alert Go cobra $2.50 por minuto más $100 por contrato, sin mínimo mensual. La página no publica tarifa de excedente y advierte que pueden aplicar cargos por uso adicional, excedentes, configuración y complementos. No nombra software de gestión ni idiomas.
 
 ### Veza Reception: el mejor precio legal publicado
 
@@ -91,7 +91,7 @@ Veza Reception es el único especialista legal de esta guía que publica sus tar
 
 ### Ruby: el mejor para español a cualquier hora
 
-Los planes de Ruby solo cambian en minutos: $250 por 50, $395 por 100, $720 por 200 y $1,725 por 500 ([página de precios](https://www.ruby.com/plans-and-pricing/)). Ruby incluye español las 24 horas sin costo extra, y la página de precios no muestra tarifas de configuración ni recargos fuera de horario. La [página legal](https://www.ruby.com/industries/legal/) de Ruby cubre admisión, agenda y preguntas de clientes. Su [página de integraciones](https://www.ruby.com/solutions/integrations/) llama a Clio una integración nativa y también nombra MyCase y Lawmatics. El minuto adicional cuesta de $4.00 a $5.40 según el plan ([centro de ayuda](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan), revisado el 10 de octubre de 2026). Según sus términos, Ruby redondea cada llamada a 60 segundos y cobra las notas posteriores a la llamada como tiempo de llamada.
+Los planes de Ruby solo cambian en minutos: $255 por 50, $405 por 100, $740 por 200 y $1,770 por 500 ([página de precios](https://www.ruby.com/plans-and-pricing/)). Ruby incluye español las 24 horas sin costo extra, y la página de precios no muestra tarifas de configuración ni recargos fuera de horario. La [página legal](https://www.ruby.com/industries/legal/) de Ruby cubre admisión, agenda y preguntas de clientes. Su [página de integraciones](https://www.ruby.com/solutions/integrations/) llama a Clio una integración nativa y también nombra MyCase y Lawmatics. El minuto adicional cuesta de $4.10 a $5.55 según el plan ([centro de ayuda](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan), revisado el 7 de diciembre de 2026). Según sus términos, Ruby redondea cada llamada a 60 segundos y cobra las notas posteriores a la llamada como tiempo de llamada.
 
 ### PATLive: la mejor tabla de tarifas con integraciones legales
 
@@ -103,15 +103,15 @@ Las recepcionistas humanas de Smith.ai cobran por llamada: $300 por 30 llamadas,
 
 ### Abby Connect: la mejor mezcla de personas e IA
 
-Abby Connect vende recepcionistas humanas y con IA en un mismo plan: $165 por 50 Abby Minutes, $329 por 100, $599 por 200 y $1,380 por 500, sin tarifa de configuración ([página de precios](https://www.abby.com/pricing/)). Un minuto con una persona usa un Abby Minute, un minuto con la IA usa la mitad, y las llamadas se cobran en [tramos de 30 segundos](https://www.abby.com/products/human-receptionist/). Su [página legal](https://www.abby.com/industries/legal/) dice que las recepcionistas siguen su guion de admisión y reservan consultas, en inglés y español en todos los planes. Nombra Clio, MyCase, Lawmatics, PracticePanther y Smokeball. Los minutos extra se cobran a la tarifa de su plan, y Abby no publica una cifra en dólares.
+Abby Connect vende recepcionistas humanas y con IA en un mismo plan: $164 por 50 Abby Minutes, $329 por 100, $599 por 200 y $1,380 por 500, sin tarifa de configuración ([página de precios](https://www.abby.com/pricing/)). Un minuto con una persona usa un Abby Minute, un minuto con la IA usa la mitad, y las llamadas se cobran en [tramos de 30 segundos](https://www.abby.com/products/human-receptionist/). Su [página legal](https://www.abby.com/industries/legal/) dice que las recepcionistas siguen su guion de admisión y reservan consultas, en inglés y español en todos los planes. Nombra Clio, MyCase, Lawmatics, PracticePanther y Smokeball. Los minutos extra se cobran a la tarifa de su plan, y Abby no publica una cifra en dólares.
 
 ## ¿Existe una recepcionista con IA para despachos de abogados?
 
 Sí. Lexidesk hace admisión por IA solo para despachos de abogados. Smith.ai, Abby Connect y Upfirst ofrecen recepcionistas con IA con páginas legales y enlaces a Clio. LobbyStack contesta, toma los datos de la primera llamada y reserva consultas, sin enlace con software de gestión del despacho. Ninguna de las páginas de IA que revisamos menciona la revisión de conflictos.
 
-### Smith.ai AI Receptionist: el mejor inicio gratis con IA
+### Smith.ai AI Receptionist: la mejor IA con recepcionistas humanas detrás
 
-La [AI Receptionist](https://smith.ai/pricing/ai-receptionist) de Smith.ai es gratis para 25 llamadas reales al mes, y después cuesta $3.00 por llamada. Pro cuesta $150 por 75 llamadas, y después $2.50 por llamada. Todos los planes incluyen filtrado y admisión de prospectos, agenda, enrutamiento de llamadas e integraciones nativas, entre ellas Clio, y la [página de integraciones](https://smith.ai/integrations) de Smith.ai también asocia MyCase al producto de IA. La IA habla inglés y español y puede pasar la llamada a los agentes humanos de Smith.ai, sin cargo de escalamiento publicado. Los planes de autoservicio piden 30 días de aviso para cancelar.
+El plan Basic de la [AI Receptionist](https://smith.ai/pricing/ai-receptionist) de Smith.ai cuesta $50 al mes por 25 llamadas reales, y después $3.00 por llamada, con garantía de devolución de 30 días. Pro cuesta $150 por 75 llamadas, y después $2.50 por llamada. Todos los planes incluyen calificación y admisión de prospectos, agenda de citas, enrutamiento de llamadas y paso a una persona: la IA puede transferir la llamada a los agentes humanos de Smith.ai en Norteamérica sin cargo de escalamiento publicado. La página de precios no nombra software de gestión legal, así que pregunte con qué herramientas se conecta la IA. Los planes son mes a mes y piden 30 días de aviso para cancelar.
 
 ### Lexidesk: la mejor IA hecha solo para despachos
 
@@ -119,7 +119,7 @@ El agente de IA de Lexidesk contesta llamadas y el chat del sitio las 24 horas, 
 
 ### Upfirst: el precio por llamada más bajo con IA
 
-Upfirst cobra por llamada: $24.95 al mes por 30 llamadas, $59.95 por 90, $159.95 por 300 y $299 por 600 ([página de precios](https://upfirst.ai/pricing)). El spam y las llamadas de menos de 15 segundos no cuentan. Su [página para despachos](https://upfirst.ai/industries/law-firms) dice que la IA hace la admisión legal y agenda consultas, se conecta a Clio para la agenda, y llega a MyCase, Lawmatics y Clio Grow por Zapier. Upfirst admite más de 35 idiomas, español incluido, y ofrece una prueba gratis de 14 días sin tarjeta.
+Upfirst cobra por llamada: $24.95 al mes por 30 llamadas, $59.95 por 90, $159.95 por 300 y $299 por 600 ([página de precios](https://upfirst.ai/pricing)). El spam y las llamadas de menos de 15 segundos no cuentan. Su [página para despachos](https://upfirst.ai/industries/law-firms) dice que la IA hace la admisión legal y agenda consultas, se conecta a Clio para la agenda, y llega a MyCase, Lawmatics y Clio Grow por Zapier. Upfirst admite más de 35 idiomas, español incluido, y ofrece una prueba gratis de 14 días o 100 llamadas, lo que llegue primero, sin tarjeta.
 
 ### LobbyStack (nuestro): la mejor IA económica para desborde y llamadas fuera de horario
 
@@ -131,7 +131,7 @@ Estos límites importan para un despacho. LobbyStack no tiene integración con C
 
 ## ¿Cuánto cuesta un servicio de atención telefónica para abogados?
 
-Con 40 llamadas de cinco minutos al mes, los servicios con personas y precios completos cuestan de $349 a $720, y los servicios con IA de $39.95 a $45. Con 100 llamadas, los servicios con personas van de $759 a $1,725, y los de IA de $69.95 a $212.50. Answering Legal, LEX Reception y Lexidesk cotizan a pedido, y Alert no publica su tarifa de excedente.
+Para 40 llamadas de cinco minutos al mes, un servicio de atención telefónica para abogados cuesta de $349 a $740 con recepcionistas humanas y de $39.95 a $95 con IA. Con 100 llamadas, los servicios con personas van de $759 a $1,770, y los de IA de $69.95 a $212.50. Answering Legal, LEX Reception y Lexidesk cotizan a pedido, y Alert no publica su tarifa de excedente.
 
 Para precios fuera del sector legal, vea [cuánto cuesta un servicio de atención telefónica](/es/blog/how-much-does-an-answering-service-cost/).
 
@@ -144,10 +144,10 @@ Cada línea muestra la opción más barata para 40 llamadas (200 minutos) y desp
 - **Smith.ai Virtual Front Desk:** $300 + 10 x $11.50 = $415; $810 + 10 x $10.50 = $915. Revisar conflictos en cada llamada suma $20, luego $50, y reservar citas en cada llamada suma $60, luego $150.
 - **Alert Communications:** $590 por 250 minutos en Advanced, con admisión; con 500 minutos, Advanced más 250 minutos a una tarifa que Alert no publica
 - **Abby Connect:** $599 por 200 minutos con personas; $1,380 por 500. Si la IA toma todas las llamadas, 200 minutos usan 100 Abby Minutes, que caben en el plan de $329.
-- **Ruby:** $720 por 200 minutos; $1,725 por 500
+- **Ruby:** $740 por 200 minutos; $1,770 por 500
 - **Upfirst:** $24.95 + 10 x $1.50 = $39.95; $59.95 + 10 x $1.00 = $69.95
 - **LobbyStack (nuestro):** $30 + 50 x $0.20 = $40; $100 en Starter ($30 + 350 x $0.20) o en Pro
-- **Smith.ai AI Receptionist:** plan Gratis más 15 x $3.00 = $45; Pro, $150 + 25 x $2.50 = $212.50
+- **Smith.ai AI Receptionist:** Basic, $50 + 15 x $3.00 = $95; Pro, $150 + 25 x $2.50 = $212.50
 
 ### Cargos que cambian la factura
 
@@ -157,7 +157,7 @@ LobbyStack no cobra tarifa de configuración en ningún plan. En Starter y Pro, 
 
 ## ¿Qué servicios se sincronizan con Clio, MyCase y Lawmatics?
 
-La mayoría de los servicios con personas de esta guía nombran los tres. LEX Reception, PATLive, Abby Connect, Ruby y el servicio humano de Smith.ai nombran Clio, MyCase y Lawmatics, y Answering Legal nombra Clio Grow, MyCase y Lawmatics. Entre las opciones con IA, Lexidesk se enlaza con Clio y Lawmatics, la IA de Smith.ai con Clio y MyCase, y Upfirst con Clio. LobbyStack no se conecta con ninguno.
+La mayoría de los servicios con personas de esta guía nombran los tres. LEX Reception, PATLive, Abby Connect, Ruby y el servicio humano de Smith.ai nombran Clio, MyCase y Lawmatics, y Answering Legal nombra Clio Grow, MyCase y Lawmatics. Entre las opciones con IA, Lexidesk se enlaza con Clio y Lawmatics, y Upfirst con Clio. LobbyStack no se conecta con ninguno.
 
 | Servicio | Clio | MyCase | Lawmatics | Notas |
 |---|---|---|---|---|
@@ -169,7 +169,7 @@ La mayoría de los servicios con personas de esta guía nombran los tres. LEX Re
 | PATLive | Sí | Sí | Sí | También PracticePanther, Smokeball, RocketMatter, CasePeer, Litify y ZolaSuite/CaretLegal |
 | Smith.ai Virtual Front Desk | Nativa | Nativa | Nativa | Zapier para más de 7,000 herramientas |
 | Abby Connect | Sí | Sí | Sí | Los datos de admisión se sincronizan con Clio Grow y Lawmatics |
-| Smith.ai AI Receptionist | Nativa | Nombrada | No nombrada | La página de precios nombra Clio; la de integraciones asocia MyCase |
+| Smith.ai AI Receptionist | Pregunte | Pregunte | Pregunte | La página de precios no nombra software de gestión legal |
 | Lexidesk | Clio Grow y Clio Manage | No nombrado | Nativa | También HubSpot y HighLevel |
 | Upfirst | Directa, para la agenda | Zapier o acción personalizada | Por Zapier | Acciones personalizadas para otras herramientas; plan no indicado |
 | LobbyStack (nuestro) | No | No | No | Webhooks firmados para 6 eventos y una API REST |
@@ -207,7 +207,7 @@ Saque de su factura telefónica la cantidad de llamadas del mes pasado y su dura
 
 ### 2. Haga tres llamadas de prueba durante el periodo de prueba
 
-Llame a cada finalista como un prospecto nuevo de lesiones personales a las 9 p. m., como un cliente actual con audiencia mañana y como alguien que habla español. Revise quién contestó, qué datos tomó y si la llamada urgente llegó a un abogado. Pruebas: Veza y PATLive duran 14 días, Answering Legal da 400 minutos gratis, Upfirst dura 14 días sin tarjeta, el plan de IA Gratis de Smith.ai cubre 25 llamadas al mes y LobbyStack Gratis le da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días.
+Llame a cada finalista como un prospecto nuevo de lesiones personales a las 9 p. m., como un cliente actual con audiencia mañana y como alguien que habla español. Revise quién contestó, qué datos tomó y si la llamada urgente llegó a un abogado. Pruebas: Veza y PATLive duran 14 días, Answering Legal da 400 minutos gratis, Upfirst dura 14 días o 100 llamadas sin tarjeta, el plan Basic de IA de Smith.ai tiene garantía de devolución de 30 días y LobbyStack Gratis le da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días.
 
 ### 3. Lea las condiciones de cobro
 
@@ -233,7 +233,7 @@ No debería, y sus instrucciones deben decirlo. Haga que la recepcionista diga q
 
 ### ¿Existe un servicio de atención telefónica legal gratis?
 
-Ningún servicio con personas de esta guía es gratis, y las pruebas son lo más cercano: Veza y PATLive ofrecen 14 días, y Answering Legal ofrece 400 minutos gratis. El plan de IA Gratis de Smith.ai cubre 25 llamadas reales al mes. LobbyStack Gratis le da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, así que puede contestar la línea del despacho durante dos semanas si la desvía.
+Ningún servicio con personas de esta guía es gratis, y las pruebas son lo más cercano: Veza y PATLive ofrecen 14 días, y Answering Legal ofrece 400 minutos gratis. Los planes de IA de Smith.ai empiezan en $50 al mes por 25 llamadas. LobbyStack Gratis le da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, así que puede contestar la línea del despacho durante dos semanas si la desvía.
 
 ### ¿Puedo usar un servicio de atención telefónica legal solo fuera de horario?
 
@@ -241,9 +241,9 @@ Sí. Configure con su operador el desvío de llamadas cuando cierre el despacho 
 
 ## Cómo revisamos estos servicios
 
-Actualizado el 10 de octubre de 2026. Tomamos cada precio, unidad de cobro e integración de la página de precios, la página legal o la página de integraciones del propio proveedor, el 9 o el 10 de octubre de 2026. Marcamos como "precio a pedido" los servicios que solo cotizan, y comparamos precios por llamada y por minuto solo con el patrón de llamadas de arriba. Las cifras de LobbyStack vienen de su [página de precios](/es/pricing/). Algunas listas bien posicionadas muestran precios viejos: la de MyCase, actualizada en enero de 2026, muestra $235 y $245 para el plan de 50 minutos de Ruby, que hoy cuesta $250. Nuestra próxima revisión de precios será en enero de 2027.
+Actualizado el 7 de diciembre de 2026. Ese día volvimos a tomar cada precio y unidad de cobro de la página de precios o del centro de ayuda del propio proveedor. Los datos de integraciones y de las páginas legales vienen de nuestra revisión del 9 y el 10 de octubre de 2026. Marcamos como "precio a pedido" los servicios que solo cotizan, y comparamos precios por llamada y por minuto solo con el patrón de llamadas de arriba. Las cifras de LobbyStack vienen de su [página de precios](/es/pricing/). Algunas listas bien posicionadas muestran precios viejos: la de MyCase, actualizada en enero de 2026, muestra $235 y $245 para el plan de 50 minutos de Ruby, que hoy cuesta $255. Nuestra próxima revisión de precios será en marzo de 2027.
 
-Fuentes, todas consultadas el 9 o el 10 de octubre de 2026:
+Fuentes, con las páginas de precios consultadas el 7 de diciembre de 2026 y las demás el 9 o el 10 de octubre de 2026:
 
 - Answering Legal: [página principal](https://www.answeringlegal.com/), [precios](https://www.answeringlegal.com/answering-service-pricing-plans), [integraciones](https://www.answeringlegal.com/integrations)
 - LEX Reception: [página principal](https://www.lexreception.com/)
