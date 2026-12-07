@@ -246,6 +246,32 @@ describe("live delegation", () => {
       await vi.waitFor(() => expect(domain.recordUnansweredQuestion).toHaveBeenCalledTimes(1));
       expect(domain.recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ question: "allergy testing" }));
     });
+
+    // After an empty search, the agent searches once more in other words. Each
+    // search, and the answer's question, put the same question on the list.
+    const search = (query: string, id: string): LanguageModelV4GenerateResult => ({ ...toolCall("searchKnowledge", { query }), content: [{ type: "tool-call", toolCallId: id, toolName: "searchKnowledge", input: JSON.stringify({ query }) }] });
+    it.each([
+      ["found nothing either", { outcome: "empty", matches: [] }],
+      ["found passages that don't answer", { outcome: "found", matches: [{ title: "Services", content: "Checkups and vaccinations." }] }],
+    ])("saves one question when a search found nothing and the next %s", async (_case, second) => {
+      domain.searchKnowledgeEvidence.mockResolvedValueOnce({ outcome: "empty", matches: [] }).mockResolvedValueOnce(second as never);
+      await delegate([search("allergy testing", "call_1"), search("allergy panel", "call_2"), reply(JSON.stringify(fields))], "Do you do allergy testing?", { structuredLiveAnswers: true });
+
+      await vi.waitFor(() => expect(domain.recordUnansweredQuestion).toHaveBeenCalled());
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(domain.recordUnansweredQuestion).toHaveBeenCalledTimes(1);
+      expect(domain.recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ question: "allergy testing" }));
+    });
+
+    it("saves one question when two searches in the same step found nothing", async () => {
+      domain.searchKnowledgeEvidence.mockResolvedValueOnce({ outcome: "empty", matches: [] }).mockResolvedValueOnce({ outcome: "empty", matches: [] });
+      const both = { ...search("allergy testing", "call_1"), content: [...search("allergy testing", "call_1").content, ...search("allergy panel", "call_2").content] };
+      await delegate([both, reply(JSON.stringify(fields))], "Do you do allergy testing?", { structuredLiveAnswers: true });
+
+      await vi.waitFor(() => expect(domain.recordUnansweredQuestion).toHaveBeenCalled());
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(domain.recordUnansweredQuestion).toHaveBeenCalledTimes(1);
+    });
   });
 
   // An endpoint without structured answers keeps the tool. The loop stops

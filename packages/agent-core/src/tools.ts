@@ -170,6 +170,29 @@ function latestSearch(messages: readonly ModelMessage[]): "empty" | "failed" | "
   return undefined;
 }
 
+function lastUserMessage(messages: readonly ModelMessage[]): ModelMessage | undefined {
+  for (let index = messages.length - 1; index >= 0; index -= 1) if (messages[index]!.role === "user") return messages[index];
+  return undefined;
+}
+
+/**
+ * Whether a tool already put a question on the list since the person's last
+ * message: a search that found nothing, or a save.
+ */
+function savedSinceLastMessage(messages: readonly ModelMessage[]): boolean {
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    const message = messages[index]!;
+    if (message.role === "user") return false;
+    if (message.role !== "tool") continue;
+    for (const part of message.content) {
+      if (part.type !== "tool-result" || part.output.type !== "json") continue;
+      const value = part.output.value as { outcome?: unknown; ok?: unknown } | null;
+      if (part.toolName === "searchKnowledge" ? value?.outcome === "empty" : part.toolName === "saveUnansweredQuestion" && value?.ok === true) return true;
+    }
+  }
+  return false;
+}
+
 export const SEARCH_KNOWLEDGE_DESCRIPTION = "Look up any business-specific fact not in your instructions: prices, policies, parking, payment methods, what to bring, and so on. Never guess. Make the query self-contained. Put a translation in restatements in the same call rather than searching again.";
 
 /** The searchKnowledge tool's input. Every phrasing is searched at once, so restatements add no step to a call. */
@@ -246,6 +269,19 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
   }
 
   const recordKnowledgeMiss = unansweredQuestionRecorder(context);
+  // One unanswered question per request. After an empty search, a second
+  // search in other words, or a save, put the same question on the list
+  // twice. A request runs from the person's latest message in a chat, or from
+  // the delegation's prompt on a call. Searches in the same step don't see
+  // each other's results, so the request's user message also marks a save:
+  // every step passes the same message objects.
+  const savedRequests = new WeakSet<object>();
+  const saveOncePerRequest = (messages: readonly ModelMessage[], question: string) => {
+    const request = lastUserMessage(messages);
+    if (savedSinceLastMessage(messages) || (request && savedRequests.has(request))) return;
+    if (request) savedRequests.add(request);
+    recordKnowledgeMiss(question);
+  };
 
   const tools: ToolSet = {
     getBusinessHours: tool({
@@ -287,10 +323,10 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
     searchKnowledge: tool({
       description: SEARCH_KNOWLEDGE_DESCRIPTION,
       inputSchema: searchKnowledgeInput,
-      execute: async ({ query, restatements }) => {
+      execute: async ({ query, restatements }, { messages }) => {
         const result = await searchKnowledge(query, restatements);
         // "empty" means the search ran and found nothing; "unavailable" is our failure, not a gap in the knowledge.
-        if (result.outcome === "empty") recordKnowledgeMiss(query);
+        if (result.outcome === "empty") saveOncePerRequest(messages, query);
         return result;
       },
     }),
@@ -307,8 +343,9 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
         // Without a search, the agent judged from the profile alone.
         if (search === undefined) return { ok: false as const, reason: "Not saved: search for it with searchKnowledge first. Save it only if what the search finds doesn't answer it." };
         if (search === "failed") return { ok: false as const, reason: "Not saved: the search failed, so it isn't known whether the business's information answers this. Say you can't check that right now." };
-        // A search that found nothing saved the question already, in its own words.
-        if (search !== "empty") recordKnowledgeMiss(question);
+        // Does nothing when a search in this request found nothing: that
+        // search saved the question already, in its own words.
+        saveOncePerRequest(messages, question);
         return { ok: true as const };
       },
     }),

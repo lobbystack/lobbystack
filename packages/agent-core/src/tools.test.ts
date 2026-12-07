@@ -610,12 +610,19 @@ describe("unanswered questions", () => {
       expect(recordUnansweredQuestion).not.toHaveBeenCalled();
     });
 
-    it("goes by the latest search, with other tools in between", async () => {
+    it("saves one question per request, with other tools in between", async () => {
       const hours = { role: "tool", content: [{ type: "tool-result", toolCallId: "hours", toolName: "getBusinessHours", output: { type: "json", value: { openNow: true } } }] };
       const asked = { role: "user", content: "Which license is it under?" };
+      const saved = { role: "tool", content: [{ type: "tool-result", toolCallId: "save", toolName: "saveUnansweredQuestion", output: { type: "json", value: { ok: true } } }] };
       await save({ channel: "web_chat", conversationId: "chat_1" }, [asked, searchResult("empty"), hours]);
       expect(recordUnansweredQuestion).not.toHaveBeenCalled();
-      await save({ channel: "web_chat", conversationId: "chat_1" }, [asked, searchResult("empty"), searchResult("found"), hours]);
+      // The empty search saved the question in its own words.
+      await expect(save({ channel: "web_chat", conversationId: "chat_1" }, [asked, searchResult("empty"), searchResult("found"), hours])).resolves.toEqual({ ok: true });
+      expect(recordUnansweredQuestion).not.toHaveBeenCalled();
+      await save({ channel: "web_chat", conversationId: "chat_1" }, [asked, searchResult("found"), saved, searchResult("found")]);
+      expect(recordUnansweredQuestion).not.toHaveBeenCalled();
+      // An empty search or a save for an earlier message was about another question.
+      await save({ channel: "web_chat", conversationId: "chat_1" }, [{ role: "user", content: "Do you have parking?" }, searchResult("empty"), saved, asked, searchResult("found")]);
       expect(recordUnansweredQuestion).toHaveBeenCalledOnce();
       // A search for an earlier message was about another question, so this one wasn't searched.
       await expect(save({ channel: "web_chat", conversationId: "chat_1" }, [{ role: "user", content: "Do you have parking?" }, searchResult("found"), asked, hours])).resolves.toMatchObject({ ok: false });
