@@ -64,6 +64,24 @@
       "what": "Gornji red prikazuje pozive, današnje termine i prosečno trajanje poziva.",
       "does": "Grafikon prati pozive i poruke kroz vreme, po agentu ako ih imate više.",
       "how": "Izaberite period i interval da uporedite dva perioda."
+    },
+    "partner_packages": {
+      "title": "Šta Vam klijenti plaćaju",
+      "what": "Ponuda određuje mesečnu cenu i minute i četove koje uključuje.",
+      "does": "Firme plaćaju na Vaš Stripe nalog, u ime Vaše kompanije.",
+      "how": "Izaberite ponudu za svaku firmu na stranici Firme ili sami naplatite firmi."
+    },
+    "partner_demos": {
+      "title": "Pokažite agenta potencijalnim klijentima pre kupovine",
+      "what": "Demo je agent napravljen na osnovu veb-sajta potencijalnog klijenta.",
+      "does": "Objavite ga i pošaljite link. Potencijalni klijent ga poziva iz pregledača, na Vašoj adresi.",
+      "how": "Kada ga potencijalni klijent preuzme, demo postaje jedna od Vaših firmi."
+    },
+    "partner_templates": {
+      "title": "Pokrenite nove klijente sa podešavanjem koje već imate",
+      "what": "Šablon kopira podešavanja agenta, radno vreme, usluge, pravila i znanje jedne firme.",
+      "does": "Izaberite šablon kada pravite firmu i ona počinje sa tim podešavanjem.",
+      "how": "Sačuvajte ga ovde ili iz menija firme na stranici Firme."
     }
   },
   "sample": {
@@ -164,6 +182,46 @@
       "chart": "Pozivi i poruke",
       "messages": "Poruke",
       "range": "Poslednjih 30 dana"
+    },
+    "partnerPackages": {
+      "title": "Ponude",
+      "add": "Napravi ponudu",
+      "package": "Ponuda",
+      "price": "Cena",
+      "allowance": "Svakog meseca",
+      "starter": "Osnovna",
+      "frontDesk": "Recepcija",
+      "busyOffice": "Prometna ordinacija",
+      "perMonth": "{{price}}/mesečno",
+      "included": "{{minutes}} min · {{chats}} četova"
+    },
+    "partnerDemos": {
+      "title": "Demoi",
+      "add": "Kreiraj demo",
+      "published": "Objavljen",
+      "ready": "Spreman za objavu",
+      "claimed": "Preuzet",
+      "open": "Otvori"
+    },
+    "partnerTemplates": {
+      "title": "Šabloni",
+      "add": "Sačuvaj šablon",
+      "template": "Šablon",
+      "contents": "Šta podešava",
+      "dental": "Stomatološka ordinacija",
+      "plumbing": "Vodoinstalater",
+      "law": "Advokatska kancelarija",
+      "agentSettings": "Podešavanja agenta",
+      "hours": "Radno vreme",
+      "services_one": "{{count}} usluga",
+      "services_few": "{{count}} usluge",
+      "services_other": "{{count}} usluga",
+      "rules_one": "{{count}} pravilo",
+      "rules_few": "{{count}} pravila",
+      "rules_other": "{{count}} pravila",
+      "faqs_one": "{{count}} često pitanje",
+      "faqs_few": "{{count}} česta pitanja",
+      "faqs_other": "{{count}} čestih pitanja"
     }
   }
 }

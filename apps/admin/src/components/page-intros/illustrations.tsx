@@ -105,6 +105,7 @@ function useFormatters() {
     weekday: (date: Date) => new Intl.DateTimeFormat(locale, { weekday: "short" }).format(date),
     dayNumber: (date: Date) => new Intl.DateTimeFormat(locale, { day: "numeric" }).format(date),
     price: (value: number) => new Intl.NumberFormat(locale, { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value),
+    number: (value: number) => new Intl.NumberFormat(locale).format(value),
     day,
   };
 }
@@ -426,6 +427,83 @@ export function EmployeesIllustration() {
             <><Initials name={employee.name} /><span className="flex min-w-0 flex-col"><span className="truncate type-item-title">{employee.name}</span><span className="truncate type-meta tabular-nums">{employee.phone}</span></span></>,
             <span className="flex min-w-0 gap-1.5 overflow-hidden">{employee.services.map((service) => <Badge key={service} variant="secondary">{service}</Badge>)}</span>,
             <Status variant={employee.working ? "success" : "neutral"}>{t(employee.working ? "sample.employees.working" : "sample.employees.onLeave")}</Status>,
+          ])}
+        />
+      </MiniPage>
+    </IntroScene>
+  );
+}
+
+export function PartnerPackagesIllustration() {
+  const { t } = useTranslation("intros");
+  const { number, price } = useFormatters();
+  const packages: Array<{ key: "starter" | "frontDesk" | "busyOffice"; price: number; minutes: number; chats: number }> = [
+    { key: "starter", price: 99, minutes: 150, chats: 500 },
+    { key: "frontDesk", price: 149, minutes: 300, chats: 1000 },
+    { key: "busyOffice", price: 249, minutes: 600, chats: 2000 },
+  ];
+  return (
+    <IntroScene tone="green">
+      <MiniPage title={t("sample.partnerPackages.title")} action={t("sample.partnerPackages.add")}>
+        <MiniTable
+          headings={[t("sample.partnerPackages.package"), t("sample.partnerPackages.price"), t("sample.partnerPackages.allowance")]}
+          template="minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.4fr)"
+          rows={packages.map((item) => [
+            <span className="truncate type-item-title">{t(`sample.partnerPackages.${item.key}`)}</span>,
+            <span className="type-body tabular-nums">{t("sample.partnerPackages.perMonth", { price: price(item.price) })}</span>,
+            <span className="truncate type-body-muted tabular-nums">{t("sample.partnerPackages.included", { minutes: number(item.minutes), chats: number(item.chats) })}</span>,
+          ])}
+        />
+      </MiniPage>
+    </IntroScene>
+  );
+}
+
+export function PartnerDemosIllustration() {
+  const { t } = useTranslation("intros");
+  const demos: Array<{ name: string; site: string; status: "published" | "ready" | "claimed" }> = [
+    { name: "Harbor Dental", site: "harbor.example.com", status: "published" },
+    { name: "Pier Plumbing", site: "pier.example.com", status: "ready" },
+    { name: "Cedar Law", site: "cedar.example.com", status: "claimed" },
+  ];
+  const variants = { published: "success", ready: "info", claimed: "neutral" } as const;
+  return (
+    <IntroScene tone="amber">
+      <MiniPage title={t("sample.partnerDemos.title")} action={t("sample.partnerDemos.add")}>
+        <div className="flex flex-col gap-3">
+          {demos.map((demo) => (
+            <div className="flex items-center gap-4 rounded-xl border p-4" key={demo.name}>
+              <IconTile icon={Globe} />
+              <div className="flex min-w-0 flex-1 flex-col">
+                <span className="type-item-title">{demo.name}</span>
+                <span className="truncate type-body-muted">{demo.site}</span>
+              </div>
+              <Status variant={variants[demo.status]}>{t(`sample.partnerDemos.${demo.status}`)}</Status>
+              <Button size="sm" tabIndex={-1} variant="outline">{t("sample.partnerDemos.open")}</Button>
+            </div>
+          ))}
+        </div>
+      </MiniPage>
+    </IntroScene>
+  );
+}
+
+export function PartnerTemplatesIllustration() {
+  const { t } = useTranslation("intros");
+  const templates: Array<{ key: "dental" | "plumbing" | "law"; contents: string[] }> = [
+    { key: "dental", contents: [t("sample.partnerTemplates.agentSettings"), t("sample.partnerTemplates.hours"), t("sample.partnerTemplates.services", { count: 6 })] },
+    { key: "plumbing", contents: [t("sample.partnerTemplates.hours"), t("sample.partnerTemplates.services", { count: 4 }), t("sample.partnerTemplates.rules", { count: 3 })] },
+    { key: "law", contents: [t("sample.partnerTemplates.agentSettings"), t("sample.partnerTemplates.faqs", { count: 12 })] },
+  ];
+  return (
+    <IntroScene tone="blue">
+      <MiniPage title={t("sample.partnerTemplates.title")} action={t("sample.partnerTemplates.add")}>
+        <MiniTable
+          headings={[t("sample.partnerTemplates.template"), t("sample.partnerTemplates.contents")]}
+          template="minmax(0,1fr) minmax(0,2fr)"
+          rows={templates.map((template) => [
+            <span className="truncate type-item-title">{t(`sample.partnerTemplates.${template.key}`)}</span>,
+            <span className="flex min-w-0 gap-1.5 overflow-hidden">{template.contents.map((item) => <Badge key={item} variant="secondary">{item}</Badge>)}</span>,
           ])}
         />
       </MiniPage>

@@ -6,6 +6,7 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { useActiveBusiness } from "@/hooks/use-active-business";
+import { invalidateBusinessNumbers, useBusinessNumbers } from "@/hooks/use-business-numbers";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Item, ItemActions, ItemContent, ItemGroup, ItemTitle } from "@/components/ui/item";
@@ -28,6 +29,8 @@ import { useExtraNumbersCheckoutReturn, useStartExtraNumbersCheckout } from "./e
 type NumbersResponse = {
   phoneNumbers: PhoneNumberViewModel[];
   registrationCountries?: string[];
+  /** The countries the number picker lists for this person. */
+  numberCountries?: string[];
   activeClaim?: { id: string; status: string } | null;
   replacement: { usedAt: string | null; activeClaim?: { id: string; status: string } | null };
   /**
@@ -105,7 +108,7 @@ export function LivePhoneNumberSettingsSurface({ agentId }: { agentId?: string }
   const businessId = business?.businessId ?? "";
   const openNumberStep = useOpenNumberStep();
   const canManageTenant = Boolean(business && ["business_owner", "business_admin"].includes(business.role));
-  const numbers = useQuery({ queryKey: ["phone-numbers", businessId], refetchInterval: query => query.state.data?.activeClaim || query.state.data?.replacement.activeClaim || query.state.data?.extraClaim ? 1000 : false, enabled: Boolean(businessId), queryFn: () => requestJson<NumbersResponse>(`/api/phone-numbers?businessId=${encodeURIComponent(businessId)}`) });
+  const numbers = useBusinessNumbers<NumbersResponse>(businessId);
   const can = useBusinessCan();
   const billing = useQuery({ queryKey: ["billing", businessId], enabled: Boolean(businessId) && can("billing"), queryFn: () => requestJson<BillingUsageViewModel>(`/api/billing?businessId=${encodeURIComponent(businessId)}`) });
   const agentNumbers = numbers.data ? numbers.data.phoneNumbers.filter(number => !agentId || number.agentId === agentId) : undefined;
@@ -116,7 +119,8 @@ export function LivePhoneNumberSettingsSurface({ agentId }: { agentId?: string }
   const partnerNumbers = numbers.data?.partnerNumbers ?? null;
   const isReplacement = Boolean(primaryPhoneNumber);
   // An agent without a number, in a workspace that has one, gets another number of its own: an extra number.
-  const businessHasNumber = Boolean(numbers.data?.phoneNumbers.some(number => number.status === "active" && !number.reclaimScheduledAt));
+  // A trial number is the workspace's number too: its release date is only the trial's end.
+  const businessHasNumber = Boolean(numbers.data?.phoneNumbers.some(number => number.status === "active" && (!number.reclaimScheduledAt || number.reclaimReason === "trial")));
   const buysExtra = Boolean(agentId) && !isReplacement && businessHasNumber;
   const extraNumbers = numbers.data?.extraNumbers;
   const extraPriced = Boolean(buysExtra && extraNumbers?.priced);
@@ -171,9 +175,11 @@ export function LivePhoneNumberSettingsSurface({ agentId }: { agentId?: string }
     billingStatus?.phoneNumberReclaimScheduledAt ??
     null;
   const showReclaimBanner = Boolean(hasPhoneNumber && reclaimScheduledAt);
-  const showPaidPlanRequired = buysExtra
+  // While a claim buys the workspace's first number, the page waits for it instead of offering one.
+  const settingUp = !hasPhoneNumber && !buysExtra && Boolean(numbers.data?.activeClaim);
+  const showPaidPlanRequired = !settingUp && (buysExtra
     ? extraNumbers?.refusal === "dedicated_number_requires_paid_plan"
-    : !partnerNumbers && (!hasPhoneNumber || isTrialNumber) && billingStatus != null && !canClaimDedicatedNumber;
+    : !partnerNumbers && (!hasPhoneNumber || isTrialNumber) && billingStatus != null && !canClaimDedicatedNumber);
   // Only a free workspace without a number can start a trial. The number step runs the claim, and offers the plans if the claim refuses.
   const trial = useQuery({ queryKey: ["number-trial", businessId], enabled: Boolean(businessId) && showPaidPlanRequired && !hasPhoneNumber, queryFn: () => requestJson<{ trial: { status: string } }>(`/api/number-trial?businessId=${encodeURIComponent(businessId)}`) });
   const offersFreeTrial = showPaidPlanRequired && !hasPhoneNumber && !buysExtra && trial.data?.trial?.status === "available";
@@ -208,8 +214,7 @@ export function LivePhoneNumberSettingsSurface({ agentId }: { agentId?: string }
   function handleClaimed(result: Extract<ClaimResult, { status: "claimed" }>): void {
     toast.success(t(hasPhoneNumber ? "phoneNumber.toast.changed" : "phoneNumber.toast.added"));
     setIsDialogOpen(false);
-    void queryClient.invalidateQueries({ queryKey: ["phone-numbers", businessId] });
-    void queryClient.invalidateQueries({ queryKey: ["onboarding-primary-number", businessId] });
+    void invalidateBusinessNumbers(queryClient, businessId);
     void result;
   }
 
@@ -258,7 +263,9 @@ export function LivePhoneNumberSettingsSurface({ agentId }: { agentId?: string }
                 <p className="type-body-muted">{t("phoneNumber.extra.unavailable")}</p>
               ) : (
                 <p className="type-body-muted">
-                  {offersFreeTrial || partnerNumbers?.trial
+                  {settingUp
+                    ? t("phoneNumber.picker.claiming")
+                    : offersFreeTrial || partnerNumbers?.trial
                     ? t("phoneNumber.freeTrial.description")
                     : partnerNumberMessage
                     ? t(partnerNumberMessage)
@@ -333,6 +340,7 @@ export function LivePhoneNumberSettingsSurface({ agentId }: { agentId?: string }
                         <PhoneNumberChooser
                           businessId={businessId}
                           claimNumber={numberApi.claimNumber}
+                          countries={numbers.data?.numberCountries ?? []}
                           getErrorMessage={chooserText.getErrorMessage}
                           getInitialNumberSuggestion={numberApi.getInitialNumberSuggestion}
                           labels={buysExtra ? { ...chooserText.labels, select: t("phoneNumber.extra.select") } : chooserText.labels}
