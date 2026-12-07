@@ -300,10 +300,12 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
     // didn't have the detail, and nothing reached the list. Once it has saved,
     // the agent writes its reply, with the part of the answer it has.
     saveUnansweredQuestion: tool({
-      description: "Put a question about the business on the business's list of unanswered questions, so the team can add the answer. Use it when you tell the person the business's information doesn't answer what they asked, for that part only. Not for anything you answered, fully or by a plain conclusion from a fact, not for a general question or a request outside the business, and not when a tool failed.",
+      description: "Put a question about the business on the business's list of unanswered questions, so the team can add the answer. Use it when you tell the person the business's information doesn't answer what they asked, for that part only. Not for anything you answered, fully or by a plain conclusion from a fact, not for a general question or a request outside the business, and not when a tool failed. Search with searchKnowledge first, in this request.",
       inputSchema: z.object({ question: z.string().describe(`The unanswered question, self-contained and short, as the caller would ask it. ${forTeam}`) }),
       execute: async ({ question }, { messages }) => {
         const search = latestSearch(messages);
+        // Without a search, the agent judged from the profile alone.
+        if (search === undefined) return { ok: false as const, reason: "Not saved: search for it with searchKnowledge first. Save it only if what the search finds doesn't answer it." };
         if (search === "failed") return { ok: false as const, reason: "Not saved: the search failed, so it isn't known whether the business's information answers this. Say you can't check that right now." };
         // A search that found nothing saved the question already, in its own words.
         if (search !== "empty") recordKnowledgeMiss(question);
