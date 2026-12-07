@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { PARTNER_PACKAGE_ALLOWANCE_MAX, PARTNER_PACKAGE_NAME_MAX_LENGTH, formatPriceAmount, intlLocale, type PartnerRole, type PartnerStripeStatus } from "@lobbystack/shared";
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { PageHeader } from "@/components/page-header";
+import { refreshPartnerSetup } from "@/components/partner-setup-guide";
 import { useConsolePartner } from "@/components/partner-shell";
 import { useTelemetry } from "@/components/product-analytics";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -117,6 +118,7 @@ export function PartnerPackagesSurface() {
     },
     onSuccess: async (created) => {
       telemetry.track("web.partner.package_created", { partnerId: partner.partnerId, packageId: created.packageId, currency: created.currency, setupFee: created.setupFeeMinor !== null, pathname: pathname ?? "/partner" });
+      refreshPartnerSetup(queryClient, partner.partnerId);
       await invalidate();
       toast.success(t("packages.create.created", { name: created.name }));
       setDraft(EMPTY_DRAFT);

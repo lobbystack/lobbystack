@@ -17,6 +17,50 @@
     "billing": "Billing",
     "settings": "Settings"
   },
+  "setupGuide": {
+    "title": "Getting started",
+    "progress": "{{completed}} of {{total}} done",
+    "minimize": "Minimize",
+    "skip": "Skip",
+    "skipAll": "Skip setup",
+    "skipFailed": "We couldn't skip that. Try again.",
+    "finished": "Setup complete.",
+    "ownerWaiting": "Waiting for the owner to accept",
+    "steps": {
+      "brand": {
+        "title": "Add your brand",
+        "description": "Your logo and color show on the sign-in page and dashboard your clients use.",
+        "action": "Add your logo"
+      },
+      "demo": {
+        "title": "Build a demo",
+        "description": "Make an agent from a prospect's website and send them the link to try it.",
+        "action": "Build a demo"
+      },
+      "payments": {
+        "title": "Connect Stripe",
+        "description": "Your clients pay you through your own Stripe account.",
+        "action": "Connect Stripe",
+        "skip": "I'll bill clients myself"
+      },
+      "package": {
+        "title": "Create a package",
+        "description": "Set a monthly price and the minutes and chats it includes.",
+        "action": "Create a package"
+      },
+      "business": {
+        "title": "Create your first business",
+        "description": "Add a client and invite its owner to sign in at your address.",
+        "action": "Create a business"
+      },
+      "tier": {
+        "title": "Choose a tier",
+        "description": "Paid tiers add minutes, phone numbers and your own domain.",
+        "action": "Compare tiers",
+        "skip": "Stay on Free"
+      }
+    }
+  },
   "roles": {
     "owner": "Owner",
     "admin": "Admin",
@@ -81,7 +125,8 @@
     },
     "empty": {
       "title": "No businesses yet",
-      "memberDescription": "Your team's owners and admins create businesses here."
+      "memberDescription": "Your team's owners and admins create businesses here.",
+      "description": "Create one for each client and invite its owner."
     },
     "create": {
       "action": "Create business",
@@ -294,7 +339,8 @@
     },
     "empty": {
       "title": "No templates yet",
-      "memberDescription": "Your team's owners and admins save templates here."
+      "memberDescription": "Your team's owners and admins save templates here.",
+      "description": "Save a business's setup here to start new businesses from it."
     },
     "save": {
       "action": "Save a template",

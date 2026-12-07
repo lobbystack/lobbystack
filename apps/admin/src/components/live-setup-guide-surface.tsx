@@ -15,6 +15,7 @@ import { KnowledgeForms } from "@/components/knowledge/knowledge-parts";
 import { phoneNumberChooserText } from "@/components/live-phone-number-settings-surface";
 import { PhoneNumberChooser, phoneNumberChooserApi } from "@/components/phone-number-chooser";
 import { useTelemetry } from "@/components/product-analytics";
+import { ProgressRing, StepMarker } from "@/components/setup-guide-parts";
 import { TrialPhoneVerification } from "@/components/trial-phone-verification";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -373,15 +374,4 @@ function NumberPathOffer({ businessId, countries, needsNumberClaim, path, skip, 
   if (active === "partnerUnavailable") return note(tSettings("phoneNumber.partnerNumbersUnavailable.description"));
   if (active === "restricted") return note(tSettings("phoneNumber.countryUnavailable"));
   return note(tSettings("phoneNumber.current.empty"));
-}
-
-function ProgressRing({ completed, total }: { completed: number; total: number }) {
-  const circumference = 2 * Math.PI * 7;
-  const offset = circumference * (1 - (total ? Math.min(completed / total, 1) : 0));
-  return <svg aria-hidden="true" className="size-5 shrink-0 -rotate-90" viewBox="0 0 20 20"><circle className="stroke-border" cx="10" cy="10" fill="none" r="7" strokeWidth="1.75" /><circle className="stroke-foreground transition-[stroke-dashoffset] duration-300" cx="10" cy="10" fill="none" r="7" strokeDasharray={circumference} strokeDashoffset={offset} strokeLinecap="round" strokeWidth="1.75" /></svg>;
-}
-
-function StepMarker({ completed }: { completed: boolean }) {
-  if (completed) return <span className="flex size-6 shrink-0 items-center justify-center text-muted-foreground"><Check aria-hidden="true" className="size-5" /></span>;
-  return <span className="relative flex size-6 shrink-0 items-center justify-center bg-background"><svg aria-hidden="true" className="absolute inset-0 size-6" viewBox="0 0 24 24"><circle className="stroke-foreground" cx="12" cy="12" fill="none" r="10.5" strokeDasharray="6.8 4.2" strokeLinecap="round" strokeWidth="1.5" /></svg></span>;
 }
