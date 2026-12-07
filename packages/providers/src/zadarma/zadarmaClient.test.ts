@@ -69,4 +69,13 @@ describe("ZadarmaClient", () => {
     await expect(fakeFetch(() => new Response("<html>Bad gateway</html>", { status: 502 })).client.get("/v1/direct_numbers/")).rejects.toMatchObject({ status: 502 });
     await expect(fakeFetch(() => new Response("<html>ok</html>", { status: 200 })).client.get("/v1/direct_numbers/")).rejects.toThrow("isn't JSON");
   });
+
+  it("gives up on a request the carrier doesn't answer in time", async () => {
+    const fetch = vi.fn((_input: URL | RequestInfo, init?: RequestInit) => new Promise<Response>((_resolve, reject) => {
+      init?.signal?.addEventListener("abort", () => reject(init.signal!.reason));
+    }));
+    const client = new ZadarmaClient({ key: "test-key", secret, fetch: fetch as typeof globalThis.fetch, timeoutMs: 10 });
+    await expect(client.get("/v1/direct_numbers/")).rejects.toThrow("Zadarma /v1/direct_numbers/ didn't answer within 10 ms.");
+    expect(fetch.mock.calls[0]![1]?.signal).toBeInstanceOf(AbortSignal);
+  });
 });

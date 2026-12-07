@@ -97,9 +97,12 @@ async function buy(tx: DatabaseTransaction, businessId: string, claimId: string,
   });
 }
 
-/** City orders already counted against today's cap, by every business. */
+/** City orders already counted against today's cap, by every business: claims that didn't fail, for numbers no claim had before. */
 async function cityOrdersToday(tx: DatabaseTransaction): Promise<number> {
-  const result = await tx.execute<{ count: number }>(sql`select count(*)::int as count from public.onboarding_number_claim_events where selection_context ? 'city' and created_at > now() - interval '1 day'`);
+  const result = await tx.execute<{ count: number }>(sql`
+    select count(*)::int as count from public.onboarding_number_claim_events claim
+    where claim.selection_context ? 'city' and claim.reserved_at >= now() - interval '1 day' and claim.status <> 'failed'
+      and not exists (select 1 from public.onboarding_number_claim_events earlier where earlier.requested_e164 = claim.requested_e164 and earlier.reserved_at < claim.reserved_at)`);
   return result.rows[0]!.count;
 }
 
@@ -162,6 +165,31 @@ describe.skipIf(!client)("ordering a number by city", { timeout: 30_000 }, () =>
     });
   });
 
+  it("counts only numbers the carrier ordered against the day's cap, not a held number given out again or a failed claim", async () => {
+    await rollbackTest(async (tx) => {
+      const before = await cityOrdersToday(tx);
+      const first = await serbianBusiness(tx);
+      const firstClaim = await order(tx, first, carrier());
+      // Each order commits on its own, so the first claim is earlier than the next. In this one transaction now() doesn't move.
+      await tx.update(onboardingNumberClaimEvents).set({ reservedAt: sql`now() - interval '1 minute'` }).where(eq(onboardingNumberClaimEvents.id, firstClaim));
+      const numberId = await buy(tx, first.businessId, firstClaim);
+      const [bought] = await tx.select({ e164: phoneNumbers.e164, providerPhoneId: phoneNumbers.providerPhoneId }).from(phoneNumbers).where(eq(phoneNumbers.id, numberId));
+      await tx.update(phoneNumbers).set({ status: "reclaimed", voiceEnabled: false, smsEnabled: false }).where(eq(phoneNumbers.id, numberId));
+      const reusing = carrier([{ carrier: "zadarma", providerPhoneId: bought!.providerPhoneId!, e164: bought!.e164 }]);
+      await order(tx, await serbianBusiness(tx), reusing);
+      expect(reusing.take).toHaveBeenCalledOnce();
+      const failedClaim = await order(tx, await serbianBusiness(tx), carrier());
+      await tx.update(onboardingNumberClaimEvents).set({ status: "failed" }).where(eq(onboardingNumberClaimEvents.id, failedClaim));
+      expect(await cityOrdersToday(tx)).toBe(before + 1);
+
+      // Three claims were made, and only the first counts, so a cap of two still leaves room for one more order.
+      vi.stubEnv("NUMBER_ORDERS_PER_DAY", String(before + 2));
+      const provider = carrier();
+      await order(tx, await serbianBusiness(tx), provider);
+      expect(provider.order).toHaveBeenCalledOnce();
+    });
+  });
+
   it("gives a released number to another business, which buys it under the same carrier id", async () => {
     await rollbackTest(async (tx) => {
       const first = await serbianBusiness(tx);
@@ -195,6 +223,21 @@ describe.skipIf(!client)("ordering a number by city", { timeout: 30_000 }, () =>
 
       const second = await serbianBusiness(tx);
       const provider = carrier([{ carrier: "zadarma", providerPhoneId: held!.providerPhoneId!, e164: held!.e164 }]);
+      await order(tx, second, provider);
+      expect(provider.take).not.toHaveBeenCalled();
+      expect(provider.order).toHaveBeenCalledOnce();
+    });
+  });
+
+  it("skips a number another business has a claim in flight for, and orders a new one", async () => {
+    await rollbackTest(async (tx) => {
+      const first = await serbianBusiness(tx);
+      const firstClaim = await order(tx, first, carrier());
+      const [claimed] = await tx.select({ e164: onboardingNumberClaimEvents.requestedE164, status: onboardingNumberClaimEvents.status }).from(onboardingNumberClaimEvents).where(eq(onboardingNumberClaimEvents.id, firstClaim));
+      expect(claimed!.status).toBe("reserved");
+
+      const second = await serbianBusiness(tx);
+      const provider = carrier([{ carrier: "zadarma", providerPhoneId: claimed!.e164.slice(1), e164: claimed!.e164 }]);
       await order(tx, second, provider);
       expect(provider.take).not.toHaveBeenCalled();
       expect(provider.order).toHaveBeenCalledOnce();

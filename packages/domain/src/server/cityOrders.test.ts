@@ -50,11 +50,12 @@ function transaction(options: { earlier?: string; holders?: Record<string, strin
     },
     execute: vi.fn(async (query: unknown) => {
       const text = JSON.stringify(query);
-      if (text.includes("pg_advisory_xact_lock")) { queries.push("lock"); return { rows: [] }; }
-      if (text.includes("resolve_business_by_phone")) {
+      if (text.includes("pg_advisory_xact_lock")) { queries.push(text.includes("number-orders-by-city") ? "city lock" : "lock"); return { rows: [] }; }
+      if (text.includes("city_order_number_free")) {
+        // A number is free when no business holds it or has a claim in flight for it.
         const e164 = Object.keys(options.holders ?? {}).find((number) => text.includes(number));
-        queries.push(`holder ${e164}`);
-        return { rows: [{ business_id: e164 ? options.holders![e164] : null }] };
+        queries.push(`free? ${e164}`);
+        return { rows: [{ free: !e164 || !options.holders![e164] }] };
       }
       if (text.includes("reserve_number_order_slot")) { queries.push("slot"); return { rows: [{ allowed: options.slot ?? true }] }; }
       throw new Error(`unexpected query ${text}`);
@@ -84,7 +85,7 @@ describe("orderAssignedNumberClaim", () => {
     const carrier = provider();
     const run = steps();
     expect(await orderAssignedNumberClaim(context, input, carrier, run)).toBe("claim-1");
-    expect(tx.queries).toEqual(["lock", "savepoint", "slot"]);
+    expect(tx.queries).toEqual(["lock", "savepoint", "city lock", "slot"]);
     expect(run.checks).toHaveBeenCalledOnce();
     expect(run.claimed).toEqual([STAND_IN_E164, "+381210000002"]);
     expect(carrier.order).toHaveBeenCalledWith({ countryCode: "RS", kind: "local", city: "Novi Sad", label: "LobbyStack business-1" });
@@ -116,6 +117,8 @@ describe("orderAssignedNumberClaim", () => {
     const run = steps();
     expect(await orderAssignedNumberClaim(context, input, carrier, run)).toBe("claim-1");
     expect(carrier.listReusable).toHaveBeenCalledWith({ countryCode: "RS", kind: "local", city: "Novi Sad" });
+    // The city-order lock is taken before the held numbers are listed, so another order can't pick the same one.
+    expect(tx.queries.slice(0, 3)).toEqual(["lock", "savepoint", "city lock"]);
     expect(carrier.take).toHaveBeenCalledWith(second);
     expect(carrier.order).not.toHaveBeenCalled();
     // A held number doesn't count against the day's cap.

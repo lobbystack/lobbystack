@@ -46,6 +46,10 @@ const SECRETS: Record<string, string> = {
   S3_SECRET_ACCESS_KEY: ["wJr8Xq2Lz7Vn4Kb9", "Ty3Mp6Hd1Fc5Gs0Ea"].join(""),
 };
 
+// PostHog Logs replaces the value of any attribute whose name contains one of
+// these, case-insensitive: https://posthog.com/docs/logs/pii-scrubbing
+const POSTHOG_REDACTED_KEY_PARTS = ["password", "secret", "token", "authorization", "cookie", "credential", "apikey", "api_key", "access_token", "refresh_token", "bearer", "email"];
+
 const ROUTING = {
   DEPLOYMENT_MODE: "cloud",
   NODE_ENV: "production",
@@ -83,10 +87,16 @@ describe("startupConfig", () => {
       carriers: { twilio: true, telnyx: true },
       routing: { numbers: { ES: "telnyx", IT: "telnyx", "*": "twilio" }, verify: "twilio", lookup: "twilio", alertSms: "twilio" },
       registrationCountries: ["FR", "ES"],
-      features: { email: true, embeddings: true, rerank: "responses:gpt-5.4-nano", firecrawl: true, polar: true, stripeConnect: true, turnstile: true, objectStorage: true },
     });
     expect(summary.missing).toEqual({});
     expect(warning).toBeNull();
+  });
+
+  it("reports only the features each app reads", () => {
+    const env = { ...ROUTING, ...SECRETS };
+    expect(startupConfig("admin", { version: "v", env }).summary.features).toEqual({ embeddings: true, rerank: "responses:gpt-5.4-nano", polar: true, stripeConnect: true, turnstile: true, objectStorage: true });
+    expect(startupConfig("worker", { version: "v", env }).summary.features).toEqual({ email: true, embeddings: true, rerank: "responses:gpt-5.4-nano", firecrawl: true, polar: true, stripeConnect: true, objectStorage: true });
+    expect(startupConfig("admin", { version: "v", env: {} }).summary.features).toEqual({ embeddings: false, rerank: false, polar: false, stripeConnect: false, turnstile: false, objectStorage: false });
   });
 
   it("names the reranker, or says reranking is off", () => {
@@ -99,7 +109,7 @@ describe("startupConfig", () => {
     const admin = startupConfig("admin", { version: "v", env });
     // A listed country whose carrier has no credentials stays in the line, so the warning can name it.
     expect(admin.summary.registrationCountries).toEqual(["FR", "ES"]);
-    expect(admin.warning?.noCredentials).toEqual({ "numbers:ES": "telnyx", "numbers:IT": "telnyx", "registration:ES": "telnyx" });
+    expect(admin.warning?.carriersUnconfigured).toEqual({ "numbers:ES": "telnyx", "numbers:IT": "telnyx", "registration:ES": "telnyx" });
     expect(admin.summary.missing["numbers:ES"]).toEqual(["TELNYX_API_KEY (admin, worker)", "OPENAI_PROJECT_ID (admin, worker)", "TELNYX_PUBLIC_KEY (admin)", "TELNYX_TEXML_WEBHOOK_SECRET (admin)"]);
     expect(admin.summary.missing["numbers:FR"]).toBeUndefined();
     expect(admin.summary.missing["registration:FR"]).toEqual(["TWILIO_REGULATORY_EMAIL (admin)"]);
@@ -157,8 +167,24 @@ describe("logStartupConfig", () => {
     logStartupConfig("worker", { TELEPHONY_NUMBERS: "ES:telnyx", SERVICE_VERSION: "deadbeef" });
     expect(JSON.parse(info.mock.calls[0]![0] as string)).toMatchObject({ event: "startup.config", service: "worker", version: "deadbeef" });
     expect(telemetry.emitInfoLog).toHaveBeenCalledWith("lobbystack-worker", "startup.config", expect.objectContaining({ service: "worker", carriers: JSON.stringify({ twilio: false, telnyx: false, zadarma: false }) }));
-    expect(JSON.parse(warn.mock.calls[0]![0] as string)).toMatchObject({ event: "startup.config_warning", noCredentials: { "numbers:ES": "telnyx" } });
-    expect(telemetry.emitWarnLog).toHaveBeenCalledWith("lobbystack-worker", "startup.config_warning", expect.objectContaining({ noCredentials: JSON.stringify({ "numbers:ES": "telnyx" }) }));
+    expect(JSON.parse(warn.mock.calls[0]![0] as string)).toMatchObject({ event: "startup.config_warning", carriersUnconfigured: { "numbers:ES": "telnyx" } });
+    expect(telemetry.emitWarnLog).toHaveBeenCalledWith("lobbystack-worker", "startup.config_warning", expect.objectContaining({ carriersUnconfigured: JSON.stringify({ "numbers:ES": "telnyx" }) }));
+    info.mockRestore();
+    warn.mockRestore();
+  });
+
+  it("names no attribute in a way PostHog Logs redacts", () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    logStartupConfig("admin", { TELEPHONY_NUMBERS: "ES:telnyx", NUMBER_REGISTRATION_COUNTRIES: "ES", TELEPHONY_VERIFY: "telnyx" });
+    logStartupConfig("worker", { TELEPHONY_NUMBERS: "ES:telnyx", NUMBER_REGISTRATION_COUNTRIES: "ES" });
+    const calls = [...telemetry.emitInfoLog.mock.calls, ...telemetry.emitWarnLog.mock.calls];
+    expect(telemetry.emitWarnLog).toHaveBeenCalledTimes(2);
+    for (const [, , attributes] of calls) {
+      for (const name of Object.keys(attributes as object)) {
+        for (const part of POSTHOG_REDACTED_KEY_PARTS) expect(name.toLowerCase(), `${name} contains "${part}"`).not.toContain(part);
+      }
+    }
     info.mockRestore();
     warn.mockRestore();
   });

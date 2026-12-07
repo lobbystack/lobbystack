@@ -350,7 +350,7 @@ The admin and worker read these variables:
 | `ZADARMA_API_KEY`, `ZADARMA_API_SECRET` | admin, worker | The Zadarma API keys, from **my.zadarma.com/api**. Without them, the deployment has no Zadarma carrier. See [Use Zadarma](#use-zadarma). |
 | `ZADARMA_DOCUMENTS_GROUP_ID` | admin, worker | The id of the documents group in the Zadarma account that a number order goes under. Without it, a search skips Zadarma. |
 | `ZADARMA_SIP_HOST` | admin, worker | The host, and port when it isn't 5060, of the SIP server in `docker/asterisk` that Zadarma sends each number's calls to. |
-| `NUMBER_ORDERS_PER_DAY` | admin | How many numbers customers can order by city in a day, across every business. Defaults to 10. An order past it is refused. |
+| `NUMBER_ORDERS_PER_DAY` | admin | How many new numbers the carrier can be asked for by city in a day, across every business. A held number given out again and a claim that failed don't count. Defaults to 10. An order past it is refused. |
 | `ZADARMA_NUMBER_PURPOSE` | worker | Optional. The purpose each Zadarma order states. Defaults to answering business calls with an AI voice receptionist. |
 | `TELNYX_GB_REQUIREMENT_GROUP_ID`, `TELNYX_AU_REQUIREMENT_GROUP_ID`, `TELNYX_NZ_REQUIREMENT_GROUP_ID`, `TELNYX_RS_REQUIREMENT_GROUP_ID` | admin, worker | The approved Telnyx requirement group a number order in that country goes under, when `TELEPHONY_NUMBERS` sends the country to Telnyx. |
 

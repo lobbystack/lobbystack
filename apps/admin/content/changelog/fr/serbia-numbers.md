@@ -1,7 +1,7 @@
 ---
 title: "Un numéro de téléphone serbe avec un forfait payant"
 description: "Les propriétaires en Serbie peuvent commander un numéro fixe pour leur agent en choisissant une ville."
-pubDate: 2026-11-20
+pubDate: 2026-12-06
 locale: "fr"
 canonicalSlug: "serbia-numbers"
 category: "Produit"

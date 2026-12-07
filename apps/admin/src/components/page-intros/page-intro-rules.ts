@@ -5,6 +5,12 @@ export type PageIntroState = {
   seen: ReadonlySet<PageIntroKey> | null;
   /** The card already shown since the dashboard loaded, if any. */
   shownThisVisit: PageIntroId | null;
+  /**
+   * Whether a page load opens one card at most, as the dashboard does. The
+   * partner console opens each page's card on its first visit instead, since
+   * its setup guide sends a new partner from page to page.
+   */
+  onePerVisit: boolean;
   /** The person's very first dashboard page, which stays clear of cards. */
   firstPageView: boolean;
   /** Onboarding owns the screen until it ends. */
@@ -15,13 +21,14 @@ export type PageIntroState = {
 
 /**
  * Whether a page's intro card may open: once per person and page, at most one
- * card each time the dashboard loads, never during onboarding or a test call,
- * and never on the first page of the person's first visit.
+ * card each time the dashboard loads where the shell asks for that, never
+ * during onboarding or a test call, and never on the first page of the
+ * person's first visit.
  */
 export function shouldShowPageIntro(page: PageIntroId, state: PageIntroState): boolean {
   if (!state.seen || state.onboarding || state.firstPageView || state.testCallActive) return false;
   if (state.seen.has(page)) return false;
-  return state.shownThisVisit === null || state.shownThisVisit === page;
+  return !state.onePerVisit || state.shownThisVisit === null || state.shownThisVisit === page;
 }
 
 /** How a card closed, as the dismissal event reports it. */

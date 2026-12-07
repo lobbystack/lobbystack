@@ -72,6 +72,7 @@ export * from "./partners";
 export * from "./partnerPlatformKeys";
 export * from "./partnerStripe";
 export * from "./partnerBilling";
+export * from "./partnerSetup";
 export * from "./partnerDomains";
 export * from "./partnerNumbers";
 export * from "./extraNumbers";

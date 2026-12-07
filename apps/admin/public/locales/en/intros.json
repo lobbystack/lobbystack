@@ -64,6 +64,24 @@
       "what": "The top row shows calls, today's appointments and the average call length.",
       "does": "The chart tracks calls and messages over time, split by agent when you have several.",
       "how": "Pick a date range and an interval to compare two periods."
+    },
+    "partner_packages": {
+      "title": "What your clients pay you",
+      "what": "A package sets a monthly price and the minutes and chats it includes.",
+      "does": "Businesses pay into your own Stripe account, in your company's name.",
+      "how": "Pick each business's package on Businesses, or bill a business yourself."
+    },
+    "partner_demos": {
+      "title": "Show prospects an agent before they buy",
+      "what": "A demo is an agent built from a prospect's website.",
+      "does": "Publish it and send the link. The prospect calls it in the browser, on your address.",
+      "how": "When the prospect claims it, the demo becomes one of your businesses."
+    },
+    "partner_templates": {
+      "title": "Start new clients from a setup you built",
+      "what": "A template copies a business's agent settings, hours, services, rules and knowledge.",
+      "does": "Pick a template when you create a business, and it starts with that setup.",
+      "how": "Save one here, or from a business's menu on Businesses."
     }
   },
   "sample": {
@@ -162,6 +180,43 @@
       "chart": "Calls and messages",
       "messages": "Messages",
       "range": "Last 30 days"
+    },
+    "partnerPackages": {
+      "title": "Packages",
+      "add": "Create package",
+      "package": "Package",
+      "price": "Price",
+      "allowance": "Each month",
+      "starter": "Starter",
+      "frontDesk": "Front desk",
+      "busyOffice": "Busy office",
+      "perMonth": "{{price}}/month",
+      "included": "{{minutes}} min · {{chats}} chats"
+    },
+    "partnerDemos": {
+      "title": "Demos",
+      "add": "Create demo",
+      "published": "Published",
+      "ready": "Ready to publish",
+      "claimed": "Claimed",
+      "open": "Open"
+    },
+    "partnerTemplates": {
+      "title": "Templates",
+      "add": "Save a template",
+      "template": "Template",
+      "contents": "What it sets up",
+      "dental": "Dental clinic",
+      "plumbing": "Plumber",
+      "law": "Law office",
+      "agentSettings": "Agent settings",
+      "hours": "Hours",
+      "services_one": "{{count}} service",
+      "services_other": "{{count}} services",
+      "rules_one": "{{count}} rule",
+      "rules_other": "{{count}} rules",
+      "faqs_one": "{{count}} FAQ",
+      "faqs_other": "{{count}} FAQs"
     }
   }
 }

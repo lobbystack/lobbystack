@@ -15,6 +15,7 @@ import { KnowledgeForms } from "@/components/knowledge/knowledge-parts";
 import { phoneNumberChooserText } from "@/components/live-phone-number-settings-surface";
 import { PhoneNumberChooser, phoneNumberChooserApi } from "@/components/phone-number-chooser";
 import { useTelemetry } from "@/components/product-analytics";
+import { ProgressRing, StepMarker } from "@/components/setup-guide-parts";
 import { TrialPhoneVerification } from "@/components/trial-phone-verification";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -23,6 +24,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Surface } from "@/components/ui/surface";
 import { isWebsiteImportRunning, isWebsiteImportStalled, WebsiteImportProgress } from "@/components/website-import-progress";
 import { type Activation, useActivation } from "@/hooks/use-activation";
+import { invalidateBusinessNumbers, useBusinessNumbers } from "@/hooks/use-business-numbers";
 import { forwardingCountry } from "@/lib/call-forwarding";
 import { formatDuration } from "@/lib/duration";
 import { formatDateTime } from "@/lib/locale";
@@ -195,7 +197,7 @@ function NumberListStep({ businessId, guide, skip, step, upgrade }: { businessId
   const queryClient = useQueryClient();
   const telemetry = useTelemetry();
   const [forwardingOpen, setForwardingOpen] = useState(false);
-  const numbers = useQuery({ queryKey: ["phone-numbers", businessId], queryFn: () => requestJson<NumbersResponse>(`/api/phone-numbers?businessId=${encodeURIComponent(businessId)}`) });
+  const numbers = useBusinessNumbers<NumbersResponse>(businessId);
   const confirm = useMutation({
     mutationFn: () => requestJson(`/api/setup/forwarding?businessId=${encodeURIComponent(businessId)}`, { method: "POST" }),
     onSuccess: async () => {
@@ -291,7 +293,7 @@ type NumberStepProps = {
 
 function NumberStep({ activation, businessId, needsNumberClaim, numberRestricted, skip, trialAvailable, trialPending, trialPhoneVerified, upgrade }: NumberStepProps) {
   const can = useBusinessCan();
-  const numbers = useQuery({ queryKey: ["phone-numbers", businessId], refetchInterval: (query) => query.state.data?.activeClaim || query.state.data?.replacement.activeClaim ? 1000 : false, queryFn: () => requestJson<NumbersResponse>(`/api/phone-numbers?businessId=${encodeURIComponent(businessId)}`) });
+  const numbers = useBusinessNumbers<NumbersResponse>(businessId);
   const billing = useQuery({ queryKey: ["billing", businessId], enabled: can("billing"), queryFn: () => requestJson<Pick<BillingUsageViewModel, "entitlement">>(`/api/billing?businessId=${encodeURIComponent(businessId)}`) });
   const loading = <Skeleton className="h-24 rounded-xl" />;
   if (!activation || !numbers.data) return loading;
@@ -347,7 +349,7 @@ function NumberPathOffer({ businessId, countries, needsNumberClaim, path, skip, 
   }, [api, businessId, hostTrial, path, queryClient]);
   const claimed = useCallback(() => {
     toast.success(tSettings("phoneNumber.toast.added"));
-    for (const key of ["phone-numbers", "activation", "number-trial", "setup"]) void queryClient.invalidateQueries({ queryKey: [key, businessId] });
+    void invalidateBusinessNumbers(queryClient, businessId);
   }, [businessId, queryClient, tSettings]);
   const offer = (description: string, cta: string, onClick: () => void) => <><StepDescription>{description}</StepDescription><StepActions primary={<Button onClick={onClick} type="button">{cta}</Button>} skip={skip} /></>;
   const note = (text: string) => <><StepDescription>{text}</StepDescription><StepActions skip={skip} /></>;
@@ -372,15 +374,4 @@ function NumberPathOffer({ businessId, countries, needsNumberClaim, path, skip, 
   if (active === "partnerUnavailable") return note(tSettings("phoneNumber.partnerNumbersUnavailable.description"));
   if (active === "restricted") return note(tSettings("phoneNumber.countryUnavailable"));
   return note(tSettings("phoneNumber.current.empty"));
-}
-
-function ProgressRing({ completed, total }: { completed: number; total: number }) {
-  const circumference = 2 * Math.PI * 7;
-  const offset = circumference * (1 - (total ? Math.min(completed / total, 1) : 0));
-  return <svg aria-hidden="true" className="size-5 shrink-0 -rotate-90" viewBox="0 0 20 20"><circle className="stroke-border" cx="10" cy="10" fill="none" r="7" strokeWidth="1.75" /><circle className="stroke-foreground transition-[stroke-dashoffset] duration-300" cx="10" cy="10" fill="none" r="7" strokeDasharray={circumference} strokeDashoffset={offset} strokeLinecap="round" strokeWidth="1.75" /></svg>;
-}
-
-function StepMarker({ completed }: { completed: boolean }) {
-  if (completed) return <span className="flex size-6 shrink-0 items-center justify-center text-muted-foreground"><Check aria-hidden="true" className="size-5" /></span>;
-  return <span className="relative flex size-6 shrink-0 items-center justify-center bg-background"><svg aria-hidden="true" className="absolute inset-0 size-6" viewBox="0 0 24 24"><circle className="stroke-foreground" cx="12" cy="12" fill="none" r="10.5" strokeDasharray="6.8 4.2" strokeLinecap="round" strokeWidth="1.5" /></svg></span>;
 }

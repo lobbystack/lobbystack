@@ -93,6 +93,13 @@ describe("buildLiveInstructions", () => {
     expect(live({ ...demoSnapshot, defaultLocale: "sr" })).toContain("Speak Serbian (Latin script) unless the caller asks to switch");
   });
 
+  it("tells GPT-Live a day that runs midnight to midnight is open 24 hours", () => {
+    const instructions = live({ ...demoSnapshot, hours: [...demoSnapshot.hours.filter((window) => window.dayOfWeek !== 6), { dayOfWeek: 6, openMinutes: 0, closeMinutes: 1440 }] });
+    expect(instructions).toContain("Opening hours (America/Toronto):\nSunday: closed\nMonday: 9:00 AM to 5:00 PM");
+    expect(instructions).toContain("Friday: 9:00 AM to 4:00 PM\nSaturday: open 24 hours");
+    expect(instructions).not.toContain("12:00 AM to 12:00 AM");
+  });
+
   it("gives GPT-Live the hours, services, closures and call start time to answer itself", () => {
     const instructions = live({
       ...demoSnapshot,
@@ -447,6 +454,8 @@ describe("employees", () => {
     const services = [{ id: "svc-1", name: "Colour", durationMinutes: 60 }, { id: "svc-2", name: "Haircut", durationMinutes: 30 }];
     const withHours = { ...withEmployees, services, employees: [{ name: "Ana Petrović", services: ["Colour", "Haircut"], hours: [{ dayOfWeek: 1, openMinutes: 540, closeMinutes: 720 }, { dayOfWeek: 3, openMinutes: 780, closeMinutes: 1020 }] }, { name: "Marko Jovanović", services: ["Haircut"] }] };
     expect(live(withHours)).toContain("Employees: Ana Petrović (all services; works Monday: 9:00 AM to 12:00 PM, Wednesday: 1:00 PM to 5:00 PM), Marko Jovanović (Haircut).");
+    const allDay = { ...withHours, employees: [{ name: "Ana Petrović", services: ["Haircut"], hours: [{ dayOfWeek: 6, openMinutes: 0, closeMinutes: 1440 }] }] };
+    expect(live(allDay)).toContain("Ana Petrović (Haircut; works Saturday: all day)");
     const withTimeOff = { ...withEmployees, timezone: "UTC", employees: [
       { name: "Ana Petrović", services: ["Haircut"], timeOff: [{ startsOn: "2026-10-20", endsOn: "2026-10-24" }, { startsOn: "2026-11-02", endsOn: "2026-11-02" }] },
       { name: "Marko Jovanović", services: ["Haircut"], timeOff: [{ startsOn: "2026-10-01", endsOn: "2026-10-09" }] },

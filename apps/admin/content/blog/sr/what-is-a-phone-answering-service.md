@@ -91,6 +91,8 @@ Prvo se javlja AI, a ljudi preuzimaju pozive koje AI ne treba da vodi. Ponekad t
 
 Usluga se javlja samo kada ne radite: noću, vikendom i praznikom. Odgovara firmama koje dobijaju hitne pozive posle zatvaranja, na primer zbog pukle cevi ili pokvarenog kotla u januaru. Tražite pokrivene sate u pisanom obliku i pitajte da li se praznici dodatno naplaćuju. [PATLive](https://www.patlive.com/pricing/) i [Abby Connect](https://www.abby.com/pricing/) ne naplaćuju ništa dodatno za noći, vikende i praznike, dok [AnswerNet](https://answeringservicesus.com/pricing/) dodaje $10 po prazniku na tri od svoja četiri paketa.
 
+Pogrebnim preduzećima je ovo potrebnije nego većini, jer porodice i bolnice prijavljuju smrt u bilo koje doba i svaki poziv mora da stigne do dežurnog direktora. Naše poređenje [telefonskih službi za pogrebne usluge](/sr/blog/funeral-home-answering-service/) upoređuje opcije uživo i AI za te pozive.
+
 ### Prelivanje poziva
 
 Usluga preuzima pozive na koje se Vaš tim ne javi, posle određenog broja zvonjenja ili kada je linija zauzeta. Vi se javljate kad stignete, a pozivaoci više ne završavaju na govornoj pošti u gužvi ili dok ste na terenu. Minute ili pozive iz paketa trošite samo na pozive koje usluga preuzme.

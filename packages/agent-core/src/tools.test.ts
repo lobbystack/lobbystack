@@ -385,6 +385,15 @@ describe("bookAppointment", () => {
 });
 
 describe("getBusinessHours", () => {
+  it("says a day that runs midnight to midnight is open 24 hours", async () => {
+    const hours = [...demoSnapshot.hours.filter((window) => window.dayOfWeek !== 0), { dayOfWeek: 0, openMinutes: 0, closeMinutes: 1440 }];
+    const tools = createAgentTools({ domain: { db: {} as never }, channel: "web_chat", snapshot: { ...demoSnapshot, hours } });
+    const execute = tools.getBusinessHours!.execute! as (input: object, options: object) => Promise<{ weekly: string[] }>;
+    const { weekly } = await execute({}, { toolCallId: "1", messages: [] });
+    expect(weekly[0]).toBe("Sunday: open 24 hours");
+    expect(weekly[1]).toBe("Monday: 9:00 AM to 5:00 PM");
+  });
+
   it("gives closures in the business's local time, like its hours", async () => {
     const closures = [{ startsAt: "2026-12-24T23:00:00.000Z", endsAt: "2026-12-25T23:00:00.000Z", reason: "Christmas Day" }];
     const tools = createAgentTools({ domain: { db: {} as never }, channel: "web_chat", snapshot: { ...demoSnapshot, timezone: "Europe/Belgrade", closures } });

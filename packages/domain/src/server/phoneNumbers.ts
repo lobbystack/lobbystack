@@ -409,7 +409,7 @@ type CityOrderRequest = { userId: string; businessId: string; selection: Partial
 /** The number a claim's checks run with before the real one is known. Country code 999 is unassigned, so no carrier sells it, and no claim keeps it. */
 export const STAND_IN_E164 = "+99900000000";
 
-/** The most numbers the deployment gives out by city in a day, from NUMBER_ORDERS_PER_DAY. */
+/** The most numbers the deployment orders from the carrier by city in a day, from NUMBER_ORDERS_PER_DAY. Held numbers given out again don't count. */
 export function numberOrdersPerDay(env: Record<string, string | undefined> = process.env): number {
   const value = Number(env.NUMBER_ORDERS_PER_DAY?.trim() || 10);
   return Number.isSafeInteger(value) && value >= 0 ? value : 10;
@@ -443,13 +443,15 @@ export async function checkCityOrder(tx: DatabaseTransaction, input: { businessI
  * 1. The same idempotency key returns the claim it made, and orders nothing again.
  * 2. `checks` runs the request's own checks, such as the city.
  * 3. `claim` runs every claim check and quota for a stand-in number, inside a savepoint it rolls back.
- * 4. A live number the account already holds in the city, which no business uses, is given out first, since buying
- *    another would cost money for nothing. Otherwise the deployment's daily cap on numbers given out by city is
- *    checked under its own lock, and the number is ordered.
+ * 4. The deployment's city-order lock is taken, so city orders run one at a time from here until they commit, and
+ *    two businesses can't pick the same held number. A live number the account already holds in the city, which no
+ *    business has as a number or as a claim in flight, is given out first, since buying another would cost money for
+ *    nothing. Otherwise the deployment's daily cap on numbers ordered by city is checked, and the number is ordered.
  * 5. `claim` reserves the real number and queues its purchase, and the transaction commits.
  *
- * A second request for the business waits on the lock, then finds the first one's claim in flight. A claim refused
- * in step 5 despite step 3 releases the number, which ends its renewal.
+ * A second request for the business waits on the business's lock, then finds the first one's claim in flight. A
+ * claim refused in step 5 despite step 3 releases the number, which ends its renewal. The carrier's requests have a
+ * timeout, so one that hangs doesn't hold the city-order lock with it.
  */
 export async function orderAssignedNumberClaim(context: DomainContext, input: { userId: string; businessId: string; idempotencyKey: string; countryCode: string; kind: NumberSelection["kind"] }, provider: AssignedNumberProvider, steps: { checks: (tx: DatabaseTransaction) => Promise<string>; claim: (tx: DatabaseTransaction, number: AssignedNumber, city: string) => Promise<string> }): Promise<string> {
   let given: AssignedNumber | undefined;
@@ -468,10 +470,11 @@ export async function orderAssignedNumberClaim(context: DomainContext, input: { 
         throw new StandInChecked();
       }).catch((error: unknown) => { if (!(error instanceof StandInChecked)) throw error; });
       const request = { countryCode: input.countryCode, kind: input.kind, city };
+      await lockCityOrders(tx);
       let idle: AssignedNumber | undefined;
       for (const number of await provider.listReusable(request)) {
-        const holder = (await tx.execute<{ business_id: string | null }>(sql`select app.resolve_business_by_phone(${number.e164}) as business_id`)).rows[0]?.business_id;
-        if (!holder) { idle = number; break; }
+        const free = (await tx.execute<{ free: boolean }>(sql`select app.city_order_number_free(${number.e164}) as free`)).rows[0]?.free;
+        if (free) { idle = number; break; }
       }
       if (idle) {
         given = idle;
@@ -503,6 +506,11 @@ export async function earlierCityOrderClaim(context: DomainContext, input: { use
     const [earlier] = await tx.select({ id: onboardingNumberClaimEvents.id }).from(onboardingNumberClaimEvents).where(and(eq(onboardingNumberClaimEvents.businessId, input.businessId), eq(onboardingNumberClaimEvents.idempotencyKey, input.idempotencyKey))).limit(1);
     return earlier?.id;
   });
+}
+
+/** The deployment's city-order lock, which app.reserve_number_order_slot and app.city_order_number_free take too. */
+async function lockCityOrders(tx: DatabaseTransaction): Promise<void> {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended('number-orders-by-city', 0))`);
 }
 
 /** A provider whose only number is the one already chosen, so the usual offer code can sign it. */

@@ -49,7 +49,7 @@ function employeeRoster(snapshot: BusinessContextSnapshot, employees: SnapshotEm
   const today = DateTime.now().setZone(snapshot.timezone).toISODate()!;
   return employees.map((employee) => {
     const services = snapshot.services.length > 1 && snapshot.services.every((service) => employee.services?.includes(service.name)) ? "all services" : employee.services?.join(", ") ?? "";
-    const hours = employee.hours?.length ? `works ${weeklyHours({ hours: employee.hours }).filter((line) => !line.endsWith(": closed")).join(", ")}` : "";
+    const hours = employee.hours?.length ? `works ${weeklyHours({ hours: employee.hours }, { allDay: "all day" }).filter((line) => !line.endsWith(": closed")).join(", ")}` : "";
     const details = [services, hours, timeOffNote(employee.timeOff, today)].filter(Boolean).join("; ");
     return details ? `${employee.name} (${details})` : employee.name;
   }).join(", ");

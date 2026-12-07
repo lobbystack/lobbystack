@@ -180,6 +180,8 @@ export const partners = pgTable(
     numberTrialStartedAt: timestamp("number_trial_started_at", { withTimezone: true }),
     // Whether the console shares product telemetry, as a business's telemetryEnabled does for its dashboard (migration 0160).
     telemetryEnabled: boolean("telemetry_enabled").default(true).notNull(),
+    // The console's setup guide steps the partner's owners and admins skipped (migration 0248).
+    setupGuideSkippedSteps: jsonb("setup_guide_skipped_steps").$type<string[]>().default([]).notNull(),
     ...timestamps,
   },
   (table) => [uniqueIndex("partners_slug_unique").on(table.slug)],
@@ -1344,7 +1346,7 @@ export const knowledgeChunks = pgTable(
     embeddingStatus: varchar("embedding_status", { length: 16 }).default("pending").notNull(),
     embeddingError: text("embedding_error"),
     tokenCount: integer("token_count"),
-    // The content's words for keyword search, kept by a trigger (migration 0227). Null only on a row written before it and not yet filled.
+    // The content's words for keyword search, kept by a trigger (migration 0248). Null only on a row written before it and not yet filled.
     searchVector: tsvector("search_vector"),
     ...timestamps,
   },

@@ -17,6 +17,50 @@
     "billing": "Naplata",
     "settings": "Podešavanja"
   },
+  "setupGuide": {
+    "title": "Prvi koraci",
+    "progress": "Završeno: {{completed}} od {{total}}",
+    "minimize": "Umanji",
+    "skip": "Preskoči",
+    "skipAll": "Preskoči podešavanje",
+    "skipFailed": "Nismo uspeli da preskočimo taj korak. Pokušajte ponovo.",
+    "finished": "Podešavanje je završeno.",
+    "ownerWaiting": "Čeka se da vlasnik prihvati poziv",
+    "steps": {
+      "brand": {
+        "title": "Dodajte svoj brend",
+        "description": "Vaš logo i boja prikazuju se na stranici za prijavu i kontrolnoj tabli koju koriste Vaši klijenti.",
+        "action": "Dodaj logo"
+      },
+      "demo": {
+        "title": "Napravite demo",
+        "description": "Napravite agenta na osnovu veb-sajta potencijalnog klijenta i pošaljite mu link da ga isproba.",
+        "action": "Napravi demo"
+      },
+      "payments": {
+        "title": "Povežite Stripe",
+        "description": "Klijenti Vam plaćaju preko Vašeg Stripe naloga.",
+        "action": "Poveži Stripe",
+        "skip": "Naplaćujem bez Stripe-a"
+      },
+      "package": {
+        "title": "Napravite ponudu",
+        "description": "Odredite mesečnu cenu i minute i četove koje uključuje.",
+        "action": "Napravi ponudu"
+      },
+      "business": {
+        "title": "Napravite prvu firmu",
+        "description": "Dodajte klijenta i pozovite vlasnika da se prijavi na Vašoj adresi.",
+        "action": "Napravi firmu"
+      },
+      "tier": {
+        "title": "Izaberite nivo",
+        "description": "Plaćeni nivoi donose više minuta, brojeve telefona i Vaš domen.",
+        "action": "Uporedi nivoe",
+        "skip": "Ostani na Besplatnom"
+      }
+    }
+  },
   "roles": {
     "owner": "Vlasnik",
     "admin": "Administrator",
@@ -81,7 +125,8 @@
     },
     "empty": {
       "title": "Još nema firmi",
-      "memberDescription": "Vlasnici i administratori Vašeg tima ovde prave firme."
+      "memberDescription": "Vlasnici i administratori Vašeg tima ovde prave firme.",
+      "description": "Napravite po jednu za svakog klijenta i pozovite vlasnika."
     },
     "create": {
       "action": "Napravi firmu",
@@ -302,7 +347,8 @@
     },
     "empty": {
       "title": "Još nema šablona",
-      "memberDescription": "Vlasnici i administratori Vašeg tima ovde čuvaju šablone."
+      "memberDescription": "Vlasnici i administratori Vašeg tima ovde čuvaju šablone.",
+      "description": "Sačuvajte ovde podešavanje firme da biste iz njega pokretali nove firme."
     },
     "save": {
       "action": "Sačuvaj šablon",

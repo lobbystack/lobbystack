@@ -180,15 +180,22 @@ export function PartnerTemplatesSurface() {
   });
 
   const rows = templates.data ?? [];
+  const saveButton = canManage ? <Button onClick={() => setSaving(true)} size="sm">{t("templates.save.action")}</Button> : undefined;
+  // The button sits in the header above the templates, and in the empty list when there's none yet.
+  const headerAction = templates.isError || rows.length > 0 ? saveButton : undefined;
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader actions={canManage ? <Button disabled={templates.isLoading} onClick={() => setSaving(true)} size="sm">{t("templates.save.action")}</Button> : undefined} title={t("templates.title")} />
+      <PageHeader actions={headerAction} title={t("templates.title")} />
       {templates.isLoading ? (
         <Surface className="flex flex-col gap-4 p-6"><Skeleton className="h-5 w-40" /><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /></Surface>
       ) : templates.isError ? (
         <Surface className="px-6 py-8"><p className="type-body-muted" role="alert">{t("templates.loadFailed")}</p></Surface>
       ) : rows.length === 0 ? (
-        <EmptyState description={canManage ? undefined : t("templates.empty.memberDescription")} title={t("templates.empty.title")} />
+        <EmptyState
+          action={saveButton}
+          description={t(canManage ? "templates.empty.description" : "templates.empty.memberDescription")}
+          title={t("templates.empty.title")}
+        />
       ) : (
         <Surface className="overflow-hidden p-0">
           <Table>

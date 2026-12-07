@@ -1,7 +1,7 @@
 ---
 title: "Srpski broj telefona uz plaćeni plan"
 description: "Vlasnici u Srbiji mogu da naruče fiksni broj za svog agenta tako što izaberu grad."
-pubDate: 2026-11-20
+pubDate: 2026-12-06
 locale: "sr"
 canonicalSlug: "serbia-numbers"
 category: "Proizvod"

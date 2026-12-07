@@ -62,9 +62,9 @@ describe("a number the carrier is still activating", () => {
     expect(screen.getByRole("button", { name: "phoneNumber.actions.getNumber" }).hasAttribute("disabled")).toBe(true);
   });
 
-  it("says nothing about an order for a claim the carrier answered at once", async () => {
+  it("says the number is being set up, and nothing about an order, for a claim the carrier answered at once", async () => {
     renderWith({ partnerNumbers: { available: true }, activeClaim: { id: "claim-1", status: "provisioning", awaitingCarrier: false } });
-    expect(await screen.findByText("phoneNumber.current.empty")).toBeTruthy();
+    expect(await screen.findByText("phoneNumber.picker.claiming")).toBeTruthy();
     expect(screen.queryByText("phoneNumber.onOrder")).toBeNull();
   });
 });
