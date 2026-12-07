@@ -171,7 +171,7 @@ Una recepcionista con IA contesta con software y después reserva, transfiere o 
 - **Precio (revisado el 7 de diciembre de 2026):** $24.95 por 30 llamadas, y después $1.50 por llamada. Vea los [precios de Upfirst](https://upfirst.ai/pricing).
 - **Incluye en todos los planes:** reservas en Google, Outlook, Clio, Acuity, Calendly o Square, además de transferencias asistidas y mensajes de texto en ambos sentidos.
 - **No cobra:** las llamadas de spam que bloquea su IA.
-- **Idiomas y prueba:** más de 30 idiomas, una prueba de 14 días sin tarjeta, y puede conservar su número.
+- **Idiomas y prueba:** más de 30 idiomas, una prueba de 14 días sin tarjeta y portabilidad del número sin costo adicional.
 - **Dónde gana:** conecta más calendarios que LobbyStack e incluye reservas, transferencias y mensajes de texto en su plan más barato.
 - **Elíjalo si** reserva en Outlook, Clio, Acuity o Square, o si sus llamadas son largas.
 
@@ -234,7 +234,7 @@ Ruby, PATLive y Abby Connect incluyen recepcionistas que hablan español sin cos
 
 ### ¿Puedo conservar el número de teléfono de mi negocio?
 
-Sí. Con la mayoría de los servicios, usted configura en su operador el desvío de llamadas a un número que le da el servicio, y sus clientes siguen marcando el número que conocen. Con LobbyStack, usted desvía su número actual a su número de LobbyStack, o contacta al equipo si prefiere portarlo.
+Sí. Con la mayoría de los servicios, usted configura en su operador el desvío de llamadas a un número que le da el servicio, y sus clientes siguen marcando el número que conocen. Upfirst también porta números sin costo adicional. Con LobbyStack, usted desvía su número actual a su número de LobbyStack, o contacta al equipo si prefiere portarlo.
 
 ### ¿Los servicios de atención telefónica exigen contrato?
 

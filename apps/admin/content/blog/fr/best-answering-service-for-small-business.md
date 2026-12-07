@@ -171,7 +171,7 @@ Un réceptionniste IA répond avec un logiciel, puis réserve, transfère ou pre
 - **Prix (vérifié le 7 décembre 2026) :** 24,95 $ pour 30 appels, puis 1,50 $ par appel. Voir les [tarifs d'Upfirst](https://upfirst.ai/pricing).
 - **Inclus sur chaque forfait :** réservation dans Google, Outlook, Clio, Acuity, Calendly ou Square, plus les transferts accompagnés et les SMS dans les deux sens.
 - **Non facturés :** les appels indésirables que son IA bloque.
-- **Langues et essai :** plus de 30 langues, un essai de 14 jours sans carte, et vous pouvez garder votre numéro.
+- **Langues et essai :** plus de 30 langues, un essai de 14 jours sans carte et la portabilité du numéro sans frais.
 - **Points forts :** Upfirst se connecte à plus d'agendas que LobbyStack et met réservation, transferts et SMS dans son forfait le moins cher.
 - **Choisissez-le si** vous réservez dans Outlook, Clio, Acuity ou Square, ou si vos appels durent longtemps.
 
@@ -234,7 +234,7 @@ Ruby, PATLive et Abby Connect incluent des réceptionnistes hispanophones sans s
 
 ### Puis-je garder mon numéro professionnel ?
 
-Oui. Avec la plupart des services, vous demandez à votre opérateur de renvoyer les appels vers un numéro fourni par le service, et vos clients continuent de composer le numéro qu'ils connaissent. Avec LobbyStack, vous renvoyez votre numéro existant vers votre numéro LobbyStack, ou vous contactez l'équipe si vous préférez demander la portabilité du numéro.
+Oui. Avec la plupart des services, vous demandez à votre opérateur de renvoyer les appels vers un numéro fourni par le service, et vos clients continuent de composer le numéro qu'ils connaissent. Upfirst prend aussi en charge la portabilité du numéro sans frais. Avec LobbyStack, vous renvoyez votre numéro existant vers votre numéro LobbyStack, ou vous contactez l'équipe si vous préférez demander la portabilité du numéro.
 
 ### Les permanences exigent-elles un contrat ?
 

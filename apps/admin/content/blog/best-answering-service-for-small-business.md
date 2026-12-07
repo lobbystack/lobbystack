@@ -171,7 +171,7 @@ An AI receptionist answers with software, then books, transfers or takes a messa
 - **Price (checked December 7, 2026):** $24.95 for 30 calls, then $1.50 a call. See [Upfirst pricing](https://upfirst.ai/pricing).
 - **Included on every plan:** booking into Google, Outlook, Clio, Acuity, Calendly or Square, plus warm transfers and two-way texting.
 - **Not billed:** spam calls its AI blocks.
-- **Languages and trial:** 30+ languages, a 14-day trial with no card, and you can keep your own number.
+- **Languages and trial:** 30+ languages, a 14-day trial with no card, and number porting at no extra charge.
 - **Where it wins:** it connects more calendars than LobbyStack and puts booking, transfers and texting on its cheapest plan.
 - **Pick it if** you book in Outlook, Clio, Acuity or Square, or your calls run long.
 
@@ -234,7 +234,7 @@ Ruby, PATLive and Abby Connect include Spanish-speaking receptionists at no extr
 
 ### Can I keep my business phone number?
 
-Yes. With most services, you set your carrier to forward calls to a number the service gives you, so callers keep dialing the number they know. With LobbyStack, you forward your existing number to your LobbyStack number, or contact the team if you'd rather port it.
+Yes. With most services, you set your carrier to forward calls to a number the service gives you, so callers keep dialing the number they know. Upfirst also ports numbers at no extra charge. With LobbyStack, you forward your existing number to your LobbyStack number, or contact the team if you'd rather port it.
 
 ### Do answering services require a contract?
 

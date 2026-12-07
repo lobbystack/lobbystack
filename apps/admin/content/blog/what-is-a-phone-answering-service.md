@@ -99,7 +99,7 @@ The service takes the calls your team doesn't pick up, after a set number of rin
 
 ## How much does a phone answering service cost?
 
-A live phone answering service costs about $1 to $5 a minute, or $2 to $10 a call on per-call plans, as of December 7, 2026. An AI receptionist costs less. The table prices 40 calls of 3 minutes each, a month we chose as an example, on the cheapest plan that covers it before setup and holiday fees.
+A live phone answering service costs about $1 to $5 a minute, or $2 to $10 a call on per-call plans, as of December 7, 2026. An AI receptionist costs less. The table prices 40 calls of 3 minutes each, an example month we chose, on the cheapest plan that covers it before setup and holiday fees.
 
 | Type and billing | Example plan | 40 calls of 3 minutes |
 | --- | --- | --- |
@@ -143,7 +143,7 @@ Yes. PATLive, Ruby, Smith.ai and other live answering companies all listed curre
 
 ### Is there a free phone answering service?
 
-Few are. LobbyStack's Free plan gives you 30 voice minutes a month and a US or Canadian number that answers real calls free for 14 days, with no card. Paid AI plans start low: [Smith.ai's AI receptionist](https://smith.ai/pricing/ai-receptionist) costs $50 a month for 25 calls. See [free AI receptionist options](/blog/free-ai-receptionist/).
+Not many. LobbyStack's Free plan gives you 30 voice minutes a month and a US or Canadian number that answers real calls free for 14 days, with no card. Paid AI plans start low: [Smith.ai's AI receptionist](https://smith.ai/pricing/ai-receptionist) costs $50 a month for 25 calls. See [free AI receptionist options](/blog/free-ai-receptionist/).
 
 ### Can I keep my business number?
 

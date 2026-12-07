@@ -171,7 +171,7 @@ AI recepcioner odgovara pomoću softvera, a zatim zakazuje, preusmerava ili prim
 - **Cena (proverena 7. decembra 2026.):** $24.95 za 30 poziva, zatim $1.50 po pozivu. Pogledajte [Upfirst cene](https://upfirst.ai/pricing).
 - **Uključeno na svakom paketu:** zakazivanje u Google, Outlook, Clio, Acuity, Calendly ili Square, plus najavljena preusmerenja i SMS poruke u oba smera.
 - **Ne naplaćuje:** spam pozive koje njegov AI blokira.
-- **Jezici i proba:** 30+ jezika, proba od 14 dana bez kartice, a možete da zadržite svoj broj.
+- **Jezici i proba:** 30+ jezika, proba od 14 dana bez kartice i prenos broja bez doplate.
 - **Gde je bolji:** povezuje se sa više kalendara od LobbyStack-a, a zakazivanje, preusmeravanje i SMS daje na najjeftinijem paketu.
 - **Izaberite ga ako** zakazujete u Outlook, Clio, Acuity ili Square, ili Vam pozivi traju dugo.
 
@@ -234,7 +234,7 @@ Ruby, PATLive i Abby Connect bez doplate uključuju recepcionere koji govore šp
 
 ### Mogu li da zadržim poslovni broj?
 
-Da. Kod većine usluga podesite kod operatera da prosleđuje pozive na broj koji Vam usluga da, pa pozivaoci i dalje zovu broj koji znaju. Uz LobbyStack svoj postojeći broj prosleđujete na LobbyStack broj ili se javljate timu ako želite da ga prenesete.
+Da. Kod većine usluga podesite kod operatera da prosleđuje pozive na broj koji Vam usluga da, pa pozivaoci i dalje zovu broj koji znaju. Upfirst bez doplate prenosi i same brojeve. Uz LobbyStack svoj postojeći broj prosleđujete na LobbyStack broj ili se javljate timu ako želite da ga prenesete.
 
 ### Da li usluge odgovaranja na pozive traže ugovor?
 

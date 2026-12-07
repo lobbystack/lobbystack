@@ -143,7 +143,7 @@ Sí. PATLive, Ruby, Smith.ai y otras empresas de atención con personas publicab
 
 ### ¿Hay un servicio de atención telefónica gratis?
 
-Pocos. El plan Free de LobbyStack le da 30 minutos de voz al mes, sin tarjeta, y un número de EE. UU. o Canadá gratis durante 14 días. Ese número contesta llamadas reales. Los planes de IA de pago empiezan bajo: la [recepcionista con IA de Smith.ai](https://smith.ai/pricing/ai-receptionist) cuesta $50 al mes por 25 llamadas. Vea las [opciones de recepcionista con IA gratis](/es/blog/free-ai-receptionist/).
+No muchos. El plan Free de LobbyStack le da 30 minutos de voz al mes, sin tarjeta, y un número de EE. UU. o Canadá gratis durante 14 días. Ese número contesta llamadas reales. Los planes de IA de pago empiezan bajo: la [recepcionista con IA de Smith.ai](https://smith.ai/pricing/ai-receptionist) cuesta $50 al mes por 25 llamadas. Vea las [opciones de recepcionista con IA gratis](/es/blog/free-ai-receptionist/).
 
 ### ¿Puedo conservar el número de mi negocio?
 
