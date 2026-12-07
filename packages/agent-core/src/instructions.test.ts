@@ -232,9 +232,10 @@ describe("buildLiveInstructions", () => {
   });
 
   it("has GPT-Live claim an action, or a transfer where it can make one, only after a backend result says so", () => {
-    expect(live({ ...demoSnapshot, transferPolicy: { mode: "never" } })).toContain("Say you did something, such as booking, changing, saving or sending it, only after a backend result says so.");
+    expect(live({ ...demoSnapshot, transferPolicy: { mode: "never" } })).toContain("Say you did something, such as booking, changing, saving or sending it, or that you looked something up, only after a backend result says so.");
+    expect(browserLive()).toContain("or that you looked something up, only after a backend result says so.");
     const transfers = live({ ...demoSnapshot, transferPolicy: { mode: "on_request", transferNumber: "+14165550199" } });
-    expect(transfers).toContain("Say you did something, such as booking, changing, saving or sending it, or that you're connecting the caller to someone, only after a backend result says so.");
+    expect(transfers).toContain("Say you did something, such as booking, changing, saving or sending it, or that you looked something up or are connecting the caller to someone, only after a backend result says so.");
     expect(transfers).toContain("When a result says the call is being transferred, say the safety step it gives, if any, tell the caller you're connecting them now, then stop talking.");
     for (const snapshot of [{ ...demoSnapshot, transferPolicy: { mode: "never" as const, transferNumber: "+14165550199" } }, { ...demoSnapshot, transferPolicy: { mode: "on_request" as const } }]) {
       expect(live(snapshot)).not.toMatch(/connecting|- Transfers:/);
