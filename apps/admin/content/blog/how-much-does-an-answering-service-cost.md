@@ -13,9 +13,9 @@ locale: "en"
 canonicalSlug: "how-much-does-an-answering-service-cost"
 ---
 
-An answering service costs $1 to $5 a minute on per-minute plans, $2 to $10 a call on per-call plans, or $105 to $405 a month for a flat 100-minute bundle, based on 16 live services' pricing pages checked December 7, 2026. An AI receptionist costs $25 to $99 a month for 40 three-minute calls, against $105 to $497 at the live services (median $213), and LobbyStack's AI receptionist covers those calls for $30.
+An answering service costs about $1 to $5 a minute on per-minute plans, $2 to $10 a call on per-call plans, or $105 to $405 a month for a flat 100-minute bundle, based on 16 live services' pricing pages checked December 7, 2026. An AI receptionist costs $25 to $99 a month for 40 three-minute calls, against $105 to $497 at the live services (median $213), and LobbyStack's AI receptionist covers those calls for $30.
 
-**Prices checked December 7, 2026** on each vendor's own pricing page, terms and FAQ, in US dollars before tax. Since our November check, Ruby and Posh raised their rates, Moneypenny replaced its 200-minute plan with a 250-minute one, and Moneypenny's current terms bill in 30-second steps. LobbyStack wrote this guide and sells an AI receptionist, so it appears as one AI row, listed last.
+**Prices checked December 7, 2026** on each vendor's own pricing page, terms and FAQ, in US dollars before tax. Since our November check, Ruby raised its rates, Moneypenny replaced its 200-minute plan with a 250-minute one, and Moneypenny's current terms bill in 30-second steps. Posh has posted higher rates that start January 1, 2027. LobbyStack wrote this guide and sells an AI receptionist, so it appears as one AI row, listed last.
 
 ## How much does an answering service cost per month?
 
@@ -37,7 +37,7 @@ The table assumes 3 minutes a call. We chose that length ourselves, with no outs
 - Ruby sets the top of each per-minute range. Without it, the tops are $394.30, $898 and $1,656, all at Abby Connect. AnswerFirst is priced at its $1.95 high end because it doesn't publish where its rate drops toward $1.60.
 - Continental Message Solution bills every 28 days and publishes no overage rate: $300 a cycle at 120 minutes ($325 a month on average) and $575 at 300 minutes ($622.92 on average). Its largest published plan is 500 minutes, and its $50 pay-as-you-go plan lists no per-minute rate.
 - Davinci Virtual costs $251.50 at 120 minutes (Business 50 plus overage) and charges $95 setup once. Its plan page says 24/7; its FAQ says live receptionists answer 8am to 8pm Eastern on weekdays.
-- Posh lists $65 a month plus $2.35 a minute without naming a currency, so it stays out of the USD ranges.
+- Posh lists $65 a month plus $2.30 a minute ($2.35 from January 1, 2027) without naming a currency, so it stays out of the USD ranges.
 
 ### What pushes the price up
 
@@ -97,7 +97,7 @@ Thirteen of the 16 services sell minutes. Each has a point in its favor:
 
 - **[AnswerConnect](https://www.answerconnect.com/view-pricing):** quote only. A 2025 price sheet that AnswerConnect hosts lists $350 for 200 minutes, $2.50 a minute after that and a $49.99 setup fee. The sheet is more than a year old and names no currency.
 - **[Nexa](https://www.nexa.com/plans/):** price on request for its 100, 300 and 500-minute plans. Nexa says a setup fee applies but gives no amount.
-- **[Posh](https://posh.com/pricing/):** $65 a month plus $2.35 a minute, up to $1,955 for 1,000 minutes, with no currency named, so we couldn't confirm US-dollar prices.
+- **[Posh](https://posh.com/pricing/):** $65 a month plus $2.30 a minute, up to $1,900 for 1,000 minutes. On January 1, 2027, those prices go to $2.35 a minute and $1,955. Posh names no currency, so we couldn't confirm US-dollar prices.
 
 ### Where an AI answering service fits
 

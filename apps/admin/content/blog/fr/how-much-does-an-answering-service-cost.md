@@ -13,9 +13,9 @@ locale: "fr"
 canonicalSlug: "how-much-does-an-answering-service-cost"
 ---
 
-Un **service de réponse téléphonique** (une permanence téléphonique, en France) coûte de 1 $ à 5 $ la minute sur un forfait à la minute, de 2 $ à 10 $ l'appel sur un forfait à l'appel, ou de 105 $ à 405 $ par mois pour un forfait fixe de 100 minutes, d'après les pages tarifaires de 16 services humains relevées le 7 décembre 2026. Un réceptionniste IA coûte de 25 $ à 99 $ par mois pour 40 appels de trois minutes, contre 105 $ à 497 $ chez les services humains (médiane : 213 $), et celui de LobbyStack prend ces appels pour 30 $.
+Un **service de réponse téléphonique** (une permanence téléphonique, en France) coûte environ 1 $ à 5 $ la minute sur un forfait à la minute, de 2 $ à 10 $ l'appel sur un forfait à l'appel, ou de 105 $ à 405 $ par mois pour un forfait fixe de 100 minutes, d'après les pages tarifaires de 16 services humains relevées le 7 décembre 2026. Un réceptionniste IA coûte de 25 $ à 99 $ par mois pour 40 appels de trois minutes, contre 105 $ à 497 $ chez les services humains (médiane : 213 $), et celui de LobbyStack prend ces appels pour 30 $.
 
-**Prix relevés le 7 décembre 2026** sur la page tarifaire, les conditions et la FAQ de chaque fournisseur, hors taxes. Depuis notre relevé de novembre, Ruby et Posh ont augmenté leurs tarifs, Moneypenny a remplacé son forfait de 200 minutes par un forfait de 250 minutes, et les conditions actuelles de Moneypenny facturent par paliers de 30 secondes. Ce sont les prix que ces fournisseurs affichent pour l'Amérique du Nord, en dollars américains. LobbyStack propose des numéros aux États-Unis, au Canada, au Royaume-Uni, en Australie et en Nouvelle-Zélande, et nulle part ailleurs. Si votre entreprise est en France, demandez des prix en euros à des permanences locales et servez-vous de ce guide pour comparer les modes de facturation. Notre guide du [standard téléphonique externalisé](/fr/blog/outsourced-phone-answering-france/) relève déjà les prix en euros de plusieurs prestataires français. LobbyStack a rédigé ce guide et vend un réceptionniste IA : il apparaît dans une seule ligne IA, en dernier.
+**Prix relevés le 7 décembre 2026** sur la page tarifaire, les conditions et la FAQ de chaque fournisseur, hors taxes. Depuis notre relevé de novembre, Ruby a augmenté ses tarifs, Moneypenny a remplacé son forfait de 200 minutes par un forfait de 250 minutes, et les conditions actuelles de Moneypenny facturent par paliers de 30 secondes. Posh affiche déjà des tarifs plus élevés, en vigueur au 1er janvier 2027. Ce sont les prix que ces fournisseurs affichent pour l'Amérique du Nord, en dollars américains. LobbyStack propose des numéros aux États-Unis, au Canada, au Royaume-Uni, en Australie et en Nouvelle-Zélande, et nulle part ailleurs. Si votre entreprise est en France, demandez des prix en euros à des permanences locales et servez-vous de ce guide pour comparer les modes de facturation. Notre guide du [standard téléphonique externalisé](/fr/blog/outsourced-phone-answering-france/) relève déjà les prix en euros de plusieurs prestataires français. LobbyStack a rédigé ce guide et vend un réceptionniste IA : il apparaît dans une seule ligne IA, en dernier.
 
 ## Combien coûte un service de réponse téléphonique par mois ?
 
@@ -37,7 +37,7 @@ Le tableau suppose 3 minutes par appel. Nous avons choisi cette durée nous-mêm
 - Ruby fixe le plafond de chaque fourchette à la minute. Sans lui, les plafonds sont de 394,30 $, 898 $ et 1 656 $, tous chez Abby Connect. AnswerFirst est compté à 1,95 $, le haut de sa fourchette, parce qu'il ne dit pas à partir de quand son tarif baisse vers 1,60 $.
 - Continental Message Solution facture tous les 28 jours et ne publie aucun tarif de dépassement : 300 $ par cycle à 120 minutes (325 $ par mois en moyenne) et 575 $ à 300 minutes (622,92 $ en moyenne). Son plus gros forfait publié compte 500 minutes, et son forfait à l'usage de 50 $ n'affiche aucun tarif à la minute.
 - Davinci Virtual coûte 251,50 $ à 120 minutes (Business 50 plus dépassement) et facture 95 $ de mise en service, une seule fois. Sa page de forfaits annonce un service 24 h/24 et 7 j/7, mais sa FAQ indique que les réceptionnistes répondent de 8 h à 20 h, heure de l'Est, en semaine.
-- Posh affiche 65 $ par mois plus 2,35 $ la minute sans préciser la devise. Nous l'avons donc exclu des fourchettes en dollars américains.
+- Posh affiche 65 $ par mois plus 2,30 $ la minute (2,35 $ à partir du 1er janvier 2027) sans préciser la devise. Nous l'avons donc exclu des fourchettes en dollars américains.
 
 ### Ce qui fait monter la facture
 
@@ -97,7 +97,7 @@ Treize des 16 services vendent des minutes. Chacun a un atout :
 
 - **[AnswerConnect](https://www.answerconnect.com/view-pricing) :** prix sur devis. Une grille de prix 2025 hébergée par AnswerConnect indique 350 $ pour 200 minutes, 2,50 $ la minute au-delà et 49,99 $ de frais de mise en service. Cette grille date de plus d'un an et ne précise aucune devise.
 - **[Nexa](https://www.nexa.com/plans/) :** prix sur demande pour ses forfaits de 100, 300 et 500 minutes. Nexa indique que des frais de mise en service s'appliquent, sans en donner le montant.
-- **[Posh](https://posh.com/pricing/) :** 65 $ par mois plus 2,35 $ la minute, jusqu'à 1 955 $ pour 1 000 minutes, sans devise précisée. Nous n'avons donc pas pu vérifier de prix en dollars américains.
+- **[Posh](https://posh.com/pricing/) :** 65 $ par mois plus 2,30 $ la minute, jusqu'à 1 900 $ pour 1 000 minutes. Au 1er janvier 2027, ces prix passent à 2,35 $ la minute et 1 955 $. Posh ne précise pas la devise : nous n'avons donc pas pu vérifier de prix en dollars américains.
 
 ### La place d'un service de réponse IA
 

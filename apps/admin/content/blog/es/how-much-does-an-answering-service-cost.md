@@ -13,9 +13,9 @@ locale: "es"
 canonicalSlug: "how-much-does-an-answering-service-cost"
 ---
 
-Un servicio de atención telefónica cuesta de $1 a $5 por minuto en los planes por minuto, de $2 a $10 por llamada en los planes por llamada, o de $105 a $405 al mes por un paquete fijo de 100 minutos, según las páginas de precios de 16 servicios con personas revisadas el 7 de diciembre de 2026. Una recepcionista con IA cuesta de $25 a $99 al mes por 40 llamadas de tres minutos, frente a $105 a $497 en los servicios con personas (mediana de $213), y la de LobbyStack contesta esas llamadas por $30.
+Un servicio de atención telefónica cuesta aproximadamente de $1 a $5 por minuto en los planes por minuto, de $2 a $10 por llamada en los planes por llamada, o de $105 a $405 al mes por un paquete fijo de 100 minutos, según las páginas de precios de 16 servicios con personas revisadas el 7 de diciembre de 2026. Una recepcionista con IA cuesta de $25 a $99 al mes por 40 llamadas de tres minutos, frente a $105 a $497 en los servicios con personas (mediana de $213), y la de LobbyStack contesta esas llamadas por $30.
 
-**Precios revisados el 7 de diciembre de 2026** en la página de precios, los términos y las preguntas frecuentes de cada proveedor, en dólares estadounidenses y sin impuestos. Desde nuestra revisión de noviembre, Ruby y Posh subieron sus tarifas, Moneypenny cambió su plan de 200 minutos por uno de 250, y los términos actuales de Moneypenny cobran en tramos de 30 segundos. LobbyStack escribió esta guía y vende una recepcionista con IA, así que aparece en una sola fila de IA, al final.
+**Precios revisados el 7 de diciembre de 2026** en la página de precios, los términos y las preguntas frecuentes de cada proveedor, en dólares estadounidenses y sin impuestos. Desde nuestra revisión de noviembre, Ruby subió sus tarifas, Moneypenny cambió su plan de 200 minutos por uno de 250, y los términos actuales de Moneypenny cobran en tramos de 30 segundos. Posh ya publicó tarifas más altas que entran en vigor el 1 de enero de 2027. LobbyStack escribió esta guía y vende una recepcionista con IA, así que aparece en una sola fila de IA, al final.
 
 ## ¿Cuánto cuesta un servicio de atención telefónica al mes?
 
@@ -37,7 +37,7 @@ La tabla supone 3 minutos por llamada. Elegimos esa duración nosotros, sin una 
 - Ruby marca el máximo de cada rango por minuto. Sin Ruby, los máximos son $394.30, $898 y $1,656, todos en Abby Connect. AnswerFirst se calcula a $1.95, su extremo alto, porque no publica a partir de qué volumen su tarifa baja hacia $1.60.
 - Continental Message Solution factura cada 28 días y no publica tarifa de excedente: $300 por ciclo con 120 minutos ($325 al mes en promedio) y $575 con 300 minutos ($622.92 en promedio). Su plan publicado más grande es de 500 minutos, y su plan de pago por uso de $50 no indica tarifa por minuto.
 - Davinci Virtual cuesta $251.50 con 120 minutos (Business 50 más excedente) y cobra $95 de configuración una sola vez. Su página de planes dice 24/7, pero sus preguntas frecuentes dicen que las recepcionistas atienden de 8 a. m. a 8 p. m., hora del Este, de lunes a viernes.
-- Posh publica $65 al mes más $2.35 por minuto sin indicar la moneda, así que lo dejamos fuera de los rangos en USD.
+- Posh publica $65 al mes más $2.30 por minuto ($2.35 desde el 1 de enero de 2027) sin indicar la moneda, así que lo dejamos fuera de los rangos en USD.
 
 ### Factores que suben el precio
 
@@ -97,7 +97,7 @@ Trece de los 16 servicios venden minutos, y cada uno tiene algo a su favor:
 
 - **[AnswerConnect](https://www.answerconnect.com/view-pricing):** solo cotización. Una hoja de precios de 2025 que aloja AnswerConnect indica $350 por 200 minutos, $2.50 por minuto adicional y una tarifa de configuración de $49.99. La hoja tiene más de un año y no indica la moneda.
 - **[Nexa](https://www.nexa.com/plans/):** precio a petición para sus planes de 100, 300 y 500 minutos. Nexa dice que cobra una tarifa de configuración, pero no da el importe.
-- **[Posh](https://posh.com/pricing/):** $65 al mes más $2.35 por minuto, hasta $1,955 por 1,000 minutos, sin indicar la moneda, así que no pudimos verificar precios en dólares estadounidenses.
+- **[Posh](https://posh.com/pricing/):** $65 al mes más $2.30 por minuto, hasta $1,900 por 1,000 minutos. El 1 de enero de 2027, esos precios suben a $2.35 por minuto y $1,955. Posh no indica la moneda, así que no pudimos verificar precios en dólares estadounidenses.
 
 ### Dónde encaja un servicio de atención telefónica con IA
 

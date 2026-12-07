@@ -13,9 +13,9 @@ locale: "sr"
 canonicalSlug: "how-much-does-an-answering-service-cost"
 ---
 
-Usluga odgovaranja na pozive košta od $1 do $5 po minutu na paketima sa naplatom po minutu, od $2 do $10 po pozivu na paketima sa naplatom po pozivu, ili od $105 do $405 mesečno za fiksni paket od 100 minuta, prema stranicama sa cenama 16 usluga uživo koje smo proverili 7. decembra 2026. AI recepcioner košta od $25 do $99 mesečno za 40 poziva od po tri minuta, naspram $105 do $497 kod usluga uživo (medijana $213), a LobbyStack AI recepcioner odgovara na te pozive za $30.
+Usluga odgovaranja na pozive košta oko $1 do $5 po minutu na paketima sa naplatom po minutu, od $2 do $10 po pozivu na paketima sa naplatom po pozivu, ili od $105 do $405 mesečno za fiksni paket od 100 minuta, prema stranicama sa cenama 16 usluga uživo koje smo proverili 7. decembra 2026. AI recepcioner košta od $25 do $99 mesečno za 40 poziva od po tri minuta, naspram $105 do $497 kod usluga uživo (medijana $213), a LobbyStack AI recepcioner odgovara na te pozive za $30.
 
-**Cene smo proverili 7. decembra 2026.** na stranici sa cenama, u uslovima korišćenja i u čestim pitanjima svakog dobavljača, u američkim dolarima bez poreza. Od naše provere u novembru, Ruby i Posh su podigli cene, Moneypenny je paket od 200 minuta zamenio paketom od 250 minuta, a Moneypenny po važećim uslovima naplaćuje u koracima od 30 sekundi. LobbyStack je napisao ovaj vodič i prodaje AI recepcionera, pa se pojavljuje kao jedan AI red, na kraju.
+**Cene smo proverili 7. decembra 2026.** na stranici sa cenama, u uslovima korišćenja i u čestim pitanjima svakog dobavljača, u američkim dolarima bez poreza. Od naše provere u novembru, Ruby je podigao cene, Moneypenny je paket od 200 minuta zamenio paketom od 250 minuta, a Moneypenny po važećim uslovima naplaćuje u koracima od 30 sekundi. Posh je već objavio više cene koje važe od 1. januara 2027. LobbyStack je napisao ovaj vodič i prodaje AI recepcionera, pa se pojavljuje kao jedan AI red, na kraju.
 
 ## Koliko košta usluga odgovaranja na pozive mesečno?
 
@@ -37,7 +37,7 @@ Tabela računa sa 3 minuta po pozivu. To trajanje smo sami izabrali, bez spoljno
 - Ruby određuje vrh svakog raspona po minutu. Bez njega, vrhovi su $394.30, $898 i $1,656, svi kod Abby Connect. AnswerFirst je računat po $1.95, svojoj gornjoj ceni, jer ne objavljuje kada mu cena pada ka $1.60.
 - Continental Message Solution naplaćuje na svakih 28 dana i ne objavljuje cenu prekoračenja: $300 po ciklusu za 120 minuta (u proseku $325 mesečno) i $575 za 300 minuta (u proseku $622.92). Njegov najveći objavljeni paket ima 500 minuta, a paket od $50 sa plaćanjem po potrošnji ne navodi cenu po minutu.
 - Davinci Virtual košta $251.50 za 120 minuta (Business 50 plus prekoračenje) i jednom naplaćuje aktivaciju od $95. Stranica sa paketima navodi 24/7, a česta pitanja kažu da se recepcioneri uživo javljaju radnim danima od 8 ujutru do 8 uveče po istočnom vremenu SAD.
-- Posh navodi $65 mesečno plus $2.35 po minutu bez oznake valute, pa ga nismo uvrstili u raspone u američkim dolarima.
+- Posh navodi $65 mesečno plus $2.30 po minutu ($2.35 od 1. januara 2027) bez oznake valute, pa ga nismo uvrstili u raspone u američkim dolarima.
 
 ### Šta poskupljuje račun
 
@@ -97,7 +97,7 @@ Trinaest od 16 usluga prodaje minute. Prednost svake od njih:
 
 - **[AnswerConnect](https://www.answerconnect.com/view-pricing):** samo ponuda. Cenovnik iz 2025. objavljen na sajtu AnswerConnect-a navodi $350 za 200 minuta, $2.50 po minutu posle toga i naknadu za aktivaciju od $49.99. Cenovnik je stariji od godinu dana i ne navodi valutu.
 - **[Nexa](https://www.nexa.com/plans/):** cena na upit za pakete od 100, 300 i 500 minuta. Nexa kaže da naplaćuje naknadu za aktivaciju, ali ne navodi iznos.
-- **[Posh](https://posh.com/pricing/):** $65 mesečno plus $2.35 po minutu, do $1,955 za 1,000 minuta, bez oznake valute, pa cene u američkim dolarima nismo mogli da potvrdimo.
+- **[Posh](https://posh.com/pricing/):** $65 mesečno plus $2.30 po minutu, do $1,900 za 1,000 minuta. Od 1. januara 2027. te cene rastu na $2.35 po minutu i $1,955. Posh ne navodi valutu, pa cene u američkim dolarima nismo mogli da potvrdimo.
 
 ### Gde se uklapa AI usluga odgovaranja na pozive
 
