@@ -115,6 +115,45 @@ describe("OTel exception redaction", () => {
     await expect(shutdownTelemetry()).resolves.toBeUndefined();
   });
 
+  it("leaves no timer pending after a fast shutdown", async () => {
+    vi.stubEnv("OTEL_EXPORTER_OTLP_ENDPOINT", "");
+    await initializeTelemetry({ serviceName: "lobbystack-test" });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      await shutdownTelemetry();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("leaves no timer pending after an exporter shuts down quickly", async () => {
+    const receiver = createServer(async (request, response) => {
+      for await (const _chunk of request) { /* Drain the request before responding. */ }
+      response.writeHead(200, { "content-type": "application/x-protobuf" });
+      response.end();
+    });
+    await new Promise<void>((resolve, reject) => {
+      receiver.once("error", reject);
+      receiver.listen(0, "127.0.0.1", resolve);
+    });
+    const address = receiver.address();
+    if (!address || typeof address === "string") throw new Error("OTLP test receiver did not start.");
+
+    try {
+      await initializeTelemetry({ endpoint: `http://127.0.0.1:${address.port}`, serviceName: "lobbystack-test" });
+      getLogger("telemetry-test").emit({ body: "shut down quickly" });
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      const startedAt = Date.now();
+      await shutdownTelemetry();
+      expect(Date.now() - startedAt).toBeLessThan(5_000);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+      await new Promise<void>((resolve, reject) => receiver.close((error) => error ? reject(error) : resolve()));
+    }
+  });
+
   it("explicitly flushes logs owned by NodeSDK", async () => {
     const paths: string[] = [];
     const receiver = createServer(async (request, response) => {

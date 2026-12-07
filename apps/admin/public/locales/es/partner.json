@@ -17,6 +17,50 @@
     "billing": "Facturación",
     "settings": "Configuración"
   },
+  "setupGuide": {
+    "title": "Primeros pasos",
+    "progress": "{{completed}} de {{total}} completados",
+    "minimize": "Minimizar",
+    "skip": "Omitir",
+    "skipAll": "Omitir configuración",
+    "skipFailed": "No pudimos omitir ese paso. Inténtelo de nuevo.",
+    "finished": "Configuración completada.",
+    "ownerWaiting": "Esperando a que el propietario acepte",
+    "steps": {
+      "brand": {
+        "title": "Añada su marca",
+        "description": "Su logotipo y su color aparecen en la página de inicio de sesión y en el panel que usan sus clientes.",
+        "action": "Añadir su logotipo"
+      },
+      "demo": {
+        "title": "Cree una demo",
+        "description": "Cree un agente a partir del sitio web de un prospecto y envíele el enlace para que lo pruebe.",
+        "action": "Crear una demo"
+      },
+      "payments": {
+        "title": "Conecte Stripe",
+        "description": "Sus clientes le pagan a través de su propia cuenta de Stripe.",
+        "action": "Conectar Stripe",
+        "skip": "Facturaré a mis clientes por mi cuenta"
+      },
+      "package": {
+        "title": "Cree un paquete",
+        "description": "Fije un precio mensual y los minutos y chats que incluye.",
+        "action": "Crear un paquete"
+      },
+      "business": {
+        "title": "Cree su primer negocio",
+        "description": "Añada un cliente e invite a su propietario a iniciar sesión en su dirección.",
+        "action": "Crear un negocio"
+      },
+      "tier": {
+        "title": "Elija un nivel",
+        "description": "Los niveles de pago añaden minutos, números de teléfono y su propio dominio.",
+        "action": "Comparar niveles",
+        "skip": "Seguir en Gratis"
+      }
+    }
+  },
   "roles": {
     "owner": "Propietario",
     "admin": "Administrador",
@@ -81,7 +125,8 @@
     },
     "empty": {
       "title": "Aún no hay negocios",
-      "memberDescription": "Los propietarios y administradores de su equipo crean los negocios aquí."
+      "memberDescription": "Los propietarios y administradores de su equipo crean los negocios aquí.",
+      "description": "Cree uno para cada cliente e invite a su propietario."
     },
     "create": {
       "action": "Crear negocio",
@@ -302,7 +347,8 @@
     },
     "empty": {
       "title": "Aún no hay plantillas",
-      "memberDescription": "Los propietarios y administradores de su equipo guardan las plantillas aquí."
+      "memberDescription": "Los propietarios y administradores de su equipo guardan las plantillas aquí.",
+      "description": "Guarde aquí la configuración de un negocio para empezar otros a partir de ella."
     },
     "save": {
       "action": "Guardar una plantilla",

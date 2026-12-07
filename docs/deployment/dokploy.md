@@ -51,9 +51,9 @@ Dokploy's API hides environment variables, so check a service's settings in its 
 - `routing` and `registrationCountries`: the parsed `TELEPHONY_*` settings and `NUMBER_REGISTRATION_COUNTRIES`
 - `unsetRouting`: `TELEPHONY_NUMBERS` or `NUMBER_REGISTRATION_COUNTRIES` when the service lacks it. Both services need the same values, so compare the two lines.
 - `missing`: each setting a routed country, staff answers first or another capability needs that the service lacks, with the services it belongs on, such as `TELNYX_TEXML_APPLICATION_ID (worker)`
-- `features`: the optional features that are on
+- `features`: whether each optional feature the service reads is on. The admin reports `embeddings`, `rerank`, `polar`, `stripeConnect`, `turnstile` and `objectStorage`; the worker reports `email`, `embeddings`, `rerank`, `firecrawl`, `polar`, `stripeConnect` and `objectStorage`.
 
-A `startup.config_warning` line follows when a setting is missing, a country goes to a carrier without credentials, or a routing setting doesn't parse.
+A `startup.config_warning` line follows when a setting is missing, a country goes to a carrier without credentials, or a routing setting doesn't parse. Its `carriersUnconfigured` lists each capability routed to a carrier without credentials, such as `{"numbers:ES":"telnyx"}`.
 
 ## Images and releases
 

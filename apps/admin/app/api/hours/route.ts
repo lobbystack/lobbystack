@@ -2,7 +2,7 @@ import { and, asc, eq, gt, isNull } from "drizzle-orm";
 import { DateTime } from "luxon";
 import { NextResponse } from "next/server";
 
-import { agents, businesses, businessHours, closures, defaultAgentOf, type DatabaseTransaction } from "@lobbystack/db";
+import { agents, businesses, businessHours, closures, defaultAgentOf, inOrder, type DatabaseTransaction } from "@lobbystack/db";
 import { replaceBusinessHoursInTransaction } from "@lobbystack/domain";
 import { normalizeBookingMode } from "@lobbystack/shared";
 import { jsonError } from "@/lib/api-helpers";
@@ -19,11 +19,11 @@ export const dynamic = "force-dynamic";
 const localDateTime = (instant: Date, timezone: string) => DateTime.fromJSDate(instant, { zone: timezone }).toFormat("yyyy-MM-dd'T'HH:mm");
 
 async function loadHours(tx: DatabaseTransaction, businessId: string) {
-  const [business, hours, profile, closureRows] = await Promise.all([
-    tx.select({ timezone: businesses.timezone, hoursSource: businesses.hoursSource }).from(businesses).where(eq(businesses.id, businessId)).limit(1),
-    tx.select({ dayOfWeek: businessHours.dayOfWeek, openMinutes: businessHours.openMinutes, closeMinutes: businessHours.closeMinutes }).from(businessHours).where(and(eq(businessHours.businessId, businessId), isNull(businessHours.staffId))).orderBy(asc(businessHours.dayOfWeek), asc(businessHours.openMinutes)),
-    tx.select({ bookingMode: agents.bookingMode }).from(agents).where(defaultAgentOf(businessId)).limit(1),
-    tx.select({ startsAt: closures.startsAt, endsAt: closures.endsAt, reason: closures.reason }).from(closures).where(and(eq(closures.businessId, businessId), isNull(closures.staffId), gt(closures.endsAt, new Date()))).orderBy(asc(closures.startsAt)),
+  const [business, hours, profile, closureRows] = await inOrder([
+    () => tx.select({ timezone: businesses.timezone, hoursSource: businesses.hoursSource }).from(businesses).where(eq(businesses.id, businessId)).limit(1),
+    () => tx.select({ dayOfWeek: businessHours.dayOfWeek, openMinutes: businessHours.openMinutes, closeMinutes: businessHours.closeMinutes }).from(businessHours).where(and(eq(businessHours.businessId, businessId), isNull(businessHours.staffId))).orderBy(asc(businessHours.dayOfWeek), asc(businessHours.openMinutes)),
+    () => tx.select({ bookingMode: agents.bookingMode }).from(agents).where(defaultAgentOf(businessId)).limit(1),
+    () => tx.select({ startsAt: closures.startsAt, endsAt: closures.endsAt, reason: closures.reason }).from(closures).where(and(eq(closures.businessId, businessId), isNull(closures.staffId), gt(closures.endsAt, new Date()))).orderBy(asc(closures.startsAt)),
   ]);
   if (!business[0]) throw jsonError("Business not found.", 404);
   const { timezone } = business[0];

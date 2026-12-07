@@ -397,6 +397,7 @@ async function main(): Promise<void> {
             ('partners', 'support_url', true),
             ('partners', 'support_email', true),
             ('partners', 'telemetry_enabled', true),
+            ('partners', 'setup_guide_skipped_steps', true),
             ('partners', 'updated_at', true),
             ('partners', 'slug', false),
             ('partners', 'status', false),
@@ -957,6 +958,11 @@ async function verifyRlsBehavior(client: ReturnType<typeof createDatabaseClient>
       const memberTelemetryUpdates = (await tx.execute(sql`update public.partners set telemetry_enabled = false where id = ${ids.business_a}::uuid returning id`)).rows.length;
       if (memberTelemetryUpdates !== 0) {
         throw new Error(`RLS partner telemetry check failed (a member changed ${memberTelemetryUpdates} partner).`);
+      }
+      // And for the steps skipped in the console's setup guide.
+      const memberSetupGuideUpdates = (await tx.execute(sql`update public.partners set setup_guide_skipped_steps = '["brand"]'::jsonb where id = ${ids.business_a}::uuid returning id`)).rows.length;
+      if (memberSetupGuideUpdates !== 0) {
+        throw new Error(`RLS partner setup guide check failed (a member changed ${memberSetupGuideUpdates} partner).`);
       }
 
       await tx.execute(sql`select set_config('app.business_id', ${ids.business_b}, true)`);

@@ -2,9 +2,9 @@
 
 import { useCallback, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
+import { useBusinessNumbers } from "@/hooks/use-business-numbers";
 import { Button } from "@/components/ui/button";
 import { Combobox, ComboboxCollection, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxLabel, ComboboxList } from "@/components/ui/combobox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -12,7 +12,6 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { carrierGroupsFor, dialCode, type Carrier, type ForwardingMethod, type ForwardingMode, type NumberFormat } from "@/lib/call-forwarding";
 import { formatPhoneNumberDisplay } from "@/lib/phone";
-import { requestJson } from "@/lib/request-json";
 import { useSetupAction } from "@/lib/use-setup-action";
 
 /** A code to dial. Lines that ask for the number after the code get it as a separate instruction. */
@@ -81,11 +80,7 @@ export function CallForwardingDialog({ confirming = false, e164, onConfirm, onOp
 export function CallForwardingFromLink({ businessId }: { businessId: string }) {
   const linked = useSearchParams().get("setup") === "phoneNumber";
   const [open, setOpen] = useState(false);
-  const numbers = useQuery({
-    queryKey: ["phone-numbers", businessId],
-    queryFn: () => requestJson<{ phoneNumbers: Array<{ e164: string }> }>(`/api/phone-numbers?businessId=${encodeURIComponent(businessId)}`),
-    enabled: linked,
-  });
+  const numbers = useBusinessNumbers<{ phoneNumbers: Array<{ id: string; e164: string }> }>(businessId, { enabled: linked });
   const e164 = numbers.data?.phoneNumbers[0]?.e164;
   useSetupAction(Boolean(e164), useCallback((action: string) => { if (action !== "phoneNumber") return false; setOpen(true); return true; }, []));
   return e164 ? <CallForwardingDialog e164={e164} onOpenChange={setOpen} open={open} /> : null;

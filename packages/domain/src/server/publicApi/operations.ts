@@ -4,7 +4,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { and, asc, count, desc, eq, inArray, isNotNull, isNull, ne, notExists, sql } from "drizzle-orm";
 import { DateTime } from "luxon";
 
-import { agentRules, agents, apiKeys, appointments, auditLogs, calls, inboxItems, knowledgeChunks, billingAccounts, billingCheckoutRequests, billingUsageMonths, businesses, businessInvitations, businessMemberships, calendarConnections, contactPasscodes, contacts, defaultAgentIdOf, defaultAgentOf, knowledgeDocuments, knowledgeSnippets, phoneNumbers, platformKeyBusinesses, services, storageObjects, users, websiteIngestionJobs, widgetKeys, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
+import { agentRules, agents, apiKeys, appointments, auditLogs, calls, inboxItems, knowledgeChunks, billingAccounts, billingCheckoutRequests, billingUsageMonths, businesses, businessInvitations, businessMemberships, calendarConnections, contactPasscodes, contacts, defaultAgentIdOf, defaultAgentOf, knowledgeDocuments, inOrder, knowledgeSnippets, phoneNumbers, platformKeyBusinesses, services, storageObjects, users, websiteIngestionJobs, widgetKeys, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 import {
   PROFILE_READ_ONLY_MESSAGE,
   CONTACT_PASSCODE_DEFAULT_LENGTH,
@@ -1107,7 +1107,7 @@ export async function listWidgetKeysForApi(context: DomainContext, caller: ApiCa
 /** Creates a widget key and the script tag for it, served from the dashboard's own origin. */
 export async function createWidgetKeyForApi(context: DomainContext, caller: ApiCaller, input: ApiWidgetKeyCreate, options: { appOrigin: string }): Promise<ApiWidgetKeyCreated> {
   return await inBusiness(context, caller, async (tx) => {
-    const { row, key } = await insertWidgetKeyInTransaction(tx, { businessId: caller.businessId, label: input.label, allowedOrigins: widgetOrigins(input.allowed_origins), config: widgetConfigFromApi(input.config ?? {}) });
+    const { row, key } = await insertWidgetKeyInTransaction(tx, { businessId: caller.businessId, label: input.label, allowedOrigins: widgetOrigins(input.allowed_origins), config: widgetConfigFromApi(input.config ?? {}), source: "api" });
     await audit(tx, caller, { eventType: "api.widget_key.created", entityType: "widget_key", entityId: row.id });
     const widgetKey = serializeWidgetKey(row);
     return { ...widgetKey, key, embed_snippet: widgetEmbedSnippet(options.appOrigin, key) };
@@ -1456,7 +1456,7 @@ async function loadReceptionistState(tx: DatabaseTransaction, businessId: string
 // Agents. Read-only for now: the dashboard creates, archives and edits them.
 
 async function loadAgentsForApi(tx: DatabaseTransaction, businessId: string): Promise<ApiAgent[]> {
-  const [active, entitlement] = await Promise.all([listActiveAgentsInTransaction(tx, businessId), loadEntitlement(tx, businessId)]);
+  const [active, entitlement] = await inOrder([() => listActiveAgentsInTransaction(tx, businessId), () => loadEntitlement(tx, businessId)]);
   const paused = pausedAgentIds(entitlement, active);
   const instructions = await loadLegacyInstructions(tx, businessId, active.map((agent) => agent.id));
   return active.map((agent) => serializeAgent({ ...agent, ...instructions.get(agent.id)! }, paused.has(agent.id)));
