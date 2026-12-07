@@ -45,6 +45,23 @@ describe("opening hours API", () => {
     await expect(response.json()).resolves.toEqual({ timezone: "Europe/Belgrade", hoursSource: "generated", bookingMode: "instant", hours: split, closures: [] });
   });
 
+  it("reads through its transaction one query at a time", async () => {
+    // A transaction holds one connection, and pg 9 refuses a query sent while another runs.
+    const reads = { running: 0, peak: 0, total: 0 };
+    fakeOperator.tx = { select: () => ({ from: (table: unknown) => {
+      const node = query(table);
+      node.then = (resolve: (value: unknown[]) => unknown) => {
+        reads.running += 1;
+        reads.total += 1;
+        reads.peak = Math.max(reads.peak, reads.running);
+        return new Promise((settle) => setTimeout(settle, 2)).then(() => { reads.running -= 1; return rows(table); }).then(resolve);
+      };
+      return node;
+    } }) };
+    expect((await GET(new Request("http://localhost:3000/api/hours?businessId=business"))).status).toBe(200);
+    expect(reads).toEqual({ running: 0, peak: 1, total: 4 });
+  });
+
   it("lists closures as local times in the business's timezone", async () => {
     fixture.closures = [{ startsAt: new Date("2026-12-24T23:00:00Z"), endsAt: new Date("2026-12-25T23:00:00Z"), reason: "Christmas Day" }];
     const response = await GET(new Request("http://localhost:3000/api/hours?businessId=business"));
