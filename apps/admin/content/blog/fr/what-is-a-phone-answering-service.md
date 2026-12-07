@@ -1,9 +1,9 @@
 ---
 title: "Secrétariat téléphonique : définition et fonctionnement"
-seoTitle: "Secrétariat téléphonique : fonctionnement, types et prix"
-description: "Un secrétariat téléphonique répond aux appels de votre entreprise quand vous ne pouvez pas. Fonctionnement, cinq types, prix d'octobre 2026 et conseils pour choisir."
+seoTitle: "Secrétariat téléphonique : rôle, fonctionnement, usages"
+description: "Un secrétariat téléphonique répond aux appels de votre entreprise quand vous ne pouvez pas, avec des humains, une IA ou les deux. Fonctionnement, types, pour qui et prix."
 pubDate: 2026-10-10T09:00:00-04:00
-updatedDate: 2026-10-10T09:00:00-04:00
+updatedDate: 2026-12-07T09:00:00-05:00
 author: "Équipe LobbyStack"
 category: "Guides"
 featured: false
@@ -13,9 +13,9 @@ locale: "fr"
 canonicalSlug: "what-is-a-phone-answering-service"
 ---
 
-Un **secrétariat téléphonique** répond aux appels de votre entreprise, en son nom, quand vous ne pouvez pas décrocher. Des réceptionnistes humains, une IA ou les deux accueillent l'appelant, répondent à ses questions, prennent des messages, fixent des rendez-vous et vous transfèrent les appels urgents. Vous renvoyez votre numéro vers le service et vous choisissez les appels qu'il reçoit : tous, le débordement ou ceux hors horaires.
+Un **secrétariat téléphonique** est un prestataire ou un logiciel qui répond aux appels de votre entreprise, en son nom, quand vous ne pouvez pas décrocher. Des réceptionnistes humains, une IA ou les deux accueillent l'appelant, répondent à ses questions, prennent des messages, fixent des rendez-vous et vous transfèrent les appels urgents. Vous renvoyez votre numéro vers le service et vous choisissez les appels qu'il reçoit : tous, le débordement ou ceux hors horaires. Les artisans, les cabinets et les petites entreprises y font appel quand ils sont en intervention, avec un client ou fermés.
 
-*Prix relevés le 9 octobre 2026 sur la page tarifaire de chaque fournisseur, en dollars américains hors taxes. Ce sont des fournisseurs nord-américains : en France, demandez des prix en euros à des secrétariats locaux et servez-vous de ce guide pour comparer les modes de facturation. LobbyStack propose des numéros aux États-Unis, au Canada, au Royaume-Uni, en Australie et en Nouvelle-Zélande. LobbyStack a rédigé ce guide et vend un réceptionniste IA : notre forfait apparaît comme un exemple parmi d'autres, signalé comme le nôtre.*
+*Prix relevés le 7 décembre 2026 sur la page tarifaire de chaque fournisseur, en dollars américains hors taxes. Ce sont des fournisseurs nord-américains : en France, demandez des prix en euros à des secrétariats locaux et servez-vous de ce guide pour comparer les modes de facturation. LobbyStack propose des numéros aux États-Unis, au Canada, au Royaume-Uni, en Australie et en Nouvelle-Zélande. LobbyStack a rédigé ce guide et vend un réceptionniste IA : notre forfait apparaît comme un exemple parmi d'autres, signalé comme le nôtre.*
 
 ## Que fait un secrétariat téléphonique ?
 
@@ -85,11 +85,11 @@ La [réponse téléphonique IA](/fr/solutions/ai-phone-answering/) de LobbyStack
 
 ### Secrétariat hybride
 
-L'IA répond d'abord, et des personnes prennent les appels qu'elle ne doit pas traiter. Parfois, ces personnes travaillent pour le fournisseur. Les [forfaits IA de Moneypenny](https://moneypenny.com/us/plans-pricing-ai/) font remonter les appels à ses réceptionnistes humains, et [Abby Connect](https://www.abby.com/pricing/) mêle réponse humaine et IA dans un même forfait, où une minute d'IA compte pour une demi-minute Abby. Ailleurs, ces personnes sont votre propre équipe, jointe par un transfert. LobbyStack fonctionne ainsi.
+L'IA répond d'abord, et des personnes prennent les appels qu'elle ne doit pas traiter. Parfois, ces personnes travaillent pour le fournisseur. Les [forfaits IA de Moneypenny](https://www.moneypenny.com/us/pricing/) font remonter les appels à ses réceptionnistes humains, et [Abby Connect](https://www.abby.com/pricing/) mêle réponse humaine et IA dans un même forfait, où une minute d'IA compte pour une demi-minute Abby. Ailleurs, ces personnes sont votre propre équipe, jointe par un transfert. LobbyStack fonctionne ainsi.
 
 ### Secrétariat hors horaires
 
-Le service répond seulement quand vous êtes fermé : soirs, week-ends et jours fériés. Il convient aux entreprises qui reçoivent des appels urgents après la fermeture, comme une fuite d'eau ou une chaudière en panne en janvier. Faites préciser par écrit les horaires couverts et demandez s'il y a des frais pour les jours fériés. [PATLive](https://www.patlive.com/pricing/) et [Abby Connect](https://www.abby.com/pricing/) ne facturent aucun supplément le soir, le week-end ou les jours fériés, tandis qu'[AnswerNet](https://answeringservicesus.com/pricing/) ajoute 10 $ par jour férié sur trois de ses quatre forfaits.
+Le service répond seulement quand vous êtes fermé : soirs, week-ends et jours fériés. Il convient aux entreprises qui reçoivent des appels urgents après la fermeture, comme une fuite d'eau ou une chaudière en panne en janvier. Faites préciser par écrit les horaires couverts et demandez s'il y a des frais pour les jours fériés. [PATLive](https://www.patlive.com/pricing/) ne facture aucun supplément le soir, le week-end ou les jours fériés, [Abby Connect](https://www.abby.com/pricing/) aucun supplément le week-end, tandis qu'[AnswerNet](https://answeringservicesus.com/pricing/) ajoute 10 $ par jour férié sur trois de ses quatre forfaits.
 
 Les entreprises de pompes funèbres en ont plus besoin que la plupart, car les familles et les hôpitaux signalent les décès à toute heure et chaque appel doit joindre le directeur de garde. Notre comparatif de la [permanence téléphonique pompes funèbres](/fr/blog/funeral-home-answering-service/) compare les options humaines et IA pour ces appels.
 
@@ -99,23 +99,17 @@ Le service prend les appels que votre équipe ne décroche pas, après un certai
 
 ## Combien coûte un secrétariat téléphonique ?
 
-Chez les services nord-américains, un secrétariat téléphonique humain coûte environ [1 $ à 5 $ la minute](/fr/blog/how-much-does-an-answering-service-cost/) en octobre 2026, ou environ 2 $ à 10 $ l'appel sur les forfaits à l'appel. Pour 40 appels de trois minutes par mois, les forfaits humains allaient de 127 $ à 485 $. L'IA coûte moins cher à la minute : le forfait Starter de LobbyStack couvre ces 40 appels pour 30 $, sans personne au bout du fil.
+Chez les services nord-américains, un secrétariat téléphonique humain coûte environ 1 $ à 5 $ la minute, ou 2 $ à 10 $ l'appel sur les forfaits à l'appel, au 7 décembre 2026. Une IA coûte moins cher. Le tableau chiffre un mois de 40 appels de 3 minutes, un exemple que nous avons choisi, sur le forfait le moins cher qui le couvre, hors frais de mise en service et de jours fériés.
 
-Le tableau chiffre un mois de 40 appels de 3 minutes (120 minutes). Cette durée d'appel est une hypothèse de notre part, alors utilisez la vôtre si vous la connaissez. Chaque facture retient le forfait le moins cher, ou le forfait plus les dépassements, qui couvre le mois, hors frais de mise en service, de jours fériés et de télécommunications.
-
-| Type et facturation | Exemple de forfait, au 9 octobre 2026 | 40 appels de 3 minutes |
+| Type et facturation | Exemple de forfait | 40 appels de 3 minutes |
 | --- | --- | --- |
 | Humain, à la minute | [AnswerNet](https://answeringservicesus.com/pricing/) Silver : 105 $ pour 100 minutes, puis 1,10 $ la minute | 127 $ |
-| Humain, à la minute | [PATLive](https://www.patlive.com/pricing/) : 189 $ pour 100 minutes, puis 2,09 $ la minute | 230,80 $ |
-| Humain, à la minute | [Ruby](https://www.ruby.com/plans-and-pricing/) : 395 $ pour 100 minutes, puis 4,50 $ la minute ([centre d'aide](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan), vérifié le 10 octobre 2026) | 485 $ |
+| Humain, à la minute | [Ruby](https://www.ruby.com/plans-and-pricing/) : 405 $ pour 100 minutes, puis 4,60 $ la minute ([centre d'aide](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan)) | 497 $ |
 | Humain, à l'appel | [Smith.ai Virtual Front Desk](https://smith.ai/pricing/receptionists) : 300 $ pour 30 appels, puis 11,50 $ l'appel | 415 $ |
-| Hybride, à l'appel | [Moneypenny AI](https://moneypenny.com/us/plans-pricing-ai/) : 99 $ pour 50 appels, avec relais vers des réceptionnistes humains | 99 $ |
-| IA, à l'appel | [Upfirst](https://upfirst.ai/pricing) Starter : 24,95 $ pour 30 appels, puis 1,50 $ l'appel | 39,95 $ |
+| Hybride, à l'appel | [Moneypenny AI](https://www.moneypenny.com/us/pricing/) : 99 $ pour 50 appels, avec relais vers des réceptionnistes humains | 99 $ |
 | IA, à la minute | [LobbyStack](/fr/pricing/) Starter (le nôtre) : 30 $ pour 150 minutes, puis 0,20 $ la minute | 30 $ |
 
-Une facture à l'appel reste la même que les appels durent 2 ou 10 minutes, alors qu'une facture à la minute grimpe avec la durée. Les frais de mise en service vont de 0 $ à 95 $ chez les services humains qui en indiquent le montant, et c'est [Davinci Virtual](https://www.davincivirtual.com/live-receptionists) qui facture 95 $. LobbyStack ne facture de frais de mise en service sur aucun forfait.
-
-L'arrondi, les jours fériés et les options facturées à l'appel modifient aussi la facture. Pour les grilles tarifaires, les frais et les paliers de facturation de 15 services humains, lisez [combien coûte un service de réponse téléphonique](/fr/blog/how-much-does-an-answering-service-cost/).
+L'arrondi, les frais de mise en service et les jours fériés modifient aussi la facture. Pour les tarifs et les frais de chaque fournisseur, lisez **[combien coûte une permanence téléphonique](/fr/blog/how-much-does-an-answering-service-cost/)**.
 
 ## Comment choisir un secrétariat téléphonique ?
 
@@ -145,11 +139,11 @@ Profitez d'un essai ou d'un forfait gratuit pour passer les appels qui vous inqu
 
 ### Les secrétariats téléphoniques existent-ils encore ?
 
-Oui. PATLive, Ruby, Smith.ai et d'autres services humains affichaient tous des forfaits actuels lors de notre relevé du 9 octobre 2026. Le paysage a changé. Les services IA se sont installés à côté d'eux, et certains fournisseurs, comme Moneypenny et Abby Connect, vendent la réponse humaine et l'IA ensemble. Les réceptionnistes humains gardent les appels qui demandent une personne.
+Oui. PATLive, Ruby, Smith.ai et d'autres services humains affichaient tous des forfaits actuels lors de notre relevé du 7 décembre 2026. Le paysage a changé. Les services IA se sont installés à côté d'eux, et certains fournisseurs, comme Moneypenny et Abby Connect, vendent la réponse humaine et l'IA ensemble. Les réceptionnistes humains gardent les appels qui demandent une personne.
 
 ### Existe-t-il un secrétariat téléphonique gratuit ?
 
-Quelques fournisseurs prennent gratuitement une partie de vrais appels. Le [forfait IA Free de Smith.ai](https://smith.ai/pricing/ai-receptionist) répond à 25 vrais appels par mois, puis facture 3 $ l'appel. Le forfait Free de LobbyStack vous donne 30 minutes vocales par mois et un numéro américain ou canadien qui répond gratuitement à de vrais appels pendant 14 jours, sans carte. Voyez [les options de réceptionniste IA gratuit](/fr/blog/free-ai-receptionist/).
+Rarement. Le forfait Free de LobbyStack vous donne 30 minutes vocales par mois et un numéro américain ou canadien qui répond gratuitement à de vrais appels pendant 14 jours, sans carte. Les forfaits IA payants commencent bas : la [réceptionniste IA de Smith.ai](https://smith.ai/pricing/ai-receptionist) coûte 50 $ par mois pour 25 appels. Voyez [les options de réceptionniste IA gratuit](/fr/blog/free-ai-receptionist/).
 
 ### Puis-je garder mon numéro professionnel ?
 
