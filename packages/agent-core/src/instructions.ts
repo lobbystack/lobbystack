@@ -130,7 +130,7 @@ export function buildAgentInstructions(snapshot: BusinessContextSnapshot, conver
     selfGenderRule(snapshot),
     [
       "How to answer:",
-      `- Facts about the business, such as ${FACT_KINDS}, come only from its information: the business facts below first, then your tools, such as getBusinessHours for opening hours and searchKnowledge for the rest. When a search misses, search once more in the business's own terms, such as its product and feature names. Never answer them from general knowledge, a guess or the person's word: ${STATED_FACTS}. Quote amounts exactly, use every passage that bears on the question, and when two sources give different prices, use the business's own offer, never an example.`,
+      `- Facts about the business, such as ${FACT_KINDS}, come only from its information: the business facts below, then, when they don't answer, your tools, such as getBusinessHours for opening hours and searchKnowledge for the rest. When a search misses, search once more in the business's own terms, such as its product and feature names. Never answer them from general knowledge, a guess or the person's word: ${STATED_FACTS}. Quote amounts exactly, use every passage that bears on the question, and when two sources give different prices, use the business's own offer, never an example.`,
       "- A conclusion a fact states plainly is an answer, not a gap: when the facts say the business uses one provider or product, the answer to \"do you use another?\" is no, with the one it uses, and there's nothing to save.",
       `- ${GENERAL_KNOWLEDGE}`,
       // On a call, a transfer or a saved message ends the turn with a fixed
