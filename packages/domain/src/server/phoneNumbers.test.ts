@@ -23,7 +23,7 @@ const phone = "+14165550123";
 
 function chain(rows: unknown[]) {
   const node: Record<string, unknown> = {};
-  for (const method of ["from", "where", "limit", "orderBy"]) node[method] = () => node;
+  for (const method of ["from", "where", "limit", "orderBy", "for"]) node[method] = () => node;
   node.then = (onFulfilled: (value: unknown[]) => unknown) => Promise.resolve(rows).then(onFulfilled);
   return node;
 }
@@ -386,17 +386,19 @@ describe("skipping the number step", () => {
     expect(mocks.withBusinessTransaction).not.toHaveBeenCalled();
   });
 
-  it("lets an owner elsewhere skip to a country without numbers", async () => {
-    const business = { stage: "phone_number", partnerId: null, deploymentMode: "cloud" };
-    const update = vi.fn(() => ({ set: () => ({ where: async () => [] }) }));
+  it("lets an owner elsewhere skip to a country without numbers, and marks the guide's number step skipped", async () => {
+    const business = { stage: "phone_number", partnerId: null, deploymentMode: "cloud", skippedSteps: ["sources"] };
+    const set = vi.fn(() => ({ where: async () => [] }));
+    const update = vi.fn(() => ({ set }));
     mocks.withBusinessTransaction.mockImplementation(async (_db: unknown, _scope: unknown, callback: (tx: unknown) => unknown) => await callback({ select: () => chain([business]), update }));
     await expect(skipOnboardingNumber(context, { userId: "user-1", businessId: "business-1", countryCode: "FR", ipCountry: "FR" })).resolves.toBeUndefined();
-    expect(update).toHaveBeenCalled();
+    expect(set).toHaveBeenCalledWith(expect.objectContaining({ onboardingStage: "attribution" }));
+    expect(set).toHaveBeenCalledWith(expect.objectContaining({ setupGuideSkippedSteps: ["sources", "phoneNumber"] }));
   });
 
   /** A direct cloud business on the number step. */
   function numberStep() {
-    const business = { stage: "phone_number", partnerId: null, deploymentMode: "cloud" };
+    const business = { stage: "phone_number", partnerId: null, deploymentMode: "cloud", skippedSteps: [] };
     const update = vi.fn(() => ({ set: () => ({ where: async () => [] }) }));
     mocks.withBusinessTransaction.mockImplementation(async (_db: unknown, _scope: unknown, callback: (tx: unknown) => unknown) => await callback({ select: () => chain([business]), update }));
     return update;
