@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { businesses, calls, createDatabaseClient, knowledgeDocuments, partners, phoneNumbers, users, websiteIngestionJobs, type Database, type DatabaseTransaction, defaultAgentIdOf } from "@lobbystack/db";
+import { businesses, calls, createDatabaseClient, knowledgeDocuments, numberTrials, partners, phoneNumbers, users, websiteIngestionJobs, type Database, type DatabaseTransaction, defaultAgentIdOf } from "@lobbystack/db";
 import { loadSetupGuideInTransaction } from "./activation";
 import { ONBOARDING_CRAWL_PAGE_LIMIT } from "./knowledge";
 
@@ -64,6 +64,25 @@ describe.skipIf(!testUrl)("Getting started against PostgreSQL", () => {
       expect(guide.variant).toBe("number");
       expect(guide.numberSteps.callNumber).toBe("complete");
       expect(guide.numberSteps.forwardCalls).toBe("needs setup");
+    });
+  });
+
+  it("counts a running trial's number as the business's number, and an ended trial's or one on its way out as none", async () => {
+    await rollbackTest(async (tx) => {
+      const businessId = await workspace(tx);
+      const claimer = randomUUID();
+      await tx.insert(users).values({ id: claimer, email: `${claimer}@example.invalid`, normalizedEmail: `${claimer}@example.invalid`, name: "Sam Owner" });
+      const endsAt = new Date(Date.now() + 14 * 86_400_000);
+      const [number] = await tx.insert(phoneNumbers).values({ businessId, agentId: defaultAgentIdOf(businessId), e164: line(), providerPhoneId: `PN${randomUUID().replaceAll("-", "")}`, status: "active", reclaimScheduledAt: new Date(endsAt.getTime() + 14 * 86_400_000), reclaimReason: "trial" }).returning({ id: phoneNumbers.id });
+      const [trial] = await tx.insert(numberTrials).values({ businessId, userId: claimer, phoneNumberId: number!.id, verifiedPhone: line(), status: "active", startedAt: new Date(), endsAt }).returning({ id: numberTrials.id });
+      expect((await loadSetupGuideInTransaction(tx, businessId)).steps.phoneNumber).toBe("complete");
+      // An ended trial's number goes unanswered until it's released.
+      await tx.update(numberTrials).set({ status: "ended" }).where(eq(numberTrials.id, trial!.id));
+      expect((await loadSetupGuideInTransaction(tx, businessId)).steps.phoneNumber).toBe("needs setup");
+      await tx.update(phoneNumbers).set({ reclaimReason: "subscription_ended" }).where(eq(phoneNumbers.id, number!.id));
+      expect((await loadSetupGuideInTransaction(tx, businessId)).steps.phoneNumber).toBe("needs setup");
+      await tx.update(phoneNumbers).set({ reclaimScheduledAt: null, reclaimReason: null }).where(eq(phoneNumbers.id, number!.id));
+      expect((await loadSetupGuideInTransaction(tx, businessId)).steps.phoneNumber).toBe("complete");
     });
   });
 

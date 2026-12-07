@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createRecordedBrowserTelemetry } from "@/lib/telemetry-testing";
@@ -8,6 +9,7 @@ import { createRecordedBrowserTelemetry } from "@/lib/telemetry-testing";
 const fixture = vi.hoisted(() => ({
   partner: { partnerId: "partner", name: "Bright Desk", role: "member" as "owner" | "admin" | "member" },
   telemetry: null as ReturnType<typeof createRecordedBrowserTelemetry> | null,
+  queryClient: null as QueryClient | null,
   // One t for every render, as react-i18next gives.
   translation: { i18n: { language: "en" }, t: (key: string, values?: Record<string, unknown>) => (values && "minutes" in values ? `${key}:${String(values.minutes)}:${String(values.chats)}` : key) },
 }));
@@ -45,7 +47,8 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
 function renderWith(respond: (url: string, init?: RequestInit) => Response) {
   const fetchMock = vi.fn(async (input: string, init?: RequestInit) => respond(input, init));
   vi.stubGlobal("fetch", fetchMock);
-  render(<PartnerDemosSurface />);
+  fixture.queryClient = new QueryClient();
+  render(<QueryClientProvider client={fixture.queryClient}><PartnerDemosSurface /></QueryClientProvider>);
   return fetchMock;
 }
 
@@ -70,6 +73,7 @@ describe("the partner console's Demos page", () => {
       return Response.json({ demos: made ? [harbor] : [] });
     });
     await screen.findByText("operator.partner.empty");
+    const invalidated = vi.spyOn(fixture.queryClient!, "invalidateQueries");
     // The Create demo button opens the form in a dialog.
     await userEvent.click(screen.getByRole("button", { name: "operator.create" }));
     const dialog = within(await screen.findByRole("dialog"));
@@ -80,6 +84,8 @@ describe("the partner console's Demos page", () => {
     await userEvent.click(screen.getByRole("button", { name: "operator.create" }));
 
     await waitFor(() => fixture.telemetry!.expectEvent("web.partner.demo_created", { partnerId: "partner", prospectDemoId: "demo", businessId: "harbor", accessLevel: "activity", pathname: "/partner/partner/demos" }));
+    // The new demo checks off the setup guide's demo step.
+    expect(invalidated).toHaveBeenCalledWith({ queryKey: ["partner-setup", "partner"] });
     expect(posted(fetchMock, "/api/partner/demos")).toEqual([{ partnerId: "partner", name: "Harbor Dental", websiteUrl: "https://harbor.example", greeting: "", locale: "en", suggestedPrompts: ["Hours?", "Prices?"], accessLevel: "activity" }]);
     await userEvent.click(await screen.findByRole("button", { name: "operator.openLink" }));
     expect(open).toHaveBeenCalledWith(url, "_blank", "noopener,noreferrer");

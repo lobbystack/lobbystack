@@ -3,11 +3,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import { STRIPE_ACCOUNT_COUNTRIES, intlLocale, isStripeAccountCountry, type PartnerStripeStatus } from "@lobbystack/shared";
 import { PageHeader } from "@/components/page-header";
+import { refreshPartnerSetup } from "@/components/partner-setup-guide";
 import { useConsolePartner } from "@/components/partner-shell";
 import { useTelemetry } from "@/components/product-analytics";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -71,6 +72,7 @@ export function PartnerStripeSurface() {
   const telemetry = useTelemetry();
   const pathname = usePathname();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const onboarding = useSearchParams().get("onboarding");
   const locale = intlLocale(i18n.language);
   const isOwner = partner.role === "owner";
@@ -107,8 +109,11 @@ export function PartnerStripeSurface() {
     start.mutate();
   }, [connection.data?.configured, needsCountry, onboarding, start, status]);
   useEffect(() => {
-    if (refresh && connection.isSuccess) router.replace(pathname ?? `/partner/${partner.partnerId}/payments`);
-  }, [connection.isSuccess, partner.partnerId, pathname, refresh, router]);
+    if (!refresh || !connection.isSuccess) return;
+    // The guide's Stripe step reads the account this just asked Stripe about.
+    refreshPartnerSetup(queryClient, partner.partnerId);
+    router.replace(pathname ?? `/partner/${partner.partnerId}/payments`);
+  }, [connection.isSuccess, partner.partnerId, pathname, queryClient, refresh, router]);
 
   const header = (
     <PageHeader title={t("stripe.title")} />

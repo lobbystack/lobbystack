@@ -61,6 +61,13 @@ describe("the partner console's Templates page", () => {
     expect(await screen.findByText("templates.empty.memberDescription")).toBeTruthy();
   });
 
+  it("tells owners and admins with no templates what one is for, with the Save button in the empty list", async () => {
+    renderAs("admin", () => Response.json({ templates: [] }));
+    const empty = (await screen.findByText("templates.empty.description")).closest("[data-slot='empty-state']") as HTMLElement;
+    expect(within(empty).getByRole("button", { name: "templates.save.action" })).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "templates.save.action" })).toHaveLength(1);
+  });
+
   it("saves the business the admin picks under the name they give, and records web.partner.template_saved", async () => {
     const templates: unknown[] = [];
     const fetchMock = renderAs("admin", (url, init) => {
