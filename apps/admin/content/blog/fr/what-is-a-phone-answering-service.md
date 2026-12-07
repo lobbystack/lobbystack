@@ -91,6 +91,8 @@ L'IA répond d'abord, et des personnes prennent les appels qu'elle ne doit pas t
 
 Le service répond seulement quand vous êtes fermé : soirs, week-ends et jours fériés. Il convient aux entreprises qui reçoivent des appels urgents après la fermeture, comme une fuite d'eau ou une chaudière en panne en janvier. Faites préciser par écrit les horaires couverts et demandez s'il y a des frais pour les jours fériés. [PATLive](https://www.patlive.com/pricing/) et [Abby Connect](https://www.abby.com/pricing/) ne facturent aucun supplément le soir, le week-end ou les jours fériés, tandis qu'[AnswerNet](https://answeringservicesus.com/pricing/) ajoute 10 $ par jour férié sur trois de ses quatre forfaits.
 
+Les entreprises de pompes funèbres en ont plus besoin que la plupart, car les familles et les hôpitaux signalent les décès à toute heure et chaque appel doit joindre le directeur de garde. Notre comparatif de la [permanence téléphonique pompes funèbres](/fr/blog/funeral-home-answering-service/) compare les options humaines et IA pour ces appels.
+
 ### Débordement
 
 Le service prend les appels que votre équipe ne décroche pas, après un certain nombre de sonneries ou quand la ligne est occupée. Vous répondez quand vous le pouvez, et les appelants ne tombent plus sur la messagerie pendant un coup de feu ou une intervention. Vous n'utilisez les minutes ou les appels de votre forfait que pour les appels pris par le service.

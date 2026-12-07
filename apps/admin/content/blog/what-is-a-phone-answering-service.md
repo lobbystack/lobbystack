@@ -91,6 +91,8 @@ AI answers first, and people take the calls it shouldn't handle. Sometimes those
 
 The service answers only when you're closed: nights, weekends and holidays. It suits businesses that get urgent calls after closing, such as a burst pipe or a furnace out in January. Get the covered hours in writing and ask about holiday fees. [PATLive](https://www.patlive.com/pricing/) and [Abby Connect](https://www.abby.com/pricing/) charge nothing extra for nights, weekends or holidays, while [AnswerNet](https://answeringservicesus.com/pricing/) adds $10 per holiday on three of its four plans.
 
+Funeral homes need after-hours coverage more than most, because families and hospitals report deaths at any hour and each call has to reach the director on call. Our guide to [funeral home answering services](/blog/funeral-home-answering-service/) compares the live and AI options for those calls.
+
 ### Overflow answering
 
 The service takes the calls your team doesn't pick up, after a set number of rings or when the line is busy. You answer what you can, and callers stop landing in voicemail during a rush or while you're on a job. You spend plan minutes or calls only on the calls the service takes.
