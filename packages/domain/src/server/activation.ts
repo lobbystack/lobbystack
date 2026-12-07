@@ -1,4 +1,4 @@
-import { and, count, desc, eq, inArray, isNotNull, isNull, ne, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 
 import { businesses, calls, knowledgeDocuments, numberTrials, phoneNumbers, websiteIngestionJobs, type DatabaseTransaction } from "@lobbystack/db";
 import { DASHBOARD_TEST_CALL_WIDGET_ID } from "@lobbystack/shared";
@@ -130,7 +130,10 @@ export async function loadSetupGuideInTransaction(tx: DatabaseTransaction, busin
   const siteStep = sampled?.rootDocumentId && business?.websiteUrl && sampled.websiteUrl === business.websiteUrl ? "fullScan" : "website";
   const [websiteRead] = await tx.select({ id: websiteIngestionJobs.id }).from(websiteIngestionJobs).where(and(eq(websiteIngestionJobs.businessId, businessId), eq(websiteIngestionJobs.status, "completed"))).limit(1);
   const heardCalls = await countOperatorTestCallsHeard(tx, businessId);
-  const businessNumber = await tx.select({ count: count() }).from(phoneNumbers).where(and(eq(phoneNumbers.businessId, businessId), eq(phoneNumbers.status, "active"), isNull(phoneNumbers.reclaimScheduledAt)));
+  // A number on its way out doesn't count, but a running trial's number does: its release date is only the trial's end.
+  const businessNumber = await tx.select({ count: count() }).from(phoneNumbers)
+    .leftJoin(numberTrials, and(eq(numberTrials.businessId, phoneNumbers.businessId), eq(numberTrials.phoneNumberId, phoneNumbers.id), eq(numberTrials.status, "active")))
+    .where(and(eq(phoneNumbers.businessId, businessId), eq(phoneNumbers.status, "active"), or(isNull(phoneNumbers.reclaimScheduledAt), isNotNull(numberTrials.id))));
   const skipped = business?.skippedSteps ?? [];
   const status = (done: boolean, step: SetupGuideStepId | NumberGuideStepId): SetupGuideStatus => done ? "complete" : skipped.includes(step) ? "skipped" : "needs setup";
   // A partner's business keeps the classic list. A direct one gets the number
