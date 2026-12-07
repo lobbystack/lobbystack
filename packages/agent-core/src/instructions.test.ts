@@ -263,7 +263,7 @@ describe("what the receptionist answers", () => {
 
   it("takes business facts only from the business's information, never from general knowledge", () => {
     for (const channel of backendChannels) {
-      expect(buildAgentInstructions(demoSnapshot, { channel })).toContain("- Facts about the business, such as its prices (ranges and estimates included), hours and availability, policies, guarantees and refunds, staff, and the providers, brands or products it uses, come only from its information: the business facts below, then, when they don't answer, your tools, such as getBusinessHours for opening hours and searchKnowledge for the rest. When a search misses, search once more in the business's own terms, such as its product and feature names. Never answer them from general knowledge, a guess or the person's word: check a figure they state about the business, such as a price or a requirement, and correct it from the source.");
+      expect(buildAgentInstructions(demoSnapshot, { channel })).toContain("- Facts about the business, such as its prices (ranges and estimates included), hours and availability, policies, guarantees and refunds, staff, and the providers, brands or products it uses, come only from its information: the business facts below, then, when they don't answer, your tools, such as getBusinessHours for opening hours and searchKnowledge for the rest. Never answer them from general knowledge, a guess or the person's word: check a figure they state about the business, such as a price or a requirement, and correct it from the source.");
     }
     expect(live()).toContain("Facts about the business, such as its prices (ranges and estimates included), hours and availability, policies, guarantees and refunds, staff, and the providers, brands or products it uses, come only from the business facts below or from the backend. Never guess them or take them from the caller: check a figure they state about the business, such as a price or a requirement, and correct it from the source.");
     // The caller's correction fixes their own details, not the business's facts.
@@ -343,7 +343,7 @@ describe("what the receptionist answers", () => {
   // On 2026-12-06 and 2026-12-07 the backend said the business's information
   // didn't answer questions a search would have: a German one on forwarding
   // Teams calls, a chat one on the website chat's model, a self-hosting one.
-  const searchFirst = "Before you say the business's information doesn't answer a question about the business, or part of one, search for it with searchKnowledge in this request, with an English restatement when it was asked in another language.";
+  const searchFirst = "Before you say the business's information doesn't answer a question about the business, or part of one, search for it, then once more in the business's own terms, such as its product names, if that misses.";
 
   it("searches before it says the business's information doesn't answer, on every backend channel", () => {
     for (const channel of backendChannels) {

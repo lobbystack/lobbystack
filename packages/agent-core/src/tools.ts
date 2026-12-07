@@ -336,7 +336,7 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
     // didn't have the detail, and nothing reached the list. Once it has saved,
     // the agent writes its reply, with the part of the answer it has.
     saveUnansweredQuestion: tool({
-      description: "Put a question about the business on the business's list of unanswered questions, so the team can add the answer. Use it when you tell the person the business's information doesn't answer what they asked, for that part only. Not for anything you answered, fully or by a plain conclusion from a fact, not for a general question or a request outside the business, and not when a tool failed. Search with searchKnowledge first, in this request.",
+      description: "Put a question about the business on the business's list of unanswered questions, so the team can add the answer. Use it when you tell the person the business's information doesn't answer what they asked, for that part only. Not for anything you answered, fully or by a plain conclusion from a fact, not for a general question or a request outside the business, and not when a tool failed.",
       inputSchema: z.object({ question: z.string().describe(`The unanswered question, self-contained and short, as the caller would ask it. ${forTeam}`) }),
       execute: async ({ question }, { messages }) => {
         const search = latestSearch(messages);

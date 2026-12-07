@@ -638,8 +638,6 @@ describe("unanswered questions", () => {
         await expect(save(conversation)).resolves.toMatchObject({ ok: false });
         expect(recordUnansweredQuestion).not.toHaveBeenCalled();
       }
-      const description = createAgentTools({ domain: { db: {} as never }, snapshot: demoSnapshot, channel: "web_chat" }).saveUnansweredQuestion!.description;
-      expect(description).toContain("Search with searchKnowledge first, in this request.");
     });
 
     // A failed search says nothing about what the business's knowledge covers.
