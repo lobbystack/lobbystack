@@ -149,6 +149,7 @@ The answer gap skips caller speech that ended while the agent was still talking,
 
 - `integration.calendar_connected`
 - `integration.calendar_sync_failed`
+- `integration.widget_created`: a business made a website widget key. `source` is `dashboard` or `api`, `primaryAgent` is true when the key answers as the default agent, and `allowedOriginCount` counts the websites the key accepts. The event commits with the key, and never carries the key, its label or its websites.
 
 ### Workflow and snapshot events
 

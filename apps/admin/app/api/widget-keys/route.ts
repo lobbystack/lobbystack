@@ -51,7 +51,7 @@ export const POST = operatorRoute(async ({ businessId, body: input, transaction 
   const label = typeof body.label === "string" && body.label.trim() ? body.label.trim().slice(0, 120) : undefined;
   // Without an agent, the key answers as the default agent.
   const agent = isUuid(agentId) ? await requireActiveAgentInTransaction(tx, businessId, agentId) : undefined;
-  const { row, key } = await insertWidgetKeyInTransaction(tx, { businessId, agentId: agent?.id, label, allowedOrigins, config });
+  const { row, key } = await insertWidgetKeyInTransaction(tx, { businessId, agentId: agent?.id, label, allowedOrigins, config, source: "dashboard" });
   return { ok: true, key: { id: row.id, key }, record: { ...serializeWidgetKeyConfig(row), agentId: row.agentId } };
 }, { minimumRole: "business_admin" })));
 

@@ -12,6 +12,9 @@ vi.mock("./live-notification-settings-surface", () => ({ LiveNotificationSetting
 import { LiveWidgetSettingsSurface } from "./live-widget-settings-surface";
 
 const clients: QueryClient[] = [];
+const agent = (id: string, isDefault: boolean) => ({ id, name: id, isDefault, paused: false, phoneNumbers: 0, widgetKeys: 0, instagramAccounts: 0, createdAt: "2026-09-23T12:00:00.000Z", updatedAt: "2026-09-23T12:00:00.000Z" });
+// agent-1 is the business's default agent.
+const agents = [agent("agent-1", true), agent("agent-2", false)];
 const savedKey = { id: "widget", key: "wk_live_saved", label: "Website", status: "active", allowedOrigins: ["https://a.com"], config: {}, lastUsedAt: null, createdAt: "2026-09-23T12:00:00.000Z" };
 
 function setup(keys: Array<Record<string, unknown>> = [], agentId?: string, startAdding = false) {
@@ -21,6 +24,7 @@ function setup(keys: Array<Record<string, unknown>> = [], agentId?: string, star
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
     // A partner's business has no billing, so the page must not need it.
     if (url.includes("/api/billing")) return Response.json({ error: "You can't do that in this business." }, { status: 403 });
+    if (url.includes("/api/agents")) return Response.json(agents);
     if (url.includes("/api/widget-keys") && init?.method === "POST") return Response.json({ ok: true, key: { id: "created", key: "wk_live_created" } });
     if (url.includes("/api/widget-keys") && init?.method === "PATCH") return Response.json({ ok: true });
     if (url.includes("/api/widget-keys")) return Response.json({ keys });
@@ -103,6 +107,19 @@ describe("one agent's widgets", () => {
     await user.type(screen.getByLabelText("widget.fields.origins"), "https://shop.example");
     await user.click(screen.getByRole("button", { name: "widget.create.action" }));
     await waitFor(() => expect(sent("POST")?.agentId).toBe("agent-2"));
+  });
+
+  it("lists a key that names no agent on the default agent's page, as its Channels page does", async () => {
+    setup([{ ...savedKey, agentId: null, label: "Older site" }, { ...savedKey, id: "other", label: "Other site", agentId: "agent-2" }], "agent-1");
+    expect(await screen.findByText("Older site")).toBeTruthy();
+    expect(screen.queryByText("Other site")).toBeNull();
+    expect(screen.queryByText("widget.keys.empty")).toBeNull();
+  });
+
+  it("leaves a key that names no agent off another agent's page", async () => {
+    setup([{ ...savedKey, agentId: null, label: "Older site" }], "agent-2");
+    expect(await screen.findByText("widget.keys.empty")).toBeTruthy();
+    expect(screen.queryByText("Older site")).toBeNull();
   });
 
   it("opens the new widget form when the agent's Channels page asks", async () => {

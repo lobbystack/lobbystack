@@ -279,9 +279,10 @@ export async function proxy(request: NextRequest) {
     );
   }
 
-  // The website widget's loader names the business's language in the chat's
-  // address, so the chat paints in it from the start. That is the business's
-  // choice, not the visitor's, so unlike ?lng= it is never saved.
+  // The website widget's loader names the chat's language in its address: the
+  // one saved for the key, else the host page's, else the business's. The chat
+  // paints in it from the start. It isn't the visitor's own choice, so unlike
+  // ?lng= it is never saved.
   const widgetLocale = pathname.startsWith("/embed/") ? normalizeInterfaceLocale(request.nextUrl.searchParams.get("locale")) : null;
 
   // Dynamic application roots read these headers. Locale-prefixed public roots

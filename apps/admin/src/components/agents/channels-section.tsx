@@ -20,6 +20,7 @@ import { useBusinessNumbers } from "@/hooks/use-business-numbers";
 import { useAgentActions, useAgents, type AgentChannelKind, type AgentListItem } from "@/hooks/use-agents";
 import { instagramStatusQueryKey, useInstagramStatus } from "@/hooks/use-instagram-status";
 import { agentHref } from "@/lib/agent-pages";
+import { answersAs } from "@/lib/channel-agent";
 import type { PhoneNumberViewModel } from "@/lib/page-view-models";
 import { formatPhoneNumberDisplay } from "@/lib/phone";
 import { requestJson } from "@/lib/request-json";
@@ -33,11 +34,6 @@ const GONE_NUMBERS = new Set(["released", "reclaimed"]);
 
 /** A channel the person can move or disconnect, with the name the dialogs give it. */
 type Channel = { kind: AgentChannelKind; id: string; name: string };
-
-/** A channel without an agent answers as the default agent. */
-function answersAs(channelAgentId: string | null | undefined, defaultAgentId: string | undefined): string | undefined {
-  return channelAgentId ?? defaultAgentId;
-}
 
 function ChannelRow({ actions, description, icon: Icon, title }: { actions?: ReactNode; description?: ReactNode; icon: LucideIcon; title: ReactNode }) {
   return (
