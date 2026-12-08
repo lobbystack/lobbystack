@@ -22,7 +22,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@ai-sdk/openai-compatible": "^3.0.99",
+    "@ai-sdk/openai-compatible": "^3.0.100",
     "@aws-sdk/client-s3": "^3.1178.0",
     "@aws-sdk/s3-request-presigner": "^3.1178.0",
     "@lobbystack/shared": "workspace:*",
