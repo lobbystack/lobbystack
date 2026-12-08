@@ -1,9 +1,9 @@
 ---
-title: "Usluge odgovaranja na pozive za vodoinstalatere 2026"
+title: "Usluga odgovaranja na pozive za vodoinstalatere 2026"
 seoTitle: "Virtuelni asistent za vodoinstalatere: cene 2026"
-description: "Virtuelni asistent ili usluga uživo za vodoinstalatere: uporedite cene, pozive zbog pukle cevi i kanalizacije, dežurstva i ServiceTitan ili Jobber. Oktobar 2026."
+description: "Virtuelni asistent ili usluga uživo za vodoinstalatere: uporedite cene, pozive zbog pukle cevi i kanalizacije, dežurstva i ServiceTitan ili Jobber. Decembar 2026."
 pubDate: 2026-10-10T09:00:00-04:00
-updatedDate: 2026-10-10T09:00:00-04:00
+updatedDate: 2026-12-07T09:00:00-05:00
 author: "LobbyStack tim"
 category: "Poređenja"
 featured: false
@@ -13,11 +13,11 @@ locale: "sr"
 canonicalSlug: "best-plumbing-answering-services"
 ---
 
-Najbolja **usluga odgovaranja na pozive za vodoinstalatere** u oktobru 2026, bilo da je to agent uživo ili AI **virtuelni asistent**, zavisi od toga ko treba da se javi kada u 2 ujutru pukne cev. A Message Center, MAP Communications i Specialty Answering Service rade sa agentima uživo i prate Vaš raspored dežurstava. Ako poslovi moraju da završe u ServiceTitan-u, Housecall Pro-u ili Jobber-u, pogledajte AnswerForce, PATLive, Smith.ai ili AI recepcionera iz Vašeg softvera.
+**Usluga odgovaranja na pozive za vodoinstalatere** javlja se na Vaše pozive, odvaja pukle cevi i izlivanje kanalizacije od redovnih poslova i hitne slučajeve prosleđuje dežurnom vodoinstalateru. Na dan 7. decembra 2026, usluga uživo košta od $127 do $497 mesečno za 40 poziva od po tri minuta, a AI **virtuelni asistent** od $30 do $149. A Message Center, MAP Communications i Specialty Answering Service rade sa agentima uživo i prate Vaš raspored dežurstava. Ako poslovi moraju da završe u ServiceTitan-u, Housecall Pro-u ili Jobber-u, pogledajte AnswerForce, PATLive, Smith.ai ili AI recepcionera iz Vašeg softvera.
 
 LobbyStack je sastavio ovaj spisak i prodaje AI recepcionera, pa ga nalazite u AI delu, zajedno sa njegovim ograničenjima. Ne povezuje se ni sa jednim softverom za terenski servis.
 
-**Cene smo proverili 9. oktobra 2026.** Tog dana smo svaku cenu pročitali na stranici sa cenama dobavljača, u američkim dolarima bez poreza, a 10. oktobra smo pročitali stranicu za vodoinstalatere svakog dobavljača. Za druge zanate pogledajte [najbolje usluge za izvođače radova](/sr/blog/best-answering-services-for-contractors/) ili [usluge za grejanje i klimatizaciju](/sr/blog/best-hvac-answering-services/).
+**Cene smo proverili 7. decembra 2026.** Tog dana smo svaku cenu pročitali na stranici sa cenama dobavljača, u američkim dolarima bez poreza. Stranice za vodoinstalatere pročitali smo 10. oktobra 2026. Za druge zanate pogledajte [najbolje usluge za izvođače radova](/sr/blog/best-answering-services-for-contractors/) ili [usluge za grejanje i klimatizaciju](/sr/blog/best-hvac-answering-services/).
 
 ## Koja usluga odgovaranja na pozive odgovara Vašoj vodoinstalaterskoj firmi?
 
@@ -28,8 +28,8 @@ Birajte prema tome ko treba da se javi kada voda probija kroz plafon i gde zakaz
 - **MAP Communications, najniže prekoračenje:** $1.28 po dodatnom minutu na paketima od $339 i $649, plus Roster Service koji prati Vaš raspored dežurstava.
 - **AnswerForce, najbolji za integracije sa softverom:** ljudski agenti na engleskom i španskom, uz ServiceTitan, Housecall Pro, Jobber i Workiz na stranici za vodoinstalatere.
 - **PATLive, najbolji objavljeni cenovnik:** 11 nivoa, proba od 14 dana, bez ugovora, i osam programa navedenih na stranici za vodoinstalatere.
-- **Smith.ai, najbolji AI iza koga stoje recepcioneri uživo:** 25 besplatnih AI poziva mesečno, a pukle cevi i poplave idu recepcionerima uživo.
-- **Jobber Receptionist i Housecall Pro CSR AI, najbolji za firme koje već koriste taj softver:** Jobber naplaćuje $29 mesečno za 30 razgovora, a Housecall Pro ne objavljuje cenu.
+- **Smith.ai, najbolji AI iza koga stoje recepcioneri uživo:** $50 mesečno za 25 AI poziva, a pukle cevi i poplave idu recepcionerima uživo.
+- **Jobber Receptionist i Housecall Pro CSR AI, najbolji za firme koje već koriste taj softver:** Jobber naplaćuje $99 mesečno za 100 razgovora, a Housecall Pro ne objavljuje cenu.
 - **Goodcall, najbolji za mušterije koje zovu više puta:** $79 mesečno za 100 jedinstvenih pozivalaca, i usmeravanje po ključnim rečima kao što su "burst pipe" (pukla cev) i "sewer backup" (izlivanje kanalizacije).
 - **LobbyStack (naš), najbolji za firme koje zakazuju u Google Calendar, Cal.com ili Calendly i imaju pozivaoce na raznim jezicima:** $30 mesečno za 150 minuta bez naknade za aktivaciju, a odgovara na jeziku pozivaoca, na više od 70 jezika.
 
@@ -37,19 +37,19 @@ Birajte prema tome ko treba da se javi kada voda probija kroz plafon i gde zakaz
 
 Tabela obuhvata sedam usluga uživo i osam AI ili hibridnih usluga. Naplaćuju po pozivu, po minutu, po sekundi, po jedinstvenom pozivaocu ili po razgovoru, pa poslednje dve kolone računaju cenu svake usluge za isti obrazac poziva.
 
-**Pretpostavke:** 3 minuta po pozivu (naša pretpostavka, ne podatak dobavljača), odgovor na svaki poziv, svaki pozivalac je jedinstven, najjeftiniji paket ili paket sa prekoračenjem koji pokriva obim, bez prazničnih naknada, američki dolari bez poreza, cene na dan 9. oktobra 2026.
+**Pretpostavke:** 3 minuta po pozivu (naša pretpostavka, ne podatak dobavljača), odgovor na svaki poziv, svaki pozivalac je jedinstven, najjeftiniji paket ili paket sa prekoračenjem koji pokriva obim, bez prazničnih naknada, američki dolari bez poreza, cene na dan 7. decembra 2026.
 
 | Usluga | Ko se javlja | Ulazna cena | Jedinica naplate | Naknada za aktivaciju | 40 poziva (120 min) | 100 poziva (300 min) |
 |---|---|---|---|---|---|---|
 | [A Message Center](https://amessagecenter.com/pricing) | Ljudi, fokus na zanate | $47 mesečno + $2.00 po pozivu | Po pozivu | Nije navedena | $127 | $237.50 |
-| [AnswerForce](https://www.answerforce.com/plans-direct) | Samo ljudi | $349 mesečno za 200 min | Po minutu, zaokruženo naviše | $75 samo na paketu Intro | $349 + $75 za aktivaciju | $389 |
+| [AnswerForce](https://www.answerforce.com/plans-direct) | Samo ljudi | Cena na upit | Nije potvrđeno | Nije potvrđeno | Cena na upit | Cena na upit |
 | [PATLive](https://www.patlive.com/pricing/) | Ljudi | $49 mesečno + $2.99/min | Prvi minut, zatim koraci od 6 sekundi | Ne navodi nijednu | $230.80 | $479 |
 | [MAP Communications](https://www.mapcommunications.com/pricing/) | Ljudi | $49 mesečno + $1.37/min | Celi minuti, zaokruženo naviše | Nije navedena | $179 + telekom naknada | $403 + telekom naknada |
 | [Specialty Answering Service](https://www.specialtyansweringservice.net/pricing/) | Ljudi | $44 mesečno + $1.54/min | Po sekundi | $0 | $187.80 | $384.20 |
-| [Ruby](https://www.ruby.com/plans-and-pricing/) | Ljudi | $250 mesečno za 50 min | 60 sekundi, zaokruženo naviše | Nema | $485 | $1,160 |
+| [Ruby](https://www.ruby.com/plans-and-pricing/) | Ljudi | $255 mesečno za 50 min | 60 sekundi, zaokruženo naviše | Nema | $497 | $1,190 |
 | [Smith.ai Virtual Front Desk](https://smith.ai/pricing/receptionists) | Recepcioneri uživo | $300 mesečno za 30 poziva | Po pozivu | Nema | $415 | $915 |
-| [Smith.ai AI Receptionist](https://smith.ai/pricing/ai-receptionist) | AI, uz prebacivanje na ljude | $0 za 25 poziva | Po pozivu | Nema | $45 (Free), ili $150 na paketu Pro | $212.50 |
-| [Jobber Receptionist](https://help.getjobber.com/en/articles/receptionistpowered-by-jobber-ai/) | AI u Jobber-u | Dodatak od $29 mesečno za 30 razgovora | Po razgovoru | Ne navodi nijednu | $36.90 + Jobber paket | $84.30 + Jobber paket |
+| [Smith.ai AI Receptionist](https://smith.ai/pricing/ai-receptionist) | AI, uz prebacivanje na ljude | $50 mesečno za 25 poziva | Po pozivu | Nema | $95 | $212.50 |
+| [Jobber Receptionist](https://help.getjobber.com/en/articles/receptionistpowered-by-jobber-ai/) | AI u Jobber-u | Dodatak od $99 mesečno za 100 razgovora | Po razgovoru | Ne navodi nijednu | $99 + Jobber paket | $99 + Jobber paket |
 | [Housecall Pro CSR AI](https://www.housecallpro.com/features/ai-team/csr-ai/) | AI u Housecall Pro-u | Cena nije objavljena | Nije objavljena | Ne navodi nijednu | Nije objavljeno | Nije objavljeno |
 | [Sameday AI](https://sameday.ai/pricing) | AI za kućne usluge | Od $449 mesečno za 500 min | Nije navedena | Nije navedena | Od $449 | Od $449 |
 | [Avoca](https://www.avoca.ai/industries/plumbing) | AI, uz ljudski tim | Cena na upit | Nije objavljena | Nije objavljena | Cena na upit | Cena na upit |
@@ -73,7 +73,7 @@ Stranica navodi ServiceTitan, Housecall Pro, Jobber, FieldEdge i ServiceFusion, 
 
 AnswerForce radi samo sa ljudskim agentima, na engleskom i španskom. Njegova [stranica za vodoinstalatere](https://www.answerforce.com/plumbing-answering-service) pokriva odgušivanje odvoda, gasne instalacije, vodu i kanalizaciju, i obećava odgovor na hitne slučajeve "middle-of-the-night" (usred noći). Agenti zakazuju preko integrisanog sistema za zakazivanje, a stranica među 15 alata navodi ServiceTitan, Workiz, Jobber, Housecall Pro, FieldPulse i Service Fusion. Ne objašnjava kako agenti dolaze do Vašeg dežurnog vodoinstalatera, pa pitajte.
 
-Glavni linkovi ka cenama kod AnswerForce-a traže registraciju, ali njegova [stranica sa paketima](https://www.answerforce.com/plans-direct) prikazuje cene i bez nje. Paket Intro od $349 nosi naknadu za aktivaciju od $75, a paket od $389 za 300 minuta je nema. AnswerForce zaokružuje pozive na pun minut, ali ne naplaćuje prvih 30 interakcija kraćih od 30 sekundi u svakom ciklusu.
+U oktobru je AnswerForce [stranica sa paketima](https://www.answerforce.com/plans-direct) prikazivala cene. Dana 7. decembra 2026. poslala nas je na kanadsku početnu stranicu AnswerForce-a, bez cena, pa tražite pisanu ponudu, naknadu za aktivaciju i jedinicu naplate.
 
 ### PATLive: najbolji objavljeni cenovnik
 
@@ -95,7 +95,7 @@ Stranica navodi osoblje koje govori engleski i španski, a ne navodi softver za 
 
 ### Ruby: najbolji za španski u bilo koje doba
 
-Ruby paketi se razlikuju samo po minutima, od $250 za 50 do $1,725 za 500 ([stranica sa cenama](https://www.ruby.com/plans-and-pricing/)). Svaki paket uključuje španski 24/7, bez naknade za aktivaciju i bez doplate van radnog vremena, a Ruby ne naplaćuje robotske pozive koje njegov filter uhvati. Njegova [stranica za vodoinstalatere](https://www.ruby.com/industries/plumbing/) pominje puklu cev usred noći i kaže da su recepcioneri obučeni za hitne slučajeve. Pominje povezivanje sa Vašim softverom za zakazivanje, ali ne navodi nijedan proizvod, i ne opisuje slanje dežurnog vodoinstalatera. Uključeni minuti izlaze od $3.45 do $5.00 po minutu, što je najviše na ovom spisku. Dodatni minut košta od $4.00 do $5.40, zavisno od paketa ([centar za pomoć](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan), provereno 10. oktobra 2026). Ruby zaokružuje svaki poziv na 60 sekundi i naplaćuje beleške posle poziva kao vreme poziva (uslovi korišćenja, mart 2026).
+Ruby paketi se razlikuju samo po minutima, od $255 za 50 do $1,770 za 500 ([stranica sa cenama](https://www.ruby.com/plans-and-pricing/)). Svaki paket uključuje španski 24/7, bez naknade za aktivaciju i bez doplate van radnog vremena, a Ruby ne naplaćuje robotske pozive koje njegov filter uhvati. Njegova [stranica za vodoinstalatere](https://www.ruby.com/industries/plumbing/) pominje puklu cev usred noći i kaže da su recepcioneri obučeni za hitne slučajeve. Pominje povezivanje sa Vašim softverom za zakazivanje, ali ne navodi nijedan proizvod, i ne opisuje slanje dežurnog vodoinstalatera. Uključeni minuti izlaze od $3.54 do $5.10 po minutu, što je najviše na ovom spisku. Dodatni minut košta od $4.10 do $5.55, zavisno od paketa ([centar za pomoć](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan), provereno 7. decembra 2026). Ruby zaokružuje svaki poziv na 60 sekundi i naplaćuje beleške posle poziva kao vreme poziva (uslovi korišćenja, mart 2026).
 
 ## Postoji li AI virtuelni asistent za vodoinstalatere?
 
@@ -105,11 +105,11 @@ Postoji. Jobber i Housecall Pro prodaju AI recepcionere u okviru svog softvera. 
 
 [Stranica za vodoinstalatere](https://smith.ai/industries/plumbers-answering-service) kompanije Smith.ai kaže da njen AI prati Vaše protokole za hitne slučajeve, sa puklim cevima, curenjem gasa i poplavama kao primerima. Pitanja na prijemu pokrivaju ozbiljnost kvara i štetu od vode, a hitni slučajevi idu recepcionerima uživo iz Severne Amerike, koji se usklađuju sa Vašim timom. Stranica ne kaže kako dolaze do Vašeg dežurnog vodoinstalatera.
 
-[AI Receptionist](https://smith.ai/pricing/ai-receptionist) naplaćuje $3.00 po pozivu posle 25 besplatnih, ili $150 za 75 poziva na paketu Pro, i govori engleski i španski. [Virtual Front Desk](https://smith.ai/pricing/receptionists) sa ljudima košta $300 za 30 poziva i naplaćuje dodatnih $1.50 po pozivu za zakazivanje. Nijedan nema naknadu za aktivaciju. Stranica za vodoinstalatere navodi ServiceTitan, a centar za pomoć kompanije Smith.ai ima uputstva za podešavanje za ServiceTitan, Housecall Pro i Jobber.
+[AI Receptionist](https://smith.ai/pricing/ai-receptionist) košta $50 mesečno za 25 poziva na paketu Basic, zatim $3.00 po pozivu, ili $150 za 75 poziva na paketu Pro, i govori engleski i španski. [Virtual Front Desk](https://smith.ai/pricing/receptionists) sa ljudima košta $300 za 30 poziva i naplaćuje dodatnih $1.50 po pozivu za zakazivanje. Nijedan nema naknadu za aktivaciju. Stranica za vodoinstalatere navodi ServiceTitan, a centar za pomoć kompanije Smith.ai ima uputstva za podešavanje za ServiceTitan, Housecall Pro i Jobber.
 
 ### Jobber Receptionist: najbolji za firme u Jobber-u
 
-Jobber Receptionist je mesečni dodatak od $29 sa 30 razgovora, a zatim $0.79 po razgovoru. Jobber Plus ga uključuje bez ograničenja od $399 mesečno uz godišnje plaćanje ([članak pomoći](https://help.getjobber.com/en/articles/receptionistpowered-by-jobber-ai/), jul 2026). Potreban Vam je Jobber paket i Jobber broj u SAD, Kanadi ili Ujedinjenom Kraljevstvu, na koji možete da preusmerite postojeći broj.
+Jobber Receptionist je mesečni dodatak od $99 sa 100 razgovora, a zatim $0.79 po razgovoru, a Jobber Plus ga uključuje bez ograničenja razgovora ([članak pomoći](https://help.getjobber.com/en/articles/receptionistpowered-by-jobber-ai/), provereno 7. decembra 2026). Potreban Vam je Jobber paket i Jobber broj u SAD, Kanadi ili Ujedinjenom Kraljevstvu, na koji možete da preusmerite postojeći broj.
 
 Vi zadajete okidačke reči kao što su "emergency" ili "urgent". Kada ih pozivalac izgovori, Receptionist Vašem kontaktu za eskalaciju šalje SMS sa delom transkripta ili mu prebacuje poziv. Broj tog kontakta mora da se razlikuje od Vašeg poslovnog broja. Zakazuje preko Jobber obrasca za onlajn zakazivanje, može da odgovara na SMS poruke i ne računa spam u limit.
 
@@ -119,7 +119,7 @@ Centar za pomoć Housecall Pro-a opisuje [CSR AI](https://www.housecallpro.com/f
 
 ### Sameday AI: najbolji za ServiceTitan firme sa većim budžetom
 
-Sameday AI počinje od $449 mesečno za 500 minuta i $789 za 1,000, a ne objavljuje cenu prekoračenja ([stranica sa cenama](https://sameday.ai/pricing)). To je sertifikovana ServiceTitan aplikacija koja se povezuje i sa Housecall Pro-om, FieldRoutes-om i Service Fusion-om, i zakazuje u softveru tokom poziva. Njegova [stranica za vodoinstalatere](https://sameday.ai/industries/plumbing-industry) kaže da procenjuje pozive zbog puklih cevi, aktivnog curenja i nestanka vode i prave hitne slučajeve prebacuje Vašem dežurnom vodoinstalateru. Višejezični glasovi dolaze samo na paketu Enterprise.
+Sameday AI počinje od $449 mesečno za 500 minuta i $789 za 1,000, a ne objavljuje cenu prekoračenja ([stranica sa cenama](https://sameday.ai/pricing)). Svaki paket uključuje engleski i španski. To je sertifikovana ServiceTitan aplikacija koja se povezuje i sa Housecall Pro-om, FieldRoutes-om i Service Fusion-om, i zakazuje u softveru tokom poziva. Njegova [stranica za vodoinstalatere](https://sameday.ai/industries/plumbing-industry) kaže da procenjuje pozive zbog puklih cevi, aktivnog curenja i nestanka vode i prave hitne slučajeve prebacuje Vašem dežurnom vodoinstalateru. Ostali jezici dolaze samo na paketu Enterprise.
 
 [Avoca](https://www.avoca.ai/industries/plumbing) daje cene na upit i cilja veće firme. Njena stranica za vodoinstalatere prikazuje primer dnevnika u kome Avoca puklu cev koja plavi podrum i izlivanje kanalizacije u kuhinji označava sa "Routed to Tech" (prosleđeno tehničaru). Avoca je sertifikovana ServiceTitan aplikacija, njena [početna stranica](https://www.avoca.ai/) navodi i Housecall Pro, a njen AI može da prebaci pozive Avocinom ljudskom timu.
 
@@ -143,9 +143,9 @@ Ne sinhronizuje se sa ServiceTitan-om, Housecall Pro-om ni Jobber-om, a od kalen
 
 ## Koliko košta usluga odgovaranja na pozive za vodoinstalatere?
 
-Sa 40 poziva od po tri minuta mesečno, usluge uživo sa ovog spiska koštaju od $127 do $485, a AI usluge od $30 do $149, uz Sameday AI od $449. Sa 100 poziva, usluge uživo sa potpuno objavljenim cenama koštaju od $237.50 do $1,160, a AI usluge od $60 do $212.50, opet uz Sameday AI od $449. Naknade za aktivaciju i dodaci mogu da podignu obe cifre.
+Usluga odgovaranja na pozive za vodoinstalatere košta od $127 do $497 mesečno za 40 poziva od po tri minuta sa agentima uživo, a od $30 do $149 sa AI, uz Sameday AI od $449. Sa 100 poziva, usluge uživo sa potpuno objavljenim cenama koštaju od $237.50 do $1,190, a AI usluge od $60 do $212.50, opet uz Sameday AI od $449. Naknade za aktivaciju i dodaci mogu da podignu obe cifre.
 
-Housecall Pro i Avoca ne objavljuju cene, pa smo ih izostavili. Za više dobavljača i obima poziva pogledajte [koliko košta usluga odgovaranja na pozive](/sr/blog/how-much-does-an-answering-service-cost/).
+Housecall Pro i Avoca ne objavljuju cene, a AnswerForce cene nismo mogli da potvrdimo 7. decembra, pa smo izostavili sva tri. Za više dobavljača i obima poziva pogledajte [koliko košta usluga odgovaranja na pozive](/sr/blog/how-much-does-an-answering-service-cost/).
 
 ### Miran mesec (40 poziva) i mesec jakog mraza (100 poziva)
 
@@ -155,11 +155,10 @@ Svaki red prikazuje najjeftiniju opciju za 40 poziva (120 minuta), a zatim za 10
 - **MAP Communications:** $179 za 125 minuta; $339 + 50 x $1.28 = $403. Telekom naknade dodaju $0.96, pa $2.40.
 - **Specialty Answering Service:** $159 + 20 x $1.44 = $187.80; $269 + 80 x $1.44 = $384.20
 - **PATLive:** $189 + 20 x $2.09 = $230.80; $479 za 300 minuta
-- **AnswerForce:** $349 za 200 minuta, plus jednokratnih $75 za aktivaciju; $389 za 300 minuta
 - **Smith.ai Virtual Front Desk:** $300 + 10 x $11.50 = $415; $810 + 10 x $10.50 = $915. Zakazivanje na svakom pozivu dodaje $60, pa $150.
-- **Ruby:** $395 + 20 x $4.50 = $485; $720 + 100 x $4.40 = $1,160
-- **Smith.ai AI Receptionist:** paket Free, 15 dodatnih poziva x $3.00 = $45; Pro, $150 + 25 x $2.50 = $212.50
-- **Jobber Receptionist:** $29 + 10 x $0.79 = $36.90; $29 + 70 x $0.79 = $84.30, plus Jobber paket
+- **Ruby:** $405 + 20 x $4.60 = $497; $740 + 100 x $4.50 = $1,190
+- **Smith.ai AI Receptionist:** Basic, $50 + 15 x $3.00 = $95; Pro, $150 + 25 x $2.50 = $212.50
+- **Jobber Receptionist:** $99 za oba obima, jer je uključeno 100 razgovora, plus Jobber paket
 - **Rosie:** $49, ili $149 sa zakazivanjem i preusmeravanjem; $149, jer 300 minuta prelazi 250 minuta paketa od $49
 - **Goodcall:** $79 za oba obima
 - **Sameday AI:** od $449 za oba obima
@@ -167,7 +166,7 @@ Svaki red prikazuje najjeftiniju opciju za 40 poziva (120 minuta), a zatim za 10
 
 ### Naknade koje menjaju račun
 
-AnswerForce naplaćuje $75 za aktivaciju na paketu Intro. A Message Center može da naplati praznike, odlazne pozive i povezivanje poziva. MAP dodaje telekom i praznične naknade, SAS naplaćuje $0.10 po minutu da Vas poveže sa pozivaocem, a zakazivanje uživo kod Smith.ai košta $1.50 po pozivu. Za Jobber Receptionist Vam treba i Jobber paket, a Rosie Vas prebacuje na viši paket kada potrošite minute.
+A Message Center može da naplati praznike, odlazne pozive i povezivanje poziva. MAP dodaje telekom i praznične naknade, SAS naplaćuje $0.10 po minutu da Vas poveže sa pozivaocem, a zakazivanje uživo kod Smith.ai košta $1.50 po pozivu. Za Jobber Receptionist Vam treba i Jobber paket, a Rosie Vas prebacuje na viši paket kada potrošite minute.
 
 LobbyStack nema naknadu za aktivaciju ni na jednom paketu. Na paketima Starter i Pro vlasnici mogu da postave mesečni limit troška za prekoračenje, a LobbyStack ga podrazumevano ne postavlja. Kada trošak dostigne limit, novi pozivi dobijaju signal zauzeća.
 
@@ -186,7 +185,7 @@ Usluga koja prati Vaš raspored dežurstava može da dođe do onoga ko te noći 
 | Smith.ai | AI prati Vaše protokole za pukle cevi, curenje gasa i poplave; prebacuje na recepcionere uživo | Nije opisano | Engleski, španski |
 | Jobber Receptionist | Okidačke reči šalju SMS ili prebacuju poziv kontaktu za eskalaciju | Nije opisano | Nije navedeno |
 | Housecall Pro CSR AI | Prebacuje pozive na broj koji izaberete ili na Assist Rep-a | Nije opisano | Nije navedeno |
-| Sameday AI | Procenjuje pukle cevi, aktivno curenje i nestanak vode; prebacuje hitne slučajeve dežurnom vodoinstalateru | Redovi po principu kružnog smenjivanja i linija za noći i vikende koja zvoni svim članovima | Višejezično na paketu Enterprise |
+| Sameday AI | Procenjuje pukle cevi, aktivno curenje i nestanak vode; prebacuje hitne slučajeve dežurnom vodoinstalateru | Redovi po principu kružnog smenjivanja i linija za noći i vikende koja zvoni svim članovima | Engleski, španski; ostali jezici na paketu Enterprise |
 | Avoca | Primer dnevnika prikazuje puklu cev i izlivanje kanalizacije sa oznakom "Routed to Tech" | Nije opisano | Nije navedeno |
 | Goodcall | Usmerava po "burst pipe, flooding, and sewer backup"; pokušava do tri kontakta | Nije opisano | Nije objavljeno |
 | Rosie | Ne može da pošalje vodoinstalatera; daje uputstva van radnog vremena i obaveštava Vas | Kaskadno preusmeravanje na paketu od $299 | Engleski, španski |
@@ -230,11 +229,11 @@ Sa telefonskog računa uzmite broj poziva i prosečno trajanje za najprometniji 
 
 ### 2. Obavite tri probna poziva pre potpisivanja
 
-Pozovite svakog finalistu tri puta: pukla cev u 2 ujutru dok voda još teče, izlivanje kanalizacije u podrumu i zahtev za ponudu za bojler. Jedan poziv obavite na španskom ako ga Vaše mušterije govore. Proverite ko se javio, šta piše u rezimeu i da li je dežurni vodoinstalater dobio poziv. Probe: PATLive 14 dana, SAS 14 dana ili 200 minuta, Rosie 7 dana, besplatne probe kod MAP-a i Housecall Pro-a, Smith.ai paket AI Free, i besplatni LobbyStack paket sa 30 minuta mesečno i brojem iz SAD ili Kanade besplatno 14 dana.
+Pozovite svakog finalistu tri puta: pukla cev u 2 ujutru dok voda još teče, izlivanje kanalizacije u podrumu i zahtev za ponudu za bojler. Jedan poziv obavite na španskom ako ga Vaše mušterije govore. Proverite ko se javio, šta piše u rezimeu i da li je dežurni vodoinstalater dobio poziv. Probe: PATLive 14 dana, SAS 14 dana ili 200 minuta, Rosie 7 dana, besplatne probe kod MAP-a i Housecall Pro-a, garancija povraćaja novca od 30 dana na Smith.ai paketu AI Basic, i besplatni LobbyStack paket sa 30 minuta mesečno i brojem iz SAD ili Kanade besplatno 14 dana.
 
 ### 3. Pročitajte uslove naplate i naknade
 
-Pogrešan poziv od 20 sekundi naplaćuje se kao pun minut kod MAP-a, PATLive-a, Ruby-ja i Rosie, a kod AnswerForce-a posle prvih 30 kratkih poziva u ciklusu. SAS ga naplaćuje po sekundi, a LobbyStack računa 20 sekundi. Zatim proverite praznične, telekom i naknade za aktivaciju, kao i otkazni rok. MAP traži pisano obaveštenje mesec dana pre sledeće fakture.
+Pogrešan poziv od 20 sekundi naplaćuje se kao pun minut kod MAP-a, PATLive-a, Ruby-ja i Rosie. SAS ga naplaćuje po sekundi, a LobbyStack računa 20 sekundi. Zatim proverite praznične, telekom i naknade za aktivaciju, kao i otkazni rok. MAP traži pisano obaveštenje mesec dana pre sledeće fakture.
 
 ### 4. Zadržite broj uz preusmeravanje poziva
 
@@ -244,7 +243,7 @@ Preusmerite postojeći broj kod svog operatera za višak poziva, pozive van radn
 
 ### Postoji li besplatna usluga odgovaranja na pozive za vodoinstalatere?
 
-Nijedna usluga uživo sa ovog spiska nije besplatna; najbliže su probe. Smith.ai paket AI Free pokriva 25 stvarnih poziva mesečno, a zatim naplaćuje $3.00 po pozivu. Besplatni LobbyStack paket daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice, pa dve nedelje može da odgovara na Vašu poslovnu liniju ako je prosledite.
+Nijedna usluga uživo sa ovog spiska nije besplatna; najbliže su probe. Smith.ai AI paketi počinju od $50 mesečno za 25 poziva, a zatim naplaćuju $3.00 po pozivu. Besplatni LobbyStack paket daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice, pa dve nedelje može da odgovara na Vašu poslovnu liniju ako je prosledite.
 
 ### Mogu li da koristim uslugu samo van radnog vremena?
 
@@ -264,7 +263,7 @@ Može. AnswerForce, PATLive, MAP, SAS, Ruby, Rosie, A Message Center i Smith.ai 
 
 ## Kako smo proverili ove usluge
 
-Cene smo pročitali 9. oktobra 2026, a stranice za vodoinstalatere 10. oktobra, svaki put na sajtu samog dobavljača. Usluge bez objavljene cene označavamo sa "cena na upit", a različite jedinice naplate poredimo samo na obrascu poziva iznad. Ruby cene prekoračenja proverili smo u njegovom centru za pomoć 10. oktobra 2026. Brojke za LobbyStack dolaze sa njegove [stranice sa cenama](/sr/pricing/). Neki stariji spiskovi navode cene koje su se u međuvremenu promenile: Ruby paket od 50 minuta danas košta $250. Sledeća provera cena je u januaru 2027.
+Sve cene smo ponovo pročitali 7. decembra 2026, a stranice za vodoinstalatere 10. oktobra 2026, svaki put na sajtu samog dobavljača. Usluge bez objavljene cene označavamo sa "cena na upit", a različite jedinice naplate poredimo samo na obrascu poziva iznad. Ruby cene prekoračenja proverili smo u njegovom centru za pomoć 7. decembra 2026. Brojke za LobbyStack dolaze sa njegove [stranice sa cenama](/sr/pricing/). Neki stariji spiskovi navode cene koje su se u međuvremenu promenile: Ruby paket od 50 minuta danas košta $255. Sledeća provera cena je u martu 2027.
 
 Izvori:
 

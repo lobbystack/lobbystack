@@ -249,7 +249,8 @@ export const SCHEMA_MIGRATIONS = [
   "0246_city_number_orders.sql",
   "0247_city_order_free_numbers.sql",
   "0248_partner_setup_guide.sql",
-  "0249_city_order_cap_counts_orders.sql",
+  "0249_business_pronunciations.sql",
+  "0250_city_order_cap_counts_orders.sql",
 ] as const;
 
 const CONCURRENT_INDEX_DIRECTIVE = /^-- lobbystack:concurrent-index ([a-z][a-z0-9_]*)$/m;
