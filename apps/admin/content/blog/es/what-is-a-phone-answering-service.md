@@ -99,7 +99,7 @@ El servicio toma las llamadas que su equipo no contesta, después de cierto núm
 
 ## ¿Cuánto cuesta un servicio de atención telefónica?
 
-Un servicio de atención telefónica con personas cuesta de $1 a $5 por minuto, o de $2 a $10 por llamada en los planes por llamada, al 7 de diciembre de 2026. Con IA cuesta menos. La tabla calcula un mes de 40 llamadas de 3 minutos, un ejemplo que elegimos, con el plan más barato que lo cubre y sin tarifas de configuración ni recargos por días festivos.
+Un servicio de atención telefónica con personas cuesta de $1 a $5 por minuto, o de $2 a $10 por llamada en los planes por llamada, al 7 de diciembre de 2026. Con IA cuesta menos por llamada: LobbyStack Starter (el nuestro) sale a $0.20 por minuto, así que una llamada de 3 minutos cuesta $0.60. La tabla calcula un mes de 40 llamadas de 3 minutos, un ejemplo que elegimos, con el plan más barato que lo cubre y sin tarifas de configuración ni recargos por días festivos.
 
 | Tipo y cobro | Plan de ejemplo | 40 llamadas de 3 minutos |
 | --- | --- | --- |

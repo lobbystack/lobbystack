@@ -337,7 +337,7 @@ Pakete sa plaćanjem po korišćenju, jedan pored drugog, poredimo u tekstu o to
 
 ### Koliko košta usluga odgovaranja po pozivu?
 
-Smith.ai paketi sa ljudima izlaze od $7 do $10 po pozivu, a dodatni pozivi koštaju od $8.50 do $11.50. A Message Center naplaćuje $2 po pozivu na paketu sa plaćanjem po korišćenju od $47 i od $1.96 do $2.90 na paketima, a ReceptionHQ $1.99 po pozivu za primanje poruka. Uz 3 minuta po pozivu, paketi po minutu iz naše tabele izlaze oko $3 do $15 po pozivu.
+Smith.ai paketi sa ljudima izlaze od $7 do $10 po pozivu, a dodatni pozivi koštaju od $8.50 do $11.50. A Message Center naplaćuje $2 po pozivu na paketu sa plaćanjem po korišćenju od $47 i od $1.96 do $2.90 na paketima, a ReceptionHQ $1.99 po pozivu za primanje poruka. Uz 3 minuta po pozivu, paketi po minutu iz naše tabele izlaze oko $3 do $15 po pozivu. AI recepcioner je jeftiniji po pozivu. Na paketu LobbyStack Starter (naš), uz $0.20 po minutu, poziv od 3 minuta košta $0.60, a poziv od 10 minuta $2.
 
 ### Koliko košta usluga odgovaranja van radnog vremena?
 

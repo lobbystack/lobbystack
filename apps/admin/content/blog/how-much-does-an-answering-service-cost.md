@@ -337,7 +337,7 @@ For pay-as-you-go plans side by side, see the [cheapest way to have a real perso
 
 ### How much does an answering service cost per call?
 
-Smith.ai's human plans work out to $7 to $10 a call, with extra calls at $8.50 to $11.50. A Message Center charges $2 a call on its $47 pay-as-you-go plan and $1.96 to $2.90 on its bundles, and ReceptionHQ charges $1.99 a call for message taking. At 3 minutes a call, the per-minute plans in our table come to about $3 to $15 a call.
+Smith.ai's human plans work out to $7 to $10 a call, with extra calls at $8.50 to $11.50. A Message Center charges $2 a call on its $47 pay-as-you-go plan and $1.96 to $2.90 on its bundles, and ReceptionHQ charges $1.99 a call for message taking. At 3 minutes a call, the per-minute plans in our table come to about $3 to $15 a call. An AI receptionist costs less per call. On LobbyStack Starter (ours), at $0.20 a minute, a 3-minute call would cost $0.60 and a 10-minute call $2.
 
 ### How much does an after-hours answering service cost?
 

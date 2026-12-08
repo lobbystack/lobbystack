@@ -99,7 +99,7 @@ Le service prend les appels que votre équipe ne décroche pas, après un certai
 
 ## Combien coûte un secrétariat téléphonique ?
 
-Chez les services nord-américains, un secrétariat téléphonique humain coûte environ 1 $ à 5 $ la minute, ou 2 $ à 10 $ l'appel sur les forfaits à l'appel, au 7 décembre 2026. Une IA coûte moins cher. Le tableau chiffre un mois de 40 appels de 3 minutes, un exemple que nous avons choisi, sur le forfait le moins cher qui le couvre, hors frais de mise en service et de jours fériés.
+Chez les services nord-américains, un secrétariat téléphonique humain coûte environ 1 $ à 5 $ la minute, ou 2 $ à 10 $ l'appel sur les forfaits à l'appel, au 7 décembre 2026. Une IA coûte moins cher par appel : LobbyStack Starter (le nôtre) revient à 0,20 $ la minute, soit 0,60 $ pour un appel de 3 minutes. Le tableau chiffre un mois de 40 appels de 3 minutes, un exemple que nous avons choisi, sur le forfait le moins cher qui le couvre, hors frais de mise en service et de jours fériés.
 
 | Type et facturation | Exemple de forfait | 40 appels de 3 minutes |
 | --- | --- | --- |

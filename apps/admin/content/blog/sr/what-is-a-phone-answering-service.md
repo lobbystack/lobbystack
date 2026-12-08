@@ -99,7 +99,7 @@ Usluga preuzima pozive na koje se Vaš tim ne javi, posle određenog broja zvonj
 
 ## Koliko košta usluga odgovaranja na pozive?
 
-Usluga odgovaranja na pozive uživo košta oko $1 do $5 po minutu, ili $2 do $10 po pozivu na paketima sa naplatom po pozivu, prema cenama od 7. decembra 2026. AI je jeftiniji. Tabela računa mesec od 40 poziva od po 3 minuta, primer koji smo sami izabrali, na najjeftinijem paketu koji ga pokriva, bez naknada za aktivaciju i praznike.
+Usluga odgovaranja na pozive uživo košta oko $1 do $5 po minutu, ili $2 do $10 po pozivu na paketima sa naplatom po pozivu, prema cenama od 7. decembra 2026. AI je jeftiniji po pozivu: LobbyStack Starter (naš) izlazi na $0.20 po minutu, pa poziv od 3 minuta košta $0.60. Tabela računa mesec od 40 poziva od po 3 minuta, primer koji smo sami izabrali, na najjeftinijem paketu koji ga pokriva, bez naknada za aktivaciju i praznike.
 
 | Vrsta i naplata | Primer paketa | 40 poziva od po 3 minuta |
 | --- | --- | --- |

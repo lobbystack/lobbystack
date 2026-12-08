@@ -337,7 +337,7 @@ Para ver los planes de pago por uso uno al lado del otro, consulte la [forma má
 
 ### ¿Cuánto cuesta un servicio de atención telefónica por llamada?
 
-Los planes con personas de Smith.ai salen a entre $7 y $10 por llamada, con llamadas adicionales de $8.50 a $11.50. A Message Center cobra $2 por llamada en su plan de pago por uso de $47 y de $1.96 a $2.90 en sus paquetes, y ReceptionHQ cobra $1.99 por llamada para tomar mensajes. Con 3 minutos por llamada, los planes por minuto de nuestra tabla salen a unos $3 a $15 por llamada.
+Los planes con personas de Smith.ai salen a entre $7 y $10 por llamada, con llamadas adicionales de $8.50 a $11.50. A Message Center cobra $2 por llamada en su plan de pago por uso de $47 y de $1.96 a $2.90 en sus paquetes, y ReceptionHQ cobra $1.99 por llamada para tomar mensajes. Con 3 minutos por llamada, los planes por minuto de nuestra tabla salen a unos $3 a $15 por llamada. Una recepcionista con IA cuesta menos por llamada. En LobbyStack Starter (nuestro), a $0.20 por minuto, una llamada de 3 minutos cuesta $0.60 y una de 10 minutos, $2.
 
 ### ¿Cuánto cuesta un servicio de atención telefónica fuera de horario?
 

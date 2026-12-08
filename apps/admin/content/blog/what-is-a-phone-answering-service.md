@@ -99,7 +99,7 @@ The service takes the calls your team doesn't pick up, after a set number of rin
 
 ## How much does a phone answering service cost?
 
-A live phone answering service costs about $1 to $5 a minute, or $2 to $10 a call on per-call plans, as of December 7, 2026. An AI receptionist costs less. The table prices 40 calls of 3 minutes each, an example month we chose, on the cheapest plan that covers it before setup and holiday fees.
+Live phone answering services cost about $1 to $5 a minute, or $2 to $10 a call on per-call plans, as of December 7, 2026. AI plans cost less per call: LobbyStack Starter (ours) works out to $0.20 a minute, so a 3-minute call costs $0.60. The table prices 40 calls of 3 minutes each, an example month we chose, on the cheapest plan that covers it before setup and holiday fees.
 
 | Type and billing | Example plan | 40 calls of 3 minutes |
 | --- | --- | --- |

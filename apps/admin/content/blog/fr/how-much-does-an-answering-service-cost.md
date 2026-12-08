@@ -337,7 +337,7 @@ Pour comparer les forfaits à l'usage côte à côte, voyez [la façon la moins 
 
 ### Combien coûte un service de réponse par appel ?
 
-Les forfaits humains de Smith.ai reviennent de 7 $ à 10 $ l'appel, avec des appels supplémentaires de 8,50 $ à 11,50 $. A Message Center facture 2 $ l'appel sur son forfait à l'usage à 47 $ et de 1,96 $ à 2,90 $ sur ses forfaits, et ReceptionHQ facture 1,99 $ l'appel pour la prise de messages. À 3 minutes par appel, les forfaits à la minute de notre tableau reviennent à environ 3 $ à 15 $ l'appel.
+Les forfaits humains de Smith.ai reviennent de 7 $ à 10 $ l'appel, avec des appels supplémentaires de 8,50 $ à 11,50 $. A Message Center facture 2 $ l'appel sur son forfait à l'usage à 47 $ et de 1,96 $ à 2,90 $ sur ses forfaits, et ReceptionHQ facture 1,99 $ l'appel pour la prise de messages. À 3 minutes par appel, les forfaits à la minute de notre tableau reviennent à environ 3 $ à 15 $ l'appel. Une réceptionniste IA coûte moins cher par appel. Sur LobbyStack Starter (le nôtre), à 0,20 $ la minute, un appel de 3 minutes coûte 0,60 $ et un appel de 10 minutes, 2 $.
 
 ### Combien coûte un service de réponse hors horaires ?
 
