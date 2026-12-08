@@ -1,9 +1,9 @@
 ---
 title: "¿Qué es un servicio de atención telefónica y cómo funciona?"
-seoTitle: "Servicio de atención telefónica: qué es, tipos y precios"
-description: "Un servicio de atención telefónica contesta las llamadas de su negocio cuando usted no puede. Vea cómo funciona, cinco tipos, precios de octubre de 2026 y cómo elegir."
+seoTitle: "Servicio de atención telefónica: qué es y cómo funciona"
+description: "Un servicio de atención telefónica contesta las llamadas de su negocio cuando usted no puede, con personas, IA o ambas. Cómo funciona, tipos, para quién es y precios."
 pubDate: 2026-10-10T09:00:00-04:00
-updatedDate: 2026-10-10T09:00:00-04:00
+updatedDate: 2026-12-07T09:00:00-05:00
 author: "Equipo de LobbyStack"
 category: "Guías"
 featured: false
@@ -13,9 +13,9 @@ locale: "es"
 canonicalSlug: "what-is-a-phone-answering-service"
 ---
 
-Un **servicio de atención telefónica** contesta las llamadas de su negocio, a nombre de su empresa, cuando usted no puede. Recepcionistas humanas, un software de IA o una mezcla de ambos saludan a quien llama, responden preguntas, toman recados, agendan citas y le transfieren las llamadas urgentes. Usted desvía su número al servicio y elige qué llamadas recibe: todas, las que su equipo no alcanza a contestar o las de fuera de horario.
+Un **servicio de atención telefónica** es una empresa o un software que contesta las llamadas de su negocio, a nombre de su empresa, cuando usted no puede. Recepcionistas humanas, una IA o ambas saludan a quien llama, responden preguntas, toman recados, agendan citas y le transfieren las llamadas urgentes. Usted desvía su número al servicio y elige qué llamadas recibe: todas, las que su equipo no alcanza a contestar o las de fuera de horario. Lo usan negocios pequeños cuando están en un trabajo, con un cliente o ya cerraron.
 
-*Precios revisados el 9 de octubre de 2026 en la página de precios de cada proveedor, en dólares estadounidenses y sin impuestos. Son proveedores de Norteamérica, y LobbyStack ofrece números en Estados Unidos, Canadá, el Reino Unido, Australia y Nueva Zelanda. LobbyStack escribió esta guía y vende una recepcionista con IA, así que nuestro plan aparece como un ejemplo más y lo marcamos como nuestro.*
+*Precios revisados el 7 de diciembre de 2026 en la página de precios de cada proveedor, en dólares estadounidenses y sin impuestos. Son proveedores de Norteamérica, y LobbyStack ofrece números en Estados Unidos, Canadá, el Reino Unido, Australia y Nueva Zelanda. LobbyStack escribió esta guía y vende una recepcionista con IA, así que nuestro plan aparece como un ejemplo más y lo marcamos como nuestro.*
 
 ## ¿Qué hace un servicio de atención telefónica?
 
@@ -85,11 +85,11 @@ La [atención telefónica con IA](/es/solutions/ai-phone-answering/) de LobbySta
 
 ### Servicio híbrido
 
-Primero contesta la IA, y unas personas toman las llamadas que ella no debe atender. A veces esas personas trabajan para el proveedor. Los [planes con IA de Moneypenny](https://moneypenny.com/us/plans-pricing-ai/) pasan las llamadas a sus recepcionistas humanas, y [Abby Connect](https://www.abby.com/pricing/) combina atención humana y con IA en un mismo plan, donde un minuto de IA cuenta como medio Abby Minute. En otros casos esas personas son su propio equipo, al que llega una transferencia. Así funciona LobbyStack.
+Primero contesta la IA, y unas personas toman las llamadas que ella no debe atender. A veces esas personas trabajan para el proveedor. Los [planes con IA de Moneypenny](https://www.moneypenny.com/us/pricing/) pasan las llamadas a sus recepcionistas humanas, y [Abby Connect](https://www.abby.com/pricing/) combina atención humana y con IA en un mismo plan, donde un minuto de IA cuenta como medio Abby Minute. En otros casos esas personas son su propio equipo, al que llega una transferencia. Así funciona LobbyStack.
 
 ### Atención fuera de horario
 
-El servicio contesta solo cuando usted está cerrado: noches, fines de semana y días festivos. Sirve a negocios que reciben llamadas urgentes después del cierre, como una tubería rota o un calentador descompuesto en enero. Pida por escrito el horario cubierto y pregunte si los días festivos cuestan más. [PATLive](https://www.patlive.com/pricing/) y [Abby Connect](https://www.abby.com/pricing/) no cobran extra por noches, fines de semana ni días festivos, mientras que [AnswerNet](https://answeringservicesus.com/pricing/) suma $10 por día festivo en tres de sus cuatro planes.
+El servicio contesta solo cuando usted está cerrado: noches, fines de semana y días festivos. Sirve a negocios que reciben llamadas urgentes después del cierre, como una tubería rota o un calentador descompuesto en enero. Pida por escrito el horario cubierto y pregunte si los días festivos cuestan más. [PATLive](https://www.patlive.com/pricing/) no cobra extra por noches, fines de semana ni días festivos, y [Abby Connect](https://www.abby.com/pricing/) no cobra extra los fines de semana, mientras que [AnswerNet](https://answeringservicesus.com/pricing/) suma $10 por día festivo en tres de sus cuatro planes.
 
 Las funerarias la necesitan más que la mayoría, porque las familias y los hospitales avisan de un fallecimiento a cualquier hora y cada llamada debe llegar al director de guardia. Nuestra comparativa de [atención telefónica para funerarias](/es/blog/funeral-home-answering-service/) compara las opciones con personas y con IA para esas llamadas.
 
@@ -99,23 +99,17 @@ El servicio toma las llamadas que su equipo no contesta, después de cierto núm
 
 ## ¿Cuánto cuesta un servicio de atención telefónica?
 
-Un servicio de atención telefónica con personas cuesta entre [$1 y $5 por minuto](/es/blog/how-much-does-an-answering-service-cost/) a octubre de 2026, o entre $2 y $10 por llamada en los planes por llamada. Con 40 llamadas de tres minutos al mes, los planes con personas iban de $127 a $485. La IA cuesta menos por minuto: el plan Starter de LobbyStack cubre esas 40 llamadas por $30, sin una persona al teléfono.
+Un servicio de atención telefónica con personas cuesta de $1 a $5 por minuto, o de $2 a $10 por llamada en los planes por llamada, al 7 de diciembre de 2026. Con IA cuesta menos por llamada: LobbyStack Starter (el nuestro) sale a $0.20 por minuto, así que una llamada de 3 minutos cuesta $0.60. La tabla calcula un mes de 40 llamadas de 3 minutos, un ejemplo que elegimos, con el plan más barato que lo cubre y sin tarifas de configuración ni recargos por días festivos.
 
-La tabla calcula un mes de 40 llamadas de 3 minutos (120 minutos). Esa duración es un supuesto nuestro, así que use la suya si la conoce. Cada factura usa el plan más barato, o el plan más excedente, que cubre el mes, sin contar cargos de activación, días festivos ni telecomunicaciones.
-
-| Tipo y cobro | Plan de ejemplo, al 9 de octubre de 2026 | 40 llamadas de 3 minutos |
+| Tipo y cobro | Plan de ejemplo | 40 llamadas de 3 minutos |
 | --- | --- | --- |
 | Con personas, por minuto | [AnswerNet](https://answeringservicesus.com/pricing/) Silver: $105 por 100 minutos, luego $1.10 por minuto | $127 |
-| Con personas, por minuto | [PATLive](https://www.patlive.com/pricing/): $189 por 100 minutos, luego $2.09 por minuto | $230.80 |
-| Con personas, por minuto | [Ruby](https://www.ruby.com/plans-and-pricing/): $395 por 100 minutos, luego $4.50 por minuto ([centro de ayuda](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan), revisado el 10 de octubre de 2026) | $485 |
+| Con personas, por minuto | [Ruby](https://www.ruby.com/plans-and-pricing/): $405 por 100 minutos, luego $4.60 por minuto ([centro de ayuda](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan)) | $497 |
 | Con personas, por llamada | [Smith.ai Virtual Front Desk](https://smith.ai/pricing/receptionists): $300 por 30 llamadas, luego $11.50 por llamada | $415 |
-| Híbrido, por llamada | [Moneypenny AI](https://moneypenny.com/us/plans-pricing-ai/): $99 por 50 llamadas, con paso a recepcionistas humanas | $99 |
-| IA, por llamada | [Upfirst](https://upfirst.ai/pricing) Starter: $24.95 por 30 llamadas, luego $1.50 por llamada | $39.95 |
+| Híbrido, por llamada | [Moneypenny AI](https://www.moneypenny.com/us/pricing/): $99 por 50 llamadas, con paso a recepcionistas humanas | $99 |
 | IA, por minuto | [LobbyStack](/es/pricing/) Starter (el nuestro): $30 por 150 minutos, luego $0.20 por minuto | $30 |
 
-Una factura por llamada no cambia si las llamadas duran 2 minutos o 10, mientras que una factura por minuto crece con la duración. Los cargos de activación van de $0 a $95 entre los servicios con personas que publican un monto, y [Davinci Virtual](https://www.davincivirtual.com/live-receptionists) es el que cobra $95. LobbyStack no cobra activación en ningún plan.
-
-El redondeo, los días festivos y los extras por llamada también cambian la factura. Para ver las tarifas, los cargos y las unidades de cobro de 15 servicios con personas, lea [cuánto cuesta un servicio de atención telefónica](/es/blog/how-much-does-an-answering-service-cost/).
+El redondeo, las tarifas de configuración y los días festivos también cambian la factura. Para las tarifas y los cargos de cada proveedor, lea **[cuánto cuesta un servicio de atención telefónica](/es/blog/how-much-does-an-answering-service-cost/)**.
 
 ## ¿Cómo elegir un servicio de atención telefónica?
 
@@ -145,11 +139,11 @@ Use una prueba o un plan gratuito para hacer las llamadas que más le preocupan:
 
 ### ¿Todavía existen los servicios de atención telefónica?
 
-Sí. PATLive, Ruby, Smith.ai y otras empresas de atención con personas publicaban planes vigentes cuando revisamos el 9 de octubre de 2026. Lo que cambió es la mezcla. Los servicios con IA ya están a su lado, y algunos proveedores, como Moneypenny y Abby Connect, venden atención humana y con IA juntas. Las recepcionistas humanas se quedan con las llamadas que necesitan a una persona.
+Sí. PATLive, Ruby, Smith.ai y otras empresas de atención con personas publicaban planes vigentes cuando revisamos el 7 de diciembre de 2026. Lo que cambió es la mezcla. Los servicios con IA ya están a su lado, y algunos proveedores, como Moneypenny y Abby Connect, venden atención humana y con IA juntas. Las recepcionistas humanas se quedan con las llamadas que necesitan a una persona.
 
 ### ¿Hay un servicio de atención telefónica gratis?
 
-Algunos proveedores contestan gratis una parte de las llamadas reales. El [plan Free de IA de Smith.ai](https://smith.ai/pricing/ai-receptionist) contesta 25 llamadas reales al mes y luego cobra $3 por llamada. El plan Free de LobbyStack le da 30 minutos de voz al mes, sin tarjeta, y un número de EE. UU. o Canadá gratis durante 14 días. Ese número contesta llamadas reales. Vea las [opciones de recepcionista con IA gratis](/es/blog/free-ai-receptionist/).
+No muchos. El plan Free de LobbyStack le da 30 minutos de voz al mes, sin tarjeta, y un número de EE. UU. o Canadá gratis durante 14 días. Ese número contesta llamadas reales. Los planes de IA de pago empiezan bajo: la [recepcionista con IA de Smith.ai](https://smith.ai/pricing/ai-receptionist) cuesta $50 al mes por 25 llamadas. Vea las [opciones de recepcionista con IA gratis](/es/blog/free-ai-receptionist/).
 
 ### ¿Puedo conservar el número de mi negocio?
 

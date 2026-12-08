@@ -6,6 +6,7 @@ import { partnerAccessLevels } from "../partners";
 import { CHANNEL_RULE_CONTENT_CALL_MAX_LENGTH, ruleChannels } from "../ruleChannels";
 import { appointmentChangeVerificationModes, bookingModes, STAFF_FIRST_MESSAGE_MAX_LENGTH, staffFirstModes, staffFirstRingSeconds, CONTACT_PASSCODE_DEFAULT_LENGTH, CONTACT_PASSCODE_LOCK_ATTEMPTS, CONTACT_PASSCODE_MAX_LENGTH, CONTACT_PASSCODE_MIN_LENGTH, isContactPasscode, isGuessableContactPasscode, AGENT_INSTRUCTIONS_MAX_LENGTH, AGENT_TEXT_MAX_LENGTH, RULE_TITLE_MAX_LENGTH, RULES_REORDER_MAX, agentVoices, transferModes } from "../agentSettings";
 import { WIDGET_COLOR_PATTERN, widgetPositionSchema } from "../widget";
+import { PRONUNCIATION_SAY_AS_MAX_LENGTH, PRONUNCIATION_WORD_MAX_LENGTH, PRONUNCIATIONS_MAX } from "../pronunciations";
 import { CONTACT_PASSCODES_MAX_PER_REQUEST, KNOWLEDGE_UPLOAD_MAX_BYTES, PUBLIC_API_VERSION, WEBHOOK_TEST_EVENT_TYPE, apiKeyScopes, webhookEventTypes, weekdays } from "./constants";
 
 // The v1 public contract. Responses built by packages/domain are typed from
@@ -65,6 +66,11 @@ export const apiHoursWindowSchema = z.object({
   close: clock,
 }).describe("One opening window on one day. A day with a break, such as lunch, has two windows. Days that are not listed are closed.");
 
+export const apiPronunciationSchema = z.object({
+  word: z.string().trim().min(1).max(PRONUNCIATION_WORD_MAX_LENGTH).describe("The word as it's written, such as a name, a brand or a street."),
+  say_as: z.string().trim().min(1).max(PRONUNCIATION_SAY_AS_MAX_LENGTH).describe("How to say it, spelled the way it sounds, such as win for Nguyen."),
+}).describe("How every agent says one word on calls.");
+
 export const apiMeSchema = z.object({
   api_key: z.object({
     id,
@@ -94,6 +100,7 @@ export const apiBusinessSchema = z.object({
   onboarding_stage: z.string().describe("Where the business is in onboarding, for example website, phone_number or complete."),
   booking_mode: z.enum(bookingModes).describe("instant: appointments are booked directly. request: the receptionist takes a request and the team confirms it. off: no booking."),
   hours: z.array(apiHoursWindowSchema),
+  pronunciations: z.array(apiPronunciationSchema).describe("How every agent says the business's words on calls, in the order they were added."),
   created_at: timestamp,
   updated_at: timestamp,
 });
@@ -105,6 +112,7 @@ export const apiBusinessUpdateSchema = z.strictObject({
   website_url: z.url().max(2_000).nullable().optional(),
   business_type: z.string().trim().min(1).max(64).optional().describe("What kind of business it is."),
   hours: z.array(apiHoursWindowSchema).max(28).optional().describe("Replaces the whole week. Omit a day to close it. Send two windows for a day with a break. Windows on the same day can't overlap."),
+  pronunciations: z.array(z.strictObject(apiPronunciationSchema.shape)).max(PRONUNCIATIONS_MAX).optional().describe("Replaces the whole list. Send an empty list to remove every word. Each word appears once, whatever its case."),
 });
 
 const appointmentChangePolicyFields = {

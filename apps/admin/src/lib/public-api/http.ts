@@ -162,7 +162,8 @@ export function uuidParam(value: string | undefined, name: string): string {
 export async function handleApiRequest<Id extends ApiOperationId>(request: Request, operationId: Id, handler: (input: HandlerInputFor<Id>) => Promise<ApiResult>, dependencies: Dependencies = {}): Promise<NextResponse> {
   const operation: ApiOperation = apiOperations[operationId];
   const started = Date.now();
-  let status = 500;
+  // Unset only when building the error response itself throws, which logs as 500.
+  let status: number | undefined;
   // Ids only, for the request log: never the key.
   let logFields: Record<string, string> = {};
   try {
@@ -279,7 +280,7 @@ export async function handleApiRequest<Id extends ApiOperationId>(request: Reque
     status = response.status;
     return response;
   } finally {
-    console.info(JSON.stringify({ event: "public_api.request", operation: operationId, status, duration_ms: Date.now() - started, ...logFields }));
+    console.info(JSON.stringify({ event: "public_api.request", operation: operationId, status: status ?? 500, duration_ms: Date.now() - started, ...logFields }));
   }
 }
 

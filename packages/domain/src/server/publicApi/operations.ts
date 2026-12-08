@@ -133,6 +133,7 @@ import { completeUploadInTransaction, insertPendingUploadInTransaction, planUplo
 import { bookForCaller } from "../agentActions";
 import { expireAbandonedNumberClaimsInTransaction, lockBusinessNumberClaims, numberEligibilityInTransaction, offerBusinessNumbers, readNumberOffer, reserveApiNumberClaimInTransaction, reservePartnerKeyNumberClaimInTransaction, type NumberInventoryProvider, type NumberOffer, type NumberSelection } from "../phoneNumbers";
 import { isSharedSmsSender, resolveSmsSender } from "../smsSender";
+import { PronunciationsInvalidError, replacePronunciationsInTransaction } from "../pronunciations";
 import { loadBillingContext } from "../usage";
 import { createExtraNumbersCheckoutRequestInTransaction, extraNumberSearchInTransaction, loadExtraNumbersCheckoutInTransaction, offerExtraNumbers, reserveApiExtraNumberClaimInTransaction, type ExtraNumbersCheckout } from "../extraNumbers";
 import { defaultAgentSettings, saveAgentSettingsInTransaction, type AgentSettingsPatch } from "../agentSettings";
@@ -363,9 +364,18 @@ export async function getBusinessForApi(context: DomainContext, caller: ApiCalle
 export async function updateBusinessForApi(context: DomainContext, caller: ApiCaller, input: ApiBusinessUpdate): Promise<ApiBusiness> {
   if (input.timezone !== undefined) assertTimeZone(input.timezone, "timezone");
   const fields = { ...(input.name !== undefined ? { name: input.name } : {}), ...(input.timezone !== undefined ? { timezone: input.timezone } : {}), ...(input.locale !== undefined ? { defaultLocale: input.locale } : {}), ...(input.website_url !== undefined ? { websiteUrl: input.website_url } : {}), ...(input.business_type !== undefined ? { businessType: input.business_type } : {}) };
-  if (!Object.keys(fields).length && input.hours === undefined) throw invalidRequest("Send at least one field to update.");
+  if (!Object.keys(fields).length && input.hours === undefined && input.pronunciations === undefined) throw invalidRequest("Send at least one field to update.");
   return await inBusiness(context, caller, async (tx) => {
     if (Object.keys(fields).length) await updateBusinessInTransaction(tx, { businessId: caller.businessId, ...fields });
+    if (input.pronunciations !== undefined) {
+      try {
+        await replacePronunciationsInTransaction(tx, { businessId: caller.businessId, pronunciations: input.pronunciations.map((entry) => ({ word: entry.word, sayAs: entry.say_as })) });
+      } catch (error) {
+        if (!(error instanceof PronunciationsInvalidError)) throw error;
+        const field = error.detail.field === "sayAs" ? ".say_as" : error.detail.field === "word" ? ".word" : "";
+        throw invalidRequest(error.message, [{ path: `pronunciations.${error.detail.index}${field}`, message: error.message }]);
+      }
+    }
     if (input.hours !== undefined) {
       await tx.update(businesses).set({ updatedAt: new Date() }).where(eq(businesses.id, caller.businessId));
       try {

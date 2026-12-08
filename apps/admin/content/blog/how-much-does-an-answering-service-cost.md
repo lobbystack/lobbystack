@@ -1,9 +1,9 @@
 ---
 title: "How much does an answering service cost in 2026?"
-seoTitle: "Answering service cost per month: 2026 prices, 16 vendors"
-description: "How much does an answering service cost? We priced 16 live services on November 24, 2026: $105 to $485 a month for 40 calls, plus per-minute rates and fees."
+seoTitle: "Answering service cost and pricing in 2026: 16 providers"
+description: "Answering service cost in 2026: $1 to $5 a minute, $2 to $10 a call, or $105 to $405 a month for 100 minutes. AI receptionists from $25. Checked December 7."
 pubDate: 2026-10-09T09:00:00-04:00
-updatedDate: 2026-11-24T09:00:00-05:00
+updatedDate: 2026-12-07T09:00:00-05:00
 author: "LobbyStack Team"
 category: "Guides"
 featured: false
@@ -13,13 +13,13 @@ locale: "en"
 canonicalSlug: "how-much-does-an-answering-service-cost"
 ---
 
-An answering service costs about $105 to $485 a month for 40 three-minute calls, with a median of $213, across 15 live services that publish full rate cards (checked November 24, 2026). Per-minute plans work out to about $1 to $5 a minute, and per-call plans to $2 to $10 a call. LobbyStack's AI receptionist answers the same calls for $30.
+An answering service costs about $1 to $5 a minute on per-minute plans, $2 to $10 a call on per-call plans, or $105 to $405 a month for a flat 100-minute bundle, based on 16 live services' pricing pages checked December 7, 2026. An AI receptionist costs $25 to $99 a month for 40 three-minute calls, against $105 to $497 at the live services (median $213), and LobbyStack's AI receptionist covers those calls for $30.
 
-**Prices checked November 24, 2026** on each vendor's own pricing page, terms and FAQ, in US dollars before tax. Since our October check, Ambs Call Center raised its rates, Moneypenny raised its overage, and we found Abby Connect's overage rates in its terms. LobbyStack wrote this guide and sells an AI receptionist, so it appears as one AI row, listed last.
+**Prices checked December 7, 2026** on each vendor's own pricing page, terms and FAQ, in US dollars before tax. Since our November check, Ruby raised its rates, Moneypenny replaced its 200-minute plan with a 250-minute one, and Moneypenny's current terms bill in 30-second steps. Posh has posted higher rates that start January 1, 2027. LobbyStack wrote this guide and sells an AI receptionist, so it appears as one AI row, listed last.
 
 ## How much does an answering service cost per month?
 
-For 40 three-minute calls a month, live plans cost $104.60 to $485, and the median bill is $213. ReceptionHQ's message-taking plan sets the low end. The next cheapest bills are $127, at AnswerNet and A Message Center. Ruby sets the top at $485: its 100-minute plan plus 20 extra minutes at $4.50. At 100 calls, bills run $224 to $1,160, and at 200 calls, $407.50 to $2,125.
+For 40 three-minute calls a month, live plans cost $104.60 to $497, and the median bill is $213. ReceptionHQ's message-taking plan sets the low end. The next cheapest bills are $127, at AnswerNet and A Message Center. Ruby sets the top at $497: its 100-minute plan plus 20 extra minutes at $4.60. At 100 calls, bills run $224 to $1,190, and at 200 calls, $407.50 to $2,180.
 
 For every bill on this page, we take the cheapest plan, or plan plus overage, that covers the minutes or calls.
 
@@ -29,15 +29,15 @@ The table assumes 3 minutes a call. We chose that length ourselves, with no outs
 
 | Calls a month | Minutes | Live, billed per minute | Live, billed per call | Median live bill | LobbyStack (ours, AI) |
 | --- | --- | --- | --- | --- | --- |
-| 40 | 120 | $127 to $485 | $104.60 to $415 | $213 | $30 (Starter) |
-| 100 | 300 | $325 to $1,160 | $224 to $915 | $416.50 | $60 (Starter) |
-| 200 | 600 | $599 to $2,125 | $407.50 to $1,965 | $783 | $118 (Pro) |
+| 40 | 120 | $127 to $497 | $104.60 to $415 | $213 | $30 (Starter) |
+| 100 | 300 | $325 to $1,190 | $224 to $915 | $416.50 | $60 (Starter) |
+| 200 | 600 | $599 to $2,180 | $407.50 to $1,965 | $783 | $118 (Pro) |
 
 - Per-minute ranges cover the 12 per-minute services that publish what extra minutes cost. Per-call ranges cover ReceptionHQ's pay-as-you-go plan (messages only), A Message Center and Smith.ai Virtual Front Desk. The median covers all 15.
 - Ruby sets the top of each per-minute range. Without it, the tops are $394.30, $898 and $1,656, all at Abby Connect. AnswerFirst is priced at its $1.95 high end because it doesn't publish where its rate drops toward $1.60.
-- Continental Message Solution bills every 28 days and publishes no overage rate: $300 a cycle at 120 minutes ($325 a month on average) and $575 at 300 minutes ($622.92 on average). Its largest published plan is 500 minutes.
+- Continental Message Solution bills every 28 days and publishes no overage rate: $300 a cycle at 120 minutes ($325 a month on average) and $575 at 300 minutes ($622.92 on average). Its largest published plan is 500 minutes, and its $50 pay-as-you-go plan lists no per-minute rate.
 - Davinci Virtual costs $251.50 at 120 minutes (Business 50 plus overage) and charges $95 setup once. Its plan page says 24/7; its FAQ says live receptionists answer 8am to 8pm Eastern on weekdays.
-- Posh lists $65 a month plus $2.30 a minute without naming a currency, and its Canadian page prices the same plans in CAD, so it stays out of the USD ranges.
+- Posh lists $65 a month plus $2.30 a minute ($2.35 from January 1, 2027) without naming a currency, so it stays out of the USD ranges.
 
 ### What pushes the price up
 
@@ -48,7 +48,7 @@ The table assumes 3 minutes a call. We chose that length ourselves, with no outs
 
 ## How do answering service prices compare in 2026?
 
-Live answering services sell a monthly bundle of minutes with a per-minute overage, or a bundle of calls with a per-call overage. On the 13 per-minute services below, a fully used bundle works out to $0.95 to $5.00 a minute. The per-call plans come to about $2 to $10 a call. Each vendor name links to its pricing page.
+Live answering services sell a flat monthly bundle of minutes with a per-minute overage, or a bundle of calls with a per-call overage. A 100-minute bundle costs $105 to $405 a month. On the 13 per-minute services below, a fully used bundle works out to $0.95 to $5.10 a minute. The per-call plans come to about $2 to $10 a call. Each vendor name links to its pricing page.
 
 | Vendor | Model | Plans (price / included) | Overage | Effective rate, fully used | Billing increment | Setup fee |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -60,11 +60,11 @@ Live answering services sell a monthly bundle of minutes with a per-minute overa
 | [Answering Service Care](https://answeringservicecare.com/pricing/) | Per minute | $40 + $1.75/min; $179/100; $329/250; $639/500 | $1.70, $1.60, $1.35 | $1.79 to $1.28 | Whole minute, post-call work included | $50 |
 | [AnswerFirst](https://answerfirst.com/pricing/) | Per minute | $30 base + $1.60 to $1.95/min; no bundles | Every minute at the usage rate | $1.60 to $1.95, plus the base | Per second | "May apply" for complex setups, no amount |
 | [PATLive](https://www.patlive.com/pricing/) | Per minute | $49 + $2.99/min; $99/50; $189/100; $349/200; $479/300; $759/500; up to $6,899/5,000 | $2.29 falling to $1.49 | $1.98 (50 min) to $1.38 (5,000 min) | 6 seconds, one-minute minimum | None for answering ("No PATLive fees") |
-| [Moneypenny](https://www.moneypenny.com/us/pricing/) (People Answering) | Per minute | $165/50; $265/100; $422/200; $985/500 | $2.85, $2.65, $2.39, $2.09 | $3.30 to $1.97 | 15 seconds a call, then the month's total to a minute | In its terms, no amount |
+| [Moneypenny](https://www.moneypenny.com/us/pricing/) (live receptionists) | Per minute | $165/50; $265/100; $555/250; $985/500 | $2.85, $2.65, $2.39, $2.09 | $3.30 to $1.97 | 30 seconds a call, then the month's total to a minute | In its terms, no amount |
 | [Davinci Virtual](https://www.davincivirtual.com/live-receptionists) | Per minute | Business $129/50, $239/100; Premium $249/50, $319/100 | $1.75 Business, $2.50 Premium | $2.58 to $2.39 (Business), $4.98 to $3.19 (Premium) | Per second | $95 |
 | [Abby Connect](https://www.abby.com/pricing/) | Per minute | $164/50; $329/100; $599/200; $1,380/500 | $3.29, $3.29, $2.99, $2.76 (in its terms) | $3.29 to $2.76 | 30 seconds, ring and transfer time included | None |
-| [Ruby](https://www.ruby.com/plans-and-pricing/) | Per minute | $250/50; $395/100; $720/200; $1,210/350; $1,725/500; larger plans to 2,500 | $5.40 falling to $3.30 ([help center](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan)) | $5.00 (50 min) to $3.15 (2,500 min) | 60 seconds, rounded up, hold time and after-call notes included | None |
-| [Continental Message Solution](https://www.continentalmessage.com/pricing/) | Per minute, billed every 28 days | $150/100; $300/250; $575/500 per 28 days | Not published | $1.50 to $1.15 per 28-day cycle | Not stated | Varies, no amount |
+| [Ruby](https://www.ruby.com/plans-and-pricing/) | Per minute | $255/50; $405/100; $740/200; $1,245/350; $1,770/500; larger plans to 2,500 | $5.55 falling to $3.40 ([help center](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan)) | $5.10 (50 min) to $3.23 (2,500 min) | 60 seconds, rounded up, hold time and after-call notes included | None |
+| [Continental Message Solution](https://www.continentalmessage.com/pricing/) | Per minute, billed every 28 days | $50 with no minutes; $150/100; $300/250; $575/500 per 28 days | Not published | $1.50 to $1.15 per 28-day cycle | Not stated | Varies, no amount |
 | [Smith.ai Virtual Front Desk](https://smith.ai/pricing/receptionists) (human) | Per call | $300/30 calls; $810/90; $2,100/300 | $11.50, $10.50, $8.50 a call | $10 to $7 a call | Per call | None |
 | [A Message Center](https://amessagecenter.com/pricing) | Per call | $47 + $2.00/call; $145/50 calls; $320/150; $490/250 | $1.85, $1.75, $1.65 a call | $2.90 to $1.96 a call | Per call | Not stated |
 | [ReceptionHQ](https://www.receptionhq.com/pricing/) | Per call | MessageExpress $25 + $1.99/call (messages only); ReceptionistPlus with transfers from $40 | Bundle rates not listed | $1.99 a call plus the base | Per call | None |
@@ -81,10 +81,10 @@ Thirteen of the 16 services sell minutes. Each has a point in its favor:
 - **Answering Service Care:** up to 10% off for paying a year ahead.
 - **AnswerFirst:** per-second billing, no minimum usage, and the same rate at night, on weekends and on holidays.
 - **PATLive:** 11 published tiers, 6-second billing after a one-minute minimum, and no charge for after-call notes.
-- **Moneypenny:** warm call transfers, Spanish-speaking receptionists and CRM integrations on every plan.
+- **Moneypenny:** warm call transfers, bilingual answering and CRM integrations on every plan.
 - **Davinci Virtual:** per-second billing, retroactive plan upgrades to avoid overage, and the option to pair answering with a Davinci virtual office address.
-- **Abby Connect:** AI minutes count as half when you mix human and AI answering, and nights and weekends cost no more.
-- **Ruby:** an optional robocall filter whose calls don't count toward your minutes, and app alerts at 85% and 100% of your plan.
+- **Abby Connect:** AI minutes count as half when you mix human and AI answering, and weekends cost no more.
+- **Ruby:** robocall filtering, and the same features on every plan.
 - **Continental Message Solution:** US-based agents and plan changes with no penalty.
 
 ### Live services that charge by the call
@@ -97,7 +97,7 @@ Thirteen of the 16 services sell minutes. Each has a point in its favor:
 
 - **[AnswerConnect](https://www.answerconnect.com/view-pricing):** quote only. A 2025 price sheet that AnswerConnect hosts lists $350 for 200 minutes, $2.50 a minute after that and a $49.99 setup fee. The sheet is more than a year old and names no currency.
 - **[Nexa](https://www.nexa.com/plans/):** price on request for its 100, 300 and 500-minute plans. Nexa says a setup fee applies but gives no amount.
-- **[Posh](https://posh.com/pricing/):** $65 a month plus $2.30 a minute, up to $1,900 for 1,000 minutes, with no currency named. Its Canadian page bills the same plans in CAD, and we couldn't confirm US-dollar prices.
+- **[Posh](https://posh.com/pricing/):** $65 a month plus $2.30 a minute, up to $1,900 for 1,000 minutes. On January 1, 2027, those prices go to $2.35 a minute and $1,955. Posh names no currency, so we couldn't confirm US-dollar prices.
 
 ### Where an AI answering service fits
 
@@ -105,11 +105,11 @@ Thirteen of the 16 services sell minutes. Each has a point in its favor:
 | --- | --- | --- | --- | --- | --- |
 | [LobbyStack Starter](/pricing/) (ours) | $30 / 150 min | $0.20/min | $0.20 a minute | Counted in seconds | None |
 
-This guide prices live services, so LobbyStack is the only AI row. For other AI receptionists, see [what AI receptionists cost and save](/blog/ai-receptionist-savings/).
+This guide prices live services, so LobbyStack is the only AI row. Other AI receptionists we checked on December 7 cost $25.25 (AI-Receptionist.com) to $99 (Moneypenny's AI plan) at 40 three-minute calls; our list of the [best answering services for small business](/blog/best-answering-service-for-small-business/) links each one. For the cost of hiring, see [what AI receptionists cost and save](/blog/ai-receptionist-savings/).
 
 ### How we checked these prices
 
-- We read each vendor's own pricing page on November 24, 2026, plus its terms or FAQ for billing rules, and list prices in US dollars before tax. For French providers priced in euros, see [outsourced phone answering in France](/blog/outsourced-phone-answering-france/).
+- We read each vendor's own pricing page on December 7, 2026, plus its terms or FAQ for billing rules, and list prices in US dollars before tax. For French providers priced in euros, see [outsourced phone answering in France](/blog/outsourced-phone-answering-france/).
 - Computed bills assume 3 minutes a call, which is our assumption. Effective rate means plan price divided by included minutes or calls.
 - Bills cover plan and overage. Setup, holiday and telecom fees, taxes and rounding come on top, and the [fees table](#what-fees-do-answering-services-charge-on-top-of-the-plan) lists them.
 - We refresh the prices each quarter and update the date at the top.
@@ -129,14 +129,14 @@ A per-call plan costs less when your average call runs longer than its price per
 | Per-call price | Per-minute price | Break-even call length |
 | --- | --- | --- |
 | Smith.ai Starter, $10 a call | PATLive 100-minute plan, $1.89 a minute | About 5.3 minutes |
-| Smith.ai Starter, $10 a call | Ruby 100-minute plan, $3.95 a minute | About 2.5 minutes |
+| Smith.ai Starter, $10 a call | Ruby 100-minute plan, $4.05 a minute | About 2.5 minutes |
 | A Message Center Standard, $2.90 a call | AnswerNet Silver $1.05 to SAS 100-minute $1.59 a minute | About 1.8 to 2.8 minutes |
 
 Per-call pricing can be the cheap option. At 50 three-minute calls, A Message Center's Standard plan costs $145 and ReceptionHQ's message-only plan $124.50. The cheapest per-minute bill for the same 150 minutes is $160, at AnswerNet.
 
 ### Why the smallest plan costs the most per minute
 
-At most vendors, bundles get cheaper per minute as they grow. Ruby drops from $5.00 a minute on 50 minutes to $3.45 on 500, Moneypenny from $3.30 to $1.97, and PATLive from $1.98 to $1.52.
+At most vendors, bundles get cheaper per minute as they grow. Ruby drops from $5.10 a minute on 50 minutes to $3.54 on 500, Moneypenny from $3.30 to $1.97, and PATLive from $1.98 to $1.52.
 
 Pay-as-you-go plans charge a base fee plus every minute: AnswerNet $29 plus $1.15, AnswerFirst $30 plus $1.60 to $1.95, Answering Service Care $40 plus $1.75, SAS $44 plus $1.54, The Perfect Answer $47 plus $1.37 and PATLive $49 plus $2.99. At 30 minutes a month, you'd pay AnswerNet $63.50 with the base fee, or $2.12 a minute.
 
@@ -147,8 +147,7 @@ Two vendors with the same rate can send different bills because each rounds call
 | Billing rule | Vendors | One 2:10 call bills as | 40 such calls bill as |
 | --- | --- | --- | --- |
 | Whole minute, rounded up | Ruby, The Perfect Answer, MAP, Answering Service Care | 3 minutes | 120 minutes |
-| 30-second steps | Abby Connect, Ambs | 2.5 minutes | 100 minutes |
-| 15-second steps, then the month's total to a minute | Moneypenny | 2.25 minutes | 90 minutes |
+| 30-second steps | Abby Connect, Ambs, Moneypenny | 2.5 minutes | 100 minutes |
 | 6-second steps, one-minute minimum | PATLive | 2.2 minutes | 88 minutes |
 | Per second | SAS, AnswerFirst, Davinci | About 2.17 minutes | About 87 minutes |
 | Seconds, no round-up | LobbyStack (ours) | About 2.17 minutes | About 87 minutes |
@@ -157,9 +156,9 @@ Two vendors with the same rate can send different bills because each rounds call
 
 By our math, 40 calls of 2:10 add up to about 87 minutes of talk. Whole-minute billing turns that into 120 billed minutes, 38% more.
 
-Some vendors bill more than talk time. Ruby counts hold time and after-call notes. PATLive counts hold time while the receptionist looks something up or tries a transfer, but not queue time or after-call notes. MAP, The Perfect Answer and Answering Service Care bill after-call work, and Abby Connect counts ring and transfer time. Ambs doesn't bill hold or ring time.
+Some vendors bill more than talk time. Ruby counts hold time and after-call notes, and Moneypenny bills up to 180 seconds of wrap-up a call. MAP, The Perfect Answer and Answering Service Care bill after-call work, and Abby Connect counts ring and transfer time. PATLive bills only the time a receptionist spends on the phone with your caller, and Ambs doesn't bill hold or ring time.
 
-Spam varies too. Three vendors keep some spam off the bill: Smith.ai when Caller ID passes, The Perfect Answer for spam calls, and Ruby for robocalls its optional filter sends to voicemail. Moneypenny leaves out calls under 5 seconds. Ambs says solicitor calls and hang-ups use plan minutes. The other vendors don't say.
+Spam varies too. Two vendors keep spam off the bill: Smith.ai when Caller ID passes, and The Perfect Answer for spam calls. Ambs says solicitor calls and hang-ups use plan minutes. The other vendors don't say.
 
 LobbyStack counts usage in seconds and doesn't round a call up to a minute, so a 90-second call uses 1.5 minutes. Calls under 10 seconds and calls the receptionist ends as spam don't count; a call of 10 seconds or more counts in full.
 
@@ -179,7 +178,7 @@ A solo plumber can't answer from under a sink, so the service takes the calls. A
 | Ambs Call Center | 100 minutes: $159 + 20 at $1.60 | $191, plus $85 setup once |
 | PATLive | 100 minutes: $189 + 20 at $2.09 | $230.80 |
 | Smith.ai Virtual Front Desk | Starter: $300 + 10 calls at $11.50 | $415 |
-| Ruby | 100 minutes: $395 + 20 at $4.50 | $485 |
+| Ruby | 100 minutes: $405 + 20 at $4.60 | $497 |
 | LobbyStack Starter (ours, AI) | 150 minutes included | $30 |
 
 ### A salon: 100 short booking calls
@@ -193,7 +192,7 @@ A stylist with a client in the chair lets the phone ring. Assumptions: 100 calls
 | Specialty Answering Service | 220 minutes | $269 |
 | The Perfect Answer | Business: $177 + 75 minutes at $1.30 | $274.50 |
 | PATLive | 200 minutes | $349 |
-| Ruby | 200 minutes | $720 |
+| Ruby | 200 minutes | $740 |
 | Smith.ai Virtual Front Desk | Basic: $810 + 10 calls at $10.50 | $915 |
 | LobbyStack Starter (ours, AI) | $30 + 50 minutes at $0.20 | $40 |
 
@@ -223,8 +222,8 @@ Setup fees run $0 to $95 among the vendors that state an amount. On top of setup
 
 | Fee | Amount found | Vendors that list it | Vendors that state none |
 | --- | --- | --- | --- |
-| Setup, one time | $50 to $95 | Davinci $95, Ambs $85, Answering Service Care $50 (AnswerConnect's 2025 sheet: $49.99). AnswerFirst, Moneypenny, Continental and Nexa mention one without an amount | SAS, Smith.ai, Abby Connect, Ruby, AnswerNet, The Perfect Answer, ReceptionHQ, PATLive ($50 only to turn on texting) |
-| Cancellation notice | 28 days to one billing period | Davinci 30 days; Moneypenny 30 days, after a 3-month first term in its terms; The Perfect Answer one month before the next invoice; Answering Service Care one billing period; Continental 28 days | Smith.ai's receptionists stop at the end of the current billing cycle |
+| Setup, one time | $50 to $95 | Davinci $95, Ambs $85, Answering Service Care $50 for live answering (AnswerConnect's 2025 sheet: $49.99). AnswerFirst, Moneypenny, Continental and Nexa mention one without an amount | SAS, Smith.ai, Abby Connect, Ruby, AnswerNet, The Perfect Answer, ReceptionHQ, PATLive ($50 only to turn on texting) |
+| Cancellation notice | 28 days to one billing period | Davinci 30 days; Moneypenny 30 days; The Perfect Answer one month before the next invoice; Answering Service Care one billing period; Continental 28 days | Smith.ai's receptionists stop at the end of the current billing cycle |
 | Holiday fee | $10 per holiday | AnswerNet (not on Platinum). The Perfect Answer and MAP charge a flat fee on 7 holidays, amount not stated. A Message Center may charge one | PATLive, Ruby, AnswerFirst, Ambs; Smith.ai charges the same at 2 pm and 2 am |
 | Telecom and other fees | $0.024 a call | The Perfect Answer and MAP, plus flat compliance and technology fees with no amount. Moneypenny passes through Universal Service Fund and regulatory recovery fees | Not stated elsewhere |
 | Card surcharge | 3% | The Perfect Answer, on credit card payments | Not stated elsewhere |
@@ -236,7 +235,7 @@ Setup fees run $0 to $95 among the vendors that state an amount. On top of setup
 
 ### Setup fees, contracts and notice periods
 
-Davinci's $95 is the highest setup fee in the table. Most plans run month to month, so compare notice periods instead of contract terms: Davinci wants 30 days, and Moneypenny's terms set a 3-month first term before its notice period starts.
+Davinci's $95 is the highest setup fee in the table. Most plans run month to month, so compare notice periods instead of contract terms: Davinci and Moneypenny want 30 days, and Continental 28.
 
 ### Holiday, telecom and call-patching fees
 
@@ -304,7 +303,7 @@ An answering service is worth it when the jobs you win from answered calls bring
 
 **Missed calls × share that would book × profit per job ≥ monthly bill**
 
-In this example, every input is our assumption. Answering the calls you now miss wins you 2 extra jobs a month at $300 profit each, or $600. That covers every live bill in the 40-call row, and Ruby's $485, the highest, leaves $115. LobbyStack Starter costs $30 for the same calls. Try your own numbers in the [missed call revenue calculator](/missed-call-revenue-calculator/).
+In this example, every input is our assumption. Answering the calls you now miss wins you 2 extra jobs a month at $300 profit each, or $600. That covers every live bill in the 40-call row, and Ruby's $497, the highest, leaves $103. LobbyStack Starter costs $30 for the same calls. Try your own numbers in the [missed call revenue calculator](/missed-call-revenue-calculator/).
 
 ### When a live service is the better buy
 
@@ -316,7 +315,7 @@ A service loses money when each job is worth too little for a few extra bookings
 
 ## Do people still use answering services?
 
-Yes. Every live vendor in our table listed current plans on its site when we checked in November 2026. [Automated answering services](/blog/automated-answering-service/) and AI receptionists now sit next to them and can take overflow or routine calls while people handle the rest. If you're new to the category, start with [what a phone answering service is and how it works](/blog/what-is-a-phone-answering-service/).
+Yes. Every live vendor in our table listed current plans on its site when we checked in December 2026. [Automated answering services](/blog/automated-answering-service/) and AI receptionists now sit next to them and can take overflow or routine calls while people handle the rest. If you're new to the category, start with [what a phone answering service is and how it works](/blog/what-is-a-phone-answering-service/).
 
 ### What does an answering service operator do?
 
@@ -328,7 +327,7 @@ For a business in Quebec, our guide to [phone answering services in Quebec](/blo
 
 ### What is the average cost of an answering service?
 
-For 40 three-minute calls a month, the median bill across 15 live services with full rate cards is $213, as of November 24, 2026. The median rises to $416.50 at 100 calls and $783 at 200 calls. Fully used, per-minute bundles cost $0.95 to $5.00 a minute.
+For 40 three-minute calls a month, the median bill across 15 live services with full rate cards is $213, as of December 7, 2026. The median rises to $416.50 at 100 calls and $783 at 200 calls. Fully used, per-minute bundles cost $0.95 to $5.10 a minute.
 
 ### What is the cheapest answering service?
 
@@ -338,7 +337,7 @@ For pay-as-you-go plans side by side, see the [cheapest way to have a real perso
 
 ### How much does an answering service cost per call?
 
-Smith.ai's human plans work out to $7 to $10 a call, with extra calls at $8.50 to $11.50. A Message Center charges $2 a call on its $47 pay-as-you-go plan and $1.96 to $2.90 on its bundles, and ReceptionHQ charges $1.99 a call for message taking. At 3 minutes a call, the per-minute plans in our table come to about $3 to $15 a call.
+Smith.ai's human plans work out to $7 to $10 a call, with extra calls at $8.50 to $11.50. A Message Center charges $2 a call on its $47 pay-as-you-go plan and $1.96 to $2.90 on its bundles, and ReceptionHQ charges $1.99 a call for message taking. At 3 minutes a call, the per-minute plans in our table come to about $3 to $15 a call. An AI receptionist costs less per call. On LobbyStack Starter (ours), at $0.20 a minute, a 3-minute call would cost $0.60 and a 10-minute call $2.
 
 ### How much does an after-hours answering service cost?
 
@@ -346,11 +345,11 @@ Most vendors in our table charge the same rate at night and on weekends, so an a
 
 ### Do answering services charge for spam calls?
 
-It depends on the vendor. Smith.ai leaves spam off the bill when Caller ID passes, The Perfect Answer doesn't charge for spam calls, and Ruby doesn't count robocalls its optional filter sends to voicemail. Ambs Call Center says solicitor calls and hang-ups use plan minutes. LobbyStack doesn't count calls under 10 seconds or calls it ends as spam.
+It depends on the vendor. Smith.ai leaves spam off the bill when Caller ID passes, and The Perfect Answer doesn't charge for spam calls. Ambs Call Center says solicitor calls and hang-ups use plan minutes. LobbyStack doesn't count calls under 10 seconds or calls it ends as spam.
 
 ### Do answering services require a contract?
 
-Most live services in our table bill month to month, with a notice period in place of a long contract. Davinci asks for 30 days' notice, The Perfect Answer one month before the next invoice, Answering Service Care one billing period and Continental 28 days. Moneypenny asks for 30 days, and its terms set a 3-month first term. Smith.ai's receptionists stop at the end of the current billing cycle.
+Most live services in our table bill month to month, with a notice period in place of a long contract. Davinci and Moneypenny ask for 30 days' notice, The Perfect Answer one month before the next invoice, Answering Service Care one billing period and Continental 28 days. Smith.ai's receptionists stop at the end of the current billing cycle.
 
 ## Price your calls before you pick a plan
 

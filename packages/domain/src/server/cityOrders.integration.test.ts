@@ -97,11 +97,11 @@ async function buy(tx: DatabaseTransaction, businessId: string, claimId: string,
   });
 }
 
-/** City orders already counted against today's cap, by every business: claims that didn't fail, for numbers no claim had before. */
+/** City orders already counted against today's cap, by every business: claims for numbers no claim had before, failed ones included. */
 async function cityOrdersToday(tx: DatabaseTransaction): Promise<number> {
   const result = await tx.execute<{ count: number }>(sql`
     select count(*)::int as count from public.onboarding_number_claim_events claim
-    where claim.selection_context ? 'city' and claim.reserved_at >= now() - interval '1 day' and claim.status <> 'failed'
+    where claim.selection_context ? 'city' and claim.reserved_at >= now() - interval '1 day'
       and not exists (select 1 from public.onboarding_number_claim_events earlier where earlier.requested_e164 = claim.requested_e164 and earlier.reserved_at < claim.reserved_at)`);
   return result.rows[0]!.count;
 }
@@ -165,7 +165,7 @@ describe.skipIf(!client)("ordering a number by city", { timeout: 30_000 }, () =>
     });
   });
 
-  it("counts only numbers the carrier ordered against the day's cap, not a held number given out again or a failed claim", async () => {
+  it("counts every number the carrier ordered against the day's cap, a failed claim's too, but not a held number given out again", async () => {
     await rollbackTest(async (tx) => {
       const before = await cityOrdersToday(tx);
       const first = await serbianBusiness(tx);
@@ -180,10 +180,18 @@ describe.skipIf(!client)("ordering a number by city", { timeout: 30_000 }, () =>
       expect(reusing.take).toHaveBeenCalledOnce();
       const failedClaim = await order(tx, await serbianBusiness(tx), carrier());
       await tx.update(onboardingNumberClaimEvents).set({ status: "failed" }).where(eq(onboardingNumberClaimEvents.id, failedClaim));
-      expect(await cityOrdersToday(tx)).toBe(before + 1);
+      expect(await cityOrdersToday(tx)).toBe(before + 2);
 
-      // Three claims were made, and only the first counts, so a cap of two still leaves room for one more order.
+      // The first order and the failed one count. With a cap of two, the next order is refused.
       vi.stubEnv("NUMBER_ORDERS_PER_DAY", String(before + 2));
+      const refused = carrier();
+      const logged = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      await expect(order(tx, await serbianBusiness(tx), refused)).rejects.toMatchObject({ status: 503, code: "number_carrier_unavailable" });
+      logged.mockRestore();
+      expect(refused.order).not.toHaveBeenCalled();
+
+      // The held number given out again doesn't count, so a cap of three leaves room for one more.
+      vi.stubEnv("NUMBER_ORDERS_PER_DAY", String(before + 3));
       const provider = carrier();
       await order(tx, await serbianBusiness(tx), provider);
       expect(provider.order).toHaveBeenCalledOnce();

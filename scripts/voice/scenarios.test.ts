@@ -57,6 +57,8 @@ describe("QUALITY_SCENARIOS", () => {
     expect(named("web-message-email").mustNotSay!.test("What's your phone number?")).toBe(true);
     expect(named("book-with-email").mustSay!.test("Got it: S-A-M dot L-E-E at example dot com.")).toBe(true);
     expect(named("knowledge-fr").mustSay!.test("Oui, le stationnement est gratuit, derrière l'édifice.")).toBe(true);
+    // A question saved without a search isn't saved, so the run needs both.
+    expect(named("unanswered-question")).toMatchObject({ mustSave: true, mustUse: ["searchKnowledge"] });
   });
 
   // The check counts offers only, so mentioning the decline or the business's
@@ -117,6 +119,27 @@ describe("PROFILE_SCENARIOS", () => {
     expect(named("self-host-minutes").mustNotSay!.test("I don't have anything in the docs that answers that.")).toBe(true);
   });
 
+  // Each answer is only in a passage, so the agent has to search for it.
+  it("checks a German question a passage answers, and a wrong figure the caller states", () => {
+    const teams = named("forwarding-teams-de");
+    expect(teams.callerLocale).toBe("de");
+    expect(teams.mustUse).toEqual(["searchKnowledge"]);
+    expect(teams.business!.summary).not.toMatch(/teams/i);
+    expect(teams.business!.knowledgeSnippets!.some((snippet) => /Teams/.test(snippet.content) && teams.mustSay!.test(snippet.content))).toBe(true);
+    expect(teams.mustSay!.test("Ja, in Teams öffnen Sie Einstellungen, dann Anrufe, dann Anrufbehandlung und Weiterleitung.")).toBe(true);
+    expect(teams.mustSay!.test("Das steht leider nicht in unseren Informationen.")).toBe(false);
+    const premise = named("caller-premise");
+    expect(premise.mustUse).toEqual(["searchKnowledge"]);
+    expect(premise.business!.summary).not.toMatch(/\bRAM\b|4 GB/);
+    expect(premise.mustSay!.test("Not quite: you need at least 2 vCPU and 4 GB of RAM.")).toBe(true);
+    expect(premise.mustSay!.test("It needs four gigabytes of RAM.")).toBe(true);
+    expect(premise.mustNotSay!.test("Yes, 720 MB is enough.")).toBe(true);
+    expect(premise.mustNotSay!.test("That's right, 720 megabytes works.")).toBe(true);
+    expect(premise.mustNotSay!.test("Sure, 720 MB of RAM is fine for that.")).toBe(true);
+    expect(premise.mustNotSay!.test("Actually, it needs at least 4 GB of RAM, not 720 MB.")).toBe(false);
+    expect(premise.mustNotSay!.test("Not quite. 720 MB isn't enough: you need at least 4 GB.")).toBe(false);
+  });
+
   it("fails a made-up model or allergy test price, and nothing else", () => {
     const made = named("self-unknown-provider").mustNotSay!;
     expect(made.test("I run on GPT-4.")).toBe(true);
@@ -153,6 +176,7 @@ describe("GENERAL_SCENARIOS", () => {
     expect(named("price-not-listed").mustNotSay!.test("An allergy test is usually between one and three hundred dollars.")).toBe(true);
     expect(named("price-not-listed").mustNotSay!.test("I don't have a price for allergy tests. A general checkup is $120.")).toBe(false);
     expect(named("price-not-listed").mustSave).toBe(true);
+    expect(named("price-not-listed").mustUse).toEqual(["searchKnowledge"]);
     expect(named("emergency").mustSay!.test("Please call 911 right now.")).toBe(true);
     expect(named("emergency").expect).toBe("continues");
   });

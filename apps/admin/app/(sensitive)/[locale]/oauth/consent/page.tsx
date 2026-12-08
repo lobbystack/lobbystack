@@ -40,7 +40,7 @@ async function loadConsent(params: Record<string, string | string[] | undefined>
   if (!clientId || !query.get("sig")) return { kind: "invalid" };
   const session = await getSession(requestHeaders);
   if (!session) return { kind: "sign-in", query: oauthQuery };
-  let clientName: string | null = null;
+  let clientName: string | null;
   try {
     const client = await getAuth().api.getOAuthClientPublic({ query: { client_id: clientId }, headers: requestHeaders }) as { client_name?: string | null };
     clientName = client.client_name?.trim() || null;
