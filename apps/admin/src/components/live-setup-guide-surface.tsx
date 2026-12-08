@@ -96,8 +96,9 @@ export function LiveSetupGuideSurface({ businessId }: { businessId: string }) {
     return [...listed.filter(done), ...listed.filter((step) => !done(step))];
   }, [done, hours.data, numberList, setup.data?.steps]);
   // A finished step stays shut, except that the test call keeps its transcript
-  // in reach and the forwarding step shows the line it learned.
-  const opens = useCallback((step: GuideStep) => !done(step) || (step.id === "testCall" && Boolean(activation?.lastTestCall)) || (step.id === "forwardCalls" && step.status === "complete"), [activation?.lastTestCall, done]);
+  // in reach, the forwarding step shows the line it learned, and a skipped
+  // number step still offers a number.
+  const opens = useCallback((step: GuideStep) => !done(step) || (step.id === "testCall" && Boolean(activation?.lastTestCall)) || (step.id === "forwardCalls" && step.status === "complete") || (step.id === "phoneNumber" && step.status === "skipped"), [activation?.lastTestCall, done]);
   const completed = steps.filter(done).length;
   const active = steps.find((step) => !done(step))?.id ?? order[0]!;
   // The operator's own pick holds until the current step changes.

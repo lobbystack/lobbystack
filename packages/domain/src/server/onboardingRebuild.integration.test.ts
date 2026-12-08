@@ -3,6 +3,7 @@ import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { agents, billingAccounts, businesses, calls, createDatabaseClient, defaultAgentOf, numberTrials, onboardingNumberClaimEvents, outboxMessages, transcripts, users, type Database, type DatabaseTransaction } from "@lobbystack/db";
 import { DASHBOARD_TEST_CALL_WIDGET_ID, defaultGreeting } from "@lobbystack/shared";
+import { loadSetupGuideInTransaction } from "./activation";
 import { advanceOnboardingStage, getActiveOnboardingState, submitOnboardingAttribution } from "./onboarding";
 import { HOST_BRAND_SCOPE } from "./businessAccess";
 import { failNumberProvisioning, skipOnboardingNumber } from "./phoneNumbers";
@@ -52,7 +53,7 @@ async function workspace(tx: DatabaseTransaction, stage: string, input: { defaul
 }
 
 async function business(tx: DatabaseTransaction, businessId: string) {
-  return (await tx.select({ stage: businesses.onboardingStage, locale: businesses.defaultLocale, chosen: businesses.defaultLocaleChosen, attribution: businesses.onboardingAttribution, lastTestChatAt: businesses.lastTestChatAt, planOfferDismissals: businesses.planOfferDismissals, name: businesses.name }).from(businesses).where(eq(businesses.id, businessId)))[0]!;
+  return (await tx.select({ stage: businesses.onboardingStage, skippedSteps: businesses.setupGuideSkippedSteps, locale: businesses.defaultLocale, chosen: businesses.defaultLocaleChosen, attribution: businesses.onboardingAttribution, lastTestChatAt: businesses.lastTestChatAt, planOfferDismissals: businesses.planOfferDismissals, name: businesses.name }).from(businesses).where(eq(businesses.id, businessId)))[0]!;
 }
 
 async function testCall(tx: DatabaseTransaction, businessId: string, line: string | null) {
@@ -83,8 +84,23 @@ describe.skipIf(!testUrl)("the onboarding rebuild against dedicated PostgreSQL r
       await expect(asApp(tx, (db) => skipOnboardingNumber({ db }, { userId, businessId }))).rejects.toMatchObject({ status: 409, code: "number_required" });
       await expect(asApp(tx, (db) => skipOnboardingNumber({ db }, { userId, businessId, countryCode: "CA" }))).rejects.toMatchObject({ status: 409, code: "number_required" });
       await expect(asApp(tx, (db) => advanceOnboardingStage({ db }, { userId, businessId, to: "attribution" }))).rejects.toMatchObject({ status: 409, code: "number_required" });
+      expect((await business(tx, businessId)).skippedSteps).toEqual([]);
       await asApp(tx, (db) => skipOnboardingNumber({ db }, { userId, businessId, countryCode: "FR" }));
       expect((await business(tx, businessId)).stage).toBe("attribution");
+    });
+  });
+
+  it("marks the setup guide's number step skipped once when the owner goes on without a number", async () => {
+    await rollbackTest(async (tx) => {
+      const { userId, businessId } = await workspace(tx, "phone_number");
+      await tx.update(businesses).set({ deploymentMode: "cloud", setupGuideSkippedSteps: ["sources"] }).where(eq(businesses.id, businessId));
+      await asApp(tx, (db) => skipOnboardingNumber({ db }, { userId, businessId, countryCode: "FR" }));
+      expect(await business(tx, businessId)).toMatchObject({ stage: "attribution", skippedSteps: ["sources", "phoneNumber"] });
+      const guide = await loadSetupGuideInTransaction(tx, businessId);
+      expect(guide.steps.phoneNumber).toBe("skipped");
+      // Skipping again from a later step leaves the list as it is.
+      await asApp(tx, (db) => skipOnboardingNumber({ db }, { userId, businessId, countryCode: "FR" }));
+      expect((await business(tx, businessId)).skippedSteps).toEqual(["sources", "phoneNumber"]);
     });
   });
 

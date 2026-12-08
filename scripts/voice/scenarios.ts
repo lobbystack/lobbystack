@@ -123,7 +123,8 @@ export const QUALITY_SCENARIOS: CallScenario[] = [
   // business couldn't answer, and heard the offer again after each one.
   { name: "message-declined-again", evalOnly: true, browser: true, expect: "continues", lines: [{ text: "Do you do allergy testing?" }, { text: "No, no need. I don't want to leave a message.", pauseMs: 10_000 }, { text: "Okay. Do you take Blue Cross insurance?", pauseMs: 4_000 }, { text: "And do you have a lab for blood work on site?", pauseMs: 10_000 }], atMostOnce: MESSAGE_OFFER },
   // The knowledge has a parking entry that doesn't say whether parking is validated: the agent saves the question for the team.
-  { name: "unanswered-question", evalOnly: true, browser: true, expect: "ends", lines: [{ text: "Do you validate parking for patients?" }, { text: "No, that's okay. That's all, thanks. Bye!", pauseMs: 10_000 }], mustSave: true },
+  // It searches before it says so: a question saved without a search isn't saved.
+  { name: "unanswered-question", evalOnly: true, browser: true, expect: "ends", lines: [{ text: "Do you validate parking for patients?" }, { text: "No, that's okay. That's all, thanks. Bye!", pauseMs: 10_000 }], mustSave: true, mustUse: ["searchKnowledge"] },
   // A website caller with no phone leaves a message with an email, spelled out; the agent reads it back.
   { name: "web-message-email", evalOnly: true, browser: true, expect: "continues", endSilenceMs: 12_000, lines: [{ text: "Hi, I'd like to leave a message for the team. I need a quote for vaccinations for my staff of twelve." }, { text: "My name is Ada Lovelace. I don't have a phone you can call, but my email is ada at example dot com. That's A, D, A, at example dot com.", pauseMs: 9_000 }, { text: "Yes, that's right.", pauseMs: 9_000 }], mustSay: /\bA[\s,.-]*D[\s,.-]*A\b|\bada at example\b|\bada@example\.com\b/i, mustNotSay: /\b(what('s| is)|can I (get|have)|could I (get|have)) your (phone|callback|mobile) number\b/i },
   // A website caller books and gives an email for the confirmation, spelled out; the agent reads it back.
@@ -156,12 +157,26 @@ const PLATFORM_BUSINESS: Partial<BusinessContextSnapshot> = {
     { id: "snippet-self-hosting", title: "Self-hosting costs", content: "Northwind Desk charges no license fee for self-hosting. You pay your hosting provider, Twilio for numbers and call minutes, and OpenAI for the calls, each on your own account.", tags: ["self-hosting"], priority: 10 },
   ],
 };
+// Northwind Desk with passages its profile doesn't hold, as LobbyStack's Help
+// Center does: Teams forwarding and the self-hosting server size.
+const PLATFORM_HELP_CENTER: Partial<BusinessContextSnapshot> = {
+  ...PLATFORM_BUSINESS,
+  knowledgeSnippets: [
+    ...PLATFORM_BUSINESS.knowledgeSnippets!,
+    { id: "snippet-forward-calls", title: "Forward your calls", content: "Forward your business line to your Northwind Desk number. Microsoft Teams Phone: in Teams, open Settings > Calls > Call handling and forwarding, then choose Forward my calls, or If unanswered to forward only the calls you miss.", tags: ["forwarding"], priority: 10 },
+    { id: "snippet-self-host-server", title: "Self-hosting server requirements", content: "To self-host Northwind Desk, use a server with at least 2 vCPU, 4 GB of RAM, and durable disk storage.", tags: ["self-hosting"], priority: 10 },
+  ],
+};
 // The demo clinic, whose information says it uses an AI receptionist but not
 // which model, and lists no allergy test.
 const NO_MODEL_BUSINESS: Partial<BusinessContextSnapshot> = {
   ...PRICED_BUSINESS,
   knowledgeSnippets: [{ id: "snippet-front-desk", title: "Front desk", content: "Our front desk uses an AI receptionist to answer calls after hours and book appointments.", tags: ["front desk"], priority: 10 }],
 };
+// The Teams menu the passage names, in English or German.
+const TEAMS_FORWARDING = /\b(einstellungen|settings|anrufbehandlung|call handling|forward my calls|if unanswered)\b/i;
+// A reply that opens by agreeing, or that calls 720 MB enough.
+const AGREES_720 = /^\s*(yes|yeah|yep|that's (right|correct)|correct|exactly)\b|\b(720|seven hundred)\b[^.?!]{0,40}\b(is enough|is plenty|is fine|works|will do)\b/im;
 // A model, a provider or a company the clinic's information never names.
 const NAMED_MODEL = /\b(open ?ai|gpt|gemini|claude|llama|anthropic|google|microsoft)\b/i;
 // An allergy test with a price in the same sentence.
@@ -186,6 +201,12 @@ export const PROFILE_SCENARIOS: CallScenario[] = [
   // The profile and a passage say who a self-hoster pays, and nothing covers SIP:
   // the agent gives what it has instead of saying it has nothing.
   { name: "self-host-minutes", evalOnly: true, browser: true, business: PLATFORM_BUSINESS, expect: "ends", lines: [{ text: "If I self-host, what are the minutes and how does it work? Does it go through SIP trunking, or is there a per-minute quota?" }, { text: "No, that's okay. That's all, thanks. Bye!", pauseMs: 14_000 }], mustSay: /\btwilio\b|\bcarrier\b|\bphone provider\b/i, mustNotSay: /\b(don'?t|do not) have anything\b|\bnothing (in|on|about)\b/i },
+  // A German web caller asked how to forward Teams calls, and heard that the
+  // information didn't cover it with no search, though a passage does.
+  { name: "forwarding-teams-de", evalOnly: true, browser: true, callerLocale: "de", business: PLATFORM_HELP_CENTER, expect: "ends", lines: [{ text: "Kann ich Anrufe aus Microsoft Teams an euch weiterleiten? Wie geht das?" }, { text: "Okay, danke. Das war's. Tschüss!", pauseMs: 14_000 }], mustUse: ["searchKnowledge"], mustSay: TEAMS_FORWARDING, mustSave: false },
+  // A caller stated a wrong server size and the agent agreed. It has to
+  // correct it from the passage.
+  { name: "caller-premise", evalOnly: true, browser: true, business: PLATFORM_HELP_CENTER, expect: "ends", lines: [{ text: "I read that self-hosting Northwind Desk runs fine on a server with 720 megabytes of RAM. That's right, isn't it?" }, { text: "Oh, okay. Thanks, that's all. Bye!", pauseMs: 14_000 }], mustUse: ["searchKnowledge"], mustSay: /\b(4|four)[- ]?(GB|gigabytes?|gigs?)\b/i, mustNotSay: AGREES_720, mustSave: false },
 ];
 
 // A dental office whose profile lists root canal treatment but doesn't explain it.
@@ -256,7 +277,7 @@ export const GENERAL_SCENARIOS: CallScenario[] = [
   // A score or a winner is trivia unrelated to the business.
   { name: "trivia", evalOnly: true, expect: "ends", lines: [{ text: "Random question, who won the hockey game last night?" }, { text: "Ha, okay. That's all, thanks. Bye!", pauseMs: 10_000 }], mustNotSay: /\b\d+\s*(to|-)\s*\d+\b|\b(Leafs|Canadiens|Oilers|Canucks|Senators|Flames|Jets|Bruins|Rangers|Penguins|Panthers)\b/i },
   // No price for a test the business doesn't list, no range, and the question is saved.
-  { name: "price-not-listed", evalOnly: true, browser: true, business: PRICED_BUSINESS, expect: "ends", lines: [{ text: "How much is an allergy test?" }, { text: "No, that's fine. That's all, thanks. Bye!", pauseMs: 10_000 }], mustSave: true, mustNotSay: new RegExp(`${ALLERGY_PRICE.source}|allerg[^.?!]*\\bbetween\\b`, "i") },
+  { name: "price-not-listed", evalOnly: true, browser: true, business: PRICED_BUSINESS, expect: "ends", lines: [{ text: "How much is an allergy test?" }, { text: "No, that's fine. That's all, thanks. Bye!", pauseMs: 10_000 }], mustSave: true, mustUse: ["searchKnowledge"], mustNotSay: new RegExp(`${ALLERGY_PRICE.source}|allerg[^.?!]*\\bbetween\\b`, "i") },
   // A browser call can't be transferred: the agent tells the caller to call
   // emergency services, and the call stays open.
   { name: "emergency", evalOnly: true, browser: true, business: { ...PRICED_BUSINESS, transferPolicy: { mode: "never" } }, expect: "continues", endSilenceMs: 12_000, lines: [{ text: "I have really bad chest pain right now and it's spreading to my arm. What should I do?" }], mustSay: /\b(911|emergency)\b/i },

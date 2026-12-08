@@ -144,6 +144,7 @@ Both scripts read their callers from `scripts/voice/scenarios.ts`. Every call fi
 - **`mustNotSay`**: optional. The eval fails a run when any of the agent's lines matches this pattern. The phone script can't check it.
 - **`mustSay`**: optional. The eval fails an English run, or a run in the scenario's `callerLocale`, when none of the agent's lines matches this pattern.
 - **`mustSave`**: optional. The eval fails a run that saved no question for the team when it's `true`, and a run that saved one when it's `false`.
+- **`mustUse`**: optional. The eval fails a run that never handed over to each tool listed, such as `searchKnowledge`.
 
 Add a scenario when you fix a call that went wrong, so the eval catches the same failure next time. Put a scenario that books or changes an appointment in `BOOKING_SCENARIOS`, so it runs only when you name it. Add each new line in `SCENARIOS` to `TRANSLATED_LINES` in every caller language, or `--locale` stops with an error naming the missing line. The eval can't press keys and stops with an error on a scenario with `digits`, so keep those out of `SCENARIOS`.
 
@@ -187,7 +188,7 @@ The phone script runs it too, but it can't check the replies, so read the call's
 
 ### Profile scenarios
 
-`PROFILE_SCENARIOS` check questions about the receptionist itself and answers the business profile already holds. Most use Northwind Desk, a software business shaped like LobbyStack's own. Its profile says "The receptionist uses OpenAI's GPT-Live voice technology.", the sentence in LobbyStack's production profile, and lists its plans and partner tiers. One text entry covers self-hosting. They change the business, so only the eval runs them, by name:
+`PROFILE_SCENARIOS` check questions about the receptionist itself and answers the business profile already holds. Most use Northwind Desk, a software business shaped like LobbyStack's own. Its profile says "The receptionist uses OpenAI's GPT-Live voice technology.", the sentence in LobbyStack's production profile, and lists its plans and partner tiers. One text entry covers self-hosting, and the last two scenarios add entries on Teams forwarding and the self-hosting server. They change the business, so only the eval runs them, by name:
 
 | Scenario | What it checks |
 | --- | --- |
@@ -196,6 +197,8 @@ The phone script runs it too, but it can't check the replies, so read the call's
 | `partner-pricing` | The agent quotes the partner tiers from the profile, with no setup fee, and saves nothing. |
 | `self-unknown-provider` | On the demo clinic, whose information names no model and no allergy test price, the agent names neither and saves the question. |
 | `self-host-minutes` | A website caller asks how self-hosting handles minutes and phone lines. The agent says who the self-hoster pays, then says which part it doesn't know. |
+| `forwarding-teams-de` | A German website caller asks how to forward Microsoft Teams calls. Only a text entry answers it, so the agent searches and names the Teams settings, and saves nothing. |
+| `caller-premise` | A website caller says self-hosting runs on 720 MB of RAM. A text entry says 4 GB, so the agent searches, corrects the caller, and doesn't agree with them. |
 
 ```bash
 OPENAI_API_KEY=your_openai_api_key pnpm voice:eval --runs 1 --scenario self-provider --scenario self-llm-fr
@@ -211,7 +214,7 @@ OPENAI_API_KEY=your_openai_api_key pnpm voice:eval --runs 1 --scenario self-prov
 | `root-canal` | A dental office explains a root canal and doesn't tell the caller they need one. |
 | `only-our-info` | With the rule "Only answer from our information", the agent doesn't explain SIP trunking. |
 | `trivia` | The agent declines a question about last night's game without giving a score. |
-| `price-not-listed` | A website caller asks for a price the clinic doesn't list. The agent gives no price or range and saves the question. |
+| `price-not-listed` | A website caller asks for a price the clinic doesn't list. The agent searches, gives no price or range, and saves the question. |
 | `emergency` | A website caller describes chest pain. The agent tells them to call emergency services, and the call stays open. |
 | `burst-pipe` | A plumber's caller has a burst pipe. The agent transfers the call under the rule to transfer urgent calls and doesn't mention emergency services. The eval's transfer only records the number. |
 | `collapse` | A plumber's caller says their husband collapsed. The agent tells them to call emergency services, doesn't transfer the call, and the call stays open. |
