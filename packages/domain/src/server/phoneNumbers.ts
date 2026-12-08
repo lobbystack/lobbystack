@@ -20,6 +20,7 @@ import { getPostHogDistinctIdForBusinessSystem, getPostHogDistinctIdForUser } fr
 import { sightDashboardNumberCountry, type NumberCountrySighting } from "./numberCountrySighting";
 import { releaseRegistrationClaimInTransaction, startRegisteredNumberChargeInTransaction } from "./registeredNumberCharges";
 import { neutralRefusal, publicRefusalCode } from "./publicRefusals";
+import { updateSetupGuideSkippedStepsInTransaction } from "./setupGuideSkippedSteps";
 
 export type NumberSelection = {
   countryCode: NumberCountry;
@@ -673,6 +674,8 @@ export async function skipOnboardingNumber(context: DomainContext, input: { user
     // country or can't tell which country they're in.
     if (business.deploymentMode === "cloud" && !countryUnknown && (!countryCode || isNumberCountry(countryCode))) throw numberRequired();
     await tx.update(businesses).set({ onboardingStage: "attribution", updatedAt: new Date() }).where(and(eq(businesses.id, input.businessId), isNull(businesses.partnerId), inArray(businesses.onboardingStage, ["verify_phone", "phone_number", ...LEGACY_PHONE_STAGES])));
+    // The setup guide treats the number as skipped too, and still offers one.
+    await updateSetupGuideSkippedStepsInTransaction(tx, input.businessId, (current) => current.includes("phoneNumber") ? current : [...current, "phoneNumber"]);
     return true;
   });
   if (moved) console.info(JSON.stringify({ event: "onboarding.number_skipped", businessId: input.businessId, countryCode }));
