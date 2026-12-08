@@ -1,6 +1,6 @@
 ---
 title: "Consulte el perfil de su negocio y configure su horario y sus idiomas"
-description: "Consulte el perfil del negocio que la IA escribe para sus agentes, y edite el horario de atención, los idiomas de los clientes y del equipo, la zona horaria y la moneda que usan todos los agentes con IA de su espacio de trabajo."
+description: "Consulte el perfil del negocio que la IA escribe para sus agentes, y edite el horario de atención, los idiomas de los clientes y del equipo, la zona horaria, la moneda y las pronunciaciones que usan todos los agentes con IA de su espacio de trabajo."
 sidebarTitle: "Datos del negocio"
 contentType: "How-to"
 ---
@@ -68,3 +68,11 @@ Sus agentes usan la **Zona horaria del negocio** para su horario de atención y 
 ## Moneda
 
 Elija en **Moneda** la moneda de los [precios de sus servicios](/es/settings/services#precios). Sus agentes dicen los precios en esa moneda. Si cambia la moneda más adelante, los importes que introdujo no cambian.
+
+## Pronunciación
+
+En **Pronunciación**, anote las palabras que sus agentes deben decir de cierta manera en las llamadas, como su nombre, una marca, un producto o una calle. Haga clic en **Añadir una palabra**, escriba la palabra como se escribe en **Palabra** y cómo suena en **Se pronuncia**, y haga clic en **Guardar**. Escríbala como se pronuncia, por ejemplo `chao-mi` para Xiaomi.
+
+Todos los agentes del espacio de trabajo usan esta lista en las llamadas telefónicas y en las del navegador, sea cual sea el idioma de la llamada. Un cambio llega a las llamadas que empiezan unos instantes después de guardarlo. Para cambiar o quitar una palabra, haga clic en el lápiz o en la papelera que tiene al lado.
+
+En la [API](/es/api/overview), `pronunciations` en `PATCH /business` reemplaza la lista completa.

@@ -1,9 +1,9 @@
 ---
 title: "Usluge odgovaranja na pozive za izvođače radova 2026"
 seoTitle: "Virtuelni asistent za izvođače radova: cene 2026"
-description: "Virtuelni asistent za izvođače radova: uporedite usluge uživo i AI po ceni, zakazivanju izlaska za predračun, pozivima posle oluje i vezi sa Jobber ili JobNimbus."
+description: "Usluga odgovaranja na pozive za izvođače radova i građevinske firme: uporedite usluge uživo i AI, cene iz decembra 2026, zakazivanje predračuna i pozive posle oluje."
 pubDate: 2026-10-10T09:00:00-04:00
-updatedDate: 2026-10-10T09:00:00-04:00
+updatedDate: 2026-12-07T09:00:00-05:00
 author: "LobbyStack tim"
 category: "Poređenja"
 featured: false
@@ -13,43 +13,43 @@ locale: "sr"
 canonicalSlug: "best-answering-services-for-contractors"
 ---
 
-Najbolja **usluga odgovaranja na pozive za izvođače radova**, ili virtuelni asistent koji se javlja na telefon, u oktobru 2026. zavisi od toga ko se javlja i gde se posao zakazuje. PATLive i AnswerForce stavljaju agente uživo na Vaše pozive i navode Jobber, Housecall Pro i ServiceTitan. AnswerHero prodaje najjeftinije minute uživo na ovom spisku. Firme koje rade u Jobber-u ili Housecall Pro-u mogu da dodaju AI recepcionera iz svog softvera.
+**Usluga odgovaranja na pozive za izvođače radova** javlja se na Vaše pozive, zakazuje izlaske za predračun i hitne poslove, kao što je krov koji prokišnjava, prosleđuje pravoj osobi. Na dan 7. decembra 2026, usluga uživo košta od $279 do $530 mesečno za 50 poziva od po četiri minuta, a AI virtuelni asistent od $40 do $125. PATLive i AnswerForce stavljaju agente uživo na Vaše pozive i navode Jobber, Housecall Pro i ServiceTitan. AnswerHero prodaje najjeftinije minute uživo na ovom spisku. Firme koje rade u Jobber-u ili Housecall Pro-u mogu da dodaju AI recepcionera iz svog softvera.
 
 LobbyStack je sastavio ovaj spisak i prodaje AI recepcionera, pa ga nalazite u AI delu, zajedno sa njegovim ograničenjima. Za mnoge izvođače najvažnije je ovo: ne sinhronizuje se sa Jobber, Housecall Pro, ServiceTitan ni JobNimbus.
 
-**Cene smo proverili 9. i 10. oktobra 2026.** Svaku cenu smo pročitali na sajtu dobavljača, u američkim dolarima bez poreza, osim gde je drugačije navedeno. Spisak obuhvata generalne izvođače, firme za renoviranje, krovopokrivače i električare. Grejanje i klimatizacija i vodoinstalateri imaju svoje spiskove: [usluge odgovaranja na pozive za grejanje i klimatizaciju](/sr/blog/best-hvac-answering-services/) i [usluge odgovaranja na pozive za vodoinstalatere](/sr/blog/best-plumbing-answering-services/).
+**Cene smo proverili 7. decembra 2026.** Svaku cenu smo pročitali na sajtu dobavljača, u američkim dolarima bez poreza. Spisak obuhvata generalne izvođače, firme za renoviranje, krovopokrivače i električare. Grejanje i klimatizacija i vodoinstalateri imaju svoje spiskove: [usluge odgovaranja na pozive za grejanje i klimatizaciju](/sr/blog/best-hvac-answering-services/) i [usluge odgovaranja na pozive za vodoinstalatere](/sr/blog/best-plumbing-answering-services/).
 
-## Koji virtuelni asistent za izvođače radova odgovara Vašoj firmi?
+## Koji virtuelni asistent odgovara izvođačima radova i građevinskim firmama?
 
 Krenite od poziva koji Vas najviše košta kada završi u govornoj pošti. Za firmu za renoviranje to je zahtev za predračun za kuhinju. Za krovopokrivača to je talas poziva zbog prokišnjavanja ujutru posle grada. Zatim proverite gde završava zakazani termin, jer ponovno unošenje svakog zahteva u Jobber ili JobNimbus pojede vreme koje Vam je usluga uštedela.
 
 - **PATLive, najbolji za krovopokrivače i građevinske firme u AccuLynx, Buildertrend ili Procore:** agenti uživo zakazuju preglede i izlaske za predračun, od $49 mesečno plus $2.99 po minutu.
-- **AnswerForce, najbolji za renoviranje u Improveit360, Jobber ili Housecall Pro:** ljudski agenti na engleskom i španskom, $349 mesečno za 200 minuta.
+- **AnswerForce, najbolji za renoviranje u Improveit360, Jobber ili Housecall Pro:** ljudski agenti na engleskom i španskom, cena na upit.
 - **AnswerHero, najjeftiniji minuti uživo:** dvojezični agenti na svakom paketu, $279 mesečno za 250 minuta i bez naknade za aktivaciju.
 - **Smith.ai, najbolji za detaljno prikupljanje podataka pre predračuna:** recepcioneri uživo ili AI koji pitaju za obim posla, budžet, rok i dozvole.
-- **Jobber Receptionist, najbolji za firme u Jobber-u:** dodatak od $29 sa 30 razgovora mesečno.
+- **Jobber Receptionist, najbolji za firme u Jobber-u:** dodatak od $99 sa 100 razgovora mesečno.
 - **Sameday AI, najbolji za krovopokrivače u JobNimbus ili AccuLynx sa većim budžetom:** AI telefonski sistem od $449 mesečno za 500 minuta.
-- **OnCrew, najniži AI račun u našem mesecu oluje:** $49 za 100 poziva, zatim $0.99 po pozivu.
+- **OnCrew, najniži AI račun u našem mesecu oluje:** $49 mesečno za 250 minuta, ili $149 za 1,000.
 - **LobbyStack (naš), najbolji za firme koje zakazuju u Google Calendar, Cal.com ili Calendly i imaju mali budžet:** $30 mesečno za 150 minuta bez naknade za aktivaciju. Svakom pozivaocu odgovara na njegovom jeziku, na više od 70 jezika.
 
 ## Kako se ove usluge za izvođače radova porede?
 
 Ove usluge naplaćuju po minutu, po pozivu ili po razgovoru. Zato poslednje dve kolone računaju cenu svake usluge za isti obrazac poziva, jednom za običan mesec i jednom za mesec oluje.
 
-**Pretpostavke:** 4 minuta po pozivu (naša pretpostavka, ne podatak dobavljača, jer prikupljanje podataka za predračun traži nekoliko pitanja), 50 poziva (200 minuta) u običnom mesecu i 200 poziva (800 minuta) u mesecu oluje, odgovor na svaki poziv, najjeftiniji paket ili paket sa prekoračenjem koji pokriva obim, bez dodataka, američki dolari bez poreza, cene iz oktobra 2026.
+**Pretpostavke:** 4 minuta po pozivu (naša pretpostavka, ne podatak dobavljača, jer prikupljanje podataka za predračun traži nekoliko pitanja), 50 poziva (200 minuta) u običnom mesecu i 200 poziva (800 minuta) u mesecu oluje, odgovor na svaki poziv, najjeftiniji paket ili paket sa prekoračenjem koji pokriva obim, bez dodataka, američki dolari bez poreza, cene od 7. decembra 2026.
 
 | Usluga | Ko se javlja | Početna cena | Jedinica naplate | Naknada za aktivaciju | Običan mesec (50 poziva) | Mesec oluje (200 poziva) |
 |---|---|---|---|---|---|---|
 | [PATLive](https://www.patlive.com/pricing/) | Uživo | $49/mes. + $2.99/min | Prvi minut, zatim koraci od 6 sekundi | Nije navedena | $349 | $1,296 |
-| [AnswerForce](https://www.answerforce.com/plans-direct) | Uživo, samo ljudi | $349/mes. za 200 min | Po minutu, zaokruženo naviše | $75 samo na Intro | $349 + $75 aktivacija | $1,224 |
+| [AnswerForce](https://www.answerforce.com/plans-direct) | Uživo, samo ljudi | Cena na upit | Nije potvrđeno | Nije potvrđeno | Cena na upit | Cena na upit |
 | [AnswerHero](https://answerhero.com/pricing-plans/) | Uživo, dvojezično | $39/mes. za 10 min | Četvrtina minuta, zaokruženo naviše | Nema | $279 | $874 |
 | [Smith.ai Virtual Front Desk](https://smith.ai/pricing/receptionists) | Recepcioneri uživo | $300/mes. za 30 poziva | Po pozivu | Nema | $530 | $1,965 |
-| [Posh](https://posh.com/pricing/) | Uživo | CAD 65/mes. + CAD 2.30/min, kako nam je prikazano | Nije navedena | Nije navedena | Cena u USD nije proverena | Cena u USD nije proverena |
-| [Jobber Receptionist](https://help.getjobber.com/en/articles/receptionistpowered-by-jobber-ai/) | AI unutar Jobber-a | Dodatak od $29/mes. za 30 razgovora | Po razgovoru | Nije navedena | $44.80 + Jobber paket | $163.30 + Jobber paket |
+| [Posh](https://posh.com/pricing/) | Uživo | Cena u USD na upit | Nije navedena | Nije navedena | Cena na upit | Cena na upit |
+| [Jobber Receptionist](https://help.getjobber.com/en/articles/receptionistpowered-by-jobber-ai/) | AI unutar Jobber-a | Dodatak od $99/mes. za 100 razgovora | Po razgovoru | Nije navedena | $99 + Jobber paket | $178 + Jobber paket |
 | [Housecall Pro CSR AI](https://www.housecallpro.com/features/ai-team/csr-ai/) | AI unutar Housecall Pro-a | Nije objavljena | Nije objavljena | Nije navedena | Nije objavljeno | Nije objavljeno |
 | [Sameday AI](https://sameday.ai/pricing) | AI za kućne usluge | Od $449/mes. za 500 min | Nije navedena | Nije navedena | Od $449 | Od $789 |
-| [OnCrew](https://oncrew.ai/pricing) | AI za zanatlije | $49/mes. za 100 poziva | Po pozivu | Nema | $49 | $148 |
-| [Smith.ai AI Receptionist](https://smith.ai/pricing/ai-receptionist) | AI, uz prebacivanje na ljude | $0 za 25 poziva | Po pozivu | Nije navedena | $75 | $385 |
+| [OnCrew](https://oncrew.ai/pricing) | AI za zanatlije | $49/mes. za 250 min | Po minutu | Nije navedena | $49 | $149 |
+| [Smith.ai AI Receptionist](https://smith.ai/pricing/ai-receptionist) | AI, uz prebacivanje na ljude | $50/mes. za 25 poziva | Po pozivu | Nije navedena | $125 | $385 |
 | [LobbyStack](/sr/pricing/) (naš) | AI | $30/mes. za 150 min | Po sekundi | Nema ni na jednom paketu | $40 | $154 |
 
 Deo o troškovima, niže u tekstu, pokazuje paket i račun iza svakog polja.
@@ -68,7 +68,7 @@ PATLive [stranica za građevinu](https://www.patlive.com/industries/construction
 
 AnswerForce [stranica za izvođače](https://www.answerforce.com/contractors-answering-service) kaže da agenti proveravaju i kvalifikuju zahteve i zakazuju predračune u Vaš kalendar, na engleskom ili španskom. Navodi Jobber, Housecall Pro, ServiceTitan, Workiz, Service Fusion, FieldPulse, Improveit360, Encircle, QuickBooks, HubSpot, Salesforce i Zapier. JobNimbus i AccuLynx se ne pojavljuju ni na toj stranici ni na [stranici za krovove](https://www.answerforce.com/industries/roofing). Posle svakog poziva stiže rezime preko aplikacije, imejla ili SMS-a.
 
-Cene stoje na [stranici sa paketima](https://www.answerforce.com/plans-direct) na koju sajt ne vodi linkom: $349 za 200 minuta uz $75 za aktivaciju, zatim $389 za 300 i $669 za 500, bez naknade za aktivaciju. Dodatni minut košta od $1.85 do $2.00. Pozivi se zaokružuju na ceo minut, ali prvih 30 interakcija kraćih od 30 sekundi u svakom obračunskom ciklusu ne košta ništa.
+U oktobru je [stranica sa paketima](https://www.answerforce.com/plans-direct), na koju sajt ne vodi linkom, prikazivala cene. Dana 7. decembra 2026. poslala nas je na kanadsku početnu stranicu AnswerForce-a, bez cena, pa tražite pisanu ponudu, naknadu za aktivaciju i jedinicu naplate.
 
 ### AnswerHero: najjeftiniji minuti uživo
 
@@ -82,19 +82,19 @@ Smith.ai [stranica za izvođače](https://smith.ai/industries/home-office-contra
 
 [Virtual Front Desk](https://smith.ai/pricing/receptionists) uživo košta $300 za 30 poziva, zatim $11.50 po pozivu, a zakazivanje dodaje $1.50 po pozivu. Razgovor od 12 minuta o renoviranju košta isto kao poziv od 1 minuta, a spam ne košta ništa dok Vaše preusmerene linije prenose broj pozivaoca. Nema naknade za aktivaciju, a paketi idu od meseca do meseca. Smith.ai centar za pomoć ima uputstva za podešavanje za ServiceTitan, Housecall Pro i Jobber.
 
-### Posh: prvi na Google-u, cene nam je prikazao u kanadskim dolarima
+### Posh: cena u američkim dolarima nije potvrđena
 
-Posh je 10. oktobra 2026. bio prvi organski rezultat za ovu američku pretragu, a Google isečak njegove stranice za izvođače pominje prikupljanje zahteva, termine i pakete od $65 mesečno. To nismo mogli da potvrdimo u američkim dolarima. Posh nam je prikazao kanadsku [stranicu sa cenama](https://posh.com/pricing/), na kojoj stoji CAD 65 mesečno plus CAD 2.30 po minutu i CAD 215 za 100 minuta, od 1. januara 2026. Česta pitanja na istoj stranici navode $64 plus $1.99 po minutu.
+Posh je 10. oktobra 2026. bio prvi organski rezultat za ovu američku pretragu, a Google isečak njegove stranice za izvođače pominje prikupljanje zahteva, termine i pakete od $65 mesečno. Dana 7. decembra 2026. njegova [stranica sa cenama](https://posh.com/pricing/) prikazala nam je $65 mesečno plus $2.35 po minutu i $220 za 100 minuta, od 1. januara 2027, bez oznake valute, a česta pitanja navode $65 plus $2.30 po minutu. U oktobru nam je ista stranica prikazala kanadske dolare, pa tražite pisanu ponudu u američkim dolarima pre nego što Posh uporedite sa ostalima.
 
-Posh naplaćuje po kalendarskom mesecu, a ne na svakih 28 dana, nema dugoročni ugovor i kaže da svaki paket uključuje svaku funkciju. Tražite pisani cenovnik u američkim dolarima pre nego što ga uporedite sa ostalima.
+Posh naplaćuje po kalendarskom mesecu, a ne na svakih 28 dana, i kaže da svaki paket uključuje svaku funkciju.
 
 ## Koje AI usluge postoje za izvođače radova?
 
-Jobber i Housecall Pro prodaju AI recepcionere unutar svog softvera. Sameday AI među svojim vezama navodi ServiceTitan, JobNimbus i AccuLynx. OnCrew je napravljen za zanatlije i naplaćuje po pozivu. Smith.ai iza svog AI-a drži recepcionere uživo. LobbyStack zakazuje u Google Calendar, Cal.com ili Calendly i preusmerava hitne pozive na Vaš broj za preusmeravanje. Izaberite AI uslugu koja zakazuje tamo gde Vaši poslovi već žive.
+Jobber i Housecall Pro prodaju AI recepcionere unutar svog softvera. Sameday AI među svojim vezama navodi ServiceTitan, JobNimbus i AccuLynx. OnCrew je napravljen za zanatlije i naplaćuje po minutu. Smith.ai iza svog AI-a drži recepcionere uživo. LobbyStack zakazuje u Google Calendar, Cal.com ili Calendly i preusmerava hitne pozive na Vaš broj za preusmeravanje. Izaberite AI uslugu koja zakazuje tamo gde Vaši poslovi već žive.
 
 ### Jobber Receptionist: najbolji za firme u Jobber-u
 
-Jobber Receptionist je mesečni dodatak od $29 sa 30 razgovora, zatim $0.79 po razgovoru, ili ga pauzirate kada dostignete limit. Jobber Plus ga uključuje bez ograničenja, od $399 mesečno uz godišnju naplatu ([članak pomoći](https://help.getjobber.com/en/articles/receptionistpowered-by-jobber-ai/), ažuriran 9. jula 2026). Treba Vam Jobber paket i Jobber broj u SAD, Kanadi ili Ujedinjenom Kraljevstvu, a na njega možete da preusmerite svoj postojeći broj.
+Jobber Receptionist je mesečni dodatak od $99 sa 100 razgovora, zatim $0.79 po razgovoru, ili ga pauzirate kada dostignete limit. Jobber Plus ga uključuje bez ograničenja razgovora ([članak pomoći](https://help.getjobber.com/en/articles/receptionistpowered-by-jobber-ai/), provereno 7. decembra 2026). Treba Vam Jobber paket i Jobber broj u SAD, Kanadi ili Ujedinjenom Kraljevstvu, a na njega možete da preusmerite svoj postojeći broj.
 
 Poslove zakazuje u Jobber kalendar prema Vašim podešavanjima onlajn zakazivanja, a zahteve šalje kroz Vaš obrazac. Ključne reči kao što je "hitno" šalju Vašem kontaktu za eskalaciju SMS sa delom transkripta ili odmah preusmeravaju poziv. Odgovara i na SMS poruke. Spam i pozivi bez pravog razgovora ne ulaze u limit. Članak pomoći ne navodi jezike.
 
@@ -106,17 +106,17 @@ Poslove zakazuje u Jobber kalendar prema Vašim podešavanjima onlajn zakazivanj
 
 Sameday [početna stranica](https://sameday.ai/) navodi JobNimbus, AccuLynx, ServiceTitan (kao sertifikovanu aplikaciju), Housecall Pro, FieldRoutes i Service Fusion, kao i izvore zahteva poput Thumbtack, Google Local Services i Angi. Vodi do stranice za krovove i do priče jednog klijenta krovopokrivača. Primer podešavanja uključuje red "Emergency line" koji noću i vikendom zvoni svim članovima tima, i red za zahteve van radnog vremena.
 
-Cene počinju od $449 mesečno za 500 minuta i $789 za 1,000 ([stranica sa cenama](https://sameday.ai/pricing)). Sameday ne objavljuje cenu prekoračenja, a višejezični glasovi postoje samo u Enterprise paketu. Stranica sa cenama za zakazivanje navodi samo ServiceTitan, pa tražite od Sameday-a da napravi probni posao u JobNimbus ili AccuLynx pre potpisivanja.
+Cene počinju od $449 mesečno za 500 minuta i $789 za 1,000 ([stranica sa cenama](https://sameday.ai/pricing)). Sameday ne objavljuje cenu prekoračenja. Svaki paket uključuje engleski i španski, a ostali jezici postoje samo u Enterprise paketu. Stranica sa cenama za zakazivanje navodi samo ServiceTitan, pa tražite od Sameday-a da napravi probni posao u JobNimbus ili AccuLynx pre potpisivanja.
 
 ### OnCrew: najniži AI račun u našem mesecu oluje
 
-OnCrew se javlja za firme za grejanje i klimatizaciju, vodoinstalatere, električare i krovopokrivače i naplaćuje po pozivu: $49 za 100 poziva, $149 za 400 i $349 za 1,000, zatim $0.99 po pozivu ([stranica sa cenama](https://oncrew.ai/pricing)). Hitan slučaj pokreće SMS i imejl Vašem dežurnom timu, sa transkriptom i snimkom. Preusmeravanje uživo najavljuje pozivaoca pre povezivanja, a paketi uključuju 4, 6 ili 16 odredišta za preusmeravanje. Ako se niko ne javi za oko 25 sekundi, prima poruku.
+OnCrew se javlja za firme za grejanje i klimatizaciju, vodoinstalatere, električare i krovopokrivače i naplaćuje po minutu: $49 za 250 minuta, $149 za 1,000 i $349 za 2,500, zatim $0.49, $0.39 ili $0.29 po minutu ([stranica sa cenama](https://oncrew.ai/pricing)). Spam i pozivi kraći od 15 sekundi se ne računaju. Hitan slučaj pokreće obaveštenja Vašem dežurnom timu, preusmeravanje uživo najavljuje pozivaoca pre povezivanja, a paketi uključuju 4, 6 ili 16 odredišta za preusmeravanje.
 
-Španski se uključuje besplatno, a njegova [stranica za AI odgovaranje](https://oncrew.ai/ai-answering-service) kaže da su engleski i španski jedini jezici. OnCrew se sinhronizuje sa Google Calendar. Housecall Pro se povezuje samo uz Housecall Pro MAX paket. Jobber i ServiceTitan dobijaju jedan zapis po pozivu kroz izvoz preko webhook-a, a OnCrew ne zakazuje u njihove rasporede. Proba od 14 dana ne traži karticu, a podešavanje je uključeno.
+Španski se uključuje besplatno, a stranica sa cenama kaže da su engleski i španski jezici koje danas govori. OnCrew zakazuje poslove u Vaš Google Calendar. Stranica sa cenama kaže da radi sa ServiceTitan, Housecall Pro, Jobber, FieldEdge i Service Fusion programima, ali ne objašnjava kako, pa pitajte da li posao tokom poziva stiže u te rasporede. Proba od 14 dana ne traži karticu.
 
 ### Smith.ai AI Receptionist: AI iza koga stoje recepcioneri uživo
 
-Smith.ai [AI Receptionist](https://smith.ai/pricing/ai-receptionist) ima besplatan paket sa 25 poziva mesečno, zatim $3.00 po pozivu. Pro naplaćuje $2.00 po pozivu za 75 poziva ($150), $1.80 za 150 i $1.67 za 300, a dodatni pozivi koštaju od $2.17 do $2.50. Pozivi mogu da pređu na recepcionera uživo u Severnoj Americi, a stranica sa cenama za to ne navodi naknadu. Paketi idu od meseca do meseca uz najavu otkaza 30 dana unapred, a do 10% poziva u svakom ciklusu možete da uklonite sa računa kao spam.
+Smith.ai [AI Receptionist](https://smith.ai/pricing/ai-receptionist) Basic paket košta $50 mesečno za 25 poziva, zatim $3.00 po pozivu, uz garanciju povraćaja novca od 30 dana. Pro naplaćuje $2.00 po pozivu za 75 poziva ($150), $1.80 za 150 i $1.67 za 300, a dodatni pozivi koštaju od $2.17 do $2.50. Pozivi mogu da pređu na recepcionera uživo u Severnoj Americi, a stranica sa cenama za to ne navodi naknadu. Paketi idu od meseca do meseca uz najavu otkaza 30 dana unapred, a do 10% poziva u svakom ciklusu možete da uklonite sa računa kao spam.
 
 ### LobbyStack (naš): najbolji za firme koje zakazuju u Google Calendar, Cal.com ili Calendly i imaju mali budžet
 
@@ -128,9 +128,9 @@ Nema integraciju sa Jobber, Housecall Pro, ServiceTitan, JobNimbus ni sa bilo ko
 
 ## Koliko košta usluga odgovaranja na pozive za izvođače radova?
 
-Uz 50 poziva od četiri minuta mesečno, usluge uživo sa objavljenim cenama u američkim dolarima koštaju od $279 do $530, a AI usluge od $40 do $75, uz Sameday AI od $449. U mesecu oluje sa 200 poziva, usluge uživo koštaju od $874 do $1,965, a AI usluge od $148 do $385, uz Sameday AI od $789. Jobber Receptionist traži i Jobber paket.
+Usluga odgovaranja na pozive za izvođače radova košta od $279 do $530 mesečno za 50 poziva od po četiri minuta sa agentima uživo, a od $40 do $125 sa AI, uz Sameday AI od $449. U mesecu oluje sa 200 poziva, usluge uživo koštaju od $874 do $1,965, a AI usluge od $149 do $385, uz Sameday AI od $789. Jobber Receptionist traži i Jobber paket.
 
-Housecall Pro ne objavljuje cenu za CSR AI, a Posh nam je pokazao samo kanadske dolare, pa smo oba izostavili. Za druge delatnosti pogledajte [koliko košta usluga odgovaranja na pozive](/sr/blog/how-much-does-an-answering-service-cost/).
+Housecall Pro ne objavljuje cenu za CSR AI, a 7. decembra nismo mogli da potvrdimo američke cene AnswerForce-a ni valutu Posh-a, pa smo izostavili sva tri. Za druge delatnosti pogledajte [koliko košta usluga odgovaranja na pozive](/sr/blog/how-much-does-an-answering-service-cost/).
 
 ### Običan mesec (50 poziva) i mesec oluje (200 poziva)
 
@@ -138,19 +138,18 @@ Svaki red pokazuje najjeftiniju opciju za 200 minuta, a zatim za 800 minuta:
 
 - **AnswerHero:** $279 za 250 minuta; $499 + 300 x $1.25 = $874
 - **PATLive:** $349 za 200 minuta; $759 + 300 x $1.79 = $1,296
-- **AnswerForce:** $349 za 200 minuta plus $75 za aktivaciju jednom, ili $389 za 300 minuta bez naknade za aktivaciju; $669 + 300 x $1.85 = $1,224
 - **Smith.ai Virtual Front Desk:** $300 + 20 x $11.50 = $530; $810 + 110 x $10.50 = $1,965. Zakazivanje u svakom pozivu dodaje $75, a zatim $300.
-- **Smith.ai AI Receptionist:** besplatan paket, 25 dodatnih poziva x $3.00 = $75; Pro nivo od 150 poziva, 150 x $1.80 = $270, plus 50 x $2.30 = $385
-- **Jobber Receptionist:** $29 + 20 x $0.79 = $44.80; $29 + 170 x $0.79 = $163.30, plus Jobber paket
-- **OnCrew:** $49; $49 + 100 x $0.99 = $148
+- **Smith.ai AI Receptionist:** Basic, $50 + 25 x $3.00 = $125; Pro nivo od 150 poziva, 150 x $1.80 = $270, plus 50 x $2.30 = $385
+- **Jobber Receptionist:** $99; $99 + 100 x $0.79 = $178, plus Jobber paket
+- **OnCrew:** $49 za 250 minuta; $149 za 1,000 minuta na paketu Pro
 - **Sameday AI:** od $449; od $789 za 1,000 minuta, jer Sameday ne objavljuje cenu prekoračenja za paket od 500 minuta
 - **LobbyStack (naš):** $30 + 50 x $0.20 = $40; $100 + 300 x $0.18 = $154
 
-Naplata po pozivu ide u korist dugim pozivima, a naplata po minutu kratkim. Uz 4 minuta po pozivu, LobbyStack prekoračenje izlazi $0.72 ili $0.80 po pozivu, naspram $0.99 kod OnCrew-a, ali OnCrew je jeftiniji u našem mesecu oluje zbog uključenih poziva.
+Naplata po pozivu ide u korist dugim pozivima, a naplata po minutu kratkim. OnCrew i LobbyStack naplaćuju po minutu: LobbyStack je jeftiniji u našem običnom mesecu ($40 naspram $49), a OnCrew je zbog 1,000 uključenih minuta na paketu Pro jeftiniji za $5 u našem mesecu oluje ($149 naspram $154).
 
 ### Naknade koje menjaju račun
 
-AnswerForce naplaćuje $75 za aktivaciju na Intro paketu. AnswerHero naplaćuje $0.06 po minutu za preusmeravanje uživo i zaokružuje pozive na četvrtinu minuta. Smith.ai paketi uživo naplaćuju $1.50 po pozivu za zakazivanje i $1.00 po pozivu za posebnu liniju na španskom. PATLive naplaćuje $50 jednom za uključivanje poslovnih SMS poruka. Jobber Receptionist traži Jobber paket, a Core počinje od $29 mesečno uz godišnju naplatu. OnCrew naplaćuje $0.05 po SMS obaveštenju preko 150, 500 ili 1,500 mesečno, zavisno od paketa.
+AnswerHero naplaćuje $0.06 po minutu za preusmeravanje uživo i zaokružuje pozive na četvrtinu minuta. Smith.ai paketi uživo naplaćuju $1.50 po pozivu za zakazivanje i $1.00 po pozivu za posebnu liniju na španskom. PATLive naplaćuje $50 jednom za uključivanje poslovnih SMS poruka. Jobber Receptionist traži Jobber paket, a Core počinje od $29 mesečno uz godišnju naplatu.
 
 LobbyStack nema naknadu za aktivaciju ni na jednom paketu. Ako postavite mesečni limit troška za prekoračenje i dostignete ga, novi pozivi dobijaju signal zauzeća, zato limit postavite imajući u vidu mesece sa olujama.
 
@@ -168,7 +167,7 @@ PATLive navodi sva četiri na svojim stranicama za građevinu i za grejanje i kl
 | Jobber Receptionist | Ugrađen | Ne | Ne | Ne | Samo Jobber |
 | Housecall Pro CSR AI | Ne | Ugrađen | Ne | Ne | Samo Housecall Pro |
 | Sameday AI | Nije naveden | Naveden | Sertifikovana aplikacija | Naveden | AccuLynx, FieldRoutes, Service Fusion |
-| OnCrew | Jedan zapis po pozivu preko webhook-a | Povezuje se uz Housecall Pro MAX | Jedan zapis po pozivu preko webhook-a | Nije naveden | Sinhronizacija sa Google Calendar |
+| OnCrew | Naveden | Naveden | Naveden | Nije naveden | Zakazivanje u Google Calendar; navodi FieldEdge i Service Fusion |
 | LobbyStack (naš) | Ne | Ne | Ne | Ne | Google Calendar, Cal.com, Calendly; potpisani webhook-ovi za 6 događaja; REST API |
 
 "Naveden" znači da dobavljač pominje alat na svojoj stranici. To ne govori da li agent ručno unosi posao ili termin stiže u Vaš raspored tokom poziva. Tražite od svakog finaliste da zakaže probni predračun u Vašem softveru, pa proverite karticu klijenta, vrstu posla, adresu i beleške.
@@ -213,7 +212,7 @@ Iz telefonskog računa izvucite broj poziva i prosečno trajanje za najprometnij
 
 ### 2. Obavite tri probna poziva pre potpisivanja
 
-Pozovite svakog finalistu tri puta: zahtev za predračun za renoviranje kupatila, poziv u 21 h zbog krova koji prokišnjava i pozivalac koji govori španski. Proverite ko se javio, šta piše u rezimeu i da li je hitan poziv stigao na Vaš mobilni. Probe: PATLive 14 dana, OnCrew 14 dana, besplatna proba Housecall Pro-a, besplatan Smith.ai AI paket i LobbyStack besplatan paket sa 30 minuta mesečno i brojem iz SAD ili Kanade besplatno 14 dana.
+Pozovite svakog finalistu tri puta: zahtev za predračun za renoviranje kupatila, poziv u 21 h zbog krova koji prokišnjava i pozivalac koji govori španski. Proverite ko se javio, šta piše u rezimeu i da li je hitan poziv stigao na Vaš mobilni. Probe: PATLive 14 dana, OnCrew 14 dana, besplatna proba Housecall Pro-a, garancija povraćaja novca od 30 dana na Smith.ai AI Basic paketu i LobbyStack besplatan paket sa 30 minuta mesečno i brojem iz SAD ili Kanade besplatno 14 dana.
 
 ### 3. Gledajte kako termin stiže u Vaš softver
 
@@ -227,11 +226,11 @@ Preusmerite postojeći broj kod svog operatera za zauzetu liniju, vreme posle za
 
 ### Postoji li besplatna usluga odgovaranja na pozive za izvođače?
 
-Nijedna usluga uživo na ovom spisku nije besplatna, ali nekoliko nudi probu. Smith.ai AI pokriva 25 poziva mesečno, zatim $3.00 po pozivu. LobbyStack besplatan paket daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice, pa dve nedelje može da odgovara na Vašu liniju ako je prosledite.
+Nijedna usluga uživo na ovom spisku nije besplatna, ali nekoliko nudi probu. Smith.ai AI počinje od $50 mesečno za 25 poziva, zatim $3.00 po pozivu. LobbyStack besplatan paket daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice, pa dve nedelje može da odgovara na Vašu liniju ako je prosledite.
 
 ### Može li usluga odgovaranja na pozive da zakazuje predračune?
 
-Može. PATLive, AnswerForce i Smith.ai kažu da njihovi recepcioneri zakazuju predračune, a Smith.ai navodi pitanja koja postavlja. Jobber Receptionist i Housecall Pro CSR AI zakazuju u svom softveru. OnCrew šalje zahteve u Vaš kalendar da ih tim potvrdi, ili zakazuje slobodne termine ako to uključite. LobbyStack zakazuje izlaske za predračun u Google Calendar, Cal.com ili Calendly.
+Može. PATLive, AnswerForce i Smith.ai kažu da njihovi recepcioneri zakazuju predračune, a Smith.ai navodi pitanja koja postavlja. Jobber Receptionist i Housecall Pro CSR AI zakazuju u svom softveru. OnCrew zakazuje poslove u Vaš Google Calendar. LobbyStack zakazuje izlaske za predračun u Google Calendar, Cal.com ili Calendly.
 
 ### Mogu li da koristim uslugu samo van radnog vremena?
 
@@ -247,15 +246,15 @@ Može. PATLive, AnswerForce i OnCrew navode engleski i španski, AnswerHero navo
 
 ## Kako smo proverili ove usluge
 
-Ažurirano 10. oktobra 2026. Svaku cenu, jedinicu naplate i naknadu za aktivaciju pročitali smo na stranici sa cenama, u centru za pomoć ili na stranici za delatnost samog dobavljača 9. ili 10. oktobra 2026, a različite jedinice naplate poredimo samo uz obrazac poziva iznad. Posh nam je prikazao kanadske cene, koje nismo preračunavali. AnswerPro, koji se takođe pojavljuje za ovu pretragu, ne objavljuje cene. A Message Center, MAP Communications, Specialty Answering Service i Ruby su na našim spiskovima za grejanje i klimatizaciju i za vodoinstalatere. LobbyStack podaci dolaze sa njegove [stranice sa cenama](/sr/pricing/). Sledeću proveru cena radimo u januaru 2027.
+Ažurirano 7. decembra 2026. Tog dana smo ponovo pročitali svaku cenu, jedinicu naplate i naknadu za aktivaciju na stranici sa cenama ili u centru za pomoć samog dobavljača. Podaci sa stranica za delatnosti potiču od 9. ili 10. oktobra 2026. Različite jedinice naplate poredimo samo uz obrazac poziva iznad. Tog dana nismo mogli da potvrdimo američke cene AnswerForce-a ni valutu Posh-a, pa su oba navedena sa cenom na upit. AnswerPro, koji se takođe pojavljuje za ovu pretragu, ne objavljuje cene. A Message Center, MAP Communications, Specialty Answering Service i Ruby su na našim spiskovima za grejanje i klimatizaciju i za vodoinstalatere. LobbyStack podaci dolaze sa njegove [stranice sa cenama](/sr/pricing/). Sledeću proveru cena radimo u martu 2027.
 
-Izvori, svi pročitani 9. ili 10. oktobra 2026:
+Izvori, stranice sa cenama pročitane 7. decembra 2026, a ostale 9. ili 10. oktobra 2026:
 
 - PATLive: [cene](https://www.patlive.com/pricing/), [stranica za građevinu](https://www.patlive.com/industries/construction/), [stranica za grejanje i klimatizaciju](https://www.patlive.com/industries/hvac)
 - AnswerForce: [paketi](https://www.answerforce.com/plans-direct), [stranica za izvođače](https://www.answerforce.com/contractors-answering-service), [stranica za krovove](https://www.answerforce.com/industries/roofing)
 - AnswerHero: [cene](https://answerhero.com/pricing-plans/), [stranica za građevinu](https://answerhero.com/industries/service-providers/construction-companies/)
 - Smith.ai: [cene za Virtual Front Desk](https://smith.ai/pricing/receptionists), [cene za AI Receptionist](https://smith.ai/pricing/ai-receptionist), [stranica za izvođače](https://smith.ai/industries/home-office-contractors-answering-service)
-- Posh: [cene](https://posh.com/pricing/) (prikazane u CAD)
+- Posh: [cene](https://posh.com/pricing/)
 - Jobber: [članak pomoći za Receptionist](https://help.getjobber.com/en/articles/receptionistpowered-by-jobber-ai/), [cene](https://www.getjobber.com/pricing/)
 - Housecall Pro: [CSR AI](https://www.housecallpro.com/features/ai-team/csr-ai/), [cene](https://www.housecallpro.com/pricing/)
 - Sameday AI: [cene](https://sameday.ai/pricing), [početna stranica](https://sameday.ai/)
