@@ -87,9 +87,15 @@ jobs:
       - uses: pnpm/action-setup@v6
         with:
           version: 12.15.0
+      - name: Read the Node version from the Dockerfiles
+        id: node
+        run: |
+          v=$(sed -n 's/^FROM node:\([0-9.]*\)-.*/\1/p' Dockerfile.* | sort -u)
+          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Dockerfile.* should share one node:X.Y.Z image, found: ${v:-none}"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v7
         with:
-          node-version: 26
+          node-version: ${{ steps.node.outputs.version }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
@@ -168,9 +174,15 @@ jobs:
       - uses: pnpm/action-setup@v6
         with:
           version: 12.15.0
+      - name: Read the Node version from the Dockerfiles
+        id: node
+        run: |
+          v=$(sed -n 's/^FROM node:\([0-9.]*\)-.*/\1/p' Dockerfile.* | sort -u)
+          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Dockerfile.* should share one node:X.Y.Z image, found: ${v:-none}"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v7
         with:
-          node-version: 26
+          node-version: ${{ steps.node.outputs.version }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Run explicit staging certification gates
