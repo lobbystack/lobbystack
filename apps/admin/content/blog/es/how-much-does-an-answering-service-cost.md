@@ -1,9 +1,9 @@
 ---
 title: "¿Cuánto cuesta un servicio de atención telefónica en 2026?"
-seoTitle: "Precio de recepcionista virtual y atención telefónica 2026"
-description: "¿Cuánto cuesta un servicio de atención telefónica? Revisamos 16 servicios de recepcionista virtual el 24 de noviembre de 2026: de $105 a $485 al mes por 40 llamadas."
+seoTitle: "Precio de un servicio de atención telefónica en 2026"
+description: "Precio de un servicio de atención telefónica: $1 a $5 por minuto, $2 a $10 por llamada o $105 a $405 al mes por 100 minutos. Con IA, desde $25. Diciembre de 2026."
 pubDate: 2026-10-09T09:00:00-04:00
-updatedDate: 2026-11-24T09:00:00-05:00
+updatedDate: 2026-12-07T09:00:00-05:00
 author: "Equipo de LobbyStack"
 category: "Guides"
 featured: false
@@ -13,13 +13,13 @@ locale: "es"
 canonicalSlug: "how-much-does-an-answering-service-cost"
 ---
 
-Con 40 llamadas de tres minutos al mes, un servicio de atención telefónica con personas cuesta de unos $105 a $485, con una factura mediana de $213, en los 15 servicios que publican tarifas completas (revisado el 24 de noviembre de 2026). Los planes por minuto salen a entre $1 y $5 por minuto, y los planes por llamada a entre $2 y $10 por llamada. La recepcionista con IA de LobbyStack contesta esas llamadas por $30, sin una persona al teléfono.
+Un servicio de atención telefónica cuesta aproximadamente de $1 a $5 por minuto en los planes por minuto, de $2 a $10 por llamada en los planes por llamada, o de $105 a $405 al mes por un paquete fijo de 100 minutos, según las páginas de precios de 16 servicios con personas revisadas el 7 de diciembre de 2026. Una recepcionista con IA cuesta de $25 a $99 al mes por 40 llamadas de tres minutos, frente a $105 a $497 en los servicios con personas (mediana de $213), y la de LobbyStack contesta esas llamadas por $30.
 
-**Precios revisados el 24 de noviembre de 2026** en la página de precios, los términos y las preguntas frecuentes de cada proveedor, en dólares estadounidenses y sin impuestos. Desde nuestra revisión de octubre, Ambs Call Center subió sus tarifas, Moneypenny subió su excedente y encontramos las tarifas de excedente de Abby Connect en sus términos. LobbyStack escribió esta guía y vende una recepcionista con IA, así que aparece en una sola fila de IA, al final.
+**Precios revisados el 7 de diciembre de 2026** en la página de precios, los términos y las preguntas frecuentes de cada proveedor, en dólares estadounidenses y sin impuestos. Desde nuestra revisión de noviembre, Ruby subió sus tarifas, Moneypenny cambió su plan de 200 minutos por uno de 250, y los términos actuales de Moneypenny cobran en tramos de 30 segundos. Posh ya publicó tarifas más altas que entran en vigor el 1 de enero de 2027. LobbyStack escribió esta guía y vende una recepcionista con IA, así que aparece en una sola fila de IA, al final.
 
 ## ¿Cuánto cuesta un servicio de atención telefónica al mes?
 
-Con 40 llamadas de tres minutos al mes, los planes con personas cuestan de $104.60 a $485, y la factura mediana es de $213. El plan de toma de mensajes de ReceptionHQ marca el mínimo. Las siguientes facturas más baratas son de $127, en AnswerNet y A Message Center. Ruby marca el máximo con $485: su plan de 100 minutos más 20 minutos adicionales a $4.50. Con 100 llamadas, las facturas van de $224 a $1,160, y con 200 llamadas, de $407.50 a $2,125.
+Con 40 llamadas de tres minutos al mes, los planes con personas cuestan de $104.60 a $497, y la factura mediana es de $213. El plan de toma de mensajes de ReceptionHQ marca el mínimo. Las siguientes facturas más baratas son de $127, en AnswerNet y A Message Center. Ruby marca el máximo con $497: su plan de 100 minutos más 20 minutos adicionales a $4.60. Con 100 llamadas, las facturas van de $224 a $1,190, y con 200 llamadas, de $407.50 a $2,180.
 
 Para cada factura de esta página, tomamos el plan más barato, o el plan más excedente, que cubre los minutos o las llamadas.
 
@@ -29,15 +29,15 @@ La tabla supone 3 minutos por llamada. Elegimos esa duración nosotros, sin una 
 
 | Llamadas al mes | Minutos | Con personas, por minuto | Con personas, por llamada | Factura mediana con personas | LobbyStack (nuestro, IA) |
 | --- | --- | --- | --- | --- | --- |
-| 40 | 120 | $127 a $485 | $104.60 a $415 | $213 | $30 (Starter) |
-| 100 | 300 | $325 a $1,160 | $224 a $915 | $416.50 | $60 (Starter) |
-| 200 | 600 | $599 a $2,125 | $407.50 a $1,965 | $783 | $118 (Pro) |
+| 40 | 120 | $127 a $497 | $104.60 a $415 | $213 | $30 (Starter) |
+| 100 | 300 | $325 a $1,190 | $224 a $915 | $416.50 | $60 (Starter) |
+| 200 | 600 | $599 a $2,180 | $407.50 a $1,965 | $783 | $118 (Pro) |
 
 - Los rangos por minuto cubren los 12 servicios por minuto que publican cuánto cuesta un minuto adicional. Los rangos por llamada cubren el plan de pago por uso de ReceptionHQ (solo mensajes), A Message Center y Smith.ai Virtual Front Desk. La mediana cubre los 15.
 - Ruby marca el máximo de cada rango por minuto. Sin Ruby, los máximos son $394.30, $898 y $1,656, todos en Abby Connect. AnswerFirst se calcula a $1.95, su extremo alto, porque no publica a partir de qué volumen su tarifa baja hacia $1.60.
-- Continental Message Solution factura cada 28 días y no publica tarifa de excedente: $300 por ciclo con 120 minutos ($325 al mes en promedio) y $575 con 300 minutos ($622.92 en promedio). Su plan publicado más grande es de 500 minutos.
+- Continental Message Solution factura cada 28 días y no publica tarifa de excedente: $300 por ciclo con 120 minutos ($325 al mes en promedio) y $575 con 300 minutos ($622.92 en promedio). Su plan publicado más grande es de 500 minutos, y su plan de pago por uso de $50 no indica tarifa por minuto.
 - Davinci Virtual cuesta $251.50 con 120 minutos (Business 50 más excedente) y cobra $95 de configuración una sola vez. Su página de planes dice 24/7, pero sus preguntas frecuentes dicen que las recepcionistas atienden de 8 a. m. a 8 p. m., hora del Este, de lunes a viernes.
-- Posh publica $65 al mes más $2.30 por minuto sin indicar la moneda, y su página de Canadá cobra los mismos planes en dólares canadienses, así que lo dejamos fuera de los rangos en USD.
+- Posh publica $65 al mes más $2.30 por minuto ($2.35 desde el 1 de enero de 2027) sin indicar la moneda, así que lo dejamos fuera de los rangos en USD.
 
 ### Factores que suben el precio
 
@@ -48,7 +48,7 @@ La tabla supone 3 minutos por llamada. Elegimos esa duración nosotros, sin una 
 
 ## ¿Cuánto cobran los servicios de recepcionista virtual en 2026?
 
-Muchos proveedores venden estos servicios como recepcionista virtual: una persona que contesta a distancia con el nombre de su negocio. Los servicios con personas venden un paquete mensual de minutos con excedente por minuto, o un paquete de llamadas con excedente por llamada. En los 13 servicios por minuto de abajo, un paquete usado por completo sale a entre $0.95 y $5.00 por minuto. Los planes por llamada salen a unos $2 a $10 por llamada. El nombre de cada proveedor enlaza a su página de precios.
+Muchos proveedores venden estos servicios como recepcionista virtual: una persona que contesta a distancia con el nombre de su negocio. Los servicios con personas venden un paquete mensual fijo de minutos con excedente por minuto, o un paquete de llamadas con excedente por llamada. Un paquete de 100 minutos cuesta de $105 a $405 al mes. En los 13 servicios por minuto de abajo, un paquete usado por completo sale a entre $0.95 y $5.10 por minuto. Los planes por llamada salen a unos $2 a $10 por llamada. El nombre de cada proveedor enlaza a su página de precios.
 
 | Proveedor | Modelo | Planes (precio / incluido) | Excedente | Tarifa efectiva con el plan usado por completo | Tramo de facturación | Tarifa de configuración |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -60,11 +60,11 @@ Muchos proveedores venden estos servicios como recepcionista virtual: una person
 | [Answering Service Care](https://answeringservicecare.com/pricing/) | Por minuto | $40 + $1.75/min; $179/100; $329/250; $639/500 | $1.70, $1.60, $1.35 | De $1.79 a $1.28 | Minuto completo; cobra el trabajo posterior a la llamada | $50 |
 | [AnswerFirst](https://answerfirst.com/pricing/) | Por minuto | $30 de base + de $1.60 a $1.95/min; sin paquetes | Cada minuto a la tarifa de uso | De $1.60 a $1.95, más la base | Por segundo | Puede cobrar una a cuentas complejas, sin importe |
 | [PATLive](https://www.patlive.com/pricing/) | Por minuto | $49 + $2.99/min; $99/50; $189/100; $349/200; $479/300; $759/500; hasta $6,899/5,000 | De $2.29 hasta $1.49 | De $1.98 (50 min) a $1.38 (5,000 min) | Tramos de 6 segundos, con un minuto mínimo | Ninguna por la atención ("No PATLive fees") |
-| [Moneypenny](https://www.moneypenny.com/us/pricing/) (People Answering) | Por minuto | $165/50; $265/100; $422/200; $985/500 | $2.85, $2.65, $2.39, $2.09 | De $3.30 a $1.97 | Redondea cada llamada a 15 segundos y el total mensual al minuto | En sus términos, sin importe |
+| [Moneypenny](https://www.moneypenny.com/us/pricing/) (recepcionistas en vivo) | Por minuto | $165/50; $265/100; $555/250; $985/500 | $2.85, $2.65, $2.39, $2.09 | De $3.30 a $1.97 | Redondea cada llamada a 30 segundos y el total mensual al minuto | En sus términos, sin importe |
 | [Davinci Virtual](https://www.davincivirtual.com/live-receptionists) | Por minuto | Business $129/50, $239/100; Premium $249/50, $319/100 | $1.75 Business, $2.50 Premium | De $2.58 a $2.39 (Business), de $4.98 a $3.19 (Premium) | Por segundo | $95 |
 | [Abby Connect](https://www.abby.com/pricing/) | Por minuto | $164/50; $329/100; $599/200; $1,380/500 | $3.29, $3.29, $2.99, $2.76 (en sus términos) | De $3.29 a $2.76 | 30 segundos; incluye el timbre y la transferencia | Ninguna |
-| [Ruby](https://www.ruby.com/plans-and-pricing/) | Por minuto | $250/50; $395/100; $720/200; $1,210/350; $1,725/500; planes más grandes hasta 2,500 | De $5.40 hasta $3.30 ([centro de ayuda](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan)) | De $5.00 (50 min) a $3.15 (2,500 min) | 60 segundos, con redondeo hacia arriba; cobra la espera y las notas posteriores a la llamada | Ninguna |
-| [Continental Message Solution](https://www.continentalmessage.com/pricing/) | Por minuto, con factura cada 28 días | $150/100; $300/250; $575/500 cada 28 días | No publicado | De $1.50 a $1.15 por ciclo de 28 días | No indicado | Variable, sin importe |
+| [Ruby](https://www.ruby.com/plans-and-pricing/) | Por minuto | $255/50; $405/100; $740/200; $1,245/350; $1,770/500; planes más grandes hasta 2,500 | De $5.55 hasta $3.40 ([centro de ayuda](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan)) | De $5.10 (50 min) a $3.23 (2,500 min) | 60 segundos, con redondeo hacia arriba; cobra la espera y las notas posteriores a la llamada | Ninguna |
+| [Continental Message Solution](https://www.continentalmessage.com/pricing/) | Por minuto, con factura cada 28 días | $50 sin minutos; $150/100; $300/250; $575/500 cada 28 días | No publicado | De $1.50 a $1.15 por ciclo de 28 días | No indicado | Variable, sin importe |
 | [Smith.ai Virtual Front Desk](https://smith.ai/pricing/receptionists) (personas) | Por llamada | $300/30 llamadas; $810/90; $2,100/300 | $11.50, $10.50, $8.50 por llamada | De $10 a $7 por llamada | Por llamada | Ninguna |
 | [A Message Center](https://amessagecenter.com/pricing) | Por llamada | $47 + $2.00/llamada; $145/50 llamadas; $320/150; $490/250 | $1.85, $1.75, $1.65 por llamada | De $2.90 a $1.96 por llamada | Por llamada | No indicado |
 | [ReceptionHQ](https://www.receptionhq.com/pricing/) | Por llamada | MessageExpress $25 + $1.99/llamada (solo mensajes); ReceptionistPlus con transferencias desde $40 | No publica las tarifas de sus paquetes | $1.99 por llamada más la base | Por llamada | Ninguna |
@@ -81,10 +81,10 @@ Trece de los 16 servicios venden minutos, y cada uno tiene algo a su favor:
 - **Answering Service Care:** hasta un 10% de descuento si paga un año por adelantado.
 - **AnswerFirst:** facturación por segundo, sin uso mínimo y con la misma tarifa de noche, los fines de semana y los días festivos.
 - **PATLive:** 11 niveles publicados, tramos de 6 segundos después de un minuto mínimo, y no cobra las notas posteriores a la llamada.
-- **Moneypenny:** transferencias asistidas, recepcionistas que hablan español e integraciones con CRM en todos los planes.
+- **Moneypenny:** transferencias asistidas, atención bilingüe e integraciones con CRM en todos los planes.
 - **Davinci Virtual:** facturación por segundo, cambios de plan retroactivos para evitar excedentes y la opción de combinar la atención con una dirección de oficina virtual de Davinci.
-- **Abby Connect:** los minutos de IA cuentan como la mitad si combina atención humana y con IA, y cobra lo mismo de noche y los fines de semana.
-- **Ruby:** un filtro opcional de llamadas automáticas cuyas llamadas no cuentan en sus minutos, y avisos en la app al 85% y al 100% de su plan.
+- **Abby Connect:** los minutos de IA cuentan como la mitad si combina atención humana y con IA, y no cobra recargo los fines de semana.
+- **Ruby:** filtro de llamadas automáticas y las mismas funciones en todos los planes.
 - **Continental Message Solution:** agentes en Estados Unidos y cambios de plan sin penalización.
 
 ### Servicios con personas que cobran por llamada
@@ -97,7 +97,7 @@ Trece de los 16 servicios venden minutos, y cada uno tiene algo a su favor:
 
 - **[AnswerConnect](https://www.answerconnect.com/view-pricing):** solo cotización. Una hoja de precios de 2025 que aloja AnswerConnect indica $350 por 200 minutos, $2.50 por minuto adicional y una tarifa de configuración de $49.99. La hoja tiene más de un año y no indica la moneda.
 - **[Nexa](https://www.nexa.com/plans/):** precio a petición para sus planes de 100, 300 y 500 minutos. Nexa dice que cobra una tarifa de configuración, pero no da el importe.
-- **[Posh](https://posh.com/pricing/):** $65 al mes más $2.30 por minuto, hasta $1,900 por 1,000 minutos, sin indicar la moneda. Su página de Canadá cobra los mismos planes en dólares canadienses, y no pudimos verificar precios en dólares estadounidenses.
+- **[Posh](https://posh.com/pricing/):** $65 al mes más $2.30 por minuto, hasta $1,900 por 1,000 minutos. El 1 de enero de 2027, esos precios suben a $2.35 por minuto y $1,955. Posh no indica la moneda, así que no pudimos verificar precios en dólares estadounidenses.
 
 ### Dónde encaja un servicio de atención telefónica con IA
 
@@ -105,11 +105,11 @@ Trece de los 16 servicios venden minutos, y cada uno tiene algo a su favor:
 | --- | --- | --- | --- | --- | --- |
 | [LobbyStack Starter](/es/pricing/) (nuestro) | $30 / 150 min | $0.20/min | $0.20 por minuto | Cuenta en segundos | Ninguna |
 
-Esta guía compara servicios con personas, así que LobbyStack es la única fila de IA. Para otras recepcionistas con IA, vea [cuánto cuesta y cuánto ahorra una recepcionista con IA](/es/blog/ai-receptionist-savings/).
+Esta guía compara servicios con personas, así que LobbyStack es la única fila de IA. Las otras recepcionistas con IA que revisamos el 7 de diciembre cuestan de $25.25 (AI-Receptionist.com) a $99 (el plan con IA de Moneypenny) por 40 llamadas de tres minutos; nuestra lista de los [mejores servicios de atención telefónica para pequeñas empresas](/es/blog/best-answering-service-for-small-business/) enlaza cada una. Para compararlo con contratar a alguien, vea [cuánto cuesta y cuánto ahorra una recepcionista con IA](/es/blog/ai-receptionist-savings/).
 
 ### Cómo revisamos estos precios
 
-- Leímos la página de precios de cada proveedor el 24 de noviembre de 2026, además de sus términos o preguntas frecuentes para las reglas de facturación, y damos los precios en dólares estadounidenses sin impuestos. Para proveedores franceses con precios en euros, vea nuestra guía de [secretaria virtual en Francia](/es/blog/outsourced-phone-answering-france/).
+- Leímos la página de precios de cada proveedor el 7 de diciembre de 2026, además de sus términos o preguntas frecuentes para las reglas de facturación, y damos los precios en dólares estadounidenses sin impuestos. Para proveedores franceses con precios en euros, vea nuestra guía de [secretaria virtual en Francia](/es/blog/outsourced-phone-answering-france/).
 - Las facturas calculadas suponen 3 minutos por llamada, una suposición nuestra. La tarifa efectiva es el precio del plan dividido entre los minutos o las llamadas incluidas.
 - Las facturas cubren plan y excedente. Las tarifas de configuración, los recargos por festivos, los cargos de telecomunicaciones, los impuestos y el redondeo van aparte, y la [tabla de cargos](#qué-cargos-cobran-los-servicios-de-atención-telefónica-además-del-plan) los recoge.
 - Revisamos los precios cada trimestre y cambiamos la fecha de arriba.
@@ -129,14 +129,14 @@ Un plan por llamada cuesta menos cuando su llamada promedio dura más que el pre
 | Precio por llamada | Precio por minuto | Duración de equilibrio |
 | --- | --- | --- |
 | Smith.ai Starter, $10 por llamada | Plan de 100 minutos de PATLive, $1.89 por minuto | Unos 5.3 minutos |
-| Smith.ai Starter, $10 por llamada | Plan de 100 minutos de Ruby, $3.95 por minuto | Unos 2.5 minutos |
+| Smith.ai Starter, $10 por llamada | Plan de 100 minutos de Ruby, $4.05 por minuto | Unos 2.5 minutos |
 | A Message Center Standard, $2.90 por llamada | De $1.05 (AnswerNet Silver) a $1.59 (SAS, 100 minutos) por minuto | Unos 1.8 a 2.8 minutos |
 
 El pago por llamada también puede ser la opción barata. Con 50 llamadas de tres minutos, el plan Standard de A Message Center cuesta $145 y el plan de solo mensajes de ReceptionHQ, $124.50. La factura por minuto más barata para esos 150 minutos es de $160, en AnswerNet.
 
 ### El plan más pequeño cuesta más por minuto
 
-En la mayoría de los proveedores, el minuto baja de precio a medida que crece el paquete. Ruby pasa de $5.00 por minuto con 50 minutos a $3.45 con 500, Moneypenny de $3.30 a $1.97 y PATLive de $1.98 a $1.52.
+En la mayoría de los proveedores, el minuto baja de precio a medida que crece el paquete. Ruby pasa de $5.10 por minuto con 50 minutos a $3.54 con 500, Moneypenny de $3.30 a $1.97 y PATLive de $1.98 a $1.52.
 
 Los planes de pago por uso cobran una cuota base más cada minuto: AnswerNet $29 más $1.15, AnswerFirst $30 más $1.60 a $1.95, Answering Service Care $40 más $1.75, SAS $44 más $1.54, The Perfect Answer $47 más $1.37 y PATLive $49 más $2.99. Con 30 minutos al mes, AnswerNet le cobraría $63.50 con la cuota base, o $2.12 por minuto.
 
@@ -147,8 +147,7 @@ Dos proveedores con la misma tarifa pueden enviarle facturas distintas, porque c
 | Regla de facturación | Proveedores | Una llamada de 2:10 se factura como | 40 llamadas así se facturan como |
 | --- | --- | --- | --- |
 | Minuto completo, con redondeo hacia arriba | Ruby, The Perfect Answer, MAP, Answering Service Care | 3 minutos | 120 minutos |
-| Tramos de 30 segundos | Abby Connect, Ambs | 2.5 minutos | 100 minutos |
-| Tramos de 15 segundos, luego el total mensual al minuto | Moneypenny | 2.25 minutos | 90 minutos |
+| Tramos de 30 segundos | Abby Connect, Ambs, Moneypenny | 2.5 minutos | 100 minutos |
 | Tramos de 6 segundos, con un minuto mínimo | PATLive | 2.2 minutos | 88 minutos |
 | Por segundo | SAS, AnswerFirst, Davinci | Unos 2.17 minutos | Unos 87 minutos |
 | Segundos, sin redondeo | LobbyStack (nuestro) | Unos 2.17 minutos | Unos 87 minutos |
@@ -157,9 +156,9 @@ Dos proveedores con la misma tarifa pueden enviarle facturas distintas, porque c
 
 Según nuestros cálculos, 40 llamadas de 2:10 suman unos 87 minutos de conversación. Con facturación por minuto completo, usted paga 120 minutos, un 38% más.
 
-Algunos proveedores cobran más que el tiempo de conversación. Ruby cuenta el tiempo en espera y las notas posteriores a la llamada. PATLive cuenta la espera mientras la recepcionista busca un dato o intenta una transferencia, pero no el tiempo en cola ni las notas posteriores a la llamada. MAP, The Perfect Answer y Answering Service Care cobran el trabajo posterior a la llamada, y Abby Connect cuenta el timbre y la transferencia. Ambs no cobra el tiempo en espera ni el de timbre.
+Algunos proveedores cobran más que el tiempo de conversación. Ruby cuenta el tiempo en espera y las notas posteriores a la llamada, y Moneypenny cobra hasta 180 segundos de cierre por llamada. MAP, The Perfect Answer y Answering Service Care cobran el trabajo posterior a la llamada, y Abby Connect cuenta el timbre y la transferencia. PATLive solo cobra el tiempo en que una recepcionista habla con su cliente, y Ambs no cobra el tiempo en espera ni el de timbre.
 
-Con el spam, cada proveedor tiene su regla. Tres dejan parte del spam fuera de la factura: Smith.ai cuando la llamada llega con identificador de llamadas, The Perfect Answer en las llamadas de spam y Ruby en las llamadas automáticas que su filtro opcional envía al buzón de voz. Moneypenny no cuenta las llamadas de menos de 5 segundos. Ambs dice que las llamadas de vendedores y las que cuelgan consumen minutos del plan. Los demás proveedores no lo indican.
+Con el spam, cada proveedor tiene su regla. Dos dejan el spam fuera de la factura: Smith.ai cuando la llamada llega con identificador de llamadas, y The Perfect Answer en las llamadas de spam. Ambs dice que las llamadas de vendedores y las que cuelgan consumen minutos del plan. Los demás proveedores no lo indican.
 
 LobbyStack cuenta el uso en segundos y no redondea una llamada al minuto, así que una llamada de 90 segundos consume 1.5 minutos. Las llamadas de menos de 10 segundos y las que la recepcionista termina como spam no cuentan; una llamada de 10 segundos o más cuenta completa.
 
@@ -179,7 +178,7 @@ Un plomero que trabaja solo no puede contestar debajo de un fregadero, así que 
 | Ambs Call Center | 100 minutos: $159 + 20 a $1.60 | $191, más $85 de configuración una sola vez |
 | PATLive | 100 minutos: $189 + 20 a $2.09 | $230.80 |
 | Smith.ai Virtual Front Desk | Starter: $300 + 10 llamadas a $11.50 | $415 |
-| Ruby | 100 minutos: $395 + 20 a $4.50 | $485 |
+| Ruby | 100 minutos: $405 + 20 a $4.60 | $497 |
 | LobbyStack Starter (nuestro, IA) | 150 minutos incluidos | $30 |
 
 ### Un salón de belleza: 100 llamadas cortas para reservar
@@ -193,7 +192,7 @@ Una estilista con una clienta en la silla deja sonar el teléfono. Supuestos: 10
 | Specialty Answering Service | 220 minutos | $269 |
 | The Perfect Answer | Business: $177 + 75 minutos a $1.30 | $274.50 |
 | PATLive | 200 minutos | $349 |
-| Ruby | 200 minutos | $720 |
+| Ruby | 200 minutos | $740 |
 | Smith.ai Virtual Front Desk | Basic: $810 + 10 llamadas a $10.50 | $915 |
 | LobbyStack Starter (nuestro, IA) | $30 + 50 minutos a $0.20 | $40 |
 
@@ -223,8 +222,8 @@ Las tarifas de configuración van de $0 a $95 entre los proveedores que indican 
 
 | Cargo | Importe encontrado | Proveedores que lo indican | Proveedores que dicen no cobrarlo |
 | --- | --- | --- | --- |
-| Configuración, pago único | De $50 a $95 | Davinci $95, Ambs $85, Answering Service Care $50 (hoja de 2025 de AnswerConnect: $49.99). AnswerFirst, Moneypenny, Continental y Nexa mencionan una sin importe | SAS, Smith.ai, Abby Connect, Ruby, AnswerNet, The Perfect Answer, ReceptionHQ, PATLive ($50 solo para activar los mensajes de texto) |
-| Preaviso de cancelación | De 28 días a un periodo de facturación | Davinci 30 días; Moneypenny 30 días, tras un primer plazo de 3 meses que fijan sus términos; The Perfect Answer un mes antes de la siguiente factura; Answering Service Care un periodo de facturación; Continental 28 días | Las recepcionistas de Smith.ai dejan de atender al final del ciclo de facturación en curso |
+| Configuración, pago único | De $50 a $95 | Davinci $95, Ambs $85, Answering Service Care $50 por la atención con personas (hoja de 2025 de AnswerConnect: $49.99). AnswerFirst, Moneypenny, Continental y Nexa mencionan una sin importe | SAS, Smith.ai, Abby Connect, Ruby, AnswerNet, The Perfect Answer, ReceptionHQ, PATLive ($50 solo para activar los mensajes de texto) |
+| Preaviso de cancelación | De 28 días a un periodo de facturación | Davinci 30 días; Moneypenny 30 días; The Perfect Answer un mes antes de la siguiente factura; Answering Service Care un periodo de facturación; Continental 28 días | Las recepcionistas de Smith.ai dejan de atender al final del ciclo de facturación en curso |
 | Recargo por día festivo | $10 por día festivo | AnswerNet (no en Platinum). The Perfect Answer y MAP cobran un cargo fijo en 7 días festivos, sin importe indicado. A Message Center puede cobrar uno | PATLive, Ruby, AnswerFirst, Ambs; en Smith.ai una llamada cuesta lo mismo a las 2 p. m. que a las 2 a. m. |
 | Telecomunicaciones y otros cargos | $0.024 por llamada | The Perfect Answer y MAP, más cargos fijos de cumplimiento y de tecnología sin importe. Moneypenny traslada los cargos del Universal Service Fund y de recuperación regulatoria | Los demás no lo indican |
 | Recargo por tarjeta de crédito | 3% | The Perfect Answer, en pagos con tarjeta de crédito | Los demás no lo indican |
@@ -236,7 +235,7 @@ Las tarifas de configuración van de $0 a $95 entre los proveedores que indican 
 
 ### Tarifas de configuración, contratos y preaviso
 
-Los $95 de Davinci son la tarifa de configuración más alta de la tabla. La mayoría de los planes son mes a mes, así que compare los plazos de preaviso en vez de la duración del contrato: Davinci pide 30 días, y los términos de Moneypenny fijan un primer plazo de 3 meses antes de que corra el preaviso.
+Los $95 de Davinci son la tarifa de configuración más alta de la tabla. La mayoría de los planes son mes a mes, así que compare los plazos de preaviso en vez de la duración del contrato: Davinci y Moneypenny piden 30 días, y Continental 28.
 
 ### Cargos por días festivos, telecomunicaciones y transferencia de llamadas
 
@@ -304,7 +303,7 @@ Vale la pena cuando los trabajos que gana con las llamadas contestadas le dejan 
 
 **Llamadas perdidas × proporción que reservaría × ganancia por trabajo ≥ factura mensual**
 
-En este ejemplo, cada dato es una suposición nuestra. Contestar las llamadas que hoy pierde le da 2 trabajos más al mes con $300 de ganancia cada uno, o $600. Eso cubre cualquier factura con personas de la fila de 40 llamadas, y los $485 de Ruby, la factura más alta, dejan $115. LobbyStack Starter cuesta $30 por las mismas llamadas. Pruebe sus propias cifras en la [calculadora de ingresos por llamadas perdidas](/es/missed-call-revenue-calculator/).
+En este ejemplo, cada dato es una suposición nuestra. Contestar las llamadas que hoy pierde le da 2 trabajos más al mes con $300 de ganancia cada uno, o $600. Eso cubre cualquier factura con personas de la fila de 40 llamadas, y los $497 de Ruby, la factura más alta, dejan $103. LobbyStack Starter cuesta $30 por las mismas llamadas. Pruebe sus propias cifras en la [calculadora de ingresos por llamadas perdidas](/es/missed-call-revenue-calculator/).
 
 ### Cuándo conviene más un servicio con personas
 
@@ -316,7 +315,7 @@ Usted pierde dinero con un servicio cuando cada trabajo vale tan poco que unas p
 
 ## ¿Se siguen usando los servicios de atención telefónica?
 
-Sí. Cada proveedor con personas de nuestra tabla mostraba planes vigentes en su sitio cuando lo revisamos en noviembre de 2026. Los [servicios de atención telefónica automatizada](/es/blog/automated-answering-service/) y las recepcionistas con IA conviven hoy con ellos y pueden tomar el exceso de llamadas o las habituales mientras las personas atienden el resto. Si es nuevo en esta categoría, empiece por [qué es un servicio de atención telefónica y cómo funciona](/es/blog/what-is-a-phone-answering-service/).
+Sí. Cada proveedor con personas de nuestra tabla mostraba planes vigentes en su sitio cuando lo revisamos en diciembre de 2026. Los [servicios de atención telefónica automatizada](/es/blog/automated-answering-service/) y las recepcionistas con IA conviven hoy con ellos y pueden tomar el exceso de llamadas o las habituales mientras las personas atienden el resto. Si es nuevo en esta categoría, empiece por [qué es un servicio de atención telefónica y cómo funciona](/es/blog/what-is-a-phone-answering-service/).
 
 ### ¿Qué hace un operador de un servicio de atención telefónica?
 
@@ -328,7 +327,7 @@ Si su empresa está en Quebec, nuestra comparativa de [servicios de atención te
 
 ### ¿Cuál es el costo promedio de un servicio de atención telefónica?
 
-Con 40 llamadas de tres minutos al mes, la factura mediana de los 15 servicios con personas que publican tarifas completas es de $213, al 24 de noviembre de 2026. La mediana sube a $416.50 con 100 llamadas y a $783 con 200. Usados por completo, los paquetes por minuto salen a entre $0.95 y $5.00 por minuto.
+Con 40 llamadas de tres minutos al mes, la factura mediana de los 15 servicios con personas que publican tarifas completas es de $213, al 7 de diciembre de 2026. La mediana sube a $416.50 con 100 llamadas y a $783 con 200. Usados por completo, los paquetes por minuto salen a entre $0.95 y $5.10 por minuto.
 
 ### ¿Cuál es el servicio de atención telefónica más barato?
 
@@ -338,7 +337,7 @@ Para ver los planes de pago por uso uno al lado del otro, consulte la [forma má
 
 ### ¿Cuánto cuesta un servicio de atención telefónica por llamada?
 
-Los planes con personas de Smith.ai salen a entre $7 y $10 por llamada, con llamadas adicionales de $8.50 a $11.50. A Message Center cobra $2 por llamada en su plan de pago por uso de $47 y de $1.96 a $2.90 en sus paquetes, y ReceptionHQ cobra $1.99 por llamada para tomar mensajes. Con 3 minutos por llamada, los planes por minuto de nuestra tabla salen a unos $3 a $15 por llamada.
+Los planes con personas de Smith.ai salen a entre $7 y $10 por llamada, con llamadas adicionales de $8.50 a $11.50. A Message Center cobra $2 por llamada en su plan de pago por uso de $47 y de $1.96 a $2.90 en sus paquetes, y ReceptionHQ cobra $1.99 por llamada para tomar mensajes. Con 3 minutos por llamada, los planes por minuto de nuestra tabla salen a unos $3 a $15 por llamada. Una recepcionista con IA cuesta menos por llamada. En LobbyStack Starter (nuestro), a $0.20 por minuto, una llamada de 3 minutos cuesta $0.60 y una de 10 minutos, $2.
 
 ### ¿Cuánto cuesta un servicio de atención telefónica fuera de horario?
 
@@ -346,11 +345,11 @@ La mayoría de los proveedores de nuestra tabla cobran la misma tarifa de noche 
 
 ### ¿Los servicios de atención telefónica cobran las llamadas de spam?
 
-Depende del proveedor. Smith.ai no cobra el spam cuando la llamada llega con identificador de llamadas, The Perfect Answer no cobra las llamadas de spam y Ruby no cuenta las llamadas automáticas que su filtro opcional envía al buzón de voz. Ambs Call Center dice que las llamadas de vendedores y las que cuelgan consumen minutos del plan. LobbyStack no cuenta las llamadas de menos de 10 segundos ni las que termina como spam.
+Depende del proveedor. Smith.ai no cobra el spam cuando la llamada llega con identificador de llamadas, y The Perfect Answer no cobra las llamadas de spam. Ambs Call Center dice que las llamadas de vendedores y las que cuelgan consumen minutos del plan. LobbyStack no cuenta las llamadas de menos de 10 segundos ni las que termina como spam.
 
 ### ¿Los servicios de atención telefónica exigen contrato?
 
-La mayoría de los servicios con personas de nuestra tabla facturan mes a mes, con un plazo de preaviso en lugar de un contrato largo. Davinci pide 30 días de preaviso, The Perfect Answer un mes antes de la siguiente factura, Answering Service Care un periodo de facturación y Continental 28 días. Moneypenny pide 30 días, y sus términos fijan un primer plazo de 3 meses. Las recepcionistas de Smith.ai dejan de atender al final del ciclo de facturación en curso.
+La mayoría de los servicios con personas de nuestra tabla facturan mes a mes, con un plazo de preaviso en lugar de un contrato largo. Davinci y Moneypenny piden 30 días de preaviso, The Perfect Answer un mes antes de la siguiente factura, Answering Service Care un periodo de facturación y Continental 28 días. Las recepcionistas de Smith.ai dejan de atender al final del ciclo de facturación en curso.
 
 ## Calcule el costo de sus llamadas antes de elegir un plan
 
