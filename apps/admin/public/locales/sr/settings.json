@@ -36,6 +36,7 @@
       "label": "Naziv",
       "labelPlaceholder": "Glavni sajt",
       "origins": "Sajtovi",
+      "originsRequired": "Unesite adresu sajta.",
       "color": "Boja akcenta",
       "position": "Položaj",
       "title": "Naslov",

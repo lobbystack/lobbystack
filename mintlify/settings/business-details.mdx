@@ -1,6 +1,6 @@
 ---
 title: "Check your business profile and set your hours and languages"
-description: "See the business profile AI writes for your agents, and edit the opening hours, customer and team languages, time zone and currency that every AI agent in your workspace uses."
+description: "See the business profile AI writes for your agents, and edit the opening hours, customer and team languages, time zone, currency and pronunciations that every AI agent in your workspace uses."
 sidebarTitle: "Business details"
 contentType: "How-to"
 ---
@@ -68,3 +68,11 @@ Your agents use the **Business timezone** for your opening hours and for the app
 ## Currency
 
 Pick the currency your [service prices](/settings/services#prices) are in from **Currency**. Your agents quote prices in it. If you change the currency later, the amounts you entered stay the same.
+
+## Pronunciation
+
+Under **Pronunciation**, list the words your agents should say a certain way on calls, such as your name, a brand, a product or a street. Click **Add a word**, type the word as it's written in **Word**, then how it sounds in **Say it as**, and click **Save**. Spell it the way it sounds. Capitals can mark the stressed part, as in `SHOW-mee` for Xiaomi.
+
+Every agent in the workspace uses the list on phone and browser calls, in whatever language the call is in. A change reaches calls that start a few moments after you save it. To change or remove a word, click the pencil or the trash can beside it.
+
+In the [API](/api/overview), `pronunciations` on `PATCH /business` replaces the whole list.

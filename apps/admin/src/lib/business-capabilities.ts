@@ -47,6 +47,7 @@ const routeCapabilities: ReadonlyArray<readonly [prefix: string, capability: Cap
   ["/api/partner-access", "activity"],
   ["/api/phone-numbers", "setup"],
   ["/api/preferences/appearance", "activity"],
+  ["/api/pronunciations", "setup"],
   ["/api/realtime", "activity"],
   ["/api/rules", "setup"],
   ["/api/setup", "setup"],

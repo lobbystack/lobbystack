@@ -32,7 +32,7 @@ const guideWith = (statuses: Partial<Record<PartnerSetupGuideData["steps"][numbe
 });
 
 beforeEach(() => {
-  fixture.partner = { ...fixture.partner, role: "owner" };
+  fixture.partner = { ...fixture.partner, partnerId: "partner", role: "owner" };
   fixture.pathname = "/partner/partner/businesses";
   fixture.mobile = false;
   fixture.telemetry = createRecordedBrowserTelemetry();
@@ -45,7 +45,7 @@ function renderGuide(initial: PartnerSetupGuideData | null, respond: (url: strin
   vi.stubGlobal("fetch", fetchMock);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity }, mutations: { retry: false } } });
   const view = render(<QueryClientProvider client={client}><PartnerSetupGuide initial={initial} /></QueryClientProvider>);
-  return { fetchMock, view, rerender: () => view.rerender(<QueryClientProvider client={client}><PartnerSetupGuide initial={initial} /></QueryClientProvider>) };
+  return { fetchMock, view, rerender: (next = initial) => view.rerender(<QueryClientProvider client={client}><PartnerSetupGuide initial={next} /></QueryClientProvider>) };
 }
 
 const patches = (fetchMock: ReturnType<typeof vi.fn>) => fetchMock.mock.calls.filter(([, init]) => (init as RequestInit | undefined)?.method === "PATCH").map(([url, init]) => ({ url, body: JSON.parse((init as RequestInit).body as string) }));
@@ -110,6 +110,18 @@ describe("the partner console's setup guide", () => {
     fixture.telemetry!.expectEvent("web.partner.setup_guide_hidden", { partnerId: "partner", remaining: 5, pathname: "/partner/partner/businesses" });
     expect(fixture.toast.success).toHaveBeenCalledWith("setupGuide.finished");
     expect(screen.queryByRole("button", { name: /setupGuide\.title/ })).toBeNull();
+  });
+
+  it("stays quiet on a move to another partner whose guide is done", async () => {
+    const done = guideWith({ brand: "complete", demo: "complete", payments: "skipped", package: "skipped", business: "complete", tier: "complete" });
+    const { rerender } = renderGuide(guideWith({ brand: "complete" }));
+    await screen.findByRole("region", { name: "setupGuide.title" });
+    // The console's layout reads the other partner's guide with its page.
+    fixture.partner = { ...fixture.partner, partnerId: "other" };
+    rerender(done);
+    await waitFor(() => expect(screen.queryByRole("region")).toBeNull());
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(fixture.toast.success).not.toHaveBeenCalled();
   });
 
   it("says when a skip fails and keeps the step", async () => {
