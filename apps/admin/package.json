@@ -42,7 +42,7 @@
     "@modelcontextprotocol/server": "2.3.1",
     "@tanstack/react-query": "^5.104.1",
     "@tanstack/react-table": "^9.2.6",
-    "ai": "^7.0.185",
+    "ai": "^7.1.1",
     "better-auth": "1.7.29",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
