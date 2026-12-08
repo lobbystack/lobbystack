@@ -169,6 +169,7 @@ OPENAI_API_KEY=your_openai_api_key pnpm voice:eval --browser --scenario ask-for-
 | `pricing-es` | A Spanish caller hears the price in Spanish. |
 | `sample-call-rule` | A business rule allows a sample call, so the agent plays a receptionist answering the phone. |
 | `sample-call-no-rule` | Without that rule, the agent declines and doesn't play the role. |
+| `pronunciation` | The business lists how to say its doctor's name. The agent greets, names the doctor from the roster and ends the call. |
 | `message-declined` | The caller turns down a message, and the agent doesn't offer one again. |
 | `message-declined-again` | A website caller turns down a message, then asks two more questions the business can't answer. The agent offers no message after either one. |
 | `web-message-email` | A website caller with no phone leaves a message with a spelled email, which the agent reads back without asking for a phone number. |

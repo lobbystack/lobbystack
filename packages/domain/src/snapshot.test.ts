@@ -53,6 +53,13 @@ describe("buildBusinessContextSnapshot", () => {
     expect(snapshot.contactChannels.phoneNumber).toBe("+14165550000");
   });
 
+  it("carries the business's pronunciations only when it has some", () => {
+    const base = { businessId: "biz-1", version: "v1", generatedAt: "2026-03-08T12:00:00.000Z", displayName: "Nguyen Dental", timezone: "UTC", defaultLocale: "en" as const, businessType: "clinic" as const, greeting: "Hello", tone: "warm", bookingPolicy: "Book", summary: "", hours: [], closures: [], services: [], snippets: [], transferPolicy: { mode: "never" as const } };
+    expect(buildBusinessContextSnapshot(base)).not.toHaveProperty("pronunciations");
+    expect(buildBusinessContextSnapshot({ ...base, pronunciations: [] })).not.toHaveProperty("pronunciations");
+    expect(buildBusinessContextSnapshot({ ...base, pronunciations: [{ word: "Nguyen", sayAs: "win" }] }).pronunciations).toEqual([{ word: "Nguyen", sayAs: "win" }]);
+  });
+
   it("caps rule count and text stored in snapshots", () => {
     const snapshot = buildBusinessContextSnapshot({
       businessId: "biz-1",

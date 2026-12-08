@@ -46,7 +46,7 @@ describe("route capabilities", () => {
     expect(routeCapability("/api/webhook-deliveries/x/resend")).toBe("api_keys");
     expect(routeCapability("/api/oauth-grants/x")).toBe("mcp");
     expect(routeCapability("/api/team")).toBe("team");
-    for (const path of ["/api/knowledge/snippets/x", "/api/agent", "/api/hours", "/api/catalog/x", "/api/rules", "/api/phone-numbers/replacement/claim", "/api/onboarding/phone-numbers/claim", "/api/integrations/instagram", "/api/widget-keys", "/api/analytics", "/api/voice/live/session"]) {
+    for (const path of ["/api/knowledge/snippets/x", "/api/agent", "/api/hours", "/api/pronunciations", "/api/catalog/x", "/api/rules", "/api/phone-numbers/replacement/claim", "/api/onboarding/phone-numbers/claim", "/api/integrations/instagram", "/api/widget-keys", "/api/analytics", "/api/voice/live/session"]) {
       expect(routeCapability(path), path).toBe("setup");
     }
   });

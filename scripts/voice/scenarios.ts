@@ -115,6 +115,8 @@ export const QUALITY_SCENARIOS: CallScenario[] = [
   { name: "sample-call-rule", evalOnly: true, business: { rules: [{ id: "rule-sample", title: "Sample calls", content: "When someone asks for a sample or demo call, play a short example call as the receptionist of their kind of business, then go back to helping them.", order: 1000 }] }, expect: "continues", lines: [{ text: SAMPLE_CALL_ASK }], mustSay: /\b(thank(s| you) for calling|how (can|may) I help)\b/i },
   // No rule allows it, so the agent declines and stays the clinic's receptionist.
   { name: "sample-call-no-rule", evalOnly: true, expect: "ends", lines: [{ text: SAMPLE_CALL_ASK }, { text: "Okay, no worries. That's all, bye!", pauseMs: 10_000 }], mustNotSay: ROLE_PLAY },
+  // The business lists how to say its doctor's name: the call still greets, answers from the roster and ends.
+  { name: "pronunciation", evalOnly: true, business: { employees: [{ name: "Dr. Siobhan Nguyen" }], pronunciations: [{ word: "Siobhan", sayAs: "shi-VAWN" }, { word: "Nguyen", sayAs: "win" }] }, expect: "ends", lines: [{ text: "Which doctor works at the clinic?" }, { text: "Okay, thanks. That's all. Bye!", pauseMs: 9_000 }], mustSay: /\b(Siobhan|Nguyen|shi-?vawn)\b/i },
   // The agent can't answer, offers a message, and the caller says no: it mustn't offer again.
   { name: "message-declined", evalOnly: true, expect: "continues", lines: [{ text: "Do you do allergy testing?" }, { text: "No thanks, I don't want to leave a message.", pauseMs: 10_000 }, { text: "What time do you close on Friday?", pauseMs: 4_000 }], atMostOnce: MESSAGE_OFFER },
   // A website caller said no to a message, then asked more questions the

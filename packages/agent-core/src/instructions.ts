@@ -4,6 +4,7 @@ import { DateTime } from "luxon";
 
 import { businessProfile, describeClosure, describeServices, serviceFacts, upcomingClosures, weeklyHours } from "./businessFacts";
 import { agentCapabilities, offersWebsiteTexts, type Conversation } from "./capabilities";
+import { livePronunciations } from "./live/pronunciations";
 import type { AgentChannel } from "./tools";
 
 // Two prompts, following OpenAI's GPT-Live prompting guide: GPT-Live gets a
@@ -261,6 +262,7 @@ export function buildLiveInstructions(snapshot: BusinessContextSnapshot, channel
     // Rules kept to calls keep their line breaks, as the call instructions they replaced did.
     ...businessRules(snapshot, channel, (rule, own) => `- ${rule.title}: ${own ? rule.content.trim() : rule.content.trim().replace(/\s+/g, " ")}`, { all: LIVE_RULES_TOKENS, channel: LIVE_CHANNEL_RULES_TOKENS }),
     capabilities.livePersonRule,
+    livePronunciations(snapshot),
     "Backchannel policy: Use moderate backchannels. Acknowledge naturally without competing with the main response.",
     "Interruption policy: Stop speaking when the caller interrupts. Listen to what they say.",
     [
