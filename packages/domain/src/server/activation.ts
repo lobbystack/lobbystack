@@ -7,6 +7,8 @@ import { callForwardingStatusInTransaction } from "./callForwarding";
 import { ONBOARDING_CRAWL_PAGE_LIMIT } from "./knowledge";
 import { websiteImportDispatchSql, withWebsiteImportHealth, type WebsiteImportDispatch } from "./websiteImportHealth";
 
+export { updateSetupGuideSkippedStepsInTransaction } from "./setupGuideSkippedSteps";
+
 /**
  * How many times the operator has heard their own agent. A call that carried
  * media and ended is one somebody actually listened to, and only the dashboard
@@ -165,13 +167,3 @@ export async function loadSetupGuideInTransaction(tx: DatabaseTransaction, busin
   };
 }
 
-/** Changes which setup guide steps are skipped, holding the business row. Null when the business is gone. */
-export async function updateSetupGuideSkippedStepsInTransaction(tx: DatabaseTransaction, businessId: string, change: (current: string[]) => string[]): Promise<{ before: string[]; after: string[] } | null> {
-  const current = (await tx.select({ skippedSteps: businesses.setupGuideSkippedSteps }).from(businesses).where(eq(businesses.id, businessId)).limit(1).for("update"))[0];
-  if (!current) return null;
-  const after = change(current.skippedSteps);
-  if (after.length !== current.skippedSteps.length || after.some((step, index) => step !== current.skippedSteps[index])) {
-    await tx.update(businesses).set({ setupGuideSkippedSteps: after, updatedAt: new Date() }).where(eq(businesses.id, businessId));
-  }
-  return { before: current.skippedSteps, after };
-}

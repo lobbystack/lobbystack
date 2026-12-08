@@ -1,6 +1,6 @@
 ---
 title: "Consulter le profil de votre entreprise et définir ses heures et ses langues"
-description: "Consultez le profil de l'entreprise que l'IA rédige pour vos agents, et modifiez les heures d'ouverture, les langues des clients et de l'équipe, le fuseau horaire et la devise qu'utilise chaque agent IA de votre espace de travail."
+description: "Consultez le profil de l'entreprise que l'IA rédige pour vos agents, et modifiez les heures d'ouverture, les langues des clients et de l'équipe, le fuseau horaire, la devise et les prononciations qu'utilise chaque agent IA de votre espace de travail."
 sidebarTitle: "Détails de l'entreprise"
 contentType: "How-to"
 ---
@@ -68,3 +68,11 @@ Vos agents utilisent le **Fuseau horaire de l'entreprise** pour vos heures d'ouv
 ## Devise
 
 Choisissez dans **Devise** la devise de vos [prix de services](/fr/settings/services#prix). Vos agents annoncent les prix dans cette devise. Si vous changez de devise plus tard, les montants que vous avez saisis restent les mêmes.
+
+## Prononciation
+
+Sous **Prononciation**, indiquez les mots que vos agents doivent dire d'une certaine façon pendant les appels : votre nom, une marque, un produit ou une rue. Cliquez sur **Ajouter un mot**, tapez le mot tel qu'il s'écrit dans **Mot**, puis comment il se dit dans **Se prononce**, et cliquez sur **Enregistrer**. Écrivez-le comme il se prononce, par exemple `chao-mi` pour Xiaomi.
+
+Chaque agent de l'espace de travail suit cette liste pendant les appels téléphoniques et les appels depuis le navigateur, quelle que soit la langue de l'appel. Une modification s'applique aux appels qui commencent quelques instants après l'enregistrement. Pour modifier ou retirer un mot, cliquez sur le crayon ou sur la corbeille à côté.
+
+Dans l'[API](/fr/api/overview), `pronunciations` sur `PATCH /business` remplace toute la liste.
