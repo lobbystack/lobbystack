@@ -1,7 +1,8 @@
 -- The daily cap on numbers given out by city counts only numbers the carrier
--- was asked to order. A claim that failed doesn't count, and neither does a
--- number the account already held: such a number has an earlier claim, from
--- the business that held it before.
+-- was asked to order. A number the account already held doesn't count: such a
+-- number has an earlier claim, from the business that held it before. A failed
+-- claim still counts. A city claim is written only once the carrier has
+-- accepted the order and charged for it, so a failed one is a paid order too.
 
 SET LOCAL lock_timeout = '5s';
 
@@ -23,7 +24,6 @@ BEGIN
   FROM public.onboarding_number_claim_events claim
   WHERE claim.selection_context ? 'city'
     AND claim.reserved_at >= now() - interval '1 day'
-    AND claim.status <> 'failed'
     AND NOT EXISTS (
       SELECT 1
       FROM public.onboarding_number_claim_events earlier
