@@ -1,9 +1,9 @@
 ---
 title: "Šta je usluga odgovaranja na pozive i kako funkcioniše?"
-seoTitle: "Usluga odgovaranja na pozive: kako radi, vrste i cene"
-description: "Usluga odgovaranja na pozive javlja se na pozive Vaše firme kada Vi ne možete. Saznajte kako radi, koje vrste postoje, cene iz oktobra 2026. i kako da izaberete."
+seoTitle: "Usluga odgovaranja na pozive: šta je i kako radi"
+description: "Usluga odgovaranja na pozive javlja se na pozive Vaše firme kada Vi ne možete, uz ljude, AI ili oboje. Kako radi, koje vrste postoje, kome služi i koliko košta."
 pubDate: 2026-10-10T09:00:00-04:00
-updatedDate: 2026-10-10T09:00:00-04:00
+updatedDate: 2026-12-07T09:00:00-05:00
 author: "LobbyStack tim"
 category: "Vodiči"
 featured: false
@@ -13,9 +13,9 @@ locale: "sr"
 canonicalSlug: "what-is-a-phone-answering-service"
 ---
 
-**Usluga odgovaranja na pozive** javlja se na pozive Vaše firme, u ime firme, kada Vi ne možete da se javite. Recepcioneri uživo, AI softver ili kombinacija to dvoje pozdravljaju pozivaoce, odgovaraju na pitanja, primaju poruke, zakazuju termine i preusmeravaju hitne pozive Vama. Svoj broj prosleđujete usluzi i birate koje pozive dobija: sve, one koje propustite ili one posle radnog vremena.
+**Usluga odgovaranja na pozive** je firma ili softver koji se javlja na pozive Vaše firme, u ime firme, kada Vi ne možete da se javite. Recepcioneri uživo, AI ili oboje pozdravljaju pozivaoce, odgovaraju na pitanja, primaju poruke, zakazuju termine i preusmeravaju hitne pozive Vama. Svoj broj prosleđujete usluzi i birate koje pozive dobija: sve, one koje propustite ili one posle radnog vremena. Male firme je koriste kada su na terenu, sa klijentom ili kada ne rade.
 
-*Cene smo proverili 9. oktobra 2026. na stranici sa cenama svakog dobavljača, u američkim dolarima bez poreza. To su severnoamerički dobavljači, a LobbyStack brojevi su dostupni u SAD, Kanadi, Ujedinjenom Kraljevstvu, Australiji i na Novom Zelandu. LobbyStack je napisao ovaj vodič i prodaje AI recepcionera, pa se naš paket pojavljuje kao jedan od primera i označen je kao naš.*
+*Cene smo proverili 7. decembra 2026. na stranici sa cenama svakog dobavljača, u američkim dolarima bez poreza. To su severnoamerički dobavljači, a LobbyStack brojevi su dostupni u SAD, Kanadi, Ujedinjenom Kraljevstvu, Australiji i na Novom Zelandu. LobbyStack je napisao ovaj vodič i prodaje AI recepcionera, pa se naš paket pojavljuje kao jedan od primera i označen je kao naš.*
 
 ## Šta radi usluga odgovaranja na pozive?
 
@@ -85,11 +85,11 @@ Glasovni AI softver se javlja na poziv, razgovara sa pozivaocem prirodnim jeziko
 
 ### Hibridna usluga
 
-Prvo se javlja AI, a ljudi preuzimaju pozive koje AI ne treba da vodi. Ponekad ti ljudi rade za dobavljača. [AI paketi Moneypenny-ja](https://moneypenny.com/us/plans-pricing-ai/) prebacuju pozive na njegove recepcionere uživo, a [Abby Connect](https://www.abby.com/pricing/) spaja odgovaranje uživo i AI u jednom paketu, gde AI minut troši pola Abby Minute. U drugim rešenjima ti ljudi su Vaš tim, do kog poziv stiže preusmeravanjem. Tako radi LobbyStack.
+Prvo se javlja AI, a ljudi preuzimaju pozive koje AI ne treba da vodi. Ponekad ti ljudi rade za dobavljača. [AI paketi Moneypenny-ja](https://www.moneypenny.com/us/pricing/) prebacuju pozive na njegove recepcionere uživo, a [Abby Connect](https://www.abby.com/pricing/) spaja odgovaranje uživo i AI u jednom paketu, gde AI minut troši pola Abby Minute. U drugim rešenjima ti ljudi su Vaš tim, do kog poziv stiže preusmeravanjem. Tako radi LobbyStack.
 
 ### Odgovaranje van radnog vremena
 
-Usluga se javlja samo kada ne radite: noću, vikendom i praznikom. Odgovara firmama koje dobijaju hitne pozive posle zatvaranja, na primer zbog pukle cevi ili pokvarenog kotla u januaru. Tražite pokrivene sate u pisanom obliku i pitajte da li se praznici dodatno naplaćuju. [PATLive](https://www.patlive.com/pricing/) i [Abby Connect](https://www.abby.com/pricing/) ne naplaćuju ništa dodatno za noći, vikende i praznike, dok [AnswerNet](https://answeringservicesus.com/pricing/) dodaje $10 po prazniku na tri od svoja četiri paketa.
+Usluga se javlja samo kada ne radite: noću, vikendom i praznikom. Odgovara firmama koje dobijaju hitne pozive posle zatvaranja, na primer zbog pukle cevi ili pokvarenog kotla u januaru. Tražite pokrivene sate u pisanom obliku i pitajte da li se praznici dodatno naplaćuju. [PATLive](https://www.patlive.com/pricing/) ne naplaćuje ništa dodatno za noći, vikende i praznike, [Abby Connect](https://www.abby.com/pricing/) ništa dodatno za vikend, dok [AnswerNet](https://answeringservicesus.com/pricing/) dodaje $10 po prazniku na tri od svoja četiri paketa.
 
 Pogrebnim preduzećima je ovo potrebnije nego većini, jer porodice i bolnice prijavljuju smrt u bilo koje doba i svaki poziv mora da stigne do dežurnog direktora. Naše poređenje [telefonskih službi za pogrebne usluge](/sr/blog/funeral-home-answering-service/) upoređuje opcije uživo i AI za te pozive.
 
@@ -99,23 +99,17 @@ Usluga preuzima pozive na koje se Vaš tim ne javi, posle određenog broja zvonj
 
 ## Koliko košta usluga odgovaranja na pozive?
 
-Usluga odgovaranja na pozive uživo košta oko [$1 do $5 po minutu](/sr/blog/how-much-does-an-answering-service-cost/) u oktobru 2026, ili oko $2 do $10 po pozivu na paketima sa naplatom po pozivu. Za 40 poziva od po tri minuta mesečno, paketi uživo koštali su od $127 do $485. AI je jeftiniji po minutu: paket Starter u LobbyStack-u pokriva tih 40 poziva za $30, bez osobe na liniji.
+Usluga odgovaranja na pozive uživo košta oko $1 do $5 po minutu, ili $2 do $10 po pozivu na paketima sa naplatom po pozivu, prema cenama od 7. decembra 2026. AI je jeftiniji po pozivu: LobbyStack Starter (naš) izlazi na $0.20 po minutu, pa poziv od 3 minuta košta $0.60. Tabela računa mesec od 40 poziva od po 3 minuta, primer koji smo sami izabrali, na najjeftinijem paketu koji ga pokriva, bez naknada za aktivaciju i praznike.
 
-Tabela računa jedan mesec sa 40 poziva od po 3 minuta (120 minuta). Trajanje poziva je naša pretpostavka, pa koristite svoje ako ga znate. Svaki račun koristi najjeftiniji paket, ili paket plus prekoračenje, koji pokriva mesec, bez naknada za aktivaciju, praznike i telekomunikacije.
-
-| Vrsta i naplata | Primer paketa, na dan 9. oktobra 2026. | 40 poziva od po 3 minuta |
+| Vrsta i naplata | Primer paketa | 40 poziva od po 3 minuta |
 | --- | --- | --- |
 | Uživo, po minutu | [AnswerNet](https://answeringservicesus.com/pricing/) Silver: $105 za 100 minuta, zatim $1.10 po minutu | $127 |
-| Uživo, po minutu | [PATLive](https://www.patlive.com/pricing/): $189 za 100 minuta, zatim $2.09 po minutu | $230.80 |
-| Uživo, po minutu | [Ruby](https://www.ruby.com/plans-and-pricing/): $395 za 100 minuta, zatim $4.50 po minutu ([centar za pomoć](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan), provereno 10. oktobra 2026) | $485 |
+| Uživo, po minutu | [Ruby](https://www.ruby.com/plans-and-pricing/): $405 za 100 minuta, zatim $4.60 po minutu ([centar za pomoć](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan)) | $497 |
 | Uživo, po pozivu | [Smith.ai Virtual Front Desk](https://smith.ai/pricing/receptionists): $300 za 30 poziva, zatim $11.50 po pozivu | $415 |
-| Hibrid, po pozivu | [Moneypenny AI](https://moneypenny.com/us/plans-pricing-ai/): $99 za 50 poziva, uz prebacivanje na recepcionere uživo | $99 |
-| AI, po pozivu | [Upfirst](https://upfirst.ai/pricing) Starter: $24.95 za 30 poziva, zatim $1.50 po pozivu | $39.95 |
+| Hibrid, po pozivu | [Moneypenny AI](https://www.moneypenny.com/us/pricing/): $99 za 50 poziva, uz prebacivanje na recepcionere uživo | $99 |
 | AI, po minutu | [LobbyStack](/sr/pricing/) Starter (naš): $30 za 150 minuta, zatim $0.20 po minutu | $30 |
 
-Račun sa naplatom po pozivu ostaje isti bez obzira na to da li pozivi traju 2 ili 10 minuta, a račun sa naplatom po minutu raste sa trajanjem. Naknade za aktivaciju kreću se od $0 do $95 kod usluga uživo koje navode iznos, a $95 naplaćuje [Davinci Virtual](https://www.davincivirtual.com/live-receptionists). LobbyStack nema naknadu za aktivaciju ni na jednom paketu.
-
-Zaokruživanje, praznici i dodaci po pozivu takođe menjaju račun. Cenovnike, naknade i jedinice naplate za 15 usluga uživo naći ćete u tekstu [koliko košta usluga odgovaranja na pozive](/sr/blog/how-much-does-an-answering-service-cost/).
+Zaokruživanje, naknade za aktivaciju i praznici takođe menjaju račun. Cene i naknade svakog dobavljača pročitajte u tekstu **[koliko košta usluga odgovaranja na pozive](/sr/blog/how-much-does-an-answering-service-cost/)**.
 
 ## Kako da izaberete uslugu odgovaranja na pozive?
 
@@ -145,11 +139,11 @@ Iskoristite probni period ili besplatan paket za pozive koji Vas najviše brinu:
 
 ### Da li usluge odgovaranja na pozive još postoje?
 
-Da. PATLive, Ruby, Smith.ai i druge firme koje se javljaju uživo imale su aktuelne pakete kada smo proverili 9. oktobra 2026. Promenila se ponuda. Pored njih sada rade AI usluge, a neki dobavljači, poput Moneypenny-ja i Abby Connect-a, prodaju odgovaranje uživo i AI zajedno. Recepcioneri uživo zadržavaju pozive kojima treba osoba.
+Da. PATLive, Ruby, Smith.ai i druge firme koje se javljaju uživo imale su aktuelne pakete kada smo proverili 7. decembra 2026. Promenila se ponuda. Pored njih sada rade AI usluge, a neki dobavljači, poput Moneypenny-ja i Abby Connect-a, prodaju odgovaranje uživo i AI zajedno. Recepcioneri uživo zadržavaju pozive kojima treba osoba.
 
 ### Postoji li besplatna usluga odgovaranja na pozive?
 
-Neki dobavljači besplatno preuzimaju deo stvarnih poziva. [Smith.ai AI paket Free](https://smith.ai/pricing/ai-receptionist) odgovara na 25 stvarnih poziva mesečno, a zatim naplaćuje $3 po pozivu. Paket Free u LobbyStack-u daje Vam 30 minuta razgovora mesečno i broj iz SAD ili Kanade koji 14 dana besplatno odgovara na prave pozive, bez kartice. Pogledajte [besplatne opcije AI recepcionera](/sr/blog/free-ai-receptionist/).
+Retko. Paket Free u LobbyStack-u daje Vam 30 minuta razgovora mesečno i broj iz SAD ili Kanade koji 14 dana besplatno odgovara na prave pozive, bez kartice. Plaćeni AI paketi počinju nisko: [Smith.ai AI recepcioner](https://smith.ai/pricing/ai-receptionist) košta $50 mesečno za 25 poziva. Pogledajte [besplatne opcije AI recepcionera](/sr/blog/free-ai-receptionist/).
 
 ### Mogu li da zadržim poslovni broj?
 
