@@ -1,9 +1,9 @@
 ---
 title: "What is a phone answering service and how does it work?"
-seoTitle: "Phone answering service: how it works, types and costs"
-description: "A phone answering service answers your business calls when you can't. Learn how it works, the five types, what it costs as of October 2026 and how to choose one."
+seoTitle: "Phone answering service: what it is and how it works"
+description: "A phone answering service answers your business calls when you can't, with live receptionists, AI or both. How it works, the types, who uses one and what it costs."
 pubDate: 2026-10-10T09:00:00-04:00
-updatedDate: 2026-10-10T09:00:00-04:00
+updatedDate: 2026-12-07T09:00:00-05:00
 author: "LobbyStack Team"
 category: "Guides"
 featured: false
@@ -13,9 +13,9 @@ locale: "en"
 canonicalSlug: "what-is-a-phone-answering-service"
 ---
 
-A **phone answering service** picks up your business calls when you can't, in your business name. Live receptionists, AI software or a mix of both greet callers, answer questions, take messages, book appointments and transfer urgent calls to you. You forward your number to the service and choose which calls it gets: every call, overflow or after-hours.
+A **phone answering service** is a company or software that answers your business calls in your business name when you can't. Live receptionists, AI or both greet callers, answer questions, take messages, book appointments and transfer urgent calls to you. You forward your number to the service and choose which calls it gets: every call, overflow or after-hours. Small businesses use one when they're on a job, with a customer or closed for the night.
 
-*Prices checked October 9, 2026 on each vendor's own pricing page, in US dollars before tax. LobbyStack wrote this guide and sells an AI receptionist, so our plan appears as one example and is labeled as ours.*
+*Prices checked December 7, 2026 on each vendor's own pricing page, in US dollars before tax. LobbyStack wrote this guide and sells an AI receptionist, so our plan appears as one example and is labeled as ours.*
 
 ## What does a phone answering service do?
 
@@ -85,11 +85,11 @@ LobbyStack's [AI phone answering service](/solutions/ai-phone-answering/) is our
 
 ### Hybrid answering
 
-AI answers first, and people take the calls it shouldn't handle. Sometimes those people work for the vendor. [Moneypenny's AI plans](https://moneypenny.com/us/plans-pricing-ai/) escalate calls to its human receptionists, and [Abby Connect](https://www.abby.com/pricing/) mixes human and AI answering on one plan, where an AI minute uses half an Abby Minute. In other setups the people are your own team, reached by a transfer. LobbyStack works that way.
+AI answers first, and people take the calls it shouldn't handle. Sometimes those people work for the vendor. [Moneypenny's AI plans](https://www.moneypenny.com/us/pricing/) escalate calls to its human receptionists, and [Abby Connect](https://www.abby.com/pricing/) mixes human and AI answering on one plan, where an AI minute uses half an Abby Minute. In other setups the people are your own team, reached by a transfer. LobbyStack works that way.
 
 ### After-hours answering
 
-The service answers only when you're closed: nights, weekends and holidays. It suits businesses that get urgent calls after closing, such as a burst pipe or a furnace out in January. Get the covered hours in writing and ask about holiday fees. [PATLive](https://www.patlive.com/pricing/) and [Abby Connect](https://www.abby.com/pricing/) charge nothing extra for nights, weekends or holidays, while [AnswerNet](https://answeringservicesus.com/pricing/) adds $10 per holiday on three of its four plans.
+The service answers only when you're closed: nights, weekends and holidays. It suits businesses that get urgent calls after closing, such as a burst pipe or a furnace out in January. Get the covered hours in writing and ask about holiday fees. [PATLive](https://www.patlive.com/pricing/) charges nothing extra for nights, weekends or holidays, and [Abby Connect](https://www.abby.com/pricing/) has no weekend upcharge, while [AnswerNet](https://answeringservicesus.com/pricing/) adds $10 per holiday on three of its four plans.
 
 Funeral homes need after-hours coverage more than most, because families and hospitals report deaths at any hour and each call has to reach the director on call. Our guide to [funeral home answering services](/blog/funeral-home-answering-service/) compares the live and AI options for those calls.
 
@@ -99,23 +99,17 @@ The service takes the calls your team doesn't pick up, after a set number of rin
 
 ## How much does a phone answering service cost?
 
-Live phone answering services cost about [$1 to $5 a minute](/blog/how-much-does-an-answering-service-cost/) as of October 2026, or about $2 to $10 a call on per-call plans. For 40 three-minute calls a month, live plans ran $127 to $485. AI plans cost less per minute: LobbyStack's Starter plan covers the same 40 calls for $30, without a person on the line.
+Live phone answering services cost about $1 to $5 a minute, or $2 to $10 a call on per-call plans, as of December 7, 2026. AI plans cost less per call: LobbyStack Starter (ours) works out to $0.20 a minute, so a 3-minute call costs $0.60. The table prices 40 calls of 3 minutes each, an example month we chose, on the cheapest plan that covers it before setup and holiday fees.
 
-The table prices one month of 40 calls at 3 minutes each (120 minutes). The call length is our assumption, so use your own if you know it. Each bill uses the cheapest plan, or plan plus overage, that covers the month, before setup, holiday and telecom fees.
-
-| Type and billing | Example plan, as of October 9, 2026 | 40 calls of 3 minutes |
+| Type and billing | Example plan | 40 calls of 3 minutes |
 | --- | --- | --- |
 | Live, per minute | [AnswerNet](https://answeringservicesus.com/pricing/) Silver: $105 for 100 minutes, then $1.10 a minute | $127 |
-| Live, per minute | [PATLive](https://www.patlive.com/pricing/): $189 for 100 minutes, then $2.09 a minute | $230.80 |
-| Live, per minute | [Ruby](https://www.ruby.com/plans-and-pricing/): $395 for 100 minutes, then $4.50 a minute ([help center](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan), checked October 10, 2026) | $485 |
+| Live, per minute | [Ruby](https://www.ruby.com/plans-and-pricing/): $405 for 100 minutes, then $4.60 a minute ([help center](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan)) | $497 |
 | Live, per call | [Smith.ai Virtual Front Desk](https://smith.ai/pricing/receptionists): $300 for 30 calls, then $11.50 a call | $415 |
-| Hybrid, per call | [Moneypenny AI](https://moneypenny.com/us/plans-pricing-ai/): $99 for 50 calls, with human escalation | $99 |
-| AI, per call | [Upfirst](https://upfirst.ai/pricing) Starter: $24.95 for 30 calls, then $1.50 a call | $39.95 |
+| Hybrid, per call | [Moneypenny AI](https://www.moneypenny.com/us/pricing/): $99 for 50 calls, with human escalation | $99 |
 | AI, per minute | [LobbyStack](/pricing/) Starter (ours): $30 for 150 minutes, then $0.20 a minute | $30 |
 
-A per-call bill stays the same whether calls last 2 minutes or 10, while a per-minute bill grows with call length. Setup fees run $0 to $95 among live services that state an amount, and [Davinci Virtual](https://www.davincivirtual.com/live-receptionists) charges the $95. LobbyStack has no setup fee on any plan.
-
-Rounding, holiday fees and per-call add-ons also change the bill. For 15 live services' rate cards, fees and billing increments, read [what an answering service costs](/blog/how-much-does-an-answering-service-cost/).
+Rounding, setup fees and holiday fees change the bill too. For every provider's rates and fees, read **[how much an answering service costs](/blog/how-much-does-an-answering-service-cost/)**.
 
 ## How do you choose a phone answering service?
 
@@ -145,11 +139,11 @@ Use a trial or a free plan to place the calls that worry you most: an emergency,
 
 ### Do telephone answering services still exist?
 
-Yes. PATLive, Ruby, Smith.ai and other live answering companies all listed current plans when we checked on October 9, 2026. The mix has changed. AI answering services now sit beside them, and some vendors, such as Moneypenny and Abby Connect, sell AI and human answering together. Live operators keep the calls that need a person.
+Yes. PATLive, Ruby, Smith.ai and other live answering companies all listed current plans when we checked on December 7, 2026. The mix has changed. AI answering services now sit beside them, and some vendors, such as Moneypenny and Abby Connect, sell AI and human answering together. Live operators keep the calls that need a person.
 
 ### Is there a free phone answering service?
 
-A few vendors answer some real calls for free. [Smith.ai's AI Free plan](https://smith.ai/pricing/ai-receptionist) answers 25 real calls a month, then charges $3 a call. LobbyStack's Free plan gives you 30 voice minutes a month and a US or Canadian number that answers real calls free for 14 days, with no card. See [free AI receptionist options](/blog/free-ai-receptionist/).
+Not many. LobbyStack's Free plan gives you 30 voice minutes a month and a US or Canadian number that answers real calls free for 14 days, with no card. Paid AI plans start low: [Smith.ai's AI receptionist](https://smith.ai/pricing/ai-receptionist) costs $50 a month for 25 calls. See [free AI receptionist options](/blog/free-ai-receptionist/).
 
 ### Can I keep my business number?
 
