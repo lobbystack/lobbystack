@@ -12,6 +12,7 @@ import type {
   AppointmentChangePolicy,
   BookingMode,
   AgentVoice,
+  Pronunciation,
 } from "@lobbystack/shared";
 import { CHANNEL_RULE_CONTENT_CALL_MAX_LENGTH, RULE_CONTENT_CALL_MAX_LENGTH, RULE_TITLE_MAX_LENGTH, RULES_CALL_MAX, SNAPSHOT_SCHEMA_VERSION } from "@lobbystack/shared";
 
@@ -49,6 +50,7 @@ type SnapshotBuilderInput = {
   agents?: Array<SnapshotAgentInput>;
   snippets: Array<KnowledgeSnippet>;
   knowledgeDigest?: string;
+  pronunciations?: Array<Pronunciation>;
   transferPolicy: TransferPolicy;
   staffFirstPolicy?: StaffFirstPolicy;
   appointmentChangePolicy?: AppointmentChangePolicy;
@@ -158,6 +160,8 @@ export function buildBusinessContextSnapshot(
     rules: snapshotRules(input.rules),
     ...(input.agents ? { agents: input.agents.map((agent) => ({ ...agent, ...instructions(agent), rules: snapshotRules(agent.rules), ...(agent.knowledgeSnippets ? { knowledgeSnippets: snapshotSnippets(agent.knowledgeSnippets) } : {}) })) } : {}),
     knowledgeSnippets: snapshotSnippets(input.snippets),
+    // Business-wide, so snapshotForAgent keeps them for every agent.
+    ...(input.pronunciations?.length ? { pronunciations: input.pronunciations } : {}),
     contactChannels: {
       ...(input.phoneNumber ? { phoneNumber: input.phoneNumber } : {}),
       ...(input.smsNumber ? { smsNumber: input.smsNumber } : {}),

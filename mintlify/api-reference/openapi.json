@@ -282,7 +282,7 @@
       "patch": {
         "operationId": "updateBusiness",
         "summary": "Update the business",
-        "description": "Updates basic fields and opening hours. Sending hours replaces the whole week.",
+        "description": "Updates basic fields, opening hours and pronunciations. Sending hours replaces the whole week, and sending pronunciations replaces the whole list. Calls use new pronunciations once the business snapshot refreshes.",
         "tags": [
           "Business"
         ],
@@ -17208,6 +17208,33 @@
               "description": "One opening window on one day. A day with a break, such as lunch, has two windows. Days that are not listed are closed."
             }
           },
+          "pronunciations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "word": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "description": "The word as it's written, such as a name, a brand or a street."
+                },
+                "say_as": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120,
+                  "description": "How to say it, spelled the way it sounds, such as win for Nguyen."
+                }
+              },
+              "required": [
+                "word",
+                "say_as"
+              ],
+              "additionalProperties": false,
+              "description": "How every agent says one word on calls."
+            },
+            "description": "How every agent says the business's words on calls, in the order they were added."
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -17229,6 +17256,7 @@
           "onboarding_stage",
           "booking_mode",
           "hours",
+          "pronunciations",
           "created_at",
           "updated_at"
         ],
@@ -17321,6 +17349,33 @@
                 "close"
               ],
               "description": "One opening window on one day. A day with a break, such as lunch, has two windows. Days that are not listed are closed."
+            }
+          },
+          "pronunciations": {
+            "description": "Replaces the whole list. Send an empty list to remove every word. Each word appears once, whatever its case.",
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "word": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "description": "The word as it's written, such as a name, a brand or a street."
+                },
+                "say_as": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120,
+                  "description": "How to say it, spelled the way it sounds, such as win for Nguyen."
+                }
+              },
+              "required": [
+                "word",
+                "say_as"
+              ],
+              "additionalProperties": false
             }
           }
         },
