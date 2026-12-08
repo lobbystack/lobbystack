@@ -52,9 +52,9 @@ export function KnowledgeForms({ businessId, agentId, form, editing, onClose, on
       } catch (error) {
         // A website already in another scope: say where, in the person's language.
         const { code, payload } = error as { code?: string; payload?: { agentName?: string | null } };
-        if (code === "knowledge_website_in_shared") throw new Error(t("sections.knowledge.websiteImport.inShared"));
-        if (code === "knowledge_website_in_agent" && payload?.agentName) throw new Error(t("sections.knowledge.websiteImport.inAgent", { name: payload.agentName }));
-        if (code === "website_url_invalid") throw new Error(t("sections.knowledge.websiteImport.validation.urlInvalid"));
+        if (code === "knowledge_website_in_shared") throw new Error(t("sections.knowledge.websiteImport.inShared"), { cause: error });
+        if (code === "knowledge_website_in_agent" && payload?.agentName) throw new Error(t("sections.knowledge.websiteImport.inAgent", { name: payload.agentName }), { cause: error });
+        if (code === "website_url_invalid") throw new Error(t("sections.knowledge.websiteImport.validation.urlInvalid"), { cause: error });
         throw error;
       }
     },

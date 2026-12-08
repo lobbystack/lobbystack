@@ -3,7 +3,7 @@ title: "Meilleure permanence téléphonique pour PME en 2026"
 seoTitle: "Meilleure permanence téléphonique pour PME : 13 choix 2026"
 description: "Les meilleures permanences téléphoniques pour PME en 2026, selon votre besoin : 13 services humains, IA et hybrides, qui répond, comment chacun facture et ses limites."
 pubDate: 2026-10-09T09:00:00-04:00
-updatedDate: 2026-11-24T09:00:00-05:00
+updatedDate: 2026-12-07T09:00:00-05:00
 author: "Équipe LobbyStack"
 category: "Comparaisons"
 featured: false
@@ -13,9 +13,9 @@ locale: "fr"
 canonicalSlug: "best-answering-service-for-small-business"
 ---
 
-La meilleure **permanence téléphonique** pour une PME dépend de qui doit répondre. Prenez PATLive si vous voulez une personne à chaque appel, Smith.ai si vous voulez une IA épaulée par des agents humains, et un réceptionniste IA comme AI-Receptionist.com, LobbyStack ou Upfirst si le coût passe en premier. Pour 40 appels de 3 minutes par mois, les forfaits humains ci-dessous coûtent de 127 $ à 485 $, et les forfaits IA de 25,25 $ à 99 $. Pour chaque grille et les factures à 100 et 200 appels, voyez notre [détail du tarif d'une permanence téléphonique](/fr/blog/how-much-does-an-answering-service-cost/).
+La meilleure **permanence téléphonique** pour une PME dépend de qui doit répondre. Prenez PATLive si vous voulez une personne à chaque appel, Smith.ai si vous voulez une IA épaulée par des agents humains, et un réceptionniste IA comme AI-Receptionist.com, LobbyStack ou Upfirst si le coût passe en premier. Pour 40 appels de 3 minutes par mois, les forfaits humains ci-dessous coûtent de 127 $ à 497 $, et les forfaits IA de 25,25 $ à 99 $. Pour chaque grille et les factures à 100 et 200 appels, voyez [combien coûte une permanence téléphonique](/fr/blog/how-much-does-an-answering-service-cost/).
 
-Au Québec, on parle plutôt de service de réponse téléphonique ou de réceptionniste virtuelle : ce comparatif couvre les mêmes offres. Nous avons relevé les prix le 24 novembre 2026 sur la page tarifaire de chaque fournisseur, en dollars américains et hors taxes. Si votre entreprise est en France, notre comparatif du [standard téléphonique externalisé](/fr/blog/outsourced-phone-answering-france/) relève les prix en euros des prestataires français. LobbyStack a rédigé ce comparatif et vend un réceptionniste IA. Vous le trouverez dans la section IA, signalé comme le nôtre.
+Au Québec, on parle plutôt de service de réponse téléphonique ou de réceptionniste virtuelle : ce comparatif couvre les mêmes offres. Nous avons relevé les prix le 7 décembre 2026 sur la page tarifaire de chaque fournisseur, en dollars américains et hors taxes. Si votre entreprise est en France, notre comparatif du [standard téléphonique externalisé](/fr/blog/outsourced-phone-answering-france/) relève les prix en euros des prestataires français. LobbyStack a rédigé ce comparatif et vend un réceptionniste IA. Vous le trouverez dans la section IA, signalé comme le nôtre.
 
 ## Quelle est la meilleure permanence téléphonique pour une PME ?
 
@@ -30,21 +30,21 @@ Notre profil d'appels : 40 appels par mois de 3 minutes chacun, soit 120 minutes
 | Meilleur service humain global | [PATLive](https://www.patlive.com/pricing/) | Des personnes | 49 $/mois plus 2,99 $/min | 230,80 $ |
 | Facturation à la seconde | [Specialty Answering Service](https://www.specialtyansweringservice.net/pricing/) | Des personnes | 44 $/mois plus 1,54 $/min | 187,80 $ |
 | Prix à la minute publié le plus bas | [AnswerNet](https://answeringservicesus.com/pricing/) | Des personnes | 29 $/mois plus 1,15 $/min | 127 $ |
-| Réceptionnistes haut de gamme 24 h/24, 7 j/7 | [Ruby](https://www.ruby.com/plans-and-pricing/) | Des personnes | 250 $ pour 50 min | 485 $ |
+| Réceptionnistes haut de gamme 24 h/24, 7 j/7 | [Ruby](https://www.ruby.com/plans-and-pricing/) | Des personnes | 255 $ pour 50 min | 497 $ |
 | Appels longs, facturés à l'appel | [Smith.ai Virtual Front Desk](https://smith.ai/pricing/receptionists) | Des personnes | 300 $ pour 30 appels | 415 $ |
-| IA épaulée par des agents humains | [Smith.ai AI Receptionist](https://smith.ai/pricing/ai-receptionist) | IA, avec relais vers des personnes | 0 $ pour 25 appels | 45 $ avec Free, 150 $ avec Pro |
+| IA épaulée par des agents humains | [Smith.ai AI Receptionist](https://smith.ai/pricing/ai-receptionist) | IA, avec relais vers des personnes | 50 $ pour 25 appels | 95 $ avec Basic, 150 $ avec Pro |
 | Personnes et IA dans un même forfait | [Abby Connect](https://www.abby.com/pricing/) | Personnes et IA | 164 $ pour 50 Abby Minutes | 394,30 $ |
 | IA pour des appelants qui parlent de nombreuses langues, avec réservation (le nôtre) | [LobbyStack Starter](/fr/pricing/) | IA | 30 $ pour 150 min | 30 $ |
 | IA facturée à l'appel | [Upfirst](https://upfirst.ai/pricing) | IA | 24,95 $ pour 30 appels | 39,95 $ |
 | IA pour les clients qui rappellent souvent | [Goodcall](https://www.goodcall.com/pricing) | IA | 79 $ pour 100 appelants uniques | 79 $ |
 
-Pour la dernière colonne, nous avons ajouté les dépassements au forfait de base. PATLive revient à 189 $ pour 100 minutes plus 20 minutes à 2,09 $, SAS à 159 $ plus 20 minutes à 1,44 $ et AnswerNet à 105 $ plus 20 minutes à 1,10 $. Smith.ai Virtual Front Desk coûte 300 $ plus 10 appels à 11,50 $. Le forfait IA Free de Smith.ai revient à 0 $ plus 15 appels supplémentaires à 3 $, et Upfirst à 24,95 $ plus 10 appels à 1,50 $. Ruby revient à 395 $ plus 20 minutes à 4,50 $, le tarif de dépassement que son [centre d'aide](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan) indique pour le forfait de 100 minutes. Abby Connect revient à 164 $ plus 70 minutes à 3,29 $, le tarif de dépassement de ses conditions.
+Pour la dernière colonne, nous avons ajouté les dépassements au forfait de base. PATLive revient à 189 $ pour 100 minutes plus 20 minutes à 2,09 $, SAS à 159 $ plus 20 minutes à 1,44 $ et AnswerNet à 105 $ plus 20 minutes à 1,10 $. Smith.ai Virtual Front Desk coûte 300 $ plus 10 appels à 11,50 $. Le forfait IA Basic de Smith.ai revient à 50 $ plus 15 appels supplémentaires à 3 $, et Upfirst à 24,95 $ plus 10 appels à 1,50 $. Ruby revient à 405 $ plus 20 minutes à 4,60 $, le tarif de dépassement que son [centre d'aide](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan) indique pour le forfait de 100 minutes. Abby Connect revient à 164 $ plus 70 minutes à 3,29 $, le tarif de dépassement de ses conditions.
 
 ## En quoi les permanences humaines, IA et hybrides diffèrent-elles ?
 
-Un service humain met une personne au bout du fil et facture à la minute ou à l'appel. Un service IA répond avec un logiciel et facture à la minute, à l'appel ou à l'appelant unique. Un service hybride répond avec l'IA et passe les appels à une personne. En humain, les prix d'entrée commencent à 29 $ plus 1,15 $ la minute (AnswerNet), et en IA à 14 $ pour 75 minutes (AI-Receptionist.com). En hybride, les forfaits IA de Moneypenny transfèrent les appels à ses équipes dès 99 $ pour 50 appels, et l'IA de Smith.ai démarre avec un forfait gratuit.
+Un service humain met une personne au bout du fil et facture à la minute ou à l'appel. Un service IA répond avec un logiciel et facture à la minute, à l'appel ou à l'appelant unique. Un service hybride répond avec l'IA et passe les appels à une personne. En humain, les prix d'entrée commencent à 29 $ plus 1,15 $ la minute (AnswerNet), et en IA à 14 $ pour 75 minutes (AI-Receptionist.com). En hybride, les forfaits IA de Moneypenny transfèrent les appels à ses équipes dès 99 $ pour 50 appels, et l'IA de Smith.ai démarre à 50 $ pour 25 appels.
 
-**Les permanences humaines** conviennent aux appels qui demandent du jugement : un client mécontent, une longue prise d'informations, un appelant qui veut parler à quelqu'un. Vous payez ce temps, et les forfaits humains de ce comparatif coûtent de 127 $ à 485 $ pour 40 appels.
+**Les permanences humaines** conviennent aux appels qui demandent du jugement : un client mécontent, une longue prise d'informations, un appelant qui veut parler à quelqu'un. Vous payez ce temps, et les forfaits humains de ce comparatif coûtent de 127 $ à 497 $ pour 40 appels.
 
 **Les services IA** coûtent moins cher au même volume : de 25,25 $ à 99 $ pour 40 appels avec les forfaits IA et hybrides présentés ici. LobbyStack Starter coûte 30 $ pour 150 minutes et prend 10 appels simultanés. L'IA suit les règles que vous rédigez, alors décidez quand elle doit transférer un appel ou prendre un message.
 
@@ -58,7 +58,7 @@ Nous avons aussi chiffré cinq services humains et un service IA qui n'ont pas d
 
 [AnswerConnect](https://www.answerconnect.com/view-pricing) passe par un formulaire de devis, mais une [grille tarifaire qu'il héberge](https://assets.answerconnect.com/answerconnect/us/pdf/AnswerConnectUS_Pricing.pdf), dont la dernière modification date du 30 septembre 2025, indique 350 $ pour 200 minutes plus 49,99 $ de frais de mise en service. [Nexa](https://www.nexa.com/plans/) donne ses prix sur demande, et [Posh](https://posh.com/pricing/) affiche ses prix sans préciser la devise : nous avons donc exclu ces trois services des totaux.
 
-Chaque montant suppose 3 minutes par appel et le forfait le moins cher, ou le forfait plus les dépassements, qui couvre 120 minutes, avant les frais de mise en service, de télécommunication et de jours fériés. Nous revérifierons chaque prix en février 2027. Notre [comparatif des tarifs de permanence téléphonique](/fr/blog/how-much-does-an-answering-service-cost/) détaille chaque grille humaine, les factures à 100 et 200 appels, les frais de chaque fournisseur et le calcul entre facturation à la minute et à l'appel. Les grilles des réceptionnistes IA figurent dans notre guide sur le [coût d'un réceptionniste IA](/fr/blog/ai-receptionist-savings/).
+Chaque montant suppose 3 minutes par appel et le forfait le moins cher, ou le forfait plus les dépassements, qui couvre 120 minutes, avant les frais de mise en service, de télécommunication et de jours fériés. Nous revérifierons chaque prix en mars 2027. Notre guide des [tarifs de permanence téléphonique](/fr/blog/how-much-does-an-answering-service-cost/) détaille chaque grille humaine, les factures à 100 et 200 appels, les frais de chaque fournisseur et le calcul entre facturation à la minute et à l'appel. Les grilles des réceptionnistes IA figurent dans notre guide sur le [coût d'un réceptionniste IA](/fr/blog/ai-receptionist-savings/).
 
 ## Meilleures permanences humaines pour PME
 
@@ -66,7 +66,7 @@ Ces cinq services publient leurs prix, du tarif à la minute publié le plus bas
 
 ### PATLive : meilleur service humain global
 
-- **Prix (vérifié le 24 novembre 2026) :** 49 $ par mois plus 2,99 $ la minute à l'usage, ou 189 $ pour 100 minutes avec 2,09 $ par minute supplémentaire. Voir les [tarifs de PATLive](https://www.patlive.com/pricing/).
+- **Prix (vérifié le 7 décembre 2026) :** 49 $ par mois plus 2,99 $ la minute à l'usage, ou 189 $ pour 100 minutes avec 2,09 $ par minute supplémentaire. Voir les [tarifs de PATLive](https://www.patlive.com/pricing/).
 - **Facturation :** la première minute entière, puis par tranches de 6 secondes. PATLive ne facture pas les notes rédigées après l'appel.
 - **Mise en service et contrat :** aucun contrat et un essai gratuit de 14 jours. Seuls frais uniques : 50 $ pour activer les SMS.
 - **Langues :** anglais et espagnol sans supplément. Sa [page consacrée au chauffage et à la climatisation](https://www.patlive.com/industries/hvac) mentionne des réceptionnistes hispanophones de 8 h à 22 h, heure de l'Est.
@@ -75,7 +75,7 @@ Ces cinq services publient leurs prix, du tarif à la minute publié le plus bas
 
 ### Specialty Answering Service : facturation à la seconde
 
-- **Prix (vérifié le 24 novembre 2026) :** 44 $ par mois plus 1,54 $ la minute, ou 159 $ pour 100 minutes avec 1,44 $ par minute supplémentaire. Voir les [tarifs de SAS](https://www.specialtyansweringservice.net/pricing/).
+- **Prix (vérifié le 7 décembre 2026) :** 44 $ par mois plus 1,54 $ la minute, ou 159 $ pour 100 minutes avec 1,44 $ par minute supplémentaire. Voir les [tarifs de SAS](https://www.specialtyansweringservice.net/pricing/).
 - **Facturation :** à la seconde. La mise en relation d'un appelant avec vous ajoute 0,10 $ la minute.
 - **Mise en service et contrat :** 0 $ de mise en service, sans engagement, au mois, et un essai de 14 jours ou 200 minutes sans carte.
 - **Langues :** sa page tarifaire ne mentionne pas l'espagnol. Demandez avant de signer.
@@ -84,7 +84,7 @@ Ces cinq services publient leurs prix, du tarif à la minute publié le plus bas
 
 ### AnswerNet : prix à la minute publié le plus bas
 
-- **Prix (vérifié le 24 novembre 2026) :** 29 $ par mois plus 1,15 $ la minute, ou 105 $ pour 100 minutes avec 1,10 $ par minute supplémentaire. Les prix figurent sur [AnsweringServicesUS.com](https://answeringservicesus.com/pricing/), qui se présente comme « a service of AnswerNet ».
+- **Prix (vérifié le 7 décembre 2026) :** 29 $ par mois plus 1,15 $ la minute, ou 105 $ pour 100 minutes avec 1,10 $ par minute supplémentaire. Les prix figurent sur [AnsweringServicesUS.com](https://answeringservicesus.com/pricing/), qui se présente comme « a service of AnswerNet ».
 - **Facturation :** AnswerNet n'indique pas l'incrément.
 - **Mise en service et contrat :** 0 $ de mise en service, facturation mensuelle, résiliation à tout moment. Sous le forfait Platinum, chaque jour férié coûte 10 $.
 - **Langues :** les agents multilingues relèvent d'un service sur mesure, hors forfaits standard.
@@ -93,17 +93,17 @@ Ces cinq services publient leurs prix, du tarif à la minute publié le plus bas
 
 ### Ruby : réceptionnistes haut de gamme 24 h/24
 
-- **Prix (vérifié le 24 novembre 2026) :** 250 $ pour 50 minutes, 395 $ pour 100 ou 720 $ pour 200. La minute supplémentaire coûte 5,40 $, 4,50 $ et 4,40 $ sur ces forfaits, selon le [centre d'aide](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan) de Ruby. Voir les [tarifs de Ruby](https://www.ruby.com/plans-and-pricing/).
+- **Prix (vérifié le 7 décembre 2026) :** 255 $ pour 50 minutes, 405 $ pour 100 ou 740 $ pour 200. La minute supplémentaire coûte 5,55 $, 4,60 $ et 4,50 $ sur ces forfaits, selon le [centre d'aide](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan) de Ruby. Voir les [tarifs de Ruby](https://www.ruby.com/plans-and-pricing/).
 - **Facturation :** Ruby arrondit chaque appel à la tranche de 60 secondes supérieure, selon ses conditions mises à jour en mars 2026, et compte le temps d'attente et les notes après l'appel.
 - **Mise en service et contrat :** aucuns frais d'activation, d'intégration ou de mise en service.
 - **Langues :** espagnol 24 h/24, 7 j/7, sans supplément.
-- **Inclus aussi :** les appels robotisés que son filtre optionnel envoie vers la messagerie vocale ne comptent pas dans vos minutes, et son appli vous alerte à 85 % et à 100 % de votre forfait.
-- **Limites :** à 485 $ pour 40 appels, c'est le plus cher de ce comparatif, et l'arrondi à 60 secondes renchérit les appels courts. Notre [guide des tarifs de Ruby](/fr/blog/ruby-receptionists-alternative/) compare ses forfaits à une alternative IA.
+- **Inclus aussi :** un filtrage des appels robotisés, avec les mêmes fonctions sur chaque forfait.
+- **Limites :** à 497 $ pour 40 appels, c'est le plus cher de ce comparatif, et l'arrondi à 60 secondes renchérit les appels courts. Notre [guide des tarifs de Ruby](/fr/blog/ruby-receptionists-alternative/) compare ses forfaits à une alternative IA.
 - **Choisissez-le si** vos appelants attendent une personne à toute heure, en anglais ou en espagnol.
 
 ### Smith.ai Virtual Front Desk : prix à l'appel
 
-- **Prix (vérifié le 24 novembre 2026) :** 300 $ pour 30 appels, puis 11,50 $ par appel. Voir les [tarifs des réceptionnistes Smith.ai](https://smith.ai/pricing/receptionists).
+- **Prix (vérifié le 7 décembre 2026) :** 300 $ pour 30 appels, puis 11,50 $ par appel. Voir les [tarifs des réceptionnistes Smith.ai](https://smith.ai/pricing/receptionists).
 - **Facturation :** à l'appel, sans plafond de durée sur la page tarifaire. Smith.ai ne facture pas les appels indésirables quand vos lignes renvoyées transmettent l'identification de l'appelant.
 - **Mise en service et contrat :** aucuns frais de mise en service, sans engagement, au mois.
 - **Options :** une ligne dédiée en espagnol coûte 1,00 $ par appel, et la prise de rendez-vous 1,50 $ par appel.
@@ -116,16 +116,16 @@ Chacun de ces fournisseurs emploie des réceptionnistes humains et exploite une 
 
 ### Smith.ai AI Receptionist
 
-- **Prix (vérifié le 24 novembre 2026) :** le forfait Free répond à 25 vrais appels par mois pour 0 $, puis facture 3 $ par appel, et vous pouvez l'activer sur votre ligne professionnelle. Pro coûte 150 $ pour 75 appels, puis 2,50 $ par appel. Voir les [tarifs IA de Smith.ai](https://smith.ai/pricing/ai-receptionist).
+- **Prix (vérifié le 7 décembre 2026) :** Basic coûte 50 $ pour 25 appels par mois, puis 3 $ par appel, avec une garantie de remboursement de 30 jours. Pro coûte 150 $ pour 75 appels, puis 2,50 $ par appel. Voir les [tarifs IA de Smith.ai](https://smith.ai/pricing/ai-receptionist).
 - **Relais humain :** l'IA peut transférer un appelant aux agents humains de Smith.ai. Demandez ce que coûte un appel transféré sur votre forfait.
 - **Mise en service et contrat :** au mois, avec un préavis de 30 jours pour résilier.
-- **Spam :** les appels des spammeurs connus sont filtrés avant que l'IA réponde et ne comptent pas.
-- **Limites :** Free n'inclut aucune assistance en direct par téléphone, e-mail ou chat.
-- **Choisissez-le si** vous voulez démarrer avec un forfait IA gratuit, chez une entreprise qui emploie aussi des réceptionnistes humains.
+- **Spam :** Smith.ai bloque les numéros de spam connus avant que l'IA réponde, et vous pouvez retirer jusqu'à 10 % des appels du mois de la facture comme indésirables.
+- **Limites :** Basic n'inclut aucune assistance en direct par téléphone, e-mail ou chat.
+- **Choisissez-le si** vous voulez un forfait IA facturé à l'appel, chez une entreprise qui emploie aussi des réceptionnistes humains.
 
 ### Abby Connect
 
-- **Prix (vérifié le 24 novembre 2026) :** 164 $ pour 50 Abby Minutes, 329 $ pour 100 ou 599 $ pour 200. Une minute humaine consomme 1 Abby Minute, et une minute IA en consomme la moitié. Voir les [tarifs d'Abby Connect](https://www.abby.com/pricing/).
+- **Prix (vérifié le 7 décembre 2026) :** 164 $ pour 50 Abby Minutes, 329 $ pour 100 ou 599 $ pour 200. Une minute humaine consomme 1 Abby Minute, et une minute IA en consomme la moitié. Voir les [tarifs d'Abby Connect](https://www.abby.com/pricing/).
 - **Facturation :** par tranches de 30 secondes qui incluent la sonnerie et le transfert, sans majoration le week-end. Selon ses conditions, la minute de dépassement coûte 3,29 $ sur les deux plus petits forfaits.
 - **Mise en service et contrat :** aucuns frais de mise en service, sans engagement, au mois, et un essai gratuit sur chaque forfait.
 - **Langues :** réponse en anglais et en espagnol.
@@ -134,14 +134,14 @@ Chacun de ces fournisseurs emploie des réceptionnistes humains et exploite une 
 
 ### Moneypenny
 
-Au 24 novembre 2026, Moneypenny facture 165 $ par mois pour 50 minutes de permanence humaine, avec 2,85 $ par minute supplémentaire. Ses forfaits IA commencent à 99 $ par mois pour 50 appels, avec 2,39 $ par appel supplémentaire.
+Au 7 décembre 2026, Moneypenny facture 165 $ par mois pour 50 minutes de permanence humaine, avec 2,85 $ par minute supplémentaire. Ses forfaits IA commencent à 99 $ par mois pour 50 appels, avec 2,39 $ par appel supplémentaire.
 
-- **People Answering :** le forfait suivant coûte 265 $ pour 100 minutes, et ses conditions arrondissent chaque appel à 15 secondes. Voir les [tarifs de Moneypenny](https://www.moneypenny.com/us/pricing/).
+- **Réceptionnistes humains :** le forfait suivant coûte 265 $ pour 100 minutes, et ses conditions arrondissent chaque appel à 30 secondes. Voir les [tarifs de Moneypenny](https://www.moneypenny.com/us/pricing/).
 - **Forfaits IA :** le forfait suivant coûte 199 $ pour 100 appels, et chaque forfait IA inclut un relais vers une personne.
-- **Mise en service et contrat :** aucun engagement de longue durée et un préavis de 30 jours pour résilier, mais ses conditions prévoient une première période de 3 mois et mentionnent des frais de mise en service sans montant.
-- **Langues :** réponse bilingue sur chaque forfait People.
-- **Limites :** Moneypenny ne publie pas ses frais de mise en service, et son forfait People revient à 318 $ pour 40 appels.
-- **Choisissez-le si** vous voulez des transferts accompagnés et des intégrations CRM sur chaque forfait People, avec la possibilité de commencer par l'IA.
+- **Mise en service et contrat :** aucun engagement de longue durée et un préavis de 30 jours pour résilier. Ses conditions mentionnent des frais de mise en service sans montant.
+- **Langues :** réponse bilingue sur chaque forfait humain.
+- **Limites :** Moneypenny ne publie pas ses frais de mise en service, et son forfait humain revient à 318 $ pour 40 appels.
+- **Choisissez-le si** vous voulez des transferts accompagnés et des intégrations CRM sur chaque forfait humain, avec la possibilité de commencer par l'IA.
 
 ## Meilleures permanences IA
 
@@ -149,7 +149,7 @@ Un réceptionniste IA répond avec un logiciel, puis réserve, transfère ou pre
 
 ### AI-Receptionist.com
 
-- **Prix (vérifié le 24 novembre 2026) :** 14 $ par mois pour 75 minutes, puis 0,25 $ par minute Booster. Voir les [tarifs d'AI-Receptionist.com](https://ai-receptionist.com/pricing).
+- **Prix (vérifié le 7 décembre 2026) :** 14 $ par mois pour 75 minutes, puis 0,25 $ par minute Booster. Voir les [tarifs d'AI-Receptionist.com](https://ai-receptionist.com/pricing).
 - **Pour 40 appels :** 25,25 $ avec 45 minutes Booster. Vous achetez les minutes Booster par lots, et elles n'expirent pas.
 - **Inclus :** réservation dans Google Calendar et transferts sur le forfait à 14 $, qui prend 2 appels à la fois. La liste des forfaits mentionne les SMS à partir du forfait Solopreneur à 99 $.
 - **Langues et zone :** plus de 55 langues, une couverture limitée aux États-Unis et au Canada, et un essai de 7 jours avec 30 minutes d'appels réels, sans carte.
@@ -158,7 +158,7 @@ Un réceptionniste IA répond avec un logiciel, puis réserve, transfère ou pre
 
 ### LobbyStack (le nôtre)
 
-- **Prix (vérifié le 24 novembre 2026) :** Starter coûte 30 $ par mois pour 150 minutes, puis 0,20 $ la minute. Voir les [tarifs de LobbyStack](/fr/pricing/).
+- **Prix (vérifié le 7 décembre 2026) :** Starter coûte 30 $ par mois pour 150 minutes, puis 0,20 $ la minute. Voir les [tarifs de LobbyStack](/fr/pricing/).
 - **Facturation :** à la seconde, sans arrondi, donc un appel de 90 secondes consomme 1,5 minute. Les appels de moins de 10 secondes et ceux que le réceptionniste termine comme indésirables ne comptent pas.
 - **Inclus :** réservation dans Google Calendar, Cal.com ou Calendly selon vos horaires, vos services et vos employés, SMS de confirmation et de rappel 24 heures avant vers les numéros américains et canadiens quand l'appelant accepte, et 20 tentatives de transfert par mois.
 - **Langues :** chaque appel commence dans la langue par défaut de l'entreprise, et le réceptionniste change de langue quand l'appelant en parle une autre, parmi plus de 70 langues avec OpenAI GPT-Live.
@@ -168,16 +168,16 @@ Un réceptionniste IA répond avec un logiciel, puis réserve, transfère ou pre
 
 ### Upfirst
 
-- **Prix (vérifié le 24 novembre 2026) :** 24,95 $ pour 30 appels, puis 1,50 $ par appel. Voir les [tarifs d'Upfirst](https://upfirst.ai/pricing).
+- **Prix (vérifié le 7 décembre 2026) :** 24,95 $ pour 30 appels, puis 1,50 $ par appel. Voir les [tarifs d'Upfirst](https://upfirst.ai/pricing).
 - **Inclus sur chaque forfait :** réservation dans Google, Outlook, Clio, Acuity, Calendly ou Square, plus les transferts accompagnés et les SMS dans les deux sens.
 - **Non facturés :** les appels indésirables que son IA bloque.
-- **Langues et essai :** plus de 35 langues, un essai de 14 jours sans carte et la portabilité du numéro sans frais.
+- **Langues et essai :** plus de 30 langues, un essai de 14 jours sans carte et la portabilité du numéro sans frais.
 - **Points forts :** Upfirst se connecte à plus d'agendas que LobbyStack et met réservation, transferts et SMS dans son forfait le moins cher.
 - **Choisissez-le si** vous réservez dans Outlook, Clio, Acuity ou Square, ou si vos appels durent longtemps.
 
 ### Rosie
 
-- **Prix (vérifié le 24 novembre 2026) :** 49 $ pour 250 minutes, ou 149 $ pour 1 000. Voir les [tarifs de Rosie](https://heyrosie.com/pricing).
+- **Prix (vérifié le 7 décembre 2026) :** 49 $ pour 250 minutes, ou 149 $ pour 1 000. Voir les [tarifs de Rosie](https://heyrosie.com/pricing).
 - **Limites :** la réservation dans l'agenda, les transferts et les SMS pendant l'appel commencent à 149 $. Le forfait à 49 $ envoie plutôt des liens de réservation par SMS. Lisez [comment fonctionnent les forfaits et les limites de Rosie](/fr/blog/rosie-ai-alternative/).
 - **Langues et essai :** anglais et espagnol, avec un essai de 7 jours.
 - **Points forts :** environ 0,196 $ la minute à l'entrée, sous le tarif de LobbyStack Starter.
@@ -185,7 +185,7 @@ Un réceptionniste IA répond avec un logiciel, puis réserve, transfère ou pre
 
 ### Goodcall
 
-- **Prix (vérifié le 24 novembre 2026) :** 79 $ pour 100 appelants uniques par mois, puis 0,79 $ par appelant supplémentaire, sans compteur de minutes. Voir les [tarifs de Goodcall](https://www.goodcall.com/pricing).
+- **Prix (vérifié le 7 décembre 2026) :** 79 $ pour 100 appelants uniques par mois, puis 0,79 $ par appelant supplémentaire, sans compteur de minutes. Voir les [tarifs de Goodcall](https://www.goodcall.com/pricing).
 - **Non comptés :** les appels indésirables et les faux numéros. Un numéro qui appelle cinq fois dans le mois compte une fois.
 - **Essai :** un agent de démonstration gratuit, et vous payez quand vous ajoutez un numéro.
 - **Points forts :** les clients qui rappellent et les appels longs n'ajoutent rien à la facture.
@@ -193,9 +193,7 @@ Un réceptionniste IA répond avec un logiciel, puis réserve, transfère ou pre
 
 ## Quelle est la façon la moins chère d'avoir une vraie personne au téléphone ?
 
-Pour avoir une personne au bout du fil au plus bas prix, prenez un forfait humain à l'usage : une base mensuelle de 29 $ à 49 $ plus 1,15 $ à 2,99 $ la minute, au 24 novembre 2026. AnswerNet est le moins cher, à 29 $ plus 1,15 $. Si vous voulez seulement qu'on prenne vos messages, [ReceptionHQ](https://www.receptionhq.com/pricing/) facture 25 $ par mois plus 1,99 $ par appel. Pour 40 appels par mois, un petit forfait coûte toutefois moins cher que le paiement à la minute.
-
-### Forfaits humains à l'usage
+Un forfait humain à l'usage : une base mensuelle de 29 $ à 49 $ plus 1,15 $ à 2,99 $ la minute, au 7 décembre 2026, AnswerNet étant le moins cher à 29 $ plus 1,15 $. Pour 40 appels par mois, un petit forfait coûte en général moins cher, et [ReceptionHQ](https://www.receptionhq.com/pricing/) prend seulement vos messages pour 25 $ par mois plus 1,99 $ par appel.
 
 | Service | Base mensuelle | Par minute | Incrément de facturation | Frais de mise en service |
 | --- | --- | --- | --- | --- |
@@ -206,15 +204,7 @@ Pour avoir une personne au bout du fil au plus bas prix, prenez un forfait humai
 | [MAP Communications](https://www.mapcommunications.com/pricing/) | 49 $ | 1,37 $ | Minute entière, travail après l'appel compris, plus des frais de télécom de 0,024 $ par appel | Non indiqué |
 | [PATLive](https://www.patlive.com/pricing/) | 49 $ | 2,99 $ | 6 secondes, une minute minimum | Aucuns (sauf 50 $ pour activer les SMS) |
 
-### Quand un petit forfait bat le paiement à l'usage
-
-À 120 minutes par mois, chaque service du tableau coûte moins cher avec un forfait :
-
-- **AnswerNet :** 167 $ avec Bronze (29 $ plus 120 minutes à 1,15 $), ou 127 $ avec Silver (105 $ plus 20 minutes à 1,10 $).
-- **Specialty Answering Service :** 228,80 $ avec Economy (44 $ plus 120 minutes à 1,54 $), ou 187,80 $ avec le forfait 100 minutes (159 $ plus 20 minutes à 1,44 $).
-- **PATLive :** 407,80 $ à l'usage (49 $ plus 120 minutes à 2,99 $), ou 230,80 $ avec le forfait 100 minutes (189 $ plus 20 minutes à 2,09 $).
-
-The Perfect Answer, MAP Communications et Answering Service Care suivent la même logique. Si vous n'avez pas besoin d'une personne, les forfaits IA de ce comparatif couvrent les mêmes 40 appels pour 25,25 $ à 99 $. Pour savoir quand la facturation à l'appel bat la facturation à la minute, voyez [ce que coûte une permanence téléphonique par mois](/fr/blog/how-much-does-an-answering-service-cost/).
+Pour les prix des forfaits, les frais de mise en service et de jours fériés, et le moment où la facturation à l'appel bat la facturation à la minute, lisez **[combien coûte une permanence téléphonique](/fr/blog/how-much-does-an-answering-service-cost/)**.
 
 ## Comment choisir une permanence téléphonique pour votre PME
 
@@ -222,11 +212,11 @@ Que vous cherchiez un secrétariat téléphonique, une permanence ou un récepti
 
 ### Adaptez l'unité de facturation à la durée de vos appels
 
-Les forfaits à la minute favorisent les appels courts, les forfaits à l'appel les appels longs (Smith.ai, Upfirst), et les forfaits à l'appelant les clients qui rappellent (Goodcall). L'arrondi change aussi la facture. SAS, Davinci Virtual et LobbyStack facturent à la seconde, et PATLive par tranches de 6 secondes après une minute minimum. Abby Connect et Ambs Call Center arrondissent à 30 secondes, Moneypenny à 15 secondes, Ruby à 60 secondes, et MAP Communications, The Perfect Answer et Answering Service Care à la minute entière. Avec un arrondi à 60 secondes, vous payez une minute pleine pour un appel de 40 secondes.
+Les forfaits à la minute favorisent les appels courts, les forfaits à l'appel les appels longs (Smith.ai, Upfirst), et les forfaits à l'appelant les clients qui rappellent (Goodcall). L'arrondi change aussi la facture. SAS, Davinci Virtual et LobbyStack facturent à la seconde, et PATLive par tranches de 6 secondes après une minute minimum. Abby Connect, Ambs Call Center et Moneypenny arrondissent à 30 secondes, Ruby à 60 secondes, et MAP Communications, The Perfect Answer et Answering Service Care à la minute entière. Avec un arrondi à 60 secondes, vous payez une minute pleine pour un appel de 40 secondes.
 
 ### Vérifiez les horaires couverts et les langues
 
-Ruby, PATLive et AnswerFirst ne facturent aucun supplément la nuit, le week-end ou les jours fériés, et Abby Connect aucun supplément le week-end. La FAQ de Davinci Virtual place son équipe humaine en semaine de 8 h à 20 h, heure de l'Est, alors que sa page de réceptionnistes annonce 24 h/24, 7 j/7 : demandez avant de compter sur les nuits. La plupart des services humains de ce comparatif répondent en anglais et en espagnol. Côté IA, Upfirst annonce plus de 35 langues et AI-Receptionist.com plus de 55. LobbyStack passe à la langue de l'appelant, parmi plus de 70.
+Ruby, PATLive et AnswerFirst ne facturent aucun supplément la nuit, le week-end ou les jours fériés, et Abby Connect aucun supplément le week-end. La FAQ de Davinci Virtual place son équipe humaine en semaine de 8 h à 20 h, heure de l'Est, alors que sa page de réceptionnistes annonce 24 h/24, 7 j/7 : demandez avant de compter sur les nuits. La plupart des services humains de ce comparatif répondent en anglais et en espagnol. Côté IA, Upfirst annonce plus de 30 langues et AI-Receptionist.com plus de 55. LobbyStack passe à la langue de l'appelant, parmi plus de 70.
 
 ### Demandez le prix de la réservation, des transferts et des SMS
 
@@ -248,7 +238,7 @@ Oui. Avec la plupart des services, vous demandez à votre opérateur de renvoyer
 
 ### Les permanences exigent-elles un contrat ?
 
-La plupart n'en exigent pas. PATLive, SAS, Smith.ai et Abby Connect fonctionnent au mois. Davinci Virtual demande un préavis écrit de 30 jours pour résilier, Moneypenny 30 jours après la première période de 3 mois prévue par ses conditions, et les forfaits IA de Smith.ai 30 jours. Chez LobbyStack, vous résiliez à tout moment depuis les paramètres de facturation, sans frais de résiliation.
+La plupart n'en exigent pas. PATLive, SAS, Smith.ai et Abby Connect fonctionnent au mois. Davinci Virtual demande un préavis écrit de 30 jours pour résilier, Moneypenny 30 jours, et les forfaits IA de Smith.ai 30 jours. Chez LobbyStack, vous résiliez à tout moment depuis les paramètres de facturation, sans frais de résiliation.
 
 ### Une permanence peut-elle prendre des rendez-vous ?
 
@@ -256,18 +246,18 @@ Oui, mais le prix varie. Les réceptionnistes humains de Smith.ai facturent 1,50
 
 ### Les permanences facturent-elles les appels indésirables ?
 
-Certaines ne les facturent pas. Les réceptionnistes de Smith.ai ne facturent pas les appels indésirables quand vos lignes transmettent l'identification de l'appelant, et son IA filtre les spammeurs connus avant de répondre. Ruby ne compte pas les appels robotisés que son filtre optionnel envoie vers la messagerie vocale, et The Perfect Answer, Upfirst et Goodcall retirent les appels indésirables de la facture. LobbyStack ne compte ni les appels de moins de 10 secondes ni ceux que son réceptionniste termine comme indésirables. Ambs Call Center, lui, décompte les appels de démarchage de vos minutes.
+Certaines ne les facturent pas. Les réceptionnistes de Smith.ai ne facturent pas les appels indésirables quand vos lignes transmettent l'identification de l'appelant, et son IA bloque les numéros de spam connus et vous laisse retirer jusqu'à 10 % des appels du mois comme indésirables. The Perfect Answer, Upfirst et Goodcall retirent les appels indésirables de la facture. LobbyStack ne compte ni les appels de moins de 10 secondes ni ceux que son réceptionniste termine comme indésirables. Ambs Call Center, lui, décompte les appels de démarchage de vos minutes.
 
 ### Existe-t-il une permanence téléphonique gratuite pour les PME ?
 
-Aucun service humain de ce comparatif n'est gratuit. Le forfait IA Free de Smith.ai répond à 25 vrais appels par mois pour 0 $, puis facture 3 $ par appel. LobbyStack Gratuit vous donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte, et Goodcall propose un agent de démonstration gratuit. Notre guide sur le [coût d'un réceptionniste IA, forfaits gratuits et essais compris](/fr/blog/ai-receptionist-savings/) présente les autres options.
+Aucun service humain de ce comparatif n'est gratuit, et les forfaits IA de Smith.ai commencent à 50 $ par mois. LobbyStack Gratuit vous donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte, et Goodcall propose un agent de démonstration gratuit. Notre guide sur le [coût d'un réceptionniste IA, forfaits gratuits et essais compris](/fr/blog/ai-receptionist-savings/) présente les autres options.
 
 ## Verdict
 
 Choisissez selon la personne qui doit répondre à votre téléphone.
 
 - **Une personne à chaque appel :** PATLive pour une grille publiée et un essai de 14 jours, Specialty Answering Service pour la facturation à la seconde et des dépassements bas, ou Ruby pour un personnel haut de gamme 24 h/24, espagnol inclus. AnswerNet affiche les forfaits à la minute publiés les moins chers si vos appelants parlent anglais.
-- **L'IA avec des personnes derrière :** Smith.ai si vous voulez commencer sans payer, ou Abby Connect si vous voulez une seule équipe pour les deux.
+- **L'IA avec des personnes derrière :** Smith.ai si vous voulez un forfait IA à l'appel dès 50 $, ou Abby Connect si vous voulez une seule équipe pour les deux.
 - **L'IA seule :** LobbyStack si vous voulez une réponse à chaque appel et une réservation dans Google Calendar, Cal.com ou Calendly pour 30 $ par mois, si votre équipe prend les transferts urgents et si vos appelants parlent de nombreuses langues. AI-Receptionist.com propose un forfait payant moins cher (14 $), Upfirst connecte plus d'agendas, et Goodcall convient aux clients qui rappellent.
 
 Si vous avez besoin d'une personne à chaque appel ou d'une synchronisation avec un logiciel de gestion de cabinet ou d'interventions terrain, LobbyStack ne vous conviendra pas. Choisissez un service humain ou un outil conçu pour votre secteur.
