@@ -82,7 +82,7 @@ export function createConversationAgent(input: {
 const LOOKUP_STEPS = 4;
 const SAVE_TOOL = "saveUnansweredQuestion";
 
-type AgentStep = { text: string; toolCalls: ReadonlyArray<{ toolName: string }> };
+type AgentStep = { text: string; toolCalls: ReadonlyArray<{ toolName: string }>; toolResults?: ReadonlyArray<{ toolName: string; output: unknown }> };
 
 /** A step whose only tool calls save an unanswered question. */
 function savedOnly(step: AgentStep | undefined): boolean {
@@ -94,15 +94,27 @@ function stepBudget(steps: ReadonlyArray<AgentStep>): number {
   return LOOKUP_STEPS + (steps.some(savedOnly) ? 1 : 0);
 }
 
-/** The model saved the question and wrote its reply in the same step. */
+/**
+ * The model saved the question and wrote its reply in the same step. A save
+ * the tool refused, because no search ran first, lets the model search and
+ * write the reply again.
+ */
 function repliedWhileSaving(step: AgentStep | undefined): boolean {
-  return savedOnly(step) && step!.text.trim() !== "";
+  return savedOnly(step) && step!.text.trim() !== "" && !(step!.toolResults ?? []).some((result) => (result.output as { ok?: unknown } | null)?.ok === false);
 }
 
-/** The tools a written reply's last step may still call: only the save, once. */
+/** A step that searched the business's knowledge. */
+function searched(step: AgentStep): boolean {
+  return step.toolCalls.some((call) => call.toolName === "searchKnowledge");
+}
+
+/**
+ * The tools a written reply's last step may still call: only the save, once,
+ * and only after a search, since the tool refuses one without.
+ */
 function lastStepTools(steps: ReadonlyArray<AgentStep>, stepNumber: number, canSave: boolean): { toolChoice: "none" } | { activeTools: string[] } | undefined {
   if (stepNumber < stepBudget(steps) - 1) return undefined;
-  return canSave && !steps.some(savedOnly) ? { activeTools: [SAVE_TOOL] } : { toolChoice: "none" };
+  return canSave && !steps.some(savedOnly) && steps.some(searched) ? { activeTools: [SAVE_TOOL] } : { toolChoice: "none" };
 }
 
 // A tool that answers { ok: false } refused before it changed anything.
