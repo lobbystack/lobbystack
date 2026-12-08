@@ -229,7 +229,6 @@ overrides:
   lodash: ^4.18.1
   minimatch@>=7.0.0 <11.0.1: ^11.0.1
   nanoid@<3.3.18: ^3.3.18
-  nodemailer: ^10.0.15
   path-to-regexp@>=8.0.0 <8.4.0: ^8.4.0
   picomatch: ^2.3.2
   postcss: ^8.5.29
@@ -850,7 +849,7 @@ importers:
         specifier: ^3.7.2
         version: 3.7.2
       nodemailer:
-        specifier: ^10.0.15
+        specifier: ^10.6.3
         version: 10.6.3
       standardwebhooks:
         specifier: ^1.4.2

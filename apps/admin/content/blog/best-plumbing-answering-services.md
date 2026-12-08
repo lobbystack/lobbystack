@@ -1,9 +1,9 @@
 ---
-title: "Best answering services for plumbers in 2026"
+title: "Answering service for plumbers: best picks for 2026"
 seoTitle: "Answering service for plumbers: 2026 prices compared"
-description: "Compare each answering service for plumbers we could price in October 2026, live and AI: burst pipe and sewer backup calls, on-call routing and ServiceTitan sync."
+description: "Compare each answering service for plumbers and plumbing companies, live and AI, with prices checked in December 2026, burst pipe triage and on-call routing."
 pubDate: 2026-10-10T09:00:00-04:00
-updatedDate: 2026-10-10T09:00:00-04:00
+updatedDate: 2026-12-07T09:00:00-05:00
 author: "LobbyStack Team"
 category: "Comparisons"
 featured: false
@@ -13,11 +13,11 @@ locale: "en"
 canonicalSlug: "best-plumbing-answering-services"
 ---
 
-The best answering service for plumbers in October 2026 depends on who should take a 2 a.m. burst pipe call. A Message Center, MAP Communications and Specialty Answering Service put live agents on the line and follow your on-call schedule. If jobs must land in ServiceTitan, Housecall Pro or Jobber, look at AnswerForce, PATLive, Smith.ai or your software's AI receptionist.
+An answering service for plumbers picks up your calls, sorts burst pipes and sewer backups from routine jobs, and gets emergencies to the plumber on call. As of December 7, 2026, live services cost $127 to $497 a month for 40 three-minute calls, and AI receptionists cost $30 to $149. A Message Center, MAP Communications and Specialty Answering Service put live agents on the line and follow your on-call schedule. If jobs must land in ServiceTitan, Housecall Pro or Jobber, look at AnswerForce, PATLive, Smith.ai or your software's AI receptionist.
 
 LobbyStack publishes this list and sells an AI receptionist, so you'll find it in the AI section with its limits spelled out. It doesn't connect to any field service software.
 
-**Prices checked October 9, 2026.** We read every price on the vendor's own pricing page that day, in US dollars before tax, and read each vendor's plumbing page on October 10. For other trades, see the [best answering services for contractors](/blog/best-answering-services-for-contractors/) or the [best HVAC answering services](/blog/best-hvac-answering-services/).
+**Prices checked December 7, 2026.** We read every price on the vendor's own pricing page that day, in US dollars before tax, and read each vendor's plumbing page on October 10, 2026. For other trades, see the [best answering services for contractors](/blog/best-answering-services-for-contractors/) or the [best HVAC answering services](/blog/best-hvac-answering-services/).
 
 ## Which answering service is best for plumbers?
 
@@ -28,8 +28,8 @@ Pick by who should answer when water is coming through a ceiling and where your 
 - **MAP Communications, best low overage:** $1.28 per extra minute on its $339 and $649 plans, plus a Roster Service that follows your on-call schedule.
 - **AnswerForce, best for software integrations:** human agents in English and Spanish, with ServiceTitan, Housecall Pro, Jobber and Workiz named on its plumbing page.
 - **PATLive, best published rate card:** 11 tiers, a 14-day trial, no contract, and eight software tools named on its plumbing page.
-- **Smith.ai, best AI with live receptionists behind it:** 25 free AI calls a month, with burst pipes and flooding escalated to human receptionists.
-- **Jobber Receptionist and Housecall Pro CSR AI, best for shops already on that software:** Jobber charges $29 a month for 30 conversations, and Housecall Pro doesn't publish its price.
+- **Smith.ai, best AI with live receptionists behind it:** $50 a month for 25 AI calls, with burst pipes and flooding escalated to human receptionists.
+- **Jobber Receptionist and Housecall Pro CSR AI, best for shops already on that software:** Jobber charges $99 a month for 100 conversations, and Housecall Pro doesn't publish its price.
 - **Goodcall, best for repeat callers:** $79 a month for 100 unique callers, and routing on keywords such as "burst pipe" and "sewer backup".
 - **LobbyStack (ours), best for shops on Google Calendar, Cal.com or Calendly with callers in many languages:** $30 a month for 150 minutes with no setup fee, and answers in the caller's language across 70+ languages.
 
@@ -37,19 +37,19 @@ Pick by who should answer when water is coming through a ceiling and where your 
 
 The table covers seven live services and eight AI or hybrid ones. They bill per call, per minute, per second, per unique caller or per conversation, so the last two columns price every service at the same call pattern.
 
-**Assumptions:** 3 minutes a call (our assumption, not vendor data), every call answered, each caller unique, the cheapest plan or plan plus overage that covers the volume, no holiday fees, US dollars before tax, prices as of October 9, 2026.
+**Assumptions:** 3 minutes a call (our assumption, not vendor data), every call answered, each caller unique, the cheapest plan or plan plus overage that covers the volume, no holiday fees, US dollars before tax, prices as of December 7, 2026.
 
 | Service | Who answers | Entry price | Billing unit | Setup fee | 40 calls (120 min) | 100 calls (300 min) |
 |---|---|---|---|---|---|---|
 | [A Message Center](https://amessagecenter.com/pricing) | Live, trades focus | $47/mo + $2.00 a call | Per call | Not stated | $127 | $237.50 |
-| [AnswerForce](https://www.answerforce.com/plans-direct) | Live, people only | $349/mo for 200 min | Per minute, rounded up | $75 on Intro only | $349 + $75 setup | $389 |
+| [AnswerForce](https://www.answerforce.com/plans-direct) | Live, people only | Quote on request | Not confirmed | Not confirmed | Quote on request | Quote on request |
 | [PATLive](https://www.patlive.com/pricing/) | Live | $49/mo + $2.99/min | First minute, then 6-second steps | None listed | $230.80 | $479 |
 | [MAP Communications](https://www.mapcommunications.com/pricing/) | Live | $49/mo + $1.37/min | Whole minutes, rounded up | Not stated | $179 + telecom fee | $403 + telecom fee |
 | [Specialty Answering Service](https://www.specialtyansweringservice.net/pricing/) | Live | $44/mo + $1.54/min | Per second | $0 | $187.80 | $384.20 |
-| [Ruby](https://www.ruby.com/plans-and-pricing/) | Live | $250/mo for 50 min | 60 seconds, rounded up | None | $485 | $1,160 |
+| [Ruby](https://www.ruby.com/plans-and-pricing/) | Live | $255/mo for 50 min | 60 seconds, rounded up | None | $497 | $1,190 |
 | [Smith.ai Virtual Front Desk](https://smith.ai/pricing/receptionists) | Live receptionists | $300/mo for 30 calls | Per call | None | $415 | $915 |
-| [Smith.ai AI Receptionist](https://smith.ai/pricing/ai-receptionist) | AI, with live escalation | $0 for 25 calls | Per call | None | $45 (Free), or $150 on Pro | $212.50 |
-| [Jobber Receptionist](https://help.getjobber.com/en/articles/receptionistpowered-by-jobber-ai/) | AI inside Jobber | $29/mo add-on for 30 conversations | Per conversation | None listed | $36.90 + Jobber plan | $84.30 + Jobber plan |
+| [Smith.ai AI Receptionist](https://smith.ai/pricing/ai-receptionist) | AI, with live escalation | $50/mo for 25 calls | Per call | None | $95 | $212.50 |
+| [Jobber Receptionist](https://help.getjobber.com/en/articles/receptionistpowered-by-jobber-ai/) | AI inside Jobber | $99/mo add-on for 100 conversations | Per conversation | None listed | $99 + Jobber plan | $99 + Jobber plan |
 | [Housecall Pro CSR AI](https://www.housecallpro.com/features/ai-team/csr-ai/) | AI inside Housecall Pro | Price not published | Not published | None listed | Not published | Not published |
 | [Sameday AI](https://sameday.ai/pricing) | AI for home services | From $449/mo for 500 min | Not stated | Not stated | From $449 | From $449 |
 | [Avoca](https://www.avoca.ai/industries/plumbing) | AI, with a human CSR team | Price on request | Not published | Not published | Price on request | Price on request |
@@ -73,7 +73,7 @@ The page names ServiceTitan, Housecall Pro, Jobber, FieldEdge and ServiceFusion,
 
 AnswerForce uses human agents only, in English and Spanish. Its [plumbing page](https://www.answerforce.com/plumbing-answering-service) covers drain cleaning, gas lines, water and sewage, and promises answers for "middle-of-the-night plumbing emergencies". Agents book through an integrated scheduling system, and the page names ServiceTitan, Workiz, Jobber, Housecall Pro, FieldPulse and Service Fusion among 15 tools. It doesn't describe how agents reach your on-call plumber, so ask.
 
-AnswerForce's main pricing links ask you to register first, but its [plans page](https://www.answerforce.com/plans-direct) shows prices without it. The $349 Intro plan carries a $75 setup fee, and the $389 plan for 300 minutes has none. AnswerForce rounds calls up to the minute, but the first 30 interactions under 30 seconds in each cycle cost nothing.
+AnswerForce's [plans page](https://www.answerforce.com/plans-direct) listed prices in October. On December 7, 2026, it sent us to AnswerForce's Canadian homepage, which shows none, so ask for a quote, the setup fee and the billing increment in writing.
 
 ### PATLive: best published rate card
 
@@ -95,7 +95,7 @@ The page lists English and Spanish speakers and names no field service software.
 
 ### Ruby: best for Spanish at any hour
 
-Ruby's plans differ only in minutes, from $250 for 50 to $1,725 for 500 ([pricing page](https://www.ruby.com/plans-and-pricing/)). Every plan includes Spanish 24/7, with no setup or after-hours fees, and Ruby doesn't bill the robocalls its filter catches. Its [plumbing page](https://www.ruby.com/industries/plumbing/) mentions a burst pipe in the middle of the night and says receptionists are trained for emergencies. It mentions integrating with your scheduling software without naming any product, and it doesn't describe on-call dispatch. Included minutes cost $3.45 to $5.00 each, the highest here. Extra minutes cost $4.00 to $5.40, depending on the plan ([help center](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan), checked October 10, 2026). Ruby rounds each call up to 60 seconds and bills after-call notes as call time (terms, March 2026).
+Ruby's plans differ only in minutes, from $255 for 50 to $1,770 for 500 ([pricing page](https://www.ruby.com/plans-and-pricing/)). Every plan includes Spanish 24/7, with no setup or after-hours fees, and Ruby doesn't bill the robocalls its filter catches. Its [plumbing page](https://www.ruby.com/industries/plumbing/) mentions a burst pipe in the middle of the night and says receptionists are trained for emergencies. It mentions integrating with your scheduling software without naming any product, and it doesn't describe on-call dispatch. Included minutes cost $3.54 to $5.10 each, the highest here. Extra minutes cost $4.10 to $5.55, depending on the plan ([help center](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan), checked December 7, 2026). Ruby rounds each call up to 60 seconds and bills after-call notes as call time (terms, March 2026).
 
 ## Is there an AI answering service for plumbers?
 
@@ -105,11 +105,11 @@ Yes. Jobber and Housecall Pro sell AI receptionists inside their own software. S
 
 Smith.ai's [plumbing page](https://smith.ai/industries/plumbers-answering-service) says its AI follows your emergency protocols, with burst pipes, gas leaks and flooding as examples. Intake questions cover severity and water damage, and emergencies go to "North America-based human receptionists" who coordinate with your team. The page doesn't say how they reach your on-call plumber.
 
-The [AI Receptionist](https://smith.ai/pricing/ai-receptionist) charges $3.00 a call after 25 free ones, or $150 for 75 calls on Pro, and speaks English and Spanish. The human [Virtual Front Desk](https://smith.ai/pricing/receptionists) costs $300 for 30 calls and charges $1.50 a call extra for booking. Neither has a setup fee. The plumbing page names ServiceTitan, and Smith.ai's help center has setup guides for ServiceTitan, Housecall Pro and Jobber.
+The [AI Receptionist](https://smith.ai/pricing/ai-receptionist) costs $50 a month for 25 calls on Basic, then $3.00 a call, or $150 for 75 calls on Pro, and speaks English and Spanish. The human [Virtual Front Desk](https://smith.ai/pricing/receptionists) costs $300 for 30 calls and charges $1.50 a call extra for booking. Neither has a setup fee. The plumbing page names ServiceTitan, and Smith.ai's help center has setup guides for ServiceTitan, Housecall Pro and Jobber.
 
 ### Jobber Receptionist: best for Jobber shops
 
-Jobber Receptionist is a $29 monthly add-on with 30 conversations, then $0.79 each. Jobber Plus includes unlimited use from $399 a month billed annually ([help article](https://help.getjobber.com/en/articles/receptionistpowered-by-jobber-ai/), July 2026). You need a Jobber plan and a Jobber phone number in the US, Canada or the UK, and you can forward your existing number to it.
+Jobber Receptionist is a $99 monthly add-on with 100 conversations, then $0.79 each, and Jobber Plus includes unlimited conversations ([help article](https://help.getjobber.com/en/articles/receptionistpowered-by-jobber-ai/), checked December 7, 2026). You need a Jobber plan and a Jobber phone number in the US, Canada or the UK, and you can forward your existing number to it.
 
 You list trigger words such as "emergency" or "urgent". When a caller uses one, Receptionist texts your escalation contact a transcript snippet or transfers the call. That contact's number must differ from your business number. It books through Jobber's online booking form, can answer texts, and doesn't count spam toward the limit.
 
@@ -119,7 +119,7 @@ Housecall Pro's help center calls [CSR AI](https://www.housecallpro.com/features
 
 ### Sameday AI: best for ServiceTitan shops with a budget
 
-Sameday AI starts at $449 a month for 500 minutes and $789 for 1,000, and publishes no overage rate ([pricing page](https://sameday.ai/pricing)). It's a certified ServiceTitan app that also connects to Housecall Pro, FieldRoutes and Service Fusion, and it books into the software during the call. Its [plumbing page](https://sameday.ai/industries/plumbing-industry) says it qualifies burst pipes, active leaks and no-water calls and transfers true emergencies to your on-call plumber. Multilingual voices come only on Enterprise.
+Sameday AI starts at $449 a month for 500 minutes and $789 for 1,000, and publishes no overage rate ([pricing page](https://sameday.ai/pricing)). Every plan includes English and Spanish. It's a certified ServiceTitan app that also connects to Housecall Pro, FieldRoutes and Service Fusion, and it books into the software during the call. Its [plumbing page](https://sameday.ai/industries/plumbing-industry) says it qualifies burst pipes, active leaks and no-water calls and transfers true emergencies to your on-call plumber. Other languages come only on Enterprise.
 
 [Avoca](https://www.avoca.ai/industries/plumbing) quotes prices on request and aims at larger shops. Its plumbing page shows a sample log in which Avoca marks a burst pipe flooding a basement and a kitchen sewer backup "Routed to Tech". Avoca is a certified ServiceTitan app, its [homepage](https://www.avoca.ai/) also names Housecall Pro, and its AI can hand calls to Avoca's human CSR team.
 
@@ -143,9 +143,9 @@ It doesn't sync with ServiceTitan, Housecall Pro or Jobber, and it books only in
 
 ## How much does an answering service for plumbers cost?
 
-At 40 three-minute calls a month, the live services here cost $127 to $485 and the AI services $30 to $149, with Sameday AI from $449. At 100 calls, the live services with complete published prices run $237.50 to $1,160 and the AI services $60 to $212.50, again with Sameday AI from $449. Setup fees and add-ons can raise both.
+An answering service for plumbers costs $127 to $497 a month for 40 three-minute calls with live agents, and $30 to $149 with AI, with Sameday AI from $449. At 100 calls, the live services with complete published prices run $237.50 to $1,190 and the AI services $60 to $212.50, again with Sameday AI from $449. Setup fees and add-ons can raise both.
 
-Housecall Pro and Avoca publish no prices, so we left them out. For more vendors and call volumes, see [how much an answering service costs](/blog/how-much-does-an-answering-service-cost/).
+Housecall Pro and Avoca publish no prices, and we couldn't confirm AnswerForce's on December 7, so we left all three out. For more vendors and call volumes, see [how much an answering service costs](/blog/how-much-does-an-answering-service-cost/).
 
 ### A quiet month (40 calls) and a hard-freeze month (100 calls)
 
@@ -155,11 +155,10 @@ Each line shows the cheapest option for 40 calls (120 minutes), then for 100 cal
 - **MAP Communications:** $179 for 125 minutes; $339 + 50 x $1.28 = $403. Telecom fees add $0.96, then $2.40.
 - **Specialty Answering Service:** $159 + 20 x $1.44 = $187.80; $269 + 80 x $1.44 = $384.20
 - **PATLive:** $189 + 20 x $2.09 = $230.80; $479 for 300 minutes
-- **AnswerForce:** $349 for 200 minutes, plus $75 setup once; $389 for 300 minutes
 - **Smith.ai Virtual Front Desk:** $300 + 10 x $11.50 = $415; $810 + 10 x $10.50 = $915. Booking on every call adds $60, then $150.
-- **Ruby:** $395 + 20 x $4.50 = $485; $720 + 100 x $4.40 = $1,160
-- **Smith.ai AI Receptionist:** Free plan, 15 extra calls x $3.00 = $45; Pro, $150 + 25 x $2.50 = $212.50
-- **Jobber Receptionist:** $29 + 10 x $0.79 = $36.90; $29 + 70 x $0.79 = $84.30, plus a Jobber plan
+- **Ruby:** $405 + 20 x $4.60 = $497; $740 + 100 x $4.50 = $1,190
+- **Smith.ai AI Receptionist:** Basic, $50 + 15 x $3.00 = $95; Pro, $150 + 25 x $2.50 = $212.50
+- **Jobber Receptionist:** $99 at both volumes, since 100 conversations are included, plus a Jobber plan
 - **Rosie:** $49, or $149 with booking and transfers; $149, because 300 minutes passes the $49 plan's 250
 - **Goodcall:** $79 at both volumes
 - **Sameday AI:** from $449 at both volumes
@@ -167,7 +166,7 @@ Each line shows the cheapest option for 40 calls (120 minutes), then for 100 cal
 
 ### Fees that change the bill
 
-AnswerForce charges $75 setup on Intro. A Message Center may charge for holidays, outcalls and patching. MAP adds telecom and holiday fees, SAS charges $0.10 a minute to patch calls to you, and Smith.ai's live booking costs $1.50 a call. Jobber Receptionist also needs a Jobber plan, and Rosie moves you up a plan when you pass your minutes.
+A Message Center may charge for holidays, outcalls and patching. MAP adds telecom and holiday fees, SAS charges $0.10 a minute to patch calls to you, and Smith.ai's live booking costs $1.50 a call. Jobber Receptionist also needs a Jobber plan, and Rosie moves you up a plan when you pass your minutes.
 
 LobbyStack has no setup fee on any plan. On Starter and Pro, owners can set a monthly overage spending cap, and LobbyStack sets none by default. Once spending reaches the cap, new calls get a busy signal.
 
@@ -186,7 +185,7 @@ A service that follows your on-call schedule can reach whoever is on duty that n
 | Smith.ai | AI follows your protocols for burst pipes, gas leaks and flooding; escalates to live receptionists | Not described | English, Spanish |
 | Jobber Receptionist | Trigger words text or transfer to an escalation contact | Not described | Not stated |
 | Housecall Pro CSR AI | Sends calls to a number you pick or an Assist Rep | Not described | Not stated |
-| Sameday AI | Qualifies burst pipes, active leaks and no-water calls; transfers emergencies to the on-call plumber | Round-robin queues and a nights-and-weekends line that rings every member | Multilingual on Enterprise |
+| Sameday AI | Qualifies burst pipes, active leaks and no-water calls; transfers emergencies to the on-call plumber | Round-robin queues and a nights-and-weekends line that rings every member | English, Spanish; more on Enterprise |
 | Avoca | Sample log shows burst pipe and sewer backup calls "Routed to Tech" | Not described | Not stated |
 | Goodcall | Routes on "burst pipe, flooding, and sewer backup"; tries up to three contacts | Not described | Not published |
 | Rosie | Can't dispatch plumbers; gives after-hours instructions and notifies you | Waterfall transfers on $299 | English, Spanish |
@@ -230,11 +229,11 @@ Pull call counts and average call length for your busiest and quietest months fr
 
 ### 2. Place three test calls before you sign
 
-Call each finalist three times: a 2 a.m. burst pipe with water still running, a sewer backup in a basement, and a water heater quote. Make one of them in Spanish if your customers speak it. Check who answered, what the summary said, and whether the on-call plumber got the call. Trials: PATLive 14 days, SAS 14 days or 200 minutes, Rosie 7 days, free trials at MAP and Housecall Pro, Smith.ai's AI Free plan, and LobbyStack Free, with 30 minutes a month and a US or Canadian number free for 14 days.
+Call each finalist three times: a 2 a.m. burst pipe with water still running, a sewer backup in a basement, and a water heater quote. Make one of them in Spanish if your customers speak it. Check who answered, what the summary said, and whether the on-call plumber got the call. Trials: PATLive 14 days, SAS 14 days or 200 minutes, Rosie 7 days, free trials at MAP and Housecall Pro, a 30-day money-back guarantee on Smith.ai's AI Basic plan, and LobbyStack Free, with 30 minutes a month and a US or Canadian number free for 14 days.
 
 ### 3. Read the terms for billing and fees
 
-A 20-second wrong number bills as a full minute at MAP, PATLive, Ruby and Rosie, and at AnswerForce after its first 30 short calls each cycle. SAS bills it by the second, and LobbyStack counts 20 seconds. Then check holiday, telecom and setup fees and the notice period. MAP wants written notice a month before your next invoice.
+A 20-second wrong number bills as a full minute at MAP, PATLive, Ruby and Rosie. SAS bills it by the second, and LobbyStack counts 20 seconds. Then check holiday, telecom and setup fees and the notice period. MAP wants written notice a month before your next invoice.
 
 ### 4. Keep your number with call forwarding
 
@@ -244,7 +243,7 @@ Forward your existing number from your carrier for overflow, after-hours or ever
 
 ### Is there a free answering service for plumbers?
 
-No live service in this list is free; trials come closest. Smith.ai's AI Free plan covers 25 real calls a month, then $3.00 a call. LobbyStack Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, so it can answer your business line for two weeks if you forward it.
+No live service in this list is free; trials come closest. Smith.ai's AI plans start at $50 a month for 25 calls, then $3.00 a call. LobbyStack Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, so it can answer your business line for two weeks if you forward it.
 
 ### Can I use an answering service only after hours?
 
@@ -264,7 +263,7 @@ Yes. AnswerForce, PATLive, MAP, SAS, Ruby, Rosie, A Message Center and Smith.ai'
 
 ## How we checked these services
 
-We read prices on October 9, 2026, and plumbing pages on October 10, each on the vendor's own site. We mark quote-only services as price on request, and we compare different billing units only at the call pattern above. We checked Ruby's overage rates in its help center on October 10, 2026. LobbyStack's figures come from its [pricing page](/pricing/). Some older lists quote prices that have since changed: Ruby's 50-minute plan costs $250 today. Our next price check is January 2027.
+We re-read every price on December 7, 2026. Plumbing-page details come from October 10, 2026, each on the vendor's own site. We mark quote-only services as price on request, and we compare different billing units only at the call pattern above. We checked Ruby's overage rates in its help center on December 7, 2026. LobbyStack's figures come from its [pricing page](/pricing/). Some older lists quote prices that have since changed: Ruby's 50-minute plan costs $255 today. Our next price check is March 2027.
 
 Sources:
 

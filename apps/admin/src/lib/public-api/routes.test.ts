@@ -1181,6 +1181,23 @@ describe("PATCH /business", () => {
     expect(response.status).toBe(400);
     expect(domain.updateBusinessForApi).not.toHaveBeenCalled();
   });
+
+  it("passes pronunciations through trimmed, and refuses malformed ones", async () => {
+    domain.updateBusinessForApi.mockResolvedValue({});
+    const response = await v1.updateBusiness(call("/business", { method: "PATCH", body: JSON.stringify({ pronunciations: [{ word: " Nguyen ", say_as: "win " }] }) }));
+    expect(response.status).toBe(200);
+    expect(domain.updateBusinessForApi).toHaveBeenCalledWith(expect.anything(), expect.anything(), { pronunciations: [{ word: "Nguyen", say_as: "win" }] });
+    for (const bad of [{ pronunciations: [{ word: "x" }] }, { pronunciations: [{ word: " ", say_as: "x" }] }, { pronunciations: [{ word: "x", say_as: "y", note: "z" }] }, { pronunciations: [{ word: "x".repeat(81), say_as: "y" }] }, { pronunciations: Array.from({ length: 51 }, (_, index) => ({ word: `w${index}`, say_as: "y" })) }, { pronunciations: "Nguyen" }]) {
+      expect((await v1.updateBusiness(call("/business", { method: "PATCH", body: JSON.stringify(bad) }))).status, JSON.stringify(bad).slice(0, 80)).toBe(400);
+    }
+    expect(domain.updateBusinessForApi).toHaveBeenCalledTimes(1);
+  });
+
+  it("needs business:write to change pronunciations", async () => {
+    domain.resolveApiKey.mockResolvedValue({ businessId: "5d0bd9a4-7e1c-4a51-9a50-8e1b2c3d4e5f", apiKeyId: "0b7c1d2e-3f40-4a51-8b62-7c83d94ea5b6", scopes: ["business:read"] });
+    expect((await v1.updateBusiness(call("/business", { method: "PATCH", body: JSON.stringify({ pronunciations: [] }) }))).status).toBe(403);
+    expect(domain.updateBusinessForApi).not.toHaveBeenCalled();
+  });
 });
 
 describe("GET /me", () => {

@@ -6,7 +6,7 @@ import { Check, CircleCheck, Copy, Globe, MoreHorizontal, Pause, Pencil, Play, P
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { isInterfaceLocale, widgetEmbedSnippet, type InterfaceLocale } from "@lobbystack/shared";
+import { isInterfaceLocale, parseWebsiteAddress, widgetEmbedSnippet, type InterfaceLocale } from "@lobbystack/shared";
 
 import { requestJson } from "@/lib/request-json";
 import { useActiveBusiness } from "@/hooks/use-active-business";
@@ -21,7 +21,7 @@ import { Button } from "./ui/button";
 import { Checkbox } from "./ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "./ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
-import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "./ui/field";
+import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "./ui/field";
 import { Input } from "./ui/input";
 import { NativeSelect, NativeSelectOption } from "./ui/native-select";
 import { WidgetKeyCardsSkeleton } from "./loading-skeletons";
@@ -63,11 +63,17 @@ function originsToText(origins: string[]): string {
   return origins.join(", ");
 }
 
-function draftFrom(row?: WidgetKeyRecord): WidgetDraft {
+/** The origin of the business's own website, which a new widget starts with. Null without a usable one. */
+function websiteOrigin(websiteUrl: string | null | undefined): string | null {
+  const url = websiteUrl ? parseWebsiteAddress(websiteUrl) : null;
+  return url && (url.protocol === "https:" || url.protocol === "http:") ? url.origin : null;
+}
+
+function draftFrom(row?: WidgetKeyRecord, website?: string | null): WidgetDraft {
   const config = row?.config ?? {};
   return {
     label: row?.label ?? "",
-    origins: originsToText(row?.allowedOrigins ?? []),
+    origins: row ? originsToText(row.allowedOrigins) : website ?? "",
     color: config.color ?? DEFAULT_COLOR,
     position: config.position ?? "bottom-right",
     title: config.title ?? "",
@@ -219,6 +225,7 @@ export function LiveWidgetSettingsSurface({ agentId, startAdding = false }: { ag
               key={editing.mode === "edit" ? editing.row.id : "new"}
               editing={editing}
               businessName={business?.name}
+              website={websiteOrigin(business?.websiteUrl)}
               embedOrigin={embedOrigin}
               pending={editing.mode === "edit" ? patch.isPending : create.isPending}
               error={editing.mode === "edit" ? (patch.isError ? patch.error.message : null) : (create.isError ? create.error.message : null)}
@@ -322,9 +329,11 @@ function SnippetBlock({ snippet, copied, onCopy, t }: { snippet: string; copied:
   );
 }
 
-function WidgetKeyForm({ editing, name, businessName, embedOrigin, pending, error, onCancel, onSubmit, t }: { editing: Editing; name: string; businessName: string | undefined; embedOrigin: string; pending: boolean; error: string | null; onCancel: () => void; onSubmit: (draft: WidgetDraft) => void; t: TFunction<"settings"> }) {
+function WidgetKeyForm({ editing, name, businessName, website, embedOrigin, pending, error, onCancel, onSubmit, t }: { editing: Editing; name: string; businessName: string | undefined; website: string | null; embedOrigin: string; pending: boolean; error: string | null; onCancel: () => void; onSubmit: (draft: WidgetDraft) => void; t: TFunction<"settings"> }) {
   const row = editing.mode === "edit" ? editing.row : undefined;
-  const [draft, setDraft] = useState<WidgetDraft>(() => draftFrom(row));
+  const [draft, setDraft] = useState<WidgetDraft>(() => draftFrom(row, website));
+  const [submitted, setSubmitted] = useState(false);
+  const originsMissing = submitted && !draft.origins.trim();
   // The hex box can hold a half-typed color; the draft only takes a whole one.
   const [colorText, setColorText] = useState(draft.color);
   const [snippetCopied, copySnippet] = useCopy();
@@ -332,12 +341,13 @@ function WidgetKeyForm({ editing, name, businessName, embedOrigin, pending, erro
   const set = (patch: Partial<WidgetDraft>) => setDraft((current) => ({ ...current, ...patch }));
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    setSubmitted(true);
     if (!draft.origins.trim()) return;
     onSubmit(draft);
   };
 
   return (
-    <form className="flex min-h-0 flex-1 flex-col" onSubmit={submit}>
+    <form className="flex min-h-0 flex-1 flex-col" noValidate onSubmit={submit}>
       <DialogHeader className="border-b px-6 pt-6 pb-4">
         <DialogTitle>{row ? t("widget:manage.editTitle", { name }) : t("widget:manage.newKey")}</DialogTitle>
       </DialogHeader>
@@ -350,10 +360,11 @@ function WidgetKeyForm({ editing, name, businessName, embedOrigin, pending, erro
                 <FieldLabel htmlFor={`${id}-label`}>{t("widget.fields.label")}</FieldLabel>
                 <Input id={`${id}-label`} value={draft.label} onChange={(event) => set({ label: event.target.value })} placeholder={t("widget.fields.labelPlaceholder")} />
               </Field>
-              <Field>
+              <Field data-invalid={originsMissing || undefined}>
                 <FieldLabel htmlFor={`${id}-origins`}>{t("widget.fields.origins")}</FieldLabel>
-                <Input id={`${id}-origins`} value={draft.origins} onChange={(event) => set({ origins: event.target.value })} placeholder="https://example.com, https://www.example.com" required dir="ltr" />
+                <Input aria-describedby={originsMissing ? `${id}-origins-error` : undefined} aria-invalid={originsMissing || undefined} id={`${id}-origins`} value={draft.origins} onChange={(event) => set({ origins: event.target.value })} placeholder="https://example.com, https://www.example.com" required dir="ltr" />
                 <FieldDescription>{t("widget:manage.originsHint")}</FieldDescription>
+                {originsMissing ? <FieldError id={`${id}-origins-error`}>{t("widget.fields.originsRequired")}</FieldError> : null}
               </Field>
             </FieldGroup>
           </FieldSet>
@@ -445,7 +456,7 @@ function WidgetKeyForm({ editing, name, businessName, embedOrigin, pending, erro
       <DialogFooter className="items-center border-t px-6 py-4">
         {error ? <p className="mr-auto type-body text-destructive" role="alert">{error}</p> : null}
         <Button type="button" variant="outline" onClick={onCancel}>{t("widget:manage.cancel")}</Button>
-        <Button type="submit" loading={pending} loadingLabel={t(editing.mode === "edit" ? "common:pending.saving" : "common:pending.creating")} disabled={!draft.origins.trim()}>{row ? t("widget.keys.save") : t("widget.create.action")}</Button>
+        <Button type="submit" loading={pending} loadingLabel={t(editing.mode === "edit" ? "common:pending.saving" : "common:pending.creating")}>{row ? t("widget.keys.save") : t("widget.create.action")}</Button>
       </DialogFooter>
     </form>
   );

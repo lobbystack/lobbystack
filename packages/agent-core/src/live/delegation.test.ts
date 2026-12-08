@@ -213,15 +213,27 @@ describe("live delegation", () => {
   describe("an unanswered question in a structured answer", () => {
     const fields = { answer: "The clinic doesn't list allergy testing.", nextStep: "Would you like me to take a message for the team?", nextStepOffersMessage: true, callerDeclinedMessage: false, callerAskedForTeam: false, callerLeavingMessage: false, unansweredQuestion: "Do you do allergy testing?" };
 
-    it("saves it and speaks the answer, with no tool call", async () => {
-      const { timing, commentary, calls } = await delegate([reply(JSON.stringify(fields))], "Do you do allergy testing?", { structuredLiveAnswers: true });
+    it("saves it after a search found passages, and speaks the answer, with no save tool call", async () => {
+      const { timing, commentary, calls } = await delegate([toolCall("searchKnowledge", { query: "allergy testing" }), reply(JSON.stringify(fields))], "Do you do allergy testing?", { structuredLiveAnswers: true });
 
-      expect(calls).toHaveLength(1);
-      expect(calls[0]!.tools?.map((tool) => tool.name)).not.toContain("saveUnansweredQuestion");
+      expect(calls).toHaveLength(2);
+      for (const call of calls) expect(call.tools?.map((tool) => tool.name)).not.toContain("saveUnansweredQuestion");
       await vi.waitFor(() => expect(domain.recordUnansweredQuestion).toHaveBeenCalledTimes(1));
       expect(domain.recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), { businessId: snapshot.businessId, question: "Do you do allergy testing?", channel: "voice", callId: "call_1" });
       expect(commentary.content).toBe("The clinic doesn't list allergy testing. Would you like me to take a message for the team?");
-      expect(timing).toMatchObject({ tools: [], modelSteps: 1, directAnswer: false, failed: false });
+      expect(timing).toMatchObject({ tools: ["searchKnowledge"], modelSteps: 2, directAnswer: false, failed: false });
+    });
+
+    // On a German web call on 2026-12-06, the answer said the business's
+    // information didn't cover Teams forwarding without searching, and the
+    // question reached the list, though the Help Center answers it.
+    it("saves nothing when no search ran in the request, and still speaks the answer", async () => {
+      const { timing, commentary } = await delegate([reply(JSON.stringify(fields))], "Do you do allergy testing?", { structuredLiveAnswers: true });
+
+      expect(commentary.content).toBe("The clinic doesn't list allergy testing. Would you like me to take a message for the team?");
+      expect(timing).toMatchObject({ tools: [], modelSteps: 1, failed: false });
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(domain.recordUnansweredQuestion).not.toHaveBeenCalled();
     });
 
     it("saves nothing for an answer that has it, or after a search that found nothing or failed", async () => {
@@ -234,6 +246,32 @@ describe("live delegation", () => {
       await vi.waitFor(() => expect(domain.recordUnansweredQuestion).toHaveBeenCalledTimes(1));
       expect(domain.recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ question: "allergy testing" }));
     });
+
+    // After an empty search, the agent searches once more in other words. Each
+    // search, and the answer's question, put the same question on the list.
+    const search = (query: string, id: string): LanguageModelV4GenerateResult => ({ ...toolCall("searchKnowledge", { query }), content: [{ type: "tool-call", toolCallId: id, toolName: "searchKnowledge", input: JSON.stringify({ query }) }] });
+    it.each([
+      ["found nothing either", { outcome: "empty", matches: [] }],
+      ["found passages that don't answer", { outcome: "found", matches: [{ title: "Services", content: "Checkups and vaccinations." }] }],
+    ])("saves one question when a search found nothing and the next %s", async (_case, second) => {
+      domain.searchKnowledgeEvidence.mockResolvedValueOnce({ outcome: "empty", matches: [] }).mockResolvedValueOnce(second as never);
+      await delegate([search("allergy testing", "call_1"), search("allergy panel", "call_2"), reply(JSON.stringify(fields))], "Do you do allergy testing?", { structuredLiveAnswers: true });
+
+      await vi.waitFor(() => expect(domain.recordUnansweredQuestion).toHaveBeenCalled());
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(domain.recordUnansweredQuestion).toHaveBeenCalledTimes(1);
+      expect(domain.recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ question: "allergy testing" }));
+    });
+
+    it("saves one question when two searches in the same step found nothing", async () => {
+      domain.searchKnowledgeEvidence.mockResolvedValueOnce({ outcome: "empty", matches: [] }).mockResolvedValueOnce({ outcome: "empty", matches: [] });
+      const both = { ...search("allergy testing", "call_1"), content: [...search("allergy testing", "call_1").content, ...search("allergy panel", "call_2").content] };
+      await delegate([both, reply(JSON.stringify(fields))], "Do you do allergy testing?", { structuredLiveAnswers: true });
+
+      await vi.waitFor(() => expect(domain.recordUnansweredQuestion).toHaveBeenCalled());
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(domain.recordUnansweredQuestion).toHaveBeenCalledTimes(1);
+    });
   });
 
   // An endpoint without structured answers keeps the tool. The loop stops
@@ -245,12 +283,30 @@ describe("live delegation", () => {
       usage,
       warnings: [],
     };
-    const { timing, commentary, calls } = await delegate([saveAndReply, reply("unused")], "Do you do allergy testing?");
+    const { timing, commentary, calls } = await delegate([toolCall("searchKnowledge", { query: "allergy testing" }), saveAndReply, reply("unused")], "Do you do allergy testing?");
 
-    expect(calls).toHaveLength(1);
+    expect(calls).toHaveLength(2);
     await vi.waitFor(() => expect(domain.recordUnansweredQuestion).toHaveBeenCalledTimes(1));
     expect(commentary.content).toBe("The clinic doesn't list allergy testing.");
-    expect(timing).toMatchObject({ tools: ["saveUnansweredQuestion"], modelSteps: 1, directAnswer: false, failed: false });
+    expect(timing).toMatchObject({ tools: ["searchKnowledge", "saveUnansweredQuestion"], modelSteps: 2, directAnswer: false, failed: false });
+  });
+
+  // Without a search, the tool refuses the save and tells the agent to search
+  // first, so the agent searches and writes its reply again.
+  it("refuses a save with no search first, then searches and saves, without structured answers", async () => {
+    const saveAndReply = (text: string): LanguageModelV4GenerateResult => ({
+      content: [{ type: "tool-call", toolCallId: `call_save_${text.length}`, toolName: "saveUnansweredQuestion", input: JSON.stringify({ question: "Do you do allergy testing?" }) }, { type: "text", text }],
+      finishReason: { unified: "tool-calls", raw: undefined },
+      usage,
+      warnings: [],
+    });
+    const { timing, commentary, calls } = await delegate([saveAndReply("I don't know."), toolCall("searchKnowledge", { query: "allergy testing" }), saveAndReply("The clinic doesn't list allergy testing."), reply("unused")], "Do you do allergy testing?");
+
+    expect(calls).toHaveLength(3);
+    expect(JSON.stringify(calls[1]!.prompt)).toContain("search for it with searchKnowledge first");
+    await vi.waitFor(() => expect(domain.recordUnansweredQuestion).toHaveBeenCalledTimes(1));
+    expect(commentary.content).toBe("The clinic doesn't list allergy testing.");
+    expect(timing).toMatchObject({ tools: ["saveUnansweredQuestion", "searchKnowledge", "saveUnansweredQuestion"], modelSteps: 3, failed: false });
   });
 
   it("still speaks a reply the model wrote as plain sentences", async () => {

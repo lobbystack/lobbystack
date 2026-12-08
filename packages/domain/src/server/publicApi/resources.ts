@@ -38,6 +38,7 @@ import {
   type ApiStaff,
   type ApiWebhookEndpoint,
   type ApiWidgetKey,
+  storedPronunciations,
 } from "@lobbystack/shared";
 
 import { resolveCallOutcome, STAFF_ANSWERED_DISPOSITION } from "../callOutcome";
@@ -133,6 +134,7 @@ export async function loadBusinessResource(tx: DatabaseTransaction, businessId: 
       const day = weekdays[row.dayOfWeek];
       return day && row.closeMinutes > row.openMinutes ? [{ day, open: minutesToClock(row.openMinutes), close: minutesToClock(row.closeMinutes) }] : [];
     }),
+    pronunciations: storedPronunciations(business.pronunciations).map(({ word, sayAs }) => ({ word, say_as: sayAs })),
     created_at: iso(business.createdAt),
     updated_at: iso(business.updatedAt),
   };

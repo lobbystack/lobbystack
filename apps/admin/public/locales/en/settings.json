@@ -36,6 +36,7 @@
       "label": "Name",
       "labelPlaceholder": "Main website",
       "origins": "Websites",
+      "originsRequired": "Enter a website address.",
       "color": "Accent color",
       "position": "Position",
       "title": "Title",

@@ -1,9 +1,9 @@
 ---
 title: "Atención telefónica para plomeros: las mejores de 2026"
 seoTitle: "Recepcionista virtual para plomeros: precios 2026"
-description: "Recepcionista virtual para plomeros: compare servicios de atención telefónica con personas y con IA por precio, tuberías reventadas, guardias y ServiceTitan o Jobber."
+description: "Atención telefónica para plomeros y empresas de plomería: compare servicios con personas y con IA, con precios de diciembre de 2026, tuberías reventadas y guardias."
 pubDate: 2026-10-10T09:00:00-04:00
-updatedDate: 2026-10-10T09:00:00-04:00
+updatedDate: 2026-12-07T09:00:00-05:00
 author: "Equipo de LobbyStack"
 category: "Comparativas"
 featured: false
@@ -13,11 +13,11 @@ locale: "es"
 canonicalSlug: "best-plumbing-answering-services"
 ---
 
-En octubre de 2026, el mejor servicio de **atención telefónica para plomeros**, con una persona o con una **recepcionista virtual**, depende de quién debe contestar una tubería reventada a las 2 a. m. A Message Center, MAP Communications y Specialty Answering Service ponen agentes en vivo y siguen su calendario de guardias. Si los trabajos deben quedar en ServiceTitan, Housecall Pro o Jobber, vea AnswerForce, PATLive, Smith.ai o la recepcionista con IA de su propio software.
+Un servicio de **atención telefónica para plomeros** contesta sus llamadas, separa las tuberías reventadas y los regresos de aguas negras de los trabajos de rutina, y hace llegar las urgencias al plomero de guardia. Al 7 de diciembre de 2026, los servicios con personas cuestan de $127 a $497 al mes por 40 llamadas de tres minutos, y una **recepcionista virtual** con IA de $30 a $149. A Message Center, MAP Communications y Specialty Answering Service ponen agentes en vivo y siguen su calendario de guardias. Si los trabajos deben quedar en ServiceTitan, Housecall Pro o Jobber, vea AnswerForce, PATLive, Smith.ai o la recepcionista con IA de su propio software.
 
 LobbyStack publica esta lista y vende una recepcionista con IA. Por eso la encontrará en la sección de IA, con sus límites a la vista. No se conecta a ningún software de gestión de servicios de campo.
 
-**Precios revisados el 9 de octubre de 2026.** Ese día leímos cada precio en la página de precios del propio proveedor, en dólares estadounidenses y sin impuestos, y el 10 de octubre leímos la página de plomería de cada uno. Para otros oficios, vea los [mejores servicios para contratistas](/es/blog/best-answering-services-for-contractors/) o los [servicios para climatización](/es/blog/best-hvac-answering-services/).
+**Precios revisados el 7 de diciembre de 2026.** Ese día leímos cada precio en la página de precios del propio proveedor, en dólares estadounidenses y sin impuestos. La página de plomería de cada uno la leímos el 10 de octubre de 2026. Para otros oficios, vea los [mejores servicios para contratistas](/es/blog/best-answering-services-for-contractors/) o los [servicios para climatización](/es/blog/best-hvac-answering-services/).
 
 ## ¿Qué servicio de atención telefónica para plomeros le conviene?
 
@@ -28,8 +28,8 @@ Elija según quién debe contestar cuando el agua atraviesa un techo y en qué s
 - **MAP Communications, el excedente más bajo:** $1.28 por minuto adicional en sus planes de $339 y $649, más un Roster Service que sigue su calendario de guardias.
 - **AnswerForce, el mejor para integraciones de software:** agentes humanos en inglés y español, con ServiceTitan, Housecall Pro, Jobber y Workiz en su página de plomería.
 - **PATLive, la mejor tarifa publicada:** 11 niveles, una prueba de 14 días, sin contrato, y ocho programas en su página de plomería.
-- **Smith.ai, la mejor IA con recepcionistas en vivo detrás:** 25 llamadas de IA gratis al mes, y las tuberías reventadas e inundaciones pasan a recepcionistas humanos.
-- **Jobber Receptionist y Housecall Pro CSR AI, los mejores para empresas que ya usan ese software:** Jobber cobra $29 al mes por 30 conversaciones, y Housecall Pro no publica su precio.
+- **Smith.ai, la mejor IA con recepcionistas en vivo detrás:** $50 al mes por 25 llamadas de IA, y las tuberías reventadas e inundaciones pasan a recepcionistas humanos.
+- **Jobber Receptionist y Housecall Pro CSR AI, los mejores para empresas que ya usan ese software:** Jobber cobra $99 al mes por 100 conversaciones, y Housecall Pro no publica su precio.
 - **Goodcall, el mejor para clientes que vuelven a llamar:** $79 al mes por 100 personas distintas que llaman, y enrutamiento por palabras clave como "burst pipe" (tubería reventada) y "sewer backup" (regreso de aguas negras).
 - **LobbyStack (nuestro), el mejor para empresas que reservan en Google Calendar, Cal.com o Calendly y reciben llamadas en muchos idiomas:** $30 al mes por 150 minutos, sin tarifa de configuración, y llamadas contestadas en el idioma de quien llama, en más de 70 idiomas.
 
@@ -37,19 +37,19 @@ Elija según quién debe contestar cuando el agua atraviesa un techo y en qué s
 
 La tabla cubre siete servicios con personas y ocho de IA o híbridos. Cobran por llamada, por minuto, por segundo, por persona distinta que llama o por conversación, así que las dos últimas columnas ponen precio a cada servicio con el mismo patrón de llamadas.
 
-**Supuestos:** 3 minutos por llamada (supuesto nuestro, no dato del proveedor), todas las llamadas contestadas, cada llamada de una persona distinta, el plan más barato o el plan más excedente que cubre el volumen, sin recargos por días festivos, en dólares estadounidenses sin impuestos y con precios al 9 de octubre de 2026.
+**Supuestos:** 3 minutos por llamada (supuesto nuestro, no dato del proveedor), todas las llamadas contestadas, cada llamada de una persona distinta, el plan más barato o el plan más excedente que cubre el volumen, sin recargos por días festivos, en dólares estadounidenses sin impuestos y con precios al 7 de diciembre de 2026.
 
 | Servicio | Quién contesta | Precio de entrada | Unidad de facturación | Tarifa de configuración | 40 llamadas (120 min) | 100 llamadas (300 min) |
 |---|---|---|---|---|---|---|
 | [A Message Center](https://amessagecenter.com/pricing) | Personas, centrado en oficios | $47/mes + $2.00 por llamada | Por llamada | No indicada | $127 | $237.50 |
-| [AnswerForce](https://www.answerforce.com/plans-direct) | Solo personas | $349/mes por 200 min | Por minuto, redondeado hacia arriba | $75 solo en Intro | $349 + $75 de configuración | $389 |
+| [AnswerForce](https://www.answerforce.com/plans-direct) | Solo personas | Precio a consultar | No confirmada | No confirmada | Precio a consultar | Precio a consultar |
 | [PATLive](https://www.patlive.com/pricing/) | Personas | $49/mes + $2.99/min | Primer minuto, luego tramos de 6 segundos | Ninguna publicada | $230.80 | $479 |
 | [MAP Communications](https://www.mapcommunications.com/pricing/) | Personas | $49/mes + $1.37/min | Minutos completos, redondeados hacia arriba | No indicada | $179 + cargo de telecomunicaciones | $403 + cargo de telecomunicaciones |
 | [Specialty Answering Service](https://www.specialtyansweringservice.net/pricing/) | Personas | $44/mes + $1.54/min | Por segundo | $0 | $187.80 | $384.20 |
-| [Ruby](https://www.ruby.com/plans-and-pricing/) | Personas | $250/mes por 50 min | 60 segundos, redondeado hacia arriba | Ninguna | $485 | $1,160 |
+| [Ruby](https://www.ruby.com/plans-and-pricing/) | Personas | $255/mes por 50 min | 60 segundos, redondeado hacia arriba | Ninguna | $497 | $1,190 |
 | [Smith.ai Virtual Front Desk](https://smith.ai/pricing/receptionists) | Recepcionistas en vivo | $300/mes por 30 llamadas | Por llamada | Ninguna | $415 | $915 |
-| [Smith.ai AI Receptionist](https://smith.ai/pricing/ai-receptionist) | IA, con paso a personas | $0 por 25 llamadas | Por llamada | Ninguna | $45 (Free), o $150 en Pro | $212.50 |
-| [Jobber Receptionist](https://help.getjobber.com/en/articles/receptionistpowered-by-jobber-ai/) | IA dentro de Jobber | Complemento de $29/mes por 30 conversaciones | Por conversación | Ninguna publicada | $36.90 + plan de Jobber | $84.30 + plan de Jobber |
+| [Smith.ai AI Receptionist](https://smith.ai/pricing/ai-receptionist) | IA, con paso a personas | $50/mes por 25 llamadas | Por llamada | Ninguna | $95 | $212.50 |
+| [Jobber Receptionist](https://help.getjobber.com/en/articles/receptionistpowered-by-jobber-ai/) | IA dentro de Jobber | Complemento de $99/mes por 100 conversaciones | Por conversación | Ninguna publicada | $99 + plan de Jobber | $99 + plan de Jobber |
 | [Housecall Pro CSR AI](https://www.housecallpro.com/features/ai-team/csr-ai/) | IA dentro de Housecall Pro | Precio no publicado | No publicada | Ninguna publicada | No publicado | No publicado |
 | [Sameday AI](https://sameday.ai/pricing) | IA para servicios del hogar | Desde $449/mes por 500 min | No indicada | No indicada | Desde $449 | Desde $449 |
 | [Avoca](https://www.avoca.ai/industries/plumbing) | IA, con un equipo humano | Precio a consultar | No publicada | No publicada | Precio a consultar | Precio a consultar |
@@ -73,7 +73,7 @@ La página nombra ServiceTitan, Housecall Pro, Jobber, FieldEdge y ServiceFusion
 
 AnswerForce solo usa agentes humanos, en inglés y español. Su [página de plomería](https://www.answerforce.com/plumbing-answering-service) cubre destapes, líneas de gas, agua y drenaje, y promete contestar las urgencias "middle-of-the-night" (de madrugada). Los agentes agendan citas en un sistema integrado, y la página nombra ServiceTitan, Workiz, Jobber, Housecall Pro, FieldPulse y Service Fusion entre 15 herramientas. No explica cómo localizan a su plomero de guardia, así que pregúntelo.
 
-Los enlaces principales de precios de AnswerForce piden registrarse, pero su [página de planes](https://www.answerforce.com/plans-direct) muestra los precios sin registro. El plan Intro de $349 lleva una tarifa de configuración de $75, y el plan de $389 por 300 minutos no la tiene. AnswerForce redondea las llamadas al minuto siguiente, pero las primeras 30 interacciones de menos de 30 segundos de cada ciclo no cuestan nada.
+En octubre, la [página de planes](https://www.answerforce.com/plans-direct) de AnswerForce mostraba precios. El 7 de diciembre de 2026 nos envió a la página principal canadiense de AnswerForce, sin precios, así que pida por escrito una cotización, la tarifa de configuración y la unidad de cobro.
 
 ### PATLive: la mejor tarifa publicada
 
@@ -95,7 +95,7 @@ La página menciona personal que habla inglés y español, y no nombra ningún s
 
 ### Ruby: el mejor para atender en español a cualquier hora
 
-Los planes de Ruby solo cambian en minutos, de $250 por 50 a $1,725 por 500 ([página de precios](https://www.ruby.com/plans-and-pricing/)). Todos incluyen español las 24 horas, sin tarifa de configuración ni recargo fuera de horario, y Ruby no cobra las llamadas automáticas que bloquea su filtro. Su [página de plomería](https://www.ruby.com/industries/plumbing/) menciona una tubería reventada a media noche y dice que las recepcionistas están capacitadas para urgencias. Habla de integrarse con su software de agenda sin nombrar ninguno, y no describe el despacho a un plomero de guardia. Los minutos incluidos cuestan de $3.45 a $5.00 cada uno, lo más alto de esta lista. El minuto adicional cuesta de $4.00 a $5.40 según el plan ([centro de ayuda](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan), revisado el 10 de octubre de 2026). Ruby redondea cada llamada a 60 segundos y cobra las notas posteriores a la llamada como tiempo de llamada (términos, marzo de 2026).
+Los planes de Ruby solo cambian en minutos, de $255 por 50 a $1,770 por 500 ([página de precios](https://www.ruby.com/plans-and-pricing/)). Todos incluyen español las 24 horas, sin tarifa de configuración ni recargo fuera de horario, y Ruby no cobra las llamadas automáticas que bloquea su filtro. Su [página de plomería](https://www.ruby.com/industries/plumbing/) menciona una tubería reventada a media noche y dice que las recepcionistas están capacitadas para urgencias. Habla de integrarse con su software de agenda sin nombrar ninguno, y no describe el despacho a un plomero de guardia. Los minutos incluidos cuestan de $3.54 a $5.10 cada uno, lo más alto de esta lista. El minuto adicional cuesta de $4.10 a $5.55 según el plan ([centro de ayuda](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan), revisado el 7 de diciembre de 2026). Ruby redondea cada llamada a 60 segundos y cobra las notas posteriores a la llamada como tiempo de llamada (términos, marzo de 2026).
 
 ## ¿Existe una recepcionista virtual con IA para plomeros?
 
@@ -105,11 +105,11 @@ Sí. Jobber y Housecall Pro venden recepcionistas con IA dentro de su propio sof
 
 La [página de plomería](https://smith.ai/industries/plumbers-answering-service) de Smith.ai dice que su IA sigue sus protocolos de urgencia, con tuberías reventadas, fugas de gas e inundaciones como ejemplos. Las preguntas de entrada cubren la gravedad y los daños por agua, y las urgencias pasan a recepcionistas humanos en Norteamérica que se coordinan con su equipo. La página no dice cómo localizan a su plomero de guardia.
 
-El [AI Receptionist](https://smith.ai/pricing/ai-receptionist) cobra $3.00 por llamada después de las 25 gratis, o $150 por 75 llamadas en Pro, y habla inglés y español. El [Virtual Front Desk](https://smith.ai/pricing/receptionists), con personas, cuesta $300 por 30 llamadas y cobra $1.50 extra por llamada para agendar citas. Ninguno tiene tarifa de configuración. La página de plomería nombra ServiceTitan, y el centro de ayuda de Smith.ai tiene guías de configuración para ServiceTitan, Housecall Pro y Jobber.
+El [AI Receptionist](https://smith.ai/pricing/ai-receptionist) cuesta $50 al mes por 25 llamadas en Basic, luego $3.00 por llamada, o $150 por 75 llamadas en Pro, y habla inglés y español. El [Virtual Front Desk](https://smith.ai/pricing/receptionists), con personas, cuesta $300 por 30 llamadas y cobra $1.50 extra por llamada para agendar citas. Ninguno tiene tarifa de configuración. La página de plomería nombra ServiceTitan, y el centro de ayuda de Smith.ai tiene guías de configuración para ServiceTitan, Housecall Pro y Jobber.
 
 ### Jobber Receptionist: el mejor para empresas que usan Jobber
 
-Jobber Receptionist es un complemento de $29 al mes con 30 conversaciones, y luego $0.79 cada una. Jobber Plus lo incluye sin límite desde $399 al mes con pago anual ([artículo de ayuda](https://help.getjobber.com/en/articles/receptionistpowered-by-jobber-ai/), julio de 2026). Necesita un plan de Jobber y un número de Jobber en Estados Unidos, Canadá o el Reino Unido, al que puede desviar su número actual.
+Jobber Receptionist es un complemento de $99 al mes con 100 conversaciones, y luego $0.79 cada una. Jobber Plus lo incluye sin límite de conversaciones ([artículo de ayuda](https://help.getjobber.com/en/articles/receptionistpowered-by-jobber-ai/), revisado el 7 de diciembre de 2026). Necesita un plan de Jobber y un número de Jobber en Estados Unidos, Canadá o el Reino Unido, al que puede desviar su número actual.
 
 Usted define palabras clave como "emergency" o "urgent". Cuando alguien las dice, Receptionist envía a su contacto de escalamiento un mensaje de texto con un fragmento de la transcripción, o le transfiere la llamada. El número de ese contacto debe ser distinto al de su negocio. Agenda con el formulario de reservas en línea de Jobber, puede contestar mensajes de texto y no cuenta el spam dentro del límite.
 
@@ -119,7 +119,7 @@ El centro de ayuda de Housecall Pro describe [CSR AI](https://www.housecallpro.c
 
 ### Sameday AI: el mejor para empresas con ServiceTitan y margen para invertir
 
-Sameday AI empieza en $449 al mes por 500 minutos y $789 por 1,000, y no publica tarifa de excedente ([página de precios](https://sameday.ai/pricing)). Es una app certificada de ServiceTitan que también se conecta a Housecall Pro, FieldRoutes y Service Fusion, y reserva en el software durante la llamada. Su [página de plomería](https://sameday.ai/industries/plumbing-industry) dice que califica tuberías reventadas, fugas activas y llamadas sin agua, y transfiere las urgencias reales a su plomero de guardia. Las voces multilingües solo vienen en Enterprise.
+Sameday AI empieza en $449 al mes por 500 minutos y $789 por 1,000, y no publica tarifa de excedente ([página de precios](https://sameday.ai/pricing)). Todos los planes incluyen inglés y español. Es una app certificada de ServiceTitan que también se conecta a Housecall Pro, FieldRoutes y Service Fusion, y reserva en el software durante la llamada. Su [página de plomería](https://sameday.ai/industries/plumbing-industry) dice que califica tuberías reventadas, fugas activas y llamadas sin agua, y transfiere las urgencias reales a su plomero de guardia. Otros idiomas solo vienen en Enterprise.
 
 [Avoca](https://www.avoca.ai/industries/plumbing) da precios a consulta y apunta a empresas grandes. Su página de plomería muestra un registro de ejemplo en el que Avoca marca como "Routed to Tech" (enviado al técnico) una tubería reventada que inunda un sótano y un regreso de aguas negras en una cocina. Avoca es una app certificada de ServiceTitan, su [página principal](https://www.avoca.ai/) también nombra Housecall Pro, y su IA puede pasar llamadas al equipo humano de Avoca.
 
@@ -143,9 +143,9 @@ No se sincroniza con ServiceTitan, Housecall Pro ni Jobber, y solo reserva en Go
 
 ## ¿Cuánto cuesta la atención telefónica para plomeros?
 
-Con 40 llamadas de tres minutos al mes, los servicios con personas de esta lista cuestan de $127 a $485 y los de IA de $30 a $149, con Sameday AI desde $449. Con 100 llamadas, los servicios con personas que publican precios completos van de $237.50 a $1,160 y los de IA de $60 a $212.50, de nuevo con Sameday AI desde $449. Las tarifas de configuración y los complementos pueden subir ambos.
+Un servicio de atención telefónica para plomeros cuesta de $127 a $497 al mes por 40 llamadas de tres minutos con personas, y de $30 a $149 con IA, con Sameday AI desde $449. Con 100 llamadas, los servicios con personas que publican precios completos van de $237.50 a $1,190 y los de IA de $60 a $212.50, de nuevo con Sameday AI desde $449. Las tarifas de configuración y los complementos pueden subir ambos.
 
-Housecall Pro y Avoca no publican precios, así que los dejamos fuera. Para más proveedores y volúmenes, vea [cuánto cuesta un servicio de atención telefónica](/es/blog/how-much-does-an-answering-service-cost/).
+Housecall Pro y Avoca no publican precios, y no pudimos confirmar los de AnswerForce el 7 de diciembre, así que dejamos fuera a los tres. Para más proveedores y volúmenes, vea [cuánto cuesta un servicio de atención telefónica](/es/blog/how-much-does-an-answering-service-cost/).
 
 ### Un mes tranquilo (40 llamadas) y un mes de heladas (100 llamadas)
 
@@ -155,11 +155,10 @@ Cada línea muestra la opción más barata para 40 llamadas (120 minutos) y lueg
 - **MAP Communications:** $179 por 125 minutos; $339 + 50 x $1.28 = $403. Los cargos de telecomunicaciones suman $0.96, y luego $2.40.
 - **Specialty Answering Service:** $159 + 20 x $1.44 = $187.80; $269 + 80 x $1.44 = $384.20
 - **PATLive:** $189 + 20 x $2.09 = $230.80; $479 por 300 minutos
-- **AnswerForce:** $349 por 200 minutos, más $75 de configuración una vez; $389 por 300 minutos
 - **Smith.ai Virtual Front Desk:** $300 + 10 x $11.50 = $415; $810 + 10 x $10.50 = $915. Agendar en cada llamada suma $60, y luego $150.
-- **Ruby:** $395 + 20 x $4.50 = $485; $720 + 100 x $4.40 = $1,160
-- **Smith.ai AI Receptionist:** plan Free, 15 llamadas extra x $3.00 = $45; Pro, $150 + 25 x $2.50 = $212.50
-- **Jobber Receptionist:** $29 + 10 x $0.79 = $36.90; $29 + 70 x $0.79 = $84.30, más un plan de Jobber
+- **Ruby:** $405 + 20 x $4.60 = $497; $740 + 100 x $4.50 = $1,190
+- **Smith.ai AI Receptionist:** Basic, $50 + 15 x $3.00 = $95; Pro, $150 + 25 x $2.50 = $212.50
+- **Jobber Receptionist:** $99 en ambos volúmenes, porque incluye 100 conversaciones, más un plan de Jobber
 - **Rosie:** $49, o $149 con reservas y transferencias; $149, porque 300 minutos superan los 250 del plan de $49
 - **Goodcall:** $79 en ambos volúmenes
 - **Sameday AI:** desde $449 en ambos volúmenes
@@ -167,7 +166,7 @@ Cada línea muestra la opción más barata para 40 llamadas (120 minutos) y lueg
 
 ### Cargos que cambian la factura
 
-AnswerForce cobra $75 de configuración en Intro. A Message Center puede cobrar días festivos, llamadas salientes y conexiones. MAP agrega cargos de telecomunicaciones y de días festivos, SAS cobra $0.10 por minuto para conectarle una llamada, y agendar con personas en Smith.ai cuesta $1.50 por llamada. Jobber Receptionist además requiere un plan de Jobber, y Rosie lo sube de plan cuando se pasa de sus minutos.
+A Message Center puede cobrar días festivos, llamadas salientes y conexiones. MAP agrega cargos de telecomunicaciones y de días festivos, SAS cobra $0.10 por minuto para conectarle una llamada, y agendar con personas en Smith.ai cuesta $1.50 por llamada. Jobber Receptionist además requiere un plan de Jobber, y Rosie lo sube de plan cuando se pasa de sus minutos.
 
 LobbyStack no tiene tarifa de configuración en ningún plan. En Starter y Pro, los dueños pueden fijar un tope mensual de gasto en excedentes, y LobbyStack no fija ninguno por defecto. Cuando el gasto llega al tope, las llamadas nuevas reciben tono de ocupado.
 
@@ -186,7 +185,7 @@ Un servicio que sigue su calendario de guardias puede localizar a quien esté de
 | Smith.ai | La IA sigue sus protocolos para tuberías reventadas, fugas de gas e inundaciones; pasa a recepcionistas en vivo | No descrito | Inglés, español |
 | Jobber Receptionist | Palabras clave envían un texto o transfieren a un contacto de escalamiento | No descrito | No indicado |
 | Housecall Pro CSR AI | Pasa llamadas a un número que usted elija o a un Assist Rep | No descrito | No indicado |
-| Sameday AI | Califica tuberías reventadas, fugas activas y llamadas sin agua; transfiere urgencias al plomero de guardia | Colas por turnos y una línea de noches y fines de semana que hace sonar a todo el equipo | Multilingüe en Enterprise |
+| Sameday AI | Califica tuberías reventadas, fugas activas y llamadas sin agua; transfiere urgencias al plomero de guardia | Colas por turnos y una línea de noches y fines de semana que hace sonar a todo el equipo | Inglés, español; más idiomas en Enterprise |
 | Avoca | Un registro de ejemplo muestra una tubería reventada y un regreso de aguas negras "Routed to Tech" | No descrito | No indicado |
 | Goodcall | Dirige con "burst pipe, flooding, and sewer backup"; prueba hasta tres contactos | No descrito | No publicado |
 | Rosie | No puede enviar plomeros; da instrucciones fuera de horario y le avisa | Transferencias en cascada en $299 | Inglés, español |
@@ -230,11 +229,11 @@ Saque de su factura telefónica cuántas llamadas recibe y cuánto duran en su m
 
 ### 2. Haga tres llamadas de prueba antes de firmar
 
-Llame tres veces a cada finalista: una tubería reventada a las 2 a. m. con el agua todavía corriendo, un regreso de aguas negras en un sótano y una cotización de calentador de agua. Haga una de ellas en español si sus clientes lo hablan. Revise quién contestó, qué decía el resumen y si el plomero de guardia recibió la llamada. Pruebas: PATLive 14 días, SAS 14 días o 200 minutos, Rosie 7 días, pruebas gratis en MAP y Housecall Pro, el plan AI Free de Smith.ai, y el plan gratis de LobbyStack, con 30 minutos al mes y un número de EE. UU. o Canadá gratis durante 14 días.
+Llame tres veces a cada finalista: una tubería reventada a las 2 a. m. con el agua todavía corriendo, un regreso de aguas negras en un sótano y una cotización de calentador de agua. Haga una de ellas en español si sus clientes lo hablan. Revise quién contestó, qué decía el resumen y si el plomero de guardia recibió la llamada. Pruebas: PATLive 14 días, SAS 14 días o 200 minutos, Rosie 7 días, pruebas gratis en MAP y Housecall Pro, la garantía de devolución de 30 días del plan AI Basic de Smith.ai, y el plan gratis de LobbyStack, con 30 minutos al mes y un número de EE. UU. o Canadá gratis durante 14 días.
 
 ### 3. Lea los términos de cobro y los cargos
 
-Un número equivocado de 20 segundos se cobra como un minuto completo en MAP, PATLive, Ruby y Rosie, y en AnswerForce después de sus primeras 30 llamadas cortas de cada ciclo. SAS lo cobra por segundo, y LobbyStack cuenta 20 segundos. Después revise los cargos por días festivos, telecomunicaciones y configuración, y el aviso previo. MAP pide aviso por escrito un mes antes de su próxima factura.
+Un número equivocado de 20 segundos se cobra como un minuto completo en MAP, PATLive, Ruby y Rosie. SAS lo cobra por segundo, y LobbyStack cuenta 20 segundos. Después revise los cargos por días festivos, telecomunicaciones y configuración, y el aviso previo. MAP pide aviso por escrito un mes antes de su próxima factura.
 
 ### 4. Conserve su número con el desvío de llamadas
 
@@ -244,7 +243,7 @@ Desvíe su número actual desde su operador para el exceso de llamadas, fuera de
 
 ### ¿Existe un servicio de atención telefónica gratis para plomeros?
 
-Ningún servicio con personas de esta lista es gratis; las pruebas son lo más cercano. El plan AI Free de Smith.ai cubre 25 llamadas reales al mes y luego cobra $3.00 por llamada. El plan gratis de LobbyStack da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, así que puede contestar su línea de negocio durante dos semanas si la desvía.
+Ningún servicio con personas de esta lista es gratis; las pruebas son lo más cercano. Los planes de IA de Smith.ai empiezan en $50 al mes por 25 llamadas y luego cobran $3.00 por llamada. El plan gratis de LobbyStack da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, así que puede contestar su línea de negocio durante dos semanas si la desvía.
 
 ### ¿Puedo usar un servicio de atención telefónica solo fuera de horario?
 
@@ -264,7 +263,7 @@ Sí. AnswerForce, PATLive, MAP, SAS, Ruby, Rosie, A Message Center y los planes 
 
 ## Cómo revisamos estos servicios
 
-Leímos los precios el 9 de octubre de 2026 y las páginas de plomería el 10 de octubre, cada vez en el sitio del propio proveedor. Los servicios sin precio publicado aparecen como "precio a consultar", y solo comparamos unidades de facturación distintas con el patrón de llamadas de arriba. Revisamos las tarifas de excedente de Ruby en su centro de ayuda el 10 de octubre de 2026. Las cifras de LobbyStack vienen de su [página de precios](/es/pricing/). Algunas listas antiguas citan precios que ya cambiaron: el plan de 50 minutos de Ruby cuesta hoy $250. Nuestra próxima revisión de precios será en enero de 2027.
+Volvimos a leer todos los precios el 7 de diciembre de 2026, y las páginas de plomería el 10 de octubre de 2026, cada vez en el sitio del propio proveedor. Los servicios sin precio publicado aparecen como "precio a consultar", y solo comparamos unidades de facturación distintas con el patrón de llamadas de arriba. Revisamos las tarifas de excedente de Ruby en su centro de ayuda el 7 de diciembre de 2026. Las cifras de LobbyStack vienen de su [página de precios](/es/pricing/). Algunas listas antiguas citan precios que ya cambiaron: el plan de 50 minutos de Ruby cuesta hoy $255. Nuestra próxima revisión de precios será en marzo de 2027.
 
 Fuentes:
 
