@@ -143,7 +143,6 @@ Un point de terminaison OTLP vide ne désactive ni les journaux stdout des conte
 | --- | --- |
 | `TWILIO_*` | Voix, vérification, provisionnement des numéros et authentification des webhooks. |
 | `TELNYX_*` | La même chose pour Telnyx : `TELNYX_API_KEY`, `TELNYX_PUBLIC_KEY` pour les signatures des webhooks, `TELNYX_MESSAGING_PROFILE_ID`, `TELNYX_VERIFY_PROFILE_ID`, et `TELNYX_GB_REQUIREMENT_GROUP_ID`, `TELNYX_AU_REQUIREMENT_GROUP_ID`, `TELNYX_NZ_REQUIREMENT_GROUP_ID` ou `TELNYX_RS_REQUIREMENT_GROUP_ID` pour ces pays. |
-| `ZADARMA_*` | Des numéros fixes dans les pays que Twilio et Telnyx ne couvrent pas : `ZADARMA_API_KEY`, `ZADARMA_API_SECRET`, `ZADARMA_DOCUMENTS_GROUP_ID`, et `ZADARMA_SIP_HOST` pour le serveur SIP qui transmet les appels à OpenAI. |
 | `OPENAI_API_KEY` | Appels GPT-Live et clé de repli pour `AI_CHAT_*` et `AI_EMBEDDING_*`. |
 | `AI_CHAT_API_KEY`, `AI_CHAT_BASE_URL`, `AI_CHAT_MODEL`, `AI_CHAT_PROVIDER_NAME` | L'agent pour le clavardage du site Web et les appels. Laissez `AI_CHAT_MODEL` vide sur OpenAI pour utiliser `gpt-6-luna`. Définissez-la pour tout autre point de terminaison compatible OpenAI. |
 | `AI_CHAT_REASONING_EFFORT` | OpenAI seulement : `none`, `low`, `medium`, `high`, `xhigh` ou `max`. Vaut `high` par défaut. |
@@ -165,6 +164,7 @@ Un point de terminaison OTLP vide ne désactive ni les journaux stdout des conte
 | `SMTP_*`, `EMAIL_*` | Courriels transactionnels. |
 | `POLAR_*` | Facturation hébergée et compteurs d'utilisation. |
 | `POSTHOG_*` | Analytique produit directe et signalement des erreurs. |
+| `ZADARMA_*` | Des numéros fixes dans les pays que Twilio et Telnyx ne couvrent pas : `ZADARMA_API_KEY`, `ZADARMA_API_SECRET`, `ZADARMA_DOCUMENTS_GROUP_ID`, et `ZADARMA_SIP_HOST` pour le serveur SIP qui transmet les appels à OpenAI. |
 
 <Warning>
   Ne placez jamais de secrets dans des variables `NEXT_PUBLIC_*`. Next.js inclut ces valeurs dans les bundles du navigateur.
