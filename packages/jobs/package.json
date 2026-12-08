@@ -19,8 +19,8 @@
   },
   "dependencies": {
     "@lobbystack/contracts": "workspace:*",
-    "bullmq": "^6.3.11",
-    "ioredis": "^6.0.0"
+    "bullmq": "^6.7.12",
+    "ioredis": "^6.1.1"
   },
   "devDependencies": {
     "vitest": "^5.1.2"
