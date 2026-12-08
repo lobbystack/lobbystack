@@ -1,9 +1,9 @@
 ---
 title: "Permanence téléphonique pour plombier : comparatif 2026"
 seoTitle: "Permanence téléphonique plombier : prix 2026 comparés"
-description: "Permanence téléphonique pour plombier : comparez services humains et IA sur le prix, les fuites et refoulements d'égout de nuit, la garde et ServiceTitan. Octobre 2026."
+description: "Permanence téléphonique pour plombier : comparez services humains et IA sur le prix, les fuites et refoulements d'égout de nuit, la garde et ServiceTitan. Décembre 2026."
 pubDate: 2026-10-10T09:00:00-04:00
-updatedDate: 2026-10-10T09:00:00-04:00
+updatedDate: 2026-12-07T09:00:00-05:00
 author: "Équipe LobbyStack"
 category: "Comparaisons"
 featured: false
@@ -13,11 +13,11 @@ locale: "fr"
 canonicalSlug: "best-plumbing-answering-services"
 ---
 
-En octobre 2026, la meilleure **permanence téléphonique pour plombier** dépend de qui doit prendre l'appel pour une canalisation éclatée à 2 h du matin. A Message Center, MAP Communications et Specialty Answering Service mettent des agents humains au bout du fil et suivent votre calendrier de garde. Si les interventions doivent arriver dans ServiceTitan, Housecall Pro ou Jobber, regardez AnswerForce, PATLive, Smith.ai ou le réceptionniste IA de votre logiciel.
+Une **permanence téléphonique pour plombier** prend vos appels, distingue les canalisations éclatées et les refoulements d'égout des travaux courants, et fait parvenir les urgences au plombier de garde. Au 7 décembre 2026, un service humain coûte de 127 $ à 497 $ par mois pour 40 appels de trois minutes, et un réceptionniste IA de 30 $ à 149 $. A Message Center, MAP Communications et Specialty Answering Service mettent des agents humains au bout du fil et suivent votre calendrier de garde. Si les interventions doivent arriver dans ServiceTitan, Housecall Pro ou Jobber, regardez AnswerForce, PATLive, Smith.ai ou le réceptionniste IA de votre logiciel.
 
 LobbyStack publie ce comparatif et vend un réceptionniste IA. Vous le trouverez dans la section IA, avec ses limites détaillées. Il ne se connecte à aucun logiciel de gestion des interventions.
 
-**Prix vérifiés le 9 octobre 2026.** Ce jour-là, nous avons relevé chaque prix sur la page tarifaire du fournisseur, en dollars américains hors taxes, puis lu la page plomberie de chaque fournisseur le 10 octobre. LobbyStack fournit des numéros aux États-Unis, au Canada, au Royaume-Uni, en Australie et en Nouvelle-Zélande. En France, demandez des tarifs en euros à une permanence téléphonique locale, puis comparez-les avec les modes de facturation décrits ici. Au Québec, on parle plutôt de service de réponse téléphonique. Pour les autres métiers, consultez les [meilleurs services pour les entrepreneurs du bâtiment](/fr/blog/best-answering-services-for-contractors/) ou notre comparatif [chauffage et climatisation](/fr/blog/best-hvac-answering-services/).
+**Prix vérifiés le 7 décembre 2026.** Ce jour-là, nous avons relevé chaque prix sur la page tarifaire du fournisseur, en dollars américains hors taxes. Les pages plomberie datent de notre lecture du 10 octobre 2026. LobbyStack fournit des numéros aux États-Unis, au Canada, au Royaume-Uni, en Australie et en Nouvelle-Zélande. En France, demandez des tarifs en euros à une permanence téléphonique locale, puis comparez-les avec les modes de facturation décrits ici. Au Québec, on parle plutôt de service de réponse téléphonique. Pour les autres métiers, consultez les [meilleurs services pour les entrepreneurs du bâtiment](/fr/blog/best-answering-services-for-contractors/) ou notre comparatif [chauffage et climatisation](/fr/blog/best-hvac-answering-services/).
 
 ## Quelle est la meilleure permanence téléphonique pour un plombier ?
 
@@ -28,8 +28,8 @@ Choisissez selon qui doit répondre quand l'eau traverse un plafond, et selon le
 - **MAP Communications, le dépassement le plus bas :** 1,28 $ par minute supplémentaire sur les forfaits à 339 $ et 649 $, plus un Roster Service qui suit votre calendrier de garde.
 - **AnswerForce, le meilleur pour les intégrations logicielles :** des agents humains en anglais et en espagnol, avec ServiceTitan, Housecall Pro, Jobber et Workiz cités sur sa page plomberie.
 - **PATLive, la meilleure grille tarifaire publiée :** 11 paliers, un essai de 14 jours, aucun contrat, et huit logiciels cités sur sa page plomberie.
-- **Smith.ai, la meilleure IA avec des réceptionnistes humains en renfort :** 25 appels IA gratuits par mois, et les canalisations éclatées ou inondations transmises à des réceptionnistes humains.
-- **Jobber Receptionist et Housecall Pro CSR AI, les meilleurs pour les entreprises déjà sur ces logiciels :** Jobber facture 29 $ par mois pour 30 conversations, et Housecall Pro ne publie pas son prix.
+- **Smith.ai, la meilleure IA avec des réceptionnistes humains en renfort :** 50 $ par mois pour 25 appels IA, et les canalisations éclatées ou inondations transmises à des réceptionnistes humains.
+- **Jobber Receptionist et Housecall Pro CSR AI, les meilleurs pour les entreprises déjà sur ces logiciels :** Jobber facture 99 $ par mois pour 100 conversations, et Housecall Pro ne publie pas son prix.
 - **Goodcall, le meilleur pour les clients qui rappellent :** 79 $ par mois pour 100 appelants uniques, et un routage sur des mots-clés comme « burst pipe » (canalisation éclatée) et « sewer backup » (refoulement d'égout).
 - **LobbyStack (le nôtre), le meilleur pour les entreprises sur Google Calendar, Cal.com ou Calendly dont les clients parlent plusieurs langues :** 30 $ par mois pour 150 minutes, sans frais de mise en service, et une réponse dans la langue de l'appelant, parmi plus de 70 langues.
 
@@ -37,19 +37,19 @@ Choisissez selon qui doit répondre quand l'eau traverse un plafond, et selon le
 
 Le tableau couvre sept services humains et huit services IA ou hybrides. Ils facturent à l'appel, à la minute, à la seconde, à l'appelant unique ou à la conversation. Les deux dernières colonnes chiffrent donc chaque service avec le même profil d'appels.
 
-**Hypothèses :** 3 minutes par appel (notre hypothèse, pas une donnée des fournisseurs), chaque appel répondu, chaque appelant unique, le forfait le moins cher ou le forfait plus dépassement qui couvre le volume, aucuns frais de jours fériés, dollars américains hors taxes, prix au 9 octobre 2026.
+**Hypothèses :** 3 minutes par appel (notre hypothèse, pas une donnée des fournisseurs), chaque appel répondu, chaque appelant unique, le forfait le moins cher ou le forfait plus dépassement qui couvre le volume, aucuns frais de jours fériés, dollars américains hors taxes, prix au 7 décembre 2026.
 
 | Service | Qui répond | Prix d'entrée | Unité de facturation | Frais de mise en service | 40 appels (120 min) | 100 appels (300 min) |
 |---|---|---|---|---|---|---|
 | [A Message Center](https://amessagecenter.com/pricing) | Humain, orienté métiers du bâtiment | 47 $/mois + 2,00 $ l'appel | À l'appel | Non précisés | 127 $ | 237,50 $ |
-| [AnswerForce](https://www.answerforce.com/plans-direct) | Humain, sans IA | 349 $/mois pour 200 min | À la minute, arrondie au supérieur | 75 $ sur Intro seul | 349 $ + 75 $ de mise en service | 389 $ |
+| [AnswerForce](https://www.answerforce.com/plans-direct) | Humain, sans IA | Prix sur demande | Non confirmée | Non confirmés | Prix sur demande | Prix sur demande |
 | [PATLive](https://www.patlive.com/pricing/) | Humain | 49 $/mois + 2,99 $/min | Première minute, puis tranches de 6 secondes | Aucuns indiqués | 230,80 $ | 479 $ |
 | [MAP Communications](https://www.mapcommunications.com/pricing/) | Humain | 49 $/mois + 1,37 $/min | Minute entière, arrondie au supérieur | Non précisés | 179 $ + frais de télécommunication | 403 $ + frais de télécommunication |
 | [Specialty Answering Service](https://www.specialtyansweringservice.net/pricing/) | Humain | 44 $/mois + 1,54 $/min | À la seconde | 0 $ | 187,80 $ | 384,20 $ |
-| [Ruby](https://www.ruby.com/plans-and-pricing/) | Humain | 250 $/mois pour 50 min | 60 secondes, arrondi au supérieur | Aucuns | 485 $ | 1 160 $ |
+| [Ruby](https://www.ruby.com/plans-and-pricing/) | Humain | 255 $/mois pour 50 min | 60 secondes, arrondi au supérieur | Aucuns | 497 $ | 1 190 $ |
 | [Smith.ai Virtual Front Desk](https://smith.ai/pricing/receptionists) | Réceptionnistes humains | 300 $/mois pour 30 appels | À l'appel | Aucuns | 415 $ | 915 $ |
-| [Smith.ai AI Receptionist](https://smith.ai/pricing/ai-receptionist) | IA, avec relais vers un humain | 0 $ pour 25 appels | À l'appel | Aucuns | 45 $ (Free), ou 150 $ sur Pro | 212,50 $ |
-| [Jobber Receptionist](https://help.getjobber.com/en/articles/receptionistpowered-by-jobber-ai/) | IA intégrée à Jobber | Option à 29 $/mois pour 30 conversations | À la conversation | Aucuns indiqués | 36,90 $ + forfait Jobber | 84,30 $ + forfait Jobber |
+| [Smith.ai AI Receptionist](https://smith.ai/pricing/ai-receptionist) | IA, avec relais vers un humain | 50 $/mois pour 25 appels | À l'appel | Aucuns | 95 $ | 212,50 $ |
+| [Jobber Receptionist](https://help.getjobber.com/en/articles/receptionistpowered-by-jobber-ai/) | IA intégrée à Jobber | Option à 99 $/mois pour 100 conversations | À la conversation | Aucuns indiqués | 99 $ + forfait Jobber | 99 $ + forfait Jobber |
 | [Housecall Pro CSR AI](https://www.housecallpro.com/features/ai-team/csr-ai/) | IA intégrée à Housecall Pro | Prix non publié | Non publiée | Aucuns indiqués | Non publié | Non publié |
 | [Sameday AI](https://sameday.ai/pricing) | IA pour les services à domicile | Dès 449 $/mois pour 500 min | Non précisée | Non précisés | Dès 449 $ | Dès 449 $ |
 | [Avoca](https://www.avoca.ai/industries/plumbing) | IA, avec une équipe humaine | Prix sur demande | Non publiée | Non publiés | Prix sur demande | Prix sur demande |
@@ -73,7 +73,7 @@ La page cite ServiceTitan, Housecall Pro, Jobber, FieldEdge et ServiceFusion, et
 
 AnswerForce ne fait répondre que des agents humains, en anglais et en espagnol. Sa [page plomberie](https://www.answerforce.com/plumbing-answering-service) couvre le débouchage, les conduites de gaz, l'eau et les eaux usées, et promet une réponse aux urgences « middle-of-the-night » (en pleine nuit). Les agents prennent les rendez-vous dans un outil de planification intégré, et la page cite ServiceTitan, Workiz, Jobber, Housecall Pro, FieldPulse et Service Fusion parmi 15 outils. Elle ne dit pas comment les agents joignent votre plombier de garde : posez la question.
 
-Les liens tarifaires principaux d'AnswerForce demandent une inscription, mais sa [page des forfaits](https://www.answerforce.com/plans-direct) affiche les prix sans inscription. Le forfait Intro à 349 $ comporte 75 $ de frais de mise en service, et le forfait à 389 $ pour 300 minutes n'en a pas. AnswerForce arrondit les appels à la minute supérieure, mais les 30 premières interactions de moins de 30 secondes de chaque cycle ne coûtent rien.
+En octobre, la [page des forfaits](https://www.answerforce.com/plans-direct) d'AnswerForce affichait des prix. Le 7 décembre 2026, elle nous a renvoyés vers la page d'accueil canadienne d'AnswerForce, sans aucun prix : demandez par écrit un devis, les frais de mise en service et l'unité de facturation.
 
 ### PATLive : la meilleure grille tarifaire publiée
 
@@ -95,7 +95,7 @@ La page indique des agents qui parlent anglais et espagnol et ne cite aucun logi
 
 ### Ruby : le meilleur pour l'espagnol à toute heure
 
-Les forfaits de Ruby ne diffèrent que par les minutes, de 250 $ pour 50 à 1 725 $ pour 500 ([page tarifaire](https://www.ruby.com/plans-and-pricing/)). Chaque forfait inclut l'espagnol 24 h/24, sans frais de mise en service ni supplément hors horaires, et Ruby ne facture pas les appels automatisés que son filtre bloque. Sa [page plomberie](https://www.ruby.com/industries/plumbing/) évoque une canalisation éclatée en pleine nuit et indique que les réceptionnistes sont formés aux urgences. Elle mentionne une intégration à votre outil de planification sans nommer de produit, et ne décrit pas de répartition vers un plombier de garde. Les minutes incluses coûtent de 3,45 $ à 5,00 $ pièce, le prix le plus élevé de ce comparatif. La minute supplémentaire coûte de 4,00 $ à 5,40 $ selon le forfait ([centre d'aide](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan), vérifié le 10 octobre 2026). Ruby arrondit chaque appel à 60 secondes et facture les notes après l'appel comme du temps d'appel (conditions, mars 2026).
+Les forfaits de Ruby ne diffèrent que par les minutes, de 255 $ pour 50 à 1 770 $ pour 500 ([page tarifaire](https://www.ruby.com/plans-and-pricing/)). Chaque forfait inclut l'espagnol 24 h/24, sans frais de mise en service ni supplément hors horaires, et Ruby ne facture pas les appels automatisés que son filtre bloque. Sa [page plomberie](https://www.ruby.com/industries/plumbing/) évoque une canalisation éclatée en pleine nuit et indique que les réceptionnistes sont formés aux urgences. Elle mentionne une intégration à votre outil de planification sans nommer de produit, et ne décrit pas de répartition vers un plombier de garde. Les minutes incluses coûtent de 3,54 $ à 5,10 $ pièce, le prix le plus élevé de ce comparatif. La minute supplémentaire coûte de 4,10 $ à 5,55 $ selon le forfait ([centre d'aide](https://rubyhelpcenter.helpjuice.com/billing-plans/am-i-on-the-right-billing-plan), vérifié le 7 décembre 2026). Ruby arrondit chaque appel à 60 secondes et facture les notes après l'appel comme du temps d'appel (conditions, mars 2026).
 
 ## Existe-t-il une permanence téléphonique IA pour les plombiers ?
 
@@ -105,11 +105,11 @@ Oui. Jobber et Housecall Pro vendent des réceptionnistes IA intégrés à leur 
 
 La [page plomberie](https://smith.ai/industries/plumbers-answering-service) de Smith.ai indique que son IA suit vos protocoles d'urgence, avec les canalisations éclatées, les fuites de gaz et les inondations comme exemples. Les questions d'accueil portent sur la gravité et les dégâts des eaux, et les urgences passent à des réceptionnistes humains basés en Amérique du Nord, qui se coordonnent avec votre équipe. La page ne dit pas comment ils joignent votre plombier de garde.
 
-L'[AI Receptionist](https://smith.ai/pricing/ai-receptionist) facture 3,00 $ l'appel après 25 appels gratuits, ou 150 $ pour 75 appels sur Pro, et parle anglais et espagnol. Le [Virtual Front Desk](https://smith.ai/pricing/receptionists), avec des humains, coûte 300 $ pour 30 appels et ajoute 1,50 $ par appel pour la prise de rendez-vous. Aucun des deux n'a de frais de mise en service. La page plomberie cite ServiceTitan, et le centre d'aide de Smith.ai propose des guides de configuration pour ServiceTitan, Housecall Pro et Jobber.
+L'[AI Receptionist](https://smith.ai/pricing/ai-receptionist) coûte 50 $ par mois pour 25 appels sur Basic, puis 3,00 $ l'appel, ou 150 $ pour 75 appels sur Pro, et parle anglais et espagnol. Le [Virtual Front Desk](https://smith.ai/pricing/receptionists), avec des humains, coûte 300 $ pour 30 appels et ajoute 1,50 $ par appel pour la prise de rendez-vous. Aucun des deux n'a de frais de mise en service. La page plomberie cite ServiceTitan, et le centre d'aide de Smith.ai propose des guides de configuration pour ServiceTitan, Housecall Pro et Jobber.
 
 ### Jobber Receptionist : le meilleur pour les entreprises sur Jobber
 
-Jobber Receptionist est une option mensuelle à 29 $ avec 30 conversations, puis 0,79 $ chacune. Jobber Plus l'inclut en usage illimité, dès 399 $ par mois en facturation annuelle ([article d'aide](https://help.getjobber.com/en/articles/receptionistpowered-by-jobber-ai/), juillet 2026). Il vous faut un forfait Jobber et un numéro Jobber aux États-Unis, au Canada ou au Royaume-Uni, vers lequel vous pouvez renvoyer votre numéro actuel.
+Jobber Receptionist est une option mensuelle à 99 $ avec 100 conversations, puis 0,79 $ chacune, et Jobber Plus l'inclut sans limite de conversations ([article d'aide](https://help.getjobber.com/en/articles/receptionistpowered-by-jobber-ai/), vérifié le 7 décembre 2026). Il vous faut un forfait Jobber et un numéro Jobber aux États-Unis, au Canada ou au Royaume-Uni, vers lequel vous pouvez renvoyer votre numéro actuel.
 
 Vous listez des mots déclencheurs comme « emergency » ou « urgent ». Quand un appelant en prononce un, Receptionist envoie par SMS un extrait de transcription à votre contact d'escalade, ou lui transfère l'appel. Le numéro de ce contact doit être différent de votre numéro professionnel. Il réserve via le formulaire de réservation en ligne de Jobber, peut répondre aux SMS et ne compte pas le spam dans la limite.
 
@@ -119,7 +119,7 @@ Le centre d'aide de Housecall Pro présente [CSR AI](https://www.housecallpro.co
 
 ### Sameday AI : le meilleur pour les entreprises sur ServiceTitan qui ont le budget
 
-Sameday AI commence à 449 $ par mois pour 500 minutes et 789 $ pour 1 000, sans tarif de dépassement publié ([page tarifaire](https://sameday.ai/pricing)). C'est une application ServiceTitan certifiée qui se connecte aussi à Housecall Pro, FieldRoutes et Service Fusion, et elle réserve dans le logiciel pendant l'appel. Sa [page plomberie](https://sameday.ai/industries/plumbing-industry) indique qu'elle qualifie les canalisations éclatées, les fuites actives et les coupures d'eau, et transfère les vraies urgences à votre plombier de garde. Les voix multilingues sont réservées à l'offre Enterprise.
+Sameday AI commence à 449 $ par mois pour 500 minutes et 789 $ pour 1 000, sans tarif de dépassement publié ([page tarifaire](https://sameday.ai/pricing)). Chaque forfait inclut l'anglais et l'espagnol. C'est une application ServiceTitan certifiée qui se connecte aussi à Housecall Pro, FieldRoutes et Service Fusion, et elle réserve dans le logiciel pendant l'appel. Sa [page plomberie](https://sameday.ai/industries/plumbing-industry) indique qu'elle qualifie les canalisations éclatées, les fuites actives et les coupures d'eau, et transfère les vraies urgences à votre plombier de garde. Les autres langues sont réservées à l'offre Enterprise.
 
 [Avoca](https://www.avoca.ai/industries/plumbing) donne ses prix sur demande et vise les entreprises plus grandes. Sa page plomberie montre un exemple de journal où Avoca marque « Routed to Tech » (transmis au technicien) une canalisation éclatée qui inonde un sous-sol et un refoulement d'égout dans une cuisine. Avoca est une application ServiceTitan certifiée, sa [page d'accueil](https://www.avoca.ai/) cite aussi Housecall Pro, et son IA peut passer les appels à l'équipe humaine d'Avoca.
 
@@ -143,9 +143,9 @@ Il ne se synchronise ni avec ServiceTitan, ni avec Housecall Pro, ni avec Jobber
 
 ## Combien coûte une permanence téléphonique pour plombier ?
 
-À 40 appels de trois minutes par mois, les services humains de ce comparatif coûtent de 127 $ à 485 $ et les services IA de 30 $ à 149 $, avec Sameday AI dès 449 $. À 100 appels, les services humains aux prix complets publiés vont de 237,50 $ à 1 160 $ et les services IA de 60 $ à 212,50 $, toujours avec Sameday AI dès 449 $. Les frais de mise en service et les options peuvent alourdir les deux.
+Une permanence téléphonique pour plombier coûte de 127 $ à 497 $ par mois pour 40 appels de trois minutes avec des humains, et de 30 $ à 149 $ avec une IA, avec Sameday AI dès 449 $. À 100 appels, les services humains aux prix complets publiés vont de 237,50 $ à 1 190 $ et les services IA de 60 $ à 212,50 $, toujours avec Sameday AI dès 449 $. Les frais de mise en service et les options peuvent alourdir les deux.
 
-Housecall Pro et Avoca ne publient aucun prix, nous les avons donc écartés. Pour plus de fournisseurs et de volumes, consultez notre guide des [tarifs des services de réponse téléphonique](/fr/blog/how-much-does-an-answering-service-cost/).
+Housecall Pro et Avoca ne publient aucun prix, et nous n'avons pas pu confirmer ceux d'AnswerForce le 7 décembre : nous avons donc écarté les trois. Pour plus de fournisseurs et de volumes, consultez notre guide des [tarifs des services de réponse téléphonique](/fr/blog/how-much-does-an-answering-service-cost/).
 
 ### Un mois calme (40 appels) et un mois de gel (100 appels)
 
@@ -155,11 +155,10 @@ Chaque ligne donne l'option la moins chère pour 40 appels (120 minutes), puis p
 - **MAP Communications :** 179 $ pour 125 minutes ; 339 $ + 50 x 1,28 $ = 403 $. Les frais de télécommunication ajoutent 0,96 $, puis 2,40 $.
 - **Specialty Answering Service :** 159 $ + 20 x 1,44 $ = 187,80 $ ; 269 $ + 80 x 1,44 $ = 384,20 $
 - **PATLive :** 189 $ + 20 x 2,09 $ = 230,80 $ ; 479 $ pour 300 minutes
-- **AnswerForce :** 349 $ pour 200 minutes, plus 75 $ de mise en service une fois ; 389 $ pour 300 minutes
 - **Smith.ai Virtual Front Desk :** 300 $ + 10 x 11,50 $ = 415 $ ; 810 $ + 10 x 10,50 $ = 915 $. La prise de rendez-vous sur chaque appel ajoute 60 $, puis 150 $.
-- **Ruby :** 395 $ + 20 x 4,50 $ = 485 $ ; 720 $ + 100 x 4,40 $ = 1 160 $
-- **Smith.ai AI Receptionist :** forfait Free, 15 appels supplémentaires x 3,00 $ = 45 $ ; Pro, 150 $ + 25 x 2,50 $ = 212,50 $
-- **Jobber Receptionist :** 29 $ + 10 x 0,79 $ = 36,90 $ ; 29 $ + 70 x 0,79 $ = 84,30 $, plus un forfait Jobber
+- **Ruby :** 405 $ + 20 x 4,60 $ = 497 $ ; 740 $ + 100 x 4,50 $ = 1 190 $
+- **Smith.ai AI Receptionist :** Basic, 50 $ + 15 x 3,00 $ = 95 $ ; Pro, 150 $ + 25 x 2,50 $ = 212,50 $
+- **Jobber Receptionist :** 99 $ aux deux volumes, puisque 100 conversations sont incluses, plus un forfait Jobber
 - **Rosie :** 49 $, ou 149 $ avec réservation et transferts ; 149 $, car 300 minutes dépassent les 250 du forfait à 49 $
 - **Goodcall :** 79 $ aux deux volumes
 - **Sameday AI :** dès 449 $ aux deux volumes
@@ -167,7 +166,7 @@ Chaque ligne donne l'option la moins chère pour 40 appels (120 minutes), puis p
 
 ### Les frais qui changent la facture
 
-AnswerForce facture 75 $ de mise en service sur Intro. A Message Center peut facturer les jours fériés, les appels sortants et la mise en relation. MAP ajoute des frais de télécommunication et de jours fériés, SAS facture 0,10 $ la minute pour vous passer un appelant, et la prise de rendez-vous par un humain chez Smith.ai coûte 1,50 $ par appel. Jobber Receptionist demande aussi un forfait Jobber, et Rosie vous fait passer au forfait supérieur quand vous dépassez vos minutes.
+A Message Center peut facturer les jours fériés, les appels sortants et la mise en relation. MAP ajoute des frais de télécommunication et de jours fériés, SAS facture 0,10 $ la minute pour vous passer un appelant, et la prise de rendez-vous par un humain chez Smith.ai coûte 1,50 $ par appel. Jobber Receptionist demande aussi un forfait Jobber, et Rosie vous fait passer au forfait supérieur quand vous dépassez vos minutes.
 
 LobbyStack n'a de frais de mise en service sur aucun forfait. Sur Starter et Pro, les propriétaires peuvent fixer un plafond mensuel de dépassement, et LobbyStack n'en fixe aucun par défaut. Une fois le plafond atteint, les nouveaux appels reçoivent une tonalité occupée.
 
@@ -186,7 +185,7 @@ Un service qui suit votre calendrier de garde peut joindre la personne d'astrein
 | Smith.ai | L'IA suit vos protocoles pour canalisations éclatées, fuites de gaz et inondations ; relais vers des réceptionnistes humains | Non décrit | Anglais, espagnol |
 | Jobber Receptionist | Des mots déclencheurs envoient un SMS ou transfèrent vers un contact d'escalade | Non décrit | Non précisé |
 | Housecall Pro CSR AI | Transfère vers un numéro de votre choix ou un Assist Rep | Non décrit | Non précisé |
-| Sameday AI | Qualifie canalisations éclatées, fuites actives et coupures d'eau ; transfère les urgences au plombier de garde | Files à tour de rôle et une ligne de nuit et de week-end qui fait sonner tous les membres | Multilingue sur Enterprise |
+| Sameday AI | Qualifie canalisations éclatées, fuites actives et coupures d'eau ; transfère les urgences au plombier de garde | Files à tour de rôle et une ligne de nuit et de week-end qui fait sonner tous les membres | Anglais, espagnol ; autres langues sur Enterprise |
 | Avoca | Un exemple de journal montre une canalisation éclatée et un refoulement d'égout « Routed to Tech » | Non décrit | Non précisé |
 | Goodcall | Oriente sur « burst pipe, flooding, and sewer backup » ; essaie jusqu'à trois contacts | Non décrit | Non publié |
 | Rosie | Ne peut pas envoyer de plombier ; donne des consignes hors horaires et vous prévient | Transferts en cascade à 299 $ | Anglais, espagnol |
@@ -230,11 +229,11 @@ Relevez sur votre facture téléphonique le nombre d'appels et la durée moyenne
 
 ### 2. Passez trois appels de test avant de signer
 
-Appelez chaque finaliste trois fois : une canalisation éclatée à 2 h du matin avec l'eau qui coule encore, un refoulement d'égout dans un sous-sol, et une demande de devis pour un chauffe-eau. Passez-en un en espagnol si vos clients le parlent. Vérifiez qui a répondu, ce que disait le résumé, et si le plombier de garde a reçu l'appel. Essais : PATLive 14 jours, SAS 14 jours ou 200 minutes, Rosie 7 jours, essais gratuits chez MAP et Housecall Pro, le forfait AI Free de Smith.ai, et l'offre gratuite de LobbyStack, avec 30 minutes par mois et un numéro américain ou canadien gratuit pendant 14 jours.
+Appelez chaque finaliste trois fois : une canalisation éclatée à 2 h du matin avec l'eau qui coule encore, un refoulement d'égout dans un sous-sol, et une demande de devis pour un chauffe-eau. Passez-en un en espagnol si vos clients le parlent. Vérifiez qui a répondu, ce que disait le résumé, et si le plombier de garde a reçu l'appel. Essais : PATLive 14 jours, SAS 14 jours ou 200 minutes, Rosie 7 jours, essais gratuits chez MAP et Housecall Pro, la garantie de remboursement de 30 jours du forfait AI Basic de Smith.ai, et l'offre gratuite de LobbyStack, avec 30 minutes par mois et un numéro américain ou canadien gratuit pendant 14 jours.
 
 ### 3. Lisez les conditions de facturation et les frais
 
-Un faux numéro de 20 secondes est facturé une minute entière chez MAP, PATLive, Ruby et Rosie, et chez AnswerForce après ses 30 premiers appels courts de chaque cycle. SAS le facture à la seconde, et LobbyStack compte 20 secondes. Vérifiez ensuite les frais de jours fériés, de télécommunication et de mise en service, et le préavis. MAP demande un avis écrit un mois avant votre prochaine facture.
+Un faux numéro de 20 secondes est facturé une minute entière chez MAP, PATLive, Ruby et Rosie. SAS le facture à la seconde, et LobbyStack compte 20 secondes. Vérifiez ensuite les frais de jours fériés, de télécommunication et de mise en service, et le préavis. MAP demande un avis écrit un mois avant votre prochaine facture.
 
 ### 4. Gardez votre numéro avec le renvoi d'appel
 
@@ -244,7 +243,7 @@ Renvoyez votre numéro actuel depuis votre opérateur pour le débordement, les 
 
 ### Existe-t-il une permanence téléphonique gratuite pour plombier ?
 
-Aucun service humain de ce comparatif n'est gratuit ; les essais s'en approchent le plus. Le forfait AI Free de Smith.ai couvre 25 vrais appels par mois, puis 3,00 $ l'appel. L'offre gratuite de LobbyStack donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte : si vous y renvoyez votre ligne professionnelle, il y répond pendant deux semaines.
+Aucun service humain de ce comparatif n'est gratuit ; les essais s'en approchent le plus. Les forfaits IA de Smith.ai commencent à 50 $ par mois pour 25 appels, puis 3,00 $ l'appel. L'offre gratuite de LobbyStack donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte : si vous y renvoyez votre ligne professionnelle, il y répond pendant deux semaines.
 
 ### Peut-on utiliser une permanence téléphonique seulement hors horaires ?
 
@@ -264,7 +263,7 @@ Oui. AnswerForce, PATLive, MAP, SAS, Ruby, Rosie, A Message Center et les forfai
 
 ## Comment nous avons vérifié ces services
 
-Nous avons relevé les prix le 9 octobre 2026 et lu les pages plomberie le 10 octobre, chaque fois sur le site du fournisseur. Les services sans prix publié figurent avec la mention « prix sur demande », et nous ne comparons des unités de facturation différentes qu'avec le profil d'appels ci-dessus. Nous avons relevé les tarifs de dépassement de Ruby dans son centre d'aide le 10 octobre 2026. Les chiffres de LobbyStack viennent de sa [page tarifaire](/fr/pricing/). Certaines listes plus anciennes citent des prix qui ont changé depuis : le forfait de 50 minutes de Ruby coûte aujourd'hui 250 $. Notre prochaine vérification des prix aura lieu en janvier 2027.
+Nous avons relevé de nouveau tous les prix le 7 décembre 2026 et lu les pages plomberie le 10 octobre 2026, chaque fois sur le site du fournisseur. Les services sans prix publié figurent avec la mention « prix sur demande », et nous ne comparons des unités de facturation différentes qu'avec le profil d'appels ci-dessus. Nous avons relevé les tarifs de dépassement de Ruby dans son centre d'aide le 7 décembre 2026. Les chiffres de LobbyStack viennent de sa [page tarifaire](/fr/pricing/). Certaines listes plus anciennes citent des prix qui ont changé depuis : le forfait de 50 minutes de Ruby coûte aujourd'hui 255 $. Notre prochaine vérification des prix aura lieu en mars 2027.
 
 Sources :
 

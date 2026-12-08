@@ -155,11 +155,33 @@ describe("unanswered questions in a website chat", () => {
     expect(calls[3]!.toolChoice).toEqual({ type: "none" });
   });
 
+  const saveAndReply = { ...call("saveUnansweredQuestion", { question: "Which license is it under?" }), content: [...reply.content, ...call("saveUnansweredQuestion", { question: "Which license is it under?" }).content] };
+
   it("stops when the model saves and replies in the same step", async () => {
-    const { model, calls } = scripted([{ ...call("saveUnansweredQuestion", { question: "Which license is it under?" }), content: [...reply.content, ...call("saveUnansweredQuestion", { question: "Which license is it under?" }).content] }]);
+    searchAgentKnowledge.mockResolvedValue({ outcome: "found", matches: [{ title: "Open source", text: "The source code is public." }] });
+    const { model, calls } = scripted([call("searchKnowledge", { query: "license terms" }), saveAndReply]);
     const agent = createConversationAgent({ model, context: { domain: { db: {} as never }, snapshot: demoSnapshot, channel: "web_chat", conversationId: "chat_1" } });
     await expect(agent.generate({ prompt: "What license is it under?" })).resolves.toMatchObject({ text: "I don't have that information." });
-    expect(calls).toHaveLength(1);
+    expect(calls).toHaveLength(2);
+  });
+
+  // A chat on 2026-12-07 saved a question the Help Center answers, with no search.
+  it("goes on after a save refused for want of a search, so the model searches and saves", async () => {
+    recordUnansweredQuestion.mockClear();
+    searchAgentKnowledge.mockResolvedValue({ outcome: "found", matches: [{ title: "Open source", text: "The source code is public." }] });
+    const { model, calls } = scripted([saveAndReply, call("searchKnowledge", { query: "license terms" }), saveAndReply]);
+    const agent = createConversationAgent({ model, context: { domain: { db: {} as never }, snapshot: demoSnapshot, channel: "web_chat", conversationId: "chat_1" } });
+    await expect(agent.generate({ prompt: "What license is it under?" })).resolves.toMatchObject({ text: "I don't have that information." });
+    expect(calls).toHaveLength(3);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(recordUnansweredQuestion).toHaveBeenCalledOnce();
+  });
+
+  it("lets a written reply's last step only write when no search ran, since the save would be refused", async () => {
+    const { model, calls } = scripted([call("getBusinessHours", {}), call("getBusinessServices", {}), call("getBusinessHours", {}), reply]);
+    const agent = createConversationAgent({ model, context: { domain: { db: {} as never }, snapshot: demoSnapshot, channel: "web_chat", conversationId: "chat_1" } });
+    await expect(agent.generate({ prompt: "What license is it under?" })).resolves.toMatchObject({ text: "I don't have that information." });
+    expect(calls[3]!.toolChoice).toEqual({ type: "none" });
   });
 
   it("leaves a call's steps open to every tool", async () => {
@@ -175,6 +197,34 @@ describe("unanswered questions in a website chat", () => {
     await chat("empty");
     expect(recordUnansweredQuestion).toHaveBeenCalledOnce();
     expect(recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), { businessId: demoSnapshot.businessId, question: "license terms", channel: "web_chat", conversationId: "chat_1" });
+  });
+
+  // After an empty search, the agent searches once more in other words. Each
+  // search, and a save after them, put the same question on the list.
+  const searchFor = (query: string, id: string) => ({ ...call("searchKnowledge", { query }), content: [{ type: "tool-call" as const, toolCallId: id, toolName: "searchKnowledge", input: JSON.stringify({ query }) }] });
+  it.each([
+    ["found nothing either", { outcome: "empty", matches: [] }],
+    ["found passages that don't answer", { outcome: "found", matches: [{ title: "Open source", text: "The source code is public." }] }],
+  ])("saves one question when a search found nothing and the next %s", async (_case, second) => {
+    recordUnansweredQuestion.mockClear();
+    searchAgentKnowledge.mockResolvedValueOnce({ outcome: "empty", matches: [] }).mockResolvedValueOnce(second);
+    const { model } = scripted([searchFor("license terms", "call_1"), searchFor("software license", "call_2"), call("saveUnansweredQuestion", { question: "Which license is it under?" }), reply]);
+    const agent = createConversationAgent({ model, context: { domain: { db: {} as never }, snapshot: demoSnapshot, channel: "web_chat", conversationId: "chat_1" } });
+    await expect(agent.generate({ prompt: "What license is it under?" })).resolves.toMatchObject({ text: "I don't have that information." });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(recordUnansweredQuestion).toHaveBeenCalledOnce();
+    expect(recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ question: "license terms" }));
+  });
+
+  it("saves a question again for the person's next message", async () => {
+    recordUnansweredQuestion.mockClear();
+    searchAgentKnowledge.mockResolvedValueOnce({ outcome: "empty", matches: [] }).mockResolvedValueOnce({ outcome: "empty", matches: [] });
+    const { model } = scripted([searchFor("license terms", "call_1"), reply, searchFor("refund policy", "call_2"), reply]);
+    const agent = createConversationAgent({ model, context: { domain: { db: {} as never }, snapshot: demoSnapshot, channel: "web_chat", conversationId: "chat_1" } });
+    const first = await agent.generate({ prompt: "What license is it under?" });
+    await agent.generate({ messages: [{ role: "user", content: "What license is it under?" }, ...first.response.messages, { role: "user", content: "Can I get a refund?" }] });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(recordUnansweredQuestion).toHaveBeenCalledTimes(2);
   });
 });
 

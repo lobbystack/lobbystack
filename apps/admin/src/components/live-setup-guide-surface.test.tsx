@@ -547,6 +547,22 @@ describe("the number step", () => {
     expect(router.replace).toHaveBeenCalledWith("/", { scroll: false });
   });
 
+  // Going on without a number in onboarding skips the step; a number stays one click away.
+  it("still offers a number once skipped", async () => {
+    await setup({ complete: ["fullScan"], skipped: ["phoneNumber"], trial: { status: "available", phoneVerified: true } });
+    expect(await screen.findByRole("button", { name: copy.stepActions.sources })).toBeTruthy();
+    expect(screen.getByText("2 of 4 setup steps complete.")).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: copy.steps.phoneNumber }));
+    expect(await screen.findByRole("button", { name: en.activation.freeTrial.cta })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: copy.stepActions.sources })).toBeNull();
+  });
+
+  it("opens from the welcome email's link once skipped", async () => {
+    search.value = "setup=phoneNumber";
+    await setup({ complete: ["fullScan"], skipped: ["phoneNumber"], trial: { status: "available", phoneVerified: true } });
+    expect(await screen.findByRole("button", { name: en.activation.freeTrial.cta })).toBeTruthy();
+  });
+
   it("can be skipped once a number exists", async () => {
     const { fetchMock } = await setup({ complete: [...order], numbers: [number] });
     const guide = await screen.findByLabelText(en.forwarding.carrier.label);

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createInstance } from "i18next";
@@ -19,8 +19,12 @@ vi.mock("next/dynamic", () => ({ default: () => () => null }));
 // The activation card has its own suite; this one covers follow-up parity.
 vi.mock("./dashboard-activation-card", () => ({ DashboardActivationCard: () => null }));
 vi.mock("./call-forwarding-dialog", () => ({ CallForwardingFromLink: () => null }));
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+vi.mock("sonner", () => ({ toast }));
+// The guide has its own suite; here it only needs to say it's there.
+vi.mock("./live-setup-guide-surface", async (importOriginal) => ({ ...await importOriginal<typeof import("./live-setup-guide-surface")>(), LiveSetupGuideSurface: ({ businessId }: { businessId: string }) => <h2>{`guide ${businessId}`}</h2> }));
 const clients: QueryClient[] = [];
-afterEach(() => { cleanup(); clients.forEach(client => client.clear()); clients.length = 0; vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); clients.forEach(client => client.clear()); clients.length = 0; vi.unstubAllGlobals(); vi.clearAllMocks(); });
 type Overrides = { phoneLines?: Array<Record<string, unknown>>; upcoming?: Array<Record<string, unknown>>; recentCalls?: Array<Record<string, unknown>>; actionRequired?: Array<Record<string, unknown>>; role?: string; capabilities?: Capability[]; unansweredCount?: number; actionRequiredCount?: number; loading?: boolean; results?: Record<string, unknown> };
 async function setup(locale: "en" | "fr", callId: string | null, overrides: Overrides = {}) {
   vi.stubGlobal("localStorage", { getItem: () => null, setItem: vi.fn(), removeItem: vi.fn() });
@@ -352,5 +356,66 @@ describe("results row on Home", () => {
     cleanup();
     i18n = await setup("fr", null);
     expect(row(i18n)[2]).toEqual([fr.home.results.withoutTransfer, "—"]);
+  });
+});
+
+describe("the Setup complete toast", () => {
+  const step = (status: string) => ({ id: "sources", name: "Add more sources", description: "", status });
+  const dashboard = (businessId: string) => ({ businessId, results: { bookedValue: { currency: "USD", current: 0, previous: 0 }, timeSavedSeconds: { current: 0, previous: 0 }, callsWithoutTransferPercent: { current: null, previous: null } }, monthlyCalls: [], recentCalls: [], actionRequired: [], upcoming: [] });
+  const workspaces = (active: string) => ({ businesses: ["alpha", "beta"].map((businessId) => ({ businessId, name: businessId, role: "business_owner", active: businessId === active })) });
+
+  // The business the server has selected; the workspace list answers once `listGate` lets it.
+  const server = { active: "alpha", listGate: Promise.resolve() };
+
+  async function renderHome(guides: Record<string, string>) {
+    server.active = "alpha";
+    server.listGate = Promise.resolve();
+    vi.stubGlobal("localStorage", { getItem: () => null, setItem: vi.fn(), removeItem: vi.fn() });
+    vi.stubGlobal("EventSource", class { addEventListener() {} removeEventListener() {} close() {} });
+    vi.stubGlobal("matchMedia", vi.fn((query: string) => ({ matches: false, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      const businessId = new URL(url, "http://localhost").searchParams.get("businessId") ?? "";
+      if (url.startsWith("/api/setup")) return Response.json({ variant: "classic", skippedSteps: [], steps: [step(guides[businessId]!)] });
+      if (url.startsWith("/api/hours")) return Response.json({ bookingMode: "request", hours: [] });
+      if (url.startsWith("/api/dashboard")) return Response.json(dashboard(server.active));
+      if (url.startsWith("/api/businesses")) { await server.listGate; return Response.json(workspaces(server.active)); }
+      return Response.json({ error: "Not found." }, { status: 404 });
+    }));
+    const i18n = createInstance();
+    await i18n.init({ lng: "en", defaultNS: "dashboard", resources: { en: { dashboard: en, common: enCommon, knowledge: enKnowledge } } });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } }); clients.push(client);
+    client.setQueryData(["businesses"], workspaces("alpha"));
+    client.setQueryData(["dashboard"], dashboard("alpha"));
+    const home = () => <I18nextProvider i18n={i18n}><QueryClientProvider client={client}><BusinessCapabilitiesProvider initial={ALL_CAPABILITIES}><LiveOverviewSurface /></BusinessCapabilitiesProvider></QueryClientProvider></I18nextProvider>;
+    const view = render(home());
+    expect(await screen.findByRole("heading", { name: "guide alpha" })).toBeTruthy();
+    return { client, rerender: () => view.rerender(home()) };
+  }
+
+  it("stays quiet on a switch to a business whose guide is done, while Home and the workspace list catch up one at a time", async () => {
+    const { client, rerender } = await renderHome({ alpha: "needs setup", beta: "complete" });
+    // The switch clears all but the workspace list, then reads it again; Home's summary names the new business before the list does.
+    let releaseList!: () => void;
+    server.listGate = new Promise<void>((resolve) => { releaseList = resolve; });
+    server.active = "beta";
+    act(() => { client.removeQueries({ predicate: (query) => query.queryKey[0] !== "businesses" }); void client.invalidateQueries({ queryKey: ["businesses"] }); });
+    rerender();
+    await waitFor(() => expect(client.getQueryData(["setup", "beta"])).toBeTruthy());
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    await act(async () => { releaseList(); await new Promise((resolve) => setTimeout(resolve, 20)); });
+    await waitFor(() => expect(screen.queryByRole("heading", { name: /^guide/ })).toBeNull());
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it("says so once when the last step gets done", async () => {
+    const guides = { alpha: "needs setup" };
+    const { client } = await renderHome(guides);
+    guides.alpha = "complete";
+    await act(async () => { await client.invalidateQueries({ queryKey: ["setup"] }); });
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith(en.setupGuide.finished));
+    expect(screen.queryByRole("heading", { name: /^guide/ })).toBeNull();
+    await act(async () => { await client.invalidateQueries({ queryKey: ["setup"] }); });
+    expect(toast.success).toHaveBeenCalledTimes(1);
   });
 });

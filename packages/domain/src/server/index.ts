@@ -90,6 +90,7 @@ export * from "./publicApi";
 export * from "./oauth";
 export * from "./agentActions";
 export * from "./agentSnapshot";
+export * from "./pronunciations";
 export * from "./agentSettings";
 export * from "./staffFirst";
 export * from "./productEvents";
