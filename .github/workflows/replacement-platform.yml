@@ -140,6 +140,11 @@ jobs:
       - run: pnpm --filter @lobbystack/admin exec playwright install --with-deps chromium
       - run: pnpm --filter @lobbystack/admin e2e
       - run: pnpm replacement:telemetry
+      # By this step the workspace also holds installed packages, build output,
+      # test reports and Trivy's own database cache (.cache/trivy). Scanning them
+      # ran past Trivy's default 5 minute timeout. A filesystem scan takes Node.js
+      # dependencies from lockfiles and ignores manifests under node_modules, so
+      # the skips drop no vulnerability coverage. No tracked file sits in them.
       - name: Scan repository for vulnerabilities, misconfigurations, and secrets
         uses: aquasecurity/trivy-action@v0.36.0
         with:
@@ -149,6 +154,8 @@ jobs:
           severity: CRITICAL
           ignore-unfixed: true
           exit-code: "1"
+          skip-dirs: "**/node_modules,**/.next,**/dist,**/.turbo,**/coverage,**/test-results,**/playwright-report,.cache/trivy,certification-results,apps/admin/.marketing-dist,apps/admin/public/pagefind,apps/admin/public/marketing-sitemaps"
+          timeout: 15m
       - run: docker compose --env-file .env.example -f docker-compose.yml config --quiet
 
   staging-provider-certification:
