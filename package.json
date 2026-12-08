@@ -118,12 +118,12 @@
     "concurrently": "^10.1.0",
     "drizzle-orm": "^0.45.4",
     "next-devtools-mcp": "0.4.2",
-    "openai": "^7.28.0",
+    "openai": "^7.71.0",
     "playwright": "^1.65.2",
     "railway": "3.20.3",
-    "standardwebhooks": "^1.1.1",
+    "standardwebhooks": "^1.4.2",
     "tsx": "^4.23.15",
-    "twilio": "^6.1.2",
+    "twilio": "^6.4.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vitest": "^5.1.2"
   }

@@ -213,6 +213,10 @@ describe("OTel exception redaction", () => {
       expect(exported).toContain("[worker] job failed for [redacted-email]");
       expect(exported).toContain("[admin] slow query");
       expect(exported).not.toContain("person@example.com");
+      // Only the env, process and host resource detectors run.
+      expect(exported).toContain("process.pid");
+      expect(exported).not.toContain("service.instance.id");
+      expect(exported).not.toContain("os.type");
       expect(consoleError).toHaveBeenCalledWith("[worker] job failed for %s", "person@example.com");
     } finally {
       await shutdownTelemetry();
