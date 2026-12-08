@@ -17,10 +17,11 @@ const agent = (id: string, isDefault: boolean) => ({ id, name: id, isDefault, pa
 const agents = [agent("agent-1", true), agent("agent-2", false)];
 const savedKey = { id: "widget", key: "wk_live_saved", label: "Website", status: "active", allowedOrigins: ["https://a.com"], config: {}, lastUsedAt: null, createdAt: "2026-09-23T12:00:00.000Z" };
 
-function setup(keys: Array<Record<string, unknown>> = [], agentId?: string, startAdding = false) {
+function setup(keys: Array<Record<string, unknown>> = [], agentId?: string, startAdding = false, websiteUrl?: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
   clients.push(client);
-  client.setQueryData(["businesses"], { businesses: [{ businessId: "business", name: "Acme", active: true }] });
+  const businesses = [{ businessId: "business", name: "Acme", active: true, ...(websiteUrl ? { websiteUrl } : {}) }];
+  client.setQueryData(["businesses"], { businesses });
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
     // A partner's business has no billing, so the page must not need it.
     if (url.includes("/api/billing")) return Response.json({ error: "You can't do that in this business." }, { status: 403 });
@@ -28,7 +29,7 @@ function setup(keys: Array<Record<string, unknown>> = [], agentId?: string, star
     if (url.includes("/api/widget-keys") && init?.method === "POST") return Response.json({ ok: true, key: { id: "created", key: "wk_live_created" } });
     if (url.includes("/api/widget-keys") && init?.method === "PATCH") return Response.json({ ok: true });
     if (url.includes("/api/widget-keys")) return Response.json({ keys });
-    return Response.json({ businesses: [{ businessId: "business", name: "Acme", active: true }] });
+    return Response.json({ businesses });
   });
   vi.stubGlobal("fetch", fetchMock);
   render(<QueryClientProvider client={client}><LiveWidgetSettingsSurface {...(agentId ? { agentId } : {})} startAdding={startAdding} /></QueryClientProvider>);
@@ -64,6 +65,47 @@ describe("the website widgets list", () => {
 });
 
 describe("creating a widget key", () => {
+  it("starts a new key with the business's website, and creates it on the first click", async () => {
+    const { user, sent } = setup([], undefined, false, "https://www.acme.example/contact?ref=1");
+    await user.click(await screen.findByRole("button", { name: "widget:manage.newKey" }));
+    const dialog = screen.getByRole("dialog");
+    expect((within(dialog).getByLabelText("widget.fields.origins") as HTMLInputElement).value).toBe("https://www.acme.example");
+    await user.click(within(dialog).getByRole("button", { name: "widget.create.action" }));
+    expect(await screen.findByText("widget.created.title")).toBeTruthy();
+    expect(sent("POST")).toMatchObject({ allowedOrigins: ["https://www.acme.example"] });
+  });
+
+  it("reads a website saved without a scheme as https", async () => {
+    const { user } = setup([], undefined, false, "acme.example");
+    await user.click(await screen.findByRole("button", { name: "widget:manage.newKey" }));
+    expect((within(screen.getByRole("dialog")).getByLabelText("widget.fields.origins") as HTMLInputElement).value).toBe("https://acme.example");
+  });
+
+  it("keeps a saved key's own websites when editing, whatever the business's website", async () => {
+    const { user } = setup([savedKey], undefined, false, "https://www.acme.example");
+    await user.click(await screen.findByRole("button", { name: "widget:manage.edit" }));
+    expect((within(screen.getByRole("dialog")).getByLabelText("widget.fields.origins") as HTMLInputElement).value).toBe("https://a.com");
+  });
+
+  it("marks the websites field when it's empty, and sends nothing", async () => {
+    const { user, fetchMock } = setup();
+    await user.click(await screen.findByRole("button", { name: "widget:manage.newKey" }));
+    const dialog = screen.getByRole("dialog");
+    const field = within(dialog).getByLabelText("widget.fields.origins");
+    expect(field.getAttribute("aria-invalid")).toBeNull();
+    const create = within(dialog).getByRole("button", { name: "widget.create.action" });
+    expect((create as HTMLButtonElement).disabled).toBe(false);
+    await user.click(create);
+    expect(field.getAttribute("aria-invalid")).toBe("true");
+    expect(within(dialog).getByText("widget.fields.originsRequired")).toBeTruthy();
+    expect(field.getAttribute("aria-describedby")).toBe(within(dialog).getByText("widget.fields.originsRequired").id);
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === "POST")).toBe(false);
+    // Typing an address and trying again creates the key.
+    await user.type(field, "https://shop.example");
+    await user.click(create);
+    expect(await screen.findByText("widget.created.title")).toBeTruthy();
+  });
+
   it("creates the key from the dialog, shows its snippet, and starts the next one over", async () => {
     const { user, sent } = setup();
     await user.click(await screen.findByRole("button", { name: "widget:manage.newKey" }));

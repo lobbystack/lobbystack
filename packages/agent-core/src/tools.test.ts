@@ -599,7 +599,7 @@ describe("unanswered questions", () => {
     const searchResult = (outcome: string) => ({ role: "tool", content: [{ type: "tool-result", toolCallId: "search", toolName: "searchKnowledge", output: { type: "json", value: { outcome, matches: [] } } }] });
 
     it("saves a question the agent couldn't answer, from a call or a chat", async () => {
-      await expect(save({ channel: "web_voice", callId: "call_web", conversationId: "conversation_web", callControl })).resolves.toEqual({ ok: true });
+      await expect(save({ channel: "web_voice", callId: "call_web", conversationId: "conversation_web", callControl }, [searchResult("found")])).resolves.toEqual({ ok: true });
       expect(recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), { businessId: demoSnapshot.businessId, question: "Which license is it under?", channel: "web_voice", callId: "call_web", conversationId: "conversation_web" });
       await save({ channel: "web_chat", conversationId: "chat_1" }, [{ role: "user", content: "Which license is it under?" }, searchResult("found")]);
       expect(recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), { businessId: demoSnapshot.businessId, question: "Which license is it under?", channel: "web_chat", conversationId: "chat_1" });
@@ -610,16 +610,34 @@ describe("unanswered questions", () => {
       expect(recordUnansweredQuestion).not.toHaveBeenCalled();
     });
 
-    it("goes by the latest search, with other tools in between", async () => {
+    it("saves one question per request, with other tools in between", async () => {
       const hours = { role: "tool", content: [{ type: "tool-result", toolCallId: "hours", toolName: "getBusinessHours", output: { type: "json", value: { openNow: true } } }] };
       const asked = { role: "user", content: "Which license is it under?" };
+      const saved = { role: "tool", content: [{ type: "tool-result", toolCallId: "save", toolName: "saveUnansweredQuestion", output: { type: "json", value: { ok: true } } }] };
       await save({ channel: "web_chat", conversationId: "chat_1" }, [asked, searchResult("empty"), hours]);
       expect(recordUnansweredQuestion).not.toHaveBeenCalled();
-      await save({ channel: "web_chat", conversationId: "chat_1" }, [asked, searchResult("empty"), searchResult("found"), hours]);
+      // The empty search saved the question in its own words.
+      await expect(save({ channel: "web_chat", conversationId: "chat_1" }, [asked, searchResult("empty"), searchResult("found"), hours])).resolves.toEqual({ ok: true });
+      expect(recordUnansweredQuestion).not.toHaveBeenCalled();
+      await save({ channel: "web_chat", conversationId: "chat_1" }, [asked, searchResult("found"), saved, searchResult("found")]);
+      expect(recordUnansweredQuestion).not.toHaveBeenCalled();
+      // An empty search or a save for an earlier message was about another question.
+      await save({ channel: "web_chat", conversationId: "chat_1" }, [{ role: "user", content: "Do you have parking?" }, searchResult("empty"), saved, asked, searchResult("found")]);
       expect(recordUnansweredQuestion).toHaveBeenCalledOnce();
-      // A search for an earlier message was about another question.
-      await save({ channel: "web_chat", conversationId: "chat_1" }, [{ role: "user", content: "Do you have parking?" }, searchResult("empty"), asked, hours]);
-      expect(recordUnansweredQuestion).toHaveBeenCalledOnce();
+      // A search for an earlier message was about another question, so this one wasn't searched.
+      await expect(save({ channel: "web_chat", conversationId: "chat_1" }, [{ role: "user", content: "Do you have parking?" }, searchResult("found"), asked, hours])).resolves.toMatchObject({ ok: false });
+      expect(recordUnansweredQuestion).not.toHaveBeenCalled();
+    });
+
+    // A chat on 2026-12-07 saved "which model powers website chat" without a
+    // search, though the Help Center answers it.
+    it("refuses a save with no search since the person's message, and tells the agent to search first", async () => {
+      for (const conversation of [{ channel: "web_chat", conversationId: "chat_1" }, { channel: "sms", conversationId: "sms_1" }, { channel: "web_voice", callId: "call_web", callControl }] as Conversation[]) {
+        await expect(save(conversation, [{ role: "user", content: "Which LLM powers your website chat?" }])).resolves.toEqual({ ok: false, reason: expect.stringContaining("search for it with searchKnowledge first") });
+        expect(recordUnansweredQuestion).not.toHaveBeenCalled();
+        await expect(save(conversation)).resolves.toMatchObject({ ok: false });
+        expect(recordUnansweredQuestion).not.toHaveBeenCalled();
+      }
     });
 
     // A failed search says nothing about what the business's knowledge covers.

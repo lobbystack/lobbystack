@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 
 import { BusinessHoursSection } from "@/components/business-hours-section";
+import { PronunciationsSection } from "@/components/pronunciations-section";
 import { useTelemetry } from "@/components/product-analytics";
 import { settingRowClassName } from "@/components/text-setting-row";
 import { Flag } from "@/components/flag";
@@ -255,6 +256,7 @@ export function WorkspaceBusinessSection({ businessId, canManage, heading = true
           <BusinessHoursSection businessId={businessId} canManage={canManage} />
         </Surface>
       </section>
+      <PronunciationsSection businessId={businessId} canManage={canManage} />
     </div>
   );
 }
