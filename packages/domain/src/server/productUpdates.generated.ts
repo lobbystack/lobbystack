@@ -218,5 +218,32 @@ export const PRODUCT_UPDATE_ENTRIES: readonly ProductUpdateEntry[] = [
         "href": "https://lobbystack.com/sr/changelog/#general-knowledge"
       }
     }
+  },
+  {
+    "slug": "pronunciations",
+    "pubDate": "2026-12-07T00:00:00.000Z",
+    "dashboardHref": "/business",
+    "copy": {
+      "en": {
+        "title": "Tell your agents how to say your words",
+        "description": "List names, brands and streets with how they sound, and every agent says them that way on calls.",
+        "href": "https://lobbystack.com/changelog/#pronunciations"
+      },
+      "fr": {
+        "title": "Apprenez à vos agents à prononcer vos mots",
+        "description": "Indiquez comment se disent les noms, les marques et les rues, et chaque agent les prononce ainsi pendant les appels.",
+        "href": "https://lobbystack.com/fr/changelog/#pronunciations"
+      },
+      "es": {
+        "title": "Enséñeles a sus agentes cómo se dicen sus palabras",
+        "description": "Anote cómo suenan los nombres, las marcas y las calles, y cada agente los dirá así en las llamadas.",
+        "href": "https://lobbystack.com/es/changelog/#pronunciations"
+      },
+      "sr": {
+        "title": "Naučite agente kako se izgovaraju vaše reči",
+        "description": "Upišite kako se izgovaraju imena, brendovi i ulice, i svaki agent će ih tako izgovarati u pozivima.",
+        "href": "https://lobbystack.com/sr/changelog/#pronunciations"
+      }
+    }
   }
 ];

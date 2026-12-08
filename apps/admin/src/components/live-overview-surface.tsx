@@ -102,15 +102,19 @@ export function LiveOverviewSurface() {
   const showGuide = mayShowGuide && Boolean(guide.data) && (!isSetupGuideFinished(guide.data!) || (needsHoursForBooking(hours.data) && !guide.data!.skippedSteps.includes("hours")));
   // The activation card waits too, so it doesn't appear and then give way to the guide.
   const guidePending = mayShowGuide && guide.isPending;
-  // Finishing the last step here, or skipping them all, says so once.
-  const guideWasShown = useRef(false);
+  // Finishing the last step here, or skipping them all, says so once. It
+  // reads the guide only once the summary and the business list name the
+  // same business and its hours have loaded, so a workspace switch, where
+  // the two catch up one after the other, never passes for a finish.
+  const settledGuideBusiness = mayShowGuide && guide.data && business?.businessId === businessId && !hours.isPending ? businessId! : null;
+  const lastGuide = useRef<{ businessId: string; finished: boolean } | null>(null);
   useEffect(() => {
-    if (showGuide && guide.data) guideWasShown.current = true;
-    else if (guideWasShown.current && !showGuide && guide.data) {
-      guideWasShown.current = false;
-      toast.success(t("setupGuide.finished"));
-    }
-  }, [guide.data, showGuide, t]);
+    if (!settledGuideBusiness) return;
+    const last = lastGuide.current;
+    const finished = !showGuide;
+    lastGuide.current = { businessId: settledGuideBusiness, finished };
+    if (last?.businessId === settledGuideBusiness && !last.finished && finished) toast.success(t("setupGuide.finished"));
+  }, [settledGuideBusiness, showGuide, t]);
 
   useEffect(() => {
     if (!businessId) return;
