@@ -151,9 +151,14 @@ jobs:
       # ran past Trivy's default 5 minute timeout. A filesystem scan ignores
       # manifests under node_modules, so the skips drop no vulnerability coverage.
       # No tracked file sits in them.
+      # pnpm 12 writes pnpm-lock.yaml as two YAML documents, and the workspace
+      # packages sit in the second. The action's default Trivy (0.70.0) reads
+      # only the first, so it found no npm packages there. Trivy 0.72.0 and later
+      # read every document.
       - name: Scan repository for vulnerabilities, misconfigurations, and secrets
         uses: aquasecurity/trivy-action@v0.36.0
         with:
+          version: v0.77.0
           scan-type: fs
           scan-ref: .
           scanners: vuln,secret,misconfig
