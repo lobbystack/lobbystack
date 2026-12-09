@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { checkPushPath, gitWorkflows, reduceExpression } from "./ci-push-path-check.mjs";
+import { checkPushPath, ExpressionError, gitWorkflows, reduceExpression, runCli } from "./ci-push-path-check.mjs";
 
 type Workflow = Record<string, any>;
 type Tree = Record<string, Workflow>;
@@ -213,6 +213,58 @@ describe("checkPushPath", () => {
 
     expect(changed.differences).toEqual(["ci.yml → release → release.yml → production"]);
     expect(unchanged.differences).toEqual([]);
+  });
+
+  it("names the workflow, the job and the expression it can't evaluate", () => {
+    const run = (edit: (head: Tree) => void) => {
+      try {
+        compare(edit);
+      } catch (error) {
+        return error;
+      }
+      throw new Error("expected an ExpressionError");
+    };
+
+    const condition = run((head) => {
+      job(head, "release.yml", "staging").if = "inputs.attempt > 1";
+    });
+    const index = run((head) => {
+      job(head, "release.yml", "production").steps[1].if = "github.event.inputs['target'] == 'all'";
+    });
+    const input = run((head) => {
+      job(head, "ci.yml", "release").with.environment = "${{ github.run_attempt >= 2 && 'staging' || 'production' }}";
+    });
+
+    expect(condition).toBeInstanceOf(ExpressionError);
+    expect(condition.message).toBe(
+      '.github/workflows/release.yml (head version), job staging: cannot evaluate "inputs.attempt > 1": unsupported ">"',
+    );
+    expect(index.message).toBe(
+      ".github/workflows/release.yml (head version), job production: cannot evaluate \"github.event.inputs['target'] == 'all'\": unsupported \"[\"",
+    );
+    expect(input.message).toBe(
+      ".github/workflows/ci.yml (head version), job release: cannot evaluate \"github.run_attempt >= 2 && 'staging' || 'production'\": unsupported \">=\"",
+    );
+  });
+
+  it("prints an expression it can't evaluate as one line and exits non-zero", () => {
+    const base = fixture();
+    const head = fixture();
+    job(head, "release.yml", "staging").if = "inputs.attempt < 2";
+    const tree = { base, head };
+    const out: string[] = [];
+    const err: string[] = [];
+
+    const code = runCli((side, path) => structuredClone(tree[side][path] ?? null), {
+      title: "base vs head",
+      log: (line) => out.push(line),
+      error: (line) => err.push(line),
+    });
+
+    expect(code).toBe(2);
+    expect(err).toEqual([
+      '.github/workflows/release.yml (head version), job staging: cannot evaluate "inputs.attempt < 2": unsupported "<"',
+    ]);
   });
 
   it("passes on the repository's own workflows", () => {
