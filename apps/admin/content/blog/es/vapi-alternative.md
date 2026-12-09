@@ -72,7 +72,7 @@ Si autoaloja LobbyStack, paga sus propias facturas de OpenAI y Twilio, más sus 
 
 Vapi ofrece números gratuitos de EE. UU. para llamadas entrantes, y usted importa números de un operador como Twilio para llamadas salientes o internacionales, como explica su [documentación de llamadas telefónicas](https://docs.vapi.ai/phone-calling).
 
-LobbyStack vende números en Estados Unidos, Canadá y Puerto Rico. Los socios en un nivel de pago los compran a través de la API, y sus clientes pueden [desviar una línea existente](/es/blog/how-to-forward-business-calls/) al número nuevo. El Centro de ayuda indica que Reino Unido, Australia y Nueva Zelanda [vienen a continuación](https://docs.lobbystack.com/es/getting-started/number-countries).
+LobbyStack vende números en [seis países](https://docs.lobbystack.com/es/getting-started/number-countries): Estados Unidos, Canadá, Puerto Rico, el Reino Unido, Australia y Nueva Zelanda. Los socios en un nivel de pago los compran a través de la API, y sus clientes pueden [desviar una línea existente](/es/blog/how-to-forward-business-calls/) al número nuevo.
 
 ## ¿Qué otras alternativas a Vapi hay?
 

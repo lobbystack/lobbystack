@@ -90,7 +90,7 @@ Tres casos:
 
 - **Un número francés incluido.** Konten incluye un número francés. Callsens, Tala y AirAgent incluyen un número sin indicar el país en su página de precios: pregúntelo.
 - **Su propio número, desviado.** Elio funciona con el desvío de su operador y publica los códigos de desvío de los principales operadores franceses.
-- **Un número extranjero.** LobbyStack ofrece números en Estados Unidos, Canadá, Reino Unido, Australia y Nueva Zelanda, y en ningún otro país. El desvío desde su línea francesa sale al extranjero.
+- **Un número extranjero.** LobbyStack ofrece números en Estados Unidos, Canadá, Puerto Rico, el Reino Unido, Australia y Nueva Zelanda. El desvío desde su línea francesa sale al extranjero.
 
 Nuestra guía para [desviar las llamadas de su empresa](/es/blog/how-to-forward-business-calls/) explica los tipos: todas las llamadas, si está ocupado o si no contesta.
 
@@ -108,7 +108,7 @@ Lo que funciona:
 
 Lo que no funciona desde Francia:
 
-- Sin número francés: desviar a un número de Estados Unidos, Canadá, Reino Unido, Australia o Nueva Zelanda cuesta lo que su operador cobre por ese país. El código publicado, incluso autoalojado, solo ofrece esos cinco países.
+- Sin número francés: desviar a un número de Estados Unidos, Canadá, Reino Unido, Australia o Nueva Zelanda cuesta lo que su operador cobre por ese país.
 - Facturación en dólares estadounidenses: el monto en euros depende del tipo de cambio y de su banco.
 - Las confirmaciones de cita y los recordatorios por SMS solo llegan a números de Estados Unidos y Canadá. Los avisos por correo a su equipo funcionan en cualquier país.
 - Solo Google Calendar, Cal.com y Calendly como calendarios, y ninguna integración directa con un CRM o software de gestión: otras herramientas se conectan con webhooks firmados o la API REST.
@@ -133,7 +133,7 @@ Sí. Las cinco ofertas francesas de esta guía responden en francés. LobbyStack
 
 ### ¿Se puede probar gratis?
 
-Sí, en varios proveedores. Konten da 100 minutos sin tarjeta, Callsens 7 días sin cobro y Tala 7 días por €1 sin IVA. Elio no tiene prueba gratis. El plan gratuito de LobbyStack le da 30 minutos de voz al mes, sin tarjeta. Su número de prueba de 14 días es solo para Estados Unidos, Canadá y Puerto Rico, así que desde Francia lo prueba en el navegador y no contesta la línea de su empresa.
+Sí, en varios proveedores. Konten da 100 minutos sin tarjeta, Callsens 7 días sin cobro y Tala 7 días por €1 sin IVA. Elio no tiene prueba gratis. El plan gratuito de LobbyStack le da 30 minutos de voz al mes, sin tarjeta. Su número de prueba de 14 días es solo para Estados Unidos, Canadá, Puerto Rico, el Reino Unido y Nueva Zelanda, así que desde Francia prueba la recepcionista en el navegador, y ella no contesta la línea de su empresa.
 
 ### ¿En qué se diferencia de una secretaria virtual?
 
@@ -149,4 +149,4 @@ No. Conserva su línea y la desvía al número del conmutador con IA: todas las 
 
 ## Pruebe un conmutador con IA con sus llamadas reales
 
-Anote cuántas llamadas recibió el mes pasado y su duración media, y compare dos o tres planes en la tabla de 40 y 100 llamadas. Para probar LobbyStack, el plan gratuito le da 30 minutos de voz al mes, sin tarjeta. Desde Francia, los usa en el navegador, porque el número de prueba de 14 días es solo para Estados Unidos, Canadá y Puerto Rico. Llámelo en francés con sus preguntas más difíciles antes de pagar un plan y activar el desvío. [Cree una cuenta gratis](https://app.lobbystack.com/es/signup) o [vea los precios](/es/pricing/).
+Anote cuántas llamadas recibió el mes pasado y su duración media, y compare dos o tres planes en la tabla de 40 y 100 llamadas. Para probar LobbyStack, el plan gratuito le da 30 minutos de voz al mes, sin tarjeta. Desde Francia, los usa en el navegador, porque el número de prueba de 14 días es solo para Estados Unidos, Canadá, Puerto Rico, el Reino Unido y Nueva Zelanda. Llame a la recepcionista en francés con sus preguntas más difíciles antes de pagar un plan y activar el desvío. [Cree una cuenta gratis](https://app.lobbystack.com/es/signup) o [vea los precios](/es/pricing/).

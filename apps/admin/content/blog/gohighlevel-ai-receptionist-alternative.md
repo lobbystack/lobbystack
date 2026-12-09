@@ -70,7 +70,7 @@ If your agency already pays $297 for HighLevel, its per-minute route costs less 
 
 **You can run it from chat.** Connect Claude or ChatGPT to your partner through [LobbyStack's MCP server](https://docs.lobbystack.com/white-label/mcp-for-agencies), and ask it to make a demo or create a package.
 
-LobbyStack has limits an agency should weigh. It has no CRM, funnels or campaigns, and no native HighLevel connection, so you'd send data across with webhooks and the API. It answers inbound calls only. It doesn't reply to inbound texts with AI, and website chat isn't part of hosted plans. Numbers come from the United States, Canada and Puerto Rico, voices come from GPT-Live, and it doesn't clone voices.
+LobbyStack has limits an agency should weigh. It has no CRM, funnels or campaigns, and no native HighLevel connection, so you'd send data across with webhooks and the API. It answers inbound calls only. It doesn't reply to inbound texts with AI, and website chat isn't part of hosted plans. Numbers come from the United States, Canada, Puerto Rico, the United Kingdom, Australia and New Zealand, voices come from GPT-Live, and it doesn't clone voices.
 
 ## Moving a receptionist from GoHighLevel
 

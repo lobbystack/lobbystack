@@ -43,7 +43,7 @@ Test calls count toward the Free plan's 30 voice minutes a month, so keep them s
 
 ## Step 4: Get a phone number
 
-Verify your mobile with a 6-digit code, then pick a number. LobbyStack sells numbers in the United States, Canada and Puerto Rico, and without a paid plan your number is free for 14 days. During the trial, the receptionist transfers calls only to the mobile you verified. Call the number from any phone to hear your greeting.
+Verify your mobile with a 6-digit code, then pick a number. LobbyStack sells numbers in the United States, Canada, Puerto Rico, the United Kingdom, Australia and New Zealand. Without a paid plan, your number is free for 14 days, except in Australia, where numbers come with paid plans only. During the trial, the receptionist transfers calls only to the mobile you verified. Call the number from any phone to hear your greeting.
 
 ## Step 5: Connect Claude or ChatGPT
 
@@ -111,7 +111,7 @@ Your callers hear your business name and greeting, so colors don't reach them. T
 
 ## How much does it cost?
 
-| Plan | Monthly price | Voice minutes | Extra minute |
+| Plan | Monthly price | Voice minutes a month | Extra minute |
 | --- | --- | --- | --- |
 | Free | $0 | 30 | None |
 | Starter | $30 | 150 | $0.20 |

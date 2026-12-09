@@ -72,7 +72,7 @@ Ako sami hostujete LobbyStack, plaćate svoje OpenAI i Twilio račune, plus serv
 
 Vapi nudi besplatne američke brojeve za dolazne pozive, a brojeve za odlazne ili međunarodne pozive uvozite od operatera kao što je Twilio, kako objašnjava njegova [dokumentacija o telefonskim pozivima](https://docs.vapi.ai/phone-calling).
 
-LobbyStack prodaje brojeve u Sjedinjenim Državama, Kanadi i Portoriku. Partneri na plaćenom nivou kupuju ih preko API-ja, a vaši kupci mogu da [preusmere postojeću liniju](/sr/blog/how-to-forward-business-calls/) na novi broj. Centar za pomoć navodi Ujedinjeno Kraljevstvo, Australiju i Novi Zeland kao [sledeće na redu](https://docs.lobbystack.com/getting-started/number-countries).
+LobbyStack prodaje brojeve u [šest zemalja](https://docs.lobbystack.com/getting-started/number-countries): u Sjedinjenim Državama, Kanadi, Portoriku, Ujedinjenom Kraljevstvu, Australiji i na Novom Zelandu. Partneri na plaćenom nivou kupuju ih preko API-ja, a vaši kupci mogu da [preusmere postojeću liniju](/sr/blog/how-to-forward-business-calls/) na novi broj.
 
 ## Šta je sa drugim alternativama za Vapi?
 
