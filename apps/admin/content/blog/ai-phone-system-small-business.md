@@ -90,7 +90,7 @@ Three setups:
 
 - **A French number provided.** Konten includes a French number. Callsens, Tala and AirAgent include a number without naming the country on their pricing pages, so ask.
 - **Your own number, forwarded.** Elio works through forwarding from your carrier and publishes forwarding codes for the main French carriers.
-- **A foreign number.** LobbyStack offers numbers in the US, Canada, the UK, Australia and New Zealand, and nowhere else. Forwarding from your French line goes abroad.
+- **A foreign number.** LobbyStack offers numbers in the US, Canada, Puerto Rico, the UK, Australia and New Zealand. Forwarding from your French line goes abroad.
 
 Our guide on [how to forward business calls](/blog/how-to-forward-business-calls/) explains the types: all calls, when busy, or when unanswered.
 
@@ -108,7 +108,7 @@ What works:
 
 What doesn't, from France:
 
-- No French number: forwarding to a US, Canadian, UK, Australian or New Zealand number costs whatever your carrier charges for that country. The published code, even self-hosted, offers only those five countries.
+- No French number: forwarding to a US, Canadian, UK, Australian or New Zealand number costs whatever your carrier charges for that country.
 - Billing in US dollars: the euro amount depends on the exchange rate and your bank.
 - Booking confirmation and reminder texts only go to US and Canadian numbers. Email alerts to your team work anywhere.
 - Google Calendar, Cal.com and Calendly are the only calendars, and there's no direct CRM or business-software integration: you connect other tools through signed webhooks or the REST API.
@@ -133,7 +133,7 @@ Yes. The five French plans in this guide answer in French. LobbyStack speaks 70+
 
 ### Can I try an AI phone system for free?
 
-Yes, at several providers. Konten gives 100 minutes with no card, Callsens 7 days with nothing charged, and Tala 7 days for €1 before VAT. Elio has no free trial. LobbyStack's free plan gives you 30 voice minutes a month with no card. Its 14-day trial number is only for the US, Canada and Puerto Rico, so from France you test it with browser calls and it can't answer your business line.
+Yes, at several providers. Konten gives 100 minutes with no card, Callsens 7 days with nothing charged, and Tala 7 days for €1 before VAT. Elio has no free trial. LobbyStack's free plan gives you 30 voice minutes a month with no card. Its 14-day trial number is only for the US, Canada, Puerto Rico, the UK and New Zealand, so from France you test the receptionist with browser calls, and it can't answer your business line.
 
 ### How is an AI phone system different from a phone answering service?
 
@@ -149,4 +149,4 @@ No. You keep your line and forward it to the AI phone system's number: all calls
 
 ## Test an AI phone system on your real calls
 
-Note last month's call count and average length, then compare two or three plans in the 40 and 100 call table. To test LobbyStack, the free plan gives you 30 voice minutes a month with no card. From France, you use them on browser calls, since the 14-day trial number is only for the US, Canada and Puerto Rico. Call it in French with your hardest questions before you pay for a plan and set up forwarding. [Create a free account](https://app.lobbystack.com/en/signup) or [see pricing](/pricing/).
+Note last month's call count and average length, then compare two or three plans in the 40 and 100 call table. To test LobbyStack, the free plan gives you 30 voice minutes a month with no card. From France, you use them on browser calls, since the 14-day trial number is only for the US, Canada, Puerto Rico, the UK and New Zealand. Call the receptionist in French with your hardest questions before you pay for a plan and set up forwarding. [Create a free account](https://app.lobbystack.com/en/signup) or [see pricing](/pricing/).

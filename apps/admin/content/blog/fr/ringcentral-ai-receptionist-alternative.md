@@ -134,7 +134,7 @@ RingCentral vend AIR au Canada en forfait autonome ou en option. Au Royaume-Uni,
 
 Les prix sont en dollars canadiens ($ CA), en livres sterling (£) et en dollars australiens ($ AU), tirés des pages de prix régionales de RingCentral.
 
-LobbyStack facture en dollars américains sur tous les forfaits : 30 $ par mois pour Starter et 100 $ pour Pro. Il propose des numéros locaux, et des numéros gratuits là où ils existent, aux États-Unis, au Canada, au Royaume-Uni, en Australie et en Nouvelle-Zélande. Sur LobbyStack Cloud, les confirmations et rappels de rendez-vous ne partent que vers des numéros américains et canadiens, et les alertes SMS à votre équipe exigent un mobile américain ou canadien. LobbyStack répond quand même aux appels d'une entreprise britannique ou australienne et prend ses réservations, mais les appelants qui ont un mobile britannique ou australien ne recevront ni confirmation ni rappel par SMS.
+LobbyStack facture en dollars américains sur tous les forfaits : 30 $ par mois pour Starter et 100 $ pour Pro. Il propose des numéros locaux ou gratuits aux États-Unis et au Canada, des numéros locaux à Porto Rico et en Nouvelle-Zélande, et des numéros mobiles au Royaume-Uni et en Australie. Sur LobbyStack Cloud, les confirmations et rappels de rendez-vous ne partent que vers des numéros américains et canadiens, et les alertes SMS à votre équipe exigent un mobile américain ou canadien. LobbyStack répond quand même aux appels d'une entreprise britannique ou australienne et prend ses réservations, mais les appelants qui ont un mobile britannique ou australien ne recevront ni confirmation ni rappel par SMS.
 
 ## Comment AIR se compare-t-il aux autres réceptionnistes IA des fournisseurs de téléphonie ?
 
