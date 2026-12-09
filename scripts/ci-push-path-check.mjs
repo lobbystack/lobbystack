@@ -1,34 +1,44 @@
 #!/usr/bin/env node
 // Proves that a change to the CI workflows leaves the push-to-main path alone.
 //
-// Usage: node scripts/ci-push-path-check.mjs [base-ref]   (default: origin/main)
+// Usage: node scripts/ci-push-path-check.mjs [base-ref] [head-ref]
+//   base-ref defaults to origin/main; without head-ref it reads the working tree.
 //
-// For each workflow file, it reads the version at <base-ref> and the one in the
-// working tree, and partially evaluates every job and step `if`, and every
-// `cancel-in-progress`, in the context of a push to main: github.event_name,
-// github.ref and github.repository are known, inputs take their workflow_call
-// defaults, and vars, needs outputs and success()/failure() stay symbolic. A job
-// whose `if` reduces to false never runs on a push to main. Every other job must
-// be identical in both versions once its conditions are reduced, and none may
-// need, directly or not, a job that never runs on a push (a skipped job skips
-// every job after it in the chain). Exits 1 on any difference.
+// It starts from ci.yml and follows every job that calls a local reusable
+// workflow (`uses: ./.github/workflows/<file>.yml`) on a push to main, and the
+// calls inside those workflows in turn. For each workflow on that path it reads
+// the version at <base-ref> and the one at the head, and partially evaluates
+// every job and step `if`, and every `cancel-in-progress`, in the context of a
+// push to main: github.event_name, github.ref and github.repository are known.
+// A called workflow's inputs take the literal values its caller passes in
+// `with:`, or the workflow_call defaults when the caller passes none; an input
+// passed as a non-literal expression, vars, needs outputs and
+// success()/failure() stay symbolic. A job whose `if` reduces to false never
+// runs on a push to main. Every other job must be identical in both versions
+// once its conditions are reduced, and none may need, directly or not, a job
+// that never runs on a push (a skipped job skips every job after it in the
+// chain). Exits 1 on any difference and lists each one as
+// caller → callee → job.
 
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 
 const require = createRequire(new URL("../apps/admin/package.json", import.meta.url));
 const { parse } = require("yaml");
 
-const WORKFLOWS = [".github/workflows/ci.yml", ".github/workflows/replacement-platform.yml"];
+const ROOT = ".github/workflows/ci.yml";
+const LOCAL_WORKFLOW = "./.github/workflows/";
+// GitHub allows ten levels of nested reusable workflows.
+const MAX_DEPTH = 10;
 const PUSH = {
   "github.event_name": "push",
   "github.ref": "refs/heads/main",
   "github.repository": "lobbystack/lobbystack",
 };
-
-const baseRef = process.argv[2] ?? "origin/main";
 
 // ---- expression partial evaluation -------------------------------------------
 
@@ -180,6 +190,13 @@ function reduce(src, context) {
   return result;
 }
 
+// The expression inside a value that is exactly one `${{ ... }}`, or null.
+function wholeExpression(text) {
+  if (!text.startsWith("${{") || !text.endsWith("}}")) return null;
+  const inner = text.slice(3, -2);
+  return inner.includes("${{") || inner.includes("}}") ? null : inner;
+}
+
 function reduceCondition(raw, context) {
   if (raw === undefined) return "true";
   if (typeof raw === "boolean") return String(raw);
@@ -189,14 +206,35 @@ function reduceCondition(raw, context) {
   return r.known ? String(truthy(r.value)) : r.text;
 }
 
+// The value a `with:` entry passes: known when it is a literal, or an expression
+// that reduces to one in the caller's context; symbolic otherwise.
+function reduceInput(raw, context) {
+  if (typeof raw !== "string") return known(raw ?? null);
+  const text = raw.trim();
+  const inner = wholeExpression(text);
+  if (inner !== null) return reduce(inner, context);
+  return raw.includes("${{") ? symbolic(raw) : known(raw);
+}
+
 // ---- workflow comparison ------------------------------------------------------
 
-function pushContext(workflow) {
+function baseContext(workflow) {
   const context = { ...PUSH };
-  const callInputs = workflow.on?.workflow_call?.inputs ?? {};
   for (const name of Object.keys(workflow.on?.workflow_dispatch?.inputs ?? {})) context[`inputs.${name}`] = null;
-  for (const [name, spec] of Object.entries(callInputs)) {
-    context[`inputs.${name}`] = spec.default ?? (spec.type === "boolean" ? false : spec.type === "number" ? 0 : "");
+  for (const [name, spec] of Object.entries(workflow.on?.workflow_call?.inputs ?? {})) {
+    context[`inputs.${name}`] = spec?.default ?? (spec?.type === "boolean" ? false : spec?.type === "number" ? 0 : "");
+  }
+  return context;
+}
+
+// The context a called workflow sees: the caller's `with:` values over the
+// workflow_call defaults. An input passed as a non-literal stays symbolic.
+function calleeContext(workflow, callerJob, callerContext) {
+  const context = baseContext(workflow);
+  for (const [name, raw] of Object.entries(callerJob.with ?? {})) {
+    const r = reduceInput(raw, callerContext);
+    if (r.known) context[`inputs.${name}`] = r.value;
+    else delete context[`inputs.${name}`];
   }
   return context;
 }
@@ -220,66 +258,157 @@ function needsList(job) {
   return Array.isArray(job.needs) ? job.needs : [job.needs];
 }
 
-function check(path) {
-  const base = parse(execFileSync("git", ["show", `${baseRef}:${path}`], { encoding: "utf8" }));
-  const head = parse(readFileSync(path, "utf8"));
-  const baseContext = pushContext(base);
-  const headContext = pushContext(head);
-  let failures = 0;
-
-  console.log(`\n${path} (push to main, ${baseRef} vs working tree)`);
-
-  const top = (wf, context) => ({
-    on: wf.on?.push ?? null,
-    permissions: wf.permissions ?? null,
-    env: wf.env ?? null,
-    concurrency: normalizeConcurrency(wf.concurrency, context) ?? null,
-  });
-  const topSame = isDeepStrictEqual(top(base, baseContext), top(head, headContext));
-  console.log(`  ${topSame ? "same" : "DIFFERENT"}  workflow on.push, permissions, env, concurrency`);
-  if (!topSame) failures += 1;
-
-  const names = [...new Set([...Object.keys(base.jobs), ...Object.keys(head.jobs)])];
-  const runsOnPush = (jobs, context, name) => jobs[name] && reduceCondition(jobs[name].if, context) !== "false";
-
-  for (const name of names) {
-    const inBase = runsOnPush(base.jobs, baseContext, name);
-    const inHead = runsOnPush(head.jobs, headContext, name);
-    if (!inBase && !inHead) {
-      const where = base.jobs[name] ? "" : " (new)";
-      console.log(`  skip  ${name}${where}: never runs on a push to main`);
-      continue;
-    }
-    const a = base.jobs[name] && normalizeJob(base.jobs[name], baseContext);
-    const b = head.jobs[name] && normalizeJob(head.jobs[name], headContext);
-    const same = isDeepStrictEqual(a, b);
-    const raw = isDeepStrictEqual(base.jobs[name], head.jobs[name]);
-    const detail = raw ? "byte-identical" : "identical once conditions are reduced for a push";
-    console.log(`  ${same ? "same" : "DIFFERENT"}  ${name}: ${same ? detail : "changed on the push path"}  [if: ${b?.if ?? "(removed)"}]`);
-    if (!same) failures += 1;
-  }
-
-  // No push-path job may need, directly or not, a job that never runs on a push.
-  for (const name of Object.keys(head.jobs)) {
-    if (!runsOnPush(head.jobs, headContext, name)) continue;
-    const seen = new Set();
-    const stack = [...needsList(head.jobs[name])];
-    while (stack.length > 0) {
-      const dep = stack.pop();
-      if (seen.has(dep)) continue;
-      seen.add(dep);
-      if (!runsOnPush(head.jobs, headContext, dep)) {
-        console.log(`  BROKEN  ${name} needs ${dep}, which never runs on a push to main`);
-        failures += 1;
-      }
-      stack.push(...needsList(head.jobs[dep] ?? {}));
-    }
-  }
-
-  return failures;
+function localCall(job) {
+  const uses = typeof job?.uses === "string" ? job.uses.trim() : "";
+  return uses.startsWith(LOCAL_WORKFLOW) ? uses.slice(2) : null;
 }
 
-let failures = 0;
-for (const path of WORKFLOWS) failures += check(path);
-console.log(failures === 0 ? "\nPush path unchanged." : `\n${failures} difference(s) on the push path.`);
-process.exit(failures === 0 ? 0 : 1);
+const fileName = (path) => path.slice(path.lastIndexOf("/") + 1);
+
+/**
+ * Compares the push-to-main path of two versions of the workflows.
+ *
+ * @param {(side: "base" | "head", path: string) => object | null} load
+ *   Returns the parsed workflow at `path` in that version, or null when the
+ *   file does not exist there.
+ * @param {{ log?: (line: string) => void, title?: string }} [options]
+ * @returns {{ failures: number, differences: string[], followed: string[] }}
+ *   `differences` names each one as caller → callee → job; `followed` lists the
+ *   called workflows it compared.
+ */
+export function checkPushPath(load, { log = () => {}, title = "base vs head" } = {}) {
+  const differences = [];
+  const followed = [];
+  const report = (chain, what) => differences.push([...chain, what].join(" → "));
+
+  // `base` and `head` are { workflow, context } or null when the workflow is
+  // not on that version's push path.
+  function check(chain, base, head) {
+    const label = chain.join(" → ");
+    const root = chain.length === 1;
+    const empty = { workflow: { jobs: {} }, context: { ...PUSH } };
+    const a = base ?? empty;
+    const b = head ?? empty;
+    const baseJobs = a.workflow.jobs ?? {};
+    const headJobs = b.workflow.jobs ?? {};
+
+    log(`\n${label} (push to main, ${title})`);
+    if (!base || !head) {
+      log(`  DIFFERENT  workflow: called only in the ${base ? "base" : "head"} version`);
+      report(chain, "(workflow call)");
+    }
+
+    const top = ({ workflow, context }) => ({
+      on: (root ? workflow.on?.push : workflow.on?.workflow_call) ?? null,
+      permissions: workflow.permissions ?? null,
+      env: workflow.env ?? null,
+      defaults: workflow.defaults ?? null,
+      concurrency: normalizeConcurrency(workflow.concurrency, context) ?? null,
+    });
+    const topSame = isDeepStrictEqual(top(a), top(b));
+    const trigger = root ? "on.push" : "on.workflow_call";
+    log(`  ${topSame ? "same" : "DIFFERENT"}  workflow ${trigger}, permissions, env, defaults, concurrency`);
+    if (!topSame) report(chain, `(workflow ${trigger}, permissions, env, defaults, concurrency)`);
+
+    const runsOnPush = (jobs, context, name) => Boolean(jobs[name]) && reduceCondition(jobs[name].if, context) !== "false";
+    const names = [...new Set([...Object.keys(baseJobs), ...Object.keys(headJobs)])];
+    const calls = [];
+
+    for (const name of names) {
+      const inBase = runsOnPush(baseJobs, a.context, name);
+      const inHead = runsOnPush(headJobs, b.context, name);
+      if (!inBase && !inHead) {
+        const where = baseJobs[name] ? "" : " (new)";
+        log(`  skip  ${name}${where}: never runs on a push to main`);
+        continue;
+      }
+      const x = baseJobs[name] && normalizeJob(baseJobs[name], a.context);
+      const y = headJobs[name] && normalizeJob(headJobs[name], b.context);
+      const same = isDeepStrictEqual(x, y);
+      const raw = isDeepStrictEqual(baseJobs[name], headJobs[name]);
+      const detail = raw ? "byte-identical" : "identical once conditions are reduced for a push";
+      log(`  ${same ? "same" : "DIFFERENT"}  ${name}: ${same ? detail : "changed on the push path"}  [if: ${y?.if ?? "(removed)"}]`);
+      if (!same) report(chain, name);
+      calls.push({ name, base: inBase ? localCall(baseJobs[name]) : null, head: inHead ? localCall(headJobs[name]) : null });
+    }
+
+    // No push-path job may need, directly or not, a job that never runs on a push.
+    for (const name of Object.keys(headJobs)) {
+      if (!runsOnPush(headJobs, b.context, name)) continue;
+      const seen = new Set();
+      const stack = [...needsList(headJobs[name])];
+      while (stack.length > 0) {
+        const dep = stack.pop();
+        if (seen.has(dep)) continue;
+        seen.add(dep);
+        if (!runsOnPush(headJobs, b.context, dep)) {
+          log(`  BROKEN  ${name} needs ${dep}, which never runs on a push to main`);
+          report(chain, `${name} needs ${dep}`);
+        }
+        stack.push(...needsList(headJobs[dep] ?? {}));
+      }
+    }
+
+    // Follow each push-path job that calls a local reusable workflow.
+    for (const call of calls) {
+      for (const callee of new Set([call.base, call.head].filter(Boolean))) {
+        const next = [...chain, call.name, fileName(callee)];
+        if ((next.length - 1) / 2 > MAX_DEPTH) throw new Error(`Reusable workflows nest deeper than ${MAX_DEPTH} levels at ${label}`);
+        const side = (version, called, jobs, context) => {
+          if (called !== callee) return null;
+          const workflow = load(version, callee);
+          return workflow ? { workflow, context: calleeContext(workflow, jobs[call.name], context) } : null;
+        };
+        followed.push(next.join(" → "));
+        check(next, side("base", call.base, baseJobs, a.context), side("head", call.head, headJobs, b.context));
+      }
+    }
+  }
+
+  const root = (version) => {
+    const workflow = load(version, ROOT);
+    if (!workflow) throw new Error(`Could not read ${ROOT} from the ${version} version`);
+    return { workflow, context: baseContext(workflow) };
+  };
+  check([fileName(ROOT)], root("base"), root("head"));
+  return { failures: differences.length, differences, followed };
+}
+
+/**
+ * Reads workflows from this repository: the base version at `baseRef`, and the
+ * head version at `headRef`, or from the working tree when it is undefined.
+ *
+ * @param {string | undefined} baseRef
+ * @param {string | undefined} headRef
+ * @returns {(side: "base" | "head", path: string) => object | null}
+ */
+export function gitWorkflows(baseRef, headRef) {
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  const read = (ref, path) => {
+    try {
+      if (!ref) return readFileSync(join(root, path), "utf8");
+      return execFileSync("git", ["-C", root, "show", `${ref}:${path}`], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    } catch {
+      return null;
+    }
+  };
+  return (side, path) => {
+    const text = read(side === "base" ? baseRef : headRef, path);
+    return text === null ? null : parse(text);
+  };
+}
+
+function main() {
+  const [baseRef = "origin/main", headRef] = process.argv.slice(2);
+  const load = gitWorkflows(baseRef, headRef);
+  const { failures, differences } = checkPushPath(load, { log: console.log, title: `${baseRef} vs ${headRef ?? "working tree"}` });
+  if (failures === 0) {
+    console.log("\nPush path unchanged.");
+  } else {
+    console.log(`\n${failures} difference(s) on the push path:`);
+    for (const difference of differences) console.log(`  ${difference}`);
+  }
+  process.exit(failures === 0 ? 0 : 1);
+}
+
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) main();
