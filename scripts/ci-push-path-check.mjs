@@ -98,6 +98,53 @@ const truthy = (v) => v !== null && v !== false && v !== "" && v !== 0 && !Numbe
 const truthOf = (r) => (r.known ? truthy(r.value) : r.truth);
 const show = (r) => (r.known ? JSON.stringify(r.value) : r.text);
 
+// True when `s` is a number in JSON syntax: -?(0|[1-9][0-9]*)(.[0-9]+)?([eE][+-]?[0-9]+)?
+function isJsonNumber(s) {
+  let i = 0;
+  const digits = () => {
+    const start = i;
+    while (i < s.length && s[i] >= "0" && s[i] <= "9") i += 1;
+    return i > start;
+  };
+  if (s[i] === "-") i += 1;
+  if (s[i] === "0") i += 1;
+  else if (!digits()) return false;
+  if (s[i] === ".") {
+    i += 1;
+    if (!digits()) return false;
+  }
+  if (s[i] === "e" || s[i] === "E") {
+    i += 1;
+    if (s[i] === "+" || s[i] === "-") i += 1;
+    if (!digits()) return false;
+  }
+  return i === s.length;
+}
+
+// The number GitHub casts a value to when == compares different types: null is
+// 0, booleans 1 or 0, a string its JSON number value, '' 0, anything else NaN.
+// Undefined for a string that is not a JSON number but that a looser parser
+// would read as one (such as '0x10' or '+1'), since the docs leave it open.
+function toNumber(v) {
+  if (v === null) return 0;
+  if (typeof v === "boolean") return v ? 1 : 0;
+  if (typeof v === "number") return v;
+  if (typeof v !== "string") return Number.NaN;
+  const s = v.trim();
+  if (s === "") return 0;
+  if (isJsonNumber(s)) return Number(s);
+  return Number.isFinite(Number(s)) ? undefined : Number.NaN;
+}
+
+// GitHub's loose ==: strings compare ignoring case, values of different types
+// compare as numbers, and NaN equals nothing. Undefined when it can't tell.
+function looseEqual(a, b) {
+  if (typeof a === typeof b) return typeof a === "string" ? a.toLowerCase() === b.toLowerCase() : a === b;
+  const x = toNumber(a);
+  const y = toNumber(b);
+  return x === undefined || y === undefined ? undefined : x === y;
+}
+
 function reduce(src, context) {
   const tokens = tokenize(src);
   let pos = 0;
@@ -155,9 +202,8 @@ function reduce(src, context) {
       const op = tokens[pos].value;
       pos += 1;
       const right = not();
-      if (left.known && right.known) {
-        const norm = (v) => (typeof v === "string" ? v.toLowerCase() : v);
-        const equal = norm(left.value) === norm(right.value);
+      const equal = left.known && right.known ? looseEqual(left.value, right.value) : undefined;
+      if (equal !== undefined) {
         left = known(op === "==" ? equal : !equal);
       } else {
         left = symbolic(`(${show(left)} ${op} ${show(right)})`);

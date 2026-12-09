@@ -250,4 +250,24 @@ describe("reduceExpression", () => {
     expect(value("'a' && inputs.x")).toEqual({ symbolic: "inputs.x", truth: undefined });
     expect(value("'' || inputs.x")).toEqual({ symbolic: "inputs.x", truth: undefined });
   });
+
+  it("compares values of different types as numbers, as GitHub's == does", () => {
+    expect(value("inputs.n == '2'", { "inputs.n": 2 })).toBe(true);
+    expect(value("true == 1")).toBe(true);
+    expect(value("null == 0")).toBe(true);
+    expect(value("'' == 0")).toBe(true);
+    expect(value("' 1.5e1 ' == 15")).toBe(true);
+    expect(value("'abc' == 0")).toBe(false);
+    expect(value("'true' == true")).toBe(false);
+    expect(value("'PUSH' != 'push'")).toBe(false);
+    expect(value("'0x10' == 16")).toEqual({ symbolic: '("0x10" == 16)', truth: undefined });
+  });
+
+  it("reads a long string operand in linear time", () => {
+    const long = `${"1".repeat(200_000)}x`;
+    const start = performance.now();
+
+    expect(value(`'${long}' == 1`)).toBe(false);
+    expect(performance.now() - start).toBeLessThan(500);
+  });
 });
