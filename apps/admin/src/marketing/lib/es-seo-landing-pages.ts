@@ -1825,7 +1825,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
           body: "Desvíe su línea actual a LobbyStack, con todas las llamadas o solo las que usted pierde y las de la noche. Sus clientes marcan el número que ya conocen. Starter y Pro también incluyen un número propio, y puede buscar un número canadiense por código de área, como el 514, el 418 o el 819, cuando el proveedor tiene uno libre.",
           points: [
             "Desvío cuando la línea está ocupada, cuando nadie contesta, después del cierre o siempre",
-            "El plan gratuito incluye un número de Estados Unidos o de Canadá durante 14 días",
+            "El plan gratuito incluye un número de teléfono durante 14 días",
           ],
         },
         {
@@ -1979,7 +1979,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "¿Cuánto cuesta?",
           answer:
-            "El plan Free incluye 30 minutos de voz al mes y un número de Estados Unidos o de Canadá durante 14 días. Starter cuesta USD 30 al mes por 150 minutos y Pro USD 100 al mes por 500, con minutos adicionales a USD 0.20 y USD 0.18. Las llamadas de menos de 10 segundos o terminadas como spam no cuentan.",
+            "El plan Free incluye 30 minutos de voz al mes y un número de teléfono durante 14 días. Starter cuesta USD 30 al mes por 150 minutos y Pro USD 100 al mes por 500, con minutos adicionales a USD 0.20 y USD 0.18. Las llamadas de menos de 10 segundos o terminadas como spam no cuentan.",
         },
       ],
       faqHeading: "Preguntas sobre las recepcionistas con IA para contratistas de remodelación",

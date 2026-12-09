@@ -2277,7 +2277,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
           body: "Preusmerite sadašnju liniju na LobbyStack, za sve pozive ili samo za propuštene i one van radnog vremena. Vaši klijenti zovu broj koji već znaju. Starter i Pro uključuju i Vaš sopstveni broj, a kanadske brojeve možete da tražite po pozivnom broju, kao što su 514, 418 ili 819, kada operater ima slobodan broj.",
           points: [
             "Preusmeravanje kada je linija zauzeta, kada se niko ne javi, van radnog vremena ili stalno",
-            "Besplatan paket uključuje američki ili kanadski broj na 14 dana",
+            "Besplatan paket uključuje broj telefona na 14 dana",
           ],
         },
         {
@@ -2438,7 +2438,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "Koliko košta?",
           answer:
-            "Besplatan paket uključuje 30 minuta razgovora mesečno i američki ili kanadski broj na 14 dana. Starter košta US$30 mesečno za 150 minuta, a Pro US$100 mesečno za 500, zatim US$0.20 i US$0.18 po dodatnom minutu. Pozivi kraći od 10 sekundi ili završeni kao neželjeni ne računaju se.",
+            "Besplatan paket uključuje 30 minuta razgovora mesečno i broj telefona na 14 dana. Starter košta US$30 mesečno za 150 minuta, a Pro US$100 mesečno za 500, zatim US$0.20 i US$0.18 po dodatnom minutu. Pozivi kraći od 10 sekundi ili završeni kao neželjeni ne računaju se.",
         },
       ],
       faqHeading: "Pitanja o AI recepcionerima za izvođače renoviranja",
