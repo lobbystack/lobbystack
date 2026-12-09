@@ -175,8 +175,8 @@ It depends on the carrier. Verizon says you manage forwarding from the mobile ph
 
 ### Can I forward business calls to an AI receptionist?
 
-Yes. You forward to the AI receptionist's phone number like any other number. Ooma Office needs a shared external line, a Pro Plus feature, to reach an outside number. Google Voice is the exception: Google says forwarding to an automated system is unsupported. With LobbyStack, forward to your LobbyStack number. Free includes a US or Canadian number for 14 days, and Starter or Pro keeps it.
+Yes. You forward to the AI receptionist's phone number like any other number. Ooma Office needs a shared external line, a Pro Plus feature, to reach an outside number. Google Voice is the exception: Google says forwarding to an automated system is unsupported. With LobbyStack, forward to your LobbyStack number. Free includes a phone number for 14 days, and Starter or Pro keeps it.
 
 ## Hear the receptionist before you forward a line
 
-LobbyStack's Free plan gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. Dial your no-answer code to send it only the calls you miss, and see how it handles them. To keep the number, Starter costs $30 a month ($24 a month billed annually) for 150 minutes, with no setup fee, and you can cancel without a fee. [Start free](https://app.lobbystack.com/en/signup) or [compare plans](/pricing/).
+LobbyStack's Free plan gives you 30 voice minutes a month and a phone number free for 14 days, with no card. Dial your no-answer code to send it only the calls you miss, and see how it handles them. To keep the number, Starter costs $30 a month ($24 a month billed annually) for 150 minutes, with no setup fee, and you can cancel without a fee. [Start free](https://app.lobbystack.com/en/signup) or [compare plans](/pricing/).

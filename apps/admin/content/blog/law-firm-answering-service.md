@@ -127,7 +127,7 @@ LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute
 
 It answers every call or only overflow and after-hours calls, on a number in the US, Canada, the UK, Australia or New Zealand, or on your existing number through call forwarding. It asks the intake questions you write, takes messages and books consultations into Google Calendar, Cal.com or Calendly. When the caller agrees, it texts a confirmation and a 24-hour reminder to US and Canadian numbers. It transfers urgent calls, such as an arrest or a hearing tomorrow, to your transfer number. The receptionist speaks 70+ languages on OpenAI GPT-Live, Spanish included. The dashboard keeps a summary, transcript and recording of every call, and you get an email alert when it takes a message.
 
-These limits matter for a law firm. It has no Clio, MyCase or Lawmatics integration, and it connects to other tools through signed webhooks for 6 events and a REST API. It doesn't run conflict checks, score intake or give legal advice. Transfers are blind and go to your transfer number, or to an attorney the caller asks for by name, with no briefing. If a transfer can't go through, it tells the caller, offers to take a message, and your team can get a "Live call transfer failed" alert. No human receptionist backs it up, and the AI doesn't reply to texts. Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. After 14 days, answering your firm's line takes Starter or Pro.
+These limits matter for a law firm. It has no Clio, MyCase or Lawmatics integration, and it connects to other tools through signed webhooks for 6 events and a REST API. It doesn't run conflict checks, score intake or give legal advice. Transfers are blind and go to your transfer number, or to an attorney the caller asks for by name, with no briefing. If a transfer can't go through, it tells the caller, offers to take a message, and your team can get a "Live call transfer failed" alert. No human receptionist backs it up, and the AI doesn't reply to texts. Free gives you 30 voice minutes a month and a phone number free for 14 days, with no card. After 14 days, answering your firm's line takes Starter or Pro.
 
 ## How much does an answering service for lawyers cost?
 
@@ -207,7 +207,7 @@ Pull last month's call count and average call length from your phone bill. Per-c
 
 ### 2. Place three test calls during the trial
 
-Call each finalist as a new personal-injury lead at 9 p.m., as an existing client whose hearing is tomorrow, and as a Spanish-speaking caller. Check who answered, what the intake captured, and whether the urgent call reached an attorney. Trials: Veza and PATLive run 14 days, Answering Legal gives 400 free minutes, Upfirst runs 14 days or 100 calls with no card, Smith.ai's AI Basic plan comes with a 30-day money-back guarantee, and LobbyStack Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days.
+Call each finalist as a new personal-injury lead at 9 p.m., as an existing client whose hearing is tomorrow, and as a Spanish-speaking caller. Check who answered, what the intake captured, and whether the urgent call reached an attorney. Trials: Veza and PATLive run 14 days, Answering Legal gives 400 free minutes, Upfirst runs 14 days or 100 calls with no card, Smith.ai's AI Basic plan comes with a 30-day money-back guarantee, and LobbyStack Free gives you 30 voice minutes a month and a phone number free for 14 days.
 
 ### 3. Read the billing terms
 
@@ -233,7 +233,7 @@ It shouldn't, and your instructions should say so. Have the receptionist tell ca
 
 ### Is there a free legal answering service?
 
-No live service here is free, and trials come closest: Veza and PATLive offer 14 days, and Answering Legal offers 400 free minutes. Smith.ai's AI plans start at $50 a month for 25 calls. LobbyStack Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, so it can answer your firm's line for two weeks if you forward it.
+No live service here is free, and trials come closest: Veza and PATLive offer 14 days, and Answering Legal offers 400 free minutes. Smith.ai's AI plans start at $50 a month for 25 calls. LobbyStack Free gives you 30 voice minutes a month and a phone number free for 14 days, so it can answer your firm's line for two weeks if you forward it.
 
 ### Can I use a legal answering service only after hours?
 
