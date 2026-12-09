@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { LINEAR_TIME_TEST_TIMEOUT_MS, expectLinearTime } from "../packages/shared/src/linearTime.testing";
 import { checkPushPath, ExpressionError, gitWorkflows, reduceExpression, runCli } from "./ci-push-path-check.mjs";
 
 type Workflow = Record<string, any>;
@@ -357,10 +358,7 @@ describe("reduceExpression", () => {
   });
 
   it("reads a long string operand in linear time", () => {
-    const long = `${"1".repeat(200_000)}x`;
-    const start = performance.now();
-
-    expect(value(`'${long}' == 1`)).toBe(false);
-    expect(performance.now() - start).toBeLessThan(500);
-  });
+    expectLinearTime({ input: (size) => `'${"1".repeat(size)}x' == 1`, run: (src) => reduceExpression(src, push) });
+    expect(value(`'${"1".repeat(200_000)}x' == 1`)).toBe(false);
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 });
