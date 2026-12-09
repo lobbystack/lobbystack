@@ -220,7 +220,8 @@ describe("checkPushPath", () => {
       try {
         compare(edit);
       } catch (error) {
-        return error;
+        if (error instanceof ExpressionError) return error;
+        throw error;
       }
       throw new Error("expected an ExpressionError");
     };
