@@ -115,7 +115,7 @@ Vos appelants entendent le nom de votre entreprise et votre message d'accueil : 
 
 ## Combien ça coûte ?
 
-| Forfait | Prix mensuel | Minutes vocales | Minute supplémentaire |
+| Forfait | Prix mensuel | Minutes vocales par mois | Minute supplémentaire |
 | --- | --- | --- | --- |
 | Gratuit | 0 $ | 30 | Aucune |
 | Starter | 30 $ | 150 | 0,20 $ |

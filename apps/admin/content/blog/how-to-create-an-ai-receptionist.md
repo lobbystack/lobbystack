@@ -111,7 +111,7 @@ Your callers hear your business name and greeting, so colors don't reach them. T
 
 ## How much does it cost?
 
-| Plan | Monthly price | Voice minutes | Extra minute |
+| Plan | Monthly price | Voice minutes a month | Extra minute |
 | --- | --- | --- | --- |
 | Free | $0 | 30 | None |
 | Starter | $30 | 150 | $0.20 |

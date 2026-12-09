@@ -112,7 +112,7 @@ Pozivaoci čuju ime vaše firme i pozdrav, pa boje do njih ne dopiru. Važne su 
 
 ## Koliko košta?
 
-| Paket | Mesečna cena | Minuti razgovora | Dodatni minut |
+| Paket | Mesečna cena | Minuti razgovora mesečno | Dodatni minut |
 | --- | --- | --- | --- |
 | Free | $0 | 30 | Nema |
 | Starter | $30 | 150 | $0.20 |

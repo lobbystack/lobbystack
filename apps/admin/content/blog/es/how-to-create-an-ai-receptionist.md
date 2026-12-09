@@ -113,7 +113,7 @@ Quienes llaman oyen el nombre de su negocio y su saludo, así que los colores no
 
 ## ¿Cuánto cuesta?
 
-| Plan | Precio mensual | Minutos de voz | Minuto adicional |
+| Plan | Precio mensual | Minutos de voz al mes | Minuto adicional |
 | --- | --- | --- | --- |
 | Free | $0 | 30 | Ninguno |
 | Starter | $30 | 150 | $0.20 |
