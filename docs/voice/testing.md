@@ -55,7 +55,7 @@ Each field answers one question:
 - **`checks`**: each answer from the caller check, which runs when the caller speaks after the agent ended the call
 - **`leaving`**: each answer from the leaving check, which runs when GPT-Live gives a short reply and no request is running. `yes` means the controller hangs up even though nothing was handed over.
 - **`goodbyes`**: how many of the agent's lines said goodbye. More than 1 means the caller heard a double goodbye.
-- **`saved`**: each question saved for the team, from a search that found nothing or from the agent
+- **`saved`**: each question saved for the team
 - **`opened`**: the greeting, then the answer to the opening question. With `--locale`, check that both are in that language.
 - **`agent`**: what the agent said after the opening question
 

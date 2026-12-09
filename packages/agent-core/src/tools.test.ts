@@ -541,11 +541,11 @@ describe("unanswered questions", () => {
     outcome,
     durationMs: 1,
   });
-  const searchOn = async (conversation: Conversation, found: ReturnType<typeof evidence> | Error, query = "Do you validate parking?") => {
+  const searchOn = async (conversation: Conversation, found: ReturnType<typeof evidence> | Error, query = "Do you validate parking?", options: { savesInAnswer?: boolean } = {}) => {
     vi.mocked(recordUnansweredQuestion).mockClear();
     if (found instanceof Error) vi.mocked(searchKnowledgeEvidence).mockRejectedValueOnce(found);
     else vi.mocked(searchKnowledgeEvidence).mockResolvedValueOnce(found);
-    const tools = createAgentTools({ domain: { db: {} as never }, snapshot: { ...demoSnapshot, knowledgeSnippets: [] }, ...conversation });
+    const tools = createAgentTools({ domain: { db: {} as never }, snapshot: { ...demoSnapshot, knowledgeSnippets: [] }, ...conversation }, options);
     const execute = tools.searchKnowledge!.execute! as (input: object, options: object) => Promise<{ outcome: string }>;
     const result = await execute({ query }, { toolCallId: "1", messages: [] });
     // The save runs after the reply; let it start.
@@ -559,6 +559,14 @@ describe("unanswered questions", () => {
 
     await searchOn({ channel: "web_chat", conversationId: "chat_1" }, evidence("empty"));
     expect(recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), { businessId: demoSnapshot.businessId, question: "Do you validate parking?", channel: "web_chat", conversationId: "chat_1" });
+  });
+
+  // A call's structured answer says whether the business's information
+  // answered, so the call saves from it, not from the search.
+  it("saves nothing from an empty search when the answer carries the question", async () => {
+    await expect(searchOn({ channel: "web_voice", callId: "call_1", callControl }, evidence("empty"), undefined, { savesInAnswer: true })).resolves.toMatchObject({ outcome: "empty" });
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(recordUnansweredQuestion).not.toHaveBeenCalled();
   });
 
   it("saves nothing from a test chat", async () => {

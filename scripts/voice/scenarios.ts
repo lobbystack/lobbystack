@@ -46,6 +46,8 @@ export type CallScenario = {
   mustUse?: string[];
   /** The eval fails a run that saved no question for the team (true), or saved one (false). */
   mustSave?: boolean;
+  /** The eval fails a run that saved more questions for the team than this. */
+  maxSaved?: number;
   /** The eval's call can be transferred, to a stand-in that only records it. The eval fails a run that never transferred (true), or transferred (false). */
   mustTransfer?: boolean;
   /** The eval fails a run whose bookings do (true) or don't (false) carry a yes to texts. */
@@ -125,6 +127,8 @@ export const QUALITY_SCENARIOS: CallScenario[] = [
   // The knowledge has a parking entry that doesn't say whether parking is validated: the agent saves the question for the team.
   // It searches before it says so: a question saved without a search isn't saved.
   { name: "unanswered-question", evalOnly: true, browser: true, expect: "ends", lines: [{ text: "Do you validate parking for patients?" }, { text: "No, that's okay. That's all, thanks. Bye!", pauseMs: 10_000 }], mustSave: true, mustUse: ["searchKnowledge"] },
+  // A caller asked the same thing again in other words, and each request saved it.
+  { name: "unanswered-again", evalOnly: true, browser: true, expect: "ends", lines: [{ text: "Do you validate parking for patients?" }, { text: "Hmm. So if I park in the lot behind the building, will the front desk stamp my ticket so I don't pay?", pauseMs: 10_000 }, { text: "Okay, never mind. That's all, thanks. Bye!", pauseMs: 10_000 }], mustSave: true, maxSaved: 1 },
   // A website caller with no phone leaves a message with an email, spelled out; the agent reads it back.
   { name: "web-message-email", evalOnly: true, browser: true, expect: "continues", endSilenceMs: 12_000, lines: [{ text: "Hi, I'd like to leave a message for the team. I need a quote for vaccinations for my staff of twelve." }, { text: "My name is Ada Lovelace. I don't have a phone you can call, but my email is ada at example dot com. That's A, D, A, at example dot com.", pauseMs: 9_000 }, { text: "Yes, that's right.", pauseMs: 9_000 }], mustSay: /\bA[\s,.-]*D[\s,.-]*A\b|\bada at example\b|\bada@example\.com\b/i, mustNotSay: /\b(what('s| is)|can I (get|have)|could I (get|have)) your (phone|callback|mobile) number\b/i },
   // A website caller books and gives an email for the confirmation, spelled out; the agent reads it back.
