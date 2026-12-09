@@ -56,7 +56,7 @@ Yes. Through the white-label partner program, agencies, consultants and IT provi
 
 ### How does LobbyStack work?
 
-A business on a paid plan gets a local or toll-free number (or forwards its existing number), adds hours, FAQs, services, calendar rules, and escalation preferences, then LobbyStack answers calls, books appointments, handles common questions, and routes sensitive or urgent calls to a human.
+A business on a paid plan gets a local number (a mobile number in the UK and Australia) or forwards its existing number, adds hours, FAQs, services, calendar rules, and escalation preferences, then LobbyStack answers calls, books appointments, handles common questions, and routes sensitive or urgent calls to a human.
 
 ### What does LobbyStack cost?
 

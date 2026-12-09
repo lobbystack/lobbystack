@@ -134,7 +134,7 @@ U Kanadi RingCentral prodaje AIR kao samostalni paket ili kao dodatak. U Velikoj
 
 Cene su u kanadskim dolarima (C$), britanskim funtama (£) i australijskim dolarima (A$), sa RingCentral regionalnih stranica sa cenama.
 
-LobbyStack naplaćuje sve pakete u američkim dolarima: $30 mesečno za Starter i $100 za Pro. Nudi lokalne ili besplatne brojeve za pozivaoce u SAD i Kanadi, lokalne brojeve u Portoriku i na Novom Zelandu, i mobilne brojeve u Velikoj Britaniji i Australiji. Na usluzi LobbyStack Cloud potvrde i podsetnici za termine idu samo na američke i kanadske brojeve, a SMS obaveštenja za Vaš tim traže američki ili kanadski mobilni broj. Firma iz Velike Britanije ili Australije i dalje dobija odgovorene pozive i zakazane termine, ali pozivaoci sa britanskim ili australijskim mobilnim brojevima neće dobiti SMS potvrde ni podsetnike.
+LobbyStack naplaćuje sve pakete u američkim dolarima: $30 mesečno za Starter i $100 za Pro. Nudi lokalne brojeve u SAD, Kanadi, Portoriku i na Novom Zelandu, i mobilne brojeve u Velikoj Britaniji i Australiji. Na usluzi LobbyStack Cloud potvrde i podsetnici za termine idu samo na američke i kanadske brojeve, a SMS obaveštenja za Vaš tim traže američki ili kanadski mobilni broj. Firma iz Velike Britanije ili Australije i dalje dobija odgovorene pozive i zakazane termine, ali pozivaoci sa britanskim ili australijskim mobilnim brojevima neće dobiti SMS potvrde ni podsetnike.
 
 ## Kako se AIR poredi sa AI recepcionerima drugih telefonskih sistema?
 

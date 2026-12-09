@@ -134,7 +134,7 @@ RingCentral vende AIR en Canadá como plan independiente o como complemento. En 
 
 Precios en dólares canadienses (C$), libras esterlinas (£) y dólares australianos (A$), según las páginas de precios regionales de RingCentral.
 
-LobbyStack factura en dólares estadounidenses en todos los planes: $30 al mes por Starter y $100 por Pro. Ofrece números locales o gratuitos en Estados Unidos y Canadá, números locales en Puerto Rico y Nueva Zelanda, y números móviles en el Reino Unido y Australia. En LobbyStack Cloud, las confirmaciones y los recordatorios de citas llegan solo a números de Estados Unidos y Canadá, y las alertas por SMS a su equipo necesitan un móvil de Estados Unidos o Canadá. LobbyStack igual contesta las llamadas de un negocio del Reino Unido o de Australia y reserva sus citas, pero quien llame desde un móvil británico o australiano no recibirá mensajes de confirmación ni de recordatorio.
+LobbyStack factura en dólares estadounidenses en todos los planes: $30 al mes por Starter y $100 por Pro. Ofrece números locales en Estados Unidos, Canadá, Puerto Rico y Nueva Zelanda, y números móviles en el Reino Unido y Australia. En LobbyStack Cloud, las confirmaciones y los recordatorios de citas llegan solo a números de Estados Unidos y Canadá, y las alertas por SMS a su equipo necesitan un móvil de Estados Unidos o Canadá. LobbyStack igual contesta las llamadas de un negocio del Reino Unido o de Australia y reserva sus citas, pero quien llame desde un móvil británico o australiano no recibirá mensajes de confirmación ni de recordatorio.
 
 ## ¿Cómo se compara AIR con las recepcionistas con IA de otros proveedores de telefonía?
 
