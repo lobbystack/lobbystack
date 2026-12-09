@@ -21,6 +21,11 @@
 // caller → callee → job. Exits 2 on an expression it can't evaluate, such as
 // one that uses `<`, `>` or `[...]`, and names the workflow file, version and
 // job it is in.
+//
+// It does not read reusable workflows in other repositories
+// (`uses: owner/repo/.github/workflows/<file>.yml@ref`) or local actions
+// (`uses: ./path` in a step). It lists each one on the push path under "Not
+// followed" for a person to check, and they don't change the exit code.
 
 import { execFileSync } from "node:child_process";
 import { readFileSync, realpathSync } from "node:fs";
@@ -359,14 +364,36 @@ const fileName = (path) => path.slice(path.lastIndexOf("/") + 1);
  *   Returns the parsed workflow at `path` in that version, or null when the
  *   file does not exist there.
  * @param {{ log?: (line: string) => void, title?: string }} [options]
- * @returns {{ failures: number, differences: string[], followed: string[] }}
+ * @returns {{ failures: number, differences: string[], followed: string[], notFollowed: string[] }}
  *   `differences` names each one as caller → callee → job; `followed` lists the
- *   called workflows it compared.
+ *   called workflows it compared; `notFollowed` lists the push-path calls to a
+ *   workflow in another repository and the steps that run a local action,
+ *   whose contents it does not read.
  */
 export function checkPushPath(load, { log = () => {}, title = "base vs head" } = {}) {
   const differences = [];
   const followed = [];
+  const notFollowed = [];
   const report = (chain, what) => differences.push([...chain, what].join(" → "));
+
+  // A push-path job that calls a workflow in another repository, or a step that
+  // runs a local action, depends on files this check does not read. List them
+  // so a person can check them; they don't count as differences.
+  function listUnfollowed(label, name, job) {
+    const add = (where, uses, kind) => {
+      log(`  not followed  ${where}: ${uses} (${kind})`);
+      notFollowed.push(`${label} → ${where}: ${uses} (${kind})`);
+    };
+    const uses = typeof job.uses === "string" ? job.uses.trim() : "";
+    if (uses && !localCall(job)) {
+      add(name, uses, uses.startsWith("./") ? "local file outside .github/workflows" : "reusable workflow in another repository");
+    }
+    (Array.isArray(job.steps) ? job.steps : []).forEach((step, i) => {
+      const action = typeof step?.uses === "string" ? step.uses.trim() : "";
+      // normalizeJob has already reduced the step's `if`.
+      if (action.startsWith("./") && step.if !== "false") add(`${name}, step ${i + 1}`, action, "local action");
+    });
+  }
 
   // `base` and `head` are { workflow, context } or null when the workflow at
   // `path` is not on that version's push path.
@@ -424,6 +451,7 @@ export function checkPushPath(load, { log = () => {}, title = "base vs head" } =
       const detail = raw ? "byte-identical" : "identical once conditions are reduced for a push";
       log(`  ${same ? "same" : "DIFFERENT"}  ${name}: ${same ? detail : "changed on the push path"}  [if: ${y?.if ?? "(removed)"}]`);
       if (!same) report(chain, name);
+      if (inHead) listUnfollowed(label, name, y);
       calls.push({ name, base: inBase ? localCall(baseJobs[name]) : null, head: inHead ? localCall(headJobs[name]) : null });
     }
 
@@ -470,7 +498,7 @@ export function checkPushPath(load, { log = () => {}, title = "base vs head" } =
     return { workflow, context: baseContext(workflow) };
   };
   check([fileName(ROOT)], ROOT, root("base"), root("head"));
-  return { failures: differences.length, differences, followed };
+  return { failures: differences.length, differences, followed, notFollowed };
 }
 
 /**
@@ -515,7 +543,11 @@ export function runCli(load, { title, log = console.log, error = console.error }
     error(caught.message);
     return 2;
   }
-  const { failures, differences } = result;
+  const { failures, differences, notFollowed } = result;
+  if (notFollowed.length > 0) {
+    log("\nNot followed, so check these by hand:");
+    for (const entry of notFollowed) log(`  ${entry}`);
+  }
   if (failures === 0) {
     log("\nPush path unchanged.");
   } else {

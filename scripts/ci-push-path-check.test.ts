@@ -268,6 +268,46 @@ describe("checkPushPath", () => {
     ]);
   });
 
+  it("lists the workflows and actions on the push path it does not follow, without failing", () => {
+    const result = compare(
+      (head) => {
+        job(head, "release.yml", "production").steps[1].run = "echo changed";
+      },
+      (tree) => {
+        job(tree, "ci.yml", "images").uses = "lobbystack/shared/.github/workflows/scan.yml@v1";
+        job(tree, "release.yml", "production").steps.push(
+          { uses: "./.github/actions/deploy" },
+          { if: "github.event_name == 'pull_request'", uses: "./.github/actions/preview" },
+        );
+        job(tree, "release.yml", "staging").steps.push({ uses: "./.github/actions/deploy" });
+      },
+    );
+
+    expect(result.differences).toEqual(["ci.yml → release → release.yml → production"]);
+    expect(result.notFollowed).toEqual([
+      "ci.yml → images: lobbystack/shared/.github/workflows/scan.yml@v1 (reusable workflow in another repository)",
+      "ci.yml → release → release.yml → production, step 3: ./.github/actions/deploy (local action)",
+    ]);
+    expect(result.followed).not.toContain("ci.yml → images → images.yml");
+  });
+
+  it("prints the calls it does not follow and still exits 0 when nothing changed", () => {
+    const base = fixture();
+    job(base, "release.yml", "production").steps.push({ uses: "./.github/actions/deploy" });
+    const tree = { base, head: structuredClone(base) };
+    const out: string[] = [];
+
+    const code = runCli((side, path) => structuredClone(tree[side][path] ?? null), { log: (line) => out.push(line) });
+
+    expect(code).toBe(0);
+    expect(out).toContain("  not followed  production, step 3: ./.github/actions/deploy (local action)");
+    expect(out.slice(-3)).toEqual([
+      "\nNot followed, so check these by hand:",
+      "  ci.yml → release → release.yml → production, step 3: ./.github/actions/deploy (local action)",
+      "\nPush path unchanged.",
+    ]);
+  });
+
   it("passes on the repository's own workflows", () => {
     const load = gitWorkflows(undefined, undefined);
     const result = checkPushPath((_side, path) => load("head", path));
