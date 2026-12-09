@@ -133,7 +133,7 @@ Sí. Las cinco ofertas francesas de esta guía responden en francés. LobbyStack
 
 ### ¿Se puede probar gratis?
 
-Sí, en varios proveedores. Konten da 100 minutos sin tarjeta, Callsens 7 días sin cobro y Tala 7 días por €1 sin IVA. Elio no tiene prueba gratis. El plan gratuito de LobbyStack le da 30 minutos de voz al mes, sin tarjeta. Un número francés pide primero los documentos de su empresa, así que desde Francia prueba la recepcionista en el navegador, y ella todavía no contesta la línea de su empresa.
+Sí, en varios proveedores. Konten da 100 minutos sin tarjeta, Callsens 7 días sin cobro y Tala 7 días por €1 sin IVA. Elio no tiene prueba gratis. El plan gratuito de LobbyStack le da 30 minutos de voz al mes, sin tarjeta. Para tener un número francés, primero envía los documentos de su empresa. Mientras tanto, puede probar la recepcionista con llamadas desde el navegador, pero aún no contestará la línea de su empresa.
 
 ### ¿En qué se diferencia de una secretaria virtual?
 
