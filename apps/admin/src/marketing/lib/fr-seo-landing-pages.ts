@@ -1301,7 +1301,7 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
     {
       title: "Réceptionniste IA pour serruriers, jour et nuit | LobbyStack",
       description:
-        "Un réceptionniste IA pour serruriers qui annonce vos frais de déverrouillage, note l’endroit et transfère les urgences à votre serrurier de garde.",
+        "Réceptionniste IA pour serruriers : annonce vos frais de déverrouillage, note l’auto et l’endroit, et transfère l’appel à votre serrurier de garde. Dès 30 $/mois.",
       eyebrow: "Serrurerie",
       h1: "Un réceptionniste IA pour serruriers qui prend l’appel de 23 h pour des clés oubliées dans l’auto",
       intro:

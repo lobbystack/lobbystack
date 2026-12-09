@@ -766,13 +766,13 @@ export const solutionPages: SeoLandingPage[] = [
     group: "solution",
     slug: "ai-receptionist-for-locksmiths",
     path: "/solutions/ai-receptionist-for-locksmiths/",
-    title: "Locksmith Answering Service with AI, 24/7 | LobbyStack",
+    title: "AI Receptionist for Locksmith Services, from $30/mo | LobbyStack",
     description:
-      "An AI locksmith answering service. LobbyStack quotes your lockout fee, takes the car and location, and transfers lockouts to your on-call locksmith.",
+      "AI receptionist for locksmith services: quotes your lockout fee, takes the car and the spot, and rings your on-call locksmith day or night. From $30/month.",
     eyebrow: "Locksmiths",
-    h1: "Locksmith answering service that quotes your lockout fee and puts the caller through",
+    h1: "AI receptionist for locksmith services that quotes your lockout fee and puts the caller through",
     intro:
-      "A driver is stuck in a parking lot at 11 p.m. with the keys inside. LobbyStack checks that nobody is locked in, takes the car and the location, quotes your after-hours fee, and rings your on-call locksmith. It books rekeys and key fobs for the daytime.",
+      "A driver is stuck in a parking lot at 11 p.m. with the keys inside. LobbyStack, an AI receptionist for locksmiths, checks that nobody is locked in, takes the car and the location, quotes your after-hours fee, and rings your on-call locksmith. It books rekeys and key fobs for the daytime.",
     image: "/illustrations/missed-calls.webp",
     imageAlt:
       "A car lockout call transferred by LobbyStack to a locksmith's on-call tech",

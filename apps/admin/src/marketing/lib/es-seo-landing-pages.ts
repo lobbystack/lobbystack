@@ -1295,9 +1295,9 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
 
   "/solutions/ai-receptionist-for-locksmiths/": tradePage({
     path: "/solutions/ai-receptionist-for-locksmiths/",
-    title: "Recepcionista con IA para cerrajeros | LobbyStack",
+    title: "Recepcionista con IA para cerrajeros, 24/7 | LobbyStack",
     description:
-      "Recepcionista con IA para cerrajeros. Cotiza su tarifa de apertura, anota el auto y la ubicación, y transfiere las aperturas a su cerrajero de guardia.",
+      "Recepcionista con IA para cerrajeros: cotiza su tarifa de apertura, anota el auto y la ubicación, y pasa la llamada a su cerrajero de guardia. Desde $30 al mes.",
     eyebrow: "Cerrajeros",
     h1: "Recepcionista con IA para cerrajeros que atiende la apertura de las 11 de la noche",
     intro:

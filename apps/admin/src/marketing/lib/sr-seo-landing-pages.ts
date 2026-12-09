@@ -1730,9 +1730,9 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
 
   "/solutions/ai-receptionist-for-locksmiths/": tradePage({
     path: "/solutions/ai-receptionist-for-locksmiths/",
-    title: "AI recepcioner za bravare | LobbyStack",
+    title: "AI recepcioner za bravare, 24/7 | LobbyStack",
     description:
-      "AI recepcioner za bravare. LobbyStack navodi Vašu cenu otvaranja, uzima podatke o automobilu i lokaciju i preusmerava poziv dežurnom bravaru.",
+      "AI recepcioner za bravare: navodi Vašu cenu otvaranja, uzima podatke o automobilu i lokaciju i preusmerava poziv dežurnom bravaru u svako doba. Od $30 mesečno.",
     eyebrow: "Bravari",
     h1: "AI recepcioner za bravare koji noćna zaključavanja šalje dežurnom bravaru",
     intro:
