@@ -13,7 +13,7 @@ locale: "fr"
 canonicalSlug: "outsourced-phone-answering-france"
 ---
 
-Un **standard téléphonique externalisé** coûte de 50 € à 118,60 € HT par mois pour 40 appels, et de 100 € à 238 € HT pour 100 appels, chez les quatre prestataires dont les prix publiés permettent de calculer la facture (octobre 2026). Un réceptionniste IA comme LobbyStack prend 40 appels pour 30 $, mais sans numéro français.
+Un **standard téléphonique externalisé** coûte de 50 € à 118,60 € HT par mois pour 40 appels, et de 100 € à 238 € HT pour 100 appels, chez les quatre prestataires dont les prix publiés permettent de calculer la facture (octobre 2026). Un réceptionniste IA comme LobbyStack prend 40 appels pour 30 $, et vous donne un numéro français une fois que l'opérateur a accepté les documents de votre entreprise.
 
 **Prix relevés le 10 octobre 2026** sur le site de chaque prestataire, hors taxes sauf mention contraire. LobbyStack a rédigé ce guide et vend un réceptionniste IA : il apparaît dans une seule ligne, en dernier, avec ses limites pour une entreprise installée en France.
 
@@ -87,8 +87,8 @@ Le forfait Starter de LobbyStack coûte 30 $ par mois pour 150 minutes, puis 0,
 
 ### Ce qu'il faut savoir avant de l'utiliser depuis la France
 
-- **Pas de numéro français.** LobbyStack propose des numéros aux États-Unis, au Canada, à Porto Rico, au Royaume-Uni, en Australie et en Nouvelle-Zélande. Vous gardez votre numéro français et le renvoyez vers votre numéro LobbyStack.
-- **Un renvoi d'appel vers l'étranger.** Votre opérateur facture la partie renvoyée de chaque appel au prix d'un appel vers le pays du numéro LobbyStack, sauf si votre forfait inclut cette destination. Le Forfait Free 5G+, par exemple, inclut les appels vers les mobiles des États-Unis et du Canada, mais sa page ne dit rien des renvois. Demandez le prix exact à votre opérateur avant d'activer le renvoi. Votre client, lui, paie un appel vers votre numéro français, comme avant.
+- **Un numéro français demande des documents.** À l'étape du numéro, vous envoyez l'immatriculation de votre entreprise et des documents comme un extrait Kbis, que l'opérateur examine en général en 3 jours ouvrés. Le numéro coûte ce que l'opérateur facture chaque mois, en plus de votre forfait. Les numéros aux États-Unis, au Canada, à Porto Rico, au Royaume-Uni, en Australie et en Nouvelle-Zélande se passent de documents. Dans tous les cas, vous gardez votre numéro actuel et le renvoyez vers votre numéro LobbyStack.
+- **Un renvoi vers l'étranger.** Avec un numéro LobbyStack hors de France, votre opérateur facture la partie renvoyée de chaque appel au prix d'un appel vers ce pays, sauf si votre forfait inclut cette destination. Le Forfait Free 5G+, par exemple, inclut les appels vers les mobiles des États-Unis et du Canada, mais sa page ne dit rien des renvois. Demandez le prix exact à votre opérateur avant d'activer le renvoi. Votre client, lui, paie un appel vers votre numéro français, comme avant.
 - **Une facture en dollars.** LobbyStack facture en dollars américains. Le montant en euros dépend du taux de change et des frais de votre banque.
 - **Pas de SMS vers les portables français.** Les SMS de confirmation et de rappel, 24 heures avant le rendez-vous, partent vers les seuls numéros des États-Unis et du Canada. Vos clients français ne les reçoivent pas. Les alertes par e-mail à votre équipe fonctionnent partout ; les alertes par SMS vont vers un portable américain ou canadien.
 - **Pas d'opérateur humain.** Le transfert va vers le numéro de votre équipe, ou vers un employé que l'appelant demande par son nom, sans présenter l'appelant. Si le transfert échoue, le réceptionniste le dit à l'appelant et propose de prendre un message.
@@ -112,7 +112,7 @@ En octobre 2026, les prestataires qui publient leurs prix facturent un secrétar
 
 ### Peut-on garder son numéro avec un standard externalisé ?
 
-Oui. Vous activez chez votre opérateur un renvoi d'appel vers le numéro que vous donne le prestataire : tous les appels, ou seulement ceux auxquels vous ne répondez pas. Vos clients composent le même numéro qu'avant. LobbyStack fonctionne de la même façon, mais vers un numéro des États-Unis, du Canada, de Porto Rico, du Royaume-Uni, d'Australie ou de Nouvelle-Zélande.
+Oui. Vous activez chez votre opérateur un renvoi d'appel vers le numéro que vous donne le prestataire : tous les appels, ou seulement ceux auxquels vous ne répondez pas. Vos clients composent le même numéro qu'avant. LobbyStack fonctionne de la même façon : vous renvoyez vers un numéro français une fois les documents de votre entreprise acceptés, ou vers un numéro des États-Unis, du Canada, de Porto Rico, du Royaume-Uni, d'Australie ou de Nouvelle-Zélande.
 
 ### Faut-il s'engager sur la durée ?
 
@@ -124,8 +124,8 @@ Les offres d'entrée publiées s'arrêtent le samedi midi, ou à 22 h chez Thel
 
 ### Un standard IA coûte-t-il moins cher qu'un standard externalisé ?
 
-Oui, à la minute. Pour 40 appels de 3 minutes, LobbyStack coûte 30 $, contre 50 € à 118,60 € HT chez les quatre prestataires que nous avons pu chiffrer. Les standards IA français démarrent entre 23,99 € et 89 € par mois. L'IA ne remplace pas une personne pour les appels délicats, et LobbyStack ajoute un renvoi international.
+Oui, à la minute. Pour 40 appels de 3 minutes, LobbyStack coûte 30 $, contre 50 € à 118,60 € HT chez les quatre prestataires que nous avons pu chiffrer. Les standards IA français démarrent entre 23,99 € et 89 € par mois. L'IA ne remplace pas une personne pour les appels délicats, et LobbyStack ajoute soit le prix mensuel du numéro français, soit un renvoi international.
 
 ## Testez vos appels avant de choisir
 
-Reprenez le nombre d'appels de votre dernier mois et trouvez votre ligne dans le tableau des 40 et 100 appels. Si un réceptionniste IA vous tente, le forfait gratuit de LobbyStack donne 30 minutes vocales par mois, sans carte. Son numéro gratuit de 14 jours est réservé aux États-Unis, au Canada, à Porto Rico, au Royaume-Uni et à la Nouvelle-Zélande : depuis la France, appelez le réceptionniste depuis votre ordinateur, en français, avec vos questions les plus difficiles. Il ne répond pas à votre ligne ; il faut pour cela un forfait payant et un renvoi d'appel. [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) ou [consultez les tarifs](/fr/pricing/).
+Reprenez le nombre d'appels de votre dernier mois et trouvez votre ligne dans le tableau des 40 et 100 appels. Si un réceptionniste IA vous tente, le forfait gratuit de LobbyStack donne 30 minutes vocales par mois, sans carte. Un numéro français demande d'abord les documents de votre entreprise : depuis la France, commencez par appeler le réceptionniste depuis votre ordinateur, en français, avec vos questions les plus difficiles. Il répondra à votre ligne quand vous aurez un numéro LobbyStack et activé le renvoi d'appel. [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) ou [consultez les tarifs](/fr/pricing/).

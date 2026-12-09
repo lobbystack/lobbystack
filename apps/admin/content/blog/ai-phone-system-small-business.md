@@ -15,7 +15,7 @@ canonicalSlug: "ai-phone-system-small-business"
 
 An **AI phone system** answers your business line for you: it understands what the caller wants, answers from your information, books an appointment or transfers the call. In France, published plans start between €23.99 and €89 a month (October 2026). For 40 three-minute calls, the bill runs from €23.99 to €79 at four providers.
 
-**Prices checked October 10, 2026** on each provider's own website. In France this product goes by "standard téléphonique IA" or "agent vocal IA". LobbyStack wrote this guide and sells an AI receptionist, so it appears in its own row, with its limits for a business based in France, starting with the lack of a French number. For a service staffed by people, see our comparison of [outsourced phone answering in France](/blog/outsourced-phone-answering-france/).
+**Prices checked October 10, 2026** on each provider's own website. In France this product goes by "standard téléphonique IA" or "agent vocal IA". LobbyStack wrote this guide and sells an AI receptionist, so it appears in its own row, with its limits for a business based in France, starting with the paperwork a French number takes. For a service staffed by people, see our comparison of [outsourced phone answering in France](/blog/outsourced-phone-answering-france/).
 
 ## What is an AI phone system?
 
@@ -49,7 +49,7 @@ Entry plans published in France run from €23.99 a month for 250 minutes at Kon
 | [Callsens](https://callsens.fr/tarifs) Starter | €79 a month before VAT | 200 minutes, 5 simultaneous calls | €0.29 | No fee | 1 number included, country not stated | Google Calendar, Calendly |
 | [Elio](https://eliocall.com/tarifs) | €79 a month before VAT | 150 minutes | €0.39 | €879 before VAT, waived | You keep your number through call forwarding | Not stated for the standard plan |
 | [AirAgent](https://airagent.fr/tarifs/) Starter | €89 a month before VAT | "Jusqu'à 250 appels" (up to 250 calls), 1 simultaneous call | “+ 0,30 € par min HT” (€0.30 a minute) | Setup by an engineer from €490 | 1 number included, country not stated | Google Calendar, Cal.com |
-| [LobbyStack](/pricing/) Starter (ours) | $30 a month | 150 minutes, 10 simultaneous calls | $0.20 | No fee | Number in the US, Canada, Puerto Rico, the UK, Australia or New Zealand | Google Calendar, Cal.com, Calendly |
+| [LobbyStack](/pricing/) Starter (ours) | $30 a month | 150 minutes, 10 simultaneous calls | $0.20 | No fee | French number with your business's documents, or a number in the US, Canada, Puerto Rico, the UK, Australia or New Zealand | Google Calendar, Cal.com, Calendly |
 
 - AirAgent shows “+ 0,30 € par min HT” under each price without saying whether it applies from the first minute. Its FAQ charges €0.30 a minute once you reach the plan's limits. Get this in writing.
 - Elio states its prices are "en vigueur au 4 octobre 2026" (in effect October 4, 2026). The other pages don't date their prices.
@@ -90,13 +90,13 @@ Three setups:
 
 - **A French number provided.** Konten includes a French number. Callsens, Tala and AirAgent include a number without naming the country on their pricing pages, so ask.
 - **Your own number, forwarded.** Elio works through forwarding from your carrier and publishes forwarding codes for the main French carriers.
-- **A foreign number.** LobbyStack offers numbers in the US, Canada, Puerto Rico, the UK, Australia and New Zealand. Forwarding from your French line goes abroad.
+- **A French number after a document check.** LobbyStack gives you a French number once the carrier approves your business's documents, usually within 3 business days. Its numbers in the US, Canada, Puerto Rico, the UK, Australia and New Zealand need no documents, but forwarding to them from your French line goes abroad.
 
 Our guide on [how to forward business calls](/blog/how-to-forward-business-calls/) explains the types: all calls, when busy, or when unanswered.
 
 ## LobbyStack for a business in France: what works and what doesn't
 
-LobbyStack charges $0.20 per extra minute, at the low end of the French plans in this guide (€0.12 to €0.39), and includes booking and transfers from $30 a month. But it bills in dollars, has no French number and doesn't text French mobiles. For many businesses based in France, a local provider will be simpler.
+LobbyStack charges $0.20 per extra minute, at the low end of the French plans in this guide (€0.12 to €0.39), and includes booking and transfers from $30 a month. But it bills in dollars, gives you a French number only after a document check and doesn't text French mobiles. For many businesses based in France, a local provider will be simpler.
 
 What works:
 
@@ -108,13 +108,13 @@ What works:
 
 What doesn't, from France:
 
-- No French number: forwarding to a US, Canadian, UK, Australian or New Zealand number costs whatever your carrier charges for that country.
+- A French number waits for the carrier to approve your business's documents, and it costs the carrier's monthly price on top of your plan. With a number in another country, forwarding costs whatever your carrier charges for that country.
 - Billing in US dollars: the euro amount depends on the exchange rate and your bank.
 - Booking confirmation and reminder texts only go to US and Canadian numbers. Email alerts to your team work anywhere.
 - Google Calendar, Cal.com and Calendly are the only calendars, and there's no direct CRM or business-software integration: you connect other tools through signed webhooks or the REST API.
 - Transfers go to your transfer number, or to an employee's phone when the caller asks for them by name. The person who answers gets no introduction of the caller.
 
-Pick a French provider if you want a French number, texts to your customers' mobiles or an invoice in euros. Konten has the cheapest minute among the entry plans but doesn't book appointments, Callsens takes five calls at once on its entry plan, and Elio waives its setup fee. LobbyStack fits better if your callers speak many languages, if your team wants to host the code itself, or if you also operate in the US, Canada, Puerto Rico, the UK, Australia or New Zealand.
+Pick a French provider if you want a French number included in your plan, texts to your customers' mobiles or an invoice in euros. Konten has the cheapest minute among the entry plans but doesn't book appointments, Callsens takes five calls at once on its entry plan, and Elio waives its setup fee. LobbyStack fits better if your callers speak many languages, if your team wants to host the code itself, or if you also operate in the US, Canada, Puerto Rico, the UK, Australia or New Zealand.
 
 ## How do you choose an AI phone system?
 
@@ -133,7 +133,7 @@ Yes. The five French plans in this guide answer in French. LobbyStack speaks 70+
 
 ### Can I try an AI phone system for free?
 
-Yes, at several providers. Konten gives 100 minutes with no card, Callsens 7 days with nothing charged, and Tala 7 days for €1 before VAT. Elio has no free trial. LobbyStack's free plan gives you 30 voice minutes a month with no card. Its 14-day trial number is only for the US, Canada, Puerto Rico, the UK and New Zealand, so from France you test the receptionist with browser calls, and it can't answer your business line.
+Yes, at several providers. Konten gives 100 minutes with no card, Callsens 7 days with nothing charged, and Tala 7 days for €1 before VAT. Elio has no free trial. LobbyStack's free plan gives you 30 voice minutes a month with no card. A French number needs your business's documents first, so from France you start with browser calls, and the receptionist can't answer your business line yet.
 
 ### How is an AI phone system different from a phone answering service?
 
@@ -145,8 +145,8 @@ Yes, all five providers in this guide describe transfers to your team. You decid
 
 ### Do I need to switch phone carriers?
 
-No. You keep your line and forward it to the AI phone system's number: all calls, or only the ones you don't answer. Your carrier bills forwarding as a call to the destination number. For a foreign number, such as LobbyStack's, ask your carrier for the exact rate before you switch it on.
+No. You keep your line and forward it to the AI phone system's number: all calls, or only the ones you don't answer. Your carrier bills forwarding as a call to the destination number. For a number abroad, such as a LobbyStack number outside France, ask your carrier for the exact rate before you switch it on.
 
 ## Test an AI phone system on your real calls
 
-Note last month's call count and average length, then compare two or three plans in the 40 and 100 call table. To test LobbyStack, the free plan gives you 30 voice minutes a month with no card. From France, you use them on browser calls, since the 14-day trial number is only for the US, Canada, Puerto Rico, the UK and New Zealand. Call the receptionist in French with your hardest questions before you pay for a plan and set up forwarding. [Create a free account](https://app.lobbystack.com/en/signup) or [see pricing](/pricing/).
+Note last month's call count and average length, then compare two or three plans in the 40 and 100 call table. To test LobbyStack, the free plan gives you 30 voice minutes a month with no card. From France, you use them on browser calls, since a French number needs your business's documents first. Call the receptionist in French with your hardest questions before you pay for a plan and set up forwarding. [Create a free account](https://app.lobbystack.com/en/signup) or [see pricing](/pricing/).

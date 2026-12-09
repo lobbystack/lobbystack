@@ -15,7 +15,7 @@ canonicalSlug: "ai-phone-system-small-business"
 
 Un **conmutador virtual con IA** contesta su línea por usted: entiende lo que pide quien llama, responde con su información, agenda una cita o transfiere la llamada. En Francia, los planes publicados empiezan entre €23.99 y €89 al mes (octubre de 2026). Por 40 llamadas de 3 minutos, la factura va de €23.99 a €79 en cuatro proveedores.
 
-**Precios revisados el 10 de octubre de 2026** en el sitio de cada proveedor. En Francia este producto se llama «standard téléphonique IA» o «agent vocal IA». LobbyStack escribió esta guía y vende una recepcionista con IA: aparece en su propia fila, con sus límites para una empresa ubicada en Francia, empezando por la falta de número francés. Para un servicio atendido por personas, vea nuestra comparativa de [secretaria virtual en Francia](/es/blog/outsourced-phone-answering-france/).
+**Precios revisados el 10 de octubre de 2026** en el sitio de cada proveedor. En Francia este producto se llama «standard téléphonique IA» o «agent vocal IA». LobbyStack escribió esta guía y vende una recepcionista con IA: aparece en su propia fila, con sus límites para una empresa ubicada en Francia, empezando por los trámites para obtener un número francés. Para un servicio atendido por personas, vea nuestra comparativa de [secretaria virtual en Francia](/es/blog/outsourced-phone-answering-france/).
 
 ## ¿Qué es un conmutador virtual con IA?
 
@@ -49,7 +49,7 @@ Los planes de entrada publicados en Francia van de €23.99 al mes por 250 minut
 | [Callsens](https://callsens.fr/tarifs) Starter | €79 al mes sin IVA | 200 minutos, 5 llamadas simultáneas | €0.29 | Sin costo | 1 número incluido, país no indicado | Google Calendar, Calendly |
 | [Elio](https://eliocall.com/tarifs) | €79 al mes sin IVA | 150 minutos | €0.39 | €879 sin IVA, sin cargo | Conserva su número con un desvío de llamadas | No indicado para el plan estándar |
 | [AirAgent](https://airagent.fr/tarifs/) Starter | €89 al mes sin IVA | «Jusqu'à 250 appels» (hasta 250 llamadas), 1 llamada simultánea | «+ 0,30 € par min HT» (€0.30 por minuto) | Configuración por un ingeniero desde €490 | 1 número incluido, país no indicado | Google Calendar, Cal.com |
-| [LobbyStack](/es/pricing/) Starter (el nuestro) | $30 al mes | 150 minutos, 10 llamadas simultáneas | $0.20 | Sin costo | Número en Estados Unidos, Canadá, Puerto Rico, Reino Unido, Australia o Nueva Zelanda | Google Calendar, Cal.com, Calendly |
+| [LobbyStack](/es/pricing/) Starter (el nuestro) | $30 al mes | 150 minutos, 10 llamadas simultáneas | $0.20 | Sin costo | Número francés con los documentos de su empresa, o número en Estados Unidos, Canadá, Puerto Rico, Reino Unido, Australia o Nueva Zelanda | Google Calendar, Cal.com, Calendly |
 
 - AirAgent muestra «+ 0,30 € par min HT» bajo cada precio sin aclarar si se cobra desde el primer minuto. Su sección de preguntas cobra €0.30 por minuto una vez alcanzados los límites del plan. Pida la aclaración por escrito.
 - Elio indica precios «en vigueur au 4 octobre 2026» (vigentes al 4 de octubre de 2026). Las otras páginas no fechan sus precios.
@@ -90,13 +90,13 @@ Tres casos:
 
 - **Un número francés incluido.** Konten incluye un número francés. Callsens, Tala y AirAgent incluyen un número sin indicar el país en su página de precios: pregúntelo.
 - **Su propio número, desviado.** Elio funciona con el desvío de su operador y publica los códigos de desvío de los principales operadores franceses.
-- **Un número extranjero.** LobbyStack ofrece números en Estados Unidos, Canadá, Puerto Rico, el Reino Unido, Australia y Nueva Zelanda. El desvío desde su línea francesa sale al extranjero.
+- **Un número francés tras una revisión.** LobbyStack le da un número francés cuando el operador aprueba los documentos de su empresa, normalmente en 3 días hábiles. Sus números de Estados Unidos, Canadá, Puerto Rico, el Reino Unido, Australia y Nueva Zelanda no piden documentos, pero el desvío desde su línea francesa a ellos sale al extranjero.
 
 Nuestra guía para [desviar las llamadas de su empresa](/es/blog/how-to-forward-business-calls/) explica los tipos: todas las llamadas, si está ocupado o si no contesta.
 
 ## LobbyStack para una empresa en Francia: lo que funciona y lo que no
 
-LobbyStack cobra $0.20 por minuto extra, en la parte baja del rango de las ofertas francesas de esta guía (€0.12 a €0.39), e incluye citas y transferencias desde $30 al mes. Pero factura en dólares, no tiene número francés y no envía SMS a móviles franceses. Para muchas empresas ubicadas en Francia, un proveedor local será más sencillo.
+LobbyStack cobra $0.20 por minuto extra, en la parte baja del rango de las ofertas francesas de esta guía (€0.12 a €0.39), e incluye citas y transferencias desde $30 al mes. Pero factura en dólares, solo da un número francés tras revisar sus documentos y no envía SMS a móviles franceses. Para muchas empresas ubicadas en Francia, un proveedor local será más sencillo.
 
 Lo que funciona:
 
@@ -108,13 +108,13 @@ Lo que funciona:
 
 Lo que no funciona desde Francia:
 
-- Sin número francés: desviar a un número de Estados Unidos, Canadá, Puerto Rico, Reino Unido, Australia o Nueva Zelanda cuesta lo que su operador cobre por ese país.
+- Un número francés espera a que el operador apruebe los documentos de su empresa y cuesta, aparte de su plan, lo que el operador cobra cada mes. Con un número de otro país, el desvío cuesta lo que su operador cobre por ese país.
 - Facturación en dólares estadounidenses: el monto en euros depende del tipo de cambio y de su banco.
 - Las confirmaciones de cita y los recordatorios por SMS solo llegan a números de Estados Unidos y Canadá. Los avisos por correo a su equipo funcionan en cualquier país.
 - Solo Google Calendar, Cal.com y Calendly como calendarios, y ninguna integración directa con un CRM o software de gestión: otras herramientas se conectan con webhooks firmados o la API REST.
 - Las transferencias van a su número de transferencia, o al teléfono de un empleado cuando quien llama lo pide por su nombre, sin presentar a quien llama a la persona que contesta.
 
-Elija un proveedor francés si quiere un número francés, SMS a los móviles de sus clientes o una factura en euros. Konten tiene el minuto más barato entre los planes de entrada pero no agenda citas, Callsens atiende cinco llamadas a la vez desde su plan de entrada y Elio regala su configuración. LobbyStack encaja mejor si sus clientes hablan muchos idiomas, si su equipo quiere alojar el código por su cuenta o si también opera en Estados Unidos, Canadá, Puerto Rico, Reino Unido, Australia o Nueva Zelanda.
+Elija un proveedor francés si quiere un número francés incluido en el plan, SMS a los móviles de sus clientes o una factura en euros. Konten tiene el minuto más barato entre los planes de entrada pero no agenda citas, Callsens atiende cinco llamadas a la vez desde su plan de entrada y Elio regala su configuración. LobbyStack encaja mejor si sus clientes hablan muchos idiomas, si su equipo quiere alojar el código por su cuenta o si también opera en Estados Unidos, Canadá, Puerto Rico, Reino Unido, Australia o Nueva Zelanda.
 
 ## ¿Cómo elegir un conmutador virtual con IA?
 
@@ -133,7 +133,7 @@ Sí. Las cinco ofertas francesas de esta guía responden en francés. LobbyStack
 
 ### ¿Se puede probar gratis?
 
-Sí, en varios proveedores. Konten da 100 minutos sin tarjeta, Callsens 7 días sin cobro y Tala 7 días por €1 sin IVA. Elio no tiene prueba gratis. El plan gratuito de LobbyStack le da 30 minutos de voz al mes, sin tarjeta. Su número de prueba de 14 días es solo para Estados Unidos, Canadá, Puerto Rico, el Reino Unido y Nueva Zelanda, así que desde Francia prueba la recepcionista en el navegador, y ella no contesta la línea de su empresa.
+Sí, en varios proveedores. Konten da 100 minutos sin tarjeta, Callsens 7 días sin cobro y Tala 7 días por €1 sin IVA. Elio no tiene prueba gratis. El plan gratuito de LobbyStack le da 30 minutos de voz al mes, sin tarjeta. Un número francés pide primero los documentos de su empresa, así que desde Francia prueba la recepcionista en el navegador, y ella todavía no contesta la línea de su empresa.
 
 ### ¿En qué se diferencia de una secretaria virtual?
 
@@ -145,8 +145,8 @@ Sí, los cinco proveedores de esta guía describen transferencias a su equipo. U
 
 ### ¿Tengo que cambiar de operador telefónico?
 
-No. Conserva su línea y la desvía al número del conmutador con IA: todas las llamadas, o solo las que no contesta. Su operador cobra el desvío como una llamada al número de destino. Para un número extranjero, como los de LobbyStack, pida la tarifa exacta a su operador antes de activarlo.
+No. Conserva su línea y la desvía al número del conmutador con IA: todas las llamadas, o solo las que no contesta. Su operador cobra el desvío como una llamada al número de destino. Para un número en el extranjero, como un número de LobbyStack fuera de Francia, pida la tarifa exacta a su operador antes de activarlo.
 
 ## Pruebe un conmutador con IA con sus llamadas reales
 
-Anote cuántas llamadas recibió el mes pasado y su duración media, y compare dos o tres planes en la tabla de 40 y 100 llamadas. Para probar LobbyStack, el plan gratuito le da 30 minutos de voz al mes, sin tarjeta. Desde Francia, los usa en el navegador, porque el número de prueba de 14 días es solo para Estados Unidos, Canadá, Puerto Rico, el Reino Unido y Nueva Zelanda. Llame a la recepcionista en francés con sus preguntas más difíciles antes de pagar un plan y activar el desvío. [Cree una cuenta gratis](https://app.lobbystack.com/es/signup) o [vea los precios](/es/pricing/).
+Anote cuántas llamadas recibió el mes pasado y su duración media, y compare dos o tres planes en la tabla de 40 y 100 llamadas. Para probar LobbyStack, el plan gratuito le da 30 minutos de voz al mes, sin tarjeta. Desde Francia, los usa en el navegador, porque un número francés pide primero los documentos de su empresa. Llame a la recepcionista en francés con sus preguntas más difíciles antes de pagar un plan y activar el desvío. [Cree una cuenta gratis](https://app.lobbystack.com/es/signup) o [vea los precios](/es/pricing/).

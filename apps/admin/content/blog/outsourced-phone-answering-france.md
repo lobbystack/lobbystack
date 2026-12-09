@@ -13,7 +13,7 @@ locale: "en"
 canonicalSlug: "outsourced-phone-answering-france"
 ---
 
-An **outsourced phone answering service** in France costs €50 to €118.60 a month before VAT for 40 calls, and €100 to €238 for 100 calls, at the four French providers whose published prices let you work out the bill (October 2026). An AI receptionist such as LobbyStack takes 40 calls for $30, but without a French number.
+An **outsourced phone answering service** in France costs €50 to €118.60 a month before VAT for 40 calls, and €100 to €238 for 100 calls, at the four French providers whose published prices let you work out the bill (October 2026). An AI receptionist such as LobbyStack takes 40 calls for $30, and gives you a French number once the carrier approves your business's documents.
 
 **Prices checked October 10, 2026** on each provider's own website, before VAT (HT) unless noted. In France this service goes by "standard téléphonique externalisé", "permanence téléphonique" or "télésecrétariat". LobbyStack wrote this guide and sells an AI receptionist, so it appears in one row, listed last, with its limits for a business based in France.
 
@@ -87,8 +87,8 @@ LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute
 
 ### What to know before you use it from France
 
-- **No French number.** LobbyStack offers numbers in the US, Canada, Puerto Rico, the UK, Australia and New Zealand. You keep your French number and forward it to your LobbyStack number.
-- **Forwarding goes abroad.** Your carrier bills the forwarded leg of each call as a call to the country of your LobbyStack number, unless your plan includes that destination. Free's Forfait Free 5G+, for example, includes calls to US and Canadian mobiles, but its page says nothing about forwarded calls. Ask your carrier for the exact price before you turn forwarding on. Your caller still pays for a call to your French number, as before.
+- **A French number takes paperwork.** In the number step, you send your business's registration details and documents, such as a Kbis extract, and the carrier usually reviews them within 3 business days. The number costs what the carrier charges each month, on top of your plan. Numbers in the US, Canada, Puerto Rico, the UK, Australia and New Zealand need no documents. Either way, you keep your current number and forward it to your LobbyStack number.
+- **Forwarding abroad.** With a LobbyStack number outside France, your carrier bills the forwarded leg of each call as a call to that country, unless your plan includes that destination. Free's Forfait Free 5G+, for example, includes calls to US and Canadian mobiles, but its page says nothing about forwarded calls. Ask your carrier for the exact price before you turn forwarding on. Your caller still pays for a call to your French number, as before.
 - **Billing in dollars.** LobbyStack bills in US dollars. The euro amount depends on the exchange rate and your bank's fees.
 - **No texts to French mobiles.** Booking confirmations and the reminder 24 hours before the appointment only go to US and Canadian numbers, so your French customers won't get them. Email alerts to your team work anywhere; text alerts go to a US or Canadian mobile.
 - **No human operator.** Transfers go to your team's number, or to an employee the caller asks for by name, with no introduction of the caller. If a transfer fails, the receptionist tells the caller and offers to take a message.
@@ -112,7 +112,7 @@ In October 2026, providers that publish prices charge €1 to €1.99 per call b
 
 ### Can I keep my business number?
 
-Yes. You set up call forwarding with your carrier to the number the provider gives you: all calls, or only the ones you don't answer. Your customers dial the same number as before. LobbyStack works the same way, except that the forwarding goes to a number in the US, Canada, Puerto Rico, the UK, Australia or New Zealand.
+Yes. You set up call forwarding with your carrier to the number the provider gives you: all calls, or only the ones you don't answer. Your customers dial the same number as before. LobbyStack works the same way: you forward to a French number once the carrier approves your business's documents, or to a number in the US, Canada, Puerto Rico, the UK, Australia or New Zealand.
 
 ### Do outsourced answering services in France require a contract?
 
@@ -124,8 +124,8 @@ The published entry plans stop at Saturday noon, or at 10 p.m. at Thelem. Bureau
 
 ### Is an AI receptionist cheaper than outsourced phone answering?
 
-Per minute, yes. For 40 three-minute calls, LobbyStack costs $30, compared with €50 to €118.60 before VAT at the four French providers we could price. French AI phone systems start between €23.99 and €89 a month. AI doesn't replace a person for sensitive calls, and LobbyStack adds the cost of forwarding abroad.
+Per minute, yes. For 40 three-minute calls, LobbyStack costs $30, compared with €50 to €118.60 before VAT at the four French providers we could price. French AI phone systems start between €23.99 and €89 a month. AI doesn't replace a person for sensitive calls, and LobbyStack adds either the French number's monthly price or the cost of forwarding abroad.
 
 ## Test your calls before you choose
 
-Take last month's call count and find your row in the 40 and 100 call table. If an AI receptionist appeals to you, LobbyStack's free plan gives you 30 voice minutes a month with no card. Its free 14-day number is only for the US, Canada, Puerto Rico, the UK and New Zealand, so from France you call the receptionist from your computer, in French, with your hardest questions. It can't answer your business line; that takes a paid plan and call forwarding. [Create a free account](https://app.lobbystack.com/en/signup) or [see pricing](/pricing/).
+Take last month's call count and find your row in the 40 and 100 call table. If an AI receptionist appeals to you, LobbyStack's free plan gives you 30 voice minutes a month with no card. A French number needs your business's documents first, so from France you start by calling the receptionist from your computer, in French, with your hardest questions. It answers your business line once you have a LobbyStack number and turn on call forwarding. [Create a free account](https://app.lobbystack.com/en/signup) or [see pricing](/pricing/).
