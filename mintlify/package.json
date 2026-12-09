@@ -9,6 +9,6 @@
     "broken-links": "mint broken-links --check-anchors"
   },
   "devDependencies": {
-    "mint": "4.2.1184"
+    "mint": "4.3.137"
   }
 }
