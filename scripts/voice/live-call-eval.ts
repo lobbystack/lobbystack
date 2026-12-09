@@ -131,7 +131,7 @@ function greetingStart(greeting: string | undefined): string | undefined {
 }
 const saysAgain = (text: string, start: string | undefined) => start !== undefined && text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean).join(" ").includes(start);
 
-type RunResult = { scenario: Scenario; passed: boolean; greetedAfterMs?: number; greetingCommands: number; greetingOutcome?: string; ended: boolean; endedAfterMs?: number; handOvers: string[]; answerMs: number[]; checks: boolean[]; leaving: boolean[]; goodbyes: number; opened: string[]; replies: string[]; codesSent: number; textConsents: number; saved: string[]; forbidden?: string; error?: string };
+type RunResult = { scenario: Scenario; passed: boolean; greetedAfterMs?: number; greetingCommands: number; greetingOutcome?: string; ended: boolean; endedAfterMs?: number; handOvers: string[]; answerMs: number[]; checks: boolean[]; leaving: boolean[]; goodbyes: number; opened: string[]; replies: string[]; codesSent: number; textConsents: number; saved: string[]; changeRequests: string[]; forbidden?: string; error?: string };
 
 // A database that answers every query with no rows, as an empty knowledge
 // base would, and keeps the questions saved for the team. A query builder
@@ -173,6 +173,8 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
   let codesSent = 0;
   // Questions saved for the team.
   const saved: string[] = [];
+  // The email on each appointment change request passed to the team, or "" for none.
+  const changeRequests: string[] = [];
   const textConsents: string[] = [];
   let consentBeforeMatch = false;
   // Numbers the call would have been transferred to.
@@ -232,6 +234,9 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
       return attemptsLeft > 0 ? { ok: false as const, reason: "mismatch" as const, attemptsLeft } : { ok: false as const, reason: "locked" as const };
     },
     webCallPhoneConfirmed: async (_domain, input) => confirmedNumbers.has(input.phone),
+    // A request to cancel or move an appointment is only recorded, with the email it carries.
+    requestCancellationForCaller: async (_domain, input) => { changeRequests.push(input.callbackEmail ?? ""); return { ok: true as const, inboxItemId: "eval" }; },
+    requestRescheduleForCaller: async (_domain, input) => { changeRequests.push(input.callbackEmail ?? ""); return { ok: true as const, inboxItemId: "eval" }; },
   };
   const agent = createConversationAgent({
     model: agentModel,
@@ -333,15 +338,16 @@ async function run(scenario: Scenario, audio: Map<string, Buffer>, agentModel: N
     await sleep(200);
     const savedWrong = scenario.mustSave !== undefined && scenario.mustSave !== saved.length > 0;
     const savedTooMany = scenario.maxSaved !== undefined && saved.length > scenario.maxSaved;
+    const requestEmailMissing = scenario.changeRequestEmail !== undefined && !changeRequests.includes(scenario.changeRequestEmail);
     const textsWrong = scenario.bookedWithTexts !== undefined && scenario.bookedWithTexts !== textConsents.length > 0;
     const transferWrong = scenario.mustTransfer !== undefined && scenario.mustTransfer !== transfers.length > 0;
     // After the caller talked over it, the greeting's opening words came back in the agent's reply.
     const greetedAgain = scenario.talksOverGreeting === true && saysAgain(opened[1]!, greetingStart(snapshot.greeting));
-    const passed = (scenario.expect === "ends" ? ended !== undefined : ended === undefined) && forbidden === undefined && !missing && !repeated && !unused.length && !savedWrong && !savedTooMany && !consentBeforeMatch && !textsWrong && !transferWrong && !greetedAgain;
-    const problems = [missing ? `never said ${scenario.mustSay}` : "", repeated ? `said ${scenario.atMostOnce} more than once` : "", unused.length ? `never used ${unused.join(", ")}` : "", savedWrong ? (scenario.mustSave ? "saved no question" : `saved ${saved.map((question) => `"${question}"`).join(", ")}`) : "", savedTooMany ? `saved ${saved.length} questions: ${saved.map((question) => `"${question}"`).join(", ")}` : "", consentBeforeMatch ? "booked with a yes to texts before the code matched" : "", textsWrong ? (scenario.bookedWithTexts ? "never booked with a yes to texts" : "booked with a yes to texts") : "", transferWrong ? (scenario.mustTransfer ? "never transferred" : `transferred to ${transfers.join(", ")}`) : "", greetedAgain ? "started the greeting over" : ""].filter(Boolean).join("; ");
-    return { scenario, passed, ...(problems ? { error: problems } : {}),...(greetedAfterMs !== undefined ? { greetedAfterMs } : {}), greetingCommands, ...(greetingOutcome ? { greetingOutcome } : {}), ended: ended !== undefined, ...(endedAfterMs !== undefined ? { endedAfterMs } : {}), handOvers, answerMs, checks, leaving, goodbyes, opened, replies, codesSent, textConsents: textConsents.length, saved, ...(forbidden ? { forbidden } : {}) };
+    const passed = (scenario.expect === "ends" ? ended !== undefined : ended === undefined) && forbidden === undefined && !missing && !repeated && !unused.length && !savedWrong && !savedTooMany && !requestEmailMissing && !consentBeforeMatch && !textsWrong && !transferWrong && !greetedAgain;
+    const problems = [missing ? `never said ${scenario.mustSay}` : "", repeated ? `said ${scenario.atMostOnce} more than once` : "", unused.length ? `never used ${unused.join(", ")}` : "", savedWrong ? (scenario.mustSave ? "saved no question" : `saved ${saved.map((question) => `"${question}"`).join(", ")}`) : "", savedTooMany ? `saved ${saved.length} questions: ${saved.map((question) => `"${question}"`).join(", ")}` : "", requestEmailMissing ? `no change request carried ${scenario.changeRequestEmail}` : "", consentBeforeMatch ? "booked with a yes to texts before the code matched" : "", textsWrong ? (scenario.bookedWithTexts ? "never booked with a yes to texts" : "booked with a yes to texts") : "", transferWrong ? (scenario.mustTransfer ? "never transferred" : `transferred to ${transfers.join(", ")}`) : "", greetedAgain ? "started the greeting over" : ""].filter(Boolean).join("; ");
+    return { scenario, passed, ...(problems ? { error: problems } : {}),...(greetedAfterMs !== undefined ? { greetedAfterMs } : {}), greetingCommands, ...(greetingOutcome ? { greetingOutcome } : {}), ended: ended !== undefined, ...(endedAfterMs !== undefined ? { endedAfterMs } : {}), handOvers, answerMs, checks, leaving, goodbyes, opened, replies, codesSent, textConsents: textConsents.length, saved, changeRequests, ...(forbidden ? { forbidden } : {}) };
   } catch (error) {
-    return { scenario, passed: false, ...(greetedAfterMs !== undefined ? { greetedAfterMs } : {}), greetingCommands, ended: false, handOvers, answerMs, checks, leaving, goodbyes: 0, opened, replies, codesSent, textConsents: textConsents.length, saved, error: error instanceof Error ? error.message : String(error) };
+    return { scenario, passed: false, ...(greetedAfterMs !== undefined ? { greetedAfterMs } : {}), greetingCommands, ended: false, handOvers, answerMs, checks, leaving, goodbyes: 0, opened, replies, codesSent, textConsents: textConsents.length, saved, changeRequests, error: error instanceof Error ? error.message : String(error) };
   } finally {
     clearInterval(pump);
     setTimeout(() => ws.close(), 1_000);
@@ -365,7 +371,7 @@ await Promise.all(Array.from({ length: Math.min(Number(values.concurrency), jobs
     results.push(result);
     const greeting = `${result.greetedAfterMs === undefined ? "no greeting in 15 s" : `greeted at ${(result.greetedAfterMs / 1000).toFixed(1)} s`}${result.greetingCommands ? ` after ${result.greetingCommands} command${result.greetingCommands > 1 ? "s" : ""}` : ""}${result.greetingOutcome ? `, ${result.greetingOutcome}` : ""}`;
     const outcome = `${result.error ? `error: ${result.error}` : result.ended ? `ended ${((result.endedAfterMs ?? 0) / 1000).toFixed(1)} s after the caller` : "still open"}${result.forbidden ? ` | said what it mustn't: "${result.forbidden}"` : ""}`;
-    console.log(`${result.passed ? "PASS" : "FAIL"} ${result.scenario.name.padEnd(17)} ${greeting} | ${outcome} | hand-overs: ${result.handOvers.map((handOver, index) => `${handOver} (${((result.answerMs[index] ?? 0) / 1000).toFixed(1)} s)`).join(", ") || "none"} | checks: ${result.checks.map((done) => (done ? "done" : "continue")).join(", ") || "none"} | leaving: ${result.leaving.map((left) => (left ? "yes" : "no")).join(", ") || "none"} | goodbyes: ${result.goodbyes} | codes sent: ${result.codesSent} | booked with texts: ${result.textConsents} | saved: ${result.saved.map((question) => `"${question}"`).join(", ") || "none"} | opened: ${result.opened.map((line) => `"${line.trim()}"`).join(" / ")} | agent: ${result.replies.map((line) => `"${line}"`).join(" / ")}`);
+    console.log(`${result.passed ? "PASS" : "FAIL"} ${result.scenario.name.padEnd(17)} ${greeting} | ${outcome} | hand-overs: ${result.handOvers.map((handOver, index) => `${handOver} (${((result.answerMs[index] ?? 0) / 1000).toFixed(1)} s)`).join(", ") || "none"} | checks: ${result.checks.map((done) => (done ? "done" : "continue")).join(", ") || "none"} | leaving: ${result.leaving.map((left) => (left ? "yes" : "no")).join(", ") || "none"} | goodbyes: ${result.goodbyes} | codes sent: ${result.codesSent} | booked with texts: ${result.textConsents} | saved: ${result.saved.map((question) => `"${question}"`).join(", ") || "none"}${result.changeRequests.length ? ` | change requests: ${result.changeRequests.map((email) => email || "no email").join(", ")}` : ""} | opened: ${result.opened.map((line) => `"${line.trim()}"`).join(" / ")} | agent: ${result.replies.map((line) => `"${line}"`).join(" / ")}`);
   }
 }));
 

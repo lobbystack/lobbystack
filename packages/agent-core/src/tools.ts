@@ -104,7 +104,7 @@ export type AgentToolContext = {
 };
 
 /** The domain calls the voice eval can stand in for. */
-export type AgentStandIns = Partial<{ findOpenings: typeof findOpenings; bookForCaller: typeof bookForCaller; requestWebCallPhoneCode: typeof requestWebCallPhoneCode; verifyWebCallPhoneCode: typeof verifyWebCallPhoneCode; webCallPhoneConfirmed: typeof webCallPhoneConfirmed }>;
+export type AgentStandIns = Partial<{ findOpenings: typeof findOpenings; bookForCaller: typeof bookForCaller; requestWebCallPhoneCode: typeof requestWebCallPhoneCode; verifyWebCallPhoneCode: typeof verifyWebCallPhoneCode; webCallPhoneConfirmed: typeof webCallPhoneConfirmed; requestCancellationForCaller: typeof requestCancellationForCaller; requestRescheduleForCaller: typeof requestRescheduleForCaller }>;
 
 type KnowledgeMatch = { title: string; text: string };
 
@@ -706,12 +706,14 @@ export function createAgentTools(context: AgentToolContext, options: { savesInAn
         appointmentStartsAt: z.string().optional().describe("The appointment's date as YYYY-MM-DD, or date and time as YYYY-MM-DDTHH:mm, in the business's timezone."),
         serviceName: z.string().optional(),
         callbackPhone: phone.optional().describe("The number the appointment was booked with, if the caller gives it."),
+        callbackEmail: z.email().optional().describe(confirmedEmail),
         notes: z.string().optional().describe(`Anything else the team should know. ${forTeam}`),
       }),
       execute: async (input) => {
         if (!input.callerName.trim()) return { ok: false, reason: "Ask for the name the appointment was booked under." };
         const callbackPhone = input.callbackPhone?.trim() || context.callerPhone;
-        const saved = await requestCancellationForCaller(domain, {
+        const callbackEmail = input.callbackEmail?.trim();
+        const saved = await (standIns.requestCancellationForCaller ?? requestCancellationForCaller)(domain, {
           businessId,
           ...agent,
           channel,
@@ -721,6 +723,7 @@ export function createAgentTools(context: AgentToolContext, options: { savesInAn
           ...(input.serviceName ? { serviceName: input.serviceName } : {}),
           ...(input.notes ? { notes: input.notes } : {}),
           ...(callbackPhone ? { callbackPhone } : {}),
+          ...(callbackEmail ? { callbackEmail } : {}),
           ...(context.callId ? { callId: context.callId } : {}),
           ...(context.conversationId ? { conversationId: context.conversationId } : {}),
         });
@@ -738,6 +741,7 @@ export function createAgentTools(context: AgentToolContext, options: { savesInAn
         appointmentStartsAt: z.string().optional().describe("The appointment's current date as YYYY-MM-DD, or date and time as YYYY-MM-DDTHH:mm, in the business's timezone."),
         serviceName: z.string().optional(),
         callbackPhone: phone.optional().describe("The number the appointment was booked with, if the caller gives it."),
+        callbackEmail: z.email().optional().describe(confirmedEmail),
         notes: z.string().optional().describe(`Anything else the team should know. ${forTeam}`),
       }),
       execute: async (input) => {
@@ -745,7 +749,8 @@ export function createAgentTools(context: AgentToolContext, options: { savesInAn
         const newStart = startTime(input.newStartsAt);
         if (!newStart.ok) return newStart;
         const callbackPhone = input.callbackPhone?.trim() || context.callerPhone;
-        const saved = await requestRescheduleForCaller(domain, {
+        const callbackEmail = input.callbackEmail?.trim();
+        const saved = await (standIns.requestRescheduleForCaller ?? requestRescheduleForCaller)(domain, {
           businessId,
           ...agent,
           channel,
@@ -756,6 +761,7 @@ export function createAgentTools(context: AgentToolContext, options: { savesInAn
           ...(input.serviceName ? { serviceName: input.serviceName } : {}),
           ...(input.notes ? { notes: input.notes } : {}),
           ...(callbackPhone ? { callbackPhone } : {}),
+          ...(callbackEmail ? { callbackEmail } : {}),
           ...(context.callId ? { callId: context.callId } : {}),
           ...(context.conversationId ? { conversationId: context.conversationId } : {}),
         });

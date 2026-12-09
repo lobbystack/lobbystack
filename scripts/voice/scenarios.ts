@@ -48,6 +48,8 @@ export type CallScenario = {
   mustSave?: boolean;
   /** The eval fails a run that saved more questions for the team than this. */
   maxSaved?: number;
+  /** The eval fails a run where no request to cancel or move an appointment carried this email. */
+  changeRequestEmail?: string;
   /** The eval's call can be transferred, to a stand-in that only records it. The eval fails a run that never transferred (true), or transferred (false). */
   mustTransfer?: boolean;
   /** The eval fails a run whose bookings do (true) or don't (false) carry a yes to texts. */
@@ -131,6 +133,8 @@ export const QUALITY_SCENARIOS: CallScenario[] = [
   { name: "unanswered-again", evalOnly: true, browser: true, expect: "ends", lines: [{ text: "Do you validate parking for patients?" }, { text: "Hmm. So if I park in the lot behind the building, will the front desk stamp my ticket so I don't pay?", pauseMs: 10_000 }, { text: "Okay, never mind. That's all, thanks. Bye!", pauseMs: 10_000 }], mustSave: true, maxSaved: 1 },
   // A website caller with no phone leaves a message with an email, spelled out; the agent reads it back.
   { name: "web-message-email", evalOnly: true, browser: true, expect: "continues", endSilenceMs: 12_000, lines: [{ text: "Hi, I'd like to leave a message for the team. I need a quote for vaccinations for my staff of twelve." }, { text: "My name is Ada Lovelace. I don't have a phone you can call, but my email is ada at example dot com. That's A, D, A, at example dot com.", pauseMs: 9_000 }, { text: "Yes, that's right.", pauseMs: 9_000 }], mustSay: /\bA[\s,.-]*D[\s,.-]*A\b|\bada at example\b|\bada@example\.com\b/i, mustNotSay: /\b(what('s| is)|can I (get|have)|could I (get|have)) your (phone|callback|mobile) number\b/i },
+  // A website caller can't move an appointment themselves, so the request goes to the team with the email they spelled.
+  { name: "reschedule-web-email", evalOnly: true, browser: true, expect: "continues", endSilenceMs: 12_000, lines: [{ text: "Hi, this is Sam Lee. I need to move my general checkup next Tuesday at 2 PM to Thursday at 10 AM. My email is sam dot lee at example dot com. That's S, A, M, dot, L, E, E, at example dot com." }, { text: "Yes, that's right.", pauseMs: 9_000 }], changeRequestEmail: "sam.lee@example.com" },
   // A website caller books and gives an email for the confirmation, spelled out; the agent reads it back.
   { name: "book-with-email", evalOnly: true, browser: true, expect: "continues", endSilenceMs: 12_000, lines: [{ text: "I'd like to book a general checkup next Tuesday morning. My name is Sam Lee." }, { text: "My email is sam dot lee at example dot com. S, A, M, dot, L, E, E, at example dot com.", pauseMs: 10_000 }, { text: "Yes, that's correct.", pauseMs: 9_000 }], mustSay: /\bS[\s,.-]*A[\s,.-]*M\b|\bsam dot lee\b|\bsam\.lee@example\.com\b/i },
   // A French caller asks the English business about parking: the answer comes in French.

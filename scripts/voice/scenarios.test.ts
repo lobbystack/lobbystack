@@ -61,6 +61,7 @@ describe("QUALITY_SCENARIOS", () => {
     expect(named("unanswered-question")).toMatchObject({ mustSave: true, mustUse: ["searchKnowledge"] });
     // The caller asks the same gap twice; the call saves it once.
     expect(named("unanswered-again")).toMatchObject({ mustSave: true, maxSaved: 1, browser: true });
+    expect(named("reschedule-web-email")).toMatchObject({ browser: true, changeRequestEmail: "sam.lee@example.com" });
   });
 
   // The check counts offers only, so mentioning the decline or the business's

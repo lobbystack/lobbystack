@@ -172,11 +172,11 @@ describe("requestAppointmentCancellation", () => {
   it("saves the caller's details as a request and says the appointment isn't cancelled", async () => {
     const tools = createAgentTools({ domain: { db: {} as never }, channel: "web_voice", callId: "call_1", conversationId: "conversation_1", snapshot: { ...demoSnapshot, timezone: "America/Toronto" } });
     const execute = tools.requestAppointmentCancellation!.execute! as (input: object, options: object) => Promise<unknown>;
-    await expect(execute({ callerName: "Milan", appointmentStartsAt: "2026-10-14T15:00", serviceName: "General Checkup", callbackPhone: "+14165550100" }, { toolCallId: "1", messages: [] }))
+    await expect(execute({ callerName: "Milan", appointmentStartsAt: "2026-10-14T15:00", serviceName: "General Checkup", callbackPhone: "+14165550100", callbackEmail: " milan@example.com " }, { toolCallId: "1", messages: [] }))
       .resolves.toMatchObject({ ok: true, inboxItemId: "inbox_1", cancelled: false, status: expect.stringContaining("still booked") });
     expect(vi.mocked(requestCancellationForCaller).mock.lastCall?.[1]).toEqual({
       businessId: demoSnapshot.businessId, channel: "web_voice", timezone: "America/Toronto", callerName: "Milan",
-      appointmentStartsAt: "2026-10-14T15:00", serviceName: "General Checkup", callbackPhone: "+14165550100", callId: "call_1", conversationId: "conversation_1",
+      appointmentStartsAt: "2026-10-14T15:00", serviceName: "General Checkup", callbackPhone: "+14165550100", callbackEmail: "milan@example.com", callId: "call_1", conversationId: "conversation_1",
     });
   });
 
@@ -211,12 +211,23 @@ describe("requestAppointmentReschedule", () => {
 
   it("saves the wanted time as a request and says the appointment hasn't moved", async () => {
     const tools = createAgentTools({ domain: { db: {} as never }, channel: "web_voice", callId: "call_1", conversationId: "conversation_1", snapshot: { ...demoSnapshot, timezone: "America/Toronto" } });
-    await expect(execute(tools)({ callerName: "Milan", newStartsAt: "2099-10-16T11:00", appointmentStartsAt: "2099-10-14T15:00", serviceName: "General Checkup", callbackPhone: "+14165550100" }, { toolCallId: "1", messages: [] }))
+    await expect(execute(tools)({ callerName: "Milan", newStartsAt: "2099-10-16T11:00", appointmentStartsAt: "2099-10-14T15:00", serviceName: "General Checkup", callbackPhone: "+14165550100", callbackEmail: "milan@example.com" }, { toolCallId: "1", messages: [] }))
       .resolves.toMatchObject({ ok: true, inboxItemId: "inbox_2", rescheduled: false, status: expect.stringContaining("keeps its current time") });
     expect(vi.mocked(requestRescheduleForCaller).mock.lastCall?.[1]).toEqual({
       businessId: demoSnapshot.businessId, channel: "web_voice", timezone: "America/Toronto", callerName: "Milan", newStartsAt: "2099-10-16T11:00",
-      appointmentStartsAt: "2099-10-14T15:00", serviceName: "General Checkup", callbackPhone: "+14165550100", callId: "call_1", conversationId: "conversation_1",
+      appointmentStartsAt: "2099-10-14T15:00", serviceName: "General Checkup", callbackPhone: "+14165550100", callbackEmail: "milan@example.com", callId: "call_1", conversationId: "conversation_1",
     });
+  });
+
+  // A website caller has no number on the call, so the team replies to the email they spelled.
+  it("takes the email a website caller confirmed, on both requests, and rejects one that isn't an email", () => {
+    const tools = createAgentTools({ domain: { db: {} as never }, channel: "web_voice", snapshot: demoSnapshot });
+    for (const name of ["requestAppointmentReschedule", "requestAppointmentCancellation"]) {
+      const schema = tools[name]!.inputSchema as unknown as { safeParse(value: unknown): { success: boolean } };
+      const request = { callerName: "Milan", newStartsAt: "2099-10-16T11:00" };
+      expect(schema.safeParse({ ...request, callbackEmail: "milan@example.com" }).success).toBe(true);
+      expect(schema.safeParse({ ...request, callbackEmail: "milan at example" }).success).toBe(false);
+    }
   });
 
   it("asks for a name and a future time before saving, and uses the trusted caller number", async () => {

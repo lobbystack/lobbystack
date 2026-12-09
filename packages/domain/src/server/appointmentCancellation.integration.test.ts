@@ -70,11 +70,11 @@ async function seed(tx: DatabaseTransaction) {
   const db = tx as unknown as Database;
   const as = async (role: "lobbystack_worker" | "lobbystack_app") => { await tx.execute(sql.raw(`set local role ${role}`)); };
   // The agent's tool runs as the worker; the dashboard reads as the operator.
-  const request = async (input: { callerName: string; appointmentStartsAt?: string; serviceName?: string; callbackPhone?: string }) => {
+  const request = async (input: { callerName: string; appointmentStartsAt?: string; serviceName?: string; callbackPhone?: string; callbackEmail?: string }) => {
     await as("lobbystack_worker");
     return await requestCancellationForCaller({ db }, { businessId, channel: "web_voice", timezone, callId: call!.id, conversationId, ...input });
   };
-  const requestReschedule = async (input: { callerName: string; newStartsAt: string; appointmentStartsAt?: string; serviceName?: string; callbackPhone?: string }) => {
+  const requestReschedule = async (input: { callerName: string; newStartsAt: string; appointmentStartsAt?: string; serviceName?: string; callbackPhone?: string; callbackEmail?: string }) => {
     await as("lobbystack_worker");
     return await requestRescheduleForCaller({ db }, { businessId, channel: "web_voice", timezone, callId: call!.id, conversationId, ...input });
   };
@@ -170,9 +170,9 @@ describe.skipIf(!client)("cancellation requests from calls without a trusted num
   it("links the one upcoming appointment that matches the caller's name and time", async () => {
     await rollbackTest(async (tx) => {
       const { ids, request, item, dashboard } = await seed(tx);
-      const saved = await request({ callerName: " milan obrenovic ", appointmentStartsAt: asked(local(1, 15)), serviceName: "consultation" });
+      const saved = await request({ callerName: " milan obrenovic ", appointmentStartsAt: asked(local(1, 15)), serviceName: "consultation", callbackEmail: "milan@example.com" });
       const row = await item(saved.inboxItemId);
-      expect(row.metadata).toMatchObject({ request: CANCELLATION_REQUEST, appointmentId: ids.consultation, channel: "web_voice" });
+      expect(row.metadata).toMatchObject({ request: CANCELLATION_REQUEST, appointmentId: ids.consultation, channel: "web_voice", callbackEmail: "milan@example.com" });
       expect(row.body).toContain(`Cancellation request: consultation, ${local(1, 15).toFormat("cccc, LLLL d 'at' h:mm a")}`);
       // What was asked is kept apart from the English body, so the dashboard can show it in its own language.
       expect(row.metadata).toMatchObject({ requestedService: "consultation", requestedStartsAt: asked(local(1, 15)) });
@@ -318,13 +318,16 @@ describe.skipIf(!client)("operator cancellation under operator RLS", () => {
 describe.skipIf(!client)("a caller's request to move an appointment", () => {
   it("links the matched appointment and keeps the time the caller wants, for Home and the call page", async () => {
     await rollbackTest(async (tx) => {
-      const { ids, requestReschedule, dashboard, detail } = await seed(tx);
+      const { ids, requestReschedule, dashboard, detail, item } = await seed(tx);
       const wanted = asked(local(4, 11));
-      await requestReschedule({ callerName: "Milan Obrenovic", appointmentStartsAt: asked(local(1, 15)), serviceName: "Consultation", newStartsAt: wanted });
+      // A website caller has no number on the call, so the team replies to their email.
+      const saved = await requestReschedule({ callerName: "Milan Obrenovic", appointmentStartsAt: asked(local(1, 15)), serviceName: "Consultation", newStartsAt: wanted, callbackEmail: "milan@example.com" });
       const { followUps } = await dashboard();
       expect(followUps).toHaveLength(1);
       expect(followUps[0]).toMatchObject({ request: RESCHEDULE_REQUEST, requested: { newStartsAt: wanted, service: "Consultation" }, appointment: { id: ids.consultation, status: "confirmed" } });
       expect(followUps[0]!.body).toContain("Reschedule request:");
+      expect(followUps[0]!.body).toContain("Callback email: milan@example.com");
+      expect((await item(saved.inboxItemId)).metadata).toMatchObject({ callbackEmail: "milan@example.com" });
       expect((await detail())[0]).toMatchObject({ request: RESCHEDULE_REQUEST, requested: { newStartsAt: wanted }, appointment: { id: ids.consultation, status: "confirmed" } });
     });
   });
