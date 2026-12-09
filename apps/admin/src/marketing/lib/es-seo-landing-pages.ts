@@ -1142,9 +1142,9 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
 
   "/solutions/ai-receptionist-for-appliance-repair/": tradePage({
     path: "/solutions/ai-receptionist-for-appliance-repair/",
-    title: "Recepcionista con IA para reparación de electrodomésticos 24/7 | LobbyStack",
+    title: "Recepcionista con IA para reparación de electrodomésticos | LobbyStack",
     description:
-      "Recepcionista con IA para reparación de electrodomésticos: contesta 24/7, pide marca, modelo y síntomas, cotiza el diagnóstico y reserva la visita. Desde $30/mes.",
+      "Recepcionista con IA para reparación de electrodomésticos: pide marca, modelo y falla, cotiza el diagnóstico y reserva la visita. Desde $30 al mes.",
     eyebrow: "Reparación de electrodomésticos",
     h1: "Recepcionista con IA para reparación de electrodomésticos que reserva la visita con el número de modelo",
     intro:
