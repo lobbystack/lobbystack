@@ -1652,7 +1652,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
     path: "/solutions/ai-receptionist-for-restoration-companies/",
     title: "AI recepcioner za sanaciju šteta od vode i požara | LobbyStack",
     description:
-      "AI recepcioner za firme za sanaciju. Poplavu, izlivanje kanalizacije i požar šalje dežurnoj ekipi, beleži podatke o osiguranju i zakazuje preglede na buđ.",
+      "AI recepcioner za sanaciju šteta od vode i požara: poplavu u 1 ujutru šalje dežurnoj ekipi, beleži izvor vode i podatke o osiguranju i zakazuje preglede na buđ.",
     eyebrow: "Sanacija šteta",
     h1: "AI recepcioner za firme za sanaciju koji prima poziv zbog poplave u 1 ujutru",
     intro:

@@ -1221,7 +1221,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
     path: "/solutions/ai-receptionist-for-restoration-companies/",
     title: "Recepcionista con IA para restauración de daños | LobbyStack",
     description:
-      "Recepcionista con IA para restauración de daños. Transfiere inundaciones activas a su equipo de guardia, guarda datos del seguro y reserva inspecciones.",
+      "Recepcionista con IA para restauración de daños: pasa la inundación de la 1 a. m. a su equipo de guardia, anota el seguro y reserva inspecciones de moho.",
     eyebrow: "Restauración de daños",
     h1: "Recepcionista con IA para restauración de daños que contesta la inundación de la 1 de la madrugada",
     intro:

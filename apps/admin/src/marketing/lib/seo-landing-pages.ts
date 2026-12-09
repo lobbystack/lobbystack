@@ -715,9 +715,9 @@ export const solutionPages: SeoLandingPage[] = [
     group: "solution",
     slug: "ai-receptionist-for-restoration-companies",
     path: "/solutions/ai-receptionist-for-restoration-companies/",
-    title: "AI Receptionist for Restoration Companies, 24/7 | LobbyStack",
+    title: "AI Receptionist for Restoration Companies, from $30/mo | LobbyStack",
     description:
-      "An AI receptionist for restoration companies that sends active flooding to your on-call crew, saves claim details, and books mold inspections.",
+      "AI receptionist for restoration companies: rings your on-call crew about a 1 a.m. flood, saves the water source and claim number, and books mold inspections.",
     eyebrow: "Restoration",
     h1: "AI receptionist for restoration companies that gets the 1 a.m. flood call to your crew",
     intro:

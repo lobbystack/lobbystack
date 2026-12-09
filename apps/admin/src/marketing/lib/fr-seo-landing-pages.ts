@@ -1209,7 +1209,7 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
     {
       title: "Réceptionniste IA pour la restauration après sinistre | LobbyStack",
       description:
-        "Réceptionniste IA pour la restauration après sinistre qui transfère les inondations à votre équipe de garde, note l’assurance et réserve les inspections.",
+        "Réceptionniste IA pour la restauration après sinistre : il appelle votre équipe de garde pour une inondation à 1 h, note l’assurance et réserve les inspections.",
       eyebrow: "Restauration après sinistre",
       h1: "Un réceptionniste IA pour la restauration après sinistre qui prend l’appel d’inondation de 1 h",
       intro:
