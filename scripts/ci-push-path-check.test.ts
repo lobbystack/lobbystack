@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { checkPushPath, gitWorkflows } from "./ci-push-path-check.mjs";
+import { checkPushPath, gitWorkflows, reduceExpression } from "./ci-push-path-check.mjs";
 
 type Workflow = Record<string, any>;
 type Tree = Record<string, Workflow>;
@@ -81,9 +81,12 @@ function fixture(): Tree {
   };
 }
 
-function compare(edit: (head: Tree) => void) {
+// `setup` edits both versions; `edit` edits only the head.
+function compare(edit: (head: Tree) => void, setup: (tree: Tree) => void = () => {}) {
   const base = fixture();
   const head = fixture();
+  setup(base);
+  setup(head);
   edit(head);
   const tree = { base, head };
   return checkPushPath((side, path) => structuredClone(tree[side][path] ?? null));
@@ -197,11 +200,54 @@ describe("checkPushPath", () => {
     expect(result.differences).toContain("ci.yml → release → release.yml → (workflow call)");
   });
 
+  it("passes the value a cond && a || b input picks to the called workflow", () => {
+    const pickEnvironment = (tree: Tree) => {
+      job(tree, "ci.yml", "release").with.environment = "${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}";
+    };
+    const changed = compare((head) => {
+      job(head, "release.yml", "production").steps[1].run = "echo changed";
+    }, pickEnvironment);
+    const unchanged = compare((head) => {
+      job(head, "release.yml", "staging").steps[1].run = "echo changed";
+    }, pickEnvironment);
+
+    expect(changed.differences).toEqual(["ci.yml → release → release.yml → production"]);
+    expect(unchanged.differences).toEqual([]);
+  });
+
   it("passes on the repository's own workflows", () => {
     const load = gitWorkflows(undefined, undefined);
     const result = checkPushPath((_side, path) => load("head", path));
 
     expect(result.differences).toEqual([]);
     expect(result.followed.length).toBeGreaterThan(0);
+  });
+});
+
+describe("reduceExpression", () => {
+  const push = { "github.event_name": "push", "github.ref": "refs/heads/main" };
+  const value = (src: string, context: Record<string, unknown> = push) => {
+    const r = reduceExpression(src, context);
+    return r.known ? r.value : { symbolic: r.text, truth: r.truth };
+  };
+
+  it("returns the operand && and || pick, as GitHub does", () => {
+    expect(value("'a' && 'b'")).toBe("b");
+    expect(value("'' && 'b'")).toBe("");
+    expect(value("0 && 'b'")).toBe(0);
+    expect(value("'a' || 'b'")).toBe("a");
+    expect(value("'' || 'b'")).toBe("b");
+    expect(value("null || 0")).toBe(0);
+    expect(value("github.ref == 'refs/heads/main' && 'production' || 'staging'")).toBe("production");
+    expect(value("github.ref == 'refs/heads/main' && 'production' || 'staging'", { "github.ref": "refs/heads/dev" })).toBe("staging");
+  });
+
+  it("keeps an unknown operand symbolic and tracks its truthiness when it can", () => {
+    expect(value("inputs.x || 'b'")).toEqual({ symbolic: "(inputs.x || \"b\")", truth: true });
+    expect(value("inputs.x && 'b'")).toEqual({ symbolic: "(inputs.x && \"b\")", truth: undefined });
+    expect(value("inputs.x && false")).toEqual({ symbolic: "(inputs.x && false)", truth: false });
+    expect(value("!(inputs.x && false)")).toEqual({ symbolic: "!(inputs.x && false)", truth: true });
+    expect(value("'a' && inputs.x")).toEqual({ symbolic: "inputs.x", truth: undefined });
+    expect(value("'' || inputs.x")).toEqual({ symbolic: "inputs.x", truth: undefined });
   });
 });

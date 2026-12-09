@@ -88,10 +88,14 @@ function tokenize(src) {
   return tokens;
 }
 
-// A reduced value is { known: true, value } or { known: false, text }.
+// A reduced value is { known: true, value } or { known: false, text, truth }.
+// `truth` is true or false when the value is unknown but its truthiness is not
+// (`x || 'a'` is truthy whatever x is), and undefined otherwise.
 const known = (value) => ({ known: true, value });
-const symbolic = (text) => ({ known: false, text });
-const truthy = (v) => v !== null && v !== false && v !== "" && v !== 0;
+const symbolic = (text, truth) => ({ known: false, text, truth });
+// GitHub's falsy values: false, 0, -0, '', null.
+const truthy = (v) => v !== null && v !== false && v !== "" && v !== 0 && !Number.isNaN(v);
+const truthOf = (r) => (r.known ? truthy(r.value) : r.truth);
 const show = (r) => (r.known ? JSON.stringify(r.value) : r.text);
 
 function reduce(src, context) {
@@ -139,7 +143,8 @@ function reduce(src, context) {
     if (isOp("!")) {
       take("!");
       const r = not();
-      return r.known ? known(!truthy(r.value)) : symbolic(`!${r.text}`);
+      if (r.known) return known(!truthy(r.value));
+      return symbolic(`!${r.text}`, r.truth === undefined ? undefined : !r.truth);
     }
     return primary();
   }
@@ -161,14 +166,17 @@ function reduce(src, context) {
     return left;
   }
 
+  // `a && b` and `a || b` return an operand's value, not a boolean: && returns
+  // a when it is falsy and b otherwise, || returns a when it is truthy and b
+  // otherwise. So `cond && 'x' || 'y'` picks 'x' or 'y'.
   function and() {
     let left = compare();
     while (isOp("&&")) {
       take("&&");
       const right = compare();
-      if (left.known) left = truthy(left.value) ? right : left;
-      else if (right.known) left = truthy(right.value) ? left : known(false);
-      else left = symbolic(`(${left.text} && ${right.text})`);
+      const truth = truthOf(left);
+      if (truth === true) left = right;
+      else if (truth === undefined) left = symbolic(`(${show(left)} && ${show(right)})`, truthOf(right) === false ? false : undefined);
     }
     return left;
   }
@@ -178,9 +186,9 @@ function reduce(src, context) {
     while (isOp("||")) {
       take("||");
       const right = and();
-      if (left.known) left = truthy(left.value) ? known(true) : right;
-      else if (right.known) left = truthy(right.value) ? known(true) : left;
-      else left = symbolic(`(${left.text} || ${right.text})`);
+      const truth = truthOf(left);
+      if (truth === false) left = right;
+      else if (truth === undefined) left = symbolic(`(${show(left)} || ${show(right)})`, truthOf(right) === true ? true : undefined);
     }
     return left;
   }
@@ -189,6 +197,8 @@ function reduce(src, context) {
   if (pos !== tokens.length) throw new Error(`Trailing tokens in: ${src}`);
   return result;
 }
+
+export { reduce as reduceExpression };
 
 // The expression inside a value that is exactly one `${{ ... }}`, or null.
 function wholeExpression(text) {
@@ -203,7 +213,8 @@ function reduceCondition(raw, context) {
   const text = String(raw).trim();
   const inner = text.startsWith("${{") && text.endsWith("}}") ? text.slice(3, -2) : text;
   const r = reduce(inner, context);
-  return r.known ? String(truthy(r.value)) : r.text;
+  const truth = truthOf(r);
+  return truth === undefined ? r.text : String(truth);
 }
 
 // The value a `with:` entry passes: known when it is a literal, or an expression
