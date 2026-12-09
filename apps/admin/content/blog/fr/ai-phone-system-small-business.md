@@ -133,7 +133,7 @@ Oui. Les cinq offres françaises de ce guide répondent en français. LobbyStack
 
 ### Peut-on essayer un standard téléphonique IA gratuitement ?
 
-Oui, chez plusieurs éditeurs. Konten offre 100 minutes sans carte bancaire, Callsens 7 jours sans prélèvement et Tala 7 jours pour 1 € HT. Elio n'a pas d'essai gratuit. Le forfait gratuit de LobbyStack donne 30 minutes vocales par mois, sans carte. Son numéro d'essai de 14 jours est réservé aux États-Unis, au Canada et à Porto Rico : depuis la France, vous le testez dans le navigateur, et il ne répond pas à votre ligne.
+Oui, chez plusieurs éditeurs. Konten offre 100 minutes sans carte bancaire, Callsens 7 jours sans prélèvement et Tala 7 jours pour 1 € HT. Elio n'a pas d'essai gratuit. Le forfait gratuit de LobbyStack donne 30 minutes vocales par mois, sans carte. Son numéro d'essai de 14 jours est réservé aux États-Unis, au Canada et à Porto Rico : depuis la France, vous testez le réceptionniste dans le navigateur, et il ne répond pas à votre ligne.
 
 ### Quelle différence entre un standard IA et une permanence téléphonique ?
 
@@ -149,4 +149,4 @@ Non. Vous gardez votre ligne et activez un renvoi d'appel vers le numéro du sta
 
 ## Testez un standard IA sur vos vrais appels
 
-Notez le nombre d'appels de votre dernier mois et leur durée, puis comparez deux ou trois offres dans le tableau des 40 et 100 appels. Pour tester LobbyStack, le forfait gratuit donne 30 minutes vocales par mois, sans carte. Depuis la France, vous les utilisez dans le navigateur, car le numéro d'essai de 14 jours est réservé aux États-Unis, au Canada et à Porto Rico. Appelez-le en français avec vos questions les plus difficiles avant de payer un forfait et d'activer un renvoi. [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) ou [consultez les tarifs](/fr/pricing/).
+Notez le nombre d'appels de votre dernier mois et leur durée, puis comparez deux ou trois offres dans le tableau des 40 et 100 appels. Pour tester LobbyStack, le forfait gratuit donne 30 minutes vocales par mois, sans carte. Depuis la France, vous les utilisez dans le navigateur, car le numéro d'essai de 14 jours est réservé aux États-Unis, au Canada et à Porto Rico. Appelez le réceptionniste en français avec vos questions les plus difficiles avant de payer un forfait et d'activer un renvoi. [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) ou [consultez les tarifs](/fr/pricing/).
