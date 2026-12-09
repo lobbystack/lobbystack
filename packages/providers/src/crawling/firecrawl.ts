@@ -134,7 +134,7 @@ export class FirecrawlProvider {
       const scraped = await this.runJob("v2/batch/scrape", { urls: chosen, ...SCRAPE_OPTIONS, ignoreInvalidURLs: true }, deadline, chosen.length, url, input.onProgress);
       return keepLanguage(inOrder(scraped, chosen), input.locale);
     }
-    const crawled = await this.runJob("v1/crawl", { url: url.toString(), limit, scrapeOptions: SCRAPE_OPTIONS }, deadline, limit, url, input.onProgress);
+    const crawled = await this.runJob("v2/crawl", { url: url.toString(), limit, scrapeOptions: SCRAPE_OPTIONS }, deadline, limit, url, input.onProgress);
     // The link crawl can't skip a page before reading it, so a deleted one is dropped after.
     const inLanguage = pagesInLanguage(without(crawled, input.exclude), input.locale);
     return keepLanguage(inOrder(inLanguage, selectWebsitePages(inLanguage, { locale: input.locale, limit })), input.locale);

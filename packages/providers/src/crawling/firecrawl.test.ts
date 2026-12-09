@@ -21,7 +21,7 @@ describe("FirecrawlProvider", () => {
     const fetcher = responses(
       { success: true, id: "job" },
       { status: "scraping", data: [] },
-      { status: "completed", data: [page("https://example.com/")], next: "https://api.firecrawl.dev/v1/crawl/job?skip=1" },
+      { status: "completed", data: [page("https://example.com/")], next: "https://api.firecrawl.dev/v2/crawl/job?skip=1" },
       { status: "completed", data: [page("https://example.com/about")] },
     );
     expect(await provider().crawl({ url: "https://example.com" })).toEqual([
@@ -29,14 +29,16 @@ describe("FirecrawlProvider", () => {
       { url: "https://example.com/about", title: "Page", markdown: "Content" },
     ]);
     expect(fetcher).toHaveBeenCalledTimes(4);
+    expect(fetcher.mock.calls[0]?.[0]).toBe("https://api.firecrawl.dev/v2/crawl");
     expect(fetcher.mock.calls[0]?.[1].method).toBe("POST");
+    expect(fetcher.mock.calls[1]?.[0]).toBe("https://api.firecrawl.dev/v2/crawl/job");
     expect(fetcher.mock.calls[1]?.[1].method).toBe("GET");
     // The link crawl keeps only each page's main content, as the batch scrape does.
     expect(JSON.parse(String(fetcher.mock.calls[0]?.[1].body)).scrapeOptions).toEqual({ formats: ["markdown"], onlyMainContent: true, excludeTags: ["script", "style", "noscript", "template", "nav", "footer"] });
   });
 
   it("stops at the requested page limit", async () => {
-    const fetcher = responses({ id: "job" }, { status: "completed", data: [page("https://example.com/")], next: "https://api.firecrawl.dev/v1/crawl/job?skip=1" });
+    const fetcher = responses({ id: "job" }, { status: "completed", data: [page("https://example.com/")], next: "https://api.firecrawl.dev/v2/crawl/job?skip=1" });
     expect(await provider().crawl({ url: "https://example.com", limit: 1 })).toHaveLength(1);
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
@@ -46,7 +48,7 @@ describe("FirecrawlProvider", () => {
     await expect(provider().crawl({ url: "https://example.com" })).rejects.toThrow("crawling provider");
   });
 
-  it.each(["https://attacker.example/", "https://api.firecrawl.dev/v1/crawl/other", "https://api.firecrawl.dev/v1/crawl/job"])("rejects unsafe or cyclic pagination: %s", async (next) => {
+  it.each(["https://attacker.example/", "https://api.firecrawl.dev/v2/crawl/other", "https://api.firecrawl.dev/v2/crawl/job"])("rejects unsafe or cyclic pagination: %s", async (next) => {
     const fetcher = responses({ id: "job" }, { status: "completed", data: [], next });
     await expect(provider().crawl({ url: "https://example.com" })).rejects.toThrow("invalid pagination URL");
     expect(fetcher).toHaveBeenCalledTimes(2);
