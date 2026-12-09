@@ -20,7 +20,8 @@
 // chain). Exits 1 on any difference and lists each one as
 // caller → callee → job. Exits 2 on an expression it can't evaluate, such as
 // one that uses `<`, `>` or `[...]`, and names the workflow file, version and
-// job it is in.
+// job it is in. Exits 2 as well on any other error that stops the check, such
+// as a workflow it can't read, and prints the error as one line.
 //
 // It does not read reusable workflows in other repositories
 // (`uses: owner/repo/.github/workflows/<file>.yml@ref`) or local actions
@@ -530,21 +531,22 @@ export function gitWorkflows(baseRef, headRef) {
 }
 
 /**
- * Runs the check and prints its result. An expression the check can't evaluate
- * prints as one line on `error`, with no stack trace.
+ * Runs the check and prints its result. An error that stops the check, such as
+ * an expression it can't evaluate or a workflow it can't read, prints as one
+ * line on `error`, with no stack trace.
  *
  * @param {(side: "base" | "head", path: string) => object | null} load
  * @param {{ title?: string, log?: (line: string) => void, error?: (line: string) => void }} [options]
  * @returns {number} 0 when the push path is unchanged, 1 on a difference, and
- *   2 when an expression can't be evaluated.
+ *   2 when the check can't finish.
  */
 export function runCli(load, { title, log = console.log, error = console.error } = {}) {
   let result;
   try {
     result = checkPushPath(load, { log, title });
   } catch (caught) {
-    if (!(caught instanceof ExpressionError)) throw caught;
-    error(caught.message);
+    const message = caught instanceof Error ? caught.message : String(caught);
+    error(message.split("\n", 1)[0] || String(caught));
     return 2;
   }
   const { failures, differences, notFollowed } = result;

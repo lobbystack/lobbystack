@@ -269,6 +269,24 @@ describe("checkPushPath", () => {
     ]);
   });
 
+  it("prints any other error that stops the check as one line and exits non-zero", () => {
+    const out: string[] = [];
+    const err: string[] = [];
+    const options = { log: (line: string) => out.push(line), error: (line: string) => err.push(line) };
+
+    const missing = runCli(() => null, options);
+    const unparsable = runCli(() => {
+      throw new Error("Unexpected scalar at node end at line 3, column 9:\n\n    if: a b: c\n            ^\n");
+    }, options);
+
+    expect(missing).toBe(2);
+    expect(unparsable).toBe(2);
+    expect(err).toEqual([
+      "Could not read .github/workflows/ci.yml from the base version",
+      "Unexpected scalar at node end at line 3, column 9:",
+    ]);
+  });
+
   it("lists the workflows and actions on the push path it does not follow, without failing", () => {
     const result = compare(
       (head) => {
