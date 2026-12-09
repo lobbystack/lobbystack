@@ -357,6 +357,16 @@ describe("reduceExpression", () => {
     expect(value("'0x10' == 16")).toEqual({ symbolic: '("0x10" == 16)', truth: undefined });
   });
 
+  it("leaves a comparison unknown when GitHub's docs and runner read a string as different numbers", () => {
+    // The docs call any string that isn't a JSON number NaN; the runner reads these as infinities.
+    expect(value("'Infinity' == 0")).toEqual({ symbolic: '("Infinity" == 0)', truth: undefined });
+    expect(value("'-Infinity' != 0")).toEqual({ symbolic: '("-Infinity" != 0)', truth: undefined });
+    expect(value("inputs.n == ' infinity '", { "inputs.n": 1 })).toEqual({ symbolic: '(1 == " infinity ")', truth: undefined });
+    expect(value("'∞' == true")).toEqual({ symbolic: '("∞" == true)', truth: undefined });
+    // Both read 'NaN' as NaN, which equals nothing.
+    expect(value("'NaN' == 0")).toBe(false);
+  });
+
   it("reads a long string operand in linear time", () => {
     expectLinearTime({ input: (size) => `'${"1".repeat(size)}x' == 1`, run: (src) => reduceExpression(src, push) });
     expect(value(`'${"1".repeat(200_000)}x' == 1`)).toBe(false);

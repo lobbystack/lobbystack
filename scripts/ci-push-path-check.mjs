@@ -158,8 +158,9 @@ function isJsonNumber(s) {
 
 // The number GitHub casts a value to when == compares different types: null is
 // 0, booleans 1 or 0, a string its JSON number value, '' 0, anything else NaN.
-// Undefined for a string that is not a JSON number but that a looser parser
-// would read as one (such as '0x10' or '+1'), since the docs leave it open.
+// Undefined for a string that is not a JSON number but that the runner's
+// parser reads as one: the docs call it NaN, while the runner reads '0x10',
+// '+1' and '.5' as numbers and 'Infinity' and '-Infinity' as infinities.
 function toNumber(v) {
   if (v === null) return 0;
   if (typeof v === "boolean") return v ? 1 : 0;
@@ -168,7 +169,10 @@ function toNumber(v) {
   const s = v.trim();
   if (s === "") return 0;
   if (isJsonNumber(s)) return Number(s);
-  return Number.isFinite(Number(s)) ? undefined : Number.NaN;
+  // .NET reads the infinity symbols in any case, and '∞'.
+  const unsigned = (s[0] === "+" || s[0] === "-" ? s.slice(1) : s).toLowerCase();
+  if (unsigned === "infinity" || unsigned === "∞") return undefined;
+  return Number.isNaN(Number(s)) ? Number.NaN : undefined;
 }
 
 // GitHub's loose ==: strings compare ignoring case, values of different types
