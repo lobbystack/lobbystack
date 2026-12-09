@@ -83,7 +83,7 @@ Les deux produits au 9 octobre 2026 :
 | Dépassement | 0,50 $ la minute | 0,20 $ la minute sur Starter, 0,18 $ sur Pro |
 | Décompte des minutes | Chaque appel arrondi aux 30 secondes supérieures | À la seconde ; les appels de moins de 10 secondes et le spam que le réceptionniste termine ne comptent pas |
 | Option gratuite | Essai de 14 jours | Forfait gratuit avec 30 minutes vocales par mois, sans carte, numéro de téléphone gratuit pendant 14 jours |
-| Numéro de téléphone | Nouveau numéro inclus, ou portez le vôtre | Un numéro sur Starter et Pro, aux États-Unis, au Canada, au Royaume-Uni, en Australie ou en Nouvelle-Zélande |
+| Numéro de téléphone | Nouveau numéro inclus, ou portez le vôtre | Un numéro sur Starter et Pro, aux États-Unis, au Canada, à Porto Rico, au Royaume-Uni, en Australie ou en Nouvelle-Zélande |
 | Fonctionne avec votre numéro actuel | Oui, par renvoi d'appel ou SIP | Oui, par le renvoi d'appel de votre opérateur |
 | Langues des appelants | Anglais, espagnol, français, italien, allemand et portugais selon sa FAQ, d'autres annoncées comme à venir ; change de langue pendant l'appel | Parle plus de 70 langues avec OpenAI GPT-Live |
 | Calendriers | Google et Outlook | Google Calendar, Cal.com et Calendly |

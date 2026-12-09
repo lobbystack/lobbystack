@@ -83,7 +83,7 @@ Oba proizvoda, stanje od 9. oktobra 2026. godine:
 | Prekoračenje | $0.50 po minutu | $0.20 po minutu na paketu Starter, $0.18 na paketu Pro |
 | Kako se broje minuti | Svaki poziv se zaokružuje naviše na sledećih 30 sekundi | Po sekundi; pozivi kraći od 10 sekundi i spam pozivi koje recepcioner prekine se ne računaju |
 | Besplatna opcija | Probni period od 14 dana | Besplatan paket sa 30 minuta razgovora mesečno, bez kartice, broj telefona besplatno 14 dana |
-| Broj telefona | Nov broj uključen, ili prenosite svoj | Jedan broj na paketima Starter i Pro, u SAD, Kanadi, Velikoj Britaniji, Australiji ili na Novom Zelandu |
+| Broj telefona | Nov broj uključen, ili prenosite svoj | Jedan broj na paketima Starter i Pro, u SAD, Kanadi, Portoriku, Velikoj Britaniji, Australiji ili na Novom Zelandu |
 | Radi sa postojećim brojem | Da, preko prosleđivanja ili SIP-a | Da, preko prosleđivanja kod operatera |
 | Jezici pozivalaca | Engleski, španski, francuski, italijanski, nemački i portugalski, prema njegovim čestim pitanjima, a još jezika stiže "uskoro"; menja jezik tokom poziva | Govori više od 70 jezika na OpenAI GPT-Live |
 | Kalendari | Google i Outlook | Google Calendar, Cal.com i Calendly |

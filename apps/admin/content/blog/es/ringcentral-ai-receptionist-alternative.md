@@ -83,7 +83,7 @@ Los dos productos al 9 de octubre de 2026:
 | Excedente | $0.50 el minuto | $0.20 el minuto en Starter, $0.18 en Pro |
 | Cómo cuenta los minutos | Redondea cada llamada a los 30 segundos siguientes | Por segundo; no cuentan las llamadas de menos de 10 segundos ni las de spam que corta la recepcionista |
 | Opción gratuita | Prueba de 14 días | Plan Free con 30 minutos de voz al mes, sin tarjeta, número de teléfono gratis durante 14 días |
-| Número de teléfono | Incluye un número nuevo, o usted porta el suyo | Un número en Starter y Pro, en Estados Unidos, Canadá, el Reino Unido, Australia o Nueva Zelanda |
+| Número de teléfono | Incluye un número nuevo, o usted porta el suyo | Un número en Starter y Pro, en Estados Unidos, Canadá, Puerto Rico, el Reino Unido, Australia o Nueva Zelanda |
 | Funciona con su número actual | Sí, por desvío o SIP | Sí, con el desvío de llamadas de su operador |
 | Idiomas de quien llama | Inglés, español, francés, italiano, alemán y portugués, según sus preguntas frecuentes, con más anunciados como próximos; cambia de idioma durante la llamada | Habla más de 70 idiomas con OpenAI GPT-Live |
 | Calendarios | Google y Outlook | Google Calendar, Cal.com y Calendly |
