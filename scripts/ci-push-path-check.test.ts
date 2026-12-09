@@ -1,0 +1,207 @@
+import { describe, expect, it } from "vitest";
+
+import { checkPushPath, gitWorkflows } from "./ci-push-path-check.mjs";
+
+type Workflow = Record<string, any>;
+type Tree = Record<string, Workflow>;
+
+const steps = (name: string) => [{ uses: "actions/checkout@v7" }, { name, run: `echo ${name}` }];
+
+// A small model of the real layout: ci.yml calls reusable workflows from jobs
+// that run on a push, from a job that runs only on pull requests, and with
+// literal and non-literal inputs; one called workflow calls another.
+function fixture(): Tree {
+  return {
+    ".github/workflows/ci.yml": {
+      on: { pull_request: null, push: { branches: ["main"] } },
+      permissions: { contents: "read" },
+      jobs: {
+        checks: { "runs-on": "ubuntu-latest", steps: steps("checks") },
+        images: { uses: "./.github/workflows/images.yml" },
+        "pr-only": {
+          if: "github.event_name == 'pull_request'",
+          uses: "./.github/workflows/platform.yml",
+          with: { target: "validate" },
+        },
+        platform: {
+          if: "github.event_name == 'push' && github.ref == 'refs/heads/main'",
+          uses: "./.github/workflows/platform.yml",
+        },
+        release: {
+          needs: ["checks", "images", "platform"],
+          uses: "./.github/workflows/release.yml",
+          with: { environment: "production", ref: "${{ github.sha }}" },
+        },
+      },
+    },
+    ".github/workflows/images.yml": {
+      on: { workflow_call: null },
+      jobs: { image: { "runs-on": "ubuntu-latest", steps: steps("scan") } },
+    },
+    ".github/workflows/platform.yml": {
+      on: { workflow_call: { inputs: { target: { type: "string", required: false } } } },
+      jobs: {
+        nested: {
+          if: "github.event_name == 'workflow_dispatch' && inputs.target == 'all'",
+          uses: "./.github/workflows/nested.yml",
+        },
+        validate: { if: "github.event_name == 'push' || inputs.target == 'validate'", "runs-on": "ubuntu-latest", steps: steps("validate") },
+        certify: { if: "inputs.target == 'certify'", "runs-on": "ubuntu-latest", steps: steps("certify") },
+        build: { uses: "./.github/workflows/build.yml", with: { mode: "push" } },
+      },
+    },
+    ".github/workflows/nested.yml": {
+      on: { workflow_call: null },
+      jobs: { never: { "runs-on": "ubuntu-latest", steps: steps("never") } },
+    },
+    ".github/workflows/build.yml": {
+      on: { workflow_call: { inputs: { mode: { type: "string", default: "manual" } } } },
+      jobs: {
+        "on-push": { if: "inputs.mode == 'push'", "runs-on": "ubuntu-latest", steps: steps("on-push") },
+        manual: { if: "inputs.mode == 'manual'", "runs-on": "ubuntu-latest", steps: steps("manual") },
+      },
+    },
+    ".github/workflows/release.yml": {
+      on: {
+        workflow_call: {
+          inputs: {
+            environment: { type: "string", default: "staging" },
+            ref: { type: "string", default: "" },
+            "dry-run": { type: "boolean" },
+          },
+        },
+      },
+      jobs: {
+        production: { if: "inputs.environment == 'production'", "runs-on": "ubuntu-latest", steps: steps("production") },
+        staging: { if: "inputs.environment == 'staging'", "runs-on": "ubuntu-latest", steps: steps("staging") },
+        pinned: { if: "inputs.ref != ''", "runs-on": "ubuntu-latest", steps: steps("pinned") },
+        "dry-run": { if: "inputs.dry-run", "runs-on": "ubuntu-latest", steps: steps("dry-run") },
+      },
+    },
+  };
+}
+
+function compare(edit: (head: Tree) => void) {
+  const base = fixture();
+  const head = fixture();
+  edit(head);
+  const tree = { base, head };
+  return checkPushPath((side, path) => structuredClone(tree[side][path] ?? null));
+}
+
+const job = (tree: Tree, file: string, name: string) => tree[`.github/workflows/${file}`]!.jobs[name];
+
+describe("checkPushPath", () => {
+  it("passes when nothing changed and follows every call on the push path", () => {
+    const result = compare(() => {});
+
+    expect(result.differences).toEqual([]);
+    expect(result.followed).toEqual([
+      "ci.yml → images → images.yml",
+      "ci.yml → platform → platform.yml",
+      "ci.yml → platform → platform.yml → build → build.yml",
+      "ci.yml → release → release.yml",
+    ]);
+  });
+
+  it("names the caller, the called workflow and the job when a called job changes", () => {
+    const result = compare((head) => {
+      job(head, "images.yml", "image").steps[1].with = { version: "v0.77.0" };
+    });
+
+    expect(result.differences).toEqual(["ci.yml → images → images.yml → image"]);
+  });
+
+  it("follows calls inside a called workflow", () => {
+    const result = compare((head) => {
+      job(head, "build.yml", "on-push").steps[1].run = "echo changed";
+    });
+
+    expect(result.differences).toEqual(["ci.yml → platform → platform.yml → build → build.yml → on-push"]);
+  });
+
+  it("ignores called workflows and jobs that never run on a push", () => {
+    const result = compare((head) => {
+      job(head, "platform.yml", "certify").steps[1].run = "echo changed";
+      job(head, "nested.yml", "never").steps[1].run = "echo changed";
+    });
+
+    expect(result.differences).toEqual([]);
+    expect(result.followed).not.toContain("ci.yml → platform → platform.yml → nested → nested.yml");
+  });
+
+  it("evaluates a called job's if with the literal inputs its caller passes", () => {
+    const changed = compare((head) => {
+      job(head, "release.yml", "production").steps[1].run = "echo changed";
+      job(head, "build.yml", "on-push")["timeout-minutes"] = 5;
+    });
+    const unchanged = compare((head) => {
+      job(head, "release.yml", "staging").steps[1].run = "echo changed";
+      job(head, "build.yml", "manual").steps[1].run = "echo changed";
+    });
+
+    expect(changed.differences).toEqual([
+      "ci.yml → platform → platform.yml → build → build.yml → on-push",
+      "ci.yml → release → release.yml → production",
+    ]);
+    expect(unchanged.differences).toEqual([]);
+  });
+
+  it("uses the workflow_call defaults for inputs the caller does not pass", () => {
+    const result = compare((head) => {
+      job(head, "release.yml", "dry-run").steps[1].run = "echo changed";
+    });
+
+    expect(result.differences).toEqual([]);
+  });
+
+  it("keeps a job whose if depends on a non-literal input", () => {
+    const result = compare((head) => {
+      job(head, "release.yml", "pinned").steps[1].run = "echo changed";
+    });
+
+    expect(result.differences).toEqual(["ci.yml → release → release.yml → pinned"]);
+  });
+
+  it("reports a changed input on the calling job and on the called jobs it switches", () => {
+    const result = compare((head) => {
+      job(head, "ci.yml", "release").with.environment = "staging";
+    });
+
+    expect(result.differences).toEqual([
+      "ci.yml → release",
+      "ci.yml → release → release.yml → production",
+      "ci.yml → release → release.yml → staging",
+    ]);
+  });
+
+  it("reports a called job that needs a job that never runs on a push", () => {
+    const result = compare((head) => {
+      job(head, "release.yml", "production").needs = "staging";
+    });
+
+    expect(result.differences).toEqual([
+      "ci.yml → release → release.yml → production",
+      "ci.yml → release → release.yml → production needs staging",
+    ]);
+  });
+
+  it("reports a called workflow that is new to the push path", () => {
+    const result = compare((head) => {
+      job(head, "ci.yml", "release").uses = "./.github/workflows/deploy.yml";
+      head[".github/workflows/deploy.yml"] = fixture()[".github/workflows/images.yml"]!;
+    });
+
+    expect(result.differences).toContain("ci.yml → release");
+    expect(result.differences).toContain("ci.yml → release → deploy.yml → (workflow call)");
+    expect(result.differences).toContain("ci.yml → release → release.yml → (workflow call)");
+  });
+
+  it("passes on the repository's own workflows", () => {
+    const load = gitWorkflows(undefined, undefined);
+    const result = checkPushPath((_side, path) => load("head", path));
+
+    expect(result.differences).toEqual([]);
+    expect(result.followed.length).toBeGreaterThan(0);
+  });
+});
