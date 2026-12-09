@@ -90,7 +90,7 @@ Tri slučaja:
 
 - **Francuski broj uključen.** Konten uključuje francuski broj. Callsens, Tala i AirAgent uključuju broj, ali na stranici sa cenama ne navode zemlju, pa pitajte.
 - **Vaš broj, preusmeren.** Elio radi preko preusmeravanja kod Vašeg operatera i objavljuje kodove za preusmeravanje kod glavnih francuskih operatera.
-- **Strani broj.** LobbyStack nudi brojeve u SAD, Kanadi, Velikoj Britaniji, Australiji i na Novom Zelandu, i nigde drugde. Preusmeravanje sa Vaše francuske linije zato ide u inostranstvo.
+- **Strani broj.** LobbyStack nudi brojeve u SAD, Kanadi, Portoriku, Velikoj Britaniji, Australiji i na Novom Zelandu. Preusmeravanje sa Vaše francuske linije zato ide u inostranstvo.
 
 Naš vodič o tome [kako preusmeriti pozive firme](/sr/blog/how-to-forward-business-calls/) objašnjava vrste: svi pozivi, kada je zauzeto ili kada se ne javite.
 
@@ -108,7 +108,7 @@ LobbyStack naplaćuje $0.20 po dodatnom minutu, u donjem delu raspona francuskih
 
 Šta ne radi iz Francuske:
 
-- Nema francuskog broja: preusmeravanje na broj u SAD, Kanadi, Velikoj Britaniji, Australiji ili na Novom Zelandu košta koliko Vaš operater naplaćuje za tu zemlju. Objavljeni kod, čak i kada ga sami hostujete, nudi samo tih pet zemalja.
+- Nema francuskog broja: preusmeravanje na broj u SAD, Kanadi, Velikoj Britaniji, Australiji ili na Novom Zelandu košta koliko Vaš operater naplaćuje za tu zemlju.
 - Naplata u američkim dolarima: iznos u evrima zavisi od kursa i Vaše banke.
 - Potvrde i podsetnici za termine stižu SMS-om samo na brojeve iz SAD i Kanade. Obaveštenja timu imejlom rade u svakoj zemlji.
 - Samo Google kalendar, Cal.com i Calendly, bez direktne integracije sa CRM-om ili poslovnim softverom: druge alate povezujete preko potpisanih webhookova ili REST API-ja.
@@ -133,7 +133,7 @@ Da. Svih pet francuskih ponuda iz ovog vodiča odgovara na francuskom. LobbyStac
 
 ### Može li AI telefonska centrala da se isproba besplatno?
 
-Da, kod više dobavljača. Konten daje 100 minuta bez kartice, Callsens 7 dana bez naplate, a Tala 7 dana za €1 bez PDV-a. Elio nema besplatnu probu. Besplatni LobbyStack paket daje 30 minuta razgovora mesečno, bez kartice. Probni broj na 14 dana postoji samo za SAD, Kanadu i Portoriko, pa AI recepcionera iz Francuske testirate u pregledaču, a on se ne javlja na liniju Vaše firme.
+Da, kod više dobavljača. Konten daje 100 minuta bez kartice, Callsens 7 dana bez naplate, a Tala 7 dana za €1 bez PDV-a. Elio nema besplatnu probu. Besplatni LobbyStack paket daje 30 minuta razgovora mesečno, bez kartice. Probni broj na 14 dana postoji samo za SAD, Kanadu, Portoriko, Veliku Britaniju i Novi Zeland, pa AI recepcionera iz Francuske testirate u pregledaču, a on se ne javlja na liniju Vaše firme.
 
 ### Po čemu se razlikuje od eksternog call centra?
 
@@ -149,4 +149,4 @@ Ne. Zadržavate liniju i preusmeravate je na broj AI centrale: sve pozive, ili s
 
 ## Testirajte AI centralu na svojim pravim pozivima
 
-Zapišite broj poziva iz prošlog meseca i njihovo prosečno trajanje, pa uporedite dve ili tri ponude u tabeli za 40 i 100 poziva. Za probu LobbyStacka, besplatni paket daje 30 minuta razgovora mesečno, bez kartice. Iz Francuske ih koristite u pregledaču, jer je probni broj na 14 dana samo za SAD, Kanadu i Portoriko. Pozovite AI recepcionera na francuskom sa najtežim pitanjima pre nego što platite paket i uključite preusmeravanje. [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) ili [pogledajte cene](/sr/pricing/).
+Zapišite broj poziva iz prošlog meseca i njihovo prosečno trajanje, pa uporedite dve ili tri ponude u tabeli za 40 i 100 poziva. Za probu LobbyStacka, besplatni paket daje 30 minuta razgovora mesečno, bez kartice. Iz Francuske ih koristite u pregledaču, jer je probni broj na 14 dana samo za SAD, Kanadu, Portoriko, Veliku Britaniju i Novi Zeland. Pozovite AI recepcionera na francuskom sa najtežim pitanjima pre nego što platite paket i uključite preusmeravanje. [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) ili [pogledajte cene](/sr/pricing/).

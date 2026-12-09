@@ -70,7 +70,7 @@ Ako vaša agencija već plaća $297 za HighLevel, njegov put po minutu na papiru
 
 **Možete da ga vodite iz četa.** Povežite Claude ili ChatGPT sa svojim partnerskim nalogom preko [LobbyStack MCP servera](https://docs.lobbystack.com/white-label/mcp-for-agencies) i tražite da napravi demo ili ponudu.
 
-LobbyStack ima ograničenja koja agencija treba da odmeri. Nema CRM, funnele ni kampanje, i nema izvornu vezu sa HighLevel-om, pa biste podatke slali preko webhook-ova i API-ja. Odgovara samo na dolazne pozive. Ne odgovara AI-jem na dolazne SMS poruke, a čet na sajtu nije deo hostovanih paketa. Brojevi dolaze iz Sjedinjenih Država, Kanade i Portorika, glasovi dolaze iz GPT-Live modela, i LobbyStack ne klonira glasove.
+LobbyStack ima ograničenja koja agencija treba da odmeri. Nema CRM, funnele ni kampanje, i nema izvornu vezu sa HighLevel-om, pa biste podatke slali preko webhook-ova i API-ja. Odgovara samo na dolazne pozive. Ne odgovara AI-jem na dolazne SMS poruke, a čet na sajtu nije deo hostovanih paketa. Brojevi dolaze iz Sjedinjenih Država, Kanade, Portorika, Ujedinjenog Kraljevstva, Australije i sa Novog Zelanda, glasovi dolaze iz GPT-Live modela, i LobbyStack ne klonira glasove.
 
 ## Prelazak recepcionera sa GoHighLevel-a
 

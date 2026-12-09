@@ -43,7 +43,7 @@ Probni pozivi se računaju u 30 minuta razgovora mesečno iz paketa Free, pa nek
 
 ## Korak 4: Nabavite broj telefona
 
-Verifikujte svoj mobilni šestocifrenim kodom, pa izaberite broj. LobbyStack prodaje brojeve u Sjedinjenim Državama, Kanadi i Portoriku, a bez plaćenog paketa vaš broj je besplatan 14 dana. Tokom probnog perioda recepcioner prebacuje pozive samo na mobilni koji ste verifikovali. Pozovite broj sa bilo kog telefona da čujete svoj pozdrav.
+Verifikujte svoj mobilni šestocifrenim kodom, pa izaberite broj. LobbyStack prodaje brojeve u Sjedinjenim Državama, Kanadi, Portoriku, Ujedinjenom Kraljevstvu, Australiji i na Novom Zelandu. Bez plaćenog paketa vaš broj je besplatan 14 dana, osim u Australiji, gde brojeve dobijate samo uz plaćeni paket. Tokom probnog perioda recepcioner prebacuje pozive samo na mobilni koji ste verifikovali. Pozovite broj sa bilo kog telefona da čujete svoj pozdrav.
 
 ## Korak 5: Povežite Claude ili ChatGPT
 

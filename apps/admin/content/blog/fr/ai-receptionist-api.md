@@ -85,7 +85,7 @@ Votre produit détient déjà une bonne partie de ces données. Associez les ser
 
 ## Étape 4 : acheter un numéro de téléphone
 
-Lancez une recherche, puis réclamez une offre dans les 5 minutes. LobbyStack vend des numéros aux États-Unis, au Canada et à Porto Rico :
+Lancez une recherche, puis réclamez une offre dans les 5 minutes. LobbyStack vend des numéros aux États-Unis, au Canada, à Porto Rico, au Royaume-Uni, en Australie et en Nouvelle-Zélande :
 
 ```bash
 curl https://app.lobbystack.com/api/v1/phone-numbers/search \

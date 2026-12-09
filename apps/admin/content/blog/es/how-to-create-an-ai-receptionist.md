@@ -43,7 +43,7 @@ Las llamadas de prueba cuentan para los 30 minutos de voz mensuales del plan Fre
 
 ## Paso 4: consiga un número de teléfono
 
-Verifique su móvil con un código de 6 dígitos y elija un número. LobbyStack vende números en Estados Unidos, Canadá y Puerto Rico, y sin un plan de pago su número es gratis durante 14 días. Durante la prueba, la recepcionista transfiere llamadas solo al móvil que verificó. Llame al número desde cualquier teléfono para oír su saludo.
+Verifique su móvil con un código de 6 dígitos y elija un número. LobbyStack vende números en Estados Unidos, Canadá, Puerto Rico, el Reino Unido, Australia y Nueva Zelanda. Sin un plan de pago, su número es gratis durante 14 días, salvo en Australia, donde los números solo vienen con un plan de pago. Durante la prueba, la recepcionista transfiere llamadas solo al móvil que verificó. Llame al número desde cualquier teléfono para oír su saludo.
 
 ## Paso 5: conecte Claude o ChatGPT
 
