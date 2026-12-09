@@ -1492,7 +1492,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
     path: "/solutions/ai-receptionist-for-garage-door-repair/",
     title: "AI recepcioner za popravku garažnih vrata | LobbyStack",
     description:
-      "AI recepcioner za popravku garažnih vrata. LobbyStack zakazuje popravku puknute opruge, a vrata koja noću ne mogu da se zatvore šalje dežurnom tehničaru.",
+      "AI recepcioner za popravku garažnih vrata: zakazuje popravku puknute opruge i zove dežurnog tehničara kad vrata noću ne mogu da se zatvore. Od $30 mesečno.",
     eyebrow: "Popravka garažnih vrata",
     h1: "AI recepcioner za popravku garažnih vrata koji zakazuje popravku puknute opruge",
     intro:

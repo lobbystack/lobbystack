@@ -613,9 +613,9 @@ export const solutionPages: SeoLandingPage[] = [
     group: "solution",
     slug: "ai-receptionist-for-garage-door-repair",
     path: "/solutions/ai-receptionist-for-garage-door-repair/",
-    title: "AI Receptionist for Garage Door Companies, 24/7 | LobbyStack",
+    title: "AI Receptionist for Garage Door Repair, from $30/mo | LobbyStack",
     description:
-      "An AI receptionist for garage door companies that books broken-spring repairs into your calendar and sends doors stuck open at night to your on-call tech.",
+      "AI receptionist for garage door repair: tells broken-spring callers not to lift the door, books the repair, and rings your tech if a door won't close at night.",
     eyebrow: "Garage door repair",
     h1: "AI receptionist for garage door companies that books the broken spring",
     intro:

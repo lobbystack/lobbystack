@@ -1060,9 +1060,9 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
 
   "/solutions/ai-receptionist-for-garage-door-repair/": tradePage({
     path: "/solutions/ai-receptionist-for-garage-door-repair/",
-    title: "Recepcionista con IA para empresas de puertas de garaje | LobbyStack",
+    title: "Recepcionista con IA para puertas de garaje, desde $30/mes | LobbyStack",
     description:
-      "Recepcionista con IA para empresas de puertas de garaje. Reserva el cambio de resorte y pasa las puertas que no cierran de noche a su técnico de guardia.",
+      "Recepcionista con IA para puertas de garaje: reserva el cambio de resorte roto y llama a su técnico de guardia cuando una puerta no cierra de noche. Desde $30 al mes.",
     eyebrow: "Reparación de puertas de garaje",
     h1: "Recepcionista con IA para empresas de puertas de garaje que reserva el resorte roto",
     intro:

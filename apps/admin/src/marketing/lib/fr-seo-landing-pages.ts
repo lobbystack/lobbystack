@@ -1018,9 +1018,9 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
   "/solutions/ai-receptionist-for-garage-door-repair/": tradeCopy(
     "/solutions/ai-receptionist-for-garage-door-repair/",
     {
-      title: "Réceptionniste IA pour entreprises de portes de garage | LobbyStack",
+      title: "Réceptionniste IA pour portes de garage, dès 30 $/mois | LobbyStack",
       description:
-        "Un réceptionniste IA pour entreprises de portes de garage qui réserve les ressorts cassés et transfère les urgences de nuit à votre technicien de garde.",
+        "Réceptionniste IA pour portes de garage : il réserve la réparation du ressort cassé et appelle votre technicien de garde quand une porte ne ferme plus la nuit.",
       eyebrow: "Portes de garage",
       h1: "Un réceptionniste IA pour entreprises de portes de garage qui réserve le ressort cassé",
       intro:
