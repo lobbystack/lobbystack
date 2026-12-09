@@ -90,7 +90,7 @@ Trois cas de figure :
 
 - **Un numéro français fourni.** Konten inclut un numéro français. Callsens, Tala et AirAgent incluent un numéro sans préciser le pays sur leur page de tarifs : demandez-le.
 - **Votre numéro, renvoyé.** Elio fonctionne par renvoi depuis votre opérateur et publie les codes de renvoi des principaux opérateurs.
-- **Un numéro étranger.** LobbyStack propose des numéros aux États-Unis, au Canada, au Royaume-Uni, en Australie et en Nouvelle-Zélande, et nulle part ailleurs. Le renvoi depuis votre ligne française part donc à l'international.
+- **Un numéro étranger.** LobbyStack propose des numéros aux États-Unis, au Canada, à Porto Rico, au Royaume-Uni, en Australie et en Nouvelle-Zélande. Le renvoi depuis votre ligne française part donc à l'international.
 
 Notre guide pour [renvoyer les appels de votre entreprise](/fr/blog/how-to-forward-business-calls/) explique les types de renvoi : tous les appels, sur occupation ou sur non-réponse.
 
@@ -108,7 +108,7 @@ Ce qui marche :
 
 Ce qui coince depuis la France :
 
-- Pas de numéro français : le renvoi vers un numéro américain, canadien, britannique, australien ou néo-zélandais se paie au tarif de votre opérateur pour ce pays. Le code publié, même auto-hébergé, ne propose que ces cinq pays.
+- Pas de numéro français : le renvoi vers un numéro américain, canadien, britannique, australien ou néo-zélandais se paie au tarif de votre opérateur pour ce pays.
 - Une facture en dollars américains : le montant en euros dépend du taux de change et de votre banque.
 - Les SMS de confirmation et de rappel partent vers les seuls numéros des États-Unis et du Canada. Les alertes de l'équipe par e-mail fonctionnent partout.
 - Aucun agenda en dehors de Google Agenda, Cal.com et Calendly, et aucune intégration directe avec un CRM ou un logiciel métier : il faut passer par les webhooks signés ou l'API REST.
@@ -133,7 +133,7 @@ Oui. Les cinq offres françaises de ce guide répondent en français. LobbyStack
 
 ### Peut-on essayer un standard téléphonique IA gratuitement ?
 
-Oui, chez plusieurs éditeurs. Konten offre 100 minutes sans carte bancaire, Callsens 7 jours sans prélèvement et Tala 7 jours pour 1 € HT. Elio n'a pas d'essai gratuit. Le forfait gratuit de LobbyStack donne 30 minutes vocales par mois, sans carte. Son numéro d'essai de 14 jours est réservé aux États-Unis, au Canada et à Porto Rico : depuis la France, vous le testez dans le navigateur, et il ne répond pas à votre ligne.
+Oui, chez plusieurs éditeurs. Konten offre 100 minutes sans carte bancaire, Callsens 7 jours sans prélèvement et Tala 7 jours pour 1 € HT. Elio n'a pas d'essai gratuit. Le forfait gratuit de LobbyStack donne 30 minutes vocales par mois, sans carte. Son numéro d'essai de 14 jours est réservé aux États-Unis, au Canada, à Porto Rico, au Royaume-Uni et à la Nouvelle-Zélande : depuis la France, vous testez le réceptionniste dans le navigateur, et il ne répond pas à votre ligne.
 
 ### Quelle différence entre un standard IA et une permanence téléphonique ?
 
@@ -149,4 +149,4 @@ Non. Vous gardez votre ligne et activez un renvoi d'appel vers le numéro du sta
 
 ## Testez un standard IA sur vos vrais appels
 
-Notez le nombre d'appels de votre dernier mois et leur durée, puis comparez deux ou trois offres dans le tableau des 40 et 100 appels. Pour tester LobbyStack, le forfait gratuit donne 30 minutes vocales par mois, sans carte. Depuis la France, vous les utilisez dans le navigateur, car le numéro d'essai de 14 jours est réservé aux États-Unis, au Canada et à Porto Rico. Appelez-le en français avec vos questions les plus difficiles avant de payer un forfait et d'activer un renvoi. [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) ou [consultez les tarifs](/fr/pricing/).
+Notez le nombre d'appels de votre dernier mois et leur durée, puis comparez deux ou trois offres dans le tableau des 40 et 100 appels. Pour tester LobbyStack, le forfait gratuit donne 30 minutes vocales par mois, sans carte. Depuis la France, vous les utilisez dans le navigateur, car le numéro d'essai de 14 jours est réservé aux États-Unis, au Canada, à Porto Rico, au Royaume-Uni et à la Nouvelle-Zélande. Appelez le réceptionniste en français avec vos questions les plus difficiles avant de payer un forfait et d'activer un renvoi. [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) ou [consultez les tarifs](/fr/pricing/).

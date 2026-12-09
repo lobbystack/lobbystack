@@ -43,7 +43,7 @@ Les appels de test comptent dans les 30 minutes vocales mensuelles du forfait Gr
 
 ## Étape 4 : obtenir un numéro de téléphone
 
-Vérifiez votre mobile avec un code à 6 chiffres, puis choisissez un numéro. LobbyStack vend des numéros aux États-Unis, au Canada et à Porto Rico, et sans forfait payant votre numéro est gratuit pendant 14 jours. Pendant l'essai, la réceptionniste transfère les appels uniquement vers le mobile que vous avez vérifié. Appelez le numéro depuis n'importe quel téléphone pour entendre votre message d'accueil.
+Vérifiez votre mobile avec un code à 6 chiffres, puis choisissez un numéro. LobbyStack vend des numéros aux États-Unis, au Canada, à Porto Rico, au Royaume-Uni, en Australie et en Nouvelle-Zélande. Sans forfait payant, votre numéro est gratuit pendant 14 jours, sauf en Australie, où les numéros viennent seulement avec un forfait payant. Pendant l'essai, la réceptionniste transfère les appels uniquement vers le mobile que vous avez vérifié. Appelez le numéro depuis n'importe quel téléphone pour entendre votre message d'accueil.
 
 ## Étape 5 : connecter Claude ou ChatGPT
 
@@ -115,7 +115,7 @@ Vos appelants entendent le nom de votre entreprise et votre message d'accueil : 
 
 ## Combien ça coûte ?
 
-| Forfait | Prix mensuel | Minutes vocales | Minute supplémentaire |
+| Forfait | Prix mensuel | Minutes vocales par mois | Minute supplémentaire |
 | --- | --- | --- | --- |
 | Gratuit | 0 $ | 30 | Aucune |
 | Starter | 30 $ | 150 | 0,20 $ |

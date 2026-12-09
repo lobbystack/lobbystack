@@ -85,7 +85,7 @@ Your product already holds much of this data. Map your customer's services to `P
 
 ## Step 4: Buy a phone number
 
-Search, then claim an offer within 5 minutes. LobbyStack sells numbers in the United States, Canada and Puerto Rico:
+Search, then claim an offer within 5 minutes. LobbyStack sells numbers in the United States, Canada, Puerto Rico, the United Kingdom, Australia and New Zealand:
 
 ```bash
 curl https://app.lobbystack.com/api/v1/phone-numbers/search \

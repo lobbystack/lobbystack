@@ -70,7 +70,7 @@ Si su agencia ya paga $297 por HighLevel, su opción por minuto cuesta menos sob
 
 **Puede gestionarlo desde un chat.** Conecte Claude o ChatGPT a su cuenta de socio a través del [servidor MCP de LobbyStack](https://docs.lobbystack.com/es/white-label/mcp-for-agencies) y pídale que haga una demo o cree un paquete.
 
-LobbyStack tiene límites que una agencia debe valorar. No tiene CRM, embudos ni campañas, ni conexión nativa con HighLevel, así que enviaría los datos con webhooks y la API. Solo atiende llamadas entrantes. No responde con IA a los SMS entrantes, y el chat del sitio web no forma parte de los planes alojados. Los números vienen de Estados Unidos, Canadá y Puerto Rico, las voces vienen de GPT-Live, y no clona voces.
+LobbyStack tiene límites que una agencia debe valorar. No tiene CRM, embudos ni campañas, ni conexión nativa con HighLevel, así que enviaría los datos con webhooks y la API. Solo atiende llamadas entrantes. No responde con IA a los SMS entrantes, y el chat del sitio web no forma parte de los planes alojados. Los números vienen de Estados Unidos, Canadá, Puerto Rico, el Reino Unido, Australia y Nueva Zelanda, las voces vienen de GPT-Live, y no clona voces.
 
 ## Cómo pasar una recepcionista desde GoHighLevel
 
