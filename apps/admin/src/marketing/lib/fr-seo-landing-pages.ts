@@ -169,7 +169,7 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
           title: "Ce que coûte un service de réponse téléphonique hors heures",
           body: "Les services de réponse assurés par des personnes facturent souvent à la minute ou à l’appel, et certains ajoutent des frais pour les jours fériés. LobbyStack facture un forfait mensuel avec des minutes incluses, et une minute à 3 h du matin un jour férié coûte le même prix que n’importe quelle autre. Disons que vous recevez 40 appels hors heures par mois, d’environ 3 minutes chacun. Cela fait 120 minutes, ce qui entre dans Starter à 30 $.",
           points: [
-            "Gratuit : 30 minutes vocales par mois et un numéro américain ou canadien pendant 14 jours, sans carte",
+            "Gratuit : 30 minutes vocales par mois et un numéro de téléphone pendant 14 jours, sans carte",
             "Starter : 30 $ par mois pour 150 minutes, puis 0,20 $ la minute",
             "Pro : 100 $ par mois pour 500 minutes, puis 0,18 $ la minute",
           ],
@@ -308,7 +308,7 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
           title: "Ce que coûte un réceptionniste dentaire IA",
           body: "Aucun forfait n’a de frais de mise en service, et les prix sont en dollars américains. LobbyStack compte l’utilisation à la seconde, et les appels de moins de 10 secondes ou terminés comme indésirables ne comptent pas. La facturation annuelle coûte 20 % de moins, ce qui ramène Starter à 24 $ par mois et Pro à 80 $. Les réceptionnistes spécialisés en dentaire qui publient leurs prix allaient de 299 $ à 1 199 $ par mois quand nous avons consulté leurs sites le 27 octobre 2026.",
           points: [
-            "Gratuit : 30 minutes vocales par mois et un numéro américain ou canadien pendant 14 jours, sans carte",
+            "Gratuit : 30 minutes vocales par mois et un numéro de téléphone pendant 14 jours, sans carte",
             "Starter : 30 $ par mois pour 150 minutes et un numéro, puis 0,20 $ la minute",
             "Pro : 100 $ par mois pour 500 minutes, puis 0,18 $ la minute",
           ],
@@ -519,7 +519,7 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "Combien coûte un réceptionniste IA pour un salon ?",
           answer:
-            "Vous pouvez commencer gratuitement. Le forfait Free comprend 30 minutes vocales par mois et un numéro américain ou canadien pendant 14 jours, sans carte. Starter coûte 30 $ US par mois pour 150 minutes, puis 0,20 $ US la minute, et Pro, 100 $ US par mois pour 500 minutes, puis 0,18 $ US la minute. La facturation annuelle coûte 20 % de moins. Les appels de moins de 10 secondes et ceux terminés comme indésirables ne comptent pas.",
+            "Vous pouvez commencer gratuitement. Le forfait Free comprend 30 minutes vocales par mois et un numéro de téléphone pendant 14 jours, sans carte. Starter coûte 30 $ US par mois pour 150 minutes, puis 0,20 $ US la minute, et Pro, 100 $ US par mois pour 500 minutes, puis 0,18 $ US la minute. La facturation annuelle coûte 20 % de moins. Les appels de moins de 10 secondes et ceux terminés comme indésirables ne comptent pas.",
         },
       ],
       faqHeading: "Questions sur les réceptionnistes IA pour salons et spas",
@@ -873,7 +873,7 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "Puis-je l’essayer avant de renvoyer ma ligne ?",
           answer:
-            "Oui. Le forfait gratuit vous donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Pendant ces 14 jours, le numéro répond aux vrais appels, et les transferts vont seulement au cellulaire que vous avez vérifié. Passez à Starter ou à Pro pour garder le numéro.",
+            "Oui. Le forfait gratuit vous donne 30 minutes vocales par mois et un numéro de téléphone gratuit pendant 14 jours, sans carte. Pendant ces 14 jours, le numéro répond aux vrais appels, et les transferts vont seulement au cellulaire que vous avez vérifié. Passez à Starter ou à Pro pour garder le numéro.",
         },
         {
           question:
@@ -1862,7 +1862,7 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
           body: "Renvoyez votre ligne actuelle vers LobbyStack, pour tous les appels ou seulement pour ceux que vous manquez et ceux du soir. Vos clients composent le numéro qu’ils connaissent déjà. Starter et Pro incluent aussi un numéro à vous, et vous pouvez chercher un numéro canadien par indicatif régional, comme le 514, le 418 ou le 819, quand le fournisseur en a un de libre.",
           points: [
             "Renvoi quand la ligne est occupée, sans réponse, après la fermeture ou en tout temps",
-            "Le forfait gratuit inclut un numéro américain ou canadien pendant 14 jours",
+            "Le forfait gratuit inclut un numéro de téléphone pendant 14 jours",
           ],
         },
         {
@@ -2017,7 +2017,7 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "Combien coûte-t-il ?",
           answer:
-            "Le forfait gratuit inclut 30 minutes vocales par mois et un numéro américain ou canadien pendant 14 jours. Starter coûte 30 $ US par mois pour 150 minutes et Pro 100 $ US par mois pour 500, puis 0,20 $ US et 0,18 $ US la minute supplémentaire. Les appels de moins de 10 secondes ou terminés comme indésirables ne comptent pas.",
+            "Le forfait gratuit inclut 30 minutes vocales par mois et un numéro de téléphone pendant 14 jours. Starter coûte 30 $ US par mois pour 150 minutes et Pro 100 $ US par mois pour 500, puis 0,20 $ US et 0,18 $ US la minute supplémentaire. Les appels de moins de 10 secondes ou terminés comme indésirables ne comptent pas.",
         },
       ],
       faqHeading: "Questions sur les réceptionnistes IA pour entrepreneurs en rénovation",

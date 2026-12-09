@@ -153,7 +153,7 @@ const bespokeSolutionPagesSr: Record<string, SeoLandingPage> = {
           "Prosledite liniju kada je zauzeta, kada se niko ne javi, posle zatvaranja ili stalno",
           "Dodajte radno vreme, cene i pravila kao tekst, dokumente ili stranice sa svog sajta",
           "Pravila pišite običnim rečenicama, na primer „Svakoga ko nema grejanje prebaci na dežurni telefon“",
-          "Testirajte ga u pregledaču. Besplatan paket uključuje 30 minuta razgovora mesečno i broj iz SAD ili Kanade na 14 dana",
+          "Testirajte ga u pregledaču. Besplatan paket uključuje 30 minuta razgovora mesečno i broj telefona na 14 dana",
         ],
       },
       {
@@ -638,7 +638,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
           title: "Koliko košta služba za odgovaranje na pozive van radnog vremena",
           body: "Službe sa živim operaterima obično naplaćuju po minutu ili po pozivu, a neke dodaju naknadu za praznike. LobbyStack naplaćuje mesečni paket sa uključenim minutima, a minut u 3 ujutru na praznik košta isto kao bilo koji drugi. Recimo da mesečno dobijete 40 poziva van radnog vremena od po oko 3 minuta. To je 120 minuta, što staje u Starter za $30.",
           points: [
-            "Free: 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice",
+            "Free: 30 minuta razgovora mesečno i broj telefona besplatno 14 dana, bez kartice",
             "Starter: $30 mesečno za 150 minuta, zatim $0.20 po minutu",
             "Pro: $100 mesečno za 500 minuta, zatim $0.18 po minutu",
           ],
@@ -775,7 +775,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
           title: "Koliko košta AI recepcioner za stomatološke ordinacije",
           body: "Nijedan paket nema naknadu za aktivaciju, a cene su u američkim dolarima. LobbyStack meri potrošnju u sekundama, a pozivi kraći od 10 sekundi ili prekinuti kao neželjeni se ne računaju. Godišnja naplata je 20% jeftinija, pa Starter izlazi $24 mesečno, a Pro $80. AI recepcioneri specijalizovani za stomatologiju koji objavljuju cene koštali su od $299 do $1,199 mesečno kada smo 27. oktobra 2026. proverili njihove sajtove.",
           points: [
-            "Free: 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice",
+            "Free: 30 minuta razgovora mesečno i broj telefona besplatno 14 dana, bez kartice",
             "Starter: $30 mesečno za 150 minuta i jedan broj, zatim $0.20 po minutu",
             "Pro: $100 mesečno za 500 minuta, zatim $0.18 po minutu",
           ],
@@ -981,7 +981,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "Koliko košta AI recepcioner za salon?",
           answer:
-            "Možete da počnete besplatno. Paket Free uključuje 30 minuta razgovora mesečno i broj iz SAD ili Kanade na 14 dana, bez kartice. Starter košta $30 mesečno za 150 minuta, zatim $0.20 po minutu, a Pro $100 mesečno za 500 minuta, zatim $0.18 po minutu. Uz godišnje plaćanje cena je 20% niža. Pozivi kraći od 10 sekundi i pozivi završeni kao neželjeni se ne računaju.",
+            "Možete da počnete besplatno. Paket Free uključuje 30 minuta razgovora mesečno i broj telefona na 14 dana, bez kartice. Starter košta $30 mesečno za 150 minuta, zatim $0.20 po minutu, a Pro $100 mesečno za 500 minuta, zatim $0.18 po minutu. Uz godišnje plaćanje cena je 20% niža. Pozivi kraći od 10 sekundi i pozivi završeni kao neželjeni se ne računaju.",
         },
       ],
       faqHeading: "Pitanja o AI recepcionerima za salone i spa centre",
@@ -1346,7 +1346,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "Mogu li da ga isprobam pre nego što prosledim liniju?",
           answer:
-            "Da. Paket Free Vam daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Tokom tih 14 dana broj odgovara na prave pozive, a preusmeravanja idu samo na mobilni broj koji ste potvrdili. Izaberite Starter ili Pro da biste zadržali broj.",
+            "Da. Paket Free Vam daje 30 minuta razgovora mesečno i broj telefona besplatno 14 dana, bez kartice. Tokom tih 14 dana broj odgovara na prave pozive, a preusmeravanja idu samo na mobilni broj koji ste potvrdili. Izaberite Starter ili Pro da biste zadržali broj.",
         },
         {
           question: "Koliko košta AI recepcioner za grejanje i klimatizaciju?",
