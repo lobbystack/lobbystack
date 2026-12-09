@@ -167,6 +167,28 @@ jobs:
           exit-code: "1"
           skip-dirs: "**/node_modules,**/.next,**/dist,**/.turbo,**/coverage,**/test-results,**/playwright-report,.cache/trivy,certification-results,apps/admin/.marketing-dist,apps/admin/public/pagefind,apps/admin/public/marketing-sitemaps"
           timeout: 10m
+      # The scan above also passes when Trivy reads no packages at all, as 0.70.0
+      # did. These two steps list what Trivy reads from pnpm-lock.yaml, with the
+      # binary the scan installed, and fail under 500 npm packages. Trivy read 777
+      # in December 2026, so 500 leaves room for removed dependencies and still
+      # fails when Trivy reads none.
+      - name: List the packages Trivy reads from the workspace lockfile
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          skip-setup-trivy: true
+          cache: "false"
+          scan-type: fs
+          scan-ref: pnpm-lock.yaml
+          format: cyclonedx
+          output: trivy-lockfile-sbom.json
+      - name: Check that Trivy read the workspace lockfile
+        run: |
+          count=$(jq '[.components[]? | select((.purl // "") | startswith("pkg:npm/"))] | length' trivy-lockfile-sbom.json)
+          echo "Trivy read $count npm packages from pnpm-lock.yaml"
+          if (( count < 500 )); then
+            echo "::error::Trivy read $count npm packages from pnpm-lock.yaml, fewer than 500. Check that this Trivy version parses the lockfile format."
+            exit 1
+          fi
       - run: docker compose --env-file .env.example -f docker-compose.yml config --quiet
 
   staging-provider-certification:

@@ -17,7 +17,10 @@ REDIS="release-check-redis-$$"
 NET="release-check-net-$$"
 PG_PORT="${RELEASE_CHECK_PG_PORT:-35432}"
 REDIS_PORT="${RELEASE_CHECK_REDIS_PORT:-36379}"
-TRIVY="aquasec/trivy:0.70.0"
+# Trivy before 0.72.0 reads only the first YAML document of pnpm-lock.yaml and
+# misses the npm packages pnpm 12 writes in the second. Keep this on the version
+# CI uses.
+TRIVY="aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
 
 cleanup() {
   docker rm -f "$PG" "$REDIS" "$NET-pg" >/dev/null 2>&1 || true

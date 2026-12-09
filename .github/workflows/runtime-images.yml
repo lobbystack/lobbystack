@@ -47,6 +47,8 @@ jobs:
       - name: Scan runtime image
         uses: aquasecurity/trivy-action@v0.36.0
         with:
+          # The same Trivy version as the filesystem scan in replacement-platform.yml.
+          version: v0.77.0
           image-ref: lobbystack/${{ matrix.service }}:ci
           scanners: vuln
           vuln-type: os,library
