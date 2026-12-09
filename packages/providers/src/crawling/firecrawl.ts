@@ -97,6 +97,24 @@ function reportProgress(payload: JobResponse, limit: number, onProgress: CrawlPr
   }
 }
 
+/**
+ * One page for each text. The link crawl can return a page twice under
+ * addresses that differ only by a query string, such as the home page with a
+ * tracking parameter; the shortest address is kept. Pages with no text stay.
+ */
+function withoutDuplicateText(pages: CrawlPage[]): CrawlPage[] {
+  const kept = new Map<string, CrawlPage>();
+  const untexted: CrawlPage[] = [];
+  for (const page of pages) {
+    const text = page.markdown?.trim();
+    if (!text) { untexted.push(page); continue; }
+    const earlier = kept.get(text);
+    if (!earlier || page.url.length < earlier.url.length) kept.set(text, page);
+  }
+  const chosen = new Set([...kept.values(), ...untexted]);
+  return pages.filter((page) => chosen.has(page));
+}
+
 /** The pages whose URL is in `order`, sorted as it lists them. */
 function inOrder(pages: CrawlPage[], order: string[]): CrawlPage[] {
   const rank = new Map(order.map((url, index) => [url, index]));
@@ -134,9 +152,9 @@ export class FirecrawlProvider {
       const scraped = await this.runJob("v2/batch/scrape", { urls: chosen, ...SCRAPE_OPTIONS, ignoreInvalidURLs: true }, deadline, chosen.length, url, input.onProgress);
       return keepLanguage(inOrder(scraped, chosen), input.locale);
     }
-    const crawled = await this.runJob("v1/crawl", { url: url.toString(), limit, scrapeOptions: SCRAPE_OPTIONS }, deadline, limit, url, input.onProgress);
+    const crawled = await this.runJob("v2/crawl", { url: url.toString(), limit, scrapeOptions: SCRAPE_OPTIONS }, deadline, limit, url, input.onProgress);
     // The link crawl can't skip a page before reading it, so a deleted one is dropped after.
-    const inLanguage = pagesInLanguage(without(crawled, input.exclude), input.locale);
+    const inLanguage = pagesInLanguage(withoutDuplicateText(without(crawled, input.exclude)), input.locale);
     return keepLanguage(inOrder(inLanguage, selectWebsitePages(inLanguage, { locale: input.locale, limit })), input.locale);
   }
 
