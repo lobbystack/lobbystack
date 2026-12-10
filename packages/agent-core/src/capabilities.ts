@@ -75,7 +75,7 @@ export type Capabilities = {
 };
 
 const BOOKING_GUIDANCE: Record<BookingMode, string> = {
-  instant: "You can book appointments. Use findAvailability to get open times and offer one or two. In the same reply, ask for anything the booking still needs that the caller hasn't given, such as their name or a way to reach them you don't have, so one yes books it. Once the caller accepts a time you offered, book it with bookAppointment without calling findAvailability again.",
+  instant: "You can book appointments. Use findAvailability to get open times and offer one or two, with their day. In the same reply, ask for anything the booking still needs that the caller hasn't given, such as their name or a way to reach them you don't have, so one yes books it. Once the caller accepts a time you offered, book it with bookAppointment without calling findAvailability again.",
   request: "You don't book directly. Collect the service, the caller's preferred day and time, their name and callback number, then use requestAppointment. Tell the caller the team will confirm the time.",
   off: "You don't book appointments. If the caller wants one, take a message so the team can follow up.",
 };
@@ -165,7 +165,7 @@ export function emailCheck(voice: boolean): string {
 
 // A website caller has no phone on record, and Cal.com or Calendly emails its
 // own confirmation, so a website booking needs the caller's email.
-const websiteBookingGuidance = (voice: boolean) => `On this website conversation, a booking needs the caller's email, not a phone number: the confirmation comes by email. Ask for it in the same reply as the time you offer, ${emailCheck(voice)}, then pass it as contactEmail.`;
+const websiteBookingGuidance = (voice: boolean) => `On this website conversation, a booking needs the caller's email, not a phone number: the confirmation comes by email. Ask for it in the same reply as the time you offer, ${emailCheck(voice)}, then pass it as contactEmail. Say times with the city findAvailability names.`;
 // A website caller can also get the confirmation by text, if they want one:
 // then the agent takes their mobile number and asks the same texting question
 // a phone call does. The booking saves the answer on the contact.
