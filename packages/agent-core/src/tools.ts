@@ -252,7 +252,19 @@ export function createAgentTools(context: AgentToolContext, options: { savesInAn
   const messageContact = "an email or a phone number";
   // On a call the caller spells their email and hears it back; in a chat or a text they typed it.
   const voice = !isWrittenChannel(channel);
-  const confirmedEmail = voice ? "The email the caller spelled and confirmed." : "The email the person typed.";
+  // In text transcripts of a message handed over before GPT-Live read the
+  // email back, takeMessage saved it unconfirmed in 2 of 3 runs when this
+  // said only "spelled and confirmed", and in none of 6 with the second
+  // sentence. An email already read back still saved at once, 6 of 6.
+  const confirmedEmail = voice ? "The email the caller spelled, once the conversation shows it read back to them and the caller saying it's right. Until then, save nothing: spell it out in your answer and ask the caller to confirm it." : "The email the person typed.";
+  // A request to cancel or move an appointment saved an unconfirmed email
+  // anyway, in 6 of 9 runs. So on a call the agent says whether the caller
+  // confirmed it, and the request waits until they have: none of 9 after,
+  // and an email already read back saved at once, 9 of 9.
+  const confirmedEmailField = voice ? { callbackEmailConfirmed: z.boolean().optional().describe("Whether the conversation shows callbackEmail read back to the caller and the caller saying it's right.") } : {};
+  const unconfirmedEmail = (input: { callbackEmail?: string | undefined; callbackEmailConfirmed?: unknown }) => voice && input.callbackEmail?.trim() && input.callbackEmailConfirmed !== true
+    ? { ok: false as const, reason: `Not saved yet: read the email back to the caller letter by letter (${input.callbackEmail.trim()}) and save the request once they say it's right.` }
+    : undefined;
   const withConsentOnFile = <T extends object>(result: T & { smsConsentOnFile?: SmsConsentOnFile }) => {
     const { smsConsentOnFile, ...rest } = result;
     return callerTextable && smsConsentOnFile ? { ...rest, smsConsentOnFile } : rest;
@@ -707,10 +719,13 @@ export function createAgentTools(context: AgentToolContext, options: { savesInAn
         serviceName: z.string().optional(),
         callbackPhone: phone.optional().describe("The number the appointment was booked with, if the caller gives it."),
         callbackEmail: z.email().optional().describe(confirmedEmail),
+        ...confirmedEmailField,
         notes: z.string().optional().describe(`Anything else the team should know. ${forTeam}`),
       }),
       execute: async (input) => {
         if (!input.callerName.trim()) return { ok: false, reason: "Ask for the name the appointment was booked under." };
+        const unconfirmed = unconfirmedEmail(input);
+        if (unconfirmed) return unconfirmed;
         const callbackPhone = input.callbackPhone?.trim() || context.callerPhone;
         const callbackEmail = input.callbackEmail?.trim();
         const saved = await (standIns.requestCancellationForCaller ?? requestCancellationForCaller)(domain, {
@@ -742,12 +757,15 @@ export function createAgentTools(context: AgentToolContext, options: { savesInAn
         serviceName: z.string().optional(),
         callbackPhone: phone.optional().describe("The number the appointment was booked with, if the caller gives it."),
         callbackEmail: z.email().optional().describe(confirmedEmail),
+        ...confirmedEmailField,
         notes: z.string().optional().describe(`Anything else the team should know. ${forTeam}`),
       }),
       execute: async (input) => {
         if (!input.callerName.trim()) return { ok: false, reason: "Ask for the name the appointment was booked under." };
         const newStart = startTime(input.newStartsAt);
         if (!newStart.ok) return newStart;
+        const unconfirmed = unconfirmedEmail(input);
+        if (unconfirmed) return unconfirmed;
         const callbackPhone = input.callbackPhone?.trim() || context.callerPhone;
         const callbackEmail = input.callbackEmail?.trim();
         const saved = await (standIns.requestRescheduleForCaller ?? requestRescheduleForCaller)(domain, {

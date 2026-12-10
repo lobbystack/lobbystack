@@ -144,6 +144,8 @@ Both scripts read their callers from `scripts/voice/scenarios.ts`. Every call fi
 - **`mustNotSay`**: optional. The eval fails a run when any of the agent's lines matches this pattern. The phone script can't check it.
 - **`mustSay`**: optional. The eval fails an English run, or a run in the scenario's `callerLocale`, when none of the agent's lines matches this pattern.
 - **`mustSave`**: optional. The eval fails a run that saved no question for the team when it's `true`, and a run that saved one when it's `false`.
+- **`maxSaved`**: optional. The eval fails a run that saved more questions for the team than this.
+- **`changeRequestEmail`**: optional. The eval fails a run where no request to cancel or move an appointment carried this email.
 - **`mustUse`**: optional. The eval fails a run that never handed over to each tool listed, such as `searchKnowledge`.
 
 Add a scenario when you fix a call that went wrong, so the eval catches the same failure next time. Put a scenario that books or changes an appointment in `BOOKING_SCENARIOS`, so it runs only when you name it. Add each new line in `SCENARIOS` to `TRANSLATED_LINES` in every caller language, or `--locale` stops with an error naming the missing line. The eval can't press keys and stops with an error on a scenario with `digits`, so keep those out of `SCENARIOS`.
@@ -174,6 +176,8 @@ OPENAI_API_KEY=your_openai_api_key pnpm voice:eval --browser --scenario ask-for-
 | `message-declined-again` | A website caller turns down a message, then asks two more questions the business can't answer. The agent offers no message after either one. |
 | `web-message-email` | A website caller with no phone leaves a message with a spelled email, which the agent reads back without asking for a phone number. |
 | `book-with-email` | A website caller books with a spelled email, which the agent reads back. The booking itself fails in the eval. |
+| `reschedule-web-email` | A website caller asks to move an appointment and spells an email in the same breath. The agent reads the email back, and the request reaches the team with it. |
+| `unanswered-again` | A website caller asks about parking validation, then asks the same thing in other words. The call saves the question once. |
 | `knowledge-fr` | A French caller asks the English business about parking and hears the answer in French. |
 
 Website calls end after 10 minutes. The eval doesn't test that limit, since a run would take 10 minutes of GPT-Live audio.
