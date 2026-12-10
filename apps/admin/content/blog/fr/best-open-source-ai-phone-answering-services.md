@@ -1,7 +1,9 @@
 ---
-title: "Services open source de réponse IA"
-description: "Comparez les services open source de réponse téléphonique IA en auto-hébergement : agents Asterisk, piles LiveKit et plateformes complètes de réceptionniste."
+title: "Options open source pour créer un réceptionniste téléphonique IA"
+seoTitle: "Réceptionniste téléphonique IA open source : les options"
+description: "Réceptionniste téléphonique IA open source : les options pour en créer un simple, des agents Asterisk à une plateforme complète, licences vérifiées en décembre 2026."
 pubDate: 2026-07-08T10:00:00-04:00
+updatedDate: 2026-12-09T09:00:00-05:00
 author: "Équipe LobbyStack"
 category: "Guides"
 featured: false
@@ -10,11 +12,11 @@ locale: "fr"
 canonicalSlug: "best-open-source-ai-phone-answering-services"
 ---
 
-La plupart des entreprises qui cherchent un **service open source de réponse téléphonique IA** ne veulent pas un projet de week-end. Elles veulent moins d'appels manqués, des réservations mieux gérées et une pile qu'elles peuvent inspecter, héberger et modifier sans attendre la feuille de route d'un fournisseur.
+Oui, vous pouvez créer un réceptionniste téléphonique IA simple avec du code open source. AIReceptionist (AGPL-3.0) relie une ligne téléphonique à la voix Realtime d'OpenAI via LiveKit, AVA (MIT) ajoute un agent vocal à Asterisk, et LobbyStack (MIT) ajoute réservations, transcriptions et tableaux de bord autour de l'appel. La plupart des entreprises qui cherchent un **service open source de réponse téléphonique IA** veulent moins d'appels manqués, des réservations mieux gérées et une pile qu'elles peuvent inspecter, héberger et modifier sans attendre la feuille de route d'un fournisseur.
 
 Le côté open source de ce marché se divise en deux camps. Certains projets vous donnent un agent vocal à brancher sur Asterisk ou LiveKit. D'autres se rapprochent d'un réceptionniste virtuel open source : transcriptions, tableaux de bord, réservations, notifications et règles métier. Choisir le mauvais camp est l'erreur la plus fréquente. Vous téléchargez un dépôt vocal, obtenez une démo correcte, puis vous réalisez qu'il vous manque encore les calendriers, les journaux d'appels, la relecture par l'équipe et la logique d'escalade avant de confier une vraie ligne.
 
-Ce guide compare les options open source les plus solides à la mi-2026, avec des critères simples pour faire correspondre un projet à votre téléphonie et à l'appétit de votre équipe pour l'exploitation.
+Ce guide compare les options les plus solides, avec des licences vérifiées le 9 décembre 2026, et des critères simples pour faire correspondre un projet à votre téléphonie et à l'appétit de votre équipe pour l'exploitation.
 
 ## Comment évaluer une pile open source de réponse téléphonique
 
@@ -50,7 +52,7 @@ Choisissez LobbyStack quand votre problème est « répondre aux appels et finir
 
 ### AVA (Asterisk AI voice agent): idéal pour les environnements Asterisk / FreePBX existants
 
-**GitHub :** [hkjarral/Asterisk-AI-Voice-Agent](https://github.com/hkjarral/Asterisk-AI-Voice-Agent)
+**GitHub :** [hkjarral/AVA-AI-Voice-Agent-for-Asterisk](https://github.com/hkjarral/AVA-AI-Voice-Agent-for-Asterisk)
 
 **Licence :** MIT
 
@@ -66,7 +68,7 @@ Choisissez AVA quand Asterisk est déjà votre téléphonie et que vous voulez u
 
 **GitHub :** [BB-AI-Arena/helix-ai-virtual-receptionist](https://github.com/BB-AI-Arena/helix-ai-virtual-receptionist)
 
-**Licence :** MIT
+**Licence :** une licence payante Helix Suite pour les versions publiées depuis le 26 novembre 2026. Les copies publiées avant restent sous MIT.
 
 **Idéal pour :** Les opérateurs qui veulent une réponse sur Asterisk sans envoyer la parole ou le LLM vers des API externes
 
@@ -74,7 +76,7 @@ Helix vise le travail de réceptionniste plus directement qu'un simple agent voc
 
 Le compromis, c'est le matériel et le réglage. La voix locale sur CPU peut sembler lente. Un GPU aide. Vous devrez aussi assumer une partie du polissage produit vous-même.
 
-Choisissez Helix quand la confidentialité, les coûts prévisibles et le routage natif Asterisk comptent plus que de brancher le dernier modèle vocal hébergé dès le premier jour.
+Choisissez Helix quand la confidentialité, les coûts prévisibles et le routage natif Asterisk comptent plus que de brancher le dernier modèle vocal hébergé dès le premier jour, et que vous êtes prêt à payer une licence.
 
 ### AIReceptionist: meilleure pile minimale OpenAI Realtime + LiveKit
 
@@ -110,7 +112,7 @@ Choisissez Hearthline quand vos appels sont spécifiques à un métier et que vo
 | --- | --- | --- | --- | --- |
 | LobbyStack | Twilio / passerelle vocale | Pile vocale temps réel | Plateforme complète de réceptionniste | Monorepo orienté production |
 | AVA | Asterisk / FreePBX | STT/LLM/TTS modulaire ou realtime | Agent vocal + interface admin | Grande communauté, releases fréquentes |
-| Helix | Asterisk ARI | STT/LLM/TTS local | Fonctions réceptionniste + tableau de bord | Plus récent, focus local |
+| Helix | Asterisk ARI | STT/LLM/TTS local | Fonctions réceptionniste + tableau de bord | Licence payante depuis novembre 2026 |
 | AIReceptionist | LiveKit + trunk SIP | OpenAI Realtime speech-to-speech | Configuration d'agent vocal | Petit dépôt ciblé |
 | Hearthline | Vapi + Twilio | Voix hébergée fournisseur | Accueil services à domicile | Produit vertical, développement actif |
 
@@ -128,7 +130,7 @@ Si vous hésitez entre construire, acheter et auto-héberger, croisez cette list
 ## Prochaines étapes concrètes
 
 1. **Notez vos cinq types d'appels principaux** (réservation, devis, urgence, client existant, spam) et le résultat attendu pour chacun.
-2. **Partez de la téléphonie.** Environnement Asterisk → AVA ou Helix. Twilio/LiveKit → AIReceptionist ou LobbyStack. Services à domicile → shortlist Hearthline.
+2. **Partez de la téléphonie.** Environnement Asterisk → AVA, ou Helix avec une licence payante. Twilio/LiveKit → AIReceptionist ou LobbyStack. Services à domicile → shortlist Hearthline.
 3. **Passez le test des cinq appels** sur chaque finaliste avant de transférer un numéro de production.
 4. **Désignez qui gère l'exploitation.** L'auto-hébergement exige quelqu'un qui met à jour, surveille et rejoue les mauvais appels chaque semaine.
 
@@ -138,7 +140,7 @@ Le meilleur **service open source de réponse téléphonique IA** pour vous est 
 
 - Besoin d'un produit réceptionniste complet, auto-hébergé ou dans le cloud → **LobbyStack**
 - Besoin d'une flexibilité Asterisk maximale → **AVA**
-- Besoin de voix locale sur Asterisk sans dépendances IA cloud → **Helix**
+- Besoin de voix locale sur Asterisk sans dépendances IA cloud → **AVA** avec sa chaîne locale, ou **Helix** avec une licence payante
 - Besoin d'un agent vocal Realtime léger sur LiveKit → **AIReceptionist**
 - Besoin d'un accueil pour services à domicile → **Hearthline**
 
