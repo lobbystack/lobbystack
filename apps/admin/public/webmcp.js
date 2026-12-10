@@ -115,7 +115,7 @@
             },
             concurrentCalls: 5,
             description:
-              "Free includes 30 voice minutes, a US or Canadian phone number free for 14 days, and a 1 MB knowledge base, and takes 5 calls at once. During the trial, transfers go only to the owner's verified mobile number. Starter or Pro keeps the number.",
+              "Free includes 30 voice minutes, a phone number free for 14 days, and a 1 MB knowledge base, and takes 5 calls at once. During the trial, transfers go only to the owner's verified mobile number. Starter or Pro keeps the number.",
           },
           {
             name: "Starter",

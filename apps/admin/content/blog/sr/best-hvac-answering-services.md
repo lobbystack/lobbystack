@@ -126,7 +126,7 @@ LobbyStack Starter košta $30 mesečno za 150 minuta, zatim $0.20 po minutu. Pro
 
 LobbyStack govori više od 70 jezika na OpenAI GPT-Live modelu, uključujući španski i srpski. Recepcioner odgovara na jeziku pozivaoca. Vaša pravila napisana običnim jezikom određuju koji pozivi su hitni, a recepcioner te pozive može da preusmeri na Vaš broj za preusmeravanje. Ako preusmeravanje ne uspe, nudi da primi poruku, a Vaš tim može da dobije obaveštenje „Preusmeravanje poziva nije uspelo“. Zakazuje u Google Calendar, Cal.com ili Calendly i, kada pozivalac pristane, šalje SMS potvrdu i podsetnik 24 sata unapred na američke i kanadske brojeve.
 
-Ne sinhronizuje se sa ServiceTitan, Housecall Pro ni Jobber, a od kalendara radi samo sa Google Calendar-om, Cal.com-om i Calendly-jem. Hitni pozivi idu na Vaš broj za preusmeravanje, bez najave, i nemate rotaciju dežurstava. Iza njega ne stoje ljudski agenti, a AI ne odgovara na SMS poruke. Paket Free Vam daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Rad sa hitnim pozivima opisuje stranica [AI recepcioner za grejanje i klimatizaciju](/sr/solutions/ai-receptionist-for-hvac/).
+Ne sinhronizuje se sa ServiceTitan, Housecall Pro ni Jobber, a od kalendara radi samo sa Google Calendar-om, Cal.com-om i Calendly-jem. Hitni pozivi idu na Vaš broj za preusmeravanje, bez najave, i nemate rotaciju dežurstava. Iza njega ne stoje ljudski agenti, a AI ne odgovara na SMS poruke. Paket Free Vam daje 30 minuta razgovora mesečno i broj telefona besplatno 14 dana, bez kartice. Rad sa hitnim pozivima opisuje stranica [AI recepcioner za grejanje i klimatizaciju](/sr/solutions/ai-receptionist-for-hvac/).
 
 ## Koliko košta usluga odgovaranja na pozive za HVAC firme?
 
@@ -226,7 +226,7 @@ Sa računa za telefon uzmite broj poziva i prosečno trajanje poziva za prošli 
 
 ### 2. Pozovite tri puta pre potpisivanja
 
-Pozovite svakog finalistu tri puta: kao roditelj bebe kome u 2 ujutru ne radi grejanje, kao neko ko zakazuje redovan servis i kao pozivalac koji govori španski. Proverite ko se javio, šta piše u rezimeu i da li je poziv stigao do dežurnog tehničara. Probe: PATLive 14 dana, SAS 14 dana ili 200 minuta, MAP i Housecall Pro besplatne probe, Rosie 7 dana, Smith.ai paket AI Free i LobbyStack Free sa 30 minuta mesečno i brojem iz SAD ili Kanade besplatno 14 dana.
+Pozovite svakog finalistu tri puta: kao roditelj bebe kome u 2 ujutru ne radi grejanje, kao neko ko zakazuje redovan servis i kao pozivalac koji govori španski. Proverite ko se javio, šta piše u rezimeu i da li je poziv stigao do dežurnog tehničara. Probe: PATLive 14 dana, SAS 14 dana ili 200 minuta, MAP i Housecall Pro besplatne probe, Rosie 7 dana, Smith.ai paket AI Free i LobbyStack Free sa 30 minuta mesečno i brojem telefona besplatno 14 dana.
 
 ### 3. Pročitajte uslove naplate i naknade
 
@@ -240,7 +240,7 @@ Kod operatera podesite prosleđivanje postojećeg broja za višak poziva, pozive
 
 ### Postoji li besplatna usluga odgovaranja na pozive za HVAC firme?
 
-Nijedna usluga uživo na ovom spisku nije besplatna; najbliže tome su probe. Smith.ai paket AI Free pokriva 25 stvarnih poziva mesečno. LobbyStack Free Vam daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice, pa dve nedelje može da odgovara na Vašu poslovnu liniju ako je prosledite.
+Nijedna usluga uživo na ovom spisku nije besplatna; najbliže tome su probe. Smith.ai paket AI Free pokriva 25 stvarnih poziva mesečno. LobbyStack Free Vam daje 30 minuta razgovora mesečno i broj telefona besplatno 14 dana, bez kartice, pa dve nedelje može da odgovara na Vašu poslovnu liniju ako je prosledite.
 
 ### Mogu li da koristim uslugu odgovaranja samo van radnog vremena?
 

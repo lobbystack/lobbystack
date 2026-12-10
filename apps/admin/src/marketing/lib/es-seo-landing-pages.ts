@@ -213,7 +213,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
           title: "Cuánto cuesta un servicio de atención telefónica fuera de horario",
           body: "Los servicios de atención con personas suelen cobrar por minuto o por llamada, y algunos agregan recargos por días festivos. LobbyStack cobra un plan mensual con minutos incluidos, y un minuto a las 3 a. m. de un día festivo cuesta lo mismo que cualquier otro. Supongamos que recibe 40 llamadas fuera de horario al mes, de unos 3 minutos cada una. Son 120 minutos, que caben en Starter por $30.",
           points: [
-            "Free: 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta",
+            "Free: 30 minutos de voz al mes y un número de teléfono gratis durante 14 días, sin tarjeta",
             "Starter: $30 al mes por 150 minutos, y después $0.20 por minuto",
             "Pro: $100 al mes por 500 minutos, y después $0.18 por minuto",
           ],
@@ -351,7 +351,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
           title: "Lo que cuesta una recepcionista dental con IA",
           body: "Ningún plan tiene tarifa de configuración, y los precios están en dólares estadounidenses. LobbyStack cuenta el uso por segundo, y las llamadas de menos de 10 segundos o terminadas como spam no cuentan. La facturación anual cuesta un 20% menos, así que Starter queda en $24 al mes y Pro en $80. Las recepcionistas especializadas en odontología que publican precios iban de $299 a $1,199 al mes cuando revisamos sus sitios web el 27 de octubre de 2026.",
           points: [
-            "Free: 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta",
+            "Free: 30 minutos de voz al mes y un número de teléfono gratis durante 14 días, sin tarjeta",
             "Starter: $30 al mes por 150 minutos y un número, y después $0.20 por minuto",
             "Pro: $100 al mes por 500 minutos, y después $0.18 por minuto",
           ],
@@ -560,7 +560,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "¿Cuánto cuesta una recepcionista con IA para un salón?",
           answer:
-            "Puede empezar gratis. El plan Free incluye 30 minutos de voz al mes y un número de Estados Unidos o Canadá durante 14 días, sin tarjeta. Starter cuesta $30 al mes por 150 minutos y luego $0.20 por minuto, y Pro cuesta $100 al mes por 500 minutos y luego $0.18 por minuto. Con facturación anual paga un 20 % menos. Las llamadas de menos de 10 segundos y las que terminan como spam no cuentan.",
+            "Puede empezar gratis. El plan Free incluye 30 minutos de voz al mes y un número de teléfono durante 14 días, sin tarjeta. Starter cuesta $30 al mes por 150 minutos y luego $0.20 por minuto, y Pro cuesta $100 al mes por 500 minutos y luego $0.18 por minuto. Con facturación anual paga un 20 % menos. Las llamadas de menos de 10 segundos y las que terminan como spam no cuentan.",
         },
       ],
       faqHeading: "Preguntas sobre la recepcionista con IA para salones y spas",
@@ -919,7 +919,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "¿Puedo probarla antes de desviar mi línea?",
           answer:
-            "Sí. El plan Free le da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. Durante esos 14 días, el número contesta llamadas reales y las transferencias van solo al móvil que verificó. Elija Starter o Pro para conservar el número.",
+            "Sí. El plan Free le da 30 minutos de voz al mes y un número de teléfono gratis durante 14 días, sin tarjeta. Durante esos 14 días, el número contesta llamadas reales y las transferencias van solo al móvil que verificó. Elija Starter o Pro para conservar el número.",
         },
         {
           question:
@@ -1825,7 +1825,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
           body: "Desvíe su línea actual a LobbyStack, con todas las llamadas o solo las que usted pierde y las de la noche. Sus clientes marcan el número que ya conocen. Starter y Pro también incluyen un número propio, y puede buscar un número canadiense por código de área, como el 514, el 418 o el 819, cuando el proveedor tiene uno libre.",
           points: [
             "Desvío cuando la línea está ocupada, cuando nadie contesta, después del cierre o siempre",
-            "El plan gratuito incluye un número de Estados Unidos o de Canadá durante 14 días",
+            "El plan gratuito incluye un número de teléfono durante 14 días",
           ],
         },
         {
@@ -1979,7 +1979,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
         {
           question: "¿Cuánto cuesta?",
           answer:
-            "El plan Free incluye 30 minutos de voz al mes y un número de Estados Unidos o de Canadá durante 14 días. Starter cuesta USD 30 al mes por 150 minutos y Pro USD 100 al mes por 500, con minutos adicionales a USD 0.20 y USD 0.18. Las llamadas de menos de 10 segundos o terminadas como spam no cuentan.",
+            "El plan Free incluye 30 minutos de voz al mes y un número de teléfono durante 14 días. Starter cuesta USD 30 al mes por 150 minutos y Pro USD 100 al mes por 500, con minutos adicionales a USD 0.20 y USD 0.18. Las llamadas de menos de 10 segundos o terminadas como spam no cuentan.",
         },
       ],
       faqHeading: "Preguntas sobre las recepcionistas con IA para contratistas de remodelación",
@@ -2062,7 +2062,7 @@ const bespokeSolutionPagesEs: Record<string, SeoLandingPage> = {
           "Desvíe su línea cuando está ocupada, cuando nadie contesta, después del cierre o todo el tiempo",
           "Agregue sus horarios, precios y políticas como texto, documentos o páginas de su sitio web",
           "Escriba reglas en oraciones sencillas, como “Transfiera al teléfono de guardia a cualquiera que no tenga calefacción”",
-          "Pruébela en el navegador. El plan gratuito incluye 30 minutos de voz al mes y un número de EE. UU. o Canadá durante 14 días",
+          "Pruébela en el navegador. El plan gratuito incluye 30 minutos de voz al mes y un número de teléfono durante 14 días",
         ],
       },
       {

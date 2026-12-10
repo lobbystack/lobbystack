@@ -147,4 +147,4 @@ Snimci koriste jedan od devet glasova iz ChatGPT aplikacije, a API ne nudi ta im
 
 ## Čujte GPT-Live glas u pozivu
 
-Pritisnite dugme za poziv na [našoj početnoj stranici](/sr/) i razgovarajte sa LobbyStack recepcionerom na `gpt-live-1` modelu sa glasom `marin`. Da ga čujete kako se javlja za Vašu firmu, [napravite besplatan nalog](https://app.lobbystack.com/sr/signup): paket Free Vam daje 30 minuta razgovora mesečno bez kartice, i broj iz SAD ili Kanade besplatno 14 dana. Pogledajte [cene](/sr/pricing/) plaćenih paketa.
+Pritisnite dugme za poziv na [našoj početnoj stranici](/sr/) i razgovarajte sa LobbyStack recepcionerom na `gpt-live-1` modelu sa glasom `marin`. Da ga čujete kako se javlja za Vašu firmu, [napravite besplatan nalog](https://app.lobbystack.com/sr/signup): paket Free Vam daje 30 minuta razgovora mesečno bez kartice, i broj telefona besplatno 14 dana. Pogledajte [cene](/sr/pricing/) plaćenih paketa.

@@ -127,7 +127,7 @@ Le forfait Starter de LobbyStack coûte 30 $ par mois pour 150 minutes, puis 0,2
 
 Il répond à tous les appels, ou seulement aux appels en débordement et hors horaires, sur un numéro aux États-Unis, au Canada, au Royaume-Uni, en Australie ou en Nouvelle-Zélande, ou sur votre numéro actuel grâce au renvoi d'appel. Il pose les questions de prise de contact que vous rédigez, prend des messages et réserve les consultations dans Google Calendar, Cal.com ou Calendly. Si l'appelant accepte, il envoie par SMS une confirmation et un rappel 24 heures avant aux numéros américains et canadiens. Il transfère les appels urgents, comme une arrestation ou une audience demain, vers votre numéro de transfert. LobbyStack parle plus de 70 langues avec GPT-Live d'OpenAI, dont l'espagnol. Le tableau de bord conserve un résumé, une transcription et un enregistrement de chaque appel, et vous recevez une alerte par e-mail quand il prend un message.
 
-Ces limites comptent pour un cabinet. LobbyStack n'a pas d'intégration avec Clio, MyCase ou Lawmatics, et il se connecte aux autres outils par des webhooks signés pour 6 événements et une API REST. Il ne vérifie pas les conflits d'intérêts, ne note pas les prospects et ne donne aucun avis juridique. Les transferts sont directs et vont vers votre numéro de transfert, ou vers un avocat que l'appelant demande par son nom, sans présenter l'appelant. Si un transfert échoue, il le dit à l'appelant, propose de prendre un message, et votre équipe peut recevoir une alerte « Transfert d'appel échoué ». Aucun réceptionniste humain ne prend le relais, et l'IA ne répond pas aux SMS. Le forfait Gratuit vous donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Après 14 jours, il faut Starter ou Pro pour répondre à la ligne de votre cabinet.
+Ces limites comptent pour un cabinet. LobbyStack n'a pas d'intégration avec Clio, MyCase ou Lawmatics, et il se connecte aux autres outils par des webhooks signés pour 6 événements et une API REST. Il ne vérifie pas les conflits d'intérêts, ne note pas les prospects et ne donne aucun avis juridique. Les transferts sont directs et vont vers votre numéro de transfert, ou vers un avocat que l'appelant demande par son nom, sans présenter l'appelant. Si un transfert échoue, il le dit à l'appelant, propose de prendre un message, et votre équipe peut recevoir une alerte « Transfert d'appel échoué ». Aucun réceptionniste humain ne prend le relais, et l'IA ne répond pas aux SMS. Le forfait Gratuit vous donne 30 minutes vocales par mois et un numéro de téléphone gratuit pendant 14 jours, sans carte. Après 14 jours, il faut Starter ou Pro pour répondre à la ligne de votre cabinet.
 
 ## Combien coûte une permanence téléphonique avocat ?
 
@@ -207,7 +207,7 @@ Relevez sur votre facture téléphonique le nombre d'appels du mois dernier et l
 
 ### 2. Passez trois appels tests pendant l'essai
 
-Appelez chaque finaliste comme un nouveau prospect en dommage corporel à 21 h, comme un client existant dont l'audience a lieu demain, et comme un appelant hispanophone. Vérifiez qui a répondu, ce que la prise de contact a noté et si l'appel urgent a joint un avocat. Essais : Veza et PATLive durent 14 jours, Answering Legal offre 400 minutes, Upfirst dure 14 jours ou 100 appels sans carte, le forfait IA Basic de Smith.ai offre une garantie de remboursement de 30 jours, et LobbyStack Gratuit vous donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours.
+Appelez chaque finaliste comme un nouveau prospect en dommage corporel à 21 h, comme un client existant dont l'audience a lieu demain, et comme un appelant hispanophone. Vérifiez qui a répondu, ce que la prise de contact a noté et si l'appel urgent a joint un avocat. Essais : Veza et PATLive durent 14 jours, Answering Legal offre 400 minutes, Upfirst dure 14 jours ou 100 appels sans carte, le forfait IA Basic de Smith.ai offre une garantie de remboursement de 30 jours, et LobbyStack Gratuit vous donne 30 minutes vocales par mois et un numéro de téléphone gratuit pendant 14 jours.
 
 ### 3. Lisez les conditions de facturation
 
@@ -233,7 +233,7 @@ Il ne devrait pas, et vos instructions doivent le préciser. Faites dire au réc
 
 ### Existe-t-il une permanence téléphonique juridique gratuite ?
 
-Aucun service humain de ce comparatif n'est gratuit, et les essais s'en approchent le plus : Veza et PATLive proposent 14 jours, et Answering Legal offre 400 minutes. Les forfaits IA de Smith.ai commencent à 50 $ par mois pour 25 appels. LobbyStack Gratuit vous donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours : si vous y renvoyez la ligne du cabinet, il y répond pendant deux semaines.
+Aucun service humain de ce comparatif n'est gratuit, et les essais s'en approchent le plus : Veza et PATLive proposent 14 jours, et Answering Legal offre 400 minutes. Les forfaits IA de Smith.ai commencent à 50 $ par mois pour 25 appels. LobbyStack Gratuit vous donne 30 minutes vocales par mois et un numéro de téléphone gratuit pendant 14 jours : si vous y renvoyez la ligne du cabinet, il y répond pendant deux semaines.
 
 ### Peut-on utiliser une permanence téléphonique juridique seulement hors horaires ?
 

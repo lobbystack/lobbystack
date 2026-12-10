@@ -62,7 +62,7 @@ const bespokeSolutionPagesFr: Record<string, SeoLandingPage> = {
           "Renvoyez votre ligne quand elle est occupée, quand personne ne répond, après la fermeture ou en tout temps",
           "Ajoutez vos heures, vos prix et vos politiques sous forme de texte, de documents ou de pages de votre site web",
           "Écrivez vos règles en phrases simples, comme « Transfère au téléphone de garde toute personne qui n’a plus de chauffage »",
-          "Testez-le dans le navigateur. Le forfait gratuit inclut 30 minutes vocales par mois et un numéro américain ou canadien pendant 14 jours",
+          "Testez-le dans le navigateur. Le forfait gratuit inclut 30 minutes vocales par mois et un numéro de téléphone pendant 14 jours",
         ],
       },
       {

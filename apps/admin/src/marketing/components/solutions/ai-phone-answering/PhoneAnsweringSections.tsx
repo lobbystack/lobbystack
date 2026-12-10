@@ -111,7 +111,7 @@ export function PhoneAnsweringSections() {
           {
             icon: PhoneCall,
             title: "Place a test call",
-            body: "Call it from the browser or from the trial number. The free plan includes 30 voice minutes a month and a US or Canadian number for 14 days.",
+            body: "Call it from the browser or from the trial number. The free plan includes 30 voice minutes a month and a phone number for 14 days.",
           },
         ]}
       />

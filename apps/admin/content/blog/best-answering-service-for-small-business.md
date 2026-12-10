@@ -162,7 +162,7 @@ An AI receptionist answers with software, then books, transfers or takes a messa
 - **How it bills:** by the second, with no round-up, so a 90-second call uses 1.5 minutes. Calls under 10 seconds and calls the receptionist ends as spam don't count.
 - **Included:** booking from your hours, services and staff into Google Calendar, Cal.com or Calendly, confirmation and 24-hour reminder texts to US and Canadian numbers when the caller agrees, and 20 transfer attempts a month.
 - **Languages:** each call opens in the business's default language, and the receptionist switches when a caller speaks another one, across 70+ languages on OpenAI GPT-Live.
-- **Numbers and setup:** numbers in the US, Canada, the UK, Australia and New Zealand, or forward your current number. Free answers 5 calls at once, Starter 10, and Pro has no limit. There's no setup fee on any plan, and you can cancel anytime with no cancellation fees. The Free plan gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card.
+- **Numbers and setup:** numbers in the US, Canada, the UK, Australia and New Zealand, or forward your current number. Free answers 5 calls at once, Starter 10, and Pro has no limit. There's no setup fee on any plan, and you can cancel anytime with no cancellation fees. The Free plan gives you 30 voice minutes a month and a phone number free for 14 days, with no card.
 - **Where it falls short:** no person on the line, no calendar beyond Google Calendar, Cal.com and Calendly, and no practice-management or field-service software sync. Transfers are blind. The AI doesn't reply to texts, and LobbyStack makes no HIPAA claim.
 - **Pick it if** you want every call answered and booked for $30 a month, your own team takes the urgent transfers, and your callers speak many languages.
 
@@ -250,7 +250,7 @@ Some don't. Smith.ai's receptionists don't bill spam when your lines pass Caller
 
 ### Is there a free answering service for small businesses?
 
-No live service in this list is free, and Smith.ai's AI plans start at $50 a month. LobbyStack Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card, and Goodcall offers a free demo agent. Our guide to [AI receptionist cost, including free plans and trials](/blog/ai-receptionist-savings/) lists the rest.
+No live service in this list is free, and Smith.ai's AI plans start at $50 a month. LobbyStack Free gives you 30 voice minutes a month and a phone number free for 14 days, with no card, and Goodcall offers a free demo agent. Our guide to [AI receptionist cost, including free plans and trials](/blog/ai-receptionist-savings/) lists the rest.
 
 ## Verdict
 
@@ -262,4 +262,4 @@ Pick by who must answer your phone.
 
 If you need a person on every call or sync with practice-management or field-service software, LobbyStack isn't the right fit. Pick a live service or one built for your industry.
 
-**[Try LobbyStack free](https://app.lobbystack.com/en/signup).** Add your business details and greeting, then test the receptionist with 30 voice minutes a month and a US or Canadian number free for 14 days, no card needed. To keep the number, Starter costs $30 a month with no setup fee, and you can cancel anytime. Compare plans on [LobbyStack pricing](/pricing/).
+**[Try LobbyStack free](https://app.lobbystack.com/en/signup).** Add your business details and greeting, then test the receptionist with 30 voice minutes a month and a phone number free for 14 days, no card needed. To keep the number, Starter costs $30 a month with no setup fee, and you can cancel anytime. Compare plans on [LobbyStack pricing](/pricing/).

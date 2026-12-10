@@ -175,8 +175,8 @@ Zavisi od operatera. Verizon kaže da preusmeravanjem upravljate sa mobilnog tel
 
 ### Mogu li da preusmerim poslovne pozive na AI recepcionera?
 
-Da. Preusmeravate na broj AI recepcionera kao na bilo koji drugi broj. Ooma Office traži deljenu spoljnu liniju (Pro Plus) da bi stigao do spoljnog broja. Google Voice je izuzetak: Google ne podržava preusmeravanje na automatizovani sistem. Kod LobbyStack-a preusmerite na svoj LobbyStack broj. Paket Free uključuje broj iz SAD ili Kanade na 14 dana, a uz Starter ili Pro ga zadržavate.
+Da. Preusmeravate na broj AI recepcionera kao na bilo koji drugi broj. Ooma Office traži deljenu spoljnu liniju (Pro Plus) da bi stigao do spoljnog broja. Google Voice je izuzetak: Google ne podržava preusmeravanje na automatizovani sistem. Kod LobbyStack-a preusmerite na svoj LobbyStack broj. Paket Free uključuje broj telefona na 14 dana, a uz Starter ili Pro ga zadržavate.
 
 ## Poslušajte recepcionera pre nego što preusmerite liniju
 
-Paket Free u LobbyStack-u daje Vam 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Pozovite svoj kod za preusmeravanje bez odgovora, šaljite mu samo propuštene pozive i pogledajte kako ih vodi. Ako želite da zadržite broj, Starter košta $30 mesečno ($24 mesečno uz godišnje plaćanje) za 150 minuta, bez naknade za aktivaciju, a pretplatu otkazujete bez naknade. [Počnite besplatno](https://app.lobbystack.com/sr/signup) ili [uporedite pakete](/sr/pricing/).
+Paket Free u LobbyStack-u daje Vam 30 minuta razgovora mesečno i broj telefona besplatno 14 dana, bez kartice. Pozovite svoj kod za preusmeravanje bez odgovora, šaljite mu samo propuštene pozive i pogledajte kako ih vodi. Ako želite da zadržite broj, Starter košta $30 mesečno ($24 mesečno uz godišnje plaćanje) za 150 minuta, bez naknade za aktivaciju, a pretplatu otkazujete bez naknade. [Počnite besplatno](https://app.lobbystack.com/sr/signup) ili [uporedite pakete](/sr/pricing/).
