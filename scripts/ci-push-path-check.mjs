@@ -20,7 +20,8 @@
 // chain). Exits 1 on any difference and lists each one as
 // caller → callee → job. Exits 2 on an expression it can't evaluate, such as
 // one that uses `<`, `>` or `[...]`, and names the workflow file, version and
-// job it is in.
+// job it is in. Exits 2 as well on any other error that stops the check, such
+// as a workflow it can't read, and prints the error as one line.
 //
 // It does not read reusable workflows in other repositories
 // (`uses: owner/repo/.github/workflows/<file>.yml@ref`) or local actions
@@ -158,8 +159,9 @@ function isJsonNumber(s) {
 
 // The number GitHub casts a value to when == compares different types: null is
 // 0, booleans 1 or 0, a string its JSON number value, '' 0, anything else NaN.
-// Undefined for a string that is not a JSON number but that a looser parser
-// would read as one (such as '0x10' or '+1'), since the docs leave it open.
+// Undefined for a string that is not a JSON number but that the runner's
+// parser reads as one: the docs call it NaN, while the runner reads '0x10',
+// '+1' and '.5' as numbers and 'Infinity' and '-Infinity' as infinities.
 function toNumber(v) {
   if (v === null) return 0;
   if (typeof v === "boolean") return v ? 1 : 0;
@@ -168,7 +170,10 @@ function toNumber(v) {
   const s = v.trim();
   if (s === "") return 0;
   if (isJsonNumber(s)) return Number(s);
-  return Number.isFinite(Number(s)) ? undefined : Number.NaN;
+  // .NET reads the infinity symbols in any case, and '∞'.
+  const unsigned = (s[0] === "+" || s[0] === "-" ? s.slice(1) : s).toLowerCase();
+  if (unsigned === "infinity" || unsigned === "∞") return undefined;
+  return Number.isNaN(Number(s)) ? Number.NaN : undefined;
 }
 
 // GitHub's loose ==: strings compare ignoring case, values of different types
@@ -526,21 +531,22 @@ export function gitWorkflows(baseRef, headRef) {
 }
 
 /**
- * Runs the check and prints its result. An expression the check can't evaluate
- * prints as one line on `error`, with no stack trace.
+ * Runs the check and prints its result. An error that stops the check, such as
+ * an expression it can't evaluate or a workflow it can't read, prints as one
+ * line on `error`, with no stack trace.
  *
  * @param {(side: "base" | "head", path: string) => object | null} load
  * @param {{ title?: string, log?: (line: string) => void, error?: (line: string) => void }} [options]
  * @returns {number} 0 when the push path is unchanged, 1 on a difference, and
- *   2 when an expression can't be evaluated.
+ *   2 when the check can't finish.
  */
 export function runCli(load, { title, log = console.log, error = console.error } = {}) {
   let result;
   try {
     result = checkPushPath(load, { log, title });
   } catch (caught) {
-    if (!(caught instanceof ExpressionError)) throw caught;
-    error(caught.message);
+    const message = caught instanceof Error ? caught.message : String(caught);
+    error(message.split("\n", 1)[0] || String(caught));
     return 2;
   }
   const { failures, differences, notFollowed } = result;
