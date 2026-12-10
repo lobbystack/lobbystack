@@ -21,6 +21,9 @@ REDIS_PORT="${RELEASE_CHECK_REDIS_PORT:-36379}"
 # misses the npm packages pnpm 12 writes in the second. Keep this on the version
 # CI uses.
 TRIVY="aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
+# Keep these two in step with the repository scan in replacement-platform.yml.
+TRIVY_SKIP_DIRS="**/node_modules,**/.next,**/dist,**/.turbo,**/coverage,**/test-results,**/playwright-report,.cache/trivy,certification-results,apps/admin/.marketing-dist,apps/admin/public/pagefind,apps/admin/public/marketing-sitemaps"
+TRIVY_MIN_LOCKFILE_PACKAGES=500
 
 cleanup() {
   docker rm -f "$PG" "$REDIS" "$NET-pg" >/dev/null 2>&1 || true
@@ -128,7 +131,21 @@ done
   step env CI=true pnpm --filter @lobbystack/admin e2e
   step pnpm replacement:telemetry
 )
-step docker run --rm -v "$WORK:/src" "$TRIVY" fs --quiet --scanners vuln,secret,misconfig --severity CRITICAL --ignore-unfixed --exit-code 1 /src
+# The repository scan, its skips and its package floor match the steps in
+# replacement-platform.yml. By now the worktree also holds installed packages,
+# build output and test reports. Trivy scans from /src so the relative skip
+# patterns read as they do in CI.
+step docker run --rm -v "$WORK:/src" -w /src "$TRIVY" fs --quiet --scanners vuln,secret,misconfig --severity CRITICAL --ignore-unfixed --exit-code 1 --skip-dirs "$TRIVY_SKIP_DIRS" --timeout 10m .
+# A scan that reads no packages from pnpm-lock.yaml also passes. A CycloneDX
+# listing turns off scanning, so it needs no vulnerability database.
+echo "==> packages Trivy reads from pnpm-lock.yaml"
+count="$(docker run --rm -v "$WORK:/src" -w /src "$TRIVY" fs --quiet --format cyclonedx pnpm-lock.yaml \
+  | node -e 'let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => console.log((JSON.parse(s).components ?? []).filter((c) => (c.purl ?? "").startsWith("pkg:npm/")).length));')"
+echo "Trivy read $count npm packages from pnpm-lock.yaml"
+if (( count < TRIVY_MIN_LOCKFILE_PACKAGES )); then
+  echo "Trivy read $count npm packages from pnpm-lock.yaml, fewer than $TRIVY_MIN_LOCKFILE_PACKAGES. Check that this Trivy version parses the lockfile format." >&2
+  exit 1
+fi
 step docker compose --env-file .env.example -f docker-compose.yml config --quiet
 
 echo

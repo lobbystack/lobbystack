@@ -14,29 +14,40 @@ function responses(...payloads: unknown[]) {
 // A site with no robots.txt or sitemap, so reads fall back to the link crawl.
 const noSitemap = async () => null;
 const provider = () => new FirecrawlProvider({ apiKey: "test-key", pollIntervalMs: 0, fetchText: noSitemap });
-const page = (url: string) => ({ metadata: { sourceURL: url, title: "Page" }, markdown: "Content" });
+const page = (url: string, markdown = "Content") => ({ metadata: { sourceURL: url, title: "Page" }, markdown });
 
 describe("FirecrawlProvider", () => {
   it("waits for completion and collects paginated results", async () => {
     const fetcher = responses(
       { success: true, id: "job" },
       { status: "scraping", data: [] },
-      { status: "completed", data: [page("https://example.com/")], next: "https://api.firecrawl.dev/v1/crawl/job?skip=1" },
-      { status: "completed", data: [page("https://example.com/about")] },
+      { status: "completed", data: [page("https://example.com/")], next: "https://api.firecrawl.dev/v2/crawl/job?skip=1" },
+      { status: "completed", data: [page("https://example.com/about", "About us")] },
     );
     expect(await provider().crawl({ url: "https://example.com" })).toEqual([
       { url: "https://example.com/", title: "Page", markdown: "Content" },
-      { url: "https://example.com/about", title: "Page", markdown: "Content" },
+      { url: "https://example.com/about", title: "Page", markdown: "About us" },
     ]);
     expect(fetcher).toHaveBeenCalledTimes(4);
+    expect(fetcher.mock.calls[0]?.[0]).toBe("https://api.firecrawl.dev/v2/crawl");
     expect(fetcher.mock.calls[0]?.[1].method).toBe("POST");
+    expect(fetcher.mock.calls[1]?.[0]).toBe("https://api.firecrawl.dev/v2/crawl/job");
     expect(fetcher.mock.calls[1]?.[1].method).toBe("GET");
     // The link crawl keeps only each page's main content, as the batch scrape does.
     expect(JSON.parse(String(fetcher.mock.calls[0]?.[1].body)).scrapeOptions).toEqual({ formats: ["markdown"], onlyMainContent: true, excludeTags: ["script", "style", "noscript", "template", "nav", "footer"] });
   });
 
+  // Firecrawl's v2 crawl of a site with one page returned it twice, the second time with a query string added.
+  it("keeps one page when the link crawl returns the same text under two addresses", async () => {
+    responses(
+      { id: "job" },
+      { status: "completed", data: [page("https://example.com/?fc32940=formats.attributes.attribute-33068791", "Home"), page("https://example.com/", "Home"), page("https://example.com/?page_id=2", "Hours"), { metadata: { sourceURL: "https://example.com/empty" } }] },
+    );
+    expect((await provider().crawl({ url: "https://example.com" })).map((entry) => entry.url).sort()).toEqual(["https://example.com/", "https://example.com/?page_id=2", "https://example.com/empty"]);
+  });
+
   it("stops at the requested page limit", async () => {
-    const fetcher = responses({ id: "job" }, { status: "completed", data: [page("https://example.com/")], next: "https://api.firecrawl.dev/v1/crawl/job?skip=1" });
+    const fetcher = responses({ id: "job" }, { status: "completed", data: [page("https://example.com/")], next: "https://api.firecrawl.dev/v2/crawl/job?skip=1" });
     expect(await provider().crawl({ url: "https://example.com", limit: 1 })).toHaveLength(1);
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
@@ -46,7 +57,7 @@ describe("FirecrawlProvider", () => {
     await expect(provider().crawl({ url: "https://example.com" })).rejects.toThrow("crawling provider");
   });
 
-  it.each(["https://attacker.example/", "https://api.firecrawl.dev/v1/crawl/other", "https://api.firecrawl.dev/v1/crawl/job"])("rejects unsafe or cyclic pagination: %s", async (next) => {
+  it.each(["https://attacker.example/", "https://api.firecrawl.dev/v2/crawl/other", "https://api.firecrawl.dev/v2/crawl/job"])("rejects unsafe or cyclic pagination: %s", async (next) => {
     const fetcher = responses({ id: "job" }, { status: "completed", data: [], next });
     await expect(provider().crawl({ url: "https://example.com" })).rejects.toThrow("invalid pagination URL");
     expect(fetcher).toHaveBeenCalledTimes(2);

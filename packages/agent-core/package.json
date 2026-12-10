@@ -16,7 +16,7 @@
     "@ai-sdk/openai-compatible": "^3.0.100",
     "@lobbystack/domain": "workspace:*",
     "@lobbystack/shared": "workspace:*",
-    "ai": "^7.0.185",
+    "ai": "^7.1.1",
     "luxon": "^3.7.2",
     "openai": "^7.28.0",
     "ws": "^8.23.1",
