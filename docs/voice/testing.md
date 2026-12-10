@@ -55,7 +55,7 @@ Each field answers one question:
 - **`checks`**: each answer from the caller check, which runs when the caller speaks after the agent ended the call
 - **`leaving`**: each answer from the leaving check, which runs when GPT-Live gives a short reply and no request is running. `yes` means the controller hangs up even though nothing was handed over.
 - **`goodbyes`**: how many of the agent's lines said goodbye. More than 1 means the caller heard a double goodbye.
-- **`saved`**: each question saved for the team, from a search that found nothing or from the agent
+- **`saved`**: each question saved for the team
 - **`opened`**: the greeting, then the answer to the opening question. With `--locale`, check that both are in that language.
 - **`agent`**: what the agent said after the opening question
 
@@ -144,6 +144,8 @@ Both scripts read their callers from `scripts/voice/scenarios.ts`. Every call fi
 - **`mustNotSay`**: optional. The eval fails a run when any of the agent's lines matches this pattern. The phone script can't check it.
 - **`mustSay`**: optional. The eval fails an English run, or a run in the scenario's `callerLocale`, when none of the agent's lines matches this pattern.
 - **`mustSave`**: optional. The eval fails a run that saved no question for the team when it's `true`, and a run that saved one when it's `false`.
+- **`maxSaved`**: optional. The eval fails a run that saved more questions for the team than this.
+- **`changeRequestEmail`**: optional. The eval fails a run where no request to cancel or move an appointment carried this email.
 - **`mustUse`**: optional. The eval fails a run that never handed over to each tool listed, such as `searchKnowledge`.
 
 Add a scenario when you fix a call that went wrong, so the eval catches the same failure next time. Put a scenario that books or changes an appointment in `BOOKING_SCENARIOS`, so it runs only when you name it. Add each new line in `SCENARIOS` to `TRANSLATED_LINES` in every caller language, or `--locale` stops with an error naming the missing line. The eval can't press keys and stops with an error on a scenario with `digits`, so keep those out of `SCENARIOS`.
@@ -177,6 +179,8 @@ OPENAI_API_KEY=your_openai_api_key pnpm voice:eval --browser --scenario ask-for-
 | `book-before-opening-fr` | A French website caller asks for a time in an hour, about 4:30 AM the business's time. The times come with their day and the business's time, such as "heure de Karachi". The business takes the time zone where it's about 4:30 AM when the eval starts. |
 | `staff-preference` | Two doctors do checkups. Before it looks up times, the agent asks whether the caller wants one of them. |
 | `self-gender-sr` | A Serbian caller asks whether the agent is ready to help. The agent's voice is a woman's, so it answers in feminine forms, such as "spremna sam". |
+| `reschedule-web-email` | A website caller asks to move an appointment and spells an email in the same breath. The agent reads the email back, and the request reaches the team with it. |
+| `unanswered-again` | A website caller asks about parking validation, then asks the same thing in other words. The call saves the question once. |
 | `knowledge-fr` | A French caller asks the English business about parking and hears the answer in French. |
 
 Website calls end after 10 minutes. The eval doesn't test that limit, since a run would take 10 minutes of GPT-Live audio.

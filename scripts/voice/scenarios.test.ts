@@ -60,6 +60,10 @@ describe("QUALITY_SCENARIOS", () => {
     expect(named("knowledge-fr").mustSay!.test("Oui, le stationnement est gratuit, derrière l'édifice.")).toBe(true);
     // A question saved without a search isn't saved, so the run needs both.
     expect(named("unanswered-question")).toMatchObject({ mustSave: true, mustUse: ["searchKnowledge"] });
+    // The caller asks the same gap twice; the call saves it once.
+    expect(named("unanswered-again")).toMatchObject({ mustSave: true, maxSaved: 1, browser: true });
+    expect(named("reschedule-web-email")).toMatchObject({ browser: true, changeRequestEmail: "sam.lee@example.com" });
+    expect(named("reschedule-web-email").mustSay!.test("I heard S, A, M, dot, L, E, E, at example dot com. Is that right?")).toBe(true);
   });
 
   // The check counts offers only, so mentioning the decline or the business's
