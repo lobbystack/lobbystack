@@ -43,6 +43,8 @@ export function recordLiveDelegation(domain: DomainContext, call: LiveCallTeleme
     toolMs: timing.toolMs,
     modelMs: Math.max(0, timing.agentMs - timing.toolMs),
     failed: timing.failed,
+    // How often a gap is dropped for want of a search, without the question's text.
+    unansweredQuestion: timing.unansweredQuestion,
   });
 }
 
