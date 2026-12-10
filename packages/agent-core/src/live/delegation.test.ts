@@ -261,6 +261,70 @@ describe("live delegation", () => {
       expect([afterEmpty.unansweredQuestion, afterFailure.unansweredQuestion]).toEqual(["saved", "dropped_search_unavailable"]);
     });
 
+    // The empty search is the evidence; a second search that failed takes nothing away from it.
+    it("saves the answer's question when a search found nothing and the next one failed", async () => {
+      domain.searchKnowledgeEvidence.mockResolvedValueOnce({ outcome: "empty", matches: [] }).mockResolvedValueOnce({ outcome: "unavailable", matches: [] });
+      const { timing } = await delegate([toolCall("searchKnowledge", { query: "allergy testing" }), toolCall("searchKnowledge", { query: "allergy panel" }), reply(JSON.stringify(fields))], "Do you do allergy testing?", { structuredLiveAnswers: true });
+
+      await vi.waitFor(() => expect(domain.recordUnansweredQuestion).toHaveBeenCalledTimes(1));
+      expect(domain.recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ question: "Do you do allergy testing?" }));
+      expect(timing.unansweredQuestion).toBe("saved");
+    });
+
+    // Without a structured answer, nothing judged the empty search, so its
+    // query is the gap, as it was before answers named it.
+    describe("when no structured answer comes back", () => {
+      const callContext = { domain: { db: {} as never }, snapshot, channel: "voice" as const, callerPhone: "+14165550134", callId: "call_1", callControl: { hangup: vi.fn(async () => undefined) } };
+
+      it("saves an empty search's query when the request ends on a saved message", async () => {
+        domain.searchKnowledgeEvidence.mockResolvedValueOnce({ outcome: "empty", matches: [] });
+        const { timing } = await delegate([toolCall("searchKnowledge", { query: "allergy testing" }), toolCall("takeMessage", { message: "Asks whether the clinic does allergy testing.", callerName: "Sam" })], "Do you do allergy testing? If not, have someone call me back. I'm Sam.", { structuredLiveAnswers: true });
+
+        expect(domain.takeMessageForStaff).toHaveBeenCalledTimes(1);
+        await vi.waitFor(() => expect(domain.recordUnansweredQuestion).toHaveBeenCalledTimes(1));
+        expect(domain.recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ question: "allergy testing" }));
+        expect(timing).toMatchObject({ directAnswer: true, unansweredQuestion: "saved" });
+      });
+
+      it("saves an empty search's query when the request fails after it, and nothing after a search that found passages", async () => {
+        const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+        domain.searchKnowledgeEvidence.mockResolvedValueOnce({ outcome: "empty", matches: [] });
+        const { timing: afterEmpty } = await delegate([toolCall("searchKnowledge", { query: "allergy testing" })], "Do you do allergy testing?", { structuredLiveAnswers: true });
+        const { timing: afterFound } = await delegate([toolCall("searchKnowledge", { query: "payment methods" })], "Do you take debit?", { structuredLiveAnswers: true });
+        error.mockRestore();
+
+        await vi.waitFor(() => expect(domain.recordUnansweredQuestion).toHaveBeenCalledTimes(1));
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        expect(domain.recordUnansweredQuestion).toHaveBeenCalledTimes(1);
+        expect(domain.recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ question: "allergy testing" }));
+        expect([afterEmpty, afterFound]).toMatchObject([{ failed: true, unansweredQuestion: "saved" }, { failed: true, unansweredQuestion: "none" }]);
+      });
+
+      it("saves an empty search's query when the caller hangs up before the answer", async () => {
+        domain.searchKnowledgeEvidence.mockResolvedValueOnce({ outcome: "empty", matches: [] });
+        let modelCalls = 0;
+        const model = new MockLanguageModelV4({
+          doGenerate: async (options) => {
+            modelCalls += 1;
+            if (modelCalls === 1) return toolCall("searchKnowledge", { query: "allergy testing" });
+            return await new Promise<never>((_resolve, reject) => options.abortSignal?.addEventListener("abort", () => reject(new Error("aborted"))));
+          },
+        });
+        const agent = createConversationAgent({ model, context: callContext, directToolAnswers: true, structuredLiveAnswers: true });
+        const timings: DelegationTiming[] = [];
+        new LiveCallController({ client: { live: { sessions: { hangup: vi.fn() } } } as never, sessionId: "live_1", phone: true, setup: { agent }, onDelegation: (timing) => timings.push(timing) }).start();
+        const socket = sockets.at(-1)!;
+        socket.emit("session.input_transcript.delta", { delta: "Do you do allergy testing?", start_ms: 0, end_ms: 1_000 });
+        socket.emit("session.delegation.created", { delegation: { id: "item_1" }, offset_ms: 900 });
+        await vi.waitFor(() => expect(modelCalls).toBe(2));
+        socket.emit("session.closed", { reason: "remote_hangup", usage: { seconds: 5 } });
+
+        await vi.waitFor(() => expect(domain.recordUnansweredQuestion).toHaveBeenCalledTimes(1));
+        expect(domain.recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ question: "allergy testing", callId: "call_1" }));
+        expect(timings).toHaveLength(0);
+      });
+    });
+
     // After an empty search, the agent searches once more in other words.
     // Only the answer's question goes on the list.
     const search = (query: string, id: string): LanguageModelV4GenerateResult => ({ ...toolCall("searchKnowledge", { query }), content: [{ type: "tool-call", toolCallId: id, toolName: "searchKnowledge", input: JSON.stringify({ query }) }] });
@@ -315,6 +379,35 @@ describe("live delegation", () => {
       expect(JSON.stringify(calls[0]!.prompt)).not.toContain("already put on the team's list");
       expect(JSON.stringify(calls[2]!.prompt)).toContain(JSON.stringify(saved).slice(1, -1));
       await vi.waitFor(() => expect(domain.recordUnansweredQuestion).toHaveBeenCalledTimes(1));
+    });
+
+    // A long call can save many, and the model writes each question.
+    it("lists the latest 10 saved questions, each on one line and cut to what the list keeps", async () => {
+      const questions = Array.from({ length: 11 }, (_unused, index) => (index === 10 ? `Question 11?\nAnd ${"more ".repeat(80)}` : `Question ${index + 1}?`));
+      const { model, calls } = scriptedModel([
+        ...questions.flatMap((question) => [toolCall("searchKnowledge", { query: question }), reply(JSON.stringify({ ...fields, unansweredQuestion: question }))]),
+        reply(JSON.stringify({ ...fields, unansweredQuestion: "" })),
+      ]);
+      const agent = createConversationAgent({
+        model,
+        context: { domain: { db: {} as never }, snapshot, channel: "voice", callerPhone: "+14165550134", callId: "call_1", callControl: { hangup: vi.fn(async () => undefined) } },
+        directToolAnswers: true,
+        structuredLiveAnswers: true,
+      });
+      const timings: DelegationTiming[] = [];
+      new LiveCallController({ client: { live: { sessions: { hangup: vi.fn() } } } as never, sessionId: "live_1", phone: true, setup: { agent }, onDelegation: (timing) => timings.push(timing) }).start();
+      const socket = sockets.at(-1)!;
+      for (let index = 0; index <= questions.length; index += 1) {
+        socket.emit("session.input_transcript.delta", { delta: ` Another question ${index + 1}.`, start_ms: index * 4_000, end_ms: index * 4_000 + 1_000 });
+        socket.emit("session.delegation.created", { delegation: { id: `item_${index + 1}` }, offset_ms: index * 4_000 + 900 });
+        await vi.waitFor(() => expect(timings).toHaveLength(index + 1));
+      }
+
+      const prompt = (calls.at(-1)!.prompt.at(-1)!.content as Array<{ text?: string }>).map((part) => part.text ?? "").join("");
+      const list = prompt.split("leave it out of unansweredQuestion:\n")[1]!.split("\n\n")[0]!.split("\n");
+      expect(list).toHaveLength(10);
+      expect(list.slice(0, 9)).toEqual(questions.slice(1, 10).map((question) => `- ${question}`));
+      expect(list[9]).toBe(`- ${`Question 11? And ${"more ".repeat(80)}`.slice(0, 300)}`);
     });
   });
 

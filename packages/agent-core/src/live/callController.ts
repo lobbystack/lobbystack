@@ -320,6 +320,10 @@ const TOP_UP_RETRY_MS = 10_000;
 const TRANSFER_OUTCOME_MS = 70_000;
 // Actions the next request sees, newest last.
 const MAX_REMEMBERED_ACTIONS = 10;
+// The saved questions each request sees, and the length of each, which is
+// what the list of unanswered questions keeps of one.
+const MAX_SAVED_QUESTIONS = 10;
+const MAX_SAVED_QUESTION_CHARS = 300;
 // A PIN typed on the keypad ends at the pound key, at the longest PIN length,
 // or this long after the last key once it's as long as the shortest PIN.
 const PASSCODE_KEY_GAP_MS = 6_000;
@@ -433,15 +437,24 @@ function unstructuredReply(error: unknown): LiveReply {
  * covers it. A search that found nothing saves nothing on a call (see
  * createAgentTools), so the answer decides: one that answers from the profile
  * leaves the field empty. A last search that failed says nothing about what
- * the business's information covers.
+ * the business's information covers, unless an earlier one found nothing.
+ *
+ * With no structured answer, nothing judged the search: the request ended on
+ * a saved message or another direct tool answer, failed, or the caller hung
+ * up first. A search that found nothing then saves its query, as it does in a
+ * chat, so the gap isn't lost.
  */
 function unansweredQuestion(reply: LiveReply, steps: StepLike[]): { outcome: UnansweredQuestionOutcome; question?: string } {
-  if (typeof reply !== "object" || !reply.unansweredQuestion?.trim()) return { outcome: "none" };
-  const outcomes = steps.flatMap((step) => step.toolResults)
+  const searches = steps.flatMap((step) => step.toolResults as Array<{ toolName: string; input?: unknown; output: unknown }>)
     .filter((result) => result.toolName === "searchKnowledge")
-    .map((result) => (result.output as { outcome?: unknown } | null | undefined)?.outcome);
-  if (!outcomes.length) return { outcome: "dropped_no_search" };
-  if (outcomes.at(-1) === "unavailable") return { outcome: "dropped_search_unavailable" };
+    .map((result) => ({ outcome: (result.output as { outcome?: unknown } | null | undefined)?.outcome, query: (result.input as { query?: unknown } | null | undefined)?.query }));
+  if (typeof reply !== "object") {
+    const query = searches.find((search) => search.outcome === "empty" && typeof search.query === "string" && search.query.trim())?.query as string | undefined;
+    return query ? { outcome: "saved", question: query.trim() } : { outcome: "none" };
+  }
+  if (!reply.unansweredQuestion?.trim()) return { outcome: "none" };
+  if (!searches.length) return { outcome: "dropped_no_search" };
+  if (searches.at(-1)!.outcome === "unavailable" && !searches.some((search) => search.outcome === "empty")) return { outcome: "dropped_search_unavailable" };
   return { outcome: "saved", question: reply.unansweredQuestion.trim() };
 }
 
@@ -1515,7 +1528,9 @@ export class LiveCallController {
     if (!agent.saveUnansweredQuestion) return "none";
     if (found.question) {
       agent.saveUnansweredQuestion(found.question);
-      this.savedQuestions.push(found.question);
+      // One line each, as long as the list keeps it, and only the latest few.
+      this.savedQuestions.push(found.question.replace(/\s+/gu, " ").slice(0, MAX_SAVED_QUESTION_CHARS));
+      this.savedQuestions.splice(0, Math.max(0, this.savedQuestions.length - MAX_SAVED_QUESTIONS));
     }
     return found.outcome;
   }
@@ -1610,13 +1625,15 @@ export class LiveCallController {
         ended = endsCall(steps);
         // A step before the failure may have booked or saved something, so the next request must know.
         this.rememberResults(steps);
-        if (this.abort.signal.aborted) return;
-        if (tookMessage(steps)) savedMessage = messageOffered = true;
         // A model that wrote plain sentences, or JSON the SDK couldn't read,
         // instead of the structured answer still answered.
         const unreadReply = ended ? undefined : unstructuredReply(error);
+        // Before the return below: a gap an empty search found is saved even
+        // when the caller hung up before the answer.
         const found = unansweredQuestion(unreadReply, steps);
         unanswered = found.question ? this.saveQuestion((await this.ready).agent, found) : found.outcome;
+        if (this.abort.signal.aborted) return;
+        if (tookMessage(steps)) savedMessage = messageOffered = true;
         const unread = ended ? { text: "", messageOffered } : this.replyText(unreadReply, false, messageOffered);
         if (unread.text) {
           failed = false;
