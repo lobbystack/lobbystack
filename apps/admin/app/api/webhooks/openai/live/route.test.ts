@@ -2,12 +2,18 @@ import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ unwrap: vi.fn(), reject: vi.fn(), accept: vi.fn(), execute: vi.fn(), snapshot: vi.fn(), forAgent: vi.fn(), buildSession: vi.fn(), startLivePhoneCall: vi.fn(), finishLiveCall: vi.fn(), attach: vi.fn(), isNumberTrialEnded: vi.fn(), markNumberTrialMinutesExhausted: vi.fn(), recordAcceptedLivePhoneModel: vi.fn(), recordEvent: vi.fn() }));
+const mocks = vi.hoisted(() => ({ unwrap: vi.fn(), reject: vi.fn(), accept: vi.fn(), execute: vi.fn(), snapshot: vi.fn(), forAgent: vi.fn(), buildSession: vi.fn(), startLivePhoneCall: vi.fn(), finishLiveCall: vi.fn(), attach: vi.fn(), isNumberTrialEnded: vi.fn(), markNumberTrialMinutesExhausted: vi.fn(), recordAcceptedLivePhoneModel: vi.fn(), recordEvent: vi.fn(), getCallOrigin: vi.fn(), providerPhoneRows: vi.fn() }));
 
 vi.mock("@lobbystack/agent-core/live/session", () => ({ buildPhoneSessionConfig: mocks.buildSession }));
 // The real refusal error and its check, so the test meets the error startCall throws.
 vi.mock("@lobbystack/domain", async () => ({ isConcurrentCallLimitError: (await vi.importActual<typeof import("../../../../../../../packages/domain/src/server/concurrentCalls")>("../../../../../../../packages/domain/src/server/concurrentCalls")).isConcurrentCallLimitError, finishLiveCall: mocks.finishLiveCall, getBusinessSnapshotForAgent: mocks.forAgent, getCachedBusinessSnapshot: mocks.snapshot, startLivePhoneCall: mocks.startLivePhoneCall, isNumberTrialEnded: mocks.isNumberTrialEnded, markNumberTrialMinutesExhausted: mocks.markNumberTrialMinutesExhausted, recordAcceptedLivePhoneModel: mocks.recordAcceptedLivePhoneModel, recordProductEventBestEffort: mocks.recordEvent }));
 vi.mock("@/lib/api-helpers", () => ({ getAppDatabase: () => ({ db: { execute: mocks.execute } }) }));
+// The routed number's Twilio SID, read in the business's transaction for the carrier check.
+vi.mock("@lobbystack/db", async (original) => ({
+  ...await original<typeof import("@lobbystack/db")>(),
+  withBusinessTransaction: async (_db: unknown, _scope: unknown, callback: (tx: unknown) => unknown) => callback({ select: () => ({ from: () => ({ where: () => ({ limit: mocks.providerPhoneRows }) }) }) }),
+}));
+vi.mock("@lobbystack/providers/twilio/twilioProvider", () => ({ TwilioProvider: class { getCallOrigin = mocks.getCallOrigin; } }));
 vi.mock("@/lib/domain-context", () => ({ createWorkerDomainContext: () => ({}) }));
 vi.mock("@/lib/live-prototype", () => ({
   attachWorkerToLiveSession: mocks.attach,
@@ -549,5 +555,142 @@ describe("SIP routing evidence", () => {
     const logged = info.mock.calls.map(([line]) => JSON.parse(String(line)) as Record<string, unknown>).find((line) => line.event === "live.sip_routing");
     expect(logged).toMatchObject({ routedBy: "none", noNumber: true, routedOutsideTo: null, headers: ["from", "to"] });
     expectNoValues(logged);
+  });
+});
+
+describe("live.sip_auth, the carrier check that only logs", () => {
+  const callSid = "CA0123456789abcdef0123456789abcdef";
+  const post = (extra: Array<{ name: string; value: string }>) => {
+    mocks.unwrap.mockResolvedValue({ type: "live.transport.incoming", created_at: Math.floor(Date.now() / 1000), data: { session_id: "live_1", sip_headers: [
+      { name: "To", value: "<sip:proj_1@sip.api.openai.com>" },
+      { name: "Diversion", value: "<sip:+15815550100@twilio.example>" },
+      { name: "From", value: "\"Sam Lee\" <sip:+14165550134@example.com>" },
+      ...extra,
+    ] } });
+    return POST(new Request("https://admin.lobbystack.test/api/webhooks/openai/live", { method: "POST", body: "{}" }));
+  };
+  let info: { mock: { calls: unknown[][] } };
+  const sipAuthLine = async () => {
+    let line: string | undefined;
+    await vi.waitFor(() => {
+      line = info.mock.calls.map(([value]) => String(value)).find((value) => value.includes("\"live.sip_auth\""));
+      expect(line).toBeDefined();
+    });
+    return line!;
+  };
+  // Nothing the caller sent: not their number or name, the dialled number, or the CallSid header's value.
+  const expectNoCallerValues = (line: string) => {
+    for (const value of ["4165550134", "Sam Lee", "5815550100", callSid]) expect(line).not.toContain(value);
+  };
+  const origin = (overrides: Record<string, unknown> = {}) => ({ accountSid: "AC_ours", direction: "trunking-originating", trunkSid: "TK_ours", phoneNumberSid: "PN_routed", startedAt: new Date(Date.now() - 1_500), ...overrides });
+
+  beforeEach(() => {
+    info = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    vi.stubEnv("TWILIO_ACCOUNT_SID", "AC_ours");
+    vi.stubEnv("TWILIO_AUTH_TOKEN", "token");
+    vi.stubEnv("TWILIO_SIP_TRUNK_SID", "TK_ours");
+    mocks.execute.mockResolvedValue({ rows: [{ business_id: "biz_1", position: 1 }] });
+    mocks.providerPhoneRows.mockResolvedValue([{ providerPhoneId: "PN_routed" }]);
+    mocks.snapshot.mockResolvedValue({ businessId: "biz_1", greeting: "Hi" });
+    mocks.startLivePhoneCall.mockResolvedValue({ callId: "call_1", conversationId: "conv_1", duplicate: false, blocked: false });
+    mocks.accept.mockResolvedValue(undefined);
+    mocks.attach.mockResolvedValue(undefined);
+  });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it("logs a Twilio trunk call whose account, trunk and number all match", async () => {
+    mocks.getCallOrigin.mockResolvedValue(origin());
+    const response = await post([{ name: "X-Twilio-CallSid", value: callSid }]);
+
+    expect(response.status).toBe(200);
+    expect(mocks.getCallOrigin).toHaveBeenCalledWith({ providerCallId: callSid });
+    const line = await sipAuthLine();
+    expect(JSON.parse(line)).toEqual({
+      event: "live.sip_auth",
+      sessionId: "live_1",
+      twilio: { callSid: true, result: "fetched", direction: "trunking-originating", accountMatches: true, trunkMatches: true, numberMatches: true, ageMs: expect.any(Number), verifyMs: expect.any(Number) },
+      telnyx: { connection: false, matches: null },
+    });
+    expect((JSON.parse(line) as { twilio: { ageMs: number } }).twilio.ageMs).toBeGreaterThanOrEqual(1_500);
+    expectNoCallerValues(line);
+  });
+
+  it("logs a mismatch and still answers the call exactly as before", async () => {
+    mocks.getCallOrigin.mockResolvedValue(origin({ accountSid: "AC_other", direction: "inbound", trunkSid: null, phoneNumberSid: "PN_other" }));
+    await post([{ name: "X-Twilio-CallSid", value: callSid }]);
+
+    expect(mocks.startLivePhoneCall).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ businessId: "biz_1", to: "+15815550100" }));
+    expect(mocks.accept).toHaveBeenCalledOnce();
+    expect(mocks.reject).not.toHaveBeenCalled();
+    const line = await sipAuthLine();
+    expect(JSON.parse(line)).toMatchObject({ twilio: { result: "fetched", direction: "inbound", accountMatches: false, trunkMatches: false, numberMatches: false } });
+    expectNoCallerValues(line);
+  });
+
+  it("logs a call without X-Twilio-CallSid and never calls Twilio", async () => {
+    await post([]);
+    expect(mocks.accept).toHaveBeenCalledOnce();
+    expect(JSON.parse(await sipAuthLine())).toMatchObject({ twilio: { callSid: false } });
+    expect(mocks.getCallOrigin).not.toHaveBeenCalled();
+  });
+
+  it("never sends a CallSid that isn't shaped like one to Twilio", async () => {
+    await post([{ name: "X-Twilio-CallSid", value: "../Accounts/AC1/Calls/+14165550134" }]);
+    expect(mocks.getCallOrigin).not.toHaveBeenCalled();
+    const line = await sipAuthLine();
+    expect(JSON.parse(line)).toMatchObject({ twilio: { callSid: true, result: "malformed" } });
+    expect(line).not.toContain("4165550134");
+  });
+
+  it("answers the call when the Twilio lookup fails, and logs the failure without Twilio's message", async () => {
+    mocks.getCallOrigin.mockRejectedValue(new Error(`The requested resource /Calls/${callSid}.json was not found`));
+    const response = await post([{ name: "X-Twilio-CallSid", value: callSid }]);
+
+    expect(response.status).toBe(200);
+    expect(mocks.accept).toHaveBeenCalledOnce();
+    const line = await sipAuthLine();
+    expect(JSON.parse(line)).toMatchObject({ twilio: { callSid: true, result: "error", verifyMs: expect.any(Number) } });
+    expect(JSON.parse(line).twilio).not.toHaveProperty("numberMatches");
+    expectNoCallerValues(line);
+  });
+
+  it("answers and attaches before a slow Twilio lookup returns, then logs a timeout", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    mocks.getCallOrigin.mockReturnValue(new Promise(() => undefined));
+    const response = await post([{ name: "X-Twilio-CallSid", value: callSid }]);
+
+    // The webhook finished, call accepted, while Twilio hasn't answered.
+    expect(response.status).toBe(200);
+    expect(mocks.accept).toHaveBeenCalledOnce();
+    expect(mocks.attach).toHaveBeenCalledOnce();
+    expect(info.mock.calls.some(([value]) => String(value).includes("\"live.sip_auth\""))).toBe(false);
+
+    await vi.advanceTimersByTimeAsync(2_000);
+    vi.useRealTimers();
+    expect(JSON.parse(await sipAuthLine())).toMatchObject({ twilio: { callSid: true, result: "timeout", verifyMs: expect.any(Number) } });
+  });
+
+  it("logs an unknown number match, not a mismatch, when the number's row can't be read", async () => {
+    mocks.getCallOrigin.mockResolvedValue(origin());
+    mocks.providerPhoneRows.mockRejectedValue(new Error("connection terminated"));
+    await post([{ name: "X-Twilio-CallSid", value: callSid }]);
+    expect(JSON.parse(await sipAuthLine())).toMatchObject({ twilio: { result: "fetched", accountMatches: true, numberMatches: null } });
+  });
+
+  it("logs whether a Telnyx call's connection is the routed number's, and nothing else from it", async () => {
+    // The business lookup by To, then the connection lookup for the evidence.
+    mocks.execute.mockResolvedValueOnce({ rows: [{ business_id: "biz_1", position: 1 }] }).mockResolvedValueOnce({ rows: [{ phone: "+19302131887" }] });
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    mocks.unwrap.mockResolvedValue({ type: "live.transport.incoming", created_at: Math.floor(Date.now() / 1000), data: { session_id: "live_1", sip_headers: [
+      { name: "To", value: "<sip:+15815550100@sip.telnyx.com>" },
+      { name: "From", value: "<sip:+14165550134@sip.telnyx.com>" },
+      { name: "X-Telnyx-Connection-id", value: "3081653174382102176" },
+    ] } });
+    await POST(new Request("https://admin.lobbystack.test/api/webhooks/openai/live", { method: "POST", body: "{}" }));
+
+    expect(mocks.accept).toHaveBeenCalledOnce();
+    const line = await sipAuthLine();
+    expect(JSON.parse(line)).toEqual({ event: "live.sip_auth", sessionId: "live_1", twilio: { callSid: false }, telnyx: { connection: true, matches: false } });
+    expect(line).not.toMatch(/\d{4}/);
   });
 });
