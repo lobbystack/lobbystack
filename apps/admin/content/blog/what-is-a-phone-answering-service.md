@@ -147,7 +147,7 @@ Not many. LobbyStack's Free plan gives you 30 voice minutes a month and a phone 
 
 ### Can I keep my business number?
 
-Yes. You forward your existing number to the service and pick a forwarding rule at your carrier: every call, overflow or after-hours calls. Some services also take your number over by porting, and [PATLive](https://www.patlive.com/pricing/) ports numbers in and out for free. With LobbyStack, you forward your number to a LobbyStack number in the US, Canada, the UK, Australia or New Zealand.
+Yes. You forward your existing number to the service and pick a forwarding rule at your carrier: every call, overflow or after-hours calls. Some services also take your number over by porting, and [PATLive](https://www.patlive.com/pricing/) ports numbers in and out for free. With LobbyStack, you forward your number to a LobbyStack number in the US, Canada, Puerto Rico, the UK, Australia or New Zealand.
 
 ### What is the difference between an answering service and a call center?
 
