@@ -1018,9 +1018,9 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
   "/solutions/ai-receptionist-for-garage-door-repair/": tradeCopy(
     "/solutions/ai-receptionist-for-garage-door-repair/",
     {
-      title: "Réceptionniste IA pour entreprises de portes de garage | LobbyStack",
+      title: "Réceptionniste IA pour portes de garage, dès 30 $/mois | LobbyStack",
       description:
-        "Un réceptionniste IA pour entreprises de portes de garage qui réserve les ressorts cassés et transfère les urgences de nuit à votre technicien de garde.",
+        "Réceptionniste IA pour portes de garage : il réserve la réparation du ressort cassé et appelle votre technicien de garde quand une porte ne ferme plus la nuit.",
       eyebrow: "Portes de garage",
       h1: "Un réceptionniste IA pour entreprises de portes de garage qui réserve le ressort cassé",
       intro:
@@ -1113,9 +1113,9 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
   "/solutions/ai-receptionist-for-appliance-repair/": tradeCopy(
     "/solutions/ai-receptionist-for-appliance-repair/",
     {
-      title: "Réceptionniste IA en réparation d’électroménagers, 24 h/24 | LobbyStack",
+      title: "Réceptionniste IA pour réparation d’électroménagers | LobbyStack",
       description:
-        "Réceptionniste IA pour réparateurs d’électroménagers : répond 24 h/24, note marque, modèle et panne, annonce vos frais de diagnostic et réserve la visite. Dès 30 $/mois.",
+        "Réceptionniste IA pour la réparation d’électroménagers : note marque, modèle et panne, annonce vos frais de diagnostic et réserve la visite. Dès 30 $/mois.",
       eyebrow: "Réparation d’électroménagers",
       h1: "Un réceptionniste IA pour la réparation d’électroménagers qui note le modèle avant la visite",
       intro:
@@ -1209,7 +1209,7 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
     {
       title: "Réceptionniste IA pour la restauration après sinistre | LobbyStack",
       description:
-        "Réceptionniste IA pour la restauration après sinistre qui transfère les inondations à votre équipe de garde, note l’assurance et réserve les inspections.",
+        "Réceptionniste IA pour la restauration après sinistre : il appelle votre équipe de garde pour une inondation à 1 h, note l’assurance et réserve les inspections.",
       eyebrow: "Restauration après sinistre",
       h1: "Un réceptionniste IA pour la restauration après sinistre qui prend l’appel d’inondation de 1 h",
       intro:
@@ -1301,7 +1301,7 @@ export const restoredFrenchSeoPages: Record<string, SeoLandingPage> = {
     {
       title: "Réceptionniste IA pour serruriers, jour et nuit | LobbyStack",
       description:
-        "Un réceptionniste IA pour serruriers qui annonce vos frais de déverrouillage, note l’endroit et transfère les urgences à votre serrurier de garde.",
+        "Réceptionniste IA pour serruriers : annonce vos frais de déverrouillage, note l’auto et l’endroit, et transfère l’appel à votre serrurier de garde. Dès 30 $/mois.",
       eyebrow: "Serrurerie",
       h1: "Un réceptionniste IA pour serruriers qui prend l’appel de 23 h pour des clés oubliées dans l’auto",
       intro:

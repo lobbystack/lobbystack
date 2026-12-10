@@ -613,9 +613,9 @@ export const solutionPages: SeoLandingPage[] = [
     group: "solution",
     slug: "ai-receptionist-for-garage-door-repair",
     path: "/solutions/ai-receptionist-for-garage-door-repair/",
-    title: "AI Receptionist for Garage Door Companies, 24/7 | LobbyStack",
+    title: "AI Receptionist for Garage Door Repair, from $30/mo | LobbyStack",
     description:
-      "An AI receptionist for garage door companies that books broken-spring repairs into your calendar and sends doors stuck open at night to your on-call tech.",
+      "AI receptionist for garage door repair: tells broken-spring callers not to lift the door, books the repair, and rings your tech if a door won't close at night.",
     eyebrow: "Garage door repair",
     h1: "AI receptionist for garage door companies that books the broken spring",
     intro:
@@ -664,9 +664,9 @@ export const solutionPages: SeoLandingPage[] = [
     group: "solution",
     slug: "ai-receptionist-for-appliance-repair",
     path: "/solutions/ai-receptionist-for-appliance-repair/",
-    title: "AI Receptionist for Appliance Repair, 24/7 | LobbyStack",
+    title: "AI Receptionist for Appliance Repair, from $30/mo | LobbyStack",
     description:
-      "An AI front desk for appliance repair: answers 24/7, takes the brand, model and symptoms, quotes your diagnostic fee and books the visit. From $30/month.",
+      "AI receptionist for appliance repair: takes the brand, model and symptoms, quotes your diagnostic fee and books the visit while you're on a job. From $30/month.",
     eyebrow: "Appliance repair",
     h1: "AI receptionist for appliance repair that books the visit with the model number",
     intro:
@@ -715,9 +715,9 @@ export const solutionPages: SeoLandingPage[] = [
     group: "solution",
     slug: "ai-receptionist-for-restoration-companies",
     path: "/solutions/ai-receptionist-for-restoration-companies/",
-    title: "AI Receptionist for Restoration Companies, 24/7 | LobbyStack",
+    title: "AI Receptionist for Restoration Companies, from $30/mo | LobbyStack",
     description:
-      "An AI receptionist for restoration companies that sends active flooding to your on-call crew, saves claim details, and books mold inspections.",
+      "AI receptionist for restoration companies: rings your on-call crew about a 1 a.m. flood, saves the water source and claim number, and books mold inspections.",
     eyebrow: "Restoration",
     h1: "AI receptionist for restoration companies that gets the 1 a.m. flood call to your crew",
     intro:
@@ -766,13 +766,13 @@ export const solutionPages: SeoLandingPage[] = [
     group: "solution",
     slug: "ai-receptionist-for-locksmiths",
     path: "/solutions/ai-receptionist-for-locksmiths/",
-    title: "Locksmith Answering Service with AI, 24/7 | LobbyStack",
+    title: "AI Receptionist for Locksmith Services, from $30/mo | LobbyStack",
     description:
-      "An AI locksmith answering service. LobbyStack quotes your lockout fee, takes the car and location, and transfers lockouts to your on-call locksmith.",
+      "AI receptionist for locksmith services: quotes your lockout fee, takes the car and the spot, and rings your on-call locksmith day or night. From $30/month.",
     eyebrow: "Locksmiths",
-    h1: "Locksmith answering service that quotes your lockout fee and puts the caller through",
+    h1: "AI receptionist for locksmith services that quotes your lockout fee and puts the caller through",
     intro:
-      "A driver is stuck in a parking lot at 11 p.m. with the keys inside. LobbyStack checks that nobody is locked in, takes the car and the location, quotes your after-hours fee, and rings your on-call locksmith. It books rekeys and key fobs for the daytime.",
+      "A driver is stuck in a parking lot at 11 p.m. with the keys inside. LobbyStack, an AI receptionist for locksmiths, checks that nobody is locked in, takes the car and the location, quotes your after-hours fee, and rings your on-call locksmith. It books rekeys and key fobs for the daytime.",
     image: "/illustrations/missed-calls.webp",
     imageAlt:
       "A car lockout call transferred by LobbyStack to a locksmith's on-call tech",

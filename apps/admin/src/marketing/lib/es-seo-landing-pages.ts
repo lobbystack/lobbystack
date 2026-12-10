@@ -1060,9 +1060,9 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
 
   "/solutions/ai-receptionist-for-garage-door-repair/": tradePage({
     path: "/solutions/ai-receptionist-for-garage-door-repair/",
-    title: "Recepcionista con IA para empresas de puertas de garaje | LobbyStack",
+    title: "Recepcionista con IA para puertas de garaje, desde $30/mes | LobbyStack",
     description:
-      "Recepcionista con IA para empresas de puertas de garaje. Reserva el cambio de resorte y pasa las puertas que no cierran de noche a su técnico de guardia.",
+      "Recepcionista con IA para puertas de garaje: reserva el cambio de resorte roto y llama a su técnico de guardia cuando una puerta no cierra de noche. Desde $30 al mes.",
     eyebrow: "Reparación de puertas de garaje",
     h1: "Recepcionista con IA para empresas de puertas de garaje que reserva el resorte roto",
     intro:
@@ -1142,9 +1142,9 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
 
   "/solutions/ai-receptionist-for-appliance-repair/": tradePage({
     path: "/solutions/ai-receptionist-for-appliance-repair/",
-    title: "Recepcionista con IA para reparación de electrodomésticos 24/7 | LobbyStack",
+    title: "Recepcionista con IA para reparación de electrodomésticos | LobbyStack",
     description:
-      "Recepcionista con IA para reparación de electrodomésticos: contesta 24/7, pide marca, modelo y síntomas, cotiza el diagnóstico y reserva la visita. Desde $30/mes.",
+      "Recepcionista con IA para reparación de electrodomésticos: pide marca, modelo y falla, cotiza el diagnóstico y reserva la visita. Desde $30 al mes.",
     eyebrow: "Reparación de electrodomésticos",
     h1: "Recepcionista con IA para reparación de electrodomésticos que reserva la visita con el número de modelo",
     intro:
@@ -1221,7 +1221,7 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
     path: "/solutions/ai-receptionist-for-restoration-companies/",
     title: "Recepcionista con IA para restauración de daños | LobbyStack",
     description:
-      "Recepcionista con IA para restauración de daños. Transfiere inundaciones activas a su equipo de guardia, guarda datos del seguro y reserva inspecciones.",
+      "Recepcionista con IA para restauración de daños: pasa la inundación de la 1 a. m. a su equipo de guardia, anota el seguro y reserva inspecciones de moho.",
     eyebrow: "Restauración de daños",
     h1: "Recepcionista con IA para restauración de daños que contesta la inundación de la 1 de la madrugada",
     intro:
@@ -1295,9 +1295,9 @@ export const restoredSpanishSeoPages: Record<string, SeoLandingPage> = {
 
   "/solutions/ai-receptionist-for-locksmiths/": tradePage({
     path: "/solutions/ai-receptionist-for-locksmiths/",
-    title: "Recepcionista con IA para cerrajeros | LobbyStack",
+    title: "Recepcionista con IA para cerrajeros, 24/7 | LobbyStack",
     description:
-      "Recepcionista con IA para cerrajeros. Cotiza su tarifa de apertura, anota el auto y la ubicación, y transfiere las aperturas a su cerrajero de guardia.",
+      "Recepcionista con IA para cerrajeros: cotiza su tarifa de apertura, anota el auto y la ubicación, y pasa la llamada a su cerrajero de guardia. Desde $30 al mes.",
     eyebrow: "Cerrajeros",
     h1: "Recepcionista con IA para cerrajeros que atiende la apertura de las 11 de la noche",
     intro:

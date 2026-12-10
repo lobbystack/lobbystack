@@ -1,7 +1,9 @@
 ---
-title: "Servicios de código abierto de atención con IA"
-description: "Compare servicios de código abierto para contestar llamadas con IA en autoalojamiento: agentes para Asterisk, stacks de voz con LiveKit y plataformas de recepción completas."
+title: "Opciones de código abierto para crear una recepcionista telefónica con IA"
+seoTitle: "Recepcionista telefónica con IA de código abierto: opciones"
+description: "Recepcionista telefónica con IA de código abierto: opciones para crear una básica, de un agente para Asterisk a una plataforma completa, revisadas en diciembre de 2026."
 pubDate: 2026-07-08T10:00:00-04:00
+updatedDate: 2026-12-09T09:00:00-05:00
 author: "Equipo de LobbyStack"
 category: "Guías"
 featured: false
@@ -10,11 +12,11 @@ locale: "es"
 canonicalSlug: "best-open-source-ai-phone-answering-services"
 ---
 
-La mayoría de los negocios que buscan un **servicio de código abierto para contestar llamadas con IA** no quieren un proyecto de hackatón de fin de semana. Quieren perder menos llamadas, traspasos de reservas más limpios y un stack que puedan inspeccionar, alojar y modificar sin esperar la hoja de ruta de un proveedor.
+Sí, hay opciones de código abierto para crear una recepcionista telefónica con IA básica. AIReceptionist (AGPL-3.0) conecta una línea telefónica con la voz Realtime de OpenAI a través de LiveKit, AVA (MIT) agrega un agente de voz a Asterisk, y LobbyStack (MIT) suma reservas, transcripciones y paneles alrededor de la llamada. La mayoría de los negocios que buscan un **servicio de código abierto para contestar llamadas con IA** quieren perder menos llamadas, traspasos de reservas más limpios y un stack que puedan inspeccionar, alojar y modificar sin esperar la hoja de ruta de un proveedor.
 
 El lado de código abierto de este mercado se divide en dos bandos. Algunos proyectos le dan un agente de voz que usted conecta a Asterisk o LiveKit. Otros se acercan más a una recepcionista virtual de código abierto: transcripciones, paneles, reservas, notificaciones y reglas del negocio. Elegir el bando equivocado es el error habitual. Descarga un repositorio de voz, consigue una demo decente y luego se da cuenta de que aún le faltan calendarios, registros de llamadas, revisión por parte del equipo y lógica de escalado antes de que alguien le confíe una línea telefónica real.
 
-Esta guía compara las opciones de código abierto más sólidas a mediados de 2026, con criterios sencillos para que pueda elegir un proyecto según su sistema telefónico y las ganas de su equipo de encargarse de la operación.
+Esta guía compara las opciones más sólidas, con licencias revisadas el 9 de diciembre de 2026, y criterios sencillos para que pueda elegir un proyecto según su sistema telefónico y las ganas de su equipo de encargarse de la operación.
 
 ## Cómo evaluar un stack de código abierto para contestar llamadas
 
@@ -50,7 +52,7 @@ Elija LobbyStack cuando su problema sea "contestar llamadas y terminar el trabaj
 
 ### AVA (Asterisk AI voice agent): la mejor para quienes ya usan Asterisk / FreePBX
 
-**GitHub:** [hkjarral/Asterisk-AI-Voice-Agent](https://github.com/hkjarral/Asterisk-AI-Voice-Agent)
+**GitHub:** [hkjarral/AVA-AI-Voice-Agent-for-Asterisk](https://github.com/hkjarral/AVA-AI-Voice-Agent-for-Asterisk)
 
 **Licencia:** MIT
 
@@ -66,7 +68,7 @@ Elija AVA cuando Asterisk ya sea su sistema telefónico y quiera el máximo cont
 
 **GitHub:** [BB-AI-Arena/helix-ai-virtual-receptionist](https://github.com/BB-AI-Arena/helix-ai-virtual-receptionist)
 
-**Licencia:** MIT
+**Licencia:** una licencia de pago de Helix Suite para las versiones publicadas desde el 26 de noviembre de 2026. Las copias publicadas antes siguen bajo MIT.
 
 **Ideal para:** Operadores que quieren contestar llamadas con Asterisk sin enviar voz ni tráfico de LLM a API externas
 
@@ -74,7 +76,7 @@ Helix apunta al trabajo de recepción de forma más directa que un agente de voz
 
 La contrapartida es el hardware y el ajuste. La voz local en CPU puede sentirse lenta. Una GPU ayuda. También tendrá que pulir usted mismo una parte mayor del producto.
 
-Elija Helix cuando la privacidad, los costos previsibles y el enrutamiento nativo de Asterisk le importen más que conectar el último modelo de voz alojado desde el primer día.
+Elija Helix cuando la privacidad, los costos previsibles y el enrutamiento nativo de Asterisk le importen más que conectar el último modelo de voz alojado desde el primer día, y esté dispuesto a pagar una licencia.
 
 ### AIReceptionist: el mejor stack mínimo con OpenAI Realtime + LiveKit
 
@@ -110,7 +112,7 @@ Elija Hearthline cuando sus llamadas sean propias de un oficio y quiera código 
 | --- | --- | --- | --- | --- |
 | LobbyStack | Twilio / pasarela de voz | Stack de voz en tiempo real | Plataforma de recepción completa | Monorepo orientado a producción |
 | AVA | Asterisk / FreePBX | STT/LLM/TTS modular o en tiempo real | Agente de voz + interfaz de administración | Comunidad grande, versiones frecuentes |
-| Helix | Asterisk ARI | STT/LLM/TTS local | Funciones de recepción + panel | Más nuevo, enfoque local |
+| Helix | Asterisk ARI | STT/LLM/TTS local | Funciones de recepción + panel | Licencia de pago desde noviembre de 2026 |
 | AIReceptionist | LiveKit + troncal SIP | OpenAI Realtime de voz a voz | Configuración del agente de voz | Código pequeño y enfocado |
 | Hearthline | Vapi + Twilio | Voz alojada por el proveedor | Recepción para servicios del hogar | Producto vertical, desarrollo activo |
 
@@ -128,7 +130,7 @@ Si está decidiendo entre crear, comprar o autoalojar, combine esta lista con [c
 ## Próximos pasos prácticos
 
 1. **Anote sus cinco tipos de llamada principales** (reserva, presupuesto, urgencia, cliente actual, spam) y el resultado que necesita cada uno.
-2. **Empiece por la telefonía.** Si usa Asterisk → AVA o Helix. Si usa Twilio/LiveKit → AIReceptionist o LobbyStack. Servicios del hogar → incluya Hearthline en la lista corta.
+2. **Empiece por la telefonía.** Si usa Asterisk → AVA, o Helix con licencia de pago. Si usa Twilio/LiveKit → AIReceptionist o LobbyStack. Servicios del hogar → incluya Hearthline en la lista corta.
 3. **Haga la prueba de las cinco llamadas** con cada finalista antes de desviar un número en producción.
 4. **Decida quién se encarga de la operación.** El autoalojamiento necesita a alguien que aplique parches, vigile el sistema y revise las llamadas fallidas cada semana.
 
@@ -138,7 +140,7 @@ El mejor **servicio de código abierto para contestar llamadas con IA** para ust
 
 - Necesita un producto de recepción completo que pueda autoalojar o usar en la nube → **LobbyStack**
 - Necesita la máxima flexibilidad con Asterisk → **AVA**
-- Necesita voz local en Asterisk sin depender de IA en la nube → **Helix**
+- Necesita voz local en Asterisk sin depender de IA en la nube → **AVA** con su cadena local, o **Helix** con licencia de pago
 - Necesita un agente de voz Realtime ligero sobre LiveKit → **AIReceptionist**
 - Necesita una recepción para servicios del hogar → **Hearthline**
 

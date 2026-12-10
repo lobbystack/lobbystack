@@ -1492,7 +1492,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
     path: "/solutions/ai-receptionist-for-garage-door-repair/",
     title: "AI recepcioner za popravku garažnih vrata | LobbyStack",
     description:
-      "AI recepcioner za popravku garažnih vrata. LobbyStack zakazuje popravku puknute opruge, a vrata koja noću ne mogu da se zatvore šalje dežurnom tehničaru.",
+      "AI recepcioner za popravku garažnih vrata: zakazuje popravku puknute opruge i zove dežurnog tehničara kad vrata noću ne mogu da se zatvore. Od $30 mesečno.",
     eyebrow: "Popravka garažnih vrata",
     h1: "AI recepcioner za popravku garažnih vrata koji zakazuje popravku puknute opruge",
     intro:
@@ -1572,7 +1572,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
     path: "/solutions/ai-receptionist-for-appliance-repair/",
     title: "AI recepcioner za popravku kućnih aparata, 24/7 | LobbyStack",
     description:
-      "AI recepcioner za popravku kućnih aparata: javlja se 24/7, pita za marku, model i kvar, navodi cenu dijagnostike i zakazuje izlazak. Od $30 mesečno.",
+      "AI recepcioner za popravku kućnih aparata: pita za marku, model i kvar, navodi Vašu cenu dijagnostike i zakazuje izlazak tokom poziva. Od $30 mesečno.",
     eyebrow: "Popravka kućnih aparata",
     h1: "AI recepcioner za popravku kućnih aparata koji zakazuje izlazak sa brojem modela",
     intro:
@@ -1652,7 +1652,7 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
     path: "/solutions/ai-receptionist-for-restoration-companies/",
     title: "AI recepcioner za sanaciju šteta od vode i požara | LobbyStack",
     description:
-      "AI recepcioner za firme za sanaciju. Poplavu, izlivanje kanalizacije i požar šalje dežurnoj ekipi, beleži podatke o osiguranju i zakazuje preglede na buđ.",
+      "AI recepcioner za sanaciju šteta od vode i požara: poplavu u 1 ujutru šalje dežurnoj ekipi, beleži izvor vode i podatke o osiguranju i zakazuje preglede na buđ.",
     eyebrow: "Sanacija šteta",
     h1: "AI recepcioner za firme za sanaciju koji prima poziv zbog poplave u 1 ujutru",
     intro:
@@ -1730,9 +1730,9 @@ const restoredSerbianSeoPages: Record<string, SeoLandingPage> = {
 
   "/solutions/ai-receptionist-for-locksmiths/": tradePage({
     path: "/solutions/ai-receptionist-for-locksmiths/",
-    title: "AI recepcioner za bravare | LobbyStack",
+    title: "AI recepcioner za bravare, 24/7 | LobbyStack",
     description:
-      "AI recepcioner za bravare. LobbyStack navodi Vašu cenu otvaranja, uzima podatke o automobilu i lokaciju i preusmerava poziv dežurnom bravaru.",
+      "AI recepcioner za bravare: navodi Vašu cenu otvaranja, uzima podatke o automobilu i lokaciju i preusmerava poziv dežurnom bravaru u svako doba. Od $30 mesečno.",
     eyebrow: "Bravari",
     h1: "AI recepcioner za bravare koji noćna zaključavanja šalje dežurnom bravaru",
     intro:
