@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { LINEAR_TIME_TEST_TIMEOUT_MS, expectLinearTime } from "../packages/shared/src/linearTime.testing";
 import { checkPushPath, ExpressionError, gitWorkflows, reduceExpression, runCli } from "./ci-push-path-check.mjs";
 
 type Workflow = Record<string, any>;
@@ -268,6 +269,24 @@ describe("checkPushPath", () => {
     ]);
   });
 
+  it("prints any other error that stops the check as one line and exits non-zero", () => {
+    const out: string[] = [];
+    const err: string[] = [];
+    const options = { log: (line: string) => out.push(line), error: (line: string) => err.push(line) };
+
+    const missing = runCli(() => null, options);
+    const unparsable = runCli(() => {
+      throw new Error("Unexpected scalar at node end at line 3, column 9:\n\n    if: a b: c\n            ^\n");
+    }, options);
+
+    expect(missing).toBe(2);
+    expect(unparsable).toBe(2);
+    expect(err).toEqual([
+      "Could not read .github/workflows/ci.yml from the base version",
+      "Unexpected scalar at node end at line 3, column 9:",
+    ]);
+  });
+
   it("lists the workflows and actions on the push path it does not follow, without failing", () => {
     const result = compare(
       (head) => {
@@ -356,11 +375,18 @@ describe("reduceExpression", () => {
     expect(value("'0x10' == 16")).toEqual({ symbolic: '("0x10" == 16)', truth: undefined });
   });
 
-  it("reads a long string operand in linear time", () => {
-    const long = `${"1".repeat(200_000)}x`;
-    const start = performance.now();
-
-    expect(value(`'${long}' == 1`)).toBe(false);
-    expect(performance.now() - start).toBeLessThan(500);
+  it("leaves a comparison unknown when GitHub's docs and runner read a string as different numbers", () => {
+    // The docs call any string that isn't a JSON number NaN; the runner reads these as infinities.
+    expect(value("'Infinity' == 0")).toEqual({ symbolic: '("Infinity" == 0)', truth: undefined });
+    expect(value("'-Infinity' != 0")).toEqual({ symbolic: '("-Infinity" != 0)', truth: undefined });
+    expect(value("inputs.n == ' infinity '", { "inputs.n": 1 })).toEqual({ symbolic: '(1 == " infinity ")', truth: undefined });
+    expect(value("'∞' == true")).toEqual({ symbolic: '("∞" == true)', truth: undefined });
+    // Both read 'NaN' as NaN, which equals nothing.
+    expect(value("'NaN' == 0")).toBe(false);
   });
+
+  it("reads a long string operand in linear time", () => {
+    expectLinearTime({ input: (size) => `'${"1".repeat(size)}x' == 1`, run: (src) => reduceExpression(src, push) });
+    expect(value(`'${"1".repeat(200_000)}x' == 1`)).toBe(false);
+  }, LINEAR_TIME_TEST_TIMEOUT_MS);
 });
