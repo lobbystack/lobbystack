@@ -141,6 +141,7 @@
     "transcript": {
       "caller": "Cliente",
       "assistant": "Agente",
+      "interrupted": "Interrumpido",
       "empty": "Aún no hay fragmentos de transcripción para esta llamada."
     },
     "recording": {

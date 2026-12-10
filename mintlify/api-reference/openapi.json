@@ -18071,13 +18071,18 @@
                 "at": {
                   "type": "string",
                   "format": "date-time",
-                  "description": "ISO 8601 timestamp in UTC."
+                  "description": "When the line started, as an ISO 8601 timestamp in UTC. Lines saved before December 2026 give when the line was saved instead, which can be several seconds after it ended."
+                },
+                "interrupted": {
+                  "type": "boolean",
+                  "description": "The caller started speaking before the receptionist finished this line. Always false on caller lines."
                 }
               },
               "required": [
                 "speaker",
                 "text",
-                "at"
+                "at",
+                "interrupted"
               ],
               "additionalProperties": false
             }

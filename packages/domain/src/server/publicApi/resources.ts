@@ -275,8 +275,8 @@ export async function loadCallDetailResource(tx: DatabaseTransaction, businessId
   const call = await loadCallResource(tx, businessId, callId);
   if (!call) return null;
   const now = new Date();
-  const rows = await tx.select({ speaker: transcripts.speaker, text: transcripts.text, createdAt: transcripts.createdAt, expiresAt: transcripts.expiresAt }).from(transcripts).where(and(eq(transcripts.businessId, businessId), eq(transcripts.callId, callId), eq(transcripts.final, true))).orderBy(asc(transcripts.sequence));
-  return { ...call, transcript: rows.filter((row) => !row.expiresAt || row.expiresAt > now).map((row) => ({ speaker: transcriptSpeaker(row.speaker), text: row.text, at: iso(row.createdAt) })) };
+  const rows = await tx.select({ speaker: transcripts.speaker, text: transcripts.text, startedAt: transcripts.startedAt, interrupted: transcripts.interrupted, createdAt: transcripts.createdAt, expiresAt: transcripts.expiresAt }).from(transcripts).where(and(eq(transcripts.businessId, businessId), eq(transcripts.callId, callId), eq(transcripts.final, true))).orderBy(asc(transcripts.sequence));
+  return { ...call, transcript: rows.filter((row) => !row.expiresAt || row.expiresAt > now).map((row) => ({ speaker: transcriptSpeaker(row.speaker), text: row.text, at: iso(row.startedAt ?? row.createdAt), interrupted: row.interrupted })) };
 }
 
 // Contacts

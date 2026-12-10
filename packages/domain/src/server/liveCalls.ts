@@ -147,10 +147,20 @@ export async function markLiveCallMediaStarted(context: DomainContext, input: { 
 }
 
 /** Saves one finished turn of the conversation. */
-export async function saveLiveCallTurn(context: DomainContext, input: { businessId: string; callId: string; sequence: number; speaker: "caller" | "assistant"; text: string }) {
+export async function saveLiveCallTurn(context: DomainContext, input: { businessId: string; callId: string; sequence: number; speaker: "caller" | "assistant"; text: string; startedAt?: Date; endedAt?: Date; interrupted?: boolean }) {
   const text = input.text.trim();
   if (!text) return;
-  await upsertTranscript(context, { businessId: input.businessId, callId: input.callId, sequence: input.sequence, speaker: input.speaker, text, final: true });
+  await upsertTranscript(context, {
+    businessId: input.businessId,
+    callId: input.callId,
+    sequence: input.sequence,
+    speaker: input.speaker,
+    text,
+    final: true,
+    ...(input.startedAt ? { startedAt: input.startedAt } : {}),
+    ...(input.endedAt ? { endedAt: input.endedAt } : {}),
+    ...(input.interrupted ? { interrupted: true } : {}),
+  });
 }
 
 /**
