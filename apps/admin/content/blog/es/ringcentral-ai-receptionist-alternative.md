@@ -83,7 +83,7 @@ Los dos productos al 9 de octubre de 2026:
 | Excedente | $0.50 el minuto | $0.20 el minuto en Starter, $0.18 en Pro |
 | Cómo cuenta los minutos | Redondea cada llamada a los 30 segundos siguientes | Por segundo; no cuentan las llamadas de menos de 10 segundos ni las de spam que corta la recepcionista |
 | Opción gratuita | Prueba de 14 días | Plan Free con 30 minutos de voz al mes, sin tarjeta, número de teléfono gratis durante 14 días |
-| Número de teléfono | Incluye un número nuevo, o usted porta el suyo | Un número en Starter y Pro, en Estados Unidos, Canadá, el Reino Unido, Australia o Nueva Zelanda |
+| Número de teléfono | Incluye un número nuevo, o usted porta el suyo | Un número en Starter y Pro, en Estados Unidos, Canadá, Puerto Rico, el Reino Unido, Australia o Nueva Zelanda |
 | Funciona con su número actual | Sí, por desvío o SIP | Sí, con el desvío de llamadas de su operador |
 | Idiomas de quien llama | Inglés, español, francés, italiano, alemán y portugués, según sus preguntas frecuentes, con más anunciados como próximos; cambia de idioma durante la llamada | Habla más de 70 idiomas con OpenAI GPT-Live |
 | Calendarios | Google y Outlook | Google Calendar, Cal.com y Calendly |
@@ -134,7 +134,7 @@ RingCentral vende AIR en Canadá como plan independiente o como complemento. En 
 
 Precios en dólares canadienses (C$), libras esterlinas (£) y dólares australianos (A$), según las páginas de precios regionales de RingCentral.
 
-LobbyStack factura en dólares estadounidenses en todos los planes: $30 al mes por Starter y $100 por Pro. Ofrece números locales o gratuitos en Estados Unidos y Canadá, números locales en Puerto Rico y Nueva Zelanda, y números móviles en el Reino Unido y Australia. En LobbyStack Cloud, las confirmaciones y los recordatorios de citas llegan solo a números de Estados Unidos y Canadá, y las alertas por SMS a su equipo necesitan un móvil de Estados Unidos o Canadá. LobbyStack igual contesta las llamadas de un negocio del Reino Unido o de Australia y reserva sus citas, pero quien llame desde un móvil británico o australiano no recibirá mensajes de confirmación ni de recordatorio.
+LobbyStack factura en dólares estadounidenses en todos los planes: $30 al mes por Starter y $100 por Pro. Ofrece números locales en Estados Unidos, Canadá, Puerto Rico y Nueva Zelanda, y números móviles en el Reino Unido y Australia. En LobbyStack Cloud, las confirmaciones y los recordatorios de citas llegan solo a números de Estados Unidos y Canadá, y las alertas por SMS a su equipo necesitan un móvil de Estados Unidos o Canadá. LobbyStack igual contesta las llamadas de un negocio del Reino Unido o de Australia y reserva sus citas, pero quien llame desde un móvil británico o australiano no recibirá mensajes de confirmación ni de recordatorio.
 
 ## ¿Cómo se compara AIR con las recepcionistas con IA de otros proveedores de telefonía?
 

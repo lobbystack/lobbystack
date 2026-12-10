@@ -13,7 +13,7 @@ locale: "sr"
 canonicalSlug: "outsourced-phone-answering-france"
 ---
 
-Eksterni **call centar** koji se javlja na pozive Vaše firme košta u Francuskoj od €50 do €118.60 mesečno bez PDV-a za 40 poziva, i od €100 do €238 za 100 poziva, kod četiri francuska dobavljača čije objavljene cene omogućavaju računicu (oktobar 2026). AI recepcioner kao što je LobbyStack prima 40 poziva za $30, ali bez francuskog broja.
+Eksterni **call centar** koji se javlja na pozive Vaše firme košta u Francuskoj od €50 do €118.60 mesečno bez PDV-a za 40 poziva, i od €100 do €238 za 100 poziva, kod četiri francuska dobavljača čije objavljene cene omogućavaju računicu (oktobar 2026). AI recepcioner kao što je LobbyStack prima 40 poziva za $30, a francuski broj dobijate kada operater odobri dokumente Vaše firme.
 
 **Cene smo proverili 10. oktobra 2026.** na sajtu svakog dobavljača, bez PDV-a (HT), osim gde je drugačije navedeno. U Francuskoj se ova usluga zove „standard téléphonique externalisé”, „permanence téléphonique” ili „télésecrétariat”. LobbyStack je napisao ovaj vodič i prodaje AI recepcionera: pojavljuje se u jednom redu, poslednji, sa ograničenjima za firmu iz Francuske.
 
@@ -87,8 +87,8 @@ Paket Starter kod LobbyStacka košta $30 mesečno za 150 minuta, zatim $0.20 po 
 
 ### Šta treba da znate pre korišćenja iz Francuske
 
-- **Nema francuskog broja.** LobbyStack nudi brojeve u SAD, Kanadi, Portoriku, Velikoj Britaniji, Australiji i na Novom Zelandu. Zadržavate francuski broj i preusmeravate ga na svoj LobbyStack broj.
-- **Preusmeravanje ide u inostranstvo.** Vaš operater naplaćuje preusmereni deo svakog poziva kao poziv ka zemlji Vašeg LobbyStack broja, osim ako Vaša tarifa uključuje tu destinaciju. Tarifa Forfait Free 5G+, na primer, uključuje pozive ka mobilnim brojevima u SAD i Kanadi, ali njena stranica ne kaže ništa o preusmerenim pozivima. Pitajte operatera za tačnu cenu pre nego što uključite preusmeravanje. Vaš klijent i dalje plaća poziv ka Vašem francuskom broju, kao i ranije.
+- **Francuski broj traži dokumente.** U koraku za broj šaljete podatke o registraciji firme i dokumente kao što je izvod Kbis, a operater ih obično pregleda za 3 radna dana. Broj košta onoliko koliko operater naplaćuje mesečno, pored Vašeg paketa. Brojevi u SAD, Kanadi, Portoriku, Velikoj Britaniji, Australiji i na Novom Zelandu ne traže dokumente. U oba slučaja zadržavate postojeći broj i preusmeravate ga na svoj LobbyStack broj.
+- **Preusmeravanje u inostranstvo.** Ako je Vaš LobbyStack broj van Francuske, operater naplaćuje preusmereni deo svakog poziva kao poziv ka toj zemlji, osim ako Vaša tarifa uključuje tu destinaciju. Tarifa Forfait Free 5G+, na primer, uključuje pozive ka mobilnim brojevima u SAD i Kanadi, ali njena stranica ne kaže ništa o preusmerenim pozivima. Pitajte operatera za tačnu cenu pre nego što uključite preusmeravanje. Vaš klijent i dalje plaća poziv ka Vašem francuskom broju, kao i ranije.
 - **Naplata u dolarima.** LobbyStack naplaćuje u američkim dolarima. Iznos u evrima zavisi od kursa i provizija Vaše banke.
 - **Nema SMS poruka ka francuskim mobilnim brojevima.** Potvrde termina i podsetnik 24 sata pre termina stižu samo na brojeve iz SAD i Kanade, pa ih Vaši francuski klijenti ne dobijaju. Obaveštenja timu imejlom rade u svakoj zemlji; SMS obaveštenja idu na američki ili kanadski mobilni broj.
 - **Nema živog operatera.** Prebacivanje ide na broj Vašeg tima, ili na zaposlenog koga pozivalac traži po imenu, bez predstavljanja pozivaoca. Ako prebacivanje ne uspe, recepcioner to kaže pozivaocu i nudi da primi poruku.
@@ -112,7 +112,7 @@ U oktobru 2026, dobavljači koji objavljuju cene naplaćuju od €1 do €1.99 p
 
 ### Mogu li da zadržim broj firme?
 
-Da. Kod svog operatera uključite preusmeravanje na broj koji Vam da dobavljač: sve pozive, ili samo one na koje se ne javite. Vaši klijenti biraju isti broj kao i pre. LobbyStack radi na isti način, s tim što preusmeravanje ide na broj u SAD, Kanadi, Portoriku, Velikoj Britaniji, Australiji ili na Novom Zelandu, uz trošak međunarodnog poziva.
+Da. Kod svog operatera uključite preusmeravanje na broj koji Vam da dobavljač: sve pozive, ili samo one na koje se ne javite. Vaši klijenti biraju isti broj kao i pre. LobbyStack radi na isti način: preusmeravate na francuski broj kada operater odobri dokumente Vaše firme, ili na broj u SAD, Kanadi, Portoriku, Velikoj Britaniji, Australiji ili na Novom Zelandu, uz trošak međunarodnog poziva.
 
 ### Da li moram da potpišem dugoročni ugovor?
 
@@ -124,8 +124,8 @@ Objavljeni početni paketi završavaju se u subotu u podne, ili u 22 h kod Thele
 
 ### Da li je AI recepcioner jeftiniji od eksternog call centra?
 
-Po minutu, jeste. Za 40 poziva od po 3 minuta, LobbyStack košta $30, naspram €50 do €118.60 bez PDV-a kod četiri dobavljača čije cene smo mogli da izračunamo. Francuski AI sistemi počinju od €23.99 do €89 mesečno. AI ne zamenjuje čoveka u osetljivim pozivima, a LobbyStack dodaje trošak međunarodnog preusmeravanja.
+Po minutu, jeste. Za 40 poziva od po 3 minuta, LobbyStack košta $30, naspram €50 do €118.60 bez PDV-a kod četiri dobavljača čije cene smo mogli da izračunamo. Francuski AI sistemi počinju od €23.99 do €89 mesečno. AI ne zamenjuje čoveka u osetljivim pozivima, a LobbyStack dodaje mesečnu cenu francuskog broja ili trošak međunarodnog preusmeravanja.
 
 ## Testirajte svoje pozive pre izbora
 
-Uzmite broj poziva iz prošlog meseca i nađite svoj red u tabeli za 40 i 100 poziva. Ako Vas zanima AI recepcioner, besplatni LobbyStack paket daje 30 minuta razgovora mesečno, bez kartice. Besplatni broj na 14 dana postoji samo za SAD, Kanadu, Portoriko, Veliku Britaniju i Novi Zeland, pa AI recepcionera iz Francuske pozovite sa računara, na francuskom, sa svojim najtežim pitanjima. Ne javlja se na Vašu liniju; za to su potrebni plaćeni paket i preusmeravanje poziva. [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) ili [pogledajte cene](/sr/pricing/).
+Uzmite broj poziva iz prošlog meseca i nađite svoj red u tabeli za 40 i 100 poziva. Ako Vas zanima AI recepcioner, besplatni LobbyStack paket daje 30 minuta razgovora mesečno, bez kartice. Francuski broj prvo traži dokumente Vaše firme, pa AI recepcionera iz Francuske najpre pozovite sa računara, na francuskom, sa svojim najtežim pitanjima. Na Vašu liniju će se javljati kada dobijete LobbyStack broj i uključite preusmeravanje poziva. [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) ili [pogledajte cene](/sr/pricing/).
