@@ -15,6 +15,14 @@ export type TwilioProviderConfig = {
 export type TwilioMessagePricing = MessagePricing;
 export type TwilioCallPricing = CallPricing;
 
+export type TwilioCallOrigin = {
+  accountSid: string;
+  direction: string;
+  trunkSid: string | null;
+  phoneNumberSid: string | null;
+  startedAt: Date | null;
+};
+
 export type TwilioProviderErrorCode = 21404 | 21422;
 
 export function getTwilioProviderErrorCode(error: unknown): TwilioProviderErrorCode | undefined {
@@ -141,6 +149,18 @@ export class TwilioProvider {
       ...(providerPrice !== undefined ? { providerPrice } : {}),
       ...(providerPriceUnit !== undefined ? { providerPriceUnit } : {}),
       ...(providerPrice !== undefined && providerPriceUnit === "usd" ? { providerCostUsd: Math.abs(providerPrice) } : {}),
+    };
+  }
+
+  /** Where a call came from, as Twilio recorded it: the account, direction, trunk and number it reached. */
+  async getCallOrigin(input: { providerCallId: string }): Promise<TwilioCallOrigin> {
+    const call = await this.client.calls(input.providerCallId).fetch();
+    return {
+      accountSid: call.accountSid,
+      direction: call.direction,
+      trunkSid: call.trunkSid || null,
+      phoneNumberSid: call.phoneNumberSid || null,
+      startedAt: call.startTime ?? call.dateCreated ?? null,
     };
   }
 

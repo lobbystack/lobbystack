@@ -120,6 +120,8 @@ OpenAI's [SIP guide](https://developers.openai.com/api/docs/guides/voice-sip) tr
 
 `product_events` rows need a business, so a call that reaches none logs the same fields as `live.sip_routing`, with `noNumber` true when no header held a number. When the Telnyx connection names another number than the one routed, the admin also logs a warning without values.
 
+The admin also checks where each routed call came from, after the webhook responds, and logs the answer as `live.sip_auth`. On Twilio it fetches the call named by `X-Twilio-CallSid` over REST, starting beside the number lookup and giving up after 2 seconds. The `twilio` field records `result` (`fetched`, `error`, `timeout`, `malformed` or `unconfigured`), Twilio's `direction`, whether the account, `TWILIO_SIP_TRUNK_SID` and the routed number's Twilio SID match the call's own, its `ageMs` and `verifyMs`. The `telnyx` field records whether `X-Telnyx-Connection-id` was present and names the routed number's connection. The line holds no header value or phone number, and routing ignores it. A later change will refuse calls that fail the check.
+
 A caller who withholds their number gets a new contact with no number, the same as a browser caller. The agent can't block that contact. The worker also skips the call's Twilio price lookup. The trunk carries every business's calls, so a match on start time alone could pick another business's call.
 
 ### Calls the agent can't take
