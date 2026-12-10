@@ -174,7 +174,7 @@ export const solutionPages: SeoLandingPage[] = [
         title: "What an after-hours answering service costs",
         body: "Live answering services usually bill by the minute or by the call, and some add holiday fees. LobbyStack charges a monthly plan with minutes included, and a minute at 3 a.m. on a holiday costs the same as any other. Say you get 40 after-hours calls a month at about 3 minutes each. That's 120 minutes, which fits in Starter for $30.",
         points: [
-          "Free: 30 voice minutes a month and a US or Canadian number for 14 days, without a card",
+          "Free: 30 voice minutes a month and a phone number for 14 days, without a card",
           "Starter: $30 a month for 150 minutes, then $0.20 a minute",
           "Pro: $100 a month for 500 minutes, then $0.18 a minute",
         ],
@@ -260,7 +260,7 @@ export const solutionPages: SeoLandingPage[] = [
         title: "What a dental AI receptionist costs",
         body: "No plan has a setup fee, and prices are in US dollars. LobbyStack counts usage by the second, and calls under 10 seconds or ended as spam don't count. Annual billing costs 20% less, which brings Starter to $24 a month and Pro to $80. Dental-specific receptionists that publish prices ran from $299 to $1,199 a month when we checked their websites on October 27, 2026.",
         points: [
-          "Free: 30 voice minutes a month and a US or Canadian number for 14 days, without a card",
+          "Free: 30 voice minutes a month and a phone number for 14 days, without a card",
           "Starter: $30 a month for 150 minutes and one number, then $0.20 a minute",
           "Pro: $100 a month for 500 minutes, then $0.18 a minute",
         ],
@@ -1096,7 +1096,7 @@ export const solutionPages: SeoLandingPage[] = [
         body: "Forward your current line to LobbyStack, for every call or only the ones you miss and the ones after hours. Your customers dial the number they already know. Starter and Pro also include a number of your own, and you can search Canadian numbers by area code, such as 514, 418 or 819, when the carrier has one available.",
         points: [
           "Forward on busy, on no answer, after hours or all the time",
-          "The free plan includes a US or Canadian number for 14 days",
+          "The free plan includes a phone number for 14 days",
         ],
       },
       {
@@ -1248,7 +1248,7 @@ export const solutionPages: SeoLandingPage[] = [
       {
         question: "How much does it cost?",
         answer:
-          "The free plan includes 30 voice minutes a month and a US or Canadian number for 14 days. Starter costs US$30 a month for 150 minutes and Pro US$100 a month for 500, then US$0.20 and US$0.18 per extra minute. Calls under 10 seconds or ended as spam don't count.",
+          "The free plan includes 30 voice minutes a month and a phone number for 14 days. Starter costs US$30 a month for 150 minutes and Pro US$100 a month for 500, then US$0.20 and US$0.18 per extra minute. Calls under 10 seconds or ended as spam don't count.",
       },
     ],
     faqHeading: "Questions about AI receptionists for renovation contractors",

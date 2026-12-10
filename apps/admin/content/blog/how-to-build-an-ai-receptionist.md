@@ -126,7 +126,7 @@ That bill leaves out engineering time: somebody has to write the tools, test cal
 
 Not on the API path, because OpenAI's Free tier doesn't include GPT-Live and carriers charge for numbers and minutes. Free software helps: LobbyStack is MIT-licensed, so self-hosting it costs nothing beyond your servers and provider bills.
 
-To try one without paying, LobbyStack's Free plan gives you 30 voice minutes a month with no card, and a US or Canadian number free for 14 days. After 14 days the number stops answering unless you upgrade, and you keep testing in the browser. The plan itself doesn't expire.
+To try one without paying, LobbyStack's Free plan gives you 30 voice minutes a month with no card, and a phone number free for 14 days. After 14 days the number stops answering unless you upgrade, and you keep testing in the browser. The plan itself doesn't expire.
 
 ## Why we recommend LobbyStack
 

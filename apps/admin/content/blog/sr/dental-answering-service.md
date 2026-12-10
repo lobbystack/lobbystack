@@ -102,7 +102,7 @@ LobbyStack paket Starter košta 30 dolara mesečno za 150 minuta, zatim 0,20 dol
 
 Javlja se na liniju Vaše ordinacije kada je preusmerite: kada je zauzeto, za vreme pauze, posle radnog vremena ili na svaki poziv. Beleži ime novog pacijenta, osiguravača i razlog posete, pa zakazuje slobodan termin u Google Calendar-u, Cal.com-u ili Calendly-ju u okviru Vašeg radnog vremena. Ako pacijent pristane, šalje SMS potvrdu i podsetnik 24 sata ranije na brojeve iz SAD i Kanade. Vi određujete koji su simptomi hitni, na primer otok, temperatura ili izbijen zub, a on te pozive prebacuje na Vaš broj za preusmeravanje, na primer mobilni dežurnog stomatologa. Svaki poziv počinje na podrazumevanom jeziku ordinacije, a recepcioner menja jezik kada pacijent govori neki drugi, na više od 70 jezika preko OpenAI GPT-Live modela.
 
-Ograničenja su u stomatološkoj ordinaciji važnija nego u većini firmi. LobbyStack ne tvrdi da je usklađen sa HIPAA. Ne povezuje se sa Dentrix-om, Open Dental-om, Eaglesoft-om ni sa jednim drugim softverom za ordinacije, pa Vaš tim prepisuje termine. Ne proverava osiguranje, ne vodi kampanje za podsećanje i ne odgovara na SMS poruke pacijenata. Samostalni hosting čuva LobbyStack kopiju zapisa o pozivima na Vašim serverima, ali Twilio i OpenAI i dalje obrađuju zvuk. Paket Free Vam daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Stranica [AI recepcioner za stomatološke ordinacije](/sr/solutions/ai-receptionist-for-dental-offices/) opisuje podešavanje.
+Ograničenja su u stomatološkoj ordinaciji važnija nego u većini firmi. LobbyStack ne tvrdi da je usklađen sa HIPAA. Ne povezuje se sa Dentrix-om, Open Dental-om, Eaglesoft-om ni sa jednim drugim softverom za ordinacije, pa Vaš tim prepisuje termine. Ne proverava osiguranje, ne vodi kampanje za podsećanje i ne odgovara na SMS poruke pacijenata. Samostalni hosting čuva LobbyStack kopiju zapisa o pozivima na Vašim serverima, ali Twilio i OpenAI i dalje obrađuju zvuk. Paket Free Vam daje 30 minuta razgovora mesečno i broj telefona besplatno 14 dana, bez kartice. Stranica [AI recepcioner za stomatološke ordinacije](/sr/solutions/ai-receptionist-for-dental-offices/) opisuje podešavanje.
 
 ## Koliko košta usluga javljanja na pozive za stomatološku ordinaciju?
 
@@ -185,7 +185,7 @@ Ako Vaša ordinacija traži BAA, odbacite svakog dobavljača koji ga ne potpisuj
 
 ### 3. Obavite tri probna poziva
 
-Pozovite svakog finalistu tri puta: kao novi pacijent koji pita da li primate njegovo osiguranje, kao pacijent sa otokom u 21 čas i kao pacijent koji pomera čišćenje kamenca. Jedan poziv obavite na srpskom ili španskom ako Vaši pacijenti govore te jezike. Proverite šta piše u sažetku, gde je završio termin i da li je zazvonio dežurni telefon. Probe: SAS 14 dana, Dentina i Viva 30 dana, besplatna proba kod PATLive-a i LobbyStack Free, sa 30 minuta mesečno i brojem iz SAD ili Kanade besplatno 14 dana.
+Pozovite svakog finalistu tri puta: kao novi pacijent koji pita da li primate njegovo osiguranje, kao pacijent sa otokom u 21 čas i kao pacijent koji pomera čišćenje kamenca. Jedan poziv obavite na srpskom ili španskom ako Vaši pacijenti govore te jezike. Proverite šta piše u sažetku, gde je završio termin i da li je zazvonio dežurni telefon. Probe: SAS 14 dana, Dentina i Viva 30 dana, besplatna proba kod PATLive-a i LobbyStack Free, sa 30 minuta mesečno i brojem telefona besplatno 14 dana.
 
 ### 4. Zadržite broj ordinacije
 

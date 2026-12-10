@@ -133,7 +133,7 @@ Demandez où arrivent les messages et en combien de temps, ce qu'entend l'appela
 
 ### 5. Testez avec vos propres appels
 
-Profitez d'un essai ou d'un forfait gratuit pour passer les appels qui vous inquiètent le plus : une urgence, une prise de rendez-vous et un appelant qui parle une autre langue. [PATLive](https://www.patlive.com/pricing/) et [Upfirst](https://upfirst.ai/pricing) proposent un essai gratuit de 14 jours. Le forfait Free de LobbyStack vous donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Pour des noms précis, voyez notre comparatif de la [meilleure permanence téléphonique pour PME](/fr/blog/best-answering-service-for-small-business/).
+Profitez d'un essai ou d'un forfait gratuit pour passer les appels qui vous inquiètent le plus : une urgence, une prise de rendez-vous et un appelant qui parle une autre langue. [PATLive](https://www.patlive.com/pricing/) et [Upfirst](https://upfirst.ai/pricing) proposent un essai gratuit de 14 jours. Le forfait Free de LobbyStack vous donne 30 minutes vocales par mois et un numéro de téléphone gratuit pendant 14 jours, sans carte. Pour des noms précis, voyez notre comparatif de la [meilleure permanence téléphonique pour PME](/fr/blog/best-answering-service-for-small-business/).
 
 ## Questions sur le secrétariat téléphonique
 
@@ -143,7 +143,7 @@ Oui. PATLive, Ruby, Smith.ai et d'autres services humains affichaient tous des f
 
 ### Existe-t-il un secrétariat téléphonique gratuit ?
 
-Rarement. Le forfait Free de LobbyStack vous donne 30 minutes vocales par mois et un numéro américain ou canadien qui répond gratuitement à de vrais appels pendant 14 jours, sans carte. Les forfaits IA payants commencent bas : la [réceptionniste IA de Smith.ai](https://smith.ai/pricing/ai-receptionist) coûte 50 $ par mois pour 25 appels. Voyez [les options de réceptionniste IA gratuit](/fr/blog/free-ai-receptionist/).
+Rarement. Le forfait Free de LobbyStack vous donne 30 minutes vocales par mois et un numéro de téléphone qui répond gratuitement à de vrais appels pendant 14 jours, sans carte. Les forfaits IA payants commencent bas : la [réceptionniste IA de Smith.ai](https://smith.ai/pricing/ai-receptionist) coûte 50 $ par mois pour 25 appels. Voyez [les options de réceptionniste IA gratuit](/fr/blog/free-ai-receptionist/).
 
 ### Puis-je garder mon numéro professionnel ?
 
@@ -161,4 +161,4 @@ Presque. Les fournisseurs parlent de réceptionniste virtuelle pour un service h
 
 Choisissez l'appel que vous voudriez le moins voir mal tourner, comme une urgence ou un nouveau client un peu perdu. Passez-le à chaque service de votre liste avant de renvoyer votre numéro, et lisez ce que chacun vous envoie ensuite.
 
-Si une solution IA ou hybride vous convient, vous pouvez faire ce test sur LobbyStack dès aujourd'hui. Le forfait Free vous donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Quand les appels sonnent juste, le forfait Starter coûte 30 $ par mois pour 150 minutes, puis 0,20 $ la minute, et vous permet de garder le numéro, avec la prise de rendez-vous dans Google Calendar, Cal.com ou Calendly et les transferts vers votre équipe. Aucun forfait ne comporte de frais de mise en service. [Essayez LobbyStack gratuitement](https://app.lobbystack.com/fr/signup) ou comparez les forfaits sur la [page des tarifs](/fr/pricing/).
+Si une solution IA ou hybride vous convient, vous pouvez faire ce test sur LobbyStack dès aujourd'hui. Le forfait Free vous donne 30 minutes vocales par mois et un numéro de téléphone gratuit pendant 14 jours, sans carte. Quand les appels sonnent juste, le forfait Starter coûte 30 $ par mois pour 150 minutes, puis 0,20 $ la minute, et vous permet de garder le numéro, avec la prise de rendez-vous dans Google Calendar, Cal.com ou Calendly et les transferts vers votre équipe. Aucun forfait ne comporte de frais de mise en service. [Essayez LobbyStack gratuitement](https://app.lobbystack.com/fr/signup) ou comparez les forfaits sur la [page des tarifs](/fr/pricing/).

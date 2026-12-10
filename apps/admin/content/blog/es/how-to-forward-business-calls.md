@@ -175,8 +175,8 @@ Depende del operador. Verizon dice que el desvío se maneja desde el celular, y 
 
 ### ¿Puedo desviar las llamadas de mi negocio a una recepcionista con IA?
 
-Sí. Desvíe al número de la recepcionista con IA como a cualquier otro. Ooma Office pide una línea externa compartida (Pro Plus) para llegar a un número externo. Google Voice es la excepción: Google no admite el desvío a un sistema automatizado. Con LobbyStack, desvíe a su número de LobbyStack. El plan Free incluye un número de EE. UU. o Canadá durante 14 días, y Starter o Pro lo conservan.
+Sí. Desvíe al número de la recepcionista con IA como a cualquier otro. Ooma Office pide una línea externa compartida (Pro Plus) para llegar a un número externo. Google Voice es la excepción: Google no admite el desvío a un sistema automatizado. Con LobbyStack, desvíe a su número de LobbyStack. El plan Free incluye un número de teléfono durante 14 días, y Starter o Pro lo conservan.
 
 ## Escuche a la recepcionista antes de desviar una línea
 
-El plan Free de LobbyStack le da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. Marque su código de desvío sin respuesta para mandarle solo las llamadas que pierde, y vea cómo las atiende. Para conservar el número, Starter cuesta $30 al mes ($24 al mes con facturación anual) por 150 minutos, sin tarifa de configuración, y puede cancelar sin cargo. [Empiece gratis](https://app.lobbystack.com/es/signup) o [compare los planes](/es/pricing/).
+El plan Free de LobbyStack le da 30 minutos de voz al mes y un número de teléfono gratis durante 14 días, sin tarjeta. Marque su código de desvío sin respuesta para mandarle solo las llamadas que pierde, y vea cómo las atiende. Para conservar el número, Starter cuesta $30 al mes ($24 al mes con facturación anual) por 150 minutos, sin tarifa de configuración, y puede cancelar sin cargo. [Empiece gratis](https://app.lobbystack.com/es/signup) o [compare los planes](/es/pricing/).

@@ -146,4 +146,4 @@ Les vidéos utilisent l'une des neuf voix de l'application ChatGPT, et l'API ne 
 
 ## Écoutez une voix GPT-Live au téléphone
 
-Appuyez sur le bouton d'appel de [notre page d'accueil](/fr/) pour parler au réceptionniste de LobbyStack, sur `gpt-live-1` avec `marin`. Pour l'entendre répondre pour votre entreprise, [créez un compte gratuit](https://app.lobbystack.com/fr/signup) : le forfait Gratuit vous donne 30 minutes vocales par mois sans carte, et un numéro américain ou canadien gratuit pendant 14 jours. Consultez les [tarifs](/fr/pricing/) pour les forfaits payants.
+Appuyez sur le bouton d'appel de [notre page d'accueil](/fr/) pour parler au réceptionniste de LobbyStack, sur `gpt-live-1` avec `marin`. Pour l'entendre répondre pour votre entreprise, [créez un compte gratuit](https://app.lobbystack.com/fr/signup) : le forfait Gratuit vous donne 30 minutes vocales par mois sans carte, et un numéro de téléphone gratuit pendant 14 jours. Consultez les [tarifs](/fr/pricing/) pour les forfaits payants.

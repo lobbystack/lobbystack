@@ -88,7 +88,7 @@ Oui. Vous activez un renvoi d'appel chez votre fournisseur de téléphonie vers 
 
 ### Puis-je l'essayer gratuitement ?
 
-Oui. Le forfait gratuit de LobbyStack inclut 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Pendant l'essai, les transferts vont seulement au cellulaire que vous avez vérifié.
+Oui. Le forfait gratuit de LobbyStack inclut 30 minutes vocales par mois et un numéro de téléphone gratuit pendant 14 jours, sans carte. Pendant l'essai, les transferts vont seulement au cellulaire que vous avez vérifié.
 
 ## Configurez le vôtre ce soir
 

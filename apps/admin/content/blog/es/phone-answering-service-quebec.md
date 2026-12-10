@@ -112,4 +112,4 @@ Los centros de llamadas de la tabla ofrecen servicio las 24 horas, a menudo en u
 
 ## Pruebe antes de elegir
 
-Tome el número de llamadas de su último mes y busque su fila en la tabla de las 40 llamadas. Si le interesa una recepcionista con IA, el plan gratuito de LobbyStack incluye 30 minutos de voz al mes y un número gratuito de Estados Unidos o de Canadá durante 14 días, sin tarjeta. Llámela en francés con sus preguntas reales. [Cree una cuenta gratuita](https://app.lobbystack.com/es/signup) o [consulte los precios](/es/pricing/).
+Tome el número de llamadas de su último mes y busque su fila en la tabla de las 40 llamadas. Si le interesa una recepcionista con IA, el plan gratuito de LobbyStack incluye 30 minutos de voz al mes y un número de teléfono gratis durante 14 días, sin tarjeta. Llámela en francés con sus preguntas reales. [Cree una cuenta gratuita](https://app.lobbystack.com/es/signup) o [consulte los precios](/es/pricing/).

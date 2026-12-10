@@ -62,7 +62,7 @@ If your agency already pays $297 for HighLevel, its per-minute route costs less 
 
 **You sell one product.** Your client gets a receptionist that answers calls, books appointments, takes messages and transfers urgent calls. They log in to a small dashboard under your brand, and you skip the CRM training.
 
-**You can start at $0.** The Free tier needs no card and includes 30 voice minutes a month, enough to send prospects a [demo built from their own website](https://docs.lobbystack.com/white-label/demos). Direct customers also get a free plan with 30 voice minutes a month and a US or Canadian number free for 14 days.
+**You can start at $0.** The Free tier needs no card and includes 30 voice minutes a month, enough to send prospects a [demo built from their own website](https://docs.lobbystack.com/white-label/demos). Direct customers also get a free plan with 30 voice minutes a month and a phone number free for 14 days.
 
 **You keep the payments.** Clients pay at a checkout in your company's name, into your Stripe account, and LobbyStack takes no share. Our guide to [starting an AI receptionist business](/blog/start-ai-receptionist-business/) walks through packages and pricing.
 

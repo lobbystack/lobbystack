@@ -126,7 +126,7 @@ Esa cuenta deja fuera el tiempo de ingeniería: alguien tiene que escribir las h
 
 No por la API: el nivel gratuito de OpenAI no incluye GPT-Live, y los operadores cobran los números y los minutos. El software libre ayuda: LobbyStack tiene licencia MIT, y alojarlo usted no cuesta nada más que sus servidores y las facturas de sus proveedores.
 
-Para probar sin pagar, el plan Free de LobbyStack le da 30 minutos de voz al mes sin tarjeta, y un número de EE. UU. o Canadá gratis durante 14 días. Pasados los 14 días, el número deja de contestar si no cambia a un plan de pago, y usted sigue probando en el navegador. El plan en sí no vence.
+Para probar sin pagar, el plan Free de LobbyStack le da 30 minutos de voz al mes sin tarjeta, y un número de teléfono gratis durante 14 días. Pasados los 14 días, el número deja de contestar si no cambia a un plan de pago, y usted sigue probando en el navegador. El plan en sí no vence.
 
 ## Por qué recomendamos LobbyStack
 

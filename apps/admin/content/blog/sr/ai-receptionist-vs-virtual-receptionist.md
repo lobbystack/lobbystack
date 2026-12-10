@@ -241,7 +241,7 @@ Na plaćenim paketima opcija **Osoblje se javlja prvo** zvoni na jedan telefon V
 
 Svaki poziv počinje na podrazumevanom jeziku Vaše firme, a recepcioner prelazi na drugi jezik kada pozivalac govori njime, među 70+ jezika na OpenAI GPT-Live modelu.
 
-Paket [Starter](/sr/pricing/) košta $30 mesečno za 150 minuta, zatim $0.20 po minutu, bez naknade za aktivaciju. Paket Free Vam daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Kod je [pod MIT licencom na GitHubu](https://github.com/lobbystack/lobbystack), a možete i da ga [sami hostujete](https://docs.lobbystack.com/self-hosting/overview) uz sopstvene OpenAI i Twilio naloge.
+Paket [Starter](/sr/pricing/) košta $30 mesečno za 150 minuta, zatim $0.20 po minutu, bez naknade za aktivaciju. Paket Free Vam daje 30 minuta razgovora mesečno i broj telefona besplatno 14 dana, bez kartice. Kod je [pod MIT licencom na GitHubu](https://github.com/lobbystack/lobbystack), a možete i da ga [sami hostujete](https://docs.lobbystack.com/self-hosting/overview) uz sopstvene OpenAI i Twilio naloge.
 
 Upoznajte ograničenja pre nego što se prijavite:
 
@@ -272,10 +272,10 @@ Nije. Virtuelni asistent radi na daljinu i obavlja širi administrativni posao, 
 
 ### Da li je virtuelni recepcioner pouzdana usluga?
 
-Da. Virtuelni recepcioneri su ustaljena vrsta usluge, pa konkretnu firmu procenite po objavljenim cenama, uslovima ugovora i probnom periodu. [SAS](https://www.specialtyansweringservice.net/pricing/) i [PATLive](https://www.patlive.com/pricing/) nude besplatan probni period od 14 dana, [Abby Connect](https://www.abby.com/pricing/) nudi besplatan probni period na svakom paketu, a LobbyStack paket Free uključuje broj iz SAD ili Kanade na 14 dana.
+Da. Virtuelni recepcioneri su ustaljena vrsta usluge, pa konkretnu firmu procenite po objavljenim cenama, uslovima ugovora i probnom periodu. [SAS](https://www.specialtyansweringservice.net/pricing/) i [PATLive](https://www.patlive.com/pricing/) nude besplatan probni period od 14 dana, [Abby Connect](https://www.abby.com/pricing/) nudi besplatan probni period na svakom paketu, a LobbyStack paket Free uključuje broj telefona na 14 dana.
 
 ## Zaključak
 
 Izaberite recepcionera uživo kada Vaši pozivi zavise od empatije, improvizacije ili osobe na svakoj liniji. Virtuelni recepcioner pokriva samo telefon, a zaposleni pokriva i recepciju. Izaberite AI recepcionera kada je broj poziva predvidljiv, brzina je važna i posao prati jasna pravila.
 
-Ako niste sigurni, prvo testirajte hibrid. Prepustite AI pozive koje Vaš tim ne stigne da primi ili pozive posle radnog vremena, čitajte transkripte nekoliko nedelja, a zatim mu dajte više poziva. [Isprobajte LobbyStack besplatno](https://app.lobbystack.com/sr/signup) uz 30 minuta razgovora mesečno i broj iz SAD ili Kanade na 14 dana, bez kartice.
+Ako niste sigurni, prvo testirajte hibrid. Prepustite AI pozive koje Vaš tim ne stigne da primi ili pozive posle radnog vremena, čitajte transkripte nekoliko nedelja, a zatim mu dajte više poziva. [Isprobajte LobbyStack besplatno](https://app.lobbystack.com/sr/signup) uz 30 minuta razgovora mesečno i broj telefona na 14 dana, bez kartice.

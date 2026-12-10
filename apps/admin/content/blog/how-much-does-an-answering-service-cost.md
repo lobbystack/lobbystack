@@ -291,7 +291,7 @@ The receptionist answers 5 calls at once on Free and 10 on Starter, with no limi
 - The AI doesn't reply to texts.
 - Google Calendar, Cal.com and Calendly are the only calendars. For a CRM or practice software, you use webhooks and the REST API.
 - LobbyStack makes no HIPAA claim, and a phone call ends at 30 minutes.
-- The Free plan includes a US or Canadian number for 14 days. After that, you test in the browser.
+- The Free plan includes a phone number for 14 days. After that, you test in the browser.
 
 A live service is the better buy when you want a person on every call or your callers won't talk to an AI. Live agents also suit upset callers and sensitive subjects, and some vendors offer warm transfers (Moneypenny) and emergency dispatch (PATLive). For other AI vendors' prices and the cost of hiring, see [what AI receptionists cost and save](/blog/ai-receptionist-savings/).
 
@@ -355,4 +355,4 @@ Most live services in our table bill month to month, with a notice period in pla
 
 Multiply your monthly calls by your average call length, then find the closest minutes row in the volume table. That row shows each billing model's cost before you call a vendor.
 
-If the AI row fits, [LobbyStack pricing](/pricing/) starts at $30 a month for 150 minutes, then $0.20 a minute. Pro costs $100 for 500 minutes, then $0.18. No plan has a setup fee. The Free plan gives you 30 voice minutes a month to test your hardest calls, and a US or Canadian number free for 14 days. It needs no card. [Create a free account](https://app.lobbystack.com/en/signup).
+If the AI row fits, [LobbyStack pricing](/pricing/) starts at $30 a month for 150 minutes, then $0.20 a minute. Pro costs $100 for 500 minutes, then $0.18. No plan has a setup fee. The Free plan gives you 30 voice minutes a month to test your hardest calls, and a phone number free for 14 days. It needs no card. [Create a free account](https://app.lobbystack.com/en/signup).

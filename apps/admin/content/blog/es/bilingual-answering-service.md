@@ -106,7 +106,7 @@ El plan Starter de LobbyStack cuesta $30 al mes por 150 minutos y luego $0.20 po
 
 Cada llamada empieza en el idioma predeterminado de su negocio, que puede ser español o inglés, y la recepcionista cambia cuando la persona habla otro, entre más de 70 idiomas con OpenAI GPT-Live. Un ajuste aparte, el idioma del equipo, define en qué idioma escribe los mensajes, notas y solicitudes para usted, así que una llamada en vietnamita o en inglés le llega en español. Agenda en Google Calendar, Cal.com o Calendly, envía confirmaciones por texto a números de EE. UU. y Canadá cuando la persona acepta y transfiere las llamadas urgentes a su equipo.
 
-Sus límites: no tiene agentes humanos, así que quien pide una persona que hable español llega a su equipo o deja un mensaje. La recepcionista no contesta mensajes de texto. El plan Free le da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. La página de [atención telefónica con IA](/es/solutions/ai-phone-answering/) muestra cómo atiende una llamada.
+Sus límites: no tiene agentes humanos, así que quien pide una persona que hable español llega a su equipo o deja un mensaje. La recepcionista no contesta mensajes de texto. El plan Free le da 30 minutos de voz al mes y un número de teléfono gratis durante 14 días, sin tarjeta. La página de [atención telefónica con IA](/es/solutions/ai-phone-answering/) muestra cómo atiende una llamada.
 
 ## ¿Cuánto cuesta un servicio de recepcionista bilingüe?
 

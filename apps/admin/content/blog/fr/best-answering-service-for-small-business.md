@@ -162,7 +162,7 @@ Un réceptionniste IA répond avec un logiciel, puis réserve, transfère ou pre
 - **Facturation :** à la seconde, sans arrondi, donc un appel de 90 secondes consomme 1,5 minute. Les appels de moins de 10 secondes et ceux que le réceptionniste termine comme indésirables ne comptent pas.
 - **Inclus :** réservation dans Google Calendar, Cal.com ou Calendly selon vos horaires, vos services et vos employés, SMS de confirmation et de rappel 24 heures avant vers les numéros américains et canadiens quand l'appelant accepte, et 20 tentatives de transfert par mois.
 - **Langues :** chaque appel commence dans la langue par défaut de l'entreprise, et le réceptionniste change de langue quand l'appelant en parle une autre, parmi plus de 70 langues avec OpenAI GPT-Live.
-- **Numéros et mise en service :** numéros aux États-Unis, au Canada, au Royaume-Uni, en Australie et en Nouvelle-Zélande, ou renvoi de votre numéro actuel. Le forfait Gratuit prend 5 appels à la fois, Starter 10, et Pro n'a pas de limite. Aucun forfait ne comporte de frais de mise en service, et vous pouvez résilier à tout moment, sans frais de résiliation. Le forfait Gratuit vous donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte.
+- **Numéros et mise en service :** numéros aux États-Unis, au Canada, au Royaume-Uni, en Australie et en Nouvelle-Zélande, ou renvoi de votre numéro actuel. Le forfait Gratuit prend 5 appels à la fois, Starter 10, et Pro n'a pas de limite. Aucun forfait ne comporte de frais de mise en service, et vous pouvez résilier à tout moment, sans frais de résiliation. Le forfait Gratuit vous donne 30 minutes vocales par mois et un numéro de téléphone gratuit pendant 14 jours, sans carte.
 - **Limites :** aucune personne au bout du fil, aucun agenda en dehors de Google Calendar, Cal.com et Calendly, et aucune synchronisation avec un logiciel de gestion de cabinet ou d'interventions terrain. LobbyStack transfère sans annoncer l'appel. L'IA ne répond pas aux SMS, et LobbyStack ne revendique aucune conformité HIPAA.
 - **Choisissez-le si** vous voulez une réponse et une réservation à chaque appel pour 30 $ par mois, si votre équipe prend les transferts urgents et si vos appelants parlent de nombreuses langues.
 
@@ -250,7 +250,7 @@ Certaines ne les facturent pas. Les réceptionnistes de Smith.ai ne facturent pa
 
 ### Existe-t-il une permanence téléphonique gratuite pour les PME ?
 
-Aucun service humain de ce comparatif n'est gratuit, et les forfaits IA de Smith.ai commencent à 50 $ par mois. LobbyStack Gratuit vous donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte, et Goodcall propose un agent de démonstration gratuit. Notre guide sur le [coût d'un réceptionniste IA, forfaits gratuits et essais compris](/fr/blog/ai-receptionist-savings/) présente les autres options.
+Aucun service humain de ce comparatif n'est gratuit, et les forfaits IA de Smith.ai commencent à 50 $ par mois. LobbyStack Gratuit vous donne 30 minutes vocales par mois et un numéro de téléphone gratuit pendant 14 jours, sans carte, et Goodcall propose un agent de démonstration gratuit. Notre guide sur le [coût d'un réceptionniste IA, forfaits gratuits et essais compris](/fr/blog/ai-receptionist-savings/) présente les autres options.
 
 ## Verdict
 
@@ -262,4 +262,4 @@ Choisissez selon la personne qui doit répondre à votre téléphone.
 
 Si vous avez besoin d'une personne à chaque appel ou d'une synchronisation avec un logiciel de gestion de cabinet ou d'interventions terrain, LobbyStack ne vous conviendra pas. Choisissez un service humain ou un outil conçu pour votre secteur.
 
-**[Essayez LobbyStack gratuitement](https://app.lobbystack.com/fr/signup).** Ajoutez les informations de votre entreprise et votre message d'accueil, puis testez le réceptionniste avec 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Pour garder le numéro, Starter coûte 30 $ par mois sans frais de mise en service, et vous pouvez résilier à tout moment. Comparez les forfaits sur la page des [tarifs de LobbyStack](/fr/pricing/).
+**[Essayez LobbyStack gratuitement](https://app.lobbystack.com/fr/signup).** Ajoutez les informations de votre entreprise et votre message d'accueil, puis testez le réceptionniste avec 30 minutes vocales par mois et un numéro de téléphone gratuit pendant 14 jours, sans carte. Pour garder le numéro, Starter coûte 30 $ par mois sans frais de mise en service, et vous pouvez résilier à tout moment. Comparez les forfaits sur la page des [tarifs de LobbyStack](/fr/pricing/).
