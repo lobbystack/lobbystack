@@ -165,7 +165,7 @@ export function emailCheck(voice: boolean): string {
 
 // A website caller has no phone on record, and Cal.com or Calendly emails its
 // own confirmation, so a website booking needs the caller's email.
-const websiteBookingGuidance = (voice: boolean) => `On this website conversation, a booking needs the caller's email, not a phone number: the confirmation comes by email. Ask for it in the same reply as the time you offer, ${emailCheck(voice)}, then pass it as contactEmail. The caller may be elsewhere, so say times with the city findAvailability names.`;
+const websiteBookingGuidance = (voice: boolean) => `On this website conversation, a booking needs the caller's email, not a phone number: the confirmation comes by email. Ask for it in the same reply as the time you offer, ${emailCheck(voice)}, then pass it as contactEmail. Say times with the city findAvailability names.`;
 // A website caller can also get the confirmation by text, if they want one:
 // then the agent takes their mobile number and asks the same texting question
 // a phone call does. The booking saves the answer on the contact.

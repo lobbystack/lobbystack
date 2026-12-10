@@ -872,7 +872,7 @@ describe("services a calendar event type books", () => {
     for (const channel of ["voice", "web_voice", "web_chat", "sms"] as const) {
       const instructions = buildAgentInstructions({ ...demoSnapshot, bookingMode: "instant" }, { channel, callerPhone: "+14165550100" });
       expect(instructions).toContain("Use findAvailability to get open times and offer one or two, with their day.");
-      expect(instructions.includes("The caller may be elsewhere, so say times with the city findAvailability names.")).toBe(channel === "web_voice" || channel === "web_chat");
+      expect(instructions.includes("Say times with the city findAvailability names.")).toBe(channel === "web_voice" || channel === "web_chat");
     }
   });
 
