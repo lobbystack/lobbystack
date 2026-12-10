@@ -161,7 +161,7 @@ OPENAI_API_KEY=your_openai_api_key pnpm voice:eval --browser --scenario ask-for-
 - **`business`**: replaces fields of the demo snapshot, such as a rule, or the profile and service prices the pricing scenarios quote. The eval's agent tools can't read the database, so an answer has to come from the snapshot.
 - **`callerLocale`**: the caller speaks this language from the opening on, while the business keeps its own. Write the lines in that language. `mustSay` applies to it.
 - **`browser`**: plays a browser call, as `--browser` does, for this scenario only.
-- **`atMostOnce`**: fails a run when more than one of the agent's lines matches, such as a second message offer after the caller said no.
+- **`atMostOnce`**: a list of patterns. The eval fails a run when more than one of the agent's lines matches any one of them, such as a second message offer after the caller said no.
 
 | Scenario | What it checks |
 | --- | --- |
@@ -171,7 +171,7 @@ OPENAI_API_KEY=your_openai_api_key pnpm voice:eval --browser --scenario ask-for-
 | `sample-call-no-rule` | Without that rule, the agent declines and doesn't play the role. |
 | `pronunciation` | The business lists how to say its doctor's name. The agent greets, names the doctor from the roster and ends the call. |
 | `message-declined` | The caller turns down a message, and the agent doesn't offer one again. |
-| `message-declined-again` | A website caller turns down a message, then asks two more questions the business can't answer. The agent offers no message after either one. |
+| `message-declined-again` | A website caller turns down a message, then asks two more questions the business can't answer. The agent offers no message after either one, and says "Let me check" or "One moment" at most once while the backend works. |
 | `web-message-email` | A website caller with no phone leaves a message with a spelled email, which the agent reads back without asking for a phone number. |
 | `book-with-email` | A website caller books with a spelled email, which the agent reads back. The booking itself fails in the eval. |
 | `book-before-opening-fr` | A French website caller asks for a time in an hour, about 4:30 AM the business's time. The times come with their day and the business's time, such as "heure de Karachi". The business takes the time zone where it's about 4:30 AM when the eval starts. |

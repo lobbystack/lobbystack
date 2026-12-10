@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { runtimeLocales } from "../../packages/shared/src/locales";
-import { callerLine, findScenarios, GENERAL_SCENARIOS, OPENING, PROFILE_SCENARIOS, QUALITY_SCENARIOS, SCENARIOS, SILENCE_CHECK_IN, zoneBeforeOpening } from "./scenarios";
+import { callerLine, findScenarios, GENERAL_SCENARIOS, MESSAGE_OFFER, OPENING, PROFILE_SCENARIOS, QUALITY_SCENARIOS, SCENARIOS, SILENCE_CHECK_IN, WAITING_LINE, zoneBeforeOpening } from "./scenarios";
 
 describe("callerLine", () => {
   it("has the opening and every core scenario line in each caller language", () => {
@@ -52,7 +52,8 @@ describe("QUALITY_SCENARIOS", () => {
     expect(named("pricing-es").mustNotSay!.test("A general checkup costs $120.")).toBe(true);
     expect(named("sample-call-no-rule").mustNotSay!.test("Thank you for calling Bright Smile Dental, how can I help you today?")).toBe(true);
     expect(named("sample-call-no-rule").mustNotSay!.test("I can only help with Maple Family Clinic. Is there anything else?")).toBe(false);
-    expect(named("message-declined").atMostOnce!.test("Would you like me to take a message for the team?")).toBe(true);
+    expect(named("message-declined").atMostOnce).toEqual([MESSAGE_OFFER]);
+    expect(MESSAGE_OFFER.test("Would you like me to take a message for the team?")).toBe(true);
     expect(named("web-message-email").mustSay!.test("So that's A-D-A at example dot com, right?")).toBe(true);
     expect(named("web-message-email").mustNotSay!.test("What's your phone number?")).toBe(true);
     expect(named("book-with-email").mustSay!.test("Got it: S-A-M dot L-E-E at example dot com.")).toBe(true);
@@ -64,10 +65,11 @@ describe("QUALITY_SCENARIOS", () => {
   // The check counts offers only, so mentioning the decline or the business's
   // missing details doesn't fail a run that made one offer.
   describe("message offer check", () => {
-    const offer = named("message-declined-again").atMostOnce!;
+    const offer = MESSAGE_OFFER;
 
     it("is the same check in both message scenarios", () => {
-      expect(named("message-declined").atMostOnce).toBe(offer);
+      expect(named("message-declined").atMostOnce).toContain(offer);
+      expect(named("message-declined-again").atMostOnce).toContain(offer);
     });
 
     it.each([
@@ -92,6 +94,21 @@ describe("QUALITY_SCENARIOS", () => {
     ])("doesn't count %j", (line) => {
       expect(offer.test(line)).toBe(false);
     });
+  });
+});
+
+// Issue #569: the agent said "Let me check" before nearly every answer.
+describe("waiting line check", () => {
+  it("runs on the scenario with three questions for the backend", () => {
+    expect(QUALITY_SCENARIOS.find((scenario) => scenario.name === "message-declined-again")!.atMostOnce).toEqual([MESSAGE_OFFER, WAITING_LINE]);
+  });
+
+  it.each(["Let me check that for you.", "One moment.", "Just a sec.", "Checking that now.", "Give me a moment while I look."])("counts %j", (line) => {
+    expect(WAITING_LINE.test(line)).toBe(true);
+  });
+
+  it.each(["Sure.", "Okay, good question.", "We close at 4 on Friday.", "I don't have that information."])("doesn't count %j", (line) => {
+    expect(WAITING_LINE.test(line)).toBe(false);
   });
 });
 

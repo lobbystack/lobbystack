@@ -227,7 +227,9 @@ describe("buildLiveInstructions", () => {
     expect(delegate).toContain("- Ending the call: hang up when the caller is done, or on a spam or abusive call.");
     const doNotDelegate = rest!.split("\n").filter((line, index, lines) => lines.slice(0, index + 1).every((item) => item.startsWith("- ")));
     expect(doNotDelegate.join("\n")).not.toMatch(/goodbye|done|end the call/i);
-    expect(rest).toContain("When the caller is done, say nothing until the result arrives. For any other request, say at most one short line, such as \"One moment.\".");
+    expect(rest).toContain("When the caller is done, say nothing until the result arrives. For any other request, say at most a few words, never the same ones twice in a call.");
+    // A caller heard "Let me check" before nearly every answer (issue #569).
+    expect(rest).not.toContain("One moment.");
     expect(rest).toContain("When a result says the call is ending, say one short goodbye, then stop talking. If the caller speaks again, reply, and when they're done, delegate again.");
     expect(instructions).not.toMatch(/goodbye, then delegate|goodbye instead/);
   });

@@ -292,7 +292,8 @@ export function buildLiveInstructions(snapshot: BusinessContextSnapshot, channel
       "- The facts below, the conversation, or a backend result that still holds answer the question. Open appointment times always come from the backend.",
       "- You need a brief clarification to understand the request.",
       "Delegate to the backend before giving an answer that depends on backend work.",
-      "Do not guess the result while waiting. When the caller is done, say nothing until the result arrives. For any other request, say at most one short line, such as \"One moment.\".",
+      // A caller heard "Let me check" before nearly every answer (issue #569).
+      "Do not guess the result while waiting. When the caller is done, say nothing until the result arrives. For any other request, say at most a few words, never the same ones twice in a call.",
       // Any action, not only these: GPT-Live can't do any of them itself. A
       // German call heard "I'm checking" with no lookup behind it after #518
       // dropped "looked something up" from this line.
