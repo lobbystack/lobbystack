@@ -144,9 +144,13 @@ function timeOffOn(timeOff: Array<{ startsOn: string; endsOn: string }>, day: st
 
 const isReason = (value: unknown): value is NoOpeningsReason => typeof value === "string" && value in UNAVAILABLE_TOOL_MESSAGES;
 
-/** The city a time zone is named after: "America/Toronto" is Toronto. */
-export function zoneCity(timezone: string): string {
-  return (timezone.split("/").at(-1) ?? timezone).replace(/_/g, " ");
+/**
+ * The city a time zone is named after: "America/Toronto" is Toronto. UTC and
+ * Etc/GMT+5 name none, and Etc/GMT+5 is five hours behind GMT, not ahead.
+ */
+export function zoneCity(timezone: string): string | undefined {
+  const [region, ...place] = timezone.split("/");
+  return place.length && region !== "Etc" ? place.at(-1)!.replace(/_/g, " ") : undefined;
 }
 
 const OFFERINGS_QUERY = "What does the business do and offer: services, products and prices";
@@ -464,8 +468,9 @@ export function createAgentTools(context: AgentToolContext, { savesInAnswer = fa
           callerPhone ? getSmsConsentOnFile(domain, { businessId, phone: callerPhone }).catch(() => undefined) : undefined,
         ]);
         if (!result.ok) return { ok: false, reason: UNKNOWN_SERVICE };
-        // A website visitor can be anywhere, so their times name the business's city.
-        const openings = onWebsite ? result.openings.map((opening) => ({ ...opening, displayTime: `${opening.displayTime} ${zoneCity(result.timezone)} time` })) : result.openings;
+        // A website visitor can be anywhere, so their times name the city of the business's time zone.
+        const city = onWebsite ? zoneCity(result.timezone) : undefined;
+        const openings = city ? result.openings.map((opening) => ({ ...opening, displayTime: `${opening.displayTime} ${city} time` })) : result.openings;
         const withEmployee = employee.employeeName ? { ...result, openings, employeeName: employee.employeeName } : { ...result, openings };
         const answer = smsConsentOnFile ? { ...withEmployee, smsConsentOnFile } : withEmployee;
         // An empty day says why, so the agent doesn't call it fully booked when it isn't.
