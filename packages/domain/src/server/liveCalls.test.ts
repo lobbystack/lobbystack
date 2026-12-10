@@ -9,6 +9,8 @@ const mocks = vi.hoisted(() => ({
   reserveOutboundCallAttempt: vi.fn(),
   releaseCallTexts: vi.fn(),
   transferNumberRefusal: vi.fn(),
+  storedCarrierCall: vi.fn(),
+  enqueueOutbox: vi.fn(),
 }));
 
 vi.mock("./voice", () => ({ completeCall: mocks.completeCall, setTransferState: mocks.setTransferState, startCall: mocks.startCall, upsertTranscript: mocks.upsertTranscript }));
@@ -16,8 +18,14 @@ vi.mock("./billing", () => ({ reserveOutboundCallAttempt: mocks.reserveOutboundC
 vi.mock("./demos", () => ({ recordProspectDemoCallOutcome: vi.fn() }));
 vi.mock("./notifications", () => ({ releaseCallTexts: mocks.releaseCallTexts }));
 vi.mock("./numberTrials", () => ({ transferNumberRefusal: mocks.transferNumberRefusal }));
+// The call row read when a transfer goes through, and the job it queues.
+vi.mock("@lobbystack/db", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@lobbystack/db")>()),
+  withBusinessTransaction: async (_db: unknown, _scope: unknown, run: (tx: unknown) => unknown) => await run({ select: () => ({ from: () => ({ where: () => ({ limit: mocks.storedCarrierCall }) }) }) }),
+  enqueueOutbox: mocks.enqueueOutbox,
+}));
 
-import { finishLiveCall, LIVE_CALL_PROVIDER, liveCallRecordingJob, orphanedLiveCallSeconds, prepareLiveCallTransfer, recordLiveCallTransferResult, saveLiveCallTurn, startLivePhoneCall } from "./liveCalls";
+import { finishLiveCall, LIVE_CALL_PROVIDER, liveCallRecordingJob, TRANSFERRED_CALL_MAX_MS, orphanedLiveCallSeconds, prepareLiveCallTransfer, recordLiveCallTransferResult, saveLiveCallTurn, startLivePhoneCall } from "./liveCalls";
 
 const context = { db: {} as never };
 const call = { businessId: "biz_1", callId: "call_1" };
@@ -32,6 +40,13 @@ describe("startLivePhoneCall", () => {
     mocks.startCall.mockResolvedValue({ callId: "call_1", conversationId: "conv_1", contactId: "contact_1", duplicate: false, blocked: false });
     await expect(startLivePhoneCall(context, { businessId: "biz_1", sessionId: "live_1", from: "+14165550100", to: "+15815020392" })).resolves.toMatchObject({ callId: "call_1", blocked: false });
     expect(mocks.startCall).toHaveBeenCalledWith(context, expect.objectContaining({ provider: LIVE_CALL_PROVIDER, providerCallId: "live_1", transport: "voice", liveModel: "gpt-live-1.1" }));
+    expect(mocks.startCall.mock.lastCall![1]).not.toHaveProperty("carrierCallId");
+  });
+
+  it("passes the trunk call's CallSid on to the call record", async () => {
+    mocks.startCall.mockResolvedValue({ callId: "call_1", conversationId: "conv_1", contactId: "contact_1", duplicate: false, blocked: false });
+    await startLivePhoneCall(context, { businessId: "biz_1", sessionId: "live_1", to: "+15815020392", carrierCallId: "CA0123456789abcdef0123456789abcdef" });
+    expect(mocks.startCall).toHaveBeenCalledWith(context, expect.objectContaining({ carrierCallId: "CA0123456789abcdef0123456789abcdef" }));
   });
 
   it("limits the call to its reservation, and not at all on an unlimited plan", async () => {
@@ -160,6 +175,30 @@ describe("prepareLiveCallTransfer", () => {
 });
 
 describe("recordLiveCallTransferResult", () => {
+  beforeEach(() => mocks.storedCarrierCall.mockResolvedValue([{ carrierCallId: null }]));
+
+  it("queues the transfer cap for a call that knows its carrier call, once per call", async () => {
+    mocks.storedCarrierCall.mockResolvedValue([{ carrierCallId: "CA0123456789abcdef0123456789abcdef" }]);
+    const before = Date.now();
+    await recordLiveCallTransferResult(context, { ...call, state: "referred" });
+    await recordLiveCallTransferResult(context, { ...call, state: "completed" });
+    expect(mocks.enqueueOutbox).toHaveBeenCalledTimes(2);
+    const jobs = mocks.enqueueOutbox.mock.calls.map(([, job]) => job as { dedupeKey: string; availableAt: Date });
+    expect(jobs[0]).toMatchObject({ topic: "call.capTransfer", businessId: "biz_1", aggregateType: "call", aggregateId: "call_1", dedupeKey: "call:call_1:transfer-cap", payload: { callId: "call_1" } });
+    // The same dedupe key, so the outbox keeps the first.
+    expect(jobs[1]!.dedupeKey).toBe(jobs[0]!.dedupeKey);
+    expect(jobs[0]!.availableAt.getTime()).toBeGreaterThanOrEqual(before + TRANSFERRED_CALL_MAX_MS);
+    expect(TRANSFERRED_CALL_MAX_MS).toBe(30 * 60_000);
+  });
+
+  it("queues nothing for a failed transfer or a call without a carrier call", async () => {
+    mocks.storedCarrierCall.mockResolvedValue([{ carrierCallId: "CA0123456789abcdef0123456789abcdef" }]);
+    await recordLiveCallTransferResult(context, { ...call, state: "failed" });
+    mocks.storedCarrierCall.mockResolvedValue([{ carrierCallId: null }]);
+    await recordLiveCallTransferResult(context, { ...call, state: "referred" });
+    expect(mocks.enqueueOutbox).not.toHaveBeenCalled();
+  });
+
   it("records an accepted REFER as referred, not completed", async () => {
     await recordLiveCallTransferResult(context, { ...call, state: "referred" });
     expect(mocks.setTransferState).toHaveBeenLastCalledWith(context, { ...call, transferState: "referred" });

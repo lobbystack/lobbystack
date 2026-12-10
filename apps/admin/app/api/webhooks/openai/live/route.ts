@@ -17,6 +17,14 @@ async function phoneByTelnyxConnection(connection: string): Promise<string | nul
   return (await getAppDatabase().db.execute<{ phone: string | null }>(sql`select app.resolve_phone_by_carrier_connection('telnyx', ${connection}) as phone`)).rows[0]?.phone ?? null;
 }
 
+// A Twilio trunk call names its CallSid in X-Twilio-CallSid. Anything not
+// shaped like a CallSid is dropped, so it never reaches Twilio's API.
+const TWILIO_CALL_SID = /^CA[0-9a-f]{32}$/;
+function twilioCallSid(headers: ReadonlyArray<{ name: string; value: string }>): string | undefined {
+  const value = headers.find((item) => item.name.toLowerCase() === "x-twilio-callsid")?.value.trim();
+  return value && TWILIO_CALL_SID.test(value) ? value : undefined;
+}
+
 // OpenAI calls this when Twilio routes a call to our project's SIP endpoint.
 // We pick the business from the dialled number, accept with client delegation,
 // and hand the session to the worker.
@@ -115,7 +123,7 @@ export async function POST(request: Request) {
   // History-Info, beside our own number. Noted once the call is answered.
   const forwardedFrom = ["diversion", "history-info"].flatMap((name) => event.data.sip_headers.filter((item) => item.name.toLowerCase() === name).flatMap((item) => phonesFromSipHeader(item.value)));
   try {
-    const answered = await answerCall(client, { sessionId, businessId, from, to: routed.phone, timing });
+    const answered = await answerCall(client, { sessionId, businessId, from, to: routed.phone, carrierCallId: twilioCallSid(event.data.sip_headers), timing });
     if (forwardedFrom.length) await noteForwardedCall({ businessId, dialled: routed.phone, from, candidates: forwardedFrom, source: "sip" });
     return answered;
   } catch (error) {
@@ -156,7 +164,7 @@ type LiveClient = ReturnType<typeof getLiveClient>;
 // snapshot loads at the same time, since the caller is still hearing it ring.
 // The call record names the dialled number's agent, so the snapshot projects
 // for it once both finish.
-async function answerCall(client: LiveClient, input: { sessionId: string; businessId: string; from: string | undefined; to: string; timing: Timing }) {
+async function answerCall(client: LiveClient, input: { sessionId: string; businessId: string; from: string | undefined; to: string; carrierCallId: string | undefined; timing: Timing }) {
   const domain = createWorkerDomainContext();
   // An ended trial's number goes unanswered, as if it were gone. The worker
   // also takes it off the trunk; this covers calls that arrive before it does.
@@ -166,7 +174,8 @@ async function answerCall(client: LiveClient, input: { sessionId: string; busine
   }
   const [loaded, started] = await Promise.allSettled([
     getCachedBusinessSnapshot(domain, { businessId: input.businessId }),
-    startLivePhoneCall(domain, { businessId: input.businessId, sessionId: input.sessionId, from: input.from, to: input.to }),
+    // The trunk call's CallSid lets the worker end a transferred leg later.
+    startLivePhoneCall(domain, { businessId: input.businessId, sessionId: input.sessionId, from: input.from, to: input.to, carrierCallId: input.carrierCallId }),
   ]);
   input.timing.mark("record");
   if (started.status === "rejected") {

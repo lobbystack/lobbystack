@@ -114,6 +114,8 @@ export async function startCall(
     notifyCallsAtLimit?: boolean;
     /** The agent a browser call answers as. A phone call's comes from the dialled number, and with neither the default agent answers. */
     agentId?: string;
+    /** The carrier's id for the call, such as the Twilio trunk call's CallSid. */
+    carrierCallId?: string;
   },
 ): Promise<{ callId: string; conversationId: string; contactId: string; agentId?: string; duplicate: boolean; blocked: boolean; webCallMaxDurationMs?: number; reservedSeconds?: number }> {
   const startCallInTransaction = async (tx: DatabaseTransaction) => {
@@ -167,6 +169,7 @@ export async function startCall(
       ...(blocked ? { status: "blocked", disposition: "blocked_contact" } : {}),
       gatewaySessionId: input.gatewaySessionId,
       liveModel: input.liveModel,
+      carrierCallId: input.carrierCallId,
       // A phone call came in on the carrier that owns the dialled number.
       ...(input.transport === "voice" ? { carrier: sql<string>`coalesce((select carrier from public.phone_numbers where business_id = ${input.businessId}::uuid and e164 = ${input.to} and status <> 'reclaimed' limit 1), 'twilio')` } : {}),
       startedAt: new Date(input.startedAt ?? Date.now()),

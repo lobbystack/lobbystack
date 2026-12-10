@@ -1109,6 +1109,8 @@ export const calls = pgTable(
     providerCallId: varchar("provider_call_id", { length: 255 }).notNull(),
     // The carrier that carried a phone call; null for browser calls (migration 0170).
     carrier: varchar("carrier", { length: 32 }),
+    // The carrier's id for a GPT-Live phone call: the Twilio trunk call's CallSid (migration 0251).
+    carrierCallId: varchar("carrier_call_id", { length: 64 }),
     gatewaySessionId: varchar("gateway_session_id", { length: 255 }),
     liveModel: varchar("live_model", { length: 128 }),
     transport: varchar("transport", { length: 32 }).notNull(),
