@@ -112,4 +112,4 @@ Les centres d'appels du tableau offrent un service 24 heures sur 24, souvent dan
 
 ## Testez avant de choisir
 
-Prenez le nombre d'appels de votre dernier mois et trouvez votre ligne dans le tableau des 40 appels. Si un réceptionniste IA vous tente, le forfait gratuit de LobbyStack donne 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours, sans carte. Appelez-le en français avec vos vraies questions. [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) ou [consultez les tarifs](/fr/pricing/).
+Prenez le nombre d'appels de votre dernier mois et trouvez votre ligne dans le tableau des 40 appels. Si un réceptionniste IA vous tente, le forfait gratuit de LobbyStack donne 30 minutes vocales par mois et un numéro de téléphone gratuit pendant 14 jours, sans carte. Appelez-le en français avec vos vraies questions. [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) ou [consultez les tarifs](/fr/pricing/).

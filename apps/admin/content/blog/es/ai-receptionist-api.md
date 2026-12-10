@@ -85,7 +85,7 @@ Su producto ya guarda gran parte de estos datos. Asigne los servicios de su clie
 
 ## Paso 4: compre un número de teléfono
 
-Busque y reclame una oferta en un plazo de 5 minutos. LobbyStack vende números en Estados Unidos, Canadá y Puerto Rico:
+Busque y reclame una oferta en un plazo de 5 minutos. LobbyStack vende números en Estados Unidos, Canadá, Puerto Rico, el Reino Unido, Australia y Nueva Zelanda:
 
 ```bash
 curl https://app.lobbystack.com/api/v1/phone-numbers/search \

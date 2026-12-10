@@ -112,4 +112,4 @@ The call centres in the table offer 24/7 service, often on a pricier plan than b
 
 ## Test before you choose
 
-Take your call count from last month and find your line in the 40-call table. If an AI receptionist appeals to you, LobbyStack's free plan gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. Call it in French with your real questions. [Create a free account](https://app.lobbystack.com/en/signup) or [see pricing](/pricing/).
+Take your call count from last month and find your line in the 40-call table. If an AI receptionist appeals to you, LobbyStack's free plan gives you 30 voice minutes a month and a phone number free for 14 days, with no card. Call it in French with your real questions. [Create a free account](https://app.lobbystack.com/en/signup) or [see pricing](/pricing/).

@@ -337,7 +337,7 @@ export async function startThirdParties(): Promise<ThirdParties> {
   }
 
   function firecrawlApi(request: IncomingMessage, response: ServerResponse, url: URL, raw: string): void {
-    if (url.pathname === "/firecrawl/v1/crawl" && request.method === "POST") {
+    if (url.pathname === "/firecrawl/v2/crawl" && request.method === "POST") {
       const { url: site } = JSON.parse(raw) as { url: string };
       const status = firecrawl.rateLimitedStarts > 0 ? 429 : 200;
       firecrawl.starts.push({ url: site, status });
@@ -346,7 +346,7 @@ export async function startThirdParties(): Promise<ThirdParties> {
       crawls.set(id, site);
       return send(response, 200, { success: true, id });
     }
-    const site = crawls.get(/^\/firecrawl\/v1\/crawl\/([^/]+)$/.exec(url.pathname)?.[1] ?? "");
+    const site = crawls.get(/^\/firecrawl\/v2\/crawl\/([^/]+)$/.exec(url.pathname)?.[1] ?? "");
     const pages = firecrawl.pages ?? [{ url: site ?? "", title: "Harbour Plumbing", markdown: "Harbour Plumbing fixes leaks and installs water heaters. We are open Monday to Friday, 8 to 6." }];
     if (site && request.method === "GET" && firecrawl.running) return send(response, 200, { status: "scraping", ...firecrawl.running, data: [] });
     if (site && request.method === "GET") return send(response, 200, { status: "completed", completed: pages.length, total: pages.length, data: pages.map((page) => ({ metadata: { sourceURL: page.url, title: page.title, language: "en" }, markdown: page.markdown })) });

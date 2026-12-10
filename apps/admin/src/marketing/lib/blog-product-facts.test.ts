@@ -58,11 +58,26 @@ const includesAny = (text: string, words: readonly string[]) => {
   return words.some((word) => lower.includes(word))
 }
 
-const monthWordFollows = (lower: string, end: number) =>
-  MONTH_WORDS.some((word) => {
-    const at = lower.indexOf(word, end)
-    return at !== -1 && at - end <= MONTH_WORD_REACH
+const LONGEST_MONTH_WORD = Math.max(...MONTH_WORDS.map((word) => word.length))
+
+/**
+ * The text a month word may sit in after "30 minutes": a few characters past
+ * MONTH_WORD_REACH, cut at the end of the sentence. Each scan reads this
+ * window only, never the rest of the line.
+ */
+function monthWindow(lower: string, end: number): string {
+  const window = lower.slice(end, end + MONTH_WORD_REACH + LONGEST_MONTH_WORD)
+  const sentenceEnd = window.indexOf(". ")
+  return sentenceEnd === -1 ? window : window.slice(0, sentenceEnd)
+}
+
+const monthWordFollows = (lower: string, end: number) => {
+  const window = monthWindow(lower, end)
+  return MONTH_WORDS.some((word) => {
+    const at = window.indexOf(word)
+    return at !== -1 && at <= MONTH_WORD_REACH
   })
+}
 
 /** True when every "30 minutes" in the text is followed closely by a month word. */
 function minutesSayMonth(text: string): boolean {
@@ -185,6 +200,18 @@ describe("blog product facts", () => {
     const started = performance.now()
     freeMinutesWithoutMonth(line)
     oneNumberTransferClaims(line)
+    expect(performance.now() - started).toBeLessThan(500)
+  })
+
+  it("looks for the month word only near the minutes, in the same sentence", () => {
+    expect(freeMinutesWithoutMonth("Free gives you 30 voice minutes. Pro costs $100 a month, and the number is free for 14 days.")).toHaveLength(1)
+    expect(freeMinutesWithoutMonth("Free gives you 30 voice minutes and a number free for 14 days, and later on this same line Pro costs $100 a month.")).toHaveLength(1)
+  })
+
+  it("scans a long line of monthly minutes quickly", () => {
+    const line = `${"30 minuta mesečno ".repeat(10_000)}14 dana`
+    const started = performance.now()
+    expect(freeMinutesWithoutMonth(line)).toEqual([])
     expect(performance.now() - started).toBeLessThan(500)
   })
 })

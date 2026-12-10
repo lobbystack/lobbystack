@@ -92,7 +92,7 @@ export const hvacFaqs: FaqItem[] = [
   {
     question: "Can I try it before I forward my line?",
     answer:
-      "Yes. The Free plan gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no credit card. During those 14 days, the number answers real calls, and transfers go only to the mobile number you verified. Choose Starter or Pro to keep the number.",
+      "Yes. The Free plan gives you 30 voice minutes a month and a phone number free for 14 days, with no credit card. During those 14 days, the number answers real calls, and transfers go only to the mobile number you verified. Choose Starter or Pro to keep the number.",
   },
   {
     question: "How much does an HVAC answering service cost?",

@@ -125,7 +125,7 @@ Cette facture oublie le temps d'ingénierie : quelqu'un doit écrire les outils,
 
 Pas par l'API : le palier gratuit d'OpenAI n'inclut pas GPT-Live, et les opérateurs facturent les numéros et les minutes. Le logiciel libre aide : LobbyStack est sous licence MIT, et l'auto-héberger ne coûte rien de plus que vos serveurs et vos factures de fournisseurs.
 
-Pour essayer sans payer, le forfait Gratuit de LobbyStack vous donne 30 minutes vocales par mois sans carte, et un numéro américain ou canadien gratuit pendant 14 jours. Après 14 jours, le numéro ne répond plus sauf si vous passez à un forfait payant, et vous continuez à tester dans le navigateur. Le forfait lui-même n'expire pas.
+Pour essayer sans payer, le forfait Gratuit de LobbyStack vous donne 30 minutes vocales par mois sans carte, et un numéro de téléphone gratuit pendant 14 jours. Après 14 jours, le numéro ne répond plus sauf si vous passez à un forfait payant, et vous continuez à tester dans le navigateur. Le forfait lui-même n'expire pas.
 
 ## Pourquoi nous recommandons LobbyStack
 

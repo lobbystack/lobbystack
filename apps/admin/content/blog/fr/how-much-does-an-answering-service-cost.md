@@ -15,7 +15,7 @@ canonicalSlug: "how-much-does-an-answering-service-cost"
 
 Un **service de réponse téléphonique** (une permanence téléphonique, en France) coûte environ 1 $ à 5 $ la minute sur un forfait à la minute, de 2 $ à 10 $ l'appel sur un forfait à l'appel, ou de 105 $ à 405 $ par mois pour un forfait fixe de 100 minutes, d'après les pages tarifaires de 16 services humains relevées le 7 décembre 2026. Un réceptionniste IA coûte de 25 $ à 99 $ par mois pour 40 appels de trois minutes, contre 105 $ à 497 $ chez les services humains (médiane : 213 $), et celui de LobbyStack prend ces appels pour 30 $.
 
-**Prix relevés le 7 décembre 2026** sur la page tarifaire, les conditions et la FAQ de chaque fournisseur, hors taxes. Depuis notre relevé de novembre, Ruby a augmenté ses tarifs, Moneypenny a remplacé son forfait de 200 minutes par un forfait de 250 minutes, et les conditions actuelles de Moneypenny facturent par paliers de 30 secondes. Posh affiche déjà des tarifs plus élevés, en vigueur au 1er janvier 2027. Ce sont les prix que ces fournisseurs affichent pour l'Amérique du Nord, en dollars américains. LobbyStack propose des numéros aux États-Unis, au Canada, au Royaume-Uni, en Australie et en Nouvelle-Zélande, et nulle part ailleurs. Si votre entreprise est en France, demandez des prix en euros à des permanences locales et servez-vous de ce guide pour comparer les modes de facturation. Notre guide du [standard téléphonique externalisé](/fr/blog/outsourced-phone-answering-france/) relève déjà les prix en euros de plusieurs prestataires français. LobbyStack a rédigé ce guide et vend un réceptionniste IA : il apparaît dans une seule ligne IA, en dernier.
+**Prix relevés le 7 décembre 2026** sur la page tarifaire, les conditions et la FAQ de chaque fournisseur, hors taxes. Depuis notre relevé de novembre, Ruby a augmenté ses tarifs, Moneypenny a remplacé son forfait de 200 minutes par un forfait de 250 minutes, et les conditions actuelles de Moneypenny facturent par paliers de 30 secondes. Posh affiche déjà des tarifs plus élevés, en vigueur au 1er janvier 2027. Ce sont les prix que ces fournisseurs affichent pour l'Amérique du Nord, en dollars américains. LobbyStack propose des numéros aux États-Unis, au Canada, à Porto Rico, au Royaume-Uni, en Australie et en Nouvelle-Zélande. Si votre entreprise est en France, demandez des prix en euros à des permanences locales et servez-vous de ce guide pour comparer les modes de facturation. Notre guide du [standard téléphonique externalisé](/fr/blog/outsourced-phone-answering-france/) relève déjà les prix en euros de plusieurs prestataires français. LobbyStack a rédigé ce guide et vend un réceptionniste IA : il apparaît dans une seule ligne IA, en dernier.
 
 ## Combien coûte un service de réponse téléphonique par mois ?
 
@@ -281,7 +281,7 @@ Avec une facturation à la minute entière, ajoutez environ une demi-minute par 
 
 LobbyStack coûte 30 $ à 40 appels, 60 $ à 100 appels et 118 $ à 200 appels (Pro, 100 $ pour 500 minutes plus 0,18 $ la minute). Les trois factures types reviennent à 30 $, 40 $ et 48 $. Avec la facturation annuelle, Starter coûte 24 $ par mois.
 
-Starter inclut 150 minutes, un numéro professionnel aux États-Unis, au Canada, au Royaume-Uni, en Australie ou en Nouvelle-Zélande, la réservation dans Google Calendar, Cal.com ou Calendly, et des SMS de confirmation et de rappel 24 heures avant le rendez-vous vers les numéros américains et canadiens. Il inclut aussi 20 tentatives de transfert par mois, puis 0,02 $ chacune.
+Starter inclut 150 minutes, un numéro professionnel aux États-Unis, au Canada, à Porto Rico, au Royaume-Uni, en Australie ou en Nouvelle-Zélande, la réservation dans Google Calendar, Cal.com ou Calendly, et des SMS de confirmation et de rappel 24 heures avant le rendez-vous vers les numéros américains et canadiens. Il inclut aussi 20 tentatives de transfert par mois, puis 0,02 $ chacune.
 
 Le réceptionniste répond à 5 appels à la fois sur le forfait Gratuit et à 10 sur Starter, sans limite sur Pro. Chaque appel commence dans votre langue par défaut, et le réceptionniste change de langue quand l'appelant en parle une autre (plus de 70 langues). Vous gardez votre numéro et le renvoyez vers LobbyStack : la règle de renvoi de votre opérateur détermine si LobbyStack prend le débordement, les appels hors horaires ou tous les appels.
 
@@ -291,7 +291,7 @@ Le réceptionniste répond à 5 appels à la fois sur le forfait Gratuit et à 1
 - L'IA ne répond pas aux SMS.
 - Google Calendar, Cal.com et Calendly sont les seuls agendas. Pour un CRM ou un logiciel de cabinet, vous passez par les webhooks et l'API REST.
 - LobbyStack ne revendique aucune conformité HIPAA, et un appel téléphonique s'arrête à 30 minutes.
-- Le forfait Gratuit inclut un numéro américain ou canadien pendant 14 jours. Ensuite, vous testez dans le navigateur.
+- Le forfait Gratuit inclut un numéro de téléphone pendant 14 jours. Ensuite, vous testez dans le navigateur.
 
 Un service humain vaut mieux si vous voulez une personne à chaque appel ou si vos clients refusent de parler à une IA. Les agents humains conviennent aussi aux appelants mécontents et aux sujets délicats, et certains fournisseurs proposent des transferts accompagnés (Moneypenny) et la répartition des urgences (PATLive). Pour les prix des autres fournisseurs IA et le coût d'une embauche, voyez [ce que coûte un réceptionniste IA et ce qu'il fait économiser](/fr/blog/ai-receptionist-savings/).
 
@@ -337,7 +337,7 @@ Pour comparer les forfaits à l'usage côte à côte, voyez [la façon la moins 
 
 ### Combien coûte un service de réponse par appel ?
 
-Les forfaits humains de Smith.ai reviennent de 7 $ à 10 $ l'appel, avec des appels supplémentaires de 8,50 $ à 11,50 $. A Message Center facture 2 $ l'appel sur son forfait à l'usage à 47 $ et de 1,96 $ à 2,90 $ sur ses forfaits, et ReceptionHQ facture 1,99 $ l'appel pour la prise de messages. À 3 minutes par appel, les forfaits à la minute de notre tableau reviennent à environ 3 $ à 15 $ l'appel. Une réceptionniste IA coûte moins cher par appel. Sur LobbyStack Starter (le nôtre), à 0,20 $ la minute, un appel de 3 minutes coûte 0,60 $ et un appel de 10 minutes, 2 $.
+Les forfaits humains de Smith.ai reviennent de 7 $ à 10 $ l'appel, avec des appels supplémentaires de 8,50 $ à 11,50 $. A Message Center facture 2 $ l'appel sur son forfait à l'usage à 47 $ et de 1,96 $ à 2,90 $ sur ses forfaits, et ReceptionHQ facture 1,99 $ l'appel pour la prise de messages. À 3 minutes par appel, les forfaits à la minute de notre tableau reviennent à environ 3 $ à 15 $ l'appel. Un réceptionniste IA coûte moins cher par appel. Sur LobbyStack Starter (le nôtre), à 0,20 $ la minute, un appel de 3 minutes coûte 0,60 $ et un appel de 10 minutes, 2 $.
 
 ### Combien coûte un service de réponse hors horaires ?
 
@@ -355,4 +355,4 @@ La plupart des services humains de notre tableau facturent de mois en mois, avec
 
 Multipliez vos appels mensuels par la durée moyenne d'un appel, puis trouvez la ligne de minutes la plus proche dans le tableau des volumes. Cette ligne vous donne le coût de chaque mode de facturation avant d'appeler un fournisseur.
 
-Si la ligne IA vous convient, les [tarifs de LobbyStack](/fr/pricing/) commencent à 30 $ par mois pour 150 minutes, puis 0,20 $ la minute. Pro coûte 100 $ pour 500 minutes, puis 0,18 $. Aucun forfait ne comporte de frais de mise en service. Le forfait Gratuit vous donne 30 minutes vocales par mois pour tester vos appels les plus difficiles, et un numéro américain ou canadien gratuit pendant 14 jours. Il ne demande pas de carte. [Créez un compte gratuit](https://app.lobbystack.com/fr/signup).
+Si la ligne IA vous convient, les [tarifs de LobbyStack](/fr/pricing/) commencent à 30 $ par mois pour 150 minutes, puis 0,20 $ la minute. Pro coûte 100 $ pour 500 minutes, puis 0,18 $. Aucun forfait ne comporte de frais de mise en service. Le forfait Gratuit vous donne 30 minutes vocales par mois pour tester vos appels les plus difficiles, et un numéro de téléphone gratuit pendant 14 jours. Il ne demande pas de carte. [Créez un compte gratuit](https://app.lobbystack.com/fr/signup).

@@ -930,7 +930,7 @@ describe("live call latency telemetry", () => {
     return mocks.controllerOptions.at(-1)!;
   }
 
-  const delegation = { delegationId: "del_1", offsetMs: 4_000, transcriptWaitMs: 12, queueMs: 0, superseded: false, agentMs: 1_800, totalMs: 1_812, tools: ["getBusinessHours", "getBusinessHours"], modelSteps: 1, directAnswer: true, stepMs: [1_800], toolMs: 40, answer: "We're open until 5.", failed: false };
+  const delegation = { delegationId: "del_1", offsetMs: 4_000, transcriptWaitMs: 12, queueMs: 0, superseded: false, agentMs: 1_800, totalMs: 1_812, tools: ["getBusinessHours", "getBusinessHours"], modelSteps: 1, directAnswer: true, stepMs: [1_800], toolMs: 40, answer: "We're open until 5.", failed: false, unansweredQuestion: "dropped_no_search" };
 
   it("answers delegations on the delegation model, which cuts a request with no response in time, and speaks direct tool answers", async () => {
     await startCall();
@@ -955,11 +955,11 @@ describe("live call latency telemetry", () => {
     const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
     const options = await startCall();
     options.onDelegation!(delegation as never);
-    expect(info).toHaveBeenCalledWith(JSON.stringify({ event: "live.delegation", sessionId: "live_2", agentMs: 1_800, totalMs: 1_812, queueMs: 0, tools: ["getBusinessHours", "getBusinessHours"], modelSteps: 1, directAnswer: true, stepMs: [1_800], toolMs: 40, failed: false, superseded: false }));
+    expect(info).toHaveBeenCalledWith(JSON.stringify({ event: "live.delegation", sessionId: "live_2", agentMs: 1_800, totalMs: 1_812, queueMs: 0, tools: ["getBusinessHours", "getBusinessHours"], modelSteps: 1, directAnswer: true, stepMs: [1_800], toolMs: 40, failed: false, superseded: false, unansweredQuestion: "dropped_no_search" }));
     info.mockRestore();
   });
 
-  it("records voice.delegation_completed with timings and tool names only", async () => {
+  it("records voice.delegation_completed with timings, tool names and what happened to the unanswered question only", async () => {
     const options = await startCall();
     options.onDelegation!(delegation as never);
 
@@ -968,7 +968,7 @@ describe("live call latency telemetry", () => {
       businessId: "biz_1",
       distinctId: "system:business:biz_1",
       actorType: "worker",
-      properties: { callId: "call_2", channel: "web_voice", provider: "openai_live", conversationId: "conv_2", agentMs: 1_800, totalMs: 1_812, tools: ["getBusinessHours"], toolCount: 2, modelSteps: 1, directAnswer: true, toolMs: 40, modelMs: 1_760, failed: false },
+      properties: { callId: "call_2", channel: "web_voice", provider: "openai_live", conversationId: "conv_2", agentMs: 1_800, totalMs: 1_812, tools: ["getBusinessHours"], toolCount: 2, modelSteps: 1, directAnswer: true, toolMs: 40, modelMs: 1_760, failed: false, unansweredQuestion: "dropped_no_search" },
     });
     expect(JSON.stringify(mocks.recordProductEvent.mock.calls)).not.toMatch(/open until|4165550100/);
   });

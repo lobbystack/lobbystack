@@ -133,7 +133,7 @@ Ask where messages go and how fast they arrive, what the caller hears when a tra
 
 ### 5. Test with your own calls
 
-Use a trial or a free plan to place the calls that worry you most: an emergency, a booking and a caller who speaks another language. [PATLive](https://www.patlive.com/pricing/) and [Upfirst](https://upfirst.ai/pricing) offer 14-day free trials. LobbyStack's Free plan gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. For named picks, see the [best answering services for small business](/blog/best-answering-service-for-small-business/).
+Use a trial or a free plan to place the calls that worry you most: an emergency, a booking and a caller who speaks another language. [PATLive](https://www.patlive.com/pricing/) and [Upfirst](https://upfirst.ai/pricing) offer 14-day free trials. LobbyStack's Free plan gives you 30 voice minutes a month and a phone number free for 14 days, with no card. For named picks, see the [best answering services for small business](/blog/best-answering-service-for-small-business/).
 
 ## Questions about phone answering services
 
@@ -143,11 +143,11 @@ Yes. PATLive, Ruby, Smith.ai and other live answering companies all listed curre
 
 ### Is there a free phone answering service?
 
-Not many. LobbyStack's Free plan gives you 30 voice minutes a month and a US or Canadian number that answers real calls free for 14 days, with no card. Paid AI plans start low: [Smith.ai's AI receptionist](https://smith.ai/pricing/ai-receptionist) costs $50 a month for 25 calls. See [free AI receptionist options](/blog/free-ai-receptionist/).
+Not many. LobbyStack's Free plan gives you 30 voice minutes a month and a phone number that answers real calls free for 14 days, with no card. Paid AI plans start low: [Smith.ai's AI receptionist](https://smith.ai/pricing/ai-receptionist) costs $50 a month for 25 calls. See [free AI receptionist options](/blog/free-ai-receptionist/).
 
 ### Can I keep my business number?
 
-Yes. You forward your existing number to the service and pick a forwarding rule at your carrier: every call, overflow or after-hours calls. Some services also take your number over by porting, and [PATLive](https://www.patlive.com/pricing/) ports numbers in and out for free. With LobbyStack, you forward your number to a LobbyStack number in the US, Canada, the UK, Australia or New Zealand.
+Yes. You forward your existing number to the service and pick a forwarding rule at your carrier: every call, overflow or after-hours calls. Some services also take your number over by porting, and [PATLive](https://www.patlive.com/pricing/) ports numbers in and out for free. With LobbyStack, you forward your number to a LobbyStack number in the US, Canada, Puerto Rico, the UK, Australia or New Zealand.
 
 ### What is the difference between an answering service and a call center?
 
@@ -161,4 +161,4 @@ Close enough. Vendors use "virtual receptionist" for a live answering service th
 
 Pick the call you'd least want to go wrong, such as an emergency or a confused first-time customer. Place it with every service on your shortlist before you forward your number, and read what each one sends you afterward.
 
-If an AI or hybrid setup fits, you can run that test on LobbyStack today. The Free plan gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. When the calls sound right, Starter costs $30 a month for 150 minutes, then $0.20 a minute, and lets you keep the number, with booking into Google Calendar, Cal.com or Calendly and transfers to your team. No plan has a setup fee. [Try LobbyStack free](https://app.lobbystack.com/en/signup) or compare plans on the [pricing page](/pricing/).
+If an AI or hybrid setup fits, you can run that test on LobbyStack today. The Free plan gives you 30 voice minutes a month and a phone number free for 14 days, with no card. When the calls sound right, Starter costs $30 a month for 150 minutes, then $0.20 a minute, and lets you keep the number, with booking into Google Calendar, Cal.com or Calendly and transfers to your team. No plan has a setup fee. [Try LobbyStack free](https://app.lobbystack.com/en/signup) or compare plans on the [pricing page](/pricing/).

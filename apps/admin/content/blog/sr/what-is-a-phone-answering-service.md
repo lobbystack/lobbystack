@@ -15,7 +15,7 @@ canonicalSlug: "what-is-a-phone-answering-service"
 
 **Usluga odgovaranja na pozive** je firma ili softver koji se javlja na pozive Vaše firme, u ime firme, kada Vi ne možete da se javite. Recepcioneri uživo, AI ili oboje pozdravljaju pozivaoce, odgovaraju na pitanja, primaju poruke, zakazuju termine i preusmeravaju hitne pozive Vama. Svoj broj prosleđujete usluzi i birate koje pozive dobija: sve, one koje propustite ili one posle radnog vremena. Male firme je koriste kada su na terenu, sa klijentom ili kada ne rade.
 
-*Cene smo proverili 7. decembra 2026. na stranici sa cenama svakog dobavljača, u američkim dolarima bez poreza. To su severnoamerički dobavljači, a LobbyStack brojevi su dostupni u SAD, Kanadi, Ujedinjenom Kraljevstvu, Australiji i na Novom Zelandu. LobbyStack je napisao ovaj vodič i prodaje AI recepcionera, pa se naš paket pojavljuje kao jedan od primera i označen je kao naš.*
+*Cene smo proverili 7. decembra 2026. na stranici sa cenama svakog dobavljača, u američkim dolarima bez poreza. To su severnoamerički dobavljači, a LobbyStack brojevi su dostupni u SAD, Kanadi, Portoriku, Ujedinjenom Kraljevstvu, Australiji i na Novom Zelandu. LobbyStack je napisao ovaj vodič i prodaje AI recepcionera, pa se naš paket pojavljuje kao jedan od primera i označen je kao naš.*
 
 ## Šta radi usluga odgovaranja na pozive?
 
@@ -133,7 +133,7 @@ Pitajte gde stižu poruke i za koliko vremena, šta pozivalac čuje kada se niko
 
 ### 5. Testirajte svojim pozivima
 
-Iskoristite probni period ili besplatan paket za pozive koji Vas najviše brinu: hitan slučaj, zakazivanje i pozivaoca koji govori drugi jezik. [PATLive](https://www.patlive.com/pricing/) i [Upfirst](https://upfirst.ai/pricing) nude besplatan probni period od 14 dana. Paket Free u LobbyStack-u daje Vam 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Za konkretne usluge pogledajte [najbolju uslugu odgovaranja na pozive za male firme](/sr/blog/best-answering-service-for-small-business/).
+Iskoristite probni period ili besplatan paket za pozive koji Vas najviše brinu: hitan slučaj, zakazivanje i pozivaoca koji govori drugi jezik. [PATLive](https://www.patlive.com/pricing/) i [Upfirst](https://upfirst.ai/pricing) nude besplatan probni period od 14 dana. Paket Free u LobbyStack-u daje Vam 30 minuta razgovora mesečno i broj telefona besplatno 14 dana, bez kartice. Za konkretne usluge pogledajte [najbolju uslugu odgovaranja na pozive za male firme](/sr/blog/best-answering-service-for-small-business/).
 
 ## Pitanja o usluzi odgovaranja na pozive
 
@@ -143,11 +143,11 @@ Da. PATLive, Ruby, Smith.ai i druge firme koje se javljaju uživo imale su aktue
 
 ### Postoji li besplatna usluga odgovaranja na pozive?
 
-Retko. Paket Free u LobbyStack-u daje Vam 30 minuta razgovora mesečno i broj iz SAD ili Kanade koji 14 dana besplatno odgovara na prave pozive, bez kartice. Plaćeni AI paketi počinju nisko: [Smith.ai AI recepcioner](https://smith.ai/pricing/ai-receptionist) košta $50 mesečno za 25 poziva. Pogledajte [besplatne opcije AI recepcionera](/sr/blog/free-ai-receptionist/).
+Retko. Paket Free u LobbyStack-u daje Vam 30 minuta razgovora mesečno i broj telefona koji 14 dana besplatno odgovara na prave pozive, bez kartice. Plaćeni AI paketi počinju nisko: [Smith.ai AI recepcioner](https://smith.ai/pricing/ai-receptionist) košta $50 mesečno za 25 poziva. Pogledajte [besplatne opcije AI recepcionera](/sr/blog/free-ai-receptionist/).
 
 ### Mogu li da zadržim poslovni broj?
 
-Da. Prosledite postojeći broj usluzi i izaberite pravilo prosleđivanja kod operatera: svi pozivi, prelivanje poziva ili pozivi van radnog vremena. Neke usluge preuzimaju broj i prenosom, a [PATLive](https://www.patlive.com/pricing/) prenosi brojeve besplatno, u oba smera. Uz LobbyStack prosleđujete broj na LobbyStack broj u SAD, Kanadi, Ujedinjenom Kraljevstvu, Australiji ili na Novom Zelandu.
+Da. Prosledite postojeći broj usluzi i izaberite pravilo prosleđivanja kod operatera: svi pozivi, prelivanje poziva ili pozivi van radnog vremena. Neke usluge preuzimaju broj i prenosom, a [PATLive](https://www.patlive.com/pricing/) prenosi brojeve besplatno, u oba smera. Uz LobbyStack prosleđujete broj na LobbyStack broj u SAD, Kanadi, Portoriku, Ujedinjenom Kraljevstvu, Australiji ili na Novom Zelandu.
 
 ### Koja je razlika između usluge odgovaranja na pozive i call centra?
 
@@ -161,4 +161,4 @@ Skoro. Dobavljači zovu virtuelnim recepcionerom uslugu uživo koja radi više o
 
 Izaberite poziv za koji biste najmanje voleli da pođe naopako, na primer hitan slučaj ili novog klijenta koji ne zna tačno šta mu treba. Obavite ga sa svakom uslugom sa svog spiska pre nego što prosledite broj, pa pročitajte šta Vam svaka pošalje posle poziva.
 
-Ako Vam odgovara AI ili hibridno rešenje, isti test možete da uradite sa LobbyStack-om već danas. Paket Free daje Vam 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Kada pozivi zvuče kako treba, paket Starter košta $30 mesečno za 150 minuta, zatim $0.20 po minutu, i uz njega zadržavate broj, sa zakazivanjem u Google Calendar, Cal.com ili Calendly i preusmeravanjem na Vaš tim. Nijedan paket nema naknadu za aktivaciju. [Isprobajte LobbyStack besplatno](https://app.lobbystack.com/sr/signup) ili uporedite pakete na [stranici sa cenama](/sr/pricing/).
+Ako Vam odgovara AI ili hibridno rešenje, isti test možete da uradite sa LobbyStack-om već danas. Paket Free daje Vam 30 minuta razgovora mesečno i broj telefona besplatno 14 dana, bez kartice. Kada pozivi zvuče kako treba, paket Starter košta $30 mesečno za 150 minuta, zatim $0.20 po minutu, i uz njega zadržavate broj, sa zakazivanjem u Google Calendar, Cal.com ili Calendly i preusmeravanjem na Vaš tim. Nijedan paket nema naknadu za aktivaciju. [Isprobajte LobbyStack besplatno](https://app.lobbystack.com/sr/signup) ili uporedite pakete na [stranici sa cenama](/sr/pricing/).
