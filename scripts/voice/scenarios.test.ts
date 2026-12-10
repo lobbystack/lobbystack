@@ -116,6 +116,24 @@ describe("book-before-opening-fr", () => {
   });
 });
 
+describe("staff-preference and self-gender-sr", () => {
+  const named = (name: string) => QUALITY_SCENARIOS.find((scenario) => scenario.name === name)!;
+
+  it("hears a question about which doctor", () => {
+    for (const line of ["Would you like Dr. Patel or Dr. Haddad?", "Do you have a specific doctor in mind?", "Is there a doctor you'd prefer?"]) expect(named("staff-preference").mustSay!.test(line)).toBe(true);
+    expect(named("staff-preference").mustSay!.test("I have Tuesday at 10 or 10:30.")).toBe(false);
+  });
+
+  it("tells feminine forms from masculine ones, in either script", () => {
+    const { mustSay, mustNotSay } = named("self-gender-sr");
+    for (const line of ["Da, spremna sam da vam pomognem.", "Да, спремна сам."]) {
+      expect(mustSay!.test(line)).toBe(true);
+      expect(mustNotSay!.test(line)).toBe(false);
+    }
+    for (const line of ["Da, spreman sam.", "Нисам заузет."]) expect(mustNotSay!.test(line)).toBe(true);
+  });
+});
+
 describe("PROFILE_SCENARIOS", () => {
   const named = (name: string) => findScenarios([name])[0]!;
 

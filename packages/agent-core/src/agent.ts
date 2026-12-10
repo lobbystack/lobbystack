@@ -2,7 +2,7 @@ import { Output, ToolLoopAgent, wrapLanguageModel, type Agent, type LanguageMode
 
 import { isWrittenChannel } from "@lobbystack/shared";
 
-import { toolUse } from "./capabilities";
+import { agentCapabilities, toolUse } from "./capabilities";
 import { completeSentencesMiddleware } from "./completeSentences";
 import { buildAgentInstructions } from "./instructions";
 import { directToolAnswer } from "./live/directAnswer";
@@ -57,9 +57,9 @@ export function createConversationAgent(input: {
   // a step of its own on top: saving never costs the reply.
   const stopWhen: Array<StopCondition<ToolSet>> = [({ steps }) => steps.length >= stepBudget(steps), ({ steps }) => repliedWhileSaving(steps.at(-1))];
   if (input.directToolAnswers) stopWhen.push(({ steps }) => directToolAnswer(steps.at(-1)) !== undefined);
-  const tools = createAgentTools(input.context);
   // With structured answers, the question goes in the answer instead of a tool call.
-  const savesInAnswer = Boolean(input.structuredLiveAnswers && tools[SAVE_TOOL]);
+  const savesInAnswer = Boolean(input.structuredLiveAnswers) && agentCapabilities(input.context.snapshot, input.context).tools.includes(SAVE_TOOL);
+  const tools = createAgentTools(input.context, { savesInAnswer });
   if (savesInAnswer) delete tools[SAVE_TOOL];
   const written = isWrittenChannel(input.context.channel);
   // OpenAI can tell one business's requests from another's without learning which business sent them.

@@ -236,34 +236,41 @@ describe("live delegation", () => {
       expect(domain.recordUnansweredQuestion).not.toHaveBeenCalled();
     });
 
-    it("saves nothing for an answer that has it, or after a search that found nothing or failed", async () => {
+    it("saves nothing for an answer that has it, or after a search that failed", async () => {
       await delegate([reply(JSON.stringify({ ...fields, answer: "No, the clinic uses GPT-Live.", unansweredQuestion: "" }))], "Do you use VoxForge?", { structuredLiveAnswers: true });
-      for (const outcome of ["empty", "unavailable"]) {
-        domain.searchKnowledgeEvidence.mockResolvedValueOnce({ outcome, matches: [] });
-        await delegate([toolCall("searchKnowledge", { query: "allergy testing" }), reply(JSON.stringify(fields))], "Do you do allergy testing?", { structuredLiveAnswers: true });
-      }
-      // The empty search saved its own query, as it does on every channel.
-      await vi.waitFor(() => expect(domain.recordUnansweredQuestion).toHaveBeenCalledTimes(1));
-      expect(domain.recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ question: "allergy testing" }));
+      domain.searchKnowledgeEvidence.mockResolvedValueOnce({ outcome: "unavailable", matches: [] });
+      await delegate([toolCall("searchKnowledge", { query: "allergy testing" }), reply(JSON.stringify(fields))], "Do you do allergy testing?", { structuredLiveAnswers: true });
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(domain.recordUnansweredQuestion).not.toHaveBeenCalled();
     });
 
-    // After an empty search, the agent searches once more in other words. Each
-    // search, and the answer's question, put the same question on the list.
+    // A search that found nothing saved its own query, so a general question
+    // answered from general knowledge, such as what a root canal is, reached
+    // the list. On a call, the answer decides.
+    it("saves nothing after a search that found nothing when the answer gave a general answer", async () => {
+      domain.searchKnowledgeEvidence.mockResolvedValueOnce({ outcome: "empty", matches: [] });
+      await delegate([toolCall("searchKnowledge", { query: "root canal" }), reply(JSON.stringify({ ...fields, answer: "In general, a root canal treats the inside of a tooth.", nextStep: "", nextStepOffersMessage: false, unansweredQuestion: "" }))], "What's a root canal?", { structuredLiveAnswers: true });
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(domain.recordUnansweredQuestion).not.toHaveBeenCalled();
+    });
+
+    // After an empty search, the agent searches once more in other words. The
+    // answer's question goes on the list once, in the team's words.
     const search = (query: string, id: string): LanguageModelV4GenerateResult => ({ ...toolCall("searchKnowledge", { query }), content: [{ type: "tool-call", toolCallId: id, toolName: "searchKnowledge", input: JSON.stringify({ query }) }] });
     it.each([
       ["found nothing either", { outcome: "empty", matches: [] }],
       ["found passages that don't answer", { outcome: "found", matches: [{ title: "Services", content: "Checkups and vaccinations." }] }],
-    ])("saves one question when a search found nothing and the next %s", async (_case, second) => {
+    ])("saves the answer's question once when a search found nothing and the next %s", async (_case, second) => {
       domain.searchKnowledgeEvidence.mockResolvedValueOnce({ outcome: "empty", matches: [] }).mockResolvedValueOnce(second as never);
       await delegate([search("allergy testing", "call_1"), search("allergy panel", "call_2"), reply(JSON.stringify(fields))], "Do you do allergy testing?", { structuredLiveAnswers: true });
 
       await vi.waitFor(() => expect(domain.recordUnansweredQuestion).toHaveBeenCalled());
       await new Promise((resolve) => setTimeout(resolve, 20));
       expect(domain.recordUnansweredQuestion).toHaveBeenCalledTimes(1);
-      expect(domain.recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ question: "allergy testing" }));
+      expect(domain.recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ question: "Do you do allergy testing?" }));
     });
 
-    it("saves one question when two searches in the same step found nothing", async () => {
+    it("saves the answer's question once when two searches in the same step found nothing", async () => {
       domain.searchKnowledgeEvidence.mockResolvedValueOnce({ outcome: "empty", matches: [] }).mockResolvedValueOnce({ outcome: "empty", matches: [] });
       const both = { ...search("allergy testing", "call_1"), content: [...search("allergy testing", "call_1").content, ...search("allergy panel", "call_2").content] };
       await delegate([both, reply(JSON.stringify(fields))], "Do you do allergy testing?", { structuredLiveAnswers: true });
@@ -271,6 +278,7 @@ describe("live delegation", () => {
       await vi.waitFor(() => expect(domain.recordUnansweredQuestion).toHaveBeenCalled());
       await new Promise((resolve) => setTimeout(resolve, 20));
       expect(domain.recordUnansweredQuestion).toHaveBeenCalledTimes(1);
+      expect(domain.recordUnansweredQuestion).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ question: "Do you do allergy testing?" }));
     });
   });
 

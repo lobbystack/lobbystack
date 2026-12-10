@@ -233,7 +233,13 @@ export function unansweredQuestionRecorder(context: AgentToolContext): (question
   };
 }
 
-export function createAgentTools(context: AgentToolContext): ToolSet {
+/**
+ * The agent's tools for a conversation. With `savesInAnswer`, a call's
+ * structured answer names the unanswered question, so a search that finds
+ * nothing doesn't save its own query: on a general question it saved one the
+ * answer gave from general knowledge.
+ */
+export function createAgentTools(context: AgentToolContext, { savesInAnswer = false }: { savesInAnswer?: boolean } = {}): ToolSet {
   const { domain, snapshot } = context;
   const businessId = snapshot.businessId;
   // A projected snapshot names its agent. A flat one is the default agent.
@@ -331,7 +337,7 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
       execute: async ({ query, restatements }, { messages }) => {
         const result = await searchKnowledge(query, restatements);
         // "empty" means the search ran and found nothing; "unavailable" is our failure, not a gap in the knowledge.
-        if (result.outcome === "empty") saveOncePerRequest(messages, query);
+        if (result.outcome === "empty" && !savesInAnswer) saveOncePerRequest(messages, query);
         return result;
       },
     }),

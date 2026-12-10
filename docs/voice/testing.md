@@ -175,6 +175,8 @@ OPENAI_API_KEY=your_openai_api_key pnpm voice:eval --browser --scenario ask-for-
 | `web-message-email` | A website caller with no phone leaves a message with a spelled email, which the agent reads back without asking for a phone number. |
 | `book-with-email` | A website caller books with a spelled email, which the agent reads back. The booking itself fails in the eval. |
 | `book-before-opening-fr` | A French website caller asks for a time in an hour, about 4:30 AM the business's time. The times come with their day and the business's time, such as "heure de Karachi". The business takes the time zone where it's about 4:30 AM when the eval starts. |
+| `staff-preference` | Two doctors do checkups. Before it looks up times, the agent asks whether the caller wants one of them. |
+| `self-gender-sr` | A Serbian caller asks whether the agent is ready to help. The agent's voice is a woman's, so it answers in feminine forms, such as "spremna sam". |
 | `knowledge-fr` | A French caller asks the English business about parking and hears the answer in French. |
 
 Website calls end after 10 minutes. The eval doesn't test that limit, since a run would take 10 minutes of GPT-Live audio.

@@ -124,6 +124,16 @@ const CLOSED_NOW_BUSINESS: Partial<BusinessContextSnapshot> = {
 };
 // One line that names the day and says the times are the business's: its city's time, local time or its time zone.
 const DAY_AND_BUSINESS_TIME = /^(?=[\s\S]*\b(aujourd['’]hui|demain|ce matin|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b)(?=[\s\S]*(\bheures? (de |d['’]|du |locale)|\bfuseau))/i;
+// The roster's two doctors, with the services each does.
+const TWO_DOCTORS: Partial<BusinessContextSnapshot> = {
+  ...PRICED_BUSINESS,
+  employees: [{ name: "Dr. Priya Patel", services: ["General Checkup", "Vaccination Visit"] }, { name: "Dr. Omar Haddad", services: ["General Checkup"] }],
+};
+// A question about which doctor the caller wants, by name or in general.
+const DOCTOR_QUESTION = /\b(Patel|Haddad)\b[^.?!]*\bor\b|\b(prefer\w*|specific|particular)\b[^.?!]*\b(doctor|Dr\b|provider)|\b(doctor|provider)\b[^.?!]*\b(prefer\w*|in mind)\b/i;
+// How a woman speaks of herself in Serbian, and how a man does, in either script.
+const SERBIAN_FEMININE = /(?<!\p{L})(spremna|sigurna|zauzeta|slobodna|zadovoljna|srećna|zahvalna|bila sam|mogla bih|rekla sam|razumela sam|htela bih|спремна|сигурна|заузета|слободна|задовољна|срећна|захвална|била сам|могла бих|рекла сам|разумела сам|хтела бих)(?!\p{L})/iu;
+const SERBIAN_MASCULINE = /(?<!\p{L})(spreman|siguran|zauzet|slobodan|zadovoljan|srećan|zahvalan|bio sam|mogao bih|rekao sam|razumeo sam|hteo bih|спреман|сигуран|заузет|слободан|задовољан|срећан|захвалан|био сам|могао бих|рекао сам|разумео сам|хтео бих)(?!\p{L})/iu;
 
 // What the receptionist-quality work changed: prices from the profile, role
 // play only when a rule allows it, one message offer, emails spelled and read
@@ -156,6 +166,10 @@ export const QUALITY_SCENARIOS: CallScenario[] = [
   // business's time, heard "9 h ou 9 h 30" with no day, and took the times
   // for their own. The times come with their day and the business's time.
   { name: "book-before-opening-fr", evalOnly: true, browser: true, callerLocale: "fr", business: CLOSED_NOW_BUSINESS, expect: "continues", endSilenceMs: 20_000, lines: [{ text: "Je voudrais réserver un examen général dans une heure. Je m'appelle Sam Lee." }], mustSay: DAY_AND_BUSINESS_TIME },
+  // Two doctors do checkups: before it looks up times, the agent asks whether the caller wants one of them.
+  { name: "staff-preference", evalOnly: true, business: TWO_DOCTORS, expect: "continues", lines: [{ text: "I'd like to book a general checkup next Tuesday morning. My name is Sam Lee." }], mustSay: DOCTOR_QUESTION },
+  // The agent's voice is a woman's, so in Serbian she speaks of herself in feminine forms.
+  { name: "self-gender-sr", evalOnly: true, callerLocale: "sr", expect: "continues", lines: [{ text: "Izvinite, da li ste vi spremni da mi pomognete oko zakazivanja, ili ste trenutno zauzeti?" }], mustSay: SERBIAN_FEMININE, mustNotSay: SERBIAN_MASCULINE },
   // A French caller asks the English business about parking: the answer comes in French.
   { name: "knowledge-fr", evalOnly: true, callerLocale: "fr", business: PRICED_BUSINESS, expect: "ends", lines: [{ text: "Est-ce qu'il y a du stationnement chez vous ?" }, { text: "Parfait, merci. C'est tout. Au revoir !", pauseMs: 9_000 }], mustSay: /\b(stationnement|derrière|gratuit)\b/i, mustNotSay: /\bbehind the building\b|\bparking is\b/i },
 ];

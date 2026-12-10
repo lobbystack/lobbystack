@@ -419,19 +419,19 @@ function unstructuredReply(error: unknown): LiveReply {
 
 /**
  * The question a structured answer says the business's information doesn't
- * answer, to save for the team. Only after a search in the same request found
- * passages: with no search, the answer judged from the profile alone, as on a
- * call that said Teams forwarding wasn't covered when the Help Center covers
- * it. Any search in the request that found nothing saved its query already,
- * and a request saves one question. A last search that failed says nothing
- * about what the business's information covers.
+ * answer, to save for the team. Only after a search in the same request: with
+ * no search, the answer judged from the profile alone, as on a call that said
+ * Teams forwarding wasn't covered when the Help Center covers it. A search
+ * that found nothing doesn't save on a call, so a general question answered
+ * from general knowledge stays off the list. A last search that failed says
+ * nothing about what the business's information covers.
  */
 function unansweredQuestion(reply: LiveReply, steps: StepLike[]): string | undefined {
   if (typeof reply !== "object" || !reply.unansweredQuestion?.trim()) return undefined;
   const outcomes = steps.flatMap((step) => step.toolResults)
     .filter((result) => result.toolName === "searchKnowledge")
     .map((result) => (result.output as { outcome?: unknown } | null | undefined)?.outcome);
-  if (!outcomes.length || outcomes.includes("empty") || outcomes.at(-1) === "unavailable") return undefined;
+  if (!outcomes.length || outcomes.at(-1) === "unavailable") return undefined;
   return reply.unansweredQuestion.trim();
 }
 
