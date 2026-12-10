@@ -1,7 +1,9 @@
 ---
-title: "Best open-source AI phone answering services"
-description: "Compare open-source AI phone answering services for self-hosting: Asterisk agents, LiveKit voice stacks, and full receptionist platforms."
+title: "Best open-source options for building an AI phone receptionist"
+seoTitle: "Open-source options for a basic AI phone receptionist"
+description: "Open-source options for building a basic AI phone receptionist: Asterisk agents, a LiveKit starter and a full receptionist platform, with licenses checked December 2026."
 pubDate: 2026-07-08T10:00:00-04:00
+updatedDate: 2026-12-09T09:00:00-05:00
 author: "LobbyStack Team"
 category: "Guides"
 featured: false
@@ -10,11 +12,11 @@ locale: "en"
 canonicalSlug: "best-open-source-ai-phone-answering-services"
 ---
 
-Most businesses searching for an **open source AI phone answering service** are not looking for a weekend hackathon project. They want fewer missed calls, cleaner booking handoffs, and a stack they can inspect, host, and change without waiting on a vendor roadmap.
+Yes, there are open-source options for building a basic AI phone receptionist. AIReceptionist (AGPL-3.0) connects a phone line to OpenAI's Realtime voice through LiveKit, AVA (MIT) adds a voice agent to Asterisk, and LobbyStack (MIT) adds booking, transcripts and dashboards around the call. Most businesses searching for an **open source AI phone answering service** want fewer missed calls, cleaner booking handoffs, and a stack they can inspect, host, and change without waiting on a vendor roadmap.
 
 The open-source side of this market splits into two camps. Some projects give you a voice agent you wire into Asterisk or LiveKit. Others ship closer to an open-source virtual receptionist: transcripts, dashboards, booking, notifications, and business rules. Picking the wrong camp is the usual mistake. You download a voice repo, get a decent demo, then realize you still need calendars, call logs, staff review, and escalation logic before anyone trusts it with a real phone line.
 
-This guide compares the strongest open-source options as of mid-2026, with plain criteria so you can match a project to your phone setup and your team's appetite for ops work.
+This guide compares the strongest options, with licenses checked on December 9, 2026, and plain criteria so you can match a project to your phone setup and your team's appetite for ops work.
 
 ## How to judge an open-source phone answering stack
 
@@ -50,7 +52,7 @@ Choose LobbyStack when your problem is "answer calls and finish the work," not "
 
 ### AVA (Asterisk AI voice agent): best for existing Asterisk / FreePBX shops
 
-**GitHub:** [hkjarral/Asterisk-AI-Voice-Agent](https://github.com/hkjarral/Asterisk-AI-Voice-Agent)
+**GitHub:** [hkjarral/AVA-AI-Voice-Agent-for-Asterisk](https://github.com/hkjarral/AVA-AI-Voice-Agent-for-Asterisk)
 
 **License:** MIT
 
@@ -66,7 +68,7 @@ Choose AVA when Asterisk is already your phone system and you want maximum contr
 
 **GitHub:** [BB-AI-Arena/helix-ai-virtual-receptionist](https://github.com/BB-AI-Arena/helix-ai-virtual-receptionist)
 
-**License:** MIT
+**License:** a paid Helix Suite license for releases from November 26, 2026. Copies released before then stay under MIT.
 
 **Best for:** Operators who want Asterisk-based answering without sending speech or LLM traffic to external APIs
 
@@ -74,7 +76,7 @@ Helix targets the receptionist job more directly than a bare voice agent. It run
 
 The tradeoff is hardware and tuning. Local voice on CPU can feel slow. GPU helps. You will also own more of the product polish yourself.
 
-Choose Helix when privacy, predictable costs, and Asterisk-native routing matter more than plugging into the latest hosted speech model on day one.
+Choose Helix when privacy, predictable costs, and Asterisk-native routing matter more than plugging into the latest hosted speech model on day one, and you're ready to pay for a license.
 
 ### AIReceptionist: best minimal OpenAI Realtime + LiveKit stack
 
@@ -110,7 +112,7 @@ Choose Hearthline when your calls are trade-specific and you want open code aime
 | --- | --- | --- | --- | --- |
 | LobbyStack | Twilio / voice gateway | Realtime voice stack | Full receptionist platform | Production-oriented monorepo |
 | AVA | Asterisk / FreePBX | Modular STT/LLM/TTS or realtime | Voice agent + admin UI | Large community, frequent releases |
-| Helix | Asterisk ARI | Local STT/LLM/TTS | Receptionist features + dashboard | Newer, local-first focus |
+| Helix | Asterisk ARI | Local STT/LLM/TTS | Receptionist features + dashboard | Paid license since November 2026 |
 | AIReceptionist | LiveKit + SIP trunk | OpenAI Realtime speech-to-speech | Voice agent config | Small, focused codebase |
 | Hearthline | Vapi + Twilio | Provider-hosted voice | Home-service front desk | Vertical product, active development |
 
@@ -128,7 +130,7 @@ If you are deciding between building, buying, and self-hosting, pair this list w
 ## Practical next steps
 
 1. **Write down your top five call types** (booking, quote, emergency, existing customer, spam) and the outcome each one needs.
-2. **Match telephony first.** Asterisk shop → AVA or Helix. Twilio/LiveKit shop → AIReceptionist or LobbyStack. Home services → shortlist Hearthline.
+2. **Match telephony first.** Asterisk shop → AVA, or Helix with a paid license. Twilio/LiveKit shop → AIReceptionist or LobbyStack. Home services → shortlist Hearthline.
 3. **Run the five-call test** on every finalist before you forward a production number.
 4. **Decide who owns ops.** Self-hosting needs someone who will patch, monitor, and replay bad calls weekly.
 
@@ -138,7 +140,7 @@ The best **open source AI phone answering service** for you is the one that matc
 
 - Need a full receptionist product you can self-host or run in the cloud → **LobbyStack**
 - Need maximum Asterisk flexibility → **AVA**
-- Need local voice on Asterisk without cloud AI dependencies → **Helix**
+- Need local voice on Asterisk without cloud AI dependencies → **AVA** on its local pipeline, or **Helix** with a paid license
 - Need a slim Realtime voice agent on LiveKit → **AIReceptionist**
 - Need a home-service front desk → **Hearthline**
 

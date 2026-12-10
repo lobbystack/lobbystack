@@ -82,8 +82,8 @@ Los dos productos al 9 de octubre de 2026:
 | Minutos incluidos | 100 | 150 en Starter, 500 en Pro ($100) |
 | Excedente | $0.50 el minuto | $0.20 el minuto en Starter, $0.18 en Pro |
 | Cómo cuenta los minutos | Redondea cada llamada a los 30 segundos siguientes | Por segundo; no cuentan las llamadas de menos de 10 segundos ni las de spam que corta la recepcionista |
-| Opción gratuita | Prueba de 14 días | Plan Free con 30 minutos de voz al mes, sin tarjeta, número de EE. UU. o Canadá gratis durante 14 días |
-| Número de teléfono | Incluye un número nuevo, o usted porta el suyo | Un número en Starter y Pro, en Estados Unidos, Canadá, el Reino Unido, Australia o Nueva Zelanda |
+| Opción gratuita | Prueba de 14 días | Plan Free con 30 minutos de voz al mes, sin tarjeta, número de teléfono gratis durante 14 días |
+| Número de teléfono | Incluye un número nuevo, o usted porta el suyo | Un número en Starter y Pro, en Estados Unidos, Canadá, Puerto Rico, el Reino Unido, Australia o Nueva Zelanda |
 | Funciona con su número actual | Sí, por desvío o SIP | Sí, con el desvío de llamadas de su operador |
 | Idiomas de quien llama | Inglés, español, francés, italiano, alemán y portugués, según sus preguntas frecuentes, con más anunciados como próximos; cambia de idioma durante la llamada | Habla más de 70 idiomas con OpenAI GPT-Live |
 | Calendarios | Google y Outlook | Google Calendar, Cal.com y Calendly |
@@ -134,7 +134,7 @@ RingCentral vende AIR en Canadá como plan independiente o como complemento. En 
 
 Precios en dólares canadienses (C$), libras esterlinas (£) y dólares australianos (A$), según las páginas de precios regionales de RingCentral.
 
-LobbyStack factura en dólares estadounidenses en todos los planes: $30 al mes por Starter y $100 por Pro. Ofrece números locales, y números gratuitos donde haya disponibilidad, en Estados Unidos, Canadá, el Reino Unido, Australia y Nueva Zelanda. En LobbyStack Cloud, las confirmaciones y los recordatorios de citas llegan solo a números de Estados Unidos y Canadá, y las alertas por SMS a su equipo necesitan un móvil de Estados Unidos o Canadá. LobbyStack igual contesta las llamadas de un negocio del Reino Unido o de Australia y reserva sus citas, pero quien llame desde un móvil británico o australiano no recibirá mensajes de confirmación ni de recordatorio.
+LobbyStack factura en dólares estadounidenses en todos los planes: $30 al mes por Starter y $100 por Pro. Ofrece números locales en Estados Unidos, Canadá, Puerto Rico y Nueva Zelanda, y números móviles en el Reino Unido y Australia. En LobbyStack Cloud, las confirmaciones y los recordatorios de citas llegan solo a números de Estados Unidos y Canadá, y las alertas por SMS a su equipo necesitan un móvil de Estados Unidos o Canadá. LobbyStack igual contesta las llamadas de un negocio del Reino Unido o de Australia y reserva sus citas, pero quien llame desde un móvil británico o australiano no recibirá mensajes de confirmación ni de recordatorio.
 
 ## ¿Cómo se compara AIR con las recepcionistas con IA de otros proveedores de telefonía?
 
@@ -149,7 +149,7 @@ Si quiere una tabla más amplia con proveedores que nacieron como productos de I
 
 ### ¿Vale la pena una recepcionista con IA?
 
-Depende de cuántas llamadas pierde y de lo que vale para usted un trabajo reservado. [Calcule lo que le cuestan las llamadas perdidas](/es/missed-call-revenue-calculator/) y revise [cuándo se paga sola una recepcionista con IA](/es/blog/ai-receptionist-savings/). Para probar una con sus propias preguntas, el plan gratuito de LobbyStack le da 30 minutos de voz al mes y un número de EE. UU. o Canadá durante 14 días, y RingCentral ofrece una prueba de AIR de 14 días.
+Depende de cuántas llamadas pierde y de lo que vale para usted un trabajo reservado. [Calcule lo que le cuestan las llamadas perdidas](/es/missed-call-revenue-calculator/) y revise [cuándo se paga sola una recepcionista con IA](/es/blog/ai-receptionist-savings/). Para probar una con sus propias preguntas, el plan gratuito de LobbyStack le da 30 minutos de voz al mes y un número de teléfono durante 14 días, y RingCentral ofrece una prueba de AIR de 14 días.
 
 ## Qué preguntar a RingCentral antes de comprar
 
@@ -176,7 +176,7 @@ Después haga las mismas tres llamadas de prueba en AIR y en LobbyStack: alguien
 
 LobbyStack le conviene si quiere pagar menos por minuto y probar gratis antes:
 
-- Free le da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta.
+- Free le da 30 minutos de voz al mes y un número de teléfono gratis durante 14 días, sin tarjeta.
 - Starter cuesta $30 por 150 minutos y después $0.20 el minuto, contados por segundo. No cuentan las llamadas de menos de 10 segundos ni las que la recepcionista corta por spam.
 - La recepcionista habla más de 70 idiomas con OpenAI GPT-Live, incluidos el español y el serbio.
 - Reserva en Google Calendar, Cal.com o Calendly y, si quien llama acepta, le envía por SMS una confirmación y un recordatorio 24 horas antes de la cita, a números de Estados Unidos y Canadá.

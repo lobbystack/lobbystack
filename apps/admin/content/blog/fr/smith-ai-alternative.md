@@ -21,7 +21,7 @@ Smith.ai associe l'IA à un réseau de réceptionnistes en Amérique du Nord. Lo
 
 | Critère | Smith.ai AI Receptionist | LobbyStack |
 | --- | --- | --- |
-| Quota gratuit | 25 appels, carte requise | 30 minutes vocales par mois, sans carte, numéro américain ou canadien gratuit pendant 14 jours |
+| Quota gratuit | 25 appels, carte requise | 30 minutes vocales par mois, sans carte, numéro de téléphone gratuit pendant 14 jours |
 | Entrée payante | Pro dès 150 $ pour 75 appels | Starter à 30 $ pour 150 minutes |
 | Relais humain | Réseau d'agents, certaines tâches facturées par appel | Équipe que vous configurez |
 | Langues | Anglais et espagnol annoncés | Parle plus de 70 langues |

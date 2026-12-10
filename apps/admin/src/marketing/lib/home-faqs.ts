@@ -40,7 +40,7 @@ export const homeFaqs: FaqItem[] = [
   {
     question: "How much does an AI receptionist cost?",
     answer:
-      "LobbyStack's free plan includes 30 voice minutes a month and a US or Canadian number for 14 days. Paid plans start at $30 per month for Starter and $100 per month for Pro, with usage-based overages. Enterprise pricing covers higher volume and self-hosted support.",
+      "LobbyStack's free plan includes 30 voice minutes a month and a phone number for 14 days. Paid plans start at $30 per month for Starter and $100 per month for Pro, with usage-based overages. Enterprise pricing covers higher volume and self-hosted support.",
   },
   {
     question: "How is LobbyStack different from a call tree or voicemail?",
@@ -90,7 +90,7 @@ export const homeFaqsFr: FaqItem[] = [
   {
     question: "Combien coûte un réceptionniste IA ?",
     answer:
-      "Le forfait gratuit de LobbyStack comprend 30 minutes vocales par mois et un numéro américain ou canadien pendant 14 jours. Les forfaits payants démarrent à 30 $/mois pour Starter et 100 $/mois pour Pro, avec des dépassements à l'usage. Enterprise couvre les volumes plus élevés et l'accompagnement à l'auto-hébergement.",
+      "Le forfait gratuit de LobbyStack comprend 30 minutes vocales par mois et un numéro de téléphone pendant 14 jours. Les forfaits payants démarrent à 30 $/mois pour Starter et 100 $/mois pour Pro, avec des dépassements à l'usage. Enterprise couvre les volumes plus élevés et l'accompagnement à l'auto-hébergement.",
   },
   {
     question:
@@ -141,7 +141,7 @@ export const homeFaqsEs: FaqItem[] = [
   {
     question: "¿Cuánto cuesta una recepcionista con IA?",
     answer:
-      "El plan gratuito de LobbyStack incluye 30 minutos de voz al mes y un número de EE. UU. o Canadá durante 14 días. Los planes de pago empiezan en $30 al mes para Starter y $100 al mes para Pro, con cargos adicionales según el uso. Enterprise ofrece precios para mayor volumen y soporte de autoalojamiento.",
+      "El plan gratuito de LobbyStack incluye 30 minutos de voz al mes y un número de teléfono durante 14 días. Los planes de pago empiezan en $30 al mes para Starter y $100 al mes para Pro, con cargos adicionales según el uso. Enterprise ofrece precios para mayor volumen y soporte de autoalojamiento.",
   },
   {
     question:
@@ -190,7 +190,7 @@ export const homeFaqsSr: FaqItem[] = [
   {
     question: "Koliko košta AI recepcioner?",
     answer:
-      "Besplatan LobbyStack paket uključuje 30 minuta razgovora mesečno i broj iz SAD ili Kanade tokom 14 dana. Plaćeni paketi počinju od $30 mesečno za Starter i $100 mesečno za Pro, uz dodatnu naplatu prema potrošnji. Enterprise cene su dostupne za veći obim poziva i podršku za samostalno hostovanje.",
+      "Besplatan LobbyStack paket uključuje 30 minuta razgovora mesečno i broj telefona tokom 14 dana. Plaćeni paketi počinju od $30 mesečno za Starter i $100 mesečno za Pro, uz dodatnu naplatu prema potrošnji. Enterprise cene su dostupne za veći obim poziva i podršku za samostalno hostovanje.",
   },
   {
     question:

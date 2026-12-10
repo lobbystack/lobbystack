@@ -85,7 +85,7 @@ Vaš proizvod već čuva veliki deo ovih podataka. Povežite usluge kupca sa `PO
 
 ## Korak 4: Kupite broj telefona
 
-Pretražite, pa preuzmite ponudu u roku od 5 minuta. LobbyStack prodaje brojeve u Sjedinjenim Državama, Kanadi i Portoriku:
+Pretražite, pa preuzmite ponudu u roku od 5 minuta. LobbyStack prodaje brojeve u Sjedinjenim Državama, Kanadi, Portoriku, Ujedinjenom Kraljevstvu, Australiji i na Novom Zelandu:
 
 ```bash
 curl https://app.lobbystack.com/api/v1/phone-numbers/search \

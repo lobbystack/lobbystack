@@ -1,7 +1,9 @@
 ---
-title: "Najbolji open-source AI servisi za pozive"
-description: "Uporedite open-source AI servise za odgovaranje na telefonske pozive koje možete samostalno hostovati: Asterisk agenti, LiveKit glasovni sistemi i kompletne platforme za recepciju."
+title: "Open-source opcije za izradu AI telefonskog recepcionera"
+seoTitle: "Open-source AI recepcioner za telefon: opcije za izradu"
+description: "Open-source opcije za izradu jednostavnog AI telefonskog recepcionera: Asterisk agenti, LiveKit osnova i kompletna platforma, sa licencama proverenim u decembru 2026."
 pubDate: 2026-07-08T10:00:00-04:00
+updatedDate: 2026-12-09T09:00:00-05:00
 author: "LobbyStack tim"
 category: "Vodiči"
 featured: false
@@ -10,11 +12,11 @@ locale: "sr"
 canonicalSlug: "best-open-source-ai-phone-answering-services"
 ---
 
-Većina firmi koja traži **open-source AI servis za odgovaranje na telefonske pozive** ne traži projekat za vikend hakaton. Žele manje propuštenih poziva, urednije predavanje zakazivanja i sistem koji mogu da pregledaju, hostuju i menjaju bez čekanja na plan razvoja nekog dobavljača.
+Da, postoje open-source opcije za izradu jednostavnog AI telefonskog recepcionera. AIReceptionist (AGPL-3.0) povezuje telefonsku liniju sa OpenAI Realtime glasom preko LiveKita, AVA (MIT) dodaje glasovnog agenta u Asterisk, a LobbyStack (MIT) oko poziva dodaje zakazivanje, transkripte i kontrolne table. Većina firmi koja traži **open-source AI servis za odgovaranje na telefonske pozive** želi manje propuštenih poziva, urednije predavanje zakazivanja i sistem koji mogu da pregledaju, hostuju i menjaju bez čekanja na plan razvoja nekog dobavljača.
 
 Open-source deo ovog tržišta deli se na dva tabora. Neki projekti Vam daju glasovnog agenta koga povezujete sa Asteriskom ili LiveKitom. Drugi su bliži open-source virtuelnom recepcioneru: transkripti, kontrolne table, zakazivanje, obaveštenja i poslovna pravila. Izbor pogrešnog tabora je uobičajena greška. Preuzmete glasovni repozitorijum, dobijete pristojan demo, a onda shvatite da Vam i dalje trebaju kalendari, evidencija poziva, pregled od strane osoblja i logika eskalacije pre nego što mu iko poveri pravu telefonsku liniju.
 
-Ovaj vodič poredi najjače open-source opcije sredinom 2026. godine, uz jednostavne kriterijume, kako biste projekat uskladili sa svojim telefonskim sistemom i sa tim koliko je Vaš tim spreman da se bavi održavanjem.
+Ovaj vodič poredi najjače opcije, sa licencama proverenim 9. decembra 2026, uz jednostavne kriterijume, kako biste projekat uskladili sa svojim telefonskim sistemom i sa tim koliko je Vaš tim spreman da se bavi održavanjem.
 
 ## Kako proceniti open-source sistem za odgovaranje na pozive
 
@@ -50,7 +52,7 @@ Izaberite LobbyStack kada je Vaš problem „odgovoriti na pozive i završiti po
 
 ### AVA (Asterisk AI voice agent): najbolje za postojeća Asterisk / FreePBX okruženja
 
-**GitHub:** [hkjarral/Asterisk-AI-Voice-Agent](https://github.com/hkjarral/Asterisk-AI-Voice-Agent)
+**GitHub:** [hkjarral/AVA-AI-Voice-Agent-for-Asterisk](https://github.com/hkjarral/AVA-AI-Voice-Agent-for-Asterisk)
 
 **Licenca:** MIT
 
@@ -66,7 +68,7 @@ Izaberite AVA kada je Asterisk već Vaš telefonski sistem i želite maksimalnu 
 
 **GitHub:** [BB-AI-Arena/helix-ai-virtual-receptionist](https://github.com/BB-AI-Arena/helix-ai-virtual-receptionist)
 
-**Licenca:** MIT
+**Licenca:** plaćena Helix Suite licenca za verzije objavljene od 26. novembra 2026. Kopije objavljene ranije ostaju pod MIT licencom.
 
 **Najbolje za:** Operatere koji žele odgovaranje na pozive preko Asteriska bez slanja govora ili LLM saobraćaja spoljnim API servisima
 
@@ -74,7 +76,7 @@ Helix direktnije cilja posao recepcionera nego običan glasovni agent. Radi na A
 
 Kompromis su hardver i podešavanje. Lokalni glas na procesoru može delovati sporo. Grafička kartica pomaže. Takođe ćete sami morati da doradite veći deo proizvoda.
 
-Izaberite Helix kada su Vam privatnost, predvidivi troškovi i usmeravanje izvorno u Asterisku važniji od povezivanja sa najnovijim hostovanim govornim modelom od prvog dana.
+Izaberite Helix kada su Vam privatnost, predvidivi troškovi i usmeravanje izvorno u Asterisku važniji od povezivanja sa najnovijim hostovanim govornim modelom od prvog dana, i spremni ste da platite licencu.
 
 ### AIReceptionist: najbolji minimalni OpenAI Realtime + LiveKit sistem
 
@@ -110,7 +112,7 @@ Izaberite Hearthline kada su Vaši pozivi specifični za zanat i želite otvoren
 | --- | --- | --- | --- | --- |
 | LobbyStack | Twilio / glasovni gateway | Realtime glasovni sistem | Kompletna platforma za recepciju | Monorepo usmeren na produkciju |
 | AVA | Asterisk / FreePBX | Modularni STT/LLM/TTS ili realtime | Glasovni agent + administratorski interfejs | Velika zajednica, česta izdanja |
-| Helix | Asterisk ARI | Lokalni STT/LLM/TTS | Funkcije recepcionera + kontrolna tabla | Noviji, fokus na lokalni rad |
+| Helix | Asterisk ARI | Lokalni STT/LLM/TTS | Funkcije recepcionera + kontrolna tabla | Plaćena licenca od novembra 2026 |
 | AIReceptionist | LiveKit + SIP trunk | OpenAI Realtime speech-to-speech | Konfiguracija glasovnog agenta | Mali, fokusiran kod |
 | Hearthline | Vapi + Twilio | Glas koji hostuje dobavljač | Recepcija za kućne usluge | Proizvod za određenu delatnost, aktivan razvoj |
 
@@ -128,7 +130,7 @@ Ako birate između pravljenja, kupovine i samostalnog hostovanja, uz ovu listu p
 ## Praktični sledeći koraci
 
 1. **Zapišite pet najčešćih vrsta poziva** (zakazivanje, ponuda, hitan slučaj, postojeći klijent, spam) i ishod koji je potreban za svaku.
-2. **Prvo uskladite telefoniju.** Asterisk okruženje → AVA ili Helix. Twilio/LiveKit okruženje → AIReceptionist ili LobbyStack. Kućne usluge → stavite Hearthline u uži izbor.
+2. **Prvo uskladite telefoniju.** Asterisk okruženje → AVA, ili Helix uz plaćenu licencu. Twilio/LiveKit okruženje → AIReceptionist ili LobbyStack. Kućne usluge → stavite Hearthline u uži izbor.
 3. **Uradite test od pet poziva** sa svakim finalistom pre nego što preusmerite broj koji se koristi u produkciji.
 4. **Odlučite ko je zadužen za održavanje.** Samostalno hostovanje traži nekoga ko će svake nedelje instalirati zakrpe, pratiti sistem i preslušavati loše pozive.
 
@@ -138,7 +140,7 @@ Najbolji **open-source AI servis za odgovaranje na telefonske pozive** za Vas je
 
 - Treba Vam kompletan proizvod za recepciju koji možete samostalno hostovati ili koristiti u oblaku → **LobbyStack**
 - Treba Vam maksimalna fleksibilnost u Asterisku → **AVA**
-- Treba Vam lokalni glas na Asterisku bez zavisnosti od AI u oblaku → **Helix**
+- Treba Vam lokalni glas na Asterisku bez zavisnosti od AI u oblaku → **AVA** sa lokalnim lancem obrade, ili **Helix** uz plaćenu licencu
 - Treba Vam vitak Realtime glasovni agent na LiveKitu → **AIReceptionist**
 - Treba Vam recepcija za kućne usluge → **Hearthline**
 

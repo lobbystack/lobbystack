@@ -62,7 +62,7 @@ Si su agencia ya paga $297 por HighLevel, su opción por minuto cuesta menos sob
 
 **Usted vende un solo producto.** Su cliente obtiene una recepcionista que atiende llamadas, reserva citas, toma mensajes y transfiere las llamadas urgentes. Inicia sesión en un panel pequeño con su marca, y usted se ahorra la formación en CRM.
 
-**Puede empezar en $0.** El nivel Free no pide tarjeta e incluye 30 minutos de voz al mes, suficientes para enviar a sus clientes potenciales una [demo creada con su propio sitio web](https://docs.lobbystack.com/es/white-label/demos). Los clientes directos también tienen un plan gratuito con 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días.
+**Puede empezar en $0.** El nivel Free no pide tarjeta e incluye 30 minutos de voz al mes, suficientes para enviar a sus clientes potenciales una [demo creada con su propio sitio web](https://docs.lobbystack.com/es/white-label/demos). Los clientes directos también tienen un plan gratuito con 30 minutos de voz al mes y un número de teléfono gratis durante 14 días.
 
 **Usted se queda con los pagos.** Los clientes pagan en un checkout a nombre de su empresa, a su cuenta de Stripe, y LobbyStack no se queda con ninguna parte. Nuestra guía para [crear una agencia de recepcionistas IA](/es/blog/start-ai-receptionist-business/) explica paquetes y precios.
 
@@ -70,7 +70,7 @@ Si su agencia ya paga $297 por HighLevel, su opción por minuto cuesta menos sob
 
 **Puede gestionarlo desde un chat.** Conecte Claude o ChatGPT a su cuenta de socio a través del [servidor MCP de LobbyStack](https://docs.lobbystack.com/es/white-label/mcp-for-agencies) y pídale que haga una demo o cree un paquete.
 
-LobbyStack tiene límites que una agencia debe valorar. No tiene CRM, embudos ni campañas, ni conexión nativa con HighLevel, así que enviaría los datos con webhooks y la API. Solo atiende llamadas entrantes. No responde con IA a los SMS entrantes, y el chat del sitio web no forma parte de los planes alojados. Los números vienen de Estados Unidos, Canadá y Puerto Rico, las voces vienen de GPT-Live, y no clona voces.
+LobbyStack tiene límites que una agencia debe valorar. No tiene CRM, embudos ni campañas, ni conexión nativa con HighLevel, así que enviaría los datos con webhooks y la API. Solo atiende llamadas entrantes. No responde con IA a los SMS entrantes, y el chat del sitio web no forma parte de los planes alojados. Los números vienen de Estados Unidos, Canadá, Puerto Rico, el Reino Unido, Australia y Nueva Zelanda, las voces vienen de GPT-Live, y no clona voces.
 
 ## Cómo pasar una recepcionista desde GoHighLevel
 

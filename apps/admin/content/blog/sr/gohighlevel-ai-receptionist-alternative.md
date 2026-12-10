@@ -62,7 +62,7 @@ Ako vaša agencija već plaća $297 za HighLevel, njegov put po minutu na papiru
 
 **Prodajete jedan proizvod.** Vaš klijent dobija recepcionera koji odgovara na pozive, zakazuje termine, prima poruke i prebacuje hitne pozive. Prijavljuje se na malu kontrolnu tablu pod vašim brendom, a vi preskačete obuku za CRM.
 
-**Možete da počnete za $0.** Nivo Free ne traži karticu i uključuje 30 minuta razgovora mesečno, dovoljno da potencijalnim klijentima pošaljete [demo napravljen od njihovog sajta](https://docs.lobbystack.com/white-label/demos). Direktni kupci takođe dobijaju besplatan paket sa kojim stižu 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana.
+**Možete da počnete za $0.** Nivo Free ne traži karticu i uključuje 30 minuta razgovora mesečno, dovoljno da potencijalnim klijentima pošaljete [demo napravljen od njihovog sajta](https://docs.lobbystack.com/white-label/demos). Direktni kupci takođe dobijaju besplatan paket sa kojim stižu 30 minuta razgovora mesečno i broj telefona besplatno 14 dana.
 
 **Uplate ostaju vama.** Klijenti plaćaju na stranici za plaćanje pod imenom vaše kompanije, na vaš Stripe nalog, a LobbyStack ne uzima deo. Naš vodič za [pokretanje AI agencije za recepcionere](/sr/blog/start-ai-receptionist-business/) prolazi kroz ponude i cene.
 
@@ -70,7 +70,7 @@ Ako vaša agencija već plaća $297 za HighLevel, njegov put po minutu na papiru
 
 **Možete da ga vodite iz četa.** Povežite Claude ili ChatGPT sa svojim partnerskim nalogom preko [LobbyStack MCP servera](https://docs.lobbystack.com/white-label/mcp-for-agencies) i tražite da napravi demo ili ponudu.
 
-LobbyStack ima ograničenja koja agencija treba da odmeri. Nema CRM, funnele ni kampanje, i nema izvornu vezu sa HighLevel-om, pa biste podatke slali preko webhook-ova i API-ja. Odgovara samo na dolazne pozive. Ne odgovara AI-jem na dolazne SMS poruke, a čet na sajtu nije deo hostovanih paketa. Brojevi dolaze iz Sjedinjenih Država, Kanade i Portorika, glasovi dolaze iz GPT-Live modela, i LobbyStack ne klonira glasove.
+LobbyStack ima ograničenja koja agencija treba da odmeri. Nema CRM, funnele ni kampanje, i nema izvornu vezu sa HighLevel-om, pa biste podatke slali preko webhook-ova i API-ja. Odgovara samo na dolazne pozive. Ne odgovara AI-jem na dolazne SMS poruke, a čet na sajtu nije deo hostovanih paketa. Brojevi dolaze iz Sjedinjenih Država, Kanade, Portorika, Ujedinjenog Kraljevstva, Australije i sa Novog Zelanda, glasovi dolaze iz GPT-Live modela, i LobbyStack ne klonira glasove.
 
 ## Prelazak recepcionera sa GoHighLevel-a
 

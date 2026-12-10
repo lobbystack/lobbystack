@@ -24,7 +24,7 @@ Nous avons lu la [page de prix](https://vapi.ai/pricing) et la [documentation](h
 | Ce que c'est | Une réceptionniste IA avec une API | « The developer platform for building voice AI agents » |
 | Ce que vous configurez | Connaissances, message d'accueil, règles, services, transferts | Assistants, squads, outils et prompts |
 | Modèle | GPT-Live | Votre choix de transcripteur, de modèle et de voix |
-| Démarrage gratuit | 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours | 0 $ pour commencer, puis à l'usage |
+| Démarrage gratuit | 30 minutes vocales par mois et un numéro de téléphone gratuit pendant 14 jours | 0 $ pour commencer, puis à l'usage |
 | Prix payant | Starter 30 $, Pro 100 $ par mois ; paliers partenaires à partir de 49 $ | 0,05 $ la minute pour l'hébergement, plus les fournisseurs ; Core 29 $ par mois |
 | Réservation | Services et disponibilités, avec Google Agenda, Cal.com ou Calendly | Outils Google Agenda à ajouter à un assistant |
 | Plusieurs clients | Une entreprise par client sous une clé de plateforme | À vous de le concevoir, avec des organisations plafonnées selon l'offre |
@@ -72,7 +72,7 @@ Si vous auto-hébergez LobbyStack, vous payez vos propres factures OpenAI et Twi
 
 Vapi propose des numéros américains gratuits pour les appels entrants, et vous importez des numéros d'un opérateur comme Twilio pour les appels sortants ou internationaux, comme l'explique sa [documentation sur les appels téléphoniques](https://docs.vapi.ai/phone-calling).
 
-LobbyStack vend des numéros aux États-Unis, au Canada et à Porto Rico. Les partenaires sur un palier payant les achètent par l'API, et vos clients peuvent [renvoyer une ligne existante](/fr/blog/how-to-forward-business-calls/) vers le nouveau numéro. Le Centre d'aide indique le Royaume-Uni, l'Australie et la Nouvelle-Zélande comme [prochains pays](https://docs.lobbystack.com/fr/getting-started/number-countries).
+LobbyStack vend des numéros dans [six pays](https://docs.lobbystack.com/fr/getting-started/number-countries) : les États-Unis, le Canada, Porto Rico, le Royaume-Uni, l'Australie et la Nouvelle-Zélande. Les partenaires sur un palier payant les achètent par l'API, et vos clients peuvent [renvoyer une ligne existante](/fr/blog/how-to-forward-business-calls/) vers le nouveau numéro.
 
 ## Quelles sont les autres alternatives à Vapi ?
 
@@ -98,7 +98,7 @@ Choisissez Vapi si vous avez besoin d'appels sortants, de vos propres fournisseu
 
 Choisissez LobbyStack si vos clients ont besoin d'un service qui répond à leurs appels, prend les rendez-vous et résume chaque appel, et si vous préférez construire votre produit plutôt qu'une réceptionniste. Il convient aussi si vous voulez un code que vous pouvez lire et faire tourner vous-même : le [dépôt](https://github.com/lobbystack/lobbystack) est sous licence MIT, et un [modèle Railway](https://docs.lobbystack.com/fr/self-hosting/overview) le déploie avec vos propres identifiants OpenAI et Twilio.
 
-Le forfait Gratuit inclut 30 minutes vocales par mois et un numéro américain ou canadien gratuit pendant 14 jours : vous pouvez donc l'écouter sur le contenu de votre propre site avant d'écrire du code. Les voix viennent de GPT-Live, et LobbyStack ne clone pas de voix. Il ne répond pas aux textos entrants avec l'IA, et le clavardage du site ne fait pas partie des forfaits hébergés.
+Le forfait Gratuit inclut 30 minutes vocales par mois et un numéro de téléphone gratuit pendant 14 jours : vous pouvez donc l'écouter sur le contenu de votre propre site avant d'écrire du code. Les voix viennent de GPT-Live, et LobbyStack ne clone pas de voix. Il ne répond pas aux textos entrants avec l'IA, et le clavardage du site ne fait pas partie des forfaits hébergés.
 
 ## Sources
 

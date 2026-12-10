@@ -24,7 +24,7 @@ We read Vapi's [pricing page](https://vapi.ai/pricing) and [docs](https://docs.v
 | What it is | An AI receptionist with an API | "The developer platform for building voice AI agents" |
 | You configure | Knowledge, greeting, rules, services, transfers | Assistants, squads, tools and prompts |
 | Model | GPT-Live | Your choice of transcriber, model and voice |
-| Start free | 30 voice minutes a month and a US or Canadian number free for 14 days | $0 to start, then usage |
+| Start free | 30 voice minutes a month and a phone number free for 14 days | $0 to start, then usage |
 | Paid price | Starter $30, Pro $100 a month; partner tiers from $49 | $0.05 a minute for hosting, plus providers; Core $29 a month |
 | Booking | Services and availability, with Google Calendar, Cal.com or Calendly | Google Calendar tools you add to an assistant |
 | Many customers | One business per customer under a platform key | You design it, with organizations capped by plan |
@@ -72,7 +72,7 @@ If you self-host LobbyStack, you pay your own OpenAI and Twilio bills, plus your
 
 Vapi offers free US numbers for inbound calls, and you import numbers from a carrier such as Twilio for outbound or international calling, as its [phone calling docs](https://docs.vapi.ai/phone-calling) explain.
 
-LobbyStack sells numbers in the United States, Canada and Puerto Rico. Partners on a paid tier buy them through the API, and your customers can [forward an existing line](/blog/how-to-forward-business-calls/) to the new number. The Help Center lists the United Kingdom, Australia and New Zealand as [coming next](https://docs.lobbystack.com/getting-started/number-countries).
+LobbyStack sells numbers in [six countries](https://docs.lobbystack.com/getting-started/number-countries): the United States, Canada, Puerto Rico, the United Kingdom, Australia and New Zealand. Partners on a paid tier buy them through the API, and your customers can [forward an existing line](/blog/how-to-forward-business-calls/) to the new number.
 
 ## What about other Vapi alternatives?
 
@@ -98,7 +98,7 @@ Choose Vapi when you need outbound calling, your own model and voice providers, 
 
 Choose LobbyStack when your customers need calls answered, booked and summarized, and you'd rather build your product than a receptionist. It also fits when you want code you can read and run yourself: the [repository](https://github.com/lobbystack/lobbystack) is MIT licensed, and a [Railway template](https://docs.lobbystack.com/self-hosting/overview) deploys it with your own OpenAI and Twilio credentials.
 
-The free plan includes 30 voice minutes a month and a US or Canadian number free for 14 days, so you can hear it on your own website's content before you write any code. Voices come from GPT-Live, and LobbyStack doesn't clone voices. It doesn't reply to inbound texts with AI, and website chat isn't part of hosted plans.
+The free plan includes 30 voice minutes a month and a phone number free for 14 days, so you can hear it on your own website's content before you write any code. Voices come from GPT-Live, and LobbyStack doesn't clone voices. It doesn't reply to inbound texts with AI, and website chat isn't part of hosted plans.
 
 ## Sources
 

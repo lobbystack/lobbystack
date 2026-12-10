@@ -1,9 +1,9 @@
 ---
-title: "Mejor recepcionista virtual para pequeñas empresas en 2026"
-seoTitle: "Mejor recepcionista virtual para pymes en 2026: 13 opciones"
-description: "Los mejores servicios de recepcionista virtual para pymes en 2026, según lo que necesita: 13 opciones con personas, IA o híbridas, cómo cobra cada una y sus límites."
+title: "Mejor recepcionista virtual para pymes: cotizaciones 2026"
+seoTitle: "Cotización de recepcionista virtual: 13 precios para pymes"
+description: "Cotización de atención telefónica: tarifa mensual más un precio por minuto o por llamada. Con 40 llamadas al mes, va de $127 a $497 con personas y de $25.25 a $99 con IA."
 pubDate: 2026-10-09T09:00:00-04:00
-updatedDate: 2026-12-07T09:00:00-05:00
+updatedDate: 2026-12-09T09:00:00-05:00
 author: "Equipo de LobbyStack"
 category: "Comparativas"
 featured: false
@@ -13,7 +13,7 @@ locale: "es"
 canonicalSlug: "best-answering-service-for-small-business"
 ---
 
-El mejor servicio de recepcionista virtual para una pequeña empresa es PATLive si quiere un servicio de atención telefónica con una persona en cada llamada, Smith.ai si busca IA con agentes humanos detrás, y una recepcionista con IA como AI-Receptionist.com, LobbyStack o Upfirst si el costo decide. Con 40 llamadas de tres minutos al mes, los planes con personas de abajo cuestan de $127 a $497 y los de IA de $25.25 a $99. Para cada tarifa y las facturas con 100 y 200 llamadas, vea [cuánto cuesta un servicio de atención telefónica](/es/blog/how-much-does-an-answering-service-cost/).
+El mejor servicio de recepcionista virtual para una pequeña empresa es PATLive si quiere un servicio de atención telefónica con una persona en cada llamada, Smith.ai si busca IA con agentes humanos detrás, y una recepcionista con IA como AI-Receptionist.com, LobbyStack o Upfirst si el costo decide. Con 40 llamadas de tres minutos al mes, la cotización de los servicios con personas de abajo va de $127 a $497, y la de los servicios de IA de $25.25 a $99. Para cada tarifa y las facturas con 100 y 200 llamadas, vea [cuánto cuesta un servicio de atención telefónica](/es/blog/how-much-does-an-answering-service-cost/).
 
 Revisamos los precios el 7 de diciembre de 2026 en la página de precios de cada proveedor, en dólares estadounidenses y sin impuestos. Si su negocio está en Francia, compare proveedores con precios en euros en nuestra guía de [secretaria virtual en Francia](/es/blog/outsourced-phone-answering-france/). LobbyStack escribió esta lista y vende una recepcionista con IA. Por eso aparece en la sección de IA, marcada como nuestra.
 
@@ -162,7 +162,7 @@ Una recepcionista con IA contesta con software y después reserva, transfiere o 
 - **Cómo factura:** por segundo, sin redondeo: una llamada de 90 segundos usa 1.5 minutos. No cuentan las llamadas de menos de 10 segundos ni las que la recepcionista corta por spam.
 - **Incluye:** reservas en Google Calendar, Cal.com o Calendly según su horario, sus servicios y su personal; SMS de confirmación y de recordatorio 24 horas antes a números de Estados Unidos y Canadá cuando quien llama lo acepta; y 20 intentos de transferencia al mes.
 - **Idiomas:** cada llamada empieza en el idioma predeterminado del negocio, y la recepcionista cambia de idioma cuando quien llama habla otro, entre más de 70 idiomas con OpenAI GPT-Live.
-- **Números y configuración:** números en Estados Unidos, Canadá, el Reino Unido, Australia y Nueva Zelanda, o desvíe su número actual. Free contesta 5 llamadas a la vez, Starter 10 y Pro no tiene límite. No hay tarifa de configuración en ningún plan, y puede cancelar en cualquier momento sin cargos por cancelación. El plan Free le da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta.
+- **Números y configuración:** números en Estados Unidos, Canadá, Puerto Rico, el Reino Unido, Australia y Nueva Zelanda, o desvíe su número actual. Free contesta 5 llamadas a la vez, Starter 10 y Pro no tiene límite. No hay tarifa de configuración en ningún plan, y puede cancelar en cualquier momento sin cargos por cancelación. El plan Free le da 30 minutos de voz al mes y un número de teléfono gratis durante 14 días, sin tarjeta.
 - **Dónde se queda corto:** no hay una persona al teléfono, no conecta más calendarios que Google Calendar, Cal.com y Calendly, y no se sincroniza con software de gestión de consultorios ni de servicios de campo. LobbyStack transfiere sin anunciar la llamada. La IA no responde mensajes de texto, y LobbyStack no afirma cumplir HIPAA.
 - **Elíjalo si** quiere que la recepcionista conteste cada llamada y reserve citas por $30 al mes, su propio equipo se encarga de las transferencias urgentes y sus clientes hablan muchos idiomas.
 
@@ -250,7 +250,7 @@ Algunos no. Las recepcionistas de Smith.ai no cobran el spam cuando sus líneas 
 
 ### ¿Hay un servicio de atención telefónica gratuito para pequeñas empresas?
 
-Ningún servicio con personas de esta lista es gratuito, y los planes de IA de Smith.ai empiezan en $50 al mes. LobbyStack Free le da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta, y Goodcall ofrece un agente de demostración gratuito. Nuestra guía del [costo de una recepcionista con IA, con planes gratuitos y pruebas](/es/blog/ai-receptionist-savings/) recoge el resto.
+Ningún servicio con personas de esta lista es gratuito, y los planes de IA de Smith.ai empiezan en $50 al mes. LobbyStack Free le da 30 minutos de voz al mes y un número de teléfono gratis durante 14 días, sin tarjeta, y Goodcall ofrece un agente de demostración gratuito. Nuestra guía del [costo de una recepcionista con IA, con planes gratuitos y pruebas](/es/blog/ai-receptionist-savings/) recoge el resto.
 
 ## Veredicto
 
@@ -262,4 +262,4 @@ Elija según quién debe contestar su teléfono.
 
 Si necesita una persona en cada llamada o sincronización con software de gestión de consultorios o de servicios de campo, LobbyStack no le conviene. Elija un servicio con personas o uno hecho para su sector.
 
-**[Pruebe LobbyStack gratis](https://app.lobbystack.com/es/signup).** Añada los datos de su negocio y su saludo, y pruebe la recepcionista con 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. Para conservar el número, Starter cuesta $30 al mes sin tarifa de configuración, y puede cancelar en cualquier momento. Compare los planes en los [precios de LobbyStack](/es/pricing/).
+**[Pruebe LobbyStack gratis](https://app.lobbystack.com/es/signup).** Añada los datos de su negocio y su saludo, y pruebe la recepcionista con 30 minutos de voz al mes y un número de teléfono gratis durante 14 días, sin tarjeta. Para conservar el número, Starter cuesta $30 al mes sin tarifa de configuración, y puede cancelar en cualquier momento. Compare los planes en los [precios de LobbyStack](/es/pricing/).

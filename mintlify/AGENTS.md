@@ -8,7 +8,7 @@ Use these instructions when you change the public LobbyStack Help Center.
 - Pages are MDX files with YAML frontmatter.
 - Configuration lives in `docs.json`.
 - Run `mint dev` from this directory to preview locally.
-- Run `mint broken-links` from this directory to check links.
+- Run `pnpm broken-links` from this directory to check links and their heading anchors.
 
 ## Terminology
 

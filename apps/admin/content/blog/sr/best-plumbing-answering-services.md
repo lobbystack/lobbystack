@@ -139,7 +139,7 @@ LobbyStack paket Starter košta $30 mesečno za 150 minuta, a zatim $0.20 po min
 
 LobbyStack govori više od 70 jezika na OpenAI GPT-Live modelu, uključujući španski i srpski. Recepcioner odgovara na jeziku pozivaoca. Vi mu kažete koji su pozivi hitni, na primer voda koja ne prestaje da teče ili kanalizacija koja se vraća kroz odvod, a on ih prebacuje na Vaš broj za preusmeravanje. Ako prebacivanje ne uspe, kaže to pozivaocu, ponudi da primi poruku, a Vaš tim može da dobije upozorenje "Live call transfer failed". Zakazuje u Google Calendar, Cal.com ili Calendly i, kada pozivalac pristane, šalje SMS potvrdu i podsetnik 24 sata ranije na brojeve iz SAD i Kanade. Svaki poziv ostavlja rezime, transkript i snimak na kontrolnoj tabli, a Vi dobijate imejl kada recepcioner primi poruku.
 
-Ne sinhronizuje se sa ServiceTitan-om, Housecall Pro-om ni Jobber-om, a od kalendara radi samo sa Google Calendar-om, Cal.com-om i Calendly-jem. Hitni pozivi idu na Vaš broj za preusmeravanje, bez kratkog izveštaja, i nema rotacije dežurstava. Iza njega ne stoje ljudski agenti, a AI ne odgovara na SMS poruke. Besplatni paket daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Pogledajte kako radi sa hitnim pozivima na stranici [AI recepcioner za vodoinstalatere](/sr/solutions/ai-receptionist-for-plumbers/).
+Ne sinhronizuje se sa ServiceTitan-om, Housecall Pro-om ni Jobber-om, a od kalendara radi samo sa Google Calendar-om, Cal.com-om i Calendly-jem. Hitni pozivi idu na Vaš broj za preusmeravanje, bez kratkog izveštaja, i nema rotacije dežurstava. Iza njega ne stoje ljudski agenti, a AI ne odgovara na SMS poruke. Besplatni paket daje 30 minuta razgovora mesečno i broj telefona besplatno 14 dana, bez kartice. Pogledajte kako radi sa hitnim pozivima na stranici [AI recepcioner za vodoinstalatere](/sr/solutions/ai-receptionist-for-plumbers/).
 
 ## Koliko košta usluga odgovaranja na pozive za vodoinstalatere?
 
@@ -229,7 +229,7 @@ Sa telefonskog računa uzmite broj poziva i prosečno trajanje za najprometniji 
 
 ### 2. Obavite tri probna poziva pre potpisivanja
 
-Pozovite svakog finalistu tri puta: pukla cev u 2 ujutru dok voda još teče, izlivanje kanalizacije u podrumu i zahtev za ponudu za bojler. Jedan poziv obavite na španskom ako ga Vaše mušterije govore. Proverite ko se javio, šta piše u rezimeu i da li je dežurni vodoinstalater dobio poziv. Probe: PATLive 14 dana, SAS 14 dana ili 200 minuta, Rosie 7 dana, besplatne probe kod MAP-a i Housecall Pro-a, garancija povraćaja novca od 30 dana na Smith.ai paketu AI Basic, i besplatni LobbyStack paket sa 30 minuta mesečno i brojem iz SAD ili Kanade besplatno 14 dana.
+Pozovite svakog finalistu tri puta: pukla cev u 2 ujutru dok voda još teče, izlivanje kanalizacije u podrumu i zahtev za ponudu za bojler. Jedan poziv obavite na španskom ako ga Vaše mušterije govore. Proverite ko se javio, šta piše u rezimeu i da li je dežurni vodoinstalater dobio poziv. Probe: PATLive 14 dana, SAS 14 dana ili 200 minuta, Rosie 7 dana, besplatne probe kod MAP-a i Housecall Pro-a, garancija povraćaja novca od 30 dana na Smith.ai paketu AI Basic, i besplatni LobbyStack paket sa 30 minuta mesečno i brojem telefona besplatno 14 dana.
 
 ### 3. Pročitajte uslove naplate i naknade
 
@@ -243,7 +243,7 @@ Preusmerite postojeći broj kod svog operatera za višak poziva, pozive van radn
 
 ### Postoji li besplatna usluga odgovaranja na pozive za vodoinstalatere?
 
-Nijedna usluga uživo sa ovog spiska nije besplatna; najbliže su probe. Smith.ai AI paketi počinju od $50 mesečno za 25 poziva, a zatim naplaćuju $3.00 po pozivu. Besplatni LobbyStack paket daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice, pa dve nedelje može da odgovara na Vašu poslovnu liniju ako je prosledite.
+Nijedna usluga uživo sa ovog spiska nije besplatna; najbliže su probe. Smith.ai AI paketi počinju od $50 mesečno za 25 poziva, a zatim naplaćuju $3.00 po pozivu. Besplatni LobbyStack paket daje 30 minuta razgovora mesečno i broj telefona besplatno 14 dana, bez kartice, pa dve nedelje može da odgovara na Vašu poslovnu liniju ako je prosledite.
 
 ### Mogu li da koristim uslugu samo van radnog vremena?
 

@@ -8,7 +8,6 @@ packages:
 minimumReleaseAge: 4320
 
 overrides:
-  "@auth/core": ^0.41.3
   "@babel/core": ^7.29.6
   "@grpc/grpc-js": ^1.14.5
   # GHSA-rmxm-3fg6-px4f and GHSA-jpvv-r467-5p4w are fixed only in 2.x; the MCP SDK accepts ^2.0.5.
@@ -21,8 +20,6 @@ overrides:
   "@puppeteer/browsers": ^3.2.2
   "@xmldom/xmldom": ^0.8.15
   axios: ^1.20.0
-  adm-zip: ^0.6.1
-  basic-ftp: ^5.3.1
   "body-parser@<2.0.0": ^1.20.9
   "body-parser@>=2.0.0": ^2.3.0
   "brace-expansion@<2.0.0": ^1.1.21
@@ -31,26 +28,17 @@ overrides:
   browserslist: ^4.28.7
   # GHSA-ghv9-86vm-4v8m and GHSA-w3gc-668g-rf8f, Windows batch-file command injection; 7.1.2 fixes a 7.1.0 regression.
   cross-spawn: ^7.1.2
-  devalue: ^5.9.3
   dompurify: ^3.4.17
   drizzle-orm: ^0.45.3
-  engine.io: ^6.6.10
-  esbuild: ^0.28.1
+  esbuild: ^0.28.2
   fast-uri: ^3.1.9
-  # GHSA-474x-hrwr-fgx4, through Mintlify's scraper.
-  fast-xml-parser: ^5.12.0
   "fflate@>=0.4.5 <0.4.9": ^0.4.9
   "fflate@>=0.7.0 <0.7.5": ^0.7.5
   follow-redirects: ^1.16.2
   form-data: ^4.0.6
   hono: ^4.13.11
-  http-cache-semantics: ^4.3.0
-  image-size: ^2.0.3
   ip-address: ^10.7.1
   js-yaml: ^4.3.2
-  # GHSA-238p-pmpm-9mq7, in the Mintlify CLI's math rendering. The Help Center has no math, so 0.18's CSS class prefix changes nothing.
-  katex: ^0.18.2
-  lodash: ^4.18.1
   # GHSA-g3hv-75wg-m249, through shadcn's ts-morph, which only calls minimatch(path, pattern).
   "minimatch@>=7.0.0 <11.0.1": ^11.0.1
   "nanoid@<3.3.18": ^3.3.18
@@ -62,25 +50,15 @@ overrides:
   "protobufjs@<8.0.0": ^7.6.5
   "protobufjs@>=8.0.0": ^8.6.6
   proxy-addr: ^2.0.8
-  puppeteer: ^25.10.0
-  puppeteer-core: ^25.10.0
   qs: ^6.16.1
-  re2js: ^2.8.7
-  react-router: ^7.17.0
-  react-router-dom: ^7.17.0
   sharp: ^0.35.5
   shell-quote: ^1.11.0
-  socket.io-parser: ^4.2.7
-  smol-toml: ^1.9.0
   source-map-js: ^1.2.2
   # GHSA-c6wh-w8c3-cv3g in glob 7, through Mintlify's sucrase 3.34; 3.35.1 uses tinyglobby instead.
   sucrase: ^3.35.1
   svgo: ^4.1.0
   systeminformation: ^5.33.16
-  # Most node-tar advisories are fixed only in 8.x. Its one user, Mintlify's preview client, is patched for the 8.x API.
-  tar: ^8.0.2
   undici: ^7.30.1
-  uuid: ^14.0.0
   ws: ^8.22.0
   yaml: ^2.9.0
   # GHSA-mrhx-c7xc-m3w5 covers every version below 4.6.6, zod 3 included.
@@ -102,12 +80,9 @@ onlyBuiltDependencies:
   - sharp
   - tesseract.js
 
-patchedDependencies:
-  # tar 8 removed the sync option of tar.x(); the preview client needs extractSync().
-  "@mintlify/previewing": patches/@mintlify__previewing.patch
-  "front-matter@4.0.2": patches/front-matter@4.0.2.patch
-
 allowBuilds:
+  # mint's file watcher. Prebuilt binaries come from its per-platform packages; the script builds only on request.
+  '@parcel/watcher': false
   '@posthog/cli': false
   # Install analytics only.
   '@scarf/scarf': false

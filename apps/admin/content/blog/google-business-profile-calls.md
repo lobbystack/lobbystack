@@ -127,7 +127,7 @@ You set the rule with your carrier: forward when busy or unanswered for overflow
 
 With LobbyStack as the example:
 
-- You get a LobbyStack number (available in the US, Canada, the UK, Australia and New Zealand) and forward your business number to it. It can answer every call or only overflow or after-hours calls.
+- You get a LobbyStack number (available in the US, Canada, Puerto Rico, the UK, Australia and New Zealand) and forward your business number to it. It can answer every call or only overflow or after-hours calls.
 - It books into Google Calendar, Cal.com or Calendly. With the caller's consent, it texts a confirmation and a reminder 24 hours before the appointment to US and Canadian numbers.
 - It transfers urgent calls to your transfer number, and callers who ask for an employee by name to that employee's phone. Transfers are blind, so it doesn't brief the person who picks up. If a transfer can't go through, it tells the caller, offers to take a message, and your team can get a "Live call transfer failed" alert.
 - Each call gets a summary, transcript and recording. You get an email alert when it takes a message, and text alerts are optional.
@@ -138,7 +138,7 @@ Know the limits before you forward a line: it books only into Google Calendar, C
 
 ### 4. Test it from your own profile
 
-After your closing time, find your business on Google from a phone, tap **Call** and check that the call reaches your backup. Book a test appointment and ask for something urgent. Then read the call record. LobbyStack's Free plan gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card, so you can forward your line and run this test before you pay.
+After your closing time, find your business on Google from a phone, tap **Call** and check that the call reaches your backup. Book a test appointment and ask for something urgent. Then read the call record. LobbyStack's Free plan gives you 30 voice minutes a month and a phone number free for 14 days, with no card, so you can forward your line and run this test before you pay.
 
 ## Are calls from Google about my Business Profile real?
 
@@ -174,4 +174,4 @@ Yes. Keep your number on the profile and forward it to the AI receptionist for m
 
 ## Answer the calls your profile already sends you
 
-Your profile puts your number one tap away from people searching for you. The person who picks up decides whether they book. Start with LobbyStack Free: 30 voice minutes a month and a US or Canadian number free for 14 days, no card needed, enough to hear how the receptionist handles a caller who found you on Google. To keep the number, Starter costs $30 a month for 150 minutes, then $0.20 a minute. There's no setup fee. [Start free](https://app.lobbystack.com/en/signup) or compare plans on the [pricing page](/pricing/).
+Your profile puts your number one tap away from people searching for you. The person who picks up decides whether they book. Start with LobbyStack Free: 30 voice minutes a month and a phone number free for 14 days, no card needed, enough to hear how the receptionist handles a caller who found you on Google. To keep the number, Starter costs $30 a month for 150 minutes, then $0.20 a minute. There's no setup fee. [Start free](https://app.lobbystack.com/en/signup) or compare plans on the [pricing page](/pricing/).

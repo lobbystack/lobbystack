@@ -60,10 +60,10 @@ Add the slug to `competitorSlugs` in `apps/admin/src/marketing/lib/comparison-bl
 
 | Locale | Must contain |
 |---|---|
-| en | `30 voice minutes`, `US or Canadian number free for 14 days`, `## Choose LobbyStack`, `## Verdict` |
-| fr | `30 minutes vocales`, `numéro américain ou canadien gratuit pendant 14 jours`, `## Choisissez LobbyStack`, `## Verdict` |
-| es | `30 minutos de voz`, `número de EE. UU. o Canadá gratis durante 14 días`, `## Elija LobbyStack`, `## Veredicto` |
-| sr | `30 minuta razgovora`, `broj iz SAD ili Kanade besplatno 14 dana`, `## Izaberite LobbyStack`, `## Zaključak` |
+| en | `30 voice minutes`, `phone number free for 14 days`, `## Choose LobbyStack`, `## Verdict` |
+| fr | `30 minutes vocales`, `numéro de téléphone gratuit pendant 14 jours`, `## Choisissez LobbyStack`, `## Verdict` |
+| es | `30 minutos de voz`, `número de teléfono gratis durante 14 días`, `## Elija LobbyStack`, `## Veredicto` |
+| sr | `30 minuta razgovora`, `broj telefona besplatno 14 dana`, `## Izaberite LobbyStack`, `## Zaključak` |
 
 - and none of these: "no telephone number" or "all features" in English, "LobbyStack includes fewer", "comparison is close", "Rosie wins", their French equivalents, or any Cyrillic character in Serbian
 

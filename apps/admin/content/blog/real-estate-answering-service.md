@@ -93,7 +93,7 @@ LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute
 
 It answers every call or only the ones your carrier forwards, such as overflow during showings and calls after hours. Add each agent as an employee with their phone number, and a caller who asks for Maria by name goes to Maria's phone, while other calls go to your default transfer number. Upload listing sheets as PDFs or import pages from your website, and it answers price, bedroom and open house questions from them. It books showings into Google Calendar, Cal.com or Calendly, or saves each one as a request your team confirms after checking access with the seller's agent. When the caller agrees, it texts a confirmation and a 24-hour reminder to US and Canadian numbers. The receptionist speaks 70+ languages on OpenAI GPT-Live.
 
-The limits matter in real estate. LobbyStack has no Follow Up Boss, kvCORE, BoomTown or MLS integration; it sends calls, bookings and new contacts to your own tools through webhooks and a REST API. Its answers are only as current as the listing sheets you load, so remove a home when it goes pending. It doesn't brief an agent before a transfer, doesn't reply to texts, and no human receptionist backs it up. Starter takes 10 calls at once, which can matter on an open house weekend; Pro has no limit. Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card.
+The limits matter in real estate. LobbyStack has no Follow Up Boss, kvCORE, BoomTown or MLS integration; it sends calls, bookings and new contacts to your own tools through webhooks and a REST API. Its answers are only as current as the listing sheets you load, so remove a home when it goes pending. It doesn't brief an agent before a transfer, doesn't reply to texts, and no human receptionist backs it up. Starter takes 10 calls at once, which can matter on an open house weekend; Pro has no limit. Free gives you 30 voice minutes a month and a phone number free for 14 days, with no card.
 
 ## How much does a real estate answering service cost?
 
@@ -152,7 +152,7 @@ Forward your existing number from your carrier, so buyers keep calling the numbe
 
 ### 4. Place three test calls
 
-Call each finalist three times: a buyer asking about a listing, a seller asking what their home is worth, and a client under contract asking for their agent at 8 p.m. Make one in Spanish if your buyers speak it. Check the summary, where the showing landed, and whether the right phone rang. Trials: PATLive 14 days, Upfirst 14 days or 100 calls, Rosie 7 days, Smith.ai AI 25 free calls a month, and LobbyStack Free, with 30 minutes a month and a US or Canadian number free for 14 days.
+Call each finalist three times: a buyer asking about a listing, a seller asking what their home is worth, and a client under contract asking for their agent at 8 p.m. Make one in Spanish if your buyers speak it. Check the summary, where the showing landed, and whether the right phone rang. Trials: PATLive 14 days, Upfirst 14 days or 100 calls, Rosie 7 days, Smith.ai AI 25 free calls a month, and LobbyStack Free, with 30 minutes a month and a phone number free for 14 days.
 
 ## Questions about real estate answering services
 

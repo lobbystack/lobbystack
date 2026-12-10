@@ -281,7 +281,7 @@ Por minuto, sí. LobbyStack Starter sale a $0.20 por minuto, lo mismo que su tar
 
 LobbyStack cuesta $30 con 40 llamadas, $60 con 100 llamadas y $118 con 200 llamadas (Pro, $100 por 500 minutos más $0.18 por minuto). Las tres facturas de ejemplo suman $30, $40 y $48. Con facturación anual, Starter cuesta $24 al mes.
 
-Starter incluye 150 minutos, un número de empresa en Estados Unidos, Canadá, el Reino Unido, Australia o Nueva Zelanda, reservas en Google Calendar, Cal.com o Calendly, y mensajes de texto de confirmación y de recordatorio 24 horas antes a números de Estados Unidos y Canadá. También incluye 20 intentos de transferencia al mes; después, cada intento cuesta $0.02.
+Starter incluye 150 minutos, un número de empresa en Estados Unidos, Canadá, Puerto Rico, el Reino Unido, Australia o Nueva Zelanda, reservas en Google Calendar, Cal.com o Calendly, y mensajes de texto de confirmación y de recordatorio 24 horas antes a números de Estados Unidos y Canadá. También incluye 20 intentos de transferencia al mes; después, cada intento cuesta $0.02.
 
 La recepcionista contesta 5 llamadas a la vez en Free y 10 en Starter, sin límite en Pro. Cada llamada empieza en su idioma predeterminado, y la recepcionista cambia de idioma cuando quien llama habla otro (más de 70 idiomas). Usted conserva su número y lo desvía a LobbyStack. La regla de desvío de su operador decide si LobbyStack toma el exceso de llamadas, las de fuera de horario o todas.
 
@@ -291,7 +291,7 @@ La recepcionista contesta 5 llamadas a la vez en Free y 10 en Starter, sin lími
 - La IA no responde mensajes de texto.
 - Google Calendar, Cal.com y Calendly son los únicos calendarios. Para un CRM o un software de gestión, use webhooks y la API REST.
 - LobbyStack no afirma cumplir HIPAA, y una llamada telefónica termina a los 30 minutos.
-- El plan Free incluye un número de EE. UU. o Canadá durante 14 días. Después, usted prueba en el navegador.
+- El plan Free incluye un número de teléfono durante 14 días. Después, usted prueba en el navegador.
 
 Un servicio con personas le conviene más si quiere una persona en cada llamada o si sus clientes no aceptan hablar con una IA. Los agentes humanos también atienden mejor a clientes molestos y temas delicados, y algunos proveedores ofrecen transferencias asistidas (Moneypenny) y despacho de emergencias (PATLive). Para los precios de otras IA y el costo de contratar a alguien, vea [cuánto cuesta y cuánto ahorra una recepcionista con IA](/es/blog/ai-receptionist-savings/).
 
@@ -355,4 +355,4 @@ La mayoría de los servicios con personas de nuestra tabla facturan mes a mes, c
 
 Multiplique sus llamadas mensuales por la duración promedio de sus llamadas y busque la fila de minutos más cercana en la tabla de volumen. Esa fila le muestra lo que cuesta cada modelo de facturación antes de que llame a un proveedor.
 
-Si la fila de IA le encaja, los [precios de LobbyStack](/es/pricing/) empiezan en $30 al mes por 150 minutos, y después $0.20 por minuto. Pro cuesta $100 por 500 minutos, y después $0.18. Ningún plan tiene tarifa de configuración. El plan Free le da 30 minutos de voz al mes para probar sus llamadas más difíciles, y un número de EE. UU. o Canadá gratis durante 14 días. No necesita tarjeta. [Cree una cuenta gratis](https://app.lobbystack.com/es/signup).
+Si la fila de IA le encaja, los [precios de LobbyStack](/es/pricing/) empiezan en $30 al mes por 150 minutos, y después $0.20 por minuto. Pro cuesta $100 por 500 minutos, y después $0.18. Ningún plan tiene tarifa de configuración. El plan Free le da 30 minutos de voz al mes para probar sus llamadas más difíciles, y un número de teléfono gratis durante 14 días. No necesita tarjeta. [Cree una cuenta gratis](https://app.lobbystack.com/es/signup).

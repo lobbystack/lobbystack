@@ -60,6 +60,7 @@ jobs:
       # www.ooma.com redirects an automated client to the same page and then answers 403, so the check times out.
       # www.continentalmessage.com stalls requests from this check until they time out, though its pages load in a browser.
       # www.myasd.com answers 403 to automated clients behind Cloudflare, while its pages load in a browser.
+      # vezareception.com answers 403 to this check and callora.ca stalls it until it times out, though both load in a browser.
       # A 429 means the site is rate limiting this check, not that the page is gone. support.google.com
       # does it to the Google Business Profile post's links, and retrying them ran the job past its timeout.
       - uses: lycheeverse/lychee-action@v2
@@ -101,6 +102,8 @@ jobs:
             --exclude '^https://(www\.)?ooma\.com/'
             --exclude '^https://(www\.)?continentalmessage\.com/'
             --exclude '^https://(www\.)?myasd\.com/'
+            --exclude '^https://(www\.)?vezareception\.com/'
+            --exclude '^https://(www\.)?callora\.ca/'
             './apps/admin/src/marketing/**/*.tsx'
             './apps/admin/content/**/*.md'
             './apps/admin/content/llms.txt'
