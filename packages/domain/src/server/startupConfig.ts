@@ -28,6 +28,7 @@ const WORKER: readonly StartupService[] = ["worker"];
 const CREDENTIALS: Record<CarrierId, Setting[]> = {
   twilio: [{ name: "TWILIO_ACCOUNT_SID", apps: BOTH }, { name: "TWILIO_AUTH_TOKEN", apps: BOTH }],
   telnyx: [{ name: "TELNYX_API_KEY", apps: BOTH }],
+  zadarma: [{ name: "ZADARMA_API_KEY", apps: BOTH }, { name: "ZADARMA_API_SECRET", apps: BOTH }],
 };
 
 /** What a number bought from the carrier needs to take calls and texts. */
@@ -41,17 +42,20 @@ const NUMBER_SETTINGS: Record<CarrierId, Setting[]> = {
     { name: "TELNYX_PUBLIC_KEY", apps: ADMIN },
     { name: "TELNYX_TEXML_WEBHOOK_SECRET", apps: ADMIN },
   ],
+  zadarma: [{ name: "ZADARMA_DOCUMENTS_GROUP_ID", apps: BOTH }, { name: "ZADARMA_SIP_HOST", apps: BOTH }],
 };
 
 /** What a business's own registration with the carrier needs, on top of the number's settings. */
 const REGISTRATION_SETTINGS: Record<CarrierId, Setting[]> = {
   twilio: [{ name: "TWILIO_REGULATORY_EMAIL", apps: ADMIN }],
   telnyx: [],
+  zadarma: [],
 };
 
 const VERIFY_SETTINGS: Record<CarrierId, Setting[]> = {
   twilio: [{ name: "TWILIO_VERIFY_SERVICE_SID", apps: ADMIN }],
   telnyx: [{ name: "TELNYX_VERIFY_PROFILE_ID", apps: ADMIN }],
+  zadarma: [],
 };
 
 /** The routing settings and the apps that read them. */

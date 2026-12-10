@@ -9,7 +9,7 @@ import { requireBusinessAdmin } from "../authz";
 import type { DomainContext } from "./context";
 import { loadEntitlement } from "./entitlement";
 import { activateNumberTrialInTransaction, enqueueNumberRouting, failNumberTrialInTransaction, isNumberCountry, keepBusinessNumbersInTransaction, numberTrialMarkKeysInTransaction, trialCountries, trialDeviceUsedInTransaction, trialEmailInTransaction, numberCountryLocked, trialNumberPaidForInTransaction, trialVerifiedPhone, verifiedPhone, type NumberCountry } from "./numberTrials";
-import { isPastNumberStage, LEGACY_PHONE_STAGES, soldNumberKind } from "@lobbystack/shared";
+import { isPastNumberStage, LEGACY_PHONE_STAGES, normalizeInterfaceLocale, soldNumberKind } from "@lobbystack/shared";
 import { normalizeOnboardingStage, NUMBER_CLAIM_STAGES, numberRequired } from "./onboarding";
 import { loadPartnerNumberStanding, newPartnerNumberRefusal, numberCountsForPartnerInTransaction, partnerKeyNumberRefusal, partnerReplacementRefusal, partnerTrialOffered, recordPartnerNumberCostInTransaction, unclaimedPartnerDemoInTransaction } from "./partnerNumbers";
 import { resolveBusinessNumberMarket, type BusinessNumberMarket } from "./phoneNumberMarket";
@@ -20,6 +20,8 @@ import { getPostHogDistinctIdForBusinessSystem, getPostHogDistinctIdForUser } fr
 import { sightDashboardNumberCountry, type NumberCountrySighting } from "./numberCountrySighting";
 import { releaseRegistrationClaimInTransaction, startRegisteredNumberChargeInTransaction } from "./registeredNumberCharges";
 import { neutralRefusal, publicRefusalCode } from "./publicRefusals";
+import { appBaseUrl } from "./appBaseUrl";
+import { greetingName } from "./emailGreeting";
 import { updateSetupGuideSkippedStepsInTransaction } from "./setupGuideSkippedSteps";
 
 export type NumberSelection = {
@@ -386,6 +388,205 @@ export async function searchBusinessNumberInventory(context: DomainContext, inpu
   return { market: eligibility.market, numbers, trial: Boolean(eligibility.trial), countryFixed: eligibility.countryFixed };
 }
 
+/** What ordering a number by city needs from the carrier side. The dashboard builds it from the telephony registry. */
+export type AssignedNumberProvider = {
+  assignsOnOrder(countryCode: string): boolean;
+  /** The cities the carrier takes an order in, by its own names for them. */
+  listCities(input: { countryCode: string; kind: NumberSelection["kind"] }): Promise<string[]>;
+  /** Live numbers the account already holds in the city, which may be ones no business uses. */
+  listReusable(input: { countryCode: string; kind: NumberSelection["kind"]; city: string }): Promise<Array<{ carrier: CarrierId; providerPhoneId: string; e164: string }>>;
+  /** Readies a number from listReusable to give to a business. */
+  take(input: { carrier: CarrierId; providerPhoneId: string }): Promise<void>;
+  order(input: { countryCode: string; kind: NumberSelection["kind"]; city: string; label: string }): Promise<{ carrier: CarrierId; providerPhoneId: string; e164: string }>;
+  release(input: { carrier: CarrierId; providerPhoneId: string }): Promise<void>;
+};
+
+/** A number given out by city: one the carrier assigned to an order, or one the account already held. */
+export type AssignedNumber = { carrier: CarrierId; providerPhoneId: string; e164: string };
+
+/** What the request asked for and where it came from, for the checks a dashboard claim runs. */
+type CityOrderRequest = { userId: string; businessId: string; selection: Partial<NumberSelection>; claimTokenSecret: string; idempotencyKey: string; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined };
+
+/** The number a claim's checks run with before the real one is known. Country code 999 is unassigned, so no carrier sells it, and no claim keeps it. */
+export const STAND_IN_E164 = "+99900000000";
+
+/** The most numbers the deployment orders from the carrier by city in a day, from NUMBER_ORDERS_PER_DAY. Held numbers given out again don't count. */
+export function numberOrdersPerDay(env: Record<string, string | undefined> = process.env): number {
+  const value = Number(env.NUMBER_ORDERS_PER_DAY?.trim() || 10);
+  return Number.isSafeInteger(value) && value >= 0 ? value : 10;
+}
+
+class StandInChecked extends Error {}
+
+/**
+ * The checks that run before a city order, in the claim's transaction: the country's numbers are ordered by city, the
+ * city is one the carrier lists, and the business's numbers don't count against a partner's tier, whose cost the
+ * worker records in US dollars while some carriers price numbers in euros. Returns the city as the carrier writes it.
+ */
+export async function checkCityOrder(tx: DatabaseTransaction, input: { businessId: string; countryCode: string; kind: NumberSelection["kind"]; city: string | undefined }, provider: AssignedNumberProvider): Promise<string> {
+  if (!isNumberCountry(input.countryCode) || !provider.assignsOnOrder(input.countryCode)) throw numberClaimError(400, "city_order_unsupported", "Numbers in this country are picked from a list, not ordered by city.");
+  const wanted = input.city?.trim();
+  if (!wanted) throw numberClaimError(400, "city_required", "Choose a city for the number.");
+  const city = (await provider.listCities({ countryCode: input.countryCode, kind: input.kind })).find((listed) => listed === wanted);
+  if (!city) throw numberClaimError(400, "city_unknown", "Choose one of the listed cities.");
+  if (await numberCountsForPartnerInTransaction(tx, input.businessId)) {
+    console.warn(JSON.stringify({ event: "numbers.city_order_refused", reason: "partner_cost_unpriced", businessId: input.businessId, country: input.countryCode }));
+    throw neutralRefusal("number_country_unavailable");
+  }
+  return city;
+}
+
+/**
+ * Gives a number in a city, for a country whose carrier names the number only when it takes the order, such as
+ * Zadarma's Serbian landlines. An order is charged at once and can't be undone, so everything runs in one
+ * transaction that holds the business's claim lock, the one the claim functions take:
+ *
+ * 1. The same idempotency key returns the claim it made, and orders nothing again.
+ * 2. `checks` runs the request's own checks, such as the city.
+ * 3. `claim` runs every claim check and quota for a stand-in number, inside a savepoint it rolls back.
+ * 4. The deployment's city-order lock is taken, so city orders run one at a time from here until they commit, and
+ *    two businesses can't pick the same held number. A live number the account already holds in the city, which no
+ *    business has as a number or as a claim in flight, is given out first, since buying another would cost money for
+ *    nothing. Otherwise the deployment's daily cap on numbers ordered by city is checked, and the number is ordered.
+ * 5. `claim` reserves the real number and queues its purchase, and the transaction commits.
+ *
+ * A second request for the business waits on the business's lock, then finds the first one's claim in flight. A
+ * claim refused in step 5 despite step 3 releases the number, which ends its renewal. The carrier's requests have a
+ * timeout, so one that hangs doesn't hold the city-order lock with it.
+ */
+export async function orderAssignedNumberClaim(context: DomainContext, input: { userId: string; businessId: string; idempotencyKey: string; countryCode: string; kind: NumberSelection["kind"] }, provider: AssignedNumberProvider, steps: { checks: (tx: DatabaseTransaction) => Promise<string>; claim: (tx: DatabaseTransaction, number: AssignedNumber, city: string) => Promise<string> }): Promise<string> {
+  let given: AssignedNumber | undefined;
+  const release = async (number: AssignedNumber) => {
+    await provider.release(number).catch((error: unknown) => console.error(JSON.stringify({ event: "numbers.city_order_release_failed", carrier: number.carrier, businessId: input.businessId, message: error instanceof Error ? error.message : String(error) })));
+  };
+  try {
+    return await withBusinessTransaction(context.db, { userId: input.userId, businessId: input.businessId, actorType: "operator" }, async (tx) => {
+      await requireBusinessAdmin(tx, input);
+      await lockBusinessNumberClaims(tx, input.businessId);
+      const [earlier] = await tx.select({ id: onboardingNumberClaimEvents.id }).from(onboardingNumberClaimEvents).where(and(eq(onboardingNumberClaimEvents.businessId, input.businessId), eq(onboardingNumberClaimEvents.idempotencyKey, input.idempotencyKey))).limit(1);
+      if (earlier) return earlier.id;
+      const city = await steps.checks(tx);
+      await tx.transaction(async (savepoint) => {
+        await steps.claim(savepoint, { carrier: "zadarma", providerPhoneId: "", e164: STAND_IN_E164 }, city);
+        throw new StandInChecked();
+      }).catch((error: unknown) => { if (!(error instanceof StandInChecked)) throw error; });
+      const request = { countryCode: input.countryCode, kind: input.kind, city };
+      await lockCityOrders(tx);
+      let idle: AssignedNumber | undefined;
+      for (const number of await provider.listReusable(request)) {
+        const free = (await tx.execute<{ free: boolean }>(sql`select app.city_order_number_free(${number.e164}) as free`)).rows[0]?.free;
+        if (free) { idle = number; break; }
+      }
+      if (idle) {
+        given = idle;
+        await provider.take(idle);
+      } else {
+        const allowed = (await tx.execute<{ allowed: boolean }>(sql`select app.reserve_number_order_slot(${numberOrdersPerDay()}::integer) as allowed`)).rows[0]?.allowed;
+        if (!allowed) {
+          console.warn(JSON.stringify({ event: "numbers.city_order_refused", reason: "daily_cap_reached", businessId: input.businessId, country: input.countryCode }));
+          throw Object.assign(new Error("We can't set up a number right now. Please try again later."), { status: 503, code: "number_carrier_unavailable" });
+        }
+        given = await provider.order({ ...request, label: `LobbyStack ${input.businessId}` });
+      }
+      return await steps.claim(tx, given, city);
+    });
+  } catch (error) {
+    // The number is the business's only once its claim commits. Before that, release it so it stops renewing.
+    if (given) await release(given);
+    throw claimRefusal(error) ?? error;
+  }
+}
+
+/**
+ * The claim a city order already made under this idempotency key. The wrappers look first, so a retry gets its claim
+ * back even after the first order moved the business past the checks a new order runs.
+ */
+export async function earlierCityOrderClaim(context: DomainContext, input: { userId: string; businessId: string; idempotencyKey: string }): Promise<string | undefined> {
+  return await withBusinessTransaction(context.db, { userId: input.userId, businessId: input.businessId, actorType: "operator" }, async (tx) => {
+    await requireBusinessAdmin(tx, input);
+    const [earlier] = await tx.select({ id: onboardingNumberClaimEvents.id }).from(onboardingNumberClaimEvents).where(and(eq(onboardingNumberClaimEvents.businessId, input.businessId), eq(onboardingNumberClaimEvents.idempotencyKey, input.idempotencyKey))).limit(1);
+    return earlier?.id;
+  });
+}
+
+/** The deployment's city-order lock, which app.reserve_number_order_slot and app.city_order_number_free take too. */
+async function lockCityOrders(tx: DatabaseTransaction): Promise<void> {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended('number-orders-by-city', 0))`);
+}
+
+/** A provider whose only number is the one already chosen, so the usual offer code can sign it. */
+export function listingOnly(number: { e164: string; carrier: CarrierId }, countryCode: string): NumberInventoryProvider {
+  return { listAvailablePhoneNumbers: async () => [{ phoneE164: number.e164, countryCode, capabilities: { sms: false, voice: true }, carrier: number.carrier }] };
+}
+
+/** Eligibility for a city order, read in the order's transaction, with the country sighting cityOrderMarket recorded. */
+async function cityOrderEligibility(tx: DatabaseTransaction, input: CityOrderRequest, purpose: NumberClaimPurpose, countrySighting: NumberCountrySighting | null): Promise<NumberEligibility> {
+  const access = await requireBusinessAdmin(tx, input);
+  return await numberEligibilityInTransaction(tx, { userId: input.userId, businessId: input.businessId, purpose, selection: input.selection, via: "dashboard", ipCountry: input.ipCountry, browserTimezone: input.browserTimezone, deviceHash: input.deviceHash, partnerMember: access.via === "partner", countrySighting });
+}
+
+/** Signs the given number into an offer for this business and person, or refuses when the business can't use it. */
+async function signCityOffer(input: CityOrderRequest, purpose: NumberClaimPurpose, eligibility: NumberEligibility, number: AssignedNumber, city: string): Promise<{ claimToken: string; offer: NumberOffer }> {
+  const countryCode = eligibility.market.countryCode;
+  const [signed] = await offerBusinessNumbers({ userId: input.userId, businessId: input.businessId, purpose, eligibility, selection: { countryCode, kind: soldNumberKind(countryCode, input.selection.kind), city }, limit: 1, claimTokenSecret: input.claimTokenSecret, via: "dashboard" }, listingOnly(number, countryCode));
+  if (!signed) throw numberClaimError(409, "city_order_unusable", "The number that was ordered can't be used by this workspace.");
+  return { claimToken: signed.claimToken, offer: readNumberOffer(signed.claimToken, input.claimTokenSecret) };
+}
+
+/**
+ * The market a city order is for, read before its transaction, and the request's country sighting. The request's
+ * country is checked as a claim checks it, with an offer for the stand-in number, since the real number isn't known yet.
+ */
+async function cityOrderMarket(context: DomainContext, input: CityOrderRequest, purpose: NumberClaimPurpose): Promise<{ market: BusinessNumberMarket; sighting: NumberCountrySighting | null }> {
+  // Recorded and committed first, as a search records it.
+  const { cloud, sighting } = await sightDashboardNumberCountry(context, { ...input, trialCountries: trialCountries() });
+  assertNumberCountryAllowed(input.ipCountry, input.browserTimezone, cloud);
+  const eligibility = await reportingCountryMismatch(context, { ...input, operation: "claim" }, async () => await withBusinessTransaction(context.db, { userId: input.userId, businessId: input.businessId, actorType: "operator" }, async (tx) => await cityOrderEligibility(tx, input, purpose, sighting)));
+  const { offer } = await signCityOffer(input, purpose, eligibility, { carrier: "zadarma", providerPhoneId: "", e164: STAND_IN_E164 }, input.selection.city?.trim() || "-");
+  await reportingCountryMismatch(context, { ...input, operation: "claim" }, async () => assertClaimInSightedCountry(offer, sighting, input.browserTimezone));
+  return { market: eligibility.market, sighting };
+}
+
+/** Gives a first number in a city. See orderAssignedNumberClaim. */
+export async function orderOnboardingNumberClaim(context: DomainContext, input: CityOrderRequest, provider: AssignedNumberProvider): Promise<string> {
+  const earlier = await earlierCityOrderClaim(context, input);
+  if (earlier) return earlier;
+  const { market, sighting } = await cityOrderMarket(context, input, "onboarding");
+  const kind = soldNumberKind(market.countryCode, input.selection.kind);
+  return await orderAssignedNumberClaim(context, { ...input, countryCode: market.countryCode, kind }, provider, {
+    checks: async (tx) => await checkCityOrder(tx, { businessId: input.businessId, countryCode: market.countryCode, kind, city: input.selection.city }, provider),
+    claim: async (tx, number, city) => {
+      const { claimToken, offer } = await signCityOffer(input, "onboarding", await cityOrderEligibility(tx, input, "onboarding", sighting), number, city);
+      return await reserveOnboardingOfferInTransaction(tx, { ...input, claimToken }, offer);
+    },
+  });
+}
+
+/** Gives a replacement number in a city. See orderAssignedNumberClaim. Without `phoneNumberId`, the newest number is replaced. */
+export async function orderReplacementNumberClaim(context: DomainContext, input: CityOrderRequest & { phoneNumberId?: string | null | undefined }, provider: AssignedNumberProvider): Promise<string> {
+  const earlier = await earlierCityOrderClaim(context, input);
+  if (earlier) return earlier;
+  const { market, sighting } = await cityOrderMarket(context, input, "replacement");
+  const kind = soldNumberKind(market.countryCode, input.selection.kind);
+  return await orderAssignedNumberClaim(context, { ...input, countryCode: market.countryCode, kind }, provider, {
+    checks: async (tx) => await checkCityOrder(tx, { businessId: input.businessId, countryCode: market.countryCode, kind, city: input.selection.city }, provider),
+    claim: async (tx, number, city) => {
+      const { claimToken, offer } = await signCityOffer(input, "replacement", await cityOrderEligibility(tx, input, "replacement", sighting), number, city);
+      return await reserveReplacementOfferInTransaction(tx, { ...input, claimToken }, offer);
+    },
+  });
+}
+
+/**
+ * The claim's checks of the request's country, which run before the claim's transaction: the offer is this flow's,
+ * the request isn't from a blocked country, and the offer is in the country the account was first sighted in.
+ */
+export async function checkRequestCountry(context: DomainContext, input: { userId: string; businessId: string; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }, offer: NumberOffer, countries: readonly string[]): Promise<void> {
+  const { cloud, sighting } = await sightDashboardNumberCountry(context, { ...input, trialCountries: [...countries] });
+  assertNumberCountryAllowed(input.ipCountry, input.browserTimezone, cloud);
+  await reportingCountryMismatch(context, { ...input, operation: "claim" }, async () => assertClaimInSightedCountry(offer, sighting, input.browserTimezone));
+}
+
 /**
  * Reserves an onboarding offer. A trial offer carries the verified mobile it
  * needs. For the host's trial, the claimer's mobile has to still be that one,
@@ -397,35 +598,37 @@ export async function searchBusinessNumberInventory(context: DomainContext, inpu
 export async function reserveOnboardingNumberClaim(context: DomainContext, input: { userId: string; businessId: string; claimToken: string; claimTokenSecret: string; idempotencyKey: string; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }): Promise<string> {
   const offer = readNumberOffer(input.claimToken, input.claimTokenSecret);
   if (offer.purpose !== "onboarding" || offer.businessId !== input.businessId || offer.userId !== input.userId) throw numberClaimError(400, "number_offer_invalid", "Number claim token does not belong to this onboarding flow.");
-  const { cloud, sighting } = await sightDashboardNumberCountry(context, { ...input, trialCountries: trialCountries() });
-  assertNumberCountryAllowed(input.ipCountry, input.browserTimezone, cloud);
-  await reportingCountryMismatch(context, { ...input, operation: "claim" }, async () => assertClaimInSightedCountry(offer, sighting, input.browserTimezone));
-  return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
-    await requireBusinessAdmin(tx, input);
-    // The host's trial number is in the country the person is in, and needs
-    // the claimer's mobile, verified as one, from the number's country. A
-    // partner's trial keeps its own rules, which the claim function checks.
-    if (offer.selection.trial === true && !(await loadEntitlement(tx, input.businessId)).poolPartnerId) {
-      if (!trialCountryMatches(input.ipCountry, offer.countryCode)) throw refused("trial_country_mismatch");
-      const verified = await trialVerifiedPhone(tx, input);
-      if (!verified || !offer.selection.verifiedPhone || verified.phone !== offer.selection.verifiedPhone) throw refused("phone_verification_required");
-      if (verified.countryCode !== offer.countryCode.toUpperCase()) throw refused("trial_country_mismatch");
-    }
-    const tokenHash = createHash("sha256").update(input.claimToken).digest("hex");
-    const selection = JSON.stringify(offer.selection);
-    // The claim function checks the stored stage. A direct business old code
-    // left on the phone step goes on to the number first.
-    await tx.update(businesses).set({ onboardingStage: "phone_number", updatedAt: new Date() }).where(and(eq(businesses.id, input.businessId), isNull(businesses.partnerId), inArray(businesses.onboardingStage, ["verify_phone", ...LEGACY_PHONE_STAGES])));
-    // A trial's claim records the device and the browser's time zone, and refuses a device that started any trial in the last 30 days.
-    // Its keyed marks come from the claimer's users row, which the claim function reads too.
-    const keys = offer.selection.trial ? await numberTrialMarkKeysInTransaction(tx, input.userId) : null;
-    const result = keys
-      ? await tx.execute(sql`SELECT app.reserve_trial_number_claim(${input.businessId}::uuid, ${input.userId}::uuid, ${offer.e164}, ${selection}::jsonb, ${tokenHash}, ${input.idempotencyKey}, ${null}::text, ${input.deviceHash ?? null}::text, ${input.browserTimezone ?? null}::text, ${keys.version}::smallint, ${keys.userKey}::text, ${keys.phoneKey}::text) AS id`)
-      : await tx.execute(sql`SELECT app.reserve_onboarding_number_claim(${input.businessId}::uuid, ${input.userId}::uuid, ${offer.e164}, ${selection}::jsonb, ${tokenHash}, ${input.idempotencyKey}) AS id`);
-    const claimId = String((result.rows[0] as { id?: unknown } | undefined)?.id ?? ""); if (!claimId) throw new Error("Number claim could not be reserved.");
-    await enqueueOutbox(tx, { topic: "phoneNumber.provision", businessId: input.businessId, aggregateType: "number_claim", aggregateId: claimId, dedupeKey: `phone-claim:${claimId}:provision`, payload: { claimId } });
-    return claimId;
-  }).catch((error: unknown) => { throw claimRefusal(error) ?? error; });
+  await checkRequestCountry(context, input, offer, trialCountries());
+  return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => await reserveOnboardingOfferInTransaction(tx, input, offer))
+    .catch((error: unknown) => { throw claimRefusal(error) ?? error; });
+}
+
+/** The claim's checks and its reservation, in the caller's transaction, once checkRequestCountry passed. */
+async function reserveOnboardingOfferInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string; claimToken: string; idempotencyKey: string; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }, offer: NumberOffer): Promise<string> {
+  await requireBusinessAdmin(tx, input);
+  // The host's trial number is in the country the person is in, and needs
+  // the claimer's mobile, verified as one, from the number's country. A
+  // partner's trial keeps its own rules, which the claim function checks.
+  if (offer.selection.trial === true && !(await loadEntitlement(tx, input.businessId)).poolPartnerId) {
+    if (!trialCountryMatches(input.ipCountry, offer.countryCode)) throw refused("trial_country_mismatch");
+    const verified = await trialVerifiedPhone(tx, input);
+    if (!verified || !offer.selection.verifiedPhone || verified.phone !== offer.selection.verifiedPhone) throw refused("phone_verification_required");
+    if (verified.countryCode !== offer.countryCode.toUpperCase()) throw refused("trial_country_mismatch");
+  }
+  const tokenHash = createHash("sha256").update(input.claimToken).digest("hex");
+  const selection = JSON.stringify(offer.selection);
+  // The claim function checks the stored stage. A direct business old code
+  // left on the phone step goes on to the number first.
+  await tx.update(businesses).set({ onboardingStage: "phone_number", updatedAt: new Date() }).where(and(eq(businesses.id, input.businessId), isNull(businesses.partnerId), inArray(businesses.onboardingStage, ["verify_phone", ...LEGACY_PHONE_STAGES])));
+  // A trial's claim records the device and the browser's time zone, and refuses a device that started any trial in the last 30 days.
+  // Its keyed marks come from the claimer's users row, which the claim function reads too.
+  const keys = offer.selection.trial ? await numberTrialMarkKeysInTransaction(tx, input.userId) : null;
+  const result = keys
+    ? await tx.execute(sql`SELECT app.reserve_trial_number_claim(${input.businessId}::uuid, ${input.userId}::uuid, ${offer.e164}, ${selection}::jsonb, ${tokenHash}, ${input.idempotencyKey}, ${null}::text, ${input.deviceHash ?? null}::text, ${input.browserTimezone ?? null}::text, ${keys.version}::smallint, ${keys.userKey}::text, ${keys.phoneKey}::text) AS id`)
+    : await tx.execute(sql`SELECT app.reserve_onboarding_number_claim(${input.businessId}::uuid, ${input.userId}::uuid, ${offer.e164}, ${selection}::jsonb, ${tokenHash}, ${input.idempotencyKey}) AS id`);
+  const claimId = String((result.rows[0] as { id?: unknown } | undefined)?.id ?? ""); if (!claimId) throw new Error("Number claim could not be reserved.");
+  await enqueueOutbox(tx, { topic: "phoneNumber.provision", businessId: input.businessId, aggregateType: "number_claim", aggregateId: claimId, dedupeKey: `phone-claim:${claimId}:provision`, payload: { claimId } });
+  return claimId;
 }
 
 /**
@@ -435,20 +638,22 @@ export async function reserveOnboardingNumberClaim(context: DomainContext, input
 export async function reserveReplacementNumberClaim(context: DomainContext, input: { userId: string; businessId: string; claimToken: string; claimTokenSecret: string; idempotencyKey: string; phoneNumberId?: string | null | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }): Promise<string> {
   const offer = readNumberOffer(input.claimToken, input.claimTokenSecret);
   if (offer.purpose !== "replacement" || offer.businessId !== input.businessId || offer.userId !== input.userId) throw numberClaimError(400, "number_offer_invalid", "Number claim token does not belong to this replacement flow.");
-  const { cloud, sighting } = await sightDashboardNumberCountry(context, { ...input, trialCountries: trialCountries() });
-  assertNumberCountryAllowed(input.ipCountry, input.browserTimezone, cloud);
-  await reportingCountryMismatch(context, { ...input, operation: "claim" }, async () => assertClaimInSightedCountry(offer, sighting, input.browserTimezone));
-  return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
-    await requireBusinessAdmin(tx, input);
-    const tokenHash = createHash("sha256").update(input.claimToken).digest("hex");
-    const result = input.phoneNumberId
-      ? await tx.execute(sql`SELECT app.reserve_replacement_number_claim(${input.businessId}::uuid, ${input.userId}::uuid, ${offer.e164}, ${JSON.stringify(offer.selection)}::jsonb, ${tokenHash}, ${input.idempotencyKey}, ${input.phoneNumberId}::uuid) AS id`)
-      : await tx.execute(sql`SELECT app.reserve_replacement_number_claim(${input.businessId}::uuid, ${input.userId}::uuid, ${offer.e164}, ${JSON.stringify(offer.selection)}::jsonb, ${tokenHash}, ${input.idempotencyKey}) AS id`);
-    const claimId = String((result.rows[0] as { id?: unknown } | undefined)?.id ?? "");
-    if (!claimId) throw new Error("Number replacement could not be reserved.");
-    await enqueueOutbox(tx, { topic: "phoneNumber.provision", businessId: input.businessId, aggregateType: "number_claim", aggregateId: claimId, dedupeKey: `phone-claim:${claimId}:provision`, payload: { claimId } });
-    return claimId;
-  }).catch((error: unknown) => { throw claimRefusal(error) ?? error; });
+  await checkRequestCountry(context, input, offer, trialCountries());
+  return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => await reserveReplacementOfferInTransaction(tx, input, offer))
+    .catch((error: unknown) => { throw claimRefusal(error) ?? error; });
+}
+
+/** The replacement's reservation, in the caller's transaction, once checkRequestCountry passed. */
+async function reserveReplacementOfferInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string; claimToken: string; idempotencyKey: string; phoneNumberId?: string | null | undefined }, offer: NumberOffer): Promise<string> {
+  await requireBusinessAdmin(tx, input);
+  const tokenHash = createHash("sha256").update(input.claimToken).digest("hex");
+  const result = input.phoneNumberId
+    ? await tx.execute(sql`SELECT app.reserve_replacement_number_claim(${input.businessId}::uuid, ${input.userId}::uuid, ${offer.e164}, ${JSON.stringify(offer.selection)}::jsonb, ${tokenHash}, ${input.idempotencyKey}, ${input.phoneNumberId}::uuid) AS id`)
+    : await tx.execute(sql`SELECT app.reserve_replacement_number_claim(${input.businessId}::uuid, ${input.userId}::uuid, ${offer.e164}, ${JSON.stringify(offer.selection)}::jsonb, ${tokenHash}, ${input.idempotencyKey}) AS id`);
+  const claimId = String((result.rows[0] as { id?: unknown } | undefined)?.id ?? "");
+  if (!claimId) throw new Error("Number replacement could not be reserved.");
+  await enqueueOutbox(tx, { topic: "phoneNumber.provision", businessId: input.businessId, aggregateType: "number_claim", aggregateId: claimId, dedupeKey: `phone-claim:${claimId}:provision`, payload: { claimId } });
+  return claimId;
 }
 
 /** The lock every number claim for the business takes, so claims and releases take turns. Keyed as the claim functions key it. */
@@ -532,7 +737,7 @@ export async function reservePartnerKeyNumberClaimInTransaction(tx: DatabaseTran
 }
 
 export async function getOnboardingNumberClaim(context: DomainContext, input: { userId: string; businessId: string; claimId: string }) {
-  return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => { await requireBusinessAdmin(tx, input); return (await tx.select({ id: onboardingNumberClaimEvents.id, purpose: onboardingNumberClaimEvents.purpose, status: onboardingNumberClaimEvents.status, requestedE164: onboardingNumberClaimEvents.requestedE164, phoneNumberId: onboardingNumberClaimEvents.phoneNumberId, lastError: onboardingNumberClaimEvents.lastError }).from(onboardingNumberClaimEvents).where(and(eq(onboardingNumberClaimEvents.id, input.claimId), eq(onboardingNumberClaimEvents.businessId, input.businessId), eq(onboardingNumberClaimEvents.userId, input.userId))).limit(1))[0] ?? null; });
+  return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => { await requireBusinessAdmin(tx, input); return (await tx.select({ id: onboardingNumberClaimEvents.id, purpose: onboardingNumberClaimEvents.purpose, status: onboardingNumberClaimEvents.status, requestedE164: onboardingNumberClaimEvents.requestedE164, phoneNumberId: onboardingNumberClaimEvents.phoneNumberId, lastError: onboardingNumberClaimEvents.lastError, providerOrderId: onboardingNumberClaimEvents.providerOrderId }).from(onboardingNumberClaimEvents).where(and(eq(onboardingNumberClaimEvents.id, input.claimId), eq(onboardingNumberClaimEvents.businessId, input.businessId), eq(onboardingNumberClaimEvents.userId, input.userId))).limit(1))[0] ?? null; });
 }
 
 const numberProvisioningLeaseMs = 10 * 60_000;
@@ -556,7 +761,8 @@ export async function claimNumberProvisioning(context: DomainContext, input: { b
 
 /**
  * How long a claim waits on a carrier order before it fails. Telnyx can take
- * days to review a regulated country's documents.
+ * days to review a regulated country's documents. A carrier that takes longer
+ * sets its own limit, as Zadarma does (`orderMaxWaitMs`).
  */
 export const NUMBER_ORDER_MAX_WAIT_MS = 5 * 86_400_000;
 
@@ -588,14 +794,15 @@ export async function numberProvisioningLeaseEndsAt(context: DomainContext, inpu
  */
 export async function completeNumberProvisioning(context: DomainContext, input: { businessId: string; claimId: string; carrier?: CarrierId; e164: string; providerPhoneId: string; carrierConnectionId?: string | undefined; voiceUrl: string; smsUrl?: string; monthlyCostCents?: number | undefined }): Promise<string> {
   return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
-    const existing = (await tx.select({ id: phoneNumbers.id }).from(phoneNumbers).where(eq(phoneNumbers.providerPhoneId, input.providerPhoneId)).limit(1))[0];
+    // A reclaimed row for the same number is history, so a number given out again gets a new row, not the old one.
+    const existing = (await tx.select({ id: phoneNumbers.id }).from(phoneNumbers).where(and(eq(phoneNumbers.providerPhoneId, input.providerPhoneId), ne(phoneNumbers.status, "reclaimed"))).limit(1))[0];
     const offered = (await tx.select({ selection: onboardingNumberClaimEvents.selectionContext }).from(onboardingNumberClaimEvents).where(and(eq(onboardingNumberClaimEvents.id, input.claimId), eq(onboardingNumberClaimEvents.businessId, input.businessId))).limit(1))[0]?.selection;
     // Claims from before voice-only numbers didn't record texting; those numbers all text.
     const smsEnabled = offered?.sms !== false;
     const [number] = existing ? [existing] : await tx.insert(phoneNumbers).values({ businessId: input.businessId, agentId: defaultAgentIdOf(input.businessId), e164: input.e164, providerPhoneId: input.providerPhoneId, ...(input.carrier ? { carrier: input.carrier } : {}), ...(input.carrierConnectionId ? { carrierConnectionId: input.carrierConnectionId } : {}), status: "active", voiceEnabled: true, smsEnabled, voiceWebhookStatus: "synced", voiceWebhookTargetUrl: input.voiceUrl, voiceWebhookLastSyncedAt: new Date(), ...(input.smsUrl ? { smsWebhookStatus: "synced", smsWebhookTargetUrl: input.smsUrl, smsWebhookLastSyncedAt: new Date() } : {}) }).returning({ id: phoneNumbers.id });
     if (!number) throw new Error("Provisioned number could not be persisted.");
     if (input.monthlyCostCents !== undefined) await recordPartnerNumberCostInTransaction(tx, { businessId: input.businessId, phoneNumberId: number.id, monthlyCostCents: input.monthlyCostCents });
-    const claim = (await tx.update(onboardingNumberClaimEvents).set({ status: "claimed", phoneNumberId: number.id, providerPhoneId: input.providerPhoneId, purchasedAt: new Date(), completedAt: new Date(), updatedAt: new Date() }).where(and(eq(onboardingNumberClaimEvents.id, input.claimId), eq(onboardingNumberClaimEvents.businessId, input.businessId), eq(onboardingNumberClaimEvents.status, "provisioning"))).returning({ purpose: onboardingNumberClaimEvents.purpose, replacingPhoneNumberId: onboardingNumberClaimEvents.replacingPhoneNumberId, selection: onboardingNumberClaimEvents.selectionContext, monthlyPriceCents: onboardingNumberClaimEvents.monthlyPriceCents }))[0];
+    const claim = (await tx.update(onboardingNumberClaimEvents).set({ status: "claimed", phoneNumberId: number.id, providerPhoneId: input.providerPhoneId, purchasedAt: new Date(), completedAt: new Date(), updatedAt: new Date() }).where(and(eq(onboardingNumberClaimEvents.id, input.claimId), eq(onboardingNumberClaimEvents.businessId, input.businessId), eq(onboardingNumberClaimEvents.status, "provisioning"))).returning({ purpose: onboardingNumberClaimEvents.purpose, providerOrderId: onboardingNumberClaimEvents.providerOrderId, replacingPhoneNumberId: onboardingNumberClaimEvents.replacingPhoneNumberId, selection: onboardingNumberClaimEvents.selectionContext, monthlyPriceCents: onboardingNumberClaimEvents.monthlyPriceCents }))[0];
     if (!claim) throw new Error("Number claim is no longer awaiting provisioning.");
     // Migration 0216's trigger moved an extra number to its agent and started its months, and gave a replacement its old number's agent.
     if (claim.purpose === "replacement") {
@@ -625,8 +832,37 @@ export async function completeNumberProvisioning(context: DomainContext, input: 
     if (profile && profile.staffFirstMode !== "never") await enqueueNumberRouting(tx, { businessId: input.businessId, phoneNumberId: number.id, mode: "receptionist" });
     // The business has a number again.
     await resolveBusinessNotificationsInTransaction(tx, { businessId: input.businessId, kinds: ["number_purchase_failed", "number_released"] });
+    // The owner left while the carrier finished the order, and was told they'd hear when the number answers.
+    if (claim.providerOrderId) await announceNumberReadyInTransaction(tx, { businessId: input.businessId, claimId: input.claimId, phoneNumberId: number.id, e164: input.e164 });
     return number.id;
   });
+}
+
+/**
+ * Tells a business its number is live after the carrier took days to activate it, such as a Zadarma order the
+ * regulator checks: a bell item, and an email to each owner and admin. A number bought at once needs neither, because
+ * the person who picked it watched it arrive. Each is keyed to the claim, so a retried job sends it once.
+ */
+export async function announceNumberReadyInTransaction(tx: DatabaseTransaction, input: { businessId: string; claimId: string; phoneNumberId: string; e164: string }): Promise<void> {
+  await postBusinessNotificationInTransaction(tx, { businessId: input.businessId, kind: "number_ready", key: `number_ready:${input.claimId}`, params: { number: input.e164 } });
+  // The worker's own function lists the owners and admins, which row security hides from it otherwise.
+  const team = (await tx.execute<{ user_id: string; email: string; name: string | null; preferred_locale: string | null; business_name: string | null }>(sql`select user_id, email, name, preferred_locale, business_name from app.business_allowance_alert_recipients(${input.businessId}::uuid)`)).rows;
+  for (const person of team) {
+    await enqueueOutbox(tx, {
+      topic: "email.send",
+      businessId: input.businessId,
+      aggregateType: "phone_number",
+      aggregateId: input.phoneNumberId,
+      dedupeKey: `number-ready:${input.claimId}:${person.user_id}`,
+      payload: {
+        template: "number_ready",
+        to: person.email,
+        variables: { locale: normalizeInterfaceLocale(person.preferred_locale) ?? "en", firstName: greetingName(person.name, person.email), businessName: person.business_name ?? "", number: input.e164, url: `${appBaseUrl()}/agents/primary/channels/phone` },
+        brand: { kind: "business", businessId: input.businessId },
+        replyTo: null,
+      },
+    });
+  }
 }
 
 export async function failNumberProvisioning(context: DomainContext, input: { businessId: string; claimId: string; unavailable: boolean }): Promise<void> {
