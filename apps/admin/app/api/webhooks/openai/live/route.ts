@@ -4,10 +4,12 @@ import { NextResponse } from "next/server";
 import { buildPhoneSessionConfig } from "@lobbystack/agent-core/live/session";
 import { finishLiveCall, getBusinessSnapshotForAgent, getCachedBusinessSnapshot, isConcurrentCallLimitError, isNumberTrialEnded, markNumberTrialMinutesExhausted, recordAcceptedLivePhoneModel, recordProductEventBestEffort, startLivePhoneCall } from "@lobbystack/domain";
 import { getPostHogDistinctIdForBusinessSystem } from "@lobbystack/telemetry";
+import { runAfterResponse } from "@/lib/after-response";
 import { getAppDatabase } from "@/lib/api-helpers";
 import { createWorkerDomainContext } from "@/lib/domain-context";
 import { noteForwardedCall } from "@/lib/forwarded-calls";
 import { attachWorkerToLiveSession, getLiveClient } from "@/lib/live-prototype";
+import { logSipAuth, startTwilioCallCheck, twilioCallSid } from "@/lib/sip-auth";
 import { DIALLED_HEADERS, phonesFromSipHeader, sipRoutingEvidence, type RoutedBy } from "@/lib/sip-routing-evidence";
 
 export const runtime = "nodejs";
@@ -15,14 +17,6 @@ export const dynamic = "force-dynamic";
 
 async function phoneByTelnyxConnection(connection: string): Promise<string | null> {
   return (await getAppDatabase().db.execute<{ phone: string | null }>(sql`select app.resolve_phone_by_carrier_connection('telnyx', ${connection}) as phone`)).rows[0]?.phone ?? null;
-}
-
-// A Twilio trunk call names its CallSid in X-Twilio-CallSid. Anything not
-// shaped like a CallSid is dropped, so it never reaches Twilio's API.
-const TWILIO_CALL_SID = /^CA[0-9a-f]{32}$/;
-function twilioCallSid(headers: ReadonlyArray<{ name: string; value: string }>): string | undefined {
-  const value = headers.find((item) => item.name.toLowerCase() === "x-twilio-callsid")?.value.trim();
-  return value && TWILIO_CALL_SID.test(value) ? value : undefined;
 }
 
 // OpenAI calls this when Twilio routes a call to our project's SIP endpoint.
@@ -90,6 +84,9 @@ export async function POST(request: Request) {
   // or reject it; until ownership is known, this deployment leaves the call alone.
   let businessId: string | null | undefined;
   let routed: (typeof candidates)[number] | undefined;
+  // Runs beside the lookup and is only read after the response, so it never
+  // delays or changes the call. See lib/sip-auth.ts.
+  const twilioCheck = startTwilioCallCheck(event.data.sip_headers);
   try {
     const phones = sql.join(candidates.map(({ phone }) => sql`${phone}`), sql`, `);
     const [resolved, connection] = await Promise.all([
@@ -132,6 +129,8 @@ export async function POST(request: Request) {
     return new NextResponse(null, { status: 200 });
   } finally {
     timing.log(sessionId);
+    const sipAuth = { sessionId, businessId, routedPhone: routed.phone };
+    runAfterResponse(() => logSipAuth({ ...sipAuth, twilio: twilioCheck, telnyx: { connection: Boolean(telnyxConnection), matches: telnyxConnectionMatches } }));
     // After the call is answered or refused, so the caller doesn't wait on it.
     await recordProductEventBestEffort(createWorkerDomainContext(), { name: "voice.sip_routing_resolved", distinctId: getPostHogDistinctIdForBusinessSystem(businessId), businessId, actorType: "worker", properties: evidence });
   }
