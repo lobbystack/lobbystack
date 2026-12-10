@@ -104,7 +104,7 @@ export type AgentToolContext = {
 };
 
 /** The domain calls the voice eval can stand in for. */
-export type AgentStandIns = Partial<{ findOpenings: typeof findOpenings; bookForCaller: typeof bookForCaller; requestWebCallPhoneCode: typeof requestWebCallPhoneCode; verifyWebCallPhoneCode: typeof verifyWebCallPhoneCode; webCallPhoneConfirmed: typeof webCallPhoneConfirmed }>;
+export type AgentStandIns = Partial<{ findOpenings: typeof findOpenings; bookForCaller: typeof bookForCaller; requestWebCallPhoneCode: typeof requestWebCallPhoneCode; verifyWebCallPhoneCode: typeof verifyWebCallPhoneCode; webCallPhoneConfirmed: typeof webCallPhoneConfirmed; requestCancellationForCaller: typeof requestCancellationForCaller; requestRescheduleForCaller: typeof requestRescheduleForCaller }>;
 
 type KnowledgeMatch = { title: string; text: string };
 
@@ -228,7 +228,13 @@ export function unansweredQuestionRecorder(context: AgentToolContext): (question
   };
 }
 
-export function createAgentTools(context: AgentToolContext): ToolSet {
+/**
+ * savesInAnswer: the agent's structured answer carries the question its
+ * information doesn't answer (live calls), and the call saves that, so a
+ * search that finds nothing saves nothing on its own. An answer from the
+ * profile after an empty search used to put an answered question on the list.
+ */
+export function createAgentTools(context: AgentToolContext, options: { savesInAnswer?: boolean } = {}): ToolSet {
   const { domain, snapshot } = context;
   const businessId = snapshot.businessId;
   // A projected snapshot names its agent. A flat one is the default agent.
@@ -246,7 +252,19 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
   const messageContact = "an email or a phone number";
   // On a call the caller spells their email and hears it back; in a chat or a text they typed it.
   const voice = !isWrittenChannel(channel);
-  const confirmedEmail = voice ? "The email the caller spelled and confirmed." : "The email the person typed.";
+  // In text transcripts of a message handed over before GPT-Live read the
+  // email back, takeMessage saved it unconfirmed in 2 of 3 runs when this
+  // said only "spelled and confirmed", and in none of 6 with the second
+  // sentence. An email already read back still saved at once, 6 of 6.
+  const confirmedEmail = voice ? "The email the caller spelled, once the conversation shows it read back to them and the caller saying it's right. Until then, save nothing: spell it out in your answer and ask the caller to confirm it." : "The email the person typed.";
+  // A request to cancel or move an appointment saved an unconfirmed email
+  // anyway, in 6 of 9 runs. So on a call the agent says whether the caller
+  // confirmed it, and the request waits until they have: none of 9 after,
+  // and an email already read back saved at once, 9 of 9.
+  const confirmedEmailField = voice ? { callbackEmailConfirmed: z.boolean().optional().describe("Whether the conversation shows callbackEmail read back to the caller and the caller saying it's right.") } : {};
+  const unconfirmedEmail = (input: { callbackEmail?: string | undefined; callbackEmailConfirmed?: unknown }) => voice && input.callbackEmail?.trim() && input.callbackEmailConfirmed !== true
+    ? { ok: false as const, reason: `Not saved yet: read the email back to the caller letter by letter (${input.callbackEmail.trim()}) and save the request once they say it's right.` }
+    : undefined;
   const withConsentOnFile = <T extends object>(result: T & { smsConsentOnFile?: SmsConsentOnFile }) => {
     const { smsConsentOnFile, ...rest } = result;
     return callerTextable && smsConsentOnFile ? { ...rest, smsConsentOnFile } : rest;
@@ -326,7 +344,7 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
       execute: async ({ query, restatements }, { messages }) => {
         const result = await searchKnowledge(query, restatements);
         // "empty" means the search ran and found nothing; "unavailable" is our failure, not a gap in the knowledge.
-        if (result.outcome === "empty") saveOncePerRequest(messages, query);
+        if (result.outcome === "empty" && !options.savesInAnswer) saveOncePerRequest(messages, query);
         return result;
       },
     }),
@@ -700,12 +718,17 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
         appointmentStartsAt: z.string().optional().describe("The appointment's date as YYYY-MM-DD, or date and time as YYYY-MM-DDTHH:mm, in the business's timezone."),
         serviceName: z.string().optional(),
         callbackPhone: phone.optional().describe("The number the appointment was booked with, if the caller gives it."),
+        callbackEmail: z.email().optional().describe(confirmedEmail),
+        ...confirmedEmailField,
         notes: z.string().optional().describe(`Anything else the team should know. ${forTeam}`),
       }),
       execute: async (input) => {
         if (!input.callerName.trim()) return { ok: false, reason: "Ask for the name the appointment was booked under." };
+        const unconfirmed = unconfirmedEmail(input);
+        if (unconfirmed) return unconfirmed;
         const callbackPhone = input.callbackPhone?.trim() || context.callerPhone;
-        const saved = await requestCancellationForCaller(domain, {
+        const callbackEmail = input.callbackEmail?.trim();
+        const saved = await (standIns.requestCancellationForCaller ?? requestCancellationForCaller)(domain, {
           businessId,
           ...agent,
           channel,
@@ -715,6 +738,7 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
           ...(input.serviceName ? { serviceName: input.serviceName } : {}),
           ...(input.notes ? { notes: input.notes } : {}),
           ...(callbackPhone ? { callbackPhone } : {}),
+          ...(callbackEmail ? { callbackEmail } : {}),
           ...(context.callId ? { callId: context.callId } : {}),
           ...(context.conversationId ? { conversationId: context.conversationId } : {}),
         });
@@ -732,14 +756,19 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
         appointmentStartsAt: z.string().optional().describe("The appointment's current date as YYYY-MM-DD, or date and time as YYYY-MM-DDTHH:mm, in the business's timezone."),
         serviceName: z.string().optional(),
         callbackPhone: phone.optional().describe("The number the appointment was booked with, if the caller gives it."),
+        callbackEmail: z.email().optional().describe(confirmedEmail),
+        ...confirmedEmailField,
         notes: z.string().optional().describe(`Anything else the team should know. ${forTeam}`),
       }),
       execute: async (input) => {
         if (!input.callerName.trim()) return { ok: false, reason: "Ask for the name the appointment was booked under." };
         const newStart = startTime(input.newStartsAt);
         if (!newStart.ok) return newStart;
+        const unconfirmed = unconfirmedEmail(input);
+        if (unconfirmed) return unconfirmed;
         const callbackPhone = input.callbackPhone?.trim() || context.callerPhone;
-        const saved = await requestRescheduleForCaller(domain, {
+        const callbackEmail = input.callbackEmail?.trim();
+        const saved = await (standIns.requestRescheduleForCaller ?? requestRescheduleForCaller)(domain, {
           businessId,
           ...agent,
           channel,
@@ -750,6 +779,7 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
           ...(input.serviceName ? { serviceName: input.serviceName } : {}),
           ...(input.notes ? { notes: input.notes } : {}),
           ...(callbackPhone ? { callbackPhone } : {}),
+          ...(callbackEmail ? { callbackEmail } : {}),
           ...(context.callId ? { callId: context.callId } : {}),
           ...(context.conversationId ? { conversationId: context.conversationId } : {}),
         });

@@ -1,4 +1,4 @@
-import { Output, ToolLoopAgent, wrapLanguageModel, type LanguageModel, type OutputInterface, type StopCondition, type ToolSet } from "ai";
+import { Output, ToolLoopAgent, wrapLanguageModel, type Agent, type LanguageModel, type OutputInterface, type StopCondition, type ToolSet } from "ai";
 
 import { isWrittenChannel } from "@lobbystack/shared";
 
@@ -22,8 +22,12 @@ export const LIVE_AGENT_MAX_RETRIES = 1;
  * structuredLiveAnswers, and plain text otherwise. With structured answers,
  * the answer carries the question the business's information didn't answer,
  * and the call saves it with saveUnansweredQuestion.
+ *
+ * Typed as the SDK's Agent interface rather than the ToolLoopAgent class: the
+ * class exposes its settings, whose callbacks tie it to the exact output type,
+ * so an agent built with structured answers wouldn't fit a wider class type.
  */
-export type ConversationAgent = ToolLoopAgent<never, ToolSet, Record<string, unknown>, OutputInterface> & { saveUnansweredQuestion?: (question: string) => void };
+export type ConversationAgent = Agent<never, ToolSet, Record<string, unknown>, OutputInterface> & { saveUnansweredQuestion?: (question: string) => void };
 
 export function createConversationAgent(input: {
   model: LanguageModel;
@@ -53,7 +57,7 @@ export function createConversationAgent(input: {
   // a step of its own on top: saving never costs the reply.
   const stopWhen: Array<StopCondition<ToolSet>> = [({ steps }) => steps.length >= stepBudget(steps), ({ steps }) => repliedWhileSaving(steps.at(-1))];
   if (input.directToolAnswers) stopWhen.push(({ steps }) => directToolAnswer(steps.at(-1)) !== undefined);
-  const tools = createAgentTools(input.context);
+  const tools = createAgentTools(input.context, { savesInAnswer: Boolean(input.structuredLiveAnswers) });
   // With structured answers, the question goes in the answer instead of a tool call.
   const savesInAnswer = Boolean(input.structuredLiveAnswers && tools[SAVE_TOOL]);
   if (savesInAnswer) delete tools[SAVE_TOOL];

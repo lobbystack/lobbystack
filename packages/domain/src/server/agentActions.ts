@@ -340,7 +340,7 @@ export async function requestCancellationForCaller(
   return await passAppointmentRequestToTeam(context, input, "cancellation");
 }
 
-type AppointmentRequestInput = { businessId: string; channel: AgentActionChannel; timezone: string; callerName: string; appointmentStartsAt?: string; serviceName?: string; callbackPhone?: string; notes?: string; callId?: string; conversationId?: string; agentId?: string };
+type AppointmentRequestInput = { businessId: string; channel: AgentActionChannel; timezone: string; callerName: string; appointmentStartsAt?: string; serviceName?: string; callbackPhone?: string; callbackEmail?: string; notes?: string; callId?: string; conversationId?: string; agentId?: string };
 
 /**
  * Passes a caller's request to move an appointment to a new time to the team,
@@ -398,6 +398,8 @@ async function passAppointmentRequestToTeam(
     channel: input.channel,
     callerName,
     ...(input.callbackPhone ? { callbackPhone: input.callbackPhone } : {}),
+    // A website caller has no number on the call, so the team replies by email.
+    ...(input.callbackEmail ? { callbackEmail: input.callbackEmail } : {}),
     ...(input.callId ? { callId: input.callId } : {}),
     ...(input.conversationId ? { conversationId: input.conversationId } : {}),
     ...(input.agentId ? { agentId: input.agentId } : {}),

@@ -6,7 +6,7 @@
   "main": "index.js",
   "license": "MIT",
   "engines": {
-    "node": ">=22"
+    "node": "22.x"
   },
   "scripts": {
     "test": "jest --testTimeout 10000",
