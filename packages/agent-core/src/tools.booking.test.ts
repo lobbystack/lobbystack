@@ -18,11 +18,12 @@ import { createAgentTools, UNAVAILABLE_TOOL_MESSAGES } from "./tools";
 
 type Execute = (input: object, options: object) => Promise<Record<string, unknown>>;
 
-function tools(snapshot: Partial<BusinessContextSnapshot> = {}, options: { callId?: string } = {}) {
+function tools(snapshot: Partial<BusinessContextSnapshot> = {}, options: { callId?: string; channel?: "voice" | "web_voice" | "web_chat" } = {}) {
+  const channel = options.channel ?? "voice";
   const set = createAgentTools({
     domain: { db: {} as never },
-    channel: "voice",
-    callerPhone: "+14165550100",
+    channel,
+    ...(channel === "voice" ? { callerPhone: "+14165550100" } : {}),
     ...(options.callId ? { callId: options.callId } : {}),
     snapshot: { ...demoSnapshot, timezone: "America/Toronto", appointmentChangePolicy: { enabled: true, allowCancel: true, allowReschedule: true, verificationMode: "phone_match_and_facts" }, ...snapshot },
   });
@@ -151,6 +152,21 @@ describe("findAvailability", () => {
     const found = { ok: true, serviceName: "General Checkup", date: "2026-10-06", timezone: "America/Toronto", openings: [{ startsAt: "2026-10-06T14:00:00.000Z", displayTime: "Tuesday Oct 6, 10:00 AM" }] };
     vi.mocked(findOpenings).mockResolvedValueOnce(found as never);
     await expect(tools().run("findAvailability", { serviceName: "General Checkup", date: "2026-10-06" })).resolves.toEqual({ ...found, smsConsentOnFile: "not_asked" });
+  });
+
+  // A French web caller in another time zone heard "9 h ou 9 h 30" at 4:31 AM
+  // Toronto time, and took it for their own.
+  it.each(["web_voice", "web_chat"] as const)("names the city of the business's time zone with each time on a %s conversation", async (channel) => {
+    const found = { ok: true, serviceName: "General Checkup", date: "2026-10-06", timezone: "America/Argentina/Buenos_Aires", openings: [{ startsAt: "2026-10-06T13:00:00.000Z", displayTime: "Tuesday Oct 6, 10:00 AM" }] };
+    vi.mocked(findOpenings).mockResolvedValueOnce(found as never);
+    await expect(tools({}, { channel, callId: "call_1" }).run("findAvailability", { serviceName: "General Checkup", date: "2026-10-06" })).resolves.toMatchObject({ openings: [{ startsAt: "2026-10-06T13:00:00.000Z", displayTime: "Tuesday Oct 6, 10:00 AM Buenos Aires time" }] });
+  });
+
+  // Etc/GMT+5 is five hours behind GMT, so "GMT+5 time" would name the wrong offset.
+  it.each(["UTC", "Etc/GMT+5"])("leaves the time as it is when %s names no city", async (timezone) => {
+    const found = { ok: true, serviceName: "General Checkup", date: "2026-10-06", timezone, openings: [{ startsAt: "2026-10-06T15:00:00.000Z", displayTime: "Tuesday Oct 6, 10:00 AM" }] };
+    vi.mocked(findOpenings).mockResolvedValueOnce(found as never);
+    await expect(tools({}, { channel: "web_chat" }).run("findAvailability", { serviceName: "General Checkup", date: "2026-10-06" })).resolves.toMatchObject({ openings: [{ displayTime: "Tuesday Oct 6, 10:00 AM" }] });
   });
 });
 

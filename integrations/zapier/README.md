@@ -38,7 +38,7 @@ zapier-platform validate    # schema and publishing checks
 zapier-platform build       # builds build/build.zip without uploading it
 ```
 
-Run the tests on Node.js 22 before a push, since Zapier runs that version: `npx -p node@22 node node_modules/.bin/jest`.
+Zapier runs integrations built on `zapier-platform-core` 19 on Node.js 22, and CI tests on that version. Run the tests on it before a push: `npx -y -p node@22 node node_modules/.bin/jest`. When you move to a new major of `zapier-platform-core`, look up its Node.js version in Zapier's [version list](https://github.com/zapier/zapier-platform/blob/main/packages/cli/src/version-store.js) and update this README and the `zapier` job in `.github/workflows/ci.yml`.
 
 ## Test against a local stack
 

@@ -106,7 +106,7 @@ LobbyStack paket Starter košta 30 dolara mesečno za 150 minuta, zatim 0,20 dol
 
 Svaki poziv počinje na podrazumevanom jeziku Vaše firme, koji može biti srpski, engleski ili španski, a recepcioner menja jezik kada pozivalac govori neki drugi, na više od 70 jezika preko OpenAI GPT-Live modela. Posebno podešavanje, jezik tima, određuje na kom jeziku piše poruke, beleške i zahteve za Vas, pa Vam poziv na vijetnamskom ili španskom stiže na srpskom. Zakazuje u Google Calendar, Cal.com ili Calendly, šalje SMS potvrde na brojeve iz SAD i Kanade kada pozivalac pristane i prebacuje hitne pozive Vašem timu.
 
-Ograničenja: nema ljudske agente, pa pozivalac koji traži osobu koja govori španski stiže do Vašeg tima ili ostavlja poruku. Recepcioner ne odgovara na SMS poruke. Paket Free Vam daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Stranica [AI odgovaranje na pozive](/sr/solutions/ai-phone-answering/) pokazuje kako vodi poziv.
+Ograničenja: nema ljudske agente, pa pozivalac koji traži osobu koja govori španski stiže do Vašeg tima ili ostavlja poruku. Recepcioner ne odgovara na SMS poruke. Paket Free Vam daje 30 minuta razgovora mesečno i broj telefona besplatno 14 dana, bez kartice. Stranica [AI odgovaranje na pozive](/sr/solutions/ai-phone-answering/) pokazuje kako vodi poziv.
 
 ## Koliko košta dvojezična usluga odgovaranja na pozive?
 

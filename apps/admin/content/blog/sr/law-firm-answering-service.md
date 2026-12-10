@@ -17,7 +17,7 @@ canonicalSlug: "law-firm-answering-service"
 
 LobbyStack objavljuje ovaj vodič i prodaje AI recepcionera. Naći ćete ga u odeljku o AI uslugama, gde piše i šta ne radi za kancelariju, na primer sinhronizaciju sa Clio programom ili proveru sukoba interesa.
 
-**Cene proverene 7. decembra 2026.** Svaku cenu smo pročitali na sajtu samog dobavljača, u američkim dolarima bez poreza. Ove usluge su uglavnom namenjene američkim kancelarijama, a LobbyStack nudi brojeve u SAD, Kanadi, Velikoj Britaniji, Australiji i na Novom Zelandu. Ovaj vodič poredi usluge i nije pravni savet, pa pravila profesionalne etike proverite kod svoje advokatske komore.
+**Cene proverene 7. decembra 2026.** Svaku cenu smo pročitali na sajtu samog dobavljača, u američkim dolarima bez poreza. Ove usluge su uglavnom namenjene američkim kancelarijama, a LobbyStack nudi brojeve u SAD, Kanadi, Portoriku, Velikoj Britaniji, Australiji i na Novom Zelandu. Ovaj vodič poredi usluge i nije pravni savet, pa pravila profesionalne etike proverite kod svoje advokatske komore.
 
 ## Šta usluga odgovaranja na pozive za advokate mora da pokrije?
 
@@ -125,9 +125,9 @@ Upfirst naplaćuje po pozivu: $24.95 mesečno za 30 poziva, $59.95 za 90, $159.9
 
 LobbyStack Starter košta $30 mesečno za 150 minuta, zatim $0.20 po minutu. Pro košta $100 za 500 minuta, zatim $0.18. Uz godišnju naplatu izlaze $24 i $80 mesečno, a nijedan paket nema naknadu za aktivaciju. LobbyStack računa potrošnju u sekundama i ne naplaćuje spam ni pozive kraće od 10 sekundi.
 
-Javlja se na sve pozive, ili samo na preliv i pozive van radnog vremena, na broju u SAD, Kanadi, Velikoj Britaniji, Australiji ili na Novom Zelandu, ili na Vašem postojećem broju preko preusmeravanja poziva. Postavlja pitanja za prijem koja Vi napišete, prima poruke i zakazuje konsultacije u Google Calendar, Cal.com ili Calendly. Kada pozivalac pristane, šalje SMS potvrdu i podsetnik 24 sata unapred na američke i kanadske brojeve. Hitne pozive, kao što su hapšenje ili ročište sutra, preusmerava na Vaš broj za preusmeravanje. LobbyStack govori više od 70 jezika na OpenAI GPT-Live modelu, uključujući španski i srpski. Kontrolna tabla čuva rezime, transkript i snimak svakog poziva, a Vi dobijate obaveštenje e-poštom kada primi poruku.
+Javlja se na sve pozive, ili samo na preliv i pozive van radnog vremena, na broju u SAD, Kanadi, Portoriku, Velikoj Britaniji, Australiji ili na Novom Zelandu, ili na Vašem postojećem broju preko preusmeravanja poziva. Postavlja pitanja za prijem koja Vi napišete, prima poruke i zakazuje konsultacije u Google Calendar, Cal.com ili Calendly. Kada pozivalac pristane, šalje SMS potvrdu i podsetnik 24 sata unapred na američke i kanadske brojeve. Hitne pozive, kao što su hapšenje ili ročište sutra, preusmerava na Vaš broj za preusmeravanje. LobbyStack govori više od 70 jezika na OpenAI GPT-Live modelu, uključujući španski i srpski. Kontrolna tabla čuva rezime, transkript i snimak svakog poziva, a Vi dobijate obaveštenje e-poštom kada primi poruku.
 
-Ova ograničenja su važna za advokatsku kancelariju. LobbyStack nema integraciju sa Clio, MyCase ni Lawmatics programom, a sa drugim alatima se povezuje preko potpisanih webhookova za 6 događaja i REST API-ja. Ne proverava sukob interesa, ne ocenjuje potencijalne klijente i ne daje pravne savete. Preusmeravanja su direktna i idu na Vaš broj za preusmeravanje, ili na advokata koga pozivalac traži po imenu, bez predstavljanja pozivaoca. Ako preusmeravanje ne uspe, kaže to pozivaocu, nudi da primi poruku, a Vaš tim može da dobije obaveštenje „Preusmeravanje poziva nije uspelo“. Nijedan recepcioner uživo ne preuzima poziv, a AI ne odgovara na SMS poruke. Paket Free Vam daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Posle 14 dana za javljanje na liniju Vaše kancelarije treba Vam Starter ili Pro.
+Ova ograničenja su važna za advokatsku kancelariju. LobbyStack nema integraciju sa Clio, MyCase ni Lawmatics programom, a sa drugim alatima se povezuje preko potpisanih webhookova za 6 događaja i REST API-ja. Ne proverava sukob interesa, ne ocenjuje potencijalne klijente i ne daje pravne savete. Preusmeravanja su direktna i idu na Vaš broj za preusmeravanje, ili na advokata koga pozivalac traži po imenu, bez predstavljanja pozivaoca. Ako preusmeravanje ne uspe, kaže to pozivaocu, nudi da primi poruku, a Vaš tim može da dobije obaveštenje „Preusmeravanje poziva nije uspelo“. Nijedan recepcioner uživo ne preuzima poziv, a AI ne odgovara na SMS poruke. Paket Free Vam daje 30 minuta razgovora mesečno i broj telefona besplatno 14 dana, bez kartice. Posle 14 dana za javljanje na liniju Vaše kancelarije treba Vam Starter ili Pro.
 
 ## Koliko košta usluga odgovaranja na pozive za advokate?
 
@@ -207,7 +207,7 @@ Sa telefonskog računa uzmite broj poziva iz prošlog meseca i prosečno trajanj
 
 ### 2. Obavite tri probna poziva tokom probnog perioda
 
-Pozovite svakog finalistu kao novi potencijalni klijent za naknadu štete zbog povrede u 21 čas, kao postojeći klijent koji sutra ima ročište i kao pozivalac koji govori španski. Proverite ko se javio, šta je prijem zabeležio i da li je hitan poziv stigao do advokata. Probni periodi: Veza i PATLive traju 14 dana, Answering Legal daje 400 besplatnih minuta, Upfirst traje 14 dana ili 100 poziva bez kartice, Smith.ai AI Basic paket ima garanciju povraćaja novca od 30 dana, a LobbyStack Free daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana.
+Pozovite svakog finalistu kao novi potencijalni klijent za naknadu štete zbog povrede u 21 čas, kao postojeći klijent koji sutra ima ročište i kao pozivalac koji govori španski. Proverite ko se javio, šta je prijem zabeležio i da li je hitan poziv stigao do advokata. Probni periodi: Veza i PATLive traju 14 dana, Answering Legal daje 400 besplatnih minuta, Upfirst traje 14 dana ili 100 poziva bez kartice, Smith.ai AI Basic paket ima garanciju povraćaja novca od 30 dana, a LobbyStack Free daje 30 minuta razgovora mesečno i broj telefona besplatno 14 dana.
 
 ### 3. Pročitajte uslove naplate
 
@@ -233,7 +233,7 @@ Ne bi trebalo, i Vaša uputstva to treba da kažu. Neka recepcioner kaže poziva
 
 ### Postoji li besplatna usluga odgovaranja na pozive za advokate?
 
-Nijedna usluga uživo ovde nije besplatna, a probni periodi su najbliži tome: Veza i PATLive nude 14 dana, a Answering Legal 400 besplatnih minuta. Smith.ai AI paketi počinju od $50 mesečno za 25 poziva. LobbyStack Free daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, pa dve nedelje može da odgovara na liniju kancelarije ako je prosledite.
+Nijedna usluga uživo ovde nije besplatna, a probni periodi su najbliži tome: Veza i PATLive nude 14 dana, a Answering Legal 400 besplatnih minuta. Smith.ai AI paketi počinju od $50 mesečno za 25 poziva. LobbyStack Free daje 30 minuta razgovora mesečno i broj telefona besplatno 14 dana, pa dve nedelje može da odgovara na liniju kancelarije ako je prosledite.
 
 ### Mogu li da koristim uslugu odgovaranja na pozive za advokate samo van radnog vremena?
 

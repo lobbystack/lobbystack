@@ -15,7 +15,7 @@ canonicalSlug: "ai-phone-system-small-business"
 
 **AI telefonska centrala** se javlja na liniju Vaše firme umesto Vas: razume šta pozivalac traži, odgovara na osnovu Vaših informacija, zakazuje termin ili prebacuje poziv. U Francuskoj objavljeni paketi počinju od €23.99 do €89 mesečno (oktobar 2026). Za 40 poziva od po 3 minuta, račun iznosi od €23.99 do €79 kod četiri dobavljača.
 
-**Cene smo proverili 10. oktobra 2026.** na sajtu svakog dobavljača. U Francuskoj se ovaj proizvod zove „standard téléphonique IA” ili „agent vocal IA”. LobbyStack je napisao ovaj vodič i prodaje AI recepcionera: pojavljuje se u posebnom redu, sa ograničenjima za firmu iz Francuske, pre svega bez francuskog broja. Za uslugu u kojoj se javljaju ljudi, pogledajte naše poređenje [eksternog call centra u Francuskoj](/sr/blog/outsourced-phone-answering-france/).
+**Cene smo proverili 10. oktobra 2026.** na sajtu svakog dobavljača. U Francuskoj se ovaj proizvod zove „standard téléphonique IA” ili „agent vocal IA”. LobbyStack je napisao ovaj vodič i prodaje AI recepcionera: pojavljuje se u posebnom redu, sa ograničenjima za firmu iz Francuske, pre svega sa dokumentima koje traži francuski broj. Za uslugu u kojoj se javljaju ljudi, pogledajte naše poređenje [eksternog call centra u Francuskoj](/sr/blog/outsourced-phone-answering-france/).
 
 ## Šta je AI telefonska centrala?
 
@@ -49,7 +49,7 @@ Početni paketi objavljeni u Francuskoj idu od €23.99 mesečno za 250 minuta k
 | [Callsens](https://callsens.fr/tarifs) Starter | €79 mesečno bez PDV-a | 200 minuta, 5 istovremenih poziva | €0.29 | Bez troška | 1 broj uključen, zemlja nije navedena | Google kalendar, Calendly |
 | [Elio](https://eliocall.com/tarifs) | €79 mesečno bez PDV-a | 150 minuta | €0.39 | €879 bez PDV-a, besplatno | Zadržavate svoj broj preko preusmeravanja | Nije navedeno za standardni paket |
 | [AirAgent](https://airagent.fr/tarifs/) Starter | €89 mesečno bez PDV-a | „Jusqu'à 250 appels” (do 250 poziva), 1 istovremeni poziv | „+ 0,30 € par min HT” (€0.30 po minutu) | Podešavanje od strane inženjera od €490 | 1 broj uključen, zemlja nije navedena | Google kalendar, Cal.com |
-| [LobbyStack](/sr/pricing/) Starter (naš) | $30 mesečno | 150 minuta, 10 istovremenih poziva | $0.20 | Bez troška | Broj u SAD, Kanadi, Velikoj Britaniji, Australiji ili na Novom Zelandu | Google kalendar, Cal.com, Calendly |
+| [LobbyStack](/sr/pricing/) Starter (naš) | $30 mesečno | 150 minuta, 10 istovremenih poziva | $0.20 | Bez troška | Francuski broj uz dokumente firme, ili broj u SAD, Kanadi, Portoriku, Velikoj Britaniji, Australiji ili na Novom Zelandu | Google kalendar, Cal.com, Calendly |
 
 - AirAgent ispod svake cene prikazuje „+ 0,30 € par min HT”, bez navoda da li se naplaćuje od prvog minuta. Njegova sekcija čestih pitanja naplaćuje €0.30 po minutu kada se dostignu ograničenja paketa. Tražite pojašnjenje u pisanom obliku.
 - Elio navodi cene „en vigueur au 4 octobre 2026” (važe od 4. oktobra 2026). Ostale stranice ne navode datum cena.
@@ -90,13 +90,13 @@ Tri slučaja:
 
 - **Francuski broj uključen.** Konten uključuje francuski broj. Callsens, Tala i AirAgent uključuju broj, ali na stranici sa cenama ne navode zemlju, pa pitajte.
 - **Vaš broj, preusmeren.** Elio radi preko preusmeravanja kod Vašeg operatera i objavljuje kodove za preusmeravanje kod glavnih francuskih operatera.
-- **Strani broj.** LobbyStack nudi brojeve u SAD, Kanadi, Velikoj Britaniji, Australiji i na Novom Zelandu, i nigde drugde. Preusmeravanje sa Vaše francuske linije zato ide u inostranstvo.
+- **Francuski broj posle provere.** LobbyStack Vam daje francuski broj kada operater odobri dokumente Vaše firme, obično za 3 radna dana. Njegovi brojevi u SAD, Kanadi, Portoriku, Velikoj Britaniji, Australiji i na Novom Zelandu ne traže dokumente, ali preusmeravanje sa Vaše francuske linije na njih ide u inostranstvo.
 
 Naš vodič o tome [kako preusmeriti pozive firme](/sr/blog/how-to-forward-business-calls/) objašnjava vrste: svi pozivi, kada je zauzeto ili kada se ne javite.
 
 ## LobbyStack za firmu iz Francuske: šta radi, a šta ne
 
-LobbyStack naplaćuje $0.20 po dodatnom minutu, u donjem delu raspona francuskih ponuda iz ovog vodiča (€0.12 do €0.39), i uključuje zakazivanje i prebacivanje od $30 mesečno. Ali naplaćuje u dolarima, nema francuski broj i ne šalje SMS na francuske mobilne brojeve. Za mnoge firme iz Francuske, lokalni dobavljač biće jednostavniji.
+LobbyStack naplaćuje $0.20 po dodatnom minutu, u donjem delu raspona francuskih ponuda iz ovog vodiča (€0.12 do €0.39), i uključuje zakazivanje i prebacivanje od $30 mesečno. Ali naplaćuje u dolarima, francuski broj daje tek posle provere dokumenata i ne šalje SMS na francuske mobilne brojeve. Za mnoge firme iz Francuske, lokalni dobavljač biće jednostavniji.
 
 Šta radi:
 
@@ -108,13 +108,13 @@ LobbyStack naplaćuje $0.20 po dodatnom minutu, u donjem delu raspona francuskih
 
 Šta ne radi iz Francuske:
 
-- Nema francuskog broja: preusmeravanje na broj u SAD, Kanadi, Velikoj Britaniji, Australiji ili na Novom Zelandu košta koliko Vaš operater naplaćuje za tu zemlju. Objavljeni kod, čak i kada ga sami hostujete, nudi samo tih pet zemalja.
+- Francuski broj čeka da operater odobri dokumente Vaše firme i, pored paketa, košta onoliko koliko operater naplaćuje mesečno. Sa brojem u drugoj zemlji, preusmeravanje košta koliko Vaš operater naplaćuje za tu zemlju.
 - Naplata u američkim dolarima: iznos u evrima zavisi od kursa i Vaše banke.
 - Potvrde i podsetnici za termine stižu SMS-om samo na brojeve iz SAD i Kanade. Obaveštenja timu imejlom rade u svakoj zemlji.
 - Samo Google kalendar, Cal.com i Calendly, bez direktne integracije sa CRM-om ili poslovnim softverom: druge alate povezujete preko potpisanih webhookova ili REST API-ja.
 - Prebacivanje ide na Vaš broj za preusmeravanje, ili na telefon zaposlenog kada ga pozivalac traži po imenu, bez predstavljanja pozivaoca osobi koja se javi.
 
-Izaberite francuskog dobavljača ako želite francuski broj, SMS poruke na mobilne telefone klijenata ili račun u evrima. Konten ima najjeftiniji minut među početnim paketima, ali ne zakazuje termine, Callsens prima pet poziva odjednom već na početnom paketu, a Elio poklanja podešavanje. LobbyStack više odgovara ako Vaši pozivaoci govore mnogo jezika, ako Vaš tim želi sam da hostuje kod ili ako poslujete i u SAD, Kanadi, Velikoj Britaniji, Australiji ili na Novom Zelandu.
+Izaberite francuskog dobavljača ako želite francuski broj uključen u paket, SMS poruke na mobilne telefone klijenata ili račun u evrima. Konten ima najjeftiniji minut među početnim paketima, ali ne zakazuje termine, Callsens prima pet poziva odjednom već na početnom paketu, a Elio poklanja podešavanje. LobbyStack više odgovara ako Vaši pozivaoci govore mnogo jezika, ako Vaš tim želi sam da hostuje kod ili ako poslujete i u SAD, Kanadi, Portoriku, Velikoj Britaniji, Australiji ili na Novom Zelandu.
 
 ## Kako izabrati AI telefonsku centralu?
 
@@ -133,7 +133,7 @@ Da. Svih pet francuskih ponuda iz ovog vodiča odgovara na francuskom. LobbyStac
 
 ### Može li AI telefonska centrala da se isproba besplatno?
 
-Da, kod više dobavljača. Konten daje 100 minuta bez kartice, Callsens 7 dana bez naplate, a Tala 7 dana za €1 bez PDV-a. Elio nema besplatnu probu. Besplatni LobbyStack paket daje 30 minuta razgovora mesečno, bez kartice. Probni broj na 14 dana postoji samo za SAD, Kanadu i Portoriko, pa ga iz Francuske testirate u pregledaču i ne javlja se na liniju Vaše firme.
+Da, kod više dobavljača. Konten daje 100 minuta bez kartice, Callsens 7 dana bez naplate, a Tala 7 dana za €1 bez PDV-a. Elio nema besplatnu probu. Besplatni LobbyStack paket daje 30 minuta razgovora mesečno, bez kartice. Francuski broj prvo traži dokumente Vaše firme, pa AI recepcionera iz Francuske najpre testirate u pregledaču, a on se još ne javlja na liniju Vaše firme.
 
 ### Po čemu se razlikuje od eksternog call centra?
 
@@ -145,8 +145,8 @@ Da, svih pet dobavljača iz ovog vodiča opisuje prebacivanje na Vaš tim. Vi od
 
 ### Da li moram da promenim operatera?
 
-Ne. Zadržavate liniju i preusmeravate je na broj AI centrale: sve pozive, ili samo one na koje se ne javite. Vaš operater naplaćuje preusmeravanje kao poziv ka odredišnom broju. Za strani broj, kao što su LobbyStack brojevi, pitajte operatera za tačnu cenu pre nego što uključite preusmeravanje.
+Ne. Zadržavate liniju i preusmeravate je na broj AI centrale: sve pozive, ili samo one na koje se ne javite. Vaš operater naplaćuje preusmeravanje kao poziv ka odredišnom broju. Za broj u inostranstvu, kao što je LobbyStack broj van Francuske, pitajte operatera za tačnu cenu pre nego što uključite preusmeravanje.
 
 ## Testirajte AI centralu na svojim pravim pozivima
 
-Zapišite broj poziva iz prošlog meseca i njihovo prosečno trajanje, pa uporedite dve ili tri ponude u tabeli za 40 i 100 poziva. Za probu LobbyStacka, besplatni paket daje 30 minuta razgovora mesečno, bez kartice. Iz Francuske ih koristite u pregledaču, jer je probni broj na 14 dana samo za SAD, Kanadu i Portoriko. Pozovite ga na francuskom sa najtežim pitanjima pre nego što platite paket i uključite preusmeravanje. [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) ili [pogledajte cene](/sr/pricing/).
+Zapišite broj poziva iz prošlog meseca i njihovo prosečno trajanje, pa uporedite dve ili tri ponude u tabeli za 40 i 100 poziva. Za probu LobbyStacka, besplatni paket daje 30 minuta razgovora mesečno, bez kartice. Iz Francuske ih koristite u pregledaču, jer francuski broj prvo traži dokumente Vaše firme. Pozovite AI recepcionera na francuskom sa najtežim pitanjima pre nego što platite paket i uključite preusmeravanje. [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) ili [pogledajte cene](/sr/pricing/).

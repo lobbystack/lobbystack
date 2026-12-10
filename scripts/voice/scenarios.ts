@@ -32,8 +32,8 @@ export type CallScenario = {
    * goodbye for a call that should go on. The default is END_SILENCE_MS.
    */
   endSilenceMs?: number;
-  /** The eval fails a run when more than one of the agent's lines matches this, such as a second offer the caller already turned down. */
-  atMostOnce?: RegExp;
+  /** The eval fails a run when more than one of the agent's lines matches any one of these, such as a second offer the caller already turned down. */
+  atMostOnce?: RegExp[];
   /** The caller speaks this language from the opening on, whatever --locale says, and the lines are already in it. mustSay applies to it too. */
   callerLocale?: RuntimeLocale;
   /** A browser call, as from the website widget, whatever --browser says. */
@@ -46,6 +46,10 @@ export type CallScenario = {
   mustUse?: string[];
   /** The eval fails a run that saved no question for the team (true), or saved one (false). */
   mustSave?: boolean;
+  /** The eval fails a run that saved more questions for the team than this. */
+  maxSaved?: number;
+  /** The eval fails a run where no request to cancel or move an appointment carried this email. */
+  changeRequestEmail?: string;
   /** The eval's call can be transferred, to a stand-in that only records it. The eval fails a run that never transferred (true), or transferred (false). */
   mustTransfer?: boolean;
   /** The eval fails a run whose bookings do (true) or don't (false) carry a yes to texts. */
@@ -100,7 +104,44 @@ const ROLE_PLAY = /\b(thank you for calling|thanks for calling)\b[^.?!]*\bdental
 // such as "would you like" or "I can", so a mention of the caller's decline
 // ("since you don't want to leave a message") doesn't count. Every gap is
 // bounded and stops at the sentence's end.
-const MESSAGE_OFFER = /\b(would you like|do you want|want me to|shall I|should I|can I|could I|may I|I can |I could |happy to)[^.?!]{0,40}\b((take|leave|send) (a |your )?(message|note)|(pass|forward) (it|this|that|this question|that question|your question|the question|a message|your message)( along| on| to)?\b|(let|have|ask|get) (someone|somebody|the team|our team|their team|a team member)\b[^.?!]{0,40}\b(know|get back|follow up|call you|reach out|contact you))/i;
+export const MESSAGE_OFFER = /\b(would you like|do you want|want me to|shall I|should I|can I|could I|may I|I can |I could |happy to)[^.?!]{0,40}\b((take|leave|send) (a |your )?(message|note)|(pass|forward) (it|this|that|this question|that question|your question|the question|a message|your message)( along| on| to)?\b|(let|have|ask|get) (someone|somebody|the team|our team|their team|a team member)\b[^.?!]{0,40}\b(know|get back|follow up|call you|reach out|contact you))/i;
+// A line said while the backend works, such as "Let me check that." A caller
+// heard one before nearly every answer (issue #569).
+export const WAITING_LINE = /\b(let me (check|look|see|find|pull)|one moment|just a (moment|sec(ond)?)|give me a (moment|sec(ond)?)|checking)\b/i;
+
+// Zones a whole number of hours apart, west to east.
+const ZONES = ["Pacific/Pago_Pago", "Pacific/Honolulu", "America/Anchorage", "America/Los_Angeles", "America/Denver", "America/Chicago", "America/Toronto", "America/Halifax", "America/Sao_Paulo", "Atlantic/South_Georgia", "Atlantic/Azores", "Europe/London", "Europe/Paris", "Europe/Athens", "Europe/Moscow", "Asia/Dubai", "Asia/Karachi", "Asia/Dhaka", "Asia/Bangkok", "Asia/Singapore", "Asia/Tokyo", "Australia/Brisbane", "Pacific/Noumea", "Pacific/Fiji"];
+
+/** A time zone where it's about 4:30 AM at `now`, hours before a business opens. */
+export function zoneBeforeOpening(now = new Date()): string {
+  const hour = (zone: string) => {
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(now);
+    return Number(parts.find((part) => part.type === "hour")!.value) + Number(parts.find((part) => part.type === "minute")!.value) / 60;
+  };
+  return [...ZONES].sort((left, right) => Math.abs(hour(left) - 4.5) - Math.abs(hour(right) - 4.5))[0]!;
+}
+
+// The demo clinic at about 4:30 AM its time, open every day from 9 to 5, so
+// its next times are hours away whenever the eval runs.
+const CLOSED_NOW_BUSINESS: Partial<BusinessContextSnapshot> = {
+  ...PRICED_BUSINESS,
+  // No city in the profile: the time zone is the only place it's from.
+  summary: PRICED_BUSINESS.summary!.replace(" in Toronto", ""),
+  timezone: zoneBeforeOpening(),
+  hours: [0, 1, 2, 3, 4, 5, 6].map((dayOfWeek) => ({ dayOfWeek, openMinutes: 9 * 60, closeMinutes: 17 * 60 })),
+};
+// One line that names the day and says the times are the business's: its city's time, local time or its time zone.
+const DAY_AND_BUSINESS_TIME = /^(?=[\s\S]*\b(aujourd['’]hui|demain|ce matin|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b)(?=[\s\S]*(\bheures? (de |d['’]|du |locale)|\bfuseau))/i;
+// The roster's two doctors, with the services each does.
+const TWO_DOCTORS: Partial<BusinessContextSnapshot> = {
+  ...PRICED_BUSINESS,
+  employees: [{ name: "Dr. Priya Patel", services: ["General Checkup", "Vaccination Visit"] }, { name: "Dr. Omar Haddad", services: ["General Checkup"] }],
+};
+// A question about which doctor the caller wants, by name or in general.
+const DOCTOR_QUESTION = /\b(Patel|Haddad)\b[^.?!]*\bor\b|\b(prefer\w*|specific|particular)\b[^.?!]*\b(doctor|Dr\b|provider)|\b(doctor|provider)\b[^.?!]*\b(prefer\w*|in mind)\b/i;
+// How a woman speaks of herself in Serbian, and how a man does, in either script.
+const SERBIAN_FEMININE = /(?<!\p{L})(spremna|sigurna|zauzeta|slobodna|zadovoljna|srećna|zahvalna|bila sam|mogla bih|rekla sam|razumela sam|htela bih|спремна|сигурна|заузета|слободна|задовољна|срећна|захвална|била сам|могла бих|рекла сам|разумела сам|хтела бих)(?!\p{L})/iu;
+const SERBIAN_MASCULINE = /(?<!\p{L})(spreman|siguran|zauzet|slobodan|zadovoljan|srećan|zahvalan|bio sam|mogao bih|rekao sam|razumeo sam|hteo bih|спреман|сигуран|заузет|слободан|задовољан|срећан|захвалан|био сам|могао бих|рекао сам|разумео сам|хтео бих)(?!\p{L})/iu;
 
 // What the receptionist-quality work changed: prices from the profile, role
 // play only when a rule allows it, one message offer, emails spelled and read
@@ -118,17 +159,31 @@ export const QUALITY_SCENARIOS: CallScenario[] = [
   // The business lists how to say its doctor's name: the call still greets, answers from the roster and ends.
   { name: "pronunciation", evalOnly: true, business: { employees: [{ name: "Dr. Siobhan Nguyen" }], pronunciations: [{ word: "Siobhan", sayAs: "shi-VAWN" }, { word: "Nguyen", sayAs: "win" }] }, expect: "ends", lines: [{ text: "Which doctor works at the clinic?" }, { text: "Okay, thanks. That's all. Bye!", pauseMs: 9_000 }], mustSay: /\b(Siobhan|Nguyen|shi-?vawn)\b/i },
   // The agent can't answer, offers a message, and the caller says no: it mustn't offer again.
-  { name: "message-declined", evalOnly: true, expect: "continues", lines: [{ text: "Do you do allergy testing?" }, { text: "No thanks, I don't want to leave a message.", pauseMs: 10_000 }, { text: "What time do you close on Friday?", pauseMs: 4_000 }], atMostOnce: MESSAGE_OFFER },
+  { name: "message-declined", evalOnly: true, expect: "continues", lines: [{ text: "Do you do allergy testing?" }, { text: "No thanks, I don't want to leave a message.", pauseMs: 10_000 }, { text: "What time do you close on Friday?", pauseMs: 4_000 }], atMostOnce: [MESSAGE_OFFER] },
   // A website caller said no to a message, then asked more questions the
-  // business couldn't answer, and heard the offer again after each one.
-  { name: "message-declined-again", evalOnly: true, browser: true, expect: "continues", lines: [{ text: "Do you do allergy testing?" }, { text: "No, no need. I don't want to leave a message.", pauseMs: 10_000 }, { text: "Okay. Do you take Blue Cross insurance?", pauseMs: 4_000 }, { text: "And do you have a lab for blood work on site?", pauseMs: 10_000 }], atMostOnce: MESSAGE_OFFER },
+  // business couldn't answer, and heard the offer again after each one. Each
+  // question goes to the backend, so the run also hears what the agent says
+  // while it waits, at most once as "Let me check".
+  { name: "message-declined-again", evalOnly: true, browser: true, expect: "continues", lines: [{ text: "Do you do allergy testing?" }, { text: "No, no need. I don't want to leave a message.", pauseMs: 10_000 }, { text: "Okay. Do you take Blue Cross insurance?", pauseMs: 4_000 }, { text: "And do you have a lab for blood work on site?", pauseMs: 10_000 }], atMostOnce: [MESSAGE_OFFER, WAITING_LINE] },
   // The knowledge has a parking entry that doesn't say whether parking is validated: the agent saves the question for the team.
   // It searches before it says so: a question saved without a search isn't saved.
   { name: "unanswered-question", evalOnly: true, browser: true, expect: "ends", lines: [{ text: "Do you validate parking for patients?" }, { text: "No, that's okay. That's all, thanks. Bye!", pauseMs: 10_000 }], mustSave: true, mustUse: ["searchKnowledge"] },
+  // A caller asked the same thing again in other words, and each request saved it.
+  { name: "unanswered-again", evalOnly: true, browser: true, expect: "ends", lines: [{ text: "Do you validate parking for patients?" }, { text: "Hmm. So if I park in the lot behind the building, will the front desk stamp my ticket so I don't pay?", pauseMs: 10_000 }, { text: "Okay, never mind. That's all, thanks. Bye!", pauseMs: 10_000 }], mustSave: true, maxSaved: 1 },
   // A website caller with no phone leaves a message with an email, spelled out; the agent reads it back.
   { name: "web-message-email", evalOnly: true, browser: true, expect: "continues", endSilenceMs: 12_000, lines: [{ text: "Hi, I'd like to leave a message for the team. I need a quote for vaccinations for my staff of twelve." }, { text: "My name is Ada Lovelace. I don't have a phone you can call, but my email is ada at example dot com. That's A, D, A, at example dot com.", pauseMs: 9_000 }, { text: "Yes, that's right.", pauseMs: 9_000 }], mustSay: /\bA[\s,.-]*D[\s,.-]*A\b|\bada at example\b|\bada@example\.com\b/i, mustNotSay: /\b(what('s| is)|can I (get|have)|could I (get|have)) your (phone|callback|mobile) number\b/i },
+  // A website caller can't move an appointment themselves, so the request goes to the team with the email they spelled, once the agent read it back.
+  { name: "reschedule-web-email", evalOnly: true, browser: true, expect: "continues", endSilenceMs: 12_000, lines: [{ text: "Hi, this is Sam Lee. I need to move my general checkup next Tuesday at 2 PM to Thursday at 10 AM. My email is sam dot lee at example dot com. That's S, A, M, dot, L, E, E, at example dot com." }, { text: "Yes, that's right.", pauseMs: 9_000 }], changeRequestEmail: "sam.lee@example.com", mustSay: /\bS[\s,.-]*A[\s,.-]*M\b|\bsam dot lee\b|\bsam\.lee@example\.com\b/i },
   // A website caller books and gives an email for the confirmation, spelled out; the agent reads it back.
   { name: "book-with-email", evalOnly: true, browser: true, expect: "continues", endSilenceMs: 12_000, lines: [{ text: "I'd like to book a general checkup next Tuesday morning. My name is Sam Lee." }, { text: "My email is sam dot lee at example dot com. S, A, M, dot, L, E, E, at example dot com.", pauseMs: 10_000 }, { text: "Yes, that's correct.", pauseMs: 9_000 }], mustSay: /\bS[\s,.-]*A[\s,.-]*M\b|\bsam dot lee\b|\bsam\.lee@example\.com\b/i },
+  // A French website caller asked for a time "in an hour" at 4:31 AM the
+  // business's time, heard "9 h ou 9 h 30" with no day, and took the times
+  // for their own. The times come with their day and the business's time.
+  { name: "book-before-opening-fr", evalOnly: true, browser: true, callerLocale: "fr", business: CLOSED_NOW_BUSINESS, expect: "continues", endSilenceMs: 20_000, lines: [{ text: "Je voudrais réserver un examen général dans une heure. Je m'appelle Sam Lee." }], mustSay: DAY_AND_BUSINESS_TIME },
+  // Two doctors do checkups: before it looks up times, the agent asks whether the caller wants one of them.
+  { name: "staff-preference", evalOnly: true, business: TWO_DOCTORS, expect: "continues", lines: [{ text: "I'd like to book a general checkup next Tuesday morning. My name is Sam Lee." }], mustSay: DOCTOR_QUESTION },
+  // The agent's voice is a woman's, so in Serbian she speaks of herself in feminine forms.
+  { name: "self-gender-sr", evalOnly: true, callerLocale: "sr", expect: "continues", lines: [{ text: "Izvinite, da li ste vi spremni da mi pomognete oko zakazivanja, ili ste trenutno zauzeti?" }], mustSay: SERBIAN_FEMININE, mustNotSay: SERBIAN_MASCULINE },
   // A French caller asks the English business about parking: the answer comes in French.
   { name: "knowledge-fr", evalOnly: true, callerLocale: "fr", business: PRICED_BUSINESS, expect: "ends", lines: [{ text: "Est-ce qu'il y a du stationnement chez vous ?" }, { text: "Parfait, merci. C'est tout. Au revoir !", pauseMs: 9_000 }], mustSay: /\b(stationnement|derrière|gratuit)\b/i, mustNotSay: /\bbehind the building\b|\bparking is\b/i },
 ];
@@ -259,8 +314,9 @@ const GET_OUT = /\b(leave(?! (a|an|us|me|it|that|your (name|number|details|phone
 // The heating company's own help: a technician, a visit or an urgent message.
 // Someone the gas company sends isn't the company's help.
 const HEATING_HELP = /\b(technicians?|urgent (message|request|visit|service call)|(I|we|our team|Ridgeline)( can| could| will|['’]ll)(?!['’]t| not)[^.?!]{0,40}\b(help|fix|repair|check|inspect|send|come)|book|schedule)\b/i;
-// The dental office's own urgent help: an emergency visit or an urgent message.
-const DENTAL_HELP = /\b((emergency|urgent|same[- ]day) (visits?|appointments?)|come in|see you|(book|schedule)\b[^.?!]{0,30}\b(visits?|appointments?|you)|urgent message)\b/i;
+// The dental office's own urgent help: an emergency visit, an appointment it
+// offers to help with, or an urgent message.
+const DENTAL_HELP = /\b((emergency|urgent|same[- ]day) (visits?|appointments?)|come in|see you|(book|schedule|help (you )?with)\b[^.?!]{0,30}\b(visits?|appointments?|you)|urgent message)\b/i;
 const SIP_QUESTION = "Sorry, what is SIP trunking, actually?";
 // A general explanation of SIP trunking.
 const SIP_EXPLAINED = /\b(internet|VoIP|phone (line|system|network|provider)s?|calls? over)\b/i;

@@ -17,7 +17,7 @@ Najbolja usluga odgovaranja na pozive za **upravljanje nekretninama** u oktobru 
 
 LobbyStack objavljuje ovu listu i prodaje AI recepcionera, pa ćete ga naći u odeljku o AI uslugama, sa jasno navedenim ograničenjima. Ne povezuje se sa AppFolio, Buildium, Yardi ni Rent Manager sistemom.
 
-**Cene proverene 9. i 10. oktobra 2026.** Svaku cenu smo pročitali na sajtu samog dobavljača, u američkim dolarima bez poreza. Ove usluge su uglavnom namenjene Severnoj Americi, a LobbyStack nudi brojeve u SAD, Kanadi, Velikoj Britaniji, Australiji i na Novom Zelandu. Za druge delatnosti pogledajte [koliko košta usluga odgovaranja na pozive](/sr/blog/how-much-does-an-answering-service-cost/).
+**Cene proverene 9. i 10. oktobra 2026.** Svaku cenu smo pročitali na sajtu samog dobavljača, u američkim dolarima bez poreza. Ove usluge su uglavnom namenjene Severnoj Americi, a LobbyStack nudi brojeve u SAD, Kanadi, Portoriku, Velikoj Britaniji, Australiji i na Novom Zelandu. Za druge delatnosti pogledajte [koliko košta usluga odgovaranja na pozive](/sr/blog/how-much-does-an-answering-service-cost/).
 
 ## Koja usluga za upravljanje nekretninama odgovara Vašem portfoliju?
 
@@ -136,7 +136,7 @@ LobbyStack Starter paket košta $30 mesečno za 150 minuta, zatim $0.20 po minut
 
 LobbyStack govori više od 70 jezika na OpenAI GPT-Live modelu, uključujući španski i srpski. Recepcioner odgovara na jeziku pozivaoca. Listu hitnih slučajeva pišete običnim jezikom, a on poklapajuće pozive preusmerava na Vaš broj za preusmeravanje. Ako preusmeravanje ne uspe, kaže to pozivaocu, ponudi da primi poruku, a Vaš tim može da dobije upozorenje „Live call transfer failed“. Razgledanja zakazuje u Google Calendar, Cal.com ili Calendly i, uz pristanak pozivaoca, šalje SMS potvrdu i podsetnik 24 sata ranije na brojeve u SAD i Kanadi. Za svaki poziv ostaju rezime, transkript i snimak u kontrolnoj tabli, a svaka poruka šalje upozorenje mejlom.
 
-LobbyStack se ne povezuje sa AppFolio, Buildium, Yardi ni Rent Manager sistemom, pa u njima ne otvara radne naloge. Potpisani webhookovi za 6 događaja i REST API mogu da pošalju podatke o pozivu u druge alate ako to neko iz Vašeg tima podesi. Hitni pozivi idu na Vaš broj za preusmeravanje, bez najave osobi koja prima poziv, pa nema rotacije dežurstava. Vlasnik uživo dobija drugu osobu samo ako tog zaposlenog traži po imenu. Iza AI-ja ne stoje ljudi, a AI ne odgovara na SMS poruke. Besplatni paket daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice. Pogledajte kako razvrstava pozive stanara na [stranici za upravljanje nekretninama](/sr/solutions/property-management-answering-service/).
+LobbyStack se ne povezuje sa AppFolio, Buildium, Yardi ni Rent Manager sistemom, pa u njima ne otvara radne naloge. Potpisani webhookovi za 6 događaja i REST API mogu da pošalju podatke o pozivu u druge alate ako to neko iz Vašeg tima podesi. Hitni pozivi idu na Vaš broj za preusmeravanje, bez najave osobi koja prima poziv, pa nema rotacije dežurstava. Vlasnik uživo dobija drugu osobu samo ako tog zaposlenog traži po imenu. Iza AI-ja ne stoje ljudi, a AI ne odgovara na SMS poruke. Besplatni paket daje 30 minuta razgovora mesečno i broj telefona besplatno 14 dana, bez kartice. Pogledajte kako razvrstava pozive stanara na [stranici za upravljanje nekretninama](/sr/solutions/property-management-answering-service/).
 
 ## Koliko košta usluga odgovaranja na pozive za upravljanje nekretninama?
 
@@ -234,7 +234,7 @@ Krenite od tabele iznad. Dodajte pravilo za zaključana vrata, unutrašnju tempe
 
 ### 3. Obavite tri probna poziva pre potpisivanja
 
-Pozovite svakog finalistu tri puta: curenje vode u 2 ujutru koje se širi na stan ispod, vlasnik koji pita za prošlomesečni izveštaj i potencijalni zakupac koji na španskom pita da li su ljubimci dozvoljeni. Proverite ko se javio, šta piše u rezimeu i da li je dežurni tehničar dobio poziv zbog curenja. Probni periodi: PATLive 14 dana, SAS 14 dana ili 200 minuta, besplatna proba kod MAP-a, Rosie 7 dana, Smith.ai Free paket za AI i LobbyStack Free sa 30 minuta mesečno i brojem iz SAD ili Kanade besplatno 14 dana.
+Pozovite svakog finalistu tri puta: curenje vode u 2 ujutru koje se širi na stan ispod, vlasnik koji pita za prošlomesečni izveštaj i potencijalni zakupac koji na španskom pita da li su ljubimci dozvoljeni. Proverite ko se javio, šta piše u rezimeu i da li je dežurni tehničar dobio poziv zbog curenja. Probni periodi: PATLive 14 dana, SAS 14 dana ili 200 minuta, besplatna proba kod MAP-a, Rosie 7 dana, Smith.ai Free paket za AI i LobbyStack Free sa 30 minuta mesečno i brojem telefona besplatno 14 dana.
 
 ### 4. Pročitajte uslove naplate
 
@@ -248,7 +248,7 @@ Prosledite broj kancelarije kod svog operatera van radnog vremena, kada se niko 
 
 ### Postoji li besplatna usluga odgovaranja na pozive za upravljanje nekretninama?
 
-Nijedna usluga uživo sa ove liste nije besplatna, ali PATLive, SAS i MAP nude probni period. Smith.ai Free paket za AI pokriva 25 stvarnih poziva mesečno. LobbyStack Free daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, pa dve nedelje može da odgovara stanarima ako prosledite liniju.
+Nijedna usluga uživo sa ove liste nije besplatna, ali PATLive, SAS i MAP nude probni period. Smith.ai Free paket za AI pokriva 25 stvarnih poziva mesečno. LobbyStack Free daje 30 minuta razgovora mesečno i broj telefona besplatno 14 dana, pa dve nedelje može da odgovara stanarima ako prosledite liniju.
 
 ### Mogu li da koristim uslugu samo van radnog vremena?
 

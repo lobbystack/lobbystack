@@ -239,7 +239,7 @@ En los planes de pago, **El personal responde primero** hace sonar un teléfono 
 
 Cada llamada empieza en el idioma predeterminado de su negocio, y la recepcionista cambia de idioma cuando quien llama habla otro, entre más de 70 idiomas con OpenAI GPT-Live.
 
-[Starter](/es/pricing/) cuesta $30 al mes por 150 minutos, y después $0.20 por minuto, sin tarifa de configuración. El plan Free le da 30 minutos de voz al mes y un número de EE. UU. o Canadá gratis durante 14 días, sin tarjeta. El código tiene [licencia MIT en GitHub](https://github.com/lobbystack/lobbystack), y usted puede [autoalojarlo](https://docs.lobbystack.com/self-hosting/overview) con sus propias cuentas de OpenAI y Twilio.
+[Starter](/es/pricing/) cuesta $30 al mes por 150 minutos, y después $0.20 por minuto, sin tarifa de configuración. El plan Free le da 30 minutos de voz al mes y un número de teléfono gratis durante 14 días, sin tarjeta. El código tiene [licencia MIT en GitHub](https://github.com/lobbystack/lobbystack), y usted puede [autoalojarlo](https://docs.lobbystack.com/self-hosting/overview) con sus propias cuentas de OpenAI y Twilio.
 
 Conozca los límites antes de registrarse:
 
@@ -270,10 +270,10 @@ No. Un asistente virtual trabaja a distancia en tareas administrativas más ampl
 
 ### ¿Es confiable una recepcionista virtual?
 
-Sí. Las recepcionistas virtuales son una categoría de servicio consolidada, así que juzgue a cada empresa por sus precios publicados, sus condiciones de contrato y su periodo de prueba. [SAS](https://www.specialtyansweringservice.net/pricing/) y [PATLive](https://www.patlive.com/pricing/) ofrecen pruebas gratis de 14 días, [Abby Connect](https://www.abby.com/pricing/) ofrece una prueba gratis en cada plan, y el plan Free de LobbyStack incluye un número de EE. UU. o Canadá durante 14 días.
+Sí. Las recepcionistas virtuales son una categoría de servicio consolidada, así que juzgue a cada empresa por sus precios publicados, sus condiciones de contrato y su periodo de prueba. [SAS](https://www.specialtyansweringservice.net/pricing/) y [PATLive](https://www.patlive.com/pricing/) ofrecen pruebas gratis de 14 días, [Abby Connect](https://www.abby.com/pricing/) ofrece una prueba gratis en cada plan, y el plan Free de LobbyStack incluye un número de teléfono durante 14 días.
 
 ## Veredicto
 
 Elija una recepcionista humana cuando sus llamadas dependan de la empatía, de la improvisación o de tener una persona en cada línea. Una recepcionista virtual cubre solo el teléfono, y una en nómina cubre también la recepción. Elija una recepcionista con IA cuando el volumen de llamadas sea previsible, la rapidez importe y el trabajo siga reglas claras.
 
-Si tiene dudas, pruebe primero un modelo híbrido. Ponga la IA en el exceso de llamadas o en las de fuera de horario, lea las transcripciones durante unas semanas y después amplíe lo que atiende. [Pruebe LobbyStack gratis](https://app.lobbystack.com/es/signup) con 30 minutos de voz al mes y un número de EE. UU. o Canadá durante 14 días, sin tarjeta.
+Si tiene dudas, pruebe primero un modelo híbrido. Ponga la IA en el exceso de llamadas o en las de fuera de horario, lea las transcripciones durante unas semanas y después amplíe lo que atiende. [Pruebe LobbyStack gratis](https://app.lobbystack.com/es/signup) con 30 minutos de voz al mes y un número de teléfono durante 14 días, sin tarjeta.
