@@ -858,6 +858,16 @@ describe("services a calendar event type books", () => {
     expect(buildAgentInstructions({ ...demoSnapshot, bookingMode: "instant" }, { channel: "voice", callerPhone: "+14165550100" })).not.toContain("On this website conversation");
   });
 
+  // A French web caller heard "9 h ou 9 h 30" with no day, at 4:31 AM the
+  // business's time, and took the times for their own.
+  it("offers times with their day, and to a website caller with the business's city", () => {
+    for (const channel of ["voice", "web_voice", "web_chat", "sms"] as const) {
+      const instructions = buildAgentInstructions({ ...demoSnapshot, bookingMode: "instant" }, { channel, callerPhone: "+14165550100" });
+      expect(instructions).toContain("Use findAvailability to get open times and offer one or two, with their day.");
+      expect(instructions.includes("The caller may be elsewhere, so say times with the city findAvailability names.")).toBe(channel === "web_voice" || channel === "web_chat");
+    }
+  });
+
   it("offers a website caller a text confirmation, and asks the texting question only once they want one", () => {
     const instructions = buildAgentInstructions({ ...demoSnapshot, bookingMode: "instant" }, { channel: "web_voice" });
     expect(instructions).toContain("After the email, offer a text confirmation too. Ask for a phone number only if the caller wants one.");

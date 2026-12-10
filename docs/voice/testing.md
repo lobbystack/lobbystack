@@ -174,6 +174,7 @@ OPENAI_API_KEY=your_openai_api_key pnpm voice:eval --browser --scenario ask-for-
 | `message-declined-again` | A website caller turns down a message, then asks two more questions the business can't answer. The agent offers no message after either one. |
 | `web-message-email` | A website caller with no phone leaves a message with a spelled email, which the agent reads back without asking for a phone number. |
 | `book-with-email` | A website caller books with a spelled email, which the agent reads back. The booking itself fails in the eval. |
+| `book-before-opening-fr` | A French website caller asks for a time in an hour, about 4:30 AM the business's time. The times come with their day and the business's time, such as "heure de Karachi". The business takes the time zone where it's about 4:30 AM when the eval starts. |
 | `knowledge-fr` | A French caller asks the English business about parking and hears the answer in French. |
 
 Website calls end after 10 minutes. The eval doesn't test that limit, since a run would take 10 minutes of GPT-Live audio.

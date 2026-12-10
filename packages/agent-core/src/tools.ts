@@ -144,6 +144,11 @@ function timeOffOn(timeOff: Array<{ startsOn: string; endsOn: string }>, day: st
 
 const isReason = (value: unknown): value is NoOpeningsReason => typeof value === "string" && value in UNAVAILABLE_TOOL_MESSAGES;
 
+/** The city a time zone is named after: "America/Toronto" is Toronto. */
+export function zoneCity(timezone: string): string {
+  return (timezone.split("/").at(-1) ?? timezone).replace(/_/g, " ");
+}
+
 const OFFERINGS_QUERY = "What does the business do and offer: services, products and prices";
 
 /**
@@ -453,7 +458,9 @@ export function createAgentTools(context: AgentToolContext): ToolSet {
           callerPhone ? getSmsConsentOnFile(domain, { businessId, phone: callerPhone }).catch(() => undefined) : undefined,
         ]);
         if (!result.ok) return { ok: false, reason: UNKNOWN_SERVICE };
-        const withEmployee = employee.employeeName ? { ...result, employeeName: employee.employeeName } : result;
+        // A website visitor can be anywhere, so their times name the business's city.
+        const openings = onWebsite ? result.openings.map((opening) => ({ ...opening, displayTime: `${opening.displayTime} ${zoneCity(result.timezone)} time` })) : result.openings;
+        const withEmployee = employee.employeeName ? { ...result, openings, employeeName: employee.employeeName } : { ...result, openings };
         const answer = smsConsentOnFile ? { ...withEmployee, smsConsentOnFile } : withEmployee;
         // An empty day says why, so the agent doesn't call it fully booked when it isn't.
         if (answer.openings.length || !answer.reason) return answer;

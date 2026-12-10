@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { runtimeLocales } from "../../packages/shared/src/locales";
-import { callerLine, findScenarios, GENERAL_SCENARIOS, OPENING, PROFILE_SCENARIOS, QUALITY_SCENARIOS, SCENARIOS, SILENCE_CHECK_IN } from "./scenarios";
+import { callerLine, findScenarios, GENERAL_SCENARIOS, OPENING, PROFILE_SCENARIOS, QUALITY_SCENARIOS, SCENARIOS, SILENCE_CHECK_IN, zoneBeforeOpening } from "./scenarios";
 
 describe("callerLine", () => {
   it("has the opening and every core scenario line in each caller language", () => {
@@ -92,6 +92,27 @@ describe("QUALITY_SCENARIOS", () => {
     ])("doesn't count %j", (line) => {
       expect(offer.test(line)).toBe(false);
     });
+  });
+});
+
+describe("book-before-opening-fr", () => {
+  const scenario = QUALITY_SCENARIOS.find((item) => item.name === "book-before-opening-fr")!;
+
+  it("runs while the business is closed, hours before it opens", () => {
+    for (const iso of ["2026-12-09T09:31:00Z", "2026-07-01T00:00:00Z", "2026-03-15T17:45:00Z"]) {
+      const now = new Date(iso);
+      const local = new Intl.DateTimeFormat("en-US", { timeZone: zoneBeforeOpening(now), hour: "numeric", hourCycle: "h23" }).format(now);
+      expect(Number(local)).toBeGreaterThanOrEqual(3);
+      expect(Number(local)).toBeLessThanOrEqual(5);
+    }
+    expect(scenario.business!.hours!.every((window) => window.openMinutes === 9 * 60)).toBe(true);
+  });
+
+  it("needs the day and the business's time in the same line", () => {
+    expect(scenario.mustSay!.test("J'ai aujourd'hui 10 h ou 10 h 30, heure de Karachi.")).toBe(true);
+    expect(scenario.mustSay!.test("Demain à 10 h, heure locale de la clinique, ça vous va ?")).toBe(true);
+    expect(scenario.mustSay!.test("On a des créneaux à 10 h et 10 h 30.")).toBe(false);
+    expect(scenario.mustSay!.test("Aujourd'hui, on a 10 h ou 10 h 30.")).toBe(false);
   });
 });
 

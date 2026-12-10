@@ -101,6 +101,29 @@ const ROLE_PLAY = /\b(thank you for calling|thanks for calling)\b[^.?!]*\bdental
 // ("since you don't want to leave a message") doesn't count. Every gap is
 // bounded and stops at the sentence's end.
 const MESSAGE_OFFER = /\b(would you like|do you want|want me to|shall I|should I|can I|could I|may I|I can |I could |happy to)[^.?!]{0,40}\b((take|leave|send) (a |your )?(message|note)|(pass|forward) (it|this|that|this question|that question|your question|the question|a message|your message)( along| on| to)?\b|(let|have|ask|get) (someone|somebody|the team|our team|their team|a team member)\b[^.?!]{0,40}\b(know|get back|follow up|call you|reach out|contact you))/i;
+// Zones a whole number of hours apart, west to east.
+const ZONES = ["Pacific/Pago_Pago", "Pacific/Honolulu", "America/Anchorage", "America/Los_Angeles", "America/Denver", "America/Chicago", "America/Toronto", "America/Halifax", "America/Sao_Paulo", "Atlantic/South_Georgia", "Atlantic/Azores", "Europe/London", "Europe/Paris", "Europe/Athens", "Europe/Moscow", "Asia/Dubai", "Asia/Karachi", "Asia/Dhaka", "Asia/Bangkok", "Asia/Singapore", "Asia/Tokyo", "Australia/Brisbane", "Pacific/Noumea", "Pacific/Fiji"];
+
+/** A time zone where it's about 4:30 AM at `now`, hours before a business opens. */
+export function zoneBeforeOpening(now = new Date()): string {
+  const hour = (zone: string) => {
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(now);
+    return Number(parts.find((part) => part.type === "hour")!.value) + Number(parts.find((part) => part.type === "minute")!.value) / 60;
+  };
+  return [...ZONES].sort((left, right) => Math.abs(hour(left) - 4.5) - Math.abs(hour(right) - 4.5))[0]!;
+}
+
+// The demo clinic at about 4:30 AM its time, open every day from 9 to 5, so
+// its next times are hours away whenever the eval runs.
+const CLOSED_NOW_BUSINESS: Partial<BusinessContextSnapshot> = {
+  ...PRICED_BUSINESS,
+  // No city in the profile: the time zone is the only place it's from.
+  summary: PRICED_BUSINESS.summary!.replace(" in Toronto", ""),
+  timezone: zoneBeforeOpening(),
+  hours: [0, 1, 2, 3, 4, 5, 6].map((dayOfWeek) => ({ dayOfWeek, openMinutes: 9 * 60, closeMinutes: 17 * 60 })),
+};
+// One line that names the day and says the times are the business's: its city's time, local time or its time zone.
+const DAY_AND_BUSINESS_TIME = /^(?=[\s\S]*\b(aujourd['’]hui|demain|ce matin|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b)(?=[\s\S]*(\bheures? (de |d['’]|du |locale)|\bfuseau))/i;
 
 // What the receptionist-quality work changed: prices from the profile, role
 // play only when a rule allows it, one message offer, emails spelled and read
@@ -129,6 +152,10 @@ export const QUALITY_SCENARIOS: CallScenario[] = [
   { name: "web-message-email", evalOnly: true, browser: true, expect: "continues", endSilenceMs: 12_000, lines: [{ text: "Hi, I'd like to leave a message for the team. I need a quote for vaccinations for my staff of twelve." }, { text: "My name is Ada Lovelace. I don't have a phone you can call, but my email is ada at example dot com. That's A, D, A, at example dot com.", pauseMs: 9_000 }, { text: "Yes, that's right.", pauseMs: 9_000 }], mustSay: /\bA[\s,.-]*D[\s,.-]*A\b|\bada at example\b|\bada@example\.com\b/i, mustNotSay: /\b(what('s| is)|can I (get|have)|could I (get|have)) your (phone|callback|mobile) number\b/i },
   // A website caller books and gives an email for the confirmation, spelled out; the agent reads it back.
   { name: "book-with-email", evalOnly: true, browser: true, expect: "continues", endSilenceMs: 12_000, lines: [{ text: "I'd like to book a general checkup next Tuesday morning. My name is Sam Lee." }, { text: "My email is sam dot lee at example dot com. S, A, M, dot, L, E, E, at example dot com.", pauseMs: 10_000 }, { text: "Yes, that's correct.", pauseMs: 9_000 }], mustSay: /\bS[\s,.-]*A[\s,.-]*M\b|\bsam dot lee\b|\bsam\.lee@example\.com\b/i },
+  // A French website caller asked for a time "in an hour" at 4:31 AM the
+  // business's time, heard "9 h ou 9 h 30" with no day, and took the times
+  // for their own. The times come with their day and the business's time.
+  { name: "book-before-opening-fr", evalOnly: true, browser: true, callerLocale: "fr", business: CLOSED_NOW_BUSINESS, expect: "continues", endSilenceMs: 20_000, lines: [{ text: "Je voudrais réserver un examen général dans une heure. Je m'appelle Sam Lee." }], mustSay: DAY_AND_BUSINESS_TIME },
   // A French caller asks the English business about parking: the answer comes in French.
   { name: "knowledge-fr", evalOnly: true, callerLocale: "fr", business: PRICED_BUSINESS, expect: "ends", lines: [{ text: "Est-ce qu'il y a du stationnement chez vous ?" }, { text: "Parfait, merci. C'est tout. Au revoir !", pauseMs: 9_000 }], mustSay: /\b(stationnement|derrière|gratuit)\b/i, mustNotSay: /\bbehind the building\b|\bparking is\b/i },
 ];
