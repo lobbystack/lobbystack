@@ -1,0 +1,77 @@
+import argparse
+import os
+import subprocess
+import sys
+
+from .config import GUID, list_environments, read_tfvar, resource_group_name, subscription_for, subscription_variable
+from .ui import BOLD, DIM, RED, RESET, confirm
+
+
+def az(args: list[str], capture: bool = False) -> subprocess.CompletedProcess:
+    """Run the Azure CLI. On Windows it is az.cmd, which needs a shell to start."""
+    return subprocess.run(
+        ["az", *args], capture_output=capture, text=True, shell=(os.name == "nt"), check=False
+    )
+
+
+def fail(message: str, code: int = 1):
+    print(f"  {RED}{message}{RESET}", file=sys.stderr)
+    sys.exit(code)
+
+
+def parse_environment(description: str) -> argparse.Namespace:
+    """The command line start.py and stop.py share: an environment, and --yes to skip prod's question."""
+    environments = list_environments()
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument(
+        "environment",
+        nargs="?",
+        default="dev",
+        choices=environments or None,
+        help="Which environment's VM. Default dev. $RESOURCE_GROUP names a resource group directly.",
+    )
+    parser.add_argument("--yes", "-y", action="store_true", help="Don't ask before touching prod.")
+    return parser.parse_args()
+
+
+def resolve(environment: str) -> tuple[str, list[str]]:
+    """The resource group and the `az --subscription` arguments for an environment.
+
+    The subscription comes from AZURE_SUBSCRIPTION_ID_<ENVIRONMENT>, so prod's commands never reach the NPD
+    subscription. A missing id stops the run.
+    """
+    group = os.environ.get("RESOURCE_GROUP") or resource_group_name(environment)
+    if not group:
+        fail(f"environments/{environment}.tfvars sets no app_name, and RESOURCE_GROUP isn't set.")
+
+    subscription = subscription_for(environment)
+    if not GUID.match(subscription):
+        fail(f"Set {subscription_variable(environment)} to the {environment} subscription's id first.")
+    return group, ["--subscription", subscription]
+
+
+def confirm_production(environment: str, action: str, yes: bool):
+    """Stopping prod ends real customers' calls, so it asks first unless --yes says not to."""
+    if environment == "prod" and not yes:
+        if not confirm(f"{action} the PRODUCTION server? Callers can't reach it while it's down.", default=False):
+            fail("Cancelled.")
+
+
+def vm_ids(group: str, sub_args: list[str]) -> list[str]:
+    """The ids of the VMs in the resource group. Exits when the group doesn't exist."""
+    if az(["group", "show", *sub_args, "-n", group], capture=True).returncode != 0:
+        fail(f"No resource group named {group}.")
+    result = az(["vm", "list", *sub_args, "-g", group, "--query", "[].id", "-o", "tsv"], capture=True)
+    if result.returncode != 0:
+        fail(f"Couldn't list the VMs in {group}.\n{result.stderr.strip()}")
+    return result.stdout.split()
+
+
+def show_state(group: str, sub_args: list[str], with_ip: bool):
+    query = "[].{vm:name, state:powerState, ip:publicIps}" if with_ip else "[].{vm:name, state:powerState}"
+    print(flush=True)
+    az(["vm", "list", *sub_args, "-g", group, "-d", "--query", query, "-o", "table"])
+
+
+def say(text: str, bold: bool = False):
+    print(f"{BOLD}{text}{RESET}" if bold else text, flush=True)

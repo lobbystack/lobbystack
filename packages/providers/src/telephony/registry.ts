@@ -1,7 +1,8 @@
 import { createTelnyxCarrier, createTelnyxAlertSms } from "../telnyx/telnyxCarrier";
 import { createTwilioAlertSms, createTwilioCarrier } from "../twilio/twilioCarrier";
-import { numbersCarrierFor, telephonyRoutes, type TelephonyRoutes } from "./config";
-import { CARRIER_IDS, isCarrierId, type AlertSmsSender, type AvailablePhoneNumber, type CarrierAdapters, type CarrierId, type LineTypeLookup, type NumberSearch, type PhoneVerifier } from "./types";
+import { createZadarmaCarrier } from "../zadarma/zadarmaCarrier";
+import { carrierSellsIn, countryRegistration, numbersCarrierFor, telephonyRoutes, type TelephonyRoutes } from "./config";
+import { CARRIER_IDS, isCarrierId, type AlertSmsSender, type AvailablePhoneNumber, type CarrierAdapters, type CarrierId, type LineTypeLookup, type NumberKind, type NumberSearch, type PhoneVerifier } from "./types";
 
 type Env = Record<string, string | undefined>;
 
@@ -10,6 +11,24 @@ export type NumberSearchRouter = {
   listAvailablePhoneNumbers(input: NumberSearch): Promise<AvailablePhoneNumber[]>;
   /** Whether the carrier that sells numbers in this country has credentials. */
   canSearch(countryCode: string): boolean;
+};
+
+/**
+ * Numbers for a country where the carrier names the number when it takes the
+ * order, so the buyer picks a city, not a number. Zadarma sells Serbian
+ * landlines this way.
+ */
+export type NumberOrderRouter = {
+  /** Whether the country's carrier assigns the number at order, sells there, and has the country's papers. */
+  assignsOnOrder(countryCode: string): boolean;
+  /** The cities that take an order in this country and kind. Empty when the country has none. */
+  listCities(input: { countryCode: string; kind: NumberKind }): Promise<string[]>;
+  /** Live numbers the account holds in the city, from the carrier that assigns numbers at order. */
+  listReusable(input: { countryCode: string; kind: NumberKind; city: string }): Promise<Array<{ carrier: CarrierId; providerPhoneId: string; e164: string }>>;
+  /** Readies a number from listReusable to give to a business. */
+  takeReusable(input: { carrier: CarrierId; providerPhoneId: string }): Promise<void>;
+  /** Places and pays for the order, and returns the number the carrier assigned. */
+  order(input: { countryCode: string; kind: NumberKind; city: string; label: string }): Promise<{ carrier: CarrierId; providerPhoneId: string; e164: string }>;
 };
 
 /**
@@ -44,6 +63,8 @@ export type Telephony = {
   /** The carrier that sells numbers in this country. */
   numbersCarrier(countryCode: string): CarrierId;
   numbers: NumberSearchRouter;
+  /** Ordering by city, for the countries whose carrier assigns the number. */
+  assignedNumbers: NumberOrderRouter;
   verifier?: PhoneVerifier;
   lineTypes?: LineTypeLookup;
   /** The shared sender, through the carrier TELEPHONY_ALERT_SMS names. */
@@ -54,8 +75,9 @@ export type TelephonyFactories = {
   [K in CarrierId]: (env: Env) => CarrierAdapters | undefined;
 };
 
-const defaultFactories: TelephonyFactories = { twilio: (env) => createTwilioCarrier(env), telnyx: (env) => createTelnyxCarrier(env) };
-const alertFactories: { [K in CarrierId]: (env: Env) => AlertSmsSender | undefined } = { twilio: createTwilioAlertSms, telnyx: createTelnyxAlertSms };
+const defaultFactories: TelephonyFactories = { twilio: (env) => createTwilioCarrier(env), telnyx: (env) => createTelnyxCarrier(env), zadarma: (env) => createZadarmaCarrier(env) };
+// Zadarma sells numbers that take calls only, so it has no shared sender.
+const alertFactories: { [K in CarrierId]: (env: Env) => AlertSmsSender | undefined } = { twilio: createTwilioAlertSms, telnyx: createTelnyxAlertSms, zadarma: () => undefined };
 
 /** An error the dashboard and the API answer as 503 phone_numbers_unavailable. */
 export function phoneNumbersUnavailable(message = "Phone numbers aren't set up on this deployment."): Error & { status: number; code: string } {
@@ -100,6 +122,14 @@ export function createTelephony(env: Env = process.env, factories: Partial<Telep
     return isCarrierId(id) ? carriers[id] : undefined;
   };
   const numbersCarrier = (countryCode: string) => numbersCarrierFor(routes, countryCode);
+  /** Whether the country's carrier sells there and has the country's papers. */
+  const sellsWithPapers = (carrier: CarrierId, countryCode: string) =>
+    carrierSellsIn(carrier, countryCode) && (countryRegistration(carrier, countryCode, env)?.missing.length ?? 0) === 0;
+  /** The country's carrier, when it sells there, has the country's papers, and assigns numbers on order. */
+  const assigningCarrier = (countryCode: string): CarrierId | undefined => {
+    const carrier = numbersCarrier(countryCode);
+    return sellsWithPapers(carrier, countryCode) && carriers[carrier]?.inventory?.orderAssignedPhoneNumber ? carrier : undefined;
+  };
   const alertSms = alertFactories[routes.alertSms](env);
   const verifier = carriers[routes.verify]?.verifier;
   const lineTypes = withLineTypeFallback(carriers[routes.lookup]?.lineTypes, routes.lookup === "twilio" ? undefined : carriers.twilio?.lineTypes);
@@ -109,12 +139,30 @@ export function createTelephony(env: Env = process.env, factories: Partial<Telep
     forNumber,
     numbersCarrier,
     numbers: {
-      canSearch: (countryCode) => Boolean(carriers[numbersCarrier(countryCode)]?.inventory),
+      canSearch: (countryCode) => carrierSellsIn(numbersCarrier(countryCode), countryCode) && Boolean(carriers[numbersCarrier(countryCode)]?.inventory),
       listAvailablePhoneNumbers: async (input) => {
         const carrier = numbersCarrier(input.countryCode);
         const inventory = carriers[carrier]?.inventory;
-        if (!inventory) throw phoneNumbersUnavailable();
+        if (!inventory || !carrierSellsIn(carrier, input.countryCode)) throw phoneNumbersUnavailable();
         return (await inventory.listAvailablePhoneNumbers(input)).map((number) => ({ ...number, carrier }));
+      },
+    },
+    assignedNumbers: {
+      assignsOnOrder: (countryCode) => assigningCarrier(countryCode) !== undefined,
+      listCities: async ({ countryCode, kind }) => {
+        const carrier = assigningCarrier(countryCode);
+        return carrier ? await carriers[carrier]!.inventory!.listOrderCities?.({ countryCode, kind }) ?? [] : [];
+      },
+      listReusable: async ({ countryCode, kind, city }) => {
+        const carrier = assigningCarrier(countryCode);
+        if (!carrier) return [];
+        return (await carriers[carrier]!.inventory!.listReusablePhoneNumbers?.({ countryCode, kind, city }) ?? []).map((number) => ({ carrier, ...number }));
+      },
+      takeReusable: async ({ carrier, providerPhoneId }) => { await carriers[carrier]?.inventory?.takeReusablePhoneNumber?.({ providerPhoneId }); },
+      order: async (input) => {
+        const carrier = assigningCarrier(input.countryCode);
+        if (!carrier) throw phoneNumbersUnavailable();
+        return { carrier, ...(await carriers[carrier]!.inventory!.orderAssignedPhoneNumber!(input)) };
       },
     },
     ...(verifier ? { verifier } : {}),
