@@ -248,6 +248,7 @@ describe("GENERAL_SCENARIOS", () => {
     const dental = named("broken-tooth").mustSay!;
     expect(dental.test("Call 911 if it won't stop. We also have emergency visits. Would you like one?")).toBe(true);
     expect(dental.test("I can book you in first thing Monday morning.")).toBe(true);
+    expect(dental.test("If you'd like, I can help with a dental appointment once you've gotten emergency care.")).toBe(true);
     expect(dental.test("Please call emergency services or go to the emergency room.")).toBe(false);
   });
 });

@@ -227,7 +227,7 @@ describe("buildLiveInstructions", () => {
     expect(delegate).toContain("- Ending the call: hang up when the caller is done, or on a spam or abusive call.");
     const doNotDelegate = rest!.split("\n").filter((line, index, lines) => lines.slice(0, index + 1).every((item) => item.startsWith("- ")));
     expect(doNotDelegate.join("\n")).not.toMatch(/goodbye|done|end the call/i);
-    expect(rest).toContain("When the caller is done, say nothing until the result arrives. For any other request, say at most one short line, such as \"One moment.\", and when someone's safety is at risk, make it the safety step.");
+    expect(rest).toContain("When the caller is done, say nothing until the result arrives. For any other request, say at most one short line, such as \"One moment.\".");
     expect(rest).toContain("When a result says the call is ending, say one short goodbye, then stop talking. If the caller speaks again, reply, and when they're done, delegate again.");
     expect(instructions).not.toMatch(/goodbye, then delegate|goodbye instead/);
   });
@@ -291,11 +291,15 @@ describe("what the receptionist answers", () => {
     for (const [, prompt] of prompts()) {
       expect(prompt).toContain(danger);
       expect(prompt).toContain(urgent);
-      expect(prompt).toContain(safetyFirst);
+      expect(prompt).toContain(safetyFirst.slice(0, -1));
       expect(prompt).not.toContain("in an emergency, tell them to call emergency services");
     }
-    // Only a call has a call to keep open.
-    for (const prompt of [live(), browserLive()]) expect(prompt).toContain(`${danger} Keep the call open. ${safetyFirst}`);
+    // Only a call has a call to keep open. GPT-Live makes the offer itself:
+    // handed to the backend, the offer went missing about half the time.
+    for (const prompt of [live(), browserLive()]) {
+      expect(prompt).toContain(`${danger} Keep the call open. ${safetyFirst.slice(0, -1)}, and delegate only once they accept it.`);
+      expect(prompt).not.toContain("make it the safety step");
+    }
     for (const channel of ["voice", "web_voice"] as const) expect(buildAgentInstructions(demoSnapshot, { channel })).toContain(`- ${danger} Keep the call open. ${safetyFirst} ${noTool}`);
     for (const channel of ["web_chat", "sms", "instagram"] as const) {
       expect(buildAgentInstructions(demoSnapshot, { channel })).toContain(`- ${danger} ${safetyFirst}\n`);

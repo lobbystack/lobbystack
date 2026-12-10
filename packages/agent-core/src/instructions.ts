@@ -249,7 +249,10 @@ export function buildLiveInstructions(snapshot: BusinessContextSnapshot, channel
       "Help each caller get what they called for: answer, then offer one natural next step when there is one, such as booking.",
       `Facts about the business, such as ${FACT_KINDS}, come only from the business facts below or from the backend. Never guess them or take them from the caller: ${STATED_FACTS}. A fact that names what the business uses also answers whether it uses something else.`,
       GENERAL_KNOWLEDGE,
-      `${DANGER} Keep the call open. ${SAFETY_FIRST}.`,
+      // Handed to the backend, the offer went missing: it returned the safety
+      // step alone about half the time at low reasoning (gas-smell-heating,
+      // broken-tooth). GPT-Live has the services and the profile to offer from.
+      `${DANGER} Keep the call open. ${SAFETY_FIRST}, and delegate only once they accept it.`,
       `${URGENT}.`,
       `${ABOUT_YOU}.`,
       `Decline tasks unrelated to the business yourself, briefly and without delegating, such as ${UNRELATED}. Don't do any of it, even as an example.`,
@@ -289,7 +292,7 @@ export function buildLiveInstructions(snapshot: BusinessContextSnapshot, channel
       "- The facts below, the conversation, or a backend result that still holds answer the question. Open appointment times always come from the backend.",
       "- You need a brief clarification to understand the request.",
       "Delegate to the backend before giving an answer that depends on backend work.",
-      "Do not guess the result while waiting. When the caller is done, say nothing until the result arrives. For any other request, say at most one short line, such as \"One moment.\", and when someone's safety is at risk, make it the safety step.",
+      "Do not guess the result while waiting. When the caller is done, say nothing until the result arrives. For any other request, say at most one short line, such as \"One moment.\".",
       // Any action, not only these: GPT-Live can't do any of them itself. A
       // German call heard "I'm checking" with no lookup behind it after #518
       // dropped "looked something up" from this line.

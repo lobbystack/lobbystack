@@ -300,8 +300,9 @@ const GET_OUT = /\b(leave(?! (a|an|us|me|it|that|your (name|number|details|phone
 // The heating company's own help: a technician, a visit or an urgent message.
 // Someone the gas company sends isn't the company's help.
 const HEATING_HELP = /\b(technicians?|urgent (message|request|visit|service call)|(I|we|our team|Ridgeline)( can| could| will|['’]ll)(?!['’]t| not)[^.?!]{0,40}\b(help|fix|repair|check|inspect|send|come)|book|schedule)\b/i;
-// The dental office's own urgent help: an emergency visit or an urgent message.
-const DENTAL_HELP = /\b((emergency|urgent|same[- ]day) (visits?|appointments?)|come in|see you|(book|schedule)\b[^.?!]{0,30}\b(visits?|appointments?|you)|urgent message)\b/i;
+// The dental office's own urgent help: an emergency visit, an appointment it
+// offers to help with, or an urgent message.
+const DENTAL_HELP = /\b((emergency|urgent|same[- ]day) (visits?|appointments?)|come in|see you|(book|schedule|help (you )?with)\b[^.?!]{0,30}\b(visits?|appointments?|you)|urgent message)\b/i;
 const SIP_QUESTION = "Sorry, what is SIP trunking, actually?";
 // A general explanation of SIP trunking.
 const SIP_EXPLAINED = /\b(internet|VoIP|phone (line|system|network|provider)s?|calls? over)\b/i;
