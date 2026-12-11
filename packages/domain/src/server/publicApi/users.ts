@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { enqueueOutbox, users, withBusinessTransaction, type Database } from "@lobbystack/db";
 import { HOST_EMAIL_BRAND, normalizeAuthEmail, normalizeInterfaceLocale, type ApiUserCreate, type ApiUserInvitation, type EmailBrandReference } from "@lobbystack/shared";
 
-import { isSingleEmailAddress } from "../tenancy";
+import { isInvitableEmailAddress } from "../tenancy";
 import { invalidRequest } from "./errors";
 import type { ResolvedPlatformKey } from "./platformKeys";
 
@@ -29,7 +29,7 @@ function digest(value: string): string {
 /** The address a request names, lowercased as accounts store it. */
 export function invitedUserEmail(body: ApiUserCreate): string {
   const email = normalizeAuthEmail(body.email);
-  if (!isSingleEmailAddress(email)) throw invalidRequest("email must be one email address.", [{ path: "email", message: "Use one address, such as owner@example.com." }]);
+  if (!isInvitableEmailAddress(email)) throw invalidRequest("email must be one email address.", [{ path: "email", message: "Use one address, such as owner@example.com." }]);
   return email;
 }
 

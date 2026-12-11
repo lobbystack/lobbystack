@@ -143,7 +143,7 @@ import { loadBusinessProfileInTransaction } from "../businessProfile";
 import { listActiveAgentsInTransaction, pausedAgentIds } from "../agents";
 import { deleteAgentRuleInTransaction, insertAgentRuleInTransaction, listAgentRulesInTransaction, lockAgentRulesInTransaction, reorderAgentRulesInTransaction, updateAgentRuleInTransaction } from "../rules";
 import { insertWidgetKeyInTransaction, updateWidgetKeyInTransaction, type WidgetKeyPatch } from "../widgetKeys";
-import { ianaTimeZone, insertBusinessInTransaction, insertInvitationInTransaction, invitationUrl, isSingleEmailAddress, lockBusinessTeam, partnerBusinessNotClaimable, removeMemberInTransaction, revokeInvitationInTransaction, updateBusinessInTransaction, updateMemberRoleInTransaction } from "../tenancy";
+import { ianaTimeZone, insertBusinessInTransaction, insertInvitationInTransaction, invitationUrl, isInvitableEmailAddress, lockBusinessTeam, partnerBusinessNotClaimable, removeMemberInTransaction, revokeInvitationInTransaction, updateBusinessInTransaction, updateMemberRoleInTransaction } from "../tenancy";
 import { conflict, invalidRequest, notFound, PublicApiError } from "./errors";
 import { isPartnerMemberSubject, partnerSubjectActor, type PartnerSubject } from "./partner";
 import { lockActivePartnerPlatformKey, refusePartnerPlatformKey, requirePartnerNumberPurchase, type HostPlatformKey, type ResolvedPlatformKey } from "./platformKeys";
@@ -987,7 +987,7 @@ async function loadTeamMember(tx: DatabaseTransaction, businessId: string, membe
 
 function teamEmail(value: string): string {
   const normalized = normalizeAuthEmail(value);
-  if (!isSingleEmailAddress(normalized)) throw invalidRequest("Enter one valid email address.", [{ path: "email", message: "One address, such as sam@example.com." }]);
+  if (!isInvitableEmailAddress(normalized)) throw invalidRequest("Enter one valid email address.", [{ path: "email", message: "One address, such as sam@example.com." }]);
   return normalized;
 }
 
