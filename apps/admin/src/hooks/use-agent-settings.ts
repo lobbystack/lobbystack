@@ -14,6 +14,7 @@ export type AgentSettings = {
     id?: string;
     name?: string;
     greeting: string;
+    tone?: string;
     summary: string;
     summarySource: "placeholder" | "generated" | "operator";
     summaryRegenerateStatus?: "pending" | "completed" | "empty" | "failed" | null;
@@ -30,6 +31,7 @@ export type AgentSettings = {
 export type AgentPatch = {
   name?: string;
   greeting?: string;
+  tone?: string;
   voice?: AgentVoice;
   transferNumber?: string | null;
   transferMode?: string;
