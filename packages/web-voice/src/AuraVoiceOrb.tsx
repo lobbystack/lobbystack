@@ -95,6 +95,13 @@ type AuraVoiceOrbProps = {
   pressMotion?: keyof typeof PRESS_MOTION;
   /** Controls placed over the aura, such as a hang-up pill. */
   children?: ReactNode;
+  /**
+   * False shows the aura alone, without the call button, its status or the
+   * controls, in the same square, for a page that can't offer the call.
+   */
+  callable?: boolean;
+  /** Extra classes for the round button, such as an entry transition. */
+  buttonClassName?: string;
 };
 
 /**
@@ -108,6 +115,8 @@ export function AuraVoiceOrb({
   auraTone = "light",
   pressMotion = "pop",
   children,
+  callable = true,
+  buttonClassName,
 }: AuraVoiceOrbProps) {
   const { status, remoteAudioRef, remoteStream, startCall, endCall, isCallActive, isBusy, canHangUp } = call;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -377,6 +386,7 @@ export function AuraVoiceOrb({
 
       <div
         ref={wrapRef}
+        aria-hidden={callable ? undefined : true}
         className={classNames(
           "relative flex aspect-square w-full items-center justify-center",
           isBusy && "cursor-wait",
@@ -397,39 +407,44 @@ export function AuraVoiceOrb({
           )}
         />
 
-        <p className="sr-only" role="status" aria-live="polite">
-          {statusLabel}
-        </p>
+        {callable ? (
+          <>
+            <p className="sr-only" role="status" aria-live="polite">
+              {statusLabel}
+            </p>
 
-        <button
-          type="button"
-          onClick={isCallActive ? endCall : startCall}
-          disabled={(isBusy && !canHangUp) || status === "ending"}
-          aria-label={buttonLabel}
-          className={classNames(
-            "voice-aura-button relative z-10 flex aspect-square w-36 items-center justify-center rounded-full",
-            motion.transition,
-            "cursor-pointer disabled:cursor-not-allowed disabled:opacity-40",
-            // Stays dim while it waits for the agent's first words, so only the greeting lights it.
-            isBusy && "opacity-40",
-            !isCallActive && !isBusy && motion.press,
-            isActive && "scale-105",
-          )}
-        >
-          <div className="voice-aura-button-highlight absolute inset-px rounded-full" />
+            <button
+              type="button"
+              onClick={isCallActive ? endCall : startCall}
+              disabled={(isBusy && !canHangUp) || status === "ending"}
+              aria-label={buttonLabel}
+              className={classNames(
+                "voice-aura-button relative z-10 flex aspect-square w-36 items-center justify-center rounded-full",
+                motion.transition,
+                "cursor-pointer disabled:cursor-not-allowed disabled:opacity-40",
+                // Stays dim while it waits for the agent's first words, so only the greeting lights it.
+                isBusy && "opacity-40",
+                !isCallActive && !isBusy && motion.press,
+                isActive && "scale-105",
+                buttonClassName,
+              )}
+            >
+              <div className="voice-aura-button-highlight absolute inset-px rounded-full" />
 
-          {isActive && auraTone !== "dark" ? (
-            <span className="absolute inset-[-20px] animate-pulse rounded-full border border-foreground/15" />
-          ) : null}
+              {isActive && auraTone !== "dark" ? (
+                <span className="absolute inset-[-20px] animate-pulse rounded-full border border-foreground/15" />
+              ) : null}
 
-          {isActive ? (
-            <Mic className="relative z-10 size-12 text-white" strokeWidth={1.5} aria-hidden="true" />
-          ) : (
-            <Phone className="relative z-10 size-12 text-white" strokeWidth={1.5} aria-hidden="true" />
-          )}
-        </button>
+              {isActive ? (
+                <Mic className="relative z-10 size-12 text-white" strokeWidth={1.5} aria-hidden="true" />
+              ) : (
+                <Phone className="relative z-10 size-12 text-white" strokeWidth={1.5} aria-hidden="true" />
+              )}
+            </button>
 
-        {children}
+            {children}
+          </>
+        ) : null}
       </div>
     </>
   );

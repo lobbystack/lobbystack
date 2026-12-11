@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { callLanguage } from "@/marketing/components/web-voice/LobbyStackAuraVoiceDemo"
 import { LobbyStackHeroVoiceDemo } from "@/marketing/components/web-voice/LobbyStackWebVoiceWidget"
+import { resetCallAvailability } from "@/marketing/components/web-voice/call-availability"
 import { DISCONNECT_GRACE_MS } from "@lobbystack/web-voice"
 
 // Drives the real hero voice demo (LobbyStackHeroVoiceDemo,
@@ -53,6 +54,7 @@ class FakePeerConnection {
 }
 
 beforeEach(() => {
+  resetCallAvailability()
   FakePeerConnection.last = undefined
   const track = { stop: vi.fn() }
   vi.stubGlobal("RTCPeerConnection", FakePeerConnection)
@@ -94,7 +96,7 @@ afterEach(() => {
 
 async function startConnectedCall(): Promise<FakePeerConnection> {
   render(<LobbyStackHeroVoiceDemo locale="en" />)
-  fireEvent.click(screen.getByRole("button", { name: "Start call" }))
+  fireEvent.click(await screen.findByRole("button", { name: "Start call" }))
   await waitFor(() =>
     expect(FakePeerConnection.last?.setRemoteDescription).toHaveBeenCalled()
   )
@@ -120,7 +122,7 @@ describe("landing hero voice demo language", () => {
 
   it("asks for the page's own language", async () => {
     render(<LobbyStackHeroVoiceDemo locale="es" />)
-    fireEvent.click(screen.getByRole("button", { name: "Iniciar llamada" }))
+    fireEvent.click(await screen.findByRole("button", { name: "Iniciar llamada" }))
     await waitFor(() => expect(fetch).toHaveBeenCalled())
     expect(sentLanguage()).toBe("es")
   })
@@ -128,7 +130,7 @@ describe("landing hero voice demo language", () => {
   it("asks for the browser's language on the English page when the site has no pages in it", async () => {
     vi.stubGlobal("navigator", { ...navigator, languages: ["de-DE", "de", "en"] })
     render(<LobbyStackHeroVoiceDemo locale="en" />)
-    fireEvent.click(screen.getByRole("button", { name: "Start call" }))
+    fireEvent.click(await screen.findByRole("button", { name: "Start call" }))
     await waitFor(() => expect(fetch).toHaveBeenCalled())
     expect(sentLanguage()).toBe("de")
   })
@@ -152,18 +154,54 @@ describe("callLanguage", () => {
   })
 })
 
+describe("landing hero voice demo availability", () => {
+  const answer = (available: boolean | null) => vi.mocked(fetch).mockImplementation(async (input) =>
+    String(input).endsWith("/api/voice/live/availability")
+      ? available === null ? new Promise<Response>(() => {}) : Response.json({ available })
+      : Response.json({ sessionId: "sess_1", endToken: "token_1", sdp: "answer-sdp" }, { status: 201 }))
+
+  it("asks the app beside the call endpoint, and offers the call when it may", async () => {
+    answer(true)
+    render(<LobbyStackHeroVoiceDemo locale="en" />)
+    expect(await screen.findByRole("button", { name: "Start AI voice demo" })).toBeTruthy()
+    expect(screen.getByRole("button", { name: "Start call" })).toBeTruthy()
+    expect(vi.mocked(fetch).mock.calls[0]).toEqual(["https://app.lobbystack.com/api/voice/live/availability", { cache: "no-store", credentials: "omit" }])
+  })
+
+  it("keeps the aura's square and leaves out the call where the visitor can't call", async () => {
+    answer(false)
+    const { container } = render(<LobbyStackHeroVoiceDemo locale="en" />)
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1))
+    await act(async () => {})
+    expect(screen.queryByRole("button")).toBeNull()
+    expect(screen.queryByRole("status")).toBeNull()
+    expect(container.querySelector(".aspect-square")).toBeTruthy()
+  })
+
+  it("holds the same square, without the call, while the answer loads", () => {
+    answer(null)
+    const { container } = render(<LobbyStackHeroVoiceDemo locale="en" />)
+    expect(screen.queryByRole("button")).toBeNull()
+    expect(container.querySelector(".aspect-square")).toBeTruthy()
+  })
+})
+
 describe("landing hero voice demo start failures", () => {
   it("tells the visitor in a toast when the demo's call limit is reached", async () => {
-    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ code: "web_voice_rate_limited", error: "The call couldn't start." }), { status: 429, headers: { "content-type": "application/json" } }))
     render(<LobbyStackHeroVoiceDemo locale="en" />)
-    fireEvent.click(screen.getByRole("button", { name: "Start call" }))
+    // The page asks whether it can call first; the start request is the one that fails.
+    const start = await screen.findByRole("button", { name: "Start call" })
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ code: "web_voice_rate_limited", error: "The call couldn't start." }), { status: 429, headers: { "content-type": "application/json" } }))
+    fireEvent.click(start)
     expect(await screen.findByText("You've reached the demo limit for now. Try again in an hour.", { selector: "[data-sonner-toast] *" })).toBeTruthy()
   })
 
   it("says it in the page's language", async () => {
-    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ code: "web_voice_rate_limited" }), { status: 429, headers: { "content-type": "application/json" } }))
     render(<LobbyStackHeroVoiceDemo locale="fr" />)
-    fireEvent.click(screen.getByRole("button", { name: "Lancer l’appel" }))
+    // The page asks whether it can call first; the start request is the one that fails.
+    const start = await screen.findByRole("button", { name: "Lancer l’appel" })
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ code: "web_voice_rate_limited" }), { status: 429, headers: { "content-type": "application/json" } }))
+    fireEvent.click(start)
     expect(await screen.findByText("Vous avez atteint la limite de la démo. Réessayez dans une heure.", { selector: "[data-sonner-toast] *" })).toBeTruthy()
   })
 })
@@ -226,7 +264,7 @@ describe("landing hero voice demo call endings", () => {
 
   it("goes live when it recovers from a disconnect before ever connecting", async () => {
     render(<LobbyStackHeroVoiceDemo locale="en" />)
-    fireEvent.click(screen.getByRole("button", { name: "Start call" }))
+    fireEvent.click(await screen.findByRole("button", { name: "Start call" }))
     await waitFor(() =>
       expect(FakePeerConnection.last?.setRemoteDescription).toHaveBeenCalled()
     )

@@ -1,5 +1,5 @@
 import { demoSnapshot } from "@lobbystack/shared";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   access: vi.fn(),
@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   create: vi.fn(),
   hangup: vi.fn(),
   openaiHangup: vi.fn(async () => undefined),
+  recordBrowserCallRefused: vi.fn(),
 }));
 
 vi.mock("@lobbystack/domain", async (original) => ({
@@ -28,6 +29,7 @@ vi.mock("@lobbystack/domain", async (original) => ({
   recordProspectDemoCallError: mocks.recordProspectDemoCallError,
   recordProspectDemoCallStarted: mocks.recordProspectDemoCallStarted,
   recordVoiceSnapshotLoaded: mocks.recordVoiceSnapshotLoaded,
+  recordBrowserCallRefused: mocks.recordBrowserCallRefused,
   startLiveWebCall: mocks.startLiveWebCall,
 }));
 vi.mock("@/lib/live-web-call", async (original) => ({ ...(await original<typeof import("@/lib/live-web-call")>()), resolveLiveWebCallAccess: mocks.access, liveSessionEndToken: (sessionId: string) => `token-for-${sessionId}` }));
@@ -43,8 +45,8 @@ import { POST } from "./route";
 
 const snapshot = { ...demoSnapshot, businessId: "biz_1", greeting: "Hi", contactChannels: { phoneNumber: "+15815020392" } };
 
-function start(widgetId: string, extra: Record<string, string> = {}) {
-  return POST(new Request("https://admin.lobbystack.test/api/voice/live/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sdp: "v=0\r\n", widgetId, ...extra }) }));
+function start(widgetId: string, extra: Record<string, string> = {}, headers: Record<string, string> = {}) {
+  return POST(new Request("https://admin.lobbystack.test/api/voice/live/session", { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify({ sdp: "v=0\r\n", widgetId, ...extra }) }));
 }
 
 beforeEach(() => {
@@ -275,5 +277,88 @@ describe("POST /api/voice/live/session", () => {
     const response = await start("somebody-else");
     expect(response.status).toBe(400);
     expect(mocks.access).not.toHaveBeenCalled();
+  });
+
+  describe("from a country where numbers aren't sold", () => {
+    const landing = { businessId: "biz_1", origin: "https://www.lobbystack.test", widgetId: "lobbystack-landing", dashboardTestCall: false, billable: true, publicDemo: true };
+    const hostWidget = { businessId: "biz_1", origin: "https://lobbystack.com", widgetId: "lobbystack-widget", dashboardTestCall: false, billable: true, hostSiteWidget: true };
+    const customerWidget = { businessId: "biz_1", origin: "https://client.example", widgetId: "lobbystack-widget", dashboardTestCall: false, billable: true };
+    const prospectDemo = { businessId: "biz_1", origin: "https://admin.lobbystack.test", widgetId: "lobbystack-prospect-demo", prospectDemoId: "demo_1", dashboardTestCall: false, billable: false };
+    const testCall = { businessId: "biz_1", origin: "https://admin.lobbystack.test", widgetId: "lobbystack-dashboard-test-call", dashboardTestCall: true, billable: true };
+    const from = (country: string) => ({ "cf-ipcountry": country });
+
+    beforeEach(() => {
+      vi.stubEnv("DEPLOYMENT_MODE", "cloud");
+      vi.stubEnv("TRUSTED_CLIENT_COUNTRY_HEADER", "cf-ipcountry");
+      vi.stubEnv("NUMBER_REGISTRATION_COUNTRIES", "");
+      vi.spyOn(console, "info").mockImplementation(() => undefined);
+    });
+    afterEach(() => vi.unstubAllEnvs());
+
+    it("refuses the landing demo, LobbyStack's widget and prospect demos with the usual answer, before any session", async () => {
+      for (const access of [landing, hostWidget, prospectDemo]) {
+        mocks.access.mockResolvedValue(access);
+        const response = await start(access.widgetId, {}, from("BD"));
+        expect(response.status).toBe(403);
+        const body = await response.json();
+        expect(body).toEqual({ code: "voice_unavailable", error: "The call couldn't start." });
+        expect(JSON.stringify(body)).not.toContain("BD");
+      }
+      expect(mocks.rateLimit).not.toHaveBeenCalled();
+      expect(mocks.create).not.toHaveBeenCalled();
+      expect(mocks.recordBrowserCallRefused.mock.calls.map(([, input]) => input)).toEqual([
+        { businessId: "biz_1", call: "landing_demo", countryCode: "BD" },
+        { businessId: "biz_1", call: "host_site_widget", countryCode: "BD" },
+        { businessId: "biz_1", call: "prospect_demo", countryCode: "BD" },
+      ]);
+    });
+
+    it("refuses Cloudflare's unknown and Tor countries", async () => {
+      mocks.access.mockResolvedValue(landing);
+      expect((await start("lobbystack-landing", {}, from("XX"))).status).toBe(403);
+      expect((await start("lobbystack-landing", {}, from("T1"))).status).toBe(403);
+      expect(mocks.create).not.toHaveBeenCalled();
+    });
+
+    it("starts covered calls from a country where numbers are sold, or with no trusted country", async () => {
+      mocks.access.mockResolvedValue(landing);
+      expect((await start("lobbystack-landing", {}, from("US"))).status).toBe(201);
+      expect((await start("lobbystack-landing")).status).toBe(201);
+      mocks.access.mockResolvedValue(hostWidget);
+      expect((await start("lobbystack-widget", {}, from("CA"))).status).toBe(201);
+      expect(mocks.recordBrowserCallRefused).not.toHaveBeenCalled();
+    });
+
+    it("ignores the country header when the deployment doesn't trust it", async () => {
+      vi.stubEnv("TRUSTED_CLIENT_COUNTRY_HEADER", "");
+      mocks.access.mockResolvedValue(landing);
+      expect((await start("lobbystack-landing", {}, from("BD"))).status).toBe(201);
+    });
+
+    it("never restricts a self-hosted server", async () => {
+      vi.stubEnv("DEPLOYMENT_MODE", "self_hosted_standard");
+      mocks.access.mockResolvedValue(testCall);
+      mocks.snapshot.mockResolvedValue({ ...snapshot, contactChannels: {} });
+      expect((await start("lobbystack-dashboard-test-call", {}, from("BD"))).status).toBe(201);
+    });
+
+    it("leaves a customer's widget calls alone", async () => {
+      mocks.access.mockResolvedValue(customerWidget);
+      expect((await start("lobbystack-widget", {}, from("BD"))).status).toBe(201);
+      expect(mocks.recordBrowserCallRefused).not.toHaveBeenCalled();
+    });
+
+    it("refuses a dashboard test call for a business without a number, and allows one for a business with a number", async () => {
+      mocks.access.mockResolvedValue(testCall);
+      mocks.snapshot.mockResolvedValue({ ...snapshot, contactChannels: {} });
+      const refused = await start("lobbystack-dashboard-test-call", {}, from("BD"));
+      expect(refused.status).toBe(403);
+      expect(await refused.json()).toEqual({ code: "voice_unavailable", error: "The call couldn't start." });
+      expect(mocks.create).not.toHaveBeenCalled();
+      expect(mocks.recordBrowserCallRefused).toHaveBeenCalledWith(expect.anything(), { businessId: "biz_1", call: "dashboard_test_call", countryCode: "BD" });
+
+      mocks.snapshot.mockResolvedValue(snapshot);
+      expect((await start("lobbystack-dashboard-test-call", {}, from("BD"))).status).toBe(201);
+    });
   });
 });
