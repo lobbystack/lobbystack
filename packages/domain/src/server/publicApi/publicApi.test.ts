@@ -10,7 +10,8 @@ import { offerBusinessNumbers } from "../phoneNumbers";
 import { apiKeyPepper, bearerToken, generateApiKey, hashApiKey, isWellFormedApiKey, normalizeScopes } from "./apiKeys";
 import { idempotencyRequestHash, validateIdempotencyKey } from "./idempotency";
 import { PublicApiError } from "./errors";
-import { apiErrorFromDomain, claimPhoneNumberForApi } from "./operations";
+import { apiErrorFromDomain, claimPhoneNumberForApi, numberRefusal } from "./operations";
+import { neutralRefusal } from "../publicRefusals";
 import { clockToMinutes, decodeCursor, encodeCursor, minutesToClock, notificationEventKeys, pageSize, serializeAgent, serializeAppointment,serializeCalendarConnection, serializeCall, serializeNotificationPreferences, serializeContact, serializeKnowledgeEntry, serializeKnowledgeSource, serializeMessage, serializePhoneNumber, serializePhoneNumberClaim, serializeWidgetKey, toPage } from "./resources";
 import { webhookRetryDelaySeconds } from "./webhooks";
 
@@ -204,6 +205,14 @@ describe("phone numbers", () => {
     expect(error).toBeInstanceOf(PublicApiError);
     return error as PublicApiError;
   }
+
+  it("keeps a neutral refusal's reason on the API's error for the request log, out of its message", () => {
+    const refused = numberRefusal(neutralRefusal("trial_device_limited")) as PublicApiError & { reason?: string };
+    expect(refused).toBeInstanceOf(PublicApiError);
+    expect(refused).toMatchObject({ status: 409, code: "conflict", reason: "trial_device_limited" });
+    expect(refused.message).not.toContain("device");
+    expect((numberRefusal(Object.assign(new Error("Too many."), { status: 429, code: "number_claim_rate_limited" })) as { reason?: string }).reason).toBeUndefined();
+  });
 
   it("refuses an offer that is forged, for another business or account, or the wrong kind", async () => {
     expect(await refusal("not-a-token")).toMatchObject({ status: 400, message: "The offer is invalid or has expired. Search again." });

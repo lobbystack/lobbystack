@@ -27,6 +27,13 @@ describe("resolveBusinessNumberMarket", () => {
 });
 
 describe("countryCodeForBusinessTimezone", () => {
+  it("starts a Crown Dependency on GB numbers, and reads the old names of Adak and Hobart", () => {
+    expect(countryCodeForBusinessTimezone("Europe/Guernsey")).toBe("GB");
+    expect(countryCodeForTimezone("Europe/Guernsey")).toBe("GG");
+    expect(countryCodeForTimezone("America/Atka")).toBe("US");
+    expect(countryCodeForTimezone("Australia/Currie")).toBe("AU");
+  });
+
   it.each(["America/Dawson_Creek", "America/Fort_Nelson", "America/Montreal"])("recognizes Canadian zone %s", timezone => {
     expect(countryCodeForBusinessTimezone(timezone)).toBe("CA");
   });

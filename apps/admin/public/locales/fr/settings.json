@@ -495,6 +495,8 @@
       },
       "documentType": "Type de document",
       "file": "Fichier",
+      "chooseFile": "Choisir un fichier",
+      "noFile": "Aucun fichier choisi",
       "price": "{{price}} par mois",
       "submit": "Envoyer les documents",
       "submitting": "Envoi…",
