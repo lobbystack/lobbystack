@@ -210,11 +210,22 @@ describe("upgrading from a used-up test call", () => {
     act(() => { openTestWindow(); });
     await screen.findByRole("dialog");
 
+    expect(voice.props?.upgradeOn).toEqual(["voiceLimitReached", "callsAtLimit"]);
     act(() => voice.onUpgrade!());
 
     expect(openUpgrade).toHaveBeenCalledOnce();
     expect(forceEndCall).toHaveBeenCalled();
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("offers a Starter workspace the plans only when its calls at once are all in use", async () => {
+    client.setQueryData(["billing", "business-1"], { effectivePlan: "starter" });
+    render(testWindow);
+    act(() => { openTestWindow(); });
+    await screen.findByRole("dialog");
+    expect(voice.props?.upgradeOn).toEqual(["callsAtLimit"]);
+    act(() => voice.onUpgrade!());
+    expect(openUpgrade).toHaveBeenCalledOnce();
   });
 
   it("offers nothing to a paid workspace, which has no plan to buy", async () => {
