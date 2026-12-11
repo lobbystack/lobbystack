@@ -1,4 +1,4 @@
-import { RegistrationInvalidError, RegistrationMissingError, registrationInput, settleAll, throwDiscardFailures, type CarrierRegistration, type NumberRegistrar, type RegistrationRequirements, type RegistrationState, type RegistrationSubmission } from "../telephony/numberRegistration";
+import { asRegistrationTimeout, REGISTRATION_TIMEOUTS, RegistrationInvalidError, RegistrationMissingError, registrationInput, registrationSignal, settleAll, throwDiscardFailures, type CarrierRegistration, type NumberRegistrar, type RegistrationRequirements, type RegistrationState, type RegistrationSubmission, type RegistrationTimeouts } from "../telephony/numberRegistration";
 import type { NumberKind } from "../telephony/types";
 import { TelnyxApiError, type TelnyxClient } from "./telnyxClient";
 
@@ -11,8 +11,16 @@ function unwrap<T>(body: T | { data?: T }): T {
   return body && typeof body === "object" && "data" in body && body.data ? body.data : body as T;
 }
 
+/** Telnyx's own error for an ID it doesn't have, as its API error catalog lists it. */
+const RESOURCE_NOT_FOUND = "10005";
+
+/**
+ * Telnyx answered that it has no such object. A 404 without Telnyx's
+ * resource-not-found error, such as a proxy's page, says nothing about the
+ * object, so the caller fails and tries again later.
+ */
 function notFound(error: unknown): boolean {
-  return error instanceof TelnyxApiError && error.status === 404;
+  return error instanceof TelnyxApiError && error.status === 404 && error.errors.some((detail) => String(detail.code) === RESOURCE_NOT_FOUND);
 }
 
 // Telnyx asks for a person's name on every address.
@@ -41,9 +49,11 @@ export function telnyxRequirements(requirement: Requirement, input: { countryCod
 }
 
 /** Telnyx requirement groups in a business's own name. Telnyx sends no status webhook for them, so the worker polls. */
-export function createTelnyxRegistrar(client: TelnyxClient): NumberRegistrar {
-  async function requirement(input: { countryCode: string; kind: NumberKind }): Promise<Requirement> {
-    const first = (await client.get<{ data?: Requirement[] }>("/requirements", { "filter[country_code]": input.countryCode.toUpperCase(), "filter[phone_number_type]": input.kind, "filter[action]": "ordering" })).data?.[0];
+export function createTelnyxRegistrar(telnyx: TelnyxClient, timeouts: RegistrationTimeouts = REGISTRATION_TIMEOUTS): NumberRegistrar {
+  // Every call has a limit. A submission's calls also share its deadline, but its cleanup doesn't, so the cleanup still runs after a timeout.
+  const client = telnyx.withSignal(() => registrationSignal(timeouts.requestMs));
+  async function requirement(input: { countryCode: string; kind: NumberKind }, api: TelnyxClient = client): Promise<Requirement> {
+    const first = (await api.get<{ data?: Requirement[] }>("/requirements", { "filter[country_code]": input.countryCode.toUpperCase(), "filter[phone_number_type]": input.kind, "filter[action]": "ordering" })).data?.[0];
     if (!first) throw new Error(`Telnyx has no ordering requirements for ${input.kind} numbers in ${input.countryCode.toUpperCase()}.`);
     return first;
   }
@@ -52,15 +62,18 @@ export function createTelnyxRegistrar(client: TelnyxClient): NumberRegistrar {
     carrier: "telnyx",
     requirements: async (input) => telnyxRequirements(await requirement(input), input),
     submit: async (input: RegistrationSubmission) => {
-      const types = (await requirement(input)).requirements_types ?? [];
+      const deadline = AbortSignal.timeout(timeouts.submitMs);
+      const api = telnyx.withSignal(() => registrationSignal(timeouts.requestMs, deadline));
+      const upload = telnyx.withSignal(() => registrationSignal(timeouts.uploadMs, deadline));
       const created: CarrierRegistration = { registrationId: "", documentIds: [] };
       try {
+        const types = (await requirement(input, api)).requirements_types ?? [];
         const values: Array<{ requirement_id: string; field_value: string }> = [];
         for (const type of types) {
           if (!type.id) continue;
           if (type.type === "address") {
             if (!input.address) throw new RegistrationInvalidError(["address"]);
-            created.addressId ??= String(unwrap(await client.post<{ data?: { id?: string | number } }>("/addresses", {
+            created.addressId ??= String(unwrap(await api.post<{ data?: { id?: string | number } }>("/addresses", {
               business_name: input.businessName,
               first_name: input.fields.first_name ?? "",
               last_name: input.fields.last_name ?? "",
@@ -75,7 +88,7 @@ export function createTelnyxRegistrar(client: TelnyxClient): NumberRegistrar {
           } else if (type.type === "document") {
             const document = input.documents.find((item) => item.key === type.id);
             if (!document) throw new RegistrationInvalidError([type.id]);
-            const id = String(unwrap(await client.post<{ data?: { id?: string } }>("/documents", { file: Buffer.from(document.file.bytes).toString("base64"), filename: document.file.name, customer_reference: input.label }) as { id?: string }).id ?? "");
+            const id = String(unwrap(await upload.post<{ data?: { id?: string } }>("/documents", { file: Buffer.from(document.file.bytes).toString("base64"), filename: document.file.name, customer_reference: input.label }) as { id?: string }).id ?? "");
             created.documentIds.push(id);
             values.push({ requirement_id: type.id, field_value: id });
           } else if (type.type === "textual") {
@@ -84,14 +97,14 @@ export function createTelnyxRegistrar(client: TelnyxClient): NumberRegistrar {
             values.push({ requirement_id: type.id, field_value: value });
           }
         }
-        const group = unwrap(await client.post<RequirementGroup | { data?: RequirementGroup }>("/requirement_groups", { country_code: input.countryCode.toUpperCase(), phone_number_type: input.kind, action: "ordering", customer_reference: input.label, regulatory_requirements: values }));
+        const group = unwrap(await api.post<RequirementGroup | { data?: RequirementGroup }>("/requirement_groups", { country_code: input.countryCode.toUpperCase(), phone_number_type: input.kind, action: "ordering", customer_reference: input.label, regulatory_requirements: values }));
         if (!group.id) throw new Error("Telnyx created a requirement group without an id.");
         created.registrationId = group.id;
-        await client.post(`/requirement_groups/${group.id}/submit_for_approval`, {});
+        await api.post(`/requirement_groups/${group.id}/submit_for_approval`, {});
         return created;
       } catch (error) {
         await registrar.discard(created).catch(() => undefined);
-        throw error;
+        throw asRegistrationTimeout(error, "Telnyx");
       }
     },
     status: async ({ registrationId }): Promise<RegistrationState> => {

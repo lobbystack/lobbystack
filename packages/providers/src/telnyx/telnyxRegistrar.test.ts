@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isRegistrationDiscardError, isRegistrationInvalidError, isRegistrationMissingError } from "../telephony/numberRegistration";
+import { isRegistrationDiscardError, isRegistrationInvalidError, isRegistrationMissingError, isRegistrationTimeoutError } from "../telephony/numberRegistration";
 import { TelnyxClient } from "./telnyxClient";
 import { createTelnyxRegistrar, telnyxRequirements } from "./telnyxRegistrar";
 
@@ -12,13 +12,15 @@ const spain = {
   ],
 };
 
-function fakeTelnyx(groupStatus = "pending-approval") {
-  const calls: Array<{ method: string; path: string; body: Record<string, unknown> | undefined }> = [];
+function fakeTelnyx(groupStatus = "pending-approval", hang?: string) {
+  const calls: Array<{ method: string; path: string; body: Record<string, unknown> | undefined; signal: AbortSignal | undefined }> = [];
   const fetch = async (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(input instanceof Request ? input.url : String(input));
     const method = init?.method ?? "GET";
     const body = typeof init?.body === "string" ? JSON.parse(init.body) as Record<string, unknown> : undefined;
-    calls.push({ method, path: url.pathname.replace(/^\/v2/, ""), body });
+    calls.push({ method, path: url.pathname.replace(/^\/v2/, ""), body, signal: init?.signal ?? undefined });
+    // Never answers: rejects when the request's signal aborts, as fetch does.
+    if (hang && method === "POST" && url.pathname.endsWith(hang)) return await new Promise<Response>((_, reject) => init?.signal?.addEventListener("abort", () => reject(init.signal!.reason)));
     const json = (status: number, value: unknown) => new Response(JSON.stringify(value), { status, headers: { "content-type": "application/json" } });
     if (url.pathname.endsWith("/requirements")) return json(200, { data: [spain] });
     if (url.pathname.endsWith("/addresses")) return json(200, { data: { id: "1293384261075731499" } });
@@ -83,10 +85,43 @@ describe("createTelnyxRegistrar", () => {
     if (status === "rejected") expect(state.flagged).toEqual(["rt-registration"]);
   });
 
+  it("stops an upload Telnyx doesn't answer, deletes the address it created, and fails with a timeout", async () => {
+    const telnyx = fakeTelnyx("pending-approval", "/documents");
+    const error = await createTelnyxRegistrar(telnyx.client, { requestMs: 5_000, uploadMs: 20, submitMs: 10_000 }).submit(submission).catch((caught: unknown) => caught);
+    expect(isRegistrationTimeoutError(error)).toBe(true);
+    expect(error).toMatchObject({ status: 504, code: "carrier_timeout" });
+    expect(telnyx.calls.filter((call) => call.method === "DELETE").map((call) => call.path)).toEqual(["/addresses/1293384261075731499"]);
+    expect(telnyx.calls.some((call) => call.path === "/requirement_groups")).toBe(false);
+    expect(telnyx.calls.every((call) => call.signal instanceof AbortSignal)).toBe(true);
+  });
+
   it("reads a group Telnyx no longer has as missing", async () => {
     const fetch = async () => new Response(JSON.stringify({ errors: [{ code: "10005", title: "Resource not found" }] }), { status: 404, headers: { "content-type": "application/json" } });
     const error = await createTelnyxRegistrar(new TelnyxClient({ apiKey: "key", fetch: fetch as typeof globalThis.fetch })).status({ registrationId: "group-1" }).catch((caught: unknown) => caught);
     expect(isRegistrationMissingError(error)).toBe(true);
+  });
+
+  it("fails on a 404 that isn't Telnyx's resource-not-found error, so the job tries again", async () => {
+    const answers = [
+      new Response("<html><body>Not Found</body></html>", { status: 404, headers: { "content-type": "text/html" } }),
+      new Response(JSON.stringify({ message: "no route" }), { status: 404, headers: { "content-type": "application/json" } }),
+      new Response(JSON.stringify({ errors: [{ code: "10007", title: "Unexpected error" }] }), { status: 404, headers: { "content-type": "application/json" } }),
+    ];
+    for (const answer of answers) {
+      const fetch = async () => answer;
+      const error = await createTelnyxRegistrar(new TelnyxClient({ apiKey: "key", fetch: fetch as typeof globalThis.fetch })).status({ registrationId: "group-1" }).catch((caught: unknown) => caught);
+      expect(error).toBeInstanceOf(Error);
+      expect(isRegistrationMissingError(error)).toBe(false);
+    }
+  });
+
+  it("keeps a document a proxy's 404 says nothing about among the cleanup's failures", async () => {
+    const fetch = async (input: string | URL | Request) => new URL(String(input)).pathname.includes("/documents/")
+      ? new Response("<html>Not Found</html>", { status: 404, headers: { "content-type": "text/html" } })
+      : new Response(null, { status: 204 });
+    const error = await createTelnyxRegistrar(new TelnyxClient({ apiKey: "key", fetch: fetch as typeof globalThis.fetch })).discard({ registrationId: "group-1", documentIds: ["document-1"] }).catch((caught: unknown) => caught);
+    expect(isRegistrationDiscardError(error)).toBe(true);
+    expect((error as { failed: number }).failed).toBe(1);
   });
 
   it("deletes the documents and address even when the group can't go, and reports the group", async () => {
