@@ -2026,7 +2026,8 @@ async function refreshWebsite(
       return await leaveAsItWas((error as { outOfCredits?: unknown }).outOfCredits === true ? "Website crawling is out of credits." : websiteNotFound(error) ? WEBSITE_NOT_FOUND_ERROR : "Website crawling failed.");
     }
   }
-  await input.progress?.settle();
+  // A cancelled or replaced read stops here, before any page is indexed.
+  if (input.progress && !await input.progress.settle()) return { status: "skipped", entityId: `${documentId}:refresh` };
 
   const changes = { updated: 0, added: 0, removed: 0 };
   const read = new Set<string>();

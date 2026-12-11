@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { JobEnvelope } from "@lobbystack/contracts";
-import { endFailedWebsiteRefresh, postWebsiteRefreshedInTransaction, recordWebsiteRefreshed, replaceWebsitePagesInTransaction, reserveWebsiteRefreshPages, saveWebsitePageSignals, stopWebsiteRefreshesToday, type StoredWebsitePage , websiteExcludedPageUrls } from "@lobbystack/domain";
+import { endFailedWebsiteRefresh, indexCrawledWebsitePage, postWebsiteRefreshedInTransaction, recordWebsiteRefreshed, replaceWebsitePagesInTransaction, reserveWebsiteRefreshPages, saveWebsitePageSignals, stopWebsiteRefreshesToday, type StoredWebsitePage , websiteExcludedPageUrls } from "@lobbystack/domain";
 import { pageTextFingerprint } from "@lobbystack/providers/crawling/pageChanges";
 import { WebsiteNotFoundError } from "@lobbystack/providers/crawling/urlSafety";
 import { WEBSITE_NOT_FOUND_ERROR } from "@lobbystack/shared";
@@ -12,7 +12,7 @@ import { WEBSITE_NOT_FOUND_ERROR } from "@lobbystack/shared";
 function query(): unknown {
   const chain: unknown = new Proxy(function () {}, {
     get(_target, property) {
-      if (property === "then") return (resolve: (rows: unknown[]) => unknown) => resolve([{ id: "row", revision: 0, status: "processing" }]);
+      if (property === "then") return (resolve: (rows: unknown[]) => unknown) => resolve([{ id: "row", revision: stored.revision, status: "processing" }]);
       if (property === "set") return (set: Record<string, unknown>) => { stored.updates.push(set); return chain; };
       return () => chain;
     },
@@ -20,7 +20,7 @@ function query(): unknown {
   return chain;
 }
 
-const stored = vi.hoisted(() => ({ pages: new Map<string, unknown>(), updates: [] as Array<Record<string, unknown>> }));
+const stored = vi.hoisted(() => ({ pages: new Map<string, unknown>(), updates: [] as Array<Record<string, unknown>>, revision: 0 }));
 
 vi.mock("@lobbystack/db", async (importOriginal) => ({
   ...await importOriginal<typeof import("@lobbystack/db")>(),
@@ -48,7 +48,7 @@ vi.mock("@lobbystack/domain", async (importOriginal) => ({
 
 import { handleJob } from "./handlers";
 
-afterEach(() => { vi.clearAllMocks(); stored.pages.clear(); stored.updates.length = 0; });
+afterEach(() => { vi.clearAllMocks(); stored.pages.clear(); stored.updates.length = 0; stored.revision = 0; });
 
 const html = (text: string) => `<html><body><main><p>${text}</p></main></body></html>`;
 const fingerprint = (text: string) => pageTextFingerprint(html(text)).fingerprint;
@@ -89,6 +89,20 @@ describe("weekly website refresh", () => {
       return urls.map((url) => ({ url, title: url, markdown: `New text of ${url}` }));
     }) as never);
     await expect(handleJob(job, dependencies)).resolves.toMatchObject({ status: "completed" });
+  });
+
+  it("stops before indexing when a progress write finds the read replaced", async () => {
+    const { job, crawler, dependencies } = refresh([{ url: home }, { url: blog }], { [home]: { text: "Home" }, [blog]: { text: "A new post." } });
+    crawler.scrapePages.mockImplementationOnce((async ({ urls, onProgress }: { urls: string[]; onProgress: (progress: { fetched: number; total: number }) => void }) => {
+      // Someone started another read of the website.
+      stored.revision = 1;
+      onProgress({ fetched: 1, total: urls.length });
+      return urls.map((url) => ({ url, title: url, markdown: `New text of ${url}` }));
+    }) as never);
+    await expect(handleJob(job, dependencies)).resolves.toMatchObject({ status: "skipped" });
+    expect(indexCrawledWebsitePage).not.toHaveBeenCalled();
+    expect(postWebsiteRefreshedInTransaction).not.toHaveBeenCalled();
+    expect(stored.updates).not.toContainEqual(expect.objectContaining({ status: "completed" }));
   });
 
   it("sends only new and changed pages to the crawling provider, and tells the bell what changed", async () => {
