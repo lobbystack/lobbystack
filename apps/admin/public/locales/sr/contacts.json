@@ -115,6 +115,7 @@
       "name": "Ime",
       "phone": "Telefon",
       "email": "Imejl",
+      "address": "Adresa",
       "timezone": "Vremenska zona",
       "preferredLocale": "Željeni jezik",
       "blockingTitle": "Blokiranje",
@@ -194,7 +195,17 @@
     "saving": "Čuvanje...",
     "saved": "Kontakt je ažuriran.",
     "failed": "Kontakt nije sačuvan. Pokušajte ponovo.",
-    "invalidEmail": "Unesite ispravnu adresu e-pošte."
+    "invalidEmail": "Unesite ispravnu adresu e-pošte.",
+    "address": {
+      "title": "Adresa",
+      "line1": "Ulica i broj",
+      "line2": "Stan ili kancelarija",
+      "city": "Grad",
+      "region": "Region ili okrug",
+      "postalCode": "Poštanski broj",
+      "country": "Država",
+      "noCountry": "Bez države"
+    }
   },
   "create": {
     "action": "Novi kontakt",
