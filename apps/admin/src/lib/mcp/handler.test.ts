@@ -94,7 +94,7 @@ function fakeOperations(): McpOperations {
     listServicesForApi: vi.fn(async () => [service]),
     listStaffForApi: vi.fn(async () => [staffMember]),
     listCallsForApi: vi.fn(async () => page([call])),
-    getCallForApi: vi.fn(async () => ({ ...call, transcript: [{ speaker: "caller", text: "Hi", at }] })),
+    getCallForApi: vi.fn(async () => ({ ...call, transcript: [{ speaker: "caller", text: "Hi", at, interrupted: false }] })),
     listContactsForApi: vi.fn(async () => page([contact])),
     getContactForApi: vi.fn(async () => contact),
     createContactForApi: vi.fn(async () => contact),

@@ -1225,6 +1225,12 @@ export const transcripts = pgTable(
     confidence: integer("confidence"),
     final: boolean("final").default(false).notNull(),
     revision: integer("revision").default(0).notNull(),
+    // When the line started and ended on the call. Null on lines saved before
+    // they were recorded; created_at is when the line was saved.
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+    // The caller started speaking over this agent line.
+    interrupted: boolean("interrupted").default(false).notNull(),
     expiresAt: timestamp("expires_at", { withTimezone: true }),
     ...timestamps,
   },
