@@ -10,10 +10,13 @@ import {
   Phone,
   XCircle,
 } from "lucide-react";
+import Link from "next/link";
 import { useUrlState } from "@/hooks/use-url-state";
 import { Trans, useTranslation } from "react-i18next";
 
+import type { CallOutcome } from "../../../../packages/domain/src/server/callOutcome";
 import { CallRecordingPlayer } from "@/components/audio/call-recording-player";
+import { CallActionsSection, CallActionsSkeleton, CallOutcomeSection, type CallActionView } from "@/components/call-actions-section";
 import { BackLink, DetailSection, MetadataField, truncateId, useCopiedField } from "@/components/detail-fields";
 import { canEditContacts, EditableContactName } from "@/components/editable-contact-name";
 import { HiddenTextSkeleton, SectionSkeleton } from "@/components/loading-skeletons";
@@ -56,7 +59,9 @@ type Detail = {
     gatewaySessionId: string | null;
   };
   contact: { id: string; name: string | null; phone: string | null; email: string | null; blockedAt: string | null } | null;
-  outcome: string | null;
+  outcome: CallOutcome;
+  summary: string | null;
+  actions: CallActionView[];
   timeline: Array<{ type: string; at: string | null; status: string }>;
   transcript: Array<{ id: string; sequence: number; speaker: string; text: string; confidence: number | null; final: boolean; startedAt?: string | null; interrupted?: boolean; createdAt: string }>;
   recording: { state: "available" | "pending" | "expired" | "missing"; objectId?: string; contentType?: string };
@@ -191,7 +196,7 @@ export function LiveCallDetailSurface({ callId, embedded = false }: { callId: st
           <TabsTrigger value="recording"><Headphones className="size-4" />{t("detail.tabs.recording")}</TabsTrigger>
         </TabsList>
         <TabsContent value="details">
-          <DetailsTab detail={detail.data} marking={completeFollowUp.isPending ? completeFollowUp.variables : undefined} onCompleteFollowUp={(inboxItemId) => completeFollowUp.mutate(inboxItemId)} />
+          <DetailsTab contactName={callerName} detail={detail.data} marking={completeFollowUp.isPending ? completeFollowUp.variables : undefined} onCompleteFollowUp={(inboxItemId) => completeFollowUp.mutate(inboxItemId)} />
         </TabsContent>
         <TabsContent value="transcript">
           <TranscriptTab detail={detail.data} />
@@ -283,7 +288,7 @@ function ApproveFollowUpRequest({ followUp }: { followUp: Detail["followUpTasks"
   return <CancelAppointmentButton appointment={linked} approve variant="destructive" />;
 }
 
-function DetailsTab({ detail, marking, onCompleteFollowUp }: { detail: Detail; marking: string | undefined; onCompleteFollowUp: (inboxItemId: string) => void }) {
+function DetailsTab({ contactName, detail, marking, onCompleteFollowUp }: { contactName: string; detail: Detail; marking: string | undefined; onCompleteFollowUp: (inboxItemId: string) => void }) {
   const { t } = useTranslation("calls");
   // Grouped like Home: the call's messages are one follow-up, the newest
   // standing for imported duplicates, and each request is its own.
@@ -292,9 +297,12 @@ function DetailsTab({ detail, marking, onCompleteFollowUp }: { detail: Detail; m
   return (
     <div className="py-4">
       <Surface className="flex flex-col">
-        <DetailSection title={t("detail.details.followUpTitle", { count: Math.max(1, followUps.length) })}>{followUps.length ? <div className="flex flex-col gap-6">{followUps.map((followUp) => <div className="flex flex-col gap-3" key={followUp.id}><FollowUpDetails followUp={followUp} /><div className="flex items-center gap-2 pt-1"><ApproveFollowUpRequest followUp={followUp} /><Button disabled={marking !== undefined} onClick={() => onCompleteFollowUp(followUp.id)} size="sm" variant="outline">{marking === followUp.id ? t("detail.details.markingDone") : t("detail.details.markDone")}</Button></div></div>)}</div> : <p className="type-body-muted">{t("detail.details.noFollowUp")}</p>}</DetailSection>
+        <CallOutcomeSection outcome={detail.outcome} summary={detail.summary} />
+        <CallActionsSection actions={detail.actions} />
+        <DetailSection className="border-t border-border" title={t("detail.details.followUpTitle", { count: Math.max(1, followUps.length) })}>{followUps.length ? <div className="flex flex-col gap-6">{followUps.map((followUp) => <div className="flex flex-col gap-3" key={followUp.id}><FollowUpDetails followUp={followUp} /><div className="flex items-center gap-2 pt-1"><ApproveFollowUpRequest followUp={followUp} /><Button disabled={marking !== undefined} onClick={() => onCompleteFollowUp(followUp.id)} size="sm" variant="outline">{marking === followUp.id ? t("detail.details.markingDone") : t("detail.details.markDone")}</Button></div></div>)}</div> : <p className="type-body-muted">{t("detail.details.noFollowUp")}</p>}</DetailSection>
         <DetailSection className="border-t border-border" title={t("detail.details.callInfoTitle")}>
           <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-3">
+            {detail.contact ? <><dt className="type-meta">{t("detail.details.contact")}</dt><dd className="type-body min-w-0 truncate"><Link className="ph-mask underline-offset-4 hover:underline" href={`/contacts/${encodeURIComponent(detail.contact.id)}`}>{contactName}</Link></dd></> : null}
             <dt className="type-meta">{t("detail.details.twilioCallSid")}</dt><dd className="type-technical-value truncate">{detail.call.providerCallId}</dd>
             {detail.call.gatewaySessionId ? <><dt className="type-meta">{t("detail.details.gatewaySession")}</dt><dd className="type-technical-value truncate">{detail.call.gatewaySessionId}</dd></> : null}
             {detail.call.providerDurationSeconds !== null ? <><dt className="type-meta">{t("detail.metadata.duration")}</dt><dd className="type-body">{formatDuration(detail.call.providerDurationSeconds)}</dd></> : null}
@@ -356,7 +364,8 @@ function DetailPageSkeleton({ embedded, t }: { embedded: boolean; t: (key: strin
         </div>
         <div className="py-4">
           <Surface className="flex flex-col">
-            <section className="flex flex-col gap-4 px-4 py-4">
+            <CallActionsSkeleton t={t} />
+            <section className="flex flex-col gap-4 border-t border-border px-4 py-4">
               <HiddenTextSkeleton className="type-card-title">{t("detail.details.followUpTitle_one")}</HiddenTextSkeleton>
               <Skeleton className="h-4 w-2/3" />
             </section>
