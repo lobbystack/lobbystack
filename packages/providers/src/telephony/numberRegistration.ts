@@ -147,3 +147,39 @@ export async function settleAll(steps: Array<() => Promise<unknown>>, gone: (err
 export function throwDiscardFailures(failures: unknown[]): void {
   if (failures.length) throw new RegistrationDiscardError(failures.length, failures[0]);
 }
+
+/**
+ * How long a registration's carrier calls may take. One call gets 15 seconds,
+ * as other provider calls do, and a document upload, up to 10 MB, a minute.
+ * A whole submission stops at four minutes, well before the sweep fails a
+ * registration still submitting after ten.
+ */
+export type RegistrationTimeouts = { requestMs: number; uploadMs: number; submitMs: number };
+
+export const REGISTRATION_TIMEOUTS: RegistrationTimeouts = { requestMs: 15_000, uploadMs: 60_000, submitMs: 4 * 60_000 };
+
+/** A signal for one carrier call: its own limit, and the submission's deadline when there is one. */
+export function registrationSignal(timeoutMs: number, deadline?: AbortSignal): AbortSignal {
+  const own = AbortSignal.timeout(timeoutMs);
+  return deadline ? AbortSignal.any([own, deadline]) : own;
+}
+
+/** The carrier didn't answer in time. The route answers 504 and the submission's objects are discarded. */
+export class RegistrationTimeoutError extends Error {
+  readonly status = 504;
+  readonly code = "carrier_timeout";
+  constructor(carrier: string, cause?: unknown) {
+    super(`${carrier} didn't answer the registration in time.`, cause === undefined ? undefined : { cause });
+    this.name = "RegistrationTimeoutError";
+  }
+}
+
+export function isRegistrationTimeoutError(error: unknown): error is RegistrationTimeoutError {
+  return error instanceof RegistrationTimeoutError || (error instanceof Error && error.name === "RegistrationTimeoutError");
+}
+
+/** An aborted fetch rejects with a TimeoutError or an AbortError; either becomes RegistrationTimeoutError. */
+export function asRegistrationTimeout(error: unknown, carrier: string): unknown {
+  const name = error && typeof error === "object" ? (error as { name?: unknown }).name : undefined;
+  return name === "TimeoutError" || name === "AbortError" ? new RegistrationTimeoutError(carrier, error) : error;
+}

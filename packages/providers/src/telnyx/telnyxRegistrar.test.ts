@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isRegistrationDiscardError, isRegistrationInvalidError, isRegistrationMissingError } from "../telephony/numberRegistration";
+import { isRegistrationDiscardError, isRegistrationInvalidError, isRegistrationMissingError, isRegistrationTimeoutError } from "../telephony/numberRegistration";
 import { TelnyxClient } from "./telnyxClient";
 import { createTelnyxRegistrar, telnyxRequirements } from "./telnyxRegistrar";
 
@@ -12,13 +12,15 @@ const spain = {
   ],
 };
 
-function fakeTelnyx(groupStatus = "pending-approval") {
-  const calls: Array<{ method: string; path: string; body: Record<string, unknown> | undefined }> = [];
+function fakeTelnyx(groupStatus = "pending-approval", hang?: string) {
+  const calls: Array<{ method: string; path: string; body: Record<string, unknown> | undefined; signal: AbortSignal | undefined }> = [];
   const fetch = async (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(input instanceof Request ? input.url : String(input));
     const method = init?.method ?? "GET";
     const body = typeof init?.body === "string" ? JSON.parse(init.body) as Record<string, unknown> : undefined;
-    calls.push({ method, path: url.pathname.replace(/^\/v2/, ""), body });
+    calls.push({ method, path: url.pathname.replace(/^\/v2/, ""), body, signal: init?.signal ?? undefined });
+    // Never answers: rejects when the request's signal aborts, as fetch does.
+    if (hang && method === "POST" && url.pathname.endsWith(hang)) return await new Promise<Response>((_, reject) => init?.signal?.addEventListener("abort", () => reject(init.signal!.reason)));
     const json = (status: number, value: unknown) => new Response(JSON.stringify(value), { status, headers: { "content-type": "application/json" } });
     if (url.pathname.endsWith("/requirements")) return json(200, { data: [spain] });
     if (url.pathname.endsWith("/addresses")) return json(200, { data: { id: "1293384261075731499" } });
@@ -81,6 +83,16 @@ describe("createTelnyxRegistrar", () => {
     const state = await createTelnyxRegistrar(fakeTelnyx(groupStatus).client).status({ registrationId: "group-1" });
     expect(state.status).toBe(status);
     if (status === "rejected") expect(state.flagged).toEqual(["rt-registration"]);
+  });
+
+  it("stops an upload Telnyx doesn't answer, deletes the address it created, and fails with a timeout", async () => {
+    const telnyx = fakeTelnyx("pending-approval", "/documents");
+    const error = await createTelnyxRegistrar(telnyx.client, { requestMs: 5_000, uploadMs: 20, submitMs: 10_000 }).submit(submission).catch((caught: unknown) => caught);
+    expect(isRegistrationTimeoutError(error)).toBe(true);
+    expect(error).toMatchObject({ status: 504, code: "carrier_timeout" });
+    expect(telnyx.calls.filter((call) => call.method === "DELETE").map((call) => call.path)).toEqual(["/addresses/1293384261075731499"]);
+    expect(telnyx.calls.some((call) => call.path === "/requirement_groups")).toBe(false);
+    expect(telnyx.calls.every((call) => call.signal instanceof AbortSignal)).toBe(true);
   });
 
   it("reads a group Telnyx no longer has as missing", async () => {

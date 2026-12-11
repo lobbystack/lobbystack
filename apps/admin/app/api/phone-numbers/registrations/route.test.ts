@@ -121,6 +121,16 @@ describe("submitting a registration", () => {
     expect(fixture.abandon).toHaveBeenCalledWith({ db: "app" }, { userId: "user", businessId: "business", registrationId: "registration" });
   });
 
+  it("answers 504 and drops the registration when the carrier doesn't answer in time", async () => {
+    // What the registrars throw once a carrier call times out: RegistrationTimeoutError.
+    fixture.submit.mockRejectedValueOnce(Object.assign(new Error("Telnyx didn't answer the registration in time."), { name: "RegistrationTimeoutError", status: 504, code: "carrier_timeout" }));
+    const response = await POST(new Request(url, { method: "POST", body: form() }));
+    expect(response.status).toBe(504);
+    expect(await response.json()).toMatchObject({ error: "Request failed." });
+    expect(fixture.abandon).toHaveBeenCalledWith({ db: "app" }, { userId: "user", businessId: "business", registrationId: "registration" });
+    expect(fixture.submitted).not.toHaveBeenCalled();
+  });
+
   it("answers a body that isn't a form with 400", async () => {
     const response = await POST(new Request(url, { method: "POST", body: "not a form", headers: { "content-type": "multipart/form-data; boundary=x" } }));
     expect(response.status).toBe(400);
