@@ -22063,9 +22063,21 @@
               "tempo",
               "verse",
               "vesper",
-              "willow"
+              "willow",
+              "brise",
+              "calandria",
+              "compas",
+              "destello",
+              "flitz",
+              "halo",
+              "hornero",
+              "juni",
+              "luciernaga",
+              "nuri",
+              "pearl",
+              "sillage"
             ],
-            "description": "The voice the receptionist speaks in on phone and browser calls. New businesses start with marin."
+            "description": "The voice the receptionist speaks in on phone and browser calls. A new business starts with a native voice for its default language where OpenAI has one: brise for French, nuri for German, luciernaga for Spanish and bossa for Portuguese. Other languages start with marin."
           },
           "staff_first_mode": {
             "type": "string",
@@ -22270,9 +22282,21 @@
               "tempo",
               "verse",
               "vesper",
-              "willow"
+              "willow",
+              "brise",
+              "calandria",
+              "compas",
+              "destello",
+              "flitz",
+              "halo",
+              "hornero",
+              "juni",
+              "luciernaga",
+              "nuri",
+              "pearl",
+              "sillage"
             ],
-            "description": "The voice the receptionist speaks in on phone and browser calls. New businesses start with marin."
+            "description": "The voice the receptionist speaks in on phone and browser calls. A new business starts with a native voice for its default language where OpenAI has one: brise for French, nuri for German, luciernaga for Spanish and bossa for Portuguese. Other languages start with marin."
           },
           "staff_first_mode": {
             "type": "string",
@@ -22510,7 +22534,19 @@
               "tempo",
               "verse",
               "vesper",
-              "willow"
+              "willow",
+              "brise",
+              "calandria",
+              "compas",
+              "destello",
+              "flitz",
+              "halo",
+              "hornero",
+              "juni",
+              "luciernaga",
+              "nuri",
+              "pearl",
+              "sillage"
             ]
           },
           "staff_first_mode": {

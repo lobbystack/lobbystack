@@ -42,14 +42,16 @@ To have callers hear a welcome message before anyone answers, add one under [Sta
 
 ## Voice
 
-**Voice** sets how your agent sounds on phone calls and on calls from your browser, including test calls. The row shows the current voice and how it sounds, such as Marin · Bright, quick. New agents start with Marin, or with the voice of the agent you added them from.
+**Voice** sets how your agent sounds on phone calls and on calls from your browser, including test calls. The row shows the current voice and how it sounds, such as Marin · Bright, quick.
+
+A new workspace's agent starts with a voice recorded in your default customer language: Brise for French, Nuri for German, Luciérnaga for Spanish and Bossa for Portuguese. Other languages start with Marin. An agent you add starts with the voice of the agent you added it from. Changing the default customer language later keeps the voice you have.
 
 <Steps>
   <Step title="Open the voice list">
-    On **General**, click **Change voice**. **Current** shows the voice in use, and **All voices** lists the others with their pitch and pace.
+    On **General**, click **Change voice**. **Current** shows the voice in use, and **All voices** lists the others with the accent each was recorded in and its pitch and pace.
   </Step>
   <Step title="Listen to a voice">
-    Click the play button next to a voice to hear it in your default customer language. Playing a voice doesn't select it.
+    Click the play button next to a voice to hear it in your default customer language. Playing a voice doesn't select it. A voice with no sample yet shows no play button.
   </Step>
   <Step title="Save your choice">
     Select the voice and click **Use this voice**.
@@ -60,7 +62,15 @@ New calls use the voice shortly after you save. A call already in progress keeps
 
 Owners and admins can change the voice. Viewers can see the current voice, but **Change voice** is turned off for them. If your business has **Activity only** access through a partner, your team doesn't see **Agents**.
 
-You can choose from Alloy, Ash, Ballad, Beacon, Bossa, Cedar, Cinder, Coral, Delta, Echo, Gleam, Marin, Meridian, Quartz, Ripple, Sage, Shimmer, Stone, Tempo, Verse, Vesper, and Willow. In the [API](/api/overview), set `voice` on `PATCH /receptionist` to the name in lowercase, such as `cedar`. `/receptionist` changes the default agent.
+You can choose from Alloy, Ash, Ballad, Beacon, Bossa, Cedar, Cinder, Coral, Delta, Echo, Gleam, Marin, Meridian, Quartz, Ripple, Sage, Shimmer, Stone, Tempo, Verse, Vesper, and Willow, and from voices recorded in one language:
+
+- **French**: Brise, Sillage
+- **German**: Nuri, Juni, Flitz
+- **Spanish (Mexico)**: Luciérnaga, Destello
+- **Spanish (Argentina)**: Calandria, Compás, Hornero
+- **English**: Pearl (Australia), Halo (United Kingdom)
+
+In the [API](/api/overview), set `voice` on `PATCH /receptionist` to the name in lowercase without accents, such as `cedar` or `luciernaga`. `/receptionist` changes the default agent.
 
 ## Related settings
 

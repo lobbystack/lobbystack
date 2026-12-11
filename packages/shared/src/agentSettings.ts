@@ -1,5 +1,7 @@
 // Agent settings rules the dashboard and the v1 API share.
 
+import type { RuntimeLocale } from "./locales";
+
 /** When the agent may put a caller through to the team. */
 export const transferModes = ["never", "always", "on_request", "on_urgent", "during_business_hours"] as const;
 
@@ -29,10 +31,15 @@ export const agentTones = ["professional", "warm and direct", "professional and 
 export type AgentTone = (typeof agentTones)[number];
 
 /**
- * The GPT-Live built-in voices a business can pick for its agent.
- * agent-core checks this list against the OpenAI SDK's BuiltInVoice type.
+ * The GPT-Live built-in voices a business can pick for its agent. The OpenAI
+ * SDK's BuiltInVoice type lists the first 22; agent-core checks those against
+ * it. The rest are in OpenAI's GPT-Live voice table but not yet in the SDK's
+ * type, and GPT-Live accepts them by name.
  */
-export const agentVoices = ["alloy", "ash", "ballad", "beacon", "bossa", "cedar", "cinder", "coral", "delta", "echo", "gleam", "marin", "meridian", "quartz", "ripple", "sage", "shimmer", "stone", "tempo", "verse", "vesper", "willow"] as const;
+export const agentVoices = [
+  "alloy", "ash", "ballad", "beacon", "bossa", "cedar", "cinder", "coral", "delta", "echo", "gleam", "marin", "meridian", "quartz", "ripple", "sage", "shimmer", "stone", "tempo", "verse", "vesper", "willow",
+  "brise", "calandria", "compas", "destello", "flitz", "halo", "hornero", "juni", "luciernaga", "nuri", "pearl", "sillage",
+] as const;
 
 export type AgentVoice = (typeof agentVoices)[number];
 
@@ -42,9 +49,10 @@ export type AgentVoicePace = "slow" | "steady" | "quick";
 /**
  * How each voice sounds, measured from the preview clips (scripts/voice/record-voice-previews.ts):
  * pitch from the median fundamental frequency, pace from how long the same line takes.
- * The dashboard shows these as each voice's description.
+ * The dashboard shows these in each voice's description. Voices with no clips
+ * yet have none.
  */
-export const agentVoiceTraits: Record<AgentVoice, { pitch: AgentVoicePitch; pace: AgentVoicePace }> = {
+export const agentVoiceTraits: Partial<Record<AgentVoice, { pitch: AgentVoicePitch; pace: AgentVoicePace }>> = {
   alloy: { pitch: "mid", pace: "quick" },
   ash: { pitch: "low", pace: "quick" },
   ballad: { pitch: "high", pace: "steady" },
@@ -101,10 +109,73 @@ export const agentVoiceGenders: Record<AgentVoice, AgentVoiceGender> = {
   verse: "male",
   vesper: "male",
   willow: "female",
+  brise: "female",
+  calandria: "female",
+  compas: "male",
+  destello: "male",
+  flitz: "male",
+  halo: "female",
+  hornero: "male",
+  juni: "female",
+  luciernaga: "female",
+  nuri: "female",
+  pearl: "female",
+  sillage: "male",
 };
 
-/** The voice calls used before businesses could pick one, and still the default. */
+/** The language and accent a voice was recorded in, from OpenAI's voice table. */
+export const agentVoiceAccents = ["en-AU", "en-GB", "en-IE", "en-US", "en-US-south", "en-PH", "pt-BR", "es-AR", "es-MX", "de", "fr"] as const;
+export type AgentVoiceAccent = (typeof agentVoiceAccents)[number];
+
+/**
+ * Each voice's native accent, where OpenAI gives one. Every voice speaks every
+ * language; these sound most natural in theirs. The original voices have none.
+ */
+export const agentVoiceAccentOf: Partial<Record<AgentVoice, AgentVoiceAccent>> = {
+  pearl: "en-AU",
+  quartz: "en-AU",
+  ripple: "en-AU",
+  halo: "en-GB",
+  vesper: "en-GB",
+  willow: "en-IE",
+  stone: "en-IE",
+  gleam: "en-US",
+  meridian: "en-US",
+  delta: "en-US-south",
+  cinder: "en-US-south",
+  beacon: "en-PH",
+  bossa: "pt-BR",
+  tempo: "pt-BR",
+  calandria: "es-AR",
+  compas: "es-AR",
+  hornero: "es-AR",
+  luciernaga: "es-MX",
+  destello: "es-MX",
+  nuri: "de",
+  juni: "de",
+  flitz: "de",
+  brise: "fr",
+  sillage: "fr",
+};
+
+/** The voice calls used before businesses could pick one, and still the default where no native voice fits. */
 export const DEFAULT_AGENT_VOICE: AgentVoice = "marin";
+
+/**
+ * The voice a new business or demo agent starts with: a native voice for the
+ * languages OpenAI has one in, otherwise marin. Only new agents get it; an
+ * agent's voice never changes unless someone picks another.
+ */
+const DEFAULT_AGENT_VOICE_BY_LOCALE: Partial<Record<RuntimeLocale, AgentVoice>> = {
+  fr: "brise",
+  de: "nuri",
+  es: "luciernaga",
+  pt: "bossa",
+};
+
+export function defaultAgentVoice(locale: RuntimeLocale | null | undefined): AgentVoice {
+  return (locale && DEFAULT_AGENT_VOICE_BY_LOCALE[locale]) || DEFAULT_AGENT_VOICE;
+}
 
 export function isAgentVoice(value: unknown): value is AgentVoice {
   return (agentVoices as readonly unknown[]).includes(value);
