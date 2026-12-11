@@ -13,7 +13,7 @@ import { PRODUCT_UPDATE_ENTRIES, markNumberMissingAtCarrier, postNumberReleasedI
 import { deliverOutbound, markFeedbackEmailFailed, markFeedbackEmailSent, queueDailyOperatorSummaries, refreshUnitEconomicsMonth } from "@lobbystack/domain";
 import { NUMBER_ORDER_MAX_WAIT_MS, purchaseRegistrationFor, claimNumberProvisioning, completeNumberProvisioning, deferNumberProvisioning, desiredNumberRouting, refreshStaleRefusedCallForwards, enqueueNumberRouting, resolveRefusedCallForward, failNumberProvisioning, isSharedSmsSender, loadNumberReleaseEmail, loadNumberTrialEmail, numberProvisioningLeaseEndsAt, queueNumberWaitlistEmails, sharedSmsSender, sweepNumberReleases, sweepNumberTrial } from "@lobbystack/domain";
 import { createWebhookSender, processWebhookDelivery, pruneApiHistory, prunePartnerApiIdempotencyKeys, type WebhookSender } from "@lobbystack/domain";
-import { LIVE_RECORDING_ATTEMPTS, listBusinessesWithOpenLiveCalls, listOpenLiveCalls, liveCallHasRecording, persistCallRecording, retryLiveCallRecording, type OpenLiveCall } from "@lobbystack/domain";
+import { LIVE_RECORDING_ATTEMPTS, TRANSFERRED_CALL_MAX_MS, loadTransferredCall, listBusinessesWithOpenLiveCalls, listOpenLiveCalls, liveCallHasRecording, persistCallRecording, retryLiveCallRecording, type OpenLiveCall } from "@lobbystack/domain";
 import { applySiteLanguageInTransaction, closePassedAppointmentRequests, expireTeamRequest, postWebsiteImportFinishedInTransaction, postWebsiteRefreshedInTransaction, websitePageUrl, websitePageUrls } from "@lobbystack/domain";
 import { endFailedWebsiteRefresh, queueDueWebsiteRefreshes, replaceWebsitePagesInTransaction, reuseUnchangedWebsitePage, websiteCrawlLocale } from "@lobbystack/domain";
 import { emptyRefreshCounts, loadStoredWebsitePages, recordWebsiteRefreshed, refreshAfterCheck, refreshBeforeCheck, reserveWebsiteRefreshPages, saveWebsitePageSignals, stopWebsiteRefreshesToday, type RefreshDecision, type WebsitePageCheck, type WebsitePageSignals } from "@lobbystack/domain";
@@ -968,6 +968,27 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
       }
       const recorded = await recordCallProviderPricing(dependencies.domain, { businessId: businessIdOrThrow(job), providerCallId, ...pricing });
       return { status: recorded ? "completed" : "skipped", entityId: providerCallId };
+    }
+    case "call.capTransfer": {
+      // Ends a transferred call's carrier legs once they've run the cap.
+      // Queued from recordLiveCallTransferResult; see docs/voice/runtime.md.
+      const businessId = businessIdOrThrow(job);
+      const callId = String(job.payload.callId ?? "").trim();
+      if (!callId || !dependencies.telephony) return { status: "skipped", entityId: callId };
+      const call = await loadTransferredCall(dependencies.domain, { businessId, callId });
+      const limiter = call ? dependencies.telephony.forNumber(call.carrier)?.transferredCalls : undefined;
+      if (!call || !limiter) return { status: "skipped", entityId: callId };
+      // A Twilio error throws, so the queue retries the job.
+      const result = await limiter.endTransferredLegs({ parentCallId: call.carrierCallId, providerPhoneIds: call.providerPhoneIds, maxMs: TRANSFERRED_CALL_MAX_MS });
+      if (result.status === "not_ours") {
+        // The stored id names a call on another trunk or number. Nothing was touched.
+        console.warn(JSON.stringify({ event: "call.transfer_cap_not_ours", callId }));
+        return { status: "skipped", entityId: callId };
+      }
+      if (result.ended.length) console.info(JSON.stringify({ event: "call.transfer_capped", callId, carrier: limiter.carrier, legs: result.ended }));
+      // A leg that started later, after a second transfer, waits for its own cap.
+      if (result.waitUntil) return { status: "deferred", entityId: callId, retryAt: result.waitUntil };
+      return { status: result.ended.length ? "completed" : "skipped", entityId: callId };
     }
     case "call.saveRecording": {
       // Copies OpenAI's stored stereo recording into our storage so it follows

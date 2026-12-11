@@ -63,6 +63,18 @@ function normalizedUnit(value: string | null | undefined): string | undefined {
   return normalized ? normalized : undefined;
 }
 
+export type TwilioCallLeg = { sid: string; status: string; direction: string; trunkSid: string | null; phoneNumberSid: string | null; parentCallSid: string | null; startTime: Date | null };
+
+export const TWILIO_ENDED_CALL_STATUSES: ReadonlySet<string> = new Set(["completed", "busy", "failed", "no-answer", "canceled"]);
+
+function callLeg(call: { sid: string; status: string; direction: string; trunkSid?: string | null; phoneNumberSid?: string | null; parentCallSid?: string | null; startTime?: Date | null }): TwilioCallLeg {
+  return { sid: call.sid, status: call.status, direction: call.direction, trunkSid: call.trunkSid ?? null, phoneNumberSid: call.phoneNumberSid ?? null, parentCallSid: call.parentCallSid ?? null, startTime: call.startTime ?? null };
+}
+
+function twilioHttpStatus(error: unknown): number | undefined {
+  return error && typeof error === "object" && "status" in error && typeof error.status === "number" ? error.status : undefined;
+}
+
 export class TwilioProvider {
   private readonly client: ReturnType<typeof twilio>;
 
@@ -111,6 +123,37 @@ export class TwilioProvider {
       if (!best || distance < best.distance) best = { sid: call.sid, distance };
     }
     return best?.sid;
+  }
+
+  /** A call's fields that say where it came from and whether it's still going. Undefined when the account has no such call. */
+  async getCallLeg(input: { providerCallId: string }): Promise<TwilioCallLeg | undefined> {
+    try {
+      return callLeg(await this.client.calls(input.providerCallId).fetch());
+    } catch (error) {
+      if (twilioHttpStatus(error) === 404) return undefined;
+      throw error;
+    }
+  }
+
+  /** The calls Twilio started from `parentCallId`, such as the leg a SIP REFER dials. */
+  async listChildCalls(input: { parentCallId: string }): Promise<TwilioCallLeg[]> {
+    return (await this.client.calls.list({ parentCallSid: input.parentCallId, limit: 20 })).map(callLeg);
+  }
+
+  /**
+   * Ends a call: `completed` hangs up one in progress, `canceled` stops one
+   * still queued or ringing. Returns false when the call had already ended.
+   */
+  async endCall(input: { providerCallId: string; status: "completed" | "canceled" }): Promise<boolean> {
+    try {
+      await this.client.calls(input.providerCallId).update({ status: input.status });
+      return true;
+    } catch (error) {
+      // Twilio refuses to update a call that has ended; check before retrying.
+      const leg = await this.getCallLeg(input);
+      if (!leg || TWILIO_ENDED_CALL_STATUSES.has(leg.status)) return false;
+      throw error;
+    }
   }
 
   /** The inbound call behind a GPT-Live call a voice webhook dialled, nearest to `near`. Trunk calls never match, since they aren't `inbound`. */

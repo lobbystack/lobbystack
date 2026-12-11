@@ -35,6 +35,16 @@ function twilioProvider(): TwilioProvider | null {
 }
 
 /**
+ * The call's X-Twilio-CallSid, or undefined when it has none or the value
+ * isn't shaped like a CallSid. The call record stores it so the worker can
+ * end a transferred leg later.
+ */
+export function twilioCallSid(headers: readonly SipHeader[]): string | undefined {
+  const value = headers.find((header) => header.name.toLowerCase() === "x-twilio-callsid")?.value.trim();
+  return value && TWILIO_CALL_SID.test(value) ? value : undefined;
+}
+
+/**
  * Starts the Twilio lookup for a call that carries X-Twilio-CallSid, or returns
  * undefined without one. The promise never rejects and settles within the timeout.
  */

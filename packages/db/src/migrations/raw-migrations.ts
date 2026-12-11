@@ -248,6 +248,7 @@ export const SCHEMA_MIGRATIONS = [
   "0245_number_waitlist_notified.sql",
   "0248_partner_setup_guide.sql",
   "0249_business_pronunciations.sql",
+  "0251_call_carrier_call_id.sql",
   "0252_transcript_turn_times.sql",
 ] as const;
 

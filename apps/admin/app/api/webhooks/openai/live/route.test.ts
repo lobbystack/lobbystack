@@ -694,3 +694,46 @@ describe("live.sip_auth, the carrier check that only logs", () => {
     expect(line).not.toMatch(/\d{4}/);
   });
 });
+
+describe("the trunk call's CallSid", () => {
+  const callSid = "CA0123456789abcdef0123456789abcdef";
+  const post = (extra: Array<{ name: string; value: string }>) => {
+    mocks.unwrap.mockResolvedValue({ type: "live.transport.incoming", created_at: Math.floor(Date.now() / 1000), data: { session_id: "live_1", sip_headers: [
+      { name: "To", value: "<sip:proj_1@sip.api.openai.com>" },
+      { name: "Diversion", value: "<sip:+15815550100@twilio.example>" },
+      { name: "From", value: "<sip:+14165550134@example.com>" },
+      ...extra,
+    ] } });
+    return POST(new Request("https://admin.lobbystack.test/api/webhooks/openai/live", { method: "POST", body: "{}" }));
+  };
+
+  beforeEach(() => {
+    vi.spyOn(console, "info").mockImplementation(() => undefined);
+    vi.stubEnv("TWILIO_ACCOUNT_SID", "AC_ours");
+    vi.stubEnv("TWILIO_AUTH_TOKEN", "token");
+    mocks.getCallOrigin.mockResolvedValue({ accountSid: "AC_ours", direction: "trunking-originating", trunkSid: "TK_ours", phoneNumberSid: "PN_routed", startedAt: new Date() });
+    mocks.providerPhoneRows.mockResolvedValue([{ providerPhoneId: "PN_routed" }]);
+    mocks.execute.mockResolvedValue({ rows: [{ business_id: "biz_1", position: 1 }] });
+    mocks.snapshot.mockResolvedValue({ businessId: "biz_1", greeting: "Hi" });
+    mocks.startLivePhoneCall.mockResolvedValue({ callId: "call_1", conversationId: "conv_1", duplicate: false, blocked: false });
+    mocks.accept.mockResolvedValue(undefined);
+    mocks.attach.mockResolvedValue(undefined);
+  });
+
+  it("is stored with the call, so a transfer's leg can be found later", async () => {
+    await post([{ name: "x-twilio-callsid", value: ` ${callSid} ` }]);
+    expect(mocks.startLivePhoneCall).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ businessId: "biz_1", carrierCallId: callSid }));
+    expect(mocks.accept).toHaveBeenCalledOnce();
+  });
+
+  it("is dropped when it isn't shaped like a CallSid, and the call is still answered", async () => {
+    await post([{ name: "X-Twilio-CallSid", value: "../Accounts/AC1/Calls/CA1" }]);
+    expect(mocks.startLivePhoneCall).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ carrierCallId: undefined }));
+    expect(mocks.accept).toHaveBeenCalledOnce();
+  });
+
+  it("is undefined on a call without the header", async () => {
+    await post([]);
+    expect(mocks.startLivePhoneCall).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ carrierCallId: undefined }));
+  });
+});
