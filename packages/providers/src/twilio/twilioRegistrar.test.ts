@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isRegistrationInvalidError, type RegistrationSubmission } from "../telephony/numberRegistration";
+import { isRegistrationDiscardError, isRegistrationInvalidError, isRegistrationMissingError, type RegistrationSubmission } from "../telephony/numberRegistration";
 import { createTwilioRegistrar, twilioRequirements } from "./twilioRegistrar";
 
 // France, local, business: Twilio's Regulations API on 2026-12-04, trimmed.
@@ -134,5 +134,34 @@ describe("createTwilioRegistrar", () => {
     const error = await registrar.submit(submission).catch((caught: unknown) => caught) as Error & { status?: number; code?: number };
     expect(error).toMatchObject({ name: "TwilioRegulatoryError", status: 400, code: 20001, message: "Twilio /v2/RegulatoryCompliance/EndUsers answered 400 with error 20001." });
     expect(String(error.message)).not.toMatch(/123456789|Claire/);
+  });
+
+  it("reads a bundle Twilio no longer has as missing", async () => {
+    const fetch = async () => new Response(JSON.stringify({ code: 20404, message: "The requested resource was not found" }), { status: 404 });
+    const error = await createTwilioRegistrar({ accountSid: "AC1", authToken: "token", fetch: fetch as typeof globalThis.fetch }).status({ registrationId: "BU1" }).catch((caught: unknown) => caught);
+    expect(isRegistrationMissingError(error)).toBe(true);
+  });
+
+  it("deletes every object even when one fails, skips one already gone, and reports the one Twilio kept", async () => {
+    const deleted: string[] = [];
+    const fetch = async (input: string | URL | Request) => {
+      const path = new URL(String(input)).pathname;
+      deleted.push(path);
+      // A bundle a number still uses can't be deleted; the end user was deleted already.
+      if (path.includes("/Bundles/")) return new Response(JSON.stringify({ code: 20409 }), { status: 400 });
+      if (path.includes("/EndUsers/")) return new Response(JSON.stringify({ code: 20404 }), { status: 404 });
+      return new Response(null, { status: 204 });
+    };
+    const registrar = createTwilioRegistrar({ accountSid: "AC1", authToken: "token", fetch: fetch as typeof globalThis.fetch });
+    const error = await registrar.discard({ registrationId: "BU1", endUserId: "IT1", addressId: "AD1", documentIds: ["RD1"] }).catch((caught: unknown) => caught);
+    expect(isRegistrationDiscardError(error)).toBe(true);
+    expect((error as { failed: number }).failed).toBe(1);
+    expect(deleted).toHaveLength(4);
+  });
+
+  it("deletes a registration whose objects are all gone already without an error", async () => {
+    const fetch = async () => new Response(JSON.stringify({ code: 20404 }), { status: 404 });
+    const registrar = createTwilioRegistrar({ accountSid: "AC1", authToken: "token", fetch: fetch as typeof globalThis.fetch });
+    await expect(registrar.discard({ registrationId: "BU1", endUserId: "IT1", addressId: "AD1", documentIds: ["RD1"] })).resolves.toBeUndefined();
   });
 });

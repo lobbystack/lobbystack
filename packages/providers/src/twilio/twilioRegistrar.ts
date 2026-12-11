@@ -1,4 +1,4 @@
-import { RegistrationInvalidError, REGISTRATION_FILE_TYPES, registrationInput, settleAll, type CarrierRegistration, type NumberRegistrar, type RegistrationDocument, type RegistrationField, type RegistrationRequirements, type RegistrationState, type RegistrationSubmission } from "../telephony/numberRegistration";
+import { RegistrationInvalidError, RegistrationMissingError, REGISTRATION_FILE_TYPES, registrationInput, settleAll, throwDiscardFailures, type CarrierRegistration, type NumberRegistrar, type RegistrationDocument, type RegistrationField, type RegistrationRequirements, type RegistrationState, type RegistrationSubmission } from "../telephony/numberRegistration";
 import type { NumberKind } from "../telephony/types";
 
 type Fetch = typeof fetch;
@@ -26,6 +26,10 @@ export class TwilioRegulatoryError extends Error {
     this.status = status;
     this.code = body?.code;
   }
+}
+
+function notFound(error: unknown): boolean {
+  return error instanceof TwilioRegulatoryError && error.status === 404;
 }
 
 function numberType(kind: NumberKind): string {
@@ -148,24 +152,27 @@ export function createTwilioRegistrar(config: { accountSid: string; authToken: s
         await request("POST", `${NUMBERS}/Bundles/${created.registrationId}`, form({ Status: "pending-review" }));
         return created;
       } catch (error) {
-        await registrar.discard(created);
+        await registrar.discard(created).catch(() => undefined);
         throw error;
       }
     },
     status: async ({ registrationId }): Promise<RegistrationState> => {
-      const bundle = await request<{ status?: string }>("GET", `${NUMBERS}/Bundles/${registrationId}`);
+      const bundle = await request<{ status?: string }>("GET", `${NUMBERS}/Bundles/${registrationId}`).catch((error: unknown) => {
+        throw notFound(error) ? new RegistrationMissingError(registrationId, error) : error;
+      });
       if (bundle.status === "twilio-approved" || bundle.status === "provisionally-approved") return { status: "approved", flagged: [] };
       if (bundle.status === "twilio-rejected") return { status: "rejected", ...await flaggedBy(registrationId).catch(() => ({ flagged: [] })) };
       return { status: "in_review", flagged: [] };
     },
     discard: async (registration) => {
-      await settleAll([
+      const failures = await settleAll([
         ...(registration.registrationId ? [() => request("DELETE", `${NUMBERS}/Bundles/${registration.registrationId}`)] : []),
         ...(registration.endUserId ? [() => request("DELETE", `${NUMBERS}/EndUsers/${registration.endUserId}`)] : []),
         ...registration.documentIds.map((sid) => () => request("DELETE", `${NUMBERS}/SupportingDocuments/${sid}`)),
-      ]);
+      ], notFound);
       // Twilio refuses to delete an address a document still names, so it goes last.
-      if (registration.addressId) await settleAll([() => request("DELETE", `${addresses}/${registration.addressId}.json`)]);
+      if (registration.addressId) failures.push(...await settleAll([() => request("DELETE", `${addresses}/${registration.addressId}.json`)], notFound));
+      throwDiscardFailures(failures);
     },
   };
   return registrar;

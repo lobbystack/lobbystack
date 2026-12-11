@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isRegistrationInvalidError } from "../telephony/numberRegistration";
+import { isRegistrationDiscardError, isRegistrationInvalidError, isRegistrationMissingError } from "../telephony/numberRegistration";
 import { TelnyxClient } from "./telnyxClient";
 import { createTelnyxRegistrar, telnyxRequirements } from "./telnyxRegistrar";
 
@@ -81,5 +81,27 @@ describe("createTelnyxRegistrar", () => {
     const state = await createTelnyxRegistrar(fakeTelnyx(groupStatus).client).status({ registrationId: "group-1" });
     expect(state.status).toBe(status);
     if (status === "rejected") expect(state.flagged).toEqual(["rt-registration"]);
+  });
+
+  it("reads a group Telnyx no longer has as missing", async () => {
+    const fetch = async () => new Response(JSON.stringify({ errors: [{ code: "10005", title: "Resource not found" }] }), { status: 404, headers: { "content-type": "application/json" } });
+    const error = await createTelnyxRegistrar(new TelnyxClient({ apiKey: "key", fetch: fetch as typeof globalThis.fetch })).status({ registrationId: "group-1" }).catch((caught: unknown) => caught);
+    expect(isRegistrationMissingError(error)).toBe(true);
+  });
+
+  it("deletes the documents and address even when the group can't go, and reports the group", async () => {
+    const deleted: string[] = [];
+    const fetch = async (input: string | URL | Request) => {
+      const path = new URL(String(input)).pathname;
+      deleted.push(path);
+      if (path.includes("/requirement_groups/")) return new Response(JSON.stringify({ errors: [{ code: "10015", title: "In use" }] }), { status: 422, headers: { "content-type": "application/json" } });
+      if (path.includes("/documents/")) return new Response(JSON.stringify({ errors: [{ code: "10005" }] }), { status: 404, headers: { "content-type": "application/json" } });
+      return new Response(null, { status: 204 });
+    };
+    const registrar = createTelnyxRegistrar(new TelnyxClient({ apiKey: "key", fetch: fetch as typeof globalThis.fetch }));
+    const error = await registrar.discard({ registrationId: "group-1", addressId: "address-1", documentIds: ["document-1"] }).catch((caught: unknown) => caught);
+    expect(isRegistrationDiscardError(error)).toBe(true);
+    expect((error as { failed: number }).failed).toBe(1);
+    expect(deleted).toHaveLength(3);
   });
 });

@@ -40,7 +40,7 @@ import { isLivePrototypeEnabled, type LiveRecoveryOutcome } from "./liveCalls";
 import { deleteReleasedCalendarEvent, reconcileBusinessCalendar, retireCalendarWebhook, syncAppointmentCalendar, type CalendarProviders } from "./calendarJobs";
 import { refreshInstagramToken, replyToInstagramMessage, sendInstagramMessage, type InstagramOperations } from "./instagramJobs";
 import { replyToTextMessage } from "./textReplyJobs";
-import { purchaseRegisteredNumber, sweepNumberRegistrations, syncNumberRegistration } from "./numberRegistrationJobs";
+import { discardNumberRegistration, purchaseRegisteredNumber, sweepNumberRegistrations, syncNumberRegistration } from "./numberRegistrationJobs";
 import { embedKnowledgeChunks, embedKnowledgeEntries, type KnowledgeEmbeddingProvider } from "./knowledgeEmbeddings";
 import { emitInfoLog, emitWarnLog, getMeter } from "@lobbystack/telemetry/node";
 import { bucketOutboxBacklog, getPostHogDistinctIdForBusinessSystem, getPostHogDistinctIdForDeploymentSystem, redactTelemetryProperties, validateTelemetryEvent, type TelemetryProperties } from "@lobbystack/telemetry";
@@ -1623,8 +1623,7 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
       if (!registrar) throw new Error(`${jobCarrier(job)} number registration is not configured.`);
       const text = (value: unknown) => typeof value === "string" && value ? value : undefined;
       const documentIds = Array.isArray(job.payload.documentIds) ? job.payload.documentIds.filter((id): id is string => typeof id === "string" && id.length > 0) : [];
-      await registrar.discard({ registrationId, endUserId: text(job.payload.endUserId), addressId: text(job.payload.addressId), documentIds });
-      return { status: "completed", entityId: registrationId };
+      return await discardNumberRegistration(registrar, { registrationId, endUserId: text(job.payload.endUserId), addressId: text(job.payload.addressId), documentIds }, { queuedAtMs: execution.queuedAtMs });
     }
     case "numberRegistration.purchase": {
       const businessId = businessIdOrThrow(job);

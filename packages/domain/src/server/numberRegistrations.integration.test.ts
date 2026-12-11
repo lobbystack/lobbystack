@@ -4,7 +4,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { billingAccounts, businesses, businessNotifications, businessNumberCharges, createDatabaseClient, numberRegistrations, numberTrials, onboardingNumberClaimEvents, onboardingPhoneVerifications, outboxMessages, phoneNumbers, productEvents, users, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
 
-import { applyNumberRegistrationState, approvedNumberRegistration, assertNumberRegistrationCountry, beginNumberRegistration, dueNumberRegistrations, listNumberRegistrations, NUMBER_REGISTRATION_MAX_REVIEW_MS, purchaseRegistrationFor, recordNumberRegistrationSubmitted, reserveRegisteredNumberClaim } from "./numberRegistrations";
+import { applyNumberRegistrationState, approvedNumberRegistration, assertNumberRegistrationCountry, beginNumberRegistration, dueNumberRegistrations, failStaleNumberRegistrationSubmissions, listNumberRegistrations, NUMBER_REGISTRATION_MAX_REVIEW_MS, NUMBER_REGISTRATION_SUBMIT_TIMEOUT_MS, NUMBER_REGISTRATION_SYNC_INTERVAL_MS, numberRegistrationToSync, purchaseRegistrationFor, recordNumberRegistrationSubmitted, reserveRegisteredNumberClaim } from "./numberRegistrations";
 import { claimNumberProvisioning, completeNumberProvisioning, failNumberProvisioning } from "./phoneNumbers";
 import { convertNumberTrialInTransaction, transferNumberRefusalInTransaction } from "./numberTrials";
 import { checkOnboardingPhoneVerificationCode, startOnboardingPhoneVerification } from "./phoneVerification";
@@ -226,6 +226,50 @@ describe.skipIf(!testUrl)("number registrations against dedicated PostgreSQL rol
       const later = new Date(Date.now() + NUMBER_REGISTRATION_MAX_REVIEW_MS + 60_000);
       expect(await as(tx, "lobbystack_worker", async (db) => await applyNumberRegistrationState({ db }, { businessId: owner.businessId, registrationId: id, state: { status: "in_review", flagged: [] }, now: later }))).toBe("failed");
       expect(await as(tx, "lobbystack_worker", async (db) => await applyNumberRegistrationState({ db }, { businessId: owner.businessId, registrationId: id, state: { status: "approved", flagged: [] } }))).toBeNull();
+    });
+  });
+
+  it("fails a registration the carrier no longer has, tells the business, and stops reading it", async () => {
+    await rollbackTest(async (tx) => {
+      const owner = await frenchBusiness(tx);
+      const id = await submitted(tx, owner);
+      const later = new Date(Date.now() + NUMBER_REGISTRATION_SYNC_INTERVAL_MS + 60_000);
+      expect(await as(tx, "lobbystack_worker", async (db) => await dueNumberRegistrations({ db }, { businessId: owner.businessId, now: later }))).toEqual([id]);
+      expect(await as(tx, "lobbystack_worker", async (db) => await applyNumberRegistrationState({ db }, { businessId: owner.businessId, registrationId: id, state: { status: "missing" } }))).toBe("failed");
+      expect(await as(tx, "lobbystack_worker", async (db) => await dueNumberRegistrations({ db }, { businessId: owner.businessId, now: later }))).toEqual([]);
+      expect(await as(tx, "lobbystack_worker", async (db) => await numberRegistrationToSync({ db }, { businessId: owner.businessId, registrationId: id }))).toBeNull();
+      const [row] = await tx.select({ status: numberRegistrations.status, decidedAt: numberRegistrations.decidedAt, rejectedFields: numberRegistrations.rejectedFields }).from(numberRegistrations).where(eq(numberRegistrations.id, id));
+      expect(row).toEqual({ status: "failed", decidedAt: expect.any(Date), rejectedFields: [] });
+      const open = await tx.select({ kind: businessNotifications.kind }).from(businessNotifications).where(and(eq(businessNotifications.businessId, owner.businessId), sql`${businessNotifications.resolvedAt} is null`));
+      expect(open).toEqual([{ kind: "number_registration_rejected" }]);
+      // The business can submit again.
+      expect((await begin(tx, owner)).id).not.toBe(id);
+    });
+  });
+
+  it("fails a submission cut off before review, so the sweep stops listing its business", async () => {
+    await rollbackTest(async (tx) => {
+      const owner = await frenchBusiness(tx);
+      const { id } = await begin(tx, owner);
+      const openBusinesses = async () => {
+        await tx.execute(sql`set local session authorization lobbystack_dispatcher`);
+        await tx.execute(sql`select set_config('app.actor_type', 'dispatcher', true)`);
+        try {
+          return (await tx.execute<{ business_id: string }>(sql`select business_id from app.list_open_number_registration_businesses()`)).rows.map((row) => row.business_id);
+        } finally {
+          await tx.execute(sql`reset session authorization`);
+          await tx.execute(sql`select set_config('app.actor_type', '', true)`);
+        }
+      };
+      const fail = async (afterMs: number) => await as(tx, "lobbystack_worker", async (db) => await failStaleNumberRegistrationSubmissions({ db }, { businessId: owner.businessId, now: new Date(Date.now() + afterMs) }));
+      expect(await openBusinesses()).toContain(owner.businessId);
+      // A submission still within its time is left to the request that opened it.
+      expect(await fail(NUMBER_REGISTRATION_SUBMIT_TIMEOUT_MS - 60_000)).toBe(0);
+      expect(await fail(NUMBER_REGISTRATION_SUBMIT_TIMEOUT_MS + 60_000)).toBe(1);
+      expect((await tx.select({ status: numberRegistrations.status }).from(numberRegistrations).where(eq(numberRegistrations.id, id)))[0]?.status).toBe("failed");
+      expect(await openBusinesses()).not.toContain(owner.businessId);
+      // The request that opened it, if it ever comes back, finds it no longer being submitted.
+      await expect(as(tx, "lobbystack_app", async (db) => await recordNumberRegistrationSubmitted({ db }, { ...owner, registrationId: id, registration: carrierRegistration }))).rejects.toThrow("no longer being submitted");
     });
   });
   it("bills a paid number at the carrier's price through the add-on, even as the business's only number", async () => {

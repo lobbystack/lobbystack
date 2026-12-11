@@ -71,8 +71,9 @@ export interface NumberRegistrar {
   requirements(input: { countryCode: string; kind: NumberKind }): Promise<RegistrationRequirements>;
   /** Creates every object the registration needs and submits it for review. Throws RegistrationInvalidError when the carrier's check fails, after deleting what it created. */
   submit(input: RegistrationSubmission): Promise<CarrierRegistration>;
+  /** Throws RegistrationMissingError when the carrier has no such registration. */
   status(input: { registrationId: string }): Promise<RegistrationState>;
-  /** Deletes what a registration created at the carrier. Best effort: an object already gone is skipped. */
+  /** Deletes what a registration created at the carrier. An object already gone is skipped; any other failure throws RegistrationDiscardError once the rest are tried. */
   discard(input: CarrierRegistration): Promise<void>;
 }
 
@@ -98,7 +99,51 @@ export function registrationInput(key: string): RegistrationInput {
   return "text";
 }
 
-/** Runs each cleanup and ignores its failure, so one missing object doesn't stop the rest. */
-export async function settleAll(steps: Array<() => Promise<unknown>>): Promise<void> {
-  await Promise.all(steps.map(async (step) => { try { await step(); } catch { /* already gone */ } }));
+/** The carrier has no registration by this ID, such as one deleted at the carrier by hand. */
+export class RegistrationMissingError extends Error {
+  readonly registrationId: string;
+  constructor(registrationId: string, cause?: unknown) {
+    super(`The carrier has no registration ${registrationId}.`, cause === undefined ? undefined : { cause });
+    this.name = "RegistrationMissingError";
+    this.registrationId = registrationId;
+  }
+}
+
+export function isRegistrationMissingError(error: unknown): error is RegistrationMissingError {
+  return error instanceof RegistrationMissingError || (error instanceof Error && error.name === "RegistrationMissingError");
+}
+
+/** Some of a registration's objects are still at the carrier, such as a bundle a number still uses. `failed` counts them. */
+export class RegistrationDiscardError extends Error {
+  readonly failed: number;
+  constructor(failed: number, cause?: unknown) {
+    super(`The carrier kept ${failed} of the registration's objects.`, cause === undefined ? undefined : { cause });
+    this.name = "RegistrationDiscardError";
+    this.failed = failed;
+  }
+}
+
+export function isRegistrationDiscardError(error: unknown): error is RegistrationDiscardError {
+  return error instanceof RegistrationDiscardError || (error instanceof Error && error.name === "RegistrationDiscardError");
+}
+
+/**
+ * Runs each cleanup, so one failure doesn't stop the rest. An object the
+ * carrier no longer has counts as deleted. Returns the other failures.
+ */
+export async function settleAll(steps: Array<() => Promise<unknown>>, gone: (error: unknown) => boolean): Promise<unknown[]> {
+  const failures: unknown[] = [];
+  await Promise.all(steps.map(async (step) => {
+    try {
+      await step();
+    } catch (error) {
+      if (!gone(error)) failures.push(error);
+    }
+  }));
+  return failures;
+}
+
+/** Throws RegistrationDiscardError when any cleanup failed. */
+export function throwDiscardFailures(failures: unknown[]): void {
+  if (failures.length) throw new RegistrationDiscardError(failures.length, failures[0]);
 }
