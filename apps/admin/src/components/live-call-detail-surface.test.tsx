@@ -26,13 +26,13 @@ const hidden = (text: string) => screen.getByText(text).className.includes("invi
 
 const TIMELINE = [{ type: "received", at: "2026-09-01T12:00:00Z", status: "done" }, { type: "connected", at: "2026-09-01T12:00:05Z", status: "done" }, { type: "completed", at: "2026-09-01T12:05:00Z", status: "done" }];
 
-function renderCall({ workspace = true, detail = false, timeline = [] as typeof TIMELINE, followUpTasks = [] as Array<Record<string, unknown>> }: { workspace?: boolean; detail?: boolean; timeline?: typeof TIMELINE; followUpTasks?: Array<Record<string, unknown>> } = {}) {
+function renderCall({ workspace = true, detail = false, timeline = [] as typeof TIMELINE, followUpTasks = [] as Array<Record<string, unknown>>, transcript = [] as Array<Record<string, unknown>> }: { workspace?: boolean; detail?: boolean; timeline?: typeof TIMELINE; followUpTasks?: Array<Record<string, unknown>>; transcript?: Array<Record<string, unknown>> } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } }); clients.push(client);
   if (workspace) client.setQueryData(["businesses"], { businesses: [{ businessId: "business", active: true }] });
   if (detail) client.setQueryData(["call", "business", "call-1"], {
     call: { id: "call-1", legacyConvexId: null, providerCallId: "CA1", provider: "twilio", transport: "voice", status: "completed", disposition: null, transferState: null, startedAt: "2026-09-01T12:00:00Z", endedAt: "2026-09-01T12:05:00Z", providerDurationSeconds: 300, gatewaySessionId: null },
     contact: { name: "Ada Lovelace", phone: null, email: null },
-    outcome: null, timeline, transcript: [], recording: { state: "missing" }, appointments: [], followUpTasks,
+    outcome: null, timeline, transcript, recording: { state: "missing" }, appointments: [], followUpTasks,
   });
   else vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
   render(<QueryClientProvider client={client}><LiveCallDetailSurface callId="call-1" /></QueryClientProvider>);
@@ -97,6 +97,21 @@ describe("call detail tab and URL", () => {
     window.history.replaceState({}, "", "/calls/call-1?tab=transcript");
     renderCall({ detail: true });
     expect(await screen.findByRole("tab", { name: "detail.tabs.transcript", selected: true })).toBeTruthy();
+  });
+
+  it("shows when each transcript line started and marks a line the caller cut off", async () => {
+    window.history.replaceState({}, "", "/calls/call-1?tab=transcript");
+    const line = { confidence: null, final: true, createdAt: "2026-09-01T12:00:20Z" };
+    renderCall({ detail: true, transcript: [
+      { ...line, id: "t1", sequence: 1, speaker: "assistant", text: "I can book you in for Tuesday at", startedAt: "2026-09-01T12:00:02Z", interrupted: true },
+      { ...line, id: "t2", sequence: 2, speaker: "caller", text: "Actually, Wednesday.", startedAt: "2026-09-01T12:00:04Z", interrupted: false },
+      // Saved before start times were recorded: no time, rather than when it was saved.
+      { ...line, id: "t3", sequence: 3, speaker: "assistant", text: "Wednesday works.", startedAt: null, interrupted: false },
+    ] });
+    await screen.findByText("Actually, Wednesday.");
+    expect([...document.querySelectorAll("time")].map((time) => time.getAttribute("datetime"))).toEqual(["2026-09-01T12:00:02Z", "2026-09-01T12:00:04Z"]);
+    expect(screen.getAllByText("detail.transcript.interrupted")).toHaveLength(1);
+    expect(screen.getByText("I can book you in for Tuesday at").parentElement?.textContent).toContain("detail.transcript.interrupted");
   });
 
   it("writes a tab to the URL and drops the query for the default one", async () => {

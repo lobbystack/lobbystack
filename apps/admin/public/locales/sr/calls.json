@@ -141,6 +141,7 @@
     "transcript": {
       "caller": "Pozivalac",
       "assistant": "Agent",
+      "interrupted": "Prekinut",
       "empty": "Za ovaj poziv još nema delova transkripta."
     },
     "recording": {

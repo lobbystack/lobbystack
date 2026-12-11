@@ -651,7 +651,8 @@ export const apiCallSchema = z.object({
 export const apiTranscriptEntrySchema = z.object({
   speaker: z.enum(["caller", "receptionist", "other"]),
   text: z.string(),
-  at: timestamp,
+  at: timestamp.describe("When the line started, as an ISO 8601 timestamp in UTC. Lines saved before December 2026 give when the line was saved instead, which can be several seconds after it ended."),
+  interrupted: z.boolean().describe("The caller started speaking before the receptionist finished this line. Always false on caller lines."),
 });
 
 export const apiCallDetailSchema = apiCallSchema.extend({

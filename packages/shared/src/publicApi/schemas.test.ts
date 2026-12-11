@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { AGENT_INSTRUCTIONS_MAX_LENGTH, AGENT_TEXT_MAX_LENGTH } from "../agentSettings";
 import { CONTACT_PASSCODES_MAX_PER_REQUEST, KNOWLEDGE_UPLOAD_MAX_BYTES } from "./constants";
-import { apiAgentSchema, apiCallSchema, apiMessageSchema, apiReceptionistSchema, apiAppointmentCreateSchema,apiAppointmentRescheduleSchema, apiContactCreateSchema, apiContactPasscodesGenerateSchema, apiContactPasscodesUpdateSchema, apiKnowledgeEntryCreateSchema, apiKnowledgeUploadCreateSchema, apiReceptionistUpdateSchema, apiCallRecordingSchema, apiKnowledgePassageSchema, apiKnowledgeQuestionAnswerSchema, apiKnowledgeQuestionSchema, apiKnowledgeSearchSchema, apiKnowledgeSourceDetailSchema, parseApiInput } from "./schemas";
+import { apiAgentSchema, apiCallDetailSchema, apiCallSchema, apiMessageSchema, apiReceptionistSchema, apiAppointmentCreateSchema,apiAppointmentRescheduleSchema, apiContactCreateSchema, apiContactPasscodesGenerateSchema, apiContactPasscodesUpdateSchema, apiKnowledgeEntryCreateSchema, apiKnowledgeUploadCreateSchema, apiReceptionistUpdateSchema, apiCallRecordingSchema, apiKnowledgePassageSchema, apiKnowledgeQuestionAnswerSchema, apiKnowledgeQuestionSchema, apiKnowledgeSearchSchema, apiKnowledgeSourceDetailSchema, parseApiInput } from "./schemas";
 import { apiOperations } from "./operations";
 
 // API and MCP clients get these details back as error.details, so a zod upgrade must not reword them.
@@ -141,5 +141,15 @@ describe("knowledge search, unanswered questions, messages and recordings", () =
     expect(apiOperations.getCallRecording.scope).toBe("calls:read");
     expect(apiOperations.listKnowledgeSources.params.map((param) => param.name)).toContain("parent_id");
     expect(apiOperations.getKnowledgeSource.response).toBe("KnowledgeSourceDetail");
+  });
+});
+
+describe("apiCallDetailSchema transcript", () => {
+  const line = { speaker: "receptionist", text: "I can book you in for Tuesday at", at: "2026-12-05T15:00:00.500Z" };
+
+  it("gives each line its start time and whether the caller cut it off", () => {
+    expect(apiCallDetailSchema.shape.transcript.element.safeParse({ ...line, interrupted: true }).success).toBe(true);
+    expect(apiCallDetailSchema.shape.transcript.element.safeParse(line).success).toBe(false);
+    expect(apiCallDetailSchema.shape.transcript.element.shape.at.description).toMatch(/^When the line started/);
   });
 });
