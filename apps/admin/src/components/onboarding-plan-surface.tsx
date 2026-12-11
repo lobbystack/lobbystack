@@ -40,7 +40,7 @@ export function OnboardingPlanSurface({ variant }: { variant: "trial" | "paid" }
   const { i18n, t } = useTranslation("onboarding");
   const { navigate, navigating } = useStepNavigation();
   const telemetry = useTelemetry();
-  const [interval, setInterval] = useState<BillingInterval>("annual");
+  const [interval, setInterval] = useState<BillingInterval>("monthly");
   const [checkoutRequestId, setCheckoutRequestId] = useState<string | null>(null);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [slowCheckout, setSlowCheckout] = useState(false);

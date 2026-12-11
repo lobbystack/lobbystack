@@ -55,9 +55,18 @@ describe("original onboarding plan behavior with asynchronous checkout", () => {
     await waitFor(() => expect(route.router.push).toHaveBeenCalledWith("/onboarding/number"));
     expect(screen.queryByText("settings:billing.checkoutErrors.subscriptionActive")).toBeNull();
   });
+  it.each(["trial", "paid"] as const)("opens the %s plans on monthly prices, with annual one click away", async variant => {
+    setup(false, undefined, undefined, variant);
+    expect(screen.getByRole("tab", { name: "plan.billingInterval.monthly" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByText("$30")).toBeTruthy();
+    expect(screen.getByText("$100")).toBeTruthy();
+    await userEvent.click(screen.getByRole("tab", { name: /plan\.billingInterval\.annual/ }));
+    expect(screen.getByRole("tab", { name: /plan\.billingInterval\.annual/ }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.queryByText("$100")).toBeNull();
+  });
   it.each(["annual", "monthly"])("starts Pro checkout with the selected %s interval and allows retry after provider failure", async interval => {
     const fetchMock = setup();
-    if (interval === "monthly") await userEvent.click(screen.getByRole("tab", { name: "plan.billingInterval.monthly" }));
+    if (interval === "annual") await userEvent.click(screen.getByRole("tab", { name: /plan\.billingInterval\.annual/ }));
     const button = pro();
     await userEvent.click(button);
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/billing/checkout", expect.objectContaining({ body: JSON.stringify({ businessId: "business", target: "pro", billingInterval: interval }) })));

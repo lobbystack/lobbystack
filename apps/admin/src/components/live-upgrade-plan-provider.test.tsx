@@ -81,7 +81,7 @@ describe("the plan the picker opens on", () => {
 });
 
 describe("checkout workspace isolation", () => {
-  it.each(["starter", "pro"])("switches displayed prices and submits %s with the selected monthly interval", async target => {
+  it.each([["starter", "monthly"], ["pro", "monthly"], ["pro", "annual"]] as const)("opens on monthly prices and submits %s with the %s interval", async (target, interval) => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
     clients.push(client);
     client.setQueryData(["businesses"], { businesses: [{ businessId: "business", active: true, role: "business_owner" }] });
@@ -90,14 +90,17 @@ describe("checkout workspace isolation", () => {
     vi.stubGlobal("fetch", fetchMock);
     render(<QueryClientProvider client={client}><LiveUpgradePlanProvider><OpenButton /></LiveUpgradePlanProvider></QueryClientProvider>);
     await userEvent.click(screen.getByRole("button", { name: "Open plans" }));
-    expect(screen.getByText("$24")).toBeTruthy();
-    expect(screen.getByText("$80")).toBeTruthy();
-    await userEvent.click(screen.getByRole("tab", { name: "billing.upgradeDialog.billingIntervals.monthly" }));
+    expect(screen.getByRole("tab", { name: "billing.upgradeDialog.billingIntervals.monthly" }).getAttribute("aria-selected")).toBe("true");
     expect(screen.getByText("$30")).toBeTruthy();
     expect(screen.getByText("$100")).toBeTruthy();
     expect(screen.queryByText("$24")).toBeNull();
+    if (interval === "annual") {
+      await userEvent.click(screen.getByRole("tab", { name: /billing\.upgradeDialog\.billingIntervals\.annual/ }));
+      expect(screen.getByText("$24")).toBeTruthy();
+      expect(screen.getByText("$80")).toBeTruthy();
+    }
     await userEvent.click(screen.getByRole("button", { name: target === "starter" ? "Get Starter" : "Get Pro" }));
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/billing/checkout", expect.objectContaining({ body: JSON.stringify({ businessId: "business", target, billingInterval: "monthly" }) })));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/billing/checkout", expect.objectContaining({ body: JSON.stringify({ businessId: "business", target, billingInterval: interval }) })));
     await waitFor(() => expect(alerts.error).toHaveBeenCalledWith("billing.toast.checkoutFailed"));
     expect(screen.getByRole("dialog")).toBeTruthy();
   });

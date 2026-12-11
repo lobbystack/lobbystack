@@ -28,7 +28,7 @@ export function LiveUpgradePlanProvider({ children }: { children: ReactNode }) {
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<HostedUpgradePlan>("starter");
-  const [interval, setInterval] = useState<BillingInterval>("annual");
+  const [interval, setInterval] = useState<BillingInterval>("monthly");
   const [checkout, setCheckout] = useState<Checkout | null>(null);
   const [slowCheckout, setSlowCheckout] = useState(false);
   const [checkoutUnavailable, setCheckoutUnavailable] = useState(false);
