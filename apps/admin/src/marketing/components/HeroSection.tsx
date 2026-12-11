@@ -52,7 +52,10 @@ export function HeroSection({ children, locale = "en" }: HeroSectionProps) {
       <div className="mx-auto w-full max-w-site px-6 pt-10 pb-8 md:pt-11 md:pb-10">
         <div className="grid min-w-0 items-center gap-6 md:gap-12 xl:grid-cols-2 xl:gap-16">
           <div className="max-w-3xl min-w-0 text-left">
-            <h1 className="animate-fade-up display-heading">
+            {/* No fade on the h1: it's the page's largest text, and a heading that starts
+                transparent can't count as the largest paint, so phones measured the logo
+                image instead, which loads late. */}
+            <h1 className="display-heading">
               {localCopy.h1Start} {localCopy.h1Emphasis} {localCopy.h1End}
             </h1>
 
