@@ -162,6 +162,20 @@ describe("telling the dashboard an upgrade is under way", () => {
     expect(isUpgradeInProgress()).toBe(true);
   });
 
+  it("goes to checkout as soon as the request opens it, once", async () => {
+    const assign = vi.fn();
+    vi.stubGlobal("location", { ...window.location, assign });
+    await renderPlans(async (_url, init) => init?.method === "POST"
+      ? Response.json({ requestId: "request", checkoutUrl: "https://checkout.example/now" })
+      : Response.json({ status: "ready", checkoutUrl: "https://checkout.example/now", error: null }));
+    await userEvent.click(screen.getByRole("button", { name: "Get Pro" }));
+    await waitFor(() => expect(assign).toHaveBeenCalledWith("https://checkout.example/now"));
+    expect(screen.queryByRole("button", { name: "Get Pro" })).toBeNull();
+    expect(isUpgradeInProgress()).toBe(true);
+    await act(async () => { await new Promise((resolve) => window.setTimeout(resolve, 50)); });
+    expect(assign).toHaveBeenCalledTimes(1);
+  });
+
   it("lets them pick again when the back button restores the page from cache", async () => {
     const assign = vi.fn();
     vi.stubGlobal("location", { ...window.location, assign });

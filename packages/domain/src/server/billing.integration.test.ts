@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { billingAccounts, billingCheckoutRequests, businessNotifications, createDatabaseClient, providerEvents, users, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
+import { billingAccounts, billingCheckoutRequests, businessNotifications, createDatabaseClient, outboxMessages, providerEvents, users, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
 import { createBusiness } from "./tenancy";
-import { claimBillingCheckoutRequest, createBillingCheckoutRequest, deferBillingCheckoutRequest, markBillingCheckoutFailed, reconcileBillingProviderEvent, scheduledSubscriptionEndInTransaction } from "./billing";
+import { claimBillingCheckoutRequest, createBillingCheckoutRequest, deferBillingCheckoutRequest, markBillingCheckoutFailed, openBillingCheckoutNow, type BillingCheckoutProviderRequest, reconcileBillingProviderEvent, scheduledSubscriptionEndInTransaction } from "./billing";
 
 // Explicit opt-in only; never fall back to DATABASE_URL or load an env file.
 const testUrl = process.env.LOBBYSTACK_RELIABILITY_TEST_DATABASE_URL;
@@ -53,7 +53,16 @@ async function workspace(tx: DatabaseTransaction) {
       await tx.execute(sql`reset role`);
     }
   };
-  return { businessId, checkout, scheduledEnd };
+  // The checkout request opens the checkout as the operator, through RLS.
+  const openNow = async (requestId: string, createCheckout: (request: BillingCheckoutProviderRequest) => Promise<{ checkoutId: string; checkoutUrl: string }>) => {
+    await tx.execute(sql`set local role lobbystack_app`);
+    try {
+      return await openBillingCheckoutNow({ db: tx as unknown as Database }, { userId, businessId, requestId, appUrl: "https://app.example.invalid/" }, createCheckout);
+    } finally {
+      await tx.execute(sql`reset role`);
+    }
+  };
+  return { businessId, email, checkout, openNow, scheduledEnd };
 }
 
 /** Runs as the worker role, as the worker does. */
@@ -110,6 +119,42 @@ describe.skipIf(!testUrl)("checkout guard against dedicated PostgreSQL roles", (
       await tx.insert(billingAccounts).values({ businessId, billingKey: `business:${businessId}`, plan: "starter", subscriptionState }).onConflictDoUpdate({ target: billingAccounts.businessId, set: { plan: "starter", subscriptionState } });
       await expect(checkout("pro")).rejects.toMatchObject({ status: 409, code: "subscription_active" });
       expect(await tx.select().from(billingCheckoutRequests).where(eq(billingCheckoutRequests.businessId, businessId))).toHaveLength(0);
+    });
+  });
+
+  it("opens the checkout in the request that asked for it, once, with the worker's idempotency key", async () => {
+    await rollbackTest(async tx => {
+      const { businessId, email, checkout, openNow } = await workspace(tx);
+      const requestId = await checkout("pro");
+      const asked: BillingCheckoutProviderRequest[] = [];
+      const polar = async (request: BillingCheckoutProviderRequest) => { asked.push(request); return { checkoutId: "checkout_now", checkoutUrl: "https://polar.example.invalid/checkout_now" }; };
+      await expect(openNow(requestId, polar)).resolves.toBe("https://polar.example.invalid/checkout_now");
+      expect(asked).toEqual([{ target: "pro", billingInterval: "monthly", customerEmail: email, externalCustomerId: `business:${businessId}`, successUrl: `https://app.example.invalid/billing/success?requestId=${requestId}`, returnUrl: "https://app.example.invalid/onboarding/plan", idempotencyKey: `billing-checkout:${requestId}` }]);
+      expect((await tx.select({ status: billingCheckoutRequests.status, checkoutId: billingCheckoutRequests.checkoutId }).from(billingCheckoutRequests).where(eq(billingCheckoutRequests.id, requestId)))[0]).toEqual({ status: "ready", checkoutId: "checkout_now" });
+      // A second click asks for the same plan, gets the same request, and opens the same checkout without asking Polar again.
+      await expect(checkout("pro")).resolves.toBe(requestId);
+      await expect(openNow(requestId, polar)).resolves.toBe("https://polar.example.invalid/checkout_now");
+      expect(asked).toHaveLength(1);
+      // The worker's job finds nothing left to do.
+      await expect(asWorker(tx, () => claimBillingCheckoutRequest({ db: tx as unknown as Database }, { businessId, requestId }))).resolves.toBe(false);
+    });
+  });
+
+  it("leaves a checkout the worker holds to the worker, and hands one Polar didn't answer back to it", async () => {
+    await rollbackTest(async tx => {
+      const { businessId, checkout, openNow } = await workspace(tx);
+      const held = await checkout("starter");
+      await asWorker(tx, () => claimBillingCheckoutRequest({ db: tx as unknown as Database }, { businessId, requestId: held }));
+      let asked = 0;
+      await expect(openNow(held, async () => { asked += 1; return { checkoutId: "never", checkoutUrl: "https://polar.example.invalid/never" }; })).resolves.toBeNull();
+      expect(asked).toBe(0);
+
+      const slow = await checkout("pro");
+      await expect(openNow(slow, async () => { throw new Error("timed out"); })).resolves.toBeNull();
+      expect((await tx.select({ status: billingCheckoutRequests.status }).from(billingCheckoutRequests).where(eq(billingCheckoutRequests.id, slow)))[0]?.status).toBe("pending");
+      // A fresh job, beside the one the request queued, so the worker needn't wait out the lease.
+      expect((await tx.select({ dedupeKey: outboxMessages.dedupeKey }).from(outboxMessages).where(and(eq(outboxMessages.aggregateId, slow), eq(outboxMessages.topic, "billing.createCheckout")))).map(row => row.dedupeKey).sort()).toEqual([`billing-checkout:${slow}`, `billing-checkout:${slow}:handoff`]);
+      await expect(asWorker(tx, () => claimBillingCheckoutRequest({ db: tx as unknown as Database }, { businessId, requestId: slow }))).resolves.toBe(true);
     });
   });
 

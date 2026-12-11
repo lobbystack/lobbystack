@@ -85,6 +85,24 @@ describe("original onboarding plan behavior with asynchronous checkout", () => {
     await userEvent.click(pro());
     expect(await screen.findByText("plan.continueFailed")).toBeTruthy();
   });
+  it("goes to checkout as soon as the request opens it, and stays busy until the page leaves", async () => {
+    const assign = vi.fn();
+    vi.stubGlobal("location", { ...window.location, assign });
+    setup();
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => init?.method === "POST"
+      ? Response.json({ requestId: "new-checkout", checkoutUrl: "https://checkout.example/now" })
+      : Response.json({ status: "ready", checkoutUrl: "https://checkout.example/now", error: null }));
+    vi.stubGlobal("fetch", fetchMock);
+    const button = pro();
+    await userEvent.click(button);
+    await waitFor(() => expect(assign).toHaveBeenCalledWith("https://checkout.example/now"));
+    expect(button.hasAttribute("disabled")).toBe(true);
+    // A double click sends no second request, and polling the ready request doesn't send the browser twice.
+    await userEvent.click(button);
+    await act(async () => { await new Promise((resolve) => window.setTimeout(resolve, 50)); });
+    expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
+    expect(assign).toHaveBeenCalledTimes(1);
+  });
   it("lets them pick again when the back button restores the page from cache", async () => {
     const assign = vi.fn();
     vi.stubGlobal("location", { ...window.location, assign });
