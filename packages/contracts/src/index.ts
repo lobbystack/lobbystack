@@ -301,6 +301,8 @@ export const queueForJobType = {
   "numberRegistration.sync": "default",
   "numberRegistration.sweep": "maintenance",
   "numberRegistration.purchase": "critical",
+  // What a deleted business's registrations left at the carrier.
+  "numberRegistration.discard": "maintenance",
   "numberTrial.sendEmail": "default",
   "phoneNumber.releaseEmail": "default",
   "prospectDemo.expire": "maintenance",

@@ -8,7 +8,7 @@ import { isCarrierId, type CarrierId } from "@lobbystack/providers/telephony/typ
 import { requireBusinessAdmin } from "../authz";
 import type { DomainContext } from "./context";
 import { loadEntitlement } from "./entitlement";
-import { activateNumberTrialInTransaction, enqueueNumberRouting, failNumberTrialInTransaction, isNumberCountry, keepBusinessNumbersInTransaction, numberTrialMarkKeysInTransaction, trialCountries, trialDeviceUsedInTransaction, trialEmailInTransaction, numberCountryLocked, trialNumberPaidForInTransaction, trialVerifiedPhone, verifiedPhone, type NumberCountry } from "./numberTrials";
+import { activateNumberTrialInTransaction, enqueueNumberRouting, failNumberTrialInTransaction, isNumberCountry, keepBusinessNumbersInTransaction, trialClaimMarkKeysInTransaction, trialCountries, trialDeviceUsedInTransaction, trialEmailInTransaction, numberCountryLocked, trialNumberPaidForInTransaction, trialVerifiedPhone, verifiedPhone, type NumberCountry } from "./numberTrials";
 import { isPastNumberStage, LEGACY_PHONE_STAGES, soldNumberKind } from "@lobbystack/shared";
 import { normalizeOnboardingStage, NUMBER_CLAIM_STAGES, numberRequired } from "./onboarding";
 import { loadPartnerNumberStanding, newPartnerNumberRefusal, numberCountsForPartnerInTransaction, partnerKeyNumberRefusal, partnerReplacementRefusal, partnerTrialOffered, recordPartnerNumberCostInTransaction, unclaimedPartnerDemoInTransaction } from "./partnerNumbers";
@@ -418,7 +418,7 @@ export async function reserveOnboardingNumberClaim(context: DomainContext, input
     await tx.update(businesses).set({ onboardingStage: "phone_number", updatedAt: new Date() }).where(and(eq(businesses.id, input.businessId), isNull(businesses.partnerId), inArray(businesses.onboardingStage, ["verify_phone", ...LEGACY_PHONE_STAGES])));
     // A trial's claim records the device and the browser's time zone, and refuses a device that started any trial in the last 30 days.
     // Its keyed marks come from the claimer's users row, which the claim function reads too.
-    const keys = offer.selection.trial ? await numberTrialMarkKeysInTransaction(tx, input.userId) : null;
+    const keys = offer.selection.trial ? await trialClaimMarkKeysInTransaction(tx, input.userId) : null;
     const result = keys
       ? await tx.execute(sql`SELECT app.reserve_trial_number_claim(${input.businessId}::uuid, ${input.userId}::uuid, ${offer.e164}, ${selection}::jsonb, ${tokenHash}, ${input.idempotencyKey}, ${null}::text, ${input.deviceHash ?? null}::text, ${input.browserTimezone ?? null}::text, ${keys.version}::smallint, ${keys.userKey}::text, ${keys.phoneKey}::text) AS id`)
       : await tx.execute(sql`SELECT app.reserve_onboarding_number_claim(${input.businessId}::uuid, ${input.userId}::uuid, ${offer.e164}, ${selection}::jsonb, ${tokenHash}, ${input.idempotencyKey}) AS id`);

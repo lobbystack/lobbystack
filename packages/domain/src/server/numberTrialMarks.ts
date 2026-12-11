@@ -5,9 +5,10 @@ import { createHmac } from "node:crypto";
  * claimer's email and verified phone so the once-per rules outlive a deleted
  * workspace or account. The first marks held an unsalted SHA-256 of each
  * value, which a database dump reverses for a phone number in minutes. A mark
- * now also holds an HMAC-SHA-256 under NUMBER_TRIAL_MARK_SECRET, which only
- * the admin knows. Without the secret the admin passes no keys and the
- * database checks the unsalted hash alone, as before.
+ * now holds an HMAC-SHA-256 under NUMBER_TRIAL_MARK_SECRET, which only the
+ * admin knows, and no unsalted hash (migration 0255). A production admin
+ * without the secret gives no trial; elsewhere it passes no keys and the
+ * database writes and checks the unsalted hash, as before.
  */
 
 /** The version of NUMBER_TRIAL_MARK_SECRET the admin keys marks with, stored with each key. */
@@ -59,7 +60,7 @@ export function numberTrialMarkKeys(values: { email?: string | null | undefined;
 export function numberTrialMarkSecretWarning(environment: Environment, numbersConfigured: boolean): string | null {
   if (environment.NODE_ENV !== "production" || environment.DEPLOYMENT_MODE?.trim() !== "cloud" || !numbersConfigured || numberTrialMarkSecret(environment)) return null;
   const value = environment.NUMBER_TRIAL_MARK_SECRET;
-  if (!value) return "NUMBER_TRIAL_MARK_SECRET isn't set, so free trial marks keep only an unsalted hash of each email and phone. Set it to a random value of 32 characters or more.";
-  if (value.length < NUMBER_TRIAL_MARK_SECRET_MIN_LENGTH) return `NUMBER_TRIAL_MARK_SECRET is shorter than ${NUMBER_TRIAL_MARK_SECRET_MIN_LENGTH} characters, so free trial marks keep only an unsalted hash of each email and phone.`;
-  return "NUMBER_TRIAL_MARK_SECRET still holds the example placeholder, so free trial marks keep only an unsalted hash of each email and phone.";
+  if (!value) return "NUMBER_TRIAL_MARK_SECRET isn't set, so the admin gives no free trial numbers. Set it to a random value of 32 characters or more.";
+  if (value.length < NUMBER_TRIAL_MARK_SECRET_MIN_LENGTH) return `NUMBER_TRIAL_MARK_SECRET is shorter than ${NUMBER_TRIAL_MARK_SECRET_MIN_LENGTH} characters, so the admin gives no free trial numbers.`;
+  return "NUMBER_TRIAL_MARK_SECRET still holds the example placeholder, so the admin gives no free trial numbers.";
 }

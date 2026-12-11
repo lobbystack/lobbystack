@@ -41,7 +41,11 @@ async function fill(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText("phoneNumber.registration.address.postalCode"), "75002");
   await user.type(screen.getByLabelText("phoneNumber.registration.address.city"), "Paris");
   await user.selectOptions(screen.getByLabelText("phoneNumber.registration.documentType"), "utility_bill");
+  // The file input labels itself in the dashboard's language, not the browser's.
+  expect(screen.getByText("phoneNumber.registration.chooseFile")).toBeTruthy();
+  expect(screen.getByText("phoneNumber.registration.noFile")).toBeTruthy();
   await user.upload(screen.getByLabelText("phoneNumber.registration.file"), new File(["%PDF"], "facture.pdf", { type: "application/pdf" }));
+  expect(screen.getByText("facture.pdf")).toBeTruthy();
 }
 
 describe("NumberRegistrationPanel", () => {

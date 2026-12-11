@@ -1615,6 +1615,17 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
     }
     case "numberRegistration.sweep":
       return await sweepNumberRegistrations(dependencies.domain, { businessId: businessIdOrThrow(job) });
+    case "numberRegistration.discard": {
+      // Queued when a business is deleted, so the job names no business and its registration has no row left.
+      const registrationId = typeof job.payload.registrationId === "string" ? job.payload.registrationId : "";
+      if (!registrationId) return { status: "skipped", entityId: "" };
+      const registrar = dependencies.telephony?.forNumber(jobCarrier(job))?.registrar;
+      if (!registrar) throw new Error(`${jobCarrier(job)} number registration is not configured.`);
+      const text = (value: unknown) => typeof value === "string" && value ? value : undefined;
+      const documentIds = Array.isArray(job.payload.documentIds) ? job.payload.documentIds.filter((id): id is string => typeof id === "string" && id.length > 0) : [];
+      await registrar.discard({ registrationId, endUserId: text(job.payload.endUserId), addressId: text(job.payload.addressId), documentIds });
+      return { status: "completed", entityId: registrationId };
+    }
     case "numberRegistration.purchase": {
       const businessId = businessIdOrThrow(job);
       return await purchaseRegisteredNumber(dependencies.domain, dependencies.telephony, { businessId, registrationId: String(job.payload.registrationId ?? "") });
