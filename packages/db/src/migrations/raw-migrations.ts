@@ -251,6 +251,7 @@ export const SCHEMA_MIGRATIONS = [
   "0251_call_carrier_call_id.sql",
   "0252_transcript_turn_times.sql",
   "0253_contact_addresses.sql",
+  "0257_open_number_registration_businesses.sql",
 ] as const;
 
 const CONCURRENT_INDEX_DIRECTIVE = /^-- lobbystack:concurrent-index ([a-z][a-z0-9_]*)$/m;
