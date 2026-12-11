@@ -18,6 +18,7 @@ import { businessGetsHostEmails } from "./hostEmails";
 import { loadPartnerNumberStanding } from "./partnerNumbers";
 import { sharedSmsSender } from "./smsSender";
 import { numberCountryLocked } from "./numberCountryLock";
+import { neutralRefusal } from "./publicRefusals";
 import { recordBusinessNumberCountryInTransaction, sightNumberCountryInTransaction } from "./numberCountrySighting";
 import { browserNumberCountry, hostTrialCountryRefusal, isDisposableTrialIdentity, isRestrictedNumberRequest, trialNeedsPhoneVerification, type NumberCountryRefusal } from "./trialEligibility";
 import { getVoiceSecondsLeftInTransaction, readEndedVoiceSecondsLeftInTransaction } from "./usage";
@@ -552,10 +553,21 @@ export async function trialVerifiedPhone(tx: DatabaseTransaction, input: { userI
  * does, and the database functions use the phone's key only while the phone
  * is verified.
  */
-export async function numberTrialMarkKeysInTransaction(tx: DatabaseTransaction, userId: string): Promise<NumberTrialMarkKeys> {
-  if (!numberTrialMarkSecret()) return NO_NUMBER_TRIAL_MARK_KEYS;
+export async function numberTrialMarkKeysInTransaction(tx: DatabaseTransaction, userId: string, environment: Readonly<Record<string, string | undefined>> = process.env): Promise<NumberTrialMarkKeys> {
+  if (!numberTrialMarkSecret(environment)) return NO_NUMBER_TRIAL_MARK_KEYS;
   const [user] = await tx.select({ email: users.email, phone: users.phone }).from(users).where(eq(users.id, userId)).limit(1);
-  return numberTrialMarkKeys({ email: user?.email, phone: user?.phone });
+  return numberTrialMarkKeys({ email: user?.email, phone: user?.phone }, environment);
+}
+
+/**
+ * The keyed marks a trial claim records. A production admin without a usable
+ * NUMBER_TRIAL_MARK_SECRET gives no trial, so no new mark keeps only an
+ * unsalted hash of the claimer's email and phone. Its startup line names the
+ * missing setting.
+ */
+export async function trialClaimMarkKeysInTransaction(tx: DatabaseTransaction, userId: string, environment: Readonly<Record<string, string | undefined>> = process.env): Promise<NumberTrialMarkKeys> {
+  if (environment.NODE_ENV === "production" && !numberTrialMarkSecret(environment)) throw neutralRefusal("trial_not_available");
+  return await numberTrialMarkKeysInTransaction(tx, userId, environment);
 }
 
 /**

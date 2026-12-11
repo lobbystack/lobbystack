@@ -12,12 +12,16 @@ type DocumentRequirement = { name?: string; requirement_name?: string; descripti
 type Regulation = { sid?: string; requirements?: { end_user?: Array<{ fields?: string[]; detailed_fields?: DetailedField[] }>; supporting_document?: DocumentRequirement[][] } };
 type Evaluation = { status?: string; results?: Array<{ passed?: boolean; requirement_name?: string; failure_reason?: string; invalid?: Array<{ object_field?: string; failure_reason?: string }> }> };
 
-/** Twilio answered an error status. */
+/**
+ * Twilio answered an error status. The message names the status and Twilio's
+ * error code, never Twilio's own message, which can quote a submitted value
+ * such as a name or an ID number into the logs.
+ */
 export class TwilioRegulatoryError extends Error {
   readonly status: number;
   readonly code: number | undefined;
   constructor(status: number, body: { code?: number; message?: string } | null, path: string) {
-    super(`Twilio ${path} answered ${status}${body?.message ? `: ${body.message}` : "."}`);
+    super(`Twilio ${path} answered ${status}${typeof body?.code === "number" ? ` with error ${body.code}` : ""}.`);
     this.name = "TwilioRegulatoryError";
     this.status = status;
     this.code = body?.code;

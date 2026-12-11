@@ -1,6 +1,8 @@
+import { createHash } from "node:crypto";
+
 import { and, count, eq, gt, isNull, lt, ne, sql } from "drizzle-orm";
 
-import { calls, refusedCallForwards, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
+import { calls, productEvents, refusedCallForwards, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 import { FORWARDED_CALL_LIMIT_SECONDS } from "@lobbystack/providers/telephony/transferPhone";
 import { billingErrorCodes, MAX_PHONE_CALL_MS, MAX_WEB_CALL_MAX_DURATION_MS, type BillingPlanSlug } from "@lobbystack/shared";
 import { getPostHogDistinctIdForBusinessSystem } from "@lobbystack/telemetry";
@@ -102,21 +104,50 @@ async function readConcurrentCallRefusalInTransaction(tx: DatabaseTransaction, i
   return await concurrentCallRefusalInTransaction(tx, { businessId: input.businessId, limit: { plan, limit: entitlement.concurrentCalls }, ...(input.now ? { now: input.now } : {}) });
 }
 
+/** How long a carrier's retry of a refused call counts as the same call. Telnyx retries within seconds. */
+export const REFUSED_CALL_RETRY_WINDOW_MS = 10 * 60_000;
+
+/** A SIP Call-ID as a short hash, so the event can name the call without carrying the carrier's ID. */
+export function sipCallKey(sipCallId: string): string {
+  return createHash("sha256").update(sipCallId).digest("hex").slice(0, 32);
+}
+
+/** Whether a refusal of the call with this key is already recorded, within the retry window. */
+async function refusalRecorded(context: DomainContext, input: { businessId: string; sipCallKey: string; now: Date }): Promise<boolean> {
+  try {
+    return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
+      const rows = await tx.select({ id: productEvents.id }).from(productEvents).where(and(
+        eq(productEvents.businessId, input.businessId),
+        eq(productEvents.name, "voice.concurrent_limit_reached"),
+        gt(productEvents.occurredAt, new Date(input.now.getTime() - REFUSED_CALL_RETRY_WINDOW_MS)),
+        sql`${productEvents.properties}->>'sipCallKey' = ${input.sipCallKey}`,
+      )).limit(1);
+      return rows.length > 0;
+    });
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Records a call the limit turned away: the voice.concurrent_limit_reached
  * event, and a bell notification for the business's admins, at most one a
  * day, that links to the plans. `notify: false` skips the notification, for
- * an operator's own test call, which shows the error on screen. Never throws:
- * the caller is waiting on the refusal.
+ * an operator's own test call, which shows the error on screen. A carrier
+ * that retries a refused call, as Telnyx does once after a 503, sends the
+ * same SIP Call-ID, so a second refusal with `sipCallId` records nothing.
+ * Never throws: the caller is waiting on the refusal.
  */
-export async function recordConcurrentCallRefusal(context: DomainContext, input: ConcurrentCallRefusal & { businessId: string; channel: "voice" | "web_voice"; provider: string; notify?: boolean; now?: Date }): Promise<void> {
+export async function recordConcurrentCallRefusal(context: DomainContext, input: ConcurrentCallRefusal & { businessId: string; channel: "voice" | "web_voice"; provider: string; notify?: boolean; sipCallId?: string; now?: Date }): Promise<void> {
   const now = input.now ?? new Date();
+  const key = input.sipCallId ? sipCallKey(input.sipCallId) : undefined;
+  if (key && await refusalRecorded(context, { businessId: input.businessId, sipCallKey: key, now })) return;
   await recordProductEventBestEffort(context, {
     name: "voice.concurrent_limit_reached",
     businessId: input.businessId,
     distinctId: getPostHogDistinctIdForBusinessSystem(input.businessId),
     actorType: "worker",
-    properties: { channel: input.channel, provider: input.provider, plan: input.plan, limit: input.limit },
+    properties: { channel: input.channel, provider: input.provider, plan: input.plan, limit: input.limit, ...(key ? { sipCallKey: key } : {}) },
   });
   if (input.notify === false) return;
   try {

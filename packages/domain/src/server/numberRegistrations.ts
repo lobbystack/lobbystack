@@ -13,7 +13,7 @@ import { loadEntitlement } from "./entitlement";
 import { sightDashboardNumberCountry } from "./numberCountrySighting";
 import { isNumberRegistrationCountry, NUMBER_REGISTRATION_KINDS } from "./numberRegistrationCountries";
 import { extraNumbersSubscriptionLiveInTransaction } from "./extraNumbersSubscription";
-import { numberTrialMarkKeysInTransaction, registrationTrialRefusalInTransaction } from "./numberTrials";
+import { registrationTrialRefusalInTransaction, trialClaimMarkKeysInTransaction } from "./numberTrials";
 import { claimRefusal, refused } from "./phoneNumbers";
 import { neutralRefusal } from "./publicRefusals";
 import { isRestrictedNumberRequest } from "./trialEligibility";
@@ -117,11 +117,13 @@ export async function beginNumberRegistration(context: DomainContext, input: { u
     if (business.deploymentMode === "cloud") {
       if ((await loadEntitlement(tx, input.businessId)).live) {
         if (!(await extraNumbersSubscriptionLiveInTransaction(tx, input.businessId))) throw refused("extra_numbers_subscription_required");
+        // The add-on bills the number at the price the registration keeps, so one without a price would never be billed.
+        if (input.monthlyPriceCents === undefined) throw registrationError(503, "number_price_unavailable", "We couldn't get this number's price. Try again in a few minutes.");
       } else {
         if (input.monthlyPriceCents === undefined || input.monthlyPriceCents > NUMBER_REGISTRATION_TRIAL_MAX_CENTS) throw neutralRefusal("trial_not_available");
         const refusal = await registrationTrialRefusalInTransaction(tx, { userId: input.userId, businessId: input.businessId, countryCode, ipCountry: input.ipCountry, browserTimezone: input.browserTimezone, deviceHash: input.deviceHash });
         if (refusal) throw neutralRefusal(refusal);
-        trialMarks = await numberTrialMarkKeysInTransaction(tx, input.userId);
+        trialMarks = await trialClaimMarkKeysInTransaction(tx, input.userId);
         trial = true;
       }
     }

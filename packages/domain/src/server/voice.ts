@@ -117,6 +117,8 @@ export async function startCall(
     agentId?: string;
     /** The carrier's id for the call, such as the Twilio trunk call's CallSid. */
     carrierCallId?: string;
+    /** The INVITE's SIP Call-ID, which a carrier's retry of a refused call repeats. */
+    sipCallId?: string;
   },
 ): Promise<{ callId: string; conversationId: string; contactId: string; agentId?: string; duplicate: boolean; blocked: boolean; webCallMaxDurationMs?: number; reservedSeconds?: number }> {
   const startCallInTransaction = async (tx: DatabaseTransaction) => {
@@ -225,7 +227,7 @@ export async function startCall(
     result = await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, startCallInTransaction);
   } catch (error) {
     // The refused call left no record, so the refusal is recorded on its own.
-    if (isConcurrentCallLimitError(error)) await recordConcurrentCallRefusal(context, { businessId: input.businessId, channel: voiceChannelForTransport(input.transport), provider: input.provider, limit: error.limit, plan: error.plan, notify: input.notifyCallsAtLimit !== false });
+    if (isConcurrentCallLimitError(error)) await recordConcurrentCallRefusal(context, { businessId: input.businessId, channel: voiceChannelForTransport(input.transport), provider: input.provider, limit: error.limit, plan: error.plan, notify: input.notifyCallsAtLimit !== false, ...(input.sipCallId ? { sipCallId: input.sipCallId } : {}) });
     throw error;
   }
   if (!result.duplicate) {

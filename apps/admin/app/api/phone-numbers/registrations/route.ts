@@ -41,7 +41,13 @@ export async function POST(request: Request) {
     try {
       const submission = await readSubmission(form, requirements, { label: `LobbyStack ${id}`, ...(carrier === "twilio" ? { statusCallbackUrl: registrationStatusCallbackUrl({ businessId, registrationId: id }) } : {}) });
       const registration = await registrar.submit(submission);
-      await recordNumberRegistrationSubmitted(domain, { userId, businessId, registrationId: id, registration });
+      try {
+        await recordNumberRegistrationSubmitted(domain, { userId, businessId, registrationId: id, registration });
+      } catch (error) {
+        // Nothing would ever read or delete a registration the database doesn't hold, so it goes from the carrier too.
+        await registrar.discard(registration).catch(() => undefined);
+        throw error;
+      }
     } catch (error) {
       await abandonNumberRegistration(domain, { userId, businessId, registrationId: id });
       if (isRegistrationInvalidError(error)) throw registrationFieldsError(422, "registration_invalid", error.flagged);

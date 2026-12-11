@@ -114,7 +114,7 @@ Every refusal stays neutral: no copy explains the review, the documents' purpose
 
 ## Data, RLS and migrations
 
-Migration 0240 adds `number_registrations`, scoped to a business. Migration 0241 adds its `trial` column, `business_number_charges.billed_at_cost`, and the functions that reserve a registered number and start its charges:
+Migration 0242 adds `number_registrations`, scoped to a business. Migration 0243 adds its `trial` column, `business_number_charges.billed_at_cost`, and the functions that reserve a registered number and start its charges:
 
 | Column | Holds |
 | --- | --- |
@@ -158,7 +158,7 @@ No event carries a field value, file name or carrier ID.
 
 1. This spec.
 2. Carrier registrars for Twilio and Telnyx, and purchases under a business's registration.
-3. The lifecycle: migration 0240, the domain module, the submit and status routes, the webhook, the sync and sweep jobs, purchase on approval, notifications and telemetry.
+3. The lifecycle: migration 0242, the domain module, the submit and status routes, the webhook, the sync and sweep jobs, purchase on approval, notifications and telemetry.
 4. Dashboard: the form and the statuses in onboarding and on the agent's phone page, in four languages. The area picker waits for a later change; the worker buys in the country when no area is set.
 5. Billing at cost, the trial rules, the Help Center in English, French and Spanish, and the changelog in four languages.
 

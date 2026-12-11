@@ -110,6 +110,7 @@ import {
 } from "@lobbystack/shared";
 
 import { AuthorizationError, requireTeamMembership } from "../../authz";
+import { refusalReason } from "../publicRefusals";
 import { hasAnsweredPhoneCall, loadSetupGuideInTransaction, setupGuideStepIds, updateSetupGuideSkippedStepsInTransaction, type SetupGuideStepId } from "../activation";
 import { attributeBusiness } from "../affiliates";
 import { createBillingCheckoutRequestInTransaction, endManagedPlanInTransaction, isManagedBillingAccount, setManagedPlanInTransaction, setOverageSpendingCapInTransaction } from "../billing";
@@ -143,7 +144,7 @@ import { loadBusinessProfileInTransaction } from "../businessProfile";
 import { listActiveAgentsInTransaction, pausedAgentIds } from "../agents";
 import { deleteAgentRuleInTransaction, insertAgentRuleInTransaction, listAgentRulesInTransaction, lockAgentRulesInTransaction, reorderAgentRulesInTransaction, updateAgentRuleInTransaction } from "../rules";
 import { insertWidgetKeyInTransaction, updateWidgetKeyInTransaction, type WidgetKeyPatch } from "../widgetKeys";
-import { ianaTimeZone, insertBusinessInTransaction, insertInvitationInTransaction, invitationUrl, isSingleEmailAddress, lockBusinessTeam, partnerBusinessNotClaimable, removeMemberInTransaction, revokeInvitationInTransaction, updateBusinessInTransaction, updateMemberRoleInTransaction } from "../tenancy";
+import { ianaTimeZone, insertBusinessInTransaction, insertInvitationInTransaction, invitationUrl, isInvitableEmailAddress, lockBusinessTeam, partnerBusinessNotClaimable, removeMemberInTransaction, revokeInvitationInTransaction, updateBusinessInTransaction, updateMemberRoleInTransaction } from "../tenancy";
 import { conflict, invalidRequest, notFound, PublicApiError } from "./errors";
 import { isPartnerMemberSubject, partnerSubjectActor, type PartnerSubject } from "./partner";
 import { lockActivePartnerPlatformKey, refusePartnerPlatformKey, requirePartnerNumberPurchase, type HostPlatformKey, type ResolvedPlatformKey } from "./platformKeys";
@@ -559,8 +560,18 @@ const numberRefusalMessages: Record<string, string> = {
 // The claim limits know only that a window is full, so Retry-After is its length, at most a day.
 const numberRetryAfter: Record<string, string> = { number_claim_rate_limited: "3600", daily_claim_quota_reached: "86400", monthly_claim_quota_reached: "86400" };
 
-/** Turns a refusal from the number rules, which carry a status and code, into the API's error. */
-function numberRefusal(error: unknown): unknown {
+/**
+ * Turns a refusal from the number rules, which carry a status and code, into
+ * the API's error. A neutral refusal's reason stays on the error for the
+ * request log (http.ts) and never reaches the response.
+ */
+export function numberRefusal(error: unknown): unknown {
+  const mapped = apiNumberRefusal(error);
+  const reason = refusalReason(error);
+  return reason && mapped !== error && mapped instanceof Error ? Object.assign(mapped, { reason }) : mapped;
+}
+
+function apiNumberRefusal(error: unknown): unknown {
   if (!(error instanceof Error)) return error;
   const { status, code } = error as { status?: unknown; code?: unknown };
   if (typeof status !== "number" || typeof code !== "string") return error;
@@ -987,7 +998,7 @@ async function loadTeamMember(tx: DatabaseTransaction, businessId: string, membe
 
 function teamEmail(value: string): string {
   const normalized = normalizeAuthEmail(value);
-  if (!isSingleEmailAddress(normalized)) throw invalidRequest("Enter one valid email address.", [{ path: "email", message: "One address, such as sam@example.com." }]);
+  if (!isInvitableEmailAddress(normalized)) throw invalidRequest("Enter one valid email address.", [{ path: "email", message: "One address, such as sam@example.com." }]);
   return normalized;
 }
 

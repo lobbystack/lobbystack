@@ -68,9 +68,10 @@ const DISPOSITIONS: Record<LiveCallEnd, string> = {
  * delivery, from the call's first delivery. Omit `from` when the caller
  * withheld their number.
  */
-export async function startLivePhoneCall(context: DomainContext, input: { businessId: string; sessionId: string; from?: string | undefined; to: string; carrierCallId?: string | undefined }) {
+export async function startLivePhoneCall(context: DomainContext, input: { businessId: string; sessionId: string; from?: string | undefined; to: string; carrierCallId?: string | undefined; sipCallId?: string | undefined }) {
   const call = await startCall(context, {
     ...(input.carrierCallId ? { carrierCallId: input.carrierCallId } : {}),
+    ...(input.sipCallId ? { sipCallId: input.sipCallId } : {}),
     businessId: input.businessId,
     provider: LIVE_CALL_PROVIDER,
     providerCallId: input.sessionId,
