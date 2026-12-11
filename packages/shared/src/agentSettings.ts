@@ -31,14 +31,13 @@ export const agentTones = ["professional", "warm and direct", "professional and 
 export type AgentTone = (typeof agentTones)[number];
 
 /**
- * The GPT-Live built-in voices a business can pick for its agent. The OpenAI
- * SDK's BuiltInVoice type lists the first 22; agent-core checks those against
- * it. The rest are in OpenAI's GPT-Live voice table but not yet in the SDK's
- * type, and GPT-Live accepts them by name.
+ * The GPT-Live built-in voices a business can pick for its agent, in the
+ * order the dashboard lists them. agent-core checks them against the OpenAI
+ * SDK's BuiltInVoice type, which lacks some voices OpenAI's GPT-Live voice
+ * table lists and GPT-Live accepts by name.
  */
 export const agentVoices = [
-  "alloy", "ash", "ballad", "beacon", "bossa", "cedar", "cinder", "coral", "delta", "echo", "gleam", "marin", "meridian", "quartz", "ripple", "sage", "shimmer", "stone", "tempo", "verse", "vesper", "willow",
-  "brise", "calandria", "compas", "destello", "flitz", "halo", "hornero", "juni", "luciernaga", "nuri", "pearl", "sillage",
+  "alloy", "ash", "ballad", "beacon", "bossa", "brise", "calandria", "cedar", "cinder", "compas", "coral", "delta", "destello", "echo", "flitz", "gleam", "halo", "hornero", "juni", "luciernaga", "marin", "meridian", "nuri", "pearl", "quartz", "ripple", "sage", "shimmer", "sillage", "stone", "tempo", "verse", "vesper", "willow",
 ] as const;
 
 export type AgentVoice = (typeof agentVoices)[number];
