@@ -3,7 +3,8 @@
 import { useCallback, useEffect } from "react"
 import { Toaster, toast } from "sonner"
 import { ArrowRight, Phone, PhoneOff } from "lucide-react"
-import { runtimeLocaleFromTag, type RuntimeLocale } from "@lobbystack/shared"
+// The subpath, not the package root: the root pulls zod and the rest of the package into the homepage's first load.
+import { runtimeLocaleFromTag, type RuntimeLocale } from "@lobbystack/shared/locales"
 import {
   AuraVoiceOrb,
   useWebVoiceCall,
