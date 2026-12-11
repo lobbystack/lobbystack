@@ -15,35 +15,45 @@ import { requestJson } from "@/lib/request-json";
 export type NavigationUser = { email: string; name: string };
 
 /**
- * What the account menu does, for the sidebar's menu and the phone menu: an
- * upgrade when the plan allows one, the partner console, and leaving a
- * partner's business as the person goes back to the console or signs out.
+ * Ends the person's open of a partner's business, as they go back to the
+ * console or sign out, and the business's audit log records it. The tab reads
+ * when its open began once, as it loads, so leaving here doesn't end a newer
+ * open another tab started. A tab closed without either leaves the open to
+ * expire. Undefined outside a partner's business.
  */
-export function useAccountMenu({ partnerConsole = false }: { partnerConsole?: boolean }): Omit<NavUserProps, "user" | "onFeedback"> {
+export function useLeavePartnerBusiness(): (() => Promise<void>) | undefined {
+  const { business } = useActiveBusiness();
+  const visiting = business?.via === "partner" ? business.businessId : null;
+  const visit = useQuery({ queryKey: ["partner-visit", visiting], enabled: Boolean(visiting), staleTime: Infinity, gcTime: Infinity, refetchOnWindowFocus: false, refetchOnReconnect: false, queryFn: () => requestJson<{ openedAt: string | null }>(`/api/partner/businesses/leave?businessId=${encodeURIComponent(visiting!)}`) });
+  if (!visiting) return undefined;
+  return async () => {
+    if (!visit.data?.openedAt) return;
+    await fetch("/api/partner/businesses/leave", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ businessId: visiting, openedAt: visit.data.openedAt }), keepalive: true }).catch(() => undefined);
+  };
+}
+
+/**
+ * What the account menu does, for the sidebar's menu and the phone menu: an
+ * upgrade when the plan allows one, and leaving a partner's business as the
+ * person signs out.
+ */
+export function useAccountMenu(): Omit<NavUserProps, "user" | "onFeedback"> {
   const openUpgradePlanDialog = useOpenUpgradePlanDialog();
   const signOut = useSignOut();
   const { business } = useActiveBusiness();
   const can = useBusinessCan();
   const billing = useQuery({ queryKey: ["billing", business?.businessId], enabled: Boolean(business?.businessId) && can("billing"), queryFn: () => requestJson<{ account: { plan: string | null } | null; permissions: BillingPermissions; availableCheckoutPlans: Array<"starter" | "pro">; availableCheckoutIntervals: Record<"starter" | "pro", string[]> }>(`/api/billing?businessId=${encodeURIComponent(business!.businessId)}`) });
   const showUpgradeToPro = can("billing") && billing.data?.permissions.hasCheckoutAccess === true && (billing.data.account?.plan ?? "free_cloud") === "free_cloud" && (billing.data.availableCheckoutPlans ?? []).some(plan => billing.data?.availableCheckoutIntervals[plan].length);
-  // Someone working in a partner's business through an open ends it as they go back to the console or sign out,
-  // and the business's audit log records it. The tab reads when its open began once, as it loads, so leaving here
-  // doesn't end a newer open another tab started. A tab closed without either leaves the open to expire.
-  const visiting = business?.via === "partner" ? business.businessId : null;
-  const visit = useQuery({ queryKey: ["partner-visit", visiting], enabled: Boolean(visiting), staleTime: Infinity, gcTime: Infinity, refetchOnWindowFocus: false, refetchOnReconnect: false, queryFn: () => requestJson<{ openedAt: string | null }>(`/api/partner/businesses/leave?businessId=${encodeURIComponent(visiting!)}`) });
-  const leave = async () => {
-    if (!visiting || !visit.data?.openedAt) return;
-    await fetch("/api/partner/businesses/leave", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ businessId: visiting, openedAt: visit.data.openedAt }), keepalive: true }).catch(() => undefined);
-  };
-  return { onLeaveBusiness: visiting ? () => void leave() : undefined, onSignOut: () => void leave().then(() => signOut()), onUpgradeToPro: openUpgradePlanDialog, showPartnerConsole: partnerConsole, showUpgradeToPro };
+  const leave = useLeavePartnerBusiness();
+  return { onSignOut: () => void (leave ? leave() : Promise.resolve()).then(() => signOut()), onUpgradeToPro: openUpgradePlanDialog, showUpgradeToPro };
 }
 
 /**
- * The person's own menu: their account, the partner console, feedback, the
- * Help Center, the affiliate program, the theme, an upgrade and signing out.
+ * The person's own menu: their account, feedback, the Help Center, the
+ * affiliate program, the theme, an upgrade and signing out.
  */
-export function AccountMenu({ partnerConsole = false, user }: { partnerConsole?: boolean; user: NavigationUser }) {
-  const actions = useAccountMenu({ partnerConsole });
+export function AccountMenu({ user }: { user: NavigationUser }) {
+  const actions = useAccountMenu();
   const { business } = useActiveBusiness();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   return <>
