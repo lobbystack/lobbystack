@@ -23,9 +23,9 @@ vi.mock("@lobbystack/domain", () => ({
     if (!fixture.memberOf.includes(businessId)) throw Object.assign(new Error("Business not found."), { status: 404 });
     return { businessId, via: "membership", role: "viewer", partnerRole: null, partnerId: null, accessLevel: null };
   },
-  getCallDetail: async (_domain: unknown, { businessId, callId }: { businessId: string; callId: string }) => {
+  getCallRecording: async (_domain: unknown, { businessId, callId }: { businessId: string; callId: string }) => {
     const call = fixture.calls.get(callId);
-    return call && call.businessId === businessId ? { recording: { state: "available", objectId: call.objectId } } : null;
+    return call && call.businessId === businessId ? { state: "available", objectId: call.objectId } : null;
   },
   findDownloadableObject: async (_domain: unknown, { objectId }: { objectId: string }) => ({ objectKey: `recordings/${objectId}.wav`, fileName: "Call à 9h.wav", contentType: "audio/wav", contentLength: fixture.bytes.byteLength }),
 }));
