@@ -10,6 +10,10 @@ import { UpgradePlanDialogProvider } from "./upgrade-plan-dialog-context";
 import { createRecordedBrowserTelemetry } from "@/lib/telemetry-testing";
 import { openTestWindow } from "@/lib/test-window";
 
+// Whether this browser can call: the hook asks /api/voice/live/availability.
+const browserCalls = vi.hoisted(() => ({ value: true as boolean | undefined }));
+vi.mock("@/hooks/use-browser-calls", () => ({ useBrowserCalls: () => browserCalls.value }));
+
 const startCall = vi.fn();
 const forceEndCall = vi.fn();
 const openUpgrade = vi.fn();
@@ -36,6 +40,7 @@ const fetchMock = vi.fn(async (input: RequestInfo | URL, _init?: RequestInit): P
 
 let client: QueryClient;
 beforeEach(() => {
+  browserCalls.value = true;
   telemetryRef.current = createRecordedBrowserTelemetry();
   voice.props = null;
   voice.onUpgrade = undefined;
@@ -66,6 +71,24 @@ describe("TestWindow", () => {
     expect(screen.getByRole("textbox", { name: "testWindow.message" })).toBeTruthy();
     expect(startCall).not.toHaveBeenCalled();
     expect(String(fetchMock.mock.calls[0]?.[0])).toBe("/api/agent/test-window?businessId=business-1");
+  });
+
+  it("keeps the chat and leaves out the call where this browser can't call", async () => {
+    browserCalls.value = false;
+    render(testWindow);
+    act(() => { openTestWindow(); });
+    expect(await screen.findByRole("heading", { name: "Front desk" })).toBeTruthy();
+    expect(screen.queryByTestId("aura-voice-demo")).toBeNull();
+    expect(screen.getByRole("textbox", { name: "testWindow.message" })).toBeTruthy();
+  });
+
+  it("holds the call's place until it knows whether this browser can call", async () => {
+    browserCalls.value = undefined;
+    render(testWindow);
+    act(() => { openTestWindow(); });
+    await screen.findByRole("heading", { name: "Front desk" });
+    expect(screen.queryByTestId("aura-voice-demo")).toBeNull();
+    expect(document.querySelector("[aria-busy='true']")?.textContent).toContain("testCall.start");
   });
 
   it("opens on the agent it's given, and the call answers as that agent", async () => {

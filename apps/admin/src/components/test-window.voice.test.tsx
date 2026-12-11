@@ -10,6 +10,10 @@ import { DISCONNECT_GRACE_MS } from "@lobbystack/web-voice";
 import { createRecordedBrowserTelemetry } from "@/lib/telemetry-testing";
 import { isTestCallActive, subscribeTestCallEnded } from "@/lib/test-window";
 
+// Whether this browser can call: the hook asks /api/voice/live/availability.
+const browserCalls = vi.hoisted(() => ({ value: true as boolean | undefined }));
+vi.mock("@/hooks/use-browser-calls", () => ({ useBrowserCalls: () => browserCalls.value }));
+
 // Drives the real dashboard test call (window, AuraVoiceDemo and
 // useWebVoiceCall) with fake WebRTC, so telemetry is checked on the path
 // production uses.
@@ -91,6 +95,7 @@ function render(ui: ReactNode, plan = "pro") {
 }
 
 beforeEach(() => {
+  browserCalls.value = true;
   telemetryRef.current = createRecordedBrowserTelemetry();
   FakePeerConnection.last = undefined;
   FakePeerConnection.slowIce = false;

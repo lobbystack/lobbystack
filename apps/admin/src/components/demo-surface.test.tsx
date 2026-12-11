@@ -46,4 +46,16 @@ describe("original prospect demo states", () => {
     render(<DemoSurface />);
     expect(await screen.findByText("fr:states.invalid.title")).toBeTruthy();
   });
+  it("offers only the claim where this browser can't call the demo", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ state: "active", businessName: "Acme Dental", businessSlug: "acme", locale: "en", suggestedPrompts: ["What are your hours?"], browserCalls: false })));
+    render(<DemoSurface />);
+    expect(await screen.findByText("en:active.title::Acme Dental")).toBeTruthy();
+    expect(screen.queryByTestId("voice-demo")).toBeNull();
+    expect(screen.queryByText("en:active.startHint")).toBeNull();
+    expect(screen.queryByText("What are your hours?")).toBeNull();
+    const claimLink = screen.getByRole("link", { name: "en:active.claimCta" });
+    claimLink.addEventListener("click", event => event.preventDefault(), { once: true });
+    fireEvent.click(claimLink);
+    expect(sessionStorage.getItem("prospect_demo_token")).toBe("fixture-token");
+  });
 });

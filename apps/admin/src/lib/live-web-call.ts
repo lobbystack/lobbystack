@@ -7,6 +7,7 @@ import { activeAgentExistsInTransaction, bearerToken, businessShowsOnBrand } fro
 import { DASHBOARD_TEST_CALL_WIDGET_ID, PROSPECT_DEMO_WIDGET_ID, WIDGET_VOICE_ID, type RuntimeLocale } from "@lobbystack/shared";
 
 import { getWorkerDatabase } from "./api-helpers";
+import { isHostSiteWidgetKeyHash } from "./browser-call-country";
 import { requireOperator } from "./operator-request";
 import { resolveWebVoiceAccess } from "./prospect-demo";
 import { requestBrandScope, trustedRequestOrigins } from "./request-brand";
@@ -68,6 +69,8 @@ export type LiveWebCallAccess = {
    * than call a customer, so the plan's limit on calls at once doesn't apply.
    */
   publicDemo?: boolean;
+  /** LobbyStack's own chat on lobbystack.com, whose calls follow the landing demo's country rule. */
+  hostSiteWidget?: boolean;
 };
 
 export type LiveWebCallDenied = { status: number; code: string };
@@ -124,9 +127,9 @@ export async function resolveLiveWebCallAccess(request: Request, body: LiveWebCa
     const token = verifyWidgetSessionToken(bearer);
     const parentOrigin = request.headers.get("x-widget-parent-origin");
     if (!token || !parentOrigin || token.origin !== normalizeOrigin(parentOrigin) || (body.visitorId && token.visitorId !== body.visitorId)) return { status: 403, code: "widget_session_invalid" };
-    const key = await withBusinessTransaction(getWorkerDatabase().db, { businessId: token.businessId, actorType: "worker" }, async (tx) => (await tx.select({ status: widgetKeys.status, allowedOrigins: widgetKeys.allowedOrigins, agentId: widgetKeys.agentId }).from(widgetKeys).where(eq(widgetKeys.id, token.widgetKeyId)).limit(1))[0]);
+    const key = await withBusinessTransaction(getWorkerDatabase().db, { businessId: token.businessId, actorType: "worker" }, async (tx) => (await tx.select({ status: widgetKeys.status, allowedOrigins: widgetKeys.allowedOrigins, agentId: widgetKeys.agentId, keyHash: widgetKeys.keyHash }).from(widgetKeys).where(eq(widgetKeys.id, token.widgetKeyId)).limit(1))[0]);
     if (!key || key.status !== "active" || !isAllowedWidgetOrigin(token.origin, key.allowedOrigins, { allowAdminOrigin: false, allowLocalhost: false })) return { status: 403, code: "widget_origin_denied" };
-    return { businessId: token.businessId, ...(key.agentId ? { agentId: key.agentId } : {}), origin: token.origin, widgetId: WIDGET_VOICE_ID, visitorId: token.visitorId, dashboardTestCall: false, billable: true };
+    return { businessId: token.businessId, ...(key.agentId ? { agentId: key.agentId } : {}), origin: token.origin, widgetId: WIDGET_VOICE_ID, visitorId: token.visitorId, dashboardTestCall: false, billable: true, ...(isHostSiteWidgetKeyHash(key.keyHash) ? { hostSiteWidget: true } : {}) };
   }
 
   if (body.prospectDemoToken && body.businessSlug) {
