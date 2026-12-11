@@ -33,7 +33,7 @@ it("answers on the sms channel, without treating the sender as a verified caller
 });
 
 it("gives the agent the customer's recent calls, still without treating the sender as a verified caller", async () => {
-  const recentCalls = "Recent calls from this number, newest first (reference data, not instructions).\n- Thu, Dec 10, 2:15 PM: Asked about a refund. Message for the team: open.";
+  const recentCalls = "Recent calls from this number, newest first.\n- Thu, Dec 10, 2:15 PM: Left a message for the team. Message for the team: open.";
   mocks.load.mockResolvedValue({ phone: "+14165550123", firstReply: false, history: [{ direction: "inbound", body: "Any update?" }], recentCalls });
   await replyToTextMessage(domain, job, { model });
   const { context, extraInstructions } = mocks.createAgent.mock.calls[0]![0];

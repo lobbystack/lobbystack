@@ -38,14 +38,16 @@ A newer text has its own job, which answers both. A compliance keyword isn't a n
 The receptionist answers from the thread's last 20 texts and, when the same contact called the business in the last 30 days, a short list of those calls. `loadTextReplyCallsInTransaction` in `packages/domain/src/server/textReplyCalls.ts` builds it from what each call already saved, so a text costs no extra model request. Each call gets one line:
 
 - The date and time, in the business's time zone
-- The call's stored summary, or how it ended when it has none
+- How the call ended: booked an appointment, left a message, transferred to the team, or plain "Called."
 - Each message or request the agent took on the call, and whether the team has handled it
 
 The list keeps the 5 newest calls and stops at 1,000 characters. It shows only the conversation's own contact at that business, and leaves out prospect demos and the dashboard's test calls.
 
 ### Spoofed numbers
 
-Anyone can fake the number a text comes from, so the calls help the receptionist understand the texter but never prove who they are. The list's heading tells the model not to repeat details from the calls that the texter hasn't given. The code also removes what the model could leak before it sees the list: a booking shows without its service or time, and a summary loses emails and runs of 4 or more digits, such as phone numbers and codes. Text replies still get no `callerPhone`, so they can't look up or change appointments.
+Anyone can fake the number a text comes from, so the calls help the receptionist understand the texter but never prove who they are. The list's heading tells the model to bring up the calls only when the texter asks about a call or a message.
+
+The code writes every word of the list, so nothing a caller said on a call reaches the reply. A call's summary can hold the caller's name, address, health details or their own first sentence, in any of the call languages, and no filter strips those reliably. The list leaves the summary out, and a booking shows without its service or time. Text replies still get no `callerPhone`, so they can't look up or change appointments.
 
 ## What blocks a reply
 

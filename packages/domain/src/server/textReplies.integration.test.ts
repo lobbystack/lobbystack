@@ -213,13 +213,14 @@ describe.skipIf(!testUrl)("AI text replies against PostgreSQL under production l
 
       const context = await asWorker(tx, (db) => loadTextReplyContext({ db }, { businessId: business.businessId, conversationId, messageId: messageId! }));
 
-      expect(context?.recentCalls).toMatch(/\n- [^\n]*Asked for a refund on the November invoice; took a message\. Message for the team: open\.\n- [^\n]*Asked about Saturday hours\.$/u);
-      expect(context?.recentCalls).not.toMatch(/stranger|another business/u);
+      // Two lines, the customer's own calls: the stranger's and the other business's would add more.
+      expect(context?.recentCalls).toMatch(/^[^\n]+\n- [^\n]*: Called\. Message for the team: open\.\n- [^\n]*: Called\.$/u);
+      expect(context?.recentCalls).not.toMatch(/refund|Saturday|stranger|another business/u);
       // Asked straight for the other business's contact, the query still sees only its own business's calls.
       const crossed = await asWorker(tx, (db) => withBusinessTransaction(db, { businessId: business.businessId, actorType: "worker" }, async (inner) => await loadTextReplyCallsInTransaction(inner, { businessId: other.businessId, contactId: elsewhere!.id, now: new Date() })));
       expect(crossed).toBeUndefined();
       const own = await asWorker(tx, (db) => withBusinessTransaction(db, { businessId: other.businessId, actorType: "worker" }, async (inner) => await loadTextReplyCallsInTransaction(inner, { businessId: other.businessId, contactId: elsewhere!.id, now: new Date() })));
-      expect(own).toContain("A call to another business.");
+      expect(own).toMatch(/^[^\n]+\n- [^\n]*: Called\.$/u);
     });
   });
 
