@@ -29,11 +29,11 @@ test("an operator adds, sees and removes a contact's address", async ({ browser,
     await page.getByRole("button", { name: translations.table.actions.moreOptions }).click();
     await page.getByRole("menuitem", { name: translations.table.actions.editContact }).click();
     const editor = page.getByRole("dialog");
-    await editor.getByLabel(translations.edit.address.line1).fill("12 rue Saint-Paul");
-    await editor.getByLabel(translations.edit.address.city).fill("Montréal");
-    await editor.getByLabel(translations.edit.address.region).fill("QC");
-    await editor.getByLabel(translations.edit.address.postalCode).fill("H2Y 1G6");
-    await editor.getByLabel(translations.edit.address.country).click();
+    await editor.getByLabel(translations.edit.address.line1, { exact: true }).fill("12 rue Saint-Paul");
+    await editor.getByLabel(translations.edit.address.city, { exact: true }).fill("Montréal");
+    await editor.getByLabel(translations.edit.address.region, { exact: true }).fill("QC");
+    await editor.getByLabel(translations.edit.address.postalCode, { exact: true }).fill("H2Y 1G6");
+    await editor.getByLabel(translations.edit.address.country, { exact: true }).click();
     await page.getByRole("option", { name: "Canada", exact: true }).click();
     await editor.getByRole("button", { name: translations.edit.save, exact: true }).click();
     await expect(editor).toHaveCount(0);
@@ -44,8 +44,8 @@ test("an operator adds, sees and removes a contact's address", async ({ browser,
 
     await page.getByRole("button", { name: translations.table.actions.moreOptions }).click();
     await page.getByRole("menuitem", { name: translations.table.actions.editContact }).click();
-    for (const field of [translations.edit.address.line1, translations.edit.address.city, translations.edit.address.region, translations.edit.address.postalCode]) await editor.getByLabel(field).fill("");
-    await editor.getByLabel(translations.edit.address.country).click();
+    for (const field of [translations.edit.address.line1, translations.edit.address.city, translations.edit.address.region, translations.edit.address.postalCode]) await editor.getByLabel(field, { exact: true }).fill("");
+    await editor.getByLabel(translations.edit.address.country, { exact: true }).click();
     await page.getByRole("option", { name: translations.edit.address.noCountry, exact: true }).click();
     await editor.getByRole("button", { name: translations.edit.save, exact: true }).click();
     await expect(editor).toHaveCount(0);
