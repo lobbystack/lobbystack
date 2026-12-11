@@ -832,6 +832,18 @@ describe("worker handlers", () => {
     await expect(handleJob(job({ carrier: "twilio", registrationId: "BU1" }), { domain })).rejects.toThrow("twilio number registration is not configured.");
   });
 
+  it("waits for a deleted business's number to be released before it deletes the registration, and fails after a day", async () => {
+    const domain = { db: undefined as never };
+    const { RegistrationDiscardError } = await import("@lobbystack/providers/telephony/numberRegistration");
+    const discard = vi.fn(async () => { throw new RegistrationDiscardError(1); });
+    const telephony = { forNumber: vi.fn(() => ({ registrar: { discard } })) } as never;
+    const job: JobEnvelope = { jobId: randomUUID(), type: "numberRegistration.discard", queue: "maintenance", businessId: null, payload: { carrier: "twilio", registrationId: "BU1", documentIds: [] }, trace: {}, idempotencyKey: `number-registration:${randomUUID()}:discard-deleted`, scheduled: false };
+
+    const waiting = await handleJob(job, { domain, telephony }, { queuedAtMs: Date.now() - 60_000 });
+    expect(waiting).toMatchObject({ status: "deferred", entityId: "BU1" });
+    await expect(handleJob(job, { domain, telephony }, { queuedAtMs: Date.now() - 25 * 60 * 60_000 })).rejects.toMatchObject({ name: "RegistrationDiscardError" });
+  });
+
   it("queues a bounded continuation when expired product events remain", async () => {
     const businessId = randomUUID();
     const domain = { db: undefined as never };

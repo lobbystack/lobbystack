@@ -1290,7 +1290,7 @@ export const appointmentChangeVerifications = pgTable(
     otpSendCount: integer("otp_send_count").default(0).notNull(),
     ...timestamps,
   },
-  (table) => [index("appointment_verifications_appointment_idx").on(table.appointmentId), index("appointment_verifications_business_idx").on(table.businessId)],
+  (table) => [index("appointment_verifications_appointment_idx").on(table.appointmentId), index("appointment_verifications_business_idx").on(table.businessId), index("appointment_verifications_call_idx").on(table.callId).where(sql`${table.callId} is not null`)],
 );
 
 export const knowledgeDocuments = pgTable(
@@ -1466,6 +1466,7 @@ export const businessNotifications = pgTable(
   (table) => [
     uniqueIndex("business_notifications_business_key_unique").on(table.businessId, table.dedupeKey),
     index("business_notifications_business_occurred_idx").on(table.businessId, table.occurredAt),
+    index("business_notifications_business_href_idx").on(table.businessId, table.href),
   ],
 );
 
