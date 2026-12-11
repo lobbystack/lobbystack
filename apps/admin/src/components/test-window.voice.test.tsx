@@ -405,6 +405,14 @@ describe("TestWindow when the plan's calls at once are all in use", () => {
     fireEvent.click(upgrade);
     expect(openUpgrade).toHaveBeenCalledOnce();
   });
+
+  it("offers the plans to a Starter workspace too", async () => {
+    refuseForCallsAtOnce();
+    placeCall("starter");
+
+    fireEvent.click(await screen.findByRole("button", { name: "testCall.upgrade" }));
+    expect(openUpgrade).toHaveBeenCalledOnce();
+  });
 });
 
 describe("TestWindow when the free minutes run out", () => {
@@ -425,6 +433,14 @@ describe("TestWindow when the free minutes run out", () => {
   it("shows no upgrade to a paid workspace that reached its spending cap", async () => {
     refuseForUsedMinutes();
     placeCall();
+
+    await waitFor(() => expect(screen.getAllByText("testCall.errors.voiceLimitReached").length).toBeGreaterThan(0));
+    expect(screen.queryByRole("button", { name: "testCall.upgrade" })).toBeNull();
+  });
+
+  it("shows no upgrade to a Starter workspace at its spending cap, which raises the cap instead", async () => {
+    refuseForUsedMinutes();
+    placeCall("starter");
 
     await waitFor(() => expect(screen.getAllByText("testCall.errors.voiceLimitReached").length).toBeGreaterThan(0));
     expect(screen.queryByRole("button", { name: "testCall.upgrade" })).toBeNull();

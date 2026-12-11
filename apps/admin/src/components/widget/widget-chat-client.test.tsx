@@ -559,6 +559,24 @@ describe("widget call states", () => {
   });
 });
 
+describe("widget call refusals", () => {
+  for (const [errorKey, message] of [["callsAtLimit", "chat.voiceBusy"], ["connectionDropped", "chat.voiceEnded"], ["voiceLimitReached", "chat.voiceUnavailable"]] as const) {
+    it(`tells the visitor ${message} when the call fails with ${errorKey}`, async () => {
+      vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+      Element.prototype.scrollTo = () => {};
+      vi.mocked(useWebVoiceCall).mockReturnValue({ status: "error", errorKey, remoteAudioRef: { current: null }, transcript: [], startCall: vi.fn(), endCall: vi.fn() } as unknown as ReturnType<typeof useWebVoiceCall>);
+      vi.stubGlobal("fetch", vi.fn(async (url: URL | string) => String(url).includes("/api/widget/history") ? Response.json({ messages: [] }) : Response.json({ ...config, businessSlug: "acme", voiceEnabled: true })));
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      render(<QueryClientProvider client={client}><WidgetChatClient widgetKey="widget-key" /></QueryClientProvider>);
+      act(() => {
+        window.dispatchEvent(new MessageEvent("message", { source: window, origin: "https://business.test", data: { type: "session", token: "token", parentOrigin: "https://business.test", visitorId } }));
+      });
+      expect(await screen.findByText(message)).toBeTruthy();
+      client.clear();
+    });
+  }
+});
+
 describe("widget on a phone", () => {
   it("shows a close button only while the loader opens the chat as a full-screen sheet", async () => {
     vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
