@@ -16,10 +16,10 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
 function menuOutline() {
   return [...screen.getByRole("menu").querySelectorAll("[role=menuitem], [data-account-separator]")].map((element) => element.hasAttribute("data-account-separator") ? "—" : element.textContent);
 }
-async function setup(upgrade = false, partnerConsole = false, partner?: PartnerBranding, feedback = true) {
+async function setup(upgrade = false, partner?: PartnerBranding, feedback = true) {
   const onUpgrade = vi.fn(); const onSignOut = vi.fn(); const onFeedback = vi.fn();
   // react-i18next is mocked above, so the provider gets an instance with no interpolation to set.
-  render(<BrandingProvider i18n={{ options: {} } as unknown as I18nextInstance} initial={{ appName: partner ? "Bright Desk" : "LobbyStack", logoUrl: null, final: true, ...(partner ? { partner } : {}) }}><SidebarProvider><NavUser user={{ email: "operator@example.invalid", name: "Operator" }} onFeedback={feedback ? onFeedback : undefined} onSignOut={onSignOut} showPartnerConsole={partnerConsole} showUpgradeToPro={upgrade} onUpgradeToPro={onUpgrade} /></SidebarProvider></BrandingProvider>);
+  render(<BrandingProvider i18n={{ options: {} } as unknown as I18nextInstance} initial={{ appName: partner ? "Bright Desk" : "LobbyStack", logoUrl: null, final: true, ...(partner ? { partner } : {}) }}><SidebarProvider><NavUser user={{ email: "operator@example.invalid", name: "Operator" }} onFeedback={feedback ? onFeedback : undefined} onSignOut={onSignOut} showUpgradeToPro={upgrade} onUpgradeToPro={onUpgrade} /></SidebarProvider></BrandingProvider>);
   await userEvent.click(screen.getByRole("button", { name: /operator@example.invalid/ }));
   await screen.findByRole("menu");
   return { onFeedback, onUpgrade, onSignOut };
@@ -45,15 +45,8 @@ describe("original account menu interactions", () => {
     expect(theme.setTheme).toHaveBeenCalledWith(current === "dark" ? "light" : "dark");
     expect(screen.getByRole("menu")).toBeTruthy();
   });
-  it("links to the partner console only for someone on a partner's team", async () => {
-    await setup();
-    expect(screen.queryByRole("menuitem", { name: "sidebar.partnerConsole" })).toBeNull();
-    cleanup();
-    await setup(false, true);
-    expect(screen.getByRole("menuitem", { name: "sidebar.partnerConsole" }).getAttribute("href")).toBe("/partner");
-  });
   it("links to a partner's support, terms and privacy on its dashboard, leaving out any it didn't set", async () => {
-    await setup(false, false, { faviconUrl: null, color: null, links: { support: "mailto:help@bright.example.test", terms: "https://bright.example.test/terms", privacy: null } });
+    await setup(false, { faviconUrl: null, color: null, links: { support: "mailto:help@bright.example.test", terms: "https://bright.example.test/terms", privacy: null } });
     const support = screen.getByRole("menuitem", { name: "sidebar.support" });
     expect(support.getAttribute("href")).toBe("mailto:help@bright.example.test");
     expect(support.getAttribute("target")).toBeNull();
@@ -97,14 +90,14 @@ describe("help in the account menu", () => {
     for (const line of screen.getByRole("menu").querySelectorAll("[data-account-separator]")) expect(line.className).toContain("bg-sidebar-border");
   });
   it("keeps a partner's links with the theme, and never draws two lines in a row when a group is empty", async () => {
-    await setup(false, false, { faviconUrl: null, color: null, links: { support: "mailto:help@bright.example.test", terms: "https://bright.example.test/terms", privacy: null } });
+    await setup(false, { faviconUrl: null, color: null, links: { support: "mailto:help@bright.example.test", terms: "https://bright.example.test/terms", privacy: null } });
     expect(menuOutline()).toEqual(["sidebar.accountSettings", "—", "common:feedback.trigger", "—", "sidebar.toggleTheme", "sidebar.support", "sidebar.terms", "—", "sidebar.signOut"]);
     cleanup();
-    await setup(false, false, { faviconUrl: null, color: null, links: { support: null, terms: null, privacy: null } }, false);
+    await setup(false, { faviconUrl: null, color: null, links: { support: null, terms: null, privacy: null } }, false);
     expect(menuOutline()).toEqual(["sidebar.accountSettings", "—", "sidebar.toggleTheme", "—", "sidebar.signOut"]);
   });
   it("offers a partner's businesses feedback without the host's docs or marketing", async () => {
-    await setup(false, false, { faviconUrl: null, color: null, links: { support: null, terms: null, privacy: null } });
+    await setup(false, { faviconUrl: null, color: null, links: { support: null, terms: null, privacy: null } });
     expect(screen.getByRole("menuitem", { name: "common:feedback.trigger" })).toBeTruthy();
     expect(screen.queryByRole("menuitem", { name: "common:feedback.helpCenter" })).toBeNull();
     expect(screen.queryByRole("menuitem", { name: "items.affiliate" })).toBeNull();

@@ -350,6 +350,16 @@
         "use": "Use this voice"
       }
     },
+    "tone": {
+      "label": "Tone",
+      "options": {
+        "professional": "Professional",
+        "warmDirect": "Warm and direct",
+        "professionalFriendly": "Professional and friendly",
+        "casual": "Friendly and casual",
+        "calm": "Calm and reassuring"
+      }
+    },
     "timezone": {
       "label": "Business timezone",
       "hint": "Used for your hours and appointment times.",

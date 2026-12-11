@@ -351,6 +351,16 @@
         "use": "Koristi ovaj glas"
       }
     },
+    "tone": {
+      "label": "Ton",
+      "options": {
+        "professional": "Profesionalan",
+        "warmDirect": "Topao i direktan",
+        "professionalFriendly": "Profesionalan i ljubazan",
+        "casual": "Prijateljski i opušten",
+        "calm": "Smiren i umirujući"
+      }
+    },
     "timezone": {
       "label": "Vremenska zona firme",
       "hint": "Koristi se za radno vreme i vreme termina.",

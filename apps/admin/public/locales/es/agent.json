@@ -351,6 +351,16 @@
         "use": "Usar esta voz"
       }
     },
+    "tone": {
+      "label": "Tono",
+      "options": {
+        "professional": "Profesional",
+        "warmDirect": "Cálido y directo",
+        "professionalFriendly": "Profesional y cordial",
+        "casual": "Amable y relajado",
+        "calm": "Sereno y tranquilizador"
+      }
+    },
     "timezone": {
       "label": "Zona horaria del negocio",
       "hint": "Se usa para su horario y la hora de las citas.",
