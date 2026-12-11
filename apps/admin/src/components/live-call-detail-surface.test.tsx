@@ -32,7 +32,7 @@ function renderCall({ workspace = true, detail = false, timeline = [] as typeof 
   if (detail) client.setQueryData(["call", "business", "call-1"], {
     call: { id: "call-1", legacyConvexId: null, providerCallId: "CA1", provider: "twilio", transport: "voice", status: "completed", disposition: null, transferState: null, startedAt: "2026-09-01T12:00:00Z", endedAt: "2026-09-01T12:05:00Z", providerDurationSeconds: 300, gatewaySessionId: null },
     contact: { name: "Ada Lovelace", phone: null, email: null },
-    outcome: null, timeline, transcript, recording: { state: "missing" }, appointments: [], followUpTasks,
+    outcome: { kind: "none" }, summary: null, actions: [], timeline, transcript, recording: { state: "missing" }, appointments: [], followUpTasks,
   });
   else vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
   render(<QueryClientProvider client={client}><LiveCallDetailSurface callId="call-1" /></QueryClientProvider>);
@@ -43,9 +43,9 @@ describe("call detail loading state", () => {
     renderCall({ workspace });
     expect(screen.getByRole("link", { name: "detail.backToList" })).toBeTruthy();
     expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
-    // The title, four metadata fields (a label and a value each), the events heading, three events (a marker, a label and a date each), three tabs, and the Details tab: two headings, the follow-up line and one call information row (a label and a value).
-    expect(skeletons()).toBe(1 + 4 * 2 + 1 + 3 * 3 + 3 + 2 + 1 + 2);
-    for (const text of ["detail.metadata.from", "detail.metadata.id", "detail.events.title", "detail.events.received", "detail.tabs.transcript", "detail.tabs.details", "detail.details.followUpTitle_one", "detail.details.callInfoTitle"]) expect(hidden(text)).toBe(true);
+    // The title, four metadata fields (a label and a value each), the events heading, three events (a marker, a label and a date each), three tabs, and the Details tab: four headings, the outcome line, one action (an icon and a line), the follow-up line and one call information row (a label and a value).
+    expect(skeletons()).toBe(1 + 4 * 2 + 1 + 3 * 3 + 3 + 4 + 1 + 2 + 1 + 2);
+    for (const text of ["detail.metadata.from", "detail.metadata.id", "detail.events.title", "detail.events.received", "detail.tabs.transcript", "detail.tabs.details", "detail.details.outcomeTitle", "detail.actions.title", "detail.details.followUpTitle_one", "detail.details.callInfoTitle"]) expect(hidden(text)).toBe(true);
     expect(screen.queryByRole("tab")).toBeNull();
     expect(screen.queryByText("detail.notFound")).toBeNull();
   });

@@ -166,9 +166,57 @@
       "noDisposition": "Aucune",
       "noFollowUp": "Aucune tâche de suivi pour cet appel.",
       "markDone": "Marquer comme fait",
-      "markingDone": "Mise à jour…"
+      "markingDone": "Mise à jour…",
+      "contact": "Contact"
     },
     "notFound": "Appel introuvable.",
-    "notFoundDescription": "Cet appel n'existe pas ou vous n'y avez pas accès."
+    "notFoundDescription": "Cet appel n'existe pas ou vous n'y avez pas accès.",
+    "actions": {
+      "title": "Ce que l'agent a fait",
+      "empty": "Aucune action pendant cet appel",
+      "appointment": {
+        "booked": "A réservé {{service}}",
+        "moved": "A déplacé {{service}}",
+        "cancelled": "A annulé {{service}}"
+      },
+      "viewAppointment": "Voir le rendez-vous",
+      "message": "A pris un message",
+      "followUpStatus": {
+        "open": "Ouvert",
+        "done": "Fait"
+      },
+      "request": {
+        "cancel": "A noté une demande d'annulation",
+        "reschedule": "A noté une demande de changement d'horaire"
+      },
+      "text": {
+        "booking_confirmation": "A envoyé la confirmation par SMS",
+        "cancellation_confirmation": "A envoyé l'annulation par SMS",
+        "reschedule_confirmation": "A envoyé le nouvel horaire par SMS"
+      },
+      "textStatus": {
+        "sent": "Envoyé",
+        "delivered": "Livré",
+        "failed": "Échec"
+      },
+      "verificationCode_one": "A envoyé {{count}} code de vérification par SMS",
+      "verificationCode_many": "A envoyé {{count}} codes de vérification par SMS",
+      "verificationCode_other": "A envoyé {{count}} codes de vérification par SMS",
+      "question": "A noté une question sans réponse",
+      "answerQuestion": "Répondre",
+      "questionStatus": {
+        "answered": "Répondue",
+        "dismissed": "Ignorée"
+      },
+      "transfer": "A transféré l'appel",
+      "transferResult": {
+        "connected": "Répondu",
+        "handed_off": "Transmis",
+        "busy": "Occupé",
+        "failed": "Échec",
+        "limit_reached": "Plus de transferts",
+        "in_progress": "En cours"
+      }
+    }
   }
 }

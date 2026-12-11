@@ -48,6 +48,7 @@ TESTS=(
   e2e/billing-return-cap.e2e.ts
   e2e/business-profile.e2e.ts
   e2e/business-timezone.e2e.ts
+  e2e/call-view-actions.e2e.ts
   e2e/contact-address.e2e.ts
   e2e/email-unsubscribe.e2e.ts
   e2e/getting-started.e2e.ts
