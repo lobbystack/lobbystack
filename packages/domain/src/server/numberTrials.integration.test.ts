@@ -408,10 +408,13 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
       return await as(tx, "lobbystack_app", db => reserveOnboardingNumberClaim({ db }, { ...owner, ...signals, ipCountry: "CA", claimToken: offered.numbers[0]!.claimToken, claimTokenSecret, idempotencyKey: randomUUID() }));
     }
     const claimRefusal = async (claim: Promise<unknown>) => await claim.then(() => null, (error: { reason?: string; code?: string }) => error.reason ?? error.code);
+    // These tests read the whole marks table, so they start from an empty one: a seed or a replacement check run on the same database leaves marks of its own.
+    const clearOtherMarks = async (tx: DatabaseTransaction) => { await tx.execute(sql`delete from public.number_trial_marks`); };
     const marks = async (tx: DatabaseTransaction) => (await tx.execute<{ trial_id: string | null; user_hash: string | null; phone_hash: string | null; ip_hash: string | null; device_hash: string | null; failed: boolean; created_at: Date }>(sql`select trial_id, user_hash, phone_hash, ip_hash, device_hash, failed, created_at from public.number_trial_marks order by created_at`)).rows;
 
     it("keeps every once-per rule after the workspace that claimed the trial is deleted", async () => {
       await rollbackTest(async (tx) => {
+        await clearOtherMarks(tx);
         const email = `${randomUUID()}@example.invalid`;
         const phone = "+14165550171";
         const owner = await ownerWithEmail(tx, email, "Deleted clinic");
@@ -447,6 +450,7 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
 
     it("keeps the rules after the account is deleted and signs up again, by email and by verified phone", async () => {
       await rollbackTest(async (tx) => {
+        await clearOtherMarks(tx);
         const email = `${randomUUID()}@example.invalid`;
         const phone = "+14165550177";
         const first = await ownerWithEmail(tx, email, "Account clinic");
@@ -497,6 +501,7 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
 
     it("clears a mark's network and device after 31 days and its email after 12 months, keeps a phone's mark 36 months, and drops old device sightings", async () => {
       await rollbackTest(async (tx) => {
+        await clearOtherMarks(tx);
         const owner = await ownerWithEmail(tx, `${randomUUID()}@example.invalid`, "Pruned clinic");
         await verifyPhone(tx, owner, "+14165550181");
         expect(await claimTrial(tx, owner, { deviceHash: "device-pruned" })).toBeTruthy();
@@ -555,6 +560,7 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
 
     it("keys a trial's mark under NUMBER_TRIAL_MARK_SECRET, and the key alone refuses a second trial for the same email and phone", async () => {
       await withMarkSecret(async () => rollbackTest(async (tx) => {
+        await clearOtherMarks(tx);
         const email = `${randomUUID()}@example.invalid`;
         const phone = "+14165550191";
         const first = await ownerWithEmail(tx, email, "Keyed clinic");
@@ -591,6 +597,7 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
 
     it("records no keys without the secret, and a mark with only the unsalted hashes still refuses once the secret is set, through the old calls too", async () => {
       await rollbackTest(async (tx) => {
+        await clearOtherMarks(tx);
         const email = `${randomUUID()}@example.invalid`;
         const phone = "+14165550193";
         const first = await ownerWithEmail(tx, email, "Unkeyed clinic");
@@ -628,6 +635,7 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
 
     it("clears a mark's email key with its hash after 12 months and keeps a keyed phone's mark 36 months", async () => {
       await withMarkSecret(async () => rollbackTest(async (tx) => {
+        await clearOtherMarks(tx);
         const owner = await ownerWithEmail(tx, `${randomUUID()}@example.invalid`, "Pruned keyed clinic");
         await verifyPhone(tx, owner, "+14165550196");
         expect(await claimTrial(tx, owner)).toBeTruthy();

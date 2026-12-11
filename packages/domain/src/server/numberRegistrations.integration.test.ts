@@ -131,8 +131,16 @@ describe.skipIf(!testUrl)("number registrations against dedicated PostgreSQL rol
       expect(row).toMatchObject({ status: "in_review", countryCode: "FR", numberKind: "local", carrierRegistrationId: carrierRegistration.registrationId, carrierAddressId: carrierRegistration.addressId, carrierDocumentIds: carrierRegistration.documentIds, monthlyPriceCents: 135 });
       expect((await tx.select({ stage: businesses.onboardingStage }).from(businesses).where(eq(businesses.id, owner.businessId)))[0]?.stage).toBe("attribution");
       expect(await tx.select({ name: productEvents.name }).from(productEvents).where(and(eq(productEvents.businessId, owner.businessId), eq(productEvents.name, "billing.number_registration_submitted")))).toHaveLength(1);
-      expect(await as(tx, "lobbystack_app", async (db) => await outcome(beginNumberRegistration({ db }, { ...owner, countryCode: "FR", carrier: "twilio", selection: {} })))).toBe("number_registration_exists");
+      expect(await as(tx, "lobbystack_app", async (db) => await outcome(beginNumberRegistration({ db }, { ...owner, countryCode: "FR", carrier: "twilio", selection: {}, monthlyPriceCents: 135 })))).toBe("number_registration_exists");
       expect(await as(tx, "lobbystack_app", async (db) => await listNumberRegistrations({ db }, owner))).toEqual([expect.objectContaining({ id, countryCode: "FR", status: "in_review", rejectedFields: [] })]);
+    });
+  });
+
+  it("refuses a paying business's registration when the carrier's price couldn't be read, since the add-on would never bill it", async () => {
+    await rollbackTest(async (tx) => {
+      const owner = await frenchBusiness(tx);
+      expect(await as(tx, "lobbystack_app", async (db) => await outcome(beginNumberRegistration({ db }, { ...owner, countryCode: "FR", carrier: "twilio", selection: {} })))).toBe("number_price_unavailable");
+      expect(await tx.select({ id: numberRegistrations.id }).from(numberRegistrations).where(eq(numberRegistrations.businessId, owner.businessId))).toEqual([]);
     });
   });
 
