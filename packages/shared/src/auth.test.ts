@@ -20,4 +20,9 @@ describe("refusesReservedEmail", () => {
     expect(refusesReservedEmail("a@example.test", { NODE_ENV: "development", DEPLOYMENT_MODE: "cloud" })).toBe(false);
     expect(refusesReservedEmail("a@maple-clinic.ca", { NODE_ENV: "production", DEPLOYMENT_MODE: "cloud" })).toBe(false);
   });
+
+  it("takes them in the full-stack e2e run, a production cloud build", () => {
+    expect(refusesReservedEmail("a@example.invalid", { NODE_ENV: "production", DEPLOYMENT_MODE: "cloud", E2E_ALLOW_RESERVED_EMAIL: "true" })).toBe(false);
+    expect(refusesReservedEmail("a@example.invalid", { NODE_ENV: "production", DEPLOYMENT_MODE: "cloud", E2E_ALLOW_RESERVED_EMAIL: "1" })).toBe(true);
+  });
 });
