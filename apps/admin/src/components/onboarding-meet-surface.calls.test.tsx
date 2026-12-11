@@ -9,7 +9,7 @@ import { OnboardingMeetSurface } from "./onboarding-meet-surface";
 
 // Meet your agent with its real test panel, for a browser that can't call.
 
-const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
+const router = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn() }));
 const telemetryRef = vi.hoisted(() => ({ current: null as ReturnType<typeof createRecordedBrowserTelemetry> | null }));
 vi.mock("@/components/product-analytics", () => ({ useTelemetry: () => telemetryRef.current!.telemetry }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
@@ -42,5 +42,5 @@ it("keeps the chat test, leaves out the call, and still finishes", async () => {
   expect(screen.queryByTestId("aura-voice-demo")).toBeNull();
 
   await userEvent.click(await screen.findByRole("button", { name: "meet.finish" }));
-  await waitFor(() => expect(router.push).toHaveBeenCalledWith("/"));
+  await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/"));
 });
