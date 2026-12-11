@@ -212,6 +212,13 @@ describe("saveLiveCallTurn", () => {
     await saveLiveCallTurn(context, { ...call, sequence: 1, speaker: "caller", text: "  " });
     expect(mocks.upsertTranscript).not.toHaveBeenCalled();
   });
+
+  it("saves when the turn started and ended, and an interruption", async () => {
+    const startedAt = new Date("2026-12-05T15:00:00.500Z");
+    const endedAt = new Date("2026-12-05T15:00:03.000Z");
+    await saveLiveCallTurn(context, { ...call, sequence: 2, speaker: "assistant", text: " I can book you in for ", startedAt, endedAt, interrupted: true });
+    expect(mocks.upsertTranscript).toHaveBeenCalledWith(context, { ...call, sequence: 2, speaker: "assistant", text: "I can book you in for", final: true, startedAt, endedAt, interrupted: true });
+  });
 });
 
 describe("liveCallRecordingJob", () => {
