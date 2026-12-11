@@ -173,6 +173,8 @@ The answer gap skips caller speech that ended while the agent was still talking,
 
 `billing.website_chat_refused` fires when the chat route turns a visitor's website chat message away on the business's limits, before anything saves the message. `reason` is `message_cap` when the conversation already has its plan's visitor messages, `ai_spend_cap` when the month's chat replies cost the plan's AI cap, or `chat_allowance` when the month's conversations are used up. It also carries `plan`, and never the message or the visitor. Rate limit refusals don't record it.
 
+`billing.conversations_allowance_reached` fires once a month per allowance, when a paid business's conversations reach its plan's monthly allowance and it can keep going past it. It's recorded in the transaction that counts the conversation, along with the bell item and the alert emails to the team. It carries `plan` and `included`, the allowance. A plan change mid-month records it again at the new allowance. Free stops at its allowance and never records it.
+
 - `billing.subscription_started`
 - `billing.subscription_canceled`
 - `billing.package_subscription_started`
@@ -182,6 +184,7 @@ The answer gap skips caller speech that ended while the agent was still talking,
 - `billing.number_registration_decided`
 - `billing.number_registration_number_bought`
 - `billing.website_chat_refused`
+- `billing.conversations_allowance_reached`
 
 ### Operations events
 
