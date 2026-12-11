@@ -124,4 +124,15 @@ describe("createTwilioRegistrar", () => {
     expect(state.status).toBe(status);
     if (status === "rejected") expect(state).toEqual({ status: "rejected", flagged: ["business_name_info"], reason: "The document is expired." });
   });
+
+  it("keeps Twilio's message, which can quote a submitted value, out of the error", async () => {
+    const twilio = fakeTwilio();
+    const fetch = async (input: string | URL | Request, init?: RequestInit) => new URL(String(input)).pathname.includes("EndUsers")
+      ? new Response(JSON.stringify({ code: 20001, message: "Invalid business_registration_number 123456789 for Claire Martin" }), { status: 400 })
+      : await twilio.fetch(input, init);
+    const registrar = createTwilioRegistrar({ accountSid: "AC1", authToken: "token", fetch: fetch as typeof globalThis.fetch });
+    const error = await registrar.submit(submission).catch((caught: unknown) => caught) as Error & { status?: number; code?: number };
+    expect(error).toMatchObject({ name: "TwilioRegulatoryError", status: 400, code: 20001, message: "Twilio /v2/RegulatoryCompliance/EndUsers answered 400 with error 20001." });
+    expect(String(error.message)).not.toMatch(/123456789|Claire/);
+  });
 });
