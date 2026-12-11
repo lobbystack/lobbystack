@@ -101,6 +101,29 @@ describe("createTelnyxRegistrar", () => {
     expect(isRegistrationMissingError(error)).toBe(true);
   });
 
+  it("fails on a 404 that isn't Telnyx's resource-not-found error, so the job tries again", async () => {
+    const answers = [
+      new Response("<html><body>Not Found</body></html>", { status: 404, headers: { "content-type": "text/html" } }),
+      new Response(JSON.stringify({ message: "no route" }), { status: 404, headers: { "content-type": "application/json" } }),
+      new Response(JSON.stringify({ errors: [{ code: "10007", title: "Unexpected error" }] }), { status: 404, headers: { "content-type": "application/json" } }),
+    ];
+    for (const answer of answers) {
+      const fetch = async () => answer;
+      const error = await createTelnyxRegistrar(new TelnyxClient({ apiKey: "key", fetch: fetch as typeof globalThis.fetch })).status({ registrationId: "group-1" }).catch((caught: unknown) => caught);
+      expect(error).toBeInstanceOf(Error);
+      expect(isRegistrationMissingError(error)).toBe(false);
+    }
+  });
+
+  it("keeps a document a proxy's 404 says nothing about among the cleanup's failures", async () => {
+    const fetch = async (input: string | URL | Request) => new URL(String(input)).pathname.includes("/documents/")
+      ? new Response("<html>Not Found</html>", { status: 404, headers: { "content-type": "text/html" } })
+      : new Response(null, { status: 204 });
+    const error = await createTelnyxRegistrar(new TelnyxClient({ apiKey: "key", fetch: fetch as typeof globalThis.fetch })).discard({ registrationId: "group-1", documentIds: ["document-1"] }).catch((caught: unknown) => caught);
+    expect(isRegistrationDiscardError(error)).toBe(true);
+    expect((error as { failed: number }).failed).toBe(1);
+  });
+
   it("deletes the documents and address even when the group can't go, and reports the group", async () => {
     const deleted: string[] = [];
     const fetch = async (input: string | URL | Request) => {

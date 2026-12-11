@@ -11,8 +11,16 @@ function unwrap<T>(body: T | { data?: T }): T {
   return body && typeof body === "object" && "data" in body && body.data ? body.data : body as T;
 }
 
+/** Telnyx's own error for an ID it doesn't have, as its API error catalog lists it. */
+const RESOURCE_NOT_FOUND = "10005";
+
+/**
+ * Telnyx answered that it has no such object. A 404 without Telnyx's
+ * resource-not-found error, such as a proxy's page, says nothing about the
+ * object, so the caller fails and tries again later.
+ */
 function notFound(error: unknown): boolean {
-  return error instanceof TelnyxApiError && error.status === 404;
+  return error instanceof TelnyxApiError && error.status === 404 && error.errors.some((detail) => String(detail.code) === RESOURCE_NOT_FOUND);
 }
 
 // Telnyx asks for a person's name on every address.
