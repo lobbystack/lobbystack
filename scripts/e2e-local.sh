@@ -40,6 +40,7 @@ TESTS=(
   e2e/affiliate-program.e2e.ts
   e2e/agent-knowledge.e2e.ts
   e2e/agent-tone.e2e.ts
+  e2e/agent-voice.e2e.ts
   e2e/agents.e2e.ts
   e2e/appointment-reschedule.e2e.ts
   e2e/appointments-calendar.e2e.ts

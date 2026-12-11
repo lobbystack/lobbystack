@@ -4,7 +4,7 @@ import { and, eq, gt, isNull, ne, or, sql } from "drizzle-orm";
 
 import { enqueueOutbox, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
 import { agentRules, agents, apiKeys, businesses, businessInvitations, businessMemberships, closures, defaultAgentOf, partnerMembers, services, staff, userActiveBusinesses, users } from "@lobbystack/db";
-import { channelRuleTitle, currencyFractionDigits, defaultAgentName, defaultAppointmentChangePolicy, defaultCurrencyForTimezone, defaultGreeting, isCurrencyCode, isDefaultAgentName, isDefaultGreeting, normalizeAuthEmail, normalizeRuntimeLocale, parseDeploymentMode, refusesReservedEmail, type EmailBrandReference, type PartnerAccessLevel } from "@lobbystack/shared";
+import { channelRuleTitle, currencyFractionDigits, defaultAgentName, defaultAgentVoice, defaultAppointmentChangePolicy, defaultCurrencyForTimezone, defaultGreeting, isCurrencyCode, isDefaultAgentName, isDefaultGreeting, normalizeAuthEmail, normalizeRuntimeLocale, parseDeploymentMode, refusesReservedEmail, type EmailBrandReference, type PartnerAccessLevel } from "@lobbystack/shared";
 
 import type { RuntimeLocale } from "@lobbystack/shared";
 
@@ -266,6 +266,7 @@ async function insertBusinessRowsInTransaction(tx: DatabaseTransaction, input: N
     bookingPolicy,
     transferMode: "on_request",
     appointmentChangePolicy: defaultAppointmentChangePolicy,
+    voice: defaultAgentVoice(locale),
   }).returning({ id: agents.id });
   if (!agent) throw new Error("Default agent could not be created.");
   // What a new agent is told on calls and in texts, as rules kept to

@@ -13,7 +13,7 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/co
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Surface } from "@/components/ui/surface";
-import { VoiceDialog, voiceName, useVoicePreview, useVoiceTraits } from "@/components/voice-dialog";
+import { VoiceDialog, voiceName, useVoicePreview, useVoiceDescription } from "@/components/voice-dialog";
 import { useAgentSettingsQuery, useSaveAgent } from "@/hooks/use-agent-settings";
 
 const AGENT_NAME_MAX_LENGTH = 80;
@@ -44,7 +44,7 @@ export function AgentIdentitySection({ agentId, businessId, canManage }: AgentSe
   const [voice, setVoice] = useState<AgentVoice>(normalizeAgentVoice(undefined));
   const [voiceSaving, setVoiceSaving] = useState(false);
   const [voiceDialogOpen, setVoiceDialogOpen] = useState(false);
-  const voiceTraits = useVoiceTraits();
+  const describeVoice = useVoiceDescription();
   const voicePreview = useVoicePreview(query.data?.business?.defaultLocale ?? "en");
   const savedVoice = profile?.voice;
   // The row follows the saved voice when it loads or another agent opens.
@@ -114,7 +114,7 @@ export function AgentIdentitySection({ agentId, businessId, canManage }: AgentSe
         <Item className={settingRowClassName} variant="default">
           <ItemContent>
             <ItemTitle>{t("agent:fields.voice.label")}</ItemTitle>
-            {loading ? <HiddenTextSkeleton className="type-body">{t("agent:fields.voice.summary", { voice: voiceName(voice), traits: voiceTraits(voice) })}</HiddenTextSkeleton> : <ItemDescription>{t("agent:fields.voice.summary", { voice: voiceName(voice), traits: voiceTraits(voice) })}</ItemDescription>}
+            {loading ? <HiddenTextSkeleton className="type-body">{t("agent:fields.voice.summary", { voice: voiceName(voice), traits: describeVoice(voice) })}</HiddenTextSkeleton> : <ItemDescription>{t("agent:fields.voice.summary", { voice: voiceName(voice), traits: describeVoice(voice) })}</ItemDescription>}
           </ItemContent>
           <ItemActions className="w-full sm:w-auto">
             {loading ? (

@@ -141,7 +141,7 @@ const agentSettingFields = {
   transfer_mode: z.enum(transferModes).describe("When it puts a caller through to transfer_number: never, always, on_request, on_urgent or during_business_hours."),
   transfer_number: z.string().nullable().describe("Where it transfers calls, in E.164 format. A number saved before that was required may be in another format. With no number, it never transfers."),
   booking_mode: z.enum(bookingModes).describe("instant: appointments are booked directly. request: the receptionist takes a request and the team confirms it. off: no booking."),
-  voice: z.enum(agentVoices).describe("The voice the receptionist speaks in on phone and browser calls. New businesses start with marin."),
+  voice: z.enum(agentVoices).describe("The voice the receptionist speaks in on phone and browser calls. A new business starts with a native voice for its default language where OpenAI has one: brise for French, nuri for German, luciernaga for Spanish and bossa for Portuguese. Other languages start with marin."),
   staff_first_mode: z.enum(staffFirstModes).describe("When calls ring staff_first_number before the receptionist answers: never, business_hours or always."),
   staff_first_number: z.string().nullable().describe("The staff phone calls ring first, in E.164 format."),
   staff_first_ring_seconds: z.number().int().describe("How long the staff phone rings before the receptionist answers: 10, 15, 20, 30, 45 or 60."),

@@ -332,6 +332,20 @@
       "inUse": "In use",
       "traits": "{{pitch}}, {{pace}}",
       "summary": "{{voice}} · {{traits}}",
+      "accentTraits": "{{accent}} · {{traits}}",
+      "accent": {
+        "en-AU": "Australian English",
+        "en-GB": "British English",
+        "en-IE": "Irish English",
+        "en-US": "North American English",
+        "en-US-south": "Southern US English",
+        "en-PH": "Filipino English",
+        "pt-BR": "Brazilian Portuguese",
+        "es-AR": "Argentine Spanish",
+        "es-MX": "Mexican Spanish",
+        "de": "German",
+        "fr": "French"
+      },
       "pitch": {
         "low": "Deep",
         "mid": "Mid-range",

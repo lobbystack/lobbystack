@@ -177,6 +177,49 @@ describe.skipIf(!client)("createBusiness", () => {
   });
 });
 
+describe.skipIf(!client)("a new agent's voice", () => {
+  const voiceOf = async (tx: DatabaseTransaction, businessId: string) => (await tx.select({ voice: agents.voice }).from(agents).where(eq(agents.businessId, businessId)))[0]?.voice;
+
+  it("starts a new business's agent on a native voice for its language, and on marin where OpenAI has none", async () => {
+    for (const [defaultLocale, voice] of [["fr", "brise"], ["de", "nuri"], ["es", "luciernaga"], ["pt", "bossa"], ["en", "marin"], ["sr", "marin"], [undefined, "marin"]] as const) {
+      await rollbackTest(async (tx) => {
+        // As the API and partner templates create one.
+        const businessId = randomUUID();
+        await tx.execute(sql`set local role lobbystack_worker`);
+        await withBusinessTransaction(tx as unknown as Database, { businessId, actorType: "worker" }, async (inner) => await insertOwnerlessBusinessInTransaction(inner, { businessId, name: "Harbor Dental", timezone: "UTC", businessType: "dental", defaultLocale }));
+        await tx.execute(sql`reset role`);
+        expect([defaultLocale, await voiceOf(tx, businessId)]).toEqual([defaultLocale, voice]);
+      });
+    }
+  });
+
+  it("starts the agent of a business a person creates on its language's voice", async () => {
+    await rollbackTest(async (tx) => {
+      const userId = randomUUID();
+      const email = `${userId}@example.invalid`;
+      await tx.insert(users).values({ id: userId, email, normalizedEmail: email, name: "Sam Owner" });
+      await tx.execute(sql`set local role lobbystack_app`);
+      const { businessId } = await createBusiness({ db: tx as unknown as Database }, { userId, name: "Clinique Érable", timezone: "America/Toronto", businessType: "clinic", defaultLocale: "fr", defaultLocaleGuessed: true });
+      await tx.execute(sql`reset role`);
+      expect(await voiceOf(tx, businessId)).toBe("brise");
+    });
+  });
+
+  it("keeps an agent's voice when the business changes language", async () => {
+    await rollbackTest(async (tx) => {
+      const businessId = randomUUID();
+      await tx.execute(sql`set local role lobbystack_worker`);
+      await withBusinessTransaction(tx as unknown as Database, { businessId, actorType: "worker" }, async (inner) => await insertOwnerlessBusinessInTransaction(inner, { businessId, name: "Harbor Dental", timezone: "UTC", businessType: "dental", defaultLocale: "en" }));
+      await tx.execute(sql`reset role`);
+      await updateBusinessInTransaction(tx, { businessId, defaultLocale: "fr" });
+      expect(await voiceOf(tx, businessId)).toBe("marin");
+      await tx.update(agents).set({ voice: "cedar" }).where(eq(agents.businessId, businessId));
+      await updateBusinessInTransaction(tx, { businessId, defaultLocale: "de" });
+      expect(await voiceOf(tx, businessId)).toBe("cedar");
+    });
+  });
+});
+
 describe.skipIf(!client)("renaming a business", () => {
   it("takes a suffixed slug when another business, even the same owner's, already has the name's", async () => {
     await rollbackTest(async (tx) => {
