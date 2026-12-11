@@ -81,7 +81,7 @@ const business = { id: businessA, name: "Maple Dental", timezone: "America/Toron
 const service = { id, name: "Cleaning", slug: "cleaning", description: null, duration_minutes: 30, active: true, staff_ids: [], calendar_event_type_id: null, sync_source: "manual", created_at: at, updated_at: at };
 const staffMember = { id, name: "Sam", active: true, timezone: "America/Toronto", service_ids: [id], created_at: at, updated_at: at };
 const call = { id, channel: "phone", status: "completed", outcome: "message_taken", summary: "Wants a callback.", end_reason: "completed", agent_id: id, contact_id: id, caller_name: "Ana", caller_phone: "+14165550134", duration_seconds: 42, recording_available: false, started_at: at, ended_at: later, created_at: at };
-const contact = { id, name: "Ana", phone: "+14165550134", email: null, locale: "en", timezone: null, passcode: null, created_at: at, updated_at: at };
+const contact = { id, name: "Ana", phone: "+14165550134", email: null, locale: "en", timezone: null, address: null, passcode: null, created_at: at, updated_at: at };
 const appointment = { id, status: "confirmed", starts_at: at, ends_at: later, timezone: "America/Toronto", service_id: id, service_name: "Cleaning", staff_id: id, staff_name: "Sam", contact_id: id, contact_name: "Ana", contact_phone: "+14165550134", source: "api", calendar_sync_status: "pending", notes: null, created_at: at, updated_at: at };
 const message = { id, status: "open", title: "Callback", body: "Please call back.", caller_name: "Ana", callback_phone: "+14165550134", callback_email: null, urgency: "normal", callback_window: null, channel: "voice", call_id: id, agent_id: id, created_at: at, updated_at: at };
 const knowledge = { id, type: "faq", title: "Do you park?", content: "Yes, behind the building.", tags: [], priority: 0, active: true, agent_id: null, created_at: at, updated_at: at };
@@ -378,7 +378,7 @@ const mappings: Array<{ tool: string; args: Record<string, unknown>; operation: 
   { tool: "search_contacts", args: { name: "ana" }, operation: "listContactsForApi", expected: [{ name: "ana" }] },
   { tool: "get_contact", args: { contact_id: id }, operation: "getContactForApi", expected: [id] },
   { tool: "create_contact", args: { name: "Ana", phone: "+14165550134" }, operation: "createContactForApi", expected: [{ name: "Ana", phone: "+14165550134" }] },
-  { tool: "update_contact", args: { contact_id: id, email: null }, operation: "updateContactForApi", expected: [id, { email: null }] },
+  { tool: "update_contact", args: { contact_id: id, email: null, address: { city: "Toronto", country: "CA" } }, operation: "updateContactForApi", expected: [id, { email: null, address: { city: "Toronto", country: "CA" } }] },
   { tool: "list_appointments", args: { status: "confirmed", starts_after: at }, operation: "listAppointmentsForApi", expected: [{ status: "confirmed", startsAfter: new Date(at) }] },
   { tool: "get_appointment", args: { appointment_id: id }, operation: "getAppointmentForApi", expected: [id] },
   { tool: "check_availability", args: { service_id: id, start_date: "2026-09-28", end_date: "2026-09-30" }, operation: "getAvailabilityForApi", expected: [{ serviceId: id, startDate: "2026-09-28", endDate: "2026-09-30" }] },
