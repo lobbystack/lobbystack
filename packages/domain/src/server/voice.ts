@@ -13,7 +13,8 @@ import { finalizeWebVoiceUsageInTransaction, normalizeWebCallMaxDurationMs, rese
 import { correctUsageInTransaction, enqueueUsageSyncInTransaction, reserveUsageInTransaction } from "./usage";
 import { recordUnitEconomicsEventInTransaction, type UnitEconomicsEventInput } from "./unitEconomics";
 import { visibleFollowUpBody, visibleFollowUpMetadata, visibleFollowUpTitle } from "./followUpRetention";
-import { recordCallOutcomeInTransaction, resolveCallOutcome } from "./callOutcome";
+import { loadCallActionsInTransaction, type CallAction } from "./callActions";
+import { recordCallOutcomeInTransaction, resolveCallOutcome, type CallOutcome } from "./callOutcome";
 import { buildCallEvents } from "./callEvents";
 import { recordingListState, recordingState, type RecordingState } from "./recordingState";
 import { recordFirstRealCallInTransaction } from "./firstRealConversation";
@@ -572,7 +573,10 @@ export async function getCallDetail(
 ): Promise<{
   call: Record<string, unknown>;
   contact: Record<string, unknown> | null;
-  outcome: string | null;
+  outcome: CallOutcome;
+  /** The call's summary sentence, when the outcome isn't it already. */
+  summary: string | null;
+  actions: CallAction[];
   timeline: Array<{ type: string; at: Date | null; status: string }>;
   transcript: Array<Record<string, unknown>>;
   recording: { state: RecordingState; objectId?: string; contentType?: string; retentionUntil?: Date };
@@ -590,6 +594,8 @@ export async function getCallDetail(
       status: calls.status,
       disposition: calls.disposition,
       reason: conversations.summary,
+      currentIntent: conversations.currentIntent,
+      persistedOutcome: conversationSessions.summary,
       transferState: calls.transferState,
       startedAt: calls.startedAt,
       endedAt: calls.endedAt,
@@ -607,6 +613,7 @@ export async function getCallDetail(
     }).from(calls)
       .leftJoin(contacts, eq(calls.contactId, contacts.id))
       .leftJoin(conversations, eq(calls.conversationId, conversations.id))
+      .leftJoin(conversationSessions, and(eq(conversationSessions.callId, calls.id), eq(conversationSessions.businessId, calls.businessId)))
       .leftJoin(storageObjects, eq(calls.recordingObjectId, storageObjects.id))
       .where(and(eq(calls.id, input.callId), eq(calls.businessId, input.businessId)))
       .limit(1))[0];
@@ -627,6 +634,19 @@ export async function getCallDetail(
     const linked = linkedIds.length
       ? await tx.select({ id: appointments.id, startsAt: appointments.startsAt, timezone: appointments.timezone, status: appointments.status, serviceName: services.name, contactName: contacts.name }).from(appointments).innerJoin(services, eq(services.id, appointments.serviceId)).innerJoin(contacts, eq(contacts.id, appointments.contactId)).where(and(eq(appointments.businessId, input.businessId), inArray(appointments.id, linkedIds)))
       : [];
+    const outcome = resolveCallOutcome({ persisted: row.persistedOutcome, currentIntent: row.currentIntent, summary: row.reason, disposition: row.disposition });
+    // A booked or message call keeps its summary sentence too, when the worker wrote one.
+    const summaryText = outcome.kind === "message_taking" ? outcome.summary ?? null : null;
+    const fallbackSummary = row.reason && row.reason !== row.disposition && !/^Business .* conversation$/u.test(row.reason) ? row.reason.trim() || null : null;
+    const actions = await loadCallActionsInTransaction(tx, {
+      businessId: input.businessId,
+      callId: input.callId,
+      outcome,
+      transferState: row.transferState,
+      disposition: row.disposition,
+      ended: row.endedAt !== null,
+      followUps: followUpTasks.map((task) => ({ id: task.id, request: task.request, status: task.status, appointmentId: task.appointmentId, createdAt: task.createdAt })),
+    });
     const state = recordingState({ ...row, retentionUntil: row.recordingRetentionUntil });
     const timeline = buildCallEvents({ ...row, startedAt: row.startedAt.toISOString(), endedAt: row.endedAt?.toISOString() ?? null }).map((event) => ({ type: event.key, at: event.timestamp ? new Date(event.timestamp) : null, status: event.failed ? "failed" : event.reached ? "reached" : "pending" }));
     return {
@@ -645,7 +665,9 @@ export async function getCallDetail(
         gatewaySessionId: row.gatewaySessionId,
       },
       contact: row.contactId ? { id: row.contactId, name: row.contactName, phone: row.contactPhone, email: row.contactEmail, blockedAt: row.contactBlockedAt } : null,
-      outcome: row.reason === row.disposition ? null : row.reason,
+      outcome,
+      summary: outcome.kind === "summary" ? null : summaryText ?? fallbackSummary,
+      actions,
       timeline,
       transcript,
       recording: {
