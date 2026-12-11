@@ -134,7 +134,7 @@ RingCentral vende AIR en Canadá como plan independiente o como complemento. En 
 
 Precios en dólares canadienses (C$), libras esterlinas (£) y dólares australianos (A$), según las páginas de precios regionales de RingCentral.
 
-LobbyStack factura en dólares estadounidenses en todos los planes: $30 al mes por Starter y $100 por Pro. Ofrece números locales en Estados Unidos, Canadá, Puerto Rico y Nueva Zelanda, y números móviles en el Reino Unido y Australia. En LobbyStack Cloud, las confirmaciones y los recordatorios de citas llegan solo a números de Estados Unidos y Canadá, y las alertas por SMS a su equipo necesitan un móvil de Estados Unidos o Canadá. LobbyStack igual contesta las llamadas de un negocio del Reino Unido o de Australia y reserva sus citas, pero quien llame desde un móvil británico o australiano no recibirá mensajes de confirmación ni de recordatorio.
+LobbyStack factura en dólares estadounidenses en todos los planes: $30 al mes por Starter y $100 por Pro. Ofrece números locales en Estados Unidos, Canadá, Puerto Rico y Nueva Zelanda, y números móviles en el Reino Unido y Australia. En LobbyStack Cloud, las confirmaciones y los recordatorios de citas, y las alertas por SMS a su equipo, llegan a números de Estados Unidos, Canadá y Puerto Rico. Un negocio del Reino Unido o de Australia envía los SMS desde su móvil de LobbyStack, así que también los reciben quienes llaman y su equipo en ese país. Los números de Nueva Zelanda no reciben SMS, así que quien llama desde Nueva Zelanda no recibe confirmaciones ni recordatorios.
 
 ## ¿Cómo se compara AIR con las recepcionistas con IA de otros proveedores de telefonía?
 
@@ -179,7 +179,7 @@ LobbyStack le conviene si quiere pagar menos por minuto y probar gratis antes:
 - Free le da 30 minutos de voz al mes y un número de teléfono gratis durante 14 días, sin tarjeta.
 - Starter cuesta $30 por 150 minutos y después $0.20 el minuto, contados por segundo. No cuentan las llamadas de menos de 10 segundos ni las que la recepcionista corta por spam.
 - La recepcionista habla más de 70 idiomas con OpenAI GPT-Live, incluidos el español y el serbio.
-- Reserva en Google Calendar, Cal.com o Calendly y, si quien llama acepta, le envía por SMS una confirmación y un recordatorio 24 horas antes de la cita, a números de Estados Unidos y Canadá.
+- Reserva en Google Calendar, Cal.com o Calendly y, si quien llama acepta, le envía por SMS una confirmación y un recordatorio 24 horas antes de la cita, a números de Estados Unidos, Canadá y Puerto Rico.
 - Starter incluye 20 intentos de transferencia al mes a su número de transferencia, y la recepcionista ofrece tomar un mensaje si una transferencia no se completa.
 - Ningún plan tiene tarifa de configuración, y puede cancelar desde la configuración de facturación sin cargos por cancelación.
 - El código tiene licencia MIT. Puede autoalojarlo con sus propias cuentas de OpenAI y Twilio y guardar las grabaciones y transcripciones en servidores que usted controla. Twilio y OpenAI siguen procesando el audio de las llamadas en vivo.

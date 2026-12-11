@@ -75,9 +75,9 @@ With LobbyStack as the example:
 - You write the greeting, tone and call rules in plain language, and it follows the rules in your priority order.
 - It answers from your knowledge base: website pages, PDF, Word (.docx), text and Markdown files, and FAQs you write.
 - Depending on the booking mode you pick, it books into Google Calendar, Cal.com or Calendly, takes a request for your team to confirm, or takes a message. Booking needs your opening hours.
-- It texts a booking confirmation and a reminder 24 hours before the appointment to US and Canadian numbers, if the caller agrees.
+- It texts a booking confirmation and a reminder 24 hours before the appointment to US, Canadian and Puerto Rican numbers, if the caller agrees.
 - You set when it transfers (never, always, on request, for urgent calls or only during business hours), and transfers go to your transfer number or to an employee the caller asks for by name. If a transfer fails, it offers to take a message and your team can get an alert.
-- Your team gets an email alert for each message, and can turn on SMS alerts to a US or Canadian mobile.
+- Your team gets an email alert for each message, and can turn on SMS alerts to a US, Canadian or Puerto Rican mobile.
 - Each call gets a recording, a transcript and a one-line summary.
 
 ### Where an AI receptionist stops

@@ -67,7 +67,7 @@ LobbyStack is one Rosie AI alternative. The table lines up the limits that chang
 | Free option | 7-day free trial; the terms require a payment method on file | Free plan: 30 voice minutes a month, no card, phone number free for 14 days |
 | Calendars | Google Calendar, Calendly, Acuity, Appointlet (Scale and up) | Google Calendar, Cal.com, Calendly (Calendly needs a paid Calendly plan) |
 | Transfers | Live and warm (Scale), waterfall (Growth) | Blind transfer to your number, or to an employee by name (Starter and Pro) |
-| Texts to callers | Booking links on every plan; texts during the call on Scale and up | Booking confirmation and 24-hour reminder when the caller agrees, to US and Canadian numbers; the AI doesn't reply to texts |
+| Texts to callers | Booking links on every plan; texts during the call on Scale and up | Booking confirmation and 24-hour reminder when the caller agrees, to US, Canadian and Puerto Rican numbers; the AI doesn't reply to texts |
 | Caller languages | English and Spanish on every call | Speaks 70+ languages, including Spanish |
 | Website chat | Free on every plan | Not offered; phone calls only |
 | Apps and voices | Native iOS and Android apps, 10+ voices | Web dashboard, one built-in phone voice |
