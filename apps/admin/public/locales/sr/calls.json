@@ -166,9 +166,57 @@
       "noDisposition": "Nema",
       "noFollowUp": "Za ovaj poziv nema zadatka praćenja.",
       "markDone": "Označi kao završeno",
-      "markingDone": "Označavanje…"
+      "markingDone": "Označavanje…",
+      "contact": "Kontakt"
     },
     "notFound": "Poziv nije pronađen.",
-    "notFoundDescription": "Ovaj poziv ne postoji ili nemate pristup njemu."
+    "notFoundDescription": "Ovaj poziv ne postoji ili nemate pristup njemu.",
+    "actions": {
+      "title": "Šta je agent uradio",
+      "empty": "Nema radnji u ovom pozivu",
+      "appointment": {
+        "booked": "Zakazao: {{service}}",
+        "moved": "Pomerio: {{service}}",
+        "cancelled": "Otkazao: {{service}}"
+      },
+      "viewAppointment": "Prikaži termin",
+      "message": "Primio poruku",
+      "followUpStatus": {
+        "open": "Otvoreno",
+        "done": "Završeno"
+      },
+      "request": {
+        "cancel": "Sačuvao zahtev za otkazivanje",
+        "reschedule": "Sačuvao zahtev za promenu termina"
+      },
+      "text": {
+        "booking_confirmation": "Poslao potvrdu SMS-om",
+        "cancellation_confirmation": "Poslao otkazivanje SMS-om",
+        "reschedule_confirmation": "Poslao novo vreme SMS-om"
+      },
+      "textStatus": {
+        "sent": "Poslato",
+        "delivered": "Isporučeno",
+        "failed": "Neuspešno"
+      },
+      "verificationCode_one": "Poslao {{count}} verifikacioni kod SMS-om",
+      "verificationCode_few": "Poslao {{count}} verifikaciona koda SMS-om",
+      "verificationCode_other": "Poslao {{count}} verifikacionih kodova SMS-om",
+      "question": "Sačuvao pitanje bez odgovora",
+      "answerQuestion": "Odgovori",
+      "questionStatus": {
+        "answered": "Odgovoreno",
+        "dismissed": "Odbačeno"
+      },
+      "transfer": "Preusmerio poziv",
+      "transferResult": {
+        "connected": "Javili su se",
+        "handed_off": "Prosleđeno",
+        "busy": "Zauzeto",
+        "failed": "Neuspešno",
+        "limit_reached": "Nema preostalih preusmeravanja",
+        "in_progress": "U toku"
+      }
+    }
   }
 }

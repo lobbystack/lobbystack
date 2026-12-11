@@ -30,7 +30,9 @@ function setup(followUpTasks: FollowUp[] = [followUp("inbox-1")], role?: string)
     return Response.json({
       call: { id: "call-1", legacyConvexId: null, providerCallId: "CA1", provider: "twilio", transport: "voice", status: "completed", disposition: null, transferState: null, startedAt: "2026-09-01T12:00:00Z", endedAt: "2026-09-01T12:05:00Z", providerDurationSeconds: 300, gatewaySessionId: null },
       contact: null,
-      outcome: null,
+      outcome: { kind: "none" },
+      summary: null,
+      actions: [],
       timeline: [],
       transcript: [],
       recording: { state: "missing" },
