@@ -24,6 +24,7 @@ export * from "./calendarEventTypes";
 export * from "./catalog";
 export * from "./compliance";
 export * from "./contacts";
+export * from "./contactAddresses";
 export * from "./contactPasscodes";
 export * from "./contactSmsConsent";
 export * from "./context";
