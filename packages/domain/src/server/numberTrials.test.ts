@@ -6,7 +6,7 @@ vi.mock("../authz", () => ({ hasMinimumRole: vi.fn(), requireBusinessAdmin: vi.f
 vi.mock("./entitlement", () => ({ loadEntitlement: mocks.loadEntitlement }));
 vi.mock("./numberCountrySighting", async () => (await import("./numberCountrySighting.fake")).fakeNumberCountrySighting);
 
-import { assertTransferNumberAllowed, transferNumberRefusalInTransaction, numberCountries, numberTrialEmailDueAt, numberTrialEndsAt, numberTrialReleaseAt, onboardingNumberTrialOutlookInTransaction, trialCountries } from "./numberTrials";
+import { assertTransferNumberAllowed, transferNumberRefusalInTransaction, trialClaimMarkKeysInTransaction, numberCountries, numberTrialEmailDueAt, numberTrialEndsAt, numberTrialReleaseAt, onboardingNumberTrialOutlookInTransaction, trialCountries } from "./numberTrials";
 
 describe("number trial clock", () => {
   it("ends at midnight after the 14th day in the business's time zone, counting the purchase day as day 1", () => {
@@ -288,5 +288,21 @@ describe("the number step's trial outlook", () => {
     vi.stubEnv("TWILIO_AU_ADDRESS_SID", "AD2");
     const { result } = await outlook({ phone: [{ phone: "+61412345678" }], attempt: [{ countryCode: "AU" }], ipCountry: "CA" });
     expect(result).toEqual({ verificationNeeded: false, refusal: "dedicated_number_requires_paid_plan" });
+  });
+});
+
+describe("a trial claim's keyed marks", () => {
+  const secret = "test-only-number-trial-mark-secret-0123456789";
+  const tx = { select: () => ({ from: () => ({ where: () => ({ limit: async () => [{ email: "owner@example.invalid", phone: "+14165550100" }] }) }) }) } as never;
+
+  it("refuses the trial in production without a usable secret, so no mark keeps only an unsalted hash", async () => {
+    for (const value of [undefined, "short", "replace-with-at-least-32-random-characters"]) {
+      await expect(trialClaimMarkKeysInTransaction(tx, "user", { NODE_ENV: "production", NUMBER_TRIAL_MARK_SECRET: value })).rejects.toMatchObject({ code: "number_trial_unavailable", reason: "trial_not_available" });
+    }
+  });
+
+  it("keys the claim with the secret, and passes no keys outside production without one", async () => {
+    await expect(trialClaimMarkKeysInTransaction(tx, "user", { NODE_ENV: "production", NUMBER_TRIAL_MARK_SECRET: secret })).resolves.toMatchObject({ version: 1, userKey: expect.any(String), phoneKey: expect.any(String) });
+    await expect(trialClaimMarkKeysInTransaction(tx, "user", { NODE_ENV: "test" })).resolves.toEqual({ version: null, userKey: null, phoneKey: null });
   });
 });

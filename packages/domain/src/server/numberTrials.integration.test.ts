@@ -569,12 +569,10 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
         const userKey = numberTrialMarkKey(markSecret, "user", email);
         const phoneKey = numberTrialMarkKey(markSecret, "phone", phone);
         expect((await tx.select({ userKey: numberTrials.userKey, phoneKey: numberTrials.phoneKey, keyVersion: numberTrials.keyVersion }).from(numberTrials).where(eq(numberTrials.businessId, first.businessId)))[0]).toEqual({ userKey, phoneKey, keyVersion: 1 });
-        // The mark keeps the unsalted hashes too, for the previous admin during a release.
-        expect(await markKeys(tx)).toEqual([{ user_hash: expect.any(String), phone_hash: expect.any(String), user_key: userKey, phone_key: phoneKey, key_version: 1 }]);
+        // The mark keeps the keys and no unsalted hash of either value.
+        expect(await markKeys(tx)).toEqual([{ user_hash: null, phone_hash: null, user_key: userKey, phone_key: phoneKey, key_version: 1 }]);
         await tx.delete(businesses).where(eq(businesses.id, first.businessId));
         await tx.delete(users).where(eq(users.id, first.userId));
-        // A mark with only its keys, as once the unsalted hashes are gone.
-        await tx.execute(sql`update public.number_trial_marks set user_hash = null, phone_hash = null`);
         const mark = JSON.stringify(await markKeys(tx));
         expect(mark).not.toContain(email);
         expect(mark).not.toContain(phone);
@@ -648,7 +646,7 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
         // After 12 months the mark without a phone goes, and the others keep only their phone.
         expect(await as(tx, "lobbystack_worker", db => pruneNumberTrialMarks({ db }, { now: new Date(now.getTime() + 367 * day) }))).toEqual({ deleted: 1 });
         expect(await markKeys(tx)).toEqual([
-          { user_hash: null, user_key: null, phone_hash: expect.any(String), phone_key: numberTrialMarkKey(markSecret, "phone", "+14165550196"), key_version: 1 },
+          { user_hash: null, user_key: null, phone_hash: null, phone_key: numberTrialMarkKey(markSecret, "phone", "+14165550196"), key_version: 1 },
           { user_hash: null, user_key: null, phone_hash: null, phone_key: "phone-key-only", key_version: 1 },
         ]);
         expect(await as(tx, "lobbystack_worker", db => pruneNumberTrialMarks({ db }, { now: new Date(now.getTime() + 35 * 30 * day) }))).toEqual({ deleted: 0 });
