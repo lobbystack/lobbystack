@@ -33,6 +33,20 @@ Turning the feature on never asks for a Business Number or EIN. `pnpm text-repli
 
 A newer text has its own job, which answers both. A compliance keyword isn't a newer text: it has no job, so the question before it keeps its own. `NO_REPLY` works as it does on Instagram: the receptionist stays quiet after "thanks" or a lone emoji, and when the other side is another business's bot.
 
+## What the receptionist sees
+
+The receptionist answers from the thread's last 20 texts and, when the same contact called the business in the last 30 days, a short list of those calls. `loadTextReplyCallsInTransaction` in `packages/domain/src/server/textReplyCalls.ts` builds it from what each call already saved, so a text costs no extra model request. Each call gets one line:
+
+- The date and time, in the business's time zone
+- The call's stored summary, or how it ended when it has none
+- Each message or request the agent took on the call, and whether the team has handled it
+
+The list keeps the 5 newest calls and stops at 1,000 characters. It shows only the conversation's own contact at that business, and leaves out prospect demos and the dashboard's test calls.
+
+### Spoofed numbers
+
+Anyone can fake the number a text comes from, so the calls help the receptionist understand the texter but never prove who they are. The list's heading tells the model not to repeat details from the calls that the texter hasn't given. The code also removes what the model could leak before it sees the list: a booking shows without its service or time, and a summary loses emails and runs of 4 or more digits, such as phone numbers and codes. Text replies still get no `callerPhone`, so they can't look up or change appointments.
+
 ## What blocks a reply
 
 `textReplyBlockedReason` runs every `smsReplyBlockedReason` check, then adds three:
@@ -173,8 +187,8 @@ Spanish, `mintlify/es/integrations/sms.mdx`:
 
 ## Verification
 
-- Unit tests cover the region classifier, each blocked reason, the reply job, the length cut and the provider cost.
-- `textReplies.integration.test.ts` covers the flag, the keywords, the limits and the handoff against PostgreSQL.
+- Unit tests cover the region classifier, each blocked reason, the reply job, the length cut, the provider cost and the list of calls.
+- `textReplies.integration.test.ts` covers the flag, the keywords, the limits, the handoff and the calls a reply sees against PostgreSQL.
 - `pnpm replacement:parity` lists the feature as `sms.text_replies`.
 - Before the first business goes on, send a real text on staging from a Canadian number and from a US number. The Canadian one gets a reply. The US one gets an alert and no reply.
 
