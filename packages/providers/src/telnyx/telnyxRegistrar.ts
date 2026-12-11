@@ -1,6 +1,6 @@
-import { RegistrationInvalidError, registrationInput, settleAll, type CarrierRegistration, type NumberRegistrar, type RegistrationRequirements, type RegistrationState, type RegistrationSubmission } from "../telephony/numberRegistration";
+import { RegistrationInvalidError, RegistrationMissingError, registrationInput, settleAll, throwDiscardFailures, type CarrierRegistration, type NumberRegistrar, type RegistrationRequirements, type RegistrationState, type RegistrationSubmission } from "../telephony/numberRegistration";
 import type { NumberKind } from "../telephony/types";
-import type { TelnyxClient } from "./telnyxClient";
+import { TelnyxApiError, type TelnyxClient } from "./telnyxClient";
 
 type RequirementType = { id?: string; name?: string; type?: string; description?: string };
 type Requirement = { requirements_types?: RequirementType[] };
@@ -9,6 +9,10 @@ type RequirementGroup = { id?: string; status?: string; regulatory_requirements?
 /** Telnyx answers some endpoints with `{ data }` and requirement groups bare. */
 function unwrap<T>(body: T | { data?: T }): T {
   return body && typeof body === "object" && "data" in body && body.data ? body.data : body as T;
+}
+
+function notFound(error: unknown): boolean {
+  return error instanceof TelnyxApiError && error.status === 404;
 }
 
 // Telnyx asks for a person's name on every address.
@@ -86,12 +90,14 @@ export function createTelnyxRegistrar(client: TelnyxClient): NumberRegistrar {
         await client.post(`/requirement_groups/${group.id}/submit_for_approval`, {});
         return created;
       } catch (error) {
-        await registrar.discard(created);
+        await registrar.discard(created).catch(() => undefined);
         throw error;
       }
     },
     status: async ({ registrationId }): Promise<RegistrationState> => {
-      const group = unwrap(await client.get<RequirementGroup | { data?: RequirementGroup }>(`/requirement_groups/${registrationId}`));
+      const group = unwrap(await client.get<RequirementGroup | { data?: RequirementGroup }>(`/requirement_groups/${registrationId}`).catch((error: unknown) => {
+        throw notFound(error) ? new RegistrationMissingError(registrationId, error) : error;
+      }));
       const status = group.status?.toLowerCase().replace(/_/g, "-") ?? "";
       if (status === "approved") return { status: "approved", flagged: [] };
       if (["declined", "rejected", "unapproved", "expired"].includes(status)) {
@@ -101,11 +107,12 @@ export function createTelnyxRegistrar(client: TelnyxClient): NumberRegistrar {
       return { status: "in_review", flagged: [] };
     },
     discard: async (registration) => {
-      await settleAll([
+      const failures = await settleAll([
         ...(registration.registrationId ? [() => client.delete(`/requirement_groups/${registration.registrationId}`)] : []),
         ...registration.documentIds.map((id) => () => client.delete(`/documents/${id}`)),
-      ]);
-      if (registration.addressId) await settleAll([() => client.delete(`/addresses/${registration.addressId}`)]);
+      ], notFound);
+      if (registration.addressId) failures.push(...await settleAll([() => client.delete(`/addresses/${registration.addressId}`)], notFound));
+      throwDiscardFailures(failures);
     },
   };
   return registrar;

@@ -4,10 +4,10 @@ import { fakeOperator, resetFakeOperator } from "@/lib/operator-request.fake";
 
 vi.mock("@/lib/operator-request", () => import("@/lib/operator-request.fake"));
 const fixture = vi.hoisted(() => ({
-  detail: vi.fn(),
+  recording: vi.fn(),
   object: vi.fn(),
 }));
-vi.mock("@lobbystack/domain", () => ({ getCallDetail: fixture.detail, findDownloadableObject: fixture.object }));
+vi.mock("@lobbystack/domain", () => ({ getCallRecording: fixture.recording, findDownloadableObject: fixture.object }));
 
 import { GET } from "./route";
 
@@ -20,7 +20,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   resetFakeOperator();
   fakeOperator.businessId = businessId;
-  fixture.detail.mockResolvedValue({ recording: { state: "available", objectId: "object" } });
+  fixture.recording.mockResolvedValue({ state: "available", objectId: "object" });
   fixture.object.mockResolvedValue({ objectKey: "recordings/object.wav", fileName: "call.wav", contentType: "audio/wav", contentLength: 10 });
 });
 
@@ -33,17 +33,17 @@ describe("call recording", () => {
   });
 
   it("answers 404 for a call the business doesn't have", async () => {
-    fixture.detail.mockResolvedValue(null);
+    fixture.recording.mockResolvedValue(null);
     expect((await get()).status).toBe(404);
     expect(fixture.object).not.toHaveBeenCalled();
   });
 
   it("answers 409 while the recording is pending and 410 once it expired", async () => {
-    fixture.detail.mockResolvedValue({ recording: { state: "pending" } });
+    fixture.recording.mockResolvedValue({ state: "pending" });
     expect((await get()).status).toBe(409);
-    fixture.detail.mockResolvedValue({ recording: { state: "expired" } });
+    fixture.recording.mockResolvedValue({ state: "expired" });
     expect((await get()).status).toBe(410);
-    fixture.detail.mockResolvedValue({ recording: { state: "available", objectId: "object" } });
+    fixture.recording.mockResolvedValue({ state: "available", objectId: "object" });
     fixture.object.mockResolvedValue(null);
     expect((await get()).status).toBe(410);
   });

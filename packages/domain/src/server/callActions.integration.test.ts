@@ -3,12 +3,12 @@ import { randomUUID } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { DateTime } from "luxon";
 import { afterAll, describe, expect, it } from "vitest";
-import { agents, businessHours, businessMemberships, businesses, calls, contacts, conversations, createDatabaseClient, notifications, services, staff, users, type Database, type DatabaseTransaction } from "@lobbystack/db";
+import { agents, businessHours, businessMemberships, businesses, calls, contacts, conversations, createDatabaseClient, notifications, services, staff, storageObjects, users, type Database, type DatabaseTransaction } from "@lobbystack/db";
 
 import { createAppointmentChangeVerification } from "./appointmentChanges";
 import { bookAppointment, cancelAppointmentForCaller } from "./booking";
 import { recordUnansweredQuestion } from "./unansweredQuestions";
-import { createVoiceFollowUpTask, getCallDetail, setTransferState } from "./voice";
+import { createVoiceFollowUpTask, getCallDetail, getCallRecording, setTransferState } from "./voice";
 
 // Explicit opt-in only; never fall back to DATABASE_URL or load an env file.
 const testUrl = process.env.LOBBYSTACK_RELIABILITY_TEST_DATABASE_URL;
@@ -71,7 +71,7 @@ async function seed(tx: DatabaseTransaction) {
     await asOwner();
     return result!;
   };
-  return { businessId, db, as, asOwner, newCall, book, callerCancel, detail };
+  return { businessId, userId, db, as, asOwner, newCall, book, callerCancel, detail };
 }
 
 describe.skipIf(!testUrl)("what the agent did on a call", () => {
@@ -115,6 +115,45 @@ describe.skipIf(!testUrl)("what the agent did on a call", () => {
       expect(result.actions).toEqual([]);
       expect(result.outcome).toEqual({ kind: "none" });
       expect(result.summary).toBeNull();
+    });
+  });
+
+  it("reads a call's bell items and codes through their indexes, not by scanning the business's rows", async () => {
+    await rollbackTest(async (tx) => {
+      const { businessId, newCall } = await seed(tx);
+      const callId = await newCall();
+      // Rows for 3,000 other calls of the same business; foreign keys are off for the fixture only.
+      await tx.execute(sql`set local session_replication_role = replica`);
+      await tx.execute(sql`insert into business_notifications (business_id, kind, category, dedupe_key, href)
+        select ${businessId}, 'appointment_booked', 'update', 'appointment_booked:' || gen_random_uuid(), '/inbox?call=' || gen_random_uuid() from generate_series(1, 3000)`);
+      await tx.execute(sql`insert into appointment_change_verifications (business_id, appointment_id, contact_id, caller_phone, action, expires_at, call_id, otp_send_count)
+        select ${businessId}, gen_random_uuid(), gen_random_uuid(), ${phone}, 'cancel', now(), gen_random_uuid(), 1 from generate_series(1, 3000)`);
+      await tx.execute(sql`set local session_replication_role = origin`);
+      await tx.execute(sql`analyze business_notifications, appointment_change_verifications`);
+      const plan = async (statement: ReturnType<typeof sql>) => JSON.stringify((await tx.execute<{ "QUERY PLAN": unknown }>(sql`explain (format json) ${statement}`)).rows[0]!["QUERY PLAN"]);
+      // The statements loadCallActionsInTransaction runs.
+      const bell = await plan(sql`select dedupe_key, params, created_at from business_notifications where business_id = ${businessId} and kind in ('appointment_booked', 'appointment_changed') and href = ${`/inbox?call=${callId}`}`);
+      const codes = await plan(sql`select created_at, otp_send_count from appointment_change_verifications where business_id = ${businessId} and call_id = ${callId} and otp_send_count > 0`);
+      expect(bell).toContain("business_notifications_business_href_idx");
+      expect(codes).toContain("appointment_verifications_call_idx");
+    });
+  });
+});
+
+describe.skipIf(!testUrl)("a call's recording", () => {
+  it("reads the recording's state without loading the rest of the call, and nothing for another business's call", async () => {
+    await rollbackTest(async (tx) => {
+      const { businessId, userId, db, as, asOwner, newCall } = await seed(tx);
+      const other = await seed(tx);
+      const callId = await newCall();
+      const [object] = await tx.insert(storageObjects).values({ businessId, objectKey: `recordings/${callId}.wav`, purpose: "call_recording", fileName: "call.wav", contentType: "audio/wav", status: "ready" }).returning({ id: storageObjects.id });
+      await tx.update(calls).set({ recordingObjectId: object!.id }).where(eq(calls.id, callId));
+      const quiet = await newCall();
+      await as("lobbystack_app");
+      expect(await getCallRecording({ db }, { userId, businessId, callId })).toEqual({ state: "available", objectId: object!.id, contentType: "audio/wav" });
+      expect(await getCallRecording({ db }, { userId, businessId, callId: quiet })).toEqual({ state: "missing" });
+      expect(await getCallRecording({ db }, { userId: other.userId, businessId: other.businessId, callId })).toBeNull();
+      await asOwner();
     });
   });
 });

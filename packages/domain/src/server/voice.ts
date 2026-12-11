@@ -569,6 +569,34 @@ export async function listCalls(
   });
 }
 
+/** The call's recording alone, for the download routes: no transcript, follow-ups or actions. Null when the business has no such call. */
+export async function getCallRecording(
+  context: DomainContext,
+  input: { userId: string; businessId: string; callId: string },
+): Promise<{ state: RecordingState; objectId?: string; contentType?: string; retentionUntil?: Date } | null> {
+  return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
+    await requireBusinessMembership(tx, input);
+    const row = (await tx.select({
+      transport: calls.transport,
+      disposition: calls.disposition,
+      recordingObjectId: calls.recordingObjectId,
+      recordingStatus: storageObjects.status,
+      recordingContentType: storageObjects.contentType,
+      recordingRetentionUntil: storageObjects.retentionUntil,
+    }).from(calls)
+      .leftJoin(storageObjects, eq(calls.recordingObjectId, storageObjects.id))
+      .where(and(eq(calls.id, input.callId), eq(calls.businessId, input.businessId)))
+      .limit(1))[0];
+    if (!row) return null;
+    return {
+      state: recordingState({ ...row, retentionUntil: row.recordingRetentionUntil }),
+      ...(row.recordingObjectId ? { objectId: row.recordingObjectId } : {}),
+      ...(row.recordingContentType ? { contentType: row.recordingContentType } : {}),
+      ...(row.recordingRetentionUntil ? { retentionUntil: row.recordingRetentionUntil } : {}),
+    };
+  });
+}
+
 export async function getCallDetail(
   context: DomainContext,
   input: { userId: string; businessId: string; callId: string },
