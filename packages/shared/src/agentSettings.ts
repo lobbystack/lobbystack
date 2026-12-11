@@ -19,6 +19,16 @@ export const STAFF_FIRST_MESSAGE_MAX_LENGTH = 200;
 export const bookingModes = ["off", "request", "instant"] as const;
 
 /**
+ * The tones the dashboard offers. The API takes any text up to
+ * AGENT_TEXT_MAX_LENGTH, and a call's instructions read "Speak in a {tone}
+ * tone", so each stays an English phrase that fits there. The first three are
+ * the defaults an agent, a new business and a demo start with.
+ */
+export const agentTones = ["professional", "warm and direct", "professional and friendly", "friendly and casual", "calm and reassuring"] as const;
+
+export type AgentTone = (typeof agentTones)[number];
+
+/**
  * The GPT-Live built-in voices a business can pick for its agent.
  * agent-core checks this list against the OpenAI SDK's BuiltInVoice type.
  */
