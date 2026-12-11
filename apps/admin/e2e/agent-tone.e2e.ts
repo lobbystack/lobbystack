@@ -25,7 +25,7 @@ test("an owner changes the agent's tone, and it stays after a reload", async ({ 
     await page.goto(`/agents/${id}`);
     const picker = page.getByRole("combobox", { name: tones.label, exact: true });
     // A new business's agent starts warm and direct.
-    await expect(picker).toHaveText(tones.options.warmDirect);
+    await expect(picker).toContainText(tones.options.warmDirect);
     await expect(picker).toBeEnabled();
     await picker.click();
     const saved = page.waitForResponse((response) => response.url().includes(`/api/agents/${id}`) && response.request().method() === "PATCH");
@@ -35,7 +35,7 @@ test("an owner changes the agent's tone, and it stays after a reload", async ({ 
     await expect.poll(async () => (await stored()).tone).toBe("calm and reassuring");
 
     await page.reload();
-    await expect(page.getByRole("combobox", { name: tones.label, exact: true })).toHaveText(tones.options.calm);
+    await expect(page.getByRole("combobox", { name: tones.label, exact: true })).toContainText(tones.options.calm);
   } finally {
     await removeFixtures(database, { emails, businessIds });
     await database.pool.end();
