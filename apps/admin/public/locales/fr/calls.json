@@ -141,6 +141,7 @@
     "transcript": {
       "caller": "Appelant",
       "assistant": "Agent",
+      "interrupted": "Interrompu",
       "empty": "Aucun segment de transcription n'est encore disponible pour cet appel."
     },
     "recording": {

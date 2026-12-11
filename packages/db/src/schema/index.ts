@@ -930,6 +930,27 @@ export const contacts = pgTable(
   (table) => [uniqueIndex("contacts_business_phone_unique").on(table.businessId, table.phone).where(sql`${table.phone} is not null`), index("contacts_business_email_idx").on(table.businessId, table.email), uniqueIndex("contacts_business_instagram_unique").on(table.businessId, table.instagramUserId).where(sql`${table.instagramUserId} is not null`)],
 );
 
+// A contact's postal address. A contact has at most one primary address for
+// now; the table leaves room for several labelled ones later.
+export const contactAddresses = pgTable(
+  "contact_addresses",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    contactId: uuid("contact_id").notNull().references(() => contacts.id, { onDelete: "cascade" }),
+    businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+    label: varchar("label", { length: 60 }),
+    isPrimary: boolean("is_primary").default(true).notNull(),
+    streetLines: text("street_lines").array().notNull().default(sql`'{}'::text[]`),
+    city: text("city"),
+    region: text("region"),
+    postalCode: varchar("postal_code", { length: 32 }),
+    // ISO 3166-1 alpha-2, upper case.
+    country: varchar("country", { length: 2 }),
+    ...timestamps,
+  },
+  (table) => [uniqueIndex("contact_addresses_contact_primary_unique").on(table.contactId).where(sql`${table.isPrimary}`), index("contact_addresses_business_idx").on(table.businessId)],
+);
+
 // A contact's keypad PIN for appointment changes, kept apart so the contact row never carries it.
 export const contactPasscodes = pgTable(
   "contact_passcodes",
@@ -1109,6 +1130,8 @@ export const calls = pgTable(
     providerCallId: varchar("provider_call_id", { length: 255 }).notNull(),
     // The carrier that carried a phone call; null for browser calls (migration 0170).
     carrier: varchar("carrier", { length: 32 }),
+    // The carrier's id for a GPT-Live phone call: the Twilio trunk call's CallSid (migration 0251).
+    carrierCallId: varchar("carrier_call_id", { length: 64 }),
     gatewaySessionId: varchar("gateway_session_id", { length: 255 }),
     liveModel: varchar("live_model", { length: 128 }),
     transport: varchar("transport", { length: 32 }).notNull(),
@@ -1202,6 +1225,12 @@ export const transcripts = pgTable(
     confidence: integer("confidence"),
     final: boolean("final").default(false).notNull(),
     revision: integer("revision").default(0).notNull(),
+    // When the line started and ended on the call. Null on lines saved before
+    // they were recorded; created_at is when the line was saved.
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+    // The caller started speaking over this agent line.
+    interrupted: boolean("interrupted").default(false).notNull(),
     expiresAt: timestamp("expires_at", { withTimezone: true }),
     ...timestamps,
   },
@@ -2698,6 +2727,7 @@ export const allTenantTables = [
   onboardingNumberClaimEvents,
   agents,
   contacts,
+  contactAddresses,
   widgetKeys,
   widgetVisitors,
   smsConsentEvents,

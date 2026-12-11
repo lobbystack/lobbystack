@@ -1,9 +1,9 @@
 ---
-title: "Best answering services for small business in 2026"
-seoTitle: "Best answering service for small business: 13 picks, 2026"
-description: "The best answering service for small business in 2026: PATLive for live calls, Smith.ai for AI with people behind it, and AI receptionists from $14. Checked December 7."
+title: "Best answering services for small business, with 2026 quotes"
+seoTitle: "Answering service quote: 13 small business prices, 2026"
+description: "Answering service quote: expect a monthly fee plus a per-minute, per-call or per-caller rate. At 40 calls a month, live plans cost $127 to $497 and AI $25.25 to $99."
 pubDate: 2026-10-09T09:00:00-04:00
-updatedDate: 2026-12-07T09:00:00-05:00
+updatedDate: 2026-12-09T09:00:00-05:00
 author: "LobbyStack Team"
 category: "Comparisons"
 featured: false
@@ -13,7 +13,7 @@ locale: "en"
 canonicalSlug: "best-answering-service-for-small-business"
 ---
 
-The best answering service for small business is PATLive if you want a person on every call, Smith.ai if you want AI with live agents behind it, and an AI receptionist such as AI-Receptionist.com, LobbyStack or Upfirst if cost comes first. At 40 three-minute calls a month, the live plans below cost $127 to $497 and the AI plans $25.25 to $99. For every rate card and the bills at 100 and 200 calls, see [how much an answering service costs](/blog/how-much-does-an-answering-service-cost/).
+The best answering service for small business is PATLive if you want a person on every call, Smith.ai if you want AI with live agents behind it, and an AI receptionist such as AI-Receptionist.com, LobbyStack or Upfirst if cost comes first. At 40 three-minute calls a month, expect an answering service quote of $127 to $497 from the live services below and $25.25 to $99 from the AI ones. For every rate card and the bills at 100 and 200 calls, see [how much an answering service costs](/blog/how-much-does-an-answering-service-cost/).
 
 Prices checked December 7, 2026 on each vendor's own pricing page, in US dollars before tax. Businesses in France can compare euro-priced providers in our guide to [outsourced phone answering in France](/blog/outsourced-phone-answering-france/). LobbyStack wrote this list and sells an AI receptionist, so it appears in the AI section, marked as ours.
 
@@ -162,7 +162,7 @@ An AI receptionist answers with software, then books, transfers or takes a messa
 - **How it bills:** by the second, with no round-up, so a 90-second call uses 1.5 minutes. Calls under 10 seconds and calls the receptionist ends as spam don't count.
 - **Included:** booking from your hours, services and staff into Google Calendar, Cal.com or Calendly, confirmation and 24-hour reminder texts to US and Canadian numbers when the caller agrees, and 20 transfer attempts a month.
 - **Languages:** each call opens in the business's default language, and the receptionist switches when a caller speaks another one, across 70+ languages on OpenAI GPT-Live.
-- **Numbers and setup:** numbers in the US, Canada, the UK, Australia and New Zealand, or forward your current number. Free answers 5 calls at once, Starter 10, and Pro has no limit. There's no setup fee on any plan, and you can cancel anytime with no cancellation fees. The Free plan gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card.
+- **Numbers and setup:** numbers in the US, Canada, Puerto Rico, the UK, Australia and New Zealand, or forward your current number. Free answers 5 calls at once, Starter 10, and Pro has no limit. There's no setup fee on any plan, and you can cancel anytime with no cancellation fees. The Free plan gives you 30 voice minutes a month and a phone number free for 14 days, with no card.
 - **Where it falls short:** no person on the line, no calendar beyond Google Calendar, Cal.com and Calendly, and no practice-management or field-service software sync. Transfers are blind. The AI doesn't reply to texts, and LobbyStack makes no HIPAA claim.
 - **Pick it if** you want every call answered and booked for $30 a month, your own team takes the urgent transfers, and your callers speak many languages.
 
@@ -250,7 +250,7 @@ Some don't. Smith.ai's receptionists don't bill spam when your lines pass Caller
 
 ### Is there a free answering service for small businesses?
 
-No live service in this list is free, and Smith.ai's AI plans start at $50 a month. LobbyStack Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card, and Goodcall offers a free demo agent. Our guide to [AI receptionist cost, including free plans and trials](/blog/ai-receptionist-savings/) lists the rest.
+No live service in this list is free, and Smith.ai's AI plans start at $50 a month. LobbyStack Free gives you 30 voice minutes a month and a phone number free for 14 days, with no card, and Goodcall offers a free demo agent. Our guide to [AI receptionist cost, including free plans and trials](/blog/ai-receptionist-savings/) lists the rest.
 
 ## Verdict
 
@@ -262,4 +262,4 @@ Pick by who must answer your phone.
 
 If you need a person on every call or sync with practice-management or field-service software, LobbyStack isn't the right fit. Pick a live service or one built for your industry.
 
-**[Try LobbyStack free](https://app.lobbystack.com/en/signup).** Add your business details and greeting, then test the receptionist with 30 voice minutes a month and a US or Canadian number free for 14 days, no card needed. To keep the number, Starter costs $30 a month with no setup fee, and you can cancel anytime. Compare plans on [LobbyStack pricing](/pricing/).
+**[Try LobbyStack free](https://app.lobbystack.com/en/signup).** Add your business details and greeting, then test the receptionist with 30 voice minutes a month and a phone number free for 14 days, no card needed. To keep the number, Starter costs $30 a month with no setup fee, and you can cancel anytime. Compare plans on [LobbyStack pricing](/pricing/).

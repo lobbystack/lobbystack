@@ -85,7 +85,7 @@ LobbyStack-ov paket Starter košta 30 dolara mesečno za 150 minuta, zatim 0,20 
 
 Odgovara na sve pozive ili samo na one koje Vaš operater preusmeri, kao što su pozivi van radnog vremena i pozivi koje Vaš tim ne može da primi tokom ispraćaja. Napišite pravilo običnim jezikom, na primer „Ako pozivalac prijavljuje smrt, zabeleži ime pokojnika, mesto i broj pozivaoca, pa prebaci poziv“, i agent ga šalje na Vaš podrazumevani broj za prebacivanje. Dodajte svakog direktora kao zaposlenog sa brojem telefona, i pozivalac koji traži direktora po imenu stiže na telefon tog direktora. Otpremite svoj opšti cenovnik kao PDF i odgovaraće na pitanja o cenama iz njega. Ako prebacivanje ne uspe, LobbyStack može da Vas upozori SMS porukom ili imejlom, i šalje Vam imejlom sažetak svakog poziva na koji odgovori. Recepcioner govori 70+ jezika na OpenAI GPT-Live.
 
-Ograničenja su važna za pogrebno preduzeće. LobbyStack nema raspored dežurstava, pa podrazumevani broj za prebacivanje usmerite na telefon onoga ko je dežuran. Nema integraciju sa softverom za pogrebna preduzeća; pozive i kontakte šalje u Vaše alate preko webhook-ova, REST API-ja i Zapier-a. Ne obaveštava direktora pre prebacivanja, i iza njega ne stoji nijedan recepcioner uživo. Starter uključuje 20 pokušaja prebacivanja mesečno, zatim 0,02 dolara po pokušaju, i prima 10 poziva istovremeno; Pro uključuje 100 pokušaja i nema ograničenje istovremenih poziva. Free Vam daje 30 minuta razgovora mesečno i broj iz SAD ili Kanade besplatno 14 dana, bez kartice.
+Ograničenja su važna za pogrebno preduzeće. LobbyStack nema raspored dežurstava, pa podrazumevani broj za prebacivanje usmerite na telefon onoga ko je dežuran. Nema integraciju sa softverom za pogrebna preduzeća; pozive i kontakte šalje u Vaše alate preko webhook-ova, REST API-ja i Zapier-a. Ne obaveštava direktora pre prebacivanja, i iza njega ne stoji nijedan recepcioner uživo. Starter uključuje 20 pokušaja prebacivanja mesečno, zatim 0,02 dolara po pokušaju, i prima 10 poziva istovremeno; Pro uključuje 100 pokušaja i nema ograničenje istovremenih poziva. Free Vam daje 30 minuta razgovora mesečno i broj telefona besplatno 14 dana, bez kartice.
 
 ## Koliko košta telefonska služba za pogrebna preduzeća?
 
@@ -146,7 +146,7 @@ Preusmerite postojeći broj kod svog operatera, da bi porodice i dalje zvale bro
 
 ### 4. Obavite tri probna poziva
 
-Pozovite svaku službu iz uže selekcije tri puta: porodica prijavljuje smrt kod kuće u 2 ujutru, sestra iz hospisa zove zbog preuzimanja pokojnika, i neko pita koliko košta direktna kremacija. Jedan poziv obavite na španskom ako ga porodice kojima služite govore. Proverite sažetak, koliko je brzo zazvonio pravi telefon i da li se cena poklapa sa cenovnikom. Probe: ASD najmanje 30 dana, Specialty Answering Service 14 dana, Upfirst 14 dana ili 100 poziva, Rosie 7 dana, i LobbyStack Free, sa 30 minuta mesečno i brojem iz SAD ili Kanade besplatno 14 dana.
+Pozovite svaku službu iz uže selekcije tri puta: porodica prijavljuje smrt kod kuće u 2 ujutru, sestra iz hospisa zove zbog preuzimanja pokojnika, i neko pita koliko košta direktna kremacija. Jedan poziv obavite na španskom ako ga porodice kojima služite govore. Proverite sažetak, koliko je brzo zazvonio pravi telefon i da li se cena poklapa sa cenovnikom. Probe: ASD najmanje 30 dana, Specialty Answering Service 14 dana, Upfirst 14 dana ili 100 poziva, Rosie 7 dana, i LobbyStack Free, sa 30 minuta mesečno i brojem telefona besplatno 14 dana.
 
 ## Pitanja o telefonskim službama za pogrebna preduzeća
 

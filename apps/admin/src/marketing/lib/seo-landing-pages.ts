@@ -174,7 +174,7 @@ export const solutionPages: SeoLandingPage[] = [
         title: "What an after-hours answering service costs",
         body: "Live answering services usually bill by the minute or by the call, and some add holiday fees. LobbyStack charges a monthly plan with minutes included, and a minute at 3 a.m. on a holiday costs the same as any other. Say you get 40 after-hours calls a month at about 3 minutes each. That's 120 minutes, which fits in Starter for $30.",
         points: [
-          "Free: 30 voice minutes a month and a US or Canadian number for 14 days, without a card",
+          "Free: 30 voice minutes a month and a phone number for 14 days, without a card",
           "Starter: $30 a month for 150 minutes, then $0.20 a minute",
           "Pro: $100 a month for 500 minutes, then $0.18 a minute",
         ],
@@ -260,7 +260,7 @@ export const solutionPages: SeoLandingPage[] = [
         title: "What a dental AI receptionist costs",
         body: "No plan has a setup fee, and prices are in US dollars. LobbyStack counts usage by the second, and calls under 10 seconds or ended as spam don't count. Annual billing costs 20% less, which brings Starter to $24 a month and Pro to $80. Dental-specific receptionists that publish prices ran from $299 to $1,199 a month when we checked their websites on October 27, 2026.",
         points: [
-          "Free: 30 voice minutes a month and a US or Canadian number for 14 days, without a card",
+          "Free: 30 voice minutes a month and a phone number for 14 days, without a card",
           "Starter: $30 a month for 150 minutes and one number, then $0.20 a minute",
           "Pro: $100 a month for 500 minutes, then $0.18 a minute",
         ],
@@ -613,9 +613,9 @@ export const solutionPages: SeoLandingPage[] = [
     group: "solution",
     slug: "ai-receptionist-for-garage-door-repair",
     path: "/solutions/ai-receptionist-for-garage-door-repair/",
-    title: "AI Receptionist for Garage Door Companies, 24/7 | LobbyStack",
+    title: "AI Receptionist for Garage Door Repair, from $30/mo | LobbyStack",
     description:
-      "An AI receptionist for garage door companies that books broken-spring repairs into your calendar and sends doors stuck open at night to your on-call tech.",
+      "AI receptionist for garage door repair: tells broken-spring callers not to lift the door, books the repair, and rings your tech if a door won't close at night.",
     eyebrow: "Garage door repair",
     h1: "AI receptionist for garage door companies that books the broken spring",
     intro:
@@ -664,9 +664,9 @@ export const solutionPages: SeoLandingPage[] = [
     group: "solution",
     slug: "ai-receptionist-for-appliance-repair",
     path: "/solutions/ai-receptionist-for-appliance-repair/",
-    title: "AI Receptionist for Appliance Repair, 24/7 | LobbyStack",
+    title: "AI Receptionist for Appliance Repair, from $30/mo | LobbyStack",
     description:
-      "An AI front desk for appliance repair: answers 24/7, takes the brand, model and symptoms, quotes your diagnostic fee and books the visit. From $30/month.",
+      "AI receptionist for appliance repair: takes the brand, model and symptoms, quotes your diagnostic fee and books the visit while you're on a job. From $30/month.",
     eyebrow: "Appliance repair",
     h1: "AI receptionist for appliance repair that books the visit with the model number",
     intro:
@@ -715,9 +715,9 @@ export const solutionPages: SeoLandingPage[] = [
     group: "solution",
     slug: "ai-receptionist-for-restoration-companies",
     path: "/solutions/ai-receptionist-for-restoration-companies/",
-    title: "AI Receptionist for Restoration Companies, 24/7 | LobbyStack",
+    title: "AI Receptionist for Restoration Companies, from $30/mo | LobbyStack",
     description:
-      "An AI receptionist for restoration companies that sends active flooding to your on-call crew, saves claim details, and books mold inspections.",
+      "AI receptionist for restoration companies: rings your on-call crew about a 1 a.m. flood, saves the water source and claim number, and books mold inspections.",
     eyebrow: "Restoration",
     h1: "AI receptionist for restoration companies that gets the 1 a.m. flood call to your crew",
     intro:
@@ -766,13 +766,13 @@ export const solutionPages: SeoLandingPage[] = [
     group: "solution",
     slug: "ai-receptionist-for-locksmiths",
     path: "/solutions/ai-receptionist-for-locksmiths/",
-    title: "Locksmith Answering Service with AI, 24/7 | LobbyStack",
+    title: "AI Receptionist for Locksmith Services, from $30/mo | LobbyStack",
     description:
-      "An AI locksmith answering service. LobbyStack quotes your lockout fee, takes the car and location, and transfers lockouts to your on-call locksmith.",
+      "AI receptionist for locksmith services: quotes your lockout fee, takes the car and the spot, and rings your on-call locksmith day or night. From $30/month.",
     eyebrow: "Locksmiths",
-    h1: "Locksmith answering service that quotes your lockout fee and puts the caller through",
+    h1: "AI receptionist for locksmith services that quotes your lockout fee and puts the caller through",
     intro:
-      "A driver is stuck in a parking lot at 11 p.m. with the keys inside. LobbyStack checks that nobody is locked in, takes the car and the location, quotes your after-hours fee, and rings your on-call locksmith. It books rekeys and key fobs for the daytime.",
+      "A driver is stuck in a parking lot at 11 p.m. with the keys inside. LobbyStack, an AI receptionist for locksmiths, checks that nobody is locked in, takes the car and the location, quotes your after-hours fee, and rings your on-call locksmith. It books rekeys and key fobs for the daytime.",
     image: "/illustrations/missed-calls.webp",
     imageAlt:
       "A car lockout call transferred by LobbyStack to a locksmith's on-call tech",
@@ -1096,7 +1096,7 @@ export const solutionPages: SeoLandingPage[] = [
         body: "Forward your current line to LobbyStack, for every call or only the ones you miss and the ones after hours. Your customers dial the number they already know. Starter and Pro also include a number of your own, and you can search Canadian numbers by area code, such as 514, 418 or 819, when the carrier has one available.",
         points: [
           "Forward on busy, on no answer, after hours or all the time",
-          "The free plan includes a US or Canadian number for 14 days",
+          "The free plan includes a phone number for 14 days",
         ],
       },
       {
@@ -1248,7 +1248,7 @@ export const solutionPages: SeoLandingPage[] = [
       {
         question: "How much does it cost?",
         answer:
-          "The free plan includes 30 voice minutes a month and a US or Canadian number for 14 days. Starter costs US$30 a month for 150 minutes and Pro US$100 a month for 500, then US$0.20 and US$0.18 per extra minute. Calls under 10 seconds or ended as spam don't count.",
+          "The free plan includes 30 voice minutes a month and a phone number for 14 days. Starter costs US$30 a month for 150 minutes and Pro US$100 a month for 500, then US$0.20 and US$0.18 per extra minute. Calls under 10 seconds or ended as spam don't count.",
       },
     ],
     faqHeading: "Questions about AI receptionists for renovation contractors",

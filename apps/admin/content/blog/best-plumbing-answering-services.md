@@ -139,7 +139,7 @@ LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute
 
 The receptionist speaks 70+ languages on OpenAI GPT-Live, including Spanish and Serbian. You tell it which calls count as urgent, such as water that won't stop or sewage coming up a drain, and it transfers them to your transfer number. If the transfer doesn't go through, it tells the caller, offers to take a message, and your team can get a "Live call transfer failed" alert. It books into Google Calendar, Cal.com or Calendly and, when the caller agrees, texts a confirmation and a 24-hour reminder to US and Canadian numbers. Every call leaves a summary, transcript and recording in the dashboard, and you get an email when it takes a message.
 
-It doesn't sync with ServiceTitan, Housecall Pro or Jobber, and it books only into Google Calendar, Cal.com or Calendly. Urgent calls go to your transfer number with no briefing, and you get no on-call rotation. No human agents back it up, and the AI doesn't reply to texts. Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, with no card. See how it handles urgent calls on the [AI receptionist for plumbers](/solutions/ai-receptionist-for-plumbers/) page.
+It doesn't sync with ServiceTitan, Housecall Pro or Jobber, and it books only into Google Calendar, Cal.com or Calendly. Urgent calls go to your transfer number with no briefing, and you get no on-call rotation. No human agents back it up, and the AI doesn't reply to texts. Free gives you 30 voice minutes a month and a phone number free for 14 days, with no card. See how it handles urgent calls on the [AI receptionist for plumbers](/solutions/ai-receptionist-for-plumbers/) page.
 
 ## How much does an answering service for plumbers cost?
 
@@ -229,7 +229,7 @@ Pull call counts and average call length for your busiest and quietest months fr
 
 ### 2. Place three test calls before you sign
 
-Call each finalist three times: a 2 a.m. burst pipe with water still running, a sewer backup in a basement, and a water heater quote. Make one of them in Spanish if your customers speak it. Check who answered, what the summary said, and whether the on-call plumber got the call. Trials: PATLive 14 days, SAS 14 days or 200 minutes, Rosie 7 days, free trials at MAP and Housecall Pro, a 30-day money-back guarantee on Smith.ai's AI Basic plan, and LobbyStack Free, with 30 minutes a month and a US or Canadian number free for 14 days.
+Call each finalist three times: a 2 a.m. burst pipe with water still running, a sewer backup in a basement, and a water heater quote. Make one of them in Spanish if your customers speak it. Check who answered, what the summary said, and whether the on-call plumber got the call. Trials: PATLive 14 days, SAS 14 days or 200 minutes, Rosie 7 days, free trials at MAP and Housecall Pro, a 30-day money-back guarantee on Smith.ai's AI Basic plan, and LobbyStack Free, with 30 minutes a month and a phone number free for 14 days.
 
 ### 3. Read the terms for billing and fees
 
@@ -243,7 +243,7 @@ Forward your existing number from your carrier for overflow, after-hours or ever
 
 ### Is there a free answering service for plumbers?
 
-No live service in this list is free; trials come closest. Smith.ai's AI plans start at $50 a month for 25 calls, then $3.00 a call. LobbyStack Free gives you 30 voice minutes a month and a US or Canadian number free for 14 days, so it can answer your business line for two weeks if you forward it.
+No live service in this list is free; trials come closest. Smith.ai's AI plans start at $50 a month for 25 calls, then $3.00 a call. LobbyStack Free gives you 30 voice minutes a month and a phone number free for 14 days, so it can answer your business line for two weeks if you forward it.
 
 ### Can I use an answering service only after hours?
 

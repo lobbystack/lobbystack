@@ -15,7 +15,16 @@ import { LiveLatencyTracker, type LiveCallLatency } from "./latency";
 import { composeLiveAnswer, readLiveReply, withMessageOfferNote, type LiveReply } from "./messageOffer";
 import { RecentEventIds } from "./sidebandEvents";
 
-type Turn = { role: "caller" | "agent"; text: string; endMs: number };
+// Times are on the session timeline. interrupted marks an agent turn the
+// caller started speaking over.
+type Turn = { role: "caller" | "agent"; text: string; startMs: number; endMs: number; interrupted?: boolean };
+
+/**
+ * What happened to the question a structured answer said the business's
+ * information doesn't answer: there was none, it was saved for the team, or
+ * it was dropped because no search ran in the request or the last one failed.
+ */
+export type UnansweredQuestionOutcome = "none" | "saved" | "dropped_no_search" | "dropped_search_unavailable";
 
 export type DelegationTiming = {
   delegationId: string;
@@ -40,6 +49,7 @@ export type DelegationTiming = {
   superseded: boolean;
   /** The agent ended the call, so the result went to GPT-Live as silent background. */
   endedCall: boolean;
+  unansweredQuestion: UnansweredQuestionOutcome;
   /** Tokens across the agent's model steps, when the generation finished. */
   usage?: LanguageModelUsage;
 };
@@ -88,8 +98,13 @@ export type LiveCallSummary = {
   firstEventMs?: number;
 };
 
-/** A finished stretch of speech by one side, numbered in call order. */
-export type LiveCallTurn = { sequence: number; speaker: "caller" | "assistant"; text: string };
+/**
+ * A finished stretch of speech by one side, numbered in call order.
+ * startedAt and endedAt are wall-clock times, left out until the worker can
+ * place the session timeline. interrupted marks an agent turn the caller
+ * started speaking over.
+ */
+export type LiveCallTurn = { sequence: number; speaker: "caller" | "assistant"; text: string; startedAt?: Date; endedAt?: Date; interrupted: boolean };
 
 export type LiveCallTimeout = "silence_timeout" | "duration_limit";
 /** Why the worker ends a call that's still going: a timeout, or the worker restarting. */
@@ -312,6 +327,10 @@ const TOP_UP_RETRY_MS = 10_000;
 const TRANSFER_OUTCOME_MS = 70_000;
 // Actions the next request sees, newest last.
 const MAX_REMEMBERED_ACTIONS = 10;
+// The saved questions each request sees, and the length of each, which is
+// what the list of unanswered questions keeps of one.
+const MAX_SAVED_QUESTIONS = 10;
+const MAX_SAVED_QUESTION_CHARS = 300;
 // A PIN typed on the keypad ends at the pound key, at the longest PIN length,
 // or this long after the last key once it's as long as the shortest PIN.
 const PASSCODE_KEY_GAP_MS = 6_000;
@@ -419,20 +438,31 @@ function unstructuredReply(error: unknown): LiveReply {
 
 /**
  * The question a structured answer says the business's information doesn't
- * answer, to save for the team. Only after a search in the same request found
- * passages: with no search, the answer judged from the profile alone, as on a
- * call that said Teams forwarding wasn't covered when the Help Center covers
- * it. Any search in the request that found nothing saved its query already,
- * and a request saves one question. A last search that failed says nothing
- * about what the business's information covers.
+ * answer, and whether to save it for the team. Only after a search in the
+ * same request: with no search, the answer judged from the profile alone, as
+ * on a call that said Teams forwarding wasn't covered when the Help Center
+ * covers it. A search that found nothing saves nothing on a call (see
+ * createAgentTools), so the answer decides: one that answers from the profile
+ * leaves the field empty. A last search that failed says nothing about what
+ * the business's information covers, unless an earlier one found nothing.
+ *
+ * With no structured answer, nothing judged the search: the request ended on
+ * a saved message or another direct tool answer, failed, or the caller hung
+ * up first. A search that found nothing then saves its query, as it does in a
+ * chat, so the gap isn't lost.
  */
-function unansweredQuestion(reply: LiveReply, steps: StepLike[]): string | undefined {
-  if (typeof reply !== "object" || !reply.unansweredQuestion?.trim()) return undefined;
-  const outcomes = steps.flatMap((step) => step.toolResults)
+function unansweredQuestion(reply: LiveReply, steps: StepLike[]): { outcome: UnansweredQuestionOutcome; question?: string } {
+  const searches = steps.flatMap((step) => step.toolResults as Array<{ toolName: string; input?: unknown; output: unknown }>)
     .filter((result) => result.toolName === "searchKnowledge")
-    .map((result) => (result.output as { outcome?: unknown } | null | undefined)?.outcome);
-  if (!outcomes.length || outcomes.includes("empty") || outcomes.at(-1) === "unavailable") return undefined;
-  return reply.unansweredQuestion.trim();
+    .map((result) => ({ outcome: (result.output as { outcome?: unknown } | null | undefined)?.outcome, query: (result.input as { query?: unknown } | null | undefined)?.query }));
+  if (typeof reply !== "object") {
+    const query = searches.find((search) => search.outcome === "empty" && typeof search.query === "string" && search.query.trim())?.query as string | undefined;
+    return query ? { outcome: "saved", question: query.trim() } : { outcome: "none" };
+  }
+  if (!reply.unansweredQuestion?.trim()) return { outcome: "none" };
+  if (!searches.length) return { outcome: "dropped_no_search" };
+  if (searches.at(-1)!.outcome === "unavailable" && !searches.some((search) => search.outcome === "empty")) return { outcome: "dropped_search_unavailable" };
+  return { outcome: "saved", question: reply.unansweredQuestion.trim() };
 }
 
 function endsCall(steps: StepLike[]): boolean {
@@ -526,6 +556,9 @@ export class LiveCallController {
   private messageOffered = false;
   private readonly completedActions: string[] = [];
   private latestLookup: string | undefined;
+  // Questions this call saved for the team. Each request decides its own, so
+  // a caller who asked again in other words put a second row on the list.
+  private readonly savedQuestions: string[] = [];
   // A PIN the caller is typing on the keypad, and the latest check's result,
   // which the next request sees.
   private passcode: { check: KeypadPasscodeCheck; digits: string; checking: boolean; timer?: ReturnType<typeof setTimeout> } | undefined;
@@ -617,7 +650,7 @@ export class LiveCallController {
     on("session.output_transcript.delta", (event) => {
       if (event.delta.trim()) this.heardSpeech(event.end_ms);
       this.measure(() => this.latency.agentTranscript(event.start_ms, event.end_ms));
-      this.appendTranscript("agent", event.delta, event.end_ms);
+      this.appendTranscript("agent", event.delta, event.end_ms, event.start_ms);
       this.watchForMissedGoodbye();
     });
     // OpenAI reflects output audio to the sideband with timeline offsets, but
@@ -660,7 +693,7 @@ export class LiveCallController {
         return;
       }
       const now = this.timelineNow();
-      this.appendTranscript("caller", this.maskKeypad ? " [pressed a key]" : ` [pressed ${event.event}]`, now, now);
+      this.appendTranscript("caller", this.maskKeypad ? " [pressed a key]" : ` [pressed ${event.event}]`, now, now, true);
     });
     // OpenAI documents these for outbound SIP legs. A REFER makes the carrier
     // dial one, so after a REFER they report whether the destination answered.
@@ -1243,7 +1276,7 @@ export class LiveCallController {
     const digits = passcode.digits;
     passcode.digits = "";
     const now = this.timelineNow();
-    this.appendTranscript("caller", " [typed a PIN]", now, now);
+    this.appendTranscript("caller", " [typed a PIN]", now, now, true);
     let outcome: KeypadPasscodeOutcome;
     try {
       outcome = await passcode.check(digits);
@@ -1391,11 +1424,19 @@ export class LiveCallController {
     const ready = includeLast ? this.turns.length : this.turns.length - 1;
     for (; this.emittedTurns < ready; this.emittedTurns += 1) {
       const turn = this.turns[this.emittedTurns]!;
-      this.options.onTurn?.({ sequence: this.emittedTurns + 1, speaker: turn.role === "caller" ? "caller" : "assistant", text: turn.text });
+      const startedAt = this.wallClock(turn.startMs);
+      const endedAt = this.wallClock(turn.endMs);
+      this.options.onTurn?.({ sequence: this.emittedTurns + 1, speaker: turn.role === "caller" ? "caller" : "assistant", text: turn.text, ...(startedAt ? { startedAt } : {}), ...(endedAt ? { endedAt } : {}), interrupted: turn.interrupted === true });
     }
   }
 
-  private appendTranscript(role: Turn["role"], delta: string, endMs: number, startMs?: number): void {
+  /** A session timeline position as a wall-clock time, once the timeline is placed. */
+  private wallClock(timelineMs: number): Date | undefined {
+    if (this.timelineOrigin === undefined) return undefined;
+    return new Date(Math.round(Date.now() - performance.now() + this.timelineOrigin + timelineMs));
+  }
+
+  private appendTranscript(role: Turn["role"], delta: string, endMs: number, startMs?: number, keypad = false): void {
     if (role === "caller") this.silenceCheckIns = 0;
     if (role === "caller" && delta.trim()) this.silenceArmed = true;
     this.resetSilenceTimer();
@@ -1404,7 +1445,12 @@ export class LiveCallController {
       last.text += delta;
       last.endMs = endMs;
     } else {
-      this.turns.push({ role, text: delta, endMs });
+      const turnStartMs = startMs ?? endMs;
+      // The caller started while the agent was still speaking. Their
+      // transcript can arrive after a reply to it has begun, so a start
+      // before the agent's turn doesn't count.
+      if (role === "caller" && !keypad && last && turnStartMs >= last.startMs && turnStartMs < Math.max(last.endMs, this.lastSpeechEndMs)) last.interrupted = true;
+      this.turns.push({ role, text: delta, startMs: turnStartMs, endMs });
       this.emitFinishedTurns(false);
     }
     if (role !== "caller") return;
@@ -1448,6 +1494,7 @@ export class LiveCallController {
       this.latestLookup ? `Latest lookup in this call. Reuse it while it still answers the request:\n${this.latestLookup}` : "",
       this.latestPasscode ? `Keypad PIN check in this call. The caller typed the PIN on the keypad, so it isn't in the conversation:\n${this.latestPasscode}` : "",
       this.unheardResults.length ? `Results of earlier requests the caller hasn't heard, because they asked something else first. Include them if they still matter:\n${this.unheardResults.map((result) => `- ${result}`).join("\n")}` : "",
+      this.savedQuestions.length ? `Questions this call already put on the team's list of unanswered questions. When the caller asks about one of them again, in other words or in more detail, leave it out of unansweredQuestion:\n${this.savedQuestions.map((question) => `- ${question}`).join("\n")}` : "",
       // Each request runs on its own, so each unanswered one used to end with
       // a new message offer, which GPT-Live read aloud.
       "The voice model handed you the caller's most recent request. Handle that request; earlier requests are already answered. Return the relevant facts, the request's current status, and the next step. When the conversation above already has an offer to take a message, the next step isn't another one, unless the caller asks to leave a message or to reach the team.",
@@ -1496,6 +1543,18 @@ export class LiveCallController {
     return composeLiveAnswer(reply, messageOffered);
   }
 
+  // An agent without the recorder, such as a prospect demo's, saves nothing.
+  private saveQuestion(agent: ConversationAgent, found: { outcome: UnansweredQuestionOutcome; question?: string }): UnansweredQuestionOutcome {
+    if (!agent.saveUnansweredQuestion) return "none";
+    if (found.question) {
+      agent.saveUnansweredQuestion(found.question);
+      // One line each, as long as the list keeps it, and only the latest few.
+      this.savedQuestions.push(found.question.replace(/\s+/gu, " ").slice(0, MAX_SAVED_QUESTION_CHARS));
+      this.savedQuestions.splice(0, Math.max(0, this.savedQuestions.length - MAX_SAVED_QUESTIONS));
+    }
+    return found.outcome;
+  }
+
   private async handleDelegation(event: DelegationCreatedEvent): Promise<void> {
     const delegationId = event.delegation.id;
     const revision = ++this.latestRevision;
@@ -1528,6 +1587,7 @@ export class LiveCallController {
       // A saved message counts even when GPT-Live never hears this answer.
       let savedMessage = false;
       let usage: LanguageModelUsage | undefined;
+      let unanswered: UnansweredQuestionOutcome = "none";
       const stepMs: number[] = [];
       const steps: StepLike[] = [];
       let toolMs = 0;
@@ -1576,8 +1636,7 @@ export class LiveCallController {
         if (tookMessage(result.steps as unknown as StepLike[])) savedMessage = messageOffered = true;
         let text: string;
         const reply = direct ?? readLiveReply(structuredOutput(result), result.text);
-        const question = unansweredQuestion(reply, result.steps as unknown as StepLike[]);
-        if (question) agent.saveUnansweredQuestion?.(question);
+        unanswered = this.saveQuestion(agent, unansweredQuestion(reply, result.steps as unknown as StepLike[]));
         ({ text, messageOffered } = this.replyText(reply, ended, messageOffered));
         if (text) answer = fitToAppend(text);
         else failed = true;
@@ -1586,13 +1645,15 @@ export class LiveCallController {
         ended = endsCall(steps);
         // A step before the failure may have booked or saved something, so the next request must know.
         this.rememberResults(steps);
-        if (this.abort.signal.aborted) return;
-        if (tookMessage(steps)) savedMessage = messageOffered = true;
         // A model that wrote plain sentences, or JSON the SDK couldn't read,
         // instead of the structured answer still answered.
         const unreadReply = ended ? undefined : unstructuredReply(error);
-        const question = unansweredQuestion(unreadReply, steps);
-        if (question) (await this.ready).agent.saveUnansweredQuestion?.(question);
+        // Before the return below: a gap an empty search found is saved even
+        // when the caller hung up before the answer.
+        const found = unansweredQuestion(unreadReply, steps);
+        unanswered = found.question ? this.saveQuestion((await this.ready).agent, found) : found.outcome;
+        if (this.abort.signal.aborted) return;
+        if (tookMessage(steps)) savedMessage = messageOffered = true;
         const unread = ended ? { text: "", messageOffered } : this.replyText(unreadReply, false, messageOffered);
         if (unread.text) {
           failed = false;
@@ -1650,6 +1711,7 @@ export class LiveCallController {
         failed,
         superseded,
         endedCall: ended,
+        unansweredQuestion: unanswered,
         ...(usage ? { usage } : {}),
       };
       this.delegations.push(timing);

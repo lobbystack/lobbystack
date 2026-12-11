@@ -57,7 +57,7 @@ export function createConversationAgent(input: {
   // a step of its own on top: saving never costs the reply.
   const stopWhen: Array<StopCondition<ToolSet>> = [({ steps }) => steps.length >= stepBudget(steps), ({ steps }) => repliedWhileSaving(steps.at(-1))];
   if (input.directToolAnswers) stopWhen.push(({ steps }) => directToolAnswer(steps.at(-1)) !== undefined);
-  const tools = createAgentTools(input.context);
+  const tools = createAgentTools(input.context, { savesInAnswer: Boolean(input.structuredLiveAnswers) });
   // With structured answers, the question goes in the answer instead of a tool call.
   const savesInAnswer = Boolean(input.structuredLiveAnswers && tools[SAVE_TOOL]);
   if (savesInAnswer) delete tools[SAVE_TOOL];

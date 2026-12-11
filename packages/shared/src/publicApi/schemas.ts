@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { billingPlanSlugs } from "../billing";
+import { ADDRESS_COUNTRY_CODES } from "../countries";
 import { interfaceLocales, runtimeLocales } from "../locales";
 import { partnerAccessLevels } from "../partners";
 import { CHANNEL_RULE_CONTENT_CALL_MAX_LENGTH, ruleChannels } from "../ruleChannels";
@@ -651,12 +652,33 @@ export const apiCallSchema = z.object({
 export const apiTranscriptEntrySchema = z.object({
   speaker: z.enum(["caller", "receptionist", "other"]),
   text: z.string(),
-  at: timestamp,
+  at: timestamp.describe("When the line started, as an ISO 8601 timestamp in UTC. Lines saved before December 2026 give when the line was saved instead, which can be several seconds after it ended."),
+  interrupted: z.boolean().describe("The caller started speaking before the receptionist finished this line. Always false on caller lines."),
 });
 
 export const apiCallDetailSchema = apiCallSchema.extend({
   transcript: z.array(apiTranscriptEntrySchema),
 });
+
+export const CONTACT_ADDRESS_MAX_LINES = 3;
+
+export const apiContactAddressSchema = z.object({
+  lines: z.array(z.string()).describe("Street lines, in order. Empty when none is set."),
+  city: z.string().nullable(),
+  region: z.string().nullable().describe("State, province or region."),
+  postal_code: z.string().nullable(),
+  country: z.string().nullable().describe("ISO 3166-1 alpha-2 country code, such as CA or FR."),
+});
+
+const addressText = (max: number) => z.string().trim().max(max).nullable().optional();
+
+export const apiContactAddressInputSchema = z.strictObject({
+  lines: z.array(z.string().trim().max(200)).max(CONTACT_ADDRESS_MAX_LINES).optional().describe(`Street lines, in order, up to ${CONTACT_ADDRESS_MAX_LINES}. Empty lines are dropped.`),
+  city: addressText(120),
+  region: addressText(120).describe("State, province or region."),
+  postal_code: addressText(32),
+  country: z.enum(ADDRESS_COUNTRY_CODES).nullable().optional().describe("ISO 3166-1 alpha-2 country code in capitals, such as CA or FR."),
+}).describe("The contact's postal address. Every field is optional; empty fields are dropped, and an address with no field left is removed.");
 
 export const apiContactSchema = z.object({
   id,
@@ -665,6 +687,7 @@ export const apiContactSchema = z.object({
   email: z.string().nullable(),
   locale: z.string().nullable(),
   timezone: z.string().nullable(),
+  address: apiContactAddressSchema.nullable().describe("The contact's postal address. null: none is set."),
   passcode: z.object({
     set_at: timestamp,
     locked: z.boolean().describe(`true after ${CONTACT_PASSCODE_LOCK_ATTEMPTS} wrong PINs in a row, even across calls. A locked PIN works again only once a new one is set.`),
@@ -679,6 +702,7 @@ export const apiContactCreateSchema = z.strictObject({
   email: z.email().max(320).optional(),
   locale: contactLocale.optional(),
   timezone: z.string().trim().min(1).max(80).optional(),
+  address: apiContactAddressInputSchema.optional(),
 }).refine((value) => Boolean(value.phone || value.email), { error: "Provide a phone or an email.", path: ["phone"] });
 
 export const apiContactUpdateSchema = z.strictObject({
@@ -687,6 +711,7 @@ export const apiContactUpdateSchema = z.strictObject({
   email: z.email().max(320).nullable().optional(),
   locale: contactLocale.nullable().optional(),
   timezone: z.string().trim().min(1).max(80).nullable().optional(),
+  address: apiContactAddressInputSchema.nullable().optional().describe("Replaces the whole address: fields left out are cleared. null removes it."),
 });
 
 const contactPasscode = z.string()
@@ -1015,6 +1040,8 @@ export type ApiCallDetail = z.infer<typeof apiCallDetailSchema>;
 export type ApiContact = z.infer<typeof apiContactSchema>;
 export type ApiContactCreate = z.infer<typeof apiContactCreateSchema>;
 export type ApiContactUpdate = z.infer<typeof apiContactUpdateSchema>;
+export type ApiContactAddress = z.infer<typeof apiContactAddressSchema>;
+export type ApiContactAddressInput = z.infer<typeof apiContactAddressInputSchema>;
 export type ApiContactPasscodesUpdate = z.infer<typeof apiContactPasscodesUpdateSchema>;
 export type ApiContactPasscodesGenerate = z.infer<typeof apiContactPasscodesGenerateSchema>;
 export type ApiGeneratedContactPasscodes = z.infer<typeof apiGeneratedContactPasscodesSchema>;

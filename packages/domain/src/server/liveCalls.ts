@@ -1,6 +1,6 @@
 import { and, asc, eq, gt, isNotNull, isNull, lt, sql } from "drizzle-orm";
 
-import { billingUsageEvents, calls, contacts, enqueueOutbox, transcripts, withBusinessTransaction, type NewOutboxMessage } from "@lobbystack/db";
+import { billingUsageEvents, calls, contacts, enqueueOutbox, phoneNumbers, transcripts, withBusinessTransaction, type NewOutboxMessage } from "@lobbystack/db";
 import { LIVE_MODEL, MAX_PHONE_CALL_MS } from "@lobbystack/shared";
 
 import { reserveOutboundCallAttempt } from "./billing";
@@ -68,8 +68,9 @@ const DISPOSITIONS: Record<LiveCallEnd, string> = {
  * delivery, from the call's first delivery. Omit `from` when the caller
  * withheld their number.
  */
-export async function startLivePhoneCall(context: DomainContext, input: { businessId: string; sessionId: string; from?: string | undefined; to: string }) {
+export async function startLivePhoneCall(context: DomainContext, input: { businessId: string; sessionId: string; from?: string | undefined; to: string; carrierCallId?: string | undefined }) {
   const call = await startCall(context, {
+    ...(input.carrierCallId ? { carrierCallId: input.carrierCallId } : {}),
     businessId: input.businessId,
     provider: LIVE_CALL_PROVIDER,
     providerCallId: input.sessionId,
@@ -147,10 +148,20 @@ export async function markLiveCallMediaStarted(context: DomainContext, input: { 
 }
 
 /** Saves one finished turn of the conversation. */
-export async function saveLiveCallTurn(context: DomainContext, input: { businessId: string; callId: string; sequence: number; speaker: "caller" | "assistant"; text: string }) {
+export async function saveLiveCallTurn(context: DomainContext, input: { businessId: string; callId: string; sequence: number; speaker: "caller" | "assistant"; text: string; startedAt?: Date; endedAt?: Date; interrupted?: boolean }) {
   const text = input.text.trim();
   if (!text) return;
-  await upsertTranscript(context, { businessId: input.businessId, callId: input.callId, sequence: input.sequence, speaker: input.speaker, text, final: true });
+  await upsertTranscript(context, {
+    businessId: input.businessId,
+    callId: input.callId,
+    sequence: input.sequence,
+    speaker: input.speaker,
+    text,
+    final: true,
+    ...(input.startedAt ? { startedAt: input.startedAt } : {}),
+    ...(input.endedAt ? { endedAt: input.endedAt } : {}),
+    ...(input.interrupted ? { interrupted: true } : {}),
+  });
 }
 
 /**
@@ -169,11 +180,56 @@ export async function prepareLiveCallTransfer(context: DomainContext, input: { b
 }
 
 /**
+ * How long a transferred call may run. A REFER hands the caller to a carrier
+ * leg that no TwiML or session timer limits, so a worker job ends that leg
+ * this long after the transfer. See docs/voice/runtime.md.
+ */
+export const TRANSFERRED_CALL_MAX_MS = 30 * 60_000;
+
+/**
  * Records a transfer's progress. `referred` means OpenAI accepted the REFER,
  * not that anyone answered: only `completed` says the destination picked up.
+ * Either one queues the job that ends the transferred leg after
+ * TRANSFERRED_CALL_MAX_MS, once per call, for calls that know their carrier call.
  */
 export async function recordLiveCallTransferResult(context: DomainContext, input: { businessId: string; callId: string; state: "referred" | "completed" | "failed" }) {
   await setTransferState(context, { businessId: input.businessId, callId: input.callId, transferState: input.state });
+  if (input.state === "failed") return;
+  await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
+    const [call] = await tx.select({ carrierCallId: calls.carrierCallId }).from(calls).where(and(eq(calls.id, input.callId), eq(calls.businessId, input.businessId))).limit(1);
+    if (!call?.carrierCallId) return;
+    await enqueueOutbox(tx, transferCapJob({ businessId: input.businessId, callId: input.callId, availableAt: new Date(Date.now() + TRANSFERRED_CALL_MAX_MS) }));
+  });
+}
+
+/** The outbox job that ends a call's transferred carrier legs. One per call; the job waits for a leg that started later. */
+export function transferCapJob(input: { businessId: string; callId: string; availableAt: Date }): NewOutboxMessage {
+  return {
+    topic: "call.capTransfer",
+    businessId: input.businessId,
+    aggregateType: "call",
+    aggregateId: input.callId,
+    dedupeKey: `call:${input.callId}:transfer-cap`,
+    payload: { callId: input.callId },
+    availableAt: input.availableAt,
+  };
+}
+
+/**
+ * What the transfer cap job needs to find a call's transferred legs: the
+ * carrier, the carrier's id for the call, and the carrier ids of the
+ * business's own numbers, so a leg on any other number is never touched.
+ * Null for a call without a carrier call id.
+ */
+export async function loadTransferredCall(context: DomainContext, input: { businessId: string; callId: string }): Promise<{ carrier: string; carrierCallId: string; providerPhoneIds: string[] } | null> {
+  return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
+    const [call] = await tx.select({ carrier: calls.carrier, carrierCallId: calls.carrierCallId }).from(calls).where(and(eq(calls.id, input.callId), eq(calls.businessId, input.businessId), eq(calls.provider, LIVE_CALL_PROVIDER), eq(calls.transport, "voice"))).limit(1);
+    if (!call?.carrierCallId) return null;
+    const carrier = call.carrier ?? "twilio";
+    // Released numbers too: the call came in on the number the business held then.
+    const numbers = await tx.select({ providerPhoneId: phoneNumbers.providerPhoneId }).from(phoneNumbers).where(and(eq(phoneNumbers.businessId, input.businessId), eq(phoneNumbers.carrier, carrier), isNotNull(phoneNumbers.providerPhoneId)));
+    return { carrier, carrierCallId: call.carrierCallId, providerPhoneIds: numbers.flatMap((number) => number.providerPhoneId ? [number.providerPhoneId] : []) };
+  });
 }
 
 /** Blocks the caller after an abusive call so the next call is hung up. A caller without a number can't be blocked. */

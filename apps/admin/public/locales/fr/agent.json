@@ -351,6 +351,16 @@
         "use": "Utiliser cette voix"
       }
     },
+    "tone": {
+      "label": "Ton",
+      "options": {
+        "professional": "Professionnel",
+        "warmDirect": "Chaleureux et direct",
+        "professionalFriendly": "Professionnel et cordial",
+        "casual": "Amical et détendu",
+        "calm": "Calme et rassurant"
+      }
+    },
     "timezone": {
       "label": "Fuseau horaire de l’entreprise",
       "hint": "Sert à vos horaires et à l'heure des rendez-vous.",

@@ -36,6 +36,7 @@ import {
   apiBusinessUpdateSchema,
   apiCallDetailSchema,
   apiCallSchema,
+  apiContactAddressInputSchema,
   apiContactCreateSchema,
   apiContactSchema,
   apiContactUpdateSchema,
@@ -163,7 +164,7 @@ const knowledgeTypes = ["faq", "text"] as const;
 // this body for idempotency, so a retry on either replays the first result.
 type Args = Record<string, unknown>;
 const pick = (input: Args, keys: string[]) => defined(Object.fromEntries(keys.map((key) => [key, input[key]])));
-const contactBody = (input: Args) => pick(input, ["name", "phone", "email", "locale", "timezone"]);
+const contactBody = (input: Args) => pick(input, ["name", "phone", "email", "locale", "timezone", "address"]);
 const bookingBody = (input: Args) => pick(input, ["service_id", "starts_at", "contact_id", "contact_phone", "contact_name", "staff_id", "sms_consent"]);
 const knowledgeBody = (input: Args) => (input.type === "faq" ? pick(input, ["type", "question", "answer"]) : pick(input, ["type", "title", "content"]));
 
@@ -268,6 +269,7 @@ export const handWrittenMcpTools: McpTool[] = [
       email: z.string().optional().describe("Email address."),
       locale: z.enum(SUPPORTED_LOCALES).optional().describe("Language for the contact's reminders and confirmations: en, fr, es or sr."),
       timezone: z.string().optional().describe("IANA time zone, for example America/Toronto."),
+      address: apiContactAddressInputSchema.optional(),
       idempotency_key: idempotencyKeyInput,
     }),
     outputSchema: contractSchema(apiContactSchema),
@@ -276,7 +278,7 @@ export const handWrittenMcpTools: McpTool[] = [
   }),
   tool({
     title: "Update a contact",
-    description: "Changes a contact's details. Send only the fields to change. Set name, email, locale or timezone to null to clear them. The phone number can be changed but not cleared.",
+    description: "Changes a contact's details. Send only the fields to change. Set name, email, locale, timezone or address to null to clear them. The phone number can be changed but not cleared.",
     operation: "updateContact",
     annotations: updates,
     inputSchema: z.object({
@@ -286,6 +288,7 @@ export const handWrittenMcpTools: McpTool[] = [
       email: z.string().nullable().optional().describe("Email address, or null to clear it."),
       locale: z.enum(SUPPORTED_LOCALES).nullable().optional().describe("Language for the contact's reminders and confirmations (en, fr, es or sr), or null to clear it."),
       timezone: z.string().nullable().optional().describe("IANA time zone, or null to clear it."),
+      address: apiContactAddressInputSchema.nullable().optional().describe("The postal address, which replaces the whole saved one: fields left out are cleared. null removes it."),
     }),
     outputSchema: contractSchema(apiContactSchema),
     run: async ({ context, caller, operations }, input) => {

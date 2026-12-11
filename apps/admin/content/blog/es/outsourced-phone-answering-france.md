@@ -13,7 +13,7 @@ locale: "es"
 canonicalSlug: "outsourced-phone-answering-france"
 ---
 
-Una **secretaria virtual** cuesta en Francia de €50 a €118.60 al mes sin IVA por 40 llamadas, y de €100 a €238 por 100 llamadas, en los cuatro proveedores franceses cuyos precios publicados permiten calcular la factura (octubre de 2026). Una recepcionista con IA como LobbyStack atiende 40 llamadas por $30, pero sin número francés.
+Una **secretaria virtual** cuesta en Francia de €50 a €118.60 al mes sin IVA por 40 llamadas, y de €100 a €238 por 100 llamadas, en los cuatro proveedores franceses cuyos precios publicados permiten calcular la factura (octubre de 2026). Una recepcionista con IA como LobbyStack atiende 40 llamadas por $30 y le da un número francés cuando el operador aprueba los documentos de su empresa.
 
 **Precios revisados el 10 de octubre de 2026** en el sitio de cada proveedor, sin IVA (HT) salvo que se indique. En Francia este servicio se llama «standard téléphonique externalisé», «permanence téléphonique» o «télésecrétariat». LobbyStack escribió esta guía y vende una recepcionista con IA: aparece en una sola fila, al final, con sus límites para una empresa ubicada en Francia.
 
@@ -87,8 +87,8 @@ El plan Starter de LobbyStack cuesta $30 al mes por 150 minutos, luego $0.20 por
 
 ### Lo que debe saber antes de usarla desde Francia
 
-- **Sin número francés.** LobbyStack ofrece números en Estados Unidos, Canadá, Puerto Rico, Reino Unido, Australia y Nueva Zelanda. Usted conserva su número francés y lo desvía a su número de LobbyStack.
-- **El desvío sale al extranjero.** Su operador cobra el tramo desviado de cada llamada como una llamada al país de su número de LobbyStack, salvo que su plan incluya ese destino. El Forfait Free 5G+, por ejemplo, incluye llamadas a móviles de Estados Unidos y Canadá, pero su página no dice nada de los desvíos. Pida el precio exacto a su operador antes de activar el desvío. Su cliente sigue pagando una llamada a su número francés, como antes.
+- **Un número francés pide documentos.** En el paso del número, usted envía los datos de registro de su empresa y documentos como un extracto Kbis, y el operador suele revisarlos en 3 días hábiles. El número cuesta lo que el operador cobra cada mes, aparte de su plan. Los números de Estados Unidos, Canadá, Puerto Rico, Reino Unido, Australia y Nueva Zelanda no piden documentos. En ambos casos, usted conserva su número actual y lo desvía a su número de LobbyStack.
+- **El desvío al extranjero.** Con un número de LobbyStack fuera de Francia, su operador cobra el tramo desviado de cada llamada como una llamada a ese país, salvo que su plan incluya ese destino. El Forfait Free 5G+, por ejemplo, incluye llamadas a móviles de Estados Unidos y Canadá, pero su página no dice nada de los desvíos. Pida el precio exacto a su operador antes de activar el desvío. Su cliente sigue pagando una llamada a su número francés, como antes.
 - **Facturación en dólares.** LobbyStack factura en dólares estadounidenses. El monto en euros depende del tipo de cambio y de las comisiones de su banco.
 - **Sin SMS a móviles franceses.** Las confirmaciones de cita y el recordatorio 24 horas antes solo llegan a números de Estados Unidos y Canadá, así que sus clientes franceses no los reciben. Los avisos por correo a su equipo funcionan en cualquier país; los avisos por SMS van a un móvil estadounidense o canadiense.
 - **Sin operador humano.** Las transferencias van al número de su equipo, o a un empleado que quien llama pide por su nombre, sin presentar a quien llama. Si una transferencia falla, la recepcionista se lo dice a quien llama y ofrece tomar un mensaje.
@@ -112,7 +112,7 @@ En octubre de 2026, los proveedores que publican precios cobran de €1 a €1.9
 
 ### ¿Puedo conservar el número de mi empresa?
 
-Sí. Activa con su operador un desvío de llamadas al número que le da el proveedor: todas las llamadas, o solo las que no contesta. Sus clientes marcan el mismo número de siempre. LobbyStack funciona igual, pero el desvío va a un número de Estados Unidos, Canadá, Puerto Rico, Reino Unido, Australia o Nueva Zelanda, con el costo internacional que eso implica.
+Sí. Activa con su operador un desvío de llamadas al número que le da el proveedor: todas las llamadas, o solo las que no contesta. Sus clientes marcan el mismo número de siempre. LobbyStack funciona igual: usted desvía a un número francés cuando el operador aprueba los documentos de su empresa, o a un número de Estados Unidos, Canadá, Puerto Rico, Reino Unido, Australia o Nueva Zelanda, con el costo internacional que eso implica.
 
 ### ¿Hay que firmar un contrato de permanencia?
 
@@ -124,8 +124,8 @@ Los planes de entrada publicados terminan el sábado a mediodía, o a las 22:00 
 
 ### ¿Una recepcionista con IA cuesta menos que una secretaria virtual?
 
-Por minuto, sí. Por 40 llamadas de 3 minutos, LobbyStack cuesta $30, frente a €50 a €118.60 sin IVA en los cuatro proveedores que pudimos calcular. Los sistemas con IA franceses empiezan entre €23.99 y €89 al mes. La IA no reemplaza a una persona en las llamadas delicadas, y LobbyStack suma el desvío internacional.
+Por minuto, sí. Por 40 llamadas de 3 minutos, LobbyStack cuesta $30, frente a €50 a €118.60 sin IVA en los cuatro proveedores que pudimos calcular. Los sistemas con IA franceses empiezan entre €23.99 y €89 al mes. La IA no reemplaza a una persona en las llamadas delicadas, y LobbyStack suma el precio mensual del número francés o el desvío internacional.
 
 ## Pruebe sus llamadas antes de elegir
 
-Tome el número de llamadas de su último mes y busque su fila en la tabla de 40 y 100 llamadas. Si le interesa una recepcionista con IA, el plan gratuito de LobbyStack le da 30 minutos de voz al mes, sin tarjeta. Su número gratis de 14 días es solo para Estados Unidos, Canadá, Puerto Rico, el Reino Unido y Nueva Zelanda, así que desde Francia llámela desde su computadora, en francés, con sus preguntas más difíciles. No contesta su línea; para eso necesita un plan de pago y un desvío de llamadas. [Cree una cuenta gratis](https://app.lobbystack.com/es/signup) o [vea los precios](/es/pricing/).
+Tome el número de llamadas de su último mes y busque su fila en la tabla de 40 y 100 llamadas. Si le interesa una recepcionista con IA, el plan gratuito de LobbyStack le da 30 minutos de voz al mes, sin tarjeta. Un número francés pide primero los documentos de su empresa, así que desde Francia empiece llamándola desde su computadora, en francés, con sus preguntas más difíciles. Contestará su línea cuando tenga un número de LobbyStack y active el desvío de llamadas. [Cree una cuenta gratis](https://app.lobbystack.com/es/signup) o [vea los precios](/es/pricing/).

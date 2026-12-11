@@ -118,6 +118,7 @@ import { BookingUnavailableError, type UnavailableReason } from "../../availabil
 import { assignCalendarStaffInTransaction, disconnectCalendarInTransaction, listCalendarConnectionsInTransaction, resolveCalendarAccessToken, selectCalendarInTransaction } from "../calendar";
 import { deleteServiceInTransaction, insertServiceInTransaction, replaceBusinessHoursInTransaction, replaceServiceStaffInTransaction, updateServiceInTransaction } from "../catalog";
 import { NUMBER_BEING_REPLACED_MESSAGE, schedulePhoneNumberReleaseInTransaction } from "../compliance";
+import { contactAddressFromApi, saveContactAddressInTransaction } from "../contactAddresses";
 import { ContactPasscodeHashesBusyError, hashContactPasscodes, removeContactPasscodesInTransaction, saveContactPasscodesInTransaction } from "../contactPasscodes";
 import { ContactPhoneTakenError, insertContactInTransaction } from "../contacts";
 import { resetSmsConsentForNewPhone } from "../contactSmsConsent";
@@ -1868,9 +1869,10 @@ export async function createContactForApi(context: DomainContext, caller: ApiCal
   if (input.timezone !== undefined) assertTimeZone(input.timezone, "timezone");
   try {
     return await inBusiness(context, caller, async (tx) => {
-      const row = await insertContactInTransaction(tx, { businessId: caller.businessId, name: input.name, phone: input.phone, email: input.email, preferredLocale: input.locale, timezone: input.timezone });
+      const address = input.address ? contactAddressFromApi(input.address) : null;
+      const row = await insertContactInTransaction(tx, { businessId: caller.businessId, name: input.name, phone: input.phone, email: input.email, preferredLocale: input.locale, timezone: input.timezone, address });
       await audit(tx, caller, { eventType: "api.contact.created", entityType: "contact", entityId: row.id });
-      return serializeContact(row, null);
+      return serializeContact(row, null, address);
     });
   } catch (error) {
     if (error instanceof ContactPhoneTakenError) throw conflict(error.message);
@@ -1888,16 +1890,18 @@ export async function updateContactForApi(context: DomainContext, caller: ApiCal
     ...(input.locale !== undefined ? { preferredLocale: input.locale } : {}),
     ...(input.timezone !== undefined ? { timezone: input.timezone } : {}),
   };
-  if (!Object.keys(patch).length) throw invalidRequest("Send at least one field to update.");
+  const address = input.address === undefined ? undefined : contactAddressFromApi(input.address);
+  if (!Object.keys(patch).length && address === undefined) throw invalidRequest("Send at least one field to update.");
   try {
     return await inBusiness(context, caller, async (tx) => {
       const [current] = await tx.select({ phone: contacts.phone }).from(contacts).where(and(eq(contacts.businessId, caller.businessId), eq(contacts.id, contactId))).limit(1).for("update");
       if (!current) throw notFound("Contact");
       const [row] = await tx.update(contacts).set({ ...patch, updatedAt: new Date() }).where(and(eq(contacts.businessId, caller.businessId), eq(contacts.id, contactId))).returning({ id: contacts.id, phone: contacts.phone });
       if (!row) throw notFound("Contact");
+      const addressChanged = address !== undefined && await saveContactAddressInTransaction(tx, { businessId: caller.businessId, contactId: row.id, address });
       // Consent belongs to the number that gave it: a new number starts without it. An opt-out stays.
       if (input.phone !== undefined && input.phone !== current.phone) await resetSmsConsentForNewPhone(tx, { businessId: caller.businessId, contactId: row.id, phone: input.phone, source: `api:${String(callerAudit(caller).payload.actor)}` });
-      await audit(tx, caller, { eventType: "api.contact.updated", entityType: "contact", entityId: row.id, payload: { fields: Object.keys(patch) } });
+      await audit(tx, caller, { eventType: "api.contact.updated", entityType: "contact", entityId: row.id, payload: { fields: [...Object.keys(patch), ...(addressChanged ? ["address"] : [])] } });
       const contact = await loadContactResource(tx, caller.businessId, row.id);
       if (!contact) throw notFound("Contact");
       return contact;

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { AGENT_INSTRUCTIONS_MAX_LENGTH, AGENT_TEXT_MAX_LENGTH } from "../agentSettings";
 import { CONTACT_PASSCODES_MAX_PER_REQUEST, KNOWLEDGE_UPLOAD_MAX_BYTES } from "./constants";
-import { apiAgentSchema, apiCallSchema, apiMessageSchema, apiReceptionistSchema, apiAppointmentCreateSchema,apiAppointmentRescheduleSchema, apiContactCreateSchema, apiContactPasscodesGenerateSchema, apiContactPasscodesUpdateSchema, apiKnowledgeEntryCreateSchema, apiKnowledgeUploadCreateSchema, apiReceptionistUpdateSchema, apiCallRecordingSchema, apiKnowledgePassageSchema, apiKnowledgeQuestionAnswerSchema, apiKnowledgeQuestionSchema, apiKnowledgeSearchSchema, apiKnowledgeSourceDetailSchema, parseApiInput } from "./schemas";
+import { apiAgentSchema, apiCallSchema, apiMessageSchema, apiReceptionistSchema, apiAppointmentCreateSchema, apiAppointmentRescheduleSchema, apiContactCreateSchema, apiContactSchema, apiContactUpdateSchema, apiContactPasscodesGenerateSchema, apiContactPasscodesUpdateSchema, apiKnowledgeEntryCreateSchema, apiKnowledgeUploadCreateSchema, apiReceptionistUpdateSchema, apiCallRecordingSchema, apiKnowledgePassageSchema, apiKnowledgeQuestionAnswerSchema, apiKnowledgeQuestionSchema, apiKnowledgeSearchSchema, apiKnowledgeSourceDetailSchema, parseApiInput, apiCallDetailSchema } from "./schemas";
 import { apiOperations } from "./operations";
 
 // API and MCP clients get these details back as error.details, so a zod upgrade must not reword them.
@@ -89,6 +89,30 @@ describe("parseApiInput", () => {
   });
 });
 
+describe("contact addresses", () => {
+  it("takes an address on create and update, with every field optional", () => {
+    const address = { lines: ["12 King St W", "Suite 400"], city: "Toronto", region: "ON", postal_code: "M5H 1A1", country: "CA" };
+    expect(parseApiInput(apiContactCreateSchema, { phone: "+14165550134", address })).toEqual({ ok: true, data: { phone: "+14165550134", address } });
+    expect(parseApiInput(apiContactUpdateSchema, { address: { city: " Paris " } })).toEqual({ ok: true, data: { address: { city: "Paris" } } });
+    expect(parseApiInput(apiContactUpdateSchema, { address: {} })).toEqual({ ok: true, data: { address: {} } });
+    expect(parseApiInput(apiContactUpdateSchema, { address: null })).toEqual({ ok: true, data: { address: null } });
+  });
+
+  it("refuses a country that isn't an ISO code, too many lines and unknown fields", () => {
+    for (const country of ["ca", "CAN", "XX", "Canada"]) expect(parseApiInput(apiContactUpdateSchema, { address: { country } }).ok, country).toBe(false);
+    expect(parseApiInput(apiContactUpdateSchema, { address: { lines: ["1", "2", "3", "4"] } }).ok).toBe(false);
+    expect(parseApiInput(apiContactUpdateSchema, { address: { street: "12 King St W" } }).ok).toBe(false);
+    expect(parseApiInput(apiContactUpdateSchema, { address: { postal_code: "x".repeat(33) } }).ok).toBe(false);
+  });
+
+  it("returns the address, or null when a contact has none", () => {
+    const contact = { id: "6f1d1a52-3c55-4a43-9f4b-0d4c1c1f0a11", name: null, phone: null, email: null, locale: null, timezone: null, passcode: null, created_at: "2026-12-10T00:00:00.000Z", updated_at: "2026-12-10T00:00:00.000Z" };
+    expect(apiContactSchema.safeParse({ ...contact, address: null }).success).toBe(true);
+    expect(apiContactSchema.safeParse({ ...contact, address: { lines: [], city: "Toronto", region: null, postal_code: null, country: "CA" } }).success).toBe(true);
+    expect(apiContactSchema.safeParse(contact).success).toBe(false);
+  });
+});
+
 describe("agents", () => {
   const at = "2026-11-03T12:00:00.000Z";
   const agentId = "7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f";
@@ -141,5 +165,15 @@ describe("knowledge search, unanswered questions, messages and recordings", () =
     expect(apiOperations.getCallRecording.scope).toBe("calls:read");
     expect(apiOperations.listKnowledgeSources.params.map((param) => param.name)).toContain("parent_id");
     expect(apiOperations.getKnowledgeSource.response).toBe("KnowledgeSourceDetail");
+  });
+});
+
+describe("apiCallDetailSchema transcript", () => {
+  const line = { speaker: "receptionist", text: "I can book you in for Tuesday at", at: "2026-12-05T15:00:00.500Z" };
+
+  it("gives each line its start time and whether the caller cut it off", () => {
+    expect(apiCallDetailSchema.shape.transcript.element.safeParse({ ...line, interrupted: true }).success).toBe(true);
+    expect(apiCallDetailSchema.shape.transcript.element.safeParse(line).success).toBe(false);
+    expect(apiCallDetailSchema.shape.transcript.element.shape.at.description).toMatch(/^When the line started/);
   });
 });

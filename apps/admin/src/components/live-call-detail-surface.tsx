@@ -58,7 +58,7 @@ type Detail = {
   contact: { id: string; name: string | null; phone: string | null; email: string | null; blockedAt: string | null } | null;
   outcome: string | null;
   timeline: Array<{ type: string; at: string | null; status: string }>;
-  transcript: Array<{ id: string; sequence: number; speaker: string; text: string; confidence: number | null; final: boolean; createdAt: string }>;
+  transcript: Array<{ id: string; sequence: number; speaker: string; text: string; confidence: number | null; final: boolean; startedAt?: string | null; interrupted?: boolean; createdAt: string }>;
   recording: { state: "available" | "pending" | "expired" | "missing"; objectId?: string; contentType?: string };
   appointments: Array<{ id: string; startsAt: string; endsAt: string; timezone: string; status: string; serviceName: string; staffName: string }>;
   followUpTasks: Array<{ id: string; title: string; body: string; status: string; request?: string | null; requested?: RequestedCancellation | null; appointment?: { id: string; startsAt: string; timezone: string; status: string; serviceName: string | null; contactName: string | null } | null; createdAt: string; updatedAt: string }>;
@@ -205,7 +205,7 @@ export function LiveCallDetailSurface({ callId, embedded = false }: { callId: st
 }
 
 function TranscriptTab({ detail }: { detail: Detail }) {
-  const { t } = useTranslation("calls");
+  const { i18n, t } = useTranslation("calls");
   return (
     <div className="py-4">
       <Card size="sm">
@@ -215,7 +215,12 @@ function TranscriptTab({ detail }: { detail: Detail }) {
             return (
               <div className={cn("flex", caller ? "justify-start" : "justify-end")} key={segment.id}>
                 <div className={cn("max-w-[80%] px-4 py-2.5", caller ? "rounded-[16px_16px_16px_0] bg-muted" : "rounded-[16px_16px_0_16px] bg-primary/10 dark:bg-primary/20")}>
-                  <p className={cn("type-meta mb-1", caller ? "text-muted-foreground" : "text-primary/80 dark:text-primary/60")}>{caller ? t("detail.transcript.caller") : t("detail.transcript.assistant")}</p>
+                  <p className={cn("type-meta mb-1 flex flex-wrap items-baseline gap-x-2", caller ? "text-muted-foreground" : "text-primary/80 dark:text-primary/60")}>
+                    <span>{caller ? t("detail.transcript.caller") : t("detail.transcript.assistant")}</span>
+                    {/* Lines saved before start times were recorded show no time: when they were saved would mislead. */}
+                    {segment.startedAt ? <time className="text-muted-foreground tabular-nums" dateTime={segment.startedAt}>{formatDateTime(segment.startedAt, i18n.language, { hour: "numeric", minute: "2-digit", second: "2-digit" })}</time> : null}
+                    {segment.interrupted ? <span className="text-muted-foreground" data-slot="transcript-interrupted">{t("detail.transcript.interrupted")}</span> : null}
+                  </p>
                   <p className="type-body ph-mask whitespace-pre-wrap">{segment.text}</p>
                 </div>
               </div>

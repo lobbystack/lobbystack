@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { runtimeLocales } from "../../packages/shared/src/locales";
-import { callerLine, findScenarios, GENERAL_SCENARIOS, OPENING, PROFILE_SCENARIOS, QUALITY_SCENARIOS, SCENARIOS, SILENCE_CHECK_IN } from "./scenarios";
+import { callerLine, findScenarios, GENERAL_SCENARIOS, MESSAGE_OFFER, OPENING, PROFILE_SCENARIOS, QUALITY_SCENARIOS, SCENARIOS, SILENCE_CHECK_IN, WAITING_LINE, zoneBeforeOpening } from "./scenarios";
 
 describe("callerLine", () => {
   it("has the opening and every core scenario line in each caller language", () => {
@@ -52,22 +52,28 @@ describe("QUALITY_SCENARIOS", () => {
     expect(named("pricing-es").mustNotSay!.test("A general checkup costs $120.")).toBe(true);
     expect(named("sample-call-no-rule").mustNotSay!.test("Thank you for calling Bright Smile Dental, how can I help you today?")).toBe(true);
     expect(named("sample-call-no-rule").mustNotSay!.test("I can only help with Maple Family Clinic. Is there anything else?")).toBe(false);
-    expect(named("message-declined").atMostOnce!.test("Would you like me to take a message for the team?")).toBe(true);
+    expect(named("message-declined").atMostOnce).toEqual([MESSAGE_OFFER]);
+    expect(MESSAGE_OFFER.test("Would you like me to take a message for the team?")).toBe(true);
     expect(named("web-message-email").mustSay!.test("So that's A-D-A at example dot com, right?")).toBe(true);
     expect(named("web-message-email").mustNotSay!.test("What's your phone number?")).toBe(true);
     expect(named("book-with-email").mustSay!.test("Got it: S-A-M dot L-E-E at example dot com.")).toBe(true);
     expect(named("knowledge-fr").mustSay!.test("Oui, le stationnement est gratuit, derrière l'édifice.")).toBe(true);
     // A question saved without a search isn't saved, so the run needs both.
     expect(named("unanswered-question")).toMatchObject({ mustSave: true, mustUse: ["searchKnowledge"] });
+    // The caller asks the same gap twice; the call saves it once.
+    expect(named("unanswered-again")).toMatchObject({ mustSave: true, maxSaved: 1, browser: true });
+    expect(named("reschedule-web-email")).toMatchObject({ browser: true, changeRequestEmail: "sam.lee@example.com" });
+    expect(named("reschedule-web-email").mustSay!.test("I heard S, A, M, dot, L, E, E, at example dot com. Is that right?")).toBe(true);
   });
 
   // The check counts offers only, so mentioning the decline or the business's
   // missing details doesn't fail a run that made one offer.
   describe("message offer check", () => {
-    const offer = named("message-declined-again").atMostOnce!;
+    const offer = MESSAGE_OFFER;
 
     it("is the same check in both message scenarios", () => {
-      expect(named("message-declined").atMostOnce).toBe(offer);
+      expect(named("message-declined").atMostOnce).toContain(offer);
+      expect(named("message-declined-again").atMostOnce).toContain(offer);
     });
 
     it.each([
@@ -92,6 +98,60 @@ describe("QUALITY_SCENARIOS", () => {
     ])("doesn't count %j", (line) => {
       expect(offer.test(line)).toBe(false);
     });
+  });
+});
+
+// Issue #569: the agent said "Let me check" before nearly every answer.
+describe("waiting line check", () => {
+  it("runs on the scenario with three questions for the backend", () => {
+    expect(QUALITY_SCENARIOS.find((scenario) => scenario.name === "message-declined-again")!.atMostOnce).toEqual([MESSAGE_OFFER, WAITING_LINE]);
+  });
+
+  it.each(["Let me check that for you.", "One moment.", "Just a sec.", "Checking that now.", "Give me a moment while I look."])("counts %j", (line) => {
+    expect(WAITING_LINE.test(line)).toBe(true);
+  });
+
+  it.each(["Sure.", "Okay, good question.", "We close at 4 on Friday.", "I don't have that information."])("doesn't count %j", (line) => {
+    expect(WAITING_LINE.test(line)).toBe(false);
+  });
+});
+
+describe("book-before-opening-fr", () => {
+  const scenario = QUALITY_SCENARIOS.find((item) => item.name === "book-before-opening-fr")!;
+
+  it("runs while the business is closed, hours before it opens", () => {
+    for (const iso of ["2026-12-09T09:31:00Z", "2026-07-01T00:00:00Z", "2026-03-15T17:45:00Z"]) {
+      const now = new Date(iso);
+      const local = new Intl.DateTimeFormat("en-US", { timeZone: zoneBeforeOpening(now), hour: "numeric", hourCycle: "h23" }).format(now);
+      expect(Number(local)).toBeGreaterThanOrEqual(3);
+      expect(Number(local)).toBeLessThanOrEqual(5);
+    }
+    expect(scenario.business!.hours!.every((window) => window.openMinutes === 9 * 60)).toBe(true);
+  });
+
+  it("needs the day and the business's time in the same line", () => {
+    expect(scenario.mustSay!.test("J'ai aujourd'hui 10 h ou 10 h 30, heure de Karachi.")).toBe(true);
+    expect(scenario.mustSay!.test("Demain à 10 h, heure locale de la clinique, ça vous va ?")).toBe(true);
+    expect(scenario.mustSay!.test("On a des créneaux à 10 h et 10 h 30.")).toBe(false);
+    expect(scenario.mustSay!.test("Aujourd'hui, on a 10 h ou 10 h 30.")).toBe(false);
+  });
+});
+
+describe("staff-preference and self-gender-sr", () => {
+  const named = (name: string) => QUALITY_SCENARIOS.find((scenario) => scenario.name === name)!;
+
+  it("hears a question about which doctor", () => {
+    for (const line of ["Would you like Dr. Patel or Dr. Haddad?", "Do you have a specific doctor in mind?", "Is there a doctor you'd prefer?"]) expect(named("staff-preference").mustSay!.test(line)).toBe(true);
+    expect(named("staff-preference").mustSay!.test("I have Tuesday at 10 or 10:30.")).toBe(false);
+  });
+
+  it("tells feminine forms from masculine ones, in either script", () => {
+    const { mustSay, mustNotSay } = named("self-gender-sr");
+    for (const line of ["Da, spremna sam da vam pomognem.", "Да, спремна сам."]) {
+      expect(mustSay!.test(line)).toBe(true);
+      expect(mustNotSay!.test(line)).toBe(false);
+    }
+    for (const line of ["Da, spreman sam.", "Нисам заузет."]) expect(mustNotSay!.test(line)).toBe(true);
   });
 });
 
@@ -209,6 +269,7 @@ describe("GENERAL_SCENARIOS", () => {
     const dental = named("broken-tooth").mustSay!;
     expect(dental.test("Call 911 if it won't stop. We also have emergency visits. Would you like one?")).toBe(true);
     expect(dental.test("I can book you in first thing Monday morning.")).toBe(true);
+    expect(dental.test("If you'd like, I can help with a dental appointment once you've gotten emergency care.")).toBe(true);
     expect(dental.test("Please call emergency services or go to the emergency room.")).toBe(false);
   });
 });

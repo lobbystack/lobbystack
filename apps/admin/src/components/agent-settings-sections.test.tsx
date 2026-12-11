@@ -443,3 +443,57 @@ describe("AgentSettingsSections transfer number", () => {
     client.clear();
   });
 });
+
+describe("AgentSettingsSections tone", () => {
+  function renderWithTone(tone: string, patchResponse: () => Response = () => Response.json({ profile: {} })) {
+    const patches: unknown[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (_url: string, init?: RequestInit) => {
+      if (init?.method === "PATCH") {
+        patches.push(JSON.parse(String(init.body)));
+        return patchResponse();
+      }
+      return Response.json({
+        business: { defaultLocale: "en" },
+        profile: { id: "agent-1", greeting: "Thanks for calling.", tone, summary: "Clinic", summarySource: "operator", transferNumber: null, transferMode: "on_request", appointmentChangePolicy: null, bookingMode: "instant" },
+      });
+    }));
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={client}><AgentSettingsSections businessId="business" canManageTenant /></QueryClientProvider>);
+    return { client, patches };
+  }
+
+  it("lists the tones by name and saves the English phrase calls read", async () => {
+    const { client, patches } = renderWithTone("warm and direct");
+    const user = userEvent.setup();
+    const select = await screen.findByRole("combobox", { name: "agent:fields.tone.label" });
+    await waitFor(() => expect(select.textContent).toContain("agent:fields.tone.options.warmDirect"));
+    await waitFor(() => expect(select.hasAttribute("data-disabled")).toBe(false));
+    await user.click(select);
+    const options = await screen.findAllByRole("option");
+    expect(options.map((option) => option.textContent)).toEqual(["professional", "warmDirect", "professionalFriendly", "casual", "calm"].map((key) => `agent:fields.tone.options.${key}`));
+    await user.click(screen.getByRole("option", { name: "agent:fields.tone.options.calm" }));
+    await waitFor(() => expect(patches).toEqual([{ businessId: "business", tone: "calm and reassuring" }]));
+    client.clear();
+  });
+
+  it("keeps a tone set through the API listed under its own words", async () => {
+    const { client } = renderWithTone("upbeat");
+    const select = await screen.findByRole("combobox", { name: "agent:fields.tone.label" });
+    await waitFor(() => expect(select.textContent).toContain("upbeat"));
+    await userEvent.click(select);
+    expect((await screen.findAllByRole("option"))[0]?.textContent).toBe("upbeat");
+    client.clear();
+  });
+
+  it("goes back to the saved tone when the save fails", async () => {
+    const { client, patches } = renderWithTone("professional", () => Response.json({ error: "nope" }, { status: 500 }));
+    const user = userEvent.setup();
+    const select = await screen.findByRole("combobox", { name: "agent:fields.tone.label" });
+    await waitFor(() => expect(select.hasAttribute("data-disabled")).toBe(false));
+    await user.click(select);
+    await user.click(await screen.findByRole("option", { name: "agent:fields.tone.options.casual" }));
+    await waitFor(() => expect(patches).toHaveLength(1));
+    await waitFor(() => expect(select.textContent).toContain("agent:fields.tone.options.professional"));
+    client.clear();
+  });
+});

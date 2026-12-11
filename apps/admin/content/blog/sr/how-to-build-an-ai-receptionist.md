@@ -125,7 +125,7 @@ Taj račun ne uključuje inženjersko vreme: neko mora da napiše alate, testira
 
 Ne preko API-ja: besplatni OpenAI nivo ne uključuje GPT-Live, a operateri naplaćuju brojeve i minute. Slobodan softver pomaže: LobbyStack je pod MIT licencom, pa hostovanje na sopstvenom serveru ne košta ništa osim servera i računa dobavljača.
 
-Da probate bez plaćanja, LobbyStack paket Free Vam daje 30 minuta razgovora mesečno bez kartice, i broj iz SAD ili Kanade besplatno 14 dana. Posle 14 dana broj prestaje da se javlja ako ne pređete na plaćeni paket, a Vi nastavljate da testirate u pregledaču. Sam paket ne ističe.
+Da probate bez plaćanja, LobbyStack paket Free Vam daje 30 minuta razgovora mesečno bez kartice, i broj telefona besplatno 14 dana. Posle 14 dana broj prestaje da se javlja ako ne pređete na plaćeni paket, a Vi nastavljate da testirate u pregledaču. Sam paket ne ističe.
 
 ## Zašto preporučujemo LobbyStack
 

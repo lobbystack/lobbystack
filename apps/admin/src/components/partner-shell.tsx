@@ -4,12 +4,13 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, ChevronsUpDown, Contrast, LayoutDashboard, LogOut, Plus } from "lucide-react";
+import { Check, ChevronsUpDown, Contrast, LogOut, Plus } from "lucide-react";
 
 import type { PageIntroKey, PartnerRole } from "@lobbystack/shared";
 import { AnimatedNavigationIcon } from "@/components/animated-navigation-icon";
 import { useBranding } from "@/components/branding-provider";
 import { Main } from "@/components/layout/main";
+import { BusinessDashboardRow, ConsoleSwitchMenu } from "@/components/navigation/console-switch";
 import { PageIntrosProvider } from "@/components/page-intros/page-intros-provider";
 import { PartnerConsoleContext, type ConsolePartner } from "@/components/partner-shell-context";
 import { PartnerSetupGuide, type PartnerSetupGuideData } from "@/components/partner-setup-guide";
@@ -57,7 +58,7 @@ type PartnerShellProps = {
   billingPage?: boolean;
   /** Whether owners get the Payments page: the deployment has Stripe Connect. Without it partners bill their businesses themselves. */
   payments?: boolean;
-  /** Whether the account menu links to the business dashboard: the person is on a business's team on this domain. */
+  /** Whether the sidebar links to the business dashboard: the person is on a business's team on this domain. */
   businessDashboard?: boolean;
   /**
    * The help a new partner gets: the intro cards the person closed, or null
@@ -69,7 +70,7 @@ type PartnerShellProps = {
   user: { email: string };
 };
 
-/** The partner console's frame: the partner switcher, its pages for the person's role, the account menu and the setup guide. */
+/** The partner console's frame: the partner switcher, the way back to the dashboard, its pages for the person's role, the account menu and the setup guide. */
 export function PartnerShell({ billingPage = false, businessDashboard = false, children, guidance, partner, partners, payments = false, sidebarOpen, user }: PartnerShellProps) {
   const { t } = useTranslation(["partner", "common"]);
   const pathname = usePathname();
@@ -95,12 +96,14 @@ export function PartnerShell({ billingPage = false, businessDashboard = false, c
             <Sidebar className="absolute inset-y-0 h-full" collapsible="icon" variant="sidebar">
               <SidebarHeader>
                 <PartnerSwitcher partner={partner} partners={partners} />
+                {/* The way back to the dashboard, as the dashboard's Partner console row comes here. */}
+                {businessDashboard ? <ConsoleSwitchMenu><BusinessDashboardRow /></ConsoleSwitchMenu> : null}
               </SidebarHeader>
               <SidebarContent>
                 <PartnerNavigation billingPage={billingPage} partnerId={partner.partnerId} payments={payments} role={partner.role} />
               </SidebarContent>
               <SidebarFooter>
-                <PartnerUserMenu businessDashboard={businessDashboard} email={user.email} />
+                <PartnerUserMenu email={user.email} />
               </SidebarFooter>
               <SidebarRail />
             </Sidebar>
@@ -221,7 +224,7 @@ function PartnerSwitcher({ partner, partners }: { partner: ConsolePartner; partn
   );
 }
 
-function PartnerUserMenu({ businessDashboard, email }: { businessDashboard: boolean; email: string }) {
+function PartnerUserMenu({ email }: { email: string }) {
   const { t } = useTranslation(["partner", "nav"]);
   const [open, setOpen] = useState(false);
   const { isMobile } = useSidebar();
@@ -245,13 +248,6 @@ function PartnerUserMenu({ businessDashboard, email }: { businessDashboard: bool
             <ChevronsUpDown className="ms-auto size-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-56" side={isMobile ? "bottom" : "right"} sideOffset={4}>
-            {/* The way back from the console, as the dashboard's Partner console item comes here. */}
-            {businessDashboard ? (
-              <DropdownMenuItem render={<Link href="/" />}>
-                <LayoutDashboard />
-                {t("partner:shell.businessDashboard")}
-              </DropdownMenuItem>
-            ) : null}
             <DropdownMenuItem closeOnClick={false} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
               <Contrast />
               {t("nav:sidebar.toggleTheme")}

@@ -114,6 +114,8 @@ export async function startCall(
     notifyCallsAtLimit?: boolean;
     /** The agent a browser call answers as. A phone call's comes from the dialled number, and with neither the default agent answers. */
     agentId?: string;
+    /** The carrier's id for the call, such as the Twilio trunk call's CallSid. */
+    carrierCallId?: string;
   },
 ): Promise<{ callId: string; conversationId: string; contactId: string; agentId?: string; duplicate: boolean; blocked: boolean; webCallMaxDurationMs?: number; reservedSeconds?: number }> {
   const startCallInTransaction = async (tx: DatabaseTransaction) => {
@@ -167,6 +169,7 @@ export async function startCall(
       ...(blocked ? { status: "blocked", disposition: "blocked_contact" } : {}),
       gatewaySessionId: input.gatewaySessionId,
       liveModel: input.liveModel,
+      carrierCallId: input.carrierCallId,
       // A phone call came in on the carrier that owns the dialled number.
       ...(input.transport === "voice" ? { carrier: sql<string>`coalesce((select carrier from public.phone_numbers where business_id = ${input.businessId}::uuid and e164 = ${input.to} and status <> 'reclaimed' limit 1), 'twilio')` } : {}),
       startedAt: new Date(input.startedAt ?? Date.now()),
@@ -242,8 +245,9 @@ export async function startCall(
 
 export async function upsertTranscript(
   context: DomainContext,
-  input: { businessId: string; callId: string; sequence: number; speaker: string; text: string; final: boolean; confidence?: number },
+  input: { businessId: string; callId: string; sequence: number; speaker: string; text: string; final: boolean; confidence?: number; startedAt?: Date; endedAt?: Date; interrupted?: boolean },
 ): Promise<{ transcriptId: string; revision: number }> {
+  const times = { ...(input.startedAt ? { startedAt: input.startedAt } : {}), ...(input.endedAt ? { endedAt: input.endedAt } : {}), ...(input.interrupted !== undefined ? { interrupted: input.interrupted } : {}) };
   return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
     const retentionPlan = isContentRetentionEnabled() ? await resolveBusinessBillingPlan(tx, input.businessId) : null;
     const [row] = await tx.insert(transcripts).values({
@@ -255,6 +259,7 @@ export async function upsertTranscript(
       expiresAt: retentionPlan ? contentExpiryForPlan(retentionPlan, "transcripts") : null,
       final: input.final,
       ...(input.confidence !== undefined ? { confidence: Math.round(input.confidence * 100) } : {}),
+      ...times,
     }).onConflictDoUpdate({
       target: [transcripts.callId, transcripts.sequence],
       set: {
@@ -263,6 +268,7 @@ export async function upsertTranscript(
         text: input.text,
         final: input.final,
         ...(input.confidence !== undefined ? { confidence: Math.round(input.confidence * 100) } : {}),
+        ...times,
         revision: sql`${transcripts.revision} + 1`,
         updatedAt: new Date(),
       },
@@ -607,7 +613,7 @@ export async function getCallDetail(
     if (!row) return null;
 
     const [transcript, appointmentRows, followUpTasks] = await inOrder([
-      () => tx.select({ id: transcripts.id, sequence: transcripts.sequence, speaker: transcripts.speaker, text: transcripts.text, confidence: transcripts.confidence, final: transcripts.final, createdAt: transcripts.createdAt }).from(transcripts).where(and(eq(transcripts.callId, input.callId), eq(transcripts.businessId, input.businessId))).orderBy(asc(transcripts.sequence)),
+      () => tx.select({ id: transcripts.id, sequence: transcripts.sequence, speaker: transcripts.speaker, text: transcripts.text, confidence: transcripts.confidence, final: transcripts.final, startedAt: transcripts.startedAt, interrupted: transcripts.interrupted, createdAt: transcripts.createdAt }).from(transcripts).where(and(eq(transcripts.callId, input.callId), eq(transcripts.businessId, input.businessId))).orderBy(asc(transcripts.sequence)),
       () => row.contactId
         ? tx.select({ id: appointments.id, startsAt: appointments.startsAt, endsAt: appointments.endsAt, timezone: appointments.timezone, status: appointments.status, serviceName: services.name, staffName: staff.name }).from(appointments).innerJoin(services, eq(appointments.serviceId, services.id)).innerJoin(staff, eq(appointments.staffId, staff.id)).where(and(eq(appointments.businessId, input.businessId), eq(appointments.contactId, row.contactId))).orderBy(asc(appointments.startsAt))
         : Promise.resolve([]),
