@@ -28,7 +28,7 @@ export function LiveUpgradePlanProvider({ children }: { children: ReactNode }) {
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<HostedUpgradePlan>("starter");
-  const [interval, setInterval] = useState<BillingInterval>("annual");
+  const [interval, setInterval] = useState<BillingInterval>("monthly");
   const [checkout, setCheckout] = useState<Checkout | null>(null);
   const [slowCheckout, setSlowCheckout] = useState(false);
   const [checkoutUnavailable, setCheckoutUnavailable] = useState(false);
@@ -40,8 +40,18 @@ export function LiveUpgradePlanProvider({ children }: { children: ReactNode }) {
   const billing = useQuery({ queryKey: ["billing", businessId], enabled: Boolean(businessId && open), queryFn: () => requestJson<Billing>(`/api/billing?businessId=${encodeURIComponent(businessId!)}`) });
   const activeBusinessId = () => selectActiveBusiness(client.getQueryData<WorkspaceResponse>(["businesses"])?.businesses)?.businessId;
   const mutation = useMutation({
-    mutationFn: (input: { businessId: string; target: HostedUpgradePlan; billingInterval: BillingInterval }) => requestJson<{ requestId: string }>("/api/billing/checkout", { method: "POST", body: JSON.stringify(input) }),
-    onSuccess: (result, input) => { if (activeBusinessId() === input.businessId) setCheckout({ businessId: input.businessId, requestId: result.requestId, target: input.target }); },
+    mutationFn: (input: { businessId: string; target: HostedUpgradePlan; billingInterval: BillingInterval }) => requestJson<{ requestId: string; checkoutUrl?: string }>("/api/billing/checkout", { method: "POST", body: JSON.stringify(input) }),
+    onSuccess: (result, input) => {
+      if (activeBusinessId() !== input.businessId) return;
+      setCheckout({ businessId: input.businessId, requestId: result.requestId, target: input.target });
+      // The request opened the checkout itself when Polar answered in time; otherwise the worker does, and the page polls.
+      if (result.checkoutUrl) {
+        redirectedRequestId.current = result.requestId;
+        setUpgradeInProgress(true);
+        setLeaving(true);
+        window.location.assign(result.checkoutUrl);
+      }
+    },
     onError: (error, input) => { if (activeBusinessId() === input.businessId) toast.error(t(checkoutRefusalKey(error) ?? "billing.toast.checkoutFailed")); },
   });
   const result = useQuery({

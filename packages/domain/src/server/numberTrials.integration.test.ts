@@ -635,6 +635,35 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
       }));
     });
 
+    it("counts a network's trials in the last 30 days, at the claim and in app.number_trial_ip_used", async () => {
+      await rollbackTest(async (tx) => {
+        const network = `network-${randomUUID()}`;
+        const owners = [];
+        for (let index = 0; index < 4; index += 1) {
+          const owner = await ownerWithEmail(tx, `${randomUUID()}@example.invalid`, `Network clinic ${index}`);
+          await verifiedElsewhere(tx, owner, `+141655502${index}5`);
+          owners.push({ ...owner, phoneE164: `+141655502${index}5` });
+        }
+        const ipUsed = (owner: { userId: string; businessId: string }) => as(tx, "lobbystack_app", db => withBusinessTransaction(db, { userId: owner.userId, businessId: owner.businessId, actorType: "operator" }, async (inner) => (await inner.execute<{ used: boolean }>(sql`SELECT app.number_trial_ip_used(${owner.businessId}::uuid, ${owner.userId}::uuid, ${network}) AS used`)).rows[0]?.used));
+        const reserveFromNetwork = (owner: { userId: string; businessId: string; phoneE164: string }) => as(tx, "lobbystack_app", db => withBusinessTransaction(db, { userId: owner.userId, businessId: owner.businessId, actorType: "operator" }, async (inner) => {
+          const selection = JSON.stringify({ countryCode: "CA", kind: "local", trial: true, verifiedPhone: owner.phoneE164 });
+          await inner.execute(sql`SELECT app.reserve_trial_number_claim(${owner.businessId}::uuid, ${owner.userId}::uuid, ${trialNumber}, ${selection}::jsonb, ${"token-hash"}, ${randomUUID()}, ${network}::text, ${null}::text, ${toronto}::text, ${null}::smallint, ${null}::text, ${null}::text)`);
+        }));
+        for (const owner of owners.slice(0, 3)) {
+          expect(await ipUsed(owner)).toBe(false);
+          expect(await sqlRefusal(reserveFromNetwork(owner))).toBeNull();
+        }
+        expect(await ipUsed(owners[3]!)).toBe(true);
+        expect(await sqlRefusal(reserveFromNetwork(owners[3]!))).toContain("trial_ip_limited");
+        // A trial from more than 30 days ago, or one whose purchase failed, doesn't count.
+        await tx.execute(sql`update public.number_trial_marks set created_at = now() - interval '31 days' where ip_hash = ${network} and trial_id = (select id from public.number_trials where business_id = ${owners[0]!.businessId}::uuid)`);
+        expect(await ipUsed(owners[3]!)).toBe(false);
+        await tx.execute(sql`update public.number_trial_marks set created_at = now() where ip_hash = ${network}`);
+        await tx.update(numberTrials).set({ status: "failed" }).where(eq(numberTrials.businessId, owners[1]!.businessId));
+        expect(await sqlRefusal(reserveFromNetwork(owners[3]!))).toBeNull();
+      });
+    });
+
     it("checks the country again at the claim, so a network switched after the search gets the plans", async () => {
       await rollbackTest(async (tx) => {
         const owner = await onNumberStep(tx, "Switching clinic");

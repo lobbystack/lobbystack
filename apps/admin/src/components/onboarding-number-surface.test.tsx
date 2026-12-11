@@ -92,7 +92,7 @@ describe("a number step locked to the browser's country", () => {
     const fetchMock = setup("complete", false, false, () => Response.json({ error: "To get a number, choose a plan.", code: "number_trial_unavailable" }, { status: 409 }), null, "CA", true, true);
     expect(await screen.findByText("plans")).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: "number.skipLater" }));
-    await waitFor(() => expect(navigation.push).toHaveBeenCalledWith("/"));
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/"));
     expect(fetchMock.mock.calls.filter(([url]) => url.includes("/skip?"))).toHaveLength(1);
   });
 
@@ -144,7 +144,7 @@ describe("onboarding number API adapter", () => {
     const fetchMock = setup("complete");
     await userEvent.click(await screen.findByRole("button", { name: "number.skipLater" }));
     await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => url.includes("/skip?"))).toBe(true));
-    expect(navigation.push).toHaveBeenCalledWith("/");
+    expect(navigation.replace).toHaveBeenCalledWith("/");
   });
   it("shows the plans where a number needs one", async () => {
     setup("phone_number", false, false, () => Response.json({ error: "No trial here.", code: "dedicated_number_requires_paid_plan" }, { status: 402 }));
@@ -172,7 +172,7 @@ describe("onboarding number API adapter", () => {
     const fetchMock = setup("phone_number", false, false, undefined, null, "CA", false);
     await userEvent.click(await screen.findByRole("button", { name: "number.skipLater" }));
     await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => url.includes("/skip?"))).toBe(true));
-    expect(navigation.push).toHaveBeenCalledWith("/onboarding/attribution");
+    expect(navigation.replace).toHaveBeenCalledWith("/onboarding/attribution");
   });
   it("opens the way on without a number at the start where the time zone points to a country without numbers, with that country chosen", async () => {
     setup("phone_number", false, false, undefined, null, "RS");
@@ -222,7 +222,7 @@ describe("onboarding number API adapter", () => {
     expect(JSON.parse(String((joined as unknown as [string, RequestInit])[1].body))).toEqual({ countryCode: "FR" });
     telemetryRef.current!.expectEvent("web.onboarding.number_waitlist_joined", { businessId: "business-1", countryCode: "FR" });
     await userEvent.click(screen.getByRole("button", { name: "number.country.continue" }));
-    await waitFor(() => expect(navigation.push).toHaveBeenCalledWith("/onboarding/attribution"));
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/onboarding/attribution"));
     const skipped = fetchMock.mock.calls.find(([url]) => url.includes("/skip?"));
     expect(JSON.parse(String((skipped as unknown as [string, RequestInit])[1].body))).toEqual({ countryCode: "FR" });
     telemetryRef.current!.expectEvent("web.onboarding.number_skipped", { businessId: "business-1", countryCode: "FR" });
@@ -243,10 +243,10 @@ describe("onboarding number API adapter", () => {
     // Saved, but the cached stage is still the number step's: no navigation yet, and no second skip.
     const busy = screen.getByRole("button", { name: "common:pending.continuing" }) as HTMLButtonElement;
     expect(busy.disabled).toBe(true);
-    expect(navigation.push).not.toHaveBeenCalled();
+    expect(navigation.replace).not.toHaveBeenCalled();
     await act(async () => { releaseBusinesses(); });
-    await waitFor(() => expect(navigation.push).toHaveBeenCalledWith("/onboarding/attribution"));
-    expect(navigation.push).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/onboarding/attribution"));
+    expect(navigation.replace).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls.filter(([url]) => url.includes("/skip?"))).toHaveLength(1);
   });
   it("lists only the countries we sell numbers in, then Other country", async () => {

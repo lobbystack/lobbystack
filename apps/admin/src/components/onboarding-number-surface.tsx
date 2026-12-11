@@ -177,7 +177,7 @@ export function OnboardingNumberSurface() {
     return (
       <div className="mx-auto flex w-full max-w-lg flex-col gap-6">
         <NumberRegistrationPanel businessId={business.businessId} countryCode={registrationCountry} onRefused={() => void outlook.refetch()} />
-        {registration?.status === "in_review" ? <Button className="w-full" onClick={() => router.push(withoutNumber)}>{tSettings("phoneNumber.registration.continue")}</Button> : null}
+        {registration?.status === "in_review" ? <Button className="w-full" onClick={() => router.replace(withoutNumber)}>{tSettings("phoneNumber.registration.continue")}</Button> : null}
       </div>
     );
   }

@@ -7,13 +7,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRecordedBrowserTelemetry } from "@/lib/telemetry-testing";
 import { OnboardingLanguageSurface } from "./onboarding-language-surface";
 
-const push = vi.hoisted(() => vi.fn());
+const replace = vi.hoisted(() => vi.fn());
 const telemetryRef = vi.hoisted(() => ({ current: null as ReturnType<typeof createRecordedBrowserTelemetry> | null }));
 vi.mock("@/components/product-analytics", () => ({ useTelemetry: () => telemetryRef.current!.telemetry }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push, prefetch: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace, prefetch: vi.fn() }) }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
-beforeEach(() => { push.mockReset(); telemetryRef.current = createRecordedBrowserTelemetry(); });
+beforeEach(() => { replace.mockReset(); telemetryRef.current = createRecordedBrowserTelemetry(); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe("the language question", () => {
@@ -27,7 +27,7 @@ describe("the language question", () => {
     expect(screen.getByRole("combobox").textContent).toContain("common:callerLanguage.fr");
     expect(screen.getByRole("combobox").querySelector("[data-flag='FR']")).not.toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "language.continue" }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/onboarding/number"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/number"));
 
     const save = fetchMock.mock.calls.find(([url]) => url === "/api/agent");
     expect(JSON.parse(String(save?.[1]?.body))).toEqual({ locale: "fr" });

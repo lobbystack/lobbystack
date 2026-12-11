@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OnboardingBusinessSurface } from "./onboarding-business-surface";
 import { createRecordedBrowserTelemetry } from "@/lib/telemetry-testing";
-const router = vi.hoisted(() => ({ push: vi.fn(), prefetch: vi.fn() }));
+const router = vi.hoisted(() => ({ replace: vi.fn(), prefetch: vi.fn() }));
 const pendingAnalytics = vi.hoisted(() => ({ record: vi.fn() }));
 const telemetryRef = vi.hoisted(() => ({ current: null as ReturnType<typeof createRecordedBrowserTelemetry> | null }));
 vi.mock("@/components/product-analytics", () => ({ useTelemetry: () => telemetryRef.current!.telemetry }));
@@ -26,9 +26,9 @@ describe("business creation onboarding", () => {
     await userEvent.type(screen.getByLabelText("businessName.label"), "Acme");
     await userEvent.click(screen.getByRole("button", { name: "businessName.continue" }));
     await waitFor(() => expect(refresh).toBeTypeOf("function"));
-    expect(router.push).not.toHaveBeenCalled();
+    expect(router.replace).not.toHaveBeenCalled();
     refresh!(Response.json({ businesses: [{ businessId: "business", name: "Acme", active: true }] }));
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/onboarding/website"));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/onboarding/website"));
     expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
     expect(pendingAnalytics.record).toHaveBeenCalledWith("business");
     expect(telemetryRef.current!.events).toEqual([]);
@@ -48,7 +48,7 @@ describe("business creation onboarding", () => {
     await userEvent.clear(input);
     await userEvent.type(input, "Climco HVAC");
     await userEvent.click(screen.getByRole("button", { name: "businessName.continue" }));
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/onboarding/website"));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/onboarding/website"));
     const writes = fetchMock.mock.calls.filter(([, init]) => init?.method).map(([url, init]) => [url, init!.method, init!.body]);
     expect(writes).toEqual([
       ["/api/businesses?businessId=demo", "PATCH", JSON.stringify({ name: "Climco HVAC" })],

@@ -101,7 +101,7 @@ function MeetAgent() {
     onSuccess: async (result) => {
       if (businessId) telemetry.track("web.onboarding.meet_completed", { businessId });
       await queryClient.invalidateQueries({ queryKey: ["businesses"] });
-      router.push(result.stage === "choose_plan" ? resolveOnboardingRoute("choose_plan") : "/");
+      router.replace(result.stage === "choose_plan" ? resolveOnboardingRoute("choose_plan") : "/");
       router.refresh();
     },
     onError: (cause) => setError(getSafeOnboardingErrorMessage(cause, t, "meet.finishFailed")),

@@ -64,7 +64,7 @@ describe("billing success page", () => {
     expect(telemetryRef.current!.events.filter(event => event.name === "web.onboarding.plan_checkout_completed")).toHaveLength(1);
 
     await userEvent.click(screen.getByRole("button", { name: "billing.success.number.choose" }));
-    await waitFor(() => expect(route.router.push).toHaveBeenCalledWith("/onboarding/number"));
+    await waitFor(() => expect(route.router.replace).toHaveBeenCalledWith("/onboarding/number"));
     expect(stageRequests(fetchMock)).toHaveLength(1);
   });
 
@@ -73,7 +73,7 @@ describe("billing success page", () => {
     await waitFor(() => expect(stageRequests(fetchMock)).toHaveLength(1));
     expect(stageRequests(fetchMock)[0]![1]).toEqual(expect.objectContaining({ body: JSON.stringify({ to: "complete" }) }));
     await userEvent.click(await screen.findByRole("button", { name: "billing.success.continue" }));
-    await waitFor(() => expect(route.router.push).toHaveBeenCalledWith("/"));
+    await waitFor(() => expect(route.router.replace).toHaveBeenCalledWith("/"));
   });
 
   it("does not report the same checkout again when the page is reloaded", async () => {
