@@ -81,7 +81,9 @@ describe("session replay masking", () => {
           gatewaySessionId: null,
         },
         contact: { id: "contact-1", name: "Ada Caller", phone: "+14155550100", email: "ada@example.invalid", blockedAt: null },
-        outcome: null,
+        outcome: { kind: "summary", summary: "Asked about a leaking water heater." },
+        summary: null,
+        actions: [{ kind: "question", at: "2026-09-01T12:01:00Z", questionId: "question-1", question: "Do you fix boilers?", status: "open" }],
         timeline: [],
         transcript: [{ id: "segment-1", sequence: 1, speaker: "caller", text: "My water heater is leaking", confidence: 0.9, final: true, createdAt: "2026-09-01T12:00:05Z" }],
         recording: { state: "available" },
@@ -91,7 +93,9 @@ describe("session replay masking", () => {
     }));
     renderWithClient(<LiveCallDetailSurface callId="call-1" />);
 
-    // Details opens first; the transcript is the next tab.
+    // Details opens first, with the call's summary and the caller's question masked.
+    expect((await screen.findByText("Asked about a leaking water heater.")).className).toContain("ph-mask");
+    expect(screen.getByText("Do you fix boilers?").className).toContain("ph-mask");
     await userEvent.click(await screen.findByRole("tab", { name: "detail.tabs.transcript" }));
     const segment = await screen.findByText("My water heater is leaking");
     expect(segment.className).toContain("ph-mask");

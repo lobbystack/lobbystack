@@ -108,5 +108,6 @@ export * from "./voice";
 export * from "./usage";
 export * from "./unitEconomics";
 export { recordCallSchedulingProgress } from "./callOutcome";
+export type { CallAction, CallActionAppointment, CallTextKind, CallTransferResult } from "./callActions";
 export * from "./teamActivity";
 export * from "./numberRegistrations";
