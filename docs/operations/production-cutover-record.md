@@ -49,6 +49,8 @@ Legacy Convex production remains **paused** (frozen). Before the no-return point
 - **Twilio account (2026-09-17).** The primary `TWILIO_ACCOUNT_SID`/`TWILIO_AUTH_TOKEN` on `admin`, `worker`, and `voice-gateway` pointed at the staging Twilio account, which owns no phone numbers. Twilio signs webhook requests with the number-owning account's auth token, so `/twilio/voice/inbound` and the SMS webhook returned `403` and callers heard “Application error occurred.” We set the primary credentials and `TWILIO_VERIFY_SERVICE_SID` to the production account that owns the numbers, redeployed the three services, and confirmed the environment and health checks. The alert account already used the correct account.
 - **Email verification on imported users (2026-09-17).** The importer set `email_verified = false` for legacy accounts without an `emailVerificationTime` (82 of 85 users), and `REQUIRE_EMAIL_VERIFICATION=true` made Better Auth reject their sign-ins. We ran `0053_legacy_email_verified_backfill.sql` in production; all 85 accounts are verified and the requirement stays enabled for new sign-ups.
 
+- **Voice gateway removed (later).** Phone calls now reach GPT-Live through the number's carrier, so the voice gateway service is gone ([ADR 0008](../adr/0008-gpt-live-voice.md)). `voice.lobbystack.com` has no DNS record, and the voice entries above describe the cutover only.
+
 ## Outstanding
 
 - Observe the replacement for the agreed window, then retire the legacy Convex deployment and close the rollback window.

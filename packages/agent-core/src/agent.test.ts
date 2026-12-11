@@ -177,6 +177,19 @@ describe("unanswered questions in a website chat", () => {
     expect(recordUnansweredQuestion).toHaveBeenCalledOnce();
   });
 
+  it("can still save on the last step after a refused save and a search whose passages don't answer", async () => {
+    recordUnansweredQuestion.mockClear();
+    searchAgentKnowledge.mockResolvedValue({ outcome: "found", matches: [{ title: "Open source", text: "The source code is public." }] });
+    const save = call("saveUnansweredQuestion", { question: "Which license is it under?" });
+    const { model, calls } = scripted([save, call("searchKnowledge", { query: "license terms" }), call("getBusinessHours", {}), call("getBusinessServices", {}), save, reply]);
+    const agent = createConversationAgent({ model, context: { domain: { db: {} as never }, snapshot: demoSnapshot, channel: "web_chat", conversationId: "chat_1" } });
+    await expect(agent.generate({ prompt: "What license is it under?" })).resolves.toMatchObject({ text: "I don't have that information." });
+    expect(calls[4]!.tools?.map((entry) => entry.name)).toEqual(["saveUnansweredQuestion"]);
+    expect(calls[5]!.toolChoice).toEqual({ type: "none" });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(recordUnansweredQuestion).toHaveBeenCalledOnce();
+  });
+
   it("lets a written reply's last step only write when no search ran, since the save would be refused", async () => {
     const { model, calls } = scripted([call("getBusinessHours", {}), call("getBusinessServices", {}), call("getBusinessHours", {}), reply]);
     const agent = createConversationAgent({ model, context: { domain: { db: {} as never }, snapshot: demoSnapshot, channel: "web_chat", conversationId: "chat_1" } });

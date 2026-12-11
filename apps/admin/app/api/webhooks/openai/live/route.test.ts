@@ -736,4 +736,8 @@ describe("the trunk call's CallSid", () => {
     await post([]);
     expect(mocks.startLivePhoneCall).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ carrierCallId: undefined }));
   });
+  it("passes the INVITE's Call-ID, which a carrier's retry of a refused call repeats", async () => {
+    await post([{ name: "Call-ID", value: " 3c26b5f2-1a@telnyx " }]);
+    expect(mocks.startLivePhoneCall).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ sipCallId: "3c26b5f2-1a@telnyx" }));
+  });
 });
