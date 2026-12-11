@@ -40,19 +40,19 @@ describe("original onboarding plan behavior with asynchronous checkout", () => {
     setup(false, "checkout_in_progress");
     await userEvent.click(pro());
     expect(await screen.findByText("settings:billing.checkoutErrors.inProgress")).toBeTruthy();
-    expect(route.router.push).not.toHaveBeenCalled();
+    expect(route.router.replace).not.toHaveBeenCalled();
   });
   it("moves a workspace that already pays on from the trial plans to Home instead of a second checkout", async () => {
     const fetchMock = setup(false, "subscription_active");
     await userEvent.click(pro());
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/onboarding/stage?businessId=business", expect.objectContaining({ body: JSON.stringify({ to: "complete" }) })));
-    await waitFor(() => expect(route.router.push).toHaveBeenCalledWith("/"));
+    await waitFor(() => expect(route.router.replace).toHaveBeenCalledWith("/"));
   });
   it("moves a workspace that already pays on from the number step's plans to its number", async () => {
     const fetchMock = setup(false, "subscription_active", undefined, "paid");
     await userEvent.click(pro());
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/onboarding/stage?businessId=business", expect.objectContaining({ body: JSON.stringify({ to: "phone_number" }) })));
-    await waitFor(() => expect(route.router.push).toHaveBeenCalledWith("/onboarding/number"));
+    await waitFor(() => expect(route.router.replace).toHaveBeenCalledWith("/onboarding/number"));
     expect(screen.queryByText("settings:billing.checkoutErrors.subscriptionActive")).toBeNull();
   });
   it.each(["trial", "paid"] as const)("opens the %s plans on monthly prices, with annual one click away", async variant => {
@@ -139,7 +139,7 @@ describe("original onboarding plan behavior with asynchronous checkout", () => {
     telemetryRef.current!.expectEvent("web.onboarding.plan_selected", { businessId: "business", plan: "free_cloud" });
     telemetryRef.current!.expectEvent("web.onboarding.trial_started", { businessId: "business" });
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/onboarding/stage?businessId=business", expect.objectContaining({ body: JSON.stringify({ to: "complete" }) })));
-    await waitFor(() => expect(route.router.push).toHaveBeenCalledWith("/"));
+    await waitFor(() => expect(route.router.replace).toHaveBeenCalledWith("/"));
     expect(fetchMock.mock.calls.some(([url]) => url === "/api/billing/checkout")).toBe(false);
   });
   it("shows the trial, Starter and Pro after a trial number, with no Enterprise and nothing to close", () => {

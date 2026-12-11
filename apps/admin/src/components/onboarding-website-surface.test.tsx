@@ -5,14 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OnboardingWebsiteSurface } from "./onboarding-website-surface";
 import { createRecordedBrowserTelemetry } from "@/lib/telemetry-testing";
 
-const push = vi.fn();
+const replace = vi.fn();
 const telemetryRef = vi.hoisted(() => ({ current: null as ReturnType<typeof createRecordedBrowserTelemetry> | null }));
 vi.mock("@/components/product-analytics", () => ({ useTelemetry: () => telemetryRef.current!.telemetry }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push, prefetch: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace, prefetch: vi.fn() }) }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 const clients: QueryClient[] = [];
 afterEach(() => { cleanup(); clients.forEach((client) => client.clear()); clients.length = 0; vi.unstubAllGlobals(); });
-beforeEach(() => { push.mockReset(); telemetryRef.current = createRecordedBrowserTelemetry(); });
+beforeEach(() => { replace.mockReset(); telemetryRef.current = createRecordedBrowserTelemetry(); });
 function setup(options: { websiteUrl?: string; fail?: boolean; invalid?: boolean; refresh?: Promise<Response> } = {}) {
   let reads = 0;
   const fetcher = vi.fn(async (url: string, _init?: RequestInit) => {
@@ -35,7 +35,7 @@ describe("onboarding website", () => {
     fireEvent.change(await screen.findByLabelText("website.label"), { target: { value: "example.com" } });
     await waitFor(() => expect((screen.getByRole("button", { name: "website.continue" }) as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(screen.getByRole("button", { name: "website.continue" }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/onboarding/reading?documentId=document-1"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/reading?documentId=document-1"));
     const submission = fetcher.mock.calls.find(([url]) => url === "/api/knowledge");
     expect(JSON.parse(String(submission?.[1]?.body))).toEqual({ businessId: "business-1", title: "example.com", sourceType: "website", sourceUrl: "example.com", onboarding: true });
     telemetryRef.current!.expectEvent("web.onboarding.website_submitted", { businessId: "business-1" });
@@ -46,13 +46,13 @@ describe("onboarding website", () => {
     await waitFor(() => expect((screen.getByRole("button", { name: "website.continue" }) as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(screen.getByRole("button", { name: "website.continue" }));
     expect(await screen.findByText("website.invalidUrl")).toBeTruthy();
-    expect(push).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
   });
   it("records the skip when the user advances without a website", async () => {
     setup();
     await waitFor(() => expect((screen.getByRole("button", { name: "website.skip" }) as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(screen.getByRole("button", { name: "website.skip" }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/onboarding/language"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/language"));
     telemetryRef.current!.expectEvent("web.onboarding.website_skipped", { businessId: "business-1" });
   });
   it("waits for refreshed durable progress before navigating", async () => {
@@ -62,10 +62,10 @@ describe("onboarding website", () => {
     await waitFor(() => expect((screen.getByLabelText("website.label") as HTMLInputElement).value).toBe("https://example.com"));
     fireEvent.click(screen.getByRole("button", { name: "website.continue" }));
     await waitFor(() => expect(fetcher.mock.calls.filter(([url]) => url === "/api/businesses")).toHaveLength(2));
-    expect(push).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
     expect((screen.getByRole("button", { name: "website.submitting" }) as HTMLButtonElement).disabled).toBe(true);
     finish(Response.json({ businesses: [{ businessId: "business-1", active: true, onboardingStage: "verify_phone" }] }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/onboarding/reading?documentId=document-1"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/reading?documentId=document-1"));
   });
   it("names the skip on the Continue button while the skip finishes", async () => {
     let finish!: (response: Response) => void;
@@ -78,7 +78,7 @@ describe("onboarding website", () => {
     expect(continueButton.disabled).toBe(true);
     expect(screen.queryByRole("button", { name: "website.submitting" })).toBeNull();
     finish(Response.json({ businesses: [{ businessId: "business-1", active: true, onboardingStage: "verify_phone" }] }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/onboarding/language"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/language"));
   });
   it("prefills the saved website when revisiting", async () => {
     setup({ websiteUrl: "https://example.com" });
@@ -90,13 +90,13 @@ describe("onboarding website", () => {
     fireEvent.click(screen.getByRole("button", { name: "website.continue" }));
     expect(await screen.findByText("website.submitFailed")).toBeTruthy();
     expect(screen.queryByText("Private provider diagnostics")).toBeNull();
-    expect(push).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
   });
   it("shows the localized skip error and stays on the form", async () => {
     setup({ fail: true });
     await waitFor(() => expect((screen.getByRole("button", { name: "website.skip" }) as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(screen.getByRole("button", { name: "website.skip" }));
     expect(await screen.findByText("website.skipFailed")).toBeTruthy();
-    expect(push).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
   });
 });
