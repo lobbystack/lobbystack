@@ -233,7 +233,7 @@ Our guide on [how to choose an AI receptionist](/blog/how-to-choose-an-ai-recept
 
 ## How LobbyStack fits
 
-LobbyStack is an AI receptionist for small businesses. It books appointments from your hours, services and staff into Google Calendar, Cal.com or Calendly, then texts a confirmation and a reminder 24 hours before the appointment to US and Canadian numbers. It transfers calls by the rules you set, to your default transfer number or to an employee the caller asks for. Without a transfer number, it takes the caller's details so your team can call back. The dashboard keeps a recording, a transcript and a one-line summary of each call.
+LobbyStack is an AI receptionist for small businesses. It books appointments from your hours, services and staff into Google Calendar, Cal.com or Calendly, then texts a confirmation and a reminder 24 hours before the appointment to US, Canadian and Puerto Rican numbers. It transfers calls by the rules you set, to your default transfer number or to an employee the caller asks for. Without a transfer number, it takes the caller's details so your team can call back. The dashboard keeps a recording, a transcript and a one-line summary of each call.
 
 On paid plans, **Staff answers first** rings one staff phone before the receptionist picks up. Whoever answers presses 1 to take the call, and if nobody does, the receptionist answers. Each ring uses one transfer attempt, and calls your team takes use no voice minutes.
 

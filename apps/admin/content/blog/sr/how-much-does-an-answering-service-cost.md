@@ -281,7 +281,7 @@ Po minutu, da. LobbyStack Starter izlazi $0.20 po minutu, koliko i njegova cena 
 
 LobbyStack košta $30 za 40 poziva, $60 za 100 poziva i $118 za 200 poziva (Pro, $100 za 500 minuta plus $0.18 po minutu). Tri primera računa iznose $30, $40 i $48. Uz godišnju naplatu, Starter košta $24 mesečno.
 
-Starter uključuje 150 minuta, jedan poslovni broj u SAD, Kanadi, Portoriku, Ujedinjenom Kraljevstvu, Australiji ili na Novom Zelandu, zakazivanje u Google Calendar, Cal.com ili Calendly i SMS potvrde i podsetnike 24 sata unapred na američke i kanadske brojeve. Uključuje i 20 pokušaja preusmeravanja mesečno, zatim $0.02 po pokušaju.
+Starter uključuje 150 minuta, jedan poslovni broj u SAD, Kanadi, Portoriku, Ujedinjenom Kraljevstvu, Australiji ili na Novom Zelandu, zakazivanje u Google Calendar, Cal.com ili Calendly i SMS potvrde i podsetnike 24 sata unapred na brojeve iz SAD, Kanade i Portorika. Uključuje i 20 pokušaja preusmeravanja mesečno, zatim $0.02 po pokušaju.
 
 Recepcioner se javlja na 5 poziva istovremeno na Free paketu i na 10 na Starter paketu, bez ograničenja na Pro. Svaki poziv počinje na Vašem podrazumevanom jeziku, a recepcioner prelazi na drugi jezik kada pozivalac govori drugim jezikom (više od 70 jezika). Svoj broj zadržavate tako što ga prosledite, a pravilom prosleđivanja kod Vašeg operatera birate da li LobbyStack preuzima višak poziva, pozive van radnog vremena ili sve pozive.
 
