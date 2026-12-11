@@ -77,9 +77,9 @@ Prenons LobbyStack comme exemple :
 - Vous écrivez l'accueil, le ton et les règles d'appel en langage clair, et il applique les règles dans votre ordre de priorité.
 - Il répond à partir de votre base de connaissances : pages de votre site, fichiers PDF, Word (.docx), texte et Markdown, et FAQ que vous rédigez.
 - Selon le mode de réservation que vous choisissez, il réserve dans Google Calendar, Cal.com ou Calendly, prend une demande que votre équipe confirme ou prend un message. La réservation exige vos heures d'ouverture.
-- Il envoie par SMS une confirmation de réservation et un rappel 24 heures avant le rendez-vous aux numéros américains et canadiens, si l'appelant accepte.
+- Il envoie par SMS une confirmation de réservation et un rappel 24 heures avant le rendez-vous aux numéros des États-Unis, du Canada et de Porto Rico, si l'appelant accepte.
 - Vous décidez quand il transfère (jamais, toujours, sur demande, pour les appels urgents ou seulement pendant les heures d'ouverture), et les transferts vont vers votre numéro de transfert ou vers un employé que l'appelant demande par son nom. Si un transfert échoue, il propose de prendre un message, et votre équipe peut recevoir une alerte.
-- Votre équipe reçoit une alerte par e-mail pour chaque message et peut activer les alertes SMS vers un mobile américain ou canadien.
+- Votre équipe reçoit une alerte par e-mail pour chaque message et peut activer les alertes SMS vers un mobile des États-Unis, du Canada ou de Porto Rico.
 - Chaque appel laisse un enregistrement, une transcription et un résumé d'une ligne.
 
 ### Les limites d'un réceptionniste IA
