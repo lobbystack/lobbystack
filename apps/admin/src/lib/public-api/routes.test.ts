@@ -124,6 +124,7 @@ vi.mock("@lobbystack/domain", async () => ({
   ...(await import("../../../../../packages/domain/src/server/publicApi/errors")),
   ...(await import("../../../../../packages/domain/src/server/publicApi/idempotency")),
   ...(await import("../../../../../packages/domain/src/server/publicApi/platformKeys")),
+  ...(await import("../../../../../packages/domain/src/server/publicRefusals")),
   bearerToken: (await import("../../../../../packages/domain/src/server/publicApi/apiKeys")).bearerToken,
   ...domain,
 }));
