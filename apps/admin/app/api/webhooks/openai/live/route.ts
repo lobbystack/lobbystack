@@ -120,7 +120,9 @@ export async function POST(request: Request) {
   // History-Info, beside our own number. Noted once the call is answered.
   const forwardedFrom = ["diversion", "history-info"].flatMap((name) => event.data.sip_headers.filter((item) => item.name.toLowerCase() === name).flatMap((item) => phonesFromSipHeader(item.value)));
   try {
-    const answered = await answerCall(client, { sessionId, businessId, from, to: routed.phone, carrierCallId: twilioCallSid(event.data.sip_headers), timing });
+    // A carrier that retries a refused call, as Telnyx does, repeats the INVITE's Call-ID.
+    const sipCallId = event.data.sip_headers.find((item) => item.name.toLowerCase() === "call-id")?.value.trim() || undefined;
+    const answered = await answerCall(client, { sessionId, businessId, from, to: routed.phone, carrierCallId: twilioCallSid(event.data.sip_headers), sipCallId, timing });
     if (forwardedFrom.length) await noteForwardedCall({ businessId, dialled: routed.phone, from, candidates: forwardedFrom, source: "sip" });
     return answered;
   } catch (error) {
@@ -163,7 +165,7 @@ type LiveClient = ReturnType<typeof getLiveClient>;
 // snapshot loads at the same time, since the caller is still hearing it ring.
 // The call record names the dialled number's agent, so the snapshot projects
 // for it once both finish.
-async function answerCall(client: LiveClient, input: { sessionId: string; businessId: string; from: string | undefined; to: string; carrierCallId: string | undefined; timing: Timing }) {
+async function answerCall(client: LiveClient, input: { sessionId: string; businessId: string; from: string | undefined; to: string; carrierCallId: string | undefined; sipCallId: string | undefined; timing: Timing }) {
   const domain = createWorkerDomainContext();
   // An ended trial's number goes unanswered, as if it were gone. The worker
   // also takes it off the trunk; this covers calls that arrive before it does.
@@ -174,7 +176,7 @@ async function answerCall(client: LiveClient, input: { sessionId: string; busine
   const [loaded, started] = await Promise.allSettled([
     getCachedBusinessSnapshot(domain, { businessId: input.businessId }),
     // The trunk call's CallSid lets the worker end a transferred leg later.
-    startLivePhoneCall(domain, { businessId: input.businessId, sessionId: input.sessionId, from: input.from, to: input.to, carrierCallId: input.carrierCallId }),
+    startLivePhoneCall(domain, { businessId: input.businessId, sessionId: input.sessionId, from: input.from, to: input.to, carrierCallId: input.carrierCallId, sipCallId: input.sipCallId }),
   ]);
   input.timing.mark("record");
   if (started.status === "rejected") {
