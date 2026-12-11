@@ -15,12 +15,15 @@ vi.mock("./onboarding-plan-surface", () => ({ OnboardingPlanSurface: () => <div>
 const clients: QueryClient[] = [];
 // The title the step asks the page for, when it asks for one.
 const page = { title: null as string | null };
+// What the workspace list answers once the step refreshes it.
+let businessesResponse: (stage: string) => Response | Promise<Response> = (stage) => Response.json({ businesses: [{ businessId: "business-1", active: true, onboardingStage: stage }] });
 // What the chooser's own search, by area code or city, answers.
 let searchResponse: () => Response = () => Response.json({ numbers: [] });
 afterEach(() => { cleanup(); clients.forEach(client => client.clear()); clients.length = 0; vi.unstubAllGlobals(); });
-beforeEach(() => { page.title = null; telemetryRef.current = createRecordedBrowserTelemetry(); navigation.push.mockReset(); navigation.replace.mockReset(); searchResponse = () => Response.json({ numbers: [] }); });
-function setup(stage: string, primary = false, pending = false, suggestion?: () => Response, trialRefusal: string | null = null, suggestedCountry: string | null = "CA", numberRequired = true, countryLocked = false) {
+beforeEach(() => { page.title = null; telemetryRef.current = createRecordedBrowserTelemetry(); navigation.push.mockReset(); navigation.replace.mockReset(); searchResponse = () => Response.json({ numbers: [] }); businessesResponse = (stage) => Response.json({ businesses: [{ businessId: "business-1", active: true, onboardingStage: stage }] }); });
+function setup(initialStage: string, primary = false, pending = false, suggestion?: () => Response, trialRefusal: string | null = null, suggestedCountry: string | null = "CA", numberRequired = true, countryLocked = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } }); clients.push(client);
+  let stage = initialStage;
   client.setQueryData(["businesses"], { businesses: [{ businessId: "business-1", active: true, onboardingStage: stage }] });
   client.setQueryData(["onboarding-primary-number", "business-1"], { activeClaim: pending ? { id: "claim-1", status: "provisioning" } : null, phoneNumbers: primary ? [{ id: "phone-1", e164: "+15815550102", reclaimScheduledAt: null }] : [] });
   client.setQueryData(["onboarding-number-countries", "business-1"], { countries: ["US", "CA"], trialCountries: ["US", "CA"], suggestedCountry, verifyPhone: false, trialRefusal, verifiedPhone: null, numberRequired, countryLocked });
@@ -30,7 +33,8 @@ function setup(stage: string, primary = false, pending = false, suggestion?: () 
     if (input.includes("/suggestion?")) return suggestion ? suggestion() : Response.json({ numbers: [{ phoneE164: "+14165550100", countryCode: "CA", claimToken: "signed-offer", capabilities: { sms: true, voice: true } }] });
     if (input.includes("/claim?")) return Response.json({ claimId: "claim-1" });
     if (input.includes("/claim/claim-1?")) return Response.json({ claim: { status: "claimed", requestedE164: "+14165550100", phoneNumberId: "phone-1" } });
-    if (input.includes("/skip?")) return Response.json({ ok: true });
+    if (input.includes("/skip?")) { if (stage === "phone_number") stage = "attribution"; return Response.json({ ok: true }); }
+    if (input === "/api/businesses") return businessesResponse(stage);
     if (input.includes("/api/onboarding/numbers?")) return Response.json({ joined: true });
     throw new Error(`Unexpected request: ${input}`);
   });
@@ -222,6 +226,28 @@ describe("onboarding number API adapter", () => {
     const skipped = fetchMock.mock.calls.find(([url]) => url.includes("/skip?"));
     expect(JSON.parse(String((skipped as unknown as [string, RequestInit])[1].body))).toEqual({ countryCode: "FR" });
     telemetryRef.current!.expectEvent("web.onboarding.number_skipped", { businessId: "business-1", countryCode: "FR" });
+  });
+  it("refreshes the workspace's stage after the waitlist and the skip, and keeps Continue busy until it leaves", async () => {
+    let releaseBusinesses: () => void = () => {};
+    const fetchMock = setup("phone_number", false, false, undefined, "number_trial_unavailable");
+    await userEvent.click(await screen.findByRole("combobox", { name: "number.country.label" }));
+    await userEvent.click(await screen.findByRole("option", { name: "number.country.other" }));
+    await userEvent.click(await screen.findByRole("combobox", { name: "number.country.label" }));
+    await userEvent.click(await screen.findByRole("option", { name: /France/ }));
+    await userEvent.click(await screen.findByRole("button", { name: "number.country.notify" }));
+    await screen.findByText("number.country.joined");
+    // The refreshed workspace list answers only when the test says so.
+    businessesResponse = (stage) => new Promise((resolve) => { releaseBusinesses = () => resolve(Response.json({ businesses: [{ businessId: "business-1", active: true, onboardingStage: stage }] })); });
+    await userEvent.click(screen.getByRole("button", { name: "number.country.continue" }));
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => url === "/api/businesses")).toBe(true));
+    // Saved, but the cached stage is still the number step's: no navigation yet, and no second skip.
+    const busy = screen.getByRole("button", { name: "common:pending.continuing" }) as HTMLButtonElement;
+    expect(busy.disabled).toBe(true);
+    expect(navigation.push).not.toHaveBeenCalled();
+    await act(async () => { releaseBusinesses(); });
+    await waitFor(() => expect(navigation.push).toHaveBeenCalledWith("/onboarding/attribution"));
+    expect(navigation.push).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls.filter(([url]) => url.includes("/skip?"))).toHaveLength(1);
   });
   it("lists only the countries we sell numbers in, then Other country", async () => {
     setup("phone_number");
