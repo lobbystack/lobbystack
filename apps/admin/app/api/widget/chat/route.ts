@@ -29,9 +29,11 @@ function chatUnavailable(): NextResponse {
   return NextResponse.json({ error: "The chat isn't available right now.", code: "chat_unavailable" }, { status: 403, headers: { "cache-control": "no-store" } });
 }
 
-// The reply when a model step hits the agent's output cap before writing a
-// complete sentence: OpenAI counts reasoning toward the cap, so high reasoning
-// can use it up. The agent drops the unfinished sentence of a cut reply.
+// The reply when the last model step hits the agent's output cap, or its
+// stream stops early, before writing a complete sentence: OpenAI counts
+// reasoning toward the cap, so high reasoning can use it up. The agent drops
+// the unfinished sentence of a cut reply. Text from an earlier step, such as
+// "Let me check.", stays, and this follows it.
 const CUT_OFF_REPLY: Record<RuntimeLocale, string> = {
   en: "Sorry, my answer got cut off. Please ask again, or leave your name and number and someone from the team will get back to you.",
   fr: "Désolé, ma réponse a été coupée. Posez votre question à nouveau, ou laissez votre nom et votre numéro, et quelqu'un de l'équipe vous recontactera.",
@@ -138,7 +140,8 @@ export async function POST(request: Request) {
     let teamRequested = false;
     const replyMetadata = () => teamRequested ? { automationState: "human_handoff", waitingForTeam: true } : { automationState: "ai_active" };
     // How the reply ended, with counts only, so cut and abandoned replies show up.
-    const recordReplyFinished = (ending: { finishReason: string; visitorLeft: boolean; steps?: number; usage?: AiUsage }) => {
+    // `durationMs` is the generation's time, without saving the reply.
+    const recordReplyFinished = (ending: { finishReason: string; visitorLeft: boolean; steps?: number; usage?: AiUsage; durationMs?: number }) => {
       void recordAgentReplyFinished(context, {
         businessId: session.businessId,
         conversationId,
@@ -148,7 +151,7 @@ export async function POST(request: Request) {
         steps: ending.steps,
         outputTokens: ending.usage?.outputTokens,
         reasoningTokens: ending.usage?.reasoningTokens,
-        durationMs: performance.now() - generationStartedAt,
+        durationMs: ending.durationMs ?? performance.now() - generationStartedAt,
       });
     };
     const stream = createUIMessageStream({
@@ -165,14 +168,15 @@ export async function POST(request: Request) {
         // and the widget on their next page hears about it in case it loaded
         // the chat first.
         const keepReplyTheVisitorLeft = async () => {
+          const stoppedAt = performance.now();
           const reply = text.join("");
           const messageId = reply.trim() ? await appendMessage(context, { businessId: session.businessId, conversationId, body: reply, direction: "outbound", channel: "web_chat", aiGenerated: true }) : undefined;
           if (messageId) await announceLateWidgetReply(context, { businessId: session.businessId, conversationId, messageId });
           const rawUsage = await generationUsage?.().then((usage) => usage, () => undefined);
           const steps = await generationSteps?.().then((all) => all.length, () => undefined);
-          const usage = describeAgentUsage(rawUsage, performance.now() - generationStartedAt);
+          const usage = describeAgentUsage(rawUsage, stoppedAt - generationStartedAt);
           // The model was stopped, so it never said how the reply would have finished.
-          recordReplyFinished({ finishReason: "aborted", visitorLeft: true, ...(steps !== undefined ? { steps } : {}), usage });
+          recordReplyFinished({ finishReason: "aborted", visitorLeft: true, ...(steps !== undefined ? { steps } : {}), usage, durationMs: usage.latencyMs });
           void recordAiGenerationEvent(context, {
             businessId: session.businessId,
             operation: WIDGET_CHAT_AI_OPERATION,
@@ -228,9 +232,11 @@ export async function POST(request: Request) {
           }
           let reply = text.join("");
           const [rawUsage, finishReason, steps] = await Promise.all([generation.totalUsage, generation.finishReason, generation.steps]);
-          if (!reply.trim() && finishReason === "length") {
-            reply = CUT_OFF_REPLY[locale];
-            writer.write({ type: "text-delta", id: assistantMessageId, delta: reply });
+          const cut = finishReason === "length" || finishReason === "interrupted";
+          if (cut && !steps.at(-1)?.text?.trim()) {
+            const notice = reply.trim() ? `\n\n${CUT_OFF_REPLY[locale]}` : CUT_OFF_REPLY[locale];
+            reply += notice;
+            writer.write({ type: "text-delta", id: assistantMessageId, delta: notice });
           }
           if (!reply.trim()) throw new Error("The AI assistant returned an empty reply.");
           const usage = describeAgentUsage(rawUsage, performance.now() - generationStartedAt);
@@ -247,7 +253,7 @@ export async function POST(request: Request) {
             isStreaming: true,
             ...usage,
           }).catch((cause: unknown) => logGenerationFailure(cause));
-          recordReplyFinished({ finishReason, visitorLeft: false, steps: steps.length, usage });
+          recordReplyFinished({ finishReason, visitorLeft: false, steps: steps.length, usage, durationMs: usage.latencyMs });
           writer.write({ type: "text-end", id: assistantMessageId });
           writer.write({ type: "message-metadata", messageMetadata: replyMetadata() });
           writer.write({ type: "finish", finishReason });

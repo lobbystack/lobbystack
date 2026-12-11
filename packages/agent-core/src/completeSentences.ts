@@ -94,16 +94,51 @@ type WrapGenerate = NonNullable<LanguageModelMiddleware["wrapGenerate"]>;
 type GenerateResult = Awaited<ReturnType<Parameters<WrapGenerate>[0]["doGenerate"]>>;
 type ProviderMetadata = Extract<StreamPart, { type: "text-delta" }>["providerMetadata"];
 
-type TextState = { text: string; sent: number; providerMetadata: ProviderMetadata; end?: Extract<StreamPart, { type: "text-end" }> };
+type TextState = { text: string; sent: number; providerMetadata: ProviderMetadata; end?: Extract<StreamPart, { type: "text-end" }>; released?: boolean };
+
+// The finishes that may leave the last sentence unfinished: the output cap,
+// and a provider stream that stopped without saying it was done.
+const CUT_FINISHES = new Set<string>(["length", "interrupted"]);
+
+// Parts that show the model moved past the text before them.
+const LATER_CONTENT = new Set<string>(["text-start", "tool-input-start", "tool-call"]);
+
+/**
+ * Whether `delta`, added after `before`, can end a sentence. A sentence ends
+ * only at an end mark, a line break, or the character after a mark or a
+ * closing quote, so other deltas need no new scan. Without this check a long
+ * run with no sentence end gets rescanned on every delta.
+ */
+function mayEndSentence(before: string, delta: string): boolean {
+  const last = before[before.length - 1];
+  if (last !== undefined && (SENTENCE_ENDS.has(last) || CJK_SENTENCE_ENDS.has(last) || CLOSERS.has(last))) return true;
+  for (const char of delta) {
+    if (char === "\n" || SENTENCE_ENDS.has(char) || CJK_SENTENCE_ENDS.has(char)) return true;
+  }
+  return false;
+}
 
 /**
  * Lets each text part out up to its last complete sentence, and holds its
  * end until the step finishes. A step that stopped on the output cap loses
- * its unfinished sentence; any other step lets the rest out.
+ * its unfinished sentence; any other step lets the rest out. A text part
+ * followed by another text part or a tool call is complete, so it goes out in
+ * full first, and the parts keep the order the model wrote them in.
  */
 function holdUnfinishedSentences(): TransformStream<StreamPart, StreamPart> {
   const texts = new Map<string, TextState>();
   const delta = (id: string, state: TextState, text: string): StreamPart => ({ type: "text-delta", id, delta: text, ...(state.providerMetadata ? { providerMetadata: state.providerMetadata } : {}) });
+  const releaseInFull = (controller: TransformStreamDefaultController<StreamPart>) => {
+    for (const [id, state] of texts) {
+      if (state.text.length > state.sent) controller.enqueue(delta(id, state, state.text.slice(state.sent)));
+      state.sent = state.text.length;
+      state.released = true;
+      if (state.end) {
+        controller.enqueue(state.end);
+        texts.delete(id);
+      }
+    }
+  };
   const release = (controller: TransformStreamDefaultController<StreamPart>, cut: boolean) => {
     for (const [id, state] of texts) {
       const end = cut ? lastSentenceEnd(state.text, { final: true, from: state.sent }) : state.text.length;
@@ -114,6 +149,7 @@ function holdUnfinishedSentences(): TransformStream<StreamPart, StreamPart> {
   };
   return new TransformStream({
     transform(part, controller) {
+      if (LATER_CONTENT.has(part.type)) releaseInFull(controller);
       if (part.type === "text-start") {
         texts.set(part.id, { text: "", sent: 0, providerMetadata: undefined });
         controller.enqueue(part);
@@ -121,8 +157,14 @@ function holdUnfinishedSentences(): TransformStream<StreamPart, StreamPart> {
       }
       const state = "id" in part ? texts.get(part.id) : undefined;
       if (part.type === "text-delta" && state) {
+        if (state.released) {
+          controller.enqueue(part);
+          return;
+        }
+        const before = state.text;
         state.text += part.delta;
         if (part.providerMetadata) state.providerMetadata = part.providerMetadata;
+        if (!mayEndSentence(before, part.delta)) return;
         const end = lastSentenceEnd(state.text, { final: false, from: state.sent });
         if (end > state.sent) {
           controller.enqueue(delta(part.id, state, state.text.slice(state.sent, end)));
@@ -131,10 +173,15 @@ function holdUnfinishedSentences(): TransformStream<StreamPart, StreamPart> {
         return;
       }
       if (part.type === "text-end" && state) {
+        if (state.released) {
+          controller.enqueue(part);
+          texts.delete(part.id);
+          return;
+        }
         state.end = part;
         return;
       }
-      if (part.type === "finish") release(controller, part.finishReason.unified === "length");
+      if (part.type === "finish") release(controller, CUT_FINISHES.has(part.finishReason.unified));
       controller.enqueue(part);
     },
     // A stream that ends without finishing didn't say why; keep only complete sentences.
@@ -150,11 +197,11 @@ function trimCutText(content: GenerateResult["content"]): GenerateResult["conten
   return content.map((part, index) => index === last && part.type === "text" ? { ...part, text: part.text.slice(0, lastSentenceEnd(part.text, { final: true })) } : part);
 }
 
-/** Keeps a written reply cut by the output cap to its complete sentences, streamed or not. */
+/** Keeps a written reply cut by the output cap, or by a stream that stopped early, to its complete sentences, streamed or not. */
 export const completeSentencesMiddleware: LanguageModelMiddleware = {
   wrapGenerate: async ({ doGenerate }) => {
     const result = await doGenerate();
-    return result.finishReason.unified === "length" ? { ...result, content: trimCutText(result.content) } : result;
+    return CUT_FINISHES.has(result.finishReason.unified) ? { ...result, content: trimCutText(result.content) } : result;
   },
   wrapStream: async ({ doStream }) => {
     const { stream, ...rest } = await doStream();
