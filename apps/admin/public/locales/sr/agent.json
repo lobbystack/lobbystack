@@ -333,6 +333,20 @@
       "inUse": "U upotrebi",
       "traits": "{{pitch}}, {{pace}}",
       "summary": "{{voice}} · {{traits}}",
+      "accentTraits": "{{accent}} · {{traits}}",
+      "accent": {
+        "en-AU": "Australijski engleski",
+        "en-GB": "Britanski engleski",
+        "en-IE": "Irski engleski",
+        "en-US": "Severnoamerički engleski",
+        "en-US-south": "Engleski sa juga SAD",
+        "en-PH": "Filipinski engleski",
+        "pt-BR": "Brazilski portugalski",
+        "es-AR": "Argentinski španski",
+        "es-MX": "Meksički španski",
+        "de": "Nemački",
+        "fr": "Francuski"
+      },
       "pitch": {
         "low": "Dubok",
         "mid": "Srednji",
@@ -349,6 +363,16 @@
         "all": "Svi glasovi",
         "cancel": "Otkaži",
         "use": "Koristi ovaj glas"
+      }
+    },
+    "tone": {
+      "label": "Ton",
+      "options": {
+        "professional": "Profesionalan",
+        "warmDirect": "Topao i direktan",
+        "professionalFriendly": "Profesionalan i ljubazan",
+        "casual": "Prijateljski i opušten",
+        "calm": "Smiren i umirujući"
       }
     },
     "timezone": {

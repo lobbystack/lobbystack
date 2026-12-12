@@ -13,7 +13,8 @@ import { finalizeWebVoiceUsageInTransaction, normalizeWebCallMaxDurationMs, rese
 import { correctUsageInTransaction, enqueueUsageSyncInTransaction, reserveUsageInTransaction } from "./usage";
 import { recordUnitEconomicsEventInTransaction, type UnitEconomicsEventInput } from "./unitEconomics";
 import { visibleFollowUpBody, visibleFollowUpMetadata, visibleFollowUpTitle } from "./followUpRetention";
-import { recordCallOutcomeInTransaction, resolveCallOutcome } from "./callOutcome";
+import { loadCallActionsInTransaction, type CallAction } from "./callActions";
+import { recordCallOutcomeInTransaction, resolveCallOutcome, type CallOutcome } from "./callOutcome";
 import { buildCallEvents } from "./callEvents";
 import { recordingListState, recordingState, type RecordingState } from "./recordingState";
 import { recordFirstRealCallInTransaction } from "./firstRealConversation";
@@ -114,6 +115,10 @@ export async function startCall(
     notifyCallsAtLimit?: boolean;
     /** The agent a browser call answers as. A phone call's comes from the dialled number, and with neither the default agent answers. */
     agentId?: string;
+    /** The carrier's id for the call, such as the Twilio trunk call's CallSid. */
+    carrierCallId?: string;
+    /** The INVITE's SIP Call-ID, which a carrier's retry of a refused call repeats. */
+    sipCallId?: string;
   },
 ): Promise<{ callId: string; conversationId: string; contactId: string; agentId?: string; duplicate: boolean; blocked: boolean; webCallMaxDurationMs?: number; reservedSeconds?: number }> {
   const startCallInTransaction = async (tx: DatabaseTransaction) => {
@@ -167,6 +172,7 @@ export async function startCall(
       ...(blocked ? { status: "blocked", disposition: "blocked_contact" } : {}),
       gatewaySessionId: input.gatewaySessionId,
       liveModel: input.liveModel,
+      carrierCallId: input.carrierCallId,
       // A phone call came in on the carrier that owns the dialled number.
       ...(input.transport === "voice" ? { carrier: sql<string>`coalesce((select carrier from public.phone_numbers where business_id = ${input.businessId}::uuid and e164 = ${input.to} and status <> 'reclaimed' limit 1), 'twilio')` } : {}),
       startedAt: new Date(input.startedAt ?? Date.now()),
@@ -221,7 +227,7 @@ export async function startCall(
     result = await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, startCallInTransaction);
   } catch (error) {
     // The refused call left no record, so the refusal is recorded on its own.
-    if (isConcurrentCallLimitError(error)) await recordConcurrentCallRefusal(context, { businessId: input.businessId, channel: voiceChannelForTransport(input.transport), provider: input.provider, limit: error.limit, plan: error.plan, notify: input.notifyCallsAtLimit !== false });
+    if (isConcurrentCallLimitError(error)) await recordConcurrentCallRefusal(context, { businessId: input.businessId, channel: voiceChannelForTransport(input.transport), provider: input.provider, limit: error.limit, plan: error.plan, notify: input.notifyCallsAtLimit !== false, ...(input.sipCallId ? { sipCallId: input.sipCallId } : {}) });
     throw error;
   }
   if (!result.duplicate) {
@@ -242,8 +248,9 @@ export async function startCall(
 
 export async function upsertTranscript(
   context: DomainContext,
-  input: { businessId: string; callId: string; sequence: number; speaker: string; text: string; final: boolean; confidence?: number },
+  input: { businessId: string; callId: string; sequence: number; speaker: string; text: string; final: boolean; confidence?: number; startedAt?: Date; endedAt?: Date; interrupted?: boolean },
 ): Promise<{ transcriptId: string; revision: number }> {
+  const times = { ...(input.startedAt ? { startedAt: input.startedAt } : {}), ...(input.endedAt ? { endedAt: input.endedAt } : {}), ...(input.interrupted !== undefined ? { interrupted: input.interrupted } : {}) };
   return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
     const retentionPlan = isContentRetentionEnabled() ? await resolveBusinessBillingPlan(tx, input.businessId) : null;
     const [row] = await tx.insert(transcripts).values({
@@ -255,6 +262,7 @@ export async function upsertTranscript(
       expiresAt: retentionPlan ? contentExpiryForPlan(retentionPlan, "transcripts") : null,
       final: input.final,
       ...(input.confidence !== undefined ? { confidence: Math.round(input.confidence * 100) } : {}),
+      ...times,
     }).onConflictDoUpdate({
       target: [transcripts.callId, transcripts.sequence],
       set: {
@@ -263,6 +271,7 @@ export async function upsertTranscript(
         text: input.text,
         final: input.final,
         ...(input.confidence !== undefined ? { confidence: Math.round(input.confidence * 100) } : {}),
+        ...times,
         revision: sql`${transcripts.revision} + 1`,
         updatedAt: new Date(),
       },
@@ -560,13 +569,44 @@ export async function listCalls(
   });
 }
 
+/** The call's recording alone, for the download routes: no transcript, follow-ups or actions. Null when the business has no such call. */
+export async function getCallRecording(
+  context: DomainContext,
+  input: { userId: string; businessId: string; callId: string },
+): Promise<{ state: RecordingState; objectId?: string; contentType?: string; retentionUntil?: Date } | null> {
+  return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
+    await requireBusinessMembership(tx, input);
+    const row = (await tx.select({
+      transport: calls.transport,
+      disposition: calls.disposition,
+      recordingObjectId: calls.recordingObjectId,
+      recordingStatus: storageObjects.status,
+      recordingContentType: storageObjects.contentType,
+      recordingRetentionUntil: storageObjects.retentionUntil,
+    }).from(calls)
+      .leftJoin(storageObjects, eq(calls.recordingObjectId, storageObjects.id))
+      .where(and(eq(calls.id, input.callId), eq(calls.businessId, input.businessId)))
+      .limit(1))[0];
+    if (!row) return null;
+    return {
+      state: recordingState({ ...row, retentionUntil: row.recordingRetentionUntil }),
+      ...(row.recordingObjectId ? { objectId: row.recordingObjectId } : {}),
+      ...(row.recordingContentType ? { contentType: row.recordingContentType } : {}),
+      ...(row.recordingRetentionUntil ? { retentionUntil: row.recordingRetentionUntil } : {}),
+    };
+  });
+}
+
 export async function getCallDetail(
   context: DomainContext,
   input: { userId: string; businessId: string; callId: string },
 ): Promise<{
   call: Record<string, unknown>;
   contact: Record<string, unknown> | null;
-  outcome: string | null;
+  outcome: CallOutcome;
+  /** The call's summary sentence, when the outcome isn't it already. */
+  summary: string | null;
+  actions: CallAction[];
   timeline: Array<{ type: string; at: Date | null; status: string }>;
   transcript: Array<Record<string, unknown>>;
   recording: { state: RecordingState; objectId?: string; contentType?: string; retentionUntil?: Date };
@@ -584,6 +624,8 @@ export async function getCallDetail(
       status: calls.status,
       disposition: calls.disposition,
       reason: conversations.summary,
+      currentIntent: conversations.currentIntent,
+      persistedOutcome: conversationSessions.summary,
       transferState: calls.transferState,
       startedAt: calls.startedAt,
       endedAt: calls.endedAt,
@@ -601,13 +643,14 @@ export async function getCallDetail(
     }).from(calls)
       .leftJoin(contacts, eq(calls.contactId, contacts.id))
       .leftJoin(conversations, eq(calls.conversationId, conversations.id))
+      .leftJoin(conversationSessions, and(eq(conversationSessions.callId, calls.id), eq(conversationSessions.businessId, calls.businessId)))
       .leftJoin(storageObjects, eq(calls.recordingObjectId, storageObjects.id))
       .where(and(eq(calls.id, input.callId), eq(calls.businessId, input.businessId)))
       .limit(1))[0];
     if (!row) return null;
 
     const [transcript, appointmentRows, followUpTasks] = await inOrder([
-      () => tx.select({ id: transcripts.id, sequence: transcripts.sequence, speaker: transcripts.speaker, text: transcripts.text, confidence: transcripts.confidence, final: transcripts.final, createdAt: transcripts.createdAt }).from(transcripts).where(and(eq(transcripts.callId, input.callId), eq(transcripts.businessId, input.businessId))).orderBy(asc(transcripts.sequence)),
+      () => tx.select({ id: transcripts.id, sequence: transcripts.sequence, speaker: transcripts.speaker, text: transcripts.text, confidence: transcripts.confidence, final: transcripts.final, startedAt: transcripts.startedAt, interrupted: transcripts.interrupted, createdAt: transcripts.createdAt }).from(transcripts).where(and(eq(transcripts.callId, input.callId), eq(transcripts.businessId, input.businessId))).orderBy(asc(transcripts.sequence)),
       () => row.contactId
         ? tx.select({ id: appointments.id, startsAt: appointments.startsAt, endsAt: appointments.endsAt, timezone: appointments.timezone, status: appointments.status, serviceName: services.name, staffName: staff.name }).from(appointments).innerJoin(services, eq(appointments.serviceId, services.id)).innerJoin(staff, eq(appointments.staffId, staff.id)).where(and(eq(appointments.businessId, input.businessId), eq(appointments.contactId, row.contactId))).orderBy(asc(appointments.startsAt))
         : Promise.resolve([]),
@@ -621,6 +664,19 @@ export async function getCallDetail(
     const linked = linkedIds.length
       ? await tx.select({ id: appointments.id, startsAt: appointments.startsAt, timezone: appointments.timezone, status: appointments.status, serviceName: services.name, contactName: contacts.name }).from(appointments).innerJoin(services, eq(services.id, appointments.serviceId)).innerJoin(contacts, eq(contacts.id, appointments.contactId)).where(and(eq(appointments.businessId, input.businessId), inArray(appointments.id, linkedIds)))
       : [];
+    const outcome = resolveCallOutcome({ persisted: row.persistedOutcome, currentIntent: row.currentIntent, summary: row.reason, disposition: row.disposition });
+    // A booked or message call keeps its summary sentence too, when the worker wrote one.
+    const summaryText = outcome.kind === "message_taking" ? outcome.summary ?? null : null;
+    const fallbackSummary = row.reason && row.reason !== row.disposition && !/^Business .* conversation$/u.test(row.reason) ? row.reason.trim() || null : null;
+    const actions = await loadCallActionsInTransaction(tx, {
+      businessId: input.businessId,
+      callId: input.callId,
+      outcome,
+      transferState: row.transferState,
+      disposition: row.disposition,
+      ended: row.endedAt !== null,
+      followUps: followUpTasks.map((task) => ({ id: task.id, request: task.request, status: task.status, appointmentId: task.appointmentId, createdAt: task.createdAt })),
+    });
     const state = recordingState({ ...row, retentionUntil: row.recordingRetentionUntil });
     const timeline = buildCallEvents({ ...row, startedAt: row.startedAt.toISOString(), endedAt: row.endedAt?.toISOString() ?? null }).map((event) => ({ type: event.key, at: event.timestamp ? new Date(event.timestamp) : null, status: event.failed ? "failed" : event.reached ? "reached" : "pending" }));
     return {
@@ -639,7 +695,9 @@ export async function getCallDetail(
         gatewaySessionId: row.gatewaySessionId,
       },
       contact: row.contactId ? { id: row.contactId, name: row.contactName, phone: row.contactPhone, email: row.contactEmail, blockedAt: row.contactBlockedAt } : null,
-      outcome: row.reason === row.disposition ? null : row.reason,
+      outcome,
+      summary: outcome.kind === "summary" ? null : summaryText ?? fallbackSummary,
+      actions,
       timeline,
       transcript,
       recording: {

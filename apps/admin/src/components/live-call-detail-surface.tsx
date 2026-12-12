@@ -10,10 +10,13 @@ import {
   Phone,
   XCircle,
 } from "lucide-react";
+import Link from "next/link";
 import { useUrlState } from "@/hooks/use-url-state";
 import { Trans, useTranslation } from "react-i18next";
 
+import type { CallOutcome } from "../../../../packages/domain/src/server/callOutcome";
 import { CallRecordingPlayer } from "@/components/audio/call-recording-player";
+import { CallActionsSection, CallActionsSkeleton, CallOutcomeSection, type CallActionView } from "@/components/call-actions-section";
 import { BackLink, DetailSection, MetadataField, truncateId, useCopiedField } from "@/components/detail-fields";
 import { canEditContacts, EditableContactName } from "@/components/editable-contact-name";
 import { HiddenTextSkeleton, SectionSkeleton } from "@/components/loading-skeletons";
@@ -56,9 +59,11 @@ type Detail = {
     gatewaySessionId: string | null;
   };
   contact: { id: string; name: string | null; phone: string | null; email: string | null; blockedAt: string | null } | null;
-  outcome: string | null;
+  outcome: CallOutcome;
+  summary: string | null;
+  actions: CallActionView[];
   timeline: Array<{ type: string; at: string | null; status: string }>;
-  transcript: Array<{ id: string; sequence: number; speaker: string; text: string; confidence: number | null; final: boolean; createdAt: string }>;
+  transcript: Array<{ id: string; sequence: number; speaker: string; text: string; confidence: number | null; final: boolean; startedAt?: string | null; interrupted?: boolean; createdAt: string }>;
   recording: { state: "available" | "pending" | "expired" | "missing"; objectId?: string; contentType?: string };
   appointments: Array<{ id: string; startsAt: string; endsAt: string; timezone: string; status: string; serviceName: string; staffName: string }>;
   followUpTasks: Array<{ id: string; title: string; body: string; status: string; request?: string | null; requested?: RequestedCancellation | null; appointment?: { id: string; startsAt: string; timezone: string; status: string; serviceName: string | null; contactName: string | null } | null; createdAt: string; updatedAt: string }>;
@@ -191,7 +196,7 @@ export function LiveCallDetailSurface({ callId, embedded = false }: { callId: st
           <TabsTrigger value="recording"><Headphones className="size-4" />{t("detail.tabs.recording")}</TabsTrigger>
         </TabsList>
         <TabsContent value="details">
-          <DetailsTab detail={detail.data} marking={completeFollowUp.isPending ? completeFollowUp.variables : undefined} onCompleteFollowUp={(inboxItemId) => completeFollowUp.mutate(inboxItemId)} />
+          <DetailsTab contactName={callerName} detail={detail.data} marking={completeFollowUp.isPending ? completeFollowUp.variables : undefined} onCompleteFollowUp={(inboxItemId) => completeFollowUp.mutate(inboxItemId)} />
         </TabsContent>
         <TabsContent value="transcript">
           <TranscriptTab detail={detail.data} />
@@ -205,7 +210,7 @@ export function LiveCallDetailSurface({ callId, embedded = false }: { callId: st
 }
 
 function TranscriptTab({ detail }: { detail: Detail }) {
-  const { t } = useTranslation("calls");
+  const { i18n, t } = useTranslation("calls");
   return (
     <div className="py-4">
       <Card size="sm">
@@ -215,7 +220,12 @@ function TranscriptTab({ detail }: { detail: Detail }) {
             return (
               <div className={cn("flex", caller ? "justify-start" : "justify-end")} key={segment.id}>
                 <div className={cn("max-w-[80%] px-4 py-2.5", caller ? "rounded-[16px_16px_16px_0] bg-muted" : "rounded-[16px_16px_0_16px] bg-primary/10 dark:bg-primary/20")}>
-                  <p className={cn("type-meta mb-1", caller ? "text-muted-foreground" : "text-primary/80 dark:text-primary/60")}>{caller ? t("detail.transcript.caller") : t("detail.transcript.assistant")}</p>
+                  <p className={cn("type-meta mb-1 flex flex-wrap items-baseline gap-x-2", caller ? "text-muted-foreground" : "text-primary/80 dark:text-primary/60")}>
+                    <span>{caller ? t("detail.transcript.caller") : t("detail.transcript.assistant")}</span>
+                    {/* Lines saved before start times were recorded show no time: when they were saved would mislead. */}
+                    {segment.startedAt ? <time className="text-muted-foreground tabular-nums" dateTime={segment.startedAt}>{formatDateTime(segment.startedAt, i18n.language, { hour: "numeric", minute: "2-digit", second: "2-digit" })}</time> : null}
+                    {segment.interrupted ? <span className="text-muted-foreground" data-slot="transcript-interrupted">{t("detail.transcript.interrupted")}</span> : null}
+                  </p>
                   <p className="type-body ph-mask whitespace-pre-wrap">{segment.text}</p>
                 </div>
               </div>
@@ -278,7 +288,7 @@ function ApproveFollowUpRequest({ followUp }: { followUp: Detail["followUpTasks"
   return <CancelAppointmentButton appointment={linked} approve variant="destructive" />;
 }
 
-function DetailsTab({ detail, marking, onCompleteFollowUp }: { detail: Detail; marking: string | undefined; onCompleteFollowUp: (inboxItemId: string) => void }) {
+function DetailsTab({ contactName, detail, marking, onCompleteFollowUp }: { contactName: string; detail: Detail; marking: string | undefined; onCompleteFollowUp: (inboxItemId: string) => void }) {
   const { t } = useTranslation("calls");
   // Grouped like Home: the call's messages are one follow-up, the newest
   // standing for imported duplicates, and each request is its own.
@@ -287,9 +297,12 @@ function DetailsTab({ detail, marking, onCompleteFollowUp }: { detail: Detail; m
   return (
     <div className="py-4">
       <Surface className="flex flex-col">
-        <DetailSection title={t("detail.details.followUpTitle", { count: Math.max(1, followUps.length) })}>{followUps.length ? <div className="flex flex-col gap-6">{followUps.map((followUp) => <div className="flex flex-col gap-3" key={followUp.id}><FollowUpDetails followUp={followUp} /><div className="flex items-center gap-2 pt-1"><ApproveFollowUpRequest followUp={followUp} /><Button disabled={marking !== undefined} onClick={() => onCompleteFollowUp(followUp.id)} size="sm" variant="outline">{marking === followUp.id ? t("detail.details.markingDone") : t("detail.details.markDone")}</Button></div></div>)}</div> : <p className="type-body-muted">{t("detail.details.noFollowUp")}</p>}</DetailSection>
+        <CallOutcomeSection outcome={detail.outcome} summary={detail.summary} />
+        <CallActionsSection actions={detail.actions} />
+        <DetailSection className="border-t border-border" title={t("detail.details.followUpTitle", { count: Math.max(1, followUps.length) })}>{followUps.length ? <div className="flex flex-col gap-6">{followUps.map((followUp) => <div className="flex flex-col gap-3" key={followUp.id}><FollowUpDetails followUp={followUp} /><div className="flex items-center gap-2 pt-1"><ApproveFollowUpRequest followUp={followUp} /><Button disabled={marking !== undefined} onClick={() => onCompleteFollowUp(followUp.id)} size="sm" variant="outline">{marking === followUp.id ? t("detail.details.markingDone") : t("detail.details.markDone")}</Button></div></div>)}</div> : <p className="type-body-muted">{t("detail.details.noFollowUp")}</p>}</DetailSection>
         <DetailSection className="border-t border-border" title={t("detail.details.callInfoTitle")}>
           <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-3">
+            {detail.contact ? <><dt className="type-meta">{t("detail.details.contact")}</dt><dd className="type-body min-w-0 truncate"><Link className="ph-mask underline-offset-4 hover:underline" href={`/contacts/${encodeURIComponent(detail.contact.id)}`}>{contactName}</Link></dd></> : null}
             <dt className="type-meta">{t("detail.details.twilioCallSid")}</dt><dd className="type-technical-value truncate">{detail.call.providerCallId}</dd>
             {detail.call.gatewaySessionId ? <><dt className="type-meta">{t("detail.details.gatewaySession")}</dt><dd className="type-technical-value truncate">{detail.call.gatewaySessionId}</dd></> : null}
             {detail.call.providerDurationSeconds !== null ? <><dt className="type-meta">{t("detail.metadata.duration")}</dt><dd className="type-body">{formatDuration(detail.call.providerDurationSeconds)}</dd></> : null}
@@ -351,7 +364,8 @@ function DetailPageSkeleton({ embedded, t }: { embedded: boolean; t: (key: strin
         </div>
         <div className="py-4">
           <Surface className="flex flex-col">
-            <section className="flex flex-col gap-4 px-4 py-4">
+            <CallActionsSkeleton t={t} />
+            <section className="flex flex-col gap-4 border-t border-border px-4 py-4">
               <HiddenTextSkeleton className="type-card-title">{t("detail.details.followUpTitle_one")}</HiddenTextSkeleton>
               <Skeleton className="h-4 w-2/3" />
             </section>

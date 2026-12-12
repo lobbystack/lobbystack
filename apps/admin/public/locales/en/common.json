@@ -113,6 +113,7 @@
   },
   "testCall": {
     "trigger": "Test call",
+    "chatTrigger": "Test chat",
     "start": "Start call",
     "connecting": "Connecting...",
     "hangUp": "Hang up",

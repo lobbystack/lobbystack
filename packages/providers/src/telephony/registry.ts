@@ -63,20 +63,41 @@ export function phoneNumbersUnavailable(message = "Phone numbers aren't set up o
 }
 
 /**
- * The lookup TELEPHONY_LOOKUP names, asking `fallback` too when it can't place
- * a line. Telnyx answers "fixed line or mobile" for many US and Canadian
- * mobiles, which reads as unknown, and the free trial takes only a line a
- * carrier calls a mobile. Twilio Lookup's line type intelligence tells them
- * apart, so a deployment with Twilio configured asks it. Without a fallback,
- * or when it fails, the first answer stands.
+ * Whether a first answer leaves the line unplaced, so the other carrier is
+ * asked too. Any carrier can answer nothing or unknown. Telnyx answers "fixed
+ * line or mobile" for many US and Canadian mobiles, which reads as unknown.
+ * For a +1 number it can also answer "fixed line" for a mobile, since it reads
+ * the type of the block the number came from, which a number ported to a
+ * mobile carrier keeps. It refuses Canadian numbers outright on an account
+ * without Canadian lookups.
+ */
+function needsSecondLookup(carrier: string, phoneE164: string, lineType: string | null): boolean {
+  if (lineType === null || lineType === "unknown") return true;
+  return carrier === "telnyx" && lineType === "landline" && phoneE164.startsWith("+1");
+}
+
+/**
+ * The lookup TELEPHONY_LOOKUP names, asking `fallback` too when its answer
+ * leaves the line unplaced (needsSecondLookup) or its request fails. The free
+ * trial takes only a line a carrier calls a mobile, so a mobile one carrier
+ * misreads would be refused. The fallback's answer wins when it has one, so
+ * a line both carriers call fixed or internet stays refused. Without a
+ * fallback, or when it fails too, the first answer or error stands.
  */
 export function withLineTypeFallback(primary: LineTypeLookup | undefined, fallback: LineTypeLookup | undefined): LineTypeLookup | undefined {
   if (!primary || !fallback) return primary;
   return {
     carrier: primary.carrier,
     lookupLineType: async (phoneE164) => {
-      const first = await primary.lookupLineType(phoneE164);
-      if (first !== null && first !== "unknown") return first;
+      let first: Awaited<ReturnType<LineTypeLookup["lookupLineType"]>>;
+      try {
+        first = await primary.lookupLineType(phoneE164);
+      } catch (error) {
+        const second = await fallback.lookupLineType(phoneE164).catch(() => null);
+        if (second === null) throw error;
+        return second;
+      }
+      if (!needsSecondLookup(primary.carrier, phoneE164, first)) return first;
       return await fallback.lookupLineType(phoneE164).then((second) => second ?? first, () => first);
     },
   };
@@ -102,7 +123,8 @@ export function createTelephony(env: Env = process.env, factories: Partial<Telep
   const numbersCarrier = (countryCode: string) => numbersCarrierFor(routes, countryCode);
   const alertSms = alertFactories[routes.alertSms](env);
   const verifier = carriers[routes.verify]?.verifier;
-  const lineTypes = withLineTypeFallback(carriers[routes.lookup]?.lineTypes, routes.lookup === "twilio" ? undefined : carriers.twilio?.lineTypes);
+  // Twilio and Telnyx each check the other's answer when both are configured.
+  const lineTypes = withLineTypeFallback(carriers[routes.lookup]?.lineTypes, routes.lookup === "twilio" ? carriers.telnyx?.lineTypes : carriers.twilio?.lineTypes);
   return {
     routes,
     carriers,

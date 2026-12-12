@@ -13,7 +13,7 @@ import { loadEntitlement } from "./entitlement";
 import { sightDashboardNumberCountry } from "./numberCountrySighting";
 import { isNumberRegistrationCountry, NUMBER_REGISTRATION_KINDS } from "./numberRegistrationCountries";
 import { extraNumbersSubscriptionLiveInTransaction } from "./extraNumbersSubscription";
-import { numberTrialMarkKeysInTransaction, registrationTrialRefusalInTransaction } from "./numberTrials";
+import { registrationTrialRefusalInTransaction, trialClaimMarkKeysInTransaction } from "./numberTrials";
 import { claimRefusal, refused } from "./phoneNumbers";
 import { neutralRefusal } from "./publicRefusals";
 import { isRestrictedNumberRequest } from "./trialEligibility";
@@ -33,6 +33,8 @@ export const NUMBER_REGISTRATION_TRIAL_MAX_CENTS = 700;
 
 /** A review that runs past this fails, so a registration the carrier never answers doesn't stay open. */
 export const NUMBER_REGISTRATION_MAX_REVIEW_MS = 60 * 86_400_000;
+/** A submission the admin hasn't finished by now was cut off, such as by a restart, and fails, so the sweep stops reading its business. */
+export const NUMBER_REGISTRATION_SUBMIT_TIMEOUT_MS = 10 * 60_000;
 /** How long the sync waits between two reads of one registration. */
 export const NUMBER_REGISTRATION_SYNC_INTERVAL_MS = 25 * 60_000;
 
@@ -117,18 +119,20 @@ export async function beginNumberRegistration(context: DomainContext, input: { u
     if (business.deploymentMode === "cloud") {
       if ((await loadEntitlement(tx, input.businessId)).live) {
         if (!(await extraNumbersSubscriptionLiveInTransaction(tx, input.businessId))) throw refused("extra_numbers_subscription_required");
+        // The add-on bills the number at the price the registration keeps, so one without a price would never be billed.
+        if (input.monthlyPriceCents === undefined) throw registrationError(503, "number_price_unavailable", "We couldn't get this number's price. Try again in a few minutes.");
       } else {
         if (input.monthlyPriceCents === undefined || input.monthlyPriceCents > NUMBER_REGISTRATION_TRIAL_MAX_CENTS) throw neutralRefusal("trial_not_available");
         const refusal = await registrationTrialRefusalInTransaction(tx, { userId: input.userId, businessId: input.businessId, countryCode, ipCountry: input.ipCountry, browserTimezone: input.browserTimezone, deviceHash: input.deviceHash });
         if (refusal) throw neutralRefusal(refusal);
-        trialMarks = await numberTrialMarkKeysInTransaction(tx, input.userId);
+        trialMarks = await trialClaimMarkKeysInTransaction(tx, input.userId);
         trial = true;
       }
     }
     const [held] = await tx.select({ id: phoneNumbers.id }).from(phoneNumbers).where(and(eq(phoneNumbers.businessId, input.businessId), inArray(phoneNumbers.status, ["active", "provisioning"]))).limit(1);
     if (held) throw registrationUnavailable();
     // A submission the admin never finished, such as one cut off mid-request, gives way to a new one.
-    await tx.delete(numberRegistrations).where(and(eq(numberRegistrations.businessId, input.businessId), eq(numberRegistrations.status, "submitting"), lt(numberRegistrations.createdAt, new Date(Date.now() - 10 * 60_000))));
+    await tx.delete(numberRegistrations).where(and(eq(numberRegistrations.businessId, input.businessId), eq(numberRegistrations.status, "submitting"), lt(numberRegistrations.createdAt, new Date(Date.now() - NUMBER_REGISTRATION_SUBMIT_TIMEOUT_MS))));
     const [created] = await tx.insert(numberRegistrations).values({ businessId: input.businessId, createdBy: input.userId, carrier: input.carrier, countryCode, numberKind: kind, selection: input.selection, trial, ...(trial ? { trialDeviceHash: input.deviceHash ?? null, trialBrowserTimezone: input.browserTimezone?.slice(0, 64) ?? null, trialUserKey: trialMarks?.userKey ?? null, trialPhoneKey: trialMarks?.phoneKey ?? null, trialKeyVersion: trialMarks?.version ?? null } : {}), ...(input.monthlyPriceCents !== undefined ? { monthlyPriceCents: input.monthlyPriceCents } : {}) })
       .onConflictDoNothing().returning({ id: numberRegistrations.id });
     if (!created) throw registrationError(409, "number_registration_exists", "This workspace already has a registration for this country.");
@@ -183,6 +187,19 @@ export async function dueNumberRegistrations(context: DomainContext, input: { bu
       .where(and(eq(numberRegistrations.businessId, input.businessId), eq(numberRegistrations.status, "in_review"), or(isNull(numberRegistrations.lastSyncedAt), lt(numberRegistrations.lastSyncedAt, before)))).limit(20)).map((row) => row.id));
 }
 
+/**
+ * Fails the business's submissions older than NUMBER_REGISTRATION_SUBMIT_TIMEOUT_MS.
+ * Nothing reached the carrier's records for them, so there's nothing to read.
+ * Returns how many failed.
+ */
+export async function failStaleNumberRegistrationSubmissions(context: DomainContext, input: { businessId: string; now?: Date }): Promise<number> {
+  const now = input.now ?? new Date();
+  return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) =>
+    (await tx.update(numberRegistrations).set({ status: "failed", updatedAt: now })
+      .where(and(eq(numberRegistrations.businessId, input.businessId), eq(numberRegistrations.status, "submitting"), lt(numberRegistrations.createdAt, new Date(now.getTime() - NUMBER_REGISTRATION_SUBMIT_TIMEOUT_MS))))
+      .returning({ id: numberRegistrations.id })).length);
+}
+
 /** Queues a read of the registration's status, as the carrier's webhook does. */
 export async function enqueueNumberRegistrationSync(context: DomainContext, input: { businessId: string; registrationId: string }): Promise<boolean> {
   return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
@@ -198,12 +215,16 @@ async function enqueueNumberRegistrationSyncInTransaction(tx: DatabaseTransactio
   await enqueueOutbox(tx, { topic: "numberRegistration.sync", businessId: input.businessId, aggregateType: "number_registration", aggregateId: input.registrationId, dedupeKey: `number-registration:${input.registrationId}:sync:${Math.floor(Date.now() / 60_000)}`, payload: { registrationId: input.registrationId } });
 }
 
+/** What the carrier says about a registration: its review, or `missing` when it has no such registration any more. */
+export type NumberRegistrationReading = RegistrationState | { status: "missing" };
+
 /**
  * Applies what the carrier says about a registration in review. Approval
- * queues the number's purchase; rejection tells the business; a review past
- * NUMBER_REGISTRATION_MAX_REVIEW_MS fails. Returns the new status.
+ * queues the number's purchase; rejection tells the business; a registration
+ * the carrier no longer has, or a review past NUMBER_REGISTRATION_MAX_REVIEW_MS,
+ * fails and tells the business as a rejection does. Returns the new status.
  */
-export async function applyNumberRegistrationState(context: DomainContext, input: { businessId: string; registrationId: string; state: RegistrationState; now?: Date }): Promise<NumberRegistrationStatus | null> {
+export async function applyNumberRegistrationState(context: DomainContext, input: { businessId: string; registrationId: string; state: NumberRegistrationReading; now?: Date }): Promise<NumberRegistrationStatus | null> {
   const now = input.now ?? new Date();
   return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
     const [row] = await tx.select().from(numberRegistrations).where(and(eq(numberRegistrations.id, input.registrationId), eq(numberRegistrations.businessId, input.businessId), eq(numberRegistrations.status, "in_review"))).limit(1).for("update");
@@ -213,12 +234,13 @@ export async function applyNumberRegistrationState(context: DomainContext, input
       await tx.update(numberRegistrations).set({ lastSyncedAt: now, updatedAt: now }).where(eq(numberRegistrations.id, row.id));
       return "in_review";
     }
-    const status: NumberRegistrationStatus = expired ? "failed" : input.state.status;
+    const state = input.state;
+    const status: NumberRegistrationStatus = expired || state.status === "missing" ? "failed" : state.status;
     await tx.update(numberRegistrations).set({
       status,
       decidedAt: now,
       lastSyncedAt: now,
-      ...(status === "rejected" ? { rejectionReason: input.state.reason?.slice(0, 2000) ?? null, rejectedFields: input.state.flagged.slice(0, 50) } : {}),
+      ...(state.status === "rejected" ? { rejectionReason: state.reason?.slice(0, 2000) ?? null, rejectedFields: state.flagged.slice(0, 50) } : {}),
       updatedAt: now,
     }).where(eq(numberRegistrations.id, row.id));
     const hours = row.submittedAt ? Math.round((now.getTime() - row.submittedAt.getTime()) / 3_600_000) : 0;

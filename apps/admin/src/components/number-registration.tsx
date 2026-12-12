@@ -9,7 +9,7 @@ import { requestJson } from "@/lib/request-json";
 import { intlLocale } from "@lobbystack/shared";
 import { NumberRegistrationFormSkeleton } from "./loading-skeletons";
 import { useStartExtraNumbersCheckout } from "./extra-numbers-checkout";
-import { Button } from "./ui/button";
+import { Button, buttonVariants } from "./ui/button";
 import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from "./ui/field";
 import { Input } from "./ui/input";
 import { NativeSelect, NativeSelectOption } from "./ui/native-select";
@@ -168,7 +168,7 @@ export function NumberRegistrationForm({ businessId, countryCode, onSubmitted, o
           ) : <input name={`documentType:${document.key}`} type="hidden" value={document.types[0]?.type ?? ""} />}
           <Field>
             <FieldLabel htmlFor={`registration-file-${document.key}`}>{t("phoneNumber.registration.file")}</FieldLabel>
-            <Input accept={requirements.fileTypes.join(",")} aria-invalid={invalid(document.key) || undefined} id={`registration-file-${document.key}`} name={`document:${document.key}`} required type="file" />
+            <RegistrationFileInput accept={requirements.fileTypes.join(",")} id={`registration-file-${document.key}`} invalid={invalid(document.key)} name={`document:${document.key}`} />
           </Field>
           {check(document.key)}
         </FieldSet>
@@ -181,6 +181,22 @@ export function NumberRegistrationForm({ businessId, countryCode, onSubmitted, o
       ) : submit.isError && !flagged.length ? <FieldError>{t(submitErrorKey((submit.error as { code?: string }).code))}</FieldError> : null}
       <Button className="w-full sm:w-fit" disabled={submit.isPending} type="submit">{submit.isPending ? t("phoneNumber.registration.submitting") : labels.submit}</Button>
     </form>
+  );
+}
+
+/**
+ * A file input whose button and file name are in the dashboard's language. A
+ * browser's own file input labels itself in the browser's language.
+ */
+function RegistrationFileInput({ accept, id, invalid, name }: { accept: string; id: string; invalid: boolean; name: string }) {
+  const { t } = useTranslation("settings");
+  const [fileName, setFileName] = useState<string | null>(null);
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <input accept={accept} aria-invalid={invalid || undefined} className="peer sr-only" id={id} name={name} onChange={(event) => setFileName(event.target.files?.[0]?.name ?? null)} required type="file" />
+      <label className={buttonVariants({ variant: "outline", size: "sm", className: "shrink-0 cursor-pointer peer-focus-visible:border-ring peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50" })} htmlFor={id}>{t("phoneNumber.registration.chooseFile")}</label>
+      <span className="min-w-0 truncate text-sm text-muted-foreground">{fileName ?? t("phoneNumber.registration.noFile")}</span>
+    </div>
   );
 }
 

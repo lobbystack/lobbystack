@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, ne, not, notInArray, or, sql, type SQL } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
-import { agentRules, agents, appointments, businesses, businessNumberCharges, businessHours, calls, contactPasscodes, contacts, conversations, conversationSessions, defaultAgentOf, inboxItems, inOrder, knowledgeDocuments, knowledgeSnippets, onboardingNumberClaimEvents, phoneNumbers, services, staff, staffServiceAssignments, storageObjects, transcripts, webhookEndpoints, websiteIngestionJobs, type DatabaseTransaction } from "@lobbystack/db";
+import { agentRules, agents, appointments, businesses, businessNumberCharges, businessHours, calls, contactAddresses, contactPasscodes, contacts, conversations, conversationSessions, defaultAgentOf, inboxItems, inOrder, knowledgeDocuments, knowledgeSnippets, onboardingNumberClaimEvents, phoneNumbers, services, staff, staffServiceAssignments, storageObjects, transcripts, webhookEndpoints, websiteIngestionJobs, type DatabaseTransaction } from "@lobbystack/db";
 import {
   PUBLIC_API_DEFAULT_PAGE_SIZE,
   PUBLIC_API_MAX_PAGE_SIZE,
@@ -41,6 +41,7 @@ import {
   storedPronunciations,
 } from "@lobbystack/shared";
 
+import { serializeContactAddress, type ContactAddress } from "../contactAddresses";
 import { resolveCallOutcome, STAFF_ANSWERED_DISPOSITION } from "../callOutcome";
 import type { NotificationPreferences, OperatorNotificationEventKey } from "../notifications";
 import { EXPIRED_FOLLOW_UP_TITLE } from "../followUpRetention";
@@ -275,8 +276,8 @@ export async function loadCallDetailResource(tx: DatabaseTransaction, businessId
   const call = await loadCallResource(tx, businessId, callId);
   if (!call) return null;
   const now = new Date();
-  const rows = await tx.select({ speaker: transcripts.speaker, text: transcripts.text, createdAt: transcripts.createdAt, expiresAt: transcripts.expiresAt }).from(transcripts).where(and(eq(transcripts.businessId, businessId), eq(transcripts.callId, callId), eq(transcripts.final, true))).orderBy(asc(transcripts.sequence));
-  return { ...call, transcript: rows.filter((row) => !row.expiresAt || row.expiresAt > now).map((row) => ({ speaker: transcriptSpeaker(row.speaker), text: row.text, at: iso(row.createdAt) })) };
+  const rows = await tx.select({ speaker: transcripts.speaker, text: transcripts.text, startedAt: transcripts.startedAt, interrupted: transcripts.interrupted, createdAt: transcripts.createdAt, expiresAt: transcripts.expiresAt }).from(transcripts).where(and(eq(transcripts.businessId, businessId), eq(transcripts.callId, callId), eq(transcripts.final, true))).orderBy(asc(transcripts.sequence));
+  return { ...call, transcript: rows.filter((row) => !row.expiresAt || row.expiresAt > now).map((row) => ({ speaker: transcriptSpeaker(row.speaker), text: row.text, at: iso(row.startedAt ?? row.createdAt), interrupted: row.interrupted })) };
 }
 
 // Contacts
@@ -285,17 +286,22 @@ type ContactRow = typeof contacts.$inferSelect;
 /** A contact's keypad PIN row, without the hash: null when it has none. */
 type ContactPasscodeRow = { setAt: Date; lockedAt: Date | null } | null;
 
-export function serializeContact(row: Pick<ContactRow, "id" | "name" | "phone" | "email" | "preferredLocale" | "timezone" | "createdAt" | "updatedAt">, passcode: ContactPasscodeRow): ApiContact {
-  return { id: row.id, name: row.name, phone: row.phone, email: row.email, locale: row.preferredLocale, timezone: row.timezone, passcode: passcode ? { set_at: iso(passcode.setAt), locked: passcode.lockedAt !== null } : null, created_at: iso(row.createdAt), updated_at: iso(row.updatedAt) };
+export function serializeContact(row: Pick<ContactRow, "id" | "name" | "phone" | "email" | "preferredLocale" | "timezone" | "createdAt" | "updatedAt">, passcode: ContactPasscodeRow, address: ContactAddress | null = null): ApiContact {
+  return { id: row.id, name: row.name, phone: row.phone, email: row.email, locale: row.preferredLocale, timezone: row.timezone, address: serializeContactAddress(address), passcode: passcode ? { set_at: iso(passcode.setAt), locked: passcode.lockedAt !== null } : null, created_at: iso(row.createdAt), updated_at: iso(row.updatedAt) };
 }
 
-/** Contacts with their PIN's status. The hash is never selected. */
+/** Contacts with their PIN's status and primary address. The PIN's hash is never selected. */
 function selectContacts(tx: DatabaseTransaction) {
-  return tx.select({ contact: contacts, passcodeSetAt: contactPasscodes.setAt, passcodeLockedAt: contactPasscodes.lockedAt }).from(contacts).leftJoin(contactPasscodes, and(eq(contactPasscodes.contactId, contacts.id), eq(contactPasscodes.businessId, contacts.businessId)));
+  return tx.select({ contact: contacts, passcodeSetAt: contactPasscodes.setAt, passcodeLockedAt: contactPasscodes.lockedAt, address: { streetLines: contactAddresses.streetLines, city: contactAddresses.city, region: contactAddresses.region, postalCode: contactAddresses.postalCode, country: contactAddresses.country } }).from(contacts)
+    .leftJoin(contactPasscodes, and(eq(contactPasscodes.contactId, contacts.id), eq(contactPasscodes.businessId, contacts.businessId)))
+    .leftJoin(contactAddresses, and(eq(contactAddresses.contactId, contacts.id), eq(contactAddresses.businessId, contacts.businessId), eq(contactAddresses.isPrimary, true)));
 }
 
-function serializeContactRow(row: { contact: ContactRow; passcodeSetAt: Date | null; passcodeLockedAt: Date | null }): ApiContact {
-  return serializeContact(row.contact, row.passcodeSetAt ? { setAt: row.passcodeSetAt, lockedAt: row.passcodeLockedAt } : null);
+type SelectedContact = { contact: ContactRow; passcodeSetAt: Date | null; passcodeLockedAt: Date | null; address: { streetLines: string[]; city: string | null; region: string | null; postalCode: string | null; country: string | null } | null };
+
+function serializeContactRow(row: SelectedContact): ApiContact {
+  const address = row.address ? { lines: row.address.streetLines, city: row.address.city, region: row.address.region, postalCode: row.address.postalCode, country: row.address.country } : null;
+  return serializeContact(row.contact, row.passcodeSetAt ? { setAt: row.passcodeSetAt, lockedAt: row.passcodeLockedAt } : null, address);
 }
 
 export async function loadContactResource(tx: DatabaseTransaction, businessId: string, contactId: string): Promise<ApiContact | null> {

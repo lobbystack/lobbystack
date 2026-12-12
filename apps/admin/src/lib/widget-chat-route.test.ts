@@ -57,8 +57,8 @@ vi.mock("@lobbystack/agent-core/agent", () => ({
   createConversationAgent: mocks.createConversationAgent,
 }));
 
-function agentStreaming(textStream: AsyncIterable<string>, finishReason = "stop") {
-  return { stream: vi.fn().mockResolvedValue({ textStream, totalUsage: Promise.resolve({ inputTokens: 1, outputTokens: 1, totalTokens: 2 }), finishReason: Promise.resolve(finishReason), steps: Promise.resolve([{}]) }) };
+function agentStreaming(textStream: AsyncIterable<string>, finishReason = "stop", steps: Array<{ text?: string }> = [{}]) {
+  return { stream: vi.fn().mockResolvedValue({ textStream, totalUsage: Promise.resolve({ inputTokens: 1, outputTokens: 1, totalTokens: 2 }), finishReason: Promise.resolve(finishReason), steps: Promise.resolve(steps) }) };
 }
 
 /** An agent whose reply streams word by word, each once its gate opens. */
@@ -437,6 +437,54 @@ describe("POST /api/widget/chat", () => {
     expect(body).toContain(JSON.stringify(fallback).slice(1, -1));
     expect(body).not.toContain("The chat could not be processed.");
     expect(savedReplies()).toEqual([expect.objectContaining({ body: fallback, channel: "web_chat" })]);
+  });
+
+  it("adds the cut-off reply after an earlier step's text when the last step's cut leaves nothing", async () => {
+    mocks.getCachedBusinessSnapshot.mockResolvedValue({ businessId } as BusinessContextSnapshot);
+    mocks.loadWidgetChatHistory.mockResolvedValue([]);
+    mocks.createConversationAgent.mockReturnValue(agentStreaming((async function* () { yield "Let me check."; })(), "length", [{ text: "Let me check." }, { text: "" }]));
+
+    const body = await readSse(await POST(widgetRequest()));
+
+    const fallback = "Sorry, my answer got cut off. Please ask again, or leave your name and number and someone from the team will get back to you.";
+    expect(body).toContain(fallback);
+    expect(savedReplies()).toEqual([expect.objectContaining({ body: `Let me check.\n\n${fallback}` })]);
+  });
+
+  it("answers with the cut-off reply when the model's stream stopped early with no text", async () => {
+    mocks.getCachedBusinessSnapshot.mockResolvedValue({ businessId } as BusinessContextSnapshot);
+    mocks.loadWidgetChatHistory.mockResolvedValue([]);
+    mocks.createConversationAgent.mockReturnValue(agentStreaming((async function* () {})(), "interrupted"));
+
+    await readSse(await POST(widgetRequest()));
+
+    expect(savedReplies()).toEqual([expect.objectContaining({ body: expect.stringContaining("Sorry, my answer got cut off.") })]);
+  });
+
+  it("leaves a reply whose last step wrote text alone, whatever the finish", async () => {
+    mocks.getCachedBusinessSnapshot.mockResolvedValue({ businessId } as BusinessContextSnapshot);
+    mocks.loadWidgetChatHistory.mockResolvedValue([]);
+    mocks.createConversationAgent.mockReturnValue(agentStreaming((async function* () { yield "We open at 9."; })(), "length", [{ text: "We open at 9." }]));
+
+    await readSse(await POST(widgetRequest()));
+
+    expect(savedReplies()).toEqual([expect.objectContaining({ body: "We open at 9." })]);
+  });
+
+  it("times the reply without the write that saves it", async () => {
+    mocks.getCachedBusinessSnapshot.mockResolvedValue({ businessId } as BusinessContextSnapshot);
+    mocks.loadWidgetChatHistory.mockResolvedValue([]);
+    mocks.appendMessage.mockImplementation(async (_context: unknown, message: { direction: string }) => {
+      if (message.direction === "outbound") await new Promise((resolve) => setTimeout(resolve, 50));
+      return inboundMessageId;
+    });
+
+    await readSse(await POST(widgetRequest()));
+
+    const generation = mocks.recordAiGenerationEvent.mock.calls[0]![1] as { latencyMs: number };
+    const finished = mocks.recordAgentReplyFinished.mock.calls[0]![1] as { durationMs: number };
+    expect(finished.durationMs).toBe(generation.latencyMs);
+    expect(finished.durationMs).toBeLessThan(50);
   });
 
   // The real agent and the model output it hides: only the model is a fake.

@@ -6,14 +6,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OnboardingVerifyPhoneSurface } from "./onboarding-verify-phone-surface";
 import { createRecordedBrowserTelemetry } from "@/lib/telemetry-testing";
 
-const navigation = vi.hoisted(() => ({ push: vi.fn(), prefetch: vi.fn() }));
+const navigation = vi.hoisted(() => ({ replace: vi.fn(), prefetch: vi.fn() }));
 const telemetryRef = vi.hoisted(() => ({ current: null as ReturnType<typeof createRecordedBrowserTelemetry> | null }));
 vi.mock("@/components/product-analytics", () => ({ useTelemetry: () => telemetryRef.current!.telemetry }));
 vi.mock("next/navigation", () => ({ useRouter: () => navigation }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ i18n: { language: "en" }, t: (key: string) => key }) }));
 
 const clients: QueryClient[] = [];
-beforeEach(() => { telemetryRef.current = createRecordedBrowserTelemetry(); navigation.push.mockReset(); Object.defineProperty(document, "elementFromPoint", { configurable: true, value: () => null }); vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} unobserve() {} }); });
+beforeEach(() => { telemetryRef.current = createRecordedBrowserTelemetry(); navigation.replace.mockReset(); Object.defineProperty(document, "elementFromPoint", { configurable: true, value: () => null }); vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} unobserve() {} }); });
 afterEach(() => { cleanup(); clients.forEach(client => client.clear()); clients.length = 0; vi.unstubAllGlobals(); vi.clearAllMocks(); });
 
 function setup(suggestedCountry: string, verifyPhone: boolean, partnerAccessLevel: "full" | "activity") {
@@ -41,8 +41,8 @@ describe("onboarding phone verification", () => {
       await userEvent.type(await screen.findByLabelText("verifyPhone.fields.mobileNumber"), "4165550123");
       await userEvent.click(screen.getByRole("button", { name: "verifyPhone.sendCode" }));
       await userEvent.type(await screen.findByRole("textbox"), "123456");
-      await waitFor(() => expect(navigation.push).toHaveBeenCalledWith("/onboarding/meet"));
-      expect(navigation.push).not.toHaveBeenCalledWith("/onboarding/number");
+      await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/onboarding/meet"));
+      expect(navigation.replace).not.toHaveBeenCalledWith("/onboarding/number");
     });
 
     it("offers no waitlist where phones can't be verified, and finishes without one", async () => {
@@ -50,14 +50,14 @@ describe("onboarding phone verification", () => {
       await screen.findByText("verifyPhone.unavailable.partnerTitle");
       expect(screen.queryByRole("button", { name: "verifyPhone.unavailable.notify" })).toBeNull();
       await userEvent.click(screen.getByRole("button", { name: "verifyPhone.unavailable.partnerContinue" }));
-      await waitFor(() => expect(navigation.push).toHaveBeenCalledWith("/"));
+      await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/"));
       const stage = fetchMock.mock.calls.find(([url]) => String(url).startsWith("/api/onboarding/stage?"));
       expect(JSON.parse(String(stage?.[1]?.body))).toEqual({ to: "complete" });
     });
 
     it("passes straight on at a self-hosted install, which verifies no phones", async () => {
       const fetchMock = setup("CA", false, "full");
-      await waitFor(() => expect(navigation.push).toHaveBeenCalledWith("/onboarding/meet"));
+      await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/onboarding/meet"));
       const stage = fetchMock.mock.calls.find(([url]) => String(url).startsWith("/api/onboarding/stage?"));
       expect(JSON.parse(String(stage?.[1]?.body))).toEqual({ to: "meet" });
     });

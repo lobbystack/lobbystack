@@ -333,6 +333,20 @@
       "inUse": "En uso",
       "traits": "{{pitch}}, {{pace}}",
       "summary": "{{voice}} · {{traits}}",
+      "accentTraits": "{{accent}} · {{traits}}",
+      "accent": {
+        "en-AU": "Inglés australiano",
+        "en-GB": "Inglés británico",
+        "en-IE": "Inglés irlandés",
+        "en-US": "Inglés norteamericano",
+        "en-US-south": "Inglés del sur de EE. UU.",
+        "en-PH": "Inglés filipino",
+        "pt-BR": "Portugués brasileño",
+        "es-AR": "Español argentino",
+        "es-MX": "Español mexicano",
+        "de": "Alemán",
+        "fr": "Francés"
+      },
       "pitch": {
         "low": "Grave",
         "mid": "Media",
@@ -349,6 +363,16 @@
         "all": "Todas las voces",
         "cancel": "Cancelar",
         "use": "Usar esta voz"
+      }
+    },
+    "tone": {
+      "label": "Tono",
+      "options": {
+        "professional": "Profesional",
+        "warmDirect": "Cálido y directo",
+        "professionalFriendly": "Profesional y cordial",
+        "casual": "Amable y relajado",
+        "calm": "Sereno y tranquilizador"
       }
     },
     "timezone": {

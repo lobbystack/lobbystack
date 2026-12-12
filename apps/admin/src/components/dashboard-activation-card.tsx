@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 
 import { CallForwardingDialog } from "@/components/call-forwarding-dialog";
 import { useActivation } from "@/hooks/use-activation";
+import { useBrowserCalls } from "@/hooks/use-browser-calls";
 import { useOpenNumberStep } from "@/lib/number-step";
 import { formatPhoneNumberDisplay } from "@/lib/phone";
 import { openTestWindow, useTestWindowReady } from "@/lib/test-window";
@@ -20,6 +21,9 @@ export function DashboardActivationCard({ businessId }: { businessId: string | u
   const openNumberStep = useOpenNumberStep();
   const testWindowReady = useTestWindowReady();
   const { canSetUp, data, eligible, heardItWork, needsNumberClaim, numberRestricted, trialAvailable, trialNumber, upgrade } = useActivation(businessId);
+  const browserCalls = useBrowserCalls(canSetUp && !heardItWork ? businessId : undefined);
+  // Where this browser can't call, the card skips hearing the agent and goes to the number.
+  const pastCall = heardItWork || browserCalls === false;
 
   if (!businessId || !canSetUp || !data || !eligible) return null;
 
@@ -40,10 +44,12 @@ export function DashboardActivationCard({ businessId }: { businessId: string | u
     );
   }
 
-  // Where no plan gets a number, the card has nothing to offer once the owner heard the agent.
-  if (numberRestricted && heardItWork) return null;
+  if (!pastCall && browserCalls === undefined) return null;
 
-  if (trialAvailable && heardItWork && !needsNumberClaim) {
+  // Where no plan gets a number, the card has nothing to offer once the owner heard the agent.
+  if (numberRestricted && pastCall) return null;
+
+  if (trialAvailable && pastCall && !needsNumberClaim) {
     return (
       <Surface className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-col gap-1">
@@ -62,10 +68,10 @@ export function DashboardActivationCard({ businessId }: { businessId: string | u
     <Surface className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 flex-col gap-1">
         <p className="type-card-title text-foreground">
-          {!heardItWork ? t("activation.hearIt.title") : needsNumberClaim ? t("activation.claimNumber.title") : t("activation.upgrade.title")}
+          {!pastCall ? t("activation.hearIt.title") : needsNumberClaim ? t("activation.claimNumber.title") : t("activation.upgrade.title")}
         </p>
         <p className="type-body-muted">
-          {!heardItWork
+          {!pastCall
             ? pagesRead && host
               ? t("activation.hearIt.descriptionWithPages", { count: pagesRead, host })
               : t("activation.hearIt.description")
@@ -74,7 +80,7 @@ export function DashboardActivationCard({ businessId }: { businessId: string | u
               : t("activation.upgrade.description")}
         </p>
       </div>
-      {!heardItWork
+      {!pastCall
         ? testWindowReady
           ? <Button className="shrink-0" onClick={() => openTestWindow()} type="button" variant="outline"><Phone />{t("activation.hearIt.cta")}</Button>
           : null

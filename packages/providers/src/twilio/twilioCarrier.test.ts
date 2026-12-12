@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { CarrierNumberMissingError } from "../telephony/types";
 import { createTwilioAlertSms, createTwilioCarrier, twilioStatusCallbackUrl } from "./twilioCarrier";
-import type { TwilioProvider } from "./twilioProvider";
+import type { TwilioCallLeg, TwilioProvider } from "./twilioProvider";
 
 function fakeTwilio() {
   return {
@@ -159,5 +159,76 @@ describe("Twilio status callbacks and the alert sender", () => {
     const alert = createTwilioAlertSms({ TWILIO_ALERT_ACCOUNT_SID: "AC2", TWILIO_ALERT_API_KEY_SID: "SK1", TWILIO_ALERT_API_KEY_SECRET: "s", TWILIO_ALERT_SMS_FROM: "+18885550100" })!;
     expect(alert.from).toBe("+18885550100");
     expect(() => alert.sendSms({ to: "+14165550134", from: "+14165550199", body: "x" })).toThrow("Restricted alert provider cannot use another sender.");
+  });
+});
+
+describe("transferredCalls", () => {
+  const parentCallId = "CA0123456789abcdef0123456789abcdef";
+  const now = new Date("2026-12-10T12:00:00Z");
+  const maxMs = 30 * 60_000;
+  const leg = (overrides: Partial<TwilioCallLeg> = {}): TwilioCallLeg => ({ sid: "CAchild", status: "in-progress", direction: "trunking-originating", trunkSid: "TK1", phoneNumberSid: "PN1", parentCallSid: parentCallId, startTime: new Date(now.getTime() - maxMs - 1_000), ...overrides });
+  // A null parent is a call the account doesn't have.
+  const setup = (children: TwilioCallLeg[], parent: TwilioCallLeg | null = leg({ sid: parentCallId, status: "completed", parentCallSid: null })) => {
+    const twilio = { ...fakeTwilio(), getCallLeg: vi.fn().mockResolvedValue(parent ?? undefined), listChildCalls: vi.fn().mockResolvedValue(children), endCall: vi.fn().mockResolvedValue(true) };
+    const limiter = createTwilioCarrier(env, twilio as unknown as TwilioProvider)!.transferredCalls!;
+    return { twilio, end: () => limiter.endTransferredLegs({ parentCallId, providerPhoneIds: ["PN1"], maxMs, now }) };
+  };
+
+  it("completes a transferred leg in progress past the cap", async () => {
+    const { twilio, end } = setup([leg()]);
+    await expect(end()).resolves.toEqual({ status: "checked", ended: ["CAchild"] });
+    expect(twilio.listChildCalls).toHaveBeenCalledWith({ parentCallId });
+    expect(twilio.endCall).toHaveBeenCalledWith({ providerCallId: "CAchild", status: "completed" });
+  });
+
+  it("cancels a leg still ringing past the cap", async () => {
+    const { twilio, end } = setup([leg({ status: "ringing" })]);
+    await end();
+    expect(twilio.endCall).toHaveBeenCalledWith({ providerCallId: "CAchild", status: "canceled" });
+  });
+
+  it("leaves ended legs alone, and reports none when there's no leg", async () => {
+    const { twilio, end } = setup([leg({ status: "completed" }), leg({ sid: "CAnoanswer", status: "no-answer" })]);
+    await expect(end()).resolves.toEqual({ status: "checked", ended: [] });
+    expect(twilio.endCall).not.toHaveBeenCalled();
+    await expect(setup([]).end()).resolves.toEqual({ status: "checked", ended: [] });
+  });
+
+  it("doesn't count a leg that ended between the listing and the update", async () => {
+    const { twilio, end } = setup([leg()]);
+    twilio.endCall.mockResolvedValue(false);
+    await expect(end()).resolves.toEqual({ status: "checked", ended: [] });
+  });
+
+  it("waits for a leg that hasn't run the cap, and a minute for one not started", async () => {
+    const startTime = new Date(now.getTime() - 60_000);
+    const { twilio, end } = setup([leg({ startTime }), leg({ sid: "CAqueued", status: "queued", startTime: null })]);
+    await expect(end()).resolves.toEqual({ status: "checked", ended: [], waitUntil: new Date(now.getTime() + 60_000) });
+    expect(twilio.endCall).not.toHaveBeenCalled();
+    await expect(setup([leg({ startTime })]).end()).resolves.toEqual({ status: "checked", ended: [], waitUntil: new Date(startTime.getTime() + maxMs) });
+  });
+
+  it("touches nothing when the parent isn't a trunk call on the business's number", async () => {
+    for (const parent of [null, leg({ sid: parentCallId, trunkSid: "TK_other" }), leg({ sid: parentCallId, phoneNumberSid: "PN_other" }), leg({ sid: parentCallId, direction: "inbound" })]) {
+      const { twilio, end } = setup([leg()], parent);
+      await expect(end()).resolves.toEqual({ status: "not_ours" });
+      expect(twilio.endCall).not.toHaveBeenCalled();
+    }
+  });
+
+  it("skips a child leg on another trunk or number", async () => {
+    const { twilio, end } = setup([leg({ sid: "CAa", trunkSid: "TK_other" }), leg({ sid: "CAb", phoneNumberSid: "PN_other" }), leg({ sid: "CAc", phoneNumberSid: null })]);
+    await expect(end()).resolves.toEqual({ status: "checked", ended: [] });
+    expect(twilio.endCall).not.toHaveBeenCalled();
+  });
+
+  it("lets a Twilio error through, so the job retries", async () => {
+    const { twilio, end } = setup([leg()]);
+    twilio.endCall.mockRejectedValue(new Error("Twilio 503"));
+    await expect(end()).rejects.toThrow("Twilio 503");
+  });
+
+  it("isn't offered without a trunk", () => {
+    expect(createTwilioCarrier({ ...env, TWILIO_SIP_TRUNK_SID: "" }, fakeTwilio() as unknown as TwilioProvider)!.transferredCalls).toBeUndefined();
   });
 });

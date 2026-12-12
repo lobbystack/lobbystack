@@ -15,6 +15,7 @@ vi.mock("@lobbystack/domain", async () => ({
   ...(await import("../../../../../packages/domain/src/server/publicApi/apiKeys")),
   ...(await import("../../../../../packages/domain/src/server/publicApi/idempotency")),
   ...(await import("../../../../../packages/domain/src/server/publicApi/platformKeys")),
+  ...(await import("../../../../../packages/domain/src/server/publicRefusals")),
   ...domain,
 }));
 
@@ -83,6 +84,23 @@ describe("v1 request pipeline", () => {
     const body = await crash.json() as { error: { code: string; message: string } };
     expect(body.error.code).toBe("internal_error");
     expect(body.error.message).not.toContain("hunter2");
+  });
+
+  it("logs a neutral refusal's reason, which the response leaves out", async () => {
+    const log = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    try {
+      const refused = Object.assign(new PublicApiError(409, "conflict", "This business can't get a free trial number."), { reason: "trial_device_limited" });
+      const response = await handleApiRequest(request("/contacts", { headers: { authorization: "Bearer lsk_x" } }), "listContacts", async () => { throw refused; }, { resolveKey: async () => key, rateLimit: allow });
+      expect(response.status).toBe(409);
+      expect(JSON.stringify(await response.json())).not.toContain("trial_device_limited");
+      const line = log.mock.calls.map(([value]) => String(value)).find((value) => value.includes("public_api.request"));
+      expect(JSON.parse(line!)).toMatchObject({ event: "public_api.request", status: 409, refusal_reason: "trial_device_limited" });
+      log.mockClear();
+      await handleApiRequest(request("/contacts", { headers: { authorization: "Bearer lsk_x" } }), "listContacts", async () => { throw new PublicApiError(409, "conflict", "Duplicate."); }, { resolveKey: async () => key, rateLimit: allow });
+      expect(log.mock.calls.map(([value]) => String(value)).find((value) => value.includes("public_api.request"))).not.toContain("refusal_reason");
+    } finally {
+      log.mockRestore();
+    }
   });
 
   it("runs the handler on the idempotency transaction and replays the stored response", async () => {

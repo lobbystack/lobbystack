@@ -8,6 +8,8 @@ const secretNames = [
   "ENCRYPTION_KEY",
   "OTP_HASH_SECRET",
   "LOCAL_STORAGE_SIGNING_SECRET",
+  // A production admin gives free trial numbers only with it.
+  "NUMBER_TRIAL_MARK_SECRET",
 ] as const;
 
 export function playwrightTestSecrets(

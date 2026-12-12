@@ -65,7 +65,26 @@ describe("VoiceDialog", () => {
     expect(within(current).getByText("fields.voice.inUse")).toBeTruthy();
     const all = within(dialog).getByRole("region", { name: "fields.voice.dialog.all" });
     expect(within(all).queryByText("Marin")).toBeNull();
-    expect(within(all).getAllByRole("listitem")).toHaveLength(21);
+    expect(within(all).getAllByRole("listitem")).toHaveLength(33);
+  });
+
+  it("shows each voice's native accent, and no play button for a voice with no clips yet", () => {
+    render(<Harness onSave={async () => true} />);
+    const brise = row("Brise");
+    expect(within(brise).getByText("fields.voice.accent.fr")).toBeTruthy();
+    expect(within(row("Luciérnaga")).getByText("fields.voice.accent.es-MX")).toBeTruthy();
+    // A voice with clips and an accent shows both.
+    expect(within(row("Bossa")).getByText(/^fields\.voice\.accentTraits:fields\.voice\.accent\.pt-BR\//)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "fields.voice.play:Brise" })).toBeNull();
+    expect(screen.getByRole("button", { name: "fields.voice.play:Bossa" })).toBeTruthy();
+  });
+
+  it("saves a native voice picked from the list", async () => {
+    const onSave = vi.fn(async () => true);
+    render(<Harness onSave={onSave} />);
+    await userEvent.click(row("Brise"));
+    await userEvent.click(useButton());
+    expect(onSave).toHaveBeenCalledWith("brise");
   });
 
   it("plays a voice without picking it, and picks a row without playing it", async () => {

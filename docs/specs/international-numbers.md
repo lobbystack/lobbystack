@@ -70,14 +70,14 @@ The business moves through one registration per country and kind of number. An a
    - Telnyx: the address, each document, the requirement group with its values, then the submission for approval
    A failed evaluation returns the fields and documents the carrier flagged, deletes the carrier objects, and keeps nothing.
 4. **Review**: the registration shows **In review**. Onboarding continues without the number; the browser test call works as today.
-5. **Status**: Twilio calls `/api/webhooks/twilio/regulatory`, signed as its other webhooks are. The route checks the signature and queues `numberRegistration.sync`; the worker reads the bundle from Twilio and trusts nothing in the callback's body. Telnyx documents no requirement-group webhook, so a sweep every 30 minutes syncs open registrations on both carriers. A registration open 60 days fails.
+5. **Status**: Twilio calls `/api/webhooks/twilio/regulatory`, signed as its other webhooks are. The route checks the signature and queues `numberRegistration.sync`; the worker reads the bundle from Twilio and trusts nothing in the callback's body. Telnyx documents no requirement-group webhook, so a sweep every 30 minutes syncs open registrations on both carriers. A registration fails when it stays open 60 days or the carrier no longer has it. On Telnyx, only a 404 with Telnyx's resource-not-found error (`10005`) means it's gone; any other 404, such as a proxy's, fails the sync and the next one tries again. Each carrier call in a submission has a time limit (15 seconds, a minute for a document upload) and the whole submission stops at 4 minutes, so a carrier that stops answering fails the submission with a 504 and its carrier objects are deleted. A submission still in `submitting` 10 minutes after it began, such as one an admin restart cut off, fails at the next sweep.
 6. **Approval**: the worker searches the saved area, takes the preferred number if it's still for sale or the first other one, and creates a number claim with the registration's carrier IDs. `phoneNumber.provision` buys and routes it as today, passing the bundle and address (Twilio) or requirement group (Telnyx) instead of the deployment's.
 7. **Notifications**: approval and rejection each post a business notification and email the owner and admins. A bought number shows in the Numbers list as any other.
 8. **Rejection**: the registration shows **Not approved** and **Send again**, which reopens the form empty. When the carrier names a field or document, the form marks it. The carrier's own reason text stays in the database for support, and the dashboard doesn't show it.
 
 ### Where documents live
 
-Uploads pass through the admin's memory to the carrier in the same request: at most 10 MB a file, PDF, JPEG or PNG, and PDF only for Italy. Nothing goes to object storage, the database, logs or telemetry. LobbyStack stores the carrier's IDs for the bundle or group, end user, address and documents, the status, and the carrier's rejection reason. Field values, such as names, tax numbers and birth dates, go to the carrier and nowhere else. Deleting the business, or a registration that never reached approval, deletes the carrier's objects too.
+Uploads pass through the admin's memory to the carrier in the same request: at most 10 MB a file, PDF, JPEG or PNG, and PDF only for Italy. Nothing goes to object storage, the database, logs or telemetry. LobbyStack stores the carrier's IDs for the bundle or group, end user, address and documents, the status, and the carrier's rejection reason. Field values, such as names, tax numbers and birth dates, go to the carrier and nowhere else. Deleting the business, or a registration that never reached approval, deletes the carrier's objects too. When the deleted business's number still uses its registration, the carrier refuses the deletion until the number's release goes through, so the worker tries again every 15 minutes for a day and then reports the job as failed.
 
 ## Billing at cost
 
@@ -114,7 +114,7 @@ Every refusal stays neutral: no copy explains the review, the documents' purpose
 
 ## Data, RLS and migrations
 
-Migration 0240 adds `number_registrations`, scoped to a business. Migration 0241 adds its `trial` column, `business_number_charges.billed_at_cost`, and the functions that reserve a registered number and start its charges:
+Migration 0242 adds `number_registrations`, scoped to a business. Migration 0243 adds its `trial` column, `business_number_charges.billed_at_cost`, and the functions that reserve a registered number and start its charges:
 
 | Column | Holds |
 | --- | --- |
@@ -158,7 +158,7 @@ No event carries a field value, file name or carrier ID.
 
 1. This spec.
 2. Carrier registrars for Twilio and Telnyx, and purchases under a business's registration.
-3. The lifecycle: migration 0240, the domain module, the submit and status routes, the webhook, the sync and sweep jobs, purchase on approval, notifications and telemetry.
+3. The lifecycle: migration 0242, the domain module, the submit and status routes, the webhook, the sync and sweep jobs, purchase on approval, notifications and telemetry.
 4. Dashboard: the form and the statuses in onboarding and on the agent's phone page, in four languages. The area picker waits for a later change; the worker buys in the country when no area is set.
 5. Billing at cost, the trial rules, the Help Center in English, French and Spanish, and the changelog in four languages.
 

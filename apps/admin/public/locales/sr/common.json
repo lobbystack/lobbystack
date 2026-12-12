@@ -114,6 +114,7 @@
   },
   "testCall": {
     "trigger": "Probni poziv",
+    "chatTrigger": "Probni čet",
     "start": "Započni poziv",
     "connecting": "Povezivanje...",
     "hangUp": "Prekini",

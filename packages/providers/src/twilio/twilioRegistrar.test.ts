@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isRegistrationInvalidError, type RegistrationSubmission } from "../telephony/numberRegistration";
+import { isRegistrationDiscardError, isRegistrationInvalidError, isRegistrationMissingError, isRegistrationTimeoutError, type RegistrationSubmission } from "../telephony/numberRegistration";
 import { createTwilioRegistrar, twilioRequirements } from "./twilioRegistrar";
 
 // France, local, business: Twilio's Regulations API on 2026-12-04, trimmed.
@@ -15,15 +15,27 @@ const france = {
   },
 };
 
-type Call = { method: string; url: string; body: URLSearchParams | FormData | undefined };
+type Call = { method: string; url: string; body: URLSearchParams | FormData | undefined; signal: AbortSignal | undefined };
 
-function fakeTwilio(answers: { evaluation?: unknown; bundleStatus?: string } = {}) {
+/** Never answers: rejects when the request's signal aborts, as fetch does. */
+function unanswered(signal: AbortSignal | null | undefined): Promise<Response> {
+  return new Promise((_, reject) => signal?.addEventListener("abort", () => reject(signal.reason)));
+}
+
+/** Answers after `ms`, unless the request's signal aborts first. */
+async function after(ms: number, signal: AbortSignal | null | undefined): Promise<void> {
+  await Promise.race([new Promise((resolve) => setTimeout(resolve, ms)), unanswered(signal)]);
+}
+
+function fakeTwilio(answers: { evaluation?: unknown; bundleStatus?: string; hang?: string; delayMs?: number } = {}) {
   const calls: Call[] = [];
   let sid = 0;
   const fetch = async (input: string | URL | Request, init?: RequestInit) => {
     const url = String(input);
     const method = init?.method ?? "GET";
-    calls.push({ method, url, body: init?.body as URLSearchParams | FormData | undefined });
+    calls.push({ method, url, body: init?.body as URLSearchParams | FormData | undefined, signal: init?.signal ?? undefined });
+    if (method !== "DELETE" && answers.hang && url.includes(answers.hang)) return await unanswered(init?.signal);
+    if (method !== "DELETE" && answers.delayMs) await after(answers.delayMs, init?.signal);
     const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
     const path = new URL(url).pathname;
     if (method === "DELETE") return new Response(null, { status: 204 });
@@ -104,6 +116,29 @@ describe("createTwilioRegistrar", () => {
     expect(twilio.calls.some((call) => (call.body as URLSearchParams | undefined)?.get?.("Status") === "pending-review")).toBe(false);
   });
 
+  it("stops an upload Twilio doesn't answer, deletes what it created, and fails with a timeout", async () => {
+    const twilio = fakeTwilio({ hang: "numbers-upload.twilio.com" });
+    const registrar = createTwilioRegistrar({ accountSid: "AC1", authToken: "token", fetch: twilio.fetch, timeouts: { requestMs: 5_000, uploadMs: 20, submitMs: 10_000 } });
+    const error = await registrar.submit(submission).catch((caught: unknown) => caught);
+    expect(isRegistrationTimeoutError(error)).toBe(true);
+    expect(error).toMatchObject({ status: 504, code: "carrier_timeout" });
+    const deleted = twilio.calls.filter((call) => call.method === "DELETE").map((call) => new URL(call.url).pathname.split("/").slice(-2)[0]);
+    expect(deleted).toEqual(expect.arrayContaining(["EndUsers", "Addresses"]));
+    expect(twilio.calls.some((call) => call.url.endsWith("/Bundles"))).toBe(false);
+    // Every call, the cleanup's too, carries a signal.
+    expect(twilio.calls.every((call) => call.signal instanceof AbortSignal)).toBe(true);
+  });
+
+  it("stops at the submission's deadline even when each call answers within its own limit", async () => {
+    const twilio = fakeTwilio({ delayMs: 15 });
+    const registrar = createTwilioRegistrar({ accountSid: "AC1", authToken: "token", fetch: twilio.fetch, timeouts: { requestMs: 5_000, uploadMs: 5_000, submitMs: 60 } });
+    const error = await registrar.submit(submission).catch((caught: unknown) => caught);
+    expect(isRegistrationTimeoutError(error)).toBe(true);
+    expect(twilio.calls.some((call) => (call.body as URLSearchParams | undefined)?.get?.("Status") === "pending-review")).toBe(false);
+    // The cleanup runs after the deadline on its own limits, so the expired deadline doesn't cancel it.
+    expect(twilio.calls.filter((call) => call.method === "DELETE").every((call) => call.signal?.aborted === false)).toBe(true);
+  });
+
   it("refuses a submission without the address the regulation needs, before calling Twilio to create anything", async () => {
     const twilio = fakeTwilio();
     const registrar = createTwilioRegistrar({ accountSid: "AC1", authToken: "token", fetch: twilio.fetch });
@@ -123,5 +158,45 @@ describe("createTwilioRegistrar", () => {
     const state = await registrar.status({ registrationId: "BU1" });
     expect(state.status).toBe(status);
     if (status === "rejected") expect(state).toEqual({ status: "rejected", flagged: ["business_name_info"], reason: "The document is expired." });
+  });
+
+  it("keeps Twilio's message, which can quote a submitted value, out of the error", async () => {
+    const twilio = fakeTwilio();
+    const fetch = async (input: string | URL | Request, init?: RequestInit) => new URL(String(input)).pathname.includes("EndUsers")
+      ? new Response(JSON.stringify({ code: 20001, message: "Invalid business_registration_number 123456789 for Claire Martin" }), { status: 400 })
+      : await twilio.fetch(input, init);
+    const registrar = createTwilioRegistrar({ accountSid: "AC1", authToken: "token", fetch: fetch as typeof globalThis.fetch });
+    const error = await registrar.submit(submission).catch((caught: unknown) => caught) as Error & { status?: number; code?: number };
+    expect(error).toMatchObject({ name: "TwilioRegulatoryError", status: 400, code: 20001, message: "Twilio /v2/RegulatoryCompliance/EndUsers answered 400 with error 20001." });
+    expect(String(error.message)).not.toMatch(/123456789|Claire/);
+  });
+
+  it("reads a bundle Twilio no longer has as missing", async () => {
+    const fetch = async () => new Response(JSON.stringify({ code: 20404, message: "The requested resource was not found" }), { status: 404 });
+    const error = await createTwilioRegistrar({ accountSid: "AC1", authToken: "token", fetch: fetch as typeof globalThis.fetch }).status({ registrationId: "BU1" }).catch((caught: unknown) => caught);
+    expect(isRegistrationMissingError(error)).toBe(true);
+  });
+
+  it("deletes every object even when one fails, skips one already gone, and reports the one Twilio kept", async () => {
+    const deleted: string[] = [];
+    const fetch = async (input: string | URL | Request) => {
+      const path = new URL(String(input)).pathname;
+      deleted.push(path);
+      // A bundle a number still uses can't be deleted; the end user was deleted already.
+      if (path.includes("/Bundles/")) return new Response(JSON.stringify({ code: 20409 }), { status: 400 });
+      if (path.includes("/EndUsers/")) return new Response(JSON.stringify({ code: 20404 }), { status: 404 });
+      return new Response(null, { status: 204 });
+    };
+    const registrar = createTwilioRegistrar({ accountSid: "AC1", authToken: "token", fetch: fetch as typeof globalThis.fetch });
+    const error = await registrar.discard({ registrationId: "BU1", endUserId: "IT1", addressId: "AD1", documentIds: ["RD1"] }).catch((caught: unknown) => caught);
+    expect(isRegistrationDiscardError(error)).toBe(true);
+    expect((error as { failed: number }).failed).toBe(1);
+    expect(deleted).toHaveLength(4);
+  });
+
+  it("deletes a registration whose objects are all gone already without an error", async () => {
+    const fetch = async () => new Response(JSON.stringify({ code: 20404 }), { status: 404 });
+    const registrar = createTwilioRegistrar({ accountSid: "AC1", authToken: "token", fetch: fetch as typeof globalThis.fetch });
+    await expect(registrar.discard({ registrationId: "BU1", endUserId: "IT1", addressId: "AD1", documentIds: ["RD1"] })).resolves.toBeUndefined();
   });
 });

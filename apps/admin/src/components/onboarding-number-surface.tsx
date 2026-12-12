@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { resolveOnboardingRoute } from "@lobbystack/shared";
 import { useTranslation } from "react-i18next";
 import { useActiveBusiness } from "@/hooks/use-active-business";
@@ -12,6 +12,7 @@ import { OnboardingNumberCountryFallback } from "./onboarding-number-country-fal
 import { normalizeOnboardingPhoneCountry, type SupportedOnboardingPhoneCountry } from "@/lib/phone";
 import { getSafeOnboardingErrorMessage } from "@/lib/onboarding-errors";
 import { requestJson } from "@/lib/request-json";
+import { useStepNavigation } from "@/lib/use-step-navigation";
 import { useTelemetry } from "@/components/product-analytics";
 import { PhoneNumberChooserSkeleton } from "./loading-skeletons";
 import { TrialPhoneVerification } from "./trial-phone-verification";
@@ -128,7 +129,16 @@ export function OnboardingNumberSurface() {
   }, [refuse]);
   const getErrorMessage = useCallback((error: unknown, fallback: string) => getSafeOnboardingErrorMessage(error, t, fallback), [t]);
   const registrations = useNumberRegistrations(outlook.data?.registrationCountries?.length ? business?.businessId : undefined);
-  const skip = useMutation({ mutationFn: () => requestJson(`/api/onboarding/phone-numbers/skip?businessId=${encodeURIComponent(business!.businessId)}`, { method: "POST" }), onSuccess: () => router.push(withoutNumber), meta: { inlineError: true } });
+  // The skip moves the stage on, so the cached workspace learns it before the
+  // next step loads, and the button keeps its spinner until that step shows.
+  const queryClient = useQueryClient();
+  const { navigate, navigating } = useStepNavigation();
+  const leaveWithoutNumber = useCallback(async () => {
+    await queryClient.invalidateQueries({ queryKey: ["businesses"] });
+    navigate(withoutNumber);
+  }, [navigate, queryClient, withoutNumber]);
+  const skip = useMutation({ mutationFn: () => requestJson(`/api/onboarding/phone-numbers/skip?businessId=${encodeURIComponent(business!.businessId)}`, { method: "POST" }), onSuccess: leaveWithoutNumber, meta: { inlineError: true } });
+  const skipping = skip.isPending || navigating;
 
   // Meet your agent shows the number to call, so a number moves straight on.
   useEffect(() => {
@@ -157,7 +167,7 @@ export function OnboardingNumberSurface() {
     return (
       <div className="flex flex-col items-center gap-3">
         <p className="text-center type-body-muted">{t(REFUSAL_KEYS[refusalCode]!)}</p>
-        {business && (skipAllowed || returnTo) ? <button className="type-title text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50" disabled={skip.isPending} onClick={() => skip.mutate()} type="button">{skip.isPending ? t("number.skipping") : t("number.skipLater")}</button> : null}
+        {business && (skipAllowed || returnTo) ? <button className="type-title text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50" disabled={skipping} onClick={() => skip.mutate()} type="button">{skipping ? t("number.skipping") : t("number.skipLater")}</button> : null}
         {skip.isError ? <FieldError>{t("number.skipFailed")}</FieldError> : null}
       </div>
     );
@@ -167,11 +177,11 @@ export function OnboardingNumberSurface() {
     return (
       <div className="mx-auto flex w-full max-w-lg flex-col gap-6">
         <NumberRegistrationPanel businessId={business.businessId} countryCode={registrationCountry} onRefused={() => void outlook.refetch()} />
-        {registration?.status === "in_review" ? <Button className="w-full" onClick={() => router.push(withoutNumber)}>{tSettings("phoneNumber.registration.continue")}</Button> : null}
+        {registration?.status === "in_review" ? <Button className="w-full" onClick={() => router.replace(withoutNumber)}>{tSettings("phoneNumber.registration.continue")}</Button> : null}
       </div>
     );
   }
-  if (business && showsCountryFallback) return <OnboardingNumberCountryFallback businessId={business.businessId} countryLocked={countryLocked} initialCountry={openFallback?.country ?? suggested} numberCountries={countries} onBack={countries.length && !countryLocked ? () => setCountryFallback(null) : null} onSkipped={() => router.push(withoutNumber)} />;
+  if (business && showsCountryFallback) return <OnboardingNumberCountryFallback businessId={business.businessId} countryLocked={countryLocked} initialCountry={openFallback?.country ?? suggested} numberCountries={countries} onBack={countries.length && !countryLocked ? () => setCountryFallback(null) : null} leaving={navigating} onSkipped={leaveWithoutNumber} />;
   if (refusalCode) {
     return (
       <div className="flex flex-col gap-6">
@@ -179,7 +189,7 @@ export function OnboardingNumberSurface() {
         <OnboardingPlanSurface variant="paid" />
         {business ? <div className="flex flex-col items-center gap-3">
           {countryLocked ? null : <RefusedCountryPicker countries={countries} initial={suggested} onOther={() => setCountryFallback({ country: null })} />}
-          {skipAllowed || returnTo ? <button className="type-title text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50" disabled={skip.isPending || claiming} onClick={() => skip.mutate()} type="button">{skip.isPending ? t("number.skipping") : t("number.skipLater")}</button> : null}
+          {skipAllowed || returnTo ? <button className="type-title text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50" disabled={skipping || claiming} onClick={() => skip.mutate()} type="button">{skipping ? t("number.skipping") : t("number.skipLater")}</button> : null}
           {skip.isError ? <FieldError>{t("number.skipFailed")}</FieldError> : null}
         </div> : null}
       </div>
@@ -195,7 +205,7 @@ export function OnboardingNumberSurface() {
   }
   return <div className="mx-auto flex w-full max-w-lg flex-col gap-6">
     {business ? <PhoneNumberChooser businessId={business.businessId} getInitialNumberSuggestion={chooser.getInitialNumberSuggestion} searchAvailableNumbers={chooser.searchAvailableNumbers} claimNumber={claimNumber} getErrorMessage={getErrorMessage} onClaimStarted={(number) => { telemetry.track("web.onboarding.number_claim_started", { businessId: business.businessId, countryCode: number.selectionContext.countryCode, selectionMode: number.selectionContext.mode, numberKind: number.kind }); }} onClaimCompleted={(number) => { telemetry.track("web.onboarding.number_claim_completed", { businessId: business.businessId, countryCode: number.selectionContext.countryCode, selectionMode: number.selectionContext.mode, numberKind: number.kind }); }} onClaimed={() => { setClaiming(false); void phones.refetch(); }} countries={chooserCountries} otherCountry={countryLocked ? undefined : { label: t("number.country.other"), onSelect: () => setCountryFallback({ country: null }) }} labels={{ countryLabel: t("number.countryLabel"), areaCodeLabel: t("number.areaCodeLabel"), areaCodePlaceholder: t("number.areaCodePlaceholder"), search: t("number.search"), searching: t("number.searching"), phoneNumberHeader: t("number.tableHeaders.phoneNumber"), select: t("number.select"), loadMore: t("number.loadMore"), empty: t("number.empty"), loadFailed: "number.loadFailed", searchFailed: "number.searchFailed", claimFailed: "number.claimFailed", unavailable: t("number.unavailable") }} /> : null}
-    {business && (skipAllowed || returnTo) ? <button className="mx-auto type-title text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50" disabled={skip.isPending || claiming} onClick={() => skip.mutate()} type="button">{skip.isPending ? t("number.skipping") : t("number.skipLater")}</button> : null}
+    {business && (skipAllowed || returnTo) ? <button className="mx-auto type-title text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50" disabled={skipping || claiming} onClick={() => skip.mutate()} type="button">{skipping ? t("number.skipping") : t("number.skipLater")}</button> : null}
     {skip.isError ? <FieldError>{t("number.skipFailed")}</FieldError> : null}
   </div>;
 }

@@ -303,7 +303,7 @@ Números equivocados: Si buscaban otro negocio, di que se comunicaron a
 Con LobbyStack como ejemplo (más detalles en la página de [atención telefónica con IA](/es/solutions/ai-phone-answering/)):
 
 - **Saludo e idioma.** Cada llamada empieza con su saludo. La recepcionista habla más de 70 idiomas con OpenAI GPT-Live, entre ellos el español y el serbio.
-- **Citas.** Agenda en Google Calendar, Cal.com o Calendly, los únicos calendarios que conecta. Con el consentimiento de la persona, envía por mensaje de texto una confirmación y un recordatorio 24 horas antes de la cita a números de Estados Unidos y Canadá.
+- **Citas.** Agenda en Google Calendar, Cal.com o Calendly, los únicos calendarios que conecta. Con el consentimiento de la persona, envía por mensaje de texto una confirmación y un recordatorio 24 horas antes de la cita a números de Estados Unidos, Canadá y Puerto Rico.
 - **Transferencias.** Las transferencias son directas y van a su número de transferencia, o a un empleado que quien llama pide por su nombre, así que la recepcionista no le presenta la llamada a quien contesta. Conteste las llamadas transferidas con el nombre del negocio y pregunte el motivo. Si una transferencia no entra, la recepcionista se lo dice a la persona y ofrece tomar un recado, y su equipo puede recibir la alerta "Live call transfer failed".
 - **Recados.** Usted recibe una alerta por correo cuando toma un recado, con alertas por mensaje de texto como opción. LobbyStack guarda en el panel un resumen, una transcripción y la grabación de cada llamada.
 - **Llamadas basura.** LobbyStack no cobra las llamadas de spam ni las de menos de 10 segundos.

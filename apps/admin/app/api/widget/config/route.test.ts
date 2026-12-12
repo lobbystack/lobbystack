@@ -1,10 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const businessId = "00000000-0000-4000-8000-000000000001";
 const visitorId = "00000000-0000-4000-8000-000000000002";
 
 const mocks = vi.hoisted(() => ({
-  session: {} as { agentId?: string },
+  session: {} as { agentId?: string; hostSiteWidget?: boolean },
   snapshot: { greeting: "Hi! How can we help?", contactChannels: { phoneNumber: "+15145550100" } as { phoneNumber?: string }, agents: undefined as undefined | Array<{ id: string; greeting: string; phoneNumber: string | null }> },
   registerWidgetVisitor: vi.fn(),
   touchWidgetKeyLastUsed: vi.fn(),
@@ -20,7 +20,8 @@ vi.mock("@/lib/widget-policy", () => ({ enforceWidgetRateLimits: async () => ({ 
 vi.mock("@/lib/widget-keys", () => ({ requestIpHash: () => "ip-hash", touchWidgetKeyLastUsed: mocks.touchWidgetKeyLastUsed }));
 vi.mock("@/lib/domain-context", () => ({ createWorkerDomainContext: () => ({}) }));
 vi.mock("@/lib/api-helpers", () => ({ asApiResponse: (error: unknown) => { throw error; } }));
-vi.mock("@lobbystack/domain", () => ({
+vi.mock("@lobbystack/domain", async (original) => ({
+  ...(await original<typeof import("@lobbystack/domain")>()),
   businessHasPhoneNumber: (snapshot: typeof mocks.snapshot) => Boolean(snapshot.contactChannels.phoneNumber || snapshot.agents?.some((agent) => agent.phoneNumber)),
   snapshotForAgent: (snapshot: typeof mocks.snapshot, agentId?: string) => {
     if (!agentId || !snapshot.agents) return snapshot;
@@ -69,5 +70,27 @@ describe("GET /api/widget/config", () => {
     mocks.session = { agentId: "agent-new" };
     mocks.snapshot = { greeting: "Default", contactChannels: {}, agents: [{ id: "agent-a", greeting: "Default", phoneNumber: null }] };
     expect(await config()).toMatchObject({ greeting: "Default", voiceEnabled: false });
+  });
+
+  describe("from a country where numbers aren't sold", () => {
+    beforeEach(() => {
+      vi.stubEnv("DEPLOYMENT_MODE", "cloud");
+      vi.stubEnv("TRUSTED_CLIENT_COUNTRY_HEADER", "cf-ipcountry");
+      vi.stubEnv("NUMBER_REGISTRATION_COUNTRIES", "");
+    });
+    afterEach(() => vi.unstubAllEnvs());
+    const configFrom = async (country: string) => await (await GET(new Request("http://localhost/api/widget/config", { headers: { authorization: "Bearer token", "cf-ipcountry": country } }))).json() as { voiceEnabled: boolean };
+
+    it("hides the call in LobbyStack's own chat, and keeps the chat", async () => {
+      mocks.session = { hostSiteWidget: true };
+      const refused = await configFrom("BD");
+      expect(refused).toMatchObject({ voiceEnabled: false, config: { title: "Acme Dental" } });
+      expect(JSON.stringify(refused)).not.toContain("BD");
+      expect(await configFrom("US")).toMatchObject({ voiceEnabled: true });
+    });
+
+    it("leaves a customer's chat alone", async () => {
+      expect(await configFrom("BD")).toMatchObject({ voiceEnabled: true });
+    });
   });
 });

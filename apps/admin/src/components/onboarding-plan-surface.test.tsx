@@ -40,24 +40,33 @@ describe("original onboarding plan behavior with asynchronous checkout", () => {
     setup(false, "checkout_in_progress");
     await userEvent.click(pro());
     expect(await screen.findByText("settings:billing.checkoutErrors.inProgress")).toBeTruthy();
-    expect(route.router.push).not.toHaveBeenCalled();
+    expect(route.router.replace).not.toHaveBeenCalled();
   });
   it("moves a workspace that already pays on from the trial plans to Home instead of a second checkout", async () => {
     const fetchMock = setup(false, "subscription_active");
     await userEvent.click(pro());
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/onboarding/stage?businessId=business", expect.objectContaining({ body: JSON.stringify({ to: "complete" }) })));
-    await waitFor(() => expect(route.router.push).toHaveBeenCalledWith("/"));
+    await waitFor(() => expect(route.router.replace).toHaveBeenCalledWith("/"));
   });
   it("moves a workspace that already pays on from the number step's plans to its number", async () => {
     const fetchMock = setup(false, "subscription_active", undefined, "paid");
     await userEvent.click(pro());
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/onboarding/stage?businessId=business", expect.objectContaining({ body: JSON.stringify({ to: "phone_number" }) })));
-    await waitFor(() => expect(route.router.push).toHaveBeenCalledWith("/onboarding/number"));
+    await waitFor(() => expect(route.router.replace).toHaveBeenCalledWith("/onboarding/number"));
     expect(screen.queryByText("settings:billing.checkoutErrors.subscriptionActive")).toBeNull();
+  });
+  it.each(["trial", "paid"] as const)("opens the %s plans on monthly prices, with annual one click away", async variant => {
+    setup(false, undefined, undefined, variant);
+    expect(screen.getByRole("tab", { name: "plan.billingInterval.monthly" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByText("$30")).toBeTruthy();
+    expect(screen.getByText("$100")).toBeTruthy();
+    await userEvent.click(screen.getByRole("tab", { name: /plan\.billingInterval\.annual/ }));
+    expect(screen.getByRole("tab", { name: /plan\.billingInterval\.annual/ }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.queryByText("$100")).toBeNull();
   });
   it.each(["annual", "monthly"])("starts Pro checkout with the selected %s interval and allows retry after provider failure", async interval => {
     const fetchMock = setup();
-    if (interval === "monthly") await userEvent.click(screen.getByRole("tab", { name: "plan.billingInterval.monthly" }));
+    if (interval === "annual") await userEvent.click(screen.getByRole("tab", { name: /plan\.billingInterval\.annual/ }));
     const button = pro();
     await userEvent.click(button);
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/billing/checkout", expect.objectContaining({ body: JSON.stringify({ businessId: "business", target: "pro", billingInterval: interval }) })));
@@ -75,6 +84,24 @@ describe("original onboarding plan behavior with asynchronous checkout", () => {
     setup(false, undefined, "provider_rejected:422");
     await userEvent.click(pro());
     expect(await screen.findByText("plan.continueFailed")).toBeTruthy();
+  });
+  it("goes to checkout as soon as the request opens it, and stays busy until the page leaves", async () => {
+    const assign = vi.fn();
+    vi.stubGlobal("location", { ...window.location, assign });
+    setup();
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => init?.method === "POST"
+      ? Response.json({ requestId: "new-checkout", checkoutUrl: "https://checkout.example/now" })
+      : Response.json({ status: "ready", checkoutUrl: "https://checkout.example/now", error: null }));
+    vi.stubGlobal("fetch", fetchMock);
+    const button = pro();
+    await userEvent.click(button);
+    await waitFor(() => expect(assign).toHaveBeenCalledWith("https://checkout.example/now"));
+    expect(button.hasAttribute("disabled")).toBe(true);
+    // A double click sends no second request, and polling the ready request doesn't send the browser twice.
+    await userEvent.click(button);
+    await act(async () => { await new Promise((resolve) => window.setTimeout(resolve, 50)); });
+    expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
+    expect(assign).toHaveBeenCalledTimes(1);
   });
   it("lets them pick again when the back button restores the page from cache", async () => {
     const assign = vi.fn();
@@ -130,7 +157,7 @@ describe("original onboarding plan behavior with asynchronous checkout", () => {
     telemetryRef.current!.expectEvent("web.onboarding.plan_selected", { businessId: "business", plan: "free_cloud" });
     telemetryRef.current!.expectEvent("web.onboarding.trial_started", { businessId: "business" });
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/onboarding/stage?businessId=business", expect.objectContaining({ body: JSON.stringify({ to: "complete" }) })));
-    await waitFor(() => expect(route.router.push).toHaveBeenCalledWith("/"));
+    await waitFor(() => expect(route.router.replace).toHaveBeenCalledWith("/"));
     expect(fetchMock.mock.calls.some(([url]) => url === "/api/billing/checkout")).toBe(false);
   });
   it("shows the trial, Starter and Pro after a trial number, with no Enterprise and nothing to close", () => {

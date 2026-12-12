@@ -21,6 +21,8 @@ export function fullStackEnvironment(baseURL: string, carrierRedirect: string): 
     NODE_OPTIONS: `--import=${carrierRedirect}`,
     E2E_CARRIER_FAKE_URL: THIRD_PARTY_ORIGIN,
     DEPLOYMENT_MODE: "cloud",
+    // Specs sign up and invite at example.invalid and example.test, which a production cloud build refuses otherwise.
+    E2E_ALLOW_RESERVED_EMAIL: "true",
     PARTNER_SIGNUP: "open",
     PARTNER_BASE_DOMAIN: "partners.localhost",
     // The SMTP adapter always logs in, and Mailpit takes any login but refuses an empty one.

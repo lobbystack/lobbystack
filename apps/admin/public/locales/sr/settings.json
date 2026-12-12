@@ -495,6 +495,8 @@
       },
       "documentType": "Vrsta dokumenta",
       "file": "Fajl",
+      "chooseFile": "Izaberi fajl",
+      "noFile": "Nijedan fajl nije izabran",
       "price": "{{price}} mesečno",
       "submit": "Pošalji dokumente",
       "submitting": "Slanje…",
