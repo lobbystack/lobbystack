@@ -105,7 +105,7 @@ const dashboardAppointmentColumns = {
   internalNotes: appointments.internalNotes,
 };
 
-function selectDashboardAppointments(tx: DatabaseTransaction) {
+export function selectDashboardAppointments(tx: DatabaseTransaction) {
   return tx.select(dashboardAppointmentColumns)
     .from(appointments)
     .innerJoin(contacts, eq(contacts.id, appointments.contactId))

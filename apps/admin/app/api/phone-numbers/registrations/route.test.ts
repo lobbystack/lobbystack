@@ -8,6 +8,7 @@ const fixture = vi.hoisted(() => ({
   abandon: vi.fn(),
   record: vi.fn(),
   submit: vi.fn(),
+  discard: vi.fn(),
 }));
 vi.mock("@lobbystack/domain", async (original) => {
   const domain = await original<typeof import("@lobbystack/domain")>();
@@ -37,7 +38,7 @@ vi.mock("@/lib/telephony", () => ({
     numbersCarrier: () => "telnyx",
     carriers: {
       telnyx: {
-        registrar: { requirements: async () => ({ carrier: "telnyx", countryCode: "FR", kind: "local", fields: [], documents: [], address: false, fileTypes: ["application/pdf"] }), submit: fixture.submit },
+        registrar: { requirements: async () => ({ carrier: "telnyx", countryCode: "FR", kind: "local", fields: [], documents: [], address: false, fileTypes: ["application/pdf"] }), submit: fixture.submit, discard: fixture.discard },
         inventory: { getPhoneNumberMonthlyPrice: async () => ({ monthlyCents: 100 }) },
       },
     },
@@ -81,6 +82,7 @@ beforeEach(() => {
   fixture.assertCountry.mockResolvedValue(undefined);
   fixture.begin.mockResolvedValue({ id: "registration", kind: "local" });
   fixture.submit.mockResolvedValue({ registrationId: "carrier-registration", documentIds: [] });
+  fixture.discard.mockResolvedValue(undefined);
 });
 
 describe("submitting a registration", () => {
@@ -109,6 +111,24 @@ describe("submitting a registration", () => {
     expect(await response.json()).toEqual({ id: "registration", status: "in_review" });
     expect(fixture.begin).toHaveBeenCalledWith({ db: "app" }, expect.objectContaining({ userId: "user", businessId: "business", countryCode: "FR", carrier: "telnyx", selection: { city: "Paris" }, monthlyPriceCents: 100 }));
     expect(fixture.submit).toHaveBeenCalledWith(expect.objectContaining({ countryCode: "FR", businessName: "Acme", label: "LobbyStack registration" }));
+  });
+
+  it("deletes the carrier's registration when the database can't record it", async () => {
+    fixture.submitted.mockRejectedValueOnce(new Error("connection reset"));
+    const response = await POST(new Request(url, { method: "POST", body: form() }));
+    expect(response.status).toBe(500);
+    expect(fixture.discard).toHaveBeenCalledWith({ registrationId: "carrier-registration", documentIds: [] });
+    expect(fixture.abandon).toHaveBeenCalledWith({ db: "app" }, { userId: "user", businessId: "business", registrationId: "registration" });
+  });
+
+  it("answers 504 and drops the registration when the carrier doesn't answer in time", async () => {
+    // What the registrars throw once a carrier call times out: RegistrationTimeoutError.
+    fixture.submit.mockRejectedValueOnce(Object.assign(new Error("Telnyx didn't answer the registration in time."), { name: "RegistrationTimeoutError", status: 504, code: "carrier_timeout" }));
+    const response = await POST(new Request(url, { method: "POST", body: form() }));
+    expect(response.status).toBe(504);
+    expect(await response.json()).toMatchObject({ error: "Request failed." });
+    expect(fixture.abandon).toHaveBeenCalledWith({ db: "app" }, { userId: "user", businessId: "business", registrationId: "registration" });
+    expect(fixture.submitted).not.toHaveBeenCalled();
   });
 
   it("answers a body that isn't a form with 400", async () => {

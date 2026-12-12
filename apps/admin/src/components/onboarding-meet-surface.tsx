@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { DEFAULT_AGENT_VOICE, normalizeAgentVoice, normalizeRuntimeLocale, resolveOnboardingRoute, runtimeLocales, type AgentVoice, type RuntimeLocale } from "@lobbystack/shared";
+import { defaultAgentVoice, normalizeAgentVoice, normalizeRuntimeLocale, resolveOnboardingRoute, runtimeLocales, type AgentVoice, type RuntimeLocale } from "@lobbystack/shared";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 
@@ -16,7 +16,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { MeetFormSkeleton, TestPanelSkeleton } from "@/components/loading-skeletons";
 import { Textarea } from "@/components/ui/textarea";
 import { useUpgradePlanDialogOpener } from "@/components/upgrade-plan-dialog-context";
-import { VoiceDialog, voiceName, useVoicePreview, useVoiceTraits } from "@/components/voice-dialog";
+import { VoiceDialog, voiceName, useVoicePreview, useVoiceDescription } from "@/components/voice-dialog";
 import { isWebsiteImportRunning, type WebsiteImportSummary } from "@/components/website-import-progress";
 import { useActiveBusiness } from "@/hooks/use-active-business";
 import { getSafeOnboardingErrorMessage } from "@/lib/onboarding-errors";
@@ -66,9 +66,9 @@ function MeetAgent() {
   const [error, setError] = useState<string | null>(null);
   const name = nameDraft ?? profile?.name ?? "";
   const greeting = greetingDraft ?? profile?.greeting ?? "";
-  const voice = profile ? normalizeAgentVoice(profile.voice) : DEFAULT_AGENT_VOICE;
+  const voice = profile ? normalizeAgentVoice(profile.voice) : defaultAgentVoice(savedLocale);
   const voicePreview = useVoicePreview(savedLocale);
-  const voiceTraits = useVoiceTraits();
+  const describeVoice = useVoiceDescription();
 
   const save = useMutation({
     mutationFn: async (change: Change) => await requestJson("/api/agent", { method: "PATCH", body: JSON.stringify(change) }),
@@ -101,7 +101,7 @@ function MeetAgent() {
     onSuccess: async (result) => {
       if (businessId) telemetry.track("web.onboarding.meet_completed", { businessId });
       await queryClient.invalidateQueries({ queryKey: ["businesses"] });
-      router.push(result.stage === "choose_plan" ? resolveOnboardingRoute("choose_plan") : "/");
+      router.replace(result.stage === "choose_plan" ? resolveOnboardingRoute("choose_plan") : "/");
       router.refresh();
     },
     onError: (cause) => setError(getSafeOnboardingErrorMessage(cause, t, "meet.finishFailed")),
@@ -123,7 +123,7 @@ function MeetAgent() {
             <Field>
               <FieldLabel htmlFor="meet-voice">{tAgent("fields.voice.label")}</FieldLabel>
               <div className="flex h-10 items-center justify-between gap-3 rounded-xl border border-border pr-1 pl-3 shadow-xs">
-                <span className="min-w-0 truncate type-body">{tAgent("fields.voice.summary", { voice: voiceName(voice), traits: voiceTraits(voice) })}</span>
+                <span className="min-w-0 truncate type-body">{tAgent("fields.voice.summary", { voice: voiceName(voice), traits: describeVoice(voice) })}</span>
                 <Button id="meet-voice" onClick={() => setVoiceOpen(true)} size="sm" type="button" variant="outline">{tAgent("fields.voice.change")}</Button>
               </div>
             </Field>

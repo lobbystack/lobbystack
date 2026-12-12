@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { JobEnvelope, JobType } from "@lobbystack/contracts";
-import { LIVE_RECORDING_ATTEMPTS, listBusinessesWithOpenLiveCalls, listOpenLiveCalls, liveCallHasRecording, persistCallRecording, retryLiveCallRecording, type OpenLiveCall } from "@lobbystack/domain";
+import { LIVE_RECORDING_ATTEMPTS, TRANSFERRED_CALL_MAX_MS, listBusinessesWithOpenLiveCalls, listOpenLiveCalls, liveCallHasRecording, loadTransferredCall, persistCallRecording, retryLiveCallRecording, type OpenLiveCall } from "@lobbystack/domain";
 
 vi.mock("@lobbystack/domain", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@lobbystack/domain")>()),
@@ -12,6 +12,7 @@ vi.mock("@lobbystack/domain", async (importOriginal) => ({
   liveCallHasRecording: vi.fn(async () => false),
   persistCallRecording: vi.fn(async () => "object_1"),
   retryLiveCallRecording: vi.fn(async () => undefined),
+  loadTransferredCall: vi.fn(),
 }));
 
 import { handleJob } from "./handlers";
@@ -59,6 +60,57 @@ describe("call.saveRecording", () => {
     const download = vi.fn();
     await expect(handleJob(recordingJob(1), dependencies(download))).resolves.toEqual({ status: "skipped", entityId: "call_1" });
     expect(download).not.toHaveBeenCalled();
+  });
+});
+
+describe("call.capTransfer", () => {
+  const capJob = () => ({ ...job("call.capTransfer", { callId: "call_1" }), queue: "critical" as const });
+  const stored = { carrier: "twilio", carrierCallId: "CA0123456789abcdef0123456789abcdef", providerPhoneIds: ["PN1"] };
+  const dependencies = (endTransferredLegs: ReturnType<typeof vi.fn>, carrier = "twilio") => ({
+    domain: { db: {} as never },
+    telephony: { forNumber: (id: string | null | undefined) => (id === carrier ? { carrier, transferredCalls: { carrier, endTransferredLegs } } : { carrier: id }) } as never,
+  });
+
+  it("ends the transferred leg and logs only our ids", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    vi.mocked(loadTransferredCall).mockResolvedValue(stored);
+    const end = vi.fn(async () => ({ status: "checked", ended: ["CAchild"] }));
+    await expect(handleJob(capJob(), dependencies(end))).resolves.toEqual({ status: "completed", entityId: "call_1" });
+    expect(loadTransferredCall).toHaveBeenCalledWith(expect.anything(), { businessId, callId: "call_1" });
+    expect(end).toHaveBeenCalledWith({ parentCallId: stored.carrierCallId, providerPhoneIds: ["PN1"], maxMs: TRANSFERRED_CALL_MAX_MS });
+    expect(info.mock.calls.map(([line]) => JSON.parse(String(line)))).toEqual([{ event: "call.transfer_capped", callId: "call_1", carrier: "twilio", legs: ["CAchild"] }]);
+  });
+
+  it("skips when the leg had already ended or there was none", async () => {
+    vi.mocked(loadTransferredCall).mockResolvedValue(stored);
+    await expect(handleJob(capJob(), dependencies(vi.fn(async () => ({ status: "checked", ended: [] }))))).resolves.toEqual({ status: "skipped", entityId: "call_1" });
+  });
+
+  it("waits for a leg that hasn't run the cap yet", async () => {
+    vi.mocked(loadTransferredCall).mockResolvedValue(stored);
+    const waitUntil = new Date(Date.now() + 120_000);
+    await expect(handleJob(capJob(), dependencies(vi.fn(async () => ({ status: "checked", ended: [], waitUntil }))))).resolves.toEqual({ status: "deferred", entityId: "call_1", retryAt: waitUntil });
+  });
+
+  it("touches nothing for a call without a carrier call id, or on a carrier that can't end legs", async () => {
+    const end = vi.fn();
+    vi.mocked(loadTransferredCall).mockResolvedValueOnce(null);
+    await expect(handleJob(capJob(), dependencies(end))).resolves.toEqual({ status: "skipped", entityId: "call_1" });
+    vi.mocked(loadTransferredCall).mockResolvedValueOnce({ ...stored, carrier: "telnyx" });
+    await expect(handleJob(capJob(), dependencies(end))).resolves.toEqual({ status: "skipped", entityId: "call_1" });
+    expect(end).not.toHaveBeenCalled();
+  });
+
+  it("warns, without ending anything, when the stored id isn't the business's trunk call", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    vi.mocked(loadTransferredCall).mockResolvedValue(stored);
+    await expect(handleJob(capJob(), dependencies(vi.fn(async () => ({ status: "not_ours" }))))).resolves.toEqual({ status: "skipped", entityId: "call_1" });
+    expect(warn).toHaveBeenCalledWith(JSON.stringify({ event: "call.transfer_cap_not_ours", callId: "call_1" }));
+  });
+
+  it("throws a carrier error so the queue retries the job", async () => {
+    vi.mocked(loadTransferredCall).mockResolvedValue(stored);
+    await expect(handleJob(capJob(), dependencies(vi.fn(async () => { throw new Error("Twilio 503"); })))).rejects.toThrow("Twilio 503");
   });
 });
 

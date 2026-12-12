@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 import { businesses } from "@lobbystack/db";
-import { countryCodeForTimezone, joinNumberWaitlist, neutralRefusal, numberCountries, numberRegistrationCountries, onboardingNumberTrialOutlook, publicRefusalCode, trialCountries, trialPhoneCountries, verifiedPhone } from "@lobbystack/domain";
+import { browserNumberCountry, joinNumberWaitlist, neutralRefusal, numberCountries, numberRegistrationCountries, onboardingNumberTrialOutlook, publicRefusalCode, trialCountries, trialPhoneCountries, verifiedPhone } from "@lobbystack/domain";
 import { jsonError } from "@/lib/api-helpers";
 import { operatorRoute, reportRefusal } from "@/lib/operator-request";
 import { requestBrowserTimezone } from "@/lib/browser-timezone";
@@ -33,7 +33,7 @@ export const GET = operatorRoute(async ({ request, userId, businessId, transacti
   const trialRefusal = publicRefusalCode(trial.refusal) ?? (trial.refusal === "dedicated_number_requires_paid_plan" ? "number_trial_unavailable" : trial.refusal);
   // Numbers for a cloud business's own team come only from the workspace's first-sighted country.
   const countryLocked = !trial.partnerMember && business?.deploymentMode === "cloud";
-  const suggestedCountry = countryLocked ? trial.numberCountry : countryCodeForTimezone(business?.timezone) ?? null;
+  const suggestedCountry = countryLocked ? trial.numberCountry : browserNumberCountry(business?.timezone);
   // verifiedPhone lets an owner who comes back see the phone they already verified.
   // trialPhoneRequired: the host's free trial needs this owner's mobile first, so the number step asks for it before the search. A partner's business verifies on its own phone step.
   // numberRequired: a direct cloud owner goes on without a number only where we sell none, or where the browser's time zone names no country. Self-hosted keeps its skip.

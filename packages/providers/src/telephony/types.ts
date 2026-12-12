@@ -257,6 +257,23 @@ export interface CallCostLookup {
   getCallPricing?(input: { providerCallId: string }): Promise<CallPricing>;
 }
 
+/**
+ * What a transfer cap found. `not_ours`: the carrier call isn't a trunk call on
+ * one of the business's numbers, so nothing was touched. `ended` lists the legs
+ * just ended; `waitUntil`, when a leg hasn't run `maxMs` yet, is when it will.
+ */
+export type TransferredLegsResult = { status: "not_ours" } | { status: "checked"; ended: string[]; waitUntil?: Date };
+
+export interface TransferredCallLimiter {
+  readonly carrier: CarrierId;
+  /**
+   * Ends each leg a transfer started from the carrier call `parentCallId` once
+   * it has run `maxMs`. Only legs on the deployment's trunk and on one of
+   * `providerPhoneIds`, the business's own numbers, are touched. Safe to repeat.
+   */
+  endTransferredLegs(input: { parentCallId: string; providerPhoneIds: string[]; maxMs: number; now?: Date }): Promise<TransferredLegsResult>;
+}
+
 /** What one carrier offers. A carrier without credentials for a capability leaves it out. */
 export type CarrierAdapters = {
   carrier: CarrierId;
@@ -266,5 +283,6 @@ export type CarrierAdapters = {
   verifier?: PhoneVerifier;
   lineTypes?: LineTypeLookup;
   callCost?: CallCostLookup;
+  transferredCalls?: TransferredCallLimiter;
   registrar?: NumberRegistrar;
 };

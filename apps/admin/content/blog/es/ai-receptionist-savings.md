@@ -284,7 +284,7 @@ Los límites de LobbyStack:
 - Solo reserva en Google Calendar, Cal.com o Calendly. Los CRM y el software para servicios de campo o clínicas dentales necesitan webhooks o la API REST para conectarse.
 - La IA no responde mensajes de texto. Su equipo los responde desde el panel.
 - Las transferencias van a su número de transferencia, o a un empleado que quien llama pide por su nombre, y una llamada telefónica termina a los 30 minutos.
-- Los SMS de confirmación y recordatorio de reservas solo llegan a números de Estados Unidos y Canadá.
+- Los SMS de confirmación y recordatorio de reservas llegan a números de Estados Unidos, Canadá y Puerto Rico, y a números del Reino Unido o de Australia cuando su número de LobbyStack es de ese país.
 
 Elija otro proveedor en estos casos:
 

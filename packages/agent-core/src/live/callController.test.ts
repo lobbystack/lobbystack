@@ -910,7 +910,7 @@ describe("LiveCallController ending", () => {
     expect(socket.closed).toBe(true);
     expect(closed).toEqual([expect.objectContaining({ closeReason: "detached", usageConfirmed: false })]);
     // The new owner saves the transcript from here.
-    expect(turns).toEqual([{ sequence: 1, speaker: "assistant", text: "Thanks for calling." }]);
+    expect(turns).toEqual([{ sequence: 1, speaker: "assistant", text: "Thanks for calling.", startedAt: expect.any(Date), endedAt: expect.any(Date), interrupted: false }]);
   });
 
   it("times a re-attach's wait for the first event from when the connection opens, and leaves the hangup to the worker", async () => {
@@ -1536,6 +1536,67 @@ describe("LiveCallController transcript and silence", () => {
     expect(closed).toEqual([expect.objectContaining({ sessionModel: "gpt-live-1.1", billedSeconds: 90 })]);
   });
 
+  // On a December 5 call, saved times marked when each line ended, so a
+  // long reply read as 14 seconds of silence where the caller waited under 3.
+  it("reports when each turn started and ended on the wall clock, placed by the caller's transcript", async () => {
+    fakeTimers();
+    const callStart = new Date("2026-12-05T15:00:00.000Z");
+    vi.setSystemTime(callStart);
+    const at = (ms: number) => new Date(callStart.getTime() + ms);
+    const { socket, turns } = setup();
+    socket.emit("session.output_transcript.delta", { delta: "Thanks for calling. ", start_ms: 500, end_ms: 1_200 });
+    socket.emit("session.output_transcript.delta", { delta: "How can I help?", start_ms: 1_200, end_ms: 1_800 });
+    // The caller's words arrive as they end, which places the timeline.
+    await vi.advanceTimersByTimeAsync(4_500);
+    socket.emit("session.input_transcript.delta", { delta: "Are you open on Sunday?", start_ms: 3_000, end_ms: 4_500 });
+    socket.emit("session.closed", { reason: "remote_hangup", usage: { seconds: 5 } });
+    expect(turns).toEqual([
+      { sequence: 1, speaker: "assistant", text: "Thanks for calling. How can I help?", startedAt: at(500), endedAt: at(1_800), interrupted: false },
+      { sequence: 2, speaker: "caller", text: "Are you open on Sunday?", startedAt: at(3_000), endedAt: at(4_500), interrupted: false },
+    ]);
+  });
+
+  it("leaves turn times out until the caller's transcript places the timeline", () => {
+    const { socket, turns } = setup();
+    socket.emit("session.output_transcript.delta", { delta: "Thanks for calling.", start_ms: 500, end_ms: 1_200 });
+    socket.emit("session.closed", { reason: "remote_hangup", usage: { seconds: 2 } });
+    expect(turns).toEqual([{ sequence: 1, speaker: "assistant", text: "Thanks for calling.", interrupted: false }]);
+  });
+
+  it("marks an agent turn interrupted when the caller starts speaking before it ends", () => {
+    const { socket, turns } = setup();
+    socket.emit("session.output_transcript.delta", { delta: "I can book you in for Tuesday at", start_ms: 500, end_ms: 3_000 });
+    socket.emit("session.input_transcript.delta", { delta: "Actually, Wednesday.", start_ms: 2_600, end_ms: 3_400 });
+    socket.emit("session.closed", { reason: "remote_hangup", usage: { seconds: 4 } });
+    expect(turns.map((turn) => [turn.speaker, turn.interrupted])).toEqual([["assistant", true], ["caller", false]]);
+  });
+
+  it("counts the agent's loud audio past its transcript as still speaking", () => {
+    const { socket, turns } = setup();
+    socket.emit("session.output_transcript.delta", { delta: "Our address is 12", start_ms: 500, end_ms: 3_000 });
+    socket.emit("session.output_audio.delta", { delta: pcm(8_000), start_ms: 3_000, end_ms: 3_400 });
+    socket.emit("session.input_transcript.delta", { delta: "Sorry, what?", start_ms: 3_200, end_ms: 3_800 });
+    socket.emit("session.closed", { reason: "remote_hangup", usage: { seconds: 4 } });
+    expect(turns[0]).toMatchObject({ speaker: "assistant", interrupted: true });
+  });
+
+  it("doesn't mark a turn the caller spoke after, a lagging caller transcript, or a key press", async () => {
+    fakeTimers();
+    const { socket, turns } = setup();
+    socket.emit("session.output_transcript.delta", { delta: "How can I help?", start_ms: 500, end_ms: 1_500 });
+    socket.emit("session.input_transcript.delta", { delta: "Are you open?", start_ms: 2_000, end_ms: 2_800 });
+    socket.emit("session.output_transcript.delta", { delta: "Yes, until 5.", start_ms: 3_500, end_ms: 4_500 });
+    // Words said before this reply began, transcribed after it.
+    socket.emit("session.input_transcript.delta", { delta: "Today?", start_ms: 3_000, end_ms: 3_400 });
+    socket.emit("session.output_transcript.delta", { delta: "Press 1 to confirm.", start_ms: 5_000, end_ms: 7_000 });
+    // The key press lands at 5.8 s on the timeline, while the agent still speaks.
+    await vi.advanceTimersByTimeAsync(3_000);
+    socket.emit("transport.dtmf.received", { event: "1" });
+    socket.emit("session.closed", { reason: "remote_hangup", usage: { seconds: 8 } });
+    expect(turns.map((turn) => turn.interrupted)).toEqual([false, false, false, false, false, false]);
+    expect(turns.at(-1)).toMatchObject({ speaker: "caller", text: " [pressed 1]", startedAt: expect.any(Date) });
+  });
+
   it("keeps the model from session.started when the SIP sideband disconnects", () => {
     const { socket, closed } = setup({ phone: true });
     socket.emit("session.started", { session: { model: "gpt-live-1" } });
@@ -1548,9 +1609,9 @@ describe("LiveCallController transcript and silence", () => {
     socket.emit("session.output_transcript.delta", { delta: "Thanks for calling.", end_ms: 500 });
     socket.emit("session.input_transcript.delta", { delta: "Hi, ", end_ms: 1_000 });
     socket.emit("session.input_transcript.delta", { delta: "are you open?", end_ms: 1_500 });
-    expect(turns).toEqual([{ sequence: 1, speaker: "assistant", text: "Thanks for calling." }]);
+    expect(turns).toEqual([{ sequence: 1, speaker: "assistant", text: "Thanks for calling.", startedAt: expect.any(Date), endedAt: expect.any(Date), interrupted: false }]);
     socket.emit("session.closed", { reason: "remote_hangup", usage: { seconds: 42 } });
-    expect(turns.at(-1)).toEqual({ sequence: 2, speaker: "caller", text: "Hi, are you open?" });
+    expect(turns.at(-1)).toEqual({ sequence: 2, speaker: "caller", text: "Hi, are you open?", startedAt: expect.any(Date), endedAt: expect.any(Date), interrupted: false });
     expect(closed).toEqual([expect.objectContaining({ billedSeconds: 42, usageConfirmed: true, closeReason: "remote_hangup" })]);
   });
 

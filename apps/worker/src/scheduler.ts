@@ -5,8 +5,9 @@ export type Schedule = { queue: JobQueue; name: string; type: JobType; every: nu
 
 // A dormant business (see listSchedulerBusinesses) runs a job every
 // `idleEvery` instead, or not at all when that is 0. The per-minute jobs only
-// matter to a business someone uses.
-const tenantSchedules: Array<{ queue: JobQueue; name: string; type: JobType; every: number; idleEvery?: number }> = [
+// matter to a business someone uses. A job with `onlyWith` runs only for a
+// business the scheduler's list flags with it.
+const tenantSchedules: Array<{ queue: JobQueue; name: string; type: JobType; every: number; idleEvery?: number; onlyWith?: "openRegistration" }> = [
   { queue: "maintenance", name: "privacy-retention-sweep", type: "privacy.scrubMessage", every: 60 * 60_000 },
   { queue: "maintenance", name: "pending-upload-cleanup", type: "privacy.cleanupPendingUpload", every: 15 * 60_000 },
   { queue: "default", name: "calendar-reconcile", type: "calendar.reconcileBusiness", every: 15 * 60_000 },
@@ -14,7 +15,8 @@ const tenantSchedules: Array<{ queue: JobQueue; name: string; type: JobType; eve
   // A trial ends and sends its emails on time even when nobody uses the workspace.
   { queue: "maintenance", name: "number-trial-sweep", type: "numberTrial.sweep", every: 60 * 60_000 },
   // A carrier that sends no status webhook, or a webhook that never came, still gets its registration read every half hour.
-  { queue: "maintenance", name: "number-registration-sweep", type: "numberRegistration.sweep", every: 30 * 60_000 },
+  // Only a business with a registration being submitted or in review has one to read.
+  { queue: "maintenance", name: "number-registration-sweep", type: "numberRegistration.sweep", every: 30 * 60_000, onlyWith: "openRegistration" },
   // Once an hour: the handler skips until the business's summary hour.
   { queue: "maintenance", name: "operator-daily-summary", type: "notification.dailySummary", every: 60 * 60_000, idleEvery: 0 },
   // A closed demo still records events (a failed claim, a call that ends late), and only this job sends them.
@@ -31,6 +33,9 @@ const tenantSchedules: Array<{ queue: JobQueue; name: string; type: JobType; eve
   { queue: "maintenance", name: "instagram-token-refresh", type: "instagram.refreshToken", every: 24 * 60 * 60_000 },
 ];
 
+/** A business on the scheduler's list. `openRegistration`: it has a number registration being submitted or in review. */
+export type SchedulerBusiness = { id: string; active: boolean; openRegistration?: boolean };
+
 /**
  * Brings the job schedulers in Redis in line with the business list. `applied`
  * holds what this process last set, so a refresh only calls Redis for what
@@ -40,7 +45,7 @@ const tenantSchedules: Array<{ queue: JobQueue; name: string; type: JobType; eve
  */
 export async function configureSchedulers(
   queues = new Map<JobQueue, ReturnType<typeof createQueue>>(),
-  businesses: ReadonlyArray<{ id: string; active: boolean }> = [],
+  businesses: ReadonlyArray<SchedulerBusiness> = [],
   applied = new Map<string, Schedule>(),
 ): Promise<void> {
   const desired: Schedule[] = [
@@ -67,9 +72,11 @@ export async function configureSchedulers(
     // A call whose worker died keeps talking with nobody answering, so look every minute.
     { queue: "critical", name: "live-orphan-recovery", type: "live.recoverOrphans", every: 60_000, businessId: null },
   ];
-  for (const { id: businessId, active } of businesses) {
+  for (const business of businesses) {
+    const { id: businessId, active } = business;
     for (const schedule of tenantSchedules) {
-      desired.push({ queue: schedule.queue, name: `${schedule.name}:${businessId}`, type: schedule.type, every: active ? schedule.every : schedule.idleEvery ?? schedule.every, businessId });
+      const every = schedule.onlyWith && !business[schedule.onlyWith] ? 0 : active ? schedule.every : schedule.idleEvery ?? schedule.every;
+      desired.push({ queue: schedule.queue, name: `${schedule.name}:${businessId}`, type: schedule.type, every, businessId });
     }
     // Orphan recovery used to run once per business. shortcut: this removes those schedulers at every boot, drop it once every environment has deployed it.
     desired.push({ queue: "critical", name: `live-orphan-recovery:${businessId}`, type: "live.recoverOrphans", every: 0, businessId });

@@ -10,6 +10,10 @@ import { DISCONNECT_GRACE_MS } from "@lobbystack/web-voice";
 import { createRecordedBrowserTelemetry } from "@/lib/telemetry-testing";
 import { isTestCallActive, subscribeTestCallEnded } from "@/lib/test-window";
 
+// Whether this browser can call: the hook asks /api/voice/live/availability.
+const browserCalls = vi.hoisted(() => ({ value: true as boolean | undefined }));
+vi.mock("@/hooks/use-browser-calls", () => ({ useBrowserCalls: () => browserCalls.value }));
+
 // Drives the real dashboard test call (window, AuraVoiceDemo and
 // useWebVoiceCall) with fake WebRTC, so telemetry is checked on the path
 // production uses.
@@ -91,6 +95,7 @@ function render(ui: ReactNode, plan = "pro") {
 }
 
 beforeEach(() => {
+  browserCalls.value = true;
   telemetryRef.current = createRecordedBrowserTelemetry();
   FakePeerConnection.last = undefined;
   FakePeerConnection.slowIce = false;
@@ -405,6 +410,14 @@ describe("TestWindow when the plan's calls at once are all in use", () => {
     fireEvent.click(upgrade);
     expect(openUpgrade).toHaveBeenCalledOnce();
   });
+
+  it("offers the plans to a Starter workspace too", async () => {
+    refuseForCallsAtOnce();
+    placeCall("starter");
+
+    fireEvent.click(await screen.findByRole("button", { name: "testCall.upgrade" }));
+    expect(openUpgrade).toHaveBeenCalledOnce();
+  });
 });
 
 describe("TestWindow when the free minutes run out", () => {
@@ -425,6 +438,14 @@ describe("TestWindow when the free minutes run out", () => {
   it("shows no upgrade to a paid workspace that reached its spending cap", async () => {
     refuseForUsedMinutes();
     placeCall();
+
+    await waitFor(() => expect(screen.getAllByText("testCall.errors.voiceLimitReached").length).toBeGreaterThan(0));
+    expect(screen.queryByRole("button", { name: "testCall.upgrade" })).toBeNull();
+  });
+
+  it("shows no upgrade to a Starter workspace at its spending cap, which raises the cap instead", async () => {
+    refuseForUsedMinutes();
+    placeCall("starter");
 
     await waitFor(() => expect(screen.getAllByText("testCall.errors.voiceLimitReached").length).toBeGreaterThan(0));
     expect(screen.queryByRole("button", { name: "testCall.upgrade" })).toBeNull();

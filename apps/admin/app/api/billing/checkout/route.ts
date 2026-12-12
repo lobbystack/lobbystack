@@ -5,6 +5,7 @@ import { billingAccounts, billingCheckoutRequests } from "@lobbystack/db";
 import { createBillingCheckoutRequest, type BillingCheckoutTarget, type BillingInterval } from "@lobbystack/domain";
 import { isUuid } from "@lobbystack/shared";
 import { jsonError } from "@/lib/api-helpers";
+import { openCheckoutInRequest } from "@/lib/billing-checkout-now";
 import { operatorRoute } from "@/lib/operator-request";
 
 export const dynamic = "force-dynamic";
@@ -24,9 +25,12 @@ export const GET = operatorRoute(async ({ request, businessId, transaction }) =>
   }, { minimumRole: "business_admin" }));
 });
 
-export const POST = operatorRoute(async ({ userId, businessId, body, domain }) => {
+// The worker's job opens the checkout when this request can't: checkoutUrl is
+// set only when Polar answered here, and the page polls GET otherwise.
+export const POST = operatorRoute(async ({ request, userId, businessId, body, domain }) => {
   if (typeof body.target !== "string" || !targets.includes(body.target as BillingCheckoutTarget)) return jsonError("target is invalid.");
   if (typeof body.billingInterval !== "string" || !intervals.includes(body.billingInterval as BillingInterval)) return jsonError("billingInterval is invalid.");
   const requestId = await createBillingCheckoutRequest(domain, { userId, businessId, target: body.target as BillingCheckoutTarget, billingInterval: body.billingInterval as BillingInterval });
-  return NextResponse.json({ requestId }, { status: 202 });
+  const checkoutUrl = await openCheckoutInRequest(domain, { userId, businessId, requestId, origin: new URL(request.url).origin });
+  return checkoutUrl ? NextResponse.json({ requestId, checkoutUrl }) : NextResponse.json({ requestId }, { status: 202 });
 });

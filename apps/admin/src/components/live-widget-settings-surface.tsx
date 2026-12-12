@@ -63,10 +63,25 @@ function originsToText(origins: string[]): string {
   return origins.join(", ");
 }
 
-/** The origin of the business's own website, which a new widget starts with. Null without a usable one. */
-function websiteOrigin(websiteUrl: string | null | undefined): string | null {
+/**
+ * The origins of the business's own website, which a new widget starts with:
+ * the site's host and its www or bare twin, since most sites answer on both.
+ * A host deeper than one name under its suffix, such as shop.acme.com, stays
+ * alone. Null without a usable website.
+ */
+export function websiteOrigins(websiteUrl: string | null | undefined): string | null {
   const url = websiteUrl ? parseWebsiteAddress(websiteUrl) : null;
-  return url && (url.protocol === "https:" || url.protocol === "http:") ? url.origin : null;
+  if (!url || (url.protocol !== "https:" && url.protocol !== "http:")) return null;
+  const { hostname } = url;
+  const labels = hostname.split(".");
+  const twin = /^[\d.]+$/.test(hostname) || hostname.startsWith("[") ? null
+    : hostname.startsWith("www.") && labels.length >= 3 ? hostname.slice(4)
+    : labels.length === 2 ? `www.${hostname}`
+    : null;
+  if (!twin) return url.origin;
+  const other = new URL(url.origin);
+  other.hostname = twin;
+  return originsToText([url.origin, other.origin]);
 }
 
 function draftFrom(row?: WidgetKeyRecord, website?: string | null): WidgetDraft {
@@ -225,7 +240,7 @@ export function LiveWidgetSettingsSurface({ agentId, startAdding = false }: { ag
               key={editing.mode === "edit" ? editing.row.id : "new"}
               editing={editing}
               businessName={business?.name}
-              website={websiteOrigin(business?.websiteUrl)}
+              website={websiteOrigins(business?.websiteUrl)}
               embedOrigin={embedOrigin}
               pending={editing.mode === "edit" ? patch.isPending : create.isPending}
               error={editing.mode === "edit" ? (patch.isError ? patch.error.message : null) : (create.isError ? create.error.message : null)}

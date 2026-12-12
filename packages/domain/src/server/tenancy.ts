@@ -4,7 +4,7 @@ import { and, eq, gt, isNull, ne, or, sql } from "drizzle-orm";
 
 import { enqueueOutbox, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
 import { agentRules, agents, apiKeys, businesses, businessInvitations, businessMemberships, closures, defaultAgentOf, partnerMembers, services, staff, userActiveBusinesses, users } from "@lobbystack/db";
-import { channelRuleTitle, currencyFractionDigits, defaultAgentName, defaultAppointmentChangePolicy, defaultCurrencyForTimezone, defaultGreeting, isCurrencyCode, isDefaultAgentName, isDefaultGreeting, normalizeAuthEmail, normalizeRuntimeLocale, parseDeploymentMode, type EmailBrandReference, type PartnerAccessLevel } from "@lobbystack/shared";
+import { channelRuleTitle, currencyFractionDigits, defaultAgentName, defaultAgentVoice, defaultAppointmentChangePolicy, defaultCurrencyForTimezone, defaultGreeting, isCurrencyCode, isDefaultAgentName, isDefaultGreeting, normalizeAuthEmail, normalizeRuntimeLocale, parseDeploymentMode, refusesReservedEmail, type EmailBrandReference, type PartnerAccessLevel } from "@lobbystack/shared";
 
 import type { RuntimeLocale } from "@lobbystack/shared";
 
@@ -266,6 +266,7 @@ async function insertBusinessRowsInTransaction(tx: DatabaseTransaction, input: N
     bookingPolicy,
     transferMode: "on_request",
     appointmentChangePolicy: defaultAppointmentChangePolicy,
+    voice: defaultAgentVoice(locale),
   }).returning({ id: agents.id });
   if (!agent) throw new Error("Default agent could not be created.");
   // What a new agent is told on calls and in texts, as rules kept to
@@ -515,6 +516,11 @@ export function isSingleEmailAddress(normalizedEmail: string): boolean {
   return /^[^\s@,;:<>()"]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/.test(normalizedEmail);
 }
 
+/** One plain address that can get the invitation's email: in production, not at a reserved domain such as example.com. */
+export function isInvitableEmailAddress(normalizedEmail: string): boolean {
+  return isSingleEmailAddress(normalizedEmail) && !refusesReservedEmail(normalizedEmail);
+}
+
 /** Where an invitation's email sends its recipient to accept it. */
 export function invitationUrl(token: string): string {
   // Invitations may go to someone without an account preference. Let the
@@ -588,7 +594,7 @@ export async function inviteMember(
   input: { userId: string; businessId: string; email: string; role: BusinessRole },
 ): Promise<{ invitationId: string; token: string }> {
   const normalizedEmail = normalizeAuthEmail(input.email);
-  if (!isSingleEmailAddress(normalizedEmail)) {
+  if (!isInvitableEmailAddress(normalizedEmail)) {
     throw Object.assign(new Error("Enter one valid email address."), { status: 400 });
   }
   return await withBusinessTransaction(context.db, {

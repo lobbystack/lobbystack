@@ -75,7 +75,10 @@ export async function replyToTextMessage(domain: DomainContext, job: JobEnvelope
       model,
       // No callerPhone: a text's sender can be spoofed, so it can't verify an appointment change.
       context: { domain, snapshot, channel: "sms", conversationId },
-      extraInstructions: `${TEXT_INSTRUCTIONS} They're texting from ${reply.phone}: use it as their contact and callback number unless they give another. Reply in the language of the person's latest message; if it's unclear, use ${runtimeLocaleName(locale)}.`,
+      extraInstructions: [
+        `${TEXT_INSTRUCTIONS} They're texting from ${reply.phone}: use it as their contact and callback number unless they give another. Reply in the language of the person's latest message; if it's unclear, use ${runtimeLocaleName(locale)}.`,
+        reply.recentCalls,
+      ].filter(Boolean).join("\n\n"),
       onAction: () => { acted = true; },
     });
     generation = "running";

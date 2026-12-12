@@ -1,6 +1,7 @@
 "use client"
 
 import { LobbyStackAuraVoiceDemo } from "@/marketing/components/web-voice/LobbyStackAuraVoiceDemo"
+import { availabilityEndpoint, useCallAvailability } from "@/marketing/components/web-voice/call-availability"
 import { hasAnalyticsConsent } from "@/marketing/lib/cookie-consent"
 import type { Locale } from "@/marketing/i18n"
 
@@ -53,10 +54,14 @@ export function LobbyStackHeroVoiceDemo({
 }: {
   locale?: Locale
 }) {
+  const endpoint = getEndpoint()
+  // The page is the same for every visitor, so the browser asks whether this one can call.
+  const callable = useCallAvailability(availabilityEndpoint(endpoint))
   return (
     <LobbyStackAuraVoiceDemo
       businessSlug={getBusinessSlug()}
-      endpoint={getEndpoint()}
+      endpoint={endpoint}
+      callable={callable}
       widgetId="lobbystack-landing"
       onEvent={capturePosthog}
       locale={locale}

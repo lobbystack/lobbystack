@@ -141,6 +141,7 @@
     "transcript": {
       "caller": "Cliente",
       "assistant": "Agente",
+      "interrupted": "Interrumpido",
       "empty": "Aún no hay fragmentos de transcripción para esta llamada."
     },
     "recording": {
@@ -165,9 +166,57 @@
       "noDisposition": "Ninguna",
       "noFollowUp": "No hay tarea de seguimiento para esta llamada.",
       "markDone": "Marcar como hecha",
-      "markingDone": "Marcando…"
+      "markingDone": "Marcando…",
+      "contact": "Contacto"
     },
     "notFound": "Llamada no encontrada.",
-    "notFoundDescription": "Esta llamada no existe o no tiene acceso a ella."
+    "notFoundDescription": "Esta llamada no existe o no tiene acceso a ella.",
+    "actions": {
+      "title": "Lo que hizo el agente",
+      "empty": "Ninguna acción en esta llamada",
+      "appointment": {
+        "booked": "Reservó {{service}}",
+        "moved": "Reprogramó {{service}}",
+        "cancelled": "Canceló {{service}}"
+      },
+      "viewAppointment": "Ver la cita",
+      "message": "Tomó un mensaje",
+      "followUpStatus": {
+        "open": "Abierta",
+        "done": "Hecha"
+      },
+      "request": {
+        "cancel": "Guardó una solicitud de cancelación",
+        "reschedule": "Guardó una solicitud de cambio de hora"
+      },
+      "text": {
+        "booking_confirmation": "Envió la confirmación por SMS",
+        "cancellation_confirmation": "Envió la cancelación por SMS",
+        "reschedule_confirmation": "Envió la nueva hora por SMS"
+      },
+      "textStatus": {
+        "sent": "Enviado",
+        "delivered": "Entregado",
+        "failed": "Falló"
+      },
+      "verificationCode_one": "Envió {{count}} código de verificación por SMS",
+      "verificationCode_many": "Envió {{count}} códigos de verificación por SMS",
+      "verificationCode_other": "Envió {{count}} códigos de verificación por SMS",
+      "question": "Guardó una pregunta sin respuesta",
+      "answerQuestion": "Responder",
+      "questionStatus": {
+        "answered": "Respondida",
+        "dismissed": "Descartada"
+      },
+      "transfer": "Transfirió la llamada",
+      "transferResult": {
+        "connected": "Atendida",
+        "handed_off": "Derivada",
+        "busy": "Ocupado",
+        "failed": "Falló",
+        "limit_reached": "Sin transferencias",
+        "in_progress": "En curso"
+      }
+    }
   }
 }

@@ -234,3 +234,39 @@ describe("TwilioProvider call pricing", () => {
     expect(await provider().findInboundCall({ from: "+14165550134", dialled: ["+14165550123"], near })).toBe("CAnear");
   });
 });
+
+describe("TwilioProvider call legs", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  const twilioError = (status: number) => Object.assign(new Error(`HTTP ${status}`), { status });
+  const withCall = (resource: { fetch?: unknown; update?: unknown }) => mocks.client.calls.mockReturnValue(resource);
+
+  it("lists the calls a parent call started, by ParentCallSid", async () => {
+    const list = vi.fn().mockResolvedValue([{ sid: "CAchild", status: "in-progress", direction: "trunking-originating", trunkSid: "TK1", phoneNumberSid: "PN1", parentCallSid: "CAparent", startTime: new Date("2026-12-10T12:00:00Z"), from: "+14165550134" }]);
+    Object.assign(mocks.client.calls, { list });
+    expect(await provider().listChildCalls({ parentCallId: "CAparent" })).toEqual([{ sid: "CAchild", status: "in-progress", direction: "trunking-originating", trunkSid: "TK1", phoneNumberSid: "PN1", parentCallSid: "CAparent", startTime: new Date("2026-12-10T12:00:00Z") }]);
+    expect(list).toHaveBeenCalledWith({ parentCallSid: "CAparent", limit: 20 });
+  });
+
+  it("reads no leg for a call the account doesn't have", async () => {
+    withCall({ fetch: vi.fn().mockRejectedValue(twilioError(404)) });
+    await expect(provider().getCallLeg({ providerCallId: "CA1" })).resolves.toBeUndefined();
+    withCall({ fetch: vi.fn().mockRejectedValue(twilioError(500)) });
+    await expect(provider().getCallLeg({ providerCallId: "CA1" })).rejects.toThrow("HTTP 500");
+  });
+
+  it("ends a call by updating its status", async () => {
+    const update = vi.fn().mockResolvedValue({});
+    withCall({ update });
+    await expect(provider().endCall({ providerCallId: "CA1", status: "completed" })).resolves.toBe(true);
+    expect(mocks.client.calls).toHaveBeenCalledWith("CA1");
+    expect(update).toHaveBeenCalledWith({ status: "completed" });
+  });
+
+  it("reports a call that ended before the update, and throws when it's still going", async () => {
+    withCall({ update: vi.fn().mockRejectedValue(twilioError(400)), fetch: vi.fn().mockResolvedValue({ sid: "CA1", status: "completed", direction: "trunking-originating" }) });
+    await expect(provider().endCall({ providerCallId: "CA1", status: "completed" })).resolves.toBe(false);
+    withCall({ update: vi.fn().mockRejectedValue(twilioError(503)), fetch: vi.fn().mockResolvedValue({ sid: "CA1", status: "in-progress", direction: "trunking-originating" }) });
+    await expect(provider().endCall({ providerCallId: "CA1", status: "completed" })).rejects.toThrow("HTTP 503");
+  });
+});

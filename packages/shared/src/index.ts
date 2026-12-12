@@ -701,7 +701,7 @@ export * from "./billingReconcile";
 export * from "./product-capabilities";
 export * from "./planCards";
 export * from "./planComparison";
-export { normalizeAuthEmail } from "./auth";
+export { isReservedEmailDomain, normalizeAuthEmail, refusesReservedEmail } from "./auth";
 export { assertProductionSecrets } from "./productionSecrets";
 
 export { isBusinessOpen, isTransferPermitted, normalizeStaffFirstMode, normalizeTransferMode, shouldRingStaffFirst } from "./transferPolicy";
@@ -714,3 +714,4 @@ export { DASHBOARD_TEST_CALL_WIDGET_ID, PROSPECT_DEMO_WIDGET_ID, WIDGET_VOICE_ID
 
 export * from "./publicApi";
 export * from "./errorCode";
+export { ADDRESS_COUNTRY_CODES, isAddressCountry, type AddressCountry } from "./countries";

@@ -89,7 +89,7 @@ export function OnboardingAttributionSurface() {
       clearAffiliateReferralCode();
       await queryClient.invalidateQueries({ queryKey: ["businesses"] });
       await queryClient.invalidateQueries({ queryKey: ["onboarding-attribution", business?.businessId] });
-      router.push(business?.onboardingStage === "complete" ? "/" : "/onboarding/meet");
+      router.replace(business?.onboardingStage === "complete" ? "/" : "/onboarding/meet");
     },
     meta: { inlineError: true },
   });

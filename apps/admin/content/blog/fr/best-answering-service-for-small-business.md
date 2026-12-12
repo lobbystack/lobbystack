@@ -160,7 +160,7 @@ Un réceptionniste IA répond avec un logiciel, puis réserve, transfère ou pre
 
 - **Prix (vérifié le 7 décembre 2026) :** Starter coûte 30 $ par mois pour 150 minutes, puis 0,20 $ la minute. Voir les [tarifs de LobbyStack](/fr/pricing/).
 - **Facturation :** à la seconde, sans arrondi, donc un appel de 90 secondes consomme 1,5 minute. Les appels de moins de 10 secondes et ceux que le réceptionniste termine comme indésirables ne comptent pas.
-- **Inclus :** réservation dans Google Calendar, Cal.com ou Calendly selon vos horaires, vos services et vos employés, SMS de confirmation et de rappel 24 heures avant vers les numéros américains et canadiens quand l'appelant accepte, et 20 tentatives de transfert par mois.
+- **Inclus :** réservation dans Google Calendar, Cal.com ou Calendly selon vos horaires, vos services et vos employés, SMS de confirmation et de rappel 24 heures avant vers les numéros des États-Unis, du Canada et de Porto Rico quand l'appelant accepte, et 20 tentatives de transfert par mois.
 - **Langues :** chaque appel commence dans la langue par défaut de l'entreprise, et le réceptionniste change de langue quand l'appelant en parle une autre, parmi plus de 70 langues avec OpenAI GPT-Live.
 - **Numéros et mise en service :** numéros aux États-Unis, au Canada, à Porto Rico, au Royaume-Uni, en Australie et en Nouvelle-Zélande, ou renvoi de votre numéro actuel. Le forfait Gratuit prend 5 appels à la fois, Starter 10, et Pro n'a pas de limite. Aucun forfait ne comporte de frais de mise en service, et vous pouvez résilier à tout moment, sans frais de résiliation. Le forfait Gratuit vous donne 30 minutes vocales par mois et un numéro de téléphone gratuit pendant 14 jours, sans carte.
 - **Limites :** aucune personne au bout du fil, aucun agenda en dehors de Google Calendar, Cal.com et Calendly, et aucune synchronisation avec un logiciel de gestion de cabinet ou d'interventions terrain. LobbyStack transfère sans annoncer l'appel. L'IA ne répond pas aux SMS, et LobbyStack ne revendique aucune conformité HIPAA.
@@ -220,7 +220,7 @@ Ruby, PATLive et AnswerFirst ne facturent aucun supplément la nuit, le week-end
 
 ### Demandez le prix de la réservation, des transferts et des SMS
 
-Les réceptionnistes humains de Smith.ai facturent 1,50 $ par appel pour réserver, et Davinci Virtual ne réserve que sur les forfaits Premium, dès 249 $. SAS facture 0,10 $ la minute et Ambs Call Center 0,06 $ la minute pendant qu'un appelant est en ligne avec vous. PATLive facture 50 $ une fois pour activer les SMS. LobbyStack envoie par SMS les confirmations et les rappels de rendez-vous aux numéros américains et canadiens, mais son IA ne répond pas aux SMS.
+Les réceptionnistes humains de Smith.ai facturent 1,50 $ par appel pour réserver, et Davinci Virtual ne réserve que sur les forfaits Premium, dès 249 $. SAS facture 0,10 $ la minute et Ambs Call Center 0,06 $ la minute pendant qu'un appelant est en ligne avec vous. PATLive facture 50 $ une fois pour activer les SMS. LobbyStack envoie par SMS les confirmations et les rappels de rendez-vous aux numéros des États-Unis, du Canada et de Porto Rico, mais son IA ne répond pas aux SMS.
 
 ### Vérifiez les frais de mise en service
 

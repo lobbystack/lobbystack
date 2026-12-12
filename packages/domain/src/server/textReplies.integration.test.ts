@@ -2,11 +2,12 @@ import { randomUUID } from "node:crypto";
 
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { businessMemberships, businesses, contacts, conversations, createDatabaseClient, messages, operatorNotificationDeliveries, outboxMessages, phoneNumbers, productEvents, users, type Database, type DatabaseTransaction, defaultAgentIdOf } from "@lobbystack/db";
+import { businessMemberships, businesses, calls, contacts, conversations, conversationSessions, createDatabaseClient, inboxItems, messages, operatorNotificationDeliveries, outboxMessages, phoneNumbers, productEvents, users, withBusinessTransaction, type Database, type DatabaseTransaction, defaultAgentIdOf } from "@lobbystack/db";
 
 import { appendMessage } from "./conversations";
 import { loadSmsDeliveryTarget, markSmsSent, receiveInboundSms, recordSmsProviderPricing, updateSmsDeliveryStatus } from "./sms";
 import { loadTextReplyContext, saveTextReply, TEXT_REPLY_BUSINESS_DAILY_LIMIT, TEXT_REPLY_CONVERSATION_DAILY_LIMIT, TEXT_REPLY_LOOP_LIMIT } from "./textReplies";
+import { loadTextReplyCallsInTransaction } from "./textReplyCalls";
 
 // Explicit opt-in only; never fall back to DATABASE_URL or load an env file.
 const testUrl = process.env.LOBBYSTACK_RELIABILITY_TEST_DATABASE_URL;
@@ -62,6 +63,14 @@ async function seedBusiness(tx: DatabaseTransaction, input: { enabled: boolean }
 /** `replies` AI replies stamped `at`. */
 async function seedReplies(tx: DatabaseTransaction, input: { businessId: string; conversationId: string; replies: number; at: Date }) {
   await tx.insert(messages).values(Array.from({ length: input.replies }, () => ({ businessId: input.businessId, conversationId: input.conversationId, direction: "outbound", channel: "sms", body: "Sure", aiGenerated: true, status: "sent", createdAt: input.at })));
+}
+
+/** A finished phone call from `contactId`, with its summary and, given `followUp`, a message the agent took on it. */
+async function seedCall(tx: DatabaseTransaction, input: { businessId: string; contactId: string; startedAt: Date; summary: string; followUp?: "open" | "done" }) {
+  const [conversation] = await tx.insert(conversations).values({ businessId: input.businessId, contactId: input.contactId, channel: "voice", status: "closed" }).returning({ id: conversations.id });
+  const [call] = await tx.insert(calls).values({ businessId: input.businessId, conversationId: conversation!.id, contactId: input.contactId, provider: "openai_live", providerCallId: `rtc_${randomUUID()}`, transport: "voice", status: "completed", startedAt: input.startedAt, endedAt: input.startedAt }).returning({ id: calls.id });
+  await tx.insert(conversationSessions).values({ businessId: input.businessId, conversationId: conversation!.id, callId: call!.id, channel: "voice", status: "closed", startedAt: input.startedAt, summaryKind: "summary", summary: { kind: "summary", summary: input.summary } });
+  if (input.followUp) await tx.insert(inboxItems).values({ businessId: input.businessId, kind: "voice_message", title: "Voice message", body: input.summary, relatedCallId: call!.id, status: input.followUp });
 }
 
 describe.skipIf(!testUrl)("AI text replies against PostgreSQL under production logins", () => {
@@ -184,6 +193,34 @@ describe.skipIf(!testUrl)("AI text replies against PostgreSQL under production l
       const context = await asWorker(tx, (db) => loadTextReplyContext({ db }, { businessId: business.businessId, conversationId, messageId: messageId! }));
 
       expect(context).toEqual({ phone: canadian, agentId: expect.any(String), firstReply: true, history: [{ direction: "inbound", body: "Are you open Sunday?" }] });
+    });
+  });
+
+  it("gives the agent the customer's recent calls with this business, and nobody else's", async () => {
+    await rollbackTest(async (tx) => {
+      const business = await seedBusiness(tx, { enabled: true });
+      const other = await seedBusiness(tx, { enabled: true });
+      const { messageId } = await business.receive("Any update on what I asked when I called yesterday?");
+      const conversationId = await business.conversationId();
+      const [customer] = await tx.select({ id: contacts.id }).from(contacts).where(and(eq(contacts.businessId, business.businessId), eq(contacts.phone, canadian)));
+      const [stranger] = await tx.insert(contacts).values({ businessId: business.businessId, phone: "+14165550999" }).returning({ id: contacts.id });
+      const [elsewhere] = await tx.insert(contacts).values({ businessId: other.businessId, phone: canadian }).returning({ id: contacts.id });
+      const hoursAgo = (hours: number) => new Date(Date.now() - hours * 60 * 60_000);
+      await seedCall(tx, { businessId: business.businessId, contactId: customer!.id, startedAt: hoursAgo(72), summary: "Asked about Saturday hours." });
+      await seedCall(tx, { businessId: business.businessId, contactId: customer!.id, startedAt: hoursAgo(20), summary: "Asked for a refund on the November invoice; took a message.", followUp: "open" });
+      await seedCall(tx, { businessId: business.businessId, contactId: stranger!.id, startedAt: hoursAgo(20), summary: "A stranger's call." });
+      await seedCall(tx, { businessId: other.businessId, contactId: elsewhere!.id, startedAt: hoursAgo(20), summary: "A call to another business." });
+
+      const context = await asWorker(tx, (db) => loadTextReplyContext({ db }, { businessId: business.businessId, conversationId, messageId: messageId! }));
+
+      // Two lines, the customer's own calls: the stranger's and the other business's would add more.
+      expect(context?.recentCalls).toMatch(/^[^\n]+\n- [^\n]*: Called\. Message for the team: open\.\n- [^\n]*: Called\.$/u);
+      expect(context?.recentCalls).not.toMatch(/refund|Saturday|stranger|another business/u);
+      // Asked straight for the other business's contact, the query still sees only its own business's calls.
+      const crossed = await asWorker(tx, (db) => withBusinessTransaction(db, { businessId: business.businessId, actorType: "worker" }, async (inner) => await loadTextReplyCallsInTransaction(inner, { businessId: other.businessId, contactId: elsewhere!.id, now: new Date() })));
+      expect(crossed).toBeUndefined();
+      const own = await asWorker(tx, (db) => withBusinessTransaction(db, { businessId: other.businessId, actorType: "worker" }, async (inner) => await loadTextReplyCallsInTransaction(inner, { businessId: other.businessId, contactId: elsewhere!.id, now: new Date() })));
+      expect(own).toMatch(/^[^\n]+\n- [^\n]*: Called\.$/u);
     });
   });
 

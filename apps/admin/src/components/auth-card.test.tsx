@@ -68,6 +68,14 @@ describe("original login and signup behavior", () => {
     expect(screen.queryByRole("button", { name: "signup.submit" })).toBeNull();
     expect(analytics.record).not.toHaveBeenCalled();
   });
+  it("says the address is invalid when the server refuses it", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({ code: "INVALID_EMAIL" }, { status: 400 }));
+    render(<AuthCard mode="signup" />);
+    await userEvent.type(screen.getByLabelText("signup.email"), "owner@example.com");
+    await userEvent.type(screen.getByLabelText("signup.password"), "Valid-Password-123!");
+    await userEvent.click(screen.getByRole("button", { name: "signup.submit" }));
+    expect(await screen.findByText("signup.emailInvalid")).toBeTruthy();
+  });
   it("shows verification entry after the password-authenticated login sends a code", async () => {
     vi.mocked(fetch).mockResolvedValueOnce(Response.json({ code: "EMAIL_NOT_VERIFIED" }, { status: 403 }));
     render(<AuthCard mode="login" />);
