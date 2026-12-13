@@ -1,7 +1,7 @@
 import { disposableEmailBlocklistSet } from "disposable-email-domains-js";
 import { isBlockedCountry, SANCTIONED_COUNTRIES } from "@lobbystack/shared";
 
-import { countryCodeForTimezone } from "./phoneNumberMarket";
+import { countryCodeForTimezone, numberCountryOf } from "./phoneNumberMarket";
 
 // A free trial number is once per person, which a verified mobile proves. A
 // real email address is asked for as well: disposable inbox services hand out
@@ -90,31 +90,24 @@ export function trustedTrialIpCountry(value: string | null | undefined): string 
   return isTrustedTrialIpCountry(value) ? value!.trim().toUpperCase() : null;
 }
 
-// US territories Cloudflare reports as countries of their own. Their phone
-// numbers are US numbers, so a trial there gets one. Puerto Rico keeps its own
-// trial numbers.
-const US_NUMBER_TERRITORIES = new Set(["VI", "GU", "AS", "MP"]);
-
 /**
  * The country whose trial number suits someone browsing from `ipCountry`: the
- * trusted country itself, or the US for a US territory without numbers of its
- * own. Null when the deployment trusts no country or the edge couldn't place
+ * trusted country itself, or the country whose numbers it uses, such as the US
+ * for Guam or GB for Jersey. Null when the deployment trusts no country or the edge couldn't place
  * the person.
  */
 export function trialNumberCountryForIp(ipCountry: string | null | undefined): string | null {
-  const country = trustedTrialIpCountry(ipCountry);
-  return country && US_NUMBER_TERRITORIES.has(country) ? "US" : country;
+  return numberCountryOf(trustedTrialIpCountry(ipCountry));
 }
 
 /**
  * The country the browser's time zone puts the person in, as numbers go by
- * it: the zone's country, or the US for a US territory without numbers of its
- * own. Null without a zone, or for one with no country, such as UTC. The
+ * it: the zone's country, or the country whose numbers it uses, such as the US
+ * for Guam or GB for Jersey. Null without a zone, or for one with no country, such as UTC. The
  * dashboard offers numbers only in this country.
  */
 export function browserNumberCountry(timezone: string | null | undefined): string | null {
-  const country = countryCodeForTimezone(timezone) ?? null;
-  return country && US_NUMBER_TERRITORIES.has(country) ? "US" : country;
+  return numberCountryOf(countryCodeForTimezone(timezone) ?? null);
 }
 
 /**

@@ -255,6 +255,7 @@ export const TIME_ZONES_BY_COUNTRY: Readonly<Record<string, readonly string[]>> 
 /** Older zone names that browsers and existing businesses still use. */
 export const LEGACY_TIME_ZONE_COUNTRIES: Readonly<Record<string, string>> = {
   "Africa/Asmera": "ER",
+  "America/Atka": "US",
   "America/Buenos_Aires": "AR",
   "America/Catamarca": "AR",
   "America/Coral_Harbour": "CA",
@@ -297,6 +298,7 @@ export const LEGACY_TIME_ZONE_COUNTRIES: Readonly<Record<string, string>> = {
   "Atlantic/Jan_Mayen": "SJ",
   "Australia/ACT": "AU",
   "Australia/Canberra": "AU",
+  "Australia/Currie": "AU",
   "Australia/LHI": "AU",
   "Australia/North": "AU",
   "Australia/NSW": "AU",

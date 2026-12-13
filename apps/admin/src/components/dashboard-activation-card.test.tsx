@@ -9,6 +9,10 @@ import { UpgradePlanDialogProvider } from "./upgrade-plan-dialog-context";
 import { announceTestCallEnded, registerTestWindow } from "@/lib/test-window";
 import { createRecordedBrowserTelemetry } from "@/lib/telemetry-testing";
 
+// Whether this browser can call: the hook asks /api/voice/live/availability.
+const browserCalls = vi.hoisted(() => ({ value: true as boolean | undefined }));
+vi.mock("@/hooks/use-browser-calls", () => ({ useBrowserCalls: () => browserCalls.value }));
+
 const telemetryRef = vi.hoisted(() => ({ current: null as ReturnType<typeof createRecordedBrowserTelemetry> | null }));
 vi.mock("@/components/product-analytics", () => ({ useTelemetry: () => telemetryRef.current!.telemetry }));
 const router = vi.hoisted(() => ({ push: vi.fn() }));
@@ -19,6 +23,7 @@ const clients: QueryClient[] = [];
 let store: Record<string, string>;
 
 beforeEach(() => {
+  browserCalls.value = true;
   telemetryRef.current = createRecordedBrowserTelemetry();
   store = {};
   vi.stubGlobal("localStorage", {
@@ -118,6 +123,26 @@ describe("dashboard activation card", () => {
     setup({ websiteImport: { status: "completed", websiteUrl: "https://example.com", importedCount: 12, indexedCount: 11 } });
     expect(await screen.findByText("activation.hearIt.title")).toBeTruthy();
     expect(screen.getByText("activation.hearIt.descriptionWithPages")).toBeTruthy();
+    stop();
+  });
+
+  it("skips hearing the agent where this browser can't call, and goes to the number", async () => {
+    browserCalls.value = false;
+    const stop = registerTestWindow(vi.fn());
+    setup({}, { status: "available" });
+    expect(await screen.findByText("activation.freeTrial.title")).toBeTruthy();
+    expect(screen.queryByText("activation.hearIt.title")).toBeNull();
+    // Nobody heard a call, so none is reported.
+    expect(telemetryRef.current!.events.filter(event => event.name === "web.activation.first_call_completed")).toHaveLength(0);
+    stop();
+  });
+
+  it("shows no call step until it knows whether this browser can call", async () => {
+    browserCalls.value = undefined;
+    const stop = registerTestWindow(vi.fn());
+    setup({});
+    await activationLoaded();
+    expect(screen.queryByText("activation.hearIt.title")).toBeNull();
     stop();
   });
 

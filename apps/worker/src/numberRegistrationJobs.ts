@@ -1,4 +1,5 @@
-import { applyNumberRegistrationState, approvedNumberRegistration, dueNumberRegistrations, enqueueNumberRegistrationSync, numberRegistrationToSync, reserveRegisteredNumberClaim, type DomainContext } from "@lobbystack/domain";
+import { applyNumberRegistrationState, approvedNumberRegistration, dueNumberRegistrations, enqueueNumberRegistrationSync, failStaleNumberRegistrationSubmissions, numberRegistrationToSync, reserveRegisteredNumberClaim, type DomainContext } from "@lobbystack/domain";
+import { isRegistrationDiscardError, isRegistrationMissingError, type CarrierRegistration } from "@lobbystack/providers/telephony/numberRegistration";
 import type { Telephony } from "@lobbystack/providers/telephony/registry";
 
 // A business's own registration with a carrier (docs/specs/international-numbers.md):
@@ -18,16 +19,48 @@ export async function syncNumberRegistration(domain: DomainContext, telephony: C
   const open = await numberRegistrationToSync(domain, input);
   const registrar = open ? telephony?.forNumber(open.carrier)?.registrar : undefined;
   if (!open || !registrar) return { status: "skipped", entityId: input.registrationId };
-  const state = await registrar.status({ registrationId: open.registrationId });
+  // A registration the carrier no longer has would fail every read, so it fails once and the reads stop.
+  const state = await registrar.status({ registrationId: open.registrationId }).catch((error: unknown) => {
+    if (isRegistrationMissingError(error)) return { status: "missing" as const };
+    throw error;
+  });
   const status = await applyNumberRegistrationState(domain, { ...input, state });
   return { status: status && status !== "in_review" ? "completed" : "skipped", entityId: input.registrationId };
 }
 
-/** Queues a read of each of the business's registrations still in review, for a carrier that sends no webhook or a webhook that never came. */
+/**
+ * Queues a read of each of the business's registrations still in review, for
+ * a carrier that sends no webhook or a webhook that never came, and fails a
+ * submission cut off before it reached review, so the business drops off the sweep.
+ */
 export async function sweepNumberRegistrations(domain: DomainContext, input: { businessId: string }): Promise<JobResult> {
+  const stale = await failStaleNumberRegistrationSubmissions(domain, input);
   const due = await dueNumberRegistrations(domain, input);
   for (const registrationId of due) await enqueueNumberRegistrationSync(domain, { businessId: input.businessId, registrationId });
-  return { status: due.length ? "completed" : "skipped", entityId: input.businessId };
+  return { status: due.length || stale ? "completed" : "skipped", entityId: input.businessId };
+}
+
+/** How long the discard of a deleted business's registration waits before it tries again. */
+export const REGISTRATION_DISCARD_RETRY_MS = 15 * 60_000;
+/** How long it keeps trying before the job fails and the failure is reported. */
+export const REGISTRATION_DISCARD_MAX_WAIT_MS = 24 * 60 * 60_000;
+
+/**
+ * Deletes a deleted business's registration at the carrier. Its number's
+ * release runs as a job of its own, and a carrier refuses to delete a
+ * registration a number still uses, so a refusal waits and tries again until
+ * REGISTRATION_DISCARD_MAX_WAIT_MS after the job was queued. Past that the
+ * error goes up, and the job's failure is reported.
+ */
+export async function discardNumberRegistration(registrar: { discard(input: CarrierRegistration): Promise<void> }, registration: CarrierRegistration, input: { queuedAtMs?: number | undefined; now?: Date }): Promise<JobResult> {
+  const now = (input.now ?? new Date()).getTime();
+  try {
+    await registrar.discard(registration);
+  } catch (error) {
+    if (!isRegistrationDiscardError(error) || input.queuedAtMs === undefined || now - input.queuedAtMs >= REGISTRATION_DISCARD_MAX_WAIT_MS) throw error;
+    return { status: "deferred", entityId: registration.registrationId, retryAt: new Date(now + REGISTRATION_DISCARD_RETRY_MS) };
+  }
+  return { status: "completed", entityId: registration.registrationId };
 }
 
 /**

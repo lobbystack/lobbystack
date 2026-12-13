@@ -2,9 +2,10 @@ import { NextResponse } from "next/server";
 
 import { buildBrowserSessionConfig } from "@lobbystack/agent-core/live/session";
 import { withCallLanguage } from "@lobbystack/agent-core/live/callLanguage";
-import { businessHasPhoneNumber, checkWebCallRoom, finishLiveCall, getBusinessSnapshotForAgent, getWebVoiceBillingAllowance, recordProspectDemoCallError, recordProspectDemoCallStarted, recordVoiceSnapshotLoaded, startLiveWebCall } from "@lobbystack/domain";
+import { businessHasPhoneNumber, checkWebCallRoom, recordBrowserCallRefused, finishLiveCall, getBusinessSnapshotForAgent, getWebVoiceBillingAllowance, recordProspectDemoCallError, recordProspectDemoCallStarted, recordVoiceSnapshotLoaded, startLiveWebCall } from "@lobbystack/domain";
 import { isUuid, runtimeLocales, type RuntimeLocale } from "@lobbystack/shared";
 import { asApiResponse, readJson } from "@/lib/api-helpers";
+import { browserCallAllowedForRequest, coveredBrowserCall } from "@/lib/browser-call-country";
 import { createWorkerDomainContext } from "@/lib/domain-context";
 import { attachWorkerToLiveSession, endLiveBrowserSession, getLiveClient, requireLivePrototype } from "@/lib/live-prototype";
 import { LIVE_WEB_CALL_WIDGET_IDS, liveSessionEndToken, publicCallCorsHeaders, resolveLiveWebCallAccess, type LiveWebCallRequest } from "@/lib/live-web-call";
@@ -56,6 +57,16 @@ function denied(status: number, code: string, headers: Record<string, string>) {
   return NextResponse.json({ code, error: "The call couldn't start." }, { status, headers });
 }
 
+/**
+ * Refuses a covered call from a country where numbers aren't sold, with the
+ * same answer as any unavailable call. Only the log and the event say why.
+ */
+async function refusedForCountry(domain: ReturnType<typeof createWorkerDomainContext>, input: { businessId: string; call: NonNullable<ReturnType<typeof coveredBrowserCall>>; country: string | undefined }, headers: Record<string, string>) {
+  console.info("[live] browser call refused for its country", { call: input.call, country: input.country });
+  if (input.country) await recordBrowserCallRefused(domain, { businessId: input.businessId, call: input.call, countryCode: input.country });
+  return denied(403, "voice_unavailable", headers);
+}
+
 export async function OPTIONS(request: Request) {
   return new NextResponse(null, { status: 204, headers: publicCallCorsHeaders(request.headers.get("origin")) });
 }
@@ -79,6 +90,12 @@ export async function POST(request: Request) {
     if (!("businessId" in access)) return denied(access.status, access.code, cors);
 
     const domain = createWorkerDomainContext();
+    // A dashboard test call waits for the snapshot, which says whether the business has a number.
+    const covered = coveredBrowserCall(access);
+    if (covered && covered !== "dashboard_test_call") {
+      const { allowed, country } = browserCallAllowedForRequest(request, covered);
+      if (!allowed) return await refusedForCountry(domain, { businessId: access.businessId, call: covered, country }, cors);
+    }
     const ipHash = requestIpHash(request);
     const maxDurationMs = Number(process.env.WEB_CALL_MAX_DURATION_MS) || undefined;
     const limit = await enforceWebVoiceRateLimits({
@@ -111,6 +128,10 @@ export async function POST(request: Request) {
     const snapshot = withCallLanguage(loadedSnapshot, body.language);
     // The widget offers voice only to businesses with a phone number. That number can be another agent's.
     if (access.widgetId === "lobbystack-widget" && !businessHasPhoneNumber(snapshot)) return denied(403, "voice_unavailable", cors);
+    if (covered === "dashboard_test_call") {
+      const { allowed, country } = browserCallAllowedForRequest(request, covered, { businessHasPhoneNumber: businessHasPhoneNumber(snapshot) });
+      if (!allowed) return await refusedForCountry(domain, { businessId: access.businessId, call: covered, country }, cors);
+    }
     // Telemetry only; the call doesn't wait for it.
     void Promise.resolve(recordVoiceSnapshotLoaded(domain, { businessId: access.businessId, channel: "web_voice", provider: "openai_live" })).catch(() => undefined);
 

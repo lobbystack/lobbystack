@@ -28,11 +28,26 @@ export function countryCodeForTimezone(timezone: string | null | undefined): str
   return zoneCountries.get(normalized);
 }
 
-/** The time zone's country when LobbyStack sells numbers there. */
+// US territories Cloudflare and the time zones report as countries of their
+// own. Their phone numbers are US numbers, so a trial there gets one. Puerto
+// Rico keeps its own numbers.
+const US_NUMBER_TERRITORIES = new Set(["VI", "GU", "AS", "MP"]);
+// Jersey, Guernsey and the Isle of Man have their own ISO codes and time
+// zones, and UK +44 numbers.
+const GB_NUMBER_TERRITORIES = new Set(["JE", "GG", "IM"]);
+
+/** The country whose numbers a place uses: the US for a US territory, GB for a Crown Dependency, else the place itself. */
+export function numberCountryOf(country: string | null): string | null {
+  if (country && US_NUMBER_TERRITORIES.has(country)) return "US";
+  if (country && GB_NUMBER_TERRITORIES.has(country)) return "GB";
+  return country;
+}
+
+/** The country whose numbers the time zone's place uses, when LobbyStack sells numbers there. */
 export function countryCodeForBusinessTimezone(
   timezone: string | null | undefined,
 ): SupportedNumberMarketCountry | undefined {
-  const country = countryCodeForTimezone(timezone);
+  const country = numberCountryOf(countryCodeForTimezone(timezone) ?? null);
   return country && supportedNumberMarketCountries.has(country) ? country as SupportedNumberMarketCountry : undefined;
 }
 

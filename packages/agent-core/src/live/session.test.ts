@@ -20,6 +20,9 @@ describe("GPT-Live session config", () => {
     const snapshot = { ...demoSnapshot, voice: "cedar" as const };
     expect(buildPhoneSessionConfig(snapshot).audio?.output?.voice).toBe("cedar");
     expect(buildBrowserSessionConfig(snapshot).audio?.output?.voice).toBe("cedar");
+    const french = { ...demoSnapshot, voice: "brise" as const };
+    expect(buildPhoneSessionConfig(french).audio?.output?.voice).toBe("brise");
+    expect(buildBrowserSessionConfig(french).audio?.output?.voice).toBe("brise");
   });
 
   // Snapshots built before businesses could pick a voice have none.

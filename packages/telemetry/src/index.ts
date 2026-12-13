@@ -90,6 +90,7 @@ export const VOICE_EVENT_NAMES = [
   "voice.call_forwarded",
   "voice.concurrent_limit_reached",
   "voice.sip_routing_resolved",
+  "voice.browser_call_refused",
 ] as const;
 
 export const SMS_EVENT_NAMES = [
@@ -496,6 +497,8 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   "voice.concurrent_limit_reached": ["businessId", "deploymentMode", "channel", "provider", "plan", "limit"],
   // Which SIP header picked a GPT-Live call's business, with the header names and number counts it saw. Never a header value, number or connection ID.
   "voice.sip_routing_resolved": ["businessId", "deploymentMode", "carrier", "routedBy"],
+  // A browser call the country rule turned away. widgetKind: landing_demo, host_site_widget, dashboard_test_call or prospect_demo. countryCode: Cloudflare's code for the caller's country. Never the caller, their address or their page.
+  "voice.browser_call_refused": ["businessId", "deploymentMode", "widgetKind", "countryCode"],
   "voice.delegation_completed": [
     "businessId",
     "deploymentMode",

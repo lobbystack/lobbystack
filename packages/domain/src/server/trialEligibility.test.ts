@@ -86,6 +86,11 @@ describe("a trial number's country", () => {
     expect(trialCountryMatches(country, "CA")).toBe(false);
   });
 
+  it.each(["JE", "GG", "im"])("gives Jersey, Guernsey and the Isle of Man (%s) a GB number", (country) => {
+    expect(trialNumberCountryForIp(country)).toBe("GB");
+    expect(trialCountryMatches(country, "GB")).toBe(true);
+  });
+
   it("keeps Puerto Rico's own trial numbers", () => {
     expect(trialNumberCountryForIp("PR")).toBe("PR");
     expect(trialCountryMatches("PR", "PR")).toBe(true);
@@ -147,6 +152,10 @@ describe("the browser's country", () => {
     expect(browserNumberCountry("America/Puerto_Rico")).toBe("PR");
     expect(browserNumberCountry("Pacific/Guam")).toBe("US");
     expect(browserNumberCountry("Europe/London")).toBe("GB");
+    expect(browserNumberCountry("Europe/Jersey")).toBe("GB");
+    expect(browserNumberCountry("Europe/Isle_of_Man")).toBe("GB");
+    expect(browserNumberCountry("America/Atka")).toBe("US");
+    expect(browserNumberCountry("Australia/Currie")).toBe("AU");
   });
 
   it("is unknown without a zone that names a country", () => {

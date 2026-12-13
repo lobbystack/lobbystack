@@ -332,27 +332,106 @@ export async function loadBillingCheckoutRequest(
 
 const billingCheckoutLeaseMs = 10 * 60_000;
 
+/** Takes a checkout request that no run holds, marking it processing. True when this run holds it now. */
+async function claimBillingCheckoutRequestInTransaction(tx: DatabaseTransaction, input: { businessId: string; requestId: string }): Promise<boolean> {
+  const now = new Date();
+  const staleBefore = new Date(now.getTime() - billingCheckoutLeaseMs);
+  const rows = await tx.update(billingCheckoutRequests).set({ status: "processing", updatedAt: now, error: null, retryAt: null }).where(and(
+    eq(billingCheckoutRequests.id, input.requestId),
+    eq(billingCheckoutRequests.businessId, input.businessId),
+    or(
+      eq(billingCheckoutRequests.status, "pending"),
+      eq(billingCheckoutRequests.status, "error"),
+      and(
+        eq(billingCheckoutRequests.status, "processing"),
+        or(lt(billingCheckoutRequests.updatedAt, staleBefore), and(isNotNull(billingCheckoutRequests.retryAt), lte(billingCheckoutRequests.retryAt, now))),
+      ),
+    ),
+  )).returning({ id: billingCheckoutRequests.id });
+  return rows.length > 0;
+}
+
 export async function claimBillingCheckoutRequest(
   context: DomainContext,
   input: { businessId: string; requestId: string },
 ): Promise<boolean> {
-  return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
-    const now = new Date();
-    const staleBefore = new Date(now.getTime() - billingCheckoutLeaseMs);
-    const rows = await tx.update(billingCheckoutRequests).set({ status: "processing", updatedAt: now, error: null, retryAt: null }).where(and(
-      eq(billingCheckoutRequests.id, input.requestId),
-      eq(billingCheckoutRequests.businessId, input.businessId),
-      or(
-        eq(billingCheckoutRequests.status, "pending"),
-        eq(billingCheckoutRequests.status, "error"),
-        and(
-          eq(billingCheckoutRequests.status, "processing"),
-          or(lt(billingCheckoutRequests.updatedAt, staleBefore), and(isNotNull(billingCheckoutRequests.retryAt), lte(billingCheckoutRequests.retryAt, now))),
-        ),
-      ),
-    )).returning({ id: billingCheckoutRequests.id });
+  return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => await claimBillingCheckoutRequestInTransaction(tx, input));
+}
+
+/** Where Polar sends someone after a plan checkout: the success page when they paid, the plans when they left. */
+export function billingCheckoutReturnUrls(input: { appUrl: string; requestId: string; onboardingStage: string }): { successUrl: string; returnUrl: string } {
+  const appUrl = input.appUrl.replace(/\/$/, "");
+  return {
+    successUrl: `${appUrl}/billing/success?requestId=${encodeURIComponent(input.requestId)}`,
+    // Polar's back arrow. Someone leaving checkout hasn't paid, so it
+    // returns to the plan page without the success marker.
+    returnUrl: `${appUrl}/${input.onboardingStage === "complete" ? "settings/plan" : "onboarding/plan"}`,
+  };
+}
+
+/** What a plan checkout needs from Polar, the way the worker's billing.createCheckout job asks for it. */
+export type BillingCheckoutProviderRequest = { target: BillingCheckoutTarget; billingInterval: BillingInterval; customerEmail: string; externalCustomerId: string; successUrl: string; returnUrl: string; idempotencyKey: string };
+
+/**
+ * Opens a plan checkout in the request that asked for it, so the person goes
+ * to Polar without waiting on the outbox and the worker. It holds the request
+ * the way the worker does, so the two never both create a checkout, and asks
+ * Polar with the same idempotency key. Returns the checkout's URL, or null
+ * when another run holds the request or Polar didn't answer in time; then the
+ * request goes back to pending with a fresh job, and the page waits for the
+ * worker as before. A request that's already ready returns its URL, so a
+ * second click opens the same checkout.
+ */
+export async function openBillingCheckoutNow(
+  context: DomainContext,
+  input: { userId: string; businessId: string; requestId: string; appUrl: string },
+  createCheckout: (request: BillingCheckoutProviderRequest) => Promise<{ checkoutId: string; checkoutUrl: string }>,
+): Promise<string | null> {
+  const scope = { userId: input.userId, businessId: input.businessId, actorType: "operator" as const };
+  const request = await withBusinessTransaction(context.db, scope, async (tx) => {
+    const row = (await tx.select({ status: billingCheckoutRequests.status, checkoutUrl: billingCheckoutRequests.checkoutUrl, target: billingCheckoutRequests.target, billingInterval: billingCheckoutRequests.billingInterval, customerEmail: users.email, billingKey: billingAccounts.billingKey, onboardingStage: businesses.onboardingStage })
+      .from(billingCheckoutRequests)
+      .innerJoin(users, eq(users.id, billingCheckoutRequests.requestedByUserId))
+      .innerJoin(businesses, eq(businesses.id, billingCheckoutRequests.businessId))
+      .leftJoin(billingAccounts, eq(billingAccounts.businessId, billingCheckoutRequests.businessId))
+      .where(and(eq(billingCheckoutRequests.id, input.requestId), eq(billingCheckoutRequests.businessId, input.businessId)))
+      .limit(1))[0];
+    if (!row || !isBillingCheckoutTarget(row.target) || !isBillingInterval(row.billingInterval)) return null;
+    if (row.status === "ready") return { kind: "ready" as const, checkoutUrl: row.checkoutUrl };
+    if (!await claimBillingCheckoutRequestInTransaction(tx, input)) return null;
+    return { kind: "claimed" as const, ...row, target: row.target, billingInterval: row.billingInterval };
+  });
+  if (!request) return null;
+  if (request.kind === "ready") return request.checkoutUrl;
+  let checkout: { checkoutId: string; checkoutUrl: string };
+  try {
+    checkout = await createCheckout({
+      target: request.target,
+      billingInterval: request.billingInterval,
+      customerEmail: request.customerEmail,
+      externalCustomerId: request.billingKey ?? `business:${input.businessId}`,
+      ...billingCheckoutReturnUrls({ appUrl: input.appUrl, requestId: input.requestId, onboardingStage: request.onboardingStage }),
+      idempotencyKey: `billing-checkout:${input.requestId}`,
+    });
+  } catch {
+    // The worker takes it from here. Its job may have found the request held
+    // and waited out the lease, so a fresh job starts it now.
+    await withBusinessTransaction(context.db, scope, async (tx) => {
+      const released = await tx.update(billingCheckoutRequests).set({ status: "pending", updatedAt: new Date() })
+        .where(and(eq(billingCheckoutRequests.id, input.requestId), eq(billingCheckoutRequests.businessId, input.businessId), eq(billingCheckoutRequests.status, "processing")))
+        .returning({ id: billingCheckoutRequests.id });
+      if (released.length) await enqueueOutbox(tx, { topic: "billing.createCheckout", businessId: input.businessId, aggregateType: "billing_checkout_request", aggregateId: input.requestId, dedupeKey: `billing-checkout:${input.requestId}:handoff`, payload: { requestId: input.requestId } });
+    });
+    return null;
+  }
+  const marked = await withBusinessTransaction(context.db, scope, async (tx) => {
+    const rows = await tx.update(billingCheckoutRequests).set({ status: "ready", checkoutId: checkout.checkoutId, checkoutUrl: checkout.checkoutUrl, error: null, updatedAt: new Date() })
+      .where(and(eq(billingCheckoutRequests.id, input.requestId), eq(billingCheckoutRequests.businessId, input.businessId), eq(billingCheckoutRequests.status, "processing")))
+      .returning({ id: billingCheckoutRequests.id });
+    if (rows.length) await enqueueOutbox(tx, { topic: "realtime.publish", businessId: input.businessId, aggregateType: "billing_checkout_request", aggregateId: input.requestId, dedupeKey: `billing-checkout:${input.requestId}:ready`, payload: { type: "billing.updated", entityId: input.requestId } });
     return rows.length > 0;
   });
+  return marked ? checkout.checkoutUrl : null;
 }
 
 /** When another run holds this checkout request, the time it may be claimed again. */

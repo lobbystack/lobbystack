@@ -20,7 +20,7 @@ Use `.env.example` as the source of truth. Store production values in your deplo
 | `PASSKEY_RP_ID` | Optional. The domain passkeys are tied to. It defaults to the hostname of `APP_BASE_URL`. Set it to a parent domain such as `example.com` so every host under it shares passkeys, or to your tunnel host when you test. Changing it stops existing passkeys from working. |
 | `ENCRYPTION_KEY` | Encrypts stored application credentials. |
 | `OTP_HASH_SECRET` | Hashes one-time verification codes and callers' keypad PINs. Set the same value on the admin and the worker. Changing it makes every saved PIN stop working. |
-| `NUMBER_TRIAL_MARK_SECRET` | Optional. With `DEPLOYMENT_MODE` set to `cloud`, the admin uses it to key what it keeps of each free trial's email and mobile, so a copy of the database doesn't reveal them. Use at least 32 random characters and keep the same value once set. A self-hosted install offers no free trial and can leave it empty. |
+| `NUMBER_TRIAL_MARK_SECRET` | Required when `DEPLOYMENT_MODE` is `cloud`: without it, the admin gives no free trial numbers. The admin uses it to key what it keeps of each free trial's email and mobile, so a copy of the database doesn't reveal them. Use at least 32 random characters and keep the same value once set. A self-hosted install offers no free trial and can leave it empty. |
 
 ## Branding
 

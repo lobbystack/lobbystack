@@ -21,6 +21,10 @@
     "./plan-comparison": {
       "types": "./dist/planComparison.d.ts",
       "default": "./dist/planComparison.js"
+    },
+    "./locales": {
+      "types": "./dist/locales.d.ts",
+      "default": "./dist/locales.js"
     }
   },
   "dependencies": {

@@ -19,7 +19,11 @@ const opened = vi.hoisted(() => [] as Array<{ agentId?: string }>);
 import { ShellRuntime } from "./shell-runtime";
 import { TestCallButton } from "./test-call-button";
 
-afterEach(() => { cleanup(); opened.length = 0; state.capabilities = ["activity", "setup"]; state.loading = false; state.business = { businessId: "business-1", slug: "acme" }; });
+// Whether this browser can call: the hook asks /api/voice/live/availability.
+const browserCalls = vi.hoisted(() => ({ value: true as boolean | undefined }));
+vi.mock("@/hooks/use-browser-calls", () => ({ useBrowserCalls: () => browserCalls.value }));
+
+afterEach(() => { cleanup(); opened.length = 0; browserCalls.value = true; state.capabilities = ["activity", "setup"]; state.loading = false; state.business = { businessId: "business-1", slug: "acme" }; });
 
 describe("the shell's runtime", () => {
   it("keeps the test window and the survey mounted, without a button of the window's own", () => {
@@ -50,5 +54,20 @@ describe("the shell's runtime", () => {
     const placeholder = screen.getByText("testCall.trigger");
     expect(placeholder.className).toContain("invisible");
     expect(placeholder.closest("[aria-hidden='true']")).toBeTruthy();
+  });
+
+  it("names the chat, and still opens the window, where this browser can't call", async () => {
+    browserCalls.value = false;
+    render(<><ShellRuntime /><TestCallButton /></>);
+    expect(screen.queryByRole("button", { name: "testCall.trigger" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "testCall.chatTrigger" }));
+    expect(opened).toEqual([{}]);
+  });
+
+  it("holds the button's place until it knows whether this browser can call", () => {
+    browserCalls.value = undefined;
+    render(<><ShellRuntime /><TestCallButton /></>);
+    expect(screen.queryByRole("button", { name: /testCall/ })).toBeNull();
+    expect(screen.getByText("testCall.trigger").closest("[aria-hidden='true']")).toBeTruthy();
   });
 });

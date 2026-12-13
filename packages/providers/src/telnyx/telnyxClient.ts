@@ -30,11 +30,18 @@ export class TelnyxClient {
   private readonly apiKey: string;
   private readonly baseUrl: string;
   private readonly fetch: Fetch;
+  private readonly signal: (() => AbortSignal) | undefined;
 
-  constructor(config: { apiKey: string; baseUrl?: string; fetch?: Fetch }) {
+  constructor(config: { apiKey: string; baseUrl?: string; fetch?: Fetch; signal?: () => AbortSignal }) {
     this.apiKey = config.apiKey;
     this.baseUrl = (config.baseUrl ?? "https://api.telnyx.com/v2").replace(/\/$/, "");
     this.fetch = config.fetch ?? fetch;
+    this.signal = config.signal;
+  }
+
+  /** The same client, with each request bounded by a fresh signal from `signal`, such as a timeout. */
+  withSignal(signal: () => AbortSignal): TelnyxClient {
+    return new TelnyxClient({ apiKey: this.apiKey, baseUrl: this.baseUrl, fetch: this.fetch, signal });
   }
 
   get<T>(path: string, query?: TelnyxQuery): Promise<T> {
@@ -63,6 +70,7 @@ export class TelnyxClient {
       method,
       headers: { authorization: `Bearer ${this.apiKey}`, accept: "application/json", ...(options.body !== undefined ? { "content-type": "application/json" } : {}), ...options.headers },
       ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
+      ...(this.signal ? { signal: this.signal() } : {}),
     });
     const text = await response.text();
     // An error from a proxy or an outage page may not be JSON, and it still has to keep its status.

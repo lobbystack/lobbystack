@@ -110,6 +110,7 @@ import {
 } from "@lobbystack/shared";
 
 import { AuthorizationError, requireTeamMembership } from "../../authz";
+import { refusalReason } from "../publicRefusals";
 import { hasAnsweredPhoneCall, loadSetupGuideInTransaction, setupGuideStepIds, updateSetupGuideSkippedStepsInTransaction, type SetupGuideStepId } from "../activation";
 import { attributeBusiness } from "../affiliates";
 import { createBillingCheckoutRequestInTransaction, endManagedPlanInTransaction, isManagedBillingAccount, setManagedPlanInTransaction, setOverageSpendingCapInTransaction } from "../billing";
@@ -118,6 +119,7 @@ import { BookingUnavailableError, type UnavailableReason } from "../../availabil
 import { assignCalendarStaffInTransaction, disconnectCalendarInTransaction, listCalendarConnectionsInTransaction, resolveCalendarAccessToken, selectCalendarInTransaction } from "../calendar";
 import { deleteServiceInTransaction, insertServiceInTransaction, replaceBusinessHoursInTransaction, replaceServiceStaffInTransaction, updateServiceInTransaction } from "../catalog";
 import { NUMBER_BEING_REPLACED_MESSAGE, schedulePhoneNumberReleaseInTransaction } from "../compliance";
+import { contactAddressFromApi, saveContactAddressInTransaction } from "../contactAddresses";
 import { ContactPasscodeHashesBusyError, hashContactPasscodes, removeContactPasscodesInTransaction, saveContactPasscodesInTransaction } from "../contactPasscodes";
 import { ContactPhoneTakenError, insertContactInTransaction } from "../contacts";
 import { resetSmsConsentForNewPhone } from "../contactSmsConsent";
@@ -142,7 +144,7 @@ import { loadBusinessProfileInTransaction } from "../businessProfile";
 import { listActiveAgentsInTransaction, pausedAgentIds } from "../agents";
 import { deleteAgentRuleInTransaction, insertAgentRuleInTransaction, listAgentRulesInTransaction, lockAgentRulesInTransaction, reorderAgentRulesInTransaction, updateAgentRuleInTransaction } from "../rules";
 import { insertWidgetKeyInTransaction, updateWidgetKeyInTransaction, type WidgetKeyPatch } from "../widgetKeys";
-import { ianaTimeZone, insertBusinessInTransaction, insertInvitationInTransaction, invitationUrl, isSingleEmailAddress, lockBusinessTeam, partnerBusinessNotClaimable, removeMemberInTransaction, revokeInvitationInTransaction, updateBusinessInTransaction, updateMemberRoleInTransaction } from "../tenancy";
+import { ianaTimeZone, insertBusinessInTransaction, insertInvitationInTransaction, invitationUrl, isInvitableEmailAddress, lockBusinessTeam, partnerBusinessNotClaimable, removeMemberInTransaction, revokeInvitationInTransaction, updateBusinessInTransaction, updateMemberRoleInTransaction } from "../tenancy";
 import { conflict, invalidRequest, notFound, PublicApiError } from "./errors";
 import { isPartnerMemberSubject, partnerSubjectActor, type PartnerSubject } from "./partner";
 import { lockActivePartnerPlatformKey, refusePartnerPlatformKey, requirePartnerNumberPurchase, type HostPlatformKey, type ResolvedPlatformKey } from "./platformKeys";
@@ -558,8 +560,18 @@ const numberRefusalMessages: Record<string, string> = {
 // The claim limits know only that a window is full, so Retry-After is its length, at most a day.
 const numberRetryAfter: Record<string, string> = { number_claim_rate_limited: "3600", daily_claim_quota_reached: "86400", monthly_claim_quota_reached: "86400" };
 
-/** Turns a refusal from the number rules, which carry a status and code, into the API's error. */
-function numberRefusal(error: unknown): unknown {
+/**
+ * Turns a refusal from the number rules, which carry a status and code, into
+ * the API's error. A neutral refusal's reason stays on the error for the
+ * request log (http.ts) and never reaches the response.
+ */
+export function numberRefusal(error: unknown): unknown {
+  const mapped = apiNumberRefusal(error);
+  const reason = refusalReason(error);
+  return reason && mapped !== error && mapped instanceof Error ? Object.assign(mapped, { reason }) : mapped;
+}
+
+function apiNumberRefusal(error: unknown): unknown {
   if (!(error instanceof Error)) return error;
   const { status, code } = error as { status?: unknown; code?: unknown };
   if (typeof status !== "number" || typeof code !== "string") return error;
@@ -986,7 +998,7 @@ async function loadTeamMember(tx: DatabaseTransaction, businessId: string, membe
 
 function teamEmail(value: string): string {
   const normalized = normalizeAuthEmail(value);
-  if (!isSingleEmailAddress(normalized)) throw invalidRequest("Enter one valid email address.", [{ path: "email", message: "One address, such as sam@example.com." }]);
+  if (!isInvitableEmailAddress(normalized)) throw invalidRequest("Enter one valid email address.", [{ path: "email", message: "One address, such as sam@example.com." }]);
   return normalized;
 }
 
@@ -1868,9 +1880,10 @@ export async function createContactForApi(context: DomainContext, caller: ApiCal
   if (input.timezone !== undefined) assertTimeZone(input.timezone, "timezone");
   try {
     return await inBusiness(context, caller, async (tx) => {
-      const row = await insertContactInTransaction(tx, { businessId: caller.businessId, name: input.name, phone: input.phone, email: input.email, preferredLocale: input.locale, timezone: input.timezone });
+      const address = input.address ? contactAddressFromApi(input.address) : null;
+      const row = await insertContactInTransaction(tx, { businessId: caller.businessId, name: input.name, phone: input.phone, email: input.email, preferredLocale: input.locale, timezone: input.timezone, address });
       await audit(tx, caller, { eventType: "api.contact.created", entityType: "contact", entityId: row.id });
-      return serializeContact(row, null);
+      return serializeContact(row, null, address);
     });
   } catch (error) {
     if (error instanceof ContactPhoneTakenError) throw conflict(error.message);
@@ -1888,16 +1901,18 @@ export async function updateContactForApi(context: DomainContext, caller: ApiCal
     ...(input.locale !== undefined ? { preferredLocale: input.locale } : {}),
     ...(input.timezone !== undefined ? { timezone: input.timezone } : {}),
   };
-  if (!Object.keys(patch).length) throw invalidRequest("Send at least one field to update.");
+  const address = input.address === undefined ? undefined : contactAddressFromApi(input.address);
+  if (!Object.keys(patch).length && address === undefined) throw invalidRequest("Send at least one field to update.");
   try {
     return await inBusiness(context, caller, async (tx) => {
       const [current] = await tx.select({ phone: contacts.phone }).from(contacts).where(and(eq(contacts.businessId, caller.businessId), eq(contacts.id, contactId))).limit(1).for("update");
       if (!current) throw notFound("Contact");
       const [row] = await tx.update(contacts).set({ ...patch, updatedAt: new Date() }).where(and(eq(contacts.businessId, caller.businessId), eq(contacts.id, contactId))).returning({ id: contacts.id, phone: contacts.phone });
       if (!row) throw notFound("Contact");
+      const addressChanged = address !== undefined && await saveContactAddressInTransaction(tx, { businessId: caller.businessId, contactId: row.id, address });
       // Consent belongs to the number that gave it: a new number starts without it. An opt-out stays.
       if (input.phone !== undefined && input.phone !== current.phone) await resetSmsConsentForNewPhone(tx, { businessId: caller.businessId, contactId: row.id, phone: input.phone, source: `api:${String(callerAudit(caller).payload.actor)}` });
-      await audit(tx, caller, { eventType: "api.contact.updated", entityType: "contact", entityId: row.id, payload: { fields: Object.keys(patch) } });
+      await audit(tx, caller, { eventType: "api.contact.updated", entityType: "contact", entityId: row.id, payload: { fields: [...Object.keys(patch), ...(addressChanged ? ["address"] : [])] } });
       const contact = await loadContactResource(tx, caller.businessId, row.id);
       if (!contact) throw notFound("Contact");
       return contact;

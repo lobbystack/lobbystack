@@ -233,7 +233,7 @@ Nuestra guía sobre [cómo elegir una recepcionista con IA](/es/blog/how-to-choo
 
 ## Cómo encaja LobbyStack
 
-LobbyStack es una recepcionista con IA para pequeñas empresas. Reserva citas en Google Calendar, Cal.com o Calendly según sus horarios, servicios y personal, y luego envía por SMS una confirmación y un recordatorio 24 horas antes de la cita a números de Estados Unidos y Canadá. Transfiere las llamadas según las reglas que usted fije, a su número de transferencia predeterminado o al empleado que pida quien llama. Sin número de transferencia, toma los datos de quien llama para que su equipo le devuelva la llamada. El panel guarda una grabación, una transcripción y un resumen de una línea de cada llamada.
+LobbyStack es una recepcionista con IA para pequeñas empresas. Reserva citas en Google Calendar, Cal.com o Calendly según sus horarios, servicios y personal, y luego envía por SMS una confirmación y un recordatorio 24 horas antes de la cita a números de Estados Unidos, Canadá y Puerto Rico. Transfiere las llamadas según las reglas que usted fije, a su número de transferencia predeterminado o al empleado que pida quien llama. Sin número de transferencia, toma los datos de quien llama para que su equipo le devuelva la llamada. El panel guarda una grabación, una transcripción y un resumen de una línea de cada llamada.
 
 En los planes de pago, **El personal responde primero** hace sonar un teléfono de su equipo antes de que conteste la recepcionista. Quien contesta pulsa 1 para tomar la llamada, y si nadie lo hace, contesta la recepcionista. Cada timbrado usa un intento de transferencia, y las llamadas que toma su equipo no consumen minutos de voz.
 

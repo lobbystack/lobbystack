@@ -284,7 +284,7 @@ Ograničenja LobbyStack-a:
 - Zakazuje samo u Google Calendar, Cal.com ili Calendly. CRM sistemi i softver za terenske usluge i ordinacije povezuju se samo preko webhookova i REST API-ja.
 - AI ne odgovara na SMS poruke. Na njih odgovara Vaš tim iz kontrolne table.
 - Preusmeravanje ide na Vaš broj za preusmeravanje, ili na zaposlenog koga pozivalac traži po imenu, a telefonski poziv se prekida posle 30 minuta.
-- SMS potvrde i podsetnici za termine stižu samo na brojeve u SAD i Kanadi.
+- SMS potvrde i podsetnici za termine stižu na brojeve u SAD, Kanadi i Portoriku, i na britanske ili australijske brojeve kada je Vaš LobbyStack broj iz te zemlje.
 
 Izaberite drugog ponuđača u ovim slučajevima:
 

@@ -72,6 +72,7 @@ describe("readAgentSettingsChange", () => {
 
   it("keeps a voice from the shared list", () => {
     expect(readAgentSettingsChange({ voice: "cedar" })).toEqual({ patch: { voice: "cedar" }, regenerateSummary: false });
+    expect(readAgentSettingsChange({ voice: "brise" })).toEqual({ patch: { voice: "brise" }, regenerateSummary: false });
   });
 
   it("reads the team language, and null as going back to the customer language", () => {
@@ -93,6 +94,9 @@ describe("readAgentSettingsChange", () => {
 describe("defaultAgentSettings", () => {
   it("greets callers with the business's name until someone writes a greeting", () => {
     expect(defaultAgentSettings("Maple Clinic")).toMatchObject({ greeting: defaultGreeting("Maple Clinic"), transferMode: "on_request", bookingMode: "instant", voice: "marin" });
+    expect(defaultAgentSettings("Clinique Érable", "fr").voice).toBe("brise");
+    expect(defaultAgentSettings("Klinik", "de").voice).toBe("nuri");
+    expect(defaultAgentSettings("Klinika", "sr").voice).toBe("marin");
   });
 });
 

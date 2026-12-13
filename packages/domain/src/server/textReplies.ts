@@ -6,6 +6,7 @@ import type { DomainContext } from "./context";
 import { insertMessageInTransaction } from "./conversations";
 import { queueOperatorAlertInTransaction } from "./notifications";
 import { loadTextReplyReachInTransaction, notComplianceMessage, queueUnansweredTextAlertInTransaction, textReplyBlockedReason } from "./sms";
+import { loadTextReplyCallsInTransaction } from "./textReplyCalls";
 
 /**
  * Replies in the window that hand a conversation to the team. A loop with
@@ -28,6 +29,8 @@ export type TextReplyContext = {
   /** No reply has gone to this conversation yet, so this one carries the disclosure. */
   firstReply: boolean;
   history: Array<{ direction: "inbound" | "outbound"; body: string }>;
+  /** The same contact's recent calls with the business (textReplyCalls.ts). Absent when there are none. */
+  recentCalls?: string;
 };
 
 /**
@@ -63,7 +66,8 @@ export async function loadTextReplyContext(context: DomainContext, input: { busi
     const rows = await tx.select({ direction: messages.direction, body: messages.body }).from(messages)
       .where(and(eq(messages.businessId, input.businessId), eq(messages.conversationId, input.conversationId), eq(messages.channel, "sms"), notComplianceMessage())).orderBy(desc(messages.createdAt)).limit(20);
     const [earlierReply] = await tx.select({ id: messages.id }).from(messages).where(and(eq(messages.businessId, input.businessId), eq(messages.conversationId, input.conversationId), aiReply)).limit(1);
-    return { phone: reach.phone, ...(answering.agentId ? { agentId: answering.agentId } : {}), firstReply: !earlierReply, history: rows.reverse().map((row) => ({ direction: row.direction === "inbound" ? "inbound" : "outbound", body: row.body })) };
+    const recentCalls = await loadTextReplyCallsInTransaction(tx, { businessId: input.businessId, contactId: answering.contactId, now });
+    return { phone: reach.phone, ...(answering.agentId ? { agentId: answering.agentId } : {}), firstReply: !earlierReply, history: rows.reverse().map((row) => ({ direction: row.direction === "inbound" ? "inbound" : "outbound", body: row.body })), ...(recentCalls ? { recentCalls } : {}) };
   });
 }
 
@@ -80,16 +84,16 @@ async function handOffToTeamInTransaction(tx: DatabaseTransaction, input: { busi
  * still the newest text. A STOP, START or HELP text and its fixed reply don't
  * count, so they can't strand a question waiting for its job. Locks the
  * conversation, so the answer holds until the transaction ends. Returns the
- * conversation's agent, or null when the agent doesn't answer.
+ * conversation's agent and contact, or null when the agent doesn't answer.
  */
-async function stillAnsweringInTransaction(tx: DatabaseTransaction, input: { businessId: string; conversationId: string; messageId: string }): Promise<{ agentId: string | null } | null> {
-  const [conversation] = await tx.select({ automationState: conversations.automationState, channel: conversations.channel, status: conversations.status, contactBlockedAt: contacts.operatorBlockedAt, agentId: conversations.agentId })
+async function stillAnsweringInTransaction(tx: DatabaseTransaction, input: { businessId: string; conversationId: string; messageId: string }): Promise<{ agentId: string | null; contactId: string | null } | null> {
+  const [conversation] = await tx.select({ automationState: conversations.automationState, channel: conversations.channel, status: conversations.status, contactBlockedAt: contacts.operatorBlockedAt, agentId: conversations.agentId, contactId: conversations.contactId })
     .from(conversations).leftJoin(contacts, eq(contacts.id, conversations.contactId))
     .where(and(eq(conversations.id, input.conversationId), eq(conversations.businessId, input.businessId))).limit(1).for("update", { of: conversations });
   if (!conversation || conversation.channel !== "sms" || conversation.status !== "open" || conversation.automationState !== "ai_active" || conversation.contactBlockedAt) return null;
   const [latest] = await tx.select({ id: messages.id, direction: messages.direction }).from(messages)
     .where(and(eq(messages.businessId, input.businessId), eq(messages.conversationId, input.conversationId), eq(messages.channel, "sms"), notComplianceMessage())).orderBy(desc(messages.createdAt)).limit(1);
-  return latest?.id === input.messageId && latest.direction === "inbound" ? { agentId: conversation.agentId } : null;
+  return latest?.id === input.messageId && latest.direction === "inbound" ? { agentId: conversation.agentId, contactId: conversation.contactId } : null;
 }
 
 /**

@@ -16,7 +16,7 @@ describe("worker schedulers", () => {
   it("creates tenant-scoped schedules and one orphan recovery job for all businesses", async () => {
     const { queues, upsertJobScheduler, removeJobScheduler } = fakeQueues();
 
-    await configureSchedulers(queues, [{ id: "business-a", active: true }, { id: "business-b", active: true }]);
+    await configureSchedulers(queues, [{ id: "business-a", active: true, openRegistration: true }, { id: "business-b", active: true, openRegistration: true }]);
 
     expect(upsertJobScheduler).toHaveBeenCalledTimes(40);
     const tenantCalls = upsertJobScheduler.mock.calls.filter((call) => call[2].data.businessId !== null);
@@ -84,7 +84,7 @@ describe("worker schedulers", () => {
   it("drops the per-minute jobs of a dormant business, keeps its cleanup jobs and flushes its telemetry hourly", async () => {
     const { queues, upsertJobScheduler, removeJobScheduler } = fakeQueues();
 
-    await configureSchedulers(queues, [{ id: "dormant", active: false }]);
+    await configureSchedulers(queues, [{ id: "dormant", active: false, openRegistration: true }]);
 
     expect(removeJobScheduler.mock.calls.map((call) => call[0]).sort()).toEqual([
       "live-orphan-recovery:dormant",
@@ -106,16 +106,16 @@ describe("worker schedulers", () => {
   it("calls Redis on a refresh only for what changed", async () => {
     const { queues, upsertJobScheduler, removeJobScheduler } = fakeQueues();
     const applied = new Map<string, Schedule>();
-    await configureSchedulers(queues, [{ id: "a", active: true }, { id: "b", active: true }], applied);
+    await configureSchedulers(queues, [{ id: "a", active: true }, { id: "b", active: true, openRegistration: true }], applied);
     upsertJobScheduler.mockClear();
     removeJobScheduler.mockClear();
 
-    await configureSchedulers(queues, [{ id: "a", active: true }, { id: "b", active: true }], applied);
+    await configureSchedulers(queues, [{ id: "a", active: true }, { id: "b", active: true, openRegistration: true }], applied);
     expect(upsertJobScheduler).not.toHaveBeenCalled();
     expect(removeJobScheduler).not.toHaveBeenCalled();
 
     // b goes dormant: only its per-minute and hourly schedulers change.
-    await configureSchedulers(queues, [{ id: "a", active: true }, { id: "b", active: false }], applied);
+    await configureSchedulers(queues, [{ id: "a", active: true }, { id: "b", active: false, openRegistration: true }], applied);
     expect(removeJobScheduler.mock.calls.map((call) => call[0]).sort()).toEqual(["operator-daily-summary:b", "outbox-backlog-sample:b"]);
     expect(upsertJobScheduler.mock.calls.map((call) => [call[0], call[1]])).toEqual([["telemetry-flush:b", { every: 60 * 60_000 }], ["product-updates:b", { every: 24 * 60 * 60_000 }], ["website-refresh:b", { every: 24 * 60 * 60_000 }]]);
     upsertJobScheduler.mockClear();
@@ -139,6 +139,23 @@ describe("worker schedulers", () => {
       "website-refresh:b",
     ]);
     expect([...applied.keys()].some((name) => name.endsWith(":b"))).toBe(false);
+  });
+
+  it("reads a business's number registrations only while one is being submitted or in review", async () => {
+    const { queues, upsertJobScheduler, removeJobScheduler } = fakeQueues();
+    const applied = new Map<string, Schedule>();
+
+    await configureSchedulers(queues, [{ id: "none", active: true }, { id: "open", active: false, openRegistration: true }], applied);
+    expect(upsertJobScheduler.mock.calls.filter((call) => call[2].data.type === "numberRegistration.sweep").map((call) => [call[0], call[1]])).toEqual([["number-registration-sweep:open", { every: 30 * 60_000 }]]);
+    // A scheduler an earlier release left for the other business goes.
+    expect(removeJobScheduler).toHaveBeenCalledWith("number-registration-sweep:none");
+    upsertJobScheduler.mockClear();
+    removeJobScheduler.mockClear();
+
+    // The review ends in one and a registration starts in the other.
+    await configureSchedulers(queues, [{ id: "none", active: true, openRegistration: true }, { id: "open", active: false }], applied);
+    expect(upsertJobScheduler.mock.calls.map((call) => [call[0], call[1]])).toEqual([["number-registration-sweep:none", { every: 30 * 60_000 }]]);
+    expect(removeJobScheduler.mock.calls.map((call) => call[0])).toEqual(["number-registration-sweep:open"]);
   });
 
   it("tries a failed call again on the next refresh", async () => {

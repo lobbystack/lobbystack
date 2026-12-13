@@ -71,8 +71,9 @@ export interface NumberRegistrar {
   requirements(input: { countryCode: string; kind: NumberKind }): Promise<RegistrationRequirements>;
   /** Creates every object the registration needs and submits it for review. Throws RegistrationInvalidError when the carrier's check fails, after deleting what it created. */
   submit(input: RegistrationSubmission): Promise<CarrierRegistration>;
+  /** Throws RegistrationMissingError when the carrier has no such registration. */
   status(input: { registrationId: string }): Promise<RegistrationState>;
-  /** Deletes what a registration created at the carrier. Best effort: an object already gone is skipped. */
+  /** Deletes what a registration created at the carrier. An object already gone is skipped; any other failure throws RegistrationDiscardError once the rest are tried. */
   discard(input: CarrierRegistration): Promise<void>;
 }
 
@@ -98,7 +99,87 @@ export function registrationInput(key: string): RegistrationInput {
   return "text";
 }
 
-/** Runs each cleanup and ignores its failure, so one missing object doesn't stop the rest. */
-export async function settleAll(steps: Array<() => Promise<unknown>>): Promise<void> {
-  await Promise.all(steps.map(async (step) => { try { await step(); } catch { /* already gone */ } }));
+/** The carrier has no registration by this ID, such as one deleted at the carrier by hand. */
+export class RegistrationMissingError extends Error {
+  readonly registrationId: string;
+  constructor(registrationId: string, cause?: unknown) {
+    super(`The carrier has no registration ${registrationId}.`, cause === undefined ? undefined : { cause });
+    this.name = "RegistrationMissingError";
+    this.registrationId = registrationId;
+  }
+}
+
+export function isRegistrationMissingError(error: unknown): error is RegistrationMissingError {
+  return error instanceof RegistrationMissingError || (error instanceof Error && error.name === "RegistrationMissingError");
+}
+
+/** Some of a registration's objects are still at the carrier, such as a bundle a number still uses. `failed` counts them. */
+export class RegistrationDiscardError extends Error {
+  readonly failed: number;
+  constructor(failed: number, cause?: unknown) {
+    super(`The carrier kept ${failed} of the registration's objects.`, cause === undefined ? undefined : { cause });
+    this.name = "RegistrationDiscardError";
+    this.failed = failed;
+  }
+}
+
+export function isRegistrationDiscardError(error: unknown): error is RegistrationDiscardError {
+  return error instanceof RegistrationDiscardError || (error instanceof Error && error.name === "RegistrationDiscardError");
+}
+
+/**
+ * Runs each cleanup, so one failure doesn't stop the rest. An object the
+ * carrier no longer has counts as deleted. Returns the other failures.
+ */
+export async function settleAll(steps: Array<() => Promise<unknown>>, gone: (error: unknown) => boolean): Promise<unknown[]> {
+  const failures: unknown[] = [];
+  await Promise.all(steps.map(async (step) => {
+    try {
+      await step();
+    } catch (error) {
+      if (!gone(error)) failures.push(error);
+    }
+  }));
+  return failures;
+}
+
+/** Throws RegistrationDiscardError when any cleanup failed. */
+export function throwDiscardFailures(failures: unknown[]): void {
+  if (failures.length) throw new RegistrationDiscardError(failures.length, failures[0]);
+}
+
+/**
+ * How long a registration's carrier calls may take. One call gets 15 seconds,
+ * as other provider calls do, and a document upload, up to 10 MB, a minute.
+ * A whole submission stops at four minutes, well before the sweep fails a
+ * registration still submitting after ten.
+ */
+export type RegistrationTimeouts = { requestMs: number; uploadMs: number; submitMs: number };
+
+export const REGISTRATION_TIMEOUTS: RegistrationTimeouts = { requestMs: 15_000, uploadMs: 60_000, submitMs: 4 * 60_000 };
+
+/** A signal for one carrier call: its own limit, and the submission's deadline when there is one. */
+export function registrationSignal(timeoutMs: number, deadline?: AbortSignal): AbortSignal {
+  const own = AbortSignal.timeout(timeoutMs);
+  return deadline ? AbortSignal.any([own, deadline]) : own;
+}
+
+/** The carrier didn't answer in time. The route answers 504 and the submission's objects are discarded. */
+export class RegistrationTimeoutError extends Error {
+  readonly status = 504;
+  readonly code = "carrier_timeout";
+  constructor(carrier: string, cause?: unknown) {
+    super(`${carrier} didn't answer the registration in time.`, cause === undefined ? undefined : { cause });
+    this.name = "RegistrationTimeoutError";
+  }
+}
+
+export function isRegistrationTimeoutError(error: unknown): error is RegistrationTimeoutError {
+  return error instanceof RegistrationTimeoutError || (error instanceof Error && error.name === "RegistrationTimeoutError");
+}
+
+/** An aborted fetch rejects with a TimeoutError or an AbortError; either becomes RegistrationTimeoutError. */
+export function asRegistrationTimeout(error: unknown, carrier: string): unknown {
+  const name = error && typeof error === "object" ? (error as { name?: unknown }).name : undefined;
+  return name === "TimeoutError" || name === "AbortError" ? new RegistrationTimeoutError(carrier, error) : error;
 }

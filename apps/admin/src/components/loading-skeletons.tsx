@@ -938,6 +938,18 @@ export function VerifyPhoneFormSkeleton({ labels }: { labels: { mobileNumber: st
 }
 
 /** Stands in for the test call and chat beside the Meet your agent form. */
+/** The test call's orb and start button while the panel learns whether this browser can call, sized like the orb so the chat stays put. */
+export function TestCallOrbSkeleton({ startLabel }: { startLabel: string }) {
+  return (
+    <div aria-busy="true" className="relative -mt-10 flex aspect-square w-full max-w-80 shrink-0 items-center justify-center">
+      <Skeleton aria-hidden="true" className="size-36 rounded-full" />
+      <div className="absolute inset-x-0 top-1/2 mt-32 flex justify-center">
+        <Skeleton aria-hidden="true" className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 type-button whitespace-nowrap"><span className="invisible size-4 shrink-0" /><span className="invisible">{startLabel}</span></Skeleton>
+      </div>
+    </div>
+  );
+}
+
 export function TestPanelSkeleton() {
   return (
     <div aria-busy="true" className="flex min-h-0 flex-1 flex-col gap-4">

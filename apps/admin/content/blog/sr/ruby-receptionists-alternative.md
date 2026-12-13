@@ -100,7 +100,7 @@ Za cene drugih usluga sa živim recepcionerima, pogledajte [koliko košta usluga
 | Poruke | E-pošta, SMS ili obaveštenje u aplikaciji | Obaveštenje e-poštom kada primi poruku; SMS obaveštenja opciono |
 | Evidencija poziva | AI transkripti poziva i govorne pošte | Snimak, transkript i rezime svakog poziva |
 | Druge usluge | Naplata, formulari za prijem klijenata, odlazni pozivi, chat na sajtu | Nijedna; odgovara na telefonske pozive |
-| SMS | Pozivi i SMS sa broja Vaše firme | Potvrda termina i podsetnik 24 sata ranije kada se pozivalac složi, na američke i kanadske brojeve; AI ne odgovara na SMS poruke |
+| SMS | Pozivi i SMS sa broja Vaše firme | Potvrda termina i podsetnik 24 sata ranije kada se pozivalac složi, na brojeve iz SAD, Kanade i Portorika; AI ne odgovara na SMS poruke |
 | Integracije | "5000+" preko direktnih integracija i Zapier-a | REST API i potpisani webhookovi za šest događaja |
 | Gde radi | SAD, Kanada i američki Karibi | Brojevi u SAD, Kanadi, Portoriku, Velikoj Britaniji, Australiji i na Novom Zelandu |
 | HIPAA | Navodi usluge u skladu sa HIPAA | Ne tvrdi da je u skladu sa HIPAA |

@@ -38,6 +38,9 @@ it("marks every section busy, with each row's titles in place, until the setting
   // Fixed labels stay real text, and the rows wait with their buttons off.
   expect(screen.getByText("agent:fields.greeting.label")).toBeTruthy();
   for (const button of screen.getAllByRole("button", { name: "agent:actions.editField" })) expect((button as HTMLButtonElement).disabled).toBe(true);
+  // The tone row keeps its title, with a placeholder where its picker goes.
+  expect(screen.getByText("agent:fields.tone.label")).toBeTruthy();
+  expect(screen.queryByRole("combobox", { name: "agent:fields.tone.label" })).toBeNull();
   client.clear();
 });
 
@@ -45,5 +48,6 @@ it("clears the busy state once the workspace and the agent have loaded", async (
   const client = renderPage(vi.fn(async () => Response.json(settings)) as unknown as typeof fetch);
   await waitFor(() => expect(document.querySelector("[aria-busy]")).toBeNull());
   expect(screen.getByRole("button", { name: "agent:fields.voice.change" })).toBeTruthy();
+  expect(screen.getByRole("combobox", { name: "agent:fields.tone.label" })).toBeTruthy();
   client.clear();
 });

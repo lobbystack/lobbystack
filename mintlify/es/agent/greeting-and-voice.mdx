@@ -42,14 +42,16 @@ Si quiere que quien llama oiga un mensaje de bienvenida antes de que alguien con
 
 ## Voz
 
-**Voz** define cómo suena su agente en las llamadas telefónicas y en las llamadas desde su navegador, incluidas las llamadas de prueba. La fila muestra la voz actual y cómo suena, por ejemplo Marin · Aguda, rápida. Los agentes nuevos empiezan con Marin, o con la voz del agente desde el que los agregó.
+**Voz** define cómo suena su agente en las llamadas telefónicas y en las llamadas desde su navegador, incluidas las llamadas de prueba. La fila muestra la voz actual y cómo suena, por ejemplo Marin · Aguda, rápida.
+
+El agente de un espacio de trabajo nuevo empieza con una voz grabada en su idioma predeterminado del cliente: Brise para el francés, Nuri para el alemán, Luciérnaga para el español y Bossa para el portugués. Los demás idiomas empiezan con Marin. Un agente que usted agrega empieza con la voz del agente desde el que lo agregó. Si después cambia el idioma predeterminado del cliente, la voz no cambia.
 
 <Steps>
   <Step title="Abra la lista de voces">
-    En **General**, haga clic en **Cambiar voz**. **Actual** muestra la voz en uso, y **Todas las voces** enumera las demás con su tono y su ritmo.
+    En **General**, haga clic en **Cambiar voz**. **Actual** muestra la voz en uso, y **Todas las voces** enumera las demás con el acento en que se grabó cada una, su tono y su ritmo.
   </Step>
   <Step title="Escuche una voz">
-    Haga clic en el botón de reproducción junto a una voz para escucharla en su idioma predeterminado del cliente. Escuchar una voz no la selecciona.
+    Haga clic en el botón de reproducción junto a una voz para escucharla en su idioma predeterminado del cliente. Escuchar una voz no la selecciona. Una voz que aún no tiene muestra no muestra botón de reproducción.
   </Step>
   <Step title="Guarde su elección">
     Seleccione la voz y haga clic en **Usar esta voz**.
@@ -60,7 +62,15 @@ Las llamadas nuevas usan la voz poco después de guardarla. Una llamada en curso
 
 Los propietarios y los administradores pueden cambiar la voz. Los lectores ven la voz actual, pero **Cambiar voz** está desactivado para ellos. Si su negocio tiene acceso **Solo actividad** a través de un socio, su equipo no ve **Agentes**.
 
-Puede elegir entre Alloy, Ash, Ballad, Beacon, Bossa, Cedar, Cinder, Coral, Delta, Echo, Gleam, Marin, Meridian, Quartz, Ripple, Sage, Shimmer, Stone, Tempo, Verse, Vesper y Willow. En la [API](/es/api/overview), envíe `voice` en `PATCH /receptionist` con el nombre en minúsculas, por ejemplo `cedar`. `/receptionist` cambia el agente predeterminado.
+Puede elegir entre Alloy, Ash, Ballad, Beacon, Bossa, Cedar, Cinder, Coral, Delta, Echo, Gleam, Marin, Meridian, Quartz, Ripple, Sage, Shimmer, Stone, Tempo, Verse, Vesper y Willow, y entre voces grabadas en un solo idioma:
+
+- **Francés**: Brise, Sillage
+- **Alemán**: Nuri, Juni, Flitz
+- **Español (México)**: Luciérnaga, Destello
+- **Español (Argentina)**: Calandria, Compás, Hornero
+- **Inglés**: Pearl (Australia), Halo (Reino Unido)
+
+En la [API](/es/api/overview), envíe `voice` en `PATCH /receptionist` con el nombre en minúsculas y sin tildes, por ejemplo `cedar` o `luciernaga`. `/receptionist` cambia el agente predeterminado.
 
 ## Ajustes relacionados
 

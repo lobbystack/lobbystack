@@ -6,6 +6,7 @@ import { bearerToken } from "@lobbystack/domain";
 import { normalizeRuntimeLocale, type RuntimeLocale, type WidgetConfig, type WidgetKeyConfig } from "@lobbystack/shared";
 
 import { getWorkerDatabase, jsonError } from "./api-helpers";
+import { isHostSiteWidgetKeyHash } from "./browser-call-country";
 import { hashWidgetKey, isAllowedWidgetOrigin, normalizeOrigin, requestWidgetOrigin, resolveWidgetKeyByHash, serializeWidgetKeyConfig, verifyWidgetSessionToken } from "./widget-keys";
 
 export type WidgetSession = {
@@ -21,6 +22,8 @@ export type WidgetSession = {
   defaultLocale: RuntimeLocale;
   config: WidgetConfig;
   visitorId?: string;
+  /** LobbyStack's own chat on lobbystack.com, whose calls follow the landing demo's country rule. */
+  hostSiteWidget: boolean;
 };
 
 export type WidgetAccessSuccess = { ok: true; session: WidgetSession };
@@ -38,6 +41,7 @@ async function loadWidgetSession(businessId: string, widgetKeyId: string) {
     return {
       businessId,
       widgetKeyId,
+      hostSiteWidget: isHostSiteWidgetKeyHash(keyRow.keyHash),
       ...(keyRow.agentId ? { agentId: keyRow.agentId } : {}),
       key,
       config: key.config as WidgetConfig,

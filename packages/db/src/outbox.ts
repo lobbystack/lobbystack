@@ -164,11 +164,17 @@ export async function prunePublishedOutbox(
 /**
  * Lists every business for the worker's scheduler, with whether it is active:
  * it has an active member, and it finished onboarding or had a call, a
- * message or a member sign-in in the last 30 days. Runs as the dispatcher.
+ * message or a member sign-in in the last 30 days. `openRegistration` flags a
+ * business with a number registration being submitted or in review. Runs as
+ * the dispatcher.
  */
-export async function listSchedulerBusinesses(db: Database): Promise<Array<{ id: string; active: boolean }>> {
-  const result = await withDispatcherTransaction(db, async (tx) => await tx.execute<{ id: string; active: boolean }>(sql`select business_id as id, active from app.list_scheduler_businesses()`));
-  return result.rows;
+export async function listSchedulerBusinesses(db: Database): Promise<Array<{ id: string; active: boolean; openRegistration: boolean }>> {
+  return await withDispatcherTransaction(db, async (tx) => {
+    const listed = await tx.execute<{ id: string; active: boolean }>(sql`select business_id as id, active from app.list_scheduler_businesses()`);
+    const registering = await tx.execute<{ id: string }>(sql`select business_id as id from app.list_open_number_registration_businesses()`);
+    const open = new Set(registering.rows.map((row) => row.id));
+    return listed.rows.map((row) => ({ id: row.id, active: row.active, openRegistration: open.has(row.id) }));
+  });
 }
 
 /** Businesses with the sign-up placeholder summary and knowledge to write one from. Runs as the dispatcher. */

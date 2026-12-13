@@ -3,7 +3,8 @@
 import { useCallback, useEffect } from "react"
 import { Toaster, toast } from "sonner"
 import { ArrowRight, Phone, PhoneOff } from "lucide-react"
-import { runtimeLocaleFromTag, type RuntimeLocale } from "@lobbystack/shared"
+// The subpath, not the package root: the root pulls zod and the rest of the package into the homepage's first load.
+import { runtimeLocaleFromTag, type RuntimeLocale } from "@lobbystack/shared/locales"
 import {
   AuraVoiceOrb,
   useWebVoiceCall,
@@ -23,6 +24,12 @@ type LobbyStackAuraVoiceDemoProps = {
   endpoint: string
   widgetId?: string
   onEvent?: (eventName: string, properties?: Record<string, unknown>) => void
+  /**
+   * Whether this visitor can call: `undefined` while the page asks, and false
+   * where the call isn't offered. Until it's true, the aura shows in the same
+   * square without its button, so nothing moves when the answer arrives.
+   */
+  callable: boolean | undefined
 }
 
 // Pill labels around the demo button, and the next step after a call ends.
@@ -245,6 +252,7 @@ export function LobbyStackAuraVoiceDemo({
   endpoint,
   widgetId,
   onEvent,
+  callable,
 }: LobbyStackAuraVoiceDemoProps) {
   const getStartPayload = useCallback(
     async () => ({ language: callLanguage(locale, navigator.languages) }),
@@ -282,6 +290,8 @@ export function LobbyStackAuraVoiceDemo({
         }
         buttonLabel={getButtonLabel(canHangUp ? "connected" : status, muted, locale)}
         pressMotion="subtle"
+        callable={callable === true}
+        buttonClassName="swap-in"
       >
         {/* Controls */}
         {status === "idle" || status === "error" ? (

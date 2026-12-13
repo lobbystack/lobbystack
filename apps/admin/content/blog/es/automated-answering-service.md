@@ -75,9 +75,9 @@ Con LobbyStack como ejemplo:
 - Usted escribe el saludo, el tono y las reglas de llamada en lenguaje sencillo, y la recepcionista sigue las reglas en el orden de prioridad que usted fije.
 - Responde con su base de conocimiento: páginas de su sitio web, archivos PDF, Word (.docx), de texto y Markdown, y las preguntas frecuentes que usted escriba.
 - Según el modo de reserva que elija, reserva en Google Calendar, Cal.com o Calendly, toma una solicitud para que su equipo la confirme o toma un mensaje. Para reservar necesita su horario de atención.
-- Envía por SMS una confirmación de la reserva y un recordatorio 24 horas antes de la cita a números de Estados Unidos y Canadá, si quien llama lo acepta.
+- Envía por SMS una confirmación de la reserva y un recordatorio 24 horas antes de la cita a números de Estados Unidos, Canadá y Puerto Rico, si quien llama lo acepta.
 - Usted decide cuándo transfiere (nunca, siempre, a petición, en llamadas urgentes o solo en horario de atención), y las transferencias van a su número de transferencia o a un empleado que quien llama pide por su nombre. Si una transferencia falla, ofrece tomar un mensaje y su equipo puede recibir un aviso.
-- Su equipo recibe un aviso por correo electrónico por cada mensaje y puede activar avisos por SMS a un móvil de Estados Unidos o Canadá.
+- Su equipo recibe un aviso por correo electrónico por cada mensaje y puede activar avisos por SMS a un móvil de Estados Unidos, Canadá o Puerto Rico.
 - Cada llamada queda con una grabación, una transcripción y un resumen de una línea.
 
 ### Dónde se detiene una recepcionista con IA

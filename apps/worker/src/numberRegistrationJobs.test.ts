@@ -5,12 +5,15 @@ const domain = vi.hoisted(() => ({
   approvedNumberRegistration: vi.fn(),
   dueNumberRegistrations: vi.fn(),
   enqueueNumberRegistrationSync: vi.fn(),
+  failStaleNumberRegistrationSubmissions: vi.fn(),
   numberRegistrationToSync: vi.fn(),
   reserveRegisteredNumberClaim: vi.fn(),
 }));
 vi.mock("@lobbystack/domain", () => domain);
 
-import { purchaseRegisteredNumber, REGISTERED_NUMBER_RETRY_MS, sweepNumberRegistrations, syncNumberRegistration } from "./numberRegistrationJobs";
+import { RegistrationDiscardError, RegistrationMissingError } from "@lobbystack/providers/telephony/numberRegistration";
+
+import { discardNumberRegistration, purchaseRegisteredNumber, REGISTERED_NUMBER_RETRY_MS, REGISTRATION_DISCARD_MAX_WAIT_MS, REGISTRATION_DISCARD_RETRY_MS, sweepNumberRegistrations, syncNumberRegistration } from "./numberRegistrationJobs";
 
 const context = {} as never;
 const input = { businessId: "b0000000-0000-4000-8000-000000000001", registrationId: "r0000000-0000-4000-8000-000000000001" };
@@ -31,6 +34,21 @@ describe("syncNumberRegistration", () => {
     expect(domain.applyNumberRegistrationState).toHaveBeenCalledWith(context, { ...input, state: { status: "approved", flagged: [] } });
   });
 
+  it("fails a registration the carrier no longer has, instead of failing every read", async () => {
+    domain.numberRegistrationToSync.mockResolvedValue({ carrier: "twilio", registrationId: "BU1" });
+    domain.applyNumberRegistrationState.mockResolvedValue("failed");
+    const status = vi.fn().mockRejectedValue(new RegistrationMissingError("BU1"));
+    expect(await syncNumberRegistration(context, carriers({ registrar: { status } }), input)).toEqual({ status: "completed", entityId: input.registrationId });
+    expect(domain.applyNumberRegistrationState).toHaveBeenCalledWith(context, { ...input, state: { status: "missing" } });
+  });
+
+  it("lets any other carrier error fail the read, so it runs again", async () => {
+    domain.numberRegistrationToSync.mockResolvedValue({ carrier: "twilio", registrationId: "BU1" });
+    const status = vi.fn().mockRejectedValue(new Error("Twilio answered 503."));
+    await expect(syncNumberRegistration(context, carriers({ registrar: { status } }), input)).rejects.toThrow("503");
+    expect(domain.applyNumberRegistrationState).not.toHaveBeenCalled();
+  });
+
   it("skips a registration no longer in review without calling the carrier", async () => {
     domain.numberRegistrationToSync.mockResolvedValue(null);
     const status = vi.fn();
@@ -41,9 +59,49 @@ describe("syncNumberRegistration", () => {
 
 describe("sweepNumberRegistrations", () => {
   it("queues a read of each registration due", async () => {
+    domain.failStaleNumberRegistrationSubmissions.mockResolvedValue(0);
     domain.dueNumberRegistrations.mockResolvedValue(["r1", "r2"]);
     expect((await sweepNumberRegistrations(context, { businessId: input.businessId })).status).toBe("completed");
     expect(domain.enqueueNumberRegistrationSync).toHaveBeenCalledTimes(2);
+  });
+
+  it("fails a submission cut off before review, with nothing to read", async () => {
+    domain.failStaleNumberRegistrationSubmissions.mockResolvedValue(1);
+    domain.dueNumberRegistrations.mockResolvedValue([]);
+    expect((await sweepNumberRegistrations(context, { businessId: input.businessId })).status).toBe("completed");
+    expect(domain.failStaleNumberRegistrationSubmissions).toHaveBeenCalledWith(context, { businessId: input.businessId });
+    expect(domain.enqueueNumberRegistrationSync).not.toHaveBeenCalled();
+  });
+
+  it("skips a business with nothing due and nothing stale", async () => {
+    domain.failStaleNumberRegistrationSubmissions.mockResolvedValue(0);
+    domain.dueNumberRegistrations.mockResolvedValue([]);
+    expect((await sweepNumberRegistrations(context, { businessId: input.businessId })).status).toBe("skipped");
+  });
+});
+
+describe("discardNumberRegistration", () => {
+  const registration = { registrationId: "BU1", documentIds: [] };
+  const now = new Date("2026-12-11T12:00:00Z");
+
+  it("deletes the registration", async () => {
+    const discard = vi.fn().mockResolvedValue(undefined);
+    expect(await discardNumberRegistration({ discard }, registration, { queuedAtMs: now.getTime(), now })).toEqual({ status: "completed", entityId: "BU1" });
+  });
+
+  it("tries again later while the carrier keeps an object, such as a bundle its number still uses", async () => {
+    const discard = vi.fn().mockRejectedValue(new RegistrationDiscardError(1));
+    expect(await discardNumberRegistration({ discard }, registration, { queuedAtMs: now.getTime() - 60_000, now })).toEqual({ status: "deferred", entityId: "BU1", retryAt: new Date(now.getTime() + REGISTRATION_DISCARD_RETRY_MS) });
+  });
+
+  it("fails once it has tried for a day, so the failure is reported", async () => {
+    const discard = vi.fn().mockRejectedValue(new RegistrationDiscardError(1));
+    await expect(discardNumberRegistration({ discard }, registration, { queuedAtMs: now.getTime() - REGISTRATION_DISCARD_MAX_WAIT_MS, now })).rejects.toMatchObject({ name: "RegistrationDiscardError" });
+  });
+
+  it("fails at once on any other error", async () => {
+    const discard = vi.fn().mockRejectedValue(new Error("twilio number registration is not configured."));
+    await expect(discardNumberRegistration({ discard }, registration, { queuedAtMs: now.getTime(), now })).rejects.toThrow("not configured");
   });
 });
 

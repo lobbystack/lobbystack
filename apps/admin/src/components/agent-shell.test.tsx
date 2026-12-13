@@ -7,6 +7,10 @@ import { registerTestWindow } from "@/lib/test-window";
 import { AgentShell } from "./agent-shell";
 import { AccountLevelShell, BusinessLevelShell, WorkspaceLevelShell } from "./settings-level-shell";
 
+// Whether this browser can call: the hook asks /api/voice/live/availability.
+const browserCalls = vi.hoisted(() => ({ value: true as boolean | undefined }));
+vi.mock("@/hooks/use-browser-calls", () => ({ useBrowserCalls: () => browserCalls.value }));
+
 const route = vi.hoisted(() => ({ pathname: "/agents/agent-1/rules" }));
 vi.mock("next/navigation", () => ({ usePathname: () => route.pathname }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ i18n: { language: "en" }, t: (key: string) => key }) }));

@@ -196,6 +196,7 @@ export function AuthCard({ mode, google = false, passkey = false, partner }: { m
         }
         const accountExists = ["USER_ALREADY_EXISTS", "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL"].includes(failure?.code ?? "");
         if (!login && failure?.code === "SIGNUP_UNAVAILABLE") throw new Error(t("errors.signupUnavailable"));
+        if (!login && failure?.code === "INVALID_EMAIL") throw new Error(t("signup.emailInvalid"));
         throw new Error(login ? t("errors.incorrectCredentials") : t(accountExists ? "errors.accountExists" : "errors.signupFailed"));
       }
       const result = await response.json() as { token?: string | null };

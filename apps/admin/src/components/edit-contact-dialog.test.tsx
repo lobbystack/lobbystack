@@ -6,7 +6,7 @@ import { createInstance } from "i18next";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import en from "../../public/locales/en/contacts.json";
-import { EditContactDialog } from "./edit-contact-dialog";
+import { EditContactDialog, type EditableContactAddress } from "./edit-contact-dialog";
 
 const toast = vi.hoisted(() => ({ success: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
@@ -16,21 +16,30 @@ const clients: QueryClient[] = [];
 beforeEach(() => { vi.stubGlobal("localStorage", { getItem: () => null, setItem: vi.fn() }); });
 afterEach(() => { cleanup(); clients.forEach((client) => client.clear()); clients.length = 0; vi.unstubAllGlobals(); vi.clearAllMocks(); });
 
-async function setup(saved: typeof contact & { phone?: string } = contact) {
+const torontoAddress: EditableContactAddress = { lines: ["12 King St W", "Suite 400"], city: "Toronto", region: "ON", postalCode: "M5H 1A1", country: "CA" };
+
+/** The dialog with the contact's address given, or, with `loaded`, without it, so the dialog reads it from the contact's detail. */
+async function setup(saved: typeof contact & { phone?: string } = contact, options: { address?: EditableContactAddress | null; loaded?: EditableContactAddress | null } = {}) {
   const i18n = createInstance();
   await i18n.init({ lng: "en", defaultNS: "contacts", resources: { en: { contacts: en } } });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
   clients.push(client);
-  const fetchMock = vi.fn(async () => Response.json({ contactId: contact.id, name: "Alexandra", email: contact.email }));
+  const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => init?.method === "PATCH"
+    ? Response.json({ contactId: contact.id, name: "Alexandra", email: contact.email })
+    : Response.json({ address: options.loaded ?? null }));
   vi.stubGlobal("fetch", fetchMock);
   const onOpenChange = vi.fn();
-  render(<I18nextProvider i18n={i18n}><QueryClientProvider client={client}><EditContactDialog businessId="business" contact={saved} onOpenChange={onOpenChange} /></QueryClientProvider></I18nextProvider>);
+  const address = "loaded" in options ? {} : { address: options.address ?? null };
+  render(<I18nextProvider i18n={i18n}><QueryClientProvider client={client}><EditContactDialog {...address} businessId="business" contact={saved} onOpenChange={onOpenChange} /></QueryClientProvider></I18nextProvider>);
   return { fetchMock, onOpenChange };
 }
 
 const save = () => screen.getByRole("button", { name: en.edit.save }) as HTMLButtonElement;
+function patches(fetchMock: Mock) {
+  return (fetchMock.mock.calls as unknown as Array<[string, RequestInit | undefined]>).filter(([, init]) => init?.method === "PATCH");
+}
 function body(fetchMock: Mock) {
-  return JSON.parse(String((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+  return JSON.parse(String(patches(fetchMock)[0]![1]!.body));
 }
 
 describe("EditContactDialog", () => {
@@ -66,6 +75,47 @@ describe("EditContactDialog", () => {
     await userEvent.click(save());
     expect(await screen.findByText(en.edit.invalidEmail)).toBeTruthy();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  describe("an address", () => {
+    it("sends the whole address, with the country picked from the list", async () => {
+      const { fetchMock } = await setup();
+      await userEvent.type(screen.getByLabelText(en.edit.address.line1), "12 King St W");
+      await userEvent.type(screen.getByLabelText(en.edit.address.city), "Toronto");
+      await userEvent.type(screen.getByLabelText(en.edit.address.postalCode), "M5H 1A1");
+      await userEvent.click(screen.getByLabelText(en.edit.address.country));
+      await userEvent.click(await screen.findByRole("option", { name: "Canada" }));
+      await userEvent.click(save());
+      await waitFor(() => expect(patches(fetchMock)).toHaveLength(1));
+      expect(body(fetchMock)).toEqual({ address: { lines: ["12 King St W"], city: "Toronto", region: null, postal_code: "M5H 1A1", country: "CA" } });
+    });
+
+    it("sends null when every address field is cleared", async () => {
+      const { fetchMock } = await setup(contact, { address: { lines: [], city: "Toronto", region: null, postalCode: null, country: null } });
+      expect((screen.getByLabelText(en.edit.address.city) as HTMLInputElement).value).toBe("Toronto");
+      await userEvent.clear(screen.getByLabelText(en.edit.address.city));
+      await userEvent.click(save());
+      await waitFor(() => expect(patches(fetchMock)).toHaveLength(1));
+      expect(body(fetchMock)).toEqual({ address: null });
+    });
+
+    it("holds the address fields' places, with their labels hidden, while the address loads", async () => {
+      await setup(contact, { loaded: torontoAddress });
+      const busy = document.querySelector("[aria-busy=true]");
+      expect(busy?.textContent).toContain(en.edit.address.line1);
+      expect(screen.queryByLabelText(en.edit.address.line1)).toBeNull();
+      expect(await screen.findByLabelText(en.edit.address.line1)).toBeTruthy();
+    });
+
+    it("reads the address when it isn't given, and leaves it out of a save that doesn't change it", async () => {
+      const { fetchMock } = await setup(contact, { loaded: torontoAddress });
+      expect(((await screen.findByLabelText(en.edit.address.line2)) as HTMLInputElement).value).toBe("Suite 400");
+      expect(fetchMock).toHaveBeenCalledWith("/api/contacts/contact-1?businessId=business", expect.anything());
+      await userEvent.type(screen.getByLabelText(en.edit.name), "a");
+      await userEvent.click(save());
+      await waitFor(() => expect(patches(fetchMock)).toHaveLength(1));
+      expect(body(fetchMock)).toEqual({ name: "Alexa" });
+    });
   });
 
   describe("a phone number", () => {

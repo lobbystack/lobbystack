@@ -39,6 +39,17 @@ describe("ErrorPage", () => {
     expect(await screen.findByText("Reintentar la carga")).toBeTruthy();
   });
 
+  it("shows the message and the design system's button, which loads the page again", async () => {
+    const retry = vi.fn();
+    render(<ErrorPage error={new Error("boom")} retry={retry} />);
+    expect(screen.getByRole("alert").getAttribute("data-slot")).toBe("error-page");
+    expect(screen.getByRole("heading", { level: 1 }).className).toContain("type-title");
+    const button = screen.getByRole("button", { name: "Retry loading" });
+    expect(button.getAttribute("data-slot")).toBe("button");
+    button.click();
+    expect(retry).toHaveBeenCalledOnce();
+  });
+
   it("falls back to the document language outside the providers", () => {
     render(<ErrorPage error={new Error("boom")} retry={() => {}} />);
     expect(screen.getByRole("button").textContent).toBe("Retry loading");

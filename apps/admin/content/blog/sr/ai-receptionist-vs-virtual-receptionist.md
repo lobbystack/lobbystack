@@ -235,7 +235,7 @@ Više o testiranju piše u našem vodiču [kako da izaberete AI recepcionera](/s
 
 ## Gde se LobbyStack uklapa
 
-LobbyStack je AI recepcioner za male firme. Zakazuje termine u Google Calendar, Cal.com ili Calendly na osnovu Vašeg radnog vremena, usluga i osoblja, a zatim na američke i kanadske brojeve šalje SMS potvrdu i podsetnik 24 sata pre termina. Pozive preusmerava po pravilima koja odredite, na podrazumevani broj za preusmeravanje ili na zaposlenog kojeg pozivalac traži. Bez broja za preusmeravanje uzima podatke pozivaoca, da bi ga Vaš tim pozvao. Kontrolna tabla čuva snimak, transkript i rezime od jednog reda za svaki poziv.
+LobbyStack je AI recepcioner za male firme. Zakazuje termine u Google Calendar, Cal.com ili Calendly na osnovu Vašeg radnog vremena, usluga i osoblja, a zatim na brojeve iz SAD, Kanade i Portorika šalje SMS potvrdu i podsetnik 24 sata pre termina. Pozive preusmerava po pravilima koja odredite, na podrazumevani broj za preusmeravanje ili na zaposlenog kojeg pozivalac traži. Bez broja za preusmeravanje uzima podatke pozivaoca, da bi ga Vaš tim pozvao. Kontrolna tabla čuva snimak, transkript i rezime od jednog reda za svaki poziv.
 
 Na plaćenim paketima opcija **Osoblje se javlja prvo** zvoni na jedan telefon Vašeg tima pre nego što se javi recepcioner. Ko se javi, pritisne 1 i preuzima poziv, a ako to niko ne uradi, javlja se recepcioner. Svako zvonjenje troši jedan pokušaj preusmeravanja, a pozivi koje Vaš tim primi ne troše minute razgovora.
 

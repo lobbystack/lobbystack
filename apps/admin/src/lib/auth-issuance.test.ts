@@ -278,6 +278,19 @@ it("runs signup challenge at the boundary with the trusted IP and blocks disable
   expect(mocks.allowed).not.toHaveBeenCalled();
 });
 
+it("refuses a sign-up at a reserved domain in production on the cloud, before the challenge", async () => {
+  const { getAuth } = await import("./auth"); getAuth();
+  vi.stubEnv("NODE_ENV", "production");
+  vi.stubEnv("DEPLOYMENT_MODE", "cloud");
+  await expect(mocks.config.hooks.before({ path: "/sign-up/email", body: { email: "owner@example.com", password: "StrongPassword123!", turnstileToken: "challenge" }, headers: new Headers() })).rejects.toMatchObject({ body: { code: "INVALID_EMAIL" } });
+  expect(mocks.challenge).not.toHaveBeenCalled();
+  await mocks.config.hooks.before({ path: "/sign-up/email", body: { email: "owner@maple-clinic.ca", password: "StrongPassword123!", turnstileToken: "challenge" }, headers: new Headers() });
+  expect(mocks.challenge).toHaveBeenCalledOnce();
+  vi.stubEnv("DEPLOYMENT_MODE", "self_hosted_standard");
+  await mocks.config.hooks.before({ path: "/sign-up/email", body: { email: "owner@example.com", password: "StrongPassword123!", turnstileToken: "challenge" }, headers: new Headers() });
+  expect(mocks.challenge).toHaveBeenCalledTimes(2);
+});
+
 it("shares one in-flight database role assertion across concurrent requests", async () => {
   const { getAuth } = await import("./auth"); getAuth();
   let release!: () => void;

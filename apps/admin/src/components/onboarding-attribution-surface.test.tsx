@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OnboardingAttributionSurface } from "./onboarding-attribution-surface";
 import { createRecordedBrowserTelemetry } from "@/lib/telemetry-testing";
 
-const route = vi.hoisted(() => ({ router: { push: vi.fn(), refresh: vi.fn() } }));
+const route = vi.hoisted(() => ({ router: { replace: vi.fn(), refresh: vi.fn() } }));
 const telemetryRef = vi.hoisted(() => ({ current: null as ReturnType<typeof createRecordedBrowserTelemetry> | null }));
 vi.mock("@/components/product-analytics", () => ({ useTelemetry: () => telemetryRef.current!.telemetry }));
 vi.mock("next/navigation", () => ({ useRouter: () => route.router }));
@@ -15,7 +15,7 @@ vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => k
 const clients: QueryClient[] = [];
 beforeEach(() => {
   telemetryRef.current = createRecordedBrowserTelemetry();
-  route.router.push.mockReset();
+  route.router.replace.mockReset();
   route.router.refresh.mockReset();
   vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {}, removeItem: () => {} });
 });
@@ -45,7 +45,7 @@ describe("onboarding attribution telemetry", () => {
     setup();
     await userEvent.click(await screen.findByRole("button", { name: "attribution.options.google" }));
     await userEvent.click(screen.getByRole("button", { name: "attribution.continue" }));
-    await waitFor(() => expect(route.router.push).toHaveBeenCalledWith("/onboarding/meet"));
+    await waitFor(() => expect(route.router.replace).toHaveBeenCalledWith("/onboarding/meet"));
     telemetryRef.current!.expectEvent("web.onboarding.attribution_submitted", { businessId: "business", source: "google" });
   });
 

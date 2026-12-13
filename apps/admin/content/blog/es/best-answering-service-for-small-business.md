@@ -160,7 +160,7 @@ Una recepcionista con IA contesta con software y después reserva, transfiere o 
 
 - **Precio (revisado el 7 de diciembre de 2026):** Starter cuesta $30 al mes por 150 minutos, y después $0.20 por minuto. Vea los [precios de LobbyStack](/es/pricing/).
 - **Cómo factura:** por segundo, sin redondeo: una llamada de 90 segundos usa 1.5 minutos. No cuentan las llamadas de menos de 10 segundos ni las que la recepcionista corta por spam.
-- **Incluye:** reservas en Google Calendar, Cal.com o Calendly según su horario, sus servicios y su personal; SMS de confirmación y de recordatorio 24 horas antes a números de Estados Unidos y Canadá cuando quien llama lo acepta; y 20 intentos de transferencia al mes.
+- **Incluye:** reservas en Google Calendar, Cal.com o Calendly según su horario, sus servicios y su personal; SMS de confirmación y de recordatorio 24 horas antes a números de Estados Unidos, Canadá y Puerto Rico cuando quien llama lo acepta; y 20 intentos de transferencia al mes.
 - **Idiomas:** cada llamada empieza en el idioma predeterminado del negocio, y la recepcionista cambia de idioma cuando quien llama habla otro, entre más de 70 idiomas con OpenAI GPT-Live.
 - **Números y configuración:** números en Estados Unidos, Canadá, Puerto Rico, el Reino Unido, Australia y Nueva Zelanda, o desvíe su número actual. Free contesta 5 llamadas a la vez, Starter 10 y Pro no tiene límite. No hay tarifa de configuración en ningún plan, y puede cancelar en cualquier momento sin cargos por cancelación. El plan Free le da 30 minutos de voz al mes y un número de teléfono gratis durante 14 días, sin tarjeta.
 - **Dónde se queda corto:** no hay una persona al teléfono, no conecta más calendarios que Google Calendar, Cal.com y Calendly, y no se sincroniza con software de gestión de consultorios ni de servicios de campo. LobbyStack transfiere sin anunciar la llamada. La IA no responde mensajes de texto, y LobbyStack no afirma cumplir HIPAA.
@@ -220,7 +220,7 @@ Ruby, PATLive y AnswerFirst no cobran extra por noches, fines de semana ni días
 
 ### Pregunte cuánto cuestan las reservas, las transferencias y los mensajes de texto
 
-Las recepcionistas humanas de Smith.ai cobran $1.50 por llamada para reservar, y Davinci Virtual solo reserva en los planes Premium desde $249. SAS cobra $0.10 por minuto y Ambs Call Center $0.06 por minuto mientras le pasan una llamada a usted. PATLive cobra $50 una sola vez para activar los mensajes de texto. LobbyStack envía por SMS confirmaciones y recordatorios de reserva a números de Estados Unidos y Canadá, pero su IA no responde mensajes de texto.
+Las recepcionistas humanas de Smith.ai cobran $1.50 por llamada para reservar, y Davinci Virtual solo reserva en los planes Premium desde $249. SAS cobra $0.10 por minuto y Ambs Call Center $0.06 por minuto mientras le pasan una llamada a usted. PATLive cobra $50 una sola vez para activar los mensajes de texto. LobbyStack envía por SMS confirmaciones y recordatorios de reserva a números de Estados Unidos, Canadá y Puerto Rico, pero su IA no responde mensajes de texto.
 
 ### Revise la tarifa de configuración
 

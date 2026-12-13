@@ -16,8 +16,9 @@ import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/she
 import { SidebarGroup, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { useAgents } from "@/hooks/use-agents";
 import { agentIdOf, levelFor, type Direction, type MenuLevel } from "@/lib/navigation-levels";
-import { useAccountMenu, type NavigationUser } from "./account-menu";
+import { useAccountMenu, useLeavePartnerBusiness, type NavigationUser } from "./account-menu";
 import { AgentMenu } from "./agent-menu";
+import { PartnerConsoleRow } from "./console-switch";
 import { BackRow, MenuGroup, MenuNavigationContext, MenuRow, useMenuLinkClick } from "./menu-parts";
 import { useNavLinks, type NavLink } from "./nav-group";
 import { openSearch, useSearchReady } from "./search-button";
@@ -54,12 +55,13 @@ function DrillRow({ icon: Icon, label, onSelect }: { icon: NavLink["icon"]; labe
 }
 
 /**
- * The sheet's first menu: search and the pages the tab bar leaves out, then
+ * The sheet's first menu: the partner console for a partner member, search and the pages the tab bar leaves out, then
  * Agents, Business and Settings, which open their menus in the sheet. One
  * list, so every row sits the same gap from the next.
  */
-function RootMenu({ closeThen, onDrill }: { closeThen: (next?: () => void) => void; onDrill: (level: SheetLevel) => void }) {
+function RootMenu({ closeThen, onDrill, partnerConsole }: { closeThen: (next?: () => void) => void; onDrill: (level: SheetLevel) => void; partnerConsole: boolean }) {
   const { t } = useTranslation("nav");
+  const leave = useLeavePartnerBusiness();
   const pathname = usePathname();
   const { allowed, links } = useNavLinks();
   const { hasChoice, primary } = useAgents();
@@ -70,6 +72,7 @@ function RootMenu({ closeThen, onDrill }: { closeThen: (next?: () => void) => vo
   const sections = allowed([links.agents, links.business, links.settings]);
   return (
     <MenuGroup>
+      {partnerConsole ? <PartnerConsoleRow onLeave={leave ? () => void leave() : undefined} /> : null}
       {searchReady ? (
         <SidebarMenuItem>
           <SidebarMenuButton onClick={() => closeThen(openSearch)}>
@@ -132,9 +135,9 @@ function AccountRow({ closeThen, item }: { closeThen: (next?: () => void) => voi
 }
 
 /** The account menu's items, under the person's email, as one list with the same rows as the menu above. */
-function AccountSection({ closeThen, onFeedback, partnerConsole, user }: { closeThen: (next?: () => void) => void; onFeedback: () => void; partnerConsole: boolean; user: NavigationUser }) {
+function AccountSection({ closeThen, onFeedback, user }: { closeThen: (next?: () => void) => void; onFeedback: () => void; user: NavigationUser }) {
   const { t } = useTranslation("nav");
-  const actions = useAccountMenu({ partnerConsole });
+  const actions = useAccountMenu();
   const groups = useAccountMenuGroups({ ...actions, onFeedback });
   return (
     <SidebarGroup aria-label={t("accountMenu")} data-account-section="" role="group">
@@ -170,7 +173,7 @@ function SheetMenus({ closeThen, onFeedback, partnerConsole, user }: { closeThen
   const { shown } = state;
   const agentId = agentIdOf(shown as MenuLevel);
   let menu: ReactNode;
-  if (shown === "root") menu = <RootMenu closeThen={closeThen} onDrill={show} />;
+  if (shown === "root") menu = <RootMenu closeThen={closeThen} onDrill={show} partnerConsole={partnerConsole} />;
   else {
     const { label, to } = back(shown);
     menu = <>
@@ -189,7 +192,7 @@ function SheetMenus({ closeThen, onFeedback, partnerConsole, user }: { closeThen
           </div>
           {shown === "root" ? <div className="flex flex-col">
             <Separator className="mx-5 w-auto! bg-sidebar-border" />
-            <AccountSection closeThen={closeThen} onFeedback={onFeedback} partnerConsole={partnerConsole} user={user} />
+            <AccountSection closeThen={closeThen} onFeedback={onFeedback} user={user} />
           </div> : null}
         </div>
       </div>

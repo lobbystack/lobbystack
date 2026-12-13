@@ -1,4 +1,4 @@
-import { RegistrationInvalidError, REGISTRATION_FILE_TYPES, registrationInput, settleAll, type CarrierRegistration, type NumberRegistrar, type RegistrationDocument, type RegistrationField, type RegistrationRequirements, type RegistrationState, type RegistrationSubmission } from "../telephony/numberRegistration";
+import { asRegistrationTimeout, RegistrationInvalidError, RegistrationMissingError, REGISTRATION_FILE_TYPES, REGISTRATION_TIMEOUTS, registrationInput, registrationSignal, settleAll, throwDiscardFailures, type CarrierRegistration, type NumberRegistrar, type RegistrationDocument, type RegistrationField, type RegistrationRequirements, type RegistrationState, type RegistrationSubmission, type RegistrationTimeouts } from "../telephony/numberRegistration";
 import type { NumberKind } from "../telephony/types";
 
 type Fetch = typeof fetch;
@@ -12,16 +12,24 @@ type DocumentRequirement = { name?: string; requirement_name?: string; descripti
 type Regulation = { sid?: string; requirements?: { end_user?: Array<{ fields?: string[]; detailed_fields?: DetailedField[] }>; supporting_document?: DocumentRequirement[][] } };
 type Evaluation = { status?: string; results?: Array<{ passed?: boolean; requirement_name?: string; failure_reason?: string; invalid?: Array<{ object_field?: string; failure_reason?: string }> }> };
 
-/** Twilio answered an error status. */
+/**
+ * Twilio answered an error status. The message names the status and Twilio's
+ * error code, never Twilio's own message, which can quote a submitted value
+ * such as a name or an ID number into the logs.
+ */
 export class TwilioRegulatoryError extends Error {
   readonly status: number;
   readonly code: number | undefined;
   constructor(status: number, body: { code?: number; message?: string } | null, path: string) {
-    super(`Twilio ${path} answered ${status}${body?.message ? `: ${body.message}` : "."}`);
+    super(`Twilio ${path} answered ${status}${typeof body?.code === "number" ? ` with error ${body.code}` : ""}.`);
     this.name = "TwilioRegulatoryError";
     this.status = status;
     this.code = body?.code;
   }
+}
+
+function notFound(error: unknown): boolean {
+  return error instanceof TwilioRegulatoryError && error.status === 404;
 }
 
 function numberType(kind: NumberKind): string {
@@ -72,13 +80,20 @@ export function twilioRequirements(regulation: Regulation, input: { countryCode:
  * It talks to the API over fetch, as the SDK has no upload for supporting
  * documents.
  */
-export function createTwilioRegistrar(config: { accountSid: string; authToken: string; email?: string | undefined; fetch?: Fetch }): NumberRegistrar {
+export function createTwilioRegistrar(config: { accountSid: string; authToken: string; email?: string | undefined; fetch?: Fetch; timeouts?: RegistrationTimeouts }): NumberRegistrar {
   const call = config.fetch ?? ((...args: Parameters<Fetch>) => fetch(...args));
+  const timeouts = config.timeouts ?? REGISTRATION_TIMEOUTS;
   const authorization = `Basic ${Buffer.from(`${config.accountSid}:${config.authToken}`).toString("base64")}`;
   const addresses = `https://api.twilio.com/2010-04-01/Accounts/${config.accountSid}/Addresses`;
 
-  async function request<T>(method: string, url: string, body?: URLSearchParams | FormData): Promise<T> {
-    const response = await call(url, { method, headers: { authorization, ...(body instanceof URLSearchParams ? { "content-type": "application/x-www-form-urlencoded" } : {}) }, ...(body ? { body } : {}) });
+  /**
+   * Every call has a limit, an upload a longer one. A submission's calls also
+   * pass its deadline, but its cleanup doesn't, so the cleanup still runs
+   * after a timeout.
+   */
+  async function request<T>(method: string, url: string, body?: URLSearchParams | FormData, deadline?: AbortSignal): Promise<T> {
+    const signal = registrationSignal(body instanceof FormData ? timeouts.uploadMs : timeouts.requestMs, deadline);
+    const response = await call(url, { method, signal, headers: { authorization, ...(body instanceof URLSearchParams ? { "content-type": "application/x-www-form-urlencoded" } : {}) }, ...(body ? { body } : {}) });
     const text = await response.text();
     const parsed = text ? JSON.parse(text) as T & { code?: number; message?: string } : null;
     if (!response.ok) throw new TwilioRegulatoryError(response.status, parsed, new URL(url).pathname);
@@ -90,9 +105,9 @@ export function createTwilioRegistrar(config: { accountSid: string; authToken: s
     return body;
   };
 
-  async function regulation(input: { countryCode: string; kind: NumberKind }): Promise<Regulation> {
+  async function regulation(input: { countryCode: string; kind: NumberKind }, deadline?: AbortSignal): Promise<Regulation> {
     const query = new URLSearchParams({ IsoCountry: input.countryCode.toUpperCase(), NumberType: numberType(input.kind), EndUserType: "business", IncludeConstraints: "true" });
-    const found = (await request<{ results?: Regulation[] }>("GET", `${NUMBERS}/Regulations?${query}`)).results?.[0];
+    const found = (await request<{ results?: Regulation[] }>("GET", `${NUMBERS}/Regulations?${query}`, undefined, deadline)).results?.[0];
     if (!found) throw new Error(`Twilio has no business regulation for ${input.kind} numbers in ${input.countryCode.toUpperCase()}.`);
     return found;
   }
@@ -109,19 +124,20 @@ export function createTwilioRegistrar(config: { accountSid: string; authToken: s
     carrier: "twilio",
     requirements: async (input) => twilioRequirements(await regulation(input), input),
     submit: async (input: RegistrationSubmission) => {
-      const read = await regulation(input);
-      const requirements = twilioRequirements(read, input);
-      const endUserKeys = new Set(read.requirements?.end_user?.[0]?.fields ?? []);
-      const regulationDocuments = read.requirements?.supporting_document?.map((alternatives) => alternatives[0]) ?? [];
+      const deadline = AbortSignal.timeout(timeouts.submitMs);
       const created: CarrierRegistration & { endUserId?: string } = { registrationId: "", documentIds: [] };
       try {
+        const read = await regulation(input, deadline);
+        const requirements = twilioRequirements(read, input);
+        const endUserKeys = new Set(read.requirements?.end_user?.[0]?.fields ?? []);
+        const regulationDocuments = read.requirements?.supporting_document?.map((alternatives) => alternatives[0]) ?? [];
         if (requirements.address) {
           if (!input.address) throw new RegistrationInvalidError(["address"]);
-          created.addressId = (await request<{ sid: string }>("POST", `${addresses}.json`, form({ CustomerName: input.businessName, FriendlyName: input.label, Street: input.address.street, City: input.address.city, Region: input.address.region ?? input.address.city, PostalCode: input.address.postalCode, IsoCountry: input.address.countryCode.toUpperCase() }))).sid;
+          created.addressId = (await request<{ sid: string }>("POST", `${addresses}.json`, form({ CustomerName: input.businessName, FriendlyName: input.label, Street: input.address.street, City: input.address.city, Region: input.address.region ?? input.address.city, PostalCode: input.address.postalCode, IsoCountry: input.address.countryCode.toUpperCase() }), deadline)).sid;
         }
         const values: Record<string, string> = { ...input.fields, business_name: input.businessName };
         const endUserAttributes = Object.fromEntries(Object.entries(values).filter(([key]) => endUserKeys.has(key)));
-        created.endUserId = (await request<{ sid: string }>("POST", `${NUMBERS}/EndUsers`, form({ FriendlyName: input.label, Type: "business", Attributes: JSON.stringify(endUserAttributes) }))).sid;
+        created.endUserId = (await request<{ sid: string }>("POST", `${NUMBERS}/EndUsers`, form({ FriendlyName: input.label, Type: "business", Attributes: JSON.stringify(endUserAttributes) }), deadline)).sid;
         for (const document of input.documents) {
           const accepted = regulationDocuments.find((requirement) => requirement?.requirement_name === document.key)?.accepted_documents?.find((type) => type.type === document.type);
           if (!accepted) throw new RegistrationInvalidError([document.key]);
@@ -135,33 +151,36 @@ export function createTwilioRegistrar(config: { accountSid: string; authToken: s
           upload.set("Type", document.type);
           upload.set("Attributes", JSON.stringify(attributes));
           upload.set("File", new Blob([new Uint8Array(document.file.bytes)], { type: document.file.contentType }), document.file.name);
-          created.documentIds.push((await request<{ sid: string }>("POST", UPLOAD, upload)).sid);
+          created.documentIds.push((await request<{ sid: string }>("POST", UPLOAD, upload, deadline)).sid);
         }
-        created.registrationId = (await request<{ sid: string }>("POST", `${NUMBERS}/Bundles`, form({ FriendlyName: input.label, Email: config.email, StatusCallback: input.statusCallbackUrl, IsoCountry: input.countryCode.toUpperCase(), NumberType: numberType(input.kind), EndUserType: "business" }))).sid;
-        for (const objectSid of [created.endUserId, ...created.documentIds]) await request("POST", `${NUMBERS}/Bundles/${created.registrationId}/ItemAssignments`, form({ ObjectSid: objectSid }));
-        const evaluation = await request<Evaluation>("POST", `${NUMBERS}/Bundles/${created.registrationId}/Evaluations`, form({}));
+        created.registrationId = (await request<{ sid: string }>("POST", `${NUMBERS}/Bundles`, form({ FriendlyName: input.label, Email: config.email, StatusCallback: input.statusCallbackUrl, IsoCountry: input.countryCode.toUpperCase(), NumberType: numberType(input.kind), EndUserType: "business" }), deadline)).sid;
+        for (const objectSid of [created.endUserId, ...created.documentIds]) await request("POST", `${NUMBERS}/Bundles/${created.registrationId}/ItemAssignments`, form({ ObjectSid: objectSid }), deadline);
+        const evaluation = await request<Evaluation>("POST", `${NUMBERS}/Bundles/${created.registrationId}/Evaluations`, form({}), deadline);
         if (evaluation.status !== "compliant") throw new RegistrationInvalidError((await flaggedBy(created.registrationId, evaluation)).flagged);
-        await request("POST", `${NUMBERS}/Bundles/${created.registrationId}`, form({ Status: "pending-review" }));
+        await request("POST", `${NUMBERS}/Bundles/${created.registrationId}`, form({ Status: "pending-review" }), deadline);
         return created;
       } catch (error) {
-        await registrar.discard(created);
-        throw error;
+        await registrar.discard(created).catch(() => undefined);
+        throw asRegistrationTimeout(error, "Twilio");
       }
     },
     status: async ({ registrationId }): Promise<RegistrationState> => {
-      const bundle = await request<{ status?: string }>("GET", `${NUMBERS}/Bundles/${registrationId}`);
+      const bundle = await request<{ status?: string }>("GET", `${NUMBERS}/Bundles/${registrationId}`).catch((error: unknown) => {
+        throw notFound(error) ? new RegistrationMissingError(registrationId, error) : error;
+      });
       if (bundle.status === "twilio-approved" || bundle.status === "provisionally-approved") return { status: "approved", flagged: [] };
       if (bundle.status === "twilio-rejected") return { status: "rejected", ...await flaggedBy(registrationId).catch(() => ({ flagged: [] })) };
       return { status: "in_review", flagged: [] };
     },
     discard: async (registration) => {
-      await settleAll([
+      const failures = await settleAll([
         ...(registration.registrationId ? [() => request("DELETE", `${NUMBERS}/Bundles/${registration.registrationId}`)] : []),
         ...(registration.endUserId ? [() => request("DELETE", `${NUMBERS}/EndUsers/${registration.endUserId}`)] : []),
         ...registration.documentIds.map((sid) => () => request("DELETE", `${NUMBERS}/SupportingDocuments/${sid}`)),
-      ]);
+      ], notFound);
       // Twilio refuses to delete an address a document still names, so it goes last.
-      if (registration.addressId) await settleAll([() => request("DELETE", `${addresses}/${registration.addressId}.json`)]);
+      if (registration.addressId) failures.push(...await settleAll([() => request("DELETE", `${addresses}/${registration.addressId}.json`)], notFound));
+      throwDiscardFailures(failures);
     },
   };
   return registrar;

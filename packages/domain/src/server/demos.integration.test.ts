@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { businessMemberships, businesses, createDatabaseClient, prospectDemos, users, type Database, type DatabaseTransaction } from "@lobbystack/db";
+import { agents, businessMemberships, businesses, createDatabaseClient, prospectDemos, users, type Database, type DatabaseTransaction } from "@lobbystack/db";
 
 import { HOST_BRAND_SCOPE } from "./businessAccess";
 import { claimProspectDemo, createProspectDemo, expireProspectDemos, getProspectDemoStatus, listProspectDemos, revokeProspectDemo } from "./demos";
@@ -81,6 +81,17 @@ async function switcherBusinessIds(tx: DatabaseTransaction, userId: string) {
 }
 
 describe.skipIf(!testUrl)("prospect demo operator membership against dedicated PostgreSQL roles", () => {
+  it("starts a demo's agent on a native voice for the demo's language", async () => {
+    await rollbackTest(async (tx) => {
+      const { operatorUserId } = await operatorWithWorkspace(tx);
+      for (const [locale, voice] of [["fr", "brise"], ["es", "luciernaga"], ["en", "marin"]] as const) {
+        const demo = await asApp(tx, () => createProspectDemo({ db: asDb(tx) }, { operatorUserId, name: `Demo ${randomUUID()}`, websiteUrl: "https://example.com", locale, suggestedPrompts: ["What do you offer?", "Can I get a quote?"] }));
+        const [agent] = await tx.select({ voice: agents.voice }).from(agents).where(eq(agents.businessId, demo.businessId));
+        expect([locale, agent?.voice]).toEqual([locale, voice]);
+      }
+    });
+  });
+
   it("removes the operator from a revoked demo and keeps the demo in its demo list", async () => {
     await rollbackTest(async (tx) => {
       const { operatorUserId, ownBusinessId } = await operatorWithWorkspace(tx);

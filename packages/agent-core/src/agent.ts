@@ -93,9 +93,22 @@ function savedOnly(step: AgentStep | undefined): boolean {
   return Boolean(step?.toolCalls.length) && step!.toolCalls.every((call) => call.toolName === SAVE_TOOL);
 }
 
-/** The lookup steps, plus one for saving the question. */
+/** A step whose save the tool refused, because no search ran first. */
+function saveRefused(step: AgentStep): boolean {
+  return (step.toolResults ?? []).some((result) => result.toolName === SAVE_TOOL && (result.output as { ok?: unknown } | null)?.ok === false);
+}
+
+/** A step that saved the question. */
+function savedQuestion(step: AgentStep | undefined): boolean {
+  return savedOnly(step) && !saveRefused(step!);
+}
+
+/**
+ * The lookup steps, plus one for each save: a refused save and the save after
+ * it each take a step, and the reply still gets its own.
+ */
 function stepBudget(steps: ReadonlyArray<AgentStep>): number {
-  return LOOKUP_STEPS + (steps.some(savedOnly) ? 1 : 0);
+  return LOOKUP_STEPS + Math.min(2, steps.filter(savedOnly).length);
 }
 
 /**
@@ -104,7 +117,7 @@ function stepBudget(steps: ReadonlyArray<AgentStep>): number {
  * write the reply again.
  */
 function repliedWhileSaving(step: AgentStep | undefined): boolean {
-  return savedOnly(step) && step!.text.trim() !== "" && !(step!.toolResults ?? []).some((result) => (result.output as { ok?: unknown } | null)?.ok === false);
+  return savedQuestion(step) && step!.text.trim() !== "";
 }
 
 /** A step that searched the business's knowledge. */
@@ -114,11 +127,12 @@ function searched(step: AgentStep): boolean {
 
 /**
  * The tools a written reply's last step may still call: only the save, once,
- * and only after a search, since the tool refuses one without.
+ * and only after a search, since the tool refuses one without. A save refused
+ * earlier doesn't count, so a search after it can still lead to one.
  */
 function lastStepTools(steps: ReadonlyArray<AgentStep>, stepNumber: number, canSave: boolean): { toolChoice: "none" } | { activeTools: string[] } | undefined {
   if (stepNumber < stepBudget(steps) - 1) return undefined;
-  return canSave && !steps.some(savedOnly) && steps.some(searched) ? { activeTools: [SAVE_TOOL] } : { toolChoice: "none" };
+  return canSave && !steps.some(savedQuestion) && steps.some(searched) ? { activeTools: [SAVE_TOOL] } : { toolChoice: "none" };
 }
 
 // A tool that answers { ok: false } refused before it changed anything.

@@ -40,9 +40,15 @@ type AuraVoiceDemoProps = {
     startCall: () => Promise<void>;
   }) => void;
   onCallEnded?: () => void;
-  /** Offered when the workspace has used its voice minutes, for a workspace that can buy more. */
+  /** Offered when the workspace has used its voice minutes or its calls at once, for a workspace that can buy more. */
   onUpgrade?: () => void;
+  /** The refusals that offer `onUpgrade`: both by default. Starter offers it only for calls at once, since its spending cap covers minutes. */
+  upgradeOn?: readonly UpgradeReason[];
 };
+
+/** The refusals a bigger plan lifts. */
+export type UpgradeReason = "voiceLimitReached" | "callsAtLimit";
+const ALL_UPGRADE_REASONS: readonly UpgradeReason[] = ["voiceLimitReached", "callsAtLimit"];
 
 function getButtonLabelKey(
   status: WebVoiceWidgetStatus,
@@ -79,6 +85,7 @@ export function AuraVoiceDemo({
   onRegisterControls,
   onCallEnded,
   onUpgrade,
+  upgradeOn = ALL_UPGRADE_REASONS,
 }: AuraVoiceDemoProps) {
   const { t } = useTranslation("common");
   const call = useWebVoiceCall({
@@ -180,7 +187,7 @@ export function AuraVoiceDemo({
           {statusMessage}
         </p>
       ) : null}
-      {(errorKey === "voiceLimitReached" || errorKey === "callsAtLimit") && onUpgrade ? (
+      {errorKey && (upgradeOn as readonly string[]).includes(errorKey) && onUpgrade ? (
         <Button className="mt-3 cursor-pointer rounded-full" onClick={onUpgrade} size="sm" type="button" variant="secondary">
           {t("testCall.upgrade")}
         </Button>

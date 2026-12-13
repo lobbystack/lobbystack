@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OnboardingBrandSurface } from "./onboarding-brand-surface";
 
-const router = vi.hoisted(() => ({ push: vi.fn(), prefetch: vi.fn() }));
+const router = vi.hoisted(() => ({ replace: vi.fn(), prefetch: vi.fn() }));
 const branding = vi.hoisted(() => ({ appName: "LobbyStack", logoUrl: null as string | null, ready: true, setBranding: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
@@ -40,7 +40,7 @@ describe("brand onboarding", () => {
     await userEvent.upload(screen.getByLabelText("brand.logoLabel"), new File([PNG], "logo.png", { type: "image/png" }));
     await waitFor(() => expect(screen.getByLabelText("Acme Desk").querySelector("img")?.getAttribute("src")).toBe("blob:logo"));
     await userEvent.click(screen.getByRole("button", { name: "brand.continue" }));
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/onboarding/business"));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/onboarding/business"));
     expect(posts(fetchMock)).toEqual([["/api/branding/initial", { appName: "Acme Desk", logo: Buffer.from(PNG).toString("base64") }]]);
     expect(branding.setBranding).toHaveBeenCalledWith({ appName: "Acme Desk", logoUrl: "/api/branding/logo?v=abc" });
   });
@@ -62,7 +62,7 @@ describe("brand onboarding", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderSurface({ askAppName: true, askLogo: true });
     await userEvent.click(screen.getByRole("button", { name: "brand.skip" }));
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/onboarding/business"));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/onboarding/business"));
     expect(posts(fetchMock)).toEqual([["/api/branding/initial", {}]]);
   });
 
@@ -76,9 +76,9 @@ describe("brand onboarding", () => {
     await userEvent.click(screen.getByRole("button", { name: "brand.continue" }));
     expect(await screen.findByRole("status")).toHaveProperty("textContent", "brand.errors.closed");
     await waitFor(() => expect(branding.setBranding).toHaveBeenCalledWith({ appName: "Other Desk", logoUrl: null }));
-    expect(router.push).not.toHaveBeenCalled();
+    expect(router.replace).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole("button", { name: "brand.continue" }));
-    expect(router.push).toHaveBeenCalledWith("/onboarding/business");
+    expect(router.replace).toHaveBeenCalledWith("/onboarding/business");
   });
 
   it("explains a name the server refused", async () => {
@@ -87,6 +87,6 @@ describe("brand onboarding", () => {
     await userEvent.type(screen.getByLabelText("brand.nameLabel"), "Acme Desk");
     await userEvent.click(screen.getByRole("button", { name: "brand.continue" }));
     expect(await screen.findByText("brand.errors.appName")).toBeTruthy();
-    expect(router.push).not.toHaveBeenCalled();
+    expect(router.replace).not.toHaveBeenCalled();
   });
 });

@@ -119,7 +119,7 @@ The answer gap skips caller speech that ended while the agent was still talking,
 - `conversation.team_requested`: a website visitor asked for a person and the team was alerted.
 - `conversation.team_joined`: a team member replied or pressed Join while the visitor waited. `waitSeconds` is how long the visitor waited.
 - `conversation.team_request_expired`: nobody joined in time, so the agent took the chat back.
-- `conversation.agent_reply_finished`: the agent finished one written reply on the website chat, Instagram or a text message. `channel` is `web_chat`, `instagram` or `sms`. `finishReason` comes from the model's last step: `stop` for a full reply, `length` when the output cap cut it, `tool-calls` or `content-filter`. It reads `error` when the generation failed and `aborted` when the visitor left before the model finished. `visitorLeft` is true when the website visitor left mid-reply, so the reply saved is the part they saw. It carries `steps` (model calls), `outputTokens` and `reasoningTokens` when the provider reports them (both summed over the steps, reasoning included in output), and `durationMs`. It never carries the reply, the visitor's message or who they are. The dashboard's test chat doesn't send it.
+- `conversation.agent_reply_finished`: the agent finished one written reply on the website chat, Instagram or a text message. `channel` is `web_chat`, `instagram` or `sms`. `finishReason` comes from the model's last step: `stop` for a full reply, `length` when the output cap cut it, `interrupted` when the provider's stream ended without saying it was done, `tool-calls` or `content-filter`. It reads `error` when the generation failed and `aborted` when the visitor left before the model finished. `visitorLeft` is true when the website visitor left mid-reply, so the reply saved is the part they saw. It carries `steps` (model calls), `outputTokens` and `reasoningTokens` when the provider reports them (both summed over the steps, reasoning included in output), and `durationMs`, the time the generation took, not counting the write that saves the reply. It never carries the reply, the visitor's message or who they are. The dashboard's test chat doesn't send it.
 
 ### Appointment events
 
@@ -173,6 +173,8 @@ The answer gap skips caller speech that ended while the agent was still talking,
 
 `billing.website_chat_refused` fires when the chat route turns a visitor's website chat message away on the business's limits, before anything saves the message. `reason` is `message_cap` when the conversation already has its plan's visitor messages, `ai_spend_cap` when the month's chat replies cost the plan's AI cap, or `chat_allowance` when the month's conversations are used up. It also carries `plan`, and never the message or the visitor. Rate limit refusals don't record it.
 
+`billing.conversations_allowance_reached` fires once a month per allowance, when a paid business's conversations reach its plan's monthly allowance and it can keep going past it. It's recorded in the transaction that counts the conversation, along with the bell item and the alert emails to the team. It carries `plan` and `included`, the allowance. A plan change mid-month records it again at the new allowance. Free stops at its allowance and never records it.
+
 - `billing.subscription_started`
 - `billing.subscription_canceled`
 - `billing.package_subscription_started`
@@ -182,6 +184,7 @@ The answer gap skips caller speech that ended while the agent was still talking,
 - `billing.number_registration_decided`
 - `billing.number_registration_number_bought`
 - `billing.website_chat_refused`
+- `billing.conversations_allowance_reached`
 
 ### Operations events
 

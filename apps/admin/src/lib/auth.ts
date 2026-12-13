@@ -10,7 +10,7 @@ import { and, eq, isNotNull, sql } from "drizzle-orm";
 
 import { assertDatabaseRole, enqueueOutbox, withBusinessTransaction } from "@lobbystack/db";
 import { accounts, passkeys, sessions, users, verifications } from "@lobbystack/db";
-import { partnerFeatures } from "@lobbystack/shared";
+import { partnerFeatures, refusesReservedEmail } from "@lobbystack/shared";
 
 import { configuredAppOrigins } from "./app-origins";
 import { isPasskeyPath, isPasskeyRegistrationPath, passkeyAllowed, passkeyRpId } from "./passkey";
@@ -592,6 +592,10 @@ function createAuth(adapterDatabase?: Parameters<typeof drizzleAdapter>[0]) {
         }
         if (ctx.path !== "/sign-up/email") {
           return;
+        }
+        // The mail provider rejects reserved domains such as example.com, so the verification code could never arrive.
+        if (typeof ctx.body?.email === "string" && refusesReservedEmail(ctx.body.email)) {
+          throw new APIError("BAD_REQUEST", { code: "INVALID_EMAIL", message: "Invalid email address." });
         }
         const token = typeof ctx.body?.turnstileToken === "string"
           ? ctx.body.turnstileToken

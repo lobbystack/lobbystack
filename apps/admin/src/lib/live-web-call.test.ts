@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => ({
   transaction: vi.fn(),
   resolveWebVoiceAccess: vi.fn(),
   verifyWidgetSessionToken: vi.fn(),
-  widgetKey: { status: "active", allowedOrigins: ["https://client.example"] } as { status: string; allowedOrigins: string[] } | undefined,
+  widgetKey: { status: "active", allowedOrigins: ["https://client.example"] } as { status: string; allowedOrigins: string[]; keyHash?: string } | undefined,
 }));
 
 vi.mock("./api-helpers", () => ({ getWorkerDatabase: () => ({ db: {} }) }));
@@ -84,6 +84,17 @@ describe("resolveLiveWebCallAccess", () => {
     mocks.verifyWidgetSessionToken.mockReturnValue({ businessId: "biz_2", widgetKeyId: "key_1", visitorId: "visitor_1", origin: "https://client.example" });
     await expect(resolveLiveWebCallAccess(request({ authorization: "Bearer token", "x-widget-parent-origin": "https://client.example" }), { sdp: "v=0", widgetId: "lobbystack-widget", visitorId: "visitor_1" }))
       .resolves.toMatchObject({ businessId: "biz_2", origin: "https://client.example", widgetId: "lobbystack-widget", visitorId: "visitor_1", dashboardTestCall: false });
+  });
+
+  it("marks LobbyStack's own chat on its site, and no other widget, for the country rule", async () => {
+    const { hashWidgetKey } = await import("./widget-keys");
+    const { MARKETING_CHAT_WIDGET_KEY } = await import("@/marketing/lib/chat-widget");
+    mocks.verifyWidgetSessionToken.mockReturnValue({ businessId: "biz_2", widgetKeyId: "key_1", visitorId: "visitor_1", origin: "https://client.example" });
+    const call = () => resolveLiveWebCallAccess(request({ authorization: "Bearer token", "x-widget-parent-origin": "https://client.example" }), { sdp: "v=0", widgetId: "lobbystack-widget", visitorId: "visitor_1" });
+    mocks.widgetKey = { status: "active", allowedOrigins: ["https://client.example"], keyHash: hashWidgetKey(MARKETING_CHAT_WIDGET_KEY) };
+    await expect(call()).resolves.toMatchObject({ hostSiteWidget: true });
+    mocks.widgetKey = { status: "active", allowedOrigins: ["https://client.example"], keyHash: hashWidgetKey("wk_live_customer") };
+    await expect(call()).resolves.not.toHaveProperty("hostSiteWidget");
   });
 
   it("rejects a widget token presented from a different page", async () => {

@@ -52,6 +52,21 @@ describe("the phone menu sheet", () => {
     expect(account.querySelectorAll("[data-sidebar=menu]")).toHaveLength(1);
   });
 
+  it("puts the partner console first for a partner member, outside the account menu, and opens it", async () => {
+    renderWithShell(() => <MobileNavigation partnerConsole user={{ email: "operator@example.invalid", name: "Operator" }} />);
+    const sheet = await openMenu();
+    expect(sheet.querySelector("[data-menu-level]")!.querySelector("[data-sidebar=menu-button]")?.textContent).toBe("sidebar.partnerConsole");
+    expect(within(within(sheet).getByRole("group", { name: "accountMenu" })).queryByText("sidebar.partnerConsole")).toBeNull();
+    await userEvent.click(within(sheet).getByRole("link", { name: "sidebar.partnerConsole" }));
+    await waitFor(() => expect(route.router.push).toHaveBeenCalledWith("/partner"));
+  });
+
+  it("shows no partner console to someone with no partner membership", async () => {
+    setup();
+    const sheet = await openMenu();
+    expect(within(sheet).queryByRole("link", { name: "sidebar.partnerConsole" })).toBeNull();
+  });
+
   it("drills into Settings and Business with a back row, as the sidebar does", async () => {
     setup();
     const sheet = await openMenu();

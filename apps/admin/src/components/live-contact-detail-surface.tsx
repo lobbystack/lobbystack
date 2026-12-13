@@ -39,7 +39,7 @@ import { formatDateTime, intlLocale, formatRelativeTime } from "@/lib/locale";
 import { requestJson } from "@/lib/request-json";
 import { getChannelLabel, getContactChannels, getContactDisplayName, hasDisplayablePhone, normalizeChannel } from "@/lib/contact-display";
 import { formatPhoneNumberDisplay } from "@/lib/phone";
-import { EditContactDialog } from "@/components/edit-contact-dialog";
+import { EditContactDialog, type EditableContactAddress } from "@/components/edit-contact-dialog";
 import { Status } from "@/components/ui/status";
 import { appointmentStatusVariant, callOutcomeVariant, CONTACT_STATUS_VARIANTS } from "@/lib/status-variants";
 
@@ -60,6 +60,8 @@ type Detail = {
   } | null;
   /** Stored channel values the contact used; older API responses omit it. */
   channels?: string[];
+  /** The contact's postal address; older API responses omit it. */
+  address?: EditableContactAddress | null;
   /** The contact's keypad PIN for appointment changes; older API responses omit it. */
   passcode?: ContactPasscodeStatus;
   calls: Array<{ id: string; status: string; disposition: string | null; transport: string; startedAt: string; endedAt: string | null; providerDurationSeconds: number | null }>;
@@ -67,6 +69,13 @@ type Detail = {
   appointments: Array<{ id: string; startsAt: string; endsAt: string; timezone: string; status: string; sourceChannel: string; calendarSyncState: string; serviceName: string; staffName: string }>;
   activityCounts: { calls: number; messages: number; appointments: number; conversations: number };
 };
+
+/** The address on separate lines: street lines, then city, region and postal code, then the country's name. */
+function formatAddress(address: EditableContactAddress, locale: string): string {
+  const place = [[address.city, address.region].filter(Boolean).join(", "), address.postalCode].filter(Boolean).join(" ");
+  const country = address.country ? new Intl.DisplayNames([intlLocale(locale)], { type: "region", fallback: "code" }).of(address.country) ?? address.country : null;
+  return [...address.lines, place, country].filter(Boolean).join("\n");
+}
 
 function dateTime(value: string, locale: string, dateOnly = false): string {
   return formatDateTime(value, locale, dateOnly ? { dateStyle: "medium" } : { dateStyle: "medium", timeStyle: "short" });
@@ -212,10 +221,10 @@ export function LiveContactDetailSurface({ contactId }: { contactId: string }) {
         </TabsList>
         <TabsContent value="activity"><ActivityTab data={data} locale={i18n.language} /></TabsContent>
         <TabsContent value="appointments"><AppointmentsTab appointments={data.appointments} locale={i18n.language} /></TabsContent>
-        <TabsContent value="details"><DetailsTab businessId={business!.businessId} canMutate={canMutate} contact={contact} copiedField={copiedField} locale={i18n.language} onCopy={copy} passcode={data.passcode} /></TabsContent>
+        <TabsContent value="details"><DetailsTab address={data.address ?? null} businessId={business!.businessId} canMutate={canMutate} contact={contact} copiedField={copiedField} locale={i18n.language} onCopy={copy} passcode={data.passcode} /></TabsContent>
       </Tabs>
 
-      <EditContactDialog businessId={business!.businessId} contact={editing ? contact : null} onOpenChange={(open) => { if (!open) setEditing(false); }} />
+      <EditContactDialog address={data.address ?? null} businessId={business!.businessId} contact={editing ? contact : null} onOpenChange={(open) => { if (!open) setEditing(false); }} />
       <ConfirmActionDialog pendingLabel={t(contact.operatorBlockedAt ? "common:pending.unblocking" : "common:pending.blocking")} cancelLabel={t("detail.blocking.cancel")} confirmLabel={contact.operatorBlockedAt ? t("detail.blocking.unblockConfirm") : t("detail.blocking.blockConfirm")} confirmVariant={contact.operatorBlockedAt ? "default" : "destructive"} description={contact.operatorBlockedAt ? undefined : t("detail.blocking.blockDescription")} onConfirm={async () => { await updateBlock.mutateAsync(!contact.operatorBlockedAt); }} onOpenChange={(open) => { if (!updateBlock.isPending) setBlockDialogOpen(open); }} open={blockDialogOpen} pending={updateBlock.isPending} title={contact.operatorBlockedAt ? t("detail.blocking.unblockTitle") : t("detail.blocking.blockTitle")} />
       <ConfirmActionDialog pendingLabel={t("common:pending.deleting")} confirmVariant="destructive" cancelLabel={t("table.actions.deleteCancel")} confirmLabel={t("table.actions.deleteConfirm")} description={t("table.actions.deleteDescription")} onConfirm={async () => { await remove.mutateAsync(); }} onOpenChange={(open) => { if (!remove.isPending) setDeleteDialogOpen(open); }} open={deleteDialogOpen} pending={remove.isPending} title={t("table.actions.deleteTitle")} />
     </div>
@@ -263,11 +272,11 @@ function AppointmentsTab({ appointments, locale }: { appointments: Detail["appoi
   return <div className="flex flex-col gap-3 py-4">{appointments.map((appointment) => <Surface className="flex flex-col gap-3 px-4 py-3" key={appointment.id}><div className="flex items-start justify-between gap-3"><div className="flex flex-col gap-0.5"><span className="type-item-title">{appointment.serviceName ?? "—"}</span>{appointment.staffName ? <span className="type-body-muted">{t("detail.activity.withStaff", { staff: appointment.staffName })}</span> : null}</div><Status variant={appointmentStatusVariant(appointment.status)}>{appointmentStatusLabel(appointment.status, t)}</Status></div><Separator /><div className="grid grid-cols-2 gap-4 sm:grid-cols-3"><div className="flex flex-col gap-0.5"><span className="type-meta">{t("detail.appointments.dateTime")}</span><span className="type-body">{dateTime(appointment.startsAt, locale)}</span></div><div className="flex flex-col gap-0.5"><span className="type-meta">{t("detail.appointments.syncState")}</span><span className="type-body">{calendarSyncStateLabel(appointment.calendarSyncState, t)}</span></div><div className="flex flex-col gap-0.5"><span className="type-meta">{t("detail.appointments.channel")}</span><span className="type-body">{getChannelLabel(appointment.sourceChannel, t)}</span></div></div></Surface>)}</div>;
 }
 
-function DetailsTab({ businessId, canMutate, contact, copiedField, locale, onCopy, passcode }: { businessId: string; canMutate: boolean; contact: NonNullable<Detail["contact"]>; copiedField: string | null; locale: string; onCopy: (text: string, field: string) => void; passcode: Detail["passcode"] }) {
+function DetailsTab({ address, businessId, canMutate, contact, copiedField, locale, onCopy, passcode }: { address: EditableContactAddress | null; businessId: string; canMutate: boolean; contact: NonNullable<Detail["contact"]>; copiedField: string | null; locale: string; onCopy: (text: string, field: string) => void; passcode: Detail["passcode"] }) {
   const { t } = useTranslation("contacts");
   const displayId = contact.legacyConvexId ?? contact.id;
   return <div className="py-4"><Surface className="flex flex-col">
-    <DetailSection className="ph-mask" title={t("detail.details.contactInfoTitle")}><DescriptionList rows={[[t("detail.details.name"), contact.name ?? t("detail.details.notSet")], [t("detail.details.phone"), hasDisplayablePhone(contact.phone) ? formatPhoneNumberDisplay(contact.phone, locale) : t("detail.details.notSet")], [t("detail.details.email"), contact.email ?? t("detail.details.notSet")], [t("detail.details.timezone"), contact.timezone ?? t("detail.details.notSet")], [t("detail.details.preferredLocale"), contact.preferredLocale ? new Intl.DisplayNames([intlLocale(locale)], { type: "language" }).of(contact.preferredLocale) ?? contact.preferredLocale : t("detail.details.notSet")]]} /></DetailSection>
+    <DetailSection className="ph-mask" title={t("detail.details.contactInfoTitle")}><DescriptionList rows={[[t("detail.details.name"), contact.name ?? t("detail.details.notSet")], [t("detail.details.phone"), hasDisplayablePhone(contact.phone) ? formatPhoneNumberDisplay(contact.phone, locale) : t("detail.details.notSet")], [t("detail.details.email"), contact.email ?? t("detail.details.notSet")], [t("detail.details.address"), address ? formatAddress(address, locale) : t("detail.details.notSet")], [t("detail.details.timezone"), contact.timezone ?? t("detail.details.notSet")], [t("detail.details.preferredLocale"), contact.preferredLocale ? new Intl.DisplayNames([intlLocale(locale)], { type: "language" }).of(contact.preferredLocale) ?? contact.preferredLocale : t("detail.details.notSet")]]} /></DetailSection>
     <DetailSection className="border-t" title={t("detail.details.blockingTitle")}><DescriptionList rows={[[t("detail.details.blockingStatus"), contact.operatorBlockedAt ? t("detail.blocking.badge") : t("detail.blocking.active")], [t("detail.details.blockedAt"), contact.operatorBlockedAt ? dateTime(contact.operatorBlockedAt, locale) : t("detail.details.notSet")], [t("detail.details.blockedBy"), t("detail.details.notSet")]]} /></DetailSection>
     <DetailSection className="border-t" title={t("detail.details.smsConsentTitle")}><DescriptionList rows={[[t("detail.details.smsConsentStatus"), contact.smsConsentStatus ? smsConsentStatusLabel(contact.smsConsentStatus, t) : t("detail.details.notSet")], [t("detail.details.smsConsentUpdatedAt"), contact.smsConsentUpdatedAt ? dateTime(contact.smsConsentUpdatedAt, locale) : t("detail.details.notSet")], [t("detail.details.smsConsentSource"), contact.smsConsentSource ?? t("detail.details.notSet")]]} /></DetailSection>
     <ContactPasscodeSection businessId={businessId} canMutate={canMutate} contactId={contact.id} locale={locale} passcode={passcode} />
@@ -276,7 +285,7 @@ function DetailsTab({ businessId, canMutate, contact, copiedField, locale, onCop
 }
 
 function DescriptionList({ rows }: { rows: Array<[string, string]> }) {
-  return <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-3">{rows.map(([label, value]) => <div className="contents" key={label}><dt className="type-meta">{label}</dt><dd className="type-body">{value}</dd></div>)}</dl>;
+  return <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-3">{rows.map(([label, value]) => <div className="contents" key={label}><dt className="type-meta">{label}</dt><dd className="type-body whitespace-pre-line">{value}</dd></div>)}</dl>;
 }
 
 function Empty({ icon: Icon, label }: { icon: typeof Activity; label: string }) {

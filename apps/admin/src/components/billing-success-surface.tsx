@@ -104,7 +104,7 @@ export function BillingSuccessSurface() {
       router.push("/agents/primary/channels/phone");
       return;
     }
-    void advanceOnboarding().then(() => router.push(nextStep.route), () => toast.error(t("common:errors.unexpected")));
+    void advanceOnboarding().then(() => router.replace(nextStep.route), () => toast.error(t("common:errors.unexpected")));
   }
 
   if (!requestId || businesses.isError || (checkout.isError && !checkout.data)) {

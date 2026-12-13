@@ -236,6 +236,8 @@ export const queueForJobType = {
   "instagram.refreshToken": "maintenance",
   "call.syncPrice": "critical",
   "call.saveRecording": "default",
+  // Ends a transferred GPT-Live call's carrier leg once it has run the cap.
+  "call.capTransfer": "critical",
   "live.recoverOrphans": "critical",
   "billing.syncUsage": "critical",
   "billing.reconcile": "default",
@@ -299,6 +301,8 @@ export const queueForJobType = {
   "numberRegistration.sync": "default",
   "numberRegistration.sweep": "maintenance",
   "numberRegistration.purchase": "critical",
+  // What a deleted business's registrations left at the carrier.
+  "numberRegistration.discard": "maintenance",
   "numberTrial.sendEmail": "default",
   "phoneNumber.releaseEmail": "default",
   "prospectDemo.expire": "maintenance",

@@ -100,7 +100,7 @@ Pour les tarifs d'autres services en direct, voyez [combien coûte un service de
 | Messages | E-mail, SMS ou notification dans l'appli | Alerte par e-mail quand il prend un message ; alertes SMS en option |
 | Historique des appels | Transcriptions par IA des appels et des messages vocaux | Enregistrement, transcription et résumé de chaque appel |
 | Autres services | Encaissement, formulaires d'accueil, appels sortants, chat sur le site | Aucun ; il répond aux appels téléphoniques |
-| SMS | Appels et SMS depuis votre numéro professionnel | Confirmation de rendez-vous et rappel 24 heures avant, avec l'accord de l'appelant, vers les numéros américains et canadiens ; l'IA ne répond pas aux SMS |
+| SMS | Appels et SMS depuis votre numéro professionnel | Confirmation de rendez-vous et rappel 24 heures avant, avec l'accord de l'appelant, vers les numéros des États-Unis, du Canada et de Porto Rico ; l'IA ne répond pas aux SMS |
 | Intégrations | « 5000+ » par des intégrations directes et Zapier | API REST et webhooks signés pour six événements |
 | Zones couvertes | États-Unis, Canada et Caraïbes américaines | Numéros aux États-Unis, au Canada, à Porto Rico, au Royaume-Uni, en Australie et en Nouvelle-Zélande |
 | HIPAA | Annonce des services conformes à HIPAA | Aucune revendication HIPAA |

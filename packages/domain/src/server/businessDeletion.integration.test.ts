@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it, vi } from "vitest";
-import { billingAccounts, businessMemberships, businesses, createDatabaseClient, feedbackSubmissions, onboardingNumberClaimEvents, outboxMessages, partners, phoneNumbers, productEvents, providerEvents, services, storageObjects, users, withBusinessTransaction, type Database, type DatabaseTransaction, defaultAgentIdOf } from "@lobbystack/db";
+import { billingAccounts, businessMemberships, businesses, createDatabaseClient, feedbackSubmissions, numberRegistrations, onboardingNumberClaimEvents, outboxMessages, partners, phoneNumbers, productEvents, providerEvents, services, storageObjects, users, withBusinessTransaction, type Database, type DatabaseTransaction, defaultAgentIdOf } from "@lobbystack/db";
 
 import { deleteBusiness } from "./businessDeletion";
 import { readActiveBusinessIdInTransaction } from "./tenancy";
@@ -50,6 +50,9 @@ async function seed(tx: DatabaseTransaction, options: { partnerId?: string } = {
   await tx.insert(providerEvents).values({ provider: "polar", providerEventId: randomUUID(), eventType: "subscription.active", businessId, payload: { phone: "+15550000000" } });
   await tx.insert(productEvents).values({ name: "test", distinctId: "d", businessId, properties: {} });
   await tx.insert(feedbackSubmissions).values({ userId: ownerId, businessId, businessName: "Studio", message: "Hello" });
+  // One registration the carrier holds, and one cut off before it reached the carrier.
+  const [registration] = await tx.insert(numberRegistrations).values({ businessId, createdBy: ownerId, carrier: "twilio", countryCode: "FR", numberKind: "local", status: "rejected", carrierRegistrationId: "BU1", carrierEndUserId: "IT1", carrierAddressId: "AD1", carrierDocumentIds: ["RD1", "RD2"] }).returning({ id: numberRegistrations.id });
+  await tx.insert(numberRegistrations).values({ businessId, createdBy: ownerId, carrier: "twilio", countryCode: "DE", numberKind: "local", status: "submitting" });
   const db = tx as unknown as Database;
   // As the application does: through the app role, so RLS and its grants apply.
   const run = async (userId: string, confirmName = "Studio", revokeSubscription: (id: string) => Promise<void> = async () => undefined) => {
@@ -61,13 +64,13 @@ async function seed(tx: DatabaseTransaction, options: { partnerId?: string } = {
     }
   };
   const exists = async () => (await tx.select({ id: businesses.id }).from(businesses).where(eq(businesses.id, businessId))).length === 1;
-  return { businessId, ownerId, adminId, number: number!, objectKey, run, exists };
+  return { businessId, ownerId, adminId, number: number!, registrationId: registration!.id, objectKey, run, exists };
 }
 
 describe.skipIf(!client)("deleting a business as its owner", () => {
   it("wipes the business and the rows that would outlive it, ends its plan, and queues the number and file cleanup", async () => {
     await rollbackTest(async (tx) => {
-      const { businessId, ownerId, number, objectKey, run, exists } = await seed(tx);
+      const { businessId, ownerId, number, registrationId, objectKey, run, exists } = await seed(tx);
       const revoke = vi.fn(async () => undefined);
       const { releasedNumbers } = await run(ownerId, " Studio ", revoke);
       expect(revoke).toHaveBeenCalledExactlyOnceWith("sub_1");
@@ -82,6 +85,10 @@ describe.skipIf(!client)("deleting a business as its owner", () => {
       const jobs = await tx.select({ topic: outboxMessages.topic, businessId: outboxMessages.businessId, payload: outboxMessages.payload }).from(outboxMessages).where(eq(outboxMessages.dedupeKey, `business:${businessId}:delete-stored-objects:0`));
       expect(jobs).toEqual([{ topic: "privacy.deleteStoredObjects", businessId: null, payload: { objectKeys: [objectKey] } }]);
       expect(await tx.select({ topic: outboxMessages.topic }).from(outboxMessages).where(eq(outboxMessages.dedupeKey, `phone-number:${number.id}:release-deleted`))).toEqual([{ topic: "phoneNumber.releaseDeleted" }]);
+      // What the registration left at the carrier goes too; the one that never reached it has nothing there.
+      const discards = await tx.select({ topic: outboxMessages.topic, dedupeKey: outboxMessages.dedupeKey, payload: outboxMessages.payload }).from(outboxMessages).where(eq(outboxMessages.topic, "numberRegistration.discard"));
+      expect(discards.filter((job) => job.dedupeKey.startsWith(`number-registration:${registrationId}:`))).toEqual([{ topic: "numberRegistration.discard", dedupeKey: `number-registration:${registrationId}:discard-deleted`, payload: { carrier: "twilio", registrationId: "BU1", endUserId: "IT1", addressId: "AD1", documentIds: ["RD1", "RD2"] } }]);
+      expect(await tx.select().from(numberRegistrations).where(eq(numberRegistrations.businessId, businessId))).toEqual([]);
     });
   });
 

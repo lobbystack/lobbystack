@@ -225,6 +225,43 @@ test.describe("an owner in Canada", () => {
       await database.pool.end();
     }
   });
+
+  test("the number step's plans open on monthly prices, and back leaves without bouncing through earlier steps", async ({ page }, testInfo) => {
+    test.setTimeout(120_000);
+    const database = migrator();
+    const email = `${prefix}-${randomUUID()}@example.invalid`;
+    let businessId: string | undefined;
+    try {
+      businessId = await newOwner(page, testInfo, email);
+      const owner = (await database.db.execute<{ id: string }>(sql`select id from public.users where email = ${email}`)).rows[0];
+      await database.db.execute(sql`insert into public.number_trials (business_id, user_id, verified_phone, status) values (${businessId}, ${owner!.id}, '+14165550198', 'reserved')`);
+      await page.getByRole("button", { name: onboarding.website.skip }).click();
+      await expect(page).toHaveURL("/onboarding/language");
+      await page.getByRole("button", { name: onboarding.language.continue }).click();
+      await expect(page).toHaveURL("/onboarding/number");
+      await expect(page.getByText(onboarding.number.planRequired)).toBeVisible();
+
+      // Monthly is selected, with Starter at $30 and Pro at $100; annual is one click away.
+      await expect(page.getByRole("tab", { name: onboarding.plan.billingInterval.monthly })).toHaveAttribute("aria-selected", "true");
+      await expect(page.getByText("$30", { exact: true }).first()).toBeVisible();
+      await expect(page.getByText("$100", { exact: true }).first()).toBeVisible();
+      await page.getByRole("tab", { name: new RegExp(`^${onboarding.plan.billingInterval.annual}`) }).click();
+      await expect(page.getByRole("tab", { name: new RegExp(`^${onboarding.plan.billingInterval.annual}`) })).toHaveAttribute("aria-selected", "true");
+      await expect(page.getByText("$100", { exact: true })).toHaveCount(0);
+
+      // The earlier steps left no history entries, so back doesn't send each one forward to the plans again.
+      const visited: string[] = [];
+      page.on("framenavigated", (frame) => { if (frame === page.mainFrame()) visited.push(new URL(frame.url()).pathname); });
+      await page.goBack();
+      await page.waitForLoadState("load");
+      await page.waitForTimeout(1_500);
+      expect(visited.length).toBeGreaterThan(0);
+      expect(visited.filter((path) => /^\/onboarding\/(business|website|language|reading)/.test(path))).toEqual([]);
+    } finally {
+      await removeFixtures(database, email, businessId);
+      await database.pool.end();
+    }
+  });
 });
 
 test.describe("a business in a country without numbers", () => {

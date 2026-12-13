@@ -3,7 +3,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { and, desc, eq, isNull, sql, type SQL } from "drizzle-orm";
 
 import { agents, businessContextSnapshots, businessMemberships, businesses, calls, defaultAgentOf, enqueueOutbox, knowledgeDocuments, partnerMembers, prospectDemos, services, staff, staffServiceAssignments, websiteIngestionJobs, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
-import { channelRuleTitle, defaultAgentName, defaultCurrencyForTimezone, defaultGreeting, isPartnerAccessLevel, isUuid, normalizeRuntimeLocale, partnerFeatures, partnerOrigin, type PartnerAccessLevel, type PartnerRole } from "@lobbystack/shared";
+import { channelRuleTitle, defaultAgentName, defaultAgentVoice, defaultCurrencyForTimezone, defaultGreeting, isPartnerAccessLevel, isUuid, normalizeRuntimeLocale, partnerFeatures, partnerOrigin, type PartnerAccessLevel, type PartnerRole } from "@lobbystack/shared";
 import { type TelemetryEventName, type TelemetryProperties } from "@lobbystack/telemetry";
 
 import { AuthorizationError } from "../authz";
@@ -301,6 +301,7 @@ async function insertDemoInTransaction(
     tone: "professional and friendly",
     bookingPolicy: PROSPECT_DEMO_BOOKING_POLICY,
     transferMode: "on_request",
+    voice: defaultAgentVoice(locale),
   }).returning({ id: agents.id });
   if (!demoAgent) throw new Error("Demo agent could not be created.");
   // What the demo's agent is told on calls and in texts, as rules kept to those channels.

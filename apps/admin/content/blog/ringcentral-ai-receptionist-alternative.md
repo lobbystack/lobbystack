@@ -134,7 +134,7 @@ RingCentral sells AIR in Canada as a standalone plan or an add-on. In the UK, Au
 
 Prices are in Canadian dollars (C$), British pounds (£) and Australian dollars (A$), from RingCentral's regional pricing pages.
 
-LobbyStack bills in US dollars on every plan: $30 a month for Starter and $100 for Pro. It offers local numbers in the US, Canada, Puerto Rico and New Zealand, and mobile numbers in the UK and Australia. On LobbyStack Cloud, booking confirmations and reminders go only to US and Canadian numbers, and SMS alerts to your team need a US or Canadian mobile. A UK or Australian business still gets its calls answered and booked, but callers with UK or Australian mobiles won't get confirmation or reminder texts.
+LobbyStack bills in US dollars on every plan: $30 a month for Starter and $100 for Pro. It offers local numbers in the US, Canada, Puerto Rico and New Zealand, and mobile numbers in the UK and Australia. On LobbyStack Cloud, booking confirmations, reminders and SMS alerts to your team go to numbers in the US, Canada and Puerto Rico. A UK or Australian business texts from its LobbyStack mobile, so its callers and team in that country get them too. New Zealand numbers don't take texts, so New Zealand callers get no confirmation or reminder texts.
 
 ## How does AIR compare with other phone-system AI receptionists?
 
@@ -179,7 +179,7 @@ LobbyStack fits if you want a lower cost per minute and a free way to test first
 - Free gives you 30 voice minutes a month and a phone number free for 14 days, with no card.
 - Starter costs $30 for 150 minutes, then $0.20 a minute, counted by the second. Calls under 10 seconds and calls the receptionist ends as spam don't count.
 - The receptionist speaks 70+ languages on OpenAI GPT-Live, including Spanish and Serbian.
-- It books into Google Calendar, Cal.com or Calendly and, when the caller agrees, texts a confirmation and a reminder 24 hours before the appointment to US and Canadian numbers.
+- It books into Google Calendar, Cal.com or Calendly and, when the caller agrees, texts a confirmation and a reminder 24 hours before the appointment to US, Canadian and Puerto Rican numbers.
 - Starter includes 20 transfer attempts a month to your transfer number, and the receptionist offers to take a message if a transfer doesn't go through.
 - There's no setup fee on any plan, and you can cancel from billing settings with no cancellation fees.
 - The code is MIT-licensed. You can self-host it with your own OpenAI and Twilio accounts and keep stored recordings and transcripts on servers you control. Twilio and OpenAI still process the live call audio.

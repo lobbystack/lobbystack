@@ -124,6 +124,7 @@ vi.mock("@lobbystack/domain", async () => ({
   ...(await import("../../../../../packages/domain/src/server/publicApi/errors")),
   ...(await import("../../../../../packages/domain/src/server/publicApi/idempotency")),
   ...(await import("../../../../../packages/domain/src/server/publicApi/platformKeys")),
+  ...(await import("../../../../../packages/domain/src/server/publicRefusals")),
   bearerToken: (await import("../../../../../packages/domain/src/server/publicApi/apiKeys")).bearerToken,
   ...domain,
 }));
@@ -1120,7 +1121,10 @@ describe("agent settings", () => {
     const response = await v1.updateReceptionist(call("/receptionist", { method: "PATCH", body: JSON.stringify({ greeting: " Hello. ", booking_mode: "request", voice: "cedar", transfer_number: "+14165550134" }) }));
     expect(response.status).toBe(200);
     expect(domain.updateReceptionistForApi).toHaveBeenCalledWith(expect.anything(), expect.anything(), { greeting: "Hello.", booking_mode: "request", voice: "cedar", transfer_number: "+14165550134" });
-    for (const bad of [{ transfer_mode: "sometimes" }, { voice: "nova" }, { summary: "Mine.", regenerate_summary: true }, { greeting: "" }, { appointment_change_policy: { enabled: false } }, { locale: "fr" }]) {
+    domain.updateReceptionistForApi.mockClear();
+    expect((await v1.updateReceptionist(call("/receptionist", { method: "PATCH", body: JSON.stringify({ voice: "luciernaga" }) }))).status).toBe(200);
+    expect(domain.updateReceptionistForApi).toHaveBeenCalledWith(expect.anything(), expect.anything(), { voice: "luciernaga" });
+    for (const bad of [{ transfer_mode: "sometimes" }, { voice: "nova" }, { voice: "Brise" }, { voice: "luciérnaga" }, { summary: "Mine.", regenerate_summary: true }, { greeting: "" }, { appointment_change_policy: { enabled: false } }, { locale: "fr" }]) {
       expect((await v1.updateReceptionist(call("/receptionist", { method: "PATCH", body: JSON.stringify(bad) }))).status).toBe(400);
     }
     expect(domain.updateReceptionistForApi).toHaveBeenCalledTimes(1);

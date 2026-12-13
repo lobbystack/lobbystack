@@ -251,6 +251,15 @@ export const SCHEMA_MIGRATIONS = [
   "0248_partner_setup_guide.sql",
   "0249_business_pronunciations.sql",
   "0250_city_order_cap_counts_orders.sql",
+  "0251_call_carrier_call_id.sql",
+  "0252_transcript_turn_times.sql",
+  "0253_contact_addresses.sql",
+  "0255_number_trial_marks_drop_unsalted.sql",
+  "0256_number_trial_mark_cleanup.sql",
+  "0257_open_number_registration_businesses.sql",
+  "0258_business_notifications_href_index.sql",
+  "0259_appointment_change_verifications_call_index.sql",
+  "0260_number_trial_network_count.sql",
 ] as const;
 
 const CONCURRENT_INDEX_DIRECTIVE = /^-- lobbystack:concurrent-index ([a-z][a-z0-9_]*)$/m;

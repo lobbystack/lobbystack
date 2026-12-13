@@ -3,6 +3,7 @@ import { and, asc, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm
 import { appointments, auditLogs, calls, contacts, conversations, enqueueOutbox, inOrder, messages, services, staff, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 
 import { requireBusinessAdmin, requireBusinessMembership } from "../authz";
+import { loadContactAddressInTransaction, normalizeContactAddress, saveContactAddressInTransaction, type ContactAddress } from "./contactAddresses";
 import { contactPasscodeStatusInTransaction } from "./contactPasscodes";
 import { resetSmsConsentForNewPhone } from "./contactSmsConsent";
 import type { DomainContext } from "./context";
@@ -57,7 +58,7 @@ export class ContactPhoneTakenError extends Error {
  */
 export async function insertContactInTransaction(
   tx: DatabaseTransaction,
-  input: { businessId: string; name?: string | undefined; phone?: string | undefined; email?: string | undefined; preferredLocale?: string | undefined; timezone?: string | undefined },
+  input: { businessId: string; name?: string | undefined; phone?: string | undefined; email?: string | undefined; preferredLocale?: string | undefined; timezone?: string | undefined; address?: ContactAddress | null | undefined },
 ): Promise<typeof contacts.$inferSelect> {
   if (input.phone) {
     const [existing] = await tx.select({ id: contacts.id }).from(contacts).where(and(eq(contacts.businessId, input.businessId), eq(contacts.phone, input.phone))).limit(1);
@@ -65,6 +66,7 @@ export async function insertContactInTransaction(
   }
   const [row] = await tx.insert(contacts).values({ businessId: input.businessId, name: input.name, phone: input.phone, email: input.email, preferredLocale: input.preferredLocale, timezone: input.timezone }).returning();
   if (!row) throw new Error("The contact could not be created.");
+  if (input.address) await saveContactAddressInTransaction(tx, { businessId: input.businessId, contactId: row.id, address: input.address });
   await emitWebhookEventInTransaction(tx, { businessId: input.businessId, type: "contact.created", resourceId: row.id });
   return row;
 }
@@ -185,11 +187,11 @@ export async function getContactDetail(
   return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessMembership(tx, input);
     const found = (await tx.select({ contact: contacts, channels: contactChannelsSql(input.businessId) }).from(contacts).where(and(eq(contacts.id, input.contactId), eq(contacts.businessId, input.businessId))).limit(1))[0];
-    if (!found) return { contact: null, channels: [], passcode: null, calls: [], messages: [], appointments: [], activityCounts: { calls: 0, messages: 0, appointments: 0, conversations: 0 } };
+    if (!found) return { contact: null, channels: [], address: null, passcode: null, calls: [], messages: [], appointments: [], activityCounts: { calls: 0, messages: 0, appointments: 0, conversations: 0 } };
     const { contact, channels } = found;
     const contactConversationIds = contactConversationIdsSql(input.businessId, sql`${input.contactId}::uuid`);
     const contactMessages = and(eq(messages.businessId, input.businessId), sql`${messages.conversationId} in ${contactConversationIds}`);
-    const [recentCalls, recentMessages, recentAppointments, callCount, messageCount, appointmentCount, conversationCount, passcode] = await inOrder([
+    const [recentCalls, recentMessages, recentAppointments, callCount, messageCount, appointmentCount, conversationCount, passcode, address] = await inOrder([
       () => tx.select({ id: calls.id, status: calls.status, disposition: calls.disposition, transport: calls.transport, startedAt: calls.startedAt, endedAt: calls.endedAt, providerDurationSeconds: calls.providerDurationSeconds }).from(calls).where(and(eq(calls.businessId, input.businessId), eq(calls.contactId, input.contactId))).orderBy(desc(calls.startedAt)).limit(25),
       () => tx.select({ id: messages.id, conversationId: messages.conversationId, direction: messages.direction, channel: messages.channel, body: messages.body, status: messages.status, createdAt: messages.createdAt }).from(messages).where(contactMessages).orderBy(desc(messages.createdAt)).limit(50),
       () => tx.select({ id: appointments.id, startsAt: appointments.startsAt, endsAt: appointments.endsAt, timezone: appointments.timezone, status: appointments.status, sourceChannel: appointments.sourceChannel, calendarSyncState: appointments.calendarSyncState, serviceName: services.name, staffName: staff.name }).from(appointments).innerJoin(services, and(eq(services.id, appointments.serviceId), eq(services.businessId, input.businessId))).innerJoin(staff, and(eq(staff.id, appointments.staffId), eq(staff.businessId, input.businessId))).where(and(eq(appointments.businessId, input.businessId), eq(appointments.contactId, input.contactId))).orderBy(desc(appointments.startsAt)).limit(25),
@@ -199,27 +201,29 @@ export async function getContactDetail(
       () => tx.select({ count: count() }).from(conversations).where(and(eq(conversations.businessId, input.businessId), sql`${conversations.id} in ${contactConversationIds}`)),
       // Whether the contact has a keypad PIN, never the PIN or its hash.
       () => contactPasscodeStatusInTransaction(tx, { businessId: input.businessId, contactId: input.contactId }),
+      () => loadContactAddressInTransaction(tx, { businessId: input.businessId, contactId: input.contactId }),
     ]);
-    return { contact, channels, passcode, calls: recentCalls, messages: recentMessages, appointments: recentAppointments, activityCounts: { calls: Number(callCount[0]?.count ?? 0), messages: Number(messageCount[0]?.count ?? 0), appointments: Number(appointmentCount[0]?.count ?? 0), conversations: Number(conversationCount[0]?.count ?? 0) } };
+    return { contact, channels, address, passcode, calls: recentCalls, messages: recentMessages, appointments: recentAppointments, activityCounts: { calls: Number(callCount[0]?.count ?? 0), messages: Number(messageCount[0]?.count ?? 0), appointments: Number(appointmentCount[0]?.count ?? 0), conversations: Number(conversationCount[0]?.count ?? 0) } };
   });
 }
 
 /**
- * An operator corrects a contact's name, phone or email, for example a name the agent misheard.
- * The agent only fills a name that is empty, so a corrected name stays. Null clears a name or an email;
- * a phone can change but not be removed. A phone another contact has throws ContactPhoneTakenError.
+ * An operator corrects a contact's name, phone, email or address, for example a name the agent misheard.
+ * The agent only fills a name that is empty, so a corrected name stays. Null clears a name, an email or the
+ * address, which is replaced whole; a phone can change but not be removed. A phone another contact has throws ContactPhoneTakenError.
  * Consent belongs to the number that gave it: a new number starts without it, and an opt-out stays.
  */
 export async function updateContactDetails(
   context: DomainContext,
-  input: { userId: string; businessId: string; contactId: string; name?: string | null | undefined; phone?: string | undefined; email?: string | null | undefined },
-): Promise<{ contactId: string; name: string | null; phone: string | null; email: string | null } | null> {
+  input: { userId: string; businessId: string; contactId: string; name?: string | null | undefined; phone?: string | undefined; email?: string | null | undefined; address?: ContactAddress | null | undefined },
+): Promise<{ contactId: string; name: string | null; phone: string | null; email: string | null; address?: ContactAddress | null } | null> {
   try {
     return await withBusinessTransaction(context.db, { userId: input.userId, businessId: input.businessId, actorType: "operator" }, async tx => {
       await requireBusinessAdmin(tx, input);
-      if (input.name === undefined && input.phone === undefined && input.email === undefined) throw Object.assign(new Error("Send a name, a phone or an email to update."), { status: 400 });
+      if (input.name === undefined && input.phone === undefined && input.email === undefined && input.address === undefined) throw Object.assign(new Error("Send a name, a phone, an email or an address to update."), { status: 400 });
       const [current] = await tx.select({ id: contacts.id, name: contacts.name, phone: contacts.phone, email: contacts.email }).from(contacts).where(and(eq(contacts.id, input.contactId), eq(contacts.businessId, input.businessId))).limit(1).for("update");
       if (!current) return null;
+      const address = input.address === undefined ? undefined : normalizeContactAddress(input.address);
       // Only a field that actually differs is written, so saving without changes leaves no audit entry.
       const phoneChanged = input.phone !== undefined && input.phone !== current.phone;
       const patch = {
@@ -227,17 +231,22 @@ export async function updateContactDetails(
         ...(phoneChanged ? { phone: input.phone! } : {}),
         ...(input.email !== undefined && input.email !== current.email ? { email: input.email } : {}),
       };
-      if (!Object.keys(patch).length) return { contactId: current.id, name: current.name, phone: current.phone, email: current.email };
+      const addressChanged = address !== undefined && await saveContactAddressInTransaction(tx, { businessId: input.businessId, contactId: current.id, address });
+      // The address comes back only when the edit sent one.
+      const savedAddress = address !== undefined ? { address } : {};
+      const fields = [...Object.keys(patch), ...(addressChanged ? ["address"] : [])];
+      if (!fields.length) return { contactId: current.id, name: current.name, phone: current.phone, email: current.email, ...savedAddress };
       if (phoneChanged) {
         const [taken] = await tx.select({ id: contacts.id }).from(contacts).where(and(eq(contacts.businessId, input.businessId), eq(contacts.phone, input.phone!))).limit(1);
         if (taken) throw new ContactPhoneTakenError(taken.id);
       }
+      // A new address still counts as an edit of the contact.
       const [contact] = await tx.update(contacts).set({ ...patch, updatedAt: new Date() }).where(and(eq(contacts.id, input.contactId), eq(contacts.businessId, input.businessId))).returning({ id: contacts.id, name: contacts.name, phone: contacts.phone, email: contacts.email });
       if (!contact) return null;
       if (phoneChanged) await resetSmsConsentForNewPhone(tx, { businessId: input.businessId, contactId: contact.id, phone: contact.phone!, source: `operator:${input.userId}` });
-      await tx.insert(auditLogs).values({ businessId: input.businessId, actorUserId: input.userId, eventType: "contact.updated", entityType: "contact", entityId: contact.id, payload: { fields: Object.keys(patch) } });
+      await tx.insert(auditLogs).values({ businessId: input.businessId, actorUserId: input.userId, eventType: "contact.updated", entityType: "contact", entityId: contact.id, payload: { fields } });
       await enqueueOutbox(tx, { topic: "realtime.publish", businessId: input.businessId, aggregateType: "contact", aggregateId: input.contactId, dedupeKey: `contact:${input.contactId}:updated:${Date.now()}`, payload: { type: "conversation.updated", entityId: input.contactId } });
-      return { contactId: contact.id, name: contact.name, phone: contact.phone, email: contact.email };
+      return { contactId: contact.id, name: contact.name, phone: contact.phone, email: contact.email, ...savedAddress };
     });
   } catch (error) {
     // Two edits racing onto one number fail on the unique index, which reads the same way.

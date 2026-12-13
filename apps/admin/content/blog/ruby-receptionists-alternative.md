@@ -100,7 +100,7 @@ For other live services' rates, see [what an answering service costs](/blog/how-
 | Messages | Email, text or app notification | Email alert when it takes a message; text alerts optional |
 | Call records | AI transcripts of calls and voicemails | Recording, transcript and summary of every call |
 | Other services | Payment collection, intake forms, outbound call assists, website chat | None of these; it answers phone calls |
-| Texts | Call and text from your business number | Booking confirmation and 24-hour reminder with the caller's consent, to US and Canadian numbers; the AI doesn't reply to texts |
+| Texts | Call and text from your business number | Booking confirmation and 24-hour reminder with the caller's consent, to US, Canadian and Puerto Rican numbers; the AI doesn't reply to texts |
 | Integrations | "5000+" through direct integrations and Zapier | REST API and signed webhooks for six events |
 | Where it works | US, Canada and the US Caribbean | Phone numbers in the US, Canada, Puerto Rico, the UK, Australia and New Zealand |
 | HIPAA | Lists HIPAA-compliant services | Makes no HIPAA claim |

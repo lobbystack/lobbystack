@@ -10,7 +10,7 @@ vi.mock("@/lib/operator-request", async () => {
 });
 vi.mock("@lobbystack/domain", async (original) => {
   const domain = await original<typeof import("@lobbystack/domain")>();
-  return { neutralRefusal: domain.neutralRefusal, publicRefusalCode: domain.publicRefusalCode, refusalReason: domain.refusalReason, recordProductEventBestEffort: fixture.record, countryCodeForTimezone: () => "CA", numberCountries: () => ["US", "CA"], trialCountries: () => ["US", "CA"], trialPhoneCountries: () => ["US", "CA", "FR"], numberRegistrationCountries: () => ["FR"], verifiedPhone: async () => null, joinNumberWaitlist: vi.fn(), onboardingNumberTrialOutlook: fixture.outlook };
+  return { neutralRefusal: domain.neutralRefusal, publicRefusalCode: domain.publicRefusalCode, refusalReason: domain.refusalReason, recordProductEventBestEffort: fixture.record, browserNumberCountry: () => "CA", numberCountries: () => ["US", "CA"], trialCountries: () => ["US", "CA"], trialPhoneCountries: () => ["US", "CA", "FR"], numberRegistrationCountries: () => ["FR"], verifiedPhone: async () => null, joinNumberWaitlist: vi.fn(), onboardingNumberTrialOutlook: fixture.outlook };
 });
 
 import { fakeOperator, reportedRefusals, resetFakeOperator } from "@/lib/operator-request.fake";

@@ -700,7 +700,8 @@ function VoiceButton({ businessSlug, visitorId, sessionToken, parentOrigin, onSt
 
   useEffect(() => {
     if (status === "connected") onStatusChange(null);
-    if (status === "error") onStatusChange(errorKey === "connectionDropped" ? "chat.voiceEnded" : "chat.voiceUnavailable");
+    // All the business's calls at once are in use: the visitor can try again soon.
+    if (status === "error") onStatusChange(errorKey === "connectionDropped" ? "chat.voiceEnded" : errorKey === "callsAtLimit" ? "chat.voiceBusy" : "chat.voiceUnavailable");
   }, [errorKey, onStatusChange, status]);
 
   useEffect(() => {

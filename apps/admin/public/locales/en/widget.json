@@ -20,6 +20,7 @@
     "voiceConnected": "You're on a call with our receptionist.",
     "voiceEnded": "Call ended. You can keep chatting here.",
     "voiceUnavailable": "Calling isn't available right now. You can keep chatting here.",
+    "voiceBusy": "Our lines are busy. Try again in a few minutes, or keep chatting here.",
     "voiceConnecting": "Connecting…",
     "voiceRequestingMic": "Allow your microphone to start the call.",
     "voiceEnd": "End call",

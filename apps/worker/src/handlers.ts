@@ -8,12 +8,12 @@ import { realtimeEventSchema, type JobEnvelope } from "@lobbystack/contracts";
 import { HOST_EMAIL_BRAND, billingMeterEventNames, detectSiteLanguage, emailSender, getPolarMeteredUsagePayload, intlLocale, isUuid, normalizeRuntimeLocale, parseDeploymentMode, parseEmailBrandReference, extraNumbersProductId, partnerFeatures, partnerTierProductId, WEBSITE_NOT_FOUND_ERROR, type BillingUsageKind, type EmailBrandReference, type ProductUpdateEntry } from "@lobbystack/shared";
 import { appointments, calls, contacts, enqueueOutbox, knowledgeChunks, knowledgeDocuments, messages, notifications, phoneNumbers, storageObjects, websiteIngestionJobs, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
 import { enqueueKnowledgeDerivedRefresh, finishBusinessProfileRegenerate, forgetStaleRetiredCalendarTokens, loadBusinessHoursInput, loadBusinessProfileInput, markBusinessHoursChecked, websiteExcludedPageUrls, recordBusinessProfileGenerated, resetGeneratedBusinessProfile, saveGeneratedBusinessHours, saveGeneratedBusinessProfile, type ProfileRegenerateOutcome } from "@lobbystack/domain";
-import { billingCheckoutLeaseEndsAt, checkKnowledgeStorageLimit, claimBillingCheckoutRequest, countPublishableOutboxMessages, deferBillingCheckoutRequest, deleteCallRecordingForRetention, deleteExpiredObjectsForBusiness, deleteStoredObjects, deleteSentProductEventsBefore, expireProspectDemos, finalizeConversationSession, loadCallSummaryInput, generateAffiliatePayoutRun, indexCrawledWebsitePage, indexDocumentText, loadBillingCheckoutRequest, loadBillingUsageEvent, loadPendingProductEvents, markBillingCheckoutCreated, markBillingCheckoutFailed, markBillingUsageSynced, markKnowledgeDocumentFailed, markProductEventsSent, reconcileBillingProviderEvent, recordAiGenerationEvent, recordCallProviderPricing, loadLiveCallForPricing, recordProductEvent, recordSmsProviderPricing, refreshBusinessSnapshot, runPrivacyRetentionSweep, updateNotificationDeliveryStatus, updateOperatorNotificationDeliveryStatus, chunkText, embeddingInputsForChunk, hashContent, upsertWebsiteDocument, planReminderOf, queuePlanReminderEmail, queueWelcomeEmail, type GeneratedCallSummary } from "@lobbystack/domain";
+import { billingCheckoutLeaseEndsAt, billingCheckoutReturnUrls, checkKnowledgeStorageLimit, claimBillingCheckoutRequest, countPublishableOutboxMessages, deferBillingCheckoutRequest, deleteCallRecordingForRetention, deleteExpiredObjectsForBusiness, deleteStoredObjects, deleteSentProductEventsBefore, expireProspectDemos, finalizeConversationSession, loadCallSummaryInput, generateAffiliatePayoutRun, indexCrawledWebsitePage, indexDocumentText, loadBillingCheckoutRequest, loadBillingUsageEvent, loadPendingProductEvents, markBillingCheckoutCreated, markBillingCheckoutFailed, markBillingUsageSynced, markKnowledgeDocumentFailed, markProductEventsSent, reconcileBillingProviderEvent, recordAiGenerationEvent, recordCallProviderPricing, loadLiveCallForPricing, recordProductEvent, recordSmsProviderPricing, refreshBusinessSnapshot, runPrivacyRetentionSweep, updateNotificationDeliveryStatus, updateOperatorNotificationDeliveryStatus, chunkText, embeddingInputsForChunk, hashContent, upsertWebsiteDocument, planReminderOf, queuePlanReminderEmail, queueWelcomeEmail, type GeneratedCallSummary } from "@lobbystack/domain";
 import { PRODUCT_UPDATE_ENTRIES, markNumberMissingAtCarrier, postNumberReleasedInTransaction, postProductUpdates, pruneNumberTrialMarks, listAllBusinessIds, reconcileCarrierNumbers, type CarrierReconciliation } from "@lobbystack/domain";
 import { deliverOutbound, markFeedbackEmailFailed, markFeedbackEmailSent, queueDailyOperatorSummaries, refreshUnitEconomicsMonth } from "@lobbystack/domain";
 import { NUMBER_ORDER_MAX_WAIT_MS, purchaseRegistrationFor, claimNumberProvisioning, completeNumberProvisioning, deferNumberProvisioning, desiredNumberRouting, refreshStaleRefusedCallForwards, enqueueNumberRouting, resolveRefusedCallForward, failNumberProvisioning, isSharedSmsSender, loadNumberReleaseEmail, loadNumberTrialEmail, numberProvisioningLeaseEndsAt, queueNumberWaitlistEmails, sharedSmsSender, sweepNumberReleases, sweepNumberTrial } from "@lobbystack/domain";
 import { createWebhookSender, processWebhookDelivery, pruneApiHistory, prunePartnerApiIdempotencyKeys, type WebhookSender } from "@lobbystack/domain";
-import { LIVE_RECORDING_ATTEMPTS, listBusinessesWithOpenLiveCalls, listOpenLiveCalls, liveCallHasRecording, persistCallRecording, retryLiveCallRecording, type OpenLiveCall } from "@lobbystack/domain";
+import { LIVE_RECORDING_ATTEMPTS, TRANSFERRED_CALL_MAX_MS, loadTransferredCall, listBusinessesWithOpenLiveCalls, listOpenLiveCalls, liveCallHasRecording, persistCallRecording, retryLiveCallRecording, type OpenLiveCall } from "@lobbystack/domain";
 import { applySiteLanguageInTransaction, closePassedAppointmentRequests, expireTeamRequest, postWebsiteImportFinishedInTransaction, postWebsiteRefreshedInTransaction, websitePageUrl, websitePageUrls } from "@lobbystack/domain";
 import { endFailedWebsiteRefresh, queueDueWebsiteRefreshes, replaceWebsitePagesInTransaction, reuseUnchangedWebsitePage, websiteCrawlLocale } from "@lobbystack/domain";
 import { emptyRefreshCounts, loadStoredWebsitePages, recordWebsiteRefreshed, refreshAfterCheck, refreshBeforeCheck, reserveWebsiteRefreshPages, saveWebsitePageSignals, stopWebsiteRefreshesToday, type RefreshDecision, type WebsitePageCheck, type WebsitePageSignals } from "@lobbystack/domain";
@@ -40,7 +40,7 @@ import { isLivePrototypeEnabled, type LiveRecoveryOutcome } from "./liveCalls";
 import { deleteReleasedCalendarEvent, reconcileBusinessCalendar, retireCalendarWebhook, syncAppointmentCalendar, type CalendarProviders } from "./calendarJobs";
 import { refreshInstagramToken, replyToInstagramMessage, sendInstagramMessage, type InstagramOperations } from "./instagramJobs";
 import { replyToTextMessage } from "./textReplyJobs";
-import { purchaseRegisteredNumber, sweepNumberRegistrations, syncNumberRegistration } from "./numberRegistrationJobs";
+import { discardNumberRegistration, purchaseRegisteredNumber, sweepNumberRegistrations, syncNumberRegistration } from "./numberRegistrationJobs";
 import { embedKnowledgeChunks, embedKnowledgeEntries, type KnowledgeEmbeddingProvider } from "./knowledgeEmbeddings";
 import { emitInfoLog, emitWarnLog, getMeter } from "@lobbystack/telemetry/node";
 import { bucketOutboxBacklog, getPostHogDistinctIdForBusinessSystem, getPostHogDistinctIdForDeploymentSystem, redactTelemetryProperties, validateTelemetryEvent, type TelemetryProperties } from "@lobbystack/telemetry";
@@ -969,6 +969,27 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
       const recorded = await recordCallProviderPricing(dependencies.domain, { businessId: businessIdOrThrow(job), providerCallId, ...pricing });
       return { status: recorded ? "completed" : "skipped", entityId: providerCallId };
     }
+    case "call.capTransfer": {
+      // Ends a transferred call's carrier legs once they've run the cap.
+      // Queued from recordLiveCallTransferResult; see docs/voice/runtime.md.
+      const businessId = businessIdOrThrow(job);
+      const callId = String(job.payload.callId ?? "").trim();
+      if (!callId || !dependencies.telephony) return { status: "skipped", entityId: callId };
+      const call = await loadTransferredCall(dependencies.domain, { businessId, callId });
+      const limiter = call ? dependencies.telephony.forNumber(call.carrier)?.transferredCalls : undefined;
+      if (!call || !limiter) return { status: "skipped", entityId: callId };
+      // A Twilio error throws, so the queue retries the job.
+      const result = await limiter.endTransferredLegs({ parentCallId: call.carrierCallId, providerPhoneIds: call.providerPhoneIds, maxMs: TRANSFERRED_CALL_MAX_MS });
+      if (result.status === "not_ours") {
+        // The stored id names a call on another trunk or number. Nothing was touched.
+        console.warn(JSON.stringify({ event: "call.transfer_cap_not_ours", callId }));
+        return { status: "skipped", entityId: callId };
+      }
+      if (result.ended.length) console.info(JSON.stringify({ event: "call.transfer_capped", callId, carrier: limiter.carrier, legs: result.ended }));
+      // A leg that started later, after a second transfer, waits for its own cap.
+      if (result.waitUntil) return { status: "deferred", entityId: callId, retryAt: result.waitUntil };
+      return { status: result.ended.length ? "completed" : "skipped", entityId: callId };
+    }
     case "call.saveRecording": {
       // Copies OpenAI's stored stereo recording into our storage so it follows
       // the plan's retention like every other call recording.
@@ -1081,16 +1102,11 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
       if (!request) return { status: "skipped", entityId: requestId };
       let checkout!: ProviderCheckout;
       try {
-        const appUrl = (process.env.APP_BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-        const planUrl = `${appUrl}/${request.onboardingStage === "complete" ? "settings/plan" : "onboarding/plan"}`;
         checkout = await dependencies.polar.createCheckout({
           productId: polarCheckoutProductId(request.target, request.billingInterval),
           customerEmail: request.customerEmail,
           externalCustomerId: request.externalCustomerId,
-          successUrl: `${appUrl}/billing/success?requestId=${encodeURIComponent(requestId)}`,
-          // Polar's back arrow. Someone leaving checkout hasn't paid, so it
-          // returns to the plan page without the success marker.
-          returnUrl: planUrl,
+          ...billingCheckoutReturnUrls({ appUrl: process.env.APP_BASE_URL ?? "http://localhost:3000", requestId, onboardingStage: request.onboardingStage }),
           idempotencyKey: `billing-checkout:${requestId}`,
         });
       } catch (error) {
@@ -1594,6 +1610,16 @@ async function dispatchJob(job: JobEnvelope, dependencies: WorkerDependencies, e
     }
     case "numberRegistration.sweep":
       return await sweepNumberRegistrations(dependencies.domain, { businessId: businessIdOrThrow(job) });
+    case "numberRegistration.discard": {
+      // Queued when a business is deleted, so the job names no business and its registration has no row left.
+      const registrationId = typeof job.payload.registrationId === "string" ? job.payload.registrationId : "";
+      if (!registrationId) return { status: "skipped", entityId: "" };
+      const registrar = dependencies.telephony?.forNumber(jobCarrier(job))?.registrar;
+      if (!registrar) throw new Error(`${jobCarrier(job)} number registration is not configured.`);
+      const text = (value: unknown) => typeof value === "string" && value ? value : undefined;
+      const documentIds = Array.isArray(job.payload.documentIds) ? job.payload.documentIds.filter((id): id is string => typeof id === "string" && id.length > 0) : [];
+      return await discardNumberRegistration(registrar, { registrationId, endUserId: text(job.payload.endUserId), addressId: text(job.payload.addressId), documentIds }, { queuedAtMs: execution.queuedAtMs });
+    }
     case "numberRegistration.purchase": {
       const businessId = businessIdOrThrow(job);
       return await purchaseRegisteredNumber(dependencies.domain, dependencies.telephony, { businessId, registrationId: String(job.payload.registrationId ?? "") });
@@ -2005,7 +2031,8 @@ async function refreshWebsite(
       return await leaveAsItWas((error as { outOfCredits?: unknown }).outOfCredits === true ? "Website crawling is out of credits." : websiteNotFound(error) ? WEBSITE_NOT_FOUND_ERROR : "Website crawling failed.");
     }
   }
-  await input.progress?.settle();
+  // A cancelled or replaced read stops here, before any page is indexed.
+  if (input.progress && !await input.progress.settle()) return { status: "skipped", entityId: `${documentId}:refresh` };
 
   const changes = { updated: 0, added: 0, removed: 0 };
   const read = new Set<string>();

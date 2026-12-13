@@ -49,7 +49,7 @@ Entry plans published in France run from €23.99 a month for 250 minutes at Kon
 | [Callsens](https://callsens.fr/tarifs) Starter | €79 a month before VAT | 200 minutes, 5 simultaneous calls | €0.29 | No fee | 1 number included, country not stated | Google Calendar, Calendly |
 | [Elio](https://eliocall.com/tarifs) | €79 a month before VAT | 150 minutes | €0.39 | €879 before VAT, waived | You keep your number through call forwarding | Not stated for the standard plan |
 | [AirAgent](https://airagent.fr/tarifs/) Starter | €89 a month before VAT | "Jusqu'à 250 appels" (up to 250 calls), 1 simultaneous call | “+ 0,30 € par min HT” (€0.30 a minute) | Setup by an engineer from €490 | 1 number included, country not stated | Google Calendar, Cal.com |
-| [LobbyStack](/pricing/) Starter (ours) | $30 a month | 150 minutes, 10 simultaneous calls | $0.20 | No fee | French number with your business's documents, or a number in the US, Canada, Puerto Rico, the UK, Australia or New Zealand | Google Calendar, Cal.com, Calendly |
+| [LobbyStack](/pricing/) Starter (ours) | $30 a month | 150 minutes, 10 simultaneous calls | $0.20 | No fee | Number in the US, Canada, Puerto Rico, the UK, Australia or New Zealand; French number with your business's documents, billed separately | Google Calendar, Cal.com, Calendly |
 
 - AirAgent shows “+ 0,30 € par min HT” under each price without saying whether it applies from the first minute. Its FAQ charges €0.30 a minute once you reach the plan's limits. Get this in writing.
 - Elio states its prices are "en vigueur au 4 octobre 2026" (in effect October 4, 2026). The other pages don't date their prices.
@@ -78,7 +78,7 @@ The table assumes 3 minutes per call: 120 minutes for 40 calls and 300 minutes f
 
 - **Setup fees.** AirAgent charges from €490 for setup by an engineer and Tala €300 before VAT. Elio waives its setup, listed at €879 before VAT. Callsens, Konten and LobbyStack list none.
 - **Simultaneous calls.** Tala's and AirAgent's entry plans take one call at a time. An extra line costs €8 a month before VAT at Tala and €10 a month at AirAgent. Callsens Starter takes five. LobbyStack Starter takes 10 and Pro has no limit. If you set an overage spending cap and reach it, new calls get a busy signal.
-- **Text messages.** AirAgent charges €0.10 per text before VAT. Konten doesn't send texts. LobbyStack sends confirmation texts to US and Canadian numbers only.
+- **Text messages.** AirAgent charges €0.10 per text before VAT. Konten doesn't send texts. LobbyStack sends confirmation texts to numbers in the US, Canada and Puerto Rico, and to UK and Australian numbers from a LobbyStack mobile in that country, but not to French mobiles.
 - **VAT.** Add 20% if you can't recover it: Callsens' €79 before VAT becomes €94.80.
 - **Trials.** Konten gives 100 minutes with no card, Tala 7 days for €1 before VAT, and Callsens 7 days (card required, nothing charged during the trial). Elio has no free trial.
 
@@ -110,7 +110,7 @@ What doesn't, from France:
 
 - A French number waits for the carrier to approve your business's documents, and it costs the carrier's monthly price on top of your plan. With a number in another country, forwarding costs whatever your carrier charges for that country.
 - Billing in US dollars: the euro amount depends on the exchange rate and your bank.
-- Booking confirmation and reminder texts only go to US and Canadian numbers. Email alerts to your team work anywhere.
+- Booking confirmation and reminder texts only go to US, Canadian and Puerto Rican numbers, and to UK and Australian numbers from a LobbyStack mobile in that country. Email alerts to your team work anywhere.
 - Google Calendar, Cal.com and Calendly are the only calendars, and there's no direct CRM or business-software integration: you connect other tools through signed webhooks or the REST API.
 - Transfers go to your transfer number, or to an employee's phone when the caller asks for them by name. The person who answers gets no introduction of the caller.
 
@@ -133,7 +133,7 @@ Yes. The five French plans in this guide answer in French. LobbyStack speaks 70+
 
 ### Can I try an AI phone system for free?
 
-Yes, at several providers. Konten gives 100 minutes with no card, Callsens 7 days with nothing charged, and Tala 7 days for €1 before VAT. Elio has no free trial. LobbyStack's free plan gives you 30 voice minutes a month with no card. A French number needs your business's documents first, so from France you start with browser calls, and the receptionist can't answer your business line yet.
+Yes, at several providers. Konten gives 100 minutes with no card, Callsens 7 days with nothing charged, and Tala 7 days for €1 before VAT. Elio has no free trial. LobbyStack's free plan gives you 30 voice minutes a month with no card. A French number comes free for 14 days once the carrier approves your business's documents, usually within 3 business days. Until then, you test with browser calls, and the receptionist can't answer your business line yet.
 
 ### How is an AI phone system different from a phone answering service?
 
@@ -149,4 +149,4 @@ No. You keep your line and forward it to the AI phone system's number: all calls
 
 ## Test an AI phone system on your real calls
 
-Note last month's call count and average length, then compare two or three plans in the 40 and 100 call table. To test LobbyStack, the free plan gives you 30 voice minutes a month with no card. From France, you use them on browser calls, since a French number needs your business's documents first. Call the receptionist in French with your hardest questions before you pay for a plan and set up forwarding. [Create a free account](https://app.lobbystack.com/en/signup) or [see pricing](/pricing/).
+Note last month's call count and average length, then compare two or three plans in the 40 and 100 call table. To test LobbyStack, the free plan gives you 30 voice minutes a month with no card. From France, you use them on browser calls while the carrier reviews your business's documents. After that, you get your French number free for 14 days. Call the receptionist in French with your hardest questions before you pay for a plan and set up forwarding. [Create a free account](https://app.lobbystack.com/en/signup) or [see pricing](/pricing/).

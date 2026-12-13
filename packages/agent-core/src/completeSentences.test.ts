@@ -73,7 +73,7 @@ describe("lastSentenceEnd", () => {
 const usage = { inputTokens: { total: 10, noCache: 10, cacheRead: undefined, cacheWrite: undefined }, outputTokens: { total: 4_000, text: 300, reasoning: 3_700 } };
 
 /** A model that streams `deltas` and stops for `finishReason`. */
-function streamingModel(deltas: string[], finishReason: "stop" | "length") {
+function streamingModel(deltas: string[], finishReason: "stop" | "length" | "interrupted") {
   return new MockLanguageModelV4({
     doStream: async () => ({
       stream: convertArrayToReadableStream([
@@ -87,7 +87,7 @@ function streamingModel(deltas: string[], finishReason: "stop" | "length") {
   });
 }
 
-function generatingModel(text: string, finishReason: "stop" | "length") {
+function generatingModel(text: string, finishReason: "stop" | "length" | "interrupted") {
   return new MockLanguageModelV4({
     doGenerate: async () => ({ content: [{ type: "text", text }], finishReason: { unified: finishReason, raw: undefined }, usage, warnings: [] }),
   });
@@ -121,6 +121,65 @@ describe("completeSentencesMiddleware", () => {
   it("leaves a reply the model finished alone", async () => {
     const model = wrapLanguageModel({ model: generatingModel("We open at 9. See you", "stop"), middleware: completeSentencesMiddleware });
     expect((await generateText({ model, prompt: "?" })).text).toBe("We open at 9. See you");
+  });
+
+  it("keeps two text parts of one step in the order the model wrote them", async () => {
+    const model = new MockLanguageModelV4({
+      doStream: async () => ({
+        stream: convertArrayToReadableStream([
+          { type: "stream-start", warnings: [] },
+          { type: "text-start", id: "text_1" },
+          { type: "text-delta", id: "text_1", delta: "We open at 9. Let me check" },
+          { type: "text-end", id: "text_1" },
+          { type: "text-start", id: "text_2" },
+          { type: "text-delta", id: "text_2", delta: "Saturday works. Want it?" },
+          { type: "text-end", id: "text_2" },
+          { type: "finish", finishReason: { unified: "stop", raw: undefined }, usage },
+        ]),
+      }),
+    });
+    const result = streamText({ model: wrapLanguageModel({ model, middleware: completeSentencesMiddleware }), prompt: "?" });
+    const seen: string[] = [];
+    for await (const part of result.textStream) seen.push(part);
+    expect(seen).toEqual(["We open at 9.", " Let me check", "Saturday works.", " Want it?"]);
+    expect(await result.text).toBe("We open at 9. Let me checkSaturday works. Want it?");
+  });
+
+  it("cuts only the last text part of a step the output cap stopped", async () => {
+    const model = new MockLanguageModelV4({
+      doStream: async () => ({
+        stream: convertArrayToReadableStream([
+          { type: "stream-start", warnings: [] },
+          { type: "text-start", id: "text_1" },
+          { type: "text-delta", id: "text_1", delta: "Let me check" },
+          { type: "text-end", id: "text_1" },
+          { type: "text-start", id: "text_2" },
+          { type: "text-delta", id: "text_2", delta: "Saturday works. If you" },
+          { type: "finish", finishReason: { unified: "length", raw: "max_output_tokens" }, usage },
+        ]),
+      }),
+    });
+    const result = streamText({ model: wrapLanguageModel({ model, middleware: completeSentencesMiddleware }), prompt: "?" });
+    const seen: string[] = [];
+    for await (const part of result.textStream) seen.push(part);
+    expect(seen).toEqual(["Let me check", "Saturday works."]);
+  });
+
+  it("drops the unfinished sentence of a stream that stopped without finishing", async () => {
+    const result = streamText({ model: wrapLanguageModel({ model: streamingModel(cutDeltas, "interrupted"), middleware: completeSentencesMiddleware }), prompt: "?" });
+    expect(await result.text).toBe("Siamo aperti fino alle 18. Il taglio costa $25.25.");
+    const generated = wrapLanguageModel({ model: generatingModel("We open at 9. If you", "interrupted"), middleware: completeSentencesMiddleware });
+    expect((await generateText({ model: generated, prompt: "?" })).text).toBe("We open at 9.");
+  });
+
+  it("lets a long run with no sentence end through without rescanning it on every delta", async () => {
+    const deltas = [...Array.from({ length: 20_000 }, () => "word "), "done. ", "Bye"];
+    const started = performance.now();
+    const result = streamText({ model: wrapLanguageModel({ model: streamingModel(deltas, "stop"), middleware: completeSentencesMiddleware }), prompt: "?" });
+    const seen: string[] = [];
+    for await (const part of result.textStream) seen.push(part);
+    expect(seen).toEqual([`${"word ".repeat(20_000)}done.`, " Bye"]);
+    expect(performance.now() - started).toBeLessThan(2_000);
   });
 
   it("leaves nothing of a cut reply with no complete sentence, so the caller can say it was cut", async () => {

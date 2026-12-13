@@ -115,6 +115,7 @@
       "name": "Nombre",
       "phone": "Teléfono",
       "email": "Correo electrónico",
+      "address": "Dirección",
       "timezone": "Zona horaria",
       "preferredLocale": "Idioma preferido",
       "blockingTitle": "Bloqueo",
@@ -194,7 +195,17 @@
     "saving": "Guardando...",
     "saved": "Contacto actualizado.",
     "failed": "No se pudo guardar el contacto. Inténtalo de nuevo.",
-    "invalidEmail": "Introduce un correo electrónico válido."
+    "invalidEmail": "Introduce un correo electrónico válido.",
+    "address": {
+      "title": "Dirección",
+      "line1": "Calle y número",
+      "line2": "Departamento u oficina",
+      "city": "Ciudad",
+      "region": "Estado o provincia",
+      "postalCode": "Código postal",
+      "country": "País",
+      "noCountry": "Sin país"
+    }
   },
   "create": {
     "action": "Nuevo contacto",

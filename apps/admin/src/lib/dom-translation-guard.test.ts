@@ -38,7 +38,7 @@ describe("installDomTranslationGuard", () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
-  it("skips a call on a node that moved, and warns once", () => {
+  it("skips removing a node that moved, inserts before the <font> that holds it, and warns once", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const parent = document.createElement("button");
     const text = parent.appendChild(document.createTextNode("Save"));
@@ -50,12 +50,30 @@ describe("installDomTranslationGuard", () => {
     expect(text.parentNode).toBe(font);
 
     const icon = document.createElement("svg");
-    expect(() => parent.insertBefore(icon, text)).not.toThrow();
-    expect(icon.parentNode).toBeNull();
+    expect(parent.insertBefore(icon, text)).toBe(icon);
+    // The icon lands where the text stood, not dropped.
+    expect([...parent.childNodes]).toEqual([icon, font]);
 
     expect(parent.removeChild(text)).toBe(text);
     expect(warn).toHaveBeenCalledTimes(1);
     expect(String(warn.mock.calls[0]?.[0])).toContain("different parent");
+  });
+
+  it("inserts before the moved node's outermost wrapper that is still a child, and skips a node that left the parent", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const parent = document.createElement("p");
+    const before = parent.appendChild(document.createElement("b"));
+    const outer = parent.appendChild(document.createElement("font"));
+    const inner = outer.appendChild(document.createElement("font"));
+    const text = inner.appendChild(document.createTextNode("Hello"));
+    const added = document.createElement("i");
+    parent.insertBefore(added, text);
+    expect([...parent.childNodes]).toEqual([before, added, outer]);
+
+    const elsewhere = document.createElement("div").appendChild(document.createTextNode("Gone"));
+    const lost = document.createElement("i");
+    expect(parent.insertBefore(lost, elsewhere)).toBe(lost);
+    expect(lost.parentNode).toBeNull();
   });
 
   it("still throws on calls the DOM rejects for other reasons", () => {

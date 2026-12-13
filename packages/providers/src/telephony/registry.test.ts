@@ -59,7 +59,8 @@ describe("createTelephony", () => {
     const twilio = carrier("twilio"); const telnyx = carrier("telnyx");
     const telephony = createTelephony({ TELEPHONY_VERIFY: "telnyx" }, { twilio: () => twilio, telnyx: () => telnyx });
     expect(telephony.verifier).toBe(telnyx.verifier);
-    expect(telephony.lineTypes).toBe(twilio.lineTypes);
+    expect(telephony.lineTypes?.carrier).toBe("twilio");
+    expect(createTelephony({}, { twilio: () => twilio, telnyx: () => undefined }).lineTypes).toBe(twilio.lineTypes);
   });
 
   it("asks Twilio Lookup when Telnyx can't tell a mobile from a fixed line, and keeps Telnyx's answer otherwise", async () => {
@@ -85,6 +86,45 @@ describe("createTelephony", () => {
     const twilio = carrier("twilio");
     vi.mocked(twilio.lineTypes!.lookupLineType).mockRejectedValue(new Error("Twilio is down"));
     expect(await createTelephony({ TELEPHONY_LOOKUP: "telnyx" }, { twilio: () => twilio, telnyx: () => telnyx }).lineTypes!.lookupLineType("+14165550101")).toBe("unknown");
+  });
+
+  it("asks Twilio when Telnyx calls a +1 number a fixed line, and takes Twilio's answer", async () => {
+    const twilio = carrier("twilio"); const telnyx = carrier("telnyx");
+    // Telnyx reads the type of the number's block, which a mobile ported from a fixed line keeps.
+    vi.mocked(telnyx.lineTypes!.lookupLineType).mockResolvedValue("landline");
+    vi.mocked(twilio.lineTypes!.lookupLineType).mockImplementation(async (phone) => ({ "+15145550101": "mobile", "+15145550102": "landline", "+15145550103": "nonFixedVoip" })[phone] ?? null);
+    const lookup = createTelephony({ TELEPHONY_LOOKUP: "telnyx" }, { twilio: () => twilio, telnyx: () => telnyx }).lineTypes!;
+    expect(await lookup.lookupLineType("+15145550101")).toBe("mobile");
+    expect(await lookup.lookupLineType("+15145550102")).toBe("landline");
+    expect(await lookup.lookupLineType("+15145550103")).toBe("nonFixedVoip");
+    // Twilio has no answer, so Telnyx's stands.
+    expect(await lookup.lookupLineType("+15145550104")).toBe("landline");
+    // Outside +1, Telnyx's fixed line stands without a second lookup.
+    expect(await lookup.lookupLineType("+442071230000")).toBe("landline");
+    expect(vi.mocked(twilio.lineTypes!.lookupLineType).mock.calls.map(([phone]) => phone)).toEqual(["+15145550101", "+15145550102", "+15145550103", "+15145550104"]);
+  });
+
+  it("asks Twilio when Telnyx refuses the lookup, as it does Canadian numbers on an account without them, and keeps the error when Twilio can't answer", async () => {
+    const twilio = carrier("twilio"); const telnyx = carrier("telnyx");
+    const refused = new Error("Telnyx /number_lookup answered 422");
+    vi.mocked(telnyx.lineTypes!.lookupLineType).mockRejectedValue(refused);
+    vi.mocked(twilio.lineTypes!.lookupLineType).mockImplementation(async (phone) => phone === "+15145550101" ? "mobile" : null);
+    const lookup = createTelephony({ TELEPHONY_LOOKUP: "telnyx" }, { twilio: () => twilio, telnyx: () => telnyx }).lineTypes!;
+    expect(await lookup.lookupLineType("+15145550101")).toBe("mobile");
+    await expect(lookup.lookupLineType("+15145550102")).rejects.toBe(refused);
+    vi.mocked(twilio.lineTypes!.lookupLineType).mockRejectedValue(new Error("Twilio is down"));
+    await expect(lookup.lookupLineType("+15145550101")).rejects.toBe(refused);
+  });
+
+  it("asks Telnyx when Twilio has no line type, and keeps every answer Twilio gives", async () => {
+    const twilio = carrier("twilio"); const telnyx = carrier("telnyx");
+    vi.mocked(twilio.lineTypes!.lookupLineType).mockImplementation(async (phone) => ({ "+15145550102": "landline", "+15145550103": "mobile" })[phone] ?? null);
+    vi.mocked(telnyx.lineTypes!.lookupLineType).mockResolvedValue("mobile");
+    const lookup = createTelephony({}, { twilio: () => twilio, telnyx: () => telnyx }).lineTypes!;
+    expect(await lookup.lookupLineType("+15145550101")).toBe("mobile");
+    expect(await lookup.lookupLineType("+15145550102")).toBe("landline");
+    expect(await lookup.lookupLineType("+15145550103")).toBe("mobile");
+    expect(vi.mocked(telnyx.lineTypes!.lookupLineType).mock.calls.map(([phone]) => phone)).toEqual(["+15145550101"]);
   });
 
   it("builds nothing for a carrier without credentials", () => {

@@ -20,6 +20,7 @@
     "voiceConnected": "Razgovarate sa našim recepcionerom.",
     "voiceEnded": "Poziv je završen. Možete nastaviti da pišete ovde.",
     "voiceUnavailable": "Pozivi trenutno nisu dostupni. Možete nastaviti da pišete ovde.",
+    "voiceBusy": "Naše linije su zauzete. Pokušajte ponovo za nekoliko minuta ili nastavite da pišete ovde.",
     "voiceConnecting": "Povezivanje…",
     "voiceRequestingMic": "Dozvolite pristup mikrofonu da biste započeli poziv.",
     "voiceEnd": "Završi poziv",

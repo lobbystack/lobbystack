@@ -9,7 +9,7 @@ vi.mock("react-i18next", () => ({ useTranslation: () => ({ i18n: { language: "fr
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 vi.mock("./live-notification-settings-surface", () => ({ LiveNotificationSettingsSurface: () => null }));
 
-import { LiveWidgetSettingsSurface } from "./live-widget-settings-surface";
+import { LiveWidgetSettingsSurface, websiteOrigins } from "./live-widget-settings-surface";
 
 const clients: QueryClient[] = [];
 const agent = (id: string, isDefault: boolean) => ({ id, name: id, isDefault, paused: false, phoneNumbers: 0, widgetKeys: 0, instagramAccounts: 0, createdAt: "2026-09-23T12:00:00.000Z", updatedAt: "2026-09-23T12:00:00.000Z" });
@@ -69,16 +69,25 @@ describe("creating a widget key", () => {
     const { user, sent } = setup([], undefined, false, "https://www.acme.example/contact?ref=1");
     await user.click(await screen.findByRole("button", { name: "widget:manage.newKey" }));
     const dialog = screen.getByRole("dialog");
-    expect((within(dialog).getByLabelText("widget.fields.origins") as HTMLInputElement).value).toBe("https://www.acme.example");
+    expect((within(dialog).getByLabelText("widget.fields.origins") as HTMLInputElement).value).toBe("https://www.acme.example, https://acme.example");
     await user.click(within(dialog).getByRole("button", { name: "widget.create.action" }));
     expect(await screen.findByText("widget.created.title")).toBeTruthy();
-    expect(sent("POST")).toMatchObject({ allowedOrigins: ["https://www.acme.example"] });
+    expect(sent("POST")).toMatchObject({ allowedOrigins: ["https://www.acme.example", "https://acme.example"] });
   });
 
   it("reads a website saved without a scheme as https", async () => {
     const { user } = setup([], undefined, false, "acme.example");
     await user.click(await screen.findByRole("button", { name: "widget:manage.newKey" }));
-    expect((within(screen.getByRole("dialog")).getByLabelText("widget.fields.origins") as HTMLInputElement).value).toBe("https://acme.example");
+    expect((within(screen.getByRole("dialog")).getByLabelText("widget.fields.origins") as HTMLInputElement).value).toBe("https://acme.example, https://www.acme.example");
+  });
+
+  it("adds the www or bare twin of a site's own host, and nothing to a deeper host, an address or localhost", () => {
+    expect(websiteOrigins("https://acme.example:8443/x")).toBe("https://acme.example:8443, https://www.acme.example:8443");
+    expect(websiteOrigins("http://www.acme.co.uk")).toBe("http://www.acme.co.uk, http://acme.co.uk");
+    expect(websiteOrigins("https://shop.acme.example")).toBe("https://shop.acme.example");
+    expect(websiteOrigins("http://127.0.0.1:3000")).toBe("http://127.0.0.1:3000");
+    expect(websiteOrigins("http://localhost:3000")).toBe("http://localhost:3000");
+    expect(websiteOrigins("")).toBeNull();
   });
 
   it("keeps a saved key's own websites when editing, whatever the business's website", async () => {

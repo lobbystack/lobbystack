@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it, vi } from "vitest";
-import { agents, businessHours, calls, conversations, knowledgeChunks, knowledgeDocuments, knowledgeSnippets, messages, storageObjects, transcripts, websiteIngestionJobs } from "@lobbystack/db";
+import { agents, businessHours, calls, numberRegistrations, conversations, knowledgeChunks, knowledgeDocuments, knowledgeSnippets, messages, storageObjects, transcripts, websiteIngestionJobs } from "@lobbystack/db";
 import { affiliateCommissions, affiliatePayoutItems, affiliateProfiles, billingAccounts, billingTransactions, billingUsageEvents, billingUsageMonths, appointments, auditLogs, businessMemberships, contacts, productEvents, providerEvents, services, staff, users, businesses, notifications, outboxMessages, withBusinessTransaction, claimOutboxBatch, createDatabaseClient, enqueueOutbox, markOutboxFailed, listReembedBusinesses, listSchedulerBusinesses, listSummaryBackfillBusinesses, markOutboxPublished, prunePublishedOutbox, sessions, type Database, type DatabaseTransaction } from "@lobbystack/db";
 import { generateAffiliatePayoutRun } from "./affiliates";
 import { getBillingUsageStatus, getWebVoiceBillingAllowance, getWidgetChatAllowance, reconcileBillingProviderEvent } from "./billing";
@@ -611,6 +611,32 @@ describe.skipIf(!testUrl)("reliability against dedicated PostgreSQL roles", () =
       await tx.execute(sql`reset session authorization`);
       await tx.execute(sql`set local session authorization lobbystack_worker`);
       await expect(withBusinessTransaction(tx as unknown as Database, { actorType: "worker" }, (inner) => inner.execute(sql`select * from app.list_scheduler_businesses()`))).rejects.toMatchObject({ cause: { message: expect.stringMatching(/permission denied/) } });
+      await tx.execute(sql`reset session authorization`);
+    });
+  });
+
+  it("flags for the scheduler only a business with a number registration being submitted or in review", async () => {
+    await rollbackTest(async (tx) => {
+      const business = async (statuses: Array<"submitting" | "in_review" | "approved" | "rejected">) => {
+        const businessId = randomUUID();
+        await tx.insert(businesses).values({ id: businessId, slug: businessId, name: "Registration listing", timezone: "UTC", businessType: "test" });
+        for (const [index, status] of statuses.entries()) await tx.insert(numberRegistrations).values({ businessId, carrier: "twilio", countryCode: ["FR", "DE", "ES"][index]!, numberKind: "local", status });
+        return businessId;
+      };
+      const expected = new Map<string, boolean>([
+        [await business([]), false],
+        [await business(["submitting"]), true],
+        [await business(["in_review", "rejected"]), true],
+        [await business(["approved", "rejected"]), false],
+      ]);
+
+      await tx.execute(sql`set local session authorization lobbystack_dispatcher`);
+      const listed = await listSchedulerBusinesses(tx as unknown as Database);
+      expect(new Map(listed.filter((row) => expected.has(row.id)).map((row) => [row.id, row.openRegistration]))).toEqual(expected);
+      await tx.execute(sql`reset session authorization`);
+      // Only the dispatcher lists them.
+      await tx.execute(sql`set local session authorization lobbystack_worker`);
+      await expect(withBusinessTransaction(tx as unknown as Database, { actorType: "worker" }, (inner) => inner.execute(sql`select * from app.list_open_number_registration_businesses()`))).rejects.toMatchObject({ cause: { message: expect.stringMatching(/permission denied/) } });
       await tx.execute(sql`reset session authorization`);
     });
   });

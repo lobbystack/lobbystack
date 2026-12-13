@@ -16,7 +16,7 @@ import { MobileTabBar } from "./mobile-tab-bar";
  * Closing it any other way goes back over that entry, and a page opened from
  * the sheet opens after it, so the sheet never leaves an entry behind.
  */
-function useMenuHistory() {
+export function useMenuHistory() {
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);

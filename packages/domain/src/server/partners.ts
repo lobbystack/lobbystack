@@ -42,7 +42,7 @@ import { closeCheckoutQuietly, dropBusinessPackageInTransaction, endLifecycleBus
 import { lockBusinessNumberClaims } from "./phoneNumbers";
 import { lockActivePartnerPlatformKey } from "./publicApi/platformKeys";
 import { isSharedSmsSender } from "./smsSender";
-import { ianaTimeZone, insertInvitationInTransaction, insertOwnerlessBusinessInTransaction, isPartnerMemberEmail, isSingleEmailAddress, lockBusinessTeam } from "./tenancy";
+import { ianaTimeZone, insertInvitationInTransaction, insertOwnerlessBusinessInTransaction, isInvitableEmailAddress, isPartnerMemberEmail, lockBusinessTeam } from "./tenancy";
 import { POOL_ALERT_AGGREGATE } from "./partnerPoolAlerts";
 import { periodKeyFor } from "./usage";
 
@@ -260,7 +260,7 @@ export async function previewPartnerSignupInvitation(context: DomainContext, inp
 /** The host lets a company sign up as a partner while signup is invite-only. The link works once, for this email, for 7 days. */
 export async function createPartnerSignupInvitation(context: DomainContext, input: { email: string }): Promise<{ invitationId: string; url: string; expiresAt: Date }> {
   const normalizedEmail = normalizeAuthEmail(input.email);
-  if (!isSingleEmailAddress(normalizedEmail)) throw failure("Enter one valid email address.", 400, "invalid_email");
+  if (!isInvitableEmailAddress(normalizedEmail)) throw failure("Enter one valid email address.", 400, "invalid_email");
   const { token, tokenHash } = newToken();
   const invitationId = randomUUID();
   const expiresAt = new Date(Date.now() + INVITATION_LIFETIME_MS);
@@ -290,7 +290,7 @@ export async function listPartnerTeam(context: DomainContext, actor: PartnerActo
  */
 export async function invitePartnerMember(context: DomainContext, actor: PartnerActor, input: { email: string; role: string }): Promise<{ invitationId: string; expiresAt: Date }> {
   const normalizedEmail = normalizeAuthEmail(input.email);
-  if (!isSingleEmailAddress(normalizedEmail)) throw failure("Enter one valid email address.", 400, "invalid_email");
+  if (!isInvitableEmailAddress(normalizedEmail)) throw failure("Enter one valid email address.", 400, "invalid_email");
   const role = input.role;
   if (!isPartnerRole(role)) throw failure("role must be owner, admin or member.", 400, "invalid_role");
   const member = memberActor(actor);
@@ -795,7 +795,7 @@ export async function createPartnerBusiness(
   const accessLevel = input.accessLevel;
   if (!isPartnerAccessLevel(accessLevel)) throw failure("accessLevel must be full or activity.", 400, "invalid_access_level");
   const ownerEmail = input.ownerEmail === undefined ? null : normalizeAuthEmail(input.ownerEmail);
-  if (ownerEmail === null ? actor.kind === "member" : !isSingleEmailAddress(ownerEmail)) throw failure("Enter one valid email address for the owner.", 400, "invalid_email");
+  if (ownerEmail === null ? actor.kind === "member" : !isInvitableEmailAddress(ownerEmail)) throw failure("Enter one valid email address for the owner.", 400, "invalid_email");
   const packageId = input.packageId ?? null;
   if (packageId !== null && !isUuid(packageId)) throw failure("packageId must be a UUID, or null to bill the business outside LobbyStack.", 400, "invalid_package");
   if (packageId !== null && ownerEmail === null) throw failure("A package's checkout opens from the owner's invitation, so send owner_email with package_id.", 400, "invalid_email");

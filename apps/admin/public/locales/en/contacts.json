@@ -115,6 +115,7 @@
       "name": "Name",
       "phone": "Phone",
       "email": "Email",
+      "address": "Address",
       "timezone": "Timezone",
       "preferredLocale": "Preferred language",
       "blockingTitle": "Blocking",
@@ -193,7 +194,17 @@
     "saving": "Saving...",
     "saved": "Contact updated.",
     "failed": "Couldn't save the contact. Try again.",
-    "invalidEmail": "Enter a valid email address."
+    "invalidEmail": "Enter a valid email address.",
+    "address": {
+      "title": "Address",
+      "line1": "Street address",
+      "line2": "Apartment or suite",
+      "city": "City",
+      "region": "State or province",
+      "postalCode": "Postal code",
+      "country": "Country",
+      "noCountry": "No country"
+    }
   },
   "create": {
     "action": "New contact",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { requestJson } from "@/lib/request-json";
 import { useActiveBusiness } from "@/hooks/use-active-business";
 import { useStepNavigation } from "@/lib/use-step-navigation";
@@ -40,11 +40,13 @@ export function OnboardingPlanSurface({ variant }: { variant: "trial" | "paid" }
   const { i18n, t } = useTranslation("onboarding");
   const { navigate, navigating } = useStepNavigation();
   const telemetry = useTelemetry();
-  const [interval, setInterval] = useState<BillingInterval>("annual");
+  const [interval, setInterval] = useState<BillingInterval>("monthly");
   const [checkoutRequestId, setCheckoutRequestId] = useState<string | null>(null);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [slowCheckout, setSlowCheckout] = useState(false);
   const [checkoutUnavailable, setCheckoutUnavailable] = useState(false);
+  // The checkout this page already sent the browser to, so polling doesn't send it twice.
+  const redirectedRequestId = useRef<string | null>(null);
   const { business } = useActiveBusiness();
   const billing = useQuery({ queryKey: ["billing", business?.businessId], queryFn: () => requestJson<BillingStatus>(`/api/billing?businessId=${encodeURIComponent(business!.businessId)}`), enabled: Boolean(business) });
   const checkout = useQuery({
@@ -62,8 +64,16 @@ export function OnboardingPlanSurface({ variant }: { variant: "trial" | "paid" }
   // The trial plans are the last step; without a number the plans lead back to the number step.
   const afterPaying = variant === "trial" ? { stage: "complete", route: "/" } : { stage: "phone_number", route: "/onboarding/number" };
   const startCheckout = useMutation({
-    mutationFn: (target: "starter" | "pro") => requestJson<{ requestId: string }>("/api/billing/checkout", { method: "POST", body: JSON.stringify({ businessId: business!.businessId, target, billingInterval: interval }) }),
-    onSuccess: ({ requestId }) => { setCheckoutUnavailable(false); setCheckoutRequestId(requestId); },
+    mutationFn: (target: "starter" | "pro") => requestJson<{ requestId: string; checkoutUrl?: string }>("/api/billing/checkout", { method: "POST", body: JSON.stringify({ businessId: business!.businessId, target, billingInterval: interval }) }),
+    // The request opens the checkout itself when Polar answers in time; otherwise the worker does, and the page polls.
+    onSuccess: ({ requestId, checkoutUrl }) => {
+      setCheckoutUnavailable(false);
+      setCheckoutRequestId(requestId);
+      if (checkoutUrl) {
+        redirectedRequestId.current = requestId;
+        window.location.assign(checkoutUrl);
+      }
+    },
     // Already paying, from a checkout whose return page closed early: onboarding goes on.
     onError: (error) => {
       if (errorCode(error) !== billingErrorCodes.subscriptionActive) return;
@@ -94,8 +104,10 @@ export function OnboardingPlanSurface({ variant }: { variant: "trial" | "paid" }
     }
   }, [checkout.data, checkout.isError, t]);
   useEffect(() => {
-    if (checkout.data?.status === "ready" && checkout.data.checkoutUrl) window.location.assign(checkout.data.checkoutUrl);
-  }, [checkout.data]);
+    if (checkout.data?.status !== "ready" || !checkout.data.checkoutUrl || !checkoutRequestId || redirectedRequestId.current === checkoutRequestId) return;
+    redirectedRequestId.current = checkoutRequestId;
+    window.location.assign(checkout.data.checkoutUrl);
+  }, [checkout.data, checkoutRequestId]);
   useEffect(() => {
     // The back button from checkout can restore this page from the browser's cache, still
     // waiting on a checkout that already opened. Let them pick a plan again.

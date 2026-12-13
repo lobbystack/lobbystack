@@ -6,8 +6,12 @@ import { buildLiveInstructions } from "../instructions";
 
 export { LIVE_MODEL };
 
-// Fails to compile when the shared list offers a voice GPT-Live doesn't have.
-true satisfies (AgentVoice extends BuiltInVoice ? true : never);
+// OpenAI's GPT-Live voice table lists these, and GPT-Live accepts them, but the
+// SDK's BuiltInVoice type doesn't yet. Drop each one when the SDK adds it.
+type VoicesMissingFromSdk = "brise" | "calandria" | "compas" | "destello" | "flitz" | "halo" | "hornero" | "juni" | "luciernaga" | "nuri" | "pearl" | "sillage";
+
+// Fails to compile when the shared list offers a voice the SDK doesn't list and that isn't one of those.
+true satisfies (Exclude<AgentVoice, VoicesMissingFromSdk> extends BuiltInVoice ? true : never);
 
 /** The business's voice from the snapshot. Snapshots from before the choice, or with a retired voice, speak in marin. */
 function sessionVoice(snapshot: BusinessContextSnapshot): AgentVoice {

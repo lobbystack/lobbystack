@@ -16,12 +16,13 @@ afterEach(() => { navigation.search = ""; navigation.replace.mockClear(); cleanu
 
 const appointment = { startsAt: "2026-09-02T15:00:00Z", endsAt: "2026-09-02T15:30:00Z", timezone: "UTC", status: "confirmed", sourceChannel: "web_chat", serviceName: "Consultation", staffName: "Sam" };
 
-function renderDetail(preferredLocale: string, calendarSyncStates: string[] = [], smsConsentStatus: string | null = null) {
+function renderDetail(preferredLocale: string, calendarSyncStates: string[] = [], smsConsentStatus: string | null = null, address: unknown = null) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
   clients.push(client);
   client.setQueryData(["businesses"], { businesses: [{ businessId: "business", name: "Business", active: true, role: "business_owner" }] });
   vi.stubGlobal("fetch", vi.fn(async () => Response.json({
     contact: { id: "contact", legacyConvexId: null, name: "Ana", phone: "+14155550100", email: null, timezone: null, preferredLocale, smsConsentStatus, smsConsentUpdatedAt: null, smsConsentSource: null, operatorBlockedAt: null, createdAt: "2026-09-01T12:00:00Z" },
+    address,
     calls: [],
     messages: [],
     appointments: calendarSyncStates.map((calendarSyncState, index) => ({ ...appointment, id: `appointment-${index}`, calendarSyncState })),
@@ -44,6 +45,22 @@ describe("contact detail preferred language", () => {
     renderDetail("en");
     await userEvent.click(await screen.findByRole("tab", { name: "detail.tabs.details" }));
     expect(await screen.findByText("anglais")).toBeTruthy();
+  });
+});
+
+describe("contact detail address", () => {
+  it("shows the street lines, the place and the country named in the interface language", async () => {
+    language.current = "fr";
+    renderDetail("en", [], null, { lines: ["12 rue Saint-Paul", "App. 3"], city: "Montréal", region: "QC", postalCode: "H2Y 1G6", country: "CA" });
+    await userEvent.click(await screen.findByRole("tab", { name: "detail.tabs.details" }));
+    const value = screen.getByText("detail.details.address").nextElementSibling;
+    expect(value?.textContent).toBe("12 rue Saint-Paul\nApp. 3\nMontréal, QC H2Y 1G6\nCanada");
+  });
+
+  it("shows a contact without an address as not set", async () => {
+    renderDetail("en");
+    await userEvent.click(await screen.findByRole("tab", { name: "detail.tabs.details" }));
+    expect(screen.getByText("detail.details.address").nextElementSibling?.textContent).toBe("detail.details.notSet");
   });
 });
 

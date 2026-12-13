@@ -6,6 +6,7 @@ import {
   isPlatformKeyToken,
   platformKeyReach,
   PublicApiError,
+  refusalReason,
   requirePlatformBusinessAccess,
   resolveApiKey,
   resolvePlatformKey,
@@ -166,6 +167,8 @@ export async function handleApiRequest<Id extends ApiOperationId>(request: Reque
   let status: number | undefined;
   // Ids only, for the request log: never the key.
   let logFields: Record<string, string> = {};
+  // Why a number or phone check refused, which the response never says (publicRefusals.ts).
+  let refusal: string | undefined;
   try {
     const token = bearerToken(request.headers.get("authorization"));
     if (!token) return (status = 401, apiError(401, "unauthorized", "Send an API key as Authorization: Bearer <key>.", { headers: { "WWW-Authenticate": "Bearer" } }));
@@ -276,11 +279,12 @@ export async function handleApiRequest<Id extends ApiOperationId>(request: Reque
     const body = typeof outcome.response.body === "string" ? outcome.response.body : JSON.stringify(outcome.response.body);
     return new NextResponse(body, { status, headers: { ...headers, "content-type": "application/json", ...(outcome.replayed ? { "Idempotent-Replayed": "true" } : {}) } });
   } catch (error) {
+    refusal = refusalReason(error);
     const response = errorResponse(error, operationId);
     status = response.status;
     return response;
   } finally {
-    console.info(JSON.stringify({ event: "public_api.request", operation: operationId, status: status ?? 500, duration_ms: Date.now() - started, ...logFields }));
+    console.info(JSON.stringify({ event: "public_api.request", operation: operationId, status: status ?? 500, duration_ms: Date.now() - started, ...logFields, ...(refusal ? { refusal_reason: refusal } : {}) }));
   }
 }
 

@@ -13,8 +13,9 @@ import { useAgents } from "@/hooks/use-agents";
 import { agentHref, agentPageOf } from "@/lib/agent-pages";
 import { agentIdOf, directionBetween, levelFor, type Direction, type MenuLevel } from "@/lib/navigation-levels";
 import { ACCOUNT_PAGES, BUSINESS_PAGES, currentSettingsPage, WORKSPACE_PAGES } from "@/lib/settings-pages";
-import { AccountMenu, type NavigationUser } from "./account-menu";
+import { AccountMenu, useLeavePartnerBusiness, type NavigationUser } from "./account-menu";
 import { AgentMenu } from "./agent-menu";
+import { ConsoleSwitchMenu, PartnerConsoleRow } from "./console-switch";
 import { BackRow, MenuRow, SectionTrailing } from "./menu-parts";
 import { NavGroup, useNavLinks, type NavLink } from "./nav-group";
 import { SearchButton } from "./search-button";
@@ -109,13 +110,14 @@ function useSectionTitle() {
 
 /**
  * The dashboard's sidebar. One workspace menu; opening an agent, Business or
- * Settings swaps the middle for that one's menu, with a row back. The switcher, search
- * and the account menu never move.
+ * Settings swaps the middle for that one's menu, with a row back. The switcher,
+ * the partner console for a partner member, search and the account menu never move.
  */
 export function NavigationSidebar({ partnerConsole = false, user }: { partnerConsole?: boolean; user: NavigationUser }) {
   const menu = useMenuLevel();
   const sectionTitle = useSectionTitle();
   const agentId = agentIdOf(menu.shown);
+  const leave = useLeavePartnerBusiness();
   return (
     <Sidebar className="absolute inset-y-0 h-full" collapsible="icon" variant="sidebar">
       <SidebarHeader>
@@ -124,6 +126,7 @@ export function NavigationSidebar({ partnerConsole = false, user }: { partnerCon
           <div className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden"><WorkspaceSwitcher /></div>
           <NotificationBell side="right" />
         </div>
+        {partnerConsole ? <ConsoleSwitchMenu><PartnerConsoleRow onLeave={leave ? () => void leave() : undefined} /></ConsoleSwitchMenu> : null}
         <SearchButton />
       </SidebarHeader>
       <SidebarContent className="overflow-x-hidden">
@@ -137,7 +140,7 @@ export function NavigationSidebar({ partnerConsole = false, user }: { partnerCon
       </SidebarContent>
       <SidebarFooter>
         <NumberTrialCard collapsible />
-        <AccountMenu partnerConsole={partnerConsole} user={user} />
+        <AccountMenu user={user} />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

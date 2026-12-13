@@ -4,7 +4,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { billingAccounts, businesses, businessNotifications, calls, contacts, createDatabaseClient, productEvents, refusedCallForwards } from "@lobbystack/db";
 
-import { CONCURRENT_CALL_STALE_MS, REFUSED_CALL_FORWARD_STALE_MS, admitRefusedCallForward, checkWebCallRoom, endRefusedCallForward } from "./concurrentCalls";
+import { CONCURRENT_CALL_STALE_MS, REFUSED_CALL_FORWARD_STALE_MS, admitRefusedCallForward, checkWebCallRoom, endRefusedCallForward, sipCallKey } from "./concurrentCalls";
 import { blockLiveCaller, finishLiveCall, startLivePhoneCall, startLiveWebCall } from "./liveCalls";
 
 // The plan's limit on calls at once, against PostgreSQL. Each call commits
@@ -192,6 +192,19 @@ describe.skipIf(!testUrl)("calls at once against PostgreSQL", () => {
     expect(JSON.stringify(events)).not.toContain("4165550138");
     const notes = await admin!.db.select({ kind: businessNotifications.kind, params: businessNotifications.params, href: businessNotifications.href }).from(businessNotifications).where(eq(businessNotifications.businessId, businessId));
     expect(notes).toEqual([{ kind: "calls_at_limit", params: { limit: 5 }, href: null }]);
+  });
+
+  it("records a carrier's retry of a refused call once, by its SIP Call-ID", async () => {
+    const businessId = await business({ plan: "free_cloud", open: 5 });
+    const retry = (sipCallId: string) => startLivePhoneCall(context, { businessId, sessionId: `live_${randomUUID()}`, to: "+15815550100", sipCallId });
+    await expect(retry("3c26b5f2-1a@telnyx")).rejects.toMatchObject({ code: "concurrent_call_limit_reached" });
+    await expect(retry("3c26b5f2-1a@telnyx")).rejects.toMatchObject({ code: "concurrent_call_limit_reached" });
+    const events = async () => await admin!.db.select({ properties: productEvents.properties }).from(productEvents).where(and(eq(productEvents.businessId, businessId), eq(productEvents.name, "voice.concurrent_limit_reached")));
+    expect(await events()).toEqual([{ properties: expect.objectContaining({ sipCallKey: sipCallKey("3c26b5f2-1a@telnyx") }) }]);
+    expect(JSON.stringify(await events())).not.toContain("3c26b5f2");
+    // Another caller is another call.
+    await expect(retry("9f00e1d4-2b@telnyx")).rejects.toMatchObject({ code: "concurrent_call_limit_reached" });
+    expect(await events()).toHaveLength(2);
   });
 
   it("forwards the next call when the business is on all its calls at once", async () => {

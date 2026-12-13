@@ -114,6 +114,7 @@
   },
   "testCall": {
     "trigger": "Llamada de prueba",
+    "chatTrigger": "Chat de prueba",
     "start": "Iniciar llamada",
     "connecting": "Conectando...",
     "hangUp": "Colgar",

@@ -245,5 +245,32 @@ export const PRODUCT_UPDATE_ENTRIES: readonly ProductUpdateEntry[] = [
         "href": "https://lobbystack.com/sr/changelog/#pronunciations"
       }
     }
+  },
+  {
+    "slug": "voices-per-language",
+    "pubDate": "2026-12-11T00:00:00.000Z",
+    "dashboardHref": "/agents/primary",
+    "copy": {
+      "en": {
+        "title": "Voices recorded in French, German and Spanish",
+        "description": "Pick from 12 more voices, and a new workspace's agent starts on a voice recorded in its language.",
+        "href": "https://lobbystack.com/changelog/#voices-per-language"
+      },
+      "fr": {
+        "title": "Des voix enregistrées en français, en allemand et en espagnol",
+        "description": "Choisissez parmi 12 nouvelles voix, et l'agent d'un nouvel espace de travail commence avec une voix enregistrée dans sa langue.",
+        "href": "https://lobbystack.com/fr/changelog/#voices-per-language"
+      },
+      "es": {
+        "title": "Voces grabadas en francés, alemán y español",
+        "description": "Elija entre 12 voces más, y el agente de un espacio de trabajo nuevo empieza con una voz grabada en su idioma.",
+        "href": "https://lobbystack.com/es/changelog/#voices-per-language"
+      },
+      "sr": {
+        "title": "Glasovi snimljeni na francuskom, nemačkom i španskom",
+        "description": "Birajte između još 12 glasova, a agent novog radnog prostora počinje sa glasom snimljenim na njegovom jeziku.",
+        "href": "https://lobbystack.com/sr/changelog/#voices-per-language"
+      }
+    }
   }
 ];

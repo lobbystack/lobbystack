@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, ChevronsUpDown, Contrast, Crown, ExternalLink, FileText, Gift, Handshake, LifeBuoy, LogOut, MessageSquare, ShieldCheck, User as UserIcon, type LucideIcon } from "lucide-react";
+import { BookOpen, ChevronsUpDown, Contrast, Crown, ExternalLink, FileText, Gift, LifeBuoy, LogOut, MessageSquare, ShieldCheck, User as UserIcon, type LucideIcon } from "lucide-react";
 import { useTheme } from "./theme-provider";
 import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -27,12 +27,8 @@ type User = { email: string; name: string };
 export type NavUserProps = {
   /** Opens the feedback dialog, which the caller keeps mounted outside the menu. */
   onFeedback?: (() => void) | undefined;
-  /** Ends the person's open of the business they work in as the partner's staff, as they go back to the console. */
-  onLeaveBusiness?: (() => void) | undefined;
   onSignOut: () => void;
   onUpgradeToPro?: (() => void) | undefined;
-  /** Links to the partner console, for someone on a partner's team. */
-  showPartnerConsole?: boolean;
   showUpgradeToPro?: boolean;
   user: User;
 };
@@ -55,7 +51,7 @@ export type AccountMenuItem = {
  * the phone menu both show: an upgrade, the person's pages, feedback and
  * help, the theme with a partner's own links, then signing out.
  */
-export function useAccountMenuGroups({ onFeedback, onLeaveBusiness, onSignOut, onUpgradeToPro, showPartnerConsole = false, showUpgradeToPro = false }: Omit<NavUserProps, "user">): AccountMenuItem[][] {
+export function useAccountMenuGroups({ onFeedback, onSignOut, onUpgradeToPro, showUpgradeToPro = false }: Omit<NavUserProps, "user">): AccountMenuItem[][] {
   const { t } = useTranslation(["nav", "common"]);
   const { resolvedTheme, setTheme } = useTheme();
   // On a partner's dashboard, the partner's own support, terms and privacy links, each only when it set one.
@@ -67,7 +63,6 @@ export function useAccountMenuGroups({ onFeedback, onLeaveBusiness, onSignOut, o
     : [];
   const own: AccountMenuItem[] = [
     { key: "account", label: t("sidebar.accountSettings"), icon: UserIcon, href: "/account" },
-    ...(showPartnerConsole ? [{ key: "partner", label: t("sidebar.partnerConsole"), icon: Handshake, href: "/partner", ...(onLeaveBusiness ? { onSelect: onLeaveBusiness } : {}) }] : []),
   ];
   const help: AccountMenuItem[] = [
     ...(onFeedback ? [{ key: "feedback", label: t("common:feedback.trigger"), icon: MessageSquare, onSelect: onFeedback }] : []),

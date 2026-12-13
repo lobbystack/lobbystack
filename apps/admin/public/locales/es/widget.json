@@ -20,6 +20,7 @@
     "voiceConnected": "Está en una llamada con nuestra recepcionista.",
     "voiceEnded": "Llamada finalizada. Puede seguir chateando aquí.",
     "voiceUnavailable": "Las llamadas no están disponibles en este momento. Puede seguir chateando aquí.",
+    "voiceBusy": "Nuestras líneas están ocupadas. Vuelva a intentarlo en unos minutos o siga chateando aquí.",
     "voiceConnecting": "Conectando…",
     "voiceRequestingMic": "Permita el acceso al micrófono para iniciar la llamada.",
     "voiceEnd": "Colgar",

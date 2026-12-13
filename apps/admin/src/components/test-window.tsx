@@ -13,9 +13,11 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FieldError } from "@/components/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
+import { TestCallOrbSkeleton } from "@/components/loading-skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useUpgradePlanDialogOpener } from "@/components/upgrade-plan-dialog-context";
-import { AuraVoiceDemo } from "@/components/web-voice/AuraVoiceDemo";
+import { useBrowserCalls } from "@/hooks/use-browser-calls";
+import { AuraVoiceDemo, type UpgradeReason } from "@/components/web-voice/AuraVoiceDemo";
 import { formatPhoneNumberDisplay } from "@/lib/phone";
 import { requestJson } from "@/lib/request-json";
 import { announceTestChatReplied, finishTestCall, registerTestWindow, setTestCallActive, type TestWindowOptions } from "@/lib/test-window";
@@ -125,14 +127,20 @@ type TestPanelProps = {
   onCallEnded?: () => void;
   onRegisterControls?: (controls: WebVoiceControls) => void;
   onUpgrade?: (() => void) | undefined;
+  /** Which refusals offer `onUpgrade`. Both, unless set. */
+  upgradeOn?: readonly UpgradeReason[] | undefined;
 };
 
-/** The call, the agent's number and the chat. The window shows it, and Meet your agent embeds it. */
-export function TestPanel({ agentId, businessId, businessSlug, onCallEnded, onRegisterControls, onUpgrade }: TestPanelProps) {
+/**
+ * The call, the agent's number and the chat. The window shows it, and Meet
+ * your agent embeds it. Where this browser can't call, only the chat shows.
+ */
+export function TestPanel({ agentId, businessId, businessSlug, onCallEnded, onRegisterControls, onUpgrade, upgradeOn }: TestPanelProps) {
   const { t } = useTranslation("common");
   const telemetry = useTelemetry();
   const { resolvedTheme } = useTheme();
   const phoneNumber = useTestWindowAgent(businessId, agentId).data?.phoneNumber;
+  const browserCalls = useBrowserCalls(businessId);
 
   const handleVoiceEvent = useCallback((eventName: TelemetryEventName, properties?: Record<string, unknown>) => {
     if (eventName === "web.voice.test_call_started") setTestCallActive(true);
@@ -151,7 +159,9 @@ export function TestPanel({ agentId, businessId, businessSlug, onCallEnded, onRe
 
   return (
     <TestChat agentId={agentId} businessId={businessId}>
-      <AuraVoiceDemo
+      {browserCalls === undefined ? (
+        <TestCallOrbSkeleton startLabel={t("testCall.start")} />
+      ) : browserCalls ? <AuraVoiceDemo
         auraTone={resolvedTheme === "dark" ? "dark" : "light"}
         businessSlug={businessSlug}
         // The orb's square leaves room above for the aura; pull it up so the
@@ -164,8 +174,9 @@ export function TestPanel({ agentId, businessId, businessSlug, onCallEnded, onRe
         onEvent={handleVoiceEvent}
         {...(onRegisterControls ? { onRegisterControls } : {})}
         {...(onUpgrade ? { onUpgrade } : {})}
+        {...(upgradeOn ? { upgradeOn } : {})}
         widgetId={DASHBOARD_TEST_CALL_WIDGET_ID}
-      />
+      /> : null}
       {phoneNumber ? (
         <p className="mt-4 flex shrink-0 flex-col items-center gap-1">
           <span className="type-body-muted">{t("testWindow.orCall")}</span>
@@ -213,6 +224,9 @@ export function TestWindow({ businessId, businessSlug, className, trigger = true
     return registerTestWindow(setOpened);
   }, [businessSlug]);
 
+  const plan = billing.data?.effectivePlan;
+  const upgradeOn: readonly UpgradeReason[] | undefined = plan === "free_cloud" ? ["voiceLimitReached", "callsAtLimit"] : plan === "starter" ? ["callsAtLimit"] : undefined;
+
   const close = () => {
     void voiceControlsRef.current?.forceEndCall();
     finishTestCall();
@@ -238,8 +252,9 @@ export function TestWindow({ businessId, businessSlug, className, trigger = true
               businessId={businessId}
               businessSlug={businessSlug}
               onRegisterControls={(controls) => { voiceControlsRef.current = controls; }}
-              // A paid plan at its spending cap raises the cap instead; it has no plan to buy.
-              onUpgrade={openUpgradePlanDialog && billing.data?.effectivePlan === "free_cloud" ? () => { close(); openUpgradePlanDialog(); } : undefined}
+              // A paid plan at its spending cap raises the cap instead, so only Free gets plans for used-up minutes. Starter's calls at once lift with Pro.
+              onUpgrade={openUpgradePlanDialog && upgradeOn ? () => { close(); openUpgradePlanDialog(); } : undefined}
+              upgradeOn={upgradeOn}
             />
           ) : null}
         </DialogContent>

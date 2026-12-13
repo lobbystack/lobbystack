@@ -134,7 +134,7 @@ RingCentral vend AIR au Canada en forfait autonome ou en option. Au Royaume-Uni,
 
 Les prix sont en dollars canadiens ($ CA), en livres sterling (£) et en dollars australiens ($ AU), tirés des pages de prix régionales de RingCentral.
 
-LobbyStack facture en dollars américains sur tous les forfaits : 30 $ par mois pour Starter et 100 $ pour Pro. Il propose des numéros locaux aux États-Unis, au Canada, à Porto Rico et en Nouvelle-Zélande, et des numéros mobiles au Royaume-Uni et en Australie. Sur LobbyStack Cloud, les confirmations et rappels de rendez-vous ne partent que vers des numéros américains et canadiens, et les alertes SMS à votre équipe exigent un mobile américain ou canadien. LobbyStack répond quand même aux appels d'une entreprise britannique ou australienne et prend ses réservations, mais les appelants qui ont un mobile britannique ou australien ne recevront ni confirmation ni rappel par SMS.
+LobbyStack facture en dollars américains sur tous les forfaits : 30 $ par mois pour Starter et 100 $ pour Pro. Il propose des numéros locaux aux États-Unis, au Canada, à Porto Rico et en Nouvelle-Zélande, et des numéros mobiles au Royaume-Uni et en Australie. Sur LobbyStack Cloud, les confirmations et rappels de rendez-vous, comme les alertes SMS à votre équipe, partent vers les numéros des États-Unis, du Canada et de Porto Rico. Une entreprise britannique ou australienne écrit depuis son mobile LobbyStack : ses appelants et son équipe dans ce pays les reçoivent aussi. Les numéros néo-zélandais ne prennent pas les SMS, donc les appelants néo-zélandais ne reçoivent ni confirmation ni rappel par SMS.
 
 ## Comment AIR se compare-t-il aux autres réceptionnistes IA des fournisseurs de téléphonie ?
 
@@ -179,7 +179,7 @@ LobbyStack vous convient si vous voulez un coût à la minute plus bas et un moy
 - Le forfait gratuit vous donne 30 minutes vocales par mois et un numéro de téléphone gratuit pendant 14 jours, sans carte.
 - Starter coûte 30 $ pour 150 minutes, puis 0,20 $ la minute, comptée à la seconde. Les appels de moins de 10 secondes et ceux que le réceptionniste termine comme spam ne comptent pas.
 - LobbyStack parle plus de 70 langues avec OpenAI GPT-Live, dont l'espagnol et le serbe. Le réceptionniste répond dans la langue de l'appelant.
-- Il réserve dans Google Calendar, Cal.com ou Calendly et, si l'appelant accepte, envoie par SMS une confirmation et un rappel 24 heures avant le rendez-vous aux numéros américains et canadiens.
+- Il réserve dans Google Calendar, Cal.com ou Calendly et, si l'appelant accepte, envoie par SMS une confirmation et un rappel 24 heures avant le rendez-vous aux numéros des États-Unis, du Canada et de Porto Rico.
 - Starter inclut 20 tentatives de transfert par mois vers votre numéro de transfert, et le réceptionniste propose de prendre un message si un transfert échoue.
 - Aucun forfait n'a de frais de mise en service, et vous pouvez annuler depuis les paramètres de facturation, sans frais d'annulation.
 - Le code est sous licence MIT. Vous pouvez l'auto-héberger avec vos propres comptes OpenAI et Twilio et garder les enregistrements et transcriptions sur des serveurs que vous contrôlez. Twilio et OpenAI traitent l'audio des appels en direct, même en auto-hébergement.

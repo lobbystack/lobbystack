@@ -3,27 +3,40 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Play, Square } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { agentVoices, agentVoiceTraits, type AgentVoice, type RuntimeLocale } from "@lobbystack/shared";
+import { agentVoiceAccentOf, agentVoices, agentVoiceTraits, type AgentVoice, type RuntimeLocale } from "@lobbystack/shared";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
+// OpenAI spells these with accents; their API names have none.
+const VOICE_NAMES: Partial<Record<AgentVoice, string>> = { compas: "Compás", luciernaga: "Luciérnaga" };
+
 // Voice names are proper nouns, shown the same in every language.
 export function voiceName(voice: AgentVoice): string {
-  return voice.charAt(0).toUpperCase() + voice.slice(1);
+  return VOICE_NAMES[voice] ?? voice.charAt(0).toUpperCase() + voice.slice(1);
 }
 
 export function voicePreviewSrc(locale: RuntimeLocale, voice: AgentVoice): string {
   return `/voice-previews/${locale}/${voice}.mp3`;
 }
 
-export function useVoiceTraits() {
+/** Whether the voice has preview clips. The same recording run measures its traits, so one goes with the other. */
+export function hasVoicePreview(voice: AgentVoice): boolean {
+  return agentVoiceTraits[voice] !== undefined;
+}
+
+/** A voice's native accent, then how it sounds, as far as either is known. */
+export function useVoiceDescription() {
   const { t } = useTranslation("agent");
   return (voice: AgentVoice) => {
-    const { pitch, pace } = agentVoiceTraits[voice];
-    return t("fields.voice.traits", { pitch: t(`fields.voice.pitch.${pitch}`), pace: t(`fields.voice.pace.${pace}`) });
+    const accent = agentVoiceAccentOf[voice];
+    const measured = agentVoiceTraits[voice];
+    const traits = measured ? t("fields.voice.traits", { pitch: t(`fields.voice.pitch.${measured.pitch}`), pace: t(`fields.voice.pace.${measured.pace}`) }) : null;
+    const accentLabel = accent ? t(`fields.voice.accent.${accent}`) : null;
+    if (accentLabel && traits) return t("fields.voice.accentTraits", { accent: accentLabel, traits });
+    return accentLabel ?? traits ?? "";
   };
 }
 
@@ -90,8 +103,8 @@ const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 /** A round play button that becomes stop, with a thin ring that fills as the clip plays. */
 export function VoicePlayButton({ voice, preview, className }: { voice: AgentVoice; preview: VoicePreview; className?: string }) {
   const { t } = useTranslation("agent");
-  // Keeps the name where it is in the list when a clip is missing.
-  if (preview.missing.has(voice)) return <span aria-hidden="true" className="size-10 shrink-0" />;
+  // Keeps the name where it is in the list when a voice has no clip or its clip failed.
+  if (!hasVoicePreview(voice) || preview.missing.has(voice)) return <span aria-hidden="true" className="size-10 shrink-0" />;
   const active = preview.playing === voice;
   return (
     <button
@@ -111,7 +124,7 @@ export function VoicePlayButton({ voice, preview, className }: { voice: AgentVoi
 
 function VoiceRow({ voice, picked, inUse, preview, onPick }: { voice: AgentVoice; picked: boolean; inUse?: boolean; preview: VoicePreview; onPick: () => void }) {
   const { t } = useTranslation("agent");
-  const traits = useVoiceTraits();
+  const describe = useVoiceDescription();
   return (
     // The pick button stretches over the whole row; the play button sits above it and only plays.
     <li className={cn("relative flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-muted has-[button[aria-pressed]:focus-visible]:ring-2 has-[button[aria-pressed]:focus-visible]:ring-ring has-[button[aria-pressed]:focus-visible]:ring-offset-2 has-[button[aria-pressed]:focus-visible]:ring-offset-background", picked && "bg-muted")}>
@@ -119,7 +132,7 @@ function VoiceRow({ voice, picked, inUse, preview, onPick }: { voice: AgentVoice
       <button aria-pressed={picked} className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-1 text-left outline-none after:absolute after:inset-0 after:rounded-xl" onClick={onPick} type="button">
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="flex items-center gap-2"><span className="truncate font-medium">{voiceName(voice)}</span>{inUse ? <Badge variant="secondary">{t("fields.voice.inUse")}</Badge> : null}</span>
-          <span className="truncate type-body-muted">{traits(voice)}</span>
+          <span className="truncate type-body-muted">{describe(voice)}</span>
         </span>
         {picked ? <Check aria-hidden="true" className="size-4 shrink-0" /> : null}
       </button>

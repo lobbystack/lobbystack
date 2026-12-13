@@ -15,7 +15,9 @@ import { LiveLatencyTracker, type LiveCallLatency } from "./latency";
 import { composeLiveAnswer, readLiveReply, withMessageOfferNote, type LiveReply } from "./messageOffer";
 import { RecentEventIds } from "./sidebandEvents";
 
-type Turn = { role: "caller" | "agent"; text: string; endMs: number };
+// Times are on the session timeline. interrupted marks an agent turn the
+// caller started speaking over.
+type Turn = { role: "caller" | "agent"; text: string; startMs: number; endMs: number; interrupted?: boolean };
 
 /**
  * What happened to the question a structured answer said the business's
@@ -96,8 +98,13 @@ export type LiveCallSummary = {
   firstEventMs?: number;
 };
 
-/** A finished stretch of speech by one side, numbered in call order. */
-export type LiveCallTurn = { sequence: number; speaker: "caller" | "assistant"; text: string };
+/**
+ * A finished stretch of speech by one side, numbered in call order.
+ * startedAt and endedAt are wall-clock times, left out until the worker can
+ * place the session timeline. interrupted marks an agent turn the caller
+ * started speaking over.
+ */
+export type LiveCallTurn = { sequence: number; speaker: "caller" | "assistant"; text: string; startedAt?: Date; endedAt?: Date; interrupted: boolean };
 
 export type LiveCallTimeout = "silence_timeout" | "duration_limit";
 /** Why the worker ends a call that's still going: a timeout, or the worker restarting. */
@@ -643,7 +650,7 @@ export class LiveCallController {
     on("session.output_transcript.delta", (event) => {
       if (event.delta.trim()) this.heardSpeech(event.end_ms);
       this.measure(() => this.latency.agentTranscript(event.start_ms, event.end_ms));
-      this.appendTranscript("agent", event.delta, event.end_ms);
+      this.appendTranscript("agent", event.delta, event.end_ms, event.start_ms);
       this.watchForMissedGoodbye();
     });
     // OpenAI reflects output audio to the sideband with timeline offsets, but
@@ -686,7 +693,7 @@ export class LiveCallController {
         return;
       }
       const now = this.timelineNow();
-      this.appendTranscript("caller", this.maskKeypad ? " [pressed a key]" : ` [pressed ${event.event}]`, now, now);
+      this.appendTranscript("caller", this.maskKeypad ? " [pressed a key]" : ` [pressed ${event.event}]`, now, now, true);
     });
     // OpenAI documents these for outbound SIP legs. A REFER makes the carrier
     // dial one, so after a REFER they report whether the destination answered.
@@ -1269,7 +1276,7 @@ export class LiveCallController {
     const digits = passcode.digits;
     passcode.digits = "";
     const now = this.timelineNow();
-    this.appendTranscript("caller", " [typed a PIN]", now, now);
+    this.appendTranscript("caller", " [typed a PIN]", now, now, true);
     let outcome: KeypadPasscodeOutcome;
     try {
       outcome = await passcode.check(digits);
@@ -1417,11 +1424,19 @@ export class LiveCallController {
     const ready = includeLast ? this.turns.length : this.turns.length - 1;
     for (; this.emittedTurns < ready; this.emittedTurns += 1) {
       const turn = this.turns[this.emittedTurns]!;
-      this.options.onTurn?.({ sequence: this.emittedTurns + 1, speaker: turn.role === "caller" ? "caller" : "assistant", text: turn.text });
+      const startedAt = this.wallClock(turn.startMs);
+      const endedAt = this.wallClock(turn.endMs);
+      this.options.onTurn?.({ sequence: this.emittedTurns + 1, speaker: turn.role === "caller" ? "caller" : "assistant", text: turn.text, ...(startedAt ? { startedAt } : {}), ...(endedAt ? { endedAt } : {}), interrupted: turn.interrupted === true });
     }
   }
 
-  private appendTranscript(role: Turn["role"], delta: string, endMs: number, startMs?: number): void {
+  /** A session timeline position as a wall-clock time, once the timeline is placed. */
+  private wallClock(timelineMs: number): Date | undefined {
+    if (this.timelineOrigin === undefined) return undefined;
+    return new Date(Math.round(Date.now() - performance.now() + this.timelineOrigin + timelineMs));
+  }
+
+  private appendTranscript(role: Turn["role"], delta: string, endMs: number, startMs?: number, keypad = false): void {
     if (role === "caller") this.silenceCheckIns = 0;
     if (role === "caller" && delta.trim()) this.silenceArmed = true;
     this.resetSilenceTimer();
@@ -1430,7 +1445,12 @@ export class LiveCallController {
       last.text += delta;
       last.endMs = endMs;
     } else {
-      this.turns.push({ role, text: delta, endMs });
+      const turnStartMs = startMs ?? endMs;
+      // The caller started while the agent was still speaking. Their
+      // transcript can arrive after a reply to it has begun, so a start
+      // before the agent's turn doesn't count.
+      if (role === "caller" && !keypad && last && turnStartMs >= last.startMs && turnStartMs < Math.max(last.endMs, this.lastSpeechEndMs)) last.interrupted = true;
+      this.turns.push({ role, text: delta, startMs: turnStartMs, endMs });
       this.emitFinishedTurns(false);
     }
     if (role !== "caller") return;

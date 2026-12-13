@@ -18,7 +18,8 @@ vi.mock("@/components/site-header", () => ({ SiteHeader: () => null }));
 
 beforeEach(() => {
   window.innerWidth = 1440;
-  vi.stubGlobal("matchMedia", vi.fn((query: string) => ({ matches: false, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+  // useIsMobile keeps the first query it builds, so the answer follows the width.
+  vi.stubGlobal("matchMedia", vi.fn((query: string) => ({ get matches() { return query === "(max-width: 767px)" && window.innerWidth < 768; }, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
@@ -91,7 +92,8 @@ it("shows Templates, Demos and Settings to the whole team, Packages to owners an
         <PartnerShell billingPage={options.billingPage ?? false} partner={partner} partners={[partner]} payments={options.payments ?? true} sidebarOpen user={{ email: "owner@example.test" }}><div /></PartnerShell>
       </BrandingProvider>,
     );
-    const links = screen.getAllByRole("link").map((link) => link.getAttribute("href")).filter((href) => href?.startsWith("/partner/"));
+    // The phone's tab bar is in the page too, hidden from md up.
+    const links = Array.from(document.querySelectorAll('[data-slot="sidebar"] a')).map((link) => link.getAttribute("href")).filter((href) => href?.startsWith("/partner/"));
     cleanup();
     return links;
   };
@@ -120,19 +122,52 @@ it("gives owners a Billing page when the deployment sells tiers or the host set 
   expect(navigation({ ...bright, role: "member" }, true)).toBeNull();
 });
 
-it("links the account menu back to the business dashboard only when the person has a business there", async () => {
-  const openMenu = async (businessDashboard: boolean) => {
-    render(
-      <BrandingProvider i18n={{ options: {} } as unknown as I18nextInstance} initial={{ appName: "LobbyStack", logoUrl: null, final: true }}>
-        <PartnerShell businessDashboard={businessDashboard} partner={bright} partners={[bright]} sidebarOpen user={{ email: "owner@example.test" }}><div /></PartnerShell>
-      </BrandingProvider>,
-    );
-    await userEvent.click(screen.getByRole("button", { name: "partner:shell.userMenu" }));
-    await screen.findByRole("menu");
-  };
-  await openMenu(true);
-  expect(screen.getByRole("menuitem", { name: "partner:shell.businessDashboard" }).getAttribute("href")).toBe("/");
-  cleanup();
-  await openMenu(false);
+it("links back to the business dashboard in one click, only when the person has a business there", async () => {
+  const renderShell = (businessDashboard: boolean) => render(
+    <BrandingProvider i18n={{ options: {} } as unknown as I18nextInstance} initial={{ appName: "LobbyStack", logoUrl: null, final: true }}>
+      <PartnerShell businessDashboard={businessDashboard} partner={bright} partners={[bright]} sidebarOpen user={{ email: "owner@example.test" }}><div /></PartnerShell>
+    </BrandingProvider>,
+  );
+  renderShell(true);
+  // In the sidebar's header, outside any menu.
+  const link = screen.getByRole("link", { name: "shell.businessDashboard" });
+  expect(link.getAttribute("href")).toBe("/");
+  expect(link.closest("[data-sidebar=header]")).not.toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "partner:shell.userMenu" }));
+  await screen.findByRole("menu");
   expect(screen.queryByRole("menuitem", { name: "partner:shell.businessDashboard" })).toBeNull();
+  cleanup();
+  renderShell(false);
+  expect(screen.queryByRole("link", { name: "shell.businessDashboard" })).toBeNull();
+});
+
+it("gives a phone the dashboard's tab bar and menu sheet in place of the sidebar, with every page and the way back to the business dashboard", async () => {
+  window.innerWidth = 390;
+  const owner = { ...bright, role: "owner" as const };
+  render(
+    <BrandingProvider i18n={{ options: {} } as unknown as I18nextInstance} initial={{ appName: "LobbyStack", logoUrl: null, final: true }}>
+      <PartnerShell billingPage businessDashboard partner={owner} partners={[owner]} sidebarOpen user={{ email: "owner@example.test" }}><div /></PartnerShell>
+    </BrandingProvider>,
+  );
+  expect(document.querySelector('[data-slot="sidebar"]')).toBeNull();
+  const tabBar = screen.getByRole("navigation", { name: "mobileNav.label" });
+  const tabs = Array.from(tabBar.querySelectorAll("a")).map((link) => [link.textContent, link.getAttribute("href")]);
+  expect(tabs).toEqual([["nav.businesses", "/partner/bright/businesses"], ["nav.templates", "/partner/bright/templates"], ["nav.demos", "/partner/bright/demos"]]);
+  expect(tabBar.querySelector('[aria-current="page"]')?.textContent).toBe("nav.businesses");
+
+  await userEvent.click(screen.getByRole("button", { name: "mobileNav.menu" }));
+  const sheet = await screen.findByRole("dialog", { name: "nav:mobileNav.menu" });
+  const links = Array.from(sheet.querySelectorAll("a")).map((link) => [link.textContent, link.getAttribute("href")]);
+  expect(links).toEqual([
+    ["shell.businessDashboard", "/"],
+    ["nav.packages", "/partner/bright/packages"],
+    ["nav.branding", "/partner/bright/branding"],
+    ["nav.team", "/partner/bright/team"],
+    ["nav.apiKeys", "/partner/bright/api-keys"],
+    ["nav.billing", "/partner/bright/billing"],
+    ["nav.settings", "/partner/bright/settings"],
+  ]);
+  expect(sheet.querySelector('[aria-label="shell.switchPartner"]')).not.toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "nav:sidebar.signOut" }));
+  await vi.waitFor(() => expect(signOut).toHaveBeenCalledWith("/partner/login?returnTo=%2Fpartner"));
 });

@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { billingAccounts, billingUsageEvents, billingUsageMonths, businesses, calls, contacts, createDatabaseClient, enqueueOutbox, outboxMessages, transcripts, unitEconomicsEvents, type Database, type DatabaseTransaction } from "@lobbystack/db";
+import { billingAccounts, billingUsageEvents, billingUsageMonths, businesses, calls, contacts, createDatabaseClient, defaultAgentIdOf, enqueueOutbox, outboxMessages, phoneNumbers, transcripts, unitEconomicsEvents, type Database, type DatabaseTransaction } from "@lobbystack/db";
 
-import { blockLiveCaller, extendLiveCallReservation, finishLiveCall, lastLiveCallSequence, listBusinessesWithOpenLiveCalls, listOpenLiveCalls, liveCallHasRecording, markLiveCallMediaStarted, retryLiveCallRecording, saveLiveCallTurn, startLivePhoneCall, startLiveWebCall } from "./liveCalls";
+import { blockLiveCaller, extendLiveCallReservation, finishLiveCall, lastLiveCallSequence, listBusinessesWithOpenLiveCalls, listOpenLiveCalls, liveCallHasRecording, loadTransferredCall, markLiveCallMediaStarted, recordLiveCallTransferResult, retryLiveCallRecording, saveLiveCallTurn, startLivePhoneCall, startLiveWebCall, TRANSFERRED_CALL_MAX_MS } from "./liveCalls";
 import { heldForCall } from "./notifications";
 import { periodKeyFor } from "./usage";
 import { loadLiveCallForPricing } from "./voice";
@@ -412,6 +412,50 @@ describe.skipIf(!testUrl)("GPT-Live phone calls against PostgreSQL", () => {
       expect(row).toEqual({ status: "completed", disposition: "service_restart" });
       const [usage] = await tx.select({ quantity: billingUsageEvents.quantity }).from(billingUsageEvents).where(eq(billingUsageEvents.sourceKey, `voice:${started.callId}`));
       expect(usage!.quantity).toBe(120);
+    });
+  });
+});
+
+describe.skipIf(!testUrl)("the transfer cap against PostgreSQL", () => {
+  const callSid = "CA0123456789abcdef0123456789abcdef";
+
+  it("stores the trunk call's CallSid, queues one cap job per transfer, and reads only the business's own numbers", async () => {
+    await rollbackTest(async (tx) => {
+      const businessId = await business(tx, { plan: "pro" });
+      const otherBusinessId = await business(tx, { plan: "pro" });
+      await tx.insert(phoneNumbers).values([
+        { businessId, agentId: defaultAgentIdOf(businessId), e164: "+15815550100", providerPhoneId: "PN_ours", carrier: "twilio", status: "active" },
+        { businessId, agentId: defaultAgentIdOf(businessId), e164: "+15815550101", providerPhoneId: "PN_telnyx", carrier: "telnyx", status: "active" },
+        { businessId: otherBusinessId, agentId: defaultAgentIdOf(otherBusinessId), e164: "+15815550199", providerPhoneId: "PN_theirs", carrier: "twilio", status: "active" },
+      ]);
+      const started = await asWorker(tx, (context) => startLivePhoneCall(context, { ...call(businessId, "+14165550134"), carrierCallId: callSid }));
+      const [row] = await tx.select({ carrierCallId: calls.carrierCallId, carrier: calls.carrier }).from(calls).where(eq(calls.id, started.callId));
+      expect(row).toEqual({ carrierCallId: callSid, carrier: "twilio" });
+
+      const before = Date.now();
+      await asWorker(tx, async (context) => {
+        await recordLiveCallTransferResult(context, { businessId, callId: started.callId, state: "referred" });
+        await recordLiveCallTransferResult(context, { businessId, callId: started.callId, state: "completed" });
+      });
+      const jobs = await tx.select({ topic: outboxMessages.topic, payload: outboxMessages.payload, availableAt: outboxMessages.availableAt }).from(outboxMessages).where(and(eq(outboxMessages.aggregateId, started.callId), eq(outboxMessages.topic, "call.capTransfer")));
+      expect(jobs).toHaveLength(1);
+      expect(jobs[0]!.payload).toEqual({ callId: started.callId });
+      expect(jobs[0]!.availableAt.getTime()).toBeGreaterThanOrEqual(before + TRANSFERRED_CALL_MAX_MS - 1_000);
+
+      await expect(asWorker(tx, (context) => loadTransferredCall(context, { businessId, callId: started.callId }))).resolves.toEqual({ carrier: "twilio", carrierCallId: callSid, providerPhoneIds: ["PN_ours"] });
+      // Another business can't read the call, so its job finds nothing to end.
+      await expect(asWorker(tx, (context) => loadTransferredCall(context, { businessId: otherBusinessId, callId: started.callId }))).resolves.toBeNull();
+    });
+  });
+
+  it("queues no cap job for a call that arrived without a CallSid", async () => {
+    await rollbackTest(async (tx) => {
+      const businessId = await business(tx, { plan: "pro" });
+      const started = await asWorker(tx, (context) => startLivePhoneCall(context, call(businessId, "+14165550134")));
+      await asWorker(tx, (context) => recordLiveCallTransferResult(context, { businessId, callId: started.callId, state: "referred" }));
+      const jobs = await tx.select({ id: outboxMessages.id }).from(outboxMessages).where(and(eq(outboxMessages.aggregateId, started.callId), eq(outboxMessages.topic, "call.capTransfer")));
+      expect(jobs).toEqual([]);
+      await expect(asWorker(tx, (context) => loadTransferredCall(context, { businessId, callId: started.callId }))).resolves.toBeNull();
     });
   });
 });

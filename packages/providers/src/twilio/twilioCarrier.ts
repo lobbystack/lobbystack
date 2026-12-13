@@ -2,9 +2,9 @@ import { permanentSmsErrorCode } from "@lobbystack/shared";
 
 import { alertSmsFrom, appBaseUrl, sipAddress } from "../telephony/config";
 import { CarrierSettingMissingError, guardNumberMissing } from "../telephony/numberMissing";
-import type { AlertSmsSender, CallCostLookup, CarrierAdapters, NumberInventory, NumberRouting, PhoneVerifier, LineTypeLookup, SmsSender, SmsStatusCallbackIds } from "../telephony/types";
+import type { AlertSmsSender, CallCostLookup, CarrierAdapters, NumberInventory, NumberRouting, PhoneVerifier, LineTypeLookup, SmsSender, SmsStatusCallbackIds, TransferredCallLimiter } from "../telephony/types";
 import { twilioConfigured, twilioRegistration, twilioRegulatoryDocuments } from "./registration";
-import { getTwilioProviderErrorCode, TwilioProvider } from "./twilioProvider";
+import { getTwilioProviderErrorCode, TWILIO_ENDED_CALL_STATUSES, TwilioProvider, type TwilioCallLeg } from "./twilioProvider";
 import { createTwilioRegistrar } from "./twilioRegistrar";
 
 type Env = Record<string, string | undefined>;
@@ -125,11 +125,37 @@ export function createTwilioCarrier(env: Env = process.env, provider?: TwilioPro
     } : {}),
     getCallPricing: (input) => twilio.getCallTreePricing(input),
   };
+  // A SIP REFER on a trunk call makes Twilio dial a child leg on the same
+  // trunk and number, and the trunk call ends. The child runs until a side
+  // hangs up, so this ends it once it has run the cap. Without the trunk
+  // there's no telling which calls are ours, so nothing is ended.
+  const transferredCalls: TransferredCallLimiter | undefined = trunkSid ? {
+    carrier: "twilio",
+    endTransferredLegs: async ({ parentCallId, providerPhoneIds, maxMs, now = new Date() }) => {
+      const ours = (leg: TwilioCallLeg) => leg.direction === "trunking-originating" && leg.trunkSid === trunkSid && leg.phoneNumberSid !== null && providerPhoneIds.includes(leg.phoneNumberSid);
+      const parent = await twilio.getCallLeg({ providerCallId: parentCallId });
+      if (!parent || !ours(parent)) return { status: "not_ours" };
+      const ended: string[] = [];
+      let waitUntil: Date | undefined;
+      for (const leg of await twilio.listChildCalls({ parentCallId })) {
+        if (leg.parentCallSid !== parentCallId || !ours(leg) || TWILIO_ENDED_CALL_STATUSES.has(leg.status)) continue;
+        // A leg with no start time is still being queued: look again in a minute.
+        const capAt = leg.startTime ? new Date(leg.startTime.getTime() + maxMs) : new Date(now.getTime() + 60_000);
+        if (capAt > now) {
+          if (!waitUntil || capAt < waitUntil) waitUntil = capAt;
+          continue;
+        }
+        const status = leg.status === "in-progress" ? "completed" : "canceled";
+        if (await twilio.endCall({ providerCallId: leg.sid, status })) ended.push(leg.sid);
+      }
+      return { status: "checked", ended, ...(waitUntil ? { waitUntil } : {}) };
+    },
+  } : undefined;
   // Bundles in a business's own name upload documents with the account's auth token.
   const accountSid = env.TWILIO_ACCOUNT_SID?.trim();
   const authToken = env.TWILIO_AUTH_TOKEN?.trim();
   const registrar = accountSid && authToken ? createTwilioRegistrar({ accountSid, authToken, email: env.TWILIO_REGULATORY_EMAIL?.trim() || undefined }) : undefined;
-  return { carrier: "twilio", inventory, routing, sms: smsSender(twilio, env), ...(verifier ? { verifier } : {}), lineTypes, callCost, ...(registrar ? { registrar } : {}) };
+  return { carrier: "twilio", inventory, routing, sms: smsSender(twilio, env), ...(verifier ? { verifier } : {}), lineTypes, callCost, ...(transferredCalls ? { transferredCalls } : {}), ...(registrar ? { registrar } : {}) };
 }
 
 /**

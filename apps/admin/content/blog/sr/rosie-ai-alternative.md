@@ -67,7 +67,7 @@ LobbyStack je jedna od alternativa za Rosie AI. Tabela poredi limite koji menjaj
 | Besplatna opcija | Besplatan probni period od 7 dana; uslovi traže način plaćanja na nalogu | Besplatan paket: 30 minuta razgovora mesečno, bez kartice, broj telefona besplatno 14 dana |
 | Kalendari | Google Calendar, Calendly, Acuity, Appointlet (od paketa Scale) | Google Calendar, Cal.com, Calendly (za Calendly treba plaćeni Calendly paket) |
 | Preusmeravanje | Uživo i uz najavu (Scale), kaskadno (Growth) | Preusmeravanje bez najave na Vaš broj ili na zaposlenog po imenu (Starter i Pro) |
-| SMS pozivaocima | Linkovi za zakazivanje na svakom paketu; SMS tokom poziva od paketa Scale | Potvrda termina i podsetnik 24 sata ranije kada se pozivalac složi, na američke i kanadske brojeve; AI ne odgovara na SMS poruke |
+| SMS pozivaocima | Linkovi za zakazivanje na svakom paketu; SMS tokom poziva od paketa Scale | Potvrda termina i podsetnik 24 sata ranije kada se pozivalac složi, na brojeve iz SAD, Kanade i Portorika; AI ne odgovara na SMS poruke |
 | Jezici pozivalaca | Engleski i španski na svakom pozivu | Govori više od 70 jezika, uključujući španski |
 | Chat na sajtu | Besplatan na svakom paketu | Ne nudi ga; samo telefonski pozivi |
 | Aplikacije i glasovi | Nativne iOS i Android aplikacije, 10+ glasova | Veb kontrolna tabla, jedan ugrađeni telefonski glas |

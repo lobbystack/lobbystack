@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { OnboardingReadingSurface } from "./onboarding-reading-surface";
 
-const { push, router } = vi.hoisted(() => { const push = vi.fn(); return { push, router: { push, prefetch: vi.fn() } }; });
+const { replace, router } = vi.hoisted(() => { const replace = vi.fn(); return { replace, router: { replace, prefetch: vi.fn() } }; });
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("./onboarding-import-wait", async (importOriginal) => ({ ...await importOriginal<typeof import("./onboarding-import-wait")>(), ImportWaitSlides: ({ status }: { status?: React.ReactNode }) => <div><p>slides</p>{status}</div> }));
@@ -21,13 +21,13 @@ function setup(documents: () => unknown[], documentId?: string) {
   render(<QueryClientProvider client={client}><OnboardingReadingSurface documentId={documentId} /></QueryClientProvider>);
 }
 
-beforeEach(() => push.mockReset());
+beforeEach(() => replace.mockReset());
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("the wait after the website step", () => {
   it("goes straight on with no import running", async () => {
     setup(() => []);
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/onboarding/number"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/number"));
     expect(screen.queryByText("slides")).toBeNull();
   });
 
@@ -36,7 +36,7 @@ describe("the wait after the website step", () => {
     await screen.findByText("slides");
     expect(screen.getByText("reading.status")).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
-    expect(push).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
   });
 
   it("names the site without a count until the first page is in, then fills the bar as pages come in", async () => {
@@ -54,7 +54,7 @@ describe("the wait after the website step", () => {
     answer = [{ id: "document", websiteImport: { ...running, importedCount: 10, expectedCount: 10 } }];
     await act(() => vi.advanceTimersByTimeAsync(2_000));
     await waitFor(() => expect(bar()).toBe("60%"));
-    expect(push).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
   });
 
   it("moves on when the submitted import fails", async () => {
@@ -64,7 +64,7 @@ describe("the wait after the website step", () => {
     await screen.findByText("reading.status");
     answer = [{ id: "document", websiteImport: { ...running, status: "failed" } }];
     await act(() => vi.advanceTimersByTimeAsync(2_000));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/onboarding/number"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/number"));
   });
 
   it("says the read stopped when it stalls, and Try again starts it again without leaving", async () => {
@@ -75,13 +75,13 @@ describe("the wait after the website step", () => {
     answer = [{ id: "document", websiteImport: { ...running, status: "queued", stalled: true } }];
     await act(() => vi.advanceTimersByTimeAsync(2_000));
     await screen.findByText("reading.stalled");
-    expect(push).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
     const fetchMock = vi.mocked(fetch);
     answer = [{ id: "document", websiteImport: { ...running, status: "queued", stalled: false } }];
     await act(async () => { screen.getByRole("button", { name: "reading.tryAgain" }).click(); });
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/knowledge/document?businessId=business", expect.objectContaining({ method: "PATCH", body: JSON.stringify({ action: "retry" }) })));
     await screen.findByText("reading.status");
-    expect(push).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
   });
 
   it("still moves on at the limit while a stalled read waits", async () => {
@@ -89,7 +89,7 @@ describe("the wait after the website step", () => {
     setup(() => [{ id: "document", websiteImport: { ...running, stalled: true } }], "document");
     await screen.findByText("reading.stalled");
     await act(() => vi.advanceTimersByTimeAsync(90_000));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/onboarding/number"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/number"));
   });
 
   it("moves on when the knowledge check fails", async () => {
@@ -97,7 +97,7 @@ describe("the wait after the website step", () => {
     client.setQueryData(["businesses"], { businesses: [{ businessId: "business", active: true, websiteUrl }] });
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: "down" }, { status: 500 })));
     render(<QueryClientProvider client={client}><OnboardingReadingSurface documentId="document" /></QueryClientProvider>);
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/onboarding/number"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/number"));
   });
 
   it("moves on by itself at the limit", async () => {
@@ -105,7 +105,7 @@ describe("the wait after the website step", () => {
     setup(() => [{ id: "document", websiteImport: running }]);
     await screen.findByText("slides");
     await act(() => vi.advanceTimersByTimeAsync(90_000));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/onboarding/number"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/number"));
   });
 
   it("waits at once for a just-submitted website, then follows its import", async () => {
@@ -114,21 +114,21 @@ describe("the wait after the website step", () => {
     setup(() => answer, "document");
     // The slides show before the first knowledge read answers.
     await screen.findByText("slides");
-    expect(push).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
     // The import is not there yet: keep waiting and look again.
     answer = [{ id: "document", websiteImport: running }];
     await act(() => vi.advanceTimersByTimeAsync(2_000));
-    await waitFor(() => expect(push).not.toHaveBeenCalled());
+    await waitFor(() => expect(replace).not.toHaveBeenCalled());
     expect(screen.getByText("slides")).toBeTruthy();
     // It finishes: move on.
     answer = [{ id: "document", websiteImport: done }];
     await act(() => vi.advanceTimersByTimeAsync(2_000));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/onboarding/number"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/number"));
   });
 
   it("moves on at once when the submitted import already finished", async () => {
     setup(() => [{ id: "document", websiteImport: done }], "document");
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/onboarding/number"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/number"));
     expect(screen.queryByText("slides")).toBeNull();
   });
 
@@ -137,6 +137,6 @@ describe("the wait after the website step", () => {
     setup(() => [], "document");
     await screen.findByText("slides");
     await act(() => vi.advanceTimersByTimeAsync(90_000));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/onboarding/number"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/number"));
   });
 });

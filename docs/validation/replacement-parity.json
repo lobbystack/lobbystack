@@ -38,8 +38,8 @@
     {
       "id": "sms.text_replies",
       "status": "required",
-      "implementation": ["packages/domain/src/server/textReplies.ts", "packages/domain/src/server/sms.ts", "apps/worker/src/textReplyJobs.ts"],
-      "tests": ["apps/worker/src/textReplyJobs.test.ts", "packages/domain/src/server/textReplies.integration.test.ts", "packages/shared/src/smsReach.test.ts"],
+      "implementation": ["packages/domain/src/server/textReplies.ts", "packages/domain/src/server/textReplyCalls.ts", "packages/domain/src/server/sms.ts", "apps/worker/src/textReplyJobs.ts"],
+      "tests": ["apps/worker/src/textReplyJobs.test.ts", "packages/domain/src/server/textReplyCalls.test.ts", "packages/domain/src/server/textReplies.integration.test.ts", "packages/shared/src/smsReach.test.ts"],
       "certification": ["docs/validation/certification-runbook.md"]
     },
     {

@@ -140,6 +140,7 @@
     "transcript": {
       "caller": "Caller",
       "assistant": "Agent",
+      "interrupted": "Interrupted",
       "empty": "No transcript segments are available for this call yet."
     },
     "recording": {
@@ -163,9 +164,56 @@
       "noDisposition": "None",
       "noFollowUp": "No follow-up task for this call.",
       "markDone": "Mark done",
-      "markingDone": "Marking…"
+      "markingDone": "Marking…",
+      "contact": "Contact"
     },
     "notFound": "Call not found.",
-    "notFoundDescription": "This call doesn't exist or you don't have access to it."
+    "notFoundDescription": "This call doesn't exist or you don't have access to it.",
+    "actions": {
+      "title": "What the agent did",
+      "empty": "No actions on this call",
+      "appointment": {
+        "booked": "Booked {{service}}",
+        "moved": "Moved {{service}}",
+        "cancelled": "Cancelled {{service}}"
+      },
+      "viewAppointment": "View appointment",
+      "message": "Took a message",
+      "followUpStatus": {
+        "open": "Open",
+        "done": "Done"
+      },
+      "request": {
+        "cancel": "Saved a cancellation request",
+        "reschedule": "Saved a reschedule request"
+      },
+      "text": {
+        "booking_confirmation": "Texted the booking confirmation",
+        "cancellation_confirmation": "Texted the cancellation",
+        "reschedule_confirmation": "Texted the new time"
+      },
+      "textStatus": {
+        "sent": "Sent",
+        "delivered": "Delivered",
+        "failed": "Failed"
+      },
+      "verificationCode_one": "Texted {{count}} verification code",
+      "verificationCode_other": "Texted {{count}} verification codes",
+      "question": "Saved an unanswered question",
+      "answerQuestion": "Answer",
+      "questionStatus": {
+        "answered": "Answered",
+        "dismissed": "Dismissed"
+      },
+      "transfer": "Transferred the call",
+      "transferResult": {
+        "connected": "Answered",
+        "handed_off": "Handed off",
+        "busy": "Busy",
+        "failed": "Failed",
+        "limit_reached": "No transfers left",
+        "in_progress": "In progress"
+      }
+    }
   }
 }

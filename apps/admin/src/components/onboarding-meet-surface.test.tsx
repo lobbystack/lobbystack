@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRecordedBrowserTelemetry } from "@/lib/telemetry-testing";
 import { OnboardingMeetSurface } from "./onboarding-meet-surface";
 
-const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
+const router = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn() }));
 const telemetryRef = vi.hoisted(() => ({ current: null as ReturnType<typeof createRecordedBrowserTelemetry> | null }));
 vi.mock("@/components/product-analytics", () => ({ useTelemetry: () => telemetryRef.current!.telemetry }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
@@ -33,7 +33,7 @@ function setup(business: Record<string, unknown> = {}, nextStage = "complete") {
 }
 
 beforeEach(() => {
-  router.push.mockReset();
+  router.replace.mockReset();
   telemetryRef.current = createRecordedBrowserTelemetry();
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -63,7 +63,7 @@ describe("Meet your agent", () => {
     const fetchMock = setup();
     fireEvent.change(await screen.findByLabelText("meet.greeting"), { target: { value: "Salut" } });
     await userEvent.click(screen.getByRole("button", { name: "meet.finish" }));
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/"));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/"));
 
     const save = fetchMock.mock.calls.find(([url, init]) => url === "/api/agent" && init?.method === "PATCH");
     expect(JSON.parse(String(save?.[1]?.body))).toEqual({ greeting: "Salut" });
@@ -76,7 +76,7 @@ describe("Meet your agent", () => {
     setup({}, "choose_plan");
     await screen.findByLabelText("meet.name");
     await userEvent.click(screen.getByRole("button", { name: "meet.finish" }));
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/onboarding/plan"));
-    expect(router.push).not.toHaveBeenCalledWith("/");
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/onboarding/plan"));
+    expect(router.replace).not.toHaveBeenCalledWith("/");
   });
 });

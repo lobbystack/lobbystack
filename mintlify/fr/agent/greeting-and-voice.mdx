@@ -42,14 +42,16 @@ Pour que les appelants entendent une annonce avant que quelqu'un réponde, ajout
 
 ## Voix
 
-**Voix** définit le son de votre agent au téléphone et pendant les appels depuis votre navigateur, appels test compris. La ligne indique la voix actuelle et sa sonorité, par exemple Marin · Claire, rapide. Les nouveaux agents commencent avec Marin, ou avec la voix de l'agent à partir duquel vous les avez ajoutés.
+**Voix** définit le son de votre agent au téléphone et pendant les appels depuis votre navigateur, appels test compris. La ligne indique la voix actuelle et sa sonorité, par exemple Marin · Claire, rapide.
+
+L'agent d'un nouvel espace de travail commence avec une voix enregistrée dans votre langue client par défaut : Brise pour le français, Nuri pour l'allemand, Luciérnaga pour l'espagnol et Bossa pour le portugais. Les autres langues commencent avec Marin. Un agent que vous ajoutez commence avec la voix de l'agent à partir duquel vous l'avez ajouté. Si vous changez ensuite la langue client par défaut, la voix reste la même.
 
 <Steps>
   <Step title="Ouvrez la liste des voix">
-    Sur **Général**, cliquez sur **Changer de voix**. **Actuelle** indique la voix utilisée, et **Toutes les voix** liste les autres avec leur tonalité et leur rythme.
+    Sur **Général**, cliquez sur **Changer de voix**. **Actuelle** indique la voix utilisée, et **Toutes les voix** liste les autres avec l'accent dans lequel chacune a été enregistrée, sa tonalité et son rythme.
   </Step>
   <Step title="Écoutez une voix">
-    Cliquez sur le bouton de lecture à côté d'une voix pour l'écouter dans votre langue client par défaut. Écouter une voix ne la sélectionne pas.
+    Cliquez sur le bouton de lecture à côté d'une voix pour l'écouter dans votre langue client par défaut. Écouter une voix ne la sélectionne pas. Une voix sans extrait pour l'instant n'affiche pas de bouton de lecture.
   </Step>
   <Step title="Enregistrez votre choix">
     Sélectionnez la voix et cliquez sur **Utiliser cette voix**.
@@ -60,7 +62,15 @@ Les nouveaux appels utilisent la voix peu après l'enregistrement. Un appel déj
 
 Les propriétaires et les administrateurs peuvent changer la voix. Les lecteurs voient la voix actuelle, mais **Changer de voix** est désactivé pour eux. Si votre entreprise a l'accès **Activité seulement** par l'intermédiaire d'un partenaire, votre équipe ne voit pas **Agents**.
 
-Vous pouvez choisir parmi Alloy, Ash, Ballad, Beacon, Bossa, Cedar, Cinder, Coral, Delta, Echo, Gleam, Marin, Meridian, Quartz, Ripple, Sage, Shimmer, Stone, Tempo, Verse, Vesper et Willow. Dans l'[API](/fr/api/overview), indiquez `voice` dans `PATCH /receptionist` avec le nom en minuscules, par exemple `cedar`. `/receptionist` modifie l'agent par défaut.
+Vous pouvez choisir parmi Alloy, Ash, Ballad, Beacon, Bossa, Cedar, Cinder, Coral, Delta, Echo, Gleam, Marin, Meridian, Quartz, Ripple, Sage, Shimmer, Stone, Tempo, Verse, Vesper et Willow, ainsi que parmi des voix enregistrées dans une seule langue :
+
+- **Français** : Brise, Sillage
+- **Allemand** : Nuri, Juni, Flitz
+- **Espagnol (Mexique)** : Luciérnaga, Destello
+- **Espagnol (Argentine)** : Calandria, Compás, Hornero
+- **Anglais** : Pearl (Australie), Halo (Royaume-Uni)
+
+Dans l'[API](/fr/api/overview), indiquez `voice` dans `PATCH /receptionist` avec le nom en minuscules et sans accent, par exemple `cedar` ou `luciernaga`. `/receptionist` modifie l'agent par défaut.
 
 ## Réglages liés
 

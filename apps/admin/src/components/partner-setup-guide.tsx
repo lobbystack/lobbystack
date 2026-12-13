@@ -135,7 +135,7 @@ export function PartnerSetupGuide({ initial }: { initial: PartnerSetupGuideData 
 
   if (minimized) {
     return (
-      <div className="fixed end-4 bottom-4 z-40">
+      <div className="fixed end-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 md:bottom-4">
         <Button className="h-10 bg-popover shadow-lg" onClick={() => minimize(false)} variant="outline">
           <ProgressRing completed={completed} total={steps.length} />
           <span>{t("setupGuide.title")}</span>
@@ -148,7 +148,7 @@ export function PartnerSetupGuide({ initial }: { initial: PartnerSetupGuideData 
   return (
     <section
       aria-labelledby="partner-setup-guide-title"
-      className="fixed inset-x-2 bottom-2 z-40 flex max-h-[calc(100dvh-5rem)] flex-col overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-lg ring-1 ring-foreground/5 sm:inset-x-auto sm:end-4 sm:bottom-4 sm:w-96"
+      className="fixed inset-x-2 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 flex max-h-[calc(100dvh-9rem)] md:max-h-[calc(100dvh-5rem)] flex-col overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-lg ring-1 ring-foreground/5 sm:inset-x-auto sm:end-4 sm:w-96 md:bottom-4"
       data-slot="partner-setup-guide"
     >
       <div className="flex items-center justify-between gap-3 border-b px-5 py-4">

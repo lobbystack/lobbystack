@@ -75,9 +75,9 @@ Na primeru LobbyStack-a:
 - Pozdrav, ton i pravila za pozive pišete običnim jezikom, a recepcioner ih primenjuje redom prioriteta koji odredite.
 - Odgovara na osnovu baze znanja: stranica sajta, PDF, Word (.docx), tekstualnih i Markdown fajlova i čestih pitanja koja sami napišete.
 - Zavisno od režima zakazivanja koji izaberete, upisuje termin u Google Calendar, Cal.com ili Calendly, prima zahtev koji Vaš tim potvrđuje ili uzima poruku. Za zakazivanje mu treba Vaše radno vreme.
-- Šalje SMS potvrdu termina i podsetnik 24 sata pre termina na američke i kanadske brojeve, ako pozivalac pristane.
+- Šalje SMS potvrdu termina i podsetnik 24 sata pre termina na brojeve iz SAD, Kanade i Portorika, ako pozivalac pristane.
 - Vi određujete kada preusmerava poziv (nikad, uvek, na zahtev, kod hitnih poziva ili samo tokom radnog vremena), a preusmerenja idu na Vaš broj za preusmeravanje ili na zaposlenog koga pozivalac traži po imenu. Ako preusmeravanje ne uspe, recepcioner nudi da primi poruku, a Vaš tim može da dobije obaveštenje.
-- Vaš tim dobija imejl obaveštenje za svaku poruku i može da uključi SMS obaveštenja na američki ili kanadski mobilni broj.
+- Vaš tim dobija imejl obaveštenje za svaku poruku i može da uključi SMS obaveštenja na mobilni broj iz SAD, Kanade ili Portorika.
 - Uz svaki poziv dobijate snimak, transkript i rezime od jednog reda.
 
 ### Gde AI recepcioner staje

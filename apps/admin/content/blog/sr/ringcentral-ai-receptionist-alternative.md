@@ -134,7 +134,7 @@ U Kanadi RingCentral prodaje AIR kao samostalni paket ili kao dodatak. U Velikoj
 
 Cene su u kanadskim dolarima (C$), britanskim funtama (£) i australijskim dolarima (A$), sa RingCentral regionalnih stranica sa cenama.
 
-LobbyStack naplaćuje sve pakete u američkim dolarima: $30 mesečno za Starter i $100 za Pro. Nudi lokalne brojeve u SAD, Kanadi, Portoriku i na Novom Zelandu, i mobilne brojeve u Velikoj Britaniji i Australiji. Na usluzi LobbyStack Cloud potvrde i podsetnici za termine idu samo na američke i kanadske brojeve, a SMS obaveštenja za Vaš tim traže američki ili kanadski mobilni broj. Firma iz Velike Britanije ili Australije i dalje dobija odgovorene pozive i zakazane termine, ali pozivaoci sa britanskim ili australijskim mobilnim brojevima neće dobiti SMS potvrde ni podsetnike.
+LobbyStack naplaćuje sve pakete u američkim dolarima: $30 mesečno za Starter i $100 za Pro. Nudi lokalne brojeve u SAD, Kanadi, Portoriku i na Novom Zelandu, i mobilne brojeve u Velikoj Britaniji i Australiji. Na usluzi LobbyStack Cloud potvrde i podsetnici za termine, kao i SMS obaveštenja za Vaš tim, idu na brojeve iz SAD, Kanade i Portorika. Firma iz Velike Britanije ili Australije šalje SMS sa svog LobbyStack mobilnog broja, pa ih dobijaju i njeni pozivaoci i tim u toj zemlji. Brojevi na Novom Zelandu ne primaju SMS, pa pozivaoci sa Novog Zelanda ne dobijaju SMS potvrde ni podsetnike.
 
 ## Kako se AIR poredi sa AI recepcionerima drugih telefonskih sistema?
 
@@ -179,7 +179,7 @@ LobbyStack Vam odgovara ako želite nižu cenu po minutu i besplatan test pre ku
 - Besplatni paket daje 30 minuta razgovora mesečno i broj telefona besplatno 14 dana, bez kartice.
 - Starter košta $30 za 150 minuta, zatim $0.20 po minutu, obračunato po sekundi. Pozivi kraći od 10 sekundi i pozivi koje recepcioner prekine kao spam ne ulaze u potrošnju.
 - LobbyStack govori više od 70 jezika na OpenAI GPT-Live modelu, uključujući španski i srpski. Recepcioner odgovara na jeziku pozivaoca.
-- Zakazuje u Google Calendar, Cal.com ili Calendly i, kada se pozivalac složi, šalje SMS potvrdu i podsetnik 24 sata pre termina na američke i kanadske brojeve.
+- Zakazuje u Google Calendar, Cal.com ili Calendly i, kada se pozivalac složi, šalje SMS potvrdu i podsetnik 24 sata pre termina na brojeve iz SAD, Kanade i Portorika.
 - Starter uključuje 20 pokušaja preusmeravanja mesečno na Vaš broj za preusmeravanje, a recepcioner nudi da primi poruku ako preusmeravanje ne uspe.
 - Nijedan paket nema naknadu za podešavanje, a pretplatu otkazujete u podešavanjima naplate, bez naknade za otkazivanje.
 - Kod je pod MIT licencom. Možete sami da ga hostujete sa svojim OpenAI i Twilio nalozima i da čuvate snimke i transkripte na serverima koje kontrolišete. Twilio i OpenAI i dalje obrađuju zvuk poziva uživo.

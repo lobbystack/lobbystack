@@ -160,7 +160,7 @@ AI recepcioner odgovara pomoću softvera, a zatim zakazuje, preusmerava ili prim
 
 - **Cena (proverena 7. decembra 2026.):** Starter košta $30 mesečno za 150 minuta, zatim $0.20 po minutu. Pogledajte [LobbyStack cene](/sr/pricing/).
 - **Kako naplaćuje:** po sekundi, bez zaokruživanja, pa poziv od 90 sekundi troši 1.5 minuta. LobbyStack ne računa pozive kraće od 10 sekundi ni pozive koje recepcioner završi kao spam.
-- **Uključeno:** zakazivanje u Google Calendar, Cal.com ili Calendly na osnovu Vašeg radnog vremena, usluga i osoblja, SMS potvrde i podsetnici 24 sata unapred na američke i kanadske brojeve kada pozivalac pristane, i 20 pokušaja preusmeravanja mesečno.
+- **Uključeno:** zakazivanje u Google Calendar, Cal.com ili Calendly na osnovu Vašeg radnog vremena, usluga i osoblja, SMS potvrde i podsetnici 24 sata unapred na brojeve iz SAD, Kanade i Portorika kada pozivalac pristane, i 20 pokušaja preusmeravanja mesečno.
 - **Jezici:** svaki poziv počinje na podrazumevanom jeziku firme, a recepcioner prelazi na drugi jezik kada pozivalac govori drugim jezikom, među više od 70 jezika na OpenAI GPT-Live modelu.
 - **Brojevi i aktivacija:** brojevi u SAD, Kanadi, Portoriku, Ujedinjenom Kraljevstvu, Australiji i na Novom Zelandu, ili prosledite postojeći broj. Free odgovara na 5 poziva istovremeno, Starter na 10, a Pro nema ograničenje. Nema naknade za aktivaciju ni na jednom paketu, a pretplatu otkazujete kad god želite, bez naknade za otkazivanje. Paket Free Vam daje 30 minuta razgovora mesečno i broj telefona besplatno 14 dana, bez kartice.
 - **Gde zaostaje:** nema osobe na liniji, od kalendara podržava samo Google Calendar, Cal.com i Calendly i nema sinhronizaciju sa softverom za ordinacije ili terenski servis. LobbyStack preusmerava pozive bez najave. AI ne odgovara na SMS poruke, a LobbyStack ne tvrdi da ispunjava HIPAA.
@@ -220,7 +220,7 @@ Ruby, PATLive i AnswerFirst ne naplaćuju ništa dodatno za noći, vikende i pra
 
 ### Pitajte koliko koštaju zakazivanje, preusmeravanje i SMS
 
-Smith.ai recepcioneri uživo naplaćuju zakazivanje $1.50 po pozivu, a Davinci Virtual zakazuje samo na Premium paketima od $249. SAS naplaćuje $0.10 po minutu, a Ambs Call Center $0.06 po minutu dok je pozivalac povezan sa Vama. PATLive jednom naplaćuje $50 za uključivanje SMS poruka. LobbyStack šalje SMS potvrde i podsetnike za termine na američke i kanadske brojeve, ali njegov AI ne odgovara na SMS poruke.
+Smith.ai recepcioneri uživo naplaćuju zakazivanje $1.50 po pozivu, a Davinci Virtual zakazuje samo na Premium paketima od $249. SAS naplaćuje $0.10 po minutu, a Ambs Call Center $0.06 po minutu dok je pozivalac povezan sa Vama. PATLive jednom naplaćuje $50 za uključivanje SMS poruka. LobbyStack šalje SMS potvrde i podsetnike za termine na brojeve iz SAD, Kanade i Portorika, ali njegov AI ne odgovara na SMS poruke.
 
 ### Proverite naknadu za aktivaciju
 

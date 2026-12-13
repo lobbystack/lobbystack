@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PgDialect } from "drizzle-orm/pg-core";
 import type { SQL } from "drizzle-orm";
@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({ enqueueOutbox: vi.fn(), tx: undefined as unkno
 vi.mock("@lobbystack/db", async (original) => ({ ...(await original<typeof import("@lobbystack/db")>()), enqueueOutbox: mocks.enqueueOutbox, withBusinessTransaction: async (_db: unknown, _context: unknown, callback: (tx: unknown) => unknown) => await callback(mocks.tx) }));
 vi.mock("../authz", async (original) => ({ ...(await original<typeof import("../authz")>()), requireBusinessAdmin: vi.fn() }));
 
-import { createBusiness, ianaTimeZone, inviteMember, slugAfterRename, slugFromBusinessName, updateBusiness, updateBusinessInTransaction } from "./tenancy";
+import { createBusiness, ianaTimeZone, inviteMember, isInvitableEmailAddress, slugAfterRename, slugFromBusinessName, updateBusiness, updateBusinessInTransaction } from "./tenancy";
 
 beforeEach(() => { vi.clearAllMocks(); });
 
@@ -20,6 +20,33 @@ it.each(["", " ", "!!!", "a", "a".repeat(121)])("rejects invalid normalized expl
 
 it.each(["a@x.com, b@y.com", "a@x.com;b@y.com", "Ann <a@x.com>", "g:a@x.com", "a@x", "not-an-email"])("rejects invite email %j that is not exactly one address", async email => {
   await expect(inviteMember({ db: undefined as never }, { userId: "unused", businessId: "unused", email, role: "viewer" })).rejects.toMatchObject({ status: 400 });
+});
+
+describe("invitations to reserved domains", () => {
+  afterEach(() => { vi.unstubAllEnvs(); });
+
+  it.each(["sam@example.com", "sam@mail.example.org", "sam@clinic.test", "sam@nowhere.invalid"])("refuses %s in production on the cloud", async (email) => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("DEPLOYMENT_MODE", "cloud");
+    expect(isInvitableEmailAddress(email)).toBe(false);
+    await expect(inviteMember({ db: undefined as never }, { userId: "unused", businessId: "unused", email, role: "viewer" })).rejects.toMatchObject({ status: 400 });
+  });
+
+  it("takes them elsewhere, where tests and development invite them", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("DEPLOYMENT_MODE", "self_hosted_standard");
+    expect(isInvitableEmailAddress("sam@example.com")).toBe(true);
+    vi.stubEnv("NODE_ENV", "test");
+    vi.stubEnv("DEPLOYMENT_MODE", "cloud");
+    expect(isInvitableEmailAddress("sam@clinic.test")).toBe(true);
+  });
+
+  it("takes a real domain in production on the cloud", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("DEPLOYMENT_MODE", "cloud");
+    expect(isInvitableEmailAddress("sam@maple-clinic.ca")).toBe(true);
+    expect(isInvitableEmailAddress("sam@notexample.com")).toBe(true);
+  });
 });
 
 describe("business timezone", () => {

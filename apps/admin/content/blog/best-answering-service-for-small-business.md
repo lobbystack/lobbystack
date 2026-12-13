@@ -160,7 +160,7 @@ An AI receptionist answers with software, then books, transfers or takes a messa
 
 - **Price (checked December 7, 2026):** Starter is $30 a month for 150 minutes, then $0.20 a minute. See [LobbyStack pricing](/pricing/).
 - **How it bills:** by the second, with no round-up, so a 90-second call uses 1.5 minutes. Calls under 10 seconds and calls the receptionist ends as spam don't count.
-- **Included:** booking from your hours, services and staff into Google Calendar, Cal.com or Calendly, confirmation and 24-hour reminder texts to US and Canadian numbers when the caller agrees, and 20 transfer attempts a month.
+- **Included:** booking from your hours, services and staff into Google Calendar, Cal.com or Calendly, confirmation and 24-hour reminder texts to US, Canadian and Puerto Rican numbers when the caller agrees, and 20 transfer attempts a month.
 - **Languages:** each call opens in the business's default language, and the receptionist switches when a caller speaks another one, across 70+ languages on OpenAI GPT-Live.
 - **Numbers and setup:** numbers in the US, Canada, Puerto Rico, the UK, Australia and New Zealand, or forward your current number. Free answers 5 calls at once, Starter 10, and Pro has no limit. There's no setup fee on any plan, and you can cancel anytime with no cancellation fees. The Free plan gives you 30 voice minutes a month and a phone number free for 14 days, with no card.
 - **Where it falls short:** no person on the line, no calendar beyond Google Calendar, Cal.com and Calendly, and no practice-management or field-service software sync. Transfers are blind. The AI doesn't reply to texts, and LobbyStack makes no HIPAA claim.
@@ -220,7 +220,7 @@ Ruby, PATLive and AnswerFirst charge nothing extra for nights, weekends or holid
 
 ### Ask what booking, transfers and texts cost
 
-Smith.ai's human receptionists charge $1.50 a call to book, and Davinci Virtual books only on Premium plans from $249. SAS charges $0.10 a minute and Ambs Call Center $0.06 a minute while a caller is patched to you. PATLive charges $50 once to turn on texting. LobbyStack texts booking confirmations and reminders to US and Canadian numbers, but its AI doesn't reply to texts.
+Smith.ai's human receptionists charge $1.50 a call to book, and Davinci Virtual books only on Premium plans from $249. SAS charges $0.10 a minute and Ambs Call Center $0.06 a minute while a caller is patched to you. PATLive charges $50 once to turn on texting. LobbyStack texts booking confirmations and reminders to US, Canadian and Puerto Rican numbers, but its AI doesn't reply to texts.
 
 ### Check the setup fee
 

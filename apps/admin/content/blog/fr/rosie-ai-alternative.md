@@ -67,7 +67,7 @@ LobbyStack est une des alternatives à Rosie AI. Le tableau aligne les limites q
 | Option gratuite | Essai gratuit de 7 jours ; les conditions exigent un moyen de paiement enregistré | Forfait gratuit : 30 minutes vocales par mois, sans carte, numéro de téléphone gratuit pendant 14 jours |
 | Calendriers | Google Calendar, Calendly, Acuity, Appointlet (Scale et plus) | Google Calendar, Cal.com, Calendly (Calendly exige un forfait Calendly payant) |
 | Transferts | En direct et assistés (Scale), en cascade (Growth) | Transfert à l'aveugle vers votre numéro, ou vers un employé demandé par son nom (Starter et Pro) |
-| SMS aux appelants | Liens de réservation sur chaque forfait ; SMS pendant l'appel à partir de Scale | Confirmation de rendez-vous et rappel 24 heures avant, si l'appelant accepte, vers les numéros américains et canadiens ; l'IA ne répond pas aux SMS |
+| SMS aux appelants | Liens de réservation sur chaque forfait ; SMS pendant l'appel à partir de Scale | Confirmation de rendez-vous et rappel 24 heures avant, si l'appelant accepte, vers les numéros des États-Unis, du Canada et de Porto Rico ; l'IA ne répond pas aux SMS |
 | Langues des appelants | Anglais et espagnol à chaque appel | Parle plus de 70 langues, dont l'espagnol |
 | Chat sur votre site | Gratuit sur chaque forfait | Non proposé ; appels téléphoniques seulement |
 | Applis et voix | Applis natives iOS et Android, plus de 10 voix | Tableau de bord web, une voix téléphonique intégrée |

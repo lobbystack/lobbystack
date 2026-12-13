@@ -39,6 +39,8 @@ SKIP_BUILD=0
 TESTS=(
   e2e/affiliate-program.e2e.ts
   e2e/agent-knowledge.e2e.ts
+  e2e/agent-tone.e2e.ts
+  e2e/agent-voice.e2e.ts
   e2e/agents.e2e.ts
   e2e/appointment-reschedule.e2e.ts
   e2e/appointments-calendar.e2e.ts
@@ -47,6 +49,8 @@ TESTS=(
   e2e/billing-return-cap.e2e.ts
   e2e/business-profile.e2e.ts
   e2e/business-timezone.e2e.ts
+  e2e/call-view-actions.e2e.ts
+  e2e/contact-address.e2e.ts
   e2e/email-unsubscribe.e2e.ts
   e2e/getting-started.e2e.ts
   e2e/home-analytics-metrics.e2e.ts

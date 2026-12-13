@@ -100,7 +100,7 @@ Para las tarifas de otros servicios en vivo, vea [cuánto cuesta un servicio de 
 | Mensajes | Correo electrónico, SMS o notificación en la app | Alerta por correo cuando toma un mensaje; alertas por SMS opcionales |
 | Registro de llamadas | Transcripciones con IA de llamadas y buzón de voz | Grabación, transcripción y resumen de cada llamada |
 | Otros servicios | Cobro de pagos, formularios de admisión, llamadas salientes, chat web | Ninguno; contesta llamadas telefónicas |
-| SMS | Llamadas y SMS desde el número de su negocio | Confirmación de la cita y recordatorio 24 horas antes, con el permiso de quien llama, a números de Estados Unidos y Canadá; la IA no responde mensajes de texto |
+| SMS | Llamadas y SMS desde el número de su negocio | Confirmación de la cita y recordatorio 24 horas antes, con el permiso de quien llama, a números de Estados Unidos, Canadá y Puerto Rico; la IA no responde mensajes de texto |
 | Integraciones | "5000+" con integraciones directas y Zapier | API REST y webhooks firmados para seis eventos |
 | Dónde funciona | Estados Unidos, Canadá y el Caribe estadounidense | Números en Estados Unidos, Canadá, Puerto Rico, el Reino Unido, Australia y Nueva Zelanda |
 | HIPAA | Anuncia servicios conformes con HIPAA | No afirma cumplir con HIPAA |

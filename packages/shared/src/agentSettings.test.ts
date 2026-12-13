@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { DEFAULT_AGENT_VOICE, agentVoiceTraits, isContactPasscode, isGuessableContactPasscode, isAgentVoice, normalizeAgentVoice, randomContactPasscode, agentVoices } from "./agentSettings";
+import { DEFAULT_AGENT_VOICE, agentVoiceAccentOf, agentVoiceAccents, agentVoiceGenders, agentVoiceTraits, defaultAgentVoice, isContactPasscode, isGuessableContactPasscode, isAgentVoice, normalizeAgentVoice, randomContactPasscode, agentVoices } from "./agentSettings";
+import { runtimeLocales } from "./locales";
 
 describe("isContactPasscode", () => {
   it("takes 4 to 8 digits", () => {
@@ -76,7 +77,25 @@ describe("agent voices", () => {
     for (const value of [undefined, null, "", "nova", "MARIN", { voice: "cedar" }]) expect(normalizeAgentVoice(value)).toBe("marin");
   });
 
-  it("describes every voice", () => {
-    expect(Object.keys(agentVoiceTraits).sort()).toEqual([...agentVoices].sort());
+  it("measures every voice that has preview clips, and leaves the native voices added without clips unmeasured", () => {
+    const unmeasured = agentVoices.filter((voice) => !agentVoiceTraits[voice]);
+    expect(unmeasured.sort()).toEqual(["brise", "calandria", "compas", "destello", "flitz", "halo", "hornero", "juni", "luciernaga", "nuri", "pearl", "sillage"]);
+  });
+
+  it("knows whether each voice sounds like a woman or a man, and gives accents only from the accent list", () => {
+    expect(Object.keys(agentVoiceGenders).sort()).toEqual([...agentVoices].sort());
+    for (const accent of Object.values(agentVoiceAccentOf)) expect(agentVoiceAccents).toContain(accent);
+    expect(agentVoiceAccentOf).toMatchObject({ brise: "fr", sillage: "fr", nuri: "de", juni: "de", flitz: "de", calandria: "es-AR", compas: "es-AR", hornero: "es-AR", luciernaga: "es-MX", destello: "es-MX", pearl: "en-AU", halo: "en-GB" });
+  });
+
+  it("accepts the native French, German and Spanish voices", () => {
+    for (const voice of ["brise", "sillage", "nuri", "juni", "flitz", "calandria", "compas", "hornero", "luciernaga", "destello", "pearl", "halo"]) expect(normalizeAgentVoice(voice)).toBe(voice);
+  });
+
+  it("starts a new agent on a native voice for its language, and on marin where OpenAI has none", () => {
+    expect(runtimeLocales.map((locale) => [locale, defaultAgentVoice(locale)])).toEqual(runtimeLocales.map((locale) => [locale, ({ fr: "brise", de: "nuri", es: "luciernaga", pt: "bossa" } as Record<string, string>)[locale] ?? "marin"]));
+    expect(defaultAgentVoice(undefined)).toBe("marin");
+    expect(defaultAgentVoice(null)).toBe("marin");
+    for (const locale of runtimeLocales) expect(agentVoices).toContain(defaultAgentVoice(locale));
   });
 });

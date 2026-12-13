@@ -284,7 +284,7 @@ LobbyStack's limits:
 - It books only into Google Calendar, Cal.com or Calendly. CRMs, field-service and dental software connect only through webhooks and the REST API.
 - The AI doesn't reply to texts. Your team replies from the dashboard.
 - Transfers go to your transfer number, or to an employee the caller asks for by name, and a phone call ends at 30 minutes.
-- Booking confirmation and reminder texts reach US and Canadian numbers only.
+- Booking confirmation and reminder texts reach numbers in the US, Canada and Puerto Rico, and UK and Australian numbers from a LobbyStack mobile in that country.
 
 Pick another vendor in these cases:
 
