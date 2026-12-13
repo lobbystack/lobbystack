@@ -87,15 +87,15 @@ test.describe("an account first seen in Canada", () => {
   });
 });
 
-test.describe("a browser in Serbia on a US network", () => {
-  test.use({ timezoneId: "Europe/Belgrade" });
+test.describe("a browser in Croatia on a US network", () => {
+  test.use({ timezoneId: "Europe/Zagreb" });
 
-  test("sees Serbia named with the way on without a number, and the server offers no number", async ({ page }, testInfo) => {
+  test("sees Croatia named with the way on without a number, and the server offers no number", async ({ page }, testInfo) => {
     test.setTimeout(120_000);
     const cleanup = { emails: [] as string[], businessIds: [] as string[] };
     try {
       const businessId = await reachNumberStep(page, testInfo, "US", cleanup);
-      await expect(page.getByText("Serbia", { exact: true })).toBeVisible();
+      await expect(page.getByText("Croatia", { exact: true })).toBeVisible();
       await expect(page.getByRole("combobox", { name: onboarding.number.country.label })).toHaveCount(0);
       await expect(page.getByRole("button", { name: onboarding.number.country.back })).toHaveCount(0);
       await expect(page.getByRole("button", { name: onboarding.number.select })).toHaveCount(0);

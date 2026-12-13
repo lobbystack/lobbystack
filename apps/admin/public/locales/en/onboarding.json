@@ -181,7 +181,14 @@
       "placeholder": "Choose a country",
       "back": "Back to the numbers",
       "other": "Other country"
-    }
+    },
+    "city": {
+      "header": "City",
+      "empty": "No cities are available right now.",
+      "failed": "We couldn't order that number. Try again."
+    },
+    "carrierUnavailable": "We can't set up a number right now. Please try again later.",
+    "onOrder": "Your number will be ready within 20 business days, and we'll email you then."
   },
   "attribution": {
     "title": "How did you hear about {{appName}}?",
