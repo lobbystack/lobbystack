@@ -1,0 +1,11 @@
+# State and variables hold secrets: the OpenAI project id lets anyone who has it dial in.
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfstate.d/
+crash.log
+terraform.tfvars
+*.auto.tfvars
+
+# Saved plans hold the same secrets as the state.
+*.tfplan

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 
 import { and, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 
-import { agents, billingAccounts, billingCheckoutRequests, businesses, businessNumberCharges, enqueueOutbox, phoneNumbers, users, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
+import { agents, billingAccounts, billingCheckoutRequests, businesses, businessNumberCharges, enqueueOutbox, onboardingNumberClaimEvents, phoneNumbers, users, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 import { extraNumberMonthlyCents, isExtraNumberCountry, planSellsExtraNumbers, soldNumberKind, type ExtraNumberKind } from "@lobbystack/shared";
 
 import { requireBusinessAdmin } from "../authz";
@@ -12,7 +12,7 @@ import { extraNumbersSubscriptionLiveInTransaction } from "./extraNumbersSubscri
 import { sightDashboardNumberCountry } from "./numberCountrySighting";
 import { numberRegistrationCountries } from "./numberRegistrations";
 import { resolveBusinessNumberMarket } from "./phoneNumberMarket";
-import { assertClaimInSightedCountry, assertNumberCountryAllowed, claimRefusal, offerBusinessNumbers, reportingCountryMismatch, sightedNumberCountry, readNumberOffer, refused, type NumberInventoryProvider, type NumberOffer, type NumberSelection } from "./phoneNumbers";
+import { assertClaimInSightedCountry, assertNumberCountryAllowed, checkCityOrder, checkRequestCountry, claimRefusal, earlierCityOrderClaim, listingOnly, offerBusinessNumbers, orderAssignedNumberClaim, reportingCountryMismatch, sightedNumberCountry, readNumberOffer, refused, STAND_IN_E164, type AssignedNumber, type AssignedNumberProvider, type NumberInventoryProvider, type NumberOffer, type NumberSelection } from "./phoneNumbers";
 
 // Extra numbers (migrations 0216 and 0217). Starter, Pro and Enterprise
 // include one number, and a business on any of them buys more, each for one of
@@ -129,16 +129,59 @@ export async function offerExtraNumbers(input: { userId: string; businessId: str
 export async function reserveExtraNumberClaim(context: DomainContext, input: { userId: string; businessId: string; agentId: string; claimToken: string; claimTokenSecret: string; idempotencyKey: string; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }): Promise<string> {
   const offer = readNumberOffer(input.claimToken, input.claimTokenSecret);
   if (offer.purpose !== "extra" || offer.businessId !== input.businessId || offer.userId !== input.userId) throw Object.assign(new Error("Number claim token does not belong to this purchase."), { status: 400, code: "number_offer_invalid" });
-  const { cloud, sighting } = await sightDashboardNumberCountry(context, { ...input, trialCountries: [] });
-  assertNumberCountryAllowed(input.ipCountry, input.browserTimezone, cloud);
-  await reportingCountryMismatch(context, { ...input, operation: "claim" }, async () => assertClaimInSightedCountry(offer, sighting, input.browserTimezone));
-  return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
+  await checkRequestCountry(context, input, offer, []);
+  return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => await reserveExtraOfferInTransaction(tx, input, offer))
+    .catch((error: unknown) => { throw claimRefusal(error) ?? error; });
+}
+
+/** The extra number's checks and its reservation, in the caller's transaction, once checkRequestCountry passed. */
+async function reserveExtraOfferInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string; agentId: string; claimToken: string; idempotencyKey: string }, offer: NumberOffer): Promise<string> {
+  await requireBusinessAdmin(tx, input);
+  const price = await checkExtraNumberOfferInTransaction(tx, { businessId: input.businessId, agentId: input.agentId, offer });
+  const tokenHash = createHash("sha256").update(input.claimToken).digest("hex");
+  const result = await tx.execute(sql`SELECT app.reserve_extra_number_claim(${input.businessId}::uuid, ${input.userId}::uuid, ${input.agentId}::uuid, ${offer.e164}::text, ${JSON.stringify(offer.selection)}::jsonb, ${tokenHash}::text, ${input.idempotencyKey}::text, ${price}::integer) AS id`);
+  return await queueExtraNumberPurchase(tx, input.businessId, result.rows[0]);
+}
+
+/**
+ * Gives an extra number for one agent in a city, for a country whose carrier names the number only when it takes the
+ * order, through orderAssignedNumberClaim: the extra number's own checks and the claim's run under the business's
+ * claim lock before anything is ordered.
+ */
+export async function orderExtraNumberClaim(context: DomainContext, input: { userId: string; businessId: string; agentId: string; selection: Partial<NumberSelection>; claimTokenSecret: string; idempotencyKey: string; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }, provider: AssignedNumberProvider): Promise<string> {
+  const earlier = await earlierCityOrderClaim(context, input);
+  if (earlier) return earlier;
+  const { availability, timezone } = await withBusinessTransaction(context.db, { userId: input.userId, businessId: input.businessId, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
-    const price = await checkExtraNumberOfferInTransaction(tx, { businessId: input.businessId, agentId: input.agentId, offer });
-    const tokenHash = createHash("sha256").update(input.claimToken).digest("hex");
-    const result = await tx.execute(sql`SELECT app.reserve_extra_number_claim(${input.businessId}::uuid, ${input.userId}::uuid, ${input.agentId}::uuid, ${offer.e164}::text, ${JSON.stringify(offer.selection)}::jsonb, ${tokenHash}::text, ${input.idempotencyKey}::text, ${price}::integer) AS id`);
-    return await queueExtraNumberPurchase(tx, input.businessId, result.rows[0]);
-  }).catch((error: unknown) => { throw claimRefusal(error) ?? error; });
+    return await extraNumberSearchInTransaction(tx, input.businessId);
+  });
+  if (!availability.available) throw refused(availability.refusal);
+  const market = resolveBusinessNumberMarket({ selection: input.selection, timezone });
+  const countryCode = market.countryCode;
+  if (!isExtraNumberCountry(countryCode)) throw Object.assign(new Error("Phone numbers aren't available in this country yet."), { status: 400, code: "unsupported_country" });
+  const kind = soldNumberKind(countryCode, input.selection.kind);
+  const sign = async (current: { availability: ExtraNumberAvailability; timezone: string | null }, number: AssignedNumber, city: string) => {
+    const { numbers: [signed] } = await offerExtraNumbers({ userId: input.userId, businessId: input.businessId, availability: current.availability, timezone: current.timezone, selection: { countryCode, kind, city }, limit: 1, claimTokenSecret: input.claimTokenSecret }, listingOnly(number, countryCode));
+    if (!signed) throw Object.assign(new Error("The number that was ordered can't be used by this workspace."), { status: 409, code: "city_order_unusable" });
+    return { claimToken: signed.claimToken, offer: readNumberOffer(signed.claimToken, input.claimTokenSecret) };
+  };
+  // The request's country is checked as a claim checks it, with an offer for the stand-in number, since the real one isn't known yet.
+  await checkRequestCountry(context, input, (await sign({ availability, timezone }, { carrier: "zadarma", providerPhoneId: "", e164: STAND_IN_E164 }, input.selection.city?.trim() || "-")).offer, []);
+  return await orderAssignedNumberClaim(context, { ...input, countryCode, kind }, provider, {
+    checks: async (tx) => {
+      const [agent] = await tx.select({ id: agents.id }).from(agents).where(and(eq(agents.businessId, input.businessId), eq(agents.id, input.agentId), isNull(agents.archivedAt))).limit(1);
+      if (!agent) throw refused("agent_not_found");
+      const price = extraNumberPriceFor(availability, countryCode, kind);
+      if (price === undefined) throw unsupportedKind();
+      // The add-on bills a priced number's months, so one waits for it.
+      if (price !== null && !availability.subscribed) throw refused("extra_numbers_subscription_required");
+      return await checkCityOrder(tx, { businessId: input.businessId, countryCode, kind, city: input.selection.city }, provider);
+    },
+    claim: async (tx, number, city) => {
+      const { claimToken, offer } = await sign(await extraNumberSearchInTransaction(tx, input.businessId), number, city);
+      return await reserveExtraOfferInTransaction(tx, { ...input, claimToken }, offer);
+    },
+  });
 }
 
 /**

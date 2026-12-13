@@ -183,7 +183,14 @@
       "placeholder": "Elija un país",
       "back": "Volver a los números",
       "other": "Otro país"
-    }
+    },
+    "city": {
+      "header": "Ciudad",
+      "empty": "No hay ciudades disponibles ahora.",
+      "failed": "No pudimos pedir ese número. Inténtelo de nuevo."
+    },
+    "carrierUnavailable": "No podemos preparar un número ahora. Inténtelo de nuevo más tarde.",
+    "onOrder": "Su número estará listo en un máximo de 20 días hábiles, y le escribiremos entonces."
   },
   "attribution": {
     "title": "¿Cómo conoció {{appName}}?",

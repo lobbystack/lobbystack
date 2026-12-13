@@ -14,7 +14,7 @@ vi.mock("./entitlement", () => ({ loadEntitlement: mocks.loadEntitlement }));
 vi.mock("./numberCountrySighting", async () => (await import("./numberCountrySighting.fake")).fakeNumberCountrySighting);
 
 import { sightDashboardNumberCountry } from "./numberCountrySighting";
-import { readNumberOffer, reserveOnboardingNumberClaim, reserveReplacementNumberClaim, searchBusinessNumberInventory, skipOnboardingNumber } from "./phoneNumbers";
+import { orderOnboardingNumberClaim, readNumberOffer, reserveOnboardingNumberClaim, reserveReplacementNumberClaim, searchBusinessNumberInventory, skipOnboardingNumber, type AssignedNumberProvider } from "./phoneNumbers";
 
 const context = { db: {} as never };
 // The dashboard sends the browser's time zone, whose country a cloud business's team gets numbers in.

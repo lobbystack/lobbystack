@@ -34,6 +34,20 @@ describe("number countries", () => {
     expect(numberCountries({ TWILIO_AU_BUNDLE_SID: "BU2", TWILIO_AU_ADDRESS_SID: "AD2" })).toEqual(["US", "CA", "PR", "AU"]);
   });
 
+  it("sells Serbian numbers only once the deployment sends Serbia to a carrier that has them, since Twilio has none", () => {
+    expect(numberCountries({ TWILIO_ACCOUNT_SID: "AC1", TWILIO_AUTH_TOKEN: "t", ZADARMA_DOCUMENTS_GROUP_ID: "5" })).toEqual(["US", "CA", "PR"]);
+    expect(numberCountries({ TELEPHONY_NUMBERS: "RS:zadarma", ZADARMA_DOCUMENTS_GROUP_ID: "5" })).toEqual(["US", "CA", "PR", "RS"]);
+    expect(numberCountries({ TELEPHONY_NUMBERS: "RS:zadarma" })).toEqual(["US", "CA", "PR"]);
+    expect(numberCountries({ TELEPHONY_NUMBERS: "RS:telnyx", TELNYX_RS_REQUIREMENT_GROUP_ID: "rg_1" })).toEqual(["US", "CA", "PR", "RS"]);
+  });
+
+  it("sells Serbia's numbers but gives no free trial, because Zadarma charges for the order up front", () => {
+    const env = { TELEPHONY_NUMBERS: "RS:zadarma", ZADARMA_DOCUMENTS_GROUP_ID: "5" };
+    expect(numberCountries(env)).toContain("RS");
+    expect(trialCountries(env)).toEqual(["US", "CA", "PR"]);
+    expect(trialCountries({})).toEqual(["US", "CA", "PR"]);
+  });
+
   it("gives no free trial in Australia, where a number costs $8.25 a month", () => {
     expect(trialCountries({ TWILIO_GB_BUNDLE_SID: "BU1", TWILIO_AU_BUNDLE_SID: "BU2", TWILIO_AU_ADDRESS_SID: "AD2" })).toEqual(["US", "CA", "PR", "GB"]);
   });
