@@ -12,11 +12,11 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@ai-sdk/openai": "4.0.130",
-    "@ai-sdk/openai-compatible": "^3.0.100",
+    "@ai-sdk/openai": "4.0.134",
+    "@ai-sdk/openai-compatible": "^3.0.105",
     "@lobbystack/domain": "workspace:*",
     "@lobbystack/shared": "workspace:*",
-    "ai": "^7.1.1",
+    "ai": "^7.1.5",
     "luxon": "^3.7.2",
     "openai": "^7.28.0",
     "ws": "^8.23.1",
