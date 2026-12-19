@@ -56,8 +56,10 @@ it("keeps a refusal the owner can act on", async () => {
   expect(fixture.record).not.toHaveBeenCalled();
 });
 
-it("always allows continuing without a number", async () => {
-  for (const refusal of ["number_country_unknown", "number_country_restricted", "number_country_mismatch", null]) {
+it("hides skipping only for restricted countries", async () => {
+  outlook("number_country_restricted");
+  expect((await read()).numberRequired).toBe(true);
+  for (const refusal of ["number_country_unknown", "number_country_mismatch", "dedicated_number_requires_paid_plan", null]) {
     outlook(refusal);
     expect((await read()).numberRequired).toBe(false);
   }

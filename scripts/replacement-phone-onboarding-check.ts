@@ -114,15 +114,24 @@ async function main(): Promise<void> {
       const { attemptId } = await startOnboardingPhoneVerification({ db: app.db }, { ...owner, phoneE164, countryCode }, fakeVerify);
       return await checkOnboardingPhoneVerificationCode({ db: app.db }, { ...owner, attemptId, code: "123456" }, fakeVerify);
     };
-    assert(await refusalCode(searchBusinessNumberInventory({ db: app.db }, { ...trialOwner, browserTimezone, claimTokenSecret: secret }, trialInventory)) === "phone_verification_required", "A free trial search ran without a verified mobile.");
-    assert(await refusalCode(verifyTrialPhone(trialOwner, "+14165550162")) === "phone_voip_refused", "The phone step texted an internet phone number.");
-    assert(await refusalCode(verifyTrialPhone(trialOwner, "+14165550163")) === "phone_not_mobile", "The phone step texted a landline.");
-    assert(await refusalCode(verifyTrialPhone(trialOwner, "+12125550161", "US")) === "phone_country_mismatch", "The phone step texted a mobile from another country than the account's numbers.");
-    assert((await verifyTrialPhone(trialOwner, trialMobile)).approved, "The phone step didn't verify a Canadian mobile.");
-    const trialOffers = await searchBusinessNumberInventory({ db: app.db }, { ...trialOwner, browserTimezone, claimTokenSecret: secret }, trialInventory);
-    assert(trialOffers.trial && trialOffers.market.countryCode === "CA", "A verified mobile didn't get a trial number in its country.");
-    await reserveOnboardingNumberClaim({ db: app.db }, { ...trialOwner, browserTimezone, claimToken: trialOffers.numbers[0]!.claimToken, claimTokenSecret: secret, idempotencyKey: "certification-trial" });
-    assert(await refusalCode(verifyTrialPhone(secondTrialOwner, trialMobile)) === "trial_phone_used", "A mobile that backed a trial was texted for a second one.");
+    const previousHostFreeTrials = process.env.HOST_FREE_NUMBER_TRIALS_ENABLED;
+    delete process.env.HOST_FREE_NUMBER_TRIALS_ENABLED;
+    try {
+      assert(await refusalCode(searchBusinessNumberInventory({ db: app.db }, { ...trialOwner, browserTimezone, claimTokenSecret: secret }, trialInventory)) === "trial_not_available", "A free trial search succeeded with HOST_FREE_NUMBER_TRIALS_ENABLED unset.");
+      process.env.HOST_FREE_NUMBER_TRIALS_ENABLED = "true";
+      assert(await refusalCode(searchBusinessNumberInventory({ db: app.db }, { ...trialOwner, browserTimezone, claimTokenSecret: secret }, trialInventory)) === "phone_verification_required", "A free trial search ran without a verified mobile.");
+      assert(await refusalCode(verifyTrialPhone(trialOwner, "+14165550162")) === "phone_voip_refused", "The phone step texted an internet phone number.");
+      assert(await refusalCode(verifyTrialPhone(trialOwner, "+14165550163")) === "phone_not_mobile", "The phone step texted a landline.");
+      assert(await refusalCode(verifyTrialPhone(trialOwner, "+12125550161", "US")) === "phone_country_mismatch", "The phone step texted a mobile from another country than the account's numbers.");
+      assert((await verifyTrialPhone(trialOwner, trialMobile)).approved, "The phone step didn't verify a Canadian mobile.");
+      const trialOffers = await searchBusinessNumberInventory({ db: app.db }, { ...trialOwner, browserTimezone, claimTokenSecret: secret }, trialInventory);
+      assert(trialOffers.trial && trialOffers.market.countryCode === "CA", "A verified mobile didn't get a trial number in its country.");
+      await reserveOnboardingNumberClaim({ db: app.db }, { ...trialOwner, browserTimezone, claimToken: trialOffers.numbers[0]!.claimToken, claimTokenSecret: secret, idempotencyKey: "certification-trial" });
+      assert(await refusalCode(verifyTrialPhone(secondTrialOwner, trialMobile)) === "trial_phone_used", "A mobile that backed a trial was texted for a second one.");
+    } finally {
+      if (previousHostFreeTrials === undefined) delete process.env.HOST_FREE_NUMBER_TRIALS_ENABLED;
+      else process.env.HOST_FREE_NUMBER_TRIALS_ENABLED = previousHostFreeTrials;
+    }
     console.log(JSON.stringify({ noPersonalPhoneRequired: true, trialPhoneRequired: true, trialVoipRefused: true, trialLandlineRefused: true, trialPhoneCountryEnforced: true, trialPhoneOncePerMobile: true, browserCountryMarket: true, otherCountryRefused: true, missingTimezoneRefused: true, unsupportedCountryDenied: true, signedOfferIssued: true, claimIdempotent: true, numberProvisioned: true, replacementIdempotent: true, replacementActivatedBeforeRetirement: true, replacementEntitlementConsumed: true, retirementWindowScheduled: true, providerSidSafeReclaim: true, completedOnboardingRevisit: true, revisitPurchaseQuotaPreserved: true, concurrentClaimDenied: true, completedProgressPreserved: true }));
   } finally {
     for (const id of [businessId, foreignBusinessId, ...trialOwners.map((owner) => owner.businessId)]) await withBusinessTransaction(worker.db, { businessId: id, actorType: "worker" }, async (tx) => await tx.delete(businesses).where(eq(businesses.id, id))).catch(() => undefined);

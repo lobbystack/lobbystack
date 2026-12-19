@@ -11,7 +11,7 @@ import navCopy from "../../public/locales/en/nav.json" with { type: "json" };
 import { holdNumber, migrator, randomE164, removeFixtures, signUpOwner, twilioSignature, type Migrator } from "../fixtures/full-stack";
 import { startThirdParties, type ThirdParties } from "../fixtures/third-parties";
 
-// Free takes 5 calls at once. The sixth call to a Free business is refused
+// Free takes 2 calls at once. The third call to a Free business is refused
 // before the agent answers, Twilio's trunk fails it over to the business's
 // transfer number, and the owner sees it in the bell. OpenAI's SIP webhook
 // can't reach this server, so the spec records the calls the way that
@@ -44,7 +44,7 @@ async function twilioVoice(request: APIRequestContext, baseURL: string, params: 
 
 const bellButton = (page: Page) => page.locator("[data-notification-bell]:visible");
 
-test("a Free business's sixth call at once forwards, and the owner sees it in the bell", async ({ page, request, baseURL }, testInfo) => {
+test("a Free business's third call at once forwards, and the owner sees it in the bell", async ({ page, request, baseURL }, testInfo) => {
   test.setTimeout(180_000);
   const emails: string[] = [];
   const businessIds: string[] = [];
@@ -56,21 +56,21 @@ test("a Free business's sixth call at once forwards, and the owner sees it in th
     await database.db.update(agents).set({ transferNumber: transfer }).where(and(eq(agents.businessId, owner.businessId), eq(agents.isDefault, true)));
 
     const answered: Array<{ callId: string }> = [];
-    for (let index = 0; index < 5; index += 1) answered.push(await ring(owner.businessId, number.e164));
-    // The sixth is refused before the agent answers, so the webhook rejects it with SIP 503.
-    await expect(ring(owner.businessId, number.e164)).rejects.toMatchObject({ code: "concurrent_call_limit_reached", limit: 5 });
+    for (let index = 0; index < 2; index += 1) answered.push(await ring(owner.businessId, number.e164));
+    // The third is refused before the agent answers, so the webhook rejects it with SIP 503.
+    await expect(ring(owner.businessId, number.e164)).rejects.toMatchObject({ code: "concurrent_call_limit_reached", limit: 2 });
     const refused = { CallSid: `CA${randomUUID().replaceAll("-", "")}`, From: randomE164(), To: number.e164 };
     const forwardEnded = `${baseURL}/api/webhooks/twilio/voice?forwardEnded=${owner.businessId}`;
     expect(await twilioVoice(request, baseURL!, refused)).toBe(`<?xml version="1.0" encoding="UTF-8"?><Response><Dial timeLimit="1800" action="${forwardEnded}" method="POST">${transfer}</Dial></Response>`);
     const [event] = await database.db.select({ properties: productEvents.properties }).from(productEvents).where(and(eq(productEvents.businessId, owner.businessId), eq(productEvents.name, "voice.concurrent_limit_reached")));
-    expect(event?.properties).toMatchObject({ channel: "voice", plan: "free_cloud", limit: 5 });
+    expect(event?.properties).toMatchObject({ channel: "voice", plan: "free_cloud", limit: 2 });
 
     // The owner sees the refused call, and it opens the plans.
     await page.goto("/");
     await bellButton(page).click();
     const row = page.locator("[data-notification-panel] [data-kind='calls_at_limit']");
     await expect(row).toContainText(navCopy.notifications.kinds.calls_at_limit.title);
-    await expect(row).toContainText(navCopy.notifications.kinds.calls_at_limit.line.replace("{{limit}}", "5"));
+    await expect(row).toContainText(navCopy.notifications.kinds.calls_at_limit.line.replace("{{limit}}", "2"));
     await row.click();
     await expect(page).toHaveURL(/\/workspace\/billing$/);
 
