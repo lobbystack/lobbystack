@@ -76,12 +76,17 @@ export function BillingSuccessSurface() {
   });
   const number = numbers.data?.phoneNumbers.find((candidate) => !candidate.reclaimScheduledAt) ?? null;
 
-  // From the plans after Meet your agent, onboarding finishes. From the number
-  // step's plans, it goes back to the number. Moving again is a no-op, so the
-  // effect and the button can both ask.
-  // Once the stage has moved past the plans, it stays where it went.
+  // From the Go Live plans, paying users claim their included phone number
+  // next; anyone who already holds a number (such as a converted trial) finishes
+  // onboarding. Once the stage has moved past the plans, it stays where it went.
   const stage = business?.onboardingStage;
-  const nextStep = stage === "choose_plan" ? { stage: "complete", route: "/" } : stage === "attribution" || stage === "meet" ? { stage, route: `/onboarding/${stage}` } : { stage: "phone_number", route: "/onboarding/number" };
+  const nextStep = stage === "choose_plan"
+    ? (number ? { stage: "complete", route: "/" } : { stage: "phone_number", route: "/onboarding/number" })
+    : stage === "attribution" || stage === "meet"
+      ? { stage, route: `/onboarding/${stage}` }
+      : stage === "complete"
+        ? { stage: "complete", route: "/" }
+        : { stage: "phone_number", route: "/onboarding/number" };
   const advance = useRef<Promise<unknown> | null>(null);
   const advanceOnboarding = useCallback(() => {
     advance.current ??= requestJson(`/api/onboarding/stage?businessId=${encodeURIComponent(businessId ?? "")}`, { method: "POST", body: JSON.stringify({ to: nextStep.stage }) })
@@ -91,13 +96,14 @@ export function BillingSuccessSurface() {
 
   useEffect(() => {
     if (!businessId || !requestId || !plan || !onboarding) return;
+    if (stage === "choose_plan" && numbers.isPending) return;
     const key = `${businessId}:${requestId}`;
     if (!hasReportedCheckout(key)) {
       markCheckoutReported(key);
       telemetry.track("web.onboarding.plan_checkout_completed", { businessId, plan });
     }
     void advanceOnboarding().catch(() => undefined);
-  }, [advanceOnboarding, businessId, onboarding, plan, requestId, telemetry]);
+  }, [advanceOnboarding, businessId, numbers.isPending, onboarding, plan, requestId, stage, telemetry]);
 
   function goToNumberStep() {
     if (!onboarding) {

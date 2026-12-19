@@ -22,6 +22,7 @@ import { SectionTitle } from "@/marketing/components/system/SectionTitle"
 import { SplitCard } from "@/marketing/components/system/SplitCard"
 import { getCopy, localizeHref } from "@/marketing/i18n"
 import { appSignupUrl } from "@/marketing/lib/app-links"
+import { getSelfHostedSupportCopy } from "@/marketing/lib/self-hosted-support-copy"
 import { cn } from "@/marketing/lib/utils"
 
 const githubUrl = "https://github.com/lobbystack/lobbystack"
@@ -50,6 +51,8 @@ export function OpenSourceLayout({ page, locale }: SeoLandingPageProps) {
   const t = getOpenSourceLayoutCopy(locale)
   const common = getCopy(locale).common
   const signup = appSignupUrl(locale)
+  const privateSetup = getSelfHostedSupportCopy(locale).privateSetup
+  const privateSetupHref = `${localizeHref(locale, "/pricing/self-hosted/")}#private-setup`
   const primaryHref = page.ctaPrimaryHref ?? githubUrl
   const secondaryHref = localizeHref(locale, page.ctaSecondaryHref ?? selfHostedPath)
   const [readCard, changeCard, selfHost, cloud] = page.sections
@@ -122,12 +125,21 @@ export function OpenSourceLayout({ page, locale }: SeoLandingPageProps) {
               title={selfHost.title}
               body={selfHost.body}
               action={
-                <ButtonLink
-                  href={localizeHref(locale, selfHostedPath)}
-                  {...linkAttributes(selfHostedPath, "open_source_self_host", "view_self_hosted_solution")}
-                >
-                  {t.selfHost.cta}
-                </ButtonLink>
+                <>
+                  <ButtonLink
+                    href={localizeHref(locale, selfHostedPath)}
+                    {...linkAttributes(selfHostedPath, "open_source_self_host", "view_self_hosted_solution")}
+                  >
+                    {t.selfHost.cta}
+                  </ButtonLink>
+                  <ButtonLink
+                    href={privateSetupHref}
+                    variant="secondary"
+                    {...linkAttributes(privateSetupHref, "open_source_self_host", "private_setup")}
+                  >
+                    {privateSetup.linkLabel}
+                  </ButtonLink>
+                </>
               }
             >
               <Points points={selfHost.points} />

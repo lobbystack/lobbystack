@@ -370,13 +370,14 @@ describe("instant booking without opening hours", () => {
     await waitFor(() => expect(fetchMock.mock.calls.some(([url, init]) => String(url).startsWith("/api/setup") && init?.method === "PATCH" && JSON.parse(String(init.body)).stepId === "hours")).toBe(true));
   });
 
-  it("shows a skipped opening hours step as done", async () => {
+  it("shows a skipped opening hours step as skipped without strike-through", async () => {
     stubFetch({ hoursSource: "none", hours: [] });
     const queryClient = client();
     queryClient.setQueryData(["businesses"], { businesses: [{ businessId: "business", active: true, role: "business_owner" }] });
     queryClient.setQueryData(["setup", "business"], { steps: [{ id: "sources", status: "needs setup" }], skippedSteps: ["hours"] });
     render(<QueryClientProvider client={queryClient}><LiveSetupGuideSurface businessId="business" /></QueryClientProvider>);
-    expect((await screen.findByText("setupGuide.steps.hours")).className).toContain("line-through");
+    expect((await screen.findByText("setupGuide.steps.hours")).className).toContain("text-muted-foreground");
+    expect(screen.getByText("setupGuide.steps.hours").className).not.toContain("line-through");
     expect(screen.getByText("setupGuide.steps.sources").className).not.toContain("line-through");
   });
 

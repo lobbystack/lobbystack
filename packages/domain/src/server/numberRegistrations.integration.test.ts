@@ -22,7 +22,7 @@ const client = testUrl ? createDatabaseClient("lobbystack_migrator", { DATABASE_
 afterAll(async () => { await client?.pool.end(); });
 
 // A listed country opens only when its carrier has credentials, so the test env gives Twilio some.
-const registrationEnv = { NUMBER_REGISTRATION_COUNTRIES: "FR,DE,ES", TWILIO_ACCOUNT_SID: "AC00000000000000000000000000000000", TWILIO_AUTH_TOKEN: "test-token" };
+const registrationEnv = { NUMBER_REGISTRATION_COUNTRIES: "FR,DE,ES", TWILIO_ACCOUNT_SID: "AC00000000000000000000000000000000", TWILIO_AUTH_TOKEN: "test-token", HOST_FREE_NUMBER_TRIALS_ENABLED: "true" };
 const previousEnv = Object.fromEntries(Object.keys(registrationEnv).map((name) => [name, process.env[name]]));
 beforeEach(() => { Object.assign(process.env, registrationEnv); });
 afterEach(() => {
@@ -401,6 +401,16 @@ describe.skipIf(!testUrl)("number registrations against dedicated PostgreSQL rol
       const owner = await frenchBusiness(tx);
       const { id } = await begin(tx, owner);
       expect((await tx.select({ trial: numberRegistrations.trial }).from(numberRegistrations).where(eq(numberRegistrations.id, id)))[0]?.trial).toBe(false);
+    });
+  });
+
+  it("refuses a free trial registration by default when HOST_FREE_NUMBER_TRIALS_ENABLED is unset", async () => {
+    delete process.env.HOST_FREE_NUMBER_TRIALS_ENABLED;
+    await rollbackTest(async (tx) => {
+      const owner = await frenchBusiness(tx, { plan: "free_cloud", subscriptionState: "active" });
+      await verifyMobile(tx, owner);
+      expect(await outcome(begin(tx, owner))).toBe("trial_not_available");
+      expect(await tx.select({ id: numberRegistrations.id }).from(numberRegistrations).where(eq(numberRegistrations.businessId, owner.businessId))).toEqual([]);
     });
   });
 });

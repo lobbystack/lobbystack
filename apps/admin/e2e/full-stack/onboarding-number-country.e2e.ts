@@ -2,24 +2,22 @@ import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 
-import { numberTrials, onboardingNumberClaimEvents } from "@lobbystack/db";
+import { businesses, numberTrials, onboardingNumberClaimEvents } from "@lobbystack/db";
 import auth from "../../public/locales/en/auth.json" with { type: "json" };
 import onboarding from "../../public/locales/en/onboarding.json" with { type: "json" };
 
 import { isolateAuthRateLimit } from "../fixtures/email-verification";
-import { migrator, removeFixtures, signUp, type Migrator } from "../fixtures/full-stack";
+import { migrator, removeFixtures, setPlan, signUp, type Migrator } from "../fixtures/full-stack";
 import { startThirdParties, type ThirdParties } from "../fixtures/third-parties";
 
 // The number step reads Cloudflare's country, which playwright.config.ts has
 // the server trust, and the browser's time zone. The account's first-sighted
-// time zone country is the only one it offers numbers in. Someone on a network
-// in a country without trial numbers sees the plans before any search, and a
-// search from a time zone in another country is refused. Someone whose time
-// zone is in a country without numbers sees that country named, with the way
-// on without a number, whatever country the network says. A browser in a
-// blocked country can't sign up. Someone on a sanctioned network sees that
-// numbers aren't available there, with no plans and no way on, and the server
-// refuses the skip the page doesn't offer.
+// time zone country is the only one it offers numbers in. On Free, direct
+// owners see the plans with a quiet way on without a number. On a paid plan, a
+// browser whose time zone moved to another country is refused, a browser in a
+// country without numbers sees that country named with the way on to Home, and
+// someone on a sanctioned network sees that numbers aren't available with no
+// plans and no way on. A browser in a blocked country can't sign up.
 
 const prefix = "onboarding-number-country";
 let database: Migrator;
@@ -28,8 +26,8 @@ let thirdParties: ThirdParties;
 test.beforeAll(async () => { thirdParties = await startThirdParties(); database = migrator(); });
 test.afterAll(async () => { await thirdParties.close(); await database.pool.end(); });
 
-/** Signs up an owner browsing from `country` and walks them to the number step. Resolves to the business's id. */
-async function reachNumberStep(page: Page, testInfo: TestInfo, country: string, cleanup: { emails: string[]; businessIds: string[] }): Promise<string> {
+/** Signs up an owner browsing from `country` and opens the number step (paid if requested). Resolves to the business's id. */
+async function reachNumberStep(page: Page, testInfo: TestInfo, country: string, cleanup: { emails: string[]; businessIds: string[] }, paid = true): Promise<string> {
   const { email } = await signUp(page, testInfo, prefix);
   cleanup.emails.push(email);
   const ip = await isolateAuthRateLimit(page, email, testInfo);
@@ -41,9 +39,9 @@ async function reachNumberStep(page: Page, testInfo: TestInfo, country: string, 
   const { businessId } = await (await created).json() as { businessId: string };
   cleanup.businessIds.push(businessId);
 
-  await page.getByRole("button", { name: onboarding.website.skip }).click();
-  await expect(page).toHaveURL("/onboarding/language");
-  await page.getByRole("button", { name: onboarding.language.continue }).click();
+  if (paid) await setPlan(database, businessId, "starter");
+  await database.db.update(businesses).set({ onboardingStage: "phone_number" }).where(eq(businesses.id, businessId));
+  await page.goto("/onboarding/number");
   await expect(page).toHaveURL("/onboarding/number");
   return businessId;
 }
@@ -51,13 +49,14 @@ async function reachNumberStep(page: Page, testInfo: TestInfo, country: string, 
 test.describe("a browser in Canada", () => {
   test.use({ timezoneId: "America/Toronto" });
 
-  test("on a network in a country without trial numbers, sees the plans on the number step", async ({ page }, testInfo) => {
+  test("on Free without a paid plan, sees the plans on the number step with no number offers", async ({ page }, testInfo) => {
     test.setTimeout(120_000);
     const cleanup = { emails: [] as string[], businessIds: [] as string[] };
     try {
-      const businessId = await reachNumberStep(page, testInfo, "BD", cleanup);
+      const businessId = await reachNumberStep(page, testInfo, "CA", cleanup, false);
       await expect(page.getByText(onboarding.number.planRequired)).toBeVisible();
       await expect(page.getByRole("button", { name: onboarding.plan.subscribe }).first()).toBeVisible();
+      await expect(page.getByRole("button", { name: onboarding.plan.goLive.continueFree })).toBeVisible();
       await expect(page.getByRole("button", { name: onboarding.number.select })).toHaveCount(0);
       expect(await database.db.select({ id: numberTrials.id }).from(numberTrials).where(eq(numberTrials.businessId, businessId))).toEqual([]);
     } finally {
@@ -112,7 +111,7 @@ test.describe("a browser in Serbia on a US network", () => {
       expect(searched).toEqual([{ status: 400, code: "unsupported_country" }, { status: 403, code: "number_country_unavailable" }]);
 
       await page.getByRole("button", { name: onboarding.number.country.continue }).click();
-      await expect(page).toHaveURL("/onboarding/attribution");
+      await expect(page).toHaveURL("/");
       expect(await database.db.select({ id: onboardingNumberClaimEvents.id }).from(onboardingNumberClaimEvents).where(eq(onboardingNumberClaimEvents.businessId, businessId))).toEqual([]);
     } finally {
       await removeFixtures(database, cleanup);

@@ -26,7 +26,8 @@
     "voiceEnd": "End call",
     "voiceTranscript": "Voice call",
     "voiceLive": "Live",
-    "leaveDetails": "Leave your contact details"
+    "leaveDetails": "Leave your contact details",
+    "poweredBy": "Powered by LobbyStack"
   },
   "lead": {
     "heading": "How can we reach you?",

@@ -261,10 +261,10 @@ describe("steps", () => {
     expect(await screen.findByText(copy.stepDescriptions.testCall)).toBeTruthy();
   });
 
-  it("opens the first step still needing setup", async () => {
+  it("opens the first step still needing setup and excludes skipped steps from the completed count", async () => {
     await setup({ complete: ["fullScan"], skipped: ["testCall"] });
     expect(await screen.findByRole("button", { name: copy.stepActions.sources })).toBeTruthy();
-    expect(screen.getByText("2 of 4 setup steps complete.")).toBeTruthy();
+    expect(screen.getByText("1 of 4 setup steps complete.")).toBeTruthy();
   });
 
   it("persists skipping a step and moves to the next one", async () => {
@@ -548,11 +548,14 @@ describe("the number step", () => {
   });
 
   // Going on without a number in onboarding skips the step; a number stays one click away.
-  it("still offers a number once skipped", async () => {
+  it("still offers a number once skipped without counting it complete", async () => {
     await setup({ complete: ["fullScan"], skipped: ["phoneNumber"], trial: { status: "available", phoneVerified: true } });
     expect(await screen.findByRole("button", { name: copy.stepActions.sources })).toBeTruthy();
-    expect(screen.getByText("2 of 4 setup steps complete.")).toBeTruthy();
-    await userEvent.click(screen.getByRole("button", { name: copy.steps.phoneNumber }));
+    expect(screen.getByText("1 of 4 setup steps complete.")).toBeTruthy();
+    const skippedTrigger = screen.getByRole("button", { name: copy.steps.phoneNumber });
+    expect(skippedTrigger.querySelector("svg.lucide-check")).toBeNull();
+    expect(skippedTrigger.querySelector("svg.lucide-minus")).toBeTruthy();
+    await userEvent.click(skippedTrigger);
     expect(await screen.findByRole("button", { name: en.activation.freeTrial.cta })).toBeTruthy();
     expect(screen.queryByRole("button", { name: copy.stepActions.sources })).toBeNull();
   });

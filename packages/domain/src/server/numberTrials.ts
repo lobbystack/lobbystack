@@ -46,8 +46,14 @@ export function numberCountries(env: NodeJS.ProcessEnv = process.env): NumberCou
   return NUMBER_COUNTRIES.filter((country) => numberCountryReady(country, env));
 }
 
-/** Countries with a free trial number. An Australian number costs $8.25 a month, so Australia is paid only. */
+/** Whether this deployment issues 14-day free trial phone numbers without a paid plan. Disabled by default. */
+export function hostFreeNumberTrialsEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.HOST_FREE_NUMBER_TRIALS_ENABLED?.trim().toLowerCase() === "true";
+}
+
+/** Countries with a free trial number. Off by default; when enabled, Australia stays paid only ($8.25/month). */
 export function trialCountries(env: NodeJS.ProcessEnv = process.env): NumberCountry[] {
+  if (!hostFreeNumberTrialsEnabled(env)) return [];
   return numberCountries(env).filter((country) => country !== "AU");
 }
 
@@ -57,6 +63,7 @@ export function trialCountries(env: NodeJS.ProcessEnv = process.env): NumberCoun
  * number, whose trial needs the same verified mobile.
  */
 export function trialPhoneCountries(env: NodeJS.ProcessEnv = process.env): string[] {
+  if (!hostFreeNumberTrialsEnabled(env)) return [];
   return [...trialCountries(env), ...numberRegistrationCountries(env)];
 }
 
@@ -704,6 +711,9 @@ export async function onboardingNumberTrialOutlookInTransaction(tx: DatabaseTran
   // Where we sell no numbers in that country, the number step offers the way
   // on without one instead.
   if (sighting?.refusal) return { verificationNeeded: false, refusal: sighting.refusal };
+  const countries = trialPhoneCountries();
+  // When host free trial numbers are disabled, unpaid direct businesses go straight to paid plans with no SMS verification.
+  if (countries.length === 0) return { verificationNeeded: false, refusal: "dedicated_number_requires_paid_plan" };
   const numberCountry = sighting?.country ?? null;
   const sightingsRefuseTrial = sighting?.trialRefused ?? false;
   // A registration country's trial goes through the same checks, with the carrier's review on top.
@@ -711,7 +721,6 @@ export async function onboardingNumberTrialOutlookInTransaction(tx: DatabaseTran
   const email = await trialEmailInTransaction(tx, input.userId);
   if (!email?.emailVerified) return { verificationNeeded: false, refusal: "email_verification_required" };
   if (isDisposableTrialIdentity({ email: email.email, websiteUrl: business.websiteUrl })) return { verificationNeeded: false, refusal: "trial_not_available" };
-  const countries = trialPhoneCountries();
   // An owner who already verified continues to the number itself, whose
   // country follows the mobile and has to be the one they're in.
   const verified = await trialVerifiedPhone(tx, input);
@@ -750,6 +759,7 @@ export async function onboardingNumberTrialOutlookInTransaction(tx: DatabaseTran
  * reason.
  */
 export async function registrationTrialRefusalInTransaction(tx: DatabaseTransaction, input: { userId: string; businessId: string; countryCode: string; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }): Promise<string | null> {
+  if (trialPhoneCountries().length === 0) return "trial_not_available";
   const business = (await tx.select({ websiteUrl: businesses.websiteUrl }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1))[0];
   const email = await trialEmailInTransaction(tx, input.userId);
   if (!email?.emailVerified || isDisposableTrialIdentity({ email: email.email, websiteUrl: business?.websiteUrl })) return "trial_not_available";

@@ -13,7 +13,9 @@ describe("plan comparison", () => {
     expect(find("Transfer attempts").starter).toEqual({ included: `${billingPlanCatalog.starter.outboundCallAttemptsIncluded} included`, then: "then $0.02/attempt" });
     expect(find("Knowledge base").free).toBe("1 MB");
     expect(find("Agents")).toMatchObject({ free: String(billingPlanCatalog.free_cloud.includedAgents), starter: "Unlimited", pro: "Unlimited", enterprise: "Unlimited" });
-    expect(find("Calls at once")).toEqual({ feature: "Calls at once", free: "5", starter: "10", pro: "Unlimited", enterprise: "Unlimited" });
+    expect(find("Calls at once")).toEqual({ feature: "Calls at once", free: "2", starter: "10", pro: "Unlimited", enterprise: "Unlimited" });
+    expect(find("Phone numbers")).toEqual({ feature: "Phone numbers", free: false, starter: "1 dedicated", pro: "1 dedicated", enterprise: "Multiple" });
+    expect(find("Remove LobbyStack branding")).toEqual({ feature: "Remove LobbyStack branding", free: false, starter: true, pro: true, enterprise: true });
     expect(find("Call history and recordings")).toMatchObject({ free: `${contentRetentionDaysByPlan.free_cloud.recordings} days`, starter: `${contentRetentionDaysByPlan.starter.recordings} days` });
   });
 
@@ -24,9 +26,9 @@ describe("plan comparison", () => {
 
   it("writes the limit on calls at once in each language", () => {
     const callsAtOnce = (locale: string) => planComparison(locale)[0]!.rows.at(-1)!;
-    expect(callsAtOnce("fr")).toEqual({ feature: "Appels simultanés", free: "5", starter: "10", pro: "Illimités", enterprise: "Illimités" });
-    expect(callsAtOnce("es")).toEqual({ feature: "Llamadas simultáneas", free: "5", starter: "10", pro: "Ilimitadas", enterprise: "Ilimitadas" });
-    expect(callsAtOnce("sr")).toEqual({ feature: "Istovremeni pozivi", free: "5", starter: "10", pro: "Neograničeno", enterprise: "Neograničeno" });
+    expect(callsAtOnce("fr")).toEqual({ feature: "Appels simultanés", free: "2", starter: "10", pro: "Illimités", enterprise: "Illimités" });
+    expect(callsAtOnce("es")).toEqual({ feature: "Llamadas simultáneas", free: "2", starter: "10", pro: "Ilimitadas", enterprise: "Ilimitadas" });
+    expect(callsAtOnce("sr")).toEqual({ feature: "Istovremeni pozivi", free: "2", starter: "10", pro: "Neograničeno", enterprise: "Neograničeno" });
   });
 
   it("gives each plan's website chats, which stop at the allowance", () => {

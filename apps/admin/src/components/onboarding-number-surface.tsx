@@ -81,11 +81,10 @@ export function OnboardingNumberSurface() {
   const outlook = useQuery({ queryKey: ["onboarding-number-countries", business?.businessId], enabled: Boolean(business), queryFn: () => requestJson<NumberOutlook>(`/api/onboarding/numbers?businessId=${encodeURIComponent(business!.businessId)}`) });
   // A trial number keeps its release date hidden, so any active number is the one to call.
   const primary = phones.data?.phoneNumbers[0];
-  // Past the number already, as someone who bought a plan from a later step is, the owner returns to where they were.
+  // Claiming a paid number finishes onboarding, unless the owner came back from another step.
   const stage = business?.onboardingStage;
-  const returnTo = stage === "complete" ? "/" : stage === "attribution" || stage === "meet" || stage === "choose_plan" ? resolveOnboardingRoute(stage) : null;
-  // The attribution question follows, with or without a number.
-  const afterNumber = returnTo ?? "/onboarding/attribution";
+  const returnTo = stage === "complete" ? "/" : stage === "attribution" || stage === "meet" ? resolveOnboardingRoute(stage) : null;
+  const afterNumber = returnTo ?? "/";
   const withoutNumber = afterNumber;
   // Only a self-hosted install, which has no trial to guard, can go on without a number from anywhere.
   // Someone past the step, as from Home, can always leave the picker, on every screen that offers the skip.
@@ -189,7 +188,7 @@ export function OnboardingNumberSurface() {
         <OnboardingPlanSurface variant="paid" />
         {business ? <div className="flex flex-col items-center gap-3">
           {countryLocked ? null : <RefusedCountryPicker countries={countries} initial={suggested} onOther={() => setCountryFallback({ country: null })} />}
-          {skipAllowed || returnTo ? <button className="type-title text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50" disabled={skipping || claiming} onClick={() => skip.mutate()} type="button">{skipping ? t("number.skipping") : t("number.skipLater")}</button> : null}
+          <button className="type-title text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50" disabled={skipping || claiming} onClick={() => skip.mutate()} type="button">{skipping ? t("number.skipping") : t("plan.goLive.continueFree")}</button>
           {skip.isError ? <FieldError>{t("number.skipFailed")}</FieldError> : null}
         </div> : null}
       </div>

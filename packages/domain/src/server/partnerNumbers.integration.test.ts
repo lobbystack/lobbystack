@@ -11,9 +11,9 @@ import { claimProspectDemo, createPartnerDemo } from "./demos";
 import { getPartnerBilling, reconcilePartnerTier, recordPartnerPolarEvent } from "./partnerBilling";
 import { loadPartnerNumberStanding, partnerNumberAvailabilityInTransaction, recordPartnerNumberCostInTransaction, recordPartnerTierBilling, settlePartnerNumberCharges, type PartnerNumberCharge } from "./partnerNumbers";
 import { acceptPartnerInvitation, createPartnerBusiness, hashPartnerToken, invitePartnerMember, signUpPartner, type PartnerMemberActor } from "./partners";
-import { assertTransferNumberAllowed, keepPartnerTrialNumber, sweepNumberTrial, trialTransferNumber } from "./numberTrials";
-import { claimNumberProvisioning, completeNumberProvisioning, readNumberOffer, reserveOnboardingNumberClaim, searchBusinessNumberInventory } from "./phoneNumbers";
-import { checkOnboardingPhoneVerificationCode, startOnboardingPhoneVerification } from "./phoneVerification";
+import { keepPartnerTrialNumber } from "./numberTrials";
+import { claimNumberProvisioning, completeNumberProvisioning, searchBusinessNumberInventory } from "./phoneNumbers";
+import { startOnboardingPhoneVerification } from "./phoneVerification";
 import { setManagedPlanForApi, type PlatformKeyCaller } from "./publicApi/operations";
 import { acceptInvitation, createBusiness } from "./tenancy";
 
@@ -233,11 +233,10 @@ describe.skipIf(!client)("phone numbers across a partner's businesses", () => {
       const acme = await partner(tx, "Acme Reception");
       const [harbor, cedar, maple, birch] = [await business(tx, acme, "Harbor Dental"), await business(tx, acme, "Cedar Clinic"), await business(tx, acme, "Maple Vet"), await business(tx, acme, "Birch Spa")];
 
-      // On Free the tier includes no number. The dashboard offers the partner's trial number instead, which needs the owner's verified
-      // mobile, so the search refuses before it offers one, and every claim for a number of the business's own refuses.
-      expect(await withBusinessTransaction(acme.context.db, { userId: harbor!.owner.userId, businessId: harbor!.businessId, actorType: "operator" }, async (inner) => await partnerNumberAvailabilityInTransaction(inner, harbor!.businessId))).toEqual({ available: true, trial: true, refusal: null });
+      // On Free the tier includes no number and migration 0261 disables new partner free trial numbers.
+      expect(await withBusinessTransaction(acme.context.db, { userId: harbor!.owner.userId, businessId: harbor!.businessId, actorType: "operator" }, async (inner) => await partnerNumberAvailabilityInTransaction(inner, harbor!.businessId))).toEqual({ available: false, trial: false, refusal: "partner_number_limit_reached" });
       const search = inventory();
-      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: harbor!.owner.userId, businessId: harbor!.businessId, browserTimezone: "America/Toronto", claimTokenSecret: "test-secret" }, search))).toMatchObject({ status: 409, code: "phone_verification_required" });
+      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: harbor!.owner.userId, businessId: harbor!.businessId, browserTimezone: "America/Toronto", claimTokenSecret: "test-secret" }, search))).toMatchObject({ status: 409, code: "partner_number_limit_reached" });
       expect(search.listAvailablePhoneNumbers).not.toHaveBeenCalled();
       expect(await refusal(claim(tx, harbor!))).toMatchObject({ code: "P0001", message: "partner_number_limit_reached" });
       expect(await refusal(apiClaim(tx, harbor!))).toMatchObject({ code: "P0001", message: "partner_number_limit_reached" });
@@ -276,7 +275,7 @@ describe.skipIf(!client)("phone numbers across a partner's businesses", () => {
       const harbor = await business(tx, acme, "Harbor Dental");
       const elsewhere = await business(tx, other, "Corner Shop");
       await billTiers(tx, true);
-      await expect(withBusinessTransaction(acme.context.db, { userId: acme.owner.userId, actorType: "operator" }, async (inner) => await loadPartnerNumberStanding(inner, acme.partnerId))).resolves.toEqual({ held: 0, included: 0, paidTier: false, counted: true, trialAvailable: true });
+      await expect(withBusinessTransaction(acme.context.db, { userId: acme.owner.userId, actorType: "operator" }, async (inner) => await loadPartnerNumberStanding(inner, acme.partnerId))).resolves.toEqual({ held: 0, included: 0, paidTier: false, counted: true, trialAvailable: false });
       await expect(withBusinessTransaction(acme.context.db, { userId: harbor.owner.userId, businessId: harbor.businessId, actorType: "operator" }, async (inner) => await loadPartnerNumberStanding(inner, acme.partnerId))).resolves.toMatchObject({ held: 0 });
       // Another partner's owner, or a business of another partner, reads nothing.
       await expect(withBusinessTransaction(acme.context.db, { userId: other.owner.userId, actorType: "operator" }, async (inner) => await loadPartnerNumberStanding(inner, acme.partnerId))).rejects.toThrow("can't be read");
@@ -690,21 +689,6 @@ describe.skipIf(!client)("a partner's trial number", () => {
     return phone;
   }
 
-  /** The owner searches the dashboard for a number and claims the first offer. Resolves to the search and the claim's id. */
-  async function claimFromDashboard(tx: DatabaseTransaction, acme: Awaited<ReturnType<typeof partner>>, input: { businessId: string; owner: Person }) {
-    const search = await searchBusinessNumberInventory(acme.context, { userId: input.owner.userId, businessId: input.businessId, browserTimezone: "America/Toronto", claimTokenSecret }, inventory());
-    const claimId = await asAppSession(tx, async () => await reserveOnboardingNumberClaim(acme.context, { userId: input.owner.userId, businessId: input.businessId, claimToken: search.numbers[0]!.claimToken, browserTimezone: "America/Toronto", claimTokenSecret, idempotencyKey: randomUUID() }));
-    return { search, claimId };
-  }
-
-  /** The worker buys the claim's number. Resolves to the number's id. */
-  async function provision(tx: DatabaseTransaction, acme: Awaited<ReturnType<typeof partner>>, input: { businessId: string; claimId: string }): Promise<string> {
-    return await asWorker(tx, async () => {
-      expect(await claimNumberProvisioning(acme.context, input)).toMatchObject({ countsForPartner: true });
-      return await completeNumberProvisioning(acme.context, { ...input, e164: testNumber(), providerPhoneId: `PN${randomUUID().replaceAll("-", "")}`, voiceUrl: "sip-trunk:TK-test", smsUrl: "https://example.invalid/sms", monthlyCostCents: 115 });
-    });
-  }
-
   /** A trial claim made straight against the database, for a business the dashboard wouldn't offer one. */
   function trialClaim(tx: DatabaseTransaction, input: { businessId: string; owner: Person; phone: string }): Promise<unknown> {
     const db = tx as unknown as Database;
@@ -717,205 +701,70 @@ describe.skipIf(!client)("a partner's trial number", () => {
   /** Twilio Verify and Lookup, approving every code. */
   const approvingVerify = { lookupLineType: async () => "mobile", sendCode: async () => ({ sid: "VE-test" }), checkCode: async () => "approved" };
 
-  /** Verifies the person's mobile in the business at the phone step, as the phone settings do. Resolves to the mobile. */
-  async function verifyAtPhoneStep(tx: DatabaseTransaction, acme: Awaited<ReturnType<typeof partner>>, input: { userId: string; businessId: string }): Promise<string> {
-    const phoneE164 = testNumber();
-    await asAppSession(tx, async () => {
-      const { attemptId } = await startOnboardingPhoneVerification(acme.context, { ...input, phoneE164, countryCode: "CA" }, approvingVerify);
-      expect(await checkOnboardingPhoneVerificationCode(acme.context, { ...input, attemptId, code: "123456" }, approvingVerify)).toMatchObject({ approved: true });
-    });
-    return phoneE164;
-  }
-
-  it("lets a partner member who opened a business verify their mobile and claim the partner's trial, whose calls then transfer only to that mobile", async () => {
+  it("offers no new free trial number to a partner on Free, a partner member, a paused business, or an unclaimed demo, and refuses direct trial claims", async () => {
     await rollbackTest(async (tx) => {
       await billTiers(tx, true);
       const acme = await partner(tx, "Acme Reception");
       const [harbor, cedar] = [await business(tx, acme, "Harbor Dental"), await business(tx, acme, "Cedar Clinic")];
+      const harborPhone = await verifyOwner(tx, harbor);
       const cedarPhone = await verifyOwner(tx, cedar);
       await openPartnerBusiness(acme.context, { userId: acme.member.userId, businessId: harbor.businessId });
-      const inHarbor = { businessId: harbor.businessId, owner: acme.member };
-      expect(await availability(acme, inHarbor)).toEqual({ available: true, trial: true, refusal: null });
 
-      // The trial needs the claimer's own verified mobile, so the search refuses until the member verifies one in Harbor.
-      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: acme.member.userId, businessId: harbor.businessId, browserTimezone: "America/Toronto", claimTokenSecret }, inventory()))).toMatchObject({ status: 409, code: "phone_verification_required" });
-      const memberPhone = await verifyAtPhoneStep(tx, acme, { userId: acme.member.userId, businessId: harbor.businessId });
-      // A partner member sets up businesses abroad, so their browser's country doesn't lock the number's: a browser in Serbia, or one with no time zone, still gets Harbor's offers.
-      for (const browserTimezone of ["Europe/Belgrade", undefined]) {
-        const abroad = await searchBusinessNumberInventory(acme.context, { userId: acme.member.userId, businessId: harbor.businessId, browserTimezone, claimTokenSecret }, inventory());
-        expect(abroad.trial).toBe(true);
-        expect(readNumberOffer(abroad.numbers[0]!.claimToken, claimTokenSecret).selection.countryLocked).toBeUndefined();
-      }
-      const { search, claimId } = await claimFromDashboard(tx, acme, inHarbor);
-      expect(search.trial).toBe(true);
-      expect(await asMigrator(tx, async () => await tx.select({ userId: numberTrials.userId, verifiedPhone: numberTrials.verifiedPhone, partnerId: numberTrials.partnerId }).from(numberTrials).where(eq(numberTrials.businessId, harbor.businessId)))).toEqual([{ userId: acme.member.userId, verifiedPhone: memberPhone, partnerId: acme.partnerId }]);
-      expect(await asMigrator(tx, async () => (await tx.select({ byPartnerMember: onboardingNumberClaimEvents.byPartnerMember }).from(onboardingNumberClaimEvents).where(eq(onboardingNumberClaimEvents.id, claimId)))[0])).toEqual({ byPartnerMember: true });
-      // The member's verification leaves the owner's onboarding as it was.
-      expect(await asMigrator(tx, async () => (await tx.select({ stage: businesses.onboardingStage }).from(businesses).where(eq(businesses.id, harbor.businessId)))[0])).toEqual({ stage: "complete" });
+      // Free tier reports no trial number in standing, billing, availability, or inventory search.
+      expect(await getPartnerBilling(acme.context, acme.ownerActor)).toMatchObject({ tier: "free", trialNumber: null });
+      expect(await availability(acme, harbor)).toEqual({ available: false, trial: false, refusal: "partner_number_limit_reached" });
+      expect(await availability(acme, { businessId: harbor.businessId, owner: acme.member })).toEqual({ available: false, trial: false, refusal: "partner_number_limit_reached" });
+      const search = inventory();
+      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: harbor.owner.userId, businessId: harbor.businessId, browserTimezone: "America/Toronto", claimTokenSecret }, search))).toMatchObject({ status: 409, code: "partner_number_limit_reached" });
+      expect(search.listAvailablePhoneNumbers).not.toHaveBeenCalled();
 
-      // The partner still has one trial, so Cedar's owner gets none.
-      expect(await refusal(trialClaim(tx, { ...cedar, phone: cedarPhone }))).toMatchObject({ code: "P0001", message: "partner_trial_used" });
+      // A partner member cannot verify a mobile for a trial when none is offered.
+      const startMember = () => asAppSession(tx, async () => await startOnboardingPhoneVerification(acme.context, { userId: acme.member.userId, businessId: harbor.businessId, phoneE164: testNumber(), countryCode: "CA" }, approvingVerify));
+      expect(await refusal(startMember())).toMatchObject({ status: 403, code: "forbidden" });
 
-      // Once the worker buys the number, calls transfer only to the member's mobile.
-      await provision(tx, acme, { businessId: harbor.businessId, claimId });
-      expect(await asWorker(tx, async () => await trialTransferNumber(acme.context, { businessId: harbor.businessId }))).toBe(memberPhone);
-      await expect(withBusinessTransaction(acme.context.db, { userId: harbor.owner.userId, businessId: harbor.businessId, actorType: "operator" }, async (inner) => await assertTransferNumberAllowed(inner, { businessId: harbor.businessId, phone: testNumber() }))).rejects.toMatchObject({ status: 409, code: "trial_transfer_locked" });
+      // Direct SQL claims with selection_context.trial = 'true' are refused by migration 0261's trigger.
+      expect(await refusal(trialClaim(tx, { ...harbor, phone: harborPhone }))).toMatchObject({ code: "P0001", message: "partner_number_limit_reached" });
+      expect(await refusal(trialClaim(tx, { ...cedar, phone: cedarPhone }))).toMatchObject({ code: "P0001", message: "partner_number_limit_reached" });
 
-      // The host's trial emails carry the host's prices, so a partner's business gets none, whoever claimed the trial.
-      const [trial] = await asMigrator(tx, async () => await tx.select({ endsAt: numberTrials.endsAt }).from(numberTrials).where(eq(numberTrials.businessId, harbor.businessId)));
-      expect(await asWorker(tx, async () => await sweepNumberTrial(acme.context, { businessId: harbor.businessId, now: new Date(trial!.endsAt!.getTime() - 4 * DAY) }))).toEqual({ ended: false, emails: [] });
+      // Paused businesses and unclaimed demos are refused too, even after claiming the demo.
+      await asMigrator(tx, async () => await tx.insert(partnerLifecycles).values({ partnerId: acme.partnerId, state: "paused", since: new Date(Date.now() - DAY), tierEndedAt: new Date(Date.now() - 31 * DAY) }));
+      expect(await availability(acme, harbor)).toEqual({ available: false, trial: false, refusal: "partner_number_limit_reached" });
+      expect(await refusal(trialClaim(tx, { ...harbor, phone: harborPhone }))).toMatchObject({ code: "P0001", message: "partner_numbers_unavailable" });
+      await asMigrator(tx, async () => await tx.update(partnerLifecycles).set({ state: "active", since: new Date(), tierEndedAt: null }).where(eq(partnerLifecycles.partnerId, acme.partnerId)));
+
+      const demo = await createPartnerDemo(acme.context, acme.ownerActor, { name: `Pier Dental ${randomUUID().slice(0, 8)}`, websiteUrl: "https://example.com" });
+      await openPartnerBusiness(acme.context, { userId: acme.owner.userId, businessId: demo.businessId });
+      await asMigrator(tx, async () => await tx.update(businesses).set({ onboardingStage: "complete" }).where(eq(businesses.id, demo.businessId)));
+      const inDemo = { businessId: demo.businessId, owner: acme.owner };
+      const demoPhone = await verifyOwner(tx, inDemo);
+      expect(await availability(acme, inDemo)).toEqual({ available: false, trial: false, refusal: "partner_number_limit_reached" });
+      expect(await refusal(trialClaim(tx, { ...inDemo, phone: demoPhone }))).toMatchObject({ code: "P0001", message: "partner_numbers_unavailable" });
+
+      const [prospect] = await people(tx, 1);
+      await asMigrator(tx, async () => await tx.update(prospectDemos).set({ status: "active", publishedAt: new Date() }).where(eq(prospectDemos.id, demo.demoId)));
+      await claimProspectDemo(acme.context, { userId: prospect!.userId, token: demo.token, brand: { kind: "partner", partnerId: acme.partnerId } });
+      await asMigrator(tx, async () => await tx.update(businesses).set({ onboardingStage: "complete" }).where(eq(businesses.id, demo.businessId)));
+      const claimed = { businessId: demo.businessId, owner: prospect! };
+      await verifyOwner(tx, claimed);
+      expect(await availability(acme, claimed)).toEqual({ available: false, trial: false, refusal: "partner_number_limit_reached" });
     });
   });
 
-  it("lets a partner member verify a mobile only while the business is offered its partner's trial, from a country with trial numbers", async () => {
-    await rollbackTest(async (tx) => {
-      // Australia sells numbers, but none for a trial.
-      vi.stubEnv("TWILIO_AU_BUNDLE_SID", "BU-test");
-      vi.stubEnv("TWILIO_AU_ADDRESS_SID", "AD-test");
-      await billTiers(tx, true);
-      const acme = await partner(tx, "Acme Reception");
-      const harbor = await business(tx, acme, "Harbor Dental");
-      const member = { userId: acme.member.userId, businessId: harbor.businessId };
-      await openPartnerBusiness(acme.context, member);
-      const start = (input: { userId: string; businessId: string }, countryCode: string) => asAppSession(tx, async () => await startOnboardingPhoneVerification(acme.context, { ...input, phoneE164: countryCode === "AU" ? `+614${String(Math.floor(Math.random() * 100_000_000)).padStart(8, "0")}` : testNumber(), countryCode }, approvingVerify));
-      const forbidden = { status: 403, code: "forbidden" };
-
-      // The member verifies only for the trial, so only from a trial country. The owner's phone step still takes Australia.
-      expect(await refusal(start(member, "AU"))).toMatchObject({ status: 422, reason: "phone_country_unsupported" });
-      await expect(start({ userId: harbor.owner.userId, businessId: harbor.businessId }, "AU")).resolves.toMatchObject({ attemptId: expect.any(String) });
-      await expect(start(member, "CA")).resolves.toMatchObject({ attemptId: expect.any(String) });
-
-      // Before the owner finishes onboarding, the business can't claim a number yet.
-      await asMigrator(tx, async () => await tx.update(businesses).set({ onboardingStage: "website" }).where(eq(businesses.id, harbor.businessId)));
-      expect(await availability(acme, { businessId: harbor.businessId, owner: acme.member })).toEqual({ available: false, trial: false, refusal: "invalid_onboarding_stage" });
-      expect(await refusal(start(member, "CA"))).toMatchObject(forbidden);
-      await asMigrator(tx, async () => await tx.update(businesses).set({ onboardingStage: "complete" }).where(eq(businesses.id, harbor.businessId)));
-
-      // A paid tier includes numbers, so it offers no trial.
-      await tier(tx, acme.partnerId, { tier: "starter", status: "active", modifiedAt: "2026-10-01T00:00:01.000Z" });
-      expect(await refusal(start(member, "CA"))).toMatchObject(forbidden);
-      // Nor does the cloud without tier billing, where the business gets no number at all.
-      await billTiers(tx, false);
-      expect(await availability(acme, { businessId: harbor.businessId, owner: acme.member })).toEqual({ available: false, trial: false, refusal: "partner_numbers_unavailable" });
-      expect(await refusal(start(member, "CA"))).toMatchObject(forbidden);
-    });
-  });
-
-
-  it("keeps the partner's trial rules when the owner browses from another country, and refuses only a sanctioned one", async () => {
-    await rollbackTest(async (tx) => {
-      await billTiers(tx, true);
-      const acme = await partner(tx, "Acme Reception");
-      const harbor = await business(tx, acme, "Harbor Dental");
-      await verifyOwner(tx, harbor);
-      // The host's own trial would refuse a Canadian mobile from the US; the partner's trial follows the mobile alone.
-      const search = await searchBusinessNumberInventory(acme.context, { userId: harbor.owner.userId, businessId: harbor.businessId, browserTimezone: "America/Toronto", claimTokenSecret, ipCountry: "US" }, inventory());
-      expect(search).toMatchObject({ trial: true, market: { countryCode: "CA" } });
-      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: harbor.owner.userId, businessId: harbor.businessId, browserTimezone: "America/Toronto", claimTokenSecret, ipCountry: "IR" }, inventory()))).toMatchObject({ status: 403, reason: "number_country_restricted" });
-      // The claim's country recheck is the host's trial's, so a partner's trial claims from a country without trial numbers too.
-      const claimId = await asAppSession(tx, async () => await reserveOnboardingNumberClaim(acme.context, { userId: harbor.owner.userId, businessId: harbor.businessId, claimToken: search.numbers[0]!.claimToken, browserTimezone: "America/Toronto", claimTokenSecret, idempotencyKey: randomUUID(), ipCountry: "BD" }));
-      expect(claimId).toBeTruthy();
-      expect(await asMigrator(tx, async () => await tx.select({ partnerId: numberTrials.partnerId, status: numberTrials.status }).from(numberTrials).where(eq(numberTrials.businessId, harbor.businessId)))).toEqual([{ partnerId: acme.partnerId, status: "reserved" }]);
-    });
-  });
-
-  it("gives a partner on Free one 14-day trial number for one of its businesses, ever, even after that business is deleted", async () => {
+  it("still converts an already-active legacy partner trial when the partner buys a tier, and refuses trial claims on a paid tier", async () => {
     await rollbackTest(async (tx) => {
       await billTiers(tx, true);
       const acme = await partner(tx, "Acme Reception");
       const [harbor, cedar] = [await business(tx, acme, "Harbor Dental"), await business(tx, acme, "Cedar Clinic")];
-      const [, cedarPhone] = [await verifyOwner(tx, harbor), await verifyOwner(tx, cedar)];
-      expect(await getPartnerBilling(acme.context, acme.ownerActor)).toMatchObject({ tier: "free", trialNumber: "available" });
-      expect(await availability(acme, harbor)).toEqual({ available: true, trial: true, refusal: null });
-
-      // Harbor's owner picks a number from the dashboard, and it's the partner's trial.
-      const { search, claimId } = await claimFromDashboard(tx, acme, harbor);
-      expect(search.trial).toBe(true);
-      expect(await asMigrator(tx, async () => await tx.select({ partnerId: numberTrials.partnerId, status: numberTrials.status }).from(numberTrials).where(eq(numberTrials.businessId, harbor.businessId)))).toEqual([{ partnerId: acme.partnerId, status: "reserved" }]);
-
-      // While Harbor's number is still being bought, the partner's other businesses get no trial of their own.
-      expect(await availability(acme, cedar)).toEqual({ available: false, trial: false, refusal: "partner_number_limit_reached" });
-      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: cedar.owner.userId, businessId: cedar.businessId, browserTimezone: "America/Toronto", claimTokenSecret }, inventory()))).toMatchObject({ status: 409, code: "partner_number_limit_reached" });
-      expect(await refusal(trialClaim(tx, { ...cedar, phone: cedarPhone }))).toMatchObject({ code: "P0001", message: "partner_trial_used" });
-
-      // The worker buys it: the trial runs 14 days, its number goes when its month at the carrier runs out, and calls transfer only to the owner's mobile.
-      const phoneNumberId = await provision(tx, acme, { businessId: harbor.businessId, claimId });
-      const [trial] = await asMigrator(tx, async () => await tx.select({ status: numberTrials.status, startedAt: numberTrials.startedAt, endsAt: numberTrials.endsAt }).from(numberTrials).where(eq(numberTrials.businessId, harbor.businessId)));
-      expect(trial).toMatchObject({ status: "active" });
-      expect(trial!.endsAt!.getTime() - trial!.startedAt!.getTime()).toBeGreaterThan(13 * DAY);
-      expect(await asMigrator(tx, async () => (await tx.select({ reason: phoneNumbers.reclaimReason }).from(phoneNumbers).where(eq(phoneNumbers.id, phoneNumberId)))[0])).toEqual({ reason: "trial" });
-      expect(await getPartnerBilling(acme.context, acme.ownerActor)).toMatchObject({ trialNumber: "used", numbersHeld: 0 });
-
-      // A running trial's number can't be replaced, with the refusal it always had.
-      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: harbor.owner.userId, businessId: harbor.businessId, purpose: "replacement", browserTimezone: "America/Toronto", claimTokenSecret }, inventory()))).toMatchObject({ status: 409, code: "active_number_required" });
-      expect(await refusal(dashboardReplacement(tx, harbor))).toMatchObject({ code: "P0001", message: "active_number_required" });
-      expect(await refusal(apiReplacement(tx, { ...harbor, phoneNumberId }, false))).toMatchObject({ code: "P0001", message: "active_number_required" });
-
-      // Deleting the business deletes its trial, and the partner still had its one.
-      await asMigrator(tx, async () => await tx.delete(businesses).where(eq(businesses.id, harbor.businessId)));
-      expect(await availability(acme, cedar)).toEqual({ available: false, trial: false, refusal: "partner_number_limit_reached" });
-      expect(await refusal(trialClaim(tx, { ...cedar, phone: cedarPhone }))).toMatchObject({ code: "P0001", message: "partner_trial_used" });
-      expect(await getPartnerBilling(acme.context, acme.ownerActor)).toMatchObject({ trialNumber: "used" });
-    });
-  });
-
-  it("frees the partner's trial from a claim that stalled in another of its businesses", async () => {
-    await rollbackTest(async (tx) => {
-      await billTiers(tx, true);
-      const acme = await partner(tx, "Acme Reception");
-      const [harbor, cedar] = [await business(tx, acme, "Harbor Dental"), await business(tx, acme, "Cedar Clinic")];
-      await verifyOwner(tx, harbor);
-      await verifyOwner(tx, cedar);
-      const stalled = await claimFromDashboard(tx, acme, harbor);
-      expect(await availability(acme, cedar)).toEqual({ available: false, trial: false, refusal: "partner_number_limit_reached" });
-
-      // Nobody bought Harbor's number in the 15 minutes its reservation lasts, so the partner can use its trial elsewhere.
-      await asMigrator(tx, async () => await tx.update(onboardingNumberClaimEvents).set({ reservedAt: new Date(Date.now() - 16 * 60_000) }).where(eq(onboardingNumberClaimEvents.id, stalled.claimId)));
-      expect(await availability(acme, cedar)).toEqual({ available: true, trial: true, refusal: null });
-      expect(await getPartnerBilling(acme.context, acme.ownerActor)).toMatchObject({ trialNumber: "available" });
-
-      // Cedar's owner claims it, which expires Harbor's claim and its trial.
-      const { search, claimId } = await claimFromDashboard(tx, acme, cedar);
-      expect(search.trial).toBe(true);
-      expect(await asMigrator(tx, async () => (await tx.select({ status: onboardingNumberClaimEvents.status }).from(onboardingNumberClaimEvents).where(eq(onboardingNumberClaimEvents.id, stalled.claimId)))[0])).toEqual({ status: "failed" });
-      const trials = await asMigrator(tx, async () => await tx.select({ businessId: numberTrials.businessId, status: numberTrials.status }).from(numberTrials).where(eq(numberTrials.partnerId, acme.partnerId)));
-      expect(trials).toHaveLength(2);
-      expect(trials).toEqual(expect.arrayContaining([{ businessId: harbor.businessId, status: "failed" }, { businessId: cedar.businessId, status: "reserved" }]));
-      await provision(tx, acme, { businessId: cedar.businessId, claimId });
-      expect(await getPartnerBilling(acme.context, acme.ownerActor)).toMatchObject({ trialNumber: "used" });
-    });
-  });
-
-  it("keeps a trial on its partner, until the partner itself is deleted after releasing the business that holds it", async () => {
-    await rollbackTest(async (tx) => {
-      await billTiers(tx, true);
-      const acme = await partner(tx, "Acme Reception");
-      const harbor = await business(tx, acme, "Harbor Dental");
-      await verifyOwner(tx, harbor);
-      const { claimId } = await claimFromDashboard(tx, acme, harbor);
-      await provision(tx, acme, { businessId: harbor.businessId, claimId });
-      const trialPartner = async () => await asMigrator(tx, async () => (await tx.select({ partnerId: numberTrials.partnerId, status: numberTrials.status }).from(numberTrials).where(eq(numberTrials.businessId, harbor.businessId)))[0]);
-      // No update moves the trial off its partner.
-      await asMigrator(tx, async () => await tx.update(numberTrials).set({ partnerId: null }).where(eq(numberTrials.businessId, harbor.businessId)));
-      expect(await trialPartner()).toEqual({ partnerId: acme.partnerId, status: "active" });
-      // The partner releases the business, which keeps its trial, and is then deleted. That clears the trial's partner, and the trial keeps running.
-      await asMigrator(tx, async () => await tx.update(businesses).set({ partnerId: null }).where(eq(businesses.id, harbor.businessId)));
-      expect(await trialPartner()).toEqual({ partnerId: acme.partnerId, status: "active" });
-      await asMigrator(tx, async () => await tx.delete(partners).where(eq(partners.id, acme.partnerId)));
-      expect(await trialPartner()).toEqual({ partnerId: null, status: "active" });
-    });
-  });
-
-  it("makes the trial number one of the partner's numbers when it pays for a tier, and offers no trial to a paid tier", async () => {
-    await rollbackTest(async (tx) => {
-      await billTiers(tx, true);
-      const acme = await partner(tx, "Acme Reception");
-      const [harbor, cedar] = [await business(tx, acme, "Harbor Dental"), await business(tx, acme, "Cedar Clinic")];
-      await verifyOwner(tx, harbor);
+      const harborPhone = await verifyOwner(tx, harbor);
       const cedarPhone = await verifyOwner(tx, cedar);
-      const { claimId } = await claimFromDashboard(tx, acme, harbor);
-      const phoneNumberId = await provision(tx, acme, { businessId: harbor.businessId, claimId });
-      // On Free nothing pays for the number, so reconciling keeps the trial as it is.
+      const endsAt = new Date(Date.now() + 14 * DAY);
+      const phoneNumberId = await asMigrator(tx, async () => {
+        const [number] = await tx.insert(phoneNumbers).values({ businessId: harbor.businessId, agentId: defaultAgentIdOf(harbor.businessId), e164: testNumber(), providerPhoneId: `PN${randomUUID().replaceAll("-", "")}`, status: "active", reclaimScheduledAt: new Date(endsAt.getTime() + 14 * DAY), reclaimReason: "trial" }).returning({ id: phoneNumbers.id });
+        await tx.insert(numberTrials).values({ businessId: harbor.businessId, userId: harbor.owner.userId, partnerId: acme.partnerId, phoneNumberId: number!.id, verifiedPhone: harborPhone, status: "active", startedAt: new Date(), endsAt });
+        return number!.id;
+      });
+
+      // On Free nothing pays for the number, so reconciling keeps the legacy trial as it is.
       expect(await asWorker(tx, async () => await keepPartnerTrialNumber(acme.context, { partnerId: acme.partnerId }))).toBe(false);
 
       // The partner buys Starter, and the worker keeps the number once it reconciles the tier.
@@ -928,62 +777,10 @@ describe.skipIf(!client)("a partner's trial number", () => {
       expect(await getPartnerBilling(acme.context, acme.ownerActor)).toMatchObject({ tier: "starter", numbersHeld: 1, trialNumber: null });
       expect(await asWorker(tx, async () => await keepPartnerTrialNumber(acme.context, { partnerId: acme.partnerId }))).toBe(false);
 
-      // A paid tier includes numbers, so it gets no trial.
+      // A paid tier includes numbers, offers no trial, and refuses direct trial claims.
       expect(await availability(acme, cedar)).toEqual({ available: true, trial: false, refusal: null });
       expect((await searchBusinessNumberInventory(acme.context, { userId: cedar.owner.userId, businessId: cedar.businessId, browserTimezone: "America/Toronto", claimTokenSecret }, inventory())).trial).toBe(false);
-      expect(await refusal(trialClaim(tx, { ...cedar, phone: cedarPhone }))).toMatchObject({ code: "P0001", message: "trial_not_needed" });
-    });
-  });
-
-  it("keeps a trial number the partner paid for while the worker was still buying it", async () => {
-    await rollbackTest(async (tx) => {
-      await billTiers(tx, true);
-      const acme = await partner(tx, "Acme Reception");
-      const harbor = await business(tx, acme, "Harbor Dental");
-      await verifyOwner(tx, harbor);
-      const { claimId } = await claimFromDashboard(tx, acme, harbor);
-      await tier(tx, acme.partnerId, { tier: "growth", status: "active", modifiedAt: "2026-10-01T00:00:01.000Z" });
-      const phoneNumberId = await provision(tx, acme, { businessId: harbor.businessId, claimId });
-      expect(await asMigrator(tx, async () => (await tx.select({ status: numberTrials.status }).from(numberTrials).where(eq(numberTrials.businessId, harbor.businessId)))[0])).toEqual({ status: "converted" });
-      expect(await asMigrator(tx, async () => (await tx.select({ reason: phoneNumbers.reclaimReason }).from(phoneNumbers).where(eq(phoneNumbers.id, phoneNumberId)))[0])).toEqual({ reason: null });
-    });
-  });
-
-  it("offers no trial to a business paused with its partner's others, nor to a demo nobody claimed yet", async () => {
-    await rollbackTest(async (tx) => {
-      await billTiers(tx, true);
-      const acme = await partner(tx, "Acme Reception");
-      const harbor = await business(tx, acme, "Harbor Dental");
-      const harborPhone = await verifyOwner(tx, harbor);
-      expect(await availability(acme, harbor)).toEqual({ available: true, trial: true, refusal: null });
-
-      // The partner's tier ended a month ago, so its businesses are paused: none of them is live, and none gets the trial.
-      await asMigrator(tx, async () => await tx.insert(partnerLifecycles).values({ partnerId: acme.partnerId, state: "paused", since: new Date(Date.now() - DAY), tierEndedAt: new Date(Date.now() - 31 * DAY) }));
-      expect(await availability(acme, harbor)).toEqual({ available: false, trial: false, refusal: "partner_number_limit_reached" });
-      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: harbor.owner.userId, businessId: harbor.businessId, browserTimezone: "America/Toronto", claimTokenSecret }, inventory()))).toMatchObject({ status: 409, code: "partner_numbers_unavailable" });
-      expect(await refusal(trialClaim(tx, { ...harbor, phone: harborPhone }))).toMatchObject({ code: "P0001", message: "partner_numbers_unavailable" });
-      // The partner still has its trial for when its businesses answer again.
-      await asMigrator(tx, async () => await tx.update(partnerLifecycles).set({ state: "active", since: new Date(), tierEndedAt: null }).where(eq(partnerLifecycles.partnerId, acme.partnerId)));
-      expect(await availability(acme, harbor)).toEqual({ available: true, trial: true, refusal: null });
-
-      // A demo is one of the partner's businesses with no owner. The partner's owner opens it and verified a mobile there, but it expires, so it gets no trial.
-      const demo = await createPartnerDemo(acme.context, acme.ownerActor, { name: `Pier Dental ${randomUUID().slice(0, 8)}`, websiteUrl: "https://example.com" });
-      await openPartnerBusiness(acme.context, { userId: acme.owner.userId, businessId: demo.businessId });
-      await asMigrator(tx, async () => await tx.update(businesses).set({ onboardingStage: "complete" }).where(eq(businesses.id, demo.businessId)));
-      const inDemo = { businessId: demo.businessId, owner: acme.owner };
-      const demoPhone = await verifyOwner(tx, inDemo);
-      expect(await availability(acme, inDemo)).toEqual({ available: false, trial: false, refusal: "partner_number_limit_reached" });
-      expect(await refusal(searchBusinessNumberInventory(acme.context, { userId: acme.owner.userId, businessId: demo.businessId, browserTimezone: "America/Toronto", claimTokenSecret }, inventory()))).toMatchObject({ status: 409, code: "partner_numbers_unavailable" });
-      expect(await refusal(trialClaim(tx, { ...inDemo, phone: demoPhone }))).toMatchObject({ code: "P0001", message: "partner_numbers_unavailable" });
-
-      // Once a prospect claims it, it's a business someone keeps, and its owner can get the partner's trial.
-      const [prospect] = await people(tx, 1);
-      await asMigrator(tx, async () => await tx.update(prospectDemos).set({ status: "active", publishedAt: new Date() }).where(eq(prospectDemos.id, demo.demoId)));
-      await claimProspectDemo(acme.context, { userId: prospect!.userId, token: demo.token, brand: { kind: "partner", partnerId: acme.partnerId } });
-      await asMigrator(tx, async () => await tx.update(businesses).set({ onboardingStage: "complete" }).where(eq(businesses.id, demo.businessId)));
-      const claimed = { businessId: demo.businessId, owner: prospect! };
-      await verifyOwner(tx, claimed);
-      expect(await availability(acme, claimed)).toEqual({ available: true, trial: true, refusal: null });
+      expect(await refusal(trialClaim(tx, { ...cedar, phone: cedarPhone }))).toMatchObject({ code: "P0001", message: "partner_number_limit_reached" });
     });
   });
 

@@ -68,12 +68,20 @@ describe("billing success page", () => {
     expect(stageRequests(fetchMock)).toHaveLength(1);
   });
 
-  it("finishes onboarding from the plans after Meet your agent, and goes on to Home", async () => {
+  it("routes a converted choose_plan business with a number straight to Home", async () => {
     const fetchMock = setup({ stage: "choose_plan", number: "+15815550102" });
     await waitFor(() => expect(stageRequests(fetchMock)).toHaveLength(1));
     expect(stageRequests(fetchMock)[0]![1]).toEqual(expect.objectContaining({ body: JSON.stringify({ to: "complete" }) }));
     await userEvent.click(await screen.findByRole("button", { name: "billing.success.continue" }));
     await waitFor(() => expect(route.router.replace).toHaveBeenCalledWith("/"));
+  });
+
+  it("routes a paying choose_plan business without a number to pick one", async () => {
+    const fetchMock = setup({ stage: "choose_plan" });
+    await waitFor(() => expect(stageRequests(fetchMock)).toHaveLength(1));
+    expect(stageRequests(fetchMock)[0]![1]).toEqual(expect.objectContaining({ body: JSON.stringify({ to: "phone_number" }) }));
+    await userEvent.click(await screen.findByRole("button", { name: "billing.success.number.choose" }));
+    await waitFor(() => expect(route.router.replace).toHaveBeenCalledWith("/onboarding/number"));
   });
 
   it("does not report the same checkout again when the page is reloaded", async () => {

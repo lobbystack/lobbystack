@@ -109,6 +109,8 @@ describe("searchBusinessNumberInventory", () => {
   });
 
   describe("free trial numbers", () => {
+    beforeEach(() => { vi.stubEnv("HOST_FREE_NUMBER_TRIALS_ENABLED", "true"); });
+
     // A business on Free. Selects in order: the business, the user's verified phone, its approved attempt, then trials.
     function trialSetup(countryCode: string, trials: unknown[] = []) {
       entitled(planEntitlement("free_cloud"));
@@ -317,45 +319,50 @@ describe("number claims", () => {
     expect(tx.execute).not.toHaveBeenCalled();
   });
 
-  /** A business on Free whose owner verified a Canadian mobile: the search's reads, then the claim's. */
-  function verifiedTrial(claimReads: unknown[][] = [[{ phone }], [{ countryCode: "CA" }]], countryCode = "CA") {
-    entitled(planEntitlement("free_cloud"));
-    const selects = [[{ stage: "phone_number", timezone: "America/Toronto", deploymentMode: "cloud", replacementUsedAt: null }], [{ phone }], [{ countryCode }], [{ email: "owner@example.invalid", emailVerified: true }], [], ...claimReads];
-    const execute = vi.fn(async () => ({ rows: [{ used: false, id: "claim-1" }] }));
-    const tx = { select: () => chain(selects.shift() ?? []), update: () => ({ set: () => ({ where: async () => [] }) }), execute };
-    mocks.withBusinessTransaction.mockImplementation(async (_db: unknown, _scope: unknown, callback: (tx: unknown) => unknown) => await callback(tx));
-    return execute;
-  }
+  describe("free trial claims (opt-in)", () => {
+    beforeEach(() => { vi.stubEnv("HOST_FREE_NUMBER_TRIALS_ENABLED", "true"); });
+    afterEach(() => { vi.unstubAllEnvs(); });
 
-  it("checks a trial offer's country again at the claim, so switching networks after the search gets the plans", async () => {
-    const execute = verifiedTrial();
-    const { numbers } = await searchBusinessNumberInventory(context, { ...scope, ipCountry: "CA" }, { listAvailablePhoneNumbers: async () => [{ phoneE164: phone, countryCode: "CA", capabilities: { sms: true, voice: true } }] });
-    execute.mockClear();
-    await expect(reserveOnboardingNumberClaim(context, { ...scope, claimToken: numbers[0]!.claimToken, idempotencyKey: "key", ipCountry: "US" })).rejects.toMatchObject({ status: 409, reason: "trial_country_mismatch" });
-    expect(execute).not.toHaveBeenCalled();
-  });
+    /** A business on Free whose owner verified a Canadian mobile: the search's reads, then the claim's. */
+    function verifiedTrial(claimReads: unknown[][] = [[{ phone }], [{ countryCode: "CA" }]], countryCode = "CA") {
+      entitled(planEntitlement("free_cloud"));
+      const selects = [[{ stage: "phone_number", timezone: "America/Toronto", deploymentMode: "cloud", replacementUsedAt: null }], [{ phone }], [{ countryCode }], [{ email: "owner@example.invalid", emailVerified: true }], [], ...claimReads];
+      const execute = vi.fn(async () => ({ rows: [{ used: false, id: "claim-1" }] }));
+      const tx = { select: () => chain(selects.shift() ?? []), update: () => ({ set: () => ({ where: async () => [] }) }), execute };
+      mocks.withBusinessTransaction.mockImplementation(async (_db: unknown, _scope: unknown, callback: (tx: unknown) => unknown) => await callback(tx));
+      return execute;
+    }
 
-  it("claims a trial offer with the mobile the claimer still has verified", async () => {
-    verifiedTrial();
-    const { numbers } = await searchBusinessNumberInventory(context, { ...scope, ipCountry: "CA" }, { listAvailablePhoneNumbers: async () => [{ phoneE164: phone, countryCode: "CA", capabilities: { sms: true, voice: true } }] });
-    expect(await reserveOnboardingNumberClaim(context, { ...scope, claimToken: numbers[0]!.claimToken, idempotencyKey: "key", ipCountry: "CA" })).toBe("claim-1");
-  });
-
-  it("refuses a trial claim whose mobile is no longer verified, or was verified in another country", async () => {
-    for (const [claimReads, code] of [[[[{ phone: null }]], "phone_verification_required"], [[[{ phone: "+14165550999" }], [{ countryCode: "CA" }]], "phone_verification_required"], [[[{ phone }], []], "phone_verification_required"], [[[{ phone }], [{ countryCode: "US" }]], "number_trial_unavailable"]] as const) {
-      const execute = verifiedTrial(claimReads as unknown as unknown[][]);
+    it("checks a trial offer's country again at the claim, so switching networks after the search gets the plans", async () => {
+      const execute = verifiedTrial();
       const { numbers } = await searchBusinessNumberInventory(context, { ...scope, ipCountry: "CA" }, { listAvailablePhoneNumbers: async () => [{ phoneE164: phone, countryCode: "CA", capabilities: { sms: true, voice: true } }] });
       execute.mockClear();
-      await expect(reserveOnboardingNumberClaim(context, { ...scope, claimToken: numbers[0]!.claimToken, idempotencyKey: "key", ipCountry: "CA" })).rejects.toMatchObject({ status: 409, code });
+      await expect(reserveOnboardingNumberClaim(context, { ...scope, claimToken: numbers[0]!.claimToken, idempotencyKey: "key", ipCountry: "US" })).rejects.toMatchObject({ status: 409, reason: "trial_country_mismatch" });
       expect(execute).not.toHaveBeenCalled();
-    }
-  });
+    });
 
-  it("claims a US trial offer from a US territory", async () => {
-    verifiedTrial([[{ phone }], [{ countryCode: "US" }]], "US");
-    const { numbers } = await searchBusinessNumberInventory(context, { ...scope, ipCountry: "US", browserTimezone: "America/New_York" }, { listAvailablePhoneNumbers: async () => [{ phoneE164: "+13405550100", countryCode: "US", capabilities: { sms: true, voice: true } }] });
-    mocks.loadEntitlement.mockResolvedValue(planEntitlement("free_cloud"));
-    expect(await reserveOnboardingNumberClaim(context, { ...scope, claimToken: numbers[0]!.claimToken, idempotencyKey: "key", ipCountry: "VI", browserTimezone: "America/St_Thomas" })).toBe("claim-1");
+    it("claims a trial offer with the mobile the claimer still has verified", async () => {
+      verifiedTrial();
+      const { numbers } = await searchBusinessNumberInventory(context, { ...scope, ipCountry: "CA" }, { listAvailablePhoneNumbers: async () => [{ phoneE164: phone, countryCode: "CA", capabilities: { sms: true, voice: true } }] });
+      expect(await reserveOnboardingNumberClaim(context, { ...scope, claimToken: numbers[0]!.claimToken, idempotencyKey: "key", ipCountry: "CA" })).toBe("claim-1");
+    });
+
+    it("refuses a trial claim whose mobile is no longer verified, or was verified in another country", async () => {
+      for (const [claimReads, code] of [[[[{ phone: null }]], "phone_verification_required"], [[[{ phone: "+14165550999" }], [{ countryCode: "CA" }]], "phone_verification_required"], [[[{ phone }], []], "phone_verification_required"], [[[{ phone }], [{ countryCode: "US" }]], "number_trial_unavailable"]] as const) {
+        const execute = verifiedTrial(claimReads as unknown as unknown[][]);
+        const { numbers } = await searchBusinessNumberInventory(context, { ...scope, ipCountry: "CA" }, { listAvailablePhoneNumbers: async () => [{ phoneE164: phone, countryCode: "CA", capabilities: { sms: true, voice: true } }] });
+        execute.mockClear();
+        await expect(reserveOnboardingNumberClaim(context, { ...scope, claimToken: numbers[0]!.claimToken, idempotencyKey: "key", ipCountry: "CA" })).rejects.toMatchObject({ status: 409, code });
+        expect(execute).not.toHaveBeenCalled();
+      }
+    });
+
+    it("claims a US trial offer from a US territory", async () => {
+      verifiedTrial([[{ phone }], [{ countryCode: "US" }]], "US");
+      const { numbers } = await searchBusinessNumberInventory(context, { ...scope, ipCountry: "US", browserTimezone: "America/New_York" }, { listAvailablePhoneNumbers: async () => [{ phoneE164: "+13405550100", countryCode: "US", capabilities: { sms: true, voice: true } }] });
+      mocks.loadEntitlement.mockResolvedValue(planEntitlement("free_cloud"));
+      expect(await reserveOnboardingNumberClaim(context, { ...scope, claimToken: numbers[0]!.claimToken, idempotencyKey: "key", ipCountry: "VI", browserTimezone: "America/St_Thomas" })).toBe("claim-1");
+    });
   });
 
   it.each([
@@ -386,30 +393,31 @@ describe("skipping the number step", () => {
     expect(mocks.withBusinessTransaction).not.toHaveBeenCalled();
   });
 
-  it("lets an owner elsewhere skip to a country without numbers, and marks the guide's number step skipped", async () => {
+  it("lets an owner elsewhere skip from phone_number or choose_plan to complete, and marks the guide's number step skipped", async () => {
     const business = { stage: "phone_number", partnerId: null, deploymentMode: "cloud", skippedSteps: ["sources"] };
-    const set = vi.fn(() => ({ where: async () => [] }));
+    const set = vi.fn(() => ({ where: () => ({ returning: async () => [{ id: "business-1" }] }) }));
     const update = vi.fn(() => ({ set }));
-    mocks.withBusinessTransaction.mockImplementation(async (_db: unknown, _scope: unknown, callback: (tx: unknown) => unknown) => await callback({ select: () => chain([business]), update }));
+    mocks.withBusinessTransaction.mockImplementation(async (_db: unknown, _scope: unknown, callback: (tx: unknown) => unknown) => await callback({ select: () => chain([business]), update, execute: vi.fn(async () => ({ rows: [] })) }));
     await expect(skipOnboardingNumber(context, { userId: "user-1", businessId: "business-1", countryCode: "FR", ipCountry: "FR" })).resolves.toBeUndefined();
-    expect(set).toHaveBeenCalledWith(expect.objectContaining({ onboardingStage: "attribution" }));
+    expect(set).toHaveBeenCalledWith(expect.objectContaining({ onboardingStage: "complete" }));
     expect(set).toHaveBeenCalledWith(expect.objectContaining({ setupGuideSkippedSteps: ["sources", "phoneNumber"] }));
   });
 
   /** A direct cloud business on the number step. */
-  function numberStep() {
-    const business = { stage: "phone_number", partnerId: null, deploymentMode: "cloud", skippedSteps: [] };
-    const update = vi.fn(() => ({ set: () => ({ where: async () => [] }) }));
-    mocks.withBusinessTransaction.mockImplementation(async (_db: unknown, _scope: unknown, callback: (tx: unknown) => unknown) => await callback({ select: () => chain([business]), update }));
+  function numberStep(stage = "phone_number") {
+    const business = { stage, partnerId: null, deploymentMode: "cloud", skippedSteps: [] };
+    const update = vi.fn(() => ({ set: () => ({ where: () => ({ returning: async () => [{ id: "business-1" }] }) }) }));
+    mocks.withBusinessTransaction.mockImplementation(async (_db: unknown, _scope: unknown, callback: (tx: unknown) => unknown) => await callback({ select: () => chain([business]), update, execute: vi.fn(async () => ({ rows: [] })) }));
     return update;
   }
 
-  it("goes by the browser's country, not the one the request names", async () => {
-    numberStep();
-    await expect(skipOnboardingNumber(context, { userId: "user-1", businessId: "business-1", countryCode: "FR", browserTimezone: "America/Toronto" })).rejects.toMatchObject({ code: "number_required" });
-    const update = numberStep();
-    await expect(skipOnboardingNumber(context, { userId: "user-1", businessId: "business-1", countryCode: "US", browserTimezone: "Europe/Belgrade" })).resolves.toBeUndefined();
+  it("allows continuing without a number from choose_plan or phone_number regardless of country", async () => {
+    const update = numberStep("choose_plan");
+    await expect(skipOnboardingNumber(context, { userId: "user-1", businessId: "business-1", countryCode: "US", browserTimezone: "America/Toronto" })).resolves.toBeUndefined();
     expect(update).toHaveBeenCalled();
+    const updatePhone = numberStep("phone_number");
+    await expect(skipOnboardingNumber(context, { userId: "user-1", businessId: "business-1", countryCode: "US", browserTimezone: "Europe/Belgrade" })).resolves.toBeUndefined();
+    expect(updatePhone).toHaveBeenCalled();
   });
 
   it("lets a browser whose time zone names no country go on without a number", async () => {

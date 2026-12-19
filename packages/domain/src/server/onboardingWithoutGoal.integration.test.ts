@@ -71,12 +71,12 @@ describe.skipIf(!testUrl)("onboarding without the goal question, against dedicat
     });
   });
 
-  it("sends a self-hosted owner who skips the number to attribution", async () => {
+  it("sends a self-hosted owner who skips the number to complete", async () => {
     await rollbackTest(async tx => {
       const { userId, businessId } = await workspace(tx, "phone_number");
       await tx.update(businesses).set({ deploymentMode: "self_hosted_standard" }).where(eq(businesses.id, businessId));
       await asApp(tx, (db) => skipOnboardingNumber({ db }, { userId, businessId }));
-      expect(await stage(tx, businessId)).toBe("attribution");
+      expect(await stage(tx, businessId)).toBe("complete");
     });
   });
 });

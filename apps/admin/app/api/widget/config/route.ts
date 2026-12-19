@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
-import { businessHasPhoneNumber, getCachedBusinessSnapshot, snapshotForAgent } from "@lobbystack/domain";
+import { withBusinessTransaction } from "@lobbystack/db";
+import { businessHasPhoneNumber, getCachedBusinessSnapshot, loadEntitlement, snapshotForAgent } from "@lobbystack/domain";
 
 import { asApiResponse } from "@/lib/api-helpers";
 import { browserCallAllowedForRequest } from "@/lib/browser-call-country";
@@ -28,6 +29,11 @@ export async function GET(request: Request) {
 
     // Only for what the widget shows, so this public route never refreshes a snapshot.
     const agentSnapshot = snapshot && (snapshotForAgent(snapshot, session.agentId) ?? snapshot);
+    // True only for direct free-tier businesses (never paid, self-hosted, or white-label partner businesses).
+    const showBranding = await withBusinessTransaction(context.db, { businessId: session.businessId, actorType: "worker" }, async (tx) => {
+      const entitlement = await loadEntitlement(tx, session.businessId);
+      return entitlement.source === "plan" && !entitlement.live;
+    });
 
     return NextResponse.json({
       key: session.widgetKeyId,
@@ -38,6 +44,7 @@ export async function GET(request: Request) {
       businessSlug: session.businessSlug,
       // LobbyStack's own chat offers its call only where the landing demo would.
       voiceEnabled: snapshot !== null && businessHasPhoneNumber(snapshot) && browserCallAllowedForRequest(request, session.hostSiteWidget ? "host_site_widget" : null).allowed,
+      showBranding,
     });
   } catch (error) {
     return asApiResponse(error);

@@ -34,8 +34,9 @@ describe("number countries", () => {
     expect(numberCountries({ TWILIO_AU_BUNDLE_SID: "BU2", TWILIO_AU_ADDRESS_SID: "AD2" })).toEqual(["US", "CA", "PR", "AU"]);
   });
 
-  it("gives no free trial in Australia, where a number costs $8.25 a month", () => {
-    expect(trialCountries({ TWILIO_GB_BUNDLE_SID: "BU1", TWILIO_AU_BUNDLE_SID: "BU2", TWILIO_AU_ADDRESS_SID: "AD2" })).toEqual(["US", "CA", "PR", "GB"]);
+  it("gives no free trial by default, and no free trial in Australia when trials are enabled", () => {
+    expect(trialCountries({ TWILIO_GB_BUNDLE_SID: "BU1", TWILIO_AU_BUNDLE_SID: "BU2", TWILIO_AU_ADDRESS_SID: "AD2" })).toEqual([]);
+    expect(trialCountries({ HOST_FREE_NUMBER_TRIALS_ENABLED: "true", TWILIO_GB_BUNDLE_SID: "BU1", TWILIO_AU_BUNDLE_SID: "BU2", TWILIO_AU_ADDRESS_SID: "AD2" })).toEqual(["US", "CA", "PR", "GB"]);
   });
 });
 
@@ -139,7 +140,16 @@ beforeEach(() => { vi.clearAllMocks(); });
 afterEach(() => { vi.unstubAllEnvs(); });
 
 describe("the number step's trial outlook", () => {
-  it("asks for a mobile before every trial, from a known network too", async () => {
+  it("sends unpaid direct businesses to paid plans by default when free trial numbers are disabled", async () => {
+    expect((await outlook()).result).toEqual({ verificationNeeded: false, refusal: "dedicated_number_requires_paid_plan" });
+    expect((await outlook({ live: true })).result).toEqual({ verificationNeeded: false, refusal: null });
+    expect((await outlook({ partnerId: "partner-1" })).result).toEqual({ verificationNeeded: true, refusal: null });
+  });
+
+  describe("when HOST_FREE_NUMBER_TRIALS_ENABLED=true", () => {
+    beforeEach(() => { vi.stubEnv("HOST_FREE_NUMBER_TRIALS_ENABLED", "true"); });
+
+    it("asks for a mobile before every trial, from a known network too", async () => {
     const { result } = await outlook();
     expect(result).toEqual({ verificationNeeded: true, refusal: null });
   });
@@ -288,6 +298,7 @@ describe("the number step's trial outlook", () => {
     vi.stubEnv("TWILIO_AU_ADDRESS_SID", "AD2");
     const { result } = await outlook({ phone: [{ phone: "+61412345678" }], attempt: [{ countryCode: "AU" }], ipCountry: "CA" });
     expect(result).toEqual({ verificationNeeded: false, refusal: "dedicated_number_requires_paid_plan" });
+  });
   });
 });
 

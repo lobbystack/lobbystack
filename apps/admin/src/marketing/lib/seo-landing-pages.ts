@@ -1034,7 +1034,7 @@ export const solutionPages: SeoLandingPage[] = [
         title: "Or let LobbyStack host it",
         body: "LobbyStack Cloud runs the same open-source code for you, with voice minutes in each plan. Start on the free plan and test the receptionist in your browser before you forward a number.",
         points: [
-          "Free plan with 30 voice minutes a month and a 14-day trial number",
+          "Free plan with 15 browser test minutes and 50 website chats a month (no phone number)",
           "Hosting, updates and backups handled for you",
           "Starter at $30 a month with 150 minutes",
         ],

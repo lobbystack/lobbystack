@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { businesses, createDatabaseClient, numberTrials, onboardingNumberClaimEvents, onboardingPhoneVerifications, users, type Database, type DatabaseTransaction } from "@lobbystack/db";
 
 import { reserveOnboardingNumberClaim, searchBusinessNumberInventory } from "./phoneNumbers";
@@ -101,26 +101,35 @@ describe.skipIf(!testUrl)("onboarding number claims against dedicated PostgreSQL
     });
   });
 
-  it("gives one free trial number per account and verified phone, and none without a verified mobile", async () => {
-    await rollbackTest(async (tx) => {
-      // A verified phone is the identity, so the network isn't recorded or limited.
-      const first = await trialWorkspace(tx, { phone: "+14165550111" });
-      expect(await reserveAsApp(tx, { ...first, ipCountry: "CA" })).toMatch(/^[0-9a-f-]{36}$/);
-      const trials = await tx.select({ status: numberTrials.status, verifiedPhone: numberTrials.verifiedPhone, ipHash: numberTrials.ipHash }).from(numberTrials).where(eq(numberTrials.businessId, first.businessId));
-      expect(trials).toEqual([{ status: "reserved", verifiedPhone: "+14165550111", ipHash: null }]);
+  describe("legacy free trial numbers", () => {
+    beforeEach(() => {
+      vi.stubEnv("HOST_FREE_NUMBER_TRIALS_ENABLED", "true");
+    });
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
 
-      const sameAccount = await trialWorkspace(tx, { phone: "+14165550111", userId: first.userId });
-      await expect(reserveAsApp(tx, sameAccount)).rejects.toMatchObject({ status: 409, reason: "trial_already_used" });
-      const samePhone = await trialWorkspace(tx, { phone: "+14165550111" });
-      await expect(reserveAsApp(tx, samePhone)).rejects.toMatchObject({ status: 409, reason: "trial_already_used" });
-      // Another phone verified on the same network is a different person.
-      const sameNetwork = await trialWorkspace(tx, { phone: "+14165550122" });
-      expect(await reserveAsApp(tx, { ...sameNetwork, ipCountry: "CA" })).toMatch(/^[0-9a-f-]{36}$/);
+    it("gives one free trial number per account and verified phone, and none without a verified mobile", async () => {
+      await rollbackTest(async (tx) => {
+        // A verified phone is the identity, so the network isn't recorded or limited.
+        const first = await trialWorkspace(tx, { phone: "+14165550111" });
+        expect(await reserveAsApp(tx, { ...first, ipCountry: "CA" })).toMatch(/^[0-9a-f-]{36}$/);
+        const trials = await tx.select({ status: numberTrials.status, verifiedPhone: numberTrials.verifiedPhone, ipHash: numberTrials.ipHash }).from(numberTrials).where(eq(numberTrials.businessId, first.businessId));
+        expect(trials).toEqual([{ status: "reserved", verifiedPhone: "+14165550111", ipHash: null }]);
 
-      // Without a verified mobile, there is no trial, from a clean network in a trial country too.
-      const noText = await noTextTrialWorkspace(tx);
-      await expect(reserveAsApp(tx, { ...noText, ipCountry: "CA" })).rejects.toMatchObject({ status: 409, code: "phone_verification_required" });
-      expect(await tx.select({ id: numberTrials.id }).from(numberTrials).where(eq(numberTrials.businessId, noText.businessId))).toEqual([]);
+        const sameAccount = await trialWorkspace(tx, { phone: "+14165550111", userId: first.userId });
+        await expect(reserveAsApp(tx, sameAccount)).rejects.toMatchObject({ status: 409, reason: "trial_already_used" });
+        const samePhone = await trialWorkspace(tx, { phone: "+14165550111" });
+        await expect(reserveAsApp(tx, samePhone)).rejects.toMatchObject({ status: 409, reason: "trial_already_used" });
+        // Another phone verified on the same network is a different person.
+        const sameNetwork = await trialWorkspace(tx, { phone: "+14165550122" });
+        expect(await reserveAsApp(tx, { ...sameNetwork, ipCountry: "CA" })).toMatch(/^[0-9a-f-]{36}$/);
+
+        // Without a verified mobile, there is no trial, from a clean network in a trial country too.
+        const noText = await noTextTrialWorkspace(tx);
+        await expect(reserveAsApp(tx, { ...noText, ipCountry: "CA" })).rejects.toMatchObject({ status: 409, code: "phone_verification_required" });
+        expect(await tx.select({ id: numberTrials.id }).from(numberTrials).where(eq(numberTrials.businessId, noText.businessId))).toEqual([]);
+      });
     });
   });
 });

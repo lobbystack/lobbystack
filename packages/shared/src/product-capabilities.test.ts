@@ -34,7 +34,7 @@ describe("cloud plan fact sheets", () => {
     expect(free.voiceMinutesIncluded).toBe(
       billingPlanCatalog.free_cloud.voiceSecondsIncluded! / 60,
     );
-    expect(free.voiceMinutesIncluded).toBe(30);
+    expect(free.voiceMinutesIncluded).toBe(15);
     expect(free.dedicatedBusinessNumbers).toBe(0);
     expect(free.browserVoiceOnly).toBe(true);
   });

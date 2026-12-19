@@ -1,7 +1,7 @@
 import { and, eq, gt, inArray, isNotNull, ne, or, sql } from "drizzle-orm";
 import { canVisitOnboardingStage, HOST_EMAIL_BRAND, normalizeInterfaceLocale, normalizeOnboardingStage, onboardingSteps, type InterfaceLocale, type OnboardingBusiness, type OnboardingStage, type PartnerAccessLevel } from "@lobbystack/shared";
 
-import { businesses, enqueueOutbox, numberTrials, onboardingNumberClaimEvents, phoneNumbers, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
+import { businesses, enqueueOutbox, onboardingNumberClaimEvents, phoneNumbers, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
 
 import { requireBusinessAdmin } from "../authz";
 import { appBaseUrl } from "./appBaseUrl";
@@ -31,21 +31,19 @@ export function isOnboardingGoal(value: unknown): value is OnboardingGoal {
   return (ONBOARDING_GOALS as readonly unknown[]).includes(value);
 }
 
-// Owners give us their site first, pick a number next and hear their agent
-// last. Someone with no website answers the language question on the way. A
-// direct business has no phone step: verify_phone stays only for businesses
-// old code left there, which go on to the number.
+// Owners give us their site first, hear their agent next, choose a plan, and
+// only pick a phone number after paying (or continue free with website chat
+// only). Someone with no website answers the language question on the way.
 const transitions: Record<OnboardingStage, readonly OnboardingStage[]> = {
   create_business: ["website"],
-  website: ["language", "phone_number"],
-  language: ["phone_number"],
-  verify_phone: ["phone_number", "attribution"],
-  phone_number: ["attribution"],
-  phone_number_claiming: ["phone_number", "attribution"],
+  website: ["language", "attribution"],
+  language: ["attribution"],
+  verify_phone: ["attribution", "phone_number"],
   attribution: ["meet"],
-  // A trial nobody pays for yet sees the plans last.
-  meet: ["complete", "choose_plan"],
-  choose_plan: ["complete"],
+  meet: ["choose_plan", "complete"],
+  choose_plan: ["phone_number", "complete"],
+  phone_number: ["complete"],
+  phone_number_claiming: ["phone_number", "complete"],
   complete: [],
 };
 
@@ -168,7 +166,7 @@ export async function moveOnboardingStageInTransaction(
   tx: DatabaseTransaction,
   input: { businessId: string; from: OnboardingStage; to: OnboardingStage; partnerId?: string | null; accessLevel?: PartnerAccessLevel | undefined },
 ): Promise<void> {
-  const to = input.to === "verify_phone" && !input.partnerId ? "phone_number" : input.to;
+  const to = input.to === "verify_phone" && !input.partnerId ? "attribution" : input.to;
   if (!isValidOnboardingTransition(input.from, to, { partnerId: input.partnerId ?? null, accessLevel: input.accessLevel })) {
     throw new Error(`Invalid onboarding transition from ${input.from} to ${to}.`);
   }
@@ -208,27 +206,23 @@ export async function advanceOnboardingStage(
         .where(and(eq(businesses.id, input.businessId), eq(businesses.onboardingStage, current.onboardingStage)));
     }
     // Revisiting an earlier form must never move durable onboarding progress backwards.
-    const requested = input.to === "verify_phone" && !current.partnerId ? "phone_number" : input.to;
+    const requested = input.to === "verify_phone" && !current.partnerId ? "attribution" : input.to;
     if (canVisitOnboardingStage(currentStage, requested)) return currentStage;
-    const to = currentStage === "meet" && requested === "complete" && !current.partnerId && current.deploymentMode === "cloud" && await trialAwaitsPlanInTransaction(tx, input.businessId) ? "choose_plan" : requested;
+    let to: OnboardingStage = requested;
+    if (!current.partnerId && current.deploymentMode === "cloud") {
+      const live = (await loadEntitlement(tx, input.businessId)).live;
+      // Direct cloud owners see the plan paywall after meeting their agent unless already paying.
+      if (currentStage === "meet" && requested === "complete" && !live) to = "choose_plan";
+      // Advancing to phone_number requires a paid subscription; Free goes straight to complete.
+      if (currentStage === "choose_plan" && requested === "phone_number" && !live) {
+        throw Object.assign(new Error("Choose a paid plan to pick a phone number."), { status: 409, code: "dedicated_number_requires_paid_plan" });
+      }
+    }
     // The attribution question has no skip: only an answer moves past it.
     if (currentStage === "attribution" && to === "meet" && !current.attribution?.trim()) throw attributionRequired();
-    // A direct cloud owner gets past the number with a number, or through the
-    // country fallback, which skipOnboardingNumber checks. A self-hosted
-    // business keeps its skip. While a number is being bought, only its
-    // purchase moves on (completeNumberProvisioning), or its failure goes back
-    // to picking one (failNumberProvisioning): moving on first would let the
-    // purchase fail and leave the business past the step with no number.
-    if (!current.partnerId && current.deploymentMode === "cloud" && to === "attribution" && (currentStage === "phone_number" || currentStage === "verify_phone" || currentStage === "phone_number_claiming")) throw numberRequired();
     await advanceOnboardingStageInTransaction(tx, { ...input, to, from: currentStage, partnerId: current.partnerId, accessLevel: current.accessLevel });
     return to;
   });
-}
-
-/** Whether the business runs a number trial that nobody pays for yet, so the plans come before Home. */
-async function trialAwaitsPlanInTransaction(tx: DatabaseTransaction, businessId: string): Promise<boolean> {
-  const [trial] = await tx.select({ id: numberTrials.id }).from(numberTrials).where(and(eq(numberTrials.businessId, businessId), eq(numberTrials.status, "active"))).limit(1);
-  return Boolean(trial) && !(await loadEntitlement(tx, businessId)).live;
 }
 
 /** A direct cloud business can't move past the number step without one. */

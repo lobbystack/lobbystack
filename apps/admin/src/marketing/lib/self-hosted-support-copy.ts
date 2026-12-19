@@ -50,6 +50,17 @@ export type SelfHostedSupportCopy = {
     questionsLink: string
     faqHeading: string
   }
+  privateSetup: {
+    eyebrow: string
+    title: string
+    price: string
+    cadence: string
+    description: string
+    points: string[]
+    cta: string
+    linkLabel: string
+    mailto: string
+  }
   whiteLabel: {
     prompt: string
     link: string
@@ -93,6 +104,23 @@ const en: SelfHostedSupportCopy = {
     questionsPrompt: "Not sure which plan fits?",
     questionsLink: "Email us",
     faqHeading: "Self-hosted support questions",
+  },
+  privateSetup: {
+    eyebrow: "One-time service",
+    title: "Done-For-You Private Setup",
+    price: "$999",
+    cadence: "one-time",
+    description:
+      "Want LobbyStack running on your own servers without spending a week wiring Docker, TLS, and SIP trunks? We set up the entire stack on your accounts and hand it over ready for live calls.",
+    points: [
+      "Production deploy on your VPS or cloud account",
+      "Twilio or Telnyx SIP trunk and phone routing",
+      "Custom domain with HTTPS, OpenAI, and calendar wiring",
+      "30 days of email handoff support",
+    ],
+    cta: "Book private setup",
+    linkLabel: "Done-For-You Private Setup ($999)",
+    mailto: "mailto:support@lobbystack.com?subject=LobbyStack%20Done-For-You%20Private%20Setup%20(%24999)",
   },
   whiteLabel: {
     prompt: "Running the partner program on your own servers?",
@@ -276,6 +304,23 @@ const fr: SelfHostedSupportCopy = {
     questionsLink: "Écrivez-nous",
     faqHeading: "Questions sur le support auto-hébergé",
   },
+  privateSetup: {
+    eyebrow: "Service ponctuel",
+    title: "Installation privée clé en main",
+    price: "$999",
+    cadence: "paiement unique",
+    description:
+      "Vous voulez LobbyStack sur vos propres serveurs sans passer une semaine à configurer Docker, TLS et la téléphonie SIP ? Nous déployons la pile sur vos comptes et vous la livrons prête pour vos appels.",
+    points: [
+      "Déploiement en production sur votre VPS ou compte cloud",
+      "Trunk SIP Twilio ou Telnyx et routage téléphonique",
+      "Domaine personnalisé avec HTTPS, OpenAI et agenda configurés",
+      "30 jours de suivi par courriel après la livraison",
+    ],
+    cta: "Réserver l'installation privée",
+    linkLabel: "Installation privée clé en main (999 $)",
+    mailto: "mailto:support@lobbystack.com?subject=LobbyStack%20Installation%20priv%C3%A9e%20cl%C3%A9%20en%20main%20(999%20%24)",
+  },
   whiteLabel: {
     prompt: "Vous faites tourner le programme partenaire sur vos serveurs ?",
     link: "Voir les forfaits auto-hébergés",
@@ -458,6 +503,23 @@ const es: SelfHostedSupportCopy = {
     questionsLink: "Escríbanos",
     faqHeading: "Preguntas sobre el soporte autoalojado",
   },
+  privateSetup: {
+    eyebrow: "Servicio único",
+    title: "Instalación privada llave en mano",
+    price: "$999",
+    cadence: "pago único",
+    description:
+      "¿Quiere LobbyStack en sus propios servidores sin pasar una semana configurando Docker, TLS y trunks SIP? Desplegamos todo en sus cuentas y se lo entregamos listo para recibir llamadas.",
+    points: [
+      "Despliegue en producción en su VPS o cuenta en la nube",
+      "Trunk SIP de Twilio o Telnyx y enrutamiento telefónico",
+      "Dominio propio con HTTPS, OpenAI y calendario conectados",
+      "30 días de soporte por correo tras la entrega",
+    ],
+    cta: "Solicitar instalación privada",
+    linkLabel: "Instalación privada llave en mano ($999)",
+    mailto: "mailto:support@lobbystack.com?subject=LobbyStack%20Instalaci%C3%B3n%20privada%20(%24999)",
+  },
   whiteLabel: {
     prompt: "¿Ejecuta el programa de socios en sus propios servidores?",
     link: "Ver planes autoalojados",
@@ -639,6 +701,23 @@ const sr: SelfHostedSupportCopy = {
     questionsPrompt: "Niste sigurni koji paket Vam odgovara?",
     questionsLink: "Pišite nam",
     faqHeading: "Pitanja o podršci za samostalno hostovanje",
+  },
+  privateSetup: {
+    eyebrow: "Jednokratna usluga",
+    title: "Privatna instalacija ključ u ruke",
+    price: "$999",
+    cadence: "jednokratno",
+    description:
+      "Želite LobbyStack na svojim serverima bez višednevnog podešavanja Docker-a, TLS-a i SIP trunkova? Postavljamo ceo sistem na Vašim nalozima i predajemo ga spremnog za prave pozive.",
+    points: [
+      "Produkciono postavljanje na Vašem VPS-u ili cloud nalogu",
+      "Twilio ili Telnyx SIP trunk i rutiranje poziva",
+      "Sopstveni domen sa HTTPS-om, OpenAI i kalendar integracijom",
+      "30 dana podrške putem e-pošte nakon predaje",
+    ],
+    cta: "Zakažite privatnu instalaciju",
+    linkLabel: "Privatna instalacija ključ u ruke ($999)",
+    mailto: "mailto:support@lobbystack.com?subject=LobbyStack%20Privatna%20instalacija%20(%24999)",
   },
   whiteLabel: {
     prompt: "Pokrećete partnerski program na svojim serverima?",

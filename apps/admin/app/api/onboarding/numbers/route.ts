@@ -39,7 +39,7 @@ export const GET = operatorRoute(async ({ request, userId, businessId, transacti
   // registrationCountries: where the business sends the carrier its documents instead of picking a number.
   // trialPhoneCountries: where a free trial's mobile can come from: the trial countries and the registration countries.
   // The number step's first read gives the browser its device cookie, which the search and the claim read.
-  return attachTrialDevice(request, NextResponse.json({ countries: numberCountries(), trialCountries: trialCountries(), trialPhoneCountries: trialPhoneCountries(), suggestedCountry, verifyPhone: trial.verificationNeeded, trialPhoneRequired: trial.verificationNeeded && !business?.partnerId && !trial.partnerMember, trialRefusal, verifiedPhone: verified?.phone ?? null, numberRequired: business?.deploymentMode === "cloud" && trial.refusal !== "number_country_unknown", countryLocked, registrationCountries: numberRegistrationCountries() }));
+  return attachTrialDevice(request, NextResponse.json({ countries: numberCountries(), trialCountries: trialCountries(), trialPhoneCountries: trialPhoneCountries(), suggestedCountry, verifyPhone: trial.verificationNeeded, trialPhoneRequired: trial.verificationNeeded && !business?.partnerId && !trial.partnerMember, trialRefusal, verifiedPhone: verified?.phone ?? null, numberRequired: false, countryLocked, registrationCountries: numberRegistrationCountries() }));
 });
 
 // An owner in a country without numbers asks to hear when numbers arrive there.

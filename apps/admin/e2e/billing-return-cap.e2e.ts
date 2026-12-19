@@ -22,7 +22,7 @@ test("checkout return waits for billing confirmation and localized spending caps
     const headers = { Origin: baseURL!, "Sec-Fetch-Site": "same-origin" };
     const transaction = <T,>(fn: Parameters<typeof withBusinessTransaction<T>>[2]) => withBusinessTransaction(database.db, { businessId, actorType: "worker" }, fn);
     await transaction(async tx => {
-      await tx.insert(businesses).values({ id: businessId, slug: `checkout-return-${businessId}`, name: "Checkout certification", timezone: "UTC", businessType: "clinic", onboardingStage: "verify_phone" });
+      await tx.insert(businesses).values({ id: businessId, slug: `checkout-return-${businessId}`, name: "Checkout certification", timezone: "UTC", businessType: "clinic", onboardingStage: "choose_plan" });
       await tx.insert(businessMemberships).values({ businessId, userId: operator.userId, role: "business_owner", status: "active" });
       await tx.insert(billingAccounts).values({ businessId, billingKey: `business:${businessId}`, plan: "free_cloud" });
       await tx.insert(billingCheckoutRequests).values({ id: requestId, businessId, requestedByUserId: operator.userId, target: "pro", billingInterval: "monthly", status: "ready", checkoutId: `fixture-${requestId}`, checkoutUrl: "https://example.invalid/checkout" });

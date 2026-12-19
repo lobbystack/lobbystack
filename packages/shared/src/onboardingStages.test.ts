@@ -6,11 +6,11 @@ describe("onboardingProgress", () => {
   it("counts sign-up and five later steps on a direct path, with no phone or goal step", () => {
     expect(ONBOARDING_DOT_COUNT).toBe(6);
     expect(onboardingProgress("/onboarding/website", null)).toEqual({ current: 3, total: 6 });
-    expect(onboardingProgress("/onboarding/number", null)).toEqual({ current: 4, total: 6 });
-    // The plans after Meet your agent share its dot.
+    expect(onboardingProgress("/onboarding/attribution", null)).toEqual({ current: 4, total: 6 });
+    expect(onboardingProgress("/onboarding/meet", null)).toEqual({ current: 5, total: 6 });
     expect(onboardingProgress("/onboarding/plan", null)).toEqual({ current: 6, total: 6 });
-    expect(onboardingProgress("/onboarding/attribution", null)).toEqual({ current: 5, total: 6 });
-    expect(onboardingProgress("/onboarding/meet", null)).toEqual({ current: 6, total: 6 });
+    // The number step shares the Go Live plan dot.
+    expect(onboardingProgress("/onboarding/number", null)).toEqual({ current: 6, total: 6 });
     expect(onboardingProgress("/onboarding/verify-phone", null)).toBeNull();
     expect(onboardingProgress("/onboarding/goal", null)).toBeNull();
   });

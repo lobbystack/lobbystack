@@ -10,7 +10,7 @@ import type { DomainContext } from "./context";
 import { loadEntitlement } from "./entitlement";
 import { activateNumberTrialInTransaction, enqueueNumberRouting, failNumberTrialInTransaction, isNumberCountry, keepBusinessNumbersInTransaction, trialClaimMarkKeysInTransaction, trialCountries, trialDeviceUsedInTransaction, trialEmailInTransaction, numberCountryLocked, trialNumberPaidForInTransaction, trialVerifiedPhone, verifiedPhone, type NumberCountry } from "./numberTrials";
 import { isPastNumberStage, LEGACY_PHONE_STAGES, soldNumberKind } from "@lobbystack/shared";
-import { normalizeOnboardingStage, NUMBER_CLAIM_STAGES, numberRequired } from "./onboarding";
+import { normalizeOnboardingStage, NUMBER_CLAIM_STAGES, scheduleWelcomeEmailInTransaction } from "./onboarding";
 import { loadPartnerNumberStanding, newPartnerNumberRefusal, numberCountsForPartnerInTransaction, partnerKeyNumberRefusal, partnerReplacementRefusal, partnerTrialOffered, recordPartnerNumberCostInTransaction, unclaimedPartnerDemoInTransaction } from "./partnerNumbers";
 import { resolveBusinessNumberMarket, type BusinessNumberMarket } from "./phoneNumberMarket";
 import { browserNumberCountry, hostTrialCountryRefusal, isDisposableTrialIdentity, isRestrictedNumberRequest, trialCountryMatches, trialNumberCountryForIp } from "./trialEligibility";
@@ -614,11 +614,13 @@ export async function completeNumberProvisioning(context: DomainContext, input: 
       if (!activated && typeof claim.selection.registrationId === "string") await startRegisteredNumberChargeInTransaction(tx, { businessId: input.businessId, phoneNumberId: number.id });
       // The owner, or for a partner's trial the partner, may have paid while we bought the number: that payment found no trial to convert, so convert it now.
       if (activated && await trialNumberPaidForInTransaction(tx, input.businessId)) await keepBusinessNumbersInTransaction(tx, { businessId: input.businessId });
-      // A direct business answers the attribution question next; the plans
-      // come after Meet your agent. A partner's business has no attribution
-      // step, and a key can buy its number while it waits for its owner, so it
-      // stays on the step it's on. A business past the number stays put too.
-      await tx.update(businesses).set({ onboardingStage: sql`CASE WHEN ${businesses.onboardingStage} IN ('attribution', 'meet', 'choose_plan', 'complete') OR (${businesses.partnerId} IS NOT NULL AND ${businesses.onboardingStage} NOT IN ('phone_number', 'phone_number_claiming')) THEN ${businesses.onboardingStage} WHEN ${businesses.partnerId} IS NULL THEN 'attribution' ELSE 'meet' END`, updatedAt: new Date() }).where(eq(businesses.id, input.businessId));
+      // Direct businesses claim their phone number after choosing a paid plan,
+      // so finishing the claim completes onboarding. Partner businesses still
+      // advance to Meet your agent if the owner hasn't reached it yet.
+      const completedRows = await tx.update(businesses).set({ onboardingStage: sql`CASE WHEN ${businesses.onboardingStage} = 'complete' OR (${businesses.partnerId} IS NOT NULL AND ${businesses.onboardingStage} NOT IN ('phone_number', 'phone_number_claiming')) THEN ${businesses.onboardingStage} WHEN ${businesses.partnerId} IS NULL AND ${businesses.onboardingStage} IN ('phone_number', 'phone_number_claiming') THEN 'complete' WHEN ${businesses.partnerId} IS NULL THEN ${businesses.onboardingStage} ELSE 'meet' END`, updatedAt: new Date() }).where(eq(businesses.id, input.businessId)).returning({ stage: businesses.onboardingStage, partnerId: businesses.partnerId });
+      if (completedRows[0] && !completedRows[0].partnerId && completedRows[0].stage === "complete") {
+        await scheduleWelcomeEmailInTransaction(tx, input.businessId, new Date());
+      }
     }
     // Every number starts on the agent. With staff answers first on for the agent it reaches, routing moves this one to the webhook.
     const profile = (await tx.select({ staffFirstMode: agents.staffFirstMode }).from(phoneNumbers).innerJoin(agents, agentOfRow(phoneNumbers.businessId, phoneNumbers.agentId)).where(eq(phoneNumbers.id, number.id)).limit(1))[0];
@@ -657,7 +659,6 @@ export async function skipOnboardingNumber(context: DomainContext, input: { user
   const picked = input.countryCode?.trim().toUpperCase() || null;
   if (picked && !/^[A-Z]{2}$/.test(picked)) throw numberClaimError(400, "country_invalid", "Pick a country.");
   const detected = input.browserTimezone ? browserNumberCountry(input.browserTimezone) : null;
-  const countryUnknown = Boolean(input.browserTimezone) && detected === null;
   const countryCode = detected ?? picked;
   // A sanctioned network is refused on every deployment, before anything is
   // read; a blocked time zone only on the cloud, once the business says where.
@@ -669,11 +670,9 @@ export async function skipOnboardingNumber(context: DomainContext, input: { user
     const stage = normalizeOnboardingStage(business?.stage, business);
     // From a later step, as from the dashboard, the skip only leaves the picker.
     if (business && !business.partnerId && isPastNumberStage(stage)) return false;
-    if (!business || business.partnerId || stage !== "phone_number") throw numberClaimError(409, "invalid_onboarding_stage", "Number selection cannot be skipped at this onboarding stage.");
-    // A direct cloud owner needs a number, unless we sell none in their
-    // country or can't tell which country they're in.
-    if (business.deploymentMode === "cloud" && !countryUnknown && (!countryCode || isNumberCountry(countryCode))) throw numberRequired();
-    await tx.update(businesses).set({ onboardingStage: "attribution", updatedAt: new Date() }).where(and(eq(businesses.id, input.businessId), isNull(businesses.partnerId), inArray(businesses.onboardingStage, ["verify_phone", "phone_number", ...LEGACY_PHONE_STAGES])));
+    if (!business || business.partnerId || (stage !== "phone_number" && stage !== "choose_plan")) throw numberClaimError(409, "invalid_onboarding_stage", "Number selection cannot be skipped at this onboarding stage.");
+    const movedRows = await tx.update(businesses).set({ onboardingStage: "complete", updatedAt: new Date() }).where(and(eq(businesses.id, input.businessId), isNull(businesses.partnerId), inArray(businesses.onboardingStage, ["verify_phone", "phone_number", "choose_plan", ...LEGACY_PHONE_STAGES]))).returning({ id: businesses.id });
+    if (movedRows.length) await scheduleWelcomeEmailInTransaction(tx, input.businessId, new Date());
     // The setup guide treats the number as skipped too, and still offers one.
     await updateSetupGuideSkippedStepsInTransaction(tx, input.businessId, (current) => current.includes("phoneNumber") ? current : [...current, "phoneNumber"]);
     return true;

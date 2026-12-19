@@ -35,6 +35,11 @@ const en: FaqItem[] = [
       "Yes, with Enterprise support. We plan the move with you and walk through each step on a call. On Premium support, you can ask us questions about the move by email.",
   },
   {
+    question: "Can you set up LobbyStack on my server for me?",
+    answer:
+      "Yes. Our Done-For-You Private Setup is a $999 one-time service. We deploy LobbyStack on your VPS or cloud account, configure your Twilio or Telnyx SIP trunk, domain, HTTPS, OpenAI, and calendar integrations, and include 30 days of email handoff support. Email support@lobbystack.com to schedule it.",
+  },
+  {
     question: "Can I cancel?",
     answer:
       "Yes, any time from the link in your Polar receipt. Your plan runs until the end of the period you paid for. Payments aren't refunded, so email us before you buy if you're unsure which plan fits.",
@@ -71,6 +76,11 @@ const fr: FaqItem[] = [
     question: "Pouvez-vous m'aider à passer de LobbyStack Cloud à mes propres serveurs ?",
     answer:
       "Oui, avec le Support Enterprise. Nous planifions le passage avec vous et parcourons chaque étape en appel. Avec le Support Premium, vous pouvez nous poser vos questions sur le passage par courriel.",
+  },
+  {
+    question: "Pouvez-vous installer LobbyStack sur mon serveur à ma place ?",
+    answer:
+      "Oui. Notre installation privée clé en main coûte 999 $ en paiement unique. Nous déployons LobbyStack sur votre VPS ou compte cloud, configurons votre trunk SIP Twilio ou Telnyx, votre domaine, HTTPS, OpenAI et vos agendas, avec 30 jours de suivi par courriel après la livraison. Écrivez à support@lobbystack.com pour la planifier.",
   },
   {
     question: "Puis-je annuler ?",
@@ -111,6 +121,11 @@ const es: FaqItem[] = [
       "Sí, con el Soporte Enterprise. Planificamos el paso con usted y recorremos cada etapa en una llamada. Con el Soporte Premium, puede hacernos preguntas sobre el paso por correo.",
   },
   {
+    question: "¿Pueden instalar LobbyStack en mi servidor por mí?",
+    answer:
+      "Sí. Nuestra instalación privada llave en mano es un servicio único de $999. Desplegamos LobbyStack en su VPS o cuenta en la nube, configuramos su trunk SIP de Twilio o Telnyx, dominio, HTTPS, OpenAI y calendarios, e incluimos 30 días de soporte por correo tras la entrega. Escriba a support@lobbystack.com para coordinarlo.",
+  },
+  {
     question: "¿Puedo cancelar?",
     answer:
       "Sí, cuando quiera, desde el enlace de su recibo de Polar. Su plan sigue activo hasta el final del periodo pagado. Los pagos no se reembolsan, así que escríbanos antes de comprar si no sabe qué plan elegir.",
@@ -147,6 +162,11 @@ const sr: FaqItem[] = [
     question: "Možete li da mi pomognete da pređem sa LobbyStack Cloud-a na svoje servere?",
     answer:
       "Da, uz Enterprise podršku. Prelazak planiramo zajedno i prolazimo kroz svaki korak u pozivu. Uz Premium podršku, pitanja o prelasku možete da nam pošaljete e-poštom.",
+  },
+  {
+    question: "Možete li da postavite LobbyStack na mom serveru umesto mene?",
+    answer:
+      "Da. Naša privatna instalacija ključ u ruke je jednokratna usluga od $999. Postavljamo LobbyStack na Vašem VPS-u ili cloud nalogu, podešavamo Twilio ili Telnyx SIP trunk, domen, HTTPS, OpenAI i kalendare, uz 30 dana podrške putem e-pošte nakon predaje. Pišite na support@lobbystack.com da je zakažete.",
   },
   {
     question: "Mogu li da otkažem?",

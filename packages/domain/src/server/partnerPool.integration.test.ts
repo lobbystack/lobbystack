@@ -325,7 +325,7 @@ describe.skipIf(!client)("a partner's pool", () => {
       // A direct business's usage records its plan's terms and no pool.
       const [direct] = await tx.insert(businesses).values({ slug: `direct-${randomUUID()}`, name: "Corner Shop", timezone: "America/Toronto", businessType: "test", deploymentMode: "cloud", onboardingStage: "complete" }).returning({ id: businesses.id });
       const directCall = await finishedCall(tx, direct!.id, 60);
-      expect(await usageEvent(tx, direct!.id, directCall)).toMatchObject({ poolPartnerId: null, poolOverageCents: null, termsAtRecordTime: { source: "plan", allowance: { voiceSeconds: 1_800 }, pool: null } });
+      expect(await usageEvent(tx, direct!.id, directCall)).toMatchObject({ poolPartnerId: null, poolOverageCents: null, termsAtRecordTime: { source: "plan", allowance: { voiceSeconds: 900 }, pool: null } });
     });
   });
 

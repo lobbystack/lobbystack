@@ -10,15 +10,15 @@ describe("pnpm docs:partner-tiers", () => {
     expect(readFileSync(partnerTiersSnippetPath(locale), "utf8"), "Run pnpm docs:partner-tiers to write the tier tables again.").toBe(partnerTiersSnippet(locale));
   });
 
-  it("prints a row per tier, with Free's trial number and a rate's fraction of a cent", () => {
+  it("prints a row per tier, with Free's included numbers and a rate's fraction of a cent", () => {
     const rows = partnerTiersSnippet("en").split("\n").filter((line) => line.startsWith("| ") && !line.startsWith("| Tier") && !line.startsWith("| ---"));
     expect(rows.map((row) => row.split(" | ")[0])).toEqual(["| Free", "| Starter", "| Growth", "| Scale"]);
-    expect(rows[0]).toContain(`${partnerTierCatalog.free.trialNumbers} trial number for 14 days | No overage | No overage |`);
+    expect(rows[0]).toContain(`${partnerTierCatalog.free.includedNumbers} | No overage | No overage |`);
     expect(rows[2]).toContain(`| \\$${partnerTierCatalog.growth.chatOverageRatePerChatCents / 100} |`);
   });
 
-  it("uses one kind of no-break space whatever the ICU version, and a plural for more than one trial number", () => {
+  it("uses one kind of no-break space whatever the ICU version", () => {
     for (const locale of docsLocales) expect(partnerTiersSnippet(locale)).not.toContain("\u202f");
-    expect(partnerTiersSnippet("fr")).toMatch(/numéros? d'essai/);
+    expect(partnerTiersSnippet("fr")).toContain("| Gratuit | 0\u00a0\\$ par mois | 0\u00a0\\$ | 30 minutes, 50 clavardages | 0 | Aucun dépassement | Aucun dépassement |");
   });
 });

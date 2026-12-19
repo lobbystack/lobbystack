@@ -109,13 +109,13 @@
             name: "Free",
             priceUsdMonthly: 0,
             includedUsage: {
-              voiceMinutes: 30,
+              voiceMinutes: 15,
               phoneNumbers: 0,
               knowledgeStorageMb: 1,
             },
-            concurrentCalls: 5,
+            concurrentCalls: 2,
             description:
-              "Free includes 30 voice minutes, a phone number free for 14 days, and a 1 MB knowledge base, and takes 5 calls at once. During the trial, transfers go only to the owner's verified mobile number. Starter or Pro keeps the number.",
+              "Free includes 15 browser test minutes, 50 website chats a month with a Powered by LobbyStack badge, and a 1 MB knowledge base, with no phone number, and takes 2 calls at once. Starter or Pro adds a dedicated phone number and a 14-day money-back guarantee.",
           },
           {
             name: "Starter",

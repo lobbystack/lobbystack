@@ -119,6 +119,7 @@ export async function loadSetupGuideInTransaction(tx: DatabaseTransaction, busin
   const business = (await tx.select({ skippedSteps: businesses.setupGuideSkippedSteps, partnerId: businesses.partnerId, websiteUrl: businesses.websiteUrl }).from(businesses).where(eq(businesses.id, businessId)).limit(1))[0];
   const knowledge = await tx.select({ count: count() }).from(knowledgeDocuments).where(and(eq(knowledgeDocuments.businessId, businessId), eq(knowledgeDocuments.sourceType, "upload"), ne(knowledgeDocuments.status, "error"), ne(knowledgeDocuments.status, "cancelled")));
   const sampled = await currentWebsiteIngestion(tx, businessId);
+  const currentImportFailed = Boolean(sampled && (sampled.status === "failed" || sampled.status === "error" || sampled.status === "cancelled"));
   // Onboarding samples a site, and an expansion reuses the same row, so the
   // page count cannot say which kind of crawl produced it; the cap it ran
   // with can. The step is done once the site has been read in full: a
@@ -149,8 +150,8 @@ export async function loadSetupGuideInTransaction(tx: DatabaseTransaction, busin
   return {
     variant,
     steps: {
-      fullScan: status(fullyRead, "fullScan"),
-      website: status(Boolean(websiteRead), "website"),
+      fullScan: status(fullyRead && !currentImportFailed, "fullScan"),
+      website: status(Boolean(websiteRead) && !currentImportFailed, "website"),
       sources: status(Number(knowledge[0]?.count ?? 0) > 0, "sources"),
       testCall: status(heardCalls > 0, "testCall"),
       phoneNumber: status(Number(businessNumber[0]?.count ?? 0) > 0, "phoneNumber"),

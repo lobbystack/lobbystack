@@ -50,6 +50,14 @@ ${t.intro}
 
 ${supportPlansTable(locale, "business")}
 
+## ${copy.privateSetup.title} (${copy.privateSetup.price} ${copy.privateSetup.cadence})
+
+${copy.privateSetup.description}
+
+${copy.privateSetup.points.map((point) => `- ${point}`).join("\n")}
+
+- [${copy.privateSetup.cta}](${copy.privateSetup.mailto})
+
 - [${t.cloudLink}](${absoluteUrl(localizePath(locale, "/pricing/"))})
 - [${t.clientsLink}](${absoluteUrl(localizePath(locale, "/white-label/"))}#self-hosted-tiers)
 - [${t.questionsLink}](mailto:support@lobbystack.com)

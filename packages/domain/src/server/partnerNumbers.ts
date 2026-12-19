@@ -1,5 +1,6 @@
 import { and, eq, ne, sql } from "drizzle-orm";
 
+import { partnerTierCatalog } from "@lobbystack/shared";
 import { businesses, partnerNumberCharges, partnerTierBilling, prospectDemos, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 
 import type { DomainContext } from "./context";
@@ -84,7 +85,7 @@ export function partnerKeyNumberRefusal(standing: PartnerNumberStanding, deploym
  * deployment bills tiers, as the claim check in migration 0154 decides.
  */
 export function partnerTrialOffered(standing: PartnerNumberStanding, deploymentMode: string): boolean {
-  return standing.counted && deploymentMode === "cloud" && !standing.paidTier && standing.trialAvailable && newPartnerNumberRefusal(standing, deploymentMode) === "partner_number_limit_reached";
+  return partnerTierCatalog.free.trialNumbers > 0 && standing.counted && deploymentMode === "cloud" && !standing.paidTier && standing.trialAvailable && newPartnerNumberRefusal(standing, deploymentMode) === "partner_number_limit_reached";
 }
 
 /**

@@ -56,12 +56,10 @@ it("keeps a refusal the owner can act on", async () => {
   expect(fixture.record).not.toHaveBeenCalled();
 });
 
-it("lets the owner go on without a number only where the time zone names no country", async () => {
-  outlook("number_country_unknown");
-  expect((await read()).numberRequired).toBe(false);
-  for (const refusal of ["number_country_restricted", "number_country_mismatch", null]) {
+it("always allows continuing without a number", async () => {
+  for (const refusal of ["number_country_unknown", "number_country_restricted", "number_country_mismatch", null]) {
     outlook(refusal);
-    expect((await read()).numberRequired).toBe(true);
+    expect((await read()).numberRequired).toBe(false);
   }
 });
 
