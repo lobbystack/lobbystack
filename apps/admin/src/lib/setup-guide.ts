@@ -50,6 +50,16 @@ export function isSetupStepDone(step: SetupStep, skippedSteps: readonly string[]
   return step.id !== "phoneNumber" || skippedSteps.includes(step.id);
 }
 
+/** Whether a step was skipped instead of finished. */
+export function isSetupStepSkipped(step: SetupStep, skippedSteps: readonly string[]): boolean {
+  return step.status === "skipped" || (step.status !== "complete" && skippedSteps.includes(step.id));
+}
+
+/** Whether a step is actually completed (never merely skipped). */
+export function isSetupStepCompleted(step: SetupStep, skippedSteps: readonly string[]): boolean {
+  return isSetupStepDone(step, skippedSteps) && !isSetupStepSkipped(step, skippedSteps);
+}
+
 /** Whether the operator is through with the list, so Home goes back to normal. */
 export function isSetupGuideFinished({ skippedSteps, steps }: SetupGuide): boolean {
   return steps.every((step) => isSetupStepDone(step, skippedSteps));

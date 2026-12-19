@@ -17,7 +17,7 @@ type Feature =
   | "urgentHandoff" | "callTransfers" | "afterHours"
   | "emailNotifications" | "smsNotifications"
   | "summaries" | "history" | "callerProfiles" | "contacts" | "websiteImport"
-  | "hosting" | "usageBilling" | "support";
+  | "hosting" | "removeBranding" | "usageBilling" | "support";
 
 type Copy = {
   groups: [string, string, string, string, string, string, string];
@@ -53,7 +53,7 @@ const copy: Record<PlanCardLocale, Copy> = {
       urgentHandoff: "Urgent call handoff", callTransfers: "Call transfers", afterHours: "After-hours answering",
       emailNotifications: "Email notifications", smsNotifications: "SMS notifications",
       summaries: "Call summaries and transcripts", history: "Call history and recordings", callerProfiles: "Caller profiles and notes", contacts: "Contacts", websiteImport: "Website knowledge import",
-      hosting: "Hosting", usageBilling: "Usage-based overages", support: "Support",
+      hosting: "Hosting", removeBranding: "Remove LobbyStack branding", usageBilling: "Usage-based overages", support: "Support",
     },
     included: (count) => `${count} included`,
     then: (rate, unit) => `then ${rate}/${unit}`,
@@ -75,7 +75,7 @@ const copy: Record<PlanCardLocale, Copy> = {
       urgentHandoff: "Transfert des appels urgents", callTransfers: "Transferts d'appel", afterHours: "Réponse hors horaires",
       emailNotifications: "Notifications par courriel", smsNotifications: "Notifications SMS",
       summaries: "Résumés et transcriptions d’appels", history: "Historique et enregistrements d'appels", callerProfiles: "Profils et notes d'appelants", contacts: "Contacts", websiteImport: "Import depuis votre site web",
-      hosting: "Hébergement", usageBilling: "Dépassements à l’usage", support: "Support",
+      hosting: "Hébergement", removeBranding: "Retirer la mention LobbyStack", usageBilling: "Dépassements à l’usage", support: "Support",
     },
     included: (count, noun) => `${count} ${noun === "chats" ? "inclus" : "incluses"}`,
     then: (rate, unit) => `puis ${rate}/${unit === "attempt" ? "tentative" : unit}`,
@@ -97,7 +97,7 @@ const copy: Record<PlanCardLocale, Copy> = {
       urgentHandoff: "Derivación de llamadas urgentes", callTransfers: "Transferencias de llamadas", afterHours: "Atención fuera de horario",
       emailNotifications: "Notificaciones por correo electrónico", smsNotifications: "Notificaciones por SMS",
       summaries: "Resúmenes y transcripciones de llamadas", history: "Historial y grabaciones de llamadas", callerProfiles: "Perfiles y notas de quienes llaman", contacts: "Contactos", websiteImport: "Importación desde su sitio web",
-      hosting: "Alojamiento", usageBilling: "Excedentes según el uso", support: "Soporte",
+      hosting: "Alojamiento", removeBranding: "Quitar la marca de LobbyStack", usageBilling: "Excedentes según el uso", support: "Soporte",
     },
     included: (count, noun) => `${count} ${noun === "notifications" ? "incluidas" : "incluidos"}`,
     then: (rate, unit) => `luego ${rate}/${unit === "attempt" ? "intento" : unit === "segment" ? "segmento" : unit}`,
@@ -119,7 +119,7 @@ const copy: Record<PlanCardLocale, Copy> = {
       urgentHandoff: "Prosleđivanje hitnih poziva", callTransfers: "Preusmeravanje poziva", afterHours: "Odgovaranje van radnog vremena",
       emailNotifications: "Obaveštenja e-poštom", smsNotifications: "SMS obaveštenja",
       summaries: "Rezimei i transkripti poziva", history: "Istorija i snimci poziva", callerProfiles: "Profili i beleške pozivalaca", contacts: "Kontakti", websiteImport: "Uvoz znanja sa sajta",
-      hosting: "Hosting", usageBilling: "Prekoračenja prema potrošnji", support: "Podrška",
+      hosting: "Hosting", removeBranding: "Uklanjanje oznake LobbyStack", usageBilling: "Prekoračenja prema potrošnji", support: "Podrška",
     },
     included: (count) => `${count} uključeno`,
     then: (rate, unit) => `zatim ${rate}/${unit === "attempt" ? "pokušaj" : unit}`,
@@ -159,14 +159,14 @@ export function planComparison(requested: string): ComparisonGroup[] {
       row("outboundCalls", { included: c.included(free.outboundCallAttemptsIncluded, "attempts") }, { starter: allowance(starter.outboundCallAttemptsIncluded, starter.outboundCallAttemptOverageRateCents, "attempt", "attempts"), pro: allowance(pro.outboundCallAttemptsIncluded, pro.outboundCallAttemptOverageRateCents, "attempt", "attempts") }, c.custom),
       row("alertSms", { included: c.included(free.alertSmsSegmentsIncluded, "notifications") }, { starter: allowance(starter.alertSmsSegmentsIncluded, starter.alertSmsOverageRatePerSegmentCents, "segment", "notifications"), pro: allowance(pro.alertSmsSegmentsIncluded, pro.alertSmsOverageRatePerSegmentCents, "segment", "notifications") }, c.custom),
       row("knowledgeStorage", mb(free.knowledgeStorageBytes), { starter: mb(starter.knowledgeStorageBytes), pro: mb(pro.knowledgeStorageBytes) }, c.custom),
-      row("phoneNumbers", c.freeForDays, c.dedicated, c.multiple),
+      row("phoneNumbers", false, c.dedicated, c.multiple),
       // A plan with no agent limit says Unlimited. "Agents" is masculine in French and Spanish.
       row("agents", agentLimit(free.includedAgents), { starter: agentLimit(starter.includedAgents), pro: agentLimit(pro.includedAgents) }, agentLimit(enterprise.includedAgents)),
       // Phone and browser calls the agents take at the same time.
       row("concurrentCalls", callLimit(free.concurrentCalls), { starter: callLimit(starter.concurrentCalls), pro: callLimit(pro.concurrentCalls) }, callLimit(enterprise.concurrentCalls)),
     ] },
     { category: c.groups[1], rows: [
-      row("callAnswering", c.trialDays, true),
+      row("callAnswering", false, true),
       row("callerDetails", true, true),
       row("knowledgeAnswers", true, true),
       row("workflows", true, true),
@@ -198,6 +198,7 @@ export function planComparison(requested: string): ComparisonGroup[] {
     ] },
     { category: c.groups[6], rows: [
       row("hosting", c.managedCloud, c.managedCloud, c.managedCloud),
+      row("removeBranding", false, true),
       row("usageBilling", false, true),
       row("support", c.support.community, { starter: c.support.email, pro: c.support.priority }, c.support.dedicated),
     ] },

@@ -27,7 +27,7 @@ afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 describe("the wait after the website step", () => {
   it("goes straight on with no import running", async () => {
     setup(() => []);
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/number"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/attribution"));
     expect(screen.queryByText("slides")).toBeNull();
   });
 
@@ -64,7 +64,7 @@ describe("the wait after the website step", () => {
     await screen.findByText("reading.status");
     answer = [{ id: "document", websiteImport: { ...running, status: "failed" } }];
     await act(() => vi.advanceTimersByTimeAsync(2_000));
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/number"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/attribution"));
   });
 
   it("says the read stopped when it stalls, and Try again starts it again without leaving", async () => {
@@ -89,7 +89,7 @@ describe("the wait after the website step", () => {
     setup(() => [{ id: "document", websiteImport: { ...running, stalled: true } }], "document");
     await screen.findByText("reading.stalled");
     await act(() => vi.advanceTimersByTimeAsync(90_000));
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/number"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/attribution"));
   });
 
   it("moves on when the knowledge check fails", async () => {
@@ -97,7 +97,7 @@ describe("the wait after the website step", () => {
     client.setQueryData(["businesses"], { businesses: [{ businessId: "business", active: true, websiteUrl }] });
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: "down" }, { status: 500 })));
     render(<QueryClientProvider client={client}><OnboardingReadingSurface documentId="document" /></QueryClientProvider>);
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/number"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/attribution"));
   });
 
   it("moves on by itself at the limit", async () => {
@@ -105,7 +105,7 @@ describe("the wait after the website step", () => {
     setup(() => [{ id: "document", websiteImport: running }]);
     await screen.findByText("slides");
     await act(() => vi.advanceTimersByTimeAsync(90_000));
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/number"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/attribution"));
   });
 
   it("waits at once for a just-submitted website, then follows its import", async () => {
@@ -123,12 +123,12 @@ describe("the wait after the website step", () => {
     // It finishes: move on.
     answer = [{ id: "document", websiteImport: done }];
     await act(() => vi.advanceTimersByTimeAsync(2_000));
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/number"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/attribution"));
   });
 
   it("moves on at once when the submitted import already finished", async () => {
     setup(() => [{ id: "document", websiteImport: done }], "document");
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/number"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/attribution"));
     expect(screen.queryByText("slides")).toBeNull();
   });
 
@@ -137,6 +137,6 @@ describe("the wait after the website step", () => {
     setup(() => [], "document");
     await screen.findByText("slides");
     await act(() => vi.advanceTimersByTimeAsync(90_000));
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/number"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/attribution"));
   });
 });

@@ -126,15 +126,13 @@ async function completeOnboardingBySkippingOptionalInputs(page: Page): Promise<v
   await page.goBack();
   await expect(page).toHaveURL("/onboarding/language");
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page).toHaveURL("/onboarding/number");
-  // The browser is in France (test.use below), where we sell no numbers, so the step names it and offers the way on.
-  await expect(page.getByText("France", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Continue without a number" }).click();
   await expect(page).toHaveURL("/onboarding/attribution");
   await page.getByRole("button", { name: "Other", exact: true }).click();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(page).toHaveURL("/onboarding/meet");
-  await page.getByRole("button", { name: "Go to dashboard" }).click();
+  await page.getByRole("button", { name: "Choose a plan" }).click();
+  await expect(page).toHaveURL("/onboarding/plan");
+  await page.getByRole("button", { name: "Continue free with website chat only (no phone number)" }).click();
   await expect(page).toHaveURL("/");
 }
 

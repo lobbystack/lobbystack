@@ -24,19 +24,20 @@ type Checkout = { id: string; status: string; checkoutUrl: string | null; error:
 type BillingStatus = { checkoutAvailable: boolean; availableCheckoutPlans?: Array<"starter" | "pro">; availableCheckoutIntervals?: { starter: BillingInterval[]; pro: BillingInterval[] } };
 
 
-/** The cards each variant shows: the plans after a trial number, or the paid plans when no trial was possible. */
-const VARIANT_PLANS: Record<"trial" | "paid", readonly Plan[]> = {
+/** The cards each variant shows: paid Starter/Pro cards on Go Live (with Free as a quiet link below), legacy trial plans, or paid plans when a number requires payment. */
+const VARIANT_PLANS: Record<"trial" | "paid" | "go_live", readonly Plan[]> = {
   trial: ["free_cloud", "starter", "pro"],
   paid: ["starter", "pro", "enterprise"],
+  go_live: ["starter", "pro"],
 };
 
 /**
- * The plans in onboarding. `trial` follows a trial number: its first card
- * goes on with the 14-day trial that started when the number was bought.
- * `paid` is the number step's when no trial is possible, with no Free card.
- * Neither has a way to close it.
+ * The plans in onboarding. `go_live` follows Meet your agent: Starter and Pro
+ * unlock a dedicated phone number immediately, while Free stays a quiet link
+ * underneath for website chat and browser testing only. `trial` supports legacy
+ * active trials. `paid` is the number step's when a number requires payment.
  */
-export function OnboardingPlanSurface({ variant }: { variant: "trial" | "paid" }) {
+export function OnboardingPlanSurface({ variant }: { variant: "trial" | "paid" | "go_live" }) {
   const { i18n, t } = useTranslation("onboarding");
   const { navigate, navigating } = useStepNavigation();
   const telemetry = useTelemetry();
@@ -61,7 +62,7 @@ export function OnboardingPlanSurface({ variant }: { variant: "trial" | "paid" }
     onSuccess: () => navigate("/"),
     meta: { inlineError: true },
   });
-  // The trial plans are the last step; without a number the plans lead back to the number step.
+  // The trial plans are the last step; Go Live and paid-number plans send paid users to claim their number.
   const afterPaying = variant === "trial" ? { stage: "complete", route: "/" } : { stage: "phone_number", route: "/onboarding/number" };
   const startCheckout = useMutation({
     mutationFn: (target: "starter" | "pro") => requestJson<{ requestId: string; checkoutUrl?: string }>("/api/billing/checkout", { method: "POST", body: JSON.stringify({ businessId: business!.businessId, target, billingInterval: interval }) }),
@@ -135,7 +136,7 @@ export function OnboardingPlanSurface({ variant }: { variant: "trial" | "paid" }
     setCheckoutError(null);
     telemetry.track("web.onboarding.plan_selected", { businessId: business.businessId, plan });
     if (plan === "free_cloud") {
-      telemetry.track("web.onboarding.trial_started", { businessId: business.businessId });
+      if (variant === "trial") telemetry.track("web.onboarding.trial_started", { businessId: business.businessId });
       selectFree.mutate();
     }
     else if (plan === "starter" || plan === "pro") {
@@ -162,7 +163,7 @@ export function OnboardingPlanSurface({ variant }: { variant: "trial" | "paid" }
         </div>
       ) : null}
       {!checkoutUnavailable && slowCheckout ? <p className="text-center type-body-muted" role="status">{t("settings:billing.upgradeDialog.providerSlow")}</p> : null}
-      {!checkoutUnavailable ? <div className="grid gap-6 md:grid-cols-3">
+      {!checkoutUnavailable ? <div className={cn("grid gap-6", variant === "go_live" ? "mx-auto w-full max-w-4xl md:grid-cols-2" : "md:grid-cols-3")}>
         {planCards(i18n.language).filter((tier) => VARIANT_PLANS[variant].includes(tier.slug)).map((tier) => {
           const paid = tier.slug === "starter" || tier.slug === "pro";
           const busy = tier.slug === "free_cloud" ? pendingPlan === "free_cloud" : paid && pendingPlan === "paid";
@@ -172,12 +173,24 @@ export function OnboardingPlanSurface({ variant }: { variant: "trial" | "paid" }
           const cta = trial ? t("plan.trial.start") : paid ? t("plan.subscribe") : tier.cta;
           return <section className={cn("relative flex flex-col rounded-xl border bg-background p-8", tier.featured ? "border-foreground/30" : "border-border/60")} key={tier.slug}>
             {tier.featured ? <div className="absolute -top-3 left-8 rounded-full bg-foreground px-3 py-0.5 type-label text-background">{t("plan.popular")}</div> : null}
-            <div className="mb-6"><h3 className="type-section-title">{tier.name}</h3><div className="mt-3 flex items-baseline gap-1"><span className="type-metric">{price}</span><span className="type-body-muted">{tier.period}</span></div><p className="mt-3 type-body-muted">{description}</p></div>
+            <div className="mb-6"><h3 className="type-section-title">{tier.name}</h3><div className="mt-3 flex items-baseline gap-1"><span className="type-metric">{price}</span><span className="type-body-muted">{tier.period}</span></div><p className="mt-3 type-body-muted">{description}</p>{paid ? <p className="mt-1 type-body-muted">{t("plan.goLive.moneyBack")}</p> : null}</div>
             <Button className="mb-6 w-full rounded-full" disabled={!business || Boolean(pendingPlan) || (paid && (!billing.data?.checkoutAvailable || (configuredIntervals && !configuredIntervals[tier.slug as "starter" | "pro"].includes(interval))))} loading={busy} loadingLabel={t("common:pending.continuing")} onClick={() => act(tier.slug)} type="button" variant={tier.featured ? "default" : "outline"}>{cta}<ArrowRight className="ml-1 size-4" /></Button>
             <div className="flex-1 border-t border-border/50 pt-5"><ul className="space-y-2.5">{tier.lines.map((line) => <li className="flex items-start gap-2.5 type-body" key={line.label}><Check className="mt-0.5 size-3.5 shrink-0 text-foreground/60" /><span className="whitespace-pre-line">{line.sublabel ? `${line.label}\n${line.sublabel}` : line.label}</span></li>)}</ul></div>
           </section>;
         })}
       </div> : null}
+      {!checkoutUnavailable && variant === "go_live" ? (
+        <div className="flex flex-col items-center gap-2">
+          <button
+            className="type-title text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50"
+            disabled={!business || Boolean(pendingPlan)}
+            onClick={() => act("free_cloud")}
+            type="button"
+          >
+            {pendingPlan === "free_cloud" ? t("common:pending.continuing") : t("plan.goLive.continueFree")}
+          </button>
+        </div>
+      ) : null}
       {selectFree.isError || checkoutFailure || checkoutError ? <FieldError>{selectFree.error?.message ?? checkoutFailure ?? checkoutError ?? t("plan.continueFailed")}</FieldError> : null}
       <OnboardingPlanComparison locale={i18n.language} t={t} />
     </div>

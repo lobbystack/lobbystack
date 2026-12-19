@@ -143,7 +143,7 @@ function MeetAgent() {
         ) : <MeetFormSkeleton labels={{ name: t("meet.name"), voice: tAgent("fields.voice.label"), greeting: t("meet.greeting"), greetingNotice: t("meet.greetingNotice"), language: t("meet.language") }} />}
         {error ? <FieldError>{error}</FieldError> : null}
         <Button className="mt-2 w-full" disabled={!business || !profile || !greeting.trim() || !name.trim()} loading={finish.isPending} loadingLabel={t("meet.finishing")} onClick={() => { setError(null); finish.mutate(); }} type="button">
-          {t("meet.finish")}
+          {business && !business.partnerAccessLevel ? t("meet.choosePlan") : t("meet.finish")}
         </Button>
       </div>
       <VoiceDialog current={voice} onOpenChange={setVoiceOpen} onSave={async (next) => { try { await save.mutateAsync({ voice: next }); return true; } catch { return false; } }} open={voiceOpen} preview={voicePreview} saving={save.isPending} />

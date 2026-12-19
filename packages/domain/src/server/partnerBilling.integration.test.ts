@@ -179,7 +179,7 @@ describe.skipIf(!client)("a partner's tier", () => {
     await rollbackTest(async (tx) => {
       const acme = await partner(tx, "Acme Reception");
       // Pool overage starts on with no cap, which Free never bills.
-      const free = { tier: "free", billingInterval: null, subscriptionState: null, includedNumbers: 0, trialNumbers: 1, currentPeriodEnd: null, endsAt: null, hasCustomerPortal: false, numbersHeld: 0, poolOverage: { enabled: true, capCents: null, billed: false } };
+      const free = { tier: "free", billingInterval: null, subscriptionState: null, includedNumbers: 0, trialNumbers: 0, currentPeriodEnd: null, endsAt: null, hasCustomerPortal: false, numbersHeld: 0, poolOverage: { enabled: true, capCents: null, billed: false } };
       // Without tier products, the host bills no tier and nothing limits the pool.
       expect(await getPartnerBilling(acme.context, acme.ownerActor)).toEqual({ ...free, billed: false, pool: null, poolUsage: null, numbersCounted: false, trialNumber: null });
       expect(await refusal(createPartnerTierCheckout(acme.context, acme.ownerActor, { tier: "starter", billingInterval: "monthly", returnOrigin: CONSOLE }))).toMatchObject({ status: 409, code: "tier_billing_unavailable" });
@@ -188,7 +188,7 @@ describe.skipIf(!client)("a partner's tier", () => {
       // The worker records that the deployment bills tiers when it starts, and the Billing page then counts the partner's numbers.
       await asWorker(tx, async () => await recordPartnerTierBilling(acme.context, { enabled: true }));
       // Free's one trial number is still there for one of its businesses to get.
-      expect(await getPartnerBilling(acme.context, acme.ownerActor)).toEqual({ ...free, billed: true, pool: { voiceSeconds: 1_800, chats: 50 }, poolUsage: { periodKey: thisMonth(), voiceSecondsUsed: 0, chatsUsed: 0, overageSpendCents: 0 }, numbersCounted: true, trialNumber: "available" });
+      expect(await getPartnerBilling(acme.context, acme.ownerActor)).toEqual({ ...free, billed: true, pool: { voiceSeconds: 1_800, chats: 50 }, poolUsage: { periodKey: thisMonth(), voiceSecondsUsed: 0, chatsUsed: 0, overageSpendCents: 0 }, numbersCounted: true, trialNumber: null });
       // The worker reads the same tier for usage and numbers, with no business in its context.
       expect(await asWorker(tx, async () => await withBusinessTransaction(acme.context.db, { actorType: "worker" }, async (inner) => await loadPartnerTierInTransaction(inner, acme.partnerId)))).toMatchObject({ billed: true, tier: "free", pool: { voiceSeconds: 1_800, chats: 50 } });
     });
@@ -374,7 +374,7 @@ describe.skipIf(!client)("a partner's tier", () => {
 
       // When the subscription ends, the partner is on Free, with Free's pool and numbers.
       await deliver(tx, acme.partnerId, "subscription.revoked", subscriptionEvent(acme.partnerId, { status: "canceled", tier: "scale", interval: "annual", modifiedAt: "2026-11-01T00:00:00.000Z" }));
-      expect(await getPartnerBilling(acme.context, acme.ownerActor)).toMatchObject({ tier: "free", billingInterval: null, subscriptionState: "canceled", pool: { voiceSeconds: 1_800, chats: 50 }, includedNumbers: 0, trialNumbers: 1, currentPeriodEnd: null, endsAt: null });
+      expect(await getPartnerBilling(acme.context, acme.ownerActor)).toMatchObject({ tier: "free", billingInterval: null, subscriptionState: "canceled", pool: { voiceSeconds: 1_800, chats: 50 }, includedNumbers: 0, trialNumbers: 0, currentPeriodEnd: null, endsAt: null });
       expect(await asMigrator(tx, async () => await tx.select({ tier: partnerBillingAccounts.tier, poolVoiceSeconds: partnerBillingAccounts.poolVoiceSeconds, includedNumbers: partnerBillingAccounts.includedNumbers }).from(partnerBillingAccounts).where(eq(partnerBillingAccounts.partnerId, acme.partnerId)))).toEqual([{ tier: "scale", poolVoiceSeconds: 1_800, includedNumbers: 0 }]);
       // A partner back on Free can buy a tier again.
       expect(await createPartnerTierCheckout(acme.context, acme.ownerActor, { tier: "starter", billingInterval: "monthly", returnOrigin: CONSOLE })).toEqual({ requestId: expect.any(String) });

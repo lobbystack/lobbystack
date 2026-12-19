@@ -76,6 +76,7 @@ export type WhiteLabelCopy = {
     scale: WhiteLabelTierCopy
     pool: (minutes: string, chats: string) => string
     trialNumber: string
+    noNumbers: string
     numbers: (count: string) => string
     subdomain: string
     customDomain: string
@@ -228,6 +229,7 @@ const en: WhiteLabelCopy = {
     },
     pool: (minutes, chats) => `${minutes} voice minutes and ${chats} chats a month`,
     trialNumber: "One 14-day trial number",
+    noNumbers: "Browser demos only (no phone numbers)",
     numbers: (count) => `${count} phone numbers included`,
     subdomain: "Your brand on a receptionistportal.com subdomain",
     customDomain: "Your own domain, with automatic HTTPS",
@@ -381,6 +383,7 @@ const fr: WhiteLabelCopy = {
     },
     pool: (minutes, chats) => `${minutes} minutes vocales et ${chats} clavardages par mois`,
     trialNumber: "Un numéro d'essai de 14 jours",
+    noNumbers: "Démos dans le navigateur seulement (aucun numéro)",
     numbers: (count) => `${count} numéros de téléphone inclus`,
     subdomain: "Votre marque sur un sous-domaine de receptionistportal.com",
     customDomain: "Votre propre domaine, avec HTTPS automatique",
@@ -534,6 +537,7 @@ const es: WhiteLabelCopy = {
     },
     pool: (minutes, chats) => `${minutes} minutos de voz y ${chats} chats al mes`,
     trialNumber: "Un número de prueba de 14 días",
+    noNumbers: "Demos en el navegador (sin números de teléfono)",
     numbers: (count) => `${count} números de teléfono incluidos`,
     subdomain: "Su marca en un subdominio de receptionistportal.com",
     customDomain: "Su propio dominio, con HTTPS automático",
@@ -687,6 +691,7 @@ const sr: WhiteLabelCopy = {
     },
     pool: (minutes, chats) => `${minutes} minuta razgovora i ${chats} četova mesečno`,
     trialNumber: "Jedan probni broj na 14 dana",
+    noNumbers: "Samo demo pozivi u pregledaču (bez brojeva telefona)",
     numbers: (count) => `${count} brojeva telefona uključeno`,
     subdomain: "Vaš brend na poddomenu receptionistportal.com",
     customDomain: "Sopstveni domen, sa automatskim HTTPS-om",

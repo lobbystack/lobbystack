@@ -222,6 +222,7 @@
     "greeting": "Saludo",
     "greetingNotice": "Las llamadas se graban y las atiende una IA. Según la ley aplicable, informar a quienes llaman es su responsabilidad.",
     "language": "Idioma de las llamadas",
+    "choosePlan": "Elegir un plan",
     "finish": "Ir al panel",
     "finishing": "Abriendo...",
     "saveFailed": "No pudimos guardarlo. Inténtalo de nuevo.",
@@ -233,7 +234,7 @@
     "popular": "Popular",
     "enterpriseSubject": "Plan Enterprise",
     "compareTitle": "Compare los planes en detalle",
-    "compareDescription": "Free le da 30 minutos de voz al mes y un número de teléfono durante 14 días. Starter y Pro incluyen un número dedicado y uso mensual incluido.",
+    "compareDescription": "Free le da 15 minutos de prueba en el navegador y 50 chats web al mes, sin número de teléfono. Starter y Pro añaden un número dedicado y una garantía de reembolso de 14 días.",
     "featureHeader": "Función",
     "billingInterval": {
       "label": "Periodo de facturación",
@@ -253,6 +254,10 @@
     "trial": {
       "description": "Sin tarjeta",
       "start": "Empezar gratis"
+    },
+    "goLive": {
+      "moneyBack": "Garantía de reembolso de 14 días. Cancele en cualquier momento.",
+      "continueFree": "Continuar gratis solo con el chat web (sin número de teléfono)"
     }
   },
   "noBusinesses": {

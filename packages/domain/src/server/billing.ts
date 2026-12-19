@@ -777,6 +777,7 @@ export async function reconcileBillingProviderEvent(
 ): Promise<boolean> {
   const outcome = await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx): Promise<{ reconciled: boolean; started: SubscriptionStart | null }> => {
     let startedSubscription: SubscriptionStart | null = null;
+    let advanceToNumber = false;
     // The provider can deliver several live events for one checkout at once
     // (subscription.active beside order.paid). Without this lock both workers
     // read the same pre-paid account and each reports a subscription start, so
@@ -919,7 +920,10 @@ export async function reconcileBillingProviderEvent(
         // When a paid plan ends, the numbers stay 30 more days, then go.
         const wasPaid = hasLiveEntitlement(existing);
         const isPaid = hasLiveEntitlement({ plan: appliedPlan ?? existing?.plan ?? null, subscriptionState: appliedState ?? existing?.subscriptionState ?? null });
-        if (isPaid) await keepBusinessNumbersInTransaction(tx, { businessId: input.businessId });
+        if (isPaid) {
+          await keepBusinessNumbersInTransaction(tx, { businessId: input.businessId });
+          advanceToNumber = true;
+        }
         else if (wasPaid) await scheduleNumberReleaseInTransaction(tx, { businessId: input.businessId });
         // Free keeps one agent, so moving on or off a paid plan pauses or restores the others.
         if (isPaid !== wasPaid) await enqueuePlanSnapshotRefresh(tx, input.businessId);
@@ -1021,6 +1025,18 @@ export async function reconcileBillingProviderEvent(
           previousPlan: startedSubscription.previousPlan ?? "none",
         },
       });
+    }
+
+    if (advanceToNumber) {
+      // A direct business paying from the onboarding plan step moves straight to claiming its included number if it doesn't hold one yet.
+      await tx.update(businesses)
+        .set({ onboardingStage: "phone_number", updatedAt: new Date() })
+        .where(and(
+          eq(businesses.id, input.businessId),
+          sql`${businesses.partnerId} is null`,
+          eq(businesses.onboardingStage, "choose_plan"),
+          sql`not exists (select 1 from phone_numbers where phone_numbers.business_id = ${input.businessId} and phone_numbers.status = 'active')`,
+        ));
     }
 
     await tx.update(providerEvents).set({ status: billingKey ? "processed" : "ignored", updatedAt: new Date() }).where(eq(providerEvents.id, event.id));

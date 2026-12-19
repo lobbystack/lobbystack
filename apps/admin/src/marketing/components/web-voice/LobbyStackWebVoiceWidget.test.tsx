@@ -184,6 +184,28 @@ describe("landing hero voice demo availability", () => {
     expect(screen.queryByRole("button")).toBeNull()
     expect(container.querySelector(".aspect-square")).toBeTruthy()
   })
+
+  it.each([500, 503])("hides the call button on HTTP %i availability responses without firing a call error", async (status) => {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response("error", { status }))
+    const { container } = render(<LobbyStackHeroVoiceDemo locale="en" />)
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1))
+    await act(async () => {})
+    expect(screen.queryByRole("button")).toBeNull()
+    expect(screen.queryByRole("status")).toBeNull()
+    expect(container.querySelector(".aspect-square")).toBeTruthy()
+    expect((await capturedEvents()).map(([name]) => name)).not.toContain("landing.web_voice_call_error")
+  })
+
+  it("hides the call button when the availability check rejects without firing a call error", async () => {
+    vi.mocked(fetch).mockRejectedValueOnce(new TypeError("Failed to fetch"))
+    const { container } = render(<LobbyStackHeroVoiceDemo locale="en" />)
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1))
+    await act(async () => {})
+    expect(screen.queryByRole("button")).toBeNull()
+    expect(screen.queryByRole("status")).toBeNull()
+    expect(container.querySelector(".aspect-square")).toBeTruthy()
+    expect((await capturedEvents()).map(([name]) => name)).not.toContain("landing.web_voice_call_error")
+  })
 })
 
 describe("landing hero voice demo start failures", () => {

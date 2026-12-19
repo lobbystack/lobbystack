@@ -55,7 +55,7 @@ describe("direct plan entitlements", () => {
   });
 
   it("takes each plan's allowance, overage rates and numbers from the catalog", () => {
-    expect(planEntitlement("free_cloud")).toMatchObject({ source: "plan", allowance: { voiceSeconds: 1_800, chats: 50, alertSms: 10, outboundAttempts: 2 }, overage: { enabled: false }, includedNumbers: 0 });
+    expect(planEntitlement("free_cloud")).toMatchObject({ source: "plan", allowance: { voiceSeconds: 900, chats: 50, alertSms: 10, outboundAttempts: 2 }, overage: { enabled: false }, includedNumbers: 0 });
     expect(planEntitlement("starter", { live: true, capMinor: 1_000 })).toMatchObject({ live: true, overage: { enabled: true, currency: "USD", rates: { voiceMinute: 20, chat: 0, alertSms: 2, outboundAttempt: 2 }, capMinor: 1_000 }, includedNumbers: 1 });
     expect(planEntitlement("pro").overage.rates).toEqual({ voiceMinute: 18, chat: 0, alertSms: 2, outboundAttempt: 2 });
     expect(planEntitlement("enterprise")).toMatchObject({ source: "plan", allowance: { voiceSeconds: null, chats: 10_000, alertSms: null, outboundAttempts: null }, overage: { enabled: true }, includedNumbers: 1 });
@@ -68,8 +68,8 @@ describe("direct plan entitlements", () => {
     expect(billedOutsideEntitlement("partner").includedAgents).toBeNull();
   });
 
-  it("lets Free take 5 calls at once and Starter 10, with no limit on Pro, Enterprise, self-hosting or partners' businesses", () => {
-    expect((["free_cloud", "starter", "pro", "enterprise", "self_host"] as const).map((plan) => planEntitlement(plan).concurrentCalls)).toEqual([5, 10, null, null, null]);
+  it("lets Free take 2 calls at once and Starter 10, with no limit on Pro, Enterprise, self-hosting or partners' businesses", () => {
+    expect((["free_cloud", "starter", "pro", "enterprise", "self_host"] as const).map((plan) => planEntitlement(plan).concurrentCalls)).toEqual([2, 10, null, null, null]);
     expect(planEntitlement("starter", { live: true, capMinor: 1_000 }).concurrentCalls).toBe(10);
     expect(packageEntitlement("partner", { currency: "USD", voiceMinutes: 100, chats: 10 }, { live: true }).concurrentCalls).toBeNull();
     expect(packageEntitlement("partner", { currency: "USD", voiceMinutes: 100, chats: 10 }, { live: false }).concurrentCalls).toBeNull();
@@ -85,7 +85,7 @@ describe("partner tiers", () => {
     expect([minutes("free"), minutes("starter"), minutes("growth"), minutes("scale")]).toEqual([30, 250, 1_300, 4_000]);
     expect([partnerTierCatalog.free.poolChats, partnerTierCatalog.starter.poolChats, partnerTierCatalog.growth.poolChats, partnerTierCatalog.scale.poolChats]).toEqual([50, 1_000, 5_000, 10_000]);
     expect([partnerTierCatalog.free.includedNumbers, partnerTierCatalog.starter.includedNumbers, partnerTierCatalog.growth.includedNumbers, partnerTierCatalog.scale.includedNumbers]).toEqual([0, 2, 10, 25]);
-    expect(partnerTierCatalog.free).toMatchObject({ paid: false, trialNumbers: 1, overagesBillable: false, voiceOverageRatePerMinuteCents: null, chatOverageRatePerChatCents: null });
+    expect(partnerTierCatalog.free).toMatchObject({ paid: false, trialNumbers: 0, overagesBillable: false, voiceOverageRatePerMinuteCents: null, chatOverageRatePerChatCents: null });
     expect([partnerTierCatalog.starter, partnerTierCatalog.growth, partnerTierCatalog.scale].map((tier) => [tier.voiceOverageRatePerMinuteCents, tier.chatOverageRatePerChatCents])).toEqual([[20, 2], [15, 1.5], [12, 1]]);
   });
 
@@ -185,8 +185,8 @@ describe("website chat AI sessions", () => {
 });
 
 describe("hosted plan pricing", () => {
-  it("configures the free cloud plan with 30 included minutes", () => {
-    expect(billingPlanCatalog.free_cloud.voiceSecondsIncluded).toBe(1_800);
+  it("configures the free cloud plan with 15 included browser test minutes", () => {
+    expect(billingPlanCatalog.free_cloud.voiceSecondsIncluded).toBe(900);
     expect(billingPlanCatalog.free_cloud.overagesBillable).toBe(false);
   });
 

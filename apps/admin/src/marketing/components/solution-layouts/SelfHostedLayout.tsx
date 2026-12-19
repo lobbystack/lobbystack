@@ -24,6 +24,8 @@ import { PageHero } from "@/marketing/components/system/PageHero"
 import { SectionTitle } from "@/marketing/components/system/SectionTitle"
 import { SplitCard } from "@/marketing/components/system/SplitCard"
 import { cn } from "@/marketing/lib/utils"
+import { localizeHref } from "@/marketing/i18n"
+import { getSelfHostedSupportCopy } from "@/marketing/lib/self-hosted-support-copy"
 
 const overviewUrl = "https://docs.lobbystack.com/self-hosting/overview"
 const composeUrl = "https://docs.lobbystack.com/self-hosting/docker-compose"
@@ -59,6 +61,8 @@ export function SelfHostedLayout({ page }: SeoLandingPageProps) {
     title: t.run.cards[index]?.title ?? "",
     body: t.run.cards[index]?.body ?? "",
   }))
+  const privateSetup = getSelfHostedSupportCopy(locale).privateSetup
+  const privateSetupHref = `${localizeHref(locale, "/pricing/self-hosted/")}#private-setup`
 
   return (
     <>
@@ -73,6 +77,9 @@ export function SelfHostedLayout({ page }: SeoLandingPageProps) {
             </ButtonLink>
             <ButtonLink href={secondaryHref} variant="secondary" {...linkAttributes(secondaryHref, "self_hosted_hero", "view_github")}>
               {page.ctaSecondaryLabel}
+            </ButtonLink>
+            <ButtonLink href={privateSetupHref} variant="secondary" {...linkAttributes(privateSetupHref, "self_hosted_hero", "private_setup")}>
+              {privateSetup.linkLabel}
             </ButtonLink>
           </>
         }

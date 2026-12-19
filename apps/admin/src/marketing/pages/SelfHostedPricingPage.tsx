@@ -1,4 +1,4 @@
-import { ArrowRight, Building2, Cloud, Mail } from "lucide-react"
+import { ArrowRight, Building2, Check, Cloud, Mail } from "lucide-react"
 
 import { CtaSection } from "@/marketing/components/CtaSection"
 import { FaqAccordion } from "@/marketing/components/FaqAccordion"
@@ -6,6 +6,7 @@ import { Footer } from "@/marketing/components/Footer"
 import { Navbar } from "@/marketing/components/Navbar"
 import { PlanViewPrompt, planViewLinkClass } from "@/marketing/components/pricing/PlanViewPrompt"
 import { SupportPlans } from "@/marketing/components/pricing/SupportPlans"
+import { buttonVariants } from "@/marketing/components/ui/button"
 import { getCopy, getRouteSeo, localeTag, localizePath, type Locale } from "@/marketing/i18n"
 import { getSelfHostedPricingFaqs } from "@/marketing/lib/self-hosted-pricing-faqs"
 import { getSelfHostedSupportCopy } from "@/marketing/lib/self-hosted-support-copy"
@@ -89,6 +90,49 @@ export function SelfHostedPricingPage({ locale }: { locale: Locale }) {
               tone="site"
               section="self_hosted_plan"
             />
+          </div>
+          <div
+            id="private-setup"
+            className="mx-auto mt-10 max-w-4xl scroll-mt-24 rounded-2xl border border-foreground/20 bg-card p-8 md:p-10"
+          >
+            <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+              <div className="max-w-xl">
+                <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+                  {copy.privateSetup.eyebrow}
+                </p>
+                <h2 className="mt-2 font-heading text-2xl font-medium tracking-[-0.03em] text-foreground md:text-3xl">
+                  {copy.privateSetup.title}
+                </h2>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                  {copy.privateSetup.description}
+                </p>
+                <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
+                  {copy.privateSetup.points.map((point) => (
+                    <li key={point} className="flex items-start gap-2 text-sm text-foreground">
+                      <Check className="mt-0.5 size-4 shrink-0 text-foreground/70" aria-hidden="true" />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="flex shrink-0 flex-col items-start gap-4 md:items-end">
+                <div className="flex items-baseline gap-1.5">
+                  <span className="font-heading text-4xl font-medium tracking-[-0.04em] text-foreground">
+                    {copy.privateSetup.price}
+                  </span>
+                  <span className="text-sm text-muted-foreground">{copy.privateSetup.cadence}</span>
+                </div>
+                <a
+                  href={copy.privateSetup.mailto}
+                  className={buttonVariants({ size: "lg" })}
+                  data-ph-capture-attribute-section="self_hosted_private_setup"
+                  data-ph-capture-attribute-action="book_private_setup"
+                >
+                  {copy.privateSetup.cta}
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
           </div>
           <div className="mt-10 flex flex-col items-center gap-3">
             <PlanViewPrompt icon={Building2} prompt={t.clientsPrompt}>

@@ -26,7 +26,8 @@
     "voiceEnd": "Terminer l'appel",
     "voiceTranscript": "Appel vocal",
     "voiceLive": "En direct",
-    "leaveDetails": "Laisser vos coordonnées"
+    "leaveDetails": "Laisser vos coordonnées",
+    "poweredBy": "Propulsé par LobbyStack"
   },
   "lead": {
     "heading": "Comment pouvons-nous vous joindre ?",

@@ -30,6 +30,7 @@ type WidgetConfigPayload = {
   snapshotPresent: boolean;
   businessSlug?: string;
   voiceEnabled?: boolean;
+  showBranding?: boolean;
 };
 
 /** What the voice button shares with the chat: where the call is, and its captions. */
@@ -615,6 +616,19 @@ export function WidgetChatClient({ widgetKey, initialColor, initialLocale }: { w
           </div>
         ) : null}
       </form>
+
+      {chatLoaded && configState?.showBranding ? (
+        <div className="shrink-0 border-t border-zinc-100 px-3 py-1.5 text-center">
+          <a
+            href="https://lobbystack.com/?utm_source=widget&utm_medium=powered_by"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[11px] font-medium text-zinc-400 transition-colors hover:text-zinc-600"
+          >
+            {t("chat.poweredBy")}
+          </a>
+        </div>
+      ) : null}
 
       {leadOpen && !showLeadBeforeChat ? <LeadOverlay lead={lead} setLead={setLead} onSubmit={submitLead} submitting={leadSubmitting} onClose={() => setLeadOpen(false)} color={color} onColor={onColor} t={t} /> : null}
     </main>

@@ -20,7 +20,7 @@ function setup(overrides: Partial<Props> = {}) {
 describe("main upgrade dialog", () => {
   it("renders all four original plans and annual checkout pricing", async () => {
     const props = setup();
-    expect(screen.getByText("5 calls at once")).toBeTruthy();
+    expect(screen.getByText("2 calls at once")).toBeTruthy();
     expect(screen.getByText("10 calls at once")).toBeTruthy();
     expect(screen.getAllByText("Unlimited calls at once")).toHaveLength(2);
     expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(4);

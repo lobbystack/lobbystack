@@ -209,9 +209,9 @@ export async function getPartnerBilling(context: DomainContext, actor: PartnerAc
   });
 }
 
-/** Whether the partner's businesses can get trial numbers: they're made as cloud businesses unless the server is self-hosted, as tenancy makes them. */
+/** Whether the partner's businesses can get trial numbers: only when the free tier grants one and the server runs in cloud mode. */
 function trialsOffered(): boolean {
-  return parseDeploymentMode(process.env.DEPLOYMENT_MODE) !== "self_hosted_standard";
+  return partnerTierCatalog.free.trialNumbers > 0 && parseDeploymentMode(process.env.DEPLOYMENT_MODE) !== "self_hosted_standard";
 }
 
 // The cap column is a Postgres integer.

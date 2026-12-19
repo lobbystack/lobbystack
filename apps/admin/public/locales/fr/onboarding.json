@@ -222,6 +222,7 @@
     "greeting": "Message d'accueil",
     "greetingNotice": "Les appels sont enregistrés et pris par une IA. Selon la loi applicable, il vous revient d'en informer les appelants.",
     "language": "Langue des appelants",
+    "choosePlan": "Choisir un forfait",
     "finish": "Aller au tableau de bord",
     "finishing": "Ouverture...",
     "saveFailed": "Impossible d'enregistrer. Réessayez.",
@@ -233,7 +234,7 @@
     "popular": "Populaire",
     "enterpriseSubject": "Forfait Entreprise",
     "compareTitle": "Comparer les forfaits en détail",
-    "compareDescription": "Free vous donne 30 minutes vocales par mois et un numéro de téléphone pendant 14 jours. Starter et Pro comprennent un numéro dédié et des volumes mensuels.",
+    "compareDescription": "Free inclut 15 minutes d'essai dans le navigateur et 50 clavardages Web par mois, sans numéro de téléphone. Starter et Pro ajoutent un numéro dédié et une garantie de remboursement de 14 jours.",
     "featureHeader": "Fonctionnalité",
     "billingInterval": {
       "label": "Intervalle de facturation",
@@ -253,6 +254,10 @@
     "trial": {
       "description": "Sans carte bancaire",
       "start": "Commencer gratuitement"
+    },
+    "goLive": {
+      "moneyBack": "Garantie de remboursement de 14 jours. Annulez à tout moment.",
+      "continueFree": "Continuer gratuitement avec le clavardage Web seulement (sans numéro)"
     }
   },
   "noBusinesses": {

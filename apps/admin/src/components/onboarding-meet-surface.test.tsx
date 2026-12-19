@@ -59,10 +59,10 @@ describe("Meet your agent", () => {
     });
   });
 
-  it("finishes onboarding from its one button, saving what's still typed", async () => {
+  it("advances onboarding from its one button, saving what's still typed", async () => {
     const fetchMock = setup();
     fireEvent.change(await screen.findByLabelText("meet.greeting"), { target: { value: "Salut" } });
-    await userEvent.click(screen.getByRole("button", { name: "meet.finish" }));
+    await userEvent.click(screen.getByRole("button", { name: "meet.choosePlan" }));
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/"));
 
     const save = fetchMock.mock.calls.find(([url, init]) => url === "/api/agent" && init?.method === "PATCH");
@@ -72,10 +72,10 @@ describe("Meet your agent", () => {
     telemetryRef.current!.expectEvent("web.onboarding.meet_completed", { businessId: "business" });
   });
 
-  it("opens the plans screen as the last step when the server says a trial waits on a plan", async () => {
+  it("opens the plans screen when the server sends a direct business to choose_plan", async () => {
     setup({}, "choose_plan");
     await screen.findByLabelText("meet.name");
-    await userEvent.click(screen.getByRole("button", { name: "meet.finish" }));
+    await userEvent.click(screen.getByRole("button", { name: "meet.choosePlan" }));
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/onboarding/plan"));
     expect(router.replace).not.toHaveBeenCalledWith("/");
   });

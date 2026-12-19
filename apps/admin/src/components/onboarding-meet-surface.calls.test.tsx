@@ -41,6 +41,6 @@ it("keeps the chat test, leaves out the call, and still finishes", async () => {
   await waitFor(() => expect(document.querySelector("[aria-busy='true']")).toBeNull());
   expect(screen.queryByTestId("aura-voice-demo")).toBeNull();
 
-  await userEvent.click(await screen.findByRole("button", { name: "meet.finish" }));
+  await userEvent.click(await screen.findByRole("button", { name: "meet.choosePlan" }));
   await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/"));
 });

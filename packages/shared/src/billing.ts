@@ -396,7 +396,7 @@ export const billingPlanCatalog = {
     annualChargeCents: null,
     annualEffectiveMonthlyChargeCents: null,
     knowledgeStorageBytes: 1 * 1024 * 1024,
-    voiceSecondsIncluded: 1_800,
+    voiceSecondsIncluded: 900,
     alertSmsSegmentsIncluded: 10,
     outboundCallAttemptsIncluded: 2,
     chatAiTokensIncluded: 50,
@@ -405,7 +405,7 @@ export const billingPlanCatalog = {
     chatAiMonthlySpendCapCents: 100,
     includedBusinessNumbers: 0,
     includedAgents: 1,
-    concurrentCalls: 5,
+    concurrentCalls: 2,
     overagesBillable: false,
     voiceOverageRatePerMinuteCents: null,
     alertSmsOverageRatePerSegmentCents: null,
@@ -538,8 +538,8 @@ export function isBillingInterval(value: unknown): value is BillingInterval {
 /**
  * LobbyStack's cloud tiers, from docs/white-label.md. Annual billing takes 20%
  * off, rounded down to whole dollars a month, so it saves a little more. Prices and rates are US cents; a chat rate can hold
- * half a cent, as Polar's metered prices can. Free includes no number of its
- * own, only one 14-day trial number per partner, ever.
+ * half a cent, as Polar's metered prices can. Free includes no phone numbers
+ * or trial numbers; partners test in the browser until they upgrade.
  */
 export const partnerTierCatalog = {
   free: {
@@ -550,7 +550,7 @@ export const partnerTierCatalog = {
     poolVoiceSeconds: 1_800,
     poolChats: 50,
     includedNumbers: 0,
-    trialNumbers: 1,
+    trialNumbers: 0,
     overagesBillable: false,
     voiceOverageRatePerMinuteCents: null,
     chatOverageRatePerChatCents: null,

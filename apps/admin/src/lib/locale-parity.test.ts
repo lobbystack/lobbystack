@@ -58,8 +58,9 @@ describe.each(SUPPORTED_LOCALES.filter((locale) => locale !== DEFAULT_LOCALE))("
 });
 
 // The text-alert consent is recorded word for word with each opt-in, so it
-// keeps the name it was approved with until it gets a new version.
-const LITERAL_NAME_KEYS = new Set(["settings:notifications.phoneVerification.phone.consent", "settings:notifications.phoneVerification.confirm.consent"]);
+// keeps the name it was approved with until it gets a new version. The free
+// widget footer names LobbyStack directly as attribution.
+const LITERAL_NAME_KEYS = new Set(["settings:notifications.phoneVerification.phone.consent", "settings:notifications.phoneVerification.confirm.consent", "widget:chat.poweredBy"]);
 
 describe.each(SUPPORTED_LOCALES)("%s app name", (locale) => {
   it("comes from the deployment's branding rather than the text", () => {

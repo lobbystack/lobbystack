@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // The onboarding stages each kind of business's owner goes through.
-const DIRECT = ["create_business", "website", "language", "phone_number", "attribution", "meet"];
+const DIRECT = ["create_business", "website", "language", "attribution", "meet", "choose_plan", "phone_number"];
 const PARTNER = ["website", "language", "verify_phone", "meet"];
 
 const fixture = vi.hoisted(() => ({
@@ -106,13 +106,17 @@ describe("onboarding stages", () => {
     }
   });
 
-  it("keeps the number picker open from later steps", async () => {
+  it("keeps the number picker open only while claiming or after onboarding finishes", async () => {
     fixture.state = { businessId: "business-1", stage: "attribution", steps: DIRECT };
+    await expect(requireOnboardingStage("/onboarding/number")).rejects.toThrow("redirect:/onboarding/attribution");
+    fixture.state = { businessId: "business-1", stage: "phone_number_claiming", steps: DIRECT };
+    await expect(requireOnboardingStage("/onboarding/number")).resolves.toBeUndefined();
+    fixture.state = { businessId: "business-1", stage: "complete", steps: DIRECT };
     await expect(requireOnboardingStage("/onboarding/number")).resolves.toBeUndefined();
   });
 
   it("opens the wait once the website step has moved on", async () => {
-    fixture.state = { businessId: "business-1", stage: "phone_number", steps: DIRECT };
+    fixture.state = { businessId: "business-1", stage: "attribution", steps: DIRECT };
     await expect(requireOnboardingStage("/onboarding/reading")).resolves.toBeUndefined();
     fixture.state = { businessId: "business-1", stage: "website", steps: DIRECT };
     await expect(requireOnboardingStage("/onboarding/reading")).rejects.toThrow("redirect:/onboarding/website");

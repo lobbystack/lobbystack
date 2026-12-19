@@ -26,7 +26,8 @@
     "voiceEnd": "Colgar",
     "voiceTranscript": "Llamada de voz",
     "voiceLive": "En vivo",
-    "leaveDetails": "Deje sus datos de contacto"
+    "leaveDetails": "Deje sus datos de contacto",
+    "poweredBy": "Con tecnología de LobbyStack"
   },
   "lead": {
     "heading": "¿Cómo podemos contactarle?",

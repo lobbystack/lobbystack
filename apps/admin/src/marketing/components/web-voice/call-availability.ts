@@ -11,14 +11,14 @@ let pending: { endpoint: string; answer: Promise<boolean> } | null = null
 
 /**
  * Asks the app whether this visitor can start the demo call. The pages are
- * cached at the edge, so the browser asks once per page load. A failed check
- * offers the call, which the server still decides.
+ * cached at the edge, so the browser asks once per page load. An error or
+ * unreachable check hides the call button instead of exposing a broken one.
  */
 export function checkCallAvailability(endpoint: string): Promise<boolean> {
   if (pending?.endpoint === endpoint) return pending.answer
   const answer = fetch(endpoint, { cache: "no-store", credentials: "omit" })
-    .then(async (response) => response.ok ? (await response.json() as { available?: unknown }).available !== false : true)
-    .catch(() => true)
+    .then(async (response) => response.ok ? (await response.json() as { available?: unknown }).available !== false : false)
+    .catch(() => false)
   pending = { endpoint, answer }
   return answer
 }

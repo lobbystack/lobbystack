@@ -74,10 +74,9 @@ describe("the partner console's Billing page", () => {
       "GET /api/partner/billing/checkout": () => ({ requestId: "request-1", tier: "growth", status: "ready", checkoutUrl: "https://polar.example.test/co_1", synced: false }),
     });
     expect(await screen.findByText("billing.current.free")).toBeTruthy();
-    // Free lists its one 14-day trial number, which one of the partner's businesses can still get.
-    expect(screen.getByText("billing.terms.trialNumber")).toBeTruthy();
-    expect(screen.getByText("billing.trial.available")).toBeTruthy();
-    expect(screen.queryByText("billing.terms.noNumbers")).toBeNull();
+    // Partner Free offers no phone numbers or trial numbers; Upgrade to Starter adds them.
+    expect(screen.getByText("billing.terms.noNumbers")).toBeTruthy();
+    expect(screen.queryByText("billing.terms.trialNumber")).toBeNull();
     await userEvent.click(screen.getByRole("tab", { name: "billing.intervals.monthly" }));
     await userEvent.click(screen.getByRole("button", { name: "billing.choose.action:billing.tiers.growth" }));
     await waitFor(() => expect(assign).toHaveBeenCalledWith("https://polar.example.test/co_1"));

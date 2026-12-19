@@ -82,7 +82,7 @@ describe.skipIf(!testUrl)("welcome email against dedicated PostgreSQL roles", ()
   it("schedules the welcome when onboarding completes, once, and no founder's check-in", async () => {
     await rollbackTest(async tx => {
       const { userId, businessId } = await completedWorkspace(tx);
-      await tx.update(businesses).set({ onboardingStage: "meet" }).where(eq(businesses.id, businessId));
+      await tx.update(businesses).set({ onboardingStage: "meet", deploymentMode: "self_hosted_standard" }).where(eq(businesses.id, businessId));
       await tx.execute(sql`set local role lobbystack_app`);
       const before = Date.now();
       await advanceOnboardingStage({ db: tx as unknown as Database }, { userId, businessId, to: "complete" });

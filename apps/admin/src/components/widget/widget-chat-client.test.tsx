@@ -879,3 +879,39 @@ describe("the chat's language", () => {
     expect(await languageAfterSettings({ defaultLocale: "sr" })).toBe("sr");
   });
 });
+
+describe("powered by branding badge", () => {
+  async function renderWithBranding(showBranding?: boolean) {
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    Element.prototype.scrollTo = () => {};
+    vi.mocked(useWebVoiceCall).mockReturnValue({ status: "idle", errorKey: null, remoteAudioRef: { current: null }, transcript: [], startCall: vi.fn(), endCall: vi.fn() } as unknown as ReturnType<typeof useWebVoiceCall>);
+    const payload = showBranding === undefined ? config : { ...config, showBranding };
+    vi.stubGlobal("fetch", vi.fn(async (url: URL | string) => String(url).includes("/api/widget/config") ? Response.json(payload) : String(url).includes("/api/widget/history") ? Response.json({ automationState: "ai_active", messages: [] }) : new Response(null, { status: 401 })));
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={client}><WidgetChatClient widgetKey="widget-key" /></QueryClientProvider>);
+    act(() => {
+      window.dispatchEvent(new MessageEvent("message", { source: window, origin: "https://business.test", data: { type: "session", token: "token", parentOrigin: "https://business.test", visitorId } }));
+    });
+    await screen.findByText("chat.welcome");
+    return client;
+  }
+
+  it("shows the Powered by LobbyStack link when showBranding is true", async () => {
+    const client = await renderWithBranding(true);
+    const link = screen.getByRole("link", { name: "chat.poweredBy" }) as HTMLAnchorElement;
+    expect(link.getAttribute("href")).toBe("https://lobbystack.com/?utm_source=widget&utm_medium=powered_by");
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+    client.clear();
+  });
+
+  it("hides the badge when showBranding is false or omitted", async () => {
+    const clientFalse = await renderWithBranding(false);
+    expect(screen.queryByRole("link", { name: "chat.poweredBy" })).toBeNull();
+    clientFalse.clear();
+    cleanup();
+    const clientOmitted = await renderWithBranding(undefined);
+    expect(screen.queryByRole("link", { name: "chat.poweredBy" })).toBeNull();
+    clientOmitted.clear();
+  });
+});

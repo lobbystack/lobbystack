@@ -437,7 +437,7 @@ describe.skipIf(!client)("a business's overage on its package", () => {
       await asApp(tx, async (db) => await releaseBusiness({ db, stripeConnect: stripe }, acme.admin, { businessId: acme.cedar }));
       const [account] = await tx.select({ overageEnabled: billingAccounts.overageEnabled, overageCurrency: billingAccounts.overageCurrency, overageVoiceMinuteRateMinor: billingAccounts.overageVoiceMinuteRateMinor, overageChatRateMinor: billingAccounts.overageChatRateMinor, overageCapMinor: billingAccounts.overageCapMinor }).from(billingAccounts).where(eq(billingAccounts.businessId, acme.cedar));
       expect(account).toEqual({ overageEnabled: false, overageCurrency: null, overageVoiceMinuteRateMinor: 0, overageChatRateMinor: 0, overageCapMinor: null });
-      expect(await entitlementOf(tx, acme.cedar)).toMatchObject({ source: "plan", allowance: { voiceSeconds: 1_800 }, overage: { enabled: false, currency: "USD" } });
+      expect(await entitlementOf(tx, acme.cedar)).toMatchObject({ source: "plan", allowance: { voiceSeconds: 900 }, overage: { enabled: false, currency: "USD" } });
     });
   });
 });

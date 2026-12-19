@@ -14,6 +14,7 @@ import { sightDashboardNumberCountry } from "./numberCountrySighting";
 import { isNumberRegistrationCountry, NUMBER_REGISTRATION_KINDS } from "./numberRegistrationCountries";
 import { extraNumbersSubscriptionLiveInTransaction } from "./extraNumbersSubscription";
 import { registrationTrialRefusalInTransaction, trialClaimMarkKeysInTransaction } from "./numberTrials";
+import { scheduleWelcomeEmailInTransaction } from "./onboarding";
 import { claimRefusal, refused } from "./phoneNumbers";
 import { neutralRefusal } from "./publicRefusals";
 import { isRestrictedNumberRequest } from "./trialEligibility";
@@ -156,8 +157,9 @@ export async function recordNumberRegistrationSubmitted(context: DomainContext, 
     }).where(and(eq(numberRegistrations.id, input.registrationId), eq(numberRegistrations.businessId, input.businessId), eq(numberRegistrations.status, "submitting")))
       .returning({ countryCode: numberRegistrations.countryCode, kind: numberRegistrations.numberKind, carrier: numberRegistrations.carrier });
     if (!row) throw new Error("The number registration is no longer being submitted.");
-    // Onboarding goes on while the carrier reviews; the number joins the business once it's bought.
-    await tx.update(businesses).set({ onboardingStage: "attribution", updatedAt: now }).where(and(eq(businesses.id, input.businessId), isNull(businesses.partnerId), inArray(businesses.onboardingStage, ["verify_phone", "phone_number", ...LEGACY_PHONE_STAGES])));
+    // Onboarding finishes while the carrier reviews; the number joins the business once it's bought.
+    const completedRows = await tx.update(businesses).set({ onboardingStage: "complete", updatedAt: now }).where(and(eq(businesses.id, input.businessId), isNull(businesses.partnerId), inArray(businesses.onboardingStage, ["verify_phone", "phone_number", ...LEGACY_PHONE_STAGES]))).returning({ id: businesses.id });
+    if (completedRows.length) await scheduleWelcomeEmailInTransaction(tx, input.businessId, now);
     await resolveBusinessNotificationsInTransaction(tx, { businessId: input.businessId, kinds: ["number_registration_rejected"], now });
     await recordProductEventInTransaction(tx, { name: "billing.number_registration_submitted", businessId: input.businessId, distinctId: getPostHogDistinctIdForUser(input.userId), properties: { countryCode: row.countryCode, kind: row.kind, carrier: row.carrier } });
   });

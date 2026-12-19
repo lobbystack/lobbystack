@@ -6,26 +6,25 @@ import { planCards } from "./planCards";
 describe("plan cards", () => {
   it("take prices and minutes from the billing catalog", () => {
     const [free, starter, pro] = planCards("en");
-    expect(free!.lines[0]!.label).toBe(`${billingPlanCatalog.free_cloud.voiceSecondsIncluded / 60} voice minutes a month`);
+    expect(free!.lines[0]!.label).toBe(`${billingPlanCatalog.free_cloud.voiceSecondsIncluded / 60} browser test minutes a month`);
     expect(starter!.price).toEqual({ monthly: `$${billingPlanCatalog.starter.monthlyChargeCents / 100}`, annual: `$${billingPlanCatalog.starter.annualEffectiveMonthlyChargeCents / 100}` });
     expect(pro!.lines[0]).toEqual({ label: "500 voice minutes included", sublabel: "Then $0.18/min" });
   });
 
-  it("describe Free as monthly minutes on a plan that doesn't expire, with a 14-day trial number", () => {
+  it("describe Free as browser test minutes and website chat with a badge, with no phone number", () => {
     const minutes = billingPlanCatalog.free_cloud.voiceSecondsIncluded / 60;
     const expected = {
-      en: { description: "No card needed", minutes: `${minutes} voice minutes a month`, number: { label: "1 phone number", sublabel: "14-day trial" } },
-      fr: { description: "Sans carte bancaire", minutes: `${minutes} minutes vocales par mois`, number: { label: "1 numéro de téléphone", sublabel: "Essai de 14 jours" } },
-      es: { description: "Sin tarjeta", minutes: `${minutes} minutos de voz al mes`, number: { label: "1 número de teléfono", sublabel: "Prueba de 14 días" } },
-      sr: { description: "Bez kartice", minutes: `${minutes} minuta razgovora mesečno`, number: { label: "1 broj telefona", sublabel: "Proba od 14 dana" } },
+      en: { description: "No card needed", minutes: `${minutes} browser test minutes a month`, channel: { label: "Website chat and browser testing", sublabel: "No phone number" } },
+      fr: { description: "Sans carte bancaire", minutes: `${minutes} minutes d'essai dans le navigateur par mois`, channel: { label: "Clavardage Web et essais dans le navigateur", sublabel: "Sans numéro de téléphone" } },
+      es: { description: "Sin tarjeta", minutes: `${minutes} minutos de prueba en el navegador al mes`, channel: { label: "Chat web y pruebas en el navegador", sublabel: "Sin número de teléfono" } },
+      sr: { description: "Bez kartice", minutes: `${minutes} minuta probnih poziva u pregledaču mesečno`, channel: { label: "Čet na sajtu i testiranje u pregledaču", sublabel: "Bez broja telefona" } },
     };
     for (const [locale, copy] of Object.entries(expected)) {
       const free = planCards(locale)[0]!;
       expect(free.slug).toBe("free_cloud");
       expect(free.description).toEqual({ monthly: copy.description, annual: copy.description });
       expect(free.lines[0]).toEqual({ label: copy.minutes });
-      expect(free.lines[1]).toEqual(copy.number);
-      // Only the number is a trial; the plan's description never gives it an end.
+      expect(free.lines[1]).toEqual(copy.channel);
       expect(free.description.monthly).not.toMatch(/14/);
     }
   });
@@ -38,10 +37,10 @@ describe("plan cards", () => {
 
   it("show each plan's limit on calls at once", () => {
     const calls = (locale: string) => planCards(locale).map((card) => card.lines[card.slug === "enterprise" ? 3 : 4]!.label);
-    expect(calls("en")).toEqual(["5 calls at once", "10 calls at once", "Unlimited calls at once", "Unlimited calls at once"]);
-    expect(calls("fr")).toEqual(["5 appels simultanés", "10 appels simultanés", "Appels simultanés illimités", "Appels simultanés illimités"]);
-    expect(calls("es")).toEqual(["5 llamadas simultáneas", "10 llamadas simultáneas", "Llamadas simultáneas ilimitadas", "Llamadas simultáneas ilimitadas"]);
-    expect(calls("sr")).toEqual(["5 istovremenih poziva", "10 istovremenih poziva", "Neograničeni istovremeni pozivi", "Neograničeni istovremeni pozivi"]);
+    expect(calls("en")).toEqual(["2 calls at once", "10 calls at once", "Unlimited calls at once", "Unlimited calls at once"]);
+    expect(calls("fr")).toEqual(["2 appels simultanés", "10 appels simultanés", "Appels simultanés illimités", "Appels simultanés illimités"]);
+    expect(calls("es")).toEqual(["2 llamadas simultáneas", "10 llamadas simultáneas", "Llamadas simultáneas ilimitadas", "Llamadas simultáneas ilimitadas"]);
+    expect(calls("sr")).toEqual(["2 istovremena poziva", "10 istovremenih poziva", "Neograničeni istovremeni pozivi", "Neograničeni istovremeni pozivi"]);
   });
 
   it("show each plan's website chats a month from the billing catalog", () => {

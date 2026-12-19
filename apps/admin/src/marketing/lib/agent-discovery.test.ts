@@ -28,18 +28,18 @@ describe("markdownAlternatePath", () => {
 })
 
 describe("featuresMarkdown", () => {
-  it("distinguishes the Free trial number from paid telephone features", () => {
+  it("distinguishes the Free browser-only plan from paid telephone features", () => {
     const everyPlan = featuresMarkdown.split("## Every Plan Includes\n\n")[1]
-    expect(everyPlan).toContain("Free includes 30 voice minutes a month and a phone number free for 14 days.")
-    expect(everyPlan).toContain("Starter and Pro include a dedicated telephone number for inbound phone calls and call transfers.")
+    expect(everyPlan).toContain("Free includes 15 browser test minutes and 50 website chats a month with no phone number.")
+    expect(everyPlan).toContain("Starter and Pro include a dedicated telephone number for inbound phone calls and call transfers, plus a 14-day money-back guarantee.")
     expect(everyPlan).not.toMatch(/Every plan includes[^\n]*\b(outbound calls|transfers|telephone call answering)\b/)
-    expect(everyPlan).toContain("Free takes 5 calls at once, Starter 10, and Pro has no limit.")
+    expect(everyPlan).toContain("Free takes 2 calls at once, Starter 10, and Pro has no limit.")
   })
 })
 
 describe("pricingMarkdown", () => {
   it("lists each plan's limit on calls at once", () => {
-    expect(pricingMarkdown).toMatch(/\| Free \|[^\n]*5 calls at once \|/)
+    expect(pricingMarkdown).toMatch(/\| Free \|[^\n]*2 calls at once \|/)
     expect(pricingMarkdown).toMatch(/\| Starter \|[^\n]*10 calls at once \|/)
     expect(pricingMarkdown).toMatch(/\| Pro \|[^\n]*no limit on calls at once \|/)
   })

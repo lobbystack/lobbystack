@@ -120,6 +120,23 @@ describe.skipIf(!testUrl)("Getting started against PostgreSQL", () => {
     });
   });
 
+  it("never marks website or fullScan complete when the current website re-import failed or was cancelled", async () => {
+    await rollbackTest(async (tx) => {
+      const businessId = await workspace(tx);
+      await tx.update(businesses).set({ websiteUrl: "https://clinic.example/" }).where(eq(businesses.id, businessId));
+      // An older completed crawl exists for a different URL, but the current website failed.
+      await crawl(tx, businessId, { websiteUrl: "https://old.example/", status: "completed", pageLimit: FULL_CRAWL_PAGE_LIMIT, importedCount: 10 });
+      const { jobId } = await crawl(tx, businessId, { websiteUrl: "https://clinic.example/", status: "failed", pageLimit: FULL_CRAWL_PAGE_LIMIT, importedCount: 0 });
+      const failedGuide = await loadSetupGuideInTransaction(tx, businessId);
+      expect(failedGuide.steps.fullScan).toBe("needs setup");
+      expect(failedGuide.steps.website).toBe("needs setup");
+      await tx.update(websiteIngestionJobs).set({ status: "cancelled" }).where(eq(websiteIngestionJobs.id, jobId));
+      const cancelledGuide = await loadSetupGuideInTransaction(tx, businessId);
+      expect(cancelledGuide.steps.fullScan).toBe("needs setup");
+      expect(cancelledGuide.steps.website).toBe("needs setup");
+    });
+  });
+
   it("keeps the classic list for a business that never had a number, and for a partner's business", async () => {
     await rollbackTest(async (tx) => {
       const direct = await workspace(tx);

@@ -62,15 +62,15 @@ const openCount = async (businessId: string) => (await admin!.db.select({ id: ca
 
 describe.skipIf(!testUrl)("calls at once against PostgreSQL", () => {
   it("admits a call under the plan's limit", async () => {
-    const businessId = await business({ plan: "free_cloud", open: 4 });
+    const businessId = await business({ plan: "free_cloud", open: 1 });
     await expect(ring(businessId)).resolves.toMatchObject({ duplicate: false, blocked: false });
-    expect(await openCount(businessId)).toBe(5);
+    expect(await openCount(businessId)).toBe(2);
   });
 
   it("refuses the next call at the limit, and leaves no record of it", async () => {
-    const businessId = await business({ plan: "free_cloud", open: 5 });
-    await expect(ring(businessId, "+14165550134")).rejects.toMatchObject({ status: 429, code: "concurrent_call_limit_reached", limit: 5, plan: "free_cloud" });
-    expect(await openCount(businessId)).toBe(5);
+    const businessId = await business({ plan: "free_cloud", open: 2 });
+    await expect(ring(businessId, "+14165550134")).rejects.toMatchObject({ status: 429, code: "concurrent_call_limit_reached", limit: 2, plan: "free_cloud" });
+    expect(await openCount(businessId)).toBe(2);
     expect(await admin!.db.select({ id: contacts.id }).from(contacts).where(eq(contacts.businessId, businessId))).toEqual([]);
   });
 
@@ -92,7 +92,7 @@ describe.skipIf(!testUrl)("calls at once against PostgreSQL", () => {
   });
 
   it("admits exactly one of two calls that arrive together for the last slot", async () => {
-    const businessId = await business({ plan: "free_cloud", open: 4 });
+    const businessId = await business({ plan: "free_cloud", open: 1 });
     // Hold the business's admission lock so both calls are waiting on it before either counts.
     const blocker = await admin!.pool.connect();
     let pending: Promise<PromiseSettledResult<unknown>[]> | undefined;
@@ -108,7 +108,7 @@ describe.skipIf(!testUrl)("calls at once against PostgreSQL", () => {
       const results = await pending;
       expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
       expect((results.find((result) => result.status === "rejected") as PromiseRejectedResult).reason).toMatchObject({ code: "concurrent_call_limit_reached" });
-      expect(await openCount(businessId)).toBe(5);
+      expect(await openCount(businessId)).toBe(2);
     } finally {
       await blocker.query("rollback");
       blocker.release();
@@ -117,7 +117,7 @@ describe.skipIf(!testUrl)("calls at once against PostgreSQL", () => {
   });
 
   it("frees a slot when a call ends", async () => {
-    const businessId = await business({ plan: "free_cloud", open: 4 });
+    const businessId = await business({ plan: "free_cloud", open: 1 });
     const last = await ring(businessId);
     await expect(ring(businessId)).rejects.toMatchObject({ code: "concurrent_call_limit_reached" });
     await finishLiveCall(context, { businessId, callId: last.callId, seconds: 42, end: "caller_finished" });
@@ -125,7 +125,7 @@ describe.skipIf(!testUrl)("calls at once against PostgreSQL", () => {
   });
 
   it("doesn't count a call left open past the longest call a plan allows", async () => {
-    const businessId = await business({ plan: "free_cloud", open: 4 });
+    const businessId = await business({ plan: "free_cloud", open: 1 });
     await openCall(businessId, CONCURRENT_CALL_STALE_MS + 60_000);
     await expect(ring(businessId)).resolves.toMatchObject({ duplicate: false });
     // A call still within that time counts.
@@ -134,7 +134,7 @@ describe.skipIf(!testUrl)("calls at once against PostgreSQL", () => {
   });
 
   it("still hangs up on a blocked caller at the limit, and doesn't count the call", async () => {
-    const businessId = await business({ plan: "free_cloud", open: 4 });
+    const businessId = await business({ plan: "free_cloud", open: 1 });
     const first = await ring(businessId, "+14165550137");
     await blockLiveCaller(context, { businessId, callId: first.callId });
     await finishLiveCall(context, { businessId, callId: first.callId, seconds: 30, end: "abuse" });
@@ -145,19 +145,19 @@ describe.skipIf(!testUrl)("calls at once against PostgreSQL", () => {
   });
 
   it("returns a retried delivery's call even at the limit", async () => {
-    const businessId = await business({ plan: "free_cloud", open: 4 });
+    const businessId = await business({ plan: "free_cloud", open: 1 });
     const sessionId = `live_${randomUUID()}`;
     const first = await startLivePhoneCall(context, { businessId, sessionId, to: "+15815550100" });
     await expect(startLivePhoneCall(context, { businessId, sessionId, to: "+15815550100" })).resolves.toMatchObject({ callId: first.callId, duplicate: true });
   });
 
   it("leaves calls that use no minutes, such as the host's prospect demos, unlimited", async () => {
-    const businessId = await business({ plan: "free_cloud", open: 5 });
+    const businessId = await business({ plan: "free_cloud", open: 2 });
     await expect(browserCall(businessId, false)).resolves.toMatchObject({ callId: expect.any(String) });
   });
 
   it("leaves the landing site's demo unlimited while it still counts its minutes", async () => {
-    const businessId = await business({ plan: "free_cloud", open: 5 });
+    const businessId = await business({ plan: "free_cloud", open: 2 });
     const demo = await startLiveWebCall(context, { businessId, sessionId: `live_${randomUUID()}`, widgetId: "lobbystack-landing", billable: true, limitCallsAtOnce: false });
     const [row] = await admin!.db.select({ billingExcluded: calls.billingExcluded }).from(calls).where(eq(calls.id, demo.callId));
     expect(row).toEqual({ billingExcluded: false });
@@ -166,9 +166,9 @@ describe.skipIf(!testUrl)("calls at once against PostgreSQL", () => {
   });
 
   it("records a refused dashboard test call without telling the admins, who already see the error", async () => {
-    const businessId = await business({ plan: "free_cloud", open: 5 });
+    const businessId = await business({ plan: "free_cloud", open: 2 });
     await expect(startLiveWebCall(context, { businessId, sessionId: `live_${randomUUID()}`, widgetId: "lobbystack-dashboard-test-call", billable: true, notifyCallsAtLimit: false })).rejects.toMatchObject({ code: "concurrent_call_limit_reached" });
-    await expect(checkWebCallRoom(context, { businessId, provider: "openai_live", notify: false })).resolves.toEqual({ limit: 5, plan: "free_cloud" });
+    await expect(checkWebCallRoom(context, { businessId, provider: "openai_live", notify: false })).resolves.toEqual({ limit: 2, plan: "free_cloud" });
     const events = await admin!.db.select({ id: productEvents.id }).from(productEvents).where(and(eq(productEvents.businessId, businessId), eq(productEvents.name, "voice.concurrent_limit_reached")));
     expect(events).toHaveLength(2);
     expect(await admin!.db.select({ id: businessNotifications.id }).from(businessNotifications).where(eq(businessNotifications.businessId, businessId))).toEqual([]);
@@ -178,24 +178,24 @@ describe.skipIf(!testUrl)("calls at once against PostgreSQL", () => {
   });
 
   it("records a refused call as voice.concurrent_limit_reached and tells the business's admins once a day", async () => {
-    const businessId = await business({ plan: "free_cloud", open: 5 });
+    const businessId = await business({ plan: "free_cloud", open: 2 });
     await expect(ring(businessId, "+14165550138")).rejects.toMatchObject({ code: "concurrent_call_limit_reached" });
     await expect(browserCall(businessId)).rejects.toMatchObject({ code: "concurrent_call_limit_reached" });
-    await expect(checkWebCallRoom(context, { businessId, provider: "openai_live" })).resolves.toEqual({ limit: 5, plan: "free_cloud" });
+    await expect(checkWebCallRoom(context, { businessId, provider: "openai_live" })).resolves.toEqual({ limit: 2, plan: "free_cloud" });
     const events = await admin!.db.select({ properties: productEvents.properties }).from(productEvents).where(and(eq(productEvents.businessId, businessId), eq(productEvents.name, "voice.concurrent_limit_reached")));
     expect(events.map((event) => event.properties)).toEqual(expect.arrayContaining([
-      expect.objectContaining({ channel: "voice", provider: "openai_live", plan: "free_cloud", limit: 5 }),
-      expect.objectContaining({ channel: "web_voice", provider: "openai_live", plan: "free_cloud", limit: 5 }),
+      expect.objectContaining({ channel: "voice", provider: "openai_live", plan: "free_cloud", limit: 2 }),
+      expect.objectContaining({ channel: "web_voice", provider: "openai_live", plan: "free_cloud", limit: 2 }),
     ]));
     expect(events).toHaveLength(3);
     // No caller details.
     expect(JSON.stringify(events)).not.toContain("4165550138");
     const notes = await admin!.db.select({ kind: businessNotifications.kind, params: businessNotifications.params, href: businessNotifications.href }).from(businessNotifications).where(eq(businessNotifications.businessId, businessId));
-    expect(notes).toEqual([{ kind: "calls_at_limit", params: { limit: 5 }, href: null }]);
+    expect(notes).toEqual([{ kind: "calls_at_limit", params: { limit: 2 }, href: null }]);
   });
 
   it("records a carrier's retry of a refused call once, by its SIP Call-ID", async () => {
-    const businessId = await business({ plan: "free_cloud", open: 5 });
+    const businessId = await business({ plan: "free_cloud", open: 2 });
     const retry = (sipCallId: string) => startLivePhoneCall(context, { businessId, sessionId: `live_${randomUUID()}`, to: "+15815550100", sipCallId });
     await expect(retry("3c26b5f2-1a@telnyx")).rejects.toMatchObject({ code: "concurrent_call_limit_reached" });
     await expect(retry("3c26b5f2-1a@telnyx")).rejects.toMatchObject({ code: "concurrent_call_limit_reached" });
@@ -208,26 +208,26 @@ describe.skipIf(!testUrl)("calls at once against PostgreSQL", () => {
   });
 
   it("forwards the next call when the business is on all its calls at once", async () => {
-    const businessId = await business({ plan: "free_cloud", open: 5 });
+    const businessId = await business({ plan: "free_cloud", open: 2 });
     const sid = callSid();
     await expect(forward(businessId, sid)).resolves.toBeNull();
     expect(await forwards(businessId)).toEqual([{ providerCallId: sid, endedAt: null }]);
   });
 
   it("leaves a call's slot free while a forward is open", async () => {
-    const businessId = await business({ plan: "free_cloud", open: 4 });
-    await openForwards(businessId, 5);
+    const businessId = await business({ plan: "free_cloud", open: 1 });
+    await openForwards(businessId, 2);
     await expect(checkWebCallRoom(context, { businessId, provider: "openai_live" })).resolves.toBeNull();
     await expect(ring(businessId)).resolves.toMatchObject({ duplicate: false });
   });
 
   it("gives a forward a busy signal when the business is on all its forwards at once, and records nothing", async () => {
     const businessId = await business({ plan: "free_cloud" });
-    await openForwards(businessId, 5);
+    await openForwards(businessId, 2);
     const sid = callSid();
-    await expect(forward(businessId, sid)).resolves.toEqual({ limit: 5, plan: "free_cloud" });
+    await expect(forward(businessId, sid)).resolves.toEqual({ limit: 2, plan: "free_cloud" });
     expect((await forwards(businessId)).map((row) => row.providerCallId)).not.toContain(sid);
-    expect(await forwards(businessId)).toHaveLength(5);
+    expect(await forwards(businessId)).toHaveLength(2);
   });
 
   it("counts a forward while it's open, and frees its slot when Twilio reports it over", async () => {
@@ -243,16 +243,16 @@ describe.skipIf(!testUrl)("calls at once against PostgreSQL", () => {
 
   it("admits a retried forward webhook at the limit without counting it twice", async () => {
     const businessId = await business({ plan: "free_cloud" });
-    await openForwards(businessId, 4);
+    await openForwards(businessId, 1);
     const sid = callSid();
     await expect(forward(businessId, sid)).resolves.toBeNull();
     await expect(forward(businessId, sid)).resolves.toBeNull();
-    expect(await forwards(businessId)).toHaveLength(5);
+    expect(await forwards(businessId)).toHaveLength(2);
   });
 
   it("admits exactly one of two forwards that arrive together for the last slot", async () => {
     const businessId = await business({ plan: "free_cloud" });
-    await openForwards(businessId, 4);
+    await openForwards(businessId, 1);
     // Hold the business's admission lock so both forwards are waiting on it before either counts.
     const blocker = await admin!.pool.connect();
     let pending: Promise<unknown[]> | undefined;
@@ -265,8 +265,8 @@ describe.skipIf(!testUrl)("calls at once against PostgreSQL", () => {
         expect(result.rows[0].waiting).toBe(2);
       }, { timeout: 5_000 });
       await blocker.query("commit");
-      expect(await pending).toEqual(expect.arrayContaining([null, { limit: 5, plan: "free_cloud" }]));
-      expect(await forwards(businessId)).toHaveLength(5);
+      expect(await pending).toEqual(expect.arrayContaining([null, { limit: 2, plan: "free_cloud" }]));
+      expect(await forwards(businessId)).toHaveLength(2);
     } finally {
       await blocker.query("rollback");
       blocker.release();
@@ -279,12 +279,11 @@ describe.skipIf(!testUrl)("calls at once against PostgreSQL", () => {
     const lost = callSid();
     await expect(forward(businessId, lost, new Date(Date.now() - REFUSED_CALL_FORWARD_STALE_MS - 60_000))).resolves.toBeNull();
     // Forwards still within that time count.
-    await openForwards(businessId, 3, REFUSED_CALL_FORWARD_STALE_MS - 60_000);
+    await openForwards(businessId, 1, REFUSED_CALL_FORWARD_STALE_MS - 60_000);
     await expect(forward(businessId, callSid())).resolves.toBeNull();
     // The admitted forward cleared the stale one.
     expect((await forwards(businessId)).map((row) => row.providerCallId)).not.toContain(lost);
-    await expect(forward(businessId, callSid())).resolves.toBeNull();
-    await expect(forward(businessId, callSid())).resolves.toEqual({ limit: 5, plan: "free_cloud" });
+    await expect(forward(businessId, callSid())).resolves.toEqual({ limit: 2, plan: "free_cloud" });
   });
 
   it("never refuses a forward on Pro", async () => {

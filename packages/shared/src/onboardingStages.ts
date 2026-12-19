@@ -1,4 +1,4 @@
-export const onboardingStages = ["create_business", "website", "language", "verify_phone", "phone_number", "phone_number_claiming", "attribution", "meet", "choose_plan", "complete"] as const;
+export const onboardingStages = ["create_business", "website", "language", "verify_phone", "attribution", "meet", "choose_plan", "phone_number", "phone_number_claiming", "complete"] as const;
 
 export type OnboardingStage = (typeof onboardingStages)[number];
 
@@ -21,11 +21,10 @@ const stageRoutes: Record<OnboardingStage, string> = {
 /** The wait screen has no stage: the website step has already moved on, and the import runs behind it. */
 export const ONBOARDING_READING_ROUTE = "/onboarding/reading";
 
-// A direct owner picks a number right after the website. The plans come last,
-// after Meet your agent, when the number started a free trial nobody pays for
-// yet. Only a partner's owner verifies a mobile, because the partner's calls
-// forward to it.
-const directSteps: readonly OnboardingStage[] = ["create_business", "website", "language", "phone_number", "attribution", "meet", "choose_plan"];
+// A direct owner tests their agent first, chooses a plan, and only picks a
+// phone number after paying (or continues free with website chat only). Only a
+// partner's owner verifies a mobile, because the partner's calls forward to it.
+const directSteps: readonly OnboardingStage[] = ["create_business", "website", "language", "attribution", "meet", "choose_plan", "phone_number"];
 const partnerSteps: readonly OnboardingStage[] = ["website", "language", "verify_phone", "meet"];
 const activitySteps: readonly OnboardingStage[] = ["verify_phone"];
 
@@ -61,16 +60,16 @@ export function isOnboardingStage(value: unknown): value is OnboardingStage {
 /**
  * The stage a stored value stands for. Pass the business when you know it:
  * a direct business has no phone step, so a stored verify_phone, or a legacy
- * stage before it, reads as the number step.
+ * stage before it, reads as attribution.
  */
 export function normalizeOnboardingStage(value: unknown, business?: { partnerId: string | null } | null): OnboardingStage {
   const stage = isOnboardingStage(value) ? value : typeof value === "string" && Object.hasOwn(legacyStages, value) ? legacyStages[value]! : "create_business";
-  return stage === "verify_phone" && business && !business.partnerId ? "phone_number" : stage;
+  return stage === "verify_phone" && business && !business.partnerId ? "attribution" : stage;
 }
 
-/** The step after the website and the language question: the phone for a partner's owner, the number for a direct one. */
-export function stageAfterWebsite(business: { partnerId: string | null } | null | undefined): "verify_phone" | "phone_number" {
-  return business?.partnerId ? "verify_phone" : "phone_number";
+/** The step after the website and the language question: the phone for a partner's owner, attribution (then Meet your agent) for a direct one. */
+export function stageAfterWebsite(business: { partnerId: string | null } | null | undefined): "verify_phone" | "attribution" {
+  return business?.partnerId ? "verify_phone" : "attribution";
 }
 
 export function resolveOnboardingRoute(stage: string | null | undefined): string {
@@ -96,14 +95,14 @@ export function canVisitOnboardingStage(current: OnboardingStage, target: Onboar
  * The language question and the wait screen answer the website step, so they
  * share its dot, and both paths show the same count.
  */
-const DIRECT_DOTS = ["/onboarding/business", "/onboarding/website", "/onboarding/number", "/onboarding/attribution", "/onboarding/meet"] as const;
+const DIRECT_DOTS = ["/onboarding/business", "/onboarding/website", "/onboarding/attribution", "/onboarding/meet", "/onboarding/plan"] as const;
 const PARTNER_DOTS = ["/onboarding/website", "/onboarding/verify-phone", "/onboarding/meet"] as const;
 
 /** The dots sign-up and every later direct step show. */
 export const ONBOARDING_DOT_COUNT = DIRECT_DOTS.length + 1;
 
-// The plans after Meet your agent share its dot, so the count stays the same with or without a trial.
-const dotRoute = (route: string) => route === "/onboarding/language" || route === ONBOARDING_READING_ROUTE ? "/onboarding/website" : route === "/onboarding/brand" ? "/onboarding/business" : route === "/onboarding/plan" ? "/onboarding/meet" : route;
+// The number step shares the Go Live plan dot so the count stays at six.
+const dotRoute = (route: string) => route === "/onboarding/language" || route === ONBOARDING_READING_ROUTE ? "/onboarding/website" : route === "/onboarding/brand" ? "/onboarding/business" : route === "/onboarding/number" ? "/onboarding/plan" : route;
 
 export type OnboardingProgress = { current: number; total: number };
 

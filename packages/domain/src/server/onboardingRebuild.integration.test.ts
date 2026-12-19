@@ -64,29 +64,27 @@ async function testCall(tx: DatabaseTransaction, businessId: string, line: strin
 const welcomes = async (tx: DatabaseTransaction, businessId: string) => await tx.select({ id: outboxMessages.id }).from(outboxMessages).where(sql`${outboxMessages.businessId} = ${businessId}::uuid and ${outboxMessages.topic} = 'onboarding.sendWelcome'`);
 
 describe.skipIf(!testUrl)("the onboarding rebuild against dedicated PostgreSQL roles", () => {
-  it("resumes a direct owner parked on a removed step at the number, and moving on repairs the stored stage", async () => {
+  it("resumes a direct owner parked on a removed step at attribution, and moving on repairs the stored stage", async () => {
     await rollbackTest(async (tx) => {
       for (const stage of ["knowledge", "greeting", "test_call", "plan", "verify_phone"]) {
         const { userId, businessId } = await workspace(tx, stage);
         const state = await asApp(tx, (db) => getActiveOnboardingState(db, userId, HOST_BRAND_SCOPE));
-        expect(state).toMatchObject({ businessId, stage: "phone_number" });
+        expect(state).toMatchObject({ businessId, stage: "attribution" });
         // Moving from the repaired stage needs the stored value to change too.
-        await asApp(tx, (db) => advanceOnboardingStage({ db }, { userId, businessId, to: "phone_number" }));
-        expect((await business(tx, businessId)).stage).toBe("phone_number");
+        await asApp(tx, (db) => advanceOnboardingStage({ db }, { userId, businessId, to: "attribution" }));
+        expect((await business(tx, businessId)).stage).toBe("attribution");
       }
     });
   });
 
-  it("lets an owner parked on a removed step go on without a number only from a country without numbers", async () => {
+  it("lets a direct owner skip a number from phone_number or choose_plan, and refuses from attribution", async () => {
     await rollbackTest(async (tx) => {
       const { userId, businessId } = await workspace(tx, "test_call");
       await tx.update(businesses).set({ deploymentMode: "cloud" }).where(eq(businesses.id, businessId));
-      await expect(asApp(tx, (db) => skipOnboardingNumber({ db }, { userId, businessId }))).rejects.toMatchObject({ status: 409, code: "number_required" });
-      await expect(asApp(tx, (db) => skipOnboardingNumber({ db }, { userId, businessId, countryCode: "CA" }))).rejects.toMatchObject({ status: 409, code: "number_required" });
-      await expect(asApp(tx, (db) => advanceOnboardingStage({ db }, { userId, businessId, to: "attribution" }))).rejects.toMatchObject({ status: 409, code: "number_required" });
-      expect((await business(tx, businessId)).skippedSteps).toEqual([]);
+      await expect(asApp(tx, (db) => skipOnboardingNumber({ db }, { userId, businessId }))).rejects.toMatchObject({ status: 409, code: "invalid_onboarding_stage" });
+      await tx.update(businesses).set({ onboardingStage: "phone_number" }).where(eq(businesses.id, businessId));
       await asApp(tx, (db) => skipOnboardingNumber({ db }, { userId, businessId, countryCode: "FR" }));
-      expect((await business(tx, businessId)).stage).toBe("attribution");
+      expect((await business(tx, businessId)).stage).toBe("complete");
     });
   });
 
@@ -95,7 +93,7 @@ describe.skipIf(!testUrl)("the onboarding rebuild against dedicated PostgreSQL r
       const { userId, businessId } = await workspace(tx, "phone_number");
       await tx.update(businesses).set({ deploymentMode: "cloud", setupGuideSkippedSteps: ["sources"] }).where(eq(businesses.id, businessId));
       await asApp(tx, (db) => skipOnboardingNumber({ db }, { userId, businessId, countryCode: "FR" }));
-      expect(await business(tx, businessId)).toMatchObject({ stage: "attribution", skippedSteps: ["sources", "phoneNumber"] });
+      expect(await business(tx, businessId)).toMatchObject({ stage: "complete", skippedSteps: ["sources", "phoneNumber"] });
       const guide = await loadSetupGuideInTransaction(tx, businessId);
       expect(guide.steps.phoneNumber).toBe("skipped");
       // Skipping again from a later step leaves the list as it is.
@@ -104,31 +102,30 @@ describe.skipIf(!testUrl)("the onboarding rebuild against dedicated PostgreSQL r
     });
   });
 
-  it("keeps a direct cloud owner on the number while it's being bought, until the purchase succeeds or fails", async () => {
+  it("moves a direct cloud owner past a stalled purchase when the purchase fails, and refuses skipping while it is being bought", async () => {
     await rollbackTest(async (tx) => {
       const { userId, businessId } = await workspace(tx, "phone_number_claiming");
       await tx.update(businesses).set({ deploymentMode: "cloud" }).where(eq(businesses.id, businessId));
-      await expect(asApp(tx, (db) => advanceOnboardingStage({ db }, { userId, businessId, to: "attribution" }))).rejects.toMatchObject({ status: 409, code: "number_required" });
       // The country fallback works only from picking a number, not while one is being bought.
       await expect(asApp(tx, (db) => skipOnboardingNumber({ db }, { userId, businessId, countryCode: "FR" }))).rejects.toMatchObject({ status: 409 });
       expect((await business(tx, businessId)).stage).toBe("phone_number_claiming");
       // Asking for the number step again leaves the purchase where it is.
       expect(await asApp(tx, (db) => advanceOnboardingStage({ db }, { userId, businessId, to: "phone_number" }))).toBe("phone_number_claiming");
 
-      // A failed purchase goes back to picking one, where the country fallback still works.
+      // A failed purchase goes back to picking one, where skipping finishes onboarding.
       const [claim] = await tx.insert(onboardingNumberClaimEvents).values({ businessId, userId, status: "provisioning", requestedE164: "+15145550100", selectionContext: {}, claimTokenHash: randomUUID(), idempotencyKey: randomUUID() }).returning({ id: onboardingNumberClaimEvents.id });
       await asRole(tx, "lobbystack_worker", (db) => failNumberProvisioning({ db }, { businessId, claimId: claim!.id, unavailable: true }));
       expect((await business(tx, businessId)).stage).toBe("phone_number");
       await asApp(tx, (db) => skipOnboardingNumber({ db }, { userId, businessId, countryCode: "FR" }));
-      expect((await business(tx, businessId)).stage).toBe("attribution");
+      expect((await business(tx, businessId)).stage).toBe("complete");
     });
   });
 
-  it("lets a self-hosted owner move on while a number is being bought", async () => {
+  it("lets a self-hosted owner finish while a number is being bought", async () => {
     await rollbackTest(async (tx) => {
       const { userId, businessId } = await workspace(tx, "phone_number_claiming");
       await tx.update(businesses).set({ deploymentMode: "self_hosted_standard" }).where(eq(businesses.id, businessId));
-      expect(await asApp(tx, (db) => advanceOnboardingStage({ db }, { userId, businessId, to: "attribution" }))).toBe("attribution");
+      expect(await asApp(tx, (db) => advanceOnboardingStage({ db }, { userId, businessId, to: "complete" }))).toBe("complete");
     });
   });
 
@@ -146,19 +143,21 @@ describe.skipIf(!testUrl)("the onboarding rebuild against dedicated PostgreSQL r
     });
   });
 
-  it("finishes a business with no trial at Meet your agent, with no plans after it", async () => {
+  it("shows the plans after Meet your agent to an unpaid direct cloud business", async () => {
     await rollbackTest(async (tx) => {
       const { userId, businessId } = await workspace(tx, "meet");
       await tx.update(businesses).set({ deploymentMode: "cloud" }).where(eq(businesses.id, businessId));
-      expect(await asApp(tx, (db) => advanceOnboardingStage({ db }, { userId, businessId, to: "complete" }))).toBe("complete");
+      expect(await asApp(tx, (db) => advanceOnboardingStage({ db }, { userId, businessId, to: "complete" }))).toBe("choose_plan");
     });
   });
 
-  it("goes from attribution to Meet your agent, and finishing schedules the welcome email once", async () => {
+  it("goes from attribution to Meet your agent to choose_plan, and finishing schedules the welcome email once", async () => {
     await rollbackTest(async (tx) => {
       const { userId, businessId } = await workspace(tx, "attribution");
       await asApp(tx, (db) => submitOnboardingAttribution({ db }, { userId, businessId, source: "google" }));
       expect(await business(tx, businessId)).toMatchObject({ stage: "meet", attribution: "google" });
+      expect(await welcomes(tx, businessId)).toEqual([]);
+      expect(await asApp(tx, (db) => advanceOnboardingStage({ db }, { userId, businessId, to: "complete" }))).toBe("choose_plan");
       expect(await welcomes(tx, businessId)).toEqual([]);
       await asApp(tx, (db) => advanceOnboardingStage({ db }, { userId, businessId, to: "complete" }));
       expect((await business(tx, businessId)).stage).toBe("complete");

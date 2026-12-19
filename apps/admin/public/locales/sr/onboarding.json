@@ -222,6 +222,7 @@
     "greeting": "Pozdrav",
     "greetingNotice": "Pozivi se snimaju i na njih odgovara AI. Prema važećem zakonu, obaveštavanje pozivalaca je vaša odgovornost.",
     "language": "Jezik pozivalaca",
+    "choosePlan": "Izaberite paket",
     "finish": "Idi na kontrolnu tablu",
     "finishing": "Otvaranje...",
     "saveFailed": "Čuvanje nije uspelo. Pokušajte ponovo.",
@@ -233,7 +234,7 @@
     "popular": "Popularno",
     "enterpriseSubject": "Enterprise paket",
     "compareTitle": "Detaljno poređenje paketa",
-    "compareDescription": "Paket Free Vam daje 30 minuta razgovora mesečno i broj telefona na 14 dana. Starter i Pro uključuju namenski broj i mesečnu količinu potrošnje.",
+    "compareDescription": "Free uključuje 15 minuta probnih poziva u pregledaču i 50 četova na sajtu mesečno, bez broja telefona. Starter i Pro dodaju namenski broj i garanciju povraćaja novca od 14 dana.",
     "featureHeader": "Funkcija",
     "billingInterval": {
       "label": "Period naplate",
@@ -253,6 +254,10 @@
     "trial": {
       "description": "Bez kartice",
       "start": "Počnite besplatno"
+    },
+    "goLive": {
+      "moneyBack": "Garancija povraćaja novca 14 dana. Otkažite bilo kada.",
+      "continueFree": "Nastavite besplatno samo uz čet na sajtu (bez broja telefona)"
     }
   },
   "noBusinesses": {
