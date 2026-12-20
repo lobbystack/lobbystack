@@ -55,7 +55,7 @@ const EN_FAQS: FaqItem[] = [
   {
     question: "Do I need a card to start?",
     answer:
-      "No. The free tier needs no card and includes 30 voice minutes, 50 chats and one 14-day trial number, so you can set up your brand and show a prospect a real call.",
+      "No. The free tier needs no card and includes 30 browser voice minutes and 50 chats so you can set up your brand and run browser demos. Upgrade to Starter when you need phone numbers for clients.",
   },
 ]
 
@@ -113,7 +113,7 @@ const FR_FAQS: FaqItem[] = [
   {
     question: "Ai-je besoin d'une carte pour commencer ?",
     answer:
-      "Non. Le palier gratuit ne demande aucune carte et comprend 30 minutes vocales, 50 clavardages et un numéro d'essai de 14 jours. Vous pouvez installer votre marque et faire entendre un vrai appel à un prospect.",
+      "Non. Le palier gratuit ne demande aucune carte et comprend 30 minutes vocales dans le navigateur et 50 clavardages. Installez votre marque et faites des démos dans le navigateur, puis passez à Starter quand vous avez besoin de numéros pour vos clients.",
   },
 ]
 
@@ -171,7 +171,7 @@ const ES_FAQS: FaqItem[] = [
   {
     question: "¿Necesito una tarjeta para empezar?",
     answer:
-      "No. El nivel gratuito no pide tarjeta e incluye 30 minutos de voz, 50 chats y un número de prueba de 14 días, para que configure su marca y muestre a un prospecto una llamada real.",
+      "No. El nivel gratuito no pide tarjeta e incluye 30 minutos de voz en el navegador y 50 chats para configurar su marca y hacer demos en el navegador. Suba a Starter cuando necesite números de teléfono para clientes.",
   },
 ]
 
@@ -229,7 +229,7 @@ const SR_FAQS: FaqItem[] = [
   {
     question: "Da li mi treba kartica za početak?",
     answer:
-      "Ne. Besplatni nivo ne traži karticu i uključuje 30 minuta razgovora, 50 četova i jedan probni broj na 14 dana, pa možete da podesite brend i pokažete potencijalnom klijentu pravi poziv.",
+      "Ne. Besplatni nivo ne traži karticu i uključuje 30 minuta razgovora u pregledaču i 50 četova kako biste podesili brend i pravili demo pozive u pregledaču. Pređite na Starter kada Vam trebaju brojevi telefona za klijente.",
   },
 ]
 

@@ -15,12 +15,12 @@ export const pricingFaqs: FaqItem[] = [
   {
     question: "Can I switch plans or cancel anytime?",
     answer:
-      "Yes. Upgrade, downgrade or cancel in billing settings. After a downgrade you keep your current plan until the billing period ends. Cancelling costs nothing.",
+      "Yes. Starter and Pro come with a 14-day money-back guarantee. Upgrade, downgrade or cancel in billing settings. After a downgrade you keep your current plan until the billing period ends. Cancelling costs nothing.",
   },
   {
     question: "Can I use LobbyStack for free?",
     answer:
-      "Yes. Free includes 30 voice minutes a month, with no credit card. Test your receptionist in your browser and, where a free trial is available, get a phone number free for 14 days. Pick Starter or Pro to keep the number.",
+      "Yes. Free includes 15 browser test minutes and 50 website chats a month with a Powered by LobbyStack badge, with no credit card and no phone number. Choose Starter or Pro for a dedicated phone number and to remove the badge.",
   },
   {
     question: "What AI receptionist features are available today?",
@@ -44,12 +44,12 @@ export const pricingFaqsFr: FaqItem[] = [
   {
     question: "Puis-je changer de forfait ou annuler à tout moment ?",
     answer:
-      "Oui. Changez de forfait ou annulez depuis les réglages de facturation. Si vous passez à un forfait inférieur, l’actuel reste actif jusqu’à la fin de la période. L’annulation est sans frais.",
+      "Oui. Starter et Pro offrent une garantie de remboursement de 14 jours. Changez de forfait ou annulez depuis les réglages de facturation. Si vous passez à un forfait inférieur, l’actuel reste actif jusqu’à la fin de la période. L’annulation est sans frais.",
   },
   {
     question: "Puis-je utiliser LobbyStack gratuitement ?",
     answer:
-      "Oui. Free inclut 30 minutes vocales par mois, sans carte bancaire. Testez votre réceptionniste dans le navigateur et, là où l’essai gratuit est proposé, obtenez un numéro de téléphone gratuit pendant 14 jours. Choisissez Starter ou Pro pour garder le numéro.",
+      "Oui. Free inclut 15 minutes d’essai dans le navigateur et 50 clavardages Web par mois avec la mention Propulsé par LobbyStack, sans carte bancaire et sans numéro de téléphone. Choisissez Starter ou Pro pour un numéro dédié et pour retirer la mention.",
   },
   {
     question:
@@ -73,12 +73,12 @@ export const pricingFaqsEs: FaqItem[] = [
   {
     question: "¿Puedo cambiar de plan o cancelar en cualquier momento?",
     answer:
-      "Sí. Suba de plan, baje de plan o cancele desde la configuración de facturación. Si baja de plan, conserva el actual hasta el final del período de facturación. Cancelar no tiene costo.",
+      "Sí. Starter y Pro incluyen una garantía de reembolso de 14 días. Suba de plan, baje de plan o cancele desde la configuración de facturación. Si baja de plan, conserva el actual hasta el final del período de facturación. Cancelar no tiene costo.",
   },
   {
     question: "¿Puedo usar LobbyStack gratis?",
     answer:
-      "Sí. Free incluye 30 minutos de voz al mes, sin tarjeta de crédito. Pruebe a su recepcionista en el navegador y, donde haya prueba gratuita, obtenga un número de teléfono gratis durante 14 días. Elija Starter o Pro para conservar el número.",
+      "Sí. Free incluye 15 minutos de prueba en el navegador y 50 chats web al mes con la etiqueta Con tecnología de LobbyStack, sin tarjeta de crédito y sin número de teléfono. Elija Starter o Pro para tener un número dedicado y quitar la etiqueta.",
   },
   {
     question: "¿Qué funciones de recepcionista con IA están disponibles hoy?",
@@ -101,12 +101,12 @@ export const pricingFaqsSr: FaqItem[] = [
   {
     question: "Mogu li da promenim paket ili otkažem bilo kada?",
     answer:
-      "Da. Paket nadogradite, spustite na niži ili otkažite u podešavanjima naplate. Kada pređete na niži paket, trenutni Vam ostaje do kraja obračunskog perioda. Otkazivanje je besplatno.",
+      "Da. Starter i Pro dolaze sa garancijom povraćaja novca od 14 dana. Paket nadogradite, spustite na niži ili otkažite u podešavanjima naplate. Kada pređete na niži paket, trenutni Vam ostaje do kraja obračunskog perioda. Otkazivanje je besplatno.",
   },
   {
     question: "Mogu li da koristim LobbyStack besplatno?",
     answer:
-      "Da. Free uključuje 30 minuta razgovora mesečno, bez platne kartice. Isprobajte Vašeg AI recepcionera u pregledaču, a gde je dostupna besplatna proba, dobijate i broj telefona besplatno na 14 dana. Izaberite Starter ili Pro da zadržite broj.",
+      "Da. Free uključuje 15 minuta probnih poziva u pregledaču i 50 četova na sajtu mesečno uz oznaku Pokreće LobbyStack, bez platne kartice i bez broja telefona. Izaberite Starter ili Pro za namenski broj i uklanjanje oznake.",
   },
   {
     question: "Koje funkcije AI recepcionera su dostupne danas?",

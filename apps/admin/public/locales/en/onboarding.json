@@ -220,6 +220,7 @@
     "greeting": "Greeting",
     "greetingNotice": "Calls are recorded and answered by AI. Under applicable law, telling callers is your responsibility.",
     "language": "Caller language",
+    "choosePlan": "Choose a plan",
     "finish": "Go to dashboard",
     "finishing": "Opening...",
     "saveFailed": "We couldn't save that. Try again.",
@@ -231,7 +232,7 @@
     "popular": "Popular",
     "enterpriseSubject": "Enterprise plan",
     "compareTitle": "Compare plans in detail",
-    "compareDescription": "Free gives you 30 voice minutes a month and a phone number for 14 days. Starter and Pro include a dedicated number and monthly usage allowances.",
+    "compareDescription": "Free gives you 15 browser test minutes and 50 website chats a month with no phone number. Starter and Pro add a dedicated number and a 14-day money-back guarantee.",
     "featureHeader": "Feature",
     "billingInterval": {
       "label": "Billing interval",
@@ -251,6 +252,10 @@
     "trial": {
       "description": "No card needed",
       "start": "Start free"
+    },
+    "goLive": {
+      "moneyBack": "14-day money-back guarantee. Cancel anytime.",
+      "continueFree": "Continue free with website chat only (no phone number)"
     }
   },
   "noBusinesses": {

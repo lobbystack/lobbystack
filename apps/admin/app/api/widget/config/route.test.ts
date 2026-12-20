@@ -6,6 +6,7 @@ const visitorId = "00000000-0000-4000-8000-000000000002";
 const mocks = vi.hoisted(() => ({
   session: {} as { agentId?: string; hostSiteWidget?: boolean },
   snapshot: { greeting: "Hi! How can we help?", contactChannels: { phoneNumber: "+15145550100" } as { phoneNumber?: string }, agents: undefined as undefined | Array<{ id: string; greeting: string; phoneNumber: string | null }> },
+  entitlement: { source: "plan" as "plan" | "unlimited" | "package" | "billed_outside", live: false },
   registerWidgetVisitor: vi.fn(),
   touchWidgetKeyLastUsed: vi.fn(),
 }));
@@ -20,6 +21,10 @@ vi.mock("@/lib/widget-policy", () => ({ enforceWidgetRateLimits: async () => ({ 
 vi.mock("@/lib/widget-keys", () => ({ requestIpHash: () => "ip-hash", touchWidgetKeyLastUsed: mocks.touchWidgetKeyLastUsed }));
 vi.mock("@/lib/domain-context", () => ({ createWorkerDomainContext: () => ({}) }));
 vi.mock("@/lib/api-helpers", () => ({ asApiResponse: (error: unknown) => { throw error; } }));
+vi.mock("@lobbystack/db", async (original) => ({
+  ...(await original<typeof import("@lobbystack/db")>()),
+  withBusinessTransaction: async (_db: unknown, _ctx: unknown, callback: (tx: unknown) => Promise<unknown>) => callback({}),
+}));
 vi.mock("@lobbystack/domain", async (original) => ({
   ...(await original<typeof import("@lobbystack/domain")>()),
   businessHasPhoneNumber: (snapshot: typeof mocks.snapshot) => Boolean(snapshot.contactChannels.phoneNumber || snapshot.agents?.some((agent) => agent.phoneNumber)),
@@ -29,6 +34,7 @@ vi.mock("@lobbystack/domain", async (original) => ({
     return agent ? { ...snapshot, greeting: agent.greeting } : null;
   },
   getCachedBusinessSnapshot: async () => mocks.snapshot,
+  loadEntitlement: async () => mocks.entitlement,
   registerWidgetVisitor: mocks.registerWidgetVisitor,
 }));
 
@@ -38,6 +44,7 @@ beforeEach(() => {
   mocks.registerWidgetVisitor.mockReset();
   mocks.touchWidgetKeyLastUsed.mockReset();
   mocks.session = {};
+  mocks.entitlement = { source: "plan", live: false };
   mocks.snapshot = { greeting: "Hi! How can we help?", contactChannels: { phoneNumber: "+15145550100" }, agents: undefined };
 });
 
@@ -53,6 +60,7 @@ describe("GET /api/widget/config", () => {
       snapshotPresent: true,
       businessSlug: "acme-dental",
       voiceEnabled: true,
+      showBranding: true,
     });
     expect(mocks.registerWidgetVisitor).not.toHaveBeenCalled();
     expect(mocks.touchWidgetKeyLastUsed).not.toHaveBeenCalled();
@@ -91,6 +99,26 @@ describe("GET /api/widget/config", () => {
 
     it("leaves a customer's chat alone", async () => {
       expect(await configFrom("BD")).toMatchObject({ voiceEnabled: true });
+    });
+  });
+
+  describe("branding badge visibility", () => {
+    const getBranding = async () => (await (await GET(new Request("http://localhost/api/widget/config", { headers: { authorization: "Bearer token" } }))).json() as { showBranding: boolean }).showBranding;
+
+    it("shows branding on direct free plans", async () => {
+      mocks.entitlement = { source: "plan", live: false };
+      expect(await getBranding()).toBe(true);
+    });
+
+    it("hides branding on paid, self-hosted, and partner businesses", async () => {
+      mocks.entitlement = { source: "plan", live: true };
+      expect(await getBranding()).toBe(false);
+      mocks.entitlement = { source: "unlimited", live: false };
+      expect(await getBranding()).toBe(false);
+      mocks.entitlement = { source: "package", live: false };
+      expect(await getBranding()).toBe(false);
+      mocks.entitlement = { source: "billed_outside", live: true };
+      expect(await getBranding()).toBe(false);
     });
   });
 });

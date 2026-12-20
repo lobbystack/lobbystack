@@ -125,14 +125,14 @@ describe.skipIf(!testUrl)("GPT-Live phone calls against PostgreSQL", () => {
 
   it("lets two calls in at once on a free plan, a slice each, and limits a call to the minutes left", async () => {
     await rollbackTest(async (tx) => {
-      // Free plans include 1,800 seconds, one call's longest length.
+      // Free plans include 900 seconds (15 minutes).
       const businessId = await business(tx, { plan: "free_cloud" });
       const started = await asWorker(tx, async (context) => [await startLivePhoneCall(context, call(businessId, "+14165550134")), await startLivePhoneCall(context, call(businessId, "+14165550135"))]);
       expect(started.map((row) => row.maxDurationMs)).toEqual([300_000, 300_000]);
       expect(await reserved(tx, started.map((row) => row.callId))).toEqual([300, 300]);
 
       // 150 seconds left: the call gets them, and the next caller hears busy.
-      const nearlyOut = await business(tx, { plan: "free_cloud", usedSeconds: 1_650 });
+      const nearlyOut = await business(tx, { plan: "free_cloud", usedSeconds: 750 });
       await expect(asWorker(tx, (context) => startLivePhoneCall(context, call(nearlyOut, "+14165550134")))).resolves.toMatchObject({ maxDurationMs: 150_000 });
       await expect(asWorker(tx, (context) => startLivePhoneCall(context, call(nearlyOut, "+14165550135")))).rejects.toMatchObject({ code: "voice_limit_reached" });
     });
@@ -140,28 +140,31 @@ describe.skipIf(!testUrl)("GPT-Live phone calls against PostgreSQL", () => {
 
   it("grows reservations a slice at a time until the plan runs out, then grants nothing", async () => {
     await rollbackTest(async (tx) => {
-      // 1,600 seconds left: two slices up front, then 1,000 to share.
-      const businessId = await business(tx, { plan: "free_cloud", usedSeconds: 200 });
+      // 800 seconds left: two 300s slices up front, then 200s to share.
+      const businessId = await business(tx, { plan: "free_cloud", usedSeconds: 100 });
       const first = call(businessId, "+14165550134");
       const started = await asWorker(tx, async (context) => [await startLivePhoneCall(context, first), await startLivePhoneCall(context, call(businessId, "+14165550135"))]);
       const [a, b] = started.map((row) => row.callId) as [string, string];
       const grants = await asWorker(tx, async (context) => {
         const result: number[] = [];
-        for (const callId of [a, b, a, b, a, b]) result.push(await extendLiveCallReservation(context, { businessId, callId }));
+        for (const callId of [a, b, a, b]) result.push(await extendLiveCallReservation(context, { businessId, callId }));
         return result;
       });
       // The last slice is what was left.
-      expect(grants).toEqual([300, 300, 300, 100, 0, 0]);
-      expect(await reserved(tx, [a, b])).toEqual([900, 700]);
+      expect(grants).toEqual([200, 0, 0, 0]);
+      expect(await reserved(tx, [a, b])).toEqual([500, 300]);
       const [month] = await tx.select({ voiceSecondsUsed: billingUsageMonths.voiceSecondsUsed, voiceBlocked: billingUsageMonths.voiceBlocked }).from(billingUsageMonths).where(eq(billingUsageMonths.businessId, businessId));
-      expect(month).toEqual({ voiceSecondsUsed: 1_800, voiceBlocked: true });
-      await expect(asWorker(tx, (context) => startLivePhoneCall(context, call(businessId, "+14165550136")))).rejects.toMatchObject({ code: "voice_limit_reached" });
+      expect(month).toEqual({ voiceSecondsUsed: 900, voiceBlocked: true });
+      // Free allows 2 concurrent calls, so a third hits the concurrency limit while both are open.
+      await expect(asWorker(tx, (context) => startLivePhoneCall(context, call(businessId, "+14165550136")))).rejects.toMatchObject({ code: "concurrent_call_limit_reached" });
       // A retried delivery reads back what the call holds now.
-      await expect(asWorker(tx, (context) => startLivePhoneCall(context, first))).resolves.toMatchObject({ duplicate: true, maxDurationMs: 900_000 });
+      await expect(asWorker(tx, (context) => startLivePhoneCall(context, first))).resolves.toMatchObject({ duplicate: true, maxDurationMs: 500_000 });
 
       // A finished call gives back what it didn't use, and a call still running can grow into it.
-      await asWorker(tx, (context) => finishLiveCall(context, { businessId, callId: b, seconds: 400, end: "caller_hung_up" }));
-      await expect(asWorker(tx, (context) => extendLiveCallReservation(context, { businessId, callId: a }))).resolves.toBe(300);
+      await asWorker(tx, (context) => finishLiveCall(context, { businessId, callId: b, seconds: 100, end: "caller_hung_up" }));
+      await expect(asWorker(tx, (context) => extendLiveCallReservation(context, { businessId, callId: a }))).resolves.toBe(200);
+      // With the monthly allowance spent again and a slot free, the next caller hits voice_limit_reached.
+      await expect(asWorker(tx, (context) => startLivePhoneCall(context, call(businessId, "+14165550136")))).rejects.toMatchObject({ code: "voice_limit_reached" });
     });
   });
 
@@ -187,7 +190,7 @@ describe.skipIf(!testUrl)("GPT-Live phone calls against PostgreSQL", () => {
 
   it("keeps growing a call whose plan became unlimited mid-call, up to 30 minutes", async () => {
     await rollbackTest(async (tx) => {
-      const businessId = await business(tx, { plan: "free_cloud", usedSeconds: 1_500 });
+      const businessId = await business(tx, { plan: "free_cloud", usedSeconds: 600 });
       const started = await asWorker(tx, (context) => startLivePhoneCall(context, call(businessId, "+14165550134")));
       expect(started.maxDurationMs).toBe(300_000);
       // The business upgrades to Pro with no overage cap while the caller talks.
@@ -261,8 +264,8 @@ describe.skipIf(!testUrl)("GPT-Live phone calls against PostgreSQL", () => {
 
   it("lists the open calls a new worker can take over, with what it needs to re-attach", async () => {
     await rollbackTest(async (tx) => {
-      // 1,200 seconds left, so the phone call reserves a 300-second slice.
-      const businessId = await business(tx, { plan: "free_cloud", usedSeconds: 600 });
+      // 900 seconds left, so the phone call reserves a 300-second slice and can grow to 600 seconds.
+      const businessId = await business(tx, { plan: "free_cloud", usedSeconds: 0 });
       const phone = call(businessId, "+14165550134");
       const demo = { businessId, sessionId: `live_${randomUUID()}`, widgetId: "prospect-demo", billable: false, maxDurationMs: 120_000, sessionPurpose: "prospect_demo" };
       const [phoneCall, demoCall, endedCall, recentCall] = await asWorker(tx, async (context) => [

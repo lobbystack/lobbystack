@@ -44,7 +44,7 @@ test("an owner who finishes onboarding gets a welcome email whose button opens t
     await database.db.update(businesses).set({ onboardingStage: "meet" }).where(eq(businesses.id, owner.businessId));
     await page.goto("/onboarding/meet");
     const finished = page.waitForResponse((response) => response.url().includes("/api/onboarding/stage") && response.request().method() === "POST");
-    await page.getByRole("button", { name: onboarding.meet.finish, exact: true }).click();
+    await page.getByRole("button", { name: onboarding.meet.choosePlan, exact: true }).click();
     expect((await finished).ok()).toBe(true);
 
     // The worker sends the welcome as soon as onboarding finishes.

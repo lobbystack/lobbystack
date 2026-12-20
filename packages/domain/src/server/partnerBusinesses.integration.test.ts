@@ -151,7 +151,7 @@ const hash = (token: string) => createHash("sha256").update(token).digest("hex")
 const testNumber = () => `+1416${String(Math.floor(Math.random() * 10_000_000)).padStart(7, "0")}`;
 
 // The onboarding stages each kind of business's owner goes through.
-const DIRECT_STEPS = ["create_business", "website", "language", "phone_number", "attribution", "meet", "choose_plan"];
+const DIRECT_STEPS = ["create_business", "website", "language", "attribution", "meet", "choose_plan", "phone_number"];
 const PARTNER_STEPS = ["website", "language", "verify_phone", "meet"];
 
 /** A business the partner created for this person, who accepted the invitation and owns it. */
@@ -393,7 +393,7 @@ describe.skipIf(!client)("billing a partner's business", () => {
       expect(await inBusiness(businessId, (inner) => loadEntitlement(inner, businessId))).toMatchObject({ live: true, source: "billed_outside", allowance: { voiceSeconds: null, chats: null, alertSms: null, outboundAttempts: null }, overage: { enabled: false }, poolPartnerId: acme.partnerId });
       // Calls read what's left as the worker does, which can reach the partner's pool. The host set no pool, so nothing limits it.
       expect((await asWorker(tx, async () => await withBusinessTransaction(acme.context.db, { businessId, actorType: "worker" }, (inner) => readVoiceSecondsLeftInTransaction(inner, { businessId })))).seconds).toBe(Number.POSITIVE_INFINITY);
-      expect(await inBusiness(direct, (inner) => loadEntitlement(inner, direct))).toMatchObject({ live: false, source: "plan", allowance: { voiceSeconds: 1_800 } });
+      expect(await inBusiness(direct, (inner) => loadEntitlement(inner, direct))).toMatchObject({ live: false, source: "plan", allowance: { voiceSeconds: 900 } });
       const live = async (id: string) => (await asMigrator(tx, async () => await tx.execute<{ live: boolean }>(sql`select app.has_live_entitlement(${id}::uuid) as live`))).rows[0]?.live;
       expect(await live(businessId)).toBe(true);
       expect(await live(direct)).toBe(false);
@@ -417,8 +417,8 @@ describe.skipIf(!client)("phone numbers for a partner's business", () => {
       });
       const inventory = { listAvailablePhoneNumbers: vi.fn(async () => [{ phoneE164: testNumber(), countryCode: "CA", capabilities: { sms: true, voice: true } }]) };
 
-      // The search offers only the partner's trial number, which needs the owner's verified mobile, so it refuses before it offers one.
-      expect(await refusal(searchBusinessNumberInventory(context, { userId: owner!.userId, businessId, browserTimezone: "America/Toronto", claimTokenSecret: "test-secret" }, inventory))).toMatchObject({ status: 409, code: "phone_verification_required" });
+      // Migration 0261 disables new partner free trial numbers, so Free tier refuses immediately.
+      expect(await refusal(searchBusinessNumberInventory(context, { userId: owner!.userId, businessId, browserTimezone: "America/Toronto", claimTokenSecret: "test-secret" }, inventory))).toMatchObject({ status: 409, code: "partner_number_limit_reached" });
       expect(inventory.listAvailablePhoneNumbers).not.toHaveBeenCalled();
 
       // Its partner is on Free, which includes no number. A claim refuses whichever way it comes, while a direct business on Starter still gets its number.
@@ -569,17 +569,18 @@ describe.skipIf(!client)("the owner's onboarding", () => {
     });
   });
 
-  it("keeps a direct business's own path: the website leads to the number, and only Meet your agent finishes it", async () => {
+  it("keeps a direct business's own path: the website leads to attribution, and only Meet your agent goes to the plans", async () => {
     await rollbackTest(async (tx) => {
       const [owner] = await people(tx, 1);
       const context = { db: tx as unknown as Database };
       const { businessId } = await createBusiness(context, { userId: owner!.userId, name: "Corner Shop", timezone: "UTC", businessType: "test" });
-      // An old tab asking for the phone step gets the number step.
+      // An old tab asking for the phone step gets attribution.
       await advanceOnboardingStage(context, { userId: owner!.userId, businessId, to: "verify_phone" });
-      expect((await getActiveOnboardingState(context.db, owner!.userId, HOST_BRAND_SCOPE)).stage).toBe("phone_number");
-      await expect(advanceOnboardingStage(context, { userId: owner!.userId, businessId, to: "complete" })).rejects.toThrow("Invalid onboarding transition from phone_number to complete.");
+      expect((await getActiveOnboardingState(context.db, owner!.userId, HOST_BRAND_SCOPE)).stage).toBe("attribution");
+      await expect(advanceOnboardingStage(context, { userId: owner!.userId, businessId, to: "complete" })).rejects.toThrow("Invalid onboarding transition from attribution to complete.");
+      vi.stubEnv("HOST_FREE_NUMBER_TRIALS_ENABLED", "true");
       expect(await verifyPhone(tx, { userId: owner!.userId, businessId })).toMatchObject({ approved: true });
-      expect(await getActiveOnboardingState(context.db, owner!.userId, HOST_BRAND_SCOPE)).toEqual({ businessId, stage: "phone_number", steps: DIRECT_STEPS });
+      expect(await getActiveOnboardingState(context.db, owner!.userId, HOST_BRAND_SCOPE)).toEqual({ businessId, stage: "attribution", steps: DIRECT_STEPS });
     });
   });
 });

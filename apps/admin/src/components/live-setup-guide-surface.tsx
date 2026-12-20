@@ -32,7 +32,7 @@ import type { BillingUsageViewModel, PhoneNumberViewModel } from "@/lib/page-vie
 import { formatPhoneNumberDisplay, inferPhoneCountry } from "@/lib/phone";
 import { requestJson } from "@/lib/request-json";
 import { cn } from "@/lib/utils";
-import { isSetupStepDone, numberPath, setupStepOrder, type NumberPath, type SetupGuide, type SetupStep, type SetupStepId } from "@/lib/setup-guide";
+import { isSetupStepDone, isSetupStepSkipped, numberPath, setupStepOrder, type NumberPath, type SetupGuide, type SetupStep, type SetupStepId } from "@/lib/setup-guide";
 import { openTestWindow, useTestWindowReady } from "@/lib/test-window";
 import { useCallSettleRefetch } from "@/lib/use-call-settle-refetch";
 import { useSetupAction } from "@/lib/use-setup-action";
@@ -85,6 +85,7 @@ export function LiveSetupGuideSurface({ businessId }: { businessId: string }) {
   const skippedSteps = useMemo(() => setup.data?.skippedSteps ?? [], [setup.data?.skippedSteps]);
   // Only skipping finishes the hours step: hours themselves hide it.
   const done = useCallback((step: GuideStep) => step.id === "hours" ? skippedSteps.includes("hours") : isSetupStepDone(step as SetupStep, skippedSteps), [skippedSteps]);
+  const isSkipped = useCallback((step: GuideStep) => step.id === "hours" ? skippedSteps.includes("hours") : isSetupStepSkipped(step as SetupStep, skippedSteps), [skippedSteps]);
   // Finished steps move to the top, so what's left reads in order below them.
   const numberList = setup.data?.variant === "number";
   const order = setupStepOrder(setup.data);
@@ -99,7 +100,7 @@ export function LiveSetupGuideSurface({ businessId }: { businessId: string }) {
   // in reach, the forwarding step shows the line it learned, and a skipped
   // number step still offers a number.
   const opens = useCallback((step: GuideStep) => !done(step) || (step.id === "testCall" && Boolean(activation?.lastTestCall)) || (step.id === "forwardCalls" && step.status === "complete") || (step.id === "phoneNumber" && step.status === "skipped"), [activation?.lastTestCall, done]);
-  const completed = steps.filter(done).length;
+  const completed = steps.filter((step) => done(step) && !isSkipped(step)).length;
   const active = steps.find((step) => !done(step))?.id ?? order[0]!;
   // The operator's own pick holds until the current step changes.
   const [picked, setPicked] = useState<{ step: GuideStepId; during: GuideStepId } | null>(null);
@@ -137,10 +138,11 @@ export function LiveSetupGuideSurface({ businessId }: { businessId: string }) {
         <Accordion onValueChange={(value) => { const next = value[0] as GuideStepId | undefined; const step = steps.find((item) => item.id === next); if (step && opens(step)) setPicked({ step: step.id, during: active }); }} value={[openStep]}>
           {steps.map((step) => {
             const finished = done(step);
+            const skipped = isSkipped(step);
             const locked = !opens(step);
             const skipLink = finished ? null : <Button className="h-auto px-0 underline underline-offset-4" disabled={skip.isPending} loading={skip.isPending && skip.variables === step.id} onClick={() => skip.mutate(step.id)} variant="link">{t("setupGuide.skipStep")}</Button>;
             return <AccordionItem key={step.id} value={step.id}>
-              <AccordionTrigger aria-disabled={locked || undefined} className={locked ? "min-h-16 cursor-default px-6 [&_[data-icon=inline-end]]:opacity-0" : "min-h-16 px-6"} tabIndex={locked ? -1 : undefined}><span className="flex min-w-0 items-center gap-4"><StepMarker completed={finished} /><span className={finished ? "truncate type-body-lg text-muted-foreground line-through decoration-muted-foreground/70" : "truncate type-body-lg"}>{t(stepTitleKey(step, skippedSteps))}</span></span></AccordionTrigger>
+              <AccordionTrigger aria-disabled={locked || undefined} className={locked ? "min-h-16 cursor-default px-6 [&_[data-icon=inline-end]]:opacity-0" : "min-h-16 px-6"} tabIndex={locked ? -1 : undefined}><span className="flex min-w-0 items-center gap-4"><StepMarker completed={finished && !skipped} skipped={skipped} /><span className={finished && !skipped ? "truncate type-body-lg text-muted-foreground line-through decoration-muted-foreground/70" : skipped ? "truncate type-body-lg text-muted-foreground" : "truncate type-body-lg"}>{t(stepTitleKey(step, skippedSteps))}</span></span></AccordionTrigger>
               <AccordionContent aria-labelledby="" className="px-6"><div className="flex gap-4"><span className="size-6 shrink-0" /><div className="flex min-w-0 flex-1 flex-col gap-4">
                 {step.id === "fullScan" ? (
                   <>

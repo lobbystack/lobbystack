@@ -20,5 +20,5 @@ export default async function OnboardingPlanPage({ searchParams }: { searchParam
     redirect(`/billing/success${query.size > 0 ? `?${query.toString()}` : ""}`);
   }
   await requireOnboardingStage("/onboarding/plan");
-  return <OnboardingPlanSurface variant="trial" />;
+  return <OnboardingPlanSurface variant="go_live" />;
 }

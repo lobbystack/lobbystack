@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isSetupGuideFinished, isSetupStepDone, numberPath, SETUP_STEP_ORDER, showsSetupGuide, type SetupStep } from "./setup-guide";
+import { isSetupGuideFinished, isSetupStepCompleted, isSetupStepDone, isSetupStepSkipped, numberPath, SETUP_STEP_ORDER, showsSetupGuide, type SetupStep } from "./setup-guide";
 
 const owner = { canSetUp: true, role: "business_owner" };
 
@@ -41,6 +41,16 @@ describe("finishing the guide", () => {
 
   it("ends once every step is skipped, and a step that got done still counts as skipped", () => {
     expect(isSetupGuideFinished({ steps: steps({ sources: "skipped", testCall: "skipped" }), skippedSteps: ["fullScan", "sources", "testCall", "phoneNumber"] })).toBe(true);
+  });
+
+  it("never counts skipped steps as completed", () => {
+    expect(isSetupStepSkipped({ id: "phoneNumber", status: "skipped" }, ["phoneNumber"])).toBe(true);
+    expect(isSetupStepSkipped({ id: "sources", status: "needs setup" }, ["sources"])).toBe(true);
+    expect(isSetupStepSkipped({ id: "sources", status: "complete" }, ["sources"])).toBe(false);
+    expect(isSetupStepCompleted({ id: "phoneNumber", status: "skipped" }, ["phoneNumber"])).toBe(false);
+    expect(isSetupStepCompleted({ id: "sources", status: "complete" }, [])).toBe(true);
+    expect(isSetupStepCompleted({ id: "sources", status: "complete" }, ["sources"])).toBe(true);
+    expect(isSetupStepCompleted({ id: "sources", status: "needs setup" }, [])).toBe(false);
   });
 
   it("holds out while a step needs setup", () => {

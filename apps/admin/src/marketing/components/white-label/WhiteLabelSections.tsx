@@ -218,7 +218,7 @@ export function WhiteLabelTiers({ locale }: SectionProps) {
       cta: { label: t[slug].cta, href: signup, attributes: partnerSignupAttributes(signup, `white_label_tier_${slug}`) },
       features: [
         t.pool(number(tier.poolVoiceSeconds / 60), number(tier.poolChats)),
-        tier.trialNumbers > 0 ? t.trialNumber : t.numbers(number(tier.includedNumbers)),
+        tier.trialNumbers > 0 ? t.trialNumber : tier.includedNumbers > 0 ? t.numbers(number(tier.includedNumbers)) : t.noNumbers,
         tier.paid ? t.customDomain : t.subdomain,
         tier.voiceOverageRatePerMinuteCents !== null && tier.chatOverageRatePerChatCents !== null
           ? t.overage(usd(locale, tier.voiceOverageRatePerMinuteCents), usd(locale, tier.chatOverageRatePerChatCents))

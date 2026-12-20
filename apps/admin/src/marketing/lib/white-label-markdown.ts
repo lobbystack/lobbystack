@@ -37,7 +37,7 @@ export function whiteLabelMarkdown(locale: Locale) {
       tier.voiceOverageRatePerMinuteCents !== null && tier.chatOverageRatePerChatCents !== null
         ? t.overage(usd(locale, tier.voiceOverageRatePerMinuteCents), usd(locale, tier.chatOverageRatePerChatCents))
         : "–"
-    const numbers = tier.trialNumbers > 0 ? t.trialNumber : t.numbers(number(tier.includedNumbers))
+    const numbers = tier.trialNumbers > 0 ? t.trialNumber : tier.includedNumbers > 0 ? t.numbers(number(tier.includedNumbers)) : t.noNumbers
     return `| ${t[slug].name} | ${usd(locale, tier.monthlyChargeCents)}${t.perMonth} | ${tier.annualEffectiveMonthlyChargeCents === null ? "–" : `${usd(locale, Math.round(tier.annualEffectiveMonthlyChargeCents / 100) * 100)}${t.perMonth}`} | ${t.pool(number(tier.poolVoiceSeconds / 60), number(tier.poolChats))} | ${numbers} | ${overage} |`
   })
   const [tierHeading, ...columns] = tableHeadings[locale]

@@ -91,7 +91,7 @@ describe("a number step locked to the browser's country", () => {
   it("keeps the way back to the dashboard after a refused search, and leaves on the first click", async () => {
     const fetchMock = setup("complete", false, false, () => Response.json({ error: "To get a number, choose a plan.", code: "number_trial_unavailable" }, { status: 409 }), null, "CA", true, true);
     expect(await screen.findByText("plans")).toBeTruthy();
-    await userEvent.click(screen.getByRole("button", { name: "number.skipLater" }));
+    await userEvent.click(screen.getByRole("button", { name: "plan.goLive.continueFree" }));
     await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/"));
     expect(fetchMock.mock.calls.filter(([url]) => url.includes("/skip?"))).toHaveLength(1);
   });
@@ -113,16 +113,16 @@ describe("a number step locked to the browser's country", () => {
 });
 
 describe("onboarding number API adapter", () => {
-  it("resumes a provisioning claim after reload, then moves on with the new number", async () => {
+  it("resumes a provisioning claim after reload, then finishes onboarding with the new number", async () => {
     const fetchMock = setup("phone_number", false, true);
     expect(screen.queryByRole("button", { name: "number.select" })).toBeNull();
     expect(screen.queryByRole("button", { name: "number.skipLater" })).toBeNull();
-    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/onboarding/attribution"), { timeout: 2500 });
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/"), { timeout: 2500 });
     expect(fetchMock.mock.calls.every(([url]) => url.includes("/api/phone-numbers?"))).toBe(true);
   });
-  it("moves straight on to attribution once the business has a number", async () => {
+  it("finishes onboarding once the business has a number", async () => {
     const fetchMock = setup("phone_number", true);
-    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/onboarding/attribution"));
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/"));
     expect(fetchMock).not.toHaveBeenCalled();
   });
   it("returns to attribution when revisiting with a number", async () => {
@@ -172,7 +172,7 @@ describe("onboarding number API adapter", () => {
     const fetchMock = setup("phone_number", false, false, undefined, null, "CA", false);
     await userEvent.click(await screen.findByRole("button", { name: "number.skipLater" }));
     await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => url.includes("/skip?"))).toBe(true));
-    expect(navigation.replace).toHaveBeenCalledWith("/onboarding/attribution");
+    expect(navigation.replace).toHaveBeenCalledWith("/");
   });
   it("opens the way on without a number at the start where the time zone points to a country without numbers, with that country chosen", async () => {
     setup("phone_number", false, false, undefined, null, "RS");
@@ -222,7 +222,7 @@ describe("onboarding number API adapter", () => {
     expect(JSON.parse(String((joined as unknown as [string, RequestInit])[1].body))).toEqual({ countryCode: "FR" });
     telemetryRef.current!.expectEvent("web.onboarding.number_waitlist_joined", { businessId: "business-1", countryCode: "FR" });
     await userEvent.click(screen.getByRole("button", { name: "number.country.continue" }));
-    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/onboarding/attribution"));
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/"));
     const skipped = fetchMock.mock.calls.find(([url]) => url.includes("/skip?"));
     expect(JSON.parse(String((skipped as unknown as [string, RequestInit])[1].body))).toEqual({ countryCode: "FR" });
     telemetryRef.current!.expectEvent("web.onboarding.number_skipped", { businessId: "business-1", countryCode: "FR" });
@@ -245,7 +245,7 @@ describe("onboarding number API adapter", () => {
     expect(busy.disabled).toBe(true);
     expect(navigation.replace).not.toHaveBeenCalled();
     await act(async () => { releaseBusinesses(); });
-    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/onboarding/attribution"));
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/"));
     expect(navigation.replace).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls.filter(([url]) => url.includes("/skip?"))).toHaveLength(1);
   });

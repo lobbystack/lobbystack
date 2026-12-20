@@ -35,11 +35,11 @@ export const GET = operatorRoute(async ({ request, userId, businessId, transacti
   const suggestedCountry = countryLocked ? trial.numberCountry : browserNumberCountry(business?.timezone);
   // verifiedPhone lets an owner who comes back see the phone they already verified.
   // trialPhoneRequired: the host's free trial needs this owner's mobile first, so the number step asks for it before the search. A partner's business verifies on its own phone step.
-  // numberRequired: a direct cloud owner goes on without a number only where we sell none, or where the browser's time zone names no country. Self-hosted keeps its skip.
+  // numberRequired: only sanctioned/blocked countries hide the skip control, since skipOnboardingNumber refuses them with 403.
   // registrationCountries: where the business sends the carrier its documents instead of picking a number.
   // trialPhoneCountries: where a free trial's mobile can come from: the trial countries and the registration countries.
   // The number step's first read gives the browser its device cookie, which the search and the claim read.
-  return attachTrialDevice(request, NextResponse.json({ countries: numberCountries(), trialCountries: trialCountries(), trialPhoneCountries: trialPhoneCountries(), suggestedCountry, verifyPhone: trial.verificationNeeded, trialPhoneRequired: trial.verificationNeeded && !business?.partnerId && !trial.partnerMember, trialRefusal, verifiedPhone: verified?.phone ?? null, numberRequired: business?.deploymentMode === "cloud" && trial.refusal !== "number_country_unknown", countryLocked, registrationCountries: numberRegistrationCountries() }));
+  return attachTrialDevice(request, NextResponse.json({ countries: numberCountries(), trialCountries: trialCountries(), trialPhoneCountries: trialPhoneCountries(), suggestedCountry, verifyPhone: trial.verificationNeeded, trialPhoneRequired: trial.verificationNeeded && !business?.partnerId && !trial.partnerMember, trialRefusal, verifiedPhone: verified?.phone ?? null, numberRequired: trial.refusal === "number_country_restricted", countryLocked, registrationCountries: numberRegistrationCountries() }));
 });
 
 // An owner in a country without numbers asks to hear when numbers arrive there.

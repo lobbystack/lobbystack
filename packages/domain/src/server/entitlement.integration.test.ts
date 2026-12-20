@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { billingAccounts, billingUsageEvents, businesses, createDatabaseClient, onboardingPhoneVerifications, phoneNumbers, users, withBusinessTransaction, type Database, type DatabaseTransaction, defaultAgentIdOf } from "@lobbystack/db";
 import { hasLiveEntitlement, type Entitlement } from "@lobbystack/shared";
 
@@ -84,12 +84,12 @@ async function numberStepBusiness(tx: DatabaseTransaction, input: { withNumber?:
 const free: Entitlement = {
   live: false,
   source: "plan",
-  allowance: { voiceSeconds: 1_800, chats: 50, alertSms: 10, outboundAttempts: 2 },
+  allowance: { voiceSeconds: 900, chats: 50, alertSms: 10, outboundAttempts: 2 },
   overage: { enabled: false, currency: "USD", rates: { voiceMinute: 0, chat: 0, alertSms: 0, outboundAttempt: 0 }, capMinor: null },
   poolPartnerId: null,
   includedNumbers: 0,
   includedAgents: 1,
-  concurrentCalls: 5,
+  concurrentCalls: 2,
 };
 const starter = (capMinor: number | null): Entitlement => ({
   live: true,
@@ -192,6 +192,12 @@ async function outcome(attempt: Promise<unknown>): Promise<string> {
 }
 
 describe.skipIf(!testUrl)("number rules per direct plan against dedicated PostgreSQL roles", () => {
+  beforeEach(() => {
+    vi.stubEnv("HOST_FREE_NUMBER_TRIALS_ENABLED", "true");
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
   it.each(numberPlans)("offers and claims numbers on $label as before", async ({ plan, trialOffered, dedicated, trial }) => {
     // Searching on the plan decides between a dedicated number and a free trial.
     await rollbackTest(async (tx) => {
@@ -261,7 +267,7 @@ describe.skipIf(!testUrl)("usage limits per direct plan against dedicated Postgr
       await seedUsage(tx, businessId, "free_cloud", "chat_ai_tokens", 1, 49);
       await seedUsage(tx, businessId, "free_cloud", "outbound_call_attempts", 1, 2);
       await asWorker(tx, businessId, async (inner) => {
-        expect((await getVoiceSecondsLeftInTransaction(inner, { businessId })).seconds).toBe(1_800);
+        expect((await getVoiceSecondsLeftInTransaction(inner, { businessId })).seconds).toBe(900);
         expect(await reserveUsageInTransaction(inner, { businessId, usageKind: "voice_seconds", sourceKey: `voice:${randomUUID()}` })).toMatchObject({ allowed: true, quantity: 300, syncNeeded: false, plan: "free_cloud" });
         expect(await reserveUsageInTransaction(inner, { businessId, usageKind: "alert_sms_segments", sourceKey: `sms:${randomUUID()}`, quantity: 1 })).toMatchObject({ allowed: true, syncNeeded: false });
         expect(await reserveUsageInTransaction(inner, { businessId, usageKind: "alert_sms_segments", sourceKey: `sms:${randomUUID()}`, quantity: 1 })).toMatchObject({ allowed: false, errorCode: "alert_sms_limit_reached" });

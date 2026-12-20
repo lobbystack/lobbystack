@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { asc, eq, sql } from "drizzle-orm";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { agents, billingAccounts, businessMemberships, businesses, businessNotifications, createDatabaseClient, numberTrials, numberWaitlist, onboardingNumberClaimEvents, onboardingPhoneVerifications, outboxMessages, phoneNumbers, productEvents, users, withBusinessTransaction, type Database, type DatabaseTransaction, defaultAgentIdOf } from "@lobbystack/db";
 
 import { numberTrialUsedInTransaction, pruneNumberTrialMarks, convertNumberTrialInTransaction, enqueueRefusedCallForwardRefresh, getNumberTrialState, onboardingNumberTrialOutlook, postNumberReleasedInTransaction, sweepNumberReleases, isNumberTrialEnded, joinNumberWaitlist, keepBusinessNumbersInTransaction, loadNumberTrialEmail, markNumberTrialMinutesExhausted, numberStepRedirect, refreshStaleRefusedCallForwards, resolveNumberFallback, resolveRefusedCallForward, sweepNumberTrial } from "./numberTrials";
@@ -65,7 +65,46 @@ async function as<T>(tx: DatabaseTransaction, role: "lobbystack_app" | "lobbysta
   }
 }
 
+describe.skipIf(!testUrl)("default paid-only host behavior", () => {
+  beforeEach(() => {
+    vi.unstubAllEnvs();
+    delete process.env.HOST_FREE_NUMBER_TRIALS_ENABLED;
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("refuses free trial numbers by default when HOST_FREE_NUMBER_TRIALS_ENABLED is unset", async () => {
+    await rollbackTest(async (tx) => {
+      const userId = randomUUID();
+      await tx.insert(users).values({ id: userId, email: `${userId}@example.invalid`, normalizedEmail: `${userId}@example.invalid`, name: "Sam Lee", emailVerified: true });
+      await tx.execute(sql`set local role lobbystack_app`);
+      const { businessId } = await createBusiness({ db: tx as unknown as Database }, { userId, name: "Paid-only clinic", timezone: "America/Toronto", businessType: "test" });
+      await tx.execute(sql`reset role`);
+      await tx.update(businesses).set({ onboardingStage: "phone_number", deploymentMode: "cloud" }).where(eq(businesses.id, businessId));
+      const owner = { userId, businessId, browserTimezone: toronto, ipCountry: "CA" };
+
+      expect(await as(tx, "lobbystack_app", db => onboardingNumberTrialOutlook({ db }, owner))).toMatchObject({
+        verificationNeeded: false,
+        refusal: "dedicated_number_requires_paid_plan",
+      });
+      expect(await as(tx, "lobbystack_app", db => getNumberTrialState({ db }, owner))).toEqual({ status: "none" });
+      await expect(as(tx, "lobbystack_app", db => searchBusinessNumberInventory({ db }, { ...owner, claimTokenSecret }, inventory))).rejects.toMatchObject({
+        status: 409,
+        code: "number_trial_unavailable",
+        reason: "trial_not_available",
+      });
+    });
+  });
+});
+
 describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles", () => {
+  beforeEach(() => {
+    vi.stubEnv("HOST_FREE_NUMBER_TRIALS_ENABLED", "true");
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
   it("refuses with a 403 when the person lost access after the request checked it, not a server error", async () => {
     await rollbackTest(async (tx) => {
       const userId = randomUUID();
@@ -115,8 +154,8 @@ describe.skipIf(!testUrl)("free trial numbers against dedicated PostgreSQL roles
       });
       const [trial] = await tx.select({ id: numberTrials.id, status: numberTrials.status, endsAt: numberTrials.endsAt }).from(numberTrials).where(eq(numberTrials.businessId, businessId));
       expect(trial?.status).toBe("active");
-      // The attribution question follows the number; the plans come after Meet your agent.
-      expect((await tx.select({ stage: businesses.onboardingStage }).from(businesses).where(eq(businesses.id, businessId)))[0]?.stage).toBe("attribution");
+      // With paid-first onboarding, buying a number finishes onboarding.
+      expect((await tx.select({ stage: businesses.onboardingStage }).from(businesses).where(eq(businesses.id, businessId)))[0]?.stage).toBe("complete");
       expect((await tx.select({ reason: phoneNumbers.reclaimReason }).from(phoneNumbers).where(eq(phoneNumbers.id, phoneNumberId)))[0]?.reason).toBe("trial");
       expect((await tx.select({ transferNumber: agents.transferNumber }).from(agents).where(eq(agents.businessId, businessId)))[0]?.transferNumber).toBe(ownerPhone);
       expect(await as(tx, "lobbystack_app", db => getNumberTrialState({ db }, owner))).toMatchObject({ status: "active", e164: trialNumber, minutesExhausted: false });
@@ -1003,6 +1042,12 @@ describe.skipIf(!testUrl)("the bell's trial and number notifications", () => {
   });
 
   describe("the country numbers come from, decided once", () => {
+    beforeEach(() => {
+      vi.stubEnv("HOST_FREE_NUMBER_TRIALS_ENABLED", "true");
+    });
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
     /** A new account that signs up and creates its workspace from a browser in `browserTimezone`, on `deviceHash`. */
     async function signUp(tx: DatabaseTransaction, browserTimezone: string, deviceHash: string) {
       const userId = randomUUID();
@@ -1125,7 +1170,7 @@ describe.skipIf(!testUrl)("the bell's trial and number notifications", () => {
         await expect(as(tx, "lobbystack_app", db => searchBusinessNumberInventory({ db }, { ...india, ipCountry: "IR", selection: { countryCode: "US", kind: "local" }, claimTokenSecret }, usInventory))).rejects.toMatchObject({ status: 403, reason: "number_country_restricted" });
         await expect(as(tx, "lobbystack_app", db => skipOnboardingNumber({ db }, { ...india, ipCountry: "IR" }))).rejects.toMatchObject({ status: 403, reason: "number_country_restricted" });
         await as(tx, "lobbystack_app", db => skipOnboardingNumber({ db }, india));
-        expect((await tx.select({ stage: businesses.onboardingStage }).from(businesses).where(eq(businesses.id, owner.businessId)))[0]).toEqual({ stage: "attribution" });
+        expect((await tx.select({ stage: businesses.onboardingStage }).from(businesses).where(eq(businesses.id, owner.businessId)))[0]).toEqual({ stage: "complete" });
       });
     });
   });

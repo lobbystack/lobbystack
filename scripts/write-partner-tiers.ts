@@ -22,6 +22,7 @@ type TableCopy = {
   pool: (minutes: string, chats: string) => string;
   /** The trial numbers line, with the count as a number for its plural and formatted for display. */
   trial: (count: number, formatted: string) => string;
+  noNumbers: string;
   noOverage: string;
 };
 
@@ -34,6 +35,7 @@ const copy: Record<DocsLocale, TableCopy> = {
     perYear: (amount, monthly) => `${amount} a year (${monthly} a month)`,
     pool: (minutes, chats) => `${minutes} minutes, ${chats} chats`,
     trial: (count, formatted) => `${formatted} trial ${count === 1 ? "number" : "numbers"} for 14 days`,
+    noNumbers: "0",
     noOverage: "No overage",
   },
   fr: {
@@ -44,6 +46,7 @@ const copy: Record<DocsLocale, TableCopy> = {
     perYear: (amount, monthly) => `${amount} par année (${monthly} par mois)`,
     pool: (minutes, chats) => `${minutes} minutes, ${chats} clavardages`,
     trial: (count, formatted) => `${formatted} ${count === 1 ? "numéro" : "numéros"} d'essai pendant 14 jours`,
+    noNumbers: "0",
     noOverage: "Aucun dépassement",
   },
   es: {
@@ -54,6 +57,7 @@ const copy: Record<DocsLocale, TableCopy> = {
     perYear: (amount, monthly) => `${amount} al año (${monthly} al mes)`,
     pool: (minutes, chats) => `${minutes} minutos, ${chats} chats`,
     trial: (count, formatted) => `${formatted} ${count === 1 ? "número" : "números"} de prueba durante 14 días`,
+    noNumbers: "0",
     noOverage: "Sin excedente",
   },
 };
@@ -91,7 +95,7 @@ export function partnerTiersSnippet(locale: DocsLocale): string {
     const annual = tier.annualChargeCents === null || tier.annualEffectiveMonthlyChargeCents === null
       ? money(t.intl, 0)
       : t.perYear(money(t.intl, tier.annualChargeCents), money(t.intl, tier.annualEffectiveMonthlyChargeCents));
-    const numbers = tier.includedNumbers > 0 ? count(tier.includedNumbers) : t.trial(tier.trialNumbers, count(tier.trialNumbers));
+    const numbers = tier.includedNumbers > 0 ? count(tier.includedNumbers) : tier.trialNumbers > 0 ? t.trial(tier.trialNumbers, count(tier.trialNumbers)) : t.noNumbers;
     const minute = tier.voiceOverageRatePerMinuteCents === null ? t.noOverage : money(t.intl, tier.voiceOverageRatePerMinuteCents);
     const chat = tier.chatOverageRatePerChatCents === null ? t.noOverage : money(t.intl, tier.chatOverageRatePerChatCents);
     const cells = [t.tiers[slug], t.perMonth(money(t.intl, tier.monthlyChargeCents)), annual, t.pool(count(tier.poolVoiceSeconds / 60), count(tier.poolChats)), numbers, minute, chat];

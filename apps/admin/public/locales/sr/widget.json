@@ -26,7 +26,8 @@
     "voiceEnd": "Završi poziv",
     "voiceTranscript": "Glasovni poziv",
     "voiceLive": "Uživo",
-    "leaveDetails": "Ostavite kontakt podatke"
+    "leaveDetails": "Ostavite kontakt podatke",
+    "poweredBy": "Pokreće LobbyStack"
   },
   "lead": {
     "heading": "Kako možemo da Vas kontaktiramo?",

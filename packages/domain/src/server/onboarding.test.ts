@@ -19,10 +19,10 @@ describe("onboarding stages", () => {
     expect(normalizeOnboardingStage("not-a-stage")).toBe("create_business");
   });
 
-  it("reads a direct business's phone step, and the legacy stages before it, as the number step", () => {
+  it("reads a direct business's phone step, and the legacy stages before it, as attribution", () => {
     const direct = { partnerId: null };
     for (const stage of ["verify_phone", "plan", "verify_phone_code", "knowledge", "greeting", "test_call"]) {
-      expect(normalizeOnboardingStage(stage, direct)).toBe("phone_number");
+      expect(normalizeOnboardingStage(stage, direct)).toBe("attribution");
       expect(normalizeOnboardingStage(stage, { partnerId: "partner" })).toBe("verify_phone");
     }
     // The goal question left onboarding too, for everyone.
@@ -31,28 +31,28 @@ describe("onboarding stages", () => {
     expect(resolveOnboardingRoute("goal")).toBe("/onboarding/attribution");
   });
 
-  it("reads the site, picks a number, and ends on Meet your agent", () => {
+  it("reads the site, meets the agent, picks a plan, and claims a number last", () => {
     expect(isValidOnboardingTransition("create_business", "website")).toBe(true);
-    expect(isValidOnboardingTransition("website", "phone_number")).toBe(true);
+    expect(isValidOnboardingTransition("website", "attribution")).toBe(true);
     expect(isValidOnboardingTransition("website", "language")).toBe(true);
-    expect(isValidOnboardingTransition("language", "phone_number")).toBe(true);
+    expect(isValidOnboardingTransition("language", "attribution")).toBe(true);
     expect(isValidOnboardingTransition("website", "verify_phone")).toBe(false);
     expect(isValidOnboardingTransition("language", "verify_phone")).toBe(false);
-    // A business old code left on the phone step goes on to the number.
-    expect(isValidOnboardingTransition("verify_phone", "phone_number")).toBe(true);
-    // A country without numbers skips the number step.
+    // A business old code left on verify_phone goes on to attribution or number.
     expect(isValidOnboardingTransition("verify_phone", "attribution")).toBe(true);
-    expect(isValidOnboardingTransition("phone_number", "attribution")).toBe(true);
-    expect(isValidOnboardingTransition("phone_number_claiming", "attribution")).toBe(true);
-    // The plans come last, after Meet your agent, and lead to Home.
+    expect(isValidOnboardingTransition("verify_phone", "phone_number")).toBe(true);
+    // Meet your agent leads to the Go Live plans; paid plans unlock phone_number, Free finishes.
+    expect(isValidOnboardingTransition("attribution", "meet")).toBe(true);
     expect(isValidOnboardingTransition("meet", "choose_plan")).toBe(true);
+    expect(isValidOnboardingTransition("meet", "complete")).toBe(true);
+    expect(isValidOnboardingTransition("choose_plan", "phone_number")).toBe(true);
     expect(isValidOnboardingTransition("choose_plan", "complete")).toBe(true);
+    expect(isValidOnboardingTransition("phone_number", "complete")).toBe(true);
+    expect(isValidOnboardingTransition("phone_number_claiming", "complete")).toBe(true);
     expect(isValidOnboardingTransition("phone_number_claiming", "choose_plan")).toBe(false);
     expect(isValidOnboardingTransition("choose_plan", "attribution")).toBe(false);
     expect(isValidOnboardingTransition("meet", "choose_plan", { partnerId: "partner", accessLevel: "full" })).toBe(false);
     expect(resolveOnboardingRoute("choose_plan")).toBe("/onboarding/plan");
-    expect(isValidOnboardingTransition("attribution", "meet")).toBe(true);
-    expect(isValidOnboardingTransition("meet", "complete")).toBe(true);
     expect(isValidOnboardingTransition("attribution", "complete")).toBe(false);
     expect(isValidOnboardingTransition("complete", "website")).toBe(false);
   });
@@ -60,7 +60,7 @@ describe("onboarding stages", () => {
   it("skips the business, the number and attribution for a partner's business", () => {
     const partner = { partnerId: "partner", accessLevel: "full" } as const;
     const activity = { ...partner, accessLevel: "activity" } as const;
-    expect(onboardingSteps(null)).toEqual(["create_business", "website", "language", "phone_number", "attribution", "meet", "choose_plan"]);
+    expect(onboardingSteps(null)).toEqual(["create_business", "website", "language", "attribution", "meet", "choose_plan", "phone_number"]);
     expect(onboardingSteps({ partnerId: null, accessLevel: "activity" })).toEqual(onboardingSteps(null));
     expect(onboardingSteps(partner)).toEqual(["website", "language", "verify_phone", "meet"]);
     expect(onboardingSteps(activity)).toEqual(["verify_phone"]);
