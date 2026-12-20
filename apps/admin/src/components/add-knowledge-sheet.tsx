@@ -104,7 +104,7 @@ export function AddKnowledgeSheet({
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="max-h-[calc(100svh-2rem)] grid-rows-[auto_minmax(0,1fr)]">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)]">
         <DialogHeader>
           <DialogTitle>{dialogTitle}</DialogTitle>
         </DialogHeader>
@@ -140,7 +140,7 @@ export function AddKnowledgeSheet({
                 <Textarea
                   aria-describedby={contentMissing ? `${contentId}-error` : undefined}
                   aria-invalid={contentMissing || undefined}
-                  className="max-h-[40svh] min-h-40 overflow-y-auto"
+                  className="max-h-[40dvh] min-h-40 overflow-y-auto"
                   id={contentId}
                   placeholder={t("agent:sections.knowledge.fields.content.placeholder")}
                   value={content}

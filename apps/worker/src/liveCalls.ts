@@ -51,6 +51,8 @@ type AttachRequest = {
   intakeOnly?: boolean;
   /** The language the caller picked before the call, as on the landing site's demo. */
   language?: RuntimeLocale;
+  /** True when the caller bounced back from a recent transfer or SIP forwarding loop. */
+  transferReturned?: boolean;
   /**
    * A retried webhook delivery's re-attach: the call may be under way, so
    * turns are numbered after the saved ones and a call with a transcript gets
@@ -182,6 +184,7 @@ export function parseAttachRequest(raw: string): AttachRequest | undefined {
     ...(typeof body.maxDurationMs === "number" && body.maxDurationMs > 0 ? { maxDurationMs: body.maxDurationMs } : {}),
     ...(body.intakeOnly === true ? { intakeOnly: true } : {}),
     ...(typeof body.language === "string" && (runtimeLocales as readonly string[]).includes(body.language) ? { language: body.language as RuntimeLocale } : {}),
+    ...(body.transferReturned === true ? { transferReturned: true } : {}),
     ...(body.resume === true ? { resume: true } : {}),
   };
 }
@@ -433,13 +436,15 @@ export function createLiveCallHandler(input: { domain: DomainContext; attachLock
       // The tool returns at once with an answer GPT-Live announces; the REFER
       // goes out once the announcement has played, and onTransfer records how it went.
       ...(phone ? {
-        transfer: async (destination: string) => {
-          // Checked before reserving, so a skipped transfer neither uses an attempt
-          // nor overwrites the state of the transfer already under way.
-          if (!controller?.canTransfer() || !(await prepareLiveCallTransfer(input.domain, { ...call, destination }))) return false;
-          // False when the call started ending meanwhile, so GPT-Live doesn't announce a transfer.
-          return controller.transferAfterAnnouncement(`tel:${destination}`);
-        },
+        ...(!request.transferReturned ? {
+          transfer: async (destination: string) => {
+            // Checked before reserving, so a skipped transfer neither uses an attempt
+            // nor overwrites the state of the transfer already under way.
+            if (!controller?.canTransfer() || !(await prepareLiveCallTransfer(input.domain, { ...call, destination }))) return false;
+            // False when the call started ending meanwhile, so GPT-Live doesn't announce a transfer.
+            return controller.transferAfterAnnouncement(`tel:${destination}`);
+          },
+        } : {}),
         // Keypad presses reach only this sideband, so the controller takes the PIN.
         collectPasscode: async (check: KeypadPasscodeCheck) => controller?.collectPasscode(check) ?? false,
       } : {}),
@@ -462,6 +467,7 @@ export function createLiveCallHandler(input: { domain: DomainContext; attachLock
           callControl,
           ...(request.callerPhone ? { callerPhone: request.callerPhone } : {}),
           ...(request.intakeOnly ? { intakeOnly: true } : {}),
+          ...(request.transferReturned ? { transferReturned: true } : {}),
         },
         directToolAnswers: true,
         structuredLiveAnswers,
@@ -482,7 +488,7 @@ export function createLiveCallHandler(input: { domain: DomainContext; attachLock
       };
       // A recovered call, or one with a saved transcript, is already under
       // way, so the greeting fallback must not fire.
-      return { agent, callerDone, callerLeaving, language: liveLanguage(snapshot), ...(phone && normalizeAppointmentChangePolicy(snapshot.appointmentChangePolicy).verificationMode === "passcode_required" ? { maskKeypad: true } : {}), ...(recovery || saved > 0 ? {} : { greeting: snapshot.greeting }) };
+      return { agent, callerDone, callerLeaving, language: liveLanguage(snapshot), ...(phone && normalizeAppointmentChangePolicy(snapshot.appointmentChangePolicy).verificationMode === "passcode_required" ? { maskKeypad: true } : {}), ...(recovery || saved > 0 ? {} : request.transferReturned ? { returnedTransferOpening: true } : { greeting: snapshot.greeting }) };
     });
 
     const finish = async (summary: LiveCallSummary) => {

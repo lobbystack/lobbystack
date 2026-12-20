@@ -104,6 +104,20 @@ describe("LiveCallController greeting", () => {
     expect(greetingEvents[0]).toMatchObject({ step: "sent", trigger: "start", attempt: 1 });
   });
 
+  it("opens with a returned-transfer apology instead of the business greeting", async () => {
+    fakeTimers();
+    const { socket } = setup({ setup: Promise.resolve({ agent: { generate: vi.fn() } as never, language: "French", returnedTransferOpening: true }) });
+    socket.socket.emit("open");
+    startSession(socket);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(greetings(socket)).toEqual([expect.objectContaining({
+      type: "session.commentary.append",
+      delegation_id: null,
+      event_id: "greeting_1",
+      content: "Start the conversation now in French: briefly apologize, say nobody was available to take the transfer right now, and offer to take a message, then stop and listen to the caller.",
+    })]);
+  });
+
   // On calls from October 3 to 8, GPT-Live acknowledged greeting commands it
   // never spoke. One it did follow was spoken within 4 seconds of the acknowledgment.
   it("sends the command again after each acknowledged one goes unspoken, up to three commands", async () => {

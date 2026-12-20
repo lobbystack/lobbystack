@@ -49,7 +49,7 @@ export function toolUse(name: string): { kind: ToolKind; progress: string } {
 }
 
 /** What the decision reads from a conversation: the same fields the tools get. */
-export type Conversation = Pick<AgentToolContext, "channel" | "callerPhone" | "callId" | "intakeOnly" | "testChat" | "callControl" | "conversationId" | "liveChat">;
+export type Conversation = Pick<AgentToolContext, "channel" | "callerPhone" | "callId" | "intakeOnly" | "testChat" | "callControl" | "conversationId" | "liveChat" | "transferReturned">;
 
 export type Capabilities = {
   /** The tools the agent gets. */
@@ -198,13 +198,16 @@ function employeeGuidance(snapshot: BusinessContextSnapshot, booking: BookingMod
     : `Callers can ask for a specific employee: ${names}. Ask whether the caller would like one, and include their choice in the request's notes.`;
 }
 
+// A caller who bounced back from a transfer must not be sent into another loop.
+const RETURNED_TRANSFER_GUIDANCE = "This caller was just transferred to the team and bounced back because nobody was available. Apologize briefly, say nobody was available right now, do not try to transfer again even if a business rule or instruction says to, and offer to take a message so the team can follow up.";
+
 /**
  * Which tools the agent gets on a conversation, what its instructions say
  * about them, and what GPT-Live hears the backend can do. Every place that
  * offers or describes a tool reads this one decision.
  */
 export function agentCapabilities(snapshot: BusinessContextSnapshot, conversation: Conversation): Capabilities {
-  const { channel, callerPhone, callControl, intakeOnly, testChat } = conversation;
+  const { channel, callerPhone, callControl, intakeOnly, testChat, transferReturned } = conversation;
   // Prospect demos only answer questions and take messages: no booking, no
   // transfers. Test chats only answer questions.
   const booking: BookingMode = intakeOnly || testChat ? "off" : normalizeBookingMode(snapshot.bookingMode);
@@ -218,7 +221,7 @@ export function agentCapabilities(snapshot: BusinessContextSnapshot, conversatio
   // phone call's controls can take.
   const keypadPin = changePolicy.verificationMode === "passcode_required";
   // The transfer tool still checks the rules for each request, such as on_urgent.
-  const transfers = !intakeOnly && !testChat && takesTransfers(snapshot);
+  const transfers = !intakeOnly && !testChat && !transferReturned && takesTransfers(snapshot);
   const callerTextable = channel === "voice" && canTextNumber(snapshot.contactChannels?.smsNumber, callerPhone);
   // Browser calls and website chats have no trusted caller number.
   const changes = Boolean(callerPhone) && (cancels || reschedules) && (!keypadPin || Boolean(callControl?.collectPasscode));
@@ -306,7 +309,7 @@ export function agentCapabilities(snapshot: BusinessContextSnapshot, conversatio
       // With live chat on, someone from the team can join the chat instead.
       offered.requestTeamMember
         ? LIVE_CHAT_GUIDANCE
-        : testChat ? "" : channel === "voice" ? "Transfer to a person only when the transfer rules allow it; otherwise offer to take a message." : webPersonRule(snapshot, channel),
+        : testChat ? "" : channel === "voice" ? (transferReturned ? RETURNED_TRANSFER_GUIDANCE : "Transfer to a person only when the transfer rules allow it; otherwise offer to take a message.") : webPersonRule(snapshot, channel),
       offered.transferCall && phone && snapshot.employees?.length
         ? "When the caller asks to speak with a specific employee, pass that employee's name as employeeName to transferCall."
         : "",
@@ -338,7 +341,7 @@ export function agentCapabilities(snapshot: BusinessContextSnapshot, conversatio
       "- Ending the call: hang up when the caller is done, or on a spam or abusive call.",
     ].filter(Boolean),
     // After the business's own rules and instructions, which may say to transfer.
-    livePersonRule: channel === "web_voice" ? webPersonRule(snapshot, channel, true) : "",
+    livePersonRule: channel === "web_voice" ? webPersonRule(snapshot, channel, true) : transferReturned ? RETURNED_TRANSFER_GUIDANCE : "",
     liveKeypadPinRule: changeVerbs && keypadPin ? LIVE_KEYPAD_PIN_RULE : "",
   };
 }

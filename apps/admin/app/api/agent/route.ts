@@ -1,8 +1,8 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 import { readAgentSettingsChange, requireActiveAgentInTransaction, saveAgentSettingsInTransaction, staffFirstBlockInTransaction, updateBusinessInTransaction, withBusinessProfile } from "@lobbystack/domain";
-import { agents, businesses, defaultAgentOf, inOrder } from "@lobbystack/db";
+import { agents, businesses, defaultAgentOf, inOrder, phoneNumbers } from "@lobbystack/db";
 import { isUuid, normalizeRuntimeLocale } from "@lobbystack/shared";
 import { jsonError } from "@/lib/api-helpers";
 import { operatorRoute } from "@/lib/operator-request";
@@ -16,12 +16,14 @@ export const GET = operatorRoute(async ({ request, businessId, transaction }) =>
   return NextResponse.json(await transaction(async (tx) => {
     const agent = agentId ? await requireActiveAgentInTransaction(tx, businessId, agentId) : undefined;
     const staffFirstBlock = await staffFirstBlockInTransaction(tx, businessId, agent?.id);
-    const [business, profile] = await inOrder([
+    const [business, profile, activeNumbers] = await inOrder([
       () => tx.select({ id: businesses.id, name: businesses.name, timezone: businesses.timezone, defaultLocale: businesses.defaultLocale, teamLocale: businesses.teamLocale, currency: businesses.currency }).from(businesses).where(eq(businesses.id, businessId)).limit(1),
       () => agent ? [agent] : tx.select().from(agents).where(defaultAgentOf(businessId)).limit(1),
+      () => tx.select({ forwardedFrom: phoneNumbers.forwardedFromE164 }).from(phoneNumbers).where(and(eq(phoneNumbers.businessId, businessId), eq(phoneNumbers.status, "active"), ...(agent ? [eq(phoneNumbers.agentId, agent.id)] : []))),
     ]);
+    const forwardedFromNumbers = [...new Set(activeNumbers.flatMap((row) => row.forwardedFrom ? [row.forwardedFrom] : []))];
     // The agent's settings carry the business profile (its summary columns), which every agent shares.
-    return { business: business[0] ?? null, profile: profile[0] ? await withBusinessProfile(tx, profile[0]) : null, staffFirstBlock };
+    return { business: business[0] ?? null, profile: profile[0] ? await withBusinessProfile(tx, profile[0]) : null, staffFirstBlock, forwardedFromNumbers };
   }));
 });
 

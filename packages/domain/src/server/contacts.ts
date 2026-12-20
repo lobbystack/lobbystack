@@ -272,7 +272,7 @@ export async function deleteContact(
       () => tx.select({ id: appointments.id }).from(appointments).where(and(eq(appointments.businessId, input.businessId), eq(appointments.contactId, input.contactId))).limit(1),
     ]);
     if (linkedCalls.length || linkedConversations.length || linkedAppointments.length) {
-      throw Object.assign(new Error("This contact can't be deleted because it still has linked conversations or appointments."), { status: 409 });
+      throw Object.assign(new Error("This contact can't be deleted because it still has linked conversations or appointments."), { status: 409, code: "contact_has_activity" });
     }
     await tx.delete(contacts).where(and(eq(contacts.id, input.contactId), eq(contacts.businessId, input.businessId)));
     await enqueueOutbox(tx, { topic: "realtime.publish", businessId: input.businessId, aggregateType: "contact", aggregateId: input.contactId, dedupeKey: `contact:${input.contactId}:deleted`, payload: { type: "conversation.updated", entityId: input.contactId } });

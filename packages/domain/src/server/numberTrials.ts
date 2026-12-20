@@ -130,21 +130,25 @@ export async function trialTransferNumber(context: DomainContext, input: { busin
 
 const E164 = /^\+[1-9]\d{6,14}$/;
 
-export type TransferNumberRefusal = "transfer_country_unsupported" | "transfer_number_type_unsupported" | "trial_transfer_locked" | "trial_transfer_us_canada_only";
+export type TransferNumberRefusal = "transfer_country_unsupported" | "transfer_number_type_unsupported" | "transfer_number_own_line" | "trial_transfer_locked" | "trial_transfer_us_canada_only";
 
 /**
  * Why calls to this business can't go to this number, or null when they can.
  * Every number calls leave for goes by it: the transfer numbers, the staff
  * phone and the forward when the agent can't answer. The number must be in a
- * country Twilio lets us call and not a premium-rate, shared-cost or personal
- * number. During a free number trial, it must be the mobile the trial's
- * claimer verified; a trial without one allows ordinary US, Canadian and
- * Puerto Rican numbers and mobiles verified in this business, so a trial
- * can't send calls abroad on our account.
+ * country Twilio lets us call, not a premium-rate, shared-cost or personal
+ * number, and not one of this business's own LobbyStack numbers. During a free
+ * number trial, it must be the mobile the trial's claimer verified; a trial
+ * without one allows ordinary US, Canadian and Puerto Rican numbers and
+ * mobiles verified in this business, so a trial can't send calls abroad on our
+ * account.
  */
 export async function transferNumberRefusalInTransaction(tx: DatabaseTransaction, input: { businessId: string; phone: string }): Promise<TransferNumberRefusal | null> {
   const refusal = transferPhoneRefusal(input.phone);
   if (refusal) return refusal === "country" ? "transfer_country_unsupported" : "transfer_number_type_unsupported";
+  // Sending a call to the business's own LobbyStack line would loop back to the agent.
+  const own = await tx.select({ id: phoneNumbers.id }).from(phoneNumbers).where(and(eq(phoneNumbers.businessId, input.businessId), eq(phoneNumbers.e164, input.phone), inArray(phoneNumbers.status, ["active", "provisioning"]))).limit(1);
+  if (own.length) return "transfer_number_own_line";
   const trial = (await tx.select({ verifiedPhone: numberTrials.verifiedPhone }).from(numberTrials).where(and(eq(numberTrials.businessId, input.businessId), inArray(numberTrials.status, ["reserved", "active", "ended"]))).limit(1))[0];
   if (!trial) return null;
   if (trial.verifiedPhone) return input.phone === trial.verifiedPhone ? null : "trial_transfer_locked";
@@ -162,6 +166,7 @@ export async function transferNumberRefusal(context: DomainContext, input: { bus
 const TRANSFER_REFUSAL_ERRORS: Record<TransferNumberRefusal, { status: number; message: string }> = {
   transfer_country_unsupported: { status: 400, message: "Your agent can't transfer calls to this country yet." },
   transfer_number_type_unsupported: { status: 400, message: "Calls can't transfer to premium-rate, shared-cost or personal numbers." },
+  transfer_number_own_line: { status: 400, message: "The transfer number can't be your LobbyStack number." },
   trial_transfer_locked: { status: 409, message: "During the free trial, calls can only transfer to the mobile of the person who claimed the trial." },
   trial_transfer_us_canada_only: { status: 409, message: "During the free trial, calls can only transfer to US and Canadian numbers or a mobile verified in this business." },
 };

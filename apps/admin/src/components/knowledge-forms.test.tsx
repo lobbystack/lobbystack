@@ -37,13 +37,13 @@ describe("restored knowledge dialogs", () => {
     fireEvent.change(textarea, { target: { value: content } });
     // The textarea stops growing and scrolls, and the fields scroll inside the
     // dialog while the footer with the save button sits outside them.
-    expect(textarea.className).toMatch(/\bmax-h-\[40svh\]/);
+    expect(textarea.className).toMatch(/\bmax-h-\[40dvh\]/);
     expect(textarea.className).toMatch(/\boverflow-y-auto\b/);
     const scrollArea = textarea.closest(".overflow-y-auto:not(textarea)");
     const button = screen.getByRole("button", { name: "agent:actions.add" });
     expect(scrollArea).toBeTruthy();
     expect(scrollArea!.contains(button)).toBe(false);
-    expect(screen.getByRole("dialog").className).toMatch(/max-h-\[calc\(100svh-2rem\)\]/);
+    expect(screen.getByRole("dialog").className).toMatch(/max-h-\[calc\(100dvh-2rem\)\]/);
     await userEvent.click(button);
     expect(save).toHaveBeenCalledWith({ title: "Policies", content: content.trim(), tags: [], priority: 75, active: true });
   });

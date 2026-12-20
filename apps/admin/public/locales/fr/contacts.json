@@ -34,6 +34,7 @@
       "deleteConfirm": "Supprimer le contact",
       "deleteCancel": "Annuler",
       "deleteFailed": "Impossible de supprimer le contact.",
+      "deleteBlockedHasActivity": "Un contact avec des appels, messages ou rendez-vous ne peut pas être supprimé.",
       "editContact": "Modifier"
     }
   },

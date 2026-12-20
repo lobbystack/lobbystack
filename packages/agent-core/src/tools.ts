@@ -83,6 +83,8 @@ export type AgentToolContext = {
   callControl?: CallControl;
   /** Prospect demos only answer questions and take messages: no booking, no transfers. */
   intakeOnly?: boolean;
+  /** The caller bounced back from a recent transfer or SIP forwarding loop, so transfers stay off for this call. */
+  transferReturned?: boolean;
   /**
    * A chat in the dashboard's test window: the agent answers as on the website
    * but keeps only the read-only tools, so nothing it says changes anything.

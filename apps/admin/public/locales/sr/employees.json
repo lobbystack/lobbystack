@@ -48,6 +48,7 @@
         "country": "Država",
         "hint": "Opciono. Pozivaoci koji traže ovog zaposlenog prebacuju se ovde.",
         "invalid": "Unesite ispravan broj telefona.",
+        "ownLine": "Koristite drugi broj. Ovo je broj vašeg agenta.",
         "exists": "Zaposleni sa ovim brojem telefona već postoji.",
         "trialLocked": "Tokom besplatne probe pozivi se prebacuju samo na verifikovani mobilni.",
         "countryUnsupported": "Agent još ne može da prebacuje pozive na brojeve u ovoj zemlji.",

@@ -1,7 +1,7 @@
-import { and, count, asc, desc, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, count, asc, desc, eq, gte, ilike, inArray, isNull, ne, or, sql } from "drizzle-orm";
 
 import { appointments, billingUsageEvents, calls, contacts, conversations, conversationSessions, defaultAgentIdOf, enqueueOutbox, inboxItems, inOrder, phoneNumbers, services, staff, storageObjects, transcripts, withBusinessTransaction, type DatabaseTransaction, type NewOutboxMessage } from "@lobbystack/db";
-import { APPOINTMENT_REQUESTS, billableVoiceSeconds, CANCELLATION_REQUEST, isNonBillableCallDisposition, RESCHEDULE_REQUEST } from "@lobbystack/shared";
+import { APPOINTMENT_REQUESTS, billableVoiceSeconds, CANCELLATION_REQUEST, isNonBillableCallDisposition, MAX_PHONE_CALL_MS, RESCHEDULE_REQUEST } from "@lobbystack/shared";
 import { getPostHogDistinctIdForBusinessSystem, type TelemetryEventName, type TelemetryProperties } from "@lobbystack/telemetry";
 
 import { requireBusinessMembership } from "../authz";
@@ -89,6 +89,36 @@ function callAgentId(input: { businessId: string; transport: string; to: string 
   return sql<string | null>`coalesce((select agent_id from public.phone_numbers where business_id = ${input.businessId}::uuid and e164 = ${input.to} and status not in ('reclaimed', 'released') limit 1), ${defaultAgentIdOf(input.businessId)})`;
 }
 
+/** How long after a transfer a returning call from the same number counts as a transfer loop bounce-back. */
+export const RECENT_TRANSFER_RETURN_WINDOW_MS = 90_000;
+
+/**
+ * Whether this contact already had a phone call referred (or still actively
+ * preparing a transfer) within the bounce-back window. Only call this when the
+ * caller has a real phone number, never for withheld caller IDs.
+ */
+export async function hasRecentTransferForContactInTransaction(
+  tx: DatabaseTransaction,
+  input: { businessId: string; contactId: string; excludeCallId?: string; includeCompleted?: boolean; now?: Date },
+): Promise<boolean> {
+  const now = input.now ?? new Date();
+  const since = new Date(now.getTime() - RECENT_TRANSFER_RETURN_WINDOW_MS);
+  const startedSince = new Date(now.getTime() - MAX_PHONE_CALL_MS - RECENT_TRANSFER_RETURN_WINDOW_MS);
+  const states = input.includeCompleted ? ["referred", "completed"] : ["referred"];
+  const rows = await tx.select({ id: calls.id }).from(calls).where(and(
+    eq(calls.businessId, input.businessId),
+    gte(calls.startedAt, startedSince),
+    eq(calls.contactId, input.contactId),
+    eq(calls.transport, "voice"),
+    ...(input.excludeCallId ? [ne(calls.id, input.excludeCallId)] : []),
+    or(
+      and(inArray(calls.transferState, states), gte(calls.updatedAt, since)),
+      and(eq(calls.transferState, "preparing"), isNull(calls.endedAt), gte(calls.updatedAt, since)),
+    ),
+  )).limit(1);
+  return rows.length > 0;
+}
+
 export async function startCall(
   context: DomainContext,
   input: {
@@ -120,7 +150,8 @@ export async function startCall(
     /** The INVITE's SIP Call-ID, which a carrier's retry of a refused call repeats. */
     sipCallId?: string;
   },
-): Promise<{ callId: string; conversationId: string; contactId: string; agentId?: string; duplicate: boolean; blocked: boolean; webCallMaxDurationMs?: number; reservedSeconds?: number }> {
+): Promise<{ callId: string; conversationId: string; contactId: string; agentId?: string; duplicate: boolean; blocked: boolean; recentTransfer?: boolean; webCallMaxDurationMs?: number; reservedSeconds?: number }> {
+  const hasCallerPhone = input.transport === "voice" && Boolean(input.from && input.from !== "web");
   const startCallInTransaction = async (tx: DatabaseTransaction) => {
     // First, so calls arriving together for a business on a limited plan queue
     // here, and a retried delivery waits for its first one before it looks.
@@ -129,10 +160,14 @@ export async function startCall(
     const existing = await tx.select({ id: calls.id, conversationId: calls.conversationId, contactId: calls.contactId, agentId: calls.agentId, webCallMaxDurationMs: calls.webCallMaxDurationMs }).from(calls).where(and(eq(calls.provider, input.provider), eq(calls.providerCallId, input.providerCallId))).limit(1);
     if (existing[0]?.conversationId && existing[0]?.contactId) {
       const contact = (await tx.select({ operatorBlockedAt: contacts.operatorBlockedAt }).from(contacts).where(and(eq(contacts.id, existing[0].contactId), eq(contacts.businessId, input.businessId))).limit(1))[0];
+      const blocked = Boolean(contact?.operatorBlockedAt);
+      const recentTransfer = hasCallerPhone && !blocked
+        ? await hasRecentTransferForContactInTransaction(tx, { businessId: input.businessId, contactId: existing[0].contactId, excludeCallId: existing[0].id })
+        : false;
       // A retried phone call gets what it has reserved so far, top-ups included.
       const reservation = input.transport === "web_voice" ? undefined : (await tx.select({ quantity: billingUsageEvents.quantity }).from(billingUsageEvents).where(and(eq(billingUsageEvents.businessId, input.businessId), eq(billingUsageEvents.sourceKey, `voice:${existing[0].id}`))).limit(1))[0];
       // The agent the first delivery answered as, even if the number has moved since.
-      return { callId: existing[0].id, conversationId: existing[0].conversationId, contactId: existing[0].contactId, ...(existing[0].agentId ? { agentId: existing[0].agentId } : {}), duplicate: true, blocked: Boolean(contact?.operatorBlockedAt), ...(existing[0].webCallMaxDurationMs !== null ? { webCallMaxDurationMs: existing[0].webCallMaxDurationMs } : {}), ...(reservation ? { reservedSeconds: reservation.quantity } : {}) };
+      return { callId: existing[0].id, conversationId: existing[0].conversationId, contactId: existing[0].contactId, ...(existing[0].agentId ? { agentId: existing[0].agentId } : {}), duplicate: true, blocked, ...(recentTransfer ? { recentTransfer: true } : {}), ...(existing[0].webCallMaxDurationMs !== null ? { webCallMaxDurationMs: existing[0].webCallMaxDurationMs } : {}), ...(reservation ? { reservedSeconds: reservation.quantity } : {}) };
     }
     const caller = existing[0]?.contactId ? undefined : await findOrCreateCallContactInTransaction(tx, { businessId: input.businessId, from: input.from });
     const contactId = existing[0]?.contactId ?? caller?.contactId;
@@ -220,7 +255,10 @@ export async function startCall(
       dedupeKey: `call:${callId}:started`,
       payload: { type: "call.started", entityId: callId, revision: 0 },
     });
-    return { callId, conversationId, contactId, ...(agentId ? { agentId } : {}), duplicate: false, blocked, ...(webCallMaxDurationMs !== undefined ? { webCallMaxDurationMs } : {}), ...(reservedSeconds !== undefined ? { reservedSeconds } : {}) };
+    const recentTransfer = hasCallerPhone && !blocked
+      ? await hasRecentTransferForContactInTransaction(tx, { businessId: input.businessId, contactId, excludeCallId: callId })
+      : false;
+    return { callId, conversationId, contactId, ...(agentId ? { agentId } : {}), duplicate: false, blocked, ...(recentTransfer ? { recentTransfer: true } : {}), ...(webCallMaxDurationMs !== undefined ? { webCallMaxDurationMs } : {}), ...(reservedSeconds !== undefined ? { reservedSeconds } : {}) };
   };
   let result: Awaited<ReturnType<typeof startCallInTransaction>>;
   try {

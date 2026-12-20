@@ -348,6 +348,28 @@ describe("createLiveCallHandler", () => {
     expect(mocks.controllers_.at(-1)!.transferAfterAnnouncement).not.toHaveBeenCalled();
   });
 
+  it("disables transfers and opens with the returned-transfer apology on a fresh bounced call", async () => {
+    vi.stubEnv("LIVE_PROTOTYPE_ENABLED", "true");
+    vi.stubEnv("INTERNAL_SERVICE_TOKEN", "token");
+    vi.stubEnv("OPENAI_API_KEY", "sk-test");
+    mocks.snapshot.mockResolvedValue({ businessId: "biz_1", greeting: "Hi" });
+    const handler = createLiveCallHandler({ domain: { db: {} as never } });
+    await handler.handle(attachRequest({ sessionId: "live_returned", businessId: "biz_1", callId: "call_ret", channel: "voice", transferReturned: true }), response());
+    const controller = mocks.controllers_.at(-1)!;
+    const context = (mocks.createConversationAgent.mock.lastCall![0] as { context: { transferReturned?: boolean; callControl: object } }).context;
+    expect(context.transferReturned).toBe(true);
+    expect(context.callControl).not.toHaveProperty("transfer");
+    const setup = await (controller.options.setup as Promise<Record<string, unknown>>);
+    expect(setup.returnedTransferOpening).toBe(true);
+    expect(setup).not.toHaveProperty("greeting");
+
+    mocks.lastLiveCallSequence.mockResolvedValueOnce(3);
+    await handler.handle(attachRequest({ sessionId: "live_returned_resume", businessId: "biz_1", callId: "call_ret_2", channel: "voice", transferReturned: true, resume: true }), response());
+    const resumedSetup = await (mocks.controllers_.at(-1)!.options.setup as Promise<Record<string, unknown>>);
+    expect(resumedSetup).not.toHaveProperty("returnedTransferOpening");
+    expect(resumedSetup).not.toHaveProperty("greeting");
+  });
+
   it("reserves no transfer attempt while another transfer is under way or the call is ending", async () => {
     vi.stubEnv("LIVE_PROTOTYPE_ENABLED", "true");
     vi.stubEnv("INTERNAL_SERVICE_TOKEN", "token");
@@ -1140,5 +1162,11 @@ describe("parseAttachRequest", () => {
 
   it("marks a retried delivery's attach as a resume", () => {
     expect(parseAttachRequest(JSON.stringify({ sessionId: "live_1", businessId: "biz_1", callId: "call_1", channel: "voice", resume: true }))).toMatchObject({ resume: true });
+  });
+
+  it("keeps transferReturned only when it is boolean true", () => {
+    const attach = { sessionId: "live_1", businessId: "biz_1", callId: "call_1", channel: "voice" };
+    expect(parseAttachRequest(JSON.stringify({ ...attach, transferReturned: true }))).toMatchObject({ transferReturned: true });
+    expect(parseAttachRequest(JSON.stringify({ ...attach, transferReturned: "yes" }))).not.toHaveProperty("transferReturned");
   });
 });

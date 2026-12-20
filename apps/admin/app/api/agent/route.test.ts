@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const fixture = vi.hoisted(() => ({ insert: vi.fn(), conflict: vi.fn(), update: vi.fn(), businessUpdate: vi.fn(), enqueue: vi.fn(), business: {} as Record<string, unknown>, profile: undefined as Record<string, unknown> | undefined }));
+const fixture = vi.hoisted(() => ({ insert: vi.fn(), conflict: vi.fn(), update: vi.fn(), businessUpdate: vi.fn(), enqueue: vi.fn(), business: {} as Record<string, unknown>, profile: undefined as Record<string, unknown> | undefined, phoneNumbers: [] as Array<{ forwardedFrom: string | null }> }));
 vi.mock("@/lib/operator-request", () => import("@/lib/operator-request.fake"));
 vi.mock("@lobbystack/db", async (original) => ({ ...await original<typeof import("@lobbystack/db")>(), enqueueOutbox: fixture.enqueue }));
 const domain = vi.hoisted(() => ({ requireActiveAgentInTransaction: vi.fn(), staffFirstBlockInTransaction: vi.fn() }));
 vi.mock("@lobbystack/domain", async (original) => ({ ...await original<typeof import("@lobbystack/domain")>(), ...domain }));
-import { agents, businesses } from "@lobbystack/db";
+import { agents, businesses, phoneNumbers } from "@lobbystack/db";
 import { defaultGreeting, runtimeLocales } from "@lobbystack/shared";
 import { fakeOperator, resetFakeOperator } from "@/lib/operator-request.fake";
 import { GET, PATCH } from "./route";
@@ -15,8 +15,9 @@ beforeEach(() => {
   resetFakeOperator();
   fixture.business = { name: "Clinic", defaultLocale: "en" };
   fixture.profile = undefined;
+  fixture.phoneNumbers = [];
   fakeOperator.tx = {
-    select: () => ({ from: (table: unknown) => ({ where: () => ({ limit: async () => table === agents ? (fixture.profile ? [{ id: "profile", ...fixture.profile }] : []) : [fixture.business], for: async () => [{ timezone: "America/Toronto", ...fixture.business }], orderBy: async () => [] }) }) }),
+    select: () => ({ from: (table: unknown) => ({ where: () => table === phoneNumbers ? Promise.resolve(fixture.phoneNumbers) : ({ limit: async () => table === agents ? (fixture.profile ? [{ id: "profile", ...fixture.profile }] : []) : [fixture.business], for: async () => [{ timezone: "America/Toronto", ...fixture.business }], orderBy: async () => [] }) }) }),
     // A business without an agent gets one from the defaults; one with an agent has it updated, which `conflict` records.
     insert: () => ({ values: (value: unknown) => { fixture.insert(value); return { onConflictDoNothing: () => ({ returning: async () => [{ id: "profile", updatedAt: new Date(0) }] }) }; } }),
     update: (table: unknown) => ({ set: (value: unknown) => { fixture.update(value); if (table === agents) fixture.conflict(value); if (table === businesses) fixture.businessUpdate(value); return { where: () => ({ returning: async () => [table === agents ? { id: "profile", updatedAt: new Date(0) } : { id: "business" }] }) }; } }),
@@ -29,8 +30,9 @@ const get = (query = "") => GET(new Request(`http://localhost:3000/api/agent${qu
 describe("reading one agent's settings", () => {
   it("reads the default agent without an agentId, as before", async () => {
     fixture.profile = { greeting: "Default here" };
+    fixture.phoneNumbers = [{ forwardedFrom: "+14165550101" }, { forwardedFrom: null }, { forwardedFrom: "+14165550101" }];
     domain.staffFirstBlockInTransaction.mockResolvedValue(null);
-    expect(await (await get()).json()).toMatchObject({ business: { name: "Clinic" }, profile: { id: "profile", greeting: "Default here" }, staffFirstBlock: null });
+    expect(await (await get()).json()).toMatchObject({ business: { name: "Clinic" }, profile: { id: "profile", greeting: "Default here" }, staffFirstBlock: null, forwardedFromNumbers: ["+14165550101"] });
     expect(domain.requireActiveAgentInTransaction).not.toHaveBeenCalled();
     expect(domain.staffFirstBlockInTransaction).toHaveBeenCalledWith(expect.anything(), "business", undefined);
   });

@@ -91,7 +91,7 @@ export function DashboardFeedbackDialog({ businessId, onOpenChange, open }: Feed
                 placeholder={t("feedback.placeholder")}
                 rows={4}
                 value={message}
-                className="min-h-28"
+                className="max-h-[40dvh] min-h-28 overflow-y-auto"
               />
             </Field>
           </FieldGroup>

@@ -10,10 +10,12 @@ const mocks = vi.hoisted(() => ({
   releaseCallTexts: vi.fn(),
   transferNumberRefusal: vi.fn(),
   storedCarrierCall: vi.fn(),
+  currentCallContact: vi.fn(),
+  hasRecentTransfer: vi.fn(),
   enqueueOutbox: vi.fn(),
 }));
 
-vi.mock("./voice", () => ({ completeCall: mocks.completeCall, setTransferState: mocks.setTransferState, startCall: mocks.startCall, upsertTranscript: mocks.upsertTranscript }));
+vi.mock("./voice", () => ({ completeCall: mocks.completeCall, hasRecentTransferForContactInTransaction: mocks.hasRecentTransfer, setTransferState: mocks.setTransferState, startCall: mocks.startCall, upsertTranscript: mocks.upsertTranscript }));
 vi.mock("./billing", () => ({ reserveOutboundCallAttempt: mocks.reserveOutboundCallAttempt }));
 vi.mock("./demos", () => ({ recordProspectDemoCallOutcome: vi.fn() }));
 vi.mock("./notifications", () => ({ releaseCallTexts: mocks.releaseCallTexts }));
@@ -21,7 +23,14 @@ vi.mock("./numberTrials", () => ({ transferNumberRefusal: mocks.transferNumberRe
 // The call row read when a transfer goes through, and the job it queues.
 vi.mock("@lobbystack/db", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@lobbystack/db")>()),
-  withBusinessTransaction: async (_db: unknown, _scope: unknown, run: (tx: unknown) => unknown) => await run({ select: () => ({ from: () => ({ where: () => ({ limit: mocks.storedCarrierCall }) }) }) }),
+  withBusinessTransaction: async (_db: unknown, _scope: unknown, run: (tx: unknown) => unknown) => await run({
+    select: () => ({
+      from: () => ({
+        leftJoin: () => ({ where: () => ({ limit: mocks.currentCallContact }) }),
+        where: () => ({ limit: mocks.storedCarrierCall }),
+      }),
+    }),
+  }),
   enqueueOutbox: mocks.enqueueOutbox,
 }));
 
@@ -33,6 +42,8 @@ const call = { businessId: "biz_1", callId: "call_1" };
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.completeCall.mockResolvedValue(true);
+  mocks.currentCallContact.mockResolvedValue([{ contactId: "contact_1", phone: "+14165550100" }]);
+  mocks.hasRecentTransfer.mockResolvedValue(false);
 });
 
 describe("startLivePhoneCall", () => {
@@ -171,6 +182,22 @@ describe("prepareLiveCallTransfer", () => {
     await expect(prepareLiveCallTransfer(context, { ...call, destination: "+449098790000" })).resolves.toBe(false);
     expect(mocks.reserveOutboundCallAttempt).not.toHaveBeenCalled();
     await expect(prepareLiveCallTransfer(context, transfer)).resolves.toBe(true);
+  });
+
+  it("refuses a caller who just bounced back from a transfer without burning an attempt", async () => {
+    mocks.reserveOutboundCallAttempt.mockResolvedValue({ allowed: true });
+    mocks.hasRecentTransfer.mockResolvedValueOnce(true);
+    await expect(prepareLiveCallTransfer(context, transfer)).resolves.toBe(false);
+    expect(mocks.hasRecentTransfer).toHaveBeenCalledWith(expect.anything(), { businessId: "biz_1", contactId: "contact_1", excludeCallId: "call_1", includeCompleted: true });
+    expect(mocks.reserveOutboundCallAttempt).not.toHaveBeenCalled();
+    expect(mocks.setTransferState).not.toHaveBeenCalled();
+  });
+
+  it("skips the bounce-back check for a withheld caller ID with no phone number", async () => {
+    mocks.reserveOutboundCallAttempt.mockResolvedValue({ allowed: true });
+    mocks.currentCallContact.mockResolvedValueOnce([{ contactId: "contact_anon", phone: null }]);
+    await expect(prepareLiveCallTransfer(context, transfer)).resolves.toBe(true);
+    expect(mocks.hasRecentTransfer).not.toHaveBeenCalled();
   });
 });
 

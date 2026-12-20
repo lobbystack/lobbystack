@@ -25,6 +25,7 @@ export type AgentSettings = {
     voice?: string;
   } & StaffFirstProfile) | null;
   staffFirstBlock?: "plan" | "carrier" | "setup" | null;
+  forwardedFromNumbers?: string[];
 };
 
 /** What an agent's own pages save through `PATCH /api/agents/[agentId]`. */

@@ -741,3 +741,58 @@ describe("the trunk call's CallSid", () => {
     expect(mocks.startLivePhoneCall).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ sipCallId: "3c26b5f2-1a@telnyx" }));
   });
 });
+
+describe("transfer loop recovery", () => {
+  beforeEach(() => {
+    mocks.execute.mockResolvedValue({ rows: [{ business_id: "biz_1", position: 1 }] });
+    mocks.snapshot.mockResolvedValue({ businessId: "biz_1", greeting: "Hi" });
+    mocks.accept.mockResolvedValue(undefined);
+    mocks.attach.mockResolvedValue(undefined);
+  });
+
+  it("marks a SIP Diversion loop as transferReturned for the session, worker, and logs", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    mocks.startLivePhoneCall.mockResolvedValue({ callId: "call_1", conversationId: "conv_1", duplicate: false, blocked: false, transferReturned: true });
+    mocks.unwrap.mockResolvedValue({
+      type: "live.transport.incoming",
+      created_at: Math.floor(Date.now() / 1000),
+      data: {
+        session_id: "live_loop",
+        sip_headers: [
+          { name: "Diversion", value: "<sip:+15815550100@twilio.example>" },
+          { name: "Diversion", value: "<sip:+14185550199@carrier.example>" },
+          { name: "Diversion", value: "<sip:+15815550100@twilio.example>" },
+          { name: "From", value: "<sip:+14165550134@example.com>" },
+        ],
+      },
+    });
+    const response = await POST(new Request("https://admin.lobbystack.test/api/webhooks/openai/live", { method: "POST", body: "{}" }));
+    expect(response.status).toBe(200);
+    expect(mocks.startLivePhoneCall).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ transferReturnedHint: true }));
+    expect(mocks.buildSession).toHaveBeenCalledWith({ businessId: "biz_1", greeting: "Hi" }, { transferReturned: true });
+    expect(mocks.attach).toHaveBeenCalledWith(expect.objectContaining({ transferReturned: true }));
+    const logged = info.mock.calls.map(([line]) => JSON.parse(String(line)) as Record<string, unknown>).find((line) => line.event === "live.incoming");
+    expect(logged).toMatchObject({ transferReturned: true });
+  });
+
+  it("marks a call with a recent transfer from startLivePhoneCall as transferReturned even without a SIP loop", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => undefined);
+    mocks.startLivePhoneCall.mockResolvedValue({ callId: "call_2", conversationId: "conv_2", duplicate: false, blocked: false, transferReturned: true });
+    mocks.unwrap.mockResolvedValue({
+      type: "live.transport.incoming",
+      created_at: Math.floor(Date.now() / 1000),
+      data: {
+        session_id: "live_recent",
+        sip_headers: [
+          { name: "Diversion", value: "<sip:+15815550100@twilio.example>" },
+          { name: "From", value: "<sip:+14165550134@example.com>" },
+        ],
+      },
+    });
+    const response = await POST(new Request("https://admin.lobbystack.test/api/webhooks/openai/live", { method: "POST", body: "{}" }));
+    expect(response.status).toBe(200);
+    expect(mocks.startLivePhoneCall.mock.calls[0]?.[1]).not.toHaveProperty("transferReturnedHint");
+    expect(mocks.buildSession).toHaveBeenCalledWith({ businessId: "biz_1", greeting: "Hi" }, { transferReturned: true });
+    expect(mocks.attach).toHaveBeenCalledWith(expect.objectContaining({ transferReturned: true }));
+  });
+});

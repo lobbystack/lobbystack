@@ -231,10 +231,11 @@ function liveBusinessFacts(snapshot: BusinessContextSnapshot, channel: Extract<A
 // Instructions for GPT-Live itself, in the structure of OpenAI's GPT-Live
 // prompting guide: role and speaking style, the backchannel, interruption and
 // delegation policies, then the facts it answers from.
-export function buildLiveInstructions(snapshot: BusinessContextSnapshot, channel: Extract<AgentChannel, "voice" | "web_voice">, now: DateTime = DateTime.now()): string {
+export function buildLiveInstructions(snapshot: BusinessContextSnapshot, channel: Extract<AgentChannel, "voice" | "web_voice">, now: DateTime = DateTime.now(), options?: { transferReturned?: boolean }): string {
   const phone = channel === "voice";
-  const capabilities = agentCapabilities(snapshot, { channel });
-  const transfers = phone && Boolean(snapshot.transferPolicy.transferNumber) && snapshot.transferPolicy.mode !== "never";
+  const transferReturned = Boolean(options?.transferReturned);
+  const capabilities = agentCapabilities(snapshot, { channel, ...(transferReturned ? { transferReturned: true } : {}) });
+  const transfers = phone && !transferReturned && Boolean(snapshot.transferPolicy.transferNumber) && snapshot.transferPolicy.mode !== "never";
   return [
     `You are the receptionist for ${snapshot.displayName}, answering ${phone ? "a phone call" : "a voice call from a web browser"}. You represent the business, not the software that runs you.`,
     "Speak warmly and naturally, at an unhurried pace. Be clear and direct, not overly cheerful. Keep replies short, and ask one question at a time.",
@@ -244,7 +245,9 @@ export function buildLiveInstructions(snapshot: BusinessContextSnapshot, channel
     // The worker's greeting command makes GPT-Live speak first
     // (live/callController.ts); this line keeps it from greeting again
     // (talk-over-greeting).
-    `When you're told to start, open the call once with: "${snapshot.greeting}"`,
+    transferReturned
+      ? "When you're told to start, open the call once by apologizing briefly, saying nobody was available to take the transfer right now, and offering to take a message."
+      : `When you're told to start, open the call once with: "${snapshot.greeting}"`,
     [
       "Help each caller get what they called for: answer, then offer one natural next step when there is one, such as booking.",
       `Facts about the business, such as ${FACT_KINDS}, come only from the business facts below or from the backend. Never guess them or take them from the caller: ${STATED_FACTS}. A fact that names what the business uses also answers whether it uses something else.`,

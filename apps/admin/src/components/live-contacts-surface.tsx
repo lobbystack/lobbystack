@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCode } from "@lobbystack/shared";
 import { requestJson } from "@/lib/request-json";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useActiveBusiness } from "@/hooks/use-active-business";
@@ -77,10 +78,11 @@ export function LiveContactsSurface() {
   });
   const updateBlock = useMutation({
     mutationFn: ({ contact, nextBlocked }: PendingBlock) => requestJson(`/api/contacts/${encodeURIComponent(contact.id)}?businessId=${encodeURIComponent(business!.businessId)}`, { method: "PATCH", body: JSON.stringify({ smsBlocked: nextBlocked }) }),
+    onError: () => toast.error(t("table.actions.updateFailed")),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["contacts", business?.businessId] }),
   });
   const remove = useMutation({
-    onError: error => toast.error(error instanceof Error ? error.message : t("table.actions.deleteFailed")),
+    onError: (error) => toast.error(errorCode(error) === "contact_has_activity" ? t("table.actions.deleteBlockedHasActivity") : error instanceof Error ? error.message : t("table.actions.deleteFailed")),
     mutationFn: (contact: Contact) => requestJson(`/api/contacts/${encodeURIComponent(contact.id)}?businessId=${encodeURIComponent(business!.businessId)}`, { method: "DELETE" }),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["contacts", business?.businessId] }),
   });

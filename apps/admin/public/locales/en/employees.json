@@ -48,6 +48,7 @@
         "country": "Country",
         "hint": "Optional. Callers who ask for this employee get transferred here.",
         "invalid": "Enter a valid phone number.",
+        "ownLine": "Use a different number. This is your agent's number.",
         "exists": "An employee with this phone number already exists.",
         "trialLocked": "During the free trial, calls transfer only to the verified mobile.",
         "countryUnsupported": "Your agent can't transfer calls to this country yet.",

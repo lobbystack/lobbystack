@@ -19,6 +19,8 @@ import {
   Trash2,
   User,
 } from "lucide-react";
+import { errorCode } from "@lobbystack/shared";
+import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
@@ -164,10 +166,12 @@ export function LiveContactDetailSurface({ contactId }: { contactId: string }) {
   });
   const updateBlock = useMutation({
     mutationFn: (blocked: boolean) => requestJson(`/api/contacts/${encodeURIComponent(contactId)}?businessId=${encodeURIComponent(business!.businessId)}`, { method: "PATCH", body: JSON.stringify({ smsBlocked: blocked }) }),
+    onError: () => toast.error(t("table.actions.updateFailed")),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["contact", business?.businessId, contactId] }),
   });
   const remove = useMutation({
     mutationFn: () => requestJson(`/api/contacts/${encodeURIComponent(contactId)}?businessId=${encodeURIComponent(business!.businessId)}`, { method: "DELETE" }),
+    onError: (error) => toast.error(errorCode(error) === "contact_has_activity" ? t("table.actions.deleteBlockedHasActivity") : error instanceof Error ? error.message : t("table.actions.deleteFailed")),
     onSuccess: () => router.push("/contacts"),
   });
 
