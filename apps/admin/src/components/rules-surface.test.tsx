@@ -162,6 +162,9 @@ describe("rule dialog mobile scrolling", () => {
     setup();
     fireEvent.click(screen.getByRole("button", { name: /sections.rules.addKnowledge/ }));
     const textarea = await screen.findByPlaceholderText("sections.rules.fields.content.placeholder");
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.className).toContain("overflow-x-hidden");
+    expect(dialog.className).toContain("overflow-y-auto");
     const popup = textarea.closest('[data-slot="dialog-content"]')!;
     expect(popup.className).toContain("max-h-[calc(100dvh-2rem)]");
     expect(popup.className).toContain("grid-rows-[auto_minmax(0,1fr)]");
