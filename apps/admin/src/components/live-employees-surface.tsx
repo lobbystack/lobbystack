@@ -306,7 +306,7 @@ function EmployeeDialog({ businessId, employee, open, onOpenChange, services, to
   // What was typed, so a blank phone (allowed) can be told apart from an incomplete one.
   const [phoneDraft, setPhoneDraft] = useState("");
   const [submitted, setSubmitted] = useState(false);
-  const [phoneProblem, setPhoneProblem] = useState<"exists" | "invalid" | "trialLocked" | "countryUnsupported" | "numberTypeUnsupported" | "trialUsCanadaOnly" | null>(null);
+  const [phoneProblem, setPhoneProblem] = useState<"exists" | "invalid" | "ownLine" | "trialLocked" | "countryUnsupported" | "numberTypeUnsupported" | "trialUsCanadaOnly" | null>(null);
   const [serviceIds, setServiceIds] = useState<string[]>([]);
   const [serviceInvalid, setServiceInvalid] = useState(false);
   // On: the business's hours. Off: the employee's own days and times.
@@ -347,6 +347,7 @@ function EmployeeDialog({ businessId, employee, open, onOpenChange, services, to
     onError: (error) => {
       const code = errorCode(error);
       if (code === "employee_phone_exists") setPhoneProblem("exists");
+      else if (code === "transfer_number_own_line") setPhoneProblem("ownLine");
       else if (code === "trial_transfer_locked") setPhoneProblem("trialLocked");
       else if (code === "transfer_number_invalid") setPhoneProblem("invalid");
       else if (code === "transfer_country_unsupported") setPhoneProblem("countryUnsupported");

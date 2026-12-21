@@ -156,3 +156,30 @@ describe("rule channels", () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/rules?businessId=business", expect.objectContaining({ method: "POST", body: JSON.stringify({ title: "Late", content: "Say we close at six.", channel: null }) })));
   });
 });
+
+describe("rule dialog mobile scrolling", () => {
+  it("constrains the dialog and textarea so long rules scroll inside while keeping actions pinned", async () => {
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: /sections.rules.addKnowledge/ }));
+    const textarea = await screen.findByPlaceholderText("sections.rules.fields.content.placeholder");
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.className).toContain("overflow-x-hidden");
+    expect(dialog.className).toContain("overflow-y-auto");
+    const popup = textarea.closest('[data-slot="dialog-content"]')!;
+    expect(popup.className).toContain("max-h-[calc(100dvh-2rem)]");
+    expect(popup.className).toContain("grid-rows-[auto_minmax(0,1fr)]");
+
+    const form = textarea.closest("form")!;
+    expect(form.className).toContain("min-h-0");
+    const scrollWrapper = textarea.closest("div.overflow-y-auto")!;
+    expect(scrollWrapper.parentElement).toBe(form);
+    expect(scrollWrapper.className).toContain("min-h-0");
+
+    const footer = form.querySelector('[data-slot="dialog-footer"]')!;
+    expect(footer.parentElement).toBe(form);
+    expect(scrollWrapper.contains(footer)).toBe(false);
+
+    expect(textarea.className).toContain("max-h-[40dvh]");
+    expect(textarea.className).toContain("overflow-y-auto");
+  });
+});

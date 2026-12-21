@@ -42,10 +42,11 @@ export async function assertStaffFirstChange(tx: DatabaseTransaction, input: { b
   const turningOn = mode !== "never" && (current?.mode ?? "never") === "never";
   const phone = input.mode === "never" ? undefined : input.number || (turningOn ? number : undefined);
   if (phone) {
-    await assertTransferNumberAllowed(tx, { businessId: input.businessId, phone });
-    // Ringing the number the call came in on would loop.
+    // Ringing the number the call came in on would loop. Check this before
+    // assertTransferNumberAllowed so staff-first keeps returning its own error code.
     const own = await tx.select({ id: phoneNumbers.id }).from(phoneNumbers).where(and(eq(phoneNumbers.businessId, input.businessId), eq(phoneNumbers.e164, phone), inArray(phoneNumbers.status, ["active", "provisioning"]))).limit(1);
     if (own.length) throw Object.assign(new Error("The staff phone can't be your LobbyStack number."), { status: 400, code: "staff_first_number_own_line" });
+    await assertTransferNumberAllowed(tx, { businessId: input.businessId, phone });
   }
   if (input.mode === undefined || input.mode === "never") return;
   const block = await staffFirstBlockInTransaction(tx, input.businessId, input.agentId);

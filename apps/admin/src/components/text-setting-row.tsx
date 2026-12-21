@@ -62,14 +62,16 @@ export function TextSettingRow({ allowEmpty = false, description, disabled, id, 
         </Button>
       </ItemActions>
       <Dialog onOpenChange={(next) => { if (!next && !saving) setOpen(false); }} open={open}>
-        <DialogContent size="sm" className="flex flex-col gap-4">
+        <DialogContent size="sm" className="flex max-h-[calc(100dvh-2rem)] flex-col gap-4">
           <DialogHeader><DialogTitle>{label}</DialogTitle>{description ? <DialogDescription>{description}</DialogDescription> : null}</DialogHeader>
-          {readOnly ? <p className="whitespace-pre-line break-words type-body">{value}</p> : (
-            <div className="flex flex-col gap-2">
-              {singleLine ? <Input aria-label={label} {...field} /> : <Textarea aria-label={label} rows={rows} {...field} />}
-              {note ? <FieldDescription id={`${id}-note`}>{note}</FieldDescription> : null}
-            </div>
-          )}
+          <div className="-m-1 min-h-0 overflow-x-hidden overflow-y-auto p-1">
+            {readOnly ? <p className="whitespace-pre-line break-words type-body">{value}</p> : (
+              <div className="flex flex-col gap-2">
+                {singleLine ? <Input aria-label={label} {...field} /> : <Textarea aria-label={label} className="max-h-[40dvh] overflow-y-auto" rows={rows} {...field} />}
+                {note ? <FieldDescription id={`${id}-note`}>{note}</FieldDescription> : null}
+              </div>
+            )}
+          </div>
           <DialogFooter>
             {readOnly ? <Button onClick={() => setOpen(false)} type="button" variant="outline">{t("agent:actions.close")}</Button> : (
               <>

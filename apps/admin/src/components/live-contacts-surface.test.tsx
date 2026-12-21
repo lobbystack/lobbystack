@@ -14,11 +14,11 @@ vi.mock("react-i18next", () => ({ useTranslation: () => ({ i18n: { language: "en
 const clients: QueryClient[] = [];
 beforeEach(() => { telemetryRef.current = createRecordedBrowserTelemetry(); vi.stubGlobal("localStorage", { getItem: () => "en", setItem: vi.fn() }); vi.stubGlobal("EventSource", class { addEventListener() {} close() {} }); });
 afterEach(() => { cleanup(); clients.forEach(client => client.clear()); clients.length = 0; vi.unstubAllGlobals(); vi.clearAllMocks(); });
-function setup(deleteError?: string) {
+function setup(deleteError?: string, deleteCode?: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } }); clients.push(client);
   client.setQueryData(["businesses"], { businesses: [{ businessId: "business", active: true, role: "business_owner" }] });
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    if (init?.method === "DELETE") return Response.json(deleteError ? { error: deleteError } : { ok: true }, { status: deleteError ? 409 : 200 });
+    if (init?.method === "DELETE") return Response.json(deleteError ? { error: deleteError, ...(deleteCode ? { code: deleteCode } : {}) } : { ok: true }, { status: deleteError ? 409 : 200 });
     const params = new URL(url, "https://example.invalid").searchParams;
     const offset = Number(params.get("offset"));
     return Response.json({ contacts: [{ id: `contact-${offset}`, name: `Contact ${offset + 1}`, phone: "+14155550100", email: null, operatorBlockedAt: null, createdAt: "2026-09-01T12:00:00Z", updatedAt: "2026-09-04T12:00:00Z", lastInteractionAt: "2026-09-02T12:00:00Z", callCount: 2, messageCount: 0, appointmentCount: 0 }], pagination: { total: 101 } });
@@ -39,6 +39,15 @@ describe("contact list parity and pagination", () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(error));
     expect(screen.getByRole("alertdialog")).toBeTruthy();
     expect(screen.getByText("Contact 1")).toBeTruthy();
+  });
+  it("translates contact_has_activity when deleting a contact with linked history", async () => {
+    setup("This contact can't be deleted because it still has linked conversations or appointments.", "contact_has_activity");
+    await userEvent.click(await screen.findByRole("button", { name: "table.actions.moreOptions" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "table.actions.deleteContact" }));
+    const dialog = await screen.findByRole("alertdialog");
+    await userEvent.click(within(dialog).getByRole("button", { name: "table.actions.deleteConfirm" }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("table.actions.deleteBlockedHasActivity"));
+    expect(screen.getByRole("alertdialog")).toBeTruthy();
   });
   it("edits a contact's name and sends only the field that changed", async () => {
     const { fetchMock } = setup();

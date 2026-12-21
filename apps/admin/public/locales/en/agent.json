@@ -403,8 +403,10 @@
       "placeholder": "+1 555-123-4567",
       "hint": "Where your agent sends callers who ask for a person.",
       "country": "Country",
+      "forwardingWarning": "This number forwards calls to your agent. Use busy or no-answer forwarding, not forward-all, so transfers can reach you.",
       "errors": {
         "invalid": "Enter a phone number.",
+        "ownLine": "Use a different number. This is your agent's number.",
         "countryUnsupported": "Your agent can't transfer calls to this country yet.",
         "numberTypeUnsupported": "Use a landline or mobile. Calls can't transfer to premium-rate or personal numbers.",
         "trialUsCanadaOnly": "During the free trial, use a US or Canadian number, or a mobile you verified."

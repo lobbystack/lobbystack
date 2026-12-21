@@ -404,8 +404,10 @@
       "placeholder": "+1 555-123-4567",
       "hint": "Kuda agent prebacuje pozivaoce koji traže osobu.",
       "country": "Država",
+      "forwardingWarning": "Ovaj broj preusmerava pozive na vašeg agenta. Koristite preusmeravanje kad ste zauzeti ili bez odgovora, ne za sve pozive, da bi prebacivanja stizala do vas.",
       "errors": {
         "invalid": "Unesite broj telefona.",
+        "ownLine": "Koristite drugi broj. Ovo je broj vašeg agenta.",
         "countryUnsupported": "Agent još ne može da preusmerava pozive na brojeve u ovoj zemlji.",
         "numberTypeUnsupported": "Koristite fiksni ili mobilni broj. Pozivi ne mogu da se preusmere na brojeve sa posebnom tarifom ili lične brojeve.",
         "trialUsCanadaOnly": "Tokom besplatne probe koristite broj iz SAD ili Kanade, ili mobilni koji ste potvrdili."

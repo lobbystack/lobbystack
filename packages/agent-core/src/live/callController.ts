@@ -10,7 +10,7 @@ import { toolUse } from "../capabilities";
 import type { KeypadPasscodeCheck, KeypadPasscodeOutcome } from "../tools";
 import { callerLanguage } from "./callerLanguage";
 import { CALL_ENDING, directToolAnswer, fitToAppend, type DirectAnswerStep } from "./directAnswer";
-import { greetingCommand } from "./greeting";
+import { greetingCommand, returnedTransferCommand } from "./greeting";
 import { LiveLatencyTracker, type LiveCallLatency } from "./latency";
 import { composeLiveAnswer, readLiveReply, withMessageOfferNote, type LiveReply } from "./messageOffer";
 import { RecentEventIds } from "./sidebandEvents";
@@ -148,6 +148,11 @@ export type LiveCallSetup = {
    * reaches the session.
    */
   greeting?: string;
+  /**
+   * Opens the call with a returned-transfer apology instead of the business
+   * greeting, so a bounced call doesn't start over cold.
+   */
+  returnedTransferOpening?: boolean;
   /**
    * Whether a caller who spoke after the agent ended the call is only saying
    * goodbye (live/callerDone.ts), so the call still ends. Without it, any
@@ -928,13 +933,15 @@ export class LiveCallController {
       return;
     }
     void this.ready.then((setup) => {
+      const returnedTransfer = Boolean(setup.returnedTransferOpening);
       const greeting = setup.greeting?.trim();
       // An agent with no greeting waits for the caller, and silence counts from the start.
-      if (!greeting) return this.armSilence();
+      if (!returnedTransfer && !greeting) return this.armSilence();
       if (stopped()) return;
       this.greetingAttempts += 1;
-      this.greetingWords = spokenWordCount(greeting);
-      this.send({ type: "session.commentary.append", delegation_id: null, content: greetingCommand(greeting), event_id: `greeting_${this.greetingAttempts}` }, { kind: "greeting" });
+      this.greetingWords = returnedTransfer ? 20 : spokenWordCount(greeting!);
+      const content = returnedTransfer ? returnedTransferCommand(setup.language ?? "English") : greetingCommand(greeting!);
+      this.send({ type: "session.commentary.append", delegation_id: null, content, event_id: `greeting_${this.greetingAttempts}` }, { kind: "greeting" });
       this.reportGreeting("sent", trigger);
       // An acknowledgment moves this to the retry's wait. Without one, the session isn't taking commands.
       this.giveUpOnGreetingAfter(GREETING_SILENCE_WAIT_MS);

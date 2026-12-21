@@ -155,7 +155,8 @@ export function AgentHandlingSection({ agentId, businessId, canManage }: AgentSe
       toast.success(t("agent:actions.saved"));
     } catch (error) {
       const code = errorCode(error);
-      if (code === "transfer_country_unsupported") setTransferStatus(t("agent:fields.transferNumber.errors.countryUnsupported"));
+      if (code === "transfer_number_own_line") setTransferStatus(t("agent:fields.transferNumber.errors.ownLine"));
+      else if (code === "transfer_country_unsupported") setTransferStatus(t("agent:fields.transferNumber.errors.countryUnsupported"));
       else if (code === "transfer_number_type_unsupported") setTransferStatus(t("agent:fields.transferNumber.errors.numberTypeUnsupported"));
       else if (code === "trial_transfer_us_canada_only") setTransferStatus(t("agent:fields.transferNumber.errors.trialUsCanadaOnly"));
       else if (code === "trial_transfer_locked") setTransferStatus(t("agent:staffFirst.errors.trialLocked"));
@@ -196,6 +197,8 @@ export function AgentHandlingSection({ agentId, businessId, canManage }: AgentSe
       setIsBookingModeSaving(false);
     }
   }
+
+  const forwardedFromWarning = !transferStatus && Boolean(transferNumber && configuration?.forwardedFromNumbers?.includes(transferNumber));
 
   return (
     <div aria-busy={isLoadingConfiguration || undefined} className="flex w-full flex-col gap-8">
@@ -244,7 +247,7 @@ export function AgentHandlingSection({ agentId, businessId, canManage }: AgentSe
                   </div>
                 )}
               </div>
-              {transferStatus ? <ItemDescription className="text-destructive">{transferStatus}</ItemDescription> : null}
+              {transferStatus ? <ItemDescription className="text-destructive">{transferStatus}</ItemDescription> : forwardedFromWarning ? <ItemDescription className="text-status-warning-foreground">{t("agent:fields.transferNumber.forwardingWarning")}</ItemDescription> : null}
             </ItemContent>
             <ItemActions className="w-full justify-end self-center sm:w-auto">
               <Button disabled={isLoadingConfiguration || !persistedProfile || !canManage} loading={isTransferSaving} loadingLabel={t("agent:actions.saving")} onClick={() => void saveTransferNumber()} size="sm" type="button" variant="outline">

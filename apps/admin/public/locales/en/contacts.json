@@ -34,6 +34,7 @@
       "deleteConfirm": "Delete contact",
       "deleteCancel": "Cancel",
       "deleteFailed": "Couldn't delete the contact.",
+      "deleteBlockedHasActivity": "Contacts with calls, messages, or appointments can't be deleted.",
       "editContact": "Edit"
     }
   },

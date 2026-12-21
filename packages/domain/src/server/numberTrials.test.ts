@@ -6,6 +6,7 @@ vi.mock("../authz", () => ({ hasMinimumRole: vi.fn(), requireBusinessAdmin: vi.f
 vi.mock("./entitlement", () => ({ loadEntitlement: mocks.loadEntitlement }));
 vi.mock("./numberCountrySighting", async () => (await import("./numberCountrySighting.fake")).fakeNumberCountrySighting);
 
+import { numberTrials, onboardingPhoneVerifications, phoneNumbers } from "@lobbystack/db";
 import { assertTransferNumberAllowed, transferNumberRefusalInTransaction, trialClaimMarkKeysInTransaction, numberCountries, numberTrialEmailDueAt, numberTrialEndsAt, numberTrialReleaseAt, onboardingNumberTrialOutlookInTransaction, trialCountries } from "./numberTrials";
 
 describe("number trial clock", () => {
@@ -59,32 +60,49 @@ describe("assertTransferNumberAllowed", () => {
       await expect(assertTransferNumberAllowed(tx, { businessId, phone })).rejects.toMatchObject({ status: 400, code: "transfer_number_type_unsupported" });
     }
   });
+
+  it("refuses one of the business's own LobbyStack numbers", async () => {
+    const ownLineTx = {
+      select: () => ({ from: (table: unknown) => ({ where: () => ({ limit: async () => table === phoneNumbers ? [{ id: "num_1" }] : [] }) }) }),
+    } as never;
+    await expect(assertTransferNumberAllowed(ownLineTx, { businessId, phone: "+14165550199" })).rejects.toMatchObject({ status: 400, code: "transfer_number_own_line" });
+  });
 });
 
 describe("transferNumberRefusalInTransaction during a free number trial", () => {
   const businessId = "biz_1";
-  // Each select answers with the next rows: the trial, then the business's verified phones.
-  function trialTx(...answers: unknown[][]) {
-    const queue = [...answers];
-    return { select: () => ({ from: () => ({ where: () => ({ limit: async () => queue.shift() ?? [] }) }) }) } as never;
+  function trialTx(rows: { own?: unknown[]; trial?: unknown[]; verified?: unknown[] }) {
+    return {
+      select: () => ({
+        from: (table: unknown) => ({
+          where: () => ({
+            limit: async () => table === phoneNumbers ? (rows.own ?? []) : table === numberTrials ? (rows.trial ?? []) : table === onboardingPhoneVerifications ? (rows.verified ?? []) : [],
+          }),
+        }),
+      }),
+    } as never;
   }
 
+  it("refuses one of the business's own LobbyStack numbers before it reads the trial", async () => {
+    await expect(transferNumberRefusalInTransaction(trialTx({ own: [{ id: "num_1" }], trial: [{ verifiedPhone: "+14165550199" }] }), { businessId, phone: "+14165550199" })).resolves.toBe("transfer_number_own_line");
+  });
+
   it("allows only the claimer's verified mobile when the trial has one", async () => {
-    await expect(transferNumberRefusalInTransaction(trialTx([{ verifiedPhone: "+447400900111" }]), { businessId, phone: "+447400900111" })).resolves.toBeNull();
-    await expect(transferNumberRefusalInTransaction(trialTx([{ verifiedPhone: "+447400900111" }]), { businessId, phone: "+14165550199" })).resolves.toBe("trial_transfer_locked");
+    await expect(transferNumberRefusalInTransaction(trialTx({ trial: [{ verifiedPhone: "+447400900111" }] }), { businessId, phone: "+447400900111" })).resolves.toBeNull();
+    await expect(transferNumberRefusalInTransaction(trialTx({ trial: [{ verifiedPhone: "+447400900111" }] }), { businessId, phone: "+14165550199" })).resolves.toBe("trial_transfer_locked");
   });
 
   it("without a verified mobile, allows US and Canadian numbers and refuses others", async () => {
-    await expect(transferNumberRefusalInTransaction(trialTx([{ verifiedPhone: null }]), { businessId, phone: "+14165550199" })).resolves.toBeNull();
-    await expect(transferNumberRefusalInTransaction(trialTx([{ verifiedPhone: null }], []), { businessId, phone: "+442079460000" })).resolves.toBe("trial_transfer_us_canada_only");
+    await expect(transferNumberRefusalInTransaction(trialTx({ trial: [{ verifiedPhone: null }] }), { businessId, phone: "+14165550199" })).resolves.toBeNull();
+    await expect(transferNumberRefusalInTransaction(trialTx({ trial: [{ verifiedPhone: null }], verified: [] }), { businessId, phone: "+442079460000" })).resolves.toBe("trial_transfer_us_canada_only");
   });
 
   it("without a verified mobile, allows a mobile someone verified in this business", async () => {
-    await expect(transferNumberRefusalInTransaction(trialTx([{ verifiedPhone: null }], [{ id: "ver_1" }]), { businessId, phone: "+447400123456" })).resolves.toBeNull();
+    await expect(transferNumberRefusalInTransaction(trialTx({ trial: [{ verifiedPhone: null }], verified: [{ id: "ver_1" }] }), { businessId, phone: "+447400123456" })).resolves.toBeNull();
   });
 
   it("refuses a premium-rate number before it reads the trial", async () => {
-    await expect(transferNumberRefusalInTransaction(trialTx([{ verifiedPhone: "+19005550100" }]), { businessId, phone: "+19005550100" })).resolves.toBe("transfer_number_type_unsupported");
+    await expect(transferNumberRefusalInTransaction(trialTx({ trial: [{ verifiedPhone: "+19005550100" }] }), { businessId, phone: "+19005550100" })).resolves.toBe("transfer_number_type_unsupported");
   });
 });
 

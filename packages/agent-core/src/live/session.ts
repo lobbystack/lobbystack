@@ -42,11 +42,11 @@ export function buildBrowserSessionConfig(snapshot: BusinessContextSnapshot): Me
   };
 }
 
-export function buildPhoneSessionConfig(snapshot: BusinessContextSnapshot): SessionAcceptParams.Session {
+export function buildPhoneSessionConfig(snapshot: BusinessContextSnapshot, options?: { transferReturned?: boolean }): SessionAcceptParams.Session {
   return {
     type: "live",
     model: LIVE_MODEL,
-    instructions: buildLiveInstructions(snapshot, "voice"),
+    instructions: options?.transferReturned ? buildLiveInstructions(snapshot, "voice", undefined, { transferReturned: true }) : buildLiveInstructions(snapshot, "voice"),
     audio: { output: { voice: sessionVoice(snapshot) } },
     delegation: { type: "client" },
     // Keep OpenAI's recording so the worker can copy it into our storage.

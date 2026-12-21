@@ -48,6 +48,7 @@
         "country": "País",
         "hint": "Opcional. Quien pida hablar con este empleado se transfiere aquí.",
         "invalid": "Introduce un número de teléfono válido.",
+        "ownLine": "Usa otro número. Este es el número de tu agente.",
         "exists": "Ya existe un empleado con este número de teléfono.",
         "trialLocked": "Durante la prueba gratuita, las llamadas solo se transfieren al móvil verificado.",
         "countryUnsupported": "Tu agente aún no puede transferir llamadas a este país.",

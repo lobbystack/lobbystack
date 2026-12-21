@@ -34,6 +34,7 @@
       "deleteConfirm": "Izbriši kontakt",
       "deleteCancel": "Otkaži",
       "deleteFailed": "Nije moguće izbrisati kontakt.",
+      "deleteBlockedHasActivity": "Kontakt sa pozivima, porukama ili terminima ne može da se izbriše.",
       "editContact": "Izmeni"
     }
   },

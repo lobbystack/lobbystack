@@ -404,8 +404,10 @@
       "placeholder": "+1 555-123-4567",
       "hint": "Adonde su agente pasa a quien pide hablar con una persona.",
       "country": "País",
+      "forwardingWarning": "Este número desvía llamadas a tu agente. Usa desvío por ocupado o sin respuesta, no desvío total, para recibir transferencias.",
       "errors": {
         "invalid": "Introduzca un número de teléfono.",
+        "ownLine": "Usa otro número. Este es el número de tu agente.",
         "countryUnsupported": "Su agente aún no puede transferir llamadas a este país.",
         "numberTypeUnsupported": "Use un fijo o un móvil. Las llamadas no se pueden transferir a números de tarificación especial ni personales.",
         "trialUsCanadaOnly": "Durante la prueba gratuita, use un número de EE. UU. o Canadá, o un móvil que verificó."

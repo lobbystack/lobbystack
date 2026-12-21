@@ -10,7 +10,7 @@ import { createWorkerDomainContext } from "@/lib/domain-context";
 import { noteForwardedCall } from "@/lib/forwarded-calls";
 import { attachWorkerToLiveSession, getLiveClient } from "@/lib/live-prototype";
 import { logSipAuth, startTwilioCallCheck, twilioCallSid } from "@/lib/sip-auth";
-import { DIALLED_HEADERS, phonesFromSipHeader, sipRoutingEvidence, type RoutedBy } from "@/lib/sip-routing-evidence";
+import { DIALLED_HEADERS, hasSipForwardingLoop, phonesFromSipHeader, sipRoutingEvidence, type RoutedBy } from "@/lib/sip-routing-evidence";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -116,13 +116,14 @@ export async function POST(request: Request) {
   if (telnyxConnectionMatches === false) console.warn("[live] X-Telnyx-Connection-id doesn't name the routed number's connection");
   const evidence = sipRoutingEvidence(event.data.sip_headers, { routedBy: routed.header.toLowerCase() as RoutedBy, noNumber: false, telnyxConnectionMatches });
 
+  const sipLoop = hasSipForwardingLoop(event.data.sip_headers, routed.phone);
   // A call forwarded from the owner's line names that line in Diversion or
   // History-Info, beside our own number. Noted once the call is answered.
   const forwardedFrom = ["diversion", "history-info"].flatMap((name) => event.data.sip_headers.filter((item) => item.name.toLowerCase() === name).flatMap((item) => phonesFromSipHeader(item.value)));
   try {
     // A carrier that retries a refused call, as Telnyx does, repeats the INVITE's Call-ID.
     const sipCallId = event.data.sip_headers.find((item) => item.name.toLowerCase() === "call-id")?.value.trim() || undefined;
-    const answered = await answerCall(client, { sessionId, businessId, from, to: routed.phone, carrierCallId: twilioCallSid(event.data.sip_headers), sipCallId, timing });
+    const answered = await answerCall(client, { sessionId, businessId, from, to: routed.phone, carrierCallId: twilioCallSid(event.data.sip_headers), sipCallId, sipLoop, timing });
     if (forwardedFrom.length) await noteForwardedCall({ businessId, dialled: routed.phone, from, candidates: forwardedFrom, source: "sip" });
     return answered;
   } catch (error) {
@@ -147,11 +148,12 @@ function createTiming() {
     eventAgeMs: undefined as number | undefined,
     // The header whose number picked the business.
     routedBy: undefined as string | undefined,
+    transferReturned: false,
     mark(step: string) {
       steps[`${step}Ms`] = Math.round(performance.now() - receivedAt);
     },
     log(sessionId: string) {
-      console.info(JSON.stringify({ event: "live.incoming", sessionId, ...(this.eventAgeMs !== undefined ? { eventAgeMs: this.eventAgeMs } : {}), ...(this.routedBy ? { routedBy: this.routedBy } : {}), ...steps }));
+      console.info(JSON.stringify({ event: "live.incoming", sessionId, ...(this.eventAgeMs !== undefined ? { eventAgeMs: this.eventAgeMs } : {}), ...(this.routedBy ? { routedBy: this.routedBy } : {}), ...(this.transferReturned ? { transferReturned: true } : {}), ...steps }));
     },
   };
 }
@@ -165,7 +167,7 @@ type LiveClient = ReturnType<typeof getLiveClient>;
 // snapshot loads at the same time, since the caller is still hearing it ring.
 // The call record names the dialled number's agent, so the snapshot projects
 // for it once both finish.
-async function answerCall(client: LiveClient, input: { sessionId: string; businessId: string; from: string | undefined; to: string; carrierCallId: string | undefined; sipCallId: string | undefined; timing: Timing }) {
+async function answerCall(client: LiveClient, input: { sessionId: string; businessId: string; from: string | undefined; to: string; carrierCallId: string | undefined; sipCallId: string | undefined; sipLoop: boolean; timing: Timing }) {
   const domain = createWorkerDomainContext();
   // An ended trial's number goes unanswered, as if it were gone. The worker
   // also takes it off the trunk; this covers calls that arrive before it does.
@@ -176,7 +178,7 @@ async function answerCall(client: LiveClient, input: { sessionId: string; busine
   const [loaded, started] = await Promise.allSettled([
     getCachedBusinessSnapshot(domain, { businessId: input.businessId }),
     // The trunk call's CallSid lets the worker end a transferred leg later.
-    startLivePhoneCall(domain, { businessId: input.businessId, sessionId: input.sessionId, from: input.from, to: input.to, carrierCallId: input.carrierCallId, sipCallId: input.sipCallId }),
+    startLivePhoneCall(domain, { businessId: input.businessId, sessionId: input.sessionId, from: input.from, to: input.to, carrierCallId: input.carrierCallId, sipCallId: input.sipCallId, ...(input.sipLoop ? { transferReturnedHint: true } : {}) }),
   ]);
   input.timing.mark("record");
   if (started.status === "rejected") {
@@ -204,6 +206,8 @@ async function answerCall(client: LiveClient, input: { sessionId: string; busine
     throw error;
   }
   const call = started.value;
+  const transferReturned = Boolean(call.transferReturned || input.sipLoop);
+  if (transferReturned) input.timing.transferReturned = true;
   if (call.blocked) {
     await client.live.sessions.reject(input.sessionId, { status_code: 603 });
     // Closes the record so the minute reservation doesn't stay open.
@@ -225,11 +229,12 @@ async function answerCall(client: LiveClient, input: { sessionId: string; busine
   // A retried delivery's limit is read back from the call's reservation, which
   // top-ups may have grown. Its call may be under way, so it attaches as a resume:
   // the worker numbers turns after the saved ones and skips the greeting.
-  const attach = (resume = false) => attachWorkerToLiveSession({ sessionId: input.sessionId, businessId: input.businessId, callId: call.callId, conversationId: call.conversationId, channel: "voice", ...(call.agentId ? { agentId: call.agentId } : {}), ...(input.from ? { callerPhone: input.from } : {}), ...(call.maxDurationMs !== undefined ? { maxDurationMs: call.maxDurationMs } : {}), ...(resume ? { resume } : {}) });
+  const attach = (resume = false) => attachWorkerToLiveSession({ sessionId: input.sessionId, businessId: input.businessId, callId: call.callId, conversationId: call.conversationId, channel: "voice", ...(call.agentId ? { agentId: call.agentId } : {}), ...(input.from ? { callerPhone: input.from } : {}), ...(call.maxDurationMs !== undefined ? { maxDurationMs: call.maxDurationMs } : {}), ...(transferReturned ? { transferReturned: true } : {}), ...(resume ? { resume } : {}) });
+  const buildSession = () => transferReturned ? buildPhoneSessionConfig(snapshot, { transferReturned: true }) : buildPhoneSessionConfig(snapshot);
   // The first delivery may have died before accepting or before the worker
   // attached. Only a successful accept confirms which model started the call.
   if (call.duplicate) {
-    const session = buildPhoneSessionConfig(snapshot);
+    const session = buildSession();
     const accepted = await client.live.sessions.accept(input.sessionId, { session }).then(() => true, () => false);
     if (accepted) {
       await recordAcceptedLivePhoneModel(domain, { businessId: input.businessId, callId: call.callId, model: session.model })
@@ -239,7 +244,7 @@ async function answerCall(client: LiveClient, input: { sessionId: string; busine
     return new NextResponse(null, { status: 200 });
   }
   try {
-    await client.live.sessions.accept(input.sessionId, { session: buildPhoneSessionConfig(snapshot) });
+    await client.live.sessions.accept(input.sessionId, { session: buildSession() });
     input.timing.mark("accept");
   } catch (error) {
     await finishLiveCall(domain, { businessId: input.businessId, callId: call.callId, seconds: 0, end: "setup_failed" });

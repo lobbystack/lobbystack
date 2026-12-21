@@ -54,6 +54,23 @@ export function phonesFromSipHeader(value: string | undefined): string[] {
   return [...(value ?? "").matchAll(/(?:sip|tel):(\+?\d{6,15})\b/g)].map(([, digits = ""]) => digits.startsWith("+") ? digits : `+${digits.length === 10 ? `1${digits}` : digits}`);
 }
 
+/**
+ * Whether SIP forwarding headers show the same call looping back through this
+ * deployment: a repeated number in Diversion, or our dialled number appearing
+ * more than once in History-Info. Checked separately so a carrier that sends
+ * both headers for a single forward never looks like a loop.
+ */
+export function hasSipForwardingLoop(headers: readonly SipHeader[], dialledPhone: string): boolean {
+  const diversionPhones = headers
+    .filter((header) => header.name.toLowerCase() === "diversion")
+    .flatMap((header) => phonesFromSipHeader(header.value));
+  if (new Set(diversionPhones).size < diversionPhones.length) return true;
+  const historyPhones = headers
+    .filter((header) => header.name.toLowerCase() === "history-info")
+    .flatMap((header) => phonesFromSipHeader(header.value));
+  return historyPhones.filter((phone) => phone === dialledPhone).length > 1;
+}
+
 export function sipRoutingEvidence(headers: readonly SipHeader[], input: { routedBy: RoutedBy; noNumber: boolean; telnyxConnectionMatches: boolean | null }): SipRoutingEvidence {
   const names = headers.map((header) => header.name.toLowerCase());
   const reported = [...new Set(names.filter((name) => REPORTED_HEADERS.has(name)))].sort();

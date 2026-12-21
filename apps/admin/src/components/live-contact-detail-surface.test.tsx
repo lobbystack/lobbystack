@@ -7,12 +7,14 @@ import { LiveContactDetailSurface } from "./live-contact-detail-surface";
 
 const language = vi.hoisted(() => ({ current: "sr" }));
 const navigation = vi.hoisted(() => ({ replace: vi.fn(), search: "" }));
+const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
+vi.mock("sonner", () => ({ toast }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/contacts/contact", useRouter: () => ({ push: vi.fn(), replace: navigation.replace }), useSearchParams: () => new URLSearchParams(navigation.search) }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ i18n: { language: language.current }, t: (key: string) => key }) }));
 
 const clients: QueryClient[] = [];
 beforeEach(() => { vi.stubGlobal("localStorage", { getItem: () => null, setItem: vi.fn() }); });
-afterEach(() => { navigation.search = ""; navigation.replace.mockClear(); cleanup(); clients.forEach((client) => client.clear()); clients.length = 0; vi.unstubAllGlobals(); });
+afterEach(() => { navigation.search = ""; navigation.replace.mockClear(); toast.error.mockClear(); toast.success.mockClear(); cleanup(); clients.forEach((client) => client.clear()); clients.length = 0; vi.unstubAllGlobals(); });
 
 const appointment = { startsAt: "2026-09-02T15:00:00Z", endsAt: "2026-09-02T15:30:00Z", timezone: "UTC", status: "confirmed", sourceChannel: "web_chat", serviceName: "Consultation", staffName: "Sam" };
 
@@ -237,5 +239,46 @@ describe("contact detail tab in the URL", () => {
     navigation.search = "tab=details";
     renderDetail("en");
     expect((await screen.findByRole("tab", { name: "detail.tabs.details" })).getAttribute("aria-selected")).toBe("true");
+  });
+});
+
+describe("contact detail error handling", () => {
+  function renderWithMutations(handler: (method: string) => Response) {
+    language.current = "en";
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+    clients.push(client);
+    client.setQueryData(["businesses"], { businesses: [{ businessId: "business", name: "Business", active: true, role: "business_owner" }] });
+    vi.stubGlobal("fetch", vi.fn(async (_url: string, init?: RequestInit) => {
+      const method = init?.method ?? "GET";
+      if (method !== "GET") return handler(method);
+      return Response.json({
+        contact: { id: "contact", legacyConvexId: null, name: "Ana", phone: "+14155550100", email: null, timezone: null, preferredLocale: "en", smsConsentStatus: null, smsConsentUpdatedAt: null, smsConsentSource: null, operatorBlockedAt: null, createdAt: "2026-09-01T12:00:00Z" },
+        address: null,
+        calls: [],
+        messages: [],
+        appointments: [],
+        activityCounts: { calls: 1, messages: 0, appointments: 0, conversations: 1 },
+      });
+    }));
+    render(<QueryClientProvider client={client}><LiveContactDetailSurface contactId="contact" /></QueryClientProvider>);
+  }
+
+  it("keeps the delete dialog open and shows a localized toast when the contact has activity", async () => {
+    renderWithMutations(() => Response.json({ error: "This contact can't be deleted because it still has linked conversations or appointments.", code: "contact_has_activity" }, { status: 409 }));
+    await userEvent.click(await screen.findByRole("button", { name: "table.actions.moreOptions" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "table.actions.deleteContact" }));
+    const dialog = await screen.findByRole("alertdialog");
+    await userEvent.click(within(dialog).getByRole("button", { name: "table.actions.deleteConfirm" }));
+    await vi.waitFor(() => expect(toast.error).toHaveBeenCalledWith("table.actions.deleteBlockedHasActivity"));
+    expect(screen.getByRole("alertdialog")).toBeTruthy();
+  });
+
+  it("shows an error toast when blocking fails", async () => {
+    renderWithMutations(() => Response.json({ error: "Failed" }, { status: 500 }));
+    await userEvent.click(await screen.findByRole("button", { name: "table.actions.moreOptions" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "detail.blocking.blockAction" }));
+    const dialog = await screen.findByRole("alertdialog");
+    await userEvent.click(within(dialog).getByRole("button", { name: "detail.blocking.blockConfirm" }));
+    await vi.waitFor(() => expect(toast.error).toHaveBeenCalledWith("table.actions.updateFailed"));
   });
 });

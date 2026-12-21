@@ -9,7 +9,7 @@ import { recordProspectDemoCallOutcome } from "./demos";
 import { releaseCallTexts } from "./notifications";
 import { transferNumberRefusal } from "./numberTrials";
 import { extendPhoneReservationInTransaction } from "./usage";
-import { completeCall, setTransferState, startCall, upsertTranscript } from "./voice";
+import { completeCall, hasRecentTransferForContactInTransaction, setTransferState, startCall, upsertTranscript } from "./voice";
 import { boundedReconciledVoiceSeconds } from "./voiceRecovery";
 
 // Phone calls answered by GPT-Live over OpenAI SIP. OpenAI hosts the audio; we
@@ -68,7 +68,7 @@ const DISPOSITIONS: Record<LiveCallEnd, string> = {
  * delivery, from the call's first delivery. Omit `from` when the caller
  * withheld their number.
  */
-export async function startLivePhoneCall(context: DomainContext, input: { businessId: string; sessionId: string; from?: string | undefined; to: string; carrierCallId?: string | undefined; sipCallId?: string | undefined }) {
+export async function startLivePhoneCall(context: DomainContext, input: { businessId: string; sessionId: string; from?: string | undefined; to: string; carrierCallId?: string | undefined; sipCallId?: string | undefined; transferReturnedHint?: boolean | undefined }) {
   const call = await startCall(context, {
     ...(input.carrierCallId ? { carrierCallId: input.carrierCallId } : {}),
     ...(input.sipCallId ? { sipCallId: input.sipCallId } : {}),
@@ -82,7 +82,7 @@ export async function startLivePhoneCall(context: DomainContext, input: { busine
     liveModel: LIVE_MODEL,
   });
   const maxDurationMs = call.reservedSeconds === undefined ? undefined : Math.min(MAX_PHONE_CALL_MS, Math.floor(call.reservedSeconds * 1_000));
-  return { callId: call.callId, conversationId: call.conversationId, agentId: call.agentId, blocked: call.blocked, duplicate: call.duplicate, maxDurationMs };
+  return { callId: call.callId, conversationId: call.conversationId, agentId: call.agentId, blocked: call.blocked, duplicate: call.duplicate, transferReturned: Boolean(input.transferReturnedHint || call.recentTransfer), maxDurationMs };
 }
 
 /** Saves the model when OpenAI first accepts a previously reserved SIP call. */
@@ -174,6 +174,17 @@ export async function saveLiveCallTurn(context: DomainContext, input: { business
 export async function prepareLiveCallTransfer(context: DomainContext, input: { businessId: string; callId: string; destination: string }): Promise<boolean> {
   // The last check before a number is dialed, whoever chose it.
   if (await transferNumberRefusal(context, { businessId: input.businessId, phone: input.destination })) return false;
+  // Don't re-transfer a caller who just bounced back from an earlier transfer.
+  const recentTransfer = await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
+    const [current] = await tx.select({ contactId: calls.contactId, phone: contacts.phone })
+      .from(calls)
+      .leftJoin(contacts, eq(contacts.id, calls.contactId))
+      .where(and(eq(calls.id, input.callId), eq(calls.businessId, input.businessId)))
+      .limit(1);
+    if (!current?.contactId || !current.phone) return false;
+    return await hasRecentTransferForContactInTransaction(tx, { businessId: input.businessId, contactId: current.contactId, excludeCallId: input.callId, includeCompleted: true });
+  });
+  if (recentTransfer) return false;
   await setTransferState(context, { businessId: input.businessId, callId: input.callId, transferState: "requested" });
   const reservation = await reserveOutboundCallAttempt(context, { businessId: input.businessId, sourceKey: `outbound_call:${input.callId}` });
   await setTransferState(context, { businessId: input.businessId, callId: input.callId, transferState: reservation.allowed ? "preparing" : "released" });

@@ -153,7 +153,7 @@ export function DashboardAbandonIntent({ businessId }: { businessId: string | un
                   <FieldLabel htmlFor="abandon-intent-issue">{t("abandonIntent.issue.label")}</FieldLabel>
                   <Textarea
                     autoFocus
-                    className="min-h-20 rounded-xl"
+                    className="max-h-[30dvh] min-h-20 overflow-y-auto rounded-xl"
                     id="abandon-intent-issue"
                     maxLength={MAX_ANSWER_LENGTH}
                     onChange={event => setIssue(event.target.value)}
@@ -165,7 +165,7 @@ export function DashboardAbandonIntent({ businessId }: { businessId: string | un
                 <Field>
                   <FieldLabel htmlFor="abandon-intent-missing">{t("abandonIntent.missing.label")}</FieldLabel>
                   <Textarea
-                    className="min-h-20 rounded-xl"
+                    className="max-h-[30dvh] min-h-20 overflow-y-auto rounded-xl"
                     id="abandon-intent-missing"
                     maxLength={MAX_ANSWER_LENGTH}
                     onChange={event => setMissing(event.target.value)}

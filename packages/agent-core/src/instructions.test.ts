@@ -884,3 +884,29 @@ describe("services a calendar event type books", () => {
     expect(buildAgentInstructions({ ...demoSnapshot, bookingMode: "instant", contactChannels: { email: "frontdesk@mapleclinic.example" } }, { channel: "web_voice" })).not.toContain("offer a text confirmation");
   });
 });
+
+describe("returned transfer handling", () => {
+  const withTransfer = { ...demoSnapshot, transferPolicy: { mode: "on_request" as const, transferNumber: "+14165550199" } };
+
+  it("drops transfers and apologizes instead of greeting cold on a returned phone call", () => {
+    const prompt = buildLiveInstructions(withTransfer, "voice", callStart, { transferReturned: true });
+    expect(prompt).toContain("open the call once by apologizing briefly, saying nobody was available to take the transfer right now, and offering to take a message.");
+    expect(prompt).not.toContain(`open the call once with: "${withTransfer.greeting}"`);
+    expect(prompt).toContain("This caller was just transferred to the team and bounced back because nobody was available. Apologize briefly, say nobody was available right now, do not try to transfer again even if a business rule or instruction says to, and offer to take a message so the team can follow up.");
+    expect(prompt).not.toContain("- Transfers:");
+    expect(prompt).not.toContain("connecting them now");
+    expect(prompt).not.toContain("or are connecting the caller to someone");
+  });
+
+  it("keeps the normal live prompt unchanged when transferReturned is omitted", () => {
+    expect(buildLiveInstructions(withTransfer, "voice", callStart)).toContain(`open the call once with: "${withTransfer.greeting}"`);
+    expect(buildLiveInstructions(withTransfer, "voice", callStart)).toContain("- Transfers:");
+  });
+
+  it("tells the backend agent not to transfer again on a returned call", () => {
+    const callControl = { hangup: async () => undefined, transfer: vi.fn(async () => true) };
+    const prompt = buildAgentInstructions(withTransfer, { channel: "voice", callControl, transferReturned: true });
+    expect(prompt).toContain("do not try to transfer again even if a business rule or instruction says to");
+    expect(prompt).not.toContain("transfer the call with urgent set to true");
+  });
+});
