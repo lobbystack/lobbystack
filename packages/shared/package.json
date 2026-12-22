@@ -28,7 +28,7 @@
     }
   },
   "dependencies": {
-    "libphonenumber-js": "^1.13.18",
+    "libphonenumber-js": "^1.13.19",
     "zod": "^4.6.6"
   },
   "scripts": {
