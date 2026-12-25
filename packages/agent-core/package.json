@@ -12,14 +12,14 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@ai-sdk/openai": "4.0.130",
-    "@ai-sdk/openai-compatible": "^3.0.100",
+    "@ai-sdk/openai": "4.0.143",
+    "@ai-sdk/openai-compatible": "^3.0.111",
     "@lobbystack/domain": "workspace:*",
     "@lobbystack/shared": "workspace:*",
-    "ai": "^7.1.1",
+    "ai": "^7.1.18",
     "luxon": "^3.7.2",
     "openai": "^7.28.0",
-    "ws": "^8.23.1",
+    "ws": "^8.23.4",
     "zod": "^4.6.6"
   },
   "devDependencies": {
