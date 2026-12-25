@@ -30,7 +30,7 @@
   },
   "devDependencies": {
     "@opentelemetry/api-logs": "^0.222.0",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "posthog-node": "5.55.0",
     "tsup": "9.0.0",
     "tsx": "^4.23.15",
