@@ -115,8 +115,12 @@ describe.skipIf(!client)("service deletion under operator RLS", () => {
       expect(await tx.select().from(staffServiceAssignments).where(eq(staffServiceAssignments.serviceId, serviceId))).toEqual([]);
 
       // Database check constraints reject bookable without duration and calendar-synced price-only rows.
-      await expect(tx.insert(services).values({ businessId, name: "Broken bookable", slug: "broken-bookable", bookable: true, durationMinutes: null })).rejects.toThrow(/services_bookable_duration_check/);
-      await expect(tx.insert(services).values({ businessId, name: "Broken calendar", slug: "broken-calendar", bookable: false, durationMinutes: null, syncSource: "calendar" })).rejects.toThrow(/services_calendar_bookable_check/);
+      const constraintOf = async (run: (savepoint: DatabaseTransaction) => Promise<unknown>) =>
+        await tx.transaction(async (savepoint) => {
+          await run(savepoint);
+        }).then(() => null, (error: { constraint?: string; cause?: { constraint?: string } }) => error.cause?.constraint ?? error.constraint ?? "unknown");
+      await expect(constraintOf((savepoint) => savepoint.insert(services).values({ businessId, name: "Broken bookable", slug: "broken-bookable", bookable: true, durationMinutes: null }))).resolves.toBe("services_bookable_duration_check");
+      await expect(constraintOf((savepoint) => savepoint.insert(services).values({ businessId, name: "Broken calendar", slug: "broken-calendar", bookable: false, durationMinutes: null, syncSource: "calendar" }))).resolves.toBe("services_calendar_bookable_check");
     });
   });
 });
