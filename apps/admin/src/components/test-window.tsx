@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
 import { useChat } from "@ai-sdk/react";
 import { useQuery } from "@tanstack/react-query";
 import { DefaultChatTransport, type UIMessage } from "ai";
@@ -46,9 +46,32 @@ function messageText(message: UIMessage): string {
   return message.parts.flatMap((part) => part.type === "text" ? [part.text] : []).join("");
 }
 
+export type TestChatSurface = "onboarding_meet" | "dashboard";
+
 /** The chat with the agent. `children` scroll above the messages, and the box stays at the bottom. The browser alone holds the chat. */
-function TestChat({ agentId, businessId, children }: { agentId: string | undefined; businessId: string; children: ReactNode }) {
+function TestChat({
+  agentId,
+  businessId,
+  children,
+  surface,
+  inputRef,
+  onMessageSent,
+  starterPrompts,
+  chatHeroTitle,
+  chatHeroMode = false,
+}: {
+  agentId: string | undefined;
+  businessId: string;
+  children: ReactNode;
+  surface: TestChatSurface;
+  inputRef?: RefObject<HTMLInputElement | null>;
+  onMessageSent?: (() => void) | undefined;
+  starterPrompts?: readonly string[] | undefined;
+  chatHeroTitle?: string | undefined;
+  chatHeroMode?: boolean;
+}) {
   const { t } = useTranslation("common");
+  const telemetry = useTelemetry();
   const [draft, setDraft] = useState("");
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [transport] = useState(() => new DefaultChatTransport({
@@ -76,19 +99,43 @@ function TestChat({ agentId, businessId, children }: { agentId: string | undefin
     if (list && messages.length) list.scrollTop = list.scrollHeight;
   }, [messages]);
 
-  const send = (event: FormEvent) => {
-    event.preventDefault();
-    const text = draft.trim();
+  const submitMessage = (raw: string) => {
+    const text = raw.trim();
     if (!text || busy) return;
     setDraft("");
+    telemetry.track("web.chat.test_message_sent", { businessId, surface });
+    onMessageSent?.();
     void sendMessage({ text });
   };
+
+  const send = (event: FormEvent) => {
+    event.preventDefault();
+    submitMessage(draft);
+  };
+
+  const hasStarterPrompts = Boolean(starterPrompts && starterPrompts.length > 0);
+  const showHeroPrompts = !messages.length && chatHeroMode && hasStarterPrompts;
+  const showInlinePrompts = !messages.length && !chatHeroMode && hasStarterPrompts;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="flex min-h-0 flex-1 flex-col items-center gap-4 overflow-y-auto" ref={scrollRef}>
-        {/* Auto margins centre the call until a chat needs the room, and still scroll when it overflows. */}
-        <div className={cn("flex w-full shrink-0 flex-col items-center gap-4", !messages.length && "my-auto")}>{children}</div>
+        {/* Auto margins centre the call or chat hero until a chat needs the room, and still scroll when it overflows. */}
+        <div className={cn("flex w-full shrink-0 flex-col items-center gap-4", !messages.length && "my-auto")}>
+          {children}
+          {showHeroPrompts ? (
+            <div className="flex w-full max-w-sm flex-col items-center gap-3 text-center">
+              {chatHeroTitle ? <p className="type-title text-foreground">{chatHeroTitle}</p> : null}
+              <div className="flex flex-wrap justify-center gap-2">
+                {starterPrompts!.map((prompt) => (
+                  <Button disabled={busy} key={prompt} onClick={() => submitMessage(prompt)} size="sm" type="button" variant="outline">
+                    {prompt}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </div>
         {messages.length ? (
           <div className="flex w-full flex-col gap-2">
             {messages.map((message) => {
@@ -107,9 +154,18 @@ function TestChat({ agentId, businessId, children }: { agentId: string | undefin
         ) : null}
         {failed ? <FieldError className="w-full">{t("testWindow.sendFailed")}</FieldError> : null}
       </div>
+      {showInlinePrompts ? (
+        <div className="flex shrink-0 flex-wrap justify-center gap-2">
+          {starterPrompts!.map((prompt) => (
+            <Button disabled={busy} key={prompt} onClick={() => submitMessage(prompt)} size="xs" type="button" variant="outline">
+              {prompt}
+            </Button>
+          ))}
+        </div>
+      ) : null}
       <form className="shrink-0" onSubmit={send}>
         <InputGroup>
-          <InputGroupInput aria-label={t("testWindow.message")} autoComplete="off" maxLength={4_000} onChange={(event) => setDraft(event.target.value)} placeholder={t("testWindow.message")} value={draft} />
+          <InputGroupInput aria-label={t("testWindow.message")} autoComplete="off" maxLength={4_000} onChange={(event) => setDraft(event.target.value)} placeholder={t("testWindow.message")} ref={inputRef} value={draft} />
           <InputGroupAddon align="inline-end">
             <InputGroupButton aria-label={t("testWindow.send")} disabled={busy || !draft.trim()} size="icon-sm" type="submit" variant="default"><ArrowUp /></InputGroupButton>
           </InputGroupAddon>
@@ -123,6 +179,18 @@ type TestPanelProps = {
   agentId?: string | undefined;
   businessId: string;
   businessSlug: string;
+  /** Where this panel is mounted, sent on test chat telemetry. */
+  surface?: TestChatSurface;
+  /** Visual emphasis for the voice call start button. */
+  startButtonEmphasis?: "default" | "primary";
+  /** Optional custom label for the voice call start button. */
+  startButtonLabel?: string | undefined;
+  /** Clickable starter prompts shown before the first chat message. */
+  starterPrompts?: readonly string[] | undefined;
+  /** Heading shown above starter prompts when browser calls are unavailable. */
+  chatHeroTitle?: string | undefined;
+  /** Hears when the operator connects or finishes a voice test call, or sends a test chat message. */
+  onTestInteraction?: (() => void) | undefined;
   /** Hears when a call finishes, after the window has announced it. */
   onCallEnded?: () => void;
   onRegisterControls?: (controls: WebVoiceControls) => void;
@@ -135,32 +203,65 @@ type TestPanelProps = {
  * The call, the agent's number and the chat. The window shows it, and Meet
  * your agent embeds it. Where this browser can't call, only the chat shows.
  */
-export function TestPanel({ agentId, businessId, businessSlug, onCallEnded, onRegisterControls, onUpgrade, upgradeOn }: TestPanelProps) {
+export function TestPanel({
+  agentId,
+  businessId,
+  businessSlug,
+  surface = "dashboard",
+  startButtonEmphasis = "default",
+  startButtonLabel,
+  starterPrompts,
+  chatHeroTitle,
+  onTestInteraction,
+  onCallEnded,
+  onRegisterControls,
+  onUpgrade,
+  upgradeOn,
+}: TestPanelProps) {
   const { t } = useTranslation("common");
   const telemetry = useTelemetry();
   const { resolvedTheme } = useTheme();
   const phoneNumber = useTestWindowAgent(businessId, agentId).data?.phoneNumber;
   const browserCalls = useBrowserCalls(businessId);
+  const chatInputRef = useRef<HTMLInputElement | null>(null);
+
+  const focusChatInput = useCallback(() => {
+    const input = chatInputRef.current;
+    if (!input) return;
+    input.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
+    input.focus();
+  }, []);
 
   const handleVoiceEvent = useCallback((eventName: TelemetryEventName, properties?: Record<string, unknown>) => {
     if (eventName === "web.voice.test_call_started") setTestCallActive(true);
+    if (eventName === "web.voice.test_call_connected") onTestInteraction?.();
     // Audio the browser refused to play is reported while the call goes on.
     if (eventName === "web.voice.test_call_error" && properties?.reason !== "audio_blocked") setTestCallActive(false);
     telemetry.track(eventName, { businessId, ...properties } as TelemetryProperties);
-  }, [businessId, telemetry]);
+  }, [businessId, onTestInteraction, telemetry]);
   const handleCallEnded = useCallback(() => {
     finishTestCall();
+    onTestInteraction?.();
     onCallEnded?.();
-  }, [onCallEnded]);
+  }, [onCallEnded, onTestInteraction]);
 
   // The flag lives in a module, so it outlives this panel: leaving mid-call
   // must not keep every other surface waiting on a call that no longer exists.
   useEffect(() => () => setTestCallActive(false), []);
 
   return (
-    <TestChat agentId={agentId} businessId={businessId}>
+    <TestChat
+      agentId={agentId}
+      businessId={businessId}
+      chatHeroMode={browserCalls === false}
+      chatHeroTitle={chatHeroTitle}
+      inputRef={chatInputRef}
+      onMessageSent={onTestInteraction}
+      starterPrompts={starterPrompts}
+      surface={surface}
+    >
       {browserCalls === undefined ? (
-        <TestCallOrbSkeleton startLabel={t("testCall.start")} />
+        <TestCallOrbSkeleton primary={startButtonEmphasis === "primary"} startLabel={startButtonLabel ?? t("testCall.start")} />
       ) : browserCalls ? <AuraVoiceDemo
         auraTone={resolvedTheme === "dark" ? "dark" : "light"}
         businessSlug={businessSlug}
@@ -172,8 +273,11 @@ export function TestPanel({ agentId, businessId, businessSlug, onCallEnded, onRe
         {...(agentId ? { getStartPayload: async () => ({ agentId }) } : {})}
         onCallEnded={handleCallEnded}
         onEvent={handleVoiceEvent}
+        onFallbackToChat={focusChatInput}
         {...(onRegisterControls ? { onRegisterControls } : {})}
         {...(onUpgrade ? { onUpgrade } : {})}
+        startButtonEmphasis={startButtonEmphasis}
+        {...(startButtonLabel ? { startButtonLabel } : {})}
         {...(upgradeOn ? { upgradeOn } : {})}
         widgetId={DASHBOARD_TEST_CALL_WIDGET_ID}
       /> : null}

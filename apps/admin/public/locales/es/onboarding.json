@@ -63,6 +63,9 @@
   "language": {
     "title": "¿En qué idioma debe hablar su agente?",
     "label": "Idioma de las llamadas",
+    "aboutLabel": "¿A qué se dedica su negocio? (opcional)",
+    "aboutPlaceholder": "Ej. Clínica dental en Madrid, de lunes a viernes de 9:00 a 17:00",
+    "aboutTitle": "Descripción del negocio",
     "continue": "Continuar",
     "saving": "Guardando...",
     "submitFailed": "No pudimos guardarlo ahora. Inténtalo de nuevo."
@@ -218,6 +221,14 @@
   },
   "meet": {
     "title": "Conozca a su agente",
+    "startTestCall": "Iniciar llamada de prueba",
+    "customize": "Ajustes del agente",
+    "chatTitle": "Pruebe su agente en el chat",
+    "prompts": {
+      "services": "¿Qué servicios ofrecen?",
+      "hours": "¿Cuál es su horario?",
+      "booking": "¿Puedo reservar una cita?"
+    },
     "name": "Nombre del agente",
     "greeting": "Saludo",
     "greetingNotice": "Las llamadas se graban y las atiende una IA. Según la ley aplicable, informar a quienes llaman es su responsabilidad.",

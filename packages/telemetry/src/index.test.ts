@@ -278,6 +278,17 @@ describe("telemetry redaction", () => {
       "channel",
       "provider",
     ]);
+    expect(getTelemetryRequiredProperties("web.onboarding.meet_viewed")).toEqual([
+      "businessId",
+      "deploymentMode",
+      "browserCallsAvailable",
+      "hasWebsite",
+    ]);
+    expect(getTelemetryRequiredProperties("web.chat.test_message_sent")).toEqual([
+      "businessId",
+      "deploymentMode",
+      "surface",
+    ]);
   });
 
   it("validates required telemetry properties across top-level context and event props", () => {

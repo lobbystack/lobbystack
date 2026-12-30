@@ -170,6 +170,8 @@ describe("the test chat", () => {
     act(() => { openTestWindow({ agentId: "agent-2" }); });
     await userEvent.type(await screen.findByRole("textbox", { name: "testWindow.message" }), "When do you open?{Enter}");
     expect(await screen.findByText("We open at nine.")).toBeTruthy();
+    telemetryRef.current!.expectEvent("web.chat.test_message_sent", { businessId: "business-1", surface: "dashboard" });
+    expect(JSON.stringify(telemetryRef.current!.events)).not.toContain("When do you open?");
 
     await userEvent.type(screen.getByRole("textbox", { name: "testWindow.message" }), "Thanks{Enter}");
     await waitFor(() => expect(chatCalls()).toHaveLength(2));

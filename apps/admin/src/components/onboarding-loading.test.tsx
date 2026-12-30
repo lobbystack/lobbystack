@@ -55,11 +55,13 @@ describe("onboarding steps while they load", () => {
     expect(document.querySelector("[aria-busy='true'] [data-slot='skeleton']")).toBeTruthy();
   });
 
-  it("replaces the language dropdown with a placeholder under its label", () => {
+  it("replaces the language dropdown and optional overview with placeholders under their labels", () => {
     renderLoading(<OnboardingLanguageSurface />);
     expect(screen.getByText("language.label")).toBeTruthy();
+    expect(screen.getByText("language.aboutLabel")).toBeTruthy();
     expect(screen.queryByRole("combobox")).toBeNull();
-    expect(document.querySelector("[aria-busy='true'] [data-slot='skeleton']")).toBeTruthy();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(document.querySelectorAll("[aria-busy='true'] [data-slot='skeleton']")).toHaveLength(2);
   });
 
   it("shows the chooser's controls and list as placeholders, with its real labels", () => {

@@ -63,6 +63,9 @@
   "language": {
     "title": "What language should your agent speak?",
     "label": "Caller language",
+    "aboutLabel": "What does your business do? (optional)",
+    "aboutPlaceholder": "e.g. Dental clinic in Montreal, open Monday to Friday 9am to 5pm",
+    "aboutTitle": "Business overview",
     "continue": "Continue",
     "saving": "Saving...",
     "submitFailed": "We couldn't save that right now. Please try again."
@@ -216,6 +219,14 @@
   },
   "meet": {
     "title": "Meet your agent",
+    "startTestCall": "Start test call",
+    "customize": "Agent settings",
+    "chatTitle": "Try your agent in chat",
+    "prompts": {
+      "services": "What services do you offer?",
+      "hours": "What are your hours?",
+      "booking": "Can I book an appointment?"
+    },
     "name": "Agent name",
     "greeting": "Greeting",
     "greetingNotice": "Calls are recorded and answered by AI. Under applicable law, telling callers is your responsibility.",

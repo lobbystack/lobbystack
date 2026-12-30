@@ -118,6 +118,157 @@ describe("useWebVoiceCall", () => {
     expect(peerConnectionMock).not.toHaveBeenCalled();
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it("initiates getUserMedia synchronously inside startCall before any await or fetch", async () => {
+    const getUserMediaDeferred = createDeferred<MediaStream>();
+    const getUserMediaMock = vi.fn(() => getUserMediaDeferred.promise);
+    const fetchMock = vi.fn();
+
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("RTCPeerConnection", vi.fn());
+    vi.stubGlobal("navigator", {
+      ...navigator,
+      mediaDevices: { getUserMedia: getUserMediaMock },
+    });
+
+    let controls: HookControls | null = null;
+    render(
+      createElement(HookHarness, {
+        endpoint: "https://app.example.com/api/voice/live/session",
+        onReady: (nextControls) => {
+          controls = nextControls;
+        },
+      }),
+    );
+
+    await waitFor(() => expect(controls).not.toBeNull());
+
+    // Invoke without awaiting: getUserMedia must fire synchronously in the click turn.
+    const startPromise = controls!.startCall();
+    expect(getUserMediaMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    await act(async () => {
+      await controls!.forceEndCall();
+    });
+    const trackStop = vi.fn();
+    getUserMediaDeferred.resolve(createMockMediaStream(trackStop));
+    await act(async () => {
+      await startPromise;
+    });
+    expect(trackStop).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops the acquired MediaStream when session creation fails", async () => {
+    const trackStop = vi.fn();
+    const localStream = createMockMediaStream(trackStop);
+    const channel = { readyState: "open", send: vi.fn(), onmessage: null as ((event: MessageEvent) => void) | null };
+    const peerConnectionInstance = {
+      addTrack: vi.fn(),
+      close: vi.fn(),
+      connectionState: "new",
+      createDataChannel: vi.fn(() => channel),
+      createOffer: vi.fn(async () => ({ sdp: "offer-sdp" })),
+      iceGatheringState: "complete",
+      localDescription: { sdp: "offer-sdp" },
+      onconnectionstatechange: null,
+      ontrack: null,
+      setLocalDescription: vi.fn(async () => undefined),
+      setRemoteDescription: vi.fn(async () => undefined),
+    } as unknown as RTCPeerConnection;
+
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ code: "voice_unavailable" }, { status: 503 })));
+    vi.stubGlobal("RTCPeerConnection", vi.fn(function () { return peerConnectionInstance; }));
+    vi.stubGlobal("navigator", {
+      ...navigator,
+      mediaDevices: { getUserMedia: vi.fn(async () => localStream) },
+    });
+
+    let controls: HookControls | null = null;
+    render(
+      createElement(HookHarness, {
+        endpoint: "https://app.example.com/api/voice/live/session",
+        onReady: (nextControls) => {
+          controls = nextControls;
+        },
+      }),
+    );
+
+    await waitFor(() => expect(controls).not.toBeNull());
+    await act(async () => {
+      await controls!.startCall();
+    });
+
+    expect(controls!.status).toBe("error");
+    expect(controls!.errorKey).toBe("unavailable");
+    expect(trackStop).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops a stale getUserMedia stream without clobbering a newer call's stream", async () => {
+    const firstDeferred = createDeferred<MediaStream>();
+    const firstStop = vi.fn();
+    const secondStop = vi.fn();
+    const secondStream = createMockMediaStream(secondStop);
+    const getUserMediaMock = vi
+      .fn()
+      .mockReturnValueOnce(firstDeferred.promise)
+      .mockResolvedValueOnce(secondStream);
+    const channel = { readyState: "open", send: vi.fn(), onmessage: null as ((event: MessageEvent) => void) | null };
+    const peerConnectionInstance = {
+      addTrack: vi.fn(),
+      close: vi.fn(),
+      connectionState: "new",
+      createDataChannel: vi.fn(() => channel),
+      createOffer: vi.fn(async () => ({ sdp: "offer-sdp" })),
+      iceGatheringState: "complete",
+      localDescription: { sdp: "offer-sdp" },
+      onconnectionstatechange: null,
+      ontrack: null,
+      setLocalDescription: vi.fn(async () => undefined),
+      setRemoteDescription: vi.fn(async () => undefined),
+    } as unknown as RTCPeerConnection;
+
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ sessionId: "session-2", endToken: "end-2", sdp: "answer-sdp" })));
+    vi.stubGlobal("RTCPeerConnection", vi.fn(function () { return peerConnectionInstance; }));
+    vi.stubGlobal("navigator", {
+      ...navigator,
+      mediaDevices: { getUserMedia: getUserMediaMock },
+    });
+
+    let controls: HookControls | null = null;
+    render(
+      createElement(HookHarness, {
+        endpoint: "https://app.example.com/api/voice/live/session",
+        onReady: (nextControls) => {
+          controls = nextControls;
+        },
+      }),
+    );
+
+    await waitFor(() => expect(controls).not.toBeNull());
+    const firstStart = controls!.startCall();
+    await waitFor(() => expect(controls?.status).toBe("requesting_microphone"));
+    await act(async () => {
+      await controls!.forceEndCall();
+    });
+    await act(async () => {
+      await controls!.startCall();
+    });
+
+    firstDeferred.resolve(createMockMediaStream(firstStop));
+    await act(async () => {
+      await firstStart;
+    });
+
+    expect(firstStop).toHaveBeenCalledTimes(1);
+    expect(secondStop).not.toHaveBeenCalled();
+
+    await act(async () => {
+      await controls!.forceEndCall();
+      channel.onmessage?.(new MessageEvent("message", { data: JSON.stringify({ type: "session.closed", reason: "close_requested" }) }));
+    });
+    expect(secondStop).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("live captions", () => {

@@ -55,7 +55,9 @@ export const WEB_EVENT_NAMES = [
   "web.onboarding.trial_started",
   "web.onboarding.plan_checkout_started",
   "web.onboarding.attribution_submitted",
+  "web.onboarding.meet_viewed",
   "web.onboarding.meet_completed",
+  "web.chat.test_message_sent",
   "web.knowledge.upload_started",
   "web.knowledge.upload_completed",
   "web.integration.calendar_connect_started",
@@ -369,7 +371,11 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   "web.onboarding.plan_checkout_started": ["businessId", "deploymentMode", "plan"],
   "web.onboarding.plan_checkout_completed": ["businessId", "deploymentMode", "plan"],
   "web.onboarding.attribution_submitted": ["businessId", "deploymentMode", "source"],
+  // browserCallsAvailable: whether this browser can start a voice test call. hasWebsite: whether a website document exists.
+  "web.onboarding.meet_viewed": ["businessId", "deploymentMode", "browserCallsAvailable", "hasWebsite"],
   "web.onboarding.meet_completed": ["businessId", "deploymentMode"],
+  // surface: "onboarding_meet" or "dashboard". Never carries the message text.
+  "web.chat.test_message_sent": ["businessId", "deploymentMode", "surface"],
   "web.knowledge.upload_started": [
     "businessId",
     "deploymentMode",

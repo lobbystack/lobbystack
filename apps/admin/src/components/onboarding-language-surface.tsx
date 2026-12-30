@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { useTelemetry } from "@/components/product-analytics";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Flag } from "@/components/flag";
 import { runtimeLocaleRegion } from "@/lib/country-flag";
@@ -18,7 +19,7 @@ import { requestJson } from "@/lib/request-json";
 import { useStepNavigation } from "@/lib/use-step-navigation";
 
 
-/** Without a website there's nothing to read the language from, so the owner picks it. */
+/** Without a website there's nothing to read the language from, so the owner picks it and can share a 1-line summary. */
 export function OnboardingLanguageSurface() {
   const { t } = useTranslation("onboarding");
   const { navigate, navigating, prefetch } = useStepNavigation();
@@ -26,6 +27,7 @@ export function OnboardingLanguageSurface() {
   const queryClient = useQueryClient();
   const { business } = useActiveBusiness();
   const [picked, setPicked] = useState<RuntimeLocale | null>(null);
+  const [about, setAbout] = useState("");
   const [error, setError] = useState<string | null>(null);
   // The phone step for a partner's owner, the number for a direct one.
   const nextStage = stageAfterWebsite(business ? { partnerId: business.partnerAccessLevel ? "partner" : null } : null);
@@ -35,6 +37,13 @@ export function OnboardingLanguageSurface() {
   const save = useMutation({
     mutationFn: async () => {
       await requestJson("/api/agent", { method: "PATCH", body: JSON.stringify({ locale }) });
+      const trimmedAbout = about.trim();
+      if (trimmedAbout) {
+        await requestJson(`/api/knowledge/snippets?businessId=${encodeURIComponent(business!.businessId)}`, {
+          method: "POST",
+          body: JSON.stringify({ title: t("language.aboutTitle"), content: trimmedAbout }),
+        });
+      }
       await requestJson(`/api/onboarding/stage?businessId=${encodeURIComponent(business!.businessId)}`, { method: "POST", body: JSON.stringify({ to: nextStage }) });
     },
     onSuccess: async () => {
@@ -56,6 +65,12 @@ export function OnboardingLanguageSurface() {
               <SelectTrigger className="w-full *:data-[slot=select-value]:gap-2" id="onboarding-language"><SelectValue>{(value: RuntimeLocale | null) => value ? <><Flag region={runtimeLocaleRegion(value)} /><span className="truncate">{t(`common:callerLanguage.${value}`)}</span></> : null}</SelectValue></SelectTrigger>
               <SelectContent><SelectGroup>{runtimeLocales.map((code) => <SelectItem key={code} value={code}><Flag region={runtimeLocaleRegion(code)} />{t(`common:callerLanguage.${code}`)}</SelectItem>)}</SelectGroup></SelectContent>
             </Select>
+          )}
+        </Field>
+        <Field aria-busy={!business || undefined}>
+          <FieldLabel htmlFor="onboarding-about">{t("language.aboutLabel")}</FieldLabel>
+          {!business ? <Skeleton aria-hidden="true" className="h-10 w-full rounded-xl" /> : (
+            <Input id="onboarding-about" maxLength={240} onChange={(event) => setAbout(event.target.value)} placeholder={t("language.aboutPlaceholder")} value={about} />
           )}
         </Field>
         {error ? <FieldError>{error}</FieldError> : null}
