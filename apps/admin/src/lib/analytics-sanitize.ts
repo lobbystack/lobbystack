@@ -1,4 +1,5 @@
 export function sanitizeAnalyticsUrl(value: string): string {
+  if (value === "$direct") return "$direct";
   try {
     const url = new URL(value);
     url.search = "";

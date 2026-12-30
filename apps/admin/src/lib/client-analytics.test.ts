@@ -30,6 +30,10 @@ afterEach(() => {
   vi.resetModules();
   mocks.posthog.__loaded = false;
   mocks.posthog.has_opted_out_capturing.mockReturnValue(true);
+  window.localStorage.clear();
+  window.sessionStorage.clear();
+  document.cookie = "ph_fixture-key_posthog=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
+  window.history.replaceState(null, "", "/");
 });
 
 describe("client analytics initialization", () => {
@@ -53,9 +57,10 @@ describe("client analytics initialization", () => {
       capture_pageleave: "if_capture_pageview",
       persistence: "localStorage+cookie",
       cross_subdomain_cookie: true,
+      cookieWinsOnConflict: true,
       opt_out_capturing_by_default: true,
-      save_campaign_params: false,
-      save_referrer: false,
+      save_campaign_params: true,
+      save_referrer: true,
       session_recording: { maskTextSelector: ".ph-mask" },
     });
   });
@@ -146,5 +151,61 @@ describe("client analytics initialization", () => {
     const { before_send } = initConfig();
     const event = { properties: { $web_vitals_LCP_event: { name: "LCP", value: 123, $current_url: "https://example.invalid/private?token=secret", entries: [{ url: "private" }], attribution: { element: "private" } } } };
     expect(before_send(event)?.properties.$web_vitals_LCP_event).toEqual({ name: "LCP", value: 123 });
+  });
+
+  it("consumes a marketing handoff hash, persists it across auth redirects, and bootstraps PostHog", async () => {
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN", "fixture-key");
+    const nowHex = Date.now().toString(16).padStart(12, "0");
+    const sid = `${nowHex.slice(0, 8)}-${nowHex.slice(8, 12)}-7000-8000-000000000001`;
+    const did = "01a2b359-db48-752b-8d03-9e447edb7cbb";
+    window.history.replaceState(null, "", `/en/signup?plan=pro#ph_did=${did}&ph_sid=${sid}`);
+
+    await start();
+
+    expect(window.location.hash).toBe("");
+    expect(window.location.search).toBe("?plan=pro");
+    expect(mocks.posthog.init.mock.calls[0]![1]).toMatchObject({
+      bootstrap: { distinctID: did, sessionID: sid },
+    });
+
+    // Simulate a full-page reload onto onboarding after signup/OAuth.
+    mocks.posthog.init.mockClear();
+    mocks.posthog.__loaded = false;
+    window.history.replaceState(null, "", "/onboarding/website");
+    await start();
+
+    expect(mocks.posthog.init.mock.calls[0]![1]).toMatchObject({
+      bootstrap: { distinctID: did, sessionID: sid },
+    });
+  });
+
+  it("never overwrites an already-identified operator with an anonymous handoff on dashboard routes", async () => {
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN", "fixture-key");
+    window.localStorage.setItem("ph_fixture-key_posthog", JSON.stringify({ $user_state: "identified" }));
+    const nowHex = Date.now().toString(16).padStart(12, "0");
+    const sid = `${nowHex.slice(0, 8)}-${nowHex.slice(8, 12)}-7000-8000-000000000002`;
+    const did = "01a2b359-db48-752b-8d03-9e447edb7cbb";
+    window.history.replaceState(null, "", `/?lng=en#ph_did=${did}&ph_sid=${sid}`);
+
+    await start();
+
+    expect(window.location.hash).toBe("");
+    expect(mocks.posthog.init.mock.calls[0]![1]).not.toHaveProperty("bootstrap");
+    expect(window.sessionStorage.getItem("lobbystack.posthog-handoff")).toBeNull();
+  });
+
+  it("queues an incoming handoff on sensitive auth routes even if stale identified state exists", async () => {
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN", "fixture-key");
+    window.localStorage.setItem("ph_fixture-key_posthog", JSON.stringify({ $user_state: "identified" }));
+    const nowHex = Date.now().toString(16).padStart(12, "0");
+    const sid = `${nowHex.slice(0, 8)}-${nowHex.slice(8, 12)}-7000-8000-000000000003`;
+    const did = "01a2b359-db48-752b-8d03-9e447edb7cbb";
+    window.history.replaceState(null, "", `/en/signup#ph_did=${did}&ph_sid=${sid}`);
+
+    await start();
+
+    expect(window.location.hash).toBe("");
+    expect(mocks.posthog.init.mock.calls[0]![1]).not.toHaveProperty("bootstrap");
+    expect(window.sessionStorage.getItem("lobbystack.posthog-handoff")).toContain(did);
   });
 });

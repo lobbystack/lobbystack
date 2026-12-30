@@ -2,6 +2,7 @@
 import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ANALYTICS_HANDOFF_STORAGE_KEY, savePendingAnalyticsHandoff } from "@/lib/analytics-handoff";
 import { consumeAuthSuccess, recordAuthSuccess } from "@/lib/auth-success-analytics";
 import { consumePendingOnboardingBusiness, recordPendingOnboardingBusiness } from "@/lib/onboarding-analytics";
 import { consumePendingWorkspaceSwitch, recordPendingWorkspaceSwitch } from "@/lib/workspace-analytics";
@@ -272,6 +273,32 @@ describe("queued authentication analytics", () => {
     setup(false);
     expect(mocks.posthog.capture).not.toHaveBeenCalled();
     expect(consumeAuthSuccess()).toBeNull();
+  });
+
+  it("clears a pending marketing handoff once the operator is identified or telemetry is off", async () => {
+    const nowHex = Date.now().toString(16).padStart(12, "0");
+    const sid = `${nowHex.slice(0, 8)}-${nowHex.slice(8, 12)}-7000-8000-000000000001`;
+    savePendingAnalyticsHandoff({ distinctID: "01a2b359-db48-752b-8d03-9e447edb7cbb", sessionID: sid });
+
+    // Stays queued while on signup (sensitive route) awaiting onboarding.
+    mocks.pathname = "/signup";
+    setup(true);
+    expect(window.sessionStorage.getItem(ANALYTICS_HANDOFF_STORAGE_KEY)).not.toBeNull();
+    cleanup();
+    vi.clearAllMocks();
+
+    // Consumed once the workspace opts in and identify() runs.
+    mocks.pathname = "/onboarding/website";
+    setup(true);
+    await waitFor(() => expect(mocks.posthog.identify).toHaveBeenCalledWith("user:operator"));
+    expect(window.sessionStorage.getItem(ANALYTICS_HANDOFF_STORAGE_KEY)).toBeNull();
+    cleanup();
+    vi.clearAllMocks();
+
+    // Discarded when the workspace has telemetry turned off.
+    savePendingAnalyticsHandoff({ distinctID: "01a2b359-db48-752b-8d03-9e447edb7cbb", sessionID: sid });
+    setup(false);
+    await waitFor(() => expect(window.sessionStorage.getItem(ANALYTICS_HANDOFF_STORAGE_KEY)).toBeNull());
   });
 });
 

@@ -1,12 +1,17 @@
 import posthog from "posthog-js"
 
 import {
+  appendAnalyticsHandoffHash,
+  consumeAnalyticsHandoffFromLocation,
+} from "@/lib/analytics-handoff"
+import {
   clearPostHogClientStorage,
   readCookieConsent,
 } from "@/marketing/lib/cookie-consent"
 
 const DEFAULT_POSTHOG_HOST = "https://ts.lobbystack.com"
 const DEFAULT_POSTHOG_UI_HOST = "https://us.posthog.com"
+const DEFAULT_APP_URL = "https://app.lobbystack.com"
 const SIGNUP_CTA_SELECTOR = "[data-ph-signup-cta]"
 
 // The dashboard's project, so an anonymous visitor merges into the user they
@@ -14,9 +19,16 @@ const SIGNUP_CTA_SELECTOR = "[data-ph-signup-cta]"
 const projectKey = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN
 const apiHost = process.env.NEXT_PUBLIC_POSTHOG_HOST || DEFAULT_POSTHOG_HOST
 const uiHost = DEFAULT_POSTHOG_UI_HOST
+const appOrigin = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_APP_URL || DEFAULT_APP_URL).origin
+  } catch {
+    return DEFAULT_APP_URL
+  }
+})()
 const canCapture = typeof window !== "undefined" && Boolean(projectKey)
 let isInitialized = false
-let isSignupCtaListenerAttached = false
+let isNavigationListenerAttached = false
 
 export type ConsentState = "granted" | "declined" | "undecided"
 
@@ -59,6 +71,7 @@ const consentedConfig = {
   capture_pageview: true,
   capture_pageleave: "if_capture_pageview",
   cross_subdomain_cookie: true,
+  cookieWinsOnConflict: true,
   disable_session_recording: true,
   persistence: "localStorage+cookie",
   session_recording: {
@@ -88,33 +101,106 @@ const startRecording = () => {
     .catch(() => {})
 }
 
-const attachSignupCtaListener = () => {
-  if (isSignupCtaListenerAttached) return
-  isSignupCtaListenerAttached = true
+const attachLinkHandoff = (anchor: HTMLAnchorElement) => {
+  if (!isInitialized || anchor.hasAttribute("download")) return
+  const consent = readConsentState()
+  if (consent === "declined") return
+
+  const originalHref = anchor.getAttribute("href")
+  if (!originalHref) return
+
+  let currentUrl: URL
+  let targetUrl: URL
+  try {
+    currentUrl = new URL(window.location.href)
+    targetUrl = new URL(originalHref, currentUrl.href)
+  } catch {
+    return
+  }
+
+  const isSameOrigin = targetUrl.origin === currentUrl.origin
+  const isAppOrigin = targetUrl.origin === appOrigin
+  if (!isSameOrigin && !isAppOrigin) return
+  if (isSameOrigin && targetUrl.pathname === currentUrl.pathname && targetUrl.search === currentUrl.search) {
+    return
+  }
+
+  // Same-origin links only need hash handoff while consent is undecided
+  // (memory persistence), so multi-page marketing visits stay in one session
+  // without self-referrals or browser storage. Cross-subdomain links to the
+  // app carry the anonymous identity/session whenever the visitor is not yet
+  // identified, so signups attribute back to the landing entry source.
+  if (isSameOrigin && consent !== "undecided") return
+  const client = posthog as typeof posthog & {
+    get_distinct_id?: () => string
+    get_session_id?: () => string
+    get_property?: (key: string) => unknown
+  }
+  if (isAppOrigin && client.get_property?.("$user_state") === "identified") return
+
+  const distinctID = client.get_distinct_id?.()
+  const sessionID = client.get_session_id?.()
+  if (!distinctID || !sessionID) return
+
+  const decoratedHref = appendAnalyticsHandoffHash(
+    originalHref,
+    { distinctID, sessionID },
+    currentUrl.href,
+  )
+  if (!decoratedHref) return
+
+  anchor.setAttribute("href", decoratedHref)
+  window.setTimeout(() => {
+    if (anchor.getAttribute("href") === decoratedHref) {
+      anchor.setAttribute("href", originalHref)
+    }
+  }, 0)
+}
+
+const attachNavigationListeners = () => {
+  if (isNavigationListenerAttached) return
+  isNavigationListenerAttached = true
 
   window.document.addEventListener("click", (event) => {
     if (!(event.target instanceof Element)) return
 
     const signupCta = event.target.closest(SIGNUP_CTA_SELECTOR)
+    if (signupCta instanceof HTMLElement) {
+      captureLandingSignupCtaClick(getSignupCtaProperties(signupCta))
+    }
 
-    if (!(signupCta instanceof HTMLElement)) return
+    const anchor = event.target.closest("a[href]")
+    if (anchor instanceof HTMLAnchorElement) {
+      attachLinkHandoff(anchor)
+    }
+  })
 
-    captureLandingSignupCtaClick(getSignupCtaProperties(signupCta))
+  window.document.addEventListener("auxclick", (event) => {
+    if (event.button !== 1 || !(event.target instanceof Element)) return
+    const anchor = event.target.closest("a[href]")
+    if (anchor instanceof HTMLAnchorElement) {
+      attachLinkHandoff(anchor)
+    }
   })
 }
 
 const start = (consented: boolean) => {
   if (isInitialized) return
 
+  const handoff = consumeAnalyticsHandoffFromLocation()
+
   posthog.init(projectKey!, {
     api_host: apiHost,
     ui_host: uiHost,
     defaults: "2026-05-30",
     ...(consented ? consentedConfig : anonymousConfig),
+    ...(!consented && handoff
+      ? { bootstrap: { distinctID: handoff.distinctID, sessionID: handoff.sessionID } }
+      : {}),
   })
 
   isInitialized = true
-  attachSignupCtaListener()
+  attachNavigationListeners()
   if (consented) startRecording()
 }
 
