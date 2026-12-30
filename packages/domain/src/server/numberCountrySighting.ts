@@ -89,8 +89,8 @@ export async function sightNumberCountryInTransaction(tx: DatabaseTransaction, i
   return { country, personCountry, requestCountry, refusal: personCountry === requestCountry ? null : "number_country_mismatch", trialRefused };
 }
 
-/** What a dashboard number request needs to know about the country: whether the business is on the cloud, and its sighting when its numbers are locked to one. */
-export type DashboardNumberCountry = { cloud: boolean; sighting: NumberCountrySighting | null };
+/** What a dashboard number request needs to know about the country: whether the business is on the cloud, whether it belongs to a partner, and its sighting when its numbers are locked to one. */
+export type DashboardNumberCountry = { cloud: boolean; partnerBusiness?: boolean; sighting: NumberCountrySighting | null };
 
 /**
  * sightNumberCountryInTransaction for a dashboard request, in a transaction
@@ -101,9 +101,10 @@ export type DashboardNumberCountry = { cloud: boolean; sighting: NumberCountrySi
 export async function sightDashboardNumberCountry(context: DomainContext, input: { userId: string; businessId: string; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined; trialCountries: readonly string[] }): Promise<DashboardNumberCountry> {
   return await withBusinessTransaction(context.db, { userId: input.userId, businessId: input.businessId, actorType: "operator" }, async (tx) => {
     const access = await requireBusinessMembership(tx, input);
-    const business = (await tx.select({ deploymentMode: businesses.deploymentMode }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1))[0];
+    const business = (await tx.select({ deploymentMode: businesses.deploymentMode, partnerId: businesses.partnerId }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1))[0];
     const cloud = business?.deploymentMode === "cloud";
-    if (!numberCountryLocked({ deploymentMode: business?.deploymentMode, partnerMember: access.via === "partner" })) return { cloud, sighting: null };
-    return { cloud, sighting: await sightNumberCountryInTransaction(tx, input) };
+    const partnerBusiness = Boolean(business?.partnerId);
+    if (!numberCountryLocked({ deploymentMode: business?.deploymentMode, partnerMember: access.via === "partner" })) return { cloud, partnerBusiness, sighting: null };
+    return { cloud, partnerBusiness, sighting: await sightNumberCountryInTransaction(tx, input) };
   });
 }

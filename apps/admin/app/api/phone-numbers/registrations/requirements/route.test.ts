@@ -49,3 +49,10 @@ it("answers with the requirements and records nothing when the country is open",
   expect(await response.json()).toMatchObject({ requirements: { countryCode: "FR" }, monthlyPriceCents: 100 });
   expect(fixture.record).not.toHaveBeenCalled();
 });
+
+it("omits the host's monthly price for a partner-managed business", async () => {
+  fixture.assertCountry.mockResolvedValue({ partnerBusiness: true });
+  const response = await read();
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({ requirements: { countryCode: "FR" }, monthlyPriceCents: null });
+});

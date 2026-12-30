@@ -14,7 +14,8 @@ import { sightDashboardNumberCountry } from "./numberCountrySighting";
 import { isNumberRegistrationCountry, NUMBER_REGISTRATION_KINDS } from "./numberRegistrationCountries";
 import { extraNumbersSubscriptionLiveInTransaction } from "./extraNumbersSubscription";
 import { registrationTrialRefusalInTransaction, trialClaimMarkKeysInTransaction } from "./numberTrials";
-import { scheduleWelcomeEmailInTransaction } from "./onboarding";
+import { normalizeOnboardingStage, NUMBER_CLAIM_STAGES, scheduleWelcomeEmailInTransaction } from "./onboarding";
+import { loadPartnerNumberStanding, newPartnerNumberRefusal } from "./partnerNumbers";
 import { claimRefusal, refused } from "./phoneNumbers";
 import { neutralRefusal } from "./publicRefusals";
 import { isRestrictedNumberRequest } from "./trialEligibility";
@@ -70,18 +71,20 @@ function registrationUnavailable(reason?: string): Error {
  * country the workspace's numbers are locked to, or from a blocked network or
  * time zone, with the same neutral refusal as every other. Records the sighting as a number search does.
  */
-export async function assertNumberRegistrationCountry(context: DomainContext, input: { userId: string; businessId: string; countryCode: string; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }): Promise<void> {
+export async function assertNumberRegistrationCountry(context: DomainContext, input: { userId: string; businessId: string; countryCode: string; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }): Promise<{ partnerBusiness: boolean }> {
   if (!isNumberRegistrationCountry(input.countryCode.toUpperCase())) throw registrationUnavailable("number_country_unavailable");
-  const { cloud, sighting } = await sightDashboardNumberCountry(context, { ...input, trialCountries: [] });
+  const { cloud, partnerBusiness, sighting } = await sightDashboardNumberCountry(context, { ...input, trialCountries: [] });
   if (isRestrictedNumberRequest({ ipCountry: input.ipCountry, browserTimezone: input.browserTimezone, cloud })) throw registrationUnavailable("number_country_restricted");
   if (sighting?.refusal) throw registrationUnavailable(sighting.refusal);
   if (sighting && sighting.country !== input.countryCode.toUpperCase()) throw registrationUnavailable("number_country_mismatch");
+  return { partnerBusiness: Boolean(partnerBusiness) };
 }
 
 /** The business's registrations, newest first. */
 export async function listNumberRegistrations(context: DomainContext, input: { userId: string; businessId: string }): Promise<NumberRegistrationView[]> {
   return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessMembership(tx, input);
+    const [business] = await tx.select({ partnerId: businesses.partnerId }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1);
     const rows = await tx.select().from(numberRegistrations)
       .where(and(eq(numberRegistrations.businessId, input.businessId), inArray(numberRegistrations.status, ["in_review", "approved", "rejected"])))
       .orderBy(desc(numberRegistrations.createdAt)).limit(20);
@@ -91,7 +94,8 @@ export async function listNumberRegistrations(context: DomainContext, input: { u
       kind: row.numberKind,
       status: row.status,
       rejectedFields: row.rejectedFields,
-      monthlyPriceCents: row.monthlyPriceCents,
+      // Partner businesses never expose the host's wholesale carrier price.
+      monthlyPriceCents: business?.partnerId ? null : row.monthlyPriceCents,
       submittedAt: row.submittedAt?.toISOString() ?? null,
       decidedAt: row.decidedAt?.toISOString() ?? null,
     }));
@@ -100,8 +104,10 @@ export async function listNumberRegistrations(context: DomainContext, input: { u
 
 /**
  * Opens a registration before the admin calls the carrier, so two requests
- * can't submit twice. A direct business with no number yet can open one in a
- * country this deployment opened, on a live plan or a self-hosted server.
+ * can't submit twice. A business with no number yet can open one in a
+ * country this deployment opened: a direct business on a live plan, a free
+ * trial, or a self-hosted server; or a partner's business whose partner tier
+ * allows numbers and whose entitlement is live on the cloud.
  * The caller has checked the country against the workspace's locked one.
  */
 export async function beginNumberRegistration(context: DomainContext, input: { userId: string; businessId: string; countryCode: string; carrier: CarrierId; selection: NumberRegistrationSelection; monthlyPriceCents?: number | undefined; ipCountry?: string | null | undefined; browserTimezone?: string | null | undefined; deviceHash?: string | null | undefined }): Promise<{ id: string; kind: NumberKind }> {
@@ -110,14 +116,22 @@ export async function beginNumberRegistration(context: DomainContext, input: { u
   if (!kind || !isNumberRegistrationCountry(countryCode)) throw registrationUnavailable("number_country_unavailable");
   return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
-    const [business] = await tx.select({ partnerId: businesses.partnerId, deploymentMode: businesses.deploymentMode }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1);
-    if (!business || business.partnerId) throw registrationUnavailable();
-    // On the cloud, a paying business buys at the carrier's price through the extra numbers add-on.
-    // One that doesn't pay can submit for its free trial, for a number cheap enough to give away,
-    // once it passes every free trial's checks, the verified mobile among them.
+    const [business] = await tx.select({ partnerId: businesses.partnerId, deploymentMode: businesses.deploymentMode, onboardingStage: businesses.onboardingStage }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1);
+    if (!business) throw registrationUnavailable();
     let trial = false;
     let trialMarks: { version: number | null; userKey: string | null; phoneKey: string | null } | null = null;
-    if (business.deploymentMode === "cloud") {
+    if (business.partnerId) {
+      // A partner's business gets its numbers under its partner's tier (migrations 0147 and 0261),
+      // never through the host's direct plans, extra numbers add-on, or free trial.
+      const standing = await loadPartnerNumberStanding(tx, business.partnerId);
+      const partnerRefusal = newPartnerNumberRefusal(standing, business.deploymentMode);
+      if (partnerRefusal) throw refused(partnerRefusal);
+      if (!NUMBER_CLAIM_STAGES.includes(normalizeOnboardingStage(business.onboardingStage))) throw refused("invalid_onboarding_stage");
+      if (business.deploymentMode === "cloud" && !(await loadEntitlement(tx, input.businessId)).live) throw refused("partner_numbers_unavailable");
+    } else if (business.deploymentMode === "cloud") {
+      // On the cloud, a paying business buys at the carrier's price through the extra numbers add-on.
+      // One that doesn't pay can submit for its free trial, for a number cheap enough to give away,
+      // once it passes every free trial's checks, the verified mobile among them.
       if ((await loadEntitlement(tx, input.businessId)).live) {
         if (!(await extraNumbersSubscriptionLiveInTransaction(tx, input.businessId))) throw refused("extra_numbers_subscription_required");
         // The add-on bills the number at the price the registration keeps, so one without a price would never be billed.

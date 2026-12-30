@@ -10,7 +10,11 @@ vi.mock("@/hooks/use-active-business", () => ({ useActiveBusiness: () => ({ busi
 vi.mock("./business-capabilities-provider", () => ({ useBusinessCan: () => (capability: string) => fixture.capabilities.includes(capability) }));
 vi.mock("./upgrade-plan-dialog-context", () => ({ useOpenUpgradePlanDialog: () => vi.fn() }));
 vi.mock("@/lib/number-step", () => ({ useOpenNumberStep: () => vi.fn() }));
-vi.mock("./phone-number-chooser", () => ({ PhoneNumberChooser: ({ countries }: { countries: readonly string[] }) => <p data-countries={countries.join(",")}>number chooser</p>, phoneNumberChooserApi: () => ({}) }));
+vi.mock("./phone-number-chooser", () => ({
+  NumberCountrySelect: ({ countries, registrationCountries, value }: { countries: readonly string[]; registrationCountries?: readonly string[]; value: string | null }) => <p data-countries={[...countries, ...(registrationCountries ?? [])].join(",")} data-value={value ?? ""}>country select</p>,
+  PhoneNumberChooser: ({ countries, registrationCountries }: { countries: readonly string[]; registrationCountries?: readonly string[] }) => <p data-countries={countries.join(",")} data-registration-countries={(registrationCountries ?? []).join(",")}>number chooser</p>,
+  phoneNumberChooserApi: () => ({}),
+}));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 import { LivePhoneNumberSettingsSurface, phoneNumberChooserText } from "./live-phone-number-settings-surface";
@@ -19,14 +23,21 @@ beforeEach(() => { Object.defineProperty(document, "elementFromPoint", { configu
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 /** Serves the business's numbers, then `afterVerifying` once the phone step approved a code, and records every path the page asks for. */
-function renderWith(numbers: Record<string, unknown>, afterVerifying?: Record<string, unknown>, agentId?: string) {
+function renderWith(
+  numbers: Record<string, unknown>,
+  afterVerifying?: Record<string, unknown>,
+  agentId?: string,
+  extra?: { outlook?: Record<string, unknown>; registrations?: unknown[]; requirements?: Record<string, unknown> },
+) {
   const paths: string[] = [];
   let verified = false;
   vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
     const path = url.split("?")[0]!;
     paths.push(init?.method === "POST" ? `POST ${path}` : path);
     if (path === "/api/phone-numbers") return Response.json({ phoneNumbers: [], activeClaim: null, replacement: { usedAt: null, activeClaim: null }, ...(verified && afterVerifying ? afterVerifying : numbers) });
-    if (path === "/api/onboarding/numbers") return Response.json({ countries: ["US", "CA", "AU"], trialCountries: ["US", "CA"], suggestedCountry: "CA", verifyPhone: true });
+    if (path === "/api/onboarding/numbers") return Response.json(extra?.outlook ?? { countries: ["US", "CA", "AU"], trialCountries: ["US", "CA"], suggestedCountry: "CA", verifyPhone: true });
+    if (path === "/api/phone-numbers/registrations") return Response.json({ registrations: extra?.registrations ?? [] });
+    if (path === "/api/phone-numbers/registrations/requirements") return Response.json(extra?.requirements ?? { requirements: { countryCode: "FR", fields: [], documents: [], address: false, fileTypes: ["application/pdf"] }, monthlyPriceCents: null });
     if (path === "/api/onboarding/phone-verification") return Response.json({ attemptId: "attempt-1", phoneE164: "+14165550123" }, { status: 202 });
     if (path === "/api/onboarding/phone-verification/check") { verified = true; return Response.json({ approved: true, status: "approved" }); }
     return new Response(null, { status: 404 });
@@ -105,6 +116,59 @@ describe("a partner's business on the phone number settings", () => {
     renderWith({ partnerNumbers: { available: false, trial: false, refusal: "partner_numbers_unavailable" } });
     expect(await screen.findByText("phoneNumber.partnerNumbersUnavailable.description")).toBeTruthy();
     expect(screen.queryByText("phoneNumber.partnerTierRequired.description")).toBeNull();
+    expect(screen.getByRole("button", { name: "phoneNumber.actions.getNumber" }).hasAttribute("disabled")).toBe(true);
+  });
+
+  it("shows the registration form directly for a country-locked partner business owner on a paid tier, without direct-plan billing or wholesale prices", async () => {
+    const paths = renderWith(
+      { partnerNumbers: { available: true, trial: false, refusal: null }, registrationCountries: ["FR", "DE", "ES", "IT", "MX"], numberCountries: [] },
+      undefined,
+      undefined,
+      { outlook: { suggestedCountry: "FR", countryLocked: true, registrationCountries: ["FR", "DE", "ES", "IT", "MX"] } },
+    );
+    expect(await screen.findByLabelText("phoneNumber.registration.businessName")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "phoneNumber.freeTrial.cta" })).toBeNull();
+    expect(screen.queryByText("phoneNumber.registration.price")).toBeNull();
+    expect(paths).not.toContain("/api/billing");
+  });
+
+  it("does not show the registration form when a partner is on Free tier", async () => {
+    renderWith(
+      { partnerNumbers: { available: false, trial: false, refusal: "partner_number_limit_reached" }, registrationCountries: ["FR", "DE"], numberCountries: [] },
+      undefined,
+      undefined,
+      { outlook: { suggestedCountry: "FR", countryLocked: true, registrationCountries: ["FR", "DE"] } },
+    );
+    expect(await screen.findByText("phoneNumber.partnerTierRequired.description")).toBeTruthy();
+    expect(screen.queryByLabelText("phoneNumber.registration.businessName")).toBeNull();
+  });
+
+  it("lets an unlocked partner member open the dialog directly on the business's registration country with all countries available", async () => {
+    renderWith(
+      { partnerNumbers: { available: true, trial: false, refusal: null }, registrationCountries: ["FR", "DE", "MX"], numberCountries: ["US", "CA"] },
+      undefined,
+      undefined,
+      { outlook: { suggestedCountry: "FR", countryLocked: false, registrationCountries: ["FR", "DE", "MX"] } },
+    );
+    await waitFor(() => expect(screen.getByRole("button", { name: "phoneNumber.actions.getNumber" }).hasAttribute("disabled")).toBe(false));
+    await userEvent.click(screen.getByRole("button", { name: "phoneNumber.actions.getNumber" }));
+    const select = await screen.findByText("country select");
+    expect(select.getAttribute("data-value")).toBe("FR");
+    expect(select.getAttribute("data-countries")).toBe("US,CA,FR,DE,MX");
+    expect(await screen.findByLabelText("phoneNumber.registration.businessName")).toBeTruthy();
+  });
+
+  it("shows an existing registration in review on the page and disables Get number for an unlocked partner member", async () => {
+    renderWith(
+      { partnerNumbers: { available: true, trial: false, refusal: null }, registrationCountries: ["FR", "DE"], numberCountries: ["US", "CA"] },
+      undefined,
+      undefined,
+      {
+        outlook: { suggestedCountry: "FR", countryLocked: false, registrationCountries: ["FR", "DE"] },
+        registrations: [{ id: "reg-1", countryCode: "FR", kind: "local", status: "in_review", rejectedFields: [], monthlyPriceCents: null }],
+      },
+    );
+    expect(await screen.findByText("phoneNumber.registration.status.in_review")).toBeTruthy();
     expect(screen.getByRole("button", { name: "phoneNumber.actions.getNumber" }).hasAttribute("disabled")).toBe(true);
   });
 });

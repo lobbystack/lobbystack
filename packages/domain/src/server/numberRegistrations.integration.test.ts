@@ -1,14 +1,18 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { billingAccounts, businesses, businessNotifications, businessNumberCharges, createDatabaseClient, numberRegistrations, numberTrials, onboardingNumberClaimEvents, onboardingPhoneVerifications, outboxMessages, phoneNumbers, productEvents, users, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
+import { billingAccounts, businesses, businessNotifications, businessNumberCharges, createDatabaseClient, numberRegistrations, numberTrials, onboardingNumberClaimEvents, onboardingPhoneVerifications, outboxMessages, partnerBillingAccounts, partnerLifecycles, partnerNumberCharges, phoneNumbers, productEvents, users, withBusinessTransaction, type Database, type DatabaseTransaction } from "@lobbystack/db";
 
+import { forgetCachedBrands } from "./brands";
+import { openPartnerBusiness } from "./businessAccess";
 import { applyNumberRegistrationState, approvedNumberRegistration, assertNumberRegistrationCountry, beginNumberRegistration, dueNumberRegistrations, failStaleNumberRegistrationSubmissions, listNumberRegistrations, NUMBER_REGISTRATION_MAX_REVIEW_MS, NUMBER_REGISTRATION_SUBMIT_TIMEOUT_MS, NUMBER_REGISTRATION_SYNC_INTERVAL_MS, numberRegistrationToSync, purchaseRegistrationFor, recordNumberRegistrationSubmitted, reserveRegisteredNumberClaim } from "./numberRegistrations";
+import { recordPartnerTierBilling } from "./partnerNumbers";
+import { acceptPartnerInvitation, createPartnerBusiness, deletePartnerBusiness, hashPartnerToken, invitePartnerMember, signUpPartner, type PartnerMemberActor } from "./partners";
 import { claimNumberProvisioning, completeNumberProvisioning, failNumberProvisioning } from "./phoneNumbers";
 import { convertNumberTrialInTransaction, transferNumberRefusalInTransaction } from "./numberTrials";
 import { checkOnboardingPhoneVerificationCode, startOnboardingPhoneVerification } from "./phoneVerification";
-import { createBusiness } from "./tenancy";
+import { acceptInvitation, createBusiness } from "./tenancy";
 
 // Explicit opt-in only; never fall back to DATABASE_URL or load an env file.
 const testUrl = process.env.LOBBYSTACK_RELIABILITY_TEST_DATABASE_URL;
@@ -22,7 +26,18 @@ const client = testUrl ? createDatabaseClient("lobbystack_migrator", { DATABASE_
 afterAll(async () => { await client?.pool.end(); });
 
 // A listed country opens only when its carrier has credentials, so the test env gives Twilio some.
-const registrationEnv = { NUMBER_REGISTRATION_COUNTRIES: "FR,DE,ES", TWILIO_ACCOUNT_SID: "AC00000000000000000000000000000000", TWILIO_AUTH_TOKEN: "test-token", HOST_FREE_NUMBER_TRIALS_ENABLED: "true" };
+const registrationEnv = {
+  NUMBER_REGISTRATION_COUNTRIES: "FR,DE,ES",
+  TWILIO_ACCOUNT_SID: "AC00000000000000000000000000000000",
+  TWILIO_AUTH_TOKEN: "test-token",
+  HOST_FREE_NUMBER_TRIALS_ENABLED: "true",
+  DEPLOYMENT_MODE: "cloud",
+  PARTNER_SIGNUP: "open",
+  PARTNER_BASE_DOMAIN: "portal.example.test",
+  APP_BASE_URL: "https://desk.example.test",
+  MARKETING_HOSTS: "",
+  EMAIL_FROM: "Front Desk <no-reply@desk.example.test>",
+};
 const previousEnv = Object.fromEntries(Object.keys(registrationEnv).map((name) => [name, process.env[name]]));
 beforeEach(() => { Object.assign(process.env, registrationEnv); });
 afterEach(() => {
@@ -30,6 +45,7 @@ afterEach(() => {
     if (value === undefined) delete process.env[name];
     else process.env[name] = value;
   }
+  forgetCachedBrands();
 });
 
 async function rollbackTest(run: (tx: DatabaseTransaction) => Promise<void>) {
@@ -411,6 +427,129 @@ describe.skipIf(!testUrl)("number registrations against dedicated PostgreSQL rol
       await verifyMobile(tx, owner);
       expect(await outcome(begin(tx, owner))).toBe("trial_not_available");
       expect(await tx.select({ id: numberRegistrations.id }).from(numberRegistrations).where(eq(numberRegistrations.businessId, owner.businessId))).toEqual([]);
+    });
+  });
+
+  describe("partner-managed businesses", () => {
+    const hash = (token: string) => createHash("sha256").update(token).digest("hex");
+
+    async function partnerFixture(tx: DatabaseTransaction, options: { tierBilling?: boolean; paidTier?: boolean; onboardingStage?: string } = {}) {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended('test:partner_tier_billing', 0))`);
+      const partnerOwnerId = randomUUID();
+      const partnerMemberId = randomUUID();
+      const businessOwnerId = randomUUID();
+      const partnerOwnerEmail = `${partnerOwnerId}@example.invalid`;
+      const partnerMemberEmail = `${partnerMemberId}@example.invalid`;
+      const businessOwnerEmail = `${businessOwnerId}@example.invalid`;
+      await tx.insert(users).values([
+        { id: partnerOwnerId, email: partnerOwnerEmail, normalizedEmail: partnerOwnerEmail, name: "Partner Owner", emailVerified: true },
+        { id: partnerMemberId, email: partnerMemberEmail, normalizedEmail: partnerMemberEmail, name: "Partner Member", emailVerified: true },
+        { id: businessOwnerId, email: businessOwnerEmail, normalizedEmail: businessOwnerEmail, name: "French Owner", emailVerified: true },
+      ]);
+      const { partnerId } = await as(tx, "lobbystack_app", async (db) => await signUpPartner({ db }, { userId: partnerOwnerId, email: partnerOwnerEmail, emailVerified: true, name: `Acme ${randomUUID().slice(0, 8)}` }));
+      const ownerActor: PartnerMemberActor = { kind: "member", partnerId, userId: partnerOwnerId, role: "owner" };
+      const { invitationId: memberInviteId } = await as(tx, "lobbystack_app", async (db) => await invitePartnerMember({ db }, ownerActor, { email: partnerMemberEmail, role: "member" }));
+      const [memberInviteMail] = await tx.select({ payload: outboxMessages.payload }).from(outboxMessages).where(and(eq(outboxMessages.aggregateId, memberInviteId), eq(outboxMessages.topic, "email.send")));
+      const memberToken = new URL(String(memberInviteMail!.payload.url)).searchParams.get("token")!;
+      await as(tx, "lobbystack_app", async (db) => await acceptPartnerInvitation({ db }, { userId: partnerMemberId, tokenHash: hashPartnerToken(memberToken), email: partnerMemberEmail, emailVerified: true }));
+      const { businessId, invitationId: ownerInviteId } = await as(tx, "lobbystack_app", async (db) => await createPartnerBusiness({ db }, ownerActor, { name: `Boulangerie ${randomUUID().slice(0, 8)}`, timezone: PARIS, businessType: "bakery", accessLevel: "full", ownerEmail: businessOwnerEmail }));
+      const [ownerInviteMail] = await tx.select({ payload: outboxMessages.payload }).from(outboxMessages).where(and(eq(outboxMessages.aggregateId, ownerInviteId), eq(outboxMessages.topic, "email.send")));
+      const ownerToken = new URL(String(ownerInviteMail!.payload.url)).searchParams.get("token")!;
+      await as(tx, "lobbystack_app", async (db) => await acceptInvitation({ db }, { userId: businessOwnerId, tokenHash: hash(ownerToken), email: businessOwnerEmail, emailVerified: true }));
+      await tx.update(businesses).set({ onboardingStage: options.onboardingStage ?? "complete", deploymentMode: "cloud" }).where(eq(businesses.id, businessId));
+      await as(tx, "lobbystack_worker", async (db) => await recordPartnerTierBilling({ db }, { enabled: options.tierBilling ?? true }));
+      if (options.paidTier ?? true) {
+        await tx.insert(partnerBillingAccounts).values({ partnerId, billingKey: `partner:${partnerId}`, tier: "starter", subscriptionState: "active", includedNumbers: 1, poolVoiceSeconds: 30_000, poolChats: 500 })
+          .onConflictDoUpdate({ target: partnerBillingAccounts.partnerId, set: { tier: "starter", subscriptionState: "active", includedNumbers: 1, updatedAt: new Date() } });
+      }
+      await as(tx, "lobbystack_app", async (db) => await openPartnerBusiness({ db }, { userId: partnerMemberId, businessId, partnerId }));
+      return { partnerId, ownerActor, partnerMember: { userId: partnerMemberId, businessId }, businessOwner: { userId: businessOwnerId, businessId }, businessId };
+    }
+
+    it("lets a partner member submit and provision an international registration under a paid tier, recording partner_number_charges instead of business_number_charges", async () => {
+      await rollbackTest(async (tx) => {
+        const fixture = await partnerFixture(tx);
+        // Partner members are not locked to their own browser country, so one in Toronto can register a French number.
+        const countryCheck = await as(tx, "lobbystack_app", async (db) => await assertNumberRegistrationCountry({ db }, { ...fixture.partnerMember, countryCode: "FR", browserTimezone: "America/Toronto" }));
+        expect(countryCheck).toEqual({ partnerBusiness: true });
+        const { id } = await as(tx, "lobbystack_app", async (db) => await beginNumberRegistration({ db }, { ...fixture.partnerMember, countryCode: "FR", carrier: "twilio", selection: { areaCode: "1", preferredE164: "+33100000021" }, monthlyPriceCents: 135, browserTimezone: "America/Toronto" }));
+        await as(tx, "lobbystack_app", async (db) => await recordNumberRegistrationSubmitted({ db }, { ...fixture.partnerMember, registrationId: id, registration: carrierRegistration }));
+        // Partner businesses never expose the host's carrier price in listNumberRegistrations.
+        expect(await as(tx, "lobbystack_app", async (db) => await listNumberRegistrations({ db }, fixture.partnerMember))).toEqual([expect.objectContaining({ id, countryCode: "FR", status: "in_review", monthlyPriceCents: null })]);
+        expect(await as(tx, "lobbystack_app", async (db) => await listNumberRegistrations({ db }, fixture.businessOwner))).toEqual([expect.objectContaining({ id, countryCode: "FR", status: "in_review", monthlyPriceCents: null })]);
+        // Approval reserves a partner-member claim and buys under the partner's bundle.
+        expect(await as(tx, "lobbystack_worker", async (db) => await applyNumberRegistrationState({ db }, { businessId: fixture.businessId, registrationId: id, state: { status: "approved", flagged: [] } }))).toBe("approved");
+        const approved = await as(tx, "lobbystack_worker", async (db) => await approvedNumberRegistration({ db }, { businessId: fixture.businessId, registrationId: id }));
+        const claimId = await as(tx, "lobbystack_worker", async (db) => await reserveRegisteredNumberClaim({ db }, { businessId: fixture.businessId, registration: approved!, e164: "+33100000021" }));
+        const [claimRow] = await tx.select({ byPartnerMember: onboardingNumberClaimEvents.byPartnerMember, selection: onboardingNumberClaimEvents.selectionContext }).from(onboardingNumberClaimEvents).where(eq(onboardingNumberClaimEvents.id, claimId));
+        expect(claimRow).toMatchObject({ byPartnerMember: true, selection: expect.objectContaining({ countryCode: "FR", registrationId: id, trial: false }) });
+        // Provisioning counts for the partner, records partner_number_charges, and skips business_number_charges.
+        const phoneNumberId = await as(tx, "lobbystack_worker", async (db) => {
+          const taken = await claimNumberProvisioning({ db }, { businessId: fixture.businessId, claimId });
+          expect(taken?.countsForPartner).toBe(true);
+          return await completeNumberProvisioning({ db }, { businessId: fixture.businessId, claimId, carrier: "twilio", e164: taken!.e164, providerPhoneId: `PN${randomUUID().replaceAll("-", "")}`, voiceUrl: "sip-trunk:TK-test", monthlyCostCents: 135 });
+        });
+        expect(await tx.select({ partnerId: partnerNumberCharges.partnerId, monthlyCostCents: partnerNumberCharges.monthlyCostCents }).from(partnerNumberCharges).where(eq(partnerNumberCharges.phoneNumberId, phoneNumberId))).toEqual([{ partnerId: fixture.partnerId, monthlyCostCents: 135 }]);
+        expect(await tx.select({ id: businessNumberCharges.id }).from(businessNumberCharges).where(eq(businessNumberCharges.phoneNumberId, phoneNumberId))).toEqual([]);
+      });
+    });
+
+    it("lets the partner business's own French owner register in FR while keeping them locked to their country", async () => {
+      await rollbackTest(async (tx) => {
+        const fixture = await partnerFixture(tx);
+        expect(await as(tx, "lobbystack_app", async (db) => await refusal(assertNumberRegistrationCountry({ db }, { ...fixture.businessOwner, countryCode: "DE", browserTimezone: PARIS })))).toEqual({ code: "number_registration_unavailable", reason: "number_country_mismatch" });
+        expect(await as(tx, "lobbystack_app", async (db) => await assertNumberRegistrationCountry({ db }, { ...fixture.businessOwner, countryCode: "FR", browserTimezone: PARIS }))).toEqual({ partnerBusiness: true });
+        const { id } = await as(tx, "lobbystack_app", async (db) => await beginNumberRegistration({ db }, { ...fixture.businessOwner, countryCode: "FR", carrier: "twilio", selection: {}, monthlyPriceCents: 135, browserTimezone: PARIS }));
+        expect(id).toBeTruthy();
+      });
+    });
+
+    it("refuses a partner business on Free tier, without tier billing, before onboarding completes, or when paused", async () => {
+      await rollbackTest(async (tx) => {
+        const freePartner = await partnerFixture(tx, { paidTier: false });
+        expect(await as(tx, "lobbystack_app", async (db) => await outcome(beginNumberRegistration({ db }, { ...freePartner.partnerMember, countryCode: "FR", carrier: "twilio", selection: {}, monthlyPriceCents: 135 })))).toBe("partner_number_limit_reached");
+        expect(await as(tx, "lobbystack_app", async (db) => await outcome(beginNumberRegistration({ db }, { ...freePartner.businessOwner, countryCode: "FR", carrier: "twilio", selection: {}, monthlyPriceCents: 135, browserTimezone: PARIS })))).toBe("partner_number_limit_reached");
+
+        const noTierBilling = await partnerFixture(tx, { tierBilling: false, paidTier: true });
+        expect(await as(tx, "lobbystack_app", async (db) => await outcome(beginNumberRegistration({ db }, { ...noTierBilling.partnerMember, countryCode: "FR", carrier: "twilio", selection: {}, monthlyPriceCents: 135 })))).toBe("partner_numbers_unavailable");
+
+        const notOnboarded = await partnerFixture(tx, { onboardingStage: "verify_phone" });
+        expect(await as(tx, "lobbystack_app", async (db) => await outcome(beginNumberRegistration({ db }, { ...notOnboarded.partnerMember, countryCode: "FR", carrier: "twilio", selection: {}, monthlyPriceCents: 135 })))).toBe("invalid_onboarding_stage");
+
+        const paused = await partnerFixture(tx);
+        await tx.insert(partnerLifecycles).values({ partnerId: paused.partnerId, state: "paused", since: new Date(), tierEndedAt: new Date() });
+        expect(await as(tx, "lobbystack_app", async (db) => await outcome(beginNumberRegistration({ db }, { ...paused.partnerMember, countryCode: "FR", carrier: "twilio", selection: {}, monthlyPriceCents: 135 })))).toBe("partner_numbers_unavailable");
+      });
+    });
+
+    it("refuses approval-time claim reservation if the partner's tier lapses or pauses during carrier review", async () => {
+      await rollbackTest(async (tx) => {
+        const fixture = await partnerFixture(tx);
+        const { id } = await as(tx, "lobbystack_app", async (db) => await beginNumberRegistration({ db }, { ...fixture.partnerMember, countryCode: "FR", carrier: "twilio", selection: {}, monthlyPriceCents: 135 }));
+        await as(tx, "lobbystack_app", async (db) => await recordNumberRegistrationSubmitted({ db }, { ...fixture.partnerMember, registrationId: id, registration: carrierRegistration }));
+        await as(tx, "lobbystack_worker", async (db) => await applyNumberRegistrationState({ db }, { businessId: fixture.businessId, registrationId: id, state: { status: "approved", flagged: [] } }));
+        const approved = await as(tx, "lobbystack_worker", async (db) => await approvedNumberRegistration({ db }, { businessId: fixture.businessId, registrationId: id }));
+        // Partner tier drops to Free while Twilio was reviewing.
+        await tx.update(partnerBillingAccounts).set({ tier: "free", subscriptionState: "canceled", includedNumbers: 0 }).where(eq(partnerBillingAccounts.partnerId, fixture.partnerId));
+        expect(await as(tx, "lobbystack_worker", async (db) => await outcome(reserveRegisteredNumberClaim({ db }, { businessId: fixture.businessId, registration: approved!, e164: "+33100000022" })))).toBe("partner_number_limit_reached");
+        // Partner lifecycle pauses while on a tier.
+        await tx.update(partnerBillingAccounts).set({ tier: "starter", subscriptionState: "active", includedNumbers: 1 }).where(eq(partnerBillingAccounts.partnerId, fixture.partnerId));
+        await tx.insert(partnerLifecycles).values({ partnerId: fixture.partnerId, state: "paused", since: new Date(), tierEndedAt: new Date() });
+        expect(await as(tx, "lobbystack_worker", async (db) => await outcome(reserveRegisteredNumberClaim({ db }, { businessId: fixture.businessId, registration: approved!, e164: "+33100000022" })))).toBe("partner_numbers_unavailable");
+      });
+    });
+
+    it("queues carrier registration discard when a partner deletes a business with a registration", async () => {
+      await rollbackTest(async (tx) => {
+        const fixture = await partnerFixture(tx);
+        const { id } = await as(tx, "lobbystack_app", async (db) => await beginNumberRegistration({ db }, { ...fixture.partnerMember, countryCode: "FR", carrier: "twilio", selection: {}, monthlyPriceCents: 135 }));
+        await as(tx, "lobbystack_app", async (db) => await recordNumberRegistrationSubmitted({ db }, { ...fixture.partnerMember, registrationId: id, registration: carrierRegistration }));
+        await as(tx, "lobbystack_app", async (db) => await deletePartnerBusiness({ db }, fixture.ownerActor, { businessId: fixture.businessId }));
+        const discards = await tx.select({ topic: outboxMessages.topic, dedupeKey: outboxMessages.dedupeKey, payload: outboxMessages.payload }).from(outboxMessages).where(eq(outboxMessages.topic, "numberRegistration.discard"));
+        expect(discards.filter((job) => job.dedupeKey === `number-registration:${id}:discard-deleted`)).toEqual([
+          { topic: "numberRegistration.discard", dedupeKey: `number-registration:${id}:discard-deleted`, payload: { carrier: "twilio", registrationId: carrierRegistration.registrationId, endUserId: carrierRegistration.endUserId, addressId: carrierRegistration.addressId, documentIds: carrierRegistration.documentIds } },
+        ]);
+      });
     });
   });
 });

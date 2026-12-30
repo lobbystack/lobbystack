@@ -116,6 +116,12 @@ type PhoneNumberChooserProps = {
    * workspace's own when the person's numbers are locked to it. With one and no otherCountry, it shows as text.
    */
   countries: readonly string[];
+  /** Optional starting instant country, used when switching back from a registration country in the dialog. */
+  initialCountry?: SupportedOnboardingPhoneCountry | undefined;
+  /** Registration countries shown alongside instant countries for unlocked partner workspaces. */
+  registrationCountries?: readonly string[] | undefined;
+  /** Called when the operator picks a registration country instead of an instant country. */
+  onSelectRegistrationCountry?: ((countryCode: string) => void) | undefined;
   /** A last country option for owners in a country we sell no numbers in. Picking it calls onSelect and keeps the country. */
   otherCountry?: { label: string; onSelect: () => void } | undefined;
   /** A line under the search for the picked country, such as an extra number's price. */
@@ -187,32 +193,59 @@ const COUNTRY_OPTIONS: Array<{
   { code: "NZ", label: "NZ" },
 ];
 
+const REGISTRATION_COUNTRY_LABELS: Record<string, string> = {
+  FR: "FR",
+  DE: "DE",
+  MX: "MX",
+  ES: "ES",
+  IT: "IT",
+  RS: "RS",
+};
+
 function countryLabel(code: string): string {
-  return COUNTRY_OPTIONS.find((option) => option.code === code)?.label ?? code;
+  return COUNTRY_OPTIONS.find((option) => option.code === code)?.label ?? REGISTRATION_COUNTRY_LABELS[code] ?? code;
 }
 
 /**
- * A country select that lists only `countries`, in the chooser's order, and
+ * A country select that lists only `countries`, in the chooser's order, plus
+ * any `registrationCountries` (for unlocked partner workspaces), and
  * `otherCountry` last. Picking Other country calls its onSelect and keeps the
  * value.
  */
-export function NumberCountrySelect({ countries, id, onChange, otherCountry, placeholder, value }: {
+export function NumberCountrySelect({ countries, id, onChange, onSelectRegistrationCountry, otherCountry, placeholder, registrationCountries, value }: {
   countries: readonly string[];
   id: string;
   onChange: (country: SupportedOnboardingPhoneCountry) => void;
+  onSelectRegistrationCountry?: ((countryCode: string) => void) | undefined;
   otherCountry?: { label: string; onSelect: () => void } | undefined;
   placeholder?: string | undefined;
-  value: SupportedOnboardingPhoneCountry | null;
+  registrationCountries?: readonly string[] | undefined;
+  value: string | null;
 }) {
-  const options = COUNTRY_OPTIONS.filter((option) => countries.includes(option.code));
+  const instantOptions = COUNTRY_OPTIONS.filter((option) => countries.includes(option.code));
+  const regOptions = (registrationCountries ?? [])
+    .map((code) => code.toUpperCase())
+    .filter((code, index, list) => list.indexOf(code) === index && !instantOptions.some((option) => option.code === code))
+    .map((code) => ({ code, label: countryLabel(code) }));
+  const regSet = new Set(regOptions.map((option) => option.code));
   return (
-    <Select onValueChange={(next: string | null) => { if (next === OTHER_COUNTRY) otherCountry?.onSelect(); else if (next) onChange(normalizeOnboardingPhoneCountry(next)); }} value={value}>
+    <Select onValueChange={(next: string | null) => {
+      if (next === OTHER_COUNTRY) otherCountry?.onSelect();
+      else if (next && regSet.has(next)) onSelectRegistrationCountry?.(next);
+      else if (next) onChange(normalizeOnboardingPhoneCountry(next));
+    }} value={value}>
       <SelectTrigger className="*:data-[slot=select-value]:gap-2" id={id}>
-        <SelectValue placeholder={placeholder}>{(selected: SupportedOnboardingPhoneCountry | null) => selected ? <><Flag region={selected} /><span className="truncate">{countryLabel(selected)}</span></> : placeholder}</SelectValue>
+        <SelectValue placeholder={placeholder}>{(selected: string | null) => selected ? <><Flag region={selected} /><span className="truncate">{countryLabel(selected)}</span></> : placeholder}</SelectValue>
       </SelectTrigger>
       {/* As wide as its longest item, so Other country stays on one line beside the short trigger. */}
       <SelectContent className="w-auto">
-        {options.map((option) => (
+        {instantOptions.map((option) => (
+          <SelectItem key={option.code} value={option.code}>
+            <Flag region={option.code} />
+            {option.label}
+          </SelectItem>
+        ))}
+        {regOptions.map((option) => (
           <SelectItem key={option.code} value={option.code}>
             <Flag region={option.code} />
             {option.label}
@@ -258,14 +291,18 @@ export function PhoneNumberChooser({
   onClaimStarted,
   onClaimCompleted,
   countries,
+  initialCountry,
+  registrationCountries,
+  onSelectRegistrationCountry,
   otherCountry,
   countryNote,
   confirmClaim,
 }: PhoneNumberChooserProps) {
-  const [country, setCountry] = useState<SupportedOnboardingPhoneCountry>(() => normalizeOnboardingPhoneCountry(countries[0]));
+  const [country, setCountry] = useState<SupportedOnboardingPhoneCountry>(() => initialCountry ?? normalizeOnboardingPhoneCountry(countries[0]));
   const [searchFixedCountry, setCountryFixed] = useState(false);
   // One country to offer, or none, shows as text, even when the first search fails.
-  const countryFixed = searchFixedCountry || (!otherCountry && COUNTRY_OPTIONS.filter((option) => countries.includes(option.code)).length <= 1);
+  const selectableCountryCount = COUNTRY_OPTIONS.filter((option) => countries.includes(option.code)).length + (registrationCountries?.length ?? 0);
+  const countryFixed = searchFixedCountry || (!otherCountry && selectableCountryCount <= 1);
   const [areaCode, setAreaCode] = useState<string>("");
   const [numbers, setNumbers] = useState<Array<AvailableNumberSummary>>([]);
   const [selectedE164, setSelectedE164] = useState<string | null>(null);
@@ -291,14 +328,24 @@ export function PhoneNumberChooser({
       setIsLoading(true);
       setError(null);
       try {
+        if (initialCountry) {
+          const result = await searchAvailableNumbers({ businessId, mode: "suggested", countryCode: initialCountry, limit: 10 });
+          if (cancelled) return;
+          setCountry(initialCountry);
+          setCountryFixed(false);
+          setAreaCode("");
+          setNumbers(result.numbers);
+          setHasMore(result.numbers.length >= 10);
+          return;
+        }
         const result = await getInitialNumberSuggestion({ businessId });
         if (cancelled) return;
 
-        const initialCountry = normalizeOnboardingPhoneCountry(result.market.countryCode);
-        setCountry(initialCountry);
+        const loadedCountry = normalizeOnboardingPhoneCountry(result.market.countryCode);
+        setCountry(loadedCountry);
         setCountryFixed(Boolean(result.countryFixed));
         setAreaCode(
-          supportsOnboardingAreaCodeSearch(initialCountry)
+          supportsOnboardingAreaCodeSearch(loadedCountry)
             ? (result.market.areaCode ?? "")
             : "",
         );
@@ -322,7 +369,7 @@ export function PhoneNumberChooser({
     return () => {
       cancelled = true;
     };
-  }, [businessId, getErrorMessage, getInitialNumberSuggestion, labels.loadFailed]);
+  }, [businessId, getErrorMessage, getInitialNumberSuggestion, initialCountry, labels.loadFailed, searchAvailableNumbers]);
 
   async function handleSearch(source: "search" | "loadMore" = "search"): Promise<void> {
     setSearchSource(source);
@@ -418,7 +465,7 @@ export function PhoneNumberChooser({
               <Flag region={country} />
               {countryLabel(country)}
             </p>
-          ) : <NumberCountrySelect countries={countries} id="number-country" onChange={handleCountryChange} otherCountry={otherCountry} value={country} />}
+          ) : <NumberCountrySelect countries={countries} id="number-country" onChange={handleCountryChange} onSelectRegistrationCountry={onSelectRegistrationCountry} otherCountry={otherCountry} registrationCountries={registrationCountries} value={country} />}
         </div>
         {supportsAreaCodeSearch ? (
           <>

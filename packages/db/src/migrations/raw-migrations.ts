@@ -260,6 +260,7 @@ export const SCHEMA_MIGRATIONS = [
   "0261_disable_partner_free_trial_numbers.sql",
   "0262_conversation_session_insights.sql",
   "0263_service_bookable.sql",
+  "0264_partner_number_registrations.sql",
 ] as const;
 
 const CONCURRENT_INDEX_DIRECTIVE = /^-- lobbystack:concurrent-index ([a-z][a-z0-9_]*)$/m;

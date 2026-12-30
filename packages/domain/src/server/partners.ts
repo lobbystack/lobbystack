@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 
 import { and, asc, eq, inArray, isNotNull, isNull, ne, notInArray, or, sql } from "drizzle-orm";
 
-import { auditLogs, billingAccounts, businesses, businessInvitations, businessMemberships, enqueueOutbox, outboxMessages, partnerDomains, partnerInvitations, partnerMembers, partners, partnerSignupInvitations, phoneNumbers, storageObjects, webhookEndpoints, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
+import { auditLogs, billingAccounts, businesses, businessInvitations, businessMemberships, enqueueOutbox, numberRegistrations, outboxMessages, partnerDomains, partnerInvitations, partnerMembers, partners, partnerSignupInvitations, phoneNumbers, storageObjects, webhookEndpoints, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
 import {
   brandLogoContentType,
   currentPartnerSubdomain,
@@ -1054,6 +1054,8 @@ export async function deletePartnerBusinessInTransaction(tx: DatabaseTransaction
   await refuseNumberInProgress(tx, businessId);
   // A number being released already is released again, in case that release fails once the business is gone.
   const held = await tx.select({ id: phoneNumbers.id, e164: phoneNumbers.e164, providerPhoneId: phoneNumbers.providerPhoneId, carrier: phoneNumbers.carrier }).from(phoneNumbers).where(and(eq(phoneNumbers.businessId, businessId), inArray(phoneNumbers.status, ["active", "reclaiming"])));
+  // A registration's objects at the carrier hold the documents and names submitted for this business.
+  const registrations = await tx.select({ id: numberRegistrations.id, carrier: numberRegistrations.carrier, registrationId: numberRegistrations.carrierRegistrationId, endUserId: numberRegistrations.carrierEndUserId, addressId: numberRegistrations.carrierAddressId, documentIds: numberRegistrations.carrierDocumentIds }).from(numberRegistrations).where(and(eq(numberRegistrations.businessId, businessId), isNotNull(numberRegistrations.carrierRegistrationId)));
   const stored = await tx.select({ objectKey: storageObjects.objectKey }).from(storageObjects).where(and(eq(storageObjects.businessId, businessId), ne(storageObjects.status, "deleted")));
   // Read who to tell before the business and its team go, whoever deletes it.
   const ownerEmails = await partnerBusinessOwnerEmails(tx, businessId);
@@ -1074,6 +1076,16 @@ export async function deletePartnerBusinessInTransaction(tx: DatabaseTransaction
       aggregateId: number.id,
       dedupeKey: `phone-number:${number.id}:release-deleted`,
       payload: { providerPhoneId: number.providerPhoneId, e164: number.e164, carrier: number.carrier },
+    });
+  }
+  for (const registration of registrations) {
+    await enqueueOutbox(tx, {
+      topic: "numberRegistration.discard",
+      businessId,
+      aggregateType: "number_registration",
+      aggregateId: registration.id,
+      dedupeKey: `number-registration:${registration.id}:discard-deleted`,
+      payload: { carrier: registration.carrier, registrationId: registration.registrationId, endUserId: registration.endUserId, addressId: registration.addressId, documentIds: registration.documentIds },
     });
   }
   for (let start = 0; start < stored.length; start += STORED_OBJECTS_PER_JOB) {
