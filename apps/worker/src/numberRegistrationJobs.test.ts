@@ -127,11 +127,13 @@ describe("purchaseRegisteredNumber", () => {
     expect(domain.reserveRegisteredNumberClaim).not.toHaveBeenCalled();
   });
 
-  it("waits and tries again later when the business no longer qualifies, such as a trial used since", async () => {
+  it("waits and tries again later when the business no longer qualifies, such as a trial used since or a partner tier lapse", async () => {
     domain.approvedNumberRegistration.mockResolvedValue(registration);
-    domain.reserveRegisteredNumberClaim.mockRejectedValue(Object.assign(new Error("used"), { code: "trial_already_used" }));
     const listAvailablePhoneNumbers = vi.fn().mockResolvedValue([number("+33100000001")]);
     const now = new Date("2026-12-04T12:00:00Z");
-    expect(await purchaseRegisteredNumber(context, carriers({ inventory: { listAvailablePhoneNumbers } }), { ...input, now })).toEqual({ status: "deferred", entityId: input.registrationId, retryAt: new Date(now.getTime() + REGISTERED_NUMBER_RETRY_MS) });
+    for (const code of ["trial_already_used", "partner_number_limit_reached", "partner_numbers_unavailable", "daily_claim_quota_reached"]) {
+      domain.reserveRegisteredNumberClaim.mockRejectedValueOnce(Object.assign(new Error(code), { code }));
+      expect(await purchaseRegisteredNumber(context, carriers({ inventory: { listAvailablePhoneNumbers } }), { ...input, now })).toEqual({ status: "deferred", entityId: input.registrationId, retryAt: new Date(now.getTime() + REGISTERED_NUMBER_RETRY_MS) });
+    }
   });
 });

@@ -88,7 +88,7 @@ Yes. You turn on call forwarding with your phone provider to the assistant's num
 
 ### Can I try it for free?
 
-Yes. LobbyStack's free plan includes 30 voice minutes a month and a phone number free for 14 days, with no card. During the trial, transfers go only to the cell phone you verified.
+Yes. LobbyStack's free plan includes 15 browser test minutes and 50 website chats a month, with no card and no phone number. Starter and Pro include a dedicated phone number and a 14-day money-back guarantee.
 
 ## Set yours up tonight
 

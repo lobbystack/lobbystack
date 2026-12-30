@@ -87,7 +87,7 @@ Sur le cloud de LobbyStack, vous payez un palier, et chaque client puise dans sa
 
 | Palier | Prix mensuel | Réserve par mois | Numéros de téléphone | Minute supplémentaire |
 | --- | --- | --- | --- | --- |
-| Gratuit | 0 $ | 30 minutes | 1 numéro d'essai de 14 jours | Aucune |
+| Gratuit | 0 $ | 30 minutes | 0 | Aucune |
 | Starter | 49 $ | 250 minutes | 2 | 0,20 $ |
 | Growth | 199 $ | 1 300 minutes | 10 | 0,15 $ |
 | Scale | 499 $ | 4 000 minutes | 25 | 0,12 $ |

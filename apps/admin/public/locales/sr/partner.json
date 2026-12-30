@@ -12,7 +12,7 @@
     "packages": "Ponude",
     "branding": "Brend i domen",
     "team": "Tim",
-    "stripe": "Plaćanja",
+    "stripe": "Uplate klijenata",
     "apiKeys": "API ključevi",
     "billing": "Naplata",
     "settings": "Podešavanja"
@@ -541,7 +541,9 @@
     }
   },
   "stripe": {
-    "title": "Plaćanja",
+    "title": "Uplate klijenata",
+    "about": "O uplatama klijenata",
+    "tooltip": "Povežite svoj Stripe nalog da Vam klijenti plaćaju direktno. {{appName}} uzima 0%.",
     "loadFailed": "Nismo uspeli da učitamo Vaša podešavanja plaćanja. Osvežite stranicu i pokušajte ponovo.",
     "ownersOnly": "Samo vlasnici mogu da upravljaju plaćanjima.",
     "opening": "Otvaramo Stripe…",
@@ -560,7 +562,7 @@
       "title": "Povežite nalog za plaćanje",
       "countryLabel": "Zemlja Vaše firme",
       "countryPlaceholder": "Izaberite zemlju",
-      "countryHelp": "Ovo kasnije ne možete da promenite.",
+      "countryHelp": "Određuje valutu Vaših Stripe isplata.",
       "action": "Poveži preko Stripe-a"
     },
     "onboarding": {
@@ -755,6 +757,8 @@
   },
   "billing": {
     "title": "Naplata",
+    "about": "O naplati",
+    "tooltip": "Upravljajte svojim {{appName}} nivoom, mesečnom potrošnjom i fakturama.",
     "loadFailed": "Nismo uspeli da učitamo naplatu. Osvežite stranicu i pokušajte ponovo.",
     "ownersOnly": "Samo vlasnici upravljaju naplatom. Zamolite nekog od njih da promeni nivo.",
     "unavailable": "Ova kontrolna tabla ne naplaćuje nivoe, pa ništa ne ograničava Vaše firme.",
@@ -781,6 +785,7 @@
       "chats_one": "{{formatted}} čet mesečno",
       "chats_few": "{{formatted}} četa mesečno",
       "chats_other": "{{formatted}} četova mesečno",
+      "customDomain": "Sopstveni domen",
       "numbers_one": "{{count}} broj telefona",
       "numbers_few": "{{count}} broja telefona",
       "numbers_other": "{{count}} brojeva telefona",
@@ -808,6 +813,7 @@
     "pool": {
       "title": "Ovog meseca",
       "description": "Potrošnja Vaših firmi ovog meseca. Fond počinje ispočetka {{resetsAt}}.",
+      "resetsCompact": "Obnavlja se {{resetsAt}}",
       "minutes": "Minuti",
       "chats": "Četovi",
       "noLimit": "{{used}}, bez ograničenja"

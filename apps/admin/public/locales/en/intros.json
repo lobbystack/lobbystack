@@ -1,7 +1,8 @@
 {
   "actions": {
     "getStarted": "Get started",
-    "readGuide": "Read the guide"
+    "readGuide": "Read the guide",
+    "later": "Later"
   },
   "pages": {
     "inbox": {
@@ -82,6 +83,12 @@
       "what": "A template copies a business's agent settings, hours, services, rules and knowledge.",
       "does": "Pick a template when you create a business, and it starts with that setup.",
       "how": "Save one here, or from a business's menu on Businesses."
+    },
+    "partner_payments": {
+      "title": "Get paid directly through Stripe",
+      "what": "Your clients pay you directly into your own Stripe account, in your company's name.",
+      "does": "We take 0% of what you charge on your packages.",
+      "how": "Works on Free too, so you can connect Stripe and start selling packages right away."
     }
   },
   "sample": {
@@ -217,6 +224,17 @@
       "rules_other": "{{count}} rules",
       "faqs_one": "{{count}} FAQ",
       "faqs_other": "{{count}} FAQs"
+    },
+    "partnerPayments": {
+      "title": "Client payments",
+      "heading": "Payments are connected",
+      "connected": "Connected",
+      "country": "Country",
+      "countryValue": "United States",
+      "currency": "Currency",
+      "payouts": "Payouts",
+      "payoutsOn": "On",
+      "dashboard": "Open Stripe Dashboard"
     }
   }
 }

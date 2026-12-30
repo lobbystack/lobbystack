@@ -85,7 +85,7 @@ LobbyStack's Starter plan costs $30 a month for 150 minutes, then $0.20 a minute
 
 It answers every call or only the ones your carrier forwards, such as calls after hours and calls your staff can't pick up during a service. Write a rule in plain language, such as "If the caller reports a death, get the deceased's name and location and the caller's number, then transfer the call," and the agent sends it to your default transfer number. Add each director as an employee with a phone number, and a caller who asks for a director by name goes to that director's phone. Upload your General Price List as a PDF and it answers price questions from it. If a transfer fails, LobbyStack can alert you by text or email, and it emails you a summary of every call it answers. The receptionist speaks 70+ languages on OpenAI GPT-Live.
 
-The limits matter for a funeral home. LobbyStack has no on-call schedule, so point the default transfer number at the phone of whoever is on call. It has no funeral software integration; it sends calls and contacts to your own tools through webhooks, a REST API and Zapier. It doesn't brief the director before a transfer, and no human receptionist backs it up. Starter includes 20 transfer attempts a month, then $0.02 each, and takes 10 calls at once; Pro includes 100 attempts and has no call limit. Free gives you 30 voice minutes a month and a phone number free for 14 days, with no card.
+The limits matter for a funeral home. LobbyStack has no on-call schedule, so point the default transfer number at the phone of whoever is on call. It has no funeral software integration; it sends calls and contacts to your own tools through webhooks, a REST API and Zapier. It doesn't brief the director before a transfer, and no human receptionist backs it up. Starter includes 20 transfer attempts a month, then $0.02 each, and takes 10 calls at once; Pro includes 100 attempts and has no call limit. Free gives you 15 browser test minutes and 50 website chats a month, with no card and no phone number; Starter and Pro include a dedicated phone number and a 14-day money-back guarantee.
 
 ## How much does a funeral home answering service cost?
 
@@ -146,7 +146,7 @@ Forward your existing number from your carrier, so families keep calling the num
 
 ### 4. Place three test calls
 
-Call each finalist three times: a family reporting a death at home at 2 a.m., a hospice nurse calling for a release, and a price shopper asking what a direct cremation costs. Make one in Spanish if the families you serve speak it. Check the summary, how fast the right phone rang, and whether the price matched your list. Trials: ASD at least 30 days, Specialty Answering Service 14 days, Upfirst 14 days or 100 calls, Rosie 7 days, and LobbyStack Free, with 30 minutes a month and a phone number free for 14 days.
+Call each finalist three times: a family reporting a death at home at 2 a.m., a hospice nurse calling for a release, and a price shopper asking what a direct cremation costs. Make one in Spanish if the families you serve speak it. Check the summary, how fast the right phone rang, and whether the price matched your list. Trials: ASD at least 30 days, Specialty Answering Service 14 days, Upfirst 14 days or 100 calls, Rosie 7 days, and LobbyStack Free, with 15 browser test minutes a month (plus a 14-day money-back guarantee on paid plans).
 
 ## Questions about funeral home answering services
 
@@ -192,4 +192,4 @@ Sources:
 - **AI that briefs your director before a transfer:** Rosie on Scale.
 - **Night and overflow calls answered, death calls transferred to the director on call, and price questions answered from your General Price List for $30 to $100 a month:** LobbyStack.
 
-Want to hear LobbyStack take a death call before you pay? [Create a free account](https://app.lobbystack.com/en/signup) and test it with 30 voice minutes a month and a free number for 14 days, no card needed. Then compare plans on [LobbyStack pricing](/pricing/), or see how it handles night calls on the [after-hours answering](/solutions/after-hours-answering-service/) page.
+Want to hear LobbyStack take a death call before you pay? [Create a free account](https://app.lobbystack.com/en/signup) and test it in your browser with 15 browser test minutes and 50 website chats a month, no card needed. Then compare plans on [LobbyStack pricing](/pricing/), or see how it handles night calls on the [after-hours answering](/solutions/after-hours-answering-service/) page.

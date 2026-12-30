@@ -112,7 +112,7 @@ Each call comes with a transcript, a recording and a summary in the dashboard. W
 | Vapi | `gpt-live-1` (beta) | Receptionist logic in their editor | Vapi's pricing page |
 | LiveKit or Pipecat | `gpt-live-1` through a plugin | Tools, storage, dashboard, hosting | Hosting, OpenAI and carrier |
 | LobbyStack, self-hosted | `gpt-live-1`, `marin` | Provider accounts and setup | Hosting, OpenAI and Twilio |
-| LobbyStack Cloud | `gpt-live-1`, `marin` | Your business details | Free plan with 30 voice minutes a month; $30 a month for 150 minutes |
+| LobbyStack Cloud | `gpt-live-1`, `marin` | Your business details | Free plan with 15 browser test minutes and 50 website chats a month; $30 a month for 150 minutes |
 
 Prices checked October 16, 2026.
 
@@ -126,7 +126,7 @@ That bill leaves out engineering time: somebody has to write the tools, test cal
 
 Not on the API path, because OpenAI's Free tier doesn't include GPT-Live and carriers charge for numbers and minutes. Free software helps: LobbyStack is MIT-licensed, so self-hosting it costs nothing beyond your servers and provider bills.
 
-To try one without paying, LobbyStack's Free plan gives you 30 voice minutes a month with no card, and a phone number free for 14 days. After 14 days the number stops answering unless you upgrade, and you keep testing in the browser. The plan itself doesn't expire.
+To try one without paying, LobbyStack's Free plan gives you 15 browser test minutes and 50 website chats a month with no card and no phone number. The plan doesn't expire, so you can test in your browser as long as you need, and Starter and Pro add a dedicated phone number with a 14-day money-back guarantee.
 
 ## Why we recommend LobbyStack
 

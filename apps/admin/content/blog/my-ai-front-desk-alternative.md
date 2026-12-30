@@ -13,7 +13,7 @@ locale: "en"
 canonicalSlug: "my-ai-front-desk-alternative"
 ---
 
-Buyers searching for a **My AI Front Desk alternative** should start with the entry price. Frontdesk now sells one self-serve plan, Business-in-a-Box, at $99 a month for 200 voice minutes, or $79 a month billed annually. It offers a 7-day free trial and no permanent free plan. LobbyStack Starter costs $30 a month for 150 minutes, and LobbyStack Free includes 30 voice minutes a month and a phone number free for 14 days, with appointment booking, call summaries, and call history.
+Buyers searching for a **My AI Front Desk alternative** should start with the entry price. Frontdesk now sells one self-serve plan, Business-in-a-Box, at $99 a month for 200 voice minutes, or $79 a month billed annually. It offers a 7-day free trial and no permanent free plan. LobbyStack Starter costs $30 a month for 150 minutes with a dedicated phone number and a 14-day money-back guarantee, and LobbyStack Free includes 15 browser test minutes and 50 website chats a month, with appointment booking, call summaries, and call history.
 
 Frontdesk, formerly My AI Front Desk, now sells a broad AI sales workspace. LobbyStack gives businesses a complete phone receptionist at a lower entry price, more included voice minutes at about $100 a month, and the choice of managed cloud or self-hosting.
 
@@ -21,7 +21,7 @@ Frontdesk, formerly My AI Front Desk, now sells a broad AI sales workspace. Lobb
 
 | Area | Frontdesk | LobbyStack |
 | --- | --- | --- |
-| Free option | 7-day free trial, no permanent free plan | Free plan: 30 voice minutes a month, no card, phone number free for 14 days |
+| Free option | 7-day free trial, no permanent free plan | Free plan: 15 browser test minutes and 50 website chats a month, no card, no phone number |
 | Entry paid plan | $99 a month for 200 voice minutes, or $79 billed annually | Starter: $30 a month for 150 voice minutes, or $24 billed annually |
 | Around $100 a month | $99 Business-in-a-Box: 200 voice minutes | $100 Pro: 500 voice minutes |
 | Extra voice minutes | 25 credits ($0.25) each; the monthly 1,000-credit pool covers about 40 | $0.20 on Starter, $0.18 on Pro |
@@ -40,7 +40,7 @@ Pricing and features were checked on October 9, 2026.
 
 Frontdesk's trial lasts seven days, and its FAQ rules out a permanent free plan. After the trial, the $99 plan is the cheapest way to keep a Frontdesk voice agent answering.
 
-LobbyStack's Free plan includes 30 voice minutes a month and a phone number free for 14 days. The plan itself doesn't expire, so after those 14 days you can keep testing customer scenarios in your browser before choosing a paid plan. Starter and Pro include a dedicated number for telephone calls.
+LobbyStack's Free plan includes 15 browser test minutes and 50 website chats a month, with no card and no phone number. The plan doesn't expire, so you can test customer scenarios in your browser as long as you need before choosing a paid plan. Starter and Pro include a dedicated phone number and a 14-day money-back guarantee.
 
 A seven-day trial suits a team that can finish its tests in one week. LobbyStack Free suits a team that wants to adjust greetings, rules, and knowledge over several weeks before it moves phone traffic.
 
@@ -69,7 +69,7 @@ Those limits may be enough for a small operation. A team with a large knowledge 
 
 LobbyStack includes more phone usage at the same spending level:
 
-- Free: 30 voice minutes a month and a phone number for 14 days, on a plan that doesn't expire
+- Free: 15 browser test minutes and 50 website chats a month, no phone number, on a plan that doesn't expire
 - Starter: 150 minutes for $30 a month, or $24 a month billed annually
 - Pro: 500 minutes for $100 a month, compared with 200 on Frontdesk's $99 plan
 
@@ -101,7 +101,7 @@ Choose Frontdesk when you need a hosted voice, messaging, chat, email, and CRM b
 
 ## Choose LobbyStack when
 
-Choose LobbyStack to test real calls on a free number for 14 days, pay $30 instead of $99 to start, or get 500 minutes for $100. On a paid plan, you keep a dedicated number without replacing your CRM. No LobbyStack plan has a setup fee.
+Choose LobbyStack to test in your browser for free, pay $30 instead of $99 to start with a 14-day money-back guarantee, or get 500 minutes for $100. On a paid plan, you get a dedicated phone number without replacing your CRM. No LobbyStack plan has a setup fee.
 
 ## Sources
 
@@ -114,4 +114,4 @@ Choose LobbyStack to test real calls on a free number for 14 days, pay $30 inste
 
 Frontdesk sells more channels and warm transfers. LobbyStack offers the stronger AI receptionist value: a free plan that doesn't expire, lower-cost paid call capacity, complete call operations, and an open deployment path.
 
-[Try LobbyStack Free with a number for 14 days](/pricing/). Choose Starter or Pro to keep a dedicated number.
+[Try LobbyStack Free in your browser](/pricing/). Choose Starter or Pro for a dedicated phone number, backed by a 14-day money-back guarantee.

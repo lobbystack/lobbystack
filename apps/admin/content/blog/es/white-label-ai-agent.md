@@ -85,7 +85,7 @@ En la nube de LobbyStack, usted paga un nivel, y cada cliente consume de su bols
 
 | Nivel | Precio mensual | Bolsa al mes | Números de teléfono | Minuto adicional |
 | --- | --- | --- | --- | --- |
-| Free | $0 | 30 minutos | 1 número de prueba durante 14 días | Ninguno |
+| Free | $0 | 30 minutos | 0 | Ninguno |
 | Starter | $49 | 250 minutos | 2 | $0.20 |
 | Growth | $199 | 1,300 minutos | 10 | $0.15 |
 | Scale | $499 | 4,000 minutos | 25 | $0.12 |

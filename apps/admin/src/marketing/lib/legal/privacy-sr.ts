@@ -152,8 +152,8 @@ export const privacySr: LegalDocument = {
           ul: [
             `<strong>OpenAI:</strong> AI glasovni razgovori, odgovori u četu, rezimei, vektorske reprezentacije (embeddings) i čuvanje snimaka poziva 30 dana;`,
             `<strong>Twilio:</strong> brojevi telefona, usmeravanje i preusmeravanje poziva i SMS poruke;`,
-            `<strong>Railway:</strong> hosting aplikacije, baze podataka i skladištenje datoteka, uključujući snimke;`,
-            `<strong>Cloudflare:</strong> hosting sajta, isporuka sadržaja, bezbednost i zaštita od botova pri registraciji;`,
+            `<strong>OVHcloud:</strong> hosting aplikacije i sajta i baze podataka u Sjedinjenim Američkim Državama (US-East, Virdžinija);`,
+            `<strong>Cloudflare:</strong> skladištenje datoteka, uključujući snimke (Cloudflare R2), isporuka sadržaja, proksi usmeravanje, bezbednost i zaštita od botova pri registraciji;`,
             `<strong>PostHog:</strong> analitika sajta i proizvoda i, uz pristanak, snimci sesija na sajtu;`,
             `<strong>Polar:</strong> proces kupovine, pretplate, naplata potrošnje i obrada plaćanja;`,
             `<strong>Google:</strong> pristup kalendaru, samo kada povežete Google Calendar;`,

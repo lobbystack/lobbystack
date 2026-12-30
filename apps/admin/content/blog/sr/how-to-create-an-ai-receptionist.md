@@ -39,11 +39,11 @@ Nove firme počinju sa glasom Marin, a kasnije možete da izaberete neki drugi o
 
 Započnite probni poziv i govorite kao što bi pozivalac govorio. Pitajte za cene, radno vreme i ono što kupci uvek pogrešno razumeju. Svaki pogrešan odgovor vam govori šta treba da dodate u koraku 6.
 
-Probni pozivi se računaju u 30 minuta razgovora mesečno iz paketa Free, pa neka budu kratki.
+Probni pozivi se računaju u 15 minuta probnih poziva u pregledaču mesečno iz paketa Free, pa neka budu kratki.
 
 ## Korak 4: Nabavite broj telefona
 
-Verifikujte svoj mobilni šestocifrenim kodom, pa izaberite broj. LobbyStack prodaje brojeve u Sjedinjenim Državama, Kanadi, Portoriku, Ujedinjenom Kraljevstvu, Australiji i na Novom Zelandu. Bez plaćenog paketa vaš broj je besplatan 14 dana, osim u Australiji, gde brojeve dobijate samo uz plaćeni paket. Tokom probnog perioda recepcioner prebacuje pozive samo na mobilni koji ste verifikovali. Pozovite broj sa bilo kog telefona da čujete svoj pozdrav.
+Kada poželite da odgovarate na prave telefonske pozive, izaberite Starter ili Pro, oba uz namenski broj i garanciju povraćaja novca od 14 dana. LobbyStack prodaje brojeve u Sjedinjenim Državama, Kanadi, Portoriku, Ujedinjenom Kraljevstvu, Australiji i na Novom Zelandu. Paket Free ne uključuje broj telefona. Kada izaberete broj, pozovite ga sa bilo kog telefona da čujete svoj pozdrav.
 
 ## Korak 5: Povežite Claude ili ChatGPT
 

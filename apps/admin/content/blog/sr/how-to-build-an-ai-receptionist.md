@@ -111,7 +111,7 @@ Svaki poziv dolazi sa transkriptom, snimkom i rezimeom u panelu. Prelazak smo op
 | Vapi | `gpt-live-1` (beta) | Logiku recepcionera u njihovom editoru | Vapi cenovnik |
 | LiveKit ili Pipecat | `gpt-live-1` preko dodatka | Alate, čuvanje, panel, hosting | Hosting, OpenAI i operater |
 | LobbyStack na Vašem serveru | `gpt-live-1`, `marin` | Naloge kod dobavljača i podešavanje | Hosting, OpenAI i Twilio |
-| LobbyStack Cloud | `gpt-live-1`, `marin` | Podatke o Vašoj firmi | Paket Free sa 30 minuta razgovora mesečno; $30 mesečno za 150 minuta |
+| LobbyStack Cloud | `gpt-live-1`, `marin` | Podatke o Vašoj firmi | Paket Free sa 15 minuta probnih poziva u pregledaču i 50 četova na sajtu mesečno; $30 mesečno za 150 minuta |
 
 Cene proverene 16. oktobra 2026.
 
@@ -125,7 +125,7 @@ Taj račun ne uključuje inženjersko vreme: neko mora da napiše alate, testira
 
 Ne preko API-ja: besplatni OpenAI nivo ne uključuje GPT-Live, a operateri naplaćuju brojeve i minute. Slobodan softver pomaže: LobbyStack je pod MIT licencom, pa hostovanje na sopstvenom serveru ne košta ništa osim servera i računa dobavljača.
 
-Da probate bez plaćanja, LobbyStack paket Free Vam daje 30 minuta razgovora mesečno bez kartice, i broj telefona besplatno 14 dana. Posle 14 dana broj prestaje da se javlja ako ne pređete na plaćeni paket, a Vi nastavljate da testirate u pregledaču. Sam paket ne ističe.
+Da probate bez plaćanja, LobbyStack paket Free Vam daje 15 minuta probnih poziva u pregledaču i 50 četova na sajtu mesečno, bez broja telefona i bez kartice. Sam paket ne ističe. Za namenski broj telefona, Starter i Pro uključuju garanciju povraćaja novca od 14 dana.
 
 ## Zašto preporučujemo LobbyStack
 

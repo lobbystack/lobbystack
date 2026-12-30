@@ -13,7 +13,7 @@ locale: "en"
 canonicalSlug: "upfirst-alternative"
 ---
 
-You can test an **Upfirst alternative** without buying a plan. With LobbyStack, you get 30 voice minutes a month on Free and a phone number free for 14 days. Upfirst's first published tier costs $24.95 for 30 calls.
+You can test an **Upfirst alternative** without buying a plan. With LobbyStack, you get 15 browser test minutes and 50 website chats a month on Free, with no card. Starter adds a dedicated phone number for $30 a month with a 14-day money-back guarantee. Upfirst's first published tier costs $24.95 for 30 calls.
 
 Upfirst charges by handled call, while LobbyStack charges by voice minute. LobbyStack adds public source code, provider control, and self-hosting that Upfirst's reviewed pages do not advertise.
 
@@ -21,8 +21,8 @@ Upfirst charges by handled call, while LobbyStack charges by voice minute. Lobby
 
 | Area | Upfirst | LobbyStack |
 | --- | --- | --- |
-| Ongoing free plan | No; 14-day trial advertised | 30 voice minutes a month, no card, phone number free for 14 days |
-| Entry plan | $24.95 for 30 calls | Free for 30 voice minutes a month |
+| Ongoing free plan | No; 14-day trial advertised | 15 browser test minutes and 50 website chats a month, no card, no phone number |
+| Entry plan | $24.95 for 30 calls | Free: 15 browser test minutes a month; Starter: $30 for 150 minutes |
 | Paid usage | Call allowances and per-call overages | Minute allowances and per-minute overages |
 | Booking | Direct calendar scheduling | Booking, changes, and business rules |
 | Transfers | Warm and waterfall transfers | Blind transfer to your number, or to an employee by name |
@@ -34,7 +34,7 @@ Pricing and features were checked on July 30, 2026. Review both vendors' current
 
 ## LobbyStack starts free and stays under your control
 
-You can use Free to test greetings, answers and real calls on a phone number for 14 days. Choose a paid plan to keep a dedicated number and transfer calls to your team.
+You can use Free to test greetings, answers, and booking rules in your browser before paying. Choose Starter or Pro for a dedicated phone number, team transfers, and a 14-day money-back guarantee.
 
 Upfirst's per-call model can favor a company with long intake conversations. LobbyStack's minute model can cost less when callers ask brief questions. Ninety one-minute calls fit inside LobbyStack Starter at $30, while Upfirst lists 90 calls at $59.95.
 
@@ -66,7 +66,7 @@ Upfirst charges by handled call. Its public monthly plans list:
 
 Public overage prices fall as the plan grows. A call can run for several minutes without consuming a second call credit, so this model can suit businesses with long intake conversations.
 
-LobbyStack prices hosted usage by voice minute. The Free plan includes 30 minutes, Starter includes 150 minutes for $30 per month, and Pro includes 500 minutes for $100 per month. That model can suit businesses that receive many short calls, such as callers checking hours, service areas, or appointment availability.
+LobbyStack prices hosted usage by voice minute. The Free plan includes 15 browser test minutes a month, Starter includes 150 minutes for $30 per month, and Pro includes 500 minutes for $100 per month. That model can suit businesses that receive many short calls, such as callers checking hours, service areas, or appointment availability.
 
 Take one month of call history and calculate both units. Twenty long intake calls can favor a call allowance. Two hundred brief calls can favor minutes. A headline plan price cannot answer that for you.
 

@@ -7,14 +7,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import { STRIPE_ACCOUNT_COUNTRIES, intlLocale, isStripeAccountCountry, type PartnerStripeStatus } from "@lobbystack/shared";
-import { PageHeader } from "@/components/page-header";
+import { PartnerStripeSkeleton } from "@/components/loading-skeletons";
+import { PageHeader, PageTitleInfo } from "@/components/page-header";
+import { PageIntro } from "@/components/page-intros/page-intro";
 import { refreshPartnerSetup } from "@/components/partner-setup-guide";
 import { useConsolePartner } from "@/components/partner-shell";
 import { useTelemetry } from "@/components/product-analytics";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Surface } from "@/components/ui/surface";
 import { requestJson } from "@/lib/request-json";
 import { Status } from "@/components/ui/status";
@@ -67,7 +68,7 @@ function browserCountry(): string {
  * new link.
  */
 export function PartnerStripeSurface() {
-  const { t, i18n } = useTranslation("partner");
+  const { t, i18n } = useTranslation(["partner", "intros"]);
   const partner = useConsolePartner();
   const telemetry = useTelemetry();
   const pathname = usePathname();
@@ -93,8 +94,9 @@ export function PartnerStripeSurface() {
   const status = connection.data?.status;
   const needsCountry = status === "not_connected" || status === "disconnected";
   const start = useMutation({
-    mutationFn: () => requestJson<{ url: string }>("/api/partner/stripe/onboarding", { method: "POST", body: JSON.stringify({ partnerId: partner.partnerId, ...(needsCountry ? { country } : {}) }) }),
-    onSuccess: ({ url }) => {
+    mutationFn: (_input?: { onBeforeRedirect?: () => void }) => requestJson<{ url: string }>("/api/partner/stripe/onboarding", { method: "POST", body: JSON.stringify({ partnerId: partner.partnerId, ...(needsCountry ? { country } : {}) }) }),
+    onSuccess: ({ url }, input) => {
+      input?.onBeforeRedirect?.();
       telemetry.track("web.partner.stripe_onboarding_started", { partnerId: partner.partnerId, resumed: !needsCountry, pathname: pathname ?? "/partner" });
       window.location.assign(url);
     },
@@ -115,17 +117,29 @@ export function PartnerStripeSurface() {
     router.replace(pathname ?? `/partner/${partner.partnerId}/payments`);
   }, [connection.isSuccess, partner.partnerId, pathname, queryClient, refresh, router]);
 
+  const data = connection.data;
   const header = (
-    <PageHeader title={t("stripe.title")} />
+    <PageHeader
+      title={t("stripe.title")}
+      titleAside={isOwner && data?.configured ? <PageTitleInfo description={t("stripe.tooltip")} label={t("stripe.about")} /> : undefined}
+    />
   );
   const message = (text: string) => <Surface className="px-6 py-8"><p className="type-body-muted" role="alert">{text}</p></Surface>;
   if (!isOwner) return <div className="flex flex-col gap-6">{header}{message(t("stripe.ownersOnly"))}</div>;
-  const data = connection.data;
   if (connection.isLoading || !data) {
     return (
       <div className="flex flex-col gap-6">
         {header}
-        {connection.isError ? message(t(ERROR_KEYS[(connection.error as Error & { code?: string }).code ?? ""] ?? "stripe.loadFailed")) : <Surface className="flex flex-col gap-4 p-6"><Skeleton className="h-5 w-40" /><Skeleton className="h-10 w-full" /></Surface>}
+        {connection.isError ? message(t(ERROR_KEYS[(connection.error as Error & { code?: string }).code ?? ""] ?? "stripe.loadFailed")) : (
+          <PartnerStripeSkeleton
+            labels={{
+              title: t("stripe.connect.title"),
+              status: t("stripe.status.notConnected"),
+              country: t("stripe.connect.countryLabel"),
+              action: t("stripe.connect.action"),
+            }}
+          />
+        )}
       </div>
     );
   }
@@ -155,6 +169,50 @@ export function PartnerStripeSurface() {
   return (
     <div className="flex flex-col gap-6">
       {header}
+      {data.status === "not_connected" ? (
+        <PageIntro
+          actions={(dismiss) => (
+            <div className="flex flex-col gap-3">
+              <Field>
+                <FieldLabel htmlFor="partner-stripe-intro-country">{t("stripe.connect.countryLabel")}</FieldLabel>
+                <NativeSelect
+                  className="w-full"
+                  id="partner-stripe-intro-country"
+                  onChange={(event) => { setCountry(event.target.value); setError(null); }}
+                  value={country}
+                >
+                  <NativeSelectOption disabled value="">{t("stripe.connect.countryPlaceholder")}</NativeSelectOption>
+                  {countries.map((option) => <NativeSelectOption key={option.code} value={option.code}>{option.name}</NativeSelectOption>)}
+                </NativeSelect>
+              </Field>
+              {error ? <p className="type-body text-destructive" role="alert">{error}</p> : null}
+              <div className="flex flex-col gap-1">
+                <Button
+                  className="w-full"
+                  disabled={working || !country}
+                  loading={working}
+                  loadingLabel={t("stripe.opening")}
+                  onClick={() => { setError(null); start.mutate({ onBeforeRedirect: () => dismiss("get_started") }); }}
+                  type="button"
+                >
+                  {t("stripe.connect.action")}
+                </Button>
+                <Button
+                  className="mx-auto text-muted-foreground"
+                  disabled={working}
+                  onClick={() => dismiss("later")}
+                  size="sm"
+                  type="button"
+                  variant="ghost"
+                >
+                  {t("intros:actions.later")}
+                </Button>
+              </div>
+            </div>
+          )}
+          page="partner_payments"
+        />
+      ) : null}
       <Surface className="flex flex-col gap-6 p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex min-w-0 flex-col gap-1">

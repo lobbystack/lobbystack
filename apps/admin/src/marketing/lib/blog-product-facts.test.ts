@@ -3,9 +3,11 @@ import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
 
 // Blog posts restate LobbyStack's plan and transfer facts in prose. These
-// guards catch the two claims that drifted from the product:
-// - Free's 30 voice minutes are a monthly allowance (billingPlanCatalog in
-//   packages/shared/src/billing.ts); only the trial number lasts 14 days.
+// guards catch claims that drifted from the product:
+// - Direct Free (free_cloud in packages/shared/src/billing.ts) has 15 browser
+//   test minutes and 50 website chats a month with no phone number, not the
+//   retired 30 voice minutes / 14-day trial phone number offer.
+// - Partner Free tier's 30 minutes are a monthly pool.
 // - Transfers go to the transfer number, or to the phone of an employee the
 //   caller asks for by name (transferCall in packages/agent-core/src/tools.ts).
 // The scans walk each line with indexOf so a long line can't slow them down.
@@ -153,8 +155,34 @@ function oneNumberTransferClaims(source: string): string[] {
   })
 }
 
+const STALE_DIRECT_FREE_PHRASES = [
+  "30 voice minutes",
+  "30 minutes vocales",
+  "30 minutos de voz",
+  "30 minuta razgovora",
+  "phone number free for 14 days",
+  "numéro de téléphone gratuit pendant 14 jours",
+  "número de teléfono gratis durante 14 días",
+  "broj telefona besplatno 14 dana",
+]
+
+function staleDirectFreeClaims(source: string): string[] {
+  return source.split("\n").filter((line) => {
+    if (line.startsWith("|") && isVendorRow(line)) return false
+    return includesAny(line, STALE_DIRECT_FREE_PHRASES)
+  })
+}
+
 describe("blog product facts", () => {
   const files = markdownFiles(contentRoot)
+  const blogFiles = files.filter((path) => path.startsWith(`${contentRoot}/blog/`))
+
+  it("doesn't repeat the retired direct Free plan offer in blog posts", () => {
+    const offenders = blogFiles.flatMap((path) =>
+      staleDirectFreeClaims(readFileSync(path, "utf8")).map((line) => `${path.slice(contentRoot.length + 1)}: ${line.slice(0, 160)}`)
+    )
+    expect(offenders).toEqual([])
+  })
 
   it("says Free's 30 voice minutes are a month's", () => {
     const offenders = files.flatMap((path) =>

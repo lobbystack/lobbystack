@@ -9,7 +9,19 @@ import type { Telephony } from "@lobbystack/providers/telephony/registry";
 type JobResult = { status: "completed" | "skipped"; entityId?: string } | { status: "deferred"; entityId: string; retryAt: Date };
 type Carriers = Pick<Telephony, "forNumber">;
 
-const WAITING_REFUSALS = new Set(["trial_already_used", "trial_device_limited", "phone_verification_required", "email_verification_required", "dedicated_number_requires_paid_plan", "number_claim_in_progress"]);
+const WAITING_REFUSALS = new Set([
+  "trial_already_used",
+  "trial_device_limited",
+  "phone_verification_required",
+  "email_verification_required",
+  "dedicated_number_requires_paid_plan",
+  "number_claim_in_progress",
+  "partner_number_limit_reached",
+  "partner_numbers_unavailable",
+  "number_claim_rate_limited",
+  "daily_claim_quota_reached",
+  "monthly_claim_quota_reached",
+]);
 
 /** How long the worker waits to search again when the carrier has no number in the area. */
 export const REGISTERED_NUMBER_RETRY_MS = 6 * 60 * 60_000;

@@ -1,7 +1,8 @@
 {
   "actions": {
     "getStarted": "Commencer",
-    "readGuide": "Lire le guide"
+    "readGuide": "Lire le guide",
+    "later": "Plus tard"
   },
   "pages": {
     "inbox": {
@@ -82,6 +83,12 @@
       "what": "Un modèle copie les réglages de l'agent, les heures, les services, les règles et les connaissances d'une entreprise.",
       "does": "Choisissez un modèle en créant une entreprise, et elle démarre avec cette configuration.",
       "how": "Enregistrez-en un ici, ou depuis le menu d'une entreprise dans Entreprises."
+    },
+    "partner_payments": {
+      "title": "Recevez vos paiements directement sur Stripe",
+      "what": "Vos clients vous paient directement sur votre propre compte Stripe, au nom de votre entreprise.",
+      "does": "Nous prenons 0 % sur ce que vous facturez avec vos formules.",
+      "how": "Fonctionne aussi sur le palier Gratuit : connectez Stripe et vendez vos formules dès maintenant."
     }
   },
   "sample": {
@@ -222,6 +229,17 @@
       "faqs_one": "{{count}} FAQ",
       "faqs_many": "{{count}} FAQ",
       "faqs_other": "{{count}} FAQ"
+    },
+    "partnerPayments": {
+      "title": "Paiements clients",
+      "heading": "Votre compte de paiement est connecté",
+      "connected": "Connecté",
+      "country": "Pays",
+      "countryValue": "États-Unis",
+      "currency": "Devise",
+      "payouts": "Versements",
+      "payoutsOn": "Activés",
+      "dashboard": "Ouvrir le tableau de bord Stripe"
     }
   }
 }

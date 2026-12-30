@@ -2,7 +2,7 @@
 // first time a person visits them. Migration 0206 keeps the cards each person
 // has closed. The partner console's start with partner_.
 
-export const PAGE_INTRO_IDS = ["inbox", "appointments", "agents", "rules", "channels", "knowledge", "agent_knowledge", "services", "employees", "analytics", "partner_packages", "partner_demos", "partner_templates"] as const;
+export const PAGE_INTRO_IDS = ["inbox", "appointments", "agents", "rules", "channels", "knowledge", "agent_knowledge", "services", "employees", "analytics", "partner_packages", "partner_demos", "partner_templates", "partner_payments"] as const;
 
 export type PageIntroId = (typeof PAGE_INTRO_IDS)[number];
 

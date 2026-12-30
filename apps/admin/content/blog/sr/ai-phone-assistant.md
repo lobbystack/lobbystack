@@ -88,7 +88,7 @@ Da. Kod svog telefonskog operatera uključite preusmeravanje na broj asistenta. 
 
 ### Mogu li da ga isprobam besplatno?
 
-Da. Besplatni paket LobbyStacka uključuje 30 minuta razgovora mesečno i broj telefona besplatno 14 dana, bez kartice. Tokom probe pozivi se prebacuju samo na mobilni broj koji ste potvrdili.
+Da. Besplatni paket LobbyStacka uključuje 15 minuta probnih poziva u pregledaču i 50 četova na sajtu mesečno, bez broja telefona i bez kartice. Starter i Pro uključuju namenski broj i garanciju povraćaja novca od 14 dana.
 
 ## Podesite svoj još večeras
 

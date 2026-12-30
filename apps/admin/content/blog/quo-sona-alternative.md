@@ -13,7 +13,7 @@ locale: "en"
 canonicalSlug: "quo-sona-alternative"
 ---
 
-A **Quo Sona alternative** can answer, book, and transfer calls without requiring a paid Quo phone plan. LobbyStack includes 30 free voice minutes a month and 150 minutes for $30. Sona offers about 10 calls free, then charges $25 for 40 call credits on top of Quo.
+A **Quo Sona alternative** can answer, book, and transfer calls without requiring a paid Quo phone plan. LobbyStack includes 15 browser test minutes and 50 website chats a month on Free, and 150 minutes for $30 on Starter. Sona offers about 10 calls free, then charges $25 for 40 call credits on top of Quo.
 
 Sona focuses on answering, lead capture, messages, and summaries inside Quo. LobbyStack adds appointment execution, human handoff, SMS alerts, full call records, public source code, and managed or self-hosted deployment.
 
@@ -21,7 +21,7 @@ Sona focuses on answering, lead capture, messages, and summaries inside Quo. Lob
 
 | Area | Quo Sona | LobbyStack |
 | --- | --- | --- |
-| No-add-on allowance | About 10 calls, but paid Quo is required | 30 voice minutes a month, no card, phone number free for 14 days |
+| No-add-on allowance | About 10 calls, but paid Quo is required | 15 browser test minutes and 50 website chats a month, no card, no phone number |
 | Paid entry | $25 for 40 calls | $30 for 150 minutes |
 | Platform requirement | Paid Quo phone plan | No business-phone suite required |
 | Main job | Answering, lead and message capture | Answering, booking, handoff, call operations |
@@ -35,7 +35,7 @@ Pricing and features were checked on July 30, 2026.
 
 The reviewed Sona pages emphasize answering questions and collecting leads or messages. They do not advertise direct appointment execution. LobbyStack can check availability, apply business rules, book or change an appointment, transfer an urgent caller, and record the result.
 
-LobbyStack also works without a Quo subscription. The Free plan gives a business 30 minutes a month to test those workflows. Starter provides 150 minutes for $30, with SMS alerts and 20 transfer attempts included.
+LobbyStack also works without a Quo subscription. The Free plan gives a business 15 browser test minutes a month to test those workflows. Starter provides 150 minutes, a dedicated phone number, SMS alerts, 20 transfer attempts, and a 14-day money-back guarantee for $30.
 
 Sona fits a team that already wants Quo and needs message capture inside its shared inbox. LobbyStack fits a team that wants the receptionist to complete more work and remain portable across phone providers.
 
@@ -94,7 +94,7 @@ Choose Sona when you already use Quo and need answering, lead capture, and summa
 
 ## Choose LobbyStack when
 
-Choose LobbyStack for direct booking, handoff, public source code, or self-hosting. You can test real calls on Free with a phone number for 14 days, without a Quo plan.
+Choose LobbyStack for direct booking, handoff, public source code, or self-hosting. You can test your rules in the browser on Free without a Quo plan, then upgrade to Starter or Pro for a dedicated phone number with a 14-day money-back guarantee.
 
 ## Sources
 
@@ -107,4 +107,4 @@ Choose LobbyStack for direct booking, handoff, public source code, or self-hosti
 
 LobbyStack offers the more complete and portable receptionist. Sona remains a convenient message-taking add-on for teams committed to Quo, but it adds another charge and keeps the workflow inside that phone system.
 
-[Start LobbyStack free](/pricing/) and test it on a free phone number for 14 days before choosing a paid plan.
+[Start LobbyStack free](/pricing/) and test it in your browser before choosing a paid plan.

@@ -111,7 +111,7 @@ export const homeSectionsCopy = {
           name: "Free",
           price: "$0",
           description:
-            "30 voice minutes a month and a phone number free for 14 days.",
+            "15 browser test minutes and 50 website chats a month, with no phone number.",
         },
         {
           name: "Starter",
@@ -248,7 +248,7 @@ export const homeSectionsCopy = {
           name: "Free",
           price: "$0",
           description:
-            "30 minutes vocales par mois et un numéro de téléphone gratuit pendant 14 jours.",
+            "15 minutes d’essai dans le navigateur et 50 clavardages Web par mois, sans numéro de téléphone.",
         },
         {
           name: "Starter",
@@ -384,7 +384,7 @@ export const homeSectionsCopy = {
           name: "Free",
           price: "$0",
           description:
-            "30 minutos de voz al mes y un número de teléfono gratis durante 14 días.",
+            "15 minutos de prueba en el navegador y 50 chats web al mes, sin número de teléfono.",
         },
         {
           name: "Starter",
@@ -520,7 +520,7 @@ export const homeSectionsCopy = {
           name: "Free",
           price: "$0",
           description:
-            "30 minuta razgovora mesečno i broj telefona besplatno 14 dana.",
+            "15 minuta probnih poziva u pregledaču i 50 četova na sajtu mesečno, bez broja telefona.",
         },
         {
           name: "Starter",

@@ -13,7 +13,7 @@ locale: "sr"
 canonicalSlug: "goodcall-alternative"
 ---
 
-**Alternativa za Goodcall** može da spusti mesečnu početnu cenu sa $79 na $30, a na nulu dok testirate. LobbyStack uključuje 30 minuta razgovora u paketu Free i 150 minuta za $30. Goodcall počinje od $79 mesečno za 100 jedinstvenih pozivalaca, uz jednog člana tima, jedan spoljni alat i 30 dana istorije poziva na Starter paketu.
+**Alternativa za Goodcall** može da spusti mesečnu početnu cenu sa $79 na $30, a na nulu dok testirate. LobbyStack uključuje 15 minuta probnih poziva u pregledaču u paketu Free i 150 minuta za $30 u paketu Starter. Goodcall počinje od $79 mesečno za 100 jedinstvenih pozivalaca, uz jednog člana tima, jedan spoljni alat i 30 dana istorije poziva na Starter paketu.
 
 Goodcall nikad ne meri minute, pa njegov model može da odgovara ponovljenim dugim pozivima istih ljudi. LobbyStack većini malih firmi daje jeftiniji početak, kompletnu evidenciju recepcije, upravljanu cloud verziju i samostalno hostovanje uz otvoreni kod.
 
@@ -22,7 +22,7 @@ Goodcall nikad ne meri minute, pa njegov model može da odgovara ponovljenim dug
 | Oblast | Goodcall | LobbyStack |
 | --- | --- | --- |
 | Jedinica naplate | Jedinstveni pozivaoci mesečno, uz paket za svakog agenta | Minuti razgovora, računati po sekundi |
-| Besplatna opcija | Besplatan demo agent; naplata počinje kada povežete broj | Free: 30 minuta razgovora mesečno, bez kartice, broj telefona besplatno 14 dana |
+| Besplatna opcija | Besplatan demo agent; naplata počinje kada povežete broj | Free: 15 minuta probnih poziva u pregledaču i 50 četova na sajtu mesečno, bez broja telefona i bez kartice |
 | Prvi plaćeni paket | $79 za 100 jedinstvenih pozivalaca (oko 150 poziva) | $30 za 150 minuta |
 | Viši nivoi | $129 za 500 pozivalaca, $299 za 2,000 | $100 za 500 minuta |
 | Dodatna potrošnja | 79¢, 26¢ ili 15¢ po dodatnom pozivaocu | $0.20 ili $0.18 po dodatnom minutu |
@@ -37,7 +37,7 @@ Cene i funkcije su proverene 9. oktobra 2026.
 
 ## LobbyStack košta manje i daje Vam vlasništvo
 
-Uz LobbyStack firma može u pregledaču da testira odgovaranje na pozive, zakazivanje, rezimee i istoriju poziva bez mesečne pretplate. Goodcall za istu svrhu nudi besplatnog demo agenta, a naplata počinje kada povežete broj. LobbyStack Starter dodaje 150 minuta za $30, manje od polovine Goodcall početne cene od $79.
+Uz LobbyStack firma može u pregledaču da testira odgovaranje na pozive, zakazivanje, rezimee i istoriju poziva bez mesečne pretplate. Goodcall za istu svrhu nudi besplatnog demo agenta, a naplata počinje kada povežete broj. LobbyStack Starter dodaje namenski broj, garanciju povraćaja novca od 14 dana i 150 minuta za $30, manje od polovine Goodcall početne cene od $79.
 
 U čestim pitanjima Goodcall navodi da svaka lokacija može da ima svog agenta i traži da izaberete paket prema klijentima koje svaki agent opslužuje. Firmi sa više lokacija može trebati nekoliko pretplata, a niz novih pozivalaca troši kvotu čak i kada razgovori traju 30 sekundi. LobbyStack meri vreme na telefonu i ne računa pozive kraće od 10 sekundi ni spam pozive koje recepcioner prekine.
 
@@ -56,7 +56,7 @@ Svi paketi se naplaćuju mesečno, a česta pitanja navode da Goodcall za sada n
 
 Goodcall računa jedan broj telefona jednom mesečno, bez obzira koliko puta zove, i nikad ne meri minute. Spam i pogrešni brojevi se ne računaju. Ako istih 80 klijenata zove više puta i vodi duge razgovore, Goodcall podnosi to trajanje bez trošenja dodatnih kredita za pozivaoce.
 
-LobbyStack računa svaki minut razgovora. Paketi Free, Starter i Pro uključuju 30, 150 i 500 minuta. Ponovljeni dugi pozivi svaki put troše kvotu.
+LobbyStack računa svaki minut razgovora. Paketi Free, Starter i Pro uključuju 15 minuta probnih poziva u pregledaču, 150 i 500 minuta. Ponovljeni dugi pozivi svaki put troše kvotu.
 
 Rezultat je obrnut za firmu koja prima stotine različitih upita od po 30 sekundi. Goodcall računa svaku osobu. LobbyStack računa ukupno trajanje. Izvucite evidenciju telefonskih poziva pre nego što uporedite nazive paketa.
 

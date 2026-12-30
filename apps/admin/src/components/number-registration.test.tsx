@@ -90,4 +90,18 @@ describe("NumberRegistrationPanel", () => {
     expect(await screen.findByText("phoneNumber.registration.status.in_review")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "phoneNumber.registration.resubmit" })).toBeNull();
   });
+
+  it("maps partner tier refusals cleanly and hides resubmit when disallowed", async () => {
+    const user = userEvent.setup();
+    setup([], () => Response.json({ error: "Partner needs a paid tier.", code: "partner_number_limit_reached" }, { status: 409 }));
+    await fill(user);
+    await user.click(screen.getByRole("button", { name: "phoneNumber.registration.submit" }));
+    expect(await screen.findByText("phoneNumber.partnerTierRequired.description")).toBeTruthy();
+    cleanup();
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ registrations: [{ id: "registration-1", countryCode: "FR", kind: "local", status: "rejected", rejectedFields: [], monthlyPriceCents: null }] })));
+    render(<QueryClientProvider client={client}><NumberRegistrationPanel allowResubmit={false} businessId="business-1" countryCode="FR" /></QueryClientProvider>);
+    expect(await screen.findByText("phoneNumber.registration.status.rejected")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "phoneNumber.registration.resubmit" })).toBeNull();
+  });
 });

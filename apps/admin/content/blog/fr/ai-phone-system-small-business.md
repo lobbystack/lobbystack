@@ -122,7 +122,7 @@ Choisissez une offre française si vous voulez un numéro français inclus dans 
 2. **Calculez vos minutes.** Multipliez vos appels mensuels par leur durée moyenne, puis appliquez le forfait et la minute en plus de chaque offre.
 3. **Vérifiez le numéro et le renvoi.** Demandez le pays du numéro fourni, et le prix du renvoi à votre opérateur.
 4. **Testez le transfert.** Faites transférer un appel vers votre portable et regardez ce qui se passe si vous ne répondez pas.
-5. **Testez avec de vrais appels.** Profitez des essais : 100 minutes chez Konten, 7 jours chez Tala et Callsens, 30 minutes dans le navigateur chez LobbyStack.
+5. **Testez avec de vrais appels.** Profitez des essais : 100 minutes chez Konten, 7 jours chez Tala et Callsens, 15 minutes d'essai dans le navigateur chez LobbyStack.
 6. **Relisez les transcriptions de la première semaine.** Corrigez vos consignes là où l'agent hésite.
 
 ## Questions sur le standard téléphonique IA
@@ -133,7 +133,7 @@ Oui. Les cinq offres françaises de ce guide répondent en français. LobbyStack
 
 ### Peut-on essayer un standard téléphonique IA gratuitement ?
 
-Oui, chez plusieurs éditeurs. Konten offre 100 minutes sans carte bancaire, Callsens 7 jours sans prélèvement et Tala 7 jours pour 1 € HT. Elio n'a pas d'essai gratuit. Le forfait gratuit de LobbyStack donne 30 minutes vocales par mois, sans carte. Un numéro français est gratuit pendant 14 jours une fois que l'opérateur a validé les documents de votre entreprise, en général en 3 jours ouvrés. En attendant, vous testez le réceptionniste dans le navigateur, et il ne répond pas encore à votre ligne.
+Oui, chez plusieurs éditeurs. Konten offre 100 minutes sans carte bancaire, Callsens 7 jours sans prélèvement et Tala 7 jours pour 1 € HT. Elio n'a pas d'essai gratuit. Le forfait gratuit de LobbyStack donne 15 minutes d'essai dans le navigateur et 50 clavardages par mois, sans carte et sans numéro de téléphone. Les forfaits payants incluent une garantie de remboursement de 14 jours, et un numéro français s'active une fois que l'opérateur a validé les documents de votre entreprise, en général en 3 jours ouvrés. En attendant, vous testez le réceptionniste dans le navigateur, et il ne répond pas encore à votre ligne.
 
 ### Quelle différence entre un standard IA et une permanence téléphonique ?
 
@@ -149,4 +149,4 @@ Non. Vous gardez votre ligne et activez un renvoi d'appel vers le numéro du sta
 
 ## Testez un standard IA sur vos vrais appels
 
-Notez le nombre d'appels de votre dernier mois et leur durée, puis comparez deux ou trois offres dans le tableau des 40 et 100 appels. Pour tester LobbyStack, le forfait gratuit donne 30 minutes vocales par mois, sans carte. Depuis la France, vous les utilisez dans le navigateur pendant que l'opérateur examine les documents de votre entreprise. Votre numéro français est ensuite gratuit pendant 14 jours. Appelez le réceptionniste en français avec vos questions les plus difficiles avant de payer un forfait et d'activer un renvoi. [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) ou [consultez les tarifs](/fr/pricing/).
+Notez le nombre d'appels de votre dernier mois et leur durée, puis comparez deux ou trois offres dans le tableau des 40 et 100 appels. Pour tester LobbyStack, le forfait gratuit donne 15 minutes d'essai dans le navigateur et 50 clavardages par mois, sans carte et sans numéro de téléphone. Appelez le réceptionniste en français depuis votre navigateur avec vos questions les plus difficiles avant de choisir Starter ou Pro (avec une garantie de remboursement de 14 jours), d'envoyer les documents de votre entreprise pour un numéro français et d'activer un renvoi. [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) ou [consultez les tarifs](/fr/pricing/).

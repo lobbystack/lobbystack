@@ -61,6 +61,8 @@ async function submitRegistration(input: { businessId: string; countryCode: stri
 
 function submitErrorKey(code: string | undefined): string {
   if (code === "number_trial_unavailable") return "phoneNumber.planRequired";
+  if (code === "partner_number_limit_reached") return "phoneNumber.partnerTierRequired.description";
+  if (code === "partner_numbers_unavailable") return "phoneNumber.partnerNumbersUnavailable.description";
   return code === "number_registration_unavailable" || code === "phone_not_accepted" ? "phoneNumber.registration.unavailable" : "phoneNumber.registration.submitFailed";
 }
 
@@ -201,7 +203,7 @@ function RegistrationFileInput({ accept, id, invalid, name }: { accept: string; 
 }
 
 /** Where the business's registration stands, with a way to send its documents again once turned down. */
-export function NumberRegistrationStatus({ registration, onResubmit }: { registration: NumberRegistrationSummary; onResubmit?: () => void }) {
+export function NumberRegistrationStatus({ registration, onResubmit }: { registration: NumberRegistrationSummary; onResubmit?: (() => void) | undefined }) {
   const { t, i18n } = useTranslation("settings");
   const country = new Intl.DisplayNames([i18n.resolvedLanguage ?? i18n.language], { type: "region" }).of(registration.countryCode) ?? registration.countryCode;
   return (
@@ -219,12 +221,12 @@ export function NumberRegistrationStatus({ registration, onResubmit }: { registr
  * The registration for one country: its status once sent, or the form. A
  * turned-down one opens the form again on request.
  */
-export function NumberRegistrationPanel({ businessId, countryCode, onSubmitted, onRefused }: { businessId: string; countryCode: string; onSubmitted?: () => void; onRefused?: () => void }) {
+export function NumberRegistrationPanel({ businessId, countryCode, allowResubmit = true, onSubmitted, onRefused }: { businessId: string; countryCode: string; allowResubmit?: boolean; onSubmitted?: () => void; onRefused?: () => void }) {
   const { t } = useTranslation("settings");
   const registrations = useNumberRegistrations(businessId);
   const [resubmitting, setResubmitting] = useState(false);
   if (registrations.isLoading) return <NumberRegistrationFormSkeleton labels={{ businessName: t("phoneNumber.registration.businessName"), address: t("phoneNumber.registration.address.title"), submit: t("phoneNumber.registration.submit") }} />;
   const current = currentRegistration(registrations.data?.registrations, countryCode);
-  if (current && !resubmitting) return <NumberRegistrationStatus onResubmit={() => setResubmitting(true)} registration={current} />;
+  if (current && !resubmitting) return <NumberRegistrationStatus onResubmit={allowResubmit ? () => setResubmitting(true) : undefined} registration={current} />;
   return <NumberRegistrationForm businessId={businessId} countryCode={countryCode} onRefused={onRefused} onSubmitted={() => { setResubmitting(false); onSubmitted?.(); }} />;
 }

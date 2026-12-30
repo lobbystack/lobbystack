@@ -11,25 +11,25 @@ const ctaCopy = {
     headingStart: "Never miss another",
     headingMiddle: "ready-to-book",
     headingEnd: "caller",
-    body: "Start free with 30 voice minutes a month and a phone number for 14 days.",
+    body: "Start free with 15 browser test minutes and 50 website chats a month. Starter and Pro add a dedicated phone number and a 14-day money-back guarantee.",
   },
   fr: {
     headingStart: "Ne manquez plus aucun",
     headingMiddle: "appel prêt à réserver",
     headingEnd: "",
-    body: "Commencez gratuitement avec 30 minutes vocales par mois et un numéro de téléphone pendant 14 jours.",
+    body: "Commencez gratuitement avec 15 minutes d’essai dans le navigateur et 50 clavardages Web par mois. Starter et Pro ajoutent un numéro de téléphone dédié et une garantie de remboursement de 14 jours.",
   },
   es: {
     headingStart: "No vuelva a perder",
     headingMiddle: "ninguna llamada",
     headingEnd: "lista para reservar",
-    body: "Empiece gratis con 30 minutos de voz al mes y un número de teléfono durante 14 días.",
+    body: "Empiece gratis con 15 minutos de prueba en el navegador y 50 chats web al mes. Starter y Pro añaden un número de teléfono dedicado y una garantía de reembolso de 14 días.",
   },
   sr: {
     headingStart: "Ne propustite više nijednog",
     headingMiddle: "klijenta koji",
     headingEnd: "želi termin",
-    body: "Počnite besplatno uz 30 minuta razgovora mesečno i broj telefona tokom 14 dana.",
+    body: "Počnite besplatno uz 15 minuta probnih poziva u pregledaču i 50 četova na sajtu mesečno. Starter i Pro dodaju namenski broj telefona i garanciju povraćaja novca od 14 dana.",
   },
 } satisfies Record<Locale, Record<string, string>>
 

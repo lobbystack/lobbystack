@@ -15,13 +15,13 @@ canonicalSlug: "cloudtalk-ai-receptionist-alternative"
 
 **Alternativa za CloudTalk AI Receptionist** ne bi trebalo da traži pretplatu na kontakt centar da bi odgovarala na pozive i zakazivala termine. CloudTalk navodi 200 AI minuta za $99 i 500 za $199, povrh svoje platforme za poslovnu telefoniju. LobbyStack uključuje 150 minuta za $30 i 500 za $100, bez obaveznih CloudTalk licenci po korisniku.
 
-LobbyStack možete da testirate na paketu Free sa 30 minuta razgovora mesečno i brojem telefona besplatno 14 dana. Starter i Pro uključuju namenski broj za telefonske pozive.
+LobbyStack možete da testirate na paketu Free sa 15 minuta probnih poziva u pregledaču i 50 četova na sajtu mesečno, bez broja telefona i bez kartice. Starter i Pro uključuju namenski broj za telefonske pozive i garanciju povraćaja novca od 14 dana.
 
 ## CloudTalk i LobbyStack ukratko
 
 | Oblast | CloudTalk AI Receptionist | LobbyStack |
 | --- | --- | --- |
-| Trajni besplatni paket | Ne; probni period od 50 minuta u prvom mesecu | 30 minuta razgovora mesečno, bez kartice, broj telefona besplatno 14 dana |
+| Trajni besplatni paket | Ne; probni period od 50 minuta u prvom mesecu | 15 minuta probnih poziva u pregledaču i 50 četova na sajtu mesečno, bez broja telefona i bez kartice |
 | Ulazni AI paket | $99 za 200 minuta | $30 za 150 minuta |
 | Nivo od 500 minuta | $199 | $100 |
 | Osnovna platforma | Potrebna CloudTalk pretplata po korisniku | Nije potrebna pretplata na kontakt centar |
@@ -93,7 +93,7 @@ Izaberite CloudTalk ako Vam treba platforma za poslovnu telefoniju ili kontakt c
 
 ## Izaberite LobbyStack ako
 
-Izaberite LobbyStack ako je recepcioner glavna kupovina. Dobijate 30 besplatnih minuta mesečno za testiranje, 150 minuta za $30, 500 za $100, zakazivanje, prebacivanje na zaposlenog, SMS obaveštenja, javni kod i samostalno hostovanje bez obavezne pretplate na telefonsku platformu.
+Izaberite LobbyStack ako je recepcioner glavna kupovina. Dobijate 15 minuta probnih poziva u pregledaču i 50 četova na sajtu mesečno besplatno, 150 minuta za $30, 500 za $100, zakazivanje, prebacivanje na zaposlenog, SMS obaveštenja, javni kod i samostalno hostovanje bez obavezne pretplate na telefonsku platformu.
 
 ## Izvori
 

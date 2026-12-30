@@ -103,4 +103,4 @@ Za uobičajene pozive, da. Za imejl, fakture i dosijee, ne. Mnoge firme zadrže 
 
 ## Isprobajte AI recepcionera pre nego što nekoga zaposlite
 
-Besplatni paket LobbyStacka uključuje 30 minuta razgovora mesečno i broj telefona besplatno 14 dana, bez kartice. Dodajte svoje usluge na francuskom, pozovite ga sa svojim pravim pitanjima i pogledajte koji deo poziva rešava sam. [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) ili pročitajte našu stranicu o [AI recepcioneru za firme u Kvebeku](/sr/solutions/ai-receptionist-quebec/).
+Besplatni paket LobbyStacka uključuje 15 minuta probnih poziva u pregledaču i 50 četova na sajtu mesečno, bez broja telefona i bez kartice. Dodajte svoje usluge na francuskom, pozovite ga iz pregledača sa svojim pravim pitanjima i pogledajte koji deo poziva rešava sam; Starter i Pro uključuju namenski broj i garanciju povraćaja novca od 14 dana. [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) ili pročitajte našu stranicu o [AI recepcioneru za firme u Kvebeku](/sr/solutions/ai-receptionist-quebec/).

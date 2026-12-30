@@ -138,7 +138,7 @@ Know the limits before you forward a line: it books only into Google Calendar, C
 
 ### 4. Test it from your own profile
 
-After your closing time, find your business on Google from a phone, tap **Call** and check that the call reaches your backup. Book a test appointment and ask for something urgent. Then read the call record. LobbyStack's Free plan gives you 30 voice minutes a month and a phone number free for 14 days, with no card, so you can forward your line and run this test before you pay.
+After your closing time, find your business on Google from a phone, tap **Call** and check that the call reaches your backup. Book a test appointment and ask for something urgent. Then read the call record. LobbyStack's Free plan gives you 15 browser test minutes and 50 website chats a month with no card so you can test your rules first, and Starter adds a dedicated phone number with a 14-day money-back guarantee so you can forward your line and run this live test.
 
 ## Are calls from Google about my Business Profile real?
 
@@ -174,4 +174,4 @@ Yes. Keep your number on the profile and forward it to the AI receptionist for m
 
 ## Answer the calls your profile already sends you
 
-Your profile puts your number one tap away from people searching for you. The person who picks up decides whether they book. Start with LobbyStack Free: 30 voice minutes a month and a phone number free for 14 days, no card needed, enough to hear how the receptionist handles a caller who found you on Google. To keep the number, Starter costs $30 a month for 150 minutes, then $0.20 a minute. There's no setup fee. [Start free](https://app.lobbystack.com/en/signup) or compare plans on the [pricing page](/pricing/).
+Your profile puts your number one tap away from people searching for you. The person who picks up decides whether they book. Start with LobbyStack Free: 15 browser test minutes and 50 website chats a month, no card needed, enough to hear how the receptionist handles a caller who found you on Google. When you're ready for a dedicated phone number, Starter costs $30 a month for 150 minutes, then $0.20 a minute, with no setup fee and a 14-day money-back guarantee. [Start free](https://app.lobbystack.com/en/signup) or compare plans on the [pricing page](/pricing/).

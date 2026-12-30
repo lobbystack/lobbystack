@@ -122,7 +122,7 @@ Pick a French provider if you want a French number included in your plan, texts 
 2. **Work out your minutes.** Multiply monthly calls by their average length, then apply each plan's bundle and extra-minute rate.
 3. **Check the number and the forwarding.** Ask which country the provided number is in, and ask your carrier what forwarding costs.
 4. **Test the transfer.** Have a call transferred to your mobile and see what happens if you don't answer.
-5. **Test with real calls.** Use the trials: 100 minutes at Konten, 7 days at Tala and Callsens, 30 browser minutes at LobbyStack.
+5. **Test with real calls.** Use the trials: 100 minutes at Konten, 7 days at Tala and Callsens, 15 browser test minutes at LobbyStack.
 6. **Read the transcripts in the first week.** Fix your instructions wherever the agent hesitates.
 
 ## Questions about AI phone systems in France
@@ -133,7 +133,7 @@ Yes. The five French plans in this guide answer in French. LobbyStack speaks 70+
 
 ### Can I try an AI phone system for free?
 
-Yes, at several providers. Konten gives 100 minutes with no card, Callsens 7 days with nothing charged, and Tala 7 days for €1 before VAT. Elio has no free trial. LobbyStack's free plan gives you 30 voice minutes a month with no card. A French number comes free for 14 days once the carrier approves your business's documents, usually within 3 business days. Until then, you test with browser calls, and the receptionist can't answer your business line yet.
+Yes, at several providers. Konten gives 100 minutes with no card, Callsens 7 days with nothing charged, and Tala 7 days for €1 before VAT. Elio has no free trial. LobbyStack's free plan gives you 15 browser test minutes and 50 website chats a month with no card and no phone number. Paid plans come with a 14-day money-back guarantee, and a French number activates once the carrier approves your business's documents, usually within 3 business days. Until then, you test with browser calls, and the receptionist can't answer your business line yet.
 
 ### How is an AI phone system different from a phone answering service?
 
@@ -149,4 +149,4 @@ No. You keep your line and forward it to the AI phone system's number: all calls
 
 ## Test an AI phone system on your real calls
 
-Note last month's call count and average length, then compare two or three plans in the 40 and 100 call table. To test LobbyStack, the free plan gives you 30 voice minutes a month with no card. From France, you use them on browser calls while the carrier reviews your business's documents. After that, you get your French number free for 14 days. Call the receptionist in French with your hardest questions before you pay for a plan and set up forwarding. [Create a free account](https://app.lobbystack.com/en/signup) or [see pricing](/pricing/).
+Note last month's call count and average length, then compare two or three plans in the 40 and 100 call table. To test LobbyStack, the free plan gives you 15 browser test minutes and 50 website chats a month with no card and no phone number. Call the receptionist in French from your browser with your hardest questions before you pick Starter or Pro (backed by a 14-day money-back guarantee), submit your business's documents for a French number, and set up forwarding. [Create a free account](https://app.lobbystack.com/en/signup) or [see pricing](/pricing/).

@@ -111,7 +111,7 @@ Chaque appel arrive avec une transcription, un enregistrement et un résumé dan
 | Vapi | `gpt-live-1` (bêta) | Logique du réceptionniste dans son éditeur | Page de tarifs de Vapi |
 | LiveKit ou Pipecat | `gpt-live-1` par un plugin | Outils, stockage, tableau de bord, hébergement | Hébergement, OpenAI et opérateur |
 | LobbyStack auto-hébergé | `gpt-live-1`, `marin` | Comptes fournisseurs et installation | Hébergement, OpenAI et Twilio |
-| LobbyStack Cloud | `gpt-live-1`, `marin` | Les informations de votre entreprise | Forfait Gratuit avec 30 minutes vocales par mois ; 30 $ par mois pour 150 minutes |
+| LobbyStack Cloud | `gpt-live-1`, `marin` | Les informations de votre entreprise | Forfait Gratuit avec 15 minutes d'essai dans le navigateur et 50 clavardages par mois ; 30 $ par mois pour 150 minutes |
 
 Prix vérifiés le 16 octobre 2026.
 
@@ -125,7 +125,7 @@ Cette facture oublie le temps d'ingénierie : quelqu'un doit écrire les outils,
 
 Pas par l'API : le palier gratuit d'OpenAI n'inclut pas GPT-Live, et les opérateurs facturent les numéros et les minutes. Le logiciel libre aide : LobbyStack est sous licence MIT, et l'auto-héberger ne coûte rien de plus que vos serveurs et vos factures de fournisseurs.
 
-Pour essayer sans payer, le forfait Gratuit de LobbyStack vous donne 30 minutes vocales par mois sans carte, et un numéro de téléphone gratuit pendant 14 jours. Après 14 jours, le numéro ne répond plus sauf si vous passez à un forfait payant, et vous continuez à tester dans le navigateur. Le forfait lui-même n'expire pas.
+Pour essayer sans payer, le forfait Gratuit de LobbyStack vous donne 15 minutes d'essai dans le navigateur et 50 clavardages par mois, sans carte et sans numéro de téléphone. Le forfait n'expire pas : vous pouvez tester dans votre navigateur aussi longtemps que nécessaire, et Starter et Pro ajoutent un numéro dédié avec une garantie de remboursement de 14 jours.
 
 ## Pourquoi nous recommandons LobbyStack
 

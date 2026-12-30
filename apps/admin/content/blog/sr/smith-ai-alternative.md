@@ -13,7 +13,7 @@ locale: "sr"
 canonicalSlug: "smith-ai-alternative"
 ---
 
-**Alternativa za Smith.ai** može da spusti ulaznu plaćenu cenu sa $150 na $30 kada Vaš tim sam preuzima hitne slučajeve. LobbyStack uključuje 150 minuta razgovora na paketu Starter i 30 besplatnih minuta. Smith.ai Pro počinje od $150 za 75 poziva.
+**Alternativa za Smith.ai** može da spusti ulaznu plaćenu cenu sa $150 na $30 kada Vaš tim sam preuzima hitne slučajeve. LobbyStack uključuje 150 minuta razgovora na paketu Starter i 15 minuta probnih poziva u pregledaču mesečno na paketu Free. Smith.ai Pro počinje od $150 za 75 poziva.
 
 Smith.ai kombinuje AI sa pristupom mreži recepcionera iz Severne Amerike. LobbyStack firmama daje zakazivanje, prebacivanje na čoveka, SMS obaveštenja, transkripte, rezimee, javni kod i samostalno hostovanje, bez naplate spoljnog sloja osoblja.
 
@@ -21,7 +21,7 @@ Smith.ai kombinuje AI sa pristupom mreži recepcionera iz Severne Amerike. Lobby
 
 | Oblast | Smith.ai AI Receptionist | LobbyStack |
 | --- | --- | --- |
-| Besplatno uključeno | 25 poziva; potrebna kartica | 30 minuta razgovora mesečno, bez kartice, broj telefona besplatno 14 dana |
+| Besplatno uključeno | 25 poziva; potrebna kartica | 15 minuta probnih poziva u pregledaču i 50 četova na sajtu mesečno, bez broja telefona i bez kartice |
 | Plaćeni ulazni paket | Pro od $150 za 75 poziva | Starter za $30 sa 150 minuta |
 | Rezervna ljudska podrška | Mreža agenata; neki zadaci živih agenata naplaćuju se po pozivu | Preusmeravanje na tim koji podesite |
 | Zakazivanje i prijem podataka | Navedeni | Uključeni, uz pravila koja možete da podesite |
@@ -35,7 +35,7 @@ Cene i funkcije su proverene 30. jula 2026.
 
 Smith.ai mreža živih agenata donosi stvarnu vrednost firmi u kojoj niko nije dostupan da primi težak poziv. Kupci treba da potvrde koja prebacivanja paket uključuje i koji zadaci provere ili zakazivanja od strane živih agenata dodaju naplatu po pozivu.
 
-Mnoge male firme već imaju vlasnika, dispečera ili dežurnog zaposlenog za hitne poslove. LobbyStack obrađuje rutinska pitanja i zakazivanja, a zatim pozive kojima je potrebna procena prebacuje na broj te osobe. Paket Free omogućava timu da pre plaćanja testira 30 minuta takvih razgovora mesečno.
+Mnoge male firme već imaju vlasnika, dispečera ili dežurnog zaposlenog za hitne poslove. LobbyStack obrađuje rutinska pitanja i zakazivanja, a zatim pozive kojima je potrebna procena prebacuje na broj te osobe. Paket Free daje timu 15 minuta probnih poziva u pregledaču mesečno za proveru tih razgovora pre plaćanja.
 
 LobbyStack i tok rada ostavlja dostupnim za pregled. Timovi mogu da kontrolišu provajdere, čuvanje podataka, promptove i infrastrukturu, umesto da čekaju da Enterprise nivo otključa dublje prilagođavanje.
 
@@ -51,7 +51,7 @@ LobbyStack preusmerava poziv na broj koji podesite, ili na zaposlenog koga poziv
 
 Smith.ai navodi 25 poziva na besplatnom nivou. Pro počinje od $150 za 75 poziva, uz objavljenu osnovnu cenu od $2 po pozivu. Enterprise počinje od $500 za 300 poziva, uz objavljenu osnovnu cenu od $1.67 po pozivu.
 
-LobbyStack navodi 30 besplatnih minuta razgovora mesečno, 150 minuta za $30 i 500 minuta za $100. Potrošnja iznad uključenih minuta naplaćuje se po ceni minuta iz paketa.
+LobbyStack navodi 15 minuta probnih poziva u pregledaču mesečno na paketu Free, 150 minuta za $30 i 500 minuta za $100. Starter i Pro uključuju namenski broj i garanciju povraćaja novca od 14 dana. Potrošnja iznad uključenih minuta naplaćuje se po ceni minuta iz paketa.
 
 Smith.ai košta više na objavljenim ulaznim nivoima, ali čisto poređenje cena propušta njegov sloj usluge. Kapacitet živih agenata, upravljano uvođenje i zrela služba recepcije imaju svoju cenu. LobbyStack snižava ulaznu cenu softvera i glasa, a od Vašeg tima traži da preuzme eskalacije.
 
@@ -87,7 +87,7 @@ Izaberite Smith.ai ako je upravljana rezervna podrška živih agenata suština k
 
 ## Izaberite LobbyStack ako
 
-Izaberite LobbyStack ako Vaše osoblje može da preuzme eskalacije i želite 30 besplatnih minuta mesečno, plaćeni ulaz od $30, zakazivanje i prebacivanje na zaposlenog, javni kod, kontrolu nad provajderima ili samostalno hostovanje.
+Izaberite LobbyStack ako Vaše osoblje može da preuzme eskalacije i želite 15 minuta probnih poziva u pregledaču mesečno, plaćeni ulaz od $30, zakazivanje i prebacivanje na zaposlenog, javni kod, kontrolu nad provajderima ili samostalno hostovanje.
 
 ## Izvori
 

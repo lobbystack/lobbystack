@@ -175,8 +175,8 @@ Cela dépend de l'opérateur. Chez Verizon, le renvoi se gère depuis le mobile,
 
 ### Peut-on renvoyer ses appels professionnels vers un réceptionniste IA ?
 
-Oui. Vous renvoyez vers le numéro du réceptionniste IA comme vers n'importe quel numéro. Ooma Office exige une ligne externe partagée (Pro Plus) pour joindre un numéro externe. Google Voice fait exception : Google ne prend pas en charge le renvoi vers un système automatisé. Avec LobbyStack, renvoyez vers votre numéro LobbyStack. Gratuit inclut un numéro de téléphone pendant 14 jours, et Starter ou Pro vous permet de le garder.
+Oui. Vous renvoyez vers le numéro du réceptionniste IA comme vers n'importe quel numéro. Ooma Office exige une ligne externe partagée (Pro Plus) pour joindre un numéro externe. Google Voice fait exception : Google ne prend pas en charge le renvoi vers un système automatisé. Avec LobbyStack, renvoyez vers votre numéro LobbyStack sur Starter ou Pro, tous deux couverts par une garantie de remboursement de 14 jours.
 
 ## Écoutez le réceptionniste avant de renvoyer une ligne
 
-Le forfait Gratuit de LobbyStack vous donne 30 minutes vocales par mois et un numéro de téléphone gratuit pendant 14 jours, sans carte. Composez votre code de renvoi sur non-réponse pour ne lui envoyer que les appels manqués, et voyez comment il les traite. Pour garder le numéro, Starter coûte 30 $ par mois (24 $ par mois en facturation annuelle) pour 150 minutes, sans frais de mise en service, et vous pouvez résilier sans frais. [Commencez gratuitement](https://app.lobbystack.com/fr/signup) ou [comparez les forfaits](/fr/pricing/).
+Le forfait Gratuit de LobbyStack vous donne 15 minutes d'essai dans le navigateur et 50 clavardages par mois, sans carte, pour tester vos règles avant de brancher une ligne téléphonique. Quand vous êtes prêt à renvoyer vos appels manqués, Starter coûte 30 $ par mois (24 $ par mois en facturation annuelle) pour 150 minutes et un numéro dédié, sans frais de mise en service, avec une garantie de remboursement de 14 jours et sans frais de résiliation. [Commencez gratuitement](https://app.lobbystack.com/fr/signup) ou [comparez les forfaits](/fr/pricing/).

@@ -139,9 +139,9 @@ describe("competitor comparison blog collection", () => {
       const english = readFileSync(postPath(slug, "en"), "utf8")
       const french = readFileSync(postPath(slug, "fr"), "utf8")
 
-      expect(english, slug).toContain("30 voice minutes")
-      expect(english, slug).toContain("phone number free for 14 days")
-      expect(english, slug).not.toContain("no telephone number")
+      expect(english, slug).toContain("15 browser test minutes")
+      expect(english, slug).not.toContain("30 voice minutes")
+      expect(english, slug).not.toContain("phone number free for 14 days")
       expect(english, slug).not.toMatch(/\ball features\b/)
       expect(english, slug).toContain("## Choose LobbyStack")
       expect(english, slug).toContain("## Verdict")
@@ -149,9 +149,9 @@ describe("competitor comparison blog collection", () => {
         /LobbyStack includes fewer|comparison is close|Rosie wins/
       )
 
-      expect(french, slug).toMatch(/30 minutes/)
-      expect(french, slug).toContain("30 minutes vocales")
-      expect(french, slug).toContain("numéro de téléphone gratuit pendant 14 jours")
+      expect(french, slug).toMatch(/15 minutes d['’]essai dans le navigateur/)
+      expect(french, slug).not.toContain("30 minutes vocales")
+      expect(french, slug).not.toContain("numéro de téléphone gratuit pendant 14 jours")
       expect(french, slug).toContain("## Choisissez LobbyStack")
       expect(french, slug).toContain("## Verdict")
       expect(french, slug).not.toMatch(
@@ -159,14 +159,16 @@ describe("competitor comparison blog collection", () => {
       )
 
       const spanish = readFileSync(postPath(slug, "es"), "utf8")
-      expect(spanish, slug).toContain("30 minutos de voz")
-      expect(spanish, slug).toContain("número de teléfono gratis durante 14 días")
+      expect(spanish, slug).toContain("15 minutos de prueba en el navegador")
+      expect(spanish, slug).not.toContain("30 minutos de voz")
+      expect(spanish, slug).not.toContain("número de teléfono gratis durante 14 días")
       expect(spanish, slug).toContain("## Elija LobbyStack")
       expect(spanish, slug).toContain("## Veredicto")
 
       const serbian = readFileSync(postPath(slug, "sr"), "utf8")
-      expect(serbian, slug).toContain("30 minuta razgovora")
-      expect(serbian, slug).toContain("broj telefona besplatno 14 dana")
+      expect(serbian, slug).toContain("15 minuta probnih poziva u pregledaču")
+      expect(serbian, slug).not.toContain("30 minuta razgovora")
+      expect(serbian, slug).not.toContain("broj telefona besplatno 14 dana")
       expect(serbian, slug).toContain("## Izaberite LobbyStack")
       expect(serbian, slug).toContain("## Zaključak")
       expect(serbian, slug).not.toMatch(/[\u0400-\u04FF]/)

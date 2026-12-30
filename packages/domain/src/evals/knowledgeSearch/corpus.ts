@@ -54,7 +54,7 @@ export function isDecorativeText(text: string): boolean {
  */
 export const BENCHMARK_ENTRIES: BenchmarkEntry[] = [
   { id: "entry-partner-roles", title: "Partner team roles", content: "A white-label partner's console has three roles. Owners can do everything, including billing, payments and naming other owners. Admins create and release businesses and manage packages, templates and branding. Members open businesses and make demos, and they don't see prices.", priority: 0 },
-  { id: "entry-trial", title: "Is there a free trial?", content: "Yes. The Free plan includes 30 voice minutes a month and a phone number free for 14 days, with no credit card.", priority: 0 },
+  { id: "entry-trial", title: "Is there a free trial?", content: "Yes. The Free plan includes 15 browser test minutes and 50 website chats a month with no credit card, and Starter and Pro come with a 14-day money-back guarantee.", priority: 0 },
   { id: "entry-open-source", title: "Is LobbyStack open source?", content: "Yes. LobbyStack is open source under the MIT License. You can use LobbyStack Cloud or run it on your own servers.", priority: 0 },
   { id: "entry-affiliates", title: "Do you pay referral commissions?", content: "The affiliate program pays 20% commission for the first 12 months on each paying customer you refer, and referred customers get 5% off.", priority: 0 },
   { id: "entry-existing-number", title: "Can I keep my business number?", content: "Yes. Forward your existing business line to your LobbyStack number, and callers keep dialing the number they know.", priority: 0 },

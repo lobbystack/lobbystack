@@ -13,7 +13,7 @@ locale: "en"
 canonicalSlug: "zoom-ai-receptionist-alternative"
 ---
 
-A **Zoom AI Receptionist alternative** can include 50% more voice time at the same monthly price. Zoom launched its standalone Virtual Agent Receptionist on July 9, 2026. It now lists $29.99 a month for 100 minutes, or $25.00 a month billed annually. LobbyStack charges $30 for 150 minutes, or $24 a month billed annually, and offers 30 minutes free before a business pays anything.
+A **Zoom AI Receptionist alternative** can include 50% more voice time at the same monthly price. Zoom launched its standalone Virtual Agent Receptionist on July 9, 2026. It now lists $29.99 a month for 100 minutes, or $25.00 a month billed annually. LobbyStack charges $30 for 150 minutes, or $24 a month billed annually, and offers 15 browser test minutes and 50 website chats a month on Free before a business pays anything.
 
 LobbyStack includes booking, call transfers, SMS alerts, transcripts, summaries, and call history. It also gives technical teams public source code, provider choice, and self-hosting.
 
@@ -21,7 +21,7 @@ LobbyStack includes booking, call transfers, SMS alerts, transcripts, summaries,
 
 | Area | Zoom Virtual Agent Receptionist | LobbyStack |
 | --- | --- | --- |
-| Free option | Free trial offered, length not stated | 30 voice minutes a month, no card, phone number free for 14 days |
+| Free option | Free trial offered, length not stated | 15 browser test minutes and 50 website chats a month, no card, no phone number |
 | Monthly price | $29.99 for 100 minutes | $30 for 150 minutes |
 | Annual price | $25.00 a month for 100 minutes | $24 a month for 150 minutes |
 | Extra minutes | Price not published | $0.20 on Starter, $0.18 on Pro |
@@ -36,7 +36,7 @@ Pricing and features were checked on October 9, 2026.
 
 ## LobbyStack gives you more room to prove the workflow
 
-Zoom's standalone plan includes 100 minutes. LobbyStack Starter includes 150 for one cent more. You can test 30 voice minutes a month on Free, with a phone number free for 14 days. On annual billing, LobbyStack costs $1 less per month and includes 50 more minutes.
+Zoom's standalone plan includes 100 minutes. LobbyStack Starter includes 150 for one cent more, with a dedicated phone number and a 14-day money-back guarantee. You can test 15 browser test minutes a month on Free with no card. On annual billing, LobbyStack costs $1 less per month and includes 50 more minutes.
 
 That extra capacity gives a small business more room to test booking rules, after-hours transfers, caller questions, and failure handling. The team can review transcripts and summaries before forwarding all traffic.
 
@@ -92,7 +92,7 @@ Choose Zoom when you want a managed receptionist from an established communicati
 
 ## Choose LobbyStack when
 
-Choose LobbyStack when you want 30 free test minutes a month, 50% more included usage near $30, complete call records, public code, self-hosting, or provider choice. Managed cloud remains available if you do not want to operate it.
+Choose LobbyStack when you want 15 browser test minutes a month for free, 50% more included usage near $30, complete call records, public code, self-hosting, or provider choice. Managed cloud remains available if you do not want to operate it.
 
 ## Sources
 
@@ -105,6 +105,6 @@ Choose LobbyStack when you want 30 free test minutes a month, 50% more included 
 
 ## Verdict
 
-With LobbyStack, you get more minutes than Zoom's standalone plan at both the monthly and annual price, and you can test it on a free phone number for 14 days. Choose Zoom if your team prefers its communications administration or needs warm transfers.
+With LobbyStack, you get more minutes than Zoom's standalone plan at both the monthly and annual price, free browser testing before you pay, and a 14-day money-back guarantee on Starter and Pro. Choose Zoom if your team prefers its communications administration or needs warm transfers.
 
-[Start LobbyStack free](/pricing/) and test it on a free phone number for 14 days.
+[Start LobbyStack free](/pricing/) and test 15 browser test minutes a month before choosing a paid plan.

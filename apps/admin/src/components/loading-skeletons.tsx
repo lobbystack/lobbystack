@@ -1057,3 +1057,71 @@ export function CallInsightsSkeleton({ labels }: { labels: { keyFactsTitle: stri
     </div>
   );
 }
+
+/** Stands in for the Partner Client payments surface while the Stripe connection loads. */
+export function PartnerStripeSkeleton({ labels }: { labels: { title: string; status: string; country: string; action: string } }) {
+  return (
+    <Surface aria-busy="true" className="flex flex-col gap-6 p-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <HiddenTextSkeleton className="type-card-title">{labels.title}</HiddenTextSkeleton>
+        <StatusSkeleton>{labels.status}</StatusSkeleton>
+      </div>
+      <div className="flex flex-col gap-2">
+        <HiddenTextSkeleton className="type-title">{labels.country}</HiddenTextSkeleton>
+        <Skeleton aria-hidden="true" className="h-10 w-full rounded-xl sm:w-80" />
+      </div>
+      <div className="flex">
+        <HiddenTextSkeleton skeletonClassName="inline-flex h-10 items-center justify-center rounded-full px-5 type-button whitespace-nowrap">{labels.action}</HiddenTextSkeleton>
+      </div>
+    </Surface>
+  );
+}
+
+/** Stands in for the Partner Billing surface while the tier and monthly usage load: the compact summary strip, then the tier grid. */
+export function PartnerBillingSkeleton({ labels }: { labels: { tier: string; pool: string; minutes: string; chats: string; chooseTitle: string; intervals: [string, string]; action: string } }) {
+  return (
+    <div aria-busy="true" className="flex flex-col gap-6">
+      <Surface className="flex flex-col gap-3 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-3">
+          <HiddenTextSkeleton className="type-card-title">{labels.tier}</HiddenTextSkeleton>
+          <Skeleton aria-hidden="true" className="h-4 w-24" />
+        </div>
+        <div className="flex flex-wrap items-center gap-4">
+          <HiddenTextSkeleton className="type-meta">{labels.pool}</HiddenTextSkeleton>
+          <div className="flex items-center gap-2">
+            <HiddenTextSkeleton className="type-body">{labels.minutes}</HiddenTextSkeleton>
+            <Skeleton aria-hidden="true" className="h-1.5 w-14 rounded-full" />
+          </div>
+          <div className="flex items-center gap-2">
+            <HiddenTextSkeleton className="type-body">{labels.chats}</HiddenTextSkeleton>
+            <Skeleton aria-hidden="true" className="h-1.5 w-14 rounded-full" />
+          </div>
+        </div>
+      </Surface>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <HiddenTextSkeleton className="type-title">{labels.chooseTitle}</HiddenTextSkeleton>
+          <TabsListSkeleton labels={labels.intervals} />
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          {[0, 1, 2].map((index) => (
+            <Surface className="flex flex-col gap-5 p-5" key={index}>
+              <Skeleton aria-hidden="true" className="h-6 w-24" />
+              <div className="flex flex-col gap-1.5">
+                <Skeleton aria-hidden="true" className="h-9 w-28" />
+                <Skeleton aria-hidden="true" className="h-4 w-32" />
+              </div>
+              <div className="flex flex-1 flex-col gap-3 border-t border-border/60 pt-4">
+                <Skeleton aria-hidden="true" className="h-4 w-4/5" />
+                <Skeleton aria-hidden="true" className="h-4 w-3/4" />
+                <Skeleton aria-hidden="true" className="h-4 w-2/3" />
+                <Skeleton aria-hidden="true" className="h-4 w-5/6" />
+              </div>
+              <HiddenTextSkeleton skeletonClassName="flex h-10 w-full items-center justify-center rounded-full type-button">{labels.action}</HiddenTextSkeleton>
+            </Surface>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

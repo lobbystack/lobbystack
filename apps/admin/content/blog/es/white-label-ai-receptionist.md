@@ -65,7 +65,7 @@ La tercera decisión fue el uso. Un socio nos compra un **nivel**, y cada nivel 
 
 | Nivel | Precio mensual | Bolsa al mes | Números de teléfono | Excedente al agotar la bolsa |
 | --- | --- | --- | --- | --- |
-| Free | $0 | 30 minutos, 50 chats | Un número de prueba de 14 días | Desactivado |
+| Free | $0 | 30 minutos, 50 chats | 0 | Desactivado |
 | Starter | $49 | 250 minutos, 1,000 chats | 2 incluidos | $0.20 por minuto, $0.02 por chat |
 | Growth | $199 | 1,300 minutos, 5,000 chats | 10 incluidos | $0.15 por minuto, $0.015 por chat |
 | Scale | $499 | 4,000 minutos, 10,000 chats | 25 incluidos | $0.12 por minuto, $0.01 por chat |
@@ -145,7 +145,7 @@ Es una recepcionista con IA que una agencia o un revendedor vende a sus clientes
 
 ### ¿Cuánto cuesta LobbyStack White Label?
 
-El nivel Free cuesta $0 e incluye 30 minutos de voz y 50 chats al mes, además de un número de prueba de 14 días. Los niveles de pago cuestan $49, $199 y $499 al mes, en octubre de 2026, cada uno con una bolsa compartida más grande y números de teléfono incluidos.
+El nivel Free cuesta $0 e incluye 30 minutos en el navegador y 50 chats al mes, sin números de teléfono. Los niveles de pago cuestan $49, $199 y $499 al mes, en octubre de 2026, cada uno con una bolsa compartida más grande y números de teléfono incluidos.
 
 ### ¿Puedo autoalojar LobbyStack White Label?
 

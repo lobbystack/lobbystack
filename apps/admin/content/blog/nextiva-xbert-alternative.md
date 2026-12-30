@@ -13,7 +13,7 @@ locale: "en"
 canonicalSlug: "nextiva-xbert-alternative"
 ---
 
-A **Nextiva XBert alternative** can skip the XBert add-on and the Nextiva plan it requires. With LobbyStack, you can test Free with 30 voice minutes a month and a phone number free for 14 days, then buy 150 minutes for $30. XBert lists 100 shared voice, SMS, or web-chat interactions for $99, followed by $0.99 per interaction.
+A **Nextiva XBert alternative** can skip the XBert add-on and the Nextiva plan it requires. With LobbyStack, you can test Free with 15 browser test minutes and 50 website chats a month, then buy Starter at $30 for 150 minutes, a dedicated phone number, and a 14-day money-back guarantee. XBert lists 100 shared voice, SMS, or web-chat interactions for $99, followed by $0.99 per interaction.
 
 LobbyStack focuses that budget on phone reception: booking, appointment changes, handoff, SMS alerts, transcripts, summaries, and call history. It works as a managed service or a self-hosted stack independent of Nextiva.
 
@@ -21,10 +21,10 @@ LobbyStack focuses that budget on phone reception: booking, appointment changes,
 
 | Area | Nextiva XBert | LobbyStack |
 | --- | --- | --- |
-| Ongoing free plan | Not advertised | 30 voice minutes a month, no card, phone number free for 14 days |
+| Ongoing free plan | Not advertised | 15 browser test minutes and 50 website chats a month, no card, no phone number |
 | Entry price | $99 for 100 interactions | $30 for 150 voice minutes |
 | Overage | $0.99 per interaction | Minute overage by plan |
-| Channels | Voice, SMS, and web chat | Voice, plus booking texts and SMS alerts |
+| Channels | Voice, SMS, and web chat | Voice, website chat, booking texts, and SMS alerts |
 | Booking | Booking and rescheduling advertised | Booking and appointment changes |
 | Multi-location | Advertised | Not offered |
 | Base platform | Added to a Nextiva plan | Independent hosted or self-hosted product |
@@ -36,7 +36,7 @@ Pricing and features were checked on July 30, 2026.
 
 XBert joins a Nextiva subscription. The buyer must price both products and determine how voice, SMS, and chat consume the shared 100-interaction allowance.
 
-You can test LobbyStack Free without a Nextiva plan: 30 voice minutes a month and a phone number free for 14 days. On Starter, you get 150 minutes and a dedicated number for $30.
+You can test LobbyStack Free without a Nextiva plan: 15 browser test minutes and 50 website chats a month, with no card and no phone number. On Starter, you get 150 minutes, a dedicated phone number, and a 14-day money-back guarantee for $30.
 
 XBert offers web chat and a unified Nextiva workspace. Those channels justify the bundle when a team needs them. A business buying phone coverage pays less and keeps more provider freedom with LobbyStack.
 

@@ -12,7 +12,7 @@
     "packages": "Packages",
     "branding": "Branding & domain",
     "team": "Team",
-    "stripe": "Payments",
+    "stripe": "Client payments",
     "apiKeys": "API keys",
     "billing": "Billing",
     "settings": "Settings"
@@ -533,7 +533,9 @@
     }
   },
   "stripe": {
-    "title": "Payments",
+    "title": "Client payments",
+    "about": "About client payments",
+    "tooltip": "Connect your Stripe account so clients pay you directly. {{appName}} takes 0%.",
     "loadFailed": "We couldn't load your payment settings. Refresh to try again.",
     "ownersOnly": "Only owners can manage payments.",
     "opening": "Opening Stripe…",
@@ -552,7 +554,7 @@
       "title": "Connect a payment account",
       "countryLabel": "Country of your business",
       "countryPlaceholder": "Choose a country",
-      "countryHelp": "You can't change this later.",
+      "countryHelp": "Sets your Stripe payout currency.",
       "action": "Connect with Stripe"
     },
     "onboarding": {
@@ -747,6 +749,8 @@
   },
   "billing": {
     "title": "Billing",
+    "about": "About billing",
+    "tooltip": "Manage your {{appName}} tier, monthly usage, and invoices.",
     "loadFailed": "We couldn't load your billing. Refresh to try again.",
     "ownersOnly": "Only owners manage billing. Ask one to change your tier.",
     "unavailable": "This dashboard doesn't bill tiers, so nothing limits your businesses.",
@@ -771,6 +775,7 @@
       "minutes_other": "{{formatted}} minutes a month",
       "chats_one": "{{formatted}} chat a month",
       "chats_other": "{{formatted}} chats a month",
+      "customDomain": "Custom domain",
       "numbers_one": "{{count}} phone number",
       "numbers_other": "{{count}} phone numbers",
       "noNumbers": "No phone numbers",
@@ -796,6 +801,7 @@
     "pool": {
       "title": "This month",
       "description": "What your businesses used this month. Resets on {{resetsAt}}.",
+      "resetsCompact": "Resets {{resetsAt}}",
       "minutes": "Minutes",
       "chats": "Chats",
       "noLimit": "{{used}}, no limit"

@@ -156,4 +156,4 @@ Los videos usan una de las voces de la aplicación ChatGPT, y la API no ofrece e
 
 ## Escuche una voz de GPT-Live en una llamada
 
-Pulse el botón de llamada de [nuestra página de inicio](/es/) para hablar con la recepcionista de LobbyStack, con `gpt-live-1.1` y `marin`. Para oírla atender su negocio, [cree una cuenta gratis](https://app.lobbystack.com/es/signup): el plan Free le da 30 minutos de voz al mes sin tarjeta, y un número de teléfono gratis durante 14 días. Vea los [precios](/es/pricing/) de los planes de pago.
+Pulse el botón de llamada de [nuestra página de inicio](/es/) para hablar con la recepcionista de LobbyStack, con `gpt-live-1.1` y `marin`. Para oírla atender su negocio, [cree una cuenta gratis](https://app.lobbystack.com/es/signup): el plan Free le da 15 minutos de prueba en el navegador y 50 chats web al mes, sin número de teléfono ni tarjeta. Vea los [precios](/es/pricing/) de los planes de pago, que incluyen un número dedicado y garantía de reembolso de 14 días.

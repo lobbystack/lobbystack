@@ -139,7 +139,7 @@ El plan Starter de LobbyStack cuesta $30 al mes por 150 minutos, y luego $0.20 p
 
 La recepcionista habla más de 70 idiomas con OpenAI GPT-Live, entre ellos español y serbio. Usted le indica qué llamadas son urgentes, como agua que no se puede detener o aguas negras que salen por una coladera, y ella las transfiere a su número de transferencia. Si la transferencia no se completa, se lo dice a quien llama, ofrece tomar un mensaje y su equipo puede recibir una alerta "Live call transfer failed". Reserva en Google Calendar, Cal.com o Calendly y, si quien llama acepta, envía por mensaje de texto una confirmación y un recordatorio 24 horas antes a números de Estados Unidos, Canadá y Puerto Rico. Cada llamada deja un resumen, una transcripción y una grabación en el panel, y usted recibe un correo electrónico cuando la recepcionista toma un mensaje.
 
-No se sincroniza con ServiceTitan, Housecall Pro ni Jobber, y solo reserva en Google Calendar, Cal.com o Calendly. Las llamadas urgentes van a su número de transferencia sin resumen previo, y no hay rotación de guardias. No hay agentes humanos de respaldo, y la IA no contesta mensajes de texto. El plan gratis da 30 minutos de voz al mes y un número de teléfono gratis durante 14 días, sin tarjeta. Vea cómo maneja las llamadas urgentes en la página de [recepcionista con IA para plomeros](/es/solutions/ai-receptionist-for-plumbers/).
+No se sincroniza con ServiceTitan, Housecall Pro ni Jobber, y solo reserva en Google Calendar, Cal.com o Calendly. Las llamadas urgentes van a su número de transferencia sin resumen previo, y no hay rotación de guardias. No hay agentes humanos de respaldo, y la IA no contesta mensajes de texto. El plan gratis da 15 minutos de prueba en el navegador y 50 chats web al mes, sin número de teléfono ni tarjeta. Vea cómo maneja las llamadas urgentes en la página de [recepcionista con IA para plomeros](/es/solutions/ai-receptionist-for-plumbers/).
 
 ## ¿Cuánto cuesta la atención telefónica para plomeros?
 
@@ -229,7 +229,7 @@ Saque de su factura telefónica cuántas llamadas recibe y cuánto duran en su m
 
 ### 2. Haga tres llamadas de prueba antes de firmar
 
-Llame tres veces a cada finalista: una tubería reventada a las 2 a. m. con el agua todavía corriendo, un regreso de aguas negras en un sótano y una cotización de calentador de agua. Haga una de ellas en español si sus clientes lo hablan. Revise quién contestó, qué decía el resumen y si el plomero de guardia recibió la llamada. Pruebas: PATLive 14 días, SAS 14 días o 200 minutos, Rosie 7 días, pruebas gratis en MAP y Housecall Pro, la garantía de devolución de 30 días del plan AI Basic de Smith.ai, y el plan gratis de LobbyStack, con 30 minutos al mes y un número de teléfono gratis durante 14 días.
+Llame tres veces a cada finalista: una tubería reventada a las 2 a. m. con el agua todavía corriendo, un regreso de aguas negras en un sótano y una cotización de calentador de agua. Haga una de ellas en español si sus clientes lo hablan. Revise quién contestó, qué decía el resumen y si el plomero de guardia recibió la llamada. Pruebas: PATLive 14 días, SAS 14 días o 200 minutos, Rosie 7 días, pruebas gratis en MAP y Housecall Pro, la garantía de devolución de 30 días del plan AI Basic de Smith.ai, y el plan gratis de LobbyStack, con 15 minutos de prueba en el navegador y 50 chats web al mes, sin número de teléfono.
 
 ### 3. Lea los términos de cobro y los cargos
 
@@ -243,7 +243,7 @@ Desvíe su número actual desde su operador para el exceso de llamadas, fuera de
 
 ### ¿Existe un servicio de atención telefónica gratis para plomeros?
 
-Ningún servicio con personas de esta lista es gratis; las pruebas son lo más cercano. Los planes de IA de Smith.ai empiezan en $50 al mes por 25 llamadas y luego cobran $3.00 por llamada. El plan gratis de LobbyStack da 30 minutos de voz al mes y un número de teléfono gratis durante 14 días, así que puede contestar su línea de negocio durante dos semanas si la desvía.
+Ningún servicio con personas de esta lista es gratis; las pruebas son lo más cercano. Los planes de IA de Smith.ai empiezan en $50 al mes por 25 llamadas y luego cobran $3.00 por llamada. El plan gratis de LobbyStack da 15 minutos de prueba en el navegador y 50 chats web al mes, sin número de teléfono ni tarjeta, para probar sus reglas antes de pasar a Starter o Pro, ambos con un número dedicado y garantía de reembolso de 14 días.
 
 ### ¿Puedo usar un servicio de atención telefónica solo fuera de horario?
 
@@ -288,4 +288,4 @@ Fuentes:
 - **Jobber o Housecall Pro:** pruebe primero la recepcionista incluida.
 - **Reservas en Google Calendar, Cal.com o Calendly, exceso de llamadas y llamadas fuera de horario por $30 a $100 al mes, y clientes que hablan otros idiomas:** LobbyStack.
 
-¿Quiere oír a LobbyStack contestar una llamada por una tubería reventada antes de pagar? [Cree una cuenta gratis](https://app.lobbystack.com/es/signup) y pruébela con 30 minutos de voz al mes y un número gratis durante 14 días, sin tarjeta. Los planes de pago no tienen tarifa de configuración. Después vea cómo funcionan las llamadas urgentes, las reservas y las transferencias en la página de [recepcionista con IA para plomeros](/es/solutions/ai-receptionist-for-plumbers/).
+¿Quiere oír a LobbyStack contestar una llamada por una tubería reventada antes de pagar? [Cree una cuenta gratis](https://app.lobbystack.com/es/signup) y pruébela con 15 minutos de prueba en el navegador y 50 chats web al mes, sin número de teléfono ni tarjeta. Los planes de pago no tienen tarifa de configuración e incluyen un número dedicado y garantía de reembolso de 14 días. Después vea cómo funcionan las llamadas urgentes, las reservas y las transferencias en la página de [recepcionista con IA para plomeros](/es/solutions/ai-receptionist-for-plumbers/).

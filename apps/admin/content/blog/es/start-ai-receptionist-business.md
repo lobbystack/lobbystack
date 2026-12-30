@@ -51,7 +51,7 @@ Calcule el precio a partir de sus costes. En LobbyStack, usted paga un nivel de 
 
 | Nivel | Precio mensual | Bolsa compartida al mes | Números de teléfono incluidos |
 | --- | --- | --- | --- |
-| Free | $0 | 30 minutos, 50 chats | Un número de prueba de 14 días |
+| Free | $0 | 30 minutos, 50 chats | 0 |
 | Starter | $49 | 250 minutos, 1,000 chats | 2 |
 | Growth | $199 | 1,300 minutos, 5,000 chats | 10 |
 | Scale | $499 | 4,000 minutos, 10,000 chats | 25 |
@@ -109,7 +109,7 @@ Sí. El código de LobbyStack tiene licencia MIT, y cada función de socio funci
 
 ### ¿Cuánto cuesta crear una agencia de recepcionistas IA?
 
-Con LobbyStack, puede empezar por $0. El nivel Free no pide tarjeta e incluye 30 minutos y 50 chats al mes, además de un número de prueba de 14 días. Cuando firme su primer cliente, Starter cuesta $49 al mes, en octubre de 2026.
+Con LobbyStack, puede empezar por $0. El nivel Free no pide tarjeta e incluye 30 minutos en el navegador y 50 chats al mes, sin números de teléfono. Cuando firme su primer cliente y necesite números, Starter cuesta $49 al mes, en octubre de 2026.
 
 ### ¿Cómo se venden agentes de voz IA a negocios locales?
 

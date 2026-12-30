@@ -20,13 +20,15 @@ export async function GET(request: Request) {
     const { userId, businessId, domain } = operator;
     const countryCode = (new URL(request.url).searchParams.get("countryCode") ?? "").trim().toUpperCase();
     if (!/^[A-Z]{2}$/.test(countryCode)) throw jsonError("Pick a country.", 400, "country_invalid");
-    await assertNumberRegistrationCountry(domain, { userId, businessId, countryCode, ipCountry: trustedClientCountry(request), browserTimezone: requestBrowserTimezone(request), deviceHash: requestTrialDeviceHash(request) });
+    const access = await assertNumberRegistrationCountry(domain, { userId, businessId, countryCode, ipCountry: trustedClientCountry(request), browserTimezone: requestBrowserTimezone(request), deviceHash: requestTrialDeviceHash(request) });
     const { carrier, kind } = registrarFor(countryCode);
+    // Partner businesses pay their partner rather than the host's per-number carrier price.
+    const hidePrice = access?.partnerBusiness === true;
     const [requirements, price] = await Promise.all([
       registrationRequirements(countryCode),
-      getTelephony().carriers[carrier]?.inventory?.getPhoneNumberMonthlyPrice({ countryCode, kind }).catch(() => null) ?? null,
+      hidePrice ? null : getTelephony().carriers[carrier]?.inventory?.getPhoneNumberMonthlyPrice({ countryCode, kind }).catch(() => null) ?? null,
     ]);
-    return NextResponse.json({ requirements, monthlyPriceCents: price?.monthlyCents ?? null });
+    return NextResponse.json({ requirements, monthlyPriceCents: hidePrice ? null : price?.monthlyCents ?? null });
   } catch (error) {
     await reportRefusal(request, operator, error).catch(() => undefined);
     return asApiResponse(error);

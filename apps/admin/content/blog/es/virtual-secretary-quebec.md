@@ -103,4 +103,4 @@ Para las llamadas habituales, sí. Para el correo, las facturas y los expediente
 
 ## Pruebe una recepcionista con IA antes de contratar a alguien
 
-El plan gratuito de LobbyStack incluye 30 minutos de voz al mes y un número de teléfono gratis durante 14 días, sin tarjeta. Agregue sus servicios en francés, llámela con sus preguntas reales y vea qué parte de sus llamadas resuelve sola. [Cree una cuenta gratuita](https://app.lobbystack.com/es/signup) o lea nuestra página de [recepcionista con IA en Quebec](/es/solutions/ai-receptionist-quebec/).
+El plan gratuito de LobbyStack incluye 15 minutos de prueba en el navegador y 50 chats web al mes, sin número de teléfono ni tarjeta. Agregue sus servicios en francés, llámela desde el navegador con sus preguntas reales y vea qué parte de sus llamadas resuelve sola; Starter y Pro incluyen un número dedicado y garantía de reembolso de 14 días. [Cree una cuenta gratuita](https://app.lobbystack.com/es/signup) o lea nuestra página de [recepcionista con IA en Quebec](/es/solutions/ai-receptionist-quebec/).

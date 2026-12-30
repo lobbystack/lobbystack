@@ -239,7 +239,7 @@ On paid plans, **Staff answers first** rings one staff phone before the receptio
 
 Each call opens in your business's default language, and the receptionist switches when a caller speaks another one, across 70+ languages on OpenAI GPT-Live.
 
-[Starter](/pricing/) costs $30 a month for 150 minutes, then $0.20 a minute, with no setup fee. The Free plan gives you 30 voice minutes a month and a phone number free for 14 days, with no card. The code is [MIT-licensed on GitHub](https://github.com/lobbystack/lobbystack), and you can [self-host it](https://docs.lobbystack.com/self-hosting/overview) with your own OpenAI and Twilio accounts.
+[Starter](/pricing/) costs $30 a month for 150 minutes, then $0.20 a minute, with a dedicated phone number, no setup fee, and a 14-day money-back guarantee. The Free plan gives you 15 browser test minutes and 50 website chats a month, with no card and no phone number. The code is [MIT-licensed on GitHub](https://github.com/lobbystack/lobbystack), and you can [self-host it](https://docs.lobbystack.com/self-hosting/overview) with your own OpenAI and Twilio accounts.
 
 Know the limits before you sign up:
 
@@ -247,7 +247,7 @@ Know the limits before you sign up:
 - It has no direct sync with practice-management or field-service software. You connect other tools through webhooks and the REST API.
 - The AI doesn't reply to text messages. Your team answers texts from the dashboard.
 - The person who picks up a transfer doesn't hear a spoken briefing first.
-- During the 14-day number trial, transfers go only to the mobile number you verified.
+- The Free plan covers browser test calls and website chat, with no phone number; phone calls start on Starter and Pro.
 - Staff answers first works on Twilio numbers only.
 
 If you want a person on every call, a live service is the better buy. For the lowest AI entry price, AI-Receptionist.com's [$14 for 75 minutes](https://ai-receptionist.com/pricing) costs less per minute than our Starter plan, though that plan takes at most 2 calls at once.
@@ -270,10 +270,10 @@ No. A virtual assistant is a remote worker who does wider admin work, such as em
 
 ### Is a virtual receptionist legit?
 
-Yes. Virtual receptionists are an established service category, so judge the specific company by its published prices, contract terms and trial. [SAS](https://www.specialtyansweringservice.net/pricing/) and [PATLive](https://www.patlive.com/pricing/) offer 14-day free trials, [Abby Connect](https://www.abby.com/pricing/) offers a free trial on every plan, and LobbyStack's Free plan includes a phone number for 14 days.
+Yes. Virtual receptionists are an established service category, so judge the specific company by its published prices, contract terms and trial. [SAS](https://www.specialtyansweringservice.net/pricing/) and [PATLive](https://www.patlive.com/pricing/) offer 14-day free trials, [Abby Connect](https://www.abby.com/pricing/) offers a free trial on every plan, and LobbyStack lets you test for free in your browser and backs Starter and Pro with a 14-day money-back guarantee.
 
 ## Verdict
 
 Choose a human receptionist when your calls depend on empathy, improvisation or a person on every line. A live virtual receptionist covers the phone alone, and an in-house hire also covers the front desk. Choose an AI receptionist when call volume is predictable, speed matters and the work follows clear rules.
 
-If you're unsure, test a hybrid first. Put AI on overflow or after-hours calls, read the transcripts for a few weeks, then widen what it handles. [Try LobbyStack free](https://app.lobbystack.com/en/signup) with 30 voice minutes a month and a phone number for 14 days, with no card.
+If you're unsure, test a hybrid first. Put AI on overflow or after-hours calls, read the transcripts for a few weeks, then widen what it handles. [Try LobbyStack free](https://app.lobbystack.com/en/signup) with 15 browser test minutes and 50 website chats a month, with no card.

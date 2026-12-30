@@ -51,7 +51,7 @@ Partez de vos coûts. Sur LobbyStack, vous payez un palier partenaire, et tous v
 
 | Palier | Prix mensuel | Réserve partagée par mois | Numéros inclus |
 | --- | --- | --- | --- |
-| Gratuit | 0 $ | 30 minutes, 50 clavardages | Un numéro d'essai de 14 jours |
+| Gratuit | 0 $ | 30 minutes, 50 clavardages | 0 |
 | Starter | 49 $ | 250 minutes, 1 000 clavardages | 2 |
 | Growth | 199 $ | 1 300 minutes, 5 000 clavardages | 10 |
 | Scale | 499 $ | 4 000 minutes, 10 000 clavardages | 25 |
@@ -109,7 +109,7 @@ Oui. Le code de LobbyStack est sous licence MIT, et chaque fonction partenaire m
 
 ### Combien coûte la création d'une agence de réceptionnistes IA ?
 
-Sur LobbyStack, vous pouvez commencer à 0 $. Le palier Gratuit ne demande aucune carte et inclut 30 minutes et 50 clavardages par mois, plus un numéro d'essai de 14 jours. Quand votre premier client signe, Starter coûte 49 $ par mois, en octobre 2026.
+Sur LobbyStack, vous pouvez commencer à 0 $. Le palier Gratuit ne demande aucune carte et inclut 30 minutes de voix dans le navigateur et 50 clavardages par mois, sans numéro de téléphone. Quand votre premier client signe, Starter coûte 49 $ par mois et inclut 2 numéros, en octobre 2026.
 
 ### Comment vendre des agents vocaux IA aux entreprises locales ?
 

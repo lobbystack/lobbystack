@@ -13,7 +13,7 @@ locale: "es"
 canonicalSlug: "upfirst-alternative"
 ---
 
-Puede probar una **alternativa a Upfirst** sin comprar un plan. Con LobbyStack, obtiene 30 minutos de voz al mes en el plan Free y un número de teléfono gratis durante 14 días. El primer nivel publicado de Upfirst cuesta $24.95 por 30 llamadas.
+Puede probar una **alternativa a Upfirst** sin comprar un plan. Con LobbyStack, obtiene 15 minutos de prueba en el navegador y 50 chats web al mes en el plan Free, sin número de teléfono ni tarjeta. El primer nivel publicado de Upfirst cuesta $24.95 por 30 llamadas.
 
 Upfirst cobra por llamada atendida, mientras que LobbyStack cobra por minuto de voz. LobbyStack añade código fuente público, control de proveedores y autoalojamiento, algo que las páginas de Upfirst revisadas no anuncian.
 
@@ -21,8 +21,8 @@ Upfirst cobra por llamada atendida, mientras que LobbyStack cobra por minuto de 
 
 | Aspecto | Upfirst | LobbyStack |
 | --- | --- | --- |
-| Plan gratuito permanente | No; se anuncia una prueba de 14 días | 30 minutos de voz al mes, sin tarjeta, número de teléfono gratis durante 14 días |
-| Plan de entrada | $24.95 por 30 llamadas | Gratis para 30 minutos de voz al mes |
+| Plan gratuito permanente | No; se anuncia una prueba de 14 días | 15 minutos de prueba en el navegador y 50 chats web al mes, sin número de teléfono ni tarjeta |
+| Plan de entrada | $24.95 por 30 llamadas | Gratis para 15 minutos de prueba en el navegador al mes |
 | Uso de pago | Asignaciones de llamadas y excedentes por llamada | Asignaciones de minutos y excedentes por minuto |
 | Reservas | Agenda directa en el calendario | Reservas, cambios y reglas del negocio |
 | Transferencias | Transferencias asistidas y en cascada | Transferencia ciega a su número, o a un empleado por su nombre |
@@ -34,7 +34,7 @@ Precios y funciones revisados el 30 de julio de 2026. Revise las páginas actual
 
 ## LobbyStack empieza gratis y sigue bajo su control
 
-Puede usar Free para probar saludos, respuestas y llamadas reales con un número de teléfono durante 14 días. Elija un plan de pago para conservar un número dedicado y transferir llamadas a su equipo.
+Puede usar Free para probar saludos, respuestas y reservas en el navegador. Elija Starter o Pro para obtener un número dedicado, con garantía de reembolso de 14 días, y transferir llamadas a su equipo.
 
 El modelo por llamada de Upfirst puede favorecer a una empresa con conversaciones de recogida de datos largas. El modelo por minuto de LobbyStack puede salir más barato cuando las personas hacen preguntas breves. Noventa llamadas de un minuto caben en LobbyStack Starter por $30, mientras que Upfirst cobra $59.95 por 90 llamadas.
 
@@ -66,7 +66,7 @@ Upfirst cobra por llamada atendida. Sus planes mensuales públicos son:
 
 Los precios públicos por excedente bajan a medida que crece el plan. Una llamada puede durar varios minutos sin consumir un segundo crédito de llamada, así que este modelo puede convenir a negocios con conversaciones de recogida de datos largas.
 
-LobbyStack cobra el uso alojado por minuto de voz. El plan Free incluye 30 minutos, Starter incluye 150 minutos por $30 al mes y Pro incluye 500 minutos por $100 al mes. Ese modelo puede convenir a negocios que reciben muchas llamadas cortas, como personas que consultan horarios, zonas de servicio o disponibilidad de citas.
+LobbyStack cobra el uso alojado por minuto de voz. El plan Free incluye 15 minutos de prueba en el navegador, Starter incluye 150 minutos por $30 al mes y Pro incluye 500 minutos por $100 al mes. Ese modelo puede convenir a negocios que reciben muchas llamadas cortas, como personas que consultan horarios, zonas de servicio o disponibilidad de citas.
 
 Tome un mes de historial de llamadas y calcule ambas unidades. Veinte llamadas largas de recogida de datos pueden favorecer una asignación por llamada. Doscientas llamadas breves pueden favorecer los minutos. El precio de portada de un plan no puede responder eso por usted.
 

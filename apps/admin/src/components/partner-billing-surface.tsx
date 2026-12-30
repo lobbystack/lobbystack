@@ -9,8 +9,9 @@ import { toast } from "sonner";
 
 import { paidPartnerTierSlugs, partnerTierCatalog, type BillingInterval, type PaidPartnerTierSlug, type PartnerTierSlug } from "@lobbystack/shared";
 import { formatMoney } from "@/components/billing-spending-cap";
-import { PageHeader } from "@/components/page-header";
-import { PoolOverageSection, PoolUsageSection, type PoolOverage, type PoolUsage } from "@/components/partner-pool-surface";
+import { PartnerBillingSkeleton } from "@/components/loading-skeletons";
+import { PageHeader, PageTitleInfo } from "@/components/page-header";
+import { PoolOverageSection, PoolUsageSection, periodResetsAt, type PoolOverage, type PoolUsage } from "@/components/partner-pool-surface";
 import { refreshPartnerSetup } from "@/components/partner-setup-guide";
 import { useConsolePartner } from "@/components/partner-shell";
 import { useTelemetry } from "@/components/product-analytics";
@@ -18,7 +19,6 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Surface } from "@/components/ui/surface";
 import { CHECKOUT_UNAVAILABLE_AFTER_MS, isProviderUnavailable } from "@/lib/checkout-errors";
 import { formatDateTime, intlLocale } from "@/lib/locale";
@@ -62,6 +62,7 @@ function TierTerms({ tier, numbers, trial = false }: { tier: PartnerTierSlug; nu
   const lines = [
     t("billing.terms.minutes", { count: terms.poolVoiceSeconds / 60, formatted: count(terms.poolVoiceSeconds / 60) }),
     t("billing.terms.chats", { count: terms.poolChats, formatted: count(terms.poolChats) }),
+    ...(terms.paid ? [t("billing.terms.customDomain")] : []),
     ...(numbers ? [
       terms.includedNumbers > 0 ? t("billing.terms.numbers", { count: terms.includedNumbers }) : trial && terms.trialNumbers > 0 ? t("billing.terms.trialNumber") : t("billing.terms.noNumbers"),
       // A paid tier can hold numbers past the ones it includes, at what the host pays for them.
@@ -111,6 +112,76 @@ function NumbersInUse({ held, included }: { held: number; included: number }) {
   );
 }
 
+/** Compact meter for Free's single-strip monthly summary, keeping the tier cards above the fold. */
+function CompactMeter({ label, used, included }: { label: string; used: number; included: number | null }) {
+  const { t, i18n } = useTranslation("partner");
+  const count = (value: number) => new Intl.NumberFormat(intlLocale(i18n.language)).format(value);
+  return (
+    <div className="flex items-center gap-2 type-body">
+      <span className="text-muted-foreground">{label}</span>
+      <span className="font-medium tabular-nums">
+        {included === null ? t("billing.pool.noLimit", { used: count(used) }) : `${count(used)} / ${count(included)}`}
+      </span>
+      {included === null ? null : (
+        <div className="h-1.5 w-14 overflow-hidden rounded-full bg-secondary">
+          <div className="h-full rounded-full bg-foreground transition-all duration-700" style={{ width: `${included > 0 ? Math.min(100, (used / included) * 100) : 100}%` }} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Collapses Free's tier details and monthly usage into one compact strip so paid tiers sit above the fold. */
+function FreeTierSummaryStrip({ current }: { current: Billing }) {
+  const { t, i18n } = useTranslation("partner");
+  const locale = intlLocale(i18n.language);
+  const terms = partnerTierCatalog.free;
+  const resetsAt = current.poolUsage
+    ? new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" }).format(periodResetsAt(current.poolUsage.periodKey))
+    : null;
+  const numberSummary = current.numbersCounted
+    ? (current.trialNumber && terms.trialNumbers > 0 ? t("billing.terms.trialNumber") : t("billing.terms.noNumbers"))
+    : null;
+
+  return (
+    <section aria-label={t("billing.current.title")} data-slot="partner-billing-free-strip">
+      <Surface className="flex flex-col gap-3 px-5 py-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="type-card-title">{t("billing.tiers.free")}</span>
+            <span className="type-body-muted">{t("billing.current.free")}</span>
+            {numberSummary ? (
+              <>
+                <span aria-hidden="true" className="text-border">·</span>
+                <span className="type-body-muted">{numberSummary}</span>
+              </>
+            ) : null}
+          </div>
+          {current.poolUsage && current.pool ? (
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <span className="type-meta text-muted-foreground">{t("billing.pool.title")}</span>
+              <CompactMeter
+                included={current.pool.voiceSeconds === null ? null : Math.floor(current.pool.voiceSeconds / 60)}
+                label={t("billing.pool.minutes")}
+                used={Math.ceil(current.poolUsage.voiceSecondsUsed / 60)}
+              />
+              <CompactMeter
+                included={current.pool.chats}
+                label={t("billing.pool.chats")}
+                used={current.poolUsage.chatsUsed}
+              />
+              {resetsAt ? <span className="type-caption text-muted-foreground">{t("billing.pool.resetsCompact", { resetsAt })}</span> : null}
+            </div>
+          ) : null}
+        </div>
+        {current.trialNumber === "available" ? (
+          <p className="border-t border-border/60 pt-3 type-body-muted">{t("billing.trial.available")}</p>
+        ) : null}
+      </Surface>
+    </section>
+  );
+}
+
 const CHECKOUT_ERRORS: Record<string, string> = {
   subscription_active: "billing.errors.subscriptionActive",
   checkout_in_progress: "billing.errors.checkoutInProgress",
@@ -140,7 +211,7 @@ export function PartnerBillingSurface() {
   const queryKey = ["partner-billing", partner.partnerId];
   const query = (path: string) => `${path}?partnerId=${encodeURIComponent(partner.partnerId)}`;
   const billing = useQuery({ queryKey, enabled: isOwner, queryFn: () => requestJson<Billing>(query("/api/partner/billing")) });
-  const [interval, setInterval] = useState<BillingInterval>("annual");
+  const [interval, setInterval] = useState<BillingInterval>("monthly");
   const [pending, setPending] = useState<{ requestId: string; tier: PaidPartnerTierSlug } | null>(null);
   const [slowCheckout, setSlowCheckout] = useState(false);
   const [checkoutUnavailable, setCheckoutUnavailable] = useState(false);
@@ -231,10 +302,30 @@ export function PartnerBillingSurface() {
   }
 
   const header = (
-    <PageHeader title={t("billing.title")} />
+    <PageHeader
+      title={t("billing.title")}
+      titleAside={isOwner && billing.data?.billed ? <PageTitleInfo description={t("billing.tooltip")} label={t("billing.about")} /> : undefined}
+    />
   );
   if (!isOwner) return <div className="flex flex-col gap-6">{header}<Surface className="px-6 py-8"><p className="type-body-muted">{t("billing.ownersOnly")}</p></Surface></div>;
-  if (billing.isLoading) return <div className="flex flex-col gap-6">{header}<Surface className="flex flex-col gap-4 p-6"><Skeleton className="h-6 w-32" /><Skeleton className="h-10 w-48" /><Skeleton className="h-24 w-full" /></Surface></div>;
+  if (billing.isLoading) {
+    return (
+      <div className="flex flex-col gap-6">
+        {header}
+        <PartnerBillingSkeleton
+          labels={{
+            tier: t("billing.tiers.free"),
+            pool: t("billing.pool.title"),
+            minutes: t("billing.pool.minutes"),
+            chats: t("billing.pool.chats"),
+            chooseTitle: t("billing.choose.title"),
+            intervals: [t("billing.intervals.monthly"), t("billing.intervals.annual")],
+            action: t("billing.choose.action", { tier: t("billing.tiers.starter") }),
+          }}
+        />
+      </div>
+    );
+  }
   if (billing.isError || !billing.data) return <div className="flex flex-col gap-6">{header}<Surface className="px-6 py-8"><p className="type-body-muted" role="alert">{t("billing.loadFailed")}</p></Surface></div>;
 
   const current = billing.data;
@@ -262,28 +353,33 @@ export function PartnerBillingSurface() {
         <Alert variant="destructive"><AlertDescription>{t("billing.pastDue")}</AlertDescription></Alert>
       ) : null}
 
-      <section aria-labelledby="partner-billing-current" className="flex flex-col gap-3">
-        <h2 className="type-title text-muted-foreground" id="partner-billing-current">{t("billing.current.title")}</h2>
-        <Surface className="flex flex-col gap-6 px-6 py-5 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="type-heading-xxs">{t(`billing.tiers.${current.tier}`)}</span>
-              {current.billingInterval ? <Badge variant="secondary">{t(`billing.intervals.${current.billingInterval}`)}</Badge> : null}
-            </div>
-            {current.tier === "free" ? <p className="type-body-muted">{t("billing.current.free")}</p> : <TierPrice interval={current.billingInterval ?? "monthly"} tier={current.tier} />}
-            <TierTerms numbers={current.numbersCounted} tier={current.tier} trial={Boolean(current.trialNumber)} />
-            {current.tier === "free" || !current.numbersCounted ? null : <NumbersInUse held={current.numbersHeld} included={current.includedNumbers} />}
-            {current.trialNumber === "available" ? <p className="type-body-muted">{t("billing.trial.available")}</p> : null}
-            {current.endsAt ? <p className="type-body-muted">{t("billing.current.endsOn", { date: date(current.endsAt) })}</p> : current.currentPeriodEnd ? <p className="type-body-muted">{t("billing.current.renewsOn", { date: date(current.currentPeriodEnd) })}</p> : null}
-          </div>
-          {current.hasCustomerPortal ? (
-            <Button disabled={portalPending} loading={portalPending} loadingLabel={t("billing.portal.opening")} onClick={() => void openPortal()} variant="outline">{t("billing.portal.action")}</Button>
-          ) : null}
-        </Surface>
-      </section>
+      {current.tier === "free" ? (
+        <FreeTierSummaryStrip current={current} />
+      ) : (
+        <>
+          <section aria-labelledby="partner-billing-current" className="flex flex-col gap-3">
+            <h2 className="type-title text-muted-foreground" id="partner-billing-current">{t("billing.current.title")}</h2>
+            <Surface className="flex flex-col gap-6 px-6 py-5 lg:flex-row lg:items-start lg:justify-between">
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="type-heading-xxs">{t(`billing.tiers.${current.tier}`)}</span>
+                  {current.billingInterval ? <Badge variant="secondary">{t(`billing.intervals.${current.billingInterval}`)}</Badge> : null}
+                </div>
+                <TierPrice interval={current.billingInterval ?? "monthly"} tier={current.tier} />
+                <TierTerms numbers={current.numbersCounted} tier={current.tier} trial={Boolean(current.trialNumber)} />
+                {current.numbersCounted ? <NumbersInUse held={current.numbersHeld} included={current.includedNumbers} /> : null}
+                {current.endsAt ? <p className="type-body-muted">{t("billing.current.endsOn", { date: date(current.endsAt) })}</p> : current.currentPeriodEnd ? <p className="type-body-muted">{t("billing.current.renewsOn", { date: date(current.currentPeriodEnd) })}</p> : null}
+              </div>
+              {current.hasCustomerPortal ? (
+                <Button disabled={portalPending} loading={portalPending} loadingLabel={t("billing.portal.opening")} onClick={() => void openPortal()} variant="outline">{t("billing.portal.action")}</Button>
+              ) : null}
+            </Surface>
+          </section>
 
-      {current.poolUsage && current.pool ? <PoolUsageSection pool={current.pool} usage={current.poolUsage} /> : null}
-      <PoolOverageSection overage={current.poolOverage} partnerId={partner.partnerId} spendCents={current.poolUsage?.overageSpendCents ?? 0} />
+          {current.poolUsage && current.pool ? <PoolUsageSection pool={current.pool} usage={current.poolUsage} /> : null}
+          <PoolOverageSection overage={current.poolOverage} partnerId={partner.partnerId} spendCents={current.poolUsage?.overageSpendCents ?? 0} />
+        </>
+      )}
 
       {current.tier === "free" ? (
         <section aria-labelledby="partner-billing-tiers" className="flex flex-col gap-4">

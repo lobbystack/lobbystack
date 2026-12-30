@@ -45,7 +45,7 @@ export const knowledgeSearchCases: KnowledgeSearchCase[] = [
   { id: "call-which-llm", category: "call", language: "fr", question: "Quel LLM tu utilises pour me répondre ?", answers: [VOICE_IS_GPT_LIVE] },
   // In production the partner roles entry, which mentions billing, came first.
   { id: "call-manage-billing", category: "call", language: "en", question: "How do I manage billing?", answers: [["**Plan and billing**"]] },
-  { id: "call-price-per-month-fr", category: "call", language: "fr", question: "Je dois payer combien pour faire mon agent qui répond à mes clients ?", answers: [["$30/month", "$24/mo", "$30 a month", "Free includes 30 voice minutes"]] },
+  { id: "call-price-per-month-fr", category: "call", language: "fr", question: "Je dois payer combien pour faire mon agent qui répond à mes clients ?", answers: [["$30/month", "$24/mo", "$30 a month", "15 browser test minutes"]] },
 
   // The business's unanswered questions, and others it has no answer to.
   { id: "unanswered-team-size", category: "no_answer", language: "fr", question: "Combien de personnes composent l’équipe de LobbyStack ?", answers: [] },
@@ -67,7 +67,7 @@ export const knowledgeSearchCases: KnowledgeSearchCase[] = [
   { id: "fr-keep-number", category: "translated", language: "fr", question: "Est-ce que je peux garder mon numéro de téléphone actuel ?", answers: [FORWARDING] },
   { id: "fr-languages", category: "translated", language: "fr", question: "Quelles langues parle la réceptionniste ?", answers: [["70+ languages"]] },
   { id: "fr-voices", category: "translated", language: "fr", question: "Combien de voix différentes puis-je choisir ?", answers: [["22 voices", "How many voices are there? 22"]] },
-  { id: "fr-free-trial", category: "translated", language: "fr", question: "Est-ce qu'il y a un essai gratuit ?", answers: [["free for 14 days"]] },
+  { id: "fr-free-trial", category: "translated", language: "fr", question: "Est-ce qu'il y a un essai gratuit ?", answers: [["14-day money-back guarantee", "15 browser test minutes"]] },
   { id: "fr-partner-roles", category: "translated", language: "fr", question: "Quels rôles peut avoir l'équipe d'un partenaire en marque blanche ?", answers: [PARTNER_ROLES] },
   { id: "es-white-label-price", category: "translated", language: "es", question: "¿Cuánto cuesta el plan de marca blanca para agencias?", answers: [PARTNER_TIER_PRICE], forbidden: ILLUSTRATION_PRICES },
   { id: "es-self-host", category: "translated", language: "es", question: "¿Se puede instalar en mi propio servidor?", answers: [SELF_HOSTING] },

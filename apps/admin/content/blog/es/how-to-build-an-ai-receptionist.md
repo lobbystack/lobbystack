@@ -112,7 +112,7 @@ Cada llamada llega con transcripción, grabación y resumen en el panel. Contamo
 | Vapi | `gpt-live-1` (beta) | Lógica de la recepcionista en su editor | Página de precios de Vapi |
 | LiveKit o Pipecat | `gpt-live-1` con un plugin | Herramientas, almacenamiento, panel, alojamiento | Alojamiento, OpenAI y operador |
 | LobbyStack autoalojado | `gpt-live-1`, `marin` | Cuentas de proveedores e instalación | Alojamiento, OpenAI y Twilio |
-| LobbyStack Cloud | `gpt-live-1`, `marin` | Los datos de su negocio | Plan Free con 30 minutos de voz al mes; $30 al mes por 150 minutos |
+| LobbyStack Cloud | `gpt-live-1`, `marin` | Los datos de su negocio | Plan Free con 15 minutos de prueba en el navegador y 50 chats web al mes; $30 al mes por 150 minutos |
 
 Precios revisados el 16 de octubre de 2026.
 
@@ -126,7 +126,7 @@ Esa cuenta deja fuera el tiempo de ingeniería: alguien tiene que escribir las h
 
 No por la API: el nivel gratuito de OpenAI no incluye GPT-Live, y los operadores cobran los números y los minutos. El software libre ayuda: LobbyStack tiene licencia MIT, y alojarlo usted no cuesta nada más que sus servidores y las facturas de sus proveedores.
 
-Para probar sin pagar, el plan Free de LobbyStack le da 30 minutos de voz al mes sin tarjeta, y un número de teléfono gratis durante 14 días. Pasados los 14 días, el número deja de contestar si no cambia a un plan de pago, y usted sigue probando en el navegador. El plan en sí no vence.
+Para probar sin pagar, el plan Free de LobbyStack le da 15 minutos de prueba en el navegador y 50 chats web al mes, sin número de teléfono ni tarjeta. El plan en sí no vence. Para conectar un número de teléfono dedicado, Starter y Pro incluyen garantía de reembolso de 14 días.
 
 ## Por qué recomendamos LobbyStack
 

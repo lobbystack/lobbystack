@@ -13,7 +13,7 @@ locale: "fr"
 canonicalSlug: "zoom-ai-receptionist-alternative"
 ---
 
-Une **alternative au réceptionniste IA de Zoom** peut inclure 50 % de minutes en plus au même prix mensuel. Zoom a lancé son produit autonome le 9 juillet 2026. Il affiche aujourd'hui 29,99 $ par mois pour 100 minutes, ou 25,00 $ par mois en paiement annuel. LobbyStack facture 30 $ pour 150 minutes, ou 24 $ par mois en annuel, et offre 30 minutes gratuites par mois avant tout paiement.
+Une **alternative au réceptionniste IA de Zoom** peut inclure 50 % de minutes en plus au même prix mensuel. Zoom a lancé son produit autonome le 9 juillet 2026. Il affiche aujourd'hui 29,99 $ par mois pour 100 minutes, ou 25,00 $ par mois en paiement annuel. LobbyStack facture 30 $ pour 150 minutes, ou 24 $ par mois en annuel, et offre 15 minutes d'essai dans le navigateur et 50 clavardages par mois avant tout paiement.
 
 LobbyStack inclut réservation, transfert d'appel, alertes SMS, transcriptions, résumés et historique. Les équipes techniques obtiennent aussi le code public, le choix des fournisseurs et l'auto-hébergement.
 
@@ -21,7 +21,7 @@ LobbyStack inclut réservation, transfert d'appel, alertes SMS, transcriptions, 
 
 | Critère | Zoom | LobbyStack |
 | --- | --- | --- |
-| Option gratuite | Essai gratuit proposé, durée non précisée | 30 minutes vocales par mois, sans carte, numéro de téléphone gratuit pendant 14 jours |
+| Option gratuite | Essai gratuit proposé, durée non précisée | 15 minutes d'essai dans le navigateur et 50 clavardages par mois, sans carte, aucun numéro |
 | Prix mensuel | 29,99 $ pour 100 minutes | 30 $ pour 150 minutes |
 | Prix annuel | 25,00 $ par mois pour 100 minutes | 24 $ par mois pour 150 minutes |
 | Minutes supplémentaires | Prix non publié | 0,20 $ sur Starter, 0,18 $ sur Pro |
@@ -36,7 +36,7 @@ Prix et fonctions vérifiés le 9 octobre 2026.
 
 ## LobbyStack donne plus de marge pour prouver le workflow
 
-Le forfait autonome de Zoom contient 100 minutes. Starter en fournit 150 pour un cent de plus, et Gratuit permet un vrai test de 30 minutes. En annuel, LobbyStack coûte 1 $ de moins par mois et conserve 50 minutes supplémentaires.
+Le forfait autonome de Zoom contient 100 minutes. Starter en fournit 150 pour un cent de plus, avec un numéro dédié et une garantie de remboursement de 14 jours, et Gratuit permet de tester 15 minutes dans le navigateur par mois sans carte. En annuel, LobbyStack coûte 1 $ de moins par mois et conserve 50 minutes supplémentaires.
 
 Cette capacité sert à tester les règles de réservation, les transferts hors horaires, les questions clients et les échecs. L'équipe examine ensuite transcriptions et résumés avant de transférer tout le trafic.
 
@@ -86,7 +86,7 @@ Choisissez Zoom si vous voulez un service géré par un grand fournisseur, des t
 
 ## Choisissez LobbyStack si
 
-Choisissez LobbyStack pour 30 minutes gratuites par mois, 50 % d'usage en plus près de 30 $, un prix annuel inférieur, des dossiers d'appel complets, le code public, l'auto-hébergement ou le choix des fournisseurs.
+Choisissez LobbyStack pour 15 minutes d'essai dans le navigateur par mois gratuites, 50 % d'usage en plus près de 30 $, un prix annuel inférieur, des dossiers d'appel complets, le code public, l'auto-hébergement ou le choix des fournisseurs.
 
 ## Sources
 
@@ -98,6 +98,6 @@ Choisissez LobbyStack pour 30 minutes gratuites par mois, 50 % d'usage en plus 
 
 ## Verdict
 
-Avec LobbyStack, vous obtenez plus de minutes que sur le forfait autonome de Zoom, en mensuel comme en annuel, et vous pouvez le tester sur un numéro de téléphone gratuit pendant 14 jours. Choisissez Zoom si votre équipe préfère son administration ou a besoin de transferts assistés.
+Avec LobbyStack, vous obtenez plus de minutes que sur le forfait autonome de Zoom, en mensuel comme en annuel, un essai gratuit dans le navigateur et une garantie de remboursement de 14 jours sur Starter et Pro. Choisissez Zoom si votre équipe préfère son administration ou a besoin de transferts assistés.
 
-[Commencez avec LobbyStack gratuitement](/fr/pricing/) et testez-le sur un numéro de téléphone gratuit pendant 14 jours.
+[Commencez avec LobbyStack gratuitement](/fr/pricing/) et testez 15 minutes dans le navigateur par mois avant de choisir un forfait payant.
